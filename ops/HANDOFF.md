@@ -320,6 +320,10 @@ hand labels committed first. A third blind set (25 unseen setups) missed 95% pre
 (position 17/23: setups with several approaches; duration 16/17; blood loss 14/15), so the glance is off the page
 (`SHOWN` empty) and GAS2-M12-1 asks the owner how to treat several approaches. **The run stopped there:** M-12 was
 the second row in a row below target (Y-05a missed too, earlier). See RUNLOG for the rest.
+**Run 145, after the owner's answer (17 Dec).** D-90 (GAS2-M12-1 option a): a setup shows a position only when its
+text gives one position for the whole operation. Position labels were relabelled under D-90 first, the rule changed, and a
+fresh blind set of 40 (position only) scored precision 23/23, recall 23/27 (targets 95% and 80%: met). The position chip is
+back on 277 of 457 setup pages; time and blood loss stay off. 1,685 tests.
 
 ## 3. Starting checks (expected 2026-12-17, end of run 145)
 
@@ -328,7 +332,7 @@ the second row in a row below target (Y-05a missed too, earlier). See RUNLOG for
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1683/1683 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1685/1685 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)

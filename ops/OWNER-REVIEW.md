@@ -29,15 +29,7 @@ sign-in on the phone stays blocked.
 
 ## Run 145 • Unattended loop, 16 December 2026 UTC
 
-**GAS2-M12-1: one position chip for a setup with several approaches? (M-12).** Run 145 built a glance under each case
-setup's title: position, time and blood loss cut word for word from the setup's own Jaffe text, judged on hand labels.
-On the third blind set the position was wrong on 6 of 23 setups, every one a setup whose positioning text gives
-different positions for different approaches ("Supine for the anterior approach; prone or lateral for the
-posterolateral"). Showing "Supine" there is true for one approach and misleading for the others. Choices: (a) show
-no position chip when the text names a second position for another approach (strict; fewer chips, roughly a quarter
-of today's go); (b) show the first position with "+ other approaches" on the chip; (c) show the first position as
-written (what the rule does now; misleading for some setups). Recommended: (a). Default: no glance at all; it is off
-the page (`SHOWN` empty in `expo/content/setupGlance.ts`) until a field reaches 95% precision on every blind set.
+Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90.
 
 **GAS2-Y05A-1: long checklist items and Quick lines (Y-05a).** Your recorded choice (GAS2-32 b) is a three-line target
 at 393 px for checklist items and Quick lines, reached by rewording in sourced batches. Run 145 gained what layout

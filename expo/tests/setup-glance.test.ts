@@ -28,6 +28,7 @@ const fx = JSON.parse(
   heldout: Label[];
   heldout2: Label[];
   heldout3: Label[];
+  heldout4: Label[];
 };
 const by = new Map(caseSetups.map((s) => [s.id, s]));
 const fields: (keyof SetupGlance)[] = ["position", "duration", "bloodLoss"];
@@ -48,35 +49,35 @@ function score(set: Label[], f: keyof SetupGlance) {
   return { shown, right, labelled };
 }
 
-// [right, shown, labelled] of the final rule. `heldout` was blind for the first rule only (position 21/22, duration
-// 18/19, blood loss 19/19); its duration miss led to the own-text cut, after which it is no longer blind (duration
-// 18/18, blood loss 19/20: blepharoplasty's own "under 5 mL" against a null label, left as labelled). `heldout2` was
-// drawn, cleaned of every setup seen while writing the rule, labelled, then scored once with the final rule.
+// [right, shown, labelled] of the current rules. Position was relabelled under D-90 (owner, run 145) before its rule
+// changed; tune and held-out 1-3 were all seen by then, so held-out 4 (position only) is its blind set, scored once.
+// Duration and blood loss: held-out 3 was blind for them (16/17, 14/15); held-out 1 lost blindness after its first
+// score (duration 18/19, blood loss 19/19 then).
 const FLOORS: Record<
   string,
-  Record<keyof SetupGlance, [number, number, number]>
+  Partial<Record<keyof SetupGlance, [number, number, number]>>
 > = {
   tune: {
-    position: [28, 28, 28],
+    position: [21, 21, 21],
     duration: [20, 20, 20],
     bloodLoss: [18, 18, 18],
   },
   heldout: {
-    position: [21, 22, 25],
+    position: [17, 17, 17],
     duration: [18, 18, 19],
     bloodLoss: [19, 20, 21],
   },
   heldout2: {
-    position: [14, 14, 14],
+    position: [12, 12, 12],
     duration: [14, 14, 14],
     bloodLoss: [14, 14, 14],
   },
-  // Blind for the rule with "or more", "Under", "Up to" (run 145), scored once.
   heldout3: {
-    position: [17, 23, 17],
+    position: [14, 14, 14],
     duration: [16, 17, 17],
     bloodLoss: [14, 15, 17],
   },
+  heldout4: { position: [23, 23, 27] },
 };
 
 test("M-12 glance: the sets are the labelled ones, disjoint", () => {
@@ -84,18 +85,31 @@ test("M-12 glance: the sets are the labelled ones, disjoint", () => {
   assert.equal(fx.heldout.length, 30);
   assert.equal(fx.heldout2.length, 18);
   assert.equal(fx.heldout3.length, 25);
-  const ids = [...fx.tune, ...fx.heldout, ...fx.heldout2, ...fx.heldout3].map(
-    (l) => l.id,
-  );
+  assert.equal(fx.heldout4.length, 40);
+  const ids = [
+    ...fx.tune,
+    ...fx.heldout,
+    ...fx.heldout2,
+    ...fx.heldout3,
+    ...fx.heldout4,
+  ].map((l) => l.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(by.has(id), id);
 });
 
-for (const set of ["tune", "heldout", "heldout2", "heldout3"] as const)
+for (const set of [
+  "tune",
+  "heldout",
+  "heldout2",
+  "heldout3",
+  "heldout4",
+] as const)
   test(`M-12 glance: ${set} at or above its first measured figures`, () => {
     for (const f of fields) {
+      const floor = FLOORS[set][f];
+      if (!floor) continue; // held-out 4 labels position only
       const { shown, right, labelled } = score(fx[set], f);
-      const [r0, s0, l0] = FLOORS[set][f];
+      const [r0, s0, l0] = floor;
       assert.equal(labelled, l0, `${set} ${f} labels changed`);
       assert.ok(right >= r0, `${set} ${f}: ${right} right, floor ${r0}`);
       assert.ok(
@@ -105,10 +119,43 @@ for (const set of ["tune", "heldout", "heldout2", "heldout3"] as const)
     }
   });
 
-test("M-12 glance: no field is shown until it meets 95% precision on every blind set (held-out 3 missed all three)", () => {
-  assert.deepEqual([...SHOWN], []);
-  for (const s of caseSetups) assert.deepEqual(setupGlanceChips(s.id), []);
+test("M-12 glance: only position is shown (D-90; met 95% on its blind set); never on a page that is not a setup", () => {
+  assert.deepEqual([...SHOWN], ["position"]);
+  let shown = 0;
+  for (const s of caseSetups) {
+    const chips = setupGlanceChips(s.id);
+    assert.ok(
+      chips.every((c) => c.field === "position"),
+      s.id,
+    );
+    shown += chips.length;
+  }
+  assert.ok(shown > 250, `${shown} position chips`);
   assert.deepEqual(setupGlanceChips("drug-1"), []);
+});
+
+test("M-12 glance, D-90: no position when another approach, stage or side uses another one", () => {
+  const pos = (positioning: string) =>
+    setupGlance({ positioning, procedure: "" } as never).position;
+  assert.equal(pos("Supine; pad pressure points."), "Supine");
+  assert.equal(pos("Supine for most work (lateral for calcaneus)."), undefined);
+  assert.equal(pos("Supine or lithotomy, Trendelenburg."), undefined);
+  assert.equal(
+    pos("Right lateral decubitus (left lateral for a right-sided ductus)."),
+    undefined,
+  );
+  assert.equal(
+    pos("Supine for the repair. For a spinal, sitting or lateral decubitus."),
+    "Supine",
+  );
+  assert.equal(
+    pos("Supine low lithotomy, then reverse Trendelenburg."),
+    "Supine low lithotomy",
+  );
+  assert.equal(
+    pos("Dorsal lithotomy: pad the lateral knee (peroneal nerve)."),
+    "Dorsal lithotomy",
+  );
 });
 
 test("M-12 glance: every extracted value is cut verbatim from the setup's own text", () => {
@@ -131,7 +178,9 @@ test("M-12 glance: every extracted value is cut verbatim from the setup's own te
         assert.ok(s.procedure.includes(g.bloodLoss), `${s.id}: ${g.bloodLoss}`);
     }
   }
-  assert.ok(values > 900, `${values} values`);
+  // D-90 drops the position of about 100 multi-approach setups (379 -> 277), so 887 values from 989 (379 + 301 + 309); every one is
+  // still checked verbatim above.
+  assert.ok(values > 850, `${values} values`);
 });
 
 test("M-12 glance review: a decimal stays whole; split figures give nothing", () => {

@@ -33,6 +33,11 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - End checks: 1,683 tests; 17/17 e2e; export; 17 journeys OK, 0 STOP; item-tools 21/21; a11y 28 routes axe 0, small
   targets 0; contrast 3,382 texts, 0 failures, min 5.42; flows 26/26; case-stage and states audits pass; surface
   budget 0 enforced failures.
+- Owner answered GAS2-M12-1 (a), D-90. Position labels relabelled under the D-90 convention before the rule changed; rule
+  abstains when the Positioning text names another position for another approach, stage or side. Blind set 4 (40 setups,
+  position only, labelled first): precision 23/23, recall 23/27, targets met. Position chip back on 277 of 457 setup pages.
+  The verbatim test's sanity count went from > 900 to > 850 values because D-90 drops about 100 positions; every value is
+  still checked.
 - V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
   onset the pages list, so nothing changed.
 

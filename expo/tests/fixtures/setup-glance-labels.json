@@ -1,5 +1,5 @@
 {
- "about": "M-12 setup glance (run 145). Labels written by hand from each setup's 'Procedure at a glance' and 'Positioning' text BEFORE any extraction rule existed. position: the body position the Positioning text opens with, verbatim, up to the first comma, semicolon, colon, period or a following 'with/in/on/for/after' phrase; null when the text opens with something else (a qualifier such as 'Transabdominal:' or a head-up instruction). duration: the case's operating time as written, verbatim; null when none is given or the setup gives separate times for separate procedures. bloodLoss: the case's blood loss as written (the value only, e.g. 'minimal', '50–100 mL'; 'none' for 'no blood loss'); null when none is given or the figures are split by procedure. Sets: the 457 setups shuffled with mulberry32 seed 145; tune = first 30, heldout = next 30. Targets set before the first run, per field on heldout: precision >= 95%, recall >= 80%. The heldout set is never used to change the rule. heldout2 (added after heldout scored 18/19 on duration precision): shuffle positions 61-90, less every setup viewed while the rule was written or sharing its Procedure or Positioning text with one (12 dropped), 18 left; labelled before the revised rule (own text only, before an appended 'Jaffe x.y:' part) was run on them. Alternatives of equal standing ('Prone (often jackknife) or lateral') are labelled null. heldout3 (for the duration rule revised after heldout2: qualifiers 'or more', 'Under', 'Up to'): shuffle positions 91 on, less every setup viewed in this run or sharing its text, first 25; labelled before the revised rule was run on them. Two approaches of equal standing in the Positioning text ('Supine for X; prone or lateral for Y') are labelled null.",
+ "about": "M-12 setup glance (run 145). Labels written by hand from each setup's 'Procedure at a glance' and 'Positioning' text BEFORE any extraction rule existed. position: the body position the Positioning text opens with, verbatim, up to the first comma, semicolon, colon, period or a following 'with/in/on/for/after' phrase; null when the text opens with something else (a qualifier such as 'Transabdominal:' or a head-up instruction). duration: the case's operating time as written, verbatim; null when none is given or the setup gives separate times for separate procedures. bloodLoss: the case's blood loss as written (the value only, e.g. 'minimal', '50–100 mL'; 'none' for 'no blood loss'); null when none is given or the figures are split by procedure. Sets: the 457 setups shuffled with mulberry32 seed 145; tune = first 30, heldout = next 30. Targets set before the first run, per field on heldout: precision >= 95%, recall >= 80%. The heldout set is never used to change the rule. heldout2 (added after heldout scored 18/19 on duration precision): shuffle positions 61-90, less every setup viewed while the rule was written or sharing its Procedure or Positioning text with one (12 dropped), 18 left; labelled before the revised rule (own text only, before an appended 'Jaffe x.y:' part) was run on them. Alternatives of equal standing ('Prone (often jackknife) or lateral') are labelled null. heldout3 (for the duration rule revised after heldout2: qualifiers 'or more', 'Under', 'Up to'): shuffle positions 91 on, less every setup viewed in this run or sharing its text, first 25; labelled before the revised rule was run on them. Two approaches of equal standing in the Positioning text ('Supine for X; prone or lateral for Y') are labelled null. POSITION RELABELLED under D-90 (owner, run 145, GAS2-M12-1 option a) before the position rule was changed: a position only when the Positioning text gives one body position for the whole operation; null when it names another position for another approach, procedure, stage or variant, including alternatives ('or lithotomy'), exceptions in brackets ('(lateral for calcaneus)') and the opposite side ('(left lateral for a right-sided ductus)'). Not counted as another position: table tilts (Trendelenburg, head up or down), a raised side or chest roll, the position for a spinal or block, rolling over for an urgent conversion, a brief sit-up to check, and prone variants (jackknife, knee-chest frame). tune, heldout, heldout2 and heldout3 were all seen before this relabelling, so none is blind for the D-90 rule; heldout4 is. heldout4 (blind for the D-90 position rule): shuffle positions 91 on, less every setup viewed in this run or sharing its Positioning text with one, first 40; POSITION ONLY labelled (duration and blood loss left null and not scored), before the rule ran. Targets fixed before the run: precision >= 95%, recall >= 80%.",
  "tune": [
   {
    "id": "setup-damage-control-laparotomy",
@@ -15,7 +15,7 @@
   },
   {
    "id": "setup-esophagectomy",
-   "position": "Supine",
+   "position": null,
    "duration": null,
    "bloodLoss": null
   },
@@ -33,7 +33,7 @@
   },
   {
    "id": "setup-tibial-im-nail",
-   "position": "Supine",
+   "position": null,
    "duration": "About 2 h",
    "bloodLoss": "about 200 mL"
   },
@@ -45,7 +45,7 @@
   },
   {
    "id": "setup-trigeminal-rhizotomy",
-   "position": "Reclining",
+   "position": null,
    "duration": "0.5–1.5 h",
    "bloodLoss": "none"
   },
@@ -69,7 +69,7 @@
   },
   {
    "id": "setup-ankle-arthrodesis",
-   "position": "Supine",
+   "position": null,
    "duration": "About 2 h",
    "bloodLoss": "about 100 mL"
   },
@@ -99,7 +99,7 @@
   },
   {
    "id": "setup-esophagomyotomy",
-   "position": "Right lateral decubitus",
+   "position": null,
    "duration": null,
    "bloodLoss": null
   },
@@ -123,7 +123,7 @@
   },
   {
    "id": "setup-percutaneous-nephrolithotomy",
-   "position": "Lateral",
+   "position": null,
    "duration": "2–3 h",
    "bloodLoss": "about 500 mL"
   },
@@ -141,7 +141,7 @@
   },
   {
    "id": "setup-pediatric-pelvic-osteotomy",
-   "position": "Supine or slightly tilted",
+   "position": null,
    "duration": "1.5–4 h",
    "bloodLoss": null
   },
@@ -191,19 +191,19 @@
   },
   {
    "id": "setup-giant-aneurysm",
-   "position": "Supine (or lateral)",
+   "position": null,
    "duration": "6–8 h",
    "bloodLoss": "2000–4000 mL"
   },
   {
    "id": "setup-endovascular-aortic",
-   "position": "Supine",
+   "position": null,
    "duration": "1–3 h",
    "bloodLoss": "usually minimal but up to 2–3 units"
   },
   {
    "id": "setup-pediatric-robotic-urology",
-   "position": "Supine",
+   "position": null,
    "duration": null,
    "bloodLoss": null
   },
@@ -251,7 +251,7 @@
   },
   {
    "id": "setup-infertility-surgery",
-   "position": "Supine or lithotomy",
+   "position": null,
    "duration": null,
    "bloodLoss": null
   },
@@ -275,7 +275,7 @@
   },
   {
    "id": "setup-open-bladder",
-   "position": "Supine",
+   "position": null,
    "duration": null,
    "bloodLoss": "minimal"
   },
@@ -287,19 +287,19 @@
   },
   {
    "id": "setup-combined-spinal-fusion",
-   "position": "Prone",
+   "position": null,
    "duration": "4–10 h",
    "bloodLoss": "500–5000 mL"
   },
   {
    "id": "setup-lap-splenectomy",
-   "position": "45° right lateral decubitus",
+   "position": null,
    "duration": "1–3 h",
    "bloodLoss": "under 100 mL"
   },
   {
    "id": "setup-asd-repair",
-   "position": "Supine",
+   "position": null,
    "duration": "about 2 h",
    "bloodLoss": "minimal"
   },
@@ -457,13 +457,13 @@
   },
   {
    "id": "setup-subphrenic-abscess",
-   "position": "Supine or lateral decubitus",
+   "position": null,
    "duration": "1–1.5 h",
    "bloodLoss": "50–100 mL"
   },
   {
    "id": "setup-leg-fasciotomy",
-   "position": "Supine",
+   "position": null,
    "duration": "30 min or more",
    "bloodLoss": "about 100 mL"
   },
@@ -549,7 +549,7 @@
   },
   {
    "id": "setup-lumbar-fusion",
-   "position": "Prone",
+   "position": null,
    "duration": null,
    "bloodLoss": null
   },
@@ -573,7 +573,7 @@
   },
   {
    "id": "setup-sacrococcygeal-teratoma",
-   "position": "Prone",
+   "position": null,
    "duration": "2–5 h",
    "bloodLoss": "20–80 mL/kg"
   },
@@ -585,7 +585,7 @@
   },
   {
    "id": "setup-pda-ligation",
-   "position": "Right lateral decubitus",
+   "position": null,
    "duration": "30–60 min",
    "bloodLoss": "minimal unless the ductus tears"
   },
@@ -624,6 +624,248 @@
    "position": "Supine",
    "duration": "4–12 h",
    "bloodLoss": "6 units"
+  }
+ ],
+ "heldout4": [
+  {
+   "id": "setup-pelvic-exenteration",
+   "position": "Modified dorsal lithotomy",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-venous-thrombectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-cleft-lip-repair",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-secondary-cleft-surgery",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-pediatric-trauma-access",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-lap-appendectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-shoulder-arthroscopy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tips",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tetralogy-repair",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-body-lift",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-office-dental-implants",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-pediatric-vitrectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-anorectoplasty",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-proctocolectomy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-robotic-prostatectomy",
+   "position": "Lithotomy",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-neck-dissection",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tricuspid-valve",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-fecal-incontinence",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-lateral-lumbar-interbody-fusion",
+   "position": "Lateral decubitus",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-open-adrenalectomy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-emergency-thoracostomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-hirschsprung-pullthrough",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-dorv-repair",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-airway-stent",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-burn-excision-grafting",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-cervical-conization",
+   "position": "Lithotomy",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-laryngectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-brachioplasty",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-emergency-pericardiocentesis",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-penile-surgery",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-bidirectional-glenn",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-cerebral-embolectomy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-gi-endoscopy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-abdominoplasty",
+   "position": "Flexed",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-sentinel-node",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-dilation-evacuation",
+   "position": "Dorsal lithotomy",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-pediatric-laparoscopy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-donor-nephrectomy",
+   "position": "Lateral decubitus",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-labor-epidural",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-osa-surgery",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
   }
  ]
 }

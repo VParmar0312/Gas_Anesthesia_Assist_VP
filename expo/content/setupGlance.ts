@@ -43,9 +43,58 @@ export function glancePosition(text: string | undefined): string | undefined {
     )
   )
     return undefined;
-  return head.split(/\s+/).every((w) => POSITION_WORDS.test(w))
-    ? head
-    : undefined;
+  if (!head.split(/\s+/).every((w) => POSITION_WORDS.test(w))) return undefined;
+  // D-90 (owner, GAS2-M12-1 option a): no position when the text names another one for another approach, stage,
+  // procedure, variant or side, anywhere after the opening phrase, brackets included.
+  return otherPositions(head, t.slice(head.length)) ? undefined : head;
+}
+
+/** Position classes a phrase names; lateral carries its side when it states one. */
+function positionClasses(text: string): Set<string> {
+  const out = new Set<string>();
+  const x = text.toLowerCase();
+  if (/\bsupine\b/.test(x)) out.add("supine");
+  if (/\b(?:prone|jackknife|knee-chest)\b/.test(x)) out.add("prone");
+  if (/\blithotomy\b/.test(x)) out.add("lithotomy");
+  if (/\b(?:sitting|semisitting|semi-sitting|beach[- ]chair)\b/.test(x))
+    out.add("sitting");
+  if (/\breclining\b/.test(x)) out.add("reclining");
+  // "lateral" as a position, not an anatomical word ("lateral knee", "lateral fluoroscopy", "lateral femoral …").
+  for (const m of x.matchAll(
+    /\b(?:(left|right) )?lateral(?= decubitus\b| for\b| with\b| on\b| position\b|\s*[;:,.)]|\s*$)/g,
+  ))
+    out.add(m[1] ? `lateral-${m[1]}` : "lateral");
+  // "shallow right decubitus": decubitus without the word lateral.
+  for (const m of x.matchAll(/\b(?:(left|right) )?decubitus\b/g))
+    if (!/lateral $/.test(x.slice(0, m.index)))
+      out.add(m[1] ? `lateral-${m[1]}` : "lateral");
+  return out;
+}
+
+/**
+ * True when the rest of the Positioning text names a position the opening phrase does not. Not counted (D-90): table
+ * tilts, a raised side or chest roll (no position word), the position for a spinal or block, rolling over for an
+ * urgent conversion, a brief sit-up, and the same position named again.
+ */
+function otherPositions(head: string, rest: string): boolean {
+  const own = positionClasses(head);
+  // "Supine or lithotomy": the opening phrase is itself a choice between positions ("Supine low lithotomy" is one).
+  if (own.size > 1 && /\bor\b/i.test(head)) return true;
+  const ownLateral = [...own].some((c) => c.startsWith("lateral"));
+  const clauses = rest
+    .split(/(?<=[.;])\s+|\(|\)/)
+    .filter(
+      (c) =>
+        !/\b(?:spinal|epidural|block|induction|conversion|sat up)\b/i.test(c),
+    );
+  for (const c of clauses)
+    for (const k of positionClasses(c)) {
+      if (own.has(k)) continue;
+      if (k === "lateral" && ownLateral) continue; // the same position without its side
+      if (k.startsWith("lateral-") && own.has("lateral")) continue;
+      return true;
+    }
+  return false;
 }
 
 const NUM = String.raw`\d+(?:\.\d+)?`;
@@ -187,13 +236,12 @@ export function setupGlance(
 }
 
 /**
- * What the page shows: nothing, for now. A field is shown only when it reaches 95% precision on every blind held-out
- * set. Run 145 measured (tests/setup-glance.test.ts): position 21/22, 14/14, then 17/23 on held-out 3 (every error a
- * setup whose Positioning text gives different positions for different approaches, which the tune labels had counted
- * by their opening position); duration 18/19, 13/14, 16/17; blood loss 19/19, 14/14, 14/15. Whether a setup with
- * several approaches should show one position is the owner's call (OWNER-REVIEW GAS2-M12-1); ledger M-12.
+ * What the page shows. A field is shown only when it reaches 95% precision on a blind held-out set for its current
+ * rule and convention. Position (D-90, GAS2-M12-1 option a: one position for the whole operation, none when another
+ * approach, stage or side uses another): blind set 4, 23/23 right, recall 23/27. Duration (16/17) and blood loss
+ * (14/15) missed on blind set 3 and stay off. tests/setup-glance.test.ts; ledger M-12.
  */
-export const SHOWN: readonly (keyof SetupGlance)[] = [];
+export const SHOWN: readonly (keyof SetupGlance)[] = ["position"];
 
 /** The chips for one setup id, in reading order ("Supine", then "minimal" + "blood loss"); none for other pages. */
 export function setupGlanceChips(

@@ -13,15 +13,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Nobody: run 145 (Claude, 16-17 Dec 2026) stopped on its own rule (two rows in a row below target); the next model picks up from main |
-| Updated | 2026-12-17 UTC, run 145 |
+| Updated | 2026-12-17 UTC, run 145 (owner answer D-90) |
 | Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the run-145 stop commit (glance off the page, GAS2-M12-1, records) after 303c94f |
+| Last pushed commit | the D-90 position-chip commit after 521d01e |
 | Last reviewed commit | 303c94f (run 145 reviewed its own commits through 71ff4a1; the stop commit is records and a revert of the display). Runs 143 and 144 still want a fresh read by another model |
-| Starting checks | 1,683 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; a11y 28 routes axe 0; contrast 0 failures (min 5.42); flows 26/26; studio rules v2 in sync |
-| Row in hand | None. Y-05a waits on GAS2-Y05A-1; M-12 on GAS2-M12-1; S-004 only on the phone check (held-out met by S-028, overage accepted by D-75) |
+| Starting checks | 1,685 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; studio rules v2 in sync |
+| Row in hand | None. M-12: position shown under D-90 (blind 23/23); time and blood loss off, curated key points open. Y-05a waits on GAS2-Y05A-1; S-004 on the phone check |
 | Next step | Read HANDOFF §2 run 145 first: why the run stopped. Owner answers GAS2-Y05A-1 and GAS2-M12-1 unblock the two rows. Otherwise the iPhone and TestFlight items in OWNER-REVIEW; few rows remain that need no owner, phone or clinician |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-M12-1 (new), GAS2-Y05A-1 (new), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
+| Owner items waiting | GAS2-Y05A-1 (new), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
