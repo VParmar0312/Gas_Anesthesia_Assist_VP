@@ -309,14 +309,21 @@ GAS2-L11-1); L-07a store builds drop the dev network prompt and push entitlement
 TestFlight build); C-25 and E-33 closed; L-25b, C-19 and C-20 evidence from the management API and a prebuild.
 Review items 356-383. 764/1027; 1,669 tests (after the stranger review: E-03g and Y-03h). New row V-D52y and owner item GAS2-VD52-4 (calcium chloride's arrest dose, needs an attending). Sign-in email: gas-dev has no custom SMTP sender saved, so its templates cannot change (C-32 blocked; guide Step 0 rewritten).
 
-## 3. Starting checks (expected 2026-12-16, end of run 144)
+**Run 145 (Claude, 16–17 Dec 2026, owner away).** Branch `claude/kind-davinci-8p5ff2`; main fast-forwarded with each
+push. Y-05a unit 1 (52aaec0): setup checklist items are flat rows inside their section, so items over three lines at
+393 px fell 2,440 -> 1,841 of 11,499 with no word changed; the three-line target is still missed and the rest is
+owner question GAS2-Y05A-1. S-004 (27f4568 and the review fix): tool chips on 92 setup checklist lines, authored from
+123 hand labels (`expo/content/itemTools.ts`, `expo/tests/fixtures/item-tool-labels.json`), opening the calculator in
+the case's sheet; `scripts/item-tools-check.js` 21/21. See RUNLOG for the rest.
+
+## 3. Starting checks (expected 2026-12-17, end of run 145)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1669/1669 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1675/1675 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -336,7 +343,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 15/21 normal line
 # negation held-out set (E-06p): tests/fixtures/negation-heldout.json, 24 of 24 (tuned; first run 6 of 24)
 # plan-form fill (W-07): tests/plan-form-golden.test.ts, set 1 16/16, held-out 9/12 (first run 8/12), held-out 2 15/16 (first run 13/16)
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127). S-008 tiers (run 139): 566 of 663 pages over a budget; tier 1 456, tier 2 1,953 of 2,541 sections, tier 3 1 of 2,982; Quick on open 11,588 words (20,807 with every section open)
-# Y-05 lines (repo root, after export; slow, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json> <out.json>  # run 139 (S-032, closed sections opened first): 663 pages, 13,532 of 13,540 measured, 5,474 over two lines; the 8 not found are named and expected (anticoag, labs, abg custom screens; drug-1, drug-4 structured dose card)
+# Y-05 lines (repo root, after export; slow, about 10 min, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json <file>> <out.json>  # run 145 after Y-05a unit 1: 664 pages, 13,569 of 13,577 measured; over three lines: checklist 1,841 of 11,499 (was 2,440), Quick 525 of 1,130. Run 139 (S-032, closed sections opened first): 663 pages, 13,532 of 13,540 measured, 5,474 over two lines; the 8 not found are named and expected (anticoag, labs, abg custom screens; drug-1, drug-4 structured dose card)
 cd ..
 node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 26/26
 node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
@@ -344,6 +351,7 @@ node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-ch
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
+node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
 python3 scripts/ledger.py summary   # 754 / 1021 (run 144)
 python3 scripts/ledger.py check     # exit 0
@@ -401,6 +409,11 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 145:** `python3 scripts/ledger.py <status> <item> <evidence> <note>` replaces the Evidence cell (the note is
+  appended). On a row that already has evidence, pass the old evidence plus the new, or the earlier commits vanish.
+- **Run 145:** the line audit takes about 10 minutes and serves `expo/dist` itself: do not export while it runs. A
+  change in width (padding, an inner box) moves thousands of lines; measure it before deciding a target needs
+  rewording.
 - **Run 143:** the cloud runs Linux (case-sensitive); the owner's Mac and EAS do not. Two files in one folder whose names differ only in case pass every check here and break the Mac build.  `expo/tests/file-name-case.test.ts` (L-32) now guards it. `scripts/test_testflight.py` is not in `npm run check`: run `cd scripts && python3 -m unittest test_testflight` after touching the helper or `expo/eas.json`.
 - **Run 143:** the research environment now reaches dailymed.nlm.nih.gov (SPL XML by setid: `/dailymed/services/v2/spls.json?drug_name=` then `/spls/{setid}.xml`), accessdata.fda.gov, ginasthma.org and who.int. ahajournals.org and cpr.heart.org still answer 403; the AHA 2025 algorithm sheets are in Drive (find them by name with the Drive search, then download by ID). A label read is the fastest way to settle a dose dispute.
 - **Run 143:** every new "Gas follows" body must name a textbook (test) and every cite line stays under 90 characters; give long source titles a `short` name in `content/sources.ts`.

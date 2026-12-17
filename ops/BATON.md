@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Claude, run 145 (16 Dec 2026, owner away, unattended loop) |
 | Updated | 2026-12-16 UTC, run 145 |
 | Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the S-004 item-chips commit after 52aaec0 (Y-05a unit 1) |
-| Last reviewed commit | 3eb1898 (read at run 143's pickup). Run 143's own commits (9a632e6 onward) and all of run 144's still want a fresh read |
-| Starting checks | 1,674 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; node scripts/item-tools-check.js expo/dist 21/21; line audit checklist items over 3 lines 1,841; studio rules v2 in sync |
+| Last pushed commit | the run-145 review commit (item chips keyed by index; HANDOFF and RUNLOG) after 27f4568 and 52aaec0 |
+| Last reviewed commit | 27f4568 (run 145 reviewed its own 52aaec0 and 27f4568 as a stranger). Runs 143 and 144 still want a fresh read by another model |
+| Starting checks | 1,675 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; case-stage audit pass; line audit checklist items over 3 lines 1,841; studio rules v2 in sync |
 | Row in hand | S-004 (in progress: item chips done this run; control budget, held-out accuracy and phone check remain). Y-05a waits on GAS2-Y05A-1 |
-| Next step | Third commit reached: review 52aaec0 and this commit as a stranger (diff, screens, a11y, contrast), then HANDOFF and RUNLOG; then the next row that needs no owner, phone, build or clinician |
+| Next step | Next row that needs no owner, phone, build or clinician (most open 2.0 rows need one of those; see HANDOFF §2 run 145) |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-L11-1 (new: App Review 5.2.2 and ACGME), GAS2-L17-1 (new: 2.0 listing draft), GAS2-VD52-4 (calcium chloride arrest dose), GAS2-SMTP-1 (sender not saved on gas-dev, checked run 144; guide Step 0 rewritten), GAS2-C23-3 (new: redeploy case-build for the E-03f de-identifier fix), GAS2-VD52-3 (pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

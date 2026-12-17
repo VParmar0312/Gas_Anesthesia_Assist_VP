@@ -63,7 +63,7 @@ export function caseView(
     groups,
     rest,
     tools: caseTools(c),
-    /** S-004 (spec 05 §5 (b)): chips on the to-do items a tool serves, by item text. */
+    /** S-004 (spec 05 §5 (b)): chips on the to-do items a tool serves, by item index (`k`). */
     itemTools: caseItemTools(c),
     progress: checklistProgress(c.checklist),
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",

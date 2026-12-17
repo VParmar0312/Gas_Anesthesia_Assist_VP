@@ -177,7 +177,7 @@ function planNamesLocal(c: GasCase): boolean {
 }
 
 /** What every chip of one case is built from, computed once per case. */
-interface ToolContext {
+export interface ToolContext {
   m: ReturnType<typeof caseMeasures>;
   scores: ReturnType<typeof caseRiskScores>;
   extras: ReturnType<typeof caseToolExtras>;
@@ -253,8 +253,10 @@ export function makeCaseTool(
 }
 
 /** Every tool the ranking finds for the case, best first; `caseTools` cuts it to the row. */
-export function rankedCaseTools(c: GasCase): CaseTool[] {
-  const ctx = toolContext(c);
+export function rankedCaseTools(
+  c: GasCase,
+  ctx: ToolContext = toolContext(c),
+): CaseTool[] {
   const { scores, links } = ctx;
   const out: CaseTool[] = [];
   const add = (id: string, reason: ToolReason, pathname?: string) => {
@@ -310,8 +312,11 @@ const ROW_FACTORS: Partial<Record<string, string[]>> = {
 };
 
 /** The row under the case header: the first four, and how many more the ranking found. */
-export function caseTools(c: GasCase): { row: CaseTool[]; more: number } {
-  const all = rankedCaseTools(c);
+export function caseTools(
+  c: GasCase,
+  ctx?: ToolContext,
+): { row: CaseTool[]; more: number } {
+  const all = rankedCaseTools(c, ctx);
   return {
     row: all.slice(0, TOOL_ROW_MAX),
     more: Math.max(0, all.length - TOOL_ROW_MAX),

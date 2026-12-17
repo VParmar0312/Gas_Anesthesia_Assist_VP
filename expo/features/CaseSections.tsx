@@ -331,10 +331,7 @@ export function CaseSections({
                     }
                     tools={
                       libraryChip(it, (href) => router.push(href)) ??
-                      itemChips(
-                        it.edited ? undefined : view.itemTools.get(it.text),
-                        openTool,
-                      )
+                      itemChips(view.itemTools.get(it.k), openTool)
                     }
                   />
                 </SwipeRow>

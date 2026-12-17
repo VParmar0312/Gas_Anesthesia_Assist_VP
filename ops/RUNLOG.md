@@ -6,6 +6,22 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 145 • 16–17 December 2026 UTC • Claude (owner away, unattended loop)
+- Pickup: Claude held the baton last (run 144), so no pick-up review was due. Starting checks matched the handoff:
+  1,669 tests, 17/17 e2e, export, 17 journeys OK. No open `feedback` issues. Branch `claude/kind-davinci-8p5ff2`; main
+  fast-forwarded with each push.
+- Most open 2.0 rows wait on the iPhone, the owner, an attending or a signed build. Rows taken: Y-05a and S-004.
+- 52aaec0 Y-05a unit 1: setup checklist items drew a bordered box inside the section's box; now flat rows (`Check
+  flat`). Line audit, full export, 664 pages: checklist items over three lines 2,440 -> 1,841 of 11,499; Quick lines
+  unchanged at 525 of 1,130. Target (0 over three lines, GAS2-32 b) missed; the rest needs rewording or hiding part of
+  a line, owner question GAS2-Y05A-1 (default: nothing hidden).
+- 27f4568 S-004 chips on single items: 123 setup items naming a Gas calculator hand-labelled first (92 linked, 31 not,
+  `expo/tests/fixtures/item-tool-labels.json`), links authored in `expo/content/itemTools.ts`, chip opens the tool in
+  the case's sheet. `scripts/item-tools-check.js expo/dist` 21/21. Review items 384, 385.
+- Stranger review of both: the chip map was keyed by text, so a resident's own line with a setup line's words could
+  borrow its chip; now keyed by item index, with a test. A source-pattern test (case-tools "draws the row") pins
+  `tools: caseTools(c)` literally; kept the form instead of changing the test.
+
 ### Run 144 • 16 December 2026 UTC • Claude
 - Owner answered five items: accept all 19 corrections; AHA Part 9 PDF in Drive; case-build redeployed; calculator
   rulings to follow current guidelines; Progress to match what ACGME will show (D-88, D-89).

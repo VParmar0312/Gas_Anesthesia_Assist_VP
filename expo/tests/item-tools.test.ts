@@ -89,6 +89,29 @@ test("S-004 item chips: only a setup's own line as written; never an edit, a sug
   assert.deepEqual(itemToolIds(setupItem(`${text}.`)), []);
 });
 
+test("S-004 item chips: keyed by the item, so the resident's own line with the same words gets none", () => {
+  const c = mk("0900 Cataract MAC", "78 yo M");
+  const k = c.checklist.findIndex((i) => ITEM_TOOLS.has(i.text));
+  assert.ok(k >= 0);
+  const mine = {
+    ...c,
+    checklist: [
+      ...c.checklist,
+      { ...c.checklist[k], from: "mine" as const, source: "mine" },
+    ],
+  };
+  const m = caseItemTools(mine);
+  assert.ok(m.has(k));
+  assert.equal(m.has(mine.checklist.length - 1), false);
+  const edited = {
+    ...c,
+    checklist: c.checklist.map((i, n) =>
+      n === k ? { ...i, edited: true } : i,
+    ),
+  };
+  assert.equal(caseItemTools(edited).has(k), false);
+});
+
 test("S-004 item chips: a bariatric case shows Airway, STOP-Bang and Lung-protective on their own lines", () => {
   const c = mk(
     "0730 Lap sleeve gastrectomy GA",

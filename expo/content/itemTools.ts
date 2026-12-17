@@ -10,7 +10,12 @@
  * Presentation only: no item text changes, and the chip opens Gas's own tested calculator (D-14).
  */
 import type { CaseItem, GasCase } from "./caseWorkspace";
-import { makeCaseTool, toolContext, type CaseTool } from "./caseTools";
+import {
+  makeCaseTool,
+  toolContext,
+  type CaseTool,
+  type ToolContext,
+} from "./caseTools";
 
 /** Spec 05 §5: never more than two chips on an item. */
 export const ITEM_TOOLS_MAX = 2;
@@ -139,19 +144,29 @@ export function itemToolIds(it: CaseItem): string[] {
   return [...(ITEM_TOOLS.get(it.text) ?? [])].slice(0, ITEM_TOOLS_MAX);
 }
 
-/** The chips for every item of a case that earns one, by item text; built once per case. */
-export function caseItemTools(c: GasCase): Map<string, CaseTool[]> {
-  const out = new Map<string, CaseTool[]>();
-  let ctx: ReturnType<typeof toolContext> | undefined;
-  for (const it of c.checklist) {
+/**
+ * The chips for every item of a case that earns one, by the item's index in `c.checklist` (the case page's `k`), so
+ * a resident's own line that happens to share a setup line's words never borrows its chip. One chip per tool is
+ * built once per case and shared by the lines that name it.
+ */
+export function caseItemTools(
+  c: GasCase,
+  ctx?: ToolContext,
+): Map<number, CaseTool[]> {
+  const out = new Map<number, CaseTool[]>();
+  const built = new Map<string, CaseTool | undefined>();
+  c.checklist.forEach((it, k) => {
     const ids = itemToolIds(it);
-    if (!ids.length || out.has(it.text)) continue;
+    if (!ids.length) return;
     ctx ??= toolContext(c);
-    const tools = ids
-      .filter((id) => !(ctx!.child && ADULT_TOOLS.has(id)))
-      .map((id) => makeCaseTool(ctx!, id, "item"))
-      .filter((t): t is CaseTool => !!t);
-    if (tools.length) out.set(it.text, tools);
-  }
+    const tools: CaseTool[] = [];
+    for (const id of ids) {
+      if (ctx.child && ADULT_TOOLS.has(id)) continue;
+      if (!built.has(id)) built.set(id, makeCaseTool(ctx, id, "item"));
+      const t = built.get(id);
+      if (t) tools.push(t);
+    }
+    if (tools.length) out.set(k, tools);
+  });
   return out;
 }
