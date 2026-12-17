@@ -23,7 +23,12 @@ const fx = JSON.parse(
     path.join(__dirname, "fixtures", "setup-glance-labels.json"),
     "utf8",
   ),
-) as { tune: Label[]; heldout: Label[]; heldout2: Label[] };
+) as {
+  tune: Label[];
+  heldout: Label[];
+  heldout2: Label[];
+  heldout3: Label[];
+};
 const by = new Map(caseSetups.map((s) => [s.id, s]));
 const fields: (keyof SetupGlance)[] = ["position", "duration", "bloodLoss"];
 
@@ -63,8 +68,14 @@ const FLOORS: Record<
   },
   heldout2: {
     position: [14, 14, 14],
-    duration: [13, 14, 14],
+    duration: [14, 14, 14],
     bloodLoss: [14, 14, 14],
+  },
+  // Blind for the rule with "or more", "Under", "Up to" (run 145), scored once.
+  heldout3: {
+    position: [17, 23, 17],
+    duration: [16, 17, 17],
+    bloodLoss: [14, 15, 17],
   },
 };
 
@@ -72,12 +83,15 @@ test("M-12 glance: the sets are the labelled ones, disjoint", () => {
   assert.equal(fx.tune.length, 30);
   assert.equal(fx.heldout.length, 30);
   assert.equal(fx.heldout2.length, 18);
-  const ids = [...fx.tune, ...fx.heldout, ...fx.heldout2].map((l) => l.id);
+  assert.equal(fx.heldout3.length, 25);
+  const ids = [...fx.tune, ...fx.heldout, ...fx.heldout2, ...fx.heldout3].map(
+    (l) => l.id,
+  );
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(by.has(id), id);
 });
 
-for (const set of ["tune", "heldout", "heldout2"] as const)
+for (const set of ["tune", "heldout", "heldout2", "heldout3"] as const)
   test(`M-12 glance: ${set} at or above its first measured figures`, () => {
     for (const f of fields) {
       const { shown, right, labelled } = score(fx[set], f);
@@ -91,26 +105,33 @@ for (const set of ["tune", "heldout", "heldout2"] as const)
     }
   });
 
-test("M-12 glance: duration stays off the page (missed 95% precision on both held-out sets)", () => {
-  assert.deepEqual([...SHOWN], ["position", "bloodLoss"]);
-  for (const s of caseSetups)
-    assert.ok(setupGlanceChips(s.id).every((c) => c.field !== "duration"));
+test("M-12 glance: no field is shown until it meets 95% precision on every blind set (held-out 3 missed all three)", () => {
+  assert.deepEqual([...SHOWN], []);
+  for (const s of caseSetups) assert.deepEqual(setupGlanceChips(s.id), []);
   assert.deepEqual(setupGlanceChips("drug-1"), []);
 });
 
-test("M-12 glance: every chip is cut verbatim from the setup's own text", () => {
-  let chips = 0;
-  for (const s of caseSetups)
-    for (const c of setupGlanceChips(s.id)) {
-      chips++;
-      if (c.value === "No") {
-        assert.match(s.procedure, /\bno blood loss\b/i, s.id);
-        continue;
-      }
-      const own = c.field === "position" ? s.positioning : s.procedure;
-      assert.ok(own.includes(c.value), `${s.id}: ${c.value}`);
+test("M-12 glance: every extracted value is cut verbatim from the setup's own text", () => {
+  let values = 0;
+  for (const s of caseSetups) {
+    const g = setupGlance(s);
+    if (g.position) {
+      values++;
+      assert.ok(s.positioning.includes(g.position), `${s.id}: ${g.position}`);
     }
-  assert.ok(chips > 600, `${chips} chips`);
+    if (g.duration) {
+      values++;
+      assert.ok(s.procedure.includes(g.duration), `${s.id}: ${g.duration}`);
+    }
+    if (g.bloodLoss) {
+      values++;
+      if (g.bloodLoss === "none")
+        assert.match(s.procedure, /\bno blood loss\b/i, s.id);
+      else
+        assert.ok(s.procedure.includes(g.bloodLoss), `${s.id}: ${g.bloodLoss}`);
+    }
+  }
+  assert.ok(values > 900, `${values} values`);
 });
 
 test("M-12 glance review: a decimal stays whole; split figures give nothing", () => {

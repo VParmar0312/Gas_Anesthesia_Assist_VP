@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude, run 145 (16 Dec 2026, owner away, unattended loop) |
-| Updated | 2026-12-16 UTC, run 145 |
+| Held by | Nobody: run 145 (Claude, 16-17 Dec 2026) stopped on its own rule (two rows in a row below target); the next model picks up from main |
+| Updated | 2026-12-17 UTC, run 145 |
 | Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the M-12 review commit (decimal blood loss; HANDOFF, RUNLOG) after 71ff4a1 |
-| Last reviewed commit | 71ff4a1 (run 145 reviewed its own commits through 71ff4a1). Runs 143 and 144 still want a fresh read by another model |
-| Starting checks | 1,682 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; studio rules v2 in sync |
-| Row in hand | M-12 (in progress: glance shows position and blood loss; duration missed 95% precision on both blind sets and stays off the page). Y-05a also ended below target this run; one more row below target stops the run |
-| Next step | Next row that needs no owner, phone, build or clinician; review this commit with the next two |
+| Last pushed commit | the run-145 stop commit (glance off the page, GAS2-M12-1, records) after 303c94f |
+| Last reviewed commit | 303c94f (run 145 reviewed its own commits through 71ff4a1; the stop commit is records and a revert of the display). Runs 143 and 144 still want a fresh read by another model |
+| Starting checks | 1,683 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; a11y 28 routes axe 0; contrast 0 failures (min 5.42); flows 26/26; studio rules v2 in sync |
+| Row in hand | None. Y-05a waits on GAS2-Y05A-1; M-12 on GAS2-M12-1; S-004 only on the phone check (held-out met by S-028, overage accepted by D-75) |
+| Next step | Read HANDOFF §2 run 145 first: why the run stopped. Owner answers GAS2-Y05A-1 and GAS2-M12-1 unblock the two rows. Otherwise the iPhone and TestFlight items in OWNER-REVIEW; few rows remain that need no owner, phone or clinician |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-L11-1 (new: App Review 5.2.2 and ACGME), GAS2-L17-1 (new: 2.0 listing draft), GAS2-VD52-4 (calcium chloride arrest dose), GAS2-SMTP-1 (sender not saved on gas-dev, checked run 144; guide Step 0 rewritten), GAS2-C23-3 (new: redeploy case-build for the E-03f de-identifier fix), GAS2-VD52-3 (pre-arrest epinephrine in the high-spinal step), GAS2-K31-1 (four help-page hosts), GAS2-C23-2 (escalation cost), GAS2-S030-1 (four tool-row choices), GAS2-C06A-1, GAS2-ACGME-1, GAS2-SMTP-1, GAS2-PROD-2, GAS2-34 delete test, GAS_ALLOW_EVAL_TOKEN on gas-dev, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
+| Owner items waiting | GAS2-M12-1 (new), GAS2-Y05A-1 (new), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

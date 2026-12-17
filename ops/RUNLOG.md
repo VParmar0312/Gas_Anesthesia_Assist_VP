@@ -26,6 +26,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   95%), blood loss 19/19; a fix for the miss, then held-out 2 (18 unseen setups) position 14/14, duration 13/14 (missed
   again), blood loss 14/14. Page shows position and blood loss only (421 of 457 setups). Review of 71ff4a1: a decimal
   blood loss ("1.5 L") would have been cut to "1"; fixed with a test (none in today's text). Review items 384-386.
+- M-12 duration rule revised ("or more", "Under", "Up to"), then a third blind set (25 setups never viewed this run):
+  position 17/23, duration 16/17, blood loss 14/15, all below 95%. Position errors are all multi-approach setups, part
+  rule and part a label convention that changed after the tune set. Glance taken off the page (`SHOWN` empty);
+  GAS2-M12-1. Run stopped: second row in a row below target.
+- End checks: 1,683 tests; 17/17 e2e; export; 17 journeys OK, 0 STOP; item-tools 21/21; a11y 28 routes axe 0, small
+  targets 0; contrast 3,382 texts, 0 failures, min 5.42; flows 26/26; case-stage and states audits pass; surface
+  budget 0 enforced failures.
 - V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
   onset the pages list, so nothing changed.
 

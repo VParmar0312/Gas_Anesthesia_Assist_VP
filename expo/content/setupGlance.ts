@@ -51,10 +51,10 @@ export function glancePosition(text: string | undefined): string | undefined {
 const NUM = String.raw`\d+(?:\.\d+)?`;
 const SPAN = String.raw`${NUM}(?:–${NUM})?`;
 const UNIT = String.raw`(?:h|min|s)\b`;
-/** "0.5–2 h", "About 2 h", "30 min–3 h", "30 s to 2 min", "total 2.5–3 h". */
+/** "0.5–2 h", "About 2 h", "30 min–3 h", "30 s to 2 min", "total 2.5–3 h", "Under 1 h", "30 min or more". */
 const TIME = new RegExp(
-  String.raw`(?:(?:about|About|usually|Usually|total) )?${SPAN} ?${UNIT}(?:(?:–| to )${SPAN} ?${UNIT})?`,
-  "g",
+  String.raw`(?:(?:about|usually|total|under|up to|over) )?${SPAN} ?${UNIT}(?:(?:–| to )${SPAN} ?${UNIT})?(?: or (?:more|longer|less)\b)?`,
+  "gi",
 );
 
 /** Text with every parenthesised part blanked (same length), so positions still line up. */
@@ -187,11 +187,13 @@ export function setupGlance(
 }
 
 /**
- * What the page shows. Duration is measured but not shown: on hand labels it missed the 95% precision target on the
- * blind held-out sets (18/19 on the first, a child's time from an appended Jaffe section; 13/14 on the second, "30 min"
- * cut from "30 min or more"), while position (21/22, 14/14) and blood loss (19/19, 14/14) met it. Ledger M-12.
+ * What the page shows: nothing, for now. A field is shown only when it reaches 95% precision on every blind held-out
+ * set. Run 145 measured (tests/setup-glance.test.ts): position 21/22, 14/14, then 17/23 on held-out 3 (every error a
+ * setup whose Positioning text gives different positions for different approaches, which the tune labels had counted
+ * by their opening position); duration 18/19, 13/14, 16/17; blood loss 19/19, 14/14, 14/15. Whether a setup with
+ * several approaches should show one position is the owner's call (OWNER-REVIEW GAS2-M12-1); ledger M-12.
  */
-export const SHOWN: readonly (keyof SetupGlance)[] = ["position", "bloodLoss"];
+export const SHOWN: readonly (keyof SetupGlance)[] = [];
 
 /** The chips for one setup id, in reading order ("Supine", then "minimal" + "blood loss"); none for other pages. */
 export function setupGlanceChips(

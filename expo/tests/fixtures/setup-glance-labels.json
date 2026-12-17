@@ -1,5 +1,5 @@
 {
- "about": "M-12 setup glance (run 145). Labels written by hand from each setup's 'Procedure at a glance' and 'Positioning' text BEFORE any extraction rule existed. position: the body position the Positioning text opens with, verbatim, up to the first comma, semicolon, colon, period or a following 'with/in/on/for/after' phrase; null when the text opens with something else (a qualifier such as 'Transabdominal:' or a head-up instruction). duration: the case's operating time as written, verbatim; null when none is given or the setup gives separate times for separate procedures. bloodLoss: the case's blood loss as written (the value only, e.g. 'minimal', '50–100 mL'; 'none' for 'no blood loss'); null when none is given or the figures are split by procedure. Sets: the 457 setups shuffled with mulberry32 seed 145; tune = first 30, heldout = next 30. Targets set before the first run, per field on heldout: precision >= 95%, recall >= 80%. The heldout set is never used to change the rule. heldout2 (added after heldout scored 18/19 on duration precision): shuffle positions 61-90, less every setup viewed while the rule was written or sharing its Procedure or Positioning text with one (12 dropped), 18 left; labelled before the revised rule (own text only, before an appended 'Jaffe x.y:' part) was run on them. Alternatives of equal standing ('Prone (often jackknife) or lateral') are labelled null.",
+ "about": "M-12 setup glance (run 145). Labels written by hand from each setup's 'Procedure at a glance' and 'Positioning' text BEFORE any extraction rule existed. position: the body position the Positioning text opens with, verbatim, up to the first comma, semicolon, colon, period or a following 'with/in/on/for/after' phrase; null when the text opens with something else (a qualifier such as 'Transabdominal:' or a head-up instruction). duration: the case's operating time as written, verbatim; null when none is given or the setup gives separate times for separate procedures. bloodLoss: the case's blood loss as written (the value only, e.g. 'minimal', '50–100 mL'; 'none' for 'no blood loss'); null when none is given or the figures are split by procedure. Sets: the 457 setups shuffled with mulberry32 seed 145; tune = first 30, heldout = next 30. Targets set before the first run, per field on heldout: precision >= 95%, recall >= 80%. The heldout set is never used to change the rule. heldout2 (added after heldout scored 18/19 on duration precision): shuffle positions 61-90, less every setup viewed while the rule was written or sharing its Procedure or Positioning text with one (12 dropped), 18 left; labelled before the revised rule (own text only, before an appended 'Jaffe x.y:' part) was run on them. Alternatives of equal standing ('Prone (often jackknife) or lateral') are labelled null. heldout3 (for the duration rule revised after heldout2: qualifiers 'or more', 'Under', 'Up to'): shuffle positions 91 on, less every setup viewed in this run or sharing its text, first 25; labelled before the revised rule was run on them. Two approaches of equal standing in the Positioning text ('Supine for X; prone or lateral for Y') are labelled null.",
  "tune": [
   {
    "id": "setup-damage-control-laparotomy",
@@ -472,6 +472,158 @@
    "position": "Lithotomy",
    "duration": null,
    "bloodLoss": null
+  }
+ ],
+ "heldout3": [
+  {
+   "id": "setup-robotic-gyn-oncology",
+   "position": "Dorsal lithotomy",
+   "duration": "1.5–5 h",
+   "bloodLoss": "50–1500 mL"
+  },
+  {
+   "id": "setup-pollicization",
+   "position": "Supine",
+   "duration": "3–4 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-lefort-osteotomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-deep-neck-abscess",
+   "position": "Supine",
+   "duration": "30–90 min",
+   "bloodLoss": "under 30 mL"
+  },
+  {
+   "id": "setup-tracheobronchial-injury",
+   "position": null,
+   "duration": "2–3 h",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tibial-nonunion",
+   "position": null,
+   "duration": "2–3 h",
+   "bloodLoss": "about 100 mL"
+  },
+  {
+   "id": "setup-stoma-closure",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-femoral-hernia",
+   "position": "Supine",
+   "duration": "1–1.5 h",
+   "bloodLoss": "25–50 mL"
+  },
+  {
+   "id": "setup-tracheobronchoplasty",
+   "position": "Left lateral decubitus",
+   "duration": "4–6 h",
+   "bloodLoss": "under 500 mL"
+  },
+  {
+   "id": "setup-choanal-atresia",
+   "position": "Supine",
+   "duration": "30 min–2 h",
+   "bloodLoss": "under 10 mL"
+  },
+  {
+   "id": "setup-glossectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-arterial-embolectomy",
+   "position": "Supine",
+   "duration": "1–4 h",
+   "bloodLoss": "100–300 mL"
+  },
+  {
+   "id": "setup-lumbar-fusion",
+   "position": "Prone",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-uterine-inversion",
+   "position": null,
+   "duration": null,
+   "bloodLoss": "250–3000 mL"
+  },
+  {
+   "id": "setup-transoral-robotic",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-donor-hepatectomy",
+   "position": "Supine",
+   "duration": "3–5 h",
+   "bloodLoss": "250–500 mL"
+  },
+  {
+   "id": "setup-sacrococcygeal-teratoma",
+   "position": "Prone",
+   "duration": "2–5 h",
+   "bloodLoss": "20–80 mL/kg"
+  },
+  {
+   "id": "setup-mitral-valve",
+   "position": null,
+   "duration": "3–4 h",
+   "bloodLoss": "300–400 mL"
+  },
+  {
+   "id": "setup-pda-ligation",
+   "position": "Right lateral decubitus",
+   "duration": "30–60 min",
+   "bloodLoss": "minimal unless the ductus tears"
+  },
+  {
+   "id": "setup-orchiopexy",
+   "position": "Supine",
+   "duration": "About 1 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-lap-inguinal-hernia",
+   "position": "Supine",
+   "duration": "1–2 h",
+   "bloodLoss": "under 50 mL"
+  },
+  {
+   "id": "setup-arm-surgery",
+   "position": null,
+   "duration": "45 min–6 h",
+   "bloodLoss": "minimal to over 500 mL"
+  },
+  {
+   "id": "setup-interventional-bronchoscopy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-free-flap",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-liver-transplant",
+   "position": "Supine",
+   "duration": "4–12 h",
+   "bloodLoss": "6 units"
   }
  ]
 }

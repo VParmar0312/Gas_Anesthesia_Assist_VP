@@ -316,17 +316,19 @@ owner question GAS2-Y05A-1. S-004 (27f4568 and the review fix): tool chips on 92
 123 hand labels (`expo/content/itemTools.ts`, `expo/tests/fixtures/item-tool-labels.json`), opening the calculator in
 the case's sheet; `scripts/item-tools-check.js` 21/21. M-12 (0fce184 labels, 71ff4a1 rule and page): a glance under
 each case setup's title with position and blood loss cut verbatim from its own text (421 of 457 setups), judged on
-hand labels committed first; duration missed 95% precision on both blind sets (18/19, 13/14) and is kept off the
-page. Two rows ended below target this run (Y-05a, M-12 duration), not back to back. See RUNLOG for the rest.
+hand labels committed first. A third blind set (25 unseen setups) missed 95% precision on all three fields
+(position 17/23: setups with several approaches; duration 16/17; blood loss 14/15), so the glance is off the page
+(`SHOWN` empty) and GAS2-M12-1 asks the owner how to treat several approaches. **The run stopped there:** M-12 was
+the second row in a row below target (Y-05a missed too, earlier). See RUNLOG for the rest.
 
-## 3. Starting checks (expected 2026-12-17, run 145)
+## 3. Starting checks (expected 2026-12-17, end of run 145)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1682/1682 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1683/1683 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -356,7 +358,7 @@ node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/
 node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
 node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 754 / 1021 (run 144)
+python3 scripts/ledger.py summary   # 764 / 1027 (run 145: no row finished; Y-05a, S-004, M-12 advanced)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -412,6 +414,9 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 145:** write the label convention for the hard cases before labelling any set, and keep it for every set.
+  M-12's tune labels gave a multi-approach setup its opening position and the later held-out labels gave it null, so
+  a third held-out set measured a convention change as much as the rule (GAS2-M12-1).
 - **Run 145:** a held-out set is blind only until it has been looked at. Rule outputs printed on "unlabelled" samples
   while designing quietly use up setups (and any setup sharing their text); before scoring a new held-out set, list
   every id whose output or text was viewed and drop those (M-12 held-out 2: 30 drawn, 12 dropped, 18 scored).
