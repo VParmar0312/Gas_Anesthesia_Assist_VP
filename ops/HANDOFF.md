@@ -8,7 +8,7 @@ session, or a different model, needs to continue with no chat history. Structure
 
 ## 1. Prompt to paste into the next session
 
-The full prompt is `ops/NEXT-SESSION-PROMPT.md` (any tool: Claude Code, Codex, Gemini CLI). After a model switch mid-run, use the pick-up prompt in `ops/guides/MULTI-MODEL.md` instead. Short version:
+**Run 145: one milestone per session is the recommended way to work (`ops/guides/SESSION-WORKFLOW.md`, with a ready prompt for Y-05b).** The full prompt is `ops/NEXT-SESSION-PROMPT.md` (any tool: Claude Code, Codex, Gemini CLI). After a model switch mid-run, use the pick-up prompt in `ops/guides/MULTI-MODEL.md` instead. Short version:
 
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,

@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: run 145 (Claude, 16-17 Dec 2026) stopped on its own rule (two rows in a row below target); the next model picks up from main |
+| Held by | Nobody: run 145 (Claude, 16-17 Dec 2026) ended after applying D-90 and D-91; the next session picks up from main |
 | Updated | 2026-12-17 UTC, run 145 (owner answers D-90, D-91) |
 | Branch | claude/kind-davinci-8p5ff2 → main (fast-forward only) |
-| Last pushed commit | the D-91 Quick-lines commit after 12752b3 |
+| Last pushed commit | the session-workflow guide commit after 8e616f8 |
 | Last reviewed commit | 303c94f (run 145 reviewed its own commits through 71ff4a1; the stop commit is records and a revert of the display). Runs 143 and 144 still want a fresh read by another model |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules v2 in sync |
 | Row in hand | None. Y-05b (checklist rewording in sourced batches, one setup page per commit) is the next row that needs no owner; it needs the textbook from Drive in the research environment |
-| Next step | Y-05b first batch: setup-lap-chole (curated); read Jaffe 6e 7.7 by Drive file ID, reword its items over three lines with Corrections rows |
+| Next step | Y-05b first batch (setup-lap-chole) in a fresh session with the prompt in ops/guides/SESSION-WORKFLOW.md; one milestone per session |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-D91-1 (new, low), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
