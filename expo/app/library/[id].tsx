@@ -41,6 +41,8 @@ import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
 import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
+import { setupGlanceChips } from "../../content/setupGlance";
+import { NumberChip } from "../../components/flow/NumberChip";
 
 /**
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
@@ -109,6 +111,7 @@ export default function Detail() {
       </Screen>
     );
   const points = keyPoints(entry.summary);
+  const glance = setupGlanceChips(entry.id);
   // D-78 (S-008, packet 008 "first content within 160 px"): the first content sits directly under the title block,
   // so the Quick / In-depth choice follows it, as on drug pages (features/DrugDetail.tsx): after the block images, the
   // cheat sheet, the setup's tools, the checklist when a setup has no tools, or the first section.
@@ -148,6 +151,17 @@ export default function Detail() {
         </>
       }
     >
+      {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. */}
+      {glance.length ? (
+        <View
+          accessibilityLabel="At a glance"
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+        >
+          {glance.map((c) => (
+            <NumberChip key={c.field} value={c.value} basis={c.basis} />
+          ))}
+        </View>
+      ) : null}
       {points && (
         <Panel title="Key points" tone="blue">
           <BodyText
