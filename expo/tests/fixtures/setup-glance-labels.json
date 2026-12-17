@@ -1,0 +1,367 @@
+{
+ "about": "M-12 setup glance (run 145). Labels written by hand from each setup's 'Procedure at a glance' and 'Positioning' text BEFORE any extraction rule existed. position: the body position the Positioning text opens with, verbatim, up to the first comma, semicolon, colon, period or a following 'with/in/on/for/after' phrase; null when the text opens with something else (a qualifier such as 'Transabdominal:' or a head-up instruction). duration: the case's operating time as written, verbatim; null when none is given or the setup gives separate times for separate procedures. bloodLoss: the case's blood loss as written (the value only, e.g. 'minimal', '50–100 mL'; 'none' for 'no blood loss'); null when none is given or the figures are split by procedure. Sets: the 457 setups shuffled with mulberry32 seed 145; tune = first 30, heldout = next 30. Targets set before the first run, per field on heldout: precision >= 95%, recall >= 80%. The heldout set is never used to change the rule.",
+ "tune": [
+  {
+   "id": "setup-damage-control-laparotomy",
+   "position": "Supine",
+   "duration": "45–90 min",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-rhinoplasty",
+   "position": null,
+   "duration": "1–2.5 h",
+   "bloodLoss": "25–100 mL"
+  },
+  {
+   "id": "setup-esophagectomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-truncus-repair",
+   "position": "Supine",
+   "duration": "2.5–3 h",
+   "bloodLoss": "moderate"
+  },
+  {
+   "id": "setup-tavr",
+   "position": "Supine",
+   "duration": "1–3 h",
+   "bloodLoss": "usually under 200 mL"
+  },
+  {
+   "id": "setup-tibial-im-nail",
+   "position": "Supine",
+   "duration": "About 2 h",
+   "bloodLoss": "about 200 mL"
+  },
+  {
+   "id": "setup-finger-joint-arthroplasty",
+   "position": "Supine",
+   "duration": "About 2.5 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-trigeminal-rhizotomy",
+   "position": "Reclining",
+   "duration": "0.5–1.5 h",
+   "bloodLoss": "none"
+  },
+  {
+   "id": "setup-breast-augmentation",
+   "position": "Supine",
+   "duration": "About 1 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-dilation-curettage",
+   "position": "Dorsal lithotomy",
+   "duration": "5–15 min",
+   "bloodLoss": "0–50 mL"
+  },
+  {
+   "id": "setup-tcar",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-ankle-arthrodesis",
+   "position": "Supine",
+   "duration": "About 2 h",
+   "bloodLoss": "about 100 mL"
+  },
+  {
+   "id": "setup-anterior-thoracic-spine",
+   "position": "Lateral decubitus",
+   "duration": "2–6 h",
+   "bloodLoss": "200–5000 mL"
+  },
+  {
+   "id": "setup-office-based-anesthesia",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-nec-laparotomy",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-chest-tube",
+   "position": "Supine",
+   "duration": "About 5 min",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-esophagomyotomy",
+   "position": "Right lateral decubitus",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-lap-fundoplication",
+   "position": "Supine low lithotomy",
+   "duration": "1.5–3 h",
+   "bloodLoss": "under 75 mL"
+  },
+  {
+   "id": "setup-interstitial-implants",
+   "position": "Modified dorsal lithotomy",
+   "duration": "1.5–3 h",
+   "bloodLoss": "150–350 mL"
+  },
+  {
+   "id": "setup-replantation",
+   "position": "Supine",
+   "duration": "3–12 h",
+   "bloodLoss": "under 500 mL"
+  },
+  {
+   "id": "setup-percutaneous-nephrolithotomy",
+   "position": "Lateral",
+   "duration": "2–3 h",
+   "bloodLoss": "about 500 mL"
+  },
+  {
+   "id": "setup-sofield-rodding",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": "50–250 mL per bone"
+  },
+  {
+   "id": "setup-posterior-c1-c2-fusion",
+   "position": "Prone",
+   "duration": null,
+   "bloodLoss": "100–500 mL"
+  },
+  {
+   "id": "setup-pediatric-pelvic-osteotomy",
+   "position": "Supine or slightly tilted",
+   "duration": "1.5–4 h",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-rop-laser",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-ptosis",
+   "position": "Supine",
+   "duration": "0.5–1 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-acdf",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-af-ablation",
+   "position": "Supine",
+   "duration": "2–4 h",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-pediatric-pcnl",
+   "position": "Prone",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-lap-heller",
+   "position": "Supine lithotomy",
+   "duration": "1.5–2 h",
+   "bloodLoss": "minimal"
+  }
+ ],
+ "heldout": [
+  {
+   "id": "setup-triple-arthrodesis",
+   "position": "Supine",
+   "duration": "1–5 h",
+   "bloodLoss": "under 50–100 mL"
+  },
+  {
+   "id": "setup-giant-aneurysm",
+   "position": "Supine (or lateral)",
+   "duration": "6–8 h",
+   "bloodLoss": "2000–4000 mL"
+  },
+  {
+   "id": "setup-endovascular-aortic",
+   "position": "Supine",
+   "duration": "1–3 h",
+   "bloodLoss": "usually minimal but up to 2–3 units"
+  },
+  {
+   "id": "setup-pediatric-robotic-urology",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-dehiscence",
+   "position": "Supine",
+   "duration": "1–2 h",
+   "bloodLoss": "50–100 mL"
+  },
+  {
+   "id": "setup-abdominal-wall-defect",
+   "position": "Supine",
+   "duration": "About 2 h",
+   "bloodLoss": "5–10 mL/kg"
+  },
+  {
+   "id": "setup-spasticity-surgery",
+   "position": "Prone",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-cricothyrotomy",
+   "position": "Supine",
+   "duration": "30 s to 2 min",
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-panendoscopy",
+   "position": null,
+   "duration": null,
+   "bloodLoss": "usually minor"
+  },
+  {
+   "id": "setup-blepharoplasty",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-portal-devascularization",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": "1000–2000 mL"
+  },
+  {
+   "id": "setup-infertility-surgery",
+   "position": "Supine or lithotomy",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-empyema-drainage",
+   "position": "Usually lateral",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tracheal-resection",
+   "position": "Supine",
+   "duration": "About 3 h",
+   "bloodLoss": "50–100 mL"
+  },
+  {
+   "id": "setup-varicose-veins",
+   "position": "Supine",
+   "duration": "2–3 h",
+   "bloodLoss": "50–250 mL"
+  },
+  {
+   "id": "setup-open-bladder",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-pediatric-liver-transplant",
+   "position": "Supine",
+   "duration": "4–6 h",
+   "bloodLoss": "300–1500 mL"
+  },
+  {
+   "id": "setup-combined-spinal-fusion",
+   "position": "Prone",
+   "duration": "4–10 h",
+   "bloodLoss": "500–5000 mL"
+  },
+  {
+   "id": "setup-lap-splenectomy",
+   "position": "45° right lateral decubitus",
+   "duration": "1–3 h",
+   "bloodLoss": "under 100 mL"
+  },
+  {
+   "id": "setup-asd-repair",
+   "position": "Supine",
+   "duration": "about 2 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-office-dental-rehabilitation",
+   "position": "Supine",
+   "duration": "90–180 min",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-mediastinoscopy",
+   "position": "Supine",
+   "duration": "About 1 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-aortic-dissection",
+   "position": null,
+   "duration": "3–5 h",
+   "bloodLoss": "400–800 mL"
+  },
+  {
+   "id": "setup-open-fundoplication",
+   "position": null,
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-pediatric-kidney-transplant",
+   "position": "Supine",
+   "duration": "3–5 h",
+   "bloodLoss": "minimal"
+  },
+  {
+   "id": "setup-inguinal-urologic",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-syndactyly-release",
+   "position": "Supine",
+   "duration": "2–4 h",
+   "bloodLoss": "about 20 mL"
+  },
+  {
+   "id": "setup-thoracoplasty",
+   "position": "Usually lateral",
+   "duration": "2–3 h",
+   "bloodLoss": "500 mL or more"
+  },
+  {
+   "id": "setup-stereotactic-neurosurgery",
+   "position": "Supine",
+   "duration": null,
+   "bloodLoss": null
+  },
+  {
+   "id": "setup-tonsillectomy",
+   "position": null,
+   "duration": "30–60 min",
+   "bloodLoss": "25–200 mL"
+  }
+ ]
+}
