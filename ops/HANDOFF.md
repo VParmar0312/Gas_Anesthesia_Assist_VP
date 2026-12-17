@@ -31,6 +31,15 @@ session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings be
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**Run 146 (Claude, 17 Dec 2026): Y-05b batch 1 only (one milestone per session).** setup-lap-chole: nine checklist
+items reworded to three lines at 393 px after re-reading Jaffe 6e 7.7 and Barash 9e ch 44 (d4214a1, nine Corrections
+rows). Items over three lines on the page 11 -> 2; the capnothorax and CO₂ embolism items stay long and are listed
+(GAS2-Y05B-1, default leave them). New helper `scripts/try-lines.js` measures candidate wordings in the rendered page
+before any content change. Y-05b stays in progress: 1,841 - 9 = 1,832 items over three lines remain across the other
+setups (last full measure run 145). Next: Y-05b batch 2, setup-cesarean (first in `curatedChecklists` order in
+`expo/content/caseChecklists.ts`, not yet done; its items cite Jaffe 6e 8.3 and Chestnut 6e ch 26, so download both by
+file ID), then TKA; one setup per session.
+
 **Run 139, second half (Claude, 15 Dec 2026).** The owner allowed subagents. Worktree agents built rows and each was
 reviewed and re-gated in the main tree before its commit (gate: check, e2e, export, 17 journeys, 13 browser audits,
 a11y on 4 routes). Done: K-52, Z-02e, S-028 (curated labels; held-out 94%/92%), C-31, S-046, S-034, S-034a, S-034b,
@@ -328,7 +337,7 @@ D-91 (GAS2-Y05A-1 option c): Quick lines on library pages show three lines with 
 Quick lines over three visible lines 525 → 0 outside drug pages, whose 47 dose lines stay whole (GAS2-D91-1). The
 checklist half is row Y-05b: reword in sourced batches, one setup page per commit, with the textbook open. 1,688 tests.
 
-## 3. Starting checks (expected 2026-12-17, end of run 145)
+## 3. Starting checks (expected 2026-12-17, end of run 146)
 
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
@@ -365,8 +374,10 @@ node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/
 node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
 node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
 node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (run 145, slow): Quick lines over three visible lines 0 outside drug pages (478 drawn to three with More; 47 drug dose lines whole); exit 0
+node scripts/line-audit.js expo/dist <blocks.json> <out.json> setup-lap-chole   # Y-05b batch 1 (run 146): 25 of 25 measured, 0 page errors; checklist over three lines 2 (capnothorax, CO₂ embolism; listed)
+node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y-05b helper: lines per candidate wording at 393 px; agrees with line-audit.js on the run 146 calibration (3, 4, 4, 4)
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 764 / 1027 (run 145: no row finished; Y-05a, S-004, M-12 advanced)
+python3 scripts/ledger.py summary   # 764 / 1028 (run 146: no row finished; Y-05b batch 1. The 1,028th row is Y-05b, added at the end of run 145)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
@@ -422,6 +433,17 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
 
 ## 6. Lessons learned
 
+- **Run 146 (Y-05b):** four things pin checklist text and must move together with a Corrections row:
+  `tests/content-hash.test.ts` (checklists), `tests/curated-labels.test.ts` (sha of every curated item),
+  `tests/fixtures/todo-labels.json` (S-028 hand-label sample copies texts word for word; change the text only, never
+  the labels) and `tests/case-checklists.test.ts` (regexes for each setup's key details; keep the pinned phrase in the
+  new wording rather than editing the test). Dump every checklist line before and after and diff, so the commit can
+  say exactly what changed.
+- **Run 146 (Y-05b):** the same sentence can sit on two setups (the bradycardia line is on lap chole and lap
+  appendectomy). Replace inside the one list's block, never across the file.
+- **Run 146 (Y-05b):** at 393 px a checklist line holds about 32-36 characters, and long words decide it: a 92-character
+  line with "acetaminophen 1000 mg PO" drew four lines while 104 characters of short words drew three. Measure candidates
+  with `scripts/try-lines.js` instead of counting characters; about four rounds of 5-10 candidates settled 11 items.
 - **Run 145:** write the label convention for the hard cases before labelling any set, and keep it for every set.
   M-12's tune labels gave a multi-approach setup its opening position and the later held-out labels gave it null, so
   a third held-out set measured a convention change as much as the rule (GAS2-M12-1).
@@ -783,7 +805,7 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See [owner review](OWNER-REVIEW.md). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
+See [owner review](OWNER-REVIEW.md). New in run 146: GAS2-Y05B-1 (two long lap chole Watch for items; default leave them whole). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
 code), GAS2-PROD-2 (set up gas-prod before any production build), the throwaway-account delete test on gas-dev,
 GAS_ALLOW_EVAL_TOKEN on gas-dev, the written ZDR confirmation (D-67), GAS2-S007-1 (explained in plain words), D-31 after
 V2 (D-73). GAS2-S004-1 keeps Full until the training-year mapping is confirmed. The owner runs the signed TestFlight

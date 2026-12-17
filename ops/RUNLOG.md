@@ -6,6 +6,19 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Run 146 • 17 December 2026 UTC • Claude (milestone session: Y-05b batch 1)
+- Pickup from main c4680b2 on `claude/y05b-lap-chole`. Claude held the baton last (run 145), so no pick-up review was
+  due. Starting checks matched the handoff: 1,688 tests, export, e2e 17/17, 17 journeys OK. No open `feedback` issues
+  (checked after the first commit, not before it: an order slip, nothing to act on). Environment: research.
+- Textbooks by Drive file ID only: Jaffe 6e `1137_` (sections 7.5-7.7) and Barash 9e `3775_` (ch 43-46), kept in the
+  scratchpad, never committed.
+- Line audit before, setup-lap-chole only: 25 blocks, 11 checklist items over three lines (4, 5, 4, 5, 4, 6, 4, 6, 6, 5,
+  4). Each re-read against its cited section; candidates measured in the rendered page (now `scripts/try-lines.js`).
+- d4214a1: nine items reworded, nine Corrections rows; after 2 over three lines (both listed, GAS2-Y05B-1). Pins updated
+  with notes; one test phrase ("check the tube after every change") kept by choosing wording that holds it.
+- Stranger review of d4214a1: every drug, dose and number survives (1000 mg, 40 mg, 12-15 mm Hg, never above 15);
+  conditions survive (if septic, for past severe PONV, if acutely ill). One mechanism dropped on purpose (carina rises
+  with insufflation); the instruction and the endobronchial risk stay. Recorded in the Y-05b row.
 ### Run 145 • 16–17 December 2026 UTC • Claude (owner away, unattended loop)
 - Pickup: Claude held the baton last (run 144), so no pick-up review was due. Starting checks matched the handoff:
   1,669 tests, 17/17 e2e, export, 17 journeys OK. No open `feedback` issues. Branch `claude/kind-davinci-8p5ff2`; main
