@@ -43,6 +43,7 @@ import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
 import { setupGlanceChips } from "../../content/setupGlance";
 import { NumberChip } from "../../components/flow/NumberChip";
+import { QuickLine } from "../../features/QuickLine";
 
 /**
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
@@ -52,18 +53,21 @@ function BodyText({
   body,
   size = 16,
   tone,
+  quick = false,
 }: {
   body: string;
   size?: TypeSize;
   tone: Tone;
+  /** D-91: Quick view draws each line to three lines with a visible More (features/QuickLine.tsx). */
+  quick?: boolean;
 }) {
   const lines = bodyLines(body);
-  if (lines.length < 2)
-    return <Highlighted text={body} tone={tone} size={size} />;
+  const Line = quick ? QuickLine : Highlighted;
+  if (lines.length < 2) return <Line text={body} tone={tone} size={size} />;
   return (
     <View style={{ gap: 8 }}>
       {lines.map((l, i) => (
-        <Highlighted key={i} text={l} tone={tone} size={size} />
+        <Line key={i} text={l} tone={tone} size={size} />
       ))}
     </View>
   );
@@ -255,6 +259,7 @@ export default function Detail() {
                 <BodyText
                   body={s.body}
                   tone={entry.kind === "procedure" ? "teal" : "blue"}
+                  quick={mode !== "learn"}
                 />
               </Panel>
               {/* D-78: the View choice follows the first section, so the first content sits under the title. */}

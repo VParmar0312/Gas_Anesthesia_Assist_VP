@@ -324,6 +324,9 @@ the second row in a row below target (Y-05a missed too, earlier). See RUNLOG for
 text gives one position for the whole operation. Position labels were relabelled under D-90 first, the rule changed, and a
 fresh blind set of 40 (position only) scored precision 23/23, recall 23/27 (targets 95% and 80%: met). The position chip is
 back on 277 of 457 setup pages; time and blood loss stay off. 1,685 tests.
+D-91 (GAS2-Y05A-1 option c): Quick lines on library pages show three lines with a More (`expo/features/QuickLine.tsx`);
+Quick lines over three visible lines 525 → 0 outside drug pages, whose 47 dose lines stay whole (GAS2-D91-1). The
+checklist half is row Y-05b: reword in sourced batches, one setup page per commit, with the textbook open. 1,688 tests.
 
 ## 3. Starting checks (expected 2026-12-17, end of run 145)
 
@@ -332,7 +335,7 @@ back on 277 of 457 setup pages; time and blood loss stay off. 1,685 tests.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1685/1685 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1688/1688 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -361,6 +364,7 @@ node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
 node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
+node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (run 145, slow): Quick lines over three visible lines 0 outside drug pages (478 drawn to three with More; 47 drug dose lines whole); exit 0
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
 python3 scripts/ledger.py summary   # 764 / 1027 (run 145: no row finished; Y-05a, S-004, M-12 advanced)
 python3 scripts/ledger.py check     # exit 0

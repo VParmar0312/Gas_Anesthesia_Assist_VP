@@ -38,6 +38,10 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   position only, labelled first): precision 23/23, recall 23/27, targets met. Position chip back on 277 of 457 setup pages.
   The verbatim test's sanity count went from > 900 to > 850 values because D-90 drops about 100 positions; every value is
   still checked.
+- Owner answered GAS2-Y05A-1 (c), D-91. Quick lines draw to three lines with a visible More, In-depth whole
+  (`expo/features/QuickLine.tsx`, `scripts/quick-lines-check.js`): 525 → 0 over three visible lines outside drug pages;
+  drug dose lines kept whole (GAS2-D91-1). Review: axe flagged the spoken name not containing "More" (WCAG 2.5.3); fixed.
+  New row Y-05b for the checklist rewording batches. 1,688 tests.
 - V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
   onset the pages list, so nothing changed.
 

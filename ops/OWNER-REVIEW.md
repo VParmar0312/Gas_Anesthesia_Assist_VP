@@ -29,18 +29,13 @@ sign-in on the phone stays blocked.
 
 ## Run 145 • Unattended loop, 16 December 2026 UTC
 
-Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90.
+Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90; GAS2-Y05A-1 (option c), now D-91.
 
-**GAS2-Y05A-1: long checklist items and Quick lines (Y-05a).** Your recorded choice (GAS2-32 b) is a three-line target
-at 393 px for checklist items and Quick lines, reached by rewording in sourced batches. Run 145 gained what layout
-alone can give: setup checklist items lost their inner box, and items over three lines fell from 2,440 to 1,841 of
-11,499 (no word changed). 1,841 checklist items and 525 of 1,130 Quick lines still run past three lines. Choices:
-(a) reword in sourced batches, one setup page per commit, each item re-read against its cited textbook section and
-logged as a Corrections row (a research-environment session; many runs); (b) Quick view shows each long line to three
-lines with a visible "More" that opens it in place, In-depth always shows it whole (03 §5, "tier 2 from structure";
-no wording changes, but part of a checklist item is one tap away); (c) (b) for Quick lines on library cards only, and
-(a) for checklist items. Recommended: (c), because a checklist item's last clause is often the caution. Default:
-nothing is hidden or reworded, and Y-05a stays in progress at 1,841 and 525.
+**GAS2-D91-1: drug-page dose lines stay whole (Y-05a, low priority).** Under D-91 every Quick line on a library page
+now shows three lines with a More, except on the 67 drug pages: their 47 long Quick lines are label doses and cautions
+(for example "Usual induction dose in the label: 0.3 mg/kg IV over 30–60 seconds, …"), and cutting them could put a dose
+ceiling behind a tap. Choices: (a) keep drug-page dose and caution lines whole (what the app does now); (b) clamp them
+like other Quick lines. Recommended and default: (a); nothing to do unless you want (b).
 
 ## Run 144 • Label sweep, 16 December 2026 UTC
 

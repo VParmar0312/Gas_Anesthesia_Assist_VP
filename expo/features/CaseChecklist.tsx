@@ -25,14 +25,20 @@ export function Highlighted({
   text,
   tone,
   size = 16,
+  numberOfLines,
 }: {
   text: string;
   tone: Tone;
   size?: TypeSize;
+  /** D-91 (Quick lines): drawn to this many lines, the rest one tap away (features/QuickLine.tsx). */
+  numberOfLines?: number;
 }) {
   const t = useTheme();
   return (
-    <Text style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}>
+    <Text
+      numberOfLines={numberOfLines}
+      style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}
+    >
       {highlightParts(text).map((p, i) =>
         p.strong ? (
           <Text
