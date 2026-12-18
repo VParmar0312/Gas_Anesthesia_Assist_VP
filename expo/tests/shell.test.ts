@@ -152,9 +152,9 @@ test("U1.8: the pinned footer clears the home indicator only outside the JavaScr
   assert.match(kit, /edges=\{\["left", "right"\]\}/);
 });
 
-test("U2.2 (Y-11b): the native form sheet ships off until its simulator check passes", () => {
-  // The lead turns it on in its own commit, with a table row for this pin, once the simulator close test passes.
-  assert.equal(NATIVE_SHEET, false);
+test("U2.2 (Y-11b): the native form sheet is on since its simulator check passed (18 Dec 2026)", () => {
+  // Turned on in its own commit after the simulator close test passed on iPhone 17 Pro and Gas SE (ledger Y-11b).
+  assert.equal(NATIVE_SHEET, true);
   // Annotated `: boolean`, so tsc checks the sheet branch while the switch is off.
   assert.match(read("content", "shell.ts"), /export const NATIVE_SHEET: boolean = (true|false);/);
 });

@@ -12,9 +12,10 @@ export const NATIVE_SHELL: boolean = true; // set true in the commit whose simul
  * U2.2 (Y-11b): the build switch for the native sheet. On iOS with it on, /capture (Start a case) opens as a native
  * form sheet with a grabber instead of a card with its own drawn sheet; the web and Android keep the drawn sheet.
  * Unlike the shell, classicShell does not reach it: the root stack fixes the presentation when it mounts, and the
- * tester flags load later.
+ * tester flags load later. On since 18 Dec 2026: the simulator close test passed on iPhone 17 Pro and Gas SE
+ * (iOS 26.2; ledger Y-11b).
  */
-export const NATIVE_SHEET: boolean = false;
+export const NATIVE_SHEET: boolean = true;
 
 /** The native form sheet is used: iOS and the build switch on. */
 export function nativeSheetOn(os: string, nativeSheet: boolean): boolean {
