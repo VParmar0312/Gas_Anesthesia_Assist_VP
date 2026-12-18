@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, rounds 4 and 5) |
+| Held by | UltraCode program, Claude Opus on the Mac, session 1 (ending) |
+| Updated | 2026-12-18 UTC (session 1 end) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | S-111 after ef9ccf6 |
-| Last reviewed commit | a54f070 (UltraCode session 1 end stranger review of 257700f..a54f070: 12 findings confirmed; code fixes in S-111, records fixed). U1.7, U1.8 and S-111 commits still want a stranger read |
-| Starting checks | 1,721 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
-| Row in hand | None (session 1 ending: U1.8 blocked, §4.7) |
-| Next step | Program session 1, resume at round 5 (U1.8, with the four must-fix items in Y-11), then U1.6 (S-110) with GAS2-U16-1 default a. Pushed: Step 0, rounds 1, 2 and 4 (U1.1 to U1.5, U1.7), S-111. Blocked: U1.8 (Y-11). Y-05b batch 2 is on the overflow list |
-| Uncommitted intentions | scratch/ultracode/s1/patch/u1-8.patch (not applied; worktree wt/u1-8 kept until session end) and u1-6.patch (S-110) |
+| Last pushed commit | the session-end records commit after 860ce35 |
+| Last reviewed commit | 860ce35 (end stranger review of a54f070..860ce35; the mid-session review read 257700f..a54f070) |
+| Starting checks | 1,735 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0, small targets 0; surface budget 6 within, 8 over, 0 enforced failures; eval:deid 252/252; eval:plans anesthesia 51/52; test_testflight 9 tests; END logs in scratch/ultracode/s1/end |
+| Row in hand | None |
+| Next step | Program session 1, resume at round 5 (U1.8 rebuilt with the Y-11 items; GAS2-U18-1 default yes), then U1.6 (S-110) with GAS2-U16-1 default (a), then S-113 and S-114. Pushed: Step 0, rounds 1, 2 and 4 (U1.1 to U1.5, U1.7), S-111. Blocked: U1.8 (Y-11). Y-05b batch 2 is on the overflow list |
+| Uncommitted intentions | None in the tree. Patches kept in scratch/ultracode/s1/patch: u1-8.patch (Y-11) and u1-6.patch (S-110) |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

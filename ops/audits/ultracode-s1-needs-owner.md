@@ -24,8 +24,11 @@ default the session follows until the owner answers. Full text of each item is i
 5. **Low: show dropped note text? (S-111).** If the phone refuses a notes save and newer notes are saved since, the
    unsaved typing is dropped with a notice ("Your last change ... was not saved"). Default: the dropped text is not
    shown (it is never written over newer notes and never stored). Say if you want it shown in the notice to copy back.
-6. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
+7. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
    find_source.py, which D-94 did not copy (S-104).
+
+6. **GAS2-U18-1 (Y-11):** may U1.8 be rebuilt next session? Default yes (as U1.3 was). Items 3 to 5 above are
+   also in `ops/OWNER-REVIEW.md` as GAS2-S1-1.
 
 ## Decided by the owner this session
 
@@ -34,6 +37,9 @@ default the session follows until the owner answers. Full text of each item is i
 - D-112: U1.4 and U1.5 got one more fix-and-review cycle; both passed and are in `main`.
 
 ## For your phone or an attending (not blocking)
+
+- Items 393 to 396 in `ops/TESTFLIGHT-REVIEW.md`: delete never while locked, notes keep themselves, Just log it
+  dated today, check marks and icons (the TestFlight build at the pause after session 2).
 
 - Item 392 in `ops/TESTFLIGHT-REVIEW.md`: withdrawing AI consent stops sending.
 - V-D52z: seven drug dose lines whose source line does not show the number (albuterol IV the important one); a
@@ -47,6 +53,8 @@ default the session follows until the owner answers. Full text of each item is i
   (main 782f0c5).
 - Round 3: U1.6 not applied (item 2 above).
 - Round 4: U1.7 primitives done after two small fix passes (item 4); gate and simulator check green; main 2bdebf0.
-- Round 5: U1.8 native shell building in parallel (applied and gated alone).
+- Round 5: U1.8 native shell not applied: its review failed after the fix pass (an iOS keyboard offset under the
+  new header and three more items, Y-11 blocked), so session 1 stopped at this boundary (program §4.7). New owner
+  item GAS2-U18-1 (default: the next session rebuilds it).
 - Stranger review of the session so far: 12 findings confirmed; records fixed (d18540c); the code fixes S-111 are
   done (a delete can no longer complete while Gas is locked; notes save on the background and survive a refused save).

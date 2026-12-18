@@ -20,6 +20,19 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## UltraCode session 1 • 18 December 2026 UTC
 
+**GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
+review failed after its fix pass (an iOS keyboard offset under the new header, a flag pin widened outside the table,
+the v1 bar's Crisis inset on the web), so it was not applied and session 1 stopped (program §4.7). Choices: (a) the
+next session rebuilds it from scratch with the review's items in its brief, as U1.3 was (default); (b) it waits for a
+decision like D-112 first; (c) native tabs move to 2.1. Default if nothing is decided: (a).
+
+**GAS2-S1-1: three readings to confirm (low).** (1) U1.3 failed review after its fix, was not applied, and was rebuilt
+from scratch in a later round with the reviewer's fix (S-073); the session treated that as allowed without asking.
+(2) U1.7 got two small fix passes after its first build (critic on the Row at the largest size, then the reviewer on
+the check mark and stepper sign) instead of being left out (B-15). (3) When typing from a refused notes save is
+dropped because newer notes were saved, the dropped text is not shown (S-111, S-113). Defaults: all three stand as done;
+say if you want such cases to wait for you.
+
 **GAS2-U16-1: how big titles may grow at the largest text sizes (S-110, U1.6).** Settings → Accessibility → Larger Text
 lets a user make text very large. Today a screen title such as "Resident case log" grows until a word breaks in the
 middle on an iPhone SE. The design system (`ops/v3/fable/04-DESIGN-SYSTEM.md` §2.4) caps titles (screen title 1.5x,

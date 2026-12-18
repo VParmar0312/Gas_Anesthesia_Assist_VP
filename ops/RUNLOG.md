@@ -6,6 +6,23 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 1 • 18 December 2026 UTC • Claude Opus on the Mac (program ops/prompts/ULTRACODE-PROGRAM.md)
+- Pickup from main 257700f on `claude/ultracode-s1`. START checks matched BATON (1,688 tests, e2e 17/17 after
+  installing Chromium 1243, export, 17 journeys OK); test_testflight runs 9 tests (handoff said 8). No open `feedback`
+  issues.
+- Step 0: 3b78ede owner's export-compliance flag; da38a20 program and pointers; fce4943 `--port` on six scripts, X-13;
+  d6d6cbc D-95 to D-111; 928de00 ledger table S-070 to S-102; f1a508b finish-line map; 1584f3b expo-symbols, dark
+  splash, dev-client options; 3bcaff0 typed-routes cast; first native build (prebuild 45 s, build 201 s); shell spike
+  (Y-11); ec50768 stranger review of d4214a1..257700f and runs 143-144, WIDGETS and RECAP memos; c74c089 baseline
+  critique; 007f935 web baseline and boundary A.
+- Rounds: 007c15c U1.1; 69e1179 U1.2; 1091099 U1.4; 7b8ccb1 U1.5; f686d7e U1.3; boundary B 782f0c5; ef92b9b U1.6 not
+  applied (S-110, GAS2-U16-1); ef9ccf6 U1.7; 808a5ae and 2bdebf0 S-111; 860ce35 U1.8 not applied (Y-11 blocked), so the
+  session stopped at the round 5 boundary (§4.7). D-112: owner allowed one more review cycle for U1.4 and U1.5.
+- Reviews: mid-session stranger review of 257700f..a54f070 (12 findings: records fixed in d18540c, code in S-111); end
+  stranger review of a54f070..860ce35 (8 findings: S-113, records fixed) and a completeness critic (17 gaps, closed
+  in the end commit). 1,688 -> 1,735 tests. Owner items: GAS2-HQ-2 (urgent), GAS2-U16-1, and the
+  running log ops/audits/ultracode-s1-needs-owner.md.
+
 ### Run 146 • 17 December 2026 UTC • Claude (milestone session: Y-05b batch 1)
 - Pickup from main c4680b2 on `claude/y05b-lap-chole`. Claude held the baton last (run 145), so no pick-up review was
   due. Starting checks matched the handoff: 1,688 tests, export, e2e 17/17, 17 journeys OK. No open `feedback` issues

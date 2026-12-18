@@ -19,6 +19,42 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 1 (Claude Opus on the Mac, 18 Dec 2026 UTC; program `ops/prompts/ULTRACODE-PROGRAM.md`, D-100).**
+Branch `claude/ultracode-s1`, main fast-forwarded at each boundary. Step 0: the owner's export-compliance flag
+(D-101), the program committed with pointers (HANDOFF §1, PLAN §5, ULTRACODE.md), `--port` on six browser scripts,
+X-13 closed (Mac npm audit 9 moderate, same as the cloud), D-95 to D-112, the ledger table S-070 to S-109 with re-tags
+and hygiene, `ops/release/FINISH-LINE-MAP.md` (136 rows, each one place), the web baseline and a native before matrix
+(scratch only), the first native build on this Mac (prebuild 45 s, build 201 s; Gas SE, iPhone 17 Pro, iPhone 18 Pro
+Max simulators), the shell spike (native tabs and native header go; formSheet not shown; Y-11), a stranger review of
+d4214a1..257700f and runs 143-144 (S-103 to S-105, V-D52z), memos `ops/design/WIDGETS.md` (no-go for 2.0) and
+`ops/design/RECAP.md`, and a design critique of the baselines (`ops/audits/ultracode-s1-baseline-critique.md`,
+S-106 to S-109). Rounds: U1.1 test source reader (S-071), U1.2 demo scene and dev seed route (S-072), U1.3 flags at
+run time with tester switches (S-073), U1.4 kit split and palette context (S-074, Today re-renders 405 -> 1 per
+recordRecent), U1.5 the three data-loss fixes (S-075), U1.7 the Flowline primitives and a press state everywhere
+(B-15, in progress), S-111 (from the end stranger review: no delete while Gas is locked; notes save on the background
+and survive a refused save). U1.4 and U1.5 passed review only on an owner-approved retry (D-112). **Not applied:**
+U1.6 text roles (S-110, critic: title caps make titles smaller than body text at accessibility sizes; GAS2-U16-1,
+default a) and U1.8 native shell (Y-11 blocked: an iOS keyboard regression and three more must-fix items listed in
+Y-11), so the session stopped at the round 5 boundary (program §4.7). Next: resume session 1 at round 5 (U1.8 with
+the Y-11 fixes), then U1.6 with the owner's answer or default (a). Running log for the owner:
+`ops/audits/ultracode-s1-needs-owner.md`. 1,688 -> 1,735 tests.
+**Urgent owner item:** GAS2-HQ-2 (S-103): the repository is public and holds about 313 textbook Drive IDs since D-94.
+**Simulator facts:** the app lock is on by default; on iOS 26.2 Face ID is enrolled and matched with
+`xcrun simctl spawn <udid> notifyutil -p com.apple.BiometricKit.enrollmentChanged` (after `-s ... 1`) and
+`com.apple.BiometricKit_Sim.pearl.match`; on iOS 27.2 that enrolment does not take (passcode prompt), so enrol through
+the Simulator's Features menu. Each URL scheme asks "Open in Gas (dev)?" once per device. Start Metro with
+`EAS_BUILD_PROFILE=development APP_VARIANT=development npx expo start --dev-client` so tester switches show. Scripts:
+`scratch/ultracode/logs/{gate.sh,native-matrix.sh,native-check.sh}` (scratch, kept between sessions).
+
+**Lessons (UltraCode session 1).** (1) A builder that returns questions stops the round workflow before review:
+answer from DECISIONS or the program, then run the critic and reviewer on the same patch (scripts persisted under
+the session's workflows folder). (2) Every review ran on the patch, not the claims: three of five units needed a fix
+the builder's own checks missed (a palette provider no test guarded, a reverted note overwriting a dose line, a
+fixed-size icon at the largest text). (3) Builders running in parallel need each other's file names in their brief;
+U1.7 and U1.8 merged cleanly that way. (4) A raw "|" in a ledger cell (for example "demo|v1") silently shifts the
+row; write "or". (5) The web gate cannot see iOS-only layout (keyboard offset under a native header, Dynamic Type
+caps): every unit that moves chrome needs the simulator check before main moves.
+
 **Run 146 (Claude, 17 Dec 2026): Y-05b batch 1 only (one milestone per session).** setup-lap-chole: nine checklist
 items reworded to three lines at 393 px after re-reading Jaffe 6e 7.7 and Barash 9e ch 44 (d4214a1, nine Corrections
 rows). Items over three lines on the page 11 -> 2; the capnothorax and CO₂ embolism items stay long and are listed
@@ -334,7 +370,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-17, end of run 146)
+## 3. Starting checks (expected 2026-12-18 UTC, end of UltraCode session 1)
 
 **Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
 `npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
@@ -346,7 +382,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean, eslint 0 warnings, 1688/1688 tests, "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1735/1735 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -807,7 +843,7 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See [owner review](OWNER-REVIEW.md). New in run 146: GAS2-Y05B-1 (two long lap chole Watch for items; default leave them whole). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
+See [owner review](OWNER-REVIEW.md) and the session log `ops/audits/ultracode-s1-needs-owner.md`. **New in UltraCode session 1:** GAS2-HQ-2 (urgent: the repository is public and holds about 313 textbook Drive IDs since D-94; restrict the files in Drive first), GAS2-U16-1 (title caps at accessibility sizes; default a), GAS2-U18-1 (rebuild U1.8 next session; default yes), GAS2-S1-1 (three readings to confirm, low), and hold GAS2-HQ-1 step 2 (studio-hq still holds S-01 to S-05 and the textbook guide, S-104). GAS2-SMTP-1 is done (the Gmail sender was saved; C-32 waits on a code in a real inbox). New in run 146: GAS2-Y05B-1 (two long lap chole Watch for items; default leave them whole). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
 code), GAS2-PROD-2 (set up gas-prod before any production build), the throwaway-account delete test on gas-dev,
 GAS_ALLOW_EVAL_TOKEN on gas-dev, the written ZDR confirmation (D-67), GAS2-S007-1 (explained in plain words), D-31 after
 V2 (D-73). GAS2-S004-1 keeps Full until the training-year mapping is confirmed. The owner runs the signed TestFlight

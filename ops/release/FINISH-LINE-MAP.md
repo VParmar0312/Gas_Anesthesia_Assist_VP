@@ -120,7 +120,7 @@ Rows that block submission: 36. Rows with no place: 0.
 | W-14 | in progress | after launch | no | what is left is bullet length, which closes with Y-05b's sourced batches |
 | Y-02a | todo | unit U5.1 | no | U5.1 names it: AX5 through simctl |
 | Y-05b | in progress | after launch | no | 1,841 items reworded one sourced setup per commit; overflow only in this program |
-| Y-11 | todo | unit U1.8 | no | U1.8 names it; stays open until the phone look at the pause |
+| Y-11 | blocked | unit U1.8 | no | U1.8 names it; stays open until the phone look at the pause |
 | Y-11a | todo | unit U1.8 | no | U1.8 names it (D-103); stays open until the phone look at the pause |
 | Y-11b | in progress | unit U2.2 | no | U2.2 names it: Capture as a native sheet |
 | Y-14 | todo | after launch | no | usability sessions with residents on build 2 and after the final build |
@@ -178,6 +178,10 @@ Rows that block submission: 36. Rows with no place: 0.
 | S-108 | todo | unit U4.2 | no | the OR tab rework removes the filled primary (rule 1) |
 | S-109 | todo | unit: overflow (program §7) | no | pediatric preparation layout; no unit covers this workspace |
 | S-110 | in progress | unit U1.6 | no | rebuilt next session with GAS2-U16-1 default (a) unless the owner answers otherwise |
-| S-111 | in progress | unit: session 1 stranger-review fixes | yes | a delete must never complete while Gas is locked |
+| S-111 | done | unit: session 1 stranger-review fixes | yes | a delete must never complete while Gas is locked |
+| S-112 | todo | unit U5.1 | no | Tile and Grid at the largest text size, with the clip detector fix |
+| S-113 | todo | unit: next session's first round (program §6 follow-ups) | no | small follow-ups from the end review |
+| S-114 | todo | unit: next session's first round (program §6 follow-ups) | no | kit test coverage of the U1.7 files and U1.7 nits |
 
-Updated at the end of UltraCode session 1: statuses refreshed from `finish_line.py --list` (rows now done say done), S-106 to S-111 added. Rows with no place: 0.
+
+Updated at the end of UltraCode session 1 (18 Dec 2026 UTC): statuses refreshed from `finish_line.py --list`; S-106 to S-114 added. Open rows in this table: 139 (finish_line.py lists 138 open 2.0 rows); open rows that block submission: 35; rows with no place: 0. The per-place counts at the top are from the first version (Step 0.7).
