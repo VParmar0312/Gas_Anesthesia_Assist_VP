@@ -13,7 +13,7 @@ default the session follows until the owner answers. Full text of each item is i
    nothing changes in the repository; no session adds Drive IDs; do not delete studio-hq yet.
 2. **GAS2-U16-1 (S-110): how big titles may grow at the largest text sizes.** U1.6 (text roles) met its numbers but
    was not applied: with the design system's caps, titles stop at about 31 px while body text grows to 57 px. Default
-   (a): no title cap at accessibility sizes, keep the drop to the card-title size. U1.6 is rebuilt with your answer.
+   (a): no title cap at accessibility sizes, keep the drop to the card-title size. U1.6 is rebuilt with your answer. Update 19:35 UTC: built and applied with default (a) as U1.6c (5b4c2bf); if you choose (b), one unit caps the three title roles again.
 3. **Confirm a reading of §4.5 (S-073).** U1.3 failed review after its fix, was not applied, and was rebuilt from
    scratch in a later round with the reviewer's fix, then passed. I treated that as allowed without asking (unlike the
    extra fix cycle inside one build, D-112). Say if you want such rebuilds to wait for you.
