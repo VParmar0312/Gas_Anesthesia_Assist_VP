@@ -1,7 +1,7 @@
 # ADR-002: Privacy, PHI and de-identification
 
 **Status:** proposed (28 November 2026, Phase 0 row 0.4); binding when the owner accepts it (GAS2-05).
-**Rules it implements:** `studio-hq/standards/PRIVACY-SECURITY.md` §1, §5; owner decision D-04 (program side on a
+**Rules it implements:** `ops/standards/PRIVACY-SECURITY.md` §1, §5; owner decision D-04 (program side on a
 de-identified copy that syncs by default). Threat model: `ops/THREAT-MODEL.md`.
 
 ## 1. Principle

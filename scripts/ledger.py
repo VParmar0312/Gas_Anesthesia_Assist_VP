@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ledger.py — update and recount a progress ledger (spec: studio-hq/standards/LEDGER-SPEC.md).
+"""ledger.py — update and recount a progress ledger (spec: ops/standards/LEDGER-SPEC.md).
 
 Usage
   python3 scripts/ledger.py                          recount, rewrite the Summary and "Next row", print the summary

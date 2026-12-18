@@ -35,7 +35,7 @@ needs (`ops/BATON.md`, `ops/HANDOFF.md`, `ops/LEDGER.md`), so a fresh session lo
 ## Prompt for a milestone session
 
 ```text
-Continue Gas 2.0 in VParmar0312/Gas_Anesthesia_Assist_VP (studio-hq attached). Follow AGENTS.md "Start of every
+Continue Gas 2.0 in VParmar0312/Gas_Anesthesia_Assist_VP. Follow AGENTS.md "Start of every
 session" exactly, then read ops/BATON.md and ops/guides/SESSION-WORKFLOW.md. This session's milestone is ROW <id>
 only. Read its ledger row and build packet, build it in small units (one commit each, full gate before every commit:
 npm run check, npm run test:e2e, npx expo export --platform web, node scripts/review-journeys.js expo/dist with no
@@ -48,8 +48,7 @@ ops/OWNER-REVIEW.md with a default and build the safe default.
 
 ```text
 <the milestone prompt above with ROW Y-05b>, first batch only: setup-lap-chole. Environment: Anesthesia studio
-research. Download Jaffe 6e section 7.7 and Barash 9e ch 44 by Drive file ID (studio-hq
-knowledge/anesthesia/DRIVE-FILES.csv; method in knowledge/anesthesia/scripts/fetch.md). The page has 11 checklist items
+research. Download Jaffe 6e section 7.7 and Barash 9e ch 44 by Drive file ID (ops/knowledge/anesthesia/DRIVE-FILES.csv; method in knowledge/anesthesia/scripts/fetch.md). The page has 11 checklist items
 over three lines at 393 px (run 145 line audit). For each, re-read what its cited sources say, then rewrite it to three
 lines or fewer keeping every drug, dose, number, condition and caution; if it cannot fit without losing a caution,
 leave it and list it. One Corrections row per changed item (old | new | source | commit), content hash updated in the

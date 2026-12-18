@@ -13,11 +13,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Nobody: run 146 (Claude, 17 Dec 2026) finished Y-05b batch 1 (setup-lap-chole) and stopped; the next session picks up from main |
-| Updated | 2026-12-18 UTC, run 145 follow-up (sign-in templates, D-92, D-93) |
+| Updated | 2026-12-18 UTC (D-94: studio-hq retired; work in this repository only) |
 | Branch | claude/y05b-lap-chole → main (fast-forward only) |
-| Last pushed commit | the 18 Dec sign-in and decisions commit after bff375e |
+| Last pushed commit | the D-94 studio-hq migration commit after 4642885 |
 | Last reviewed commit | d4214a1 (run 146 reviewed its own commit as a stranger; RUNLOG run 146). Runs 143 and 144 still want a fresh read by another model |
-| Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules v2 in sync; scripts/try-lines.js calibration 3, 4, 4, 4 |
+| Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules in AGENTS.md Part 2 (only copy, D-94); scripts/try-lines.js calibration 3, 4, 4, 4 |
 | Row in hand | None. Y-05b in progress: batch 1 (setup-lap-chole) done in d4214a1, 11 → 2 over three lines, 2 listed (GAS2-Y05B-1) |
 | Next step | Y-05b batch 2: setup-cesarean (Jaffe 6e 8.3 and Chestnut 6e ch 26 by Drive file ID), one setup per session, prompt in ops/guides/SESSION-WORKFLOW.md with the page name changed; measure candidates with scripts/try-lines.js |
 | Uncommitted intentions | None |

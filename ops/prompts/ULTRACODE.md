@@ -1,12 +1,12 @@
 # UltraCode run prompt (18 Dec 2026)
 
-Paste everything below the line into a new Claude Code session on this repository (research environment, studio-hq attached). Written by run 145 from three independent drafts, a judge and a repo check (15 fixes). Update it when decisions or the build order change.
+Paste everything below the line into a new Claude Code session on this repository (research environment). Written by run 145 from three independent drafts, a judge and a repo check (15 fixes). Update it when decisions or the build order change.
 
 ---
 
 ultracode
 
-Gas 2.0, VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/; studio-hq attached). Focus (D-92): a working app that logs a case and files it on the ACGME Case Log with the least resident effort. Close verified 2.0 rows, sharpen weak ones, make the main screens clearly better. Build only "2.0 finish line" rows (D-59); 3.0 ideas go to ops/v3/PLAN-INBOX/. Business, legal and store items get one line in ops/CONSIDERATIONS.md, never a row. Attending rulings go to "Final attending review" in ops/TESTFLIGHT-REVIEW.md (D-93).
+Gas 2.0, VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/). Focus (D-92): a working app that logs a case and files it on the ACGME Case Log with the least resident effort. Close verified 2.0 rows, sharpen weak ones, make the main screens clearly better. Build only "2.0 finish line" rows (D-59); 3.0 ideas go to ops/v3/PLAN-INBOX/. Business, legal and store items get one line in ops/CONSIDERATIONS.md, never a row. Attending rulings go to "Final attending review" in ops/TESTFLIGHT-REVIEW.md (D-93).
 
 1. Start (lead). Do AGENTS.md "Start of every session" in full, feedback issues included. Read ops/BATON.md. This run batches milestones (ops/guides/SESSION-WORKFLOW.md); keep each unit to 8 commits or fewer. Run `python3 scripts/pickup.py` and `python3 scripts/finish_line.py --list`. Keep your context small (agent briefs ≤ 15 lines). A stranger agent reviews the commits since BATON's "Last reviewed commit", plus runs 143 and 144; each finding becomes a row.
 
@@ -46,4 +46,4 @@ Hard limits:
 
 5. Stop and close. Stop starting units when the batch is done, only owner, device or clinician work remains, or a unit fails its gate twice (revert it; mark it blocked with the error).
 
-A completeness critic reopens any "done" its evidence does not prove. Then do AGENTS.md "End of every session" in full, including studio-hq PORTFOLIO.md and OWNER-QUEUE.md. The final message follows AGENTS.md §3 step 7, plus the before/after design numbers and whether a new TestFlight build is needed, with screens to check (D-45).
+A completeness critic reopens any "done" its evidence does not prove. Then do AGENTS.md "End of every session" in full. The final message follows AGENTS.md §3 step 7, plus the before/after design numbers and whether a new TestFlight build is needed, with screens to check (D-45).

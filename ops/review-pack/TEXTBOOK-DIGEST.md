@@ -1,6 +1,6 @@
 # Textbook digest: features mined from the anesthesia library
 
-What this is: every candidate feature in `studio-hq/knowledge/anesthesia/FEATURE-MINING.md` (catalog K01–K67, ranked by
+What this is: every candidate feature in `ops/knowledge/anesthesia/FEATURE-MINING.md` (catalog K01–K67, ranked by
 ICE, joined to its chapter table) with its status in this repository's `ops/LEDGER.md` on 13 Dec 2026. No textbook was
 opened or downloaded for this file; book and chapter come from the mining table, status from ledger rows (Phases G, H,
 J, K, D, M, V). Generated in run 132 (Z-02).
@@ -111,4 +111,4 @@ the mining table's notation for Gaba's crisis-event chapters.
    (PCA, LVAD, TEE, transplant, pseudocholinesterase) but have no dedicated card or tool.
 3. **Blocked:** J-K33a, case-setup neostigmine reversal lines vs Barash 9e depth-based guidance (waits on an owner or attending ruling; ledger line 636).
 
-Source files: `studio-hq/knowledge/anesthesia/FEATURE-MINING.md`, `ops/LEDGER.md` Phases D, G, H, J, K, M, V.
+Source files: `ops/knowledge/anesthesia/FEATURE-MINING.md`, `ops/LEDGER.md` Phases D, G, H, J, K, M, V.

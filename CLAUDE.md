@@ -11,6 +11,6 @@ Tool mechanics only; every rule is in `AGENTS.md`, which wins if the two disagre
 - Research hosts (capnolog.com, acgme.org, apps.apple.com, fda.gov and others) are reachable only in the cloud
   environment "Anesthesia studio (research access)"; the web-fetch agent may still fail where `curl` works.
 - Plugins: expert skills (Expo, Callstack React Native, App Intents, widgets, Swift, Supabase, Security Guidance,
-  DeepEval) come from the owner's claude.ai account; list and rules in studio-hq `standards/CLAUDE-PLUGINS.md`, use per
+  DeepEval) come from the owner's claude.ai account; list and rules in `ops/standards/CLAUDE-PLUGINS.md`, use per
   row in `ops/NEXT-SESSION-PROMPT.md` §3. Skills are advice: `ops/DECISIONS.md` and cited sources win.
-- Textbook chapters: download by Drive file ID only (`studio-hq/knowledge/anesthesia/scripts/fetch.md`).
+- Textbook chapters: download by Drive file ID only (`ops/knowledge/anesthesia/scripts/fetch.md`).

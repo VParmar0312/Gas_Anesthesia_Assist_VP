@@ -1,6 +1,6 @@
 # Security and privacy release checklist, Gas 2.0 (ledger row L-07)
 
-**Standard:** `studio-hq/standards/PRIVACY-SECURITY.md` §7 (https://github.com/VParmar0312/studio-hq/blob/main/standards/PRIVACY-SECURITY.md).
+**Standard:** `ops/standards/PRIVACY-SECURITY.md` §7 (ops/standards/PRIVACY-SECURITY.md).
 **Checked:** 16 December 2026 at commit 6f86040, Node 22.23.5, npm 10.9.9. **Builds on:** the offline walk in
 `ops/audits/2026-12-15-backend-security-review.md` (C-20, at 4ec91f1); every line below was re-read at 6f86040, and
 the numbers were measured again here unless the row says "from the C-20 review".

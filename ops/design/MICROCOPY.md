@@ -2,7 +2,7 @@
 
 12 Dec 2026, 118th run. Read from the visible text of 20 Gas 2.0 routes on the web export (724 distinct lines; scratch
 walk), with the Y-03 heuristic review's items (`ops/audits/2026-12-11-y03-heuristic-review.md`, findings 7–10). Rules:
-`studio-hq/standards/WRITING-STYLE.md` (plain, specific, true now), the user's own words (CASE-WORKSPACE §2), no
+`ops/standards/WRITING-STYLE.md` (plain, specific, true now), the user's own words (CASE-WORKSPACE §2), no
 review-status text (tests/product-copy.test.ts), no model or vendor names on everyday screens (D-51). v1.0.0 screens
 are not touched (D-12). No clinical wording changed: every line below is interface or privacy text.
 `tests/microcopy.test.ts` keeps the retired wording out.

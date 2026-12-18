@@ -1,0 +1,271 @@
+{
+  "name": "vparmar-studio",
+  "owner": {
+    "name": "Viren Parmar"
+  },
+  "metadata": {
+    "description": "Third-party agent skills curated for the studio's repositories (Gas, lag-anesthesia-subi, Residency Wrapped, research). Every entry is pinned to a reviewed commit. Plugins that Anthropic's directory already lists are added from the directory instead; see standards/CLAUDE-PLUGINS.md."
+  },
+  "plugins": [
+    {
+      "name": "swiftui-pro",
+      "description": "Paul Hudson's SwiftUI review skill: modern APIs, maintainability, performance. For native Swift targets (widgets, App Intents, Live Activities) in Expo apps.",
+      "source": {
+        "source": "github",
+        "repo": "twostraws/SwiftUI-Agent-Skill",
+        "sha": "f2920b63995263f57b3e198674e89a602efba6d2"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "swiftdata-pro",
+      "description": "Paul Hudson's SwiftData review skill. Only for a native SwiftData store (Gas uses AsyncStorage and Supabase).",
+      "source": {
+        "source": "git-subdir",
+        "url": "twostraws/SwiftData-Agent-Skill",
+        "path": "swiftdata-pro",
+        "sha": "8051f177a0076e7fd45bdf4ee687b070ba58fdc6"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "swift-concurrency-pro",
+      "description": "Paul Hudson's Swift concurrency review skill: async/await, actors, Sendable, Swift 6 strict concurrency.",
+      "source": {
+        "source": "git-subdir",
+        "url": "twostraws/Swift-Concurrency-Agent-Skill",
+        "path": "swift-concurrency-pro",
+        "sha": "bee3f69ba17142da148d3c5406f148ed62592b69"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "uikit-expert",
+      "description": "Ivan Magda's UIKit skill: lifecycle, Auto Layout, collection views, memory, modern API adoption. For native modules and SwiftUI-UIKit interop.",
+      "source": {
+        "source": "github",
+        "repo": "ivan-magda/uikit-expert-skill",
+        "sha": "f352d695cfa4c5c39d04838525f23cd9928ea50c"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "app-intents",
+      "description": "Anton Novoselov's App Intents skill: Siri, Shortcuts, Spotlight, Apple Intelligence, AppIntentsTesting. For Gas row B-29c (native Siri case capture).",
+      "source": {
+        "source": "github",
+        "repo": "n0an/App-Intents-Agent-Skill",
+        "sha": "28542b9668390a09fea33c33edadd88d7e68f1d8"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "widgets",
+      "description": "Anton Novoselov's WidgetKit skill: timelines, interactive widgets, Controls, Live Activities, Smart Stack relevance, deep links.",
+      "source": {
+        "source": "github",
+        "repo": "n0an/Widgets-Agent-Skill",
+        "sha": "06567e152df00df1db50a2935bbe62fda9e27c19"
+      },
+      "license": "MIT",
+      "category": "ios"
+    },
+    {
+      "name": "react-native-best-practices",
+      "description": "Callstack: React Native performance (FPS, TTI, bundle size, memory, re-renders, animations, Hermes).",
+      "source": {
+        "source": "git-subdir",
+        "url": "callstackincubator/agent-skills",
+        "path": "skills/react-native-best-practices",
+        "sha": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4"
+      },
+      "license": "MIT",
+      "category": "react-native"
+    },
+    {
+      "name": "react-navigation",
+      "description": "Callstack: React Navigation and Expo Router patterns.",
+      "source": {
+        "source": "git-subdir",
+        "url": "callstackincubator/agent-skills",
+        "path": "skills/react-navigation",
+        "sha": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4"
+      },
+      "license": "MIT",
+      "category": "react-native"
+    },
+    {
+      "name": "upgrading-react-native",
+      "description": "Callstack: upgrading React Native and Expo SDK versions, with the upgrade-helper diff.",
+      "source": {
+        "source": "git-subdir",
+        "url": "callstackincubator/agent-skills",
+        "path": "skills/upgrading-react-native",
+        "sha": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4"
+      },
+      "license": "MIT",
+      "category": "react-native"
+    },
+    {
+      "name": "github-actions",
+      "description": "Callstack: GitHub Actions for React Native CI (builds, caching, artifacts).",
+      "source": {
+        "source": "git-subdir",
+        "url": "callstackincubator/agent-skills",
+        "path": "skills/github-actions",
+        "sha": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4"
+      },
+      "license": "MIT",
+      "category": "react-native"
+    },
+    {
+      "name": "literature-review",
+      "description": "K-Dense: systematic, scoping and narrative literature reviews (PubMed, arXiv, Semantic Scholar).",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/literature-review",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "citation-management",
+      "description": "K-Dense: find, validate and format citations (OpenAlex, PubMed); BibTeX output.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/citation-management",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "pyzotero",
+      "description": "K-Dense: read and write a Zotero library through the Zotero API (pyzotero).",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/pyzotero",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "scientific-writing",
+      "description": "K-Dense: draft and audit manuscripts with evidence provenance and reporting-guideline coverage (CONSORT, STROBE, TRIPOD).",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/scientific-writing",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "peer-review",
+      "description": "K-Dense: structured, evidence-bounded manuscript and protocol reviews.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/peer-review",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "scientific-critical-thinking",
+      "description": "K-Dense: appraise evidence quality: bias, confounding, GRADE, Cochrane risk of bias.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/scientific-critical-thinking",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "statistical-analysis",
+      "description": "K-Dense: test selection, assumption checks, effect sizes, Bayesian alternatives, APA reporting.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/statistical-analysis",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "statistical-power",
+      "description": "K-Dense: a priori power and sample-size calculations.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/statistical-power",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "pkpd-modeling",
+      "description": "K-Dense: pharmacokinetic and pharmacodynamic modelling (compartmental, population PK, PK/PD).",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/pkpd-modeling",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "scikit-survival",
+      "description": "K-Dense: survival and competing-risk models with scikit-survival, leakage-safe.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/scikit-survival",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "shap",
+      "description": "K-Dense: explain and audit model predictions with SHAP.",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/shap",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    },
+    {
+      "name": "pyhealth",
+      "description": "K-Dense: PyHealth clinical ML pipelines (MIMIC, eICU, OMOP, medical codes).",
+      "source": {
+        "source": "git-subdir",
+        "url": "K-Dense-AI/claude-scientific-skills",
+        "path": "skills/pyhealth",
+        "sha": "4c84072e38c381581b8217a314211d24cc20a4d3"
+      },
+      "license": "MIT",
+      "category": "research"
+    }
+  ]
+}

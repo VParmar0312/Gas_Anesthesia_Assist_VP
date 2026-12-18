@@ -10,5 +10,5 @@ else). It wins if the two disagree. This file holds only Gemini CLI mechanics.
   document. Add an attribution trailer only if the owner asks for one.
 - Do not save project rules or state in Gemini's own memory (`/memory add`): the next model cannot read it. Write
   them into `ops/HANDOFF.md`, `ops/LEDGER.md` or `ops/DECISIONS.md`.
-- Textbook chapters: the Drive file IDs are in studio-hq `knowledge/anesthesia/DRIVE-FILES.csv`; download only the
+- Textbook chapters: the Drive file IDs are in `ops/knowledge/anesthesia/DRIVE-FILES.csv`; download only the
   chapter a row needs into a scratch folder outside the repository, never commit them.

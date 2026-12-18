@@ -28,7 +28,7 @@ first, students on rotation, then attendings and program directors.
 
 ## 3. Constraints
 
-- Studio standards: `studio-hq/standards/CLINICAL-CONTENT.md`, `PRIVACY-SECURITY.md`, `WRITING-STYLE.md`.
+- Studio standards: `ops/standards/CLINICAL-CONTENT.md`, `PRIVACY-SECURITY.md`, `WRITING-STYLE.md`.
 - Owner decisions D-01–D-10 (`ops/DECISIONS.md`).
 - ACGME terms (`ops/ACGME-RULES.md` §1); App Store 1.4.1, 1.4.2, 4.8, 5.1.x and FDA CDS criteria (`ops/REGULATORY.md`).
 - Stack: Expo SDK 54, React Native 0.81, expo-router 6, TypeScript. New native modules only where needed:

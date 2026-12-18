@@ -2,7 +2,7 @@
 
 **Written:** 2026-11-28; **updated** 2026-12-13 UTC, run 135 (Today, calendar and icon plans), run 134 (Capture), earlier 2026-11-29, second session (branch `claude/gas-2-0-plan-vpqc9l`). **Purpose:** everything a new
 session, or a different model, needs to continue with no chat history. Structure:
-`studio-hq/standards/LEDGER-SPEC.md` §6.
+`ops/standards/LEDGER-SPEC.md` §6.
 
 ---
 
@@ -13,12 +13,11 @@ session, or a different model, needs to continue with no chat history. Structure
 ```text
 You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
 being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
-and VParmar0312/studio-hq. Read ops/BATON.md first. Review from the last reviewed commit in BATON through HEAD. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
+Read ops/BATON.md first. Review from the last reviewed commit in BATON through HEAD. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
 pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (through D-60, never re-ask)
 and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
 rows in the build order of ops/PLAN.md §5 (Phase S packets first, D-59). Every new idea, finding or piece of my feedback becomes a ledger row
-(D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push both repos, update
-studio-hq PORTFOLIO and OWNER-QUEUE, and tell me the next row. Use the installed Claude Code plugins where a row
+(D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push, and tell me the next row. Use the installed Claude Code plugins where a row
 matches them (NEXT-SESSION-PROMPT §3); skills are advice, DECISIONS and cited sources win.
 ```
 
@@ -343,6 +342,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 (GAS2-C23-3). D-92: App Review 5.2.2 resolved by the owner; business and store-readiness items now go to
 `ops/CONSIDERATIONS.md`, not the roadmap. D-93: attending rulings go to the "Final attending review" in
 `ops/TESTFLIGHT-REVIEW.md` (items 388-390); V-D52x and V-D52y wait there.
+**D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 
 ## 3. Starting checks (expected 2026-12-17, end of run 146)
 
@@ -388,7 +388,6 @@ python3 scripts/ledger.py summary   # 764 / 1028 (run 146: no row finished; Y-05
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 8 offline helper tests
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
-python3 ../studio-hq/standards/sync_rules.py --check AGENTS.md   # in sync (studio rules v2; run 144 propagated D-85 into studio-hq, whose source was still v1 while this repo's copy said v2)
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
@@ -844,4 +843,4 @@ before public launch under D-25 and D-32. Free offline access, the App Store ide
 | `ops/FEEDBACK.md` | Feedback log (empty) |
 | `expo/docs/REFURBISHMENT.md`, `CLINICAL_REVIEW.md` (D-12 note at the top), `HISTORICAL_DRUGS.md`, `IMPLEMENTATION.md`, `VERIFICATION.md` | Earlier audit, review notes, drug inventory, verification record |
 | `expo/content/appstore/` | v1.0.0 content verbatim (drugs, crisis protocols, ACGME rows, types) and `library.ts` (catalog entries, routes) |
-| studio-hq `knowledge/anesthesia/FEATURE-MINING.md` | Textbook chapter → feature table and catalog |
+| `ops/knowledge/anesthesia/FEATURE-MINING.md` | Textbook chapter → feature table and catalog |

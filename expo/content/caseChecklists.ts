@@ -1,7 +1,7 @@
 /**
  * M-07, M-08: case checklists on setup pages.
  *
- * Curated checklists (M-08) are written per case from several sources read together (studio-hq GUIDE.md §3): every
+ * Curated checklists (M-08) are written per case from several sources read together (ops/knowledge/anesthesia/HOW-TO-READ.md): every
  * item names its sources, and where the sources give different numbers the checklist says so instead of choosing
  * silently. Setups without a curated checklist get one generated from their own Jaffe text (M-07), so no page falls
  * back to generic prompts.

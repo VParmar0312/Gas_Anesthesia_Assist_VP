@@ -1,6 +1,6 @@
 # Progress ledger: Gas 2.0
 
-**Rules:** `studio-hq/standards/LEDGER-SPEC.md`. One row per unit of work; a row is `done` only when its evidence
+**Rules:** `ops/standards/LEDGER-SPEC.md`. One row per unit of work; a row is `done` only when its evidence
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
@@ -48,7 +48,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 
 ## Corrections to existing clinical content
 
-Every change to existing clinical wording, with its source (`studio-hq/standards/CLINICAL-CONTENT.md` §2).
+Every change to existing clinical wording, with its source (`ops/standards/CLINICAL-CONTENT.md` §2).
 
 | Page or unit | Old | New | Source | Commit |
 |---|---|---|---|---|

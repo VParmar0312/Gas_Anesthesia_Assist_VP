@@ -3,7 +3,7 @@
 **Scope:** the parts of row C-20 that need no deploy and no owner. Read at HEAD 4ec91f1: `supabase/` (7 migrations, the
 `case-build` and `delete-account` functions, `_shared/`), `expo/eas.json`, `expo/services/supabaseCore.ts`,
 `expo/content/aiConsent.ts`, `docs/privacy-policy.html`, `ops/THREAT-MODEL.md`, `ops/audits/2026-12-11-supabase-review.md`
-and `ops/audits/2026-12-11-privacy-inventory.md`. Checklist: `studio-hq/standards/PRIVACY-SECURITY.md` §7.
+and `ops/audits/2026-12-11-privacy-inventory.md`. Checklist: `ops/standards/PRIVACY-SECURITY.md` §7.
 
 **Not touched:** gas-dev, gas-prod, Anthropic, apps.acgme.org. Nothing was deployed. What the live projects hold
 (function versions, Auth settings, secrets, exposed schemas, advisors) was not checked; those lines say "needs deploy"

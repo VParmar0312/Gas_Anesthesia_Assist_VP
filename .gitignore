@@ -49,7 +49,7 @@ core
 node_modules
 .expo
 
-# Studio defaults (studio-hq/standards/REPO-KIT/.gitignore): textbooks, extracted text and secrets are never committed.
+# Studio defaults (the studio defaults): textbooks, extracted text and secrets are never committed.
 *.pdf
 *.epub
 scratch/

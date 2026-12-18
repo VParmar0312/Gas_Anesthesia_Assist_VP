@@ -1,8 +1,8 @@
 # AGENTS.md — Gas: Anesthesia Companion
 
 Rules for every agent (Claude Code, Claude Duet, Cursor, Codex or any other) working in this repository. Read all of it
-before doing anything. Part 1 is about this project. Part 2 is the studio's rules, copied verbatim from
-`studio-hq/AGENTS.md`; if the owner says something different in chat, the owner wins, then `ops/DECISIONS.md`, then
+before doing anything. Part 1 is about this project. Part 2 is the studio's rules; since 18 Dec 2026 this file is their only
+copy (studio-hq retired, D-94); if the owner says something different in chat, the owner wins, then `ops/DECISIONS.md`, then
 Part 1, then Part 2.
 
 ---
@@ -84,7 +84,7 @@ The expected numbers live in `ops/HANDOFF.md` ("Starting checks").
 # Part 2. Studio rules
 
 <!-- BEGIN STUDIO RULES v2 -->
-<!-- Copied from studio-hq/AGENTS.md by standards/sync_rules.py. Do not edit here. -->
+<!-- Formerly copied from studio-hq/AGENTS.md. Since D-94 (18 Dec 2026) this is the only copy: edit it here, by owner decision. -->
 
 ## 1. Start of every session
 
@@ -104,7 +104,7 @@ Do these in order, and do not change any file until step 5 is printed.
 
 ## 2. During the session
 
-- **Ledger first.** Work comes from ledger rows (rules: `studio-hq/standards/LEDGER-SPEC.md`). If the owner asks for
+- **Ledger first.** Work comes from ledger rows (rules: `ops/standards/LEDGER-SPEC.md`). If the owner asks for
   work that has no row, add the rows (the whole table for a new phase) before building.
 - **One unit of work per commit,** with a message that says what changed and why. Push often; a session can end
   without warning (worker restarts and usage pauses are common), and only pushed work survives.
@@ -115,7 +115,7 @@ Do these in order, and do not change any file until step 5 is printed.
 - **Measure before and after.** For any change you claim improves something (performance, accessibility, physiology),
   write the number before, make the change, write the number after, and put both in the ledger row.
 - **Stay in scope.** Do not change another repository's product code from this one. If another repository should
-  change, write a proposal in this repository's `ops/OWNER-REVIEW.md` (and in `studio-hq/OWNER-QUEUE.md` if attached).
+  change, write a proposal in this repository's `ops/OWNER-REVIEW.md`.
 
 ## 3. End of every session (and before stopping for any reason)
 
@@ -124,8 +124,7 @@ Do these in order, and do not change any file until step 5 is printed.
 3. Update `ops/HANDOFF.md`: state, starting checks with the new expected numbers, lessons learned, open questions.
 4. Update `ops/OWNER-REVIEW.md` with anything new that needs the owner, and move answered items to `ops/DECISIONS.md`.
 5. Commit and push.
-6. If `studio-hq` is attached to the session: update this project's row in `studio-hq/PORTFOLIO.md` (stage, next row,
-   owner-item count, last session date) and its section in `studio-hq/OWNER-QUEUE.md`; commit and push there too.
+6. (Retired by D-94: there is no second repository to update; `ops/OWNER-REVIEW.md` is the owner's queue.)
 7. Final message to the owner, in this order: ledger totals per phase; what changed, in plain words; every correction
    to existing clinical content (page, old → new, source); what is not done or not verified, and why; what needs the
    owner or an attending; the exact next row.
@@ -151,7 +150,7 @@ Do these in order, and do not change any file until step 5 is printed.
 
 ## 6. Non-negotiables for clinical, privacy and security work
 
-Full rules: `studio-hq/standards/CLINICAL-CONTENT.md` and `studio-hq/standards/PRIVACY-SECURITY.md`. The short form,
+Full rules: `ops/standards/CLINICAL-CONTENT.md` and `ops/standards/PRIVACY-SECURITY.md`. The short form,
 binding everywhere:
 
 - **No patient identifiers anywhere:** code, fixtures, screenshots, logs, issues, commit messages, prompts sent to an
@@ -182,8 +181,8 @@ binding everywhere:
   plan; building starts in the next session.
 - **Batch reads:** read a file once, in full, rather than many small slices; send independent tool calls together.
 - **Do not re-index the textbooks** and do not list the Drive folders again. Use the file IDs in
-  `studio-hq/knowledge/anesthesia/DRIVE-FILES.csv` and the chapter map in `REFERENCE-INDEX.md`; download only the
-  chapters the current row needs (`studio-hq/knowledge/anesthesia/HOW-TO-READ.md`).
+  `ops/knowledge/anesthesia/DRIVE-FILES.csv` and the chapter map in `REFERENCE-INDEX.md`; download only the
+  chapters the current row needs (`ops/knowledge/anesthesia/HOW-TO-READ.md`).
 - **Subagents are allowed where they improve the quality, speed or efficiency of the work** (owner, 16 Dec 2026).
   Give each a narrow, self-contained brief (goal, files, the rules it must keep, how to verify), run parallel builds in
   isolated worktrees, and review and re-test every subagent change in the main tree before it is committed. Use an
@@ -193,7 +192,7 @@ binding everywhere:
 
 ## 9. Writing
 
-How to write docs, commit messages and owner-facing text: `studio-hq/standards/WRITING-STYLE.md`. In short: plain,
+How to write docs, commit messages and owner-facing text: `ops/standards/WRITING-STYLE.md`. In short: plain,
 specific, sourced; numbers with units; say what is true now and what is not known; no filler.
 
 <!-- END STUDIO RULES -->
