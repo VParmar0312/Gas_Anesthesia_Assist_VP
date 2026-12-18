@@ -74,27 +74,7 @@ import {
   PaceRing,
   WeekBars,
 } from "../../../features/today/TodayCharts";
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-/** "Sun 13 Dec" from a local YYYY-MM-DD, the same on every phone language (04 §6.1: the date is the title). */
-function dayTitle(day: string): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-}
+import { dayTitle } from "../../../utils/dayTitle";
 
 /**
  * S-006 (04 §6.1): the capture bar is Today's one primary action. It opens the Capture sheet (S-003), the only way a

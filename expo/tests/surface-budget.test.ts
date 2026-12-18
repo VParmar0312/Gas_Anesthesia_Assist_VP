@@ -80,6 +80,14 @@ test("S-020 (D-77): the enforced set keeps every screen measured within budget, 
   assert.ok(ENFORCED.size >= 5);
 });
 
+test("S-135 (D-77): the lap-chole set-up page joined the enforced set at its unchanged budget", () => {
+  // Measured within budget on a fresh export (6 of 6 controls: at the limit). The budget is the packet's, not raised
+  // to fit (D-61); the enforced set only grows.
+  assert.ok(ENFORCED.has("/library/setup-lap-chole"), "/library/setup-lap-chole must stay enforced");
+  assert.ok(ENFORCED.size >= 6);
+  assert.deepEqual(BUDGETS["/library/setup-lap-chole"], [6, 60]);
+});
+
 test("S-020 (D-77): only enforced screens fail the run; a report-only screen within budget is named to join", () => {
   const { notYetEnforced } = createRequire(__filename)(
     "../../scripts/surface-budget.js",

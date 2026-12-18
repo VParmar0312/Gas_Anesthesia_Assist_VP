@@ -37,8 +37,17 @@ const BUDGETS = {
   "/board": [9, 30],
 };
 // Screens within budget and enforced (D-77). Capture includes all four entry routes. Measured run 140, 375x667:
-// every other budgeted screen is over (tab roots, case page, three library pages), so none joined yet.
-const ENFORCED = new Set(["/capture", "/case/new", "/board", "/paste-plan", "/pre-chart"]);
+// every other budgeted screen was over (tab roots, case page, three library pages). S-135: the set-up page
+// /library/setup-lap-chole now measures within its budget (6 of 6 controls: at the limit) and joins; the tab roots,
+// the case page and the other two library pages stay report-only. The set only grows.
+const ENFORCED = new Set([
+  "/capture",
+  "/case/new",
+  "/board",
+  "/paste-plan",
+  "/pre-chart",
+  "/library/setup-lap-chole",
+]);
 // S-046a: screens measured and printed with no budget, because no packet sets one (packet 029 asks only that
 // /my-checklists be measured before and after). {mine} is the synthetic list in scripts/synthetic-lists.js.
 const REPORTED = ["/my-checklists", "/my-checklists/{mine}"];

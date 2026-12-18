@@ -81,6 +81,11 @@ Crisis closes the sheet and keeps the draft in memory only (it is gone if Gas is
 crisis screen that opens over the sheet. Choices: (a) memory hold as built; (b) a crisis screen over the sheet.
 Default (a); the native sheet stays off until its simulator check.
 
+**GAS2-S2-9: the edge of Today's "ready to file" strip in light mode (S-134).** The strip is now an amber fill with no
+border (the design rule: a border or a fill, never both). In light mode it separates from the page by colour only
+(warm cream on cool grey, 1.01:1 in brightness), also in Increase Contrast; its icon, bold title and chevron are above
+7:1. Choices: (a) as built; (b) a deeper amber fill in Increase Contrast only. Default (a).
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
