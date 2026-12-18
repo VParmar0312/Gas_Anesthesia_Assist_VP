@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
@@ -11,25 +11,26 @@ import { Gender } from '@/content/appstore/types';
 import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
 import { localAdoptedV1, macViews, dripViews, fluidsView, bloodViewV1, type CalcView } from '@/content/calculatorViewsV1';
 import { CitationPanel } from '@/components/ui';
+import { ACCESSIBILITY_SCALE } from '@/components/ui/Row';
 import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
-function TabButton({ label, active, onPress, icon }: { label: string; active: boolean; onPress: () => void; icon: React.ReactNode }) {
+function TabButton({ label, active, onPress, icon, textScale }: { label: string; active: boolean; onPress: () => void; icon: React.ReactNode; textScale: number }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       aria-pressed={active}
-      style={[styles.tabBtn, active && styles.tabBtnActive]}
+      style={[styles.tabBtn, textScale > 1 && styles.tabBtnGrown, textScale >= ACCESSIBILITY_SCALE && styles.tabBtnLarge, active && styles.tabBtnActive]}
       onPress={() => {
         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress();
       }}
     >
       {icon}
-      <Text style={[styles.tabBtnText, active && styles.tabBtnTextActive]}>{label}</Text>
+      <Text style={[styles.tabBtnText, (Platform.OS === 'web' || textScale > 1) && styles.tabBtnTextShrink, active && styles.tabBtnTextActive]}>{label}</Text>
     </Pressable>
   );
 }
@@ -78,6 +79,8 @@ export default function CalculatorsScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const titleScroll = useTitleOnScroll('Clinical calculators');
   const [activeTab, setActiveTab] = useState<CalcTab>('weight');
+  // S-128: the tab chips size themselves by the system text size (see tabBtn).
+  const { fontScale } = useWindowDimensions();
 
   // Shared inputs
   const [weight, setWeight] = useState<number>(70);
@@ -611,14 +614,11 @@ export default function CalculatorsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
       <V1Title title="Clinical calculators" />
+      {/* S-128: one wrapping row. Eight equal chips sit 4 x 2 at the default text size; at larger text a chip is as
+          wide as its label and the row wraps, instead of the label splitting or running over its neighbour. */}
       <View style={styles.tabRow}>
-        {TAB_ROW_1.map(t => (
-          <TabButton key={t.key} label={t.label} active={activeTab === t.key} onPress={() => setActiveTab(t.key)} icon={t.icon} />
-        ))}
-      </View>
-      <View style={[styles.tabRow, { marginTop: -6 }]}>
-        {TAB_ROW_2.map(t => (
-          <TabButton key={t.key} label={t.label} active={activeTab === t.key} onPress={() => setActiveTab(t.key)} icon={t.icon} />
+        {[...TAB_ROW_1, ...TAB_ROW_2].map(t => (
+          <TabButton key={t.key} label={t.label} active={activeTab === t.key} onPress={() => setActiveTab(t.key)} icon={t.icon} textScale={fontScale} />
         ))}
       </View>
 
@@ -642,9 +642,17 @@ const CONTROLS = ['tabBtn', 'genderBtn', 'chip', 'checkRow'] as const;
 const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
-  tabRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  tabRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2, marginBottom: 8 },
+  // S-128: an equal 22% basis that grows gives four equal chips a row (4 x 22% + 3 gaps fits from 320 pt up). It
+  // never shrinks. minWidth 'auto' is the label's own width on the web (the browser's flex minimum), so there a chip
+  // widens with its label and the row wraps; native has no such minimum and uses tabBtnGrown and tabBtnLarge. No
+  // horizontal padding: Antibiotic has about 2 pt to spare at 375 pt.
   tabBtn: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: '22%',
+    minWidth: 'auto',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -655,9 +663,17 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  // Native, text larger than the default: the chip takes its label's width, at least a quarter-row cell.
+  tabBtnGrown: { flexBasis: 'auto', minWidth: '22%' },
+  // Native, accessibility text sizes (the threshold Row and Segmented use): two chips a row.
+  tabBtnLarge: { minWidth: '48%' },
   tabBtnActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
   // Y-02b, S-009: the label role (12 pt) fits four tabs across on an iPhone SE with a 2 pt icon gap (measured).
   tabBtnText: { ...textRoles.label, color: Colors.textSecondary },
+  // S-128: the label may shrink only where the chip is as wide as its label (the web, and native above the default
+  // text size). In the fixed quarter-row chip on native at the default size it keeps its own width, as before: a
+  // label that Yoga shrinks is broken inside the word.
+  tabBtnTextShrink: { flexShrink: 1 },
   tabBtnTextActive: { color: Colors.textInverse },
   inputSection: {
     backgroundColor: Colors.card,
