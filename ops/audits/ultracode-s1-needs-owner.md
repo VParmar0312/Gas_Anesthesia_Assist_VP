@@ -21,7 +21,10 @@ default the session follows until the owner answers. Full text of each item is i
    largest-text point; I gave it one fix pass (critic then passed), after which the reviewer found the check-box mark
    and stepper sign no longer grow with Dynamic Type. I gave it one more small fix pass instead of leaving the unit
    out. Say if you want such units left out instead.
-5. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
+5. **Low: show dropped note text? (S-111).** If the phone refuses a notes save and newer notes are saved since, the
+   unsaved typing is dropped with a notice ("Your last change ... was not saved"). Default: the dropped text is not
+   shown (it is never written over newer notes and never stored). Say if you want it shown in the notice to copy back.
+6. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
    find_source.py, which D-94 did not copy (S-104).
 
 ## Decided by the owner this session

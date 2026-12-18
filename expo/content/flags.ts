@@ -33,9 +33,13 @@ export function resolveFlags(overrides: unknown): Flags {
   return out;
 }
 
-/** S-073: the catalogue's flag switches show on tester builds on a phone only, never on production or the web. */
+/**
+ * S-073: the catalogue's flag switches show on tester builds on a phone only, never on production or the web.
+ * S-111: the simulator build (eas.json "simulator", which extends development) counts as a tester build here, so a
+ * flag can be tried in the simulator. The feedback header item keeps its own rule (D-80).
+ */
 export function flagSwitchesShown(b: Pick<FeedbackBuild, "platform" | "profile">): boolean {
-  return feedbackInHeader(b);
+  return feedbackInHeader(b) || (b.platform !== "web" && b.profile === "simulator");
 }
 
 /** S-073: the flags in force. Every stored override passes the same gate as the switches. */

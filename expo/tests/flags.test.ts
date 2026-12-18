@@ -31,6 +31,15 @@ test("S-073: the flag switches show on development and testflight phone builds, 
   for (const b of tester) assert.equal(flagSwitchesShown(b), true, JSON.stringify(b));
 });
 
+test("S-111: the simulator build shows the flag switches and applies stored flags; the web never does", () => {
+  const sim = { platform: "ios", profile: "simulator" };
+  const webSim = { platform: "web", profile: "simulator" };
+  assert.equal(flagSwitchesShown(sim), true);
+  assert.equal(flagSwitchesShown(webSim), false);
+  assert.deepEqual(activeFlags(allOn, sim), allOn);
+  assert.deepEqual(activeFlags(allOn, webSim), flagDefaults);
+});
+
 test("S-073: stored overrides resolve to the defaults wherever the switches are hidden, and apply where they show", () => {
   for (const b of notTester) assert.deepEqual(activeFlags(allOn, b), flagDefaults, JSON.stringify(b));
   for (const b of tester) assert.deepEqual(activeFlags(allOn, b), allOn, JSON.stringify(b));

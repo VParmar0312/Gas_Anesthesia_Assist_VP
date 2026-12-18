@@ -23,9 +23,18 @@ import {
   prepSummary,
   type PrepId,
 } from "../../content/casePrep";
-import { Alert, Platform, Pressable, View } from "react-native";
+import { Alert, AppState, Platform, Pressable, View } from "react-native";
+import { lockedNow } from "../AppLock";
+import { storeWriteText } from "../../content/storeHealth";
 import { browserConfirm, confirmDelete } from "./confirmDelete";
-import { followSavedNotes, notesToPersist, notesToSave, stillEdited } from "./notesToSave";
+import {
+  followSavedNotes,
+  notesToPersist,
+  notesToSave,
+  startingNotes,
+  stillEdited,
+  type UnsavedNotes,
+} from "./notesToSave";
 import { ChevronDown, ChevronUp } from "../../components/ui/icons";
 import { planNote } from "../../content/planNote";
 import {
@@ -517,13 +526,23 @@ export function CasePage({
           title="Delete this case"
           action={async () => {
             // S-075: ask first; the alert's words are generic (B-14b).
+            // S-111: a Delete pressed while Gas is locked, or after it left the screen, deletes nothing.
             const sure = await confirmDelete({
               os: Platform.OS,
               alert: (title, message, buttons) =>
                 Alert.alert(title, message, buttons),
               confirm: browserConfirm(),
+              locked: lockedNow,
+              onBackground: (cb) => {
+                const sub = AppState.addEventListener(
+                  "change",
+                  (s) => s === "background" && cb(),
+                );
+                return () => sub.remove();
+              },
             });
             if (!sure) return;
+            if (lockedNow()) return;
             await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
             onDeleted?.();
           }}
@@ -982,10 +1001,23 @@ function CaseDrugsAndReading({ c }: { c: GasCase }) {
   );
 }
 
+/**
+ * S-111: typed notes whose automatic save the phone refused after the case page had gone, by case id, with the saved
+ * notes they were typed over. Kept in memory only, never in storage, because the text is not yet de-identified (D-07).
+ * The page starts from it when it opens again, still edited, so the next save tries again, but only while the saved
+ * notes are unchanged (startingNotes); any later save of the case's notes from this field clears it.
+ */
+const unsavedNotes = new Map<string, UnsavedNotes>();
+
 /** W-19: notes for the case, de-identified on this phone before they are kept (D-07). */
 function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
-  const [text, setText] = useState(c.notes ?? "");
+  const [start] = useState(() => startingNotes(unsavedNotes.get(c.id), c.notes));
+  const [text, setText] = useState(start.text);
   const [said, setSaid] = useState("");
+  // S-111: the last save was refused; the typed text stays in the field and stays edited.
+  const [notSaved, setNotSaved] = useState(false);
+  // S-111: typing a refused save left in memory was dropped because the notes were saved since; say it was not saved.
+  const [earlierNotSaved, setEarlierNotSaved] = useState(start.dropped);
   const navigation = useNavigation();
   // S-075: the latest text and staff, for the saves that run outside a render (leaving the page, unmount).
   const latest = useRef({ text, staff, notes: c.notes });
@@ -995,7 +1027,7 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
   const lastSent = useRef<string | undefined>(undefined);
   // Set by typing, cleared when that text is sent to be saved. Only an edited field saves on its own: one that was
   // not edited holds an old copy and would overwrite notes added elsewhere (the S-054 dose line).
-  const edited = useRef(false);
+  const edited = useRef(start.edited);
   const mounted = useRef(true);
   const id = c.id;
   // The saved notes the field last followed, so a field whose typing was reverted to them still follows a change.
@@ -1036,13 +1068,24 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
           kept = r.case.notes ?? "";
           return r.case;
         });
-      } catch (e) {
+      } catch {
         // Not saved: the typing stays edited, so the next save tries again.
         edited.current = true;
         lastSent.current = undefined;
-        throw e;
+        // S-111: no save path throws (blur, leaving, backgrounding and unmount call it with void). On the page the
+        // refusal shows next to the field and is felt (Y-07a); after the page has gone, the text waits in memory for
+        // the page's return.
+        if (mounted.current) {
+          setNotSaved(true);
+          feel("saveFailed");
+        } else unsavedNotes.set(id, { typed, base: field.saved });
+        return;
       }
+      // Saved: nothing typed in this case's notes waits in memory any more.
+      unsavedNotes.delete(id);
       if (!mounted.current) return;
+      setNotSaved(false);
+      setEarlierNotSaved(false);
       // Keep anything typed while the save ran.
       setText((now) => (now === typed ? kept : now));
       setSaid(
@@ -1053,18 +1096,25 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
   );
   useEffect(() => {
     mounted.current = true;
+    // S-111: the field has started from any text a refused save left behind; it is the field's again.
+    unsavedNotes.delete(id);
     // Leaving the case page saves the notes and never blocks it. expo-router 58 has no "beforeRemove" event: "blur"
     // covers a screen pushed on top or a tab switch, and the unmount flush below covers the page being removed.
     const off = navigation.addListener("blur", () => {
       void persist();
     });
+    // S-111: Gas leaving the screen (home, app switch, lock, a call) saves too: iOS may end it there without an unmount.
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "background" || s === "inactive") void persist();
+    });
     return () => {
       off();
       mounted.current = false;
+      sub.remove();
       // Unmount flush: the latest text in the ref is saved.
       void persist();
     };
-  }, [navigation, persist]);
+  }, [id, navigation, persist]);
   return (
     <>
       <Heading>Notes</Heading>
@@ -1077,12 +1127,16 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
           edited.current = true;
           // An old "Saved." would show over unsaved typing.
           setSaid("");
+          setEarlierNotSaved(false);
           setText(v);
         }}
         onBlur={() => void persist(text)}
         multiline
       />
       {said ? <Notice>{said}</Notice> : null}
+      {(notSaved && text !== (c.notes ?? "")) || earlierNotSaved ? (
+        <Notice error>{storeWriteText(["cases"])}</Notice>
+      ) : null}
       {text !== (c.notes ?? "") ? (
         <AsyncButton title="Save notes" action={() => persist(text)} />
       ) : null}

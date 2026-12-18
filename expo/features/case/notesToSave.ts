@@ -62,3 +62,22 @@ export function followSavedNotes(
   if (edited && text !== (previous ?? "")) return text;
   return saved ?? "";
 }
+
+/** S-111: typed notes a refused save left in memory, with the saved notes they were typed over. */
+export type UnsavedNotes = { typed: string; base: string | undefined };
+
+/**
+ * S-111: where the notes field starts when it opens. Typed notes that a refused save left in memory come back, still
+ * edited, only while the saved notes are still the ones they were typed over. If the notes were saved since (a dose
+ * line added from a drug page, S-054, or notes saved from the case on another tab), the newer notes win and
+ * "dropped" says the earlier typing was not saved: the waiting copy never writes over them.
+ */
+export function startingNotes(
+  waiting: UnsavedNotes | undefined,
+  saved: string | undefined,
+): { text: string; edited: boolean; dropped: boolean } {
+  if (waiting && (waiting.base ?? "") === (saved ?? "")) {
+    return { text: waiting.typed, edited: true, dropped: false };
+  }
+  return { text: saved ?? "", edited: false, dropped: waiting !== undefined };
+}

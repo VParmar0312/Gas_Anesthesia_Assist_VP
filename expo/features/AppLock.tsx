@@ -30,6 +30,15 @@ export const useLock = () =>
     session.snapshot,
   );
 
+/**
+ * S-111: true while Gas is locked or covered (not in front). Read outside a render, by actions that must not finish
+ * while locked, such as a case delete confirmed in a native alert. Always false on the web, which has no lock.
+ */
+export const lockedNow = () => {
+  const s = session.snapshot();
+  return s.locked || s.hidden;
+};
+
 // With the passcode fallback on, these mean the phone has nothing to check against. Every other failure stays locked.
 const NO_LOCK = new Set<string>(["passcode_not_set", "not_enrolled"]);
 
