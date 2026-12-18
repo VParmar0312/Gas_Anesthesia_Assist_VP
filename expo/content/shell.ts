@@ -6,7 +6,7 @@
  */
 
 /** The build switch for the native shell. Off: every platform draws the JavaScript tabs, as before U1.8. */
-export const NATIVE_SHELL: boolean = false;
+export const NATIVE_SHELL: boolean = true; // set true in the commit whose simulator check passed (Y-11, UltraCode)
 
 export type Shell = "native" | "javascript";
 

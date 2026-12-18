@@ -48,3 +48,11 @@ export const s = StyleSheet.create({
  * puts a headerLeft or headerRight at the very edge. One value for the kit's Back, its right-hand group and the v1 bar.
  */
 export const BAR_EDGE_INSET = Platform.OS === "web" ? 12 : 0;
+/**
+ * U1.8 fix (Y-11): the largest text scale for the bar's own text (Crisis, Back), so it fits the 44 pt bar at the
+ * largest accessibility size (AX5). Crisis is 16 pt semibold: 16 x 1.3 = 20.8 pt, a line of about 24.8 pt (SF line
+ * height about 1.19x), plus paddingVertical 8 x 2 and border 1 x 2 = about 42.8 pt, which is 44 or less. Back is
+ * 17 pt: 17 x 1.3 = 22.1 pt, a line of about 26.3 pt in a 44 pt control with no padding. iOS shows the large-content
+ * viewer on a long press for a capped bar button.
+ */
+export const BAR_TEXT_MAX_SCALE = 1.3;

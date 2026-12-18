@@ -1,7 +1,7 @@
 import React from "react";
-import { Pressable, Text } from "react-native";
+import { Platform, Pressable, Text } from "react-native";
 import { metrics } from "../../constants/theme";
-import { s } from "./styles";
+import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 export function Button({
   title,
@@ -53,6 +53,10 @@ export function Button({
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 600 : undefined}
+      // U1.8 fix (Y-11): the bar text is capped, so iOS shows it large on a long press with Larger Text on.
+      {...(bar && Platform.OS === "ios"
+        ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title }
+        : {})}
       style={({ pressed }) => [
         s.button,
         fill && { flexGrow: 1 },
@@ -83,6 +87,7 @@ export function Button({
       ]}
     >
       <Text
+        maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         style={{
           color: subtle
             ? danger && !selected

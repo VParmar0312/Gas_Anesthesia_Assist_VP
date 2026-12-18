@@ -22,9 +22,14 @@ function effectBody(src: string, marker: string): string {
   }
 }
 
-test("U1.8: the native shell is off in builds until the switch is turned on", () => {
-  assert.equal(NATIVE_SHELL, false);
-  assert.equal(chooseShell({ ...on, nativeShell: NATIVE_SHELL }), "javascript");
+test("U1.8: the native shell is on in builds since its simulator check passed (Y-11); web, glove and classicShell keep the JavaScript tabs", () => {
+  // Table procedure (program §4.4): was NATIVE_SHELL false; the program sets it true only in the commit whose native
+  // check passed (iPhone 17 Pro and Gas SE simulators, UltraCode session 1, round 5).
+  assert.equal(NATIVE_SHELL, true);
+  assert.equal(chooseShell({ ...on, nativeShell: NATIVE_SHELL }), "native");
+  assert.equal(chooseShell({ ...on, os: "web", nativeShell: NATIVE_SHELL }), "javascript");
+  assert.equal(chooseShell({ ...on, glove: true, nativeShell: NATIVE_SHELL }), "javascript");
+  assert.equal(chooseShell({ ...on, classicShell: true, nativeShell: NATIVE_SHELL }), "javascript");
 });
 
 test("U1.8: native only on iOS, glove mode off, switch on and classic shell off", () => {
@@ -106,6 +111,23 @@ test("U1.8 (MF3, SF8): one bar edge inset, and a bar Crisis button that keeps 44
   const button = read("components", "ui", "Button.tsx");
   assert.match(button, /const glove = useGlove\(\) && !bar;/);
   assert.match(button, /bar && \{ minHeight: 44, minWidth: 44,/);
+});
+
+test("U1.8 fix (Y-11): the bar's text is capped so Crisis fits the 44 pt bar at the largest size", () => {
+  const styles = read("components", "ui", "styles.ts");
+  assert.match(styles, /export const BAR_TEXT_MAX_SCALE = 1\.3;/);
+  // Crisis: 16 pt x 1.3, SF line height about 1.19x, plus padding 8 x 2 and border 1 x 2, within the 44 pt bar.
+  assert.ok(16 * 1.3 * 1.19 + 18 <= 44, "the capped Crisis button fits the bar");
+  const button = read("components", "ui", "Button.tsx");
+  assert.match(button, /import \{ BAR_TEXT_MAX_SCALE, s \} from "\.\/styles";/);
+  assert.match(button, /maxFontSizeMultiplier=\{bar \? BAR_TEXT_MAX_SCALE : undefined\}/);
+  assert.match(
+    button,
+    /bar && Platform\.OS === "ios"\s*\?\s*\{ accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title \}/,
+  );
+  const kit = read("components", "ui", "index.tsx");
+  assert.match(kit, /import \{ BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s \} from "\.\/styles";/);
+  assert.match(kit, /<Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ color: t\.accent, fontSize: 17 \}\}>\s*Back\s*<\/Text>/);
 });
 
 test("U1.8: the pinned footer clears the home indicator only outside the JavaScript tabs", () => {

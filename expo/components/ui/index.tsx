@@ -31,7 +31,7 @@ import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot } from "../../content/routes";
 import { Button } from "./Button";
-import { BAR_EDGE_INSET, s } from "./styles";
+import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useTheme } from "./theme";
 import { Txt } from "./Txt";
 import { useTitleOnScroll } from "../../features/V1Frame";
@@ -186,7 +186,9 @@ export function Screen({
               })}
             >
               <ChevronLeft color={t.accent} size={24} />
-              <Text style={{ color: t.accent, fontSize: 17 }}>Back</Text>
+              <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: 17 }}>
+                Back
+              </Text>
             </Pressable>
           )
         : undefined,
