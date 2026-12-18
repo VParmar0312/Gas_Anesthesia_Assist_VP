@@ -268,7 +268,7 @@ async function shortcuts(browser) {
   // One capture bar on Today (S-006), and a plain visit to the Log tab opens no dialog.
   assert.equal(
     await page
-      .getByText("Paste, type or say a case", { exact: true })
+      .getByText("Paste or type a case", { exact: true })
       .filter({ visible: true })
       .count(),
     1,

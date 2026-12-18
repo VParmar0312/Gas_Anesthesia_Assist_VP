@@ -76,6 +76,10 @@ export function CaseCard({
     >
       <Rail done={done} total={total} role={stageRole[stage]} />
       <View style={{ flex: 1, gap: 4 }}>
+        {/* U2.6b fix 3: the eyebrow ("Tomorrow") has its own full-width line above the title and count, so at the
+            largest text sizes no word of it is narrower than its column ("Tomorro / w" at AX5 on a 375-point phone). */}
+        <View>
+        {when && !compact ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{when}</Text> : null}
         <View
           style={
             countUnder
@@ -86,7 +90,6 @@ export function CaseCard({
           <View
             style={countUnder ? { alignSelf: "stretch" } : { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" }}
           >
-            {when && !compact ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{when}</Text> : null}
             <Text numberOfLines={compact ? 1 : 2} {...titleProps} style={{ ...titleStyle, color: t.text }}>
               {title}
             </Text>
@@ -104,6 +107,7 @@ export function CaseCard({
               {done}/{total}
             </Text>
           ) : null}
+        </View>
         </View>
         {facts.length && !compact ? (
           <Text numberOfLines={1} style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>

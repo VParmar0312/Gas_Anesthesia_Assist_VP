@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// S-049: on each tab root (and /or/tools, run 139) the header has one Preferences button (44 pt or larger) that opens Preferences & data, and
+// S-049: on each tab root but Today (and /or/tools, run 139) the header has one Preferences button (44 pt or larger) that opens Preferences & data, and
 // Back from there returns to that tab. U1.8: Back is in the stack's bar, the kit's own "Back" where Preferences
 // returns to another tab, else the stack's back button (a "Go back" link on the web). Plan > Crisis and Log > Crisis
 // show a Back that leaves the crisis list, and the bar's Crisis looks the same on a tab root and on Preferences. Usage: node scripts/prefs-entry-check.js expo/dist (exits 1 on a failure)
@@ -12,15 +12,23 @@ server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 }, reducedMotion: "reduce" })).newPage();
+  // U2.6 (S-006): Today's one way in is the foot button "Preferences, backups & about" (named by its visible text, S-043),
+  // so its header has no gear: 0 header buttons and exactly 1 foot button there; every other root has 1 header button.
+  const FOOT = "Preferences, backups & about";
   for (const route of ["/today", "/plan", "/or", "/log", "/library", "/or/tools"]) {
     await page.goto(base + route, { waitUntil: "networkidle" }); await page.waitForTimeout(1200);
-    const b = page.getByRole("button", { name: "Preferences", exact: true }).filter({ visible: true });
-    const n = await b.count(); let box = null, opened = false;
-    if (n) { box = await b.first().boundingBox(); await b.first().click(); opened = await page.getByText("Preferences & data").first().waitFor({ timeout: 5000 }).then(() => true, () => false); }
+    const header = page.getByRole("button", { name: "Preferences", exact: true }).filter({ visible: true });
+    const foot = page.getByRole("button", { name: FOOT, exact: true }).filter({ visible: true });
+    const n = await header.count(), nf = route === "/today" ? await foot.count() : 0;
+    const b = route === "/today" ? foot : header;
+    const want = route === "/today" ? n === 0 && nf === 1 : n === 1;
+    let box = null, opened = false;
+    if (want) { await b.first().scrollIntoViewIfNeeded(); box = await b.first().boundingBox(); await b.first().click(); opened = await page.getByText("Preferences & data").first().waitFor({ timeout: 5000 }).then(() => true, () => false); }
     let backTo = ""; if (opened) { await page.getByRole("button", { name: "Back", exact: true }).or(page.getByRole("link", { name: "Go back", exact: true })).filter({ visible: true }).first().click(); await page.waitForTimeout(1000); backTo = new URL(page.url()).pathname; }
-    const ok = n === 1 && opened && box.width >= 44 && box.height >= 44 && backTo === route;
+    const ok = want && opened && box.width >= 44 && box.height >= 44 && backTo === route;
     if (!ok) failed++;
-    console.log(`${ok ? "OK  " : "FAIL"} ${route}: Preferences button ${n}, ${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "none"}, opens ${opened}, Back returns to ${backTo || "nothing"}`);
+    const count = route === "/today" ? `header Preferences button ${n}, foot "${FOOT}" ${nf}` : `Preferences button ${n}`;
+    console.log(`${ok ? "OK  " : "FAIL"} ${route}: ${count}, ${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "none"}, opens ${opened}, Back returns to ${backTo || "nothing"}`);
   }
   // U1.8 review: the crisis list opened from another tab is first in the OR stack, so the stack draws no Back; the kit's
   // Back must be there and leave the list for a tab root (where router.back() lands, as before U1.8).

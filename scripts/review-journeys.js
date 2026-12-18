@@ -74,7 +74,7 @@ const JOURNEYS = {
   planner: [
     ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],
     ["go", "/today"],
-    ["tap", "Paste, type or say a case"],
+    ["tap", "Paste or type a case"],
     ["type", "Note or board", "Lap chole"],
     ["tap", "When: Tomorrow"],
     ["tap", "Start the case"],
@@ -173,7 +173,7 @@ const JOURNEYS = {
     ["clipboard", PLAN_TEXT], ["tap", "Build case"], ["see", /Removed before saving/],
     ["tap", "Looks right"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case after review"],
     ["note", "Capture: three words to case"],
-    ["go", "/today"], ["tap", "Paste, type or say a case"],
+    ["go", "/today"], ["tap", "Paste or type a case"],
     ["type", "Note or board", "Lap chole GA"], ["tap", "Start the case"],
     ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case from three words"],
     ["note", "Capture: three board lines to three cases"],

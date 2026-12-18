@@ -6,11 +6,12 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * leaves the phone: these are local notifications, not push.
  */
 import React from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Choice, Notice, Txt, useTheme } from "../components/ui";
-import { ChevronRight } from "../components/ui/icons";
+import { AlertCircle, ChevronRight } from "../components/ui/icons";
+import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
 import {
@@ -36,7 +37,6 @@ import {
   filingReminder,
   nextReminderAt,
   reminderRoute,
-  showOnToday,
   type Reminder,
 } from "../content/acgme/filingReminder";
 
@@ -157,8 +157,11 @@ export function useFilingReminder() {
   }, [router, roleLoaded]);
 }
 
-/** Today: "N cases are ready to file" on Sundays, or once the oldest ready case is a week old. */
-/** The filing reminder Today shows, or null: residents only, once the reviews and filing states have loaded. */
+/**
+ * The filing reminder Today shows, or null: residents only, once the reviews and filing states have loaded. U2.6
+ * (S-006): Today shows it whenever a case is ready to file, not only on Sundays or after a week; the phone
+ * notification keeps its weekly schedule (filingReminder.ts).
+ */
 function useTodayReminder() {
   const { data: cases } = useStore(acgmeCaseStore);
   const reviews = useFilingReviews();
@@ -177,20 +180,26 @@ function useTodayReminder() {
     !statesError
       ? filingReminder(cases, states, reviews)
       : null;
-  if (!reminder || !reviews || !showOnToday(cases, states, new Date(), reviews))
-    return null;
   return reminder;
 }
 
 /**
  * S-006 (04 §6.1): Today's filing strip, only when cases are ready: the count and one action, no explanation (the
  * filing screen says how filing works). The whole strip is one button; its name is its visible text.
+ * U2.6: a full-width row under the next case, in amber (waiting work), never red (crisis or destructive, D-60) or
+ * purple (Suggested only). U2.6b: it leads with the caution icon (04 §2.1, iconMap "owed", exclamationmark.circle) so
+ * it never reads as the Crisis chip, and its corners are a card's (radius.card), not a chip's.
  */
 export function FilingStrip() {
   const router = useRouter();
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const reminder = useTodayReminder();
   if (!reminder) return null;
+  // U2.6b: both icons grow with the text, between 1x and 2x as Icon.tsx scales a chip's mark, and sit centred on the
+  // title's first line (callout leading scaled the same way), so a two-line title at the largest sizes keeps them up top.
+  const size = Math.round(18 * Math.min(2, Math.max(1, fontScale)));
+  const inset = Math.max(0, (lineFor(16) * fontScale - size) / 2);
   return (
     <Pressable
       accessibilityRole="button"
@@ -198,8 +207,8 @@ export function FilingStrip() {
       onPress={() => router.push(`/file/${reminder.firstCaseId}`)}
       style={({ pressed }) => ({
         flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
+        alignItems: "flex-start",
+        gap: 8,
         minHeight: 48,
         paddingVertical: 12,
         paddingHorizontal: 16,
@@ -210,11 +219,13 @@ export function FilingStrip() {
         opacity: pressed ? 0.75 : 1,
       })}
     >
+      {/* Decorative: the title carries the meaning. */}
+      <AlertCircle size={size} color={t.tones.amber.ink} strokeWidth={2} style={{ marginTop: inset }} />
       <View style={{ flex: 1 }}>
         <Txt bold>{reminder.title}</Txt>
       </View>
-      <Txt bold>File</Txt>
-      <ChevronRight size={18} color={t.text} />
+      {/* U2.6 fix: the title already says "ready to file"; the chevron alone marks it as a way in. */}
+      <ChevronRight size={size} color={t.text} style={{ marginTop: inset }} />
     </Pressable>
   );
 }

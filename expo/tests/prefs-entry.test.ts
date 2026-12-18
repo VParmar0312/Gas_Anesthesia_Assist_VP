@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { source } from "./helpers/source";
-import { prefsBackTarget, TAB_ROOTS } from "../content/routes";
+import { headerPrefsOnRoot, prefsBackTarget, TAB_ROOTS } from "../content/routes";
 
 test("S-049: Back from Preferences goes to the tab that opened it; anything else keeps the normal Back", () => {
   assert.deepEqual(
@@ -28,12 +28,17 @@ test("run 139: Back from Preferences opened on /or/tools returns to Tools, not t
   assert.equal(prefsBackTarget("/orange"), undefined);
 });
 
-test("S-049: every tab root header has a labelled Preferences button, 44 pt or larger", () => {
+test("S-049, U2.6: every tab root header but Today's has a labelled Preferences button, 44 pt or larger", () => {
   const ui = source("kit");
   assert.match(
     ui,
-    /\{!back && \(\s*<Pressable\s*accessibilityRole="button"\s*accessibilityLabel="Preferences"/,
+    /\{!back && headerPrefsOnRoot\(pathname\) && \(\s*<Pressable\s*accessibilityRole="button"\s*accessibilityLabel="Preferences"/,
   );
+  // U2.6 (S-006): Today's one way in is its foot button, so its header has no gear; every other root keeps it.
+  assert.equal(headerPrefsOnRoot("/today"), false);
+  assert.equal(headerPrefsOnRoot("/"), false);
+  for (const root of ["/plan", "/or", "/log", "/library", "/or/tools"])
+    assert.equal(headerPrefsOnRoot(root), true, root);
   assert.match(ui, /minWidth: 44,\s*minHeight: 44/);
   assert.match(ui, /params: \{ from: pathname \}/);
 });

@@ -12,6 +12,7 @@ import {
   Card,
   Button,
   Notice,
+  Skeleton,
   useTheme,
 } from "../../../components/ui";
 import { CaseCard } from "../../../components/flow";
@@ -35,6 +36,7 @@ import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
+import { repeatLabels } from "../../../features/log/repeat";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
@@ -66,6 +68,12 @@ import { entryRoute } from "../../../features/Discovery";
 import { DICTATION_ENABLED } from "../../../content/dictation";
 import { useCountLine, withCount } from "../../../features/log/useCountLine";
 import { crashProbe } from "../../../features/dev/crashProbe";
+import {
+  ChartRow,
+  ChartValue,
+  PaceRing,
+  WeekBars,
+} from "../../../features/today/TodayCharts";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -120,37 +128,9 @@ function CaptureBar() {
     >
       <NotebookPen color={t.accent} size={22} />
       <View style={{ flex: 1 }}>
-        <Txt bold>Paste, type or say a case</Txt>
+        <Txt bold>Paste or type a case</Txt>
       </View>
     </Pressable>
-  );
-}
-
-function WeekBars({ days }: { days: { letter: string; logged: number }[] }) {
-  const t = useTheme();
-  const most = Math.max(1, ...days.map((d) => d.logged));
-  return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={{
-        flexDirection: "row",
-        alignItems: "flex-end",
-        gap: 4,
-        height: 28,
-      }}
-    >
-      {days.map((d, i) => (
-        <View
-          key={i}
-          style={{
-            flex: 1,
-            height: Math.max(3, Math.round((d.logged / most) * 28)),
-            backgroundColor: d.logged ? t.accent : t.line,
-          }}
-        />
-      ))}
-    </View>
   );
 }
 
@@ -170,8 +150,12 @@ function StatCard({
       accessibilityRole="button"
       accessibilityHint={hint}
       onPress={onPress}
+      // U2.6b: sized by its own words, so the pair sits side by side at the default size and each takes the whole row
+      // once a line outgrows half of it (the largest text sizes), instead of breaking a word mid-way.
       style={({ pressed }) => ({
-        flex: 1,
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: "auto",
         minHeight: 48,
         gap: 4,
         padding: 12,
@@ -188,10 +172,10 @@ function StatCard({
 }
 
 /**
- * S-006: what is next. The capture bar, the next case as the hero (or one line pointing at the capture bar), the rest
- * folded behind one row, the end-of-day batch log (D-55), the filing strip, then pace and this week's bars.
+ * S-006, U2.6: the case data Today's two case sections share (the next case first, the rest and the stat cards
+ * lower down). Each section calls it, so each re-renders only with the stores it reads.
  */
-function YourCases() {
+function useTodayCases() {
   const router = useRouter();
   const { data: log, loaded, error: logError } = useStore(acgmeCaseStore);
   const {
@@ -201,16 +185,70 @@ function YourCases() {
   } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
   // U1.4 (S-074): the fields it reads, so recording a recent page does not re-render the cases.
+  const role = usePreference("role");
+  const today = useLocalDay();
+  const acgme = logView(role).acgme;
+  const view = todayView({ work, log, filing, today, acgme });
+  const card = (c: TodayCase, size: "hero" | "compact") => (
+    <CaseCard
+      key={c.key}
+      size={size}
+      title={c.title}
+      when={c.when}
+      facts={c.facts}
+      done={c.done}
+      total={c.total}
+      stage={c.stage}
+      owed={c.owed}
+      next={c.next}
+      // U2.6: a case in the room opens on its room stage (case/[id].tsx reads ?stage=room).
+      onPress={() =>
+        router.push(
+          (c.stage === "room" ? `${c.href}?stage=room` : c.href) as never,
+        )
+      }
+    />
+  );
+  return { log, loaded, logError, workLoaded, workError, acgme, view, card };
+}
+
+/**
+ * S-006, U2.6: what is next. The capture bar, the next case as the hero (or one line pointing at the capture bar),
+ * then the filing pill when a case is ready to file.
+ */
+function TodayNext() {
+  const { loaded, logError, workLoaded, workError, view, card } =
+    useTodayCases();
+  return (
+    <View style={{ gap: 12 }}>
+      <CaptureBar />
+      {/* B-20d: a store that cannot be read is named by the storage notice above; never "no case". */}
+      {!loaded || !workLoaded ? (
+        <Skeleton widths={["100%", "70%"]} label="Loading your cases" />
+      ) : view.hero ? (
+        card(view.hero, "hero")
+      ) : workLoaded && !workError && !logError ? (
+        <Txt muted>No case yet. Paste tomorrow&apos;s note above.</Txt>
+      ) : null}
+      <FilingStrip />
+    </View>
+  );
+}
+
+/**
+ * S-006, U2.6: the rest of the cases folded behind one row, the end-of-day batch log (D-55), then pace and this
+ * week's bars, below the first screen.
+ */
+function TodayMore() {
+  const router = useRouter();
+  const { log, acgme, view, card } = useTodayCases();
+  const older = useStore(caseStore);
+  const { data: targets } = useStore(targetStore);
   const prefs = {
-    role: usePreference("role"),
     residencyStart: usePreference("residencyStart"),
     residencyYears: usePreference("residencyYears"),
   };
-  const older = useStore(caseStore);
-  const { data: targets } = useStore(targetStore);
   const today = useLocalDay();
-  const acgme = logView(prefs.role).acgme;
-  const view = todayView({ work, log, filing, today, acgme });
   const [open, setOpen] = React.useState(false);
   const residency: Residency | null = prefs.residencyStart
     ? {
@@ -228,37 +266,8 @@ function YourCases() {
           ),
         )
       : null;
-  const card = (c: TodayCase, size: "hero" | "compact") => (
-    <CaseCard
-      key={c.key}
-      size={size}
-      title={c.title}
-      when={c.when}
-      facts={c.facts}
-      done={c.done}
-      total={c.total}
-      stage={c.stage}
-      owed={c.owed}
-      next={c.next}
-      onPress={() => router.push(c.href as never)}
-    />
-  );
   return (
     <View style={{ gap: 12 }}>
-      <CaptureBar />
-      {/* B-20d: a store that cannot be read is named by the storage notice above; never "no case". */}
-      {!loaded || !workLoaded ? (
-        <Txt muted>Loading your cases…</Txt>
-      ) : view.hero ? (
-        <>
-          <Txt muted bold size={13}>
-            Next
-          </Txt>
-          {card(view.hero, "hero")}
-        </>
-      ) : workLoaded && !workError && !logError ? (
-        <Txt muted>No case yet. Paste tomorrow&apos;s note above.</Txt>
-      ) : null}
       {view.more.length ? (
         <>
           <Button
@@ -271,8 +280,7 @@ function YourCases() {
         </>
       ) : null}
       <LogTodayButton min={2} />
-      <FilingStrip />
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {acgme ? (
           <StatCard
             hint="Opens Log: progress against the ACGME minimums."
@@ -283,9 +291,10 @@ function YourCases() {
               Pace
             </Txt>
             {pace ? (
-              <Txt bold size={20}>
-                {`${pace.percent}%`}
-              </Txt>
+              <ChartRow>
+                <PaceRing percent={pace.percent} />
+                <ChartValue large>{`${pace.percent}%`}</ChartValue>
+              </ChartRow>
             ) : null}
             <Txt muted size={13}>
               {pace ? "of minimums on pace" : "Set your residency start"}
@@ -299,7 +308,9 @@ function YourCases() {
           <Txt bold size={13}>
             This week
           </Txt>
-          <WeekBars days={view.week.days} />
+          <ChartRow>
+            <WeekBars days={view.week.days} />
+          </ChartRow>
           <Txt muted size={13}>
             {acgme
               ? `${view.week.logged} logged · ${view.week.filed} filed`
@@ -312,7 +323,7 @@ function YourCases() {
 }
 
 /**
- * W-09: Repeat last, under the search bar (S-006 keeps it on Today below the cases: tap to check the copy, press and
+ * W-09: Repeat last, under the next case (S-006 keeps it on Today below the cases: tap to check the copy, press and
  * hold to log it at once).
  */
 function RepeatLast() {
@@ -363,6 +374,8 @@ function RepeatLast() {
     setHeld(undefined);
   };
   if (!held && !last) return null;
+  // U2.6 fix: the button shows the procedure name only; the spoken label keeps the whole summary of what it copies.
+  const repeat = last ? repeatLabels(last, summary(last)) : undefined;
   return (
     <View style={{ gap: 12 }}>
       {held ? (
@@ -371,10 +384,11 @@ function RepeatLast() {
           <Button subtle title="Undo" onPress={() => void undoHeld(held.id)} />
         </>
       ) : null}
-      {last ? (
+      {repeat ? (
         <Button
           subtle
-          title={`Repeat last · ${summary(last)}`}
+          title={repeat.title}
+          label={repeat.label}
           hint="Tap to check the copy before saving; press and hold to log it now."
           onPress={() =>
             router.push({
@@ -390,41 +404,47 @@ function RepeatLast() {
 }
 
 /**
- * S-055 (owner feedback run 137): saved favorites at the foot of Today, for quick reference in the room. At most six,
- * as compact chips named by their titles; the rest stay in Library's Favorites.
- * S-041, D-74: the row always opens with the Crisis chip (the list of crisis scenarios), shown while locked too; the
- * favorites follow it only while unlocked, since they are the resident's own.
+ * S-041, D-74: Today's one Crisis chip (the list of crisis scenarios), on the first screen under Repeat last. It sits
+ * outside the lock, so it shows while locked too (crisis is never behind the lock, B-14).
  */
 function TodayTools() {
+  return (
+    <View style={{ flexDirection: "row" }}>
+      <CrisisChip />
+    </View>
+  );
+}
+
+/**
+ * S-055 (owner feedback run 137): saved favorites at the foot of Today, below the first screen, for quick reference in
+ * the room. At most six, as compact chips named by their titles; "All favorites (n)" opens the rest in Library. Only
+ * while unlocked, since they are the resident's own. U2.6 keeps them here; only the Crisis chip moved up (TodayTools).
+ */
+function TodayFavorites() {
   const router = useRouter();
   const { locked } = useLock();
   const p = { favorites: usePreference("favorites") };
   const { shown, more } = todayFavorites(p.favorites, catalog);
   const favorites = locked ? [] : shown;
+  if (!favorites.length) return null;
   return (
-    <View style={{ gap: 8 }}>
-      <Txt muted bold size={13}>
-        {favorites.length ? "Tools and favorites" : "Tools"}
-      </Txt>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <CrisisChip />
-        {favorites.map((e) => (
-          <Button
-            key={e.id}
-            subtle
-            title={e.title}
-            onPress={() => router.push(entryRoute(e))}
-          />
-        ))}
-        {favorites.length && more ? (
-          <Button
-            subtle
-            title={`All favorites (${shown.length + more})`}
-            hint="Opens Library, where every saved favorite is listed."
-            onPress={() => router.push("/(tabs)/library")}
-          />
-        ) : null}
-      </View>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {favorites.map((e) => (
+        <Button
+          key={e.id}
+          subtle
+          title={e.title}
+          onPress={() => router.push(entryRoute(e))}
+        />
+      ))}
+      {more ? (
+        <Button
+          subtle
+          title={`All favorites (${shown.length + more})`}
+          hint="Opens Library, where every saved favorite is listed."
+          onPress={() => router.push("/(tabs)/library")}
+        />
+      ) : null}
     </View>
   );
 }
@@ -499,7 +519,8 @@ function SearchBar() {
  * S-006 (packet 006): Today answers "what is next for me?". The tagline, template shortcuts, the preparation-session
  * card, the tile grid, favorites and recents left Today; each stays within two taps (Log, Plan, OR, Library), listed in
  * the S-006 ledger row. S-055 (owner feedback run 137) brings saved favorites back as a strip at the foot, below the
- * first screen.
+ * first screen. U2.6 moves the Crisis chip (D-74) up into the first screen, under Repeat last; the favorites stay at
+ * the foot.
  */
 export default function Home() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
@@ -527,6 +548,9 @@ export default function Home() {
       cases: workspace.data.length,
       logged: logged.data.length + cases.data.length,
     });
+  // W-13 (U2.6b fix 4): a Learner's Today opens on Library search ("Library search first", USE_MODES), above the
+  // first-screen block; every other mode keeps search after the cases. The order still comes from todayOrder.
+  const searchFirst = todayOrder(p.use)[0] === "search";
   return (
     <Screen title={dayTitle(today)}>
       {/* K-35: the connected calendar's line for today, under the date; the resident's own record, so behind the lock. */}
@@ -537,6 +561,17 @@ export default function Home() {
       <Private fallback={null}>
         <SiriInboxBanner />
       </Private>
+      {/* U2.6 (S-006): the first screen at 375×667 is capture, the next case, the filing pill, Repeat last and the
+          Crisis chip; the first-run cards, the other cases, the stat cards, search and the favorites follow. A Learner's
+          search comes first of all (W-13). */}
+      {searchFirst ? <SearchBar /> : null}
+      <Private>
+        <TodayNext />
+      </Private>
+      <Private fallback={null}>
+        <RepeatLast />
+      </Private>
+      <TodayTools />
       {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
       <WelcomeDemo />
       {storesLoaded && showUseQuestion(p, welcomeShowing) ? (
@@ -545,17 +580,15 @@ export default function Home() {
       {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
-          <Private key="cases">
-            <YourCases />
+          <Private key="cases" fallback={null}>
+            <TodayMore />
           </Private>
-        ) : (
+        ) : searchFirst ? null : (
           <SearchBar key="search" />
         ),
       )}
-      <Private fallback={null}>
-        <RepeatLast />
-      </Private>
-      <TodayTools />
+      {/* S-055: the saved favorites stay at the foot, below the first screen. */}
+      <TodayFavorites />
       {(error || cases.error) && <Notice error>{error || cases.error}</Notice>}
       <Button
         title="Preferences, backups & about"

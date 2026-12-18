@@ -39,3 +39,12 @@ export function prefsBackTarget(from: string | undefined): string | undefined {
 export function headerCrisisOnRoot(pathname: string): boolean {
   return !["/", "/today", "/or", "/library", "/or/crisis"].includes(pathname);
 }
+
+/**
+ * U2.6 (S-006): tab roots whose header carries the Preferences gear. Today has its own Preferences entry at the foot
+ * of the screen ("Preferences, backups & about"), so its header has none: one way in per screen. Every other tab root,
+ * and the plain paths inside a tab that show the gear instead of Back (/or/tools), keep it (S-049).
+ */
+export function headerPrefsOnRoot(pathname: string): boolean {
+  return !["/", "/today"].includes(pathname);
+}

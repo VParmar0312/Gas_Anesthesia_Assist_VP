@@ -29,7 +29,7 @@ import { BottomTabBarHeightContext } from "expo-router/tabs";
 import { ChevronLeft, MessageSquare, Settings } from "./icons";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
-import { headerCrisisOnRoot } from "../../content/routes";
+import { headerCrisisOnRoot, headerPrefsOnRoot } from "../../content/routes";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useTheme } from "./theme";
@@ -161,6 +161,18 @@ export function Screen({
   // Crisis to /or/crisis, a link straight to /log/new-case) would have no Back at all.
   const stack = navigation.getState();
   const firstInStack = !stack || stack.routes.findIndex((r) => r.key === route.key) <= 0;
+  // U2.6 (S-006): a bar with nothing in it is not drawn. Only Today's root comes here: no Back, no gear (its foot
+  // button is its way into Preferences), no header Crisis (D-74) and, outside tester builds, no Feedback; a tester
+  // build keeps the bar for Feedback. Decided from the path while this screen is in front, so a screen pushed over
+  // Today never redraws Today's bar mid-transition. The page then keeps the top inset the bar covered (iOS status bar).
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (pathname !== openedOn && navigation.isFocused()) setOpenedOn(pathname);
+  const bare =
+    !back &&
+    !onBack &&
+    !headerPrefsOnRoot(openedOn) &&
+    !(crisis && headerCrisisOnRoot(openedOn)) &&
+    !feedbackInHeader({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile });
   // U1.8 (Y-11): the stack's own bar (native on iOS) carries Back, and Preferences or Crisis on the right, so the page
   // starts with its title. Swipe-back and the system Back stay on, except where onBack decides where Back goes.
   useLayoutEffect(() => {
@@ -198,9 +210,11 @@ export function Screen({
           )
         : undefined,
       headerRight: () => <BarRight slot={slot} />,
+      // U2.6: no empty bar (bare, above).
+      ...(bare ? { headerShown: false } : null),
     };
     navigation.setOptions(options);
-  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent]);
+  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent, bare]);
   // The web tab title and the iOS long-press Back menu name the screen.
   useLayoutEffect(() => {
     navigation.setOptions({ title });
@@ -239,8 +253,9 @@ export function Screen({
             <MessageSquare color={t.muted} size={22} />
           </Pressable>
         )}
-      {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
-      {!back && (
+      {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. U2.6: not on Today, whose
+          foot button is its one way in (content/routes.ts). */}
+      {!back && headerPrefsOnRoot(pathname) && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Preferences"
@@ -286,7 +301,7 @@ export function Screen({
     <SafeAreaView
       // The stack's bar draws under the status bar, so the page keeps only the side insets.
       edges={["left", "right"]}
-      style={{ flex: 1, backgroundColor: t.bg }}
+      style={{ flex: 1, backgroundColor: t.bg, paddingTop: bare ? insets.top : 0 }}
     >
       <KeyboardAvoidingView
         style={{ flex: 1 }}

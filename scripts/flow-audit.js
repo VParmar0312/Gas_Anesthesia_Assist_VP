@@ -284,6 +284,28 @@ const server = http
       await finish(false, `no route: ${String(e.message).split("\n")[0].slice(0, 80)}`);
     }
 
+    // S-106 (U2.6): the Crisis chip on Today's first screen at 375×667 (iPhone SE), seen with no tap and no scroll. Today
+    // is seeded by the flows above (the cases they logged, the case started for tomorrow). Counted against 0 taps: its
+    // top must be inside the 667 px viewport with nothing scrolled; its bottom is logged against the tab bar's top.
+    await page.setViewportSize({ width: 375, height: 667 });
+    await go("/today");
+    start("Crisis chip on Today's first screen at 375x667, no scroll", 0);
+    try {
+      const chip = page.getByRole("button", { name: CHIP, exact: true }).filter({ visible: true }).first();
+      await chip.waitFor({ timeout: 8000 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const box = await chip.boundingBox();
+      const tabBox = await page.getByRole("tab").filter({ visible: true }).first().boundingBox().catch(() => null);
+      const scrolled = await page.evaluate(() =>
+        window.scrollY + [...document.querySelectorAll("*")].reduce((n, e) => n + (e.scrollTop || 0), 0));
+      const top = Math.round(box.y), bottom = Math.round(box.y + box.height), tabTop = tabBox ? Math.round(tabBox.y) : null;
+      const clear = tabTop === null ? "no tab bar found" : bottom <= tabTop ? `clears the tab bar top (${tabTop} px) by ${tabTop - bottom} px` : `under the tab bar top (${tabTop} px) by ${bottom - tabTop} px`;
+      await finish(top < 667 && scrolled === 0 && flow.taps <= 0, `chip top ${top} px, bottom ${bottom} px, ${clear}; scrolled ${scrolled} px`);
+    } catch (e) {
+      await finish(false, `no chip: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+    await page.setViewportSize({ width: 393, height: 852 });
+
     // 5. Pediatric sizing for a weight: OR tab, Pediatric sizing, then the weight (typed: one tap on "Type a value").
     await go("/today");
     start("Pediatric sizing for 14 kg from Today", "2 plus the weight");
@@ -298,7 +320,7 @@ const server = http
     // S-003. Charge the tap to focus the field even with autofocus.
     await go("/today");
     start("Capture three words from Today", 3);
-    await tap("Paste, type or say a case");
+    await tap("Paste or type a case");
     await page.getByLabel("Note or board",{exact:true}).click();
     flow.taps++;
     flow.decisions++;

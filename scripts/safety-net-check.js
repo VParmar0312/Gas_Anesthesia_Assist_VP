@@ -247,7 +247,7 @@ server.listen(port, async () => {
       // falls back to "/" (which opens Today) and the net clears, so Today draws instead of the fallback. Either way
       // the Crisis chip must be on top and open the crisis list.
       const fell = await FALLBACK_ON(page);
-      const today = !fell && (await waitOnTop(page, "Paste, type or say a case", 4000));
+      const today = !fell && (await waitOnTop(page, "Paste or type a case", 4000));
       check("tool-tab: the crash leaves the fallback or Today on screen, never a blank one", fell || today, `fallback ${fell}, today ${today}, url ${page.url()}`);
       console.log(`     tool-tab landed on ${fell ? "the fallback" : today ? "Today" : "neither"} (${new URL(page.url()).pathname})`);
       if (fell || today) {
@@ -304,7 +304,7 @@ server.listen(port, async () => {
       // net unmounts the OR stack, React Navigation clears its state, the path falls back to /or and the net clears, so
       // the OR home draws instead of the fallback. Either way a protocol must open: from the fallback by the root
       // Crisis, or from the OR home's "All crisis protocols" fold (its chip would open the failing list again).
-      const today = await waitOnTop(page, "Paste, type or say a case");
+      const today = await waitOnTop(page, "Paste or type a case");
       if (today) {
         await tapOnTop(page, CRISIS_CHIP);
         const fell = await FALLBACK_ON(page, 4000);
