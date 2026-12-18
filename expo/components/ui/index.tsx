@@ -294,8 +294,11 @@ export function Screen({
     </View>
   );
   // Every render hands the bar the current controls (a favourite's state, the theme); the bar alone re-renders.
+  // S-117 (D-74): only while this screen is in front. A screen under a pushed page re-renders with that page's path,
+  // which would put a Crisis (and a gear) into Today's or OR's hidden bar; on return the path changes again, so the
+  // screen re-renders in front and its bar is brought up to date. Read synchronously, as openedOn is (U2.6b).
   useLayoutEffect(() => {
-    slot.set(right);
+    if (navigation.isFocused()) slot.set(right);
   });
   return (
     <SafeAreaView
