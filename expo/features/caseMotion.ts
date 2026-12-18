@@ -43,20 +43,34 @@ export function sectionsCompleted(
 export const assembleDelay = (index: number, staggerMs: number): number =>
   Math.max(0, index) * staggerMs;
 
-// One slot: the case Capture just built and opened. Read on the case page's first mount, cleared once read.
-let justCaptured: string | null = null;
+// One slot: the case Capture just built and is opening, with the time it was marked. Read on the case page's first
+// mount and cleared once read. It also lapses on its own (S-136): Capture opens the case only while its form is still
+// in front, so a mark made just before a crisis detour would otherwise wait and fire when that case is opened later.
+let justCaptured: { id: string; at: number } | null = null;
 
-/** Capture built this case and is opening it: its sections assemble once. */
-export function markJustCaptured(id: string): void {
-  justCaptured = id;
+/** How long a mark lasts. The case page mounts well inside this on the normal path; later it is no longer "just". */
+export const JUST_CAPTURED_TTL_MS = 5000;
+
+/** Capture built this case and is opening it: its sections assemble once, if it is shown within the time above. */
+export function markJustCaptured(id: string, now: number = Date.now()): void {
+  justCaptured = { id, at: now };
 }
 
-/** True only for the case Capture just built, until clearJustCaptured. Safe to call twice in one mount. */
-export function isJustCaptured(id: string): boolean {
-  return justCaptured === id;
+/**
+ * True only for the case Capture just built, within JUST_CAPTURED_TTL_MS of the mark and until clearJustCaptured.
+ * A read that finds the mark lapsed drops it; a read that finds it valid changes nothing, so calling twice in one
+ * mount is safe.
+ */
+export function isJustCaptured(id: string, now: number = Date.now()): boolean {
+  if (!justCaptured) return false;
+  if (now - justCaptured.at > JUST_CAPTURED_TTL_MS) {
+    justCaptured = null;
+    return false;
+  }
+  return justCaptured.id === id;
 }
 
 /** Called once the sections have started to assemble, so a later show of the case never does it again. */
 export function clearJustCaptured(id: string): void {
-  if (justCaptured === id) justCaptured = null;
+  if (justCaptured?.id === id) justCaptured = null;
 }

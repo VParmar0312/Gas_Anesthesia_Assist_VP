@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { metrics } from "../constants/theme";
 import {
+  JUST_CAPTURED_TTL_MS,
   assembleDelay,
   clearJustCaptured,
   isJustCaptured,
@@ -121,4 +122,46 @@ test("U2.4: a finished section folds after foldDelayMs (at once with Reduce Moti
   assert.match(page, /const hold = reduced\s*\?\s*\[\]/);
   assert.match(page, /setTimeout\([\s\S]*?metrics\.motion\.foldDelayMs,\s*\);\s*return \(\) => clearTimeout\(timer\);/);
   assert.match(page, /if \(!fold\) return;\s*feel\("sectionComplete"\);/);
+});
+
+// S-136: Capture marks the case as soon as it is stored but opens it only while its form is still in front. A mark
+// left behind by a detour (crisis) must not make that case assemble when it is opened minutes later. Times are passed
+// in; nothing here waits. Each test clears the slot, which the whole file shares.
+test("S-136: a mark older than JUST_CAPTURED_TTL_MS does not assemble, and stays lapsed", () => {
+  const t0 = 1_000_000;
+  assert.equal(JUST_CAPTURED_TTL_MS, 5000);
+  markJustCaptured("case-synthetic-3", t0);
+  assert.equal(isJustCaptured("case-synthetic-3", t0 + JUST_CAPTURED_TTL_MS + 1), false, "opened late: no assembly");
+  assert.equal(isJustCaptured("case-synthetic-3", t0), false, "the lapsed mark was dropped, not kept for later");
+  // The last instant inside the window still counts.
+  markJustCaptured("case-synthetic-3", t0);
+  assert.equal(isJustCaptured("case-synthetic-3", t0 + JUST_CAPTURED_TTL_MS), true);
+  clearJustCaptured("case-synthetic-3");
+  assert.equal(isJustCaptured("case-synthetic-3", t0), false);
+});
+
+test("S-136: another case neither consumes nor clears the mark", () => {
+  const t0 = 2_000_000;
+  markJustCaptured("case-synthetic-4", t0);
+  assert.equal(isJustCaptured("case-synthetic-5", t0 + 10), false, "an unrelated case page does not assemble");
+  clearJustCaptured("case-synthetic-5");
+  assert.equal(isJustCaptured("case-synthetic-4", t0 + 20), true, "the marked case still assembles");
+  clearJustCaptured("case-synthetic-4");
+  assert.equal(isJustCaptured("case-synthetic-4", t0 + 30), false);
+});
+
+test("S-136: the marked case assembles once inside the window; a second mark replaces the first", () => {
+  const t0 = 3_000_000;
+  markJustCaptured("case-synthetic-6", t0);
+  assert.equal(isJustCaptured("case-synthetic-6", t0 + 100), true);
+  assert.equal(isJustCaptured("case-synthetic-6", t0 + 100), true, "a valid read changes nothing");
+  clearJustCaptured("case-synthetic-6");
+  assert.equal(isJustCaptured("case-synthetic-6", t0 + 200), false, "a later show does not assemble again");
+  markJustCaptured("case-synthetic-6", t0);
+  markJustCaptured("case-synthetic-7", t0 + 4000);
+  assert.equal(isJustCaptured("case-synthetic-6", t0 + 4100), false, "one slot: the first mark is gone");
+  // The second mark carries its own time: still valid past the first one's window.
+  assert.equal(isJustCaptured("case-synthetic-7", t0 + JUST_CAPTURED_TTL_MS + 1000), true);
+  clearJustCaptured("case-synthetic-7");
+  assert.equal(isJustCaptured("case-synthetic-7", t0 + 4200), false);
 });

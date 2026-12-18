@@ -65,8 +65,9 @@ export function RailFill({ f, style }: { f: number; style: ViewStyle }) {
 }
 
 /**
- * A case built from Capture assembles once: each section fades in after index × staggerMs. Off (and with Reduce
- * Motion) the children are drawn as they are, with no wrapper, so the page's layout is the same as before.
+ * A case built from Capture assembles once: each section fades in after index × staggerMs. Off, the children are
+ * drawn as they are, with no wrapper, so the page's layout is the same as before. On with Reduce Motion the wrapper
+ * stays and is fully opaque at once: nothing fades.
  */
 export function Assemble({ on, index, children }: PropsWithChildren<{ on: boolean; index: number }>) {
   const reduced = useReducedMotion();
