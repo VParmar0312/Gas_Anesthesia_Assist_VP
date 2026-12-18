@@ -15,10 +15,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 (resumed on the owner's word) |
 | Updated | 2026-12-18 UTC (session 1 end) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | U1.8 bar fix and NATIVE_SHELL true after 5180d66 |
+| Last pushed commit | records after b881235; main at b881235 |
 | Last reviewed commit | 860ce35 (end stranger review of a54f070..860ce35; the mid-session review read 257700f..a54f070) |
 | Starting checks | 1,748 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0, small targets 0; surface budget 6 within, 8 over, 0 enforced failures; eval:deid 252/252; eval:plans anesthesia 51/52; test_testflight 9 tests; END logs in scratch/ultracode/s1/end |
-| Row in hand | None between waves; wave A (U2.4, U2.8) and wave B (U2.1, U2.5) building |
+| Row in hand | U2.4 and U2.8 fix passes; U2.1 and U2.5 building (session 2 waves A and B) |
 | Next step | Owner, 18 Dec: keep going through the plan until about 15:55 UTC (deadline in scratch/ultracode/s1/deadline), using agents. Order: round 5 again (U1.8 rebuild u1-8b, S-113), round 6 (U1.6 rebuild with GAS2-U16-1 default a, S-114), then session 2 (U2.1 to U2.8 in disjoint parallel rounds from the scout wave in scratch/ultracode/s1/scouts-wave.json), the checkpoint package, then the program's next sessions as time allows. Pushed: Step 0, rounds 1, 2 and 4, S-111. Blocked: none pending rebuild. Y-05b batch 2 is on the overflow list |
 | Uncommitted intentions | None in the tree. Patches kept in scratch/ultracode/s1/patch: u1-8.patch (Y-11) and u1-6.patch (S-110) |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |

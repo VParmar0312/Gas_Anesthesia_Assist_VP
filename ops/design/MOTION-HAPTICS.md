@@ -26,7 +26,7 @@ clinical context of `ops/design/IA.md` §1 (gloved hands, interruptions, a crisi
 | Sliders (weight, age) | The thumb follows the finger | live | live (it is the input, not an animation) | `components/ui/AdaptiveSlider.tsx` |
 | A notice that answers a tap (Saved, Logged with Undo, a failed save) and an opened accordion (Y-12) | Opacity 0 → 1 | 160 ms (`metrics.motion.settleMs`), React Native Animated timing, native driver on iOS | none: shown at once | `components/ui/index.tsx` `Appear`, `Notice appear` |
 
-Rules for new work: no animation longer than 200 ms outside navigation; no looping or auto-playing motion; no
+Rules for new work: no animation longer than 200 ms outside navigation (one exception, UltraCode U2.4 under program §7: the checklist rail fill runs 240 ms; the 600 ms fold of a finished section is a delay, not an animation; a case built from Capture is a light tap, success stays for changes to the case log); no looping or auto-playing motion; no
 parallax; anything that moves reads `useReducedMotion()` and has a no-motion path (tests/reduced-motion.test.ts holds
 the stacks to it).
 
