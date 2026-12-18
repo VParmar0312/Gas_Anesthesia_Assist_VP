@@ -45,8 +45,8 @@ default the session follows until the owner answers. Full text of each item is i
 
 11. **Colour of two warnings (U2.3, S-077; D-60 says red is crisis or destructive only).** (a) The ACGME read-back
    mismatch card stays rose (amber would look like the "set" state). (b) Each drug page's warning box (for example
-   propofol's apnea and cardiovascular depression line) uses the same rose as error alerts. Defaults: both stay rose.
-   Choices: keep, or move drug warnings to amber with the caution icon and keep rose for errors. Also applied by
+   propofol's apnea and cardiovascular depression line) uses the same rose as error alerts. Defaults: (a) stays rose. (b) Update 20:50 UTC: the U2.3 design critic held that D-60 already decides it, so drug warnings are now the amber notice (text unchanged, no alert role) and rose stays for real errors; say if you want them rose again.
+   Also open: a slider's typed-value error (AdaptiveSlider) stays rose by default. Also applied by
    default: the anticoagulation "Bridging & urgent management" panel is amber with the caution icon, not rose.
 
 ## Decided by the owner this session
