@@ -108,6 +108,11 @@ export const iconNames = Object.keys(iconMap) as IconName[];
 /** 04 §2.6: one size per context, 20 in rows, 24 in headers, 28 in the tab bar. */
 export type IconSize = 20 | 24 | 28;
 
+/** An icon's drawn size: the base size times the font scale, held between 1x and 2x (see Icon `scale`). */
+export function scaledIconSize(base: number, scale: number): number {
+  return Math.round(base * Math.min(2, Math.max(1, scale)));
+}
+
 /**
  * A decorative icon: hidden from VoiceOver and the web's accessibility tree, because the control or text beside it
  * carries the meaning (04 §8 rule 3). One weight: SF regular, Lucide stroke 2.
@@ -130,7 +135,7 @@ export function Icon({
 }) {
   const t = useTheme();
   const ink = color ?? t.muted;
-  const size = Math.round(base * Math.min(2, Math.max(1, scale)));
+  const size = scaledIconSize(base, scale);
   const { sf, lucide: Lucide } = iconMap[name];
   const fallback = <Lucide size={size} color={ink} strokeWidth={2} />;
   return (

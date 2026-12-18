@@ -9,7 +9,8 @@ import { FEATURES, ROOT, fileText, isFeature, source, textOf, whereIs, type Feat
 
 const expo = join(__dirname, "..");
 // U1.4 (S-074): the kit was split into one file per component. U2.1 (S-076): so was the case page. Every other
-// feature is still one file.
+// feature is still one file. S-114: the kit is every file in components/ui, the U1.4 thirteen first, then the rest
+// sorted.
 const KIT = [
   "components/ui/index.tsx",
   "components/ui/theme.tsx",
@@ -24,6 +25,27 @@ const KIT = [
   "components/ui/Result.tsx",
   "components/ui/CitationPanel.tsx",
   "components/ui/styles.ts",
+  "components/ui/AdaptiveSlider.tsx",
+  "components/ui/CaseDateBanner.tsx",
+  "components/ui/Chip.tsx",
+  "components/ui/EmptyState.tsx",
+  "components/ui/Icon.tsx",
+  "components/ui/InfoSheet.tsx",
+  "components/ui/MotionStack.tsx",
+  "components/ui/PlanArt.tsx",
+  "components/ui/PressableScale.tsx",
+  "components/ui/Row.tsx",
+  "components/ui/Segmented.tsx",
+  "components/ui/Skeleton.tsx",
+  "components/ui/Symbol.ios.tsx",
+  "components/ui/Symbol.tsx",
+  "components/ui/Toast.tsx",
+  "components/ui/clinical.tsx",
+  "components/ui/icons.ts",
+  "components/ui/legacyPalette.ts",
+  "components/ui/navTheme.ts",
+  "components/ui/usePagedCount.ts",
+  "components/ui/useReducedMotion.ts",
 ];
 const CASE = [
   "features/case/CasePage.tsx",
@@ -52,6 +74,16 @@ test("U1.1: every feature but the kit and the case page is one file, and source(
     assert.equal(textOf(f), source(f), f);
     assert.deepEqual(whereIs("", f), FEATURES[f], `${f}: the empty string is in its one file`);
   }
+});
+
+test("S-114: the kit lists every file in components/ui, so kit-wide tests read the whole kit", () => {
+  const onDisk = readdirSync(join(expo, "components", "ui")).map((f) => `components/ui/${f}`);
+  assert.deepEqual([...FEATURES.kit].sort(), onDisk.sort());
+  assert.equal(new Set(FEATURES.kit).size, FEATURES.kit.length, "no file listed twice");
+  // The anchors that order assertions read through whereIs(...)[0] still land in the same files.
+  assert.equal(whereIs("export function Button", "kit")[0], "components/ui/Button.tsx");
+  assert.equal(whereIs("export function Appear", "kit")[0], "components/ui/Appear.tsx");
+  assert.equal(whereIs("navigation.setOptions(", "kit")[0], "components/ui/index.tsx");
 });
 
 test("U1.1: whereIs finds a pattern across a feature's files; source() joins them with a newline", () => {

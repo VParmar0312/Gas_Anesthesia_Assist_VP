@@ -10,6 +10,8 @@ import { resolve } from "node:path";
 
 export const FEATURES = {
   // U1.4 (S-074): the kit is one file per component; index.tsx keeps the screen frame and re-exports the rest.
+  // S-114: every file in components/ui, so kit-wide tests see the U1.7 primitives too. The first 13 keep their order
+  // (whereIs(...)[0] anchors read Button.tsx, Appear.tsx and index.tsx); the rest follow, sorted.
   kit: [
     "components/ui/index.tsx",
     "components/ui/theme.tsx",
@@ -24,6 +26,27 @@ export const FEATURES = {
     "components/ui/Result.tsx",
     "components/ui/CitationPanel.tsx",
     "components/ui/styles.ts",
+    "components/ui/AdaptiveSlider.tsx",
+    "components/ui/CaseDateBanner.tsx",
+    "components/ui/Chip.tsx",
+    "components/ui/EmptyState.tsx",
+    "components/ui/Icon.tsx",
+    "components/ui/InfoSheet.tsx",
+    "components/ui/MotionStack.tsx",
+    "components/ui/PlanArt.tsx",
+    "components/ui/PressableScale.tsx",
+    "components/ui/Row.tsx",
+    "components/ui/Segmented.tsx",
+    "components/ui/Skeleton.tsx",
+    "components/ui/Symbol.ios.tsx",
+    "components/ui/Symbol.tsx",
+    "components/ui/Toast.tsx",
+    "components/ui/clinical.tsx",
+    "components/ui/icons.ts",
+    "components/ui/legacyPalette.ts",
+    "components/ui/navTheme.ts",
+    "components/ui/usePagedCount.ts",
+    "components/ui/useReducedMotion.ts",
   ],
   today: ["app/(tabs)/today/index.tsx"],
   // U2.1 (S-076): the case page is one file per part. CasePage.tsx comes first; CaseNotes.tsx sits directly before

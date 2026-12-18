@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { metrics, textRoles } from "../../constants/theme";
-import { Icon, type IconName } from "./Icon";
+import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 
@@ -10,7 +10,13 @@ import { useGlove, useTheme } from "./theme";
  * 1.786 to 3.571 for the five accessibility sizes (react-native/React/CoreModules/RCTAccessibilityManager.mm), so
  * the stacked layout covers xxxLarge and every accessibility size.
  */
-const ACCESSIBILITY_SCALE = 1.35;
+export const ACCESSIBILITY_SCALE = 1.35;
+
+/** A row's side padding and the gap between its leading icon and its text; RowGroup insets its hairlines by them. */
+const ROW_PADDING = 16;
+const ROW_GAP = 12;
+/** The leading icon's size at the default text size (Icon's row size); it grows with the font scale, 1x to 2x. */
+const ROW_ICON = 20;
 
 /**
  * U1.7 (B-15, 04 §2.5): one line of a list. At least 48 pt tall (64 in glove mode); an optional leading icon, a
@@ -60,9 +66,9 @@ export function Row({
   const style = {
     flexDirection: "row" as const,
     alignItems: "center" as const,
-    gap: 12,
+    gap: ROW_GAP,
     minHeight: glove ? metrics.gloveTarget : metrics.target,
-    paddingHorizontal: 16,
+    paddingHorizontal: ROW_PADDING,
     paddingVertical: 8,
   };
   const iconMark = icon ? <Icon name={icon} color={t.muted} scale={fontScale} /> : null;
@@ -108,11 +114,24 @@ export function Row({
 }
 
 /**
+ * Where the hairline under a row starts: at the row's text. As in UIKit, the separator belongs to the row above it, so
+ * under a row with a leading icon it starts after the icon and the gap; under any other row, and once rows stack (the
+ * icon moves above the title), it starts at the side padding.
+ */
+function separatorInset(row: React.ReactNode, fontScale: number): number {
+  const icon = React.isValidElement<{ icon?: IconName }>(row) && row.type === Row && row.props.icon !== undefined;
+  return icon && fontScale < ACCESSIBILITY_SCALE
+    ? ROW_PADDING + scaledIconSize(ROW_ICON, fontScale) + ROW_GAP
+    : ROW_PADDING;
+}
+
+/**
  * One surface for a set of rows: a fill (the card surface) and no border, never both (04 §2.5), with a hairline
- * between rows, inset to the text.
+ * between rows, inset to the text of the row above it.
  */
 export function RowGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
     <View style={{ backgroundColor: t.surface, borderRadius: metrics.radius.control, overflow: "hidden" }}>
@@ -121,7 +140,11 @@ export function RowGroup({ children }: { children: React.ReactNode }) {
           {i > 0 ? (
             <View
               accessible={false}
-              style={{ height: StyleSheet.hairlineWidth, marginLeft: 16, backgroundColor: t.line }}
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginLeft: separatorInset(rows[i - 1], fontScale),
+                backgroundColor: t.line,
+              }}
             />
           ) : null}
           {row}

@@ -1,7 +1,8 @@
-import React from "react";
-import { Text, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { metrics, textRoles } from "../../constants/theme";
 import { PressableScale } from "./PressableScale";
+import { ACCESSIBILITY_SCALE } from "./Row";
 import { useGlove, useTheme } from "./theme";
 
 /**
@@ -10,6 +11,12 @@ import { useGlove, useTheme } from "./theme";
  * segment is lifted onto the surface and set in bold, so the state does not rest on colour. Choosing a value in a form
  * stays with Choice. Each segment starts at its label's width and the row wraps, so at the largest text sizes a label
  * moves to a new line instead of running under its neighbour.
+ *
+ * S-114: a wrapped row left one segment alone on its own line under two (a 2 + 1 orphan). Once the segments would not
+ * fit on one line, they stack instead: one column, every segment the full width. That is from xxxLarge up (font scale
+ * 1.35, as Row stacks) or when a segment is measured on a lower line than the first, which also catches a long label
+ * at a smaller size and the web, which always reports font scale 1. The measure starts again in a row when the window
+ * width or the font scale changes; a stale measure can only stack the segments, never overlap them.
  */
 export function Segmented<T extends string>({
   label,
@@ -27,20 +34,35 @@ export function Segmented<T extends string>({
 }) {
   const t = useTheme();
   const glove = useGlove();
+  const { width, fontScale } = useWindowDimensions();
+  // A measured wrap holds only for the window width, font scale and number of segments it was measured at.
+  const layoutKey = `${width}:${fontScale}:${options.length}`;
+  const [wrappedAt, setWrappedAt] = useState<string | null>(null);
+  // The top of each segment in the row layout, by position, for one layout key.
+  const tops = useRef<{ key: string; ys: number[] }>({ key: "", ys: [] });
+  const stacked = fontScale >= ACCESSIBILITY_SCALE || wrappedAt === layoutKey;
+  const measure = (i: number) => (e: LayoutChangeEvent) => {
+    if (stacked) return;
+    if (tops.current.key !== layoutKey) tops.current = { key: layoutKey, ys: [] };
+    const ys = tops.current.ys;
+    ys[i] = e.nativeEvent.layout.y;
+    const first = ys[0];
+    if (first !== undefined && ys.some((y) => y !== undefined && Math.abs(y - first) > 1)) setWrappedAt(layoutKey);
+  };
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
       style={{
-        flexDirection: "row",
-        flexWrap: "wrap",
+        flexDirection: stacked ? "column" : "row",
+        flexWrap: stacked ? "nowrap" : "wrap",
         gap: 4,
         padding: 4,
         borderRadius: metrics.radius.control,
         backgroundColor: t.raised,
       }}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = o === value;
         return (
           <PressableScale
@@ -49,8 +71,9 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             aria-selected={on}
             onPress={() => onChange(o)}
+            onLayout={measure(i)}
             style={{
-              flexGrow: 1,
+              flexGrow: stacked ? 0 : 1,
               flexBasis: "auto",
               minHeight: glove ? metrics.gloveTarget : metrics.target,
               minWidth: metrics.target,

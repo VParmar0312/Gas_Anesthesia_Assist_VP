@@ -48,6 +48,7 @@ import {
 } from "../components/ui/clinical";
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
 import { InfoSheet } from "../components/ui/InfoSheet";
+import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { radius, typeScale, type Tone, type TypeStyle } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
@@ -284,6 +285,7 @@ export default function Catalogue() {
         <Icon name="book" size={20} />
         <Icon name="book" size={24} />
         <Icon name="book" size={28} />
+        <SystemSymbol name="pills" size={20} color={t.muted} fallback={<Pill size={20} color={t.muted} />} />
       </View>
       <PressableScale
         accessibilityRole="button"

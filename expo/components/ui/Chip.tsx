@@ -12,6 +12,10 @@ import { useGlove, useTheme } from "./theme";
  * outlined, a selected chip is filled (its border stays transparent so the size does not change), and a static chip is
  * a slate fill with no border, no press state and no button role, so it does not look tappable.
  *
+ * In a row of pressable chips a static chip keeps their height: its fill sits centred in an invisible box as tall as
+ * a chip's target (48 pt, 64 in glove mode), so its label lines up with theirs. The box, not the fill, starts at the
+ * row's leading edge: a chip's own alignSelf overrides the parent's alignItems, so a parent could not centre it.
+ *
  * Large text: once the chip grows past its one-line height (the label wraps, or Dynamic Type makes one line taller),
  * the corners drop from the pill radius to the control radius (12), equal to the side padding, so the outline never
  * crosses the text. The leading mark grows with the font scale (Icon `scale`, 1x to 2x) so it stays legible.
@@ -62,8 +66,17 @@ export function Chip({
   );
   if (!onPress)
     return (
-      <View onLayout={onLayout} style={[style, { backgroundColor: c.neutral.fill }]}>
-        {body}
+      <View
+        style={{
+          alignSelf: "flex-start",
+          maxWidth: "100%",
+          minHeight: glove ? metrics.gloveTarget : metrics.target,
+          justifyContent: "center",
+        }}
+      >
+        <View onLayout={onLayout} style={[style, { backgroundColor: c.neutral.fill }]}>
+          {body}
+        </View>
       </View>
     );
   return (
