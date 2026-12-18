@@ -1,5 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
+import { Platform } from "react-native";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import NativeShellTabs from "../../components/shell/NativeShellTabs";
+import { chooseShell, NATIVE_SHELL, type Shell } from "../../content/shell";
+import { useClassicShell, useNativeShellPossible } from "../../services/shell";
+import { preferencesStore, useStoreSelect } from "../../services/data";
 import {
   CalendarDays,
   ClipboardList,
@@ -14,10 +20,25 @@ import { useGlove, useTheme } from "../../components/ui";
  * Crisis: D-74 (S-041) puts one Crisis chip, which opens the crisis list, first on the OR tab and in Today's tools row;
  * every other screen has a header Crisis button that opens the list, so any protocol is two taps from anywhere.
  * D-55: when a case is current, the OR tab is that case, with the Crisis chip above it.
+ * U1.8 (Y-11): the shell is chosen once per launch, after preferences load (content/shell.ts), so turning glove mode on
+ * or off never swaps the tab bar under an open screen; the JavaScript bar resizes at once, the native one next launch.
  */
 export default function Layout() {
   const t = useTheme();
   const glove = useGlove();
+  const classicShell = useClassicShell();
+  const possible = useNativeShellPossible();
+  const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  const insets = useSafeAreaInsets();
+  const [shell, setShell] = useState<Shell | null>(null);
+  if (shell === null && loaded)
+    setShell(chooseShell({ os: Platform.OS, glove, nativeShell: NATIVE_SHELL, classicShell }));
+  // Until preferences load: nothing where the native shell is possible (a JavaScript bar would mount and then be
+  // swapped); everywhere else the JavaScript tabs at once, as before U1.8.
+  if (shell === null && possible) return null;
+  if (shell === "native") return <NativeShellTabs />;
+  // The JavaScript bar clears the home indicator: the bottom inset is its bottom padding (12 pt at least, as before).
+  const bottom = Math.max(12, insets.bottom);
   return (
     <Tabs
       screenOptions={{
@@ -29,8 +50,8 @@ export default function Layout() {
           borderTopWidth: 1,
           elevation: 8,
           borderTopColor: t.line,
-          height: glove ? 88 : 72,
-          paddingBottom: 12,
+          height: (glove ? 76 : 60) + bottom,
+          paddingBottom: bottom,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: glove ? 15 : 12, fontWeight: "600" },

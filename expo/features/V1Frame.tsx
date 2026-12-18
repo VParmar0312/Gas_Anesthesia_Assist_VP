@@ -6,7 +6,7 @@
 import React, { useCallback, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, Text } from "react-native";
 import { useNavigation } from "expo-router";
-import { useTheme } from "../components/ui";
+import { useTheme } from "../components/ui/theme";
 import { textRoles } from "../constants/theme";
 
 /** Scrolled past this many points, the in-page title is gone under the bar (16 pt top padding + 34 pt line). */

@@ -30,7 +30,7 @@ export const FEATURES = {
   capture: ["features/capture/CaptureSheet.tsx"],
   quicklog: ["features/QuickLog.tsx"],
   log: ["app/(tabs)/log/index.tsx"],
-  plan: ["app/(tabs)/plan.tsx"],
+  plan: ["app/(tabs)/plan/index.tsx"],
   or: ["app/(tabs)/or/index.tsx"],
   discovery: ["features/Discovery.tsx"],
   drug: ["features/DrugDetail.tsx"],

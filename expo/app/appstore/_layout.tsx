@@ -1,6 +1,7 @@
 import React from "react";
 import { Stack, useRouter } from "expo-router";
-import { Button, useTheme } from "../../components/ui";
+import { View } from "react-native";
+import { BAR_EDGE_INSET, Button, useTheme } from "../../components/ui";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 
 /** Stack for the screens carried from the App Store v1.0.0 build (D-12): native header with a back button. */
@@ -12,12 +13,18 @@ export default function AppStoreLayout() {
   // Y-04b: the same Crisis button as every Gas 2.0 stack screen, so a protocol stays 2 taps away from a v1 screen
   // however deep it was opened (IA §4). Navigation only: nothing on the v1 screens changes (D-12). S-041, D-74: it
   // opens the list of crisis scenarios, since the OR tab now has one Crisis chip instead of a chip per protocol.
+  // U1.8 (Y-11): subtle rose at the bar's 44 pt height, the same control as the kit's bar (components/ui/index.tsx), with
+  // the same edge inset on the web.
   const crisis = () => (
-    <Button
-      title="Crisis"
-      danger
-      onPress={() => router.push("/(tabs)/or/crisis")}
-    />
+    <View style={{ paddingRight: BAR_EDGE_INSET }}>
+      <Button
+        title="Crisis"
+        subtle
+        danger
+        onPress={() => router.push("/(tabs)/or/crisis")}
+        bar
+      />
+    </View>
   );
   return (
     <Stack

@@ -1,19 +1,19 @@
-import { checklistProgress } from "../../content/caseSections";
+import { checklistProgress } from "../../../content/caseSections";
 import React, { useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
-import Discovery from "../../features/Discovery";
-import { Appear, Button, Heading, Txt, useTheme } from "../../components/ui";
-import { ChevronRight } from "../../components/ui/icons";
-import PlanArt from "../../components/ui/PlanArt";
-import { Progress } from "../../components/ui/clinical";
-import { usePagedCount } from "../../components/ui/usePagedCount";
-import { useStore, workspaceStore } from "../../services/data";
-import { Private } from "../../features/AppLock";
-import { useLocalDay } from "../../services/useServiceDay";
-import { planGroups } from "../../content/todayCases";
-import { TomorrowLine } from "../../features/schedule/DayLines";
-import { DICTATION_ENABLED } from "../../content/dictation";
+import Discovery from "../../../features/Discovery";
+import { Appear, Button, Heading, Txt, useTheme } from "../../../components/ui";
+import { ChevronRight } from "../../../components/ui/icons";
+import PlanArt from "../../../components/ui/PlanArt";
+import { Progress } from "../../../components/ui/clinical";
+import { usePagedCount } from "../../../components/ui/usePagedCount";
+import { useStore, workspaceStore } from "../../../services/data";
+import { Private } from "../../../features/AppLock";
+import { useLocalDay } from "../../../services/useServiceDay";
+import { planGroups } from "../../../content/todayCases";
+import { TomorrowLine } from "../../../features/schedule/DayLines";
+import { DICTATION_ENABLED } from "../../../content/dictation";
 
 type Day = keyof ReturnType<typeof planGroups>;
 function Preparations() {

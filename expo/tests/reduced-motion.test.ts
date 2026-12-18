@@ -45,7 +45,7 @@ test("every file that animates follows Reduce Motion", () => {
 });
 
 test("nested tab stacks reuse the shared MotionStack", () => {
-  for (const tab of ["today", "or", "library", "log"]) {
+  for (const tab of ["today", "plan", "or", "library", "log"]) {
     const text = read(join(root, "app", "(tabs)", tab, "_layout.tsx"));
     assert.match(text, /MotionStack/, tab);
   }

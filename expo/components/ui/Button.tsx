@@ -15,6 +15,7 @@ export function Button({
   selected,
   expanded,
   fill = false,
+  bar = false,
 }: {
   title: string;
   onPress: () => void;
@@ -31,9 +32,14 @@ export function Button({
   expanded?: boolean;
   /** Y-09 (Y-03 finding 12): grow to the parent's height, so buttons side by side are the same height. */
   fill?: boolean;
+  /**
+   * U1.8 (Y-11): a button in the stack's bar (the Crisis button). The bar is 44 pt high, so the button keeps the 44 pt
+   * minimum target (Apple HIG) with less padding, and glove mode does not grow it past the bar.
+   */
+  bar?: boolean;
 }) {
   const t = useTheme();
-  const glove = useGlove();
+  const glove = useGlove() && !bar;
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,6 +56,7 @@ export function Button({
       style={({ pressed }) => [
         s.button,
         fill && { flexGrow: 1 },
+        bar && { minHeight: 44, minWidth: 44, paddingVertical: 8, paddingHorizontal: 12 },
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
         {
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,

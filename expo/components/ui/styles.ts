@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { metrics } from "../../constants/theme";
 
 /** U1.4 (S-074): the kit's shared styles, moved unchanged from components/ui/index.tsx when the kit was split. */
@@ -42,3 +42,9 @@ export const s = StyleSheet.create({
     paddingVertical: 8,
   },
 });
+
+/**
+ * U1.8 (MF3): the gap between the stack bar's edge and its own controls. The iOS bar sets its own margins; the web bar
+ * puts a headerLeft or headerRight at the very edge. One value for the kit's Back, its right-hand group and the v1 bar.
+ */
+export const BAR_EDGE_INSET = Platform.OS === "web" ? 12 : 0;

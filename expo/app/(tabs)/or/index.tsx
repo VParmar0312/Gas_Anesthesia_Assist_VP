@@ -21,6 +21,8 @@ import {
   LogTodayButton,
 } from "../../../features/case/CasePage";
 import { UnlockCard, useLock } from "../../../features/AppLock";
+import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
+import { useNativeShellPossible } from "../../../services/shell";
 import {
   crisisStore,
   preferencesStore,
@@ -48,6 +50,8 @@ export default function OperatingRoom() {
   // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
   const { locked } = useLock();
   const cc = currentCase(cases, today);
+  // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
+  const nativeShell = useNativeShellPossible();
   const current = locked ? undefined : cc.current;
   const others = cc.others;
   const doneToday = locked ? [] : loggedToday(cases, today);
@@ -69,21 +73,28 @@ export default function OperatingRoom() {
     </>
   ) : null;
   const glove = (
-    <Button
-      title={
-        p.glove === "on"
-          ? "Glove mode on · tap to turn off"
-          : "Glove mode off · tap to turn on"
-      }
-      subtle
-      selected={p.glove === "on"}
-      onPress={() =>
-        void preferencesStore.update((v) => ({
-          ...v,
-          glove: v.glove === "on" ? "off" : "on",
-        }))
-      }
-    />
+    <>
+      <Button
+        title={
+          p.glove === "on"
+            ? "Glove mode on · tap to turn off"
+            : "Glove mode off · tap to turn on"
+        }
+        subtle
+        selected={p.glove === "on"}
+        onPress={() =>
+          void preferencesStore.update((v) => ({
+            ...v,
+            glove: v.glove === "on" ? "off" : "on",
+          }))
+        }
+      />
+      {nativeShell ? (
+        <Txt muted size={13}>
+          {GLOVE_TAB_BAR_NOTICE}
+        </Txt>
+      ) : null}
+    </>
   );
   const activeEvents = events.length ? (
     <Panel title="Active events" tone="rose" icon="clock">

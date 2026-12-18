@@ -32,5 +32,6 @@ test("S-008: pages carry the star in the header and no full-width favourite butt
 
 test("S-008: Screen draws actions in the top row of back screens, before Crisis", () => {
   const ui = read("kit");
-  assert.match(ui, /\{actions\}\s*\{back && crisis && \(/);
+  // U1.8 (Y-11): one right-hand group in the bar; the back screens' actions come first, the one Crisis button last.
+  assert.match(ui, /\{back && actions\}[\s\S]*\{crisis && headerCrisisOnRoot\(pathname\) && \(/);
 });

@@ -71,7 +71,7 @@ test("U1.1: paths resolve from the helper's folder, never from the working direc
   try {
     process.chdir(away);
     assert.equal(source("kit"), readAll(KIT));
-    assert.equal(fileText("app/(tabs)/plan.tsx"), readFileSync(join(expo, "app", "(tabs)", "plan.tsx"), "utf8"));
+    assert.equal(fileText("app/(tabs)/plan/index.tsx"), readFileSync(join(expo, "app", "(tabs)", "plan", "index.tsx"), "utf8"));
     assert.deepEqual(whereIs("export function AsyncButton", "kit"), ["components/ui/Appear.tsx"]);
   } finally {
     process.chdir(before);

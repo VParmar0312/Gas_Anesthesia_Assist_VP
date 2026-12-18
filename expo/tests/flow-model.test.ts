@@ -97,11 +97,13 @@ test("packet 002: flags default to off and stored overrides are untrusted", () =
 });
 
 test("packet 002: only the catalogue and services/flags.ts read a flag (S-073)", () => {
+  // U1.8 (Y-11): a relative "./flags" or "../flags" import counts too, so a hook module beside services/flags.ts is
+  // listed. services/shell.ts is the one hook the tab shell and the two glove switches read; no screen reads a flag.
   const users = ["app", "features", "services", "components"]
     .flatMap((d) => walk(path.join(root, d)))
-    .filter((f) => /(content|services)\/flags["']/.test(fs.readFileSync(f, "utf8")))
+    .filter((f) => /(content|services)\/flags["']|["']\.\.?\/flags["']/.test(fs.readFileSync(f, "utf8")))
     .map((f) => path.relative(root, f));
-  assert.deepEqual(users, ["app/catalogue.tsx", "services/flags.ts"]);
+  assert.deepEqual(users, ["app/catalogue.tsx", "services/flags.ts", "services/shell.ts"]);
 });
 
 test("S-050: the progress rail fills by flex weight, never a percentage height (a collapsed section stayed tall on iOS once one item was ticked)", () => {

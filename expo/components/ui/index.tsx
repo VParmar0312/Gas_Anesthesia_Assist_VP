@@ -1,4 +1,12 @@
-import React, { PropsWithChildren, useContext, useEffect, useState } from "react";
+import React, {
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   View,
   Text,
@@ -8,16 +16,25 @@ import {
   Platform,
   RefreshControl,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { usePathname, useRouter } from "expo-router";
-import { MessageSquare, Settings } from "./icons";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  useNavigation,
+  usePathname,
+  useRoute,
+  useRouter,
+  type NativeStackNavigationOptions,
+} from "expo-router";
+import { HeaderHeightContext } from "expo-router/react-navigation";
+import { BottomTabBarHeightContext } from "expo-router/tabs";
+import { ChevronLeft, MessageSquare, Settings } from "./icons";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot } from "../../content/routes";
 import { Button } from "./Button";
-import { s } from "./styles";
+import { BAR_EDGE_INSET, s } from "./styles";
 import { useTheme } from "./theme";
 import { Txt } from "./Txt";
+import { useTitleOnScroll } from "../../features/V1Frame";
 
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
 // `from "components/ui"` import is unchanged.
@@ -41,6 +58,7 @@ export { Segmented } from "./Segmented";
 export { Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
+export { BAR_EDGE_INSET } from "./styles";
 /**
  * W-09a: a footer pinned below the screen's scroll view. A child anywhere on the screen renders <ScreenFooter> with
  * the content; Screen draws it outside the ScrollView so it stays in view. Only one footer is shown (the last set).
@@ -57,6 +75,35 @@ export function ScreenFooter({ children }: PropsWithChildren) {
   });
   useEffect(() => () => set?.(null), [set]);
   return set ? null : <>{children}</>;
+}
+/**
+ * U1.8 (Y-11): the bar's right-hand controls. Screen hands this slot a fresh copy on every render, and the bar reads it
+ * here, so `actions` (a new element on every render) never re-runs setOptions, which would re-render without end.
+ */
+type BarSlot = {
+  get: () => React.ReactNode;
+  set: (node: React.ReactNode) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+function createBarSlot(): BarSlot {
+  let node: React.ReactNode = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => node,
+    set: (next) => {
+      node = next;
+      listeners.forEach((l) => l());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+function BarRight({ slot }: { slot: BarSlot }) {
+  const node = useSyncExternalStore(slot.subscribe, slot.get, slot.get);
+  // The iOS bar sets its own margins; the web bar puts its right-hand items at the edge.
+  return <View style={{ paddingRight: BAR_EDGE_INSET }}>{node}</View>;
 }
 export function Screen({
   title,
@@ -76,7 +123,7 @@ export function Screen({
   crisis?: boolean;
   /** S-049: where Back goes when the screen was opened from another tab (Preferences returns to that tab). */
   onBack?: () => void;
-  /** S-008 (packet 008): page actions as icons in the top row (favourite), instead of full-width buttons. */
+  /** S-008 (packet 008): page actions as icons in the bar (favourite), instead of full-width buttons. */
   actions?: React.ReactNode;
   /** K-34: pull to refresh, for a screen whose content is read from elsewhere (a calendar feed). */
   onRefresh?: () => Promise<unknown>;
@@ -84,22 +131,167 @@ export function Screen({
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
     router = useRouter(),
-    pathname = usePathname();
+    pathname = usePathname(),
+    navigation = useNavigation(),
+    route = useRoute(),
+    insets = useSafeAreaInsets();
+  // U1.8 (MF1): the stack's bar now sits above the page, so the keyboard offset is the bar's height; without it a
+  // pinned footer's input stays under the keyboard by that much. 0 where no bar is drawn.
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Inside the JavaScript tab bar the bar itself clears the home indicator; elsewhere (the root stack, the native tabs,
+  // whose own safe area includes their floating bar) the pinned footer does.
+  const inJsTabs = useContext(BottomTabBarHeightContext) !== undefined;
   const [footer, setFooter] = useState<React.ReactNode>(null);
+  const [slot] = useState(createBarSlot);
+  // S-009 (04 §3): the title sits in the page; the bar shows it once it has scrolled away. This hook alone sets
+  // headerTitle (MotionStack's default is ""), so re-running the bar's options never blanks a title already shown.
+  const titleScroll = useTitleOnScroll(title);
+  const onBackRef = useRef(onBack);
+  useLayoutEffect(() => {
+    onBackRef.current = onBack;
+  });
+  const hasOnBack = onBack !== undefined;
+  // The stack draws its own Back only above another screen in the same stack. Ask this stack alone: canGoBack() also
+  // asks the tabs (which answer yes on every tab but Today), so a screen opened first in another tab's stack (Plan's
+  // Crisis to /or/crisis, a link straight to /log/new-case) would have no Back at all.
+  const stack = navigation.getState();
+  const firstInStack = !stack || stack.routes.findIndex((r) => r.key === route.key) <= 0;
+  // U1.8 (Y-11): the stack's own bar (native on iOS) carries Back, and Preferences or Crisis on the right, so the page
+  // starts with its title. Swipe-back and the system Back stay on, except where onBack decides where Back goes.
+  useLayoutEffect(() => {
+    const onBack = hasOnBack ? () => onBackRef.current?.() : undefined;
+    // First in its stack (opened from another tab, or straight from a link): the kit draws Back, which steps back
+    // through the tabs where it can and otherwise opens the app's start, as before U1.8.
+    const ownBack = !!onBack || (back && firstInStack);
+    const options: NativeStackNavigationOptions = {
+      headerShown: true,
+      headerBackVisible: !onBack,
+      gestureEnabled: !onBack,
+      headerLeft: ownBack
+        ? () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              hitSlop={4}
+              onPress={() =>
+                onBack ? onBack() : router.canGoBack() ? router.back() : router.replace("/")
+              }
+              style={({ pressed }) => ({
+                minWidth: 44,
+                minHeight: 44,
+                flexDirection: "row",
+                alignItems: "center",
+                paddingLeft: BAR_EDGE_INSET,
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <ChevronLeft color={t.accent} size={24} />
+              <Text style={{ color: t.accent, fontSize: 17 }}>Back</Text>
+            </Pressable>
+          )
+        : undefined,
+      headerRight: () => <BarRight slot={slot} />,
+    };
+    navigation.setOptions(options);
+  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent]);
+  // The web tab title and the iOS long-press Back menu name the screen.
+  useLayoutEffect(() => {
+    navigation.setOptions({ title });
+  }, [navigation, title]);
+  // Y-11 (U1.8): one right-hand group for every screen; a tab root adds Feedback and Preferences, a stack screen its
+  // page actions. The Crisis button is drawn once, here, in one style on tab roots and stack screens alike.
+  const right = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      {back && actions}
+      {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
+        right-hand group keeps it on the right). It opens the Preferences feedback row already unfolded, with
+        this tab as the screen. */}
+      {!back &&
+        feedbackInHeader({
+          platform: Platform.OS,
+          profile: Constants.expoConfig?.extra?.buildProfile,
+        }) && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Feedback"
+            hitSlop={4}
+            onPress={() =>
+              router.push({
+                pathname: "/(tabs)/today/about",
+                params: { from: pathname, feedback: "1" },
+              })
+            }
+            style={({ pressed }) => ({
+              minWidth: 44,
+              minHeight: 44,
+              alignItems: "center",
+              justifyContent: "center",
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <MessageSquare color={t.muted} size={22} />
+          </Pressable>
+        )}
+      {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
+      {!back && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Preferences"
+          hitSlop={4}
+          onPress={() =>
+            router.push({
+              pathname: "/(tabs)/today/about",
+              params: { from: pathname },
+            })
+          }
+          style={({ pressed }) => ({
+            minWidth: 44,
+            minHeight: 44,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Settings color={t.muted} size={22} />
+        </Pressable>
+      )}
+      {/* S-041 (D-74): Plan, Log, the gear-header screens and every stack screen carry the Crisis button, so a
+          protocol stays two taps away now that the OR tab has one Crisis chip; straight to the list of crisis
+          scenarios. None on Today, OR, the Library root or the crisis list (content/routes.ts), and none on a
+          protocol (crisis={false}). Subtle rose, the same on every screen, so it is never the loudest thing there;
+          `bar` keeps it at the bar's 44 pt height (SF8). */}
+      {crisis && headerCrisisOnRoot(pathname) && (
+        <Button
+          title="Crisis"
+          subtle
+          danger
+          onPress={() => router.push("/(tabs)/or/crisis")}
+          bar
+        />
+      )}
+    </View>
+  );
+  // Every render hands the bar the current controls (a favourite's state, the theme); the bar alone re-renders.
+  useLayoutEffect(() => {
+    slot.set(right);
+  });
   return (
     <SafeAreaView
-      edges={["top", "left", "right"]}
+      // The stack's bar draws under the status bar, so the page keeps only the side insets.
+      edges={["left", "right"]}
       style={{ flex: 1, backgroundColor: t.bg }}
     >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={headerHeight}
       >
         <FooterContext.Provider value={setFooter}>
           <ScrollView
             keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
+            {...titleScroll}
             refreshControl={
               onRefresh ? (
                 <RefreshControl
@@ -115,126 +307,6 @@ export function Screen({
               ) : undefined
             }
           >
-            {/* Y-03: a stack screen's top row is Back on the left and Crisis on the right (Apple HIG: back at the top
-                leading edge); the brand label stays on the tab roots. The title starts 64 px higher than with a
-                full-width Back button under the brand row. */}
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 12,
-              }}
-            >
-              {back ? (
-                <Button
-                  title="‹ Back"
-                  onPress={() =>
-                    onBack
-                      ? onBack()
-                      : router.canGoBack()
-                        ? router.back()
-                        : router.replace("/")
-                  }
-                  subtle
-                />
-              ) : (
-                <Text
-                  style={{
-                    color: t.accent,
-                    fontSize: 13,
-                    fontWeight: "800",
-                    letterSpacing: 3,
-                  }}
-                >
-                  GAS / COMPANION
-                </Text>
-              )}
-              {!back && (
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
-                    right-hand group keeps it on the right). It opens the Preferences feedback row already unfolded, with
-                    this tab as the screen. */}
-                  {!back &&
-                    feedbackInHeader({
-                      platform: Platform.OS,
-                      profile: Constants.expoConfig?.extra?.buildProfile,
-                    }) && (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Feedback"
-                        hitSlop={4}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/(tabs)/today/about",
-                            params: { from: pathname, feedback: "1" },
-                          })
-                        }
-                        style={({ pressed }) => ({
-                          minWidth: 44,
-                          minHeight: 44,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          opacity: pressed ? 0.6 : 1,
-                        })}
-                      >
-                        <MessageSquare color={t.muted} size={22} />
-                      </Pressable>
-                    )}
-                  {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. */}
-                  {!back && (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Preferences"
-                      hitSlop={4}
-                      onPress={() =>
-                        router.push({
-                          pathname: "/(tabs)/today/about",
-                          params: { from: pathname },
-                        })
-                      }
-                      style={({ pressed }) => ({
-                        minWidth: 44,
-                        minHeight: 44,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        opacity: pressed ? 0.6 : 1,
-                      })}
-                    >
-                      <Settings color={t.muted} size={22} />
-                    </Pressable>
-                  )}
-                  {/* S-041 (D-74): Plan, Log and the gear-header screens inside a tab carry the Crisis button too, so a
-                      protocol stays two taps away now that the OR tab has one Crisis chip. Subtle, so it is not a
-                      second filled action on the screen. */}
-                  {crisis && headerCrisisOnRoot(pathname) && (
-                    <Button
-                      title="Crisis"
-                      subtle
-                      danger
-                      onPress={() => router.push("/(tabs)/or/crisis")}
-                    />
-                  )}
-                </View>
-              )}
-              {back && (
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  {actions}
-                  {back && crisis && (
-                    <Button
-                      title="Crisis"
-                      danger
-                      // S-041, D-74: straight to the list of crisis scenarios (the OR tab no longer lists each one).
-                      onPress={() => router.push("/(tabs)/or/crisis")}
-                    />
-                  )}
-                </View>
-              )}
-            </View>
             <Text
               accessibilityRole="header"
               style={{
@@ -260,6 +332,8 @@ export function Screen({
               backgroundColor: t.surface,
               paddingHorizontal: 20,
               paddingVertical: 8,
+              // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does.
+              paddingBottom: inJsTabs ? 8 : Math.max(8, insets.bottom),
               gap: 8,
             }}
           >

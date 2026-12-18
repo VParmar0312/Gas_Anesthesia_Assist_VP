@@ -3,7 +3,15 @@ import { Stack } from "expo-router";
 import { useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
 
-/** Every navigator observes the preference, including nested case/crisis stacks (B-13). */
+/**
+ * Every navigator observes the preference, including nested case/crisis stacks (B-13).
+ *
+ * U1.8 (Y-11): the bar is styled here like the v1.0.0 stack (app/appstore/_layout.tsx) but stays hidden by default;
+ * the kit's Screen turns it on for its own route (components/ui/index.tsx). Turning it on by route name would give a
+ * double header, since the root stack also hosts (tabs), appstore and the nested stacks, which draw their own bars.
+ * headerTitle stays "" here: the in-page title leads, and useTitleOnScroll (features/V1Frame.tsx) alone puts it in
+ * the bar once scrolled.
+ */
 function MotionStack() {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
@@ -13,6 +21,13 @@ function MotionStack() {
         headerShown: false,
         animation: reducedMotion ? "none" : "default",
         contentStyle: { backgroundColor: t.bg },
+        headerTitle: "",
+        headerBackTitle: "Back",
+        headerStyle: { backgroundColor: t.chrome },
+        headerTintColor: t.accent,
+        // Y-13: the iOS headline size (17 pt), as in the v1.0.0 stack.
+        headerTitleStyle: { color: t.text, fontSize: 17, fontWeight: "600" },
+        headerShadowVisible: false,
       }}
     />
   );

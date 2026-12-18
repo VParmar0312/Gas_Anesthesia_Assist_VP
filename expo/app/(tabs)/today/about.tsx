@@ -50,6 +50,8 @@ import { Feedback } from "../../../features/Feedback";
 import { withTrainingDepth } from "../../../content/onboarding";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { useAccount } from "../../../features/useAccount";
+import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
+import { useNativeShellPossible } from "../../../services/shell";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -70,6 +72,8 @@ function SettingsForm() {
     feedback?: string;
   }>();
   const { data: p, loaded, error } = useStore(preferencesStore);
+  // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
+  const nativeShell = useNativeShellPossible();
   const [institution, setInstitution] = useState(p.institution),
     [contact, setContact] = useState(p.emergencyContact),
     [concentrations, setConcentrations] = useState(p.concentrations),
@@ -207,6 +211,11 @@ function SettingsForm() {
           value={p.glove ?? "off"}
           onChange={(v) => update("glove", v)}
         />
+        {nativeShell ? (
+          <Txt muted size={13}>
+            {GLOVE_TAB_BAR_NOTICE}
+          </Txt>
+        ) : null}
         <Choice
           label="Slider input"
           display={sentence}

@@ -40,11 +40,28 @@ test("one name for the reading view: View, Quick or In-depth, on every page", ()
   }
 });
 
-test("stack screens: Back and Crisis share the top row; a crisis protocol has no Crisis button", () => {
-  const ui = read(whereIs("{back ? (", "kit")[0]);
-  const row = ui.slice(ui.indexOf("{back ? ("), ui.indexOf('accessibilityRole="header"'));
-  assert.match(row, /title="‹ Back"[\s\S]*GAS \/ COMPANION[\s\S]*back && crisis && \([\s\S]*title="Crisis"/);
-  assert.equal((read("kit").match(/title="‹ Back"/g) ?? []).length, 1, "one Back button, in the top row");
+test("stack screens: Back and Crisis share the stack's bar; a crisis protocol has no Crisis button", () => {
+  // U1.8 (Y-11): the bar replaces the in-page top row. Its one Back (where onBack decides, or the screen is first in
+  // its own stack, so the stack draws none) calls onBack, else steps back, else opens the start; the system Back and
+  // swipe-back step aside only for onBack. Crisis stays on the right, one button in one style.
+  const ui = read(whereIs("navigation.setOptions(", "kit")[0]);
+  const bar = ui.slice(ui.indexOf("headerBackVisible"), ui.indexOf('accessibilityRole="header"'));
+  assert.match(
+    bar,
+    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*accessibilityLabel="Back"[\s\S]*onPress=\{\(\) =>\s*onBack \? onBack\(\) : router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
+  );
+  // The fallback asks this stack alone: canGoBack() bubbles to the tabs and would hide Back on a screen opened first in
+  // another tab's stack (Plan > Crisis to /or/crisis).
+  assert.match(ui, /const ownBack = !!onBack \|\| \(back && firstInStack\);/);
+  assert.match(ui, /stack\.routes\.findIndex\(\(r\) => r\.key === route\.key\) <= 0/);
+  assert.doesNotMatch(ui, /navigation\.canGoBack\(\)/);
+  assert.equal((read("kit").match(/accessibilityLabel="Back"/g) ?? []).length, 1, "one Back button, in the bar");
+  // One Crisis button in one style (subtle rose, bar height) on tab roots and stack screens, as in the v1 stack's bar.
+  assert.equal((read("kit").match(/title="Crisis"/g) ?? []).length, 1, "one Crisis button in the bar");
+  assert.match(read("kit"), /title="Crisis"\s+subtle\s+danger\s+onPress=\{\(\) => router\.push\("\/\(tabs\)\/or\/crisis"\)\}\s+bar\s/);
+  assert.match(read("app/appstore/_layout.tsx"), /<Button\s+title="Crisis"\s+subtle\s+danger\s+onPress=\{\(\) => router\.push\("\/\(tabs\)\/or\/crisis"\)\}\s+bar\s/);
+  assert.doesNotMatch(read("kit"), /GAS \/ COMPANION/);
+  assert.doesNotMatch(read("kit"), /‹ Back/);
   assert.match(read("app/(tabs)/or/crisis/[protocolId].tsx"), /<Screen title=\{entry\.title\} back crisis=\{false\}>/);
 });
 

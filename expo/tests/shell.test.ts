@@ -1,0 +1,118 @@
+// U1.8 (Y-11, Y-11a): the tab shell is chosen once per launch; native only on iOS with glove mode off, the build
+// switch on and the classic shell (tester flag, S-073) off. The stack's bar carries Back, Preferences and Crisis.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { chooseShell, GLOVE_TAB_BAR_NOTICE, NATIVE_SHELL, nativeShellPossible } from "../content/shell";
+
+const root = join(__dirname, "..");
+const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
+const on = { os: "ios", glove: false, nativeShell: true, classicShell: false };
+/** The body of the first useLayoutEffect whose body contains `marker`. */
+function effectBody(src: string, marker: string): string {
+  let at = 0;
+  for (;;) {
+    const start = src.indexOf("useLayoutEffect(() => {", at);
+    assert.ok(start >= 0, `no useLayoutEffect containing ${marker}`);
+    const end = src.indexOf("\n  }, [", start);
+    const body = src.slice(start, end);
+    if (body.includes(marker)) return body;
+    at = start + 1;
+  }
+}
+
+test("U1.8: the native shell is off in builds until the switch is turned on", () => {
+  assert.equal(NATIVE_SHELL, false);
+  assert.equal(chooseShell({ ...on, nativeShell: NATIVE_SHELL }), "javascript");
+});
+
+test("U1.8: native only on iOS, glove mode off, switch on and classic shell off", () => {
+  assert.equal(chooseShell(on), "native");
+  for (const os of ["web", "android", "macos", ""]) assert.equal(chooseShell({ ...on, os }), "javascript", os);
+  assert.equal(chooseShell({ ...on, glove: true }), "javascript", "glove keeps the larger JavaScript bar");
+  assert.equal(chooseShell({ ...on, nativeShell: false }), "javascript", "build switch off");
+  assert.equal(chooseShell({ ...on, classicShell: true }), "javascript", "tester asked for the classic shell");
+});
+
+test("U1.8: the glove notice shows only where the native shell is possible, whatever glove mode is", () => {
+  assert.equal(nativeShellPossible(on), true);
+  assert.equal(nativeShellPossible({ ...on, os: "web" }), false);
+  assert.equal(nativeShellPossible({ ...on, nativeShell: false }), false);
+  assert.equal(nativeShellPossible({ ...on, classicShell: true }), false);
+  assert.equal(GLOVE_TAB_BAR_NOTICE, "The larger tab bar applies the next time Gas opens.");
+  for (const f of [["app", "(tabs)", "today", "about.tsx"], ["app", "(tabs)", "or", "index.tsx"]]) {
+    const src = read(...f);
+    assert.match(src, /const nativeShell = useNativeShellPossible\(\);/, f.join("/"));
+    assert.match(src, /from "\.\.\/\.\.\/\.\.\/services\/shell"/, f.join("/"));
+    assert.match(src, /\{nativeShell \? \(\s*<Txt muted size=\{13\}>\s*\{GLOVE_TAB_BAR_NOTICE\}/, f.join("/"));
+  }
+  // services/shell.ts is the one module that reads the flag for the shell.
+  assert.match(read("services", "shell.ts"), /import \{ useFlags \} from "\.\/flags";/);
+});
+
+test("U1.8: the tab layout chooses the shell once, after preferences load, and keeps native tabs out of the web", () => {
+  const layout = read("app", "(tabs)", "_layout.tsx");
+  assert.match(layout, /chooseShell\(\{ os: Platform\.OS, glove, nativeShell: NATIVE_SHELL, classicShell \}\)/);
+  assert.match(layout, /preferencesStore, \(s\) => s\.loaded/);
+  assert.match(layout, /if \(shell === null && loaded\)/);
+  assert.match(layout, /if \(shell === null && possible\) return null;/);
+  // The JavaScript bar clears the home indicator (12 pt at least, as before U1.8).
+  assert.match(layout, /const bottom = Math\.max\(12, insets\.bottom\);/);
+  assert.match(layout, /height: \(glove \? 76 : 60\) \+ bottom,\s*paddingBottom: bottom,/);
+  // The web and Android bundles resolve the stub, never expo-router/native-tabs.
+  assert.doesNotMatch(read("components", "shell", "NativeShellTabs.tsx"), /^import /m);
+  const ios = read("components", "shell", "NativeShellTabs.ios.tsx");
+  assert.match(ios, /from "expo-router\/native-tabs"/);
+  assert.doesNotMatch(ios, /formSheet/);
+});
+
+test("U1.8 (SF5, D-88): the Log badge counts fileable cases only, hidden at zero and while locked or covered", () => {
+  const ios = read("components", "shell", "NativeShellTabs.ios.tsx");
+  const hook = ios.slice(ios.indexOf("function useReadyCount"), ios.indexOf("export default function NativeShellTabs"));
+  assert.match(hook, /const \{ locked, hidden \} = useLock\(\);\s*if \(locked \|\| hidden\) return 0;/);
+  assert.ok(hook.indexOf("if (locked || hidden) return 0;") < hook.indexOf("readyToFile("), "the lock check comes first");
+  assert.match(hook, /readyToFile\(cases\.data, filing\.data, reviews\)\.length/);
+  assert.match(ios, /<NativeTabs\.Trigger\.Badge hidden=\{ready === 0\}>/);
+});
+
+test("U1.8 (MF1): the keyboard offset is the stack bar's height", () => {
+  const kit = read("components", "ui", "index.tsx");
+  assert.match(kit, /import \{ HeaderHeightContext \} from "expo-router\/react-navigation";/);
+  assert.match(kit, /const headerHeight = useContext\(HeaderHeightContext\) \?\? 0;/);
+  assert.match(kit, /<KeyboardAvoidingView[^>]*keyboardVerticalOffset=\{headerHeight\}/);
+  // useHeaderHeight throws outside a header navigator; the context reads 0 there.
+  assert.doesNotMatch(kit, /useHeaderHeight\(/);
+});
+
+test("U1.8 (SF6): the bar's options never set headerTitle; useTitleOnScroll alone does, from MotionStack's empty default", () => {
+  const kit = read("components", "ui", "index.tsx");
+  const bar = effectBody(kit, "headerShown: true");
+  assert.doesNotMatch(bar, /headerTitle/);
+  assert.doesNotMatch(effectBody(kit, "setOptions({ title })"), /headerTitle/);
+  assert.match(kit, /const titleScroll = useTitleOnScroll\(title\);/);
+  assert.match(kit, /\{\.\.\.titleScroll\}/);
+  assert.match(read("components", "ui", "MotionStack.tsx"), /headerShown: false,[\s\S]*headerTitle: "",/);
+});
+
+test("U1.8 (MF3, SF8): one bar edge inset, and a bar Crisis button that keeps 44 pt in glove mode", () => {
+  const styles = read("components", "ui", "styles.ts");
+  assert.match(styles, /export const BAR_EDGE_INSET = Platform\.OS === "web" \? 12 : 0;/);
+  const kit = read("components", "ui", "index.tsx");
+  assert.equal((kit.match(/BAR_EDGE_INSET/g) ?? []).length >= 3, true, "import, BarRight and Back");
+  assert.match(kit, /paddingRight: BAR_EDGE_INSET/);
+  assert.match(kit, /paddingLeft: BAR_EDGE_INSET/);
+  assert.match(read("app", "appstore", "_layout.tsx"), /paddingRight: BAR_EDGE_INSET/);
+  const button = read("components", "ui", "Button.tsx");
+  assert.match(button, /const glove = useGlove\(\) && !bar;/);
+  assert.match(button, /bar && \{ minHeight: 44, minWidth: 44,/);
+});
+
+test("U1.8: the pinned footer clears the home indicator only outside the JavaScript tabs", () => {
+  const kit = read("components", "ui", "index.tsx");
+  assert.match(kit, /import \{ BottomTabBarHeightContext \} from "expo-router\/tabs";/);
+  assert.match(kit, /const inJsTabs = useContext\(BottomTabBarHeightContext\) !== undefined;/);
+  assert.match(kit, /paddingBottom: inJsTabs \? 8 : Math\.max\(8, insets\.bottom\),/);
+  // The stack's bar draws under the status bar, so the page keeps only the side insets.
+  assert.match(kit, /edges=\{\["left", "right"\]\}/);
+});
