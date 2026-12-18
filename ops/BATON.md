@@ -13,15 +13,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, boundary B) |
+| Updated | 2026-12-18 UTC (session 1, round 3) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | boundary B record after f686d7e; main fast-forwarded |
+| Last pushed commit | round 3 record (U1.6 blocked) after 782f0c5 |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
 | Starting checks | 1,721 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
-| Row in hand | None (round 3: U1.6, S-013 part) |
-| Next step | Program session 1, resume at round 3 (U1.6), then round 4 (U1.7), round 5 (U1.8). Pushed: Step 0, rounds 1 and 2 (U1.1 to U1.5). Blocked: none. Y-05b batch 2 is on the overflow list |
-| Uncommitted intentions | None |
-| Owner items waiting | GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
+| Row in hand | None (round 4: U1.7, B-15) |
+| Next step | Program session 1, resume at round 4 (U1.7), then round 5 (U1.8). Pushed: Step 0, rounds 1 and 2 (U1.1 to U1.5), round 3 record. Blocked: U1.6 (S-110, owner question GAS2-U16-1; patch kept). Y-05b batch 2 is on the overflow list |
+| Uncommitted intentions | scratch/ultracode/s1/patch/u1-6.patch (not applied; rebuild after GAS2-U16-1) |
+| Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

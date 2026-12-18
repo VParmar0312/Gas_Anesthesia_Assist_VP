@@ -20,6 +20,16 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## UltraCode session 1 • 18 December 2026 UTC
 
+**GAS2-U16-1: how big titles may grow at the largest text sizes (S-110, U1.6).** Settings → Accessibility → Larger Text
+lets a user make text very large. Today a screen title such as "Resident case log" grows until a word breaks in the
+middle on an iPhone SE. The design system (`ops/v3/fable/04-DESIGN-SYSTEM.md` §2.4) caps titles (screen title 1.5x,
+section 1.6x, card 1.8x) and drops screen and section titles to the card-title size at accessibility sizes. Built that
+way, titles stop at about 31 px while body text keeps growing to 57 px, so a title ends up smaller than the text under it.
+Choices: (a) no cap on titles at accessibility sizes, keep only the drop to the card-title size, which alone stops the
+mid-word break (the design critic's recommendation; departs from 04 §2.4); (b) keep the 04 §2.4 caps and also cap body
+text at accessibility sizes (smaller text for people who asked for large text); (c) keep 04 §2.4 as written and accept
+titles smaller than body text. Recommended and default: (a). If nothing is decided, U1.6 is rebuilt with (a).
+
 **GAS2-HQ-2: textbook Drive IDs are now in a public repository (urgent; S-103).** This repository is public on GitHub
 (`gh repo view`: visibility PUBLIC). D-94 (commit 4bbe3ba) moved the textbook index from the private studio-hq into it:
 `ops/knowledge/anesthesia/DRIVE-FILES.csv` (about 313 Google Drive file and folder IDs for the textbook PDFs, Morgan &
