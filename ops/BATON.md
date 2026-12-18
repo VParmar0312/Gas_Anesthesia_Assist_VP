@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, Step 0.4) |
+| Updated | 2026-12-18 UTC (session 1, Step 0.5) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | the Step 0.4 scripts commit after da38a20 |
+| Last pushed commit | the Step 0.5 decisions commit after fce4943 |
 | Last reviewed commit | d4214a1 (run 146 reviewed its own commit as a stranger; RUNLOG run 146). Runs 143 and 144 still want a fresh read by another model |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules in AGENTS.md Part 2 (only copy, D-94); scripts/try-lines.js calibration 3, 4, 4, 4 |
 | Row in hand | S-070 (UltraCode session 1: preflight, baselines, gate log), Step 0 |
-| Next step | Program session 1, resume at Step 0.5 (decisions). Pushed: Step 0.2 to 0.4. Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
+| Next step | Program session 1, resume at Step 0.6 (ledger table). Pushed: Step 0.2 to 0.5. Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
 | Uncommitted intentions | None |
 | Owner items waiting | C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
