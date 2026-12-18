@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { source } from "./helpers/source";
 
 const root = join(__dirname, "..");
 const files = (d: string): string[] =>
@@ -37,12 +38,12 @@ test("Y-08: retired wording does not come back", () => {
 });
 
 test("Y-08: lower-case stored options read in sentence case on screen, never units", () => {
-  const ui = readFileSync(join(root, "components/ui/index.tsx"), "utf8");
+  const ui = source("kit");
   assert.match(ui, /title=\{display\(option\)\}/);
   assert.match(ui, /label=\{`\$\{label\}: \$\{display\(option\)\}`\}/, "the spoken name starts with the visible words");
   const about = readFileSync(join(root, "app/(tabs)/today/about.tsx"), "utf8");
   for (const label of ["Appearance", "Contrast", "Glove mode", "Slider input", "Haptics", "Home workspace"])
     assert.match(about, new RegExp(`label="${label}"\\s*display=\\{sentence\\}`), label);
-  assert.match(readFileSync(join(root, "features/Discovery.tsx"), "utf8"), /label="Browse by type"\s*display=\{sentence\}/);
-  assert.match(readFileSync(join(root, "app/(tabs)/log/index.tsx"), "utf8"), /label="History filter"\s*display=\{sentence\}/);
+  assert.match(source("discovery"), /label="Browse by type"\s*display=\{sentence\}/);
+  assert.match(source("log"), /label="History filter"\s*display=\{sentence\}/);
 });

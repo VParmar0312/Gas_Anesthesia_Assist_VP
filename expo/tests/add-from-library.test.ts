@@ -1,15 +1,15 @@
 // S-054: from the case page, a Library search puts a page or calculator on the case without leaving it. Synthetic case.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { addLibraryRef, newCase, onCase, type GasCase } from "../content/caseWorkspace";
 import { libraryPicks, LIBRARY_PICKS } from "../content/caseNow";
 import { catalog } from "../content/catalog";
 import { searchEntries } from "../services/search";
 import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 
-const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 const now = new Date("2027-01-10T12:00:00Z");
 const draft = draftFromTemplate(starterTemplates.find((t) => t.id === "gi-mac")!, {
   today: "2027-01-10",
@@ -42,7 +42,7 @@ test("S-054: a pick added from the case is the same item as the page's own Add t
 });
 
 test("S-054: the case page's Add to this case fold carries the Library search; a result is added only on its tap", () => {
-  const page = read("features", "case", "CasePage.tsx");
+  const page = read("case");
   assert.match(page, /<AddFromLibrary c=\{c\} save=\{save\} setNote=\{setNote\} \/>/);
   const ui = read("features", "case", "AddFromLibrary.tsx").replace(/\s+/g, " ");
   assert.match(ui, /libraryPicks\(c, query, catalog\)/);

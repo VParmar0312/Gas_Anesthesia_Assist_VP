@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { textOf } from "./helpers/source";
 import { independence } from "../content/acgme/independence";
 
 const root = join(__dirname, "..");
@@ -65,7 +66,7 @@ test("no product source, store text or web page claims ACGME endorsement or comp
 
 test("the independence statement is shown with the minimums, the export, the filing card and how cases count", () => {
   for (const file of [
-    "app/(tabs)/log/index.tsx",
+    "log",
     "features/HowCasesCount.tsx",
     "features/filing/MatchCardView.tsx",
     "features/filing/CopyFields.tsx",
@@ -73,7 +74,7 @@ test("the independence statement is shown with the minimums, the export, the fil
     "content/acgme/exportCases.ts",
   ])
     assert.match(
-      readFileSync(join(root, file), "utf8"),
+      textOf(file),
       /\bindependence\b/,
       file,
     );

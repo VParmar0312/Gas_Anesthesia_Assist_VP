@@ -1,8 +1,8 @@
 // S-054: "Add to case" from a Library, drug or tool page. Synthetic case only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import {
   addLibraryRef,
   librarySource,
@@ -16,7 +16,7 @@ import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 import { hasCheckbox } from "../content/caseSections";
 import { catalog } from "../content/catalog";
 
-const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 const now = new Date("2027-01-10T12:00:00Z");
 const draft = draftFromTemplate(starterTemplates.find((t) => t.id === "gi-mac")!, {
   today: "2027-01-10",
@@ -70,8 +70,8 @@ test("S-054: nothing is added without a tap: no function adds Library items on i
 });
 
 test("S-054: library, drug and tool pages carry the contextual Add to case button", () => {
-  assert.match(read("app", "library", "[id].tsx"), /<AddToCase entry=\{entry\} \/>/);
-  assert.match(read("features", "DrugDetail.tsx"), /<AddToCase entry=\{\{ id, title: drug\.name, kind: "drug" \}\} \/>/);
+  assert.match(read("entry"), /<AddToCase entry=\{entry\} \/>/);
+  assert.match(read("drug"), /<AddToCase entry=\{\{ id, title: drug\.name, kind: "drug" \}\} \/>/);
   // S-004 (run 144): the tool page's form moved into features/ToolPanel.tsx (shared with the case page's sheet).
   assert.match(read("features", "ToolPanel.tsx"), /<AddToCase entry=\{\{ id: tool\.id, title: tool\.title, kind: "tool" \}\} \/>/);
   assert.match(read("app", "tool", "[id].tsx"), /<ToolPanel\b/);

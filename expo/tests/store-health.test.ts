@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { source, textOf, whereIs } from "./helpers/source";
 import {
   storeProblemText,
   storeProblems,
@@ -9,8 +10,7 @@ import {
   storeWriteText,
 } from "../content/storeHealth";
 
-const root = path.join(__dirname, "..");
-const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
+const read = (f: string) => textOf(f);
 
 test("B-20a: every Store in services/data.ts is listed once in allStores", () => {
   const src = read("services/data.ts");
@@ -41,8 +41,8 @@ test("B-20a: only a loaded store with an error is a problem; the text says nothi
 });
 
 test("B-20a: Today and the Log tab show the notice; Recovery offers every store", () => {
-  assert.match(read("app/(tabs)/today/index.tsx"), /<StoreHealth \/>/);
-  assert.match(read("app/(tabs)/log/index.tsx"), /<StoreHealth \/>/);
+  assert.match(read("today"), /<StoreHealth \/>/);
+  assert.match(read("log"), /<StoreHealth \/>/);
   assert.match(read("features/Recovery.tsx"), /allStores\.filter/);
 });
 
@@ -50,9 +50,9 @@ test("B-20b: an empty message shows only after its store has loaded", () => {
   const cases: [string, string][] = [
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
-    ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
-    ["features/Discovery.tsx", "Save useful references from their detail pages."],
-    ["app/(tabs)/today/index.tsx", "No case yet."],
+    [whereIs("No cases recorded yet.", "log")[0], "No cases recorded yet."],
+    [whereIs("Save useful references from their detail pages.", "discovery")[0], "Save useful references from their detail pages."],
+    [whereIs("No case yet.", "today")[0], "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
   ];
@@ -68,9 +68,9 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
   const empty: [string, string][] = [
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
-    ["app/(tabs)/log/index.tsx", "No cases recorded yet."],
-    ["features/Discovery.tsx", "Save useful references from their detail pages."],
-    ["app/(tabs)/today/index.tsx", "No case yet."],
+    [whereIs("No cases recorded yet.", "log")[0], "No cases recorded yet."],
+    [whereIs("Save useful references from their detail pages.", "discovery")[0], "Save useful references from their detail pages."],
+    [whereIs("No case yet.", "today")[0], "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
   ];
@@ -79,7 +79,7 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
     const at = src.indexOf(text);
     assert.match(src.slice(at - 260, at), /![\w.]*[eE]rror/, `${file}: "${text}" not shown on a store error`);
   }
-  for (const file of ["app/case/[id].tsx", "app/file/[id].tsx", "app/case-plan.tsx", "app/my-checklists/[id].tsx"]) {
+  for (const file of ["app/case/[id].tsx", "filing", "app/case-plan.tsx", "app/my-checklists/[id].tsx"]) {
     const src = read(file);
     assert.match(src, /\{error \? \(\s*<StoreHealth \/>/, `${file} shows the notice, not "no longer saved"`);
   }
@@ -102,7 +102,7 @@ test("Y-07b: a refused change gets its own plain notice, not the unreadable-data
 });
 
 test("S-042: the Capture sheet names an unreadable case, board or log store before the first write", () => {
-  const src = fs.readFileSync(path.join(__dirname, "../features/capture/CaptureSheet.tsx"), "utf8").replace(/\s+/g, " ");
+  const src = source("capture").replace(/\s+/g, " ");
   assert.match(src, /const \{ data: board, error: boardError \} = useStore\(boardStore\)/);
   assert.match(src, /const \{ data: workspace, error: workspaceError \} = useStore\(workspaceStore\)/);
   assert.match(src, /const \{ data: cases, error: logError \} = useStore\(acgmeCaseStore\)/);

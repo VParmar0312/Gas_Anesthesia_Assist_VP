@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { source, textOf } from "./helpers/source";
 
 // B-10 (116th run): the v1 screens' Pressables had no role (120 of 125 focusable controls on six routes in the web
 // export) and no checked, selected or expanded state, so VoiceOver read a tab, a sex choice or a LEMON item as plain
@@ -38,13 +39,13 @@ test("B-10: a v1 control that shows a state reports it", () => {
 });
 
 test("B-10: Show/Hide buttons report expanded through the shared Button", () => {
-  const ui = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "index.tsx"), "utf8");
+  const ui = source("kit");
   assert.match(ui, /accessibilityState=\{\{ disabled, selected, expanded \}\}/);
   assert.match(ui, /aria-expanded=\{expanded\}/);
   const uses: [string, string][] = [
-    [path.join("app", "file", "[id].tsx"), "expanded={showPage}"],
-    [path.join("features", "case", "CasePage.tsx"), "expanded={picking}"],
+    ["filing", "expanded={showPage}"],
+    ["case", "expanded={picking}"],
     [path.join("features", "LogNotices.tsx"), "expanded={showMismatches}"],
   ];
-  for (const [f, s] of uses) assert.ok(fs.readFileSync(path.join(__dirname, "..", f), "utf8").includes(s), f);
+  for (const [f, s] of uses) assert.ok(textOf(f).includes(s), f);
 });

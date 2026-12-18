@@ -1,8 +1,8 @@
 // K-35 (packet 027 §4): Today's day line and Plan's tomorrow line from a connected calendar. Synthetic shifts only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { dayService, daySite, tomorrowLine } from "../content/scheduleFeeds";
 import { defaultsFrom } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -19,7 +19,7 @@ const shift = (o: Partial<Shift>): Shift => ({
   source: "f",
   ...o,
 });
-const flat = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8").replace(/\s+/g, " ");
+const flat = (...p: string[]) => textOf(join(...p)).replace(/\s+/g, " ");
 
 test("K-35: tomorrow names the service and site; call beats the rotation it sits in", () => {
   const block = shift({ kind: "rotation", service: "Obstetric", title: "CA-2 OB Rotation", date: "2027-01-04", end: "2027-01-31" });
@@ -40,9 +40,9 @@ test("K-35: off and post-call say so; an empty day has no line", () => {
 test("K-35: the lines are text, not controls, and sit under Today's date and above Plan's preparations, behind the lock", () => {
   const lines = flat("features", "schedule", "DayLines.tsx");
   assert.doesNotMatch(lines, /Pressable|Button|onPress/);
-  const today = flat("app", "(tabs)", "today", "index.tsx");
+  const today = flat("today");
   assert.match(today, /<Screen title=\{dayTitle\(today\)\}> \{\/\*[^}]*\*\/\} <Private fallback=\{null\}> <TodayDayLine \/> <\/Private>/);
-  assert.match(flat("app", "(tabs)", "plan.tsx"), /<Private> \{\/\*[^}]*\*\/\} <TomorrowLine \/> <Preparations \/> <\/Private>/);
+  assert.match(flat("plan"), /<Private> \{\/\*[^}]*\*\/\} <TomorrowLine \/> <Preparations \/> <\/Private>/);
 });
 
 test("K-35: the day's service orders templates; none on an off or post-call day", () => {
@@ -65,7 +65,7 @@ test("K-35, D-09: the calendar's site fills a draft only when it is a site alrea
 });
 
 test("K-35: every draft started with the onboarding site also gets the calendar's site", () => {
-  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["features", "capture", "CaptureSheet.tsx"], ["features", "SiriInbox.tsx"], ["features", "QuickLog.tsx"]]) {
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"]]) {
     const src = flat(...f);
     const calls = src.match(/defaultsFrom\(cases, [^)]*\)[^)]*\)[^)]*\)?/g) ?? [];
     assert.ok(calls.length > 0, f.join("/"));

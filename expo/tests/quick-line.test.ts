@@ -5,10 +5,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { textOf } from "./helpers/source";
 
-const read = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
+const read = (f: string) => textOf(f);
 
 test("D-91: three lines, and the spoken name carries the visible More or Less", () => {
   const src = read("features/QuickLine.tsx");
@@ -19,7 +18,7 @@ test("D-91: three lines, and the spoken name carries the visible More or Less", 
 });
 
 test("D-91: only Quick view clamps; In-depth draws every line whole", () => {
-  const page = read("app/library/[id].tsx");
+  const page = read("entry");
   assert.match(page, /quick=\{mode !== "learn"\}/);
   assert.match(page, /const Line = quick \? QuickLine : Highlighted;/);
 });
@@ -29,6 +28,6 @@ test("D-91: checklist items and drug pages never use the clamp", () => {
   const uses = /from "[^"]*QuickLine"|<QuickLine\b/;
   assert.doesNotMatch(read("features/CaseChecklist.tsx"), uses);
   assert.doesNotMatch(read("features/CaseSections.tsx"), uses);
-  assert.doesNotMatch(read("features/DrugDetail.tsx"), uses);
-  assert.doesNotMatch(read("features/DrugDetail.tsx"), /numberOfLines/);
+  assert.doesNotMatch(read("drug"), uses);
+  assert.doesNotMatch(read("drug"), /numberOfLines/);
 });

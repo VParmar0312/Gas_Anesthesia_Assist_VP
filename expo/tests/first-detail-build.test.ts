@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { fileText, whereIs } from "./helpers/source";
 import { firstDetailBuildText } from "../content/firstDetail";
 
 // E-33h (D-07): Start a case sends the case builder only de-identified text. Every identifier in the three labelled
@@ -65,10 +66,7 @@ test("E-33h: a plain first detail goes as written; the attending stays; nothing 
 });
 
 test("E-33h: Start the case asks for suggestions in the background after the case is kept", () => {
-  const src = fs.readFileSync(
-    path.join(__dirname, "..", "features", "capture", "CaptureSheet.tsx"),
-    "utf8",
-  );
+  const src = fileText(whereIs('if (r.kind === "detail"', "capture")[0]);
   const action = src.slice(
     src.indexOf('if (r.kind === "detail"'),
     src.indexOf("const planned = plannedForLog"),

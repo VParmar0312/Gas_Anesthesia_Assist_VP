@@ -10,10 +10,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { textOf } from "./helpers/source";
 import { judgmentReminder } from "../content/judgment";
 
 const root = join(__dirname, "..");
-const read = (p: string) => readFileSync(join(root, p), "utf8");
+const read = (p: string) => textOf(p);
 
 test("the endorsement check covers app source, app.json and the web pages", () => {
   const suite = read("tests/acgme-copy.test.ts");
@@ -34,7 +35,7 @@ test("About shows the judgment reminder", () => {
 });
 
 test("AI-made fields, checklist items and tools carry the Suggested marker (D-51)", () => {
-  const ws = read("features/case/CasePage.tsx");
+  const ws = read("case");
   // S-004: checklist items are drawn by features/CaseSections.tsx. A suggested item gets the "suggested" provenance,
   // which components/flow gives the visible word "Suggested" and the spoken "Suggested, not yet accepted", with
   // Accept and Dismiss in place of the checkbox.

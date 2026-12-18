@@ -2,8 +2,7 @@
 // staff. Synthetic names only ("Example", "Sample").
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 import { attendingCandidates } from "../features/capture/readCapture";
 import { deidentify } from "../utils/deidentify";
 import {
@@ -160,10 +159,7 @@ test("S-034a: the board's patient names are what the board reader removes", () =
 });
 
 test("S-034a: the single strip still takes its candidates from attendingCandidates", () => {
-  const sheet = readFileSync(
-    join(__dirname, "../features/capture/CaptureSheet.tsx"),
-    "utf8",
-  );
+  const sheet = source("capture");
   assert.match(
     sheet,
     /candidates=\{isBoard \? \[\] : attendingCandidates\(text, staff\)\}/,

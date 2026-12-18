@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
+import { textOf, whereIs } from "./helpers/source";
 import {
   owedAfter,
   typedPatch,
@@ -63,7 +62,7 @@ test("Z-02b: logging with both fields typed and no Save tap leaves neither owed 
 
 test("Z-02b, S-005: a typed answer has no Save button; it saves on blur and on Return, and the case cannot be logged past it", () => {
   const read = (f: string) =>
-    fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+    textOf(f);
   const card = read("components/flow/QuestionCard.tsx");
   assert.ok(!/title="Save"/.test(card), "no Save button in QuestionCard");
   assert.match(card, /onBlur=\{commitTyped\}/);
@@ -84,7 +83,7 @@ test("Z-02b, S-005: a typed answer has no Save button; it saves on blur and on R
     "the only saveToLog call is inside finish",
   );
   assert.equal((flow.match(/saveToLog\(/g) ?? []).length, 1);
-  const page = read("features/case/CasePage.tsx");
+  const page = read(whereIs("function FinishCase(", "case")[0]);
   const finish = page.slice(page.indexOf("function FinishCase("));
   const body = finish.slice(0, finish.indexOf("\n}\n"));
   assert.ok(

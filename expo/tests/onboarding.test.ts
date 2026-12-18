@@ -1,13 +1,12 @@
 /** B-18: onboarding is two skippable cards on Today (content/onboarding.ts, features/TrainingSetup.tsx). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { textOf, whereIs } from "./helpers/source";
 import { logView, residencyAnswer, roleLabel, showTrainingQuestion, showUseQuestion, validResidencyStart } from "../content/onboarding";
 import { USE_MODES } from "../content/useModes";
 import { preferencesStore } from "../services/data";
 
-const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
+const read = (p: string) => textOf(p);
 
 test("the training card follows the first question once, and not after it is answered or skipped", () => {
   assert.equal(showTrainingQuestion({}), false, "not before How will you use Gas?");
@@ -36,8 +35,8 @@ test("the saved answer writes start and length only", () => {
 test("every onboarding step can be skipped, and the Log tab shares the same form", () => {
   const card = read("features/TrainingSetup.tsx");
   assert.match(card, /title=\{p\.role === "resident" \? "Skip" : "Done"\}/);
-  assert.match(read("app/(tabs)/today/index.tsx"), /title="Skip"/, "the first question");
-  assert.match(read("app/(tabs)/log/index.tsx"), /<ResidencyForm \/>/);
+  assert.match(read("today"), /title="Skip"/, "the first question");
+  assert.match(read("log"), /<ResidencyForm \/>/);
 });
 
 test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimums or pace (IA §6)", () => {
@@ -49,7 +48,7 @@ test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimu
   assert.equal(logView("resident").subtitle, undefined);
   assert.match(logView("student").subtitle ?? "", /your own learning/);
   assert.deepEqual(["resident", "attending", "student"].map(roleLabel), ["A resident", "An attending", "A student"]);
-  const log = read("app/(tabs)/log/index.tsx");
+  const log = read(whereIs("{view.acgme && (", "log")[0]);
   assert.match(log, /<QuickLog acgme=\{view\.acgme\} \/>/);
   assert.match(log, /<CaseList acgme=\{view\.acgme\} \/>/);
   // The ACGME notice, the progress and pace accordion and How cases count sit inside one view.acgme block.
@@ -59,7 +58,7 @@ test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimu
   const list = read("features/CaseList.tsx");
   assert.match(list, /acgme && ready\.length > 0/);
   assert.match(list, /if \(!acgme\) return null;/);
-  assert.match(read("features/QuickLog.tsx"), /\{acgme && \(\s*<>\s*<Txt bold>Counts toward/);
+  assert.match(read("quicklog"), /\{acgme && \(\s*<>\s*<Txt bold>Counts toward/);
 });
 
 test("B-18a: the student role is a valid saved preference and is offered in the card and in Preferences", () => {
@@ -75,7 +74,7 @@ test("Z-02e: one first-run card at a time, and the use question fits 375×667", 
   assert.equal(showUseQuestion({}, true), false, "waits while the welcome sample is offered");
   assert.equal(showUseQuestion({}, false), true);
   assert.equal(showUseQuestion({ use: "logger" }, false), false, "asked once");
-  const today = read("app/(tabs)/today/index.tsx").replace(/\s+/g, " ");
+  const today = read(whereIs("function UseQuestion", "today")[0]).replace(/\s+/g, " ");
   assert.match(today, /storesLoaded && showUseQuestion\(p, welcomeShowing\)/);
   assert.match(today, /welcomeShowing = storesLoaded && showWelcomeDemo\(p, \{ cases: workspace\.data\.length, logged: logged\.data\.length \+ cases\.data\.length, \}\)/,
     "the same test WelcomeDemo uses, so exactly one of the two shows");

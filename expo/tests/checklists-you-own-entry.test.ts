@@ -5,25 +5,24 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { textOf, whereIs } from "./helpers/source";
 import { isMyChecklists } from "../content/myChecklists";
 import { findIdentifiers } from "../utils/deidentify";
 
-const root = join(__dirname, "..");
-const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 const flat = (s: string) => s.replace(/\s+/g, " ");
 const req = createRequire(__filename);
 
 test("S-046a Plan: My checklists sits in the top row beside Tonight's board, above the plans", () => {
-  const plan = flat(read("app", "(tabs)", "plan.tsx"));
+  const plan = flat(read(whereIs('title="My checklists"', "plan")[0]));
   const row = plan.match(
     /<View style=\{\{ flexDirection: "row", flexWrap: "wrap", gap: 8 \}\}> <Button title="Tonight's board" fill onPress=\{\(\) => router\.push\("\/board"\)\} \/> <Button title="My checklists" fill subtle onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/> <\/View>/,
   );
   assert.ok(row, "one row: the board, then My checklists");
   assert.equal(
-    plan.match(/title="My checklists"/g)?.length,
+    flat(read("plan")).match(/title="My checklists"/g)?.length,
     1,
     "one entry, not two",
   );
@@ -36,7 +35,7 @@ test("S-046a Plan: My checklists sits in the top row beside Tonight's board, abo
 });
 
 test("S-046a case page: Use one of mine shows even with no list, and then opens My checklists", () => {
-  const page = flat(read("features", "case", "CasePage.tsx"));
+  const page = flat(read("case"));
   assert.match(
     page,
     /<Button subtle title=\{picking \? "Hide my checklists" : "Use one of mine"\} expanded=\{picking\} onPress=\{\(\) => setPicking\(\(p\) => !p\)\} \/>/,
@@ -65,7 +64,7 @@ test("S-046a Library setup pages: Make it mine copies the setup and opens the co
   // The empty My checklists page names the same button.
   assert.match(read("app", "my-checklists", "index.tsx"), /tap “Make it mine”/);
   // The setup page still draws this view.
-  assert.match(read("app", "library", "[id].tsx"), /<CaseChecklistView/);
+  assert.match(read("entry"), /<CaseChecklistView/);
 });
 
 test("S-046a audits: the synthetic list is a valid saved list with no identifiers", () => {

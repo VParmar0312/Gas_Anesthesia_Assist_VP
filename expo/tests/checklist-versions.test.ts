@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { source } from "./helpers/source";
 import {
   CaseChecklist,
   checklistFor,
@@ -484,10 +485,7 @@ test("screens: Gas update diff, versions and Save as mine are offered with label
   assert.match(sec, /title="Save as mine"/);
   assert.match(sec, /saveCaseAsList\(/);
   assert.match(sec, /saveCaseAsVersion\(/);
-  const page = readFileSync(
-    join(__dirname, "..", "features", "case", "CasePage.tsx"),
-    "utf8",
-  );
+  const page = source("case");
   assert.match(page, /pickVersion\(/);
   assert.match(page, /<SaveAsMine /);
   const setup = readFileSync(

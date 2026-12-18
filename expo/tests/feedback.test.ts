@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { feedbackCommit, feedbackInHeader, feedbackNote, feedbackScreen, feedbackUrl, SEEN_ON, seenOn } from "../content/feedback";
 
 const root = join(__dirname, "..");
@@ -69,8 +70,8 @@ test("S-010: the header Feedback item shows on development, preview and testflig
 });
 
 test("S-010: the header item opens Preferences with the feedback row unfolded and this tab as the screen", () => {
-  const flat = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8").replace(/\s+/g, " ");
-  const screen = flat("components", "ui", "index.tsx");
+  const flat = (...p: string[]) => textOf(join(...p)).replace(/\s+/g, " ");
+  const screen = flat("kit");
   assert.match(screen, /accessibilityLabel="Feedback"[^]*?params: \{ from: pathname, feedback: "1" \}/);
   assert.match(flat("app", "(tabs)", "today", "about.tsx"), /defaultOpen=\{feedback === "1"\}/);
 });

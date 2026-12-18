@@ -1,8 +1,7 @@
 // S-049 (owner, run 136): one way into Preferences from every tab root, and Back returns to that tab.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 import { prefsBackTarget, TAB_ROOTS } from "../content/routes";
 
 test("S-049: Back from Preferences goes to the tab that opened it; anything else keeps the normal Back", () => {
@@ -30,10 +29,7 @@ test("run 139: Back from Preferences opened on /or/tools returns to Tools, not t
 });
 
 test("S-049: every tab root header has a labelled Preferences button, 44 pt or larger", () => {
-  const ui = readFileSync(
-    join(__dirname, "..", "components", "ui", "index.tsx"),
-    "utf8",
-  );
+  const ui = source("kit");
   assert.match(
     ui,
     /\{!back && \(\s*<Pressable\s*accessibilityRole="button"\s*accessibilityLabel="Preferences"/,

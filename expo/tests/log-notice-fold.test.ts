@@ -1,10 +1,9 @@
 // S-059: the standing ACGME notice on Log -> Progress folds behind one line; its words are unchanged (D-12).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileText, whereIs } from "./helpers/source";
 
-const log = readFileSync(join(__dirname, "..", "app", "(tabs)", "log", "index.tsx"), "utf8").replace(/\s+/g, " ");
+const log = fileText(whereIs('title="What these counts are, and are not"', "log")[0]).replace(/\s+/g, " ");
 
 test("S-059: the ACGME minimums notice sits inside one fold, words intact", () => {
   const start = log.indexOf('<Accordion title="What these counts are, and are not" tone="amber" >');

@@ -1,8 +1,7 @@
 /** M-06, M-07, M-08: case checklists on setup pages, from owner feedback on 6 Dec 2026. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 import { caseSetups } from "../content/caseSetups";
 import {
   checklistFor,
@@ -38,10 +37,7 @@ test("no checklist and no library page carries the old generic items", () => {
       for (const it of p.items)
         for (const g of GENERIC)
           assert.ok(!it.text.includes(g), `${s.id}: ${g}`);
-  const page = readFileSync(
-    join(__dirname, "..", "app", "library", "[id].tsx"),
-    "utf8",
-  );
+  const page = source("entry");
   for (const g of GENERIC) assert.ok(!page.includes(g), g);
 });
 

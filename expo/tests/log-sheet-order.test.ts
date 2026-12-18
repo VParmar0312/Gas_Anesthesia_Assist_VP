@@ -1,13 +1,9 @@
 // S-007 (04 §5.6): the confirm sheet asks ASA, age and anesthesia type first and keeps the count line by Save.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileText, whereIs } from "./helpers/source";
 
-const src = readFileSync(
-  join(__dirname, "..", "features", "QuickLog.tsx"),
-  "utf8",
-);
+const src = fileText(whereIs('label="ASA"', "quicklog")[0]);
 const at = (needle: string) => {
   const i = src.indexOf(needle);
   assert.ok(i >= 0, `missing ${needle}`);

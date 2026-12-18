@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SECTION_SETUP_TITLES } from "./helpers/setupTitles";
+import { source } from "./helpers/source";
 import { sectionStyle, SECTION_STYLES } from "../content/sectionStyle";
 import { highlightParts } from "../utils/highlight";
 import { checklistFor, curatedChecklists } from "../content/caseChecklists";
@@ -154,10 +155,7 @@ test("tick, reset, add and remove keep the list valid", () => {
 });
 
 test("setup pages: Quick shows the checklist and tools; In-depth adds sources, differences and every section", () => {
-  const page = readFileSync(
-    join(__dirname, "..", "app", "library", "[id].tsx"),
-    "utf8",
-  );
+  const page = source("entry");
   assert.match(page, /options=\{\["Quick", "In-depth"\]\}/);
   assert.match(page, /Calculators and tools for this case/);
   const view = readFileSync(

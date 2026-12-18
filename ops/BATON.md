@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, boundary A) |
+| Updated | 2026-12-18 UTC (session 1, round 1) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | the boundary A record after 0f87c20; main fast-forwarded to it |
+| Last pushed commit | U1.1 (S-071) after 007f935 |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
 | Starting checks | 1,688 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
-| Row in hand | None (round 1 next: U1.1 S-071, U1.2 S-072, U1.3 S-073) |
-| Next step | Program session 1, resume at round 1 (U1.1, U1.2, U1.3), then the native before matrix and 0.11 (d) design critic. Pushed: Step 0 (boundary A). Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
-| Uncommitted intentions | None |
+| Row in hand | U1.2 (S-072) being applied; U1.3 (S-073) blocked on review, retried in a later round |
+| Next step | Program session 1, round 1: apply U1.2, round gate, native before matrix, 0.11 (d) design critic; then round 2 (U1.4, U1.5). Pushed: Step 0 and U1.1. Blocked: U1.3 (review: stored overrides honoured on production builds), to retry. Y-05b batch 2 is on the overflow list |
+| Uncommitted intentions | scratch/ultracode/s1/patch/u1-2.patch (reviewed, to apply); u1-3.patch (not applied, review failed) |
 | Owner items waiting | GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

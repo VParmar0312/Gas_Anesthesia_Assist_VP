@@ -5,13 +5,14 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { DICTATION_ENABLED } from "../content/dictation";
 import { AI_FEATURES, askableFeatures, canSend } from "../content/aiConsent";
 
 const root = join(__dirname, "..");
-const read = (p: string) => readFileSync(join(root, p), "utf8");
+const read = (p: string) => textOf(p);
 function files(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((n) => {
     const rel = join(dir, n);
@@ -111,22 +112,22 @@ test("D-82: every dictation entry point or dictation copy on a screen sits insid
 test("D-82: Plan, the case page and Capture show no Dictate button while the flag is off", () => {
   const gated: [string, RegExp][] = [
     [
-      "app/(tabs)/plan.tsx",
+      "plan",
       /\{DICTATION_ENABLED \? \(\s*<Button\s+title="Dictate a pre-chart"/,
     ],
     [
-      "features/case/CasePage.tsx",
+      "case",
       /\{DICTATION_ENABLED \? \(\s*<Button\s+subtle\s+title="Dictate into this case"/,
     ],
     [
-      "features/capture/CaptureSheet.tsx",
+      "capture",
       /const dictate = DICTATION_ENABLED \? \(\s*<Button\s+title="Dictate"/,
     ],
   ];
   for (const [p, re] of gated) assert.match(read(p), re, p);
   // Capture never starts in dictation mode from a link while the flag is off.
   assert.match(
-    read("features/capture/CaptureSheet.tsx"),
+    read("capture"),
     /useState\(\s*DICTATION_ENABLED && mode === "dictation",?\s*\)/,
   );
 });
@@ -149,7 +150,7 @@ test("D-82: older dictation links (/pre-chart, paste-plan?from=dictation) land o
 
 test("D-82: the copy no longer asks the resident to dictate", () => {
   assert.match(
-    read("app/(tabs)/today/index.tsx"),
+    read("today"),
     /: "Opens Capture: paste a note or board, or type a few words\."/,
   );
   assert.match(read("app/case-plan.tsx"), /: "Fill from your pasted plan"/);
@@ -160,14 +161,14 @@ test("D-82: the copy no longer asks the resident to dictate", () => {
 
 test("D-82: the paste path still exists from Plan, the case page and Capture", () => {
   assert.match(
-    read("app/(tabs)/plan.tsx"),
+    read("plan"),
     /title="Paste a plan"[\s\S]*?router\.push\("\/paste-plan"\)/,
   );
   assert.match(
-    read("features/case/CasePage.tsx"),
+    read("case"),
     /title="Add a pasted plan"[\s\S]*?pathname: "\/paste-plan"/,
   );
-  const capture = read("features/capture/CaptureSheet.tsx");
+  const capture = read("capture");
   assert.match(capture, /title="Paste"/);
   assert.match(capture, /Clipboard\.getStringAsync\(\)/);
   assert.match(read("app/paste-plan.tsx"), /pathname: "\/capture"/);

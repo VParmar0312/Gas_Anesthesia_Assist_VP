@@ -1,11 +1,11 @@
 // S-008 (packet 008): the note is a header icon, and block pages open on their images.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileText, textOf, whereIs } from "./helpers/source";
 
 const read = (...p: string[]) =>
-  readFileSync(join(__dirname, "..", ...p), "utf8");
+  textOf(join(...p));
 
 test("S-008: the note icon says whether it adds or edits, and opens the editor on the same page", () => {
   const note = read("features", "EntryNote.tsx");
@@ -38,14 +38,14 @@ test("S-008: with no note, the page shows no full-width Add a note button", () =
 });
 
 test("S-008: library pages carry the note icon in the header, and block images come before the View choice", () => {
-  const page = read("app", "library", "[id].tsx");
+  const page = read(whereIs("{images && <BlockImages set={images} />}", "entry")[0]);
   assert.match(page, /<NoteIcon entryId=\{entry\.id\} \/>/);
   const img = page.indexOf("{images && <BlockImages set={images} />}");
   // D-78 made the View choice one element placed by viewAt; on a page with images it renders right after them.
   const view = page.indexOf('{viewAt === "top" && viewChoice}');
   assert.ok(img > 0 && view > img, "images render before the View choice");
   assert.match(page, /const viewAt = images\s*\?\s*"top"/, "a page with images puts the View choice after them");
-  assert.equal(page.split("<BlockImages").length - 1, 1, "images render once");
+  assert.equal(read("entry").split("<BlockImages").length - 1, 1, "images render once");
 });
 
 test("S-008: a block's area photo comes before the Side choice, which still precedes the probe and scan images", () => {
@@ -57,7 +57,7 @@ test("S-008: a block's area photo comes before the Side choice, which still prec
 });
 
 test("S-008: a drug page opens on its dose; the View choice follows the dosing panel and its warning", () => {
-  const src = read("features", "DrugDetail.tsx");
+  const src = read(whereIs('title="Dosing context"', "drug")[0]);
   const dose = src.indexOf('title="Dosing context"');
   const warn = src.indexOf("<Notice error>{drug.warning}</Notice>");
   const view = src.indexOf('label="View"');
@@ -65,7 +65,7 @@ test("S-008: a drug page opens on its dose; the View choice follows the dosing p
 });
 
 test("S-008: Quick view opens on the first section; later sections start closed with their first line; In-depth opens all", () => {
-  const page = read("app", "library", "[id].tsx").replace(/\s+/g, " ");
+  const page = read("entry").replace(/\s+/g, " ");
   assert.match(page, /collapsible=\{mode !== "learn" && i > 0\} glance=\{bodyLines\(s\.body\)\[0\]\}/);
   const panel = read("components", "ui", "clinical.tsx");
   assert.match(panel, /const open = !collapsible \|\| opened;/, "a panel that stops being collapsible shows its body");
@@ -78,10 +78,10 @@ test("S-008 review: opening the note editor puts focus in its field", () => {
 });
 
 test("S-008 (D-78): on setup and topic pages the View choice follows the first content, not the title", () => {
-  const page = readFileSync(join(__dirname, "..", "app", "library", "[id].tsx"), "utf8");
+  const page = fileText(whereIs("{images && <BlockImages", "entry")[0]);
   // One View choice, placed by viewAt: after the images, the cheat sheet, the setup's tools, the checklist, or the
   // first section; "top" only when nothing comes before it.
-  assert.equal(page.split('label="View"').length - 1, 1);
+  assert.equal(read("entry").split('label="View"').length - 1, 1);
   const order = ["{images && <BlockImages", 'viewAt === "top"', 'title="At a glance"', 'viewAt === "sheet"',
     'title="Calculators and tools for this case"', 'viewAt === "tools"', "<CaseChecklistView",
     'viewAt === "checklist"', 'i === 0 && viewAt === "firstSection"'];

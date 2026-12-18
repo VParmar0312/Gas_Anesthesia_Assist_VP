@@ -1,14 +1,13 @@
 /** B-31: the resident's own notes on Library entries. Synthetic text only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { cleanNote, isEntryNotes, MAX_NOTE, noteText, setNote, type EntryNote } from "../content/entryNotes";
 import { mergeById, readBackup, workspaceJson } from "../content/workspaceBackup";
 import { searchEntries } from "../services/search";
 import { catalog } from "../content/catalog";
 
-const read = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
+const read = (p: string) => textOf(p);
 const now = new Date("2027-08-14T12:00:00Z");
 
 test("B-31: a note is saved, replaced and removed by its entry id, one note per entry", () => {
@@ -80,7 +79,7 @@ test("B-31: Library search finds an entry by the words of the resident's own not
 });
 
 test("B-31: the note card is on every Library page, and its store is in the backup and the store list", () => {
-  assert.match(read("app/library/[id].tsx"), /<EntryNoteCard key=\{`note-\$\{entry\.id\}`\} entryId=\{entry\.id\} \/>/);
+  assert.match(read("entry"), /<EntryNoteCard key=\{`note-\$\{entry\.id\}`\} entryId=\{entry\.id\} \/>/);
   const about = read("app/(tabs)/today/about.tsx");
   assert.match(about, /entryNoteStore\.snapshot\(\)\.data/);
   assert.match(about, /mergeById\(v, b\.entryNotes, \(x\) => x\.entryId\)/);

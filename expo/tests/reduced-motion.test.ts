@@ -4,8 +4,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { textOf, whereIs } from "./helpers/source";
 
 const root = join(__dirname, "..");
 
@@ -20,7 +21,7 @@ function files(dir: string): string[] {
 const source = ["app", "components", "features"].flatMap((d) =>
   files(join(root, d)),
 );
-const read = (f: string) => readFileSync(f, "utf8");
+const read = (f: string) => textOf(f);
 const usesHook = (text: string) => /\buseReducedMotion\(/.test(text);
 
 test("every stack navigator follows Reduce Motion", () => {
@@ -53,15 +54,15 @@ test("nested tab stacks reuse the shared MotionStack", () => {
 test("Y-12: content that answers a tap fades in within the spec's 200 ms, never with Reduce Motion", async () => {
   const { metrics } = await import("../constants/theme");
   assert.ok(metrics.motion.settleMs <= 200);
-  const ui = read(join(root, "components", "ui", "index.tsx"));
+  const ui = read(whereIs("export function Appear", "kit")[0]);
   const appear = ui.slice(ui.indexOf("export function Appear"), ui.indexOf("export function Notice"));
   assert.match(appear, /useReducedMotion\(\)/);
   assert.match(appear, /if \(reduced\) \{\s*opacity\.setValue\(1\);/);
   assert.match(appear, /duration: metrics\.motion\.settleMs/);
   assert.match(ui, /\{open && <Appear>\{children\}<\/Appear>\}/, "an opened accordion fades in");
   // The notices that answer a save, an undo or a failure.
-  assert.match(read(join(root, "features", "QuickLog.tsx")), /<Notice appear>\{`Saved /);
-  assert.match(read(join(root, "app", "(tabs)", "today", "index.tsx")), /<Notice appear>\{held\.text\}/);
+  assert.match(read("quicklog"), /<Notice appear>\{`Saved /);
+  assert.match(read("today"), /<Notice appear>\{held\.text\}/);
   assert.match(ui, /<Notice error appear>/, "AsyncButton's failure notice");
   // A component mounted after the setting is known starts with it (otherwise Appear would never animate).
   assert.match(read(join(root, "components", "ui", "useReducedMotion.ts")), /useState\(known \?\? true\)/);

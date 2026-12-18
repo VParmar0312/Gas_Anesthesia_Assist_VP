@@ -1,8 +1,7 @@
 /** Y-04a: template shortcuts on Today (synthetic templates only). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 import {
   starterTemplates,
   templateById,
@@ -35,9 +34,9 @@ test("templateById: own template first, then a starter, nothing for an unknown i
 });
 
 test("S-006: template shortcuts left Today for Log, where press and hold logs a complete template at once", () => {
-  const today = readFileSync(join(__dirname, "../app/(tabs)/today/index.tsx"), "utf8");
+  const today = source("today");
   assert.doesNotMatch(today, /todayTemplates|params: \{ template:/, "packet 006: no template shortcuts on Today");
-  const quick = readFileSync(join(__dirname, "../features/QuickLog.tsx"), "utf8");
+  const quick = source("quicklog");
   // A link that names a template still drafts it (Siri, older links).
   assert.match(quick, /templateById\(own\.data, template\)/);
   // Both template rows (own and starter) take a hold; a hold saves only a complete draft and otherwise opens the card.

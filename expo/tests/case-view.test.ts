@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { source } from "./helpers/source";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 import { caseRoomChecklist } from "../content/caseRoom";
@@ -100,7 +101,7 @@ test("S-004: section labels speak progress, no section height animation, reduced
   assert.doesNotMatch(src, /LayoutAnimation|Animated\.|height:/);
   assert.match(src, /<Appear/);
   assert.match(
-    readFileSync("components/ui/index.tsx", "utf8"),
+    source("kit"),
     /if \(reduced\) \{\s*opacity\.setValue\(1\)/,
   );
 });

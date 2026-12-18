@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileText, whereIs } from "./helpers/source";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 import { caseRiskScores } from "../content/caseRisk";
@@ -168,10 +169,7 @@ test("S-004: against the hand-listed expectations the row does not fall below wh
 });
 
 test("S-004: the case page draws the row under the header, with All tools after the chips", () => {
-  const body = fs.readFileSync(
-    path.join(__dirname, "../features/case/CasePage.tsx"),
-    "utf8",
-  );
+  const body = fileText(whereIs("<CaseTools tools={view.tools} />", "case")[0]);
   assert.ok(body.indexOf("<CaseTools tools={view.tools} />") >= 0);
   assert.ok(
     body.indexOf("<CaseTools tools={view.tools} />") <

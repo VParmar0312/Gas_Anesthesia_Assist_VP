@@ -1,13 +1,13 @@
 /** B-12: haptics on log and save; one service decides, and the resident can turn them off. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf, whereIs } from "./helpers/source";
 import { execFileSync } from "node:child_process";
 import { hapticKind } from "../utils/hapticRules";
 
 const root = join(__dirname, "..");
-const src = (p: string) => readFileSync(join(root, p), "utf8");
+const src = (p: string) => textOf(p);
 
 test("success is kept for changes to the case log; undo warns; the rest is a light tap", () => {
   for (const e of ["caseSaved", "caseImported", "caseFiled"] as const) assert.equal(hapticKind(e), "success", e);
@@ -21,15 +21,15 @@ test("success is kept for changes to the case log; undo warns; the rest is a lig
 test("Y-07a: a failed save is felt (error pattern) and shown where it happened", () => {
   assert.match(src("services/haptics.ts"), /k === "error"\s*\?\s*Haptics\.notificationAsync\(Haptics\.NotificationFeedbackType\.Error\)/);
   // AsyncButton carries most saves (board, Siri inbox, import, case page): its catch plays the error haptic.
-  const ui = src("components/ui/index.tsx");
+  const ui = src(whereIs("export function AsyncButton", "kit")[0]);
   const asyncButton = ui.slice(ui.indexOf("export function AsyncButton"));
   assert.match(asyncButton, /\.catch\(\(e\) => \{\s*\/\/[^\n]*\n\s*feel\("saveFailed"\);/);
   // Today's press-and-hold and its Undo, and the quick log's Save and Undo, catch and report.
-  const today = src("app/(tabs)/today/index.tsx");
+  const today = src("today");
   assert.doesNotMatch(today, /void acgmeCaseStore\.update/, "no unawaited save on Today");
   assert.equal((today.match(/feel\("saveFailed"\)/g) ?? []).length, 2);
   assert.match(today, /<StoreHealth \/>/, "Today's storage notice says what was not saved (Y-07b)");
-  assert.equal((src("features/QuickLog.tsx").match(/feel\("saveFailed"\)/g) ?? []).length, 2);
+  assert.equal((src("quicklog").match(/feel\("saveFailed"\)/g) ?? []).length, 2);
 });
 
 test("the service is silent on the web and when the Haptics preference is off, and never surfaces a failure", () => {
@@ -41,8 +41,8 @@ test("the service is silent on the web and when the Haptics preference is off, a
 
 test("every place that adds or changes a logged case confirms it with a haptic", () => {
   const sites: [string, RegExp][] = [
-    ["features/QuickLog.tsx", /feel\("caseSaved"\)[\s\S]*feel\("caseSaved"\)/],
-    ["features/QuickLog.tsx", /feel\("caseUndone"\)/],
+    ["quicklog", /feel\("caseSaved"\)[\s\S]*feel\("caseSaved"\)/],
+    ["quicklog", /feel\("caseUndone"\)/],
     ["features/CaseImport.tsx", /feel\("caseImported"\)/],
     ["features/SiriInbox.tsx", /feel\("caseSaved"\)/],
     ["app/board.tsx", /feel\("caseSaved"\)/],

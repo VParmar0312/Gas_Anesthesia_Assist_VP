@@ -1,13 +1,9 @@
 // S-053 (owner, run 137): the long blocks on the case page collapse to a titled row with a count.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
+import { source } from "./helpers/source";
 
-const src = fs.readFileSync(
-  path.join(__dirname, "..", "features", "case", "CasePage.tsx"),
-  "utf8",
-);
+const src = source("case");
 
 test("S-053: drugs, reading, calculators and risk scores each open from their own collapsed row", () => {
   for (const title of [

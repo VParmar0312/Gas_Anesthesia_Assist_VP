@@ -1,8 +1,7 @@
 // S-034: a titled staff name on a board is kept for one row only. Synthetic names ("Example", "Sample") only.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { readCapture } from "../features/capture/readCapture";
 import {
   applyRowStaff,
@@ -153,10 +152,10 @@ test("S-034: no choice where the row cannot be tied to one line, or the name is 
 
 test("S-034: the board strip offers per-row choices with labels that start with the visible words", () => {
   const source = (file: string) =>
-    readFileSync(join(__dirname, "..", file), "utf8");
+    textOf(file);
   const strip = source("features/capture/IdentifierStrip.tsx");
   assert.match(strip, /title=\{`Keep as attending · \$\{name\} · case /);
-  const sheet = source("features/capture/CaptureSheet.tsx");
+  const sheet = source("capture");
   assert.match(sheet, /applyRowStaff\(/);
   assert.match(sheet, /dropRowStaff\(/);
   assert.match(sheet, /setRowStaff\(\[\]\)/);

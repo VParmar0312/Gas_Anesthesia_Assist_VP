@@ -1,12 +1,12 @@
 // S-008 (03 §5 rule 2): a Quick-view section's open state is remembered per page type, not per page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { isSectionState, pageType, sectionOpen, setSectionOpen, type SectionState } from "../content/sectionState";
 import { catalog } from "../content/catalog";
 
-const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 
 test("S-008: page types follow 03 §5 (block pages are their own type)", () => {
   assert.equal(pageType({ id: "block-pecs-serratus", kind: "topic" }), "block");
@@ -41,7 +41,7 @@ test("S-008: the store guard takes only small records of content titles and bool
 });
 
 test("S-008: library pages keep Quick sections' state in the store, not per panel", () => {
-  const page = read("app", "library", "[id].tsx").replace(/\s+/g, " ");
+  const page = read("entry").replace(/\s+/g, " ");
   assert.match(page, /open=\{sectionOpen\(sections, pageType\(entry\), s\.title, i\)\}/);
   assert.match(page, /setSectionOpen\(st, pageType\(entry\), s\.title, o\)/);
   assert.match(read("services", "data.ts"), /"gas:section-state:v1"/);

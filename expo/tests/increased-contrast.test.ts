@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { source } from "./helpers/source";
 import { contrastRatio, increasedContrast, palettes } from "../constants/theme";
 
 // Y-06a: with Contrast: increased, every ink reaches 7:1 (WCAG AAA 1.4.6) on every surface it can sit on.
@@ -23,7 +24,7 @@ test("Y-06a: increased contrast inks reach 7:1 on every surface, in both schemes
 });
 
 test("Y-06a: the theme hook and the v1 colours follow the increased palette", () => {
-  const ui = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "index.tsx"), "utf8");
+  const ui = source("kit");
   assert.match(ui, /data\.contrast === "increased" \? increasedContrast\(palette\) : palette/);
   const legacy = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "legacyPalette.ts"), "utf8");
   assert.match(legacy, /\$\{t\.accent\}\|\$\{t\.danger\}/, "v1 colours recompute when the inks change");

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileText, whereIs } from "./helpers/source";
 import { DELETE_ACCOUNT, deleteFailureText, isGasKey } from "../content/account";
 import {
   chunkedStore,
@@ -302,7 +303,7 @@ test("C-08a: while the deletion runs the confirm button says Deleting…, and ev
   assert.match(src.slice(open, end), /busyTitle=\{DELETE_ACCOUNT\.busy\}/);
   assert.equal((src.match(/busyTitle=/g) ?? []).length, 1, "only the delete button changes its busy label");
   // The shared button shows the given busy label, and "Saving…" when none is given, so other callers are unchanged.
-  const ui = readFileSync(join(__dirname, "..", "components", "ui", "index.tsx"), "utf8");
+  const ui = fileText(whereIs("export function AsyncButton", "kit")[0]);
   const button = ui.slice(ui.indexOf("export function AsyncButton"), ui.indexOf("const s = StyleSheet.create"));
   assert.match(button, /busyTitle = "Saving…",/);
   assert.match(button, /title=\{busy \? busyTitle : title\}/);

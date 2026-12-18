@@ -1,12 +1,12 @@
 // S-010 (03 §3, 05 §4.4): the case checklist depth follows the training answer; a depth picked by hand is kept.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { trainingDepth, withTrainingDepth } from "../content/onboarding";
 import type { Preferences } from "../services/data";
 
-const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 const base = { theme: "system", role: "resident", mode: "quick", favorites: [], recents: [], institution: "", emergencyContact: "", concentrations: "" } as Preferences;
 const today = "2027-01-10";
 
@@ -57,7 +57,7 @@ test("S-010: the onboarding site fills the first log's site, then the last case'
   assert.match(card, /<Field label="Main site \(optional\)" value=\{site\} onChange=\{setSite\} onBlur=\{saveSite\} onSubmit=\{saveSite\} \/>/);
   assert.match(card, /homeSite: site\.trim\(\)\.slice\(0, 80\) \|\| undefined/);
   // Every place that starts a log draft passes it.
-  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["features", "capture", "CaptureSheet.tsx"], ["features", "SiriInbox.tsx"], ["features", "QuickLog.tsx"]]) {
+  for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"]]) {
     const src = read(...f);
     assert.doesNotMatch(src, /defaultsFrom\(cases, [^,()]+(\(\))?\)/, `${f.join("/")}: a draft without the onboarding site`);
     // K-35 adds the calendar's site as a fourth argument; the onboarding site stays the third (tests/schedule-lines.test.ts).

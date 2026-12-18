@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { FEATURES } from "./helpers/source";
 
 const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -12,7 +13,7 @@ const NOT_SHOWN = new Set(["Screen", "ScreenFooter", "Txt", "CitationPanel"]);
 test("every exported UI component appears in the catalogue", () => {
   const page = read("app/catalogue.tsx");
   const exported = [
-    "components/ui/index.tsx",
+    ...FEATURES.kit,
     "components/ui/clinical.tsx",
   ].flatMap((f) =>
     [...read(f).matchAll(/^export function ([A-Z]\w*)/gm)].map((m) => m[1]),

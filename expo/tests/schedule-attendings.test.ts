@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { matchAttending, parseFeed } from "../content/schedule";
 import { calendarOffers, dayAttendings, isScheduleState, withFeedShifts } from "../content/scheduleFeeds";
 import { readFeed, type FeedDeps } from "../services/scheduleFeedCore";
@@ -103,13 +104,13 @@ test("K-35, D-79: nothing is filled in automatically; the calendar's attending i
   const comp = flat(join("features", "CalendarAttending.tsx"));
   assert.equal((comp.match(/calendarAttendings\([^)]*\)/g) ?? []).length, 1);
   assert.match(comp, /calendarOffers\(calendarAttendings\(cases, date\), current, keepChosen\)\.map\(\(o\) => \( <Button key=\{o\.name\} subtle [^>]*title=\{`From your calendar: \$\{o\.name\}`\} label=\{[^}]*\}[^>]*onPress=\{\(\) => choose\(o\.next\)\} \/>/);
-  const quick = flat(join("features", "QuickLog.tsx"));
+  const quick = flat("quicklog");
   assert.match(quick, /<CalendarAttending cases=\{cases\} date=\{draft\.date\} current=\{draft\.attending\} choose=\{\(a\) => set\(\{ attending: a \}\)\} \/>/);
   for (const f of sourceFiles()) assert.doesNotMatch(readFileSync(f, "utf8").replace(/\s+/g, " "), /defaultsFrom\([^;]*calendar(Attendings|Offers)/);
 });
 
 const ROOT = join(__dirname, "..");
-const flat = (rel: string) => readFileSync(join(ROOT, rel), "utf8").replace(/\s+/g, " ");
+const flat = (rel: string) => textOf(rel).replace(/\s+/g, " ");
 function sourceFiles(): string[] {
   const files: string[] = [];
   const walk = (d: string) => {
@@ -144,7 +145,7 @@ test("K-35a: calendarOffers offers only the day's names, never fills, and a seco
 });
 
 test("K-35a: Capture, paste-plan and the board picker show the shared calendar suggestion, set only by its tap", () => {
-  const capture = flat(join("features", "capture", "CaptureSheet.tsx"));
+  const capture = flat("capture");
   assert.match(capture, /\{!isBoard && text\.trim\(\) && shown && !shown\.parsed\.plan\.attending \? \( <CalendarAttending cases=\{cases\} date=\{[^}]*\} current=\{attending\} choose=\{setAttending\} keepChosen \/>/);
   const paste = flat(join("app", "paste-plan.tsx"));
   assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} \/\/ [^}]*keepChosen=\{!!defaultsFrom\(cases, today, homeSite\(\), calendarSite\(cases, today\)\)\.attending\} \/>/);

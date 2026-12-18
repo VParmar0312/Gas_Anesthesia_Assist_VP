@@ -1,14 +1,14 @@
 // S-054: a drug page's dose line copied, word for word, into the open case's notes. Synthetic case only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { textOf } from "./helpers/source";
 import { newCase, type GasCase } from "../content/caseWorkspace";
 import { addDoseToNotes, doseNoteLine, doseOnNotes, MAX_NOTES } from "../content/caseNow";
 import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
 import { drugReferences } from "../content/drugs";
 
-const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
+const read = (...p: string[]) => textOf(join(...p));
 const now = new Date("2027-01-10T12:00:00Z");
 const draft = draftFromTemplate(starterTemplates.find((t) => t.id === "gi-mac")!, {
   today: "2027-01-10",
@@ -50,7 +50,7 @@ test("S-054: full notes are left as they are", () => {
 });
 
 test("S-054: drug pages carry the dose button, shown only while a case is open and the app is unlocked", () => {
-  assert.match(read("features", "DrugDetail.tsx"), /<DoseToNotes drug=\{drug\} \/>/);
+  assert.match(read("drug"), /<DoseToNotes drug=\{drug\} \/>/);
   const ui = read("features", "case", "DoseToNotes.tsx");
   assert.match(ui, /<Private fallback=\{null\}>/);
   assert.match(ui, /if \(!loaded \|\| error \|\| !c\) return null;/);

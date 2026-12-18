@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileText, whereIs } from "./helpers/source";
 
 // S-056: on the OR tab without a case, the Crisis chip and Start a case come first, the room tools follow, and the full
 // crisis list (the same list the chip opens) sits in one fold with its source notice unchanged (D-12).
@@ -33,7 +34,7 @@ test("S-041 (D-74): one Crisis chip is the first control on the tab; no chip per
 // the before-logging questions follow the checklist there (still on the tab, nothing removed). The case page keeps them
 // at the top. Run 134 at 375x667 on the seeded Lap chole case: 21 controls and 36 words above the fold before, 18 and 34
 // after (budget 10 and 30, report-only, D-61).
-const casePage = readFileSync(join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
+const casePage = fileText(whereIs("export function CasePage", "case")[0]);
 const withCase = src.slice(src.indexOf("if (current)"), src.indexOf('title="In the OR"'));
 
 test("S-041: the populated OR tab puts the Crisis chip first and opens the case in its OR place", () => {
@@ -58,7 +59,7 @@ test("S-041: in the OR place the stage choice and before-logging questions follo
 });
 
 test("review (run 139): the stage row's Log button is spoken starting with its visible word (WCAG 2.5.3)", () => {
-  const src = readFileSync(join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
+  const src = fileText(whereIs("const stageRow", "case")[0]);
   const row = src.slice(src.indexOf("const stageRow"), src.indexOf("return (", src.indexOf("const stageRow")));
   const log = row.slice(row.indexOf('title="Log"'));
   const label = log.slice(log.indexOf("label={"), log.indexOf("selected="));

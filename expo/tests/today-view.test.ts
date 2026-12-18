@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { source } from "./helpers/source";
 import {
   caseFacts,
   mondayOf,
@@ -150,10 +151,7 @@ test("S-006: a card shows at most four facts from the draft and never an empty o
 });
 
 test("S-044: both Today stat cards open with a title in the same 13-pt bold style", () => {
-  const src = readFileSync(
-    join(__dirname, "..", "app", "(tabs)", "today", "index.tsx"),
-    "utf8",
-  );
+  const src = source("today");
   assert.match(src, /<Txt bold size=\{13\}>\s*Pace\s*<\/Txt>/);
   assert.match(src, /<Txt bold size=\{13\}>\s*This week\s*<\/Txt>/);
   assert.doesNotMatch(

@@ -20,7 +20,7 @@ import {
   casePrep,
   prepSummary,
 } from "../content/casePrep";
-import { readFileSync } from "node:fs";
+import { fileText, whereIs } from "./helpers/source";
 import type { AttendingPrefs } from "../content/attendingPrefs";
 
 const now = new Date("2026-12-11T12:00:00Z");
@@ -161,7 +161,7 @@ test("S-004: the closed line names what is left in a few words, and says so when
 });
 
 test("S-004: the case page keeps the full prep lines and the add buttons under the summary, none of them a primary button", () => {
-  const src = readFileSync("features/case/CasePage.tsx", "utf8");
+  const src = fileText(whereIs("<CasePrep", "case")[0]);
   const prep = src.slice(
     src.indexOf("<CasePrep"),
     src.indexOf("<Heading>{`Checklist"),

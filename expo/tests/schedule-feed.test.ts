@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { textOf } from "./helpers/source";
 import { Store } from "../services/store";
 import {
   connectFeed,
@@ -250,11 +251,9 @@ test("K-33: no feed file calls the console, and only the Keychain is given the l
 });
 
 test("K-34 (D-63): pulling down on Rotations reads every connected calendar again; other screens have no pull", async () => {
-  const { readFileSync } = await import("node:fs");
-  const { join } = await import("node:path");
-  const flat = (f: string) => readFileSync(join(__dirname, "..", f), "utf8").replace(/\s+/g, " ");
+  const flat = (f: string) => textOf(f).replace(/\s+/g, " ");
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /onRefresh=\{ deps\.links && schedule\.data\.feeds\.length \? \(\) => refreshDue\(deps, true\) : undefined \}/);
-  assert.match(flat("components/ui/index.tsx"), /refreshControl=\{ onRefresh \? \( <RefreshControl/);
+  assert.match(flat("kit"), /refreshControl=\{ onRefresh \? \( <RefreshControl/);
 });
 
 test("K-34 review: a declared size over the limit is refused without reading the body; Disconnect shows a failure", async () => {
