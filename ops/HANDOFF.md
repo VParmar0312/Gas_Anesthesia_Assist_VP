@@ -343,6 +343,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 `ops/CONSIDERATIONS.md`, not the roadmap. D-93: attending rulings go to the "Final attending review" in
 `ops/TESTFLIGHT-REVIEW.md` (items 388-390); V-D52x and V-D52y wait there.
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
+**18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
 ## 3. Starting checks (expected 2026-12-17, end of run 146)
 

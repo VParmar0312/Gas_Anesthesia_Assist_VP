@@ -58,6 +58,7 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - 18 Dec: sign-in templates written on gas-dev (the owner's SMTP sender was already saved); case-build v11 found to
   predate the de-identifier fixes (redeploy did not land); D-92 (considerations file), D-93 (final attending review).
 - 18 Dec: D-94, studio-hq retired; knowledge, standards and the plugin marketplace copied into this repository and every live reference repointed.
+- 18 Dec: case-build v12 deployed to gas-dev from the session (owner's go-ahead); deployed source identical to main.
 - V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
   onset the pages list, so nothing changed.
 

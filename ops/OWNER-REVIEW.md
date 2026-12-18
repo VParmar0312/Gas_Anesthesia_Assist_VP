@@ -32,7 +32,7 @@ Watch for list, so one answer covers later batches.
 
 ## Run 145 • Unattended loop, 16 December 2026 UTC
 
-Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90; GAS2-Y05A-1 (option c), now D-91. 18 Dec 2026: GAS2-L11-1 resolved (D-92, ops/CONSIDERATIONS.md); GAS2-VD52-3, GAS2-VD52-4 and the attending read of item 355 moved to the final attending review in ops/TESTFLIGHT-REVIEW.md (D-93); GAS2-SMTP-1 done (custom sender saved by the owner, code templates written by the session).
+Answered 17 Dec 2026: GAS2-M12-1 (option a), now D-90; GAS2-Y05A-1 (option c), now D-91. 18 Dec 2026: GAS2-L11-1 resolved (D-92, ops/CONSIDERATIONS.md); GAS2-VD52-3, GAS2-VD52-4 and the attending read of item 355 moved to the final attending review in ops/TESTFLIGHT-REVIEW.md (D-93); GAS2-SMTP-1 done (custom sender saved by the owner, code templates written by the session); GAS2-C23-3 done (case-build v12 deployed to gas-dev by the session, source identical to main).
 
 **GAS2-D91-1: drug-page dose lines stay whole (Y-05a, low priority).** Under D-91 every Quick line on a library page
 now shows three lines with a More, except on the 67 drug pages: their 47 long Quick lines are label doses and cautions
@@ -51,8 +51,6 @@ this repository. In claude.ai → Customize → Plugins, remove the `VParmar0312
 (2) Then delete studio-hq: GitHub → VParmar0312/studio-hq → Settings → Danger Zone → Delete this repository. Do (1)
 first, or the plugins stop updating. lag-anesthesia-subi and Residency Wrapped carry their own copy of the studio
 rules and do not need studio-hq to build. Default: studio-hq stays on GitHub, unused.
-
-**GAS2-C23-3: the case-build function needs one more deploy (E-03f, E-03g).** Checked 18 Dec 2026: gas-dev runs case-build v11, deployed 16 Dec 17:56 UTC, before the de-identifier fixes were committed (up to 23:03 UTC that day), so the owner's redeploy did not reach gas-dev and the hosted route still drops "dobutamine" from a pasted plan. The app's own review screen is fixed. Choices: (a) a session deploys case-build to gas-dev with the saved Supabase token and reads the version back; (b) run `python3 scripts/testflight.py deploy` again on the Mac and send the session its output. Recommended: (a). Default: (b), and the hosted route keeps the old de-identifier until then.
 
 **GAS2-VD52-2: answered 16 Dec 2026 (run 144).** The owner saved "Part 9: Adult Advanced Life Support" to the anesthesia Drive folder. It is a browser print of the article: the supportive text reads, but the numbered recommendation tables with their Class and Level of Evidence, and the figures (including the drug figure and the bradycardia and tachycardia algorithms), carry no text in it, and lines are cut at the right margin. What it settled is in V-D52j and V-D52f3; the numbered bicarbonate recommendation is still unreadable and is listed as not verified on the page. If you want that last item closed, the publisher's own PDF (the "PDF" button on ahajournals, not a print of the web page) would do it; otherwise nothing further is needed.
 
