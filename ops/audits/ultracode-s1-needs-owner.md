@@ -41,6 +41,9 @@ default the session follows until the owner answers. Full text of each item is i
 - Items 393 to 396 in `ops/TESTFLIGHT-REVIEW.md`: delete never while locked, notes keep themselves, Just log it
   dated today, check marks and icons (the TestFlight build at the pause after session 2).
 
+- U2.4 and U2.5 (next TestFlight build): the haptics feel right (a light tick on an answer, a light tap when a
+  section or a case is done, a warning only when ACGME read-back disagrees); VoiceOver reads the safety-net screen;
+  the splash holds until Gas is ready and never longer than 3 s.
 - Item 392 in `ops/TESTFLIGHT-REVIEW.md`: withdrawing AI consent stops sending.
 - V-D52z: seven drug dose lines whose source line does not show the number (albuterol IV the important one); a
   sourced session fixes them before submission.
@@ -64,3 +67,4 @@ default the session follows until the owner answers. Full text of each item is i
 - Resumed on the owner's word ("continue", after the session-end report): read as the go for GAS2-U18-1 (rebuild
   U1.8) and default (a) for GAS2-U16-1. Round 5 again (U1.8 with the Y-11 items, S-113), then U1.6 and S-114.
 - Session 2 (on the owner's "keep going"): U1.8 native shell rebuilt, applied and switched on after its simulator check (NATIVE_SHELL true; Y-11); S-113 done; U2.4 (motion and haptics) given one extra small fix pass after its review (same kind as item 4); U2.8 (drug and library page) not applied: its review found cautions still behind the Quick/In-depth choice on rx pages and doses whose source line does not name their source (D-86); it is rebuilt later (S-080).
+- Session 2 wave B (17:00 to 18:10 UTC, after the app restarted): U2.4 motion and haptics, U2.1 case page split and U2.5 safety net applied, each after a passing review; gate green; main fast-forwarded (e6dc9cc). The U2.5 reviewer's three small leftovers are row S-116. Building now: U1.6b (text roles, default (a)) and U2.7 (case page).
