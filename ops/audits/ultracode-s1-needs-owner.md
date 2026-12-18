@@ -58,3 +58,6 @@ default the session follows until the owner answers. Full text of each item is i
   item GAS2-U18-1 (default: the next session rebuilds it).
 - Stranger review of the session so far: 12 findings confirmed; records fixed (d18540c); the code fixes S-111 are
   done (a delete can no longer complete while Gas is locked; notes save on the background and survive a refused save).
+- Session end: END checks all green (1,735 tests, e2e 17/17, journeys 17 OK, every browser audit), native matrix
+  re-taken with no error screens, end stranger review and completeness critic done (rows S-113, S-114), worktrees
+  removed, main fast-forwarded. Next session: resume session 1 at round 5 (U1.8), then U1.6.
