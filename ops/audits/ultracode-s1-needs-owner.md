@@ -17,7 +17,11 @@ default the session follows until the owner answers. Full text of each item is i
 3. **Confirm a reading of §4.5 (S-073).** U1.3 failed review after its fix, was not applied, and was rebuilt from
    scratch in a later round with the reviewer's fix, then passed. I treated that as allowed without asking (unlike the
    extra fix cycle inside one build, D-112). Say if you want such rebuilds to wait for you.
-4. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
+4. **Confirm a second fix pass on U1.7 (B-15).** U1.7 passed review, then failed the design critic on one
+   largest-text point; I gave it one fix pass (critic then passed), after which the reviewer found the check-box mark
+   and stepper sign no longer grow with Dynamic Type. I gave it one more small fix pass instead of leaving the unit
+   out. Say if you want such units left out instead.
+5. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
    find_source.py, which D-94 did not copy (S-104).
 
 ## Decided by the owner this session

@@ -13,9 +13,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, round 4 and 5 building) |
+| Updated | 2026-12-18 UTC (session 1, rounds 4 and 5) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | stranger-review records after a54f070 |
+| Last pushed commit | S-112 and owner log after 808a5ae |
 | Last reviewed commit | a54f070 (UltraCode session 1 end stranger review of 257700f..a54f070: 12 findings confirmed; code fixes in S-111, records fixed). U1.7, U1.8 and S-111 commits still want a stranger read |
 | Starting checks | 1,721 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
 | Row in hand | U1.7 (B-15) fix pass, U1.8 (Y-11, Y-11a) and S-111 building in worktrees wt/u1-7, wt/u1-8, wt/s111 |
