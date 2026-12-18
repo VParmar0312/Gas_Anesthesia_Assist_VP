@@ -189,6 +189,7 @@ function useTodayReminder() {
  * U2.6: a full-width row under the next case, in amber (waiting work), never red (crisis or destructive, D-60) or
  * purple (Suggested only). U2.6b: it leads with the caution icon (04 §2.1, iconMap "owed", exclamationmark.circle) so
  * it never reads as the Crisis chip, and its corners are a card's (radius.card), not a chip's.
+ * S-134: a fill and no border (04 §2.5), as a chip, a row and the clinical panel are drawn.
  */
 export function FilingStrip() {
   const router = useRouter();
@@ -213,8 +214,6 @@ export function FilingStrip() {
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: t.tones.amber.line,
         backgroundColor: t.tones.amber.fill,
         opacity: pressed ? 0.75 : 1,
       })}

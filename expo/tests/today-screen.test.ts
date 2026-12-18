@@ -30,7 +30,8 @@ test("U2.6: Today's filing pill shows whenever a case is ready to file, in amber
   assert.doesNotMatch(src, /\bshowOnToday\b/, "the gate is not imported either");
   const pill = between(src, "export function FilingStrip", "export function WeeklyReminderOptIn");
   assert.match(pill, /borderRadius: 22,/, "U2.6b: radius.card, not the Crisis chip's pill (design-tokens allows 8, 12, 22, 999)");
-  assert.match(pill, /borderColor: t\.tones\.amber\.line,\s*backgroundColor: t\.tones\.amber\.fill,/);
+  assert.match(pill, /backgroundColor: t\.tones\.amber\.fill,/);
+  assert.doesNotMatch(pill, /borderWidth|borderColor|tones\.amber\.line/, "S-134: a fill and no border (04 §2.5)");
   assert.doesNotMatch(pill, /danger|tones\.(red|rose|purple|violet)|t\.(danger|suggest)/i);
   assert.match(pill, /minHeight: 48,/, "still a full-size target");
   // U2.6 fix 2: the pill's words are its title alone ("1 case is ready to file"), then a chevron; no second "File".
