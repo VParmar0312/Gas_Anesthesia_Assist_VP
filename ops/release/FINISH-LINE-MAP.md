@@ -4,7 +4,7 @@ What this is: one line for every open ledger row placed in 2.0 (D-59), with exac
 
 Generated from `python3 scripts/finish_line.py --list` on 18 Dec 2026 UTC (session 1, Step 0.7): 132 open 2.0 rows; four rows the Step 0.11 stranger review added afterwards (S-103 to S-105, V-D52z) are appended at the end, 136 in all. Each row was read on its own with `grep -n '^| <ID> ' ops/LEDGER.md`; C-06a names two rows and both are listed. Session 9 regenerates this map in unit U9.4: run the same command, place every new or changed row with the same seven places, and keep rows with no place at 0.
 
-Places: a unit of this program (`unit Ux.y`, or a Step 0 item) · owner's phone list (VoiceOver, haptics, Face ID hardware, a real inbox, a TestFlight install) · consenting resident (live ACGME, D-31, D-73) · attending, D-93 (a ruling in the Final attending review of `ops/TESTFLIGHT-REVIEW.md`) · owner in App Store Connect, Supabase or Anthropic · stays "in testing" under D-60 (no live model evaluation) · after launch, with the reason.
+Places: a unit of this program (`unit Ux.y`, or a Step 0 item) · owner's phone list (VoiceOver, haptics, Face ID hardware, a real inbox, a TestFlight install) · consenting resident (live ACGME, D-31, D-73) · attending, D-93 (a ruling in the Final attending review of `ops/TESTFLIGHT-REVIEW.md`) · owner in App Store Connect, Supabase or Anthropic · stays "in testing" under D-60 (no live model evaluation) · after launch, with the reason · owner in GitHub or Drive settings (S-103 only).
 
 Blocks submission: "yes" marks rows that the release steps of program §8 need (gas-prod, policy page, privacy label, listing, support URL, the supervised live filing). It also marks App Review guideline items (L-11, L-23, C-28), the security review (C-20), the store-build trims (L-07a, L-07b), the gas-prod settings (C-21, L-25, L-25b), email-code sign-in (C-32, C-06a), the icon (K-38 to K-40), account deletion (App Store 5.1.1(v)), the written zero-data-retention confirmation, the severity 4 defects and the attending rulings. The attending rows are marked yes because the V-D52 row records that the attending review happens before publishing; if the owner reads D-93 differently, those rows change to no. A row placed in a unit can still leave a phone half open; its Why says so.
 
@@ -48,11 +48,11 @@ Rows that block submission: 36. Rows with no place: 0.
 | S-030c | todo | after launch | no | tagged 2.x in its own Notes; standing default GAS2-S030-1 (leave as is) is asked at the pause; no unit builds it |
 | S-058 | in progress | unit U3.4 | no | U3.4 names it: Submit all on the mock; the live-site half rides on D-31 |
 | S-070 | in progress | unit Step 0 (session 1) | no | holds the Step 0 numbers and the gate log of session 1 |
-| S-071 | todo | unit U1.1 | no | named in its Notes |
-| S-072 | todo | unit U1.2 | no | named in its Notes |
-| S-073 | todo | unit U1.3 | no | named in its Notes |
-| S-074 | todo | unit U1.4 | no | named in its Notes |
-| S-075 | todo | unit U1.5 | yes | three severity 4 data-loss defects must not reach the store |
+| S-071 | done | unit U1.1 | no | named in its Notes |
+| S-072 | done | unit U1.2 | no | named in its Notes |
+| S-073 | done | unit U1.3 | no | named in its Notes |
+| S-074 | done | unit U1.4 | no | named in its Notes |
+| S-075 | done | unit U1.5 | yes | three severity 4 data-loss defects must not reach the store |
 | S-076 | todo | unit U2.1 | no | named in its Notes |
 | S-077 | todo | unit U2.3 | no | named in its Notes |
 | S-078 | todo | unit U2.4 | no | named in its Notes |
@@ -86,7 +86,7 @@ Rows that block submission: 36. Rows with no place: 0.
 | B-15 | in progress | unit U1.7 | no | U1.7 names it: the primitives on /catalogue |
 | B-23 | in progress | owner in App Store Connect, Supabase or Anthropic | yes | page written; the owner enters its URL as the Support URL in App Store Connect |
 | C-06a | in progress | owner's phone list | no | lock kept and serialised; the phone check (sign in, background 1 h, reopen) rides on the next TestFlight build |
-| C-06a | todo | owner's phone list | yes | needs a real inbox and the owner's own address on a dev or TestFlight build; §8 step 3 repeats it on the production binary |
+| C-06a | in progress | owner's phone list | yes | needs a real inbox and the owner's own address on a dev or TestFlight build; §8 step 3 repeats it on the production binary |
 | C-32 | in progress | owner's phone list | yes | gas-dev templates written; closes when a code reaches the owner's real inbox; §8 steps 1 and 3 need email-code sign-in on gas-prod too |
 | C-08 | in progress | owner's phone list | yes | App Store 5.1.1(v); built and on gas-dev, left is the TestFlight check with a synthetic account |
 | C-19 | in progress | unit U9.2 | yes | U9.2 readies the policy; the owner publishes it (release step 5) |
@@ -129,7 +129,7 @@ Rows that block submission: 36. Rows with no place: 0.
 | P-01 | blocked | owner in App Store Connect, Supabase or Anthropic | no | the owner adds the plugin marketplace on claude.ai (GAS2-HQ-1) |
 | P-02 | in progress | after launch | no | a plan-only rerun that waits on P-01; does not block 2.0 |
 | P-04 | in progress | unit U5.5 | no | U5.5 names it: Release-build simulator numbers |
-| P-06 | todo | unit Step 0.11 (session 1) | no | re-tagged by D-95; the widgets memo; building is an optional track on the owner's word |
+| P-06 | in progress | unit Step 0.11 (session 1) | no | re-tagged by D-95; the widgets memo; building is an optional track on the owner's word |
 | P-07 | in progress | unit U8.2 | no | U8.2 names it; its findings are separate L rows |
 | P-09a1 | todo | unit U7.2 | no | named in its Notes; labels only, no live run |
 | P-09d | todo | stays "in testing" under D-60 | no | a live scoring run with the owner's eval token; not allowed now |
@@ -141,7 +141,7 @@ Rows that block submission: 36. Rows with no place: 0.
 | K-23 | todo | stays "in testing" under D-60 | no | its one-call-a-day model half needs live calls (D-60 FR5); the rules half is K-23a (U3.6) |
 | K-23a | todo | unit U3.6 | no | named in its Notes |
 | K-24 | todo | unit U7.3 | no | re-tagged by D-95; named in its Notes |
-| K-29 | todo | unit U7.5 | no | named in its Notes; built only if RECAP.md is approved at the pause |
+| K-29 | in progress | unit U7.5 | no | named in its Notes; built only if RECAP.md is approved at the pause |
 | K-29a | todo | unit U6.5 | no | named in its Notes |
 | K-31 | blocked | owner in App Store Connect, Supabase or Anthropic | no | the owner allows the vendor hosts in the cloud research environment (GAS2-K31-1) |
 | K-36a | todo | unit U6.3 | no | named in its Notes |
@@ -173,3 +173,11 @@ Rows that block submission: 36. Rows with no place: 0.
 | S-104 | todo | unit: overflow (program §7) | no | D-94 records; its first two parts must precede GAS2-HQ-1 step 2 |
 | S-105 | todo | unit U3.8 | no | exported summary and D-88 wording; fits U3.8 (dates and states) |
 | V-D52z | todo | unit: overflow, a sourced session (program §7) | yes | dose lines whose source line does not show the number; fixed with sources read before submission |
+| S-106 | todo | unit U2.6 | no | Today rework puts the one Crisis chip in the first screen on the small phone |
+| S-107 | todo | unit U5.1 | no | lock cover at the largest text size, checked with the largest-text pass (or overflow) |
+| S-108 | todo | unit U4.2 | no | the OR tab rework removes the filled primary (rule 1) |
+| S-109 | todo | unit: overflow (program §7) | no | pediatric preparation layout; no unit covers this workspace |
+| S-110 | in progress | unit U1.6 | no | rebuilt next session with GAS2-U16-1 default (a) unless the owner answers otherwise |
+| S-111 | in progress | unit: session 1 stranger-review fixes | yes | a delete must never complete while Gas is locked |
+
+Updated at the end of UltraCode session 1: statuses refreshed from `finish_line.py --list` (rows now done say done), S-106 to S-111 added. Rows with no place: 0.

@@ -28,7 +28,7 @@ way, titles stop at about 31 px while body text keeps growing to 57 px, so a tit
 Choices: (a) no cap on titles at accessibility sizes, keep only the drop to the card-title size, which alone stops the
 mid-word break (the design critic's recommendation; departs from 04 §2.4); (b) keep the 04 §2.4 caps and also cap body
 text at accessibility sizes (smaller text for people who asked for large text); (c) keep 04 §2.4 as written and accept
-titles smaller than body text. Recommended and default: (a). If nothing is decided, U1.6 is rebuilt with (a).
+titles smaller than body text. Recommended and default: (a). If nothing is decided, the next UltraCode session rebuilds U1.6 with (a) first.
 
 **GAS2-HQ-2: textbook Drive IDs are now in a public repository (urgent; S-103).** This repository is public on GitHub
 (`gh repo view`: visibility PUBLIC). D-94 (commit 4bbe3ba) moved the textbook index from the private studio-hq into it:

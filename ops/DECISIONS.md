@@ -124,6 +124,8 @@ them until they are.
 | D-111 | 2026-12-17 | Approved with the program plan (item 11): session 1 fills the ledger table and starts building in the same session (an exception to AGENTS.md Part 2 §8 plan-before-build; the planning session was the plan session) | D-100's sentence | — | Owner, session 1 prompt, 17 Dec 2026 (D-100) |
 | D-112 | 2026-12-17 | UltraCode session 1, round 2: U1.4 (kit split) and U1.5 (data-loss fixes) each get one more fix-and-review cycle with the reviewer's exact fix, as a one-off departure from program §4.5 (a unit whose review fails after its fix is not applied and is blocked). If U1.4 still fails, the session stops at that boundary as §4.7 says | Both reviews named a concrete, fixable gap (no test guards the new palette provider; a reverted notes edit could later overwrite a dose line) | A further retry beyond this one; applying either unit without a passing review | Owner, session 1, in the session's question card: "Retry once, then stop if failing (Recommended)" |
 
+Date note: D-95 to D-112 carry the owner's local date, 17 Dec 2026 (US), as the session 1 prompt asked ("with today's date"); in UTC they were recorded on 18 Dec 2026, after D-92 to D-94.
+
 Agent notes on D-12 to D-16, said once (studio rules §5), and followed:
 - D-13 is implemented on the resident's device (an in-app web view holding the resident's own ACGME session). A Gas
   server never receives the ACGME session or password, so a server breach cannot expose residents' ACGME accounts.
