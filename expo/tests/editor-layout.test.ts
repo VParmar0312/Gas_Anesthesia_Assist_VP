@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { editorLayout } from "../content/editorLayout";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { blockSheetDismiss, editorLayout } from "../content/editorLayout";
+import {
+  draftToHold,
+  heldCapture,
+  holdCapture,
+  releaseCapture,
+} from "../content/captureHold";
+import { SAMPLE_NOTE, isSampleBuild } from "../content/welcomeDemo";
+
+const read = (...p: string[]) =>
+  readFileSync(join(__dirname, "..", ...p), "utf8");
 
 test("B-15b: small phones, large text and keyboards leave room for the form", () => {
   for (const glove of [true, false]) {
@@ -25,4 +37,326 @@ test("B-15b: two explicit heights retain a visible action on a tall phone", () =
     assert.equal(expanded.inset, 0);
     assert.ok(expanded.pinActions);
   }
+});
+
+test("U2.2 (Y-11b): a swipe down is blocked only on the native sheet, with a draft to keep and no save running", () => {
+  for (const nativeSheet of [true, false])
+    for (const guard of [true, false])
+      for (const busy of [true, false])
+        assert.equal(
+          blockSheetDismiss({ nativeSheet, guard, busy }),
+          nativeSheet && guard && !busy,
+          JSON.stringify({ nativeSheet, guard, busy }),
+        );
+  // A save replaces the route itself (busy from the first tap until router.replace), so it is never blocked.
+  assert.equal(
+    blockSheetDismiss({ nativeSheet: true, guard: true, busy: true }),
+    false,
+  );
+  // The drawn sheet (web, Android, switch off) is a modal inside the route: nothing to block, no beforeunload.
+  assert.equal(
+    blockSheetDismiss({ nativeSheet: false, guard: true, busy: false }),
+    false,
+  );
+});
+
+test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go; the drawn sheet is unchanged", () => {
+  const src = read("features", "CaseEditorSheet.tsx");
+  assert.match(
+    src,
+    /import \{ type Href, usePreventRemove, useRouter \} from "expo-router";/,
+  );
+  assert.match(src, /nativeSheet = false,\s*guard = dirty,\s*onBlocked,/);
+  // Called on every render, before any return, so the hook order never changes.
+  const hook = src.indexOf("const allowLeave = usePreventRemove(");
+  assert.ok(
+    hook > 0 && hook < src.indexOf("return ("),
+    "usePreventRemove comes before the first return",
+  );
+  assert.match(
+    src,
+    /const allowLeave = usePreventRemove\(\s*blockSheetDismiss\(\{ nativeSheet, guard, busy \}\),\s*\(\) => \{\s*Keyboard\.dismiss\(\);\s*if \(onBlocked\) onBlocked\(\);\s*else setConfirm\(true\);\s*\},?\s*\);/,
+  );
+  // Discard on the native sheet turns the prevention off first, then leaves; the drawn sheet calls onCancel as before.
+  assert.match(
+    src,
+    /title="Discard"[\s\S]{0,200}onPress=\{\s*nativeSheet\s*\?\s*\(\) => \{[^}]*?allowLeave\(\);\s*onCancel\(\);\s*\}\s*:\s*onCancel\s*\}/,
+  );
+  // The native path covers itself and keeps its footer above the keyboard; the drawn path keeps its modal.
+  const sheet = src.slice(
+    src.indexOf("if (nativeSheet) {"),
+    src.indexOf("<GuardedModal"),
+  );
+  assert.match(sheet, /const pinned = pinActions \|\| !scrollHeader;/);
+  assert.match(
+    sheet,
+    /<GuardedSheet onLeave=\{letGo\}>\s*<SheetExitContext\.Provider value=\{leaveSheet\}>\s*<SafeAreaView/,
+  );
+  assert.match(sheet, /keyboardVerticalOffset=\{keyboardOffset\}/);
+  assert.match(sheet, /\{pinned && footer\}/);
+  assert.doesNotMatch(
+    sheet,
+    /banner|rgba\(/,
+    "no backdrop or banner on the native sheet",
+  );
+  assert.match(
+    src,
+    /\) : resizable && !nativeSheet \? \(/,
+    "no Expand on the native sheet",
+  );
+  assert.match(src, /return \(\s*<GuardedModal\s+transparent\s+visible/);
+});
+
+test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and keeps the draft behind Suggestions", () => {
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  assert.match(
+    src,
+    /const sheet = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\);/,
+  );
+  assert.match(
+    src,
+    /const draftDirty = !!text\.trim\(\) \|\| choice\.value !== "Tomorrow";/,
+  );
+  assert.equal((src.match(/<CaseEditorSheet\b/g) ?? []).length, 3);
+  assert.equal((src.match(/nativeSheet=\{sheet\}/g) ?? []).length, 3);
+  // Suggestions shows no draft (dirty={false}), but a swipe down there would drop the one behind it.
+  assert.match(
+    src,
+    /title="Suggestions"[\s\S]{0,400}guard=\{sheet && draftDirty\}\s*onBlocked=\{\(\) => setConsent\(false\)\}/,
+  );
+  assert.match(
+    src,
+    /dirty=\{draftDirty\}\s*onCancel=\{cancel\}\s*nativeSheet=\{sheet\}/,
+  );
+  // On the native sheet the save buttons move to the pinned footer; the web keeps them in the body, as before.
+  assert.match(src, /actions=\{sheet \? primary : undefined\}/);
+  assert.match(
+    src,
+    /\{text\.trim\(\) \? \(\s*sheet \? null : \(\s*primary\s*\)\s*\) : \(\s*<Txt muted size=\{15\}>\s*Try “lap chole”\./,
+  );
+});
+
+test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chip is the bar's only filled control", () => {
+  const src = read("features", "CaseEditorSheet.tsx");
+  const close = src.slice(
+    src.indexOf("{nativeSheet ? ("),
+    src.indexOf('title="Discard"'),
+  );
+  // Text only: a Pressable with no fill and no border, the 44 pt target (the glove target in glove mode).
+  assert.match(
+    close,
+    /\{nativeSheet \? \([\s\S]*?<Pressable\s+accessibilityRole="button"[\s\S]*?onPress=\{cancel\}/,
+  );
+  assert.match(
+    close,
+    /minHeight: glove \? metrics\.gloveTarget : 44,\s*minWidth: 44,/,
+  );
+  assert.doesNotMatch(
+    close.slice(0, close.indexOf(") : (")),
+    /backgroundColor|borderWidth|borderColor/,
+  );
+  assert.match(close, /color: theme\.accent/);
+  assert.match(close, /\{confirm \? "Keep editing" : closeLabel\}/);
+  // The drawn sheet keeps its bordered Cancel button.
+  assert.match(
+    close,
+    /\) : \(\s*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+subtle\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*\)\}/,
+  );
+});
+
+test("U2.2 fix: Start a case shows one filled action; the start-from rows and Suggestions are list rows", () => {
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  const from = src.slice(src.indexOf("<Heading>Or start from</Heading>"));
+  assert.ok(from.length > 100, "the Or start from section exists");
+  // No filled button among the checklists and templates: each is a Row in a RowGroup (hairlines, slate icon, chevron).
+  assert.doesNotMatch(from, /<AsyncButton|<Button\b/);
+  assert.equal((from.match(/<RowGroup>/g) ?? []).length, 2);
+  assert.match(from, /<Row\s+key=\{l\.id\}\s+icon="check"/);
+  assert.match(from, /<Row\s+key=\{t\.id\}\s+icon="plan"/);
+  // Each row runs through the shared start() guard, and its failure is shown and felt as AsyncButton's was.
+  assert.equal(
+    (from.match(/onPress=\{\(\) =>\s*start\(async \(\) => \{/g) ?? []).length,
+    2,
+  );
+  assert.match(from, /\.catch\(failedFrom\(`list:\$\{l\.id\}`\)\)/);
+  assert.match(from, /\.catch\(failedFrom\(`template:\$\{t\.id\}`\)\)/);
+  assert.match(
+    src,
+    /const failedFrom = \(id: string\) => \(e: unknown\) => \{\s*feel\("saveFailed"\);/,
+  );
+  // U2.2b: the template's spoken name is its visible text, title then detail (WCAG 2.5.3, label in name): no label
+  // that joins them differently from the screen. scripts/editor-audit.js finds the row by that name.
+  assert.match(from, /<Row\s+key=\{t\.id\}\s+icon="plan"\s+title=\{t\.title\}\s+detail=\{t\.detail\}/);
+  assert.doesNotMatch(from, /label=\{`\$\{t\.title\} · \$\{t\.detail\}`\}/);
+  // Suggestions names the setting and its state; the tap opens the Suggestions page.
+  assert.match(
+    src,
+    /<Row\s+title="Suggestions"\s+value=\{featureAllowed \? "Allowed" : "Off"\}\s+onPress=\{\(\) => setConsent\(true\)\}/,
+  );
+  assert.doesNotMatch(src, /Suggestions off|Suggestions allowed/);
+});
+
+test("U2.2 fix (B-15b): a draft held when the native sheet steps aside comes back once, to the same page", () => {
+  // Synthetic text only.
+  releaseCapture("");
+  assert.equal(heldCapture(""), undefined);
+  holdCapture({ into: "", text: "lap chole", date: "2026-12-19" });
+  // Reading does not use it up (a render can run twice); the page releases it after it has taken it.
+  assert.deepEqual(heldCapture(""), {
+    into: "",
+    text: "lap chole",
+    date: "2026-12-19",
+  });
+  assert.deepEqual(heldCapture("")?.text, "lap chole");
+  // A page adding to a case never gets a new-case draft, and its release leaves that draft held.
+  assert.equal(heldCapture("case-1"), undefined);
+  releaseCapture("case-1");
+  assert.equal(heldCapture("")?.text, "lap chole");
+  releaseCapture("");
+  assert.equal(heldCapture(""), undefined);
+  // Nothing worth keeping forgets the held draft; a chosen day alone is kept.
+  holdCapture({ into: "", text: "TKA" });
+  holdCapture({ into: "", text: "   " });
+  assert.equal(heldCapture(""), undefined);
+  holdCapture({ into: "", text: "", date: "2026-12-18" });
+  assert.equal(heldCapture("")?.date, "2026-12-18");
+  releaseCapture("");
+  // The held copy is not the caller's object.
+  const draft = { into: "case-2", text: "add an arterial line" };
+  holdCapture(draft);
+  draft.text = "changed";
+  assert.equal(heldCapture("case-2")?.text, "add an arterial line");
+  releaseCapture("case-2");
+});
+
+test("U2.2 fix (B-15b): Start a case holds its draft before the native sheet steps aside and takes it back on open", () => {
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  // Held only in memory (content/captureHold.ts imports nothing, so it cannot write storage).
+  assert.doesNotMatch(read("content", "captureHold.ts"), /^import /m);
+  assert.match(
+    src,
+    /const \[held\] = useState\(\(\) => heldCapture\(into \?\? ""\)\);\s*useEffect\(\(\) => releaseCapture\(into \?\? ""\), \[into\]\);/,
+  );
+  assert.match(
+    src,
+    /useState\(\s*held\?\.text \?\? \(sample === "1" \? SAMPLE_NOTE : ""\),?\s*\);/,
+  );
+  assert.match(src, /useServiceDay\(held\?\.date\)/);
+  // U2.2b: the same draft (into, text, the kept day), through draftToHold: nothing while a save runs, and the sample flag.
+  assert.match(
+    src,
+    /const holdDraft = \(\) =>\s*holdCapture\(\s*draftToHold\(\{\s*into: into \?\? "",\s*text,\s*date: !into && draftDirty \? date : undefined,\s*(?:\/\/[^\n]*\s*)?sample: sample \?\? held\?\.sample,\s*saving: starting\.current,\s*\}\),\s*\);/,
+  );
+  // Every page of the sheet (Start a case, Suggestions, Case updated) hands it to the editor.
+  assert.equal((src.match(/onLeave=\{holdDraft\}/g) ?? []).length, 3);
+  const day = read("services", "useServiceDay.ts");
+  assert.match(
+    day,
+    /export function useServiceDay\(initial\?: string\) \{\s*const today = useLocalDay\(\);\s*const \[pinned, setPinned\] = useState<string \| undefined>\(initial\);/,
+  );
+  // The editor calls onLeave before it lets the route go, on every way out of the native sheet but Discard and Cancel.
+  const editor = read("features", "CaseEditorSheet.tsx");
+  assert.match(editor, /const letGo = \(\) => \{\s*onLeave\?\.\(\);\s*allowLeave\(\);\s*\};/);
+  assert.equal((editor.match(/onLeave\?\.\(\)/g) ?? []).length, 1);
+});
+
+test("U2.2b (Y-11b): no draft is held while a save runs (Build case, then Crisis, makes one case, not two)", () => {
+  // Synthetic text only.
+  releaseCapture("");
+  holdCapture({ into: "", text: "lap chole", date: "2026-12-19" });
+  assert.equal(heldCapture("")?.text, "lap chole");
+  // The tap on Crisis lands after Build case started: the draft is becoming a case, so the slot is forgotten.
+  holdCapture(
+    draftToHold({ into: "", text: "lap chole", date: "2026-12-19", sample: "1", saving: true }),
+  );
+  assert.equal(heldCapture(""), undefined);
+  assert.deepEqual(
+    draftToHold({ into: "case-3", text: "add an arterial line", saving: true }),
+    { into: "case-3", text: "" },
+  );
+  // No save running: the draft is held as it is.
+  holdCapture(draftToHold({ into: "", text: "lap chole", date: "2026-12-19", saving: false }));
+  assert.equal(heldCapture("")?.text, "lap chole");
+  assert.equal(heldCapture("")?.date, "2026-12-19");
+  releaseCapture("");
+  // The page passes its start() guard, so a save that has begun is seen even before the busy render.
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  const hold = src.slice(src.indexOf("const holdDraft = () =>"), src.indexOf("const isBoard ="));
+  assert.match(hold, /holdCapture\(\s*draftToHold\(\{/);
+  assert.match(hold, /saving: starting\.current,/);
+});
+
+test("U2.2b (S-010): the sample flag survives a held draft, so a sample note is never sent to the case builder", () => {
+  // Synthetic text only (the fixed sample note).
+  releaseCapture("");
+  holdCapture(draftToHold({ into: "", text: SAMPLE_NOTE, sample: "1", saving: false }));
+  const held = heldCapture("");
+  assert.equal(held?.sample, "1");
+  // The route that reopens Start a case has no sample parameter: the held flag still makes it the sample build.
+  const routeSample: string | undefined = undefined;
+  assert.equal(isSampleBuild(routeSample ?? held?.sample, held?.text ?? ""), true);
+  assert.equal(isSampleBuild(held?.sample, SAMPLE_NOTE), true);
+  // A note changed after it came back is the resident's own, and builds as any other.
+  assert.equal(isSampleBuild(held?.sample, `${SAMPLE_NOTE}, difficult airway`), false);
+  releaseCapture("");
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  // capture() reads the route's flag, or the held draft's.
+  assert.match(src, /const demo = isSampleBuild\(sample \?\? held\?\.sample, text\);/);
+  assert.doesNotMatch(src, /isSampleBuild\(sample, text\)/);
+  // holdDraft hands the flag on (a second detour keeps it too).
+  const hold = src.slice(src.indexOf("const holdDraft = () =>"), src.indexOf("const isBoard ="));
+  assert.match(hold, /sample: sample \?\? held\?\.sample,/);
+  // The note itself still comes back as it was, and the welcome card still types the sample in.
+  assert.match(src, /useState\(\s*held\?\.text \?\? \(sample === "1" \? SAMPLE_NOTE : ""\),?\s*\);/);
+});
+
+test("U2.2b: 'Or start from' is the one heading; each set under it has a smaller label directly above its rows", () => {
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  assert.equal((src.match(/<Heading>Or start from<\/Heading>/g) ?? []).length, 1);
+  assert.doesNotMatch(src, /<Heading>One of my checklists<\/Heading>|<Heading>A log template<\/Heading>/);
+  // The label: a header for VoiceOver, the label text role (its size and Dynamic Type cap), muted, not uppercase.
+  assert.match(
+    src,
+    /const sectionLabel = \(title: string\) => \(\s*<Text\s+accessibilityRole="header"\s+\{\.\.\.roleProps\("label"\)\}\s+style=\{\{ \.\.\.textRoles\.label, color: theme\.muted, marginTop: 4 \}\}\s*>\s*\{title\}\s*<\/Text>\s*\);/,
+  );
+  assert.doesNotMatch(src, /textTransform/);
+  const from = src.slice(src.indexOf("<Heading>Or start from</Heading>"));
+  // Each label is followed only by its set's error, then the rows.
+  assert.match(from, /\{sectionLabel\("One of my checklists"\)\}\s*\{fromError\("list:"\)\}\s*<RowGroup>/);
+  assert.match(from, /\{sectionLabel\("A log template"\)\}\s*\{fromError\("template:"\)\}\s*<RowGroup>/);
+  assert.equal((from.match(/<Heading>/g) ?? []).length, 1);
+});
+
+test("U2.2b: More options is a disclosure row in the Suggestions set; Just log it is the only secondary action", () => {
+  const src = read("features", "capture", "CaptureSheet.tsx");
+  // One set: Suggestions (not on a board), More options (not when adding to a case).
+  assert.match(
+    src,
+    /<RowGroup>\s*\{!isBoard \? \(\s*<Row\s+title="Suggestions"[\s\S]{0,200}?\) : null\}\s*\{!into \? \(\s*<Row\s+title="More options"\s+expanded=\{options\}\s+onPress=\{\(\) => setOptions\(!options\)\}\s*\/>\s*\) : null\}\s*\{!into && options \? \(\s*<SheetRow title="Detailed plan review" href="\/paste-plan\?fields=1" \/>\s*\) : null\}\s*\{!into && options && !isBoard \? \(\s*<SheetRow title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}\s*<\/RowGroup>/,
+  );
+  // The old outlined button is gone; the row keeps the visible title, its spoken name (scripts tap it by that name).
+  assert.doesNotMatch(src, /<Button\s+subtle\s+title="More options"/);
+  assert.equal((src.match(/title="More options"/g) ?? []).length, 1);
+  // What it discloses opens in the same set, right under it, as rows (no outlined buttons under a list); dictation
+  // follows the set, still before "Or start from".
+  assert.doesNotMatch(src, /<SheetLink title="Detailed plan review"/);
+  const open = src.indexOf("{!into && options ? dictate : null}");
+  assert.ok(open > src.indexOf("</RowGroup>", src.indexOf('title="More options"')));
+  assert.ok(open > 0 && open < src.indexOf("<Heading>Or start from</Heading>"));
+  // A disclosed row is a Row that leaves through the sheet (useSheetExit), as SheetLink does.
+  const sheet = read("features", "CaseEditorSheet.tsx");
+  assert.match(
+    sheet,
+    /export function SheetRow\(\{ href, title \}: \{ href: Href; title: string \}\) \{\s*const exit = useSheetExit\(\);\s*return <Row title=\{title\} onPress=\{\(\) => exit\(href\)\} \/>;\s*\}/,
+  );
+  // A board keeps its Manage board link above the set.
+  assert.match(src, /\{isBoard \? \([\s\S]{0,160}?<SheetLink title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}/);
+  // Row reports the disclosure: chevron down or up, and its expanded state (components/ui/Row.tsx).
+  const row = read("components", "ui", "Row.tsx");
+  assert.match(row, /expanded === undefined \? "chevron-right" : expanded \? "chevron-up" : "chevron-down"/);
+  assert.match(row, /aria-expanded=\{expanded\}/);
+  // Under the primary only Just log it remains as a subtle (secondary) action.
+  const primary = src.slice(src.indexOf("const primary = "), src.indexOf("if (consent)"));
+  assert.equal((primary.match(/\bsubtle\b/g) ?? []).length, 1);
+  assert.match(primary, /title="Just log it"\s+subtle/);
 });

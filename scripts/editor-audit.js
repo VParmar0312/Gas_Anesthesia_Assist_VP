@@ -77,7 +77,8 @@ async function start(browser) {
 
   await go("/case/new");
   await field.fill("Lap chole");
-  const template = page.getByRole("button", { name: /^Labor epidural ·/ });
+  // U2.2b: the template row's name is its visible title then detail (no separate label, WCAG 2.5.3).
+  const template = page.getByRole("button", { name: /^Labor epidural Vaginal delivery ·/ });
   await template.waitFor();
   // A single handler's disabled state cannot guard a different entry path.
   await submit.evaluate(

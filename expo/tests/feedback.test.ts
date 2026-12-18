@@ -82,5 +82,8 @@ test("S-010: Preferences offers Account only on a build that can sign in (packet
   assert.match(src, /\{account\.available \? \( <> <Heading>Account<\/Heading> <Button subtle title="Account \(optional\): sign in with an email code" onPress=\{\(\) => router\.push\("\/account"\)\} \/> <\/> \) : null\}/);
   // The only other way in (AiAsk) already says sign-in is unavailable instead of linking.
   const ask = readFileSync(join(__dirname, "..", "features", "AiAsk.tsx"), "utf8");
-  assert.ok(ask.indexOf("if (!account.available)") < ask.indexOf('router.push("/account")'));
+  // U2.2 fix, table procedure (program §4.4): was `router.push("/account")`; the link now opens through useSheetExit
+  // (on the native Start a case sheet, on the way out of it). Still guarded: the link comes after the unavailable check.
+  const link = ask.indexOf('exit("/account")');
+  assert.ok(link > 0 && ask.indexOf("if (!account.available)") < link);
 });

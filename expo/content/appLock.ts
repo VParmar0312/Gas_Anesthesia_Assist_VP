@@ -82,3 +82,18 @@ export function coverScreen(
 ) {
   return hidden || (locked && isPrivateRoute(segments));
 }
+
+/**
+ * U2.2 (Y-11b, B-14b): what a native form sheet draws. A native sheet sits above AppLockCover, so it carries its own
+ * cover: "blank" in the background (the app switcher's snapshot shows nothing), "cover" while locked (the unlock card
+ * with the crisis protocols and room tools), "content" otherwise. `covered` is `locked || hidden` on the phone, not
+ * useScreenCover(): that reads the focused route, and once a public route is focused the sheet, still on screen, would
+ * show its draft. The sheet's own page is always private.
+ */
+export function sheetCover(
+  covered: boolean,
+  hidden: boolean,
+): "content" | "blank" | "cover" {
+  if (!covered) return "content";
+  return hidden ? "blank" : "cover";
+}

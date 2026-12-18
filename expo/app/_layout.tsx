@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { navTheme } from "../components/ui/navTheme";
 import { useTheme } from "../components/ui";
 import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
 import { useSiriImport } from "../features/SiriInbox";
 import { useFilingReminder } from "../features/FilingReminder";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
@@ -16,11 +16,27 @@ import * as SplashScreen from "expo-splash-screen";
 import { SafetyNet } from "../features/SafetyNet";
 import { preferencesStore, useStoreSelect } from "../services/data";
 import { holdSplash } from "../services/splash";
+import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
 // U2.5 (S-079): the native splash (dark in dark mode, app.json) stays up until preferences have loaded, so the first
 // frame is drawn in the resident's own appearance; the timer hides it if the read hangs (services/splash.ts).
 SplashScreen.preventAutoHideAsync().catch(() => {});
 const hideSplash = holdSplash(() => SplashScreen.hide());
+/**
+ * U2.2 (Y-11b): on iOS with NATIVE_SHEET, Start a case (/capture) is a native form sheet with a grabber, at full height
+ * so the keyboard leaves room for the form. Fixed at launch: one element, so MotionStack's memo holds. The page covers
+ * itself while locked or in the background (GuardedSheet, B-14b), since a native sheet sits above AppLockCover.
+ */
+const SHEET_SCREENS = nativeSheetOn(Platform.OS, NATIVE_SHEET) ? (
+  <Stack.Screen
+    name="capture"
+    options={{
+      presentation: "formSheet",
+      sheetGrabberVisible: true,
+      sheetAllowedDetents: [1],
+    }}
+  />
+) : null;
 /**
  * U1.4 (S-074): the palette is worked out once here and handed down by context; kit components read it instead of each
  * subscribing to the preferences store. Layout itself calls useTheme, so it renders inside the provider.
@@ -68,7 +84,7 @@ function Layout() {
         >
           {/* U2.5 (S-079): a screen that throws shows the fallback (Crisis, recovery); the lock cover stays outside. */}
           <SafetyNet root>
-            <MotionStack />
+            <MotionStack>{SHEET_SCREENS}</MotionStack>
           </SafetyNet>
         </View>
         <AppLockCover />

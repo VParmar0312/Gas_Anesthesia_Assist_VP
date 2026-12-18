@@ -1,23 +1,56 @@
-import React, { type PropsWithChildren, useState } from "react";
+import React, {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useState,
+} from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { Button, Txt, useGlove, useTheme } from "../components/ui";
+import { type Href, usePreventRemove, useRouter } from "expo-router";
+import { Button, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { metrics, radius, space, typeScale } from "../constants/theme";
-import { editorLayout } from "../content/editorLayout";
-import { GuardedModal } from "./AppLock";
+import { blockSheetDismiss, editorLayout } from "../content/editorLayout";
+import { GuardedModal, GuardedSheet } from "./AppLock";
+
+/**
+ * U2.2 fix (Y-11b): how a page inside the editor opens another page. A page pushed from a presented native sheet opens
+ * under it (react-native-screens 4.31, RNSScreenStack updateContainer), so on the native sheet the editor lets its
+ * route go and dismisses to the page instead; elsewhere (the drawn sheet, any other screen) it is a plain push.
+ */
+const SheetExitContext = createContext<((href: Href) => void) | null>(null);
+
+export function useSheetExit(): (href: Href) => void {
+  const exit = useContext(SheetExitContext);
+  const router = useRouter();
+  return exit ?? ((href: Href) => router.push(href));
+}
+
+/** A subtle link button that opens a page through useSheetExit (inside the native sheet: on the way out of it). */
+export function SheetLink({ href, title }: { href: Href; title: string }) {
+  const exit = useSheetExit();
+  return <Button title={title} subtle onPress={() => exit(href)} />;
+}
+
+/** U2.2b: a list row (title and chevron) that opens a page through useSheetExit, for a RowGroup inside the editor. */
+export function SheetRow({ href, title }: { href: Href; title: string }) {
+  const exit = useSheetExit();
+  return <Row title={title} onPress={() => exit(href)} />;
+}
 
 /** B-15b. A form with two explicit heights. Never dismiss a draft on a
- * backdrop tap. Keep the actual draft with its owner across lock and return. */
+ * backdrop tap. Keep the actual draft with its owner across lock and return.
+ * U2.2 (Y-11b): with `nativeSheet` the route itself is an iOS form sheet (app/_layout.tsx), so this draws the page
+ * only: no backdrop, banner or Expand. A swipe down while `guard` holds is blocked and asks first (`onBlocked`). */
 export function CaseEditorSheet({
   title,
   children,
@@ -27,6 +60,10 @@ export function CaseEditorSheet({
   dirty,
   busy = false,
   closeLabel = "Cancel",
+  nativeSheet = false,
+  guard = dirty,
+  onBlocked,
+  onLeave,
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
@@ -36,6 +73,14 @@ export function CaseEditorSheet({
   busy?: boolean;
   /** S-004: a sheet that holds no draft (a calculator opened from a case) closes with "Close". */
   closeLabel?: string;
+  /** U2.2: the route is a native form sheet (nativeSheetOn in content/shell.ts). */
+  nativeSheet?: boolean;
+  /** U2.2: a swipe down is blocked while this holds; `dirty` unless the owner keeps a draft this sheet does not show. */
+  guard?: boolean;
+  /** U2.2: called when a swipe down was blocked; shows the discard bar unless given. */
+  onBlocked?: () => void;
+  /** U2.2 fix: runs before the native sheet steps aside for another page (Crisis, a link): the owner holds its draft. */
+  onLeave?: () => void;
 }>) {
   const theme = useTheme();
   const glove = useGlove();
@@ -45,6 +90,16 @@ export function CaseEditorSheet({
   const [size, setSize] = useState({ width, height });
   const [expanded, setExpanded] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
+  const allowLeave = usePreventRemove(
+    blockSheetDismiss({ nativeSheet, guard, busy }),
+    () => {
+      Keyboard.dismiss();
+      if (onBlocked) onBlocked();
+      else setConfirm(true);
+    },
+  );
   const { inset, resizable, pinActions, scrollHeader } = editorLayout(
     size.width,
     size.height,
@@ -52,6 +107,20 @@ export function CaseEditorSheet({
     glove,
     expanded,
   );
+  /**
+   * U2.2 fix: from the native sheet, crisis and links leave the sheet. react-native-screens shows a screen pushed after
+   * a presented sheet under that sheet (RNSScreenStack updateContainer), so a push would open the page behind it.
+   * The owner holds its draft first (onLeave; content/captureHold.ts), then the guard is let go, so a dirty draft never
+   * blocks crisis; dismissTo pops the sheet and opens the page. The next open of the sheet gives the draft back.
+   */
+  const letGo = () => {
+    onLeave?.();
+    allowLeave();
+  };
+  const leaveSheet = (href: Href) => {
+    letGo();
+    router.dismissTo(href);
+  };
   const cancel = () => {
     if (busy) return;
     Keyboard.dismiss();
@@ -85,21 +154,58 @@ export function CaseEditorSheet({
           gap: space.xs,
         }}
       >
-        <Button
-          title={confirm ? "Keep editing" : closeLabel}
-          subtle
-          disabled={busy}
-          onPress={cancel}
-        />
+        {nativeSheet ? (
+          // U2.2 fix: inside the native sheet Cancel is a plain bar button (text only, as iOS draws it), so the Crisis
+          // chip is the only filled control in the bar. 44 pt target, the glove target in glove mode.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            aria-disabled={busy}
+            disabled={busy}
+            onPress={cancel}
+            style={({ pressed }) => ({
+              minHeight: glove ? metrics.gloveTarget : 44,
+              minWidth: 44,
+              justifyContent: "center",
+              paddingHorizontal: space.xs,
+              opacity: busy ? 0.5 : pressed ? 0.6 : 1,
+            })}
+          >
+            <Text
+              style={{
+                fontSize: typeScale.body.size,
+                lineHeight: typeScale.body.line,
+                color: theme.accent,
+              }}
+            >
+              {confirm ? "Keep editing" : closeLabel}
+            </Text>
+          </Pressable>
+        ) : (
+          <Button
+            title={confirm ? "Keep editing" : closeLabel}
+            subtle
+            disabled={busy}
+            onPress={cancel}
+          />
+        )}
         {confirm ? (
           <Button
             title="Discard"
             danger
             subtle
             disabled={busy}
-            onPress={onCancel}
+            onPress={
+              nativeSheet
+                ? () => {
+                    // The draft is dropped on purpose: let the route go.
+                    allowLeave();
+                    onCancel();
+                  }
+                : onCancel
+            }
           />
-        ) : resizable ? (
+        ) : resizable && !nativeSheet ? (
           <Button
             title={expanded ? "Shrink" : "Expand"}
             hint="Changes the height of the editor"
@@ -114,6 +220,7 @@ export function CaseEditorSheet({
           onPress={() => {
             Keyboard.dismiss();
             setConfirm(false);
+            if (nativeSheet) return leaveSheet("/(tabs)/or/crisis");
             // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
             router.push("/(tabs)/or/crisis");
           }}
@@ -136,6 +243,88 @@ export function CaseEditorSheet({
         {actions}
       </View>
     ) : null;
+  const measure = (w: number, h: number) =>
+    setSize((prev) =>
+      prev.width === w && prev.height === h ? prev : { width: w, height: h },
+    );
+  if (nativeSheet) {
+    // The keyboard's frame is in window points and the sheet starts below the top of the window. A full-height sheet
+    // (detent 1) ends at the bottom of the window, so its top is the window's height less its own. Layout, unlike a
+    // window measure, is not moved by the sheet's slide-in, which runs while the autofocused field brings the keyboard.
+    const keyboardOffset = sheetHeight ? Math.max(0, height - sheetHeight) : 0;
+    // The footer stays pinned above the keyboard unless the space is too short for the header (B-15b).
+    const pinned = pinActions || !scrollHeader;
+    return (
+      <GuardedSheet onLeave={letGo}>
+        <SheetExitContext.Provider value={leaveSheet}>
+          <SafeAreaView
+            edges={["bottom", "left", "right"]}
+            style={{ flex: 1, backgroundColor: theme.bg }}
+            onLayout={({ nativeEvent: { layout } }) => {
+              const h = Math.round(layout.height);
+              setSheetHeight((prev) => (prev === h ? prev : h));
+            }}
+          >
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
+              keyboardVerticalOffset={keyboardOffset}
+              style={{ flex: 1 }}
+            >
+              <View
+                onAccessibilityEscape={cancel}
+                style={{
+                  flex: 1,
+                  width: "100%",
+                  maxWidth: metrics.contentWidth,
+                  alignSelf: "center",
+                }}
+                onLayout={({ nativeEvent: { layout } }) =>
+                  measure(Math.round(layout.width), Math.round(layout.height))
+                }
+              >
+                {!scrollHeader && !confirm && bar}
+                <ScrollView
+                  style={confirm ? { flexShrink: 1 } : { flex: 1 }}
+                  keyboardDismissMode="interactive"
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ paddingBottom: space.md }}
+                >
+                  {(scrollHeader || confirm) && bar}
+                  <View
+                    pointerEvents={busy || confirm ? "none" : "auto"}
+                    accessibilityElementsHidden={confirm}
+                    importantForAccessibility={
+                      confirm ? "no-hide-descendants" : "auto"
+                    }
+                    style={{
+                      padding: space.lg,
+                      gap: space.md,
+                      display: confirm ? "none" : "flex",
+                    }}
+                  >
+                    <Text
+                      accessibilityRole="header"
+                      style={{
+                        fontSize: typeScale.title2.size,
+                        lineHeight: typeScale.title2.line,
+                        fontWeight: "700",
+                        color: theme.text,
+                      }}
+                    >
+                      {title}
+                    </Text>
+                    {children}
+                  </View>
+                  {!pinned && footer}
+                </ScrollView>
+                {pinned && footer}
+              </View>
+            </KeyboardAvoidingView>
+          </SafeAreaView>
+        </SheetExitContext.Provider>
+      </GuardedSheet>
+    );
+  }
   return (
     <GuardedModal
       transparent

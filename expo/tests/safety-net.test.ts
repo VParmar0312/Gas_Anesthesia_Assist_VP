@@ -36,7 +36,12 @@ test("U2.5: the root layout wraps its stack in the safety net; the lock cover st
   assert.match(layout, /import \{ SafetyNet \} from "\.\.\/features\/SafetyNet";/);
   const body = layout.slice(layout.indexOf("function Layout() {"));
   // The root net is marked `root`: only it can catch a failure of the tab layer itself.
-  assert.match(body, /<SafetyNet root>\s*<MotionStack \/>\s*<\/SafetyNet>\s*<\/View>\s*<AppLockCover \/>/);
+  // U2.2 (Y-11b), table procedure (program §4.4): was `<MotionStack \/>`; the root stack carries the native sheet's
+  // screen options. The lock cover still stays outside the net and the stack.
+  assert.match(
+    body,
+    /<SafetyNet root>\s*<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>\s*<\/SafetyNet>\s*<\/View>\s*<AppLockCover \/>/,
+  );
   // The boundary sits inside the theme (the fallback draws kit components) and inside the covered View.
   assert.ok(body.indexOf("<ThemeProvider") < body.indexOf("<SafetyNet root>"));
   assert.ok(body.indexOf("accessibilityElementsHidden={covered}") < body.indexOf("<SafetyNet root>"));

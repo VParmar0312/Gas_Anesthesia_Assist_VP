@@ -6,7 +6,7 @@
  */
 import React from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
+import { useSheetExit } from "./CaseEditorSheet";
 import { Button, Card, Txt } from "../components/ui";
 import {
   AI_FEATURES,
@@ -19,7 +19,8 @@ import { aiConsentStore, useStore } from "../services/data";
 import { useAccount } from "./useAccount";
 
 export default function AiAsk({ feature }: { feature: AiFeatureId }) {
-  const router = useRouter();
+  // U2.2 fix: on the native Start a case sheet, Account opens on the way out of the sheet, not under it.
+  const exit = useSheetExit();
   const { data: consents, loaded } = useStore(aiConsentStore);
   const account = useAccount();
   const f = AI_FEATURES.find((x) => x.id === feature);
@@ -60,7 +61,7 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
         subtle
         title="Sign in to get suggestions"
         label="Sign in to get suggestions for this case"
-        onPress={() => router.push("/account")}
+        onPress={() => exit("/account")}
       />
     );
   return null;

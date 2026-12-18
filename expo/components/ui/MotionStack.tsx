@@ -12,8 +12,10 @@ import { typeScale } from "../../constants/theme";
  * double header, since the root stack also hosts (tabs), appstore and the nested stacks, which draw their own bars.
  * headerTitle stays "" here: the in-page title leads, and useTitleOnScroll (features/V1Frame.tsx) alone puts it in
  * the bar once scrolled.
+ * U2.2 (Y-11b): `children` carries per-screen options, such as the root's native form sheet for /capture; the root
+ * layout passes one module-level element, so the memo still holds.
  */
-function MotionStack() {
+function MotionStack({ children }: { children?: React.ReactNode }) {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
   return (
@@ -30,10 +32,12 @@ function MotionStack() {
         headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         headerShadowVisible: false,
       }}
-    />
+    >
+      {children}
+    </Stack>
   );
 }
 
-// U1.4 (S-074): it takes no props, so a root re-render (a case saved, a filing state read) does not re-render the stack;
+// U1.4 (S-074): it takes no props but a constant child, so a root re-render (a case saved, a filing state read) does not re-render the stack;
 // a palette or Reduce Motion change still does.
 export default React.memo(MotionStack);

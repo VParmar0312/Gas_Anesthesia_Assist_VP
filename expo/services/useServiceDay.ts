@@ -42,10 +42,11 @@ export function useLocalDay() {
 }
 
 /** Pristine intake follows the clock. Once the resident types or chooses
- * a day, keep the absolute date even if its relative label changes. */
-export function useServiceDay() {
+ * a day, keep the absolute date even if its relative label changes.
+ * U2.2 fix: `initial` is a day already kept (a held Start a case draft). */
+export function useServiceDay(initial?: string) {
   const today = useLocalDay();
-  const [pinned, setPinned] = useState<string>();
+  const [pinned, setPinned] = useState<string | undefined>(initial);
   const { date, when, tomorrow } = serviceDay(today, pinned);
   const retain = () => {
     if (!pinned) setPinned(date);

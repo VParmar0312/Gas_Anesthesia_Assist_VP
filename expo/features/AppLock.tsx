@@ -15,6 +15,7 @@ import { appLockStore, useStore } from "../services/data";
 import {
   coverScreen,
   needsCheck,
+  sheetCover,
   TIMEOUTS,
   type LockSetting,
 } from "../content/appLock";
@@ -144,6 +145,56 @@ export function GuardedModal(props: React.ComponentProps<typeof Modal>) {
   const covered = useScreenCover();
   if (!focused || covered) return null;
   return <Modal {...props} />;
+}
+
+/**
+ * U2.2 (Y-11b, B-14b): a native form sheet (iOS, NATIVE_SHEET) sits above AppLockCover, so it covers itself. In the
+ * background it draws a blank page, so the app switcher shows nothing; while locked it draws the unlock card with the
+ * crisis protocols and room tools, as AppLockCover does. It follows the lock itself, not the focused route: the page is
+ * always private, and a route focused above it must not uncover it.
+ * The buttons dismiss the sheet on the way: react-native-screens shows a pushed screen under a presented sheet, so a
+ * push would open the protocols behind it. `onLeave` first holds the draft (content/captureHold.ts) and lets the route
+ * go (CaseEditorSheet's usePreventRemove), so a dirty draft never blocks crisis and is there when the sheet reopens. AppLockCover, still mounted at the root, asks for Face ID by itself.
+ */
+export function GuardedSheet({
+  children,
+  onLeave,
+}: React.PropsWithChildren<{ onLeave?: () => void }>) {
+  const t = useTheme();
+  const router = useRouter();
+  const { locked, hidden } = useLock();
+  const show = sheetCover(native && (locked || hidden), hidden);
+  const leave = (href: "/(tabs)/or/crisis" | "/(tabs)/or") => {
+    onLeave?.();
+    router.dismissTo(href);
+  };
+  if (show === "blank")
+    return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  if (show === "cover")
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: t.bg,
+          justifyContent: "center",
+          padding: 20,
+        }}
+      >
+        <UnlockCard />
+        {/* S-041 (D-74): a protocol in 2 taps from the locked sheet. */}
+        <Button
+          danger
+          title="Crisis protocols"
+          onPress={() => leave("/(tabs)/or/crisis")}
+        />
+        <Button
+          subtle
+          title="Tools in the room"
+          onPress={() => leave("/(tabs)/or")}
+        />
+      </View>
+    );
+  return <>{children}</>;
 }
 
 export function AppLockCover() {

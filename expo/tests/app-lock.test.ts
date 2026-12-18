@@ -10,6 +10,7 @@ import {
   isPrivateRoute,
   lockedOnReturn,
   needsCheck,
+  sheetCover,
   type LockSetting,
 } from "../content/appLock";
 
@@ -182,4 +183,414 @@ test("B-14b: only the lock-aware host can present a native modal", () => {
     host,
     /function GuardedModal[\s\S]*?useIsFocused\(\)[\s\S]*?useScreenCover\(\)[\s\S]*?if \(!focused \|\| covered\) return null;\s*return <Modal/,
   );
+});
+
+/**
+ * U2.2 (Y-11b, B-14b): a native sheet or page sheet sits above AppLockCover. Every presentation other than a card must
+ * cover itself: a Modal's presentationStyle only inside GuardedModal; a stack screen's `presentation` only for a route
+ * whose page passes `nativeSheet` to CaseEditorSheet (which then renders GuardedSheet) or renders GuardedSheet itself.
+ * `files` maps repository-relative paths (forward slashes, from expo/) to their source.
+ */
+function sheetGuardProblems(files: Map<string, string>): string[] {
+  const problems: string[] = [];
+  const resolve = (from: string, spec: string) => {
+    const parts = from.split("/").slice(0, -1);
+    for (const p of spec.split("/")) {
+      if (p === "..") parts.pop();
+      else if (p !== ".") parts.push(p);
+    }
+    const base = parts.join("/");
+    return [`${base}.tsx`, `${base}/index.tsx`].find((f) => files.has(f));
+  };
+  /** The JSX opening tag that starts at `at`, braces counted so `=>` inside a prop does not end it. */
+  const openingTag = (src: string, at: number) => {
+    let depth = 0;
+    for (let i = at; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === "{") depth++;
+      else if (ch === "}") depth--;
+      else if (ch === ">" && depth === 0) return src.slice(at, i + 1);
+    }
+    return src.slice(at);
+  };
+  const editorGuarded =
+    /if \(nativeSheet\) \{[\s\S]*?return \(\s*<GuardedSheet\b/.test(
+      files.get("features/CaseEditorSheet.tsx") ?? "",
+    );
+  /** The page a route renders covers itself as a native sheet. */
+  const pageGuarded = (route: string): string | null => {
+    let file: string | undefined = route;
+    for (let hop = 0; file && hop < 4; hop++) {
+      const src: string = files.get(file) ?? "";
+      const re = src.match(/export \{ default \} from "([^"]+)"/);
+      if (re) {
+        file = resolve(file, re[1]);
+        continue;
+      }
+      if (/<GuardedSheet\b/.test(src)) return null;
+      const editors = [...src.matchAll(/<CaseEditorSheet\b/g)].map((m) =>
+        openingTag(src, m.index!),
+      );
+      if (!editors.length)
+        return `${file} renders neither GuardedSheet nor CaseEditorSheet`;
+      if (editors.some((tag) => !/\bnativeSheet=/.test(tag)))
+        return `${file}: every CaseEditorSheet on a native sheet needs nativeSheet=`;
+      return editorGuarded
+        ? null
+        : "features/CaseEditorSheet.tsx does not render GuardedSheet when nativeSheet";
+    }
+    return `${route}: page not found`;
+  };
+  for (const [file, src] of files) {
+    if (!file.endsWith(".tsx")) continue;
+    for (const m of src.matchAll(/presentationStyle=/g)) {
+      const before = [
+        ...src.slice(0, m.index).matchAll(/<([A-Z][\w.]*)/g),
+      ].pop();
+      if (before?.[1] !== "GuardedModal")
+        problems.push(`${file}: presentationStyle outside GuardedModal`);
+    }
+    for (const m of src.matchAll(/presentation\s*:\s*["'](?!card)/g)) {
+      const screen = [
+        ...src.slice(0, m.index).matchAll(/<Stack\.Screen\s+name="([^"]+)"/g),
+      ].pop();
+      const inside =
+        screen && !src.slice(screen.index!, m.index).includes("/>");
+      if (!screen || !inside) {
+        problems.push(
+          `${file}: a non-card presentation outside a named Stack.Screen`,
+        );
+        continue;
+      }
+      const route = resolve(file, `./${screen[1]}`);
+      const why = route
+        ? pageGuarded(route)
+        : `${file}: no page for ${screen[1]}`;
+      if (why) problems.push(why);
+    }
+  }
+  return problems;
+}
+
+function sourceFiles(): Map<string, string> {
+  const root = join(__dirname, "..");
+  const files = new Map<string, string>();
+  const visit = (folder: string) => {
+    for (const item of readdirSync(join(root, folder), {
+      withFileTypes: true,
+    })) {
+      const file = `${folder}/${item.name}`;
+      if (item.isDirectory()) visit(file);
+      else if (/\.tsx?$/.test(file))
+        files.set(file, readFileSync(join(root, file), "utf8"));
+    }
+  };
+  for (const name of ["app", "features", "components"]) visit(name);
+  return files;
+}
+
+test("U2.2 (B-14b): every presentation other than a card is lock-aware", () => {
+  const files = sourceFiles();
+  assert.deepEqual(sheetGuardProblems(files), []);
+  // The checker sees the presentations that exist today (a vacuous pass would hide a broken checker).
+  assert.match(
+    files.get("components/ui/InfoSheet.tsx")!,
+    /presentationStyle="pageSheet"/,
+  );
+  assert.match(files.get("app/_layout.tsx")!, /presentation: "formSheet"/);
+});
+
+test("U2.2 (B-14b): the guard checker flags an unguarded sheet, page sheet or stack screen", () => {
+  const editor = "if (nativeSheet) {\n return (\n <GuardedSheet>";
+  const base = (extra: Record<string, string>) =>
+    new Map(
+      Object.entries({ "features/CaseEditorSheet.tsx": editor, ...extra }),
+    );
+  const screen = (name: string) =>
+    `<Stack.Screen name="${name}" options={{ presentation: "formSheet", sheetGrabberVisible: true }} />`;
+  // A native modal with a page-sheet style outside GuardedModal.
+  assert.equal(
+    sheetGuardProblems(
+      base({
+        "features/X.tsx": `<Modal visible presentationStyle="pageSheet">`,
+      }),
+    ).length,
+    1,
+  );
+  assert.deepEqual(
+    sheetGuardProblems(
+      base({
+        "features/X.tsx": `<GuardedModal visible presentationStyle="pageSheet">`,
+      }),
+    ),
+    [],
+  );
+  // A form-sheet route whose page shows a draft without covering itself.
+  assert.equal(
+    sheetGuardProblems(
+      base({
+        "app/_layout.tsx": screen("notes"),
+        "app/notes.tsx":
+          "export default function Notes() { return <View><Txt>synthetic draft</Txt></View>; }",
+      }),
+    ).length,
+    1,
+  );
+  // Through a re-export, a CaseEditorSheet without nativeSheet is flagged; with it, and the editor guarded, it passes.
+  const route = (tags: string) =>
+    base({
+      "app/_layout.tsx": screen("capture"),
+      "app/capture.tsx":
+        'export { default } from "../features/capture/CaptureSheet";',
+      "features/capture/CaptureSheet.tsx": tags,
+    });
+  assert.equal(
+    sheetGuardProblems(
+      route(
+        '<CaseEditorSheet title="A" onCancel={() => go()} nativeSheet={sheet}>',
+      ),
+    ).length,
+    0,
+  );
+  assert.equal(
+    sheetGuardProblems(
+      route(
+        '<CaseEditorSheet title="A" nativeSheet={sheet}></CaseEditorSheet><CaseEditorSheet title="B" onCancel={() => go()}>',
+      ),
+    ).length,
+    1,
+  );
+  // The editor itself must cover its native path.
+  const unguardedEditor = route(
+    '<CaseEditorSheet title="A" nativeSheet={sheet}>',
+  );
+  unguardedEditor.set(
+    "features/CaseEditorSheet.tsx",
+    "if (nativeSheet) {\n return (\n <SafeAreaView>",
+  );
+  assert.equal(sheetGuardProblems(unguardedEditor).length, 1);
+  // A page that renders GuardedSheet itself passes; a non-card presentation in screenOptions does not.
+  assert.deepEqual(
+    sheetGuardProblems(
+      base({
+        "app/_layout.tsx": screen("notes"),
+        "app/notes.tsx": "<GuardedSheet><Txt>x</Txt></GuardedSheet>",
+      }),
+    ),
+    [],
+  );
+  assert.equal(
+    sheetGuardProblems(
+      base({
+        "app/_layout.tsx": `<Stack screenOptions={{ presentation: "modal" }} />`,
+      }),
+    ).length,
+    1,
+  );
+  assert.deepEqual(
+    sheetGuardProblems(
+      base({
+        "app/_layout.tsx": `<Stack.Screen name="x" options={{ presentation: "card" }} />`,
+      }),
+    ),
+    [],
+  );
+});
+
+test("U2.2 (B-14b): GuardedSheet covers a locked sheet with crisis in reach and blanks it in the background", () => {
+  const host = readFileSync(
+    join(__dirname, "..", "features", "AppLock.tsx"),
+    "utf8",
+  );
+  const body = host.slice(
+    host.indexOf("export function GuardedSheet("),
+    host.indexOf("export function AppLockCover("),
+  );
+  assert.ok(body.length > 0);
+  // The sheet's page is always private: it follows the lock, not the focused route. A crisis route opened above it
+  // is public, and useScreenCover() would then uncover the sheet while it is still on screen.
+  assert.doesNotMatch(body, /useScreenCover\(/);
+  assert.match(
+    body,
+    /const \{ locked, hidden \} = useLock\(\);\s*const show = sheetCover\(native && \(locked \|\| hidden\), hidden\);/,
+  );
+  assert.match(
+    body,
+    /if \(show === "blank"\)\s*return <View style=\{\{ flex: 1, backgroundColor: t\.bg \}\} \/>;/,
+  );
+  const cover = body.slice(
+    body.indexOf('if (show === "cover")'),
+    body.indexOf("return <>{children}</>;"),
+  );
+  assert.match(cover, /<UnlockCard \/>/);
+  assert.match(
+    cover,
+    /<Button\s+danger\s+title="Crisis protocols"\s+onPress=\{\(\) => leave\("\/\(tabs\)\/or\/crisis"\)\}/,
+  );
+  assert.match(
+    cover,
+    /title="Tools in the room"\s+onPress=\{\(\) => leave\("\/\(tabs\)\/or"\)\}/,
+  );
+  assert.ok(
+    cover.indexOf("<UnlockCard />") < cover.indexOf("Crisis protocols"),
+  );
+  assert.doesNotMatch(
+    body,
+    /\{children\}[\s\S]*if \(show/,
+    "children render only after both covers",
+  );
+  // AppLockCover keeps asking for Face ID; the sheet does not ask a second time.
+  assert.doesNotMatch(body, /unlock\(/);
+  assert.doesNotMatch(body, /fontSize/);
+});
+
+test("U2.2 fix (rule 12): the locked sheet's buttons let the route go, dismiss the sheet, then open crisis above nothing", () => {
+  const host = readFileSync(
+    join(__dirname, "..", "features", "AppLock.tsx"),
+    "utf8",
+  );
+  const body = host.slice(
+    host.indexOf("export function GuardedSheet("),
+    host.indexOf("export function AppLockCover("),
+  );
+  // A push from inside a presented sheet lands under it (react-native-screens 4.31, RNSScreenStack updateContainer),
+  // and navigate pushes too in this router when the target is not the focused route. dismissTo pops the sheet.
+  assert.doesNotMatch(body, /router\.(push|navigate)\(/);
+  assert.match(
+    body,
+    /export function GuardedSheet\(\{\s*children,\s*onLeave,\s*\}: React\.PropsWithChildren<\{ onLeave\?: \(\) => void \}>\)/,
+  );
+  // The guard goes first, so a dirty draft's usePreventRemove never blocks the way to crisis.
+  assert.match(
+    body,
+    /const leave = \(href: "\/\(tabs\)\/or\/crisis" \| "\/\(tabs\)\/or"\) => \{\s*onLeave\?\.\(\);\s*router\.dismissTo\(href\);\s*\};/,
+  );
+  const editor = readFileSync(
+    join(__dirname, "..", "features", "CaseEditorSheet.tsx"),
+    "utf8",
+  );
+  // The owner holds its draft first (onLeave), then the route is let go (U2.2 fix: Crisis keeps the draft).
+  assert.match(
+    editor,
+    /const letGo = \(\) => \{\s*onLeave\?\.\(\);\s*allowLeave\(\);\s*\};/,
+  );
+  assert.match(editor, /<GuardedSheet onLeave=\{letGo\}>/);
+  // The bar's Crisis button on the sheet leaves the same way; the drawn sheet keeps its push (crisis-chip.test.ts).
+  assert.match(
+    editor,
+    /const leaveSheet = \(href: Href\) => \{\s*letGo\(\);\s*router\.dismissTo\(href\);\s*\};/,
+  );
+  assert.match(
+    editor,
+    /title="Crisis"\s+danger\s+onPress=\{\(\) => \{\s*Keyboard\.dismiss\(\);\s*setConfirm\(false\);\s*if \(nativeSheet\) return leaveSheet\("\/\(tabs\)\/or\/crisis"\);[\s\S]{0,120}router\.push\("\/\(tabs\)\/or\/crisis"\);/,
+  );
+  // Nothing else on the native path pushes or navigates.
+  const sheet = editor.slice(
+    editor.indexOf("if (nativeSheet) {\n"),
+    editor.indexOf("<GuardedModal"),
+  );
+  assert.ok(sheet.length > 0);
+  assert.doesNotMatch(sheet, /router\.(push|navigate)\(/);
+  // Pages inside the sheet open others through useSheetExit: on the native sheet that is leaveSheet (hold, let go,
+  // dismissTo); the push is only the fallback outside a native sheet (the drawn sheet, other screens).
+  assert.match(
+    sheet,
+    /<GuardedSheet onLeave=\{letGo\}>\s*<SheetExitContext\.Provider value=\{leaveSheet\}>/,
+  );
+  assert.match(
+    editor,
+    /export function useSheetExit\(\): \(href: Href\) => void \{\s*const exit = useContext\(SheetExitContext\);\s*const router = useRouter\(\);\s*return exit \?\? \(\(href: Href\) => router\.push\(href\)\);\s*\}/,
+  );
+  assert.match(
+    editor,
+    /export function SheetLink\([^)]*\) \{\s*const exit = useSheetExit\(\);\s*return <Button title=\{title\} subtle onPress=\{\(\) => exit\(href\)\} \/>;/,
+  );
+});
+
+test("U2.2 fix: nothing rendered inside the Start a case sheet pushes or navigates past it", () => {
+  const read = (...p: string[]) =>
+    readFileSync(join(__dirname, "..", ...p), "utf8");
+  // A push from a presented native sheet opens under it, and a dirty draft blocks the swipe down, so such a tap would
+  // seem to do nothing. Every link on the page and its Suggestions page goes through useSheetExit.
+  const capture = read("features", "capture", "CaptureSheet.tsx");
+  assert.doesNotMatch(capture, /router\.(push|navigate)\(/);
+  // U2.2b: the board's own link stays a SheetLink; what More options discloses are SheetRows (rows in the set).
+  assert.match(capture, /<SheetRow\s+title="Detailed plan review"\s+href="\/paste-plan\?fields=1"\s*\/>/);
+  assert.equal(
+    (capture.match(/<SheetLink title="Manage board" href="\/board\?manage=1" \/>/g) ?? [])
+      .length,
+    1,
+  );
+  assert.equal(
+    (capture.match(/<SheetRow title="Manage board" href="\/board\?manage=1" \/>/g) ?? [])
+      .length,
+    1,
+  );
+  // Both kinds leave through useSheetExit, never a push of their own.
+  const sheet = read("features", "CaseEditorSheet.tsx");
+  for (const kind of ["SheetLink", "SheetRow"]) {
+    const body = sheet.slice(sheet.indexOf(`export function ${kind}(`));
+    assert.match(
+      body.slice(0, body.indexOf("\n}\n")),
+      /const exit = useSheetExit\(\);\s*return <(Button|Row) title=\{title\}[^>]*onPress=\{\(\) => exit\(href\)\} \/>;/,
+    );
+  }
+  const ask = read("features", "AiAsk.tsx");
+  assert.doesNotMatch(ask, /router\.(push|navigate)\(|useRouter/);
+  assert.match(ask, /const exit = useSheetExit\(\);/);
+  assert.match(ask, /onPress=\{\(\) => exit\("\/account"\)\}/);
+  // The replaces (a save into the case page, Fill the plan form) replace the sheet's own route and stay.
+  assert.doesNotMatch(capture, /router\.dismissTo\(/);
+});
+
+test("U2.2 (B-14b): sheetCover shows the page in front and unlocked, a cover while locked, a blank page in the background", () => {
+  assert.equal(sheetCover(false, false), "content");
+  assert.equal(sheetCover(true, false), "cover");
+  assert.equal(sheetCover(true, true), "blank");
+  // GuardedSheet passes `locked || hidden`: every lock state the sheet can be in.
+  const sheet = (locked: boolean, hidden: boolean) =>
+    sheetCover(locked || hidden, hidden);
+  assert.equal(sheet(false, false), "content");
+  assert.equal(sheet(true, false), "cover");
+  assert.equal(sheet(false, true), "blank");
+  assert.equal(sheet(true, true), "blank");
+  // Why not useScreenCover(): with a public route focused (the crisis list), the route-based cover is off while locked,
+  // and the sheet, still on screen, would show its draft.
+  assert.equal(coverScreen(["(tabs)", "or", "crisis"], true, false), false);
+  assert.equal(sheet(true, false), "cover");
+});
+
+test("U2.2 (Y-11b): the root stack makes /capture a form sheet only on iOS with NATIVE_SHEET", () => {
+  const layout = readFileSync(
+    join(__dirname, "..", "app", "_layout.tsx"),
+    "utf8",
+  );
+  assert.match(
+    layout,
+    /import \{ NATIVE_SHEET, nativeSheetOn \} from "\.\.\/content\/shell";/,
+  );
+  assert.match(
+    layout,
+    /const SHEET_SCREENS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\) \? \(\s*<Stack\.Screen\s+name="capture"\s+options=\{\{\s*presentation: "formSheet",\s*sheetGrabberVisible: true,\s*sheetAllowedDetents: \[1\],\s*\}\}\s*\/>\s*\) : null;/,
+  );
+  assert.equal(
+    (layout.match(/<Stack\.Screen\b/g) ?? []).length,
+    1,
+    "the only per-screen option at the root",
+  );
+  // Module level, outside the layout, so MotionStack's memo holds.
+  assert.ok(
+    layout.indexOf("const SHEET_SCREENS") <
+      layout.indexOf("export default function RootLayout"),
+  );
+  const stack = readFileSync(
+    join(__dirname, "..", "components", "ui", "MotionStack.tsx"),
+    "utf8",
+  );
+  assert.match(
+    stack,
+    /function MotionStack\(\{ children \}: \{ children\?: React\.ReactNode \}\)/,
+  );
+  assert.match(stack, />\s*\{children\}\s*<\/Stack>/);
+  assert.match(stack, /export default React\.memo\(MotionStack\);/);
 });

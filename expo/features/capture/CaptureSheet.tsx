@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SAMPLE_NOTE, isSampleBuild } from "../../content/welcomeDemo";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
-import { CaseEditorSheet } from "../../features/CaseEditorSheet";
+import { CaseEditorSheet, SheetLink, SheetRow } from "../../features/CaseEditorSheet";
 import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
 import {
   AsyncButton,
@@ -11,6 +11,8 @@ import {
   Field,
   Heading,
   Notice,
+  Row,
+  RowGroup,
   Txt,
 } from "../../components/ui";
 import {
@@ -55,7 +57,17 @@ import { useServiceDay } from "../../services/useServiceDay";
 import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
-import { View } from "react-native";
+import { Platform, Text, View } from "react-native";
+import { textRoles } from "../../constants/theme";
+import { roleProps } from "../../components/ui/Txt";
+import { useTheme } from "../../components/ui/theme";
+import { NATIVE_SHEET, nativeSheetOn } from "../../content/shell";
+import {
+  draftToHold,
+  heldCapture,
+  holdCapture,
+  releaseCapture,
+} from "../../content/captureHold";
 import * as Clipboard from "expo-clipboard";
 import AiAsk from "../AiAsk";
 import {
@@ -125,8 +137,14 @@ export default function CaptureSheet() {
     ].filter(Boolean),
   );
   const { data: prefs } = useStore(attendingPrefsStore);
-  const [text, setText] = useState(sample === "1" ? SAMPLE_NOTE : "");
-  const { today, date, choice, retain } = useServiceDay();
+  const theme = useTheme();
+  // U2.2 fix (B-15b): a draft held when the native sheet stepped aside (Crisis, a link) comes back here, once.
+  const [held] = useState(() => heldCapture(into ?? ""));
+  useEffect(() => releaseCapture(into ?? ""), [into]);
+  const [text, setText] = useState(
+    held?.text ?? (sample === "1" ? SAMPLE_NOTE : ""),
+  );
+  const { today, date, choice, retain } = useServiceDay(held?.date);
 
   const d = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
   // All entry paths share this guard. A second tap can precede even the
@@ -216,6 +234,32 @@ export default function CaptureSheet() {
         : "/(tabs)/plan",
     );
   };
+  // U2.2 fix: the "Or start from" rows are list rows, not filled buttons, so the save button stays the one primary.
+  // A row runs through the same start() guard (a second entry path is a no-op) and, like AsyncButton, says "Saving…"
+  // and shows its error above its set.
+  const [from, setFrom] = useState<{ id: string; error?: string }>();
+  const failedFrom = (id: string) => (e: unknown) => {
+    feel("saveFailed");
+    setFrom({ id, error: e instanceof Error ? e.message : "Action failed" });
+  };
+  const fromError = (set: string) =>
+    from?.error && from.id.startsWith(set) ? (
+      <Notice error appear>
+        {from.error}
+      </Notice>
+    ) : null;
+  const saving = (id: string) =>
+    from?.id === id && !from.error ? "Saving…" : undefined;
+  // U2.2b: "Or start from" is the one heading; each set under it takes a smaller label (a header for VoiceOver).
+  const sectionLabel = (title: string) => (
+    <Text
+      accessibilityRole="header"
+      {...roleProps("label")}
+      style={{ ...textRoles.label, color: theme.muted, marginTop: 4 }}
+    >
+      {title}
+    </Text>
+  );
   // Text start, shared by the field and by My checklists (whose title names the case).
   const fromText = (t: string, id: string) =>
     startFromText(
@@ -245,7 +289,8 @@ export default function CaptureSheet() {
     }
     const now = new Date();
     const id = freshId();
-    const demo = isSampleBuild(sample, text);
+    // U2.2b: a draft given back after Crisis or a link keeps its sample flag (the route that reopens it has none).
+    const demo = isSampleBuild(sample ?? held?.sample, text);
     const { parsed } = r;
     const logNow = action === "log";
     const request = { clean: parsed.clean, parsed, staff };
@@ -346,6 +391,23 @@ export default function CaptureSheet() {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/plan");
   };
+  // U2.2 (Y-11b): on iOS with NATIVE_SHEET this route is a native form sheet (app/_layout.tsx); the web keeps the
+  // drawn sheet and the same page.
+  const sheet = nativeSheetOn(Platform.OS, NATIVE_SHEET);
+  const draftDirty = !!text.trim() || choice.value !== "Tomorrow";
+  // U2.2 fix: before the native sheet steps aside for another page, keep the draft for its next open.
+  // U2.2b: not while a save runs (the draft is becoming a case), and with the sample flag (S-010) carried along.
+  const holdDraft = () =>
+    holdCapture(
+      draftToHold({
+        into: into ?? "",
+        text,
+        date: !into && draftDirty ? date : undefined,
+        // A draft given back once can step aside again: its flag goes with it a second time.
+        sample: sample ?? held?.sample,
+        saving: starting.current,
+      }),
+    );
   const isBoard = (shown?.kind ?? kind) === "board";
   const rowNames =
     isBoard && shown && pending ? rowStaffCandidates(text, staff, shown) : [];
@@ -362,12 +424,50 @@ export default function CaptureSheet() {
       }}
     />
   ) : null;
+  const primary = text.trim() ? (
+    pending ? (
+      <AsyncButton
+        title="Looks right"
+        disabled={busy}
+        action={() => capture(pending)}
+      />
+    ) : (
+      <>
+        <AsyncButton
+          title={
+            into
+              ? "Add to this case"
+              : isBoard
+                ? "Build all"
+                : shown?.kind === "detail" && mode !== "plan"
+                  ? "Start the case"
+                  : "Build case"
+          }
+          disabled={busy || !text.trim()}
+          action={() => capture("build")}
+        />
+        {!into && !isBoard ? (
+          <AsyncButton
+            title="Just log it"
+            subtle
+            disabled={busy || !text.trim()}
+            action={() => capture("log")}
+          />
+        ) : null}
+      </>
+    )
+  ) : null;
   if (consent)
     return (
       <CaseEditorSheet
         title="Suggestions"
         onCancel={() => setConsent(false)}
         dirty={false}
+        nativeSheet={sheet}
+        // The draft lives on the page behind this one: a swipe down returns to it instead of dropping it.
+        guard={sheet && draftDirty}
+        onBlocked={() => setConsent(false)}
+        onLeave={holdDraft}
       >
         <AiAsk feature={input} />
         {featureAllowed ? (
@@ -384,7 +484,13 @@ export default function CaptureSheet() {
     );
   if (added && into)
     return (
-      <CaseEditorSheet title="Case updated" onCancel={cancel} dirty={false}>
+      <CaseEditorSheet
+        title="Case updated"
+        onCancel={cancel}
+        dirty={false}
+        nativeSheet={sheet}
+        onLeave={holdDraft}
+      >
         <Notice>{added}</Notice>
         <Button
           title="Fill the plan form from it"
@@ -403,8 +509,12 @@ export default function CaptureSheet() {
       title="Start a case"
       banner={<CaseDateBanner date={date} />}
       busy={busy}
-      dirty={!!text.trim() || choice.value !== "Tomorrow"}
+      dirty={draftDirty}
       onCancel={cancel}
+      nativeSheet={sheet}
+      onLeave={holdDraft}
+      // On the native sheet the save buttons sit in the pinned footer, above the keyboard.
+      actions={sheet ? primary : undefined}
     >
       {unreadable ? <Notice error>{unreadable}</Notice> : null}
       <Field
@@ -435,18 +545,37 @@ export default function CaptureSheet() {
           : "On-device identifier check"}
       </Txt>
       {isBoard ? (
-        <Button
-          title="Manage board"
-          subtle
-          onPress={() => router.push("/board?manage=1")}
-        />
-      ) : (
-        <Button
-          title={featureAllowed ? "Suggestions allowed" : "Suggestions off"}
-          subtle
-          onPress={() => setConsent(true)}
-        />
-      )}
+        // U2.2 fix: the links open through the sheet (SheetLink): on the native sheet, on the way out of it.
+        <SheetLink title="Manage board" href="/board?manage=1" />
+      ) : null}
+      {/* U2.2b: Suggestions (a row that names the setting and its state) and More options (a disclosure row) share one
+          set, and what More options discloses opens in the same set, right under it, as rows that leave through the
+          sheet (SheetRow). A board keeps its Manage board link above; adding to a case shows Suggestions only. */}
+      {!isBoard || !into ? (
+        <RowGroup>
+          {!isBoard ? (
+            <Row
+              title="Suggestions"
+              value={featureAllowed ? "Allowed" : "Off"}
+              onPress={() => setConsent(true)}
+            />
+          ) : null}
+          {!into ? (
+            <Row
+              title="More options"
+              expanded={options}
+              onPress={() => setOptions(!options)}
+            />
+          ) : null}
+          {!into && options ? (
+            <SheetRow title="Detailed plan review" href="/paste-plan?fields=1" />
+          ) : null}
+          {!into && options && !isBoard ? (
+            <SheetRow title="Manage board" href="/board?manage=1" />
+          ) : null}
+        </RowGroup>
+      ) : null}
+      {!into && options ? dictate : null}
       {!into ? <Choice label="When" {...choice} /> : null}
 
       {shown && text.trim() && !into && !dictation ? (
@@ -542,36 +671,8 @@ export default function CaptureSheet() {
         />
       ) : null}
       {text.trim() ? (
-        pending ? (
-          <AsyncButton
-            title="Looks right"
-            disabled={busy}
-            action={() => capture(pending)}
-          />
-        ) : (
-          <>
-            <AsyncButton
-              title={
-                into
-                  ? "Add to this case"
-                  : isBoard
-                    ? "Build all"
-                    : shown?.kind === "detail" && mode !== "plan"
-                      ? "Start the case"
-                      : "Build case"
-              }
-              disabled={busy || !text.trim()}
-              action={() => capture("build")}
-            />
-            {!into && !isBoard ? (
-              <AsyncButton
-                title="Just log it"
-                subtle
-                disabled={busy || !text.trim()}
-                action={() => capture("log")}
-              />
-            ) : null}
-          </>
+        sheet ? null : (
+          primary
         )
       ) : (
         <Txt muted size={15}>
@@ -580,90 +681,83 @@ export default function CaptureSheet() {
       )}
       {!into ? (
         <>
-          <Button
-            subtle
-            title="More options"
-            expanded={options}
-            onPress={() => setOptions(!options)}
-          />
-          {options ? (
-            <>
-              {dictate}
-              <Button
-                title="Detailed plan review"
-                subtle
-                onPress={() => router.push("/paste-plan?fields=1")}
-              />
-              {!isBoard ? (
-                <Button
-                  title="Manage board"
-                  subtle
-                  onPress={() => router.push("/board?manage=1")}
-                />
-              ) : null}
-            </>
-          ) : null}
           <Heading>Or start from</Heading>
           {lists.length ? (
             <>
-              <Heading>One of my checklists</Heading>
-              {lists.slice(0, 8).map((l) => (
-                <AsyncButton
-                  key={l.id}
-                  title={l.title}
-                  disabled={busy}
-                  action={() =>
-                    start(async () => {
-                      const id = freshId();
-                      const r = fromText(l.title, id);
-                      if (!r)
-                        throw Error(
-                          "This list's title names no case; start from the case name, then add the list on the case.",
-                        );
-                      await keep(addMyChecklist(r.case, l, new Date()).case);
-                    })
-                  }
-                />
-              ))}
+              {sectionLabel("One of my checklists")}
+              {fromError("list:")}
+              <RowGroup>
+                {lists.slice(0, 8).map((l) => (
+                  <Row
+                    key={l.id}
+                    icon="check"
+                    title={l.title}
+                    value={saving(`list:${l.id}`)}
+                    disabled={busy}
+                    onPress={() =>
+                      start(async () => {
+                        setFrom({ id: `list:${l.id}` });
+                        const id = freshId();
+                        const r = fromText(l.title, id);
+                        if (!r)
+                          throw Error(
+                            "This list's title names no case; start from the case name, then add the list on the case.",
+                          );
+                        await keep(addMyChecklist(r.case, l, new Date()).case);
+                      }).catch(failedFrom(`list:${l.id}`))
+                    }
+                  />
+                ))}
+              </RowGroup>
             </>
           ) : null}
-          <Heading>A log template</Heading>
+          {sectionLabel("A log template")}
+          {fromError("template:")}
+          <RowGroup>
+            {templates.map((t) => (
+              <Row
+                key={t.id}
+                icon="plan"
+                title={t.title}
+                detail={t.detail}
+                // U2.2b: no separate spoken name. The name is the visible title then detail, so it holds the words on
+                // screen in order (axe label-content-name-mismatch, WCAG 2.5.3); editor-audit.js finds it by them.
+                value={saving(`template:${t.id}`)}
+                disabled={busy}
+                onPress={() =>
+                  start(async () => {
+                    setFrom({ id: `template:${t.id}` });
+                    const draft = {
+                      ...draftFromTemplate(t, { ...d, today: date }),
+                      caseId: uniqueCaseId(
+                        new Set([
+                          ...cases.map((c) => c.caseId),
+                          ...workspace.map((w) => w.draft.caseId),
+                          ...board.map((p) => p.draft.caseId),
+                        ]),
+                      ),
+                    };
+                    await keep(
+                      startFromTemplate(
+                        draft,
+                        `${t.title} · ${t.detail}`,
+                        freshId(),
+                        new Date(),
+                        checklistFor,
+                        setupName,
+                        matchSetups,
+                      ),
+                    );
+                  }).catch(failedFrom(`template:${t.id}`))
+                }
+              />
+            ))}
+          </RowGroup>
+          {/* U2.2b: the set's note sits under it, as a list footer, so its label stays directly above the rows. */}
           <Txt muted size={13}>
             Fills the ACGME fields the template holds; check them before
             logging.
           </Txt>
-          {templates.map((t) => (
-            <AsyncButton
-              key={t.id}
-              title={`${t.title} · ${t.detail}`}
-              disabled={busy}
-              action={() =>
-                start(async () => {
-                  const draft = {
-                    ...draftFromTemplate(t, { ...d, today: date }),
-                    caseId: uniqueCaseId(
-                      new Set([
-                        ...cases.map((c) => c.caseId),
-                        ...workspace.map((w) => w.draft.caseId),
-                        ...board.map((p) => p.draft.caseId),
-                      ]),
-                    ),
-                  };
-                  await keep(
-                    startFromTemplate(
-                      draft,
-                      `${t.title} · ${t.detail}`,
-                      freshId(),
-                      new Date(),
-                      checklistFor,
-                      setupName,
-                      matchSetups,
-                    ),
-                  );
-                })
-              }
-            />
-          ))}
         </>
       ) : null}
     </CaseEditorSheet>

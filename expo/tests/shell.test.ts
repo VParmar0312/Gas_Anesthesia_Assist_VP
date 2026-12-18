@@ -4,7 +4,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chooseShell, GLOVE_TAB_BAR_NOTICE, NATIVE_SHELL, nativeShellPossible } from "../content/shell";
+import {
+  chooseShell,
+  GLOVE_TAB_BAR_NOTICE,
+  NATIVE_SHEET,
+  NATIVE_SHELL,
+  nativeSheetOn,
+  nativeShellPossible,
+} from "../content/shell";
 import { typeScale } from "../constants/theme";
 
 const root = join(__dirname, "..");
@@ -143,4 +150,22 @@ test("U1.8: the pinned footer clears the home indicator only outside the JavaScr
   assert.match(kit, /paddingBottom: inJsTabs \? 8 : Math\.max\(8, insets\.bottom\),/);
   // The stack's bar draws under the status bar, so the page keeps only the side insets.
   assert.match(kit, /edges=\{\["left", "right"\]\}/);
+});
+
+test("U2.2 (Y-11b): the native form sheet ships off until its simulator check passes", () => {
+  // The lead turns it on in its own commit, with a table row for this pin, once the simulator close test passes.
+  assert.equal(NATIVE_SHEET, false);
+  // Annotated `: boolean`, so tsc checks the sheet branch while the switch is off.
+  assert.match(read("content", "shell.ts"), /export const NATIVE_SHEET: boolean = (true|false);/);
+});
+
+test("U2.2 (Y-11b): the native sheet is used only on iOS with the switch on; the web and Android keep the drawn sheet", () => {
+  assert.equal(nativeSheetOn("ios", true), true);
+  assert.equal(nativeSheetOn("ios", false), false);
+  for (const os of ["web", "android", "macos", ""]) {
+    assert.equal(nativeSheetOn(os, true), false, os);
+    assert.equal(nativeSheetOn(os, false), false, os);
+  }
+  // The automated gate runs on the web export, which must see the drawn sheet whatever the switch says.
+  assert.equal(nativeSheetOn("web", NATIVE_SHEET), false);
 });

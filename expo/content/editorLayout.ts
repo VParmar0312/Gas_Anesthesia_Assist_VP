@@ -21,3 +21,19 @@ export function editorLayout(
     scrollHeader: height < 240 || (largeType && height < 420),
   };
 }
+
+/**
+ * U2.2 (Y-11b): a native sheet can be swiped down. Block that, and ask first, only on the native sheet, while the
+ * draft is worth keeping and no save is running (a save replaces the route itself, which must not be blocked).
+ */
+export function blockSheetDismiss({
+  nativeSheet,
+  guard,
+  busy,
+}: {
+  nativeSheet: boolean;
+  guard: boolean;
+  busy: boolean;
+}): boolean {
+  return nativeSheet && guard && !busy;
+}

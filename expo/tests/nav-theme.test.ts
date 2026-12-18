@@ -26,5 +26,7 @@ test("navigation theme uses Gas's palette in both schemes", () => {
 
 test("the root layout gives every navigator that theme", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "app", "_layout.tsx"), "utf8");
-  assert.match(src, /<ThemeProvider value=\{theme\}>[\s\S]*<MotionStack \/>[\s\S]*<\/ThemeProvider>/);
+  // U2.2 (Y-11b), table procedure (program §4.4): was `<MotionStack \/>`; the root stack now carries the native sheet's
+  // screen options as its child. The theme still wraps the root stack.
+  assert.match(src, /<ThemeProvider value=\{theme\}>[\s\S]*<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>[\s\S]*<\/ThemeProvider>/);
 });

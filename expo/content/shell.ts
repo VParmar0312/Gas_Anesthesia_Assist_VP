@@ -8,6 +8,19 @@
 /** The build switch for the native shell. Off: every platform draws the JavaScript tabs, as before U1.8. */
 export const NATIVE_SHELL: boolean = true; // set true in the commit whose simulator check passed (Y-11, UltraCode)
 
+/**
+ * U2.2 (Y-11b): the build switch for the native sheet. On iOS with it on, /capture (Start a case) opens as a native
+ * form sheet with a grabber instead of a card with its own drawn sheet; the web and Android keep the drawn sheet.
+ * Unlike the shell, classicShell does not reach it: the root stack fixes the presentation when it mounts, and the
+ * tester flags load later.
+ */
+export const NATIVE_SHEET: boolean = false;
+
+/** The native form sheet is used: iOS and the build switch on. */
+export function nativeSheetOn(os: string, nativeSheet: boolean): boolean {
+  return os === "ios" && nativeSheet;
+}
+
 export type Shell = "native" | "javascript";
 
 export type ShellInputs = {
