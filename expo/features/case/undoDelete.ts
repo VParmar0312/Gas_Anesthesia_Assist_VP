@@ -9,7 +9,10 @@
  * - Undo during the window keeps the case. Undo while Gas is locked does nothing (the toast is under the lock cover).
  * - Delete pressed while Gas is locked does nothing.
  * - Gas going to the background during the window cancels the delete: the case stays, so nothing is lost unseen.
+ * - S-139: a write the phone refuses brings the case back and tells the `onFailed` listeners why, after the case is
+ *   back, so the page can say it was not deleted.
  */
+import { NOT_SAVED } from "../../services/store";
 
 export const UNDO_DELETE_MS = 6000;
 export const DELETED_MESSAGE = "Case deleted.";
@@ -31,6 +34,12 @@ type Entry = {
   off: () => void;
 };
 
+/** S-139: the sentence for a refused delete, the same words the store keeps as its writeError (services/store.ts). */
+export const refusedText = (e: unknown) =>
+  e instanceof Error ? e.message : NOT_SAVED;
+
+type FailedListener = (id: string, error: unknown) => void;
+
 export function createUndoDelete({
   setTimer,
   locked,
@@ -39,6 +48,7 @@ export function createUndoDelete({
 }: UndoDeleteDeps) {
   const pending = new Map<string, Entry>();
   const listeners = new Set<() => void>();
+  const failedListeners = new Set<FailedListener>();
   let version = 0;
   const notify = () => {
     version++;
@@ -81,13 +91,22 @@ export function createUndoDelete({
         entry.state = "committing";
         stopWatching(entry);
         notify();
-        // The page keeps showing the toast until the write is done; a refused write brings the case back.
+        // The page keeps showing the toast until the write is done; a refused write brings the case back, and only
+        // then are the failure listeners told (S-139), so the message lands on a page that shows the case again.
+        const result: { refused: boolean; error?: unknown } = {
+          refused: false,
+        };
         void Promise.resolve()
           .then(commit)
-          .catch(() => undefined)
+          .catch((error: unknown) => {
+            result.refused = true;
+            result.error = error;
+          })
           .finally(() => {
             if (pending.get(id) === entry) pending.delete(id);
             notify();
+            if (result.refused)
+              failedListeners.forEach((l) => l(id, result.error));
           });
       }, ms);
       notify();
@@ -110,6 +129,16 @@ export function createUndoDelete({
     },
     /** Changes whenever the pending set changes (for useSyncExternalStore). */
     snapshot: () => version,
+    /**
+     * S-139: told when a delete's write was refused, after the case is shown again. `refusedText(error)` is the
+     * sentence to show. Returns the unsubscribe.
+     */
+    onFailed(listener: FailedListener): () => void {
+      failedListeners.add(listener);
+      return () => {
+        failedListeners.delete(listener);
+      };
+    },
   };
 }
 

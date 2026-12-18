@@ -51,7 +51,9 @@ export default function CaseScreen() {
         key={c.id}
         initialStage={stage === "room" ? "room" : "prep"}
         c={c}
-        onDeleted={() => router.back()}
+        onDeleted={() =>
+          router.canGoBack() ? router.back() : router.replace("/")
+        }
         logNow={log === "1"}
       />
     </Screen>

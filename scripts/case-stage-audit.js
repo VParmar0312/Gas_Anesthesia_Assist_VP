@@ -217,6 +217,68 @@ async function audit(browser, scheme) {
   assert.equal(new URL(page.url()).pathname, "/or/crisis", "or/crisis stays");
   await text("Crisis scenarios").waitFor();
   console.log(scheme, "Crisis during the window: still on /or/crisis");
+  // S-139: a case page loaded straight at /case/{id} is alone in its stack, so there is nothing to go back to. Once the
+  // delete is written the page opens the start (Today) instead of staying on "This case is no longer saved."
+  await go("/case/new");
+  await page.getByLabel("Note or board").fill("Lap chole");
+  await tap("Start the case");
+  await page.waitForURL(/case\/case-/);
+  const alone = new URL(page.url()).pathname;
+  await go(alone);
+  await button("Case done · log it").waitFor();
+  await tap("History and delete");
+  await tap("Delete this case");
+  await text("Case deleted.").waitFor();
+  await written();
+  // The start route ("/") redirects to the start tab, so wait for where it settles.
+  await page.waitForURL((u) => !/\/case\//.test(u.pathname) && u.pathname !== "/", {
+    timeout: 10000,
+  });
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/today",
+    "a case opened by its address lands on Today after the delete",
+  );
+  console.log(
+    scheme,
+    "delete on /case/{id} opened by address: lands on",
+    new URL(page.url()).pathname,
+  );
+  // S-139: a delete the phone refuses to write. Storage refuses every write from inside the Undo window on; the case
+  // comes back with the plain sentence above the footer, and it is still saved. (The haptic is silent on the web.)
+  await go("/case/new");
+  await page.getByLabel("Note or board").fill("Lap chole");
+  await tap("Start the case");
+  await page.waitForURL(/case\/case-/);
+  await button("Case done · log it").waitFor();
+  await tap("History and delete");
+  await tap("Delete this case");
+  await text("Case deleted.").waitFor();
+  await page.evaluate(() => {
+    window.__gasSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      throw new DOMException("synthetic full disk", "QuotaExceededError");
+    };
+  });
+  await page
+    .getByText(/^This phone did not save the change\./)
+    .filter({ visible: true })
+    .first()
+    .waitFor({ timeout: 15000 });
+  await button("Case done · log it").waitFor();
+  assert.equal(await text("Case deleted.").count(), 0);
+  assert.equal((await cases()).length, 1, "the refused delete kept the case");
+  await inspect("delete-refused");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = window.__gasSetItem;
+    delete window.__gasSetItem;
+  });
+  console.log(scheme, "refused delete: the case is back with the sentence");
+  // With storage working again the same delete goes through, which leaves the list empty for the batch below.
+  await tap("History and delete");
+  await tap("Delete this case");
+  await text("Case deleted.").waitFor();
+  await written();
   // A fresh route sweep never sees this control until the first-run cards are gone.
   for (const item of ["Lap chole", "TKA"]) {
     await go("/case/new");

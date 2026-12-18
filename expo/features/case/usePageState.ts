@@ -1,7 +1,7 @@
 /** U2.7: the case page's short-lived state, kept out of CasePage.tsx (400-line limit, U2.1). */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useIsFocused, useNavigation } from "expo-router";
-import { createLeaveGuard, type UndoDelete } from "./undoDelete";
+import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 
 /** How long a short message after an action stays above the footer. */
 export const FEEDBACK_MS = 6000;
@@ -32,23 +32,34 @@ export function useFeedback() {
  * outlives the page. The commit asks `mayGoBack` before the store write: whether this page stayed the focused screen
  * for the whole window and still is (createLeaveGuard). The write itself unmounts this page (the route shows its
  * "not found" branch), which marks it left, so the answer must come first. After the write, `deleted` runs the page's
- * onDeleted (router.back() on /case/[id]) only if the route is still the focused screen: a crisis list pushed over it
- * during the window or the write stays where it is.
+ * onDeleted (on /case/[id]: back, or Today when the page was opened by its address and has nothing behind it) only if
+ * the route is still the focused screen: a crisis list pushed over it during the window or the write stays where it
+ * is. S-139: a write the phone refused brings the case back; `onFailed` then gets the sentence to show, on the page
+ * that shows this case.
  */
 export function usePendingDelete(
   deletes: UndoDelete,
   id: string,
   onDeleted?: () => void,
+  onFailed?: (message: string) => void,
 ) {
   useSyncExternalStore(deletes.subscribe, deletes.snapshot, deletes.snapshot);
   const focused = useIsFocused();
   const navigation = useNavigation();
   const [guard] = useState(createLeaveGuard);
   const deleting = deletes.isPending(id);
-  const latest = useRef({ id, onDeleted, focused });
+  const latest = useRef({ id, onDeleted, onFailed, focused });
   useEffect(() => {
-    latest.current = { id, onDeleted, focused };
+    latest.current = { id, onDeleted, onFailed, focused };
   });
+  useEffect(
+    () =>
+      deletes.onFailed((failedId, e) => {
+        if (failedId === latest.current.id)
+          latest.current.onFailed?.(refusedText(e));
+      }),
+    [deletes],
+  );
   // Blur while the delete is pending, Undo window or write, marks the page left; nothing pending starts it afresh.
   useEffect(() => {
     if (!deleting) guard.reset();

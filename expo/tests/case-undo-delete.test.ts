@@ -6,8 +6,10 @@ import {
   createLeaveGuard,
   createUndoDelete,
   DELETED_MESSAGE,
+  refusedText,
   UNDO_DELETE_MS,
 } from "../features/case/undoDelete";
+import { NOT_SAVED, Store } from "../services/store";
 import { fileText, source } from "./helpers/source";
 
 function rig() {
@@ -236,7 +238,11 @@ test("U2.7: the case page wires the leave guard to focus, blur and unmount throu
   assert.match(hook, /\(\) => \(\) => guard\.leave\(deletes\.isPending\(latest\.current\.id\)\)/, "unmount, window or write");
   assert.match(hook, /guard\.mayNavigate\(latest\.current\.focused && navigation\.isFocused\(\)\)/);
   assert.doesNotMatch(hook, /isWaiting/, "the write phase counts as well as the window");
-  assert.match(fileText("app/case/[id].tsx"), /onDeleted=\{\(\) => router\.back\(\)\}/);
+  // S-139: back when there is a screen behind the page; a page opened by its address has none and opens the start.
+  assert.match(
+    fileText("app/case/[id].tsx"),
+    /onDeleted=\{\(\) =>\s*router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\s*\}/,
+  );
 });
 
 // U2.7b: the store write itself re-renders /case/[id] without the case, which unmounts CasePage; its cleanup marks
@@ -336,4 +342,100 @@ test("U2.7b: CaseHistory asks mayGoBack before the store write and goes back onl
     fileText("features/case/CasePage.tsx"),
     /onDeleted=\{deleted\}\s*mayGoBack=\{mayGoBack\}/,
   );
+});
+
+// S-139: a delete whose write the phone refuses used to come back without a word (the catch swallowed the error). The
+// real Store over a key-value store that refuses setItem stands in for a full disk.
+test("S-139: a refused delete write brings the case back, then says why and plays the haptic once", async () => {
+  type Row = { id: string };
+  const valid = (v: unknown): v is Row[] => Array.isArray(v);
+  const data = new Map<string, string>();
+  let refuse = false;
+  const store = new Store<Row[]>(
+    {
+      async getItem(k) {
+        return data.get(k) ?? null;
+      },
+      async setItem(k, v) {
+        if (refuse) throw new Error("QuotaExceededError");
+        data.set(k, v);
+      },
+    },
+    "cases",
+    [],
+    valid,
+  );
+  await store.update(() => [{ id: "case-a" }, { id: "case-b" }]);
+  const r = rig();
+  const commit = (id: string) => async () => {
+    await store.update((v) => v.filter((x) => x.id !== id));
+  };
+  // What the case page does (usePendingDelete): the sentence, only for its own case.
+  const said: { id: string; text: string; pendingThen: boolean; shownThen: boolean }[] = [];
+  let renders = 0;
+  r.u.subscribe(() => renders++);
+  const offPage = r.u.onFailed((id, e) =>
+    said.push({
+      id,
+      text: refusedText(e),
+      pendingThen: r.u.isPending(id),
+      shownThen: renders >= 3,
+    }),
+  );
+  // What CaseHistory does at module level: the saveFailed haptic.
+  let haptic = 0;
+  r.u.onFailed(() => haptic++);
+
+  refuse = true;
+  assert.equal(r.u.start("case-a", commit("case-a")), true);
+  await r.fire();
+  assert.deepEqual(store.snapshot().data, [{ id: "case-a" }, { id: "case-b" }], "the case is still saved");
+  assert.equal(store.snapshot().writeError, NOT_SAVED);
+  assert.equal(r.u.isPending("case-a"), false, "and shown again");
+  assert.equal(said.length, 1);
+  assert.equal(said[0].id, "case-a");
+  assert.equal(said[0].text, NOT_SAVED, "the store's plain sentence, not the device's error name");
+  assert.equal(said[0].pendingThen, false, "the case is back before the message");
+  assert.equal(said[0].shownThen, true, "the page was told to re-render before the message");
+  assert.equal(haptic, 1, "saveFailed plays exactly once");
+
+  // A write that goes through tells nobody.
+  refuse = false;
+  assert.equal(r.u.start("case-a", commit("case-a")), true);
+  await r.fire();
+  assert.deepEqual(store.snapshot().data, [{ id: "case-b" }]);
+  assert.equal(said.length, 1);
+  assert.equal(haptic, 1);
+
+  // A listener that was taken off (the page unmounted) hears nothing; the haptic still plays.
+  offPage();
+  refuse = true;
+  assert.equal(r.u.start("case-b", commit("case-b")), true);
+  await r.fire();
+  assert.equal(said.length, 1);
+  assert.equal(haptic, 2);
+  assert.deepEqual(store.snapshot().data, [{ id: "case-b" }]);
+
+  // Something thrown that is not an Error still reads as the plain sentence.
+  assert.equal(refusedText("disk full"), NOT_SAVED);
+  assert.equal(refusedText(new Error("Invalid data; nothing was saved.")), "Invalid data; nothing was saved.");
+});
+
+test("S-139: the case page shows the sentence for its own case, and the haptic is wired once at module level", () => {
+  const history = fileText("features/case/CaseHistory.tsx");
+  assert.match(history, /import \{ feel \} from "\.\.\/\.\.\/services\/haptics";/);
+  assert.equal(history.split('caseDeletes.onFailed(() => feel("saveFailed"));').length - 1, 1);
+  // Module level (column 0), not inside the component, so two mounted pages do not play it twice.
+  assert.match(history, /\n\}\);\n(?:\/\/[^\n]*\n)*caseDeletes\.onFailed\(\(\) => feel\("saveFailed"\)\);\n/);
+  const hook = fileText("features/case/usePageState.ts");
+  assert.match(
+    hook,
+    /deletes\.onFailed\(\(failedId, e\) => \{\s*if \(failedId === latest\.current\.id\)\s*latest\.current\.onFailed\?\.\(refusedText\(e\)\);\s*\}\),\s*\[deletes\],/,
+  );
+  assert.match(
+    fileText("features/case/CasePage.tsx"),
+    /usePendingDelete\(\s*caseDeletes,\s*c\.id,\s*onDeleted,\s*say,\s*\);/,
+  );
+  // The commit still throws on a refused write: no catch around the one store write, so nothing navigates.
+  assert.doesNotMatch(history.slice(history.indexOf("caseDeletes.start(c.id")), /\btry\b|\.catch\(/);
 });

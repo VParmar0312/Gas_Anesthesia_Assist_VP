@@ -112,6 +112,7 @@ export function CasePage({
     caseDeletes,
     c.id,
     onDeleted,
+    say,
   );
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
   const { data: settings } = useStore(preferencesStore);

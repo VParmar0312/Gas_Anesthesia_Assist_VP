@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { Button, Heading, Txt } from "../../components/ui";
 import { undoable, undoEvent, type GasCase } from "../../content/caseWorkspace";
 import { workspaceStore } from "../../services/data";
+import { feel } from "../../services/haptics";
 import { lockedNow } from "../AppLock";
 import { unsavedNotes } from "./CaseNotes";
 import { friendlyTime } from "./caseStatus";
@@ -26,6 +27,9 @@ export const caseDeletes = createUndoDelete({
     return () => sub.remove();
   },
 });
+// S-139: a delete the phone refused plays the "not saved" haptic once, wherever the case is showing (the OR tab and
+// /case/[id] can both show it); the page that shows the case says why (usePendingDelete).
+caseDeletes.onFailed(() => feel("saveFailed"));
 
 /**
  * U2.1 (S-076): the case page's "History and delete" fold: what was added, each undoable step, and Delete this case.
