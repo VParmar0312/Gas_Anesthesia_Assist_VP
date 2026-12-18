@@ -18,6 +18,49 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## UltraCode session 2 • 18 December 2026 UTC
+
+Session 2 did not reach the pause: U2.2 (Capture as a native sheet), U2.3 (colour meaning) and U2.8 (drug and library
+page) are still being rebuilt after review. The pause (build A and the ten-minute phone look) comes after them. The
+running log is `ops/audits/ultracode-s1-needs-owner.md`.
+
+**Asked at the pause (program §2; answer any time; each default holds until you say otherwise).**
+- Native modules: `expo-keep-awake` declared (already in the binary; used on crisis and in-room pages): default yes.
+  `expo-store-review` (U7.7): default no. `expo-quick-actions` (U7.6): default no. `expo-widgets` (optional track):
+  default 2.1 (memo `ops/design/WIDGETS.md`).
+- The recap memo `ops/design/RECAP.md`: U7.5 builds it only if you approve; default not built.
+- GAS2-PROD-2 (above, in session 1's section): who sets up gas-prod; it must be done before session 9.
+- GAS2-L17-1 (session 1's section): the listing's filing wording before a live filing exists.
+- D-73: may a consenting resident try the read-only half of the filing walkthrough on build 1? Default: D-73 stands
+  (after the final test build), and a field-map fix then needs a follow-up session.
+- May a CA-year chip set a 1 July residency start? Default yes, editable.
+- The standing defaults of GAS2-31, GAS2-S007-1, GAS2-S030-1, GAS2-Y05B-1, GAS2-D91-1 and GAS2-K31-1 stay unless you
+  change them.
+
+**GAS2-S2-1: where Preferences lives on Today (U2.6b, S-006).** Where: Today, top right and the foot of the page.
+The program says Today's duplicate Preferences entry goes and the one that stays keeps the title "Preferences, backups
+& about", which is the foot link, so Today has no header gear now (Plan, OR, Log and Library keep theirs). S-049 came
+from your feedback that settings were hard to find with only that link, and on the small phone it is below the fold.
+Choices: (a) as built; (b) keep the gear on Today too (one more control on the first screen). Default (a).
+
+**GAS2-S2-2: Today's first-screen budget (U2.6b, S-006).** Target 9 controls and 40 words with no case ready (10 with
+the filing strip); measured 12 controls and 62 words (12 / 63 with the strip, 13 / 58 for a learner) at 375x667. Most
+words are the next case's two-line "Next:" clinical line, which is never clipped. Choices: (a) accept these numbers
+as Today's budget; (b) a later unit makes Pace and This week display-only or moves them below the fold; (c) shorten
+the hero. Default: the miss is recorded and S-006 stays in progress.
+
+**GAS2-S2-3: the colour of three warnings (U2.3, S-077; D-60).** (1) The ACGME read-back mismatch card: default rose
+(amber would look like the "set" state). (2) A drug page's standing warning (for example propofol's apnea line): the
+U2.3 rebuild makes it the amber notice with the caution icon, because D-60 keeps red for crisis and destructive
+actions; say if you want it rose. (3) A slider's typed-value error: default rose. Choices for each: rose or amber with
+the caution icon.
+
+**GAS2-S2-4: rebuilding a unit after a failed review (extends GAS2-S1-1).** Under program §4.5 a unit whose review
+fails after its fix is not applied. This session rebuilt such units from their last patch with only the reviewer's
+fixes, then reviewed them fresh: U1.6c, U2.6b, U2.7b (applied) and U2.2b, U2.3b (in progress). Each rebuild found and
+fixed a real problem (a weight threshold shown larger than the dose, a delete that no longer went back, a duplicate
+case on a Crisis detour). Choices: (a) keep doing this; (b) leave such units for you. Default (a).
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
