@@ -15,7 +15,7 @@ import {
   Accordion,
   Button,
 } from "../../../components/ui";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { prefsBackTarget } from "../../../content/routes";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -56,7 +56,9 @@ function backTo(
   router: ReturnType<typeof useRouter>,
 ): (() => void) | undefined {
   const root = prefsBackTarget(from);
-  return root ? () => router.navigate(root) : undefined;
+  // UltraCode 0.9: with typed routes (written by Metro) a plain string is not an Href; prefsBackTarget only returns a
+  // tab path it has checked against TAB_ROOTS.
+  return root ? () => router.navigate(root as Href) : undefined;
 }
 
 function SettingsForm() {

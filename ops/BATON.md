@@ -13,9 +13,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, Step 0.7) |
+| Updated | 2026-12-18 UTC (session 1, Step 0.9 done) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | the Step 0.7 finish-line map commit after ec50768 |
+| Last pushed commit | the Step 0.9 typed-routes commit after f1a508b |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules in AGENTS.md Part 2 (only copy, D-94); scripts/try-lines.js calibration 3, 4, 4, 4 |
 | Row in hand | S-070 (UltraCode session 1: preflight, baselines, gate log), Step 0 |
