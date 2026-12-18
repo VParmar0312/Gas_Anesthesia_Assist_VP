@@ -8,21 +8,10 @@ session, or a different model, needs to continue with no chat history. Structure
 
 ## 1. Prompt to paste into the next session
 
-**Run 145: one milestone per session is the recommended way to work (`ops/guides/SESSION-WORKFLOW.md`, with a ready prompt for Y-05b).** The full prompt is `ops/NEXT-SESSION-PROMPT.md` (any tool: Claude Code, Codex, Gemini CLI). After a model switch mid-run, use the pick-up prompt in `ops/guides/MULTI-MODEL.md` instead. Short version:
-
-```text
-You are continuing Gas 2.0 ("Gas: Anesthesia Companion"), an Expo / React Native anesthesia app on the App Store,
-being overhauled around effortless ACGME case logging. Repos: VParmar0312/Gas_Anesthesia_Assist_VP (app in expo/)
-Read ops/BATON.md first. Review from the last reviewed commit in BATON through HEAD. Start from `main` (D-33) unless HANDOFF §2 names a newer branch. Commit per unit of work, push often, no
-pull request unless I ask. Read AGENTS.md, ops/HANDOFF.md, ops/LEDGER.md, ops/DECISIONS.md (through D-60, never re-ask)
-and ops/OWNER-REVIEW.md. Run the starting checks in HANDOFF §3, print `python3 scripts/ledger.py summary`, and work
-rows in the build order of ops/PLAN.md §5 (Phase S packets first, D-59). Every new idea, finding or piece of my feedback becomes a ledger row
-(D-19). Before you stop: run the checks, update the ledger, this handoff and OWNER-REVIEW, push, and tell me the next row. Use the installed Claude Code plugins where a row
-matches them (NEXT-SESSION-PROMPT §3); skills are advice, DECISIONS and cited sources win.
-```
-
-**Plugins (7 Dec 2026):** once the owner adds them on claude.ai (studio-hq HQ-11, ledger P-01), run the one-time plan
-session `ops/prompts/PLUGIN-AUDIT.md` before the next build run; its findings become rows in B, C, E, K and L.
+**From 17 Dec 2026 the run plan is the UltraCode program (D-100): `ops/prompts/ULTRACODE-PROGRAM.md`.** The prompt to
+paste is in its §12 "Run it" (session 1, then one prompt for sessions 2 to 9). `ops/BATON.md` names the session and
+round to resume. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
 
@@ -374,6 +363,7 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 15/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127). S-008 tiers (run 139): 566 of 663 pages over a budget; tier 1 456, tier 2 1,953 of 2,541 sections, tier 3 1 of 2,982; Quick on open 11,588 words (20,807 with every section open)
 # Y-05 lines (repo root, after export; slow, about 10 min, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json <file>> <out.json>  # run 145 after Y-05a unit 1: 664 pages, 13,569 of 13,577 measured; over three lines: checklist 1,841 of 11,499 (was 2,440), Quick 525 of 1,130. Run 139 (S-032, closed sections opened first): 663 pages, 13,532 of 13,540 measured, 5,474 over two lines; the 8 not found are named and expected (anticoag, labs, abg custom screens; drug-1, drug-4 structured dose card)
 cd ..
+export NODE_PATH="$PWD/expo/node_modules"   # Mac only: ten root scripts require("playwright") bare (program §4.2)
 node scripts/note-check.js expo/dist && node scripts/favorites-check.js expo/dist && node scripts/add-to-case-check.js expo/dist   # S-008 7/7, S-055 6/6, S-054 26/26
 node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
 node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046/S-046a 36/36, S-047 18/18, S-048 15/15

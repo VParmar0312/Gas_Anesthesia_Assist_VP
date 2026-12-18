@@ -31,7 +31,7 @@ first, students on rotation, then attendings and program directors.
 - Studio standards: `ops/standards/CLINICAL-CONTENT.md`, `PRIVACY-SECURITY.md`, `WRITING-STYLE.md`.
 - Owner decisions D-01–D-10 (`ops/DECISIONS.md`).
 - ACGME terms (`ops/ACGME-RULES.md` §1); App Store 1.4.1, 1.4.2, 4.8, 5.1.x and FDA CDS criteria (`ops/REGULATORY.md`).
-- Stack: Expo SDK 54, React Native 0.81, expo-router 6, TypeScript. New native modules only where needed:
+- Stack: Expo SDK 58, React Native 0.88.2, expo-router 58, TypeScript. New native modules only where needed:
   `react-native-webview` (filing), `expo-secure-store` and an encrypted SQLite (storage), `expo-local-authentication`
   (lock), iOS Speech and Vision through Expo modules (on-device voice and OCR).
 - The owner starts residency in 2027 and has no ACGME account until then: live-form verification needs resident testers
@@ -66,6 +66,10 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
 
 ## 5. Recommended build order
 
+**From 17 Dec 2026 (D-100) the order of work is the UltraCode program, `ops/prompts/ULTRACODE-PROGRAM.md` (9 sessions;
+`ops/BATON.md` names the next).** Its units and rows are in the ledger (Phase S from S-070); the order below is kept as
+history and for rows the program does not name.
+
 **From 13 Dec 2026 (D-59) this order replaces the phase order below for all remaining work.** Source:
 `ops/v3/fable/08-V2-ROADMAP-REFACTOR.md` §3–4; rows: ledger Phase S; placement of every other open row: its `[D-59: …]` tag
 (`python3 scripts/finish_line.py --list`).
@@ -75,13 +79,16 @@ Every table is in `ops/LEDGER.md` in full. Exit checks are what makes a phase do
    only S-002 and may be taken by a second model's turn out of order.
 1a. **Added to Stage 1 by the owner (run 135):** the calendar feed without new modules, K-31 → K-32 → K-33 → K-34 → K-35
    (packet 027, D-62), and the new icon, K-38 → K-39 → K-40 (packet 028, D-65; K-39 waits on the owner's generated art).
-   The rest of the feed (K-36, K-37, K-41 background refresh) is 3.0-1 (D-62, D-63).
+   The workday-gap line of K-36 is pulled into 2.0 as row K-36a and the end-of-shift reminder is the new program unit
+   U7.4 (D-95); the rest of the feed (K-36, K-37, K-41 background refresh) stays 3.0-1 (D-62, D-63).
 2. **Between packets, when waiting on the owner:** 2.0 rows that need no device (case-builder score E-23a with GAS2-FR5, the C
    close-out rows, V-D52 rulings, S-020 to S-025).
 3. **Stage 2, it works on a phone,** as soon as S-005 is on a TestFlight build: S-013, S-014, one supervised live filing (D-31,
    D-22b, W-11), device performance (P-04, L-04).
 4. **Stage 3, trust and release:** tester sign-in and deletion, production workspace, TestFlight beta, App Store rows (L).
-5. **Then 2.x and 3.0** in the order of `ops/v3/ROADMAP.md`, each theme after its own approval.
+5. **Then 2.x and 3.0** in the order of `ops/v3/ROADMAP.md`, each theme after its own approval. The rows the UltraCode
+   program pulls forward (Y-11a, K-29, F-09, F-09a, K-20, K-21, K-24, P-06, P-09e and the child rows K-36a, K-29a,
+   K-23a, P-09a1) are 2.0 work under D-95 and no longer wait here.
 
 Rows tagged "Moved to …" or "Cut" are not built before the finish line without a new decision. The older order is kept below
 as history.
