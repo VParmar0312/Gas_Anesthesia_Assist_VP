@@ -61,3 +61,5 @@ default the session follows until the owner answers. Full text of each item is i
 - Session end: END checks all green (1,735 tests, e2e 17/17, journeys 17 OK, every browser audit), native matrix
   re-taken with no error screens, end stranger review and completeness critic done (rows S-113, S-114), worktrees
   removed, main fast-forwarded. Next session: resume session 1 at round 5 (U1.8), then U1.6.
+- Resumed on the owner's word ("continue", after the session-end report): read as the go for GAS2-U18-1 (rebuild
+  U1.8) and default (a) for GAS2-U16-1. Round 5 again (U1.8 with the Y-11 items, S-113), then U1.6 and S-114.
