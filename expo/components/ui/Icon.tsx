@@ -55,7 +55,7 @@ type SFName = Extract<SymbolViewProps["name"], string>;
  * U1.7 (B-15, 04 §2.6): every icon by meaning. Each Gas name maps to an SF Symbol for the iPhone and a Lucide icon
  * for the web preview (and for a build without the symbols module). The first sixteen names are clinical.tsx's
  * `symbols`; the rest come from 04 §2.6 where Gas already ships the Lucide icon, plus the glyph controls (stepper,
- * check box, back). Every SF name exists in SF Symbols 4.0 or earlier (iOS 16, below the app's 16.4 minimum);
+ * check box, back). Every SF name exists in SF Symbols 4.2 or earlier (iOS 16.4, the app's minimum);
  * tests/press-state.test.ts checks that against the catalogue. Whether each one draws as intended is checked on the
  * simulator.
  */

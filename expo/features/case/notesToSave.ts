@@ -63,6 +63,13 @@ export function followSavedNotes(
   return saved ?? "";
 }
 
+/**
+ * S-113: what the notes field says when typing a refused save left in memory was dropped because the notes were saved
+ * since (startingNotes' "dropped"). Nothing is being refused now, so it is not the store's write-refused text.
+ */
+export const EARLIER_NOTES_NOT_SAVED =
+  "Notes you typed earlier could not be saved; the notes saved since are shown.";
+
 /** S-111: typed notes a refused save left in memory, with the saved notes they were typed over. */
 export type UnsavedNotes = { typed: string; base: string | undefined };
 

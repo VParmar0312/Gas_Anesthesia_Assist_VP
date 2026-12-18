@@ -10,6 +10,7 @@ import {
   type ConfirmButton,
 } from "../features/case/confirmDelete";
 import {
+  EARLIER_NOTES_NOT_SAVED,
   followSavedNotes,
   notesToPersist,
   notesToSave,
@@ -476,6 +477,50 @@ test("S-111: CaseNotes catches a refused save instead of throwing, and keeps the
   const uses = src.match(/unsavedNotes\.\w+/g) ?? [];
   assert.deepEqual([...new Set(uses)].sort(), ["unsavedNotes.delete", "unsavedNotes.get", "unsavedNotes.set"]);
   assert.match(fileText("app/case/[id].tsx"), /<StoreHealth \/>/, "the store's own notice stays");
+});
+
+test("S-113: dropped earlier typing has its own notice; the refused-write notice shows only for a refused save", () => {
+  const src = source("case");
+  const notes = src.slice(src.indexOf("function CaseNotes("), src.indexOf("function FinishCase("));
+  const refused = notes.indexOf('<Notice error>{storeWriteText(["cases"])}</Notice>');
+  assert.ok(refused > 0, "the refused-write notice");
+  // Its condition: from the last "{" that opens the JSX expression to the notice itself.
+  const condition = notes.slice(notes.lastIndexOf("\n      {", refused), refused);
+  assert.match(condition, /notSaved && text !== \(c\.notes \?\? ""\)/);
+  assert.doesNotMatch(condition, /earlierNotSaved/, "dropped earlier typing is not a refused write");
+  assert.match(notes, /\{earlierNotSaved \? <Notice error>\{EARLIER_NOTES_NOT_SAVED\}<\/Notice> : null\}/);
+  assert.equal((notes.match(/storeWriteText\(/g) ?? []).length, 1, "one refused-write notice");
+  // The words say the earlier typing was not kept and the newer notes are shown; they never ask to retry or free space.
+  assert.doesNotMatch(EARLIER_NOTES_NOT_SAVED, /storage|try again/i);
+  assert.match(EARLIER_NOTES_NOT_SAVED, /could not be saved/);
+  assert.match(EARLIER_NOTES_NOT_SAVED, /saved since are shown/);
+});
+
+test("S-113: deleting a case also drops typed notes a refused save left in memory for it", () => {
+  const src = source("case");
+  const at = src.indexOf('title="Delete this case"');
+  assert.ok(at > 0);
+  const action = src.slice(at, src.indexOf("onDeleted?.()", at) + "onDeleted?.()".length);
+  const remove = action.indexOf("await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));");
+  const forget = action.indexOf("unsavedNotes.delete(c.id);");
+  const done = action.indexOf("onDeleted?.()");
+  assert.ok(remove > 0 && forget > remove && done > forget, "delete the case, forget its waiting notes, then leave");
+  // Nothing is forgotten when the delete is declined or locked: both return before it.
+  assert.ok(action.indexOf("if (lockedNow()) return;") < forget);
+
+  // The model: a refused unmount flush leaves typing in memory; the case is deleted; a new case that reuses the
+  // page (or the same id, as a restore would) never starts from the deleted case's text.
+  const unsaved = new Map<string, UnsavedNotes>();
+  const a = caseNotesField("Synthetic plan", unsaved);
+  a.type("Synthetic plan, typed before deleting");
+  a.s.refuse = true;
+  a.unmount();
+  assert.equal(unsaved.size, 1);
+  unsaved.delete("case-a"); // the delete action
+  const again = caseNotesField("", unsaved);
+  assert.equal(again.s.text, "");
+  assert.equal(again.s.edited, false);
+  assert.equal(again.s.earlierNotSaved, false);
 });
 
 test("S-111: case notes also save when Gas goes to the background or turns inactive, and stop listening on unmount", () => {

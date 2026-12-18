@@ -28,6 +28,7 @@ import { lockedNow } from "../AppLock";
 import { storeWriteText } from "../../content/storeHealth";
 import { browserConfirm, confirmDelete } from "./confirmDelete";
 import {
+  EARLIER_NOTES_NOT_SAVED,
   followSavedNotes,
   notesToPersist,
   notesToSave,
@@ -544,6 +545,8 @@ export function CasePage({
             if (!sure) return;
             if (lockedNow()) return;
             await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+            // S-113: typed notes a refused save left in memory go with the case.
+            unsavedNotes.delete(c.id);
             onDeleted?.();
           }}
         />
@@ -1134,9 +1137,11 @@ function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
         multiline
       />
       {said ? <Notice>{said}</Notice> : null}
-      {(notSaved && text !== (c.notes ?? "")) || earlierNotSaved ? (
+      {notSaved && text !== (c.notes ?? "") ? (
         <Notice error>{storeWriteText(["cases"])}</Notice>
       ) : null}
+      {/* S-113: typing from an earlier refused save gave way to notes saved since; that is not a refused write now. */}
+      {earlierNotSaved ? <Notice error>{EARLIER_NOTES_NOT_SAVED}</Notice> : null}
       {text !== (c.notes ?? "") ? (
         <AsyncButton title="Save notes" action={() => persist(text)} />
       ) : null}
