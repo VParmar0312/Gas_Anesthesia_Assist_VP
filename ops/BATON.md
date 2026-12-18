@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, Step 0.11) |
+| Updated | 2026-12-18 UTC (session 1, Step 0.7) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | the Step 0.11 review-records commit after 1584f3b |
+| Last pushed commit | the Step 0.7 finish-line map commit after ec50768 |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules in AGENTS.md Part 2 (only copy, D-94); scripts/try-lines.js calibration 3, 4, 4, 4 |
 | Row in hand | S-070 (UltraCode session 1: preflight, baselines, gate log), Step 0 |
-| Next step | Program session 1, resume at Step 0.7 commit (finish-line map), then 0.8 web baseline, 0.10 shell spike on the simulators, 0.11 (d) design critic. Pushed: Step 0.2 to 0.6, 0.9 config and first build, 0.11 (a)-(c). Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
+| Next step | Program session 1, resume at 0.8 web baseline, 0.10 shell spike on the simulators, 0.11 (d) design critic. Pushed: Step 0.2 to 0.6, 0.9 config and first build, 0.7 and 0.11 (a)-(c). Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
