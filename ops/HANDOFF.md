@@ -385,7 +385,7 @@ npm ci                         # exit 0
 npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1735/1735 tests, "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
+node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget (setup-lap-chole within, not enforced), 8 over, 0 enforced failures (UltraCode session 1); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # Mac, UltraCode session 1 (Node 22.18.0, npm 10.9.3): 9 moderate, 7 with --omit=dev, 0 high, 0 critical, the same as the cloud (X-13 closed). Earlier: 9 moderate in the cloud after L-07b (run 144: npm 10.9.9, Node 22.23.5; production only 7; was 10 and 8), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -412,14 +412,14 @@ node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
 node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
 node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
-node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (run 145, slow): Quick lines over three visible lines 0 outside drug pages (478 drawn to three with More; 47 drug dose lines whole); exit 0
+node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (slow): Quick lines over three visible lines 0 outside drug pages; exit 0. UltraCode session 1 end: 448 drawn with More, 45 drug lines whole (run 145: 478 and 47; not looked into)
 node scripts/line-audit.js expo/dist <blocks.json> <out.json> setup-lap-chole   # Y-05b batch 1 (run 146): 25 of 25 measured, 0 page errors; checklist over three lines 2 (capnothorax, CO₂ embolism; listed)
 node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y-05b helper: lines per candidate wording at 393 px; agrees with line-audit.js on the run 146 calibration (3, 4, 4, 4)
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # 764 / 1028 (run 146: no row finished; Y-05b batch 1. The 1,028th row is Y-05b, added at the end of run 145)
+python3 scripts/ledger.py summary   # UltraCode session 1 end: 772 / 1078 (rows S-070 to S-114 added)
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 9 offline helper tests (was written as 8; 9 on the Mac in session 1)
-python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
+python3 scripts/pg-migration-check.py   # skipped in run 134 and on the Mac (UltraCode session 1): no PostgreSQL 16
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
 (cd expo && node --import tsx scripts/measureAtlas.ts)  # H-35a/b, verify 80 local files without regenerating the inventory
@@ -427,7 +427,7 @@ node scripts/case-stage-audit.js expo/dist    # 7 populated states including two
 node scripts/shift-audit.js expo/dist         # exit 0 (repaired in run 139: reads the rules version from resultDetails.ts). Quick Log, Trash, filing, pending counts, earlier board, suggestions, ASA and atlas. Synthetic cases only
 node scripts/a11y-audit.js expo/dist          # B-25a: 28 routes (including Apfel and two blocks), axe 0 nodes, 0 targets under 44 px, 0 page errors
 node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes with /catalogue), 0 page errors, 0 sideways overflow, 0 cut off, 0 words broken mid-word
-node scripts/perf-check.js expo/dist --cases 0,300,1000   # run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
+node scripts/perf-check.js expo/dist --port 0 --cases 0,300,1000   # Mac, UltraCode session 1 end, median of three: Today 544 ms, Log 594/987/633, Plan 565 (DOM 191, 205/613/613, 695). Earlier cloud run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
 node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all damaged keys preserved, 14 notices (10 before S-042; Capture now names an unreadable case, board or log store)
 node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 20/20 backgrounds, 6/6 radii, 19/19 paddings, 4/4 gaps (timing-sensitive, see run 131)
 node scripts/flow-audit.js expo/dist          # Y-04: 26 budgeted flows, 26 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
