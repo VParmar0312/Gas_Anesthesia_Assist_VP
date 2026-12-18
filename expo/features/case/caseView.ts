@@ -67,11 +67,19 @@ export function caseView(
     itemTools: caseItemTools(c),
     progress: checklistProgress(c.checklist),
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",
-    action: c.loggedAt
-      ? "Open the case log"
-      : stage === "prep"
-        ? "Start case"
-        : "Case done · log it",
+    /**
+     * U2.7: one footer action at every stage. A logged case opens the case log instead, so it is never logged twice.
+     */
+    action: c.loggedAt ? "Open the case log" : "Case done · log it",
   };
 }
 export type CaseView = ReturnType<typeof caseView>;
+
+/**
+ * U2.7: the case page's preparation line. The count has its own noun: it counts open preparation lines, never the board
+ * questions the line may name above it ("Before logging: ASA, Age band", then "4 prep steps left").
+ */
+export function prepLeftLine(left: number): string {
+  if (!left) return "Preparation complete";
+  return `${left} prep ${left === 1 ? "step" : "steps"} left`;
+}

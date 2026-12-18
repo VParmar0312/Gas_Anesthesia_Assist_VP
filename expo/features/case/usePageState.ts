@@ -1,0 +1,71 @@
+/** U2.7: the case page's short-lived state, kept out of CasePage.tsx (400-line limit, U2.1). */
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useIsFocused, useNavigation } from "expo-router";
+import { createLeaveGuard, type UndoDelete } from "./undoDelete";
+
+/** How long a short message after an action stays above the footer. */
+export const FEEDBACK_MS = 6000;
+
+/**
+ * What an action did ("Added 12 room setup items…"), shown in a Toast above the footer button so it is in view
+ * wherever the page is scrolled. `hush` clears it (the next stage or footer tap); it also clears after FEEDBACK_MS.
+ */
+export function useFeedback() {
+  const [feedback, setFeedback] = useState({ text: "", n: 0 });
+  useEffect(() => {
+    if (!feedback.text) return;
+    const t = setTimeout(
+      () => setFeedback((f) => (f.n === feedback.n ? { ...f, text: "" } : f)),
+      FEEDBACK_MS,
+    );
+    return () => clearTimeout(t);
+  }, [feedback]);
+  return {
+    text: feedback.text,
+    say: (text: string) => setFeedback((f) => ({ text, n: f.n + 1 })),
+    hush: () => setFeedback((f) => (f.text ? { ...f, text: "" } : f)),
+  };
+}
+
+/**
+ * A pending delete of this case (the Undo window, then the write). The pending list lives at module level, so it
+ * outlives the page. The commit asks `mayGoBack` before the store write: whether this page stayed the focused screen
+ * for the whole window and still is (createLeaveGuard). The write itself unmounts this page (the route shows its
+ * "not found" branch), which marks it left, so the answer must come first. After the write, `deleted` runs the page's
+ * onDeleted (router.back() on /case/[id]) only if the route is still the focused screen: a crisis list pushed over it
+ * during the window or the write stays where it is.
+ */
+export function usePendingDelete(
+  deletes: UndoDelete,
+  id: string,
+  onDeleted?: () => void,
+) {
+  useSyncExternalStore(deletes.subscribe, deletes.snapshot, deletes.snapshot);
+  const focused = useIsFocused();
+  const navigation = useNavigation();
+  const [guard] = useState(createLeaveGuard);
+  const deleting = deletes.isPending(id);
+  const latest = useRef({ id, onDeleted, focused });
+  useEffect(() => {
+    latest.current = { id, onDeleted, focused };
+  });
+  // Blur while the delete is pending, Undo window or write, marks the page left; nothing pending starts it afresh.
+  useEffect(() => {
+    if (!deleting) guard.reset();
+    else if (!focused) guard.leave(true);
+  }, [deleting, focused, guard]);
+  useEffect(
+    () => () => guard.leave(deletes.isPending(latest.current.id)),
+    [deletes, guard],
+  );
+  return {
+    deleting,
+    /** Asked before the write. The focus read now, as well as the last render's, so an unrendered blur counts. */
+    mayGoBack: () =>
+      guard.mayNavigate(latest.current.focused && navigation.isFocused()),
+    /** Run after the write. `navigation` is the route's, which outlives this page's unmount. */
+    deleted: () => {
+      if (navigation.isFocused()) latest.current.onDeleted?.();
+    },
+  };
+}

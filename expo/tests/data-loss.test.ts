@@ -106,18 +106,18 @@ test("S-075: the delete question is generic, since the iOS alert can show over t
   assert.equal(browserConfirm({}), undefined);
 });
 
-test("S-075: the CasePage delete action goes through confirmDelete and returns early on no", () => {
+// U2.7 (S-004): the case page now deletes through the Undo window (features/case/undoDelete.ts, its own tests in
+// case-undo-delete.test.ts) instead of the question; confirmDelete and its tests above stay as the module they were.
+test("U2.7: the CasePage delete action removes nothing at once; the store write runs only as the Undo window's commit", () => {
   const src = source("case");
   const at = src.indexOf('title="Delete this case"');
   assert.ok(at > 0);
   const action = src.slice(at, src.indexOf("onDeleted?.()", at));
-  const ask = action.indexOf("await confirmDelete(");
-  const early = action.indexOf("if (!sure) return;");
+  const start = action.indexOf("caseDeletes.start(c.id, async () => {");
   const remove = action.indexOf("workspaceStore.update((v) => v.filter((x) => x.id !== c.id))");
-  assert.ok(ask > 0 && early > ask && remove > early, "ask, return early, then delete");
-  assert.match(action, /os: Platform\.OS/);
-  assert.match(action, /Alert\.alert\(title, message, buttons\)/);
-  assert.match(action, /confirm: browserConfirm\(\)/);
+  assert.ok(start > 0 && remove > start, "start the window, then delete inside its commit");
+  assert.equal(action.split("workspaceStore.update(").length - 1, 1, "one store write, inside the commit");
+  assert.doesNotMatch(src, /await confirmDelete\(/, "no question before the window");
 });
 
 test("S-111: a Delete pressed after the lock engages under the open alert deletes nothing", async () => {
@@ -179,19 +179,20 @@ test("S-111: Gas going to the background while the alert is open answers no; a l
   }
 });
 
-test("S-111: CasePage passes the lock and the background to confirmDelete and checks the lock again before deleting", () => {
+test("U2.7 (S-111): the case page's delete window reads the lock and the background; the commit checks the lock", () => {
   const src = source("case");
-  const at = src.indexOf('title="Delete this case"');
-  const action = src.slice(at, src.indexOf("onDeleted?.()", at));
-  assert.match(action, /locked: lockedNow,/);
+  const at = src.indexOf("export const caseDeletes = createUndoDelete({");
+  assert.ok(at > 0);
+  const deps = src.slice(at, src.indexOf("});", at));
+  assert.match(deps, /locked: lockedNow,/);
   assert.match(
-    action,
+    deps,
     /onBackground: \(cb\) => \{\s*const sub = AppState\.addEventListener\(\s*"change",\s*\(s\) => s === "background" && cb\(\),\s*\);\s*return \(\) => sub\.remove\(\);\s*\}/,
   );
-  const early = action.indexOf("if (!sure) return;");
-  const again = action.indexOf("if (lockedNow()) return;");
-  const remove = action.indexOf("workspaceStore.update((v) => v.filter((x) => x.id !== c.id))");
-  assert.ok(early > 0 && again > early && remove > again, "no, then locked, then delete");
+  // The window itself: Delete refused while locked; the commit keeps the case when it finds Gas locked.
+  const lib = fileText("features/case/undoDelete.ts");
+  assert.match(lib, /start\(id: string, commit: \(\) => unknown\): boolean \{\s*if \(locked\(\) \|\| pending\.has\(id\)\) return false;/);
+  assert.match(lib, /if \(locked\(\)\) \{\s*keep\(id\);\s*return;\s*\}\s*entry\.state = "committing";/);
   assert.match(src, /import \{ lockedNow \} from "\.\.\/AppLock";/);
   // lockedNow reads the lock session outside a render: locked, or covered while Gas is not in front.
   assert.match(
@@ -505,8 +506,10 @@ test("S-113: deleting a case also drops typed notes a refused save left in memor
   const forget = action.indexOf("unsavedNotes.delete(c.id);");
   const done = action.indexOf("onDeleted?.()");
   assert.ok(remove > 0 && forget > remove && done > forget, "delete the case, forget its waiting notes, then leave");
-  // Nothing is forgotten when the delete is declined or locked: both return before it.
-  assert.ok(action.indexOf("if (lockedNow()) return;") < forget);
+  // U2.7: nothing is forgotten when the delete is undone, locked or left: all three live in the window, and this runs
+  // only as its commit.
+  const start = action.indexOf("caseDeletes.start(c.id, async () => {");
+  assert.ok(start > 0 && start < remove, "inside the Undo window's commit");
 
   // The model: a refused unmount flush leaves typing in memory; the case is deleted; a new case that reuses the
   // page (or the same id, as a restore would) never starts from the deleted case's text.

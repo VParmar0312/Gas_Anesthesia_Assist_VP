@@ -12,12 +12,68 @@ export const CASE_STATUS: Record<string, string> = {
   changed: "Changed since filing",
 };
 
-/** "Today · Planned · Dr A" under the case title. */
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** "Sat 19 Dec" from a Date, in the device's time zone. Fixed English names, so it never depends on the locale. */
+function dayOf(d: Date): string {
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+/**
+ * U2.7: "2026-12-19" → "Sat 19 Dec". Read at local noon, so no time zone moves it to the day before or after. Text
+ * that is not a YYYY-MM-DD date comes back as it was.
+ */
+export function friendlyDay(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
+  if (d.getMonth() !== Number(m[2]) - 1) return iso;
+  return dayOf(d);
+}
+
+/** U2.7: a stored instant (UTC ISO) as local day and 24-hour time, "Sat 19 Dec 14:05". */
+export function friendlyTime(at: string): string {
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return at;
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${dayOf(d)} ${hh}:${mm}`;
+}
+
+/**
+ * U2.7: the one status word for a case, wherever a case is listed or titled. A case reads "Prepared" only once
+ * something on its list is ticked; until then it says "Planned" (display only; deriveStatus is unchanged).
+ */
+export function statusWord(
+  c: GasCase,
+  status?: FilingState["status"],
+): string {
+  const shown = displayStatus(c, status);
+  return shown === "prepared" && !c.checklist.some((i) => i.done)
+    ? CASE_STATUS.planned
+    : CASE_STATUS[shown];
+}
+
+/** "Sat 19 Dec · Planned · Dr A" under the case title; the word comes from statusWord. */
 export function caseSubtitle(
   c: GasCase,
   status?: FilingState["status"],
   acgme = true,
 ): string {
   const attending = c.draft.attending.trim();
-  return `${c.draft.date} · ${!acgme && c.loggedAt ? "Logged" : CASE_STATUS[displayStatus(c, status)]}${attending ? ` · ${attending}` : ""}`;
+  return `${friendlyDay(c.draft.date)} · ${!acgme && c.loggedAt ? "Logged" : statusWord(c, status)}${attending ? ` · ${attending}` : ""}`;
 }

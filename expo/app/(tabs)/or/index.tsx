@@ -16,7 +16,7 @@ import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { CasePage } from "../../../features/case/CasePage";
-import { CASE_STATUS, caseSubtitle } from "../../../features/case/caseStatus";
+import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
@@ -65,7 +65,7 @@ export default function OperatingRoom() {
           <Button
             key={c.id}
             subtle
-            title={`${c.draft.procedure ?? "Case"} · ${!logView(p.role).acgme ? "Logged" : status === "done" && o.length ? `${o.join(", ").toLowerCase()} still owed` : CASE_STATUS[status]}`}
+            title={`${c.draft.procedure ?? "Case"} · ${!logView(p.role).acgme ? "Logged" : status === "done" && o.length ? `${o.join(", ").toLowerCase()} still owed` : statusWord(c, filing[c.draft.caseId]?.status)}`}
             onPress={() => router.push(`/case/${c.id}`)}
           />
         );

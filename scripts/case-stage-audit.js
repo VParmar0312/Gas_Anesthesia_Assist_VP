@@ -9,6 +9,9 @@ async function audit(browser, scheme) {
   await page.emulateMedia({ colorScheme: scheme });
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).filter({ visible: true });
+  // U2.7: the stage control is a segmented tab list (Prep, In room, Log); a segment reports aria-selected.
+  const tab = (name) =>
+    page.getByRole("tab", { name, exact: true }).filter({ visible: true });
   const key = "gas:cases-workspace:v1";
   const cases = () =>
     page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, key);
@@ -49,7 +52,9 @@ async function audit(browser, scheme) {
   await page.getByLabel("Note or board").fill("Lap chole");
   await tap("Start the case");
   await page.waitForURL(/case\/case-/);
-  await button("Start case").waitFor();
+  // U2.7: the footer reads "Case done · log it" at every stage.
+  await button("Case done · log it").waitFor();
+  assert.equal(await tab("Prep").getAttribute("aria-selected"), "true");
   await inspect("prep");
   const box = page.getByRole("checkbox").first();
   const label = await box.getAttribute("aria-label");
@@ -61,9 +66,9 @@ async function audit(browser, scheme) {
     .waitFor();
   await inspect("checked");
   const before = await cases();
-  await tap("Start case");
+  await tap("In room");
   await button("Case done · log it").waitFor();
-  assert.equal(await button("In room").getAttribute("aria-pressed"), "true");
+  assert.equal(await tab("In room").getAttribute("aria-selected"), "true");
   assert.equal(
     await page.getByRole("checkbox", { name: label, exact: true }).count(),
     0,
@@ -129,27 +134,89 @@ async function audit(browser, scheme) {
   await tap("History and delete");
   await text("Delete this case").waitFor();
   await go("/or");
-  await button("In room").waitFor();
-  assert.equal(await button("In room").getAttribute("aria-pressed"), "true");
+  await tab("In room").waitFor();
+  assert.equal(await tab("In room").getAttribute("aria-selected"), "true");
   await inspect("or");
   await tap("History and delete");
-  // S-075: Delete asks first. A dismissed question keeps the case; its words are generic.
+  // U2.7: Delete asks nothing. The case page shows only "Case deleted." with Undo (generic words), the case stays
+  // saved through the window, and Undo keeps it.
   const asked = [];
-  page.once("dialog", (d) => {
+  const onDialog = (d) => {
     asked.push(d.message());
     void d.dismiss();
-  });
+  };
+  page.on("dialog", onDialog);
   await tap("Delete this case");
-  await page.waitForTimeout(400);
-  assert.deepEqual(asked, ["Delete this case? This cannot be undone."]);
+  await text("Case deleted.").waitFor();
+  assert.equal(await text("History and delete").count(), 0);
   assert.equal((await cases()).length, 1);
-  page.once("dialog", (d) => void d.accept());
+  await inspect("undo");
+  await tap("Undo");
+  await tab("In room").waitFor();
+  await page.waitForTimeout(400);
+  assert.equal((await cases()).length, 1);
+  // A second Delete, left alone, commits after the window.
+  await tap("History and delete");
   await tap("Delete this case");
+  await text("Case deleted.").waitFor();
+  assert.equal((await cases()).length, 1, "nothing removed inside the window");
   await page.waitForFunction(
     (k) => JSON.parse(localStorage.getItem(k)).data.length === 0,
     key,
+    { timeout: 15000 },
   );
   assert.deepEqual(await cases(), []);
+  page.off("dialog", onDialog);
+  assert.deepEqual(asked, [], "no question asked");
+  // U2.7b: a delete on /case/{id} left in front through the window goes back once the case is written away. (The
+  // write unmounts the page; the page decides before it.) The case is opened from its Plan card, a push, so there is
+  // a screen to go back to: a page loaded straight at /case/{id} is alone in its stack and Back has nowhere to go.
+  const openCase = async () => {
+    await go("/case/new");
+    await page.getByLabel("Note or board").fill("Lap chole");
+    await tap("Start the case");
+    await page.waitForURL(/case\/case-/);
+    const at = new URL(page.url()).pathname;
+    await go("/plan");
+    await page
+      .getByRole("button", { name: /Lap chole/ })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await page.waitForURL((u) => u.pathname === at);
+    await button("Case done · log it").waitFor();
+    await tap("History and delete");
+    await tap("Delete this case");
+    await text("Case deleted.").waitFor();
+  };
+  const written = () =>
+    page.waitForFunction(
+      (k) => JSON.parse(localStorage.getItem(k)).data.length === 0,
+      key,
+      { timeout: 15000 },
+    );
+  await openCase();
+  await written();
+  await page.waitForURL((u) => !/\/case\//.test(u.pathname));
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/plan",
+    "back to where it was opened",
+  );
+  console.log(
+    scheme,
+    "delete on /case/{id}: leaves /case/ for",
+    new URL(page.url()).pathname,
+  );
+  // The header Crisis button pushes the crisis list over the case page inside the window: the commit never pops it.
+  await openCase();
+  await button("Crisis").click();
+  await page.waitForURL((u) => u.pathname === "/or/crisis");
+  await written();
+  await page.waitForTimeout(1500);
+  assert.equal(new URL(page.url()).pathname, "/or/crisis", "or/crisis stays");
+  await text("Crisis scenarios").waitFor();
+  console.log(scheme, "Crisis during the window: still on /or/crisis");
   // A fresh route sweep never sees this control until the first-run cards are gone.
   for (const item of ["Lap chole", "TKA"]) {
     await go("/case/new");
@@ -157,7 +224,7 @@ async function audit(browser, scheme) {
     await page.getByLabel("Note or board").fill(item);
     await tap("Start the case");
     await page.waitForURL(/case\/case-/);
-    await button("Start case").waitFor();
+    await button("Case done · log it").waitFor();
   }
   const batch = page.getByRole("button", {
     name: /Log all of today.*Finish later for 2/,

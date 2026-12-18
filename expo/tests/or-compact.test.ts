@@ -55,15 +55,24 @@ test("S-041: in the OR place the stage choice and before-logging questions follo
   // All three stage choices stay in the row, so In room, Prep and Log are still on the OR tab.
   const rowAt = body.indexOf("const stageRow");
   const row = body.slice(rowAt, body.indexOf("return (", rowAt));
-  for (const t of ['title="Prep"', 'title="In room"', 'title="Log"']) assert.ok(row.includes(t), t);
+  // U2.7: one Segmented control whose segments read Prep, In room and Log.
+  assert.match(row, /<Segmented\s+label="Stage"\s+options=\{STAGES\}\s+display=\{\(v\) => STAGE_TITLE\[v\]\}/);
+  assert.match(casePage, /const STAGES: readonly Stage\[\] = \["prep", "room", "log"\];/);
+  assert.match(casePage, /const STAGE_TITLE: Record<Stage, string> = \{\s*prep: "Prep",\s*room: "In room",\s*log: "Log",\s*\};/);
 });
 
-test("review (run 139): the stage row's Log button is spoken starting with its visible word (WCAG 2.5.3)", () => {
+test("review (run 139): the stage row's Log segment is spoken starting with its visible word (WCAG 2.5.3)", () => {
+  // U2.7: the row is the kit's Segmented. A segment has no label of its own, so its spoken name is its visible word.
   const src = fileText(whereIs("const stageRow", "case")[0]);
   const row = src.slice(src.indexOf("const stageRow"), src.indexOf("return (", src.indexOf("const stageRow")));
-  const log = row.slice(row.indexOf('title="Log"'));
-  const label = log.slice(log.indexOf("label={"), log.indexOf("selected="));
-  const spoken = [...label.matchAll(/\? "([^"]+)"|: "([^"]+)"/g)].map((m) => m[1] ?? m[2]);
-  assert.ok(spoken.length >= 3, spoken.join(" | "));
-  for (const t of spoken) assert.ok(t.startsWith("Log"), t);
+  assert.match(row, /<Segmented[\s\S]*display=\{\(v\) => STAGE_TITLE\[v\]\}/);
+  assert.doesNotMatch(row, /\blabel=\{/, "no per-segment spoken name that could differ from the visible one");
+  const titles = src.slice(src.indexOf("const STAGE_TITLE"), src.indexOf("};", src.indexOf("const STAGE_TITLE")));
+  const spoken = [...titles.matchAll(/(prep|room|log): "([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(spoken, [["prep", "Prep"], ["room", "In room"], ["log", "Log"]]);
+  for (const [v, t] of spoken) if (v === "log") assert.ok(t.startsWith("Log"), t);
+  const kit = fileText("components/ui/Segmented.tsx");
+  const segment = kit.slice(kit.indexOf("<PressableScale"), kit.indexOf("</PressableScale>"));
+  assert.doesNotMatch(segment, /accessibilityLabel/, "the segment is named by its text");
+  assert.match(segment, /\{display\(o\)\}/);
 });

@@ -7,11 +7,18 @@ import { checklistFor } from "../content/caseChecklists";
 import { caseRoomChecklist } from "../content/caseRoom";
 import {
   addRoomChecklist,
+  deriveStatus,
   isGasCases,
   startFromText,
   toggleCaseItem,
 } from "../content/caseWorkspace";
-import { caseView } from "../features/case/caseView";
+import { caseView, prepLeftLine } from "../features/case/caseView";
+import {
+  caseSubtitle,
+  friendlyDay,
+  friendlyTime,
+  statusWord,
+} from "../features/case/caseStatus";
 
 const now = new Date("2026-12-10T12:00:00Z");
 const profile = { acgme: true };
@@ -38,7 +45,8 @@ test("S-004: depth and stage leave every case item and open question intact", ()
   console.log("Lap chole items at each depth", counts);
   assert.ok(counts[0] > counts[1] && counts[1] > counts[2]);
   assert.equal(counts[0], c.checklist.length);
-  assert.equal(prep.action, "Start case");
+  // U2.7: one footer action at every stage of an unlogged case.
+  assert.equal(prep.action, "Case done · log it");
   assert.ok(prep.tools.row.length <= 4);
   assert.ok(prep.owedLine);
   assert.ok(!prep.header.includes(c.draft.ageBand));
@@ -104,4 +112,58 @@ test("S-004: section labels speak progress, no section height animation, reduced
     source("kit"),
     /if \(reduced\) \{\s*opacity\.setValue\(1\)/,
   );
+});
+
+test("U2.7: the footer says Case done · log it at every stage, and a logged case opens the case log instead", () => {
+  for (const stage of ["prep", "room", "log"] as const)
+    assert.equal(caseView(c, { stage, profile }).action, "Case done · log it", stage);
+  const logged = { ...c, loggedAt: now.toISOString() };
+  for (const stage of ["prep", "room", "log"] as const)
+    assert.equal(caseView(logged, { stage, profile }).action, "Open the case log", stage);
+});
+
+test("U2.7: friendly dates read the day as written, in fixed English words, and leave other text alone", () => {
+  assert.equal(friendlyDay("2026-12-19"), "Sat 19 Dec");
+  assert.equal(friendlyDay("2026-12-10"), "Thu 10 Dec");
+  assert.equal(friendlyDay("2027-01-01"), "Fri 1 Jan");
+  assert.equal(friendlyDay("2028-02-29"), "Tue 29 Feb");
+  assert.equal(friendlyDay("2026-02-30"), "2026-02-30", "not a real day");
+  assert.equal(friendlyDay("tomorrow"), "tomorrow");
+  // A stored instant shows in local time; built here from local parts so the test holds in any time zone.
+  const local = new Date(2026, 11, 19, 7, 5);
+  assert.equal(friendlyTime(local.toISOString()), "Sat 19 Dec 07:05");
+  assert.equal(friendlyTime("not a time"), "not a time");
+});
+
+test("U2.7: the subtitle shows a friendly day and says Planned until something is ticked (display only)", () => {
+  assert.equal(deriveStatus(c), "prepared", "the stored status is unchanged");
+  const sub = caseSubtitle(c);
+  assert.ok(sub.startsWith("Thu 10 Dec · Planned"), sub);
+  assert.doesNotMatch(sub, /\d{4}-\d{2}-\d{2}/, "no ISO date");
+  const ticked = toggleCaseItem(c, 0, now);
+  assert.equal(deriveStatus(ticked), "prepared");
+  assert.ok(caseSubtitle(ticked).startsWith("Thu 10 Dec · Prepared"), caseSubtitle(ticked));
+});
+
+test("U2.7: the OR tab's case rows and the case subtitle use one status word (statusWord)", () => {
+  assert.equal(statusWord(c), "Planned", "nothing ticked yet");
+  const ticked = toggleCaseItem(c, 0, now);
+  assert.equal(statusWord(ticked), "Prepared");
+  for (const k of [c, ticked]) assert.equal(caseSubtitle(k).split(" · ")[1], statusWord(k));
+  const helper = readFileSync("features/case/caseStatus.ts", "utf8");
+  const sub = helper.slice(helper.indexOf("export function caseSubtitle"));
+  assert.match(sub, /statusWord\(c, status\)/, "the subtitle takes its word from statusWord");
+  const or = readFileSync("app/(tabs)/or/index.tsx", "utf8");
+  assert.match(or, /statusWord\(c, filing\[c\.draft\.caseId\]\?\.status\)/, "the OR case rows use statusWord");
+  assert.doesNotMatch(or, /CASE_STATUS\[/, "no second status rule on the OR tab");
+});
+
+test("U2.7: the preparation line's count names its own noun and never borrows the board questions' names", () => {
+  assert.equal(prepLeftLine(0), "Preparation complete");
+  assert.equal(prepLeftLine(1), "1 prep step left");
+  assert.equal(prepLeftLine(4), "4 prep steps left");
+  const page = readFileSync("features/case/CasePage.tsx", "utf8");
+  assert.match(page, /\{`Before logging: \$\{askNames\}`\}/);
+  assert.match(page, /\{prepLeftLine\(left\)\}/, "one wording with or without board questions");
+  assert.doesNotMatch(page, /remaining`/, "no bare count");
 });

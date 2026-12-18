@@ -57,15 +57,46 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
   );
 }
 
+/** The board's open questions, named as the "Before logging" line names them ("ASA, Age band"). */
+export function boardAskNames(c: GasCase): string {
+  return (c.asks ?? [])
+    .filter((a) => a.board)
+    .map((a) =>
+      a.field === "asa"
+        ? "ASA"
+        : a.field === "ageBand"
+          ? "Age band"
+          : a.question.replace(/\?$/, ""),
+    )
+    .join(", ");
+}
+
+/**
+ * U2.7: set inside the case page's preparation line, which already says "Before logging: …" and opens onto the
+ * questions. There the one-tap class confirmation stays in view, and the questions show when the line is open,
+ * without a second fold. null elsewhere (the OR tab keeps its own fold).
+ */
+export const BoardAsksInline = React.createContext<"open" | "closed" | null>(
+  null,
+);
+
 export function BoardAsks({ c }: { c: GasCase }) {
+  const inline = React.useContext(BoardAsksInline);
   const asks = (c.asks ?? []).filter((a) => a.board);
   if (!asks.length) return null;
+  if (inline)
+    return (
+      <>
+        <BoardClassConfirmation c={c} />
+        {inline === "open"
+          ? asks.map((a) => <AskChoice key={a.field} c={c} a={a} />)
+          : null}
+      </>
+    );
   return (
     <>
       <BoardClassConfirmation c={c} />
-      <Details
-        title={`Before logging\n${asks.map((a) => (a.field === "asa" ? "ASA" : a.field === "ageBand" ? "Age band" : a.question.replace(/\?$/, ""))).join(", ")}`}
-      >
+      <Details title={`Before logging\n${boardAskNames(c)}`}>
         {asks.map((a) => (
           <AskChoice key={a.field} c={c} a={a} />
         ))}

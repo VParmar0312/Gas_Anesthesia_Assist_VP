@@ -27,7 +27,8 @@ import {
   useTheme,
   Button,
   Heading,
-  Notice,
+  Segmented,
+  Toast,
   Txt,
 } from "../../components/ui";
 import {
@@ -52,11 +53,11 @@ import {
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
 import { SaveAsMine } from "./SaveAsMine";
-import { caseView, type Stage } from "./caseView";
+import { caseView, prepLeftLine, type Stage } from "./caseView";
 import { logView } from "../../content/onboarding";
 import { AddToThisCase } from "./AddToThisCase";
-import { BoardAsks } from "./BoardAsks";
-import { CaseHistory } from "./CaseHistory";
+import { BoardAsks, BoardAsksInline, boardAskNames } from "./BoardAsks";
+import { caseDeletes, CaseHistory } from "./CaseHistory";
 import { CaseNotes } from "./CaseNotes";
 import { CasePlanNote } from "./CasePlanNote";
 import {
@@ -69,6 +70,16 @@ import { CaseSuggestions } from "./CaseSuggestions";
 import { Details } from "./Details";
 import { FinishCase } from "./FinishCase";
 import { saveCase } from "./saveCase";
+import { DELETED_MESSAGE } from "./undoDelete";
+import { useFeedback, usePendingDelete } from "./usePageState";
+
+/** U2.7: the stage control's words; the values stay prep, room and log. */
+const STAGE_TITLE: Record<Stage, string> = {
+  prep: "Prep",
+  room: "In room",
+  log: "Log",
+};
+const STAGES: readonly Stage[] = ["prep", "room", "log"];
 
 /** The case page's body, shared by /case/[id] and the middle tab (D-55). */
 export function CasePage({
@@ -94,12 +105,19 @@ export function CasePage({
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const [note, setNote] = useState("");
+  const { text: feedback, say, hush } = useFeedback();
+  const setNote = say;
+  // U2.7: a pending delete (Undo window) shows only the Undo toast (CaseHistory, undoDelete.ts).
+  const { deleting, deleted, mayGoBack } = usePendingDelete(
+    caseDeletes,
+    c.id,
+    onDeleted,
+  );
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
   const { data: settings } = useStore(preferencesStore);
   const [stage, setStage] = useState<Exclude<Stage, "log">>(initialStage);
   const [logging, setLogging] = useState(!!logNow && !c.loggedAt);
-  const [message, setMessage] = useState("");
+  const setMessage = say;
   const profile = logView(settings.role);
   const view = caseView(c, {
     depth: settings.caseDepth,
@@ -117,54 +135,58 @@ export function CasePage({
       (i) => i.source === `attending:${theirs.name.toLowerCase()}`,
     );
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
+  // U2.7: one segmented control. Its spoken names are its visible words (WCAG 2.5.3); Log opens the log sheet, or the
+  // case log once the case is logged, exactly as the footer does.
   const stageRow = (
-    <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-      <Button
-        subtle
-        title="Prep"
-        selected={view.stage === "prep"}
-        onPress={() => setStage("prep")}
-      />
-      <Button
-        subtle
-        title="In room"
-        selected={view.stage === "room"}
-        onPress={() => setStage("room")}
-      />
-      <Button
-        subtle
-        title="Log"
-        // Review (run 139): the spoken name starts with the visible word (WCAG 2.5.3).
-        label={
-          c.loggedAt
-            ? "Log: open the case log"
-            : stage === "room"
-              ? "Log"
-              : "Log: case done"
-        }
-        selected={logging}
-        onPress={log}
-      />
-    </View>
+    <Segmented
+      label="Stage"
+      options={STAGES}
+      display={(v) => STAGE_TITLE[v]}
+      value={view.stage}
+      onChange={(v) => {
+        hush();
+        if (v === "log") log();
+        else setStage(v);
+      }}
+    />
   );
+  const addRoom = async () => {
+    let n = 0;
+    await save((x) => {
+      const r = addRoomChecklist(x, caseRoomChecklist(x), new Date());
+      n = r.added;
+      return r.case;
+    });
+    setNote(`Added ${n} room setup items, Machine to Special.`);
+  };
+  if (deleting)
+    // Generic words only (B-14b): no procedure, attending or note text.
+    return (
+      <Toast message={DELETED_MESSAGE} onUndo={() => caseDeletes.undo(c.id)} />
+    );
   return (
     <>
-      {note ? <Notice>{note}</Notice> : null}
-      {message ? <Notice>{message}</Notice> : null}
-
       {view.header.length ? (
         <Txt muted size={15}>
           {view.header.join(" · ")}
         </Txt>
       ) : null}
+      {/* U2.7: the case is still being built; its suggestions arrive later (D-51: no vendor or model name). */}
+      {c.buildPending ? (
+        <Txt muted size={15}>
+          Suggestions pending
+        </Txt>
+      ) : null}
       {place === "or" ? null : stageRow}
       {!logging ? (
         <ScreenFooter>
+          {feedback ? <Toast message={feedback} /> : null}
           <Button
             title={view.action}
-            onPress={
-              stage === "prep" && !c.loggedAt ? () => setStage("room") : log
-            }
+            onPress={() => {
+              hush();
+              log();
+            }}
           />
         </ScreenFooter>
       ) : null}
@@ -172,6 +194,7 @@ export function CasePage({
       <CasePrep
         c={c}
         prefs={prefs}
+        asks={place === "or" ? null : <BoardAsks c={c} />}
         actions={{
           attending:
             theirs && !prefsOnCase ? (
@@ -222,30 +245,21 @@ export function CasePage({
                       .join(", ")}`
                   : ""
               }`}
-              action={async () => {
-                let n = 0;
-                await save((x) => {
-                  const r = addRoomChecklist(
-                    x,
-                    caseRoomChecklist(x),
-                    new Date(),
-                  );
-                  n = r.added;
-                  return r.case;
-                });
-                setNote(`Added ${n} room setup items, Machine to Special.`);
-              }}
+              action={addRoom}
             />
           ) : null,
         }}
       />
-      {place === "or" ? null : <BoardAsks c={c} />}
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
-        <Txt muted>
-          No setup matched yet. Add a plan or a checklist below, or open a case
-          setup in the library.
-        </Txt>
+        <>
+          <Txt muted>
+            No setup matched yet. Add a plan or a checklist below, or open a
+            case setup in the library.
+          </Txt>
+          {/* U2.7: the quickest start for an empty list, the same room setup the preparation line adds. */}
+          <AsyncButton subtle title="Add the room setup" action={addRoom} />
+        </>
       )}
       <CaseSections c={c} save={save} view={view} />
       <SaveAsMine c={c} staff={staff} />
@@ -286,7 +300,12 @@ export function CasePage({
         <AddToThisCase c={c} save={save} staff={staff} setNote={setNote} />
       </Details>
       <Details title="History and delete">
-        <CaseHistory c={c} save={save} onDeleted={onDeleted} />
+        <CaseHistory
+          c={c}
+          save={save}
+          onDeleted={deleted}
+          mayGoBack={mayGoBack}
+        />
       </Details>
     </>
   );
@@ -300,20 +319,28 @@ export function CasePage({
  * S-004 step 3: the top of the case page is one line naming what is left; the full lines, and the buttons that
  * add the room set-up, airway plan and attending preferences, open under it.
  */
+/**
+ * U2.7: on the case page the board's "Before logging" questions join this line (one control above the fold, not two):
+ * the line names them first and opens onto them, then the preparation lines. The OR tab keeps its own BoardAsks below
+ * the checklist and passes no asks here.
+ */
 function CasePrep({
   c,
   prefs,
   actions,
+  asks,
 }: {
   c: GasCase;
   prefs: AttendingPrefs[];
   actions: Partial<Record<PrepId, React.ReactNode>>;
+  asks?: React.ReactNode;
 }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
   const lines = casePrep(c, prefs);
   const left = lines.filter((l) => !l.done).length;
   const Chevron = open ? ChevronUp : ChevronDown;
+  const askNames = asks ? boardAskNames(c) : "";
   return (
     <>
       <Pressable
@@ -329,11 +356,19 @@ function CasePrep({
         }}
       >
         <View style={{ flex: 1 }}>
-          <Txt bold>{left ? `${left} remaining` : "Preparation complete"}</Txt>
+          {askNames ? <Txt bold>{`Before logging: ${askNames}`}</Txt> : null}
+          <Txt bold={!askNames}>
+            {prepLeftLine(left)}
+          </Txt>
           {open ? <Txt size={15}>{prepSummary(lines)}</Txt> : null}
         </View>
         <Chevron size={18} color={t.muted} strokeWidth={2} />
       </Pressable>
+      {askNames ? (
+        <BoardAsksInline.Provider value={open ? "open" : "closed"}>
+          {asks}
+        </BoardAsksInline.Provider>
+      ) : null}
       {open
         ? lines.map((l) => (
             <React.Fragment key={l.id}>
