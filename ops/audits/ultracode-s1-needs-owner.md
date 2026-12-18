@@ -1,0 +1,39 @@
+# UltraCode session 1: what needs the owner (running log)
+
+Kept current during the session (18 Dec 2026 UTC) while the owner is away. Each item says what is needed and the
+default the session follows until the owner answers. Full text of each item is in `ops/OWNER-REVIEW.md` (top section,
+"UltraCode session 1") or the ledger row named.
+
+## Needs a decision
+
+1. **GAS2-HQ-2 (urgent, S-103): textbook Drive IDs in a public repository.** The repository is public; D-94 (commit
+   4bbe3ba) moved about 313 Google Drive file and folder IDs for the textbook PDFs into it. Recommended now: in Drive,
+   make every textbook file and the folder "Restricted" (not "anyone with the link"). Then choose: make the repository
+   private, or let a session move the IDs to a private place (plus a history rewrite only you can approve). Default:
+   nothing changes in the repository; no session adds Drive IDs; do not delete studio-hq yet.
+2. **GAS2-U16-1 (S-110): how big titles may grow at the largest text sizes.** U1.6 (text roles) met its numbers but
+   was not applied: with the design system's caps, titles stop at about 31 px while body text grows to 57 px. Default
+   (a): no title cap at accessibility sizes, keep the drop to the card-title size. U1.6 is rebuilt with your answer.
+3. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
+   find_source.py, which D-94 did not copy (S-104).
+
+## Decided by the owner this session
+
+- D-100: the program approved (your sentence); D-101 to D-111 the eleven approved items; D-95 to D-99 your five
+  planning answers.
+- D-112: U1.4 and U1.5 got one more fix-and-review cycle; both passed and are in `main`.
+
+## For your phone or an attending (not blocking)
+
+- Item 392 in `ops/TESTFLIGHT-REVIEW.md`: withdrawing AI consent stops sending.
+- V-D52z: seven drug dose lines whose source line does not show the number (albuterol IV the important one); a
+  sourced session fixes them before submission.
+
+## Session progress (newest last)
+
+- Step 0 done; boundary A (main 007f935).
+- Round 1: U1.1 test source reader, U1.2 demo scene and dev seed route (done).
+- Round 2: U1.3 flags at run time, U1.4 kit split and palette context, U1.5 three data-loss fixes (done); boundary B
+  (main 782f0c5).
+- Round 3: U1.6 not applied (item 2 above).
+- Round 4: U1.7 primitives, building.
