@@ -30,6 +30,18 @@ default the session follows until the owner answers. Full text of each item is i
 6. **GAS2-U18-1 (Y-11):** may U1.8 be rebuilt next session? Default yes (as U1.3 was). Items 3 to 5 above are
    also in `ops/OWNER-REVIEW.md` as GAS2-S1-1.
 
+8. **Today: where Preferences lives (U2.6, S-006).** The program says Today's duplicate Preferences entry goes, and
+   the entry that stays keeps the pinned title "Preferences, backups & about": that is the foot link, so U2.6 drops
+   Today's header gear (the other four tabs keep theirs). Concern: S-049 came from your feedback that settings were
+   hard to find with only that foot link, and on the small phone it is below the fold again. Default: as the program
+   says (gear gone on Today only). Choice: keep the gear on Today too (one more control on the fold).
+9. **Today fold budget not met (U2.6, S-006).** Target 9 controls / 40 words with no case ready (10 with the filing
+   pill); built about 11 / 61 and 12 / 60 (final numbers after the fix pass in S-006). The words are mostly the next
+   case's two-line "Next:" clinical line (never clipped, S-045). Default: record the miss, S-006 stays in progress.
+   Choices: accept these numbers as Today's budget, or let a later unit move Pace and This week below the fold.
+10. **U2.7 (S-004) got a last small fix pass** after its review (the delete's back-navigation could close a crisis
+   list opened during the Undo window; a copy line). Same kind as item 4.
+
 ## Decided by the owner this session
 
 - D-100: the program approved (your sentence); D-101 to D-111 the eleven approved items; D-95 to D-99 your five
