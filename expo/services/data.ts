@@ -229,6 +229,11 @@ export interface Preferences {
   demoSeen?: boolean;
   /** S-007: the older-log banner was put away with "Not now"; the offer stays behind ⋯ on the Log tab. */
   olderLogHidden?: boolean;
+  /**
+   * S-073: feature-flag overrides set from the catalogue on a tester build. Untrusted and never validated here, so a
+   * bad value cannot make Preferences unreadable; content/flags.ts resolveFlags drops anything not boolean on read.
+   */
+  flags?: unknown;
   favorites: string[];
   recents: string[];
   institution: string;

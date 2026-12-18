@@ -3,12 +3,20 @@
  * is mid-migration, ships behind a flag that defaults to off. A flag can be turned on only from the component
  * catalogue (/catalogue) on a development or TestFlight build; nothing reads a flag from the network.
  * Remove a flag in the commit that makes its behaviour the only one.
+ *
+ * S-073: stored overrides apply only where the switches are shown (development, preview and testflight builds on a
+ * phone, as for the feedback header item, D-80). A TestFlight override kept on a phone that later installs the store
+ * build (same bundle ID) resolves to the defaults there, and the web preview always runs the defaults.
  */
+import { feedbackInHeader, type FeedbackBuild } from "./feedback";
+
 export const flagDefaults = {
   /** Packet 005: ask-to-finish logging (question sheet, then the confirmation card). */
   askToFinish: false,
   /** 04 §2.3: the OR-dim scheme on the OR tab. */
   orDim: false,
+  /** U1.8 tester switch (S-073): the classic (pre-native) shell, for comparing it with the native one. */
+  classicShell: false,
 } as const;
 export type Flag = keyof typeof flagDefaults;
 export type Flags = Record<Flag, boolean>;
@@ -23,4 +31,14 @@ export function resolveFlags(overrides: unknown): Flags {
       if (typeof v === "boolean") out[k] = v;
     }
   return out;
+}
+
+/** S-073: the catalogue's flag switches show on tester builds on a phone only, never on production or the web. */
+export function flagSwitchesShown(b: Pick<FeedbackBuild, "platform" | "profile">): boolean {
+  return feedbackInHeader(b);
+}
+
+/** S-073: the flags in force. Every stored override passes the same gate as the switches. */
+export function activeFlags(stored: unknown, b: Pick<FeedbackBuild, "platform" | "profile">): Flags {
+  return flagSwitchesShown(b) ? resolveFlags(stored) : { ...flagDefaults };
 }

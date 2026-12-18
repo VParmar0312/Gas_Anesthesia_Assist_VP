@@ -5,7 +5,8 @@
  * The audits (a11y, screenshots, states) visit it. Sample text is neutral: no clinical values.
  */
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
+import Constants from "expo-constants";
 import {
   Accordion,
   Appear,
@@ -58,12 +59,15 @@ import {
 } from "../components/flow";
 import { Pill, Stethoscope } from "../components/ui/icons";
 import { roleNames, roles } from "../constants/theme";
+import { flagNames, flagSwitchesShown } from "../content/flags";
+import { setFlag, useFlags } from "../services/flags";
 
 const tones: Tone[] = ["teal", "blue", "purple", "amber", "rose", "green", "slate"];
 const noop = () => {};
 
 export default function Catalogue() {
   const t = useTheme();
+  const flags = useFlags();
   const [editor,setEditor] = useState(false);
   const [sample,setSample] = useState("");
   const [choice, setChoice] = useState("first");
@@ -407,6 +411,15 @@ export default function Catalogue() {
           <IconBox key={icon} icon={icon} tone={tones[i % tones.length]} small />
         ))}
       </View>
+
+      {flagSwitchesShown({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile }) && (
+        <>
+          <Heading>Flags</Heading>
+          {flagNames.map((n) => (
+            <Check key={n} label={n} checked={flags[n]} onPress={() => void setFlag(n, !flags[n])} />
+          ))}
+        </>
+      )}
     </Screen>
   );
 }

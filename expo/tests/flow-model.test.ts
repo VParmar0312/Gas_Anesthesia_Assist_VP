@@ -96,12 +96,12 @@ test("packet 002: flags default to off and stored overrides are untrusted", () =
   assert.equal("unknown" in r, false);
 });
 
-test("packet 002: nothing reads a flag yet outside its own module and the catalogue", () => {
+test("packet 002: only the catalogue and services/flags.ts read a flag (S-073)", () => {
   const users = ["app", "features", "services", "components"]
     .flatMap((d) => walk(path.join(root, d)))
-    .filter((f) => /content\/flags["']/.test(fs.readFileSync(f, "utf8")))
+    .filter((f) => /(content|services)\/flags["']/.test(fs.readFileSync(f, "utf8")))
     .map((f) => path.relative(root, f));
-  assert.deepEqual(users, []);
+  assert.deepEqual(users, ["app/catalogue.tsx", "services/flags.ts"]);
 });
 
 test("S-050: the progress rail fills by flex weight, never a percentage height (a collapsed section stayed tall on iOS once one item was ticked)", () => {
