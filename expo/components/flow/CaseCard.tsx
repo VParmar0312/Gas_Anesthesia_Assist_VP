@@ -1,10 +1,13 @@
 import React from "react";
-import { Text, View } from "react-native";
-import { PressableScale, useTheme } from "../ui";
+import { Text, View, useWindowDimensions } from "react-native";
+import { PressableScale, useRoleProps, useTheme } from "../ui";
 import { AlertCircle } from "../ui/icons";
-import { roles } from "../../constants/theme";
+import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { owedLine, stageRole, type CaseStage } from "./model";
+
+/** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
+const COUNT_UNDER_SCALE = 1.6;
 
 /**
  * One case, at a glance (04 §5.1): when, title, up to four facts, progress, and one line saying what it needs or
@@ -38,6 +41,20 @@ export function CaseCard({
   const needs = owedLine(owed);
   const compact = size === "compact";
   const hero = size === "hero";
+  // U1.6 (S-013): the title takes the cardTitle role (17/25, 600; no cap at AX1 and up, GAS2-U16-1 (a)). The hero card
+  // keeps title2 22/28 below AX1 and drops to the cardTitle size at AX1 and up, as screen and section titles do.
+  const { fontScale } = useWindowDimensions();
+  const cardTitle = roleStyle("cardTitle", fontScale);
+  const titleStyle =
+    hero && fontScale < AX1
+      ? { ...cardTitle, fontSize: typeScale.title2.size, lineHeight: typeScale.title2.line }
+      : cardTitle;
+  const titleProps = useRoleProps("cardTitle");
+  // S-120 (U1.6c): from font scale 1.6 (AX1 and up) the done/total count sits under the title instead of beside it, so
+  // the title keeps the card's width and no word of it breaks mid-word. React Native web reports font scale 1, so the
+  // header row also wraps: the title column keeps at least two thirds of the row, and a count too wide for the rest
+  // (very large text) drops under the title there too.
+  const countUnder = fontScale >= COUNT_UNDER_SCALE;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -59,37 +76,50 @@ export function CaseCard({
     >
       <Rail done={done} total={total} role={stageRole[stage]} />
       <View style={{ flex: 1, gap: 4 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ flex: 1 }}>
-            {when && !compact ? <Text style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>{when}</Text> : null}
-            <Text
-              numberOfLines={compact ? 1 : 2}
-              style={{ color: t.text, fontSize: hero ? 22 : 17, lineHeight: hero ? 28 : 25, fontWeight: "700" }}
-            >
+        <View
+          style={
+            countUnder
+              ? { flexDirection: "column", alignItems: "flex-start", gap: 4 }
+              : { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 }
+          }
+        >
+          <View
+            style={countUnder ? { alignSelf: "stretch" } : { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" }}
+          >
+            {when && !compact ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{when}</Text> : null}
+            <Text numberOfLines={compact ? 1 : 2} {...titleProps} style={{ ...titleStyle, color: t.text }}>
               {title}
             </Text>
           </View>
           {total ? (
-            <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{
+                color: t.muted,
+                fontSize: typeScale.subhead.size,
+                lineHeight: typeScale.subhead.line,
+                fontWeight: "700",
+                fontVariant: ["tabular-nums"],
+              }}
+            >
               {done}/{total}
             </Text>
           ) : null}
         </View>
         {facts.length && !compact ? (
-          <Text numberOfLines={1} style={{ color: t.muted, fontSize: 15, lineHeight: 22 }}>
+          <Text numberOfLines={1} style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
             {facts.slice(0, 4).join(" · ")}
           </Text>
         ) : null}
         {needs ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <AlertCircle size={15} color={r.caution.ink} strokeWidth={2} />
-            <Text numberOfLines={1} style={{ flex: 1, color: r.caution.ink, fontSize: 13, lineHeight: 19, fontWeight: "600" }}>
+            <Text numberOfLines={1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
               {needs}
             </Text>
           </View>
         ) : next && !compact ? (
           // S-045: two lines, so an item that opens with its condition still shows the action after the colon.
-          <Text numberOfLines={2} style={{ color: t.muted, fontSize: 13, lineHeight: 19 }}>
+          <Text numberOfLines={2} style={{ ...textRoles.secondary, color: t.muted }}>
             Next: {next}
           </Text>
         ) : null}

@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import { useTheme } from "../ui";
 import { BookMarked, FileSearch, Sparkles, TextQuote, User, type LucideIcon } from "../ui/icons";
-import { roles } from "../../constants/theme";
+import { roles, typeScale } from "../../constants/theme";
 import { provenance, provenanceText, type Provenance } from "./model";
 
 const icons: Record<Provenance, LucideIcon> = {
@@ -24,7 +24,8 @@ export function ProvenanceTag({ from, detail }: { from: Provenance; detail?: str
       style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", minHeight: 28 }}
     >
       <Icon size={13} color={c.ink} strokeWidth={2} />
-      <Text style={{ color: c.ink, fontSize: 12, lineHeight: 17, fontWeight: "600" }}>
+      {/* U1.6 (S-013): caption 12/17 at 600, with no Dynamic Type cap: a source line grows with the text size. */}
+      <Text style={{ color: c.ink, fontSize: typeScale.caption.size, lineHeight: typeScale.caption.line, fontWeight: "600" }}>
         {provenanceText(from, detail)}
       </Text>
     </View>

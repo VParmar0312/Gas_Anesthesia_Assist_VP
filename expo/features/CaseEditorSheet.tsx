@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Button, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
-import { metrics, radius, space } from "../constants/theme";
+import { metrics, radius, space, typeScale } from "../constants/theme";
 import { editorLayout } from "../content/editorLayout";
 import { GuardedModal } from "./AppLock";
 
@@ -225,8 +225,8 @@ export function CaseEditorSheet({
                   <Text
                     accessibilityRole="header"
                     style={{
-                      fontSize: 22,
-                      lineHeight: 28,
+                      fontSize: typeScale.title2.size,
+                      lineHeight: typeScale.title2.line,
                       fontWeight: "700",
                       color: theme.text,
                     }}

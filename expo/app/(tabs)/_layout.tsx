@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Platform } from "react-native";
+import { typeScale } from "../../constants/theme";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NativeShellTabs from "../../components/shell/NativeShellTabs";
@@ -57,7 +58,7 @@ export default function Layout() {
           paddingBottom: bottom,
           paddingTop: 8,
         },
-        tabBarLabelStyle: { fontSize: glove ? 15 : 12, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: glove ? typeScale.subhead.size : typeScale.caption.size, fontWeight: "600" },
       }}
     >
       <Tabs.Screen

@@ -7,7 +7,8 @@ import { usePagedCount } from "../components/ui/usePagedCount";
  * second (and the reverse on restore), so a crash between the two can leave a case in both places but never lose it.
  */
 import React, { useEffect, useState } from "react";
-import { Accordion, Button, Card, Choice, Notice, Txt } from "../components/ui";
+import { View } from "react-native";
+import { Accordion, Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseProblems, caseTags } from "../content/acgme/caseModel";
 import { readyToFile } from "../content/acgme/batch";
@@ -43,6 +44,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         : "Unable to save the change. Try again.",
     );
   const [show, setShow] = useState<CaseFilter>("All");
+  const [open, setOpen] = useState(false);
   const now = new Date();
 
   useEffect(() => {
@@ -95,110 +97,124 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
           onPress={() => router.push(`/file/${ready[0].caseId}`)}
         />
       )}
-      <Accordion title={`Your cases (${cases.data.length})`} tone="green">
-        <Choice
-          label="Show"
-          options={["All", ...caseTags, "Any complication"]}
-          value={show}
-          onChange={(v) => setShow(v as CaseFilter)}
-        />
-        {cases.loaded && !cases.error && newest.length === 0 && (
-          <Txt muted>
-            {show === "All" ? "No cases yet." : "No cases with this tag."}
-          </Txt>
-        )}
-        {newest.slice(0, shown).map((c) => (
-          // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are buttons below.
-          <SwipeRow
-            key={c.caseId}
-            right={{ label: "Repeat", onAction: () => repeat(c) }}
-            left={{
-              label: "Delete",
-              onAction: () => void remove(c).catch(failed),
-            }}
-          >
-            <Card>
-              <Txt
-                bold
-              >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
-              <Txt>{summary(c)}</Txt>
-              {((c.tags ?? []).length > 0 ||
-                (c.complications ?? []).length > 0) && (
-                <Txt muted size={13}>
-                  {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
-                </Txt>
-              )}
-              <Txt
-                muted
-              >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
-              {(() => {
-                const st = filing.data[c.caseId]?.status;
-                if (!acgme) return null;
-                if (!available) return null;
-                if (st === "changed")
-                  return (
-                    <Txt muted>
-                      Changed since filing. Review the existing entry on ACGME.
-                    </Txt>
-                  );
-                if (st === "filed")
-                  return (
-                    <Txt muted size={13}>
-                      Filed on ACGME
-                    </Txt>
-                  );
-                const preparation = reviews.get(c.caseId);
-                if (st !== "submitted" && preparation)
-                  return (
-                    <Button
-                      title={`Finish ${c.caseId} in preparation`}
-                      onPress={() => router.push(`/case/${preparation}`)}
-                    />
-                  );
-                if (st !== "submitted" && c.reconcile?.length)
-                  return (
-                    <Txt muted>
-                      Review this case under To confirm before filing.
-                    </Txt>
-                  );
-                return (
-                  <Button
-                    title={
-                      st === "submitted"
-                        ? `Confirm ${c.caseId} on ACGME`
-                        : `File ${c.caseId} to ACGME`
-                    }
-                    label={
-                      st !== "submitted" && caseProblems(c).length
-                        ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
-                        : undefined
-                    }
-                    onPress={() => router.push(`/file/${c.caseId}`)}
-                  />
-                );
-              })()}
-              <Button
-                title={`Repeat ${c.caseId}`}
-                label={`Log a new case like ${c.caseId}`}
-                subtle
-                onPress={() => repeat(c)}
-              />
-              <Button
-                title={`Delete ${c.caseId}`}
-                subtle
-                onPress={() => void remove(c).catch(failed)}
-              />
-            </Card>
-          </SwipeRow>
-        ))}
-        {newest.length > shown && (
-          <Button
-            subtle
-            title={`Show more cases (${shown} of ${newest.length} shown)`}
-            onPress={more}
+      {/* U1.6c: one row of the kit (a chevron that turns when open) instead of a filled, bordered +/− accordion. */}
+      <View style={{ gap: 8 }}>
+        <RowGroup>
+          <Row
+            title={`Your cases (${cases.data.length})`}
+            expanded={open}
+            hint={open ? "Hides your cases." : "Shows your cases."}
+            onPress={() => setOpen((o) => !o)}
           />
-        )}
-      </Accordion>
+        </RowGroup>
+        {open ? (
+          <Appear>
+            <Choice
+              label="Show"
+              options={["All", ...caseTags, "Any complication"]}
+              value={show}
+              onChange={(v) => setShow(v as CaseFilter)}
+            />
+            {cases.loaded && !cases.error && newest.length === 0 && (
+              <Txt muted>
+                {show === "All" ? "No cases yet." : "No cases with this tag."}
+              </Txt>
+            )}
+            {newest.slice(0, shown).map((c) => (
+              // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are
+              // buttons below.
+              <SwipeRow
+                key={c.caseId}
+                right={{ label: "Repeat", onAction: () => repeat(c) }}
+                left={{
+                  label: "Delete",
+                  onAction: () => void remove(c).catch(failed),
+                }}
+              >
+                <Card>
+                  <Txt
+                    bold
+                  >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
+                  <Txt>{summary(c)}</Txt>
+                  {((c.tags ?? []).length > 0 ||
+                    (c.complications ?? []).length > 0) && (
+                    <Txt muted size={13}>
+                      {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
+                    </Txt>
+                  )}
+                  <Txt
+                    muted
+                  >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
+                  {(() => {
+                    const st = filing.data[c.caseId]?.status;
+                    if (!acgme) return null;
+                    if (!available) return null;
+                    if (st === "changed")
+                      return (
+                        <Txt muted>
+                          Changed since filing. Review the existing entry on ACGME.
+                        </Txt>
+                      );
+                    if (st === "filed")
+                      return (
+                        <Txt muted size={13}>
+                          Filed on ACGME
+                        </Txt>
+                      );
+                    const preparation = reviews.get(c.caseId);
+                    if (st !== "submitted" && preparation)
+                      return (
+                        <Button
+                          title={`Finish ${c.caseId} in preparation`}
+                          onPress={() => router.push(`/case/${preparation}`)}
+                        />
+                      );
+                    if (st !== "submitted" && c.reconcile?.length)
+                      return (
+                        <Txt muted>
+                          Review this case under To confirm before filing.
+                        </Txt>
+                      );
+                    return (
+                      <Button
+                        title={
+                          st === "submitted"
+                            ? `Confirm ${c.caseId} on ACGME`
+                            : `File ${c.caseId} to ACGME`
+                        }
+                        label={
+                          st !== "submitted" && caseProblems(c).length
+                            ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
+                            : undefined
+                        }
+                        onPress={() => router.push(`/file/${c.caseId}`)}
+                      />
+                    );
+                  })()}
+                  <Button
+                    title={`Repeat ${c.caseId}`}
+                    label={`Log a new case like ${c.caseId}`}
+                    subtle
+                    onPress={() => repeat(c)}
+                  />
+                  <Button
+                    title={`Delete ${c.caseId}`}
+                    subtle
+                    onPress={() => void remove(c).catch(failed)}
+                  />
+                </Card>
+              </SwipeRow>
+            ))}
+            {newest.length > shown && (
+              <Button
+                subtle
+                title={`Show more cases (${shown} of ${newest.length} shown)`}
+                onPress={more}
+              />
+            )}
+          </Appear>
+        ) : null}
+      </View>
       {trash.data.length > 0 && (
         <Accordion title={`Trash (${trash.data.length})`} tone="amber">
           {trash.error && <Notice error>{trash.error}</Notice>}

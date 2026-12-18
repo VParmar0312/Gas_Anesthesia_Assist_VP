@@ -18,7 +18,7 @@ import {
 } from "../content/myChecklists";
 import { AddPartToCase } from "./case/AddToCase";
 import { myChecklistStore } from "../services/data";
-import { lineFor, type Tone, type TypeSize } from "../constants/theme";
+import { lineFor, typeScale, type Tone, type TypeSize } from "../constants/theme";
 
 /** Text with doses and numbers in bold, in the phase's colour. */
 export function Highlighted({
@@ -88,7 +88,7 @@ export function Legend({ titles }: { titles: string[] }) {
           <Text
             style={{
               color: t.tones[s.tone].ink,
-              fontSize: 13,
+              fontSize: typeScale.footnote.size,
               fontWeight: "600",
             }}
           >

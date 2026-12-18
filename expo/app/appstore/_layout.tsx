@@ -3,6 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 import { BAR_EDGE_INSET, Button, useTheme } from "../../components/ui";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
+import { typeScale } from "../../constants/theme";
 
 /** Stack for the screens carried from the App Store v1.0.0 build (D-12): native header with a back button. */
 export default function AppStoreLayout() {
@@ -35,7 +36,7 @@ export default function AppStoreLayout() {
         headerStyle: { backgroundColor: t.chrome },
         headerTintColor: t.accent,
         // Y-13: the iOS headline size (17 pt); the web header defaulted to 18 px.
-        headerTitleStyle: { color: t.text, fontSize: 17, fontWeight: "600" },
+        headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         contentStyle: { backgroundColor: t.bg },
         headerRight: crisis,
       }}

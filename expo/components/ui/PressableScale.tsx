@@ -15,6 +15,11 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** The 04 §2.7 press token: opacity 1 → 0.75 over metrics.motion.pressMs; with `scale`, the control also shrinks 3%. */
 export const PRESSED_OPACITY = 0.75;
+/**
+ * U1.6c: a disabled control is drawn at half opacity. PressableScale owns the opacity (its animated value is the last
+ * style, so a caller's own `opacity` would be overridden), so the dim is applied here for every disabled control.
+ */
+export const DISABLED_OPACITY = 0.5;
 const PRESSED_SCALE = 0.97;
 
 export type PressableScaleProps = Omit<PressableProps, "style"> & {
@@ -38,7 +43,11 @@ export function PressableScale({ style, scale = false, onPressIn, onPressOut, ..
       duration: reduced ? 0 : metrics.motion.pressMs,
       useNativeDriver: Platform.OS !== "web",
     }).start();
-  const opacity = pressed.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_OPACITY] });
+  const restOpacity = rest.disabled ? DISABLED_OPACITY : 1;
+  const opacity = pressed.interpolate({
+    inputRange: [0, 1],
+    outputRange: [restOpacity, restOpacity * PRESSED_OPACITY],
+  });
   const shrink = pressed.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_SCALE] });
   return (
     <AnimatedPressable

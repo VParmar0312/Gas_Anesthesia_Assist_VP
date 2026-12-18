@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useTheme } from "../ui";
-import { evidenceLevels, roles, type EvidenceLevel } from "../../constants/theme";
+import { roleProps, useTheme } from "../ui";
+import { evidenceLevels, roles, textRoles, type EvidenceLevel } from "../../constants/theme";
 
 /**
  * Evidence strength (04 §5.8; ADR-005 §7, D-23): bars, word and colour together. "Sources differ" (D-52) replaces
@@ -52,7 +52,9 @@ export function EvidenceBadge({
           ))}
         </View>
       ) : null}
-      <Text style={{ color: c.ink, fontSize: 12, lineHeight: 17, fontWeight: "700" }}>{word}</Text>
+      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink }}>
+        {word}
+      </Text>
     </Pressable>
   );
 }

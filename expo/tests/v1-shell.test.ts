@@ -47,7 +47,15 @@ test("S-009: v1 tool screens use the page frame (title in the page, bar title on
   const dir = join(root, "app", "appstore");
   const layout = readFileSync(join(dir, "_layout.tsx"), "utf8").replace(/\s+/g, " ");
   const frame = readFileSync(join(root, "features", "V1Frame.tsx"), "utf8");
-  assert.match(frame, /textRoles\.screenTitle/);
+  // U1.6 (S-013): the title takes the screenTitle role through the role hooks (size and Dynamic Type cap at the
+  // phone's text size) instead of spreading textRoles.screenTitle.
+  assert.match(frame.replace(/\s+/g, " "), /const style = useRoleStyle\("screenTitle"\); const capProps = useRoleProps\("screenTitle"\);/);
+  // U1.6c: no line cap on the title, so a long title wraps at large text sizes instead of ending in an ellipsis
+  // (scripts/dynamic-type-check.js fails on a cut title).
+  assert.match(frame.replace(/\s+/g, " "), /accessibilityRole="header" \{\.\.\.capProps\} style=\{\{ \.\.\.style, color: t\.text, marginBottom: 12 \}\}/);
+  const v1Title = frame.match(/export function V1Title[\s\S]*?\n\}/)?.[0];
+  assert.ok(v1Title, "found V1Title");
+  assert.doesNotMatch(v1Title, /numberOfLines/);
   assert.match(frame, /accessibilityRole="header"/);
   assert.match(frame, /headerTitle: show \? title : ""/);
   const screens: [string, string, boolean][] = [

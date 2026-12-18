@@ -2,6 +2,7 @@ import React from "react";
 import { Stack } from "expo-router";
 import { useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { typeScale } from "../../constants/theme";
 
 /**
  * Every navigator observes the preference, including nested case/crisis stacks (B-13).
@@ -26,7 +27,7 @@ function MotionStack() {
         headerStyle: { backgroundColor: t.chrome },
         headerTintColor: t.accent,
         // Y-13: the iOS headline size (17 pt), as in the v1.0.0 stack.
-        headerTitleStyle: { color: t.text, fontSize: 17, fontWeight: "600" },
+        headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         headerShadowVisible: false,
       }}
     />

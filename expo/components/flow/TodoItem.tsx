@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Appear, useGlove, useTheme } from "../ui";
 import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
-import { metrics, roles } from "../../constants/theme";
+import { metrics, roles, textRoles } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
 
@@ -52,7 +52,7 @@ export function TodoItem({
       {rich ? (
         rich
       ) : (
-        <Text style={{ color: checked ? t.muted : t.text, fontSize: 16, lineHeight: 23 }}>{text}</Text>
+        <Text style={{ ...textRoles.body, color: checked ? t.muted : t.text }}>{text}</Text>
       )}
       <ProvenanceTag from={from} detail={detail} />
     </View>

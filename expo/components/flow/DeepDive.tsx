@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Appear, useTheme } from "../ui";
 import { ChevronDown, ChevronUp } from "../ui/icons";
-import { roles, type Role } from "../../constants/theme";
+import { roles, typeScale, type Role } from "../../constants/theme";
 
 export type DeepDiveKind = "pearl" | "why" | "pitfall" | "differ";
 const kinds: Record<DeepDiveKind, { word: string; role: Role }> = {
@@ -43,7 +43,7 @@ export function DeepDive({
         })}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>
+          <Text style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
             <Text style={{ color: c.ink, fontWeight: "700" }}>{k.word} </Text>
             {takeaway}
           </Text>

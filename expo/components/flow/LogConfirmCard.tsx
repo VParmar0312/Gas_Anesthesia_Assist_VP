@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import { useTheme } from "../ui";
 import { AlertCircle, CheckCircle2 } from "../ui/icons";
-import { roles } from "../../constants/theme";
+import { roles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
 /**
@@ -42,8 +42,8 @@ export function LogConfirmCard({
           style={{
             flex: 1,
             color: r[role].ink,
-            fontSize: 15,
-            lineHeight: 22,
+            fontSize: typeScale.subhead.size,
+            lineHeight: typeScale.subhead.line,
             fontWeight: "600",
           }}
         >
@@ -67,8 +67,8 @@ export function LogConfirmCard({
         accessibilityRole="header"
         style={{
           color: t.text,
-          fontSize: 20,
-          lineHeight: 26,
+          fontSize: typeScale.title3.size,
+          lineHeight: typeScale.title3.line,
           fontWeight: "700",
         }}
       >
@@ -101,8 +101,8 @@ export function LogConfirmCard({
               style={{
                 width: 112,
                 color: t.muted,
-                fontSize: 15,
-                lineHeight: 22,
+                fontSize: typeScale.subhead.size,
+                lineHeight: typeScale.subhead.line,
               }}
             >
               {row.label}
@@ -111,8 +111,8 @@ export function LogConfirmCard({
               style={{
                 flex: 1,
                 color: row.missing ? r.caution.ink : t.text,
-                fontSize: 16,
-                lineHeight: 23,
+                fontSize: typeScale.callout.size,
+                lineHeight: typeScale.callout.line,
                 fontWeight: "600",
               }}
             >

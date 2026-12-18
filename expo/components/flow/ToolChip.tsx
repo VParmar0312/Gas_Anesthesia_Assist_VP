@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, Text } from "react-native";
 import { useGlove, useTheme } from "../ui";
 import { BookOpen, Calculator, ChevronRight } from "../ui/icons";
-import { metrics, roles } from "../../constants/theme";
+import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { provenance } from "./model";
 
 /**
@@ -80,15 +80,15 @@ export function ToolChip({
       <Text
         style={{
           color: t.text,
-          fontSize: 15,
-          lineHeight: 22,
+          fontSize: typeScale.subhead.size,
+          lineHeight: typeScale.subhead.line,
           fontWeight: "600",
         }}
       >
         {name}
       </Text>
       {tail ? (
-        <Text style={{ color: c.ink, fontSize: 13, lineHeight: 19 }}>
+        <Text style={{ ...textRoles.secondary, color: c.ink }}>
           · {tail}
         </Text>
       ) : null}

@@ -38,7 +38,54 @@ export const textRoles = {
   label: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
   numeral: { fontSize: 17, lineHeight: 25, fontWeight: "600", fontVariant: ["tabular-nums"] },
   numeralLarge: { fontSize: 22, lineHeight: 28, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  /** U1.6 (S-013, 04 §2.4): largeTitle 34/41, 700, tabular. A calculator result or the pace ring number. */
+  numeralHero: { fontSize: 34, lineHeight: 41, fontWeight: "700", fontVariant: ["tabular-nums"] },
 } as const;
+export type TextRole = keyof typeof textRoles;
+/**
+ * U1.6 (S-013): the Dynamic Type cap per role, from 04 §2.4 (the largest multiple of its size a role may reach). A role
+ * left out has no cap: on iOS a Text with no maxFontSizeMultiplier grows with the phone's text size without limit.
+ * `numeralLarge` is the 22 pt `numeral` and `unit` follows its numeral, so neither has a cap.
+ */
+export const roleCaps: Partial<Record<TextRole, number>> = {
+  screenTitle: 1.5,
+  sectionTitle: 1.6,
+  cardTitle: 1.8,
+  label: 2.0,
+  numeralHero: 1.3,
+};
+/**
+ * The font scale of the first accessibility text size (AX1, UIContentSizeCategoryAccessibilityMedium), as React
+ * Native reports it: node_modules/react-native/React/CoreModules/RCTAccessibilityManager.mm, multipliers table.
+ */
+export const AX1 = 1.786;
+/** The titles that drop to the cardTitle size and leading at accessibility sizes (roleStyle). */
+export const axDropRoles: readonly TextRole[] = ["screenTitle", "sectionTitle"];
+/** The titles whose Dynamic Type cap is lifted at accessibility sizes (roleCap). */
+export const axUncappedRoles: readonly TextRole[] = ["screenTitle", "sectionTitle", "cardTitle"];
+/**
+ * A role's style at a font scale (useWindowDimensions().fontScale). At accessibility sizes (fontScale >= AX1) the
+ * screen and section titles drop to the cardTitle size and leading and keep their own weight (04 §2.4), so a title
+ * still fits a word per line on an iPhone SE. Pure; the cap itself is the Text prop maxFontSizeMultiplier (roleCap).
+ */
+export function roleStyle(role: TextRole, fontScale = 1) {
+  const base = textRoles[role];
+  if (fontScale >= AX1 && axDropRoles.includes(role))
+    return { ...base, fontSize: textRoles.cardTitle.fontSize, lineHeight: textRoles.cardTitle.lineHeight };
+  return base;
+}
+/**
+ * A role's Dynamic Type cap (maxFontSizeMultiplier) at a font scale; undefined means no cap. This follows the
+ * default (a) of open owner question GAS2-U16-1, not the cap column of 04 §2.4: at AX1 and up the screen, section
+ * and card titles take no cap, so a title (17 pt after the drop) grows with the phone's text size and never renders
+ * smaller than the 16 pt running text beside it. With the §2.4 caps an AX5 title stayed at 17 × 1.8 = 30.6 px while
+ * body text reached 16 × 3.571 = 57.1 px. Below AX1 every title keeps its §2.4 cap; label (×2.0) and numeralHero
+ * (×1.3) keep theirs at every size.
+ */
+export function roleCap(role: TextRole, fontScale = 1): number | undefined {
+  if (fontScale >= AX1 && axUncappedRoles.includes(role)) return undefined;
+  return roleCaps[role];
+}
 /** Y-09: spacing on a 4 pt grid (2 for hairline offsets). */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 28, huge: 36 } as const;
 export const spaceSteps: readonly number[] = [0, ...Object.values(space), 32, 40, 48];
@@ -112,10 +159,14 @@ export const palettes = {
     },
   },
 };
+/**
+ * A drug or tool category's tone. Purple means Suggested and nothing else (D-60), so the sedation, induction,
+ * neuromuscular, body and dilution categories take slate; the icon beside a category tells it apart, not the colour.
+ */
 export function categoryTone(category: string): Tone {
   if (/opioid|analgesi|timing|fluid/i.test(category)) return "amber";
   if (/sedation|neuromuscular|induction|body|dilution/i.test(category))
-    return "purple";
+    return "slate";
   if (/vasopressor|emergency|hemo|crisis|cardiac|blood/i.test(category))
     return "rose";
   if (/reversal|success/i.test(category)) return "green";

@@ -8,6 +8,7 @@ import { Text, View } from "react-native";
 import { Button, Card, Field, Txt, useTheme } from "../components/ui";
 import { describeFindings } from "../utils/deidentify";
 import { applyReview, noChoices, ReviewChoices } from "../utils/deidReview";
+import { textRoles } from "../constants/theme";
 
 export default function DeidReview({
   text,
@@ -45,7 +46,7 @@ export default function DeidReview({
       </Txt>
       <Text
         accessibilityLabel="Original text with hidden words highlighted"
-        style={{ color: t.text, fontSize: 16, lineHeight: 23 }}
+        style={{ ...textRoles.body, color: t.text }}
       >
         {review.segments.map((s, i) =>
           s.kind === "plain" ? (

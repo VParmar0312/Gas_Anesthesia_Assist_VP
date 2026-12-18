@@ -14,6 +14,8 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { planGroups } from "../../../content/todayCases";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
 import { DICTATION_ENABLED } from "../../../content/dictation";
+import { typeScale } from "../../../constants/theme";
+import { dayTitle } from "../../../utils/dayTitle";
 
 type Day = keyof ReturnType<typeof planGroups>;
 function Preparations() {
@@ -49,16 +51,11 @@ function Preparations() {
           {rows.slice(0, shown).map((c) => {
             const { done, total } = checklistProgress(c.checklist);
             const title = c.draft.procedure || "Case";
-            const date = new Date(
-              c.draft.date + "T12:00:00",
-            ).toLocaleDateString(undefined, {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-              ...(today.slice(0, 4) !== c.draft.date.slice(0, 4)
-                ? { year: "numeric" }
-                : {}),
-            });
+            // U1.6b (rule 8): the day as Today writes it ("Sat 19 Dec"), with the year only outside this one.
+            const date = dayTitle(
+              c.draft.date,
+              today.slice(0, 4) !== c.draft.date.slice(0, 4),
+            );
             return (
               <Pressable
                 key={c.id}
@@ -138,23 +135,25 @@ export default function Prepare() {
           >
             <View style={{ flex: 1, gap: 8 }}>
               <Text
-                style={{ fontSize: 22, fontWeight: "700", color: t.onHero }}
+                style={{ fontSize: typeScale.title2.size, fontWeight: "700", color: t.onHero }}
               >
                 Start a case ›
               </Text>
               <Text
-                style={{ fontSize: 15, lineHeight: 20, color: t.heroMuted }}
+                style={{ fontSize: typeScale.subhead.size, lineHeight: 20, color: t.heroMuted }}
               >
                 Begin with a procedure or a few details.
               </Text>
             </View>
             {width >= 365 && fontScale <= 1.3 && <PlanArt />}
           </Pressable>
-          {/* S-046a (packet 029 §1): My checklists is one entry in Plan's top row, beside the board. */}
+          {/* S-046a (packet 029 §1): My checklists is one entry in Plan's top row, beside the board. U1.6b (rule 1): both
+              are unfilled, so Start a case above stays the screen's one focal element. */}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Button
               title="Tonight's board"
               fill
+              subtle
               onPress={() => router.push("/board")}
             />
             <Button

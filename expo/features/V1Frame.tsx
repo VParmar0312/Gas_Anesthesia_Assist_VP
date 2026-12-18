@@ -7,19 +7,23 @@ import React, { useCallback, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, Text } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
-import { textRoles } from "../constants/theme";
+import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
 
-/** Scrolled past this many points, the in-page title is gone under the bar (16 pt top padding + 34 pt line). */
+/**
+ * Scrolled past this many points, the in-page title is gone under the bar (16 pt top padding + 34 pt line). U1.6c: a
+ * title that wraps at a large text size is taller, so its later lines can still be on screen when the bar title appears;
+ * the bar title is never late, only early, and it still appears once the whole title has scrolled away.
+ */
 export const TITLE_SCROLL_Y = 40;
 
 export function V1Title({ title }: { title: string }) {
   const t = useTheme();
+  // U1.6 (S-013): the screenTitle role at the phone's text size; at AX1 and up the cardTitle size with no cap
+  // (GAS2-U16-1 (a)). U1.6c: no line cap, so a long title wraps at large text sizes instead of ending in an ellipsis.
+  const style = useRoleStyle("screenTitle");
+  const capProps = useRoleProps("screenTitle");
   return (
-    <Text
-      accessibilityRole="header"
-      numberOfLines={1}
-      style={{ ...textRoles.screenTitle, color: t.text, marginBottom: 12 }}
-    >
+    <Text accessibilityRole="header" {...capProps} style={{ ...style, color: t.text, marginBottom: 12 }}>
       {title}
     </Text>
   );

@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { metrics } from "../../constants/theme";
+import { metrics, typeScale } from "../../constants/theme";
 
 /** U1.4 (S-074): the kit's shared styles, moved unchanged from components/ui/index.tsx when the kit was split. */
 export const s = StyleSheet.create({
@@ -25,7 +25,7 @@ export const s = StyleSheet.create({
     borderRadius: 12,
     justifyContent: "center",
   },
-  input: { borderWidth: 1, borderRadius: 12, padding: 16, fontSize: 17 },
+  input: { borderWidth: 1, borderRadius: 12, padding: 16, fontSize: typeScale.body.size },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   check: {
     flexDirection: "row",

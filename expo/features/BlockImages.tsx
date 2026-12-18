@@ -36,6 +36,7 @@ import {
   Side,
   SIDE_OPTIONS,
 } from "../utils/imageFlip";
+import { typeScale } from "../constants/theme";
 
 const CREDIT = "Image: The POCUS Atlas, CC BY-NC 4.0";
 
@@ -80,7 +81,7 @@ function BigButton({
       <Text
         style={{
           color: selected ? "#000000" : "#FFFFFF",
-          fontSize: 17,
+          fontSize: typeScale.body.size,
           fontWeight: "700",
         }}
       >
@@ -142,7 +143,7 @@ export function ZoomView({
               accessibilityRole="header"
               style={{
                 color: "#FFFFFF",
-                fontSize: 17,
+                fontSize: typeScale.body.size,
                 fontWeight: "700",
               }}
             >
@@ -151,7 +152,7 @@ export function ZoomView({
             <Text
               style={{
                 color: side === "Mirrored" ? "#FFD580" : "#BBBBBB",
-                fontSize: 15,
+                fontSize: typeScale.subhead.size,
               }}
             >
               {[side === "Mirrored" ? "Mirrored · text reversed" : side, status]
@@ -221,7 +222,7 @@ export function ZoomView({
         <Text
           style={{
             color: "#BBBBBB",
-            fontSize: 12,
+            fontSize: typeScale.caption.size,
             textAlign: "center",
             paddingBottom: 8,
           }}

@@ -180,5 +180,19 @@ test("S-045: the hero's Next line is the first thing to do, not a profile of the
   assert.equal(kindFor(shownInSection), "do");
   // Lap chole's first line is an action after its condition; the card gives it two lines so the action shows.
   const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
-  assert.match(card, /numberOfLines=\{2\} style=\{\{ color: t\.muted, fontSize: 13, lineHeight: 19 \}\}> Next: \{next\}/);
+  // U1.6 (S-013): the line takes the secondary role (13/19) instead of a raw size; still two lines for Next.
+  assert.match(card, /numberOfLines=\{2\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}> Next: \{next\}/);
+});
+
+test("S-120 (U1.6c): at large text the case card's done/total count sits under the title, never squeezing it", () => {
+  const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
+  // iPhone: from font scale 1.6 (below AX1 1.786) the header is a column, the count under the title.
+  assert.match(card, /const COUNT_UNDER_SCALE = 1\.6;/);
+  assert.match(card, /const countUnder = fontScale >= COUNT_UNDER_SCALE;/);
+  assert.match(card, /countUnder \? \{ flexDirection: "column", alignItems: "flex-start", gap: 4 \}/);
+  // The web reports font scale 1: the row wraps, and the title column keeps two thirds of it, so a count too wide
+  // for the rest drops under the title instead of narrowing the title.
+  assert.match(card, /: \{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 \}/);
+  assert.match(card, /\{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" \}/);
+  assert.doesNotMatch(card, /<View style=\{\{ flex: 1 \}\}> \{when/);
 });

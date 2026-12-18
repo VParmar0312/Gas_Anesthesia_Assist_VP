@@ -26,13 +26,14 @@ import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
 import { doseCiteLine } from "../content/citeLabel";
 import { agentKey } from "../content/appstore/library";
 import { FavoriteIcon } from "./FavoriteIcon";
+import { DoseLine } from "./DoseLine";
 const sections: {
   id: DrugSection;
   title: string;
   tone: Tone;
   icon: SymbolName;
 }[] = [
-  { id: "mechanism", title: "Mechanism", tone: "purple", icon: "mechanism" },
+  { id: "mechanism", title: "Mechanism", tone: "slate", icon: "mechanism" },
   { id: "onset", title: "Onset", tone: "blue", icon: "clock" },
   { id: "duration", title: "Duration & recovery", tone: "teal", icon: "clock" },
   {
@@ -64,7 +65,7 @@ const sections: {
   {
     id: "specialPopulations",
     title: "Pregnancy, lactation & organ function",
-    tone: "purple",
+    tone: "slate",
     icon: "book",
   },
   { id: "pearls", title: "Clinical pearls", tone: "amber", icon: "book" },
@@ -114,9 +115,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
           propofolDoses.map((d) => (
             <View key={d.population} style={{ gap: 8 }}>
               <Txt bold>{d.text}</Txt>
-              <Txt bold size={22}>
-                {d.amount} {d.unit} · {d.route}
-              </Txt>
+              <DoseLine text={`${d.amount} ${d.unit} · ${d.route}`} />
               <Txt size={15}>{d.titration}</Txt>
               {mode === "learn" && (
                 <Txt muted size={13}>
@@ -131,7 +130,8 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         )}
         {v1 && (
           <View style={{ gap: 4 }}>
-            <Txt bold>{v1.dose}</Txt>
+            {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. */}
+            <DoseLine text={v1.dose} />
             {v1.maxDose && <Txt size={15}>Maximum: {v1.maxDose}</Txt>}
             {/* D-86: where the dose comes from, in a few words; the full references are under Sources. */}
             {doseCiteLine(check) && (

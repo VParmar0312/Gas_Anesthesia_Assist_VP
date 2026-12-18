@@ -1,24 +1,89 @@
 import React from "react";
-import { Text } from "react-native";
-import { lineFor, TypeSize } from "../../constants/theme";
+import { Platform, Text, type TextProps, type TextStyle, useWindowDimensions } from "react-native";
+import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../constants/theme";
 import { useTheme } from "./theme";
+
+/**
+ * U1.6 (S-013): a text role's Dynamic Type cap at the phone's font scale as Text props, for <Txt role> and for a raw
+ * <Text> that takes a role's style. iOS reads maxFontSizeMultiplier; no cap (roleCap undefined: a role with none, or a
+ * title at AX1 and up, GAS2-U16-1 (a)) means no prop, so the text grows without limit. React Native web drops the prop
+ * and reports font scale 1, so on the web the role is always written as data-fsrole, and the cap as data-fscap when
+ * there is one (dataSet); scripts/dynamic-type-check.js reads them to emulate an iOS text size, the AX1 title drop and
+ * lifted cap included.
+ */
+export function roleProps(role: TextRole, fontScale = 1): TextProps {
+  const cap = roleCap(role, fontScale);
+  const native: TextProps = cap === undefined ? {} : { maxFontSizeMultiplier: cap };
+  if (Platform.OS !== "web") return native;
+  // dataSet is a react-native-web prop that the React Native types do not list.
+  const dataSet = cap === undefined ? { fsrole: role } : { fsrole: role, fscap: String(cap) };
+  return { ...native, dataSet } as TextProps;
+}
+
+/** U1.6: a role's style at the phone's current text size (roleStyle: titles drop to the cardTitle size at AX1 and up). */
+export function useRoleStyle(role: TextRole): TextStyle {
+  const { fontScale } = useWindowDimensions();
+  return roleStyle(role, fontScale) as TextStyle;
+}
+
+/** U1.6: a role's cap props at the phone's current text size (roleProps: titles take no cap at AX1 and up). */
+export function useRoleProps(role: TextRole): TextProps {
+  const { fontScale } = useWindowDimensions();
+  return roleProps(role, fontScale);
+}
+
+/** <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role. */
+function RoleTxt({
+  children,
+  role,
+  color,
+  bold = false,
+}: {
+  children: React.ReactNode;
+  role: TextRole;
+  color: string;
+  bold?: boolean;
+}) {
+  const style = useRoleStyle(role);
+  const capProps = useRoleProps(role);
+  return (
+    <Text {...capProps} style={[style, { color }, bold ? { fontWeight: "700" } : null]}>
+      {children}
+    </Text>
+  );
+}
+
 export function Txt({
   children,
   muted = false,
   size = 16,
   bold = false,
+  role,
 }: {
   children: React.ReactNode;
   muted?: boolean;
-  /** Y-09: an iOS text-style size from typeScale (16 = callout, the running-text size). */
+  /** Y-09: an iOS text-style size from typeScale (16 = callout, the running-text size). Ignored when `role` is set. */
   size?: TypeSize;
   bold?: boolean;
+  /**
+   * U1.6 (S-013): a text role from constants/theme.ts textRoles: its size, leading, weight and Dynamic Type cap
+   * (maxFontSizeMultiplier). It is never passed on as the Text's accessibility role.
+   */
+  role?: TextRole;
 }) {
   const t = useTheme();
+  const color = muted ? t.muted : t.text;
+  // Only a role reads the font scale, so the many plain <Txt> nodes take no window subscription.
+  if (role)
+    return (
+      <RoleTxt role={role} color={color} bold={bold}>
+        {children}
+      </RoleTxt>
+    );
   return (
     <Text
       style={{
-        color: muted ? t.muted : t.text,
+        color,
         fontSize: size,
         lineHeight: lineFor(size),
         fontWeight: bold ? "700" : "400",

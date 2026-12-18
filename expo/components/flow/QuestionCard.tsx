@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
-import { metrics, roles } from "../../constants/theme";
+import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
 
@@ -67,9 +67,8 @@ export function QuestionCard({
         {position ? (
           <Text
             style={{
+              ...textRoles.secondary,
               color: t.muted,
-              fontSize: 13,
-              lineHeight: 19,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -80,15 +79,15 @@ export function QuestionCard({
           accessibilityRole="header"
           style={{
             color: t.text,
-            fontSize: 22,
-            lineHeight: 28,
+            fontSize: typeScale.title2.size,
+            lineHeight: typeScale.title2.line,
             fontWeight: "700",
           }}
         >
           {q.question}
         </Text>
         {q.hint ? (
-          <Text style={{ color: t.muted, fontSize: 15, lineHeight: 22 }}>
+          <Text style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
             {q.hint}
           </Text>
         ) : null}
@@ -126,8 +125,8 @@ export function QuestionCard({
                 style={{
                   flex: 1,
                   color: t.text,
-                  fontSize: 17,
-                  lineHeight: 25,
+                  fontSize: typeScale.body.size,
+                  lineHeight: typeScale.body.line,
                   fontWeight: on ? "700" : "400",
                 }}
               >
@@ -163,8 +162,8 @@ export function QuestionCard({
                 <Text
                   style={{
                     color: r.action.ink,
-                    fontSize: 15,
-                    lineHeight: 22,
+                    fontSize: typeScale.subhead.size,
+                    lineHeight: typeScale.subhead.line,
                     fontWeight: "600",
                   }}
                 >
@@ -192,7 +191,7 @@ export function QuestionCard({
               opacity: pressed ? 0.75 : 1,
             })}
           >
-            <Text style={{ color: t.muted, fontSize: 17, lineHeight: 25 }}>
+            <Text style={{ color: t.muted, fontSize: typeScale.body.size, lineHeight: typeScale.body.line }}>
               Other…
             </Text>
           </Pressable>

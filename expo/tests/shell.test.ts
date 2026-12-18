@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chooseShell, GLOVE_TAB_BAR_NOTICE, NATIVE_SHELL, nativeShellPossible } from "../content/shell";
+import { typeScale } from "../constants/theme";
 
 const root = join(__dirname, "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
@@ -127,7 +128,12 @@ test("U1.8 fix (Y-11): the bar's text is capped so Crisis fits the 44 pt bar at 
   );
   const kit = read("components", "ui", "index.tsx");
   assert.match(kit, /import \{ BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s \} from "\.\/styles";/);
-  assert.match(kit, /<Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ color: t\.accent, fontSize: 17 \}\}>\s*Back\s*<\/Text>/);
+  // U1.6 (S-013): the Back label takes the scale's body size (17 pt) instead of a raw number; still capped for the bar.
+  assert.equal(typeScale.body.size, 17);
+  assert.match(
+    kit,
+    /<Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ color: t\.accent, fontSize: typeScale\.body\.size \}\}>\s*Back\s*<\/Text>/,
+  );
 });
 
 test("U1.8: the pinned footer clears the home indicator only outside the JavaScript tabs", () => {

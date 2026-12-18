@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, Text } from "react-native";
 import { useTheme } from "../ui";
+import { textRoles, typeScale } from "../../constants/theme";
 
 /**
  * A number that matters, set apart from prose (04 §5.13): value in tabular numerals, unit beside it, and the basis
@@ -41,11 +42,21 @@ export function NumberChip({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      <Text style={{ color: t.text, fontSize: 16, lineHeight: 23, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+      <Text
+        style={{
+          color: t.text,
+          fontSize: typeScale.callout.size,
+          lineHeight: typeScale.callout.line,
+          fontWeight: "700",
+          fontVariant: ["tabular-nums"],
+        }}
+      >
         {value}
       </Text>
-      {unit ? <Text style={{ color: t.text, fontSize: 13, lineHeight: 19 }}>{unit}</Text> : null}
-      {basis ? <Text style={{ color: t.muted, fontSize: 12, lineHeight: 17 }}>{basis}</Text> : null}
+      {unit ? <Text style={{ ...textRoles.secondary, color: t.text }}>{unit}</Text> : null}
+      {basis ? (
+        <Text style={{ color: t.muted, fontSize: typeScale.caption.size, lineHeight: typeScale.caption.line }}>{basis}</Text>
+      ) : null}
     </Pressable>
   );
 }

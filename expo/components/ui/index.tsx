@@ -33,13 +33,14 @@ import { headerCrisisOnRoot } from "../../content/routes";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useTheme } from "./theme";
-import { Txt } from "./Txt";
+import { Txt, useRoleProps, useRoleStyle } from "./Txt";
+import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
 
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
 // `from "components/ui"` import is unchanged.
 export { useTheme, useGlove } from "./theme";
-export { Txt } from "./Txt";
+export { Txt, roleProps, useRoleProps, useRoleStyle } from "./Txt";
 export { Card } from "./Card";
 export { Heading } from "./Heading";
 export { Button } from "./Button";
@@ -142,6 +143,10 @@ export function Screen({
   // whose own safe area includes their floating bar) the pinned footer does.
   const inJsTabs = useContext(BottomTabBarHeightContext) !== undefined;
   const [footer, setFooter] = useState<React.ReactNode>(null);
+  // U1.6 (S-013): the title takes the screenTitle role; at AX1 and up it drops to the cardTitle size, with no cap
+  // (04 §2.4, GAS2-U16-1 (a)).
+  const titleStyle = useRoleStyle("screenTitle");
+  const titleProps = useRoleProps("screenTitle");
   const [slot] = useState(createBarSlot);
   // S-009 (04 §3): the title sits in the page; the bar shows it once it has scrolled away. This hook alone sets
   // headerTitle (MotionStack's default is ""), so re-running the bar's options never blanks a title already shown.
@@ -186,7 +191,7 @@ export function Screen({
               })}
             >
               <ChevronLeft color={t.accent} size={24} />
-              <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: 17 }}>
+              <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: typeScale.body.size }}>
                 Back
               </Text>
             </Pressable>
@@ -311,11 +316,10 @@ export function Screen({
           >
             <Text
               accessibilityRole="header"
+              {...titleProps}
               style={{
-                fontSize: 28,
-                lineHeight: 34,
+                ...titleStyle,
                 color: t.text,
-                fontWeight: "700",
                 letterSpacing: -0.7,
               }}
             >

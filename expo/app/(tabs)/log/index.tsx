@@ -24,6 +24,7 @@ import {
   Choice,
   sentence,
   CitationPanel,
+  Segmented,
 } from "../../../components/ui";
 import {
   acgmeCaseStore,
@@ -150,18 +151,19 @@ export default function Cases() {
       <StoreHealth />
       {error && <Notice error>{error}</Notice>}
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-        {view.acgme &&
-          (["cases", "progress"] as const).map((k) => (
-            <Button
-              key={k}
-              title={k === "cases" ? "Cases" : "Progress"}
-              label={`Show ${k === "cases" ? "cases" : "progress"}`}
-              subtle
-              selected={segment === k}
-              onPress={() => setSegment(k)}
+        {/* U1.6b (rule 6): Cases and Progress are one segmented control (one track, a selected thumb), not two
+            buttons that look like every other control. */}
+        <View style={{ flex: 1 }}>
+          {view.acgme && (
+            <Segmented
+              label="Show"
+              options={["cases", "progress"] as const}
+              value={segment}
+              onChange={setSegment}
+              display={(k) => (k === "cases" ? "Cases" : "Progress")}
             />
-          ))}
-        <View style={{ flex: 1 }} />
+          )}
+        </View>
         <Button
           title="⋯"
           label="More: board, rotations, detailed form, import, export and older cases"

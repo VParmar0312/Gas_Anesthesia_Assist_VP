@@ -18,9 +18,10 @@ const req = createRequire(__filename);
 test("S-046a Plan: My checklists sits in the top row beside Tonight's board, above the plans", () => {
   const plan = flat(read(whereIs('title="My checklists"', "plan")[0]));
   const row = plan.match(
-    /<View style=\{\{ flexDirection: "row", flexWrap: "wrap", gap: 8 \}\}> <Button title="Tonight's board" fill onPress=\{\(\) => router\.push\("\/board"\)\} \/> <Button title="My checklists" fill subtle onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/> <\/View>/,
+    /<View style=\{\{ flexDirection: "row", flexWrap: "wrap", gap: 8 \}\}> <Button title="Tonight's board" fill subtle onPress=\{\(\) => router\.push\("\/board"\)\} \/> <Button title="My checklists" fill subtle onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/> <\/View>/,
   );
-  assert.ok(row, "one row: the board, then My checklists");
+  // U1.6b (rule 1): both entries are unfilled (fill subtle), so Start a case is Plan's one focal element.
+  assert.ok(row, "one row: the board, then My checklists, both unfilled");
   assert.equal(
     flat(read("plan")).match(/title="My checklists"/g)?.length,
     1,

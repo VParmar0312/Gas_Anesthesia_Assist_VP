@@ -34,13 +34,17 @@ function TabButton({ label, active, onPress, icon }: { label: string; active: bo
   );
 }
 
-function ResultRow({ label, value, unit, color, small }: { label: string; value: string; unit?: string; color?: string; small?: boolean }) {
+/**
+ * A calculator result in the neutral numeral colour (textPrimary). A result's colour carried no meaning, and purple,
+ * amber and red each have one elsewhere (D-60: purple is Suggested, red is crisis or destructive), so none is used here.
+ */
+function ResultRow({ label, value, unit, small }: { label: string; value: string; unit?: string; small?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
   return (
     <View style={styles.resultRow}>
       <Text style={[styles.resultLabel, small && { ...textRoles.secondary }]}>{label}</Text>
       <View style={styles.resultRight}>
-        <Text style={[styles.resultValue, color ? { color } : undefined, small && { ...textRoles.body }]}>{value}</Text>
+        <Text style={[styles.resultValue, small && { ...textRoles.body }]}>{value}</Text>
         {unit && <Text style={styles.resultUnit}>{unit}</Text>}
       </View>
     </View>
@@ -179,13 +183,13 @@ export default function CalculatorsScreen() {
         </Pressable>
       </View>
       <View style={styles.resultsCard}>
-        <ResultRow label="BMI" value={bodyWeightMetrics.bmi} unit={`kg/m² (${bodyWeightMetrics.bmiCategory})`} color={Colors.accent} />
+        <ResultRow label="BMI" value={bodyWeightMetrics.bmi} unit={`kg/m² (${bodyWeightMetrics.bmiCategory})`} />
         <View style={styles.divider} />
-        <ResultRow label="Ideal Body Weight" value={bodyWeightMetrics.ibw} unit="kg" color={Colors.blue} />
+        <ResultRow label="Ideal Body Weight" value={bodyWeightMetrics.ibw} unit="kg" />
         <View style={styles.divider} />
-        <ResultRow label="Lean Body Mass" value={bodyWeightMetrics.lbm} unit="kg" color={Colors.purple} />
+        <ResultRow label="Lean Body Mass" value={bodyWeightMetrics.lbm} unit="kg" />
         <View style={styles.divider} />
-        <ResultRow label="Adjusted Body Weight" value={bodyWeightMetrics.abw} unit="kg" color={Colors.orange} />
+        <ResultRow label="Adjusted Body Weight" value={bodyWeightMetrics.abw} unit="kg" />
       </View>
       <View style={styles.formulaCard}>
         <Text style={styles.formulaTitle}>Formulas (Devine)</Text>
@@ -213,13 +217,13 @@ export default function CalculatorsScreen() {
         <Slider accessibilityLabel="NPO Duration (hours)" style={styles.slider} minimumValue={1} maximumValue={24} step={1} value={npoHours} onValueChange={setNpoHours} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
       </View>
       <View style={styles.resultsCard}>
-        <ResultRow label="Maintenance Rate (4-2-1)" value={String(fluidCalcs.hourlyRate)} unit="mL/hr" color={Colors.accent} />
+        <ResultRow label="Maintenance Rate (4-2-1)" value={String(fluidCalcs.hourlyRate)} unit="mL/hr" />
         <View style={styles.divider} />
-        <ResultRow label="NPO Deficit" value={String(fluidCalcs.npoDeficit)} unit="mL" color={Colors.orange} />
+        <ResultRow label="NPO Deficit" value={String(fluidCalcs.npoDeficit)} unit="mL" />
         <View style={styles.divider} />
-        <ResultRow label="1st Hour (50% deficit + maint)" value={String(fluidCalcs.firstHour)} unit="mL" color={Colors.blue} />
+        <ResultRow label="1st Hour (50% deficit + maint)" value={String(fluidCalcs.firstHour)} unit="mL" />
         <View style={styles.divider} />
-        <ResultRow label="2nd Hour (25% deficit + maint)" value={String(fluidCalcs.secondHour)} unit="mL" color={Colors.blue} />
+        <ResultRow label="2nd Hour (25% deficit + maint)" value={String(fluidCalcs.secondHour)} unit="mL" />
       </View>
       <View style={styles.formulaCard}>
         <Text style={styles.formulaTitle}>4-2-1 Rule</Text>
@@ -270,11 +274,11 @@ export default function CalculatorsScreen() {
         <Slider accessibilityLabel="Min Acceptable Hct (%)" style={styles.slider} minimumValue={15} maximumValue={40} step={1} value={hctMinimum} onValueChange={setHctMinimum} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
       </View>
       <View style={styles.resultsCard}>
-        <ResultRow label="Estimated Blood Volume" value={String(bloodCalcs.ebv)} unit="mL" color={Colors.emergency} />
+        <ResultRow label="Estimated Blood Volume" value={String(bloodCalcs.ebv)} unit="mL" />
         <View style={styles.divider} />
-        <ResultRow label="Allowable Blood Loss" value={String(bloodCalcs.abl)} unit="mL" color={Colors.orange} />
+        <ResultRow label="Allowable Blood Loss" value={String(bloodCalcs.abl)} unit="mL" />
         <View style={styles.divider} />
-        <ResultRow label="Hgb Transfusion Trigger" value={bloodCalcs.transfusionTrigger} unit="g/dL" color={Colors.warning} />
+        <ResultRow label="Hgb Transfusion Trigger" value={bloodCalcs.transfusionTrigger} unit="g/dL" />
       </View>
       <View style={styles.formulaCard}>
         <Text style={styles.formulaTitle}>EBV (mL/kg)</Text>
@@ -311,11 +315,11 @@ export default function CalculatorsScreen() {
         </Pressable>
       </View>
       <View style={styles.resultsCard}>
-        <ResultRow label="Agent" value={laCalcs.name} color={Colors.accent} />
+        <ResultRow label="Agent" value={laCalcs.name} />
         <View style={styles.divider} />
-        <ResultRow label="Max Dose" value={String(laCalcs.maxPerKg)} unit="mg/kg" color={Colors.blue} />
+        <ResultRow label="Max Dose" value={String(laCalcs.maxPerKg)} unit="mg/kg" />
         <View style={styles.divider} />
-        <ResultRow label="Total Max for Patient" value={String(laCalcs.totalMax)} unit="mg" color={Colors.emergency} />
+        <ResultRow label="Total Max for Patient" value={String(laCalcs.totalMax)} unit="mg" />
       </View>
       <View style={styles.concentrationCard}>
         <Text style={styles.formulaTitle}>Volume by Concentration</Text>
@@ -370,17 +374,17 @@ export default function CalculatorsScreen() {
       </View>
 
       <View style={styles.resultsCard}>
-        <ResultRow label={`${VOLATILE_AGENTS[selectedAgent].name} Base MAC`} value={macCalcs.baseMac} unit="%" color={Colors.textTertiary} small />
+        <ResultRow label={`${VOLATILE_AGENTS[selectedAgent].name} Base MAC`} value={macCalcs.baseMac} unit="%" small />
         <View style={styles.divider} />
-        <ResultRow label={`Age-Adjusted MAC (${age} yr)`} value={macCalcs.ageMac} unit="%" color={Colors.blue} />
+        <ResultRow label={`Age-Adjusted MAC (${age} yr)`} value={macCalcs.ageMac} unit="%" />
         <View style={styles.divider} />
-        <ResultRow label="Final Adjusted MAC" value={macCalcs.finalMac} unit="%" color={Colors.accent} />
+        <ResultRow label="Final Adjusted MAC" value={macCalcs.finalMac} unit="%" />
         <View style={styles.divider} />
-        <ResultRow label="MAC-Awake" value={macCalcs.macAwake} unit="% (≈ emergence)" color={Colors.orange} small />
+        <ResultRow label="MAC-Awake" value={macCalcs.macAwake} unit="% (≈ emergence)" small />
         <View style={styles.divider} />
-        <ResultRow label="MAC-BAR" value={macCalcs.macBar} unit="% (blocks stress response)" color={Colors.purple} small />
+        <ResultRow label="MAC-BAR" value={macCalcs.macBar} unit="% (blocks stress response)" small />
         <View style={styles.divider} />
-        <ResultRow label="Blood:Gas coefficient" value={String(macCalcs.bloodGas)} unit="(lower = faster)" color={Colors.textSecondary} small />
+        <ResultRow label="Blood:Gas coefficient" value={String(macCalcs.bloodGas)} unit="(lower = faster)" small />
       </View>
 
       <View style={styles.formulaCard}>
@@ -496,17 +500,17 @@ export default function CalculatorsScreen() {
         </View>
 
         <View style={styles.resultsCard}>
-          <ResultRow label="Infusion Rate" value={dripCalcs.rateMLPerHr} unit="mL/hr" color={Colors.accent} />
+          <ResultRow label="Infusion Rate" value={dripCalcs.rateMLPerHr} unit="mL/hr" />
           <View style={styles.divider} />
           {dripCalcs.mcgPerMin && (
             <>
-              <ResultRow label="Total Dose" value={dripCalcs.mcgPerMin} unit={dripCalcs.totalUnit} color={Colors.blue} small />
+              <ResultRow label="Total Dose" value={dripCalcs.mcgPerMin} unit={dripCalcs.totalUnit} small />
               <View style={styles.divider} />
             </>
           )}
-          <ResultRow label="Standard Mix" value={dripCalcs.stdMix} color={Colors.textSecondary} small />
+          <ResultRow label="Standard Mix" value={dripCalcs.stdMix} small />
           <View style={styles.divider} />
-          <ResultRow label="Concentration" value={dripCalcs.concDisplay} color={Colors.orange} small />
+          <ResultRow label="Concentration" value={dripCalcs.concDisplay} small />
         </View>
 
         <View style={styles.formulaCard}>

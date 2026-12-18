@@ -9,7 +9,7 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTheme } from "../components/ui";
-import { lineFor, type Tone, type TypeSize } from "../constants/theme";
+import { lineFor, typeScale, type Tone, type TypeSize } from "../constants/theme";
 import { Highlighted } from "./CaseChecklist";
 
 export const QUICK_LINES = 3;
@@ -80,8 +80,8 @@ export function QuickLine({
           <Text
             style={{
               color: t.tones[tone].ink,
-              fontSize: 15,
-              lineHeight: lineFor(15),
+              fontSize: typeScale.subhead.size,
+              lineHeight: lineFor(typeScale.subhead.size),
               fontWeight: "600",
             }}
           >

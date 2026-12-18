@@ -1,18 +1,16 @@
 import React from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
-import { palettes, space } from "../../constants/theme";
+import { palettes, space, typeScale } from "../../constants/theme";
 import { useTheme } from "./index";
+import { dayTitle } from "../../utils/dayTitle";
 
 /** Original decorative calendar and checklist. The actual date is plain
  * scalable text. Local noon keeps the selected day in the phone's timezone. */
 export default function CaseDateBanner({ date }: { date: string }) {
   const t = useTheme();
-  const day = new Date(date + "T12:00:00").toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  // U1.6b (rule 8): the day as Today writes it ("Sat 19 Dec").
+  const day = dayTitle(date);
   const mint = palettes.dark.accent,
     ink = t.hero,
     paper = t.onHero,
@@ -31,7 +29,7 @@ export default function CaseDateBanner({ date }: { date: string }) {
         <Text
           style={{
             color: sky,
-            fontSize: 12,
+            fontSize: typeScale.caption.size,
             fontWeight: "700",
             letterSpacing: 2,
           }}
@@ -40,7 +38,7 @@ export default function CaseDateBanner({ date }: { date: string }) {
         </Text>
         <Text
           accessibilityLiveRegion="polite"
-          style={{ color: paper, fontSize: 20, fontWeight: "700" }}
+          style={{ color: paper, fontSize: typeScale.title3.size, fontWeight: "700" }}
         >
           {day}
         </Text>

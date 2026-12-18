@@ -1,6 +1,6 @@
 import React from "react";
 import { Platform, Pressable, Text } from "react-native";
-import { metrics } from "../../constants/theme";
+import { metrics, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 export function Button({
@@ -96,7 +96,7 @@ export function Button({
             : danger
               ? t.bg
               : t.onAccent,
-          fontSize: glove ? 17 : 16,
+          fontSize: glove ? typeScale.body.size : typeScale.callout.size,
           fontWeight: "600",
           textAlign: "center",
         }}

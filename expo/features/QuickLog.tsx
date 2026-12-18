@@ -15,6 +15,8 @@ import {
   Choice,
   Field,
   Notice,
+  Row,
+  RowGroup,
   Txt,
 } from "../components/ui";
 import { CaseEditorSheet } from "./CaseEditorSheet";
@@ -125,6 +127,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   // save or a cleared receipt leaves a one-case receipt without extra bookkeeping.
   const [batch, setBatch] = useState<AcgmeCase[]>([]);
   const [tally, setTally] = useState(1);
+  const [copiesOpen, setCopiesOpen] = useState(false);
   const router = useRouter();
   const reviews = useFilingReviews();
   const filing = useStore(filingStore);
@@ -457,33 +460,63 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
             />
           )}
           {last && (
-            <View style={{ gap: 8 }}>
-              <Button
-                title={
-                  tally > 1
-                    ? `Log ${tally} like last case · ${summary(last)}`
-                    : `Same as last case · ${summary(last)}`
-                }
-                hint={
-                  tally > 1
-                    ? `Logs ${tally} copies of the last case now; Undo removes all of them.`
-                    : undefined
-                }
-                subtle
-                disabled={!loaded || busy}
-                onPress={() => {
-                  if (tally > 1) return logTally();
-                  setSaved(null);
-                  begin(draftFromCase(last, localDate()));
-                }}
-              />
-              <Button
-                title={`× ${tally}`}
-                label={`Copies of the last case: ${tally}`}
-                hint={`Tap for one more copy, up to ${TALLY_CAP}; after ${TALLY_CAP} it goes back to 1.`}
-                subtle
-                onPress={() => setTally((n) => (n >= TALLY_CAP ? 1 : n + 1))}
-              />
+            // U1.6b (rule 2): the last case and its copy count are two rows of one surface with a hairline between,
+            // not two boxes inside the panel. The rows run to the panel's edges, so their text lines up with the rest.
+            <View style={{ marginHorizontal: -16 }}>
+              <RowGroup>
+                <Row
+                  title={
+                    tally > 1
+                      ? `Log ${tally} like last case · ${summary(last)}`
+                      : `Same as last case · ${summary(last)}`
+                  }
+                  hint={
+                    tally > 1
+                      ? `Logs ${tally} copies of the last case now; Undo removes all of them.`
+                      : undefined
+                  }
+                  disabled={!loaded || busy}
+                  onPress={() => {
+                    if (tally > 1) return logTally();
+                    setSaved(null);
+                    begin(draftFromCase(last, localDate()));
+                  }}
+                />
+                {/* A value cell: the count and a chevron; a tap opens the choice of 1 to TALLY_CAP in place. */}
+                <Row
+                  title="Copies of the last case"
+                  value={`× ${tally}`}
+                  expanded={copiesOpen}
+                  label={`Copies of the last case: ${tally}`}
+                  hint={copiesOpen ? "Closes the choice." : `Opens a choice of 1 to ${TALLY_CAP} copies.`}
+                  onPress={() => setCopiesOpen((open) => !open)}
+                />
+                {copiesOpen ? (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      paddingHorizontal: 16,
+                      paddingVertical: 12,
+                    }}
+                  >
+                    {Array.from({ length: TALLY_CAP }, (_, i) => i + 1).map((n) => (
+                      <Button
+                        key={n}
+                        title={`${n}`}
+                        label={`${n} ${n === 1 ? "copy" : "copies"}`}
+                        subtle
+                        selected={n === tally}
+                        onPress={() => {
+                          setTally(n);
+                          setCopiesOpen(false);
+                        }}
+                      />
+                    ))}
+                  </View>
+                ) : null}
+              </RowGroup>
             </View>
           )}
           {note ? <Txt muted>{note}</Txt> : null}

@@ -1,0 +1,222 @@
+/**
+ * U1.6b design review fixes: hierarchy (Plan's one focal element), density (no box inside a box on Log), dose type
+ * (only the number is the hero), colour meaning (purple is Suggested only, D-60), a segmented Cases/Progress control and
+ * one way of writing a day. Style only: the joined dose text is the string the page showed before (D-12).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { AX1, categoryTone, roleCap, roleStyle, textRoles, typeScale, type TextRole } from "../constants/theme";
+import { doseLineParts, unbreakable } from "../utils/highlight";
+import { dayTitle } from "../utils/dayTitle";
+import { propofolDoses } from "../content/drugDetails";
+import { checkedDrugs } from "../content/drugChecks";
+
+const root = path.join(__dirname, "..");
+const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), "utf8");
+const flat = (...p: string[]) => read(...p).replace(/\s+/g, " ");
+
+test("U1.6b rule 3: a dose string has at most one hero, its first dose range; the parts join back to the text unchanged", () => {
+  assert.deepEqual(doseLineParts("approximately 1–1.5 mg/kg · IV"), [
+    { text: "approximately ", kind: "plain" },
+    { text: "1–1.5", kind: "hero" },
+    { text: " mg/kg", kind: "plain" },
+    { text: " · IV", kind: "plain" },
+  ]);
+  // A later dose on the same string is a smaller numeral with a plain unit, never a second hero.
+  assert.deepEqual(doseLineParts("0.02–0.04 mg/kg IV/IM (max 4 mg per dose)"), [
+    { text: "0.02–0.04", kind: "hero" },
+    { text: " mg/kg", kind: "plain" },
+    { text: " IV/IM (max ", kind: "plain" },
+    { text: "4", kind: "numeral" },
+    { text: " mg", kind: "plain" },
+    { text: " per dose)", kind: "plain" },
+  ]);
+  // A compound dose stays one string: the separators stay inside plain text, never at the end of a split row.
+  const compound = "1–2 mg/kg IV; 4–6 mg/kg IM (induction)";
+  assert.deepEqual(
+    doseLineParts(compound).map((p) => [p.text, p.kind]),
+    [
+      ["1–2", "hero"],
+      [" mg/kg", "plain"],
+      [" IV; ", "plain"],
+      ["4–6", "numeral"],
+      [" mg/kg", "plain"],
+      [" IM (induction)", "plain"],
+    ],
+  );
+  // D-12: every propofol label line and every v1 dose joins back to the exact string, with at most one hero.
+  const texts = [
+    ...propofolDoses.map((d) => `${d.amount} ${d.unit} · ${d.route}`),
+    ...checkedDrugs.map((d) => d.dose),
+  ];
+  for (const text of texts) {
+    const parts = doseLineParts(text);
+    assert.equal(parts.map((p) => p.text).join(""), text, text);
+    assert.ok(parts.filter((p) => p.kind === "hero").length <= 1, text);
+    // U1.6c: a string with numerals has exactly one hero when it carries a dose (a number with a dose unit), else none.
+    const hasDose = /\d\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?!\w)/.test(text);
+    if (parts.some((p) => p.kind === "numeral"))
+      assert.equal(parts.filter((p) => p.kind === "hero").length, hasDose ? 1 : 0, text);
+  }
+});
+
+test("U1.6c rule 3: the dose hero is a dose, never a threshold: a dose unit follows it and no comparison sign precedes it", () => {
+  const texts = [
+    ...propofolDoses.map((d) => `${d.amount} ${d.unit} · ${d.route}`),
+    ...checkedDrugs.map((d) => d.dose),
+  ];
+  const doseUnit = /^\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?:\/(?:kg|min|hr|h|mL))?(?!\w)/;
+  let heroes = 0;
+  for (const text of texts) {
+    const parts = doseLineParts(text);
+    const i = parts.findIndex((p) => p.kind === "hero");
+    if (i < 0) continue;
+    heroes++;
+    const before = parts.slice(0, i).map((p) => p.text).join("");
+    const after = parts.slice(i + 1).map((p) => p.text).join("");
+    assert.match(after, doseUnit, `hero "${parts[i].text}" is not followed by a dose unit: ${text}`);
+    assert.doesNotMatch(before, /[≥≤<>]\s*$/, `hero "${parts[i].text}" is a threshold: ${text}`);
+  }
+  assert.ok(heroes >= 60, `only ${heroes} dose strings have a hero`);
+  // "≥ 50 kg" is the weight band; the dose is 1000 mg.
+  const acetaminophen = checkedDrugs.find((d) => d.name === "Acetaminophen IV (Ofirmev)");
+  assert.ok(acetaminophen);
+  assert.equal(doseLineParts(acetaminophen.dose).find((p) => p.kind === "hero")?.text, "1000");
+  assert.deepEqual(
+    doseLineParts("≥ 50 kg: 1000 mg IV q6h").map((p) => [p.text, p.kind]),
+    [
+      ["≥ ", "plain"],
+      ["50", "numeral"],
+      [" kg", "plain"],
+      [": ", "plain"],
+      ["1000", "hero"],
+      [" mg", "plain"],
+      [" IV q6h", "plain"],
+    ],
+  );
+  // An inhaled agent's MAC percentage is not a dose: its line keeps every number as a numeral and has no hero.
+  for (const name of ["Sevoflurane", "Desflurane", "Isoflurane", "Nitrous Oxide"]) {
+    const drug = checkedDrugs.find((d) => d.name === name);
+    assert.ok(drug, name);
+    assert.equal(doseLineParts(drug.dose).filter((p) => p.kind === "hero").length, 0, drug.dose);
+  }
+});
+
+test("U1.6b rule 3: a number range never breaks across lines, and only invisible joiners are added", () => {
+  assert.equal(unbreakable("100–200"), "100\u2060–\u2060200");
+  assert.equal(unbreakable("2 to 4"), "2\u00A0to\u00A04");
+  assert.equal(unbreakable("4"), "4");
+  for (const p of checkedDrugs.flatMap((d) => doseLineParts(d.dose)).filter((p) => p.kind !== "plain"))
+    assert.equal(unbreakable(p.text).replace(/\u2060/g, "").replace(/\u00A0/g, " "), p.text);
+});
+
+test("U1.6b rule 3: every dose on a drug page is one DoseLine; only the first number is the hero", () => {
+  const drug = flat("features", "DrugDetail.tsx");
+  assert.match(drug, /<DoseLine text=\{`\$\{d\.amount\} \$\{d\.unit\} · \$\{d\.route\}`\} \/>/);
+  assert.match(drug, /<DoseLine text=\{v1\.dose\} \/>/);
+  assert.doesNotMatch(drug, /doseLines|\.split\(/);
+  assert.doesNotMatch(drug, /<Txt bold size=\{22\}>/);
+  assert.doesNotMatch(drug, /<Txt bold>\{v1\.dose\}<\/Txt>/);
+  const line = flat("features", "DoseLine.tsx");
+  assert.match(line, /const hero = useRoleStyle\("numeralLarge"\); const heroProps = useRoleProps\("numeralLarge"\);/);
+  assert.match(line, /style=\{\{ \.\.\.hero, fontWeight: "700", color: t\.text \}\}/);
+  assert.match(line, /useRoleStyle\("numeral"\)/);
+  assert.equal(line.match(/\{unbreakable\(p\.text\)\}/g)?.length, 2);
+  assert.match(line, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
+});
+
+test("U1.6b rule 3: at every text size the dose hero renders at least as large as the numerals and text beside it", () => {
+  // The roles DoseLine gives the hero, the later numerals and the running text, read from the component.
+  const line = flat("features", "DoseLine.tsx");
+  const roleOf = (name: string) => line.match(new RegExp(`const ${name} = useRoleStyle\\("(\\w+)"\\)`))?.[1] as TextRole;
+  const hero = roleOf("hero");
+  const numeral = roleOf("numeral");
+  assert.ok(hero in textRoles && numeral in textRoles, `${hero} / ${numeral}`);
+  assert.match(line, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
+  // Rendered size on iOS: the role's size at that scale times min(scale, cap); no cap means no limit.
+  const px = (role: TextRole, scale: number) =>
+    roleStyle(role, scale).fontSize * Math.min(scale, roleCap(role, scale) ?? Infinity);
+  // The default size, XXXL and the accessibility sizes AX1, AX2, AX3 and AX5 (RCTAccessibilityManager.mm).
+  for (const scale of [1, 1.353, AX1, 2.143, 2.643, 3.571]) {
+    const body = textRoles.body.fontSize * scale; // the running text has no role cap
+    assert.ok(px(hero, scale) >= px(numeral, scale), `hero ${px(hero, scale)} px >= numeral ${px(numeral, scale)} px at ${scale}`);
+    assert.ok(px(hero, scale) >= body, `hero ${px(hero, scale)} px >= running text ${body} px at ${scale}`);
+  }
+  // No new rendered size: the hero is the 22 pt the propofol amount line had before (Txt bold size={22}), never smaller
+  // than that line at any text size.
+  assert.equal(textRoles[hero].fontSize, typeScale.title2.size);
+  assert.equal(px(hero, 3.571), typeScale.title2.size * 3.571);
+});
+
+test("U1.6b rule 4 (D-60): no category or drug section is purple; calculator results take the neutral numeral colour", () => {
+  for (const c of ["Induction / sedation", "Neuromuscular blocker", "Sedation", "Body weight", "Dilution"])
+    assert.notEqual(categoryTone(c), "purple", c);
+  assert.equal(categoryTone("Induction / sedation"), "slate");
+  assert.doesNotMatch(read("features", "DrugDetail.tsx"), /tone: "purple"/);
+  const calc = read("app", "appstore", "calculators.tsx");
+  assert.doesNotMatch(calc, /<ResultRow [^>]*color=/);
+  assert.match(calc, /<Text style=\{\[styles\.resultValue, small && \{ \.\.\.textRoles\.body \}\]\}>\{value\}<\/Text>/);
+  assert.match(calc, /resultValue: \{ \.\.\.textRoles\.numeralLarge, color: Colors\.textPrimary \}/);
+});
+
+test("U1.6b rule 6: Log's Cases and Progress are one segmented control, not two buttons", () => {
+  const log = flat("app", "(tabs)", "log", "index.tsx");
+  assert.match(
+    log,
+    /<Segmented label="Show" options=\{\["cases", "progress"\] as const\} value=\{segment\} onChange=\{setSegment\} display=\{\(k\) => \(k === "cases" \? "Cases" : "Progress"\)\} \/>/,
+  );
+  assert.doesNotMatch(log, /title=\{k === "cases" \? "Cases" : "Progress"\}/);
+});
+
+test("U1.6b rule 2: the last case and its copies are rows of one surface; a panel is a fill without a border", () => {
+  const quick = flat("features", "QuickLog.tsx");
+  assert.match(quick, /<RowGroup> <Row title=\{ tally > 1/);
+  // Touch (round 2): the copy count is a value cell, a trailing value and a chevron that opens the choice in place.
+  assert.match(
+    quick,
+    /<Row title="Copies of the last case" value=\{`× \$\{tally\}`\} expanded=\{copiesOpen\} label=\{`Copies of the last case: \$\{tally\}`\}/,
+  );
+  assert.match(quick, /onPress=\{\(\) => setCopiesOpen\(\(open\) => !open\)\}/);
+  assert.match(quick, /Array\.from\(\{ length: TALLY_CAP \}, \(_, i\) => i \+ 1\)\.map\(\(n\) => \( <Button key=\{n\} title=\{`\$\{n\}`\}/);
+  assert.doesNotMatch(quick, /chevron=\{false\}/);
+  assert.doesNotMatch(quick, /title=\{`× \$\{tally\}`\}/);
+  const row = flat("components", "ui", "Row.tsx");
+  assert.match(row, /expanded === undefined \? "chevron-right" : expanded \? "chevron-up" : "chevron-down"/);
+  assert.match(row, /<PressableScale accessibilityRole="button"/);
+  const panel = flat("components", "ui", "clinical.tsx");
+  const box = panel.slice(panel.indexOf("// U1.6b (rule 2, 04 §2.5)"));
+  assert.match(box, /^\/\/ U1\.6b[^<]*<View style=\{\{ borderRadius: 22, backgroundColor: t\.surface, overflow: "hidden", \}\} >/);
+});
+
+test("U1.6b rule 8: a day is written as Today writes it, on Plan and on the case date banner", () => {
+  assert.equal(dayTitle("2026-12-19"), "Sat 19 Dec");
+  assert.equal(dayTitle("2026-12-18"), "Fri 18 Dec");
+  assert.equal(dayTitle("2027-01-04", true), "Mon 4 Jan 2027");
+  assert.equal(dayTitle("not a day"), "not a day");
+  for (const file of [
+    ["app", "(tabs)", "plan", "index.tsx"],
+    ["components", "ui", "CaseDateBanner.tsx"],
+  ]) {
+    const src = read(...file);
+    assert.match(src, /dayTitle\(/, file.join("/"));
+    assert.doesNotMatch(src, /toLocaleDateString/, file.join("/"));
+  }
+});
+
+test("U1.6c rule 2: Your cases on Log is one kit row with a chevron, not a filled and bordered +/− accordion", () => {
+  const list = flat("features", "CaseList.tsx");
+  assert.doesNotMatch(list, /<Accordion title=\{`Your cases/);
+  assert.match(
+    list,
+    /<RowGroup> <Row title=\{`Your cases \(\$\{cases\.data\.length\}\)`\} expanded=\{open\} hint=\{[^}]*\} onPress=\{\(\) => setOpen\(\(o\) => !o\)\} \/> <\/RowGroup>/,
+  );
+  assert.match(list, /\{open \? \( <Appear> <Choice label="Show"/);
+  // The scripts open the list by its button name, which is the row's visible text.
+  for (const script of ["shift-audit.js", "swipe-check.js"]) {
+    const src = fs.readFileSync(path.join(root, "..", "scripts", script), "utf8");
+    assert.match(src, /getByRole\("button", \{ name: \/Your cases \\\(\/ \}\)/, script);
+    assert.doesNotMatch(src, /\+ Your cases/, script);
+  }
+});

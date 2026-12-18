@@ -22,6 +22,7 @@ import {
   Notice,
   PressableScale,
   Result,
+  roleProps,
   Row,
   RowGroup,
   Screen,
@@ -67,7 +68,7 @@ import {
   provenanceNames,
 } from "../components/flow";
 import { Pill, Stethoscope } from "../components/ui/icons";
-import { roleNames, roles } from "../constants/theme";
+import { roleNames, roles, textRoles } from "../constants/theme";
 import { flagNames, flagSwitchesShown } from "../content/flags";
 import { setFlag, useFlags } from "../services/flags";
 
@@ -333,7 +334,9 @@ export default function Catalogue() {
             key={r}
             style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: roles(t)[r].fill }}
           >
-            <Text style={{ color: roles(t)[r].ink, fontSize: 12, lineHeight: 17, fontWeight: "700" }}>{sentence(r)}</Text>
+            <Text {...roleProps("label")} style={{ ...textRoles.label, color: roles(t)[r].ink }}>
+              {sentence(r)}
+            </Text>
           </View>
         ))}
       </View>

@@ -20,7 +20,7 @@ import {
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
-import { metrics, textRoles } from "../../constants/theme";
+import { metrics, textRoles, typeScale } from "../../constants/theme";
 import { parseEntry, stepValue } from "../../utils/stepper";
 import { preferencesStore, useStore } from "../../services/data";
 
@@ -150,7 +150,7 @@ export default function AdaptiveSlider(props: Props) {
             the sign (no gap; the icon's own side bearing is the space) so "−1" reads as one signed step. */}
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Icon name={direction > 0 ? "plus" : "minus"} size={28} color={t.text} scale={fontScale} />
-          <Text style={{ color: t.text, fontSize: 28, fontWeight: "700" }}>
+          <Text style={{ color: t.text, fontSize: typeScale.title1.size, fontWeight: "700" }}>
             {step}
           </Text>
         </View>
@@ -215,14 +215,14 @@ function KeypadEntry(props: Props) {
           borderColor: error ? t.danger : t.line,
           backgroundColor: t.surface,
           color: t.text,
-          fontSize: 17,
+          fontSize: typeScale.body.size,
           paddingHorizontal: 16,
         }}
       />
       {error ? (
         <Text
           accessibilityLiveRegion="polite"
-          style={{ color: t.danger, fontSize: 13 }}
+          style={{ color: t.danger, fontSize: typeScale.footnote.size }}
         >
           {error} The result still uses {value}.
         </Text>

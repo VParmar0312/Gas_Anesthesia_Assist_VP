@@ -3,6 +3,7 @@ import { Animated, PanResponder, Text, View } from "react-native";
 import { useTheme } from "../ui";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { SWIPE_THRESHOLD, swipeResult, wantsSwipe } from "./model";
+import { typeScale } from "../../constants/theme";
 
 type Action = { label: string; onAction: () => void; tone?: "teal" | "rose" };
 
@@ -75,7 +76,7 @@ export function SwipeRow({
           borderRadius: 12,
         }}
       >
-        <Text style={{ color: tone.ink, fontWeight: "700", fontSize: 16 }}>
+        <Text style={{ color: tone.ink, fontWeight: "700", fontSize: typeScale.callout.size }}>
           {a.label}
         </Text>
       </Animated.View>

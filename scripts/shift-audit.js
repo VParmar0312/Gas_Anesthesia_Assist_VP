@@ -109,7 +109,7 @@ async function audit(browser) {
   // name with File. Even an incomplete pending case belongs in read-back.
   await store(logKey, [{ ...cases[1], attending: "" }]);
   await go("/log");
-  await page.getByText(/^\+ Your cases \(/).first().click();
+  await page.getByRole("button", { name: /Your cases \(/ }).first().click();
   await text("Confirm " + id + " on ACGME").waitFor();
   await page
     .getByRole("button", { name: `Confirm ${id} on ACGME`, exact: true })
@@ -144,7 +144,7 @@ async function audit(browser) {
   await text("Changed since filing · ACGME case 123").waitFor();
   assert.equal(await page.getByText(/Filing inside Gas needs/).count(),0);
   await go("/log");
-  await page.getByText(/^\+ Your cases \(/).first().click();
+  await page.getByRole("button", { name: /Your cases \(/ }).first().click();
   await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
   assert.equal(await text("File " + id + " to ACGME").count(),0);
   await tap("Delete " + id);

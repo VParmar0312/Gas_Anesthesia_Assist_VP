@@ -8,6 +8,7 @@ import { Text } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Button, Card, Notice, Txt, useTheme } from "../../components/ui";
 import { independence } from "../../content/acgme/independence";
+import { typeScale } from "../../constants/theme";
 
 export default function CopyFields({
   caseId,
@@ -36,7 +37,7 @@ export default function CopyFields({
           </Txt>
           <Text
             selectable
-            style={{ color: t.text, fontSize: 17, fontWeight: "600" }}
+            style={{ color: t.text, fontSize: typeScale.body.size, fontWeight: "600" }}
           >
             {f.text}
           </Text>

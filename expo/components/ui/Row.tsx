@@ -29,6 +29,10 @@ export function Row({
   icon,
   chevron,
   onPress,
+  label,
+  hint,
+  disabled = false,
+  expanded,
 }: {
   title: string;
   detail?: string;
@@ -38,6 +42,16 @@ export function Row({
   /** Defaults to true for a row that opens something. */
   chevron?: boolean;
   onPress?: () => void;
+  /** A spoken name when the visible title alone is not enough ("Copies of the last case: 2"). */
+  label?: string;
+  /** What the tap does, read after the name. */
+  hint?: string;
+  disabled?: boolean;
+  /**
+   * A value cell that opens a choice in place (iOS Settings style): set, the chevron points down when closed and up
+   * when open, and the row reports its expanded state.
+   */
+  expanded?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -65,12 +79,29 @@ export function Row({
         {value && stacked ? valueText : null}
       </View>
       {value && !stacked ? valueText : null}
-      {onPress && chevron !== false ? <Icon name="chevron-right" color={t.muted} scale={fontScale} /> : null}
+      {onPress && chevron !== false ? (
+        <Icon
+          name={expanded === undefined ? "chevron-right" : expanded ? "chevron-up" : "chevron-down"}
+          color={t.muted}
+          scale={fontScale}
+        />
+      ) : null}
     </>
   );
   if (!onPress) return <View style={style}>{body}</View>;
   return (
-    <PressableScale accessibilityRole="button" onPress={onPress} style={style}>
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={
+        disabled || expanded !== undefined ? { disabled, ...(expanded !== undefined ? { expanded } : null) } : undefined
+      }
+      aria-expanded={expanded}
+      disabled={disabled}
+      onPress={onPress}
+      style={style}
+    >
       {body}
     </PressableScale>
   );

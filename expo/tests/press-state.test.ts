@@ -52,6 +52,23 @@ test("U1.7: every Pressable in components/ui and components/flow shows a press s
   assert.match(scale, /<AnimatedPressable\s+\{\.\.\.rest\}/);
 });
 
+test("U1.6c: a disabled row is drawn dimmed: PressableScale owns the opacity, so the dim is applied there", () => {
+  // PressableScale's animated opacity is the last style in its array, so an `opacity` in a caller's style never shows;
+  // the disabled dim (0.5) is the resting value of that animated opacity, and pressing scales it by PRESSED_OPACITY.
+  const scale = read("components/ui/PressableScale.tsx");
+  assert.match(scale, /export const DISABLED_OPACITY = 0\.5;/);
+  assert.match(scale, /const restOpacity = rest\.disabled \? DISABLED_OPACITY : 1;/);
+  assert.match(
+    scale,
+    /pressed\.interpolate\(\{\s*inputRange: \[0, 1\],\s*outputRange: \[restOpacity, restOpacity \* PRESSED_OPACITY\],?\s*\}\)/,
+  );
+  assert.match(scale, /style=\{\[style, \{ opacity \}, /);
+  // Row hands `disabled` to PressableScale and draws no opacity of its own (it would lose to the animated one).
+  const row = read("components/ui/Row.tsx");
+  assert.match(row, /<PressableScale[\s\S]*?\bdisabled=\{disabled\}[\s\S]*?>/);
+  assert.doesNotMatch(row, /opacity/);
+});
+
 test("U1.7: each primitive is shown on the catalogue", () => {
   const page = read("app/catalogue.tsx");
   const primitives = ["Icon", "PressableScale", "Row", "RowGroup", "Chip", "Segmented", "Toast", "Skeleton", "EmptyState"];

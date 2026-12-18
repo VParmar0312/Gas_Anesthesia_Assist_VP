@@ -30,7 +30,8 @@ import {
   LucideIcon,
 } from "./icons";
 import { useTheme, Txt, Appear } from ".";
-import { Tone } from "../../constants/theme";
+import { roleProps, useRoleProps, useRoleStyle } from "./Txt";
+import { textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
 export const symbols = {
   activity: Activity,
@@ -69,14 +70,7 @@ export function Badge({
         backgroundColor: c.fill,
       }}
     >
-      <Text
-        style={{
-          color: c.ink,
-          fontSize: 12,
-          fontWeight: "700",
-          lineHeight: 17,
-        }}
-      >
+      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink }}>
         {label}
       </Text>
     </View>
@@ -143,17 +137,19 @@ export function Panel({
   const setOpen = (o: boolean) => (onToggle ? onToggle(o) : setOwnOpen(o));
   const open = !collapsible || opened;
   const Chevron = open ? ChevronUp : ChevronDown;
+  // U1.6 (S-013): the cardTitle role (17/25, 600); no cap at AX1 and up (GAS2-U16-1 (a)).
+  const titleStyle = useRoleStyle("cardTitle");
+  const titleProps = useRoleProps("cardTitle");
   const head = (
     <>
       <IconBox icon={icon} tone={tone} small />
       <View style={{ flex: 1, gap: 4 }}>
         <Text
           accessibilityRole={collapsible ? undefined : "header"}
+          {...titleProps}
           style={{
+            ...titleStyle,
             color: t.text,
-            fontSize: 17,
-            lineHeight: 25,
-            fontWeight: "700",
           }}
         >
           {title}
@@ -166,7 +162,7 @@ export function Panel({
         {collapsible && !open && glance ? (
           <Text
             numberOfLines={1}
-            style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}
+            style={{ ...textRoles.secondary, color: t.muted }}
           >
             {glance}
           </Text>
@@ -183,11 +179,10 @@ export function Panel({
     padding: 16,
   };
   return (
+    // U1.6b (rule 2, 04 §2.5): a panel is a fill (the surface, its header in the tone's tint) and no border, never both.
     <View
       style={{
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: c.line,
         backgroundColor: t.surface,
         overflow: "hidden",
       }}
@@ -332,7 +327,7 @@ export function Progress({
         <Text
           style={{
             color: t.tones[tone].ink,
-            fontSize: 15,
+            fontSize: typeScale.subhead.size,
             fontWeight: "700",
             fontVariant: ["tabular-nums"],
           }}
@@ -396,7 +391,7 @@ export function SearchField({
           flex: 1,
           minWidth: 0,
           minHeight: 56,
-          fontSize: 17,
+          fontSize: typeScale.body.size,
           color: t.text,
           paddingVertical: 16,
         }}
