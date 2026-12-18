@@ -39,8 +39,9 @@ default the session follows until the owner answers. Full text of each item is i
    pill); built about 11 / 61 and 12 / 60 (final numbers after the fix pass in S-006). The words are mostly the next
    case's two-line "Next:" clinical line (never clipped, S-045). Default: record the miss, S-006 stays in progress.
    Choices: accept these numbers as Today's budget, or let a later unit move Pace and This week below the fold.
-10. **U2.7 (S-004) got a last small fix pass** after its review (the delete's back-navigation could close a crisis
-   list opened during the Undo window; a copy line). Same kind as item 4.
+10. **U2.7 (S-004) not applied after its last fix pass.** The last review found that after a delete the case page
+   no longer goes back (a regression the fix for "a delete must not close a crisis list" introduced). As with U1.3, it
+   is rebuilt in a later round (U2.7b) with the reviewer's fix and a new audit step, then reviewed fresh (item 3).
 
 ## Decided by the owner this session
 
