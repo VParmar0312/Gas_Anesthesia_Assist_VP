@@ -106,6 +106,10 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     extra: {
       ...config.extra,
       buildCommit: commit(),
-      buildProfile: process.env.EAS_BUILD_PROFILE ?? "",
+      // S-111: a local development-variant dev client (npx expo run:ios or expo start with APP_VARIANT=development)
+      // has no EAS profile; it is a tester build, so it reports "development". Store builds never set APP_VARIANT.
+      buildProfile:
+        process.env.EAS_BUILD_PROFILE ??
+        (process.env.APP_VARIANT === "development" ? "development" : ""),
     },
   } as ExpoConfig);
