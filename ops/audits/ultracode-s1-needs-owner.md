@@ -46,7 +46,7 @@ default the session follows until the owner answers. Full text of each item is i
 - Round 2: U1.3 flags at run time, U1.4 kit split and palette context, U1.5 three data-loss fixes (done); boundary B
   (main 782f0c5).
 - Round 3: U1.6 not applied (item 2 above).
-- Round 4: U1.7 primitives built; one critic point (the new Row at the largest text size) in a fix pass.
+- Round 4: U1.7 primitives done after two small fix passes (item 4); gate and simulator check green; main 2bdebf0.
 - Round 5: U1.8 native shell building in parallel (applied and gated alone).
-- Stranger review of the session so far: 12 findings confirmed; records fixed (d18540c); the code fixes are S-111,
-  building (the important one: a delete confirm could complete while Gas is locked).
+- Stranger review of the session so far: 12 findings confirmed; records fixed (d18540c); the code fixes S-111 are
+  done (a delete can no longer complete while Gas is locked; notes save on the background and survive a refused save).
