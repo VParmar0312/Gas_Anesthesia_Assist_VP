@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode program, Claude Opus on the Mac, session 1 (resumed on the owner's word) |
-| Updated | 2026-12-18 UTC (session 1 end) |
+| Held by | UltraCode program, Claude Opus on the Mac, session 2 (on the owner's "keep going until the plan is done") |
+| Updated | 2026-12-18 21:20 UTC (session 2, before the session-end steps) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | S-117 after ee51894 |
+| Last pushed commit | records after the session 2 stranger review (after f73371f) |
 | Last reviewed commit | 860ce35 (end stranger review of a54f070..860ce35; the mid-session review read 257700f..a54f070) |
 | Starting checks | 1,848 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0, small targets 0; surface budget 6 within, 8 over, 0 enforced failures; eval:deid 252/252; eval:plans anesthesia 51/52; test_testflight 9 tests; END logs in scratch/ultracode/s1/end |
-| Row in hand | U2.4 and U2.8 fix passes; U2.1 and U2.5 building (session 2 waves A and B) |
-| Next step | Owner, 18 Dec: keep going through the plan (after a ~6.5 h stop of the app, "continue" at 17:03 UTC; window to about 22:30 UTC, scratch/ultracode/s1/deadline). In flight: U2.1 and U2.5 reviews, U2.4 and U2.8 fix passes. Then U1.6b (default a), wave C (U2.2, U2.3, S-114), wave D (U2.6, U2.7), the session 2 checkpoint package. Plan: scratch/ultracode/s1/WAVE-PLAN.md. Y-05b batch 2 is on the overflow list |
-| Uncommitted intentions | None in the tree. Patches kept in scratch/ultracode/s1/patch: u1-8.patch (Y-11) and u1-6.patch (S-110) |
+| Row in hand | U2.3b rebuild (S-077, building in scratch/ultracode/wt/u2-3b); U2.2b applied with NATIVE_SHEET false (Y-11b), its simulator check pending |
+| Next step | Program session 2, resume: apply U2.3b if its review passes; the U2.2b simulator close test, then NATIVE_SHEET true in its own commit; the S-117 back-swipe check; the S-079 dark cold-start recording; the S-106 simulator measure; then rebuild U2.8 (S-080, blocked) and do the checkpoint package (program §7) and the pause. Pushed: U2.1, U2.4, U2.5, U1.6c, U2.6b, U2.7b, S-114, S-117, S-129, U2.2b (switched off). Blocked: U2.8 (S-080). Window notes: scratch/ultracode/s1/WAVE-PLAN.md |
+| Uncommitted intentions | None in the tree. Patches in scratch/ultracode/s2/patch: u2-3.final.patch (U2.3b start), u2-8.patch (U2.8, blocked) |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

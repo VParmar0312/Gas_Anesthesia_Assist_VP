@@ -59,7 +59,27 @@ the caution icon.
 fails after its fix is not applied. This session rebuilt such units from their last patch with only the reviewer's
 fixes, then reviewed them fresh: U1.6c, U2.6b, U2.7b (applied) and U2.2b, U2.3b (in progress). Each rebuild found and
 fixed a real problem (a weight threshold shown larger than the dose, a delete that no longer went back, a duplicate
-case on a Crisis detour). Choices: (a) keep doing this; (b) leave such units for you. Default (a).
+case on a Crisis detour). Two more readings to confirm: U2.6b was applied although its last review failed, because the
+only item was a missing record of changed test assertions (now written into S-006); and U2.4, U1.7 and U2.7 each got
+one fix pass more than the program's one. Choices: (a) keep doing this; (b) leave such units for you. Default (a).
+
+**GAS2-S2-5: the case page's first screen (S-118, S-004).** Measured 12 controls and 42 words above the fold at
+375x667 against 7 / 40; the tool row must stay in place (D-75). Choices: (a) accept 12 / 42; (b) a later unit moves
+Edit list and the first checklist row's source button below the fold. Default: recorded, S-004 stays in progress.
+
+**GAS2-S2-6: the dose's size on drug pages (S-110, 04-DESIGN-SYSTEM §2.4).** The design system's hero number is
+34 pt; drug pages use 22 pt (the size the propofol line had before) because 34 pt would add a ninth font size and,
+capped as specified, shrank below the text beside it at the largest sizes. Choices: (a) 22 pt as built; (b) 34 pt
+uncapped. Default (a).
+
+**GAS2-S2-7: inhaled agents have no large number (S-110).** For sevoflurane, desflurane, isoflurane and nitrous oxide,
+the MAC values are percentages, not doses, so no number is drawn large; every number is still shown. Choices: (a) as
+built; (b) make the MAC value the large number. Default (a). (Not a clinical value change; display only.)
+
+**GAS2-S2-8: Crisis from Capture when Capture is a native sheet (Y-11b, S-138).** With the native sheet on, tapping
+Crisis closes the sheet and keeps the draft in memory only (it is gone if Gas is closed); the alternative is a new
+crisis screen that opens over the sheet. Choices: (a) memory hold as built; (b) a crisis screen over the sheet.
+Default (a); the native sheet stays off until its simulator check.
 
 ## UltraCode session 1 • 18 December 2026 UTC
 
