@@ -2,13 +2,14 @@
 // tests/*.test.ts, so a test inside tests/helpers/ would never run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FEATURES, ROOT, fileText, isFeature, source, textOf, whereIs, type Feature } from "./helpers/source";
 
 const expo = join(__dirname, "..");
-// U1.4 (S-074): the kit was split into one file per component; every other feature is still one file.
+// U1.4 (S-074): the kit was split into one file per component. U2.1 (S-076): so was the case page. Every other
+// feature is still one file.
 const KIT = [
   "components/ui/index.tsx",
   "components/ui/theme.tsx",
@@ -24,14 +25,29 @@ const KIT = [
   "components/ui/CitationPanel.tsx",
   "components/ui/styles.ts",
 ];
+const CASE = [
+  "features/case/CasePage.tsx",
+  "features/case/BoardAsks.tsx",
+  "features/case/AskChoice.tsx",
+  "features/case/CaseSuggestions.tsx",
+  "features/case/CasePlanNote.tsx",
+  "features/case/CaseReading.tsx",
+  "features/case/Details.tsx",
+  "features/case/AddToThisCase.tsx",
+  "features/case/CaseHistory.tsx",
+  "features/case/CaseNotes.tsx",
+  "features/case/FinishCase.tsx",
+  "features/case/saveCase.ts",
+  "features/case/caseStatus.ts",
+];
 const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 
-test("U1.1: every feature but the kit is one file, and source() is byte-identical to the readFileSync it replaces", () => {
+test("U1.1: every feature but the kit and the case page is one file, and source() is byte-identical to the readFileSync it replaces", () => {
   assert.equal(ROOT, expo);
   const names = Object.keys(FEATURES) as Feature[];
   assert.deepEqual(names, ["kit", "today", "case", "capture", "quicklog", "log", "plan", "or", "discovery", "drug", "entry", "filing"]);
   for (const f of names) {
-    assert.deepEqual(FEATURES[f], f === "kit" ? KIT : [FEATURES[f][0]], f);
+    assert.deepEqual(FEATURES[f], f === "kit" ? KIT : f === "case" ? CASE : [FEATURES[f][0]], f);
     assert.equal(source(f), readAll(FEATURES[f]), f);
     assert.equal(textOf(f), source(f), f);
     assert.deepEqual(whereIs("", f), FEATURES[f], `${f}: the empty string is in its one file`);
@@ -85,4 +101,12 @@ test("U1.1: textOf reads a feature by name and any other expo/ path as a plain f
   assert.equal(isFeature("toString"), false, "only FEATURES' own keys");
   assert.equal(textOf("features/LogFlow.tsx"), readFileSync(join(expo, "features", "LogFlow.tsx"), "utf8"));
   assert.throws(() => textOf("features/NoSuchFile.tsx"), /ENOENT/);
+});
+
+test("U2.1 (S-076): every file in features/case is 400 lines or fewer", () => {
+  const dir = join(expo, "features", "case");
+  for (const f of readdirSync(dir)) {
+    const lines = readFileSync(join(dir, f), "utf8").split("\n").length - 1;
+    assert.ok(lines <= 400, `features/case/${f}: ${lines} lines`);
+  }
 });

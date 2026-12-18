@@ -1,0 +1,153 @@
+import React, { useState } from "react";
+import { useRouter } from "expo-router";
+import { AsyncButton, Button, Choice, Field, Txt } from "../../components/ui";
+import { savePref } from "../../content/attendingPrefs";
+import {
+  addMyChecklist,
+  addPersonalItem,
+  type GasCase,
+} from "../../content/caseWorkspace";
+import { pickVersion, roots } from "../../content/checklistVersions";
+import { DICTATION_ENABLED } from "../../content/dictation";
+import {
+  attendingPrefsStore,
+  myChecklistStore,
+  useStore,
+} from "../../services/data";
+import { describeFindings } from "../../utils/deidentify";
+import { AddFromLibrary } from "./AddFromLibrary";
+
+/**
+ * U2.1 (S-076): the case page's "Add to this case" fold: the plan form, an item of the resident's own, a pasted plan,
+ * the Library and My checklists. CasePage keeps the <Details> row; this is its body, moved as it was.
+ */
+export function AddToThisCase({
+  c,
+  save,
+  staff,
+  setNote,
+}: {
+  c: GasCase;
+  save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
+  staff: string[];
+  setNote: (s: string) => void;
+}) {
+  const router = useRouter();
+  const { data: lists } = useStore(myChecklistStore);
+  const [item, setItem] = useState("");
+  const [alsoPref, setAlsoPref] = useState("Only this case");
+  const [picking, setPicking] = useState(false);
+  const attending = c.draft.attending.trim();
+  return (
+    <>
+      <Button
+        title={c.planForm ? "Open the plan form" : "Write the plan (form)"}
+        onPress={() =>
+          router.push({ pathname: "/case-plan", params: { id: c.id } })
+        }
+      />
+      <Field label="An item of your own" value={item} onChange={setItem} />
+      {attending ? (
+        <Choice
+          label="Keep it for"
+          options={["Only this case", `Every ${attending} case`]}
+          value={alsoPref}
+          onChange={setAlsoPref}
+        />
+      ) : null}
+      <AsyncButton
+        title="Add the item"
+        action={async () => {
+          if (!item.trim()) throw Error("Type an item first.");
+          const now = new Date();
+          let removed = "";
+          await save((x) => {
+            const r = addPersonalItem(x, item, staff, now);
+            if (r.removed.length) removed = describeFindings(r.removed);
+            return r.case;
+          });
+          let pref = "";
+          if (attending && alsoPref !== "Only this case") {
+            await attendingPrefsStore.update((all) => {
+              const r = savePref(all, attending, item, staff, now);
+              if (r.added) pref = ` Saved to ${attending}'s preferences.`;
+              return r.all;
+            });
+          }
+          setItem("");
+          setNote(
+            `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
+          );
+        }}
+      />
+      <Button
+        subtle
+        title="Add a pasted plan"
+        onPress={() =>
+          router.push({ pathname: "/paste-plan", params: { into: c.id } })
+        }
+      />
+      {/* D-82: dictated pre-charting moves to 3.0-1; in 2.0 a plan is pasted. */}
+      {DICTATION_ENABLED ? (
+        <Button
+          subtle
+          title="Dictate into this case"
+          onPress={() =>
+            router.push({ pathname: "/pre-chart", params: { into: c.id } })
+          }
+        />
+      ) : null}
+      <AddFromLibrary c={c} save={save} setNote={setNote} />
+      {/* S-046a (packet 029 §1): "Use one of mine" is the case page's entry to My checklists. It shows even with no
+          list saved yet, and then opens My checklists to make one. */}
+      <Button
+        subtle
+        title={picking ? "Hide my checklists" : "Use one of mine"}
+        expanded={picking}
+        onPress={() => setPicking((p) => !p)}
+      />
+      {picking && !lists.length ? (
+        <>
+          <Txt muted size={15}>
+            No checklists of your own yet.
+          </Txt>
+          <Button
+            subtle
+            title="Open My checklists"
+            onPress={() => router.push("/my-checklists")}
+          />
+        </>
+      ) : null}
+      {picking &&
+        // S-047: one entry per list; the version that matches this case's attending or site is offered.
+        roots(lists).map((root) => {
+          const pick = pickVersion(lists, root, c.draft);
+          const l = pick.list;
+          return (
+            <AsyncButton
+              key={root.id}
+              title={
+                pick.why === "default"
+                  ? l.title
+                  : `${l.title} (this case's ${pick.why})`
+              }
+              action={async () => {
+                let n = 0;
+                await save((x) => {
+                  const r = addMyChecklist(x, l, new Date());
+                  n = r.added;
+                  return r.case;
+                });
+                setPicking(false);
+                setNote(
+                  n
+                    ? `Added ${n} items from “${l.title}”.`
+                    : `Everything in “${l.title}” is already on the case.`,
+                );
+              }}
+            />
+          );
+        })}
+    </>
+  );
+}

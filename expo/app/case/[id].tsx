@@ -12,7 +12,8 @@ import {
   useStore,
   workspaceStore,
 } from "../../services/data";
-import { CasePage, caseSubtitle } from "../../features/case/CasePage";
+import { CasePage } from "../../features/case/CasePage";
+import { caseSubtitle } from "../../features/case/caseStatus";
 import { StoreHealth } from "../../features/StoreHealth";
 
 export default function CaseScreen() {

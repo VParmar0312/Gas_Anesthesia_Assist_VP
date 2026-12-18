@@ -35,7 +35,7 @@ import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
-import { LogTodayButton } from "../../../features/case/CasePage";
+import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";

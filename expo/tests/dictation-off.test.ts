@@ -105,7 +105,7 @@ test("D-82: every dictation entry point or dictation copy on a screen sits insid
   assert.deepEqual(offenders, []);
   // The check sees the offers it guards (so a renamed control cannot pass it by not matching at all).
   const seen = screens.filter((p) => [...withoutComments(read(p)).matchAll(OFFERS)].length > 0);
-  for (const p of ["app/(tabs)/plan/index.tsx", "features/case/CasePage.tsx", "features/capture/CaptureSheet.tsx"])
+  for (const p of ["app/(tabs)/plan/index.tsx", "features/case/AddToThisCase.tsx", "features/capture/CaptureSheet.tsx"])
     assert.ok(seen.includes(join(p)), p);
 });
 

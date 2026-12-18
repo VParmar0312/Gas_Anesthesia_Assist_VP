@@ -14,12 +14,9 @@ import {
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
-import {
-  CasePage,
-  CASE_STATUS,
-  caseSubtitle,
-  LogTodayButton,
-} from "../../../features/case/CasePage";
+import { CasePage } from "../../../features/case/CasePage";
+import { CASE_STATUS, caseSubtitle } from "../../../features/case/caseStatus";
+import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
