@@ -55,6 +55,8 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   (`expo/features/QuickLine.tsx`, `scripts/quick-lines-check.js`): 525 → 0 over three visible lines outside drug pages;
   drug dose lines kept whole (GAS2-D91-1). Review: axe flagged the spoken name not containing "More" (WCAG 2.5.3); fixed.
   New row Y-05b for the checklist rewording batches. 1,688 tests.
+- 18 Dec: sign-in templates written on gas-dev (the owner's SMTP sender was already saved); case-build v11 found to
+  predate the de-identifier fixes (redeploy did not land); D-92 (considerations file), D-93 (final attending review).
 - V-D52f1 looked at again: the midazolam and lorazepam labels give recovery and peak amnesia, not the duration and
   onset the pages list, so nothing changed.
 

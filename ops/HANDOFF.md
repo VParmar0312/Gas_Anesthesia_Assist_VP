@@ -336,6 +336,13 @@ back on 277 of 457 setup pages; time and blood loss stay off. 1,685 tests.
 D-91 (GAS2-Y05A-1 option c): Quick lines on library pages show three lines with a More (`expo/features/QuickLine.tsx`);
 Quick lines over three visible lines 525 → 0 outside drug pages, whose 47 dose lines stay whole (GAS2-D91-1). The
 checklist half is row Y-05b: reword in sourced batches, one setup page per commit, with the textbook open. 1,688 tests.
+**18 Dec 2026 (same session, owner's TestFlight pass).** Build uploaded. Sign-in still sent a link: the owner had saved
+the Gmail SMTP sender, but no session had written the templates; this session PATCHed gas-dev's Magic Link and Confirm
+signup templates to `{{ .Token }}` and read them back (C-32 in progress until a code arrives on the phone). The owner's
+case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), older than the de-identifier fixes
+(GAS2-C23-3). D-92: App Review 5.2.2 resolved by the owner; business and store-readiness items now go to
+`ops/CONSIDERATIONS.md`, not the roadmap. D-93: attending rulings go to the "Final attending review" in
+`ops/TESTFLIGHT-REVIEW.md` (items 388-390); V-D52x and V-D52y wait there.
 
 ## 3. Starting checks (expected 2026-12-17, end of run 146)
 

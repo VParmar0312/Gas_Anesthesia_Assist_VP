@@ -13,15 +13,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Nobody: run 146 (Claude, 17 Dec 2026) finished Y-05b batch 1 (setup-lap-chole) and stopped; the next session picks up from main |
-| Updated | 2026-12-17 UTC, run 146 |
+| Updated | 2026-12-18 UTC, run 145 follow-up (sign-in templates, D-92, D-93) |
 | Branch | claude/y05b-lap-chole → main (fast-forward only) |
-| Last pushed commit | the run 146 records commit after d4214a1 |
+| Last pushed commit | the 18 Dec sign-in and decisions commit after bff375e |
 | Last reviewed commit | d4214a1 (run 146 reviewed its own commit as a stranger; RUNLOG run 146). Runs 143 and 144 still want a fresh read by another model |
 | Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules v2 in sync; scripts/try-lines.js calibration 3, 4, 4, 4 |
 | Row in hand | None. Y-05b in progress: batch 1 (setup-lap-chole) done in d4214a1, 11 → 2 over three lines, 2 listed (GAS2-Y05B-1) |
 | Next step | Y-05b batch 2: setup-cesarean (Jaffe 6e 8.3 and Chestnut 6e ch 26 by Drive file ID), one setup per session, prompt in ops/guides/SESSION-WORKFLOW.md with the page name changed; measure candidates with scripts/try-lines.js |
 | Uncommitted intentions | None |
-| Owner items waiting | GAS2-Y05B-1 (new, low), GAS2-D91-1 (low), GAS2-L11-1, GAS2-L17-1, GAS2-VD52-4, GAS2-SMTP-1, GAS2-C23-3, GAS2-VD52-3, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-34, written ZDR (D-67), C-19 policy publish, L-07b with a TestFlight build, S-002 iPhone check |
+| Owner items waiting | GAS2-C23-3 (case-build redeploy did not land; v11 still live), C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

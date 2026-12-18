@@ -3,6 +3,11 @@
 Written 9 Dec 2026 (100th run). About 10 minutes, then one EAS build. Gas-dev only; gas-prod comes before App Store
 release (L-27).
 
+**Status 18 Dec 2026: Steps 0 and 1 are done.** The custom Gmail sender is saved on gas-dev, and a session wrote the
+Magic Link and Confirm signup templates to carry the code (read back: `{{ .Token }}`, no link, 8 digits, 30 emails an
+hour). Nothing to rebuild: go straight to Step 4 on the phone. If an email still arrives with a link, it was sent
+before 18 Dec; ask for a new code.
+
 ## What is already done for you
 
 - The app reads the gas-dev address and its publishable key from `expo/eas.json` (every build profile), so you do not
