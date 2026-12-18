@@ -13,6 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 
+const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name, dflt) => {
@@ -93,7 +94,7 @@ async function measure(browser, { name, route, cases, ready, filter }) {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
   const t0 = Date.now();
-  await page.goto(`http://localhost:8098${route}`, { waitUntil: "commit" });
+  await page.goto(`http://localhost:${server.address().port}${route}`, { waitUntil: "commit" });
   await ready(page);
   const firstMs = Date.now() - t0;
   await settle(page);
@@ -111,7 +112,7 @@ async function measure(browser, { name, route, cases, ready, filter }) {
   return { name, route, cases: cases ?? null, firstMs, dom: s.dom, heapMB: s.heapMB, filterMs, errors: errors.length };
 }
 
-server.listen(8098, async () => {
+server.listen(PORT, async () => {
   const browser = await chromium.launch();
   const results = [];
   try {

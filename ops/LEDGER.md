@@ -4,7 +4,7 @@
 exists; populate a phase's whole table before starting it; commit and push the ledger at the end of every phase and
 before stopping. Recount with `python3 scripts/ledger.py`.
 
-**Last updated:** 2026-12-18, `codex/gas-v2-134`. Owner decisions through D-60 recorded; the app now builds on the
+**Last updated:** 2026-12-17, `codex/gas-v2-134`. Owner decisions through D-60 recorded; the app now builds on the
 refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carried in (B-26).
 
 ## Summary
@@ -32,7 +32,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Y. Design audit and overhaul | 39 | 53 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 5 | 15 | In progress; 1 blocked |
-| X. Multi-model workflow and 3.0 planning | 14 | 15 | In progress |
+| X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
 | S. 2.0 finish line: the redesign in build packets (D-59) | 63 | 73 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
@@ -1283,7 +1283,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | X-10 Studio kit proposal: GEMINI.md and BATON.md for every repository | done | ops/OWNER-REVIEW.md 120th-run section; studio-hq OWNER-QUEUE.md Gas section (same commit day) | studio-hq `standards/` changes are owner decisions; write the proposal in studio-hq OWNER-QUEUE (this repository's OWNER-REVIEW too) Owner choice A (copy into REPO-KIT now) or B (default: wait for 3.0 to try them) |
 | X-11 Mac TestFlight helper from home, repository checks before gas-dev deploy | done | scripts/testflight.py, scripts/test_testflight.py (5 offline tests), TESTFLIGHT-LOOP.md | Run 121, owner’s 2.0 plan and pickup review Run 121. Owner signs in and deploys. |
 | X-12 Keep TestFlight builds clean after a Supabase deploy and explain local changes | done | scripts/test_testflight.py 8/8. Original helper reproduced both failures. Git ignores supabase/.temp/ only in that path. | Owner feedback, run 122. Test real Git with simulated deployment, keep all source checks. Run 122. Build after deploy passes with fake CLIs. Real changes stop before upload and show filenames. |
-| X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43 | todo |  | [D-59: 2.0 finish line] Found in the run-124 pick-up (Claude): HANDOFF §3 expected 43 moderate from run 122 (Codex, Mac); the cloud image (npm 10.9.9, Node 22.23.5) reports 9 moderate on the same lockfile (css-what, minimatch, uuid). The next Mac run records `npm --version`, `node --version` and `npm audit --json` metadata so the two can be compared; HANDOFF §3 then names both |
+| X-13 Same lockfile, two audit counts: cloud 9 moderate, Mac 43 | done | UltraCode session 1, Mac (Node 22.18.0, npm 10.9.3): npm audit --json 9 moderate (production 7), 0 high, 0 critical; packages @expo/fingerprint, @expo/ngrok, css-select, css-what, expo, lucide-react-native, minimatch, react-native-svg, uuid; HANDOFF §3 | [D-59: 2.0 finish line] Found in the run-124 pick-up (Claude): HANDOFF §3 expected 43 moderate from run 122 (Codex, Mac); the cloud image (npm 10.9.9, Node 22.23.5) reports 9 moderate on the same lockfile (css-what, minimatch, uuid). The next Mac run records `npm --version`, `node --version` and `npm audit --json` metadata so the two can be compared; HANDOFF §3 then names both Mac and cloud now agree on the same lockfile: 9 moderate, as in the cloud after L-07b. The 43 of run 123 predates the lockfile changes since (L-07b). Nothing to fix here; B-06a tracks the three upstream advisories. |
 | X-14 First V3 intake | done | ops/v3/ROADMAP.md | Deduplicate companion plan against V2, rank outcomes under D-58. No V3 implementation approval inferred. Run 129. Five ranked themes. |
 | X-14a Refresh the V3 planning baseline with measured V2 results | done | ops/v3/ROADMAP.md, V2 evidence table and first experiments | Identify which existing fixtures to extend, what remains unverified and the first experiment for each ranked proposal. Planning only. The five proposals link to V2 fixtures or state where evidence is missing. No implementation approvals assumed. |
 

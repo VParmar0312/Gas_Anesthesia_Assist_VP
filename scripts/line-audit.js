@@ -13,6 +13,7 @@ const http = require("http"),
   path = require("path");
 const { chromium } = require("playwright");
 
+const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
 const [dist, blocksFile, outFile, ...only] = process.argv.slice(2);
 const blocks = JSON.parse(fs.readFileSync(blocksFile, "utf8"));
 const norm = (s) => s.replace(/\s+/g, " ").trim();
@@ -40,7 +41,7 @@ const srv = http
     );
     fs.createReadStream(f).pipe(r);
   })
-  .listen(8098, async () => {
+  .listen(PORT, async () => {
     const b = await chromium.launch();
     const pg = await b.newPage({ viewport: { width: 393, height: 852 } });
     const rows = [];
@@ -48,7 +49,7 @@ const srv = http
     const opened = { clicks: 0, failed: 0, navigated: 0 };
     pg.on("pageerror", () => errors++);
     for (const [n, page] of pages.entries()) {
-      await pg.goto(`http://localhost:8098/library/${page}`, {
+      await pg.goto(`http://localhost:${srv.address().port}/library/${page}`, {
         waitUntil: "networkidle",
       });
       await pg.waitForTimeout(150);
@@ -62,7 +63,7 @@ const srv = http
           // review of 08c215f: a control that navigates is not a section; go back and count it
           if (!pg.url().endsWith(`/library/${page}`)) {
             opened.navigated++;
-            await pg.goto(`http://localhost:8098/library/${page}`, { waitUntil: "networkidle" });
+            await pg.goto(`http://localhost:${srv.address().port}/library/${page}`, { waitUntil: "networkidle" });
             break;
           }
         }

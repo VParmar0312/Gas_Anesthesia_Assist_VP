@@ -18,6 +18,7 @@ const path = require("path");
 const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 
+const PORT = require("./port-arg")(8099); // --port <n>, 0 = any free port
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name, dflt) => {
@@ -26,7 +27,7 @@ const opt = (name, dflt) => {
 };
 const out = opt("out", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json]");
+  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>]");
   process.exit(2);
 }
 
@@ -154,7 +155,7 @@ const layoutFindings = (page) =>
 const settle = (page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
 
-server.listen(8099, async () => {
+server.listen(PORT, async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   const payload = JSON.stringify(syntheticCases());
@@ -179,7 +180,7 @@ server.listen(8099, async () => {
           const errors = [];
           const onError = (e) => errors.push(e.message);
           page.on("pageerror", onError);
-          await page.goto(`http://localhost:8099${route}`, { waitUntil: "networkidle" });
+          await page.goto(`http://localhost:${server.address().port}${route}`, { waitUntil: "networkidle" });
           await waitForScreen(page, route);
           await settle(page);
           const file = `${slug(route)}__${size.key}__${scheme}.png`;

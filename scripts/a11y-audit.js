@@ -19,6 +19,7 @@ const path = require("path");
 const waitForScreen = require("./wait-for-screen");
 const { chromium } = require("playwright");
 
+const PORT = require("./port-arg")(8094); // --port <n>, 0 = any free port
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (n) => {
@@ -54,7 +55,7 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 
-server.listen(8094, async () => {
+server.listen(PORT, async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
   if (process.env.SEED_LISTS)
@@ -66,7 +67,7 @@ server.listen(8094, async () => {
   const report = [];
   for (const route of ROUTES) {
     errors.length = 0;
-    await page.goto(`http://localhost:8094${route}`, { waitUntil: "networkidle" });
+    await page.goto(`http://localhost:${server.address().port}${route}`, { waitUntil: "networkidle" });
     await waitForScreen(page, route);
     await page.waitForTimeout(500);
     if (await unavailable(page)) {

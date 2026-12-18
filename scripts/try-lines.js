@@ -13,6 +13,7 @@ const http = require("http"),
   path = require("path");
 const { chromium } = require("playwright");
 
+const PORT = require("./port-arg")(8099); // --port <n>, 0 = any free port
 const [dist, page, anchor, candidatesFile] = process.argv.slice(2);
 if (!dist || !page || !anchor || !candidatesFile) {
   console.error('usage: node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>');
@@ -30,10 +31,10 @@ const srv = http
     r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream");
     fs.createReadStream(f).pipe(r);
   })
-  .listen(8099, async () => {
+  .listen(PORT, async () => {
     const b = await chromium.launch();
     const pg = await b.newPage({ viewport: { width: 393, height: 852 } });
-    await pg.goto(`http://localhost:8099/library/${page}`, { waitUntil: "networkidle" });
+    await pg.goto(`http://localhost:${srv.address().port}/library/${page}`, { waitUntil: "networkidle" });
     await pg.waitForTimeout(300);
     let code = 0;
     for (const text of candidates) {

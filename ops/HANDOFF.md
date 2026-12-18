@@ -336,6 +336,11 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-17, end of run 146)
 
+**Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
+`npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
+`a11y-audit.js`, `perf-check.js`, `line-audit.js`, `render-check.js` and `try-lines.js` take `--port <n>` (default
+unchanged; `--port 0` is any free port), so audits can run beside each other.
+
 `python3 scripts/pg-migration-check.py` (repo root, local PostgreSQL 16): all checks passed, 10 migrations, checks 1-10c (45 ok lines).
 
 ```sh
@@ -346,7 +351,7 @@ npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pa
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 5 within budget, 9 over, 0 enforced failures; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
-npm audit                      # 9 moderate in the cloud after L-07b (run 144: npm 10.9.9, Node 22.23.5; production only 7; was 10 and 8), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
+npm audit                      # Mac, UltraCode session 1 (Node 22.18.0, npm 10.9.3): 9 moderate, 7 with --omit=dev, 0 high, 0 critical, the same as the cloud (X-13 closed). Earlier: 9 moderate in the cloud after L-07b (run 144: npm 10.9.9, Node 22.23.5; production only 7; was 10 and 8), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
 npm run eval:plans             # rules-2026-12-16a: anesthesia 51, others 52 of 52 (W-03e relabelled the carotid case; category 52)
 npm run eval:plans -- plan-heldout.json    # 24 of 24 every field (tuned, E-06h)
@@ -377,7 +382,7 @@ node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
 python3 scripts/ledger.py summary   # 764 / 1028 (run 146: no row finished; Y-05b batch 1. The 1,028th row is Y-05b, added at the end of run 145)
 python3 scripts/ledger.py check     # exit 0
-python3 -B scripts/test_testflight.py # 8 offline helper tests
+python3 -B scripts/test_testflight.py # 9 offline helper tests (was written as 8; 9 on the Mac in session 1)
 python3 scripts/pg-migration-check.py   # skipped in run 134, no PostgreSQL 16 binaries at /usr/lib/postgresql/16/bin
 TZ=America/New_York node scripts/overnight-audit.js expo/dist  # idle, editing, Board, Paste, Quick Log and long press across New Year
 node scripts/editor-audit.js expo/dist        # typing, rapid writes, height, discard, Crisis return, shortcuts and both logging routes
