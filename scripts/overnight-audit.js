@@ -9,9 +9,9 @@ async function idle(browser) {
   const { page, go, text, errors } = await offlinePage(browser);
   await page.clock.install({ time: new Date("2026-12-31T23:59:25") });
   await go("/case/new");
-  await text("Fri, Jan 1").waitFor();
+  await text("Fri 1 Jan").waitFor();
   await page.clock.fastForward(40000);
-  await text("Sat, Jan 2").waitFor();
+  await text("Sat 2 Jan").waitFor();
   assert.deepEqual(errors, []);
   await page.close();
   console.log("Idle editor: tomorrow advanced without input");
