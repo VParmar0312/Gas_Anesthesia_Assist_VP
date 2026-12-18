@@ -54,10 +54,50 @@ export function rootCrisisNeeded(
   return tabLayerFailed(root, segments[0]) || crisisListFailed(segments, pathname);
 }
 
+/**
+ * S-116: true when the screen that failed is the storage recovery screen itself (RECOVERY, reached as /today/about,
+ * /(tabs)/today/about or /today/about/, with or without a query). "Open storage recovery" pushes that same screen, so
+ * from its fallback the button would land on the same failing screen: the path would not change, the net would not
+ * clear, and the resident would have no way to recovery. Same shape as crisisListFailed.
+ */
+export function recoveryScreenFailed(segments: readonly string[], pathname: string): boolean {
+  const screen = plainPath(RECOVERY.split("/"));
+  return plainPath(pathname.split(/[?#]/)[0].split("/")) === screen || plainPath(segments) === screen;
+}
+
+/**
+ * Whether the fallback draws storage recovery itself (features/Recovery.tsx) instead of the button that opens the
+ * recovery screen: when the tab layer failed (the screen is inside the tabs and could not draw) and when the recovery
+ * screen is the one that failed.
+ */
+export function recoveryInPlace(
+  tabLayer: boolean,
+  segments: readonly string[],
+  pathname: string,
+): boolean {
+  return tabLayer || recoveryScreenFailed(segments, pathname);
+}
+
+/**
+ * True when no tab bar is on screen under the fallback: the tab layer failed (its bar went with it), or the failing
+ * screen sits on the root stack outside the tabs (a tool page, a v1.0.0 screen). A tab's own net leaves the bar up.
+ */
+export function tabBarGone(tabLayer: boolean, segments: readonly string[]): boolean {
+  return tabLayer || segments[0] !== "(tabs)";
+}
+
 /** What the resident reads when a screen stopped drawing. Plain words; nothing saved is changed by the error. */
 export const FALLBACK_TITLE = "This screen stopped working";
 export const FALLBACK_TEXT =
   "Nothing you saved has changed. Crisis protocols still open from here. Try again, or open another tab. If this keeps happening, storage recovery can restore the previous copy of your data.";
+/** S-116: the same words without "or open another tab", for a fallback with no tab bar to open one from. */
+export const FALLBACK_TEXT_ROOT =
+  "Nothing you saved has changed. Crisis protocols still open from here. Try again. If this keeps happening, storage recovery can restore the previous copy of your data.";
+
+/** The fallback's text: it names another tab only when a tab bar is there to open one (tabBarGone). */
+export function fallbackText(noTabs: boolean): string {
+  return noTabs ? FALLBACK_TEXT_ROOT : FALLBACK_TEXT;
+}
 export const TRY_AGAIN = "Try again";
 export const OPEN_RECOVERY = "Open storage recovery";
 

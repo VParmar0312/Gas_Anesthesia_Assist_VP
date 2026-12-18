@@ -11,7 +11,9 @@
  * that draws. When the tabs' layout itself fails (root net, tab path), the crisis list cannot draw, so Crisis opens the
  * v1.0.0 crisis protocols on the root stack and storage recovery is drawn here. When the crisis list itself fails, the
  * chip would open the same failing list (the path would not change, so the net would not clear), so Crisis opens the
- * v1.0.0 protocols there too; the check script crashes /or/crisis to prove it.
+ * v1.0.0 protocols there too; the check script crashes /or/crisis to prove it. S-116: when the storage recovery
+ * screen itself fails, "Open storage recovery" would open the same failing screen, so recovery is drawn here as well
+ * (the check script crashes /today/about); and the text names another tab only when a tab bar is on screen.
  *
  * The fallback draws no Screen (Screen sets the native header through navigation.setOptions). The logic lives in
  * features/safetyNetModel.ts so node tests can run it.
@@ -26,7 +28,6 @@ import { CrisisChip } from "./CrisisChip";
 import Recovery from "./Recovery";
 import {
   CLEAR,
-  FALLBACK_TEXT,
   FALLBACK_TITLE,
   OPEN_RECOVERY,
   RECOVERY,
@@ -35,9 +36,12 @@ import {
   ROOT_CRISIS_TITLE,
   TRY_AGAIN,
   caughtState,
+  fallbackText,
+  recoveryInPlace,
   rootCrisisNeeded,
   shouldReset,
   showDetail,
+  tabBarGone,
   tabLayerFailed,
   type NetState,
 } from "./safetyNetModel";
@@ -93,6 +97,12 @@ function Fallback({
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // S-116: read here, not passed down, so the fallback knows which screen failed. Recovery is drawn in place when
+  // its own screen is the one that cannot open; "open another tab" is said only where a tab bar is on screen.
+  const pathname = usePathname();
+  const segments = useSegments();
+  const recoveryHere = recoveryInPlace(tabLayer, segments, pathname);
+  const text = fallbackText(tabBarGone(tabLayer, segments));
   const detail = showDetail(__DEV__, message);
   return (
     <ScrollView
@@ -119,14 +129,14 @@ function Fallback({
         <CrisisChip />
       )}
       <Heading>{FALLBACK_TITLE}</Heading>
-      <Txt>{FALLBACK_TEXT}</Txt>
+      <Txt>{text}</Txt>
       {detail ? (
         <Txt muted size={13}>
           {detail}
         </Txt>
       ) : null}
       <Button title={TRY_AGAIN} onPress={onRetry} />
-      {tabLayer ? (
+      {recoveryHere ? (
         <Recovery />
       ) : (
         <Button title={OPEN_RECOVERY} subtle onPress={() => router.push(RECOVERY)} />

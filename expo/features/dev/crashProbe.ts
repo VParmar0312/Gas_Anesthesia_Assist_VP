@@ -10,7 +10,14 @@
  * - the run: `globalThis.__GAS_CRASH__` names the site. Only the check script sets it, before the app loads; nothing
  *   in the app ever does.
  */
-export const CRASH_SITES = ["today-home", "or-home", "or-crisis", "tool", "tabs-layout"] as const;
+export const CRASH_SITES = [
+  "today-home",
+  "today-about",
+  "or-home",
+  "or-crisis",
+  "tool",
+  "tabs-layout",
+] as const;
 export type CrashSite = (typeof CRASH_SITES)[number];
 
 /** Throws a synthetic error when a check build was asked to crash this site. */

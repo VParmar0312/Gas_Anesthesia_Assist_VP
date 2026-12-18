@@ -52,6 +52,7 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { useAccount } from "../../../features/useAccount";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
+import { crashProbe } from "../../../features/dev/crashProbe";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -529,6 +530,8 @@ function SettingsForm() {
 }
 
 export default function Settings() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("today-about");
   const { loaded } = useStore(preferencesStore);
   return loaded ? (
     <SettingsForm />

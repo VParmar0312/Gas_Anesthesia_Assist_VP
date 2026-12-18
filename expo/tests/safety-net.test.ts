@@ -11,6 +11,7 @@ import { fileText } from "./helpers/source";
 import {
   CLEAR,
   FALLBACK_TEXT,
+  FALLBACK_TEXT_ROOT,
   FALLBACK_TITLE,
   OPEN_RECOVERY,
   RECOVERY,
@@ -22,7 +23,11 @@ import {
   shouldReset,
   showDetail,
   crisisListFailed,
+  fallbackText,
+  recoveryInPlace,
+  recoveryScreenFailed,
   rootCrisisNeeded,
+  tabBarGone,
   tabLayerFailed,
 } from "../features/safetyNetModel";
 import { CRASH_SITES } from "../features/dev/crashProbe";
@@ -162,7 +167,12 @@ test("U2.5: when the tab layer itself fails, Crisis opens the v1.0.0 protocols o
   assert.match(ROOT_CRISIS_LABEL, /^Crisis/, "the spoken name starts with the visible word (WCAG 2.5.3)");
   const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
   assert.match(fallback, /\{rootCrisis \? \(\s*<Button\s+subtle\s+danger\s+title=\{ROOT_CRISIS_TITLE\}\s+label=\{ROOT_CRISIS_LABEL\}[\s\S]{0,160}onPress=\{\(\) => router\.push\(ROOT_CRISIS\)\}\s*\/>\s*\) : \(\s*<CrisisChip \/>\s*\)\}/);
-  assert.match(fallback, /\{tabLayer \? \(\s*<Recovery \/>\s*\) : \(\s*<Button title=\{OPEN_RECOVERY\}/);
+  // S-116, table procedure (program §4.4): was `\{tabLayer \? \(\s*<Recovery \/>...`. Recovery is still drawn in place when
+  // the tab layer failed (recoveryInPlace(true, ...) is true, pinned below), and now also when the recovery screen itself
+  // is the one that failed; the button stays everywhere else.
+  assert.match(fallback, /\{recoveryHere \? \(\s*<Recovery \/>\s*\) : \(\s*<Button title=\{OPEN_RECOVERY\}/);
+  assert.match(fallback, /const recoveryHere = recoveryInPlace\(tabLayer, segments, pathname\);/);
+  assert.equal(recoveryInPlace(true, ["(tabs)", "today"], "/today"), true, "the tab layer failed: recovery in place");
   assert.match(net, /import Recovery from "\.\/Recovery";/);
   assert.match(net, /const segments = useSegments\(\);\s*return \(\s*<Boundary\s+resetKey=\{pathname\}\s+tabLayer=\{tabLayerFailed\(root, segments\[0\]\)\}\s+rootCrisis=\{rootCrisisNeeded\(root, segments, pathname\)\}\s*>/);
   // The fallback scrolls, so drawn-in recovery never pushes Crisis off a small screen's reach.
@@ -207,12 +217,75 @@ test("U2.5: when the crisis list itself fails, the fallback's Crisis opens the v
   assert.equal(crisisListFailed([], ROOT_CRISIS), false);
 });
 
+test("S-116: when the storage recovery screen itself fails, recovery is drawn in the fallback, never a button back to it", () => {
+  // "Open storage recovery" pushes RECOVERY; from a fallback drawn on that path the path would not change and the net
+  // would not clear, so the button would be a dead end.
+  for (const [segments, pathname] of [
+    [["(tabs)", "today", "about"], "/today/about"],
+    [["(tabs)", "today", "about"], "/today/about/"],
+    [["(tabs)", "today", "about"], "/today/about?from=log"],
+    [["(tabs)", "today", "about"], "/today/about#data"],
+    [["(tabs)", "today", "about"], RECOVERY],
+    [[], "/today/about"],
+    [["(tabs)", "today", "about"], ""],
+  ] as const) {
+    assert.equal(recoveryScreenFailed(segments, pathname), true, `${segments.join("/")} ${pathname}`);
+    assert.equal(recoveryInPlace(false, segments, pathname), true, `a tab's net: ${pathname}`);
+  }
+  // Everywhere else a tab's net keeps the button, which opens a screen that can draw.
+  for (const [segments, pathname] of [
+    [["(tabs)", "today"], "/today"],
+    [["(tabs)", "today", "preflight"], "/today/preflight"],
+    [["(tabs)", "today", "pediatric-setup"], "/today/pediatric-setup"],
+    [["(tabs)", "or"], "/or"],
+    [["(tabs)", "or", "crisis"], "/or/crisis"],
+    [["tool", "[id]"], "/tool/percent"],
+    [["appstore", "about"], "/appstore/about"],
+    [["about"], "/about"],
+  ] as const) {
+    assert.equal(recoveryScreenFailed(segments, pathname), false, pathname);
+    assert.equal(recoveryInPlace(false, segments, pathname), false, pathname);
+    assert.equal(recoveryInPlace(true, segments, pathname), true, `the tab layer failed: ${pathname}`);
+  }
+  // The fallback reads the route itself; the boundary's three props are unchanged.
+  const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
+  assert.match(fallback, /const pathname = usePathname\(\);\s*const segments = useSegments\(\);\s*const recoveryHere = recoveryInPlace\(tabLayer, segments, pathname\);/);
+  // The recovery screen still crashes the Today tab's own net, which keeps the one Crisis chip (D-74).
+  assert.equal(rootCrisisNeeded(false, ["(tabs)", "today", "about"], "/today/about"), false);
+});
+
+test("S-116: the fallback names another tab only where a tab bar is on screen", () => {
+  assert.equal(tabBarGone(false, ["(tabs)", "today"]), false, "a tab's own net leaves the bar up");
+  assert.equal(tabBarGone(false, ["(tabs)", "or", "crisis"]), false);
+  assert.equal(tabBarGone(true, ["(tabs)", "today"]), true, "the tab layer failed: its bar went with it");
+  assert.equal(tabBarGone(false, ["tool", "[id]"]), true, "a root-stack screen has no tab bar");
+  assert.equal(tabBarGone(false, ["appstore", "crisis"]), true);
+  assert.equal(tabBarGone(false, []), true);
+  assert.equal(fallbackText(false), FALLBACK_TEXT);
+  assert.equal(fallbackText(true), FALLBACK_TEXT_ROOT);
+  assert.match(FALLBACK_TEXT, /Try again, or open another tab\./);
+  assert.doesNotMatch(FALLBACK_TEXT_ROOT, /another tab/i);
+  // The same words otherwise: nothing else is lost when the tab clause goes.
+  assert.equal(FALLBACK_TEXT_ROOT, FALLBACK_TEXT.replace(", or open another tab", ""));
+  assert.match(FALLBACK_TEXT_ROOT, /Crisis protocols still open from here\. Try again\. If this keeps happening, storage recovery/);
+  assert.doesNotMatch(FALLBACK_TEXT_ROOT, /exception|stack|component|render|boundary|review|claude|openai|gemini/i);
+  const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
+  assert.match(fallback, /const text = fallbackText\(tabBarGone\(tabLayer, segments\)\);/);
+  assert.match(fallback, /<Txt>\{text\}<\/Txt>/);
+  assert.doesNotMatch(net, /\bFALLBACK_TEXT\b/, "the fallback never draws the tab wording unasked");
+  // The browser check reads the same two texts.
+  const check = readFileSync(join(__dirname, "..", "..", "scripts", "safety-net-check.js"), "utf8");
+  assert.ok(check.includes(JSON.stringify(FALLBACK_TEXT_ROOT)), "the check script holds the root wording");
+  assert.ok(check.includes(JSON.stringify(FALLBACK_TEXT)), "the check script holds the tab wording");
+});
+
 test("U2.5: the crash probe throws only in a check build that was asked to, and every site is wired to a screen", () => {
   const probe = fileText("features/dev/crashProbe.ts");
   assert.match(probe, /if \(!\(__DEV__ \|\| process\.env\.EXPO_PUBLIC_GAS_CRASH_PROBE === "1"\)\) return;/);
   assert.match(probe, /\(globalThis as \{ __GAS_CRASH__\?: unknown \}\)\.__GAS_CRASH__ === site/);
   const wired: Record<(typeof CRASH_SITES)[number], string> = {
     "today-home": "app/(tabs)/today/index.tsx",
+    "today-about": "app/(tabs)/today/about.tsx",
     "or-home": "app/(tabs)/or/index.tsx",
     "or-crisis": "app/(tabs)/or/crisis/index.tsx",
     tool: "app/tool/[id].tsx",

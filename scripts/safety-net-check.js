@@ -16,12 +16,17 @@
  *   or-home         the OR tab's home throws: Crisis opens the crisis list, which draws first in its stack (the failing
  *                   home is not under it), and a protocol opens from it
  *   today-home      Today's home throws: "Open storage recovery" opens Preferences, whose Storage recovery opens
+ *                   (the fallback says "open another tab": the tab bar is still there)
  *   today-crisis    Today's home throws: Crisis opens the crisis list
- *   tool-link       a root-stack screen opened by link (/tool/percent) throws: Crisis opens the crisis list
+ *   today-about     the storage recovery screen itself (/today/about) throws, opened by link: storage recovery is on
+ *                   the fallback itself and unfolds, with no "Open storage recovery" button (it would open the same
+ *                   failing screen), and Crisis opens the crisis list (S-116)
+ *   tool-link       a root-stack screen opened by link (/tool/percent) throws: Crisis opens the crisis list; the
+ *                   fallback does not say "open another tab" (no tab bar there)
  *   tool-tab        the same screen opened from the OR tab's Tools (4-2-1 arithmetic) throws: the fallback or Today is
  *                   left on screen (never a blank one) and its Crisis opens the crisis list
  *   tabs-layout     the tabs' layout throws (root net): Crisis opens the v1.0.0 crisis protocols on the root stack, and
- *                   storage recovery is on the fallback itself
+ *                   storage recovery is on the fallback itself; the fallback does not say "open another tab"
  *   or-crisis       the crisis list itself (/or/crisis) throws, opened by link: the fallback offers the root Crisis
  *                   instead of the chip (which would open the same failing list), and it opens the v1.0.0 crisis
  *                   protocols, which draw. Opened from Today's Crisis chip: the fallback (as above) or the OR home is
@@ -60,6 +65,16 @@ const RECOVERY_BUTTON = "Open storage recovery";
 const CRISIS_CHIP = "Crisis scenarios";
 /** features/safetyNetModel.ts ROOT_CRISIS_LABEL: the root fallback's Crisis when the tabs' layout failed. */
 const ROOT_CRISIS_LABEL = "Crisis protocols";
+/**
+ * features/safetyNetModel.ts FALLBACK_TEXT and FALLBACK_TEXT_ROOT (S-116): a tab's own fallback names another tab; a
+ * fallback with no tab bar under it (a root-stack screen, or the tabs' layout itself failed) does not.
+ * tests/safety-net.test.ts pins both strings to the model's.
+ */
+const TEXT_TABS = "Nothing you saved has changed. Crisis protocols still open from here. Try again, or open another tab. If this keeps happening, storage recovery can restore the previous copy of your data.";
+const TEXT_ROOT = "Nothing you saved has changed. Crisis protocols still open from here. Try again. If this keeps happening, storage recovery can restore the previous copy of your data.";
+const OTHER_TAB = /open another tab/;
+/** features/Recovery.tsx's accordion title ("+ Title" while folded) and its first kind of button. */
+const RECOVERY_HERE = /^[+\u2212-]? ?Recover or reset a local store$/;
 
 const results = [];
 const check = (name, ok, got) => {
@@ -201,6 +216,8 @@ server.listen(port, async () => {
       const fell = await FALLBACK_ON(page);
       check("today-home: a render error on Today's home shows the fallback", fell, `fallback ${fell}`);
       if (fell) {
+        const tabs = await onTop(page, TEXT_TABS);
+        check("today-home: a tab's fallback says to try again or open another tab", tabs, `tab wording on top ${tabs}, root wording on top ${await onTop(page, TEXT_ROOT)}`);
         await tapOnTop(page, RECOVERY_BUTTON);
         const prefs = await waitOnTop(page, "Preferences & data");
         // The section row reads "+ Data: export, backup, import, recovery" (the sign shows it is folded).
@@ -228,10 +245,47 @@ server.listen(port, async () => {
     }
 
     {
+      // S-116: the storage recovery screen itself throws. The Today tab's net catches it on /today/about, the very
+      // path "Open storage recovery" pushes, so the button would be a dead end (same path, the net never clears):
+      // recovery must be on the fallback itself. Opened by link only: reached from inside the app the crash clears the
+      // Today stack's state and Today's home draws instead (the tool-tab mechanism below).
+      const { ctx, page } = await open("today-about", "/today/about");
+      const fell = await FALLBACK_ON(page);
+      check("today-about: a render error on the storage recovery screen itself shows the fallback", fell, `fallback ${fell}, url ${page.url()}`);
+      if (fell) {
+        const recovery = await waitOnTop(page, RECOVERY_HERE, 2000);
+        const dead = !!(await buttonOnTop(page, RECOVERY_BUTTON));
+        check("today-about: storage recovery is on the fallback itself, with no button back to the failing screen", recovery && !dead, `recovery on top ${recovery}, Open storage recovery on top ${dead}`);
+        if (recovery) {
+          const fold = page.getByText(RECOVERY_HERE).filter({ visible: true }).first();
+          await fold.scrollIntoViewIfNeeded().catch(() => {});
+          await fold.click();
+          const restore = page.getByRole("button", { name: /^Restore previous / }).filter({ visible: true }).first();
+          await restore.waitFor({ timeout: 4000 }).catch(() => {});
+          await restore.scrollIntoViewIfNeeded().catch(() => {});
+          const opened = await waitOnTop(page, /^Restore previous /, 3000);
+          // The page may have scrolled, so the title is looked for as drawn, not as on top at its centre.
+          const still = (await page.getByText(FALLBACK, { exact: true }).filter({ visible: true }).count()) > 0;
+          check("today-about: that storage recovery unfolds to its restore and reset buttons", opened && still, `restore buttons on top ${opened}, still the fallback ${still}`);
+        }
+        const tabs = await page.getByText(TEXT_TABS, { exact: true }).filter({ visible: true }).count();
+        check("today-about: the tab bar is still there, so the fallback says to open another tab", tabs > 0, `tab wording drawn ${tabs}`);
+        await page.evaluate(() => scrollTo(0, 0));
+        await tapOnTop(page, CRISIS_CHIP);
+        const r = await crisisListDrew(page);
+        check("today-about: the fallback's Crisis opens the crisis list, which draws", r.ok, r.got);
+      }
+      await ctx.close();
+    }
+
+    {
       const { ctx, page } = await open("tool", "/tool/percent");
       const fell = await FALLBACK_ON(page);
       check("tool-link: a render error on a root-stack screen opened by link (/tool/percent) shows the fallback", fell, `fallback ${fell}`);
       if (fell) {
+        const root = await onTop(page, TEXT_ROOT);
+        const tab = await onTop(page, OTHER_TAB);
+        check("tool-link: with no tab bar on screen, the fallback does not say to open another tab", root && !tab, `root wording on top ${root}, "open another tab" on top ${tab}`);
         await tapOnTop(page, CRISIS_CHIP);
         const r = await crisisListDrew(page);
         check("tool-link: the fallback's Crisis opens the crisis list, which draws", r.ok, r.got);
@@ -263,8 +317,11 @@ server.listen(port, async () => {
       const fell = await FALLBACK_ON(page);
       check("tabs-layout: a render error in the tabs' layout shows the root fallback", fell, `fallback ${fell}`);
       if (fell) {
-        const recovery = await waitOnTop(page, /^\+? ?Recover or reset a local store$/, 2000);
+        const recovery = await waitOnTop(page, RECOVERY_HERE, 2000);
         check("tabs-layout: storage recovery is on the fallback itself", recovery, `recovery on top ${recovery}`);
+        const root = await onTop(page, TEXT_ROOT);
+        const tab = await onTop(page, OTHER_TAB);
+        check("tabs-layout: with the tab bar gone, the fallback does not say to open another tab", root && !tab, `root wording on top ${root}, "open another tab" on top ${tab}`);
         await tapOnTop(page, ROOT_CRISIS_LABEL);
         const drew = await waitOnTop(page, "Malignant Hyperthermia");
         const away = await staysAway(page, FALLBACK);
