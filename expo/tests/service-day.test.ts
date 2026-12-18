@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, localDate, serviceDay } from "../content/serviceDay";
+import { addDays, localDate, logDay, serviceDay } from "../content/serviceDay";
+import { fileText } from "./helpers/source";
 
 test("W-03l: relabel a pinned day without rescheduling it across midnight", () => {
   const first = serviceDay("2026-12-31");
@@ -30,4 +31,26 @@ test("D-08c: dates are local and consecutive across leap and daylight saving bou
     assert.equal(addDays(first, 1), expected);
     assert.equal(addDays(expected, -1), first);
   }
+});
+
+test("S-075: Just log it logs today, never on the intake default of tomorrow", () => {
+  assert.equal(logDay("2026-12-17", serviceDay("2026-12-17").date), "2026-12-17");
+  // An explicit Tomorrow is still not a future log; an earlier chosen day is kept.
+  assert.equal(logDay("2026-12-31", serviceDay("2026-12-31").tomorrow), "2026-12-31");
+  assert.equal(logDay("2026-12-17", "2026-12-10"), "2026-12-10");
+  assert.equal(logDay("2026-12-17", "2026-12-17"), "2026-12-17");
+});
+
+test("S-075: both Just log it paths date the case with logDay", () => {
+  for (const file of ["features/capture/CaptureSheet.tsx", "app/paste-plan.tsx"]) {
+    const src = fileText(file);
+    assert.match(src, /logNow \? logDay\(today, date\) : date/, file);
+    assert.match(src, /import \{ logDay \} from "\.\.\/(\.\.\/)?content\/serviceDay"/, file);
+  }
+  // Capture: the log path's plannedForLog call takes the logDay date, not the raw intake day.
+  const capture = fileText("features/capture/CaptureSheet.tsx");
+  const call = capture.slice(capture.indexOf("const planned = plannedForLog"));
+  assert.match(call.slice(0, call.indexOf(");")), /logNow \? logDay\(today, date\) : date/);
+  // Paste a plan: the log path's plannedForLog call takes that same day.
+  assert.match(fileText("app/paste-plan.tsx"), /plannedForLog\(parsed!, answers, ctx, day, taken\)/);
 });

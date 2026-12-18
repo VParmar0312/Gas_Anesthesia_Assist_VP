@@ -50,6 +50,7 @@ import { buildInBackground } from "../../services/caseBuild";
 import { checklistsForLabel } from "../../content/boardChecklists";
 import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
 import { useServiceDay } from "../../services/useServiceDay";
+import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
 import { View } from "react-native";
@@ -311,7 +312,13 @@ export default function CaptureSheet() {
           return;
         }
       }
-      const planned = plannedForLog(parsed, { attending }, d, date, taken());
+      const planned = plannedForLog(
+        parsed,
+        { attending },
+        d,
+        logNow ? logDay(today, date) : date,
+        taken(),
+      );
       const c = startFromPlan(
         planned.draft,
         parsed,

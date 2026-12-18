@@ -29,6 +29,7 @@ import {
 import TechniqueChips from "../features/TechniqueChips";
 import CalendarAttending from "../features/CalendarAttending";
 import { useServiceDay } from "../services/useServiceDay";
+import { logDay } from "../content/serviceDay";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import {
   PlanAnswers,
@@ -165,9 +166,11 @@ function DetailedPlan() {
     ]);
     const ctx = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
     // S-005: "Just log it" never stops here for a missing field; the log sheet asks for it on the case page.
+    // S-075: a case is never logged in the future; the intake day defaults to tomorrow.
+    const day = logNow ? logDay(today, date) : date;
     const r = logNow
-      ? { planned: plannedForLog(parsed!, answers, ctx, date, taken) }
-      : plannedFromPlan(parsed!, answers, ctx, date, taken);
+      ? { planned: plannedForLog(parsed!, answers, ctx, day, taken) }
+      : plannedFromPlan(parsed!, answers, ctx, day, taken);
     if ("problems" in r) {
       setAdded(`Still needed: ${r.problems.join(", ")}`);
       return;

@@ -94,9 +94,27 @@ async function audit(browser, scheme) {
   await tap("In room");
   await tap("Plan and notes");
   assert.equal(await notes.inputValue(), "Synthetic rehearsal");
-  await tap("Save notes");
+  // S-075: leaving the field saved the notes; no "Save notes" tap.
+  await page.waitForFunction(
+    (k) =>
+      JSON.parse(localStorage.getItem(k)).data[0].notes ===
+      "Synthetic rehearsal",
+    key,
+  );
   await text("Saved.").waitFor();
   assert.equal((await cases())[0].notes, "Synthetic rehearsal");
+  // Typing clears the old notice. Tapping "Save notes" saves and the notice comes back; on the web the press blurs
+  // the field first, so the blur save may be the one that does it.
+  await notes.fill("Synthetic rehearsal, second line");
+  assert.equal(await text("Saved.").count(), 0);
+  await tap("Save notes");
+  await text("Saved.").waitFor();
+  await page.waitForFunction(
+    (k) =>
+      JSON.parse(localStorage.getItem(k)).data[0].notes ===
+      "Synthetic rehearsal, second line",
+    key,
+  );
   await tap("Add to this case");
   await page
     .getByLabel("An item of your own", { exact: true })
@@ -115,6 +133,17 @@ async function audit(browser, scheme) {
   assert.equal(await button("In room").getAttribute("aria-pressed"), "true");
   await inspect("or");
   await tap("History and delete");
+  // S-075: Delete asks first. A dismissed question keeps the case; its words are generic.
+  const asked = [];
+  page.once("dialog", (d) => {
+    asked.push(d.message());
+    void d.dismiss();
+  });
+  await tap("Delete this case");
+  await page.waitForTimeout(400);
+  assert.deepEqual(asked, ["Delete this case? This cannot be undone."]);
+  assert.equal((await cases()).length, 1);
+  page.once("dialog", (d) => void d.accept());
   await tap("Delete this case");
   await page.waitForFunction(
     (k) => JSON.parse(localStorage.getItem(k)).data.length === 0,

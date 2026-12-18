@@ -53,8 +53,9 @@ const JOURNEYS = {
     ["tap", /^File/],
     ["wait", 1200],
     ["mark", "filing opened"],
-    ["note", "Logger 4: complete note with known staff and an explicit day"],
-    ["go", "/plan"], ["tap", "Paste a plan"], ["tap", "When: Today"],
+    // S-075: "Just log it" logs today whatever the intake day says, so Logger 4 no longer picks the day first.
+    ["note", "Logger 4: complete note with known staff, logged today without choosing the day"],
+    ["go", "/plan"], ["tap", "Paste a plan"],
     ["clipboard", "45M for lap chole, ASA 2. General anesthesia with ETT. Dr Attending A."],
     ["tap", "Just log it"], ["url", /case\/case-/], ["see", "Log case"],
     ["todayOnCard"], ["tap", "Log case"], ["loggedToday", 3],

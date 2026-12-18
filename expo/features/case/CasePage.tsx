@@ -23,7 +23,9 @@ import {
   prepSummary,
   type PrepId,
 } from "../../content/casePrep";
-import { Pressable, View } from "react-native";
+import { Alert, Platform, Pressable, View } from "react-native";
+import { browserConfirm, confirmDelete } from "./confirmDelete";
+import { followSavedNotes, notesToPersist, notesToSave, stillEdited } from "./notesToSave";
 import { ChevronDown, ChevronUp } from "../../components/ui/icons";
 import { planNote } from "../../content/planNote";
 import {
@@ -37,8 +39,14 @@ import {
   ROOM_SOURCE,
 } from "../../content/caseRoom";
 import { toolDefinitions } from "../../content/tools";
-import React, { useState, type PropsWithChildren } from "react";
-import { useRouter } from "expo-router";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PropsWithChildren,
+} from "react";
+import { useNavigation, useRouter } from "expo-router";
 import {
   AsyncButton,
   ScreenFooter,
@@ -508,6 +516,14 @@ export function CasePage({
           danger
           title="Delete this case"
           action={async () => {
+            // S-075: ask first; the alert's words are generic (B-14b).
+            const sure = await confirmDelete({
+              os: Platform.OS,
+              alert: (title, message, buttons) =>
+                Alert.alert(title, message, buttons),
+              confirm: browserConfirm(),
+            });
+            if (!sure) return;
             await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
             onDeleted?.();
           }}
@@ -970,34 +986,105 @@ function CaseDrugsAndReading({ c }: { c: GasCase }) {
 function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
   const [text, setText] = useState(c.notes ?? "");
   const [said, setSaid] = useState("");
+  const navigation = useNavigation();
+  // S-075: the latest text and staff, for the saves that run outside a render (leaving the page, unmount).
+  const latest = useRef({ text, staff, notes: c.notes });
+  useEffect(() => {
+    latest.current = { text, staff, notes: c.notes };
+  });
+  const lastSent = useRef<string | undefined>(undefined);
+  // Set by typing, cleared when that text is sent to be saved. Only an edited field saves on its own: one that was
+  // not edited holds an old copy and would overwrite notes added elsewhere (the S-054 dose line).
+  const edited = useRef(false);
+  const mounted = useRef(true);
+  const id = c.id;
+  // The saved notes the field last followed, so a field whose typing was reverted to them still follows a change.
+  const shownNotes = useRef(c.notes);
+  // A field that was not edited follows the saved notes when they change elsewhere.
+  useEffect(() => {
+    const before = shownNotes.current;
+    shownNotes.current = c.notes;
+    setText((now) => followSavedNotes(edited.current, now, c.notes, before));
+  }, [c.notes]);
+  /** One save for every path: de-identified on this phone (D-07), skipped when nothing was edited or changed. */
+  const persist = useCallback(
+    async (typedNow?: string) => {
+      const field = {
+        text: typedNow ?? latest.current.text,
+        saved: latest.current.notes,
+        lastSent: lastSent.current,
+      };
+      const typed = notesToPersist({ edited: edited.current, ...field });
+      if (typed === null) {
+        // Typing reverted to the saved notes (or already sent) is no longer edited, so the field follows notes added
+        // elsewhere and no later save writes this copy over them.
+        edited.current = stillEdited({ edited: edited.current, ...field });
+        return;
+      }
+      lastSent.current = typed;
+      edited.current = false;
+      let removed = "";
+      let kept = "";
+      try {
+        await saveCase(id, (x) => {
+          if (notesToSave(typed, x.notes) === null) {
+            kept = x.notes ?? "";
+            return x;
+          }
+          const r = setCaseNotes(x, typed, latest.current.staff, new Date());
+          if (r.removed.length) removed = describeFindings(r.removed);
+          kept = r.case.notes ?? "";
+          return r.case;
+        });
+      } catch (e) {
+        // Not saved: the typing stays edited, so the next save tries again.
+        edited.current = true;
+        lastSent.current = undefined;
+        throw e;
+      }
+      if (!mounted.current) return;
+      // Keep anything typed while the save ran.
+      setText((now) => (now === typed ? kept : now));
+      setSaid(
+        removed ? `Saved. Removed on this phone: ${removed}.` : "Saved.",
+      );
+    },
+    [id],
+  );
+  useEffect(() => {
+    mounted.current = true;
+    // Leaving the case page saves the notes and never blocks it. expo-router 58 has no "beforeRemove" event: "blur"
+    // covers a screen pushed on top or a tab switch, and the unmount flush below covers the page being removed.
+    const off = navigation.addListener("blur", () => {
+      void persist();
+    });
+    return () => {
+      off();
+      mounted.current = false;
+      // Unmount flush: the latest text in the ref is saved.
+      void persist();
+    };
+  }, [navigation, persist]);
   return (
     <>
       <Heading>Notes</Heading>
       <Field
         label="Notes for this case (no patient identifiers)"
         value={text}
-        onChange={setText}
+        onChange={(v) => {
+          // New typing is a new save, even if it repeats text de-identification changed.
+          lastSent.current = undefined;
+          edited.current = true;
+          // An old "Saved." would show over unsaved typing.
+          setSaid("");
+          setText(v);
+        }}
+        onBlur={() => void persist(text)}
         multiline
       />
       {said ? <Notice>{said}</Notice> : null}
       {text !== (c.notes ?? "") ? (
-        <AsyncButton
-          title="Save notes"
-          action={async () => {
-            let removed = "";
-            let kept = "";
-            await saveCase(c.id, (x) => {
-              const r = setCaseNotes(x, text, staff, new Date());
-              if (r.removed.length) removed = describeFindings(r.removed);
-              kept = r.case.notes ?? "";
-              return r.case;
-            });
-            setText(kept);
-            setSaid(
-              removed ? `Saved. Removed on this phone: ${removed}.` : "Saved.",
-            );
-          }}
-        />
+        <AsyncButton title="Save notes" action={() => persist(text)} />
       ) : null}
     </>
   );

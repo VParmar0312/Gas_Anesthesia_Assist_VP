@@ -17,3 +17,9 @@ export function serviceDay(today: string, pinned?: string) {
   const when = date === today ? "Today" : date === tomorrow ? "Tomorrow" : date;
   return { date, when, tomorrow };
 }
+
+/** S-075: the day a case is logged on. A case is never logged in the future, so a later intake
+ * day (the "Tomorrow" default) falls back to today; an earlier chosen day is kept. */
+export function logDay(today: string, date: string): string {
+  return date < today ? date : today;
+}
