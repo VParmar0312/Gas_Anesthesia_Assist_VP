@@ -15,10 +15,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
 | Updated | 2026-12-18 UTC (session 1, round 2) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | D-112 and the matrix record after c74c089 |
+| Last pushed commit | U1.4 (S-074) after b251caf |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
 | Starting checks | 1,688 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
-| Row in hand | U1.4 (S-074) and U1.5 (S-075): owner-approved last retry (D-112) running |
+| Row in hand | U1.5 (S-075) being applied |
 | Next step | Program session 1, round 2: if the U1.4 and U1.5 retries pass review, apply, gate and continue (U1.3 retry, then rounds 3-5); if U1.4 fails, stop at this boundary (§4.7) and resume session 1 at round 2. Pushed: Step 0, round 1. Blocked: U1.3 (retry after U1.4). Y-05b batch 2 is on the overflow list |
 | Uncommitted intentions | patches in scratch/ultracode/s1/patch: u1-4, u1-5 (under retry), u1-3 (held; rebuild on top of U1.4) |
 | Owner items waiting | GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |

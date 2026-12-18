@@ -36,7 +36,7 @@ import {
 } from "../content/pediatric";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
-import { Store } from "./store";
+import { Store, type Snapshot } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
 import {
   daySite,
@@ -341,6 +341,27 @@ export function useStore<T>(store: Store<T>) {
     void store.load();
   }, [store]);
   return useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
+}
+/**
+ * U1.4 (S-074): one value read from a store. The component re-renders only when that value changes (Object.is), not on
+ * every write to the store, so recording a recent page no longer re-renders every button. The selector must return a
+ * primitive or a reference the store keeps between writes (a field of the data), never a new object or array.
+ */
+export function useStoreSelect<T, R>(
+  store: Store<T>,
+  select: (snapshot: Snapshot<T>) => R,
+): R {
+  useEffect(() => {
+    void store.load();
+  }, [store]);
+  const read = () => select(store.snapshot());
+  return useSyncExternalStore(store.subscribe, read, read);
+}
+/** U1.4 (S-074): one preference. Its fields are strings, booleans or arrays that a write to another field keeps. */
+export function usePreference<K extends keyof Preferences>(
+  key: K,
+): Preferences[K] {
+  return useStoreSelect(preferencesStore, (s) => s.data[key]);
 }
 export function toggleFavorite(id: string) {
   return preferencesStore.update((p) => ({

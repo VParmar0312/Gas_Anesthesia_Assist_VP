@@ -1,0 +1,96 @@
+import React from "react";
+import { Pressable, Text } from "react-native";
+import { metrics } from "../../constants/theme";
+import { s } from "./styles";
+import { useGlove, useTheme } from "./theme";
+export function Button({
+  title,
+  onPress,
+  onLongPress,
+  label,
+  hint,
+  subtle = false,
+  danger = false,
+  disabled = false,
+  selected,
+  expanded,
+  fill = false,
+}: {
+  title: string;
+  onPress: () => void;
+  /** W-09: a deliberate hold (for example "Repeat last" logs at once); the tap keeps its own action. */
+  onLongPress?: () => void;
+  /** B-43: the spoken name when the visible title alone is ambiguous ("ASA: 3" for a chip showing "3"). */
+  label?: string;
+  hint?: string;
+  subtle?: boolean;
+  danger?: boolean;
+  disabled?: boolean;
+  selected?: boolean;
+  /** B-10: for a Show/Hide button, whether what it shows is open (VoiceOver says "expanded" or "collapsed"). */
+  expanded?: boolean;
+  /** Y-09 (Y-03 finding 12): grow to the parent's height, so buttons side by side are the same height. */
+  fill?: boolean;
+}) {
+  const t = useTheme();
+  const glove = useGlove();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled, selected, expanded }}
+      aria-expanded={expanded}
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      aria-pressed={selected}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={onLongPress ? 600 : undefined}
+      style={({ pressed }) => [
+        s.button,
+        fill && { flexGrow: 1 },
+        glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
+        {
+          opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
+          // Y-15: a subtle danger button (the OR tab's crisis chips) keeps the crisis tone instead of looking like
+          // every other chip.
+          backgroundColor: subtle
+            ? selected
+              ? t.tones.teal.fill
+              : danger
+                ? t.tones.rose.fill
+                : t.surface
+            : danger
+              ? t.danger
+              : t.accent,
+          borderColor: selected
+            ? t.accent
+            : subtle
+              ? danger
+                ? t.tones.rose.line
+                : t.line
+              : "transparent",
+          borderWidth: selected ? 2 : 1,
+        },
+      ]}
+    >
+      <Text
+        style={{
+          color: subtle
+            ? danger && !selected
+              ? t.tones.rose.ink
+              : t.text
+            : danger
+              ? t.bg
+              : t.onAccent,
+          fontSize: glove ? 17 : 16,
+          fontWeight: "600",
+          textAlign: "center",
+        }}
+      >
+        {title}
+      </Text>
+    </Pressable>
+  );
+}

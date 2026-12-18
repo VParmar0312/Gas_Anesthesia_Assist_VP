@@ -21,7 +21,9 @@ import {
   filingStore,
   preferencesStore,
   targetStore,
+  usePreference,
   useStore,
+  useStoreSelect,
   workspaceStore,
 } from "../../../services/data";
 import { deriveRequirements } from "../../../content/cases";
@@ -197,7 +199,12 @@ function YourCases() {
     error: workError,
   } = useStore(workspaceStore);
   const { data: filing } = useStore(filingStore);
-  const { data: prefs } = useStore(preferencesStore);
+  // U1.4 (S-074): the fields it reads, so recording a recent page does not re-render the cases.
+  const prefs = {
+    role: usePreference("role"),
+    residencyStart: usePreference("residencyStart"),
+    residencyYears: usePreference("residencyYears"),
+  };
   const older = useStore(caseStore);
   const { data: targets } = useStore(targetStore);
   const today = useLocalDay();
@@ -390,7 +397,7 @@ function RepeatLast() {
 function TodayTools() {
   const router = useRouter();
   const { locked } = useLock();
-  const { data: p } = useStore(preferencesStore);
+  const p = { favorites: usePreference("favorites") };
   const { shown, more } = todayFavorites(p.favorites, catalog);
   const favorites = locked ? [] : shown;
   return (
@@ -495,7 +502,15 @@ function SearchBar() {
  */
 export default function Home() {
   const router = useRouter();
-  const { data: p, error, loaded } = useStore(preferencesStore);
+  // U1.4 (S-074): only what Today's cards and order depend on, so recording a recent page does not re-render Today.
+  const p = {
+    use: usePreference("use"),
+    demoSeen: usePreference("demoSeen"),
+    trainingAsked: usePreference("trainingAsked"),
+    residencyStart: usePreference("residencyStart"),
+  };
+  const error = useStoreSelect(preferencesStore, (s) => s.error);
+  const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const cases = useStore(caseStore);
   const workspace = useStore(workspaceStore);
   const logged = useStore(acgmeCaseStore);

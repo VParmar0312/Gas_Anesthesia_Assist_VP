@@ -6,8 +6,8 @@
 import { useCallback } from "react";
 import {
   caseStore,
-  preferencesStore,
   targetStore,
+  usePreference,
   useStore,
 } from "../../services/data";
 import { logView } from "../../content/onboarding";
@@ -18,8 +18,7 @@ export function useCountLine() {
   const { data: legacy } = useStore(caseStore);
   const { data: targets } = useStore(targetStore);
   // B-18a: a student keeps a personal log with no ACGME minimums, so no path shows one (stranger review, run 144).
-  const { data: prefs } = useStore(preferencesStore);
-  const acgme = logView(prefs.role).acgme;
+  const acgme = logView(usePreference("role")).acgme;
   return useCallback(
     (before: readonly AcgmeCase[], after: readonly AcgmeCase[]) =>
       acgme ? countLine(legacy, before, after, targets) : null,

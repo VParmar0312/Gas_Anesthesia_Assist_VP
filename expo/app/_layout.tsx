@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import { navTheme } from "../components/ui/navTheme";
 import { useTheme } from "../components/ui";
+import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
 import { useSiriImport } from "../features/SiriInbox";
 import { useFilingReminder } from "../features/FilingReminder";
@@ -11,7 +12,19 @@ import { View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
-export default function Layout() {
+/**
+ * U1.4 (S-074): the palette is worked out once here and handed down by context; kit components read it instead of each
+ * subscribing to the preferences store. Layout itself calls useTheme, so it renders inside the provider.
+ */
+export default function RootLayout() {
+  const palette = usePreferredPalette();
+  return (
+    <PaletteContext.Provider value={palette}>
+      <Layout />
+    </PaletteContext.Provider>
+  );
+}
+function Layout() {
   const t = useTheme();
   // One theme object per palette, so the navigators do not re-render on every root render.
   const theme = useMemo(

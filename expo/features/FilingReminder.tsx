@@ -18,7 +18,9 @@ import {
   preferencesStore,
   filingReminderStore,
   filingStore,
+  usePreference,
   useStore,
+  useStoreSelect,
   workspaceStore,
 } from "../services/data";
 import {
@@ -117,8 +119,10 @@ export function useFilingReminder() {
   } = useStore(filingStore);
   const { data: setting, loaded: settingLoaded } =
     useStore(filingReminderStore);
-  const { data: prefs, loaded: roleLoaded } = useStore(preferencesStore);
-  const { acgme } = logView(prefs.role);
+  // U1.4 (S-074): the role only; this runs in the root layout, which would otherwise re-render on every preference write.
+  const role = usePreference("role");
+  const roleLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  const { acgme } = logView(role);
   const reminder =
     acgme && reviews && statesLoaded && !statesError
       ? filingReminder(cases, states, reviews)
@@ -163,10 +167,11 @@ function useTodayReminder() {
     loaded: statesLoaded,
     error: statesError,
   } = useStore(filingStore);
-  const { data: prefs, loaded } = useStore(preferencesStore);
+  const role = usePreference("role");
+  const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const reminder =
     loaded &&
-    logView(prefs.role).acgme &&
+    logView(role).acgme &&
     reviews &&
     statesLoaded &&
     !statesError

@@ -1,0 +1,53 @@
+import React, { useContext } from "react";
+import { useColorScheme } from "react-native";
+import {
+  preferencesStore,
+  usePreference,
+  useStoreSelect,
+} from "../../services/data";
+import { palettes, increasedContrast, type Palette } from "../../constants/theme";
+
+/**
+ * U1.4 (S-074): the palette is worked out once, at the root (app/_layout.tsx), and every kit node reads it from this
+ * context. Before, each node subscribed to the whole preferences store, so recording a recent page re-rendered all of
+ * them. Null outside the root provider; nothing renders there (useTheme stops a development build if anything does).
+ */
+export const PaletteContext = React.createContext<Palette | null>(null);
+
+/** The palette for the stored appearance and contrast and the phone's scheme. Called by the root provider only. */
+export function usePreferredPalette(): Palette {
+  const system = useColorScheme();
+  const data = {
+    theme: usePreference("theme"),
+    contrast: usePreference("contrast"),
+  };
+  const palette =
+    palettes[
+      data.theme === "system"
+        ? system === "dark"
+          ? "dark"
+          : "light"
+        : data.theme
+    ];
+  // Y-06a: every ink reaches 7:1 on every surface with increased contrast (constants/theme.ts increasedContrast).
+  // Both results are kept objects (palettes, and increasedContrast's per-palette cache), so the context value only
+  // changes when the colours do.
+  return data.contrast === "increased" ? increasedContrast(palette) : palette;
+}
+
+/**
+ * The current palette, from the root provider. Every screen renders inside it (tests/palette-context.test.ts), so a
+ * missing provider is a bug: a development build stops with an error rather than quietly losing dark mode and
+ * increased contrast. A production build keeps the light palette so a screen still draws.
+ */
+export function useTheme(): Palette {
+  const palette = useContext(PaletteContext);
+  if (palette) return palette;
+  if (__DEV__) throw new Error("useTheme: no PaletteContext provider above this component (app/_layout.tsx)");
+  return palettes.light;
+}
+
+/** B-28: true when the resident has turned on glove mode (Preferences & data). */
+export function useGlove(): boolean {
+  return useStoreSelect(preferencesStore, (s) => s.data.glove === "on");
+}

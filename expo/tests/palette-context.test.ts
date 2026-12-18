@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { ROOT, fileText } from "./helpers/source";
+
+// U1.4 (S-074): the palette is worked out once in the root layout and handed down by PaletteContext. If the provider
+// went missing, every kit node would draw the light, standard-contrast palette: dark mode and Increased Contrast (Y-06a)
+// would be gone while every other test stayed green. These pins keep the wiring and keep the fallback unreachable.
+
+/** Every .ts/.tsx file under an expo/-relative folder, as expo/-relative paths. */
+function filesUnder(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (rel: string) => {
+    for (const e of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
+      const child = path.join(rel, e.name);
+      if (e.isDirectory()) walk(child);
+      else if (/\.tsx?$/.test(e.name)) out.push(child);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+const layout = fileText("app/_layout.tsx");
+const theme = fileText("components/ui/theme.tsx");
+/** The body of a top-level function in the source, from its declaration to the next top-level closing brace. */
+const body = (src: string, decl: RegExp): string => {
+  const m = decl.exec(src);
+  assert.ok(m, `declaration ${decl} found`);
+  const end = src.indexOf("\n}", m.index);
+  assert.ok(end > m.index, `end of ${decl} found`);
+  return src.slice(m.index, end + 2);
+};
+
+test("U1.4: the root layout provides the preferred palette around Layout", () => {
+  assert.match(
+    layout,
+    /export default function RootLayout\(\) \{\s*const palette = usePreferredPalette\(\);\s*return \(\s*<PaletteContext\.Provider value=\{palette\}>\s*<Layout \/>\s*<\/PaletteContext\.Provider>\s*\);\s*\}/,
+  );
+  assert.match(layout, /import \{ PaletteContext, usePreferredPalette \} from "\.\.\/components\/ui\/theme";/);
+  // RootLayout itself sits above the provider, so it must not read the theme or draw a kit component.
+  const root = body(layout, /export default function RootLayout\(\) \{/);
+  assert.doesNotMatch(root, /useTheme\(|useContext\(|<(?!PaletteContext\.Provider|Layout \/|\/PaletteContext)[A-Z]/);
+  // Layout reads the theme, and it is the provider's only child.
+  assert.match(body(layout, /function Layout\(\) \{/), /const t = useTheme\(\);/);
+});
+
+test("U1.4: the kit's useTheme reads the palette from PaletteContext, not from the preferences store", () => {
+  const hook = body(theme, /export function useTheme\(\): Palette \{/);
+  assert.match(hook, /const palette = useContext\(PaletteContext\);\s*if \(palette\) return palette;/);
+  assert.doesNotMatch(hook, /usePreference|useStoreSelect|preferencesStore|useColorScheme/);
+  assert.match(theme, /export const PaletteContext = React\.createContext<Palette \| null>\(null\);/);
+  // The provider's value carries the appearance and the Y-06a increased palette.
+  const preferred = body(theme, /export function usePreferredPalette\(\): Palette \{/);
+  assert.match(preferred, /usePreference\("theme"\)/);
+  assert.match(preferred, /usePreference\("contrast"\)/);
+  assert.match(preferred, /data\.contrast === "increased" \? increasedContrast\(palette\) : palette/);
+});
+
+test("U1.4: no rendered screen reaches the light fallback", () => {
+  // By construction: a development build stops before the fallback when the provider is missing, ...
+  const hook = body(theme, /export function useTheme\(\): Palette \{/);
+  assert.match(hook, /if \(palette\) return palette;\s*if \(__DEV__\) throw new Error\("[^"]*"\);\s*return palettes\.light;/);
+  assert.equal(theme.match(/palettes\.light/g)?.length, 1, "the fallback is the only light-palette read in theme.tsx");
+
+  const code = ["app", "components", "features", "services"].flatMap(filesUnder);
+  // ... the context is read only by useTheme and provided only by the root layout, ...
+  const readers = code.filter((f) => /useContext\(PaletteContext\)/.test(fileText(f)));
+  assert.deepEqual(readers, [path.join("components", "ui", "theme.tsx")]);
+  const providers = code.filter((f) => /PaletteContext\.Provider/.test(fileText(f)));
+  assert.deepEqual(providers, [path.join("app", "_layout.tsx")]);
+  // ... and nothing renders outside the root layout: expo-router draws an exported ErrorBoundary of a layout outside
+  // that layout's body, a +html.tsx page is rendered apart from the app, and a second registered root has no provider.
+  for (const f of filesUnder("app")) {
+    const src = fileText(f);
+    assert.doesNotMatch(src, /export (function|const) ErrorBoundary/, `${f} exports an ErrorBoundary`);
+    if (path.basename(f) === "+html.tsx") assert.doesNotMatch(src, /components\/ui/, `${f} draws kit components`);
+  }
+  for (const f of code)
+    assert.doesNotMatch(fileText(f), /registerRootComponent|AppRegistry\.register/, `${f} registers another root`);
+});

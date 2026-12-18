@@ -9,7 +9,22 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export const FEATURES = {
-  kit: ["components/ui/index.tsx"],
+  // U1.4 (S-074): the kit is one file per component; index.tsx keeps the screen frame and re-exports the rest.
+  kit: [
+    "components/ui/index.tsx",
+    "components/ui/theme.tsx",
+    "components/ui/Txt.tsx",
+    "components/ui/Card.tsx",
+    "components/ui/Heading.tsx",
+    "components/ui/Button.tsx",
+    "components/ui/Field.tsx",
+    "components/ui/Choice.tsx",
+    "components/ui/Check.tsx",
+    "components/ui/Appear.tsx",
+    "components/ui/Result.tsx",
+    "components/ui/CitationPanel.tsx",
+    "components/ui/styles.ts",
+  ],
   today: ["app/(tabs)/today/index.tsx"],
   case: ["features/case/CasePage.tsx"],
   capture: ["features/capture/CaptureSheet.tsx"],

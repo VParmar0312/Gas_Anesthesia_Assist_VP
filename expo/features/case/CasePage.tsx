@@ -56,6 +56,7 @@ import {
   filingStore,
   preferencesStore,
   myChecklistStore,
+  usePreference,
   useStore,
   workspaceStore,
 } from "../../services/data";
@@ -1090,7 +1091,8 @@ function FinishCase({
  */
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const { data: cases } = useStore(workspaceStore);
-  const { data: prefs } = useStore(preferencesStore);
+  // U1.4 (S-074): the role only; this button sits on Today, which no longer re-renders on every preference write.
+  const prefs = { role: usePreference("role") };
   const countLine = useCountLine();
   const [said, setSaid] = useState("");
   const groups = logGroups(cases, useLocalDay());

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { crisisEntries } from "../content/catalog";
+import { fileText, source, whereIs } from "./helpers/source";
 
 const read = (...p: string[]) =>
   readFileSync(join(__dirname, "..", ...p), "utf8");
@@ -20,8 +21,9 @@ test("S-041: the Crisis chip is a danger-toned button named 'Crisis scenarios' t
   );
   assert.match(chip, /CRISIS_LIST = "\/\(tabs\)\/or\/crisis"/);
   assert.match(chip, /router\.push\(CRISIS_LIST\)/);
-  const ui = read("components", "ui", "index.tsx");
-  const button = ui.slice(ui.indexOf("export function Button"));
+  const ui = source("kit");
+  const buttonFile = fileText(whereIs("export function Button", "kit")[0]);
+  const button = buttonFile.slice(buttonFile.indexOf("export function Button"));
   assert.match(button, /accessibilityRole="button"/);
   assert.match(ui, /button: \{\s*minHeight: 48,/);
 });

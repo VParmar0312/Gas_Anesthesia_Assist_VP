@@ -10,14 +10,18 @@ import {
   acgmeCaseStore,
   caseStore,
   preferencesStore,
+  usePreference,
   useStore,
+  useStoreSelect,
   workspaceStore,
 } from "../../services/data";
 import { showWelcomeDemo } from "../../content/welcomeDemo";
 
 export function WelcomeDemo() {
   const router = useRouter();
-  const { data: p, loaded } = useStore(preferencesStore);
+  // U1.4 (S-074): the one preference the card depends on, so a write to another one does not re-render it.
+  const p = { demoSeen: usePreference("demoSeen") };
+  const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const workspace = useStore(workspaceStore);
   const logged = useStore(acgmeCaseStore);
   // Review (run 139): the v1.0.0 log counts too, so a resident upgrading with cases logged is not shown the welcome.

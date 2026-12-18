@@ -12,7 +12,7 @@ import {
   Field,
   Txt,
 } from "../components/ui";
-import { preferencesStore, useStore } from "../services/data";
+import { preferencesStore, usePreference } from "../services/data";
 import {
   residencyAnswer,
   roleLabel,
@@ -67,7 +67,8 @@ export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
 
 export function TrainingQuestion() {
   const router = useRouter();
-  const { data: p } = useStore(preferencesStore);
+  // U1.4 (S-074): the fields it shows, so a write to another preference does not re-render the card.
+  const p = { role: usePreference("role"), homeSite: usePreference("homeSite") };
   const today = useLocalDay();
   const [site, setSite] = useState(p.homeSite ?? "");
   // S-010 (W-12 rescoped): kept when the field is left or Return is pressed; the first log's site until a case has one.

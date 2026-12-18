@@ -8,14 +8,31 @@ import { join } from "node:path";
 import { FEATURES, ROOT, fileText, isFeature, source, textOf, whereIs, type Feature } from "./helpers/source";
 
 const expo = join(__dirname, "..");
+// U1.4 (S-074): the kit was split into one file per component; every other feature is still one file.
+const KIT = [
+  "components/ui/index.tsx",
+  "components/ui/theme.tsx",
+  "components/ui/Txt.tsx",
+  "components/ui/Card.tsx",
+  "components/ui/Heading.tsx",
+  "components/ui/Button.tsx",
+  "components/ui/Field.tsx",
+  "components/ui/Choice.tsx",
+  "components/ui/Check.tsx",
+  "components/ui/Appear.tsx",
+  "components/ui/Result.tsx",
+  "components/ui/CitationPanel.tsx",
+  "components/ui/styles.ts",
+];
+const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 
-test("U1.1: every feature is one file today, and source() is byte-identical to the readFileSync it replaces", () => {
+test("U1.1: every feature but the kit is one file, and source() is byte-identical to the readFileSync it replaces", () => {
   assert.equal(ROOT, expo);
   const names = Object.keys(FEATURES) as Feature[];
   assert.deepEqual(names, ["kit", "today", "case", "capture", "quicklog", "log", "plan", "or", "discovery", "drug", "entry", "filing"]);
   for (const f of names) {
-    assert.equal(FEATURES[f].length, 1, f);
-    assert.equal(source(f), readFileSync(join(expo, FEATURES[f][0]), "utf8"), f);
+    assert.deepEqual(FEATURES[f], f === "kit" ? KIT : [FEATURES[f][0]], f);
+    assert.equal(source(f), readAll(FEATURES[f]), f);
     assert.equal(textOf(f), source(f), f);
     assert.deepEqual(whereIs("", f), FEATURES[f], `${f}: the empty string is in its one file`);
   }
@@ -53,9 +70,9 @@ test("U1.1: paths resolve from the helper's folder, never from the working direc
   const away = mkdtempSync(join(tmpdir(), "gas-source-cwd-"));
   try {
     process.chdir(away);
-    assert.equal(source("kit"), readFileSync(join(expo, "components", "ui", "index.tsx"), "utf8"));
+    assert.equal(source("kit"), readAll(KIT));
     assert.equal(fileText("app/(tabs)/plan.tsx"), readFileSync(join(expo, "app", "(tabs)", "plan.tsx"), "utf8"));
-    assert.deepEqual(whereIs("export function AsyncButton", "kit"), ["components/ui/index.tsx"]);
+    assert.deepEqual(whereIs("export function AsyncButton", "kit"), ["components/ui/Appear.tsx"]);
   } finally {
     process.chdir(before);
     rmSync(away, { recursive: true, force: true });
