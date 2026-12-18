@@ -63,3 +63,4 @@ default the session follows until the owner answers. Full text of each item is i
   removed, main fast-forwarded. Next session: resume session 1 at round 5 (U1.8), then U1.6.
 - Resumed on the owner's word ("continue", after the session-end report): read as the go for GAS2-U18-1 (rebuild
   U1.8) and default (a) for GAS2-U16-1. Round 5 again (U1.8 with the Y-11 items, S-113), then U1.6 and S-114.
+- Session 2 (on the owner's "keep going"): U1.8 native shell rebuilt, applied and switched on after its simulator check (NATIVE_SHELL true; Y-11); S-113 done; U2.4 (motion and haptics) given one extra small fix pass after its review (same kind as item 4); U2.8 (drug and library page) not applied: its review found cautions still behind the Quick/In-depth choice on rx pages and doses whose source line does not name their source (D-86); it is rebuilt later (S-080).
