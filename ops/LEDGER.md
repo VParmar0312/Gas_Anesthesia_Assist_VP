@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 5 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 75 | 129 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 75 | 130 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -387,6 +387,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-123 Dose hero rules for word ceilings and counted units | todo |  | U1.6c design critic (UltraCode session 2), not blocking: the dose-line hero (features/DoseLine.tsx doseLineParts) skips numbers after a comparison sign but not after a written ceiling ("no more than 300 mg PO" makes 300 the hero; it is a dose amount, so not a threshold, but reads as a ceiling), and with "MDI with spacer: 4 puffs (100 mcg each)" the hero is 100 mcg rather than the puff count, since puffs is not a dose unit. Decide one rule for written ceilings (no more than, max, up to) and for counted units (puffs, tablets, drops), test it over every checked drug line, no dose text change (D-86). |
 | S-124 Delete on a case opened by link: nothing to go back to | todo |  | U2.7b builder (UltraCode session 2): a case opened by deep link or cold start is alone in its stack, so after the Undo window the delete cannot go back and the page stays on "This case is no longer saved." with the kit's Back (which goes to /); no crash. Fix: in app/case/[id].tsx onDeleted, router.canGoBack() ? router.back() : router.replace("/") (the onDeleted pin changes through the §4.4 table). Close test: case-stage-audit step that opens a case by URL, deletes it and lands on Today. |
 | S-125 Enforce the surface budget on /library/setup-lap-chole | todo |  | surface-budget.js prints "within budget, not yet enforced: /library/setup-lap-chole" (seen by the U2.6b builder, UltraCode session 2). ENFORCED only grows (D-77): add it to ENFORCED in scripts/surface-budget.js once two gates in a row show it within budget. Close test: surface-budget 0 enforced failures with the route in ENFORCED. |
+| S-126 Case page polish from the U2.7b critique: counts, teal as decoration, a box in a box | todo |  | U2.7b design critic (UltraCode session 2), all on HEAD before U2.7: (1) "(0/19)" in the Checklist heading is not a tabular numeral role (rule 3); (2) teal left rails on checklist items and the teal "Gas" source tag use teal as decoration (rule 4: teal is the action); (3) the bordered "Edit list" button inside the bordered "Before the case" group is a box in a box (rule 2); (4) three counts describe preparation on the first screen ("2 prep steps left", "Checklist (0/19)", "Before the case 0/5"); a copy pass could name the prep steps when collapsed. Close test: screenshots of /case/{id} show none of these; contrast 0 failures. |
 
 ### Phase B. Baseline, design system and UI/UX
 
