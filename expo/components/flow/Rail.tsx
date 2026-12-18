@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { useTheme } from "../ui";
 import { roles, type Role } from "../../constants/theme";
 import { fraction } from "./model";
+import { RailFill } from "./SectionMotion";
 
 /**
  * The Flowline rail (04 §1): a 4-pt bar on the leading edge that fills from the bottom with progress. Decorative:
@@ -36,7 +37,9 @@ export function Rail({
           iOS grow a collapsed section to a tall block once one item was ticked (owner, run 137); with nothing ticked
           the fill was 0% and the section collapsed normally. */}
       <View style={{ flexGrow: 1 - f, flexBasis: 0 }} />
-      <View
+      {/* U2.4: the fill keeps its flex weight and grows from its old fraction to the new one (SectionMotion). */}
+      <RailFill
+        f={f}
         style={{
           flexGrow: f,
           flexBasis: 0,

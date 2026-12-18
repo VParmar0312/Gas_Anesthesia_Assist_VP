@@ -93,6 +93,7 @@ import { cardMatches } from "../../content/acgme/matchCard";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
+import { readBackMismatch } from "../../utils/hapticRules";
 import AcgmeTab, {
   ACGME_START,
   AcgmeTabHandle,
@@ -369,8 +370,12 @@ function FilingSession({
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
     if (flow.step === "submitted" && next.step === "filed") setJustFiled(true);
-    if (flow.step === "submitted" && next.step === "submitted" && next.note)
+    if (flow.step === "submitted" && next.step === "submitted" && next.note) {
+      // U2.4 (S-078): a real read-back mismatch is felt as well as read, once per new reason (the same page read again
+      // does not buzz again); a note that only asks the resident to look does not buzz. The case stays unfiled (D-13).
+      if (next.note !== readBackFailed && readBackMismatch(next.note)) feel("filingMismatch");
       setReadBackFailed(next.note);
+    }
     setFlow(next);
     for (const e of effects) {
       if (e.type === "inject") inject(e.script);

@@ -1,0 +1,124 @@
+/**
+ * U2.4 (S-078): motion on the case page. The tokens, which tick finishes a section (it folds after foldDelayMs and is
+ * felt), the one-shot that assembles a captured case once, and the rules every new animation keeps: a Reduce Motion
+ * path, nothing looping, no percentage height, no Reanimated. Synthetic checklist items only.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { metrics } from "../constants/theme";
+import {
+  assembleDelay,
+  clearJustCaptured,
+  isJustCaptured,
+  markJustCaptured,
+  sectionsCompleted,
+} from "../features/caseMotion";
+import type { CaseItem } from "../content/caseWorkspace";
+
+const root = join(__dirname, "..");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+const item = (text: string, section: CaseItem["section"], done = false): CaseItem => ({
+  text,
+  section,
+  kind: "do",
+  done,
+  from: "setup",
+  phase: "Before the case",
+});
+
+test("U2.4: the motion tokens; the answer-to-a-tap fade stays within 200 ms", () => {
+  assert.deepEqual(metrics.motion, {
+    pressMs: 90,
+    settleMs: 160,
+    expandMs: 200,
+    fillMs: 240,
+    staggerMs: 60,
+    foldDelayMs: 600,
+  });
+  assert.ok(metrics.motion.expandMs <= 200);
+});
+
+test("U2.4: a tick that fills its section finishes it; other changes do not", () => {
+  const before = [item("Synthetic step A", "preop", true), item("Synthetic step B", "preop"), item("Synthetic step C", "room")];
+  const ticked = before.map((x, k) => (k === 1 ? { ...x, done: true } : x));
+  assert.deepEqual(sectionsCompleted(before, ticked, "full"), ["preop"]);
+  // The same list, an untick, a tick that leaves the section short, an added or deleted line: nothing finished.
+  assert.deepEqual(sectionsCompleted(before, before, "full"), []);
+  assert.deepEqual(sectionsCompleted(ticked, before, "full"), []);
+  const partial = [item("Synthetic step D", "room"), item("Synthetic step E", "room")];
+  assert.deepEqual(sectionsCompleted(partial, [{ ...partial[0], done: true }, partial[1]], "full"), []);
+  assert.deepEqual(sectionsCompleted(before, [...ticked, item("Synthetic step F", "room")], "full"), []);
+  assert.deepEqual(sectionsCompleted(before, ticked.slice(0, 2), "full"), []);
+  // A section already finished is not finished again by a tick elsewhere.
+  const done = [item("Synthetic step G", "preop", true), item("Synthetic step H", "room")];
+  assert.deepEqual(sectionsCompleted(done, [done[0], { ...done[1], done: true }], "full"), ["room"]);
+});
+
+test("U2.4: sections assemble at index × staggerMs, and a captured case assembles on its first show only", () => {
+  assert.equal(assembleDelay(0, metrics.motion.staggerMs), 0);
+  assert.equal(assembleDelay(3, metrics.motion.staggerMs), 180);
+  assert.equal(assembleDelay(-1, metrics.motion.staggerMs), 0);
+  assert.equal(isJustCaptured("case-synthetic-1"), false);
+  markJustCaptured("case-synthetic-1");
+  assert.equal(isJustCaptured("case-synthetic-2"), false);
+  assert.equal(isJustCaptured("case-synthetic-1"), true);
+  assert.equal(isJustCaptured("case-synthetic-1"), true, "reading twice in one mount is safe");
+  clearJustCaptured("case-synthetic-2");
+  assert.equal(isJustCaptured("case-synthetic-1"), true, "clearing another case leaves this one");
+  clearJustCaptured("case-synthetic-1");
+  assert.equal(isJustCaptured("case-synthetic-1"), false, "a later show does not assemble again");
+  const page = read("features/CaseSections.tsx");
+  assert.match(page, /const \[assemble\] = useState\(\(\) => isJustCaptured\(c\.id\)\)/);
+  assert.match(page, /if \(assemble\) clearJustCaptured\(c\.id\);/);
+  assert.match(page, /<Assemble key=\{g\.section\} on=\{assemble\} index=\{index\}>/);
+  const capture = read("features/capture/CaptureSheet.tsx");
+  assert.match(capture, /if \(items\.length === 1\) markJustCaptured\(items\[0\]\.id\);/);
+});
+
+test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads the motion tokens", () => {
+  const src = read("components/flow/SectionMotion.tsx");
+  const parts = src.split(/(?=export function )/).filter((p) => p.startsWith("export function"));
+  const animated = parts.filter((p) => /Animated\.timing/.test(p));
+  assert.equal(animated.length, 3, "TurnChevron, RailFill, Assemble");
+  for (const p of animated) {
+    const name = p.slice(16, p.indexOf("("));
+    assert.match(p, /useReducedMotion\(\)/, name);
+    assert.match(p, /if \((reduced|!animate)[^)]*\) \{\s*\w+\.setValue\(/, `${name}: set at once`);
+    assert.match(p, /duration: metrics\.motion\.(expandMs|fillMs|settleMs)/, name);
+  }
+  assert.match(src, /outputRange: \["0deg", "180deg"\]/);
+  assert.match(src, /transformOrigin: "bottom", transform: \[\{ scaleY: scale \}\]/);
+  assert.match(src, /const animate = on && !reduced;/);
+});
+
+test("U2.4: nothing loops on the case page, and no fill is a percentage height (S-050)", () => {
+  const flow = readdirSync(join(root, "components", "flow"))
+    .filter((f) => /\.tsx?$/.test(f))
+    .map((f) => `components/flow/${f}`);
+  for (const f of [...flow, "features/CaseSections.tsx", "features/caseMotion.ts"]) {
+    const s = read(f);
+    assert.doesNotMatch(s, /Animated\.loop|setInterval\(|react-native-reanimated/, f);
+  }
+  const motion = read("components/flow/SectionMotion.tsx");
+  assert.doesNotMatch(motion, /height:/);
+  const rail = read("components/flow/Rail.tsx");
+  assert.match(rail, /<RailFill\s+f=\{f\}/);
+  const section = read("components/flow/ChecklistSection.tsx");
+  assert.match(section, /<TurnChevron open=\{open\}/);
+  assert.doesNotMatch(section, /ChevronUp/);
+});
+
+test("U2.4: a finished section folds after foldDelayMs (at once with Reduce Motion), its timer is cleared, and it is felt", () => {
+  const page = read("features/CaseSections.tsx");
+  // No remount on the first unfinished section: that closed a finished section at once.
+  assert.doesNotMatch(page, /key=\{`\$\{g\.section\}-\$\{g\.section === firstOpen\}`\}/);
+  assert.match(page, /open=\{isOpen\(g\.section\)\}/);
+  assert.match(page, /onOpenChange=\{\(v\) => setOpen\(g\.section, v\)\}/);
+  assert.match(page, /sectionsCompleted\(seen\.list, c\.checklist, depth\)/);
+  assert.match(page, /const hold = reduced\s*\?\s*\[\]/);
+  assert.match(page, /setTimeout\([\s\S]*?metrics\.motion\.foldDelayMs,\s*\);\s*return \(\) => clearTimeout\(timer\);/);
+  assert.match(page, /if \(!fold\) return;\s*feel\("sectionComplete"\);/);
+});

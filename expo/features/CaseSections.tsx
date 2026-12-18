@@ -6,8 +6,10 @@
  * S-048 (packet 029 §3): while editing, a line can also be moved or added in place, and lines from one of My
  * checklists ask once per case, in one line, "Only this case" or "Also update <list>" (content/caseListEdits.ts).
  * Ticks always belong to the case.
+ * U2.4 (S-078): a section finished by a tick stays open for metrics.motion.foldDelayMs, then folds (at once with Reduce
+ * Motion), and plays the sectionComplete haptic; a case Capture just built assembles its sections once.
  */
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
@@ -23,6 +25,7 @@ import {
 } from "../content/caseListEdits";
 import type { MyChecklist } from "../content/myChecklists";
 import {
+  Assemble,
   ChecklistSection,
   SwipeRow,
   TodoItem,
@@ -67,6 +70,14 @@ import { describeFindings } from "../utils/deidentify";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
 import type { CaseTool } from "../content/caseTools";
+import { useReducedMotion } from "../components/ui/useReducedMotion";
+import { metrics } from "../constants/theme";
+import { feel } from "../services/haptics";
+import {
+  clearJustCaptured,
+  isJustCaptured,
+  sectionsCompleted,
+} from "./caseMotion";
 
 const ICON: Record<TodoSection, LucideIcon> = {
   preop: ClipboardList,
@@ -136,6 +147,62 @@ export function CaseSections({
   // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).
   const { groups, rest } = view;
   const firstOpen = groups.find((g) => g.done < g.total)?.section;
+  const reduced = useReducedMotion();
+  // U2.4: which sections are open. The first unfinished one opens by itself; a tap overrides that until the first
+  // unfinished section changes (as the old remount on that change did). A section finished by a tick is held open
+  // for foldDelayMs and then folds.
+  const [opened, setOpened] = useState<Partial<Record<TodoSection, boolean>>>(
+    {},
+  );
+  const [holding, setHolding] = useState<TodoSection[]>([]);
+  const [fold, setFold] = useState<{ hold: TodoSection[]; n: number } | null>(
+    null,
+  );
+  const [seen, setSeen] = useState({ list: c.checklist, first: firstOpen });
+  if (seen.list !== c.checklist || seen.first !== firstOpen) {
+    // Adjusting state while rendering (React's pattern for a change in props): no frame is drawn with the old state.
+    const just = sectionsCompleted(seen.list, c.checklist, depth);
+    const wasOpen = (x: TodoSection) =>
+      holding.includes(x) || (opened[x] ?? x === seen.first);
+    setSeen({ list: c.checklist, first: firstOpen });
+    setOpened((o) => {
+      const next = { ...o };
+      if (seen.first !== firstOpen) {
+        if (seen.first) delete next[seen.first];
+        if (firstOpen) delete next[firstOpen];
+      }
+      for (const x of just) next[x] = false;
+      return next;
+    });
+    if (just.length) {
+      const hold = reduced
+        ? []
+        : [...new Set([...holding, ...just.filter(wasOpen)])];
+      setHolding(hold);
+      setFold({ hold, n: (fold?.n ?? 0) + 1 });
+    }
+  }
+  useEffect(() => {
+    if (!fold) return;
+    feel("sectionComplete");
+    if (!fold.hold.length) return;
+    const timer = setTimeout(
+      () => setHolding((h) => h.filter((x) => !fold.hold.includes(x))),
+      metrics.motion.foldDelayMs,
+    );
+    return () => clearTimeout(timer);
+  }, [fold]);
+  const isOpen = (x: TodoSection) =>
+    holding.includes(x) || (opened[x] ?? x === firstOpen);
+  const setOpen = (x: TodoSection, v: boolean) => {
+    setOpened((o) => ({ ...o, [x]: v }));
+    if (!v) setHolding((h) => h.filter((y) => y !== x));
+  };
+  // U2.4: a case Capture just built assembles once, on this first show; never again.
+  const [assemble] = useState(() => isJustCaptured(c.id));
+  useEffect(() => {
+    if (assemble) clearJustCaptured(c.id);
+  }, [assemble, c.id]);
   // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
   // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
   const [editingList, setEditingList] = useState<string | null>(null);
@@ -249,164 +316,166 @@ export function CaseSections({
           {said}
         </Txt>
       ) : null}
-      {groups.map((g) => (
-        <ChecklistSection
-          // Remounts when the first unfinished section changes, so finishing a section opens the next one.
-          key={`${g.section}-${g.section === firstOpen}`}
-          title={g.title}
-          icon={ICON[g.section]}
-          done={g.done}
-          total={g.total}
-          know={g.items.filter((i) => !hasCheckbox(i)).length}
-          next={g.next}
-          defaultOpen={g.section === firstOpen}
-        >
-          <Button
-            subtle
-            title={editingList === g.section ? "Done editing" : "Edit list"}
-            label={
-              editingList === g.section
-                ? `Done editing: ${g.title}`
-                : `Edit list: ${g.title}`
-            }
-            onPress={() => {
-              setEditing(null);
-              setAdding("");
-              setEditingList(editingList === g.section ? null : g.section);
-            }}
-          />
-          {editingList === g.section
-            ? listsIn(g.items).map((l) => (
-                <Choice
-                  key={l.id}
-                  label={`Edits to lines from “${l.title}”`}
-                  options={[ONLY_THIS_CASE, alsoUpdateLabel(l.title)]}
-                  value={
-                    updatesList(c, l.id)
-                      ? alsoUpdateLabel(l.title)
-                      : ONLY_THIS_CASE
-                  }
-                  onChange={(v) =>
-                    void save((x) =>
-                      setAlsoUpdate(x, l.id, v !== ONLY_THIS_CASE, new Date()),
-                    )
-                  }
-                />
-              ))
-            : null}
-          {g.items.map((it, n) => {
-            // E-14: why the items below are here, printed once per run of items that share it.
-            const basis = itemBasis(c, it);
-            const prev = g.items[n - 1];
-
-            return (
-              <React.Fragment key={it.k}>
-                {!prev || itemBasis(c, prev) !== basis ? (
-                  <BasisLine basis={basis} />
-                ) : null}
-                <SwipeRow
-                  enabled={it.provenance !== "suggested" && editing !== it.k}
-                  right={{ label: "Edit", onAction: () => startEdit(it.k) }}
-                  left={{ label: "Delete", onAction: () => remove(it.k) }}
-                >
-                  <TodoItem
-                    text={it.text}
-                    rich={<Highlighted text={it.text} tone="slate" />}
-                    from={it.provenance}
-                    kind={hasCheckbox(it) ? "do" : "know"}
-                    checked={it.done}
-                    onToggle={() =>
-                      void save((x) => toggleCaseItem(x, it.k, new Date()))
+      {groups.map((g, index) => (
+        <Assemble key={g.section} on={assemble} index={index}>
+          <ChecklistSection
+            title={g.title}
+            icon={ICON[g.section]}
+            done={g.done}
+            total={g.total}
+            know={g.items.filter((i) => !hasCheckbox(i)).length}
+            next={g.next}
+            // U2.4: finishing a section opens the next one at once; the finished one folds after foldDelayMs.
+            open={isOpen(g.section)}
+            onOpenChange={(v) => setOpen(g.section, v)}
+          >
+            <Button
+              subtle
+              title={editingList === g.section ? "Done editing" : "Edit list"}
+              label={
+                editingList === g.section
+                  ? `Done editing: ${g.title}`
+                  : `Edit list: ${g.title}`
+              }
+              onPress={() => {
+                setEditing(null);
+                setAdding("");
+                setEditingList(editingList === g.section ? null : g.section);
+              }}
+            />
+            {editingList === g.section
+              ? listsIn(g.items).map((l) => (
+                  <Choice
+                    key={l.id}
+                    label={`Edits to lines from “${l.title}”`}
+                    options={[ONLY_THIS_CASE, alsoUpdateLabel(l.title)]}
+                    value={
+                      updatesList(c, l.id)
+                        ? alsoUpdateLabel(l.title)
+                        : ONLY_THIS_CASE
                     }
-                    onAccept={() =>
-                      void save((x) => acceptCaseItem(x, it.k, new Date()))
-                    }
-                    onDismiss={() =>
-                      void save((x) => removeCaseItem(x, it.k, new Date()))
-                    }
-                    onLongPress={
-                      it.provenance === "suggested"
-                        ? undefined
-                        : () => startEdit(it.k)
-                    }
-                    tools={
-                      libraryChip(it, (href) => router.push(href)) ??
-                      itemChips(view.itemTools.get(it.k), openTool)
+                    onChange={(v) =>
+                      void save((x) =>
+                        setAlsoUpdate(x, l.id, v !== ONLY_THIS_CASE, new Date()),
+                      )
                     }
                   />
-                </SwipeRow>
-                {editing === it.k ? (
-                  <View style={{ gap: 8 }}>
-                    <Field
-                      label="Item text"
-                      value={draftText}
-                      onChange={setDraftText}
-                      autoFocus
-                      onSubmit={() => saveEdit(it.k)}
+                ))
+              : null}
+            {g.items.map((it, n) => {
+              // E-14: why the items below are here, printed once per run of items that share it.
+              const basis = itemBasis(c, it);
+              const prev = g.items[n - 1];
+
+              return (
+                <React.Fragment key={it.k}>
+                  {!prev || itemBasis(c, prev) !== basis ? (
+                    <BasisLine basis={basis} />
+                  ) : null}
+                  <SwipeRow
+                    enabled={it.provenance !== "suggested" && editing !== it.k}
+                    right={{ label: "Edit", onAction: () => startEdit(it.k) }}
+                    left={{ label: "Delete", onAction: () => remove(it.k) }}
+                  >
+                    <TodoItem
+                      text={it.text}
+                      rich={<Highlighted text={it.text} tone="slate" />}
+                      from={it.provenance}
+                      kind={hasCheckbox(it) ? "do" : "know"}
+                      checked={it.done}
+                      onToggle={() =>
+                        void save((x) => toggleCaseItem(x, it.k, new Date()))
+                      }
+                      onAccept={() =>
+                        void save((x) => acceptCaseItem(x, it.k, new Date()))
+                      }
+                      onDismiss={() =>
+                        void save((x) => removeCaseItem(x, it.k, new Date()))
+                      }
+                      onLongPress={
+                        it.provenance === "suggested"
+                          ? undefined
+                          : () => startEdit(it.k)
+                      }
+                      tools={
+                        libraryChip(it, (href) => router.push(href)) ??
+                        itemChips(view.itemTools.get(it.k), openTool)
+                      }
                     />
-                    <View style={{ flexDirection: "row", gap: 8 }}>
-                      <Button title="Save" onPress={() => saveEdit(it.k)} />
+                  </SwipeRow>
+                  {editing === it.k ? (
+                    <View style={{ gap: 8 }}>
+                      <Field
+                        label="Item text"
+                        value={draftText}
+                        onChange={setDraftText}
+                        autoFocus
+                        onSubmit={() => saveEdit(it.k)}
+                      />
+                      <View style={{ flexDirection: "row", gap: 8 }}>
+                        <Button title="Save" onPress={() => saveEdit(it.k)} />
+                        <Button
+                          subtle
+                          title="Cancel"
+                          onPress={() => setEditing(null)}
+                        />
+                      </View>
+                    </View>
+                  ) : editingList === g.section &&
+                    it.provenance !== "suggested" ? (
+                    <View
+                      style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+                    >
                       <Button
                         subtle
-                        title="Cancel"
-                        onPress={() => setEditing(null)}
+                        title="Edit"
+                        label={`Edit “${it.text.slice(0, 40)}”`}
+                        onPress={() => startEdit(it.k)}
+                      />
+                      <Button
+                        subtle
+                        danger
+                        title="Delete"
+                        label={`Delete “${it.text.slice(0, 40)}”`}
+                        onPress={() => remove(it.k)}
+                      />
+                      <Button
+                        subtle
+                        title="Move up"
+                        label={`Move up: ${it.text.slice(0, 40)}`}
+                        disabled={n === 0}
+                        onPress={() => move(it.k, g.items[n - 1]?.k)}
+                      />
+                      <Button
+                        subtle
+                        title="Move down"
+                        label={`Move down: ${it.text.slice(0, 40)}`}
+                        disabled={n === g.items.length - 1}
+                        onPress={() => move(it.k, g.items[n + 1]?.k)}
                       />
                     </View>
-                  </View>
-                ) : editingList === g.section &&
-                  it.provenance !== "suggested" ? (
-                  <View
-                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
-                  >
-                    <Button
-                      subtle
-                      title="Edit"
-                      label={`Edit “${it.text.slice(0, 40)}”`}
-                      onPress={() => startEdit(it.k)}
-                    />
-                    <Button
-                      subtle
-                      danger
-                      title="Delete"
-                      label={`Delete “${it.text.slice(0, 40)}”`}
-                      onPress={() => remove(it.k)}
-                    />
-                    <Button
-                      subtle
-                      title="Move up"
-                      label={`Move up: ${it.text.slice(0, 40)}`}
-                      disabled={n === 0}
-                      onPress={() => move(it.k, g.items[n - 1]?.k)}
-                    />
-                    <Button
-                      subtle
-                      title="Move down"
-                      label={`Move down: ${it.text.slice(0, 40)}`}
-                      disabled={n === g.items.length - 1}
-                      onPress={() => move(it.k, g.items[n + 1]?.k)}
-                    />
-                  </View>
-                ) : null}
-              </React.Fragment>
-            );
-          })}
-          {editingList === g.section && g.items.length ? (
-            <View style={{ gap: 8 }}>
-              <Field
-                label={`Add to ${g.title}`}
-                value={adding}
-                onChange={setAdding}
-                onSubmit={() => addLine(g.items[g.items.length - 1].k)}
-              />
-              <Button
-                subtle
-                title="Add line"
-                label={`Add line: ${g.title}`}
-                onPress={() => addLine(g.items[g.items.length - 1].k)}
-              />
-            </View>
-          ) : null}
-        </ChecklistSection>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+            {editingList === g.section && g.items.length ? (
+              <View style={{ gap: 8 }}>
+                <Field
+                  label={`Add to ${g.title}`}
+                  value={adding}
+                  onChange={setAdding}
+                  onSubmit={() => addLine(g.items[g.items.length - 1].k)}
+                />
+                <Button
+                  subtle
+                  title="Add line"
+                  label={`Add line: ${g.title}`}
+                  onPress={() => addLine(g.items[g.items.length - 1].k)}
+                />
+              </View>
+            ) : null}
+          </ChecklistSection>
+        </Assemble>
       ))}
       {c.checklist.length ? (
         <>

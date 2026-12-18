@@ -52,7 +52,11 @@ export const metrics = {
   /** Glove mode (B-28): every primary control at least this tall, in points. */
   gloveTarget: 64,
   contentWidth: 960,
-  motion: { pressMs: 90, settleMs: 160 },
+  /**
+   * U2.4 (S-078, ops/design/MOTION-HAPTICS.md): press state, a fade that answers a tap, a chevron turn, the rail
+   * filling, the delay between sections assembling after capture, and how long a finished section stays open.
+   */
+  motion: { pressMs: 90, settleMs: 160, expandMs: 200, fillMs: 240, staggerMs: 60, foldDelayMs: 600 },
 };
 export const palettes = {
   light: {

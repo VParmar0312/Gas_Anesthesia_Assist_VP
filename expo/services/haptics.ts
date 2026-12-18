@@ -4,6 +4,7 @@
  * Off when: the web (no haptics), Gas's own "Haptics" preference is off, or iOS's Settings → Sounds & Haptics →
  * System Haptics is off (iOS suppresses UIFeedbackGenerator then, which expo-haptics uses; Gas need not read it).
  * A failure to play is never shown: haptics are a confirmation, not information.
+ * Each kind plays the one call utils/hapticRules.ts HAPTIC_CALL names (U2.4).
  */
 import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
@@ -21,6 +22,8 @@ export function feel(event: HapticEvent): void {
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
         : k === "error"
           ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-          : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          : k === "selection"
+            ? Haptics.selectionAsync()
+            : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   done.catch(() => undefined);
 }

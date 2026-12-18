@@ -33,6 +33,8 @@ import {
   Template,
 } from "../../content/acgme/quickLog";
 import { uniqueCaseId } from "../../content/acgme/caseModel";
+import { feel } from "../../services/haptics";
+import { markJustCaptured } from "../caseMotion";
 import {
   addMyChecklist,
   caseStaff,
@@ -203,6 +205,9 @@ export default function CaptureSheet() {
       }
       return [...items, ...current];
     });
+    // U2.4 (S-078): the case is built. Felt here; the one case opened next assembles its sections once.
+    feel("caseBuilt");
+    if (items.length === 1) markJustCaptured(items[0].id);
     setText("");
     setSettled("");
     setDestination(

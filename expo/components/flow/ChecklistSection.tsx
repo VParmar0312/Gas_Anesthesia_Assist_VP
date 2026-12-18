@@ -1,15 +1,17 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Appear, useGlove, useTheme } from "../ui";
-import { ChevronDown, ChevronUp, type LucideIcon } from "../ui/icons";
+import { type LucideIcon } from "../ui/icons";
 import { metrics, roles } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
+import { TurnChevron } from "./SectionMotion";
 
 /**
  * A collapsible part of the case to-do with its progress (04 §5.2). Collapsed, it shows the next unchecked item as
  * one line; open, it shows its TodoItems and one sources line. Renders nothing when it has no items. No height
  * animation, so Reduce Motion needs no separate path; the content fades in through Appear, which honours it.
+ * U2.4: the chevron turns and the rail fills through components/flow/SectionMotion.tsx, which honour it too.
  */
 export function ChecklistSection({
   title,
@@ -45,7 +47,6 @@ export function ChecklistSection({
   const complete = total > 0 && done >= total;
   const r = roles(t);
   const ink = complete ? r.success.ink : t.text;
-  const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View
       style={{
@@ -94,7 +95,7 @@ export function ChecklistSection({
               >
                 {title}
               </Text>
-              <Chevron size={18} color={t.muted} strokeWidth={2} />
+              <TurnChevron open={open} size={18} color={t.muted} />
             </View>
           </Pressable>
           <Text
