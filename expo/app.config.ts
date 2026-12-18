@@ -71,12 +71,29 @@ function commit(): string {
   }
 }
 
+/**
+ * UltraCode (D-105): in the development variant only, the dev client opens the last bundle without its launcher
+ * screen, skips the first-run sheet, and hides the floating tools button and the menu at launch, so none of them sit
+ * in simulator screenshots. The dev menu still opens with the shake gesture or Ctrl-Cmd-Z. Store builds never carry
+ * expo-dev-client's launcher, so nothing changes there.
+ */
+export const DEV_CLIENT_PLUGIN: [string, Record<string, unknown>] = [
+  "expo-dev-client",
+  {
+    launchMode: "most-recent",
+    toolsButton: false,
+    showMenuAtLaunch: false,
+    skipOnboarding: true,
+  },
+];
+
 export default ({ config }: ConfigContext): ExpoConfig =>
   withReleaseTrim({
     ...config,
     ...(process.env.APP_VARIANT === "development"
       ? {
           name: "Gas (dev)",
+          plugins: [DEV_CLIENT_PLUGIN, ...(config.plugins ?? [])],
           ios: {
             ...config.ios,
             bundleIdentifier: `${config.ios?.bundleIdentifier}.dev`,

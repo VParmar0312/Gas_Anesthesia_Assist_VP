@@ -48,6 +48,19 @@
         {
           "faceIDPermission": "Gas uses Face ID to unlock your case log and the ACGME tab."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#0C1220"
+          }
+        }
       ]
     ],
     "experiments": {
