@@ -19,6 +19,20 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 2, third sitting (Claude Fable on the Mac, 18 Dec 2026 22:01 to about 23:00 UTC, one hour on the
+owner's word).** Applied, each after review: `NATIVE_SHEET` on (4b910c9; the rest of the simulator close test passed
+on the Gas SE and the Pro: locked sheet shows no note and keeps Crisis one tap away, primary above the keyboard on the
+small phone, draft kept through a lock and a Crisis detour), S-136 (the just-captured mark lapses), S-116 items 1 and
+2 (safety net: recovery in place, root wording), S-128 (calculator chips whole at large text), S-139 and S-124 (a
+refused delete says so; a case opened by link lands on Today), S-134 part (the filing strip is a fill with no border),
+S-135 part and S-125 (Today's title from the one day formatter; `/library/setup-lap-chole` enforced). Simulator checks
+closed S-117 and S-106. `scripts/native-check.sh` is in the repository (S-140). **Not applied:** U2.3b (S-077): its
+critic failed twice more on rule 4, because turning only the once-purple tiles slate leaves their siblings tinted;
+build it together with S-133 (all category colour at once) from `scratch/ultracode/s2/patch/u2-3b.patch`. **Found:**
+at the largest text on the SE the native sheet's bar text is not capped and pushes the note field under the keyboard
+(S-138, fix before build A). 1,848 -> 1,858 tests. Six units ran as parallel builders in one workflow (a copy of the
+round script without the shared-file hold, `scratch/ultracode/logs/gas-round-all.js`), each reviewed separately.
+
 **UltraCode session 2 (Claude Opus on the Mac, 18 Dec 2026 UTC, after the app stopped from about 10:30 to 17:03 UTC;
 the owner's "keep going until the plan is done").** Branch `claude/ultracode-s1`, main fast-forwarded after each gate
 and native check (D-33). Applied, each after a critic and an adversarial review: U2.4 motion and haptics (S-078),
@@ -413,10 +427,10 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1848/1848 tests (UltraCode session 2; 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1858/1858 tests (UltraCode session 2, third sitting; 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
-node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget (setup-lap-chole within, not enforced), 8 over, 0 enforced failures (UltraCode session 1); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
+node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
 npm audit                      # Mac, UltraCode session 1 (Node 22.18.0, npm 10.9.3): 9 moderate, 7 with --omit=dev, 0 high, 0 critical, the same as the cloud (X-13 closed). Earlier: 9 moderate in the cloud after L-07b (run 144: npm 10.9.9, Node 22.23.5; production only 7; was 10 and 8), 43 on the Mac in run 123 (X-13: record versions and `npm audit --json` on the next Mac run), 0 high, 0 critical (Expo SDK 58, B-06a: css-what via react-native-svg, minimatch via @expo/fingerprint, uuid via @expo/ngrok)
 npm run eval:accuracy          # offline E-24 report. -- --strict exits 1 for four low scores and two evidence gaps
@@ -438,7 +452,7 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 node scripts/overnight-audit.js expo/dist        # exit 0 (S-129: expects "Fri 1 Jan" since U1.6c)
 node scripts/header-crisis-check.js expo/dist --port 0   # exit 0: a page pushed over /today or /or leaves 1 Crisis in the DOM, 0 visible on Back (S-117)
 node scripts/dynamic-type-check.js expo/dist --port 0 --route /log --text "Resident case log" --scale 3.571   # exit 0; also /appstore/calculators "Clinical calculators" and /library/drug-1 "Dosing context", at 1, 1.786, 3.571 (S-110)
-(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 20/20 (S-079)
+(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 28/28 since S-116 (20/20 at S-079)
 node scripts/contrast-audit.js expo/dist standard   # run from a scratch folder (it writes PNGs into its working directory); 0 failures standard and increased
 # perf-check (median of three, END s2): Today 575 ms first content (544 at session 1 end, 592 at the session 1 baseline; Metro was running), Log 0/300/1000 690/1008/777, Plan 644
 # quick-lines (END s2): 1135 Quick lines, 1130 measured, 0 over three visible lines, 444 drawn to three with More, 45 drug dose and caution lines kept whole

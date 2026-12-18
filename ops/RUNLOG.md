@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 2, third sitting • 18 December 2026 22:01 to 23:00 UTC • Claude Fable on the Mac
+- One hour on the owner's word. START: 1,848 tests on e711ef5, no open feedback issues.
+- 43f0e14 S-117 and S-106 simulator checks, scripts/native-check.sh (S-140); 4b910c9 NATIVE_SHEET on (Y-11b);
+  bf16c7e S-136; 47f11fc S-116 items 1 and 2; e54ada8 S-128; 0ba6e96 S-139 and S-124; d92d201 S-134 part;
+  67d81bb S-135 part and S-125. Gate s2-hour3 and native check hour3, then main.
+- Not applied: U2.3b (S-077; critic, rule 4, twice more). Found: S-138 bar text at the largest size on the SE.
+- Tests 1,848 -> 1,858.
+
 ### UltraCode session 2 • 18 December 2026 UTC • Claude Opus on the Mac (program ops/prompts/ULTRACODE-PROGRAM.md)
 - Continued on `claude/ultracode-s1` from session 1's resumed round 5 (U1.8 rebuilt and switched on, b881235). The app
   stopped from about 10:30 to 17:03 UTC; the owner said "continue" and then "keep going until the plan is done"; window
