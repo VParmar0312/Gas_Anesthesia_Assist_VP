@@ -43,6 +43,12 @@ default the session follows until the owner answers. Full text of each item is i
    no longer goes back (a regression the fix for "a delete must not close a crisis list" introduced). As with U1.3, it
    is rebuilt in a later round (U2.7b) with the reviewer's fix and a new audit step, then reviewed fresh (item 3).
 
+11. **Colour of two warnings (U2.3, S-077; D-60 says red is crisis or destructive only).** (a) The ACGME read-back
+   mismatch card stays rose (amber would look like the "set" state). (b) Each drug page's warning box (for example
+   propofol's apnea and cardiovascular depression line) uses the same rose as error alerts. Defaults: both stay rose.
+   Choices: keep, or move drug warnings to amber with the caution icon and keep rose for errors. Also applied by
+   default: the anticoagulation "Bridging & urgent management" panel is amber with the caution icon, not rose.
+
 ## Decided by the owner this session
 
 - D-100: the program approved (your sentence); D-101 to D-111 the eleven approved items; D-95 to D-99 your five
