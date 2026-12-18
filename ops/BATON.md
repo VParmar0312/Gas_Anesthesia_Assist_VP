@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 |
-| Updated | 2026-12-18 UTC (session 1, Step 0.10) |
+| Updated | 2026-12-18 UTC (session 1, boundary A) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | the Step 0.10 spike-record commit after 3bcaff0 |
+| Last pushed commit | the boundary A record after 0f87c20; main fast-forwarded to it |
 | Last reviewed commit | 257700f (UltraCode session 1 stranger review of d4214a1..257700f plus runs 143 and 144, 9a632e6..742a735; 22 findings, 21 confirmed: rows S-103 to S-105, V-D52z) |
-| Starting checks | 1,688 tests, exit 0 (tsc clean, eslint 0 warnings, content structure valid); export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; item-tools-check 21/21; quick-lines-check exit 0; studio rules in AGENTS.md Part 2 (only copy, D-94); scripts/try-lines.js calibration 3, 4, 4, 4 |
-| Row in hand | S-070 (UltraCode session 1: preflight, baselines, gate log), Step 0 |
-| Next step | Program session 1, resume at 0.8 web baseline, then 0.11 (d) design critic after the native before matrix (U1.2). Pushed: Step 0.2 to 0.6, 0.9 config and first build, 0.7 and 0.11 (a)-(c). Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
+| Starting checks | 1,688 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e (Chromium 1243 installed on the Mac); 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0; surface budget 0 enforced failures; test_testflight 9 tests; Mac web baseline in scratch/ultracode/baseline/web |
+| Row in hand | None (round 1 next: U1.1 S-071, U1.2 S-072, U1.3 S-073) |
+| Next step | Program session 1, resume at round 1 (U1.1, U1.2, U1.3), then the native before matrix and 0.11 (d) design critic. Pushed: Step 0 (boundary A). Blocked: none. Y-05b batch 2 (setup-cesarean) is on the program's overflow list, not the next step |
 | Uncommitted intentions | None |
 | Owner items waiting | GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
