@@ -14,7 +14,10 @@ default the session follows until the owner answers. Full text of each item is i
 2. **GAS2-U16-1 (S-110): how big titles may grow at the largest text sizes.** U1.6 (text roles) met its numbers but
    was not applied: with the design system's caps, titles stop at about 31 px while body text grows to 57 px. Default
    (a): no title cap at accessibility sizes, keep the drop to the card-title size. U1.6 is rebuilt with your answer.
-3. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
+3. **Confirm a reading of §4.5 (S-073).** U1.3 failed review after its fix, was not applied, and was rebuilt from
+   scratch in a later round with the reviewer's fix, then passed. I treated that as allowed without asking (unlike the
+   extra fix cycle inside one build, D-112). Say if you want such rebuilds to wait for you.
+4. **GAS2-HQ-1 step 2 (delete studio-hq): hold.** studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and
    find_source.py, which D-94 did not copy (S-104).
 
 ## Decided by the owner this session
@@ -36,4 +39,7 @@ default the session follows until the owner answers. Full text of each item is i
 - Round 2: U1.3 flags at run time, U1.4 kit split and palette context, U1.5 three data-loss fixes (done); boundary B
   (main 782f0c5).
 - Round 3: U1.6 not applied (item 2 above).
-- Round 4: U1.7 primitives, building.
+- Round 4: U1.7 primitives built; one critic point (the new Row at the largest text size) in a fix pass.
+- Round 5: U1.8 native shell building in parallel (applied and gated alone).
+- Stranger review of the session so far: 12 findings confirmed; records fixed (d18540c); the code fixes are S-111,
+  building (the important one: a delete confirm could complete while Gas is locked).
