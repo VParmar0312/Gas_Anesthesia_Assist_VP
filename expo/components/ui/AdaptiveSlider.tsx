@@ -14,10 +14,12 @@ import {
   Pressable,
   StyleProp,
   TextInput,
+  useWindowDimensions,
   ViewStyle,
 } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
+import { Icon } from "./Icon";
 import { metrics, textRoles } from "../../constants/theme";
 import { parseEntry, stepValue } from "../../utils/stepper";
 import { preferencesStore, useStore } from "../../services/data";
@@ -42,6 +44,8 @@ const FAST_AFTER_REPEATS = 10; // after about a second of holding, move ten step
 export default function AdaptiveSlider(props: Props) {
   const glove = useGlove();
   const t = useTheme();
+  // The stepper sign was part of the Text "+1" and grew with the text size; the Icon grows with it too (1x to 2x).
+  const { fontScale } = useWindowDimensions();
   // The hold-to-repeat timer reads the latest value; kept current after each render, not during it.
   const current = useRef(props.value);
   useLayoutEffect(() => {
@@ -80,11 +84,12 @@ export default function AdaptiveSlider(props: Props) {
           accessibilityRole="button"
           accessibilityHint="Applies to every slider until you change it"
           onPress={switchEntry}
-          style={{
+          style={({ pressed }) => ({
             minHeight: metrics.target,
             justifyContent: "center",
             alignSelf: "flex-start",
-          }}
+            opacity: pressed ? 0.75 : 1,
+          })}
         >
           <Text style={{ ...textRoles.body, color: t.accent }}>
             {entry === "keypad" ? "Use slider" : "Type a value"}
@@ -119,7 +124,6 @@ export default function AdaptiveSlider(props: Props) {
     tick();
   };
   const accent = props.thumbTintColor ?? t.accent;
-  const label = (direction: 1 | -1) => `${direction > 0 ? "+" : "−"}${step}`;
   const button = (direction: 1 | -1) => {
     const atEnd = direction > 0 ? props.value >= max : props.value <= min;
     return (
@@ -142,9 +146,14 @@ export default function AdaptiveSlider(props: Props) {
           opacity: atEnd ? 0.4 : 1,
         })}
       >
-        <Text style={{ color: t.text, fontSize: 28, fontWeight: "700" }}>
-          {label(direction)}
-        </Text>
+        {/* U1.7: the sign is an Icon (was the "+" / "−" characters); the step size stays as text, set tight against
+            the sign (no gap; the icon's own side bearing is the space) so "−1" reads as one signed step. */}
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Icon name={direction > 0 ? "plus" : "minus"} size={28} color={t.text} scale={fontScale} />
+          <Text style={{ color: t.text, fontSize: 28, fontWeight: "700" }}>
+            {step}
+          </Text>
+        </View>
       </Pressable>
     );
   };

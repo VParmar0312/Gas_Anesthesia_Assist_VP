@@ -28,7 +28,7 @@ export function EvidenceBadge({
       accessibilityLabel={differ ? "Sources differ" : e.spoken}
       disabled={!onPress}
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
@@ -39,7 +39,8 @@ export function EvidenceBadge({
         paddingVertical: 4,
         borderRadius: 8,
         backgroundColor: c.fill,
-      }}
+        opacity: pressed ? 0.75 : 1,
+      })}
     >
       {!differ && e.bars ? (
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2 }}>

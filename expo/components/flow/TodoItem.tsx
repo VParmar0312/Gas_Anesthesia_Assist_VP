@@ -76,7 +76,14 @@ export function TodoItem({
               onLongPress={onLongPress}
               delayLongPress={onLongPress ? 500 : undefined}
               accessibilityHint={onLongPress ? "Hold to edit" : undefined}
-              style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min }}
+              style={({ pressed }) => ({
+                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                minHeight: min,
+                opacity: pressed ? 0.75 : 1,
+              })}
             >
               <View
                 style={{
@@ -114,7 +121,7 @@ export function TodoItem({
                 accessibilityRole="button"
                 accessibilityLabel={`Accept: ${text}`}
                 onPress={onAccept}
-                style={{
+                style={({ pressed }) => ({
                   width: min,
                   height: min,
                   borderRadius: 12,
@@ -122,7 +129,8 @@ export function TodoItem({
                   borderColor: r.action.line,
                   alignItems: "center",
                   justifyContent: "center",
-                }}
+                  opacity: pressed ? 0.75 : 1,
+                })}
               >
                 <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
               </Pressable>
@@ -130,7 +138,7 @@ export function TodoItem({
                 accessibilityRole="button"
                 accessibilityLabel={`Dismiss: ${text}`}
                 onPress={onDismiss}
-                style={{
+                style={({ pressed }) => ({
                   width: min,
                   height: min,
                   borderRadius: 12,
@@ -138,7 +146,8 @@ export function TodoItem({
                   borderColor: t.line,
                   alignItems: "center",
                   justifyContent: "center",
-                }}
+                  opacity: pressed ? 0.75 : 1,
+                })}
               >
                 <XMark size={20} color={t.muted} strokeWidth={2.5} />
               </Pressable>
@@ -150,7 +159,13 @@ export function TodoItem({
               aria-expanded={open}
               accessibilityLabel={`Why: ${text}`}
               onPress={() => setOpen(!open)}
-              style={{ width: min, height: min, alignItems: "center", justifyContent: "center" }}
+              style={({ pressed }) => ({
+                width: min,
+                height: min,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.75 : 1,
+              })}
             >
               <Chevron size={18} color={t.muted} strokeWidth={2} />
             </Pressable>

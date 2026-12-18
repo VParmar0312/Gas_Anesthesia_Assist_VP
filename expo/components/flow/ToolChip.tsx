@@ -58,7 +58,7 @@ export function ToolChip({
         .filter(Boolean)
         .join(", ")}
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
@@ -69,7 +69,8 @@ export function ToolChip({
         borderWidth: 1,
         borderColor: c.line,
         backgroundColor: t.surface,
-      }}
+        opacity: pressed ? 0.75 : 1,
+      })}
     >
       {opens === "page" ? (
         <BookOpen size={15} color={c.ink} strokeWidth={2} />

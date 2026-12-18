@@ -1,6 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
-import { useTheme } from "../ui";
+import { Text, View } from "react-native";
+import { PressableScale, useTheme } from "../ui";
 import { AlertCircle } from "../ui/icons";
 import { roles } from "../../constants/theme";
 import { Rail } from "./Rail";
@@ -39,11 +39,13 @@ export function CaseCard({
   const compact = size === "compact";
   const hero = size === "hero";
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       // S-043 (WCAG 2.5.3, label in name): the card's name is its visible text, in the order it is drawn, so a Voice
       // Control user can say what they see. caseCardLabel's reordered summary failed axe on Today's hero (S-006).
       onPress={onPress}
+      // U1.7: the card dims and shrinks slightly while pressed (04 §2.7 press token).
+      scale
       style={{
         flexDirection: "row",
         gap: 12,
@@ -92,6 +94,6 @@ export function CaseCard({
           </Text>
         ) : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }

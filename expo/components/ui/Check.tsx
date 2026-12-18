@@ -1,6 +1,7 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { metrics } from "../../constants/theme";
+import { Icon } from "./Icon";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -27,6 +28,8 @@ export function Check({
 }) {
   const t = useTheme();
   const glove = useGlove();
+  // The mark was a Text glyph that grew with the text size; the Icon grows with it too (1x to 2x), as in Row and Chip.
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -36,7 +39,7 @@ export function Check({
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         s.check,
         flat && s.checkFlat,
         glove && { minHeight: metrics.gloveTarget },
@@ -44,11 +47,12 @@ export function Check({
           borderColor: checked ? t.accent : t.line,
           backgroundColor: t.surface,
         },
+        // U1.7: press state only. A disabled row keeps its full-contrast look (Room preparation disables every item in
+        // a previous-day session; dimming the labels there drops them to about 1.9:1).
+        pressed && !disabled && { opacity: 0.75 },
       ]}
     >
-      <Text style={{ color: checked ? t.accent : t.muted, fontSize: 22 }}>
-        {checked ? "☑" : "☐"}
-      </Text>
+      <Icon name={checked ? "square-check" : "square"} size={24} color={checked ? t.accent : t.muted} scale={fontScale} />
       <View style={{ flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
     </Pressable>
   );

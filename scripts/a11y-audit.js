@@ -9,9 +9,11 @@
  * per screen against the app's tokens); axe's own contrast rule is reported but not double-counted in the total.
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
- *   node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /today,/plan]
+ *   node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /today,/plan] [--scheme light|dark]
  *   SEED_LISTS=1 node scripts/a11y-audit.js expo/dist --routes /my-checklists,/my-checklists/my-audit-1   (S-046a: a
  *   synthetic list the resident owns, from scripts/synthetic-lists.js, is stored before each page loads)
+ * --scheme dark (U1.7) loads every page with prefers-color-scheme: dark, the way scripts/screenshots.js does, so the dark
+ * palette is audited too; the default is light, as before.
  */
 const http = require("http");
 const fs = require("fs");
@@ -27,11 +29,16 @@ const opt = (n) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 if (!dist || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /a,/b]");
+  console.error("usage: node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /a,/b] [--scheme light|dark]");
   process.exit(2);
 }
 const { routes, unavailable } = require("./accessibility-routes");
 const ROUTES = opt("routes")?.split(",") ?? routes;
+const SCHEME = opt("scheme") ?? "light";
+if (!["light", "dark"].includes(SCHEME)) {
+  console.error(`--scheme must be light or dark, not ${SCHEME}`);
+  process.exit(2);
+}
 const axeSource = fs.readFileSync(
   require.resolve("axe-core/axe.min.js", { paths: [path.join(__dirname, "..", "expo")] }),
   "utf8",
@@ -57,7 +64,7 @@ const server = http.createServer((q, r) => {
 
 server.listen(PORT, async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, colorScheme: SCHEME });
   if (process.env.SEED_LISTS)
     await page.addInitScript((s) => {
       for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
@@ -136,6 +143,7 @@ server.listen(PORT, async () => {
   };
   const byRule = {};
   for (const r of report) for (const v of r.axe) byRule[v.id] = (byRule[v.id] ?? 0) + v.nodes;
+  console.log("SCHEME", SCHEME);
   console.log("TOTAL", JSON.stringify(totals));
   console.log("BY RULE", JSON.stringify(byRule));
   if (opt("json")) fs.writeFileSync(opt("json"), JSON.stringify({ totals, byRule, report }, null, 2));

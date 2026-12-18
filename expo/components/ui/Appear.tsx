@@ -80,12 +80,13 @@ export function Accordion({
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
-        style={[
+        style={({ pressed }) => [
           s.button,
           {
             borderWidth: 1,
             borderColor: t.tones[tone].line,
             backgroundColor: t.tones[tone].fill,
+            opacity: pressed ? 0.75 : 1,
           },
         ]}
       >

@@ -25,7 +25,7 @@ export function NumberChip({
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
@@ -38,7 +38,8 @@ export function NumberChip({
         borderWidth: 1,
         borderColor: t.line,
         backgroundColor: t.raised,
-      }}
+        opacity: pressed ? 0.75 : 1,
+      })}
     >
       <Text style={{ color: t.text, fontSize: 16, lineHeight: 23, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
         {value}

@@ -47,3 +47,9 @@ export { default as TextQuote } from "lucide-react-native/dist/esm/icons/text-qu
 export { default as User } from "lucide-react-native/dist/esm/icons/user";
 export { default as XMark } from "lucide-react-native/dist/esm/icons/x";
 export { default as Star } from "lucide-react-native/dist/esm/icons/star";
+// U1.7 (B-15): the web fallbacks for the Icon primitive's stepper, check box and back glyphs.
+export { default as ChevronLeft } from "lucide-react-native/dist/esm/icons/chevron-left";
+export { default as Minus } from "lucide-react-native/dist/esm/icons/minus";
+export { default as Plus } from "lucide-react-native/dist/esm/icons/plus";
+export { default as Square } from "lucide-react-native/dist/esm/icons/square";
+export { default as SquareCheck } from "lucide-react-native/dist/esm/icons/square-check";

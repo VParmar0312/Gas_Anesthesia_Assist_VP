@@ -404,22 +404,5 @@ export function SearchField({
     </View>
   );
 }
-export function EmptyState({
-  title,
-  detail,
-  icon = "book",
-}: {
-  title: string;
-  detail: string;
-  icon?: SymbolName;
-}) {
-  return (
-    <View style={{ padding: 20, gap: 8, alignItems: "flex-start" }}>
-      <IconBox icon={icon} tone="blue" />
-      <Txt bold>{title}</Txt>
-      <Txt muted size={15}>
-        {detail}
-      </Txt>
-    </View>
-  );
-}
+// U1.7 (B-15): EmptyState lives in its own file and draws its box with Icon; re-exported so callers are unchanged.
+export { EmptyState } from "./EmptyState";

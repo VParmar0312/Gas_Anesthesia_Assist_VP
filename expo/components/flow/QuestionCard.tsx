@@ -107,7 +107,7 @@ export function QuestionCard({
               aria-checked={on}
               accessibilityLabel={`${q.question} ${v}${v === q.suggested ? ", suggested" : ""}`}
               onPress={() => choose(v, "toggle")}
-              style={{
+              style={({ pressed }) => ({
                 flex: 1,
                 minHeight: min,
                 flexDirection: "row",
@@ -119,7 +119,8 @@ export function QuestionCard({
                 borderWidth: on ? 2 : 1,
                 borderColor: on ? r.action.ink : t.line,
                 backgroundColor: on ? r.action.fill : t.surface,
-              }}
+                opacity: pressed ? 0.75 : 1,
+              })}
             >
               <Text
                 style={{
@@ -147,7 +148,7 @@ export function QuestionCard({
                 accessibilityRole="button"
                 accessibilityLabel={onlyThisLabel(q.question, v)}
                 onPress={() => choose(v, "only")}
-                style={{
+                style={({ pressed }) => ({
                   minHeight: min,
                   minWidth: min,
                   justifyContent: "center",
@@ -156,7 +157,8 @@ export function QuestionCard({
                   borderWidth: 1,
                   borderColor: t.line,
                   backgroundColor: t.surface,
-                }}
+                  opacity: pressed ? 0.75 : 1,
+                })}
               >
                 <Text
                   style={{
@@ -179,7 +181,7 @@ export function QuestionCard({
             accessibilityRole="button"
             accessibilityLabel={`${q.question} Other`}
             onPress={() => setOther(true)}
-            style={{
+            style={({ pressed }) => ({
               minHeight: min,
               justifyContent: "center",
               paddingHorizontal: 16,
@@ -187,7 +189,8 @@ export function QuestionCard({
               borderWidth: 1,
               borderColor: t.line,
               backgroundColor: t.surface,
-            }}
+              opacity: pressed ? 0.75 : 1,
+            })}
           >
             <Text style={{ color: t.muted, fontSize: 17, lineHeight: 25 }}>
               Other…

@@ -71,12 +71,13 @@ export function ChecklistSection({
               setOwn(!open);
               onOpenChange?.(!open);
             }}
-            style={{
+            style={({ pressed }) => ({
               flex: 1,
               minHeight: glove ? metrics.gloveTarget : metrics.target,
               justifyContent: "center",
               gap: 2,
-            }}
+              opacity: pressed ? 0.75 : 1,
+            })}
           >
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 8 }}

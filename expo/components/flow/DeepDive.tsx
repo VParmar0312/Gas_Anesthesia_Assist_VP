@@ -34,7 +34,13 @@ export function DeepDive({
         aria-expanded={open}
         accessibilityLabel={`${k.word}: ${takeaway}`}
         onPress={() => setOpen(!open)}
-        style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 }}
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          minHeight: 48,
+          opacity: pressed ? 0.75 : 1,
+        })}
       >
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.text, fontSize: 15, lineHeight: 22 }}>

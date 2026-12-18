@@ -1,0 +1,101 @@
+import React from "react";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { metrics, textRoles } from "../../constants/theme";
+import { Icon, type IconName } from "./Icon";
+import { PressableScale } from "./PressableScale";
+import { useGlove, useTheme } from "./theme";
+
+/**
+ * The font scale from which a row stacks. React Native reports 1.353 for the largest standard size (xxxLarge) and
+ * 1.786 to 3.571 for the five accessibility sizes (react-native/React/CoreModules/RCTAccessibilityManager.mm), so
+ * the stacked layout covers xxxLarge and every accessibility size.
+ */
+const ACCESSIBILITY_SCALE = 1.35;
+
+/**
+ * U1.7 (B-15, 04 §2.5): one line of a list. At least 48 pt tall (64 in glove mode); an optional leading icon, a
+ * trailing value and a chevron when it opens something. A tappable row is one button whose name is its visible text.
+ * Rows draw no surface of their own: RowGroup draws one surface for the set.
+ *
+ * Large text (rule 10): from xxxLarge up (font scale 1.35 and over, every accessibility size included) the value
+ * moves under the title and detail instead of beside them, as iOS lists do, and the leading icon moves above the
+ * title, so the title keeps the row's width less the chevron. The icon and the chevron grow with the font scale (Icon
+ * `scale`, 1x to 2x), as Chip's mark does.
+ */
+export function Row({
+  title,
+  detail,
+  value,
+  icon,
+  chevron,
+  onPress,
+}: {
+  title: string;
+  detail?: string;
+  /** A short trailing value ("3 of 5", "On"). */
+  value?: string;
+  icon?: IconName;
+  /** Defaults to true for a row that opens something. */
+  chevron?: boolean;
+  onPress?: () => void;
+}) {
+  const t = useTheme();
+  const glove = useGlove();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const style = {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 12,
+    minHeight: glove ? metrics.gloveTarget : metrics.target,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  };
+  const iconMark = icon ? <Icon name={icon} color={t.muted} scale={fontScale} /> : null;
+  const valueText = value ? (
+    <Text style={{ ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] }}>{value}</Text>
+  ) : null;
+  const body = (
+    <>
+      {icon && !stacked ? iconMark : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        {icon && stacked ? iconMark : null}
+        <Text style={{ ...textRoles.body, color: t.text }}>{title}</Text>
+        {detail ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{detail}</Text> : null}
+        {value && stacked ? valueText : null}
+      </View>
+      {value && !stacked ? valueText : null}
+      {onPress && chevron !== false ? <Icon name="chevron-right" color={t.muted} scale={fontScale} /> : null}
+    </>
+  );
+  if (!onPress) return <View style={style}>{body}</View>;
+  return (
+    <PressableScale accessibilityRole="button" onPress={onPress} style={style}>
+      {body}
+    </PressableScale>
+  );
+}
+
+/**
+ * One surface for a set of rows: a fill (the card surface) and no border, never both (04 §2.5), with a hairline
+ * between rows, inset to the text.
+ */
+export function RowGroup({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const rows = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={{ backgroundColor: t.surface, borderRadius: metrics.radius.control, overflow: "hidden" }}>
+      {rows.map((row, i) => (
+        <React.Fragment key={i}>
+          {i > 0 ? (
+            <View
+              accessible={false}
+              style={{ height: StyleSheet.hairlineWidth, marginLeft: 16, backgroundColor: t.line }}
+            />
+          ) : null}
+          {row}
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}

@@ -32,6 +32,15 @@ export { Check } from "./Check";
 export { Appear, Notice, Accordion, AsyncButton } from "./Appear";
 export { Result } from "./Result";
 export { CitationPanel } from "./CitationPanel";
+// U1.7 (B-15): the primitives.
+export { Icon, iconMap, iconNames, type IconName, type IconSize } from "./Icon";
+export { PressableScale, PRESSED_OPACITY, type PressableScaleProps } from "./PressableScale";
+export { Row, RowGroup } from "./Row";
+export { Chip } from "./Chip";
+export { Segmented } from "./Segmented";
+export { Toast, FLOATING_SHADOW } from "./Toast";
+export { Skeleton } from "./Skeleton";
+export { EmptyState } from "./EmptyState";
 /**
  * W-09a: a footer pinned below the screen's scroll view. A child anywhere on the screen renders <ScreenFooter> with
  * the content; Screen draws it outside the ScrollView so it stays in view. Only one footer is shown (the last set).

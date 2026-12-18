@@ -1,0 +1,89 @@
+import React, { useEffect, useState } from "react";
+import { AccessibilityInfo, Animated, Platform, Text, View } from "react-native";
+import { metrics, textRoles } from "../../constants/theme";
+import { PressableScale } from "./PressableScale";
+import { useGlove, useTheme } from "./theme";
+import { useReducedMotion } from "./useReducedMotion";
+
+/** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
+export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
+
+/**
+ * U1.7 (B-15): a short message after an action, with Undo and at most one other action. One floating surface with
+ * nothing boxed inside it: the actions are borderless teal text buttons (each at least 48 pt, 64 in glove mode) on the
+ * trailing side of the message, and they move under it, still at the trailing edge, when the line is too narrow. It is
+ * spoken when it appears (VoiceOver announcement; a polite live region on the web) and fades in over
+ * metrics.motion.settleMs, at once with Reduce Motion. It is a plain view, not a native Modal, so the app lock's cover
+ * (B-14b) is never needed for it; the screen places it (above a footer, or at the end of the content).
+ */
+export function Toast({
+  message,
+  onUndo,
+  action,
+}: {
+  message: string;
+  onUndo?: () => void;
+  action?: { title: string; onPress: () => void };
+}) {
+  const t = useTheme();
+  const glove = useGlove();
+  const reduced = useReducedMotion();
+  const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) {
+      opacity.setValue(1);
+      return;
+    }
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: metrics.motion.settleMs,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [opacity, reduced]);
+  useEffect(() => {
+    if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
+  const textButton = (title: string, onPress: () => void, label?: string) => (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{
+        minHeight: glove ? metrics.gloveTarget : metrics.target,
+        minWidth: metrics.target,
+        paddingHorizontal: 12,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
+    </PressableScale>
+  );
+  return (
+    <Animated.View
+      accessibilityLiveRegion="polite"
+      aria-live="polite"
+      style={{
+        opacity,
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        columnGap: 4,
+        paddingVertical: 4,
+        paddingLeft: 16,
+        paddingRight: 4,
+        borderRadius: metrics.radius.control,
+        backgroundColor: t.surface,
+        ...(t.dark ? { borderWidth: 1, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
+      }}
+    >
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", paddingVertical: 8 }}>
+        <Text style={{ ...textRoles.body, color: t.text }}>{message}</Text>
+      </View>
+      <View style={{ flexDirection: "row", flexShrink: 0, marginLeft: "auto" }}>
+        {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
+        {action ? textButton(action.title, action.onPress) : null}
+      </View>
+    </Animated.View>
+  );
+}

@@ -1,0 +1,129 @@
+/**
+ * U1.7 (B-15): the kit's primitives. Every Pressable in components/ui and components/flow shows that it is pressed
+ * (04 §2.7 press token), either as a PressableScale or through a `pressed` style; before this unit 16 of 22 did not.
+ * Each primitive is on the catalogue, the glyph controls draw an Icon, and the SF Symbols behind Icon exist on the
+ * app's oldest iOS while the web bundle never loads expo-symbols.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const root = join(__dirname, "..");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+const tsx = (dir: string) =>
+  readdirSync(join(root, dir))
+    .filter((f) => /\.tsx$/.test(f))
+    .map((f) => `${dir}/${f}`);
+const KIT = [...tsx("components/ui"), ...tsx("components/flow")];
+
+/** Opening tags of Pressable and Touchable* that carry no `pressed` press state, as "file:line". */
+function bare(file: string): string[] {
+  const s = read(file);
+  const out: string[] = [];
+  for (const x of s.matchAll(/<(Pressable|Touchable\w+)\b/g)) {
+    // The tag runs to the first ">" outside braces that is not the ">" of an arrow.
+    let i = x.index! + 1;
+    let depth = 0;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && !depth && s[i - 1] !== "=") break;
+    }
+    if (!/pressed/.test(s.slice(x.index, i))) out.push(`${file}:${s.slice(0, x.index).split("\n").length}`);
+  }
+  return out;
+}
+
+test("U1.7: every Pressable in components/ui and components/flow shows a press state", () => {
+  // PressableScale draws the press state itself; its own inner pressable is the one exemption.
+  const files = KIT.filter((f) => f !== "components/ui/PressableScale.tsx");
+  assert.ok(files.length >= 30, `found the kit files (${files.length})`);
+  const tags = files.flatMap((f) => [...read(f).matchAll(/<(Pressable|Touchable\w+)\b/g)]);
+  assert.ok(tags.length >= 15, `found the pressables (${tags.length})`);
+  assert.deepEqual(files.flatMap(bare), []);
+  // PressableScale's press state: opacity to the 04 §2.7 token over pressMs, at once with Reduce Motion, and every
+  // other prop (role, label, state, aria) handed to the one pressable element.
+  const scale = read("components/ui/PressableScale.tsx");
+  assert.match(scale, /export const PRESSED_OPACITY = 0\.75;/);
+  assert.match(scale, /duration: reduced \? 0 : metrics\.motion\.pressMs/);
+  assert.match(scale, /const reduced = useReducedMotion\(\);/);
+  assert.match(scale, /<AnimatedPressable\s+\{\.\.\.rest\}/);
+});
+
+test("U1.7: each primitive is shown on the catalogue", () => {
+  const page = read("app/catalogue.tsx");
+  const primitives = ["Icon", "PressableScale", "Row", "RowGroup", "Chip", "Segmented", "Toast", "Skeleton", "EmptyState"];
+  for (const name of primitives) assert.match(page, new RegExp(`<${name}[\\s>]`), `catalogue lacks ${name}`);
+  const index = read("components/ui/index.tsx");
+  for (const name of primitives) assert.match(index, new RegExp(`export \\{[^}]*\\b${name}\\b`), `index lacks ${name}`);
+  // The states: a selected and an unselected chip, a static chip, a tappable and a plain row, Toast's two actions.
+  for (const state of ["selected={", "<Chip label=", "onUndo=", "action={{", "chevron={false}", 'icon="', "<Segmented"])
+    assert.ok(page.includes(state), `catalogue lacks ${state}`);
+  // New kit files import from their siblings, never from "." (clinical.tsx imports from the index: a cycle).
+  for (const f of ["Icon", "Symbol", "Symbol.ios", "PressableScale", "Row", "Chip", "Segmented", "Toast", "Skeleton", "EmptyState"])
+    assert.doesNotMatch(read(`components/ui/${f}.tsx`), /from "\."|from "\.\/clinical"/, f);
+});
+
+test("U1.7: glyph controls draw an Icon (check box and stepper); the Accordion sign stays for scripts/shift-audit.js", () => {
+  const glyph = /"(☑|☐)"|\$\{direction > 0 \? "\+" : "−"\}|\{open \? "−" : "\+"\}/;
+  const left = KIT.filter((f) => glyph.test(read(f)));
+  assert.deepEqual(left, ["components/ui/Appear.tsx"]);
+  assert.match(read("components/ui/Check.tsx"), /<Icon name=\{checked \? "square-check" : "square"\}/);
+  assert.match(read("components/ui/AdaptiveSlider.tsx"), /<Icon name=\{direction > 0 \? "plus" : "minus"\}/);
+  assert.match(read("components/ui/AdaptiveSlider.tsx"), /\{step\}/, "the stepper keeps its step size");
+});
+
+test("U1.7: the check-box mark and the stepper sign grow with the text size, as the glyphs they replace did", () => {
+  // Before U1.7 both were Text (fontSize 22 and 28) and so grew with Dynamic Type; a fixed Icon would stay small
+  // beside the largest text. Every Icon in the two files passes the window's font scale, as Row and Chip do.
+  for (const f of ["components/ui/Check.tsx", "components/ui/AdaptiveSlider.tsx"]) {
+    const s = read(f);
+    const icons = [...s.matchAll(/<Icon\b[\s\S]*?\/>/g)].map((m) => m[0]);
+    assert.ok(icons.length >= 1, `${f}: found the Icon`);
+    for (const tag of icons) assert.match(tag, /\bscale=\{fontScale\}/, `${f}: ${tag}`);
+    assert.match(s, /const \{ fontScale \} = useWindowDimensions\(\);/, `${f}: reads the font scale`);
+  }
+});
+
+test("U1.7: Icon is decorative, and only the iPhone file loads expo-symbols", () => {
+  const icon = read("components/ui/Icon.tsx");
+  assert.match(icon, /accessibilityElementsHidden\s+importantForAccessibility="no-hide-descendants"\s+aria-hidden/);
+  assert.match(icon, /Platform\.OS === "ios" \? <SystemSymbol/);
+  assert.match(icon, /strokeWidth=\{2\}/);
+  assert.match(icon, /export type IconSize = 20 \| 24 \| 28;/);
+  // A value import of expo-symbols on the web pulls symbols.json and the Material Symbols font into the bundle.
+  const walk = (dir: string): string[] =>
+    readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : [],
+    );
+  const valueImports = ["app", "components", "features", "services"]
+    .flatMap(walk)
+    .filter((f) => /import\s+(?!type\b)[^;]*from\s+["']expo-symbols["']/.test(read(f)));
+  assert.deepEqual(valueImports, ["components/ui/Symbol.ios.tsx"]);
+  assert.doesNotMatch(read("components/ui/Symbol.tsx"), /from\s+["']expo-symbols/);
+  // A build without the native module draws the Lucide fallback rather than an unknown native view.
+  assert.match(read("components/ui/Symbol.ios.tsx"), /requireOptionalNativeModule\("SymbolModule"\) != null/);
+});
+
+test("U1.7: every SF Symbol in Icon's map exists on iOS 16.4 (SF Symbols 4.2 or earlier)", () => {
+  const icon = read("components/ui/Icon.tsx");
+  const names = [...icon.matchAll(/^\s+"?[\w-]+"?: \{ sf: "([^"]+)", lucide: \w+ \},$/gm)].map((m) => m[1]);
+  assert.ok(names.length >= 40, `parsed the map (${names.length})`);
+  // sf-symbols-typescript lists each SF Symbols release as its own union; the app's minimum is iOS 16.4.
+  const pkg = require.resolve("sf-symbols-typescript/package.json", {
+    paths: [dirname(require.resolve("expo-symbols/package.json", { paths: [root] }))],
+  });
+  const catalogue = readFileSync(join(dirname(pkg), "dist", "index.d.ts"), "utf8");
+  const parts = catalogue.split(/export type SFSymbols(\d+)_(\d+) =/);
+  const release = new Map<string, number>();
+  for (let i = 1; i + 2 < parts.length; i += 3) {
+    const version = Number(parts[i]) + Number(parts[i + 1]) / 10;
+    for (const m of parts[i + 2].matchAll(/^\s+\| '([^']+)'$/gm)) if (!release.has(m[1])) release.set(m[1], version);
+  }
+  assert.ok(release.size > 5000, `read the SF Symbols catalogue (${release.size})`);
+  const late = names.filter((n) => !(release.get(n)! <= 4.2));
+  assert.deepEqual(late, [], "missing from the catalogue or newer than iOS 16.4");
+  assert.equal(new Set(names).size, names.length, "one SF Symbol per meaning");
+});

@@ -1,0 +1,19 @@
+import type React from "react";
+
+/**
+ * U1.7 (B-15): the SF Symbol behind an Icon. This is the web and Android file: it draws the Lucide fallback and never
+ * imports expo-symbols, whose web build pulls in symbols.json (about 104 KB) and the Material Symbols font (about
+ * 1.1 MB). The iPhone uses Symbol.ios.tsx, which Metro picks by its platform extension.
+ */
+export type SystemSymbolProps = {
+  /** An SF Symbols name, checked against the catalogue by Icon's map. */
+  name: string;
+  size: number;
+  color: string;
+  /** The Lucide icon, drawn wherever the SF Symbol cannot be. */
+  fallback: React.ReactElement;
+};
+
+export function SystemSymbol({ fallback }: SystemSymbolProps): React.ReactElement {
+  return fallback;
+}

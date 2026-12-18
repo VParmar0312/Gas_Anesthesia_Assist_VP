@@ -1,0 +1,31 @@
+import React from "react";
+import { View, type DimensionValue } from "react-native";
+import { metrics } from "../../constants/theme";
+import { useTheme } from "./theme";
+
+const DEFAULT_WIDTHS: readonly DimensionValue[] = ["100%", "80%", "60%"];
+
+/**
+ * U1.7 (B-15, 04 §5.11): the shape of content that is still loading, as plain bars on the raised colour. Nothing
+ * moves (04 §2.7: nothing loops), so there is no Reduce Motion path. Spoken once as "Loading".
+ */
+export function Skeleton({
+  widths = DEFAULT_WIDTHS,
+  label = "Loading",
+}: {
+  /** One bar per entry, each a width; the default is three lines of a paragraph. */
+  widths?: readonly DimensionValue[];
+  label?: string;
+}) {
+  const t = useTheme();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ gap: 8 }}>
+      {widths.map((width, i) => (
+        <View
+          key={i}
+          style={{ width, height: 16, borderRadius: metrics.radius.badge, backgroundColor: t.raised }}
+        />
+      ))}
+    </View>
+  );
+}

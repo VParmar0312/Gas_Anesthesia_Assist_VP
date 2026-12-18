@@ -14,13 +14,22 @@ import {
   Button,
   Card,
   Check,
+  Chip,
   Choice,
   Field,
   Heading,
+  Icon,
   Notice,
+  PressableScale,
   Result,
+  Row,
+  RowGroup,
   Screen,
+  Segmented,
+  Skeleton,
+  Toast,
   Txt,
+  iconNames,
   sentence,
   useTheme,
 } from "../components/ui";
@@ -80,6 +89,9 @@ export default function Catalogue() {
   const [ticks, setTicks] = useState<boolean[]>([true, false, false]);
   const [swiped, setSwiped] = useState("");
   const [offer, setOffer] = useState<"open" | "accepted" | "dismissed">("open");
+  const [chipOn, setChipOn] = useState(true);
+  const [segment, setSegment] = useState("first");
+  const [held, setHeld] = useState(0);
   const tick = (i: number) => setTicks((x) => x.map((v, j) => (j === i ? !v : v)));
   const doneCount = ticks.filter(Boolean).length;
   return (
@@ -257,6 +269,62 @@ export default function Catalogue() {
         <Tile title="Tile" subtitle="A tappable tile" icon="layers" tone="purple" onPress={noop} />
         <Tile title="Anticoagulation" subtitle="A long single word steps down" icon="drop" tone="rose" onPress={noop} />
       </Grid>
+
+      <Heading>Primitives</Heading>
+      <Txt muted size={13}>
+        Icons by meaning: SF Symbols on the iPhone, the Lucide set here. Sizes 20, 24 and 28.
+      </Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {iconNames.map((n) => (
+          <Icon key={n} name={n} size={24} color={t.text} />
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <Icon name="book" size={20} />
+        <Icon name="book" size={24} />
+        <Icon name="book" size={28} />
+      </View>
+      <PressableScale
+        accessibilityRole="button"
+        scale
+        onPress={() => setHeld((n) => n + 1)}
+        style={{
+          minHeight: 48,
+          justifyContent: "center",
+          paddingHorizontal: 16,
+          borderRadius: radius.control,
+          backgroundColor: t.surface,
+        }}
+      >
+        <Txt>A pressable that dims and shrinks while held ({held})</Txt>
+      </PressableScale>
+      <RowGroup>
+        <Row title="A row that opens a page" icon="book" onPress={noop} />
+        <Row title="A row with a detail line" detail="Second line" value="3 of 5" onPress={noop} />
+        <Row title="A row without a chevron" chevron={false} onPress={noop} />
+        <Row title="A row that only shows" value="On" />
+      </RowGroup>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <Chip label="Selected chip" selected={chipOn} onPress={() => setChipOn(!chipOn)} />
+        <Chip label="Unselected chip" selected={!chipOn} onPress={() => setChipOn(!chipOn)} />
+        <Chip label="Action chip" icon="plus" onPress={noop} />
+        <Chip label="Static chip" />
+      </View>
+      <Segmented
+        label="Sample view"
+        options={["first", "second", "third"]}
+        value={segment}
+        onChange={setSegment}
+        display={sentence}
+      />
+      <Toast message="Sample item removed." onUndo={noop} action={{ title: "View", onPress: noop }} />
+      <Toast message="Sample item moved." onUndo={noop} />
+      <Skeleton />
+      <EmptyState
+        title="No samples yet"
+        detail="An empty state may offer one action."
+        action={{ title: "Add a sample", onPress: noop }}
+      />
 
       <Heading>Flowline: roles</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
