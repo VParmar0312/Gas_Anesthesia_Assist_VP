@@ -90,6 +90,7 @@ test("the resident's own record is covered; crisis, tools, calculators and the l
     ["paste-plan"],
     ["case-plan"],
     ["account"],
+    ["dev", "seed"],
   ])
     assert.equal(isPrivateRoute(s), true, s.join("/"));
   for (const s of [

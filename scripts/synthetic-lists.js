@@ -7,6 +7,9 @@
  *
  * Used by scripts/review-pack.js (and so scripts/surface-budget.js), and by scripts/a11y-audit.js and
  * scripts/contrast-audit.js when SEED_LISTS=1 is set.
+ *
+ * U1.2 (S-072): sceneSeed("demo" | "v1") returns a whole synthetic scene (expo/content/devScenes.ts) the same way, for
+ * scripts/screenshots.js --scene. It runs expo/scripts/dev-scene.ts with the app's own tsx, only when called.
  */
 const MY_LIST_ID = "my-audit-1";
 const KEY = "gas:my-checklists:v1";
@@ -34,4 +37,17 @@ function myLists() {
 /** localStorage keys and values to set before the app starts. */
 const myListSeed = () => ({ [KEY]: JSON.stringify({ version: 1, data: myLists() }) });
 
-module.exports = { MY_LIST_ID, KEY, myLists, myListSeed };
+/** localStorage keys and values for a synthetic scene (today's local date unless `today` is given as YYYY-MM-DD). */
+function sceneSeed(name, today) {
+  const { execFileSync } = require("child_process");
+  const path = require("path");
+  const expo = path.join(__dirname, "..", "expo");
+  const out = execFileSync(
+    path.join(expo, "node_modules", ".bin", "tsx"),
+    [path.join("scripts", "dev-scene.ts"), name, ...(today ? [today] : [])],
+    { cwd: expo, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+  return JSON.parse(out);
+}
+
+module.exports = { MY_LIST_ID, KEY, myLists, myListSeed, sceneSeed };

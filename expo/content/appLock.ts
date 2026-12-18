@@ -64,6 +64,8 @@ const PRIVATE = new Set([
   "paste-plan",
   "new-case",
   "account",
+  // U1.2 (S-072): the development scene loader writes the case log; covered like the log itself.
+  "dev",
 ]);
 
 /** `segments` as expo-router's useSegments gives them; route groups such as "(tabs)" are ignored. */

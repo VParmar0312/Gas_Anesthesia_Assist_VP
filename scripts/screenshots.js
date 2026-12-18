@@ -3,13 +3,14 @@
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/screenshots.js expo/dist --out <dir> [--routes /today,/log] [--sizes se,15,promax]
- *        [--schemes light,dark] [--scale 2] [--json report.json]
+ *        [--schemes light,dark] [--scale 2] [--json report.json] [--scene demo|v1]
  *
  * Sizes (CSS points = iOS points): iPhone SE (3rd gen) 375x667, iPhone 15 393x852, iPhone 15 Pro Max 430x932.
  * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
  * Alongside the PNGs it writes index.html (a contact sheet) and prints, per shot, the findings B-22 reviews:
  * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, and words
  * wider than their box (they wrap mid-word).
+ * --scene (U1.2, S-072) seeds a whole synthetic scene (expo/content/devScenes.ts) instead of the twelve-case log.
  * Uses the Playwright and Chromium the cloud image provides. Output belongs in a scratch directory, not the repo.
  */
 const http = require("http");
@@ -27,7 +28,7 @@ const opt = (name, dflt) => {
 };
 const out = opt("out", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>]");
+  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>] [--scene demo|v1]");
   process.exit(2);
 }
 
@@ -68,6 +69,8 @@ const sizes = opt("sizes", "se,15,promax").split(",").map((k) => {
 const schemes = opt("schemes", "light,dark").split(",");
 const scale = Number(opt("scale", "2"));
 const jsonOut = opt("json", null);
+const sceneName = opt("scene", null);
+if (sceneName && !["demo", "v1"].includes(sceneName)) throw Error(`unknown scene ${sceneName}; use demo or v1`);
 
 /** Twelve synthetic cases in the stored shape (content/cases.ts isCases); no patient data. */
 function syntheticCases() {
@@ -158,7 +161,10 @@ const settle = (page) =>
 server.listen(PORT, async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
-  const payload = JSON.stringify(syntheticCases());
+  // Storage keys and values set once per browser context, before the app starts.
+  const seed = sceneName
+    ? require("./synthetic-lists").sceneSeed(sceneName)
+    : { "gas:cases:v1": JSON.stringify(syntheticCases()) };
   const shots = [];
   try {
     for (const scheme of schemes) {
@@ -169,12 +175,12 @@ server.listen(PORT, async () => {
           colorScheme: scheme,
           reducedMotion: "reduce",
         });
-        await ctx.addInitScript((p) => {
+        await ctx.addInitScript((s) => {
           if (!sessionStorage.getItem("shots-seeded")) {
-            localStorage.setItem("gas:cases:v1", p);
+            for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
             sessionStorage.setItem("shots-seeded", "1");
           }
-        }, payload);
+        }, seed);
         const page = await ctx.newPage();
         for (const route of routes) {
           const errors = [];
