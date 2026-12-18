@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 2 (on the owner's "keep going until the plan is done") |
-| Updated | 2026-12-18 21:40 UTC (session 2 end) |
+| Updated | 2026-12-18 22:18 UTC (session 2, third sitting: one hour on the owner's word) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | session 2 end records (after 404986c) |
+| Last pushed commit | S-136 (bf16c7e) after NATIVE_SHEET on (4b910c9) |
 | Last reviewed commit | f06da50 (session 2 stranger review of b881235..f06da50; f06da50..HEAD is U2.2b, S-117 and records, each reviewed as a unit) |
 | Starting checks | 1,851 tests, exit 0; e2e 17/17; web and iOS export OK; 17 journeys OK; flow 27/27; a11y axe 0; surface budget 0 enforced failures; contrast 0 failures standard and increased; safety net 20/20; header-crisis-check OK; dynamic-type-check 9/9; overnight-audit OK; eval:deid and eval:board unchanged; npm audit 9 moderate; END logs in scratch/ultracode/s2/end |
-| Row in hand | None (session 2 stopped at its window; U2.3b stopped before it finished) |
-| Next step | Program session 2, resume: rebuild U2.3b from scratch/ultracode/s2/patch/u2-3.final.patch with the two fixes in S-077; the U2.2b simulator steps left in Y-11b (locked sheet, SE keyboard, races), then NATIVE_SHEET true in its own commit; the S-117 back-swipe check; S-106 on the SE; rebuild U2.8 (S-080); then the checkpoint package (program §7) and the pause (build A). Pushed: U2.1, U2.4, U2.5, U1.6c, U2.6b, U2.7b, S-114, S-117, S-129, U2.2b (switched off). Blocked: U2.8 (S-080) |
-| Uncommitted intentions | None in the tree. Patches in scratch/ultracode/s2/patch: u2-3.final.patch (U2.3b start), u2-8.patch (U2.8, blocked) |
+| Row in hand | Building in scratch/ultracode/wt: u2-3b (S-077), s139 (S-139, S-124), s116 (S-116, in review), s128 (S-128, in review), s135 (S-135 part, S-125), s134 (S-134 part) |
+| Next step | Program session 2, resume: apply each unit above that passes review (patches in scratch/ultracode/s2/patch/<key>.patch), gate, native check, main; then rebuild U2.8 (S-080) after U2.3b; then the checkpoint package (program §7) and the pause (build A). Pushed: U2.1, U2.4, U2.5, U1.6c, U2.6b, U2.7b, S-114, S-117, S-129, U2.2b with NATIVE_SHEET on, S-136. Blocked: U2.8 (S-080) |
+| Uncommitted intentions | None in the tree. Patches in scratch/ultracode/s2/patch: u2-3.final.patch and u2-3b.patch (S-077), s139, s116, s128, s135, s134 (as each builder finishes), u2-8.patch (blocked) |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
