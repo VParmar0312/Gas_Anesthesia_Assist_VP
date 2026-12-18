@@ -15,9 +15,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus on the Mac, session 1 (resumed on the owner's word) |
 | Updated | 2026-12-18 UTC (session 1 end) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
-| Last pushed commit | wave A/B gate record after 98d7b56; main fast-forwarded |
+| Last pushed commit | U2.5 after e6dc9cc |
 | Last reviewed commit | 860ce35 (end stranger review of a54f070..860ce35; the mid-session review read 257700f..a54f070) |
-| Starting checks | 1,759 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0, small targets 0; surface budget 6 within, 8 over, 0 enforced failures; eval:deid 252/252; eval:plans anesthesia 51/52; test_testflight 9 tests; END logs in scratch/ultracode/s1/end |
+| Starting checks | 1,772 tests, exit 0 (tsc clean with and without typed routes, eslint 0 warnings, content structure valid); web and iOS export OK; 17 of 17 mock e2e; 17 journeys OK, 0 STOP; flow 26/26; a11y axe 0, small targets 0; surface budget 6 within, 8 over, 0 enforced failures; eval:deid 252/252; eval:plans anesthesia 51/52; test_testflight 9 tests; END logs in scratch/ultracode/s1/end |
 | Row in hand | U2.4 and U2.8 fix passes; U2.1 and U2.5 building (session 2 waves A and B) |
 | Next step | Owner, 18 Dec: keep going through the plan (after a ~6.5 h stop of the app, "continue" at 17:03 UTC; window to about 22:30 UTC, scratch/ultracode/s1/deadline). In flight: U2.1 and U2.5 reviews, U2.4 and U2.8 fix passes. Then U1.6b (default a), wave C (U2.2, U2.3, S-114), wave D (U2.6, U2.7), the session 2 checkpoint package. Plan: scratch/ultracode/s1/WAVE-PLAN.md. Y-05b batch 2 is on the overflow list |
 | Uncommitted intentions | None in the tree. Patches kept in scratch/ultracode/s1/patch: u1-8.patch (Y-11) and u1-6.patch (S-110) |

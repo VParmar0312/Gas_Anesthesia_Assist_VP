@@ -1,0 +1,239 @@
+/**
+ * U2.5 (S-079): the safety net. A screen that throws while it draws shows a fallback with the Crisis chip and storage
+ * recovery instead of a blank screen; the root stack and each tab stack carry one. The native splash holds until
+ * preferences have loaded, with a timer for a hung read.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileText } from "./helpers/source";
+import {
+  CLEAR,
+  FALLBACK_TEXT,
+  FALLBACK_TITLE,
+  OPEN_RECOVERY,
+  RECOVERY,
+  ROOT_CRISIS,
+  ROOT_CRISIS_LABEL,
+  ROOT_CRISIS_TITLE,
+  TRY_AGAIN,
+  caughtState,
+  shouldReset,
+  showDetail,
+  crisisListFailed,
+  rootCrisisNeeded,
+  tabLayerFailed,
+} from "../features/safetyNetModel";
+import { CRASH_SITES } from "../features/dev/crashProbe";
+import { holdSplash, SPLASH_MAX_MS } from "../services/splash";
+
+const TABS = ["today", "plan", "or", "log", "library"] as const;
+const net = fileText("features/SafetyNet.tsx");
+const layout = fileText("app/_layout.tsx");
+
+test("U2.5: the root layout wraps its stack in the safety net; the lock cover stays outside it", () => {
+  assert.match(layout, /import \{ SafetyNet \} from "\.\.\/features\/SafetyNet";/);
+  const body = layout.slice(layout.indexOf("function Layout() {"));
+  // The root net is marked `root`: only it can catch a failure of the tab layer itself.
+  assert.match(body, /<SafetyNet root>\s*<MotionStack \/>\s*<\/SafetyNet>\s*<\/View>\s*<AppLockCover \/>/);
+  // The boundary sits inside the theme (the fallback draws kit components) and inside the covered View.
+  assert.ok(body.indexOf("<ThemeProvider") < body.indexOf("<SafetyNet root>"));
+  assert.ok(body.indexOf("accessibilityElementsHidden={covered}") < body.indexOf("<SafetyNet root>"));
+  assert.equal(layout.split("<SafetyNet").length - 1, 1);
+  // Never in RootLayout, which sits above the palette context the fallback reads.
+  const rootLayout = layout.slice(layout.indexOf("export default function RootLayout"), layout.indexOf("function Layout() {"));
+  assert.doesNotMatch(rootLayout, /SafetyNet/);
+});
+
+test("U2.5: each tab's stack has its own safety net around the shared MotionStack", () => {
+  for (const tab of TABS) {
+    const src = fileText(`app/(tabs)/${tab}/_layout.tsx`);
+    assert.match(src, /import \{ SafetyNet \} from "\.\.\/\.\.\/\.\.\/features\/SafetyNet";/, tab);
+    assert.match(src, /export default function \w+\(\) \{\s*return \(\s*<SafetyNet>\s*<MotionStack \/>\s*<\/SafetyNet>\s*\);\s*\}/, tab);
+  }
+});
+
+test("U2.5: the fallback offers the Crisis chip first, then Try again and storage recovery, and never draws Screen", () => {
+  const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
+  const crisis = fallback.indexOf("<CrisisChip />");
+  assert.ok(crisis > 0, "the Crisis chip is in the fallback");
+  assert.ok(crisis < fallback.indexOf("{FALLBACK_TITLE}"), "Crisis comes first");
+  assert.ok(fallback.indexOf("router.push(ROOT_CRISIS)") < fallback.indexOf("{FALLBACK_TITLE}"), "so does the root Crisis");
+  assert.match(fallback, /<Button title=\{TRY_AGAIN\} onPress=\{onRetry\} \/>/);
+  assert.match(fallback, /<Button title=\{OPEN_RECOVERY\} subtle onPress=\{\(\) => router\.push\(RECOVERY\)\} \/>/);
+  assert.match(net, /import \{ CrisisChip \} from "\.\/CrisisChip";/);
+  // Screen sets the native header through navigation.setOptions; the kit keeps its one title="Crisis".
+  assert.doesNotMatch(net, /<Screen\b|\.setOptions\(|title="Crisis"/);
+  // The chip opens the crisis list, so the new path clears the net.
+  assert.match(fileText("features/CrisisChip.tsx"), /CRISIS_LIST = "\/\(tabs\)\/or\/crisis"/);
+});
+
+test("U2.5: the boundary catches with getDerivedStateFromError, logs in development only, and resets on a new path", () => {
+  assert.match(net, /static getDerivedStateFromError\(error: unknown\): NetState \{\s*return caughtState\(error\);\s*\}/);
+  assert.match(net, /componentDidCatch\([^)]*\) \{\s*if \(__DEV__\) console\.error\(/);
+  assert.match(net, /componentDidUpdate\(previous: BoundaryProps\) \{[\s\S]{0,200}shouldReset\(previous\.resetKey, this\.props\.resetKey, this\.state\)\) this\.setState\(CLEAR\)/);
+  assert.match(net, /const pathname = usePathname\(\);\s*const segments = useSegments\(\);\s*return \(\s*<Boundary\s+resetKey=\{pathname\}\s+tabLayer=\{[^}]*\}\s+rootCrisis=\{[^}]*\}\s*>\s*\{children\}\s*<\/Boundary>/);
+  assert.match(net, /const detail = showDetail\(__DEV__, message\);/);
+  assert.doesNotMatch(net, /\.stack\b/, "no stack trace on screen");
+});
+
+test("U2.5: storage recovery is the Preferences page that holds the recovery accordion", () => {
+  assert.equal(RECOVERY, "/(tabs)/today/about");
+  const about = fileText("app/(tabs)/today/about.tsx");
+  assert.match(about, /<Accordion title="Storage recovery">/);
+  assert.match(about, /<Recovery \/>/);
+});
+
+test("U2.5: a forced render error becomes the failed state, and only a new path or Try again clears it", () => {
+  // getDerivedStateFromError's logic, for an Error and for values that are not Errors.
+  const boom = caughtState(new Error("synthetic render failure"));
+  assert.deepEqual(boom, { failed: true, message: "synthetic render failure" });
+  assert.deepEqual(caughtState("plain string"), { failed: true, message: "plain string" });
+  assert.deepEqual(caughtState(undefined), { failed: true, message: "Unknown error" });
+  assert.deepEqual(CLEAR, { failed: false, message: "" });
+  // componentDidUpdate's logic.
+  assert.equal(shouldReset("/today", "/or/crisis", boom), true, "a new path clears a failed net");
+  assert.equal(shouldReset("/today", "/today", boom), false, "a re-render on the same path keeps the fallback");
+  assert.equal(shouldReset("/today", "/or/crisis", CLEAR), false, "a healthy net has nothing to clear");
+});
+
+test("U2.5: the error's message shows in development only; production shows nothing", () => {
+  assert.equal(showDetail(false, "synthetic render failure"), "");
+  assert.equal(showDetail(false), "");
+  assert.equal(showDetail(true, "synthetic render failure"), "synthetic render failure");
+});
+
+test("U2.5: the fallback speaks plainly, with no stack, review or vendor words", () => {
+  const words = [FALLBACK_TITLE, FALLBACK_TEXT, TRY_AGAIN, OPEN_RECOVERY].join(" ");
+  assert.equal(OPEN_RECOVERY, "Open storage recovery", "the same words as the storage notice (features/StoreHealth.tsx)");
+  assert.match(fileText("features/StoreHealth.tsx"), /title="Open storage recovery"/);
+  assert.doesNotMatch(words, /exception|stack|component|render|boundary|review|claude|openai|gemini/i);
+});
+
+test("U2.5: the splash hide runs once, on the first call or the timer", async () => {
+  let hides = 0;
+  const hide = holdSplash(() => hides++, 20);
+  hide();
+  hide();
+  assert.equal(hides, 1, "a second call does nothing");
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(hides, 1, "the timer does not hide again");
+
+  let timed = 0;
+  holdSplash(() => timed++, 10);
+  assert.equal(timed, 0, "nothing hides before the timer");
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(timed, 1, "the timer hides a splash that preferences never released");
+
+  const throwing = holdSplash(() => {
+    throw new Error("no splash module");
+  }, 10);
+  assert.doesNotThrow(throwing);
+  assert.equal(SPLASH_MAX_MS, 3000);
+});
+
+test("U2.5: the root layout holds the splash at load and hides it once preferences have loaded", () => {
+  assert.match(layout, /^SplashScreen\.preventAutoHideAsync\(\)\.catch\(\(\) => \{\}\);$/m);
+  assert.match(layout, /^const hideSplash = holdSplash\(\(\) => SplashScreen\.hide\(\)\);$/m);
+  const body = layout.slice(layout.indexOf("function Layout() {"));
+  assert.match(body, /const preferencesLoaded = useStoreSelect\(preferencesStore, \(s\) => s\.loaded\);/);
+  assert.match(body, /useEffect\(\(\) => \{\s*if \(preferencesLoaded\) hideSplash\(\);\s*\}, \[preferencesLoaded\]\);/);
+  // A failed read still publishes loaded (services/store.ts), so a damaged store never keeps the splash up.
+  assert.match(fileText("services/store.ts"), /catch \(error\) \{\s*this\.publish\(\s*this\.initial,/);
+  assert.match(fileText("services/store.ts"), /this\.current = \{ data, error, loaded: true, writeError: null \};/);
+});
+
+test("U2.5: when the tab layer itself fails, Crisis opens the v1.0.0 protocols on the root stack and recovery is drawn in place", () => {
+  // Only the root net, and only on a tab path: every tab screen has its own net, so the root net catching there means
+  // the tabs' layout or navigator failed, and the crisis list (inside the tabs) would fail again.
+  assert.equal(tabLayerFailed(true, "(tabs)"), true);
+  assert.equal(tabLayerFailed(true, "tool"), false, "a root-stack screen keeps the Crisis chip");
+  assert.equal(tabLayerFailed(true, undefined), false);
+  assert.equal(tabLayerFailed(false, "(tabs)"), false, "a tab's own net keeps the Crisis chip");
+  assert.equal(ROOT_CRISIS, "/appstore/crisis");
+  assert.ok(existsSync(join(__dirname, "..", "app", "appstore", "crisis", "index.tsx")), "the v1.0.0 crisis list is a root-stack route");
+  assert.equal(ROOT_CRISIS_TITLE, "Crisis");
+  assert.match(ROOT_CRISIS_LABEL, /^Crisis/, "the spoken name starts with the visible word (WCAG 2.5.3)");
+  const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
+  assert.match(fallback, /\{rootCrisis \? \(\s*<Button\s+subtle\s+danger\s+title=\{ROOT_CRISIS_TITLE\}\s+label=\{ROOT_CRISIS_LABEL\}[\s\S]{0,160}onPress=\{\(\) => router\.push\(ROOT_CRISIS\)\}\s*\/>\s*\) : \(\s*<CrisisChip \/>\s*\)\}/);
+  assert.match(fallback, /\{tabLayer \? \(\s*<Recovery \/>\s*\) : \(\s*<Button title=\{OPEN_RECOVERY\}/);
+  assert.match(net, /import Recovery from "\.\/Recovery";/);
+  assert.match(net, /const segments = useSegments\(\);\s*return \(\s*<Boundary\s+resetKey=\{pathname\}\s+tabLayer=\{tabLayerFailed\(root, segments\[0\]\)\}\s+rootCrisis=\{rootCrisisNeeded\(root, segments, pathname\)\}\s*>/);
+  // The fallback scrolls, so drawn-in recovery never pushes Crisis off a small screen's reach.
+  assert.match(fallback, /<ScrollView/);
+});
+
+test("U2.5: when the crisis list itself fails, the fallback's Crisis opens the v1.0.0 protocols, never the same list", () => {
+  // The chip opens /(tabs)/or/crisis; from a fallback drawn on that path the path would not change, the net would not
+  // clear and Try again would throw again, so Crisis must lead outside the failing list.
+  for (const [segments, pathname] of [
+    [["(tabs)", "or", "crisis"], "/or/crisis"],
+    [["(tabs)", "or", "crisis"], "/or/crisis/"],
+    [["(tabs)", "or", "crisis"], "/or/crisis?from=today"],
+    [["(tabs)", "or", "crisis"], "/(tabs)/or/crisis"],
+    [[], "/or/crisis"],
+    [["(tabs)", "or", "crisis"], ""],
+  ] as const) {
+    assert.equal(crisisListFailed(segments, pathname), true, `${segments.join("/")} ${pathname}`);
+    assert.equal(rootCrisisNeeded(false, segments, pathname), true, `a tab's net: ${pathname}`);
+    assert.equal(rootCrisisNeeded(true, segments, pathname), true, `the root net: ${pathname}`);
+  }
+  // Everywhere else a tab's net keeps the one Crisis chip (D-74).
+  for (const [segments, pathname] of [
+    [["(tabs)", "or"], "/or"],
+    [["(tabs)", "today"], "/today"],
+    [["(tabs)", "or", "crisis", "[protocolId]"], "/or/crisis/mh"],
+    [["(tabs)", "or", "tools"], "/or/tools"],
+    [["tool", "[id]"], "/tool/percent"],
+    [["appstore", "crisis"], "/appstore/crisis"],
+    [["crisis"], "/crisis"],
+  ] as const) {
+    assert.equal(crisisListFailed(segments, pathname), false, pathname);
+    assert.equal(rootCrisisNeeded(false, segments, pathname), false, pathname);
+  }
+  // The root net on a tab path is the tab layer failing, which also needs the root Crisis; on a root-stack screen
+  // (including the v1.0.0 crisis list itself) it keeps the chip.
+  assert.equal(rootCrisisNeeded(true, ["(tabs)", "today"], "/today"), true);
+  assert.equal(rootCrisisNeeded(true, ["tool", "[id]"], "/tool/percent"), false);
+  assert.equal(rootCrisisNeeded(true, ["appstore", "crisis"], ROOT_CRISIS), false);
+  // The root Crisis is a different path from the chip's, so opening it clears the failed net.
+  assert.notEqual(ROOT_CRISIS, fileText("features/CrisisChip.tsx").match(/CRISIS_LIST = "([^"]+)"/)?.[1]);
+  assert.equal(crisisListFailed([], ROOT_CRISIS), false);
+});
+
+test("U2.5: the crash probe throws only in a check build that was asked to, and every site is wired to a screen", () => {
+  const probe = fileText("features/dev/crashProbe.ts");
+  assert.match(probe, /if \(!\(__DEV__ \|\| process\.env\.EXPO_PUBLIC_GAS_CRASH_PROBE === "1"\)\) return;/);
+  assert.match(probe, /\(globalThis as \{ __GAS_CRASH__\?: unknown \}\)\.__GAS_CRASH__ === site/);
+  const wired: Record<(typeof CRASH_SITES)[number], string> = {
+    "today-home": "app/(tabs)/today/index.tsx",
+    "or-home": "app/(tabs)/or/index.tsx",
+    "or-crisis": "app/(tabs)/or/crisis/index.tsx",
+    tool: "app/tool/[id].tsx",
+    "tabs-layout": "app/(tabs)/_layout.tsx",
+  };
+  assert.deepEqual([...CRASH_SITES].sort(), Object.keys(wired).sort());
+  for (const [site, file] of Object.entries(wired)) {
+    const src = fileText(file);
+    assert.equal(src.split("crashProbe(").length - 1, 1, file);
+    assert.match(src, new RegExp(`export default function \\w+\\(\\) \\{\\n  // U2\\.5 \\(S-079\\)[^\\n]*\\n  crashProbe\\("${site}"\\);`), file);
+  }
+  // Nothing in the app sets the site; only scripts/safety-net-check.js does, in the browser.
+  for (const dir of ["app", "components", "content", "features", "services", "utils"]) {
+    const walk = (d: string): string[] =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : [],
+      );
+    for (const f of walk(join(__dirname, "..", dir)))
+      assert.doesNotMatch(readFileSync(f, "utf8"), /__GAS_CRASH__\s*=[^=]/, f);
+  }
+  // No build configuration turns the probe on: release builds fold the condition to false.
+  for (const f of [".env", ".env.local", ".env.production", "eas.json", "app.json"]) {
+    const p = join(__dirname, "..", f);
+    if (existsSync(p)) assert.doesNotMatch(readFileSync(p, "utf8"), /EXPO_PUBLIC_GAS_CRASH_PROBE/, f);
+  }
+  const check = readFileSync(join(__dirname, "..", "..", "scripts", "safety-net-check.js"), "utf8");
+  for (const site of CRASH_SITES) assert.match(check, new RegExp(`open\\("${site}"`), site);
+  assert.match(check, /takePort\(0\)/);
+});

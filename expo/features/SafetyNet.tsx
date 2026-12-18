@@ -1,0 +1,154 @@
+/**
+ * U2.5 (S-079): the safety net. A screen that throws while it draws shows this fallback instead of a blank screen, with
+ * the Crisis chip first (crisis is never more than one tap away, D-74), storage recovery and "Try again". The root
+ * layout wraps its stack in one, and each tab's stack has its own, so a crash in one tab leaves the tab bar working.
+ *
+ * Why the ways out work: a net that caught an error has unmounted the navigator below it, and React Navigation clears
+ * an unmounted navigator's state. Crisis and storage recovery are then opened into a fresh stack that does not hold
+ * the failing screen, so it is not drawn again under them; when the path changes the net clears and the stack mounts
+ * with only the new screen. scripts/safety-net-check.js forces a render error on Today's home, the OR tab's home, a
+ * root-stack screen (opened by link and from a tab) and the tabs' layout, and checks that each way out lands on a screen
+ * that draws. When the tabs' layout itself fails (root net, tab path), the crisis list cannot draw, so Crisis opens the
+ * v1.0.0 crisis protocols on the root stack and storage recovery is drawn here. When the crisis list itself fails, the
+ * chip would open the same failing list (the path would not change, so the net would not clear), so Crisis opens the
+ * v1.0.0 protocols there too; the check script crashes /or/crisis to prove it.
+ *
+ * The fallback draws no Screen (Screen sets the native header through navigation.setOptions). The logic lives in
+ * features/safetyNetModel.ts so node tests can run it.
+ */
+import React, { type ErrorInfo, type PropsWithChildren } from "react";
+import { ScrollView } from "react-native";
+import { usePathname, useRouter, useSegments } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button, Heading, Txt, useTheme } from "../components/ui";
+import { space } from "../constants/theme";
+import { CrisisChip } from "./CrisisChip";
+import Recovery from "./Recovery";
+import {
+  CLEAR,
+  FALLBACK_TEXT,
+  FALLBACK_TITLE,
+  OPEN_RECOVERY,
+  RECOVERY,
+  ROOT_CRISIS,
+  ROOT_CRISIS_LABEL,
+  ROOT_CRISIS_TITLE,
+  TRY_AGAIN,
+  caughtState,
+  rootCrisisNeeded,
+  shouldReset,
+  showDetail,
+  tabLayerFailed,
+  type NetState,
+} from "./safetyNetModel";
+
+type BoundaryProps = PropsWithChildren<{
+  resetKey: string;
+  tabLayer: boolean;
+  rootCrisis: boolean;
+}>;
+
+class Boundary extends React.Component<BoundaryProps, NetState> {
+  state: NetState = CLEAR;
+
+  static getDerivedStateFromError(error: unknown): NetState {
+    return caughtState(error);
+  }
+
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    if (__DEV__) console.error("SafetyNet caught a render error", error, info.componentStack);
+  }
+
+  componentDidUpdate(previous: BoundaryProps) {
+    // A new route clears the fallback: opening Crisis or storage recovery from it, or any tab, draws the new screen.
+    if (shouldReset(previous.resetKey, this.props.resetKey, this.state)) this.setState(CLEAR);
+  }
+
+  retry = () => this.setState(CLEAR);
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <Fallback
+        message={this.state.message}
+        onRetry={this.retry}
+        tabLayer={this.props.tabLayer}
+        rootCrisis={this.props.rootCrisis}
+      />
+    );
+  }
+}
+
+function Fallback({
+  message,
+  onRetry,
+  tabLayer,
+  rootCrisis,
+}: {
+  message: string;
+  onRetry: () => void;
+  tabLayer: boolean;
+  rootCrisis: boolean;
+}) {
+  const t = useTheme();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const detail = showDetail(__DEV__, message);
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: t.bg }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        justifyContent: "center",
+        gap: space.md,
+        paddingTop: insets.top + space.lg,
+        paddingBottom: insets.bottom + space.lg,
+        paddingHorizontal: space.lg,
+      }}
+    >
+      {rootCrisis ? (
+        <Button
+          subtle
+          danger
+          title={ROOT_CRISIS_TITLE}
+          label={ROOT_CRISIS_LABEL}
+          hint="Opens the crisis protocols; each opens with one tap."
+          onPress={() => router.push(ROOT_CRISIS)}
+        />
+      ) : (
+        <CrisisChip />
+      )}
+      <Heading>{FALLBACK_TITLE}</Heading>
+      <Txt>{FALLBACK_TEXT}</Txt>
+      {detail ? (
+        <Txt muted size={13}>
+          {detail}
+        </Txt>
+      ) : null}
+      <Button title={TRY_AGAIN} onPress={onRetry} />
+      {tabLayer ? (
+        <Recovery />
+      ) : (
+        <Button title={OPEN_RECOVERY} subtle onPress={() => router.push(RECOVERY)} />
+      )}
+    </ScrollView>
+  );
+}
+
+/**
+ * Wraps a navigator; the current path is the reset key, so the net clears when the route changes. `root` marks the
+ * root layout's net, the only one that can catch a failure of the tab layer itself.
+ */
+export function SafetyNet({ children, root = false }: PropsWithChildren<{ root?: boolean }>) {
+  const pathname = usePathname();
+  const segments = useSegments();
+  return (
+    <Boundary
+      resetKey={pathname}
+      tabLayer={tabLayerFailed(root, segments[0])}
+      rootCrisis={rootCrisisNeeded(root, segments, pathname)}
+    >
+      {children}
+    </Boundary>
+  );
+}

@@ -14,6 +14,7 @@ import {
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
+import { crashProbe } from "../../../features/dev/crashProbe";
 import { CasePage } from "../../../features/case/CasePage";
 import { CASE_STATUS, caseSubtitle } from "../../../features/case/caseStatus";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
@@ -38,6 +39,8 @@ const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
  * (B-28), beside the tools in both views (Y-03a).
  */
 export default function OperatingRoom() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("or-home");
   const router = useRouter();
   const { data: p } = useStore(preferencesStore);
   const { data: events, error } = useStore(crisisStore);

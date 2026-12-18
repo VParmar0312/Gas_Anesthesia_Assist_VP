@@ -11,8 +11,6 @@
 import { feedbackInHeader, type FeedbackBuild } from "./feedback";
 
 export const flagDefaults = {
-  /** Packet 005: ask-to-finish logging (question sheet, then the confirmation card). */
-  askToFinish: false,
   /** 04 §2.3: the OR-dim scheme on the OR tab. */
   orDim: false,
   /** U1.8 tester switch (S-073): the classic (pre-native) shell, for comparing it with the native one. */

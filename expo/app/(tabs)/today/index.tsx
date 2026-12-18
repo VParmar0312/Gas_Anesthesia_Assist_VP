@@ -65,6 +65,7 @@ import { catalog } from "../../../content/catalog";
 import { entryRoute } from "../../../features/Discovery";
 import { DICTATION_ENABLED } from "../../../content/dictation";
 import { useCountLine, withCount } from "../../../features/log/useCountLine";
+import { crashProbe } from "../../../features/dev/crashProbe";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -501,6 +502,8 @@ function SearchBar() {
  * first screen.
  */
 export default function Home() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("today-home");
   const router = useRouter();
   // U1.4 (S-074): only what Today's cards and order depend on, so recording a recent page does not re-render Today.
   const p = {

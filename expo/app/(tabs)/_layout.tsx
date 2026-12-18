@@ -14,6 +14,7 @@ import {
   BookOpen,
 } from "../../components/ui/icons";
 import { useGlove, useTheme } from "../../components/ui";
+import { crashProbe } from "../../features/dev/crashProbe";
 
 /**
  * B-16: tabs in the order of a resident's day (ops/design/IA.md §2): Today, Plan, OR, Log, Library.
@@ -24,6 +25,8 @@ import { useGlove, useTheme } from "../../components/ui";
  * or off never swaps the tab bar under an open screen; the JavaScript bar resizes at once, the native one next launch.
  */
 export default function Layout() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("tabs-layout");
   const t = useTheme();
   const glove = useGlove();
   const classicShell = useClassicShell();

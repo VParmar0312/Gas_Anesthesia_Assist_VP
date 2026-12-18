@@ -60,10 +60,11 @@ test("S-073: any stored flags value leaves Preferences readable (no B-20 notice)
     assert.equal(valid({ ...base, flags }), true, JSON.stringify(flags));
 });
 
-test("S-073: classicShell exists and defaults to off; there are three flags", () => {
+test("S-073: classicShell exists and defaults to off; there are two flags (U2.5 removed askToFinish)", () => {
   assert.equal(flagDefaults.classicShell, false);
   assert.ok(flagNames.includes("classicShell"));
-  assert.equal(flagNames.length, 3);
+  assert.equal(flagNames.length, 2);
+  assert.deepEqual([...flagNames].sort(), ["classicShell", "orDim"]);
 });
 
 test("S-073: the catalogue draws the Flags section only behind flagSwitchesShown", () => {

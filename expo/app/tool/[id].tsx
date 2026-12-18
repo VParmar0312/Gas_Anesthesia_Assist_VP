@@ -5,8 +5,11 @@ import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
 import { Screen, Txt } from "../../components/ui";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
 import { ToolPanel } from "../../features/ToolPanel";
+import { crashProbe } from "../../features/dev/crashProbe";
 
 export default function Tool() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("tool");
   const params = useLocalSearchParams<{ id: string }>();
   const tool = toolDefinitions.find((t) => t.id === params.id);
   // W-06: a link from a case may carry its weight and height; only this tool's fields, in range, are taken.

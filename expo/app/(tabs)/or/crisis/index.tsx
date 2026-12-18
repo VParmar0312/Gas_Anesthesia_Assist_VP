@@ -2,6 +2,7 @@ import React from "react";
 import { Notice, Screen } from "../../../../components/ui";
 import { catalog, crisisEntries } from "../../../../content/catalog";
 import { EntryRow } from "../../../../features/Discovery";
+import { crashProbe } from "../../../../features/dev/crashProbe";
 
 /** S-009: the App Store crisis set (13 protocols with dose helpers) as one row in the crisis list. */
 const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
@@ -12,6 +13,8 @@ const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
  * here. No header Crisis button here: it would lead back to this list.
  */
 export default function CrisisList() {
+  // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+  crashProbe("or-crisis");
   return (
     <Screen
       title="Crisis scenarios"

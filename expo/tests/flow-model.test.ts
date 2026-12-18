@@ -90,9 +90,9 @@ test("packet 002: flags default to off and stored overrides are untrusted", () =
   for (const f of flagNames) assert.equal(flagDefaults[f], false, f);
   assert.deepEqual(resolveFlags(undefined), flagDefaults);
   assert.deepEqual(resolveFlags("x"), flagDefaults);
-  const r = resolveFlags({ askToFinish: true, orDim: "yes", unknown: true });
-  assert.equal(r.askToFinish, true);
-  assert.equal(r.orDim, false);
+  const r = resolveFlags({ orDim: true, classicShell: "yes", unknown: true });
+  assert.equal(r.orDim, true);
+  assert.equal(r.classicShell, false);
   assert.equal("unknown" in r, false);
 });
 

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
@@ -12,6 +12,15 @@ import { View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
+import * as SplashScreen from "expo-splash-screen";
+import { SafetyNet } from "../features/SafetyNet";
+import { preferencesStore, useStoreSelect } from "../services/data";
+import { holdSplash } from "../services/splash";
+
+// U2.5 (S-079): the native splash (dark in dark mode, app.json) stays up until preferences have loaded, so the first
+// frame is drawn in the resident's own appearance; the timer hides it if the read hangs (services/splash.ts).
+SplashScreen.preventAutoHideAsync().catch(() => {});
+const hideSplash = holdSplash(() => SplashScreen.hide());
 /**
  * U1.4 (S-074): the palette is worked out once here and handed down by context; kit components read it instead of each
  * subscribing to the preferences store. Layout itself calls useTheme, so it renders inside the provider.
@@ -43,6 +52,11 @@ function Layout() {
   usePendingBuilds();
   // K-34 (D-63): connected calendars are read again on open and every 6 hours while open, when due.
   useFeedRefresh();
+  // U2.5 (S-079): a failed read publishes loaded too (services/store.ts), so the splash never waits on an error.
+  const preferencesLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  useEffect(() => {
+    if (preferencesLoaded) hideSplash();
+  }, [preferencesLoaded]);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <ThemeProvider value={theme}>
@@ -52,7 +66,10 @@ function Layout() {
           accessibilityElementsHidden={covered}
           importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
         >
-          <MotionStack />
+          {/* U2.5 (S-079): a screen that throws shows the fallback (Crisis, recovery); the lock cover stays outside. */}
+          <SafetyNet root>
+            <MotionStack />
+          </SafetyNet>
         </View>
         <AppLockCover />
       </ThemeProvider>
