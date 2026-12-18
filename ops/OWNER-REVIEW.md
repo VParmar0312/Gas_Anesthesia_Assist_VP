@@ -2,7 +2,7 @@
 
 Every open question and decision for the owner in this repository. **Nothing here is shown in the product.** Each item
 says where it lives, what the choice is, and what happens if nothing is decided. When the owner answers, move the item
-to `ops/DECISIONS.md` (with the date and his words) and delete it here. Mirrored in `studio-hq/OWNER-QUEUE.md`.
+to `ops/DECISIONS.md` (with the date and his words) and delete it here. (studio-hq is retired, D-94; this file is the only copy.)
 
 Grouped by what the owner has to do. Newest first within each group. Answered on 29 Nov 2026 and moved to
 `ops/DECISIONS.md`: GAS2-01 (D-11), GAS2-02, GAS2-09, GAS2-10 (D-12, D-14), GAS2-03 and GAS2-04 (D-13), GAS2-06 (D-15),
@@ -17,6 +17,23 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 **Answered 15 Dec 2026 (run 139), moved to `ops/DECISIONS.md` D-66 to D-84:** GAS2-S041-1, GAS2-S008-1, GAS2-FB-1, GAS2-S020-1, GAS2-CAL-3, GAS2-AI-1, GAS2-DICT-1, GAS2-FILE-1, GAS2-PROD-1, GAS2-ZDR-1, GAS2-C31-1, GAS2-C14-1, GAS2-C08-1, GAS2-C08A-1, GAS2-C19-1, GAS2-C28-1, GAS2-CL-1, GAS2-ICON-3, GAS2-S004-2, GAS2-S005-1. Open: GAS2-34 (sign-in email: Supabase now requires custom SMTP to edit templates; see the SMTP item below), GAS2-S007-1 (clarification asked), D-31 (after V2 is complete, D-73).
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
+
+## UltraCode session 1 • 18 December 2026 UTC
+
+**GAS2-HQ-2: textbook Drive IDs are now in a public repository (urgent; S-103).** This repository is public on GitHub
+(`gh repo view`: visibility PUBLIC). D-94 (commit 4bbe3ba) moved the textbook index from the private studio-hq into it:
+`ops/knowledge/anesthesia/DRIVE-FILES.csv` (about 313 Google Drive file and folder IDs for the textbook PDFs, Morgan &
+Mikhail, Barash, Miller, Jaffe and others), the "Anesthesia Reference" folder link in `REFERENCE-INDEX.md` and one ID
+in `scripts/fetch.md`. If any of those files or folders is shared as "anyone with the link", anyone can now download the
+books; even if not, the library list is public. Removing the files now does not unpublish them: they stay in git
+history, and only you can approve a history rewrite (sessions never rewrite `main`). Choices: (a) make this repository
+private (GitHub → Settings → Danger Zone → Change visibility; first check that nothing public is served from it, such
+as GitHub Pages for `docs/privacy-policy.html`, which the App Store listing links); (b) keep it public, check in Drive
+that every textbook file and the folder are "Restricted" (not "anyone with the link"), and let a session move the IDs
+to a private place and leave a pointer here; (c) (b) plus a history rewrite you run or approve. Recommended: (b) now,
+because it closes the download risk in minutes whatever else you choose, then (a) or (c). Default if you say nothing:
+nothing changes in the repository, sessions add no more Drive IDs here, and the GAS2-HQ-1 step that deletes studio-hq
+waits (studio-hq still holds S-01 to S-05, GUIDE.md, drive-kb/ and find_source.py, which were not copied, S-104).
 
 ## Run 146 • Y-05b first batch (lap chole), 17 December 2026 UTC
 
