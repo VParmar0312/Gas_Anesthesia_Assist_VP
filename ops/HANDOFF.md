@@ -19,6 +19,37 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 2 (Claude Opus on the Mac, 18 Dec 2026 UTC, after the app stopped from about 10:30 to 17:03 UTC;
+the owner's "keep going until the plan is done").** Branch `claude/ultracode-s1`, main fast-forwarded after each gate
+and native check (D-33). Applied, each after a critic and an adversarial review: U2.4 motion and haptics (S-078),
+U2.1 case page split (S-076), U2.5 safety net (S-079, reopened for its dark cold-start recording), U1.6c text roles
+and Dynamic Type with default (a) of GAS2-U16-1 (S-110, S-120), U2.7b case page with delete and Undo (S-004, reopened
+for its own acceptance items), U2.6b Today (S-006 in progress: fold budget, owner items GAS2-S2-1 and GAS2-S2-2; S-106
+reopened for its simulator measure), S-114 kit coverage, S-117 header Crisis flash (simulator back-swipe check left),
+S-129 overnight-audit date format, and U2.2b Capture as a native sheet shipped with `NATIVE_SHEET` false (Y-11b; the
+Pro check passed the sheet, discard, crisis detour, build and app-switcher steps; the locked sheet, the SE keyboard and
+the race steps are left). **Not applied:** U2.3 colour meaning (S-077; rebuild U2.3b from
+`scratch/ultracode/s2/patch/u2-3.final.patch` with the two fixes in S-077: every non-caution drug fold slate with its
+own icon, the favourite star not amber) and U2.8 drug and library page (S-080 blocked; rebuild after U2.3b). Rebuilds
+after a failed review (U1.6c, U2.6b, U2.7b, U2.2b) are recorded for the owner as GAS2-S2-4. A stranger review and a
+completeness critic of b881235..f06da50 found record gaps (an owner-log claim ahead of the code, rows marked done with
+part of a close test unmeasured, a phone check describing the old delete question, findings never made rows, a stale
+baton); all fixed or recorded (0c14993; rows S-133 to S-140; phone items 393 and 397 to 400; GAS2-S2-5 to S2-8).
+1,735 -> 1,848 tests. The pause (checkpoint package, build A) is not reached: it comes after U2.3b and U2.8.
+**Simulator facts added:** the Gas SE uses Touch ID (`com.apple.BiometricKit_Sim.fingerTouch.match`), the Pro Face ID
+(`pearl.match`); a dev-client URL needs the app launched first (`simctl launch`) or `openurl` times out; a static
+`<Stack.Screen name="capture" options={{presentation:"formSheet"}}/>` child of MotionStack presents a native sheet
+(screenOptions by route name does not).
+
+**Lessons (UltraCode session 2).** (1) Run every browser script once per session, not only the gate list: U1.6c
+changed the date format and overnight-audit (not in the gate) failed on main for two hours (S-129). (2) A builder's
+close test written by the lead can be stricter than the program's; say which one a verdict is against, and do not
+widen it in a fix pass without a row. (3) The round workflow holds a unit back when its scout lists a file another
+unit lists; run units that only share separate hunks in separate workflow calls. (4) Write the owner log only from
+what is on HEAD: an item said "now amber" for a unit that had not been applied. (5) Contrast-audit writes PNGs into
+its working directory: run it from a scratch folder. (6) A blurred React Navigation screen still re-renders on a path
+change; anything reading `usePathname()` must check `navigation.isFocused()` (S-117, U2.6b).
+
 **UltraCode session 1 (Claude Opus on the Mac, 18 Dec 2026 UTC; program `ops/prompts/ULTRACODE-PROGRAM.md`, D-100).**
 Branch `claude/ultracode-s1`, main fast-forwarded at each boundary. Step 0: the owner's export-compliance flag
 (D-101), the program committed with pointers (HANDOFF §1, PLAN §5, ULTRACODE.md), `--port` on six browser scripts,
@@ -843,7 +874,7 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 
 ## 7. Open questions
 
-See [owner review](OWNER-REVIEW.md) and the session log `ops/audits/ultracode-s1-needs-owner.md`. **New in UltraCode session 1:** GAS2-HQ-2 (urgent: the repository is public and holds about 313 textbook Drive IDs since D-94; restrict the files in Drive first), GAS2-U16-1 (title caps at accessibility sizes; default a), GAS2-U18-1 (rebuild U1.8 next session; default yes), GAS2-S1-1 (three readings to confirm, low), and hold GAS2-HQ-1 step 2 (studio-hq still holds S-01 to S-05 and the textbook guide, S-104). GAS2-SMTP-1 is done (the Gmail sender was saved; C-32 waits on a code in a real inbox). New in run 146: GAS2-Y05B-1 (two long lap chole Watch for items; default leave them whole). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
+See [owner review](OWNER-REVIEW.md) and the session log `ops/audits/ultracode-s1-needs-owner.md`. **New in UltraCode session 2:** the "Asked at the pause" list and GAS2-S2-1 to GAS2-S2-8 (Today's Preferences entry, the first-screen budgets of Today and the case page, the colour of three warnings, rebuilding units after a failed review, the dose size, no large number on inhaled agents, Crisis from the native sheet); GAS2-U16-1 is built with its default (a). **New in UltraCode session 1:** GAS2-HQ-2 (urgent: the repository is public and holds about 313 textbook Drive IDs since D-94; restrict the files in Drive first), GAS2-U16-1 (title caps at accessibility sizes; default a), GAS2-U18-1 (rebuild U1.8 next session; default yes), GAS2-S1-1 (three readings to confirm, low), and hold GAS2-HQ-1 step 2 (studio-hq still holds S-01 to S-05 and the textbook guide, S-104). GAS2-SMTP-1 is done (the Gmail sender was saved; C-32 waits on a code in a real inbox). New in run 146: GAS2-Y05B-1 (two long lap chole Watch for items; default leave them whole). Open after 15 Dec: GAS2-SMTP-1 (custom SMTP so the sign-in email carries a
 code), GAS2-PROD-2 (set up gas-prod before any production build), the throwaway-account delete test on gas-dev,
 GAS_ALLOW_EVAL_TOKEN on gas-dev, the written ZDR confirmation (D-67), GAS2-S007-1 (explained in plain words), D-31 after
 V2 (D-73). GAS2-S004-1 keeps Full until the training-year mapping is confirmed. The owner runs the signed TestFlight

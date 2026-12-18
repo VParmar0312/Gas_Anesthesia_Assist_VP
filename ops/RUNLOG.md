@@ -6,6 +6,21 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 2 • 18 December 2026 UTC • Claude Opus on the Mac (program ops/prompts/ULTRACODE-PROGRAM.md)
+- Continued on `claude/ultracode-s1` from session 1's resumed round 5 (U1.8 rebuilt and switched on, b881235). The app
+  stopped from about 10:30 to 17:03 UTC; the owner said "continue" and then "keep going until the plan is done"; window
+  to about 22:30 UTC.
+- Applied (critic and review pass each): 1f24c10 U2.4; 98d7b56 U2.1; e6dc9cc gate, main; 3ab84c5 U2.5; 5b4c2bf U1.6c;
+  fb50c1d gate and native check, main; 1a3bfcb U2.7b; 36e871c S-114; 446685f U2.6b (CaseCard conflict resolved with the
+  builder's on-main patch); 0f840f3 S-129; 190b505 gate and native check, main; b5508d3 S-117; f73371f U2.2b
+  (NATIVE_SHEET false).
+- Not applied, rebuilt from their last patch with only the reviewer's fixes: U2.7 -> U2.7b, U1.6b -> U1.6c, U2.6 ->
+  U2.6b, U2.2 -> U2.2b, U2.3 (twice; U2.3b stopped at the window's end, S-077). U2.8 blocked (S-080).
+- Sheet spike 3fabfb0 (go; S-117 found). Stranger review and completeness critic of b881235..f06da50: records fixed in
+  0c14993 (S-079, S-004, S-106 reopened; S-133 to S-140; TESTFLIGHT-REVIEW 393 rewritten, 397 to 400; GAS2-S2-5 to
+  S2-8). OWNER-REVIEW c5fdc70: the asked-at-the-pause list and GAS2-S2-1 to S2-4.
+- Tests 1,735 -> 1,848. END checks in scratch/ultracode/s2/end (numbers in HANDOFF §3).
+
 ### UltraCode session 1 • 18 December 2026 UTC • Claude Opus on the Mac (program ops/prompts/ULTRACODE-PROGRAM.md)
 - Pickup from main 257700f on `claude/ultracode-s1`. START checks matched BATON (1,688 tests, e2e 17/17 after
   installing Chromium 1243, export, 17 journeys OK); test_testflight runs 9 tests (handoff said 8). No open `feedback`
