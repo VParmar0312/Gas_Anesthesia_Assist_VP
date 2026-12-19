@@ -112,6 +112,14 @@ keeps one Crisis chip on Today and no Crisis in Today's header. Choices: (a) mov
 accessibility sizes only; (b) at accessibility sizes put Crisis in Today's header instead of the chip (a narrow
 exception to D-74); (c) leave it (one scroll). Default (a).
 
+**GAS2-S2-14: Which dose a drug page makes the focal number (S-152; needs an attending).** Since U2.8 the first dose of
+the dose line is drawn as the large number. On three pages that emphasis needs a clinical look (no value changed):
+drug-8 Succinylcholine shows the v1 '1–1.5 mg/kg IV (RSI)' large, under a label line giving 0.3–1.1 mg/kg (average
+0.6); drug-11 Epinephrine shows the v1 'Bolus: 10–20 mcg IV' (not verified in the drug check) large, under the note
+that no universal push-dose value is shown; drug-4 Midazolam shows the 1 mg increment, not the 2.5 mg ceiling.
+Choices: (a) keep the first dose as the focal number everywhere; (b) a per-drug choice of which dose is drawn large,
+set by an attending; (c) no large number on drug-8 and drug-11 until an attending rules. Default (a).
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
