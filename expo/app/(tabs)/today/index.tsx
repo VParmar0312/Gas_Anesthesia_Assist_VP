@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Pressable } from "react-native";
+import { View, Pressable, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Search,
@@ -50,6 +50,7 @@ import {
 import { showWelcomeDemo } from "../../../content/welcomeDemo";
 import { Private, useLock } from "../../../features/AppLock";
 import { CrisisChip } from "../../../features/CrisisChip";
+import { crisisFirst, todayCrisisSlot } from "../../../content/crisisOrder";
 import {
   chooseUse,
   todayOrder,
@@ -194,14 +195,17 @@ function useTodayCases() {
 
 /**
  * S-006, U2.6: what is next. The capture bar, the next case as the hero (or one line pointing at the capture bar),
- * then the filing pill when a case is ready to file.
+ * then the filing pill when a case is ready to file. S-145 (GAS2-S2-13 (a)): at the accessibility text sizes the Crisis
+ * chip sits under the capture bar, before the hero, so it stays on the first screen; Home then draws no chip of its own.
  */
 function TodayNext() {
   const { loaded, logError, workLoaded, workError, view, card } =
     useTodayCases();
+  const { fontScale } = useWindowDimensions();
   return (
     <View style={{ gap: 12 }}>
       <CaptureBar />
+      {crisisFirst(fontScale) ? <TodayTools /> : null}
       {/* B-20d: a store that cannot be read is named by the storage notice above; never "no case". */}
       {!loaded || !workLoaded ? (
         <Skeleton widths={["100%", "70%"]} label="Loading your cases" />
@@ -506,6 +510,10 @@ export default function Home() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("today-home");
   const router = useRouter();
+  // S-145: at the accessibility text sizes the unlocked chip moves under the capture bar (TodayNext); while locked it
+  // keeps its row here, outside the lock (B-14). One chip either way (D-74, content/crisisOrder.ts).
+  const { fontScale } = useWindowDimensions();
+  const { locked } = useLock();
   // U1.4 (S-074): only what Today's cards and order depend on, so recording a recent page does not re-render Today.
   const p = {
     use: usePreference("use"),
@@ -551,7 +559,7 @@ export default function Home() {
       <Private fallback={null}>
         <RepeatLast />
       </Private>
-      <TodayTools />
+      {todayCrisisSlot(fontScale, locked) === "tools" ? <TodayTools /> : null}
       {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
       <WelcomeDemo />
       {storesLoaded && showUseQuestion(p, welcomeShowing) ? (

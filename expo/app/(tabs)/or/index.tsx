@@ -3,6 +3,7 @@ import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
 import { Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
 import React from "react";
+import { useWindowDimensions } from "react-native";
 import { Accordion, Button, Notice, Screen, Txt } from "../../../components/ui";
 import { catalog, crisisEntries } from "../../../content/catalog";
 import { logView } from "../../../content/onboarding";
@@ -14,6 +15,7 @@ import {
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
+import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { CasePage } from "../../../features/case/CasePage";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
@@ -49,6 +51,7 @@ export default function OperatingRoom() {
   const today = useLocalDay();
   // B-14: while locked the OR tab shows crisis-first, with no case details; protocols and tools stay open.
   const { locked } = useLock();
+  const { fontScale } = useWindowDimensions();
   const cc = currentCase(cases, today);
   // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
   const nativeShell = useNativeShellPossible();
@@ -142,13 +145,19 @@ export default function OperatingRoom() {
     </>
   );
 
-  if (current)
+  // S-145 (GAS2-S2-13 (a)): at the accessibility text sizes the Crisis chip comes first, under the title, and the
+  // subtitle follows it; below AX1 Screen draws the subtitle as before (the same <Txt muted> above the chip).
+  const early = crisisFirst(fontScale);
+
+  if (current) {
+    const meta = `${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current).split(" · ").slice(1).join(" · ")}`;
     return (
       <Screen
         title={current.draft.procedure ?? "Your case"}
-        subtitle={`${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current).split(" · ").slice(1).join(" · ")}`}
+        subtitle={early ? undefined : meta}
       >
         <CrisisChip />
+        {early ? <Txt muted>{meta}</Txt> : null}
         {activeEvents}
         {error && <Notice error>{error}</Notice>}
         {others.map((c) => (
@@ -176,15 +185,16 @@ export default function OperatingRoom() {
         {tools}
       </Screen>
     );
+  }
 
+  const meta =
+    "Crisis references first. Call for help. Use the locally adopted emergency pathway.";
   return (
-    <Screen
-      title="In the OR"
-      subtitle="Crisis references first. Call for help. Use the locally adopted emergency pathway."
-    >
+    <Screen title="In the OR" subtitle={early ? undefined : meta}>
       {/* Y-03a, D-74: the Crisis chip opens the tab, as in the case view, so the crisis list is one tap from the top on
           an iPhone SE; the glove switch moves down beside the tools. */}
       <CrisisChip />
+      {early ? <Txt muted>{meta}</Txt> : null}
       <Button
         title="Start a case (plan, checklist, log)"
         hint="Your case opens here: checklist, drugs, calculators, notes and logging."
