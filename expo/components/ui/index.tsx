@@ -29,7 +29,7 @@ import { BottomTabBarHeightContext } from "expo-router/tabs";
 import { ChevronLeft, MessageSquare, Settings } from "./icons";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
-import { headerCrisisOnRoot, headerPrefsOnRoot } from "../../content/routes";
+import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useTheme } from "./theme";
@@ -173,6 +173,16 @@ export function Screen({
     !headerPrefsOnRoot(openedOn) &&
     !(crisis && headerCrisisOnRoot(openedOn)) &&
     !feedbackInHeader({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile });
+  // S-160: no right item when the right-hand group (below) would be empty, as on a crisis protocol and the crisis list;
+  // iOS 26 draws a glass circle around any headerRight, even an empty one. From openedOn, so a blurred Today or OR never
+  // gains a right item from a pushed page's path (S-117); in front, openedOn is the path the group is drawn from.
+  const hasRight = headerRightShown({
+    back,
+    crisis,
+    hasActions: actions != null && actions !== false,
+    feedback: feedbackInHeader({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile }),
+    path: openedOn,
+  });
   // U1.8 (Y-11): the stack's own bar (native on iOS) carries Back, and Preferences or Crisis on the right, so the page
   // starts with its title. Swipe-back and the system Back stay on, except where onBack decides where Back goes.
   useLayoutEffect(() => {
@@ -209,12 +219,12 @@ export function Screen({
             </Pressable>
           )
         : undefined,
-      headerRight: () => <BarRight slot={slot} />,
+      headerRight: hasRight ? () => <BarRight slot={slot} /> : undefined,
       // U2.6: no empty bar (bare, above).
       ...(bare ? { headerShown: false } : null),
     };
     navigation.setOptions(options);
-  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent, bare]);
+  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent, bare, hasRight]);
   // The web tab title and the iOS long-press Back menu name the screen.
   useLayoutEffect(() => {
     navigation.setOptions({ title });

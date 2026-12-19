@@ -48,3 +48,24 @@ export function headerCrisisOnRoot(pathname: string): boolean {
 export function headerPrefsOnRoot(pathname: string): boolean {
   return !["/", "/today"].includes(pathname);
 }
+
+/**
+ * S-160: whether the kit's right-hand bar group has anything in it. The same four conditions the group renders: page
+ * actions on a back screen, Feedback (tester builds) and the Preferences gear on a root, and the header Crisis. When
+ * none holds (a crisis protocol, the crisis list) the bar gets no right item at all, so iOS 26 draws no empty glass
+ * circle there.
+ */
+export function headerRightShown(o: {
+  back: boolean;
+  crisis: boolean;
+  hasActions: boolean;
+  feedback: boolean;
+  path: string;
+}): boolean {
+  return (
+    (o.back && o.hasActions) ||
+    (!o.back && o.feedback) ||
+    (!o.back && headerPrefsOnRoot(o.path)) ||
+    (o.crisis && headerCrisisOnRoot(o.path))
+  );
+}
