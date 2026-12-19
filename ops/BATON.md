@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode program, Claude Opus on the Mac, session 2 (on the owner's "keep going until the plan is done") |
-| Updated | 2026-12-18 22:56 UTC (session 2, third sitting end) |
+| Held by | UltraCode program, Claude Opus on the Mac, session 2 (fourth sitting, on the owner's order: S-138, S-077 with S-133, S-080, then the checkpoint package and the pause) |
+| Updated | 2026-12-19 UTC (session 2, fourth sitting) |
 | Branch | claude/ultracode-s1 → main (fast-forward at each round boundary, D-33) |
 | Last pushed commit | third sitting end records (after 1454981); main fast-forwarded |
 | Last reviewed commit | f06da50 (session 2 stranger review of b881235..f06da50); f06da50..HEAD is U2.2b, S-117, NATIVE_SHEET on, S-136, S-116, S-128, S-139, S-124, S-134, S-135, S-125, each reviewed as a unit: the next stranger review starts at f06da50 |
 | Starting checks | 1,858 tests, exit 0; e2e 17/17; web and iOS export OK; 17 journeys OK; flow 27/27; a11y axe 0; surface budget 6 enforced, 0 enforced failures; contrast 0 failures; safety net 28/28; header-crisis-check OK; overnight-audit OK; gate logs in scratch/ultracode/s1/gate/s2-hour3; END logs of the second sitting in scratch/ultracode/s2/end |
-| Row in hand | None (third sitting ended at its hour) |
-| Next step | Program session 2, resume: (1) S-138 bar text cap on the native capture sheet (fix before build A) and its other items; (2) S-077 with S-133 as ONE colour unit from scratch/ultracode/s2/patch/u2-3b.patch; (3) rebuild U2.8 (S-080) after it; (4) S-078 perf on a quiet machine, S-079 cold-start on a release build; (5) the checkpoint package (program §7) and the pause (build A). Pushed: U2.1, U2.4, U2.5, U1.6c, U2.6b, U2.7b, S-114, S-117, S-129, U2.2b with NATIVE_SHEET on, S-136, S-116 (items 1, 2), S-128, S-139, S-124, S-134 (strip), S-135 (title), S-125. Blocked: U2.8 (S-080) |
-| Uncommitted intentions | None in the tree. Patches in scratch/ultracode/s2/patch: u2-3b.patch (S-077, not applied), u2-8.patch (U2.8, blocked) |
+| Row in hand | S-138 applied (one commit); U2.3c (S-077 with S-133) in its GAS2-S2-4 rebuild pass in scratch/ultracode/wt/u2-3c |
+| Next step | Program session 2, fourth sitting: (1) native check of S-138 item 7 on the Gas SE at the largest text; (2) apply U2.3c when its fresh review passes; gate; (3) rebuild U2.8 (S-080) on top; (4) checkpoint package and the pause. S-078 perf and S-079 cold start stay open after the pause |
+| Uncommitted intentions | None in the tree. Patches: scratch/ultracode/s2/patch/u2-3c.patch (S-077 with S-133, in review), u2-8.patch (U2.8, old; rebuilt from HEAD after U2.3c) |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

@@ -148,6 +148,30 @@ export function GuardedModal(props: React.ComponentProps<typeof Modal>) {
 }
 
 /**
+ * S-138 (4): the one frame both lock covers draw in: the page's background, centred, 20 pt in. The root cover fills
+ * the window over the navigator (`fill`); the sheet's cover fills the sheet. The unlock card and the two buttons stay
+ * written out in each cover (accepted, not shared): each cover's way out differs (the root navigates, the sheet lets
+ * its route go and dismisses), and the crisis tests read those buttons where they are (app-lock.test.ts,
+ * crisis-chip.test.ts), which a shared button component would hide from them.
+ */
+function CoverFrame({
+  fill = false,
+  children,
+}: React.PropsWithChildren<{ fill?: boolean }>) {
+  const t = useTheme();
+  return (
+    <View
+      style={[
+        fill ? StyleSheet.absoluteFill : { flex: 1 },
+        { backgroundColor: t.bg, justifyContent: "center", padding: 20 },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/**
  * U2.2 (Y-11b, B-14b): a native form sheet (iOS, NATIVE_SHEET) sits above AppLockCover, so it covers itself. In the
  * background it draws a blank page, so the app switcher shows nothing; while locked it draws the unlock card with the
  * crisis protocols and room tools, as AppLockCover does. It follows the lock itself, not the focused route: the page is
@@ -172,14 +196,7 @@ export function GuardedSheet({
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   if (show === "cover")
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: t.bg,
-          justifyContent: "center",
-          padding: 20,
-        }}
-      >
+      <CoverFrame>
         <UnlockCard />
         {/* S-041 (D-74): a protocol in 2 taps from the locked sheet. */}
         <Button
@@ -192,13 +209,12 @@ export function GuardedSheet({
           title="Tools in the room"
           onPress={() => leave("/(tabs)/or")}
         />
-      </View>
+      </CoverFrame>
     );
   return <>{children}</>;
 }
 
 export function AppLockCover() {
-  const t = useTheme();
   const router = useRouter();
   const { locked, hidden, ready } = useLock();
   const show = useScreenCover();
@@ -208,12 +224,7 @@ export function AppLockCover() {
   }, [ready, show, locked, hidden]);
   if (!show) return null;
   return (
-    <View
-      style={[
-        StyleSheet.absoluteFill,
-        { backgroundColor: t.bg, justifyContent: "center", padding: 20 },
-      ]}
-    >
+    <CoverFrame fill>
       {hidden ? null : (
         <>
           <UnlockCard />
@@ -231,7 +242,7 @@ export function AppLockCover() {
           />
         </>
       )}
-    </View>
+    </CoverFrame>
   );
 }
 

@@ -37,3 +37,23 @@ export function blockSheetDismiss({
 }): boolean {
   return nativeSheet && guard && !busy;
 }
+
+/**
+ * S-138 (5): whether the native sheet may be swiped down. Not while a save runs: blockSheetDismiss lets a running save
+ * replace the route, so the swipe itself is switched off instead (features/useSheetGesture.ts) and the save finishes.
+ * The drawn sheet never sets it.
+ */
+export function sheetGestureEnabled({
+  nativeSheet,
+  busy,
+}: {
+  nativeSheet: boolean;
+  busy: boolean;
+}): boolean {
+  return !(nativeSheet && busy);
+}
+
+/** S-138 (6): what VoiceOver, TalkBack or the web's live region says while a save runs; nothing otherwise. */
+export function savingAnnouncement(busy: boolean): "Saving…" | undefined {
+  return busy ? "Saving…" : undefined;
+}

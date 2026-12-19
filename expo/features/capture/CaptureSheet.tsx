@@ -389,7 +389,11 @@ export default function CaptureSheet() {
   const cancel = () => {
     if (starting.current && !added) return;
     if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/plan");
+    // S-138 (3): opened cold from a link (gas-anesthesia://capture), nothing is under it: close to the app's start
+    // (Today, or Plan for a planner), as the kit's Back does. Not a root `unstable_settings.anchor` of "(tabs)": on the
+    // web export that anchor put the tabs on the OR tab, not Today, under every cold-opened root route, and moved
+    // Back from /about to OR.
+    else router.replace("/");
   };
   // U2.2 (Y-11b): on iOS with NATIVE_SHEET this route is a native form sheet (app/_layout.tsx); the web keeps the
   // drawn sheet and the same page.

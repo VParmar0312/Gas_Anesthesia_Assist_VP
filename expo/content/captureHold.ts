@@ -37,19 +37,25 @@ export function draftToHold({ saving, ...draft }: DraftState): HeldCapture {
   return saving ? { into: draft.into, text: "" } : draft;
 }
 
-let held: HeldCapture | undefined;
+/**
+ * S-138 (1): one held draft per page (`into`), so holding a second case's draft never wipes the first one's. A Map in
+ * memory only, as before (GAS2-S2-8): never storage, gone when the app quits.
+ */
+const held = new Map<string, HeldCapture>();
 
-/** Keep the draft, or forget the held one when there is nothing worth keeping. */
+/** Keep the draft, or forget this page's held one when there is nothing worth keeping. Other pages' drafts stay. */
 export function holdCapture(draft: HeldCapture): void {
-  held = draft.text.trim() || draft.date ? { ...draft } : undefined;
+  if (draft.text.trim() || draft.date) held.set(draft.into, { ...draft });
+  else held.delete(draft.into);
 }
 
 /** The held draft for this page, if any. Reading does not use it up (render can run twice). */
 export function heldCapture(into: string): HeldCapture | undefined {
-  return held && held.into === into ? { ...held } : undefined;
+  const draft = held.get(into);
+  return draft ? { ...draft } : undefined;
 }
 
 /** The page has taken its draft back: forget it. A draft for another page stays held. */
 export function releaseCapture(into: string): void {
-  if (held?.into === into) held = undefined;
+  held.delete(into);
 }

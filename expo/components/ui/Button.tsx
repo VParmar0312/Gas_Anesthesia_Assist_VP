@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform, Pressable, Text } from "react-native";
+import { Platform, Pressable, Text, type TextProps } from "react-native";
 import { metrics, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useGlove, useTheme } from "./theme";
@@ -16,6 +16,7 @@ export function Button({
   expanded,
   fill = false,
   bar = false,
+  capText = false,
 }: {
   title: string;
   onPress: () => void;
@@ -37,9 +38,19 @@ export function Button({
    * minimum target (Apple HIG) with less padding, and glove mode does not grow it past the bar.
    */
   bar?: boolean;
+  /**
+   * S-138 (7): cap the text at the bar's scale (BAR_TEXT_MAX_SCALE) and offer the large content viewer, without the
+   * bar's 44 pt layout: the button keeps its 48 pt target and still grows to the glove target in glove mode (the
+   * native capture sheet's Crisis and Discard, which sit in a row that must not wrap).
+   */
+  capText?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
+  // S-138 (7): capText caps the text as the bar does, laid over the bar's own cap below, and touches nothing else.
+  const textCap: Pick<TextProps, "maxFontSizeMultiplier"> = capText
+    ? { maxFontSizeMultiplier: BAR_TEXT_MAX_SCALE }
+    : {};
   return (
     <Pressable
       accessibilityRole="button"
@@ -55,6 +66,9 @@ export function Button({
       delayLongPress={onLongPress ? 600 : undefined}
       // U1.8 fix (Y-11): the bar text is capped, so iOS shows it large on a long press with Larger Text on.
       {...(bar && Platform.OS === "ios"
+        ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title }
+        : {})}
+      {...(capText && Platform.OS === "ios"
         ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title }
         : {})}
       style={({ pressed }) => [
@@ -88,6 +102,7 @@ export function Button({
     >
       <Text
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
+        {...textCap}
         style={{
           color: subtle
             ? danger && !selected

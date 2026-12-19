@@ -2,9 +2,11 @@ import React, {
   createContext,
   type PropsWithChildren,
   useContext,
+  useEffect,
   useState,
 } from "react";
 import {
+  AccessibilityInfo,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -18,9 +20,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
+import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
 import { metrics, radius, space, typeScale } from "../constants/theme";
-import { blockSheetDismiss, editorLayout } from "../content/editorLayout";
+import {
+  blockSheetDismiss,
+  editorLayout,
+  savingAnnouncement,
+} from "../content/editorLayout";
 import { GuardedModal, GuardedSheet } from "./AppLock";
+import { useSheetGesture } from "./useSheetGesture";
 
 /**
  * U2.2 fix (Y-11b): how a page inside the editor opens another page. A page pushed from a presented native sheet opens
@@ -100,6 +108,15 @@ export function CaseEditorSheet({
       else setConfirm(true);
     },
   );
+  // S-138 (5): while a save runs the swipe down is not blocked above (the save replaces the route itself), so on the
+  // native sheet the gesture is switched off instead: the save finishes and opens its page.
+  useSheetGesture(nativeSheet, busy);
+  // S-138 (6): "Saving…" is spoken. iOS and Android announce it; the web has a polite live region (below).
+  const saving = savingAnnouncement(busy);
+  useEffect(() => {
+    if (saving && Platform.OS !== "web")
+      AccessibilityInfo.announceForAccessibility(saving);
+  }, [saving]);
   const { inset, resizable, pinActions, scrollHeader } = editorLayout(
     size.width,
     size.height,
@@ -112,6 +129,11 @@ export function CaseEditorSheet({
    * a presented sheet under that sheet (RNSScreenStack updateContainer), so a push would open the page behind it.
    * The owner holds its draft first (onLeave; content/captureHold.ts), then the guard is let go, so a dirty draft never
    * blocks crisis; dismissTo pops the sheet and opens the page. The next open of the sheet gives the draft back.
+   * S-138 (2), accepted as it is: dismissTo pops back to the tabs, so a case page under the sheet (Start a case opened
+   * to add to a case) is closed too; its draft stays held for that case (content/captureHold.ts). Dismissing only the
+   * sheet and then pushing the page would keep it, but U2.2 chose "crisis above nothing" on purpose, its tests pin
+   * dismissTo here and in GuardedSheet (app-lock.test.ts), and a push right after the dismiss has to be seen on a
+   * phone not to land under the closing sheet. Changing it is the lead's pinned-test procedure, not this unit.
    */
   const letGo = () => {
     onLeave?.();
@@ -145,10 +167,13 @@ export function CaseEditorSheet({
           </Txt>
         </View>
       )}
+      {/* S-138 (7): on the native sheet the bar is one row (Cancel and Crisis never stack at the largest text size);
+          its text is capped like the stack's bar (BAR_TEXT_MAX_SCALE), Cancel shrinks first, and Crisis and Discard
+          keep the kit's 48 pt target (the glove target in glove mode). The drawn sheet wraps as before. */}
       <View
         style={{
           flexDirection: "row",
-          flexWrap: "wrap",
+          flexWrap: nativeSheet ? "nowrap" : "wrap",
           alignItems: "center",
           justifyContent: "space-between",
           gap: space.xs,
@@ -166,12 +191,17 @@ export function CaseEditorSheet({
             style={({ pressed }) => ({
               minHeight: glove ? metrics.gloveTarget : 44,
               minWidth: 44,
+              // S-138 (7): in the one-row bar Cancel ("Keep editing") is the one that gives way and truncates, so
+              // Crisis (the kit Button's default flexShrink 0) always stays whole on screen.
+              flexShrink: 1,
               justifyContent: "center",
               paddingHorizontal: space.xs,
               opacity: busy ? 0.5 : pressed ? 0.6 : 1,
             })}
           >
             <Text
+              maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
+              numberOfLines={1}
               style={{
                 fontSize: typeScale.body.size,
                 lineHeight: typeScale.body.line,
@@ -191,6 +221,7 @@ export function CaseEditorSheet({
         )}
         {confirm ? (
           <Button
+            capText={nativeSheet}
             title="Discard"
             danger
             subtle
@@ -215,6 +246,7 @@ export function CaseEditorSheet({
           />
         ) : null}
         <Button
+          capText={nativeSheet}
           title="Crisis"
           danger
           onPress={() => {
@@ -427,6 +459,22 @@ export function CaseEditorSheet({
                 {!pinActions && footer}
               </ScrollView>
               {pinActions && footer}
+              {/* S-138 (6): the web's way to speak "Saving…": a polite live region, off screen, empty until a save. */}
+              {Platform.OS === "web" ? (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  aria-live="polite"
+                  style={{
+                    position: "absolute",
+                    left: -10000,
+                    width: 1,
+                    height: 1,
+                    overflow: "hidden",
+                  }}
+                >
+                  {saving ?? ""}
+                </Text>
+              ) : null}
             </View>
           </View>
         </KeyboardAvoidingView>
