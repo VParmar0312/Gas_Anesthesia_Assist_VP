@@ -91,6 +91,7 @@ import {
   type RowStaffChoice,
 } from "./boardStaff";
 import { DICTATION_ENABLED } from "../../content/dictation";
+import { whenTitle } from "../../utils/dayTitle";
 
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
@@ -580,7 +581,7 @@ export default function CaptureSheet() {
         </RowGroup>
       ) : null}
       {!into && options ? dictate : null}
-      {!into ? <Choice label="When" {...choice} /> : null}
+      {!into ? <Choice label="When" {...choice} display={whenTitle} /> : null}
 
       {shown && text.trim() && !into && !dictation ? (
         <Choice

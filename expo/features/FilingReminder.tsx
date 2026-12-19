@@ -14,6 +14,7 @@ import { AlertCircle, ChevronRight } from "../components/ui/icons";
 import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
+import { openFromRoot } from "../content/sheetOpener";
 import {
   acgmeCaseStore,
   preferencesStore,
@@ -143,7 +144,8 @@ export function useFilingReminder() {
         r?.notification.request.content.data,
         logView(preferencesStore.snapshot().data.role).acgme,
       );
-      if (to) router.push(to as never);
+      // S-158: past the native Start a case sheet when it is up (dismiss first), else a plain push.
+      if (to) openFromRoot(router as { push(href: string): void }, to);
     };
     void Notifications.getLastNotificationResponseAsync().then(
       open,

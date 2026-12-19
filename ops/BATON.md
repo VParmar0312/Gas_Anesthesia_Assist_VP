@@ -18,9 +18,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | the session 3 start commit (D-113, this baton) |
 | Last reviewed commit | 787a049: the session-end stranger reviews read every code commit in f06da50..787a049 (7ff7ecd, 2f0d98c, eda4e3d, 742d294, 1e4a446 and the third sitting's f73371f, 4b910c9, bf16c7e, 47f11fc, e54ada8, 0ba6e96, d92d201, 67d81bb; 787a049, a test only, checked both ways by the lead and not by a reviewer); findings are rows S-156 to S-160. The next stranger review starts at 787a049 |
 | Starting checks | 1,913 tests, exit 0; e2e 17/17; web and iOS export OK; journeys 17 OK; flow 27/27; a11y axe 0; surface budget 0 enforced failures; contrast standard and increased 0 failures; safety net 28/28; render-check 12/12; every browser script in HANDOFF §3 exit 0; quick-lines 66 kept whole, 427 clamped; perf (quiet) Today 566 ms; END logs scratch/ultracode/s2/end4; native matrix at the pause scratch/ultracode/s2/native/after-pause (compare.md) |
-| Row in hand | Round 0: S-145 applied (this commit); r0-hold (S-159, S-158, S-132) in review; S-160 next round |
+| Row in hand | Round 0: S-145 and r0-hold (S-159 done; S-158, S-132 wait for the simulator) applied; round 1 workflow running (S-160, U3.1 S-081, U3.3 S-005 with S-102) |
 | Next step | Program session 3, resume at round 0 (S-159 with S-158 and S-132; S-160; S-145), then round 1 (U3.1 S-081, U3.2 S-082, U3.3 S-005 with S-102). Pushed: none. Blocked: none |
-| Uncommitted intentions | scratch/ultracode/s3/patch/r0-hold.patch (built, not reviewed yet) |
+| Uncommitted intentions | None |
 | Owner items waiting | At the pause: build A and item 403; GAS2-S2-1 to GAS2-S2-14 (S2-14 needs an attending: which dose a drug page draws large, S-152); the asked-at-the-pause list. Earlier: GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

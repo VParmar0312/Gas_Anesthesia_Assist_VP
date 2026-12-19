@@ -14,6 +14,14 @@ export function dayTitle(day: string, withYear = false): string {
 }
 
 /**
+ * S-157 (5): a Start a case "When" option as it reads on screen. "Today" and "Tomorrow" stay words; a kept day
+ * (useServiceDay's pinned YYYY-MM-DD) reads as Today's title writes it ("Thu 17 Dec"), not as the raw date.
+ */
+export function whenTitle(option: string): string {
+  return option === "Today" || option === "Tomorrow" ? option : dayTitle(option);
+}
+
+/**
  * A moment written the way Today writes a day, then the time to the minute: "Fri 18 Dec, 3:29 PM" (rule 8: no numeric
  * date, no seconds). Read in the phone's own time zone. A string that is not a time comes back as given.
  */

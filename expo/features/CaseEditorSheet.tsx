@@ -3,6 +3,7 @@ import React, {
   type PropsWithChildren,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
@@ -27,6 +28,7 @@ import {
   editorLayout,
   savingAnnouncement,
 } from "../content/editorLayout";
+import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSheetGesture } from "./useSheetGesture";
@@ -157,6 +159,20 @@ export function CaseEditorSheet({
     letGo();
     router.dismissTo(href);
   };
+  // S-158 / S-132: while the native sheet is up, a notification tap or a deep link (content/sheetOpener.ts) leaves
+  // the same way: the draft is held, the route let go, then dismissTo. The ref keeps the newest leaveSheet; the drawn
+  // sheet registers nothing, so there such an open stays a plain push.
+  const leaveRef = useRef(leaveSheet);
+  useEffect(() => {
+    leaveRef.current = leaveSheet;
+  });
+  useEffect(
+    () =>
+      nativeSheet
+        ? registerSheetLeave((h) => leaveRef.current(h as Href))
+        : undefined,
+    [nativeSheet],
+  );
   const cancel = () => {
     if (busy) return;
     Keyboard.dismiss();

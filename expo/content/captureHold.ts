@@ -40,22 +40,47 @@ export function draftToHold({ saving, ...draft }: DraftState): HeldCapture {
 /**
  * S-138 (1): one held draft per page (`into`), so holding a second case's draft never wipes the first one's. A Map in
  * memory only, as before (GAS2-S2-8): never storage, gone when the app quits.
+ * S-159: each page's draft also keeps the time it was held (heldAt, same key), so a draft left behind by a crisis
+ * detour does not come back hours later or on another day (the S-136 pattern, features/caseMotion.ts
+ * JUST_CAPTURED_TTL_MS). The draft itself is kept and given back in its own shape, without the time.
  */
 const held = new Map<string, HeldCapture>();
+const heldAt = new Map<string, number>();
+
+/** S-159: how long a held draft lasts. A crisis detour and back sits well inside it; a later Start a case opens empty. */
+export const CAPTURE_HOLD_TTL_MS = 30 * 60_000;
+
+/** The local calendar day of a moment, for the same-day check (kept here: this file imports nothing). */
+const dayOf = (ms: number): string => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
 
 /** Keep the draft, or forget this page's held one when there is nothing worth keeping. Other pages' drafts stay. */
-export function holdCapture(draft: HeldCapture): void {
-  if (draft.text.trim() || draft.date) held.set(draft.into, { ...draft });
-  else held.delete(draft.into);
+export function holdCapture(draft: HeldCapture, now: number = Date.now()): void {
+  if (draft.text.trim() || draft.date) {
+    held.set(draft.into, { ...draft });
+    heldAt.set(draft.into, now);
+  } else releaseCapture(draft.into);
 }
 
-/** The held draft for this page, if any. Reading does not use it up (render can run twice). */
-export function heldCapture(into: string): HeldCapture | undefined {
+/**
+ * The held draft for this page, if any. Reading does not use it up (render can run twice). S-159: a draft held more
+ * than CAPTURE_HOLD_TTL_MS ago, or on another local day, has lapsed: the read drops it and finds nothing.
+ */
+export function heldCapture(into: string, now: number = Date.now()): HeldCapture | undefined {
   const draft = held.get(into);
-  return draft ? { ...draft } : undefined;
+  const at = heldAt.get(into);
+  if (!draft || at === undefined) return undefined;
+  if (now - at > CAPTURE_HOLD_TTL_MS || dayOf(at) !== dayOf(now)) {
+    releaseCapture(into);
+    return undefined;
+  }
+  return { ...draft };
 }
 
 /** The page has taken its draft back: forget it. A draft for another page stays held. */
 export function releaseCapture(into: string): void {
   held.delete(into);
+  heldAt.delete(into);
 }
