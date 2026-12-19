@@ -19,6 +19,24 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 2, fourth sitting (Claude Opus on the Mac, 18 Dec 2026 about 23:30 UTC to 19 Dec 2026, the owner's
+order: S-138, S-077 with S-133, S-080, then the checkpoint package and the pause).** Applied, each after a design
+critic and fresh adversarial reviews: S-138 (7ff7ecd, 2f0d98c: the native sheet's bar text capped, the note kept above
+the keyboard, three reviewed passes after the SE check found the field under the keyboard), U2.3c colour meaning with
+S-133 (eda4e3d: categories slate with icons, amber only for caution with its icon, red only for crisis; purple or rose
+outside meaning 19 -> 0, category tints 91 -> 0), U2.8c drug and library page (742d294, 1e4a446: one layout for all 68
+drug pages; every dose, maximum and caution open; the first dose drawn as a number in its line; a source line under each
+dose line, every pediatric line "Checked against:"; a native fix after the simulator showed the number clipped above
+the line). Checkpoint package: `ops/audits/shots/ultracode/index.md` (12 before and after pairs, sent to the owner),
+the native matrix at the pause on the Pro, the SE and the Pro Max in `scratch/ultracode/s2/native/after-pause`, the
+recording `scratch/ultracode/s2/recording/capture-assemble-tick-rail.mp4`. **The session stops at the pause:** build A
+and the ten-minute look are the owner's (`ops/TESTFLIGHT-REVIEW.md` item 403); session 3 starts after. Tests 1,858 ->
+1,913 (787a049 adds a check that fails on a nested `expo/node_modules/node_modules`). S-078 closed on a quiet-machine perf run
+(Today 566 ms against 592). Rows S-141 to S-160; owner items GAS2-S2-10 to S2-14; phone items 401 to 403. The pause
+matrix compare is `scratch/ultracode/s2/native/after-pause/compare.md` (new: S-160, an empty header button on the
+crisis page). Not verified, for the owner's phone: VoiceOver (397, 401, 402), Reduce Motion and increased contrast on
+native, haptic feel, the dark cold start (S-079, needs a release build).
+
 **UltraCode session 2, third sitting (Claude Fable on the Mac, 18 Dec 2026 22:01 to about 23:00 UTC, one hour on the
 owner's word).** Applied, each after review: `NATIVE_SHEET` on (4b910c9; the rest of the simulator close test passed
 on the Gas SE and the Pro: locked sheet shows no note and keeps Crisis one tap away, primary above the keyboard on the
@@ -415,7 +433,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-18 UTC, end of UltraCode session 2)
+## 3. Starting checks (expected 2026-12-19 UTC, UltraCode session 2 at the pause)
 
 **Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
 `npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
@@ -427,7 +445,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1858/1858 tests (UltraCode session 2, third sitting; 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1913/1913 tests (UltraCode session 2 at the pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -452,10 +470,11 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 node scripts/overnight-audit.js expo/dist        # exit 0 (S-129: expects "Fri 1 Jan" since U1.6c)
 node scripts/header-crisis-check.js expo/dist --port 0   # exit 0: a page pushed over /today or /or leaves 1 Crisis in the DOM, 0 visible on Back (S-117)
 node scripts/dynamic-type-check.js expo/dist --port 0 --route /log --text "Resident case log" --scale 3.571   # exit 0; also /appstore/calculators "Clinical calculators" and /library/drug-1 "Dosing context", at 1, 1.786, 3.571 (S-110)
-(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 28/28 since S-116 (20/20 at S-079)
+(cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 28/28 since S-116 (20/20 at S-079); 28/28 at the pause
+node scripts/render-check.js expo/dist --port 0 /today /plan /or /log /library /library/drug-1 /library/rx-ketorolac /library/setup-lap-chole /appstore/calculators /capture /or/crisis/mh /or/tools   # routes are required (none prints nothing); 12/12 with 0 page errors at the pause
 node scripts/contrast-audit.js expo/dist standard   # run from a scratch folder (it writes PNGs into its working directory); 0 failures standard and increased
-# perf-check (median of three, END s2): Today 575 ms first content (544 at session 1 end, 592 at the session 1 baseline; Metro was running), Log 0/300/1000 690/1008/777, Plan 644
-# quick-lines (END s2): 1135 Quick lines, 1130 measured, 0 over three visible lines, 444 drawn to three with More, 45 drug dose and caution lines kept whole
+# perf-check (median of three, quiet machine: Metro stopped, no simulator; scratch/ultracode/s2/end4/perf-quiet-*): Today 566 ms first content (592 at the session 1 baseline; S-078 closed), Log 0/300/1000 586/983/984, Plan 614. Run it with nothing else on the Mac: runs beside Metro or builders are not comparisons
+# quick-lines (END at the pause, scratch/ultracode/s2/end4): 0 over three visible lines, 427 drawn to three with More, 66 drug dose and caution lines kept whole, 0 drug-page lines with More (U2.8c; 3 blocks not found: two anticoag lines and drug-1's label sentence, drawn as rows)
 # style-inventory (END s2): fontSize 8 distinct, fontWeight 3 distinct
 cd ..
 export NODE_PATH="$PWD/expo/node_modules"   # Mac only: ten root scripts require("playwright") bare (program §4.2)
@@ -470,7 +489,7 @@ node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (slow): Quick
 node scripts/line-audit.js expo/dist <blocks.json> <out.json> setup-lap-chole   # Y-05b batch 1 (run 146): 25 of 25 measured, 0 page errors; checklist over three lines 2 (capnothorax, CO₂ embolism; listed)
 node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y-05b helper: lines per candidate wording at 393 px; agrees with line-audit.js on the run 146 calibration (3, 4, 4, 4)
 node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # UltraCode session 1 end: 772 / 1078 (rows S-070 to S-114 added)
+python3 scripts/ledger.py summary   # at the pause (19 Dec 2026): 792 / 1124 (rows up to S-160); UltraCode session 1 end: 772 / 1078
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 9 offline helper tests (was written as 8; 9 on the Mac in session 1)
 python3 scripts/pg-migration-check.py   # skipped in run 134 and on the Mac (UltraCode session 1): no PostgreSQL 16
@@ -524,6 +543,22 @@ and $100 for the watch agent per month (D-21); names before launch, never ask (D
   `scripts/ledger.py`.
 
 ## 6. Lessons learned
+
+- **UltraCode session 2, fourth sitting (19 Dec 2026):** a reviewer subagent ran `ln -s <repo>/expo/node_modules
+  <scratch>/expo/node_modules` where that path already was a link to the repository's `node_modules`, so `ln` made the
+  link inside it: `expo/node_modules/node_modules`. Unit tests stayed green (they do not bundle), but Metro and the web
+  export then bundled two copies of React: every web page failed with "Cannot read properties of null (reading
+  'useEffect')" (the gate's journeys stopped at the first tap, 0 OK) and the dev build showed "[runtime not ready]:
+  TypeError: property is not writable". Fix: remove the link, restart Metro with `--clear`. Guard: `npm run check`
+  fails while `expo/node_modules/node_modules` exists (`tests/node-modules-guard.test.ts`, 787a049); every brief that lets a subagent make a scratch copy
+  says "a NEW empty folder; never symlink or write into the repository or its node_modules".
+- **Same sitting:** a static view inside a line of text (`<View>` inside `<Text>`) is laid out on iOS as an
+  attachment: it rode above the line and clipped the number's top, while the web export drew it cleanly. Anything drawn
+  inline in a sentence is a nested `<Text>` run. Only the native check catches this; run it on every unit that draws
+  inside text.
+- **Same sitting:** D-86 needed five fresh review rounds because each round's reviewer mutation-tested the source-line
+  code and found the next unpinned line. Pin every rendered source line word for word (data tests over all 68 pages)
+  from the start, and mutation-test it before asking for review.
 
 - **Run 146 (Y-05b):** four things pin checklist text and must move together with a Corrections row:
   `tests/content-hash.test.ts` (checklists), `tests/curated-labels.test.ts` (sha of every curated item),

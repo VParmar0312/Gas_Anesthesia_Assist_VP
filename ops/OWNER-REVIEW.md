@@ -20,9 +20,11 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## UltraCode session 2 • 18 December 2026 UTC
 
-Session 2 did not reach the pause: U2.2 (Capture as a native sheet), U2.3 (colour meaning) and U2.8 (drug and library
-page) are still being rebuilt after review. The pause (build A and the ten-minute phone look) comes after them. The
-running log is `ops/audits/ultracode-s1-needs-owner.md`.
+Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),
+colour means one thing (U2.3c), and all 68 drug pages share one layout (U2.8c). The before and after gallery is
+`ops/audits/shots/ultracode/index.md`. Next is yours: build A and the ten-minute phone look, step by step in
+`ops/TESTFLIGHT-REVIEW.md` item 403. Session 3 starts after that. The running log is
+`ops/audits/ultracode-s1-needs-owner.md`.
 
 **Asked at the pause (program §2; answer any time; each default holds until you say otherwise).**
 - Native modules: `expo-keep-awake` declared (already in the binary; used on crisis and in-room pages): default yes.
@@ -84,7 +86,7 @@ Default (a); the native sheet stays off until its simulator check.
 **GAS2-S2-9: the edge of Today's "ready to file" strip in light mode (S-134).** The strip is now an amber fill with no
 border (the design rule: a border or a fill, never both). In light mode it separates from the page by colour only
 (warm cream on cool grey, 1.01:1 in brightness), also in Increase Contrast; its icon, bold title and chevron are above
-7:1. Choices: (a) as built; (b) a deeper amber fill in Increase Contrast only. Default (a).
+7:1. Choices: (a) as built; (b) a deeper amber fill in Increase Contrast only. Default (a). Related: S-141 (4) asks whether the strip should be amber at all (it is not a hazard); a choice (c) is to make it slate or teal.
 
 **GAS2-S2-10: the v1 airway summary against STOP-BANG (S-142; D-12, may need an attending).** On the v1 Airway screen
 the summary card reads "Airway: LOW RISK" while STOP-BANG shows 5 of 8, "High Risk OSA" (found by a design critic,
@@ -104,13 +106,13 @@ default keep as a severity scale.
 scroll area and 16 pt below the sheet's top, so it never scrolls away and the grabber never covers a button; at the
 largest text it takes about 75 pt. Closing Capture after Crisis from a case page lands on OR, not the case page; the
 note stays held. Choices: (a) as built; (b) a later unit keeps the case page under the sheet (needs a pinned crisis
-test changed through the table procedure). Default (a).
+test changed through the table procedure). Default (a). Also found at the pause (S-156): at the largest text with the keyboard up, the Capture primary is under the keyboard on the Pro.
 
 **GAS2-S2-13: Crisis on Today at the largest text size (S-145; D-74).** On the small iPhone at the largest Larger Text
 size, Today's one Crisis chip is below the first screen (the date, the capture bar and the next case fill it). D-74
 keeps one Crisis chip on Today and no Crisis in Today's header. Choices: (a) move the chip above the next-case card at
 accessibility sizes only; (b) at accessibility sizes put Crisis in Today's header instead of the chip (a narrow
-exception to D-74); (c) leave it (one scroll). Default (a).
+exception to D-74); (c) leave it (one scroll). Default (a). At the pause the iPhone 17 Pro at the largest text shows the same (gallery image today_light_largest_after.png), so it is not only the small phone.
 
 **GAS2-S2-14: Which dose a drug page makes the focal number (S-152; needs an attending).** Since U2.8 the first dose of
 the dose line is drawn as the large number. On three pages that emphasis needs a clinical look (no value changed):

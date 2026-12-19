@@ -6,6 +6,17 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 2, fourth sitting • 18 Dec 2026 23:30 UTC to 19 Dec 2026 • Claude Opus on the Mac
+- On the owner's order: S-138, colour as one unit (S-077 with S-133), U2.8 rebuild (S-080), then the checkpoint package
+  and the pause. START: 1,858 tests, no open feedback issues.
+- 7ff7ecd and 2f0d98c S-138; eda4e3d U2.3c; 742d294 and 1e4a446 U2.8c; gates h4, h5b, h5d; native checks h4, h5b, h5c;
+  main fast-forwarded at each gate. 422d884 the checkpoint gallery.
+- Not applied as built: U2.8c's first patch (D-86 source lines; five review rounds), the inline number on iOS (fixed in
+  1e4a446). Gate h5 failed on an environment fault (a stray `expo/node_modules/node_modules` link; lesson in HANDOFF §6).
+- Tests 1,858 -> 1,913. END checks scratch/ultracode/s2/end4 (all exit 0; perf on a quiet machine closes S-078); stranger
+  reviews of f06da50..787a049 (rows S-156 to S-160); native matrix on three devices compared with session 1. Paused for
+  the owner, then session 3.
+
 ### UltraCode session 2, third sitting • 18 December 2026 22:01 to 23:00 UTC • Claude Fable on the Mac
 - One hour on the owner's word. START: 1,848 tests on e711ef5, no open feedback issues.
 - 43f0e14 S-117 and S-106 simulator checks, scripts/native-check.sh (S-140); 4b910c9 NATIVE_SHEET on (Y-11b);
