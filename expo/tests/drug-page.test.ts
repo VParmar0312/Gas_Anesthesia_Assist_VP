@@ -327,8 +327,11 @@ test("U2.8c (04 §2.4): numbers in a body take the numeral role in the text colo
   assert.match(chip, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}>\{after\}<\/Text>/);
   assert.match(
     chip,
-    /if \(!onPress\) return \( <View testID=\{testID\} accessibilityRole="text" accessibilityLabel=\{label\} style=\{\{ alignSelf: "flex-start" \}\}> \{text\} <\/View> \);/,
+    /if \(!onPress\) return \( <Text testID=\{testID\} accessibilityLabel=\{label\} style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}> \{runs\} <\/Text> \);/,
   );
+  // Round h5b native critic: a static chip is a Text run, never a View (iOS draws a View inside a line of text as an
+  // attachment off the baseline, clipping the number's top). NumberChip imports no View at all.
+  assert.doesNotMatch(chip, /<View\b|\bView\b.*from "react-native"/);
   const pressable = chip.indexOf("<Pressable");
   assert.ok(pressable > chip.indexOf("if (!onPress) return"), "the box is drawn after the static branch returns");
   assert.match(

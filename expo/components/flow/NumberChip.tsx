@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
 import { useTheme } from "../ui";
 import { textRoles } from "../../constants/theme";
 import { unbreakable } from "../../utils/highlight";
@@ -52,8 +52,11 @@ export function NumberChip({
   // U2.8c: one line of text, its parts apart by a no-break space, so the chip reads as the words it was cut from
   // ("0.3 mcg/kg IV") when it sits inside a dose line, its parts share one baseline, and the number never breaks at
   // its dash (unbreakable) nor splits from its unit, route or basis, at any text size.
-  const text = (
-    <Text style={{ ...textRoles.body, color: t.muted }}>
+  // U2.8c native fix (round h5b native critic): a static chip IS this Text, never a View around it. Inside a dose line
+  // (DoseLine, Highlighted) it is then a run of the line's own text and shares its baseline; iOS lays a View inside a
+  // Text out as an attachment, which rode above the line and clipped the number's top ("10–20", "1000").
+  const runs = (
+    <>
       {field ? (
         <>
           <Text style={{ ...textRoles.body, color: t.muted }}>{field}</Text>
@@ -73,14 +76,15 @@ export function NumberChip({
           <Text style={{ ...textRoles.secondary, color: t.muted }}>{basis}</Text>
         </>
       ) : null}
-    </Text>
+    </>
   );
   if (!onPress)
     return (
-      <View testID={testID} accessibilityRole="text" accessibilityLabel={label} style={{ alignSelf: "flex-start" }}>
-        {text}
-      </View>
+      <Text testID={testID} accessibilityLabel={label} style={{ ...textRoles.body, color: t.muted }}>
+        {runs}
+      </Text>
     );
+  const text = <Text style={{ ...textRoles.body, color: t.muted }}>{runs}</Text>;
   return (
     <Pressable
       testID={testID}
