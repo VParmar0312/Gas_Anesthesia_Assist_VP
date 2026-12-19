@@ -93,7 +93,7 @@ function SettingsForm() {
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
           About); no setting removed. */}
-      <Accordion title="You: role, use, reminders, notes, account" tone="green">
+      <Accordion title="You: role, use, reminders, notes, account" tone="slate">
         <Choice
           label="Home workspace"
           display={sentence}
@@ -190,7 +190,7 @@ function SettingsForm() {
           </>
         ) : null}
       </Accordion>
-      <Accordion title="Appearance: theme, contrast, glove mode, haptics">
+      <Accordion title="Appearance: theme, contrast, glove mode, haptics" tone="slate">
         <Choice
           label="Appearance"
           display={sentence}
@@ -247,7 +247,7 @@ function SettingsForm() {
       </Accordion>
       <Accordion
         title="Privacy & suggestions: app lock, AI, what leaves the phone"
-        tone="purple"
+        tone="slate"
       >
         <AppLockSettings />
         <AiConsent />
@@ -269,9 +269,9 @@ function SettingsForm() {
           keeps none of that text. Offline references are bundled.
         </Txt>
       </Accordion>
-      <Accordion title="Data: export, backup, import, recovery" tone="amber">
+      <Accordion title="Data: export, backup, import, recovery" tone="slate">
         <Heading>Export & recovery</Heading>
-        <Notice>
+        <Notice caution>
           Exports may contain sensitive information entered by the user. Review
           before sharing. Native export uses the system share sheet; choose a
           trusted destination.
@@ -488,7 +488,7 @@ function SettingsForm() {
       </Accordion>
       <Accordion
         title="Feedback: what you saw, with the build filled in"
-        tone="blue"
+        tone="slate"
         defaultOpen={feedback === "1"}
       >
         <Feedback from={from} />

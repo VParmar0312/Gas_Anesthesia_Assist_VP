@@ -70,7 +70,7 @@ export default function WeeklyReviewScreen() {
       back
     >
       <StoreHealth />
-      <Card tone="green">
+      <Card>
         <Heading>{`${r.logged} logged this week`}</Heading>
         <Txt muted>
           {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}

@@ -13,6 +13,7 @@ import {
   CitationPanel,
 } from "../../../components/ui";
 import { useRouter } from "expo-router";
+import { View } from "react-native";
 import {
   checklistStore,
   freshSession,
@@ -23,7 +24,7 @@ import {
   preparationItems,
   checklistProgress,
 } from "../../../content/preparation";
-import { Panel, Progress } from "../../../components/ui/clinical";
+import { Panel, PanelRows, Progress, type SymbolName } from "../../../components/ui/clinical";
 import {
   caseTypeRooms,
   caseTypeItems,
@@ -37,6 +38,14 @@ import {
   resetCaseCheckout,
   type CheckoutMode,
 } from "../../../content/machineCheckout";
+import { stampTitle } from "../../../utils/dayTitle";
+// U2.3c (S-133, D-60): the room's panels are all slate, so each is told apart by its own icon, not by colour.
+const groupIcon: Record<string, SymbolName> = {
+  "Machine & monitoring": "activity",
+  "Suction & airway": "airway",
+  "Access & medications": "pill",
+  "Special equipment & rescue": "layers",
+};
 const GENERAL = "General only";
 const items = preparationItems.map((i) => [i.id, i.label]);
 export default function Preparation() {
@@ -82,7 +91,7 @@ export default function Preparation() {
     >
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       <Card>
-        <Txt bold>Session started {new Date(s.startedAt).toLocaleString()}</Txt>
+        <Txt bold>Session started {stampTitle(s.startedAt)}</Txt>
         <Txt>
           {s.checked.filter((id) => all.some(([key]) => key === id)).length} /{" "}
           {all.length} items checked
@@ -93,7 +102,7 @@ export default function Preparation() {
         </Txt>
       </Card>
       {stale && (
-        <Notice>
+        <Notice caution>
           Previous-day session. Start a new session before using this checklist
           for current preparation.
         </Notice>
@@ -116,21 +125,24 @@ export default function Preparation() {
             key={group}
             title={group}
             tone={groupItems[0].tone}
-            icon="check"
+            icon={groupIcon[group] ?? "book"}
           >
-            {groupItems.map(({ id, label }) => (
-              <Check
-                key={id}
-                label={label}
-                checked={s.checked.includes(id)}
-                disabled={!loaded || stale || !!error}
-                onPress={() => toggle(id)}
-              />
-            ))}
+            <PanelRows>
+              {groupItems.map(({ id, label }) => (
+                <Check
+                  key={id}
+                  flat
+                  label={label}
+                  checked={s.checked.includes(id)}
+                  disabled={!loaded || stale || !!error}
+                  onPress={() => toggle(id)}
+                />
+              ))}
+            </PanelRows>
           </Panel>
         );
       })}
-      <Panel title="Anesthesia machine checkout" tone="teal" icon="check">
+      <Panel title="Anesthesia machine checkout" tone="slate" icon="check">
         <Txt muted>
           The 2008 ASA checkout list. Your machine&apos;s manual and your
           department&apos;s checklist come first; many machines run some of
@@ -184,19 +196,22 @@ export default function Preparation() {
             )}
           </>
         )}
-        {checkout.map((i) => (
-          <React.Fragment key={i.id}>
-            <Check
-              label={i.task}
-              checked={s.checked.includes(i.id)}
-              disabled={!loaded || stale || !!error}
-              onPress={() => toggle(i.id)}
-            />
-            <Txt muted>
-              {i.how} ({i.who})
-            </Txt>
-          </React.Fragment>
-        ))}
+        <PanelRows>
+          {checkout.map((i) => (
+            <View key={i.id} style={{ paddingBottom: 8 }}>
+              <Check
+                flat
+                label={i.task}
+                checked={s.checked.includes(i.id)}
+                disabled={!loaded || stale || !!error}
+                onPress={() => toggle(i.id)}
+              />
+              <Txt muted>
+                {i.how} ({i.who})
+              </Txt>
+            </View>
+          ))}
+        </PanelRows>
         <CitationPanel ids={CHECKOUT_SOURCES} />
       </Panel>
       <Choice
@@ -206,21 +221,24 @@ export default function Preparation() {
         onChange={setTypeLabel}
       />
       {room && (
-        <Panel title={`${room.label} room`} tone="blue" icon="check">
+        <Panel title={`${room.label} room`} tone="slate" icon="list">
           {roomGroups.map((group) => {
             const groupItems = typeItems.filter((i) => i.group === group);
             return groupItems.length ? (
               <React.Fragment key={group}>
                 <Txt bold>{group}</Txt>
-                {groupItems.map(({ id, label }) => (
-                  <Check
-                    key={id}
-                    label={label}
-                    checked={s.checked.includes(id)}
-                    disabled={!loaded || stale || !!error}
-                    onPress={() => toggle(id)}
-                  />
-                ))}
+                <PanelRows>
+                  {groupItems.map(({ id, label }) => (
+                    <Check
+                      key={id}
+                      flat
+                      label={label}
+                      checked={s.checked.includes(id)}
+                      disabled={!loaded || stale || !!error}
+                      onPress={() => toggle(id)}
+                    />
+                  ))}
+                </PanelRows>
               </React.Fragment>
             ) : null;
           })}
@@ -244,16 +262,19 @@ export default function Preparation() {
         </Panel>
       )}
       {!!s.custom.length && (
-        <Panel title="Your local checks" tone="green" icon="check">
-          {s.custom.map((label, i) => (
-            <Check
-              key={i}
-              label={label}
-              checked={s.checked.includes(`custom-${i}`)}
-              disabled={!loaded || stale || !!error}
-              onPress={() => toggle(`custom-${i}`)}
-            />
-          ))}
+        <Panel title="Your local checks" tone="slate" icon="person">
+          <PanelRows>
+            {s.custom.map((label, i) => (
+              <Check
+                key={i}
+                flat
+                label={label}
+                checked={s.checked.includes(`custom-${i}`)}
+                disabled={!loaded || stale || !!error}
+                onPress={() => toggle(`custom-${i}`)}
+              />
+            ))}
+          </PanelRows>
         </Panel>
       )}
       <Heading>Local preparation notes</Heading>
@@ -284,7 +305,7 @@ export default function Preparation() {
           action={async () => setReset(true)}
         />
       ) : (
-        <Notice>
+        <Notice caution>
           <Txt>
             Clear all checkmarks and start a new session? Custom checklist items
             will be kept.

@@ -113,7 +113,7 @@ function InboxCard({
       </Txt>
       <Txt>“{item.clean}”</Txt>
       {!!item.removed && (
-        <Notice>Removed before saving: {item.removed}.</Notice>
+        <Notice caution>Removed before saving: {item.removed}.</Notice>
       )}
       <TechniqueChips value={anesthesia} onChange={setAnesthesia} />
       <Choice
@@ -195,7 +195,7 @@ export default function SiriInbox() {
     <Panel
       title={`${data.length} ${data.length === 1 ? "case" : "cases"} from Siri`}
       subtitle="Check each one and tap Yes to log it. Filing to ACGME stays Submit in Gas."
-      tone="green"
+      tone="slate"
       icon="progress"
     >
       {said ? <Notice appear>{said}</Notice> : null}

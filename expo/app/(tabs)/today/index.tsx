@@ -434,7 +434,7 @@ function UseQuestion() {
   const choose = (use: UseMode) =>
     void preferencesStore.update((v) => chooseUse(v, use));
   return (
-    <Card tone="blue">
+    <Card>
       {/* Z-02e: Skip sits beside the question, so at 375×667 every choice and Skip clear the tab bar. */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>

@@ -10,49 +10,49 @@ export const preparationItems: {
     label:
       "Machine checkout completed according to manufacturer and local requirements",
     group: "Machine & monitoring",
-    tone: "teal",
+    tone: "slate",
   },
   {
     id: "monitors",
     label: "Monitoring equipment checked and appropriate to the case",
     group: "Machine & monitoring",
-    tone: "teal",
+    tone: "slate",
   },
   {
     id: "suction",
     label: "Suction tested and immediately available",
     group: "Suction & airway",
-    tone: "blue",
+    tone: "slate",
   },
   {
     id: "airway",
     label: "Primary and backup airway equipment confirmed",
     group: "Suction & airway",
-    tone: "blue",
+    tone: "slate",
   },
   {
     id: "iv",
     label: "IV access, fluid plan and delivery equipment confirmed",
     group: "Access & medications",
-    tone: "purple",
+    tone: "slate",
   },
   {
     id: "drugs",
     label: "Required drugs, concentrations and labels independently checked",
     group: "Access & medications",
-    tone: "purple",
+    tone: "slate",
   },
   {
     id: "special",
     label: "Positioning, special equipment and case-specific needs discussed",
     group: "Special equipment & rescue",
-    tone: "amber",
+    tone: "slate",
   },
   {
     id: "emergency",
     label: "Emergency medications and rescue resources located and checked",
     group: "Special equipment & rescue",
-    tone: "amber",
+    tone: "slate",
   },
 ];
 export function checklistProgress(

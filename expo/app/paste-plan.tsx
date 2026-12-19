@@ -63,6 +63,9 @@ import { buildInBackground } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
 import { DICTATION_ENABLED } from "../content/dictation";
 
+/** U2.3c (D-60): a plan that still needs details is a caution (amber, with its icon); "Added ..." is slate. */
+const STILL_NEEDED = "Still needed: ";
+
 const setupName = (id: string) =>
   (caseSetups.find((x) => x.id === id)?.title ?? id).replace(
     /: case setup$/,
@@ -172,7 +175,7 @@ function DetailedPlan() {
       ? { planned: plannedForLog(parsed!, answers, ctx, day, taken) }
       : plannedFromPlan(parsed!, answers, ctx, day, taken);
     if ("problems" in r) {
-      setAdded(`Still needed: ${r.problems.join(", ")}`);
+      setAdded(`${STILL_NEEDED}${r.problems.join(", ")}`);
       return;
     }
     const id = `case-${Date.now()}`;
@@ -240,7 +243,7 @@ function DetailedPlan() {
       {out && (
         <>
           <Heading>What Gas read</Heading>
-          <Card tone="blue">
+          <Card>
             {rows
               .filter(([, v]) => v)
               .map(([label, value, evidence]) => (
@@ -256,7 +259,7 @@ function DetailedPlan() {
                 {`Fills only what “${target.draft.procedure ?? "the case"}” does not have yet; you can undo it on the case.`}
               </Txt>
               {added ? (
-                <Notice>{added}</Notice>
+                <Notice caution={added.startsWith(STILL_NEEDED)}>{added}</Notice>
               ) : (
                 <AsyncButton
                   title="Add to this case"
@@ -385,7 +388,7 @@ function DetailedPlan() {
             </>
           )}
           {target ? null : added ? (
-            <Notice>{added}</Notice>
+            <Notice caution={added.startsWith(STILL_NEEDED)}>{added}</Notice>
           ) : (
             <AsyncButton
               title="Add to tonight's board"
@@ -401,7 +404,7 @@ function DetailedPlan() {
                   ]),
                 );
                 if ("problems" in r) {
-                  setAdded(`Still needed: ${r.problems.join(", ")}`);
+                  setAdded(`${STILL_NEEDED}${r.problems.join(", ")}`);
                   return;
                 }
                 await boardStore.update((v) => [...v, r.planned]);

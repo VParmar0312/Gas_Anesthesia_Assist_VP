@@ -23,6 +23,7 @@ import {
   Screen,
   Txt,
 } from "../../components/ui";
+import { SymbolGlyph } from "../../components/ui/clinical";
 import {
   acgmeCaseStore,
   acgmeSiteStore,
@@ -100,6 +101,9 @@ import AcgmeTab, {
   webViewAvailable,
 } from "../../features/filing/AcgmeTab";
 import { StoreHealth } from "../../features/StoreHealth";
+
+/** U2.3c (D-60): a Submit all report that stopped is a caution (amber, with its icon); "finished" is slate. */
+const STOPPED = "Submit all stopped";
 
 /** How long the Filed card shows before the next ready case opens. */
 const NEXT_CASE_DELAY_MS = 1200;
@@ -265,8 +269,8 @@ function FilingSession({
     return (
       <Screen title="Review before filing" back>
         {stall("reconcile")}
-        {report ? <Notice>{report}</Notice> : null}
-        <Notice>
+        {report ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
+        <Notice caution>
           Open To confirm in Log and check this case before filing.
         </Notice>
         <Button title="Open Log" onPress={() => router.replace("/log")} />
@@ -284,8 +288,8 @@ function FilingSession({
       return (
         <Screen title="Review before filing" back>
           {stall("preparation")}
-          {report ? <Notice>{report}</Notice> : null}
-          <Notice>
+          {report ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
+          <Notice caution>
             Confirm the unanswered details in your preparation first.
           </Notice>
           <Button
@@ -598,7 +602,7 @@ function FilingSession({
           send={() => dispatch(filingRun, sendSignal.signal)}
         />
       ) : null}
-      {report && !opening ? <Notice>{report}</Notice> : null}
+      {report && !opening ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
       {tapError && flow.step !== "filed" && <Notice error>{tapError}</Notice>}
       {siteError && (
         <Notice error>
@@ -616,12 +620,12 @@ function FilingSession({
         </>
       )}
       {flow.step === "open" && !complete ? (
-        <Notice>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
+        <Notice caution>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
       ) : null}
-      {flow.note ? <Notice>{flow.note}</Notice> : null}
+      {flow.note ? <Notice caution>{flow.note}</Notice> : null}
 
       {!native && flow.step === "submitted" && (
-        <Notice>
+        <Notice caution>
           Check this case on your ACGME list in the iPhone app. Do not submit
           again.
         </Notice>
@@ -676,7 +680,7 @@ function FilingSession({
 
       {flow.step === "filled" && flow.card ? (
         !submitting && !cardMatches(flow.card, intended, fieldMap.version) ? (
-          <Card tone="amber">
+          <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
             <Txt bold>Case updated in Gas</Txt>
             <Txt>
               Review the updated values before submitting. Gas will fill the
@@ -706,7 +710,7 @@ function FilingSession({
       ) : null}
 
       {native && flow.step === "submitted" ? (
-        <Card tone="amber">
+        <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt bold>
             {uncertain
               ? "Check whether this case went through"

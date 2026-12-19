@@ -45,9 +45,9 @@ export function ToolPanel({
   };
   return (
     <>
-      <Notice>{tool.scope}</Notice>
+      <Notice caution>{tool.scope}</Notice>
       {Object.keys(prefill).length ? (
-        <Notice>
+        <Notice caution>
           {`From the case: ${tool.fields
             .filter((f) => prefill[f.id])
             .map((f) => `${f.label.toLowerCase()} ${prefill[f.id]} ${f.unit}`)
@@ -55,7 +55,7 @@ export function ToolPanel({
         </Notice>
       ) : null}
       {Object.keys(answered).length ? (
-        <Notice>
+        <Notice caution>
           {`From the case: ${tool.choices
             ?.filter((c) => answered[c.id])
             .map((c) => `${c.label}: ${spoken(answered[c.id])}`)

@@ -42,7 +42,7 @@ export default function Recovery() {
       ))}
       {pending && (
         <>
-          <Notice>
+          <Notice caution>
             {pending.label}? This replaces the active data and keeps a recovery
             copy.
           </Notice>

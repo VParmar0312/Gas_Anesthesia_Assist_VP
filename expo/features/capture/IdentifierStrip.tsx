@@ -1,5 +1,6 @@
 import React from "react";
 import { Button, Card, Txt } from "../../components/ui";
+import { SymbolGlyph } from "../../components/ui/clinical";
 import type { IdentifierType } from "../../utils/deidentify";
 
 /** S-034: one selected board row with the titled staff names that may be kept for it alone. */
@@ -28,7 +29,7 @@ export function IdentifierStrip({
   chooseRow?: (row: number, name: string) => void;
 }) {
   return (
-    <Card tone="amber">
+    <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
       <Txt bold>{`Removed before saving · ${removed.join(" · ")}`}</Txt>
       <Txt>{clean}</Txt>
       {candidates.map((name) => (

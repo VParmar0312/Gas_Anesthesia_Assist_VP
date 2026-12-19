@@ -107,6 +107,8 @@ export function LogConfirmCard({
             >
               {row.label}
             </Text>
+            {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
+            {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
             <Text
               style={{
                 flex: 1,

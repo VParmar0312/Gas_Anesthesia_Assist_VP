@@ -1,3 +1,5 @@
+import type { SymbolName } from "../components/ui/clinical";
+
 /** Semantic material tokens. Clinical text always uses opaque surfaces. */
 export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green" | "slate";
 /**
@@ -160,21 +162,27 @@ export const palettes = {
   },
 };
 /**
- * A drug or tool category's tone. Purple means Suggested and nothing else (D-60), so the sedation, induction,
- * neuromuscular, body and dilution categories take slate; the icon beside a category tells it apart, not the colour.
+ * A drug or tool category's tone. U2.3 (S-077, D-60): a category is not a meaning, so every category is slate. Purple
+ * means Suggested and rose means crisis or destructive, and nothing else; the icon beside a category tells it apart
+ * (categoryIcon), not the colour. The argument stays so callers keep one call site per category.
  */
-export function categoryTone(category: string): Tone {
-  if (/opioid|analgesi|timing|fluid/i.test(category)) return "amber";
-  if (/sedation|neuromuscular|induction|body|dilution/i.test(category))
-    return "slate";
-  if (/vasopressor|emergency|hemo|crisis|cardiac|blood/i.test(category))
-    return "rose";
-  if (/reversal|success/i.test(category)) return "green";
-  if (
-    /inhaled|volatile|prepare|procedure|infusion|concentration/i.test(category)
-  )
-    return "teal";
-  return "blue";
+export function categoryTone(_category: string): Tone {
+  return "slate";
+}
+
+/**
+ * U2.3 (S-077): a drug category's icon, so a category row keeps a cue once its colour is gone. The groups start from the
+ * ones categoryTone used before U2.3, widened to the v1.0.0 drug classes in the catalogue; a category no group names
+ * takes `fallback` (a drug row passes "pill", so every drug keeps a drug icon).
+ */
+export function categoryIcon(category: string, fallback: SymbolName = "book"): SymbolName {
+  if (/opioid|analgesi/i.test(category)) return "pill";
+  if (/sedation|neuromuscular|induction|antiemetic/i.test(category)) return "pill";
+  if (/hemo|blood/i.test(category)) return "drop";
+  if (/vasopressor|inotrope|antihypertensive|cardio|arrhythmi|emergency|crisis|cardiac/i.test(category)) return "heart";
+  if (/reversal|success/i.test(category)) return "check";
+  if (/inhaled|volatile|bronchodilator/i.test(category)) return "airway";
+  return fallback;
 }
 
 /**

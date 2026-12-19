@@ -46,7 +46,7 @@ export function CaseSuggestions({ c }: { c: GasCase }) {
       <Heading>Suggested from the plan</Heading>
       <ResultDetails builds={c.builds} />
       {fields.length ? (
-        <Notice>
+        <Notice caution>
           {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(", ")}. Check before you log; undo is in this case's history.`}
         </Notice>
       ) : null}

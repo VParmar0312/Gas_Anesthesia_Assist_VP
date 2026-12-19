@@ -1,6 +1,6 @@
 /**
- * M-10: one colour, icon and short tag per kind of setup section or checklist phase, so a page can be scanned by
- * colour and read without it (the tag and icon carry the same meaning; B-10, N-08: never colour alone).
+ * M-10: one icon and short tag per kind of setup section or checklist phase, so a page can be scanned by its icons
+ * and read by its tags (B-10, N-08: never colour alone; U2.3: the colour is slate, or amber for a caution).
  */
 import type { Tone } from "../constants/theme";
 
@@ -23,48 +23,56 @@ export interface SectionStyle {
   icon:
     | "clock"
     | "book"
-    | "layers"
+    | "pill"
     | "airway"
     | "activity"
-    | "crisis"
+    | "layers"
+    | "caution"
     | "done"
+    | "list"
+    | "person"
     | "check";
   tag: string;
 }
 
+/**
+ * U2.3 (S-077, D-60 FR4): checklist sections are not colour-coded. Every section is slate and told apart by its own
+ * icon and tag; only "Watch for" is amber, with the caution icon, because it is a caution. Rose is only crisis or
+ * destructive and purple only Suggested, so neither appears here.
+ */
 export const SECTION_STYLES: Record<SectionKind, SectionStyle> = {
   prepare: { kind: "prepare", tone: "slate", icon: "clock", tag: "Prepare" },
   surgery: { kind: "surgery", tone: "slate", icon: "book", tag: "Surgery" },
-  room: { kind: "room", tone: "blue", icon: "layers", tag: "Room and drugs" },
+  room: { kind: "room", tone: "slate", icon: "pill", tag: "Room and drugs" },
   anesthetic: {
     kind: "anesthetic",
-    tone: "purple",
+    tone: "slate",
     icon: "airway",
     tag: "Anesthetic",
   },
   intraop: {
     kind: "intraop",
-    tone: "teal",
+    tone: "slate",
     icon: "activity",
     tag: "During the case",
   },
   position: {
     kind: "position",
-    tone: "amber",
+    tone: "slate",
     icon: "layers",
     tag: "Positioning",
   },
-  watch: { kind: "watch", tone: "rose", icon: "crisis", tag: "Watch for" },
-  after: { kind: "after", tone: "green", icon: "done", tag: "After the case" },
+  watch: { kind: "watch", tone: "amber", icon: "caution", tag: "Watch for" },
+  after: { kind: "after", tone: "slate", icon: "done", tag: "After the case" },
   // W-05: the case's own phases, named by where the items came from.
-  plan: { kind: "plan", tone: "blue", icon: "book", tag: "Your plan" },
+  plan: { kind: "plan", tone: "slate", icon: "list", tag: "Your plan" },
   attending: {
     kind: "attending",
-    tone: "amber",
-    icon: "airway",
+    tone: "slate",
+    icon: "person",
     tag: "Attending asks",
   },
-  mine: { kind: "mine", tone: "green", icon: "check", tag: "Yours" },
+  mine: { kind: "mine", tone: "slate", icon: "check", tag: "Yours" },
 };
 
 /** Order matters: the first pattern that matches the section or phase title wins. */

@@ -74,6 +74,9 @@ import { StoreHealth } from "../features/StoreHealth";
 import { DICTATION_ENABLED } from "../content/dictation";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
+/** U2.3c (D-60): a message that says identifiers were removed is a caution (amber, with its icon); others are slate. */
+const REMOVED_ON_PHONE = "Removed on this phone: ";
+
 function fillNote(added: Partial<Record<PlanSectionId, string[]>>): string {
   const said = PLAN_SECTIONS.filter((s) => added[s.id]?.length)
     .map((s) => `${s.title}: ${added[s.id]!.join(", ")}`)
@@ -154,7 +157,7 @@ export default function CasePlan() {
   const saveCase = (g: (x: GasCase) => GasCase) =>
     workspaceStore.update((v) => v.map((x) => (x.id === c.id ? g(x) : x)));
   const removedLine = (found: Finding[]) =>
-    found.length ? ` Removed on this phone: ${describeFindings(found)}.` : "";
+    found.length ? ` ${REMOVED_ON_PHONE}${describeFindings(found)}.` : "";
 
   const section = (s: PlanSection) => {
     const on = new Set((f.chips[s.id] ?? []).map((x) => x.toLowerCase()));
@@ -338,7 +341,7 @@ export default function CasePlan() {
       subtitle={`${c.draft.procedure ?? "Case"} · ${c.draft.date}`}
       back
     >
-      {message ? <Notice>{message}</Notice> : null}
+      {message ? <Notice caution={message.includes(REMOVED_ON_PHONE)}>{message}</Notice> : null}
       <Txt muted size={13}>
         {canSend("plan", consents)
           ? "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save, before the plan is sent for suggestions."

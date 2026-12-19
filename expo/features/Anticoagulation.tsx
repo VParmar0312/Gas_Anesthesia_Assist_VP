@@ -38,13 +38,13 @@ export default function Anticoagulation() {
       back
       actions={<FavoriteIcon id="anticoag" />}
     >
-      <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" tone="purple" />
-      <Notice>
+      <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" />
+      <Notice caution>
         Guided source-review checklist. Choosing an agent shows its hold,
         restart and lab check from the anticoagulation table. This screen
         cannot clear a block or a restart.
       </Notice>
-      <Panel title="1 / Medication & dose context" icon="pill" tone="purple">
+      <Panel title="1 / Medication & dose context" icon="pill" tone="slate">
         <Choice
           label="Antithrombotic"
           value={scenario.drug}
@@ -53,10 +53,10 @@ export default function Anticoagulation() {
         />
         {drug && (
           <>
-            <Badge label={drug.class} tone="purple" />
+            <Badge label={drug.class} tone="slate" />
             <Txt muted>{drug.aliases}</Txt>
             {v1AnticoagRowsFor(drug.name).map((row) => (
-              <Card key={row.name} tone="purple">
+              <Card key={row.name} tone="slate">
                 <Txt bold>{row.name}</Txt>
                 <Txt>
                   Hold before neuraxial: <Txt bold>{row.holdTime}</Txt>
@@ -96,7 +96,7 @@ export default function Anticoagulation() {
           Indication alone does not establish a guideline dose category.
         </Txt>
       </Panel>
-      <Panel title="2 / Timing & patient modifiers" icon="clock" tone="amber">
+      <Panel title="2 / Timing & patient modifiers" icon="clock" tone="slate">
         <Field
           label="Last administration date, time and time zone (or unknown)"
           value={scenario.lastDose}
@@ -114,7 +114,7 @@ export default function Anticoagulation() {
           multiline
         />
       </Panel>
-      <Panel title="3 / Procedure & catheter" icon="layers" tone="blue">
+      <Panel title="3 / Procedure & catheter" icon="layers" tone="slate">
         <Choice
           label="Technique"
           value={scenario.technique}
@@ -172,7 +172,7 @@ export default function Anticoagulation() {
             recommendation.
           </Notice>
         ) : (
-          <Panel title="Scenario for discussion" tone="teal" icon="check">
+          <Panel title="Scenario for discussion" tone="slate" icon="check">
             <Txt bold>
               {scenario.drug} · {drug?.class}
             </Txt>
@@ -185,38 +185,38 @@ export default function Anticoagulation() {
             <Txt>Last administration: {scenario.lastDose}</Txt>
             <Txt>Renal assessment: {scenario.renal}</Txt>
             <Txt>Modifiers: {scenario.modifiers}</Txt>
-            <Badge label="TIMING NOT GENERATED" tone="amber" />
+            <Badge label="TIMING NOT GENERATED" tone="amber" icon="caution" />
           </Panel>
         ))}
-      <Panel title="Pre-procedure hold" tone="amber" icon="clock">
+      <Panel title="Pre-procedure hold" tone="slate" icon="clock">
         <Txt>
           Match the exact drug, low/high-dose category, renal
           context and technique before consulting the interval. An unknown last
           dose remains unresolved.
         </Txt>
       </Panel>
-      <Panel title="Catheter events" tone="purple" icon="layers">
+      <Panel title="Catheter events" tone="slate" icon="layers">
         <Txt>
           Placement and removal are separate events. Verify in-situ
           administration and the sequence of doses and catheter manipulation in
           the exact guideline branch.
         </Txt>
       </Panel>
-      <Panel title="Postoperative restart" tone="green" icon="clock">
+      <Panel title="Postoperative restart" tone="slate" icon="progress">
         <Txt>
           Verify surgical hemostasis, procedure bleeding risk
           and catheter-event context separately. A pre-procedure hold interval
           cannot be used as a restart interval.
         </Txt>
       </Panel>
-      <Panel title="Laboratory considerations" tone="blue" icon="lab">
+      <Panel title="Laboratory considerations" tone="slate" icon="lab">
         <Txt>
           Ask which assay is applicable, its units, calibration and sample
           timing. This build does not infer absent drug effect from an ordinary
           coagulation result or supply a universal “safe” laboratory threshold.
         </Txt>
       </Panel>
-      <Panel title="Bridging & urgent management" tone="rose" icon="crisis">
+      <Panel title="Bridging & urgent management" tone="amber" icon="caution">
         <Txt>
           Bridging is a separate thrombotic/bleeding-risk decision for the
           responsible specialist. Reversal is not an automatic route to

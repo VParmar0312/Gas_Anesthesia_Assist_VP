@@ -216,7 +216,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         ) : null}
       </View>
       {trash.data.length > 0 && (
-        <Accordion title={`Trash (${trash.data.length})`} tone="amber">
+        <Accordion title={`Trash (${trash.data.length})`} tone="slate">
           {trash.error && <Notice error>{trash.error}</Notice>}
           {trash.data.map((t) => (
             <Card key={t.case.caseId}>

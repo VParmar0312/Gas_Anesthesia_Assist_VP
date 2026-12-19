@@ -15,7 +15,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "electrolytes",
     title: "Electrolytes",
-    tone: "teal",
+    tone: "slate",
     sourceIds: ["mayo-renal"],
     tests:
       "Sodium · potassium · chloride · bicarbonate · calcium · magnesium · phosphate",
@@ -29,7 +29,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "hematology",
     title: "Hematology",
-    tone: "rose",
+    tone: "slate",
     sourceIds: ["mayo-cbc"],
     tests: "Hemoglobin · hematocrit · platelets · WBC / differential",
     range:
@@ -42,7 +42,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "coagulation-labs",
     title: "Coagulation",
-    tone: "purple",
+    tone: "slate",
     sourceIds: ["asra"],
     tests: "PT / INR · aPTT · fibrinogen · drug-specific testing",
     range:
@@ -55,7 +55,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "renal-labs",
     title: "Renal function",
-    tone: "blue",
+    tone: "slate",
     sourceIds: ["mayo-renal"],
     tests: "Creatinine · BUN · eGFR · urine output",
     range:
@@ -68,7 +68,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "hepatic-labs",
     title: "Hepatic function",
-    tone: "amber",
+    tone: "slate",
     sourceIds: ["mayo-renal"],
     tests: "AST / ALT · bilirubin · albumin · synthetic-function context",
     range:
@@ -81,7 +81,7 @@ export const labGroups: LabGroup[] = [
   {
     id: "cardiac-labs",
     title: "Cardiac biomarkers",
-    tone: "rose",
+    tone: "slate",
     sourceIds: ["mm7-ch21"],
     tests: "High-sensitivity troponin · BNP / NT-proBNP · CK-MB",
     range:

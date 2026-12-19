@@ -18,12 +18,23 @@ const STOP_BANG_QUESTIONS = [
   { label: 'G – Gender', detail: 'Male gender?' },
 ];
 
+// U2.3c (S-133, D-60): the same tiers as the v1 calculators: low is green, moderate plain text, high amber with the
+// caution icon (a risk is a caution, not a crisis). Words and grades unchanged (D-12).
 const mallampatiDescriptions = (Colors: LegacyColors) => [
   { grade: 'Class I', detail: 'Soft palate, fauces, entire uvula, and tonsillar pillars visible', risk: 'Lowest difficulty', color: Colors.success },
-  { grade: 'Class II', detail: 'Soft palate, fauces, and upper portion of uvula visible', risk: 'Low difficulty', color: Colors.accent },
-  { grade: 'Class III', detail: 'Soft palate and base of uvula visible only', risk: 'Moderate difficulty', color: Colors.orange },
-  { grade: 'Class IV', detail: 'Only hard palate visible — soft palate not visible at all', risk: 'High difficulty', color: Colors.emergency },
+  { grade: 'Class II', detail: 'Soft palate, fauces, and upper portion of uvula visible', risk: 'Low difficulty', color: Colors.success },
+  { grade: 'Class III', detail: 'Soft palate and base of uvula visible only', risk: 'Moderate difficulty', color: Colors.textPrimary },
+  { grade: 'Class IV', detail: 'Only hard palate visible — soft palate not visible at all', risk: 'High difficulty', color: Colors.warning, high: true },
 ];
+
+/** The caution icon before an amber (high risk) line, hidden from screen readers; the words carry the meaning. */
+function CautionIcon({ size, color }: { size: number; color: string }) {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <AlertCircle size={size} color={color} strokeWidth={2} />
+    </View>
+  );
+}
 
 const LEMON_CRITERIA = [
   {
@@ -81,21 +92,21 @@ function SegmentedControl({ options, selected, onChange, color }: {
   );
 }
 
-function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
+function ToggleRow({ label, options, selected, onChange }: {
   label: string;
   options: string[];
   selected: number;
   onChange: (idx: number) => void;
   abnormalIndex?: number;
 }) {
-  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
-  const isAbnormal = selected === abnormalIndex;
+  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  // U2.3c (S-133, D-60): an abnormal answer is drawn as any selected answer (the accent), as the v1 calculators' PCN
+  // allergy toggle is; its words say it is abnormal (abnormalIndex no longer changes the colour).
   return (
     <View style={styles.toggleRow}>
-      <Text style={[styles.toggleLabel, isAbnormal && { color: Colors.orange }]}>{label}</Text>
+      <Text style={styles.toggleLabel}>{label}</Text>
       <View style={styles.toggleOptions}>
         {options.map((opt, idx) => {
-          const isAbnormalOption = idx === abnormalIndex;
           return (
             <Pressable
               key={opt}
@@ -104,7 +115,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
               aria-pressed={idx === selected}
               style={[
                 styles.toggleBtn,
-                idx === selected && (isAbnormalOption ? styles.toggleBtnAbnormal : styles.toggleBtnActive),
+                idx === selected && styles.toggleBtnActive,
               ]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -113,7 +124,7 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
             >
               <Text style={[
                 styles.toggleBtnText,
-                idx === selected && (isAbnormalOption ? styles.toggleBtnTextAbnormal : styles.toggleBtnTextActive),
+                idx === selected && styles.toggleBtnTextActive,
               ]}>
                 {opt}
               </Text>
@@ -123,6 +134,12 @@ function ToggleRow({ label, options, selected, onChange, abnormalIndex = 1 }: {
       </View>
     </View>
   );
+}
+
+// U2.3c final: a plain (Moderate) tier draws its title in ink, but its card keeps the hairline border; only a
+// coloured tier (High amber, Low green) outlines its card in that colour, so Moderate never outranks High.
+function tierBorder(Colors: LegacyColors, color: string): string {
+  return color === Colors.textPrimary ? Colors.border : color;
 }
 
 export default function AirwayAssessmentScreen() {
@@ -158,7 +175,8 @@ export default function AirwayAssessmentScreen() {
   const difficultyFactors = airwayRisk.difficultyFactors;
 
   const riskLevel = useMemo(() => {
-    const color = airwayRisk.level === 'HIGH RISK' ? Colors.emergency : airwayRisk.level === 'MODERATE' ? Colors.orange : Colors.success;
+    // U2.3c (S-133, D-60): high is amber with the caution icon, moderate plain, low green (as the v1 calculators).
+    const color = airwayRisk.level === 'HIGH RISK' ? Colors.warning : airwayRisk.level === 'MODERATE' ? Colors.textPrimary : Colors.success;
     return { level: airwayRisk.level, color, numericScore: airwayRisk.numericScore };
   }, [airwayRisk, Colors]);
 
@@ -199,8 +217,8 @@ export default function AirwayAssessmentScreen() {
 
   const stopBangRisk = useMemo(() => {
     const r = stopBangRiskV1(stopBang);
-    const color = r.level === 'High Risk OSA' ? Colors.emergency : r.level === 'Intermediate Risk' ? Colors.orange : Colors.success;
-    return { ...r, color };
+    const color = r.level === 'High Risk OSA' ? Colors.warning : r.level === 'Intermediate Risk' ? Colors.textPrimary : Colors.success;
+    return { ...r, color, high: r.level === 'High Risk OSA' };
   }, [stopBang, Colors]);
 
   const tabs = [
@@ -213,7 +231,7 @@ export default function AirwayAssessmentScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
       <V1Title title="Airway assessment" />
       {/* Overall Risk Banner */}
-      <View style={[styles.riskBanner, { borderColor: riskLevel.color }]}>
+      <View style={[styles.riskBanner, { borderColor: tierBorder(Colors, riskLevel.color) }]}>
         {riskLevel.level === 'HIGH RISK'
           ? <AlertCircle size={22} color={riskLevel.color} />
           : riskLevel.level === 'MODERATE'
@@ -247,11 +265,15 @@ export default function AirwayAssessmentScreen() {
       {activeSection === 'airway' && (
         <>
           <Text style={styles.sectionTitle}>Mallampati Score</Text>
-          <SegmentedControl options={['I', 'II', 'III', 'IV']} selected={mallampati} onChange={setMallampati} color={MALLAMPATI_DESCRIPTIONS[mallampati].color} />
-          <View style={[styles.mpDescCard, { borderColor: MALLAMPATI_DESCRIPTIONS[mallampati].color }]}>
-            <Text style={[styles.mpGrade, { color: MALLAMPATI_DESCRIPTIONS[mallampati].color }]}>
-              {MALLAMPATI_DESCRIPTIONS[mallampati].grade}
-            </Text>
+          {/* U2.3c (D-60): the selected segment is a control's state, so it is the accent, as the section tabs are. */}
+          <SegmentedControl options={['I', 'II', 'III', 'IV']} selected={mallampati} onChange={setMallampati} color={Colors.accent} />
+          <View style={[styles.mpDescCard, { borderColor: tierBorder(Colors, MALLAMPATI_DESCRIPTIONS[mallampati].color) }]}>
+            <View style={styles.tierTitleRow}>
+              {MALLAMPATI_DESCRIPTIONS[mallampati].high && <CautionIcon size={18} color={Colors.warning} />}
+              <Text style={[styles.mpGrade, { color: MALLAMPATI_DESCRIPTIONS[mallampati].color }]}>
+                {MALLAMPATI_DESCRIPTIONS[mallampati].grade}
+              </Text>
+            </View>
             <Text style={styles.mpDetail}>{MALLAMPATI_DESCRIPTIONS[mallampati].detail}</Text>
             <Text style={[styles.mpRisk, { color: MALLAMPATI_DESCRIPTIONS[mallampati].color }]}>
               {MALLAMPATI_DESCRIPTIONS[mallampati].risk}
@@ -270,9 +292,11 @@ export default function AirwayAssessmentScreen() {
           </View>
 
           {/* Backup Plan */}
-          <View style={[styles.backupCard, { borderColor: riskLevel.color }]}>
+          <View style={[styles.backupCard, { borderColor: tierBorder(Colors, riskLevel.color) }]}>
             <View style={styles.backupHeader}>
-              <ShieldAlert size={16} color={riskLevel.color} />
+              {riskLevel.level === 'HIGH RISK'
+                ? <CautionIcon size={16} color={riskLevel.color} />
+                : <ShieldAlert size={16} color={riskLevel.color} />}
               <Text style={[styles.backupTitle, { color: riskLevel.color }]}>{backupPlan.title}</Text>
             </View>
             {backupPlan.items.map((item, idx) => (
@@ -290,8 +314,11 @@ export default function AirwayAssessmentScreen() {
         <>
           <View style={styles.scoreHeaderRow}>
             <Text style={styles.sectionTitle}>LEMON Airway Assessment</Text>
-            <View style={[styles.scoreBadge, { backgroundColor: lemonScore >= 3 ? Colors.emergency : lemonScore >= 2 ? Colors.orange : Colors.success }]}>
-              <Text style={styles.scoreBadgeText}>{lemonScore}/5</Text>
+            {/* U2.3c (S-133, D-60): ≥ 3 is amber with the caution icon, 2 plain, below 2 green; the thresholds and words are
+                v1's (D-12). */}
+            <View style={[styles.scoreBadge, lemonScore >= 3 ? { backgroundColor: Colors.warning } : lemonScore >= 2 ? styles.scoreBadgePlain : { backgroundColor: Colors.success }]}>
+              {lemonScore >= 3 && <CautionIcon size={16} color={Colors.textInverse} />}
+              <Text style={[styles.scoreBadgeText, lemonScore === 2 && styles.scoreBadgeTextPlain]}>{lemonScore}/5</Text>
             </View>
           </View>
           <Text style={styles.lemonSubtitle}>
@@ -333,11 +360,15 @@ export default function AirwayAssessmentScreen() {
             <View style={styles.stopBangHeader}>
               <Text style={styles.sectionTitle}>STOP-BANG Questionnaire</Text>
             </View>
-            <View style={[styles.scoreBadge, { backgroundColor: stopBangRisk.color }]}>
-              <Text style={styles.scoreBadgeText}>{stopBangScore}/8</Text>
+            <View style={[styles.scoreBadge, stopBangRisk.level === 'Intermediate Risk' ? styles.scoreBadgePlain : { backgroundColor: stopBangRisk.color }]}>
+              {stopBangRisk.high && <CautionIcon size={16} color={Colors.textInverse} />}
+              <Text style={[styles.scoreBadgeText, stopBangRisk.level === 'Intermediate Risk' && styles.scoreBadgeTextPlain]}>{stopBangScore}/8</Text>
             </View>
           </View>
-          <Text style={[styles.lemonSubtitle, { color: stopBangRisk.color }]}>{stopBangRisk.level}</Text>
+          <View style={styles.tierSubtitleRow}>
+            {stopBangRisk.high && <CautionIcon size={16} color={stopBangRisk.color} />}
+            <Text style={[styles.lemonSubtitle, styles.tierSubtitle, { color: stopBangRisk.color }]}>{stopBangRisk.level}</Text>
+          </View>
 
           {STOP_BANG_QUESTIONS.map((q, idx) => (
             <Pressable
@@ -358,9 +389,11 @@ export default function AirwayAssessmentScreen() {
             </Pressable>
           ))}
 
-          <View style={[styles.backupCard, { borderColor: stopBangRisk.color, marginTop: 12 }]}>
+          <View style={[styles.backupCard, { borderColor: tierBorder(Colors, stopBangRisk.color), marginTop: 12 }]}>
             <View style={styles.backupHeader}>
-              <AlertTriangle size={16} color={stopBangRisk.color} />
+              {stopBangRisk.high
+                ? <CautionIcon size={16} color={stopBangRisk.color} />
+                : <AlertTriangle size={16} color={stopBangRisk.color} />}
               <Text style={[styles.backupTitle, { color: stopBangRisk.color }]}>Clinical Implication</Text>
             </View>
             <Text style={styles.backupText}>{stopBangRisk.implication}</Text>
@@ -458,10 +491,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   toggleBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
-  toggleBtnAbnormal: { backgroundColor: Colors.orangeMuted, borderColor: Colors.orange },
   toggleBtnText: { ...textRoles.label, color: Colors.textSecondary, textAlign: 'center' as const },
   toggleBtnTextActive: { color: Colors.accent },
-  toggleBtnTextAbnormal: { color: Colors.orange },
   rowDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
   backupCard: {
     backgroundColor: Colors.card,
@@ -478,8 +509,13 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   backupText: { ...textRoles.secondary, color: Colors.textSecondary, flex: 1 },
   scoreHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   stopBangHeader: { flex: 1 },
-  scoreBadge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
+  scoreBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
   scoreBadgeText: { ...textRoles.cardTitle, color: Colors.textInverse },
+  scoreBadgePlain: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.border },
+  scoreBadgeTextPlain: { color: Colors.textPrimary },
+  tierTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tierSubtitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
+  tierSubtitle: { flexShrink: 1, marginBottom: 0 },
   lemonSubtitle: { ...textRoles.secondary, color: Colors.textTertiary, marginBottom: 16 },
   lemonItem: {
     flexDirection: 'row',
@@ -492,15 +528,16 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  lemonItemActive: { backgroundColor: Colors.orangeMuted, borderColor: Colors.orange },
+  // U2.3c (D-60): a ticked criterion is a selected control (the accent), as the toggles are.
+  lemonItemActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   lemonCheck: {
     width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: Colors.border,
     backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  lemonCheckActive: { backgroundColor: Colors.orange, borderColor: Colors.orange },
+  lemonCheckActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
   lemonCheckMark: { ...textRoles.label, color: Colors.textInverse },
   lemonLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 2 },
-  lemonLabelActive: { color: Colors.orange },
+  lemonLabelActive: { color: Colors.textPrimary },
   lemonDetail: { ...textRoles.secondary, color: Colors.textTertiary },
   stopBangItem: {
     flexDirection: 'row',
@@ -513,15 +550,15 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  stopBangItemActive: { backgroundColor: Colors.emergencyMuted, borderColor: Colors.emergency },
+  stopBangItemActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   stopBangCheck: {
     width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: Colors.textTertiary,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  stopBangCheckActive: { backgroundColor: Colors.emergency, borderColor: Colors.emergency },
-  stopBangCheckMark: { ...textRoles.label, color: Colors.textPrimary },
+  stopBangCheckActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
+  stopBangCheckMark: { ...textRoles.label, color: Colors.textInverse },
   stopBangLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 2 },
-  stopBangLabelActive: { color: Colors.emergency },
+  stopBangLabelActive: { color: Colors.textPrimary },
   stopBangDetail: { ...textRoles.secondary, color: Colors.textTertiary },
   formulaCard: {
     backgroundColor: Colors.card,

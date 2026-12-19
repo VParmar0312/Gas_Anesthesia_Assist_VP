@@ -88,7 +88,7 @@ export default function Protocol() {
   return (
     <Screen title={entry.title} back crisis={false}>
       <Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" />
-      <Notice>{guide.scope}</Notice>
+      <Notice caution>{guide.scope}</Notice>
       {p.emergencyContact && (
         <Txt bold>Local contact: {p.emergencyContact}</Txt>
       )}
@@ -112,7 +112,7 @@ export default function Protocol() {
         </Panel>
       ))}
       {guide.cautions.map((c) => (
-        <Notice key={c}>{c}</Notice>
+        <Notice key={c} caution>{c}</Notice>
       ))}
       <Card>
         {session ? (
@@ -137,7 +137,7 @@ export default function Protocol() {
             />
             {ending && (
               <>
-                <Notice>
+                <Notice caution>
                   End this event and clear its active progress? The previous
                   saved state remains in local recovery data.
                 </Notice>
@@ -212,7 +212,7 @@ export default function Protocol() {
         )}
         {reset && (
           <>
-            <Notice>
+            <Notice caution>
               Clear saved progress and restart elapsed time for this protocol?
             </Notice>
             <AsyncButton

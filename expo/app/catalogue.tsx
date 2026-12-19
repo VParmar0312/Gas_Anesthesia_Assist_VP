@@ -40,13 +40,16 @@ import {
   Grid,
   IconBox,
   Panel,
+  PanelRows,
   Progress,
   SearchField,
+  SymbolGlyph,
   Tile,
   symbols,
   type SymbolName,
 } from "../components/ui/clinical";
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
+import { CautionGlyph } from "../components/ui/Card";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
@@ -219,6 +222,15 @@ export default function Catalogue() {
       <Heading>Messages</Heading>
       <Notice>A notice: something to know before going on.</Notice>
       <Notice error>An error notice: what went wrong and what to do next.</Notice>
+      <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>
+        A standing caution: the amber notice with the caution icon.
+      </Notice>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <CautionGlyph />
+        <View style={{ flex: 1 }}>
+          <Txt>The caution icon that a caution notice, an amber fold or an amber card draws when none is given.</Txt>
+        </View>
+      </View>
       <EmptyState title="Nothing here yet" detail="An empty state says what will appear and how to add it." />
       <Button
         title={shown ? "Hide the tap answers" : "Show the tap answers"}
@@ -258,18 +270,25 @@ export default function Catalogue() {
       <Card>
         <Txt>A plain card.</Txt>
       </Card>
-      <Card tone="blue">
+      <Card tone="slate">
         <Txt>A card with a section tone.</Txt>
       </Card>
-      <Panel title="Panel" subtitle="With an icon, a tone and a subtitle" tone="teal" icon="book">
+      <Panel title="Panel" subtitle="With an icon, a tone and a subtitle" tone="slate" icon="book">
         <Txt>Panel content.</Txt>
+        <PanelRows>
+          <Check flat label="A row in the panel" checked={checked} onPress={() => setChecked(!checked)} />
+          <Check flat label="Rows share the panel's surface, a hairline between them" checked={false} onPress={noop} />
+        </PanelRows>
       </Panel>
       <Accordion title="Accordion">
         <Txt>Hidden until opened.</Txt>
       </Accordion>
+      <Accordion title="Accordion with an icon" tone="slate" icon={<SymbolGlyph icon="layers" tone="slate" />}>
+        <Txt>The icon comes before the title and is hidden from screen readers.</Txt>
+      </Accordion>
       <Grid>
-        <Tile title="Tile" subtitle="A tappable tile" icon="layers" tone="purple" onPress={noop} />
-        <Tile title="Anticoagulation" subtitle="A long single word steps down" icon="drop" tone="rose" onPress={noop} />
+        <Tile title="Tile" subtitle="A tappable tile" icon="layers" tone="slate" onPress={noop} />
+        <Tile title="Anticoagulation" subtitle="A long single word steps down" icon="drop" tone="slate" onPress={noop} />
       </Grid>
 
       <Heading>Primitives</Heading>
@@ -477,7 +496,7 @@ export default function Catalogue() {
 
       <Heading>Status</Heading>
       <Progress label="Progress" value={3} total={5} />
-      <Progress label="Complete" value={5} total={5} tone="green" />
+      <Progress label="Complete" value={5} total={5} />
       <Result label="Result" value="3 of 5" detail="A result card's detail line." />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {(Object.keys(symbols) as SymbolName[]).map((icon, i) => (

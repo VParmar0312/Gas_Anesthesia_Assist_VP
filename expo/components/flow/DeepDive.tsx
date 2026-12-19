@@ -1,7 +1,7 @@
 import React, { PropsWithChildren, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Appear, useTheme } from "../ui";
-import { ChevronDown, ChevronUp } from "../ui/icons";
+import { AlertCircle, ChevronDown, ChevronUp } from "../ui/icons";
 import { roles, typeScale, type Role } from "../../constants/theme";
 
 export type DeepDiveKind = "pearl" | "why" | "pitfall" | "differ";
@@ -42,6 +42,13 @@ export function DeepDive({
           opacity: pressed ? 0.75 : 1,
         })}
       >
+        {/* U2.3c (D-60): a pitfall or a disagreement between sources is a caution, so its amber word follows the
+            caution icon; colour is never the only signal. */}
+        {k.role === "caution" ? (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+            <AlertCircle size={18} color={c.ink} strokeWidth={2} />
+          </View>
+        ) : null}
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
             <Text style={{ color: c.ink, fontWeight: "700" }}>{k.word} </Text>

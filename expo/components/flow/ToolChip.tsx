@@ -31,7 +31,10 @@ export function ToolChip({
 }) {
   const t = useTheme();
   const glove = useGlove();
-  const c = roles(t)[needs ? "caution" : suggested ? "suggested" : "action"];
+  // U2.3c (S-077, D-60): every chip in a tool row opens a tool, so each has the action's outline; an input the tool
+  // still needs is not a hazard, so the chip stays the action and its secondary words say what to add ("· add
+  // weight"). Amber is a caution only and always shows the caution icon; purple marks a suggested tool only.
+  const c = roles(t)[suggested ? "suggested" : "action"];
   const tail = [
     needs ? `add ${needs}` : detail,
     suggested ? provenance.suggested.word : undefined,

@@ -9,6 +9,7 @@ import { pediatricV1 } from '@/utils/pediatricV1';
 import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
 import { pediatricSuxView } from '@/content/calculatorViewsV1';
 import { CitationPanel } from '@/components/ui';
+import { AlertCircle } from '../../components/ui/icons';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
@@ -81,7 +82,7 @@ export default function PediatricSetupScreen() {
         </View>
         <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={1} maximumValue={80} step={0.5} value={weight}
           onValueChange={(v) => setWeight(Math.round(v * 2) / 2)}
-          minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+          minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
 
       {/* Section Tabs */}
@@ -106,20 +107,22 @@ export default function PediatricSetupScreen() {
       {/* ── Airway ── */}
       {activeSection === 'airway' && (
         <>
+          {/* U2.3c (S-133, D-60): results and doses are not colour-coded by drug or by kind (purple is Suggested only,
+              red crisis only, amber a caution with its icon); each row's name says what it is. Values unchanged (D-12). */}
           <SectionHeader title="ETT & Airway Sizing" />
           <View style={styles.resultsGrid}>
-            <ResultCard label="ETT Uncuffed" value={calculations.ettUncuffed} unit="mm" color={Colors.accent} />
-            <ResultCard label="ETT Cuffed" value={calculations.ettCuffed} unit="mm" color={Colors.accent} />
-            <ResultCard label="ETT Depth" value={calculations.ettDepth} unit="cm" color={Colors.blue} />
-            <ResultCard label="LMA Size" value={calculations.lmaSize} color={Colors.blue} />
+            <ResultCard label="ETT Uncuffed" value={calculations.ettUncuffed} unit="mm" color={Colors.textPrimary} />
+            <ResultCard label="ETT Cuffed" value={calculations.ettCuffed} unit="mm" color={Colors.textPrimary} />
+            <ResultCard label="ETT Depth" value={calculations.ettDepth} unit="cm" color={Colors.textPrimary} />
+            <ResultCard label="LMA Size" value={calculations.lmaSize} color={Colors.textPrimary} />
           </View>
 
           <View style={styles.infoCard}>
-            <InfoRow label="Laryngoscope blade" value={calculations.bladeRec} color={Colors.orange} />
+            <InfoRow label="Laryngoscope blade" value={calculations.bladeRec} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Circuit" value={calculations.circuitType} color={Colors.accent} />
+            <InfoRow label="Circuit" value={calculations.circuitType} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Maintenance fluids" value={`${calculations.maintenanceFluid} mL/hr`} color={Colors.blue} />
+            <InfoRow label="Maintenance fluids" value={`${calculations.maintenanceFluid} mL/hr`} />
           </View>
 
           <View style={styles.formulaCard}>
@@ -137,15 +140,15 @@ export default function PediatricSetupScreen() {
         <>
           <SectionHeader title="Induction & Airway" />
           <View style={styles.infoCard}>
-            <InfoRow label="Propofol" value={`${calculations.propofol} mg IV`} color={Colors.blue} />
+            <InfoRow label="Propofol" value={`${calculations.propofol} mg IV`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Ketamine" value={`${calculations.ketamine} mg IV`} color={Colors.purple} />
+            <InfoRow label="Ketamine" value={`${calculations.ketamine} mg IV`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Succinylcholine" value={`${calculations.succinylcholine} mg IV (${weight < 2 ? '2' : '1.5'} mg/kg)`} color={Colors.emergency} />
+            <InfoRow label="Succinylcholine" value={`${calculations.succinylcholine} mg IV (${weight < 2 ? '2' : '1.5'} mg/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Rocuronium" value={`${calculations.rocuronium} mg IV (0.6 mg/kg)`} color={Colors.orange} />
+            <InfoRow label="Rocuronium" value={`${calculations.rocuronium} mg IV (0.6 mg/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Fentanyl" value={`${calculations.fentanyl} mcg IV (2 mcg/kg)`} color={Colors.orange} />
+            <InfoRow label="Fentanyl" value={`${calculations.fentanyl} mcg IV (2 mcg/kg)`} />
           </View>
 
           {/* V-D52h (D-52): the adopted view beside the v1 succinylcholine rule, which D-30 keeps. */}
@@ -157,26 +160,32 @@ export default function PediatricSetupScreen() {
 
           <SectionHeader title="Resuscitation" />
           <View style={styles.infoCard}>
-            <InfoRow label="Epinephrine (ACLS)" value={`${calculations.epiACLS} mg IV (0.01 mg/kg, max 1 mg)`} color={Colors.emergency} />
+            <InfoRow label="Epinephrine (ACLS)" value={`${calculations.epiACLS} mg IV (0.01 mg/kg, max 1 mg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Atropine" value={`${calculations.atropine} mg IV (min 0.1 mg)`} color={Colors.accent} />
+            <InfoRow label="Atropine" value={`${calculations.atropine} mg IV (min 0.1 mg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Fluid bolus" value={`${calculations.fluidBolus10}–${calculations.fluidBolus20} mL (10–20 mL/kg)`} color={Colors.blue} />
+            <InfoRow label="Fluid bolus" value={`${calculations.fluidBolus10}–${calculations.fluidBolus20} mL (10–20 mL/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Defibrillation" value={`${calculations.defibInitial} J initial → ${calculations.defibSubsequent} J (2 J/kg → 4 J/kg; later ≥ 4 J/kg, max 10 J/kg or adult dose)`} color={Colors.warning} />
+            <InfoRow label="Defibrillation" value={`${calculations.defibInitial} J initial → ${calculations.defibSubsequent} J (2 J/kg → 4 J/kg; later ≥ 4 J/kg, max 10 J/kg or adult dose)`} />
           </View>
 
           <SectionHeader title="Analgesia" />
           <View style={styles.infoCard}>
-            <InfoRow label="Morphine" value={`${calculations.morphine} mg IV (0.1 mg/kg)`} color={Colors.orange} />
+            <InfoRow label="Morphine" value={`${calculations.morphine} mg IV (0.1 mg/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Acetaminophen IV" value={`${Math.round(weight * 15)} mg IV (15 mg/kg)`} color={Colors.accent} />
+            <InfoRow label="Acetaminophen IV" value={`${Math.round(weight * 15)} mg IV (15 mg/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Ketorolac" value={`${(weight * 0.5).toFixed(1)} mg IV (0.5 mg/kg, max 30 mg)`} color={Colors.blue} />
+            <InfoRow label="Ketorolac" value={`${(weight * 0.5).toFixed(1)} mg IV (0.5 mg/kg, max 30 mg)`} />
           </View>
 
-          <View style={[styles.formulaCard, { borderColor: Colors.warningMuted }]}>
-            <Text style={styles.formulaTitle}>Safety Reminders</Text>
+          <View style={[styles.formulaCard, { borderColor: Colors.warning }]}>
+            {/* U2.3c (D-60): a caution, so amber with the caution icon. */}
+            <View style={styles.cautionTitleRow}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+                <AlertCircle size={16} color={Colors.warning} strokeWidth={2} />
+              </View>
+              <Text style={[styles.formulaTitle, { color: Colors.warning, marginBottom: 0, flexShrink: 1 }]}>Safety Reminders</Text>
+            </View>
             <Text style={styles.formulaText}>• Always verify weight — doses are weight-based</Text>
             <Text style={styles.formulaText}>• Check max adult dose caps (do not exceed)</Text>
             <Text style={styles.formulaText}>• Succinylcholine IM: 4 mg/kg if no IV access</Text>
@@ -188,27 +197,27 @@ export default function PediatricSetupScreen() {
       {/* ── Vitals ── */}
       {activeSection === 'vitals' && (
         <>
-          <View style={[styles.infoCard, { borderColor: Colors.accentMuted, borderWidth: 1.5 }]}>
+          <View style={styles.infoCard}>
             <Text style={styles.vitalsAgeLabel}>{vitalSigns.ageLabel}</Text>
             <View style={styles.vitalsGrid}>
               <View style={styles.vitalsCell}>
                 <Text style={styles.vitalsLabel}>Heart Rate</Text>
-                <Text style={[styles.vitalsValue, { color: Colors.emergency }]}>{vitalSigns.hr}</Text>
+                <Text style={styles.vitalsValue}>{vitalSigns.hr}</Text>
                 <Text style={styles.vitalsUnit}>bpm</Text>
               </View>
               <View style={styles.vitalsCell}>
                 <Text style={styles.vitalsLabel}>Resp Rate</Text>
-                <Text style={[styles.vitalsValue, { color: Colors.blue }]}>{vitalSigns.rr}</Text>
+                <Text style={styles.vitalsValue}>{vitalSigns.rr}</Text>
                 <Text style={styles.vitalsUnit}>breaths/min</Text>
               </View>
               <View style={styles.vitalsCell}>
                 <Text style={styles.vitalsLabel}>SBP</Text>
-                <Text style={[styles.vitalsValue, { color: Colors.orange }]}>{vitalSigns.sbp}</Text>
+                <Text style={styles.vitalsValue}>{vitalSigns.sbp}</Text>
                 <Text style={styles.vitalsUnit}>mmHg</Text>
               </View>
               <View style={styles.vitalsCell}>
                 <Text style={styles.vitalsLabel}>DBP</Text>
-                <Text style={[styles.vitalsValue, { color: Colors.purple }]}>{vitalSigns.dbp}</Text>
+                <Text style={styles.vitalsValue}>{vitalSigns.dbp}</Text>
                 <Text style={styles.vitalsUnit}>mmHg</Text>
               </View>
             </View>
@@ -216,7 +225,7 @@ export default function PediatricSetupScreen() {
 
           <SectionHeader title="Blood Pressure — Min Acceptable" />
           <View style={styles.infoCard}>
-            <InfoRow label="Min SBP (5th percentile)" value={`${70 + (2 * age)} mmHg`} color={Colors.warning} />
+            <InfoRow label="Min SBP (5th percentile)" value={`${70 + (2 * age)} mmHg`} />
             <View style={styles.infoDivider} />
             <InfoRow label="Formula" value="70 + (2 × Age in years)" />
           </View>
@@ -224,7 +233,7 @@ export default function PediatricSetupScreen() {
           <SectionHeader title="All Age Groups" />
           {VITAL_SIGNS.map((v, idx) => (
             <View key={idx} style={[styles.vitalsAgeRow, vitalSigns.ageLabel === v.ageLabel && styles.vitalsAgeRowActive]}>
-              <Text style={[styles.vitalsAgeRowLabel, vitalSigns.ageLabel === v.ageLabel && { color: Colors.accent }]}>{v.ageLabel}</Text>
+              <Text style={styles.vitalsAgeRowLabel}>{v.ageLabel}</Text>
               <Text style={styles.vitalsAgeRowValues}>HR {v.hr} · RR {v.rr} · BP {v.sbp}/{v.dbp}</Text>
             </View>
           ))}
@@ -292,19 +301,21 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border, marginTop: 8, marginBottom: 8,
   },
   formulaTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  cautionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   viewBody: { ...textRoles.body, color: Colors.textPrimary },
   formulaText: { ...textRoles.secondary, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
-  vitalsAgeLabel: { ...textRoles.cardTitle, color: Colors.accent, marginBottom: 16 },
+  vitalsAgeLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 16 },
   vitalsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   vitalsCell: { flex: 1, minWidth: '40%', backgroundColor: Colors.surface, borderRadius: 12, padding: 12, alignItems: 'center' },
   vitalsLabel: { ...textRoles.label, color: Colors.textTertiary, textTransform: 'uppercase', marginBottom: 4 },
-  vitalsValue: { ...textRoles.numeralLarge },
+  vitalsValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   vitalsUnit: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },
   vitalsAgeRow: {
     backgroundColor: Colors.card, borderRadius: 8, padding: 12, marginBottom: 8,
     borderWidth: 1, borderColor: Colors.border,
   },
-  vitalsAgeRowActive: { borderColor: Colors.accent, backgroundColor: Colors.accentMuted },
+  // U2.3c (D-60): the current age group is marked by a stronger border and raised fill, not the action colour.
+  vitalsAgeRowActive: { borderColor: Colors.textSecondary, borderWidth: 2, backgroundColor: Colors.cardElevated },
   vitalsAgeRowLabel: { ...textRoles.label, color: Colors.textPrimary, marginBottom: 4 },
   vitalsAgeRowValues: { ...textRoles.secondary, color: Colors.textTertiary },
   bottomSpacer: { height: 20 },

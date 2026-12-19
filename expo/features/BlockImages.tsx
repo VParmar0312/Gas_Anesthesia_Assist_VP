@@ -151,7 +151,9 @@ export function ZoomView({
             </Text>
             <Text
               style={{
-                color: side === "Mirrored" ? "#FFD580" : "#BBBBBB",
+                // U2.3c (D-60): amber is a caution only; "Mirrored · text reversed" says it in words, in the same
+                // grey as the viewer's other side labels.
+                color: "#BBBBBB",
                 fontSize: typeScale.subhead.size,
               }}
             >
@@ -352,7 +354,7 @@ function Scan({ scan }: { scan: BlockScan }) {
             step={10}
             value={labels}
             onValueChange={setLabels}
-            minimumTrackTintColor={t.tones.blue.ink}
+            minimumTrackTintColor={t.accent}
             accessibilityLabel="Label overlay, percent"
           />
         </>
@@ -403,7 +405,7 @@ export default function BlockImages({ set }: { set: BlockImageSet }) {
         <Panel
           title="Images"
           subtitle="Area, probe position and ultrasound"
-          tone="teal"
+          tone="slate"
           icon="layers"
         >
           {/* S-008 (packet 008: image first): the area photo leads; the Side choice sits above the probe and scan

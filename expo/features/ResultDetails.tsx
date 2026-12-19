@@ -36,7 +36,7 @@ export function ResultDetails({ builds = [] }: { builds?: BuildRecord[] }) {
       {builds.some((b) => b.rules === measuredRules.version) ? (
         <>
           <Heading>On-device checks</Heading>
-          <Panel title={date} subtitle={measuredRules.version} tone="teal">
+          <Panel title={date} subtitle={measuredRules.version} tone="slate">
             <Txt>{`On ${total} synthetic plans, Gas matched the expected anesthesia type on ${perField.anesthesia} of ${total}.`}</Txt>
             <Txt>{`Age band, ASA class, emergency status, category, weight, height, setup and attending each matched on ${perField.ageBand} of ${total}.`}</Txt>
           </Panel>

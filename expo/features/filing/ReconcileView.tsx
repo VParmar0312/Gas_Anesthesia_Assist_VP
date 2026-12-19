@@ -6,6 +6,7 @@
 import React from "react";
 import { View } from "react-native";
 import { Accordion, Button, Card, Notice, Txt } from "../../components/ui";
+import { SymbolGlyph } from "../../components/ui/clinical";
 import { Reconciliation } from "../../content/acgme/reconcile";
 import { independence } from "../../content/acgme/independence";
 
@@ -27,7 +28,11 @@ export default function ReconcileView({
         </Txt>
       </Card>
       {needsResolution.map((n) => (
-        <Card key={`${n.caseId}-${n.caseNumber}`} tone="amber">
+        <Card
+          key={`${n.caseId}-${n.caseNumber}`}
+          tone="amber"
+          icon={<SymbolGlyph icon="caution" tone="amber" />}
+        >
           <Txt bold>{`${n.caseId} ↔ ACGME ${n.caseNumber}`}</Txt>
           {n.differences.map((d) => (
             <Txt key={d.label} size={15}>
@@ -68,7 +73,7 @@ export default function ReconcileView({
         </Accordion>
       ) : null}
       {!inLog.length && !newFromAcgme.length && !needsResolution.length ? (
-        <Notice>No cases were found on the ACGME list page.</Notice>
+        <Notice caution>No cases were found on the ACGME list page.</Notice>
       ) : null}
       <Txt muted size={13}>
         {independence}

@@ -6,7 +6,7 @@ import {
   DrugSection,
   propofolDoses,
 } from "../content/drugDetails";
-import { categoryTone, Tone } from "../constants/theme";
+import { categoryIcon, categoryTone, Tone } from "../constants/theme";
 import {
   Screen,
   Txt,
@@ -16,7 +16,12 @@ import {
   CitationPanel,
   Heading,
 } from "../components/ui";
-import { Panel, Badge, SymbolName } from "../components/ui/clinical";
+import {
+  Panel,
+  Badge,
+  SymbolGlyph,
+  SymbolName,
+} from "../components/ui/clinical";
 import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
 import { DoseToNotes } from "./case/DoseToNotes";
@@ -33,42 +38,46 @@ const sections: {
   tone: Tone;
   icon: SymbolName;
 }[] = [
+  // U2.3b (S-077, D-60): every drug section is slate and told apart by its icon; only Contraindications is amber.
   { id: "mechanism", title: "Mechanism", tone: "slate", icon: "mechanism" },
-  { id: "onset", title: "Onset", tone: "blue", icon: "clock" },
-  { id: "duration", title: "Duration & recovery", tone: "teal", icon: "clock" },
+  { id: "onset", title: "Onset", tone: "slate", icon: "clock" },
+  { id: "duration", title: "Duration & recovery", tone: "slate", icon: "clock" },
   {
     id: "contraindications",
     title: "Contraindications",
-    tone: "rose",
-    icon: "crisis",
+    // U2.3 (S-077, D-60): a caution, not a crisis; rose is only crisis or destructive.
+    tone: "amber",
+    icon: "caution",
   },
   {
     id: "interactions",
     title: "Key interactions",
-    tone: "amber",
+    // U2.3 fix 2 (D-60): on a drug page amber is only a caution (Contraindications and the standing notice).
+    tone: "slate",
     icon: "layers",
   },
   {
     id: "effects",
     title: "Hemodynamic & respiratory effects",
-    tone: "rose",
+    tone: "slate",
     icon: "heart",
   },
-  { id: "pediatrics", title: "Pediatric context", tone: "blue", icon: "baby" },
+  { id: "pediatrics", title: "Pediatric context", tone: "slate", icon: "baby" },
   {
     id: "preparation",
     title: "Preparation & administration",
-    tone: "teal",
+    tone: "slate",
     icon: "check",
   },
-  { id: "monitoring", title: "Monitoring", tone: "green", icon: "activity" },
+  { id: "monitoring", title: "Monitoring", tone: "slate", icon: "activity" },
   {
     id: "specialPopulations",
     title: "Pregnancy, lactation & organ function",
     tone: "slate",
-    icon: "book",
+    // U2.3b (D-60): the folds are told apart by icon, not colour, so each has its own; pearls keep the book.
+    icon: "person",
   },
-  { id: "pearls", title: "Clinical pearls", tone: "amber", icon: "book" },
+  { id: "pearls", title: "Clinical pearls", tone: "slate", icon: "book" },
 ];
 export default function DrugDetail({ drug }: { drug: DrugReference }) {
   const { data: p } = useStore(preferencesStore),
@@ -109,7 +118,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         title="Dosing context"
         subtitle={drug.scope}
         tone={tone}
-        icon="pill"
+        icon={categoryIcon(drug.category, "pill")}
       >
         {drug.id === "1" ? (
           propofolDoses.map((d) => (
@@ -148,7 +157,10 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
           </Txt>
         )}
       </Panel>
-      <Notice error>{drug.warning}</Notice>
+      {/* U2.3 (D-60): a standing caution, not an error or a crisis: the amber notice, no alert role. */}
+      <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>
+        {drug.warning}
+      </Notice>
       {/* S-008 (packet 008): the dose comes first; the View choice follows it. Y-03: the same name and words as the setup pages' View choice (M-11). */}
       <Choice
         label="View"
@@ -182,13 +194,22 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
             {body}
           </Panel>
         ) : (
-          <Accordion key={section.id} title={section.title} tone={section.tone}>
+          <Accordion
+            key={section.id}
+            title={section.title}
+            tone={section.tone}
+            icon={<SymbolGlyph icon={section.icon} tone={section.tone} />}
+          >
             {body}
           </Accordion>
         );
       })}
       {check && (
-        <Accordion title="What the textbooks say" tone="blue">
+        <Accordion
+          title="What the textbooks say"
+          tone="slate"
+          icon={<SymbolGlyph icon="textbook" tone="slate" />}
+        >
           {check.textbook.map((t) => (
             <View key={t.title} style={{ gap: 2 }}>
               <Txt bold size={15}>
@@ -200,7 +221,7 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         </Accordion>
       )}
       {mode === "learn" && (
-        <Panel title="Why the context matters" tone="teal" icon="book">
+        <Panel title="Why the context matters" tone="slate" icon="book">
           <Txt>{drug.learn}</Txt>
         </Panel>
       )}
@@ -213,7 +234,10 @@ export default function DrugDetail({ drug }: { drug: DrugReference }) {
         .map((e) => (
           <EntryRow key={e.id} entry={e} />
         ))}
-      <CitationPanel ids={[drug.source, ...(check?.sources ?? [])]} />
+      <CitationPanel
+        ids={[drug.source, ...(check?.sources ?? [])]}
+        icon={<SymbolGlyph icon="list" tone="slate" />}
+      />
     </Screen>
   );
 }

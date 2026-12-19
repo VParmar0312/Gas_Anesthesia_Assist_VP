@@ -37,6 +37,8 @@ import {
 import { EntryRow } from "../../features/Discovery";
 import { StoreHealth } from "../../features/StoreHealth";
 
+/** U2.3c (D-60): an import that removed identifiers is a caution (amber, with its icon); "Imported ..." is slate. */
+const REMOVED = "Removed: ";
 const count = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
 
 export default function MyChecklists() {
@@ -59,7 +61,7 @@ export default function MyChecklists() {
       back
     >
       <StoreHealth />
-      {note ? <Notice>{note}</Notice> : null}
+      {note ? <Notice caution={note.includes(REMOVED)}>{note}</Notice> : null}
       <Button
         title="New checklist"
         subtle={creating}
@@ -198,7 +200,7 @@ export default function MyChecklists() {
           setNote(
             `Imported “${list.title}” with ${count(list.phases.reduce((k, ph) => k + ph.items.length, 0))}.` +
               (removed.length
-                ? ` Removed: ${describeFindings(removed)}.`
+                ? ` ${REMOVED}${describeFindings(removed)}.`
                 : "") +
               skippedText(skipped),
           );

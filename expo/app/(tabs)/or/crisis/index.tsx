@@ -22,7 +22,7 @@ export default function CrisisList() {
       back
       crisis={false}
     >
-      <Notice>
+      <Notice caution>
         These summaries are checked against their sources. They do not replace
         the full algorithms, your training or the emergency team.
       </Notice>

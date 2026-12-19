@@ -71,18 +71,18 @@ export default function AcidBase() {
       back
       actions={<FavoriteIcon id="abg" />}
     >
-      <Badge label="ADULT ARTERIAL SAMPLES" tone="amber" />
-      <Notice>
+      <Badge label="ADULT ARTERIAL SAMPLES" />
+      <Notice caution>
         Confirm sample type, timing, units and clinical context. Input limits
         are app restrictions, not validated physiologic limits. This tool
         supplies arithmetic and prompts; it does not choose treatment.
       </Notice>
-      <Panel title="1 / Enter the gas" tone="teal" icon="activity">
+      <Panel title="1 / Enter the gas" tone="slate" icon="activity">
         {inputs(fields.gas)}
       </Panel>
       <Panel
         title="2 / Select a model, if appropriate"
-        tone="purple"
+        tone="slate"
         icon="layers"
       >
         <Choice
@@ -103,7 +103,7 @@ export default function AcidBase() {
       </Panel>
       <Accordion
         title="Optional / Anion gap, albumin & delta analysis"
-        tone="blue"
+        tone="slate"
       >
         <Txt>
           Use contemporaneous chemistry values. If any gap input is entered,
@@ -112,7 +112,7 @@ export default function AcidBase() {
         </Txt>
         {inputs(fields.gap)}
       </Accordion>
-      <Accordion title="Optional / Oxygenation" tone="blue">
+      <Accordion title="Optional / Oxygenation" tone="slate">
         {inputs(fields.oxygen)}
       </Accordion>
       <Button
@@ -139,7 +139,7 @@ export default function AcidBase() {
       />
       {error && <Notice error>{error}</Notice>}
       {results.map((r) => (
-        <Panel key={r.title} title={r.title} tone="blue" icon="lab">
+        <Panel key={r.title} title={r.title} tone="slate" icon="lab">
           <Txt size={22} bold>
             {r.value}
           </Txt>
@@ -147,14 +147,14 @@ export default function AcidBase() {
         </Panel>
       ))}
       {!!results.length && (
-        <Notice>
+        <Notice caution>
           Mixed processes, sampling errors and clinical instability need direct
           assessment. Values within an approximate range do not establish normal
           physiology. Results clear whenever inputs or the selected model
           change.
         </Notice>
       )}
-      <Accordion title="Formulas, rounding & limitations">
+      <Accordion title="Formulas, rounding & limitations" tone="slate">
         <Txt>
           Displayed arithmetic rounds to two decimal places; calculations retain
           precision. Gap excludes potassium. Albumin adjustment uses 2.5 mmol/L

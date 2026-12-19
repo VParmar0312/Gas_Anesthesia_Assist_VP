@@ -46,8 +46,9 @@ export function FavoriteIcon({ id }: { id: string }) {
     >
       <Star
         size={22}
-        color={on ? t.warning : t.muted}
-        fill={on ? t.warning : "transparent"}
+        // U2.3b (D-60): amber means caution, so a saved page's star is the accent colour, not amber.
+        color={on ? t.accent : t.muted}
+        fill={on ? t.accent : "transparent"}
         strokeWidth={2}
       />
     </Pressable>

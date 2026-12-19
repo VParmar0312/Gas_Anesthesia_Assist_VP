@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { roleProps, useTheme } from "../ui";
+import { AlertCircle } from "../ui/icons";
 import { evidenceLevels, roles, textRoles, type EvidenceLevel } from "../../constants/theme";
 
 /**
@@ -42,6 +43,12 @@ export function EvidenceBadge({
         opacity: pressed ? 0.75 : 1,
       })}
     >
+      {/* U2.3c (D-60): "Sources differ" is a caution, so its amber word follows the caution icon. */}
+      {differ ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+          <AlertCircle size={14} color={c.ink} strokeWidth={2} />
+        </View>
+      ) : null}
       {!differ && e.bars ? (
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2 }}>
           {[1, 2, 3].map((n) => (

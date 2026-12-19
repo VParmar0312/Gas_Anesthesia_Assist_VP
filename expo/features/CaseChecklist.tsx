@@ -1,6 +1,6 @@
 /**
  * M-07, M-08, M-10, M-11, M-13, M-14: the case checklist on a setup page.
- * Each phase has a colour, icon and tag (content/sectionStyle.ts); doses and numbers stand out (utils/highlight.ts).
+ * Each phase has an icon and tag, slate or amber for a caution (content/sectionStyle.ts); doses and numbers stand out (utils/highlight.ts).
  * Quick view shows the items alone; In-depth view adds each item's sources and where the sources differ.
  * Ticks last only while the page is open; "Make it mine" (packet 029 §1, S-046a) makes an editable, saved copy.
  */
@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AsyncButton, Check, Heading, Txt, useTheme } from "../components/ui";
-import { Panel } from "../components/ui/clinical";
+import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
 import { highlightParts } from "../utils/highlight";
@@ -60,7 +60,7 @@ export function Highlighted({
   );
 }
 
-/** A row of tags naming the colours used on this page (the tag carries the meaning, not the colour alone). */
+/** A row of tags naming the sections on this page, each with its icon (meaning never rests on colour). */
 export function Legend({ titles }: { titles: string[] }) {
   const t = useTheme();
   const seen = [
@@ -71,31 +71,44 @@ export function Legend({ titles }: { titles: string[] }) {
   return (
     <View
       style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
-      accessibilityLabel="Colour key"
+      accessibilityLabel="Section key"
     >
-      {seen.map((s) => (
-        <View
-          key={s.kind}
-          style={{
-            borderRadius: 999,
-            borderWidth: 1,
-            borderColor: t.tones[s.tone].line,
-            backgroundColor: t.tones[s.tone].fill,
-            paddingHorizontal: 8,
-            paddingVertical: 4,
-          }}
-        >
-          <Text
+      {seen.map((s) => {
+        // U2.3 (D-60 FR4): the chip draws its section's icon, so the key is read by icon and tag, not colour.
+        const Icon = symbols[s.icon];
+        return (
+          <View
+            key={s.kind}
             style={{
-              color: t.tones[s.tone].ink,
-              fontSize: typeScale.footnote.size,
-              fontWeight: "600",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: t.tones[s.tone].line,
+              backgroundColor: t.tones[s.tone].fill,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
             }}
           >
-            {s.tag}
-          </Text>
-        </View>
-      ))}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Icon size={14} color={t.tones[s.tone].ink} strokeWidth={1.8} />
+            </View>
+            <Text
+              style={{
+                color: t.tones[s.tone].ink,
+                fontSize: typeScale.footnote.size,
+                fontWeight: "600",
+              }}
+            >
+              {s.tag}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -211,12 +224,12 @@ export default function CaseChecklistView({
                 : "Check before you rely on one number"
             }
             tone="amber"
-            icon="book"
+            icon="caution"
           >
             {list.differences.map((d) => (
               <React.Fragment key={d.topic}>
                 <Txt bold>{d.topic}</Txt>
-                <Highlighted text={d.detail} tone="amber" size={15} />
+                <Highlighted text={d.detail} tone="slate" size={15} />
                 {d.adopted ? (
                   <>
                     <Txt bold size={15}>
@@ -224,7 +237,7 @@ export default function CaseChecklistView({
                         ? "Gas follows (book-based)"
                         : "Gas follows"}
                     </Txt>
-                    <Highlighted text={d.adopted.text} tone="green" size={15} />
+                    <Highlighted text={d.adopted.text} tone="slate" size={15} />
                     <Txt muted size={13}>
                       {d.adopted.why}
                     </Txt>

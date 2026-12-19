@@ -35,8 +35,10 @@ export default function AiConsent() {
       ) : (
         askable.map((f) => {
           const on = canSend(f.id, consents);
+          // U2.3c (D-60): allowed and not allowed are a state, not the action, so every feature card is slate and the
+          // words "allowed" and "not allowed" carry the difference.
           return (
-            <Card key={f.id} tone={on ? "teal" : "blue"}>
+            <Card key={f.id} tone="slate">
               <Txt bold>{`${f.title}: ${on ? "allowed" : "not allowed"}`}</Txt>
               <View style={{ gap: 4 }}>
                 <Txt size={15}>{`What is sent: ${f.sends}`}</Txt>

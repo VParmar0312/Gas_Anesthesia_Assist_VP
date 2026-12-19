@@ -18,6 +18,9 @@ import {
 } from "./notesToSave";
 import { saveCase } from "./saveCase";
 
+/** U2.3c (D-60): "Saved." is slate; a save that removed identifiers is a caution (amber, with its icon). */
+const REMOVED_ON_PHONE = "Removed on this phone: ";
+
 /**
  * S-111: typed notes whose automatic save the phone refused after the case page had gone, by case id, with the saved
  * notes they were typed over. Kept in memory only, never in storage, because the text is not yet de-identified (D-07).
@@ -106,7 +109,7 @@ export function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
       // Keep anything typed while the save ran.
       setText((now) => (now === typed ? kept : now));
       setSaid(
-        removed ? `Saved. Removed on this phone: ${removed}.` : "Saved.",
+        removed ? `Saved. ${REMOVED_ON_PHONE}${removed}.` : "Saved.",
       );
     },
     [id],
@@ -150,7 +153,7 @@ export function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
         onBlur={() => void persist(text)}
         multiline
       />
-      {said ? <Notice>{said}</Notice> : null}
+      {said ? <Notice caution={said.includes(REMOVED_ON_PHONE)}>{said}</Notice> : null}
       {notSaved && text !== (c.notes ?? "") ? (
         <Notice error>{storeWriteText(["cases"])}</Notice>
       ) : null}

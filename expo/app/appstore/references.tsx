@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
 import { V1Title } from '@/features/V1Frame';
-import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
+import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 // Phase V: v1 monographs with checked corrections applied (content/drugChecks.ts).
@@ -13,54 +13,15 @@ import { Drug } from '@/content/appstore/types';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
 
-// Color-code left border by drug category
-function getCategoryColor(category: string, Colors: LegacyColors): string {
-  switch (category) {
-    case 'Induction': return Colors.blue;
-    case 'Sedation': return Colors.purple;
-    case 'Opioid': return Colors.orange;
-    case 'Neuromuscular Blocker': return Colors.purple;
-    case 'Vasopressor': return Colors.emergency;
-    case 'Inotrope': return Colors.orange;
-    case 'Antihypertensive': return Colors.blue;
-    case 'Cardiovascular': return Colors.blue;
-    case 'Antiarrhythmic': return Colors.warning;
-    case 'Anticholinergic': return Colors.accent;
-    case 'Reversal': return Colors.success;
-    case 'Volatile': return Colors.accent;
-    case 'Antiemetic': return Colors.success;
-    case 'Hemostatic': return Colors.emergency;
-    case 'Emergency': return Colors.emergency;
-    case 'Analgesic': return Colors.orange;
-    case 'Bronchodilator': return Colors.blue;
-    default: return Colors.border;
-  }
+// U2.3c (S-133, D-60): a drug category is not a meaning, so every category is slate (secondary text on a raised fill)
+// and told apart by its name, as in Gas 2.0 (constants/theme.ts categoryTone). v1 coded categories by colour, which
+// put purple (Suggested only), red (crisis only) and amber (caution only) on ordinary drug groups. Words unchanged.
+function getCategoryColor(_category: string, Colors: LegacyColors): string {
+  return Colors.textSecondary;
 }
 
-function getCategoryMutedColor(category: string, Colors: LegacyColors): string {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept verbatim from the App Store v1.0.0 screen (opioid tab state is not rendered there)
-  const color = getCategoryColor(category, Colors);
-  // Return a muted version
-  switch (category) {
-    case 'Induction': return Colors.blueMuted;
-    case 'Sedation': return Colors.purpleMuted;
-    case 'Opioid': return Colors.orangeMuted;
-    case 'Neuromuscular Blocker': return Colors.purpleMuted;
-    case 'Vasopressor': return Colors.emergencyMuted;
-    case 'Inotrope': return Colors.orangeMuted;
-    case 'Antihypertensive': return Colors.blueMuted;
-    case 'Cardiovascular': return Colors.blueMuted;
-    case 'Antiarrhythmic': return Colors.warningMuted;
-    case 'Anticholinergic': return Colors.accentMuted;
-    case 'Reversal': return Colors.successMuted;
-    case 'Volatile': return Colors.accentMuted;
-    case 'Antiemetic': return Colors.successMuted;
-    case 'Hemostatic': return Colors.emergencyMuted;
-    case 'Emergency': return Colors.emergencyMuted;
-    case 'Analgesic': return Colors.orangeMuted;
-    case 'Bronchodilator': return Colors.blueMuted;
-    default: return Colors.surface;
-  }
+function getCategoryMutedColor(_category: string, Colors: LegacyColors): string {
+  return Colors.cardElevated;
 }
 
 function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean; onToggle: () => void }) {
@@ -73,7 +34,7 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
       accessibilityRole="button"
       accessibilityState={{ expanded }}
       aria-expanded={expanded}
-      style={[styles.drugCard, { borderLeftColor: catColor }]}
+      style={[styles.drugCard, { borderLeftColor: Colors.border }]}
       onPress={() => {
         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onToggle();
@@ -91,7 +52,7 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
 
       <View style={styles.drugDoseRow}>
         <Pill size={13} color={catColor} />
-        <Text style={[styles.drugDose, { color: catColor }]}>{drug.dose}</Text>
+        <Text style={[styles.drugDose, { color: Colors.textPrimary }]}>{drug.dose}</Text>
       </View>
       {drug.maxDose && <Text style={styles.drugMax}>{`Maximum: ${drug.maxDose}`}</Text>}
       {/* D-86: the dose's source in a few words, under the dose, collapsed or expanded. */}
@@ -103,36 +64,40 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
         <View style={styles.drugExpanded}>
           {drug.mechanism && (
             <View style={styles.drugDetailRow}>
-              <Zap size={13} color={Colors.accent} />
+              <Zap size={13} color={Colors.textSecondary} />
               <Text style={styles.drugDetailLabel}>Mechanism:</Text>
               <Text style={[styles.drugDetailValue, { flex: 1 }]}>{drug.mechanism}</Text>
             </View>
           )}
 
           <View style={styles.drugDetailRow}>
-            <Clock size={13} color={Colors.blue} />
+            <Clock size={13} color={Colors.textSecondary} />
             <Text style={styles.drugDetailLabel}>Onset:</Text>
             <Text style={styles.drugDetailValue}>{drug.onset}</Text>
           </View>
 
           <View style={styles.drugDetailRow}>
-            <Clock size={13} color={Colors.orange} />
+            <Clock size={13} color={Colors.textSecondary} />
             <Text style={styles.drugDetailLabel}>Duration:</Text>
             <Text style={styles.drugDetailValue}>{drug.duration}</Text>
           </View>
 
           {drug.pediatricDose && (
             <View style={styles.drugDetailRow}>
-              <Info size={13} color={Colors.blue} />
+              <Info size={13} color={Colors.textSecondary} />
               <Text style={styles.drugDetailLabel}>Peds dose:</Text>
               <Text style={[styles.drugDetailValue, { flex: 1 }]}>{drug.pediatricDose}</Text>
             </View>
           )}
 
           {drug.contraindications && (
-            <View style={[styles.contraCard, { borderColor: Colors.emergencyMuted }]}>
+            // U2.3c (S-133, D-60): Contraindications is the drug's caution (amber with the caution icon), as on the Gas
+            // 2.0 drug page; Key Interactions is slate. Red is crisis or destructive only.
+            <View style={[styles.contraCard, { borderColor: Colors.warning }]}>
               <View style={styles.contraHeader}>
-                <AlertTriangle size={12} color={Colors.emergency} />
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+                  <AlertCircle size={12} color={Colors.warning} />
+                </View>
                 <Text style={styles.contraTitle}>Contraindications</Text>
               </View>
               <Text style={styles.contraText}>{drug.contraindications}</Text>
@@ -140,10 +105,10 @@ function DrugCard({ drug, expanded, onToggle }: { drug: Drug; expanded: boolean;
           )}
 
           {drug.interactions && (
-            <View style={[styles.contraCard, { borderColor: Colors.warningMuted }]}>
+            <View style={[styles.contraCard, { borderColor: Colors.border }]}>
               <View style={styles.contraHeader}>
-                <AlertTriangle size={12} color={Colors.warning} />
-                <Text style={[styles.contraTitle, { color: Colors.warning }]}>Key Interactions</Text>
+                <AlertTriangle size={12} color={Colors.textSecondary} />
+                <Text style={[styles.contraTitle, { color: Colors.textSecondary }]}>Key Interactions</Text>
               </View>
               <Text style={styles.contraText}>{drug.interactions}</Text>
             </View>
@@ -207,10 +172,12 @@ const abgSteps = (Colors: LegacyColors) => [
   },
 ];
 
+// U2.3c (S-133, D-60): the lab groups are sibling sections, so they are slate and told apart by their titles; v1
+// coloured them red, amber, blue and orange with no meaning. The critical values below keep a caution: amber with the
+// caution icon. Values and words unchanged (D-12).
 const labSections = (Colors: LegacyColors) => [
   {
     title: 'Electrolytes — Critical Values',
-    color: Colors.emergency,
     items: [
       { label: 'Sodium (Na⁺)', normal: '136–145 mEq/L', critical: '<120 or >160', notes: 'Hyponatremia: seizure risk <120. SIADH vs DI vs dehydration.' },
       { label: 'Potassium (K⁺)', normal: '3.5–5.0 mEq/L', critical: '<2.5 or >6.5', notes: 'Hyperkalemia → peaked T waves, wide QRS, VF. Succinylcholine raises K+ ~0.5 mEq/L.' },
@@ -221,7 +188,6 @@ const labSections = (Colors: LegacyColors) => [
   },
   {
     title: 'Hematology',
-    color: Colors.emergency,
     items: [
       { label: 'Hemoglobin (Hgb)', normal: 'Male: 13.5–17.5 g/dL | Female: 12–16 g/dL', critical: '<7 g/dL (transfusion threshold)', notes: 'Transfuse if Hgb <7 (most patients) or <8 (cardiac/poor reserve). Consider symptoms and EBL.' },
       { label: 'Hematocrit (Hct)', normal: 'Male: 41–53% | Female: 36–46%', critical: '<21%', notes: 'Hgb ≈ Hct/3. Minimum acceptable Hct typically 20–25% depending on patient factors.' },
@@ -231,7 +197,6 @@ const labSections = (Colors: LegacyColors) => [
   },
   {
     title: 'Coagulation',
-    color: Colors.warning,
     items: [
       { label: 'INR (PT ratio)', normal: '0.8–1.2', critical: '>3.0 (spontaneous bleeding)', notes: 'Neuraxial: INR <1.5 (ASRA). Warfarin reversal: Vitamin K + 4F-PCC or FFP.' },
       { label: 'aPTT', normal: '25–35 sec', critical: '>70 sec', notes: 'Heparin monitoring. Therapeutic aPTT: 60–100 sec. Normal aPTT required before neuraxial.' },
@@ -241,7 +206,6 @@ const labSections = (Colors: LegacyColors) => [
   },
   {
     title: 'Renal Function',
-    color: Colors.blue,
     items: [
       { label: 'Creatinine (Cr)', normal: 'Male: 0.7–1.3 mg/dL | Female: 0.5–1.1 mg/dL', critical: 'AKI if rise ≥0.3 mg/dL in 48h', notes: 'eGFR <30: avoid NSAIDs, nephrotoxins, LMWH accumulation risk, renally-cleared NMBAs.' },
       { label: 'BUN', normal: '7–25 mg/dL', critical: '>100 mg/dL (uremia)', notes: 'BUN:Cr ratio >20: pre-renal. BUN:Cr <10: intrinsic renal or low protein intake.' },
@@ -251,7 +215,6 @@ const labSections = (Colors: LegacyColors) => [
   },
   {
     title: 'Liver Function',
-    color: Colors.orange,
     items: [
       { label: 'ALT / AST', normal: '<40 U/L', critical: '>10× normal = acute hepatitis', notes: 'Elevated in hepatotoxicity (halothane — historical, propofol rare, acetaminophen OD). Affects drug metabolism.' },
       { label: 'Total Bilirubin', normal: '<1.2 mg/dL', critical: '>10 mg/dL (severe)', notes: 'Conjugated (direct) = biliary obstruction. Unconjugated = hemolysis or liver failure.' },
@@ -261,7 +224,6 @@ const labSections = (Colors: LegacyColors) => [
   },
   {
     title: 'Cardiac Biomarkers',
-    color: Colors.emergency,
     items: [
       { label: 'Troponin I/T (hs)', normal: 'hs-TnI: <26 ng/L (male), <16 ng/L (female)', critical: 'Any rise = myocardial injury', notes: 'Periop MI: MINS (Myocardial Injury after Noncardiac Surgery). Rises 3–6h, peaks 12–24h. Doubles in acute MI.' },
       { label: 'BNP / NT-proBNP', normal: 'BNP <100 pg/mL | NT-proBNP <125 pg/mL (<75yr)', critical: 'BNP >400 = HF likely', notes: 'Elevated preop: high periop cardiac risk. Rises with volume overload. Renal failure raises NT-proBNP independently.' },
@@ -287,7 +249,7 @@ function LabsContent() {
         style={styles.labSectionHeader}
         onPress={() => setExpandedABG(v => !v)}
       >
-        <Activity size={16} color={Colors.accent} />
+        <Activity size={16} color={Colors.textSecondary} />
         <Text style={styles.labSectionTitle}>ABG Interpretation — Step-by-Step</Text>
         {expandedABG ? <ChevronUp size={16} color={Colors.textTertiary} /> : <ChevronDown size={16} color={Colors.textTertiary} />}
       </Pressable>
@@ -323,10 +285,10 @@ function LabsContent() {
             accessibilityRole="button"
             accessibilityState={{ expanded: expandedSection === sIdx }}
             aria-expanded={expandedSection === sIdx}
-            style={[styles.labSectionHeader, { borderLeftColor: section.color, borderLeftWidth: 3 }]}
+            style={styles.labSectionHeader}
             onPress={() => setExpandedSection(prev => prev === sIdx ? null : sIdx)}
           >
-            <Text style={[styles.labSectionTitle, { color: section.color }]}>{section.title}</Text>
+            <Text style={styles.labSectionTitle}>{section.title}</Text>
             {expandedSection === sIdx
               ? <ChevronUp size={16} color={Colors.textTertiary} />
               : <ChevronDown size={16} color={Colors.textTertiary} />}
@@ -343,7 +305,10 @@ function LabsContent() {
                   </View>
                   <View style={styles.labItemRow}>
                     <Text style={styles.labNormalLabel}>Critical</Text>
-                    <Text style={[styles.labNormalValue, { color: Colors.emergency }]}>{item.critical}</Text>
+                    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+                      <AlertCircle size={13} color={Colors.warning} />
+                    </View>
+                    <Text style={[styles.labNormalValue, { color: Colors.warning }]}>{item.critical}</Text>
                   </View>
                   <Text style={styles.labItemNotes}>{item.notes}</Text>
                 </View>
@@ -491,18 +456,19 @@ export default function ReferencesScreen() {
               <View key={idx} style={styles.anticoagCard}>
                 <Text style={styles.anticoagName}>{agent.name}</Text>
                 <View style={styles.anticoagGrid}>
-                  <View style={[styles.anticoagCell, { borderColor: Colors.emergencyMuted }]}>
+                  {/* U2.3c (S-133, D-60): hold and restart times are values, not a crisis or a success: plain text. */}
+                  <View style={[styles.anticoagCell, { borderColor: Colors.border }]}>
                     <Text style={styles.anticoagLabel}>Hold Before</Text>
-                    <Text style={[styles.anticoagValue, { color: Colors.emergency }]}>{agent.holdTime}</Text>
+                    <Text style={[styles.anticoagValue, { color: Colors.textPrimary }]}>{agent.holdTime}</Text>
                   </View>
-                  <View style={[styles.anticoagCell, { borderColor: Colors.successMuted }]}>
+                  <View style={[styles.anticoagCell, { borderColor: Colors.border }]}>
                     <Text style={styles.anticoagLabel}>Restart After</Text>
-                    <Text style={[styles.anticoagValue, { color: Colors.success }]}>{agent.restartTime}</Text>
+                    <Text style={[styles.anticoagValue, { color: Colors.textPrimary }]}>{agent.restartTime}</Text>
                   </View>
                 </View>
                 <Text style={styles.anticoagNotes}>{agent.notes}</Text>
                 <View style={styles.labRow}>
-                  <Clock size={12} color={Colors.blue} />
+                  <Clock size={12} color={Colors.textSecondary} />
                   <Text style={styles.labLabel}>Lab Check:</Text>
                   <Text style={styles.labValue}>{agent.labCheck}</Text>
                 </View>
@@ -610,7 +576,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     backgroundColor: Colors.surface,
   },
   contraHeader: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  contraTitle: { ...textRoles.label, color: Colors.emergency, textTransform: 'uppercase', letterSpacing: 0.4 },
+  contraTitle: { ...textRoles.label, color: Colors.warning, textTransform: 'uppercase', letterSpacing: 0.4 },
   contraText: { ...textRoles.secondary, color: Colors.textSecondary },
   notesContainer: { marginTop: 4 },
   drugNotes: { ...textRoles.secondary, color: Colors.textSecondary },
@@ -630,18 +596,18 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   anticoagNotes: { ...textRoles.secondary, color: Colors.textSecondary, marginBottom: 8 },
   labRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   labLabel: { ...textRoles.label, color: Colors.textTertiary },
-  labValue: { ...textRoles.label, color: Colors.blue },
+  labValue: { ...textRoles.label, color: Colors.textPrimary },
   asraNote: {
     backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: Colors.blueMuted,
+    borderColor: Colors.border,
     borderLeftWidth: 4,
-    borderLeftColor: Colors.blue,
+    borderLeftColor: Colors.textSecondary,
   },
-  asraNoteTitle: { ...textRoles.label, color: Colors.blue, marginBottom: 8 },
+  asraNoteTitle: { ...textRoles.label, color: Colors.textPrimary, marginBottom: 8 },
   asraNoteText: { ...textRoles.secondary, color: Colors.textSecondary },
   bottomSpacer: { height: 20 },
   // Labs
@@ -662,17 +628,17 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.accentMuted,
+    borderColor: Colors.border,
     marginBottom: 8,
   },
   abgStep: { paddingBottom: 16, marginBottom: 16 },
   abgStepBorder: { borderBottomWidth: 1, borderBottomColor: Colors.border },
   abgStepHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
   abgStepNum: {
-    width: 26, height: 26, borderRadius: 12, backgroundColor: Colors.accentMuted,
+    width: 26, height: 26, borderRadius: 12, backgroundColor: Colors.cardElevated,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  abgStepNumText: { ...textRoles.label, color: Colors.accent },
+  abgStepNumText: { ...textRoles.label, color: Colors.textSecondary },
   abgStepTitle: { ...textRoles.cardTitle, color: Colors.textPrimary },
   abgNormal: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },
   abgInterpRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingLeft: 36, marginBottom: 4 },

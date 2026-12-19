@@ -22,7 +22,11 @@ export function SaveAsMine({ c, staff }: { c: GasCase; staff: string[] }) {
   const { data: lists, loaded } = useStore(myChecklistStore);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ id: string; note: string } | null>(null);
+  const [saved, setSaved] = useState<{
+    id: string;
+    note: string;
+    removed: boolean;
+  } | null>(null);
   if (!c.checklist.length) return null;
   const fromId = caseListIds(c).find((id) => lists.some((l) => l.id === id));
   const from = fromId
@@ -43,13 +47,19 @@ export function SaveAsMine({ c, staff }: { c: GasCase; staff: string[] }) {
       note: removed.length
         ? `${what} Removed before saving: ${describeFindings(removed)}.`
         : what,
+      // U2.3c (D-60): the saved note is a confirmation (slate); identifiers removed before saving are a caution.
+      removed: removed.length > 0,
     });
     setOpen(false);
     setName(null);
   };
   return (
     <>
-      {saved ? <Notice appear>{saved.note}</Notice> : null}
+      {saved ? (
+        <Notice appear caution={saved.removed}>
+          {saved.note}
+        </Notice>
+      ) : null}
       {saved ? (
         <Button
           subtle

@@ -1,8 +1,21 @@
-import React, { PropsWithChildren, useEffect, useState } from "react";
-import { Animated, Platform, Pressable, View } from "react-native";
+import React, {
+  PropsWithChildren,
+  ReactNode,
+  useEffect,
+  useState,
+} from "react";
+import {
+  Animated,
+  Platform,
+  Pressable,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { feel } from "../../services/haptics";
 import { metrics, Tone } from "../../constants/theme";
 import { Button } from "./Button";
+import { CautionGlyph } from "./Card";
+import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
 import { useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -32,35 +45,89 @@ export function Notice({
   children,
   error = false,
   appear = false,
+  caution = false,
+  icon,
 }: PropsWithChildren<{
   error?: boolean;
   /** Y-12: the notice answers a tap (saved, undone, failed); it fades in. Notices present when a screen opens do not. */
   appear?: boolean;
+  /**
+   * U2.3c (S-077, D-60): amber with the caution icon, only when the caller says the text is a caution (a limit of the
+   * tool, identifiers removed before saving, a detail still needed, a step that clears saved work). Every other notice
+   * (a confirmation such as "Saved." or "Signed in.", or information) is slate with no icon. The caller decides;
+   * tests/colour-meaning.test.ts lists every notice with its kind.
+   */
+  caution?: boolean;
+  /** U2.3 (S-077, D-60): an icon before the text, hidden from screen readers; a standing caution passes the caution icon. */
+  icon?: ReactNode;
 }>) {
-  const body = <NoticeBody error={error}>{children}</NoticeBody>;
+  const body = (
+    <NoticeBody error={error} caution={caution} icon={icon}>
+      {children}
+    </NoticeBody>
+  );
   return appear ? <Appear>{body}</Appear> : body;
 }
 function NoticeBody({
   children,
   error,
-}: PropsWithChildren<{ error: boolean }>) {
+  caution,
+  icon: iconProp,
+}: PropsWithChildren<{ error: boolean; caution: boolean; icon?: ReactNode }>) {
   const t = useTheme();
+  // U2.3c (S-077, D-60): an amber notice is a caution, so it always shows the caution icon (colour is never the only
+  // signal); a caller may pass another icon. A confirmation (caution false) is slate with no icon: amber would call a
+  // saved or logged case a caution. The error alert keeps its own (rose) look.
+  const amber = !error && caution;
+  const icon = iconProp ?? (amber ? <CautionGlyph /> : undefined);
+  // From the largest standard text size the icon sits above the text, as Row's does, so the text keeps the full width.
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const text =
+    typeof children === "string" || typeof children === "number" ? (
+      <Txt>{children}</Txt>
+    ) : (
+      children
+    );
   return (
     <View
       accessibilityRole={error ? "alert" : undefined}
       style={{
         borderLeftWidth: 3,
-        borderLeftColor: error ? t.danger : t.warning,
+        borderLeftColor: error
+          ? t.danger
+          : amber
+            ? t.warning
+            : t.tones.slate.ink,
         padding: 16,
         borderRadius: 12,
         gap: 8,
-        backgroundColor: error ? t.tones.rose.fill : t.tones.amber.fill,
+        backgroundColor: error
+          ? t.tones.rose.fill
+          : amber
+            ? t.tones.amber.fill
+            : t.tones.slate.fill,
       }}
     >
-      {typeof children === "string" || typeof children === "number" ? (
-        <Txt>{children}</Txt>
+      {icon ? (
+        <View
+          style={{
+            flexDirection: stacked ? "column" : "row",
+            alignItems: "flex-start",
+            gap: 8,
+          }}
+        >
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+          >
+            {icon}
+          </View>
+          <View style={stacked ? { gap: 8 } : { flex: 1, gap: 8 }}>{text}</View>
+        </View>
       ) : (
-        children
+        text
       )}
     </View>
   );
@@ -68,11 +135,33 @@ function NoticeBody({
 export function Accordion({
   title,
   children,
-  tone = "blue",
+  tone = "slate",
+  icon: iconProp,
   defaultOpen = false,
-}: PropsWithChildren<{ title: string; tone?: Tone; defaultOpen?: boolean }>) {
+}: PropsWithChildren<{
+  title: string;
+  tone?: Tone;
+  /**
+   * U2.3 (S-077, D-60): the section's icon, drawn before the title and hidden from screen readers (the title carries
+   * the meaning). An amber fold is a caution and passes the caution icon, so colour is never the only signal.
+   */
+  icon?: ReactNode;
+  defaultOpen?: boolean;
+}>) {
   const [open, setOpen] = useState(defaultOpen);
   const t = useTheme();
+  // U2.3c (D-60): a fold with no tone is slate (a category, not a meaning); an amber fold is a caution and draws the
+  // caution icon when the caller passes none.
+  const icon = iconProp ?? (tone === "amber" ? <CautionGlyph /> : undefined);
+  // From the largest standard text size the icon sits above the title, as Row's does. Below it the title stays beside
+  // the icon and drops under it (flexWrap) only when it would not fit on the line, so no word is split to make room.
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const label = (
+    <Txt bold>
+      {open ? "−" : "+"} {title}
+    </Txt>
+  );
   return (
     <View style={{ gap: 8 }}>
       <Pressable
@@ -90,9 +179,27 @@ export function Accordion({
           },
         ]}
       >
-        <Txt bold>
-          {open ? "−" : "+"} {title}
-        </Txt>
+        {icon ? (
+          <View
+            style={{
+              flexDirection: stacked ? "column" : "row",
+              flexWrap: stacked ? "nowrap" : "wrap",
+              alignItems: stacked ? "flex-start" : "center",
+              gap: 8,
+            }}
+          >
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              aria-hidden
+            >
+              {icon}
+            </View>
+            <View style={{ flexGrow: 1, flexShrink: 1 }}>{label}</View>
+          </View>
+        ) : (
+          label
+        )}
       </Pressable>
       {open && <Appear>{children}</Appear>}
     </View>

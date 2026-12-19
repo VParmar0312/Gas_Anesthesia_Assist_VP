@@ -59,7 +59,7 @@ export function NoteIcon({ entryId }: { entryId: string }) {
     >
       <NotebookPen
         size={22}
-        color={has ? t.warning : t.muted}
+        color={has ? t.accent : t.muted}
         strokeWidth={2}
       />
     </Pressable>
@@ -89,7 +89,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
   const staff = [...staffNames(logged), ...caseStaff(prepared, prefs)];
   if (draft === null)
     return note ? (
-      <Card tone="amber">
+      <Card tone="slate">
         <Txt bold size={15}>
           Your note
         </Txt>
@@ -102,7 +102,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
     ) : null;
   const check = cleanNote(draft, staff);
   return (
-    <Card tone="amber">
+    <Card tone="slate">
       <Field
         label="Your note"
         value={draft}
@@ -115,7 +115,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         {`On this phone only, never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}
       </Txt>
       {check.findings.length > 0 && (
-        <Notice>{`Possible patient identifiers (${describeFindings(check.findings)}). Saving replaces them: ${check.text}`}</Notice>
+        <Notice caution>{`Possible patient identifiers (${describeFindings(check.findings)}). Saving replaces them: ${check.text}`}</Notice>
       )}
       <AsyncButton
         title={draft.trim() ? "Save note" : note ? "Delete note" : "Done"}

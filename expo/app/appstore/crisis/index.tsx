@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from '../../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { fillBehind, resolveV1Color } from '@/constants/legacyPalette';
+import { fillBehind } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { useReducedMotion } from '@/components/ui/useReducedMotion';
 
@@ -82,7 +82,7 @@ export default function CrisisScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.warningBanner}>
-        <AlertTriangle size={20} color={Colors.warning} />
+        <AlertTriangle size={20} color={Colors.textSecondary} />
         <Text style={styles.warningText}>
           One-tap access to OR emergency protocols
         </Text>
@@ -102,7 +102,9 @@ export default function CrisisScreen() {
           id={protocol.id}
           title={protocol.title}
           subtitle={protocol.subtitle}
-          color={resolveV1Color(protocol.color, Colors)}
+          // U2.3c (S-133, D-60): every protocol here is a crisis, so every card is the crisis colour; v1 coloured them
+          // red, orange or yellow by protocol, and amber means a caution elsewhere. protocol.color stays in the content.
+          color={Colors.emergency}
           icon={protocol.icon}
           onPress={() => router.push(`/appstore/crisis/${protocol.id}` as any)}
         />
@@ -127,17 +129,18 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Colors.warningMuted,
+    // U2.3c (D-60): the banner says what the list is, not a caution: slate.
+    backgroundColor: Colors.cardElevated,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: Colors.warning,
+    borderColor: Colors.border,
   },
   warningText: {
     ...textRoles.label,
     flex: 1,
-    color: Colors.warning,
+    color: Colors.textPrimary,
   },
   hotlineCard: {
     flexDirection: 'row',

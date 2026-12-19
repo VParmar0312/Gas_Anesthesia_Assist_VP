@@ -3,7 +3,7 @@ import AcidBase from "../../features/AcidBase";
 import DrugDetail from "../../features/DrugDetail";
 import { AddToCase } from "../../features/case/AddToCase";
 import { drugReferences } from "../../content/drugs";
-import { Panel } from "../../components/ui/clinical";
+import { Panel, PanelRows } from "../../components/ui/clinical";
 import Anticoagulation from "../../features/Anticoagulation";
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
@@ -167,10 +167,10 @@ export default function Detail() {
         </View>
       ) : null}
       {points && (
-        <Panel title="Key points" tone="blue">
+        <Panel title="Key points" tone="slate" icon="quote">
           <BodyText
             body={points.map((l) => `• ${asPoint(l)}`).join("\n")}
-            tone="blue"
+            tone="slate"
           />
         </Panel>
       )}
@@ -183,13 +183,13 @@ export default function Detail() {
       {images && <BlockImages set={images} />}
       {viewAt === "top" && viewChoice}
       {sheet && (
-        <Panel title="At a glance" tone="blue">
+        <Panel title="At a glance" tone="slate" icon="eye">
           {sheet.rows.map((r) => (
             <React.Fragment key={r.label}>
               <Txt bold size={15}>
                 {r.label}
               </Txt>
-              <BodyText body={r.value} size={15} tone="blue" />
+              <BodyText body={r.value} size={15} tone="slate" />
             </React.Fragment>
           ))}
         </Panel>
@@ -198,12 +198,14 @@ export default function Detail() {
       {checklist && tools.length ? (
         <Panel
           title="Calculators and tools for this case"
-          tone="blue"
+          tone="slate"
           icon="calculator"
         >
-          {tools.map((e) => (
-            <EntryRow key={e.id} entry={e} />
-          ))}
+          <PanelRows>
+            {tools.map((e) => (
+              <EntryRow key={e.id} entry={e} flat />
+            ))}
+          </PanelRows>
         </Panel>
       ) : null}
       {viewAt === "tools" && viewChoice}
@@ -245,7 +247,7 @@ export default function Detail() {
                   showing its first line. In-depth shows every section open, as the reader asked for depth. */}
               <Panel
                 title={s.title}
-                tone={entry.kind === "procedure" ? "teal" : "blue"}
+                tone="slate"
                 collapsible={mode !== "learn" && i > 0}
                 glance={bodyLines(s.body)[0]}
                 // S-008 rule 2: open state remembered per page type (content/sectionState.ts), not per page.
@@ -258,7 +260,7 @@ export default function Detail() {
               >
                 <BodyText
                   body={s.body}
-                  tone={entry.kind === "procedure" ? "teal" : "blue"}
+                  tone="slate"
                   quick={mode !== "learn"}
                 />
               </Panel>
@@ -269,7 +271,8 @@ export default function Detail() {
       {blocks && (
         <Panel
           title={`Blocks for this surgery: ${blocks.category}`}
-          tone="green"
+          tone="slate"
+          icon="syringe"
         >
           {blocks.options.map((o) => {
             const block = catalog.find((e) => e.id === o.blockId);

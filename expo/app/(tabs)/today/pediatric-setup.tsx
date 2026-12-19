@@ -149,12 +149,12 @@ function PediatricForm({
       />
       {error && <Notice error>{error}</Notice>}
       {fromCase && (
-        <Notice>
+        <Notice caution>
           {`From the case: ${[prefill.age && `age ${prefill.age} months`, prefill.weight && `weight ${prefill.weight} kg`].filter(Boolean).join(", ")}. Check them against the chart; they are kept only when you save.`}
         </Notice>
       )}
       {stale && (
-        <Notice>
+        <Notice caution>
           Previous-day session. Start a new session before preparing for another
           case. Saved values are shown for review, not automatically reused.
         </Notice>
@@ -166,7 +166,7 @@ function PediatricForm({
             ? `Saved ${new Date(session.savedAt).toLocaleString()}`
             : "No saved measurements"
         }
-        tone="blue"
+        tone="slate"
         icon="baby"
       >
         <Field
@@ -188,18 +188,18 @@ function PediatricForm({
           device until the session is reset; verify before reuse.
         </Txt>
         {!dirty && data.savedAt && (
-          <Badge label={ageContext(data.ageMonths)} tone="blue" />
+          <Badge label={ageContext(data.ageMonths)} />
         )}
       </Panel>
       <Panel
         title="Sizes and doses"
         subtitle={`For ${age || "?"} months and ${weight || "?"} kg, App Store v1.0.0 formulas`}
-        tone="purple"
+        tone="slate"
         icon="baby"
       >
         <SizesAndDoses age={age} weight={weight} />
       </Panel>
-      <Panel title="Preparation review" tone="teal" icon="check">
+      <Panel title="Preparation review" tone="slate" icon="check">
         <Progress
           label="Checks acknowledged"
           value={checks.length}
@@ -271,7 +271,7 @@ function PediatricForm({
         onPress={() => setReset(true)}
       />
       {reset && (
-        <Notice>
+        <Notice caution>
           <Txt>Clear saved age, weight and checkmarks for a new session?</Txt>
           <AsyncButton
             title="Confirm new pediatric session"

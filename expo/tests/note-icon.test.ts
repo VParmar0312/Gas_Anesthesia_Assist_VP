@@ -59,7 +59,9 @@ test("S-008: a block's area photo comes before the Side choice, which still prec
 test("S-008: a drug page opens on its dose; the View choice follows the dosing panel and its warning", () => {
   const src = read(whereIs('title="Dosing context"', "drug")[0]);
   const dose = src.indexOf('title="Dosing context"');
-  const warn = src.indexOf("<Notice error>{drug.warning}</Notice>");
+  // U2.3 (D-60): the standing caution is the amber notice with the caution icon, no longer the error variant; U2.3c
+  // final fix: a notice is amber only when its caller passes caution. The order check is unchanged.
+  const warn = src.indexOf('<Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>');
   const view = src.indexOf('label="View"');
   assert.ok(dose > 0 && warn > dose && view > warn);
 });

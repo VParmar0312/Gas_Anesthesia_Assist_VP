@@ -6,7 +6,7 @@ import { View, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight } from "../components/ui/icons";
 import { catalog, Entry } from "../content/catalog";
-import { categoryTone } from "../constants/theme";
+import { categoryIcon, roleTone, type Tone } from "../constants/theme";
 import { searchCases, searchEntries } from "../services/search";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { summary as caseSummary } from "./QuickLog";
@@ -68,20 +68,20 @@ const icons: Record<string, SymbolName> = {
 export function EntryRow({
   entry,
   onOpen,
+  flat = false,
 }: {
   entry: Entry;
   onOpen?: () => void;
+  /** A row inside a Panel (rule 2): no box of its own and no side padding; PanelRows draws the hairline between rows. */
+  flat?: boolean;
 }) {
   const { locked } = useLock();
   const router = useRouter(),
     t = useTheme(),
-    tone = categoryTone(
-      entry.kind === "drug"
-        ? entry.summary
-        : entry.kind === "tool"
-          ? entry.title
-          : entry.kind,
-    );
+    // U2.3 (S-077, D-60): rose only for a crisis protocol; every other row is slate and told apart by its icon.
+    tone: Tone = entry.kind === "crisis" ? roleTone.danger : "slate",
+    icon: SymbolName =
+      entry.kind === "drug" ? categoryIcon(entry.summary, "pill") : (icons[entry.kind] ?? "book");
   return (
     <Pressable
       accessibilityRole="button"
@@ -92,19 +92,23 @@ export function EntryRow({
         router.push(entryRoute(entry));
       }}
       style={({ pressed }) => ({
-        borderWidth: 1,
-        borderLeftWidth: 4,
-        borderColor: t.tones[tone].line,
-        backgroundColor: pressed ? t.tones[tone].fill : t.surface,
-        borderRadius: 22,
-        padding: 16,
+        ...(flat
+          ? { paddingVertical: 12, minHeight: 64, opacity: pressed ? 0.75 : 1 }
+          : {
+              borderWidth: 1,
+              borderLeftWidth: 4,
+              borderColor: t.tones[tone].line,
+              backgroundColor: pressed ? t.tones[tone].fill : t.surface,
+              borderRadius: 22,
+              padding: 16,
+              minHeight: 82,
+            }),
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        minHeight: 82,
       })}
     >
-      <IconBox icon={icons[entry.kind] ?? "book"} tone={tone} />
+      <IconBox icon={icon} tone={tone} />
       <View style={{ flex: 1, gap: 4 }}>
         <Txt size={12} muted>
           {entry.kind.toUpperCase()}
@@ -134,7 +138,7 @@ function CaseHit({
 }) {
   const [expanded, setExpanded] = useState(false);
   const t = useTheme(),
-    tone = "green" as const;
+    tone = "slate" as const;
   return (
     <Pressable
       accessibilityRole="button"
@@ -359,27 +363,29 @@ function SearchPage({
           </ScrollView>
         </>
       )}
+      {/* U2.3b (S-077, D-60): every category tile is slate and told apart by its icon; rose only for Crisis protocols.
+          Amber here read as the caution it means on drug pages. */}
       {!query && title === "Tools" && (
         <Grid>
           <Tile
             title="Clinical calculators"
             subtitle="Weight, fluids, blood, LA, MAC, PONV, drips, antibiotics"
             icon="calculator"
-            tone="teal"
+            tone="slate"
             onPress={() => router.push("/appstore/calculators")}
           />
           <Tile
             title="Pediatric sizing"
             subtitle="ETT, LMA, blade, doses"
             icon="baby"
-            tone="blue"
+            tone="slate"
             onPress={() => router.push("/appstore/pediatric")}
           />
           <Tile
             title="Drug reference"
             subtitle="67 drugs and anticoagulation"
             icon="pill"
-            tone="purple"
+            tone="slate"
             onPress={() => router.push("/appstore/references")}
           />
           <Tile
@@ -397,28 +403,28 @@ function SearchPage({
             title="Room setup"
             subtitle="Resume your preparation"
             icon="check"
-            tone="teal"
+            tone="slate"
             onPress={() => router.push("/preflight")}
           />
           <Tile
             title="Pediatric sizing"
             subtitle="ETT, LMA, blade, doses"
             icon="baby"
-            tone="blue"
+            tone="slate"
             onPress={() => router.push("/appstore/pediatric")}
           />
           <Tile
             title="Pediatric checklist"
             subtitle="Saved age, weight & checks"
-            icon="baby"
-            tone="teal"
+            icon="list"
+            tone="slate"
             onPress={() => router.push("/pediatric-setup")}
           />
           <Tile
             title="Airway assessment"
             subtitle="Mallampati, LEMON, STOP-Bang"
             icon="airway"
-            tone="amber"
+            tone="slate"
             onPress={() => router.push("/appstore/airway")}
           />
         </Grid>
@@ -429,28 +435,28 @@ function SearchPage({
             <Tile
               title="Pharmacology"
               subtitle="Source-linked drug cards"
-              tone="purple"
+              tone="slate"
               icon="pill"
               onPress={() => setKind("drug")}
             />
             <Tile
               title="Labs & ABG"
               subtitle="Interpretation & arithmetic"
-              tone="blue"
+              tone="slate"
               icon="lab"
               onPress={() => router.push("/library/labs")}
             />
             <Tile
               title="Anticoagulation"
               subtitle="Match the exact scenario"
-              tone="amber"
+              tone="slate"
               icon="clock"
               onPress={() => router.push("/library/anticoag")}
             />
             <Tile
               title="Cheat sheets"
               subtitle="Doses, limits and first steps on one screen"
-              tone="teal"
+              tone="slate"
               icon="book"
               onPress={() => router.push("/library/cheat-sheets")}
             />
@@ -458,7 +464,7 @@ function SearchPage({
             <Tile
               title="Airway"
               subtitle="Observations & OSA"
-              tone="amber"
+              tone="slate"
               icon="airway"
               onPress={() => router.push("/airway-assessment")}
             />

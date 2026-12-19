@@ -80,7 +80,7 @@ export function TrainingQuestion() {
   const done = () =>
     void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
   return (
-    <Card tone="purple">
+    <Card tone="slate">
       <Txt bold size={17}>
         About your training
       </Txt>

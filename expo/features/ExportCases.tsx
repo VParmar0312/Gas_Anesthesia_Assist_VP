@@ -29,7 +29,7 @@ export default function ExportCases() {
       lastExportAt: new Date().toISOString(),
     }));
   return (
-    <Accordion title="Export cases" tone="blue">
+    <Accordion title="Export cases" tone="slate">
       <Txt muted size={13}>
         {`${cases.length} cases. Exports stay on this device until you share them; choose where they go.`}
       </Txt>

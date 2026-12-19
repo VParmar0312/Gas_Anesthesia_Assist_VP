@@ -13,8 +13,8 @@ export default function Labs() {
       back
       actions={<FavoriteIcon id="labs" />}
     >
-      <Badge label="ADULT REFERENCE DRAFT" tone="blue" />
-      <Notice>
+      <Badge label="ADULT REFERENCE DRAFT" />
+      <Notice caution>
         Source reconciliation is not independent clinical approval. Ranges are
         laboratory-specific examples, not treatment thresholds. Use the actual
         laboratory report and local escalation pathway for urgent results.
@@ -22,7 +22,7 @@ export default function Labs() {
       <Panel
         title="ABG, one step at a time"
         subtitle="pH → components → compensation → gap → oxygenation"
-        tone="teal"
+        tone="slate"
         icon="activity"
       >
         <Txt>Explicit inputs, visible formulas, and room for uncertainty.</Txt>

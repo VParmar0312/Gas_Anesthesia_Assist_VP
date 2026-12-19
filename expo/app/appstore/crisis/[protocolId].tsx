@@ -5,7 +5,6 @@ import { AlertCircle, CheckCircle2 } from '../../../components/ui/icons';
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { resolveV1Color } from '@/constants/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel } from '@/components/ui';
@@ -60,8 +59,9 @@ export default function ProtocolDetailScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.headerBanner, { borderColor: resolveV1Color(protocol.color, Colors) }]}>
-          <Text style={[styles.headerTitle, { color: resolveV1Color(protocol.color, Colors) }]}>{protocol.title}</Text>
+        {/* U2.3c (S-133, D-60): a crisis protocol's header is the crisis colour, whatever v1's per-protocol colour was. */}
+        <View style={[styles.headerBanner, { borderColor: Colors.emergency }]}>
+          <Text style={[styles.headerTitle, { color: Colors.emergency }]}>{protocol.title}</Text>
           <Text style={styles.headerSubtitle}>{protocol.subtitle}</Text>
         </View>
 
@@ -79,9 +79,9 @@ export default function ProtocolDetailScreen() {
               step={1}
               value={dantroleneWeight}
               onValueChange={setDantroleneWeight}
-              minimumTrackTintColor={Colors.emergency}
+              minimumTrackTintColor={Colors.accent}
               maximumTrackTintColor={Colors.border}
-              thumbTintColor={Colors.emergency}
+              thumbTintColor={Colors.accent}
             />
             <View style={styles.dantroleneResults}>
               <View style={styles.dantroleneResult}>

@@ -108,33 +108,34 @@ export default function OperatingRoom() {
   const tools = (
     <>
       <Txt bold>Tools in the room</Txt>
+      {/* U2.3b fix 4 (S-077, D-60): the four tiles are slate and told apart by their icons, as on Library and Tools. */}
       <Grid>
         <Tile
           title="Calculators"
           subtitle="Weight, fluids, blood, local, MAC, PONV, drips, antibiotics"
           icon="calculator"
-          tone="teal"
+          tone="slate"
           onPress={() => router.push("/appstore/calculators")}
         />
         <Tile
           title="Pediatric sizing"
           subtitle="ETT, LMA, blade, doses, vitals"
           icon="baby"
-          tone="purple"
+          tone="slate"
           onPress={() => router.push("/appstore/pediatric")}
         />
         <Tile
           title="Airway assessment"
           subtitle="Mallampati, LEMON, STOP-Bang"
           icon="airway"
-          tone="blue"
+          tone="slate"
           onPress={() => router.push("/appstore/airway")}
         />
         <Tile
           title="All tools"
           subtitle="Dilutions, infusions, acid–base and more"
           icon="layers"
-          tone="amber"
+          tone="slate"
           onPress={() => router.push("/(tabs)/or/tools")}
         />
       </Grid>
@@ -200,7 +201,7 @@ export default function OperatingRoom() {
       {/* S-056: the full crisis list repeats the Crisis chip's list, so it folds into one line; the source notice travels
           with it unchanged (D-12). Every protocol stays two taps from the top through the chip (D-74). */}
       <Accordion title={`All crisis protocols (${crisisEntries.length})`} tone="rose">
-        <Notice>
+        <Notice caution>
           These summaries are checked against their sources. They do not replace
           the full algorithms, your training or the emergency team.
         </Notice>

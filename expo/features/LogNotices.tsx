@@ -2,6 +2,7 @@
 import { useLocalDay } from "../services/useServiceDay";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
+import { SymbolGlyph } from "../components/ui/clinical";
 import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
 import { exportText } from "../services/export";
 import {
@@ -36,7 +37,7 @@ export default function LogNotices() {
   return (
     <>
       {prompt && (
-        <Card tone="amber">
+        <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt bold>Keep a copy before you graduate</Txt>
           <Txt>{prompt}</Txt>
           <AsyncButton
@@ -67,7 +68,7 @@ export default function LogNotices() {
         </Card>
       )}
       {mismatched.length > 0 && (
-        <Card tone="amber">
+        <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt
             bold
           >{`${mismatched.length} case${mismatched.length === 1 ? "" : "s"}: year in program differs from your residency dates`}</Txt>
@@ -98,7 +99,7 @@ export default function LogNotices() {
         </Card>
       )}
       {mismatched.length === 0 && !prompt ? null : (
-        <Notice>
+        <Notice caution>
           {
             "These notes are from your own dates; ACGME is the system of record."
           }

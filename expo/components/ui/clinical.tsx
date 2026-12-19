@@ -4,11 +4,14 @@ import {
   Text,
   Pressable,
   TextInput,
+  StyleSheet,
   useWindowDimensions,
 } from "react-native";
 import {
   Activity,
+  AlertCircle,
   Baby,
+  BookMarked,
   BookOpen,
   Calculator,
   CheckCircle2,
@@ -16,8 +19,10 @@ import {
   ChevronRight,
   ChevronUp,
   ClipboardCheck,
+  ClipboardList,
   Clock,
   Droplets,
+  Eye,
   FlaskConical,
   HeartPulse,
   Layers,
@@ -25,7 +30,10 @@ import {
   Search,
   ShieldAlert,
   Stethoscope,
+  Syringe,
+  TextQuote,
   TrendingUp,
+  User,
   Zap,
   LucideIcon,
 } from "./icons";
@@ -46,31 +54,55 @@ export const symbols = {
   layers: Layers,
   pill: Pill,
   crisis: ShieldAlert,
+  caution: AlertCircle,
   airway: Stethoscope,
   progress: TrendingUp,
   mechanism: Zap,
   done: CheckCircle2,
+  // U2.3: checklist sections are told apart by icon, not colour; "Your plan" and "Attending asks" need their own.
+  list: ClipboardList,
+  person: User,
+  // U2.3b: "What the textbooks say" on a drug page; its own glyph so no two folds share one.
+  textbook: BookMarked,
+  // U2.3c: the library page's Key points, At a glance and Blocks panels, slate now, each with its own glyph.
+  quote: TextQuote,
+  eye: Eye,
+  syringe: Syringe,
 };
 export type SymbolName = keyof typeof symbols;
+// U2.3c (S-077, D-60): Badge, Panel and Progress default to slate. Teal is the action, blue and green are status (info,
+// success) and amber is a caution with its icon, so a label, section or bar with no meaning of its own is slate.
 export function Badge({
   label,
-  tone = "teal",
+  tone = "slate",
+  icon,
 }: {
   label: string;
   tone?: Tone;
+  /** U2.3c (D-60): a glyph before the label, hidden from screen readers; an amber badge is a caution and passes "caution". */
+  icon?: SymbolName;
 }) {
   const c = useTheme().tones[tone];
+  const Icon: LucideIcon | undefined = icon ? symbols[icon] : undefined;
   return (
     <View
       style={{
         alignSelf: "flex-start",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
         backgroundColor: c.fill,
       }}
     >
-      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink }}>
+      {Icon ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+          <Icon size={14} color={c.ink} strokeWidth={2} />
+        </View>
+      ) : null}
+      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink, flexShrink: 1 }}>
         {label}
       </Text>
     </View>
@@ -104,10 +136,22 @@ export function IconBox({
     </View>
   );
 }
+/**
+ * U2.3 (S-077, D-60): a section's symbol on its own, in its tone's ink, for a fold or notice that draws no IconBox
+ * (Accordion, Notice). The same glyphs as the panels, so a caution looks the same in a panel, a fold and a notice.
+ * It grows with the text size between 1x and 2x, as Icon does; the caller hides it from screen readers.
+ */
+export function SymbolGlyph({ icon, tone }: { icon: SymbolName; tone: Tone }) {
+  const c = useTheme().tones[tone],
+    { fontScale } = useWindowDimensions(),
+    Icon: LucideIcon = symbols[icon],
+    size = Math.round(20 * Math.min(2, Math.max(1, fontScale)));
+  return <Icon size={size} color={c.ink} strokeWidth={1.8} />;
+}
 export function Panel({
   title,
   subtitle,
-  tone = "blue",
+  tone = "slate",
   icon = "book",
   collapsible = false,
   glance,
@@ -214,6 +258,29 @@ export function Panel({
     </View>
   );
 }
+/**
+ * Rows inside a Panel (rule 2, no card inside a card): the panel is the one surface, so its rows draw no box of their
+ * own; a hairline in the line colour sits between them, from the panel's text edge.
+ */
+export function PanelRows({ children }: PropsWithChildren) {
+  const t = useTheme();
+  const rows = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View>
+      {rows.map((row, i) => (
+        <React.Fragment key={i}>
+          {i > 0 ? (
+            <View
+              accessible={false}
+              style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }}
+            />
+          ) : null}
+          {row}
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}
 export function Tile({
   title,
   subtitle,
@@ -286,7 +353,7 @@ export function Progress({
   label,
   value,
   total,
-  tone = "teal",
+  tone = "slate",
 }: {
   label: string;
   value: number;

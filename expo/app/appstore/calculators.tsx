@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet, Platform, useWindowDimen
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
-import { Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
+import { AlertCircle, Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
@@ -148,7 +148,9 @@ export default function CalculatorsScreen() {
   // ── PONV ─────────────────────────────────────────────────────────────────
   const ponvCalcs = useMemo(() => {
     const result = ponvV1([ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids]);
-    const levelColor = result.level === 'Low' ? Colors.success : result.level === 'Moderate' ? Colors.orange : Colors.emergency;
+    // U2.3c (S-133, D-60): a risk tier is a caution, not a crisis: High is amber with the caution icon, Moderate is plain
+    // text; the tiers' words and numbers are unchanged (D-12).
+    const levelColor = result.level === 'Low' ? Colors.success : result.level === 'Moderate' ? Colors.textPrimary : Colors.warning;
     return { ...result, levelColor };
   }, [ponvFemale, ponvNonSmoker, ponvHistory, ponvOpioids, Colors]);
 
@@ -175,7 +177,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Height</Text>
           <Text style={styles.inputValue}>{height} <Text style={styles.inputUnit}>cm</Text></Text>
         </View>
-        <Slider accessibilityLabel="Height (cm)" style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="Height (cm)" style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.genderRow}>
         <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
@@ -217,7 +219,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>NPO Duration</Text>
           <Text style={styles.inputValue}>{npoHours} <Text style={styles.inputUnit}>hours</Text></Text>
         </View>
-        <Slider accessibilityLabel="NPO Duration (hours)" style={styles.slider} minimumValue={1} maximumValue={24} step={1} value={npoHours} onValueChange={setNpoHours} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="NPO Duration (hours)" style={styles.slider} minimumValue={1} maximumValue={24} step={1} value={npoHours} onValueChange={setNpoHours} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.resultsCard}>
         <ResultRow label="Maintenance Rate (4-2-1)" value={String(fluidCalcs.hourlyRate)} unit="mL/hr" />
@@ -252,7 +254,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Age</Text>
           <Text style={styles.inputValue}>{age < 1 ? '<1' : age} <Text style={styles.inputUnit}>yr</Text></Text>
         </View>
-        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.purple} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.purple} />
+        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.genderRow}>
         <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
@@ -267,14 +269,14 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Initial Hct</Text>
           <Text style={styles.inputValue}>{hctInitial}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider accessibilityLabel="Initial Hct (%)" style={styles.slider} minimumValue={15} maximumValue={60} step={1} value={hctInitial} onValueChange={setHctInitial} minimumTrackTintColor={Colors.emergency} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.emergency} />
+        <Slider accessibilityLabel="Initial Hct (%)" style={styles.slider} minimumValue={15} maximumValue={60} step={1} value={hctInitial} onValueChange={setHctInitial} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>Min Acceptable Hct</Text>
           <Text style={styles.inputValue}>{hctMinimum}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider accessibilityLabel="Min Acceptable Hct (%)" style={styles.slider} minimumValue={15} maximumValue={40} step={1} value={hctMinimum} onValueChange={setHctMinimum} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
+        <Slider accessibilityLabel="Min Acceptable Hct (%)" style={styles.slider} minimumValue={15} maximumValue={40} step={1} value={hctMinimum} onValueChange={setHctMinimum} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <View style={styles.resultsCard}>
         <ResultRow label="Estimated Blood Volume" value={String(bloodCalcs.ebv)} unit="mL" />
@@ -364,7 +366,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>N₂O adjunct</Text>
           <Text style={styles.inputValue}>{n2oPercent}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider accessibilityLabel="N₂O adjunct (%)" style={styles.slider} minimumValue={0} maximumValue={70} step={5} value={n2oPercent} onValueChange={setN2oPercent} minimumTrackTintColor={Colors.blue} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.blue} />
+        <Slider accessibilityLabel="N₂O adjunct (%)" style={styles.slider} minimumValue={0} maximumValue={70} step={5} value={n2oPercent} onValueChange={setN2oPercent} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
 
       <View style={styles.inputSection}>
@@ -372,7 +374,7 @@ export default function CalculatorsScreen() {
           <Text style={styles.inputLabel}>Opioid MAC savings</Text>
           <Text style={styles.inputValue}>{opioidMACSavings}<Text style={styles.inputUnit}>%</Text></Text>
         </View>
-        <Slider accessibilityLabel="Opioid MAC savings (%)" style={styles.slider} minimumValue={0} maximumValue={50} step={5} value={opioidMACSavings} onValueChange={setOpioidMACSavings} minimumTrackTintColor={Colors.orange} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.orange} />
+        <Slider accessibilityLabel="Opioid MAC savings (%)" style={styles.slider} minimumValue={0} maximumValue={50} step={5} value={opioidMACSavings} onValueChange={setOpioidMACSavings} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
         <Text style={styles.sliderHint}>Typical opioid infusion reduces MAC by 10–30%</Text>
       </View>
 
@@ -429,9 +431,16 @@ export default function CalculatorsScreen() {
           </Pressable>
         ))}
 
-        <View style={[styles.riskBadge, { borderColor: ponvCalcs.levelColor }]}>
+        <View style={[styles.riskBadge, { borderColor: ponvCalcs.levelColor === Colors.textPrimary ? Colors.border : ponvCalcs.levelColor }]}>
           <Text style={[styles.riskScore, { color: ponvCalcs.levelColor }]}>{ponvCalcs.score} / 4</Text>
-          <Text style={[styles.riskLevel, { color: ponvCalcs.levelColor }]}>{ponvCalcs.level} Risk</Text>
+          <View style={styles.riskLevelRow}>
+            {ponvCalcs.level === 'High' && (
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+                <AlertCircle size={18} color={Colors.warning} strokeWidth={2} />
+              </View>
+            )}
+            <Text style={[styles.riskLevel, { color: ponvCalcs.levelColor, marginTop: 0 }]}>{ponvCalcs.level} Risk</Text>
+          </View>
           <Text style={styles.riskPercent}>{ponvCalcs.risk}% PONV incidence</Text>
         </View>
 
@@ -495,9 +504,9 @@ export default function CalculatorsScreen() {
             step={drug.step}
             value={dripDose}
             onValueChange={setDripDose}
-            minimumTrackTintColor={Colors.emergency}
+            minimumTrackTintColor={Colors.accent}
             maximumTrackTintColor={Colors.border}
-            thumbTintColor={Colors.emergency}
+            thumbTintColor={Colors.accent}
           />
           <Text style={styles.sliderHint}>Typical range: {drug.range} {drug.unit}</Text>
         </View>
@@ -551,8 +560,8 @@ export default function CalculatorsScreen() {
           <Pressable accessibilityRole="button" accessibilityState={{ selected: !hasPCNAllergy }} aria-pressed={!hasPCNAllergy} style={[styles.genderBtn, !hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(false)}>
             <Text style={[styles.genderText, !hasPCNAllergy && styles.genderTextActive]}>No PCN Allergy</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: hasPCNAllergy }} aria-pressed={hasPCNAllergy} style={[styles.genderBtn, hasPCNAllergy && { ...styles.genderBtnActive, backgroundColor: Colors.emergencyMuted, borderColor: Colors.emergency }]} onPress={() => setHasPCNAllergy(true)}>
-            <Text style={[styles.genderText, hasPCNAllergy && { color: Colors.emergency }]}>PCN Allergy</Text>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: hasPCNAllergy }} aria-pressed={hasPCNAllergy} style={[styles.genderBtn, hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(true)}>
+            <Text style={[styles.genderText, hasPCNAllergy && styles.genderTextActive]}>PCN Allergy</Text>
           </Pressable>
         </View>
 
@@ -564,12 +573,12 @@ export default function CalculatorsScreen() {
           <View style={styles.divider} />
           <View style={styles.abxRow}>
             <Text style={styles.abxLabel}>Dose</Text>
-            <Text style={[styles.abxValue, { color: Colors.accent }]}>{hasPCNAllergy ? proc.altPCN : `${proc.dose}${weight >= 120 ? ' → use 3g dose' : ''}`}</Text>
+            <Text style={styles.abxValue}>{hasPCNAllergy ? proc.altPCN : `${proc.dose}${weight >= 120 ? ' → use 3g dose' : ''}`}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.abxRow}>
             <Text style={styles.abxLabel}>Timing</Text>
-            <Text style={[styles.abxValue, { color: Colors.warning }]}>{proc.timing}</Text>
+            <Text style={styles.abxValue}>{proc.timing}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.abxRow}>
@@ -580,7 +589,12 @@ export default function CalculatorsScreen() {
 
         {weight >= 120 && (
           <View style={[styles.formulaCard, { borderColor: Colors.warning }]}>
-            <Text style={[styles.formulaTitle, { color: Colors.warning }]}>Weight-based alert: ≥120 kg</Text>
+            <View style={styles.alertTitleRow}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+                <AlertCircle size={16} color={Colors.warning} strokeWidth={2} />
+              </View>
+              <Text style={[styles.formulaTitle, { color: Colors.warning, marginBottom: 0, flexShrink: 1 }]}>Weight-based alert: ≥120 kg</Text>
+            </View>
             <Text style={styles.formulaText}>Use 3g cefazolin for patients ≥120 kg</Text>
             <Text style={styles.formulaText}>Vancomycin: 15–20 mg/kg (max 3g/dose)</Text>
           </View>
@@ -752,7 +766,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   concRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   concLabel: { ...textRoles.secondary, color: Colors.textSecondary },
-  concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.accent },
+  concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   // PONV
   checkRow: {
     flexDirection: 'row',
@@ -790,6 +804,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   riskScore: { ...textRoles.screenTitle, fontVariant: ['tabular-nums'] },
   riskLevel: { ...textRoles.cardTitle, marginTop: 4 },
+  riskLevelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  alertTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   riskPercent: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 4 },
   recommendTitle: { ...textRoles.label, color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase' },
   recommendText: { ...textRoles.body, color: Colors.textPrimary },

@@ -29,6 +29,8 @@ import {
 } from "../services/data";
 import { describeFindings, type Finding } from "../utils/deidentify";
 
+/** U2.3c (D-60): a save that removed identifiers is a caution (amber, with its icon); the plain confirmation is slate. */
+const REMOVED_BEFORE_SAVING = "Removed before saving: ";
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
 const col = { flexGrow: 1, flexBasis: 140, gap: 2 } as const;
 const short = (t: string) => (t.length > 60 ? `${t.slice(0, 59)}…` : t);
@@ -137,7 +139,7 @@ export function ListVersions({ list }: { list: MyChecklist }) {
   const said = (removed: Finding[], what: string) =>
     setNote(
       removed.length
-        ? `${what} Removed before saving: ${describeFindings(removed)}.`
+        ? `${what} ${REMOVED_BEFORE_SAVING}${describeFindings(removed)}.`
         : what,
     );
   return (
@@ -150,7 +152,7 @@ export function ListVersions({ list }: { list: MyChecklist }) {
       />
       {open ? (
         <>
-          {note ? <Notice>{note}</Notice> : null}
+          {note ? <Notice caution={note.includes(REMOVED_BEFORE_SAVING)}>{note}</Notice> : null}
           <Txt muted size={13}>
             {list.versionOf && root.id === list.id
               ? // D-83: the list this version came from was deleted; say so instead of naming the version as its own root.

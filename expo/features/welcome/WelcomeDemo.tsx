@@ -37,7 +37,7 @@ export function WelcomeDemo() {
     return null;
   const seen = () => preferencesStore.update((v) => ({ ...v, demoSeen: true }));
   return (
-    <Card tone="teal">
+    <Card tone="slate">
       <Txt bold size={17}>
         See Gas build a case
       </Txt>

@@ -15,12 +15,13 @@ export function Result({
 }) {
   const t = useTheme();
   return (
-    <Card tone="teal">
+    <Card tone="slate">
       <Txt muted>{label}</Txt>
       <Text
         selectable
         style={{
-          color: t.accent,
+          // U2.3c (D-60): the number is a value, not the action, so it is plain text (teal is the action only).
+          color: t.text,
           // U1.6: title1 28/34 for now; numeralHero (34/41, 04 §2.4) would add a size the screens do not render yet.
           fontSize: typeScale.title1.size,
           lineHeight: typeScale.title1.line,

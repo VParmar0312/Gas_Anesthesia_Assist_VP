@@ -216,7 +216,7 @@ export default function Cases() {
               <Panel
                 title={`${loaded && !error ? data.length : "—"} recorded cases`}
                 subtitle="Personal experience · not an official program log"
-                tone="green"
+                tone="slate"
                 icon="progress"
               >
                 <Txt muted>
@@ -228,14 +228,14 @@ export default function Cases() {
                 title="What these counts are, and are not"
                 tone="amber"
               >
-                <Notice>
+                <Notice caution>
                   {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
                 </Notice>
               </Accordion>
               <Heading>Experience progress & requirements</Heading>
               {/* D-88 (GAS2-R12-1 (a)): Progress counts only cases that could be filed; name the ones left out. */}
               {notCountedLine(notCountedYet(acgmeCases)) !== "" && (
-                <Notice>{notCountedLine(notCountedYet(acgmeCases))}</Notice>
+                <Notice caution>{notCountedLine(notCountedYet(acgmeCases))}</Notice>
               )}
               {!residency && (
                 <Card>
@@ -258,7 +258,6 @@ export default function Cases() {
                     label={r.title}
                     value={r.completed}
                     total={r.minimum}
-                    tone="purple"
                   />
                   <Txt muted size={13}>
                     {paceLine(r, thisYear[r.id] ?? 0)}
@@ -388,7 +387,7 @@ const CaseCard = memo(function CaseCard({
       </Txt>
       <Txt muted>{c.techniques.join(", ") || "No techniques recorded"}</Txt>
       {c.legacy && (
-        <Notice>
+        <Notice caution>
           Legacy record needs reconciliation before credits are assigned.
         </Notice>
       )}

@@ -28,7 +28,7 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
     return null;
   if (!canSend(feature, consents))
     return (
-      <Card tone="blue">
+      <Card>
         <Txt bold>Suggestions for this case</Txt>
         <Txt size={15}>
           Gas can suggest checklist items, missing log fields and calculators

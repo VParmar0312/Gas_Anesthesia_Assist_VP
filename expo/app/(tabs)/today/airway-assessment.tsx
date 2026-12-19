@@ -37,14 +37,14 @@ export default function Airway() {
   const result = stopBang(answers);
   return (
     <Screen title="Airway & OSA assessment" back>
-      <Notice>
+      <Notice caution>
         No combined difficult-airway score is calculated. An individual concern
         can be significant; normal findings do not rule out difficulty.
       </Notice>
       <Panel
         title="Airway observations"
         subtitle="Assessment, not an aggregate risk score"
-        tone="amber"
+        tone="slate"
         icon="airway"
       >
         {domains.map((label) => (
@@ -68,7 +68,7 @@ export default function Airway() {
       <Panel
         title="Adult STOP-Bang screening"
         subtitle="A separate OSA screening model"
-        tone="blue"
+        tone="slate"
         icon="activity"
       >
         <Txt muted>
@@ -102,7 +102,7 @@ export default function Airway() {
             }
           />
         ) : (
-          <Notice>Incomplete assessment — no score displayed.</Notice>
+          <Notice caution>Incomplete assessment — no score displayed.</Notice>
         )}
       </Panel>
       <Button

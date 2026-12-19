@@ -48,13 +48,13 @@ function Form({ existing }: { existing?: CaseRecord }) {
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
     <Screen title={existing ? "Edit case" : "Log a case"} back>
-      <Notice>
+      <Notice caution>
         Do not enter patient names, MRNs, dates of birth or identifying clinical
         narratives. Month-level dates reduce detail but do not guarantee
         de-identification.
       </Notice>
       {existing?.legacy && (
-        <Notice>
+        <Notice caution>
           Legacy record: confirm age, techniques and qualifying experiences
           before saving. Old counter values are not imported as official credit.
         </Notice>
@@ -143,7 +143,7 @@ function Form({ existing }: { existing?: CaseRecord }) {
       {(() => {
         const found = deidentify(`${procedure}\n${note}`).findings;
         return found.length ? (
-          <Notice>{`Possible patient identifiers (${describeFindings(found)}) will be replaced before saving.`}</Notice>
+          <Notice caution>{`Possible patient identifiers (${describeFindings(found)}) will be replaced before saving.`}</Notice>
         ) : null;
       })()}
       <Check

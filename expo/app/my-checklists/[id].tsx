@@ -526,7 +526,7 @@ export default function MyChecklistScreen() {
       subtitle={`${n ? `${d} of ${n} done` : "No items yet"} · ${usageLine(listUsage(list.id, cases))}`}
       back
     >
-      {note ? <Notice>{note}</Notice> : null}
+      {note ? <Notice caution>{note}</Notice> : null}
       {source ? (
         <Button
           subtle

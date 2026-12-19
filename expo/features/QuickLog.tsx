@@ -342,7 +342,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   return (
     <Panel
       title="Log a case in two taps"
-      tone="green"
+      tone="slate"
       icon="check"
     >
       {!draft && (error || failure) && (
@@ -544,7 +544,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                   />
                 ))}
               </View>
-              <Accordion title="Manage your templates" tone="green">
+              <Accordion title="Manage your templates" tone="slate">
                 {own.data.map((t) => (
                   <Button
                     key={t.id}
@@ -647,7 +647,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
             choose={(a) => set({ attending: a })}
           />
           {(draft.reconcile ?? []).length > 0 && (
-            <Notice>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
+            <Notice caution>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
           )}
           {draft.procedure ? (
             <Txt muted>{`Private label: ${draft.procedure}`}</Txt>
@@ -655,7 +655,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
           {(() => {
             const check = cleanPrivateFields(draft, staffNames(cases, draft));
             return check.findings.length ? (
-              <Notice>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
+              <Notice caution>{`Possible patient identifiers in the private label or note (${describeFindings(check.findings)}). Saving replaces them: ${[check.case.procedure, check.case.note].filter(Boolean).join(" · ")}`}</Notice>
             ) : null;
           })()}
           {/* First use: the owed site and attending come first; once known they live under Change details. */}
@@ -724,7 +724,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
               />
             </>
           )}
-          <Accordion title="Change details" tone="green">
+          <Accordion title="Change details" tone="slate">
             <Field
               label="Case date (YYYY-MM-DD)"
               value={draft.date}

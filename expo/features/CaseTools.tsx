@@ -5,10 +5,12 @@
  * chipResult); otherwise the value it fills or the answer it lacks.
  */
 import React, { useState } from "react";
-import { ScrollView } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 import { useRouter } from "expo-router";
-import { Button } from "../components/ui";
+import { useGlove, useTheme } from "../components/ui";
+import { ChevronRight } from "../components/ui/icons";
 import { ToolChip } from "../components/flow";
+import { metrics, roles, typeScale } from "../constants/theme";
 import { catalog } from "../content/catalog";
 import type { CaseTool } from "../content/caseTools";
 import type { CaseView } from "./case/caseView";
@@ -66,6 +68,47 @@ export function useToolOpener(): {
   return { open, sheet };
 }
 
+/**
+ * U2.3c (S-077, D-60): "All tools" ends the row with the same action outline as the tool chips before it, so the whole
+ * row is one treatment: the action's line, the surface, the title in body text and a chevron.
+ */
+function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }) {
+  const t = useTheme();
+  const glove = useGlove();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        alignSelf: "flex-start",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        minHeight: glove ? metrics.gloveTarget : metrics.target,
+        paddingHorizontal: 12,
+        borderRadius: 999,
+        borderWidth: 1,
+        borderColor: roles(t).action.line,
+        backgroundColor: t.surface,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <Text
+        style={{
+          color: t.text,
+          fontSize: typeScale.subhead.size,
+          lineHeight: typeScale.subhead.line,
+          fontWeight: "600",
+        }}
+      >
+        {title}
+      </Text>
+      <ChevronRight size={15} color={t.muted} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
 export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
   const router = useRouter();
   const { open, sheet } = useToolOpener();
@@ -91,8 +134,7 @@ export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
             onPress={() => open(t)}
           />
         ))}
-        <Button
-          subtle
+        <AllToolsChip
           title={more ? `All tools (${more} more)` : "All tools"}
           onPress={() => router.push("/(tabs)/or/tools")}
         />
