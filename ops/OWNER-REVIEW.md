@@ -86,6 +86,26 @@ border (the design rule: a border or a fill, never both). In light mode it separ
 (warm cream on cool grey, 1.01:1 in brightness), also in Increase Contrast; its icon, bold title and chevron are above
 7:1. Choices: (a) as built; (b) a deeper amber fill in Increase Contrast only. Default (a).
 
+**GAS2-S2-10: the v1 airway summary against STOP-BANG (S-142; D-12, may need an attending).** On the v1 Airway screen
+the summary card reads "Airway: LOW RISK" while STOP-BANG shows 5 of 8, "High Risk OSA" (found by a design critic,
+present before this session). The summary may be meant to score the airway exam only. Choices: (a) keep as is and
+say so; (b) a cited correction (Phase V row) so the summary mentions the STOP-BANG result. Default (a); nothing changes
+without a source (D-12).
+
+**GAS2-S2-11: colours that the colour unit kept or decided (U2.3c, S-077 with S-133; D-60).** (1) The evidence scale
+(Guideline teal, Strong green, Moderate amber, no caution icon), because a test needs four distinct tones and the badge
+also shows bars and words: default keep; or slate with the bar count only. (2) v1 PONV tiers: Low green, Moderate plain,
+High amber with the caution icon (were green, orange, red; words and numbers unchanged): default keep; or Moderate
+amber too. (3) The v1 crisis list: every protocol card and header red (was each protocol's own colour, red, orange or
+yellow): default keep; or slate cards with a red icon. (4) Green for results such as "LOW RISK" and lab "NORMAL" (S-141):
+default keep as a severity scale.
+
+**GAS2-S2-12: the native Capture sheet at the largest text (S-138).** The Cancel and Crisis row is now pinned above the
+scroll area and 16 pt below the sheet's top, so it never scrolls away and the grabber never covers a button; at the
+largest text it takes about 75 pt. Closing Capture after Crisis from a case page lands on OR, not the case page; the
+note stays held. Choices: (a) as built; (b) a later unit keeps the case page under the sheet (needs a pinned crisis
+test changed through the table procedure). Default (a).
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
