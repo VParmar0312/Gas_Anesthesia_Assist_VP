@@ -28,6 +28,7 @@ import {
   savingAnnouncement,
 } from "../content/editorLayout";
 import { GuardedModal, GuardedSheet } from "./AppLock";
+import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSheetGesture } from "./useSheetGesture";
 
 /**
@@ -117,6 +118,19 @@ export function CaseEditorSheet({
     if (saving && Platform.OS !== "web")
       AccessibilityInfo.announceForAccessibility(saving);
   }, [saving]);
+  // The keyboard's frame is in window points and the sheet starts below the top of the window. A full-height sheet
+  // (detent 1) ends at the bottom of the window, so its top is the window's height less its own. Layout, unlike a
+  // window measure, is not moved by the sheet's slide-in, which runs while the autofocused field brings the keyboard.
+  const keyboardOffset = sheetHeight ? Math.max(0, height - sheetHeight) : 0;
+  // S-138 (7, native check): on the native sheet the focused field is scrolled above the keyboard (largest text: the
+  // autofocused note field sat under it). iOS native sheet only; the drawn sheet's scroll gets nothing (web unchanged).
+  // Last pass: while the discard question shows, no reveal, and the question opens at its first line.
+  const reveal = useKeyboardReveal({
+    enabled: nativeSheet && Platform.OS === "ios",
+    reduced,
+    sheetTop: keyboardOffset,
+    hold: confirm,
+  });
   const { inset, resizable, pinActions, scrollHeader } = editorLayout(
     size.width,
     size.height,
@@ -149,24 +163,31 @@ export function CaseEditorSheet({
     if (dirty) setConfirm(!confirm);
     else onCancel();
   };
+  const question = (
+    <View accessibilityLiveRegion="polite">
+      <Txt bold>Discard your changes?</Txt>
+      <Txt muted size={15}>
+        Only the edits in this window will be lost. Saved cases stay
+        unchanged.
+      </Txt>
+    </View>
+  );
   const bar = (
     <View
       style={{
         gap: space.sm,
         paddingHorizontal: space.lg,
-        paddingVertical: space.sm,
+        // S-138 (7) native check, last pass: iOS draws the native sheet's grabber 5 pt below the sheet's top, 5 pt tall
+        // (Gas SE capture: rows 70-79 px of 2x, sheet top at 60 px), over the middle of this row (Discard while it
+        // asks). The row starts 16 pt down, 6 pt clear of it. The drawn sheet has no grabber and keeps 8 pt.
+        paddingTop: nativeSheet ? space.lg : space.sm,
+        paddingBottom: space.sm,
         backgroundColor: theme.surface,
       }}
     >
-      {confirm && (
-        <View accessibilityLiveRegion="polite">
-          <Txt bold>Discard your changes?</Txt>
-          <Txt muted size={15}>
-            Only the edits in this window will be lost. Saved cases stay
-            unchanged.
-          </Txt>
-        </View>
-      )}
+      {/* S-138 (7) native check, D-74: the native sheet draws the question under its pinned row (below), so Keep
+          editing, Discard and Crisis never scroll off at the largest text size. The drawn sheet keeps it here. */}
+      {confirm && !nativeSheet && question}
       {/* S-138 (7): on the native sheet the bar is one row (Cancel and Crisis never stack at the largest text size);
           its text is capped like the stack's bar (BAR_TEXT_MAX_SCALE), Cancel shrinks first, and Crisis and Discard
           keep the kit's 48 pt target (the glove target in glove mode). The drawn sheet wraps as before. */}
@@ -280,10 +301,6 @@ export function CaseEditorSheet({
       prev.width === w && prev.height === h ? prev : { width: w, height: h },
     );
   if (nativeSheet) {
-    // The keyboard's frame is in window points and the sheet starts below the top of the window. A full-height sheet
-    // (detent 1) ends at the bottom of the window, so its top is the window's height less its own. Layout, unlike a
-    // window measure, is not moved by the sheet's slide-in, which runs while the autofocused field brings the keyboard.
-    const keyboardOffset = sheetHeight ? Math.max(0, height - sheetHeight) : 0;
     // The footer stays pinned above the keyboard unless the space is too short for the header (B-15b).
     const pinned = pinActions || !scrollHeader;
     return (
@@ -314,14 +331,30 @@ export function CaseEditorSheet({
                   measure(Math.round(layout.width), Math.round(layout.height))
                 }
               >
-                {!scrollHeader && !confirm && bar}
+                {/* S-138 (7) review, D-74: on the native sheet the bar (Cancel, Crisis; Keep editing, Discard, Crisis
+                    while it asks) stays above the scroll area at every size, so neither the keyboard reveal below nor a
+                    long discard question ever scrolls Crisis or the choice off the sheet. Its one row is short (text
+                    capped), and the scroll area's measured top then starts under it. Only the discard question goes
+                    inside the scroll, under the row (no keyboard: Cancel dismisses it). */}
+                {bar}
                 <ScrollView
+                  {...reveal}
                   style={confirm ? { flexShrink: 1 } : { flex: 1 }}
                   keyboardDismissMode="interactive"
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: space.md }}
                 >
-                  {(scrollHeader || confirm) && bar}
+                  {confirm && (
+                    <View
+                      style={{
+                        paddingHorizontal: space.lg,
+                        paddingVertical: space.sm,
+                        backgroundColor: theme.surface,
+                      }}
+                    >
+                      {question}
+                    </View>
+                  )}
                   <View
                     pointerEvents={busy || confirm ? "none" : "auto"}
                     accessibilityElementsHidden={confirm}
