@@ -106,6 +106,12 @@ largest text it takes about 75 pt. Closing Capture after Crisis from a case page
 note stays held. Choices: (a) as built; (b) a later unit keeps the case page under the sheet (needs a pinned crisis
 test changed through the table procedure). Default (a).
 
+**GAS2-S2-13: Crisis on Today at the largest text size (S-145; D-74).** On the small iPhone at the largest Larger Text
+size, Today's one Crisis chip is below the first screen (the date, the capture bar and the next case fill it). D-74
+keeps one Crisis chip on Today and no Crisis in Today's header. Choices: (a) move the chip above the next-case card at
+accessibility sizes only; (b) at accessibility sizes put Crisis in Today's header instead of the chip (a narrow
+exception to D-74); (c) leave it (one scroll). Default (a).
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
