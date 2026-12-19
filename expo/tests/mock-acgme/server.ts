@@ -62,6 +62,17 @@ export function startMockAcgme(
   const server = http.createServer(async (req, res) => {
     const path = (req.url ?? "/").split("?")[0];
     const signedIn = (req.headers.cookie ?? "").includes(SESSION);
+    // U3.1 (S-081): counts only, for a script or the lead to check a simulator filing. Never the entries' values.
+    if (path === "/mock/state" && req.method === "GET") {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(
+        JSON.stringify({
+          submits: state.submits,
+          signIns: state.signIns,
+          entries: state.entries.length,
+        }),
+      );
+    }
     if (path === PATHS.signIn) {
       if (req.method === "POST") {
         await readBody(req);

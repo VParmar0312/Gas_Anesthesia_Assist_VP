@@ -24,7 +24,9 @@
     "eval:first-detail": "tsx scripts/eval-first-detail.ts",
     "readability": "tsx scripts/readability.ts",
     "gen:case-build": "tsx scripts/gen-case-build.ts",
-    "eval:ai": "NODE_USE_ENV_PROXY=1 tsx scripts/eval-ai.ts"
+    "eval:ai": "NODE_USE_ENV_PROXY=1 tsx scripts/eval-ai.ts",
+    "mock:acgme": "tsx scripts/mock-acgme-serve.ts",
+    "sim:metro": "env EXPO_PUBLIC_ACGME_MOCK_ORIGIN=http://127.0.0.1:8137 APP_VARIANT=development EAS_BUILD_PROFILE=development sh -c 'tsx scripts/mock-acgme-serve.ts & trap \"kill $! 2>/dev/null\" EXIT; trap \"exit 130\" INT TERM; expo start --dev-client --clear'"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

@@ -47,12 +47,15 @@ export function candidatePath(url: string, site: FillSite = liveSite): string | 
   return u.pathname;
 }
 
-/** The live site with whatever this phone has learned. */
+/**
+ * The live site with whatever this phone has learned. A learned path replaces the base site's; with nothing learned the
+ * base keeps its own paths (none on the live site, the mock's own in a development build, U3.1).
+ */
 export function siteWith(learned: LearnedSite, base: FillSite = liveSite): FillSite {
   return {
     ...base,
-    entryPaths: learned.entryPath ? [learned.entryPath] : [],
-    listPaths: learned.listPath ? [learned.listPath] : [],
+    entryPaths: learned.entryPath ? [learned.entryPath] : base.entryPaths,
+    listPaths: learned.listPath ? [learned.listPath] : (base.listPaths ?? []),
   };
 }
 

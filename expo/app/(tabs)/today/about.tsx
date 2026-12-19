@@ -17,6 +17,7 @@ import {
 } from "../../../components/ui";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { prefsBackTarget } from "../../../content/routes";
+import { acgmeHostMode, hostLabel } from "../../../content/acgme/devSite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   preferencesStore,
@@ -504,6 +505,7 @@ function SettingsForm() {
             process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
           )}
         </Txt>
+        <Txt>{hostLabel(acgmeHostMode())}</Txt>
         <Txt>
           For trained anesthesia professionals. No clinical certification,
           regulatory clearance or institutional endorsement is implied.

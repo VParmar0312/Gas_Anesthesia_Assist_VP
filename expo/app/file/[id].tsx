@@ -33,7 +33,11 @@ import {
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
-import { buildShowScript, canInjectFill } from "../../content/acgme/fillScript";
+import {
+  buildShowScript,
+  canInjectFill,
+  liveSite,
+} from "../../content/acgme/fillScript";
 import {
   initialFiling,
   applyFilingEvents,
@@ -41,9 +45,11 @@ import {
 } from "../../content/acgme/filingStatus";
 import {
   candidatePath,
+  emptyLearned,
   siteWith,
   startUrl,
 } from "../../content/acgme/learnedSite";
+import { acgmeHostMode } from "../../content/acgme/devSite";
 import {
   Effect,
   Flow,
@@ -155,6 +161,8 @@ function FilingSession({
   const { data: cases, loaded, error } = useStore(acgmeCaseStore);
   const { data: states } = useCurrentFilings();
   const { data: learned } = useStore(acgmeSiteStore);
+  // U3.1 (S-081): live in a release build; the local mock, or off (copy fields only), in a development build.
+  const [hostMode] = useState(acgmeHostMode);
   const reviews = useFilingReviews();
   const tab = useRef<AcgmeTabHandle>(null);
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
@@ -299,8 +307,11 @@ function FilingSession({
         </Screen>
       );
   }
-  const site = siteWith(learned);
-  const ctx = { map: fieldMap, c, intended, learned, now: new Date() };
+  // The mock keeps its own paths: a live path learned earlier must never steer the mock (or lose its port).
+  const base = hostMode.kind === "mock" ? hostMode.site : liveSite;
+  const known = hostMode.kind === "mock" ? emptyLearned : learned;
+  const site = siteWith(known, base);
+  const ctx = { map: fieldMap, c, intended, learned: known, base, now: new Date() };
   const fields = copyFields(intended);
 
   const persist = async () => {
@@ -391,7 +402,7 @@ function FilingSession({
     }
   };
 
-  const path = candidatePath(url);
+  const path = candidatePath(url, base);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
   const readyIds = (reviews ? readyToFile(cases, states, reviews) : []).map(
@@ -573,7 +584,7 @@ function FilingSession({
       intro={`Copy each value into ACGME's case entry form for ${c.caseId}.`}
     />
   );
-  const native = webViewAvailable();
+  const native = webViewAvailable() && hostMode.kind !== "off";
 
   return (
     <Screen
@@ -640,7 +651,7 @@ function FilingSession({
         </>
       ) : null}
 
-      {native && flow.step === "open" && !learned.entryPath ? (
+      {native && flow.step === "open" && !site.entryPaths.length ? (
         <Card tone="blue">
           <Txt bold>First time: show Gas the case entry form</Txt>
           <Txt size={15}>
@@ -655,7 +666,7 @@ function FilingSession({
           />
         </Card>
       ) : null}
-      {native && flow.step === "open" && learned.entryPath && !onEntry ? (
+      {native && flow.step === "open" && site.entryPaths.length > 0 && !onEntry ? (
         <Txt muted size={13}>
           Open ACGME&apos;s case entry form below; Gas fills it when it loads.
         </Txt>
@@ -730,11 +741,11 @@ function FilingSession({
             </Txt>
           ) : null}
           <Txt size={15}>
-            {learned.listPath
+            {site.listPaths?.length
               ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
               : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
           </Txt>
-          {!learned.listPath ? (
+          {!site.listPaths?.length ? (
             <Button
               title="This page is my case list"
               disabled={!path}
@@ -793,7 +804,8 @@ function FilingSession({
           />
           <AcgmeTab
             ref={tab}
-            start={startUrl(learned, ACGME_START)}
+            start={startUrl(known, ACGME_START, base)}
+            mode={hostMode}
             visible={showPage}
             height={560}
             onUrl={(u) => {
@@ -812,7 +824,7 @@ function FilingSession({
           {flow.step !== "submitted" && (
             <Accordion title="Copy the values instead">{copyList}</Accordion>
           )}
-          {learned.entryPath ? (
+          {known.entryPath ? (
             <Button
               subtle
               title="Forget the ACGME pages Gas learned"
