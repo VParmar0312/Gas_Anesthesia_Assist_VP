@@ -3992,6 +3992,18 @@ sources["who-bmi"] = {
 
 // D-86: short names for sources whose titles are long sentences (shown beside a dose).
 sources["ponv5"].short = "PONV consensus 2026";
+// U2.8c (D-86): short names for the drug pages' own dose sources, never invented. A source whose URL is on DailyMed is
+// an FDA label, named with the first word of the drug reference's own name; the rest are named from each entry's own
+// title or URL (gov.uk Drug Safety Update from its URL; the PONV 2020 year from the entry's version field).
+for (const drug of drugReferences) {
+  const s = sources[drug.source];
+  if (s && !s.short && /^https:\/\/(?:www\.)?dailymed\.nlm\.nih\.gov\//.test(s.url))
+    s.short = `FDA label (${drug.name.split(" ")[0].toLowerCase()})`;
+}
+sources["rcuk"].short = "Resuscitation Council UK";
+sources["bridion"].short = "Merck prescribing information";
+sources["nitrous"].short = "gov.uk Drug Safety Update";
+sources["ponv-2020"].short = "Fourth PONV consensus guidelines 2020";
 sources["lit-crash2-2010"].short = "CRASH-2 2010";
 sources["lit-crash2-2011"].short = "CRASH-2 2011";
 
@@ -4099,7 +4111,8 @@ sources["label-vasostrict"] = {
   checked: "2026-12-16",
   scope:
     "Vasodilatory shock: post-cardiotomy 0.03-0.1 units/minute, septic shock 0.01-0.07 units/minute, started at the bottom of the range and titrated up by 0.005 units/minute every 10-15 min to the blood pressure target, then tapered by 0.005 units/minute every hour after 8 hours off catecholamines; diluted to 0.1 or 1 unit/mL; limited data above 0.1 (post-cardiotomy) and 0.07 (septic) units/minute. Apparent half-life at these rates 10 minutes or less. No bolus dose. Contraindicated only in allergy to vasopressin or, for the 10 mL multiple-dose vial, to chlorobutanol; safety and effectiveness in children with vasodilatory shock not established",
-  short: "FDA label (vasopressin)",
+  // U2.8c fix (D-86): the title names the brand, Vasostrict; label-vasopressin (drug-14's own) is "FDA label (vasopressin)".
+  short: "FDA label (Vasostrict)",
 };
 
 sources["label-dobutamine"] = {
@@ -4159,7 +4172,8 @@ sources["label-fentanyl-inj"] = {
   checked: "2026-12-16",
   scope:
     "Total dose for the operation, by how big it is: 2 mcg/kg for minor but painful surgery; 2-20 mcg/kg for major surgery, expecting to ventilate; 20-50 mcg/kg for open heart and long neurosurgical or orthopedic work; 50-100 mcg/kg, and exceptionally up to 150 mcg/kg, with oxygen and a muscle relaxant as a technique to attenuate the stress response. Maintenance 25-100 mcg, or up to half the loading dose, as vital signs indicate. Children 2 to 12 years: a reduced dose as low as 2-3 mcg/kg; no dose below 2 years. No infusion rate and no numeric onset are given. ECG monitoring is indicated when a neuroleptic is given with it",
-  short: "FDA label (fentanyl)",
+  // U2.8c fix (D-86): the title names the injection; label-fentanyl (drug-5's own) is "FDA label (fentanyl)".
+  short: "FDA label (fentanyl injection)",
 };
 
 sources["label-sufentanil"] = {
@@ -4389,7 +4403,8 @@ sources["label-phenylephrine-inj"] = {
   checked: "2026-12-16",
   scope:
     "Clinically important hypotension in anesthesia: bolus 50-250 mcg IV, the most frequently reported initial bolus being 50 or 100 mcg; or a continuous infusion of 0.5-1.4 mcg/kg/min titrated to the blood pressure goal, not to exceed 200 mcg/min",
-  short: "FDA label (phenylephrine)",
+  // U2.8c fix (D-86): the title names the injection; label-phenylephrine (drug-12's own) is "FDA label (phenylephrine)".
+  short: "FDA label (phenylephrine injection)",
 };
 
 sources["label-ephedrine-inj"] = {
@@ -4400,7 +4415,8 @@ sources["label-ephedrine-inj"] = {
   checked: "2026-12-16",
   scope:
     "Clinically important hypotension in the setting of anesthesia: an initial 5-10 mg IV bolus, further boluses as needed, titrated to the blood pressure goal, not to exceed a total of 50 mg. For bolus use, dilute 50 mg (1 mL of 50 mg/mL) with 9 mL of 5% dextrose or 0.9% sodium chloride to 5 mg/mL",
-  short: "FDA label (ephedrine)",
+  // U2.8c fix (D-86): the title names the injection; label-ephedrine (drug-13's own) is "FDA label (ephedrine)".
+  short: "FDA label (ephedrine injection)",
 };
 
 sources["label-norepinephrine"] = {
@@ -4521,7 +4537,8 @@ sources["label-midazolam-inj"] = {
   checked: "2026-12-16",
   scope:
     "Boxed warning: intravenous midazolam has been associated with respiratory depression and respiratory arrest, above all when used for sedation outside critical care, with death or hypoxic encephalopathy where this was not recognised and treated; it is for settings with continuous respiratory and cardiac monitoring, resuscitation drugs and size-appropriate airway equipment to hand, and a deeply sedated child needs a dedicated person other than the proceduralist watching throughout; with opioids it can cause profound sedation, respiratory depression, coma and death. Sedation, healthy adult under 60: titrate, some respond to 1 mg, no more than 2.5 mg over at least 2 min, a total over 5 mg usually unnecessary, and about 30% less with opioid premedication. Age 60 or older, debilitated or chronically ill: no more than 1.5 mg over no less than 2 min, then no more than 1 mg per 2 min, total over 3.5 mg usually unnecessary. Maintenance: increments of 25% of the dose that first reached the endpoint. Induction, adult under 55: 0.3-0.35 mg/kg unpremedicated, 0.15-0.35 mg/kg (typically 0.25) premedicated. Children: 6 months to 5 years 0.05-0.1 mg/kg to a total usually under 6 mg; 6-12 years 0.025-0.05 mg/kg to a total usually under 10 mg; 12-16 years as adults. Contraindicated in known hypersensitivity and in acute narrow-angle glaucoma",
-  short: "FDA label (midazolam)",
+  // U2.8c fix: the title names the injection; label-midazolam (drug-4's own label) is "FDA label (midazolam)".
+  short: "FDA label (midazolam injection)",
 };
 
 sources["label-dexmedetomidine"] = {

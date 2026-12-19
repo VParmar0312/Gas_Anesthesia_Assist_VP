@@ -8,6 +8,7 @@ import { labGroups } from "../content/labs";
 import { pediatricModules } from "../content/pediatric";
 import { preparationItems } from "../content/preparation";
 import { SECTION_STYLES } from "../content/sectionStyle";
+import { textOf } from "./helpers/source";
 
 /**
  * U2.3 (S-077, D-60): one colour, one meaning. Purple is Suggested and nothing else; rose is a crisis or a destructive
@@ -101,7 +102,12 @@ test("U2.3 fix 2 (D-60): on a drug page amber means caution only, and every ambe
     .readFileSync(path.join(root, "features/DrugDetail.tsx"), "utf8")
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\s+/g, " ");
-  const list = src.match(/const sections: \{[^}]*\}\[\] = \[(.*?)\];/);
+  // U2.8c (S-080): the section list moved with the page's data to features/drugPage.ts, read through
+  // tests/helpers/source.ts (same regex, same count; only the file argument changes).
+  const plan = textOf("features/drugPage.ts")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/\s+/g, " ");
+  const list = plan.match(/const sections: \{[^}]*\}\[\] = \[(.*?)\];/);
   assert.ok(list, "DrugDetail declares its sections");
   const sections = [...list[1].matchAll(/\{ id: "(\w+)", title: "[^"]+", tone: "(\w+)", icon: "(\w+)",? \}/g)]
     .map((m) => ({ id: m[1], tone: m[2], icon: m[3] }));
@@ -109,25 +115,28 @@ test("U2.3 fix 2 (D-60): on a drug page amber means caution only, and every ambe
   for (const s of sections) if (s.tone === "amber") assert.equal(s.icon, "caution", s.id);
   assert.deepEqual(sections.filter((s) => s.tone === "amber").map((s) => s.id), ["contraindications"]);
   assert.ok(!sections.some((s) => s.tone === "purple" || s.tone === "rose"));
-  // Folds and panels both draw the section's icon; the folds keep their place (the first three are panels).
-  assert.ok(src.includes("<Panel key={section.id} title={section.title} tone={section.tone} icon={section.icon} >"));
-  assert.ok(
-    src.includes(
-      "<Accordion key={section.id} title={section.title} tone={section.tone} icon={<SymbolGlyph icon={section.icon} tone={section.tone} />} >",
-    ),
-  );
-  assert.ok(src.includes("return i < 3 ? ("), "the first three sections stay panels; the rest stay folds");
-  // Nothing else on the page is amber: "amber" appears twice (Contraindications and the standing notice's icon), the
-  // page's other literal tones are blue and teal, and the category tone is slate (the last test below).
-  assert.equal(src.match(/"amber"/g)?.length, 2, "Contraindications and the standing notice's icon");
+  // U2.8c (S-080, rule 14): every section is open, drawing its section's icon and tone, on drug-N and rx pages,
+  // Mechanism included (U2.8c fix: one fold style; the page's only fold is Sources): no Accordion, no collapsible panel,
+  // no glance, and no fold flag in the page's data (features/drugPage.ts). U2.8c fix (critic, density): each section
+  // is a row of one surface (SectionRow), which draws its glyph in its tone, so an amber section shows the caution icon;
+  // Dosing context is the page's one Panel.
+  assert.ok(src.includes("<SectionRow key={s.key} title={s.title} tone={s.tone} icon={s.icon}>"));
+  assert.ok(src.includes("<SymbolGlyph icon={icon} tone={tone} />"), "a section row draws its own glyph in its tone");
+  assert.equal(src.match(/<Panel\b/g)?.length, 1, "Dosing context");
+  assert.doesNotMatch(src, /<Accordion\b|\bcollapsible\b|\bglance=/);
+  assert.doesNotMatch(plan, /\bfoldable\b|\bcollapsible\b/, "no section of drug-N or rx pages folds");
+  // Nothing else on the page is amber: "amber" appears twice over the page and its data (Contraindications and the
+  // standing notice's icon), and the category tone is slate (the last test below).
+  assert.equal(plan.match(/"amber"/g)?.length, 1, "Contraindications");
+  assert.equal(src.match(/"amber"/g)?.length, 1, "the standing notice's icon");
   const literal = [...src.matchAll(/<(\w+)[^<>]*? tone="(\w+)"/g)].map((m) => `${m[1]} ${m[2]}`);
-  // U2.3b: the textbooks fold and "Why the context matters" are slate too; the textbooks fold and Sources (the last
-  // entry) each draw their own slate glyph.
+  // U2.3b: the textbooks row and "Why the context matters" are slate too; Sources (the last entry) draws its own
+  // slate glyph; numbers in a body take the slate ink (U2.8c Body).
   assert.deepEqual(literal, [
+    "Highlighted slate",
     "SymbolGlyph amber",
-    "Accordion slate",
-    "SymbolGlyph slate",
-    "Panel slate",
+    "SectionRow slate",
+    "SectionRow slate",
     "SymbolGlyph slate",
   ]);
 });
@@ -137,18 +146,22 @@ test("U2.3b (D-60): every drug section but Contraindications is slate, and each 
     .readFileSync(path.join(root, "features/DrugDetail.tsx"), "utf8")
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\s+/g, " ");
-  const list = src.match(/const sections: \{[^}]*\}\[\] = \[(.*?)\];/);
+  // U2.8c (S-080): the section list moved with the page's data to features/drugPage.ts, read through
+  // tests/helpers/source.ts (same regex, same count; only the file argument changes).
+  const plan = textOf("features/drugPage.ts")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/\s+/g, " ");
+  const list = plan.match(/const sections: \{[^}]*\}\[\] = \[(.*?)\];/);
   assert.ok(list, "DrugDetail declares its sections");
   const sections = [...list[1].matchAll(/\{ id: "(\w+)", title: "[^"]+", tone: "(\w+)", icon: "(\w+)",? \}/g)]
     .map((m) => ({ id: m[1], tone: m[2], icon: m[3] }));
   assert.equal(sections.length, 11, "every section parsed");
   for (const s of sections)
     if (s.id !== "contraindications") assert.equal(s.tone, "slate", s.id);
-  // The folds (index 3 on, as `i < 3` keeps the first three as panels) and the textbooks fold: no glyph used twice.
-  const textbook = src.match(
-    /<Accordion title="What the textbooks say" tone="slate" icon=\{<SymbolGlyph icon="(\w+)" tone="slate" \/>\} >/,
-  );
-  assert.ok(textbook, "the textbooks fold is slate and draws a slate glyph");
+  // The sections that were folds before U2.8c (index 3 on) and the textbooks row, now open rows of one surface (U2.8c
+  // fix, critic density): no glyph used twice.
+  const textbook = src.match(/<SectionRow title="What the textbooks say" tone="slate" icon="(\w+)">/);
+  assert.ok(textbook, "the textbooks row is slate and draws its own glyph");
   // Sources (CitationPanel, a fold on every drug page) is slate, not Accordion's default blue, and draws the glyph
   // the drug page passes it.
   const cite = fs.readFileSync(path.join(root, "components/ui/CitationPanel.tsx"), "utf8");
@@ -156,7 +169,7 @@ test("U2.3b (D-60): every drug section but Contraindications is slate, and each 
   const sourcesIcon = src.match(/<CitationPanel ids=\{[^<>]*\} icon=\{<SymbolGlyph icon="(\w+)" tone="slate" \/>\} \/>/);
   assert.ok(sourcesIcon, "the drug page gives Sources a slate glyph");
   const foldIcons = [...sections.slice(3).map((s) => s.icon), textbook[1], sourcesIcon[1]];
-  assert.equal(foldIcons.length, 10, "eight section folds, the textbooks fold and Sources");
+  assert.equal(foldIcons.length, 10, "eight sections from index 3 (open rows since U2.8c), the textbooks row and Sources");
   assert.equal(new Set(foldIcons).size, foldIcons.length, `each fold has its own icon: ${foldIcons.join(", ")}`);
 });
 

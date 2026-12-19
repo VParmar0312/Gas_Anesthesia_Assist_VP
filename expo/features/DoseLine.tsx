@@ -1,8 +1,8 @@
-import React from "react";
-import { Text } from "react-native";
+import React, { type ReactNode } from "react";
+import { Platform, Text, View } from "react-native";
 import { textRoles } from "../constants/theme";
 import { useRoleProps, useRoleStyle, useTheme } from "../components/ui";
-import { doseLineParts, unbreakable } from "../utils/highlight";
+import { doseChipSpan, doseLineRuns, unbreakable } from "../utils/highlight";
 
 /**
  * U1.6b (rule 3): one dose string on a drug page, as one flowing Text. Only the first dose range is the hero (U1.6c: a
@@ -11,35 +11,77 @@ import { doseLineParts, unbreakable } from "../utils/highlight";
  * the bold weight, the size and weight the propofol amount line had before. Every other range on the same string
  * (maintenance, sedation, "max 4 mg", a threshold) takes the numeral role (17/25, 600, tabular), so each population row
  * has at most one hero number. Units, routes, words and the separators between doses stay
- * running text in the regular weight. A number range never breaks across lines (unbreakable). Style only: the text is
+ * running text in the regular weight. A number range never breaks across lines (unbreakable), nor splits from its unit
+ * or its comparison sign (U2.8c, keepDoseLine). Style only: the text is
  * the dose string unchanged (D-12), never split at its semicolons.
  *
  * Not numeralHero (34/41, capped at x1.3, 04 §2.4): its cap would leave the dose, the most important text on the page,
  * smaller than a later numeral from AX3 and smaller than its own unit text from AX4 (44.2 px against 57.1 and 60.7 px
  * at AX5), and 34 px would be a ninth rendered font size. With no cap the hero is 22 x scale, at every text size at least the
  * numeral (17 x scale) and the running text (16 x scale) beside it.
+ *
+ * U2.8c (S-080): `noHero` whenever the page shows a NumberChip (drug-1's label rows, or a chip in this line): the chip
+ * is then the one focal number, so this line's first dose takes the numeral role like the rest rather than draw larger
+ * than the chip. `chip`, when given, is drawn in place of the span doseChipSpan cut it from, and the rest of the line
+ * runs after it, so the amount shows once (with the span read back the line is the dose string unchanged, D-12); the
+ * line's text is then its accessibility label on iOS and Android, so the amount is spoken. Every
+ * unit takes the unit role (400, muted) at the running text's size, as in a body line and a chip (doseLineRuns).
  */
-export function DoseLine({ text }: { text: string }) {
+export function DoseLine({
+  text,
+  noHero = false,
+  chip,
+}: {
+  text: string;
+  noHero?: boolean;
+  chip?: ReactNode;
+}) {
   const t = useTheme();
   const hero = useRoleStyle("numeralLarge");
   const heroProps = useRoleProps("numeralLarge");
   const numeral = useRoleStyle("numeral");
   const numeralProps = useRoleProps("numeral");
-  return (
+  const span = chip ? doseChipSpan(text) : null;
+  const draw = (s: string) =>
+    doseLineRuns(s).map((p, i) =>
+      p.kind === "hero" && !noHero ? (
+        <Text key={i} {...heroProps} style={{ ...hero, fontWeight: "700", color: t.text }}>
+          {unbreakable(p.text)}
+        </Text>
+      ) : p.kind === "hero" || p.kind === "numeral" ? (
+        <Text key={i} {...numeralProps} style={{ ...numeral, color: t.text }}>
+          {unbreakable(p.text)}
+        </Text>
+      ) : p.kind === "unit" ? (
+        <Text key={i} style={{ fontWeight: "400", color: t.muted }}>
+          {p.text}
+        </Text>
+      ) : (
+        p.text
+      ),
+    );
+  const line = (
     <Text style={{ ...textRoles.body, color: t.text }}>
-      {doseLineParts(text).map((p, i) =>
-        p.kind === "hero" ? (
-          <Text key={i} {...heroProps} style={{ ...hero, fontWeight: "700", color: t.text }}>
-            {unbreakable(p.text)}
-          </Text>
-        ) : p.kind === "numeral" ? (
-          <Text key={i} {...numeralProps} style={{ ...numeral, color: t.text }}>
-            {unbreakable(p.text)}
-          </Text>
-        ) : (
-          p.text
-        ),
+      {span ? (
+        <>
+          {/* U2.8c fix: the words before the chip ("≥ 50 kg: ") take the same runs as the rest of the line. */}
+          {draw(span.before)}
+          {chip}
+          {draw(span.after)}
+        </>
+      ) : (
+        draw(text)
       )}
     </Text>
+  );
+  // U2.8c fix: a chip inside the line is an inline view, which iOS leaves out of a Text's spoken label, so a screen reader
+  // would read the line without its amount. Wherever a chip sits in the line, the line is one element whose label is
+  // its own words. The web reads the chip's text in place (DOM order), so it keeps the plain line.
+  return span && Platform.OS !== "web" ? (
+    <View accessible accessibilityLabel={text}>
+      {line}
+    </View>
+  ) : (
+    line
   );
 }

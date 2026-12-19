@@ -72,3 +72,151 @@ export function doseLineParts(text: string): DosePart[] {
 export function unbreakable(range: string): string {
   return range.replace(/ /g, "\u00A0").replace(/[–-]/g, "\u2060$&\u2060");
 }
+
+/** U2.8c: a comparison or approximation sign and its space right before a dose token ("< 50 kg", "≤ 3 mg", "~ 2 mg"). */
+const SIGN_BEFORE = /([≤≥<>~±]) $/;
+
+/** A highlighted part as drawn; a marked part also carries its number and its unit apart. */
+export type KeptPart = Part & { value?: string; unit?: string };
+
+/**
+ * U2.8c (S-080): highlighted parts drawn so a dose token never splits from its unit or its sign. Each marked token goes
+ * through unbreakable() (its spaces become no-break spaces, its dashes are held by word joiners), and a plain part that
+ * ends in a comparison sign and a space, right before a token, ends in a no-break space instead. Rendering only: with
+ * the joiners removed and each no-break space read as a space, the parts join back to the text unchanged (D-12). A
+ * marked part also carries its number (`value`) and the unit after it (`unit`, with a "/day" left just outside the
+ * token) apart, for the numeral and unit roles.
+ */
+export function keepTogether(parts: Part[]): KeptPart[] {
+  const out: KeptPart[] = [];
+  let carry = "";
+  parts.forEach((p, i) => {
+    if (p.strong) {
+      // 04 §2.4: the number takes the numeral role and its unit the unit role, so each marked part keeps the two apart.
+      // A "per" the highlighter leaves outside the token ("120 mg" then "/day") belongs to the unit.
+      const range = RANGE_AT_START.exec(p.text)?.[0] ?? p.text;
+      const next = parts[i + 1];
+      carry = next && !next.strong ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
+      const value = unbreakable(range);
+      const unit = p.text.slice(range.length).replace(/^ /, "\u00A0") + carry;
+      out.push({ text: value + unit, strong: true, value, unit });
+      return;
+    }
+    const text = p.text.slice(carry.length);
+    carry = "";
+    if (!text) return;
+    out.push({ text: parts[i + 1]?.strong ? text.replace(SIGN_BEFORE, "$1\u00A0") : text, strong: false });
+  });
+  return out;
+}
+
+/** U2.8c: a dose unit with every "per" segment it has ("mcg/kg/min", "mg/hr"), right after a number range. */
+const FULL_DOSE_UNIT = /^ ?((?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?:\/(?:kg|min|hr|h|mL))*)(?![\w/])/;
+/** U2.8c: a route of giving a drug, as dose strings write it. "IV/IM" is two routes, so it stays text after the chip. */
+const ROUTE_WORD =
+  "IV|IM|PO|SC|SQ|SL|IO|PR|MDI|Neb|[Oo]ral(?:ly)?|[Ss]ublingual(?:ly)?|[Ii]ntranasal(?:ly)?|[Ii]ntrathecal|[Ee]pidural|[Ss]ubcutaneous(?:ly)?|[Ii]nhaled|[Rr]ectal(?:ly)?|[Tt]ransdermal|[Pp]atch";
+/** The route right after a dose's unit: one space, then a route word ending at a space, punctuation or the end. */
+const ROUTE_NEXT = new RegExp(`^ (${ROUTE_WORD})(?![\\w/])`);
+
+export type DoseChip = { value: string; unit: string; route: string };
+
+/**
+ * U2.8c (S-080, 04 §5.13): the chip of a dose string, "⌈ 2–2.5 mg/kg IV ⌉": its first dose (the range DoseLine would
+ * draw as the hero: followed by a dose unit, not after a comparison sign, and not a "max" ceiling), the whole unit, and
+ * the route when it is right after the unit, each cut from the text as written (never computed, never reworded). The
+ * page draws the chip in place of that span, inside the line (doseChipSpan), so every word around it, a second dose, a
+ * second route, a word before the amount ("approximately", "no more than") or a unit that goes on ("per 100 units
+ * heparin"), still shows where the text has it. Null when the line has no dose: an inhaled agent's MAC percentage is not
+ * a dose (GAS2-S2-7), so its line has no chip.
+ */
+export function doseChip(text: string): DoseChip | null {
+  return doseChipSpan(text)?.chip ?? null;
+}
+
+/** U2.8c: a chip and the text around the span it was cut from; before + the span + after is the text. */
+export type ChipSpan = { chip: DoseChip; before: string; after: string };
+
+/**
+ * U2.8c (S-080): the chip of a dose string (doseChip) with the text before and after the span it was cut from, so the
+ * page draws the chip in place of that span and the rest of the line runs after it: each amount shows once, and with
+ * the span read back ("0.2–0.3 mg/kg IV") the line is the text unchanged (D-12). The span is one contiguous run of
+ * amount, unit and route.
+ */
+export function doseChipSpan(text: string): ChipSpan | null {
+  let offset = 0;
+  for (const p of highlightParts(text)) {
+    const range = p.strong ? RANGE_AT_START.exec(p.text) : null;
+    if (range) {
+      const unit = FULL_DOSE_UNIT.exec(text.slice(offset + range[0].length));
+      const before = text.slice(0, offset);
+      if (unit && !COMPARISON_BEFORE.test(before) && !/\bmax(?:imum)?\.? $/i.test(before)) {
+        const end = offset + range[0].length + unit[0].length;
+        const route = ROUTE_NEXT.exec(text.slice(end));
+        return {
+          chip: { value: range[0], unit: unit[0].trimStart(), route: route?.[1] ?? "" },
+          before,
+          after: text.slice(end + (route ? route[0].length : 0)),
+        };
+      }
+    }
+    offset += p.text.length;
+  }
+  return null;
+}
+
+/**
+ * U2.8c: an amount as a label gives it, with any words before its number ("approximately 1–1.5") apart from the number,
+ * so a chip shows the number and the words stay plain text beside it, unchanged.
+ */
+export function leadAndValue(amount: string): { lead: string; value: string } {
+  const m = /^(\D*?)\s*(\d.*)$/.exec(amount);
+  return m ? { lead: m[1], value: m[2] } : { lead: "", value: amount };
+}
+
+/**
+ * U2.8c (S-080): DoseLine's parts drawn so no number splits from its unit or its sign: the space between a numeral and
+ * the unit after it ("15 mg") and between a comparison sign and the numeral after it ("< 50 kg") become no-break
+ * spaces. Kinds and words are unchanged; with each no-break space read as a space the parts join back to the text.
+ */
+export function keepDoseLine(parts: DosePart[]): DosePart[] {
+  return parts.map((p, i) => {
+    if (p.kind !== "plain") return p;
+    let text = p.text;
+    if (i > 0 && parts[i - 1].kind !== "plain") text = text.replace(/^ /, "\u00A0");
+    if (parts[i + 1] && parts[i + 1].kind !== "plain") text = text.replace(SIGN_BEFORE, "$1\u00A0");
+    return { ...p, text };
+  });
+}
+
+/** A run of a dose line as drawn: a number (hero or numeral), the unit right after it, or plain running text. */
+export type DoseRun = { text: string; kind: DosePart["kind"] | "unit" };
+
+/**
+ * U2.8c (S-080, 04 §2.4): DoseLine's runs (keepDoseLine over doseLineParts) with each number's unit apart, so the unit
+ * takes the unit role (400, muted) as in a body line (Highlighted) and a NumberChip: every unit on a drug page looks the
+ * same. The unit is the rest of the marked token after the number, plus a "per" the highlighter leaves just outside it
+ * ("120 mg" then "/day"), as keepTogether does. Kinds of numbers are unchanged; with each no-break space read as a
+ * space the runs join back to the text (D-12).
+ */
+export function doseLineRuns(text: string): DoseRun[] {
+  const parts = keepDoseLine(doseLineParts(text));
+  const out: DoseRun[] = [];
+  let carry = 0;
+  parts.forEach((p, i) => {
+    if (p.kind !== "plain") {
+      out.push(p);
+      return;
+    }
+    if (i > 0 && parts[i - 1].kind !== "plain") {
+      const next = parts[i + 1];
+      const per = next && next.kind === "plain" ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
+      out.push({ text: p.text + per, kind: "unit" });
+      carry = per.length;
+      return;
+    }
+    const rest = p.text.slice(carry);
+    carry = 0;
+    if (rest) out.push({ text: rest, kind: "plain" });
+  });
+  return out;
+}

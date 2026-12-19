@@ -6,12 +6,15 @@
  * clamp hides do not count). Checks: no Quick line shows more than three lines; every clamped line has a "More"
  * beside it; on the first clamped line, More shows the whole line (as many lines as without the clamp) and Less
  * clamps it again. Drug pages (drug-N, features/DrugDetail.tsx) are reported apart and not clamped: their Quick lines are
- * label doses and cautions, kept whole so no dose ceiling sits behind a tap (run 145 safe default, OWNER-REVIEW). Usage: node scripts/quick-lines-check.js expo/dist blocks.json [page ...]. Exits 1 on a failure.
+ * label doses and cautions, kept whole so no dose ceiling sits behind a tap (run 145 safe default, OWNER-REVIEW). U2.8c
+ * (S-080): the v1.0.0 monograph pages (rx-…) open on the same layout, so their lines are drug-page lines too, and a drug
+ * page line that shows More fails the run. Rendered dose tokens carry word joiners (U+2060, never typed text), which
+ * the comparison drops. Usage: node scripts/quick-lines-check.js expo/dist blocks.json [page ...]. Exits 1 on a failure.
  */
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require("../expo/node_modules/playwright");
 const [dist, blocksFile, ...only] = process.argv.slice(2);
-const norm = (s) => s.replace(/\s+/g, " ").trim();
+const norm = (s) => s.replace(/\u2060/g, "").replace(/\s+/g, " ").trim();
 const blocks = JSON.parse(fs.readFileSync(blocksFile, "utf8")).filter((b) => b.kind === "quick" && (!only.length || only.includes(b.page)));
 const pages = [...new Set(blocks.map((b) => b.page))];
 const types = { ".js": "application/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json" };
@@ -55,11 +58,13 @@ const srv = http.createServer((q, r) => {
         // The More control sits in the same QuickLine column, right after the text.
         const col = el.parentElement;
         const more = !!(col && [...col.querySelectorAll('[role="button"]')].some((x) => /whole line/.test(x.getAttribute("aria-label") || "")));
-        out.push({ text: el.innerText, lines, more });
+        // U2.8c: textContent, not innerText: a dose chip drawn inside a line is an inline box, and innerText puts line
+        // breaks around it that are not in the text ("Infusion: \n5–15 mg/hr IV\n; titrate").
+        out.push({ text: el.textContent, lines, more });
       }
       return out;
     });
-    const by = new Map(); for (const s of seen) { const k = s.text.replace(/\s+/g, " ").trim(); if (!by.has(k)) by.set(k, s); }
+    const by = new Map(); for (const s of seen) { const k = norm(s.text); if (!by.has(k)) by.set(k, s); }
     for (const bl of blocks.filter((x) => x.page === page)) {
       const s = by.get(norm(bl.text));
       rows.push({ page, text: bl.text, lines: s ? s.lines : null, more: s ? s.more : false });
@@ -68,12 +73,14 @@ const srv = http.createServer((q, r) => {
     if (n % 25 === 24) console.error(`${n + 1}/${pages.length} pages`);
   }
   const found = rows.filter((r) => r.lines !== null);
-  const isDrug = (r) => /^drug-\d+$/.test(r.page);
+  const isDrug = (r) => /^(drug-\d+|rx-[a-z0-9-]+)$/.test(r.page);
   const over = found.filter((r) => r.lines > 3 && !isDrug(r));
   const drugOver = found.filter((r) => r.lines > 3 && isDrug(r));
   const clamped = found.filter((r) => r.more);
   const clampedWrong = clamped.filter((r) => r.lines !== 3);
+  const drugClamped = clamped.filter(isDrug);
   const fails = [];
+  if (drugClamped.length) fails.push(`${drugClamped.length} drug-page lines show More (they stay whole, rule 14)`);
   if (over.length) fails.push(`${over.length} Quick lines show more than three lines`);
   if (clampedWrong.length) fails.push(`${clampedWrong.length} lines with More do not show exactly three lines`);
   // More opens the whole line; Less closes it.
@@ -89,7 +96,7 @@ const srv = http.createServer((q, r) => {
   console.log(`D-91 Quick lines at 393 px: ${pages.length} pages, ${rows.length} Quick lines, ${found.length} measured, ${rows.length - found.length} not found, page errors ${errors}`);
   const dist2 = {}; for (const r of found) dist2[r.lines] = (dist2[r.lines] || 0) + 1;
   console.log("  visible lines: " + Object.entries(dist2).map(([k, v]) => `${k}: ${v}`).join(", "));
-  console.log(`  over three visible lines: ${over.length}; drawn to three with More: ${clamped.length}; drug-page dose and caution lines kept whole: ${drugOver.length}`);
+  console.log(`  over three visible lines: ${over.length}; drawn to three with More: ${clamped.length}; drug-page dose and caution lines kept whole: ${drugOver.length}; drug-page lines with More: ${drugClamped.length}`);
   for (const r of rows.filter((x) => x.lines === null).slice(0, 10)) console.log(`  not found: ${r.page} · ${norm(r.text).slice(0, 60)}`);
   for (const r of over.slice(0, Number(process.env.SHOW_OVER || 0))) console.log(`  over: ${r.page} · ${r.lines} · ${norm(r.text).slice(0, 70)}`);
   for (const f of fails) console.log("FAIL " + f);

@@ -17,7 +17,8 @@ test("S-008: the star toggles the saved favourite and says which it will do", ()
 test("S-008: pages carry the star in the header and no full-width favourite button", () => {
   const pages: [string[], RegExp][] = [
     [["entry"], /actions=\{\s*<>\s*<NoteIcon entryId=\{entry\.id\} \/>\s*<FavoriteIcon id=\{entry\.id\} \/>/],
-    [["drug"], /actions=\{<FavoriteIcon id=\{id\} \/>\}/],
+    // U2.8c (S-080): drug and rx pages carry the note icon beside the star, as library pages do.
+    [["drug"], /actions=\{\s*<>\s*<NoteIcon entryId=\{id\} \/>\s*<FavoriteIcon id=\{id\} \/>/],
     [["app", "tool", "[id].tsx"], /actions=\{<FavoriteIcon id=\{tool\.id\} \/>\}/],
     [["features", "Labs.tsx"], /actions=\{<FavoriteIcon id="labs" \/>\}/],
     [["features", "AcidBase.tsx"], /actions=\{<FavoriteIcon id="abg" \/>\}/],

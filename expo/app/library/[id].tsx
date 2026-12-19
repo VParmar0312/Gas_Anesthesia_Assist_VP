@@ -3,6 +3,7 @@ import AcidBase from "../../features/AcidBase";
 import DrugDetail from "../../features/DrugDetail";
 import { AddToCase } from "../../features/case/AddToCase";
 import { drugReferences } from "../../content/drugs";
+import { checkedDrugs } from "../../content/drugChecks";
 import { Panel, PanelRows } from "../../components/ui/clinical";
 import Anticoagulation from "../../features/Anticoagulation";
 import React, { useState } from "react";
@@ -41,7 +42,7 @@ import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
 import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
-import { setupGlanceChips } from "../../content/setupGlance";
+import { setupGlanceChips, type SetupGlance } from "../../content/setupGlance";
 import { NumberChip } from "../../components/flow/NumberChip";
 import { QuickLine } from "../../features/QuickLine";
 
@@ -49,6 +50,9 @@ import { QuickLine } from "../../features/QuickLine";
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
  * numbers with units stand out in the panel's colour (number chips, utils/highlight.ts), as on case checklists.
  */
+/** U2.8c fix 5: the field label before a glance value; blood loss names itself in its basis ("No blood loss"). */
+const GLANCE_LABEL: Partial<Record<keyof SetupGlance, string>> = { position: "Position", duration: "Duration" };
+
 function BodyText({
   body,
   size = 16,
@@ -108,6 +112,12 @@ export default function Detail() {
           ))}
       </Screen>
     );
+  // U2.8c (S-080): a v1.0.0 monograph page opens on the drug layout with its own monograph, found by title; a page
+  // with no monograph of that title keeps the library layout, so every section of it still shows (D-12).
+  const rxV1 = entry?.id.startsWith("rx-")
+    ? checkedDrugs.find((d) => d.name === entry.title)
+    : undefined;
+  if (entry && rxV1) return <DrugDetail key={id} entry={entry} v1={rxV1} />;
   if (!entry)
     return (
       <Screen title="Reference unavailable" back>
@@ -155,14 +165,18 @@ export default function Detail() {
         </>
       }
     >
-      {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. */}
+      {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. U2.8c fix 5
+          (critic, Hierarchy 3): each value follows its field label ("Position  Supine"), so the row reads as a labelled
+          fact and not as a second heading; blood loss already carries its basis. The row keeps the 4-pt top and bottom
+          padding of the boxed chip it replaced (HEAD: 23-pt line, 4-pt padding, 1-pt border), so the page under it
+          sits where it did: within 2 pt of HEAD on every setup page. */}
       {glance.length ? (
         <View
           accessibilityLabel="At a glance"
-          style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 4 }}
         >
           {glance.map((c) => (
-            <NumberChip key={c.field} value={c.value} basis={c.basis} />
+            <NumberChip key={c.field} label={GLANCE_LABEL[c.field]} value={c.value} basis={c.basis} />
           ))}
         </View>
       ) : null}

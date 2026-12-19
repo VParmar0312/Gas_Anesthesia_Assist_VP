@@ -18,9 +18,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | round h4 records after eda4e3d (S-138 2f0d98c, U2.3c eda4e3d); main fast-forwarded |
 | Last reviewed commit | f06da50 (session 2 stranger review of b881235..f06da50); f06da50..HEAD is U2.2b, S-117, NATIVE_SHEET on, S-136, S-116, S-128, S-139, S-124, S-134, S-135, S-125, each reviewed as a unit: the next stranger review starts at f06da50 |
 | Starting checks | 1,900 tests, exit 0; e2e 17/17; web and iOS export OK; journeys 17 OK; flow 27/27; a11y axe 0; surface budget 0 enforced failures; contrast 56 runs 0 failures; prefs, favorites, note, editor, states, swipe, overnight and case-stage audits exit 0; gate logs scratch/ultracode/s2/gate/h4; native scratch/ultracode/s2/native/h4 |
-| Row in hand | U2.8c (S-080) building in scratch/ultracode/wt/u2-8c from eda4e3d |
-| Next step | Program session 2, fourth sitting: (1) apply U2.8c when its review passes, gate and native check; (2) checkpoint package and the pause (build A). S-078 perf and S-079 cold start stay open after the pause |
-| Uncommitted intentions | None in the tree. U2.8 brief: scratch/ultracode/s2/u2-8c-brief.md (old patch u2-8.patch no longer applies) |
+| Row in hand | U2.8c (S-080) applied on claude/ultracode-s1 (drug and library page); round gate and native check next |
+| Next step | Program session 2, fourth sitting: (1) round gate and native check of U2.8c, mark S-080, rows S-148 to S-155, owner item GAS2-S2-14, phone item 402, then main; (2) checkpoint package and the pause (build A). S-078 perf and S-079 cold start stay open after the pause |
+| Uncommitted intentions | None in the tree. Draft rows in scratch/ultracode/s2/u2-8-followups.md; owner and phone drafts u2-8-owner.md, u2-8-phone.md; §4.4 table scratch/ultracode/s2/u2-8c-pinned-table.md |
 | Owner items waiting | GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

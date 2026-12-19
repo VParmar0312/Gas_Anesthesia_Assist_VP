@@ -1,241 +1,300 @@
-import React, { useState } from "react";
-import { View } from "react-native";
-import { DrugReference } from "../content/drugs";
-import {
-  drugDetails,
-  DrugSection,
-  propofolDoses,
-} from "../content/drugDetails";
-import { categoryIcon, categoryTone, Tone } from "../constants/theme";
+import React, { useState, type PropsWithChildren, type ReactNode } from "react";
+import { Text, View } from "react-native";
+import type { DrugReference } from "../content/drugs";
+import type { Drug } from "../content/appstore/types";
+import { categoryIcon, categoryTone, type Tone } from "../constants/theme";
 import {
   Screen,
   Txt,
   Choice,
   Notice,
-  Accordion,
   CitationPanel,
   Heading,
+  useTheme,
 } from "../components/ui";
-import {
-  Panel,
-  Badge,
-  SymbolGlyph,
-  SymbolName,
-} from "../components/ui/clinical";
+import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
+import { Panel, PanelRows, SymbolGlyph, type SymbolName } from "../components/ui/clinical";
+import { NumberChip } from "../components/flow/NumberChip";
 import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
 import { DoseToNotes } from "./case/DoseToNotes";
-import { catalog } from "../content/catalog";
+import { catalog, type Entry } from "../content/catalog";
 import { EntryRow } from "./Discovery";
-import { checkedDrugs as allDrugs, drugCheckFor } from "../content/drugChecks";
-import { doseCiteLine } from "../content/citeLabel";
-import { agentKey } from "../content/appstore/library";
+import { bodyLines } from "../content/bodyLines";
+import { Highlighted } from "./CaseChecklist";
+import { EntryNoteCard, NoteIcon } from "./EntryNote";
 import { FavoriteIcon } from "./FavoriteIcon";
 import { DoseLine } from "./DoseLine";
-const sections: {
-  id: DrugSection;
-  title: string;
-  tone: Tone;
-  icon: SymbolName;
-}[] = [
-  // U2.3b (S-077, D-60): every drug section is slate and told apart by its icon; only Contraindications is amber.
-  { id: "mechanism", title: "Mechanism", tone: "slate", icon: "mechanism" },
-  { id: "onset", title: "Onset", tone: "slate", icon: "clock" },
-  { id: "duration", title: "Duration & recovery", tone: "slate", icon: "clock" },
-  {
-    id: "contraindications",
-    title: "Contraindications",
-    // U2.3 (S-077, D-60): a caution, not a crisis; rose is only crisis or destructive.
-    tone: "amber",
-    icon: "caution",
-  },
-  {
-    id: "interactions",
-    title: "Key interactions",
-    // U2.3 fix 2 (D-60): on a drug page amber is only a caution (Contraindications and the standing notice).
-    tone: "slate",
-    icon: "layers",
-  },
-  {
-    id: "effects",
-    title: "Hemodynamic & respiratory effects",
-    tone: "slate",
-    icon: "heart",
-  },
-  { id: "pediatrics", title: "Pediatric context", tone: "slate", icon: "baby" },
-  {
-    id: "preparation",
-    title: "Preparation & administration",
-    tone: "slate",
-    icon: "check",
-  },
-  { id: "monitoring", title: "Monitoring", tone: "slate", icon: "activity" },
-  {
-    id: "specialPopulations",
-    title: "Pregnancy, lactation & organ function",
-    tone: "slate",
-    // U2.3b (D-60): the folds are told apart by icon, not colour, so each has its own; pearls keep the book.
-    icon: "person",
-  },
-  { id: "pearls", title: "Clinical pearls", tone: "slate", icon: "book" },
-];
-export default function DrugDetail({ drug }: { drug: DrugReference }) {
+import { chipLineIn, drugPage } from "./drugPage";
+import { doseChipSpan, type DoseChip } from "../utils/highlight";
+
+/**
+ * U2.8c (S-080, W-14a): a body drawn as its lines (content/bodyLines.ts), each whole: never clamped (D-91) and never
+ * folded (rule 14). Numbers with units take the numeral role and never split from their units.
+ * A dose chip cut from the body is drawn in place of its span, in the line that holds it, and the line runs on after it;
+ * that line's own words are then its spoken label (Highlighted), so a screen reader still reads the amount.
+ */
+function Body({ text, chip }: { text: string; chip?: { of: DoseChip; view: ReactNode } }) {
+  const lines = bodyLines(text);
+  const at = chip ? chipLineIn(lines, chip.of) : -1;
+  return (
+    <View style={{ gap: 8 }}>
+      {lines.map((l, i) => {
+        const span = i === at ? doseChipSpan(l) : null;
+        return (
+          <Highlighted
+            key={i}
+            tone="slate"
+            numeral
+            text={span ? span.after : l}
+            accessibilityLabel={span ? l : undefined}
+            // U2.8c fix: the words before the chip go through the same parts as the rest of the line.
+            lead={span ? span.before : undefined}
+            before={span ? chip?.view : undefined}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+/** D-86: where a dose comes from, in a few words, right under it; the full references are under Sources. */
+function Cite({ line }: { line: string | null }) {
+  return line ? (
+    <Txt role="secondary" muted>
+      {line}
+    </Txt>
+  ) : null;
+}
+
+/**
+ * U2.8c fix (critic, density): the page's sections drawn as one surface, not a panel each: a section is a row (below),
+ * with a hairline between rows (PanelRows), so there is no filled header over a one-line body and no card in a card.
+ * Every row is open (rule 14).
+ */
+function Sections({ children }: PropsWithChildren) {
+  const t = useTheme();
+  return (
+    <View style={{ borderRadius: 22, backgroundColor: t.surface, overflow: "hidden" }}>
+      <PanelRows>{children}</PanelRows>
+    </View>
+  );
+}
+
+/**
+ * One section of the surface: its glyph in its tone (slate; Contraindications amber with the caution icon, D-60) and
+ * its title in the cardTitle role, read as a header; its lines and source line beneath. The glyph is hidden from
+ * screen readers.
+ */
+function SectionRow({
+  title,
+  tone,
+  icon,
+  children,
+}: PropsWithChildren<{ title: string; tone: Tone; icon: SymbolName }>) {
+  const t = useTheme(),
+    titleStyle = useRoleStyle("cardTitle"),
+    titleProps = useRoleProps("cardTitle");
+  return (
+    <View style={{ padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+          <SymbolGlyph icon={icon} tone={tone} />
+        </View>
+        <Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, color: t.text, flex: 1 }}>
+          {title}
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * U2.8c (S-080): one layout for every drug page. A refurbished page (drug-N) and a v1.0.0 monograph page (rx-…, routed
+ * here by app/library/[id].tsx with its own monograph) are drawn from features/drugPage.ts: the dose first, its caution,
+ * the actions on it, then every section open.
+ */
+export default function DrugDetail(
+  props: { drug: DrugReference } | { entry: Entry; v1: Drug },
+) {
   const { data: p } = useStore(preferencesStore),
     // W-13: follow the saved depth (loaded after the first render) until the reader picks a view.
     [picked, setMode] = useState<"quick" | "learn">(),
     mode = picked ?? p.mode;
-  const id = `drug-${drug.id}`,
-    tone = categoryTone(drug.category),
-    facts = drugDetails[drug.id] ?? {},
-    // Gas v1.0.0 monograph for the same agent (D-12: shown wherever no reconciled fact exists).
-    v1 = allDrugs.find(
-      (d) =>
-        agentKey(d.name) === agentKey(drug.name) &&
-        d.category !== "Analgesic" &&
-        !d.name.includes("(IV)"),
-    ),
-    check = v1 ? drugCheckFor(v1.name) : undefined,
-    v1Text: Record<string, string | undefined> = {
-      mechanism: v1?.mechanism,
-      onset: v1?.onset,
-      duration: v1?.duration,
-      contraindications: v1?.contraindications,
-      interactions: v1?.interactions,
-      pediatrics: v1?.pediatricDose,
-      pearls: v1?.notes,
-    };
+  const page = drugPage(props),
+    { id, v1, chip } = page,
+    // S-054: what Add dose to notes copies, word for word; its warning is the standing caution.
+    drug = page.dose,
+    tone = categoryTone(page.category);
+  // U2.8c (04 §5.13): the chip is the line's first dose with the route as the line gives it ("0.2–0.3 mg/kg IV"). It is
+  // drawn in place of the span it was cut from, inside the line, so the amount shows once and every word around it stays.
+  const chipView = chip ? (
+    <NumberChip
+      testID="dose-chip"
+      value={chip.value}
+      unit={chip.unit}
+      route={chip.route}
+    />
+  ) : null;
   return (
     <Screen
-      title={drug.name}
-      subtitle={drug.aliases.join(" · ")}
+      title={page.name}
+      subtitle={page.subtitle}
       back
-      actions={<FavoriteIcon id={id} />}
+      actions={
+        <>
+          <NoteIcon entryId={id} />
+          <FavoriteIcon id={id} />
+        </>
+      }
     >
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <Badge label={drug.category} tone={tone} />
-      </View>
       <Panel
         title="Dosing context"
-        subtitle={drug.scope}
+        subtitle={page.scope}
         tone={tone}
-        icon={categoryIcon(drug.category, "pill")}
+        icon={categoryIcon(page.category, "pill")}
       >
-        {drug.id === "1" ? (
-          propofolDoses.map((d) => (
-            <View key={d.population} style={{ gap: 8 }}>
-              <Txt bold>{d.text}</Txt>
-              <DoseLine text={`${d.amount} ${d.unit} · ${d.route}`} />
-              <Txt size={15}>{d.titration}</Txt>
-              {mode === "learn" && (
-                <Txt muted size={13}>
-                  {d.formulation} · {d.indication} · Weight basis:{" "}
-                  {d.weightBasis}. Label §{d.sourceSection}.
-                </Txt>
-              )}
+        {/* U2.8c: the label's amount, unit and route as given (never computed) in a chip; words before the amount
+            ("approximately") stay plain text beside it, unchanged. */}
+        {page.labelRows.map((d) => (
+          <View key={d.population} style={{ gap: 8 }}>
+            <Txt role="cardTitle">{d.text}</Txt>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              {d.lead ? <Txt>{d.lead}</Txt> : null}
+              <NumberChip testID="dose-chip" value={d.value} unit={d.unit} route={d.route} />
             </View>
-          ))
-        ) : (
-          <Txt>{drug.dose}</Txt>
-        )}
-        {v1 && (
-          <View style={{ gap: 4 }}>
-            {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. */}
-            <DoseLine text={v1.dose} />
-            {v1.maxDose && <Txt size={15}>Maximum: {v1.maxDose}</Txt>}
-            {/* D-86: where the dose comes from, in a few words; the full references are under Sources. */}
-            {doseCiteLine(check) && (
-              <Txt muted size={13}>
-                {doseCiteLine(check)}
+            <Txt>{d.titration}</Txt>
+            {mode === "learn" && (
+              <Txt role="secondary" muted>
+                {d.formulation} · {d.indication} · Weight basis:{" "}
+                {d.weightBasis}. Label §{d.sourceSection}.
               </Txt>
             )}
           </View>
+        ))}
+        {page.labelDose ? (
+          <Body
+            text={page.labelDose}
+            chip={page.chipOn === "label" && chip ? { of: chip, view: chipView } : undefined}
+          />
+        ) : null}
+        {/* D-86: the label or guideline text names the page's own recorded source. */}
+        <Cite line={page.labelCite} />
+        {v1 && (
+          <View style={{ gap: 8 }}>
+            {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. U2.8c: on a page
+                with any chip the chip is the one focal number, so the line draws no hero (its numbers stay numerals),
+                and a chip cut from this line is drawn in place of its span. */}
+            <DoseLine
+              text={v1.dose}
+              noHero={page.labelRows.length > 0 || page.chipOn !== null}
+              chip={page.chipOn === "v1" ? chipView : undefined}
+            />
+            {v1.maxDose ? (
+              <View style={{ gap: 4 }}>
+                <Txt role="cardTitle">Maximum dose</Txt>
+                <Body text={v1.maxDose} />
+              </View>
+            ) : null}
+            {/* D-86: the source of this dose and its maximum, in a few words. */}
+            <Cite line={page.v1Cite} />
+          </View>
         )}
-        {drug.id === "1" && (
-          <Txt muted size={13}>
+        {page.labelRows.length > 0 && (
+          <Txt role="secondary" muted>
             Induction only. Maintenance, MAC and ICU sedation have separate
             label instructions. No universal regimen or cap is supplied.
           </Txt>
         )}
       </Panel>
       {/* U2.3 (D-60): a standing caution, not an error or a crisis: the amber notice, no alert role. */}
-      <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>
-        {drug.warning}
-      </Notice>
-      {/* S-008 (packet 008): the dose comes first; the View choice follows it. Y-03: the same name and words as the setup pages' View choice (M-11). */}
-      <Choice
-        label="View"
-        options={["Quick", "In-depth"]}
-        value={mode === "learn" ? "In-depth" : "Quick"}
-        onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
-      />
-      {sections.map((section, i) => {
-        const fact = facts[section.id],
-          fallback = v1Text[section.id];
-        if (!fact && !fallback) return null;
-        const body = (
-          <>
-            <Txt>{fact?.text ?? fallback}</Txt>
-            {mode === "learn" && fact && (
-              <Txt muted size={12}>
-                {fact.formulation} · {fact.route} · {fact.context}. Label §
-                {fact.sourceSection}; checked {fact.checked}. Source
-                reconciliation only.
-              </Txt>
-            )}
-          </>
-        );
-        return i < 3 ? (
-          <Panel
-            key={section.id}
-            title={section.title}
-            tone={section.tone}
-            icon={section.icon}
+      {drug.warning ? (
+        <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>
+          {drug.warning}
+        </Notice>
+      ) : null}
+      {/* U2.8c fix (critic, hierarchy): an rx page's only caution, its Contraindications in the v1.0.0 words, sits here,
+          where a drug-N page's standing caution is: right under the dose, before Add to case. */}
+      {page.contraindications ? (
+        <Sections>
+          <SectionRow
+            title={page.contraindications.title}
+            tone={page.contraindications.tone}
+            icon={page.contraindications.icon}
           >
-            {body}
-          </Panel>
-        ) : (
-          <Accordion
-            key={section.id}
-            title={section.title}
-            tone={section.tone}
-            icon={<SymbolGlyph icon={section.icon} tone={section.tone} />}
-          >
-            {body}
-          </Accordion>
-        );
-      })}
-      {check && (
-        <Accordion
-          title="What the textbooks say"
-          tone="slate"
-          icon={<SymbolGlyph icon="textbook" tone="slate" />}
-        >
-          {check.textbook.map((t) => (
-            <View key={t.title} style={{ gap: 2 }}>
-              <Txt bold size={15}>
-                {t.title}
-              </Txt>
-              <Txt size={15}>{t.body}</Txt>
-            </View>
-          ))}
-        </Accordion>
-      )}
-      {mode === "learn" && (
-        <Panel title="Why the context matters" tone="slate" icon="book">
-          <Txt>{drug.learn}</Txt>
-        </Panel>
-      )}
+            <Body text={page.contraindications.text} />
+          </SectionRow>
+        </Sections>
+      ) : null}
+      {/* U2.8c: Add to case sits right under the dose and its caution; Dose to case notes stays at the page end, so the
+          first screen has one action bar, not two look-alike bars stacked. */}
       <AddToCase entry={{ id, title: drug.name, kind: "drug" }} />
+      {/* B-31: the resident's own note on this page; the note icon in the bar opens it. */}
+      <EntryNoteCard key={`note-${id}`} entryId={id} />
+      {/* S-008 (packet 008): the dose comes first; the View choice follows it, and only where In-depth adds the label
+          metadata lines (U2.8c: a page without them has nothing for it to change). Y-03: the same name and words as
+          the setup pages' View choice (M-11). */}
+      {page.depth && (
+        <Choice
+          label="View"
+          options={["Quick", "In-depth"]}
+          value={mode === "learn" ? "In-depth" : "Quick"}
+          onChange={(v) => setMode(v === "In-depth" ? "learn" : "quick")}
+        />
+      )}
+      {/* U2.8c (rule 14): every section is open in both views, Mechanism too (fix: each Mechanism is one line its glance
+          repeated, so a fold hid nothing). The page's one fold is Sources (CitationPanel), one fold style. U2.8c fix
+          (critic, density): the sections, the textbooks and the context are rows of one surface, not a panel each. */}
+      {(page.sections.length > 0 || page.textbooks.length > 0 || !!page.context) && (
+        <Sections>
+          {page.sections.map((s) => (
+            <SectionRow key={s.key} title={s.title} tone={s.tone} icon={s.icon}>
+              <Body text={s.text} />
+              <Cite line={s.cite} />
+              {mode === "learn" && s.fact && (
+                <Txt role="secondary" muted>
+                  {s.fact.formulation} · {s.fact.route} · {s.fact.context}. Label §
+                  {s.fact.sourceSection}; checked {s.fact.checked}. Source
+                  reconciliation only.
+                </Txt>
+              )}
+            </SectionRow>
+          ))}
+          {page.textbooks.length > 0 && (
+            <SectionRow title="What the textbooks say" tone="slate" icon="textbook">
+              {page.textbooks.map((t) => (
+                <View key={t.title} style={{ gap: 4 }}>
+                  <Txt role="cardTitle">{t.title}</Txt>
+                  <Body text={t.body} />
+                </View>
+              ))}
+            </SectionRow>
+          )}
+          {page.context ? (
+            <SectionRow title="Why the context matters" tone="slate" icon="book">
+              <Body text={page.context} />
+            </SectionRow>
+          ) : null}
+        </Sections>
+      )}
       <DoseToNotes drug={drug} />
-      <Heading>Related references</Heading>
-      {drug.related
-        .map((id) => catalog.find((e) => e.id === id))
+      {page.related.length > 0 && <Heading>Related references</Heading>}
+      {page.related
+        .map((r) => catalog.find((e) => e.id === r))
         .filter((e) => !!e)
         .map((e) => (
           <EntryRow key={e.id} entry={e} />
         ))}
       <CitationPanel
-        ids={[drug.source, ...(check?.sources ?? [])]}
+        ids={page.sources}
         icon={<SymbolGlyph icon="list" tone="slate" />}
       />
     </Screen>

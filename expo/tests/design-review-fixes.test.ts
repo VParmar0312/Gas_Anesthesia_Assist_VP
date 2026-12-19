@@ -112,10 +112,33 @@ test("U1.6b rule 3: a number range never breaks across lines, and only invisible
     assert.equal(unbreakable(p.text).replace(/\u2060/g, "").replace(/\u00A0/g, " "), p.text);
 });
 
-test("U1.6b rule 3: every dose on a drug page is one DoseLine; only the first number is the hero", () => {
+test("U1.6b rule 3: every v1 dose on a drug page is one DoseLine (drug-1's label rows are NumberChips); one focal number", () => {
   const drug = flat("features", "DrugDetail.tsx");
-  assert.match(drug, /<DoseLine text=\{`\$\{d\.amount\} \$\{d\.unit\} · \$\{d\.route\}`\} \/>/);
-  assert.match(drug, /<DoseLine text=\{v1\.dose\} \/>/);
+  // U2.8c (S-080): drug-1's structured label rows show their amount, unit and route as given in a number chip (numeral
+  // role), any word before the amount beside it; never computed, never split. Every dose string stays one DoseLine;
+  // on a page with any chip it draws no hero (the chip is the one focal number), and a chip cut from it is drawn in
+  // place of its span.
+  assert.match(drug, /\{d\.lead \? <Txt>\{d\.lead\}<\/Txt> : null\} <NumberChip testID="dose-chip" value=\{d\.value\} unit=\{d\.unit\} route=\{d\.route\} \/>/);
+  // U2.8c fix: the chip's number is held together (unbreakable) and kept to its unit by a no-break space.
+  assert.match(
+    flat("components", "flow", "NumberChip.tsx"),
+    /const numeric = \/\^\\d\/\.test\(value\); const shown = numeric \? unbreakable\(value\) : value;/,
+  );
+  // U2.8c fix 4: a tappable chip's number is the numeral role, a static chip's the large numeral role (no box).
+  // U2.8c fix 5 (critic, Typography 3): the numeral roles are for numbers; a static worded value ("Supine") is the body
+  // role at 600, after its field label in the body role, muted.
+  assert.match(
+    flat("components", "flow", "NumberChip.tsx"),
+    /const valueRole = onPress \? textRoles\.numeral : numeric \? textRoles\.numeralLarge : \{ \.\.\.textRoles\.body, fontWeight: "600" as const \};/,
+  );
+  assert.match(
+    flat("components", "flow", "NumberChip.tsx"),
+    /\{field \? \( <> <Text style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}>\{field\}<\/Text> \{"\\u00A0\\u00A0"\} <\/> \) : null\} <Text style=\{\{ \.\.\.valueRole, color: t\.text \}\}>\{shown\}<\/Text> \{after \? \( <> \{"\\u00A0"\}/,
+  );
+  assert.match(
+    drug,
+    /<DoseLine text=\{v1\.dose\} noHero=\{page\.labelRows\.length > 0 \|\| page\.chipOn !== null\} chip=\{page\.chipOn === "v1" \? chipView : undefined\} \/>/,
+  );
   assert.doesNotMatch(drug, /doseLines|\.split\(/);
   assert.doesNotMatch(drug, /<Txt bold size=\{22\}>/);
   assert.doesNotMatch(drug, /<Txt bold>\{v1\.dose\}<\/Txt>/);

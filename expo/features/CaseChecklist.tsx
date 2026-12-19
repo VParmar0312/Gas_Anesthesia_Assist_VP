@@ -5,57 +5,93 @@
  * Ticks last only while the page is open; "Make it mine" (packet 029 §1, S-046a) makes an editable, saved copy.
  */
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AsyncButton, Check, Heading, Txt, useTheme } from "../components/ui";
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
-import { highlightParts } from "../utils/highlight";
+import { highlightParts, keepTogether } from "../utils/highlight";
 import {
   fromCaseChecklist,
   partOfCaseChecklist,
 } from "../content/myChecklists";
 import { AddPartToCase } from "./case/AddToCase";
 import { myChecklistStore } from "../services/data";
-import { lineFor, typeScale, type Tone, type TypeSize } from "../constants/theme";
+import { lineFor, textRoles, typeScale, type Tone, type TypeSize } from "../constants/theme";
 
-/** Text with doses and numbers in bold, in the phase's colour. */
+/**
+ * Text with doses and numbers in bold, in the phase's colour. U2.8c: a dose token never splits from its unit or its
+ * comparison sign across lines (keepTogether, utils/highlight.ts); the words are unchanged.
+ */
 export function Highlighted({
   text,
   tone,
   size = 16,
   numberOfLines,
+  numeral = false,
+  lead,
+  before,
+  accessibilityLabel,
 }: {
   text: string;
   tone: Tone;
   size?: TypeSize;
   /** D-91 (Quick lines): drawn to this many lines, the rest one tap away (features/QuickLine.tsx). */
   numberOfLines?: number;
+  /**
+   * U2.8c (S-080): marked numbers take the numeral text role (17/25, 600, tabular) in the text colour and their units the
+   * unit role (400, muted), as in DoseLine and NumberChip on drug pages.
+   */
+  numeral?: boolean;
+  /**
+   * U2.8c fix: words that come before `before` in the line (a drug page's "≥ 50 kg: " ahead of its dose chip), drawn
+   * through the same parts as `text`, so their numbers keep the numeral role and never split from their units.
+   */
+  lead?: string;
+  /** U2.8c (S-080): drawn in the line before the text, after `lead` (a drug page's dose chip). */
+  before?: React.ReactNode;
+  /**
+   * U2.8c fix: the whole line, spoken in place of the drawn parts where `before` holds a view (a dose chip), which iOS
+   * leaves out of a Text's label. Not set on the web, which reads the chip's text in place.
+   */
+  accessibilityLabel?: string;
 }) {
   const t = useTheme();
+  const draw = (s: string) =>
+    keepTogether(highlightParts(s)).map((p, i) =>
+      p.strong && numeral ? (
+        // U2.8c (04 §2.4, as DoseLine and NumberChip): the number in the numeral role and the text colour, its unit
+        // in the unit role (400, muted) at the running text's size; the two never split (keepTogether).
+        <Text key={i}>
+          <Text style={{ ...textRoles.numeral, color: t.text }}>{p.value}</Text>
+          {p.unit ? <Text style={{ fontWeight: "400", color: t.muted }}>{p.unit}</Text> : null}
+        </Text>
+      ) : p.strong ? (
+        <Text
+          key={i}
+          // S-008 rule 3: a number keeps its width (tabular figures), as in a NumberChip.
+          style={{
+            fontWeight: "700",
+            color: t.tones[tone].ink,
+            fontVariant: ["tabular-nums"],
+          }}
+        >
+          {p.text}
+        </Text>
+      ) : (
+        <Text key={i}>{p.text}</Text>
+      ),
+    );
   return (
     <Text
       numberOfLines={numberOfLines}
       style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}
+      accessibilityLabel={Platform.OS === "web" ? undefined : accessibilityLabel}
     >
-      {highlightParts(text).map((p, i) =>
-        p.strong ? (
-          <Text
-            key={i}
-            // S-008 rule 3: a number keeps its width (tabular figures), as in a NumberChip.
-            style={{
-              fontWeight: "700",
-              color: t.tones[tone].ink,
-              fontVariant: ["tabular-nums"],
-            }}
-          >
-            {p.text}
-          </Text>
-        ) : (
-          <Text key={i}>{p.text}</Text>
-        ),
-      )}
+      {lead ? <Text>{draw(lead)}</Text> : null}
+      {before}
+      {draw(text)}
     </Text>
   );
 }
