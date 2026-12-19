@@ -345,7 +345,7 @@ test("U2.8c (04 §2.4): numbers in a body take the numeral role in the text colo
   assert.doesNotMatch(chip, /backgroundColor|t\.raised|t\.surface/);
 });
 
-test("U2.8c (D-86): every dose on a drug page carries its one true source line", () => {
+test("U2.8c (D-86): every dose line and label row on a drug page carries its one true source line (notes sections: S-155)", () => {
   assert.equal(flat.match(/<Cite line=/g)?.length, 3, "label dose, v1 dose and a section's dose");
   for (const d of drugReferences) {
     const p = drugPage({ drug: d });
