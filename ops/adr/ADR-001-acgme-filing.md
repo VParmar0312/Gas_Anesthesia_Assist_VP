@@ -134,7 +134,7 @@ resident can still file by hand. The owner gets the hash alert (§5).
 | No credential leaves the page | Script has no access to password inputs (selector allowlist); network test: the app makes no request carrying ACGME cookies to any non-ACGME host |
 | Field map covers the form | Fixture fill of 30 synthetic cases against the mock form built from the map |
 
-The mock ACGME pages are built from the field map, never copied from ACGME's HTML.
+The mock ACGME pages are built from the field map, never copied from ACGME's HTML. From U3.1 (D-106, threat-model row T21) the same mock is also served on the loopback address to the simulator's web view, in development bundles only, so filing with read-back can run on a simulator without the live site.
 
 ## 11. What would change this decision
 
