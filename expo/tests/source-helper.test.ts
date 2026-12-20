@@ -61,6 +61,7 @@ const CASE = [
   "features/case/FinishCase.tsx",
   "features/case/saveCase.ts",
   "features/case/caseStatus.ts",
+  "features/case/CaseSetupList.tsx",
 ];
 const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 

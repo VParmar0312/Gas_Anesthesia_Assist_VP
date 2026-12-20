@@ -43,6 +43,20 @@ export function readyToFile(
     .map(({ c }) => c);
 }
 
+/**
+ * U3.3 (S-005, S-102): whether this one case can go to the filing screen now. The same test the Quick Log's "File now"
+ * makes: the filing receipts and the review list are both known (`reviews` is null until the workspace loads), and the
+ * case is in Ready to file, so a submitted, filed or changed case (ADR-001: never re-entered) and a case that needs
+ * review are not.
+ */
+export function canFileNow(
+  row: AcgmeCase | undefined,
+  states: Record<string, FilingState>,
+  reviews: Reviews | null | undefined,
+): boolean {
+  return !!row && !!reviews && readyToFile([row], states, reviews).length === 1;
+}
+
 export type Batch = {
   queue: string[];
   at: number;

@@ -50,6 +50,7 @@ import {
 } from "../components/ui/clinical";
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
 import { CautionGlyph } from "../components/ui/Card";
+import { Rise } from "../components/ui/Appear";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
@@ -246,6 +247,9 @@ export default function Catalogue() {
               <Txt>Any content that appears after a tap can use the same fade.</Txt>
             </Card>
           </Appear>
+          <Rise>
+            <Txt>A line whose words change after a tap rises 6 pt as it fades in (not with Reduce Motion).</Txt>
+          </Rise>
         </>
       )}
 
@@ -482,6 +486,14 @@ export default function Catalogue() {
           { label: "ASA", value: "2", suggested: true },
           { label: "Anesthesia", value: "Sample type" },
         ]}
+      />
+      <LogConfirmCard
+        title="Sample case, each row changes its field"
+        rows={[
+          { field: "date", label: "Date", value: "13 Dec 2026" },
+          { field: "site", label: "Site", value: "Sample site" },
+        ]}
+        onEdit={noop}
       />
       <LogConfirmCard
         title="Sample case, with fields owed"

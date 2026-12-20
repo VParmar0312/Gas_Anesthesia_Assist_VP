@@ -162,10 +162,10 @@ test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chi
   );
   assert.match(close, /color: theme\.accent/);
   assert.match(close, /\{confirm \? "Keep editing" : closeLabel\}/);
-  // The drawn sheet keeps its bordered Cancel button.
+  // The drawn sheet's Cancel is a kit text button (U3.3 fix, native feel: `plain`, no fill and no border).
   assert.match(
     close,
-    /\) : \(\s*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+subtle\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*\)\}/,
+    /\) : \(\s*(?:\/\/[^\n]*\s*)*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+plain\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*\)\}/,
   );
 });
 

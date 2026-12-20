@@ -17,6 +17,7 @@ export function Button({
   fill = false,
   bar = false,
   capText = false,
+  plain = false,
 }: {
   title: string;
   onPress: () => void;
@@ -44,6 +45,11 @@ export function Button({
    * native capture sheet's Crisis and Discard, which sit in a row that must not wrap).
    */
   capText?: boolean;
+  /**
+   * U3.3 fix: a borderless text button in the action colour (an iOS text button), for a second action under the one
+   * filled primary in a footer ("Log and file now" under "Log case"). Keeps the 48 pt target; not used with danger.
+   */
+  plain?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
@@ -76,11 +82,17 @@ export function Button({
         fill && { flexGrow: 1 },
         bar && { minHeight: 44, minWidth: 44, paddingVertical: 8, paddingHorizontal: 12 },
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
+        // U3.3 fix (native feel): on the web the browser's own focus ring (a blue the palette does not have, drawn round
+        // the first button of a sheet as it opens) is drawn in the theme's focus colour, the accent the focused field's
+        // ring uses (Field.tsx). Only the colour changes: the ring still shows wherever the browser shows focus.
+        Platform.OS === "web" && { outlineColor: t.accent },
         {
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
           // Y-15: a subtle danger button (the OR tab's crisis chips) keeps the crisis tone instead of looking like
           // every other chip.
-          backgroundColor: subtle
+          backgroundColor: plain
+            ? "transparent"
+            : subtle
             ? selected
               ? t.tones.teal.fill
               : danger
@@ -91,7 +103,9 @@ export function Button({
               : t.accent,
           borderColor: selected
             ? t.accent
-            : subtle
+            : plain
+              ? "transparent"
+              : subtle
               ? danger
                 ? t.tones.rose.line
                 : t.line
@@ -104,7 +118,10 @@ export function Button({
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         {...textCap}
         style={{
-          color: subtle
+          // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action).
+          color: plain
+            ? t.accent
+            : subtle
             ? danger && !selected
               ? t.tones.rose.ink
               : t.text

@@ -1,4 +1,5 @@
 import React, {
+  type ComponentRef,
   createContext,
   type PropsWithChildren,
   useContext,
@@ -58,6 +59,41 @@ export function SheetRow({ href, title }: { href: Href; title: string }) {
   return <Row title={title} onPress={() => exit(href)} />;
 }
 
+/** The few DOM members the web's first focus needs (react-native-web hands host refs over as DOM elements). */
+type WebNode = {
+  focus?: (options?: { preventScroll?: boolean }) => void;
+  contains?: (node: unknown) => boolean;
+};
+
+/**
+ * U3.3 third fix pass (native feel), the drawn sheet on the web only. As the sheet opens, react-native-web's modal focus
+ * trap moves focus to the sheet's first control, Cancel, and a browser draws its focus ring there when the page has had
+ * no pointer input yet (a sheet opened from a link), so Cancel opened boxed and unlike Expand. This runs first (it is
+ * inside the trap, whose own effect runs after its children's): unless a field already took focus (autoFocus), the
+ * sheet's title takes it, as a dialog's heading (its box has tabindex -1: reachable by script, not a Tab stop; it is no
+ * control and its style draws no ring). The trap then sees focus inside and leaves it; Tab goes on to the fields and
+ * Shift-Tab to the bar, where a keyboard user still sees each control's ring. iOS and Android run nothing here; the
+ * native sheet is unchanged.
+ */
+function SheetFirstFocus({
+  title,
+  sheet,
+}: {
+  title: React.RefObject<ComponentRef<typeof View> | null>;
+  sheet: React.RefObject<ComponentRef<typeof View> | null>;
+}) {
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const doc = (globalThis as { document?: { activeElement?: unknown } }).document;
+    const heading = title.current as unknown as WebNode | null;
+    const box = sheet.current as unknown as WebNode | null;
+    const active = doc?.activeElement;
+    if (!heading?.focus || (active && box?.contains?.(active))) return;
+    heading.focus({ preventScroll: true });
+  }, [title, sheet]);
+  return null;
+}
+
 /** B-15b. A form with two explicit heights. Never dismiss a draft on a
  * backdrop tap. Keep the actual draft with its owner across lock and return.
  * U2.2 (Y-11b): with `nativeSheet` the route itself is an iOS form sheet (app/_layout.tsx), so this draws the page
@@ -102,6 +138,9 @@ export function CaseEditorSheet({
   const [expanded, setExpanded] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(0);
+  // U3.3 third fix pass: the drawn sheet's title and box, for its first focus on the web (SheetFirstFocus).
+  const titleRef = useRef<ComponentRef<typeof View>>(null);
+  const sheetRef = useRef<ComponentRef<typeof View>>(null);
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
   const allowLeave = usePreventRemove(
     blockSheetDismiss({ nativeSheet, guard, busy }),
@@ -249,9 +288,12 @@ export function CaseEditorSheet({
             </Text>
           </Pressable>
         ) : (
+          // U3.3 fix (native feel): on the drawn sheet too, Cancel is a text button in the action colour (no border),
+          // so it never reads as a selected chip; the kit's 48 pt target is kept. The drawn sheet is on every platform,
+          // iOS included: the log sheet, Quick Log, case tools and Suggestions open it (no nativeSheet).
           <Button
             title={confirm ? "Keep editing" : closeLabel}
-            subtle
+            plain
             disabled={busy}
             onPress={cancel}
           />
@@ -277,7 +319,7 @@ export function CaseEditorSheet({
           <Button
             title={expanded ? "Shrink" : "Expand"}
             hint="Changes the height of the editor"
-            subtle
+            plain
             expanded={expanded}
             onPress={() => setExpanded(!expanded)}
           />
@@ -293,6 +335,12 @@ export function CaseEditorSheet({
             // S-041, D-74: the crisis list itself, as the stack header's Crisis button.
             router.push("/(tabs)/or/crisis");
           }}
+          // U3.3 fix (native feel), the drawn sheet only, on every platform, iOS included (the log sheet, Quick Log,
+          // case tools and Suggestions open it without nativeSheet): the same chip as the stack bar's Crisis
+          // (components/ui/index.tsx: subtle danger, a rose tint with rose text), so it never outranks the sheet's one
+          // filled primary in the footer. Only the native sheet (Start a case and capture, nativeSheet) is unchanged:
+          // its Crisis stays the bar's only filled control (U2.2 fix, editor-layout.test.ts).
+          subtle={!nativeSheet}
         />
       </View>
     </View>
@@ -450,6 +498,7 @@ export function CaseEditorSheet({
               </View>
             ) : null}
             <View
+              ref={sheetRef}
               accessibilityViewIsModal
               onAccessibilityEscape={cancel}
               style={{
@@ -492,17 +541,30 @@ export function CaseEditorSheet({
                     display: confirm ? "none" : "flex",
                   }}
                 >
-                  <Text
-                    accessibilityRole="header"
-                    style={{
-                      fontSize: typeScale.title2.size,
-                      lineHeight: typeScale.title2.line,
-                      fontWeight: "700",
-                      color: theme.text,
-                    }}
+                  {/* U3.3 third fix pass: the heading takes the web's first focus (SheetFirstFocus). On the web its box is
+                      a script-only focus target (tabindex -1, no Tab stop) and, being no control, draws no ring. */}
+                  <View
+                    ref={titleRef}
+                    tabIndex={Platform.OS === "web" ? -1 : undefined}
+                    style={
+                      Platform.OS === "web"
+                        ? { outlineStyle: "solid", outlineWidth: 0 }
+                        : undefined
+                    }
                   >
-                    {title}
-                  </Text>
+                    <Text
+                      accessibilityRole="header"
+                      style={{
+                        fontSize: typeScale.title2.size,
+                        lineHeight: typeScale.title2.line,
+                        fontWeight: "700",
+                        color: theme.text,
+                      }}
+                    >
+                      {title}
+                    </Text>
+                  </View>
+                  <SheetFirstFocus title={titleRef} sheet={sheetRef} />
                   {children}
                 </View>
                 {!pinActions && footer}

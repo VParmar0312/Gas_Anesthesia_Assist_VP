@@ -65,6 +65,8 @@ export const FEATURES = {
     "features/case/FinishCase.tsx",
     "features/case/saveCase.ts",
     "features/case/caseStatus.ts",
+    // U3.3 third fix pass: Save as mine is drawn from the case's setup list (it was on CasePage.tsx).
+    "features/case/CaseSetupList.tsx",
   ],
   capture: ["features/capture/CaptureSheet.tsx"],
   quicklog: ["features/QuickLog.tsx"],

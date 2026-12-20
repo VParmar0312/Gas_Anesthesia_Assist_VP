@@ -1,93 +1,134 @@
 import React from "react";
-import { useRouter } from "expo-router";
 import { Button, Heading, Txt } from "../../components/ui";
+import { StatusRow } from "../../components/flow";
 import { displayStatus } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
+import { CHANGED_ON_ACGME } from "../../content/logFlow";
 import { logView } from "../../content/onboarding";
 import { preferencesStore, useStore } from "../../services/data";
 import { useCurrentFilings } from "../filing/useCurrentFilings";
 import { LogFlow } from "../LogFlow";
 import { CASE_STATUS } from "./caseStatus";
+import { ActionList, type Fold } from "./Details";
+
+/**
+ * U3.3 third fix pass (hierarchy, states): the case's filing state as the case page reads it. A case on ACGME
+ * (submitted, filed, or changed since filing) shows its status row under the page's header (FiledStatus), opens on the
+ * Log stage and drops the preparation line (CasePage); the Log area below keeps only its list.
+ */
+export function useLogStatus(c: GasCase) {
+  const { data: filing } = useCurrentFilings();
+  const { data: prefs } = useStore(preferencesStore);
+  const { acgme } = logView(prefs.role);
+  const status = displayStatus(c, filing[c.draft.caseId]?.status);
+  const sent = status === "filed" || status === "submitted" || status === "changed";
+  return { status, sent, acgme };
+}
+
+/**
+ * The status row (the same icon, label and line as the log sheet's entry, StatusRow) directly under the case page's
+ * header, above the stage control: amber with the caution icon for a changed or submitted case, green when filed.
+ */
+export function FiledStatus({ c }: { c: GasCase }) {
+  const { status, sent, acgme } = useLogStatus(c);
+  if (!sent) return null;
+  return (
+    <StatusRow
+      title={CASE_STATUS[status]}
+      detail={acgme && status === "changed" ? CHANGED_ON_ACGME : undefined}
+      done={status === "filed"}
+    />
+  );
+}
 
 /**
  * W-18, S-005: finish the case where it was worked. "Case done · log it" opens the log sheet (features/LogFlow.tsx),
  * which asks only for the ACGME fields the case still owes, one tap each, then shows the entry and logs it. A logged
  * case waits in the background for File all ready (W-10); a field answered later also fixes the logged copy.
+ * U3.3: "Edit this case's answers" reopens the sheet on any logged case, filed and changed included. A changed case says
+ * where to change it (on ACGME, CHANGED_ON_ACGME); it is never offered for filing again (ADR-001).
+ * U3.3 fixes (hierarchy, density): the Log area opens with one status row once the case is on ACGME (the same icon,
+ * label and line as the log sheet's entry, StatusRow), then one grouped list: the edit row and the page's
+ * folds (`folds`: Add to this case, History and delete). The pinned footer is the one way to the case log, so no
+ * button here repeats it.
+ * U3.3 third fix pass: the status row moved to the top of the page (FiledStatus); the Log area is headed "This case"
+ * (or "Logged" while it waits to be filed) and its edit row says what it edits, apart from the footer's case log.
  */
 export function FinishCase({
   c,
   open,
   setOpen,
   setMessage,
+  folds = [],
 }: {
   c: GasCase;
   open: boolean;
   setOpen: (v: boolean) => void;
   setMessage: (s: string) => void;
+  /** The case page's folds that end the Log area's list. */
+  folds?: readonly Fold[];
 }) {
-  const router = useRouter();
-  const d = c.draft;
   const missing = owed(c);
-  const { data: filing } = useCurrentFilings();
-  const { data: prefs } = useStore(preferencesStore);
-  const { acgme } = logView(prefs.role);
-  const status = displayStatus(c, filing[d.caseId]?.status);
-  if (status === "filed" || status === "submitted" || status === "changed")
-    return (
-      <Button
-        subtle
-        title={
-          acgme
-            ? CASE_STATUS[status] + " · Open the case log"
-            : "Open the case log"
-        }
-        onPress={() => router.push("/(tabs)/log")}
-      />
-    );
+  const { sent, acgme } = useLogStatus(c);
+  // U3.3 third fix pass (review): the list and the sheet sit at one place, with their own keys, in every state. A case
+  // that becomes submitted, filed or changed while its page is open (a filing run, a read-back, an edit in the sheet)
+  // keeps the same ActionList and LogFlow, so an opened fold (Add to this case with a typed item, History and delete)
+  // and an open sheet are never remounted and lose nothing. Only the status part above them changes.
+  const sheet = open ? (
+    <LogFlow
+      key="log-sheet"
+      c={c}
+      acgme={acgme}
+      onClose={(message) => {
+        setOpen(false);
+        if (message) setMessage(message);
+      }}
+    />
+  ) : null;
+  // U3.3 third fix pass (copy): the pinned footer opens the case log (the Log tab, every case); this row edits this
+  // case's answers in its log sheet, so the title names the answers, not the log. Once the case is on ACGME the detail
+  // says the edit stays in Gas (ACGME is edited on ACGME, ADR-001).
+  const edit = {
+    title: "Edit this case's answers",
+    detail: sent ? "Changes Gas's copy, not your ACGME entry" : undefined,
+    onPress: () => setOpen(true),
+  };
   const needs = missing.join(", ").toLowerCase();
   return (
     <>
-      <Heading>{c.loggedAt ? "Logged" : "Done with this case?"}</Heading>
-      {c.loggedAt ? (
-        <>
-          <Txt muted size={15}>
-            {!acgme
-              ? "In your case log."
-              : missing.length
-                ? `In your case log; ${needs} still owed before it can be filed.`
-                : "In your case log and ready to file. It waits under Log until you tap File all ready."}
-          </Txt>
-          {missing.length ? (
-            <Button
-              title={`Finish the log (${missing.length} to answer)`}
-              onPress={() => setOpen(true)}
-            />
-          ) : null}
-          <Button
-            subtle
-            title={acgme ? "Open the case log and filing" : "Open the case log"}
-            onPress={() => router.push("/(tabs)/log")}
-          />
-        </>
-      ) : (
-        <>
-          {missing.length ? (
+      {/* U3.3 third fix pass (copy): a plain noun, not a question the footer already asks. */}
+      <Heading>{c.loggedAt && !sent ? "Logged" : "This case"}</Heading>
+      {sent ? null : (
+        <React.Fragment key="finish">
+          {c.loggedAt ? (
+            <>
+              <Txt muted size={15}>
+                {!acgme
+                  ? "In your case log."
+                  : missing.length
+                    ? `In your case log; ${needs} still owed before it can be filed.`
+                    : "In your case log and ready to file. It waits under Log until you tap File all ready."}
+              </Txt>
+              {missing.length ? (
+                <Button
+                  title={`Finish the log (${missing.length} to answer)`}
+                  onPress={() => setOpen(true)}
+                />
+              ) : null}
+            </>
+          ) : missing.length ? (
             <Txt muted size={15}>
-              Gas will ask for: {needs}.
+              When you log it, Gas will ask for: {needs}.
             </Txt>
           ) : null}
-        </>
+        </React.Fragment>
       )}
-      {open ? (
-        <LogFlow
-          c={c}
-          acgme={acgme}
-          onClose={(message) => {
-            setOpen(false);
-            if (message) setMessage(message);
-          }}
-        />
-      ) : null}
+      <ActionList
+        key="log-actions"
+        actions={sent || (c.loggedAt && !missing.length) ? [edit] : []}
+        folds={folds}
+      />
+      {sheet}
     </>
   );
 }

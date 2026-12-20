@@ -6,7 +6,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  */
 import React, { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
-import { readyToFile } from "../content/acgme/batch";
+import { canFileNow } from "../content/acgme/batch";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import {
   Accordion,
@@ -146,8 +146,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
     savedAll.length === 1 &&
     filing.loaded &&
     !filing.error &&
-    reviews &&
-    readyToFile([saved], filing.data, reviews).length === 1;
+    canFileNow(saved, filing.data, reviews);
   const [failure, setFailure] = useState("");
   const today = useLocalDay();
   const last = mostRecent(cases);

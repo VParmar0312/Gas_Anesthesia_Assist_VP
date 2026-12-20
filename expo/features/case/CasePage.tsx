@@ -52,23 +52,14 @@ import {
 } from "../../content/airwayPlan";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
-import { SaveAsMine } from "./SaveAsMine";
 import { caseView, prepLeftLine, type Stage } from "./caseView";
 import { logView } from "../../content/onboarding";
 import { AddToThisCase } from "./AddToThisCase";
 import { BoardAsks, BoardAsksInline, boardAskNames } from "./BoardAsks";
 import { caseDeletes, CaseHistory } from "./CaseHistory";
-import { CaseNotes } from "./CaseNotes";
-import { CasePlanNote } from "./CasePlanNote";
-import {
-  CaseCalculators,
-  CaseDrugsAndReading,
-  CaseRiskScores,
-  ProcedurePrimer,
-} from "./CaseReading";
+import { CaseSetupList } from "./CaseSetupList";
 import { CaseSuggestions } from "./CaseSuggestions";
-import { Details } from "./Details";
-import { FinishCase } from "./FinishCase";
+import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
 import { useFeedback, usePendingDelete } from "./usePageState";
@@ -116,13 +107,16 @@ export function CasePage({
   );
   const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
   const { data: settings } = useStore(preferencesStore);
-  const [stage, setStage] = useState<Exclude<Stage, "log">>(initialStage);
+  // U3.3 third fix pass (states): until the resident picks a stage, a case already on ACGME (submitted, filed or
+  // changed since filing) opens on Log, not on Prep with its pre-case nudge; any other case on initialStage.
+  const [stage, setStage] = useState<Exclude<Stage, "log"> | null>(null);
   const [logging, setLogging] = useState(!!logNow && !c.loggedAt);
+  const { sent } = useLogStatus(c);
   const setMessage = say;
   const profile = logView(settings.role);
   const view = caseView(c, {
     depth: settings.caseDepth,
-    stage: logging ? "log" : stage,
+    stage: logging ? "log" : (stage ?? (sent ? "log" : initialStage)),
     profile,
   });
   const { progress } = view;
@@ -178,6 +172,8 @@ export function CasePage({
           Suggestions pending
         </Txt>
       ) : null}
+      {/* U3.3 third fix pass (hierarchy): a case on ACGME says so first, under the header, above the stage control. */}
+      <FiledStatus c={c} />
       {place === "or" ? null : stageRow}
       {!logging ? (
         <ScreenFooter>
@@ -192,122 +188,112 @@ export function CasePage({
         </ScreenFooter>
       ) : null}
       <CaseTools tools={view.tools} />
-      <CasePrep
-        c={c}
-        prefs={prefs}
-        asks={place === "or" ? null : <BoardAsks c={c} />}
-        actions={{
-          attending:
-            theirs && !prefsOnCase ? (
+      {/* U3.3 third fix pass (states): no preparation nudge on a case that is already on ACGME. */}
+      {sent ? null : (
+        <CasePrep
+          c={c}
+          prefs={prefs}
+          asks={place === "or" ? null : <BoardAsks c={c} />}
+          actions={{
+            attending:
+              theirs && !prefsOnCase ? (
+                <AsyncButton
+                  subtle
+                  title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+                  action={async () => {
+                    let n = 0;
+                    await save((x) => {
+                      const r = addAttendingPrefs(x, theirs, new Date());
+                      n = r.added;
+                      return r.case;
+                    });
+                    setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+                  }}
+                />
+              ) : null,
+            checklist: !c.checklist.some(
+              (i) => i.source === AIRWAY_PLAN_SOURCE,
+            ) ? (
               <AsyncButton
                 subtle
-                title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+                title="Add the airway plan (Plans A–D)"
                 action={async () => {
                   let n = 0;
                   await save((x) => {
-                    const r = addAttendingPrefs(x, theirs, new Date());
+                    const r = addRoomChecklist(
+                      x,
+                      airwayPlanChecklist(),
+                      new Date(),
+                      "airway plan item",
+                      " (Plans A–D)",
+                    );
                     n = r.added;
                     return r.case;
                   });
-                  setNote(`Added ${n} from ${theirs.name}'s preferences.`);
+                  setNote(`Added ${n} airway plan items, Plans A–D.`);
                 }}
               />
             ) : null,
-          checklist: !c.checklist.some(
-            (i) => i.source === AIRWAY_PLAN_SOURCE,
-          ) ? (
-            <AsyncButton
-              subtle
-              title="Add the airway plan (Plans A–D)"
-              action={async () => {
-                let n = 0;
-                await save((x) => {
-                  const r = addRoomChecklist(
-                    x,
-                    airwayPlanChecklist(),
-                    new Date(),
-                    "airway plan item",
-                    " (Plans A–D)",
-                  );
-                  n = r.added;
-                  return r.case;
-                });
-                setNote(`Added ${n} airway plan items, Plans A–D.`);
-              }}
-            />
-          ) : null,
-          room: !c.checklist.some((i) => i.source === ROOM_SOURCE) ? (
-            <AsyncButton
-              subtle
-              title={`Add room setup (MS MAIDS)${
-                caseRoomTypes(c).length
-                  ? `: general and ${caseRoomTypes(c)
-                      .map((r) => r.label.toLowerCase())
-                      .join(", ")}`
-                  : ""
-              }`}
-              action={addRoom}
-            />
-          ) : null,
-        }}
-      />
+            room: !c.checklist.some((i) => i.source === ROOM_SOURCE) ? (
+              <AsyncButton
+                subtle
+                title={`Add room setup (MS MAIDS)${
+                  caseRoomTypes(c).length
+                    ? `: general and ${caseRoomTypes(c)
+                        .map((r) => r.label.toLowerCase())
+                        .join(", ")}`
+                    : ""
+                }`}
+                action={addRoom}
+              />
+            ) : null,
+          }}
+        />
+      )}
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
-        <>
-          <Txt muted>
-            No setup matched yet. Add a plan or a checklist below, or open a
-            case setup in the library.
-          </Txt>
-          {/* U2.7: the quickest start for an empty list, the same room setup the preparation line adds. */}
-          <AsyncButton subtle title="Add the room setup" action={addRoom} />
-        </>
+        <Txt muted>
+          No setup matched yet. Add a plan or a checklist below, or open a
+          case setup in the library.
+        </Txt>
       )}
       <CaseSections c={c} save={save} view={view} />
-      <SaveAsMine c={c} staff={staff} />
       {place === "or" ? (
         <>
           <BoardAsks c={c} />
           {stageRow}
         </>
       ) : null}
-      <Details title="Setup, tools and reading">
-        {c.setupIds.map((s) => (
-          <React.Fragment key={s}>
-            <ProcedurePrimer id={s} />
-            <Button
-              subtle
-              title="Open the full case setup"
-              onPress={() => router.push(`/library/${s}`)}
-            />
-          </React.Fragment>
-        ))}
-
-        <CaseDrugsAndReading c={c} />
-        <CaseCalculators c={c} />
-        <CaseRiskScores c={c} />
-      </Details>
       <CaseSuggestions c={c} />
-      <Details title="Plan and notes">
-        <CasePlanNote key={`plannote-${c.id}`} c={c} />
-        <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
-      </Details>
+      {/* U3.3 third fix pass (hierarchy, density): one grouped list for the case's setup and the checklist's depth and
+          Save as mine (CaseSetupList). */}
+      <CaseSetupList c={c} staff={staff} rest={view.rest} addRoom={addRoom} setNote={setNote} />
+      {/* U3.3 fix (density): Add to this case and History and delete end the Log area's one grouped list. */}
       <FinishCase
         c={c}
         open={logging}
         setOpen={setLogging}
         setMessage={setMessage}
+        folds={[
+          {
+            title: "Add to this case",
+            content: (
+              <AddToThisCase c={c} save={save} staff={staff} setNote={setNote} />
+            ),
+          },
+          {
+            title: "History and delete",
+            content: (
+              <CaseHistory
+                c={c}
+                save={save}
+                onDeleted={deleted}
+                mayGoBack={mayGoBack}
+              />
+            ),
+          },
+        ]}
       />
-      <Details title="Add to this case">
-        <AddToThisCase c={c} save={save} staff={staff} setNote={setNote} />
-      </Details>
-      <Details title="History and delete">
-        <CaseHistory
-          c={c}
-          save={save}
-          onDeleted={deleted}
-          mayGoBack={mayGoBack}
-        />
-      </Details>
     </>
   );
 }

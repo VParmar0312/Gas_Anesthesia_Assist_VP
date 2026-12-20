@@ -9,7 +9,7 @@ export { TodoItem } from "./TodoItem";
 export { ChecklistSection } from "./ChecklistSection";
 export { CaseCard } from "./CaseCard";
 export { QuestionCard } from "./QuestionCard";
-export { LogConfirmCard } from "./LogConfirmCard";
+export { LogConfirmCard, StatusRow } from "./LogConfirmCard";
 export { SwipeRow } from "./SwipeRow";
 export { Assemble, RailFill, TurnChevron } from "./SectionMotion";
 export * from "./model";

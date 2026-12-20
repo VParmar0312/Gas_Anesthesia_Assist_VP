@@ -43,6 +43,12 @@ import {
   procedureCategories,
 } from "../../content/acgme/caseModel";
 import { startMockAcgme, MockAcgme, defaultLists } from "../mock-acgme/server";
+import { currentFilings } from "../../content/acgme/currentFilings";
+import { submitAllQueue } from "../../content/acgme/filingRun";
+import { isAcgmeCases } from "../../content/acgme/quickLog";
+import { isGasCases, newCase, type GasCase } from "../../content/caseWorkspace";
+import { changeLogAnswer } from "../../content/logQuestions";
+import { editCaseFields } from "../../services/workspaceLog";
 import { PATHS } from "../mock-acgme/pages";
 
 let browser: Browser;
@@ -276,6 +282,130 @@ test("D-31g: lose the Submit reply, restart, confirm from the list without anoth
     await final.load();
     assert.equal(final.snapshot().data[c.caseId].status, "filed");
     assert.equal(mock.submits - before, 1);
+  } finally {
+    await page.close();
+  }
+});
+
+test("U3.3 (ADR-001): a filed case edited in Gas is changed since filing; no new submission, not in Ready to file or Submit all", async () => {
+  const c = synthetic(22, seeded(22));
+  const intended = intendedValues(c);
+  const responses: string[] = [];
+  const { page, messages } = await session((data) => responses.push(data));
+  try {
+    // File the case on the mock: fill, the resident's Submit, then the list read finds it (D-13).
+    await page.evaluate(buildFillScript(fieldMap, intended, site()));
+    const fill = messages.at(-1);
+    assert.ok(fill?.type === "filled");
+    const card = matchCard(intended, fill);
+    const script = buildSubmitScript(
+      fieldMap,
+      c.caseId,
+      intended,
+      card,
+      confirmationFor(c.caseId, intended, card),
+      site(),
+    );
+    assert.ok(script);
+    const disk = new Map<string, string>();
+    const kv = {
+      getItem: async (key: string) => disk.get(key) ?? null,
+      setItem: async (key: string, val: string) => {
+        disk.set(key, val);
+      },
+    };
+    const receipts = new Store<Record<string, FilingState>>(
+      kv,
+      "receipts",
+      {},
+      isFilingStates,
+    );
+    const now = new Date("2027-06-12T15:00:00Z");
+    const before = mock.submits;
+    const writes: Promise<unknown>[] = [];
+    assert.equal(
+      await recordTap(receipts, c.caseId, card, now, () => true, () => {
+        writes.push(page.evaluate(stampScript(script, newNonce())));
+      }),
+      "sent",
+    );
+    await Promise.all(writes);
+    await page.waitForURL("**" + PATHS.list);
+    assert.equal(mock.submits - before, 1);
+    responses.length = 0;
+    const nonce = newNonce();
+    await page.evaluate(
+      stampScript(buildListReadScript(fieldMap, site()), nonce),
+    );
+    const message = acceptMessage([nonce], responses[0]).data;
+    assert.ok(message);
+    const result = onTabMessage(
+      { map: fieldMap, c, intended, now, learned: {}, base: site() },
+      startFlow(receipts.snapshot().data[c.caseId]),
+      message,
+    );
+    const action = result.effects[0];
+    assert.ok(action.type === "filing" && action.event.type === "listRead");
+    const event = action.event;
+    await receipts.update((s) => ({
+      ...s,
+      [c.caseId]: nextFiling(s[c.caseId], event),
+    }));
+    const states = receipts.snapshot().data;
+    assert.equal(states[c.caseId].status, "filed");
+    const filed = mock.submits;
+
+    // The resident changes the site from the log sheet (LogFlow's reopened question).
+    const workspace = new Store<GasCase[]>(
+      kv,
+      "workspace",
+      [
+        {
+          ...newCase("case-u33", c, "manual", "synthetic", now),
+          loggedAt: now.toISOString(),
+        },
+      ],
+      isGasCases,
+    );
+    const log = new Store<AcgmeCase[]>(kv, "log", [c], isAcgmeCases);
+    const site2 = defaultLists.sites.find((x) => x !== c.site)!;
+    await editCaseFields(
+      workspace,
+      log,
+      "case-u33",
+      (x) => changeLogAnswer(x, "site", [site2], now),
+      ["site"],
+    );
+    const rows = log.snapshot().data;
+    assert.equal(rows[0].site, site2);
+    const view = currentFilings(rows, receipts.snapshot().data);
+    assert.equal(view[c.caseId].status, "changed");
+    assert.equal(receipts.snapshot().data[c.caseId].status, "filed");
+    const ready = readyToFile(rows, view).map((r) => r.caseId);
+    assert.ok(!ready.includes(c.caseId), "not in Ready to file");
+    assert.ok(
+      !submitAllQueue("G-ZZZZZ", ready).includes(c.caseId),
+      "not in Submit all",
+    );
+    assert.equal(startFlow(view[c.caseId]).step, "filed");
+    // Even a Submit tap on the edited values is held: the receipt is not ready, so nothing is sent.
+    await page.goto(mock.url + PATHS.entry);
+    const edited = intendedValues(rows[0]);
+    await page.evaluate(buildFillScript(fieldMap, edited, site()));
+    const refill = messages.at(-1);
+    assert.ok(refill?.type === "filled");
+    assert.equal(
+      await recordTap(
+        receipts,
+        c.caseId,
+        matchCard(edited, refill),
+        now,
+        () => true,
+        () => assert.fail("an edited filed case was dispatched"),
+      ),
+      "pending",
+    );
+    assert.equal(mock.submits - filed, 0, "the mock counts no new submission");
   } finally {
     await page.close();
   }

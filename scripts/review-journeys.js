@@ -4,6 +4,7 @@
  * export, offline, with synthetic text only (D-07). Feeds ops/review-pack/FLOWS.md and CASE-FLOW-TODAY.md.
  *
  *   node scripts/review-journeys.js expo/dist [--json out.json] [--only planner] [--dump] [--report-only]
+ *        [--shots <dir>]
  *
  * Exit code (S-029): 1 when any journey stops, naming the journey and the step in the last line; --report-only keeps
  * the old behaviour (always 0) for the review pack, which records stops rather than failing on them.
@@ -12,7 +13,8 @@
  * text); `type` counts the characters typed; `go` and `wait` are not counted. Per journey it reports taps, characters,
  * the app's own time from the first tap to the end (CPU throttled 4x, like scripts/flow-audit.js) and a human estimate
  * from the keystroke-level model (Card, Moran and Newell 1980: tap 1.2 s, think 1.35 s per decision, 0.28 s per
- * character), the same constants flow-audit.js uses. --dump prints the visible controls after every step.
+ * character), the same constants flow-audit.js uses. --dump prints the visible controls after every step. A `shot`
+ * step saves a screenshot named by its argument into --shots, when given (not counted).
  * Filing on ACGME itself needs the iPhone web view (D-13) and stops at the filing page here.
  */
 const { chromium } = require("../expo/node_modules/playwright");
@@ -100,7 +102,7 @@ const JOURNEYS = {
     ["peek", /Ready to log|Your log entry/],
     ["tap", "Log case"],
     ["wait", 1200],
-    ["peek", /Logged\.[^.]*\.?/],
+    ["peek", /Logged(?:\.| ·)[^.]*\.?/],
     ["mark", "case marked done"],
   ],
   power: [
@@ -148,7 +150,7 @@ const JOURNEYS = {
     ["type", "Site, as on your ACGME list", "Main OR"],
     ["tap", "Log case"],
     ["wait", 1200],
-    ["peek", /Logged\.[^.]*\.?/],
+    ["peek", /Logged(?:\.| ·)[^.]*\.?/],
     ["mark", "pasted note logged"],
     ["note", "Power user B: tonight's board, three lines → planned cases"],
     ["go", "/plan"],
@@ -189,6 +191,15 @@ const JOURNEYS = {
     ["type", "Attending, as on your ACGME list", "Attending A"],
     ["type", "Site, as on your ACGME list", "Main OR"], ["todayOnCard"],
     ["tap", "Log case"], ["loggedToday", 1], ["mark", "logged after entering staff and site"],
+    // U3.3 (S-005, D-49): a complete case is logged and its filing screen opens in the same tap. A case read from a
+    // pasted plan waits for the resident's check before filing (D-31a), so this segment loads the synthetic demo scene
+    // (expo/content/devScenes.ts) and logs its complete lap chole from the case page's log sheet. Filing itself needs
+    // the iPhone web view (D-13), so the journey stops on the filing screen. Last in the journey: the scene replaces
+    // the storage the segments above wrote.
+    ["note", "Capture: complete demo case, Log and file now, filing screen"],
+    ["scene", "demo"], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log and file now"],
+    ["tap", "Log and file now"], ["url", /\/file\/G-[2-9A-HJ-NP-Z]{5}$/], ["fileOf", "case-demo-lap-chole"],
+    ["shot", "file-after-log-and-file-now"], ["mark", "logged and on the filing screen"],
   ],
   learner: [
     ["note", "Learner A: look up a drug and read it in depth"],
@@ -279,7 +290,11 @@ const JOURNEYS = {
           seg.path.push("Paste");
           await page.waitForFunction(expected => [...document.querySelectorAll("textarea")].some(el => el.value === expected), a, {timeout:10000});
         } else if (kind === "todayOnCard") {
-          const day = await page.evaluate(() => new Date().toLocaleDateString("en-US", {weekday:"short",day:"numeric",month:"short"}));
+          // U3.3 fix (rule 8): the entry writes the day as Today's title does (utils/dayTitle.ts: "Sat 19 Dec").
+          const day = await page.evaluate(() => {
+            const d = new Date();
+            return `${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]} ${d.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}`;
+          });
           await page.getByRole("dialog").getByText(day,{exact:true}).first().waitFor({timeout:10000});
         } else if (kind === "loggedToday") {
           await page.waitForFunction(n => {
@@ -331,6 +346,28 @@ const JOURNEYS = {
         } else if (kind === "wait") {
           await page.waitForTimeout(a);
           seg.t0 && (seg.t0 += a); // the script's own pause is not app time
+        } else if (kind === "scene") {
+          // A whole synthetic scene (scripts/synthetic-lists.js sceneSeed), written in place of what is stored.
+          const seed = require("./synthetic-lists").sceneSeed(a);
+          await page.evaluate((s) => {
+            localStorage.clear();
+            for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+          }, seed);
+        } else if (kind === "fileOf") {
+          // The filing screen is the one for the named case, now logged: /file/<its ACGME case ID>.
+          await page.waitForFunction((id) => {
+            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+            const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1"))?.data ?? [];
+            const c = cases.find((x) => x.id === id && x.loggedAt);
+            return !!c && rows.some((r) => r.caseId === c.draft.caseId) && location.pathname === `/file/${c.draft.caseId}`;
+          }, a, { timeout: 10000 });
+        } else if (kind === "shot") {
+          const dir = opt("shots", null);
+          if (dir) {
+            require("fs").mkdirSync(dir, { recursive: true });
+            await page.waitForTimeout(600);
+            await page.screenshot({ path: require("path").join(dir, `${a}.png`) });
+          }
         } else if (kind === "mark") {
           const ms = seg.t0 ? Date.now() - seg.t0 : 0;
           seg.marks.push({ at: a, taps: seg.taps, chars: seg.chars, appMs: ms, url: page.url().replace("https://gas.invalid", "") });

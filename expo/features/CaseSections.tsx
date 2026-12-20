@@ -12,7 +12,7 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import type { CaseView } from "./case/caseView";
-import { Button, Choice, Field, Notice, Txt, useTheme } from "../components/ui";
+import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
 import { myChecklistStore, preferencesStore, useStore } from "../services/data";
 import {
   alsoUpdateLabel,
@@ -143,9 +143,8 @@ export function CaseSections({
   const { open: openTool, sheet: toolSheet } = useToolOpener();
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
-  const [choosing, setChoosing] = useState(false);
   // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).
-  const { groups, rest } = view;
+  const { groups } = view;
   const firstOpen = groups.find((g) => g.done < g.total)?.section;
   const reduced = useReducedMotion();
   // U2.4: which sections are open. The first unfinished one opens by itself; a tap overrides that until the first
@@ -329,8 +328,9 @@ export function CaseSections({
             open={isOpen(g.section)}
             onOpenChange={(v) => setOpen(g.section, v)}
           >
+            {/* U3.3 third fix pass (density): a text button, so no bordered box sits inside the section's card. */}
             <Button
-              subtle
+              plain
               title={editingList === g.section ? "Done editing" : "Edit list"}
               label={
                 editingList === g.section
@@ -477,36 +477,61 @@ export function CaseSections({
           </ChecklistSection>
         </Assemble>
       ))}
-      {c.checklist.length ? (
-        <>
-          <Button
-            subtle
-            title={`Checklist depth · ${DEPTH_LABEL[depth]}`}
-            expanded={choosing}
-            onPress={() => setChoosing(!choosing)}
-          />
-          {choosing ? (
-            <Choice
-              label="Checklist depth"
-              options={DEPTHS}
-              value={depth}
-              display={(d) => DEPTH_LABEL[d as Depth]}
-              onChange={(d) =>
-                void preferencesStore.update((v) => ({
-                  ...v,
-                  caseDepth: d as Depth,
-                  // S-010: a depth picked here is the resident's own; a later training answer leaves it alone.
-                  caseDepthFrom: undefined,
-                }))
-              }
-            />
-          ) : null}
-          <Txt muted size={13}>
-            {depthNote(depth, rest.length)}
-          </Txt>
-        </>
-      ) : null}
     </>
+  );
+}
+
+/**
+ * U3.3 third fix pass (density): "Checklist depth" is a row of the case page's setup list (CaseSetupList) instead of an
+ * outlined button with a loose note under it: the depth on the right, what it leaves out under the title, and the
+ * choice under the list while the row is open. Drawn only when the case has items, as before. The list owns `open`.
+ */
+export function DepthRow({
+  c,
+  rest,
+  open,
+  onToggle,
+}: {
+  c: GasCase;
+  /** The items the depth leaves out (caseView's `rest`). */
+  rest: readonly unknown[];
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { data: prefs } = useStore(preferencesStore);
+  const depth = prefs.caseDepth ?? "full";
+  if (!c.checklist.length) return null;
+  return (
+    <Row
+      title="Checklist depth"
+      detail={depthNote(depth, rest.length)}
+      value={DEPTH_LABEL[depth]}
+      expanded={open}
+      onPress={onToggle}
+    />
+  );
+}
+
+/** The depth choice under the setup list while its row is open. */
+export function DepthChoice({ c, open }: { c: GasCase; open: boolean }) {
+  const { data: prefs } = useStore(preferencesStore);
+  const depth = prefs.caseDepth ?? "full";
+  if (!open || !c.checklist.length) return null;
+  return (
+    <Choice
+      label="Checklist depth"
+      options={DEPTHS}
+      value={depth}
+      display={(d) => DEPTH_LABEL[d as Depth]}
+      onChange={(d) =>
+        void preferencesStore.update((v) => ({
+          ...v,
+          caseDepth: d as Depth,
+          // S-010: a depth picked here is the resident's own; a later training answer leaves it alone.
+          caseDepthFrom: undefined,
+        }))
+      }
+    />
   );
 }
 

@@ -5,10 +5,11 @@ import path from "node:path";
 import { dayTitle } from "../utils/dayTitle";
 
 // S-135: Today's title comes from utils/dayTitle.ts ("Sat 19 Dec"). Today used to keep its own copy of the weekday
-// and month tables. Four files still build a date string of their own and are named below, each with its reason:
-// the case page's friendlyDay, the Confirm screen's Date row (which reads "Sat, Dec 19"), the schedule feeds' month
-// label and short date, and the paused-suggestions note ("19 December"). These tests keep any further hand-built
-// date string out of the app's source.
+// and month tables. Three files still build a date string of their own and are named below, each with its reason:
+// the case page's friendlyDay, the schedule feeds' month label and short date, and the paused-suggestions note
+// ("19 December"). These tests keep any further hand-built date string out of the app's source. The Confirm
+// screen's Date row left the list in U3.3: it now reads "Sat 19 Dec" from dayTitle, the same words as the reopened
+// Date question's current value and day chips (content/logQuestions.ts).
 const root = path.join(__dirname, "..");
 
 function sources(dir: string): string[] {
@@ -30,8 +31,6 @@ const OWN_FORMATTER = [
   // The case page's friendlyDay checks the calendar itself and gives back an impossible day such as "2026-02-30" as
   // typed (tests/case-view.test.ts), where dayTitle's Date parse rolls it into March.
   "features/case/caseStatus.ts",
-  // The Confirm screen's Date row writes "Sat, Dec 19"; moving it to dayTitle changes text on screen (its own row).
-  "content/logFlow.ts",
   // A month label ("Dec 2026") and a short "19 Dec" for a failed feed: no weekday, not a day title.
   "content/scheduleFeeds.ts",
   // The paused-suggestions note writes "19 December" inside a sentence: no weekday, not a day title; moving it

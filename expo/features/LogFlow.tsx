@@ -3,9 +3,17 @@
  * questions (one card at a time for up to three, together for four or more), then shows every field and what the
  * case counts toward, with one button. Answers are saved as they are given, so closing the sheet loses nothing.
  * Gas never fills an ACGME field by itself here (E-27, D-22); a logged case is filed only by the resident (D-13).
+ *
+ * U3.3 (S-005, S-102): every row of the entry reopens its question in the same sheet; the answer goes back to the
+ * entry. "Log and file now" logs the case and opens its filing screen in the same tap, offered only when the case can
+ * be filed now (canFileNow). An edit to a filed case changes Gas's copy only: it shows as changed since filing and never
+ * returns to Ready to file or Submit all (ADR-001); the resident edits the ACGME entry on ACGME.
  */
 import React, { useState } from "react";
-import { AsyncButton, Button, Check, Notice } from "../components/ui";
+import { useRouter } from "expo-router";
+import { View, useWindowDimensions } from "react-native";
+import { AsyncButton, Button, Notice, Txt } from "../components/ui";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { acgmeCaseStore, useStore, workspaceStore } from "../services/data";
@@ -15,10 +23,25 @@ import { useCountLine, withCount } from "./log/useCountLine";
 import { knownValues } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { GasCase } from "../content/caseWorkspace";
-import { answerLogQuestion, type LogField } from "../content/logQuestions";
 import {
+  answerLogQuestion,
+  changeLogAnswer,
+  reopenProblem,
+  reopenQuestion,
+  type LogField,
+  type ReopenField,
+} from "../content/logQuestions";
+import { canFileNow, requiredReviews } from "../content/acgme/batch";
+import { currentFilings } from "../content/acgme/currentFilings";
+import { useCurrentFilings } from "./filing/useCurrentFilings";
+import { useFilingReviews } from "./filing/useFilingReviews";
+import { useLocalDay } from "../services/useServiceDay";
+import {
+  CHANGED_ON_ACGME,
+  CHANGED_SINCE_FILING,
   confirmRows,
   confirmSummary,
+  loggedMessage,
   logStep,
   logTitle,
 } from "../content/logFlow";
@@ -38,7 +61,24 @@ export function LogFlow({
   const { data: log } = useStore(acgmeCaseStore);
   const countLine = useCountLine();
   const [skipped, setSkipped] = useState<LogField[]>([]);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
+  // U3.3: the field whose question a tapped row reopened; null shows the entry.
+  const [editing, setEditing] = useState<ReopenField | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const today = useLocalDay();
+  const filings = useCurrentFilings();
+  const reviews = useFilingReviews();
+  const caseId = c.draft.caseId;
+  const filingStatus = filings.data[caseId]?.status;
+  const sent =
+    !!c.loggedAt &&
+    (filingStatus === "filed" ||
+      filingStatus === "submitted" ||
+      filingStatus === "changed");
+  const changed = sent && filingStatus === "changed";
   const context = {
     attendings: knownValues(log, "attending"),
     sites: knownValues(log, "site"),
@@ -50,22 +90,49 @@ export function LogFlow({
   const step = logStep(c, context, skipped, started);
   const summary = confirmSummary(c);
   const save = (change: (x: GasCase) => GasCase, fields: string[]) => {
-    setFailed(false);
+    setFailed("");
     return editCaseFields(
       workspaceStore,
       acgmeCaseStore,
       c.id,
       change,
       fields,
-    ).catch(() => setFailed(true));
+    ).catch(() => setFailed("Could not save this answer. Try again."));
   };
   const answer = (field: LogField, values: string[]) => {
     feel("answerChosen");
     void save((x) => answerLogQuestion(x, field, values, new Date()), [field]);
   };
-  const finish = async () => {
+  const change = (field: ReopenField, values: string[]) => {
+    feel("answerChosen");
+    setEditing(null);
+    void save((x) => changeLogAnswer(x, field, values, new Date()), [field]);
+  };
+  // "Log and file now" is offered only for a complete case that would be in Ready to file the moment it is logged.
+  const fileable =
+    acgme &&
+    !c.loggedAt &&
+    !summary.needs.length &&
+    !summary.faults.length &&
+    filings.loaded &&
+    !filings.error &&
+    canFileNow(c.draft, filings.data, reviews);
+  /** `file`: open the filing screen after the save, if the saved case can still be filed (checked again on what was written). */
+  const finish = async (file = false) => {
     let line: string | null = null;
+    let go = false;
+    if (sent) {
+      // A filed or submitted case: Gas never changes the ACGME entry (ADR-001), so say where to change it.
+      onClose(
+        filingStatus === "changed"
+          ? `${CHANGED_SINCE_FILING}. ${CHANGED_ON_ACGME}`
+          : undefined,
+      );
+      return;
+    }
     if (!c.loggedAt) {
+      // Both footer buttons wait while either one saves, so one tap of each cannot log the case twice.
+      setBusy(true);
       const result = await saveToLog(
         workspaceStore,
         acgmeCaseStore,
@@ -74,37 +141,97 @@ export function LogFlow({
         summary.needs.length || summary.faults.length
           ? "finish-later"
           : "ready",
-      );
+      ).finally(() => setBusy(false));
       feel("caseSaved");
       // S-007: the counts this save moved, as on the Quick Log.
       line = acgme ? countLine(result.before, result.log) : null;
+      if (file)
+        go = canFileNow(
+          result.log.find((r) => r.caseId === caseId),
+          currentFilings(result.log, filings.data),
+          requiredReviews(result.cases),
+        );
     }
-    onClose(
-      withCount(
-        !acgme
-          ? "Logged."
-          : summary.needs.length || summary.faults.length
-            ? `Logged. Still needs: ${[...summary.needs, ...summary.faults].join(", ")}.`
-            : "Logged. Ready to file with File all ready.",
-        line,
-      ),
-    );
+    // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
+    onClose(withCount(loggedMessage(summary, acgme, go), line));
+    if (go) router.push(`/file/${caseId}`);
   };
+  const logAndFile = () => {
+    setFailed("");
+    finish(true).catch((e) => {
+      feel("saveFailed");
+      setFailed(e instanceof Error ? e.message : "Could not log this case.");
+    });
+  };
+  // U3.3 fix (native feel): the Emergency switch is the entry list's last row, saved as it changes.
+  const setEmergency = (on: boolean) =>
+    void save(
+      (x) =>
+        x.draft.kind === "procedure"
+          ? {
+              ...x,
+              draft: { ...x.draft, emergency: on } as AcgmeCase,
+              updatedAt: new Date().toISOString(),
+            }
+          : x,
+      ["emergency"],
+    );
+  const reopened = editing
+    ? reopenQuestion(c, editing, { ...context, today })
+    : undefined;
+  // While a reopened question is on screen there is no log button, as while a question is asked.
+  const logButton = reopened ? undefined : step.stage === "confirm" ? (
+    <AsyncButton title={summary.action} action={finish} disabled={busy} />
+  ) : undefined;
   return (
     <CaseEditorSheet
-      title={logTitle(step, !!c.loggedAt)}
+      title={reopened ? "Change the entry" : logTitle(step, !!c.loggedAt)}
       dirty={false}
       onCancel={() => onClose()}
       actions={
-        step.stage === "confirm" ? (
-          <AsyncButton title={summary.action} action={finish} />
+        // U3.3 fix (density): "Log and file now" sits beside the one filled primary in the pinned footer, half width
+        // each, as a text button, and only when the case can be filed now; so the footer keeps its one-button height
+        // and the one-tap path shows on the smallest phone without scrolling. At accessibility text sizes they stack.
+        logButton ? (
+          fileable ? (
+            <View
+              style={{
+                flexDirection: stacked ? "column" : "row",
+                gap: 8,
+              }}
+            >
+              <View style={stacked ? undefined : { flex: 1 }}>{logButton}</View>
+              <View style={stacked ? undefined : { flex: 1 }}>
+                <Button
+                  title="Log and file now"
+                  plain
+                  disabled={busy}
+                  onPress={logAndFile}
+                />
+              </View>
+            </View>
+          ) : (
+            logButton
+          )
         ) : undefined
       }
     >
-      {failed ? (
-        <Notice error>Could not save this answer. Try again.</Notice>
-      ) : null}
-      {step.stage === "ask" ? (
+      {failed ? <Notice error>{failed}</Notice> : null}
+      {reopened ? (
+        <>
+          <QuestionCard
+            key={`change-${reopened.field}`}
+            q={reopened}
+            onAnswer={(values) => change(reopened.field, values)}
+            problem={(typed) => reopenProblem(reopened.field, typed)}
+          />
+          <Button
+            title="Keep it as it is"
+            subtle
+            onPress={() => setEditing(null)}
+          />
+        </>
+      ) : step.stage === "ask" ? (
         step.shown.map((q) => (
           <QuestionCard
             key={q.field}
@@ -124,31 +251,27 @@ export function LogFlow({
           <LogConfirmCard
             title={c.draft.procedure?.trim() || "This case"}
             rows={confirmRows(c)}
+            onEdit={setEditing}
+            emergency={
+              c.draft.kind === "procedure"
+                ? { on: c.draft.emergency, onChange: setEmergency }
+                : undefined
+            }
             counts={acgme ? summary.counts : undefined}
             needs={summary.needs}
             faults={summary.faults}
+            status={
+              // U3.3 review fix (states): an edited filed case says so at the top of the entry, in the caution role,
+              // with where to change it, so the state reads before any scrolling on the smallest phone (ADR-001).
+              changed
+                ? { title: CHANGED_SINCE_FILING, detail: CHANGED_ON_ACGME }
+                : undefined
+            }
           />
-          {c.draft.kind === "procedure" ? (
-            <Check
-              label="Emergency"
-              checked={c.draft.emergency}
-              onPress={() =>
-                void save(
-                  (x) =>
-                    x.draft.kind === "procedure"
-                      ? {
-                          ...x,
-                          draft: {
-                            ...x.draft,
-                            emergency: !x.draft.emergency,
-                          } as AcgmeCase,
-                          updatedAt: new Date().toISOString(),
-                        }
-                      : x,
-                  ["emergency"],
-                )
-              }
-            />
+          {sent && !changed ? (
+            <Txt muted size={15}>
+              A change here stays in Gas. Gas never changes an entry on ACGME.
+            </Txt>
           ) : null}
           {skipped.length ? (
             <Button

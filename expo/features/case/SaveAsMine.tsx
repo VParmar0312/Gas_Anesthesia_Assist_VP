@@ -5,7 +5,7 @@
  */
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
-import { AsyncButton, Button, Field, Notice } from "../../components/ui";
+import { AsyncButton, Button, Field, Notice, Row } from "../../components/ui";
 import { checklistFor } from "../../content/caseChecklists";
 import {
   caseListIds,
@@ -17,10 +17,45 @@ import type { GasCase } from "../../content/caseWorkspace";
 import { myChecklistStore, useStore } from "../../services/data";
 import { describeFindings, type Finding } from "../../utils/deidentify";
 
-export function SaveAsMine({ c, staff }: { c: GasCase; staff: string[] }) {
+/**
+ * U3.3 third fix pass (density): "Save as mine" is a row of the case page's setup list (CaseSetupList), not an outlined
+ * button of its own. The list owns whether it is open; the row and the form below the list share it, so a save still
+ * closes the form and leaves the saved note and "Open it" in view, as before.
+ */
+export function SaveAsMineRow({
+  c,
+  open,
+  onToggle,
+}: {
+  c: GasCase;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  if (!c.checklist.length) return null;
+  return (
+    <Row
+      title="Save as mine"
+      label="Save as mine: this case's checklist"
+      expanded={open}
+      onPress={onToggle}
+    />
+  );
+}
+
+export function SaveAsMine({
+  c,
+  staff,
+  open,
+  setOpen,
+}: {
+  c: GasCase;
+  staff: string[];
+  /** Whether the row (SaveAsMineRow) has the form open. */
+  open: boolean;
+  setOpen: (v: boolean) => void;
+}) {
   const router = useRouter();
   const { data: lists, loaded } = useStore(myChecklistStore);
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [saved, setSaved] = useState<{
     id: string;
@@ -68,13 +103,6 @@ export function SaveAsMine({ c, staff }: { c: GasCase; staff: string[] }) {
           onPress={() => router.push(`/my-checklists/${saved.id}`)}
         />
       ) : null}
-      <Button
-        subtle
-        title="Save as mine"
-        label="Save as mine: this case's checklist"
-        expanded={open}
-        onPress={() => setOpen(!open)}
-      />
       {open ? (
         <>
           <Field

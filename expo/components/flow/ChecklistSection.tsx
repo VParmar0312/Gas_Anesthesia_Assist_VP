@@ -54,8 +54,7 @@ export function ChecklistSection({
         gap: 12,
         padding: 12,
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: t.line,
+        // U3.3 third fix pass (density, 04 §2.5 rule 2): a fill and no border, never both.
         backgroundColor: t.surface,
       }}
     >

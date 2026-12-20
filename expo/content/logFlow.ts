@@ -4,6 +4,7 @@
  * final button says. The questions themselves come from content/logQuestions.ts.
  */
 import { countsTowardLabels } from "./acgme/explainLabels";
+import { dayTitle } from "../utils/dayTitle";
 import { owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
   logMode,
@@ -12,6 +13,8 @@ import {
   type LogContext,
   type LogField,
   type LogQuestion,
+  SUGGESTABLE_FIELDS,
+  type ReopenField,
 } from "./logQuestions";
 
 export interface LogStep {
@@ -50,6 +53,8 @@ export function logStep(
 }
 
 export interface ConfirmRow {
+  /** U3.3: the field the row reopens when tapped (content/logQuestions.ts reopenQuestion). */
+  field: ReopenField;
   label: string;
   value: string;
   /** Set while the value is still a suggestion the resident has not changed (D-51). */
@@ -58,16 +63,8 @@ export interface ConfirmRow {
   missing?: true;
 }
 
-const day = (iso: string) => {
-  const d = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("en-US", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      });
-};
+/** U3.3 fix (rule 8): the day as Today's title writes it ("Sun 20 Dec"), the same on every phone language. */
+const day = (iso: string) => dayTitle(iso);
 
 /** Every ACGME field of the draft, in the form's order; nothing is hidden, an owed field says "Not set". */
 export function confirmRows(c: GasCase): ConfirmRow[] {
@@ -75,38 +72,49 @@ export function confirmRows(c: GasCase): ConfirmRow[] {
   const missing = owed(c);
   const suggested = new Set<string>(suggestedFields(c));
   const row = (
+    field: ReopenField,
     label: string,
     value: string | undefined,
     owedWord?: string,
-    field?: string,
   ): ConfirmRow => {
     const gone = (owedWord && missing.includes(owedWord)) || !value;
-    const r: ConfirmRow = { label, value: gone ? "Not set" : value! };
+    const r: ConfirmRow = { field, label, value: gone ? "Not set" : value! };
     if (gone) r.missing = true;
-    else if (field && suggested.has(field)) r.suggested = true;
+    // The same fields the reopened question marks (logQuestions SUGGESTABLE_FIELDS); the site and date never are.
+    else if (SUGGESTABLE_FIELDS.has(field) && suggested.has(field)) r.suggested = true;
     return r;
   };
   const rows = [
-    row("Date", day(d.date), "Case date"),
-    row("Year in program", String(d.yearInProgram), "Year in program"),
-    row("Age band", d.ageBand, "Patient age band", "ageBand"),
+    row("date", "Date", day(d.date), "Case date"),
+    row(
+      "yearInProgram",
+      "Year in program",
+      String(d.yearInProgram),
+      "Year in program",
+    ),
+    row("ageBand", "Age band", d.ageBand, "Patient age band"),
   ];
   if (d.kind === "procedure") {
     rows.push(
-      row("ASA", `${d.asa}${d.emergency ? "E" : ""}`, "ASA class", "asa"),
       row(
+        "asa",
+        "ASA",
+        `${d.asa}${d.emergency ? "E" : ""}`,
+        "ASA class",
+      ),
+      row(
+        "anesthesia",
         "Anesthesia",
         d.anesthesia.join(", "),
         "Anesthesia type",
-        "anesthesia",
       ),
     );
     if (d.category)
-      rows.push(row("Category", d.category, undefined, "category"));
-  } else rows.push(row("Pain entry", d.pain));
+      rows.push(row("category", "Category", d.category));
+  } else rows.push(row("pain", "Pain entry", d.pain));
   rows.push(
-    row("Site", d.site.trim(), "Site"),
-    row("Attending", d.attending.trim(), "Attending", "attending"),
+    row("site", "Site", d.site.trim(), "Site"),
+    row("attending", "Attending", d.attending.trim(), "Attending"),
   );
   return rows;
 }
@@ -147,4 +155,30 @@ export function logTitle(step: LogStep, logged: boolean): string {
     return logged ? "Your log entry" : "Ready to log";
   const n = step.total;
   return n === 1 ? "1 quick question" : `${n} quick questions`;
+}
+
+/**
+ * U3.3 review fix (ADR-001): what an edited filed case says, the same words on the case page and in the log sheet. Gas
+ * never edits, deletes or re-submits an ACGME entry, so the line says where the resident changes it.
+ * U3.3 third fix pass (copy): one sentence, the same in both places (the case page's status row, the log sheet's
+ * entry and the message on closing the sheet); the sheet's shorter second wording is gone.
+ */
+export const CHANGED_SINCE_FILING = "Changed since filing";
+export const CHANGED_ON_ACGME =
+  "Gas has not changed your ACGME entry; edit it in ACGME Case Logs to match.";
+
+/**
+ * U3.3 review fix: the message after the log sheet logs a case, before the count line. It says what happened and what
+ * is next, and names no button that is not on screen. After "Log and file now" the filing screen is already open, so
+ * the message says only that the case was logged.
+ */
+export function loggedMessage(
+  s: Pick<ConfirmSummary, "needs" | "faults">,
+  acgme: boolean,
+  filing = false,
+): string {
+  if (!acgme) return "Logged.";
+  const owedNow = [...s.needs, ...s.faults];
+  if (owedNow.length) return `Logged. Still needs: ${owedNow.join(", ")}.`;
+  return filing ? "Logged." : "Logged · ready to file.";
 }

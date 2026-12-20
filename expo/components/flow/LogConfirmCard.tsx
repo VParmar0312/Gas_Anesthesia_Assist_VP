@@ -1,24 +1,32 @@
 import React from "react";
-import { Text, View } from "react-native";
-import { useTheme } from "../ui";
-import { AlertCircle, CheckCircle2 } from "../ui/icons";
-import { roles, typeScale } from "../../constants/theme";
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { PressableScale, useTheme } from "../ui";
+import { Rise } from "../ui/Appear";
+import { AlertCircle, CheckCircle2, ChevronRight } from "../ui/icons";
+import { radius, roles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
 /**
  * The log entry before it is saved (04 §5.7): what it counts toward, then every ACGME field in the form's order.
- * No field is hidden; one that is owed says "Not set" in the caution role with its icon. Display only: the buttons
- * belong to the sheet that shows it.
+ * No field is hidden; one that is owed says "Not set" in the caution role with its icon. The log and file buttons
+ * belong to the sheet that shows it. U3.3 (S-005, S-102): with `onEdit`, each field row is a button ("Change Site,
+ * Main OR", with a chevron) that reopens that field's question; without it the rows are display only (the catalogue).
+ * With `emergency` (a procedure case), the last row of the same list is the Emergency switch. With `status` (an edited
+ * filed case), the card opens with that state in the caution role and what to do about it.
  */
-export function LogConfirmCard({
+export function LogConfirmCard<F extends string = string>({
   title,
   rows,
   counts,
   needs = [],
   faults = [],
+  onEdit,
+  emergency,
+  status,
 }: {
   title: string;
   rows: readonly {
+    field?: F;
     label: string;
     value: string;
     suggested?: true;
@@ -27,6 +35,16 @@ export function LogConfirmCard({
   counts?: string;
   needs?: readonly string[];
   faults?: readonly string[];
+  /** Reopen the question for a row's field. */
+  onEdit?: (field: F) => void;
+  /** U3.3 fix (native feel): the Emergency switch, drawn as the list's last row with the same hairline separator. */
+  emergency?: { on: boolean; onChange: (on: boolean) => void };
+  /**
+   * U3.3 review fix (states): a state the entry is in that the resident must act on outside Gas ("Changed since
+   * filing"), first in the card in the caution role with its icon (amber, never red or purple, D-60), and one line on
+   * what to do.
+   */
+  status?: { title: string; detail?: string };
 }) {
   const t = useTheme();
   const r = roles(t);
@@ -52,14 +70,14 @@ export function LogConfirmCard({
       </View>
     );
   };
+  // U3.3 fix (native feel): an inset grouped list, fill only with no outline; hairline separators sit between rows and
+  // above the first, never after the last.
   return (
     <View
       style={{
         gap: 12,
         padding: 16,
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: t.line,
         backgroundColor: t.surface,
       }}
     >
@@ -75,25 +93,29 @@ export function LogConfirmCard({
         {title}
       </Text>
       <View style={{ gap: 4 }}>
-        {counts ? line("success", counts) : null}
+        {status ? <StatusRow {...status} /> : null}
+        {counts ? <Rise key={counts}>{line("success", counts)}</Rise> : null}
         {needs.length
           ? line("caution", `Still needs: ${needs.join(", ")}`)
           : null}
         {faults.map((f) => line("caution", f))}
       </View>
-      <View style={{ borderTopWidth: 1, borderColor: t.line }}>
-        {rows.map((row) => (
+      <View>
+        {rows.map((row) => {
+          const spoken = `${row.label}, ${row.value}${row.suggested ? ", suggested" : ""}`;
+          const field = onEdit ? row.field : undefined;
+          const body = (
           <View
             key={row.label}
-            accessible
-            accessibilityLabel={`${row.label}, ${row.value}${row.suggested ? ", suggested" : ""}`}
+            accessible={!field}
+            accessibilityLabel={field ? undefined : spoken}
             style={{
               flexDirection: "row",
               alignItems: "center",
               gap: 12,
               minHeight: 48,
               paddingVertical: 8,
-              borderBottomWidth: 1,
+              borderTopWidth: StyleSheet.hairlineWidth,
               borderColor: t.line,
             }}
           >
@@ -121,9 +143,143 @@ export function LogConfirmCard({
               {row.value}
             </Text>
             {row.suggested ? <ProvenanceTag from="suggested" /> : null}
+            {field ? <ChevronRight size={18} color={t.muted} strokeWidth={2} /> : null}
           </View>
-        ))}
+          );
+          if (!field || !onEdit) return body;
+          return (
+            <PressableScale
+              key={row.label}
+              accessibilityRole="button"
+              accessibilityLabel={`Change ${spoken}`}
+              onPress={() => onEdit(field)}
+            >
+              {body}
+            </PressableScale>
+          );
+        })}
+        {emergency ? <EmergencyRow {...emergency} /> : null}
       </View>
+    </View>
+  );
+}
+
+/**
+ * U3.3 fix (native feel): the Emergency row of the grouped list. The whole row is the switch (one 48 pt target, read as
+ * "Emergency, switch, on"); on iOS the knob is the system switch, elsewhere a drawn track and knob. Teal is the "on"
+ * colour (D-60: teal is the action; red is kept for crisis and destructive).
+ */
+function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Emergency"
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
+      onPress={() => onChange(!on)}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        minHeight: 48,
+        paddingVertical: 8,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderColor: t.line,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <Text
+        style={{
+          flex: 1,
+          color: t.text,
+          fontSize: typeScale.callout.size,
+          lineHeight: typeScale.callout.line,
+          fontWeight: "600",
+        }}
+      >
+        Emergency
+      </Text>
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+      >
+        {Platform.OS === "ios" ? (
+          <Switch value={on} trackColor={{ true: t.accent, false: t.line }} />
+        ) : (
+          <View
+            style={{
+              width: 44,
+              height: 26,
+              borderRadius: radius.pill,
+              padding: 2,
+              justifyContent: "center",
+              alignItems: on ? "flex-end" : "flex-start",
+              backgroundColor: on ? t.accent : t.line,
+            }}
+          >
+            <View style={{ width: 22, height: 22, borderRadius: radius.pill, backgroundColor: t.onHero }} />
+          </View>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+/**
+ * U3.3 fix (hierarchy): the one status row of a logged entry: an icon and a label, with one line under it on what to
+ * do. The same row heads the log sheet's entry (LogConfirmCard `status`) and the case page's Log area
+ * (features/case/FinishCase.tsx), so a changed case reads the same in both places. `done` (a filed case) draws the
+ * success role and its tick; anything else is a state to act on, the caution role with its icon (amber, never red or
+ * purple, D-60).
+ */
+export function StatusRow({
+  title,
+  detail,
+  done = false,
+}: {
+  title: string;
+  detail?: string;
+  done?: boolean;
+}) {
+  const t = useTheme();
+  const r = roles(t);
+  const ink = done ? r.success.ink : r.caution.ink;
+  const Icon = done ? CheckCircle2 : AlertCircle;
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Icon size={18} color={ink} strokeWidth={2} />
+        <Text
+          style={{
+            flex: 1,
+            color: ink,
+            fontSize: typeScale.subhead.size,
+            lineHeight: typeScale.subhead.line,
+            fontWeight: "600",
+          }}
+        >
+          {title}
+        </Text>
+      </View>
+      {detail ? (
+        // Under the label: an icon-wide spacer and the same gap, so the words line up.
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ width: 18 }} />
+          <Text
+            style={{
+              flex: 1,
+              color: t.muted,
+              fontSize: typeScale.subhead.size,
+              lineHeight: typeScale.subhead.line,
+            }}
+          >
+            {detail}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -11,12 +11,16 @@ import {
   caseProblems,
   type AcgmeCase,
   type AnesthesiaType,
+  type PainEntry,
 } from "./acgme/caseModel";
+import { validCaseDate } from "./acgme/caseDate";
+import { dayTitle } from "../utils/dayTitle";
 import {
   answerAsk,
   askAllowed,
   deriveStatus,
   owed,
+  suggestedFields,
   type CaseAsk,
   type GasCase,
 } from "./caseWorkspace";
@@ -249,3 +253,254 @@ export function answerLogQuestion(
 /** True when nothing is owed and no question is open: the case can be logged without "Finish later". */
 export const readyToLog = (c: GasCase) =>
   !caseProblems(c.draft).length && !logQuestions(c).length;
+
+/**
+ * U3.3 (S-005, S-102): every row of the confirmation card reopens its own question. Date and pain entry are never asked
+ * by logQuestions (Gas sets the date; a pain case is made as one), so they sit outside LOG_ORDER and the ask flow and
+ * answerLogQuestion are unchanged. A reopened question asks for any value the form accepts, whether or not the field is
+ * owed; the value on the case is named in the hint. The multi Anesthesia question starts with the case's techniques
+ * chosen (`picked`), so an added technique never drops one already there. A value that is still a suggestion keeps its
+ * Suggested mark on the reopened card, as on the row that opened it (D-51, rule 10): `suggested` for one value,
+ * `suggestedPicked` for two or more chosen techniques.
+ */
+export type ReopenField = LogField | "date" | "pain";
+
+/**
+ * U3.3 fix (D-51): the fields whose value can still be a suggestion (E-33b suggestedFields), on the confirmation row and
+ * on the question it reopens alike. The date, year, site and pain entry are never marked.
+ */
+export const SUGGESTABLE_FIELDS: ReadonlySet<ReopenField> = new Set<ReopenField>([
+  "ageBand",
+  "asa",
+  "anesthesia",
+  "category",
+  "attending",
+]);
+
+/** True when the field's value on the case is still a suggestion the resident has not changed (D-51). */
+export const stillSuggested = (c: GasCase, field: ReopenField): boolean =>
+  SUGGESTABLE_FIELDS.has(field) && (suggestedFields(c) as string[]).includes(field);
+
+/** The three pain entries of the ACGME form, in the PainEntry type's order. */
+export const painEntries: readonly PainEntry[] = [
+  "New patient evaluation",
+  "Post-operative evaluation",
+  "Pain procedure",
+];
+
+export interface ReopenContext extends LogContext {
+  /** The phone's local day, YYYY-MM-DD, for the recent-day chips of the date question. */
+  today?: string;
+}
+
+export interface ReopenQuestion extends Omit<LogQuestion, "field"> {
+  field: ReopenField;
+  /** Words to show for an option whose value is not itself readable (a date). */
+  labels?: Record<string, string>;
+  /**
+   * The case's own answers, already chosen when the card opens (the multi Anesthesia question). When they are still a
+   * suggestion they are marked: `suggested` for one technique, `suggestedPicked` for two or more.
+   */
+  picked?: string[];
+  /** Chosen answers that are still a suggestion, each marked Suggested (a reopened list of two or more techniques). */
+  suggestedPicked?: string[];
+}
+
+const shiftDay = (iso: string, n: number) => {
+  const t = new Date(`${iso}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+
+/** How many recent days the date question offers as chips (today first). */
+export const RECENT_DAYS = MAX_SHOWN;
+
+const REOPEN_TEXT: Record<"date" | "pain", { question: string }> = {
+  date: { question: "Case date?" },
+  pain: { question: "Pain entry?" },
+};
+
+/** The value on the case now, in words, for the hint. */
+function shownValue(c: GasCase, field: ReopenField): string | undefined {
+  const d = c.draft;
+  let v: string | undefined;
+  if (field === "date") v = validCaseDate(d.date) ? dayTitle(d.date) : undefined;
+  else if (field === "pain") v = d.kind === "pain" ? d.pain : undefined;
+  else if (field === "anesthesia")
+    v = d.kind === "procedure" ? d.anesthesia.join(", ") : undefined;
+  else if (field === "asa" || field === "category")
+    v = d.kind === "procedure" && d[field] ? String(d[field]) : undefined;
+  else v = String(d[field] ?? "").trim();
+  return v || undefined;
+}
+
+/** The fields a case's draft has: ASA, anesthesia type and category only on a procedure case, pain entry only on a pain case. */
+export function reopenApplies(c: GasCase, field: ReopenField): boolean {
+  if (field === "asa" || field === "category" || field === "anesthesia")
+    return c.draft.kind === "procedure";
+  if (field === "pain") return c.draft.kind === "pain";
+  return true;
+}
+
+/** The question a tapped confirmation row reopens; undefined for a field this case's draft does not have. */
+export function reopenQuestion(
+  c: GasCase,
+  field: ReopenField,
+  context: ReopenContext = {},
+): ReopenQuestion | undefined {
+  if (!reopenApplies(c, field)) return undefined;
+  const now = shownValue(c, field);
+  // U3.3 fix (D-51, rule 10): a value still suggested is marked on the card as on the row that opened it.
+  const marked = !!now && stillSuggested(c, field);
+  const base = field === "date" || field === "pain" ? REOPEN_TEXT[field] : TEXT[field];
+  const hint =
+    [now ? `Now: ${now}.` : "", "hint" in base && base.hint ? base.hint : ""]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const q = (x: Omit<ReopenQuestion, "field" | "question" | "hint">) => {
+    const out: ReopenQuestion = { field, question: base.question, ...x };
+    if (hint) out.hint = hint;
+    return out;
+  };
+  if (field === "date") {
+    const today =
+      context.today && validCaseDate(context.today) ? context.today : undefined;
+    const options = today
+      ? Array.from({ length: RECENT_DAYS }, (_, n) => shiftDay(today, -n))
+      : [];
+    const labels = Object.fromEntries(
+      options.map((o, n) => [
+        o,
+        n === 0 ? "Today" : n === 1 ? "Yesterday" : dayTitle(o),
+      ]),
+    );
+    // A typed date ("Other") is checked with validCaseDate (reopenProblem); there is no list of accepted values.
+    return q({ options, labels, multi: false, allowOther: true });
+  }
+  if (field === "pain") {
+    const all = [...painEntries];
+    return q({ options: all, allowed: all, multi: false, allowOther: false });
+  }
+  const all = accepted(field);
+  if (!all) {
+    const history = field === "attending" ? context.attendings : context.sites;
+    let options = uniq(history ?? [])
+      .filter((x) => x.length <= MAX_TYPED)
+      .slice(0, MAX_SHOWN - 1);
+    if (!marked) return q({ options, multi: false, allowOther: true });
+    // A suggested attending outside the names shown would be invisible; show it in place of the last one.
+    const value = now!;
+    if (!options.includes(value))
+      options = [...options.slice(0, MAX_SHOWN - 2), value];
+    return q({ options, multi: false, allowOther: true, suggested: value });
+  }
+  if (field === "anesthesia") {
+    // U3.3 review fix: the techniques already on the case start chosen, so adding Spinal to a General case keeps
+    // General (Done answers with the whole list). They are always among the answers shown, in the form's order.
+    const picked =
+      c.draft.kind === "procedure"
+        ? all.filter((v) => (c.draft as { anesthesia: string[] }).anesthesia.includes(v))
+        : [];
+    const options = all.filter(
+      (v, i) => i < MAX_SHOWN || picked.includes(v),
+    );
+    const out = q({
+      options,
+      allowed: all,
+      multi: true,
+      allowOther: all.length > options.length,
+      picked,
+    });
+    // U3.3 fix (D-51): techniques that are still a suggestion are chosen and marked, never chosen silently.
+    if (marked && picked.length === 1) out.suggested = picked[0];
+    else if (marked && picked.length > 1) out.suggestedPicked = [...picked];
+    return out;
+  }
+  let options = all.slice(0, MAX_SHOWN);
+  const value = marked && all.includes(now!) ? now! : undefined;
+  // A suggested value outside the shown options would be invisible; show it in place of the last option.
+  if (value && !options.includes(value))
+    options = [...options.slice(0, MAX_SHOWN - 1), value];
+  const out = q({
+    options,
+    allowed: all,
+    multi: false,
+    allowOther: all.length > options.length,
+  });
+  if (value) out.suggested = value;
+  return out;
+}
+
+/** Why a typed answer to a reopened question may not be kept (QuestionCard's `problem`), or undefined when it may. */
+export function reopenProblem(
+  field: ReopenField,
+  typed: string,
+): string | undefined {
+  if (field === "date")
+    return validCaseDate(typed.trim())
+      ? undefined
+      : "Type the date as year-month-day, for example 2026-01-31.";
+  return typedProblem(typed);
+}
+
+/**
+ * U3.3: the resident changed a field from the confirmation card. The same checks as answerLogQuestion (only a value
+ * the form accepts; a typed name the de-identifier passes, D-07; never coerced), but the field need not be open. A
+ * question already on the case for that field closes. Returns the same case when nothing would change, so an
+ * unchanged answer writes nothing (services/workspaceLog.ts editCaseFields).
+ */
+export function changeLogAnswer(
+  c: GasCase,
+  field: ReopenField,
+  values: readonly string[],
+  now: Date,
+): GasCase {
+  if (!values.length || !reopenApplies(c, field)) return c;
+  const d = c.draft;
+  let patch: Partial<Record<string, unknown>>;
+  if (field === "anesthesia") {
+    const picked = uniq(values);
+    if (picked.some((v) => !(anesthesiaTypes as readonly string[]).includes(v)))
+      return c;
+    patch = {
+      anesthesia: anesthesiaTypes.filter((t) =>
+        picked.includes(t),
+      ) as AnesthesiaType[],
+    };
+  } else if (values.length !== 1) {
+    return c;
+  } else if (field === "date") {
+    const v = values[0].trim();
+    if (!validCaseDate(v)) return c;
+    patch = { date: v };
+  } else if (field === "pain") {
+    if (!(painEntries as readonly string[]).includes(values[0])) return c;
+    patch = { pain: values[0] };
+  } else {
+    const all = accepted(field);
+    if (all) {
+      if (!all.includes(values[0])) return c;
+      patch = {
+        [field]:
+          field === "asa" || field === "yearInProgram"
+            ? Number(values[0])
+            : values[0],
+      };
+    } else {
+      const v = values[0].trim();
+      // D-07: as answerLogQuestion, a typed name the de-identifier flags is refused, not kept.
+      if (!v || v.length > MAX_TYPED || typedProblem(v)) return c;
+      patch = { [field]: v };
+    }
+  }
+  const draft = { ...d, ...patch } as AcgmeCase;
+  const asked = (c.asks ?? []).some((a) => a.field === field);
+  if (!asked && JSON.stringify(draft) === JSON.stringify(d)) return c;
+  const next: GasCase = { ...c, draft, updatedAt: now.toISOString() };
+  if (asked) {
+    const asks = (c.asks ?? []).filter((a) => a.field !== field);
+    if (asks.length) next.asks = asks;
+    else delete next.asks;
+  }
+  return { ...next, status: deriveStatus(next) };
+}

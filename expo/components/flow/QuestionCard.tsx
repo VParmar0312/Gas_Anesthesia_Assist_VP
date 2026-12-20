@@ -16,13 +16,24 @@ export interface Question {
   hint?: string;
   multi: boolean;
   allowOther: boolean;
+  /** U3.3: words to show for an option whose value is not itself readable (a reopened date: "Today"). */
+  labels?: Readonly<Record<string, string>>;
+  /**
+   * U3.3 review fix: the answers already on the case, chosen when the card opens (a reopened multi question), so adding
+   * a technique keeps the ones there. An asked question leaves it unset. A chosen value that is still a suggestion is
+   * marked, through `suggested` (one value) or `suggestedPicked` (D-51).
+   */
+  picked?: readonly string[];
+  /** U3.3 fix (D-51): chosen answers that are still a suggestion; each is marked Suggested, as `suggested` is. */
+  suggestedPicked?: readonly string[];
 }
 
 /**
  * One follow-up question (04 §5.5): a short question and 52-pt answers. Tapping an answer is the answer; there is
  * no Next button. A multi-answer question has Done, and beside each answer an "Only this" button that answers with
  * that one value at once (S-039, D-76: one technique in one tap). "Other" opens the remaining accepted values, or a
- * text field for a typed answer. Nothing is pre-selected: a suggested answer is only marked.
+ * text field for a typed answer. Nothing is pre-selected: a suggested answer is only marked. A reopened question
+ * starts with the case's own answers chosen (`picked`, U3.3); any of them still a suggestion keeps its mark.
  * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
  * is not offered, so typed text is never dropped (Z-02b).
  */
@@ -45,7 +56,7 @@ export function QuestionCard({
   const glove = useGlove();
   const r = roles(t);
   const [other, setOther] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(() => [...(q.picked ?? [])]);
   const [typed, setTyped] = useState("");
   const typedField = !q.allowed;
   const rest = (q.allowed ?? []).filter((v) => !q.options.includes(v));
@@ -61,6 +72,8 @@ export function QuestionCard({
     if (next.answer) onAnswer(next.answer);
   };
   const min = glove ? metrics.gloveTarget : 52;
+  const isSuggested = (v: string) =>
+    v === q.suggested || !!q.suggestedPicked?.includes(v);
   return (
     <View style={{ gap: 12 }}>
       <View style={{ gap: 4 }}>
@@ -104,7 +117,7 @@ export function QuestionCard({
               accessibilityRole={q.multi ? "checkbox" : "radio"}
               accessibilityState={{ checked: on }}
               aria-checked={on}
-              accessibilityLabel={`${q.question} ${v}${v === q.suggested ? ", suggested" : ""}`}
+              accessibilityLabel={`${q.question} ${q.labels?.[v] ?? v}${isSuggested(v) ? ", suggested" : ""}`}
               onPress={() => choose(v, "toggle")}
               style={({ pressed }) => ({
                 flex: 1,
@@ -130,9 +143,9 @@ export function QuestionCard({
                   fontWeight: on ? "700" : "400",
                 }}
               >
-                {v}
+                {q.labels?.[v] ?? v}
               </Text>
-              {v === q.suggested ? <ProvenanceTag from="suggested" /> : null}
+              {isSuggested(v) ? <ProvenanceTag from="suggested" /> : null}
               {on ? (
                 <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
               ) : null}

@@ -1,6 +1,6 @@
 import React, { useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
-import { Button } from "../../components/ui";
+import { Button, Row, RowGroup } from "../../components/ui";
 
 /** Keep drafts mounted once opened, including an unsaved note across stage switches. */
 export function Details({ title, children }: PropsWithChildren<{ title: string }>) {
@@ -19,6 +19,64 @@ export function Details({ title, children }: PropsWithChildren<{ title: string }
           {children}
         </View>
       ) : null}
+    </>
+  );
+}
+
+/** A fold of the case page: its row's title and what opens under the list. */
+export type Fold = { title: string; content: React.ReactNode };
+
+/**
+ * U3.3 fix (density): the case page's Log area actions as one grouped list (RowGroup: one surface, hairline separators,
+ * no border on each row) instead of a stack of outlined buttons. An action row has a chevron and opens its sheet; a
+ * fold row's chevron points down or up and says expanded or collapsed, and its content opens under the list. As
+ * Details, a fold stays mounted once opened, so a draft in it survives closing it.
+ */
+export function ActionList({
+  actions = [],
+  folds = [],
+  children,
+}: {
+  /** `detail`: one line under the title that says where the row goes when the title alone could be read two ways. */
+  actions?: readonly { title: string; detail?: string; onPress: () => void }[];
+  folds?: readonly Fold[];
+  /**
+   * U3.3 third fix pass (density): rows the caller draws itself (a Row, or a component that returns one or nothing),
+   * after the folds, in the same surface. The caller places what they open (CaseSetupList: Checklist depth, Save as
+   * mine).
+   */
+  children?: React.ReactNode;
+}) {
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  if (!actions.length && !folds.length && !children) return null;
+  return (
+    <>
+      <RowGroup>
+        {actions.map((a) => (
+          <Row key={a.title} title={a.title} detail={a.detail} onPress={a.onPress} />
+        ))}
+        {folds.map((f) => (
+          <Row
+            key={f.title}
+            title={f.title}
+            expanded={!!opened[f.title]}
+            onPress={() =>
+              setOpened((o) => ({ ...o, [f.title]: !o[f.title] }))
+            }
+          />
+        ))}
+        {children}
+      </RowGroup>
+      {folds.map((f) =>
+        f.title in opened ? (
+          <View
+            key={f.title}
+            style={{ display: opened[f.title] ? "flex" : "none", gap: 16 }}
+          >
+            {f.content}
+          </View>
+        ) : null,
+      )}
     </>
   );
 }

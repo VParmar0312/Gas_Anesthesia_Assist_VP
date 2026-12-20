@@ -41,6 +41,37 @@ export function Appear({ children }: PropsWithChildren) {
   }, [opacity, reduced]);
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
+/** How far a changed line rises into place, in points. */
+export const RISE_PT = 6;
+/**
+ * U3.3 (S-005): a line whose words change after a tap (the confirmation card's "Counts toward" line, once a reopened
+ * answer changes what the case counts toward) fades in and rises RISE_PT into place over metrics.motion.settleMs. The
+ * caller keys it by its text, so it plays once per new line. With Reduce Motion it is simply there. RN Animated only.
+ */
+export function Rise({ children }: PropsWithChildren) {
+  const reduced = useReducedMotion();
+  const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) {
+      progress.setValue(1);
+      return;
+    }
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: metrics.motion.settleMs,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [progress, reduced]);
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [RISE_PT, 0],
+  });
+  return (
+    <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
+      {children}
+    </Animated.View>
+  );
+}
 export function Notice({
   children,
   error = false,

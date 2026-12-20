@@ -462,9 +462,11 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "components/flow/DeepDive.tsx": { caution: 3 },
     // Evidence badge: "Sources differ", which draws the caution icon before its word.
     "components/flow/EvidenceBadge.tsx": { caution: 1 },
-    // Log confirm card: the line helper's type, the "Still needs" and fault lines (each after AlertCircle), and an owed
-    // field's "Not set" with the AlertCircle before it (ink and icon).
-    "components/flow/LogConfirmCard.tsx": { caution: 5 },
+    // Log confirm card: the line helper's type, the "Still needs" and fault lines (each after AlertCircle), an owed
+    // field's "Not set" with the AlertCircle before it (ink and icon), and (U3.3 review fix) the StatusRow component's
+    // ink when the row is not done (`done ? r.success.ink : r.caution.ink`), which colours both its AlertCircle and its
+    // title ("Changed since filing"); StatusRow draws AlertCircle whenever it is not done (log-flow.test.ts).
+    "components/flow/LogConfirmCard.tsx": { caution: 6 },
     // Flow model: stageRole's "to finish" stage, whose card shows the owed line with the caution icon (CaseCard).
     "components/flow/model.ts": { caution: 1 },
     // Section styles: "caution" is an icon name in the SectionIcon type (Watch for's icon), not a role.
@@ -846,8 +848,9 @@ function accentCounts(): Record<string, number> {
 
 test("U2.3c final fix (D-60): the accent colours controls only, never a value", () => {
   assert.deepEqual(accentCounts(), {
-    // Controls: the primary button's fill and its selected outline.
-    "components/ui/Button.tsx": 2,
+    // Controls: the primary button's fill, its selected outline, the plain (text) button's text (U3.3 fix), and the
+    // web focus ring's colour, the focused field's colour (U3.3 fix, native feel).
+    "components/ui/Button.tsx": 4,
     // Controls: the selected checkbox's line and tick.
     "components/ui/Check.tsx": 2,
     // Control: the focused field's ring.
@@ -882,6 +885,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (U3.4, S-058): the filing copy list's borderless Copy text button on each value row (its word only; the
     // value itself is plain text).
     "features/filing/CopyFields.tsx": 1,
+    // Control: the log entry's Emergency switch when on (U3.3 fix): the iPhone system switch's track and the drawn
+    // switch's track on the web.
+    "components/flow/LogConfirmCard.tsx": 2,
     // Control: the label overlay slider's track.
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).
