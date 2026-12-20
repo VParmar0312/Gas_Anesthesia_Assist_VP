@@ -50,7 +50,7 @@ async function replay(browser) {
   await after();
   await field.fill("TKA");
   await page
-    .getByRole("button", { name: "When: 2026-12-31", exact: true })
+    .getByRole("button", { name: "When: Thu 31 Dec", exact: true })
     .waitFor();
   await page
     .getByRole("button", { name: "When: Tomorrow", exact: true })
