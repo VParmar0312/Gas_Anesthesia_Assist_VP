@@ -122,6 +122,21 @@ that no universal push-dose value is shown; drug-4 Midazolam shows the 1 mg incr
 Choices: (a) keep the first dose as the focal number everywhere; (b) a per-drug choice of which dose is drawn large,
 set by an attending; (c) no large number on drug-8 and drug-11 until an attending rules. Default (a).
 
+## UltraCode session 3 • 19 to 20 December 2026 UTC
+
+**GAS2-S3-1: Start a case within its 9-control first screen (U3.2, S-082; D-61).** Where: Start a case (Today → Paste or
+type a case), on the small iPhone. The program asked for Yesterday and date chips, one chip row for When, Read as and
+Suggestions, and Starters behind one row; all of it on the first screen measured 11 controls against the enforced 9.
+As built: the Suggestions chip shows only once you have typed something (always when adding to a case); Starters sits
+inside More options; More options is hidden on a board. Every capture screen stays at 9 controls. Choices: (a) as
+built; (b) Suggestions always visible, moved into More options; (c) Yesterday moves into the opened day row (two day
+chips plus Other day). Default (a). The day Start a case picks first stays Tomorrow, as before.
+
+**GAS2-S3-2: filing a case dated after today (S-163).** Where: the log sheet's Log and file now, Quick Log's File
+now, Ready to file and Submit all. Today Gas lets a case planned for tomorrow be logged and filed today. Choices: (a) a
+case dated after today can be logged but is not offered for filing until its day; (b) as now. Default (a), because an
+ACGME entry for a case that has not happened yet would need editing on ACGME if the case is cancelled.
+
 ## UltraCode session 1 • 18 December 2026 UTC
 
 **GAS2-U18-1: may U1.8 (native shell) be rebuilt in the next session (Y-11)?** U1.8 passed the web gate but its
