@@ -74,7 +74,15 @@ export function demoResidency(today: string): Residency {
   return { start, years: 3 };
 }
 
-const ATTENDINGS = ["Attending A", "Attending B", "Attending C", "Attending D", "Attending E", "Attending F"];
+/**
+ * U3.4 (S-058, S-081): the demo's attendings and sites are ones the mock ACGME form lists (tests/mock-acgme/server.ts
+ * defaultLists), so a demo case fills and reads back on the mock. pick() still draws one random number per call, so
+ * case labels, dates and pace are unchanged.
+ */
+export const DEMO_ATTENDINGS = ["Attending A", "Attending B"] as const;
+const ATTENDINGS = DEMO_ATTENDINGS;
+const CHILDRENS = "Children's";
+const AMBULATORY = "Ambulatory";
 
 type Shape = {
   procedure: string;
@@ -116,21 +124,21 @@ function demoShapes(today: string, random: () => number): Shape[] {
     const block = i >= p3 && i - p3 < pedsBlocks;
     return {
       procedure,
-      site: "Children's OR",
+      site: CHILDRENS,
       ageBand,
       anesthesia: block ? ["General", "Peripheral nerve block, single shot"] : ["General"],
     };
   });
   add(ahead("vaginal-delivery"), () => ({
     procedure: "Labor epidural",
-    site: "Labor and Delivery",
+    site: DEMO_SITE,
     ageBand: "12 to <65 years",
     anesthesia: ["Epidural"],
     category: "Vaginal delivery",
   }));
   add(spinalFromCesarean, () => ({
     procedure: "Cesarean delivery",
-    site: "Labor and Delivery",
+    site: DEMO_SITE,
     ageBand: "12 to <65 years",
     anesthesia: ["Spinal"],
     category: "Cesarean section",
@@ -138,7 +146,7 @@ function demoShapes(today: string, random: () => number): Shape[] {
   const bypass = ahead("cardiac-cpb");
   add(Math.max(ahead("cardiac"), bypass), (i) => ({
     procedure: i < bypass ? pick(random, ["CABG", "Aortic valve replacement", "Mitral valve repair"]) : "Off-pump CABG",
-    site: "Heart Center",
+    site: DEMO_SITE,
     ageBand: adult(),
     anesthesia: ["General"],
     category: i < bypass ? "Cardiac with CPB" : "Cardiac without CPB",
@@ -166,13 +174,13 @@ function demoShapes(today: string, random: () => number): Shape[] {
   }));
   add(orthoSpinal, () => ({
     procedure: pick(random, ["Total knee arthroplasty", "Total hip arthroplasty"]),
-    site: "Ambulatory Surgery Center",
+    site: AMBULATORY,
     ageBand: adult(),
     anesthesia: ["Spinal", "Peripheral nerve block, single shot"],
   }));
   add(behind("pain-initial-evaluation"), () => ({
     procedure: "New pain clinic visit",
-    site: "Pain Center",
+    site: DEMO_SITE,
     ageBand: adult(),
     anesthesia: [],
     pain: true,

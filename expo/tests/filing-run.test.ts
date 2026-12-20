@@ -12,6 +12,7 @@ import {
   parseRun,
   runParams,
   runProgress,
+  runSummary,
   startAll,
   stepRun,
   stopNow,
@@ -398,4 +399,54 @@ test("S-067b: the filing screen ends an unhanded run with interruptRun and shows
   );
   assert.match(src, /useState\(\(\) => interruptedFor\(id\)\)/);
   assert.match(src, /covered\)\s*return;\s*clearInterrupted\(\);/);
+});
+
+test("U3.4: the Submit all report lists the filed cases, and where and why it stopped", () => {
+  // Still filing, or one by one: no summary.
+  assert.equal(runSummary(oneByOne), null);
+  assert.equal(runSummary(startAll(A, [A, B, C, D])), null);
+  // Finished: every case filed, in order, nothing stopped.
+  let r = stepRun(startAll(A, [A, B]), { type: "filed", caseId: A, ready: [B] });
+  r = stepRun(r.run, { type: "filed", caseId: B, ready: [] });
+  assert.deepEqual(r.effect, { type: "report", message: "Submit all finished: 2 of 2 filed." });
+  assert.deepEqual(runSummary(r.run), { filed: [A, B] });
+  // A list read that did not find the second case: one filed, stopped there, with the read's reason.
+  r = stepRun(startAll(A, [A, B, C, D]), { type: "filed", caseId: A, ready: [B, C, D] });
+  const notFiled = stepRun(r.run, { type: "notFiled", caseId: B, reason: "Gas did not find it on your list." });
+  assert.equal(
+    notFiled.effect.type === "report" ? notFiled.effect.message : "",
+    "Submit all stopped at G-AAAA3: Gas did not find it on your list. 1 of 4 filed.",
+  );
+  assert.deepEqual(runSummary(notFiled.run), {
+    filed: [A],
+    stoppedAt: B,
+    why: "Gas did not find it on your list.",
+  });
+  // Stopped by the resident after the first case: the next case is where it stopped.
+  const cancelled = stepRun(stepRun(startAll(A, [A, B, C]), { type: "cancel" }).run, {
+    type: "filed",
+    caseId: A,
+    ready: [B, C],
+  });
+  assert.deepEqual(runSummary(cancelled.run), { filed: [A], stoppedAt: B, why: "You stopped it." });
+  // The next case is no longer ready: the stop names it, and the why is the report's own words.
+  const gone = stepRun(startAll(A, [A, B, C]), { type: "filed", caseId: A, ready: [C] });
+  assert.deepEqual(runSummary(gone.run), {
+    filed: [A],
+    stoppedAt: B,
+    why: "G-AAAA3 is no longer ready to file.",
+  });
+  // The resident left the screen before the next case opened.
+  const away = stopNow(r.run, "you left the filing screen.");
+  assert.deepEqual(runSummary(away.run), { filed: [A], stoppedAt: B, why: "you left the filing screen." });
+});
+
+test("U3.4: the filing screen shows the summary under each report notice, as plain rows", () => {
+  const src = readFileSync(join(__dirname, "..", "app", "file", "[id].tsx"), "utf8").replace(/\s+/g, " ");
+  assert.equal(src.match(/\{report \? <RunSummaryRows run=\{filingRun\} \/> : null\}/g)?.length, 2);
+  assert.equal(src.match(/\{report && !opening \? <RunSummaryRows run=\{filingRun\} \/> : null\}/g)?.length, 1);
+  const rows = src.slice(src.indexOf("function RunSummaryRows("), src.indexOf("function SignalOnce("));
+  assert.match(rows, /const summary = runSummary\(run\);/);
+  assert.match(rows, /<RowGroup>/);
+  assert.doesNotMatch(rows, /<Notice|tone=/, "no new notice and no tint");
 });

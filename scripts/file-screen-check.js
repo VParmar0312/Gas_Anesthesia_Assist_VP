@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // S-058: a screen check for expo/app/file/[id].tsx, which had none (the filing logic is covered by the e2e suite on the
 // mock ACGME pages). The web export has no native web view, so this checks the paths a browser can reach: a case
-// logged from the Log tab opens its filing screen from "File now on ACGME", the screen says filing needs the iPhone
-// app and lists the case's own values to copy (site, attending, the case id), and an id that is not saved says so.
+// logged from the Log tab opens its filing screen from "File now on ACGME", titled with its procedure and no numeric
+// date (U3.4), the screen says filing needs the iPhone app and lists the case's own values to copy (site, attending, the
+// case id) as rows with a Copy button, and an id that is not saved says so.
 // Usage: node scripts/file-screen-check.js expo/dist (exits 1 on a failure). Synthetic site and attending only.
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
@@ -33,6 +34,9 @@ server.listen(0, async () => {
     await tap("Log"); await tap("Labor epidural");
     await page.getByLabel("Site (as on your ACGME list)", { exact: true }).first().fill("Main OR");
     await page.getByLabel("Attending (as on your ACGME list)", { exact: true }).first().fill("Attending A");
+    // U3.4: the case's private label (its procedure) is what the filing screen's title names.
+    await page.getByText(/Change details$/).filter({ visible: true }).first().click(); await page.waitForTimeout(400);
+    await page.getByLabel("Private label (never sent; no patient identifiers)", { exact: true }).first().fill("Labor epidural");
     await tap("Save case");
     const saved = (await text()).match(/Saved (G-[A-Z0-9]+)/);
     out.push(["a complete case is saved from the Log tab", !!saved]);
@@ -42,10 +46,19 @@ server.listen(0, async () => {
     await page.waitForTimeout(800);
     out.push(["File now on ACGME opens this case's filing screen", page.url().endsWith(`/file/${id}`)]);
     const screen = await text();
-    out.push(["the screen is titled File to ACGME", /File to ACGME/.test(screen)]);
+    // U3.4 (S-058): the title names the procedure, and neither the title nor the subtitle is a numeric date (rule 8).
+    out.push(["the screen is titled with the procedure (File: Labor epidural)", /File: Labor epidural/.test(screen)]);
+    const lineOf = async (re) => { const el = page.getByText(re).filter({ visible: true }).first(); return (await el.count()) ? el.innerText() : ""; };
+    const title = await lineOf(/^File: /);
+    const subtitle = id ? await lineOf(new RegExp(`^${id} · `)) : "";
+    out.push(["the title and the subtitle have no YYYY-MM-DD date", !!title && !!subtitle && !/\d{4}-\d{2}-\d{2}/.test(title + " " + subtitle)]);
     out.push(["it names the case", screen.includes(id)]);
     out.push(["without the iPhone app it says so", /Filing inside Gas needs the iPhone app/.test(screen)]);
     out.push(["it lists this case's values to copy", /Main OR/.test(screen) && /Attending A/.test(screen)]);
+    // U3.4: each value is a row whose Copy button reads "Copy" and is named for its value.
+    const copyButtons = page.getByRole("button", { name: /^Copy / }).filter({ visible: true });
+    const copyWords = await copyButtons.evaluateAll((els) => els.map((e) => e.innerText.trim()));
+    out.push(["the copy rows show a Copy button named for each value", copyWords.length >= 3 && copyWords.every((w) => w === "Copy") && (await page.getByRole("button", { name: "Copy Site", exact: true }).count()) === 1]);
     out.push(["no Submit control without the iPhone app (D-13)", await page.getByRole("button", { name: /^Submit/ }).filter({ visible: true }).count() === 0]);
 
     await go("/file/G-NOTSAVED");

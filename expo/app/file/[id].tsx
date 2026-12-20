@@ -12,14 +12,16 @@ import { useFilingReviews } from "../../features/filing/useFilingReviews";
  * ready cases in turn and stops at the first that needs the resident or does not read back (content/acgme/filingRun.ts).
  */
 import React, { useMemo, useRef, useState } from "react";
-import { AppState } from "react-native";
-import { useScreenCover } from "../../features/AppLock";
+import { Alert, AppState, Platform } from "react-native";
+import { lockedNow, useScreenCover } from "../../features/AppLock";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
   Button,
   Card,
   Notice,
+  Row,
+  RowGroup,
   Screen,
   Txt,
 } from "../../components/ui";
@@ -81,6 +83,7 @@ import {
   submitHold,
   runParams,
   runProgress,
+  runSummary,
   startAll,
   stepRun,
   stopNow,
@@ -96,6 +99,9 @@ import {
   stampScript,
 } from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
+import { fileDay, fileSubtitle, fileTitle } from "../../content/acgme/filingScreen";
+import { localDate } from "../../content/serviceDay";
+import { browserConfirm, confirmForget } from "../../features/filing/confirmForget";
 import { cardMatches } from "../../content/acgme/matchCard";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
@@ -237,6 +243,7 @@ function FilingSession({
     [],
   );
   const c = cases.find((x) => x.caseId === id);
+  const today = localDate();
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
   // Ends Submit all on this case with its count when no other signal would come (S-058 review).
   const halt = (signal: RunSignal) => {
@@ -278,6 +285,7 @@ function FilingSession({
       <Screen title="Review before filing" back>
         {stall("reconcile")}
         {report ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
+        {report ? <RunSummaryRows run={filingRun} /> : null}
         <Notice caution>
           Open To confirm in Log and check this case before filing.
         </Notice>
@@ -297,6 +305,7 @@ function FilingSession({
         <Screen title="Review before filing" back>
           {stall("preparation")}
           {report ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
+          {report ? <RunSummaryRows run={filingRun} /> : null}
           <Notice caution>
             Confirm the unanswered details in your preparation first.
           </Notice>
@@ -331,6 +340,23 @@ function FilingSession({
     } catch {
       setUnsaved(true);
     }
+  };
+  // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
+  const forgetPages = async () => {
+    const yes = await confirmForget({
+      os: Platform.OS,
+      alert: (title, message, buttons) => Alert.alert(title, message, buttons),
+      confirm: browserConfirm(),
+      locked: lockedNow,
+      onBackground: (cb) => {
+        const sub = AppState.addEventListener(
+          "change",
+          (s) => s === "background" && cb(),
+        );
+        return () => sub.remove();
+      },
+    });
+    if (yes) saveSite({});
   };
   const saveSite = (value: typeof learned) => {
     void acgmeSiteStore
@@ -576,20 +602,20 @@ function FilingSession({
       : null;
   const progress = runProgress(filingRun);
 
-  const copyList = (
+  const copyList = (intro: string) => (
     <CopyFields
       caseId={c.caseId}
       fields={fields}
       problems={[]}
-      intro={`Copy each value into ACGME's case entry form for ${c.caseId}.`}
+      intro={intro}
     />
   );
   const native = webViewAvailable() && hostMode.kind !== "off";
 
   return (
     <Screen
-      title="File to ACGME"
-      subtitle={`${c.caseId} · ${c.date} · ${uncertain ? "Check case list" : (STATUS[state.status] ?? state.status)}`}
+      title={fileTitle(c)}
+      subtitle={fileSubtitle(c, uncertain ? "Check case list" : (STATUS[state.status] ?? state.status), today)}
       back
     >
       {progress ? (
@@ -614,6 +640,7 @@ function FilingSession({
         />
       ) : null}
       {report && !opening ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
+      {report && !opening ? <RunSummaryRows run={filingRun} /> : null}
       {tapError && flow.step !== "filed" && <Notice error>{tapError}</Notice>}
       {siteError && (
         <Notice error>
@@ -642,22 +669,19 @@ function FilingSession({
         </Notice>
       )}
       {!native && flow.step === "open" ? (
-        <>
-          <Txt>
-            Filing inside Gas needs the iPhone app. Here, copy each value into
-            ACGME&apos;s form.
-          </Txt>
-          {copyList}
-        </>
+        copyList(
+          `Filing inside Gas needs the iPhone app. Here, copy each value into ACGME's case entry form for ${c.caseId}.`,
+        )
       ) : null}
 
       {native && flow.step === "open" && !site.entryPaths.length ? (
         <Card tone="blue">
           <Txt bold>First time: show Gas the case entry form</Txt>
+          <Txt size={15}>1. Sign in on ACGME&apos;s page below.</Txt>
+          <Txt size={15}>2. Open the form for adding a case.</Txt>
           <Txt size={15}>
-            Sign in on ACGME&apos;s page below and open the form for adding a
-            case. Then tap the button: Gas checks the form against its field map
-            (labels and options only) and remembers the page on this phone.
+            3. Tap the button. Gas checks the form&apos;s labels and options and
+            remembers the page on this phone.
           </Txt>
           <Button
             title="This is the case entry form"
@@ -730,14 +754,15 @@ function FilingSession({
           {uncertain && (
             <Txt>
               Gas saved your tap but has no reply from the page. Check for{" "}
-              {c.caseId} on {flow.caseDate} before entering it again. Gas will
-              not resend it.
+              {c.caseId} on {fileDay(flow.caseDate ?? c.date, today)} before
+              entering it again. Gas will not resend it.
             </Txt>
           )}
           {flow.caseDate && flow.caseDate !== c.date ? (
             <Txt>
-              Gas is checking the reviewed date ({flow.caseDate}). Your log now
-              shows {c.date}.
+              Gas is checking the reviewed date (
+              {fileDay(flow.caseDate, today)}). Your log now shows{" "}
+              {fileDay(c.date, today)}.
             </Txt>
           ) : null}
           <Txt size={15}>
@@ -822,18 +847,42 @@ function FilingSession({
             fallback={null}
           />
           {flow.step !== "submitted" && (
-            <Accordion title="Copy the values instead">{copyList}</Accordion>
+            <Accordion title="Copy the values instead">
+              {copyList(
+                `Copy each value into ACGME's case entry form for ${c.caseId}.`,
+              )}
+            </Accordion>
           )}
           {known.entryPath ? (
             <Button
               subtle
               title="Forget the ACGME pages Gas learned"
-              onPress={() => saveSite({})}
+              onPress={() => void forgetPages()}
             />
           ) : null}
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/**
+ * U3.4 (S-058): under the Submit all report, the cases it filed and, when it stopped, where and why
+ * (content/acgme/filingRun.ts runSummary). Plain rows: the report notice above carries the tone.
+ */
+function RunSummaryRows({ run }: { run: FilingRun }) {
+  const summary = runSummary(run);
+  if (!summary) return null;
+  return (
+    <RowGroup>
+      <Row
+        title={`Filed: ${summary.filed.length}`}
+        detail={summary.filed.length ? summary.filed.join(", ") : "None"}
+      />
+      {summary.stoppedAt ? (
+        <Row title={`Stopped at ${summary.stoppedAt}`} detail={summary.why} />
+      ) : null}
+    </RowGroup>
   );
 }
 

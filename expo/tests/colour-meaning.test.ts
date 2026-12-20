@@ -879,6 +879,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (U3.2 fix, S-082): Start a case's Paste text button under the note field (its label and clipboard symbol,
     // and the iPhone system paste button's foreground).
     "features/capture/CaptureSheet.tsx": 1,
+    // Control (U3.4, S-058): the filing copy list's borderless Copy text button on each value row (its word only; the
+    // value itself is plain text).
+    "features/filing/CopyFields.tsx": 1,
     // Control: the label overlay slider's track.
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).

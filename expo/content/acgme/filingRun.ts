@@ -155,6 +155,30 @@ export function stepRun(
 }
 
 /**
+ * U3.4 (S-058): what the Submit all report lists under its one line: the cases filed (read back on the list), and,
+ * when the run stopped, the case it stopped at and why, in the report's own words. Null while it is still filing, or
+ * for Submit one by one. Nothing here marks a case filed: `filed` is the batch's list, which only the filed signal
+ * (the saved status after read-back) adds to.
+ */
+export type RunSummary = { filed: string[]; stoppedAt?: string; why?: string };
+
+export function runSummary(run: FilingRun): RunSummary | null {
+  if (run.mode !== "all") return null;
+  const filed = [...run.batch.filed];
+  if (!run.stopped) return finished(run.batch) ? { filed } : null;
+  const at = current(run.batch);
+  const why = run.stopped
+    .replace(/^Submit all stopped(?: at G-[A-Z0-9]+| by you)?:\s*/, "")
+    .replace(/\s*\d+ of \d+ filed\.$/, "")
+    .trim();
+  return {
+    filed,
+    ...(at ? { stoppedAt: at } : {}),
+    why: why || "You stopped it.",
+  };
+}
+
+/**
  * "Stay on this case" while the next case is about to open: Submit all ends here, with the count. With `why`, the run
  * ends for that reason instead (the resident left the filing screen before the next case opened).
  */

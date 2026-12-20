@@ -1,0 +1,24 @@
+/**
+ * U3.4 (S-058): the filing screen's title and subtitle. The title names the case's procedure ("File: Tonsillectomy");
+ * the subtitle is the case label, its day as Today's title writes it (utils/dayTitle.ts, rule 8: no numeric date) and
+ * the filing status in words. Pure, so the test can check every line for a YYYY-MM-DD.
+ */
+import { dayTitle } from "../../utils/dayTitle";
+
+type Titled = { caseId: string; date: string; procedure?: string };
+
+/** "File: Tonsillectomy"; a case with no procedure keeps the screen's general title. */
+export function fileTitle(c: { procedure?: string }): string {
+  const procedure = c.procedure?.trim();
+  return procedure ? `File: ${procedure}` : "File to ACGME";
+}
+
+/** A case day as the filing screen writes it: "Sun 20 Dec", with the year when it is not this year's. */
+export function fileDay(day: string, today: string): string {
+  return dayTitle(day, day.slice(0, 4) !== today.slice(0, 4));
+}
+
+/** "G-ARAK5 · Sun 20 Dec · Ready to file". `status` is the status in words, as the screen shows it. */
+export function fileSubtitle(c: Titled, status: string, today: string): string {
+  return `${c.caseId} · ${fileDay(c.date, today)} · ${status}`;
+}
