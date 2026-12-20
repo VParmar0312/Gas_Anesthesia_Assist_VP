@@ -514,17 +514,18 @@ test("U2.2 fix: nothing rendered inside the Start a case sheet pushes or navigat
   // seem to do nothing. Every link on the page and its Suggestions page goes through useSheetExit.
   const capture = read("features", "capture", "CaptureSheet.tsx");
   assert.doesNotMatch(capture, /router\.(push|navigate)\(/);
-  // U2.2b: the board's own link stays a SheetLink; what More options discloses are SheetRows (rows in the set).
+  // U2.2b: what More options discloses are SheetRows (rows in the set). U3.2 fix: the board's own Manage board link
+  // is a SheetRow too, the first row of that set on a board (no outlined SheetLink button left on the page).
   assert.match(capture, /<SheetRow\s+title="Detailed plan review"\s+href="\/paste-plan\?fields=1"\s*\/>/);
-  assert.equal(
-    (capture.match(/<SheetLink title="Manage board" href="\/board\?manage=1" \/>/g) ?? [])
-      .length,
-    1,
-  );
+  assert.equal((capture.match(/<SheetLink\b/g) ?? []).length, 0);
   assert.equal(
     (capture.match(/<SheetRow title="Manage board" href="\/board\?manage=1" \/>/g) ?? [])
       .length,
-    1,
+    2,
+  );
+  assert.match(
+    capture,
+    /<RowGroup>\s*\{isBoard \? \(\s*<SheetRow title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}/,
   );
   // Both kinds leave through useSheetExit, never a push of their own.
   const sheet = read("features", "CaseEditorSheet.tsx");

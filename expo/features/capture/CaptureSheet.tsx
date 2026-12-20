@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SAMPLE_NOTE, isSampleBuild } from "../../content/welcomeDemo";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
-import { CaseEditorSheet, SheetLink, SheetRow } from "../../features/CaseEditorSheet";
+import { CaseEditorSheet, SheetRow } from "../../features/CaseEditorSheet";
 import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
 import {
   AsyncButton,
@@ -57,10 +57,11 @@ import { useServiceDay } from "../../services/useServiceDay";
 import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
-import { Platform, Text, View } from "react-native";
-import { textRoles } from "../../constants/theme";
+import { Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { roleProps } from "../../components/ui/Txt";
-import { useTheme } from "../../components/ui/theme";
+import { useGlove, useTheme } from "../../components/ui/theme";
+import { SystemSymbol } from "../../components/ui/Symbol";
 import { NATIVE_SHEET, nativeSheetOn } from "../../content/shell";
 import {
   draftToHold,
@@ -92,6 +93,66 @@ import {
 } from "./boardStaff";
 import { DICTATION_ENABLED } from "../../content/dictation";
 import { whenTitle } from "../../utils/dayTitle";
+import { captureWhen, otherDays } from "../../content/captureWhen";
+import { pasteButtonBox } from "../../utils/pasteButton";
+
+/**
+ * U3.2 fix (S-082): Paste is the note field's accessory, not a chip: a borderless text button in the accent colour,
+ * right under the box, with the clipboard SF Symbol on the iPhone and plain text on the web. Only the day choices keep
+ * the chip outline. It keeps a target of at least 44 x 44 pt (the glove target's height in glove mode), is a button to
+ * VoiceOver and the web (role button, named by its word), and keeps AsyncButton's error path: a failed read is felt and
+ * shown in a notice above the field's accessory row (onError). `color` is the sheet's accent.
+ */
+function PasteText({
+  title,
+  color,
+  disabled,
+  action,
+  onError,
+}: {
+  title: string;
+  color: string;
+  disabled: boolean;
+  action: () => Promise<void>;
+  onError: (message: string) => void;
+}) {
+  const glove = useGlove();
+  const [busy, setBusy] = useState(false);
+  const off = disabled || busy;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: off }}
+      aria-disabled={off}
+      disabled={off}
+      onPress={() => {
+        setBusy(true);
+        onError("");
+        action()
+          .catch((e) => {
+            feel("saveFailed");
+            onError(e instanceof Error ? e.message : "Action failed");
+          })
+          .finally(() => setBusy(false));
+      }}
+      style={({ pressed }) => ({
+        minHeight: glove ? metrics.gloveTarget : 44,
+        minWidth: 44,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        opacity: off ? 0.5 : pressed ? 0.6 : 1,
+      })}
+    >
+      {Platform.OS === "ios" ? (
+        <SystemSymbol name="doc.on.clipboard" size={17} color={color} fallback={<></>} />
+      ) : null}
+      <Text style={{ color, fontSize: typeScale.callout.size, fontWeight: "600" }}>{title}</Text>
+    </Pressable>
+  );
+}
 
 const setupName = (s: string) =>
   (caseSetups.find((x) => x.id === s)?.title ?? s).replace(/: case setup$/, "");
@@ -145,7 +206,20 @@ export default function CaptureSheet() {
   const [text, setText] = useState(
     held?.text ?? (sample === "1" ? SAMPLE_NOTE : ""),
   );
-  const { today, date, choice, retain } = useServiceDay(held?.date);
+  const { today, date, retain, pick } = useServiceDay(held?.date);
+  // U3.2 (S-082): Today, Yesterday, and a third chip (Tomorrow, the kept day, or "Other day") that opens Tomorrow and
+  // the 7 days before yesterday in place. The day chosen is the case's day (startFromText, plannedForLog).
+  const [otherOpen, setOtherOpen] = useState(false);
+  const choice = captureWhen(today, date, pick, () => setOtherOpen(!otherOpen), otherOpen);
+  const other = otherDays(today, date, pick, () => setOtherOpen(false));
+  const [starters, setStarters] = useState(false);
+  const [pasteError, setPasteError] = useState("");
+  const glove = useGlove();
+  const { width: windowWidth, fontScale } = useWindowDimensions();
+  // U3.2 fix: the iPhone paste button's box grows with the text size and never cuts its word (utils/pasteButton.ts).
+  const pasteBox = pasteButtonBox(fontScale, glove ? metrics.gloveTarget : 44, windowWidth - 2 * space.lg);
+  // U3.2 fix (D-60): the accent marks one control here, the field's Paste text button (both platforms' drawings).
+  const pasteInk = theme.accent;
 
   const d = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
   // All entry paths share this guard. A second tap can precede even the
@@ -196,6 +270,15 @@ export default function CaptureSheet() {
     setAttending("");
     setSkip([]);
     setRowStaff([]);
+  };
+  // U3.2 (S-082): both Paste controls (iOS's system paste button and the drawn one) end here. The text goes through
+  // change(), the setter typing uses, so readCapture de-identifies it before capture() keeps or sends anything (D-07),
+  // and a second entry path (a typed key, a save already running) wins over a late clipboard read.
+  // U3.2 fix: Paste fills an empty note only. It never replaces typed text, whatever reaches it (a tap, VoiceOver,
+  // Switch Control, Full Keyboard Access): with text in the field it refuses here, and the system paste control is
+  // not drawn at all (the disabled drawn button stands in, so VoiceOver reads it as dimmed).
+  const paste = (clip: string, before = revision.current) => {
+    if (clip && !text && revision.current === before && !starting.current) change(clip);
   };
   const taken = () =>
     new Set([
@@ -526,63 +609,65 @@ export default function CaptureSheet() {
         label="Note or board"
         multiline
         autoFocus
+        placeholder="Try “lap chole”."
         value={text}
         onChange={change}
       />
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <AsyncButton
-          subtle
-          title="Paste"
-          disabled={!!text}
-          action={async () => {
-            const before = revision.current;
-            const clip = await Clipboard.getStringAsync().catch(() => "");
-            if (!clip) throw Error("Paste directly into the field.");
-            if (revision.current === before && !starting.current) change(clip);
-          }}
-        />
-        {into ? dictate : null}
+      {/* U3.2 (S-082): the field's accessory row, under the box and above the day: Paste (iOS's system paste button
+          where it exists and the field is empty, which pastes without the clipboard prompt; the borderless text
+          button elsewhere, dimmed and disabled once there is text) and the identifier-check caption. Both Paste
+          controls end in paste(). U3.2 fix: the example ("Try lap chole") is the box's placeholder, not a line here. */}
+      {pasteError ? (
+        <Notice error appear>
+          {pasteError}
+        </Notice>
+      ) : null}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          flexWrap: "wrap",
+          columnGap: 16,
+        }}
+      >
+        {Platform.OS === "ios" && Clipboard.isPasteButtonAvailable && !text ? (
+          <Clipboard.ClipboardPasteButton
+            acceptedContentTypes={["plain-text"]}
+            cornerStyle="capsule"
+            displayMode={pasteBox.displayMode}
+            // Borderless: the sheet's own ground behind accent text, so it reads as the field's text button.
+            backgroundColor={theme.bg}
+            foregroundColor={pasteInk}
+            style={{ width: pasteBox.width, height: pasteBox.height }}
+            onPress={(data) => {
+              if (data.type === "text") paste(data.text);
+            }}
+          />
+        ) : (
+          <PasteText
+            title="Paste"
+            color={pasteInk}
+            disabled={!!text}
+            action={async () => {
+              const before = revision.current;
+              const clip = await Clipboard.getStringAsync().catch(() => "");
+              if (!clip) throw Error("Paste directly into the field.");
+              paste(clip, before);
+            }}
+            onError={setPasteError}
+          />
+        )}
+        <Txt muted size={13}>
+          {shown && text.trim() && !shown.removed.length
+            ? "No identifiers found"
+            : "On-device identifier check"}
+        </Txt>
       </View>
       {dictation ? <Txt>Keyboard dictation</Txt> : null}
-      <Txt muted size={13}>
-        {shown && text.trim() && !shown.removed.length
-          ? "No identifiers found"
-          : "On-device identifier check"}
-      </Txt>
-      {isBoard ? (
-        // U2.2 fix: the links open through the sheet (SheetLink): on the native sheet, on the way out of it.
-        <SheetLink title="Manage board" href="/board?manage=1" />
-      ) : null}
-      {/* U2.2b: Suggestions (a row that names the setting and its state) and More options (a disclosure row) share one
-          set, and what More options discloses opens in the same set, right under it, as rows that leave through the
-          sheet (SheetRow). A board keeps its Manage board link above; adding to a case shows Suggestions only. */}
-      {!isBoard || !into ? (
-        <RowGroup>
-          {!isBoard ? (
-            <Row
-              title="Suggestions"
-              value={featureAllowed ? "Allowed" : "Off"}
-              onPress={() => setConsent(true)}
-            />
-          ) : null}
-          {!into ? (
-            <Row
-              title="More options"
-              expanded={options}
-              onPress={() => setOptions(!options)}
-            />
-          ) : null}
-          {!into && options ? (
-            <SheetRow title="Detailed plan review" href="/paste-plan?fields=1" />
-          ) : null}
-          {!into && options && !isBoard ? (
-            <SheetRow title="Manage board" href="/board?manage=1" />
-          ) : null}
-        </RowGroup>
-      ) : null}
-      {!into && options ? dictate : null}
       {!into ? <Choice label="When" {...choice} display={whenTitle} /> : null}
-
+      {!into && otherOpen ? (
+        <Choice label="Day" {...other} display={whenTitle} />
+      ) : null}
       {shown && text.trim() && !into && !dictation ? (
         <Choice
           label="Read as"
@@ -596,6 +681,22 @@ export default function CaptureSheet() {
             setKind(v as CaptureKind);
           }}
         />
+      ) : null}
+      {/* U3.2 (S-082): Suggestions, a neutral chip whose spoken name carries its state, sits under the day. It shows
+          once there is text to suggest from (always when adding to a case), so the empty sheet stays within its
+          9-control budget at 375x667 (scripts/surface-budget.js, D-61). */}
+      {into || (!isBoard && text.trim()) ? (
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          {!isBoard && (into || text.trim()) ? (
+            <Button
+              title="Suggestions"
+              label={`Suggestions: ${featureAllowed ? "Allowed" : "Off"}`}
+              subtle
+              onPress={() => setConsent(true)}
+            />
+          ) : null}
+          {into ? dictate : null}
+        </View>
       ) : null}
       {shown?.chart?.sections.map((s) => (
         <Txt key={s.key}>
@@ -675,16 +776,45 @@ export default function CaptureSheet() {
           keepChosen
         />
       ) : null}
-      {text.trim() ? (
-        sheet ? null : (
-          primary
-        )
-      ) : (
-        <Txt muted size={15}>
-          Try “lap chole”.
-        </Txt>
-      )}
+      {text.trim() && !sheet ? primary : null}
+      {/* U2.2b: More options is a disclosure row, and what it discloses opens in the same set, right under it, as
+          rows that leave through the sheet (SheetRow). U3.2 (S-082): the set sits under the chips and the save
+          buttons; Suggestions moved to the chip row; the start-from sets fold under a Starters row disclosed here,
+          shaped like More options. U3.2 fix: a board keeps the set too (Detailed plan review, Starters) once the
+          board has text, and an open set never disappears when the read turns the text into a board. On a board the
+          set opens with the board's own Manage board row (a row with a chevron, like More options, not an outlined
+          button), so the set does not repeat it below. Only the empty board sheet leaves More options out: with the
+          three-chip day row it has room for 9 controls at 375x667 (scripts/surface-budget.js, D-61), and the ninth
+          is Manage board. */}
       {!into ? (
+        <RowGroup>
+          {isBoard ? (
+            <SheetRow title="Manage board" href="/board?manage=1" />
+          ) : null}
+          {!isBoard || !!text.trim() || options ? (
+            <Row
+              title="More options"
+              expanded={options}
+              onPress={() => setOptions(!options)}
+            />
+          ) : null}
+          {options ? (
+            <SheetRow title="Detailed plan review" href="/paste-plan?fields=1" />
+          ) : null}
+          {options && !isBoard ? (
+            <SheetRow title="Manage board" href="/board?manage=1" />
+          ) : null}
+          {options ? (
+            <Row
+              title="Starters"
+              expanded={starters}
+              onPress={() => setStarters(!starters)}
+            />
+          ) : null}
+        </RowGroup>
+      ) : null}
+      {!into && options ? dictate : null}
+      {!into && options && starters ? (
         <>
           <Heading>Or start from</Heading>
           {lists.length ? (

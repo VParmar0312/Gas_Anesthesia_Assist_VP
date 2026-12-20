@@ -77,6 +77,9 @@ async function start(browser) {
 
   await go("/case/new");
   await field.fill("Lap chole");
+  // U3.2 (S-082): the start-from sets fold under a Starters row inside More options; open both to reach the template.
+  await tap("More options");
+  await tap("Starters");
   // U2.2b: the template row's name is its visible title then detail (no separate label, WCAG 2.5.3).
   const template = page.getByRole("button", { name: /^Labor epidural Vaginal delivery ·/ });
   await template.waitFor();

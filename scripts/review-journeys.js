@@ -76,7 +76,10 @@ const JOURNEYS = {
     ["go", "/today"],
     ["tap", "Paste or type a case"],
     ["type", "Note or board", "Lap chole"],
+    // U3.2 (S-082): the third day chip ("When: Tomorrow" on a fresh sheet) opens the other days; Tomorrow is chosen
+    // there, one tap more than the old two-chip row.
     ["tap", "When: Tomorrow"],
+    ["tap", "Day: Tomorrow"],
     ["tap", "Start the case"],
     ["url", /case\/case-/],
     ["mark", "case page open"],

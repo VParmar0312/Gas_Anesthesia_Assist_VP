@@ -13,6 +13,7 @@ export function Choice({
   value,
   onChange,
   display = (option: string) => option,
+  expanded,
 }: {
   label: string;
   options: readonly string[];
@@ -20,6 +21,11 @@ export function Choice({
   onChange: (v: string) => void;
   /** Y-08: how an option reads on screen; the stored value stays as it is. */
   display?: (option: string) => string;
+  /**
+   * U3.2 fix (S-082, B-10): for an option that opens more choices instead of being one (Start a case's third day
+   * chip), whether what it opens is open, so VoiceOver says "expanded" or "collapsed"; undefined for every other one.
+   */
+  expanded?: (option: string) => boolean | undefined;
 }) {
   return (
     <View style={{ gap: 8 }}>
@@ -32,6 +38,7 @@ export function Choice({
             label={`${label}: ${display(option)}`}
             subtle
             selected={value === option}
+            expanded={expanded?.(option)}
             onPress={() => onChange(option)}
           />
         ))}

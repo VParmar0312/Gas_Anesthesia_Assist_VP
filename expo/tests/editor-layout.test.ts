@@ -130,10 +130,15 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
   );
   // On the native sheet the save buttons move to the pinned footer; the web keeps them in the body, as before.
   assert.match(src, /actions=\{sheet \? primary : undefined\}/);
+  // U3.2 fix (S-082): the body keeps the save buttons on the web once there is text, never on the native sheet; the
+  // empty sheet's example is the note field's placeholder (shown only while the box is empty), not a line of its own.
+  assert.match(src, /\{text\.trim\(\) && !sheet \? primary : null\}/);
   assert.match(
     src,
-    /\{text\.trim\(\) \? \(\s*sheet \? null : \(\s*primary\s*\)\s*\) : \(\s*<Txt muted size=\{15\}>\s*Try “lap chole”\./,
+    /<Field\s+label="Note or board"\s+multiline\s+autoFocus\s+placeholder="Try “lap chole”\."\s+value=\{text\}\s+onChange=\{change\}\s*\/>/,
   );
+  assert.equal((src.match(/Try “lap chole”\./g) ?? []).length, 1);
+  assert.doesNotMatch(src, /<Txt[^>]*>\s*Try “lap chole”/);
 });
 
 test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chip is the bar's only filled control", () => {
@@ -164,7 +169,7 @@ test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chi
   );
 });
 
-test("U2.2 fix: Start a case shows one filled action; the start-from rows and Suggestions are list rows", () => {
+test("U2.2 fix: Start a case shows one filled action; the start-from rows are list rows, Suggestions a neutral chip (U3.2)", () => {
   const src = read("features", "capture", "CaptureSheet.tsx");
   const from = src.slice(src.indexOf("<Heading>Or start from</Heading>"));
   assert.ok(from.length > 100, "the Or start from section exists");
@@ -188,11 +193,13 @@ test("U2.2 fix: Start a case shows one filled action; the start-from rows and Su
   // that joins them differently from the screen. scripts/editor-audit.js finds the row by that name.
   assert.match(from, /<Row\s+key=\{t\.id\}\s+icon="plan"\s+title=\{t\.title\}\s+detail=\{t\.detail\}/);
   assert.doesNotMatch(from, /label=\{`\$\{t\.title\} · \$\{t\.detail\}`\}/);
-  // Suggestions names the setting and its state; the tap opens the Suggestions page.
+  // Suggestions names the setting and its state; the tap opens the Suggestions page. U3.2 (S-082): a neutral chip in
+  // the chip row (subtle, never selected or danger, D-60) whose spoken name carries the state; no longer a list row.
   assert.match(
     src,
-    /<Row\s+title="Suggestions"\s+value=\{featureAllowed \? "Allowed" : "Off"\}\s+onPress=\{\(\) => setConsent\(true\)\}/,
+    /<Button\s+title="Suggestions"\s+label=\{`Suggestions: \$\{featureAllowed \? "Allowed" : "Off"\}`\}\s+subtle\s+onPress=\{\(\) => setConsent\(true\)\}\s*\/>/,
   );
+  assert.doesNotMatch(src, /<Row\s+title="Suggestions"/);
   assert.doesNotMatch(src, /Suggestions off|Suggestions allowed/);
 });
 
@@ -327,13 +334,20 @@ test("U2.2b: 'Or start from' is the one heading; each set under it has a smaller
   assert.equal((from.match(/<Heading>/g) ?? []).length, 1);
 });
 
-test("U2.2b: More options is a disclosure row in the Suggestions set; Just log it is the only secondary action", () => {
+test("U2.2b: More options is a disclosure row in its own set; Just log it is the only secondary action (U3.2)", () => {
   const src = read("features", "capture", "CaptureSheet.tsx");
-  // One set: Suggestions (not on a board), More options (not when adding to a case).
+  // U3.2 (S-082): the set holds More options (not when adding to a case) and what it discloses, Starters last;
+  // Suggestions moved to the chip row (not on a board; once there is text, or always when adding to a case), which
+  // comes before the set. U3.2 fix: a board keeps the set once it has text, and an open set stays whatever the read
+  // turns the text into; only the empty board sheet (9 controls at 375x667, D-61) leaves More options out. On a board
+  // the set opens with the board's own Manage board row (a row, not an outlined button), and does not repeat it below.
   assert.match(
     src,
-    /<RowGroup>\s*\{!isBoard \? \(\s*<Row\s+title="Suggestions"[\s\S]{0,200}?\) : null\}\s*\{!into \? \(\s*<Row\s+title="More options"\s+expanded=\{options\}\s+onPress=\{\(\) => setOptions\(!options\)\}\s*\/>\s*\) : null\}\s*\{!into && options \? \(\s*<SheetRow title="Detailed plan review" href="\/paste-plan\?fields=1" \/>\s*\) : null\}\s*\{!into && options && !isBoard \? \(\s*<SheetRow title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}\s*<\/RowGroup>/,
+    /\{!into \? \(\s*<RowGroup>\s*\{isBoard \? \(\s*<SheetRow title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}\s*\{!isBoard \|\| !!text\.trim\(\) \|\| options \? \(\s*<Row\s+title="More options"\s+expanded=\{options\}\s+onPress=\{\(\) => setOptions\(!options\)\}\s*\/>\s*\) : null\}\s*\{options \? \(\s*<SheetRow title="Detailed plan review" href="\/paste-plan\?fields=1" \/>\s*\) : null\}\s*\{options && !isBoard \? \(\s*<SheetRow title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}\s*\{options \? \(\s*<Row\s+title="Starters"\s+expanded=\{starters\}\s+onPress=\{\(\) => setStarters\(!starters\)\}\s*\/>\s*\) : null\}\s*<\/RowGroup>\s*\) : null\}/,
   );
+  assert.match(src, /\{!isBoard && \(into \|\| text\.trim\(\)\) \? \(\s*<Button\s+title="Suggestions"[\s\S]{0,200}?\/>\s*\) : null\}/);
+  const chip = src.search(/<Button\s+title="Suggestions"/);
+  assert.ok(chip > 0 && chip < src.indexOf('title="More options"'));
   // The old outlined button is gone; the row keeps the visible title, its spoken name (scripts tap it by that name).
   assert.doesNotMatch(src, /<Button\s+subtle\s+title="More options"/);
   assert.equal((src.match(/title="More options"/g) ?? []).length, 1);
@@ -349,8 +363,10 @@ test("U2.2b: More options is a disclosure row in the Suggestions set; Just log i
     sheet,
     /export function SheetRow\(\{ href, title \}: \{ href: Href; title: string \}\) \{\s*const exit = useSheetExit\(\);\s*return <Row title=\{title\} onPress=\{\(\) => exit\(href\)\} \/>;\s*\}/,
   );
-  // A board keeps its Manage board link above the set.
-  assert.match(src, /\{isBoard \? \([\s\S]{0,160}?<SheetLink title="Manage board" href="\/board\?manage=1" \/>\s*\) : null\}/);
+  // U3.2 fix: a board's Manage board is a row in that set (SheetRow, chevron, fill and no border), never an outlined
+  // button (SheetLink draws a subtle Button) sitting apart from the set.
+  assert.doesNotMatch(src, /<SheetLink\b/);
+  assert.equal((src.match(/<SheetRow title="Manage board" href="\/board\?manage=1" \/>/g) ?? []).length, 2);
   // Row reports the disclosure: chevron down or up, and its expanded state (components/ui/Row.tsx).
   const row = read("components", "ui", "Row.tsx");
   assert.match(row, /expanded === undefined \? "chevron-right" : expanded \? "chevron-up" : "chevron-down"/);

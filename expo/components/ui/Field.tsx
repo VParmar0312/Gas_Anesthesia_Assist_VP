@@ -14,6 +14,7 @@ export function Field({
   autoFocus = false,
   onBlur,
   onSubmit,
+  placeholder,
 }: {
   label: string;
   value: string;
@@ -25,6 +26,8 @@ export function Field({
   /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
   onBlur?: () => void;
   onSubmit?: () => void;
+  /** U3.2 fix (S-082): an example shown in the empty box (muted), in place of a hint line under it. Never the label. */
+  placeholder?: string;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -51,6 +54,7 @@ export function Field({
         autoCorrect={false}
         autoFocus={autoFocus}
         multiline={multiline}
+        placeholder={placeholder}
         style={[
           s.input,
           {

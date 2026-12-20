@@ -706,7 +706,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/SiriInbox.tsx": 1,
       "features/StoreHealth.tsx": 2,
       "features/ToolPanel.tsx": 1,
-      "features/capture/CaptureSheet.tsx": 2,
+      // U3.2 fix (S-082): the third is the field's Paste text button's failed read ("Paste directly into the field."),
+      // which AsyncButton drew from the kit before Paste became a borderless text button.
+      "features/capture/CaptureSheet.tsx": 3,
       "features/case/AddToCase.tsx": 1,
       "features/case/AskChoice.tsx": 1,
       "features/case/CaseNotes.tsx": 2,
@@ -874,6 +876,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "features/EntryNote.tsx": 1,
     // Control: the sheet's close link ("Close" or "Keep editing").
     "features/CaseEditorSheet.tsx": 1,
+    // Control (U3.2 fix, S-082): Start a case's Paste text button under the note field (its label and clipboard symbol,
+    // and the iPhone system paste button's foreground).
+    "features/capture/CaptureSheet.tsx": 1,
     // Control: the label overlay slider's track.
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).

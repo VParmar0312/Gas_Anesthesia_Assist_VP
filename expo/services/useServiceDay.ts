@@ -52,6 +52,8 @@ export function useServiceDay(initial?: string) {
     if (!pinned) setPinned(date);
   };
   const reset = () => setPinned(undefined);
+  /** U3.2 (S-082): keep any day (Start a case's Yesterday and its other days); `choice` below stays Today or Tomorrow. */
+  const pick = (day: string) => setPinned(day);
   const choice = {
     value: when,
     options:
@@ -61,5 +63,5 @@ export function useServiceDay(initial?: string) {
         name === "Today" ? today : name === "Tomorrow" ? tomorrow : date,
       ),
   };
-  return { today, date, choice, retain, reset };
+  return { today, date, choice, retain, reset, pick };
 }

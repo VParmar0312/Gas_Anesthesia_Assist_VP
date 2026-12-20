@@ -127,12 +127,12 @@ set by an attending; (c) no large number on drug-8 and drug-11 until an attendin
 **GAS2-S3-1: Start a case within its 9-control first screen (U3.2, S-082; D-61).** Where: Start a case (Today → Paste or
 type a case), on the small iPhone. The program asked for Yesterday and date chips, one chip row for When, Read as and
 Suggestions, and Starters behind one row; all of it on the first screen measured 11 controls against the enforced 9.
-As built in the U3.2 patch (not applied on main yet; S-082): the Suggestions chip shows only once you have typed something (always when adding to a case); Starters sits
-inside More options; More options is hidden on a board. In that patch every capture screen measures 9 controls. Choices: (a) as
+As built (U3.2, S-082): the Suggestions chip shows only once you have typed something (always when adding to a case); Starters sits
+inside More options; More options is hidden on a board. Every capture screen measures 9 controls. Choices: (a) as
 built; (b) Suggestions always visible, moved into More options; (c) Yesterday moves into the opened day row (two day
 chips plus Other day). Default (a). The day Start a case picks first stays Tomorrow, as before. Also on the board sheet with nothing typed yet:
 More options (Detailed plan review, Starters) shows only once text is typed, because Manage board takes the ninth
-control. Choices: (a) as in the patch; (b) drop one day chip on the board sheet so More options fits; (c) move Manage board
+control. Choices: (a) as built; (b) drop one day chip on the board sheet so More options fits; (c) move Manage board
 into More options. Default (a).
 
 **GAS2-S3-2: filing a case dated after today (S-163).** Where: Quick Log's File now on ACGME, Ready to file and Submit

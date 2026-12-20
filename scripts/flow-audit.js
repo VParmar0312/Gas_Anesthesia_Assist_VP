@@ -270,7 +270,10 @@ const server = http
     // 4. Preparation page for the next case, from Today (a case started for tomorrow first, not counted).
     await go("/case/new");
     await page.getByLabel("Note or board").or(page.getByPlaceholder("Note or board")).first().fill("Laparoscopic cholecystectomy");
-    await page.getByRole("button", { name: "When: Tomorrow" }).click();
+    // U3.2 (S-082): the third day chip ("When: Tomorrow" on a fresh sheet) opens the other days; Tomorrow is chosen
+    // there (2 setup taps, was 1; setup is not counted against the flow's budget).
+    await page.getByRole("button", { name: "When: Tomorrow", exact: true }).click();
+    await page.getByRole("button", { name: "Day: Tomorrow", exact: true }).click();
     await page.getByRole("button", { name: "Start the case" }).click();
     await page.waitForURL(/\/case\/[^n]/, { timeout: 8000 }).catch(() => {});
     await go("/today");

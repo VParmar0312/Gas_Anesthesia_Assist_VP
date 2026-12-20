@@ -16,9 +16,11 @@ export function dayTitle(day: string, withYear = false): string {
 /**
  * S-157 (5): a Start a case "When" option as it reads on screen. "Today" and "Tomorrow" stay words; a kept day
  * (useServiceDay's pinned YYYY-MM-DD) reads as Today's title writes it ("Thu 17 Dec"), not as the raw date.
+ * U3.2 (S-082): "Yesterday" and "Other day" (content/captureWhen.ts) stay words too.
  */
+const WHEN_WORDS = new Set(["Today", "Tomorrow", "Yesterday", "Other day"]);
 export function whenTitle(option: string): string {
-  return option === "Today" || option === "Tomorrow" ? option : dayTitle(option);
+  return WHEN_WORDS.has(option) ? option : dayTitle(option);
 }
 
 /**

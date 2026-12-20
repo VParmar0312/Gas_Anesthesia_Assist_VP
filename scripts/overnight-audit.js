@@ -49,11 +49,16 @@ async function replay(browser) {
   await page.getByRole("button", { name: "When: Today", exact: true }).click();
   await after();
   await field.fill("TKA");
+  // U3.2 (S-082): after midnight the day picked before it is yesterday, and its chip says so. It must still be the
+  // selected chip (pressed), or the pick did not survive midnight; the third chip then opens the other days.
   await page
-    .getByRole("button", { name: "When: Thu 31 Dec", exact: true })
+    .getByRole("button", { name: "When: Yesterday", exact: true, pressed: true })
     .waitFor();
   await page
-    .getByRole("button", { name: "When: Tomorrow", exact: true })
+    .getByRole("button", { name: "When: Other day", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Day: Tomorrow", exact: true })
     .click();
   await tap("Start the case");
   await page.waitForURL(/case\/case-/);
