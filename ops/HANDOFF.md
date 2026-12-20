@@ -19,6 +19,31 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 3 (Claude Opus on the Mac; first sitting 19 Dec 2026 about 16:45 to 20:30 UTC, stopped on the
+owner's word while offline; second sitting 20 Dec 2026 02:44 to about 08:00 UTC; D-113: the owner's go, every pause
+default holds).** Branch `claude/ultracode-s3`, main fast-forwarded at each gated boundary (D-33). Applied, each after a
+fresh adversarial review, a round gate and a simulator check: round 0, the leftovers of sessions 1 and 2: S-145 (9f1cc91:
+Today's and OR's Crisis chip first from AX1, default (a) of GAS2-S2-13; SE largest text dark shows it on the first
+screen), S-159 with S-158 and S-132 (968f7ab: a held draft lapses after 30 minutes or a day change; content/sheetOpener.ts
+dismisses the native sheet before a root-level push; a warm link opened the page on top and kept the draft on the Pro),
+S-160 (db99397: no empty glass button in a header); round 1: U3.1 mock ACGME host (1b6852a, threat-model row T21 and an
+ADR-001 line first in 6a987ee; About reads "ACGME host: mock http://127.0.0.1:8137"; the mock sign-in, fill and
+read-back ran inside the simulator web view and refused to submit on two mismatched fields). **Not applied:** U3.3
+(S-005, S-102): two rebuilds, the second's fresh review failed on a fold draft lost when FinishCase's ActionList remounts
+on a status change, with four critic items left (both lists in `scratch/ultracode/s3/args/u3-3-fix2.json`, patches
+`u3-3.patch` and `u3-3-sheetbar.patch`); U3.2 (S-082): three passes; the critic passed, the last review asks one fix (overnight-audit's step must wait for the Yesterday chip pressed), patch `scratch/ultracode/s3/patch/u3-2-final.patch` (its overnight-audit hunk conflicts with main's fix; take main's and add the pressed wait). Also on main: overnight-audit's stale step fixed (S-157 item 5 had changed the label). Tests 1,913 -> 1,939.
+New rows S-161 to S-166 (the Pro Max native matrix was not compared: the passcode sheet covered every shot; enrol Face ID through the Simulator Features menu first, S-166), owner items GAS2-S3-1 (Start a case within 9 controls) and GAS2-S3-2 (filing a case dated after
+today), phone item 404. END logs `scratch/ultracode/s3/end`; native matrix `scratch/ultracode/s3/native/end`.
+
+**Lessons (UltraCode session 3).** (1) Session 2's lesson (1) bit again: S-157 item 5 changed a chip label and
+overnight-audit (outside the round gate) failed from 968f7ab until the END checks; add overnight-audit to the round gate
+for any unit that touches dates or Start a case. (2) A builder that writes build advice into `questions` skips the
+critic and reviewer: the brief now says notes go in checks, and `scratch/ultracode/logs/gas-review-s3.js` runs the
+critic and reviewer on a patch already built. (3) Long rebuilds (one to four hours each) do not fit a sitting's last
+two hours; stop applying at about four hours and use the rest for the END checks. (4) A pushed notification shows no
+banner on the simulator while Gas is in front; check the notification path through a warm link and keep the tap on the
+phone list. (5) Demo scene names must exist on the mock form, or the simulator filing stops at read-back (correctly).
+
 **UltraCode session 2, fourth sitting (Claude Opus on the Mac, 18 Dec 2026 about 23:30 UTC to 19 Dec 2026, the owner's
 order: S-138, S-077 with S-133, S-080, then the checkpoint package and the pause).** Applied, each after a design
 critic and fresh adversarial reviews: S-138 (7ff7ecd, 2f0d98c: the native sheet's bar text capped, the note kept above
@@ -433,7 +458,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-19 UTC, UltraCode session 2 at the pause)
+## 3. Starting checks (expected 2026-12-20 UTC, UltraCode session 3 end)
 
 **Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
 `npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
@@ -445,7 +470,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1913/1913 tests (UltraCode session 2 at the pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1939/1939 tests (UltraCode session 3 end; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -467,7 +492,8 @@ npm run eval:first-detail      # E-33h, W-03c/d/f: board rules 15/21 normal line
 npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words (the test fails on any); grade level quick 10.7, glance 7.7 (run 127). S-008 tiers (run 139): 566 of 663 pages over a budget; tier 1 456, tier 2 1,953 of 2,541 sections, tier 3 1 of 2,982; Quick on open 11,588 words (20,807 with every section open)
 # Y-05 lines (repo root, after export; slow, about 10 min, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json <file>> <out.json>  # run 145 after Y-05a unit 1: 664 pages, 13,569 of 13,577 measured; over three lines: checklist 1,841 of 11,499 (was 2,440), Quick 525 of 1,130. Run 139 (S-032, closed sections opened first): 663 pages, 13,532 of 13,540 measured, 5,474 over two lines; the 8 not found are named and expected (anticoag, labs, abg custom screens; drug-1, drug-4 structured dose card)
 # UltraCode session 2 additions (repo root, NODE_PATH set; END logs in scratch/ultracode/s2/end):
-node scripts/overnight-audit.js expo/dist        # exit 0 (S-129: expects "Fri 1 Jan" since U1.6c)
+node scripts/overnight-audit.js expo/dist        # exit 0 (S-129: expects "Fri 1 Jan" since U1.6c; the kept day reads "When: Thu 31 Dec" since f54d797, S-157 item 5)
+# UltraCode session 3 end: END logs scratch/ultracode/s3/end (summary.txt); native matrix scratch/ultracode/s3/native/end (compare.md)
 node scripts/header-crisis-check.js expo/dist --port 0   # exit 0: a page pushed over /today or /or leaves 1 Crisis in the DOM, 0 visible on Back (S-117)
 node scripts/dynamic-type-check.js expo/dist --port 0 --route /log --text "Resident case log" --scale 3.571   # exit 0; also /appstore/calculators "Clinical calculators" and /library/drug-1 "Dosing context", at 1, 1.786, 3.571 (S-110)
 (cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 28/28 since S-116 (20/20 at S-079); 28/28 at the pause

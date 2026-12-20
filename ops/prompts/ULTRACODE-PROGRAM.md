@@ -332,7 +332,7 @@ second failure is `blocked`.
 - root, each with the `NODE_PATH` prefix: `review-journeys.js expo/dist` (17 OK and no "STOP" in the output) ·
   `surface-budget.js expo/dist` (0 enforced failures) · `flow-audit.js expo/dist` (26 of 26) ·
   `a11y-audit.js expo/dist` (axe 0, small targets 0) · `case-stage-audit.js` for screen changes ·
-  `prefs-entry-check`, `favorites-check`, `note-check`, `editor-audit`, `states-audit` in any round that changes
+  `overnight-audit.js expo/dist` (with `TZ=America/New_York`) in any round that touches dates, Start a case or Quick Log (session 2 and 3 lessons) · `prefs-entry-check`, `favorites-check`, `note-check`, `editor-audit`, `states-audit` in any round that changes
   `components/ui`, `Screen` or a layout file · each unit's own check script.
 - `gh run list --branch <session branch> --limit 1`: a failed CI run for an earlier push is a red gate.
 

@@ -112,7 +112,7 @@ test changed through the table procedure). Default (a). Also found at the pause 
 size, Today's one Crisis chip is below the first screen (the date, the capture bar and the next case fill it). D-74
 keeps one Crisis chip on Today and no Crisis in Today's header. Choices: (a) move the chip above the next-case card at
 accessibility sizes only; (b) at accessibility sizes put Crisis in Today's header instead of the chip (a narrow
-exception to D-74); (c) leave it (one scroll). Default (a). At the pause the iPhone 17 Pro at the largest text shows the same (gallery image today_light_largest_after.png), so it is not only the small phone.
+exception to D-74); (c) leave it (one scroll). Default (a). At the pause the iPhone 17 Pro at the largest text shows the same (gallery image today_light_largest_after.png), so it is not only the small phone. Default (a) built (9f1cc91, S-145) and seen on the SE at the largest text (scratch/ultracode/s3/native/r1/se_today.png); choosing (b) or (c) reopens S-145.
 
 **GAS2-S2-14: Which dose a drug page makes the focal number (S-152; needs an attending).** Since U2.8 the first dose of
 the dose line is drawn as the large number. On three pages that emphasis needs a clinical look (no value changed):
@@ -127,15 +127,23 @@ set by an attending; (c) no large number on drug-8 and drug-11 until an attendin
 **GAS2-S3-1: Start a case within its 9-control first screen (U3.2, S-082; D-61).** Where: Start a case (Today → Paste or
 type a case), on the small iPhone. The program asked for Yesterday and date chips, one chip row for When, Read as and
 Suggestions, and Starters behind one row; all of it on the first screen measured 11 controls against the enforced 9.
-As built: the Suggestions chip shows only once you have typed something (always when adding to a case); Starters sits
-inside More options; More options is hidden on a board. Every capture screen stays at 9 controls. Choices: (a) as
+As built in the U3.2 patch (not applied on main yet; S-082): the Suggestions chip shows only once you have typed something (always when adding to a case); Starters sits
+inside More options; More options is hidden on a board. In that patch every capture screen measures 9 controls. Choices: (a) as
 built; (b) Suggestions always visible, moved into More options; (c) Yesterday moves into the opened day row (two day
-chips plus Other day). Default (a). The day Start a case picks first stays Tomorrow, as before.
+chips plus Other day). Default (a). The day Start a case picks first stays Tomorrow, as before. Also on the board sheet with nothing typed yet:
+More options (Detailed plan review, Starters) shows only once text is typed, because Manage board takes the ninth
+control. Choices: (a) as in the patch; (b) drop one day chip on the board sheet so More options fits; (c) move Manage board
+into More options. Default (a).
 
-**GAS2-S3-2: filing a case dated after today (S-163).** Where: the log sheet's Log and file now, Quick Log's File
-now, Ready to file and Submit all. Today Gas lets a case planned for tomorrow be logged and filed today. Choices: (a) a
+**GAS2-S3-2: filing a case dated after today (S-163).** Where: Quick Log's File now on ACGME, Ready to file and Submit
+all (and the log sheet's Log and file now once U3.3 lands). Today Gas lets a case planned for tomorrow be logged and filed today. Choices: (a) a
 case dated after today can be logged but is not offered for filing until its day; (b) as now. Default (a), because an
 ACGME entry for a case that has not happened yet would need editing on ACGME if the case is cancelled.
+
+**GAS2-S3-3: the glass tab bar at the largest text (S-160).** At the largest Larger Text size the native tab bar's
+Liquid Glass shows the large text behind it blurred (scratch/ultracode/s3/native/r1/se_today.png). It is the system
+material of the native tab bar. Choices: (a) accept; (b) an opaque bar at accessibility sizes (needs a check that the
+native tabs allow it). Default (a).
 
 ## UltraCode session 1 • 18 December 2026 UTC
 
