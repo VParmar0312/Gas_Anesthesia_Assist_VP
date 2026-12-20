@@ -41,3 +41,16 @@ Fixes before applying (from the second rebuild's review and critic):
 - Critic: Copy (3), changed-case page: the sticky primary 'Open the case log' and the row 'Edit the log entry' don't say how they differ, and neither says whether it opens Gas's sheet or ACGME Case Logs. The explanation just above them ('edit the case in ACGME Case Logs') makes the primary read as a link to ACGME. Rename the primary to say where it goes (for example 'Open ACGME Case Logs' if it goes there), or, if it opens the same sheet as the row, drop one of them.
 
 Related rows: S-163 (filing a case dated after today, owner item GAS2-S3-2), S-164 (filing screen polish), S-161.
+
+## U3.2 applied (716ee6c, 20 Dec 2026): pinned assertions changed (program §4.4 table)
+
+| file | old assertion | new assertion | what is still guarded |
+|---|---|---|---|
+| tests/app-lock.test.ts:~519 | exactly 1 `<SheetLink title="Manage board"…/>` and 1 SheetRow Manage board | 0 `<SheetLink\b`, 2 SheetRow Manage board, plus a regex that the first row of the RowGroup is the board's Manage board | No push or navigate inside the sheet; every link leaves through useSheetExit. Fails on the old code (old code has 1 SheetLink). |
+| tests/colour-meaning.test.ts:~709 | danger notices in CaptureSheet.tsx: 2 | 3 (Paste's failed read, which AsyncButton drew from the kit before) | Every notice is listed by kind, file by file. |
+| tests/colour-meaning.test.ts:~879 | no accent entry for CaptureSheet.tsx | 1 accent control (Paste text button) | The accent marks controls only, counted per file. |
+| tests/editor-layout.test.ts:~136 | empty-sheet example is a `<Txt muted>` line "Try “lap chole”." | example is the Field placeholder, appears once, no Txt line; body shows primary only when there is text and the sheet is not native | Web keeps the save buttons in the body; native sheet in the footer. Fails on the old code. |
+| tests/editor-layout.test.ts:~199 | Suggestions is a `<Row title="Suggestions" value=…>` | Suggestions is a subtle `<Button>` with a spoken name carrying its state; no Row Suggestions | Names the setting and its state; opens consent. Fails on the old code. |
+| tests/editor-layout.test.ts:~344 | one RowGroup: Suggestions, More options, Detailed plan review, Manage board | RowGroup: board's Manage board, More options (hidden only on the empty board), Detailed plan review, Manage board when not a board, Starters; the Suggestions chip comes before More options | More options is a disclosure row, title="More options" appears exactly once, and there is no outlined More options button. Fails on the old code. |
+
+Plus scripts: `scripts/editor-audit.js` taps More options then Starters; `scripts/flow-audit.js` flow 4 and the Planner journey in `scripts/review-journeys.js` pick Tomorrow through the Day row; `scripts/overnight-audit.js` (lead, 716ee6c) waits for the Yesterday chip pressed after midnight, checked to fail when the pick is dropped (`scratch/ultracode/s3/gate/u32-overnight-neg.log`).
