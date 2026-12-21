@@ -692,7 +692,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/or/block-checklist.tsx": 1,
       "app/(tabs)/or/crisis/[protocolId].tsx": 1,
       "app/(tabs)/or/index.tsx": 2,
-      "app/(tabs)/today/about.tsx": 1,
+      // U3.7 fix pass (S-083): the second is Preferences' main site or usual attending refused as patient
+      // information (content/onboarding.ts homeName: the log sheet's typedProblem, drawn as QuestionCard draws it).
+      "app/(tabs)/today/about.tsx": 2,
       "app/(tabs)/today/index.tsx": 1,
       "app/(tabs)/today/pediatric-setup.tsx": 1,
       "app/(tabs)/today/preflight.tsx": 1,
@@ -718,6 +720,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/log/OlderLog.tsx": 1,
       "features/log/WrapUp.tsx": 1,
       "features/schedule/ConnectSchedule.tsx": 1,
+      // U3.7 fix pass (S-083): the first-run sheet's Done refusing a site or attending that looks like patient
+      // information.
+      "features/welcome/FirstRunSheet.tsx": 1,
       "components/flow/QuestionCard.tsx": 1,
     },
   });
@@ -888,6 +893,11 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control: the log entry's Emergency switch when on (U3.3 fix): the iPhone system switch's track and the drawn
     // switch's track on the web.
     "components/flow/LogConfirmCard.tsx": 2,
+    // Control (U3.7 review fix, S-083): the sample case row's trailing Dismiss text button (its word only; the row's
+    // words and icon are slate).
+    "features/case/SampleRow.tsx": 1,
+    // Control (U3.7 review fix, S-083): the first-run sheet's title bar Skip text button, as iOS draws a bar button.
+    "features/welcome/FirstRunSheet.tsx": 1,
     // Control: the label overlay slider's track.
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).

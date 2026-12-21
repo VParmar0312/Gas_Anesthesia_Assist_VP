@@ -30,6 +30,8 @@ import {
   templateStore,
   useStore,
   homeSite,
+  homeAttending,
+  homeResidency,
   calendarSite,
   scheduleStore,
 } from "../services/data";
@@ -185,7 +187,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
       const source = repeatSource(repeat, cases);
       const date = localDate();
       const next = t
-        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date)))
+        ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date), homeAttending(), homeResidency()))
         : source
           ? draftFromCase(source, date)
           : null;
@@ -297,7 +299,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const holdTemplate = (t: Template) =>
     void write(async () => {
       if (draft) return;
-      const next = draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate())));
+      const next = draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()), homeAttending(), homeResidency()));
       setSaved(null);
       if (!canSave(next)) {
         begin(next);
@@ -537,7 +539,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                       setSaved(null);
                       setNote("");
                       begin(
-                        draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()))),
+                        draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()), homeAttending(), homeResidency())),
                       );
                     }}
                   />
@@ -573,7 +575,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
                 onLongPress={() => holdTemplate(t)}
                 onPress={() => {
                   setSaved(null);
-                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()))));
+                  begin(draftFromTemplate(t, defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()), homeAttending(), homeResidency())));
                 }}
               />
             ))}

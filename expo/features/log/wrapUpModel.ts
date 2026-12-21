@@ -1,4 +1,5 @@
 import type { GasCase } from "../../content/caseWorkspace";
+import { isSample } from "../../content/sample";
 import {
   answerLogQuestion,
   logQuestions,
@@ -22,13 +23,19 @@ export type WrapCard = {
   open: number;
 };
 
-/** Today's cases not yet logged or filed, oldest first (the order they were done). */
+/** Today's cases not yet logged or filed, oldest first (the order they were done); never the welcome sample (U3.7). */
 export function wrapUpCases(
   cases: readonly GasCase[],
   today: string,
 ): GasCase[] {
   return cases
-    .filter((c) => !c.loggedAt && !c.filedAt && c.draft.date === today)
+    .filter(
+      (c) =>
+        !isSample(c.draft) &&
+        !c.loggedAt &&
+        !c.filedAt &&
+        c.draft.date === today,
+    )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

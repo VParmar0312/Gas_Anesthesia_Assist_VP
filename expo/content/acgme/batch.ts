@@ -6,6 +6,7 @@
  */
 import { AcgmeCase, caseProblems, needsConfirming } from "./caseModel";
 import { FilingState } from "./filingStatus";
+import { isSample } from "../sample";
 
 import { type GasCase, openRequiredAsks } from "../caseWorkspace";
 
@@ -23,7 +24,10 @@ export function needsReview(c: AcgmeCase, reviews?: Reviews) {
   return needsConfirming(c).length > 0 || !!reviews?.has(c.caseId);
 }
 
-/** Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. */
+/**
+ * Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. U3.7
+ * (S-083): never the welcome sample, so it is not in File now, Submit all, the badge, the reminder or the review.
+ */
 export function readyToFile(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
@@ -34,6 +38,7 @@ export function readyToFile(
     .filter(({ c }) => {
       const s = states[c.caseId]?.status ?? "ready";
       return (
+        !isSample(c) &&
         (s === "ready" || s === "draft") &&
         !needsReview(c, reviews) &&
         caseProblems(c).length === 0

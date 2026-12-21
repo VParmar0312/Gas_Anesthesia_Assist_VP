@@ -34,6 +34,7 @@ import {
   useStore,
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
+import { isSample } from "../../content/sample";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildShowScript,
@@ -266,6 +267,17 @@ function FilingSession({
         ) : (
           <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
         )}
+      </Screen>
+    );
+  // U3.7 (S-083): the welcome sample is refused before anything else: no ACGME tab, no Submit. Submit all puts the case
+  // on screen first even when it is not ready (submitAllQueue), so this is the one stop for it.
+  if (isSample(c))
+    return (
+      <Screen title="File to ACGME" back>
+        <Txt>A sample case can&apos;t be filed.</Txt>
+        <Txt muted size={15}>
+          It shows how Gas logs a case and never counts or goes to ACGME.
+        </Txt>
       </Screen>
     );
 

@@ -148,7 +148,7 @@ test("K-35a: Capture, paste-plan and the board picker show the shared calendar s
   const capture = flat("capture");
   assert.match(capture, /\{!isBoard && text\.trim\(\) && shown && !shown\.parsed\.plan\.attending \? \( <CalendarAttending cases=\{cases\} date=\{[^}]*\} current=\{attending\} choose=\{setAttending\} keepChosen \/>/);
   const paste = flat(join("app", "paste-plan.tsx"));
-  assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} \/\/ [^}]*keepChosen=\{!!defaultsFrom\(cases, today, homeSite\(\), calendarSite\(cases, today\)\)\.attending\} \/>/);
+  assert.match(paste, /\{!out\.acgme\.attending && \( <CalendarAttending cases=\{cases\} date=\{date\} current=\{answers\.attending \?\? ""\} choose=\{\(v\) => setAnswers\(\(x\) => \(\{ \.\.\.x, attending: v \}\)\)\} \/\/ [^}]*keepChosen=\{!!defaultsFrom\(cases, today, homeSite\(\), calendarSite\(cases, today\), homeAttending\(\), homeResidency\(\)\)\.attending\} \/>/);
   const board = flat(join("app", "board.tsx"));
   assert.match(board, /<CalendarAttending cases=\{cases\} date=\{c\.date\} current=\{c\.attending\} choose=\{\(a\) => void update\(c\.caseId, \{ attending: a \}\)\} \/>/);
   // Each screen renders it once and never reads the calendar's names itself.

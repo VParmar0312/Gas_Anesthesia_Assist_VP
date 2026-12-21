@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { SAMPLE_NOTE, isSampleBuild } from "../../content/welcomeDemo";
+import { SAMPLE_NOTE, asSamplePlan, isSampleBuild } from "../../content/welcomeDemo";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
 import { CaseEditorSheet, SheetRow } from "../../features/CaseEditorSheet";
 import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
@@ -25,6 +25,8 @@ import {
   useStore,
   workspaceStore,
   homeSite,
+  homeAttending,
+  homeResidency,
   calendarSite,
 } from "../../services/data";
 import {
@@ -221,7 +223,7 @@ export default function CaptureSheet() {
   // U3.2 fix (D-60): the accent marks one control here, the field's Paste text button (both platforms' drawings).
   const pasteInk = theme.accent;
 
-  const d = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
+  const d = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency());
   // All entry paths share this guard. A second tap can precede even the
   // first disabled render. Keep the guard until this route is replaced.
   const starting = useRef(false);
@@ -453,8 +455,11 @@ export default function CaptureSheet() {
         logNow ? logDay(today, date) : date,
         taken(),
       );
+      // U3.7 (S-083): the welcome sample is flagged and gets synthetic staff and an ACGME age band, so it logs in 4 taps
+      // and never counts, files or lends its site or attending to a real case (content/sample.ts).
+      const plan = demo ? asSamplePlan(planned) : planned;
       const c = startFromPlan(
-        planned.draft,
+        plan.draft,
         parsed,
         input,
         id,
@@ -462,8 +467,8 @@ export default function CaptureSheet() {
         checklistFor,
         setupName,
       );
-      if (planned.unconfirmed?.length)
-        c.asks = confirmAsks(planned.unconfirmed);
+      if (plan.unconfirmed?.length)
+        c.asks = confirmAsks(plan.unconfirmed);
       c.status = deriveStatus(c);
       await keep(c, [], logNow);
       // S-010: the welcome sample is read on the phone only; it never goes to the case builder.

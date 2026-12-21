@@ -24,6 +24,7 @@ import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./QuickLog";
 import { SwipeRow } from "../components/flow";
+import { isSample, SAMPLE_ROW } from "../content/sample";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
@@ -125,7 +126,8 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
               // buttons below.
               <SwipeRow
                 key={c.caseId}
-                right={{ label: "Repeat", onAction: () => repeat(c) }}
+                // U3.7 (S-083): no Repeat on the welcome sample; a copy would carry its synthetic staff into a real case.
+                right={isSample(c) ? undefined : { label: "Repeat", onAction: () => repeat(c) }}
                 left={{
                   label: "Delete",
                   onAction: () => void remove(c).catch(failed),
@@ -149,6 +151,13 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                     const st = filing.data[c.caseId]?.status;
                     if (!acgme) return null;
                     if (!available) return null;
+                    // U3.7 (S-083): the welcome sample is never filed; its row says so instead of offering it.
+                    if (isSample(c))
+                      return (
+                        <Txt muted size={13}>
+                          {SAMPLE_ROW}
+                        </Txt>
+                      );
                     if (st === "changed")
                       return (
                         <Txt muted>
@@ -191,12 +200,14 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                       />
                     );
                   })()}
-                  <Button
-                    title={`Repeat ${c.caseId}`}
-                    label={`Log a new case like ${c.caseId}`}
-                    subtle
-                    onPress={() => repeat(c)}
-                  />
+                  {isSample(c) ? null : (
+                    <Button
+                      title={`Repeat ${c.caseId}`}
+                      label={`Log a new case like ${c.caseId}`}
+                      subtle
+                      onPress={() => repeat(c)}
+                    />
+                  )}
                   <Button
                     title={`Delete ${c.caseId}`}
                     subtle

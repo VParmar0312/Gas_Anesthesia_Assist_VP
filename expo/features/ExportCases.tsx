@@ -16,6 +16,7 @@ import {
 } from "../content/acgme/exportCases";
 import { deriveRequirements } from "../content/cases";
 import { localDate } from "./QuickLog";
+import { withoutSamples } from "../content/sample";
 
 export default function ExportCases() {
   const { data: cases, loaded } = useStore(acgmeCaseStore);
@@ -31,7 +32,8 @@ export default function ExportCases() {
   return (
     <Accordion title="Export cases" tone="slate">
       <Txt muted size={13}>
-        {`${cases.length} cases. Exports stay on this device until you share them; choose where they go.`}
+        {/* U3.7 (S-083): the welcome sample is not exported, so it is not counted here. */}
+        {`${withoutSamples(cases).length} cases. Exports stay on this device until you share them; choose where they go.`}
       </Txt>
       <Check
         label="Include private labels, notes, tags and complications in the CSV"

@@ -3,6 +3,7 @@ import { Button, Heading, Txt } from "../../components/ui";
 import { StatusRow } from "../../components/flow";
 import { displayStatus } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
+import { isSample, sampleLoggedMessage } from "../../content/sample";
 import { CHANGED_ON_ACGME } from "../../content/logFlow";
 import { logView } from "../../content/onboarding";
 import { preferencesStore, useStore } from "../../services/data";
@@ -70,6 +71,9 @@ export function FinishCase({
 }) {
   const missing = owed(c);
   const { sent, acgme } = useLogStatus(c);
+  // U3.7 (S-083): the welcome sample is never filed. Its page says so once, in the row under its title (SampleRow), so
+  // here it never reads "ready to file", and the log sheet's message for it never speaks of filing.
+  const sample = isSample(c.draft);
   // U3.3 third fix pass (review): the list and the sheet sit at one place, with their own keys, in every state. A case
   // that becomes submitted, filed or changed while its page is open (a filing run, a read-back, an edit in the sheet)
   // keeps the same ActionList and LogFlow, so an opened fold (Add to this case with a typed item, History and delete)
@@ -81,7 +85,7 @@ export function FinishCase({
       acgme={acgme}
       onClose={(message) => {
         setOpen(false);
-        if (message) setMessage(message);
+        if (message) setMessage(sample ? sampleLoggedMessage(message) : message);
       }}
     />
   ) : null;
@@ -103,7 +107,7 @@ export function FinishCase({
           {c.loggedAt ? (
             <>
               <Txt muted size={15}>
-                {!acgme
+                {!acgme || sample
                   ? "In your case log."
                   : missing.length
                     ? `In your case log; ${needs} still owed before it can be filed.`

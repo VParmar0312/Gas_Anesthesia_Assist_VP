@@ -18,6 +18,7 @@ import { FilingState } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { toFinish, ToFinish } from "./todayCases";
+import { isSample, withoutSamples } from "./sample";
 
 export interface WeeklyReview {
   /** Monday to Sunday of the week that holds `today` (YYYY-MM-DD). */
@@ -114,6 +115,9 @@ export function weeklyReview(
   today: string,
   filing: Record<string, FilingState> = {},
 ): WeeklyReview {
+  // U3.7 (S-083): the welcome sample is in no count, list or recap.
+  log = withoutSamples(log);
+  workspace = workspace.filter((c) => !isSample(c.draft));
   const start = mondayOf(today);
   const end = addDays(start, 6);
   const lastStart = addDays(start, -7);

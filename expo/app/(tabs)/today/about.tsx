@@ -48,7 +48,7 @@ import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
-import { withTrainingDepth } from "../../../content/onboarding";
+import { homeName, withTrainingDepth } from "../../../content/onboarding";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { useAccount } from "../../../features/useAccount";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
@@ -63,6 +63,12 @@ function backTo(
   // UltraCode 0.9: with typed routes (written by Metro) a plain string is not an Href; prefsBackTarget only returns a
   // tab path it has checked against TAB_ROOTS.
   return root ? () => router.navigate(root as Href) : undefined;
+}
+
+/** U3.7 fix pass 2: "Usual attending not saved: that looks like patient information. …" (homeName's reason). */
+function refusedLine(key: "homeSite" | "homeAttending", reason: string): string {
+  const field = key === "homeSite" ? "Main site" : "Usual attending";
+  return `${field} not saved: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`;
 }
 
 function SettingsForm() {
@@ -82,8 +88,27 @@ function SettingsForm() {
     [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
-    [failure, setFailure] = useState("");
+    [failure, setFailure] = useState(""),
+    [homeSite, setHomeSite] = useState(p.homeSite ?? ""),
+    [homeAttending, setHomeAttending] = useState(p.homeAttending ?? ""),
+    [nameProblem, setNameProblem] = useState<{
+      key: "homeSite" | "homeAttending";
+      text: string;
+    } | null>(null);
   const today = useLocalDay();
+  // U3.7 (S-083, review fix): the main site and usual attending from the first-run sheet, kept when the field is left
+  // or Return is pressed, under the log sheet's rules for typed names (content/onboarding.ts homeName). Empty clears it.
+  // Fix pass 2 (states): a refused name is not saved (the saved one stays), and the line saying so sits directly under
+  // the field it refused, naming that field and why.
+  const saveHome = (key: "homeSite" | "homeAttending", raw: string) => {
+    const kept = homeName(raw);
+    if (kept.problem) return setNameProblem({ key, text: refusedLine(key, kept.problem) });
+    setNameProblem(null);
+    void preferencesStore
+      .update((v) => ({ ...v, [key]: kept.value }))
+      .catch((e) => setFailure(e.message));
+  };
+  const nameRefusal = nameProblem ? <Notice error>{nameProblem.text}</Notice> : null;
   const update = (key: keyof Preferences, value: string) => {
     void preferencesStore
       .update((v) => ({ ...v, [key]: value }))
@@ -131,6 +156,27 @@ function SettingsForm() {
           value={p.mode === "learn" ? "In-depth" : "Quick"}
           onChange={(v) => update("mode", v === "In-depth" ? "learn" : "quick")}
         />
+        <Field
+          label="Main site"
+          value={homeSite}
+          onChange={setHomeSite}
+          onBlur={() => saveHome("homeSite", homeSite)}
+          onSubmit={() => saveHome("homeSite", homeSite)}
+          placeholder="As on your ACGME list"
+        />
+        {nameProblem?.key === "homeSite" ? nameRefusal : null}
+        <Field
+          label="Usual attending"
+          value={homeAttending}
+          onChange={setHomeAttending}
+          onBlur={() => saveHome("homeAttending", homeAttending)}
+          onSubmit={() => saveHome("homeAttending", homeAttending)}
+          placeholder="As on your ACGME list"
+        />
+        {nameProblem?.key === "homeAttending" ? nameRefusal : null}
+        <Txt muted size={13}>
+          A new case starts with these until you log one with its own.
+        </Txt>
         <Button
           title="Open case log (all roles)"
           subtle

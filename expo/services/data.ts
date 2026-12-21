@@ -6,6 +6,7 @@ import { isUseMode, type UseMode } from "../content/useModes";
 import { isEntryNotes, type EntryNote } from "../content/entryNotes";
 import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
+import type { Residency } from "../content/acgme/pace";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
@@ -21,6 +22,12 @@ import {
 } from "../content/acgme/filingReminder";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
 import { GasCase, isGasCases } from "../content/caseWorkspace";
+import {
+  dropSamplesOnRealLog,
+  isSample,
+  realLogged,
+  withoutSamples,
+} from "../content/sample";
 import {
   DrugSet,
   isDrugSets,
@@ -225,6 +232,8 @@ export interface Preferences {
   caseDepthFrom?: "training";
   /** S-010 (W-12 rescoped): the resident's main site, typed at onboarding; the first log's site until a case has one. */
   homeSite?: string;
+  /** U3.7 (S-083): the resident's usual attending, typed in the first-run sheet; the first log's attending until a case has one. */
+  homeAttending?: string;
   /** S-010: the welcome sample note was tried or put away; Today stops offering it. */
   demoSeen?: boolean;
   /** S-007: the older-log banner was put away with "Not now"; the offer stays behind ⋯ on the Log tab. */
@@ -278,6 +287,9 @@ export const preferencesStore = new Store<Preferences>(
       (p.caseDepthFrom === undefined || p.caseDepthFrom === "training") &&
       (p.homeSite === undefined ||
         (typeof p.homeSite === "string" && p.homeSite.length <= 80)) &&
+      (p.homeAttending === undefined ||
+        (typeof p.homeAttending === "string" &&
+          p.homeAttending.length <= 80)) &&
       (p.demoSeen === undefined || typeof p.demoSeen === "boolean") &&
       (p.olderLogHidden === undefined ||
         typeof p.olderLogHidden === "boolean") &&
@@ -462,16 +474,34 @@ export function homeSite(): string {
   return preferencesStore.snapshot().data.homeSite ?? "";
 }
 
+/** U3.7 (S-083): the onboarding attending for defaultsFrom, read when a draft is made (empty until the resident types one). */
+export function homeAttending(): string {
+  return preferencesStore.snapshot().data.homeAttending ?? "";
+}
+
+/**
+ * U3.7 (S-083, review fix): the residency the resident set, for defaultsFrom's year in program before the first real
+ * case; undefined until a start date is set (a CA-year chip in the first-run sheet or the Log tab's residency form).
+ */
+export function homeResidency(): Residency | undefined {
+  const p = preferencesStore.snapshot().data;
+  if (!p.residencyStart) return undefined;
+  return { start: p.residencyStart, years: p.residencyYears === "4" ? 4 : 3 };
+}
+
 /** K-35: the connected calendar's site for a case on this date, when it matches a site already logged; else "". */
 export function calendarSite(cases: AcgmeCase[], date: string): string {
-  const sites = [...new Set(cases.map((c) => c.site).filter(Boolean))];
+  // U3.7: never the welcome sample's synthetic site.
+  const sites = [
+    ...new Set(withoutSamples(cases).map((c) => c.site).filter(Boolean)),
+  ];
   return daySite(scheduleStore.snapshot().data.shifts, date, sites) ?? "";
 }
 
 /** K-35, D-79: every attending in the case log, in its logged spelling (one per spelling ignoring case). */
 export function loggedAttendings(cases: AcgmeCase[]): string[] {
   const seen = new Map<string, string>();
-  for (const c of cases) {
+  for (const c of withoutSamples(cases)) {
     const a = (c.attending ?? "").trim();
     if (a && !seen.has(a.toLowerCase())) seen.set(a.toLowerCase(), a);
   }
@@ -485,3 +515,43 @@ export function loggedAttendings(cases: AcgmeCase[]): string[] {
 export function calendarAttendings(cases: AcgmeCase[], date: string): string[] {
   return dayAttendings(scheduleStore.snapshot().data.shifts, date, loggedAttendings(cases));
 }
+
+/**
+ * U3.7 (S-083): take the welcome sample out of the case log and the cases (its case page). "Dismiss sample" calls it,
+ * and so does the watcher below once a real case is logged. A store with no sample is left as it is.
+ */
+export async function removeSamples(
+  log: Store<AcgmeCase[]> = acgmeCaseStore,
+  work: Store<GasCase[]> = workspaceStore,
+): Promise<void> {
+  // A store with no sample is not written, so its one-step backup (`:previous`) keeps the last real change.
+  await Promise.all([log.load(), work.load()]);
+  if (log.snapshot().data.some(isSample))
+    await log.update((v) => withoutSamples(v));
+  if (work.snapshot().data.some((c) => isSample(c.draft)))
+    await work.update((v) => v.filter((c) => !isSample(c.draft)));
+}
+
+/**
+ * U3.7 (S-083): once the log holds a real case (logged on any path, restored or migrated), the sample goes from both
+ * stores: a logged sample, and one that was built and never logged (it sits only in the cases). Subscribed here,
+ * once, for the whole app; LogFlow and QuickLog need no change. Returns the unsubscribe.
+ */
+export function watchSamples(
+  log: Store<AcgmeCase[]> = acgmeCaseStore,
+  work: Store<GasCase[]> = workspaceStore,
+): () => void {
+  let before = log.snapshot().data;
+  return log.subscribe(() => {
+    const { data: after, loaded, error } = log.snapshot();
+    const was = before;
+    before = after;
+    if (!loaded || error) return;
+    // A logged sample beside a real case, or a real case just logged while a built sample waits unlogged.
+    if (dropSamplesOnRealLog(was, after) === after && !realLogged(was, after)) return;
+    void removeSamples(log, work).catch(() => {
+      // A store that cannot be written keeps the sample; it still counts toward nothing (content/sample.ts).
+    });
+  });
+}
+watchSamples();

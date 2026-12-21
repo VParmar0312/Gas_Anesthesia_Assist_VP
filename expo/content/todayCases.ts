@@ -8,6 +8,7 @@ import { addDays } from "./serviceDay";
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import type { FilingState } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
+import { isSample, withoutSamples } from "./sample";
 
 export interface UpcomingCase {
   id: string;
@@ -53,8 +54,12 @@ export function toFinish(
 ): ToFinish[] {
   const actionable = (id: string) =>
     !["filed", "submitted", "changed"].includes(states[id]?.status);
+  // U3.7 (S-083): the welcome sample is never to finish, as a case record or as a log entry.
   const unfinished = cases.filter(
-    (c) => deriveStatus(c) === "done" && actionable(c.draft.caseId),
+    (c) =>
+      !isSample(c.draft) &&
+      deriveStatus(c) === "done" &&
+      actionable(c.draft.caseId),
   );
   const fromCases: ToFinish[] = unfinished.map((c) => ({
     kind: "case",
@@ -66,7 +71,7 @@ export function toFinish(
     ),
   }));
   const linked = new Set(unfinished.map((c) => c.draft.caseId));
-  const fromLog: ToFinish[] = log
+  const fromLog: ToFinish[] = withoutSamples(log)
     .filter((c) => actionable(c.caseId))
     .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).length > 0)
     .filter((c) => (c.reconcile ?? []).length > 0 || caseProblems(c).length > 0)
@@ -79,11 +84,11 @@ export function toFinish(
   return [...fromCases, ...fromLog];
 }
 
-/** Cases logged from Monday of this week to today (local dates as YYYY-MM-DD). */
+/** Cases logged from Monday of this week to today (local dates as YYYY-MM-DD); the welcome sample is not one (U3.7). */
 export function loggedThisWeek(log: AcgmeCase[], today: string): number {
   const d = new Date(`${today}T12:00:00Z`);
   const monday = addDays(today, -((d.getUTCDay() + 6) % 7));
-  return log.filter((c) => c.date >= monday && c.date <= today).length;
+  return withoutSamples(log).filter((c) => c.date >= monday && c.date <= today).length;
 }
 
 /** W-23. One home per preparation, preserving board order within a day. */

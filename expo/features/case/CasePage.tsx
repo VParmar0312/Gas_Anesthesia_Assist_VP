@@ -60,6 +60,7 @@ import { caseDeletes, CaseHistory } from "./CaseHistory";
 import { CaseSetupList } from "./CaseSetupList";
 import { CaseSuggestions } from "./CaseSuggestions";
 import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
+import { SampleRow } from "./SampleRow";
 import { saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
 import { useFeedback, usePendingDelete } from "./usePageState";
@@ -166,6 +167,8 @@ export function CasePage({
           {view.header.join(" · ")}
         </Txt>
       ) : null}
+      {/* U3.7 (S-083): a sample case says so once, under its title, with Dismiss in the same row. */}
+      <SampleRow c={c} />
       {/* U2.7: the case is still being built; its suggestions arrive later (D-51: no vendor or model name). */}
       {c.buildPending ? (
         <Txt muted size={15}>

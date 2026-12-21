@@ -13,6 +13,7 @@ import {
   procedureCategories,
 } from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
+import { isSample } from "./sample";
 import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import {
   SECTION_ORDER,
@@ -1069,7 +1070,8 @@ export function caseStaff(cases: GasCase[], prefs: AttendingPrefs[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const n of [
-    ...cases.map((c) => c.draft.attending),
+    // U3.7 (S-083): the welcome sample's synthetic attending is never a staff name for a real case.
+    ...cases.filter((c) => !isSample(c.draft)).map((c) => c.draft.attending),
     ...prefs.map((p) => p.name),
   ]) {
     const t = n.trim();

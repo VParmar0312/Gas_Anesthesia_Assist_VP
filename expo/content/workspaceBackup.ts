@@ -19,6 +19,7 @@ import {
   PlanTemplate,
 } from "./planForm";
 import { EntryNote, isEntryNotes } from "./entryNotes";
+import { isSample } from "./sample";
 
 export const WORKSPACE_FORMAT = "gas-workspace";
 
@@ -37,7 +38,8 @@ export function workspaceJson(
       format: WORKSPACE_FORMAT,
       version: 1,
       exportedAt: now.toISOString(),
-      cases,
+      // U3.7 (S-083): the welcome sample is never in a backup.
+      cases: cases.filter((c) => !isSample(c.draft)),
       checklists: lists,
       attendingPreferences: prefs,
       drugSets,

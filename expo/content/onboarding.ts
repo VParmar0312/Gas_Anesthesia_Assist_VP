@@ -7,6 +7,10 @@
 import type { Preferences } from "../services/data";
 import type { Depth } from "./caseSections";
 import { expectedYear } from "./acgme/graduation";
+import { academicYear } from "./acgme/pace";
+import type { AcgmeCase } from "./acgme/caseModel";
+import { isSample } from "./sample";
+import { typedProblem } from "./typedFields";
 
 /**
  * Z-02e: one first-run card at a time. On a clean phone the welcome sample comes first (S-010); "How will you use
@@ -89,6 +93,13 @@ export const roleLabel = (role: string): string =>
       : "An attending";
 
 /**
+ * U3.7 fix pass 2 (density): the first-run sheet's role chip, one word ("Resident"), as Preferences' Home workspace
+ * chips read, so the three roles fit one row at 375 pt and the sheet's Year chips stay above its Done bar.
+ */
+export const roleChip = (role: string): string =>
+  roleLabel(role).replace(/^An? /, "").replace(/^./, (c) => c.toUpperCase());
+
+/**
  * S-010 (03 §3 and 05 §4.4: Full for CA-1 and students, Focused for CA-2, Minimal for CA-3 and attendings): the case
  * checklist depth that follows a training answer. A resident's CA year comes from the residency start and the date;
  * in a four-year programme the first year is the intern year, so it counts with CA-1. No start date, no depth.
@@ -115,4 +126,40 @@ export function withTrainingDepth<P extends Preferences>(
   if (p.caseDepth !== undefined && p.caseDepthFrom !== "training") return p;
   const depth = trainingDepth(p, today);
   return depth ? { ...p, caseDepth: depth, caseDepthFrom: "training" } : p;
+}
+
+/**
+ * U3.7 (S-083): the first-run sheet ("About your training") opens on Today after the welcome sample was logged and its
+ * count line shown, and only until Done or Skip (the same trainingAsked flag the Today card uses, so the
+ * card does not ask again). Without a logged sample (Not now on the welcome card) the Today cards ask as before.
+ */
+export function showFirstRunSheet(
+  p: Pick<Preferences, "trainingAsked">,
+  log: readonly Pick<AcgmeCase, "sample">[],
+): boolean {
+  // A CA-year chip sets the residency start while the sheet is open, so only Done or Skip closes it.
+  return !p.trainingAsked && log.some(isSample);
+}
+
+export const CA_YEARS = ["CA-1", "CA-2", "CA-3"] as const;
+
+/**
+ * U3.7 (S-083): the residency start a CA-year chip writes: 1 July of the academic year that holds `today`, less one year
+ * for each CA year before this one, and one more in a four-year programme (its first year is the intern year, counted
+ * before CA-1, as trainingDepth counts it). The Log tab's residency form changes it to the exact date.
+ */
+export function caYearStart(ca: 1 | 2 | 3, years: 3 | 4, today: string): string {
+  const start = Number(academicYear(today).start.slice(0, 4));
+  return `${start - (ca - 1) - (years === 4 ? 1 : 0)}-07-01`;
+}
+
+/**
+ * U3.7 (S-083, review fix): a main site or usual attending typed in the first-run sheet or in Preferences, kept under
+ * the log sheet's rules for typed names (content/typedFields.ts typedProblem, S-025, D-07): trimmed, at most 80
+ * characters (the preferences store's limit), and refused, with the reason, when it looks like patient information.
+ * An empty answer clears the preference.
+ */
+export function homeName(raw: string): { value?: string; problem?: string } {
+  const problem = typedProblem(raw);
+  return problem ? { problem } : { value: raw.trim().slice(0, 80) || undefined };
 }

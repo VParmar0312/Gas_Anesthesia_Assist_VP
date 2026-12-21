@@ -140,6 +140,12 @@ all (and the log sheet's Log and file now once U3.3 lands). Today Gas lets a cas
 case dated after today can be logged but is not offered for filing until its day; (b) as now. Default (a), because an
 ACGME entry for a case that has not happened yet would need editing on ACGME if the case is cancelled.
 
+**GAS2-S3-4: when the first-run sheet opens (U3.7, S-083; D-74).** After the sample case, Gas asks your year, main
+site and usual attending once. As built: a card on Today under the Crisis chip, and the sheet opens only from its Set
+up button, so Crisis stays one tap away. Choices: (a) as built (one tap more on first run); (b) the sheet opens by
+itself with Crisis in its bar; (c) opens by itself with no Crisis (not recommended: a protocol is then 3 taps away).
+Default (a).
+
 **GAS2-S3-3: the glass tab bar at the largest text (S-160).** At the largest Larger Text size the native tab bar's
 Liquid Glass shows the large text behind it blurred (scratch/ultracode/s3/native/r1/se_today.png). It is the system
 material of the native tab bar. Choices: (a) accept; (b) an opaque bar at accessibility sizes (needs a check that the

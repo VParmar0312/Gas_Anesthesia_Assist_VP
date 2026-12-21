@@ -1,7 +1,8 @@
 /**
  * S-010 (packet 010; 03 §6 rule 1): the first thing a clean phone offers is the product working. One tap opens Capture
  * with a synthetic sample note typed in; Build makes the case page assemble from it, on the phone. The case it makes is
- * an ordinary case, so the resident can open, change or delete it like any other.
+ * a sample (U3.7): never counted, never filed, dismissed from its case page, and gone once the first real case is
+ * logged.
  */
 import React from "react";
 import { useRouter } from "expo-router";
@@ -42,8 +43,8 @@ export function WelcomeDemo() {
         See Gas build a case
       </Txt>
       <Txt muted size={15}>
-        A sample note, made up for practice, is typed in for you. Tap Build and
-        the case page assembles on this phone. Delete it afterwards if you like.
+        See a made-up case that never counts. Dismiss it or log a real one and
+        it goes.
       </Txt>
       <Button
         title="Try the sample note"

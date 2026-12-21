@@ -7,6 +7,7 @@
 import { deriveRequirements, type CaseRecord } from "../../content/cases";
 import { applyTargets, type Targets } from "../../content/acgme/targets";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
+import { asReal, isSample } from "../../content/sample";
 
 export type CountMove = {
   title: string;
@@ -76,7 +77,15 @@ export function countLine(
   after: readonly AcgmeCase[],
   targets: Targets,
 ): string | null {
-  const moves = countMoves(legacy, before, newEntries(before, after), targets);
+  const added = newEntries(before, after);
+  // U3.7 (S-083): the welcome sample counts toward nothing, so its line shows what a real case would move, marked
+  // "Sample:" (never "Suggested", D-60/D-51).
+  if (added.length && added.every(isSample)) {
+    const moves = countMoves(legacy, before, added.map(asReal), targets);
+    // A sample that would move nothing has no count line; the case page says what it is (content/sample.ts).
+    return moves.length ? `Sample: ${moves.map(moveLine).join(" · ")}` : null;
+  }
+  const moves = countMoves(legacy, before, added, targets);
   return moves.length
     ? `In your Gas log: ${moves.map(moveLine).join(" · ")}`
     : null;

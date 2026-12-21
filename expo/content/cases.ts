@@ -1,5 +1,6 @@
 import { rules } from "./acgme/rules";
 import { AcgmeCase, caseProblems, minimumsCountedBy } from "./acgme/caseModel";
+import { isSample } from "./sample";
 export interface CaseRecord {
   id: string;
   month: string;
@@ -130,11 +131,14 @@ export function caseCredits(c: CaseRecord): Set<string> {
  * not lower a count.
  */
 export const countsTowardProgress = (c: AcgmeCase): boolean =>
-  Boolean(c.legacyId) || caseProblems(c).length === 0;
+  // U3.7 (S-083): the welcome sample never counts, however complete it is.
+  !isSample(c) && (Boolean(c.legacyId) || caseProblems(c).length === 0);
 
-/** D-88: the saved cases Progress leaves out until they are finished, and what they owe. */
+/** D-88: the saved cases Progress leaves out until they are finished, and what they owe. The sample is not one. */
 export function notCountedYet(acgmeCases: readonly AcgmeCase[]) {
-  const waiting = acgmeCases.filter((c) => !countsTowardProgress(c));
+  const waiting = acgmeCases.filter(
+    (c) => !isSample(c) && !countsTowardProgress(c),
+  );
   const owes = (field: string) =>
     waiting.filter((c) => caseProblems(c).includes(field)).length;
   return {

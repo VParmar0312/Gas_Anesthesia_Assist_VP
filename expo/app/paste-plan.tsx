@@ -46,6 +46,8 @@ import {
   useStore,
   workspaceStore,
   homeSite,
+  homeAttending,
+  homeResidency,
   calendarSite,
 } from "../services/data";
 import {
@@ -167,7 +169,7 @@ function DetailedPlan() {
       ...board.map((b) => b.draft.caseId),
       ...workspace.map((w) => w.draft.caseId),
     ]);
-    const ctx = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today));
+    const ctx = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency());
     // S-005: "Just log it" never stops here for a missing field; the log sheet asks for it on the case page.
     // S-075: a case is never logged in the future; the intake day defaults to tomorrow.
     const day = logNow ? logDay(today, date) : date;
@@ -355,7 +357,7 @@ function DetailedPlan() {
                   }
                 />
               )}
-              {!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today)).site && (
+              {!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).site && (
                 <Field
                   label="Site (as the ACGME form spells it)"
                   value={answers.site ?? ""}
@@ -363,7 +365,7 @@ function DetailedPlan() {
                 />
               )}
               {!out.acgme.attending &&
-                !defaultsFrom(cases, today, homeSite(), calendarSite(cases, today)).attending && (
+                !defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).attending && (
                   <Field
                     label="Attending (as the ACGME form spells it)"
                     value={answers.attending ?? ""}
@@ -381,7 +383,7 @@ function DetailedPlan() {
                   choose={(v) => setAnswers((x) => ({ ...x, attending: v }))}
                   // Review run 140: where the Attending field shows, it already shows the choice; keep the tap only
                   // where it is the one place the choice is seen.
-                  keepChosen={!!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today)).attending}
+                  keepChosen={!!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).attending}
                 />
               )}
               <Choice label="Case day" {...choice} />
@@ -396,7 +398,7 @@ function DetailedPlan() {
                 const r = plannedFromPlan(
                   parsed!,
                   answers,
-                  defaultsFrom(cases, today, homeSite(), calendarSite(cases, today)),
+                  defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()),
                   date,
                   new Set([
                     ...cases.map((c) => c.caseId),

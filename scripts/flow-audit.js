@@ -59,7 +59,8 @@ const server = http
     const base = `http://localhost:${server.address().port}`;
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
-    const page = await ctx.newPage();
+    // `let`: the first-run flows at the end start again on a clean phone (a new browser context, U3.7).
+    let page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
     const cdp = await ctx.newCDPSession(page);
@@ -333,6 +334,118 @@ const server = http
     await page.waitForURL(/\/case\/case-/, {timeout:10000});
     await page.getByText(/^Checklist \(/).first().waitFor();
     await finish(flow.taps <= 3,"case and checklist open");
+
+    // U3.7 (S-083): first run, on a clean phone again (a new browser context, so nothing from the flows above). The
+    // welcome card's sample is logged (budget 5 taps, 0 characters), the first-run sheet that follows is answered, and
+    // then the first real countable case is logged the way review-journeys.js's capture journey logs it ("Capture:
+    // first log with no saved staff or site": Paste a plan, When: Today, Paste, Just log it, then attending and site
+    // typed, Log case; 7 taps + 18 characters before U3.7), so the two compare directly. A field the log sheet still
+    // asks for is typed and counted here as it is there.
+    await ctx.close();
+    const fresh = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
+    page = await fresh.newPage();
+    page.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
+    await (await fresh.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: throttle });
+    const stored = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null")?.data, key);
+    await go("/today");
+    start("Sample logged from the welcome card (clean phone)", 5);
+    try {
+      await tap("Try the sample note");
+      await tap("Build case");
+      await tap("Case done · log it");
+      await tap("Log case");
+      const logged = await page.waitForFunction(() => {
+        const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1") || "null")?.data ?? [];
+        return rows.length === 1 && rows[0].sample === true;
+      }, null, { timeout: 10000 }).then(() => true, () => false);
+      // Fix pass (copy): the note is short ("Sample logged."); "never counted, never filed" is the row under the title.
+      const line = await page.getByText(/^Sample logged\./).filter({ visible: true }).first()
+        .waitFor({ timeout: 8000 }).then(() => true, () => false);
+      await finish(logged && line && flow.taps <= 5 && flow.typed === 0,
+        `${logged ? "the sample is in the log" : "no sample in the log"}; ${line ? "its note shown" : "no sample note"}`);
+    } catch (e) {
+      await finish(false, `no sample: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+    await go("/today");
+    // Fix pass (the year): the sheet is answered as a CA-2 in a three-year programme, so the first real case below must
+    // default to year 2 in program (content/acgme/quickLog.ts defaultsFrom with the residency), not year 1.
+    const CA2_START = await page.evaluate(() => {
+      const d = new Date();
+      const y = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0); // the academic year begins on 1 July
+      return `${y - 1}-07-01`;
+    });
+    start("First run: the training sheet after the sample (CA-2, site, attending)", null);
+    try {
+      await page.getByText("About your training", { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+      // U3.7 review fix: the sheet opens only from Today's card (never by itself over the Crisis chip), so Set up counts.
+      await tap("Set up");
+      await tap("Year: CA-2");
+      for (const [label, value] of [["Main site (optional)", "Main OR"], ["Usual attending (optional)", "Attending A"]]) {
+        flow.taps += 1;
+        flow.decisions += 1;
+        await type(label, value);
+      }
+      await tap("Done");
+      await page.getByText("About your training", { exact: true }).filter({ visible: true }).first()
+        .waitFor({ state: "hidden", timeout: 6000 });
+      const p = await stored("gas:preferences:v1");
+      const saved = p?.homeSite === "Main OR" && p?.homeAttending === "Attending A" && p?.trainingAsked === true &&
+        p?.residencyStart === CA2_START && p?.residencyYears === "3";
+      await finish(saved, saved ? `site, attending and the CA-2 residency start (${p.residencyStart}) saved`
+        : `the sheet's answers were not saved as asked (start ${p?.residencyStart ?? "none"}, expected ${CA2_START})`);
+    } catch (e) {
+      await finish(false, `no sheet: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+    // Budget (review fix): 5 taps and 0 typed characters, the site and attending coming from the sheet above, so a
+    // capture path that stops passing the onboarding attending fails the audit instead of typing it here.
+    start("First run: first real countable case after onboarding (was 7 taps + 18 chars)", 5);
+    try {
+      await go("/plan");
+      await tap("Paste a plan");
+      await tap("When: Today");
+      // The Paste button reads an in-memory synthetic clipboard, as in review-journeys.js; never the host clipboard.
+      await page.evaluate((v) => Object.defineProperty(navigator, "clipboard", {
+        configurable: true, value: { readText: async () => v },
+      }), "45M for lap chole, ASA 2. General anesthesia with ETT.");
+      await tap("Paste");
+      await tap("Just log it");
+      await page.getByRole("button", { name: "Log case", exact: true }).or(page.getByLabel("Attending, as on your ACGME list", { exact: true }))
+        .or(page.getByLabel("Site, as on your ACGME list", { exact: true })).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+      for (const [label, value] of [["Attending, as on your ACGME list", "Attending A"], ["Site, as on your ACGME list", "Main OR"]])
+        if (await page.getByLabel(label, { exact: true }).filter({ visible: true }).first().isVisible().catch(() => false)) {
+          flow.taps += 1;
+          flow.decisions += 1;
+          await type(label, value);
+        }
+      await tap("Log case");
+      const real = await page.waitForFunction(() => {
+        const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1") || "null")?.data ?? [];
+        const work = JSON.parse(localStorage.getItem("gas:cases-workspace:v1") || "null")?.data ?? [];
+        const c = rows[0];
+        // Countable (D-88): every field the ACGME form requires is set; the sample has left the log and the cases.
+        return rows.length === 1 && !c.sample && c.site === "Main OR" && c.attending === "Attending A" &&
+          c.asa === 2 && c.ageBand === "12 to <65 years" && c.anesthesia.includes("General") &&
+          !work.some((w) => w.draft.sample);
+      }, null, { timeout: 10000 }).then(() => true, () => false);
+      // The year the CA-2 chip set (an ACGME field; LogNotices flags a case whose year differs from its date's).
+      const year = (await stored("gas:acgme-cases:v1"))?.[0]?.yearInProgram;
+      await finish(real && year === 2 && flow.typed === 0 && flow.taps <= 5,
+        real ? `a countable case with the onboarding site and attending, year in program ${year} (expected 2 for CA-2); the sample is gone${flow.typed ? `; ${flow.typed} chars typed (budget 0)` : ""}` : "no countable case, or the sample is still there");
+    } catch (e) {
+      await finish(false, `no case: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+    {
+      // The first-run cost as a whole (review fix): the sheet's taps and characters plus the first real case's, against
+      // the capture journey's 7 taps + 18 characters before U3.7 (the sheet's answers moved there, not away).
+      const [sheet, first] = results.slice(-2);
+      results.push({
+        flow: "First run: training sheet + first real countable case, combined (was 7 taps + 18 chars)", budget: null,
+        taps: sheet.taps + first.taps, typedChars: sheet.typedChars + first.typedChars, appMs: sheet.appMs + first.appMs,
+        humanS: Math.round((sheet.humanS + first.humanS) * 10) / 10, ok: sheet.ok && first.ok,
+        detail: `sheet ${sheet.taps} taps + ${sheet.typedChars} chars; first case ${first.taps} taps + ${first.typedChars} chars`,
+        path: `${sheet.path} ‖ ${first.path}`,
+      });
+    }
 
     console.log(`CPU throttle ${throttle}x, 393x852, clean phone, synthetic cases; page errors: ${errors.length}`);
     for (const r of results)

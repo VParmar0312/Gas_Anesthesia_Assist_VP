@@ -9,9 +9,10 @@ import {
 import {
   Screen,
   Txt,
-  Card,
   Button,
   Notice,
+  Row,
+  RowGroup,
   Skeleton,
   useTheme,
 } from "../../../components/ui";
@@ -41,9 +42,12 @@ import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
+import { FirstRunSheet } from "../../../features/welcome/FirstRunSheet";
+import { withoutSamples } from "../../../content/sample";
 import { TodayDayLine } from "../../../features/schedule/DayLines";
 import {
   logView,
+  showFirstRunSheet,
   showTrainingQuestion,
   showUseQuestion,
 } from "../../../content/onboarding";
@@ -169,7 +173,8 @@ function useTodayCases() {
   const role = usePreference("role");
   const today = useLocalDay();
   const acgme = logView(role).acgme;
-  const view = todayView({ work, log, filing, today, acgme });
+  // U3.7 (S-083): the welcome sample is not in this week's count or bars.
+  const view = todayView({ work, log: withoutSamples(log), filing, today, acgme });
   const card = (c: TodayCase, size: "hero" | "compact") => (
     <CaseCard
       key={c.key}
@@ -433,12 +438,16 @@ function TodayFavorites() {
   );
 }
 
-/** W-13: asked once; the answer only changes what comes first and the library's default depth. */
+/** W-13: asked once; the answer only changes what comes first and the library's default depth.
+ * U3.7 fix pass 2 (native feel, rule 2): a section, not a card holding bordered buttons. The question and a plain Skip
+ * text button head it; the four answers are one grouped list (RowGroup: one surface, hairlines between rows), each row
+ * a left-aligned title with what comes first as its lighter second line, and a chevron.
+ */
 function UseQuestion() {
   const choose = (use: UseMode) =>
     void preferencesStore.update((v) => chooseUse(v, use));
   return (
-    <Card>
+    <View style={{ gap: 8 }}>
       {/* Z-02e: Skip sits beside the question, so at 375×667 every choice and Skip clear the tab bar. */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
@@ -447,7 +456,7 @@ function UseQuestion() {
           </Txt>
         </View>
         <Button
-          subtle
+          plain
           title="Skip"
           hint="Keeps the current order and default view."
           onPress={() =>
@@ -458,15 +467,17 @@ function UseQuestion() {
       <Txt muted size={15}>
         Only the order changes; nothing is hidden. Preferences changes it later.
       </Txt>
-      {USE_MODES.map((m) => (
-        <Button
-          key={m.id}
-          subtle
-          title={`${m.label} · ${m.firsts}`}
-          onPress={() => choose(m.id)}
-        />
-      ))}
-    </Card>
+      <RowGroup>
+        {USE_MODES.map((m) => (
+          <Row
+            key={m.id}
+            title={m.label}
+            detail={m.firsts}
+            onPress={() => choose(m.id)}
+          />
+        ))}
+      </RowGroup>
+    </View>
   );
 }
 
@@ -536,6 +547,8 @@ export default function Home() {
       cases: workspace.data.length,
       logged: logged.data.length + cases.data.length,
     });
+  // U3.7 (S-083): while the first-run sheet asks, the use question waits behind it (one first-run question at a time).
+  const firstRunShowing = storesLoaded && showFirstRunSheet(p, logged.data);
   // W-13 (U2.6b fix 4): a Learner's Today opens on Library search ("Library search first", USE_MODES), above the
   // first-screen block; every other mode keeps search after the cases. The order still comes from todayOrder.
   const searchFirst = todayOrder(p.use)[0] === "search";
@@ -562,10 +575,15 @@ export default function Home() {
       {todayCrisisSlot(fontScale, locked) === "tools" ? <TodayTools /> : null}
       {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
       <WelcomeDemo />
-      {storesLoaded && showUseQuestion(p, welcomeShowing) ? (
+      {storesLoaded && showUseQuestion(p, welcomeShowing) && !firstRunShowing ? (
         <UseQuestion />
       ) : null}
-      {loaded && showTrainingQuestion(p) ? <TrainingQuestion /> : null}
+      {/* U3.7 (S-083): after the sample's count line, one card offers the sheet that asks what the first real case
+          needs; the Today training card waits behind it (one first-run card at a time). */}
+      <FirstRunSheet />
+      {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
+        <TrainingQuestion />
+      ) : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
           <Private key="cases" fallback={null}>

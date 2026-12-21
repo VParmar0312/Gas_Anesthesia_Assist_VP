@@ -16,6 +16,7 @@ import {
   expectedYear,
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
+import { withoutSamples } from "../content/sample";
 
 export default function LogNotices() {
   const { data: prefs } = useStore(preferencesStore);
@@ -28,7 +29,8 @@ export default function LogNotices() {
     years: prefs.residencyYears === "4" ? (4 as const) : (3 as const),
   };
   const prompt = graduationPrompt(residency, today, prefs.lastExportAt);
-  const mismatched = yearMismatches(cases, residency);
+  // U3.7 (S-083): the welcome sample's year is never a mismatch to fix.
+  const mismatched = yearMismatches(withoutSamples(cases), residency);
   const remember = () =>
     preferencesStore.update((p) => ({
       ...p,

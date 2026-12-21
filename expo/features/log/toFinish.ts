@@ -1,5 +1,6 @@
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { caseProblems } from "../../content/acgme/caseModel";
+import { isSample } from "../../content/sample";
 import type { GasCase } from "../../content/caseWorkspace";
 import {
   answerLogQuestion,
@@ -38,8 +39,12 @@ const shell = (draft: AcgmeCase): GasCase => ({
   status: "done",
 });
 
-/** A case is to finish when it was saved with fields owed ("Finish: …", asUnfinished) and still owes them. */
+/**
+ * A case is to finish when it was saved with fields owed ("Finish: …", asUnfinished) and still owes them. U3.7
+ * (S-083): never the welcome sample.
+ */
 export const isToFinish = (c: AcgmeCase) =>
+  !isSample(c) &&
   (c.reconcile ?? []).some((r) => r.startsWith("Finish: ")) &&
   caseProblems(c).length > 0;
 

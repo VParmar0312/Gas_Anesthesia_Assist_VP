@@ -18,6 +18,9 @@ import {
   ProcedureCase,
   PainCase,
 } from "./caseModel";
+import { isSample, withoutSamples } from "../sample";
+import { expectedYear } from "./graduation";
+import type { Residency } from "./pace";
 
 type ProcedureBody = Omit<
   ProcedureCase,
@@ -109,7 +112,10 @@ export type Context = {
 
 /**
  * Defaults for a new draft: the most recent case's year, site and attending (D-11 learned defaults start here). S-010
- * (W-12 rescoped): before the first case, the site typed at onboarding (Preferences homeSite) fills the site.
+ * (W-12 rescoped): before the first case, the site typed at onboarding (Preferences homeSite) fills the site. U3.7
+ * (S-083, review fix): before the first real case, the year in program is the one the residency start puts today in
+ * (the first-run sheet's CA-year chip or the Log tab's residency form), not year 1, so a CA-2's first case is not
+ * flagged as a year mismatch (LogNotices compares with the same expectedYear).
  */
 export function defaultsFrom(
   cases: AcgmeCase[],
@@ -117,29 +123,43 @@ export function defaultsFrom(
   homeSite = "",
   /** K-35: the calendar's site for the day, already matched to a logged site (content/scheduleFeeds.ts daySite). */
   daySite = "",
+  /** U3.7 (S-083): the usual attending typed at onboarding (Preferences homeAttending), until a case has one. */
+  homeAttending = "",
+  /** U3.7 (S-083): the residency the resident set (Preferences residencyStart and residencyYears), if any. */
+  residency?: Residency,
 ): Context {
+  // U3.7: mostRecent skips the welcome sample, so its synthetic site and attending never prefill a real case.
   const last = mostRecent(cases);
   return {
     today,
-    yearInProgram: last?.yearInProgram ?? 1,
+    yearInProgram:
+      last?.yearInProgram ??
+      (residency ? (expectedYear(residency, today) as Context["yearInProgram"]) : 1),
     site: daySite || (last?.site ?? homeSite),
-    attending: last?.attending ?? "",
+    attending: last?.attending ?? homeAttending,
   };
 }
 
 /**
  * Y-11c: the case a "repeat" request copies: "last" is the most recent case, any other value a case ID from the
- * history (a swipe or the Repeat button on a row). Unknown IDs copy nothing.
+ * history (a swipe or the Repeat button on a row). Unknown IDs copy nothing, and neither does the welcome sample.
  */
 export function repeatSource(repeat: string | undefined, cases: AcgmeCase[]): AcgmeCase | undefined {
   if (!repeat) return undefined;
-  return repeat === "last" ? mostRecent(cases) : cases.find((c) => c.caseId === repeat);
+  // U3.7 (S-083): never the welcome sample; a copy of it would carry its synthetic site and attending into a real case.
+  return repeat === "last"
+    ? mostRecent(cases)
+    : cases.find((c) => c.caseId === repeat && !isSample(c));
 }
 
-/** The latest case by date; on the same date, the one saved later (cases are stored in save order). */
+/**
+ * The latest case by date; on the same date, the one saved later (cases are stored in save order). U3.7 (S-083): the
+ * welcome sample is never "the last case" (no defaults, no Repeat last from it).
+ */
 export function mostRecent(cases: AcgmeCase[]): AcgmeCase | undefined {
   let best: AcgmeCase | undefined;
-  for (const c of cases) if (!best || c.date >= best.date) best = c;
+  for (const c of cases)
+    if (!isSample(c) && (!best || c.date >= best.date)) best = c;
   return best;
 }
 
@@ -199,6 +219,7 @@ export function draftFromCase(
   delete copy.reconcile;
   delete copy.tags;
   delete copy.complications;
+  delete copy.sample;
   return { ...copy, caseId: newCaseId(random), date: today };
 }
 
@@ -246,7 +267,9 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
           ))) &&
       (c.reconcile === undefined ||
         (Array.isArray(c.reconcile) &&
-          c.reconcile.every((x: unknown) => typeof x === "string")));
+          c.reconcile.every((x: unknown) => typeof x === "string"))) &&
+      // U3.7 (S-083): the welcome sample's flag, only ever true.
+      (c.sample === undefined || c.sample === true);
     if (!header || !optional) return false;
     if (c.kind === "pain")
       return [
@@ -291,6 +314,7 @@ export function templateFromCase(c: AcgmeCase): Template {
     "reconcile",
     "tags",
     "complications",
+    "sample",
   ])
     delete body[k];
   const what =
@@ -362,10 +386,10 @@ export function cleanPrivateFields(
   return { case: out, findings };
 }
 
-/** Staff names to keep: every attending the resident has logged, plus the one on the draft. */
+/** Staff names to keep: every attending the resident has logged (never the sample's, U3.7), plus the one on the draft. */
 export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
   ...new Set(
-    [...cases.map((c) => c.attending), draft?.attending ?? ""]
+    [...withoutSamples(cases).map((c) => c.attending), draft?.attending ?? ""]
       .map((n) => n.trim())
       .filter(Boolean),
   ),
@@ -381,7 +405,8 @@ export function knownValues(
   limit = 8,
 ): string[] {
   const seen = new Map<string, string>();
-  const ordered = cases
+  // U3.7 (S-083): the welcome sample's synthetic site and attending are never offered as choices.
+  const ordered = withoutSamples(cases)
     .map((c, i) => ({ c, i }))
     .sort((a, b) => b.c.date.localeCompare(a.c.date) || b.i - a.i);
   for (const { c } of ordered) {

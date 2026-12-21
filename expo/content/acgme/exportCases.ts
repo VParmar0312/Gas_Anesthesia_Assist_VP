@@ -7,6 +7,7 @@ import { independence } from "./independence";
 import { AcgmeCase } from "./caseModel";
 import { countsTowardLabels } from "./explainLabels";
 import { rules } from "./rules";
+import { withoutSamples } from "../sample";
 
 /** CSV cell: quoted, quotes doubled, and a leading = + - @ tab or CR neutralised so a spreadsheet never runs it. */
 export function csvCell(value: unknown): string {
@@ -39,7 +40,8 @@ export function acgmeCasesCsv(
       ? ["private_label", "private_note", "tags", "complications"]
       : []),
   ];
-  const rows = [...cases]
+  // U3.7 (S-083): the welcome sample is never exported (CSV, backup or summary).
+  const rows = [...withoutSamples(cases)]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((c) => {
       const p = c.kind === "procedure" ? c : undefined;
@@ -79,7 +81,7 @@ export function acgmeCasesJson(cases: AcgmeCase[], now: Date): string {
       format: "gas-acgme-cases",
       version: 1,
       exportedAt: now.toISOString(),
-      cases,
+      cases: withoutSamples(cases),
     },
     null,
     2,
@@ -106,6 +108,7 @@ export function credentialingHtml(
   }[],
   now: Date,
 ): string {
+  cases = withoutSamples(cases);
   const minRows = requirements
     .map((r) => {
       const pr = rules.minimums.find((m) => m.id === r.ruleId)?.pr ?? "";

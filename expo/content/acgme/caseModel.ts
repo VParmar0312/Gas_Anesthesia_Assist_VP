@@ -86,6 +86,8 @@ type Header = {
   /** D-03: the older CaseRecord this case came from, and what the resident still has to confirm. */
   legacyId?: string;
   reconcile?: string[];
+  /** U3.7 (S-083): the welcome sample (content/sample.ts). Never counted, listed to finish or file, filed or exported. */
+  sample?: true;
 };
 
 export type ProcedureCase = Header & {

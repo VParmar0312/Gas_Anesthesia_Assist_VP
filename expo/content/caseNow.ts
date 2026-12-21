@@ -19,6 +19,7 @@ import {
 import { searchEntries } from "../services/search";
 import { numberInput } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
+import { isSample } from "./sample";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -57,10 +58,13 @@ export function loggedToday(cases: GasCase[], today: string): GasCase[] {
     .sort((a, b) => (b.loggedAt ?? "").localeCompare(a.loggedAt ?? ""));
 }
 
-/** W-20: cases dated today or earlier that are not in the case log yet, oldest first. */
+/**
+ * W-20: cases dated today or earlier that are not in the case log yet, oldest first. U3.7 (S-083): never the welcome
+ * sample, so it is not in "Log all of today's cases" or the end-of-shift "cases to log" (content/shiftReminder.ts).
+ */
 export function toLogThroughToday(cases: GasCase[], today: string): GasCase[] {
   return cases
-    .filter((c) => open(c) && c.draft.date <= today)
+    .filter((c) => open(c) && !isSample(c.draft) && c.draft.date <= today)
     .sort(
       (a, b) =>
         a.draft.date.localeCompare(b.draft.date) ||
