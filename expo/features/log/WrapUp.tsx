@@ -20,6 +20,9 @@
  * Fix pass 5 (lead review): only a case the Log can take has the include check (wrapUpIncludable); a detail no chip
  * gives is typed on the case's own page, which "Open case page" opens with its log sheet (wrapUpFinishHref), after the
  * wrap-up has closed. The Log tab's finish list holds logged cases only, never these, so no line sends a case there.
+ * S-178 to S-180: `answers` keeps of `given` what the cards still ask (wrapUpLive); the Log patches stored cases as
+ * it finds them (wrapUpWrite) and leaves out a case changed since this render (wrapUpKeep); every suggested value the
+ * Log files is on screen, marked (D-51, withValues).
  */
 import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -32,6 +35,9 @@ import { knownValues } from "../../content/acgme/quickLog";
 import { useLocalDay } from "../../services/useServiceDay";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
+import { IncludeValues, withValues } from "./IncludeValues";
+import { wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
+import { wrapUpChangedSaid } from "./wrapUpValues";
 import {
   wrapUpFinishHref,
   wrapUpFolded,
@@ -39,12 +45,15 @@ import {
   wrapUpHeader,
   wrapUpIncludable,
   wrapUpLeft,
+  wrapUpLive,
   wrapUpOpen,
   wrapUpOwing,
   wrapUpPlan,
   wrapUpReopenAfter,
   wrapUpSaid,
   wrapUpSections,
+  wrapUpShownValues,
+  wrapUpSuggestedHint,
   wrapUpSummary,
   wrapUpToggle,
   wrapUpTypes,
@@ -63,7 +72,7 @@ export function WrapUp() {
   const countLine = useCountLine();
   const today = useLocalDay();
   const [open, setOpen] = useState(() => wrap === "1");
-  const [answers, setAnswers] = useState<Record<string, WrapAnswer[]>>({});
+  const [given, setAnswers] = useState<Record<string, WrapAnswer[]>>({});
   // Finished cases the resident tapped open again; a single-choice answer folds the case back.
   const [reopened, setReopened] = useState<ReadonlySet<string>>(() => new Set());
   // Cases that owe nothing and that the resident checked: only these (and answered cases) are logged.
@@ -85,6 +94,7 @@ export function WrapUp() {
     sites: knownValues(log, "site"),
   });
   const cards = sections.flatMap((s) => s.cards);
+  const answers = wrapUpLive(cards, given);
   if (!cards.length && !said && !open) return null;
   // The one Log covers every case shown: every section is on the one list.
   const plan = wrapUpPlan(wrapUpOpen(list, today), answers, new Date(), included);
@@ -98,21 +108,17 @@ export function WrapUp() {
     try {
       const now = new Date();
       // Only the answered cases are written; the answers go on first, so a case skipped here keeps them in the wrap-up.
-      const byId = new Map(
-        plan.cases.filter((c) => answers[c.id]).map((c) => [c.id, c]),
-      );
-      await workspaceStore.update((v) => v.map((c) => byId.get(c.id) ?? c));
-      const result = await saveToLog(
-        workspaceStore,
-        acgmeCaseStore,
-        plan.log,
-        now,
-        "ready",
-      );
-      feel("caseSaved");
+      // S-180: applied to each case as the store holds it now (never a render snapshot, services/workspaceLog.ts).
+      // S-178 fix pass 2: saveToLog leaves out, under its queue, a case whose values differ from this render's.
+      await workspaceStore.update((v) => wrapUpWrite(v, answers, now));
+      const keep = wrapUpKeep(plan.cases);
+      const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep);
+      const changed = result.left.length;
+      // Nothing logged (every case changed): no success haptic.
+      if (plan.log.length > changed) feel("caseSaved");
       setSaid(
         withCount(
-          wrapUpSaid(plan.log.length, plan.skipped.length),
+          wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
           countLine(result.before, result.log),
         ),
       );
@@ -246,6 +252,7 @@ export function WrapUp() {
                 <Txt>{c.title}</Txt>
                 <Txt muted size={13}>
                   {included.has(c.id) ? "Owes nothing. Logged when you tap Log." : "Owes nothing."}
+                  {wrapUpSuggestedHint(c.values, included.has(c.id))}
                 </Txt>
               </View>
             }
@@ -255,13 +262,16 @@ export function WrapUp() {
               setIncluded((all) => wrapUpToggle(all, c.id));
             }}
           />
+          {/* S-179: what the Log would file, so no value is logged unseen; a suggested value says so (D-51). */}
+          <IncludeValues values={c.values} />
         </View>
       );
     const summary = wrapUpSummary(c, answers[c.id]);
+    const shown = wrapUpShownValues(plan.cases.find((x) => x.id === c.id));
     // Fix pass (native feel): an answered case's mark is a status, a plain checkmark in the row's muted ink (Row's
     // icon), never the circle or the accent of the include control above, so only that control reads as tappable.
     if (wrapUpFolded(c.id, plan.ready, reopened))
-      return (
+      return withValues(
         <Row
           key={c.id}
           title={summary}
@@ -270,11 +280,12 @@ export function WrapUp() {
           label={`${summary}. Ready to log.`}
           hint="Shows its questions again."
           onPress={() => reopen(c.id, true)}
-        />
+        />,
+        shown,
       );
     return (
       <View key={c.id} style={{ gap: 12, paddingBottom: 12 }}>
-        {reopened.has(c.id) && plan.ready.includes(c.id) ? (
+        {withValues(reopened.has(c.id) && plan.ready.includes(c.id) ? (
           <Row
             title={summary}
             icon="tick"
@@ -287,7 +298,7 @@ export function WrapUp() {
           <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
             <Txt bold>{c.title}</Txt>
           </View>
-        )}
+        ), shown)}
         {c.questions.map((q) => {
           const values = chosen(c.id, q.field);
           return (

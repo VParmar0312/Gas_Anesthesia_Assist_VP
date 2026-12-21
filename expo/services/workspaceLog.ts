@@ -14,15 +14,22 @@ export async function saveToLog(
   ids: string[],
   now: Date,
   intent: "ready" | "finish-later",
+  keep?: (c: GasCase) => boolean,
 ) {
   let result: LogResult | undefined;
+  // S-178 fix pass 2: the ids `keep` refused under this queue (a case changed since the caller drew it); not logged.
+  let left: string[] = [];
   // S-007 (stranger review, run 144): the log as this write found it, so a count line compares against what was
   // stored, not a render snapshot that may not have loaded yet.
   let before: AcgmeCase[] = [];
   await workspace.updateAfter(async (cases) => {
+    // Asked of each case as stored now, so a write queued after the caller's render is seen. An id with no case
+    // passes, as before (logCases skips it).
+    left = keep ? ids.filter((id) => cases.some((c) => c.id === id && !keep(c))) : [];
+    const take = ids.filter((id) => !left.includes(id));
     await log.update((current) => {
       before = current;
-      result = logCases(cases, current, ids, now);
+      result = logCases(cases, current, take, now);
       // Re-evaluate under both queues. An edit or cleanup can make a required
       // field missing after the confirmation card was drawn. Abort the whole batch.
       if (intent !== "finish-later" && result.owed.length)
@@ -33,7 +40,7 @@ export async function saveToLog(
     });
     return result!.cases;
   });
-  return { ...result!, before };
+  return { ...result!, before, left };
 }
 
 /** Only copy explicitly edited fields. A more recent unrelated log edit must survive. */

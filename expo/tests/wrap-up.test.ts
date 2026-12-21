@@ -26,8 +26,21 @@ import {
   wrapUpIncludable,
   wrapUpFinishHref,
   wrapUpTypes,
+  wrapUpLive,
+  wrapUpApply,
+  wrapUpSuggestedHint,
+  wrapUpShownValues,
+  wrapUpValues,
+  wrapUpValuesSpoken,
+  wrapUpValueText,
   type WrapAnswer,
 } from "../features/log/wrapUpModel";
+import { isGasCases, suggestedFields } from "../content/caseWorkspace";
+import { wrapUpKeep, wrapUpWrite } from "../features/log/wrapUpWrite";
+import { wrapUpChangedSaid } from "../features/log/wrapUpValues";
+import { saveToLog } from "../services/workspaceLog";
+import { isAcgmeCases } from "../content/acgme/quickLog";
+import { Store, type KeyValue } from "../services/store";
 import { toFinish } from "../content/todayCases";
 import { anesthesiaTypes, procedureCategories } from "../content/acgme/caseModel";
 
@@ -332,7 +345,10 @@ test("U3.6: after a log the line says how many and where they are filed from", (
   assert.equal(wrapUpSaid(3, 0), "Logged 3. File them from Ready to file.");
   assert.equal(wrapUpSaid(2, 1), "Logged 2. File them from Ready to file. 1 case still needs a detail and stays in Wrap up.");
   assert.equal(wrapUpSaid(1, 3), "Logged 1. File them from Ready to file. 3 cases still need a detail and stay in Wrap up.");
-  assert.match(wrapSrc(), /wrapUpSaid\(plan\.log\.length, plan\.skipped\.length\)/);
+  // S-178 fix pass 2: the line counts what was logged (plan.log less saveToLog's `left`); a case left out because it
+  // changed is not counted with the skipped ones: it has its own clause (wrapUpChangedSaid, tested in S-178 below).
+  assert.match(wrapSrc(), /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\) \+ wrapUpChangedSaid\(changed\)/);
+  assert.equal(wrapUpSaid(0, 1), "Nothing logged. 1 case still needs a detail and stays in Wrap up.");
 });
 
 test("U3.6 fix pass: a case whose last question is answered folds to one row (procedure · answer, a check); a tap opens it", () => {
@@ -361,11 +377,12 @@ test("U3.6 fix pass: a case whose last question is answered folds to one row (pr
     "Cesarean · General, Spinal",
   );
   assert.equal(wrapUpSummary(cards[2]), "Tonsillectomy", "owed nothing: the procedure alone");
-  // The view: the folded case is one Row with the check, named for VoiceOver, and its tap reopens it.
+  // The view: the folded case is one Row with the check, named for VoiceOver, and its tap reopens it. S-179 fix pass 3:
+  // the Row goes through withValues, which returns it alone unless a value is still suggested (tested in S-179 below).
   const src = wrapSrc();
   assert.match(
     src,
-    /if \(wrapUpFolded\(c\.id, plan\.ready, reopened\)\) return \( <Row key=\{c\.id\} title=\{summary\} icon="tick" expanded=\{false\} label=\{`\$\{summary\}\. Ready to log\.`\} hint="Shows its questions again\." onPress=\{\(\) => reopen\(c\.id, true\)\} \/> \);/,
+    /if \(wrapUpFolded\(c\.id, plan\.ready, reopened\)\) return withValues\( <Row key=\{c\.id\} title=\{summary\} icon="tick" expanded=\{false\} label=\{`\$\{summary\}\. Ready to log\.`\} hint="Shows its questions again\." onPress=\{\(\) => reopen\(c\.id, true\)\} \/>, shown, \);/,
   );
   // A single-choice answer folds a reopened case back; a technique (multi) keeps it open for the next one (fix pass 3:
   // the model's wrapUpReopenAfter, tested below).
@@ -521,8 +538,9 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   const src = wrapSrc();
   assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\)\);/);
   assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
-  assert.match(src, /await saveToLog\( workspaceStore, acgmeCaseStore, plan\.log, now, "ready", \);/);
-  assert.match(src, /wrapUpSaid\(plan\.log\.length, plan\.skipped\.length\)/);
+  // S-178 fix pass 2: the Log hands plan.log to saveToLog with wrapUpKeep, which leaves out a case changed since.
+  assert.match(src, /const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep\);/);
+  assert.match(src, /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\)/);
   assert.doesNotMatch(src, /saveToLog\([^)]*plan\.ready/);
   assert.match(src, /if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round label=\{`Log \$\{c\.title\}\. It owes nothing\.`\}/);
   assert.match(src, /checked=\{included\.has\(c\.id\)\} onPress=\{\(\) => \{ feel\("answerChosen"\); setIncluded\(\(all\) => wrapUpToggle\(all, c\.id\)\); \}\}/);
@@ -734,4 +752,483 @@ test("U3.6 fix pass 5: the place the wrap-up names holds its cases: the case pag
   assert.doesNotMatch(src, /To finish/);
   for (const line of [wrapUpFooter(0, 0).note, wrapUpSaid(2, 1), wrapUpSaid(1, 3)]) assert.doesNotMatch(line ?? "", /To finish/);
   assert.match(src, /`\$\{plan\.skipped\.length\} still \$\{plan\.skipped\.length === 1 \? "owes a field and stays" : "owe a field and stay"\} in Wrap up\.`/);
+});
+
+// S-178 to S-180 (stranger review of 0cde2b2 and a346f7c). A fresh run of valid labels.
+let r10 = 0;
+const g10 = (patch: Partial<ProcedureCase>) => {
+  r10 += 1;
+  return gas({ caseId: `G-7AAA${"ABCDEFGHJKLMNPQRSTUVWXYZ"[r10]}`, ...patch });
+};
+
+test("S-178: a case answered, then given that field from elsewhere, owes nothing and is not logged without its check", () => {
+  const owing = g10({ procedure: "Hernia repair", asa: 0 as never });
+  // The resident taps ASA 3 on the sheet.
+  const given: Record<string, WrapAnswer[]> = { [owing.id]: [{ field: "asa", values: ["3"] }] };
+  const before = wrapUpPlan([owing], given, now);
+  assert.deepEqual(before.log, [owing.id], "answered: the Log takes it");
+  // Then the case gets its ASA from elsewhere (the case page, another sheet) and asks nothing.
+  const changed: GasCase = { ...owing, draft: { ...owing.draft, asa: 2 } as AcgmeCase };
+  assert.deepEqual(logQuestions(changed), [], "owes nothing now");
+  const plan = wrapUpPlan([changed], given, now);
+  assert.deepEqual(plan.ready, [changed.id]);
+  assert.deepEqual(plan.log, [], "the stale answer does not mark it as seen");
+  assert.deepEqual(plan.unchecked, [changed.id], "it waits for its check like any case that owes nothing");
+  assert.equal((plan.cases[0].draft as ProcedureCase).asa, 2, "the value set elsewhere stands");
+  // The view reads only the live answers: none, so the sheet is not dirty and the footer asks for the check.
+  const cards = wrapUpCards([changed], context);
+  const answers = wrapUpLive(cards, given);
+  assert.deepEqual(answers, {});
+  assert.equal(Object.keys(answers).length > 0 || new Set<string>().size > 0, false, "dirty is false");
+  assert.deepEqual(wrapUpFooter(plan.log.length, wrapUpLeft(cards, answers), plan.unchecked.length, wrapUpOwing(cards, answers)), {
+    note: "Check the 1 case that owes nothing to log it.",
+  });
+  // Checked, it is logged as it stands.
+  assert.deepEqual(wrapUpPlan([changed], given, now, new Set([changed.id])).log, [changed.id]);
+  // wrapUpLive keeps answers to fields still asked, drops the rest and every id with no card.
+  const two = g10({ asa: 0 as never, attending: "" });
+  const kept = wrapUpLive(wrapUpCards([two], context), {
+    [two.id]: [
+      { field: "asa", values: ["2"] },
+      { field: "ageBand", values: ["12 to <65 years"] },
+    ],
+    gone: [{ field: "asa", values: ["1"] }],
+  });
+  assert.deepEqual(kept, { [two.id]: [{ field: "asa", values: ["2"] }] });
+  // The view: the tapped answers are `given`; every reader uses the live `answers`.
+  const src = wrapSrc();
+  assert.match(src, /const \[given, setAnswers\] = useState<Record<string, WrapAnswer\[\]>>\(\{\}\);/);
+  assert.match(src, /const cards = sections\.flatMap\(\(s\) => s\.cards\); const answers = wrapUpLive\(cards, given\);/);
+  assert.doesNotMatch(src, /const \[answers, setAnswers\]/);
+});
+
+test("S-180: the one Log applies the answers to the stored case as the write finds it; a field written in between survives", async () => {
+  const disk = new Map<string, string>();
+  const kv: KeyValue = {
+    async getItem(key: string) {
+      return disk.get(key) ?? null;
+    },
+    async setItem(key: string, value: string) {
+      disk.set(key, value);
+    },
+  };
+  const store = new Store<GasCase[]>(kv, "workspace", [], isGasCases);
+  // The attending is owed (a storable draft: the store refuses an ASA of 0).
+  const c = g10({ procedure: "Knee arthroscopy", attending: "" });
+  await store.update(() => [c]);
+  // The sheet is drawn and the resident answers Attending B: the plan is made from this render's copy.
+  const shown = store.snapshot().data;
+  const answers = wrapUpLive(wrapUpCards(shown, context), { [c.id]: [{ field: "attending", values: ["Attending B"] }] });
+  const plan = wrapUpPlan(shown, answers, now);
+  assert.deepEqual(plan.log, [c.id]);
+  // Before Log: the procedure and the site are changed elsewhere (the case page).
+  await store.update((v) =>
+    v.map((x) => (x.id === c.id ? { ...x, draft: { ...x.draft, procedure: "Knee arthroscopy, revised", site: "Satellite OR" } as AcgmeCase } : x)),
+  );
+  // Log: WrapUp.tsx's own update line.
+  await store.update((v) => wrapUpWrite(v, answers, now));
+  const [saved] = store.snapshot().data;
+  const d = saved.draft as ProcedureCase;
+  assert.equal(d.procedure, "Knee arthroscopy, revised", "the write in between survives");
+  assert.equal(d.site, "Satellite OR");
+  assert.equal(d.attending, "Attending B", "the answer is applied");
+  // The render's copy would have put the old procedure and site back.
+  assert.equal((plan.cases[0].draft as ProcedureCase).procedure, "Knee arthroscopy");
+  // S-178 fix pass 2: the site the sheet never drew is a changed value, so the Log's keep leaves this case out.
+  assert.equal(wrapUpKeep(plan.cases)(saved), false);
+  assert.equal(wrapUpKeep(plan.cases)(wrapUpWrite(shown, answers, now)[0]), true, "unchanged since the render: kept");
+  // An answer to a field set in between changes nothing.
+  const again = wrapUpApply(saved, [{ field: "attending", values: ["Attending A"] }], now);
+  assert.equal((again.draft as ProcedureCase).attending, "Attending B");
+  // wrapUpApply is the plan's own reduce: LOG_ORDER, whatever order tapped.
+  const two = g10({ asa: 0 as never, attending: "" });
+  const tapped: WrapAnswer[] = [
+    { field: "attending", values: ["Attending B"] },
+    { field: "asa", values: ["3"] },
+  ];
+  assert.deepEqual(wrapUpApply(two, tapped, now), wrapUpPlan([two], { [two.id]: tapped }, now).cases[0]);
+  // The view: no map of render copies; the live store value is patched, then saveToLog runs with the render's keep.
+  const src = wrapSrc();
+  assert.doesNotMatch(src, /byId/);
+  assert.match(
+    src,
+    /await workspaceStore\.update\(\(v\) => wrapUpWrite\(v, answers, now\)\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep\);/,
+  );
+  assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
+});
+
+test("S-179: a case that owes nothing shows the values the Log files, each suggested value marked Suggested", () => {
+  const plain = g10({ procedure: "Thyroidectomy" });
+  // As log-flow.test.ts suggestedCase: the technique and the attending are still suggestions (the draft matches).
+  const base = g10({ procedure: "Knee arthroscopy", anesthesia: ["General"], attending: "Attending B", category: "Cesarean section" });
+  const suggested: GasCase = {
+    ...base,
+    history: [
+      ...base.history,
+      {
+        at: now.toISOString(),
+        input: "build",
+        added: "x",
+        fields: [
+          { field: "anesthesia", before: [], after: ["General"], suggested: true },
+          { field: "attending", before: "", after: "Attending B", suggested: true },
+          { field: "site", before: "", after: "Main OR", suggested: true },
+        ],
+      },
+    ] as GasCase["history"],
+  };
+  const [p, s] = wrapUpCards([plain, suggested], context);
+  assert.deepEqual(
+    p.values.map((v) => [v.field, wrapUpValueText(v), !!v.suggested]),
+    [
+      ["anesthesia", "General", false],
+      ["asa", "ASA 2", false],
+      ["ageBand", "12 to <65 years", false],
+      ["attending", "Attending A", false],
+      ["site", "Main OR", false],
+    ],
+    "no category on the draft: not shown",
+  );
+  assert.deepEqual(
+    wrapUpValues(suggested).map((v) => [v.field, !!v.suggested]),
+    [
+      ["anesthesia", true],
+      ["asa", false],
+      ["ageBand", false],
+      ["attending", true],
+      ["site", false],
+      ["category", false],
+    ],
+    "marked where the confirmation card marks them; the site never is",
+  );
+  assert.deepEqual(s.values, wrapUpValues(suggested));
+  assert.equal(
+    wrapUpValuesSpoken(s.values),
+    "Anesthesia, General, suggested. ASA, 2. Age band, 12 to <65 years. Attending, Attending B, suggested. Site, Main OR. Category, Cesarean section",
+  );
+  // Both are includable, and the suggested case is logged only once checked, its values on screen.
+  const plan = wrapUpPlan([plain, suggested], {}, now);
+  assert.ok(wrapUpIncludable(s, plan.ready));
+  assert.deepEqual(plan.log, []);
+  // The view draws the values after the check in the include branch, with the Suggested tag and its own spoken label.
+  const src = wrapSrc();
+  const include = src.slice(src.indexOf("if (wrapUpIncludable(c, plan.ready)) return ("), src.indexOf("const summary = wrapUpSummary("));
+  assert.match(include, /^if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round label=\{`Log \$\{c\.title\}\. It owes nothing\.`\}/);
+  assert.match(include, /checked=\{included\.has\(c\.id\)\} onPress=\{\(\) => \{ feel\("answerChosen"\); setIncluded\(\(all\) => wrapUpToggle\(all, c\.id\)\); \}\} \/> \{\/\* S-179:[^]*?\*\/\} <IncludeValues values=\{c\.values\} \/> <\/View> \);/);
+  assert.match(src, /import \{ IncludeValues, withValues \} from "\.\/IncludeValues";/);
+  assert.equal(src.match(/<IncludeValues\b/g)?.length, 1, "drawn by hand only in the include branch; question cards use withValues");
+  // IncludeValues: one wrapping line of the values, its own spoken label, the Suggested mark after each suggested value.
+  const row = readFileSync(join(__dirname, "..", "features/log/IncludeValues.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(row, /if \(!values\.length\) return null; return \( <View accessible accessibilityLabel=\{wrapUpValuesSpoken\(values\)\} style=\{\{ flexDirection: "row", flexWrap: "wrap",/);
+  // Fix pass (design review): each value is one unbreakable item with its mark, so a line breaks only between values.
+  // Fix pass 2: no " · " separator (it hung at a wrapped line's end, "ASA 2 ·"); a fixed 12 pt column gap sets values
+  // apart instead.
+  assert.match(row, /alignItems: "center", columnGap: 12, paddingLeft:/);
+  assert.match(row, /\{values\.map\(\(v\) => \( <View key=\{v\.field\} style=\{\{ flexDirection: "row", alignItems: "center", flexShrink: 1 \}\}> <Txt muted size=\{13\}> \{wrapUpValueText\(v\)\} <\/Txt> \{v\.suggested \? <SuggestedMark fontScale=\{fontScale\} \/> : null\} <\/View> \)\)\}/);
+  assert.doesNotMatch(row.slice(row.indexOf("export function IncludeValues")), /·/, "no separator character on the values line");
+  // One 13/19 rhythm: the mark's word sits on the value text's 19 pt line, its sparkle inside the cap height, the
+  // Suggested word and role from the provenance model (purple means Suggested only, D-60), and no row gap or 28 pt
+  // minimum height (ProvenanceTag's) to lift a line with a suggestion above one without. The mark is medium (500),
+  // one step under a label's semibold, so the value it marks stays the hero.
+  assert.match(row, /const ink = roles\(useTheme\(\)\)\[provenance\.suggested\.role\]\.ink;/);
+  assert.match(row, /<Sparkles size=\{scaledIconSize\(10, fontScale\)\} color=\{ink\} strokeWidth=\{2\} \/> <Text style=\{\{ color: ink, fontSize: typeScale\.footnote\.size, lineHeight: typeScale\.footnote\.line, fontWeight: "500" \}\}>\{provenanceText\("suggested"\)\}<\/Text>/);
+  assert.doesNotMatch(row, /minHeight|rowGap|\bgap: (?!4,)|<ProvenanceTag\b/);
+  assert.doesNotMatch(src, /<ProvenanceTag\b|<SuggestedMark\b/, "the mark is drawn by IncludeValues, never on a question");
+});
+
+test("S-179 fix pass: an include row with suggested values says so on its status line; one without keeps \"Owes nothing.\"", () => {
+  const values = wrapUpValues(g10({ procedure: "Thyroidectomy" }));
+  assert.equal(wrapUpSuggestedHint(values, false), "", "no suggestion: the line stays \"Owes nothing.\"");
+  assert.equal(wrapUpSuggestedHint(values, true), "");
+  const two = values.map((v) => (v.field === "anesthesia" || v.field === "attending" ? { ...v, suggested: true as const } : v));
+  // Fix pass 2 (copy): one active clause that fits one SE line (42 characters, under the 13 pt line's ~48).
+  // S-179 fix pass 4: nothing records acceptance, so the check "logs" them and, checked, they are "included".
+  const line = "Owes nothing." + wrapUpSuggestedHint(two, false);
+  assert.equal(line, "Owes nothing. Check logs 2 suggestions.");
+  assert.ok(line.length <= 42, `${line.length} characters`);
+  assert.equal(
+    "Owes nothing. Logged when you tap Log." + wrapUpSuggestedHint(two, true),
+    "Owes nothing. Logged when you tap Log. 2 suggestions included.",
+  );
+  const one = values.map((v) => (v.field === "attending" ? { ...v, suggested: true as const } : v));
+  assert.equal(wrapUpSuggestedHint(one, false), " Check logs 1 suggestion.");
+  assert.equal(wrapUpSuggestedHint(one, true), " 1 suggestion included.");
+  // No string in wrapUpValues.ts claims acceptance (its comments may name the word; its copy may not).
+  const valuesSrc = readFileSync(join(__dirname, "..", "features/log/wrapUpValues.ts"), "utf8");
+  const strings = valuesSrc.match(/(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g) ?? [];
+  assert.ok(strings.some((x) => x.includes("Check logs")), "the string scan sees the hint's copy");
+  assert.deepEqual(strings.filter((x) => /accept/i.test(x)), []);
+  // The view appends it to the pinned status line, inside the same text, for the row's own values.
+  assert.match(
+    wrapSrc(),
+    /\{included\.has\(c\.id\) \? "Owes nothing\. Logged when you tap Log\." : "Owes nothing\."\} \{wrapUpSuggestedHint\(c\.values, included\.has\(c\.id\)\)\} <\/Txt>/,
+  );
+});
+
+test("S-179 fix pass 3: an answered case's suggested values are on screen before the footer logs them", () => {
+  // A case owing only ASA whose technique and attending are still suggestions (as log-flow.test.ts suggestedCase).
+  const base = g10({ procedure: "Hernia repair", asa: 0 as never, anesthesia: ["General"], attending: "Attending B" });
+  const c: GasCase = {
+    ...base,
+    history: [
+      ...base.history,
+      {
+        at: now.toISOString(),
+        input: "build",
+        added: "x",
+        fields: [
+          { field: "anesthesia", before: [], after: ["General"], suggested: true },
+          { field: "attending", before: "", after: "Attending B", suggested: true },
+        ],
+      },
+    ] as GasCase["history"],
+  };
+  const [card] = wrapUpCards([c], context);
+  assert.deepEqual(card.questions.map((q) => q.field), ["asa"]);
+  const show = (x: GasCase | undefined) => wrapUpShownValues(x).map((v) => [v.field, wrapUpValueText(v), !!v.suggested]);
+  // Before the answer: the card shows its values under its title, the owed ASA left to its question.
+  assert.deepEqual(show(c), [
+    ["anesthesia", "General", true],
+    ["ageBand", "12 to <65 years", false],
+    ["attending", "Attending B", true],
+    ["site", "Main OR", false],
+  ]);
+  // Answered ASA 3: the footer logs it, folded, and the values it files are read from the applied case.
+  const answers: Record<string, WrapAnswer[]> = { [c.id]: [{ field: "asa", values: ["3"] }] };
+  const plan = wrapUpPlan([c], answers, now);
+  assert.deepEqual(plan.log, [c.id]);
+  assert.equal(wrapUpIncludable(card, plan.ready), false, "a question card: no include check");
+  assert.equal(wrapUpFolded(c.id, plan.ready, new Set()), true);
+  assert.equal(wrapUpSummary(card, answers[c.id]), "Hernia repair · ASA 3", "the summary names the answer only");
+  assert.deepEqual(show(plan.cases.find((x) => x.id === c.id)), [
+    ["anesthesia", "General", true],
+    ["asa", "ASA 3", false],
+    ["ageBand", "12 to <65 years", false],
+    ["attending", "Attending B", true],
+    ["site", "Main OR", false],
+  ]);
+  assert.equal(
+    wrapUpValuesSpoken(wrapUpShownValues(plan.cases[0])),
+    "Anesthesia, General, suggested. ASA, 3. Age band, 12 to <65 years. Attending, Attending B, suggested. Site, Main OR",
+  );
+  // A case with nothing suggested shows no line: its card is as before.
+  const plain = g10({ procedure: "Thyroidectomy", asa: 0 as never });
+  assert.deepEqual(wrapUpShownValues(plain), []);
+  assert.deepEqual(wrapUpShownValues(wrapUpPlan([plain], { [plain.id]: [{ field: "asa", values: ["2"] }] }, now).cases[0]), []);
+  assert.deepEqual(wrapUpShownValues(undefined), []);
+  // The view: every question card's head (folded Row, reopened Row or title) goes through withValues with the applied
+  // case's values, so a footer-logged case never files a suggestion unseen.
+  const src = wrapSrc();
+  assert.match(src, /const shown = wrapUpShownValues\(plan\.cases\.find\(\(x\) => x\.id === c\.id\)\);/);
+  assert.match(src, /if \(wrapUpFolded\(c\.id, plan\.ready, reopened\)\) return withValues\( <Row key=\{c\.id\}[^]*?\/>, shown, \);/);
+  assert.match(src, /\{withValues\(reopened\.has\(c\.id\) && plan\.ready\.includes\(c\.id\) \? \( <Row[^]*?<Txt bold>\{c\.title\}<\/Txt> <\/View> \), shown\)\}/);
+  assert.equal(src.match(/withValues\(/g)?.length, 2);
+  // withValues: the head alone when nothing is suggested (a Row stays RowGroup's child), else the head and the line,
+  // inset under a Row's title past its icon, or under a bare title.
+  const row = readFileSync(join(__dirname, "..", "features/log/IncludeValues.tsx"), "utf8").replace(/\s+/g, " ");
+  assert.match(row, /if \(!values\.length\) return head; return \( <View key=\{head\.key \?\? undefined\}> \{head\} <IncludeValues values=\{values\} lead=\{head\.type === Row \? "row" : "text"\} \/> <\/View> \);/);
+  assert.match(row, /const icon = lead === "row" && fontScale < ACCESSIBILITY_SCALE \? scaledIconSize\(20, fontScale\) \+ 12 : 0;/);
+});
+
+test("S-178 fix pass: a field answered on the sheet and filled by a write before Log is not logged; the case stays as an include check", async () => {
+  const mem = (): KeyValue => {
+    const disk = new Map<string, string>();
+    return { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => void disk.set(k, v) };
+  };
+  const workspace = new Store<GasCase[]>(mem(), "workspace", [], isGasCases);
+  const log = new Store<AcgmeCase[]>(mem(), "log", [], isAcgmeCases);
+  // Two cases owe the attending (storable drafts: the store refuses an ASA of 0).
+  const built = g10({ procedure: "Shoulder arthroscopy", attending: "" });
+  const kept = g10({ procedure: "Carpal tunnel release", attending: "" });
+  await workspace.update(() => [built, kept]);
+  // The sheet is drawn and the resident answers both: the plan, and so the ids the Log takes, come from this render.
+  const shown = workspace.snapshot().data;
+  const answers = wrapUpLive(wrapUpCards(shown, context), {
+    [built.id]: [{ field: "attending", values: ["Attending B"] }],
+    [kept.id]: [{ field: "attending", values: ["Attending A"] }],
+  });
+  const plan = wrapUpPlan(shown, answers, now);
+  assert.deepEqual(plan.log, [built.id, kept.id]);
+  // Before Log: a build-style write fills the first case's attending with a suggested value (never seen on the sheet).
+  await workspace.update((v) =>
+    v.map((x) =>
+      x.id !== built.id
+        ? x
+        : {
+            ...x,
+            draft: { ...x.draft, attending: "Attending C" } as AcgmeCase,
+            history: [
+              ...x.history,
+              { at: now.toISOString(), input: "build", added: "x", fields: [{ field: "attending", before: "", after: "Attending C", suggested: true }] },
+            ] as GasCase["history"],
+          },
+    ),
+  );
+  // Log: WrapUp.tsx's own lines.
+  await workspace.update((v) => wrapUpWrite(v, answers, now));
+  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  // The changed case is not logged: not in the case log, not marked logged, its suggested value standing.
+  const after = workspace.snapshot().data;
+  const b = after.find((x) => x.id === built.id)!;
+  assert.equal(b.loggedAt, undefined, "not logged with a value never seen");
+  assert.deepEqual(log.snapshot().data.map((r) => r.caseId), [kept.draft.caseId]);
+  assert.deepEqual(result.left, [built.id]);
+  assert.deepEqual(result.log.map((r) => r.caseId), [kept.draft.caseId]);
+  assert.equal((b.draft as ProcedureCase).attending, "Attending C", "the answer did not overwrite the write");
+  assert.deepEqual(suggestedFields(b), ["attending"]);
+  // The other case is logged with its answer.
+  const k = after.find((x) => x.id === kept.id)!;
+  assert.ok(k.loggedAt);
+  assert.equal((k.draft as ProcedureCase).attending, "Attending A");
+  // S-178 fix pass 2: the said line names it on its own clause, never as a case that still needs a detail.
+  const changed = result.left.length;
+  assert.equal(
+    wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
+    "Logged 1. File them from Ready to file. 1 case changed before it was logged; check it again in Wrap up.",
+  );
+  // It stays in the wrap-up and comes back as an include check, its suggested attending on screen and marked.
+  const [card] = wrapUpCards(wrapUpOpen(after, today), context);
+  assert.equal(card.id, built.id);
+  assert.deepEqual(card.questions, []);
+  const again = wrapUpPlan(wrapUpOpen(after, today), {}, now);
+  assert.ok(wrapUpIncludable(card, again.ready));
+  assert.deepEqual([again.log, again.unchecked], [[], [built.id]]);
+  assert.deepEqual(card.values.filter((v) => v.suggested).map((v) => [v.field, v.value]), [["attending", "Attending C"]]);
+  assert.equal("Owes nothing." + wrapUpSuggestedHint(card.values, false), "Owes nothing. Check logs 1 suggestion.");
+  // Checked and logged (nothing changed since this render, so keep passes), the value is still a suggestion: nothing
+  // records it as taken, so no line says so.
+  const checked = wrapUpPlan(wrapUpOpen(after, today), {}, now, new Set([built.id]));
+  const second = await saveToLog(workspace, log, checked.log, now, "ready", wrapUpKeep(checked.cases));
+  assert.deepEqual(second.left, []);
+  const logged = workspace.snapshot().data.find((x) => x.id === built.id)!;
+  assert.ok(logged.loggedAt);
+  assert.deepEqual(suggestedFields(logged), ["attending"]);
+  // wrapUpWrite leaves a case with no answers as it is.
+  const same = workspace.snapshot().data;
+  assert.deepEqual(wrapUpWrite(same, {}, now), same);
+});
+
+// S-178 fix pass 2 (lead review): a write between the render and the Log that fills a field the resident never answered
+// (a blank category, given a suggestion by a build) must not be logged unseen, for an answered case and a checked one.
+const memKv = (): KeyValue => {
+  const disk = new Map<string, string>();
+  return { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => void disk.set(k, v) };
+};
+const twoStores = () => ({
+  workspace: new Store<GasCase[]>(memKv(), "workspace", [], isGasCases),
+  log: new Store<AcgmeCase[]>(memKv(), "log", [], isAcgmeCases),
+});
+/** A build-style write: one blank field filled with a suggested value (content/caseWorkspace.ts fills blanks only). */
+const buildFills = (workspace: Store<GasCase[]>, id: string, field: "category", value: string) =>
+  workspace.update((v) =>
+    v.map((x) =>
+      x.id !== id
+        ? x
+        : {
+            ...x,
+            draft: { ...x.draft, [field]: value } as AcgmeCase,
+            history: [
+              ...x.history,
+              { at: now.toISOString(), input: "build", added: "x", fields: [{ field, before: "", after: value, suggested: true }] },
+            ] as GasCase["history"],
+          },
+    ),
+  );
+
+test("S-178 fix pass 2: an answered case whose blank category is filled with a suggestion before Log is not logged", async () => {
+  const { workspace, log } = twoStores();
+  // Owes only the attending; no category on the draft.
+  const c = g10({ procedure: "Hip arthroplasty", attending: "" });
+  const other = g10({ procedure: "Bunionectomy", attending: "" });
+  await workspace.update(() => [c, other]);
+  const shown = workspace.snapshot().data;
+  const answers = wrapUpLive(wrapUpCards(shown, context), {
+    [c.id]: [{ field: "attending", values: ["Attending B"] }],
+    [other.id]: [{ field: "attending", values: ["Attending A"] }],
+  });
+  const plan = wrapUpPlan(shown, answers, now);
+  assert.deepEqual(plan.log, [c.id, other.id]);
+  assert.deepEqual(wrapUpShownValues(plan.cases[0]), [], "nothing suggested on screen at render");
+  // Before Log: a build fills the blank category with a suggestion.
+  await buildFills(workspace, c.id, "category", "Cesarean section");
+  assert.deepEqual(suggestedFields(workspace.snapshot().data[0]), ["category"]);
+  // Log: WrapUp.tsx's own lines.
+  await workspace.update((v) => wrapUpWrite(v, answers, now));
+  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  const after = workspace.snapshot().data;
+  const x = after.find((y) => y.id === c.id)!;
+  assert.equal(x.loggedAt, undefined, "not logged with a suggestion never on screen");
+  assert.deepEqual(result.left, [c.id]);
+  assert.deepEqual(log.snapshot().data.map((r) => r.caseId), [other.draft.caseId], "the unchanged case is logged");
+  assert.equal((x.draft as ProcedureCase).attending, "Attending B", "its answer is kept");
+  // It comes back as an include check with the suggested category on screen.
+  const [card] = wrapUpCards(wrapUpOpen(after, today), context);
+  assert.equal(card.id, c.id);
+  assert.ok(wrapUpIncludable(card, wrapUpPlan(wrapUpOpen(after, today), {}, now).ready));
+  assert.deepEqual(card.values.filter((v) => v.suggested).map((v) => [v.field, v.value]), [["category", "Cesarean section"]]);
+});
+
+test("S-178 fix pass 2: a checked case that owed nothing, given a suggested category before Log, is not logged", async () => {
+  const { workspace, log } = twoStores();
+  const c = g10({ procedure: "Cataract extraction" });
+  await workspace.update(() => [c]);
+  const shown = workspace.snapshot().data;
+  const plan = wrapUpPlan(shown, {}, now, new Set([c.id]));
+  assert.deepEqual(plan.log, [c.id], "checked: the Log takes it");
+  await buildFills(workspace, c.id, "category", "Cesarean section");
+  await workspace.update((v) => wrapUpWrite(v, {}, now));
+  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  assert.equal(workspace.snapshot().data[0].loggedAt, undefined);
+  assert.deepEqual(log.snapshot().data, []);
+  assert.deepEqual(result.left, [c.id]);
+  // Every case changed: nothing logged, and the line says why in its own clause.
+  assert.equal(
+    wrapUpSaid(plan.log.length - result.left.length, plan.skipped.length) + wrapUpChangedSaid(result.left.length),
+    "Nothing logged. 1 case changed before it was logged; check it again in Wrap up.",
+  );
+});
+
+test("S-178 fix pass 2: a write queued between the answers' write and the log is caught inside saveToLog's queue", async () => {
+  const { workspace, log } = twoStores();
+  const c = g10({ procedure: "Laminectomy", attending: "" });
+  await workspace.update(() => [c]);
+  const shown = workspace.snapshot().data;
+  const answers = wrapUpLive(wrapUpCards(shown, context), { [c.id]: [{ field: "attending", values: ["Attending B"] }] });
+  const plan = wrapUpPlan(shown, answers, now);
+  // The answers' write is queued, a build write queues behind it, then the log: the build lands between the two steps.
+  const first = workspace.update((v) => wrapUpWrite(v, answers, now));
+  const build = buildFills(workspace, c.id, "category", "Cesarean section");
+  await first;
+  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  await build;
+  assert.equal(workspace.snapshot().data[0].loggedAt, undefined);
+  assert.deepEqual(log.snapshot().data, []);
+  assert.deepEqual(result.left, [c.id]);
+  // Without the write in between, the same lines log it (keep is not a blanket refusal).
+  const fresh = twoStores();
+  const d = g10({ procedure: "Laminectomy", attending: "" });
+  await fresh.workspace.update(() => [d]);
+  const dShown = fresh.workspace.snapshot().data;
+  const dAnswers = wrapUpLive(wrapUpCards(dShown, context), { [d.id]: [{ field: "attending", values: ["Attending B"] }] });
+  const dPlan = wrapUpPlan(dShown, dAnswers, now);
+  await fresh.workspace.update((v) => wrapUpWrite(v, dAnswers, now));
+  const ok = await saveToLog(fresh.workspace, fresh.log, dPlan.log, now, "ready", wrapUpKeep(dPlan.cases));
+  assert.deepEqual(ok.left, []);
+  assert.ok(fresh.workspace.snapshot().data[0].loggedAt);
+  // The view: no success haptic when every case changed; the after-log line adds the changed clause.
+  const src = wrapSrc();
+  assert.match(src, /const changed = result\.left\.length; (\/\/ [^\n]*? )?if \(plan\.log\.length > changed\) feel\("caseSaved"\);/);
+  assert.doesNotMatch(src, /^[^]*feel\("caseSaved"\);[^]*feel\("caseSaved"\)/, "one success haptic, behind the check");
+});
+
+test("S-178 fix pass 2: the changed clause asks for a second look, never a detail, To finish or acceptance", () => {
+  assert.equal(wrapUpChangedSaid(0), "");
+  assert.equal(wrapUpChangedSaid(1), " 1 case changed before it was logged; check it again in Wrap up.");
+  assert.equal(wrapUpChangedSaid(2), " 2 cases changed before they were logged; check them again in Wrap up.");
+  for (const line of [wrapUpChangedSaid(1), wrapUpChangedSaid(3)]) {
+    assert.doesNotMatch(line, /To finish|accept|detail/i);
+  }
+  // keep: a case the render did not draw is never kept; wrapUpWrite needs no stale set.
+  assert.equal(wrapUpKeep([])(g10({})), false);
+  assert.equal(wrapUpWrite.length, 3);
 });

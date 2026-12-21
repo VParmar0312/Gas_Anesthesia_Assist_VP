@@ -19,6 +19,31 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 3, third sitting (Claude Opus on the Mac, 20 Dec 2026 22:07 UTC to 21 Dec 2026, on the owner's
+"keep going until session 3 is done", D-114).** Applied, each after a critic and a fresh adversarial review (most after
+two to five passes), a round gate and, where it shows on iOS, a simulator check: U3.2 Start a case day row and the
+system paste control (716ee6c, S-082), U3.4 filing screen and Submit all on the mock (4d72c34, S-058 progress, S-164;
+a demo case filed on the mock in the simulator web view with read-back, closing S-081), U3.3 log sheet (fca9c24, S-102
+done, S-005 progress), U3.7 first-run sheet and the sample case (1101282, S-083; checked on a fresh install: the
+sample logged in 4 taps and 0 characters), S-168 and S-169 (6ca4299), U3.5 Log tab (c22f706, S-007 progress: /log 15
+controls and 55 words against 7/40, report-only, because the header and tab bar hold 10 before any content), S-171
+(8c5676f, log mode starts at Today), S-163 (43b4a6f, a case dated after today is not offered for filing until its
+day, GAS2-S3-2 default a), U3.8 dates and load states (6eb5778, S-084, S-170 as a guard; scripts/date-text-check.js
+0 raw dates, now in the round gate), S-173, S-174, S-176 from the stranger review (0cde2b2: the lock covers the
+first-run sheet and stored names; Today's Repeat last Undo checks filing), U3.6 wrap-up (a346f7c, K-23a; reopened by
+the last stranger review: S-178 to S-180 fixed in the commit after 6b5ed3c), S-182 (6b5ed3c). Tests 1,939 -> see §3.
+Owner items GAS2-S3-4 (first-run sheet from a Today card) and GAS2-S3-5 (wrap-up: last 7 days, include tap); phone
+items 405 to 407; rows S-168 to S-184. The Pro Max matrix is still not compared: this Mac has no Simulator.app, so Face
+ID cannot be enrolled from the Features menu on iOS 27.2 (S-166).
+
+**Lessons (third sitting).** (1) Units that touch the Log tab and filing share files; running them in parallel cost a
+rebase in almost every pass. Brief each builder with the other units' files and resolve on apply. (2) A builder can pass
+its own close test with an evidence gap: screenshots taken without the seed, or a check that never loads the route.
+The critic and reviewer caught each one; keep both on every UI unit. (3) The stranger review after the units found
+seven real defects the unit reviews missed (lock over new sheets, filed-case Undo, stale answers in the wrap-up); run
+it before the session-end gate, not after. (4) `?wrap=1`-style links read once on mount do not drive a matrix shot of a
+tab already mounted (S-183).
+
 **UltraCode session 3 (Claude Opus on the Mac; first sitting 19 Dec 2026 about 16:45 to 20:30 UTC, stopped on the
 owner's word while offline; second sitting 20 Dec 2026 02:44 to about 08:00 UTC; D-113: the owner's go, every pause
 default holds).** Branch `claude/ultracode-s3`, main fast-forwarded at each gated boundary (D-33). Applied, each after a

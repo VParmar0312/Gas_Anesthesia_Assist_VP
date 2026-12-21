@@ -1,0 +1,68 @@
+import type { GasCase } from "../../content/caseWorkspace";
+import { confirmRows, type ConfirmRow } from "../../content/logFlow";
+
+/**
+ * S-179 (stranger review of a346f7c): the values a wrap-up case that owes nothing would be filed with, drawn under its
+ * include check (IncludeValues.tsx) so no value is logged unseen. Kept apart from wrapUpModel.ts, which re-exports
+ * them, so both files stay under the features/log 400-line cap.
+ */
+
+/** The fields an include row shows, the technique first. */
+const VALUE_FIELDS = ["anesthesia", "asa", "ageBand", "attending", "site", "category"] as const;
+
+/**
+ * Reused from the log sheet's confirmation rows (content/logFlow.ts confirmRows), so a value is marked suggested exactly
+ * where that card marks it (SUGGESTABLE_FIELDS: the site never is, D-51). A field the case does not carry (no category,
+ * or a pain case's ASA and anesthesia) is left out.
+ */
+export function wrapUpValues(c: GasCase): ConfirmRow[] {
+  const rows = confirmRows(c);
+  return VALUE_FIELDS.flatMap((f) => rows.filter((r) => r.field === f));
+}
+
+/** How a value reads on an include row: a bare ASA number names its field ("ASA 2"). */
+export const wrapUpValueText = (r: Pick<ConfirmRow, "field" | "value">): string =>
+  r.field === "asa" ? `ASA ${r.value}` : r.value;
+
+/** The values as VoiceOver reads them, in the confirmation card's spoken form ("Anesthesia, General, suggested"). */
+export const wrapUpValuesSpoken = (values: readonly ConfirmRow[]): string =>
+  values.map((r) => `${r.label}, ${r.value}${r.suggested ? ", suggested" : ""}`).join(". ");
+
+/**
+ * Fix pass (design review): "Owes nothing." alone hid that a value is still a suggestion the check would log. The
+ * include row's status line adds one active clause, short enough to stay on one SE line ("Owes nothing. Check logs 2
+ * suggestions."); once checked, that the Log will include them. "" when none is suggested, so a row without suggestions
+ * keeps "Owes nothing." alone. The purple marks show which values; the line only says what the check does with them.
+ * S-179 fix pass 4 (lead review): nothing records that a suggestion was accepted (saveToLog leaves suggestedFields as
+ * they are), so no line claims it: the check logs them, they are included.
+ */
+export function wrapUpSuggestedHint(values: readonly Pick<ConfirmRow, "suggested">[], checked: boolean): string {
+  const n = values.filter((v) => v.suggested).length;
+  if (!n) return "";
+  const count = n === 1 ? "1 suggestion" : `${n} suggestions`;
+  return checked ? ` ${count} included.` : ` Check logs ${count}.`;
+}
+
+/**
+ * S-179 fix pass 3 (lead review): a case with questions is logged by its answers through the footer, so a value still
+ * suggested on it would be filed unseen (a case owing only ASA, its technique and attending suggested). Such a card
+ * shows the same values line under its title, before and after it is answered and folded, read from the case with the
+ * answers applied (wrapUpPlan's `cases`), so an answered field shows its answer. A field still owed is left out (its
+ * question is right below). [] when no value is suggested: the card stays as it was.
+ */
+export function wrapUpShownValues(c: GasCase | undefined): ConfirmRow[] {
+  const rows = c ? wrapUpValues(c) : [];
+  return rows.some((r) => r.suggested) ? rows.filter((r) => !r.missing) : [];
+}
+
+/**
+ * S-178 fix pass 2 (lead review): the clause the after-log line adds for the cases the Log left out because they changed
+ * after the sheet was drawn (saveToLog's `left`, wrapUpKeep). Such a case owes nothing new, so it is not counted with the
+ * cases that still need a detail: it needs a second look. "" when none changed.
+ */
+export function wrapUpChangedSaid(n: number): string {
+  if (!n) return "";
+  return n === 1
+    ? " 1 case changed before it was logged; check it again in Wrap up."
+    : ` ${n} cases changed before they were logged; check them again in Wrap up.`;
+}

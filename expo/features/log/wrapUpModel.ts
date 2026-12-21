@@ -12,6 +12,10 @@ import {
   type LogField,
   type LogQuestion,
 } from "../../content/logQuestions";
+import type { ConfirmRow } from "../../content/logFlow";
+import { wrapUpValues } from "./wrapUpValues";
+
+export { wrapUpShownValues, wrapUpSuggestedHint, wrapUpValues, wrapUpValueText, wrapUpValuesSpoken } from "./wrapUpValues";
 
 /**
  * S-007 (06-FEATURES F09): the day wrap-up. One sheet, one entry per open case (not yet logged or filed), each with its
@@ -28,6 +32,8 @@ import {
  * Fix pass 5 (lead review): the wrap-up's cases are not logged, so To finish (logged cases and case-log drafts only,
  * content/todayCases.ts toFinish) never holds them. A detail no chip can give is typed on the case's own page, in its
  * log sheet (wrapUpFinishHref), and a case the Log cannot take never has the include check (wrapUpIncludable).
+ * S-178 to S-180: an answer counts only while its case still asks that field (wrapUpLive); the Log applies answers to
+ * the stored cases (wrapUpApply); a case that owes nothing shows the values it files (wrapUpValues, D-51).
  */
 
 /** Days the wrap-up lists: today and the six days before it. */
@@ -45,6 +51,11 @@ export type WrapCard = {
   questions: WrapQuestion[];
   /** How many questions the case has open. */
   open: number;
+  /**
+   * S-179: the values the Log would file for this case (anesthesia, ASA, age band, attending, site, category), as the
+   * log sheet's confirmation rows write them; a value still suggested carries `suggested` (D-51), the site never does.
+   */
+  values: ConfirmRow[];
 };
 
 /** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed. */
@@ -135,6 +146,7 @@ export function wrapUpCards(
       title: c.draft.procedure?.trim() || "Case",
       questions: qs,
       open: qs.length,
+      values: wrapUpValues(c),
     };
     if (qs[0]) card.question = qs[0];
     return card;
@@ -206,12 +218,40 @@ export function wrapUpReopenAfter(
   return out;
 }
 
+/** The answers given for one case as a list (a single answer is a list of one). */
+const answerList = (a: WrapAnswer | readonly WrapAnswer[] | undefined): WrapAnswer[] =>
+  !a ? [] : Array.isArray(a) ? [...(a as readonly WrapAnswer[])] : [a as WrapAnswer];
+
+/**
+ * S-178: a case's answers to a field it asks now (logQuestions; the field set does not depend on the context). An answer
+ * to a field set elsewhere since it was tapped is dropped: it neither changes the case nor marks it as seen.
+ */
+function liveAnswers(c: GasCase, a: WrapAnswer | readonly WrapAnswer[] | undefined): WrapAnswer[] {
+  const list = answerList(a);
+  if (!list.length) return list;
+  const asked = new Set(logQuestions(c).map((q) => q.field));
+  return list.filter((x) => asked.has(x.field));
+}
+
+/**
+ * S-180: a case's answers applied in LOG_ORDER, whatever order they were tapped in. answerLogQuestion leaves a field
+ * that is no longer open untouched, so applying them to the stored case as a write finds it never overwrites a value set
+ * since the sheet was drawn.
+ */
+export function wrapUpApply(c: GasCase, list: readonly WrapAnswer[], now: Date): GasCase {
+  return [...list]
+    .sort((x, y) => LOG_ORDER.indexOf(x.field) - LOG_ORDER.indexOf(y.field))
+    .reduce((acc, x) => answerLogQuestion(acc, x.field, x.values, now), c);
+}
+
 /**
  * The cases with the resident's answers applied, and which owe nothing now (`ready`). `skipped` are cases that still owe
  * a field (an unanswered or refused question); they stay open in the wrap-up. U3.6: a case may carry one answer per open
  * question; they are applied in LOG_ORDER, whatever order they were tapped in.
  * Rebase fix pass: `log` is what the one Log logs, the ready cases the resident has seen: answered here, or (a case
  * that owed nothing) checked in `included`. `unchecked` are ready cases that are neither; they stay open in the list.
+ * S-178: only answers to a field the case still asks count (liveAnswers): a case answered, then given that field from
+ * elsewhere, owes nothing and waits for its check like any other.
  */
 export function wrapUpPlan(
   cases: readonly GasCase[],
@@ -219,19 +259,13 @@ export function wrapUpPlan(
   now: Date,
   included: ReadonlySet<string> = new Set(),
 ): { cases: GasCase[]; ready: string[]; skipped: string[]; log: string[]; unchecked: string[] } {
+  const live = new Map(cases.map((c) => [c.id, liveAnswers(c, answers[c.id])]));
   const out = cases.map((c) => {
-    const a = answers[c.id];
-    if (!a) return c;
-    const list = (Array.isArray(a) ? [...a] : [a as WrapAnswer]).sort(
-      (x, y) => LOG_ORDER.indexOf(x.field) - LOG_ORDER.indexOf(y.field),
-    );
-    return list.reduce(
-      (acc, x) => answerLogQuestion(acc, x.field, x.values, now),
-      c,
-    );
+    const list = live.get(c.id) ?? [];
+    return list.length ? wrapUpApply(c, list, now) : c;
   });
   const ready = out.filter(readyToLog).map((c) => c.id);
-  const seen = (id: string) => included.has(id) || wrapUpAnswered(answers[id]);
+  const seen = (id: string) => included.has(id) || wrapUpAnswered(live.get(id));
   return {
     cases: out,
     ready,
@@ -241,10 +275,27 @@ export function wrapUpPlan(
   };
 }
 
+/**
+ * S-178: the answers the sheet still holds that count: those to a question its card asks now. An answer to a field the
+ * card no longer asks, and every answer for a case with no card (logged, filed or deleted elsewhere), is dropped, so the
+ * plan, the footer, the summaries and the sheet's unsaved-changes state all read the same answers.
+ */
+export function wrapUpLive(
+  cards: readonly Pick<WrapCard, "id" | "questions">[],
+  given: Readonly<Record<string, readonly WrapAnswer[]>>,
+): Record<string, WrapAnswer[]> {
+  const out: Record<string, WrapAnswer[]> = {};
+  for (const card of cards) {
+    const asked = new Set(card.questions.map((q) => q.field));
+    const kept = (given[card.id] ?? []).filter((a) => asked.has(a.field));
+    if (kept.length) out[card.id] = kept;
+  }
+  return out;
+}
+
 /** Whether the resident answered anything on a case (a chip holding a value): that case counts as seen. */
 function wrapUpAnswered(a: WrapAnswer | readonly WrapAnswer[] | undefined): boolean {
-  if (!a) return false;
-  return (Array.isArray(a) ? (a as readonly WrapAnswer[]) : [a as WrapAnswer]).some((x) => x.values.length > 0);
+  return answerList(a).some((x) => x.values.length > 0);
 }
 
 /**
@@ -339,10 +390,11 @@ export function wrapUpFooter(
 /**
  * U3.6: what the wrap-up says after a log of `n` cases (every one dated today or earlier: filed from Ready to file now).
  * Fix pass 5: a case the Log skipped is not logged, so it is named where it still is, the wrap-up, never To finish.
+ * S-178 fix pass 2: a case left out because it changed since the render is not `skipped` (wrapUpChangedSaid names it).
  */
 export function wrapUpSaid(n: number, skipped: number): string {
   const rest = skipped
     ? ` ${cases(skipped)} still ${skipped === 1 ? "needs a detail and stays" : "need a detail and stay"} in Wrap up.`
     : "";
-  return `Logged ${n}. File them from Ready to file.${rest}`;
+  return `${n ? `Logged ${n}. File them from Ready to file.` : "Nothing logged."}${rest}`;
 }
