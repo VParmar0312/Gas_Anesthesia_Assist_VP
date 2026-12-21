@@ -117,9 +117,11 @@ async function audit(browser) {
     .waitFor();
   assert.equal(await page.getByRole("button", { name: new RegExp(`${id}[\\s\\S]*Next: file on ACGME`) }).count(), 0);
   await go("/weekly-review");
-  const awaiting = text("Awaiting list confirmation: 1");
-  assert.equal(await lineCount(awaiting), 1, "Weekly review isolated the pending count");
-  await text("Ready to file: 0").waitFor();
+  // U3.8 fix (rule 3): each count is its own row, the words then the number, read as one phrase ("Ready to file: 0").
+  const count = (value) => page.getByLabel(value, { exact: true }).filter({ visible: true }).last();
+  await count("Awaiting list confirmation: 1").waitFor();
+  assert.equal(await lineCount(text("Awaiting list confirmation")), 1, "Weekly review isolated the pending count");
+  await count("Ready to file: 0").waitFor();
   assert.equal(await page.getByRole("button", { name: /File ready cases/ }).count(), 0);
   console.log("Pending: accessible Confirm, one awaiting confirmation and no batch action");
   await store(logKey, cases);

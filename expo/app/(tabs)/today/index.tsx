@@ -119,6 +119,43 @@ function CaptureBar() {
   );
 }
 
+/**
+ * U3.8 fix (rule 9): a tile's caption while its stores load. The words the loaded caption will most likely carry are
+ * laid out unseen and unread (no pixels; hidden from VoiceOver and from the web's accessibility tree) and the bar is
+ * drawn over them, so each tile keeps the width its own words give it (U2.6b) and Pace and This week do not move
+ * sideways when the stores answer. A count is a figure space (U+2007, a digit's width), so no false 0 is in the page.
+ * A bare bar has no words to size a tile, and an equal split is not the loaded pair's shape either (measured: SE loaded
+ * Pace 177 pt, This week 150 pt).
+ */
+function SizedSkeleton({ words, label }: { words: string; label: string }) {
+  return (
+    <View>
+      <View
+        aria-hidden
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ opacity: 0 }}
+      >
+        <Txt muted size={13}>
+          {words}
+        </Txt>
+      </View>
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          justifyContent: "center",
+        }}
+      >
+        <Skeleton widths={["80%"]} label={label} />
+      </View>
+    </View>
+  );
+}
+
 /** One of the two small cards under the cases; the whole card is one button and its name is its visible text. */
 function StatCard({
   children,
@@ -168,7 +205,7 @@ function useTodayCases() {
     loaded: workLoaded,
     error: workError,
   } = useStore(workspaceStore);
-  const { data: filing } = useStore(filingStore);
+  const { data: filing, loaded: filingLoaded } = useStore(filingStore);
   // U1.4 (S-074): the fields it reads, so recording a recent page does not re-render the cases.
   const role = usePreference("role");
   const today = useLocalDay();
@@ -195,7 +232,17 @@ function useTodayCases() {
       }
     />
   );
-  return { log, loaded, logError, workLoaded, workError, acgme, view, card };
+  return {
+    log,
+    loaded,
+    logError,
+    workLoaded,
+    workError,
+    filingLoaded,
+    acgme,
+    view,
+    card,
+  };
 }
 
 /**
@@ -230,9 +277,13 @@ function TodayNext() {
  */
 function TodayMore() {
   const router = useRouter();
-  const { log, acgme, view, card } = useTodayCases();
+  const { log, loaded, filingLoaded, acgme, view, card } = useTodayCases();
   const older = useStore(caseStore);
-  const { data: targets } = useStore(targetStore);
+  const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
+  // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
+  // residency start that is saved but not read yet.
+  const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  const paceLoaded = prefsLoaded && older.loaded && targetsLoaded && loaded;
   const prefs = {
     residencyStart: usePreference("residencyStart"),
     residencyYears: usePreference("residencyYears"),
@@ -279,15 +330,25 @@ function TodayMore() {
             <Txt bold size={13}>
               Pace
             </Txt>
-            {pace ? (
+            {/* U3.8 fix: the ring and its percent wait for the case log too, so a slow read never shows 0%. */}
+            {pace && paceLoaded ? (
               <ChartRow>
                 <PaceRing percent={pace.percent} />
                 <ChartValue large>{`${pace.percent}%`}</ChartValue>
               </ChartRow>
             ) : null}
-            <Txt muted size={13}>
-              {pace ? "of minimums on pace" : "Set your residency start"}
-            </Txt>
+            {paceLoaded ? (
+              <Txt muted size={13}>
+                {pace ? "of minimums on pace" : "Set your residency start"}
+              </Txt>
+            ) : (
+              <SizedSkeleton
+                words={
+                  residency ? "of minimums on pace" : "Set your residency start"
+                }
+                label="Loading pace"
+              />
+            )}
           </StatCard>
         ) : null}
         <StatCard
@@ -300,11 +361,18 @@ function TodayMore() {
           <ChartRow>
             <WeekBars days={view.week.days} />
           </ChartRow>
-          <Txt muted size={13}>
-            {acgme
-              ? `${view.week.logged} logged · ${view.week.filed} filed`
-              : `${view.week.logged} logged`}
-          </Txt>
+          {loaded && filingLoaded ? (
+            <Txt muted size={13}>
+              {acgme
+                ? `${view.week.logged} logged · ${view.week.filed} filed`
+                : `${view.week.logged} logged`}
+            </Txt>
+          ) : (
+            <SizedSkeleton
+              words={acgme ? "\u2007 logged · \u2007 filed" : "\u2007 logged"}
+              label="Loading this week"
+            />
+          )}
         </StatCard>
       </View>
     </View>

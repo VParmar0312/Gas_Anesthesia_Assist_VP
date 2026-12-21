@@ -16,6 +16,7 @@ import {
   Heading,
   Notice,
   Screen,
+  Skeleton,
   Txt,
 } from "../components/ui";
 import {
@@ -58,6 +59,7 @@ import {
   caseProblems,
 } from "../content/acgme/caseModel";
 import { StoreHealth } from "../features/StoreHealth";
+import { dayTitleIn, whenTitle } from "../utils/dayTitle";
 
 async function logPlanned(items: PlannedCase[]) {
   const now = new Date();
@@ -305,6 +307,7 @@ function BoardManager() {
             label="The board is for"
             {...choice}
             options={choice.options.slice().reverse()}
+            display={(o) => whenTitle(o, today)}
           />
           <Field
             label="OR board"
@@ -330,7 +333,7 @@ function BoardManager() {
           <Card tone={removed.length ? "amber" : "blue"}>
             <Txt
               bold
-            >{`${lines.length} case${lines.length === 1 ? "" : "s"} for ${date}`}</Txt>
+            >{`${lines.length} case${lines.length === 1 ? "" : "s"} for ${dayTitleIn(date, today)}`}</Txt>
             <Txt muted size={13}>
               {removed.length
                 ? `Removed: ${describeFindings(removed)}. Rooms, times and ages are never kept.`
@@ -378,7 +381,7 @@ function BoardManager() {
               ]);
               reset();
               setLines(null);
-              setNote(`${plans.length} planned for ${date}`);
+              setNote(`${plans.length} planned for ${dayTitleIn(date, today)}`);
             }}
           />
           <Button
@@ -392,7 +395,12 @@ function BoardManager() {
         </>
       )}
 
-      <Heading>{`Planned (${current.length})`}</Heading>
+      {/* U3.8 (S-084): the count waits for the board, so it never reads "Planned (0)" while loading. */}
+      {boardLoaded ? (
+        <Heading>{`Planned (${current.length})`}</Heading>
+      ) : (
+        <Skeleton widths={["40%"]} label="Loading your board" />
+      )}
       {boardLoaded && !boardError && !current.length && !earlier.length ? (
         <Txt muted>Nothing planned. Paste a board above.</Txt>
       ) : null}

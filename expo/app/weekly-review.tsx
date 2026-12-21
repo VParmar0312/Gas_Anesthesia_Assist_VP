@@ -5,9 +5,18 @@ import { useCurrentFilings } from "../features/filing/useCurrentFilings";
  * days. Opens from Today. Everything is read from this phone's stores (content/weeklyReview.ts).
  */
 import React from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Button, Card, Heading, Screen, Txt, useTheme } from "../components/ui";
+import {
+  Button,
+  Heading,
+  Row,
+  RowGroup,
+  Screen,
+  Skeleton,
+  Txt,
+  useTheme,
+} from "../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
@@ -24,16 +33,142 @@ import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { localDate } from "../features/QuickLog";
 import { StoreHealth } from "../features/StoreHealth";
 import { WeeklyReminderOptIn } from "../features/FilingReminder";
+import { FinishChips } from "../features/review/FinishChips";
+import { submitAllCount } from "../content/acgme/filingRun";
+import { dayTitleIn } from "../utils/dayTitle";
+import { ChartValue } from "../features/today/TodayCharts";
+import { s as kit } from "../components/ui/styles";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
+
+/**
+ * U3.8 fix (rule 3, numbers are the heroes): a count beside its words, the words on the left and the number at the
+ * end of the row in tabular numerals, so the counts line up down the card. A heading row (`heading`) is the card's
+ * title with its count in the large numeral role. The row is one element for VoiceOver, read as "Ready to file: 1";
+ * a heading row carries the header role itself (iOS merges the Heading inside it), so it stays in the headings rotor.
+ */
+function CountRow({
+  label,
+  n,
+  heading = false,
+}: {
+  label: string;
+  n: number;
+  heading?: boolean;
+}) {
+  return (
+    <View
+      accessible
+      accessibilityRole={heading ? "header" : undefined}
+      accessibilityLabel={`${label}: ${n}`}
+      style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}
+    >
+      <View style={{ flex: 1 }}>
+        {heading ? <Heading>{label}</Heading> : <Txt>{label}</Txt>}
+      </View>
+      <ChartValue large={heading}>{n}</ChartValue>
+    </View>
+  );
+}
+
+/**
+ * U3.8 fix (rule 3, copy): a minimum behind pace. The minimum on the left; at the end of the row the cases it is behind
+ * in the numeral role with its word, "behind", in the lighter secondary text, so the number never stands unnamed; under
+ * the minimum, the cases a month that would finish it ("0.8 a month to finish"). One element for VoiceOver, read as the
+ * sentence "Noncardiac thoracic, 3 behind, 0.8 a month to finish".
+ */
+function BehindRow({
+  title,
+  behindBy,
+  perMonth,
+}: {
+  title: string;
+  behindBy: number;
+  perMonth: number | null;
+}) {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${title}, ${behindBy} behind${perMonth !== null ? `, ${perMonth} a month to finish` : ""}`}
+      style={{ gap: 2 }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Txt>{title}</Txt>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
+          <ChartValue>{behindBy}</ChartValue>
+          <Txt muted size={13}>behind</Txt>
+        </View>
+      </View>
+      {perMonth !== null ? (
+        <Txt muted size={13}>{`${perMonth} a month to finish`}</Txt>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * U3.8 fix (native feel, rule 2): a section of this screen is one grouped surface, a fill and no border (a border or a
+ * fill, never both). The kit's Card keeps its border elsewhere; on this screen every section is a fill.
+ */
+function Section({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  return (
+    <View style={[kit.card, { backgroundColor: t.surface, borderWidth: 0 }]}>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * U3.8 fix (native feel): label and value lines as one grouped list, a hairline between lines, starting at the text and
+ * running to the section's trailing edge as an iOS list's separators do. A line that is not drawn (null) takes no
+ * hairline.
+ */
+function Lines({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const lines = React.Children.toArray(children);
+  return (
+    <View>
+      {lines.map((line, i) => (
+        <React.Fragment key={i}>
+          {i > 0 ? (
+            <View
+              accessible={false}
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginRight: -16,
+                backgroundColor: t.line,
+              }}
+            />
+          ) : null}
+          <View style={{ paddingVertical: 12 }}>{line}</View>
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * U3.8 fix (rule 2): a grouped list inside a card. The rows' own 16 pt side padding takes the card's place, so a row's
+ * text lines up with the card's heading and the other rows of the card, as an iOS list section does.
+ */
+function InCard({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={{ marginHorizontal: -16 }}>
+      <RowGroup>{children}</RowGroup>
+    </View>
+  );
+}
 
 export default function WeeklyReviewScreen() {
   const router = useRouter();
   const t = useTheme();
-  const { data: legacy } = useStore(caseStore);
-  const { data: log } = useStore(acgmeCaseStore);
-  const { data: targets } = useStore(targetStore);
-  const { data: prefs } = useStore(preferencesStore);
+  const { data: legacy, loaded: legacyLoaded } = useStore(caseStore);
+  const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
+  const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
+  const { data: prefs, loaded: prefsLoaded } = useStore(preferencesStore);
   const {
     data: workspace,
     loaded: workspaceLoaded,
@@ -61,20 +196,34 @@ export default function WeeklyReviewScreen() {
     filing,
   );
   const changed = changedSinceFiling(log, filing);
+  // U3.8 (S-084): a count or an empty message waits for the stores it reads, so it never shows a false zero.
+  const finishLoaded = logLoaded && workspaceLoaded && filingLoaded;
+  const paceLoaded = prefsLoaded && legacyLoaded && targetsLoaded && logLoaded;
+  // U3.8: the n the filing screen's "Submit all (n)" offers when this button opens the first ready case (D-72: the
+  // button only opens it; the resident starts Submit all there).
+  const fileCount = r.firstReady ? submitAllCount(r.firstReady, r.readyIds) : 0;
+  // U3.8 (rule 8): a day as Today's title writes it, with the year only outside this one.
+  const day = (d: string) => dayTitleIn(d, today);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
   return (
     <Screen
       title="Weekly review"
-      subtitle={`Week of ${r.week.start} to ${r.week.end}`}
+      subtitle={`Week of ${day(r.week.start)} to ${day(r.week.end)}`}
       back
     >
       <StoreHealth />
-      <Card>
-        <Heading>{`${r.logged} logged this week`}</Heading>
-        <Txt muted>
-          {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
-        </Txt>
+      <Section>
+        {logLoaded ? (
+          <>
+            <Heading>{`${r.logged} logged this week`}</Heading>
+            <Txt muted>
+              {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
+            </Txt>
+          </>
+        ) : (
+          <Skeleton widths={["60%", "40%"]} label="Loading this week" />
+        )}
         <View
           accessible
           accessibilityLabel={r.byDay
@@ -106,35 +255,40 @@ export default function WeeklyReviewScreen() {
             </View>
           ))}
         </View>
-      </Card>
+      </Section>
 
-      {acgme &&
-      workspaceLoaded &&
-      !workspaceError &&
-      filingLoaded &&
-      !filingError ? (
-        <Card>
-          <Heading>{`Logged but not filed: ${r.notFiled.total}`}</Heading>
-          <Txt>{`Filed on ACGME this week: ${r.filedThisWeek}`}</Txt>
-          <Txt>{`Ready to file: ${r.notFiled.ready}`}</Txt>
-          {r.notFiled.submitted ? (
-            <Txt>{`Awaiting list confirmation: ${r.notFiled.submitted}`}</Txt>
-          ) : null}
-          {r.notFiled.incomplete ? (
-            <Txt>{`Still to complete or confirm: ${r.notFiled.incomplete} (under To finish)`}</Txt>
-          ) : null}
-          {r.notFiled.waiting ? (
-            <Txt>{`Can be filed later: ${r.notFiled.waiting} (dated after today)`}</Txt>
-          ) : null}
-          {changed ? (
-            <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
-          ) : null}
+      {/* U3.8 fix: the counts below read the case log too, so the card waits for it as well (no false 0 / 0 / 0). */}
+      {acgme && finishLoaded && !workspaceError && !filingError ? (
+        <Section>
+          <CountRow heading label="Logged but not filed" n={r.notFiled.total} />
+          <Lines>
+            <CountRow label="Filed on ACGME this week" n={r.filedThisWeek} />
+            <CountRow label="Ready to file" n={r.notFiled.ready} />
+            {r.notFiled.submitted ? (
+              <CountRow label="Awaiting list confirmation" n={r.notFiled.submitted} />
+            ) : null}
+            {r.notFiled.incomplete ? (
+              <CountRow
+                label="Still to complete or confirm (under To finish)"
+                n={r.notFiled.incomplete}
+              />
+            ) : null}
+            {r.notFiled.waiting ? (
+              <Txt>{`Can be filed later: ${r.notFiled.waiting} (dated after today)`}</Txt>
+            ) : null}
+            {changed ? (
+              <View style={{ gap: 2 }}>
+                <CountRow label="Changed in Gas after filing" n={changed} />
+                <Txt muted size={13}>Change these on ACGME yourself.</Txt>
+              </View>
+            ) : null}
+          </Lines>
           <Txt muted size={13}>
             A case counts as filed once Gas finds it on your ACGME case list.
           </Txt>
           {r.firstReady ? (
             <Button
-              title={`File ready cases on ACGME (${r.notFiled.ready})`}
+              title={`File ready cases on ACGME (${fileCount})`}
               onPress={() => router.push(`/file/${r.firstReady}`)}
             />
           ) : null}
@@ -143,7 +297,19 @@ export default function WeeklyReviewScreen() {
             title="Open the case log"
             onPress={() => router.push("/(tabs)/log")}
           />
-        </Card>
+        </Section>
+      ) : acgme && !finishLoaded && !workspaceError && !filingError ? (
+        // U3.8 fix (rule 9): while the counts load, the card keeps its loaded shape and place: the count rows, the File
+        // button's slot, then the case-log button, as the loaded card orders them.
+        <Section>
+          <Skeleton widths={["70%", "90%", "90%"]} label="Loading what is not filed" />
+          <Skeleton widths={["100%"]} height={48} label="Loading the File button" />
+          <Button
+            subtle
+            title="Open the case log"
+            onPress={() => router.push("/(tabs)/log")}
+          />
+        </Section>
       ) : (
         <Button
           subtle
@@ -154,67 +320,95 @@ export default function WeeklyReviewScreen() {
 
       {acgme && (
         <>
-          <Card>
-            <Heading>{`To finish: ${r.toFinish.length}`}</Heading>
-            {r.toFinish.length ? (
-              r.toFinish
-                .slice(0, 10)
-                .map((t) => (
-                  <Button
-                    key={`${t.kind}-${t.id}`}
-                    subtle
-                    title={[
-                      t.title,
-                      t.owed.join(", "),
-                      t.confirmations?.length
-                        ? "Confirm " + t.confirmations.join(", ")
-                        : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    onPress={() =>
-                      t.kind === "case"
-                        ? router.push(`/case/${t.id}`)
-                        : router.push("/(tabs)/log")
-                    }
-                  />
-                ))
+          <Section>
+            {!finishLoaded ? (
+              <Skeleton widths={["50%", "80%"]} label="Loading cases to finish" />
             ) : (
-              <Txt muted>Nothing owed.</Txt>
+              <CountRow heading label="To finish" n={r.toFinish.length} />
             )}
-          </Card>
+            {!finishLoaded ? null : !r.toFinish.length ? (
+              <Txt muted>Nothing owed.</Txt>
+            ) : (
+              // U3.8 fix (rule 2): a case to finish is a row of a grouped list (left-aligned, a chevron, a hairline
+              // between rows), not a bordered button like Open the case log and Start a case.
+              <InCard>
+                {r.toFinish.slice(0, 10).map((t) => {
+                  // toFinish titles read "date · procedure" (content/todayCases.ts); the day reads as Today writes it.
+                  const [date, ...rest] = t.title.split(" · ");
+                  return (
+                    <React.Fragment key={`${t.kind}-${t.id}`}>
+                      <Row
+                        title={[day(date), rest.join(" · ")]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        detail={[
+                          t.owed.join(", "),
+                          t.confirmations?.length
+                            ? "Confirm " + t.confirmations.join(", ")
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        onPress={() =>
+                          t.kind === "case"
+                            ? router.push(`/case/${t.id}`)
+                            : router.push("/(tabs)/log")
+                        }
+                      />
+                      {t.kind === "log" ? (
+                        <FinishChips
+                          inset
+                          entry={log.find((c) => c.caseId === t.id)}
+                          log={log}
+                        />
+                      ) : null}
+                    </React.Fragment>
+                  );
+                })}
+              </InCard>
+            )}
+          </Section>
 
-          <Card>
+          <Section>
             <Heading>Minimums behind pace</Heading>
-            {!residency ? (
+            {!paceLoaded ? (
+              <Skeleton widths={["80%"]} label="Loading your minimums" />
+            ) : !residency ? (
               <Txt muted>
                 Set when your residency started (Log → Pace and forecast) to see
                 which minimums are behind.
               </Txt>
-            ) : r.behind.length ? (
-              r.behind.map((b) => (
-                <Txt key={b.title}>
-                  {`${b.title}: ${b.behindBy} behind${b.perMonth !== null ? ` · ${b.perMonth} a month to finish` : ""}`}
-                </Txt>
-              ))
+            ) : !r.behind.length ? (
+              paceLoaded && <Txt muted>Every minimum is on pace or met.</Txt>
             ) : (
-              <Txt muted>Every minimum is on pace or met.</Txt>
+              <Lines>
+                {r.behind.map((b) => (
+                  <BehindRow
+                    key={b.title}
+                    title={b.title}
+                    behindBy={b.behindBy}
+                    perMonth={b.perMonth}
+                  />
+                ))}
+              </Lines>
             )}
-          </Card>
+          </Section>
         </>
       )}
 
-      <Card>
+      <Section>
         <Heading>Next seven days</Heading>
         {r.upcoming.length ? (
-          r.upcoming.map((u) => (
-            <Button
-              key={u.id}
-              subtle
-              title={`${u.date} · ${u.title}`}
-              onPress={() => router.push(`/case/${u.id}`)}
-            />
-          ))
+          // U3.8 fix (rule 2): a planned case is a grouped list row, as To finish's are; Start a case stays a button.
+          <InCard>
+            {r.upcoming.map((u) => (
+              <Row
+                key={u.id}
+                title={`${day(u.date)} · ${u.title}`}
+                onPress={() => router.push(`/case/${u.id}`)}
+              />
+            ))}
+          </InCard>
         ) : workspaceLoaded && !workspaceError ? (
           <Txt muted>No cases planned yet.</Txt>
         ) : null}
@@ -223,7 +417,7 @@ export default function WeeklyReviewScreen() {
           title="Start a case"
           onPress={() => router.push("/case/new")}
         />
-      </Card>
+      </Section>
       <WeeklyReminderOptIn />
     </Screen>
   );

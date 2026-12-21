@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import { View } from "react-native";
 import { Button } from "./Button";
 import { s } from "./styles";
@@ -14,6 +14,7 @@ export function Choice({
   onChange,
   display = (option: string) => option,
   expanded,
+  trailing,
 }: {
   label: string;
   options: readonly string[];
@@ -26,6 +27,11 @@ export function Choice({
    * chip), whether what it opens is open, so VoiceOver says "expanded" or "collapsed"; undefined for every other one.
    */
   expanded?: (option: string) => boolean | undefined;
+  /**
+   * U3.8 fix (touch): a control drawn after the options on the same row that is not one of them, such as the case
+   * month's Earlier disclosure, so it can look unlike the selectable chips.
+   */
+  trailing?: ReactNode;
 }) {
   return (
     <View style={{ gap: 8 }}>
@@ -42,6 +48,7 @@ export function Choice({
             onPress={() => onChange(option)}
           />
         ))}
+        {trailing}
       </View>
     </View>
   );

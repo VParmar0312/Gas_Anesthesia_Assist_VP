@@ -14,13 +14,42 @@ export function dayTitle(day: string, withYear = false): string {
 }
 
 /**
+ * U3.8 (S-084): a day as dayTitle writes it, with the year only when it is not the year of `today` (both YYYY-MM-DD),
+ * as Plan's rows write it: "Sun 6 Dec", "Fri 1 Jan 2027".
+ */
+export function dayTitleIn(day: string, today: string): string {
+  return dayTitle(day, day.slice(0, 4) !== today.slice(0, 4));
+}
+
+/**
+ * U3.8 (S-084): a case month (stored as YYYY-MM) as it reads on screen: "2026-12" → "Dec 2026". A string that is not
+ * a YYYY-MM month comes back as given.
+ */
+export function monthTitle(month: string): string {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : month;
+}
+
+/**
+ * U3.8 fix (S-084): a case month as a chip names it, with the year only when it is not the year of `today`
+ * (YYYY-MM-DD), as dayTitleIn writes a day: "Dec", "Nov 2025".
+ */
+export function monthTitleIn(month: string, today: string): string {
+  const text = monthTitle(month);
+  return month.slice(0, 4) === today.slice(0, 4) && text !== month ? text.slice(0, 3) : text;
+}
+
+/**
  * S-157 (5): a Start a case "When" option as it reads on screen. "Today" and "Tomorrow" stay words; a kept day
  * (useServiceDay's pinned YYYY-MM-DD) reads as Today's title writes it ("Thu 17 Dec"), not as the raw date.
  * U3.2 (S-082): "Yesterday" and "Other day" (content/captureWhen.ts) stay words too.
  */
 const WHEN_WORDS = new Set(["Today", "Tomorrow", "Yesterday", "Other day"]);
-export function whenTitle(option: string): string {
-  return WHEN_WORDS.has(option) ? option : dayTitle(option);
+export function whenTitle(option: string, today?: string): string {
+  if (WHEN_WORDS.has(option)) return option;
+  // U3.8 fix (S-084): given `today`, a kept day carries its year only outside today's, as dayTitleIn writes the
+  // screen's other lines ("Thu 31 Dec 2026" read on 1 Jan 2027), so one screen never writes a day two ways.
+  return today ? dayTitleIn(option, today) : dayTitle(option);
 }
 
 /**
@@ -34,4 +63,32 @@ export function stampTitle(iso: string): string {
   const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const hour = d.getHours() % 12 || 12;
   return `${dayTitle(day)}, ${hour}:${pad(d.getMinutes())} ${d.getHours() < 12 ? "AM" : "PM"}`;
+}
+
+/** Case months offered with no residency start: four years back, so an older case can still be backfilled. */
+export const CASE_MONTHS_NO_START = 48;
+/** Never fewer months than this, even just after the residency started. */
+export const CASE_MONTHS_MIN = 12;
+/** Never more than this (10 years), so a mistyped start does not draw a list of decades. */
+export const CASE_MONTHS_MAX = 120;
+
+/**
+ * U3.8 (S-084): the Case month choices on the detailed form, newest first, from the month of `today` (YYYY-MM-DD)
+ * back to the month the residency started (`since`, YYYY-MM-DD or YYYY-MM): at least 12 months and at most 120. With
+ * no start set, 48 months. `keep` (an edited record's own month) is added when it is older. Values stay YYYY-MM;
+ * monthTitle shows them. Review fix: the old free YYYY-MM field took any month, so a resident backfilling a case from
+ * earlier in residency must still find its month here.
+ */
+export function caseMonths(today: string, keep?: string, since?: string): string[] {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7)) - 1;
+  const now = year * 12 + month;
+  const start = /^(\d{4})-(0[1-9]|1[0-2])(-\d{2})?$/.exec(since?.trim() ?? "");
+  const back = start ? now - (Number(start[1]) * 12 + Number(start[2]) - 1) + 1 : CASE_MONTHS_NO_START;
+  const length = Math.min(CASE_MONTHS_MAX, Math.max(CASE_MONTHS_MIN, back));
+  const out = Array.from({ length }, (_, i) => {
+    const n = now - i;
+    return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
+  });
+  return keep && !out.includes(keep) ? [...out, keep] : out;
 }

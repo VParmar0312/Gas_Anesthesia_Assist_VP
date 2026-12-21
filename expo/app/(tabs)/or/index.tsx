@@ -150,7 +150,20 @@ export default function OperatingRoom() {
   const early = crisisFirst(fontScale);
 
   if (current) {
-    const meta = `${current.draft.date === today ? "Today" : "Tomorrow"} · ${caseSubtitle(current).split(" · ").slice(1).join(" · ")}`;
+    // S-170: the meta line reads the case's filing status as the case page does (caseSubtitle with the status), and
+    // is built from its parts, so it never ends in "Today · ".
+    const meta = [
+      current.draft.date === today ? "Today" : "Tomorrow",
+      ...caseSubtitle(
+        current,
+        filing[current.draft.caseId]?.status,
+        logView(p.role).acgme,
+      )
+        .split(" · ")
+        .slice(1),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return (
       <Screen
         title={current.draft.procedure ?? "Your case"}

@@ -13,6 +13,7 @@ import type { FilingState } from "../../content/acgme/filingStatus";
 import type { PaceRow } from "../../content/acgme/pace";
 import { addDays } from "../../content/serviceDay";
 import { toFinish, upcoming } from "../../content/todayCases";
+import { dayTitleIn } from "../../utils/dayTitle";
 
 export interface TodayCase {
   /** Stable key for the list. */
@@ -108,12 +109,13 @@ export function todayView({
       const progress = c
         ? checklistProgress(c.checklist)
         : { done: 0, total: 0 };
-      // toFinish titles read "date · procedure"; the card shows the date as "when" instead.
+      // toFinish titles read "date · procedure"; the card shows the date as "when" instead, as Today's title writes a
+      // day (U3.8, S-084: never the raw YYYY-MM-DD).
       const [date, ...rest] = f.title.split(" · ");
       return {
         key: `${f.kind}-${f.id}`,
         title: rest.join(" · ") || f.title,
-        when: date === today ? "Today" : date,
+        when: date === today ? "Today" : dayTitleIn(date, today),
         facts: c ? caseFacts(c.draft) : [],
         done: progress.done,
         total: progress.total,

@@ -13,6 +13,7 @@ import {
   toggleCaseItem,
 } from "../content/caseWorkspace";
 import { caseView, prepLeftLine } from "../features/case/caseView";
+import { currentCase } from "../content/caseNow";
 import {
   caseSubtitle,
   friendlyDay,
@@ -156,6 +157,24 @@ test("U2.7: the OR tab's case rows and the case subtitle use one status word (st
   const or = readFileSync("app/(tabs)/or/index.tsx", "utf8");
   assert.match(or, /statusWord\(c, filing\[c\.draft\.caseId\]\?\.status\)/, "the OR case rows use statusWord");
   assert.doesNotMatch(or, /CASE_STATUS\[/, "no second status rule on the OR tab");
+});
+
+test("S-170 (guard; not reproduced): the OR tab's meta line takes the case's filing status as the case page does", () => {
+  // Not reproduced: currentCase (content/caseNow.ts) offers only cases not yet logged or filed, and displayStatus
+  // reads a filing status only for a logged case, so the case the OR tab titles can never be filed today. The
+  // behaviour below pins that finding; the source pin keeps the meta line on the case page's rule if currentCase ever
+  // widens. It fails on the old code, which called caseSubtitle(current) with no status.
+  const filedRecord = { ...c, id: "case-filed", loggedAt: now.toISOString(), filedAt: now.toISOString(), updatedAt: "2026-12-10T13:00:00.000Z" };
+  const loggedRecord = { ...c, id: "case-logged", loggedAt: now.toISOString(), updatedAt: "2026-12-10T13:00:00.000Z" };
+  const { current } = currentCase([c, filedRecord, loggedRecord], "2026-12-10");
+  assert.equal(current?.id, c.id, "a logged or filed case is never the OR tab's current case");
+  assert.match(caseSubtitle(current!, "filed"), /· Planned/, "an open case keeps its preparation word even with a stray filing record");
+  const or = readFileSync("app/(tabs)/or/index.tsx", "utf8").replace(/\s+/g, " ");
+  assert.match(
+    or,
+    /const meta = \[ current\.draft\.date === today \? "Today" : "Tomorrow", \.\.\.caseSubtitle\( current, filing\[current\.draft\.caseId\]\?\.status, logView\(p\.role\)\.acgme, \) \.split\(" · "\) \.slice\(1\), \] \.filter\(Boolean\) \.join\(" · "\);/,
+  );
+  assert.doesNotMatch(or, /caseSubtitle\(current\)/);
 });
 
 test("S-168: a case on ACGME leaves the status word out of the meta line; the status row above the stage control says it once", () => {

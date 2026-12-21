@@ -74,13 +74,14 @@ async function replay(browser) {
   await lines.fill("Lap chole");
   await after();
   await tap("Read the board");
-  await text("1 case for 2027-01-01").waitFor();
+  // U3.8 (S-084): the board names the day as Today writes it; storage keeps YYYY-MM-DD (asserted below).
+  await text("1 case for Fri 1 Jan").waitFor();
   await tap("Looks clean · add 1");
-  await text("1 planned for 2027-01-01").waitFor();
+  await text("1 planned for Fri 1 Jan").waitFor();
   assert.equal((await board())[0].draft.date, "2027-01-01");
   await lines.fill("TKA");
   await tap("Read the board");
-  await text("1 case for 2027-01-02").waitFor();
+  await text("1 case for Sat 2 Jan").waitFor();
   await tap("Discard");
   assert.equal((await board()).length, 1);
   console.log(
@@ -104,7 +105,7 @@ async function replay(browser) {
       .fill(label + " A");
   await tap("Add to tonight's board");
   await page
-    .getByText(/^Added for 2027-01-01/)
+    .getByText(/^Added for Fri 1 Jan/)
     .first()
     .waitFor();
   assert.equal((await board()).at(-1).draft.date, "2027-01-01");

@@ -78,7 +78,8 @@ test("S-006: with no case planned, a case still owing fields becomes the hero; a
   const draft = { ...logged("2026-12-06", 0.1), attending: "" };
   const w = todayView({ work: [], log: [draft], today: TODAY, acgme: true });
   assert.equal(w.hero?.href, "/(tabs)/log");
-  assert.equal(w.hero?.when, "2026-12-06");
+  // U3.8 (S-084): the day reads as Today's title writes it, never the raw YYYY-MM-DD.
+  assert.equal(w.hero?.when, "Sun 6 Dec");
   assert.equal(moreLabel([w.hero!, w.hero!]), "2 to finish");
 });
 

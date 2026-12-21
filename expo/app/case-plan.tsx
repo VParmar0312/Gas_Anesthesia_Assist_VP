@@ -64,6 +64,8 @@ import { canSend } from "../content/aiConsent";
 import { buildInBackground, setupTitleOf } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
 import { describeFindings, Finding } from "../utils/deidentify";
+import { dayTitleIn } from "../utils/dayTitle";
+import { localDate } from "../content/serviceDay";
 import {
   applyFill,
   fillFromPlanText,
@@ -338,7 +340,7 @@ export default function CasePlan() {
   return (
     <Screen
       title="Plan"
-      subtitle={`${c.draft.procedure ?? "Case"} · ${c.draft.date}`}
+      subtitle={`${c.draft.procedure ?? "Case"} · ${dayTitleIn(c.draft.date, localDate())}`}
       back
     >
       {message ? <Notice caution={message.includes(REMOVED_ON_PHONE)}>{message}</Notice> : null}

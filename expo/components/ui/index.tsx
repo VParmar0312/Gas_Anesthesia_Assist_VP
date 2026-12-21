@@ -190,11 +190,15 @@ export function Screen({
     // First in its stack (opened from another tab, or straight from a link): the kit draws Back, which steps back
     // through the tabs where it can and otherwise opens the app's start, as before U1.8.
     const ownBack = !!onBack || (back && firstInStack);
+    // U3.8 fix (native feel): on the web the stack's own Back is a bare arrow, so a screen pushed in its stack (the
+    // board or the plan review opened from Start a case) showed an arrow while one opened first showed the chevron and
+    // "Back". There the kit draws its Back on every back screen; on iOS the system Back (chevron and "Back") stays.
+    const webBack = back && Platform.OS === "web";
     const options: NativeStackNavigationOptions = {
       headerShown: true,
       headerBackVisible: !onBack,
       gestureEnabled: !onBack,
-      headerLeft: ownBack
+      headerLeft: ownBack || webBack
         ? () => (
             <Pressable
               accessibilityRole="button"

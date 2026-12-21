@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Screen,
@@ -9,18 +9,159 @@ import {
   Heading,
   Accordion,
   AsyncButton,
+  Button,
   Notice,
+  Icon,
+  PressableScale,
+  useGlove,
+  useTheme,
 } from "../../../components/ui";
-import { caseStore, useStore } from "../../../services/data";
+import { View, useWindowDimensions } from "react-native";
+import { metrics } from "../../../constants/theme";
+import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
 import { numberInput } from "../../../utils/calculations";
 import { deidentify, describeFindings } from "../../../utils/deidentify";
 import { StoreHealth } from "../../../features/StoreHealth";
+import { caseMonths, monthTitle, monthTitleIn } from "../../../utils/dayTitle";
+import { localDate } from "../../../content/serviceDay";
+
+/** The month chips shown before Earlier: this month, last month and the month before. */
+const RECENT = 3;
+/** Months a row in the Earlier grid. */
+const GRID = 4;
+
+/** YYYY-MM months, newest first, grouped by their year in the same order: [["2026", ["2026-09", …]], …]. */
+function byYear(months: string[]): [string, string[]][] {
+  const out: [string, string[]][] = [];
+  for (const m of months) {
+    const year = m.slice(0, 4);
+    const last = out[out.length - 1];
+    if (last && last[0] === year) last[1].push(m);
+    else out.push([year, [m]]);
+  }
+  return out;
+}
+
+/** `items` cut into rows of `size`; the last row may be shorter. */
+function rowsOf<T>(items: T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
+}
+
+/**
+ * U3.8 fix (touch): Earlier opens the older months; it is not a month. So it is drawn unlike the month chips: no outline,
+ * a disclosure chevron after its word (Icon: the SF Symbol chevron.down or chevron.up on the iPhone, the Lucide chevron
+ * on the web), and a filled state while the grid is open. It reports expanded or collapsed (B-10).
+ */
+function EarlierToggle({ open, onPress }: { open: boolean; onPress: () => void }) {
+  const t = useTheme();
+  const glove = useGlove();
+  const { fontScale } = useWindowDimensions();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel="Case month: Earlier"
+      accessibilityState={{ expanded: open }}
+      aria-expanded={open}
+      onPress={onPress}
+      style={{
+        minHeight: glove ? metrics.gloveTarget : metrics.target,
+        minWidth: metrics.target,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 4,
+        paddingHorizontal: 12,
+        borderRadius: metrics.radius.pill,
+        backgroundColor: open ? t.raised : "transparent",
+      }}
+    >
+      <Txt bold>Earlier</Txt>
+      <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} scale={fontScale} />
+    </PressableScale>
+  );
+}
+
+/**
+ * U3.8 fix (S-084, density): the case month on one row. This month and the two before it are chips named as the
+ * month ("Dec", "Nov", "Oct"; the year only outside this one), then Earlier, which opens the older months under the row
+ * as a compact grid, four months a row under their year's heading, so the rest of the form stays in view. An older
+ * month once picked joins the row as a selected chip before Earlier, so the row always shows the month that is saved.
+ */
+function MonthChoice({
+  months,
+  today,
+  value,
+  onChange,
+}: {
+  months: string[];
+  today: string;
+  value: string;
+  onChange: (month: string) => void;
+}) {
+  const recent = months.slice(0, RECENT);
+  const older = months.slice(RECENT);
+  const [open, setOpen] = useState(false);
+  const shown = older.includes(value) ? [...recent, value] : recent;
+  const name = (m: string) => monthTitleIn(m, today);
+  return (
+    <>
+      <Choice
+        label="Case month"
+        options={shown}
+        value={value}
+        onChange={(m) => {
+          onChange(m);
+          setOpen(false);
+        }}
+        display={name}
+        trailing={<EarlierToggle open={open} onPress={() => setOpen((o) => !o)} />}
+      />
+      {open ? (
+        <View style={{ gap: 12 }}>
+          {byYear(older).map(([year, ms]) => (
+            <View key={year} style={{ gap: 8 }}>
+              <Txt muted bold>
+                {year}
+              </Txt>
+              {rowsOf(ms, GRID).map((row) => (
+                <View key={row[0]} style={{ flexDirection: "row", gap: 8 }}>
+                  {Array.from({ length: GRID }, (_, i) => row[i]).map((m, i) => (
+                    <View key={m ?? `gap-${i}`} style={{ flex: 1 }}>
+                      {m ? (
+                        <Button
+                          title={monthTitle(m).slice(0, 3)}
+                          label={`Case month: ${monthTitle(m)}`}
+                          subtle
+                          selected={value === m}
+                          onPress={() => {
+                            onChange(m);
+                            setOpen(false);
+                          }}
+                        />
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 function Form({ existing }: { existing?: CaseRecord }) {
   const router = useRouter();
-  const [month, setMonth] = useState(
-      existing?.month ?? new Date().toISOString().slice(0, 7),
-    ),
+  // U3.8 (S-084): the month is picked from this month back to the residency start (48 months with none set; plus an
+  // edited record's own), shown as "Dec 2026"; the stored value stays YYYY-MM (content/cases.ts).
+  const [today] = useState(localDate);
+  const { data: prefs } = useStore(preferencesStore);
+  const months = useMemo(
+    () => caseMonths(today, existing?.month, prefs.residencyStart),
+    [today, existing?.month, prefs.residencyStart],
+  );
+  const [month, setMonth] = useState(existing?.month ?? months[0]),
     [age, setAge] = useState(existing ? String(existing.ageMonths) : ""),
     [asa, setAsa] = useState(existing ? String(existing.asa) : ""),
     [procedure, setProcedure] = useState(existing?.procedure ?? ""),
@@ -59,9 +200,9 @@ function Form({ existing }: { existing?: CaseRecord }) {
           before saving. Old counter values are not imported as official credit.
         </Notice>
       )}
-      <Field
-        label="Case month"
-        unit="YYYY-MM"
+      <MonthChoice
+        months={months}
+        today={today}
         value={month}
         onChange={setMonth}
       />

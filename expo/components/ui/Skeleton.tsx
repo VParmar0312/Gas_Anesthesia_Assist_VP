@@ -12,10 +12,16 @@ const DEFAULT_WIDTHS: readonly DimensionValue[] = ["100%", "80%", "60%"];
 export function Skeleton({
   widths = DEFAULT_WIDTHS,
   label = "Loading",
+  height = 16,
 }: {
   /** One bar per entry, each a width; the default is three lines of a paragraph. */
   widths?: readonly DimensionValue[];
   label?: string;
+  /**
+   * U3.8 fix (S-084, rule 9): each bar's height. A line of text is 16 (the default); the slot of a button that loads
+   * with the content is metrics.target (48), drawn with a control's corner, so the loading block has the loaded shape.
+   */
+  height?: number;
 }) {
   const t = useTheme();
   return (
@@ -23,7 +29,12 @@ export function Skeleton({
       {widths.map((width, i) => (
         <View
           key={i}
-          style={{ width, height: 16, borderRadius: metrics.radius.badge, backgroundColor: t.raised }}
+          style={{
+            width,
+            height,
+            borderRadius: height > 16 ? metrics.radius.control : metrics.radius.badge,
+            backgroundColor: t.raised,
+          }}
         />
       ))}
     </View>

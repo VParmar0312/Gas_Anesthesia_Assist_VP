@@ -32,6 +32,11 @@ export interface WeeklyReview {
   readyToFile: number;
   /** The oldest ready case, which File all ready opens first. */
   firstReady: string | null;
+  /**
+   * U3.8 (S-084): every case ready to file now, in the order the filing screen takes them. The File button's n is
+   * submitAllCount(firstReady, readyIds) (content/acgme/filingRun.ts), the n the filing screen's Submit all offers.
+   */
+  readyIds: string[];
   /** Filed this week: found on the resident's ACGME list (filedAt) between Monday and Sunday. */
   filedThisWeek: number;
   notFiled: NotFiled;
@@ -157,6 +162,7 @@ export function weeklyReview(
     })),
     readyToFile: ready.length,
     firstReady: ready[0]?.caseId ?? null,
+    readyIds: ready.map((c) => c.caseId),
     filedThisWeek: filedBetween(filing, start, end),
     notFiled: notFiled(log, filing, reviews, today),
     behind: (pace ?? [])

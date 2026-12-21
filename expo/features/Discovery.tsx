@@ -21,6 +21,8 @@ import {
   entryNoteStore,
 } from "../services/data";
 import { noteText } from "../content/entryNotes";
+import { dayTitleIn } from "../utils/dayTitle";
+import { localDate } from "../content/serviceDay";
 import {
   Screen,
   Choice,
@@ -499,7 +501,7 @@ function SearchPage({
             <CaseHit
               key={h.key}
               title={h.title}
-              detail={`${h.c.date} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
+              detail={`${dayTitleIn(h.c.date, localDate())} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
               extra={
                 h.open
                   ? undefined

@@ -26,12 +26,22 @@ import { caseStaff } from "../content/caseWorkspace";
 import { cleanNote, MAX_NOTE, setNote } from "../content/entryNotes";
 import { useLock } from "./AppLock";
 import { describeFindings } from "../utils/deidentify";
+import { dayTitleIn } from "../utils/dayTitle";
+import { localDate } from "../content/serviceDay";
 
 /**
  * S-008 (packet 008: "header icons for favourite and note, no full-width buttons"): the header's note icon opens the
  * card's editor on the same page. A tiny listener set rather than lifted state, so the card keeps its own draft.
  */
 const openers = new Set<(entryId: string) => void>();
+/** U3.8 (S-084): the day a note was saved, in the phone's own time zone, as Today's title writes a day. */
+const savedDay = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso.slice(0, 10)
+    : dayTitleIn(localDate(d), localDate());
+};
+
 export function openEntryNote(entryId: string) {
   openers.forEach((open) => open(entryId));
 }
@@ -95,7 +105,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         </Txt>
         <Txt>{note.text}</Txt>
         <Txt muted size={13}>
-          {`Saved ${note.updatedAt.slice(0, 10)} · on this phone only`}
+          {`Saved ${savedDay(note.updatedAt)} · on this phone only`}
         </Txt>
         <Button title="Edit note" subtle onPress={() => setDraft(note.text)} />
       </Card>

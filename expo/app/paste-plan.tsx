@@ -30,6 +30,7 @@ import TechniqueChips from "../features/TechniqueChips";
 import CalendarAttending from "../features/CalendarAttending";
 import { useServiceDay } from "../services/useServiceDay";
 import { logDay } from "../content/serviceDay";
+import { dayTitleIn, whenTitle } from "../utils/dayTitle";
 import { ageBands, ProcedureCase } from "../content/acgme/caseModel";
 import {
   PlanAnswers,
@@ -386,7 +387,7 @@ function DetailedPlan() {
                   keepChosen={!!defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).attending}
                 />
               )}
-              <Choice label="Case day" {...choice} />
+              <Choice label="Case day" {...choice} display={(o) => whenTitle(o, today)} />
             </>
           )}
           {target ? null : added ? (
@@ -411,14 +412,17 @@ function DetailedPlan() {
                 }
                 await boardStore.update((v) => [...v, r.planned]);
                 setAdded(
-                  `Added for ${date} (${r.planned.draft.caseId}). After the case: Tonight's board → Log all ready, then Submit in the log.`,
+                  `Added for ${dayTitleIn(date, today)} (${r.planned.draft.caseId}). After the case: Tonight's board → Log all ready, then Submit in the log.`,
                 );
               }}
             />
           )}
           {!target && !added && (
             <>
+              {/* U3.8 fix (hierarchy): one filled primary per step. Adding to tonight's board is this step's action;
+                starting the case now is the outlined second choice. */}
               <AsyncButton
+                subtle
                 title="Start a case from this plan"
                 action={() => startCase(false)}
               />
