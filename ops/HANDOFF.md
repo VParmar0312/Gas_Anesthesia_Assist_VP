@@ -31,7 +31,7 @@ controls and 55 words against 7/40, report-only, because the header and tab bar 
 day, GAS2-S3-2 default a), U3.8 dates and load states (6eb5778, S-084, S-170 as a guard; scripts/date-text-check.js
 0 raw dates, now in the round gate), S-173, S-174, S-176 from the stranger review (0cde2b2: the lock covers the
 first-run sheet and stored names; Today's Repeat last Undo checks filing), U3.6 wrap-up (a346f7c, K-23a; reopened by
-the last stranger review: S-178 to S-180 fixed in the commit after 6b5ed3c), S-182 (6b5ed3c). Tests 1,939 -> see §3.
+the last stranger review: S-178 to S-180 fixed in the commit after 6b5ed3c), S-182 (6b5ed3c), S-178 to S-180 (85b252c). Tests 1,939 -> 2,109; e2e 17 -> 21; journeys 17 -> 19; flow-audit 27 -> 29 budgeted flows.
 Owner items GAS2-S3-4 (first-run sheet from a Today card) and GAS2-S3-5 (wrap-up: last 7 days, include tap); phone
 items 405 to 407; rows S-168 to S-184. The Pro Max matrix is still not compared: this Mac has no Simulator.app, so Face
 ID cannot be enrolled from the Features menu on iOS 27.2 (S-166).
@@ -483,7 +483,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-20 UTC, UltraCode session 3 end)
+## 3. Starting checks (expected 2026-12-21 UTC, UltraCode session 3 end, third sitting)
 
 **Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
 `npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
@@ -495,7 +495,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 1939/1939 tests (UltraCode session 3 end; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2109/2109 tests (UltraCode session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
@@ -518,7 +518,7 @@ npm run readability            # W-14: 663 pages, 13540 blocks, 0 over 40 words 
 # Y-05 lines (repo root, after export; slow, about 10 min, run in the background): node scripts/line-audit.js expo/dist <blocks.json from npm run readability -- --json <file>> <out.json>  # run 145 after Y-05a unit 1: 664 pages, 13,569 of 13,577 measured; over three lines: checklist 1,841 of 11,499 (was 2,440), Quick 525 of 1,130. Run 139 (S-032, closed sections opened first): 663 pages, 13,532 of 13,540 measured, 5,474 over two lines; the 8 not found are named and expected (anticoag, labs, abg custom screens; drug-1, drug-4 structured dose card)
 # UltraCode session 2 additions (repo root, NODE_PATH set; END logs in scratch/ultracode/s2/end):
 node scripts/overnight-audit.js expo/dist        # exit 0 (S-129: expects "Fri 1 Jan" since U1.6c; the kept day reads "When: Thu 31 Dec" since f54d797, S-157 item 5)
-# UltraCode session 3 end: END logs scratch/ultracode/s3/end (summary.txt); native matrix scratch/ultracode/s3/native/end (compare.md)
+# UltraCode session 3 end: END logs scratch/ultracode/s3/end3 (summary.txt): e2e 21/21, journeys 19 OK, flow-audit 29/29, axe 0, screenshots 132 with 0 errors, contrast 0 failures, safety net 28/28, date-text-check 0 raw dates, overnight-audit OK, quick-lines 66 kept whole and 427 clamped, perf Today 567 ms median; native matrix scratch/ultracode/s3/native/end3 (compare.md, SE and Pro)
 node scripts/header-crisis-check.js expo/dist --port 0   # exit 0: a page pushed over /today or /or leaves 1 Crisis in the DOM, 0 visible on Back (S-117)
 node scripts/dynamic-type-check.js expo/dist --port 0 --route /log --text "Resident case log" --scale 3.571   # exit 0; also /appstore/calculators "Clinical calculators" and /library/drug-1 "Dosing context", at 1, 1.786, 3.571 (S-110)
 (cd expo && EXPO_PUBLIC_GAS_CRASH_PROBE=1 npx expo export --platform web --output-dir <dir>) && node scripts/safety-net-check.js <dir> --port 0   # 28/28 since S-116 (20/20 at S-079); 28/28 at the pause
