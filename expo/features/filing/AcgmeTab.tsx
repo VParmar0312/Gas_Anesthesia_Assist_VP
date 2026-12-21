@@ -12,7 +12,8 @@
  *
  * U3.1 (S-081, T21): in a development build pointed at the local mock ACGME server, the tab opens the mock's entry
  * form and lets only that one exact origin through, never the live site (content/acgme/devSite.ts). A development build with no mock
- * renders `fallback`, so it never opens the live site.
+ * renders `fallback`, so it never opens the live site. S-162: in mock mode an ACGME address is neither loaded nor
+ * handed to Safari (requestAction); the whitelist lets every address reach that check.
  */
 import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { Linking, Platform, UIManager, View } from "react-native";
@@ -21,8 +22,9 @@ import { acgmeLoadErrorText } from "../../content/acgme/webError";
 import {
   AcgmeHostMode,
   acgmeHostMode,
+  firstAddress,
   isMockUrl,
-  MOCK_PATHS,
+  requestAction,
 } from "../../content/acgme/devSite";
 
 export type AcgmeTabHandle = { inject: (script: string) => void; reload: () => void };
@@ -71,13 +73,8 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
   const view = useRef<any>(null);
   const [host] = useState(() => mode ?? acgmeHostMode());
   // Fixed when the tab mounts: learning the form later must not reload the page the resident is on.
-  const [first] = useState(() =>
-    host.kind === "mock"
-      ? `${host.origin}${MOCK_PATHS.entry}`
-      : start && isAcgmeHost(start)
-        ? start
-        : ACGME_START,
-  );
+  // S-162: mock mode always starts on the mock's entry form, never an ACGME address.
+  const [first] = useState(() => firstAddress(host, start, isAcgmeHost, ACGME_START));
   // In mock mode only the mock's exact origin, never the live site (D-106); otherwise only ACGME's own hosts.
   const allowed = (url: string) =>
     host.kind === "mock" ? isMockUrl(url, host) : isAcgmeHost(url);
@@ -100,15 +97,17 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
       <WebView
         ref={view}
         source={{ uri: first }}
-        originWhitelist={
-          host.kind === "mock" ? [host.origin] : ["https://*"]
-        }
+        // S-162: in mock mode every address passes the library's whitelist, so the handler below decides each one.
+        // react-native-webview hands an address that fails the whitelist straight to Linking.openURL (Safari) without
+        // asking the handler; the handler still loads only the mock's exact origin (allowed).
+        originWhitelist={host.kind === "mock" ? ["*"] : ["https://*"]}
         sharedCookiesEnabled
         javaScriptEnabled
         setSupportMultipleWindows={false}
         onShouldStartLoadWithRequest={(r) => {
           if (allowed(r.url)) return true;
-          if (/^https:\/\//.test(r.url)) void Linking.openURL(r.url);
+          // S-162: in mock mode an ACGME address is blocked outright, never handed to Safari.
+          if (requestAction(r.url, host, isAcgmeHost) === "open") void Linking.openURL(r.url);
           return false;
         }}
         onNavigationStateChange={(n) => onUrl(n.url)}

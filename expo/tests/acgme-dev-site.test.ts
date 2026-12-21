@@ -6,15 +6,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import {
   acgmeHostMode,
+  firstAddress,
   hostLabel,
   hostModeFor,
   isMockUrl,
   MOCK_PATHS,
   mockOrigin,
   mockSiteFor,
+  requestAction,
 } from "../content/acgme/devSite";
 import { canInjectFill, liveSite } from "../content/acgme/fillScript";
 import { siteWith } from "../content/acgme/learnedSite";
@@ -86,9 +89,11 @@ test("acgmeHostMode reads the environment only inside its __DEV__ branch", () =>
   assert.equal(src.match(/process\.env/g)?.length, 2);
 });
 
-test("About reads 'ACGME host: live' when the mock origin is unset, and names the mock when set", () => {
+test("About reads 'ACGME host: live' in a release build, names the off mode in a dev build, and names the mock", () => {
   assert.equal(hostLabel(hostModeFor(false, undefined)), "ACGME host: live");
-  assert.equal(hostLabel(hostModeFor(true, undefined)), "ACGME host: live");
+  // S-162: a development build with no mock is off, and never claims the live host.
+  assert.equal(hostLabel(hostModeFor(true, undefined)), "ACGME host: none (development build)");
+  assert.equal(hostLabel({ kind: "off" }), "ACGME host: none (development build)");
   assert.equal(hostLabel(hostModeFor(false, MOCK)), "ACGME host: live");
   assert.equal(hostLabel(hostModeFor(true, MOCK)), `ACGME host: mock ${MOCK}`);
   const about = fileText("app/(tabs)/today/about.tsx");
@@ -146,7 +151,8 @@ test("the ACGME tab and the filing screen use the host mode: off shows no web vi
     tab,
     /const allowed = \(url: string\) =>\s*host\.kind === "mock" \? isMockUrl\(url, host\) : isAcgmeHost\(url\);/,
   );
-  assert.match(tab, /originWhitelist=\{\s*host\.kind === "mock" \? \[host\.origin\] : \["https:\/\/\*"\]\s*\}/);
+  // S-162: mock mode passes every address to the handler (which allows only the mock's origin); live keeps https only.
+  assert.match(tab, /originWhitelist=\{host\.kind === "mock" \? \["\*"\] : \["https:\/\/\*"\]\}/);
   assert.match(tab, /if \(allowed\(r\.url\)\) return true;/);
   assert.match(tab, /if \(allowed\(e\.nativeEvent\.url\)\) onMessage\(e\.nativeEvent\.data\);/);
   assert.doesNotMatch(tab, /http:\/\/\*/, "never every http origin");
@@ -170,4 +176,107 @@ test("in eas.json no build profile but development sets EXPO_PUBLIC_ACGME_MOCK_O
       `${name} must not set the mock origin`,
     );
   }
+});
+
+// S-162: what the ACGME tab may do with a navigation request. isLive stands in for AcgmeTab's isAcgmeHost (the tab
+// passes the real one; it is not imported here because AcgmeTab pulls in react-native).
+const isLive = (url: string) => {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.toLowerCase();
+    return u.protocol === "https:" && (h === "acgme.org" || h.endsWith(".acgme.org"));
+  } catch {
+    return false;
+  }
+};
+
+test("in mock mode the tab never loads an ACGME address or hands one to Safari", () => {
+  const mock = hostModeFor(true, MOCK);
+  assert.equal(requestAction(`${MOCK}${PATHS.entry}`, mock, isLive), "load");
+  for (const acgme of [
+    "https://apps.acgme.org/ads/",
+    "https://acgme.org/",
+    "https://APPS.ACGME.ORG/ads/CaseLogs",
+    "http://apps.acgme.org/ads/",
+    "https://apps.acgme.org./ads/",
+  ])
+    assert.equal(requestAction(acgme, mock, isLive), "block", acgme);
+  // An ACGME address the injected check misses is still blocked by the domain check.
+  assert.equal(requestAction("https://apps.acgme.org/ads/", mock, () => false), "block");
+  // Any other https page still opens in Safari; anything else is neither loaded nor opened.
+  assert.equal(requestAction("https://example.org/help", mock, isLive), "open");
+  assert.equal(requestAction("http://localhost:8137/mock/CaseLogs/CaseEntry", mock, isLive), "block");
+  assert.equal(requestAction("javascript:alert(1)", mock, isLive), "block");
+});
+
+test("outside mock mode the tab keeps its old rule: ACGME loads, other https opens in Safari, the rest is blocked", () => {
+  for (const mode of [{ kind: "live" } as const, { kind: "off" } as const]) {
+    assert.equal(requestAction("https://apps.acgme.org/ads/", mode, isLive), "load");
+    assert.equal(requestAction("https://example.org/help", mode, isLive), "open");
+    assert.equal(requestAction(`${MOCK}${PATHS.entry}`, mode, isLive), "block");
+    assert.equal(requestAction("http://apps.acgme.org/ads/", mode, isLive), "block");
+  }
+});
+
+test("the tab's first address: the mock entry in mock mode whatever was learned, else a learned ACGME start", () => {
+  const mock = hostModeFor(true, MOCK);
+  const START = "https://apps.acgme.org/ads/";
+  assert.equal(firstAddress(mock, "https://apps.acgme.org/ads/CaseLogs/CaseEntry", isLive, START), `${MOCK}${PATHS.entry}`);
+  assert.equal(firstAddress(mock, undefined, isLive, START), `${MOCK}${PATHS.entry}`);
+  assert.equal(requestAction(firstAddress(mock, START, isLive, START), mock, isLive), "load");
+  const live = { kind: "live" } as const;
+  assert.equal(firstAddress(live, "https://apps.acgme.org/ads/CaseLogs/CaseEntry", isLive, START), "https://apps.acgme.org/ads/CaseLogs/CaseEntry");
+  assert.equal(firstAddress(live, "https://example.org/", isLive, START), START);
+  assert.equal(firstAddress(live, undefined, isLive, START), START);
+});
+
+test("AcgmeTab asks requestAction before handing an address to Safari, and starts at firstAddress", () => {
+  const tab = fileText("features/filing/AcgmeTab.tsx");
+  assert.match(
+    tab,
+    /if \(allowed\(r\.url\)\) return true;\s*(\/\/[^\n]*\n\s*)?if \(requestAction\(r\.url, host, isAcgmeHost\) === "open"\) void Linking\.openURL\(r\.url\);\s*return false;/,
+  );
+  assert.equal(tab.match(/Linking\.openURL\(/g)?.length, 1, "no other path to Safari");
+  assert.match(tab, /const \[first\] = useState\(\(\) => firstAddress\(host, start, isAcgmeHost, ACGME_START\)\);/);
+  assert.match(tab, /source=\{\{ uri: first \}\}/);
+});
+
+// S-162: react-native-webview checks originWhitelist before it asks onShouldStartLoadWithRequest, and hands an address
+// that fails the whitelist straight to Linking.openURL. These copy its whitelist matching (WebViewShared.tsx, with the
+// escape-string-regexp it resolves) so the mock-mode list in AcgmeTab is shown to send every ACGME address to
+// requestAction, which blocks it.
+const webviewRequire = createRequire(require.resolve("react-native-webview/package.json"));
+const escapeStringRegexp = webviewRequire("escape-string-regexp") as (s: string) => string;
+const extractOrigin = (url: string) => /^[A-Za-z][A-Za-z0-9+\-.]+:(\/\/)?[^/]*/.exec(url)?.[0] ?? "";
+const whitelistRegex = (w: string) => `^${escapeStringRegexp(w).replace(/\\\*/g, ".*")}`;
+const passesWhitelist = (list: string[], url: string) =>
+  ["about:blank", ...list].map(whitelistRegex).some((x) => new RegExp(x).test(extractOrigin(url)));
+
+test("react-native-webview still opens an address that fails the whitelist in Safari without asking the handler", () => {
+  const lib = readFileSync(join(__dirname, "..", "node_modules", "react-native-webview", "src", "WebViewShared.tsx"), "utf8");
+  assert.match(
+    lib,
+    /if \(!passesWhitelist\(compileWhitelist\(originWhitelist\), url\)\) \{\s*Linking\.canOpenURL\(url\)[\s\S]*?return Linking\.openURL\(url\);[\s\S]*?shouldStart = false;\s*\} else if \(onShouldStartLoadWithRequest\) \{/,
+  );
+  assert.match(lib, /const extractOrigin = \(url: string\): string => \{\s*const result = \/\^\[A-Za-z\]\[A-Za-z0-9\+\\-\.\]\+:\(\\\/\\\/\)\?\[\^\/\]\*\/\.exec\(url\);/);
+  assert.match(lib, /const originWhitelistToRegex = \(originWhitelist: string\): string =>\s*`\^\$\{escapeStringRegexp\(originWhitelist\)\.replace\(\/\\\\\\\*\/g, '\.\*'\)\}`;/);
+});
+
+test("in mock mode every ACGME address passes AcgmeTab's whitelist, so requestAction blocks it instead of Safari", () => {
+  const tab = fileText("features/filing/AcgmeTab.tsx");
+  const branch = /originWhitelist=\{\s*host\.kind === "mock" \? (\[[^\]]*\]) : (\[[^\]]*\])\s*\}/.exec(tab);
+  assert.ok(branch, "the whitelist is one expression with a mock branch");
+  const mockList = JSON.parse(branch[1].replace(/host\.origin/g, JSON.stringify(MOCK))) as string[];
+  const mock = hostModeFor(true, MOCK);
+  for (const acgme of [
+    "https://apps.acgme.org/ads/",
+    "https://apps.acgme.org/ads/CaseLogs/CaseEntry",
+    "http://apps.acgme.org/ads/",
+    "https://acgme.org/",
+  ]) {
+    assert.ok(passesWhitelist(mockList, acgme), `${acgme} reaches the handler`);
+    assert.equal(requestAction(acgme, mock, isLive), "block", acgme);
+  }
+  assert.ok(passesWhitelist(mockList, `${MOCK}${PATHS.entry}`));
+  assert.equal(requestAction(`${MOCK}${PATHS.entry}`, mock, isLive), "load");
 });

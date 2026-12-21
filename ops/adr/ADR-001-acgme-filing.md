@@ -134,7 +134,7 @@ resident can still file by hand. The owner gets the hash alert (§5).
 | No credential leaves the page | Script has no access to password inputs (selector allowlist); network test: the app makes no request carrying ACGME cookies to any non-ACGME host |
 | Field map covers the form | Fixture fill of 30 synthetic cases against the mock form built from the map |
 
-The mock ACGME pages are built from the field map, never copied from ACGME's HTML. From U3.1 (D-106, threat-model row T21) the same mock is also served on the loopback address to the simulator's web view, in development bundles only, so filing with read-back can run on a simulator without the live site.
+The mock ACGME pages are built from the field map, never copied from ACGME's HTML. From U3.1 (D-106, threat-model row T21) the same mock is also served on the loopback address to the simulator's web view, in development bundles only, so filing with read-back can run on a simulator without the live site. Session 4 (S-162, S-165): in mock mode the tab blocks every ACGME address outright (never loaded, never handed to Safari); `npm run release:mock-check` exports a production iOS bundle with the mock origin set and fails if the origin appears; a test fails if any file but `content/acgme/devSite.ts` reads `EXPO_PUBLIC_ACGME_MOCK_ORIGIN`. When D-31 lands and `liveSite` records an entry path, check `siteWith`: it falls back to that path when nothing is learned, and the First time card would then not show (S-162 item 3).
 
 ## 11. What would change this decision
 

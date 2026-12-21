@@ -80,7 +80,51 @@ export function isMockUrl(url: string, mode: AcgmeHostMode): boolean {
   }
 }
 
-/** The About line. Off (a dev build with no mock) reads as live too: the web view is not shown there at all. */
+/**
+ * The About line. S-162: off (a development build with no mock) names itself, so a dev build never claims the live
+ * host it cannot open; a release build reads live.
+ */
 export function hostLabel(mode: AcgmeHostMode): string {
-  return mode.kind === "mock" ? `ACGME host: mock ${mode.origin}` : "ACGME host: live";
+  if (mode.kind === "mock") return `ACGME host: mock ${mode.origin}`;
+  return mode.kind === "off" ? "ACGME host: none (development build)" : "ACGME host: live";
+}
+
+/** Does the address name ACGME's domain at all, whatever its scheme or a trailing dot? */
+function namesAcgme(url: string): boolean {
+  try {
+    return /(^|\.)acgme\.org\.?$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * S-162: what the ACGME tab does with a navigation request. "load" keeps it in the web view, "open" hands it to
+ * Safari, "block" does neither. In mock mode an ACGME address (isLive, AcgmeTab's isAcgmeHost, or any address on
+ * acgme.org) is blocked: a simulator on the mock never loads the live site, in the web view or in Safari.
+ */
+export function requestAction(
+  url: string,
+  mode: AcgmeHostMode,
+  isLive: (url: string) => boolean,
+): "load" | "open" | "block" {
+  if (mode.kind === "mock") {
+    if (isMockUrl(url, mode)) return "load";
+    if (isLive(url) || namesAcgme(url)) return "block";
+  } else if (isLive(url)) return "load";
+  return /^https:\/\//.test(url) ? "open" : "block";
+}
+
+/**
+ * The tab's first address. Mock mode always opens the mock's entry form and never an ACGME address, whatever was
+ * learned; otherwise the learned start when it is ACGME's own, else ACGME's start page.
+ */
+export function firstAddress(
+  mode: AcgmeHostMode,
+  start: string | undefined,
+  isLive: (url: string) => boolean,
+  liveStart: string,
+): string {
+  if (mode.kind === "mock") return `${mode.origin}${MOCK_PATHS.entry}`;
+  return start && isLive(start) ? start : liveStart;
 }

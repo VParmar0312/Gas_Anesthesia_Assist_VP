@@ -14,6 +14,7 @@
     "export:web": "expo export --platform web",
     "format": "prettier --write \"{app,components,content,features,services,tests,utils}/**/*.{ts,tsx}\"",
     "release:check": "tsx scripts/release-check.ts",
+    "release:mock-check": "tsx scripts/release-mock-check.ts",
     "content:check": "tsx scripts/content-check.ts",
     "eval:accuracy": "tsx scripts/eval-accuracy.ts",
     "eval:plans": "tsx scripts/eval-plans.ts",
@@ -26,7 +27,7 @@
     "gen:case-build": "tsx scripts/gen-case-build.ts",
     "eval:ai": "NODE_USE_ENV_PROXY=1 tsx scripts/eval-ai.ts",
     "mock:acgme": "tsx scripts/mock-acgme-serve.ts",
-    "sim:metro": "env EXPO_PUBLIC_ACGME_MOCK_ORIGIN=http://127.0.0.1:8137 APP_VARIANT=development EAS_BUILD_PROFILE=development sh -c 'tsx scripts/mock-acgme-serve.ts & trap \"kill $! 2>/dev/null\" EXIT; trap \"exit 130\" INT TERM; expo start --dev-client --clear'"
+    "sim:metro": "env EXPO_PUBLIC_ACGME_MOCK_ORIGIN=http://127.0.0.1:8137 APP_VARIANT=development EAS_BUILD_PROFILE=development sh -c 'tsx scripts/mock-acgme-serve.ts & pid=$!; trap \"kill $pid 2>/dev/null\" EXIT; trap \"exit 130\" INT TERM; sleep 2; kill -0 $pid 2>/dev/null || { echo \"sim:metro: the mock ACGME server is not running (see the line above), so Metro was not started.\" >&2; exit 1; }; expo start --dev-client --clear'"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

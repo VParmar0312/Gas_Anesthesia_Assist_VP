@@ -110,7 +110,9 @@ export function startMockAcgme(
       return send(res, 200, listPage(map, state.entries));
     return send(res, 404, "Not found");
   });
-  return new Promise((resolve) =>
+  // S-162: a port already in use (EADDRINUSE) rejects instead of crashing the process with an unhandled error.
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
     server.listen(port, "127.0.0.1", () => {
       const { port: p } = server.address() as AddressInfo;
       resolve({
@@ -126,8 +128,8 @@ export function startMockAcgme(
         },
         close: () => new Promise((r) => server.close(() => r())),
       });
-    }),
-  );
+    });
+  });
 }
 
 if (process.argv[1]?.endsWith("server.ts")) {
