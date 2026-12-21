@@ -10,10 +10,12 @@ import {
   Card,
   Choice,
   Field,
+  Notice,
   Txt,
 } from "../components/ui";
 import { preferencesStore, usePreference } from "../services/data";
 import {
+  homeName,
   residencyAnswer,
   roleLabel,
   validResidencyStart,
@@ -71,12 +73,17 @@ export function TrainingQuestion() {
   const p = { role: usePreference("role"), homeSite: usePreference("homeSite") };
   const today = useLocalDay();
   const [site, setSite] = useState(p.homeSite ?? "");
+  const [problem, setProblem] = useState("");
   // S-010 (W-12 rescoped): kept when the field is left or Return is pressed; the first log's site until a case has one.
-  const saveSite = () =>
-    void preferencesStore.update((v) => ({
-      ...v,
-      homeSite: site.trim().slice(0, 80) || undefined,
-    }));
+  // S-169: through the first-run sheet's rules (homeName: trimmed, at most 80, refused with the reason when it looks
+  // like patient information); a refused site is not stored, and the line under the field starts "Not saved." so the
+  // text still in the field is not taken for kept.
+  const saveSite = () => {
+    const kept = homeName(site);
+    if (kept.problem) return setProblem(kept.problem);
+    setProblem("");
+    void preferencesStore.update((v) => ({ ...v, homeSite: kept.value }));
+  };
   const done = () =>
     void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
   return (
@@ -107,6 +114,7 @@ export function TrainingQuestion() {
         onBlur={saveSite}
         onSubmit={saveSite}
       />
+      {problem ? <Notice error>{`Not saved. ${problem}`}</Notice> : null}
       {p.role === "resident" && <ResidencyForm onSaved={done} />}
       {p.role === "student" && (
         <Txt muted size={15}>

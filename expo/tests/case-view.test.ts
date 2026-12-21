@@ -158,6 +158,29 @@ test("U2.7: the OR tab's case rows and the case subtitle use one status word (st
   assert.doesNotMatch(or, /CASE_STATUS\[/, "no second status rule on the OR tab");
 });
 
+test("S-168: a case on ACGME leaves the status word out of the meta line; the status row above the stage control says it once", () => {
+  const logged = { ...c, loggedAt: now.toISOString(), draft: { ...c.draft, attending: "Attending B" } };
+  for (const s of ["filed", "submitted", "changed"] as const) {
+    const sub = caseSubtitle(logged, s);
+    assert.equal(sub, `${friendlyDay(logged.draft.date)} · Attending B`, s);
+    assert.doesNotMatch(sub, /Changed since filing|Filed|Check your ACGME list/, s);
+    // The same in a role that does not file (the "Logged" branch stays for cases that are not on ACGME).
+    assert.equal(caseSubtitle(logged, s, false), `${friendlyDay(logged.draft.date)} · Attending B`, s);
+  }
+  // Not on ACGME: the word stays, from statusWord, and a non-filing role still reads "Logged".
+  const day = friendlyDay(logged.draft.date);
+  assert.equal(caseSubtitle(logged, "ready"), `${day} · ${statusWord(logged, "ready")} · Attending B`);
+  assert.equal(caseSubtitle(logged, undefined, false), `${day} · Logged · Attending B`);
+  // A filing status on a case that was never logged is not "on ACGME" (displayStatus), so the word stays.
+  assert.equal(caseSubtitle(c, "filed"), `${day} · ${statusWord(c, "filed")}`);
+  // The status row (FiledStatus) shows for exactly these three, so the phrase is drawn once on the page.
+  const finish = readFileSync("features/case/FinishCase.tsx", "utf8");
+  assert.match(finish, /const sent = status === "filed" \|\| status === "submitted" \|\| status === "changed";/);
+  const helper = readFileSync("features/case/caseStatus.ts", "utf8");
+  assert.match(helper, /export const ON_ACGME: readonly string\[\] = \["filed", "submitted", "changed"\];/);
+  assert.match(helper, /ON_ACGME\.includes\(displayStatus\(c, status\)\)/);
+});
+
 test("U2.7: the preparation line's count names its own noun and never borrows the board questions' names", () => {
   assert.equal(prepLeftLine(0), "Preparation complete");
   assert.equal(prepLeftLine(1), "1 prep step left");

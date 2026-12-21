@@ -710,6 +710,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/SiriInbox.tsx": 1,
       "features/StoreHealth.tsx": 2,
       "features/ToolPanel.tsx": 1,
+      // U3.x (S-169): Today's training card refusing a main site that looks like patient information (content/onboarding.ts
+      // homeName, the first-run sheet's rule and notice).
+      "features/TrainingSetup.tsx": 1,
       // U3.2 fix (S-082): the third is the field's Paste text button's failed read ("Paste directly into the field."),
       // which AsyncButton drew from the kit before Paste became a borderless text button.
       "features/capture/CaptureSheet.tsx": 3,

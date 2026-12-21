@@ -72,12 +72,22 @@ export function statusWord(
     : CASE_STATUS[shown];
 }
 
-/** "Sat 19 Dec · Planned · Dr A" under the case title; the word comes from statusWord. */
+/** The statuses of a case that is on ACGME: the case page draws them once, in its status row (FinishCase FiledStatus). */
+export const ON_ACGME: readonly string[] = ["filed", "submitted", "changed"];
+
+/**
+ * "Sat 19 Dec · Planned · Dr A" under the case title; the word comes from statusWord. S-168: a case on ACGME (filed,
+ * submitted, changed since filing) leaves the word out, "Sun 20 Dec · Attending B", because the status row under the
+ * header already says it.
+ */
 export function caseSubtitle(
   c: GasCase,
   status?: FilingState["status"],
   acgme = true,
 ): string {
   const attending = c.draft.attending.trim();
-  return `${friendlyDay(c.draft.date)} · ${!acgme && c.loggedAt ? "Logged" : statusWord(c, status)}${attending ? ` · ${attending}` : ""}`;
+  const word = ON_ACGME.includes(displayStatus(c, status))
+    ? ""
+    : ` · ${!acgme && c.loggedAt ? "Logged" : statusWord(c, status)}`;
+  return `${friendlyDay(c.draft.date)}${word}${attending ? ` · ${attending}` : ""}`;
 }

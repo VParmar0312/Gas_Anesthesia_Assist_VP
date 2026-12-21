@@ -146,6 +146,26 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.match(sheet, /<Txt muted size=\{15\}> Optional\. Fills your first case for you\. <\/Txt>/);
   assert.match(sheet, /<Txt muted size=\{13\}> Later: site and attending in Preferences, year on the Log tab\. <\/Txt> <\/ScrollView>/);
   assert.doesNotMatch(sheet, /Change them later in Preferences|Preferences and the Log tab change any of it/);
+  // S-169: Today's "About your training" card keeps its main site through the same rules: a record-number-like site is
+  // refused with the sheet's reason, drawn as the sheet draws it, directly under the Main site field; a plain one is kept.
+  assert.match(homeName("MRN 12345678").problem ?? "", /looks like patient information/);
+  assert.equal(homeName("MRN 12345678").value, undefined, "nothing to store");
+  assert.equal(homeName("Main OR").value, "Main OR");
+  const card = flat("features", "TrainingSetup.tsx");
+  assert.match(card, /const kept = homeName\(site\); if \(kept\.problem\) return setProblem\(kept\.problem\); setProblem\(""\); void preferencesStore\.update\(\(v\) => \(\{ \.\.\.v, homeSite: kept\.value \}\)\);/);
+  // Review fix (states): the refused text stays in the field, so the line says it was not kept before it says why;
+  // the sheet's shared reason (homeName) is unchanged.
+  assert.match(card, /<Field label="Main site \(optional\)" value=\{site\} onChange=\{setSite\} onBlur=\{saveSite\} onSubmit=\{saveSite\} \/> \{problem \? <Notice error>\{`Not saved\. \$\{problem\}`\}<\/Notice> : null\}/);
+  assert.doesNotMatch(card, /<Notice error>\{problem\}<\/Notice>/, "never the reason alone");
+  // Nothing is stored on a refusal: the save's only store write comes after the refused branch has returned, and the
+  // stored homeSite is the kept value (undefined for a refused one, homeName above), never the typed text.
+  const save = card.slice(card.indexOf("const saveSite = () => {"), card.indexOf("const done = () =>"));
+  const refused = save.indexOf("if (kept.problem) return setProblem(kept.problem);");
+  assert.ok(refused > 0, "the refused branch returns first");
+  assert.equal(save.match(/preferencesStore\.update/g)?.length, 1, "one store write in saveSite");
+  assert.ok(save.indexOf("preferencesStore.update") > refused, "the write is after the refused branch's return");
+  assert.doesNotMatch(save, /homeSite: site\b/, "the typed text is never stored as is");
+  assert.match(sheet, /<Notice error>\{problem\}<\/Notice>/, "the sheet's own refusal line, the one the card copies");
 });
 
 test("U3.7: homeAttending is guarded in the preferences store like homeSite", () => {

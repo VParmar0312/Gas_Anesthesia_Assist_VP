@@ -55,7 +55,11 @@ test("S-010: the onboarding site fills the first log's site, then the last case'
   assert.equal(defaultsFrom([], today).site, "");
   const card = read("features", "TrainingSetup.tsx").replace(/\s+/g, " ");
   assert.match(card, /<Field label="Main site \(optional\)" value=\{site\} onChange=\{setSite\} onBlur=\{saveSite\} onSubmit=\{saveSite\} \/>/);
-  assert.match(card, /homeSite: site\.trim\(\)\.slice\(0, 80\) \|\| undefined/);
+  // S-169 (table procedure): the site is trimmed and capped at 80 through homeName, which also refuses one that looks
+  // like patient information (tests/first-run-sheet.test.ts); the old inline trim and cap is gone.
+  assert.match(card, /const kept = homeName\(site\); if \(kept\.problem\) return setProblem\(kept\.problem\);/);
+  assert.match(card, /homeSite: kept\.value/);
+  assert.doesNotMatch(card, /homeSite: site\.trim\(\)\.slice\(0, 80\) \|\| undefined/);
   // Every place that starts a log draft passes it.
   for (const f of [["app", "paste-plan.tsx"], ["app", "board.tsx"], ["capture"], ["features", "SiriInbox.tsx"], ["quicklog"]]) {
     const src = read(...f);
