@@ -6,10 +6,9 @@ import { wrapUpFinishHref, wrapUpOpen } from "./wrapUpModel";
  * cases (n)", LogTodayButton.tsx) log many cases with one tap and show none of their values. A case still holding a
  * value Gas suggested (suggestedFields: a case build's anesthesia, airway, lines, monitoring, attending, category or
  * procedure) would be logged unseen, so the batch never takes it: it is left for a look (batchCheckHref). A case with no
- * suggestion is logged as before. Where it goes is not equally complete: the Log tab's Wrap up shows every suggested
- * value marked (S-189), but the case's own log sheet (features/LogFlow.tsx, confirmRows) marks only the confirmation
- * fields; a suggested procedure, airway, lines or monitoring is named there only by the case page's "Suggested:" line
- * (CaseSuggestions), without its value. That gap is the log sheet's, not this batch's.
+ * suggestion is logged as before. Both places it goes show every suggested value, marked: the Log tab's Wrap up
+ * (S-189) and the case's own log sheet (features/LogFlow.tsx, logSheetRows in wrapUpValues.ts: a suggested procedure,
+ * airway, lines or monitoring as display-only rows first, then the confirmation rows, S-191).
  */
 
 /** Whether the batch may log a case: it holds no value Gas suggested. Asked again under saveToLog's queue (`keep`). */
@@ -23,8 +22,8 @@ export function batchSplit<T extends GasCase>(rows: readonly T[]): { log: T[]; c
 /**
  * Where a case left for a look is checked: the wrap-up (/log, its sheet opened by a new `wrap` value, WrapUp.tsx) when
  * the resident logs for ACGME and every such case is one the wrap-up lists (the last seven days, not logged); otherwise
- * the first case's own page with its log sheet open (wrapUpFinishHref; see the header for what that sheet does not mark). `nonce` makes each tap a new `wrap` value, so a
- * Log tab already mounted opens its sheet again.
+ * the first case's own page with its log sheet open (wrapUpFinishHref; that sheet marks every suggested value too,
+ * S-191). `nonce` makes each tap a new `wrap` value, so a Log tab already mounted opens its sheet again.
  */
 export function batchCheckHref(
   check: readonly GasCase[],

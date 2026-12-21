@@ -40,13 +40,13 @@ import { useLocalDay } from "../services/useServiceDay";
 import {
   CHANGED_ON_ACGME,
   CHANGED_SINCE_FILING,
-  confirmRows,
   confirmSummary,
   loggedMessage,
   logStep,
   logTitle,
 } from "../content/logFlow";
 import { typedProblem } from "../content/typedFields";
+import { logSheetRows } from "./log/wrapUpValues";
 
 export function LogFlow({
   c,
@@ -253,7 +253,9 @@ export function LogFlow({
         <>
           <LogConfirmCard
             title={c.draft.procedure?.trim() || "This case"}
-            rows={confirmRows(c)}
+            // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, display
+            // only (no editor exists for them), then the confirmation rows, so the Log button logs none unseen.
+            rows={logSheetRows(c)}
             onEdit={setEditing}
             emergency={
               c.draft.kind === "procedure"

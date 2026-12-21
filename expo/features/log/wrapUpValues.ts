@@ -53,6 +53,26 @@ function suggestedExtras(c: GasCase): WrapValue[] {
   });
 }
 
+/**
+ * S-191 (D-51): a row of the case's own log sheet (features/LogFlow.tsx, LogConfirmCard). A confirmation row keeps its
+ * `field` and reopens its question; an extra row has none, so ConfirmRow.field stays ReopenField and the card draws the
+ * row display only (no chevron, no button): nothing in Gas edits a case's airway, lines or monitoring, and undo is in
+ * the case's history (CaseSuggestions names it).
+ */
+export type LogSheetRow = Omit<ConfirmRow, "field"> & { field?: ReopenField };
+
+/**
+ * S-191 (D-51): the log sheet's rows: each extra field that still holds a suggestion (suggestedExtras: the procedure,
+ * airway, lines, monitoring), marked Suggested, then the confirmation rows unchanged, so the sheet's Log button never
+ * logs one of them unseen. The extras come first so their Suggested marks are in the first view on the smallest phone
+ * (SE), above the pinned Log button, not below the fold (fix pass, design review). The same rows the wrap-up adds
+ * (S-189), without their `field`.
+ */
+export function logSheetRows(c: GasCase): LogSheetRow[] {
+  const extras = suggestedExtras(c).map(({ label, value, suggested }) => ({ label, value, suggested }));
+  return [...extras, ...confirmRows(c)];
+}
+
 /** S-189: whether a row is one of the extra rows (a build's suggested procedure, airway, lines or monitoring). */
 export const wrapUpExtra = (r: Pick<WrapValue, "field">): boolean => EXTRA_FIELDS.some(([f]) => f === r.field);
 
