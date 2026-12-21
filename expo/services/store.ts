@@ -23,6 +23,11 @@ export class Store<T> {
   private queue: Promise<unknown> = Promise.resolve();
   private loading?: Promise<void>;
   private valid = false;
+  /**
+   * S-181 (review fix): how many times the data was replaced by a recovery (startFresh, a reset, the C-08 erase, or
+   * recoverPrevious), so a draft typed before one is never saved over it (content/onboarding.ts homeDraftsToSave).
+   */
+  recoveries = 0;
   constructor(
     private kv: KeyValue,
     readonly key: string,
@@ -125,6 +130,7 @@ export class Store<T> {
         JSON.stringify({ version: 1, data: next }),
       );
       this.valid = true;
+      this.recoveries++;
       this.publish(next);
     });
     this.queue = run.catch((error) =>
@@ -150,6 +156,7 @@ export class Store<T> {
         await this.kv.setItem(`${this.key}:recovery:${Date.now()}`, damaged);
       await this.kv.setItem(this.key, raw);
       this.valid = true;
+      this.recoveries++;
       this.publish(parsed.data);
     });
     this.queue = run.catch((error) =>

@@ -163,3 +163,42 @@ export function homeName(raw: string): { value?: string; problem?: string } {
   const problem = typedProblem(raw);
   return problem ? { problem } : { value: raw.trim().slice(0, 80) || undefined };
 }
+
+export type HomeKey = "homeSite" | "homeAttending";
+
+/**
+ * S-181 (review fix): a field typed in since its last save, with what was stored when the typing began and the store's
+ * recovery count then (services/store.ts `recoveries`: a reset, a restore or the C-08 erase adds one).
+ */
+export type HomeTyped = Partial<Record<HomeKey, { from: string; recoveries: number }>>;
+
+/** S-181: the first keystroke since the last save marks the field; later ones keep that first mark. */
+export function markTyped(
+  typed: HomeTyped,
+  key: HomeKey,
+  stored: Partial<Record<HomeKey, string>>,
+  recoveries: number,
+): HomeTyped {
+  return typed[key] ? typed : { ...typed, [key]: { from: stored[key] ?? "", recoveries } };
+}
+
+/**
+ * S-181: the main site and usual attending typed in Preferences but not yet saved, saved when Gas locks or leaves the
+ * front (features/useSaveBeforeLock.ts), since the lock unmounts the focused field without its onBlur. A key is
+ * returned only when the user typed in that field since its last save, the store has not been reset, restored or erased
+ * since (same recovery count), the stored value is still the one the typing began from, and the draft, trimmed,
+ * differs from it (none stored reads as empty): an edit, a cleared field or a name homeName will refuse, so the refusal
+ * still shows. A field not typed in gives nothing, so a stale draft never writes over a reset, a restore or an erase.
+ */
+export function homeDraftsToSave(
+  drafts: Record<HomeKey, string>,
+  stored: Partial<Record<HomeKey, string>>,
+  typed: HomeTyped,
+  recoveries: number,
+): HomeKey[] {
+  return (["homeSite", "homeAttending"] as const).filter((k) => {
+    const mark = typed[k];
+    const now = stored[k] ?? "";
+    return !!mark && mark.recoveries === recoveries && mark.from === now && drafts[k].trim() !== now;
+  });
+}

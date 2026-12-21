@@ -1,7 +1,8 @@
 import React from "react";
 import { Stack, useRouter } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { BAR_EDGE_INSET, Button, useTheme } from "../../components/ui";
+import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 import { typeScale } from "../../constants/theme";
 
@@ -39,6 +40,8 @@ export default function AppStoreLayout() {
         headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         contentStyle: { backgroundColor: t.bg },
         headerRight: crisis,
+        // S-195: on the web a long title stops in an ellipsis before Crisis, as in every Gas 2.0 bar.
+        ...(Platform.OS === "web" ? WEB_BAR_FIT : null),
       }}
     >
       {/* S-009 (04 §3): the four tool screens carry their title in the page (features/V1Frame.tsx); the bar shows

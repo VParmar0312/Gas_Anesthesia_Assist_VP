@@ -1,4 +1,5 @@
 import React from "react";
+import { Platform } from "react-native";
 import { Stack } from "expo-router";
 import { useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
@@ -15,6 +16,19 @@ import { typeScale } from "../../constants/theme";
  * U2.2 (Y-11b): `children` carries per-screen options, such as the root's native form sheet for /capture; the root
  * layout passes one module-level element, so the memo still holds.
  */
+/**
+ * S-195: on the web the stack draws the JS header (expo-router's vendored elements/Header), which gives a left-aligned
+ * title a fixed maxWidth (the bar less 52 px a side) that never shrinks, while the right-hand group (star and Crisis)
+ * grows from a zero basis and spills left over it: a long compact title ran under the star at iPhone SE width. Here the
+ * title box may shrink to what is left and the right-hand group keeps its own width, so the title ends in an ellipsis
+ * before the first right-hand button. NativeStackNavigationOptions does not type these two keys, but the web
+ * NativeStackView passes them through to the Header, hence the spread. iOS (the native bar) is unchanged.
+ */
+export const WEB_BAR_FIT = {
+  headerTitleContainerStyle: { flexShrink: 1, minWidth: 0 },
+  headerRightContainerStyle: { flexBasis: "auto", flexShrink: 0 },
+} as const;
+
 function MotionStack({ children }: { children?: React.ReactNode }) {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
@@ -31,6 +45,7 @@ function MotionStack({ children }: { children?: React.ReactNode }) {
         // Y-13: the iOS headline size (17 pt), as in the v1.0.0 stack.
         headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         headerShadowVisible: false,
+        ...(Platform.OS === "web" ? WEB_BAR_FIT : null),
       }}
     >
       {children}

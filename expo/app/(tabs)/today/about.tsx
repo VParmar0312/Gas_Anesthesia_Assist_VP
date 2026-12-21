@@ -48,7 +48,8 @@ import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
-import { homeName, withTrainingDepth } from "../../../content/onboarding";
+import { homeDraftsToSave, homeName, markTyped, type HomeKey, type HomeTyped, withTrainingDepth } from "../../../content/onboarding";
+import { useSaveBeforeLock } from "../../../features/useSaveBeforeLock";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { useAccount } from "../../../features/useAccount";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
@@ -89,8 +90,8 @@ function SettingsForm() {
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
     [failure, setFailure] = useState(""),
-    [homeSite, setHomeSite] = useState(p.homeSite ?? ""),
-    [homeAttending, setHomeAttending] = useState(p.homeAttending ?? ""),
+    [homeSite, setSiteDraft] = useState(p.homeSite ?? ""),
+    [homeAttending, setAttendingDraft] = useState(p.homeAttending ?? ""),
     [nameProblem, setNameProblem] = useState<{
       key: "homeSite" | "homeAttending";
       text: string;
@@ -100,7 +101,21 @@ function SettingsForm() {
   // or Return is pressed, under the log sheet's rules for typed names (content/onboarding.ts homeName). Empty clears it.
   // Fix pass 2 (states): a refused name is not saved (the saved one stays), and the line saying so sits directly under
   // the field it refused, naming that field and why.
+  // S-181 (review fix): which field was typed in since its last save, and from what; only those are saved by the lock.
+  const typed = React.useRef<HomeTyped>({});
+  const typing = (key: HomeKey) => {
+    typed.current = markTyped(typed.current, key, preferencesStore.snapshot().data, preferencesStore.recoveries);
+  };
+  const setHomeSite = (v: string) => {
+    typing("homeSite");
+    setSiteDraft(v);
+  };
+  const setHomeAttending = (v: string) => {
+    typing("homeAttending");
+    setAttendingDraft(v);
+  };
   const saveHome = (key: "homeSite" | "homeAttending", raw: string) => {
+    typed.current = { ...typed.current, [key]: undefined };
     const kept = homeName(raw);
     if (kept.problem) return setNameProblem({ key, text: refusedLine(key, kept.problem) });
     setNameProblem(null);
@@ -109,6 +124,15 @@ function SettingsForm() {
       .catch((e) => setFailure(e.message));
   };
   const nameRefusal = nameProblem ? <Notice error>{nameProblem.text}</Notice> : null;
+  // S-181: the drafts live here, outside <Private>, so they come back after unlock; and what is typed but not yet saved
+  // is saved as the lock or the background cover hides the fields, under the same rules (a refusal shows after unlock).
+  // Review fix: only a field typed in since its last save, and never over a reset, a restore or an erase made since.
+  useSaveBeforeLock(() => {
+    const drafts = { homeSite, homeAttending };
+    const stored = preferencesStore.snapshot().data;
+    for (const key of homeDraftsToSave(drafts, stored, typed.current, preferencesStore.recoveries))
+      saveHome(key, drafts[key]);
+  });
   const update = (key: keyof Preferences, value: string) => {
     void preferencesStore
       .update((v) => ({ ...v, [key]: value }))
