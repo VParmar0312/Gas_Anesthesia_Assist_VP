@@ -2,6 +2,7 @@ import React from "react";
 import { Platform, Text, type TextProps, type TextStyle, useWindowDimensions } from "react-native";
 import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../constants/theme";
 import { useTheme } from "./theme";
+import { BAR_TEXT_MAX_SCALE } from "./styles";
 
 /**
  * U1.6 (S-013): a text role's Dynamic Type cap at the phone's font scale as Text props, for <Txt role> and for a raw
@@ -19,6 +20,14 @@ export function roleProps(role: TextRole, fontScale = 1): TextProps {
   const dataSet = cap === undefined ? { fsrole: role } : { fsrole: role, fscap: String(cap) };
   return { ...native, dataSet } as TextProps;
 }
+
+/**
+ * S-182 fix: the bar's capped controls (Back, a bar button: maxFontSizeMultiplier BAR_TEXT_MAX_SCALE) carry the same
+ * cap as data-fscap on the web, as roleProps does for a role, so the text-size emulation keeps them at the bar's scale
+ * instead of growing them out of the bar; a text inside the marked element takes its cap. Nothing on iOS.
+ */
+export const BAR_CAP_MARK: { dataSet?: { fscap: string } } =
+  Platform.OS === "web" ? { dataSet: { fscap: String(BAR_TEXT_MAX_SCALE) } } : {};
 
 /** U1.6: a role's style at the phone's current text size (roleStyle: titles drop to the cardTitle size at AX1 and up). */
 export function useRoleStyle(role: TextRole): TextStyle {

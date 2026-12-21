@@ -3,6 +3,7 @@ import { Platform, Pressable, Text, type TextProps } from "react-native";
 import { metrics, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useGlove, useTheme } from "./theme";
+import { BAR_CAP_MARK } from "./Txt";
 export function Button({
   title,
   onPress,
@@ -117,6 +118,7 @@ export function Button({
       <Text
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         {...textCap}
+        {...(bar || capText ? BAR_CAP_MARK : null)}
         style={{
           // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action).
           color: plain

@@ -33,7 +33,7 @@ import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../c
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { useTheme } from "./theme";
-import { Txt, useRoleProps, useRoleStyle } from "./Txt";
+import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
 
@@ -203,6 +203,7 @@ export function Screen({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back"
+              {...BAR_CAP_MARK}
               hitSlop={4}
               onPress={() =>
                 onBack ? onBack() : router.canGoBack() ? router.back() : router.replace("/")

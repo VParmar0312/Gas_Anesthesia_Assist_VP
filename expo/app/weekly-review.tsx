@@ -222,6 +222,9 @@ export default function WeeklyReviewScreen() {
             </Txt>
             {/* S-176: the week's bars read the case log too, so they wait for it with the counts (no row of empty
                 days while it loads). */}
+            {/* S-182: the row has no fixed height, so a day label grown by the phone's text size pushes the row down
+                instead of lifting the bars over the line above. Each bar sits in a fixed 44 px slot (no text in it)
+                with its label under the slot, in normal flow. */}
             <View
               accessible
               accessibilityLabel={r.byDay
@@ -229,9 +232,9 @@ export default function WeeklyReviewScreen() {
                 .join(", ")}
               style={{
                 flexDirection: "row",
-                alignItems: "flex-end",
+                alignItems: "flex-start",
                 gap: 8,
-                height: 72,
+                paddingTop: 8,
               }}
             >
               {r.byDay.map((d, i) => (
@@ -241,12 +244,21 @@ export default function WeeklyReviewScreen() {
                 >
                   <View
                     style={{
-                      width: "70%",
-                      height: Math.max(2, (d.n / most) * 44),
-                      borderRadius: 8,
-                      backgroundColor: d.n ? t.accent : t.line,
+                      height: 44,
+                      width: "100%",
+                      justifyContent: "flex-end",
+                      alignItems: "center",
                     }}
-                  />
+                  >
+                    <View
+                      style={{
+                        width: "70%",
+                        height: Math.max(2, (d.n / most) * 44),
+                        borderRadius: 8,
+                        backgroundColor: d.n ? t.accent : t.line,
+                      }}
+                    />
+                  </View>
                   <Txt size={12} muted>
                     {DAY[i]}
                   </Txt>
