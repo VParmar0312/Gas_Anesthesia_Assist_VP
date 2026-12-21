@@ -1,0 +1,25 @@
+{
+  "about": "S-087 (U4.3): Library search held-out set, 20 queries, written 2026-12-21 at the same time as search-golden.json and under the same convention (the right answer is the catalog id whose page answers the query; equally right pages all listed under 'any'; hit@k means any of them is in the first k results). Not read while the engine was tuned; scored once after the change and pinned at that run's numbers. Written by the same author as the golden set, so it is held out but not independent.",
+  "queries": [
+    { "q": "Brevibloc", "any": ["rx-esmolol"], "type": "brand" },
+    { "q": "Ofirmev", "any": ["rx-acetaminophen-iv-ofirmev"], "type": "brand" },
+    { "q": "Versed", "any": ["drug-4"], "type": "brand" },
+    { "q": "Narcan", "any": ["drug-19"], "type": "brand" },
+    { "q": "Demerol", "any": ["rx-meperidine-demerol"], "type": "brand" },
+    { "q": "Cleviprex", "any": ["rx-clevidipine"], "type": "brand" },
+    { "q": "epi", "any": ["drug-11"], "type": "abbreviation" },
+    { "q": "DDAVP", "any": ["rx-desmopressin-ddavp"], "type": "abbreviation" },
+    { "q": "vec", "any": ["rx-vecuronium"], "type": "abbreviation" },
+    { "q": "mag", "any": ["rx-magnesium-sulfate"], "type": "abbreviation" },
+    { "q": "LAST", "any": ["last"], "type": "abbreviation" },
+    { "q": "fentnayl", "any": ["drug-5"], "type": "transposition" },
+    { "q": "hydromoprhone", "any": ["rx-hydromorphone"], "type": "transposition" },
+    { "q": "milirnone", "any": ["rx-milrinone"], "type": "transposition" },
+    { "q": "dantroelne", "any": ["rx-dantrolene", "mh"], "type": "transposition" },
+    { "q": "neostgimine", "any": ["drug-16"], "type": "transposition" },
+    { "q": "bleeding", "any": ["hemorrhage"], "type": "crisis" },
+    { "q": "lipid rescue", "any": ["last", "rx-intralipid-20"], "type": "crisis" },
+    { "q": "noradrenaline", "any": ["drug-15"], "type": "synonym" },
+    { "q": "tonsil", "any": ["setup-tonsillectomy"], "type": "synonym" }
+  ]
+}

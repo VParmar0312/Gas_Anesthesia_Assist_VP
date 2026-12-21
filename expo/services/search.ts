@@ -1,5 +1,6 @@
 import type { Entry } from "../content/catalog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
+import { searchAliases } from "../content/searchAliases";
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -7,22 +8,21 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-function near(a: string, b: string) {
+/**
+ * True when a and b are at most one edit apart: one letter inserted, deleted or changed, or two adjacent letters
+ * swapped (optimal string alignment, the Damerau rule; S-087), so "porpofol" finds propofol.
+ */
+export function near(a: string, b: string) {
+  if (a === b) return true;
   if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0,
-    j = 0,
-    edits = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      i++;
-      j++;
-      continue;
-    }
-    if (++edits > 1) return false;
-    if (a.length >= b.length) i++;
-    if (b.length >= a.length) j++;
-  }
-  return edits + (a.length - i) + (b.length - j) <= 1;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
+  if (b.length > a.length) return a.slice(i) === b.slice(i + 1);
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
+  );
 }
 /** How well a query matches one record: title, alternative names and all searchable text. 0 means no match. */
 function score(q: string, title: string, aliases: string[], text: string) {
@@ -55,6 +55,19 @@ function score(q: string, title: string, aliases: string[], text: string) {
               ? 30
               : 0;
 }
+/** S-087: extra words per catalog id (content/searchAliases.ts, each with its source), merged at search time. */
+const extraAliases = new Map<string, string[]>();
+for (const row of searchAliases)
+  for (const id of row.ids)
+    extraAliases.set(id, [...(extraAliases.get(id) ?? []), row.alias]);
+
+/**
+ * S-087: among equal scores for a typed query, a crisis comes first, then a drug, then a tool, then
+ * everything else. An empty query (the Library browse list) keeps plain title order.
+ */
+const KIND_RANK: Record<string, number> = { crisis: 0, drug: 1, tool: 2 };
+const kindRank = (kind: string) => KIND_RANK[kind] ?? 3;
+
 /** `notes` (B-31): the resident's own note text by entry id, searched with the summary. */
 export function searchEntries(
   entries: Entry[],
@@ -65,19 +78,27 @@ export function searchEntries(
   const q = normalize(query);
   return entries
     .filter((e) => kind === "all" || e.kind === kind)
-    .map((e) => ({
-      e,
-      score: score(
-        q,
-        normalize(e.title),
-        e.aliases.map(normalize),
-        normalize(
-          `${e.title} ${e.summary} ${e.aliases.join(" ")} ${notes[e.id] ?? ""}`,
+    .map((e) => {
+      const aliases = [...e.aliases, ...(extraAliases.get(e.id) ?? [])];
+      return {
+        e,
+        score: score(
+          q,
+          normalize(e.title),
+          aliases.map(normalize),
+          normalize(
+            `${e.title} ${e.summary} ${aliases.join(" ")} ${notes[e.id] ?? ""}`,
+          ),
         ),
-      ),
-    }))
+      };
+    })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.e.title.localeCompare(b.e.title))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        (q ? kindRank(a.e.kind) - kindRank(b.e.kind) : 0) ||
+        a.e.title.localeCompare(b.e.title),
+    )
     .map((x) => x.e);
 }
 
