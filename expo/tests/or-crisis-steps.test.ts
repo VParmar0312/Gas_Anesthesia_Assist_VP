@@ -265,10 +265,34 @@ test("S-089 fix (typography): the dantrolene results are numeral rows inside ste
 test("S-089 fix (native feel): Sources on the protocol page is a grouped disclosure row, not a +/− fold", () => {
   assert.match(page, /<CitationPanel ids=\{entry\.sources\} row \/>/);
   const cite = readFileSync(join(root, "components", "ui", "CitationPanel.tsx"), "utf8").replace(/\s+/g, " ");
+  // S-200: the opened sources are rows of the same RowGroup (one surface: a fill, no border), not cards below it.
   assert.ok(
-    cite.includes('if (row) return ( <View style={{ gap: 8 }}> <RowGroup> <Row title="Sources" expanded={open} onPress={() => setOpen(!open)} /> </RowGroup>'),
-    "one surface (RowGroup: a fill, no border), a chevron that turns with the expanded state",
+    cite.includes('return ( <RowGroup> <Row title="Sources" expanded={open} onPress={() => setOpen(!open)} /> {opened} </RowGroup> ); }'),
+    "one surface (RowGroup: a fill, no border), a chevron that turns with the expanded state, the sources inside it",
   );
+  const rowMode = cite.slice(cite.indexOf("if (row) {"), cite.indexOf('<Accordion title="Sources"'));
+  assert.doesNotMatch(rowMode, /<Card\b|<Button\b|\{body\}/, "no source card with a border and a fill, no outlined button");
+  // S-200 fix (hierarchy): a source's link sits inside its own source's block, under the "Source checked" line, in the
+  // same RowGroup child (Appear), so no hairline falls between a source and its link; hairlines fall only between sources.
+  assert.ok(
+    rowMode.includes(
+      "<Appear key={id}> <View style={source.url ? { ...SOURCE_ROW, paddingBottom: 0 } : SOURCE_ROW}> <Txt bold>{source.title}</Txt> <Txt>{datesInWords(source.version)}</Txt> <Txt muted> {source.scope}. Source checked {dateTitle(source.checked)}. </Txt> </View> {source.url ? <SourceLink url={source.url} /> : null} </Appear>",
+    ),
+    "title, version, checked date, then the source's own link, all in one RowGroup child",
+  );
+  assert.doesNotMatch(rowMode, /<Row title="Open authoritative source|rows\.push\(/, "the link is not a row of its own");
+  // S-200 fix (colour meaning, rule 4): the link is drawn in the teal tint of the header Back control (t.accent), the
+  // text colour only (no fill, no border), on a pressable line at least 48 pt tall (64 in glove mode).
+  const link = cite.slice(cite.indexOf("function SourceLink("), cite.indexOf("export function CitationPanel("));
+  assert.ok(
+    link.includes(
+      '<PressableScale accessibilityRole="button" onPress={() => void Linking.openURL(url)} style={{ minHeight: glove ? metrics.gloveTarget : metrics.target, justifyContent: "center", paddingHorizontal: 16 }} > <Text style={{ ...textRoles.body, color: t.accent }}>Open authoritative source ↗</Text> </PressableScale>',
+    ),
+    "a teal (t.accent) link line, at least the touch target tall",
+  );
+  assert.doesNotMatch(link, /backgroundColor|border/, "the link draws no fill and no border");
+  const stack = readFileSync(join(root, "components", "ui", "MotionStack.tsx"), "utf8");
+  assert.match(stack, /headerTintColor: t\.accent,/, "the header Back control's tint is the same t.accent");
   // Every other page keeps the fold (drug pages pin it).
   assert.ok(cite.includes('<Accordion title="Sources" tone="slate" icon={icon}> {body} </Accordion>'));
 });
