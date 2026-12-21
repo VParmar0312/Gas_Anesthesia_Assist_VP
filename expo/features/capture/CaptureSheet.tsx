@@ -95,7 +95,7 @@ import {
 } from "./boardStaff";
 import { DICTATION_ENABLED } from "../../content/dictation";
 import { whenTitle } from "../../utils/dayTitle";
-import { captureWhen, otherDays } from "../../content/captureWhen";
+import { captureWhen, otherDays, seedDay, startOption } from "../../content/captureWhen";
 import { pasteButtonBox } from "../../utils/pasteButton";
 
 /**
@@ -208,7 +208,18 @@ export default function CaptureSheet() {
   const [text, setText] = useState(
     held?.text ?? (sample === "1" ? SAMPLE_NOTE : ""),
   );
+  // U3.5 (S-007): the Log tab's "Log a case" opens this sheet with mode "log": logging is the filled action and
+  // building a case the secondary one. A held draft comes back without the mode and opens as Start a case.
+  const logMode = mode === "log";
   const { today, date, retain, pick } = useServiceDay(held?.date);
+  // S-171: log mode logs a case already done, so a fresh log sheet keeps today on its first render (set during render,
+  // React's documented pattern: no effect, no flash of Tomorrow). A held draft's day always wins (seedDay gives
+  // undefined), and Start a case keeps no day, so it still follows the clock to tomorrow.
+  const [seed, setSeed] = useState(() => seedDay(mode, today, held?.date));
+  if (seed) {
+    setSeed(undefined);
+    pick(seed);
+  }
   // U3.2 (S-082): Today, Yesterday, and a third chip (Tomorrow, the kept day, or "Other day") that opens Tomorrow and
   // the 7 days before yesterday in place. The day chosen is the case's day (startFromText, plannedForLog).
   const [otherOpen, setOtherOpen] = useState(false);
@@ -487,7 +498,8 @@ export default function CaptureSheet() {
   // U2.2 (Y-11b): on iOS with NATIVE_SHEET this route is a native form sheet (app/_layout.tsx); the web keeps the
   // drawn sheet and the same page.
   const sheet = nativeSheetOn(Platform.OS, NATIVE_SHEET);
-  const draftDirty = !!text.trim() || choice.value !== "Tomorrow";
+  // S-171: an empty sheet on its mode's own start day (Today in log mode, Tomorrow otherwise) is not a draft.
+  const draftDirty = !!text.trim() || choice.value !== startOption(mode);
   // U2.2 fix: before the native sheet steps aside for another page, keep the draft for its next open.
   // U2.2b: not while a save runs (the draft is becoming a case), and with the sample flag (S-010) carried along.
   const holdDraft = () =>
@@ -517,9 +529,6 @@ export default function CaptureSheet() {
       }}
     />
   ) : null;
-  // U3.5 (S-007): the Log tab's "Log a case" opens this sheet with mode "log": logging is the filled action and
-  // building a case the secondary one. A held draft comes back without the mode and opens as Start a case.
-  const logMode = mode === "log";
   const logFirst =
     logMode && text.trim() && !pending && !into && !isBoard ? (
       <>

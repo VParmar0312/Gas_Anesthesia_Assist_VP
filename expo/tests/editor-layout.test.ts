@@ -115,7 +115,8 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
   );
   assert.match(
     src,
-    /const draftDirty = !!text\.trim\(\) \|\| choice\.value !== "Tomorrow";/,
+    // S-171: the mode's own start day (Today in log mode, Tomorrow otherwise; content/captureWhen.ts startOption).
+    /const draftDirty = !!text\.trim\(\) \|\| choice\.value !== startOption\(mode\);/,
   );
   assert.equal((src.match(/<CaseEditorSheet\b/g) ?? []).length, 3);
   assert.equal((src.match(/nativeSheet=\{sheet\}/g) ?? []).length, 3);

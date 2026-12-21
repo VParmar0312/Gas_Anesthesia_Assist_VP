@@ -12,6 +12,33 @@ import { addDays } from "./serviceDay";
  */
 export const OTHER_DAY = "Other day";
 
+/**
+ * S-171: the day option a fresh sheet starts on. The Log tab's "Log a case" (mode "log") logs a case already done, so
+ * it starts on Today; Start a case (no mode, or any other) keeps the intake default, Tomorrow. An untouched sheet on its
+ * own start option is not a draft (CaptureSheet's draftDirty).
+ *
+ * @example
+ * startOption("log"); // "Today"
+ * startOption(undefined); // "Tomorrow"
+ */
+export function startOption(mode?: string): "Today" | "Tomorrow" {
+  return mode === "log" ? "Today" : "Tomorrow";
+}
+
+/**
+ * S-171: the day a fresh sheet keeps on its first render. Only log mode keeps one (today), and only when nothing was
+ * kept before (`kept`, a held draft's day, always wins). Otherwise undefined, so the sheet keeps following the clock
+ * (content/serviceDay.ts defaults to tomorrow).
+ *
+ * @example
+ * seedDay("log", "2026-12-19"); // "2026-12-19"
+ * seedDay(undefined, "2026-12-19"); // undefined
+ * seedDay("log", "2026-12-19", "2026-12-15"); // undefined
+ */
+export function seedDay(mode: string | undefined, today: string, kept?: string): string | undefined {
+  return mode === "log" && !kept ? today : undefined;
+}
+
 /** The 7 days before yesterday, newest first (yesterday has its own chip). */
 export function earlierDays(today: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(today, -(i + 2)));
