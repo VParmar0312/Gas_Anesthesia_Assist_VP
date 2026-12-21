@@ -135,10 +135,11 @@ More options (Detailed plan review, Starters) shows only once text is typed, bec
 control. Choices: (a) as built; (b) drop one day chip on the board sheet so More options fits; (c) move Manage board
 into More options. Default (a).
 
-**GAS2-S3-2: filing a case dated after today (S-163).** Where: Quick Log's File now on ACGME, Ready to file and Submit
-all (and the log sheet's Log and file now once U3.3 lands). Today Gas lets a case planned for tomorrow be logged and filed today. Choices: (a) a
-case dated after today can be logged but is not offered for filing until its day; (b) as now. Default (a), because an
-ACGME entry for a case that has not happened yet would need editing on ACGME if the case is cancelled.
+**GAS2-S3-2: filing a case dated after today (S-163).** Where: Quick Log's File now on ACGME, Ready to file, Submit all,
+the log sheet's Log and file now and the weekly review. As built (43b4a6f, S-163, default a): a case dated after today
+is logged but not offered for filing until its day; its filing screen says "Can be filed from <day>" with no Submit.
+Choices: (a) as built; (b) allow filing early. Default (a), because an ACGME entry for a case that has not happened yet
+would need editing on ACGME if the case is cancelled.
 
 **GAS2-S3-4: when the first-run sheet opens (U3.7, S-083; D-74).** After the sample case, Gas asks your year, main
 site and usual attending once. As built: a card on Today under the Crisis chip, and the sheet opens only from its Set
@@ -146,11 +147,18 @@ up button, so Crisis stays one tap away. Choices: (a) as built (one tap more on 
 itself with Crisis in its bar; (c) opens by itself with no Crisis (not recommended: a protocol is then 3 taps away).
 Default (a).
 
-**GAS2-S3-5: what the day's wrap-up shows (U3.6, K-23a).** Where: Log tab, Wrap up. As being built: open cases from the
-last 7 days in one list with a header per day and one Log button; days after today are left out (a wrap-up is for
-cases already done; planned cases stay on Plan and OR); a case that owes nothing is logged only after you tap it, so
-no case is logged unseen; older open cases stay under To finish. Choices: (a) as built; (b) include planned
+**GAS2-S3-5: what the day's wrap-up shows (U3.6, K-23a).** Where: Log tab, Wrap up. As built (a346f7c, 85b252c): open cases from
+the last 7 days in one list with a header per day and one Log button; days after today are left out (a wrap-up is for
+cases already done; planned cases stay on Plan and OR); a case that owes nothing shows the values it will log, suggested
+ones marked Suggested, and is logged only after you tick it; an open case older than seven days is offered by
+Today's "Log earlier cases (n)". Choices: (a) as built; (b) include planned
 future days behind their own header. Default (a).
+
+**GAS2-S3-6: the Pro Max in the native matrix (S-166).** Where: this Mac's Simulator. Face ID on the iPhone 18 Pro Max
+(iOS 27.2) can be enrolled only from the Simulator app's Features menu, and this Mac has no Simulator.app (Xcode 27.2
+installed without it), so every Pro Max shot shows the passcode sheet. Choices: (a) open or install Simulator.app once
+so a session can enrol Face ID; (b) drop the Pro Max from the matrix and use the SE and the Pro only. If nothing is
+decided, the Pro Max stays uncompared and S-166 stays open.
 
 **GAS2-S3-3: the glass tab bar at the largest text (S-160).** At the largest Larger Text size the native tab bar's
 Liquid Glass shows the large text behind it blurred (scratch/ultracode/s3/native/r1/se_today.png). It is the system

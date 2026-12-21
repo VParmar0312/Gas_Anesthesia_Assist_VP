@@ -6,6 +6,19 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 3 • 19 to 21 Dec 2026 UTC • Claude Opus on the Mac (three sittings)
+- First sitting (D-113, the owner's go with defaults): round 0, the leftovers of sessions 1 and 2 (9f1cc91 S-145,
+  968f7ab S-159 with S-158 and S-132, db99397 S-160), the threat-model row T21 (6a987ee) and U3.1 the mock ACGME host
+  (1b6852a). Stopped on the owner's word while offline (e67a4e9).
+- Second sitting: U3.3 and U3.2 rebuilt and reviewed but not applied at the five-hour stop (9e8ad20; the held lists in
+  ops/audits/ultracode-s3-held.md).
+- Third sitting (D-114, "keep going until session 3 is done"): 716ee6c U3.2, 4d72c34 U3.4, fca9c24 U3.3, 1101282 U3.7,
+  6ca4299 S-168 and S-169, c22f706 U3.5, 8c5676f S-171, 43b4a6f S-163, 6eb5778 U3.8, 0cde2b2 S-173/S-174/S-176,
+  a346f7c U3.6, 6b5ed3c S-182, 85b252c S-178 to S-180.
+- Tests 1,913 -> 2,109; e2e 17 -> 21; journeys 17 -> 19; flows 26 -> 29. END logs scratch/ultracode/s3/end3; native
+  matrix scratch/ultracode/s3/native/end3 (SE and Pro; the Pro Max not compared, GAS2-S3-6). Rows S-161 to S-188;
+  owner items GAS2-S3-1 to S3-6; phone items 404 to 408.
+
 ### UltraCode session 2, fourth sitting • 18 Dec 2026 23:30 UTC to 19 Dec 2026 • Claude Opus on the Mac
 - On the owner's order: S-138, colour as one unit (S-077 with S-133), U2.8 rebuild (S-080), then the checkpoint package
   and the pause. START: 1,858 tests, no open feedback issues.

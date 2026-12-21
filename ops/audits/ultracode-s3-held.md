@@ -1,9 +1,11 @@
-# UltraCode session 3: work held for the next sitting
+# UltraCode session 3: U3.2 and U3.3, held at the second sitting and applied in the third
+
+Status (21 Dec 2026): both applied (U3.2 in 716ee6c, gated 9830b56; U3.3 in fca9c24 after a third pass, gated 00d85bb); nothing here waits. The scratch patches are superseded; the numbers below are from the held worktrees, not the applied commits (applied: 1,985 tests and e2e 21 after U3.3).
 
 Written 20 Dec 2026 at the session 3 end. The patches named here are on the owner's Mac only (`scratch/`, git-ignored);
 this file holds what a pick-up needs if they are gone: what each unit does, why it was not applied, and the exact fixes.
 
-## U3.2 (S-082): Start a case day chips, one chip row, the system paste control
+## U3.2 (S-082), applied in 716ee6c
 
 Patch: `scratch/ultracode/s3/patch/u3-2-final.patch` (15 files). Built in three passes; the design critic passed; the
 last adversarial review asks one fix. In its worktree: `npm run check` 1,950 tests, every capture route 9/9 controls
@@ -16,11 +18,11 @@ More options; on iOS the system paste control (expo-clipboard `ClipboardPasteBut
 a Paste text button with a 44 x 44 pt target; pasted text goes through the on-device identifier check. Owner item
 GAS2-S3-1 records the budget choices and the empty board sheet without More options.
 
-Fix before applying: in `scripts/overnight-audit.js` take main's version (it waits for "When: Thu 31 Dec", f54d797)
+Fix (applied in 716ee6c: overnight-audit waits for When: Yesterday pressed; negative check scratch/ultracode/s3/gate/u32-overnight-neg.log): in `scripts/overnight-audit.js` take main's version (it waits for "When: Thu 31 Dec", f54d797)
 and make the across-midnight step wait for the Yesterday chip pressed (`getByRole("button", { name: "When: Yesterday",
 exact: true, pressed: true })`), so the deliberate pick is still guarded; check that it fails when the pin is dropped.
 
-## U3.3 (S-005 with S-102): log sheet
+## U3.3 (S-005, S-102), applied in fca9c24 after a third pass
 
 Patches: `scratch/ultracode/s3/patch/u3-3.patch` and `u3-3-sheetbar.patch` (the side patch changes
 `features/CaseEditorSheet.tsx`, so apply it after U3.2). Two rebuilds. In its worktree: `npm run check` 1,956, e2e
@@ -32,7 +34,7 @@ a logged case can be edited; an edited filed case is "changed since filing" with
 and never re-enters Ready to file or Submit all; an animated count line; a reopened question keeps the case's own
 values picked and marks those still suggested.
 
-Fixes before applying (from the second rebuild's review and critic):
+Fixes (as applied in fca9c24: a keyed ActionList in FinishCase, tests/log-flow.test.ts 'third fix pass'; setup buttons grouped; one-line status in the changed log sheet; no autofocus box on Cancel; one route per destination; the remaining critic copy item became S-168, fixed in 6ca4299):
 
 - Review: expo/features/case/FinishCase.tsx (with Details.tsx ActionList and CasePage.tsx): 'Add to this case' and 'History and delete' used to be stable sibling Details in CasePage. They now render inside FinishCase's two status branches. The sent branch returns [StatusRow, ActionList, sheet] and the other branch returns [Heading, cond, ActionList, sheet], so ActionList sits at index 1 in one and index 2 in the other, with no key. When a case goes from ready/logged to submitted, filed or changed while its page is mounted, ActionList and every opened fold remount. That loses the `opened` state and any unsaved draft, for example a typed but unadded 'An item of your own' in AddToThisCase (useState item). This breaks the contract that Details states ('Keep drafts mounted once opened') and that the new ActionList doc repeats ('As Details, a fold stays mounted once opened, so a draft in it survives closing it'). The patch's own path triggers it: a case page with a fold draft, then 'Log and file now', /file/<id> pushed over the still-mounted case page, Submit (status submitted), then back, and the draft and fold are gone. Fix: render the ActionList (and the sheet) at one stable place, e.g. `<ActionList key="log-actions" .../>` and `{sheet}` with stable keys in both branches (keyed children in the top-level fragment reconcile across positions), or hoist the ActionList out of the status branch. Add a test that fails on the current code: a source pin that FinishCase renders ActionList once, or keyed the same in both branches.
 - Critic: Hierarchy (3), changed-case page (after-fix2-sheetbar/changed-case-page__*): the grouped list (Edit the log entry / Add to this case / History and delete) now sits directly under three full-width bordered buttons (Add the room setup, Setup tools and reading, Plan and notes), so the page shows two list styles one after the other, and the sticky teal 'Open the case log' competes with the 'Edit the log entry' row. Put the three setup buttons into one grouped surface with hairline rows, the same as the log group, so 'Open the case log' is the only filled control.

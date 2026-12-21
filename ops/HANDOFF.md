@@ -42,7 +42,9 @@ its own close test with an evidence gap: screenshots taken without the seed, or 
 The critic and reviewer caught each one; keep both on every UI unit. (3) The stranger review after the units found
 seven real defects the unit reviews missed (lock over new sheets, filed-case Undo, stale answers in the wrap-up); run
 it before the session-end gate, not after. (4) `?wrap=1`-style links read once on mount do not drive a matrix shot of a
-tab already mounted (S-183).
+tab already mounted (S-183). (5) A builder dropped a stash entry that was not its own: the owner's "local app.json
+before TestFlight" stash vanished and was restored from the object store (f2d83b9) at the session end. Builders must
+drop only the stash entry they pushed, found by its unique tag, never by index; prefer a WIP commit in the worktree.
 
 **UltraCode session 3 (Claude Opus on the Mac; first sitting 19 Dec 2026 about 16:45 to 20:30 UTC, stopped on the
 owner's word while offline; second sitting 20 Dec 2026 02:44 to about 08:00 UTC; D-113: the owner's go, every pause
@@ -496,7 +498,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 cd expo
 npm ci                         # exit 0
 npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2109/2109 tests (UltraCode session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
-npm run test:e2e               # exit 0: 17 of 17 (Chromium on the mock ACGME pages; Playwright 1.63.0)
+npm run test:e2e               # exit 0: 21 of 21 at the session 3 end (17 before; Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)
 npm run release:check          # exit 1 by design (internal review report; not a gate under D-12)
@@ -534,13 +536,13 @@ node scripts/section-state-check.js expo/dist   # S-008 rule 2: 7/7
 node scripts/checklists-check.js expo/dist && node scripts/checklist-versions-check.js expo/dist && node scripts/case-list-edits-check.js expo/dist   # S-046/S-046a 36/36, S-047 18/18, S-048 15/15
 node scripts/board-staff-check.js expo/dist   # S-034, S-034a, S-034b: 17/17
 node scripts/swipe-check.js expo/dist && node scripts/prefs-entry-check.js expo/dist   # exit 0
-node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 9/9
+node scripts/file-screen-check.js expo/dist   # S-058 (run 144): the filing screen on the web, 11/11 since U3.4 (9/9 before)
 node scripts/item-tools-check.js expo/dist   # S-004 (run 145): chips on single checklist items, open in place, light and dark, 21/21
 node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (slow): Quick lines over three visible lines 0 outside drug pages; exit 0. UltraCode session 1 end: 448 drawn with More, 45 drug lines whole (run 145: 478 and 47; not looked into)
 node scripts/line-audit.js expo/dist <blocks.json> <out.json> setup-lap-chole   # Y-05b batch 1 (run 146): 25 of 25 measured, 0 page errors; checklist over three lines 2 (capnothorax, CO₂ embolism; listed)
 node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y-05b helper: lines per candidate wording at 393 px; agrees with line-audit.js on the run 146 calibration (3, 4, 4, 4)
-node scripts/review-journeys.js expo/dist   # 17 OK; exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # at the pause (19 Dec 2026): 792 / 1124 (rows up to S-160); UltraCode session 1 end: 772 / 1078
+node scripts/review-journeys.js expo/dist   # 19 OK at the session 3 end (17 before); exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
+python3 scripts/ledger.py summary   # at the session 3 end (21 Dec 2026): 814 / 1148 (rows up to S-188); at the pause 792 / 1124; UltraCode session 1 end: 772 / 1078
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 9 offline helper tests (was written as 8; 9 on the Mac in session 1)
 python3 scripts/pg-migration-check.py   # skipped in run 134 and on the Mac (UltraCode session 1): no PostgreSQL 16
@@ -554,7 +556,9 @@ node scripts/screenshots.js expo/dist --out <dir>   # B-21: 132 shots (22 routes
 node scripts/perf-check.js expo/dist --port 0 --cases 0,300,1000   # Mac, UltraCode session 1 end, median of three: Today 544 ms, Log 594/987/633, Plan 565 (DOM 191, 205/613/613, 695). Earlier cloud run 134, first content in ms at 4× CPU. Today 3531, Log 2547/2859/3514, Plan 3126. DOM 307, 224/629/629, 685. Zero page errors. Use the same machine for comparisons.
 node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all damaged keys preserved, 14 notices (10 before S-042; Capture now names an unreadable case, board or log store)
 node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 20/20 backgrounds, 6/6 radii, 19/19 paddings, 4/4 gaps (timing-sensitive, see run 131)
-node scripts/flow-audit.js expo/dist          # Y-04: 26 budgeted flows, 26 within budget, 2 for information, 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
+node scripts/date-text-check.js expo/dist --port 0   # S-084/U3.8: TOTAL 0 numeric dates on screen (/log not scanned, S-172)
+node scripts/dynamic-type-check.js expo/dist --port 0 --route /weekly-review --scene demo --scale 3.571 --below "^\d+ last week" --chart "^M \d+, T \d+" --bar   # S-182: chart below the subtitle; bar OK
+node scripts/flow-audit.js expo/dist          # Y-04: 29 budgeted flows, 29 within budget, 4 for information at the session 3 end (26 and 2 before), 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
 OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 28 routes, 3518 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
 ```
 
