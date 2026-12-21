@@ -28,7 +28,7 @@ import { summary } from "./log/caseLine";
 import { CaseCard, SwipeRow } from "../components/flow";
 import { ReadyList } from "./log/LogLists";
 import { loggedCard, openTarget, readyCases } from "./log/logListsModel";
-import { isSample } from "../content/sample";
+import { isSample, withoutSamples } from "../content/sample";
 import { useQuickLog } from "./log/QuickLog";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
@@ -133,9 +133,11 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       // U1.6c: one row of the kit (a chevron that turns when open) instead of a filled, bordered +/− accordion.
       // U3.5: the third list is Logged (To finish, Ready to file, Logged).
       <View style={{ gap: 8 }}>
+        {/* S-176: the count waits for the log (no false 0 while it loads) and leaves the sample out, as every
+            other count does; the sample's own row says it is never counted. */}
         <RowGroup>
           <Row
-            title={`Logged (${cases.data.length})`}
+            title={cases.loaded ? `Logged (${withoutSamples(cases.data).length})` : "Logged"}
             expanded={open}
             hint={open ? "Hides the logged cases." : "Shows every logged case, newest first."}
             onPress={() => setOpen((o) => !o)}

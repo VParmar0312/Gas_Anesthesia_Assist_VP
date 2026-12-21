@@ -1,6 +1,6 @@
 import Recovery from "../../../features/Recovery";
 import AiConsent from "../../../features/AiConsent";
-import { AppLockSettings } from "../../../features/AppLock";
+import { AppLockSettings, Private } from "../../../features/AppLock";
 import { ShiftReminderSettings } from "../../../features/FilingReminder";
 import React, { useState } from "react";
 import {
@@ -156,27 +156,31 @@ function SettingsForm() {
           value={p.mode === "learn" ? "In-depth" : "Quick"}
           onChange={(v) => update("mode", v === "In-depth" ? "learn" : "quick")}
         />
-        <Field
-          label="Main site"
-          value={homeSite}
-          onChange={setHomeSite}
-          onBlur={() => saveHome("homeSite", homeSite)}
-          onSubmit={() => saveHome("homeSite", homeSite)}
-          placeholder="As on your ACGME list"
-        />
-        {nameProblem?.key === "homeSite" ? nameRefusal : null}
-        <Field
-          label="Usual attending"
-          value={homeAttending}
-          onChange={setHomeAttending}
-          onBlur={() => saveHome("homeAttending", homeAttending)}
-          onSubmit={() => saveHome("homeAttending", homeAttending)}
-          placeholder="As on your ACGME list"
-        />
-        {nameProblem?.key === "homeAttending" ? nameRefusal : null}
-        <Txt muted size={13}>
-          A new case starts with these until you log one with its own.
-        </Txt>
+        {/* S-173: the stored main site and usual attending are the resident's own, so they are not drawn while Gas is
+            locked (the web has no lock). */}
+        <Private fallback={null}>
+          <Field
+            label="Main site"
+            value={homeSite}
+            onChange={setHomeSite}
+            onBlur={() => saveHome("homeSite", homeSite)}
+            onSubmit={() => saveHome("homeSite", homeSite)}
+            placeholder="As on your ACGME list"
+          />
+          {nameProblem?.key === "homeSite" ? nameRefusal : null}
+          <Field
+            label="Usual attending"
+            value={homeAttending}
+            onChange={setHomeAttending}
+            onBlur={() => saveHome("homeAttending", homeAttending)}
+            onSubmit={() => saveHome("homeAttending", homeAttending)}
+            placeholder="As on your ACGME list"
+          />
+          {nameProblem?.key === "homeAttending" ? nameRefusal : null}
+          <Txt muted size={13}>
+            A new case starts with these until you log one with its own.
+          </Txt>
+        </Private>
         <Button
           title="Open case log (all roles)"
           subtle

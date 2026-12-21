@@ -389,8 +389,8 @@ test("U3.7 review fix, Log tab list: the sample's row offers no filing and says 
   assert.match(list, /const card = loggedCard\(c, f\?\.status, !!f\?\.preparation, !!f\);/);
   assert.match(list, /next=\{card\.next\}/);
   assert.doesNotMatch(list, /`File \$\{c\.caseId\} to ACGME`|`Finish \$\{c\.caseId\} in preparation`/, "no per-row File or Finish button");
-  // "Logged (N)" still counts every row it lists, the sample's included: the row itself says the sample is never
-  // counted (the count is of rows, not of progress; tests/design-review-fixes.test.ts pins the title).
+  // S-176: "Logged (N)" leaves the sample out, as every other count does, and waits for the case log; the sample's row
+  // itself says it is never counted (tests/design-review-fixes.test.ts pins the title).
 });
 
 test("U3.7 review fix, log sheet: Log and file now is never offered for the sample", () => {

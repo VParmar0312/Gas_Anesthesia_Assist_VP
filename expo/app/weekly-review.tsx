@@ -220,41 +220,43 @@ export default function WeeklyReviewScreen() {
             <Txt muted>
               {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
             </Txt>
+            {/* S-176: the week's bars read the case log too, so they wait for it with the counts (no row of empty
+                days while it loads). */}
+            <View
+              accessible
+              accessibilityLabel={r.byDay
+                .map((d, i) => `${DAY[i]} ${d.n}`)
+                .join(", ")}
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-end",
+                gap: 8,
+                height: 72,
+              }}
+            >
+              {r.byDay.map((d, i) => (
+                <View
+                  key={d.date}
+                  style={{ flex: 1, alignItems: "center", gap: 4 }}
+                >
+                  <View
+                    style={{
+                      width: "70%",
+                      height: Math.max(2, (d.n / most) * 44),
+                      borderRadius: 8,
+                      backgroundColor: d.n ? t.accent : t.line,
+                    }}
+                  />
+                  <Txt size={12} muted>
+                    {DAY[i]}
+                  </Txt>
+                </View>
+              ))}
+            </View>
           </>
         ) : (
           <Skeleton widths={["60%", "40%"]} label="Loading this week" />
         )}
-        <View
-          accessible
-          accessibilityLabel={r.byDay
-            .map((d, i) => `${DAY[i]} ${d.n}`)
-            .join(", ")}
-          style={{
-            flexDirection: "row",
-            alignItems: "flex-end",
-            gap: 8,
-            height: 72,
-          }}
-        >
-          {r.byDay.map((d, i) => (
-            <View
-              key={d.date}
-              style={{ flex: 1, alignItems: "center", gap: 4 }}
-            >
-              <View
-                style={{
-                  width: "70%",
-                  height: Math.max(2, (d.n / most) * 44),
-                  borderRadius: 8,
-                  backgroundColor: d.n ? t.accent : t.line,
-                }}
-              />
-              <Txt size={12} muted>
-                {DAY[i]}
-              </Txt>
-            </View>
-          ))}
-        </View>
       </Section>
 
       {/* U3.8 fix: the counts below read the case log too, so the card waits for it as well (no false 0 / 0 / 0). */}

@@ -146,6 +146,12 @@ up button, so Crisis stays one tap away. Choices: (a) as built (one tap more on 
 itself with Crisis in its bar; (c) opens by itself with no Crisis (not recommended: a protocol is then 3 taps away).
 Default (a).
 
+**GAS2-S3-5: what the day's wrap-up shows (U3.6, K-23a).** Where: Log tab, Wrap up. As being built: open cases from the
+last 7 days in one list with a header per day and one Log button; days after today are left out (a wrap-up is for
+cases already done; planned cases stay on Plan and OR); a case that owes nothing is logged only after you tap it, so
+no case is logged unseen; older open cases stay under To finish. Choices: (a) as built; (b) include planned
+future days behind their own header. Default (a).
+
 **GAS2-S3-3: the glass tab bar at the largest text (S-160).** At the largest Larger Text size the native tab bar's
 Liquid Glass shows the large text behind it blurred (scratch/ultracode/s3/native/r1/se_today.png). It is the system
 material of the native tab bar. Choices: (a) accept; (b) an opaque bar at accessibility sizes (needs a check that the

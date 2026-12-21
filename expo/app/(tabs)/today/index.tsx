@@ -39,6 +39,7 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
 import { repeatLabels } from "../../../features/log/repeat";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
+import { receiptUndo } from "../../../features/log/receiptModel";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
 import { WelcomeDemo } from "../../../features/welcome/WelcomeDemo";
@@ -386,9 +387,13 @@ function TodayMore() {
 function RepeatLast() {
   const router = useRouter();
   const { data: log } = useStore(acgmeCaseStore);
+  // S-174 (D-13, ADR-001): Undo is offered only while the held copy is still in the log and unsent, as on the Log tab's
+  // receipt; a copy filed in the meantime, or a filing store still loading or unreadable, offers none.
+  const filing = useStore(filingStore);
   const countLine = useCountLine();
   const last = mostRecent(log);
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
+  const heldCase = held ? log.find((c) => c.caseId === held.id) : undefined;
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
     const copy = quickRepeat(log, localDate());
@@ -419,6 +424,10 @@ function RepeatLast() {
     });
   };
   const undoHeld = async (id: string) => {
+    // S-174: read the stores as they are now, not as this render saw them; a case that went to ACGME is never removed.
+    const now = acgmeCaseStore.snapshot().data;
+    const c = now.find((x) => x.caseId === id);
+    if (!c || !receiptUndo([c], now, filingStore.snapshot())) return;
     try {
       await acgmeCaseStore.update((v) => v.filter((c) => c.caseId !== id));
     } catch {
@@ -438,7 +447,9 @@ function RepeatLast() {
       {held ? (
         <>
           <Notice appear>{held.text}</Notice>
-          <Button subtle title="Undo" onPress={() => void undoHeld(held.id)} />
+          {heldCase && receiptUndo([heldCase], log, filing) ? (
+            <Button subtle title="Undo" onPress={() => void undoHeld(held.id)} />
+          ) : null}
         </>
       ) : null}
       {repeat ? (
@@ -649,9 +660,12 @@ export default function Home() {
       {/* U3.7 (S-083): after the sample's count line, one card offers the sheet that asks what the first real case
           needs; the Today training card waits behind it (one first-run card at a time). */}
       <FirstRunSheet />
-      {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
-        <TrainingQuestion />
-      ) : null}
+      {/* S-173 (B-14b): the training card fills its Main site field from the stored site, so it hides while locked. */}
+      <Private fallback={null}>
+        {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
+          <TrainingQuestion />
+        ) : null}
+      </Private>
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
           <Private key="cases" fallback={null}>

@@ -235,7 +235,8 @@ test("U1.6c rule 2: Logged on Log is one kit row with a chevron, not a filled an
   assert.doesNotMatch(list, /<Accordion title=\{`(Your cases|Logged)/);
   assert.match(
     list,
-    /<RowGroup> <Row title=\{`Logged \(\$\{cases\.data\.length\}\)`\} expanded=\{open\} hint=\{[^}]*\} onPress=\{\(\) => setOpen\(\(o\) => !o\)\} \/> <\/RowGroup>/,
+    // S-176: the count waits for the case log and leaves the sample out (was `Logged (${cases.data.length})`).
+    /<RowGroup> <Row title=\{cases\.loaded \? `Logged \(\$\{withoutSamples\(cases\.data\)\.length\}\)` : "Logged"\} expanded=\{open\} hint=\{[^}]*\} onPress=\{\(\) => setOpen\(\(o\) => !o\)\} \/> <\/RowGroup>/,
   );
   assert.match(list, /\{open \? \( <Appear> <Choice label="Show"/);
   // The scripts open the list by its button name, which is the row's visible text.

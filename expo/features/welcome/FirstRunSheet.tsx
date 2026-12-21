@@ -6,6 +6,7 @@
  * training" card in a sheet, so the card does not ask again (trainingAsked), and every check script dismisses it with
  * Skip as before. The sheet holds the resident's own answers, so it is a GuardedModal: hidden under the lock (B-14b).
  * It is drawn as an iOS sheet: a title bar with Skip as its leading text button, and one teal Done pinned below.
+ * S-173: while Gas is locked neither the card nor the sheet draws (both carry the stored site and attending).
  * U3.7 second pass: the sheet never opens by itself. A full sheet over Today would cover Today's Crisis chip and the tab
  * bar (S-041, D-74); the card sits in Today's list under the Crisis chip, and the sheet opens only on Set up.
  */
@@ -32,7 +33,7 @@ import {
   withTrainingDepth,
 } from "../../content/onboarding";
 import { useLocalDay } from "../../services/useServiceDay";
-import { GuardedModal } from "../AppLock";
+import { GuardedModal, useLock } from "../AppLock";
 import { ResidencyForm } from "../TrainingSetup";
 
 /**
@@ -55,6 +56,9 @@ export function FirstRunSheet() {
   const today = useLocalDay();
   const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const log = useStore(acgmeCaseStore);
+  // S-173: the card and the sheet show the stored main site and usual attending, so neither draws while Gas is locked
+  // (on the web there is no lock and locked is always false).
+  const { locked } = useLock();
   const p = {
     role: usePreference("role"),
     trainingAsked: usePreference("trainingAsked"),
@@ -75,7 +79,7 @@ export function FirstRunSheet() {
     if (open && Platform.OS === "web")
       (title.current as unknown as { focus?: () => void } | null)?.focus?.();
   }, [open]);
-  if (!loaded || !log.loaded || !showFirstRunSheet(p, log.data)) return null;
+  if (locked || !loaded || !log.loaded || !showFirstRunSheet(p, log.data)) return null;
 
   const years = length.startsWith("4") ? (4 as const) : (3 as const);
   const setYear = (label: string, programYears: 3 | 4) => {
