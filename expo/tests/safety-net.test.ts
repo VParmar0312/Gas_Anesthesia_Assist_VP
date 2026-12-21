@@ -60,7 +60,15 @@ test("U2.5: each tab's stack has its own safety net around the shared MotionStac
   for (const tab of TABS) {
     const src = fileText(`app/(tabs)/${tab}/_layout.tsx`);
     assert.match(src, /import \{ SafetyNet \} from "\.\.\/\.\.\/\.\.\/features\/SafetyNet";/, tab);
-    assert.match(src, /export default function \w+\(\) \{\s*return \(\s*<SafetyNet>\s*<MotionStack \/>\s*<\/SafetyNet>\s*\);\s*\}/, tab);
+    // U4.2 (S-086), table procedure (program §4.4): the OR stack's net and stack sit inside its one OR-dim provider
+    // (tests/palette-context.test.ts); every other tab keeps the bare shape. The net still wraps the whole stack.
+    if (tab === "or")
+      assert.match(
+        src,
+        /export default function \w+\(\) \{\s*const app = useTheme\(\);\s*const palette = orPalette\(app, usePreference\("orDim"\), usePreference\("contrast"\)\);\s*const theme = useMemo\(\(\) => navTheme\(palette, palette\.dark \? DarkTheme : DefaultTheme\), \[palette\]\);\s*return \(\s*<PaletteContext\.Provider value=\{palette\}>\s*<ThemeProvider value=\{theme\}>\s*<SafetyNet>\s*<MotionStack \/>\s*<\/SafetyNet>\s*<\/ThemeProvider>\s*<\/PaletteContext\.Provider>\s*\);\s*\}/,
+        tab,
+      );
+    else assert.match(src, /export default function \w+\(\) \{\s*return \(\s*<SafetyNet>\s*<MotionStack \/>\s*<\/SafetyNet>\s*\);\s*\}/, tab);
   }
 });
 

@@ -47,3 +47,25 @@ export function chooseShell(inputs: ShellInputs): Shell {
 
 /** Shown beside the glove switch when the native shell is possible: the native bar's size is fixed until Gas reopens. */
 export const GLOVE_TAB_BAR_NOTICE = "The larger tab bar applies the next time Gas opens.";
+
+/**
+ * U4.2 fix (S-086): a screen of the OR tab's stack (its root, tools or a crisis page) is in front. The OR stack draws
+ * OR-dim (app/(tabs)/or/_layout.tsx), so the JavaScript tab bar takes OR-dim's ground and tints with it
+ * (app/(tabs)/_layout.tsx) and the whole tab keeps one scheme. Read from the router's pathname, which the tab layout
+ * re-renders on: the tab route's nested state in its options lagged a push to /or/tools on the web.
+ */
+export function orTabShown(pathname: string): boolean {
+  return /^\/or(\/|$)/.test(pathname);
+}
+
+/**
+ * U4.2 fix pass 4 (copy), fix pass 8: the OR tab's room control, closed. With glove mode off and OR-dim on auto (both
+ * defaults) it is one plain word, "Display"; otherwise it names only the setting that differs from its default, in
+ * full: "Glove mode on", "OR-dim on", "OR-dim off", or both ("Glove mode on · OR-dim on"). It never shows a bare
+ * "Glove off" (read as an instruction) or "Dim auto" (jargon), and the default costs one word on the first screen
+ * (surface budget, D-61). Its spoken name is the same words (WCAG 2.5.3).
+ */
+export function roomWords(glove: boolean, dim: "auto" | "on" | "off"): string {
+  const changed = [glove ? "Glove mode on" : "", dim === "auto" ? "" : `OR-dim ${dim}`].filter(Boolean);
+  return changed.length ? changed.join(" · ") : "Display";
+}

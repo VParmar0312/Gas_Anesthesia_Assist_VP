@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Appear, useGlove, useTheme } from "../ui";
 import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
-import { metrics, roles, textRoles } from "../../constants/theme";
+import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
 
@@ -23,6 +23,7 @@ export function TodoItem({
   onLongPress,
   tools,
   rich,
+  large = false,
   children,
 }: PropsWithChildren<{
   text: string;
@@ -38,6 +39,11 @@ export function TodoItem({
   /** S-052: hold to edit. Always also reachable by a tap (the section's Edit list), B-10. */
   onLongPress?: () => void;
   tools?: React.ReactNode;
+  /**
+   * U4.2 (S-086): a line in the OR tab's in-room view, for gloved hands: the text a size up (body, 17/25) and the
+   * glove target (64 pt) whether or not glove mode is on. The caller sizes `rich` to match.
+   */
+  large?: boolean;
 }>) {
   const t = useTheme();
   const glove = useGlove();
@@ -45,14 +51,17 @@ export function TodoItem({
   const r = roles(t);
   const c = r[provenance[from].role];
   const suggested = from === "suggested";
-  const min = glove ? metrics.gloveTarget : metrics.target;
+  const min = glove || large ? metrics.gloveTarget : metrics.target;
+  const textRole = large
+    ? { ...textRoles.body, fontSize: typeScale.body.size, lineHeight: typeScale.body.line }
+    : textRoles.body;
   const spoken = `${text}. ${provenance[from].spoken}.`;
   const body = (
     <View style={{ flex: 1, gap: 4, paddingVertical: 8 }}>
       {rich ? (
         rich
       ) : (
-        <Text style={{ ...textRoles.body, color: checked ? t.muted : t.text }}>{text}</Text>
+        <Text style={{ ...textRole, color: checked ? t.muted : t.text }}>{text}</Text>
       )}
       <ProvenanceTag from={from} detail={detail} />
     </View>

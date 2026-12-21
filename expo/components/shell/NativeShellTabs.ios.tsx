@@ -4,14 +4,18 @@
  * classicShell tester flag keep the JavaScript tabs. Each tab is a MotionStack whose screens draw the stack's bar.
  */
 import React from "react";
+import { useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import type { ColorValue } from "react-native";
-import { useTheme } from "../ui/theme";
+import { Pressable, Text, type ColorValue } from "react-native";
+import { textRoles } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
+import { currentCase } from "../../content/caseNow";
 import { logView } from "../../content/onboarding";
-import { acgmeCaseStore, usePreference, useStore } from "../../services/data";
+import { acgmeCaseStore, usePreference, useStore, workspaceStore } from "../../services/data";
+import { useLocalDay } from "../../services/useServiceDay";
 import { useLock } from "../../features/AppLock";
+import { useOrChrome } from "./orChrome";
 import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import { useFilingReviews } from "../../features/filing/useFilingReviews";
 
@@ -46,9 +50,27 @@ function useReadyCount(): number {
   return readyToFile(cases.data, filing.data, reviews).length;
 }
 
+/**
+ * U4.2 (S-086): the case in the room, for the tab bar's bottom accessory (iOS 26 and later): today's case the OR tab
+ * opens (currentCase), by its private label only. Undefined while Gas is locked or covered (B-14, B-14b: the tab bar
+ * stays above the lock cover), and when today has no open case. It is never the only way to the case: the OR tab is.
+ */
+function useRoomCaseTitle(): string | undefined {
+  const { data: cases } = useStore(workspaceStore);
+  const today = useLocalDay();
+  const { locked, hidden } = useLock();
+  if (locked || hidden) return undefined;
+  const { current } = currentCase(cases, today);
+  return current && current.draft.date === today ? (current.draft.procedure ?? "Your case") : undefined;
+}
+
 export default function NativeShellTabs() {
-  const t = useTheme();
+  // U4.2 fix (S-086): the app's palette, or OR-dim while a screen of the OR tab is in front with OR-dim on, so the
+  // native bar and its accessory match the dim OR stack instead of the app's light chrome (components/shell/orChrome.ts).
+  const { chrome: t } = useOrChrome();
   const ready = useReadyCount();
+  const room = useRoomCaseTitle();
+  const router = useRouter();
   return (
     <NativeTabs
       tintColor={t.accent}
@@ -57,6 +79,21 @@ export default function NativeShellTabs() {
       backgroundColor={t.chrome}
       minimizeBehavior="never"
     >
+      {room ? (
+        <NativeTabs.BottomAccessory>
+          {/* Colours and the tap are worked out above and passed in, so the accessory's own view reads no context. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Opens the OR tab"
+            onPress={() => router.navigate("/(tabs)/or")}
+            style={{ flex: 1, justifyContent: "center", paddingHorizontal: 16, minHeight: 44 }}
+          >
+            <Text numberOfLines={1} style={{ ...textRoles.body, color: t.text }}>
+              {`In room · ${room}`}
+            </Text>
+          </Pressable>
+        </NativeTabs.BottomAccessory>
+      ) : null}
       <NativeTabs.Trigger name="today">
         <NativeTabs.Trigger.Icon sf="calendar" />
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>

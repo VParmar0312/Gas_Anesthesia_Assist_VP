@@ -2,9 +2,23 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
 import { Grid, Panel, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
-import React from "react";
-import { useWindowDimensions } from "react-native";
-import { Accordion, Button, Notice, Screen, Txt } from "../../../components/ui";
+import React, { useState } from "react";
+import { View, useWindowDimensions } from "react-native";
+import {
+  Accordion,
+  Button,
+  Choice,
+  Icon,
+  Notice,
+  PressableScale,
+  RowGroup,
+  Screen,
+  Txt,
+  sentence,
+} from "../../../components/ui";
+import { FilledButtons } from "../../../components/ui/theme";
+import { CaseCard } from "../../../components/flow/CaseCard";
+import { metrics, type OrDimSetting } from "../../../constants/theme";
 import { catalog, crisisEntries } from "../../../content/catalog";
 import { logView } from "../../../content/onboarding";
 import {
@@ -19,13 +33,18 @@ import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { CasePage } from "../../../features/case/CasePage";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
+import {
+  loggedCaseCard,
+  otherCaseCard,
+} from "../../../features/case/orCaseCards";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { UnlockCard, useLock } from "../../../features/AppLock";
-import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
+import { GLOVE_TAB_BAR_NOTICE, roomWords } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
 import {
   crisisStore,
   preferencesStore,
+  usePreference,
   useStore,
   workspaceStore,
 } from "../../../services/data";
@@ -37,8 +56,10 @@ const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
  * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). D-74: one Crisis chip at the top
  * opens the list of crisis protocols (each one tap from it). With no case, the tab is the OR toolkit:
- * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056). Glove mode keeps its one-tap switch
- * (B-28), beside the tools in both views (Y-03a).
+ * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056).
+ * U4.2 (S-086): in both views the room control (glove mode and OR-dim, one control) sits beside the Crisis chip, in
+ * its row (RoomRow). Other cases and today's logged cases are drawn with the shared case card. S-108: no
+ * filled action button on the tab; Start a case is an unfilled button, as Start another case is.
  */
 export default function OperatingRoom() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
@@ -53,52 +74,46 @@ export default function OperatingRoom() {
   const { locked } = useLock();
   const { fontScale } = useWindowDimensions();
   const cc = currentCase(cases, today);
-  // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
-  const nativeShell = useNativeShellPossible();
   const current = locked ? undefined : cc.current;
   const others = cc.others;
   const doneToday = locked ? [] : loggedToday(cases, today);
+  // U4.2 (S-086): each logged case is one case card. What it still owes is its caution line (a personal log owes
+  // nothing); otherwise its status word leads its facts. Fix pass 4 (states): a logged case shows no checklist count, as
+  // on the Log tab (orCaseCards.ts). Fix pass 7: its facts wrap (U4.1's wrap, as on Plan) instead of being cut.
+  // Fix pass 8 (rule 2): the section's cards are grouped (fill, no border) in one surface with hairlines between them
+  // (RowGroup), so a border, a fill and a rail never stack on one row.
   const loggedList = doneToday.length ? (
     <>
       <Txt bold>{`Logged today (${doneToday.length})`}</Txt>
-      {doneToday.map((c) => {
-        const o = owed(c);
-        const status = displayStatus(c, filing[c.draft.caseId]?.status);
-        return (
-          <Button
-            key={c.id}
-            subtle
-            title={`${c.draft.procedure ?? "Case"} · ${!logView(p.role).acgme ? "Logged" : status === "done" && o.length ? `${o.join(", ").toLowerCase()} still owed` : statusWord(c, filing[c.draft.caseId]?.status)}`}
-            onPress={() => router.push(`/case/${c.id}`)}
-          />
-        );
-      })}
+      <RowGroup>
+        {doneToday.map((c) => {
+          const acgme = logView(p.role).acgme;
+          const o = acgme ? owed(c) : [];
+          const status = displayStatus(c, filing[c.draft.caseId]?.status);
+          const owes = status === "done" && o.length > 0;
+          const card = loggedCaseCard(
+            c,
+            status,
+            !acgme
+              ? "Logged"
+              : owes
+                ? undefined
+                : statusWord(c, filing[c.draft.caseId]?.status),
+            owes ? o : [],
+          );
+          return (
+            <CaseCard
+              key={c.id}
+              {...card}
+              wrap
+              grouped
+              onPress={() => router.push(`/case/${c.id}`)}
+            />
+          );
+        })}
+      </RowGroup>
     </>
   ) : null;
-  const glove = (
-    <>
-      <Button
-        title={
-          p.glove === "on"
-            ? "Glove mode on · tap to turn off"
-            : "Glove mode off · tap to turn on"
-        }
-        subtle
-        selected={p.glove === "on"}
-        onPress={() =>
-          void preferencesStore.update((v) => ({
-            ...v,
-            glove: v.glove === "on" ? "off" : "on",
-          }))
-        }
-      />
-      {nativeShell ? (
-        <Txt muted size={13}>
-          {GLOVE_TAB_BAR_NOTICE}
-        </Txt>
-      ) : null}
-    </>
-  );
   const activeEvents = events.length ? (
     <Panel title="Active events" tone="rose" icon="clock">
       <Txt>Resume progress below. Elapsed time is not a medication alarm.</Txt>
@@ -169,32 +184,48 @@ export default function OperatingRoom() {
         title={current.draft.procedure ?? "Your case"}
         subtitle={early ? undefined : meta}
       >
-        <CrisisChip />
+        <RoomRow>
+          <CrisisChip />
+        </RoomRow>
         {early ? <Txt muted>{meta}</Txt> : null}
         {activeEvents}
         {error && <Notice error>{error}</Notice>}
-        {others.map((c) => (
-          <Button
-            key={c.id}
-            subtle
-            title={`Switch to ${c.draft.date === today ? "today" : "tomorrow"} · ${c.draft.procedure ?? "Case"}`}
-            onPress={() => router.push(`/case/${c.id}?stage=room`)}
+        {/* U4.2 fix (S-108): no filled primary anywhere in the case on the OR tab, the board's class confirmation, an
+            inline edit's Save and every fold included (components/ui/theme.tsx FilledButtons). */}
+        <FilledButtons.Provider value={false}>
+          <CasePage
+            initialStage="room"
+            place="or"
+            key={current.id}
+            c={current}
           />
-        ))}
-        <LogTodayButton min={2} />
-        <CasePage
-          initialStage="room"
-          place="or"
-          key={current.id}
-          c={current}
-        />
+        </FilledButtons.Provider>
+        {/* U4.2 (S-086): the other open cases today and tomorrow, as case cards; each opens on its room stage. Fix pass 4
+            (hierarchy): they follow the active case, so its meta line and tools stay under its title. Fix pass 8 (rule 2):
+            grouped cards in one surface with hairlines between them, as Plan's lists. */}
+        {others.length ? <Txt bold>Other cases</Txt> : null}
+        {others.length ? (
+          <RowGroup>
+            {others.map((c) => (
+              <CaseCard
+                key={c.id}
+                {...otherCaseCard(c, today)}
+                grouped
+                onPress={() => router.push(`/case/${c.id}?stage=room`)}
+              />
+            ))}
+          </RowGroup>
+        ) : null}
+        {/* S-108: the batch button is drawn outlined on OR (Today keeps its fill); its D-51 rules are its own. */}
+        <FilledButtons.Provider value={false}>
+          <LogTodayButton min={2} />
+        </FilledButtons.Provider>
         {loggedList}
         <Button
           subtle
           title="Start another case"
           onPress={() => router.push("/case/new")}
         />
-        {glove}
         {tools}
       </Screen>
     );
@@ -205,15 +236,25 @@ export default function OperatingRoom() {
   return (
     <Screen title="In the OR" subtitle={early ? undefined : meta}>
       {/* Y-03a, D-74: the Crisis chip opens the tab, as in the case view, so the crisis list is one tap from the top on
-          an iPhone SE; the glove switch moves down beside the tools. */}
-      <CrisisChip />
+          an iPhone SE. U4.2: the room control sits beside it. S-108 (lead decision, Q1 option b): Start a case is the
+          kit's unfilled Button, the control the case view uses for Start another case; no filled button on the tab. */}
+      <RoomRow>
+        <CrisisChip />
+      </RoomRow>
       {early ? <Txt muted>{meta}</Txt> : null}
       <Button
+        subtle
         title="Start a case (plan, checklist, log)"
         hint="Your case opens here: checklist, drugs, calculators, notes and logging."
         onPress={() => router.push("/case/new")}
       />
-      {locked ? <UnlockCard /> : <LogTodayButton />}
+      {locked ? (
+        <UnlockCard />
+      ) : (
+        <FilledButtons.Provider value={false}>
+          <LogTodayButton />
+        </FilledButtons.Provider>
+      )}
       {loggedList}
       {activeEvents}
       {error && <Notice error>{error}</Notice>}
@@ -236,7 +277,95 @@ export default function OperatingRoom() {
         {/* Review: shown as a crisis row (icon, tag, tone) among the crisis rows; the route comes from its id. */}
         {appstoreCrisis && <EntryRow entry={{ ...appstoreCrisis, kind: "crisis" }} />}
       </Accordion>
-      {glove}
     </Screen>
+  );
+}
+
+/** U4.2 (S-086): the room control's settings, in the order the open panel lists them. */
+const DIM_SETTINGS: readonly OrDimSetting[] = ["auto", "on", "off"];
+const GLOVE_SETTINGS = ["off", "on"] as const;
+
+/**
+ * U4.2 (S-086): the Crisis chip's row, in both views. The chip leads it (D-74); the room control sits beside it: one
+ * pressable, plain muted text with no box, that opens glove mode and OR-dim in place under the row. Its closed words
+ * say what each is set to (roomWords). It costs no height of its own, so the case's facts follow the chip. From AX
+ * sizes it wraps under the chip. 44 pt target, 64 in glove mode.
+ */
+function RoomRow({ children }: { children: React.ReactNode }) {
+  const glove = usePreference("glove") === "on";
+  const dim: OrDimSetting = usePreference("orDim") ?? "auto";
+  const [open, setOpen] = useState(false);
+  // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
+  const nativeShell = useNativeShellPossible();
+  const words = roomWords(glove, dim);
+  return (
+    <View style={{ gap: 8 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>{children}</View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={words.replace(" · ", ", ")}
+          accessibilityHint="Shows the glove mode and OR-dim settings"
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          onPress={() => setOpen(!open)}
+          style={{
+            minHeight: glove ? metrics.gloveTarget : 44,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            paddingHorizontal: 4,
+          }}
+        >
+          {/* The subtitle's text role (16 pt regular, muted), so the row adds no text style to the screen. */}
+          <Txt muted>{words}</Txt>
+          <Icon name={open ? "chevron-up" : "chevron-down"} />
+        </PressableScale>
+      </View>
+      {open ? (
+        <View style={{ gap: 12 }}>
+          {/* B-28: glove mode is one tap once the settings are open. */}
+          <Choice
+            label="Glove mode"
+            options={GLOVE_SETTINGS}
+            value={glove ? "on" : "off"}
+            display={sentence}
+            onChange={(v) =>
+              void preferencesStore.update((x) => ({
+                ...x,
+                glove: v as (typeof GLOVE_SETTINGS)[number],
+              }))
+            }
+          />
+          <Choice
+            label="OR-dim"
+            options={DIM_SETTINGS}
+            value={dim}
+            display={sentence}
+            onChange={(v) =>
+              void preferencesStore.update((x) => ({
+                ...x,
+                orDim: v as OrDimSetting,
+              }))
+            }
+          />
+          <Txt muted size={15}>
+            Auto dims this tab whenever Gas is dark.
+          </Txt>
+          {nativeShell ? (
+            <Txt muted size={13}>
+              {GLOVE_TAB_BAR_NOTICE}
+            </Txt>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 }

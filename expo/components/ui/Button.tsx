@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Platform, Pressable, Text, type TextProps } from "react-native";
 import { metrics, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
-import { useGlove, useTheme } from "./theme";
+import { FilledButtons, useGlove, useTheme } from "./theme";
 import { BAR_CAP_MARK } from "./Txt";
 export function Button({
   title,
@@ -19,6 +19,7 @@ export function Button({
   bar = false,
   capText = false,
   plain = false,
+  focal = false,
 }: {
   title: string;
   onPress: () => void;
@@ -51,9 +52,32 @@ export function Button({
    * filled primary in a footer ("Log and file now" under "Log case"). Keeps the 48 pt target; not used with danger.
    */
   plain?: boolean;
+  /**
+   * U4.2 fix pass 7 (hierarchy, S-108): an unfilled button that is still the screen's one focal action (the OR tab's
+   * "Case done · log it", where no button is filled): the action colour's label and hairline on the surface ground.
+   * Applies only while the button draws subtle; not with danger, plain or selected.
+   */
+  focal?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
+  // U4.2 fix (S-108): under FilledButtons false (the OR tab's case) a would-be filled primary draws as subtle; plain and
+  // danger buttons keep their own look. Every nested component of the case (board questions, inline edits, folds) is
+  // covered by the one provider, so none can bring a filled teal button back onto the OR tab.
+  const filled = useContext(FilledButtons);
+  if (!filled && !plain && !danger) subtle = true;
+  const ring = focal && subtle && !danger && !plain && !selected;
+  // The button's line: the action colour when selected or focal (D-60: teal is the action, a control), none on a plain
+  // or filled button, the rose line on a subtle danger one. The focal label takes the same colour as its hairline.
+  const line = selected || ring
+    ? t.accent
+    : plain
+      ? "transparent"
+      : subtle
+      ? danger
+        ? t.tones.rose.line
+        : t.line
+      : "transparent";
   // S-138 (7): capText caps the text as the bar does, laid over the bar's own cap below, and touches nothing else.
   const textCap: Pick<TextProps, "maxFontSizeMultiplier"> = capText
     ? { maxFontSizeMultiplier: BAR_TEXT_MAX_SCALE }
@@ -102,15 +126,7 @@ export function Button({
             : danger
               ? t.danger
               : t.accent,
-          borderColor: selected
-            ? t.accent
-            : plain
-              ? "transparent"
-              : subtle
-              ? danger
-                ? t.tones.rose.line
-                : t.line
-              : "transparent",
+          borderColor: line,
           borderWidth: selected ? 2 : 1,
         },
       ]}
@@ -123,6 +139,8 @@ export function Button({
           // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action).
           color: plain
             ? t.accent
+            : ring
+            ? line
             : subtle
             ? danger && !selected
               ? t.tones.rose.ink

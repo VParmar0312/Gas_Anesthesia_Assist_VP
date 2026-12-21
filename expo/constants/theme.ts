@@ -274,8 +274,9 @@ export function roles(p: Palette): Record<Role, RoleColours> {
 
 /**
  * OR-dim (04 §2.3): a third scheme for a darkened room. Lower peak luminance than dark mode and no tinted fills
- * (each tone sits on `raised` with its ink as the line). Kept outside `palettes` until a screen adopts it (packet
- * 002), so nothing that walks light and dark changes. Whether the warm text helps in a real OR is untested (Y-14).
+ * (each tone sits on `raised` with its ink as the line). Kept outside `palettes`, so nothing that walks light and
+ * dark changes; U4.2 (S-086) adopts it on the OR tab through orPalette. Whether the warm text helps in a real OR is
+ * untested (Y-14).
  */
 const dimTone = (ink: string) => ({ ink, fill: "#16191C", line: ink });
 export const orDim: Palette = {
@@ -304,3 +305,25 @@ export const orDim: Palette = {
     slate: dimTone("#9A8F7E"),
   },
 };
+
+/** U4.2 (S-086): the stored OR-dim setting (services/data.ts Preferences.orDim); absent reads as "auto". */
+export type OrDimSetting = "auto" | "on" | "off";
+
+/** U4.2: OR-dim follows dark by default: on when Gas is drawn dark, unless the resident set it on or off. */
+export function orDimOn(setting: OrDimSetting | undefined, dark: boolean): boolean {
+  return setting === "on" || (setting !== "off" && dark);
+}
+
+/**
+ * U4.2 (S-086): the OR tab's palette (app/(tabs)/or/_layout.tsx). The app's own palette when OR-dim is off; OR-dim
+ * otherwise, raised to 7:1 with increased contrast as the app's palettes are (Y-06a). Both results are kept objects
+ * (orDim and increasedContrast's cache), so the OR tab's provider value only changes when the colours do.
+ */
+export function orPalette(
+  app: Palette,
+  setting: OrDimSetting | undefined,
+  contrast: "standard" | "increased" | undefined,
+): Palette {
+  if (!orDimOn(setting, app.dark)) return app;
+  return contrast === "increased" ? increasedContrast(orDim) : orDim;
+}

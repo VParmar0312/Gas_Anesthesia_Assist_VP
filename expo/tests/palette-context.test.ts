@@ -69,7 +69,18 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   const readers = code.filter((f) => /useContext\(PaletteContext\)/.test(fileText(f)));
   assert.deepEqual(readers, [path.join("components", "ui", "theme.tsx")]);
   const providers = code.filter((f) => /PaletteContext\.Provider/.test(fileText(f)));
-  assert.deepEqual(providers, [path.join("app", "_layout.tsx")]);
+  // U4.2 (S-086), table procedure (program §4.4): was `[app/_layout.tsx]`. The OR tab's stack layout adds one nested
+  // provider for OR-dim. It renders inside the root one: its value is orPalette over the root palette (read with
+  // useTheme), so a screen of the OR stack gets the app's palette unchanged or OR-dim, never the light fallback.
+  const orStack = path.join("app", "(tabs)", "or", "_layout.tsx");
+  assert.deepEqual(providers.sort(), [orStack, path.join("app", "_layout.tsx")].sort());
+  const or = fileText(orStack);
+  assert.match(
+    or,
+    /const app = useTheme\(\);\s*const palette = orPalette\(app, usePreference\("orDim"\), usePreference\("contrast"\)\);/,
+  );
+  assert.equal(or.split("PaletteContext.Provider value=").length - 1, 1, "one nested provider on the OR tab");
+  assert.match(or, /<PaletteContext\.Provider value=\{palette\}>\s*<ThemeProvider value=\{theme\}>\s*<SafetyNet>\s*<MotionStack \/>\s*<\/SafetyNet>\s*<\/ThemeProvider>\s*<\/PaletteContext\.Provider>/);
   // ... and nothing renders outside the root layout: expo-router draws an exported ErrorBoundary of a layout outside
   // that layout's body, a +html.tsx page is rendered apart from the app, and a second registered root has no provider.
   for (const f of filesUnder("app")) {

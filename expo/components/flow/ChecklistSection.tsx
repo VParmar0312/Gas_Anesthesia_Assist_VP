@@ -24,6 +24,7 @@ export function ChecklistSection({
   defaultOpen = false,
   open: controlled,
   onOpenChange,
+  large = false,
   children,
 }: PropsWithChildren<{
   title: string;
@@ -38,6 +39,8 @@ export function ChecklistSection({
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** U4.2 (S-086): in the OR tab's in-room view the header keeps the glove target (64 pt) whether or not glove mode is on. */
+  large?: boolean;
 }>) {
   const t = useTheme();
   const glove = useGlove();
@@ -73,7 +76,7 @@ export function ChecklistSection({
             }}
             style={({ pressed }) => ({
               flex: 1,
-              minHeight: glove ? metrics.gloveTarget : metrics.target,
+              minHeight: glove || large ? metrics.gloveTarget : metrics.target,
               justifyContent: "center",
               gap: 2,
               opacity: pressed ? 0.75 : 1,

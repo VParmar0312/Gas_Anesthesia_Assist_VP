@@ -7,6 +7,7 @@ import NativeShellTabs from "../../components/shell/NativeShellTabs";
 import { chooseShell, NATIVE_SHELL, type Shell } from "../../content/shell";
 import { useClassicShell, useNativeShellPossible } from "../../services/shell";
 import { preferencesStore, useStoreSelect } from "../../services/data";
+import { useOrChrome } from "../../components/shell/orChrome";
 import {
   CalendarDays,
   ClipboardList,
@@ -34,6 +35,9 @@ export default function Layout() {
   const possible = useNativeShellPossible();
   const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const insets = useSafeAreaInsets();
+  // U4.2 fix (S-086): the OR stack draws OR-dim (app/(tabs)/or/_layout.tsx); while any of its screens is in front, this
+  // bar takes the same ground, line and tints, so the whole tab has one scheme (components/shell/orChrome.ts).
+  const { chrome: dim, room } = useOrChrome();
   const [shell, setShell] = useState<Shell | null>(null);
   if (shell === null && loaded)
     setShell(chooseShell({ os: Platform.OS, glove, nativeShell: NATIVE_SHELL, classicShell }));
@@ -43,21 +47,22 @@ export default function Layout() {
   if (shell === "native") return <NativeShellTabs />;
   // The JavaScript bar clears the home indicator: the bottom inset is its bottom padding (12 pt at least, as before).
   const bottom = Math.max(12, insets.bottom);
+  const tabBarStyle = {
+    backgroundColor: t.chrome,
+    borderTopWidth: 1,
+    elevation: 8,
+    borderTopColor: t.line,
+    height: (glove ? 76 : 60) + bottom,
+    paddingBottom: bottom,
+    paddingTop: 8,
+  };
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: t.accent,
         tabBarInactiveTintColor: t.muted,
-        tabBarStyle: {
-          backgroundColor: t.chrome,
-          borderTopWidth: 1,
-          elevation: 8,
-          borderTopColor: t.line,
-          height: (glove ? 76 : 60) + bottom,
-          paddingBottom: bottom,
-          paddingTop: 8,
-        },
+        tabBarStyle,
         tabBarLabelStyle: { fontSize: glove ? typeScale.subhead.size : typeScale.caption.size, fontWeight: "600" },
       }}
     >
@@ -84,7 +89,15 @@ export default function Layout() {
         options={{
           title: "OR",
           tabBarAccessibilityLabel: "OR: your case now, crisis protocols and tools",
-          tabBarIcon: ({ size }) => <HeartPulse color={t.danger} size={size} />,
+          tabBarIcon: ({ size }) => <HeartPulse color={room ? dim.danger : t.danger} size={size} />,
+          // U4.2 fix (S-086): the bar reads the focused tab's options, so these apply only while OR is in front.
+          ...(room
+            ? {
+                tabBarActiveTintColor: dim.accent,
+                tabBarInactiveTintColor: dim.muted,
+                tabBarStyle: { ...tabBarStyle, backgroundColor: dim.chrome, borderTopColor: dim.line },
+              }
+            : null),
         }}
       />
       <Tabs.Screen

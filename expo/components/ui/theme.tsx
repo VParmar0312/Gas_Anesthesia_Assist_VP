@@ -47,6 +47,13 @@ export function useTheme(): Palette {
   return palettes.light;
 }
 
+/**
+ * U4.2 fix (S-108, program §3 rule 1): false inside the OR tab's case (app/(tabs)/or/index.tsx), where no button is a
+ * filled primary. A kit Button there draws as subtle (the surface ground and line) unless it is plain or danger (red,
+ * D-60: crisis or destructive). True everywhere else, so every other screen keeps its one filled primary.
+ */
+export const FilledButtons = React.createContext(true);
+
 /** B-28: true when the resident has turned on glove mode (Preferences & data). */
 export function useGlove(): boolean {
   return useStoreSelect(preferencesStore, (s) => s.data.glove === "on");

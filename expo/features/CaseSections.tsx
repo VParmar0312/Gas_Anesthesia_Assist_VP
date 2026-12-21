@@ -134,11 +134,15 @@ export function CaseSections({
   c,
   save,
   view,
+  place = "page",
 }: {
   view: CaseView;
   c: GasCase;
   save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
+  /** U4.2 (S-086): "or" is the case inside the OR tab's in-room view, where the lines are larger for gloved hands. */
+  place?: "page" | "or";
 }) {
+  const large = place === "or";
   const router = useRouter();
   const { open: openTool, sheet: toolSheet } = useToolOpener();
   const { data: prefs } = useStore(preferencesStore);
@@ -327,6 +331,7 @@ export function CaseSections({
             // U2.4: finishing a section opens the next one at once; the finished one folds after foldDelayMs.
             open={isOpen(g.section)}
             onOpenChange={(v) => setOpen(g.section, v)}
+            large={large}
           >
             {/* U3.3 third fix pass (density): a text button, so no bordered box sits inside the section's card. */}
             <Button
@@ -379,7 +384,8 @@ export function CaseSections({
                   >
                     <TodoItem
                       text={it.text}
-                      rich={<Highlighted text={it.text} tone="slate" />}
+                      rich={<Highlighted text={it.text} tone="slate" size={large ? 17 : 16} />}
+                      large={large}
                       from={it.provenance}
                       kind={hasCheckbox(it) ? "do" : "know"}
                       checked={it.done}

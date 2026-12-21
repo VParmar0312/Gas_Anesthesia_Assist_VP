@@ -181,8 +181,13 @@ export function CasePage({
       {!logging ? (
         <ScreenFooter>
           {feedback ? <Toast message={feedback} /> : null}
+          {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
+              tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
+              action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}
           <Button
             title={view.action}
+            subtle={place === "or"}
+            focal={place === "or"}
             onPress={() => {
               hush();
               log();
@@ -260,7 +265,7 @@ export function CasePage({
           case setup in the library.
         </Txt>
       )}
-      <CaseSections c={c} save={save} view={view} />
+      <CaseSections c={c} save={save} view={view} place={place} />
       {place === "or" ? (
         <>
           <BoardAsks c={c} />

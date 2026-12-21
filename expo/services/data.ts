@@ -1,3 +1,4 @@
+import type { OrDimSetting } from "../constants/theme";
 import { DEPTHS, type Depth } from "../content/caseSections";
 import { isSectionState, type SectionState } from "../content/sectionState";
 import { findIdentifiers } from "../utils/deidentify";
@@ -207,6 +208,11 @@ export interface Preferences {
   contrast?: "standard" | "increased";
   /** B-28: large targets and steppers instead of sliders, for gloved hands. Absent in data saved before 2.0. */
   glove?: "off" | "on";
+  /**
+   * U4.2 (S-086, 04 §2.3): the OR tab's dim scheme. "auto" (or absent) dims the OR tab whenever Gas is drawn dark;
+   * "on" dims it always, "off" never. Set from the OR tab's room control.
+   */
+  orDim?: OrDimSetting;
   /** G-02: sliders are dragged or typed into; the choice is remembered. Absent means slider. */
   sliderEntry?: "slider" | "keypad";
   /** D-16: residency start (YYYY-MM-DD) and length, for pace and forecast. Absent until the resident sets them. */
@@ -271,6 +277,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.contrast === undefined ||
         ["standard", "increased"].includes(p.contrast)) &&
       (p.glove === undefined || ["off", "on"].includes(p.glove)) &&
+      (p.orDim === undefined || ["auto", "on", "off"].includes(p.orDim)) &&
       (p.sliderEntry === undefined ||
         ["slider", "keypad"].includes(p.sliderEntry)) &&
       (p.residencyStart === undefined ||

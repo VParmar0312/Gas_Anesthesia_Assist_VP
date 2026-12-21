@@ -6,6 +6,7 @@ import { navTheme } from "../components/ui/navTheme";
 import { useTheme } from "../components/ui";
 import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
+import { useOrChrome } from "../components/shell/orChrome";
 import { useSiriImport } from "../features/SiriInbox";
 import { useFilingReminder } from "../features/FilingReminder";
 import { Platform, View } from "react-native";
@@ -70,13 +71,16 @@ function Layout() {
   useFeedRefresh();
   // U2.5 (S-079): a failed read publishes loaded too (services/store.ts), so the splash never waits on an error.
   const preferencesLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  // U4.2 fix (S-086): while a screen of the OR tab is in front with OR-dim on, the status bar follows OR-dim, so its
+  // text stays light over the dim ground even when Gas itself is drawn light (components/shell/orChrome.ts).
+  const { chrome } = useOrChrome();
   useEffect(() => {
     if (preferencesLoaded) hideSplash();
   }, [preferencesLoaded]);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <ThemeProvider value={theme}>
-        <StatusBar style={t.dark ? "light" : "dark"} />
+        <StatusBar style={chrome.dark ? "light" : "dark"} />
         <View
           style={{ flex: 1 }}
           accessibilityElementsHidden={covered}
