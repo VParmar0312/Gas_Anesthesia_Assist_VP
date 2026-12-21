@@ -68,6 +68,7 @@ export function Txt({
   size = 16,
   bold = false,
   role,
+  numberOfLines,
 }: {
   children: React.ReactNode;
   muted?: boolean;
@@ -79,6 +80,11 @@ export function Txt({
    * (maxFontSizeMultiplier). It is never passed on as the Text's accessibility role.
    */
   role?: TextRole;
+  /**
+   * U4.4 (S-088): a Library list row's title, a case row's detail or a shortcut's one-line detail cut to this many lines
+   * below AX1; the row's spoken name and its page keep the whole text. A reference's summary is never cut.
+   */
+  numberOfLines?: number;
 }) {
   const t = useTheme();
   const color = muted ? t.muted : t.text;
@@ -91,6 +97,7 @@ export function Txt({
     );
   return (
     <Text
+      numberOfLines={numberOfLines}
       style={{
         color,
         fontSize: size,

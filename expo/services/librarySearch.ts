@@ -1,0 +1,109 @@
+/**
+ * U4.4 (S-088): Library's facets over the one search engine (services/search.ts, S-087), which this file does not
+ * change. Nerve blocks are topics in the catalog and a page type of their own (content/sectionState.ts), so the block
+ * facet searches every kind and keeps the block pages; a drug class narrows the drug facet.
+ */
+import type { Entry } from "../content/catalog";
+import { pageType } from "../content/sectionState";
+import { searchEntries } from "./search";
+import { AX1 } from "../constants/theme";
+
+/** The type chips under Library's search field, in order; "block" is the nerve-block facet. */
+export const LIBRARY_KINDS = ["all", "procedure", "block", "drug", "lab", "topic", "tool", "crisis"];
+
+/** The drug facet's "no class" choice. */
+export const ALL_CLASSES = "All classes";
+
+/** True when the entry sits in the facet (kind, and for drugs the class). */
+export function inFacet(entry: Entry, kind: string, category: string = ALL_CLASSES): boolean {
+  if (kind === "block") return pageType(entry) === "block";
+  if (kind === "drug" && category !== ALL_CLASSES) return entry.summary === category;
+  return true;
+}
+
+/** The facet's entries matching the query, best first (the ranking is searchEntries'). */
+export function facetSearch(
+  entries: Entry[],
+  query: string,
+  kind: string,
+  category: string = ALL_CLASSES,
+  notes: Record<string, string> = {},
+): Entry[] {
+  return searchEntries(entries, query, kind === "block" ? "all" : kind, notes).filter((e) =>
+    inFacet(e, kind, category),
+  );
+}
+
+/** The row at the top of Library's results: the best reference, else (no reference matches) the first of the resident's cases. */
+export type TopRow<C> = { case: C; entry?: undefined } | { case?: undefined; entry: Entry };
+
+/**
+ * U4.4 (S-088): what the keyboard's Search key opens, the top row the list draws for this text. U4.4 fix (hierarchy):
+ * the best reference leads the results and the resident's cases (under "Your cases") follow it, so a reference wins;
+ * with no reference the first case; with neither, nothing.
+ */
+export function topRow<C>(cases: C[], entries: Entry[]): TopRow<C> | undefined {
+  if (entries.length) return { entry: entries[0] };
+  if (cases.length) return { case: cases[0] };
+  return undefined;
+}
+
+/** U4.4 fix (hierarchy): how many of the resident's cases show before "Show all N cases" (B-30). */
+export const CASES_SHOWN = 2;
+
+/**
+ * U4.4 fix (hierarchy): how Library's results are laid out while the field has text. The best reference comes first,
+ * on its own; the resident's matching cases follow under "Your cases", CASES_SHOWN of them until the resident asks for
+ * all; then the other references on the page. With no case match the page's references stay one list (`top`).
+ */
+export function resultLayout<C>(
+  entries: Entry[],
+  cases: C[],
+  shown: number,
+  allCases = false,
+): { top: Entry[]; cases: C[]; hiddenCases: number; more: Entry[] } {
+  const page = entries.slice(0, shown);
+  const split = cases.length ? 1 : page.length;
+  const visible = allCases ? cases : cases.slice(0, CASES_SHOWN);
+  return {
+    top: page.slice(0, split),
+    cases: visible,
+    hiddenCases: cases.length - visible.length,
+    more: page.slice(split),
+  };
+}
+
+/**
+ * U4.4 (lead decision, session 4): the text a Library list row shows under its title, the catalog summary whole, at
+ * every text size: no preview, no cut and no line limit, as before U4.4. Every dose and every condition in a summary
+ * stays on the row (D-86).
+ */
+export function rowSummary(entry: Pick<Entry, "summary">): string {
+  return entry.summary;
+}
+
+/**
+ * U4.4 fix 4 (hierarchy): below AX1 a Library list row's title takes three lines at most, so a long title does not
+ * fill the screen; its summary is whole (rowSummary). A case row's title takes TITLE_LINES and its detail (date, label
+ * and procedure, the resident's own case) SUMMARY_LINES.
+ */
+export const TITLE_LINES = 3;
+export const SUMMARY_LINES = 2;
+
+/**
+ * U4.4 fix (large text): how many lines a list row's title may take (`max`: TITLE_LINES, or a case row's detail,
+ * SUMMARY_LINES; a reference's summary takes no limit). Below AX1, `max`; at AX1 and up (font scale 1.786, as the cards' titles and facts wrap there) and on
+ * a case row the resident has opened, no limit, so two long titles never end in the same few words and an opened row
+ * reads to its end.
+ */
+export function resultLines(fontScale: number, open = false, max = TITLE_LINES): number | undefined {
+  return open || fontScale >= AX1 ? undefined : max;
+}
+
+/**
+ * U4.4 fix 4 (large text): from AX1 up a Library list row stacks: a small icon sits inline above the text and the
+ * chevron goes, so the title and summary get the row's whole width and no word breaks in the middle.
+ */
+export function stackedRow(fontScale: number): boolean {
+  return fontScale >= AX1;
+}

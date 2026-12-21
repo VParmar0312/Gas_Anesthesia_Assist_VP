@@ -1,13 +1,26 @@
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { usePagedCount } from "../components/ui/usePagedCount";
-import { View, Pressable, ScrollView } from "react-native";
+import { View, Pressable, ScrollView, TextInput, Platform, useWindowDimensions, type TextStyle } from "react-native";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
-import { ChevronRight } from "../components/ui/icons";
+import { ChevronRight, Search } from "../components/ui/icons";
+import { Icon } from "../components/ui/Icon";
 import { catalog, Entry } from "../content/catalog";
-import { categoryIcon, roleTone, type Tone } from "../constants/theme";
-import { searchCases, searchEntries } from "../services/search";
+import { categoryIcon, roleTone, typeScale, type Tone } from "../constants/theme";
+import { searchCases } from "../services/search";
+import {
+  facetSearch,
+  LIBRARY_KINDS,
+  resultLayout,
+  resultLines,
+  rowSummary,
+  stackedRow,
+  SUMMARY_LINES,
+  TITLE_LINES,
+  topRow,
+} from "../services/librarySearch";
+import { todayFavorites } from "./today/todayView";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { summary as caseSummary } from "./QuickLog";
 import {
@@ -36,10 +49,10 @@ import {
   IconBox,
   SymbolName,
   Badge,
-  SearchField,
   EmptyState,
   Grid,
   Tile,
+  PanelRows,
 } from "../components/ui/clinical";
 import { appstoreRoutes } from "../content/appstore/library";
 /** S-009: the App Store screens drawn as tiles at the top of Tools (the grid below in Discovery). */
@@ -73,6 +86,7 @@ export function EntryRow({
   flat = false,
   href,
   hideKind = false,
+  lines,
 }: {
   entry: Entry;
   onOpen?: () => void;
@@ -82,14 +96,24 @@ export function EntryRow({
   href?: Href;
   /** U4.5 (S-089): no kind line, for a list whose title already names the kind (the crisis list). */
   hideKind?: boolean;
+  /**
+   * U4.4 fix (density): a Library list row cuts its title to this many lines (TITLE_LINES) below AX1, and its icon sits
+   * at the top beside the text instead of drifting to the middle of a tall row. Its summary is whole at every text size
+   * (rowSummary; lead decision, session 4). U4.4 fix (large text): at AX1 and up the title is not cut (resultLines), so
+   * long titles that share their first words stay told apart, and the row stacks (stackedRow): a small icon inline
+   * above the text, no chevron, so the text has the row's whole width.
+   */
+  lines?: number;
 }) {
   const { locked } = useLock();
+  const { fontScale } = useWindowDimensions();
   const router = useRouter(),
     t = useTheme(),
     // U2.3 (S-077, D-60): rose only for a crisis protocol; every other row is slate and told apart by its icon.
     tone: Tone = entry.kind === "crisis" ? roleTone.danger : "slate",
     icon: SymbolName =
       entry.kind === "drug" ? categoryIcon(entry.summary, "pill") : (icons[entry.kind] ?? "book");
+  const stacked = !!lines && stackedRow(fontScale);
   return (
     <Pressable
       accessibilityRole="button"
@@ -113,25 +137,40 @@ export function EntryRow({
               minHeight: 82,
             }),
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: lines ? "flex-start" : "center",
         gap: 12,
       })}
     >
-      <IconBox icon={icon} tone={tone} />
+      {stacked ? null : <IconBox icon={icon} tone={tone} />}
       <View style={{ flex: 1, gap: 4 }}>
-        {!hideKind && (
-          <Txt size={12} muted>
-            {entry.kind.toUpperCase()}
-          </Txt>
+        {stacked ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <IconBox icon={icon} tone={tone} small />
+            {!hideKind && (
+              <Txt size={12} muted>
+                {entry.kind.toUpperCase()}
+              </Txt>
+            )}
+          </View>
+        ) : (
+          !hideKind && (
+            <Txt size={12} muted>
+              {entry.kind.toUpperCase()}
+            </Txt>
+          )
         )}
-        <Txt size={17} bold>
+        <Txt size={17} bold numberOfLines={lines && resultLines(fontScale, false, lines)}>
           {entry.title}
         </Txt>
         <Txt size={13} muted>
-          {entry.summary}
+          {rowSummary(entry)}
         </Txt>
       </View>
-      <ChevronRight size={18} color={t.tones[tone].ink} />
+      {stacked ? null : (
+        <View style={{ alignSelf: "center" }}>
+          <ChevronRight size={18} color={t.tones[tone].ink} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -148,45 +187,59 @@ function CaseHit({
   extra?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const { fontScale } = useWindowDimensions();
   const t = useTheme(),
     tone = "slate" as const;
+  // U4.4 fix (large text): below AX1, while closed, the title takes three lines at most and the detail two; no limit at
+  // AX1 and up, nor once the resident opens the row. From AX1 the row stacks as EntryRow does (stackedRow).
+  const titleLines = resultLines(fontScale, expanded);
+  const detailLines = resultLines(fontScale, expanded, SUMMARY_LINES);
+  const stacked = stackedRow(fontScale);
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onOpen ?? (() => setExpanded(!expanded))}
       accessibilityState={onOpen ? undefined : { expanded }}
+      // U4.4 (S-088): a flat row in the results' grouped list, the same as a flat EntryRow (rule 2, no box of its own).
+      // U4.4 fix: the "Your cases" label above the group names these rows, so a row has no overline of its own;
+      // its title and detail are cut below AX1 while closed, with the icon at the top beside them.
       style={({ pressed }) => ({
-        borderWidth: 1,
-        borderLeftWidth: 4,
-        borderColor: t.tones[tone].line,
-        backgroundColor: pressed ? t.tones[tone].fill : t.surface,
-        borderRadius: 22,
-        padding: 16,
+        paddingVertical: 12,
+        minHeight: 64,
+        opacity: pressed ? 0.75 : 1,
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "flex-start",
         gap: 12,
-        minHeight: 82,
       })}
     >
-      <IconBox icon="check" tone={tone} />
+      {/* U4.4 (S-088, D-60): slate like every row, told apart by the Log tab's glyph, not a case setup's clipboard. */}
+      {stacked ? null : <IconBox icon="notebook" tone={tone} />}
       <View style={{ flex: 1, gap: 4 }}>
-        <Txt size={12} muted>
-          YOUR CASE
-        </Txt>
-        <Txt size={17} bold>
+        {stacked ? <IconBox icon="notebook" tone={tone} small /> : null}
+        <Txt size={17} bold numberOfLines={titleLines}>
           {title}
         </Txt>
-        <Txt size={13} muted>
+        <Txt size={13} muted numberOfLines={detailLines}>
           {detail}
         </Txt>
         {expanded && extra && <Txt size={15}>{extra}</Txt>}
       </View>
-      <ChevronRight size={18} color={t.tones[tone].ink} />
+      {stacked ? null : (
+        <View style={{ alignSelf: "center" }}>
+          <ChevronRight size={18} color={t.tones[tone].ink} />
+        </View>
+      )}
     </Pressable>
   );
 }
-/** How many of the resident's cases show above the references (B-30). */
-const CASE_HITS = 5;
+/** One of the resident's cases that the search can match (B-30). */
+type CaseRow = {
+  key: string;
+  c: AcgmeCase;
+  title: string;
+  more?: string;
+  open?: Href;
+};
 /** How many catalog entries render at a time (B-39). */
 const CATALOG_PAGE = 40;
 
@@ -227,7 +280,7 @@ function SearchPage({
       setQuery("");
     }
   }
-  const { data: p, loaded: prefsLoaded, error: prefsError } = useStore(preferencesStore);
+  const { data: p } = useStore(preferencesStore);
   const { data: searches } = useStore(searchStore);
   // B-39: the search text is deferred so typing stays responsive, and the list shows CATALOG_PAGE entries at a time
   // (best matches first), so rendering is bound by the page, not the catalog's 643 entries. Screen is a ScrollView,
@@ -240,11 +293,8 @@ function SearchPage({
   );
   const entries = useMemo(
     () =>
-      searchEntries(catalog, deferredQuery, kind, notesById).filter(
+      facetSearch(catalog, deferredQuery, kind, category, notesById).filter(
         (e) =>
-          (kind !== "drug" ||
-            category === "All classes" ||
-            e.summary === category) &&
           // S-009 (one entry per concept): while the Tools tiles show, their four App Store screens are not listed
           // again below them; a search still finds them.
           !(title === "Tools" && !deferredQuery && TOOL_TILE_IDS.includes(e.id)),
@@ -255,17 +305,10 @@ function SearchPage({
   // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
   const { data: prepared } = useStore(workspaceStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const caseHits = useMemo(() => {
+  const caseRows = useMemo((): CaseRow[] => {
     if (locked || kind !== "all") return [];
     const ids = new Set(prepared.map((w) => w.draft.caseId));
-    type Hit = {
-      key: string;
-      c: AcgmeCase;
-      title: string;
-      more?: string;
-      open?: Href;
-    };
-    const all: Hit[] = [
+    return [
       ...prepared.map((w) => ({
         key: `w-${w.id}`,
         c: w.draft,
@@ -284,12 +327,11 @@ function SearchPage({
             : undefined,
         })),
     ];
-    return searchCases(all, deferredQuery, (h) => h);
-  }, [prepared, logged, deferredQuery, kind, locked, p.role]);
-  const [caseCount, moreCases] = usePagedCount(
-    deferredQuery + "\n" + kind,
-    CASE_HITS,
-  );
+  }, [prepared, logged, kind, locked, p.role]);
+  const caseHits = useMemo(() => searchCases(caseRows, deferredQuery, (h) => h), [caseRows, deferredQuery]);
+  // U4.4 fix: "Show all N cases" opens every matching case for this search; a new search starts at two again.
+  const caseKey = deferredQuery + "\n" + kind;
+  const [allCasesFor, setAllCasesFor] = useState<string | null>(null);
   const [shown, showMore] = usePagedCount(
     `${deferredQuery}\n${kind}\n${category}`,
     CATALOG_PAGE,
@@ -298,6 +340,62 @@ function SearchPage({
     "All classes",
     ...new Set(catalog.filter((e) => e.kind === "drug").map((e) => e.summary)),
   ];
+  // U4.4 (S-088): Today's search bar opens Library with ?focus=1. The field takes focus, also when Library is already
+  // open, and the param is cleared so going back to Library later does not raise the keyboard again.
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const inputRef = useRef<SearchInput | null>(null);
+  useEffect(() => {
+    if (focus !== "1") return;
+    inputRef.current?.focus();
+    router.setParams({ focus: undefined });
+  }, [focus, router]);
+  // U4.4 (S-088): the keyboard's Search key opens the top row the list shows, as tapping it would: the best reference,
+  // else (no reference matches) the first of the resident's cases. Both are recomputed from the typed text, never the
+  // deferred copy, which can lag a keystroke behind. A case row with no page of its own (it only unfolds) and an empty
+  // list leave the list as it is. Opening a case records no search: the recent searches hold no patient details.
+  const openTopRow = () => {
+    if (!query.trim()) return;
+    const top = topRow(
+      searchCases(caseRows, query, (h) => h),
+      facetSearch(catalog, query, kind, category, notesById),
+    );
+    if (top?.case) {
+      if (top.case.open) router.push(top.case.open);
+      return;
+    }
+    if (!top?.entry) return;
+    if (!locked) {
+      void recordSearch(query).catch(() => {});
+      void recordRecent(top.entry.id).catch(() => {});
+    }
+    router.push(entryRoute(top.entry));
+  };
+  // U4.4 (S-088): the Library root's own blocks (tiles, favourites, recents, More in Library) show only on the Library
+  // tab with no facet; Tools and Plan embed this page on a facet, and tapping their "All" chip keeps their chips.
+  const root = initialKind === "all" && kind === "all";
+  const favorites = todayFavorites(p.favorites, catalog, p.favorites.length).shown;
+  const recents = p.recents
+    .slice(0, 4)
+    .map((id) => catalog.find((e) => e.id === id))
+    .filter((e) => !!e);
+  // U4.4 fix (hierarchy): with case rows showing, the best reference stands alone above them and the rest follow.
+  const results = resultLayout(entries, caseHits, shown, allCasesFor === caseKey);
+  // U4.4 fix 6 (copy): no "0 references" line under the no-results state; the count shows only when there is a row.
+  const count = entries.length ? (
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 8,
+      }}
+    >
+      <Txt
+        muted
+      >{`${entries.length} reference${entries.length === 1 ? "" : "s"}`}</Txt>
+      <Badge label="OFFLINE COLLECTION" />
+    </View>
+  ) : null;
   return (
     <Screen
       title={title}
@@ -306,15 +404,36 @@ function SearchPage({
           ? "See the inputs. Understand the result."
           : title === "Plan"
             ? "Equipment, context and a shared plan."
-            : "Clinical context, a little easier to find."
+            : // U4.4 (S-088): the Library root opens on its search field, with no line above it.
+              undefined
       }
     >
       {lead}
-      <SearchField
+      <LibrarySearchField
         value={query}
         onChange={setQuery}
+        onSubmit={openTopRow}
+        inputRef={inputRef}
         placeholder={kind === "procedure" ? "Search procedures…" : undefined}
       />
+      {/* U4.4 (S-088): while the field has text the results come first, right under it. A facet chosen before typing
+          still applies, so it is named here with a way out instead of hiding behind the type chips: on Library and on
+          Tools alike, the button widens the search to every type. */}
+      {!!query && kind !== "all" && (
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+          <Txt muted size={15}>
+            {`Type: ${sentence(kind)}${kind === "drug" && category !== "All classes" ? ` · ${category}` : ""}`}
+          </Txt>
+          <Button
+            title="Search all types"
+            plain
+            onPress={() => {
+              setKind("all");
+              setCategory("All classes");
+            }}
+          />
+        </View>
+      )}
       {!locked && !query && searches.length > 0 && (
         <>
           <Txt muted size={13}>
@@ -342,17 +461,81 @@ function SearchPage({
           </View>
         </>
       )}
-      <Choice
-        label="Browse by type"
-        display={sentence}
-        value={kind}
-        onChange={(v) => {
-          setKind(v);
-          setCategory("All classes");
-        }}
-        options={["all", "procedure", "drug", "lab", "topic", "tool", "crisis"]}
-      />
-      {kind === "drug" && (
+      {!query && root && (
+        <>
+          {/* U2.3b (S-077, D-60): every category tile is slate and told apart by its icon; rose only for Crisis.
+              U4.4 (S-088): the four ways in that the search field does not give at a glance. They sit right under the field
+              (and the recent searches), above Favorites and Recently opened, so the Crisis tile stays on the first screen
+              however many favourites the resident keeps (D-74: /library has no header Crisis because of this). */}
+          <Grid>
+            <Tile
+              title="Case setups"
+              subtitle="By procedure"
+              tone="slate"
+              icon="check"
+              plain
+              onPress={() => setKind("procedure")}
+            />
+            <Tile
+              title="Nerve blocks"
+              subtitle="Volumes, images"
+              tone="slate"
+              icon="syringe"
+              plain
+              onPress={() => setKind("block")}
+            />
+            <Tile
+              title="Calculators"
+              subtitle="Fluids, drips"
+              tone="slate"
+              icon="calculator"
+              plain
+              onPress={() => setKind("tool")}
+            />
+            <Tile
+              title="Crisis"
+              subtitle="Step-by-step protocols"
+              tone="rose"
+              icon="crisis"
+              plain
+              onPress={() => router.push("/(tabs)/or/crisis")}
+            />
+          </Grid>
+          {/* U4.4 (S-088): then the resident's own references: favourites, then recently opened, each a grouped list
+              (one surface, a hairline between rows). U4.4 fix 4 (states): each shows only when it has a row; an empty
+              Favorites heading and its hint took about 80 px of the first screen and offered nothing to tap. */}
+          <Private fallback={null}>
+            {favorites.length ? (
+              <>
+                <Heading>Favorites</Heading>
+                <RowList entries={favorites} keyPrefix="fav" />
+              </>
+            ) : null}
+            {/* S-006: recently opened references moved here from Today. */}
+            {recents.length ? (
+              <>
+                <Heading>Recently opened</Heading>
+                <RowList entries={recents} keyPrefix="recent" />
+              </>
+            ) : null}
+          </Private>
+        </>
+      )}
+      {/* U4.4 (S-088): the root's tiles are the one way in; the chips switch facets once one is chosen. Tools and Plan
+          start on a facet and keep their chips, "All" included. */}
+      {!query && !root && (
+        <Choice
+          label="Browse by type"
+          display={sentence}
+          value={kind}
+          onChange={(v) => {
+            setKind(v);
+            setCategory("All classes");
+          }}
+          options={LIBRARY_KINDS}
+        />
+      )}
+      {!query && kind === "drug" && (
         <>
           <Txt bold size={15}>
             Drug class
@@ -440,120 +623,100 @@ function SearchPage({
           />
         </Grid>
       )}
-      {!query && kind === "all" && (
+      {!query && count}
+      {!query && root && (
+        // U4.4 (S-088): the other Library shortcuts, each one tap from the root, below the four ways in and the
+        // resident's own lists. U4.4 fix 4: after the reference count, which says what the collection holds before the
+        // shortcuts into it. U4.4 fix 6 (rule 2): one grouped list like Favorites and Recently opened (icon, title, one
+        // line of detail, chevron, a hairline between rows); the 2x2 tiles are kept for the four ways in above.
         <>
-          <Grid>
-            <Tile
+          <Heading>More in Library</Heading>
+          <RowGroup>
+            <ShortcutRow
               title="Pharmacology"
-              subtitle="Source-linked drug cards"
-              tone="slate"
+              detail="Source-linked drug cards"
               icon="pill"
               onPress={() => setKind("drug")}
             />
-            <Tile
+            <ShortcutRow
               title="Labs & ABG"
-              subtitle="Interpretation & arithmetic"
-              tone="slate"
+              detail="Interpretation & arithmetic"
               icon="lab"
               onPress={() => router.push("/library/labs")}
             />
-            <Tile
+            <ShortcutRow
               title="Anticoagulation"
-              subtitle="Match the exact scenario"
-              tone="slate"
+              detail="Match the exact scenario"
               icon="clock"
               onPress={() => router.push("/library/anticoag")}
             />
-            <Tile
+            <ShortcutRow
               title="Cheat sheets"
-              subtitle="Doses, limits and first steps on one screen"
-              tone="slate"
+              detail="Doses, limits and first steps on one screen"
               icon="book"
               onPress={() => router.push("/library/cheat-sheets")}
             />
             {/* S-006: the airway assessment and its observations and OSA screening moved here from Today's tiles. */}
-            <Tile
+            <ShortcutRow
               title="Airway"
-              subtitle="Observations & OSA"
-              tone="slate"
+              detail="Observations & OSA"
               icon="airway"
               onPress={() => router.push("/airway-assessment")}
             />
-          </Grid>
-          <Private fallback={null}>
-            <Heading>Favorites</Heading>
-            {p.favorites.length ? (
-              catalog
-                .filter((e) => p.favorites.includes(e.id))
-                .map((e) => <EntryRow entry={e} key={e.id} />)
-            ) : prefsLoaded && !prefsError ? (
-              <Txt muted size={15}>
-                Save useful references from their detail pages.
-              </Txt>
-            ) : null}
-            {/* S-006: recently opened references moved here from Today. */}
-            {p.recents.length ? <Heading>Recently opened</Heading> : null}
-            {p.recents
-              .slice(0, 4)
-              .map((id) => catalog.find((e) => e.id === id))
-              .filter((e) => !!e)
-              .map((e) => (
-                <EntryRow entry={e} key={`recent-${e.id}`} />
-              ))}
-          </Private>
+          </RowGroup>
         </>
       )}
-      {caseHits.length > 0 && (
-        <>
-          <Heading>{`Your cases (${caseHits.length})`}</Heading>
-          {caseHits.slice(0, caseCount).map((h) => (
-            <CaseHit
-              key={h.key}
-              title={h.title}
-              detail={`${dayTitleIn(h.c.date, localDate())} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
-              extra={
-                h.open
-                  ? undefined
-                  : [
-                      h.c.site || "Site not set",
-                      h.c.attending || "Attending not set",
-                      ...(h.c.tags ?? []),
-                    ].join(" · ")
-              }
-              onOpen={h.open ? () => router.push(h.open!) : undefined}
-            />
+      {/* U4.4 (S-088): the results as grouped lists of flat rows (rule 2: one surface, a hairline between rows, no box
+          per row). U4.4 fix (hierarchy): the best reference comes first; the resident's matching cases follow under one
+          "Your cases" label, two at most until "Show all N cases"; then the other references. With no case match the
+          references are one list. */}
+      {results.top.length > 0 && (
+        <RowGroup>
+          {results.top.map((e) => (
+            <ResultRow key={e.id} entry={e} query={query} />
           ))}
-          {caseHits.length > caseCount && (
-            <Button
-              title={`Show more cases (${caseCount} of ${caseHits.length} shown)`}
-              subtle
-              onPress={moreCases}
-            />
-          )}
+        </RowGroup>
+      )}
+      {results.cases.length > 0 && (
+        <>
+          <Heading>Your cases</Heading>
+          <RowGroup>
+            {results.cases.map((h) => (
+              <CaseHit
+                key={h.key}
+                title={h.title}
+                detail={`${dayTitleIn(h.c.date, localDate())} · ${h.c.caseId}${h.c.procedure ? ` · ${caseSummary(h.c)}` : ""}`}
+                extra={
+                  h.open
+                    ? undefined
+                    : [
+                        h.c.site || "Site not set",
+                        h.c.attending || "Attending not set",
+                        ...(h.c.tags ?? []),
+                      ].join(" · ")
+                }
+                onOpen={h.open ? () => router.push(h.open!) : undefined}
+              />
+            ))}
+            {results.hiddenCases > 0 && (
+              <ShowAllRow
+                title={`Show all ${caseHits.length} cases`}
+                onPress={() => setAllCasesFor(caseKey)}
+              />
+            )}
+          </RowGroup>
         </>
       )}
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 8,
-        }}
-      >
-        <Txt
-          muted
-        >{`${entries.length} reference${entries.length === 1 ? "" : "s"}`}</Txt>
-        <Badge label="OFFLINE COLLECTION" />
-      </View>
-      {entries.slice(0, shown).map((e) => (
-        <EntryRow
-          key={e.id}
-          entry={e}
-          onOpen={() => {
-            if (!locked) void recordSearch(query).catch(() => {});
-          }}
-        />
-      ))}
+      {results.more.length > 0 && (
+        <>
+          <Heading>More references</Heading>
+          <RowGroup>
+            {results.more.map((e) => (
+              <ResultRow key={e.id} entry={e} query={query} />
+            ))}
+          </RowGroup>
+        </>
+      )}
       {entries.length > shown && (
         <Button
           title={`Show ${Math.min(CATALOG_PAGE, entries.length - shown)} more (${shown} of ${entries.length} shown)`}
@@ -565,11 +728,12 @@ function SearchPage({
         <>
           <EmptyState
             title="No matching references"
-            detail="Try a generic name, abbreviation, or a different content type."
+            detail="Try a generic name or an abbreviation."
             icon="book"
           />
+          {/* U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too. */}
           <Button
-            title="Clear search and filters"
+            title={kind === initialKind && category === "All classes" ? "Clear search" : "Clear search and filters"}
             subtle
             onPress={() => {
               setQuery("");
@@ -579,10 +743,215 @@ function SearchPage({
           />
         </>
       )}
+      {!!query && count}
       <Txt muted size={12}>
         Content is bundled for offline access. External sources require a
-        connection. Review states are shown within each reference.
+        connection.
       </Txt>
     </Screen>
+  );
+}
+/**
+ * U4.4 (S-088): one grouped list: flat rows on one surface with a hairline between them (rule 2: a fill, no border).
+ * U4.4 fix 4 (large text): from AX1 the group drops its fill and side padding (a plain list, the hairlines kept), so a
+ * row's text has the screen's whole text column and a word that fits the screen is never broken by the group's inset.
+ */
+function RowGroup({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const plain = stackedRow(fontScale);
+  return (
+    <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16 }}>
+      <PanelRows>{children}</PanelRows>
+    </View>
+  );
+}
+/** U4.4 (S-088): favourites and recently opened, each a grouped list like the results. */
+function RowList({ entries, keyPrefix }: { entries: Entry[]; keyPrefix: string }) {
+  return (
+    <RowGroup>
+      {entries.map((e) => (
+        <EntryRow entry={e} key={`${keyPrefix}-${e.id}`} flat lines={TITLE_LINES} />
+      ))}
+    </RowGroup>
+  );
+}
+/** U4.4 (S-088): one reference in the results; opening it keeps the typed text as a recent search. */
+function ResultRow({ entry, query }: { entry: Entry; query: string }) {
+  const { locked } = useLock();
+  return (
+    <EntryRow
+      entry={entry}
+      flat
+      lines={TITLE_LINES}
+      onOpen={() => {
+        if (!locked) void recordSearch(query).catch(() => {});
+      }}
+    />
+  );
+}
+/**
+ * U4.4 fix (hierarchy): the last row of the "Your cases" group, a 44 pt row named by its visible text, with a chevron
+ * like the Log tab's Logged row (slate, not the accent: a list row, not a text button).
+ */
+function ShowAllRow({ title, onPress }: { title: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        paddingVertical: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <View style={{ flex: 1 }}>
+        <Txt size={17}>{title}</Txt>
+      </View>
+      <ChevronRight size={18} color={t.tones.slate.ink} />
+    </Pressable>
+  );
+}
+/**
+ * U4.4 fix 6 (rule 2): one shortcut in More in Library, a flat row of the grouped list: a slate icon, the title, one line
+ * of detail below AX1 (the detail is a place's description, not clinical text) and a chevron; 44 pt at least, named by
+ * its visible text. From AX1 it stacks as EntryRow does: a small icon inline above the text, no chevron, no line limit.
+ */
+function ShortcutRow({
+  title,
+  detail,
+  icon,
+  onPress,
+}: {
+  title: string;
+  detail: string;
+  icon: SymbolName;
+  onPress: () => void;
+}) {
+  const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const stacked = stackedRow(fontScale);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        paddingVertical: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      {stacked ? null : <IconBox icon={icon} tone="slate" />}
+      <View style={{ flex: 1, gap: 4 }}>
+        {stacked ? <IconBox icon={icon} tone="slate" small /> : null}
+        <Txt size={17} bold>
+          {title}
+        </Txt>
+        <Txt size={13} muted numberOfLines={resultLines(fontScale, false, 1)}>
+          {detail}
+        </Txt>
+      </View>
+      {stacked ? null : <ChevronRight size={18} color={t.tones.slate.ink} />}
+    </Pressable>
+  );
+}
+/** The Library field's input, for the screen that focuses it (U4.4: Library opened from Today's search bar). */
+type SearchInput = React.ComponentRef<typeof TextInput>;
+/** react-native-web passes outline styles through to the DOM; the native style types do not list them. */
+const NO_WEB_OUTLINE = { outlineStyle: "none" } as unknown as TextStyle;
+/**
+ * U4.4 (S-088): Library's search field. It looks like the kit's SearchField (components/ui/clinical.tsx), which U4.4
+ * leaves alone, and adds the keyboard's Search key (onSubmit), a ref the screen focuses (inputRef), and a clear button
+ * shown only while there is text. U4.4 fix (native feel): focus shows on the rounded field, as Field's does: a 2 px
+ * accent (teal) border at the field's radius. On the web the browser's square outline on the inner input is removed
+ * (it ran into the icon and the corners), so this border is the visible focus indicator there too. The extra pixel
+ * comes out of the padding and the input's height, so nothing moves on focus.
+ */
+function LibrarySearchField({
+  placeholder = "Search drugs, tools, labs…",
+  value,
+  onChange,
+  onSubmit,
+  inputRef,
+}: {
+  value: string;
+  placeholder?: string;
+  onChange: (s: string) => void;
+  /** The keyboard's Search key. */
+  onSubmit: () => void;
+  /** Lets the screen focus the field. */
+  inputRef: React.RefObject<SearchInput | null>;
+}) {
+  const t = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View
+      style={{
+        backgroundColor: t.surface,
+        borderWidth: focused ? 2 : 1,
+        borderColor: focused ? t.accent : t.line,
+        borderRadius: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingHorizontal: focused ? 15 : 16,
+      }}
+    >
+      <Search color={t.muted} size={22} />
+      <TextInput
+        ref={inputRef}
+        accessibilityLabel="Search names, aliases or topics"
+        placeholder={placeholder}
+        placeholderTextColor={t.muted}
+        value={value}
+        onChangeText={onChange}
+        returnKeyType="search"
+        onSubmitEditing={onSubmit}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        autoCorrect={false}
+        autoCapitalize="none"
+        style={[
+          {
+            flex: 1,
+            minWidth: 0,
+            minHeight: focused ? 54 : 56,
+            fontSize: typeScale.body.size,
+            color: t.text,
+            paddingVertical: 16,
+          },
+          Platform.OS === "web" && NO_WEB_OUTLINE,
+        ]}
+      />
+      {/* U4.4 (S-088): clears the text and keeps the field focused; shown only while there is text. */}
+      {value ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          hitSlop={4}
+          onPress={() => {
+            onChange("");
+            inputRef.current?.focus();
+          }}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            marginRight: -12,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Icon name="close" />
+        </Pressable>
+      ) : null}
+    </View>
   );
 }

@@ -51,7 +51,6 @@ test("B-20b: an empty message shows only after its store has loaded", () => {
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
     [whereIs("No cases recorded yet.", "log")[0], "No cases recorded yet."],
-    [whereIs("Save useful references from their detail pages.", "discovery")[0], "Save useful references from their detail pages."],
     [whereIs("No case yet.", "today")[0], "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
@@ -69,7 +68,6 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
     ["app/board.tsx", "Nothing planned. Paste a board above."],
     ["app/weekly-review.tsx", "No cases planned yet."],
     [whereIs("No cases recorded yet.", "log")[0], "No cases recorded yet."],
-    [whereIs("Save useful references from their detail pages.", "discovery")[0], "Save useful references from their detail pages."],
     [whereIs("No case yet.", "today")[0], "No case yet."],
     ["app/my-checklists/index.tsx", "No lists yet"],
     ["features/CaseList.tsx", "No cases yet."],
@@ -85,6 +83,14 @@ test("B-20d: with a store that cannot be read, no screen says its data is empty 
   }
   for (const file of ["app/board.tsx", "app/weekly-review.tsx", "app/my-checklists/index.tsx"])
     assert.match(read(file), /<StoreHealth \/>/, file);
+});
+
+test("B-20b/d (U4.4 fix 4): Library draws nothing for an empty Favorites list, so it can say nothing empty before its store loads or on a store error", () => {
+  const src = read("features/Discovery.tsx");
+  assert.doesNotMatch(src, /Save useful references from their detail pages\./, "the empty Favorites hint is gone");
+  assert.equal(src.match(/<Heading>Favorites<\/Heading>/g)?.length, 1);
+  assert.match(src, /\{favorites\.length \? \(\s*<>\s*<Heading>Favorites<\/Heading>/, "the section needs a favourite to show");
+  assert.match(src, /\{recents\.length \? \(\s*<>\s*<Heading>Recently opened<\/Heading>/, "and Recently opened a recent");
 });
 
 test("Y-07b: a refused change gets its own plain notice, not the unreadable-data one", () => {

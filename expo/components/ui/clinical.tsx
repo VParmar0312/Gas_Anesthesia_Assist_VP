@@ -26,6 +26,7 @@ import {
   FlaskConical,
   HeartPulse,
   Layers,
+  NotebookPen,
   Pill,
   Search,
   ShieldAlert,
@@ -68,6 +69,8 @@ export const symbols = {
   quote: TextQuote,
   eye: Eye,
   syringe: Syringe,
+  // U4.4 (S-088): the resident's own case in Library's results, the Log tab's glyph (not a case setup's clipboard).
+  notebook: NotebookPen,
 };
 export type SymbolName = keyof typeof symbols;
 // U2.3c (S-077, D-60): Badge, Panel and Progress default to slate. Teal is the action, blue and green are status (info,
@@ -287,15 +290,24 @@ export function Tile({
   icon,
   tone,
   onPress,
+  plain = false,
 }: {
   title: string;
   subtitle: string;
   icon: SymbolName;
   tone: Tone;
   onPress: () => void;
+  /**
+   * U4.4 (S-088, rule 2): a fill and no border, as tall as its content (the Library root's grids). Crisis stays apart
+   * by its rose icon box and chevron.
+   */
+  plain?: boolean;
 }) {
   const t = useTheme(),
     c = t.tones[tone];
+  // U4.4 fix 4 (large text): in a Grid that has gone to one column (gridStacked) a basis of 145 would set the tile's
+  // height, not its width, and the larger text would run out of the tile; there the tile is as tall as its content.
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -303,16 +315,16 @@ export function Tile({
       onPress={onPress}
       style={({ pressed }) => ({
         flexGrow: 1,
-        flexBasis: 145,
+        flexBasis: gridStacked(fontScale) ? "auto" : 145,
         minWidth: 140,
         // B-22: 14 (was 17) gave the title 6 pt more on an iPhone SE; Y-09 puts it on the 4 pt grid at 12.
         padding: 12,
         borderRadius: 22,
         gap: 8,
-        borderWidth: 1,
+        borderWidth: plain ? 0 : 1,
         borderColor: c.line,
         backgroundColor: pressed ? c.fill : t.surface,
-        minHeight: 153,
+        minHeight: plain ? 44 : 153,
         opacity: pressed ? 0.85 : 1,
       })}
     >
@@ -335,12 +347,16 @@ export function Tile({
     </Pressable>
   );
 }
+/** A Grid shows its tiles in one column above this text size (U4.4 fix 4: Tile reads it too). */
+export function gridStacked(fontScale: number): boolean {
+  return fontScale > 1.4;
+}
 export function Grid({ children }: PropsWithChildren) {
   const { fontScale } = useWindowDimensions();
   return (
     <View
       style={{
-        flexDirection: fontScale > 1.4 ? "column" : "row",
+        flexDirection: gridStacked(fontScale) ? "column" : "row",
         flexWrap: "wrap",
         gap: 12,
       }}

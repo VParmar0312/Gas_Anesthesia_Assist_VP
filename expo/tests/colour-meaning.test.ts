@@ -65,8 +65,9 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     "features/filing/MatchCardView.tsx": 1,
     // Theme: the Tone type (purple, rose) and roleTone (danger = rose, suggested = purple).
     "constants/theme.ts": 4,
-    // Discovery: the Crisis protocols tile, and the crisis row's tone (roleTone.danger).
-    "features/Discovery.tsx": 2,
+    // Discovery: the Library root's Crisis tile (U4.4), the Tools grid's Crisis protocols tile, and the crisis row's
+    // tone (roleTone.danger).
+    "features/Discovery.tsx": 3,
     // Tab bar: the OR tab's crisis icon (t.danger).
     "app/(tabs)/_layout.tsx": 1,
     // iPhone native tabs: the OR tab's crisis icon tint, selected colour and selected label (t.danger).
@@ -182,7 +183,7 @@ test("U2.3b (D-60): the favourite star is not amber, since amber means caution",
   assert.match(star, /fill=\{on \? t\.accent : "transparent"\}/);
 });
 
-test("U2.3b (D-60): every category tile in Discovery is slate and told apart by its icon; only Crisis protocols is rose", () => {
+test("U2.3b (D-60): every category tile in Discovery is slate and told apart by its icon; only the Crisis tiles are rose", () => {
   const src = fs
     .readFileSync(path.join(root, "features/Discovery.tsx"), "utf8")
     .replace(/^\s*\/\/.*$/gm, "")
@@ -197,7 +198,9 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
   );
   const tiles = grids.flat();
   assert.equal(tiles.length, src.match(/<Tile\b/g)?.length, "every Tile sits in a Grid and was parsed");
-  assert.equal(tiles.length, 13, "four OR tools, four Prepare and five Library root tiles");
+  // U4.4 (S-088): the Library root's five tiles became four ways in (Crisis among them); its other shortcuts are list
+  // rows (U4.4 fix 6, rule 2), not tiles.
+  assert.equal(tiles.length, 12, "four OR tools, four Prepare and four Library root tiles");
   for (const tile of tiles) {
     assert.ok(tile.title && tile.icon, "a Tile has a literal title and icon");
     // A tone held in a variable or an expression would not be seen here, so it is refused: the tone is a literal.
@@ -205,7 +208,7 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
     if (tile.icon === "crisis") assert.equal(tile.tone, "rose", `${tile.title}: the danger role`);
     else assert.equal(tile.tone, "slate", `${tile.title}: no category colour`);
   }
-  assert.deepEqual(tiles.filter((x) => x.tone !== "slate").map((x) => x.title), ["Crisis protocols"]);
+  assert.deepEqual(tiles.filter((x) => x.tone !== "slate").map((x) => x.title), ["Crisis", "Crisis protocols"]);
   // With no colour to separate them, no two tiles in one grid share a glyph.
   for (const grid of grids)
     assert.equal(new Set(grid.map((x) => x.icon)).size, grid.length, `own icon per tile: ${grid.map((x) => x.icon).join(", ")}`);
@@ -871,6 +874,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "components/ui/Check.tsx": 2,
     // Control: the focused field's ring.
     "components/ui/Field.tsx": 1,
+    // Control (U4.4 fix, native feel): Library's focused search field's ring, as Field's (the web's square outline
+    // removed).
+    "features/Discovery.tsx": 1,
     // Controls: the "Type a value" / "Use slider" link and the slider's thumb.
     "components/ui/AdaptiveSlider.tsx": 2,
     // Control: the toast's action (Undo).

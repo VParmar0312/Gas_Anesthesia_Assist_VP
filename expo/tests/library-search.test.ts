@@ -1,0 +1,448 @@
+/**
+ * U4.4 (S-088): Library root and search, results first. While the field has text the results sit directly under it
+ * (the type chips and tiles hide); the field has a clear button and a Search key that opens the top row; Today's
+ * search bar opens Library with the cursor in the field; a nerve-block facet sits with the type chips.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { catalog } from "../content/catalog";
+import { pageType } from "../content/sectionState";
+import {
+  CASES_SHOWN,
+  facetSearch,
+  inFacet,
+  LIBRARY_KINDS,
+  resultLayout,
+  resultLines,
+  rowSummary,
+  stackedRow,
+  SUMMARY_LINES,
+  TITLE_LINES,
+  topRow,
+} from "../services/librarySearch";
+import { AX1 } from "../constants/theme";
+import { searchEntries } from "../services/search";
+import { fileText, source } from "./helpers/source";
+
+const discovery = fileText("features/Discovery.tsx");
+// What renders between the search field and the reference rows, one top-level child per line (6-space indent).
+const between = () => {
+  const from = discovery.indexOf("<LibrarySearchField");
+  const field = discovery.slice(from, discovery.indexOf("/>", from) + 2);
+  const start = from + field.length;
+  return discovery.slice(start, discovery.indexOf(RESULTS, start));
+};
+// The first results block: the best reference (or, with no case match, every reference on the page).
+const RESULTS = "{results.top.length > 0 && (";
+
+test("U4.4: while the field has text, nothing but the facet note and the resident's cases sits above the results", () => {
+  const children = between()
+    .split("\n")
+    .filter((line) => /^ {6}\S/.test(line))
+    .map((line) => line.trim())
+    // Closing lines of a child, and JSX comments.
+    .filter((line) => !/^(\)\}|\) : null\}|\}|\/>|<\/>|\{\/\*|\*\/\})/.test(line));
+  const allowed = [
+    /^\{(!locked && )?!query && /,
+    /^\{!!query && kind !== "all" && \($/,
+  ];
+  for (const child of children)
+    assert.ok(allowed.some((re) => re.test(child)), `shown above the results while typing: ${child}`);
+  // U4.4 fix (hierarchy): the best reference, then "Your cases", then the other references.
+  const top = discovery.indexOf(RESULTS);
+  const cases = discovery.indexOf("<Heading>Your cases</Heading>");
+  const more = discovery.indexOf("<Heading>More references</Heading>");
+  assert.ok(top > 0 && top < cases && cases < more, "best reference, the resident's cases, then the rest");
+});
+
+test("U4.4: the type chips and the drug-class row show only with an empty field", () => {
+  assert.match(discovery, /\{!query && !root && \(\s*<Choice\s+label="Browse by type"\s+display=\{sentence\}/);
+  assert.match(discovery, /\{!query && kind === "drug" && \(\s*<>\s*<Txt bold size=\{15\}>\s*Drug class/);
+  assert.equal(discovery.match(/<Choice\b/g)?.length, 1);
+});
+
+test("U4.4: the reference count moves below the results while the field has text", () => {
+  const rows = discovery.indexOf(RESULTS);
+  assert.ok(rows > 0 && discovery.indexOf("{!query && count}") < rows, "empty field: count above the list");
+  assert.ok(discovery.indexOf("{!!query && count}") > rows, "with text: count after the results");
+  assert.equal(discovery.match(/<Badge label="OFFLINE COLLECTION" \/>/g)?.length, 1, "drawn once, placed twice");
+});
+
+// U4.4 fix 6: Library's own field (features/Discovery.tsx), so the kit's SearchField, which U4.7 edits, is left alone.
+const libraryField = () => discovery.slice(discovery.indexOf("function LibrarySearchField("));
+
+test("U4.4: the field has a Search key and a clear button shown only while there is text", () => {
+  const field = libraryField();
+  assert.ok(field.length > 0, "LibrarySearchField exists");
+  assert.match(field, /accessibilityLabel="Search names, aliases or topics"/, "journeys type into this name");
+  assert.match(field, /returnKeyType="search"/);
+  assert.match(field, /onSubmitEditing=\{onSubmit\}/);
+  assert.match(
+    field,
+    /\{value \? \(\s*<Pressable\s+accessibilityRole="button"\s+accessibilityLabel="Clear search"[\s\S]*?onChange\(""\);\s+inputRef\.current\?\.focus\(\);[\s\S]*?width: 44,\s+height: 44,/,
+  );
+  assert.match(field, /<Icon name="close" \/>/);
+  assert.match(field, /<TextInput\s+ref=\{inputRef\}/, "the ref the screen focuses");
+  // The kit's SearchField is unchanged by U4.4: no Search key, clear button or ref there.
+  const kit = fileText("components/ui/clinical.tsx");
+  const shared = kit.slice(kit.indexOf("export function SearchField"), kit.indexOf("export { EmptyState }"));
+  assert.doesNotMatch(shared, /onSubmitEditing|Clear search|inputRef/);
+});
+
+test("U4.4 fix 4: the Search key opens the top row the list shows (the best reference, else the first of the resident's cases), from the typed text", () => {
+  const open = discovery.slice(discovery.indexOf("const openTopRow = () => {"), discovery.indexOf("const root ="));
+  assert.ok(open.length > 0, "openTopRow exists");
+  assert.match(
+    open,
+    /const top = topRow\(\s*searchCases\(caseRows, query, \(h\) => h\),\s*facetSearch\(catalog, query, kind, category, notesById\),\s*\);/,
+    "the same two lists the results draw, recomputed from the typed text",
+  );
+  assert.doesNotMatch(open, /deferredQuery/);
+  // With no reference, a case row opens its page; one with no page (it only unfolds) leaves the list. No recent search
+  // for a case.
+  assert.match(open, /if \(top\?\.case\) \{\s*if \(top\.case\.open\) router\.push\(top\.case\.open\);\s*return;\s*\}/);
+  assert.match(open, /if \(!top\?\.entry\) return;/, "no result: the list stays");
+  assert.match(open, /recordSearch\(query\)[\s\S]*recordRecent\(top\.entry\.id\)[\s\S]*router\.push\(entryRoute\(top\.entry\)\)/);
+  assert.match(discovery, /<LibrarySearchField\s+value=\{query\}\s+onChange=\{setQuery\}\s+onSubmit=\{openTopRow\}\s+inputRef=\{inputRef\}/);
+  // The case rows the Search key reads are the ones the list draws: the list searches the same caseRows.
+  assert.match(discovery, /const caseHits = useMemo\(\(\) => searchCases\(caseRows, deferredQuery, \(h\) => h\), \[caseRows, deferredQuery\]\);/);
+  // topRow (U4.4 fix, hierarchy): the best reference wins, as it leads the list; then the first case; then nothing.
+  const [a, b] = catalog;
+  assert.deepEqual(topRow(["case-1", "case-2"], [a, b]), { entry: a });
+  assert.deepEqual(topRow(["case-1", "case-2"], []), { case: "case-1" });
+  assert.deepEqual(topRow([], [a, b]), { entry: a });
+  assert.equal(topRow([], []), undefined);
+});
+
+test("U4.4: Today's search bar opens Library with the cursor in the field", () => {
+  const today = source("today");
+  const bar = today.slice(today.indexOf("function SearchBar()"), today.indexOf("export default function Home"));
+  assert.match(bar, /router\.push\(\{ pathname: "\/\(tabs\)\/library", params: \{ focus: "1" \} \}\)/);
+  assert.match(
+    discovery,
+    /if \(focus !== "1"\) return;\s+inputRef\.current\?\.focus\(\);\s+router\.setParams\(\{ focus: undefined \}\);/,
+    "focused, and the param cleared so a later visit does not raise the keyboard",
+  );
+});
+
+test("U4.4: with an empty field, the four tiles (Crisis among them) come first, then favourites and recents as grouped flat rows", () => {
+  const fav = discovery.indexOf("<Heading>Favorites</Heading>\n                <RowList");
+  const recent = discovery.indexOf("<Heading>Recently opened</Heading>");
+  const grid = discovery.indexOf('title="Case setups"');
+  const choice = discovery.indexOf('label="Browse by type"');
+  // D-74: /library has no header Crisis because its first screen holds the way to the protocols, so the tile row sits
+  // right under the field and the recent searches, above lists whose length the resident controls.
+  const searches = discovery.indexOf("RECENT SEARCHES · NO PATIENT DETAILS");
+  assert.ok(
+    searches > 0 && searches < grid && grid < fav && fav < recent && recent < choice,
+    "recent searches, tiles, favourites, recents, then the chips",
+  );
+  const block = discovery.slice(discovery.lastIndexOf("{!query && root && (", grid), fav);
+  assert.match(block, /^\{!query && root && \(\s*<>\s*\{\/\*[\s\S]*?\*\/\}\s*<Grid>/, "the grid is the block's first child");
+  assert.match(discovery, /<RowGroup>\s*\{entries\.map\(\(e\) => \(\s*<EntryRow entry=\{e\} key=\{`\$\{keyPrefix\}-\$\{e\.id\}`\} flat lines=\{TITLE_LINES\} \/>/);
+  const root = discovery.slice(grid, discovery.indexOf("</Grid>", grid));
+  for (const [title, press] of [
+    ["Case setups", 'setKind("procedure")'],
+    ["Nerve blocks", 'setKind("block")'],
+    ["Calculators", 'setKind("tool")'],
+    ["Crisis", 'router.push("/(tabs)/or/crisis")'],
+  ])
+    assert.match(root.slice(root.indexOf(`title="${title}"`)), new RegExp(`onPress=\\{\\(\\) => ${press.replace(/[()/[\]]/g, "\\$&")}\\}`), title);
+});
+
+test("U4.4 fix 4 (states): an empty Favorites or Recently opened list shows nothing on the Library root", () => {
+  // The empty Favorites heading and its hint took about 80 px of the first screen and offered nothing to tap.
+  assert.equal(discovery.match(/<Heading>Favorites<\/Heading>/g)?.length, 1, "one Favorites heading");
+  assert.match(discovery, /\{favorites\.length \? \(\s*<>\s*<Heading>Favorites<\/Heading>\s*<RowList entries=\{favorites\}/);
+  assert.match(discovery, /\{recents\.length \? \(\s*<>\s*<Heading>Recently opened<\/Heading>\s*<RowList entries=\{recents\}/);
+  assert.doesNotMatch(discovery, /Save useful references/);
+  assert.doesNotMatch(discovery, /!favorites\.length/, "nothing is drawn for an empty list");
+});
+
+test("U4.4: a nerve-block facet keeps exactly the block pages and leaves the ranking to the search engine", () => {
+  assert.ok(LIBRARY_KINDS.includes("block"));
+  assert.match(discovery, /options=\{LIBRARY_KINDS\}/);
+  const blocks = catalog.filter((e) => pageType(e) === "block");
+  assert.ok(blocks.length > 20, `${blocks.length} block pages`);
+  assert.deepEqual(
+    facetSearch(catalog, "", "block").map((e) => e.id).sort(),
+    blocks.map((e) => e.id).sort(),
+  );
+  // Same order as the engine's own results, filtered: no ranking of its own.
+  for (const q of ["interscalene", "femoral", "volume"])
+    assert.deepEqual(
+      facetSearch(catalog, q, "block").map((e) => e.id),
+      searchEntries(catalog, q, "all").filter((e) => pageType(e) === "block").map((e) => e.id),
+      q,
+    );
+  assert.equal(facetSearch(catalog, "interscalene", "block")[0]?.id, "block-interscalene");
+  // The other facets are unchanged: a kind, and for drugs a class.
+  assert.deepEqual(facetSearch(catalog, "pro", "drug"), searchEntries(catalog, "pro", "drug"));
+  const opioid = catalog.find((e) => e.kind === "drug" && e.summary === "Opioid")!;
+  assert.equal(inFacet(opioid, "drug", "Opioid"), true);
+  assert.equal(inFacet(opioid, "drug", "Vasopressor"), false);
+  assert.equal(inFacet(opioid, "block"), false);
+});
+
+test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorites, not a box per row", () => {
+  const start = discovery.indexOf(RESULTS);
+  assert.ok(start > 0, "results block");
+  const end = discovery.indexOf("{entries.length > shown && (", start);
+  const block = discovery.slice(start, end);
+  // Three groups: the best reference; "Your cases" with its Show all row; the other references.
+  assert.match(block, /^\{results\.top\.length > 0 && \(\s*<RowGroup>\s*\{results\.top\.map\(\(e\) => \(\s*<ResultRow key=\{e\.id\} entry=\{e\} query=\{query\} \/>/);
+  assert.match(block, /\{results\.cases\.length > 0 && \(\s*<>\s*<Heading>Your cases<\/Heading>\s*<RowGroup>\s*\{results\.cases\.map\(\(h\) => \(\s*<CaseHit/);
+  assert.match(block, /\{results\.hiddenCases > 0 && \(\s*<ShowAllRow\s+title=\{`Show all \$\{caseHits\.length\} cases`\}/);
+  assert.match(block, /\{results\.more\.length > 0 && \(\s*<>\s*<Heading>More references<\/Heading>\s*<RowGroup>\s*\{results\.more\.map\(\(e\) => \(\s*<ResultRow key=\{e\.id\} entry=\{e\} query=\{query\} \/>/);
+  assert.doesNotMatch(block, /\bsubtle\b/, "no filled button inside the lists");
+  assert.equal(block.match(/<RowGroup>/g)?.length, 3);
+  // A result row is a flat EntryRow, its title cut to three lines, that keeps the typed text as a recent search.
+  const row = discovery.slice(discovery.indexOf("function ResultRow("), discovery.indexOf("function ShowAllRow("));
+  assert.match(row, /<EntryRow\s+entry=\{entry\}\s+flat\s+lines=\{TITLE_LINES\}\s+onOpen=\{\(\) => \{\s*if \(!locked\) void recordSearch\(query\)/);
+  // RowGroup: one surface, a fill and no border, PanelRows drawing the hairlines.
+  const rowGroup = discovery.slice(discovery.indexOf("function RowGroup("), discovery.indexOf("function RowList("));
+  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*<PanelRows>\{children\}<\/PanelRows>/);
+  // U4.4 fix 4 (large text): from AX1 a plain list, so the group's inset never breaks a word that fits the screen.
+  assert.match(rowGroup, /const plain = stackedRow\(fontScale\);/);
+  assert.doesNotMatch(rowGroup, /borderWidth|borderColor/);
+  // A case row and the Show all row are flat too: no border, no stripe, no fill of their own; 44 pt at least.
+  const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
+  assert.doesNotMatch(hit, /borderWidth|borderLeftWidth|borderRadius|backgroundColor/);
+  assert.match(hit, /paddingVertical: 12,\s+minHeight: 64,\s+opacity: pressed \? 0\.75 : 1,/);
+  const all = discovery.slice(discovery.indexOf("function ShowAllRow("), discovery.indexOf("function ShortcutRow("));
+  assert.doesNotMatch(all, /borderWidth|borderRadius|backgroundColor|t\.accent/);
+  assert.match(all, /accessibilityRole="button"[\s\S]*minHeight: 44,[\s\S]*<Txt size=\{17\}>\{title\}<\/Txt>/, "named by its visible text");
+});
+
+test("U4.4 fix (hierarchy): the best reference leads, then at most two of the resident's cases, then the rest", () => {
+  const refs = facetSearch(catalog, "cesarean", "all");
+  assert.ok(refs.length >= 2, `${refs.length} references for cesarean`);
+  assert.match(refs[0].title, /^Cesarean section .*: case setup$/, "the best match is the cesarean case setup");
+  const cases = Array.from({ length: 11 }, (_, i) => `case-${i + 1}`);
+  const folded = resultLayout(refs, cases, 40);
+  assert.deepEqual(folded.top, [refs[0]], "the best reference alone above the cases");
+  assert.equal(CASES_SHOWN, 2);
+  assert.deepEqual(folded.cases, ["case-1", "case-2"]);
+  assert.equal(folded.hiddenCases, 9, "Show all 11 cases");
+  assert.deepEqual(folded.more, refs.slice(1, 40));
+  assert.ok(folded.more.length >= 1);
+  const open = resultLayout(refs, cases, 40, true);
+  assert.deepEqual(open.cases, cases);
+  assert.equal(open.hiddenCases, 0);
+  // No case match: the page's references are one list, as before.
+  const plain = resultLayout(refs, [], 40);
+  assert.deepEqual(plain.top, refs.slice(0, 40));
+  assert.deepEqual(plain.more, []);
+  // No reference: the cases alone.
+  assert.deepEqual(resultLayout([], cases.slice(0, 1), 40), { top: [], cases: ["case-1"], hiddenCases: 0, more: [] });
+  // The per-row YOUR CASE overline is gone: the group's label names the rows.
+  assert.doesNotMatch(discovery, /YOUR CASE/);
+  assert.equal(discovery.match(/<Heading>Your cases<\/Heading>/g)?.length, 1);
+});
+
+test("U4.4 fix 4 (hierarchy): a Library list row's title takes three lines at most below AX1, icon at the top", () => {
+  // A long setup (pediatric radiation therapy: a 97-character title) took a whole SE screen in one row. The page keeps
+  // the whole title.
+  const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
+  assert.match(row, /alignItems: lines \? "flex-start" : "center",/, "top-aligned when cut; other screens unchanged");
+  assert.match(row, /<Txt size=\{17\} bold numberOfLines=\{lines && resultLines\(fontScale, false, lines\)\}>\s*\{entry\.title\}/);
+  assert.equal(TITLE_LINES, 3);
+  assert.ok(TITLE_LINES > SUMMARY_LINES, "a case row's title may run longer than its detail");
+  const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
+  assert.match(hit, /alignItems: "flex-start",/);
+  // Only Library's lists cut a title: the EntryRows on OR, Crisis, a library page and the catalogue pass no lines.
+  for (const file of ["app/(tabs)/or/index.tsx", "app/(tabs)/or/crisis/index.tsx", "app/library/[id].tsx", "app/catalogue.tsx"])
+    assert.doesNotMatch(fileText(file), /<EntryRow[^>]*\blines=/, file);
+  assert.match(fileText("components/ui/Txt.tsx"), /<Text\s+numberOfLines=\{numberOfLines\}/);
+});
+
+test("U4.4 (lead decision, session 4): every row's summary is its catalog summary, whole, at every text size", () => {
+  // Five passes at a shortened summary each dropped a condition or a caution somewhere; the row shows the summary as
+  // it did before U4.4. Run over the whole catalog: the text the row draws is the entry's summary, character for
+  // character.
+  assert.ok(catalog.length > 600, `${catalog.length} entries`);
+  for (const e of catalog) assert.equal(rowSummary(e), e.summary, e.id);
+  const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
+  // The row draws that text in one Txt with no line limit (no clamp at any text size), and nothing else of the summary.
+  assert.match(row, /<Txt size=\{13\} muted>\s*\{rowSummary\(entry\)\}\s*<\/Txt>/);
+  assert.equal(row.match(/entry\.summary/g)?.length, 1, "the summary is read once, for the drug's class icon");
+  assert.match(row, /categoryIcon\(entry\.summary, "pill"\)/);
+  assert.doesNotMatch(discovery + fileText("services/librarySearch.ts"), /summaryPreview|previewChars|…`/, "no preview or cut left");
+});
+
+test("U4.4 fix (large text): result titles, and a case row's title and detail, wrap at AX1 and up and on an opened case row", () => {
+  // At the accessibility text sizes a few lines of a 17 pt title hold a few words, so long catalog titles that share
+  // their opening words ("Anesthesia for …") read the same; an opened YOUR CASE row kept its detail cut.
+  assert.equal(resultLines(1), TITLE_LINES, "default size");
+  assert.equal(resultLines(1.353), TITLE_LINES, "xxxLarge, the largest non-accessibility size");
+  assert.equal(resultLines(AX1 - 0.001), TITLE_LINES);
+  assert.equal(resultLines(1, false, SUMMARY_LINES), SUMMARY_LINES);
+  for (const scale of [AX1, 2.143, 2.643, 3.571]) {
+    assert.equal(resultLines(scale), undefined, `no cut at ${scale}`);
+    assert.equal(resultLines(scale, false, SUMMARY_LINES), undefined, `no cut at ${scale}`);
+  }
+  assert.equal(resultLines(1, true), undefined, "an opened case row");
+  const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
+  assert.doesNotMatch(row, /numberOfLines=\{lines\}/, "the title's cut is not fixed at every size");
+  const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
+  assert.match(hit, /const \{ fontScale \} = useWindowDimensions\(\);/);
+  assert.match(hit, /const titleLines = resultLines\(fontScale, expanded\);/);
+  assert.match(hit, /const detailLines = resultLines\(fontScale, expanded, SUMMARY_LINES\);/);
+  assert.match(hit, /<Txt size=\{17\} bold numberOfLines=\{titleLines\}>\s*\{title\}/);
+  assert.match(hit, /<Txt size=\{13\} muted numberOfLines=\{detailLines\}>\s*\{detail\}/);
+  assert.doesNotMatch(hit, /numberOfLines=\{(TITLE|SUMMARY)_LINES\}/);
+});
+
+test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inline and no chevron, and the tile grids are one column", () => {
+  // At 3.571 the rows kept a 46 pt icon column and the chevron, and "Propofol" broke as "Propof / ol".
+  assert.equal(stackedRow(1), false);
+  assert.equal(stackedRow(AX1 - 0.001), false);
+  for (const scale of [AX1, 2.143, 3.571]) assert.equal(stackedRow(scale), true, `stacked at ${scale}`);
+  const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
+  // Only Library's lists (they pass lines) stack; EntryRows elsewhere keep their layout.
+  assert.match(row, /const stacked = !!lines && stackedRow\(fontScale\);/);
+  assert.match(row, /\{stacked \? null : <IconBox icon=\{icon\} tone=\{tone\} \/>\}/);
+  // U4.5 (S-089) hides the kind line on the crisis list (hideKind); the small icon stays.
+  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt size=\{12\} muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
+  assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<ChevronRight/);
+  const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
+  assert.match(hit, /const stacked = stackedRow\(fontScale\);/);
+  assert.match(hit, /\{stacked \? null : <IconBox icon="notebook" tone=\{tone\} \/>\}/);
+  assert.match(hit, /\{stacked \? <IconBox icon="notebook" tone=\{tone\} small \/> : null\}/);
+  assert.match(hit, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<ChevronRight/);
+  // The tile grids go to one column above 1.4 (Grid), so a tile's title has the screen's width before AX1.
+  const kit = fileText("components/ui/clinical.tsx");
+  const grid = kit.slice(kit.indexOf("export function Grid("), kit.indexOf("export function Progress("));
+  assert.match(kit, /export function gridStacked\(fontScale: number\): boolean \{\s*return fontScale > 1\.4;/);
+  assert.match(grid, /flexDirection: gridStacked\(fontScale\) \? "column" : "row",/);
+  assert.ok(1.4 < AX1);
+  // In one column a fixed basis would be the tile's height and the larger text ran out of it ("Case" with "setups"
+  // and "By procedure" spilling over the next tile at 3.571); there the tile is as tall as its content.
+  const tile = kit.slice(kit.indexOf("export function Tile("), kit.indexOf("export function gridStacked("));
+  assert.match(tile, /flexBasis: gridStacked\(fontScale\) \? "auto" : 145,/);
+});
+
+test("U4.4 fix (native feel): the search field shows focus on its rounded border, not the browser's square outline", () => {
+  const field = libraryField();
+  assert.match(discovery, /const NO_WEB_OUTLINE = \{ outlineStyle: "none" \} as unknown as TextStyle;/);
+  assert.match(field, /Platform\.OS === "web" && NO_WEB_OUTLINE,/, "the inner input's outline is removed on the web only");
+  assert.match(field, /onFocus=\{\(\) => setFocused\(true\)\}\s+onBlur=\{\(\) => setFocused\(false\)\}/);
+  assert.match(field, /borderWidth: focused \? 2 : 1,\s+borderColor: focused \? t\.accent : t\.line,\s+borderRadius: 12,/, "the visible focus indicator");
+  // The wider border takes its pixel from the padding and the input's height, so nothing moves on focus.
+  assert.match(field, /paddingHorizontal: focused \? 15 : 16,/);
+  assert.match(field, /minHeight: focused \? 54 : 56,/);
+});
+
+test("U4.4 fix: the no-results hint names nothing that is hidden while typing", () => {
+  assert.match(discovery, /title="No matching references"\s+detail="Try a generic name or an abbreviation\."/);
+  assert.doesNotMatch(discovery, /different content type/, "the type chips hide while the field has text");
+});
+
+test("U4.4 fix 2: the Library root offers one way to each place; the chips appear once a facet is chosen", () => {
+  // The tiles (Case setups, Nerve blocks, Calculators, Crisis) are the root's way in, so the chips that duplicate
+  // them hide while the facet is "all"; Tools and Plan start on a facet and keep their chips.
+  assert.doesNotMatch(discovery, /\{!query && \(\s*<Choice/);
+  assert.match(discovery, /\{!query && !root && \(\s*<Choice\s+label="Browse by type"/);
+  // Choosing "all" from the chips must bring the root back, so "all" stays an option.
+  assert.ok(LIBRARY_KINDS.includes("all"));
+});
+
+test("U4.4 fix 2: the Library footer carries no review-status sentence (D-51)", () => {
+  assert.match(discovery, /Content is bundled for offline access\. External sources require a\s+connection\.\s*<\/Txt>/);
+  assert.doesNotMatch(discovery, /Review states/);
+});
+
+test("U4.4 fix 6 (rule 2): the other five Library shortcuts are one grouped list under More in Library, after the resident's own lists", () => {
+  const grid = discovery.indexOf('title="Case setups"');
+  const recent = discovery.indexOf("<Heading>Recently opened</Heading>");
+  const more = discovery.indexOf("<Heading>More in Library</Heading>");
+  assert.ok(grid > 0 && grid < recent && recent < more, "the four tiles, the resident's lists, then the shortcuts");
+  // U4.4 fix 4: the reference count (what the collection holds, offline) sits between the resident's lists and the
+  // shortcuts; on a clean phone the first screen ends on the four ways in, the count and the More heading.
+  const count = discovery.indexOf("{!query && count}");
+  assert.ok(recent < count && count < more, "the count comes before More in Library");
+  const block = discovery.slice(more, discovery.indexOf("</RowGroup>", more));
+  // One surface (RowGroup: a fill, the hairlines from PanelRows), as Favorites and Recently opened; no tile in it.
+  assert.match(block, /^<Heading>More in Library<\/Heading>\s*<RowGroup>/);
+  assert.doesNotMatch(block, /<Tile\b|<Grid>/);
+  const titles = [...block.matchAll(/<ShortcutRow\s+title="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(titles, ["Pharmacology", "Labs & ABG", "Anticoagulation", "Cheat sheets", "Airway"]);
+  assert.match(block, /title="Pharmacology"[\s\S]*?onPress=\{\(\) => setKind\("drug"\)\}/, "the drug facet stays one tap from the root");
+  // A row: icon, title, one line of detail below AX1, chevron; 44 pt at least, named by its visible text (no label).
+  const row = discovery.slice(discovery.indexOf("function ShortcutRow("), discovery.indexOf("type SearchInput"));
+  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
+  assert.doesNotMatch(row, /accessibilityLabel|borderWidth|backgroundColor/);
+  assert.match(row, /<IconBox icon=\{icon\} tone="slate" \/>/);
+  assert.match(row, /<Txt size=\{17\} bold>\s*\{title\}\s*<\/Txt>\s*<Txt size=\{13\} muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
+  assert.match(row, /\{stacked \? null : <ChevronRight size=\{18\} color=\{t\.tones\.slate\.ink\} \/>\}/);
+});
+
+test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border and as tall as their content; other grids keep theirs", () => {
+  const kit = fileText("components/ui/clinical.tsx");
+  const tile = kit.slice(kit.indexOf("export function Tile("), kit.indexOf("export function Grid("));
+  assert.match(tile, /plain = false,/, "opt-in");
+  assert.match(tile, /borderWidth: plain \? 0 : 1,/);
+  assert.match(tile, /minHeight: plain \? 44 : 153,/, "44 pt target, no fixed tile height");
+  // Every Tile on the root (the four ways in; the five shortcuts are list rows, U4.4 fix 6) is plain; Tools and Prepare
+  // are unchanged.
+  const root = (marker: string) => {
+    const at = discovery.indexOf(marker);
+    return discovery.slice(discovery.lastIndexOf("<Grid>", at), discovery.indexOf("</Grid>", at));
+  };
+  for (const grid of [root('title="Case setups"')]) {
+    const tiles = grid.split("<Tile").slice(1);
+    assert.ok(tiles.length >= 4);
+    for (const t of tiles) assert.match(t, /\n\s+plain\n/, t.slice(0, 40));
+  }
+  for (const other of ['title="Clinical calculators"', 'title="Room setup"'])
+    assert.doesNotMatch(root(other), /\bplain\b/, other);
+  // Crisis is told apart by its rose icon box and chevron (the tone), not by a border.
+  assert.match(root('title="Crisis"'), /title="Crisis"\s+subtitle="Step-by-step protocols"\s+tone="rose"\s+icon="crisis"\s+plain/);
+});
+
+test("U4.4 fix 4: the facet note widens the search to every type, on Library and on Tools alike", () => {
+  // Tools starts on the tool facet; its note used to send the search back to that same facet.
+  const note = discovery.slice(discovery.indexOf("{!!query && kind"), discovery.indexOf("{!locked && !query && searches.length"));
+  assert.match(note, /^\{!!query && kind !== "all" && \(/);
+  assert.match(note, /title="Search all types"\s+plain\s+onPress=\{\(\) => \{\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
+  assert.doesNotMatch(note, /initialKind/);
+});
+
+test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, the Log tab's, not a case setup's clipboard", () => {
+  const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
+  assert.match(hit, /<IconBox icon="notebook" tone=\{tone\} \/>/);
+  assert.match(hit, /tone = "slate" as const/);
+  assert.match(fileText("components/ui/clinical.tsx"), /notebook: NotebookPen,/);
+  assert.match(fileText("app/(tabs)/_layout.tsx"), /<NotebookPen color=\{color\} size=\{size\} \/>/, "the Log tab's glyph");
+});
+
+test("U4.4 fix 4: the Library root has no subtitle; the search field is the first thing under the title", () => {
+  assert.doesNotMatch(discovery, /Clinical context, a little easier to find\./);
+  assert.match(discovery, /: \/\/ U4\.4 \(S-088\): the Library root opens on its search field, with no line above it\.\s+undefined/);
+});
+
+test("U4.4 fix 3: the root's blocks belong to the Library tab only; Tools and Plan keep their chips after tapping All", () => {
+  // Tools (initialKind "tool") and Plan ("procedure") embed this page; their "All" chip sets kind "all". That must not
+  // hide their chips or draw the Library's rose Crisis tile beside Tools' own Crisis protocols tile.
+  assert.match(discovery, /const root = initialKind === "all" && kind === "all";/);
+  assert.doesNotMatch(discovery, /\{!query && kind (===|!==) "all"/, "no root-only block gated on the facet alone");
+  for (const marker of ['title="Case setups"', "<Heading>More in Library</Heading>"]) {
+    const at = discovery.indexOf(marker);
+    assert.ok(at > 0, marker);
+    const gate = discovery.lastIndexOf("{!query && ", at);
+    assert.match(discovery.slice(gate, gate + 30), /^\{!query && root\b/, `${marker} is gated on root`);
+  }
+});
+
+test("U4.4 fix 6 (copy): with no results the button names what it clears, and no '0 references' line shows", () => {
+  const empty = discovery.slice(discovery.indexOf("{!entries.length && ("), discovery.indexOf("{!!query && count}"));
+  assert.match(
+    empty,
+    /title=\{kind === initialKind && category === "All classes" \? "Clear search" : "Clear search and filters"\}/,
+    "'Clear search' with no facet or class set; 'and filters' only when one is",
+  );
+  assert.match(empty, /setQuery\(""\);\s*setKind\(initialKind\);\s*setCategory\("All classes"\);/);
+  // The count row is drawn only when there is an entry; both places it shows read the same element.
+  assert.match(discovery, /const count = entries\.length \? \(\s*<View/);
+  assert.match(discovery, /<Badge label="OFFLINE COLLECTION" \/>\s*<\/View>\s*\) : null;/);
+});

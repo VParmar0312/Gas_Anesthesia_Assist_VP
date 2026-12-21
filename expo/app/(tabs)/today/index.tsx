@@ -567,7 +567,8 @@ function SearchBar() {
     <Pressable
       accessibilityRole="button"
       accessibilityHint="Search the whole library"
-      onPress={() => router.push("/(tabs)/library")}
+      // U4.4 (S-088): Library puts the cursor in its search field, so the next thing typed is the search.
+      onPress={() => router.push({ pathname: "/(tabs)/library", params: { focus: "1" } })}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
