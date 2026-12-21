@@ -542,7 +542,7 @@ node scripts/quick-lines-check.js expo/dist <blocks.json>   # D-91 (slow): Quick
 node scripts/line-audit.js expo/dist <blocks.json> <out.json> setup-lap-chole   # Y-05b batch 1 (run 146): 25 of 25 measured, 0 page errors; checklist over three lines 2 (capnothorax, CO₂ embolism; listed)
 node scripts/try-lines.js expo/dist <page> "<item start>" <candidates.txt>   # Y-05b helper: lines per candidate wording at 393 px; agrees with line-audit.js on the run 146 calibration (3, 4, 4, 4)
 node scripts/review-journeys.js expo/dist   # 19 OK at the session 3 end (17 before); exits 1 and names the step when a journey stops (S-029; --report-only keeps exit 0 for the review pack)
-python3 scripts/ledger.py summary   # at the session 3 end (21 Dec 2026): 814 / 1148 (rows up to S-188); at the pause 792 / 1124; UltraCode session 1 end: 772 / 1078
+python3 scripts/ledger.py summary   # at the session 3 end (21 Dec 2026): 811 / 1152 (rows up to S-188; corrected at the session 4 start, the line said 814 / 1148, the count before S-185 to S-188 and before S-084, S-182 and K-23a went back to in progress); at the pause 792 / 1124; UltraCode session 1 end: 772 / 1078
 python3 scripts/ledger.py check     # exit 0
 python3 -B scripts/test_testflight.py # 9 offline helper tests (was written as 8; 9 on the Mac in session 1)
 python3 scripts/pg-migration-check.py   # skipped in run 134 and on the Mac (UltraCode session 1): no PostgreSQL 16

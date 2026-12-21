@@ -151,7 +151,7 @@ Default (a).
 the last 7 days in one list with a header per day and one Log button; days after today are left out (a wrap-up is for
 cases already done; planned cases stay on Plan and OR); a case that owes nothing shows the values it will log, suggested
 ones marked Suggested, and is logged only after you tick it; an open case older than seven days is offered by
-Today's "Log earlier cases (n)". Choices: (a) as built; (b) include planned
+Today's "Log earlier cases (n)" (session 4 found that button, like "Log all of today's cases", logs suggested values without showing them: S-185, fixed before the default stands). Two more suggested fields (airway, lines, monitoring) were not shown in the wrap-up either (S-189). Choices: (a) as built; (b) include planned
 future days behind their own header. Default (a).
 
 **GAS2-S3-6: the Pro Max in the native matrix (S-166).** Where: this Mac's Simulator. Face ID on the iPhone 18 Pro Max
