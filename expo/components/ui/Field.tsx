@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { TextInput, View } from "react-native";
-import { metrics } from "../../constants/theme";
+import React, { useState, type ComponentRef, type Ref } from "react";
+import { Platform, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { lineFor, metrics } from "../../constants/theme";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -13,8 +13,13 @@ export function Field({
   multiline = false,
   autoFocus = false,
   onBlur,
+  onFocus,
   onSubmit,
   placeholder,
+  accessoryId,
+  title,
+  labelCap,
+  inputRef,
 }: {
   label: string;
   value: string;
@@ -25,23 +30,64 @@ export function Field({
   autoFocus?: boolean;
   /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
   onBlur?: () => void;
+  /** U4.6 fix: told when the field takes focus (the calculator shrinks its pinned tray at accessibility sizes). */
+  onFocus?: () => void;
   onSubmit?: () => void;
   /** U3.2 fix (S-082): an example shown in the empty box (muted), in place of a hint line under it. Never the label. */
   placeholder?: string;
+  /** U4.6 (S-090): the iOS keyboard bar (KeyboardDone) this field shows; undefined draws none. */
+  accessoryId?: string;
+  /**
+   * U4.6 fix 8 (copy): the label as drawn, when the caller words the label and its unit itself (the calculator's
+   * fieldTitle: one parenthetical). The spoken name stays "<label> in <unit>".
+   */
+  title?: string;
+  /**
+   * U4.6 fix 8 (typography): the largest text scale for the drawn label, given the field's width (pt) and the label's
+   * font size (pt), so it wraps only between words (the calculator's wordFitCap). Unset: no cap.
+   */
+  labelCap?: (width: number, fontSize: number) => number | undefined;
+  /** U4.6 fix 8 (accessibility): the input, so the calculator can keep the field being typed in on screen. */
+  inputRef?: Ref<ComponentRef<typeof TextInput>>;
 }) {
   const t = useTheme();
   const glove = useGlove();
   const [focused, setFocused] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
+  // The field's measured width; until it is laid out, the window less the screen's 20 pt sides.
+  const [width, setWidth] = useState(0);
+  const cap = labelCap?.(width || Math.max(0, windowWidth - 40), LABEL_SIZE);
   return (
-    <View style={{ gap: 8 }}>
-      <Txt bold>
-        {label}
-        {unit ? ` (${unit})` : ""}
-      </Txt>
+    <View
+      style={{ gap: 8 }}
+      onLayout={labelCap ? (e) => setWidth(e.nativeEvent.layout.width) : undefined}
+    >
+      {title !== undefined || labelCap ? (
+        <Text
+          {...(cap ? labelCapProps(cap) : null)}
+          style={{
+            color: t.text,
+            fontSize: LABEL_SIZE,
+            lineHeight: lineFor(LABEL_SIZE),
+            fontWeight: "700",
+          }}
+        >
+          {title ?? `${label}${unit ? ` (${unit})` : ""}`}
+        </Text>
+      ) : (
+        <Txt bold>
+          {label}
+          {unit ? ` (${unit})` : ""}
+        </Txt>
+      )}
       <TextInput
+        ref={inputRef}
         accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
         value={value}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
         onBlur={() => {
           setFocused(false);
           onBlur?.();
@@ -50,6 +96,7 @@ export function Field({
         returnKeyType={onSubmit ? "done" : undefined}
         onChangeText={onChange}
         keyboardType={keyboard}
+        inputAccessoryViewID={accessoryId}
         autoCapitalize="none"
         autoCorrect={false}
         autoFocus={autoFocus}
@@ -70,3 +117,12 @@ export function Field({
     </View>
   );
 }
+
+/** The label's size: Txt bold's default (16 pt, callout). */
+const LABEL_SIZE = 16;
+
+/** U4.6 fix 8: a label's Dynamic Type cap: iOS reads maxFontSizeMultiplier, the web's text-size emulation data-fscap. */
+const labelCapProps = (cap: number) =>
+  Platform.OS === "web"
+    ? ({ maxFontSizeMultiplier: cap, dataSet: { fscap: String(cap) } } as object)
+    : { maxFontSizeMultiplier: cap };

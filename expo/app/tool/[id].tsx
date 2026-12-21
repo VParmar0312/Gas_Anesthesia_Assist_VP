@@ -10,7 +10,7 @@ import { crashProbe } from "../../features/dev/crashProbe";
 export default function Tool() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("tool");
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; caseId?: string }>();
   const tool = toolDefinitions.find((t) => t.id === params.id);
   // W-06: a link from a case may carry its weight and height; only this tool's fields, in range, are taken.
   const prefill = tool ? prefillFromParams(tool, params) : {};
@@ -34,6 +34,9 @@ export default function Tool() {
         id={params.id}
         prefill={prefill}
         answered={answered}
+        // U4.6 (S-090): the result stays in view in the footer; a tool opened from a case can put it in its notes.
+        pin
+        caseId={typeof params.caseId === "string" ? params.caseId : undefined}
       />
     </Screen>
   );

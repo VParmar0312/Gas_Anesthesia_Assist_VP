@@ -709,7 +709,8 @@ test("U3.3 third fix pass (hierarchy): the room setup, Setup, tools and reading,
   assert.match(list, /if \(addingRoom\) return;/);
   assert.match(list, /\.catch\(\(\) => setNote\("Could not add the room setup\. Try again\."\)\)/);
   // D-75: the case's tools keep their own row near the top, before the checklist, never inside a fold.
-  assert.ok(page.indexOf("<CaseTools tools={view.tools} />") < page.indexOf("<Heading>{`Checklist"));
+  assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") >= 0);
+  assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") < page.indexOf("<Heading>{`Checklist"));
   assert.ok(page.indexOf("<CaseTools") < page.indexOf("<CaseSetupList"));
   // Copy: the Log area's edit row says it edits this case's answers; the footer (the Log tab) keeps its words.
   const finish = fs.readFileSync(path.join(__dirname, "..", "features", "case", "FinishCase.tsx"), "utf8");

@@ -169,10 +169,10 @@ test("S-004: against the hand-listed expectations the row does not fall below wh
 });
 
 test("S-004: the case page draws the row under the header, with All tools after the chips", () => {
-  const body = fileText(whereIs("<CaseTools tools={view.tools} />", "case")[0]);
-  assert.ok(body.indexOf("<CaseTools tools={view.tools} />") >= 0);
+  const body = fileText(whereIs("<CaseTools tools={view.tools} caseId={c.id} />", "case")[0]);
+  assert.ok(body.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") >= 0);
   assert.ok(
-    body.indexOf("<CaseTools tools={view.tools} />") <
+    body.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") <
       body.indexOf("<CasePrep"),
   );
   const row = fs.readFileSync(

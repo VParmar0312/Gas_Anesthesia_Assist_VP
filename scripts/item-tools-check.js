@@ -3,7 +3,9 @@
 // bariatric case, opens every closed section, and checks: the STOP-Bang chip sits on the STOP-Bang line (not only in
 // the tool row), opening it shows the calculator in a sheet without leaving the case (the URL does not change), Close
 // returns to the case; a cataract case shows the fire-risk chip on its oxygen line; a hypospadias case shows the
-// pediatric fluid chip with the weight the plan gave; axe and contrast on the open chip state, light and dark.
+// pediatric fluid chip with the weight the plan gave; axe and contrast on the open chip state, light and dark. U4.6:
+// the STOP-Bang result shows once every question is answered, with no Calculate, and Add result to notes adds one line to this case;
+// a drip result the notes' de-identifier would change is not offered and writes nothing (D-07).
 // Usage: node scripts/item-tools-check.js expo/dist (exits 1 on a failure). Synthetic cases only, no network.
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
@@ -72,6 +74,37 @@ async function chipsOnItem(page, line) {
     const m = await contrast(page);
     ok(`${scheme}: axe on the open sheet`, violations.length === 0, JSON.stringify(violations));
     ok(`${scheme}: contrast on the open sheet`, m.n > 0 && m.fail === 0, `${m.n} texts, min ${m.min}`);
+    // U4.6 (S-090): the result shows as the questions are answered (no Calculate), and "Add result to notes" puts one
+    // line on this case's notes and changes nothing else.
+    ok(`${scheme}: no Calculate on a live tool`, (await sheet.getByRole("button", { name: "Calculate", exact: true }).count()) === 0);
+    const STOP = ["Snoring loudly", "Tired, fatigued or sleepy in the daytime", "Observed to stop breathing or choke during sleep",
+      "High blood pressure, treated or not", "BMI over 35 kg/m²", "Age over 50", "Neck circumference over 40 cm", "Male sex"];
+    // The case states four of the answers (E-17), so the result waits for the other four.
+    ok(`${scheme}: no result before the answers`, (await sheet.getByText(/^Source: /).count()) === 0);
+    for (const [i, q] of STOP.entries()) {
+      await sheet.getByLabel(`${q}: ${i % 2 ? "No" : "Yes"}`, { exact: true }).first().click();
+    }
+    await page.waitForTimeout(300);
+    ok(`${scheme}: the result and one source line after every answer`, (await sheet.getByText(/^Source: /).count()) === 1);
+    const before = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data);
+    const toNotes = sheet.getByRole("button", { name: /^Add result to notes · / });
+    ok(`${scheme}: Add result to notes offered`, (await toNotes.count()) === 1);
+    // U4.6 fix 7 (copy): opened from the case, the page's own Add to case names what it attaches, so the two read apart.
+    ok(`${scheme}: no "Add to case" beside it; the tool's link reads "Link this tool to case"`,
+      (await sheet.getByRole("button", { name: /^Add to case · / }).count()) === 0 &&
+        (await sheet.getByRole("button", { name: /^Link this tool to case · / }).count()) === 1);
+    if (await toNotes.count()) await toNotes.first().click();
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data);
+    const caseId = new URL(url).pathname.split("/").pop();
+    const mine = after.find((x) => x.id === caseId);
+    const lines = (mine?.notes || "").split("\n").filter((l) => l.startsWith("STOP-Bang (Gas tool): "));
+    ok(`${scheme}: one STOP-Bang line on this case's notes`, lines.length === 1, lines[0]);
+    const others = (list) => JSON.stringify(list.filter((x) => x.id !== caseId));
+    const strip = (x) => ({ ...x, notes: undefined, updatedAt: undefined });
+    const was = before.find((x) => x.id === caseId);
+    ok(`${scheme}: nothing else written`, others(before) === others(after) && JSON.stringify(strip(was)) === JSON.stringify(strip(mine)) && (mine.notes || "") === [was.notes, lines[0]].filter(Boolean).join("\n"));
+    ok(`${scheme}: then reads Result in case notes`, (await sheet.getByText("Result in case notes.", { exact: true }).count()) === 1);
     await sheet.getByRole("button", { name: "Close", exact: true }).click();
     await sheet.waitFor({ state: "hidden" });
     ok(`${scheme}: Close returns to the case`, page.url() === url);
@@ -82,6 +115,18 @@ async function chipsOnItem(page, line) {
     const cm = await contrast(page);
     ok(`${scheme}: axe and contrast on the case with every section open`, caseViolations.length === 0 && cm.fail === 0, `${JSON.stringify(caseViolations)} ${cm.n} texts, min ${cm.min}`);
     if (scheme === "light") {
+      // U4.6 review (D-07): a drip result whose long decimal the notes would read as an ID number ("0.0266667") is not
+      // offered, and nothing is written to the case.
+      const held = await page.evaluate(() => localStorage.getItem("gas:cases-workspace:v1"));
+      const q = new URLSearchParams({ caseId, weight: "70", drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose" });
+      await go(`/tool/drip?${q}`);
+      await page.getByLabel(/^Dose or pump rate/).filter({ visible: true }).first().fill("7");
+      await page.waitForTimeout(400);
+      ok("drip from a case: the result shows", (await page.getByText(/0\.0266667/).filter({ visible: true }).count()) > 0);
+      ok("drip from a case: Add result to notes not offered for a line the de-identifier would change; the plain next step shows",
+        (await page.getByRole("button", { name: /^Add result to notes/ }).count()) === 0 &&
+          (await page.getByText("Not added automatically: type the result into the case notes yourself.", { exact: true }).filter({ visible: true }).count()) === 1);
+      ok("drip from a case: nothing written", (await page.evaluate(() => localStorage.getItem("gas:cases-workspace:v1"))) === held);
       await startCase(page, go, tap, "Cataract MAC\n78 yo M");
       const fire = await chipsOnItem(page, "Oxygen under the drape");
       ok("cataract: fire-risk chip on the oxygen line", !!fire && fire.some((c) => /fire risk/i.test(c)), JSON.stringify(fire));

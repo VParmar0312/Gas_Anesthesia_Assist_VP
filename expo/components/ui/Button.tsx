@@ -20,6 +20,8 @@ export function Button({
   capText = false,
   plain = false,
   focal = false,
+  wrap = false,
+  textMaxScale,
 }: {
   title: string;
   onPress: () => void;
@@ -58,6 +60,18 @@ export function Button({
    * Applies only while the button draws subtle; not with danger, plain or selected.
    */
   focal?: boolean;
+  /**
+   * U4.6 fix (accessibility): a choice chip (Choice) is never wider than its row, so its title (no line cap) wraps onto
+   * more lines and at the largest text sizes a long option ("Chloroprocaine with epinephrine") shows whole instead of
+   * running off the screen's edge. The title takes the chip's width as it is; the button itself still never shrinks
+   * (S-138), it is only capped.
+   */
+  wrap?: boolean;
+  /**
+   * U4.6 fix 7 (typography): a Dynamic Type cap for the title (maxFontSizeMultiplier on iOS, the same cap as data-fscap
+   * on the web, as BAR_CAP_MARK writes it), set by a choice whose labels must wrap only between words.
+   */
+  textMaxScale?: number;
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
@@ -82,6 +96,13 @@ export function Button({
   const textCap: Pick<TextProps, "maxFontSizeMultiplier"> = capText
     ? { maxFontSizeMultiplier: BAR_TEXT_MAX_SCALE }
     : {};
+  const wordCap =
+    textMaxScale && !bar && !capText
+      ? {
+          maxFontSizeMultiplier: textMaxScale,
+          ...(Platform.OS === "web" ? { dataSet: { fscap: String(textMaxScale) } } : null),
+        }
+      : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -105,6 +126,7 @@ export function Button({
       style={({ pressed }) => [
         s.button,
         fill && { flexGrow: 1 },
+        wrap && { maxWidth: "100%" },
         bar && { minHeight: 44, minWidth: 44, paddingVertical: 8, paddingHorizontal: 12 },
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
         // U3.3 fix (native feel): on the web the browser's own focus ring (a blue the palette does not have, drawn round
@@ -135,6 +157,7 @@ export function Button({
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         {...textCap}
         {...(bar || capText ? BAR_CAP_MARK : null)}
+        {...wordCap}
         style={{
           // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action).
           color: plain
@@ -150,7 +173,9 @@ export function Button({
               : t.onAccent,
           fontSize: glove ? typeScale.body.size : typeScale.callout.size,
           fontWeight: "600",
-          textAlign: "center",
+          // U4.6 fix 7 (typography): a chip's label of several words is left-aligned, so when it wraps its lines break
+          // between words and start at one edge. One word (an ASA class) stays centred in its 48 pt chip.
+          textAlign: wrap && /\s/.test(title) ? "left" : "center",
         }}
       >
         {title}

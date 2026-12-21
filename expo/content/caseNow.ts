@@ -51,6 +51,21 @@ export function currentCase(
   return { current: all[0], others: all.slice(1) };
 }
 
+/**
+ * U4.6 fix 9: the case a page's case actions write to. A page opened from a case (caseId) acts on that case only,
+ * even when another case is the current one; a case that is gone gives none (never a fallback to another case).
+ * Without caseId, the current case (W-17).
+ */
+export function caseForPage(
+  cases: GasCase[],
+  today: string,
+  caseId?: string,
+): GasCase | undefined {
+  return caseId
+    ? cases.find((x) => x.id === caseId)
+    : currentCase(cases, today).current;
+}
+
 /** W-17: today's cases already in the case log and not yet filed, so the tab still shows them after "log it". */
 export function loggedToday(cases: GasCase[], today: string): GasCase[] {
   return cases
@@ -189,29 +204,76 @@ export function doseOnNotes(
   return lineOnNotes(c, doseNoteLine(drug));
 }
 
-/** Appends the dose line through the same de-identifier as typed notes; once only, and never past MAX_NOTES. */
+/** The dose line through addLineToNotes: once only, never past MAX_NOTES, never changing the notes already there. */
 export function addDoseToNotes(
   c: GasCase,
   drug: { name: string; dose: string },
   now: Date,
-): { case: GasCase; added: boolean; reason?: "already" | "full" } {
-  return addLineToNotes(c, doseNoteLine(drug), now);
+  keepNames: string[] = [],
+): { case: GasCase; added: boolean; reason?: AddLineReason } {
+  return addLineToNotes(c, doseNoteLine(drug), now, keepNames);
 }
 
 export function lineOnNotes(c: GasCase, line: string): boolean {
   return (c.notes ?? "").includes(line);
 }
 
-/** One line onto the case notes, through the same de-identifier as typed notes; once only, never past MAX_NOTES. */
+/**
+ * Why a line did not go into the notes. "altered": the de-identifier would have changed the stored text (a name the
+ * resident kept that is not in keepNames, a long decimal read as an ID number, a finding across the join), so nothing
+ * was written. "missing": the named case is gone.
+ */
+export type AddLineReason = "already" | "full" | "missing" | "altered";
+
+/**
+ * One line onto the case notes, once only, never past MAX_NOTES. The joined text goes through the same de-identifier
+ * as typed notes (setCaseNotes, with keepNames as the notes field passes its staff names); it is kept only if the
+ * stored notes are exactly the old notes, a newline and the line, byte for byte. Otherwise the case is returned as it
+ * was ("altered"): adding a line never rewrites what the resident already kept (S-193).
+ */
 export function addLineToNotes(
   c: GasCase,
   line: string,
   now: Date,
-): { case: GasCase; added: boolean; reason?: "already" | "full" } {
+  keepNames: string[] = [],
+): { case: GasCase; added: boolean; reason?: AddLineReason } {
   if (lineOnNotes(c, line)) return { case: c, added: false, reason: "already" };
   const next = c.notes ? `${c.notes}\n${line}` : line;
   if (next.length > MAX_NOTES) return { case: c, added: false, reason: "full" };
-  return { case: setCaseNotes(c, next, [], now).case, added: true };
+  const stored = setCaseNotes(c, next, keepNames, now).case;
+  if (stored.notes !== next) return { case: c, added: false, reason: "altered" };
+  return { case: stored, added: true };
+}
+
+/**
+ * U4.6 review: whether the de-identifier keeps this line as it is on its own. A result with a long decimal
+ * ("0.0266667 mcg/kg/min") reads to it as an ID number; the result button is not offered for such a line.
+ */
+export const lineKeptAsIs = (line: string): boolean =>
+  deidentify(line, []).clean === line;
+
+/**
+ * U4.6 (S-090): one line onto one named case's notes (a calculator opened from that case), through addLineToNotes and
+ * its byte-for-byte rule; every other case is returned as it was. A case that is gone changes nothing ("missing").
+ */
+export function addLineToCase(
+  all: GasCase[],
+  caseId: string,
+  line: string,
+  now: Date,
+  keepNames: string[] = [],
+): { cases: GasCase[]; added: boolean; reason?: AddLineReason } {
+  let out: { added: boolean; reason?: AddLineReason } = {
+    added: false,
+    reason: "missing",
+  };
+  const cases = all.map((x) => {
+    if (x.id !== caseId) return x;
+    const r = addLineToNotes(x, line, now, keepNames);
+    out = r.reason ? { added: r.added, reason: r.reason } : { added: r.added };
+    return r.case;
+  });
+  return { cases, ...out };
 }
 
 /**

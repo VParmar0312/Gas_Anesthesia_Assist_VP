@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Button, Notice } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
-import { currentCase } from "../../content/caseNow";
+import { caseForPage, currentCase } from "../../content/caseNow";
 import {
   addChecklist,
   addLibraryRef,
@@ -22,26 +22,42 @@ import { Private } from "../AppLock";
  */
 export function AddToCase({
   entry,
+  title = "Add to case",
+  caseId,
 }: {
   entry: { id: string; title: string; kind?: string };
+  /**
+   * U4.6 fix 7 (copy): the button's words before the case's name. A calculator opened from a case says what it
+   * attaches ("Link this tool to case"), so it reads unlike the result's "Add result to notes".
+   */
+  title?: string;
+  /**
+   * U4.6 fix 9: the case the page was opened from. Given, the button names and writes to that case only (the same
+   * case as "Add result to notes"), never the case touched last; without it, the current case (W-17).
+   */
+  caseId?: string;
 }) {
   return (
     <Private fallback={null}>
-      <AddToCaseButton entry={entry} />
+      <AddToCaseButton entry={entry} title={title} caseId={caseId} />
     </Private>
   );
 }
 
 function AddToCaseButton({
   entry,
+  title,
+  caseId,
 }: {
   entry: { id: string; title: string; kind?: string };
+  title: string;
+  caseId?: string;
 }) {
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
   const today = useLocalDay();
   const [failed, setFailed] = useState(false);
-  const c = currentCase(cases, today).current;
+  const c = caseForPage(cases, today, caseId);
   if (!loaded || error || !c) return null;
   const name = c.draft.procedure ?? "your case";
   if (onCase(c, entry.id))
@@ -70,7 +86,7 @@ function AddToCaseButton({
     <>
       <Button
         subtle
-        title={`Add to case · ${name}`}
+        title={`${title} · ${name}`}
         hint="Puts this page on the case as your own item, with a link back here."
         onPress={() => void add()}
       />

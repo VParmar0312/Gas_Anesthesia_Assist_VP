@@ -45,6 +45,13 @@
  * scaling: the page is first scrolled so the bar shows the title, then Back, the Crisis chip and the title must each
  * sit inside the bar (top and bottom), the chip and Back must not overlap the title's drawn text, and the title must
  * not be cut. Exit 1 on a failure; exit 2 when the bar or its title is missing. The heading check is skipped.
+ * U4.6 fix: --bar also checks every other button in the bar (a page action such as the favourite star) against the
+ * title's drawn text.
+ * U4.6 fix (accessibility) --chips: after scaling, every visible choice chip (a button with a pressed state,
+ * components/ui/Choice.tsx) must fit its row: its text not wider than the chip, the chip not past its row's right
+ * edge, the row not wider than its box. At AX5 a chip that does not wrap ran off the screen, so "Chloroprocaine,
+ * plain" and "Chloroprocaine with epinephrine" both read "Chloroprocaine". Exit 1 on a chip that does not fit, 2 when
+ * the page has no chip. The heading check is skipped. /tool/local-max: --route /tool/local-max --chips
  */
 const http = require("http");
 const fs = require("fs");
@@ -72,10 +79,11 @@ const below = opt("below", "");
 const chart = opt("chart", "");
 const overlap = !!(below || chart);
 const bar = args.includes("--bar");
+const chips = args.includes("--chips");
 // The stack bar's title (see above): a fixed font on iOS, so cap 1.
 const BAR_TITLE = '[role="heading"][aria-level="1"]';
 // With --words all and no --text, only the page's words are checked.
-const checkHeading = !overlap && !bar && (args.includes("--text") || !allWords);
+const checkHeading = !overlap && !bar && !chips && (args.includes("--text") || !allWords);
 // expo/constants/theme.ts: AX1, the title drop at AX1 and up (roleStyle) and the titles with no cap there (roleCap).
 const none = Infinity; // no cap: iOS with no maxFontSizeMultiplier
 const AX1 = 1.786;
@@ -94,7 +102,7 @@ if (
   (overlap && !(below && chart))
 ) {
   console.error(
-    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar]',
+    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar] [--chips]',
   );
   process.exit(2);
 }
@@ -322,13 +330,41 @@ server.listen(PORT, async () => {
         };
         const cross = (a, c) => a.left < c.right - 0.01 && c.left < a.right - 0.01 && a.top < c.bottom - 0.01 && c.top < a.bottom - 0.01;
         const out = { bar: { top: b.top, bottom: b.bottom }, title: title.textContent.trim(), cut: title.scrollWidth > title.clientWidth + 1, items: [] };
-        for (const [name, el] of [["Back", back], ["Crisis", crisis], ["title", title]]) {
+        // U4.6 fix: every other button in the bar (a page action, the favourite star) is checked as Back and Crisis are.
+        const actions = [...box.querySelectorAll("[role=button]")]
+          .filter((e) => shown(e) && e !== back && e !== crisis && !e.contains(title) && !e.contains(back) && !e.contains(crisis))
+          .map((e) => [e.getAttribute("aria-label") || e.textContent.trim() || "action", e]);
+        for (const [name, el] of [["Back", back], ["Crisis", crisis], ...actions, ["title", title]]) {
           if (!el) continue;
           const x = name === "title" ? titleText : extent(el);
           out.items.push({ name, ...x, overTitle: name !== "title" && cross(x, titleText) });
         }
         return out;
       }, BAR_TITLE);
+    }
+    let chipResult = null;
+    if (chips) {
+      await page.waitForTimeout(300);
+      chipResult = await page.evaluate(() => {
+        const over = [];
+        let n = 0;
+        for (const el of document.querySelectorAll('[role="button"][aria-pressed]')) {
+          if (!el.checkVisibility()) continue;
+          n++;
+          const rowEl = el.parentElement;
+          const r = el.getBoundingClientRect();
+          const row = rowEl.getBoundingClientRect();
+          if (el.scrollWidth > el.clientWidth + 1 || r.right > row.right + 1 || row.width < rowEl.scrollWidth - 1)
+            over.push({
+              chip: el.getAttribute("aria-label") || el.textContent.trim(),
+              text: el.textContent.trim(),
+              width: Math.round(r.width),
+              right: Math.round(r.right),
+              rowRight: Math.round(row.right),
+            });
+        }
+        return { n, over };
+      });
     }
     if (shot) {
       await page.waitForTimeout(200);
@@ -383,6 +419,19 @@ server.listen(PORT, async () => {
         if (ok) console.log("OK: Back, Crisis and the title fit the bar, apart, and the title is whole");
         else code = Math.max(code, 1);
       }
+    }
+    if (chips) {
+      const c = chipResult;
+      if (!c.n) {
+        console.log("FAIL: no choice chip on the page");
+        code = Math.max(code, 2);
+      } else if (c.over.length) {
+        console.log(
+          `FAIL: ${c.over.length} of ${c.n} choice chips do not fit their row: ` +
+            c.over.map((o) => `"${o.chip}" (${o.width} px wide, right edge ${o.right} px, row ends ${o.rowRight} px)`).join("; "),
+        );
+        code = Math.max(code, 1);
+      } else console.log(`OK: all ${c.n} choice chips fit their row (text wraps inside the chip)`);
     }
     if (allWords) {
       if (result.splitWords.length) {

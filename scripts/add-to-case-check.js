@@ -2,7 +2,7 @@
 // S-054: with no open case a tool page shows no Add to case; after starting a synthetic case, Add to case puts the
 // tool on it, the button turns into "On the case", and the case page's Open chip returns to the tool. Also a drug page,
 // a dose line and the ABG worksheet's typed values into the notes, setup checklists in part, and the case page's own
-// Library search.
+// Library search. U4.6 fix 9: a tool opened from a case that is not the current one links to that case.
 // Usage: node scripts/add-to-case-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
@@ -15,6 +15,11 @@ const offlinePage = require("./offline-page");
     await go("/tool/apfel"); await page.getByText("Apfel PONV risk").first().waitFor();
     await page.waitForTimeout(800);
     out.push(["no case: no Add to case", (await btn(/^Add to case/).count()) === 0]);
+    // U4.6 (S-090): a tool opened on its own offers no Add result to notes, even once its result shows.
+    for (const f of ["Female sex", "History of PONV or motion sickness", "Nonsmoker", "Postoperative opioids expected"])
+      await page.getByLabel(`${f}: Yes`, { exact: true }).first().click();
+    await page.waitForTimeout(400);
+    out.push(["no case: result shows, no Add result to notes", (await page.getByText(/^Source: /).count()) === 1 && (await btn(/^Add result to notes/).count()) === 0 && (await btn(/^Result to case notes/).count()) === 0]);
     await go("/case/new");
     await page.getByRole("button", { name: "When: Today", exact: true }).click();
     await page.getByLabel("Note or board").fill("Lap chole");
@@ -112,6 +117,27 @@ const offlinePage = require("./offline-page");
     const pecsOn = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "library:block-pecs-serratus").length);
     out.push(["added once, still on the case page", pecsOn === 1 && new URL(page.url()).pathname === caseUrl]);
     out.push(["then reads as on the case", (await page.getByText("On the case: Pecs I/II and serratus anterior plane blocks").count()) === 1]);
+    // U4.6 fix 9: a second synthetic case started now is the current case; a tool opened from the first one
+    // (?caseId=) names and links to the first one only.
+    const firstId = caseUrl.split("/").pop();
+    await go("/case/new");
+    await page.getByRole("button", { name: "When: Today", exact: true }).click();
+    await page.getByLabel("Note or board").fill("Synthetic second case");
+    await tap("Start the case");
+    await page.waitForURL((u) => /case\/case-/.test(u.pathname) && u.pathname !== caseUrl);
+    const secondId = new URL(page.url()).pathname.split("/").pop();
+    await go(`/tool/ebv?caseId=${firstId}`); await page.waitForTimeout(1200);
+    const link = btn(/^Link this tool to case · /);
+    const linkName = (await link.count()) ? await link.first().getAttribute("aria-label") || await link.first().innerText() : "";
+    out.push(["from the first case: Link names it, not the current case", (await link.count()) === 1 && /Lap chole/i.test(linkName) && !/second/i.test(linkName)]);
+    if (await link.count()) await link.first().click();
+    await page.waitForTimeout(800);
+    const where = await page.evaluate(([a, b]) => {
+      const all = JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data;
+      const n = (id) => all.find((c) => c.id === id).checklist.filter((i) => i.source === "library:ebv").length;
+      return [n(a), n(b)];
+    }, [firstId, secondId]);
+    out.push(["the link lands on the first case, not the current one", where[0] === 1 && where[1] === 0]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();

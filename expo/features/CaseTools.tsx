@@ -28,7 +28,7 @@ export const opensInPlace = (t: Pick<CaseTool, "id" | "pathname">) =>
  * S-004: how a chip opens its tool, shared by the tool row and the chips on single to-do items (spec 05 §5 (b)), so
  * both open the same calculator in the same sheet. Render `sheet` once where the chips are.
  */
-export function useToolOpener(): {
+export function useToolOpener(caseId?: string): {
   open: (t: CaseTool) => void;
   sheet: React.ReactNode;
 } {
@@ -45,7 +45,7 @@ export function useToolOpener(): {
     else if (toolDefinitions.some((d) => d.id === t.id) || !entry)
       router.push({
         pathname: "/tool/[id]",
-        params: { id: t.id, ...t.params },
+        params: { id: t.id, ...t.params, ...(caseId ? { caseId } : {}) },
       });
     else router.push(entryRoute(entry));
   };
@@ -62,6 +62,7 @@ export function useToolOpener(): {
           id={def.id}
           prefill={prefillFromParams(def, inPlace.params)}
           answered={choicesFromParams(def, inPlace.params)}
+          caseId={caseId}
         />
       </CaseEditorSheet>
     ) : null;
@@ -109,9 +110,16 @@ function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }
   );
 }
 
-export function CaseTools({ tools }: { tools: CaseView["tools"] }) {
+export function CaseTools({
+  tools,
+  caseId,
+}: {
+  tools: CaseView["tools"];
+  /** U4.6 (S-090): the case the tools open from, so a result can go into its notes. */
+  caseId?: string;
+}) {
   const router = useRouter();
-  const { open, sheet } = useToolOpener();
+  const { open, sheet } = useToolOpener(caseId);
   const { row, more } = tools;
   if (!row.length) return null;
   return (

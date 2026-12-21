@@ -144,7 +144,7 @@ export function CaseSections({
 }) {
   const large = place === "or";
   const router = useRouter();
-  const { open: openTool, sheet: toolSheet } = useToolOpener();
+  const { open: openTool, sheet: toolSheet } = useToolOpener(c.id);
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
   // S-004: the depth filters what is drawn; the case keeps every item and the heading counts all of them (D-12).

@@ -1,7 +1,9 @@
-import React, { type ReactNode } from "react";
-import { View } from "react-native";
+import React, { useState, type ReactNode } from "react";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
+import { lineFor, typeScale } from "../../constants/theme";
 import { Button } from "./Button";
 import { s } from "./styles";
+import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 /** Y-08: "system" shows as "System"; for stored option values that are lower-case words, never for units. */
 export const sentence = (text: string) =>
@@ -15,6 +17,8 @@ export function Choice({
   display = (option: string) => option,
   expanded,
   trailing,
+  labelCap,
+  titleCap,
 }: {
   label: string;
   options: readonly string[];
@@ -32,11 +36,52 @@ export function Choice({
    * month's Earlier disclosure, so it can look unlike the selectable chips.
    */
   trailing?: ReactNode;
+  /**
+   * U4.6 fix 7 (typography): the largest text scale for the option labels, given the options row's width (pt) and the
+   * labels' font size (pt), so a label wraps only between words (the calculator's optionLabelCap). Unset: no cap.
+   */
+  labelCap?: (rowWidth: number, fontSize: number) => number | undefined;
+  /**
+   * U4.6 fix 8 (typography): the same for the choice's own label (bold, 16 pt), so "Concentration unit" wraps between
+   * its words at the largest sizes. Unset: no cap.
+   */
+  titleCap?: (rowWidth: number, fontSize: number) => number | undefined;
 }) {
+  const glove = useGlove();
+  const { width } = useWindowDimensions();
+  // The options row's measured width; until it is laid out, the window less the screen's 20 pt sides.
+  const [row, setRow] = useState(0);
+  const cap = labelCap?.(
+    row || Math.max(0, width - 40),
+    glove ? typeScale.body.size : typeScale.callout.size,
+  );
+  const t = useTheme();
+  const own = titleCap?.(row || Math.max(0, width - 40), TITLE_SIZE);
   return (
     <View style={{ gap: 8 }}>
-      <Txt bold>{label}</Txt>
-      <View style={s.wrap}>
+      {titleCap ? (
+        <Text
+          {...(own
+            ? Platform.OS === "web"
+              ? ({ maxFontSizeMultiplier: own, dataSet: { fscap: String(own) } } as object)
+              : { maxFontSizeMultiplier: own }
+            : null)}
+          style={{
+            color: t.text,
+            fontSize: TITLE_SIZE,
+            lineHeight: lineFor(TITLE_SIZE),
+            fontWeight: "700",
+          }}
+        >
+          {label}
+        </Text>
+      ) : (
+        <Txt bold>{label}</Txt>
+      )}
+      <View
+        style={s.wrap}
+        onLayout={labelCap || titleCap ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
+      >
         {options.map((option) => (
           <Button
             key={option}
@@ -45,6 +90,8 @@ export function Choice({
             subtle
             selected={value === option}
             expanded={expanded?.(option)}
+            wrap
+            textMaxScale={cap}
             onPress={() => onChange(option)}
           />
         ))}
@@ -53,3 +100,6 @@ export function Choice({
     </View>
   );
 }
+
+/** The choice's own label: Txt bold's default (16 pt, callout). */
+const TITLE_SIZE = 16;

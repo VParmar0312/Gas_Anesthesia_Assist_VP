@@ -1,11 +1,13 @@
 import React, {
   PropsWithChildren,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentRef,
 } from "react";
 import {
   View,
@@ -36,6 +38,7 @@ import { useTheme } from "./theme";
 import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
+import { useKeyboardHeight } from "../../features/KeyboardDone";
 
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
 // `from "components/ui"` import is unchanged.
@@ -77,6 +80,22 @@ export function ScreenFooter({ children }: PropsWithChildren) {
   useEffect(() => () => set?.(null), [set]);
   return set ? null : <>{children}</>;
 }
+/**
+ * U4.6 fix 8 (accessibility): keeps a node (the calculator's field being typed in) wholly in the band of the screen's
+ * scroll view that is in view: under the bar and above the pinned footer, which sits above the keyboard (iOS: the
+ * KeyboardAvoidingView's padding; web: the keyboard's height as padding). Set a node while it has focus and null when it
+ * is left; Screen scrolls it into the band then, and again whenever the band changes (the keyboard comes up, the footer
+ * grows). Outside a Screen it does nothing.
+ */
+type Measurable = {
+  measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void;
+};
+const RevealContext = React.createContext<((node: Measurable | null) => void) | null>(null);
+export const useRevealInScreen = (): ((node: Measurable | null) => void) =>
+  useContext(RevealContext) ?? noReveal;
+const noReveal = () => undefined;
+/** The space kept between the revealed node and the band's edges. */
+const REVEAL_MARGIN = 8;
 /**
  * U1.8 (Y-11): the bar's right-hand controls. Screen hands this slot a fresh copy on every render, and the bar reads it
  * here, so `actions` (a new element on every render) never re-runs setOptions, which would re-render without end.
@@ -143,6 +162,39 @@ export function Screen({
   // whose own safe area includes their floating bar) the pinned footer does.
   const inJsTabs = useContext(BottomTabBarHeightContext) !== undefined;
   const [footer, setFooter] = useState<React.ReactNode>(null);
+  // U4.6 fix 8: the keyboard's height (web: the visual viewport it covers), and the node kept in view while it is up.
+  const keyboard = useKeyboardHeight();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollY = useRef(0);
+  const revealTarget = useRef<Measurable | null>(null);
+  const revealNow = useCallback(() => {
+    const node = revealTarget.current;
+    const scroll = scrollRef.current as (ComponentRef<typeof ScrollView> & Partial<Measurable>) | null;
+    const frame = scroll?.measureInWindow?.bind(scroll);
+    if (!node || !scroll || !frame) return;
+    node.measureInWindow((_x, y, _w, h) =>
+      frame((_sx, sy, _sw, sh) => {
+        // The band: the scroll view's frame (it ends at the footer), under the bar even where the bar is drawn over it.
+        const top = Math.max(sy, headerHeight) + REVEAL_MARGIN;
+        const bottom = sy + sh - REVEAL_MARGIN;
+        let by = y + h > bottom ? y + h - bottom : 0;
+        if (y - by < top) by = y - top;
+        if (Math.abs(by) < 1) return;
+        scroll.scrollTo({ y: Math.max(0, scrollY.current + by), animated: Platform.OS === "ios" });
+      }),
+    );
+  }, [headerHeight]);
+  const revealSoon = useCallback(() => {
+    if (revealTarget.current) requestAnimationFrame(revealNow);
+  }, [revealNow]);
+  const reveal = useCallback(
+    (node: Measurable | null) => {
+      revealTarget.current = node;
+      revealSoon();
+    },
+    [revealSoon],
+  );
+  useEffect(() => revealSoon(), [keyboard, revealSoon]);
   // U1.6 (S-013): the title takes the screenTitle role; at AX1 and up it drops to the cardTitle size, with no cap
   // (04 §2.4, GAS2-U16-1 (a)).
   const titleStyle = useRoleStyle("screenTitle");
@@ -322,16 +374,24 @@ export function Screen({
       style={{ flex: 1, backgroundColor: t.bg, paddingTop: bare ? insets.top : 0 }}
     >
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        // U4.6 fix 8 (web fallback): the web has no avoiding view, so a keyboard's height is the same padding.
+        style={{ flex: 1, paddingBottom: Platform.OS === "web" ? keyboard : 0 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={headerHeight}
       >
         <FooterContext.Provider value={setFooter}>
+          <RevealContext.Provider value={reveal}>
           <ScrollView
+            ref={scrollRef}
             keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
             {...titleScroll}
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+              titleScroll.onScroll(e);
+            }}
+            onLayout={revealSoon}
             refreshControl={
               onRefresh ? (
                 <RefreshControl
@@ -362,9 +422,11 @@ export function Screen({
             {children}
             <View style={{ height: 24 }} />
           </ScrollView>
+          </RevealContext.Provider>
         </FooterContext.Provider>
         {footer ? (
           <View
+            onLayout={revealSoon}
             style={{
               borderTopWidth: 1,
               borderColor: t.line,

@@ -195,7 +195,7 @@ export function CasePage({
           />
         </ScreenFooter>
       ) : null}
-      <CaseTools tools={view.tools} />
+      <CaseTools tools={view.tools} caseId={c.id} />
       {/* U3.3 third fix pass (states): no preparation nudge on a case that is already on ACGME. */}
       {sent ? null : (
         <CasePrep
