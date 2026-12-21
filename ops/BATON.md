@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: UltraCode session 3 ended (Claude Opus on the Mac, third sitting, 21 Dec 2026, D-114) |
-| Updated | 2026-12-21 UTC (session 3 end) |
-| Branch | claude/ultracode-s3 → main (fast-forwarded with this commit, D-33) |
-| Last pushed commit | the session 3 end records (this commit), on main |
+| Held by | UltraCode program, Claude Opus on the Mac, session 4 (started 2026-12-21 13:23 UTC) |
+| Updated | 2026-12-21 UTC (session 4 start) |
+| Branch | claude/ultracode-s4 (from main 00c86e6) |
+| Last pushed commit | this commit (baton claimed), on claude/ultracode-s4 |
 | Last reviewed commit | 66c4833: stranger reviews of 716ee6c..6eb5778 (wf_46dd4b99-67d) and of 0cde2b2 and a346f7c (wf_cd0401e9-8c5), each finding verified at HEAD. 6b5ed3c (S-182) and 85b252c (S-178 to S-180) had unit critic and reviewer passes only, so session 4's pick-up stranger review covers 66c4833..HEAD |
 | Starting checks | 2,109 tests, exit 0; e2e 21/21; web and iOS export OK; journeys 19 OK; flow 29/29; a11y axe 0, small targets 0; surface budget 0 enforced failures (/log 15/55 report-only); contrast standard and increased 0 failures; safety net 28/28; overnight-audit OK; date-text-check 0 raw dates; weekly-review bar check OK; screenshots 132, 0 errors; quick-lines 66 kept whole, 427 clamped; perf Today 567 ms median; npm audit 9 moderate; END logs scratch/ultracode/s3/end3/summary.txt; native matrix scratch/ultracode/s3/native/end3 (SE and Pro; the Pro Max cannot pass the passcode sheet, S-166) |
-| Row in hand | None |
-| Next step | Program session 4 (program §7: U4.1 Plan to U4.8; no pause after session 3). Waiting on the owner, not blocking session 4: build A and the ten-minute look (TESTFLIGHT-REVIEW item 403) plus items 404 to 407, and GAS2-S3-1 to GAS2-S3-5. Rows from session 3 to fit into session 4 or 5: S-161, S-162, S-165 (release-bundle check for the mock origin, before any store build), S-166, S-167, S-172, S-175, S-177, S-181, S-183, S-184. Session 3 left S-005, S-007 and S-058 in progress for owner or phone parts (budget, live filing D-31) |
+| Row in hand | None (round 1 building in worktrees: U4.1 S-085, U4.2 S-086 with S-108, U4.3 S-087) |
+| Next step | Program session 4, resume at round 1 (U4.1, U4.2, U4.3). Pushed: none yet. Blocked: none. Start checks matched the session 3 end (2,109 tests, e2e 21/21, journeys 19 OK, ledger check exit 0, testflight helpers 9 OK; logs scratch/ultracode/s4/gate/start). Pick-up stranger review of 66c4833..00c86e6 running (wf_2ecd6192-89e) |
 | Uncommitted intentions | None |
 | Owner items waiting | Session 3: GAS2-S3-1 to GAS2-S3-6 (each with a default), phone items 404 to 408. At the pause: build A and item 403; GAS2-S2-1 to GAS2-S2-14 (S2-14 needs an attending: which dose a drug page draws large, S-152); the asked-at-the-pause list. Earlier: GAS2-U16-1 (title caps at accessibility sizes, default a), GAS2-HQ-2 (urgent: textbook Drive IDs in a public repository, S-103), GAS2-HQ-1 (hold step 2), GAS2-Y05B-1, C-06a phone check of the code email, GAS2-D91-1 (low), GAS2-L17-1, GAS2-K31-1, GAS2-C23-2, GAS2-S030-1, GAS2-C06A-1, GAS2-ACGME-1, GAS2-PROD-2, GAS2-S007-1, written ZDR (D-67), C-19 policy publish, S-002 iPhone check. Attending rulings: ops/TESTFLIGHT-REVIEW.md items 388-390 (D-93) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
