@@ -41,6 +41,16 @@ in the first 24 h' in breast reduction). Since then rows show each summary whole
 later sentence may carry a caution; (c) rewrite every setup summary to lead with the technique in under 70 characters
 (a content change, cited and logged). If nothing is decided: (a).
 
+**GAS2-S4-4: the crisis screens at the largest text size (S-192, S-199).** Where: OR → Crisis, on a small iPhone with
+the largest accessibility text. (1) The crisis list: the title, the safety sentence and the amber caution notice fill
+the first screen, so the first protocol starts after one scroll (the notice alone is about two screens tall at that
+size). Choices: (a) stop the notice and the subtitle growing past a set size at accessibility sizes; (b) at those
+sizes only, put the notice after the list; (c) leave it, one scroll to the first protocol. The OR tab's Crisis chip and
+each protocol's own page are unaffected. (2) A protocol's title splits inside a word ('hypertherm / ia',
+'Perioperative' on anaphylaxis) because the title may not shrink below body size at the largest text (GAS2-U16-1 (a)).
+Choices: (a) let a title shrink to fit its longest word, as an exception to GAS2-U16-1; (b) leave the split. If nothing
+is decided: (c) for the list and (b) for the title.
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),
