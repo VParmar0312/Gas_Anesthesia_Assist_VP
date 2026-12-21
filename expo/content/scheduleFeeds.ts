@@ -11,6 +11,7 @@ import {
   type FeedResult,
   type Shift,
 } from "./schedule";
+import { dayTitleIn } from "../utils/dayTitle";
 
 export type FeedMeta = {
   /** Also the `source` of its shifts, so disconnecting removes exactly them. */
@@ -156,6 +157,22 @@ export function nextDays(
     if (line) out.push({ date, line });
   }
   return out;
+}
+
+/**
+ * S-203 (rule 8): the preview's next days as the Connect card draws them, each day in words as rotations.tsx writes
+ * it ("Sun 10 Jan: CA-2 OB Anesthesia Rotation", the year only outside today's). `date` stays the stored YYYY-MM-DD
+ * day, used as the key; nextDays and its lines are unchanged.
+ */
+export function previewDays(
+  shifts: readonly Shift[],
+  today: string,
+  days = 7,
+): { date: string; text: string }[] {
+  return nextDays(shifts, today, days).map((d) => ({
+    date: d.date,
+    text: `${dayTitleIn(d.date, today)}: ${d.line}`,
+  }));
 }
 
 /**

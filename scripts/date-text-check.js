@@ -24,7 +24,8 @@
 //    (/log?repeat=<caseId>; Change details stays shut). /log/rotations is read with its rotations drawn. Its three
 //    typed date fields (Academic year starts, Starts, Ends) still name the YYYY-MM-DD format and hold a typed day:
 //    a named exception (lead decision on S-172), skipped by their labels, and the pass fails unless there are exactly
-//    three. Typed date input across the app is ledger row S-202; ConnectSchedule's feed dates are S-203. On Progress
+//    three. Typed date input across the app is ledger row S-202. ConnectSchedule's feed preview (S-203) is not read
+//    here: the web export has no Keychain, so that card never draws; tests/schedule-feed.test.ts covers it. On Progress
 //    the How cases count fold is opened too (the ACGME rules' effective date). graduationPass then reads /log with the
 //    D-36 graduation card on screen: two synthetic residencies, one ending in 30 days and one ended 10 days ago, with
 //    no backup made; the pass misses when the card is not shown.

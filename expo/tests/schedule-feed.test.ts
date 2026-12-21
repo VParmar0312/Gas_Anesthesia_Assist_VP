@@ -21,6 +21,7 @@ import {
   feedStatus,
   isScheduleState,
   nextDays,
+  previewDays,
   previewLine,
   withFeedShifts,
   type ScheduleState,
@@ -521,4 +522,60 @@ test("K-53: a real 302 from the local server is read by hand under Node's fetch,
   assert.equal(h.ok, false);
   if (!h.ok) assert.equal(h.message, "cal.qgenda.com sent the calendar to an insecure address, so it was not read.");
   assert.deepEqual(seen.slice(m), [`/tohttp/ical/${TOKEN}/feed.ics`], "the server saw only the https request");
+});
+
+// S-203 (rule 8): the Connect card's preview names each day in words, as rotations.tsx does, never the stored
+// YYYY-MM-DD. A feed of its own: two all-day rotation blocks with made-up names and nothing else (FEED carries a
+// synthetic MRN and is not reused here).
+const ROTATIONS = feed(
+  ev("UID:s203-a", "DTSTART;VALUE=DATE:20270110", "DTEND;VALUE=DATE:20270112", "SUMMARY:Cardiac Anesthesia Rotation"),
+  ev("UID:s203-b", "DTSTART;VALUE=DATE:20270112", "DTEND;VALUE=DATE:20270114", "SUMMARY:Pediatric Anesthesia Rotation"),
+);
+
+test("S-203: the preview of a read feed writes each day in words, never YYYY-MM-DD", async () => {
+  status = 200; body = ROTATIONS;
+  try {
+    const r = await readFeed(LINK, "preview", deps().d);
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    const lines = previewDays(r.result.shifts, "2027-01-10").map((d) => d.text);
+    assert.ok(lines.length >= 2, `${lines.length} preview lines`);
+    for (const line of lines) {
+      assert.match(line, /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2} [A-Z][a-z]{2}( \d{4})?: /, line);
+      assert.doesNotMatch(line, /\d{4}-\d{2}-\d{2}/, line);
+    }
+    assert.deepEqual(lines, [
+      "Sun 10 Jan: Cardiac Anesthesia Rotation",
+      "Mon 11 Jan: Cardiac Anesthesia Rotation",
+      "Tue 12 Jan: Pediatric Anesthesia Rotation",
+      "Wed 13 Jan: Pediatric Anesthesia Rotation",
+    ]);
+    // The stored day stays the key, and the lines are nextDays' lines unchanged.
+    assert.deepEqual(previewDays(r.result.shifts, "2027-01-10").map((d) => d.date), ["2027-01-10", "2027-01-11", "2027-01-12", "2027-01-13"]);
+    assert.deepEqual(nextDays(r.result.shifts, "2027-01-10").map((d) => d.line), lines.map((l) => l.replace(/^[^:]*: /, "")));
+    // Read on the last day of the year before, a day in the next year carries its year, as dayTitleIn writes it.
+    assert.equal(previewDays(r.result.shifts, "2026-12-31", 14)[0].text, "Sun 10 Jan 2027: Cardiac Anesthesia Rotation");
+  } finally {
+    body = FEED;
+  }
+});
+
+test("S-203: ConnectSchedule draws the preview with previewDays, not the stored day", () => {
+  const ui = textOf("features/schedule/ConnectSchedule.tsx").replace(/\s+/g, " ");
+  assert.doesNotMatch(ui, /\$\{d\.date\}/);
+  assert.match(ui, /\{previewDays\(preview\.shifts, today\)\.map\(\(d\) => \( <Txt key=\{d\.date\} size=\{15\}> \{d\.text\} <\/Txt> \)\)\}/);
+});
+
+test("S-206: every AsyncButton on Connect your schedule is subtle; rotations.tsx keeps the one filled primary", () => {
+  const ui = textOf("features/schedule/ConnectSchedule.tsx").replace(/\s+/g, " ");
+  const tags = [...ui.matchAll(/<AsyncButton\b([\s\S]*?)\/>/g)].map((m) => m[1]);
+  assert.deepEqual(
+    tags.map((t) => /title=("[^"]*"|\{`[^`]*`\})/.exec(t)?.[1]),
+    ['"Read the calendar"', '"Save this calendar"', "{`Refresh ${f.label}`}", "{`Disconnect ${f.label}`}"],
+  );
+  assert.deepEqual(tags.filter((t) => !/(^| )subtle( |$)/.test(t)), [], "no filled AsyncButton");
+  // Actions, disabled rules and labels are kept.
+  assert.match(ui, /<AsyncButton subtle title="Read the calendar" disabled=\{!link\.trim\(\)\} action=\{async \(\) => \{ setMessage\(""\); const r = await readFeed\(link, "preview", deps\);/);
+  assert.match(ui, /<AsyncButton subtle title="Save this calendar" disabled=\{!loaded \|\| !!error \|\| !preview\.shifts\.length\} action=\{async \(\) => \{ const meta = await connectFeed\(link, preview, deps\);/);
+  assert.doesNotMatch(ui, /<Button\b/, "no plain Button on this card");
 });

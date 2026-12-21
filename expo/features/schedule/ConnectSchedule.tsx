@@ -21,7 +21,7 @@ import {
   readFeed,
   refreshFeed,
 } from "../../services/scheduleFeedCore";
-import { feedStatus, nextDays, previewLine } from "../../content/scheduleFeeds";
+import { feedStatus, previewDays, previewLine } from "../../content/scheduleFeeds";
 import type { FeedResult } from "../../content/schedule";
 import { localDate } from "../../content/serviceDay";
 
@@ -56,7 +56,9 @@ export function ConnectSchedule() {
           setPreview(null);
         }}
       />
+      {/* S-206: subtle, so rotations.tsx's "Add 13 blocks" stays the screen's one filled primary (rule 1). */}
       <AsyncButton
+        subtle
         title="Read the calendar"
         disabled={!link.trim()}
         action={async () => {
@@ -69,10 +71,13 @@ export function ConnectSchedule() {
       {preview && (
         <Card>
           <Txt bold>{previewLine(preview)}</Txt>
-          {nextDays(preview.shifts, today).map((d) => (
-            <Txt key={d.date} size={15}>{`${d.date}: ${d.line}`}</Txt>
+          {previewDays(preview.shifts, today).map((d) => (
+            <Txt key={d.date} size={15}>
+              {d.text}
+            </Txt>
           ))}
           <AsyncButton
+            subtle
             title="Save this calendar"
             disabled={!loaded || !!error || !preview.shifts.length}
             action={async () => {
