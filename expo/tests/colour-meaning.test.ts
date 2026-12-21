@@ -67,8 +67,8 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     "constants/theme.ts": 4,
     // Discovery: the Library root's Crisis tile (U4.4) and the crisis row's tone (roleTone.danger). U4.7 (S-091): the
     // Crisis protocols tile left with the Tools grid; Tools (app/(tabs)/or/tools.tsx) names no rose: its crisis row is
-    // EntryRow's, counted here.
-    "features/Discovery.tsx": 2,
+    // EntryRow's, counted here. S-204: the Crisis row of the root's ways in from AX1 (WayRow), parsed below.
+    "features/Discovery.tsx": 3,
     // Tab bar: the OR tab's crisis icon (t.danger).
     "app/(tabs)/_layout.tsx": 1,
     // iPhone native tabs: the OR tab's crisis icon tint, selected colour and selected label (t.danger).
@@ -214,6 +214,26 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
   // With no colour to separate them, no two tiles in one grid share a glyph.
   for (const grid of grids)
     assert.equal(new Set(grid.map((x) => x.icon)).size, grid.length, `own icon per tile: ${grid.map((x) => x.icon).join(", ")}`);
+});
+
+test("S-204 (D-60): from AX1 the Library root's ways in are rows; each has a literal tone, slate, rose only for Crisis", () => {
+  const src = fs
+    .readFileSync(path.join(root, "features/Discovery.tsx"), "utf8")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/\s+/g, " ");
+  const rows = [...src.matchAll(/<WayRow (.*?) \/>/g)].map((m) => ({
+    title: m[1].match(/\btitle="([^"]+)"/)?.[1],
+    tone: m[1].match(/\btone="(\w+)"/)?.[1],
+    icon: m[1].match(/\bicon="(\w+)"/)?.[1],
+  }));
+  assert.equal(rows.length, src.match(/<WayRow\b/g)?.length, "every WayRow was parsed");
+  assert.equal(rows.length, 4, "the four ways in");
+  for (const row of rows) {
+    assert.ok(row.title && row.icon && row.tone, `${row.title}: a literal title, icon and tone`);
+    assert.equal(row.tone, row.icon === "crisis" ? "rose" : "slate", row.title);
+  }
+  assert.deepEqual(rows.filter((x) => x.tone !== "slate").map((x) => x.title), ["Crisis"]);
+  assert.equal(new Set(rows.map((x) => x.icon)).size, rows.length, "own icon per row");
 });
 
 /**

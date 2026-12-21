@@ -6,7 +6,7 @@
 import type { Entry } from "../content/catalog";
 import { pageType } from "../content/sectionState";
 import { searchEntries } from "./search";
-import { AX1 } from "../constants/theme";
+import { AX1, AX3 } from "../constants/theme";
 
 /** The type chips under Library's search field, in order; "block" is the nerve-block facet. */
 export const LIBRARY_KINDS = ["all", "procedure", "block", "drug", "lab", "topic", "tool", "crisis"];
@@ -106,4 +106,13 @@ export function resultLines(fontScale: number, open = false, max = TITLE_LINES):
  */
 export function stackedRow(fontScale: number): boolean {
   return fontScale >= AX1;
+}
+
+/**
+ * S-204: from AX1 (stackedRow) the Library root's four ways in are list rows. How many lines of detail a row shows: one
+ * below AX3, none from AX3 up (font scale 2.643), so the four rows stay short and the Crisis row stays on the first
+ * screen of an iPhone SE.
+ */
+export function wayDetailLines(fontScale: number): 0 | 1 {
+  return fontScale >= AX3 ? 0 : 1;
 }

@@ -19,6 +19,7 @@ import {
   SUMMARY_LINES,
   TITLE_LINES,
   topRow,
+  wayDetailLines,
 } from "../services/librarySearch";
 import { todayFavorites } from "./today/todayView";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -367,6 +368,9 @@ function SearchPage({
   // U4.4 (S-088): the Library root's own blocks (tiles, favourites, recents, More in Library) show only on the Library
   // tab with no facet; Tools and Plan embed this page on a facet, and tapping their "All" chip keeps their chips.
   const root = initialKind === "all" && kind === "all";
+  // S-204: from AX1 (stackedRow) the root's four ways in are list rows instead of the 2x2 tiles.
+  const { fontScale } = useWindowDimensions();
+  const waysAsRows = stackedRow(fontScale);
   const favorites = todayFavorites(p.favorites, catalog, p.favorites.length).shown;
   const recents = p.recents
     .slice(0, 4)
@@ -459,40 +463,76 @@ function SearchPage({
               U4.4 (S-088): the four ways in that the search field does not give at a glance. They sit right under the field
               (and the recent searches), above Favorites and Recently opened, so the Crisis tile stays on the first screen
               however many favourites the resident keeps (D-74: /library has no header Crisis because of this). */}
-          <Grid>
-            <Tile
-              title="Case setups"
-              subtitle="By procedure"
-              tone="slate"
-              icon="check"
-              plain
-              onPress={() => setKind("procedure")}
-            />
-            <Tile
-              title="Nerve blocks"
-              subtitle="Volumes, images"
-              tone="slate"
-              icon="syringe"
-              plain
-              onPress={() => setKind("block")}
-            />
-            <Tile
-              title="Calculators"
-              subtitle="Fluids, drips"
-              tone="slate"
-              icon="calculator"
-              plain
-              onPress={() => setKind("tool")}
-            />
-            <Tile
-              title="Crisis"
-              subtitle="Step-by-step protocols"
-              tone="rose"
-              icon="crisis"
-              plain
-              onPress={() => router.push("/(tabs)/or/crisis")}
-            />
-          </Grid>
+          {!waysAsRows ? (
+            <Grid>
+              <Tile
+                title="Case setups"
+                subtitle="By procedure"
+                tone="slate"
+                icon="check"
+                plain
+                onPress={() => setKind("procedure")}
+              />
+              <Tile
+                title="Nerve blocks"
+                subtitle="Volumes, images"
+                tone="slate"
+                icon="syringe"
+                plain
+                onPress={() => setKind("block")}
+              />
+              <Tile
+                title="Calculators"
+                subtitle="Fluids, drips"
+                tone="slate"
+                icon="calculator"
+                plain
+                onPress={() => setKind("tool")}
+              />
+              <Tile
+                title="Crisis"
+                subtitle="Step-by-step protocols"
+                tone="rose"
+                icon="crisis"
+                plain
+                onPress={() => router.push("/(tabs)/or/crisis")}
+              />
+            </Grid>
+          ) : (
+            // S-204: at the accessibility text sizes (AX1 and up) the four ways in are one grouped list of rows, as More
+            // in Library is drawn there. Crisis comes first: in the tiles' order its row began at 905 px on an iPhone SE
+            // at AX5 (fold 667 px) and at 717 px at AX2. It keeps its rose icon and stays outside the lock.
+            <RowGroup>
+              <WayRow
+                title="Crisis"
+                detail="Step-by-step protocols"
+                tone="rose"
+                icon="crisis"
+                onPress={() => router.push("/(tabs)/or/crisis")}
+              />
+              <WayRow
+                title="Case setups"
+                detail="By procedure"
+                tone="slate"
+                icon="check"
+                onPress={() => setKind("procedure")}
+              />
+              <WayRow
+                title="Nerve blocks"
+                detail="Volumes, images"
+                tone="slate"
+                icon="syringe"
+                onPress={() => setKind("block")}
+              />
+              <WayRow
+                title="Calculators"
+                detail="Fluids, drips"
+                tone="slate"
+                icon="calculator"
+                onPress={() => setKind("tool")}
+              />
+            </RowGroup>
+          )}
           {/* U4.4 (S-088): then the resident's own references: favourites, then recently opened, each a grouped list
               (one surface, a hairline between rows). U4.4 fix 4 (states): each shows only when it has a row; an empty
               Favorites heading and its hint took about 80 px of the first screen and offered nothing to tap. */}
@@ -734,6 +774,51 @@ function RowList({ entries, keyPrefix }: { entries: Entry[]; keyPrefix: string }
         <EntryRow entry={e} key={`${keyPrefix}-${e.id}`} flat lines={TITLE_LINES} />
       ))}
     </RowGroup>
+  );
+}
+/**
+ * S-204: one of the Library root's four ways in from AX1 up, where the 2x2 tiles become one grouped list (RowGroup). It is
+ * drawn as More in Library's rows are drawn there (ShortcutRow, stacked): a small icon above the text and no chevron, so
+ * the title has the row's whole width and no word splits; one line of detail below AX3 and none from AX3
+ * (wayDetailLines), so the four rows stay short and Crisis stays on the first screen. 44 pt at least, named by its
+ * visible text. The tone is the Tile's: slate, rose only for Crisis (D-60).
+ */
+function WayRow({
+  title,
+  detail,
+  tone,
+  icon,
+  onPress,
+}: {
+  title: string;
+  detail: string;
+  tone: Tone;
+  icon: SymbolName;
+  onPress: () => void;
+}) {
+  const { fontScale } = useWindowDimensions();
+  const detailLines = wayDetailLines(fontScale);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        paddingVertical: 12,
+        gap: 4,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <IconBox icon={icon} tone={tone} small />
+      <Txt size={17} bold>
+        {title}
+      </Txt>
+      {detailLines ? (
+        <Txt size={13} muted numberOfLines={detailLines}>
+          {detail}
+        </Txt>
+      ) : null}
+    </Pressable>
   );
 }
 /** U4.4 (S-088): one reference in the results; opening it keeps the typed text as a recent search. */

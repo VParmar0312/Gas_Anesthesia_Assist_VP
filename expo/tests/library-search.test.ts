@@ -19,8 +19,9 @@ import {
   SUMMARY_LINES,
   TITLE_LINES,
   topRow,
+  wayDetailLines,
 } from "../services/librarySearch";
-import { AX1 } from "../constants/theme";
+import { AX1, AX3 } from "../constants/theme";
 import { searchEntries } from "../services/search";
 import { fileText, source } from "./helpers/source";
 
@@ -140,7 +141,13 @@ test("U4.4: with an empty field, the four tiles (Crisis among them) come first, 
     "recent searches, tiles, favourites, recents, then the chips",
   );
   const block = discovery.slice(discovery.lastIndexOf("{!query && root && (", grid), fav);
-  assert.match(block, /^\{!query && root && \(\s*<>\s*\{\/\*[\s\S]*?\*\/\}\s*<Grid>/, "the grid is the block's first child");
+  // S-204 (§4.4 table): the block's first child is the choice between the 2x2 grid (below AX1, first in the source)
+  // and, from AX1, one grouped list of the four ways in; Favorites and Recently opened follow either one.
+  assert.match(
+    block,
+    /^\{!query && root && \(\s*<>\s*\{\/\*[\s\S]*?\*\/\}\s*\{!waysAsRows \? \(\s*<Grid>[\s\S]*?<\/Grid>\s*\) : \(\s*(?:\/\/[^\n]*\n\s*)*<RowGroup>\s*(?:<WayRow\b[\s\S]*?\/>\s*){4}<\/RowGroup>\s*\)\}\s*\{\/\*[\s\S]*?\*\/\}\s*<Private fallback=\{null\}>/,
+    "the ways in (grid or rows) are the block's first child",
+  );
   assert.match(discovery, /<RowGroup>\s*\{entries\.map\(\(e\) => \(\s*<EntryRow entry=\{e\} key=\{`\$\{keyPrefix\}-\$\{e\.id\}`\} flat lines=\{TITLE_LINES\} \/>/);
   const root = discovery.slice(grid, discovery.indexOf("</Grid>", grid));
   for (const [title, press] of [
@@ -150,6 +157,47 @@ test("U4.4: with an empty field, the four tiles (Crisis among them) come first, 
     ["Crisis", 'router.push("/(tabs)/or/crisis")'],
   ])
     assert.match(root.slice(root.indexOf(`title="${title}"`)), new RegExp(`onPress=\\{\\(\\) => ${press.replace(/[()/[\]]/g, "\\$&")}\\}`), title);
+});
+
+test("S-204: from AX1 a row shows one line of detail below AX3 and none from AX3; AX3 is React Native's 2.643", () => {
+  // RCTAccessibilityManager.mm, multipliers table: UIContentSizeCategoryAccessibilityExtraLarge (AX3) is 2.643.
+  assert.equal(AX3, 2.643);
+  assert.ok(AX1 < AX3);
+  for (const scale of [AX1, 2.143, AX3 - 0.001]) assert.equal(wayDetailLines(scale), 1, `one line at ${scale}`);
+  for (const scale of [AX3, 3.143, 3.571]) assert.equal(wayDetailLines(scale), 0, `no detail at ${scale}`);
+});
+
+test("S-204: from AX1 the four ways in are one grouped list of rows, Crisis first, outside the lock, opening what the tiles open", () => {
+  assert.match(discovery, /const \{ fontScale \} = useWindowDimensions\(\);\s*const waysAsRows = stackedRow\(fontScale\);/);
+  const root = discovery.slice(discovery.indexOf("{!query && root && ("), discovery.indexOf("<Private fallback={null}>"));
+  const rows = root.slice(root.indexOf(") : ("), root.indexOf("</RowGroup>"));
+  assert.ok(root.indexOf("{!waysAsRows ? (") < root.indexOf("<Grid>"), "the grid is the below-AX1 branch");
+  assert.ok(rows.includes("<RowGroup>") && !/<Tile\b|<Grid>|<Private\b/.test(rows), "one grouped list, no tile, not behind the lock");
+  const tags = [...rows.matchAll(/<WayRow\s+([\s\S]*?)\/>/g)].map((m) => m[1]);
+  assert.deepEqual(
+    tags.map((t) => t.match(/\btitle="([^"]+)"/)?.[1]),
+    ["Crisis", "Case setups", "Nerve blocks", "Calculators"],
+    "Crisis first, so its row starts on an iPhone SE's first screen at AX5",
+  );
+  const grid = root.slice(root.indexOf("<Grid>"), root.indexOf("</Grid>"));
+  for (const t of tags) {
+    const title = t.match(/\btitle="([^"]+)"/)![1];
+    const tile = grid.slice(grid.indexOf(`title="${title}"`));
+    const field = (src: string, name: string) => src.match(new RegExp(`\\b${name}=("[^"]*"|\\{\\(\\) => [^\\n]*\\})`))?.[1];
+    for (const name of ["onPress", "icon", "tone", "detail"]) assert.ok(field(t, name), `${title}: a literal ${name}`);
+    assert.equal(field(t, "onPress"), field(tile, "onPress"), `${title}: opens what its tile opens`);
+    assert.equal(field(t, "icon"), field(tile, "icon"), `${title}: the tile's icon`);
+    assert.equal(field(t, "tone"), field(tile, "tone"), `${title}: the tile's tone`);
+    assert.equal(field(t, "detail"), field(tile, "subtitle"), `${title}: the tile's subtitle as its detail`);
+  }
+  // A row: stacked as More in Library's rows are from AX1 (a small icon above the text, no chevron), 44 pt at least,
+  // named by its visible text; its detail lines come from wayDetailLines.
+  const row = discovery.slice(discovery.indexOf("function WayRow("), discovery.indexOf("/** U4.4 (S-088): one reference in the results"));
+  assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
+  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*<Txt size=\{17\} bold>\s*\{title\}\s*<\/Txt>/);
+  assert.match(row, /const detailLines = wayDetailLines\(fontScale\);/);
+  assert.match(row, /\{detailLines \? \(\s*<Txt size=\{13\} muted numberOfLines=\{detailLines\}>\s*\{detail\}\s*<\/Txt>\s*\) : null\}/);
+  assert.doesNotMatch(row, /accessibilityLabel|ChevronRight|borderWidth|backgroundColor/);
 });
 
 test("U4.4 fix 4 (states): an empty Favorites or Recently opened list shows nothing on the Library root", () => {

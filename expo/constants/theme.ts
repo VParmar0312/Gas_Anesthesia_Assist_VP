@@ -61,6 +61,8 @@ export const roleCaps: Partial<Record<TextRole, number>> = {
  * Native reports it: node_modules/react-native/React/CoreModules/RCTAccessibilityManager.mm, multipliers table.
  */
 export const AX1 = 1.786;
+/** The font scale of the third accessibility text size (AX3, UIContentSizeCategoryAccessibilityExtraLarge), same table. */
+export const AX3 = 2.643;
 /** The titles that drop to the cardTitle size and leading at accessibility sizes (roleStyle). */
 export const axDropRoles: readonly TextRole[] = ["screenTitle", "sectionTitle"];
 /** The titles whose Dynamic Type cap is lifted at accessibility sizes (roleCap). */
