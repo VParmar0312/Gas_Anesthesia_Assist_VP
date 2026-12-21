@@ -1,5 +1,6 @@
-import type { GasCase } from "../../content/caseWorkspace";
+import { suggestedFields, type EnrichField, type GasCase } from "../../content/caseWorkspace";
 import { confirmRows, type ConfirmRow } from "../../content/logFlow";
+import type { ReopenField } from "../../content/logQuestions";
 
 /**
  * S-179 (stranger review of a346f7c): the values a wrap-up case that owes nothing would be filed with, drawn under its
@@ -15,17 +16,55 @@ const VALUE_FIELDS = ["anesthesia", "asa", "ageBand", "attending", "site", "cate
  * where that card marks it (SUGGESTABLE_FIELDS: the site never is, D-51). A field the case does not carry (no category,
  * or a pain case's ASA and anesthesia) is left out.
  */
-export function wrapUpValues(c: GasCase): ConfirmRow[] {
+export function wrapUpValues(c: GasCase): WrapValue[] {
   const rows = confirmRows(c);
-  return VALUE_FIELDS.flatMap((f) => rows.filter((r) => r.field === f));
+  return [...VALUE_FIELDS.flatMap((f) => rows.filter((r) => r.field === f)), ...suggestedExtras(c)];
 }
 
-/** How a value reads on an include row: a bare ASA number names its field ("ASA 2"). */
-export const wrapUpValueText = (r: Pick<ConfirmRow, "field" | "value">): string =>
-  r.field === "asa" ? `ASA ${r.value}` : r.value;
+/**
+ * S-189 (session 4 pick-up review, D-51): a wrap-up value row. Besides the confirmation card's rows (`ReopenField`, which
+ * LogConfirmCard reopens by, so ConfirmRow.field is not widened), a row can name a field a case build fills as a
+ * suggestion and the Log files with the case (the procedure, airway, lines, monitoring: applyCaseBuild in
+ * content/caseWorkspace.ts).
+ */
+export type WrapValue = Omit<ConfirmRow, "field"> & { field: ReopenField | EnrichField };
+
+/**
+ * S-189: the fields outside VALUE_FIELDS that a build can fill as a suggestion, with the short label the row names them
+ * by (FIELD_WORDS' words, capitalised). The procedure is private (never sent to ACGME) but is the case's title.
+ */
+const EXTRA_FIELDS = [
+  ["procedure", "Procedure"],
+  ["airwayTechniques", "Airway"],
+  ["vascularAccess", "Lines"],
+  ["monitoring", "Monitoring"],
+] as const;
+
+/**
+ * S-189: one row per extra field that still holds a suggestion (suggestedFields) with a value, marked Suggested, so a
+ * line the Log files is never logged unseen. A field the resident set or changed is not a suggestion and is not added.
+ */
+function suggestedExtras(c: GasCase): WrapValue[] {
+  const suggested = new Set<string>(suggestedFields(c));
+  const d = c.draft as unknown as Record<string, unknown>;
+  return EXTRA_FIELDS.flatMap(([field, label]) => {
+    const value = [d[field] ?? []].flat().map((v) => String(v).trim()).filter(Boolean).join(", ");
+    return suggested.has(field) && value ? [{ field, label, value, suggested: true as const }] : [];
+  });
+}
+
+/** S-189: whether a row is one of the extra rows (a build's suggested procedure, airway, lines or monitoring). */
+export const wrapUpExtra = (r: Pick<WrapValue, "field">): boolean => EXTRA_FIELDS.some(([f]) => f === r.field);
+
+/**
+ * How a value reads on an include row: a bare ASA number names its field ("ASA 2"); an S-189 extra row names its field
+ * ("Lines: Arterial line").
+ */
+export const wrapUpValueText = (r: Pick<WrapValue, "field" | "value" | "label">): string =>
+  r.field === "asa" ? `ASA ${r.value}` : wrapUpExtra(r) ? `${r.label}: ${r.value}` : r.value;
 
 /** The values as VoiceOver reads them, in the confirmation card's spoken form ("Anesthesia, General, suggested"). */
-export const wrapUpValuesSpoken = (values: readonly ConfirmRow[]): string =>
+export const wrapUpValuesSpoken = (values: readonly WrapValue[]): string =>
   values.map((r) => `${r.label}, ${r.value}${r.suggested ? ", suggested" : ""}`).join(". ");
 
 /**
@@ -50,7 +89,7 @@ export function wrapUpSuggestedHint(values: readonly Pick<ConfirmRow, "suggested
  * answers applied (wrapUpPlan's `cases`), so an answered field shows its answer. A field still owed is left out (its
  * question is right below). [] when no value is suggested: the card stays as it was.
  */
-export function wrapUpShownValues(c: GasCase | undefined): ConfirmRow[] {
+export function wrapUpShownValues(c: GasCase | undefined): WrapValue[] {
   const rows = c ? wrapUpValues(c) : [];
   return rows.some((r) => r.suggested) ? rows.filter((r) => !r.missing) : [];
 }

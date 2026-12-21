@@ -37,7 +37,8 @@
  * --below is compared with the smallest top of any visible descendant of the element whose aria-label matches --chart
  * (not the chart's own box: a too-tall column spills upward out of a fixed-height row while the row's box stays put).
  * Exit 1 when that top is above the text's bottom; exit 2 when either is missing. The heading check is skipped in this
- * mode. Weekly review: --route /weekly-review --scene demo --below "^\d+ last week" --chart "^M \d+, T \d+".
+ * mode. Weekly review: --route /weekly-review --scene demo --below "^\d+ last week" --chart "^Monday \d+, Tuesday \d+"
+ * (S-190: the chart speaks full day names).
  * S-182 fix: the stack bar's title (react-navigation's HeaderTitle, the one element marked role heading with
  * aria-level 1) is drawn on iOS by react-native-screens with a fixed font (RNSScreenStackHeaderConfig.mm: RCTFont
  * scaleMultiplier 1.0, or boldSystemFontOfSize), so it is never scaled here (BAR_TITLE). --bar checks the bar after

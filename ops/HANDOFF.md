@@ -557,7 +557,7 @@ node scripts/perf-check.js expo/dist --port 0 --cases 0,300,1000   # Mac, UltraC
 node scripts/states-audit.js expo/dist        # B-20e: 37 routes x clean/damaged storage, 0 empty samples, 0 errors, all damaged keys preserved, 14 notices (10 before S-042; Capture now names an unreadable case, board or log store)
 node scripts/style-inventory.js expo/dist     # 21 routes, light/dark: 9/9 sizes, 5/5 weights, 20/20 backgrounds, 6/6 radii, 19/19 paddings, 4/4 gaps (timing-sensitive, see run 131)
 node scripts/date-text-check.js expo/dist --port 0   # S-084/U3.8: TOTAL 0 numeric dates on screen (/log not scanned, S-172)
-node scripts/dynamic-type-check.js expo/dist --port 0 --route /weekly-review --scene demo --scale 3.571 --below "^\d+ last week" --chart "^M \d+, T \d+" --bar   # S-182: chart below the subtitle; bar OK
+node scripts/dynamic-type-check.js expo/dist --port 0 --route /weekly-review --scene demo --scale 3.571 --below "^\d+ last week" --chart "^Monday \d+, Tuesday \d+" --bar   # S-182: chart below the subtitle; bar OK (regex since S-190, session 4: the label speaks full day names)
 node scripts/flow-audit.js expo/dist          # Y-04: 29 budgeted flows, 29 within budget, 4 for information at the session 3 end (26 and 2 before), 0 page errors (exit 1 on any miss); Today shortcut heights 62, 62 px at both 375 and 393 wide in run 134
 OUT=<scratch dir> node scripts/contrast-audit.js expo/dist standard   # 28 routes, 3518 text elements, 0 under 4.5, minimum 5.42. Add PREFS='{"contrast":"increased"}' to check increased contrast.
 ```

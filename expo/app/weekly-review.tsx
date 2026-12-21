@@ -40,6 +40,8 @@ import { ChartValue } from "../features/today/TodayCharts";
 import { s as kit } from "../components/ui/styles";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
+/** S-190: what VoiceOver reads for each bar: the full day name (the drawn letter alone reads "M", "T", "T"). */
+const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 /**
  * U3.8 fix (rule 3, numbers are the heroes): a count beside its words, the words on the left and the number at the
@@ -228,7 +230,7 @@ export default function WeeklyReviewScreen() {
             <View
               accessible
               accessibilityLabel={r.byDay
-                .map((d, i) => `${DAY[i]} ${d.n}`)
+                .map((d, i) => `${DAY_NAME[i]} ${d.n}`)
                 .join(", ")}
               style={{
                 flexDirection: "row",

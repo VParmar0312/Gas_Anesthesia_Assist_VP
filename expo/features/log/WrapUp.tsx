@@ -63,7 +63,7 @@ import {
 
 export function WrapUp() {
   const router = useRouter();
-  // U3.6: /log?wrap=1 opens the sheet (the screenshot run reaches it without a tap).
+  // U3.6: /log?wrap=1 opens the sheet (screenshot run, no tap); S-185: a new wrap value reopens it (LogTodayButton).
   const { wrap } = useLocalSearchParams<{ wrap?: string }>();
   const { data: workspace, loaded } = useStore(workspaceStore);
   const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
@@ -71,7 +71,8 @@ export function WrapUp() {
   const storesLoaded = loaded && logLoaded;
   const countLine = useCountLine();
   const today = useLocalDay();
-  const [open, setOpen] = useState(() => wrap === "1");
+  const [openFor, setOpenFor] = useState(() => ({ open: !!wrap, wrap })); // open or closed for this wrap value; a new one opens
+  const open = openFor.wrap === wrap ? openFor.open : !!wrap, setOpen = (on: boolean) => setOpenFor({ open: on, wrap });
   const [given, setAnswers] = useState<Record<string, WrapAnswer[]>>({});
   // Finished cases the resident tapped open again; a single-choice answer folds the case back.
   const [reopened, setReopened] = useState<ReadonlySet<string>>(() => new Set());
@@ -114,8 +115,7 @@ export function WrapUp() {
       const keep = wrapUpKeep(plan.cases);
       const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep);
       const changed = result.left.length;
-      // Nothing logged (every case changed): no success haptic.
-      if (plan.log.length > changed) feel("caseSaved");
+      if (plan.log.length > changed) feel("caseSaved"); // Nothing logged (every case changed): no success haptic.
       setSaid(
         withCount(
           wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),

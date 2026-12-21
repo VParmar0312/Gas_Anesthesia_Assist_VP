@@ -12,7 +12,7 @@ import {
   type LogField,
   type LogQuestion,
 } from "../../content/logQuestions";
-import type { ConfirmRow } from "../../content/logFlow";
+import type { WrapValue } from "./wrapUpValues";
 import { wrapUpValues } from "./wrapUpValues";
 
 export { wrapUpShownValues, wrapUpSuggestedHint, wrapUpValues, wrapUpValueText, wrapUpValuesSpoken } from "./wrapUpValues";
@@ -52,10 +52,10 @@ export type WrapCard = {
   /** How many questions the case has open. */
   open: number;
   /**
-   * S-179: the values the Log would file for this case (anesthesia, ASA, age band, attending, site, category), as the
-   * log sheet's confirmation rows write them; a value still suggested carries `suggested` (D-51), the site never does.
+   * S-179: the values the Log would file (anesthesia, ASA, age band, attending, site, category, as the confirmation rows
+   * write them; S-189: and the procedure, airway, lines or monitoring while suggested); a suggestion carries `suggested`.
    */
-  values: ConfirmRow[];
+  values: WrapValue[];
 };
 
 /** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed. */

@@ -919,12 +919,12 @@ test("S-179: a case that owes nothing shows the values the Log files, each sugge
   assert.equal(src.match(/<IncludeValues\b/g)?.length, 1, "drawn by hand only in the include branch; question cards use withValues");
   // IncludeValues: one wrapping line of the values, its own spoken label, the Suggested mark after each suggested value.
   const row = readFileSync(join(__dirname, "..", "features/log/IncludeValues.tsx"), "utf8").replace(/\s+/g, " ");
-  assert.match(row, /if \(!values\.length\) return null; return \( <View accessible accessibilityLabel=\{wrapUpValuesSpoken\(values\)\} style=\{\{ flexDirection: "row", flexWrap: "wrap",/);
+  assert.match(row, /if \(!values\.length\) return null; const sets = \[values\.filter\(\(v\) => !wrapUpExtra\(v\)\), \.\.\.values\.filter\(wrapUpExtra\)\.map\(\(v\) => \[v\]\)\]\.filter\( \(set\) => set\.length, \); return \( <View accessible accessibilityLabel=\{wrapUpValuesSpoken\(values\)\} style=\{\{ paddingLeft: left,/);
   // Fix pass (design review): each value is one unbreakable item with its mark, so a line breaks only between values.
   // Fix pass 2: no " · " separator (it hung at a wrapped line's end, "ASA 2 ·"); a fixed 12 pt column gap sets values
-  // apart instead.
-  assert.match(row, /alignItems: "center", columnGap: 12, paddingLeft:/);
-  assert.match(row, /\{values\.map\(\(v\) => \( <View key=\{v\.field\} style=\{\{ flexDirection: "row", alignItems: "center", flexShrink: 1 \}\}> <Txt muted size=\{13\}> \{wrapUpValueText\(v\)\} <\/Txt> \{v\.suggested \? <SuggestedMark fontScale=\{fontScale\} \/> : null\} <\/View> \)\)\}/);
+  // apart instead. S-189: each set (the confirmation fields; each extra row a build suggested) is its own wrapping line.
+  assert.match(row, /\{sets\.map\(\(set\) => \( <View key=\{set\[0\]\.field\} style=\{\{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 \}\}>/);
+  assert.match(row, /\{set\.map\(\(v\) => \( <View key=\{v\.field\} style=\{\{ flexDirection: "row", alignItems: "center", flexShrink: 1 \}\}> <Txt muted size=\{13\}> \{wrapUpValueText\(v\)\} <\/Txt> \{v\.suggested \? <SuggestedMark fontScale=\{fontScale\} \/> : null\} <\/View> \)\)\}/);
   assert.doesNotMatch(row.slice(row.indexOf("export function IncludeValues")), /·/, "no separator character on the values line");
   // One 13/19 rhythm: the mark's word sits on the value text's 19 pt line, its sparkle inside the cap height, the
   // Suggested word and role from the provenance model (purple means Suggested only, D-60), and no row gap or 28 pt

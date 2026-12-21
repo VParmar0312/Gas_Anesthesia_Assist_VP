@@ -8,6 +8,8 @@
  * Fix pass 2 (design review): no " · " separators, which hung at the end of a wrapped line ("ASA 2 ·"); values are set
  * apart by a fixed 12 pt horizontal gap (columnGap only, so the 19 pt line step is untouched), and the mark is one weight
  * lighter than a label (medium, 500) so the value stays the hero.
+ * S-189: each extra row a build suggested (wrapUpExtra) is labelled ("Lines: Arterial line") and takes its own line
+ * under the confirmation fields' line. Every line keeps the 12 pt gap and no separator, so none starts or ends with one.
  */
 import React from "react";
 import { Text, useWindowDimensions, View } from "react-native";
@@ -17,8 +19,7 @@ import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { Sparkles } from "../../components/ui/icons";
 import { provenance, provenanceText } from "../../components/flow/model";
 import { roles, typeScale } from "../../constants/theme";
-import type { ConfirmRow } from "../../content/logFlow";
-import { wrapUpValuesSpoken, wrapUpValueText } from "./wrapUpValues";
+import { wrapUpExtra, wrapUpValuesSpoken, wrapUpValueText, type WrapValue } from "./wrapUpValues";
 
 /**
  * The Suggested mark at the value text's size: the sparkle within the cap height, the word on the same 19 pt line
@@ -43,31 +44,30 @@ function SuggestedMark({ fontScale }: { fontScale: number }) {
  */
 type Lead = "check" | "row" | "text";
 
-export function IncludeValues({ values, lead = "check" }: { values: readonly ConfirmRow[]; lead?: Lead }) {
+export function IncludeValues({ values, lead = "check" }: { values: readonly WrapValue[]; lead?: Lead }) {
   const { fontScale } = useWindowDimensions();
   const icon = lead === "row" && fontScale < ACCESSIBILITY_SCALE ? scaledIconSize(20, fontScale) + 12 : 0;
   const left = lead === "check" ? scaledIconSize(24, fontScale) + 12 : 16 + icon;
   if (!values.length) return null;
+  const sets = [values.filter((v) => !wrapUpExtra(v)), ...values.filter(wrapUpExtra).map((v) => [v])].filter(
+    (set) => set.length,
+  );
   return (
     <View
       accessible
       accessibilityLabel={wrapUpValuesSpoken(values)}
-      style={{
-        flexDirection: "row",
-        flexWrap: "wrap",
-        alignItems: "center",
-        columnGap: 12,
-        paddingLeft: left,
-        paddingRight: lead === "check" ? 0 : 16,
-        paddingBottom: 8,
-      }}
+      style={{ paddingLeft: left, paddingRight: lead === "check" ? 0 : 16, paddingBottom: 8 }}
     >
-      {values.map((v) => (
-        <View key={v.field} style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
-          <Txt muted size={13}>
-            {wrapUpValueText(v)}
-          </Txt>
-          {v.suggested ? <SuggestedMark fontScale={fontScale} /> : null}
+      {sets.map((set) => (
+        <View key={set[0].field} style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 }}>
+          {set.map((v) => (
+            <View key={v.field} style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
+              <Txt muted size={13}>
+                {wrapUpValueText(v)}
+              </Txt>
+              {v.suggested ? <SuggestedMark fontScale={fontScale} /> : null}
+            </View>
+          ))}
         </View>
       ))}
     </View>
@@ -79,7 +79,7 @@ export function IncludeValues({ values, lead = "check" }: { values: readonly Con
  * it when a value is still suggested (wrapUpShownValues); otherwise the head alone, unchanged, so a Row stays RowGroup's
  * direct child and keeps its hairline inset.
  */
-export function withValues(head: React.ReactElement, values: readonly ConfirmRow[]): React.ReactElement {
+export function withValues(head: React.ReactElement, values: readonly WrapValue[]): React.ReactElement {
   if (!values.length) return head;
   return (
     <View key={head.key ?? undefined}>

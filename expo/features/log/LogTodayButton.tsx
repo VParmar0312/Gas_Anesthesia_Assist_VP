@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { AsyncButton, Notice } from "../../components/ui";
+import { useRouter } from "expo-router";
+import { AsyncButton, Button, Notice } from "../../components/ui";
 import { logGroups } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
 import { logView } from "../../content/onboarding";
@@ -13,41 +14,71 @@ import { feel } from "../../services/haptics";
 import { saveToLog } from "../../services/workspaceLog";
 import { useLocalDay } from "../../services/useServiceDay";
 import { useCountLine, withCount } from "./useCountLine";
+import { batchCheckHref, batchKeep, batchSaid, batchSplit, batchTitle } from "./logBatch";
 
 /**
  * W-22. Older preparations get their own explicit action, even when today's group is empty.
+ * S-185 (D-51): the batch logs only the cases holding no value Gas suggested (logBatch.ts batchSplit), and asks that
+ * again of each case as stored when it writes (`keep`), so a build that lands after this render is not logged unseen.
+ * A case with a suggestion is left for a look: the title and the receipt count it ("Logged 3 · 1 to check."). When every
+ * case in the group has one, the button logs nothing and opens where they are checked (batchCheckHref).
+ * Fix pass (design review): Today keeps one filled button at most. The check-only button commits nothing and the
+ * earlier group is the second batch, so both are the outlined (subtle) variant; the title counts only what the tap logs.
  */
 export function LogTodayButton({ min = 1 }: { min?: number }) {
+  const router = useRouter();
   const { data: cases } = useStore(workspaceStore);
   // U1.4 (S-074): the role only; this button sits on Today, which no longer re-renders on every preference write.
   const prefs = { role: usePreference("role") };
   const countLine = useCountLine();
   const [said, setSaid] = useState("");
-  const groups = logGroups(cases, useLocalDay());
-  const batch = (rows: GasCase[], label: string) => {
-    const incomplete = rows.filter((c) => owed(c).length).length;
+  const today = useLocalDay();
+  const groups = logGroups(cases, today);
+  const batch = (rows: GasCase[], group: "today" | "earlier") => {
+    const split = batchSplit(rows);
+    const acgme = logView(prefs.role).acgme;
+    const where = (check = split.check) => batchCheckHref(check, cases, today, acgme, String(Date.now()));
+    // Finish later counts only the cases this batch logs.
+    const incomplete = split.log.filter((c) => owed(c).length).length;
+    const title = batchTitle(group, rows.length, split.log.length, split.check.length, incomplete);
+    if (!split.log.length)
+      return (
+        <Button
+          title={title}
+          subtle
+          hint="Each has a value Gas suggested. Opens them so you see every value before it is logged."
+          onPress={() => {
+            setSaid("");
+            router.push(where());
+          }}
+        />
+      );
     return (
       <AsyncButton
-        title={incomplete ? `${label} · Finish later for ${incomplete}` : label}
+        title={title}
+        subtle={group === "earlier"}
         action={async () => {
           const result = await saveToLog(
             workspaceStore,
             acgmeCaseStore,
-            rows.map((c) => c.id),
+            split.log.map((c) => c.id),
             new Date(),
             incomplete ? "finish-later" : "ready",
+            batchKeep,
           );
-          feel("caseSaved");
-          // S-007: the counts this save moved, as on the Quick Log (Gas's own log until ACGME reads them back).
+          // A case given a suggestion since this render is left out by `keep`: it is one more to check.
+          const toCheck = rows.filter((c) => !batchKeep(c) || result.left.includes(c.id));
+          if (result.logged) feel("caseSaved");
+          // S-007: the counts this save moved, as on the Quick Log (Gas's own log until ACGME reads them back). Finish
+          // later, off a title that leaves cases to check, is said here unless the To finish line below says it.
+          const later = acgme ? 0 : result.owed.length;
           setSaid(
             withCount(
-              `Added ${result.logged} to your case log.` +
-                (logView(prefs.role).acgme && result.owed.length
+              batchSaid(result.logged, toCheck.length, where(toCheck).pathname === "/log", later) +
+                (acgme && result.owed.length
                   ? ` ${result.owed.length} still need details. See To finish on Today.`
                   : ""),
-              logView(prefs.role).acgme
-                ? countLine(result.before, result.log)
-                : null,
+              acgme ? countLine(result.before, result.log) : null,
             ),
           );
         }}
@@ -57,15 +88,8 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
   return (
     <>
       {said ? <Notice appear>{said}</Notice> : null}
-      {groups.today.length >= min
-        ? batch(
-            groups.today,
-            `Log all of today's cases (${groups.today.length})`,
-          )
-        : null}
-      {groups.earlier.length
-        ? batch(groups.earlier, `Log earlier cases (${groups.earlier.length})`)
-        : null}
+      {groups.today.length >= min ? batch(groups.today, "today") : null}
+      {groups.earlier.length ? batch(groups.earlier, "earlier") : null}
     </>
   );
 }
