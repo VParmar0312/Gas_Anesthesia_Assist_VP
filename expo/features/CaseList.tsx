@@ -11,7 +11,7 @@ import { usePagedCount } from "../components/ui/usePagedCount";
  */
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Accordion, Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
+import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
 import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../services/data";
@@ -25,6 +25,8 @@ import { deleteLogged, restoreLogged } from "../services/logTrash";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./log/caseLine";
+import { useLocalDay } from "../services/useServiceDay";
+import { dayTitleIn } from "../utils/dayTitle";
 import { CaseCard, SwipeRow } from "../components/flow";
 import { ReadyList } from "./log/LogLists";
 import { loggedCard, openTarget, readyCases } from "./log/logListsModel";
@@ -53,8 +55,10 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     );
   const [show, setShow] = useState<CaseFilter>("All");
   const [open, setOpen] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
   const empty = cases.loaded && !cases.error && cases.data.length === 0;
   const now = new Date();
+  const today = useLocalDay();
 
   useEffect(() => {
     if (
@@ -228,21 +232,35 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         ) : null}
       </View>
       )}
+      {/* S-172 fix (native feel): Trash opens with the same chevron row as Logged and Older log (a fill, no border, no
+          +/− glyph). */}
       {trash.data.length > 0 && (
-        <Accordion title={`Trash (${trash.data.length})`} tone="slate">
-          {trash.error && <Notice error>{trash.error}</Notice>}
-          {trash.data.map((t) => (
-            <Card key={t.case.caseId}>
-              <Txt>{`${t.case.date} · ${t.case.caseId} · ${summary(t.case)}`}</Txt>
-              <Txt muted>{`${daysLeft(t, now)} days left`}</Txt>
-              <Button
-                title={`Restore ${t.case.caseId}`}
-                subtle
-                onPress={() => void restore(t).catch(failed)}
-              />
-            </Card>
-          ))}
-        </Accordion>
+        <View style={{ gap: 8 }}>
+          <RowGroup>
+            <Row
+              title={`Trash (${trash.data.length})`}
+              expanded={trashOpen}
+              hint={trashOpen ? "Hides the deleted cases." : "Shows deleted cases you can restore."}
+              onPress={() => setTrashOpen((o) => !o)}
+            />
+          </RowGroup>
+          {trashOpen ? (
+            <Appear>
+              {trash.error && <Notice error>{trash.error}</Notice>}
+              {trash.data.map((t) => (
+                <Card key={t.case.caseId}>
+                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(t.case)}`}</Txt>
+                  <Txt muted>{`${daysLeft(t, now)} days left`}</Txt>
+                  <Button
+                    title={`Restore ${t.case.caseId}`}
+                    subtle
+                    onPress={() => void restore(t).catch(failed)}
+                  />
+                </Card>
+              ))}
+            </Appear>
+          ) : null}
+        </View>
       )}
     </>
   );

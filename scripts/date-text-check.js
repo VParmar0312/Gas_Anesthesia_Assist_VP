@@ -17,10 +17,17 @@
 //    protocol page (/or/crisis/mh, its Sources row) and a drug page (/library/drug-1, its Sources fold, whose label
 //    source also carries an effective date in its version line). Sources is tapped, then the text is read.
 // None of these routes has a copy-value row (the filing screen's copy list, where a value is shown as ACGME takes it).
-// Not covered: the Log tab's own files, which still write some days raw and are ledger row S-172 (a later unit):
-// features/log/OlderHistory.tsx:170, app/(tabs)/log/index.tsx:217, app/(tabs)/log/rotations.tsx:85 and :173,
-// features/CaseList.tsx:227, features/LogNotices.tsx:81 and :96, features/log/QuickLogSheet.tsx:112. /log is not
-// in the route list below until S-172 lands.
+// 5. S-172: the Log tab's own screens (logPass). The pass-1 seed plus synthetic rows the demo scene lacks: one case in
+//    Trash, one older-log case (gas:cases:v1), one case whose year in program differs from the residency dates, and
+//    two rotations (one covering today, one in the next year). /log is read on Cases, with Logged, Older log, Trash
+//    and the year-mismatch cases opened, then on Progress (the residency line), then with the quick-log sheet open
+//    (/log?repeat=<caseId>; Change details stays shut). /log/rotations is read with its rotations drawn. Its three
+//    typed date fields (Academic year starts, Starts, Ends) still name the YYYY-MM-DD format and hold a typed day:
+//    a named exception (lead decision on S-172), skipped by their labels, and the pass fails unless there are exactly
+//    three. Typed date input across the app is ledger row S-202; ConnectSchedule's feed dates are S-203. On Progress
+//    the How cases count fold is opened too (the ACGME rules' effective date). graduationPass then reads /log with the
+//    D-36 graduation card on screen: two synthetic residencies, one ending in 30 days and one ended 10 days ago, with
+//    no backup made; the pass misses when the card is not shown.
 // Usage: node scripts/date-text-check.js expo/dist [--port 0]   (exits 1 when any numeric date is found)
 const http = require("http"), fs = require("fs"), path = require("path");
 const PORT = require("./port-arg")(0); // --port <n>, 0 = any free port
@@ -186,6 +193,150 @@ async function midnightPass(browser, base) {
   await ctx.close();
 }
 
+/** S-172: the Log tab, its folds, the quick-log sheet and the rotation schedule, with the rows each one draws. */
+async function logPass(browser, base) {
+  const s = seed();
+  const log = JSON.parse(s["gas:acgme-cases:v1"]);
+  const last = log.data[log.data.length - 1];
+  const p = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const shift = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return ymd(d);
+  };
+  const next = new Date().getFullYear() + 1;
+  // One case whose year in program is wrong for its day (LogNotices), and one deleted case still in Trash (CaseList).
+  log.data.push({ ...last, caseId: `${last.caseId}M`, date: shift(-2), yearInProgram: 3 });
+  s["gas:acgme-cases:v1"] = JSON.stringify(log);
+  s["gas:acgme-trash:v1"] = JSON.stringify({
+    version: 1,
+    data: [{ case: { ...last, caseId: `${last.caseId}T`, date: shift(-3) }, deletedAt: new Date().toISOString() }],
+  });
+  s["gas:cases:v1"] = JSON.stringify({
+    version: 1,
+    data: [
+      { id: "syn-older-1", month: `${next - 2}-09`, ageMonths: 540, asa: 2, emergency: false, procedure: "Synthetic hernia repair", techniques: ["general"], credits: [], note: "" },
+    ],
+  });
+  s["gas:rotations:v1"] = JSON.stringify({
+    version: 1,
+    data: [
+      { id: "syn-rot-1", name: "Synthetic block A", service: "General OR", start: shift(-7), end: shift(20) },
+      { id: "syn-rot-2", name: "Synthetic block B", service: "Obstetric", start: `${next}-02-01`, end: `${next}-02-28` },
+    ],
+  });
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce" });
+  await ctx.addInitScript((v) => {
+    if (sessionStorage.getItem("seeded")) return;
+    for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x);
+    sessionStorage.setItem("seeded", "1");
+  }, s);
+  const page = await ctx.newPage();
+  const miss = (m) => {
+    console.log(m);
+    hits.push(m);
+  };
+  const open = async (name, where, role = "button") => {
+    const c = page.getByRole(role, { name }).filter({ visible: true }).first();
+    if (!(await c.count())) return miss(`${where}: nothing to open (the check did not run there)`);
+    await c.click();
+    await page.waitForTimeout(400);
+    await scan(page, where);
+  };
+  await page.goto(`${base}/log`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  await scan(page, "/log");
+  await open(/^Logged \(\d+\)/, "/log, Logged open");
+  await open(/^Older log \(\d+\)/, "/log, Older log open");
+  await open(/Trash \(\d+\)$/, "/log, Trash open");
+  await open(/^See the cases$/, "/log, year-mismatch cases open");
+  await open(/^Progress/, "/log, Progress", "tab");
+  if (!(await page.getByText(/^Residency /).filter({ visible: true }).count()))
+    miss("/log, Progress: no residency line (the check did not run there)");
+  // How cases count (HowCasesCount, the ACGME rules' source line with its effective date) is folded: open it.
+  await open(/How cases count$/, "/log, Progress, How cases count open"); // the fold names itself "+ How cases count"
+  if (!(await page.getByText(/Anesthesiology, effective /).filter({ visible: true }).count()))
+    miss("/log, Progress: How cases count did not open (the check did not run there)");
+  await page.goto(`${base}/log?repeat=${encodeURIComponent(last.caseId)}`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  // The repeated case gets a new case ID; the sheet's first line ends with its year in program.
+  if (!(await page.getByText(/ · year \d$/).filter({ visible: true }).count()))
+    miss("/log, quick-log sheet: the sheet did not open (the check did not run there)");
+  await scan(page, "/log, quick-log sheet open");
+  await page.goto(`${base}/log/rotations`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  if (!(await page.getByText(/^Today: Synthetic block A/).filter({ visible: true }).count()))
+    miss("/log/rotations: the current rotation is not on screen (the check did not run there)");
+  // The three typed date fields, skipped by label (named exception, S-172; typed input is S-202); any other count fails.
+  const typed = /^(Academic year starts|Starts|Ends) \(YYYY-MM-DD\)$/;
+  const skipped = await page.evaluate((src) => {
+    const re = new RegExp(src);
+    let n = 0;
+    for (const e of document.querySelectorAll("input")) {
+      if (re.test(e.getAttribute("aria-label") || "")) {
+        e.setAttribute("data-date-check-skip", "1");
+        n++;
+      }
+    }
+    return n;
+  }, typed.source);
+  if (skipped !== 3) miss(`/log/rotations: ${skipped} typed date fields, expected 3 (the skip no longer fits)`);
+  const texts = await page.evaluate(
+    (src) =>
+      [
+        document.body.innerText
+          .split("\n")
+          .filter((l) => !new RegExp(src).test(l.trim()))
+          .join("\n"),
+        ...[...document.querySelectorAll("input:not([data-date-check-skip]),textarea")].map((e) => e.value),
+      ].join("\n"),
+    typed.source,
+  );
+  const found = [...texts.matchAll(NUMERIC)].map((m) =>
+    texts.slice(Math.max(0, m.index - 30), m.index + m[0].length + 10).replace(/\n/g, " | "),
+  );
+  console.log(`/log/rotations (3 typed date fields skipped): ${found.length}`);
+  for (const f of found) console.log(`   ${f}`);
+  hits.push(...found.map((f) => `/log/rotations: ${f}`));
+  await ctx.close();
+}
+
+/**
+ * S-172 fix: the D-36 graduation card (LogNotices) shows only from 90 days before the residency ends with no backup in
+ * that window, so the demo's 3-year residency from 2025-07-01 never draws it. Two synthetic residencies: one ending
+ * 30 days from now ("ends in 30 days (<day>)") and one that ended 10 days ago ("ended on <day>"), no lastExportAt.
+ */
+async function graduationPass(browser, base) {
+  for (const [days, label] of [[30, "ends in 30 days"], [-10, "ended 10 days ago"]]) {
+    const s = seed();
+    const prefs = JSON.parse(s["gas:preferences:v1"]);
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    d.setFullYear(d.getFullYear() - 3);
+    const p = (n) => String(n).padStart(2, "0");
+    prefs.data = { ...prefs.data, residencyStart: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, residencyYears: "3" };
+    delete prefs.data.lastExportAt;
+    s["gas:preferences:v1"] = JSON.stringify(prefs);
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce" });
+    await ctx.addInitScript((v) => {
+      if (sessionStorage.getItem("seeded")) return;
+      for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x);
+      sessionStorage.setItem("seeded", "1");
+    }, s);
+    const page = await ctx.newPage();
+    await page.goto(`${base}/log`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1200);
+    const where = `/log, graduation card (residency ${label})`;
+    if (!(await page.getByText(/^Keep a copy before you graduate$/).filter({ visible: true }).count())) {
+      console.log(`${where}: the card is not on screen (the check did not run there)`);
+      hits.push(`${where}: the card is not on screen (the check did not run there)`);
+    }
+    await scan(page, where);
+    await ctx.close();
+  }
+}
+
 server.listen(PORT, async () => {
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
@@ -194,6 +345,8 @@ server.listen(PORT, async () => {
     await heroPass(browser, base);
     await sourcesPass(browser, base);
     await midnightPass(browser, base);
+    await logPass(browser, base);
+    await graduationPass(browser, base);
   } catch (e) {
     console.error(e);
     process.exitCode = 1;

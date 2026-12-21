@@ -21,6 +21,8 @@ import {
 import { usePagedCount } from "../../components/ui/usePagedCount";
 import { caseStore, useStore } from "../../services/data";
 import type { CaseRecord } from "../../content/cases";
+import { monthTitle } from "../../utils/dayTitle";
+import { ageBandFromMonths } from "../../content/acgme/migrate";
 
 /** How many history cases render at a time (B-38). */
 const HISTORY_PAGE = 50;
@@ -50,7 +52,7 @@ export function OlderHistory() {
               : c.techniques.includes(filter)),
       )
       .filter((c) =>
-        `${c.month} ${c.procedure} ${c.techniques.join(" ")}`
+        `${c.month} ${monthTitle(c.month)} ${c.procedure} ${c.techniques.join(" ")}`
           .toLowerCase()
           .includes(q),
       )
@@ -166,11 +168,13 @@ const HistoryCard = memo(function HistoryCard({
   return (
     <Card>
       <Txt bold>{c.procedure}</Txt>
+      {/* S-172 fix (copy): the age as its ACGME band, as the quick-log sheet and the case cards write it (the stored
+          months are unchanged and still edited on the record), the "·" every other case line uses, and capitalised
+          techniques. */}
       <Txt>
-        {c.month} • {c.ageMonths} months • ASA {c.asa}
-        {c.emergency ? " E" : ""}
+        {`${monthTitle(c.month)} · ${ageBandFromMonths(c.ageMonths)} · ASA ${c.asa}${c.emergency ? " E" : ""}`}
       </Txt>
-      <Txt muted>{c.techniques.join(", ") || "No techniques recorded"}</Txt>
+      <Txt muted>{c.techniques.map(sentence).join(", ") || "No techniques recorded"}</Txt>
       {c.legacy && (
         <Notice caution>
           Legacy record needs reconciliation before credits are assigned.

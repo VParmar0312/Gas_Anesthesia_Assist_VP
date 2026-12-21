@@ -28,6 +28,7 @@ import {
 import { describeFindings } from "../../utils/deidentify";
 import { countsLine, summary } from "./caseLine";
 import { recentDays } from "../../content/logQuestions";
+import { dayTitleIn } from "../../utils/dayTitle";
 
 const NO_CATEGORY = "No listed category";
 
@@ -109,7 +110,7 @@ export function QuickLogSheet({
       <Txt
         muted
         size={13}
-      >{`${draft.caseId} · ${draft.date} · year ${draft.yearInProgram}`}</Txt>
+      >{`${draft.caseId} · ${dayTitleIn(draft.date, today)} · year ${draft.yearInProgram}`}</Txt>
       <Txt bold>{summary(draft)}</Txt>
       {!teamOnCard && (
         <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>

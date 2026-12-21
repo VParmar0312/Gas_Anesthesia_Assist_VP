@@ -1,5 +1,6 @@
 /** D-36 graduation export reminder and D-29 year-in-program mismatch warning, shown at the top of the Log tab. */
 import { useLocalDay } from "../services/useServiceDay";
+import { dateTitle, datesInWords, dayTitleIn } from "../utils/dayTitle";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { SymbolGlyph } from "../components/ui/clinical";
@@ -41,7 +42,9 @@ export default function LogNotices() {
       {prompt && (
         <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt bold>Keep a copy before you graduate</Txt>
-          <Txt>{prompt}</Txt>
+          {/* S-172 fix: the prompt keeps the residency end as content/acgme/graduation.ts writes it (YYYY-MM-DD, pinned by
+              tests/graduation.test.ts); the day is drawn in words here, as CitationPanel draws a checked date. */}
+          <Txt>{datesInWords(prompt)}</Txt>
           {/* U3.5 (S-007): Log a case stays the Log tab's one filled button. */}
           <AsyncButton
             title="Export full backup (JSON)"
@@ -78,7 +81,7 @@ export default function LogNotices() {
             bold
           >{`${mismatched.length} case${mismatched.length === 1 ? "" : "s"}: year in program differs from your residency dates`}</Txt>
           <Txt muted size={13}>
-            {`Counted from your residency start (${residency.start}). Fixing changes only your copy in Gas; check the same cases on ACGME yourself.`}
+            {`Counted from your residency start (${dateTitle(residency.start)}). Fixing changes only your copy in Gas; check the same cases on ACGME yourself.`}
           </Txt>
           <Button
             title={showMismatches ? "Hide the cases" : "See the cases"}
@@ -93,7 +96,7 @@ export default function LogNotices() {
                 <Txt
                   key={c.caseId}
                   size={13}
-                >{`${c.date} · ${c.caseId} · year ${c.yearInProgram} → ${expectedYear(residency, c.date)}`}</Txt>
+                >{`${dayTitleIn(c.date, today)} · ${c.caseId} · year ${c.yearInProgram} → ${expectedYear(residency, c.date)}`}</Txt>
               ))}
           <Button
             title="Fix my year"

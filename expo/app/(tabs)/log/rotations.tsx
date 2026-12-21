@@ -12,9 +12,11 @@ import {
   Field,
   Choice,
   Notice,
-  Card,
   Heading,
   AsyncButton,
+  Appear,
+  Row,
+  RowGroup,
 } from "../../../components/ui";
 import {
   rotationStore,
@@ -35,6 +37,7 @@ import {
 import { localDate } from "../../../features/QuickLog";
 import { pickTextFile } from "../../../services/pickText";
 import { ConnectSchedule } from "../../../features/schedule/ConnectSchedule";
+import { dayRangeIn, dayTitleIn } from "../../../utils/dayTitle";
 
 const academicYearStart = (today: string) => {
   const y = Number(today.slice(0, 4));
@@ -52,6 +55,8 @@ export default function Rotations() {
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(today);
   const [message, setMessage] = useState("");
+  // S-172 fix (density): the one block whose service choice is open ("" for none).
+  const [changing, setChanging] = useState("");
   const current = rotationOn(data, today);
   const sorted = [...data].sort((a, b) => a.start.localeCompare(b.start));
   const add = (rows: Rotation[]) =>
@@ -82,7 +87,7 @@ export default function Rotations() {
       {message ? <Notice>{message}</Notice> : null}
       <Txt bold>
         {current
-          ? `Today: ${current.name} (${current.service}), until ${current.end}`
+          ? `Today: ${current.name} (${current.service}), until ${dayTitleIn(current.end, today)}`
           : "No rotation covers today"}
       </Txt>
 
@@ -111,8 +116,12 @@ export default function Rotations() {
         app, copy all and paste it here. Rotation names are checked for patient
         identifiers on the way in.
       </Txt>
+      {/* S-172 fix (hierarchy, rule 1): of this file's own buttons, Add 13 blocks is the one filled primary; the file,
+          paste and single rotation actions are outline secondaries. ConnectSchedule below draws its own buttons (filled
+          on the iPhone app, where it can read a calendar link: row S-206). */}
       <AsyncButton
         title="Choose an .ics file"
+        subtle
         action={async () => {
           if (!loaded) throw Error("Rotations are still loading.");
           const f = await pickTextFile("calendar");
@@ -130,6 +139,7 @@ export default function Rotations() {
       />
       <Button
         title="Import"
+        subtle
         disabled={!loaded || !ics.includes("BEGIN:VEVENT")}
         onPress={() => void importIcs(ics).then(() => setIcs(""))}
       />
@@ -144,6 +154,7 @@ export default function Rotations() {
       <Field label="Ends (YYYY-MM-DD)" value={end} onChange={setEnd} />
       <Button
         title="Add rotation"
+        subtle
         disabled={
           !loaded ||
           !name.trim() ||
@@ -168,34 +179,55 @@ export default function Rotations() {
       />
 
       <Heading>{`Schedule (${sorted.length})`}</Heading>
-      {sorted.map((r) => (
-        <Card key={r.id}>
-          <Txt bold>{`${r.name} · ${r.start} to ${r.end}`}</Txt>
-          <Choice
-            label="Service"
-            options={services}
-            value={r.service}
-            onChange={(v) =>
-              void rotationStore.update((list) =>
-                list.map((x) =>
-                  x.id === r.id ? { ...x, service: v as Service } : x,
-                ),
-              )
-            }
-          />
-          <View>
-            <Button
-              title={`Remove ${r.name}`}
-              subtle
-              onPress={() =>
-                void rotationStore.update((list) =>
-                  list.filter((x) => x.id !== r.id),
-                )
-              }
-            />
-          </View>
-        </Card>
-      ))}
+      {/* S-172 fix (density): each block is one row with its dates and service; Change service opens the service
+          choice and Remove for that block only. */}
+      {sorted.length > 0 && (
+        <RowGroup>
+          {sorted.map((r) => (
+            <View key={r.id}>
+              <Row
+                title={r.name}
+                detail={`${dayRangeIn(r.start, r.end, today)} · ${r.service}`}
+                value="Change service"
+                expanded={changing === r.id}
+                hint={
+                  changing === r.id
+                    ? "Hides the service choice."
+                    : "Shows the service choice and Remove for this block."
+                }
+                onPress={() => setChanging((c) => (c === r.id ? "" : r.id))}
+              />
+              {changing === r.id ? (
+                <Appear>
+                  <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 8 }}>
+                    <Choice
+                      label="Service"
+                      options={services}
+                      value={r.service}
+                      onChange={(v) =>
+                        void rotationStore.update((list) =>
+                          list.map((x) =>
+                            x.id === r.id ? { ...x, service: v as Service } : x,
+                          ),
+                        )
+                      }
+                    />
+                    <Button
+                      title={`Remove ${r.name}`}
+                      subtle
+                      onPress={() =>
+                        void rotationStore
+                          .update((list) => list.filter((x) => x.id !== r.id))
+                          .then(() => setChanging(""))
+                      }
+                    />
+                  </View>
+                </Appear>
+              ) : null}
+            </View>
+          ))}
+        </RowGroup>
+      )}
     </Screen>
   );
 }

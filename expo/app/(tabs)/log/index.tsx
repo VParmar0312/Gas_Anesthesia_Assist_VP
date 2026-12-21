@@ -1,4 +1,5 @@
 import { useLocalDay } from "../../../services/useServiceDay";
+import { dateTitle } from "../../../utils/dayTitle";
 import { Progress, Panel } from "../../../components/ui/clinical";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
@@ -11,7 +12,9 @@ import {
   Heading,
   Button,
   Notice,
-  Accordion,
+  Appear,
+  Row,
+  RowGroup,
   CitationPanel,
   Segmented,
 } from "../../../components/ui";
@@ -70,6 +73,8 @@ export default function Cases() {
   // form, import and export sit behind ⋯ so the fold keeps the logging actions.
   const [segment, setSegment] = useState<"cases" | "progress">("cases");
   const [more, setMore] = useState(false);
+  // S-059 / S-172 fix: the note on what Progress counts, folded behind one chevron row.
+  const [countsOpen, setCountsOpen] = useState(false);
   // D-16: pace, forecast and this academic year's count for each minimum.
   const { data: prefs } = useStore(preferencesStore);
   // B-18a: a student sees a personal log only (IA §6).
@@ -178,7 +183,12 @@ export default function Cases() {
           {segment === "progress" && (
             <>
               <Panel
-                title={`${loaded && !error ? data.length : "—"} recorded cases`}
+                title={
+                  // S-172 critic (copy): one case reads "1 recorded case".
+                  loaded && !error && data.length === 1
+                    ? "1 recorded case"
+                    : `${loaded && !error ? data.length : "—"} recorded cases`
+                }
                 subtitle="Personal experience · not an official program log"
                 tone="slate"
                 icon="progress"
@@ -187,15 +197,26 @@ export default function Cases() {
                   {"Counts are Gas's own until ACGME reads them back."}
                 </Txt>
               </Panel>
-              {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged. */}
-              <Accordion
-                title="What these counts are, and are not"
-                tone="amber"
-              >
-                <Notice caution>
-                  {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
-                </Notice>
-              </Accordion>
+              {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged.
+                  S-172 fix (native feel): the line is the chevron row Logged and Older log use (a fill, no +/− glyph);
+                  the notice inside keeps its caution icon. */}
+              <View style={{ gap: 8 }}>
+                <RowGroup>
+                  <Row
+                    title="What these counts are, and are not"
+                    expanded={countsOpen}
+                    hint={countsOpen ? "Hides the note on these counts." : "Shows what these counts are, and are not."}
+                    onPress={() => setCountsOpen((o) => !o)}
+                  />
+                </RowGroup>
+                {countsOpen ? (
+                  <Appear>
+                    <Notice caution>
+                      {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
+                    </Notice>
+                  </Appear>
+                ) : null}
+              </View>
               <Heading>Experience progress & requirements</Heading>
               {/* D-88 (GAS2-R12-1 (a)): Progress counts only cases that could be filed; name the ones left out. */}
               {notCountedLine(notCountedYet(acgmeCases)) !== "" && (
@@ -214,7 +235,7 @@ export default function Cases() {
               {residency && (
                 <Txt
                   muted
-                >{`Residency ${residency.start} to ${residencyEnd(residency)} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+                >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyEnd(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
               )}
               {rows.map((r) => (
                 <Card key={r.id}>

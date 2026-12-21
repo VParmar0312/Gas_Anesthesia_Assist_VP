@@ -484,9 +484,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "components/flow/model.ts": { caution: 1 },
     // Section styles: "caution" is an icon name in the SectionIcon type (Watch for's icon), not a role.
     "content/sectionStyle.ts": { caution: 1 },
-    // Log -> Progress: the "What these counts are, and are not" fold, amber with the caution icon Accordion draws for
-    // amber; tests/log-notice-fold.test.ts pins its opening tag as written.
-    "app/(tabs)/log/index.tsx": { amber: 1 },
+    // Log -> Progress: the "What these counts are, and are not" fold is the kit's chevron row since the S-172 fix (no
+    // amber fold); the notice inside is a caution Notice with its icon. tests/log-notice-fold.test.ts pins both.
     // Tonight's board: ready to log (success, twice); the pasted list's summary card, amber when identifiers were
     // removed (Card draws the caution icon) and blue otherwise (info).
     "app/board.tsx": { blueGreen: 3, amber: 1 },

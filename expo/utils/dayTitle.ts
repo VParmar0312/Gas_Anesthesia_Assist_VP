@@ -36,6 +36,18 @@ export function dayTitleIn(day: string, today: string): string {
 }
 
 /**
+ * S-172 critic (typography): a day range as one line reads it, each day kept whole (non-breaking spaces inside a day,
+ * so a line never breaks inside a date) and a shared year written once, at the end: "Mon 1 Feb to Sun 28 Feb 2027";
+ * a range in today's year has no year ("Mon 14 Dec to Thu 31 Dec"); one into the next year names it on the end only
+ * when the start is in today's year ("Mon 14 Dec to Sun 10 Jan 2027").
+ */
+export function dayRangeIn(start: string, end: string, today: string): string {
+  const whole = (s: string) => s.replace(/ /g, "\u00a0");
+  const from = start.slice(0, 4) === end.slice(0, 4) ? dayTitle(start) : dayTitleIn(start, today);
+  return `${whole(from)} to ${whole(dayTitleIn(end, today))}`;
+}
+
+/**
  * U3.8 (S-084): a case month (stored as YYYY-MM) as it reads on screen: "2026-12" → "Dec 2026". A string that is not
  * a YYYY-MM month comes back as given.
  */
