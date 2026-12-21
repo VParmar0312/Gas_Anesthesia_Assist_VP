@@ -27,6 +27,12 @@ Find a procedure); on a clean 375x667 phone it is one scroll down. Choices: (a) 
 checklists row back on the first screen (Plan's fold goes from 9 to 10 controls); (c) reach it only from Today or the
 case page. If nothing is decided: (a); the case page's "Use one of mine" still opens it in one tap.
 
+**GAS2-S4-2: how many digits a calculator result shows (U4.6, S-194).** Where: every tool page (`/tool/<id>`). Results
+show up to six significant digits, for example BMI 24.2215 kg/m², BSA 1.81812 m², drip 0.0266667 mcg/kg/min, while
+the formula block says results are rounded for readability. Choices: (a) keep the raw digits; (b) round on display
+only, for example BMI and kg to 0.1, m² to 0.01, mcg/kg/min and mcg/min to three significant digits (the calculation
+and its tests unchanged); (c) a per-tool rule set with an attending. If nothing is decided: (a).
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),
