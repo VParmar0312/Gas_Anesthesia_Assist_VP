@@ -12,6 +12,7 @@ export function Check({
   onPress,
   disabled = false,
   flat = false,
+  round = false,
 }: {
   label: string;
   /** M-10: a richer rendering of the same text (for example highlighted doses); `label` stays the spoken label. */
@@ -25,11 +26,18 @@ export function Check({
    * ☐ / ☑ mark carries the state, as the box colour did.
    */
   flat?: boolean;
+  /**
+   * U3.6 fix pass (native feel): the list-selection idiom instead of a check box: an empty circle, then the filled
+   * circle with a checkmark (SF checkmark.circle.fill on the iPhone, Icon's Lucide fallback on the web), as iOS marks
+   * a chosen row in an editing list. The Wrap up sheet's include control.
+   */
+  round?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
   // The mark was a Text glyph that grew with the text size; the Icon grows with it too (1x to 2x), as in Row and Chip.
   const { fontScale } = useWindowDimensions();
+  const ink = checked ? t.accent : t.muted;
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -52,7 +60,11 @@ export function Check({
         pressed && !disabled && { opacity: 0.75 },
       ]}
     >
-      <Icon name={checked ? "square-check" : "square"} size={24} color={checked ? t.accent : t.muted} scale={fontScale} />
+      {round ? (
+        <Icon name={checked ? "done" : "circle"} size={24} color={ink} scale={fontScale} />
+      ) : (
+        <Icon name={checked ? "square-check" : "square"} size={24} color={ink} scale={fontScale} />
+      )}
       <View style={{ flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
     </Pressable>
   );

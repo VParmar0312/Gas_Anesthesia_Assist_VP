@@ -41,7 +41,21 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
   ];
   for (const [f, src] of views) {
     const tags = src.match(/<(Async)?Button\b[^>]*?\/?>/g) ?? [];
-    for (const tag of tags) assert.match(tag, /\b(subtle|danger)\b/, `${f}: ${tag.slice(0, 80)}`);
+    // U3.6 (K-23a): the wrap-up sheet's bar holds that sheet's one filled primary, drawn over the tab, never on it:
+    // "Log 5 cases" while cases are open, or (rebase fix pass, nothing open) "Log a case", which closes the wrap-up
+    // before the log sheet opens. The two are the only exceptions and never drawn together (`empty` is "no card");
+    // every other wrap-up control (the answer chips) stays secondary, and the entry is a Row, not a button.
+    const sheetPrimary = /^<Button (title=\{foot\.log\} disabled=\{busy\}|title="Log a case" hint="Closes the wrap-up)/;
+    if (f === "features/log/WrapUp.tsx") {
+      assert.equal(tags.filter((t) => sheetPrimary.test(t)).length, 2, "the wrap-up sheet's filled Log and its empty Log a case");
+      const footer = src.slice(src.indexOf("const footer ="), src.indexOf("const card ="));
+      assert.match(footer, /\{cards\.length > 0 && foot\.log \? \( <Button title=\{foot\.log\} disabled=\{busy\}/, "drawn in the sheet's footer, with cases");
+      assert.match(footer, /\{empty \? \( <Button title="Log a case" hint="Closes the wrap-up/, "drawn in the sheet's footer, with none");
+      assert.match(src, /const empty = storesLoaded && cards\.length === 0;/, "never both");
+      assert.match(src, /<CaseEditorSheet title="Wrap up" [^<]*? actions=\{footer\} >/, "the footer is the sheet's actions");
+    }
+    for (const tag of tags.filter((t) => !(f === "features/log/WrapUp.tsx" && sheetPrimary.test(t))))
+      assert.match(tag, /\b(subtle|danger)\b/, `${f}: ${tag.slice(0, 80)}`);
   }
   assert.ok(siri.indexOf("function InboxCard(") > siri.indexOf("export function SiriInboxBanner("), "the banner comes before the queue card");
   assert.doesNotMatch(flat("features/log/Receipt.tsx"), /<Button\b/, "the receipt's actions are the toast's text buttons");

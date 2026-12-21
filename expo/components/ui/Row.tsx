@@ -39,11 +39,17 @@ export function Row({
   hint,
   disabled = false,
   expanded,
+  numeral = false,
 }: {
   title: string;
   detail?: string;
   /** A short trailing value ("3 of 5", "On"). */
   value?: string;
+  /**
+   * The value is a count: drawn in the numeral role (textRoles.numeral, tabular figures, the text colour), as the
+   * weekly review's counts are, not as a muted setting value. U3.6 rebase fix pass: the Log tab's Wrap up row.
+   */
+  numeral?: boolean;
   icon?: IconName;
   /** Defaults to true for a row that opens something. */
   chevron?: boolean;
@@ -73,7 +79,13 @@ export function Row({
   };
   const iconMark = icon ? <Icon name={icon} color={t.muted} scale={fontScale} /> : null;
   const valueText = value ? (
-    <Text style={{ ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] }}>{value}</Text>
+    <Text
+      style={
+        numeral ? { ...textRoles.numeral, color: t.text } : { ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] }
+      }
+    >
+      {value}
+    </Text>
   ) : null;
   const body = (
     <>
