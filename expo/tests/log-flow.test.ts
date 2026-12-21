@@ -590,7 +590,8 @@ test("U3.3 review fix (copy): the message after logging says what happened and n
   for (const m of [loggedMessage(ready, true), loggedMessage(ready, true, true)])
     assert.doesNotMatch(m, /File all ready/);
   const flow = fs.readFileSync(path.join(__dirname, "..", "features", "LogFlow.tsx"), "utf8");
-  assert.match(flow, /onClose\(withCount\(loggedMessage\(summary, acgme, go, from\), line\)\);/);
+  // S-187: the call also says whether the filing state is known yet (loaded without an error); "Logged." until it is.
+  assert.match(flow, /onClose\(withCount\(loggedMessage\(summary, acgme, go, from, known\), line\)\);/);
   assert.ok(!flow.includes("File all ready."), "the old message is gone");
 });
 

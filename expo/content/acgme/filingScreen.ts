@@ -27,3 +27,9 @@ export function fileSubtitle(c: Titled, status: string, today: string): string {
 export function fileFromLine(day: string, today: string): string {
   return `Can be filed from ${fileDay(day, today)}`;
 }
+
+/**
+ * S-186: the same status where the day is already written beside it (the case page's subtitle, "Tue 22 Dec · Can be
+ * filed that day"), so the day is not read twice. The filing screen's own line keeps the day (fileFromLine).
+ */
+export const FILE_THAT_DAY = "Can be filed that day";

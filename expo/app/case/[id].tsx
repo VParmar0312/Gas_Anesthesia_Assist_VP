@@ -24,7 +24,8 @@ export default function CaseScreen() {
   }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
-  const { data: filing } = useCurrentFilings();
+  const filings = useCurrentFilings();
+  const filing = filings.data;
   const { data: prefs } = useStore(preferencesStore);
   const c = cases.find((x) => x.id === id);
   if (!c)
@@ -44,6 +45,8 @@ export default function CaseScreen() {
         c,
         filing[c.draft.caseId]?.status,
         logView(prefs.role).acgme,
+        // S-187: no filing word until the filings store has loaded without an error.
+        filings.loaded && !filings.error,
       )}
       back
     >

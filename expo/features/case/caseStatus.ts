@@ -3,7 +3,7 @@ import { displayStatus } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
 import { notYetFileable } from "../../content/acgme/batch";
-import { fileFromLine } from "../../content/acgme/filingScreen";
+import { FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import { removedFromLog } from "../../content/logFlow";
 
@@ -94,15 +94,25 @@ export const ON_ACGME: readonly string[] = ["filed", "submitted", "changed"];
  * "Sat 19 Dec · Planned · Dr A" under the case title; the word comes from statusWord. S-168: a case on ACGME (filed,
  * submitted, changed since filing) leaves the word out, "Sun 20 Dec · Attending B", because the status row under the
  * header already says it.
+ * S-186: the subtitle starts with the case's day, so a case that waits for its day says "Can be filed that day", not
+ * the filing screen's "Can be filed from Tue 22 Dec" (the day twice).
+ * S-187: `filingKnown` is false while the filings store loads or cannot be read; a logged case then says "Logged", never
+ * a filing word ("Ready to file", "Can be filed …"), because it may already be on ACGME.
  */
 export function caseSubtitle(
   c: GasCase,
   status?: FilingState["status"],
   acgme = true,
+  filingKnown = true,
 ): string {
   const attending = c.draft.attending.trim();
+  const said = statusWord(c, status);
+  const waits = said === fileFromLine(c.draft.date, localDate());
+  const logged =
+    !!c.loggedAt &&
+    (!acgme || (!filingKnown && (waits || said === CASE_STATUS.ready)));
   const word = ON_ACGME.includes(displayStatus(c, status))
     ? ""
-    : ` · ${!acgme && c.loggedAt ? "Logged" : statusWord(c, status)}`;
+    : ` · ${logged ? "Logged" : waits ? FILE_THAT_DAY : said}`;
   return `${friendlyDay(c.draft.date)}${word}${attending ? ` · ${attending}` : ""}`;
 }

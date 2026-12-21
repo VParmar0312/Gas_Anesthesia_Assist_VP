@@ -180,17 +180,20 @@ export const CHANGED_ON_ACGME =
  * is next, and names no button that is not on screen. After "Log and file now" the filing screen is already open, so
  * the message says only that the case was logged. S-163: `fileFrom` is the day a case dated after today can be filed
  * ("Mon 21 Dec", as the filing screen writes it); such a case is not ready to file yet, so the message says when it is.
+ * S-187: `filingKnown` is false until the filings store has loaded without an error; the message is then "Logged.".
  */
 export function loggedMessage(
   s: Pick<ConfirmSummary, "needs" | "faults">,
   acgme: boolean,
   filing = false,
   fileFrom?: string,
+  filingKnown = true,
 ): string {
   if (!acgme) return "Logged.";
   const owedNow = [...s.needs, ...s.faults];
   if (owedNow.length) return `Logged. Still needs: ${owedNow.join(", ")}.`;
-  if (filing) return "Logged.";
+  // S-187: while the filings store loads (or cannot be read) the case may already be on ACGME, so say nothing of filing.
+  if (filing || !filingKnown) return "Logged.";
   return fileFrom ? `Logged · can be filed from ${fileFrom}.` : "Logged · ready to file.";
 }
 

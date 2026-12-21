@@ -83,6 +83,9 @@ export function LogFlow({
       filingStatus === "submitted" ||
       filingStatus === "changed");
   const changed = sent && filingStatus === "changed";
+  // S-187: until the filings store has loaded without an error, a logged case may already be on ACGME; `sent` cannot
+  // tell yet, so nothing below says it is ready to file.
+  const known = filings.loaded && !filings.error;
   const context = {
     attendings: knownValues(log, "attending"),
     sites: knownValues(log, "site"),
@@ -134,6 +137,11 @@ export function LogFlow({
       );
       return;
     }
+    if (c.loggedAt && !known) {
+      // S-187: the filing state is not known yet; close as for a filed case, with no word about filing.
+      onClose();
+      return;
+    }
     if (!c.loggedAt) {
       // Both footer buttons wait while either one saves, so one tap of each cannot log the case twice.
       setBusy(true);
@@ -159,7 +167,7 @@ export function LogFlow({
     // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
     // S-163: a case dated after today is not ready to file yet; the message names the day it can be (filing screen's words).
     const from = notYetFileable(c.draft, today) ? fileDay(c.draft.date, today) : undefined;
-    onClose(withCount(loggedMessage(summary, acgme, go, from), line));
+    onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
     if (go) router.push(`/file/${caseId}`);
   };
   const logAndFile = () => {

@@ -197,6 +197,8 @@ const JOURNEYS = {
     ["note", "Capture: complete demo case dated tomorrow, logged, filing screen says when (S-163)"],
     ["scene", "demo"], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log case"],
     ["notSee", "Log and file now"], ["tap", "Log case"], ["see", /^Logged · can be filed from /],
+    // S-186: the case page's subtitle names the day once ("Tue 22 Dec · Can be filed that day · …").
+    ["see", "Can be filed that day"], ["shot", "case-future-logged"],
     ["goFileOf", "case-demo-lap-chole"], ["seeFileFrom", "case-demo-lap-chole"], ["notSee", /Submit/],
     ["shot", "file-not-yet-fileable"], ["mark", "logged; the filing screen waits for the case's day"],
     // U3.3 (S-005, D-49): a complete case is logged and its filing screen opens in the same tap. A case read from a

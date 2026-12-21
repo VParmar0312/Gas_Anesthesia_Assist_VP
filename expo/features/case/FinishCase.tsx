@@ -36,12 +36,14 @@ import { ActionList, type Fold } from "./Details";
  * Log stage and drops the preparation line (CasePage); the Log area below keeps only its list.
  */
 export function useLogStatus(c: GasCase) {
-  const { data: filing } = useCurrentFilings();
+  const { data: filing, loaded, error } = useCurrentFilings();
   const { data: prefs } = useStore(preferencesStore);
   const { acgme } = logView(prefs.role);
   const status = displayStatus(c, filing[c.draft.caseId]?.status);
   const sent = status === "filed" || status === "submitted" || status === "changed";
-  return { status, sent, acgme };
+  // S-187: false until the filings store has loaded without an error; `sent` cannot be trusted before that.
+  const known = loaded && !error;
+  return { status, sent, acgme, known };
 }
 
 /**
@@ -88,7 +90,7 @@ export function FinishCase({
   folds?: readonly Fold[];
 }) {
   const missing = owed(c);
-  const { sent, acgme } = useLogStatus(c);
+  const { sent, acgme, known } = useLogStatus(c);
   // S-163: a complete case dated after today waits for its day; the line says when, as the filing screen does.
   const today = useLocalDay();
   const waiting = notYetFileable(c.draft, today);
@@ -162,9 +164,11 @@ export function FinishCase({
                   ? "In your case log."
                   : missing.length
                     ? needs
-                    : waiting
-                      ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
-                      : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
+                    : !known
+                      ? "In your case log."
+                      : waiting
+                        ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
+                        : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
               </Txt>
               {missing.length ? (
                 <Button
