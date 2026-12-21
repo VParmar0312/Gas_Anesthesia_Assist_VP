@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useState } from "react";
+import React, { PropsWithChildren, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TextInput,
   StyleSheet,
   useWindowDimensions,
+  Platform,
 } from "react-native";
 import {
   Activity,
@@ -42,6 +43,7 @@ import { useTheme, Txt, Appear } from ".";
 import { roleProps, useRoleProps, useRoleStyle } from "./Txt";
 import { textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
+import { Icon } from "./Icon";
 export const symbols = {
   activity: Activity,
   baby: Baby,
@@ -442,43 +444,79 @@ export function SearchField({
   placeholder = "Search drugs, tools, labs…",
   value,
   onChange,
+  accessibilityLabel = "Search names, aliases or topics",
 }: {
   value: string;
   placeholder?: string;
   onChange: (s: string) => void;
+  /** The field's spoken name; a screen with its own placeholder passes a name that matches it (WCAG 2.5.3). */
+  accessibilityLabel?: string;
 }) {
   const t = useTheme();
+  // U4.7 fix 4: keyboard focus shows on the box (a 2 pt accent border), not as the browser's ring round the bare input.
+  // The padding and the input's height give back the extra point on each side, so focus moves nothing.
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   return (
     <View
       style={{
         backgroundColor: t.surface,
-        borderWidth: 1,
-        borderColor: t.line,
+        borderWidth: focused ? 2 : 1,
+        borderColor: focused ? t.accent : t.line,
         borderRadius: 12,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        paddingHorizontal: 16,
+        paddingHorizontal: focused ? 15 : 16,
       }}
     >
       <Search color={t.muted} size={22} />
       <TextInput
-        accessibilityLabel="Search names, aliases or topics"
+        accessibilityLabel={accessibilityLabel}
+        ref={inputRef}
+        returnKeyType="search"
         placeholder={placeholder}
         placeholderTextColor={t.muted}
         value={value}
         onChangeText={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCorrect={false}
         autoCapitalize="none"
         style={{
           flex: 1,
           minWidth: 0,
-          minHeight: 56,
+          minHeight: focused ? 54 : 56,
           fontSize: typeScale.body.size,
           color: t.text,
-          paddingVertical: 16,
+          paddingVertical: focused ? 15 : 16,
+          // Web only: React Native's types list only solid, dotted and dashed; react-native-web passes "none" to CSS.
+          ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as unknown as object) : {}),
         }}
       />
+      {/* U4.7 critic (native feel): clears the text and keeps the field focused, shown only while there is text, on iOS
+          and the web alike (clearButtonMode is iOS-only); a 44 pt target, as Library's field (U4.4). */}
+      {value ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          hitSlop={4}
+          onPress={() => {
+            onChange("");
+            inputRef.current?.focus();
+          }}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            marginRight: -12,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Icon name="close" />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

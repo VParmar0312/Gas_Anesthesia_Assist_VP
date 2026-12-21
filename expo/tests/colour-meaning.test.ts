@@ -65,9 +65,10 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     "features/filing/MatchCardView.tsx": 1,
     // Theme: the Tone type (purple, rose) and roleTone (danger = rose, suggested = purple).
     "constants/theme.ts": 4,
-    // Discovery: the Library root's Crisis tile (U4.4), the Tools grid's Crisis protocols tile, and the crisis row's
-    // tone (roleTone.danger).
-    "features/Discovery.tsx": 3,
+    // Discovery: the Library root's Crisis tile (U4.4) and the crisis row's tone (roleTone.danger). U4.7 (S-091): the
+    // Crisis protocols tile left with the Tools grid; Tools (app/(tabs)/or/tools.tsx) names no rose: its crisis row is
+    // EntryRow's, counted here.
+    "features/Discovery.tsx": 2,
     // Tab bar: the OR tab's crisis icon (t.danger).
     "app/(tabs)/_layout.tsx": 1,
     // iPhone native tabs: the OR tab's crisis icon tint, selected colour and selected label (t.danger).
@@ -183,7 +184,7 @@ test("U2.3b (D-60): the favourite star is not amber, since amber means caution",
   assert.match(star, /fill=\{on \? t\.accent : "transparent"\}/);
 });
 
-test("U2.3b (D-60): every category tile in Discovery is slate and told apart by its icon; only the Crisis tiles are rose", () => {
+test("U2.3b (D-60): every category tile in Discovery is slate and told apart by its icon; only the Crisis tile is rose", () => {
   const src = fs
     .readFileSync(path.join(root, "features/Discovery.tsx"), "utf8")
     .replace(/^\s*\/\/.*$/gm, "")
@@ -199,8 +200,9 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
   const tiles = grids.flat();
   assert.equal(tiles.length, src.match(/<Tile\b/g)?.length, "every Tile sits in a Grid and was parsed");
   // U4.4 (S-088): the Library root's five tiles became four ways in (Crisis among them); its other shortcuts are list
-  // rows (U4.4 fix 6, rule 2), not tiles.
-  assert.equal(tiles.length, 12, "four OR tools, four Prepare and four Library root tiles");
+  // rows (U4.4 fix 6, rule 2), not tiles. U4.7 (S-091): the four OR tools tiles left with Discovery's Tools page; Tools
+  // is a grouped list of rows (its panels are in slateScreens below, and its crisis row is EntryRow's crisis tone).
+  assert.equal(tiles.length, 8, "four Prepare and four Library root tiles");
   for (const tile of tiles) {
     assert.ok(tile.title && tile.icon, "a Tile has a literal title and icon");
     // A tone held in a variable or an expression would not be seen here, so it is refused: the tone is a literal.
@@ -208,7 +210,7 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
     if (tile.icon === "crisis") assert.equal(tile.tone, "rose", `${tile.title}: the danger role`);
     else assert.equal(tile.tone, "slate", `${tile.title}: no category colour`);
   }
-  assert.deepEqual(tiles.filter((x) => x.tone !== "slate").map((x) => x.title), ["Crisis", "Crisis protocols"]);
+  assert.deepEqual(tiles.filter((x) => x.tone !== "slate").map((x) => x.title), ["Crisis"]);
   // With no colour to separate them, no two tiles in one grid share a glyph.
   for (const grid of grids)
     assert.equal(new Set(grid.map((x) => x.icon)).size, grid.length, `own icon per tile: ${grid.map((x) => x.icon).join(", ")}`);
@@ -297,6 +299,8 @@ const slateScreens: Record<
   "features/log/QuickLog.tsx": { tags: 0 },
   "features/log/Shortcuts.tsx": { tags: 1 },
   "features/log/QuickLogSheet.tsx": { tags: 1 },
+  // U4.7 (S-091): Tools, one slate panel per question group and one for the search results; no tiles.
+  "app/(tabs)/or/tools.tsx": { tags: 2 },
 };
 
 test("U2.3b fix 4 (D-60): on the converted screens every panel, fold and tile is slate; amber only with the caution icon", () => {
@@ -877,6 +881,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (U4.4 fix, native feel): Library's focused search field's ring, as Field's (the web's square outline
     // removed).
     "features/Discovery.tsx": 1,
+    // Control: the focused search field's border (SearchField; U4.7 fix 4, keyboard focus shown on the box).
+    "components/ui/clinical.tsx": 1,
     // Controls: the "Type a value" / "Use slider" link and the slider's thumb.
     "components/ui/AdaptiveSlider.tsx": 2,
     // Control: the toast's action (Undo).

@@ -83,10 +83,12 @@ test("U4.4: the field has a Search key and a clear button shown only while there
   );
   assert.match(field, /<Icon name="close" \/>/);
   assert.match(field, /<TextInput\s+ref=\{inputRef\}/, "the ref the screen focuses");
-  // The kit's SearchField is unchanged by U4.4: no Search key, clear button or ref there.
+  // The kit's SearchField opens no row on the Search key (that is Library's, onSubmit above). U4.7's critic gave the kit
+  // field its own clear button (pinned in tests/tool-groups.test.ts), so a clear control there is no longer a sign that
+  // Library's field leaked into it.
   const kit = fileText("components/ui/clinical.tsx");
   const shared = kit.slice(kit.indexOf("export function SearchField"), kit.indexOf("export { EmptyState }"));
-  assert.doesNotMatch(shared, /onSubmitEditing|Clear search|inputRef/);
+  assert.doesNotMatch(shared, /onSubmitEditing|onSubmit\b/);
 });
 
 test("U4.4 fix 4: the Search key opens the top row the list shows (the best reference, else the first of the resident's cases), from the typed text", () => {

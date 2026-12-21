@@ -55,8 +55,6 @@ import {
   PanelRows,
 } from "../components/ui/clinical";
 import { appstoreRoutes } from "../content/appstore/library";
-/** S-009: the App Store screens drawn as tiles at the top of Tools (the grid below in Discovery). */
-export const TOOL_TILE_IDS = ["gas-calculators", "gas-pediatric", "gas-drugs", "gas-crisis"];
 export function entryRoute(entry: Entry): Href {
   if (appstoreRoutes[entry.id]) return appstoreRoutes[entry.id] as Href;
   if (entry.id === "airway") return "/(tabs)/today/airway-assessment";
@@ -293,13 +291,9 @@ function SearchPage({
   );
   const entries = useMemo(
     () =>
-      facetSearch(catalog, deferredQuery, kind, category, notesById).filter(
-        (e) =>
-          // S-009 (one entry per concept): while the Tools tiles show, their four App Store screens are not listed
-          // again below them; a search still finds them.
-          !(title === "Tools" && !deferredQuery && TOOL_TILE_IDS.includes(e.id)),
-      ),
-    [deferredQuery, kind, category, notesById, title],
+      // U4.7 (S-091): the Tools tiles left Discovery, so no catalog entry is held back here any more.
+      facetSearch(catalog, deferredQuery, kind, category, notesById),
+    [deferredQuery, kind, category, notesById],
   );
   // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
   // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
@@ -400,12 +394,10 @@ function SearchPage({
     <Screen
       title={title}
       subtitle={
-        title === "Tools"
-          ? "See the inputs. Understand the result."
-          : title === "Plan"
-            ? "Equipment, context and a shared plan."
-            : // U4.4 (S-088): the Library root opens on its search field, with no line above it.
-              undefined
+        title === "Plan"
+          ? "Equipment, context and a shared plan."
+          : // U4.4 (S-088): the Library root opens on its search field, with no line above it.
+            undefined
       }
     >
       {lead}
@@ -557,40 +549,8 @@ function SearchPage({
           </ScrollView>
         </>
       )}
-      {/* U2.3b (S-077, D-60): every category tile is slate and told apart by its icon; rose only for Crisis protocols.
-          Amber here read as the caution it means on drug pages. */}
-      {!query && title === "Tools" && (
-        <Grid>
-          <Tile
-            title="Clinical calculators"
-            subtitle="Weight, fluids, blood, LA, MAC, PONV, drips, antibiotics"
-            icon="calculator"
-            tone="slate"
-            onPress={() => router.push("/appstore/calculators")}
-          />
-          <Tile
-            title="Pediatric sizing"
-            subtitle="ETT, LMA, blade, doses"
-            icon="baby"
-            tone="slate"
-            onPress={() => router.push("/appstore/pediatric")}
-          />
-          <Tile
-            title="Drug reference"
-            subtitle="67 drugs and anticoagulation"
-            icon="pill"
-            tone="slate"
-            onPress={() => router.push("/appstore/references")}
-          />
-          <Tile
-            title="Crisis protocols"
-            subtitle="13 step-by-step protocols"
-            icon="crisis"
-            tone="rose"
-            onPress={() => router.push("/appstore/crisis")}
-          />
-        </Grid>
-      )}
+      {/* U2.3b (S-077, D-60): every category tile is slate and told apart by its icon. Amber here read as the caution it
+          means on drug pages. U4.7 (S-091): Tools is its own screen (app/(tabs)/or/tools.tsx); its tile grid left here. */}
       {!query && title === "Prepare" && (
         <Grid>
           <Tile

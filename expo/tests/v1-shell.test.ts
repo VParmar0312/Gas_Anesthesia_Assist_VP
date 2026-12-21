@@ -3,9 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { fileText, whereIs } from "./helpers/source";
+import { fileText } from "./helpers/source";
 import { catalog } from "../content/catalog";
 import { appstoreRoutes } from "../content/appstore/library";
+import { calculatorViewHref, calculatorViewOf, toolGroups } from "../content/toolGroups";
+import { initialCalcTab } from "../content/calculatorViews";
 
 const root = join(__dirname, "..");
 const files = (dir: string): string[] =>
@@ -32,13 +34,45 @@ test("S-009: the OR tab has one crisis list, and the App Store set is a row in i
   assert.ok(discovery.indexOf("if (appstoreRoutes[entry.id])") < discovery.indexOf('entry.kind === "crisis"'));
 });
 
-test("S-009: Tools lists each App Store screen once: the tiles, not a second row, until a search is typed", () => {
-  const src = fileText(whereIs("export const TOOL_TILE_IDS", "discovery")[0]);
-  const ids = JSON.parse(src.match(/export const TOOL_TILE_IDS = (\[[^\]]*\]);/)![1]) as string[];
-  const tiles = src.slice(src.indexOf('{!query && title === "Tools" && ('), src.indexOf('{!query && title === "Prepare" && ('));
-  const tileRoutes = [...tiles.matchAll(/router\.push\("(\/appstore\/[a-z]+)"\)/g)].map((m) => m[1]).sort();
-  assert.deepEqual(ids.map((id) => appstoreRoutes[id]).sort(), tileRoutes, "every hidden row has its tile, and only those");
-  assert.match(src.replace(/\s+/g, " "), /!\(title === "Tools" && !deferredQuery && TOOL_TILE_IDS\.includes\(e\.id\)\)/);
+// U4.7 (S-091): Tools is its own grouped screen (app/(tabs)/or/tools.tsx over content/toolGroups.ts); the Discovery tile
+// grid this test read is gone, so the rule is held on the screen that draws Tools now.
+test("S-009: Tools lists each App Store screen once: one row per screen, and no two rows open the same view", () => {
+  const src = fileText("app/(tabs)/or/tools.tsx").replace(/\s+/g, " ");
+  // The screen draws the groups' ids, each id once, as its rows.
+  assert.match(src, /toolGroups\.map\(\(group\) => \( <Panel key=\{group\.title\}/);
+  assert.match(src, /group\.ids\.flatMap\(\(id\) => \{ const entry = byId\.get\(id\);/);
+  const ids = toolGroups.flatMap((g) => g.ids);
+  // Every App Store screen the catalog lists as a tool is a row, once.
+  const screens = Object.keys(appstoreRoutes).filter((id) => catalog.find((e) => e.id === id)?.kind === "tool");
+  assert.equal(screens.length, 5);
+  for (const id of screens) assert.equal(ids.filter((x) => x === id).length, 1, `${id}: one row`);
+  // Where each row goes, worked out by Discovery's own entryRoute (run from its source, as the rows call it), so its
+  // special cases (airway, preflight, block-checklist and the App Store screens) count; a calculator view's row opens
+  // its ?tab= link, and a calculators link with no ?tab= opens the view initialCalcTab falls back to.
+  const body = fileText("features/Discovery.tsx")
+    .match(/export function entryRoute\(entry: Entry\): Href \{([\s\S]*?)\n\}/)![1]
+    .replace(/ as Href/g, "");
+  const entryRoute = new Function("entry", "appstoreRoutes", body) as (
+    entry: (typeof catalog)[number],
+    routes: Record<string, string>,
+  ) => string | { pathname: string; params: Record<string, string> };
+  const opens = ids.map((id) => {
+    const view = calculatorViewOf(id);
+    if (view) return calculatorViewHref(view.tab);
+    const entry = catalog.find((e) => e.id === id)!;
+    // The crisis row is EntryRow with kind "crisis" (tools.tsx); every other row passes the catalog entry.
+    const r = entryRoute(id === "gas-crisis" ? { ...entry, kind: "crisis" } : entry, appstoreRoutes);
+    const href = typeof r === "string" ? r : r.pathname.replace(/\[(\w+)\]/g, (_, k: string) => r.params[k]);
+    return href === "/appstore/calculators" ? calculatorViewHref(initialCalcTab(undefined)) : href;
+  });
+  // The special cases are in the count: these rows open their own screens, not /tool/<id>.
+  assert.equal(opens[ids.indexOf("preflight")], "/(tabs)/today/preflight");
+  assert.equal(opens[ids.indexOf("airway")], "/(tabs)/today/airway-assessment");
+  assert.equal(opens[ids.indexOf("block-checklist")], "/(tabs)/or/block-checklist");
+  const twice = opens.filter((h, i) => opens.indexOf(h) !== i);
+  assert.deepEqual(twice, [], "no second row for a screen or a view");
+  // Discovery no longer draws a Tools page.
+  assert.doesNotMatch(fileText("features/Discovery.tsx"), /title === "Tools"|TOOL_TILE_IDS/);
 });
 
 // S-009 unit 4 (04-DESIGN-SYSTEM §3): the four v1 tool screens carry their title in the page in the screenTitle role,

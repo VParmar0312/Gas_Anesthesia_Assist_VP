@@ -5,6 +5,8 @@ import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
 import { AlertCircle, Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
+import { useLocalSearchParams } from 'expo-router';
+import { initialCalcTab } from '@/content/calculatorViews';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
@@ -78,7 +80,9 @@ function SectionHeader({ title }: { title: string }) {
 export default function CalculatorsScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const titleScroll = useTitleOnScroll('Clinical calculators');
-  const [activeTab, setActiveTab] = useState<CalcTab>('weight');
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  // U4.7 (S-091): a link may name the view to open first (?tab=drip, from Tools); a missing or unknown value opens Weight.
+  const [activeTab, setActiveTab] = useState<CalcTab>(initialCalcTab(tab));
   // S-128: the tab chips size themselves by the system text size (see tabBtn).
   const { fontScale } = useWindowDimensions();
 
