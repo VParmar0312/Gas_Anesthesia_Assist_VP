@@ -14,6 +14,20 @@ export function dayTitle(day: string, withYear = false): string {
 }
 
 /**
+ * U4.5 fix (rule 8): a reference date with no weekday, as a source's checked date reads: "2026-09-24" → "24 Sep 2026".
+ * A string that is not a YYYY-MM-DD day comes back as given.
+ */
+export function dateTitle(day: string): string {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(day);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : day;
+}
+
+/** U4.5 fix (rule 8): every YYYY-MM-DD day inside a line of text written as dateTitle writes it; nothing else changes. */
+export function datesInWords(text: string): string {
+  return text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) => dateTitle(day));
+}
+
+/**
  * U3.8 (S-084): a day as dayTitle writes it, with the year only when it is not the year of `today` (both YYYY-MM-DD),
  * as Plan's rows write it: "Sun 6 Dec", "Fri 1 Jan 2027".
  */

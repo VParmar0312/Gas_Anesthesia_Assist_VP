@@ -1,7 +1,8 @@
-import { Badge, Panel } from "../../../../components/ui/clinical";
-import React, { useEffect, useState } from "react";
-import { AppState } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Badge, SymbolGlyph } from "../../../../components/ui/clinical";
+import React, { useEffect, useState, type PropsWithChildren } from "react";
+import { AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
+import { Redirect, useLocalSearchParams } from "expo-router";
+import * as Clipboard from "expo-clipboard";
 import {
   Screen,
   Txt,
@@ -12,18 +13,28 @@ import {
   Check,
   Field,
   Choice,
-  Result,
   CitationPanel,
   AsyncButton,
+  ScreenFooter,
+  useRoleProps,
+  useRoleStyle,
+  useTheme,
 } from "../../../../components/ui";
+import { textRoles, typeScale } from "../../../../constants/theme";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
+import { isV1OnlyCrisis, v1CrisisHref } from "../../../../content/crisisList";
 import {
   crisisStore,
   preferencesStore,
   useStore,
 } from "../../../../services/data";
 import { dantroleneBolus, numberInput } from "../../../../utils/calculations";
+import { clockTitle, crisisSummary, elapsedLabel, startedTitle, tickStep } from "../../../../utils/crisisSteps";
+/**
+ * Old and v1.0.0 ids open the 2.0 page they match. U4.5 (S-089): with mtp and cardiac-arrest-or here, and the six
+ * v1.0.0-only ids sent to their own v1.0.0 screen below, all 13 v1.0.0 protocol ids resolve under /or/crisis.
+ */
 const aliases: Record<string, string> = {
   "1": "mh",
   "malignant-hyperthermia": "mh",
@@ -34,7 +45,89 @@ const aliases: Record<string, string> = {
   "5": "hemorrhage",
   "massive-transfusion": "hemorrhage",
   "6": "hypoxia",
+  mtp: "hemorrhage",
+  "cardiac-arrest-or": "arrest",
 };
+/**
+ * U4.5 fix (footer at large text): the pinned timer footer caps its own text, so at the largest text sizes it stays
+ * near a quarter of an SE screen and the checklist keeps the rest (uncapped at 3.571 it took 300 of 667 px). The time
+ * and its label are capped at 2.5, the caveat at 2 (one line on an SE); Copy summary keeps the bar's cap (capText).
+ * The cap sits on an enclosing Text: a nested Text that sets none inherits it (React Native TextAttributes::apply),
+ * and the secondary and numeralLarge roles set none (constants/theme.ts roleCaps). On the web the same cap is written
+ * as data-fscap for the text-size emulation, as Txt.tsx roleProps does.
+ */
+const FOOTER_TIME_MAX_SCALE = 2.5;
+const FOOTER_CAVEAT_MAX_SCALE = 2;
+function footerCap(scale: number): TextProps {
+  if (Platform.OS !== "web") return { maxFontSizeMultiplier: scale };
+  // dataSet is a react-native-web prop that the React Native types do not list.
+  return { maxFontSizeMultiplier: scale, dataSet: { fscap: String(scale) } } as TextProps;
+}
+/**
+ * U4.5 fix (typography, rules 2 and 3): a dantrolene result as a plain numeral row inside step 3, not a card in the
+ * step's card: the label, then the number in the tabular numeral role and its unit in the regular weight, muted.
+ */
+function NumeralRow({ label, value, unit }: { label: string; value: number; unit: string }) {
+  const t = useTheme();
+  const numeral = useRoleStyle("numeralLarge");
+  const numeralProps = useRoleProps("numeralLarge");
+  return (
+    <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Txt muted>{label}</Txt>
+      </View>
+      <Text selectable {...numeralProps} style={{ ...numeral, color: t.text }}>
+        {value}
+        <Text style={{ ...textRoles.body, fontWeight: "400", color: t.muted }}> {unit}</Text>
+      </Text>
+    </View>
+  );
+}
+/**
+ * U4.5 fix (rule 2): one protocol step as one surface: the crisis shield and the bold numbered title sit on the step's
+ * own ground (no tinted header band over a white body), a hairline under them, then the step. The title is the step's
+ * heading for VoiceOver; the shield is hidden from it. A ticked step says so under its title (`subtitle`).
+ */
+function Step({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: string }>) {
+  const t = useTheme();
+  const titleStyle = useRoleStyle("cardTitle");
+  const titleProps = useRoleProps("cardTitle");
+  return (
+    <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <SymbolGlyph icon="crisis" tone="rose" />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, fontWeight: "700", color: t.text }}>
+            {title}
+          </Text>
+          {subtitle && (
+            <Txt size={13} muted>
+              {subtitle}
+            </Txt>
+          )}
+        </View>
+      </View>
+      <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+      {children}
+    </View>
+  );
+}
+/**
+ * U4.5 fix (VoiceOver): a heading in the running-text size, bold, with the header role on the Text itself (iOS skips a
+ * header role on a View that is not accessible, so a View wrapper lost it).
+ */
+function SubHeading({ children }: { children: string }) {
+  const t = useTheme();
+  const body = useRoleStyle("body");
+  const bodyProps = useRoleProps("body");
+  return (
+    <Text accessibilityRole="header" {...bodyProps} style={{ ...body, fontWeight: "700", color: t.text }}>
+      {children}
+    </Text>
+  );
+}
 export default function Protocol() {
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const id = aliases[protocolId] ?? protocolId;
@@ -50,7 +143,13 @@ export default function Protocol() {
     [weight, setWeight] = useState(""),
     [form, setForm] = useState(""),
     [confirmed, setConfirmed] = useState(false),
-    [dose, setDose] = useState<ReturnType<typeof dantroleneBolus> | null>(null);
+    [dose, setDose] = useState<ReturnType<typeof dantroleneBolus> | null>(null),
+    [copied, setCopied] = useState(false);
+  // U4.5 (S-089): the clock time each step was ticked, kept in this page's memory only (the saved session gains no
+  // field); after a reload a ticked step shows without a time in the copied summary. U4.5 fix (states): state, not a
+  // ref, so a tick shows its time on the step at once.
+  const [tickedAt, setTickedAt] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const t = useTheme();
   const session = data.find((s) => s.protocol === id);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000),
@@ -60,6 +159,14 @@ export default function Protocol() {
       sub.remove();
     };
   }, []);
+  useEffect(() => {
+    if (!copied) return;
+    const done = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(done);
+  }, [copied]);
+  // U4.5 (S-089): a v1.0.0 protocol with no 2.0 page opens its own v1.0.0 screen, unchanged (D-12).
+  if ((!guide || !entry) && protocolId && isV1OnlyCrisis(protocolId))
+    return <Redirect href={v1CrisisHref(protocolId)} />;
   if (!guide || !entry)
     return (
       <Screen title="Protocol unavailable" back>
@@ -69,22 +176,116 @@ export default function Protocol() {
   const elapsed = session
     ? Math.max(0, Math.floor((now - session.startedAt) / 1000))
     : 0;
+  // U4.5 (S-089): a step ticks without Start; the first tick starts the event and its clock (tickStep).
   const toggle = (step: string) => {
+    if (!loaded)
+      return setFailure("Storage still loading. Actions remain available above.");
+    const tick = { at: null as number | null };
     void crisisStore
-      .update((v) =>
-        v.map((s) =>
-          s.protocol === id
-            ? {
-                ...s,
-                checked: s.checked.includes(step)
-                  ? s.checked.filter((x) => x !== step)
-                  : [...s.checked, step],
-              }
-            : s,
-        ),
+      .update((v) => {
+        const at = Date.now();
+        tick.at = v.some((s) => s.protocol === id && s.checked.includes(step))
+          ? null
+          : at;
+        return tickStep(v, id, step, at);
+      })
+      .then(() =>
+        setTickedAt((m) => {
+          const next = new Map(m);
+          if (tick.at === null) next.delete(step);
+          else next.set(step, tick.at);
+          return next;
+        }),
       )
       .catch((e) => setFailure(e.message));
   };
+  // U4.5 (S-089): copies the ticked step titles with their clock times; reads memory and the session, writes nothing.
+  const copySummary = () => {
+    if (!session) return;
+    Clipboard.setStringAsync(
+      crisisSummary(
+        { title: entry.title, actions: guide.actions },
+        session,
+        tickedAt,
+      ),
+    ).then(
+      () => setCopied(true),
+      () => setFailure("This device did not copy the summary."),
+    );
+  };
+  const stepDone = (step: string) => {
+    if (!session?.checked.includes(step)) return undefined;
+    const at = tickedAt.get(step);
+    return at === undefined ? "Ticked" : `Ticked ${clockTitle(at)}`;
+  };
+  const dantroleneHelper = (
+    <>
+      {/* U4.5 fix (hierarchy): inside step 3 the helper's title is a heading in the running-text size, bold: as large as
+          its own field labels and below the step's title (cardTitle), set off from the step's tick by a hairline. */}
+      <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+      <SubHeading>Dantrolene initial bolus arithmetic</SubHeading>
+      <Field
+        label="Confirmed patient weight"
+        unit="kg"
+        keyboard="decimal-pad"
+        value={weight}
+        onChange={(v) => {
+          setWeight(v);
+          setDose(null);
+          setConfirmed(false);
+        }}
+      />
+      <Choice
+        label="Exact vial formulation"
+        value={form}
+        onChange={(v) => {
+          setForm(v);
+          setDose(null);
+          setConfirmed(false);
+        }}
+        options={["Dantrium / Revonto 20 mg", "Ryanodex 250 mg"]}
+      />
+      <Check
+        label="I confirmed measured weight and the available formulation."
+        flat
+        checked={confirmed}
+        onPress={() => {
+          setConfirmed(!confirmed);
+          setDose(null);
+        }}
+      />
+      <Button
+        title="Calculate 2.5 mg/kg initial bolus"
+        onPress={() => {
+          try {
+            if (!confirmed || !form)
+              throw Error("Confirm weight and formulation first.");
+            setDose(
+              dantroleneBolus(
+                numberInput(weight, "Weight", 1, 300),
+                form.includes("250") ? "250mg" : "20mg",
+              ),
+            );
+            setFailure("");
+          } catch (e) {
+            setDose(null);
+            setFailure((e as Error).message);
+          }
+        }}
+      />
+      {dose && (
+        <>
+          <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+          <NumeralRow label="Initial bolus amount" value={dose.doseMg} unit="mg" />
+          <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+          <NumeralRow label="Vials required to supply this amount" value={dose.vials} unit="vial(s)" />
+          <Txt>
+            {`Reconstitute each vial with ${dose.diluentPerVialMl} mL sterile water according to the exact product instructions. A vial count is not the dose to administer.`}
+          </Txt>
+        </>
+      )}
+    </>
+  );
   return (
     <Screen title={entry.title} back crisis={false}>
       <Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" />
@@ -95,21 +296,23 @@ export default function Protocol() {
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       <Heading>Actions</Heading>
       {guide.actions.map((a, i) => (
-        <Panel
+        <Step
           key={a.id}
           title={`${i + 1}. ${a.title}`}
-          tone="rose"
-          icon="crisis"
+          // U4.5 fix (states): a ticked step says so under its title, with the time it was ticked when this page kept it.
+          subtitle={stepDone(a.id)}
         >
-          <Txt>{a.detail}</Txt>
-          {session && (
-            <Check
-              label="Action acknowledged (clinical reassessment still required)"
-              checked={session.checked.includes(a.id)}
-              onPress={() => toggle(a.id)}
-            />
-          )}
-        </Panel>
+          <Txt size={17}>{a.detail}</Txt>
+          {/* U4.5 fix (Y-05a): a flat tick, so the step stays the one surface (no card inside a card). */}
+          <Check
+            label="Action acknowledged (clinical reassessment still required)"
+            flat
+            checked={!!session?.checked.includes(a.id)}
+            onPress={() => toggle(a.id)}
+          />
+          {/* U4.5 (S-089): the dantrolene helper sits under its own step, all three gates kept. */}
+          {id === "mh" && a.id === "3" && dantroleneHelper}
+        </Step>
       ))}
       {guide.cautions.map((c) => (
         <Notice key={c} caution>{c}</Notice>
@@ -117,14 +320,8 @@ export default function Protocol() {
       <Card>
         {session ? (
           <>
-            <Txt bold>
-              Recorded event started{" "}
-              {new Date(session.startedAt).toLocaleString()}
-            </Txt>
-            <Txt size={28}>
-              Elapsed {Math.floor(elapsed / 60)}:
-              {String(elapsed % 60).padStart(2, "0")}
-            </Txt>
+            {/* U4.5 fix (copy, rule 8): "Started Mon 21 Dec, 8:15 AM", as the copied summary writes it. */}
+            <Txt bold>Started {startedTitle(session.startedAt)}</Txt>
             <Txt muted>
               Elapsed wall-clock time, not a dosing alarm. Verify the event
               start when returning to the app. Device clock changes can affect
@@ -147,6 +344,7 @@ export default function Protocol() {
                     await crisisStore.update((v) =>
                       v.filter((s) => s.protocol !== id),
                     );
+                    setTickedAt(new Map());
                     setEnding(false);
                     setReset(false);
                     setWeight("");
@@ -171,12 +369,14 @@ export default function Protocol() {
         ) : (
           <>
             <Txt>
-              Read actions immediately. Starting an event enables saved
-              checkmarks and elapsed time.
+              Read actions immediately. Ticking an action or starting an event
+              saves checkmarks and starts elapsed time.
             </Txt>
             {!starting ? (
+              // U4.5 fix (hierarchy): subtle, so Calculate is the page's one filled primary; a tick starts the event too.
               <Button
                 title="Start new event"
+                subtle
                 onPress={() => setStarting(true)}
               />
             ) : (
@@ -193,6 +393,7 @@ export default function Protocol() {
                       ...v.filter((s) => s.protocol !== id),
                       { protocol: id, startedAt: Date.now(), checked: [] },
                     ]);
+                    setTickedAt(new Map());
                     setWeight("");
                     setForm("");
                     setConfirmed(false);
@@ -222,6 +423,7 @@ export default function Protocol() {
                   ...v.filter((s) => s.protocol !== id),
                   { protocol: id, startedAt: Date.now(), checked: [] },
                 ]);
+                setTickedAt(new Map());
                 setReset(false);
                 setWeight("");
                 setForm("");
@@ -234,73 +436,57 @@ export default function Protocol() {
           </>
         )}
       </Card>
-      {id === "mh" && (
-        <>
-          <Heading>Dantrolene initial bolus arithmetic</Heading>
-          <Field
-            label="Confirmed patient weight"
-            unit="kg"
-            keyboard="decimal-pad"
-            value={weight}
-            onChange={(v) => {
-              setWeight(v);
-              setDose(null);
-              setConfirmed(false);
-            }}
-          />
-          <Choice
-            label="Exact vial formulation"
-            value={form}
-            onChange={(v) => {
-              setForm(v);
-              setDose(null);
-              setConfirmed(false);
-            }}
-            options={["Dantrium / Revonto 20 mg", "Ryanodex 250 mg"]}
-          />
-          <Check
-            label="I confirmed measured weight and the available formulation."
-            checked={confirmed}
-            onPress={() => {
-              setConfirmed(!confirmed);
-              setDose(null);
-            }}
-          />
-          <Button
-            title="Calculate 2.5 mg/kg initial bolus"
-            onPress={() => {
-              try {
-                if (!confirmed || !form)
-                  throw Error("Confirm weight and formulation first.");
-                setDose(
-                  dantroleneBolus(
-                    numberInput(weight, "Weight", 1, 300),
-                    form.includes("250") ? "250mg" : "20mg",
-                  ),
-                );
-                setFailure("");
-              } catch (e) {
-                setDose(null);
-                setFailure((e as Error).message);
-              }
-            }}
-          />
-          {dose && (
-            <>
-              <Result
-                label="Initial bolus amount"
-                value={`${dose.doseMg} mg`}
-              />
-              <Result
-                label="Vials required to supply this amount"
-                value={`${dose.vials} vial(s)`}
-                detail={`Reconstitute each vial with ${dose.diluentPerVialMl} mL sterile water according to the exact product instructions. A vial count is not the dose to administer.`}
-              />
-            </>
-          )}
-        </>
+      {session && (
+        // U4.5 (S-089): pinned below the page, so the elapsed time stays in view while the steps scroll.
+        <ScreenFooter>
+          {/* U4.5 fix (large text): the bar wraps. The timer column takes its own width (flexBasis auto), so when the
+              time, its caveat and Copy summary no longer fit one row (from the larger text sizes on an SE) Copy summary
+              moves under the timer instead of squeezing it; its label is capped at the bar's scale (capText), with the
+              large content viewer on iOS. */}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+            {/* U4.5 fix (rule 3): a muted label, the time alone in the tabular numeral role, and the timer's caveat in
+                view while the full sentence above is scrolled away. U4.5 fix (density): the caveat at the caption size
+                (12 pt), one line beside Copy summary on an SE at the default size, so the bar is one row there.
+                U4.5 fix (VoiceOver): one accessible element, so iOS reads the timer: its label is the elapsed time and
+                the caveat (a role or hint on a View that is not accessible is never read). */}
+            <View
+              style={{ flexGrow: 1, flexShrink: 1 }}
+              accessible
+              accessibilityRole="timer"
+              accessibilityLabel={elapsedLabel(elapsed)}
+            >
+              <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 8 }}>
+                {/* U4.5 fix (footer at large text): label and time in one capped Text (footerCap), set on the time's
+                    line, so they share a baseline; the space between them is the gap. */}
+                <Text
+                  {...footerCap(FOOTER_TIME_MAX_SCALE)}
+                  style={{ fontSize: textRoles.numeralLarge.fontSize, lineHeight: textRoles.numeralLarge.lineHeight }}
+                >
+                  <Txt role="secondary" muted>
+                    Elapsed
+                  </Txt> <Txt role="numeralLarge">
+                    {Math.floor(elapsed / 60)}:
+                    {String(elapsed % 60).padStart(2, "0")}
+                  </Txt>
+                </Text>
+              </View>
+              <Text {...footerCap(FOOTER_CAVEAT_MAX_SCALE)} style={{ fontSize: typeScale.caption.size, lineHeight: typeScale.caption.line }}>
+                <Txt size={12} muted>
+                  Wall clock, not a dosing alarm
+                </Txt>
+              </Text>
+            </View>
+            <Button
+              title={copied ? "Summary copied" : "Copy summary"}
+              subtle
+              capText
+              onPress={copySummary}
+            />
+          </View>
+        </ScreenFooter>
       )}
-      <CitationPanel ids={entry.sources} />
+      {/* U4.5 fix (native feel): Sources as a grouped disclosure row (one surface, a trailing chevron), not a +/− fold. */}
+      <CitationPanel ids={entry.sources} row />
     </Screen>
   );
 }

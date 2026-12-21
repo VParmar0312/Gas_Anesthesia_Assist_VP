@@ -203,6 +203,45 @@ const server = http
       }
     }
 
+    // U4.5 (S-089): every one of the 13 v1.0.0 crisis protocols opens in 2 taps from the OR tab: the Crisis chip, then
+    // its row on /or/crisis. Seven open their 2.0 page; the six with no 2.0 page open their v1.0.0 screen (D-12). The
+    // titles are the rows' visible titles (content/catalog.ts crisisEntries, content/appstore/crisisProtocols.v1.ts);
+    // tests/or-crisis-steps.test.ts checks that every v1.0.0 id is named here.
+    const CRISIS_13 = [
+      ["malignant-hyperthermia", "Malignant hyperthermia", "/or/crisis/mh"],
+      ["last", "Local anesthetic systemic toxicity", "/or/crisis/last"],
+      ["anaphylaxis", "Perioperative anaphylaxis", "/or/crisis/anaphylaxis"],
+      ["failed-airway", "Difficult / failed airway", "/or/crisis/failed-airway"],
+      ["mtp", "Major hemorrhage", "/or/crisis/hemorrhage"],
+      ["hypoxia", "Unexpected hypoxia", "/or/crisis/hypoxia"],
+      ["high-spinal", "High / Total Spinal", "/appstore/crisis/high-spinal"],
+      ["cardiac-arrest-or", "Cardiac arrest", "/or/crisis/arrest"],
+      ["pulmonary-embolism", "Intraoperative Pulmonary Embolism", "/appstore/crisis/pulmonary-embolism"],
+      ["or-fire", "Fire in the Operating Room", "/appstore/crisis/or-fire"],
+      ["bronchospasm-severe", "Severe Bronchospasm", "/appstore/crisis/bronchospasm-severe"],
+      ["difficult-extubation", "Difficult Extubation", "/appstore/crisis/difficult-extubation"],
+      ["venous-air-embolism", "Venous Air Embolism (VAE)", "/appstore/crisis/venous-air-embolism"],
+    ];
+    const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const [v1Id, title, target] of CRISIS_13) {
+      await go("/or");
+      start(`Crisis protocol ${v1Id} from /or (chip, then its row)`, 2);
+      try {
+        await tap(CHIP, { exact: true });
+        // The row's accessible name is its visible text: the title, then the summary (the list shows no kind line).
+        const row = page.getByRole("button", { name: new RegExp(`^${escape(title)}`) }).filter({ visible: true }).first();
+        await row.waitFor({ timeout: 8000 });
+        flow.taps += 1;
+        flow.decisions += 1;
+        flow.path.push(`"${title}"`);
+        await row.click();
+        await page.waitForURL((u) => new URL(u).pathname === target, { timeout: 8000 });
+        await finish(flow.taps <= 2, page.url().replace(base, ""));
+      } catch (e) {
+        await finish(false, `no route: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+      }
+    }
+
     // 2. Log a routine case from a template, from Today. First case of a clean phone, then a second one.
     // Through the Log tab (the route a clean phone has): the first case asks site and attending once, so both are
     // recorded for information; the budgeted route is the Today shortcut below.

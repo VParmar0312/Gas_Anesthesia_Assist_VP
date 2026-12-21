@@ -13,6 +13,9 @@
 //    picked before midnight, which the Today / Tomorrow choice then shows as a day of its own. The page clock is set to
 //    23:30 on 31 Dec 2026, the day is picked ("Today"), the clock moves to 00:30 on 1 Jan 2027, and the same text is
 //    read before and after the board is read or the plan is added.
+// 4. U4.5 fix (S-089): Sources open (CitationPanel), where each source's checked date was written raw: the crisis
+//    protocol page (/or/crisis/mh, its Sources row) and a drug page (/library/drug-1, its Sources fold, whose label
+//    source also carries an effective date in its version line). Sources is tapped, then the text is read.
 // None of these routes has a copy-value row (the filing screen's copy list, where a value is shown as ACGME takes it).
 // Not covered: the Log tab's own files, which still write some days raw and are ledger row S-172 (a later unit):
 // features/log/OlderHistory.tsx:170, app/(tabs)/log/index.tsx:217, app/(tabs)/log/rotations.tsx:85 and :173,
@@ -118,6 +121,26 @@ async function scenePass(browser, base) {
   await ctx.close();
 }
 
+async function sourcesPass(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  for (const r of ["/or/crisis/mh", "/library/drug-1"]) {
+    await page.goto(base + r, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1200);
+    const sources = page.getByRole("button", { name: /Sources$/ }).filter({ visible: true }).last();
+    if (!(await sources.count())) {
+      hits.push(`${r}: no Sources control to open (the check did not run there)`);
+      continue;
+    }
+    await sources.click();
+    await page.waitForTimeout(500);
+    if (!(await page.getByText(/^Open authoritative source/).filter({ visible: true }).count()))
+      hits.push(`${r}: Sources did not open (the check did not run there)`);
+    await scan(page, `${r}, Sources open`);
+  }
+  await ctx.close();
+}
+
 async function midnightPass(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce", serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -169,6 +192,7 @@ server.listen(PORT, async () => {
   try {
     await scenePass(browser, base);
     await heroPass(browser, base);
+    await sourcesPass(browser, base);
     await midnightPass(browser, base);
   } catch (e) {
     console.error(e);

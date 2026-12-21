@@ -71,11 +71,17 @@ export function EntryRow({
   entry,
   onOpen,
   flat = false,
+  href,
+  hideKind = false,
 }: {
   entry: Entry;
   onOpen?: () => void;
   /** A row inside a Panel (rule 2): no box of its own and no side padding; PanelRows draws the hairline between rows. */
   flat?: boolean;
+  /** U4.5 (S-089): a row that opens a screen of its own (a v1.0.0 crisis protocol); it is not recorded as recent. */
+  href?: Href;
+  /** U4.5 (S-089): no kind line, for a list whose title already names the kind (the crisis list). */
+  hideKind?: boolean;
 }) {
   const { locked } = useLock();
   const router = useRouter(),
@@ -87,9 +93,10 @@ export function EntryRow({
   return (
     <Pressable
       accessibilityRole="button"
-      // B-25: named by its visible text (kind, title, summary) so the spoken name contains what is on screen.
+      // B-25: named by its visible text (kind unless hidden, title, summary) so the spoken name contains what is on screen.
       onPress={() => {
         onOpen?.();
+        if (href) return router.push(href);
         if (!locked) void recordRecent(entry.id).catch(() => {});
         router.push(entryRoute(entry));
       }}
@@ -112,9 +119,11 @@ export function EntryRow({
     >
       <IconBox icon={icon} tone={tone} />
       <View style={{ flex: 1, gap: 4 }}>
-        <Txt size={12} muted>
-          {entry.kind.toUpperCase()}
-        </Txt>
+        {!hideKind && (
+          <Txt size={12} muted>
+            {entry.kind.toUpperCase()}
+          </Txt>
+        )}
         <Txt size={17} bold>
           {entry.title}
         </Txt>
