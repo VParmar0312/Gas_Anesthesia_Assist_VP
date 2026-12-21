@@ -61,7 +61,12 @@ test("Y-12: content that answers a tap fades in within the spec's 200 ms, never 
   assert.match(appear, /duration: metrics\.motion\.settleMs/);
   assert.match(ui, /\{open && <Appear>\{children\}<\/Appear>\}/, "an opened accordion fades in");
   // The notices that answer a save, an undo or a failure.
-  assert.match(read("quicklog"), /<Notice appear>\{`Saved /);
+  // U3.5 (S-007): the save receipt is the kit's toast, which fades in over settleMs and at once with Reduce Motion.
+  assert.match(read("quicklog"), /<Toast\s+message=\{`Saved /);
+  const toast = read(join(root, "components", "ui", "Toast.tsx"));
+  assert.match(toast, /const reduced = useReducedMotion\(\);/);
+  assert.match(toast, /if \(reduced\) \{\s*opacity\.setValue\(1\);/);
+  assert.match(toast, /duration: metrics\.motion\.settleMs/);
   assert.match(read("today"), /<Notice appear>\{held\.text\}/);
   assert.match(ui, /<Notice error appear>/, "AsyncButton's failure notice");
   // A component mounted after the setting is known starts with it (otherwise Appear would never animate).

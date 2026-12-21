@@ -1,0 +1,196 @@
+/**
+ * D-07, D-08, D-10, D-11, S-006, S-007 F16: the Log tab's shortcuts (U3.5 split them out of features/QuickLog.tsx).
+ * The usual case for today's rotation, the last case again (× N copies at once), the resident's own templates and the
+ * starter templates. A tap opens the confirm sheet; press and hold on a template logs a complete one at once.
+ */
+import React, { useState } from "react";
+import { ScrollView, View } from "react-native";
+import { Accordion, Button, Row, RowGroup, Txt } from "../../components/ui";
+import type { AcgmeCase } from "../../content/acgme/caseModel";
+import type { Template } from "../../content/acgme/quickLog";
+import { TALLY_CAP } from "./tally";
+import { summary } from "./caseLine";
+
+export function Shortcuts({
+  loaded,
+  busy,
+  rotation,
+  usual,
+  last,
+  tally,
+  setTally,
+  own,
+  orderedTemplates,
+  startUsual,
+  startLast,
+  startTemplate,
+  holdTemplate,
+  removeTemplate,
+  saveLastTemplate,
+}: {
+  loaded: boolean;
+  busy: boolean;
+  rotation?: { name: string; service: string };
+  usual?: AcgmeCase;
+  last?: AcgmeCase;
+  tally: number;
+  setTally: (n: number) => void;
+  own: Template[];
+  orderedTemplates: Template[];
+  startUsual: () => void;
+  /** With tally > 1 this logs the copies at once; otherwise it opens the sheet with the last case copied. */
+  startLast: () => void;
+  /** `own`: one of the resident's templates; the line under the shortcuts clears. */
+  startTemplate: (t: Template, own?: boolean) => void;
+  holdTemplate: (t: Template) => void;
+  removeTemplate: (t: Template) => void;
+  /** U3.5: Save as template left the save receipt (a toast holds Undo and one action); it keeps the last case here. */
+  saveLastTemplate: () => void;
+}) {
+  const [copiesOpen, setCopiesOpen] = useState(false);
+  // U3.5 design fix (rule 2): the templates are one horizontal row of chips each on the page background, not a wall of
+  // wrapped pills under a second label. The resident's own templates
+  // are their own row above the starters, so no label is needed to tell them apart. Playwright and VoiceOver reach a
+  // chip past the edge by scrolling the row.
+  const ownRow =
+    own.length > 0 ? (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityLabel="Your templates"
+        contentContainerStyle={chipRow}
+      >
+        {own.map((t) => (
+          <Button
+            key={t.id}
+            title={t.title}
+            subtle
+            disabled={!loaded}
+            hint="Tap to check the case before saving; press and hold to log it now."
+            onLongPress={() => holdTemplate(t)}
+            onPress={() => startTemplate(t, true)}
+          />
+        ))}
+      </ScrollView>
+    ) : null;
+  const starterRow = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityLabel="Templates"
+      contentContainerStyle={chipRow}
+    >
+      {orderedTemplates.map((t) => (
+        <Button
+          key={t.id}
+          title={t.title}
+          subtle
+          disabled={!loaded}
+          hint="Tap to check the case before saving; press and hold to log it now."
+          onLongPress={() => holdTemplate(t)}
+          onPress={() => startTemplate(t)}
+        />
+      ))}
+    </ScrollView>
+  );
+  return (
+    <>
+      {rotation && (
+        <Txt
+          muted
+          size={13}
+        >{`On ${rotation.name} (${rotation.service})`}</Txt>
+      )}
+      {usual && (
+        // U3.5: secondary, so Log a case stays the Log tab's one filled button.
+        <Button
+          title={`Usual for ${rotation?.name} · ${summary(usual)}`}
+          subtle
+          disabled={!loaded}
+          onPress={startUsual}
+        />
+      )}
+      {last ? (
+        // U1.6b (rule 2): the last case and its copy count are two rows of one surface with a hairline between, not
+        // two boxes; the template chip rows follow on the page background.
+        <RowGroup>
+          <Row
+            title={
+              tally > 1
+                ? `Log ${tally} like last case · ${summary(last)}`
+                : `Same as last case · ${summary(last)}`
+            }
+            hint={
+              tally > 1
+                ? `Logs ${tally} copies of the last case now; Undo removes all of them.`
+                : undefined
+            }
+            disabled={!loaded || busy}
+            onPress={startLast}
+          />
+          {/* A value cell: the count and a chevron; a tap opens the choice of 1 to TALLY_CAP in place. */}
+          <Row
+            title="Copies of the last case"
+            value={`× ${tally}`}
+            expanded={copiesOpen}
+            label={`Copies of the last case: ${tally}`}
+            hint={copiesOpen ? "Closes the choice." : `Opens a choice of 1 to ${TALLY_CAP} copies.`}
+            onPress={() => setCopiesOpen((open) => !open)}
+          />
+          {copiesOpen ? (
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: 8,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+              }}
+            >
+              {Array.from({ length: TALLY_CAP }, (_, i) => i + 1).map((n) => (
+                <Button
+                  key={n}
+                  title={`${n}`}
+                  label={`${n} ${n === 1 ? "copy" : "copies"}`}
+                  subtle
+                  selected={n === tally}
+                  onPress={() => {
+                    setTally(n);
+                    setCopiesOpen(false);
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
+        </RowGroup>
+      ) : null}
+      {/* U3.5 critic fix (rule 2): the chip rows sit on the page background with their own chip borders, not inside
+          the rows' filled surface (no box in a box). */}
+      {ownRow}
+      {starterRow}
+      {own.length > 0 && (
+        <Accordion title="Manage your templates" tone="slate">
+          {own.map((t) => (
+            <Button
+              key={t.id}
+              title={`Remove ${t.title}`}
+              subtle
+              onPress={() => removeTemplate(t)}
+            />
+          ))}
+        </Accordion>
+      )}
+      {last ? (
+        <Button
+          title="Save the last case as a template"
+          subtle
+          disabled={!loaded || busy}
+          onPress={saveLastTemplate}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** A chip row on the page: the page's own side inset, so the first chip lines up with the label above it. */
+const chipRow = { gap: 8, paddingVertical: 4 } as const;

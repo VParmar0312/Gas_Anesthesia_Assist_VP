@@ -1,0 +1,121 @@
+/**
+ * U3.5 (S-007): two of the Log tab's three lists, each case drawn as a Flowline case card (logLists.ts holds the words).
+ * To finish keeps packet 007's one-tap chips for a case that owes one field (toFinish.ts); Ready to file is the
+ * filing queue, opened oldest first by its one secondary button. Logged is features/CaseList.tsx.
+ */
+import React from "react";
+import { View } from "react-native";
+import { Button, Txt } from "../../components/ui";
+import { CaseCard } from "../../components/flow";
+import type { AcgmeCase } from "../../content/acgme/caseModel";
+import type { LogContext, LogField } from "../../content/logQuestions";
+import { finishRow, isToFinish } from "./toFinish";
+import { READY_TO_FILE, readyCard, toFinishCard, type CaseCardText } from "./logListsModel";
+
+/** How many cards a list shows before its count says how many more wait. */
+export const LIST_SHOWN = 10;
+
+function Card({ c, onPress }: { c: CaseCardText; onPress: () => void }) {
+  return (
+    <CaseCard
+      title={c.title}
+      when={c.when}
+      facts={c.facts}
+      done={0}
+      total={0}
+      stage={c.stage}
+      owed={c.owed}
+      next={c.next}
+      onPress={onPress}
+    />
+  );
+}
+
+export function ToFinishList({
+  cases,
+  context,
+  busy,
+  onOpen,
+  onFinish,
+}: {
+  cases: AcgmeCase[];
+  context: LogContext;
+  busy: boolean;
+  /** Opens the case on the confirm sheet. */
+  onOpen: (c: AcgmeCase) => void;
+  /** Completes a case that owed one field, where it stands. */
+  onFinish: (c: AcgmeCase, field: LogField, value: string) => void;
+}) {
+  if (!cases.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt bold>{`To finish (${cases.length})`}</Txt>
+      {cases.slice(0, LIST_SHOWN).map((c) => {
+        const row = isToFinish(c) ? finishRow(c, context) : null;
+        return (
+          <View key={c.caseId} style={{ gap: 8 }}>
+            <Card c={toFinishCard(c)} onPress={() => onOpen(c)} />
+            {row?.field && (
+              <>
+                <Txt muted size={13}>
+                  {row.question}
+                </Txt>
+                <View
+                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+                >
+                  {row.options.map((o) => (
+                    <Button
+                      key={o}
+                      title={o}
+                      subtle
+                      disabled={busy}
+                      label={`${row.question} ${o}. Completes ${c.caseId}.`}
+                      onPress={() => onFinish(c, row.field!, o)}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+          </View>
+        );
+      })}
+      {cases.length > LIST_SHOWN ? (
+        <Txt muted size={13}>{`${cases.length - LIST_SHOWN} more under Logged`}</Txt>
+      ) : null}
+    </View>
+  );
+}
+
+export function ReadyList({
+  ready,
+  onOpen,
+  onFileAll,
+}: {
+  ready: AcgmeCase[];
+  /** Opens one case's filing screen. */
+  onOpen: (c: AcgmeCase) => void;
+  /** Opens the first ready case; the filing screen walks the rest (D-26). */
+  onFileAll: () => void;
+}) {
+  if (!ready.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt bold>{`${READY_TO_FILE} (${ready.length})`}</Txt>
+      {ready.slice(0, LIST_SHOWN).map((c) => (
+        <Card key={c.caseId} c={readyCard(c)} onPress={() => onOpen(c)} />
+      ))}
+      {ready.length > LIST_SHOWN ? (
+        <Txt muted size={13}>{`${ready.length - LIST_SHOWN} more under Logged`}</Txt>
+      ) : null}
+      {/* S-058: the queue's way to ACGME stays (Logger 3 taps /^File/), secondary: Log a case is the one filled button.
+          With one ready case its card is that way (the same filing screen), so the button waits for a second. */}
+      {ready.length > 1 ? (
+        <Button
+          title={`File ready cases on ACGME (${ready.length})`}
+          subtle
+          onPress={onFileAll}
+        />
+      ) : null}
+    </View>
+  );
+}

@@ -139,8 +139,10 @@ export function WrapUp() {
           {failed}
         </Notice>
       ) : null}
+      {/* U3.5 (S-007): Log a case stays the Log tab's one filled button; Log all is a secondary action. */}
       <Button
         title={`Log all (${plan.ready.length})`}
+        subtle
         disabled={busy || !plan.ready.length}
         hint={
           plan.skipped.length

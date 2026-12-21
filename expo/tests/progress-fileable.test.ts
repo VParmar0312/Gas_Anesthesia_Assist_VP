@@ -5,8 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 import type { ProcedureCase } from "../content/acgme/caseModel";
 import {
   countsTowardProgress,
@@ -83,14 +82,8 @@ test("D-88: the Progress line names what the left-out cases owe", () => {
 });
 
 test("D-88: the Log tab shows the line and the save toast says when a case does not count yet", () => {
-  const log = readFileSync(
-    join(__dirname, "..", "app", "(tabs)", "log", "index.tsx"),
-    "utf8",
-  );
+  const log = source("log");
   assert.ok(log.includes("notCountedLine(notCountedYet(acgmeCases))"));
-  const quick = readFileSync(
-    join(__dirname, "..", "features", "QuickLog.tsx"),
-    "utf8",
-  );
+  const quick = source("quicklog");
   assert.ok(quick.includes("Counts toward Progress once it is finished."));
 });

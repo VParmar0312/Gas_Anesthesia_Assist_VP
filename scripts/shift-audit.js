@@ -47,10 +47,11 @@ async function audit(browser) {
     el.click();
     el.click();
   });
-  await text("To confirm (1)").waitFor();
+  // U3.5 (S-007): the saved draft waits under To finish as a case card that names what it still needs.
+  await text("To finish (1)").waitFor();
   assert.equal((await rows()).length, 1);
   await page
-    .getByText(/^Confirm G-/)
+    .getByRole("button", { name: /Needs: site, attending/ })
     .first()
     .click();
   for (const [label, value] of [
@@ -109,17 +110,17 @@ async function audit(browser) {
   // name with File. Even an incomplete pending case belongs in read-back.
   await store(logKey, [{ ...cases[1], attending: "" }]);
   await go("/log");
-  await page.getByRole("button", { name: /Your cases \(/ }).first().click();
-  await text("Confirm " + id + " on ACGME").waitFor();
+  await page.getByRole("button", { name: /Logged \(/ }).first().click();
+  // U3.5: each logged case is one card button whose name is its text: the case ID, then what is next.
   await page
-    .getByRole("button", { name: `Confirm ${id} on ACGME`, exact: true })
+    .getByRole("button", { name: new RegExp(`${id}[\\s\\S]*Next: confirm on ACGME`) })
     .waitFor();
-  assert.equal(await page.getByRole("button", { name: /^File G-/ }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: new RegExp(`${id}[\\s\\S]*Next: file on ACGME`) }).count(), 0);
   await go("/weekly-review");
   const awaiting = text("Awaiting list confirmation: 1");
   assert.equal(await lineCount(awaiting), 1, "Weekly review isolated the pending count");
   await text("Ready to file: 0").waitFor();
-  assert.equal(await page.getByRole("button", { name: /File all ready/ }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: /File ready cases/ }).count(), 0);
   console.log("Pending: accessible Confirm, one awaiting confirmation and no batch action");
   await store(logKey, cases);
   await store(filingKey, { [id]: pending });
@@ -144,14 +145,15 @@ async function audit(browser) {
   await text("Changed since filing · ACGME case 123").waitFor();
   assert.equal(await page.getByText(/Filing inside Gas needs/).count(),0);
   await go("/log");
-  await page.getByRole("button", { name: /Your cases \(/ }).first().click();
-  await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
-  assert.equal(await text("File " + id + " to ACGME").count(),0);
+  await page.getByRole("button", { name: /Logged \(/ }).first().click();
+  const changedLine = () => page.getByText(/changed since filing\. Review the existing entry on ACGME\./).first();
+  await changedLine().waitFor();
+  assert.equal(await page.getByRole("button", { name: new RegExp(`${id}[\\s\\S]*Next: file on ACGME`) }).count(), 0);
   await tap("Delete " + id);
   await text("Moved " + id + " to the trash (kept 30 days).").waitFor();
   assert.equal((await rows()).length,1);
   await tap("Undo");
-  await text("Changed since filing. Review the existing entry on ACGME.").waitFor();
+  await changedLine().waitFor();
   assert.deepEqual(await rows(),cases);
   console.log("History: changed values kept out of filing, delete and Undo retain original data and receipt");
   await store(logKey, [{ ...cases[0], reconcile: ["Confirm"] }]);

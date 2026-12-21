@@ -4,7 +4,7 @@
  */
 import React, { useState } from "react";
 import { View } from "react-native";
-import { Button, Card, Notice, Txt } from "../../components/ui";
+import { Button, Notice, Txt } from "../../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
@@ -61,8 +61,10 @@ export function OlderLog({
         {error}
       </>
     );
+  // U3.5 design fix (rules 2, 9): the banner sits right under the Logged list it would fill and reads as part of it,
+  // with no card of its own, so its two buttons share one line at iPhone SE width.
   return (
-    <Card>
+    <View style={{ gap: 8 }}>
       {error}
       <Txt>{offer.text}</Txt>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -71,6 +73,6 @@ export function OlderLog({
           <Button subtle title={offer.dismiss} onPress={hide} />
         )}
       </View>
-    </Card>
+    </View>
   );
 }

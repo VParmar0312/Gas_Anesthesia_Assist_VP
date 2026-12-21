@@ -287,7 +287,11 @@ const slateScreens: Record<
   // U2.3c (S-133): the library page (case setups, cheat sheets, topics) and the airway assessment's two panels.
   "app/library/[id].tsx": { tags: 6, data: ["st.tone"] },
   "app/(tabs)/today/airway-assessment.tsx": { tags: 2 },
-  "features/QuickLog.tsx": { tags: 3 },
+  // U3.5 (S-007): the Quick Log split into features/log/: the templates fold, Change details. The shortcuts lost their
+  // panel (U3.5 design fix, rule 2): QuickLog.tsx draws none, and a new one here must be counted.
+  "features/log/QuickLog.tsx": { tags: 0 },
+  "features/log/Shortcuts.tsx": { tags: 1 },
+  "features/log/QuickLogSheet.tsx": { tags: 1 },
 };
 
 test("U2.3b fix 4 (D-60): on the converted screens every panel, fold and tile is slate; amber only with the caution icon", () => {
@@ -596,7 +600,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // Amber with the caution icon: a tool's or a page's limits, identifiers found or removed, a detail still needed
     // or owed, a step that clears saved work, a value to check against the chart, a filing that needs a look.
     caution: [
-      "app/(tabs)/log/index.tsx: <Notice caution> Legacy record needs reconciliation before credits are as",
       "app/(tabs)/log/index.tsx: <Notice caution> {`US ACGME minimum experiences, effective July 2026. Pro",
       "app/(tabs)/log/index.tsx: <Notice caution> {notCountedLine(notCountedYet(acgmeCases))}",
       "app/(tabs)/log/new-case.tsx: <Notice caution> Do not enter patient names, MRNs, dates of birth or iden",
@@ -619,7 +622,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/catalogue.tsx: <Notice caution icon={<SymbolGlyph icon=\"caution\" tone=\"amber\" />}> A standing caution: the amber notice with the caution ic",
       "app/file/[id].tsx: <Notice caution> Check this case on your ACGME list in the iPhone app. Do",
       "app/file/[id].tsx: <Notice caution> Confirm the unanswered details in your preparation first",
-      "app/file/[id].tsx: <Notice caution> Open To confirm in Log and check this case before filing",
+      "app/file/[id].tsx: <Notice caution> Open To finish in Log and check this case before filing.",
       "app/file/[id].tsx: <Notice caution> {`Still missing for ACGME: ${caseProblems(c).join(\", \")}",
       "app/file/[id].tsx: <Notice caution> {flow.note}",
       "app/my-checklists/[id].tsx: <Notice caution> {note}",
@@ -630,8 +633,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/EntryNote.tsx: <Notice caution> {`Possible patient identifiers (${describeFindings(check",
       "features/Labs.tsx: <Notice caution> Source reconciliation is not independent clinical approv",
       "features/LogNotices.tsx: <Notice caution> { \"These notes are from your own dates; ACGME is the sys",
-      "features/QuickLog.tsx: <Notice caution> {`From your older log. Please check: ${(draft.reconcile ",
-      "features/QuickLog.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
       "features/Recovery.tsx: <Notice caution> {pending.label}? This replaces the active data and keeps",
       "features/SiriInbox.tsx: <Notice caution> Removed before saving: {item.removed}.",
       "features/ToolPanel.tsx: <Notice caution> {`From the case: ${tool.choices ?.filter((c) => answered",
@@ -640,6 +641,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/case/CaseSuggestions.tsx: <Notice caution> {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(\",",
       "features/filing/CopyFields.tsx: <Notice caution> {intro ?? `ACGME's form has changed since Gas's field ma",
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",
+      "features/log/OlderHistory.tsx: <Notice caution> Legacy record needs reconciliation before credits are as",
+      "features/log/QuickLogSheet.tsx: <Notice caution> {`From your older log. Please check: ${(draft.reconcile ",
+      "features/log/QuickLogSheet.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
     ],
     // A message the caller decides from its own words: amber with the icon for a stopped Submit all, a plan that
     // still needs details, or identifiers removed on save; slate for the confirmation ("Saved.", "Added ...").
@@ -675,7 +679,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/CaseSections.tsx: <Notice appear> {`Deleted “${removed.item.text.slice(0, 60)}”.`}",
       "features/ExportCases.tsx: <Notice> {message}",
       "features/FilingReminder.tsx: <Notice> {note}",
-      "features/QuickLog.tsx: <Notice appear> {`Saved ${savedLabel} · ${summary(saved)}`}",
       "features/Recovery.tsx: <Notice> {message}",
       "features/SiriInbox.tsx: <Notice appear> {said}",
       "features/SiriInbox.tsx: <Notice appear> {said}",
@@ -706,7 +709,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/CaseList.tsx": 2,
       "features/Feedback.tsx": 1,
       "features/LogFlow.tsx": 1,
-      "features/QuickLog.tsx": 2,
+      "features/log/QuickLog.tsx": 1,
+      "features/log/QuickLogSheet.tsx": 1,
       "features/SiriInbox.tsx": 1,
       "features/StoreHealth.tsx": 2,
       "features/ToolPanel.tsx": 1,

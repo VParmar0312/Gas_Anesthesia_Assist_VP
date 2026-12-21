@@ -52,7 +52,10 @@ test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimu
   assert.match(log, /<QuickLog acgme=\{view\.acgme\} \/>/);
   assert.match(log, /<CaseList acgme=\{view\.acgme\} \/>/);
   // The ACGME notice, the progress and pace accordion and How cases count sit inside one view.acgme block.
-  const block = log.slice(log.indexOf("{view.acgme && ("), log.indexOf("<Heading>History"));
+  // U3.5 (S-007): the older log folded behind one row (features/log/OlderHistory.tsx) after the progress block.
+  const end = log.indexOf("<OlderHistory />");
+  assert.ok(end > log.indexOf("{view.acgme && ("), "the older log follows the ACGME block");
+  const block = log.slice(log.indexOf("{view.acgme && ("), end);
   for (const part of ["US ACGME minimum experiences", "Experience progress & requirements", "<HowCasesCount />"])
     assert.ok(block.includes(part), part);
   const list = read("features/CaseList.tsx");

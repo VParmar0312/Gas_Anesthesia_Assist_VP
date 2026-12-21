@@ -12,6 +12,7 @@ import { doseLineParts, unbreakable } from "../utils/highlight";
 import { dayTitle } from "../utils/dayTitle";
 import { propofolDoses } from "../content/drugDetails";
 import { checkedDrugs } from "../content/drugChecks";
+import { source } from "./helpers/source";
 
 const root = path.join(__dirname, "..");
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), "utf8");
@@ -185,7 +186,7 @@ test("U1.6b rule 4 (D-60): no category or drug section is purple; calculator res
 });
 
 test("U1.6b rule 6: Log's Cases and Progress are one segmented control, not two buttons", () => {
-  const log = flat("app", "(tabs)", "log", "index.tsx");
+  const log = source("log").replace(/\s+/g, " ");
   assert.match(
     log,
     /<Segmented label="Show" options=\{\["cases", "progress"\] as const\} value=\{segment\} onChange=\{setSegment\} display=\{\(k\) => \(k === "cases" \? "Cases" : "Progress"\)\} \/>/,
@@ -194,7 +195,7 @@ test("U1.6b rule 6: Log's Cases and Progress are one segmented control, not two 
 });
 
 test("U1.6b rule 2: the last case and its copies are rows of one surface; a panel is a fill without a border", () => {
-  const quick = flat("features", "QuickLog.tsx");
+  const quick = source("quicklog").replace(/\s+/g, " ");
   assert.match(quick, /<RowGroup> <Row title=\{ tally > 1/);
   // Touch (round 2): the copy count is a value cell, a trailing value and a chevron that opens the choice in place.
   assert.match(
@@ -228,18 +229,19 @@ test("U1.6b rule 8: a day is written as Today writes it, on Plan and on the case
   }
 });
 
-test("U1.6c rule 2: Your cases on Log is one kit row with a chevron, not a filled and bordered +/− accordion", () => {
+// U3.5 (S-007): the list is named Logged, the third of the Log tab's lists (To finish, Ready to file, Logged).
+test("U1.6c rule 2: Logged on Log is one kit row with a chevron, not a filled and bordered +/− accordion", () => {
   const list = flat("features", "CaseList.tsx");
-  assert.doesNotMatch(list, /<Accordion title=\{`Your cases/);
+  assert.doesNotMatch(list, /<Accordion title=\{`(Your cases|Logged)/);
   assert.match(
     list,
-    /<RowGroup> <Row title=\{`Your cases \(\$\{cases\.data\.length\}\)`\} expanded=\{open\} hint=\{[^}]*\} onPress=\{\(\) => setOpen\(\(o\) => !o\)\} \/> <\/RowGroup>/,
+    /<RowGroup> <Row title=\{`Logged \(\$\{cases\.data\.length\}\)`\} expanded=\{open\} hint=\{[^}]*\} onPress=\{\(\) => setOpen\(\(o\) => !o\)\} \/> <\/RowGroup>/,
   );
   assert.match(list, /\{open \? \( <Appear> <Choice label="Show"/);
   // The scripts open the list by its button name, which is the row's visible text.
   for (const script of ["shift-audit.js", "swipe-check.js"]) {
     const src = fs.readFileSync(path.join(root, "..", "scripts", script), "utf8");
-    assert.match(src, /getByRole\("button", \{ name: \/Your cases \\\(\/ \}\)/, script);
-    assert.doesNotMatch(src, /\+ Your cases/, script);
+    assert.match(src, /getByRole\("button", \{ name: \/Logged \\\(\/ \}\)/, script);
+    assert.doesNotMatch(src, /\+ (Your cases|Logged)/, script);
   }
 });

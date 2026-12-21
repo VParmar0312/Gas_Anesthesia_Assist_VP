@@ -111,7 +111,7 @@ export function FinishCase({
                   ? "In your case log."
                   : missing.length
                     ? `In your case log; ${needs} still owed before it can be filed.`
-                    : "In your case log and ready to file. It waits under Log until you tap File all ready."}
+                    : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
               </Txt>
               {missing.length ? (
                 <Button

@@ -517,7 +517,26 @@ export default function CaptureSheet() {
       }}
     />
   ) : null;
-  const primary = text.trim() ? (
+  // U3.5 (S-007): the Log tab's "Log a case" opens this sheet with mode "log": logging is the filled action and
+  // building a case the secondary one. A held draft comes back without the mode and opens as Start a case.
+  const logMode = mode === "log";
+  const logFirst =
+    logMode && text.trim() && !pending && !into && !isBoard ? (
+      <>
+        <AsyncButton
+          title="Log it"
+          disabled={busy}
+          action={() => capture("log")}
+        />
+        <AsyncButton
+          title={shown?.kind === "detail" ? "Start the case" : "Build case"}
+          subtle
+          disabled={busy}
+          action={() => capture("build")}
+        />
+      </>
+    ) : null;
+  const primary = logFirst ? logFirst : text.trim() ? (
     pending ? (
       <AsyncButton
         title="Looks right"
@@ -599,7 +618,7 @@ export default function CaptureSheet() {
     );
   return (
     <CaseEditorSheet
-      title="Start a case"
+      title={logMode ? "Log a case" : "Start a case"}
       banner={<CaseDateBanner date={date} />}
       busy={busy}
       dirty={draftDirty}

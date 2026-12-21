@@ -47,3 +47,24 @@ test("Y-08: lower-case stored options read in sentence case on screen, never uni
   assert.match(source("discovery"), /label="Browse by type"\s*display=\{sentence\}/);
   assert.match(source("log"), /label="History filter"\s*display=\{sentence\}/);
 });
+
+// U3.5 (S-007): the filing queue has one name, "Ready to file", on the Log tab, Weekly review, the case page and the
+// filing screen. Scans what a screen can show (string literals and JSX text), not comments.
+const uncommented = (text: string) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+const otherQueueNames: RegExp[] = [/File all ready/i, /\bready (list|queue)\b/i, /\bfiling queue\b/i];
+// The list of cases still owing a field is To finish (D-88's line says "Finish it under To finish"); To confirm is gone.
+const otherListNames: RegExp[] = [/\bTo confirm\b/];
+
+test("U3.5: the filing queue is called Ready to file everywhere a screen says it", () => {
+  const hits: string[] = [];
+  for (const f of sources) {
+    const text = uncommented(readFileSync(f, "utf8")).replace(/\s+/g, " ");
+    for (const re of [...otherQueueNames, ...otherListNames]) if (re.test(text)) hits.push(`${relative(root, f)}: ${re}`);
+  }
+  assert.deepEqual(hits, []);
+  // The Log tab's list title is the one name, from one constant.
+  const lists = readFileSync(join(root, "features/log/LogLists.tsx"), "utf8");
+  assert.match(lists, /<Txt bold>\{`\$\{READY_TO_FILE\} \(\$\{ready\.length\}\)`\}<\/Txt>/);
+  assert.match(readFileSync(join(root, "features/log/logListsModel.ts"), "utf8"), /export const READY_TO_FILE = "Ready to file";/);
+});

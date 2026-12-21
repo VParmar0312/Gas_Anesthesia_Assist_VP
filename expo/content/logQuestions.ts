@@ -315,6 +315,19 @@ const shiftDay = (iso: string, n: number) => {
 /** How many recent days the date question offers as chips (today first). */
 export const RECENT_DAYS = MAX_SHOWN;
 
+/**
+ * U3.5 (S-007): the recent days a case date is chosen from, today first, each with its chip word: "Today",
+ * "Yesterday", then the day as Today's title writes it. The date question below and the Log tab's confirm sheet
+ * share it. No days for a today that is not a valid case date.
+ */
+export function recentDays(today: string): { day: string; label: string }[] {
+  if (!validCaseDate(today)) return [];
+  return Array.from({ length: RECENT_DAYS }, (_, n) => {
+    const day = shiftDay(today, -n);
+    return { day, label: n === 0 ? "Today" : n === 1 ? "Yesterday" : dayTitle(day) };
+  });
+}
+
 const REOPEN_TEXT: Record<"date" | "pain", { question: string }> = {
   date: { question: "Case date?" },
   pain: { question: "Pain entry?" },
@@ -363,17 +376,9 @@ export function reopenQuestion(
     return out;
   };
   if (field === "date") {
-    const today =
-      context.today && validCaseDate(context.today) ? context.today : undefined;
-    const options = today
-      ? Array.from({ length: RECENT_DAYS }, (_, n) => shiftDay(today, -n))
-      : [];
-    const labels = Object.fromEntries(
-      options.map((o, n) => [
-        o,
-        n === 0 ? "Today" : n === 1 ? "Yesterday" : dayTitle(o),
-      ]),
-    );
+    const days = recentDays(context.today ?? "");
+    const options = days.map((d) => d.day);
+    const labels = Object.fromEntries(days.map((d) => [d.day, d.label]));
     // A typed date ("Other") is checked with validCaseDate (reopenProblem); there is no list of accepted values.
     return q({ options, labels, multi: false, allowOther: true });
   }

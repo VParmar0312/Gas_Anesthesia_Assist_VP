@@ -42,8 +42,10 @@ export default function LogNotices() {
         <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt bold>Keep a copy before you graduate</Txt>
           <Txt>{prompt}</Txt>
+          {/* U3.5 (S-007): Log a case stays the Log tab's one filled button. */}
           <AsyncButton
             title="Export full backup (JSON)"
+            subtle
             action={async () => {
               await exportText(
                 `gas-cases-${today}.json`,
@@ -54,6 +56,7 @@ export default function LogNotices() {
           />
           <AsyncButton
             title="Export printable summary"
+            subtle
             action={async () => {
               await exportText(
                 `gas-case-summary-${today}.html`,
@@ -94,6 +97,7 @@ export default function LogNotices() {
               ))}
           <Button
             title="Fix my year"
+            subtle
             onPress={() =>
               void acgmeCaseStore.update((v) => fixYears(v, residency))
             }

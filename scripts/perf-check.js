@@ -6,7 +6,8 @@
  *   node scripts/perf-check.js expo/dist [--cases 0,300,1000,3000] [--throttle 4] [--json out.json]
  *
  * For each screen: time from navigation to the first content, DOM nodes, JS heap, and (Log) the time for one filter
- * change to render. Chromium at 393x852, CPU throttled through CDP. Uses the Playwright the cloud image provides.
+ * change to render. Since U3.5 the Log runs with cases open the "Older log (n)" fold with one tap before the first row
+ * and the filter, so their first-content time includes that tap. Chromium at 393x852, CPU throttled through CDP. Uses the Playwright the cloud image provides.
  */
 const http = require("http");
 const fs = require("fs");
@@ -129,10 +130,17 @@ server.listen(PORT, async () => {
           name: "Log",
           route: "/log",
           cases: n,
-          ready: (p) =>
-            n > 0
-              ? p.getByText(/synthetic \d+/).first().waitFor({ timeout: 120000 })
-              : p.waitForFunction(() => document.body.innerText.trim().length > 50, null, { timeout: 120000 }),
+          // U3.5 (S-007): the v1 history sits behind the "Older log (n)" fold, closed on arrival, so with cases the
+          // first content is the fold opened by one tap and its first row drawn (B-38 measures that since U3.5; the
+          // numbers before U3.5 timed an open list).
+          ready: async (p) => {
+            if (n === 0)
+              return p.waitForFunction(() => document.body.innerText.trim().length > 50, null, { timeout: 120000 });
+            const fold = p.getByText(/^Older log \(\d+\)$/).first();
+            await fold.waitFor({ timeout: 120000 });
+            await fold.click();
+            await p.getByText(/synthetic \d+/).first().waitFor({ timeout: 120000 });
+          },
           filter: n > 0 ? { label: "Filter by month, procedure or technique", text: "spinal" } : null,
         }),
       );

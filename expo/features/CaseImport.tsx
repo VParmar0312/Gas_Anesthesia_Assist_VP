@@ -147,7 +147,7 @@ export default function CaseImport() {
                 ]);
                 feel("caseImported");
                 setRead(null);
-                setNote(`${clean.length} added under To confirm`);
+                setNote(`${clean.length} added under To finish`);
               }}
             />
           ) : null}

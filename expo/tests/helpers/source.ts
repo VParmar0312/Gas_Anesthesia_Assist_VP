@@ -69,8 +69,18 @@ export const FEATURES = {
     "features/case/CaseSetupList.tsx",
   ],
   capture: ["features/capture/CaptureSheet.tsx"],
-  quicklog: ["features/QuickLog.tsx"],
-  log: ["app/(tabs)/log/index.tsx"],
+  // U3.5 (S-007): the Quick Log is one file per part in features/log/. QuickLogSheet.tsx holds the whole confirm sheet
+  // (tests/log-sheet-order.test.ts reads the one file with label="ASA"); features/QuickLog.tsx is a re-export.
+  quicklog: [
+    "features/log/QuickLog.tsx",
+    "features/log/quickLogState.ts",
+    "features/log/QuickLogSheet.tsx",
+    "features/log/Receipt.tsx",
+    "features/log/Shortcuts.tsx",
+    "features/log/caseLine.ts",
+  ],
+  // U3.5: the older (v1) log folded behind one row at the end of Cases.
+  log: ["app/(tabs)/log/index.tsx", "features/log/OlderHistory.tsx"],
   plan: ["app/(tabs)/plan/index.tsx"],
   or: ["app/(tabs)/or/index.tsx"],
   discovery: ["features/Discovery.tsx"],

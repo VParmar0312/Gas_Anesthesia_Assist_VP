@@ -202,7 +202,7 @@ export function stopNow(
  * press Submit. Without this the progress line would stay on "Filing 2 of 4…".
  */
 export const STALL_REASONS = {
-  reconcile: "it needs checking in Log (To confirm) first.",
+  reconcile: "it needs checking in Log (To finish) first.",
   preparation: "its preparation has unanswered details to confirm first.",
   alreadyFiled: "it was already submitted or filed.",
   notInFront:

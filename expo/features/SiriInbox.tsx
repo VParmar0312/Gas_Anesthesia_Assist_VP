@@ -135,8 +135,10 @@ function InboxCard({
         onChange={setCategory}
       />
       {!!still && <Txt muted>Still needed: {still}.</Txt>}
+      {/* U3.5 (S-007): the card sits on the Log tab, whose one filled button is Log a case. */}
       <AsyncButton
         title="Yes, log it"
+        subtle
         action={async () => {
           const r = caseFromInboxItem(
             item,
@@ -166,6 +168,7 @@ function InboxCard({
       />
       <AsyncButton
         title="Discard"
+        subtle
         action={() =>
           siriInboxStore.update((v) => v.filter((i) => i.id !== item.id))
         }

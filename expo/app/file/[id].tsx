@@ -299,7 +299,7 @@ function FilingSession({
         {report ? <Notice caution={report.startsWith(STOPPED)}>{report}</Notice> : null}
         {report ? <RunSummaryRows run={filingRun} /> : null}
         <Notice caution>
-          Open To confirm in Log and check this case before filing.
+          Open To finish in Log and check this case before filing.
         </Notice>
         <Button title="Open Log" onPress={() => router.replace("/log")} />
       </Screen>

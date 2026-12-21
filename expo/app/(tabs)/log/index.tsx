@@ -1,28 +1,17 @@
 import { useLocalDay } from "../../../services/useServiceDay";
 import { Progress, Panel } from "../../../components/ui/clinical";
-import React, {
-  memo,
-  useCallback,
-  useDeferredValue,
-  useMemo,
-  useState,
-} from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
-import { usePagedCount } from "../../../components/ui/usePagedCount";
 import {
   Screen,
   Txt,
   Card,
   Heading,
   Button,
-  AsyncButton,
   Notice,
   Accordion,
-  Field,
-  Choice,
-  sentence,
   CitationPanel,
   Segmented,
 } from "../../../components/ui";
@@ -42,7 +31,11 @@ import {
   residencyEnd,
 } from "../../../content/acgme/pace";
 import { rules } from "../../../content/acgme/rules";
-import QuickLog from "../../../features/QuickLog";
+import QuickLog, {
+  QuickLogProvider,
+  QuickLogShortcuts,
+} from "../../../features/log/QuickLog";
+import { OlderHistory } from "../../../features/log/OlderHistory";
 import { WrapUp } from "../../../features/log/WrapUp";
 import { OlderLog } from "../../../features/log/OlderLog";
 import CaseList from "../../../features/CaseList";
@@ -57,7 +50,6 @@ import { logView } from "../../../content/onboarding";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
 import {
-  CaseRecord,
   deriveRequirements,
   notCountedLine,
   notCountedYet,
@@ -65,10 +57,6 @@ import {
 export default function Cases() {
   const router = useRouter();
   const { data, loaded, error } = useStore(caseStore);
-  const [query, setQuery] = useState(""),
-    [pending, setPending] = useState(""),
-    [deleted, setDeleted] = useState<CaseRecord | null>(null);
-  const [filter, setFilter] = useState("all");
   const { data: acgmeCases } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
@@ -109,43 +97,6 @@ export default function Cases() {
   const rows: (PaceRow | (typeof requirements)[number])[] = residency
     ? paceRows(requirements, residency, today)
     : requirements;
-  // B-38: the filter text is deferred so typing stays responsive, and the history shows HISTORY_PAGE cases at a time,
-  // so rendering is bound by the page, not by a residency's thousand-odd cases. Screen is a ScrollView, where a nested
-  // FlatList would not virtualize, hence pages.
-  const deferredQuery = useDeferredValue(query);
-  const filtered = useMemo(() => {
-    const q = deferredQuery.toLowerCase();
-    return data
-      .filter(
-        (c) =>
-          filter === "all" ||
-          (filter === "emergency"
-            ? c.emergency
-            : filter === "imported"
-              ? c.legacy
-              : c.techniques.includes(filter)),
-      )
-      .filter((c) =>
-        `${c.month} ${c.procedure} ${c.techniques.join(" ")}`
-          .toLowerCase()
-          .includes(q),
-      )
-      .sort((a, b) => b.month.localeCompare(a.month));
-  }, [data, filter, deferredQuery]);
-  const [shown, showMore] = usePagedCount(
-    `${filter}\n${deferredQuery}`,
-    HISTORY_PAGE,
-  );
-  const onEdit = useCallback(
-    (id: string) =>
-      router.push({ pathname: "/(tabs)/log/new-case", params: { id } }),
-    [router],
-  );
-  const onDelete = useCallback(async (c: CaseRecord) => {
-    await caseStore.update((v) => v.filter((x) => x.id !== c.id));
-    setDeleted(c);
-    setPending("");
-  }, []);
   return (
     <Screen title={view.title} subtitle={view.subtitle}>
       <StoreHealth />
@@ -201,13 +152,26 @@ export default function Cases() {
         </Card>
       )}
       {segment === "cases" && (
-        <>
+        // U3.5 (S-007): Log a case is the tab's one filled button; the lists follow (To finish, Ready to file, then
+        // every logged case), the one-time older-log offer, then the shortcuts; the older log sits at the end.
+        <QuickLogProvider acgme={view.acgme}>
+          <Button
+            title="Log a case"
+            hint="Opens a sheet to type or paste the case."
+            onPress={() =>
+              router.push({ pathname: "/capture", params: { mode: "log" } })
+            }
+          />
           <LogNotices />
           <SiriInbox />
           {view.acgme && <WrapUp />}
           <QuickLog acgme={view.acgme} />
           <CaseList acgme={view.acgme} />
-        </>
+          {/* U3.5 design fix (rule 9): the one-time offer of the older cases sits right under the lists they would
+              fill, above the shortcuts, so it is on the first screen while those lists are empty. */}
+          <OlderLog place="banner" />
+          <QuickLogShortcuts />
+        </QuickLogProvider>
       )}
       {view.acgme && (
         <>
@@ -292,123 +256,10 @@ export default function Cases() {
           )}
         </>
       )}
-      {segment === "cases" && (
-        <>
-          <Heading>History ({data.length})</Heading>
-          <Field
-            label="Filter by month, procedure or technique"
-            value={query}
-            onChange={setQuery}
-          />
-          <Choice
-            label="History filter"
-            display={sentence}
-            value={filter}
-            onChange={setFilter}
-            options={[
-              "all",
-              "general",
-              "sedation",
-              "spinal",
-              "epidural",
-              "block",
-              "emergency",
-              "imported",
-            ]}
-          />
-          {deleted && (
-            <Card>
-              <Txt>Record deleted.</Txt>
-              <AsyncButton
-                title="Undo deletion"
-                action={async () => {
-                  const record = deleted;
-                  await caseStore.update((v) =>
-                    v.some((c) => c.id === record.id) ? v : [record, ...v],
-                  );
-                  setDeleted(null);
-                }}
-              />
-            </Card>
-          )}
-          {loaded && !error && !filtered.length && (
-            <Txt muted>
-              {data.length
-                ? "No matching cases."
-                : "No cases recorded yet. Add your first case to begin."}
-            </Txt>
-          )}
-          {filtered.slice(0, shown).map((c) => (
-            <CaseCard
-              key={c.id}
-              c={c}
-              confirming={pending === c.id}
-              onEdit={onEdit}
-              onAsk={setPending}
-              onDelete={onDelete}
-            />
-          ))}
-          {filtered.length > shown && (
-            <Button
-              title={`Show ${Math.min(HISTORY_PAGE, filtered.length - shown)} more (${shown} of ${filtered.length} shown)`}
-              subtle
-              onPress={showMore}
-            />
-          )}
-        </>
-      )}
+      {segment === "cases" && <OlderHistory />}
     </Screen>
   );
 }
-
-/** How many history cases render at a time (B-38). */
-const HISTORY_PAGE = 50;
-
-/** One history case; memoized so a filter change or a delete prompt re-renders only the cards that changed. */
-const CaseCard = memo(function CaseCard({
-  c,
-  confirming,
-  onEdit,
-  onAsk,
-  onDelete,
-}: {
-  c: CaseRecord;
-  confirming: boolean;
-  onEdit: (id: string) => void;
-  onAsk: (id: string) => void;
-  onDelete: (c: CaseRecord) => Promise<void>;
-}) {
-  return (
-    <Card>
-      <Txt bold>{c.procedure}</Txt>
-      <Txt>
-        {c.month} • {c.ageMonths} months • ASA {c.asa}
-        {c.emergency ? " E" : ""}
-      </Txt>
-      <Txt muted>{c.techniques.join(", ") || "No techniques recorded"}</Txt>
-      {c.legacy && (
-        <Notice caution>
-          Legacy record needs reconciliation before credits are assigned.
-        </Notice>
-      )}
-      {c.note && <Txt>{c.note}</Txt>}
-      <Button title="Edit record" subtle onPress={() => onEdit(c.id)} />
-      {!confirming ? (
-        <Button title="Delete record" subtle onPress={() => onAsk(c.id)} />
-      ) : (
-        <>
-          <Txt>Delete this record and recompute its credits?</Txt>
-          <AsyncButton
-            title="Confirm deletion"
-            danger
-            action={() => onDelete(c)}
-          />
-          <Button title="Cancel" subtle onPress={() => onAsk("")} />
-        </>
-      )}
-    </Card>
-  );
-});
 
 /** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
 function paceLine(

@@ -2,6 +2,9 @@ import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { useFilingReviews } from "./filing/useFilingReviews";
 import { usePagedCount } from "../components/ui/usePagedCount";
 /**
+ * U3.5 (S-007): Ready to file and Logged, the second and third of the Log tab's lists (To finish is the Quick Log's).
+ * Every case is a Flowline case card (features/log/logListsModel.ts holds its words); a tap opens what the case needs
+ * next, and Repeat and Delete stay buttons beside the swipe (B-10).
  * D-14: the resident's ACGME-shaped cases, newest first, each deletable to a 30-day trash with an immediate Undo;
  * the trash lists what can be restored and for how many more days. Writes go to the trash first and to the log
  * second (and the reverse on restore), so a crash between the two can leave a case in both places but never lose it.
@@ -10,8 +13,7 @@ import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Accordion, Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
-import { caseProblems, caseTags } from "../content/acgme/caseModel";
-import { readyToFile } from "../content/acgme/batch";
+import { caseTags } from "../content/acgme/caseModel";
 import { acgmeCaseStore, trashStore, useStore } from "../services/data";
 import {
   CaseFilter,
@@ -22,9 +24,12 @@ import {
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
-import { summary } from "./QuickLog";
-import { SwipeRow } from "../components/flow";
-import { isSample, SAMPLE_ROW } from "../content/sample";
+import { summary } from "./log/caseLine";
+import { CaseCard, SwipeRow } from "../components/flow";
+import { ReadyList } from "./log/LogLists";
+import { loggedCard, openTarget, readyCases } from "./log/logListsModel";
+import { isSample } from "../content/sample";
+import { useQuickLog } from "./log/QuickLog";
 
 /** `acgme` false (a student, B-18a): no filing buttons; the cases stay a personal log. */
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
@@ -35,7 +40,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
   const reviews = useFilingReviews();
   const available = reviews && filing.loaded && !filing.error;
-  const ready = available ? readyToFile(cases.data, filing.data, reviews) : [];
+  const ready = available ? readyCases(cases.data, filing.data, reviews) : [];
+  // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
+  const quick = useQuickLog();
   const [removed, setRemoved] = useState<Trashed | null>(null);
   const [failure, setFailure] = useState("");
   const failed = (error: unknown) =>
@@ -46,6 +53,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     );
   const [show, setShow] = useState<CaseFilter>("All");
   const [open, setOpen] = useState(false);
+  const empty = cases.loaded && !cases.error && cases.data.length === 0;
   const now = new Date();
 
   useEffect(() => {
@@ -75,6 +83,21 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     setRemoved((current) => (current === item ? null : current));
   };
 
+  // A case's filing state, for a resident once the receipts and the review list are known; null otherwise (a student's
+  // personal log, B-18a, or while loading), so the card shows no filing line.
+  const filingOf = (c: AcgmeCase) => {
+    if (!acgme) return null;
+    if (!available) return null;
+    return { status: filing.data[c.caseId]?.status, preparation: reviews.get(c.caseId) };
+  };
+  // A tap opens what the case needs next (openTarget): its preparation, the confirm sheet, or its filing screen. Filed
+  // and changed cases show their entry there and never re-enter filing (ADR-001); the sample never files (U3.7).
+  const openCase = (c: AcgmeCase, f: ReturnType<typeof filingOf>) => {
+    const target = openTarget(c, f, acgme, !!quick);
+    if (target?.to === "case") return router.push(`/case/${target.id}`);
+    if (target?.to === "review") return quick?.review(c);
+    if (target?.to === "file") router.push(`/file/${c.caseId}`);
+  };
   const [shown, more] = usePagedCount(show, 30);
   const newest = filterCases(cases.data, show).sort((a, b) =>
     b.date.localeCompare(a.date),
@@ -93,18 +116,28 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         </Card>
       )}
       {acgme && ready.length > 0 && (
-        <Button
-          title={`File ready cases on ACGME (${ready.length})`}
-          onPress={() => router.push(`/file/${ready[0].caseId}`)}
+        <ReadyList
+          ready={ready}
+          onOpen={(c) => router.push(`/file/${c.caseId}`)}
+          onFileAll={() => router.push(`/file/${ready[0].caseId}`)}
         />
       )}
-      {/* U1.6c: one row of the kit (a chevron that turns when open) instead of a filled, bordered +/− accordion. */}
+      {/* U3.5 design fix (rule 9): with nothing logged the list is open and says what will appear; no chevron that
+          opens nothing and no second action (Log a case above is the one). */}
+      {empty ? (
+        <View style={{ gap: 4 }}>
+          <Txt bold>Logged</Txt>
+          <Txt muted>Cases you log appear here, newest first.</Txt>
+        </View>
+      ) : (
+      // U1.6c: one row of the kit (a chevron that turns when open) instead of a filled, bordered +/− accordion.
+      // U3.5: the third list is Logged (To finish, Ready to file, Logged).
       <View style={{ gap: 8 }}>
         <RowGroup>
           <Row
-            title={`Your cases (${cases.data.length})`}
+            title={`Logged (${cases.data.length})`}
             expanded={open}
-            hint={open ? "Hides your cases." : "Shows your cases."}
+            hint={open ? "Hides the logged cases." : "Shows every logged case, newest first."}
             onPress={() => setOpen((o) => !o)}
           />
         </RowGroup>
@@ -133,87 +166,46 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                   onAction: () => void remove(c).catch(failed),
                 }}
               >
-                <Card>
-                  <Txt
-                    bold
-                  >{`${c.date} · ${c.caseId}${(c.reconcile ?? []).length ? " · to confirm" : ""}`}</Txt>
-                  <Txt>{summary(c)}</Txt>
+                <View style={{ gap: 4 }}>
+                  {(() => {
+                    const f = filingOf(c);
+                    const card = loggedCard(c, f?.status, !!f?.preparation, !!f);
+                    return (
+                      <CaseCard
+                        title={card.title}
+                        when={card.when}
+                        facts={card.facts}
+                        done={0}
+                        total={0}
+                        stage={card.stage}
+                        owed={card.owed}
+                        next={card.next}
+                        onPress={() => openCase(c, f)}
+                      />
+                    );
+                  })()}
                   {((c.tags ?? []).length > 0 ||
                     (c.complications ?? []).length > 0) && (
                     <Txt muted size={13}>
                       {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
                     </Txt>
                   )}
-                  <Txt
-                    muted
-                  >{`${c.site || "Site not set"} · ${c.attending || "Attending not set"}`}</Txt>
-                  {(() => {
-                    const st = filing.data[c.caseId]?.status;
-                    if (!acgme) return null;
-                    if (!available) return null;
-                    // U3.7 (S-083): the welcome sample is never filed; its row says so instead of offering it.
-                    if (isSample(c))
-                      return (
-                        <Txt muted size={13}>
-                          {SAMPLE_ROW}
-                        </Txt>
-                      );
-                    if (st === "changed")
-                      return (
-                        <Txt muted>
-                          Changed since filing. Review the existing entry on ACGME.
-                        </Txt>
-                      );
-                    if (st === "filed")
-                      return (
-                        <Txt muted size={13}>
-                          Filed on ACGME
-                        </Txt>
-                      );
-                    const preparation = reviews.get(c.caseId);
-                    if (st !== "submitted" && preparation)
-                      return (
-                        <Button
-                          title={`Finish ${c.caseId} in preparation`}
-                          onPress={() => router.push(`/case/${preparation}`)}
-                        />
-                      );
-                    if (st !== "submitted" && c.reconcile?.length)
-                      return (
-                        <Txt muted>
-                          Review this case under To confirm before filing.
-                        </Txt>
-                      );
-                    return (
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                    {isSample(c) ? null : (
                       <Button
-                        title={
-                          st === "submitted"
-                            ? `Confirm ${c.caseId} on ACGME`
-                            : `File ${c.caseId} to ACGME`
-                        }
-                        label={
-                          st !== "submitted" && caseProblems(c).length
-                            ? `File ${c.caseId} to ACGME; still missing ${caseProblems(c).length} field(s)`
-                            : undefined
-                        }
-                        onPress={() => router.push(`/file/${c.caseId}`)}
+                        title={`Repeat ${c.caseId}`}
+                        label={`Log a new case like ${c.caseId}`}
+                        subtle
+                        onPress={() => repeat(c)}
                       />
-                    );
-                  })()}
-                  {isSample(c) ? null : (
+                    )}
                     <Button
-                      title={`Repeat ${c.caseId}`}
-                      label={`Log a new case like ${c.caseId}`}
+                      title={`Delete ${c.caseId}`}
                       subtle
-                      onPress={() => repeat(c)}
+                      onPress={() => void remove(c).catch(failed)}
                     />
-                  )}
-                  <Button
-                    title={`Delete ${c.caseId}`}
-                    subtle
-                    onPress={() => void remove(c).catch(failed)}
-                  />
-                </Card>
+                  </View>
+                </View>
               </SwipeRow>
             ))}
             {newest.length > shown && (
@@ -226,6 +218,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
           </Appear>
         ) : null}
       </View>
+      )}
       {trash.data.length > 0 && (
         <Accordion title={`Trash (${trash.data.length})`} tone="slate">
           {trash.error && <Notice error>{trash.error}</Notice>}

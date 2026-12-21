@@ -117,7 +117,7 @@ server.listen(0, async () => {
     const id = (await page.getByText(/^Saved G-/).first().textContent()).match(/G-[\w-]+/)[0];
     await page.goto(base + "/log", { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
-    await page.getByRole("button", { name: /Your cases \(/ }).first().click();
+    await page.getByRole("button", { name: /Logged \(/ }).first().click();
     await page.waitForTimeout(500);
     const row = page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).first();
     await row.scrollIntoViewIfNeeded();

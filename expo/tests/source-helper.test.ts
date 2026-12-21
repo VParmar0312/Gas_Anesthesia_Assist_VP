@@ -63,14 +63,28 @@ const CASE = [
   "features/case/caseStatus.ts",
   "features/case/CaseSetupList.tsx",
 ];
+// U3.5 (S-007): the Quick Log is one file per part in features/log/; the sheet's file holds every sheet anchor.
+const QUICKLOG = [
+  "features/log/QuickLog.tsx",
+  "features/log/quickLogState.ts",
+  "features/log/QuickLogSheet.tsx",
+  "features/log/Receipt.tsx",
+  "features/log/Shortcuts.tsx",
+  "features/log/caseLine.ts",
+];
+const LOG = ["app/(tabs)/log/index.tsx", "features/log/OlderHistory.tsx"];
 const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 
-test("U1.1: every feature but the kit and the case page is one file, and source() is byte-identical to the readFileSync it replaces", () => {
+test("U1.1: every feature but the kit, the case page, the Quick Log and the Log tab is one file, and source() is byte-identical to the readFileSync it replaces", () => {
   assert.equal(ROOT, expo);
   const names = Object.keys(FEATURES) as Feature[];
   assert.deepEqual(names, ["kit", "today", "case", "capture", "quicklog", "log", "plan", "or", "discovery", "drug", "entry", "filing"]);
   for (const f of names) {
-    assert.deepEqual(FEATURES[f], f === "kit" ? KIT : f === "case" ? CASE : [FEATURES[f][0]], f);
+    assert.deepEqual(
+      FEATURES[f],
+      f === "kit" ? KIT : f === "case" ? CASE : f === "quicklog" ? QUICKLOG : f === "log" ? LOG : [FEATURES[f][0]],
+      f,
+    );
     assert.equal(source(f), readAll(FEATURES[f]), f);
     assert.equal(textOf(f), source(f), f);
     assert.deepEqual(whereIs("", f), FEATURES[f], `${f}: the empty string is in its one file`);
@@ -142,4 +156,16 @@ test("U2.1 (S-076): every file in features/case is 400 lines or fewer", () => {
     const lines = readFileSync(join(dir, f), "utf8").split("\n").length - 1;
     assert.ok(lines <= 400, `features/case/${f}: ${lines} lines`);
   }
+});
+
+test("U3.5 (S-007): every file in features/log is 400 lines or fewer, and the sheet's anchors stay in one file", () => {
+  const dir = join(expo, "features", "log");
+  for (const f of readdirSync(dir)) {
+    const lines = readFileSync(join(dir, f), "utf8").split("\n").length - 1;
+    assert.ok(lines <= 400, `features/log/${f}: ${lines} lines`);
+  }
+  // tests/log-sheet-order.test.ts orders ASA, age, anesthesia, Change details and Save case in the one file with ASA.
+  assert.deepEqual(whereIs('label="ASA"', "quicklog"), ["features/log/QuickLogSheet.tsx"]);
+  for (const anchor of ['label="Patient age"', "<Txt bold>Anesthesia</Txt>", 'title="Change details"', "{teamOnCard && (", 'title="Save case"', "Counts toward: {countsLine(draft)}"])
+    assert.deepEqual(whereIs(anchor, "quicklog"), ["features/log/QuickLogSheet.tsx"], anchor);
 });

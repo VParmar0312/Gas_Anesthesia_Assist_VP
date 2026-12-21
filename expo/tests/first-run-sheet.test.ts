@@ -72,7 +72,7 @@ test("U3.7: the onboarding attending fills the first real case until a case has 
     [["app", "board.tsx"], 1],
     [["features", "SiriInbox.tsx"], 1],
     [["app", "paste-plan.tsx"], 5],
-    [["features", "QuickLog.tsx"], 4],
+    [["features", "log", "quickLogState.ts"], 4],
   ];
   for (const [f, n] of paths) {
     const src = flat(...f);
@@ -86,8 +86,8 @@ test("U3.7: the onboarding attending fills the first real case until a case has 
   const callers = execSync("grep -rl 'defaultsFrom(' app features components services", { cwd: join(__dirname, "..") })
     .toString().trim().split("\n").sort();
   assert.deepEqual(callers, [
-    "app/board.tsx", "app/paste-plan.tsx", "features/CaseImport.tsx", "features/QuickLog.tsx",
-    "features/SiriInbox.tsx", "features/capture/CaptureSheet.tsx",
+    "app/board.tsx", "app/paste-plan.tsx", "features/CaseImport.tsx",
+    "features/SiriInbox.tsx", "features/capture/CaptureSheet.tsx", "features/log/quickLogState.ts",
   ]);
 });
 

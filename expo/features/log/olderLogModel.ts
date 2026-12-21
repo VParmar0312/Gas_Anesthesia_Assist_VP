@@ -24,7 +24,9 @@ export function olderLogOffer(
   const cases = `${count} older case${count === 1 ? "" : "s"}`;
   return place === "banner"
     ? {
-        text: `${cases} can move into this log. The older log stays as a backup; nothing counts twice.`,
+        // U3.5 critic fix (rule 8): two short sentences; the verb is the button's, and "older log" is the Older log row
+        // the cases sit under at the end of Cases.
+        text: `Bring ${count} ${count === 1 ? "case" : "cases"} from your older log into Logged. Nothing counts twice.`,
         action: `Bring ${cases} in`,
         dismiss: "Not now",
       }

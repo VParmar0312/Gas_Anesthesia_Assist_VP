@@ -149,7 +149,7 @@ test("U3.7 Ready to file: never the sample", () => {
 
 test("U3.7 File now: never offered for the sample", () => {
   // U3.3 moved File now onto canFileNow, which is readyToFile of the one saved case (content/acgme/batch.ts).
-  assert.match(read("features", "QuickLog.tsx"), /canFileNow\(saved, filing\.data, reviews\)/);
+  assert.match(read("features", "log", "quickLogState.ts"), /canFileNow\(saved, filing\.data, reviews\)/);
   assert.equal(canFileNow(sample, {}, new Map()), false);
   assert.equal(canFileNow(real, {}, new Map()), true);
 });
@@ -374,13 +374,22 @@ test("U3.7 review fix, Repeat: a Repeat of the sample copies nothing, and its ro
   assert.match(list, /\{isSample\(c\) \? null : \( <Button title=\{`Repeat \$\{c\.caseId\}`\}/);
 });
 
-test("U3.7 review fix, Log tab list: the sample's row offers no filing and says what it is", () => {
+test("U3.7 review fix, Log tab list: the sample's row offers no filing and says what it is", async () => {
+  // U3.5 (S-007): every Logged row is a case card whose words come from loggedCard; the per-row File and Finish
+  // buttons are gone, so the sample's line is the card's next line, whatever its filing state or preparation.
+  const { loggedCard, openTarget } = await import("../features/log/logListsModel");
+  for (const status of [undefined, "draft", "ready", "submitted", "filed", "changed"] as const)
+    for (const preparing of [false, true]) {
+      const card = loggedCard(sample, status, preparing, true);
+      assert.equal(card.next, SAMPLE_ROW, `the sample's row says what it is (${status}, ${preparing})`);
+      assert.equal(card.stage, "planned", "no filing rail");
+    }
+  assert.notEqual(openTarget(sample, { status: undefined }, true, true)?.to, "file", "a tap never opens filing");
   const list = read("features", "CaseList.tsx").replace(/\s+/g, " ");
-  const sampleGuard = list.indexOf("if (isSample(c)) return ( <Txt muted size={13}> {SAMPLE_ROW} </Txt> );");
-  assert.ok(sampleGuard > 0, "the sample's row says what it is");
-  assert.ok(sampleGuard < list.indexOf("`File ${c.caseId} to ACGME`"), "before the per-row File button");
-  assert.ok(sampleGuard < list.indexOf("`Finish ${c.caseId} in preparation`"), "before the preparation button");
-  // "Your cases (N)" still counts every row it lists, the sample's included: the row itself says the sample is never
+  assert.match(list, /const card = loggedCard\(c, f\?\.status, !!f\?\.preparation, !!f\);/);
+  assert.match(list, /next=\{card\.next\}/);
+  assert.doesNotMatch(list, /`File \$\{c\.caseId\} to ACGME`|`Finish \$\{c\.caseId\} in preparation`/, "no per-row File or Finish button");
+  // "Logged (N)" still counts every row it lists, the sample's included: the row itself says the sample is never
   // counted (the count is of rows, not of progress; tests/design-review-fixes.test.ts pins the title).
 });
 

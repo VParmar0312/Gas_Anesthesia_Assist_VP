@@ -131,7 +131,7 @@ export default function WeeklyReviewScreen() {
           </Txt>
           {r.firstReady ? (
             <Button
-              title={`File all ready (${r.notFiled.ready})`}
+              title={`File ready cases on ACGME (${r.notFiled.ready})`}
               onPress={() => router.push(`/file/${r.firstReady}`)}
             />
           ) : null}

@@ -8,7 +8,8 @@ test("S-007: the older-log banner shows once, then the offer lives behind ⋯", 
   assert.ok(banner);
   assert.equal(banner.action, "Bring 12 older cases in");
   assert.equal(banner.dismiss, "Not now");
-  assert.match(banner.text!, /nothing counts twice/);
+  // U3.5 copy fix (rule 8): the promise is a sentence of its own, at the end of the offer.
+  assert.match(banner.text!, /\. Nothing counts twice\.$/);
   assert.equal(olderLogOffer(12, false, "menu"), null, "not in two places at once");
 
   // After "Not now": the banner is gone and the same action sits behind ⋯.
