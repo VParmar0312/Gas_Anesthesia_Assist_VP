@@ -1,0 +1,392 @@
+/**
+ * S-175, S-177, S-183 (unit s4-x2): three log-integrity fixes. Synthetic cases only.
+ * - S-175: deleting a logged case clears its case page's logged state (Restore puts it back); a sent case keeps it.
+ * - S-177: a case whose label is not a Gas label gets a new one from its log sheet and can then be logged.
+ * - S-183: /log?wrap=1 opens the wrap-up every time it arrives on a mounted Log tab.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Store } from "../services/store";
+import { deleteLogged, restoreLogged } from "../services/logTrash";
+import { editCaseFields, saveToLog } from "../services/workspaceLog";
+import { daysLeft, isTrash, type Trashed } from "../content/acgme/trash";
+import { isAcgmeCases } from "../content/acgme/quickLog";
+import { caseProblems, type AcgmeCase, type ProcedureCase } from "../content/acgme/caseModel";
+import { deriveStatus, isGasCases, newCase, type GasCase } from "../content/caseWorkspace";
+import { toLogThroughToday } from "../content/caseNow";
+import {
+  confirmSummary,
+  labelFault,
+  logTitle,
+  owedLine,
+  relabel,
+  RESTORED_MESSAGE,
+  RESTORE_FROM_TRASH,
+  removedFromLog,
+  removedLine,
+} from "../content/logFlow";
+import { caseSubtitle, statusWord } from "../features/case/caseStatus";
+import { fileText } from "./helpers/source";
+
+const now = new Date("2026-12-13T12:00:00Z");
+const later = new Date("2026-12-13T13:00:00Z");
+const complete: ProcedureCase = {
+  kind: "procedure",
+  caseId: "G-7K3Q9",
+  date: "2026-12-12",
+  yearInProgram: 1,
+  ageBand: "12 to <65 years",
+  site: "Main OR",
+  attending: "Attending A",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess: [],
+  monitoring: [],
+};
+const gas = (id: string, patch: Partial<ProcedureCase> = {}): GasCase =>
+  newCase(id, { ...complete, ...patch } as AcgmeCase, "manual", "x", now);
+
+function memory() {
+  const contents = new Map<string, string>();
+  return {
+    async getItem(k: string) {
+      return contents.get(k) ?? null;
+    },
+    async setItem(k: string, v: string) {
+      contents.set(k, v);
+    },
+  };
+}
+
+/** A workspace with `cases`, each logged into the case log through the app's own saveToLog. */
+async function stores(cases: GasCase[], log = true) {
+  const kv = memory();
+  const workspace = new Store<GasCase[]>(kv, "work", cases, isGasCases);
+  const acgme = new Store<AcgmeCase[]>(kv, "log", [], isAcgmeCases);
+  const trash = new Store<Trashed[]>(kv, "trash", [], isTrash);
+  await Promise.all([workspace.load(), acgme.load(), trash.load()]);
+  if (log)
+    await saveToLog(workspace, acgme, cases.map((c) => c.id), now, "finish-later");
+  return { workspace, acgme, trash };
+}
+const one = (s: Store<GasCase[]>, id: string) => s.snapshot().data.find((c) => c.id === id)!;
+
+test("S-175: deleting a logged case leaves its case page offering logging again; Restore brings both back", async () => {
+  const s = await stores([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })]);
+  const loggedAt = one(s.workspace, "case-1").loggedAt;
+  assert.ok(loggedAt, "logged first");
+  assert.equal(confirmSummary(one(s.workspace, "case-1")).action, "Done", "the log sheet of a logged case");
+
+  const row = s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9")!;
+  const entry = await deleteLogged(s.acgme, s.trash, row, later, s.workspace);
+  assert.ok(entry);
+  assert.equal(entry.loggedAt, loggedAt, "the trash entry keeps when it was logged");
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-8M4R2"]);
+
+  // The case page reads the workspace case: no longer logged, so FinishCase draws no "In your case log" line and its
+  // log sheet offers logging ("Log case", never "Done"); the case is back in the lists of cases to log.
+  const page = one(s.workspace, "case-1");
+  assert.equal(page.loggedAt, undefined);
+  assert.equal(page.status, deriveStatus(page));
+  assert.ok(!["done", "ready", "filed"].includes(page.status));
+  assert.equal(confirmSummary(page).action, "Log case");
+  assert.ok(toLogThroughToday(s.workspace.snapshot().data, "2026-12-13").some((c) => c.id === "case-1"));
+  assert.match(page.history.at(-1)!.added, /deleted from the case log/);
+  assert.ok(one(s.workspace, "case-2").loggedAt, "another case keeps its logged state");
+
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId).sort(), ["G-7K3Q9", "G-8M4R2"]);
+  assert.deepEqual(s.trash.snapshot().data, []);
+  const back = one(s.workspace, "case-1");
+  assert.equal(back.loggedAt, loggedAt, "logged again at its old time");
+  assert.equal(back.status, deriveStatus(back));
+  assert.equal(confirmSummary(back).action, "Done");
+});
+
+test("S-175: logging the case again after a delete never adds a second copy; a later Restore keeps the new time", async () => {
+  const s = await stores([gas("case-1")]);
+  const row = s.acgme.snapshot().data[0];
+  await deleteLogged(s.acgme, s.trash, row, later, s.workspace);
+  // The page offers logging again: logging it puts it back without a second copy, as the Quick Log never duplicates.
+  const relog = new Date("2026-12-13T14:00:00Z");
+  await saveToLog(s.workspace, s.acgme, ["case-1"], relog, "ready");
+  assert.equal(s.acgme.snapshot().data.length, 1);
+  assert.equal(one(s.workspace, "case-1").loggedAt, relog.toISOString());
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.equal(s.acgme.snapshot().data.length, 1, "the identical copy is not added twice");
+  assert.equal(one(s.workspace, "case-1").loggedAt, relog.toISOString(), "the later logging time stays");
+});
+
+test("S-175 (D-13, ADR-001): a sent or filed case keeps its logged state and its filing record", async () => {
+  const s = await stores([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })]);
+  // case-2 was filed after read-back; case-1 is submitted on ACGME (the filing record CaseList passes as `sent`).
+  await s.workspace.update((all) =>
+    all.map((c) => (c.id === "case-2" ? { ...c, filedAt: later.toISOString(), status: "filed" } : c)),
+  );
+  const filing = new Store<Record<string, { status: string }>>(
+    memory(),
+    "filing",
+    { "G-7K3Q9": { status: "submitted" } },
+    (v): v is Record<string, { status: string }> => !!v && typeof v === "object",
+  );
+  await filing.load();
+  const before = JSON.stringify(filing.snapshot().data);
+  const sent = (id: string) => ["filed", "submitted", "changed"].includes(filing.snapshot().data[id]?.status ?? "");
+  const [first, second] = s.acgme.snapshot().data;
+  const workBefore = s.workspace.snapshot().data;
+  const e1 = await deleteLogged(s.acgme, s.trash, first, later, s.workspace, sent);
+  const e2 = await deleteLogged(s.acgme, s.trash, second, later, s.workspace, sent);
+  assert.equal(e1?.loggedAt, undefined);
+  assert.equal(e2?.loggedAt, undefined);
+  assert.deepEqual(s.workspace.snapshot().data, workBefore, "no case page changed");
+  assert.equal(JSON.stringify(filing.snapshot().data), before, "the filing record is untouched");
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.deepEqual(s.workspace.snapshot().data, workBefore);
+});
+
+test("S-175: without a workspace the old calls behave as before (D-14 trash, tests/trash.test.ts)", async () => {
+  const s = await stores([gas("case-1")]);
+  const entry = await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later);
+  assert.equal(entry?.loggedAt, undefined);
+  assert.ok(one(s.workspace, "case-1").loggedAt, "untouched");
+  assert.ok(isTrash(s.trash.snapshot().data));
+  assert.ok(isTrash([{ case: complete, deletedAt: now.toISOString(), loggedAt: now.toISOString() }]));
+  assert.ok(!isTrash([{ case: complete, deletedAt: now.toISOString(), loggedAt: 5 }]));
+});
+
+test("S-175: the Log tab passes the workspace and the sent filter to delete and restore", () => {
+  const list = fileText("features/CaseList.tsx").replace(/\s+/g, " ");
+  assert.match(list, /deleteLogged\( acgmeCaseStore, trashStore, selected, new Date\(\), workspaceStore, \(id\) => !filing\.loaded \|\| !!filing\.error \|\| \["filed", "submitted", "changed"\]\.includes\(filing\.data\[id\]\?\.status \?\? ""\), \)/);
+  assert.match(list, /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore\)/);
+  // FinishCase's "In your case log" lines key on the workspace case's loggedAt, which the delete clears.
+  assert.match(fileText("features/case/FinishCase.tsx").replace(/\s+/g, " "), /\{c\.loggedAt \? \(/);
+});
+
+test("S-177: a case whose label is not a Gas label gets a new one, and can then be logged as ready", async () => {
+  const bad = gas("case-1", { caseId: "12345" });
+  assert.ok(labelFault(bad));
+  assert.ok(!labelFault(gas("case-2")));
+  assert.equal(confirmSummary(bad).action, "Log it · finish later", "before: the only way on");
+  const taken = ["G-22222", "G-7K3Q9"];
+  const fixed = relabel(bad, taken, later, () => 0); // a fixed source gives G-22222, taken, so another is drawn
+  assert.match(fixed.draft.caseId, /^G-[2-9A-HJ-NP-Z]{5}$/);
+  assert.ok(!taken.includes(fixed.draft.caseId));
+  assert.deepEqual(caseProblems(fixed.draft), []);
+  assert.ok(!labelFault(fixed));
+  assert.ok(!JSON.stringify(fixed.history).includes("12345"), "the old label is never copied into history (D-07)");
+  assert.equal(confirmSummary(fixed).action, "Log case");
+
+  // Through the stores, as the sheet does it: the label first (editCaseFields), then Log case ("ready").
+  const s = await stores([bad], false);
+  await editCaseFields(s.workspace, s.acgme, "case-1", (x) => relabel(x, taken, later), ["caseId"]);
+  const id = one(s.workspace, "case-1").draft.caseId;
+  await saveToLog(s.workspace, s.acgme, ["case-1"], later, "ready");
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), [id]);
+  assert.equal(deriveStatus(one(s.workspace, "case-1")), "ready", "logged, owing nothing");
+});
+
+test("S-177: a logged case with a bad label is relabelled in the case log too", async () => {
+  const s = await stores([gas("case-1", { caseId: "12345" })]);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["12345"]);
+  await editCaseFields(s.workspace, s.acgme, "case-1", (x) => relabel(x, ["12345"], later), ["caseId"]);
+  const id = one(s.workspace, "case-1").draft.caseId;
+  assert.notEqual(id, "12345");
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), [id]);
+});
+
+test("S-177: the log sheet offers Make a new Gas label for a bad label, never for a sent or filed case", () => {
+  const flow = fileText("features/LogFlow.tsx").replace(/\s+/g, " ");
+  assert.match(flow, /const newLabel = labelFault\(c\) && !sent && !c\.filedAt \? \(\) => void save\(\(x\) => \{/);
+  assert.match(flow, /return relabel\(x, taken, new Date\(\)\); \}, \["caseId"\]\)/);
+  assert.match(flow, /trashStore\.snapshot\(\)\.data\.map\(\(t\) => t\.case\.caseId\)/);
+  // Fix pass (hierarchy): the fix is the Case ID row's own action, first in the entry's list, with the fault under the
+  // label; no free-standing button below the card, and the card's top lines no longer repeat the label fault.
+  assert.match(
+    flow,
+    /lead=\{\{ label: "Case ID", value: caseId, fault: summary\.faults\.find\(isLabelFault\), action: newLabel \? \{ title: "Make a new Gas label", hint: "[^"]+", onPress: newLabel, \} : undefined, \}\}/,
+  );
+  assert.match(flow, /faults=\{summary\.faults\.filter\(\(f\) => !isLabelFault\(f\)\)\}/);
+  assert.doesNotMatch(flow, /<Button title="Make a new Gas label"/, "no bordered button below the card");
+  const card = fileText("components/flow/LogConfirmCard.tsx").replace(/\s+/g, " ");
+  assert.match(card, /const rows = lead \? \[lead, \.\.\.fieldRows\] : fieldRows;/, "the lead row is the list's first");
+  assert.match(card, /\{row\.fault \? warn\(row\.fault\) : null\}/, "the fault under the value, the card's caution line");
+  assert.match(card, /<Button plain title=\{row\.action\.title\} hint=\{row\.action\.hint\} onPress=\{row\.action\.onPress\} \/>/);
+  assert.match(card, /accessible=\{!field && !row\.action\}/, "a row with its own button is not one element");
+  // Fix pass (copy): the title says there is something to fix while the fault shows.
+  assert.match(flow, /logTitle\(step, !!c\.loggedAt, sent \? 0 : summary\.faults\.length\)/);
+});
+
+test("S-177 fix pass (copy): the sheet's title and the case page's line for a bad label", () => {
+  const confirm = { stage: "confirm" as const, shown: [], index: 0, total: 0, mode: "none" as const };
+  assert.equal(logTitle(confirm, false), "Ready to log");
+  assert.equal(logTitle(confirm, false, 1), "One thing to fix");
+  assert.equal(logTitle(confirm, true, 2), "2 things to fix");
+  assert.equal(logTitle(confirm, true), "Your log entry");
+  const bad = gas("case-1", { caseId: "OLD-7" });
+  assert.equal(owedLine(bad), "Before you log it: make a new Gas label (G- and five characters).");
+  assert.doesNotMatch(owedLine(bad), /case id must|gas label \(g-/, "the fault is never lowercased");
+  const both = gas("case-2", { caseId: "OLD-7", site: "" });
+  assert.equal(
+    owedLine(both),
+    "When you log it, Gas will ask for: site. Before you log it: make a new Gas label (G- and five characters).",
+  );
+  assert.equal(owedLine(gas("case-3", { site: "" })), "When you log it, Gas will ask for: site.", "as before");
+  assert.equal(owedLine(gas("case-4")), "");
+  const logged = { ...bad, loggedAt: now.toISOString() };
+  assert.equal(owedLine(logged), "In your case log. Before it can be filed: make a new Gas label (G- and five characters).");
+  assert.equal(
+    owedLine({ ...gas("case-5", { site: "" }), loggedAt: now.toISOString() }),
+    "In your case log; site still owed before it can be filed.",
+    "as before",
+  );
+  const finish = fileText("features/case/FinishCase.tsx").replace(/\s+/g, " ");
+  assert.match(finish, /const needs = owedLine\(c\);/);
+  assert.doesNotMatch(finish, /\.toLowerCase\(\)/, "the page lowercases nothing itself");
+  assert.doesNotMatch(finish, /Gas will ask for: \{needs\}/);
+});
+
+test("S-175 fix pass (states): a deleted case's page says it was removed and where it is, never 'Planned'", async () => {
+  const s = await stores([gas("case-1")]);
+  assert.ok(!removedFromLog(one(s.workspace, "case-1")));
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  const page = one(s.workspace, "case-1");
+  assert.ok(removedFromLog(page));
+  assert.equal(statusWord(page, undefined, "2026-12-13"), "Removed from log");
+  assert.doesNotMatch(caseSubtitle(page), /Planned|Prepared/);
+  assert.equal(
+    removedLine(true),
+    "Removed from your case log. Restore it to keep the original entry, or log it again as new.",
+  );
+  assert.equal(removedLine(false), "Removed from your case log. Log it again to count it.");
+  // Restore, or logging it again, ends it.
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.ok(!removedFromLog(one(s.workspace, "case-1")));
+  assert.notEqual(statusWord(one(s.workspace, "case-1"), undefined, "2026-12-13"), "Removed from log");
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  await saveToLog(s.workspace, s.acgme, ["case-1"], later, "ready");
+  assert.ok(!removedFromLog(one(s.workspace, "case-1")));
+  // A case never logged keeps its old word.
+  assert.equal(statusWord(gas("case-9"), undefined, "2026-12-13"), "Planned");
+  // The page draws the line under its heading, naming Trash only while the entry is there.
+  const finish = fileText("features/case/FinishCase.tsx").replace(/\s+/g, " ");
+  assert.match(
+    finish,
+    /const entry = removed \? trash\.find\(\(t\) => t\.case\.caseId === c\.draft\.caseId && daysLeft\(t, new Date\(\)\) > 0\) : undefined; const inTrash = !!entry;/,
+  );
+  assert.match(finish, /\{removed \? \( <Txt muted size=\{15\}> \{removedLine\(inTrash\)\} <\/Txt> \) : null\}/);
+  const fn = finish.slice(finish.indexOf("export function FinishCase("));
+  assert.ok(fn.indexOf("useStore(trashStore)") > 0, "read in FinishCase");
+  assert.ok(fn.indexOf("useStore(trashStore)") < fn.indexOf("return ("), "the hook is read before the one return");
+});
+
+// S-183: the WrapUp state as the component holds it: `openFor` and the route's wrap param, with the pinned line
+// `const open = openFor.wrap === wrap ? openFor.open : !!wrap`; when the source has them, the render-time line that makes
+// the state follow the param, and the effect that takes the param away once it has arrived.
+const wrapSrc = fileText("features/log/WrapUp.tsx").replace(/\s+/g, " ");
+// The hook file is new with S-183; on the old code it is absent, and both pins read false.
+const hookSrc = (() => {
+  try {
+    return fileText("features/log/useWrapOpen.ts").replace(/\s+/g, " ");
+  } catch {
+    return "";
+  }
+})();
+const follows = /if \(openFor\.wrap !== wrap\) setOpenFor\(\{ open: !!wrap \|\| openFor\.open, wrap \}\);/.test(hookSrc);
+// The screen's own navigation, so the param of this route is the one taken away (router.setParams missed it on web).
+const consumes =
+  /const navigation = useNavigation\(\);/.test(hookSrc) &&
+  /useEffect\(\(\) => \{ if \(wrap\) navigation\.setParams\(\{ wrap: undefined \} as never\); \}, \[wrap, navigation\]\);/.test(hookSrc);
+
+function wrapModel(paramCleared = consumes) {
+  let wrap: string | undefined;
+  let openFor: { open: boolean; wrap: string | undefined } = { open: false, wrap: undefined };
+  const open = () => (openFor.wrap === wrap ? openFor.open : !!wrap);
+  const render = () => {
+    if (follows && openFor.wrap !== wrap) openFor = { open: !!wrap || openFor.open, wrap };
+  };
+  return {
+    open,
+    /** router.push("/log?wrap=1") on the mounted tab: the param takes the value (unchanged if it is still there). */
+    arrive(v: string) {
+      wrap = v;
+      render();
+      const seen = open();
+      if (paramCleared && wrap) {
+        wrap = undefined; // navigation.setParams({ wrap: undefined }) after the render
+        render();
+      }
+      return seen && open();
+    },
+    close() {
+      openFor = { open: false, wrap };
+      render();
+    },
+  };
+}
+
+test("S-183: /log?wrap=1 twice on a mounted Log tab opens the wrap-up both times", () => {
+  assert.match(wrapSrc, /const open = openFor\.wrap === wrap \? openFor\.open : !!wrap/, "the pinned line stays");
+  assert.ok(follows, "the state follows the param during render");
+  assert.ok(consumes, "the wrap param is taken away once it has arrived");
+  const m = wrapModel();
+  assert.equal(m.arrive("1"), true, "first arrival opens, and stays open once the param is gone");
+  m.close();
+  assert.equal(m.open(), false, "closing closes");
+  assert.equal(m.arrive("1"), true, "second arrival with the same value opens again");
+  m.close();
+  assert.equal(m.arrive("7"), true, "a new nonce still opens (S-185)");
+  m.close();
+  assert.equal(m.open(), false);
+  // Should the param never be taken away, the sheet still opens and still closes.
+  const kept = wrapModel(false);
+  assert.equal(kept.arrive("1"), true);
+  kept.close();
+  assert.equal(kept.open(), false);
+  // WrapUp reads its state from the hook, first, above the early return, so hooks keep their order.
+  assert.match(wrapSrc, /const \{ wrap, openFor, setOpenFor \} = useWrapOpen\(\);/);
+  assert.ok(wrapSrc.indexOf("useWrapOpen();") < wrapSrc.indexOf("return null;"));
+  assert.match(hookSrc, /const \{ wrap \} = useLocalSearchParams<\{ wrap\?: string \}>\(\);/);
+});
+
+test("S-175 fix 2 (states): a deleted case's page restores its Trash entry with the Log tab's own restore", async () => {
+  const s = await stores([gas("case-1")]);
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  // What the page finds: the Trash entry for its own label, inside its 30 days; restoring it puts both back.
+  const page = one(s.workspace, "case-1");
+  const entry = s.trash
+    .snapshot()
+    .data.find((t) => t.case.caseId === page.draft.caseId && daysLeft(t, later) > 0);
+  assert.ok(entry && removedFromLog(page));
+  await restoreLogged(s.acgme, s.trash, entry, later, s.workspace);
+  assert.deepEqual(s.acgme.snapshot().data.map((c) => c.caseId), [page.draft.caseId]);
+  assert.equal(s.trash.snapshot().data.length, 0);
+  assert.ok(one(s.workspace, "case-1").loggedAt && !removedFromLog(one(s.workspace, "case-1")));
+  // An entry past its 30 days is not offered.
+  assert.equal(daysLeft({ ...entry, deletedAt: "2026-10-01T12:00:00.000Z" }, later), 0);
+  assert.equal(RESTORE_FROM_TRASH, "Restore from Trash");
+  const finish = fileText("features/case/FinishCase.tsx").replace(/\s+/g, " ");
+  const fn = finish.slice(finish.indexOf("export function FinishCase("));
+  // The same call, with the same stores, as the Log tab's Trash (features/CaseList.tsx `restore`).
+  const call = "restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore)";
+  assert.ok(fn.includes(call), "the page runs the Log tab's restore");
+  assert.match(
+    fileText("features/CaseList.tsx").replace(/\s+/g, " "),
+    /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore\)/,
+  );
+  assert.match(fn, /title: RESTORE_FROM_TRASH,/);
+  assert.match(fn, /if \(restoring\) return; setRestoring\(true\);/, "a second tap while it runs does nothing");
+  // A plain row in the page's action list (above the folds, Add to this case first among them), never a filled
+  // button: the footer's "Case done · log it" stays the one primary.
+  assert.match(fn, /actions=\{sent \|\| \(c\.loggedAt && !missing\.length\) \? \[edit\] : restore \? \[restore\] : \[\]\}/);
+  assert.doesNotMatch(fn, /<Button title=\{RESTORE_FROM_TRASH\}/);
+  // Critic (native feel): it acts in place, so no chevron (a chevron promises a new screen), and it looks inert while
+  // the restore runs; ActionList passes both through to Row.
+  assert.match(fn, /title: RESTORE_FROM_TRASH,[^}]*?chevron: false,\s*disabled: restoring,\s*hint: "/);
+  const list = fileText("features/case/Details.tsx").replace(/\s+/g, " ");
+  assert.match(list, /a\.chevron === false \? \(.*?chevron=\{false\} disabled=\{a\.disabled\} hint=\{a\.hint\}/);
+  assert.equal(RESTORED_MESSAGE, "Restored to your case log.");
+});

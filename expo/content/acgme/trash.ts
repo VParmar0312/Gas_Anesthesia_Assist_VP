@@ -5,8 +5,15 @@
 import { AcgmeCase, CaseTag } from "./caseModel";
 import { isAcgmeCases } from "./quickLog";
 
-export type Trashed = { case: AcgmeCase; deletedAt: string };
+/**
+ * S-175: `loggedAt` is when the case page's own case was logged, kept so Restore can mark that case logged again
+ * (services/logTrash.ts). Absent for a case with no case page, or one deleted before S-175.
+ */
+export type Trashed = { case: AcgmeCase; deletedAt: string; loggedAt?: string };
 export const TRASH_DAYS = 30;
+/** S-175: the history lines services/logTrash.ts writes on the case page's case when its log row is deleted or restored. */
+export const DELETED_FROM_LOG = "deleted from the case log";
+export const RESTORED_TO_LOG = "restored to the case log";
 
 /** Duplicate copies after an interrupted write are safe to finish only when identical. */
 function checkCollision(a: AcgmeCase | undefined, b: AcgmeCase) {
@@ -72,7 +79,8 @@ export function isTrash(value: unknown): value is Trashed[] {
       (t) =>
         t &&
         typeof t.deletedAt === "string" &&
-        !Number.isNaN(Date.parse(t.deletedAt)),
+        !Number.isNaN(Date.parse(t.deletedAt)) &&
+        (t.loggedAt === undefined || typeof t.loggedAt === "string"),
     ) &&
     isAcgmeCases(value.map((t: Trashed) => t.case))
   );

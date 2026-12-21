@@ -507,7 +507,9 @@ test("U3.3: Log and file now is a plain button; the case is saved once and the f
   // U3.3 third fix pass (copy): the row names what it edits (this case's answers), apart from the footer's case log.
   assert.match(finish, /title: "Edit this case's answers",\s*detail: sent \? "Changes Gas's copy, not your ACGME entry" : undefined,/);
   // Filed, submitted and changed cases can be edited; so can a logged case with nothing owed (U3.3 fix: list rows).
-  assert.match(finish, /actions=\{sent \|\| \(c\.loggedAt && !missing\.length\) \? \[edit\] : \[\]\}/);
+  // S-175 fix 2: any other case has no row, except one deleted from the log whose entry is still in Trash
+  // (Restore from Trash; tests/log-integrity-s4x2.test.ts).
+  assert.match(finish, /actions=\{sent \|\| \(c\.loggedAt && !missing\.length\) \? \[edit\] : restore \? \[restore\] : \[\]\}/);
   assert.ok(!/\/file\//.test(finish), "the case page never offers filing for a filed or changed case");
 });
 

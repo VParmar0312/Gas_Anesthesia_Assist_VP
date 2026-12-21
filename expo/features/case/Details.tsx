@@ -38,7 +38,18 @@ export function ActionList({
   children,
 }: {
   /** `detail`: one line under the title that says where the row goes when the title alone could be read two ways. */
-  actions?: readonly { title: string; detail?: string; onPress: () => void }[];
+  /**
+   * `chevron: false`, `disabled` and `hint` (S-175 critic): a row that acts in place (Restore from Trash) shows no
+   * chevron, since a chevron promises a new screen, and looks inert while it runs.
+   */
+  actions?: readonly {
+    title: string;
+    detail?: string;
+    onPress: () => void;
+    chevron?: boolean;
+    disabled?: boolean;
+    hint?: string;
+  }[];
   folds?: readonly Fold[];
   /**
    * U3.3 third fix pass (density): rows the caller draws itself (a Row, or a component that returns one or nothing),
@@ -53,7 +64,20 @@ export function ActionList({
     <>
       <RowGroup>
         {actions.map((a) => (
-          <Row key={a.title} title={a.title} detail={a.detail} onPress={a.onPress} />
+          a.chevron === false ? (
+            // S-175 critic: a row that acts in place (Restore from Trash); every other action row is drawn as before.
+            <Row
+              key={a.title}
+              title={a.title}
+              detail={a.detail}
+              onPress={a.onPress}
+              chevron={false}
+              disabled={a.disabled}
+              hint={a.hint}
+            />
+          ) : (
+            <Row key={a.title} title={a.title} detail={a.detail} onPress={a.onPress} />
+          )
         ))}
         {folds.map((f) => (
           <Row

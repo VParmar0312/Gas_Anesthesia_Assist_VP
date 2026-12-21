@@ -1,15 +1,30 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button, Heading, Txt } from "../../components/ui";
 import { StatusRow } from "../../components/flow";
 import { displayStatus } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
 import { isSample, sampleLoggedMessage } from "../../content/sample";
-import { CHANGED_ON_ACGME } from "../../content/logFlow";
+import {
+  CHANGED_ON_ACGME,
+  RESTORED_MESSAGE,
+  RESTORE_FROM_TRASH,
+  owedLine,
+  removedFromLog,
+  removedLine,
+} from "../../content/logFlow";
 import { notYetFileable } from "../../content/acgme/batch";
 import { fileFromLine } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
 import { logView } from "../../content/onboarding";
-import { preferencesStore, useStore } from "../../services/data";
+import { daysLeft } from "../../content/acgme/trash";
+import {
+  acgmeCaseStore,
+  preferencesStore,
+  trashStore,
+  useStore,
+  workspaceStore,
+} from "../../services/data";
+import { restoreLogged } from "../../services/logTrash";
 import { useCurrentFilings } from "../filing/useCurrentFilings";
 import { LogFlow } from "../LogFlow";
 import { CASE_STATUS } from "./caseStatus";
@@ -80,6 +95,35 @@ export function FinishCase({
   // U3.7 (S-083): the welcome sample is never filed. Its page says so once, in the row under its title (SampleRow), so
   // here it never reads "ready to file", and the log sheet's message for it never speaks of filing.
   const sample = isSample(c.draft);
+  // S-175 fix (states): a case whose log row was deleted says so under the heading, and where the entry is (Trash on
+  // the Log tab, while it is there), so "Case done · log it" is not the only thing the page says about it.
+  // S-175 fix 2 (states): while the entry is still in Trash (not past its 30 days), the page offers it back with the
+  // same restore the Log tab's Trash runs (CaseList `restore`), as a plain row above the page's folds; "Case done · log
+  // it" stays the one primary. A second tap while the restore runs does nothing.
+  const { data: trash } = useStore(trashStore);
+  const removed = removedFromLog(c);
+  const entry = removed
+    ? trash.find((t) => t.case.caseId === c.draft.caseId && daysLeft(t, new Date()) > 0)
+    : undefined;
+  const inTrash = !!entry;
+  const [restoring, setRestoring] = useState(false);
+  const restore = entry
+    ? {
+        title: RESTORE_FROM_TRASH,
+        // S-175 critic (native feel): it acts in place, so no chevron; inert while it runs.
+        chevron: false,
+        disabled: restoring,
+        hint: "Puts the original entry back in your case log",
+        onPress: () => {
+          if (restoring) return;
+          setRestoring(true);
+          restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore)
+            .then(() => setMessage(RESTORED_MESSAGE))
+            .catch((e: unknown) => setMessage(e instanceof Error ? e.message : String(e)))
+            .finally(() => setRestoring(false));
+        },
+      }
+    : undefined;
   // U3.3 third fix pass (review): the list and the sheet sit at one place, with their own keys, in every state. A case
   // that becomes submitted, filed or changed while its page is open (a filing run, a read-back, an edit in the sheet)
   // keeps the same ActionList and LogFlow, so an opened fold (Add to this case with a typed item, History and delete)
@@ -103,7 +147,8 @@ export function FinishCase({
     detail: sent ? "Changes Gas's copy, not your ACGME entry" : undefined,
     onPress: () => setOpen(true),
   };
-  const needs = missing.join(", ").toLowerCase();
+  // S-177 fix (copy): the owed questions in lower case; a label that is not a Gas label is said as its fix (owedLine).
+  const needs = owedLine(c);
   return (
     <>
       {/* U3.3 third fix pass (copy): a plain noun, not a question the footer already asks. */}
@@ -116,7 +161,7 @@ export function FinishCase({
                 {!acgme || sample
                   ? "In your case log."
                   : missing.length
-                    ? `In your case log; ${needs} still owed before it can be filed.`
+                    ? needs
                     : waiting
                       ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
                       : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
@@ -128,16 +173,25 @@ export function FinishCase({
                 />
               ) : null}
             </>
-          ) : missing.length ? (
-            <Txt muted size={15}>
-              When you log it, Gas will ask for: {needs}.
-            </Txt>
-          ) : null}
+          ) : (
+            <>
+              {removed ? (
+                <Txt muted size={15}>
+                  {removedLine(inTrash)}
+                </Txt>
+              ) : null}
+              {needs ? (
+                <Txt muted size={15}>
+                  {needs}
+                </Txt>
+              ) : null}
+            </>
+          )}
         </React.Fragment>
       )}
       <ActionList
         key="log-actions"
-        actions={sent || (c.loggedAt && !missing.length) ? [edit] : []}
+        actions={sent || (c.loggedAt && !missing.length) ? [edit] : restore ? [restore] : []}
         folds={folds}
       />
       {sheet}

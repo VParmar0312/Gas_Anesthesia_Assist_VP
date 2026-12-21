@@ -1,10 +1,23 @@
 import React from "react";
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
-import { PressableScale, useTheme } from "../ui";
+import { Button, PressableScale, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { AlertCircle, CheckCircle2, ChevronRight } from "../ui/icons";
 import { radius, roles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
+
+/** A row of the entry's grouped list. */
+export type EntryRow<F extends string = string> = {
+  field?: F;
+  label: string;
+  value: string;
+  suggested?: true;
+  missing?: true;
+  /** S-177 fix: what is wrong with the value, under it in the caution role (a label that is not a Gas label). */
+  fault?: string;
+  /** S-177 fix: the row's own fix, a text button under its value ("Make a new Gas label"). */
+  action?: { title: string; onPress: () => void; hint?: string };
+};
 
 /**
  * The log entry before it is saved (04 §5.7): what it counts toward, then every ACGME field in the form's order.
@@ -13,10 +26,14 @@ import { ProvenanceTag } from "./ProvenanceTag";
  * Main OR", with a chevron) that reopens that field's question; without it the rows are display only (the catalogue).
  * With `emergency` (a procedure case), the last row of the same list is the Emergency switch. With `status` (an edited
  * filed case), the card opens with that state in the caution role and what to do about it.
+ * S-177 fix (hierarchy): a row may carry a `fault` (drawn under its value as a caution line, the same line as the card's
+ * fault lines) and its own `action` (a text button under it): the log sheet's Case ID row, which shows the label, says
+ * what is wrong with it and offers the fix in one place.
  */
 export function LogConfirmCard<F extends string = string>({
   title,
-  rows,
+  rows: fieldRows,
+  lead,
   counts,
   needs = [],
   faults = [],
@@ -25,13 +42,9 @@ export function LogConfirmCard<F extends string = string>({
   status,
 }: {
   title: string;
-  rows: readonly {
-    field?: F;
-    label: string;
-    value: string;
-    suggested?: true;
-    missing?: true;
-  }[];
+  rows: readonly EntryRow<F>[];
+  /** S-177 fix (hierarchy): a row drawn first in the list, before `rows` (the log sheet's Case ID row). */
+  lead?: EntryRow<F>;
   counts?: string;
   needs?: readonly string[];
   faults?: readonly string[];
@@ -70,6 +83,8 @@ export function LogConfirmCard<F extends string = string>({
       </View>
     );
   };
+  const warn = (text: string) => line("caution", text);
+  const rows = lead ? [lead, ...fieldRows] : fieldRows;
   // U3.3 fix (native feel): an inset grouped list, fill only with no outline; hairline separators sit between rows and
   // above the first, never after the last.
   return (
@@ -98,20 +113,35 @@ export function LogConfirmCard<F extends string = string>({
         {needs.length
           ? line("caution", `Still needs: ${needs.join(", ")}`)
           : null}
-        {faults.map((f) => line("caution", f))}
+        {faults.map(warn)}
       </View>
       <View>
         {rows.map((row) => {
-          const spoken = `${row.label}, ${row.value}${row.suggested ? ", suggested" : ""}`;
+          const spoken = `${row.label}, ${row.value}${row.fault ? `, ${row.fault}` : ""}${row.suggested ? ", suggested" : ""}`;
           const field = onEdit ? row.field : undefined;
+          // S-177 fix: a row with its own action is not one element, so its button stays its own control.
+          const stack = !!(row.fault || row.action);
+          const value = (
+            <Text
+              style={{
+                flex: stack ? undefined : 1,
+                color: row.missing ? r.caution.ink : t.text,
+                fontSize: typeScale.callout.size,
+                lineHeight: typeScale.callout.line,
+                fontWeight: "600",
+              }}
+            >
+              {row.value}
+            </Text>
+          );
           const body = (
           <View
             key={row.label}
-            accessible={!field}
-            accessibilityLabel={field ? undefined : spoken}
+            accessible={!field && !row.action}
+            accessibilityLabel={field || row.action ? undefined : spoken}
             style={{
               flexDirection: "row",
-              alignItems: "center",
+              alignItems: stack ? "flex-start" : "center",
               gap: 12,
               minHeight: 48,
               paddingVertical: 8,
@@ -131,17 +161,20 @@ export function LogConfirmCard<F extends string = string>({
             </Text>
             {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
             {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
-            <Text
-              style={{
-                flex: 1,
-                color: row.missing ? r.caution.ink : t.text,
-                fontSize: typeScale.callout.size,
-                lineHeight: typeScale.callout.line,
-                fontWeight: "600",
-              }}
-            >
-              {row.value}
-            </Text>
+            {stack ? (
+              <View style={{ flex: 1, gap: 4 }}>
+                {value}
+                {row.fault ? warn(row.fault) : null}
+                {row.action ? (
+                  // The text button's own padding sits outside the column, so its words line up with the value's.
+                  <View style={{ alignSelf: "flex-start", marginLeft: -16 }}>
+                    <Button plain title={row.action.title} hint={row.action.hint} onPress={row.action.onPress} />
+                  </View>
+                ) : null}
+              </View>
+            ) : (
+              value
+            )}
             {row.suggested ? <ProvenanceTag from="suggested" /> : null}
             {field ? <ChevronRight size={18} color={t.muted} strokeWidth={2} /> : null}
           </View>

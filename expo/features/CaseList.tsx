@@ -14,7 +14,7 @@ import { View } from "react-native";
 import { Accordion, Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
-import { acgmeCaseStore, trashStore, useStore } from "../services/data";
+import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../services/data";
 import {
   CaseFilter,
   daysLeft,
@@ -69,17 +69,24 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     router.push({ pathname: "/(tabs)/log", params: { repeat: c.caseId } });
   const remove = async (selected: AcgmeCase) => {
     setFailure("");
+    // S-175: the case's own page offers logging again, unless the case was sent to ACGME (kept logged, ADR-001);
+    // while the filing record is unknown every case counts as sent, so none is offered for filing twice.
     const entry = await deleteLogged(
       acgmeCaseStore,
       trashStore,
       selected,
       new Date(),
+      workspaceStore,
+      (id) =>
+        !filing.loaded ||
+        !!filing.error ||
+        ["filed", "submitted", "changed"].includes(filing.data[id]?.status ?? ""),
     );
     if (entry) setRemoved(entry);
   };
   const restore = async (item: Trashed) => {
     setFailure("");
-    await restoreLogged(acgmeCaseStore, trashStore, item, new Date());
+    await restoreLogged(acgmeCaseStore, trashStore, item, new Date(), workspaceStore);
     setRemoved((current) => (current === item ? null : current));
   };
 

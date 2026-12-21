@@ -5,6 +5,7 @@ import { isSample } from "../../content/sample";
 import { notYetFileable } from "../../content/acgme/batch";
 import { fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
+import { removedFromLog } from "../../content/logFlow";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -15,6 +16,9 @@ export const CASE_STATUS: Record<string, string> = {
   submitted: "Check your ACGME list",
   changed: "Changed since filing",
 };
+
+/** S-175 fix (states): the status word of a case whose log row was deleted (statusWord). */
+export const REMOVED_FROM_LOG = "Removed from log";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -64,6 +68,8 @@ export function friendlyTime(at: string): string {
  * welcome sample says "Logged" (U3.7; review fix, copy: the row under its title already says it is a sample).
  * S-163: a logged, complete case dated after `today` (the phone's clock unless given) is not in Ready to file yet; it
  * says when it can be filed, in the filing screen's words ("Can be filed from Mon 21 Dec").
+ * S-175 fix (states): a case whose log row was deleted from the Log tab was done and logged, so it never reads
+ * "Planned" or "Prepared"; it says it was removed from the log until it is logged again or restored.
  */
 export function statusWord(
   c: GasCase,
@@ -72,6 +78,7 @@ export function statusWord(
 ): string {
   // U3.7 (S-083): a logged welcome sample is never "Ready to file".
   if (c.loggedAt && isSample(c.draft)) return "Logged";
+  if (removedFromLog(c)) return REMOVED_FROM_LOG;
   const shown = displayStatus(c, status);
   if (shown === "ready" && notYetFileable(c.draft, today))
     return fileFromLine(c.draft.date, today);

@@ -16,7 +16,7 @@ import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
-import { acgmeCaseStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
@@ -41,9 +41,12 @@ import {
   CHANGED_ON_ACGME,
   CHANGED_SINCE_FILING,
   confirmSummary,
+  isLabelFault,
+  labelFault,
   loggedMessage,
   logStep,
   logTitle,
+  relabel,
 } from "../content/logFlow";
 import { typedProblem } from "../content/typedFields";
 import { logSheetRows } from "./log/wrapUpValues";
@@ -166,6 +169,21 @@ export function LogFlow({
       setFailed(e instanceof Error ? e.message : "Could not log this case.");
     });
   };
+  // S-177: a label that is not a Gas label is the one fault no question settles; one tap gives the case a new random
+  // label, not one already in the log, the workspace or the trash. A logged case's log row takes it too (editCaseFields).
+  // Never for a case sent to ACGME or filed (its entry there keeps its label, ADR-001).
+  const newLabel =
+    labelFault(c) && !sent && !c.filedAt
+      ? () =>
+          void save((x) => {
+            const taken = [
+              ...acgmeCaseStore.snapshot().data.map((r) => r.caseId),
+              ...workspaceStore.snapshot().data.map((w) => w.draft.caseId),
+              ...trashStore.snapshot().data.map((t) => t.case.caseId),
+            ];
+            return relabel(x, taken, new Date());
+          }, ["caseId"])
+      : undefined;
   // U3.3 fix (native feel): the Emergency switch is the entry list's last row, saved as it changes.
   const setEmergency = (on: boolean) =>
     void save(
@@ -188,7 +206,8 @@ export function LogFlow({
   ) : undefined;
   return (
     <CaseEditorSheet
-      title={reopened ? "Change the entry" : logTitle(step, !!c.loggedAt)}
+      // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
+      title={reopened ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
       dirty={false}
       onCancel={() => onClose()}
       actions={
@@ -256,6 +275,21 @@ export function LogFlow({
             // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, display
             // only (no editor exists for them), then the confirmation rows, so the Log button logs none unseen.
             rows={logSheetRows(c)}
+            // S-177 fix (hierarchy): the list opens with the case's label; a label that is not a Gas label has its fault
+            // under it and its fix as the row's own button, so both show together on the smallest phone, and the new
+            // label shows in the same place once it is made.
+            lead={{
+              label: "Case ID",
+              value: caseId,
+              fault: summary.faults.find(isLabelFault),
+              action: newLabel
+                ? {
+                    title: "Make a new Gas label",
+                    hint: "Gives this case a new random label, G- and five characters, so it can be logged and filed.",
+                    onPress: newLabel,
+                  }
+                : undefined,
+            }}
             onEdit={setEditing}
             emergency={
               c.draft.kind === "procedure"
@@ -264,7 +298,7 @@ export function LogFlow({
             }
             counts={acgme ? summary.counts : undefined}
             needs={summary.needs}
-            faults={summary.faults}
+            faults={summary.faults.filter((f) => !isLabelFault(f))}
             status={
               // U3.3 review fix (states): an edited filed case says so at the top of the entry, in the caution role,
               // with where to change it, so the state reads before any scrolling on the smallest phone (ADR-001).

@@ -26,7 +26,7 @@
  */
 import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { type Href, useLocalSearchParams, useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
 import { Button, Check, Notice, Row, RowGroup, Skeleton, Txt } from "../../components/ui";
 import { acgmeCaseStore, useStore, workspaceStore } from "../../services/data";
 import { saveToLog } from "../../services/workspaceLog";
@@ -35,6 +35,7 @@ import { knownValues } from "../../content/acgme/quickLog";
 import { useLocalDay } from "../../services/useServiceDay";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
+import { useWrapOpen } from "./useWrapOpen";
 import { IncludeValues, withValues } from "./IncludeValues";
 import { wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
 import { wrapUpChangedSaid } from "./wrapUpValues";
@@ -63,15 +64,14 @@ import {
 
 export function WrapUp() {
   const router = useRouter();
-  // U3.6: /log?wrap=1 opens the sheet (screenshot run, no tap); S-185: a new wrap value reopens it (LogTodayButton).
-  const { wrap } = useLocalSearchParams<{ wrap?: string }>();
+  // U3.6, S-185, S-183: every /log?wrap= arrival opens the sheet, a repeated value too (useWrapOpen takes it away).
+  const { wrap, openFor, setOpenFor } = useWrapOpen();
   const { data: workspace, loaded } = useStore(workspaceStore);
   const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
   // The count, the empty line and the attending and site chips (known names from the case log) wait for both stores.
   const storesLoaded = loaded && logLoaded;
   const countLine = useCountLine();
   const today = useLocalDay();
-  const [openFor, setOpenFor] = useState(() => ({ open: !!wrap, wrap })); // open or closed for this wrap value; a new one opens
   const open = openFor.wrap === wrap ? openFor.open : !!wrap, setOpen = (on: boolean) => setOpenFor({ open: on, wrap });
   const [given, setAnswers] = useState<Record<string, WrapAnswer[]>>({});
   // Finished cases the resident tapped open again; a single-choice answer folds the case back.

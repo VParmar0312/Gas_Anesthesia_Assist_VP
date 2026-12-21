@@ -5,7 +5,9 @@
  */
 import { countsTowardLabels } from "./acgme/explainLabels";
 import { dayTitle } from "../utils/dayTitle";
-import { owed, suggestedFields, type GasCase } from "./caseWorkspace";
+import { caseProblems, uniqueCaseId } from "./acgme/caseModel";
+import { DELETED_FROM_LOG } from "./acgme/trash";
+import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
   logMode,
   logQuestions,
@@ -149,8 +151,14 @@ export function confirmSummary(c: GasCase): ConfirmSummary {
   return s;
 }
 
-/** The sheet's title: how many questions are left, or that the case is ready. */
-export function logTitle(step: LogStep, logged: boolean): string {
+/**
+ * The sheet's title: how many questions are left, or that the case is ready. S-177 fix: while the entry shows a fault
+ * no question settles (`faults`, a label that is not a Gas label), the title says there is something to fix, not
+ * "Ready to log".
+ */
+export function logTitle(step: LogStep, logged: boolean, faults = 0): string {
+  if (step.stage === "confirm" && faults)
+    return faults === 1 ? "One thing to fix" : `${faults} things to fix`;
   if (step.stage === "confirm")
     return logged ? "Your log entry" : "Ready to log";
   const n = step.total;
@@ -192,4 +200,85 @@ export function loggedMessage(
  */
 export function finishedNote(caseId: string, value: string, fileFrom?: string): string {
   return `Finished ${caseId}: ${value}. ${fileFrom ? `${fileFrom}.` : "Ready to file."}`;
+}
+
+/**
+ * S-177: the case's label is not a Gas label (G- and five characters), the one fault the log sheet's questions cannot
+ * settle on their own; the sheet offers a new label for it. The test is caseProblems' own (content/acgme/caseModel.ts).
+ */
+export function labelFault(c: GasCase): boolean {
+  return caseProblems(c.draft).some(isLabelFault);
+}
+
+/** S-177 fix: caseProblems' label fault, the one the log sheet draws under its Case ID row (LogConfirmCard `rows`). */
+export const isLabelFault = (fault: string) => fault.startsWith("Case ID");
+
+/** S-177 fix (copy): what fixes the label, in sentence case; the fault itself is never lowercased into a list. */
+export const NEW_LABEL_STEP = "make a new Gas label (G- and five characters)";
+
+/**
+ * S-177 fix (copy): the case page's line on what logging still needs. The questions the sheet will ask are listed in
+ * lower case, as before; a label that is not a Gas label is said apart, as the step that fixes it, in its own case.
+ * Empty when nothing is owed.
+ */
+export function owedLine(c: GasCase): string {
+  const asks = owed(c)
+    .filter((w) => !isLabelFault(w))
+    .join(", ")
+    .toLowerCase();
+  const label = labelFault(c);
+  if (!c.loggedAt)
+    return [
+      asks ? `When you log it, Gas will ask for: ${asks}.` : "",
+      label ? `Before you log it: ${NEW_LABEL_STEP}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  if (!asks && !label) return "";
+  if (!label) return `In your case log; ${asks} still owed before it can be filed.`;
+  return asks
+    ? `In your case log; ${asks} still owed, and ${NEW_LABEL_STEP}, before it can be filed.`
+    : `In your case log. Before it can be filed: ${NEW_LABEL_STEP}.`;
+}
+
+/**
+ * S-175 fix (states): the case was logged, and its log row was deleted from the Log tab (its page's logged state was
+ * cleared by deleteLogged). Logging it again or Restore sets loggedAt, which ends this.
+ */
+export function removedFromLog(c: GasCase): boolean {
+  return !c.loggedAt && c.history.some((h) => h.added === DELETED_FROM_LOG);
+}
+
+/**
+ * S-175 fix (states): the case page's line for such a case. While the entry is still in Trash the page offers it back
+ * (RESTORE_FROM_TRASH, fix 2), so the line says what each choice does; after that, only logging it again is left.
+ */
+export function removedLine(inTrash: boolean): string {
+  return inTrash
+    ? "Removed from your case log. Restore it to keep the original entry, or log it again as new."
+    : "Removed from your case log. Log it again to count it.";
+}
+
+/** S-175 fix 2: the case page's row that puts the deleted entry back, and what it says once it has. */
+export const RESTORE_FROM_TRASH = "Restore from Trash";
+export const RESTORED_MESSAGE = "Restored to your case log.";
+
+/**
+ * S-177: the case with a new random Gas label not in `taken` (labels in the log, the workspace and the trash). The label
+ * is random, so it identifies no patient (D-07); the history line never repeats the old label.
+ */
+export function relabel(
+  c: GasCase,
+  taken: Iterable<string>,
+  now: Date,
+  random?: () => number,
+): GasCase {
+  const at = now.toISOString();
+  const next: GasCase = {
+    ...c,
+    draft: { ...c.draft, caseId: uniqueCaseId(new Set(taken), random) },
+    updatedAt: at,
+    history: [...c.history, { at, input: "manual", added: "new Gas label" }],
+  };
+  return { ...next, status: deriveStatus(next) };
 }
