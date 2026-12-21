@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 5 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 123 | 205 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 123 | 207 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -463,6 +463,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-199 Crisis protocol title splits mid-word at the largest text ('hypertherm / ia' on the SE) | todo |  | [D-59: 2.0 finish line] U4.5 design critic and builder (UltraCode session 4, 21 Dec 2026): dynamic-type-check at 3.571 on /or/crisis/mh exits 1 ('split mid-word: hyperthermia'); the base export gives the same failure, so it predates U4.5 (Screen title). Fix: fit the title to its box (adjustsFontSizeToFit with a minimumFontScale on iOS, a shrink-to-fit on web); the U1.6 pin 'at AX1 and up the three titles take no cap' changes only through the §4.4 table. Close test: dynamic-type-check 3.571 exit 0 on /or/crisis/mh. With S-192. |
 | S-200 Crisis page Sources open: each source is a bordered, filled card with an outlined button (box soup, rule 2) | todo |  | [D-59: 2.0 finish line] U4.5 design critic (UltraCode session 4, 21 Dec 2026, shots/u4-5/fix7 *-4-sources-open.png): CitationPanel row mode puts Sources in a RowGroup but draws each source as a Card with border and fill. Fix: in row mode, each source is rows in the same RowGroup surface (bold title, version and checked date, an 'Open authoritative source' link row), hairlines between; the Accordion path for other callers stays. |
 | S-201 Tab bar labels overflow at the largest text on every screen (web export) | todo |  | [D-59: 2.0 finish line] U4.4 and U4.5 design critics (UltraCode session 4, 21 Dec 2026): at scale 3.571 the tab labels are clipped or run below the bar on SE and Pro Max. App-wide; check the native tab bar on the simulator at AX5 before changing anything (S-166 is the native SE light clip). |
+| S-202 Typed date fields still ask for YYYY-MM-DD (rotations, residency start, Change details) | todo |  | [D-59: 2.0 finish line] Side round s4-x1 (UltraCode session 4, 21 Dec 2026), lead decision on its question: app/(tabs)/log/rotations.tsx:91, :143, :144 (Academic year starts, Starts, Ends), features/TrainingSetup.tsx:33 and QuickLogSheet Change details are typed fields whose labels say '(YYYY-MM-DD)' and start filled with raw days. Kept as a named exception in date-text-check (it fails unless exactly those three are skipped on /log/rotations). Proposal: a date picker or day chips shown with dateTitle, still stored as YYYY-MM-DD; an academic-year start other than 1 July must stay possible. Owner may prefer a choice; ask with the build. |
+| S-203 Rotation schedule draws a calendar feed's raw dates ('2026-12-14: …') | todo |  | [D-59: 2.0 finish line] Side round s4-x1 scout (UltraCode session 4, 21 Dec 2026): features/schedule/ConnectSchedule.tsx:73 draws `${d.date}: ${d.line}` after reading a live calendar feed; date-text-check never reaches it. Fix with dayTitleIn and a synthetic feed fixture in the check. |
 
 ### Phase B. Baseline, design system and UI/UX
 
