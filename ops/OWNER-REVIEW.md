@@ -33,6 +33,14 @@ the formula block says results are rounded for readability. Choices: (a) keep th
 only, for example BMI and kg to 0.1, m² to 0.01, mcg/kg/min and mcg/min to three significant digits (the calculation
 and its tests unchanged); (c) a per-tool rule set with an attending. If nothing is decided: (a).
 
+**GAS2-S4-3: how much of a summary a Library result row shows (U4.4, S-088).** Where: Library search results. Five
+build passes tried to shorten each summary to a line or two at a clause end; every rule found still dropped a caution
+or a limit from somewhere in the catalog (for example a glucose target in the kidney-pancreas setup, 'avoid ketorolac
+in the first 24 h' in breast reduction). Since then rows show each summary whole, as before U4.4, so a few setups take
+9 to 11 lines at iPhone SE width. Choices: (a) keep summaries whole; (b) cut only at a sentence end, and accept that a
+later sentence may carry a caution; (c) rewrite every setup summary to lead with the technique in under 70 characters
+(a content change, cited and logged). If nothing is decided: (a).
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),

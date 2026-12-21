@@ -13,7 +13,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode program, Claude Opus on the Mac, session 4 (started 2026-12-21 13:23 UTC) |
-| Updated | 2026-12-21 UTC (session 4 start) |
+| Updated | 2026-12-21 UTC (U4.5 committed ce573ce4; U4.4 pass 6 wf_34af193b-0e9; U4.6/U4.7 wf_beb5d013-516; side round wf_ea56010f-cc1) |
 | Branch | claude/ultracode-s4 (from main 00c86e6) |
 | Last pushed commit | this commit, on claude/ultracode-s4; main at 24cd6d61 (gate r1b green: 2,173 tests, e2e 21/21, web and iOS export, journeys 19 OK, budget 0 enforced failures, flow 29/29, axe 0, 0 raw dates, overnight OK; prefs-entry, favorites, note, editor, states and case-stage audits exit 0; native check scratch/ultracode/s4/native/r1b: Plan, OR (OR-dim with dark), Today, crisis list on the Pro and the SE) |
 | Last reviewed commit | 00c86e6: session 4 pick-up stranger review of 66c4833..00c86e6 (wf_2ecd6192-89e, each finding verified at HEAD b57dbd4): rows S-189, S-190, S-185 widened (75e0df2) |
