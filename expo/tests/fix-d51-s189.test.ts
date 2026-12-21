@@ -243,7 +243,9 @@ test("S-185: LogTodayButton logs only the split's ids, with its keep, and opens 
   assert.match(src, /const incomplete = split\.log\.filter\(\(c\) => owed\(c\)\.length\)\.length; const title = batchTitle\(group, rows\.length, split\.log\.length, split\.check\.length, incomplete\);/);
   // Fix pass (design review): one filled button at most. The check-only button and the earlier group's batch are the
   // outlined (subtle) variant; only today's loggable batch is filled.
-  assert.match(src, /<AsyncButton title=\{title\} subtle=\{group === "earlier"\}/);
+  // S-086 (critic): the drawn title is batchParts' head and the spoken name the whole title (label); still only today's
+  // loggable batch is filled.
+  assert.match(src, /<AsyncButton title=\{parts\.head\} label=\{title\} subtle=\{group === "earlier"\}/);
   assert.match(src, /\{groups\.today\.length >= min \? batch\(groups\.today, "today"\) : null\} \{groups\.earlier\.length \? batch\(groups\.earlier, "earlier"\) : null\}/);
   // A Log tab already mounted opens its wrap-up again for a new wrap value (WrapUp.tsx).
   const wrap = flat(fileText("features/log/WrapUp.tsx"));

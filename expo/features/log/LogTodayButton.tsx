@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
-import { AsyncButton, Button, Notice } from "../../components/ui";
+import { View } from "react-native";
+import { AsyncButton, Button, Notice, Txt } from "../../components/ui";
 import { logGroups } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
 import { logView } from "../../content/onboarding";
@@ -14,7 +15,7 @@ import { feel } from "../../services/haptics";
 import { saveToLog } from "../../services/workspaceLog";
 import { useLocalDay } from "../../services/useServiceDay";
 import { useCountLine, withCount } from "./useCountLine";
-import { batchCheckHref, batchKeep, batchSaid, batchSplit, batchTitle } from "./logBatch";
+import { batchCheckHref, batchKeep, batchParts, batchSaid, batchSplit, batchTitle } from "./logBatch";
 
 /**
  * W-22. Older preparations get their own explicit action, even when today's group is empty.
@@ -24,6 +25,8 @@ import { batchCheckHref, batchKeep, batchSaid, batchSplit, batchTitle } from "./
  * case in the group has one, the button logs nothing and opens where they are checked (batchCheckHref).
  * Fix pass (design review): Today keeps one filled button at most. The check-only button commits nothing and the
  * earlier group is the second batch, so both are the outlined (subtle) variant; the title counts only what the tap logs.
+ * S-086 (critic, OR at 375 pt): the drawn title is one line (batchParts' head) and "Finish later for n" is a caption
+ * under it, hidden from screen readers because the button's spoken name (`label`, the whole title, D-83) already says it.
  */
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const router = useRouter();
@@ -41,6 +44,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
     // Finish later counts only the cases this batch logs.
     const incomplete = split.log.filter((c) => owed(c).length).length;
     const title = batchTitle(group, rows.length, split.log.length, split.check.length, incomplete);
+    const parts = batchParts(group, rows.length, split.log.length, split.check.length, incomplete);
     if (!split.log.length)
       return (
         <Button
@@ -53,9 +57,10 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
           }}
         />
       );
-    return (
+    const button = (
       <AsyncButton
-        title={title}
+        title={parts.head}
+        label={title}
         subtle={group === "earlier"}
         action={async () => {
           const result = await saveToLog(
@@ -83,6 +88,17 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
           );
         }}
       />
+    );
+    if (!parts.detail) return button;
+    return (
+      <View style={{ gap: 4 }}>
+        {button}
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+          <Txt muted size={13}>
+            {parts.detail}
+          </Txt>
+        </View>
+      </View>
     );
   };
   return (

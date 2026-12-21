@@ -45,19 +45,39 @@ export const batchCheckWhere = (toWrapUp: boolean, n: number): string =>
     : `Check ${n === 1 ? "it" : "each"} on its case page before logging.`;
 
 /**
- * The batch button's title. With nothing left for a look it is the title it always was ("Log all of today's cases (2) ·
- * Finish later for 1"). Fix pass (design review): with some left, it names only the count it logs and the count left,
- * on one line ("Log 1 of today's cases · 1 to check"; "all" and the group's count are dropped, since the tap logs
- * fewer), and Finish later moves to the receipt (batchSaid). With none to log it only opens the check.
+ * S-086 (critic, OR at 375 pt): the batch button's title in its two drawn parts. `head` is the button's one-line title;
+ * `detail` ("Finish later for 1") is the caption drawn under it, set only when the batch logs every case of the group
+ * (none left for a look) and some of them are logged to finish later. batchTitle joins the two, as it always did.
+ */
+export function batchParts(
+  group: "today" | "earlier",
+  total: number,
+  log: number,
+  check: number,
+  later: number,
+): { head: string; detail?: string } {
+  if (!log) return { head: group === "today" ? `Check today's cases (${total})` : `Check earlier cases (${total})` };
+  if (check)
+    return {
+      head:
+        group === "today"
+          ? `Log ${log} of today's cases · ${check} to check`
+          : `Log ${log} earlier ${log === 1 ? "case" : "cases"} · ${check} to check`,
+    };
+  const head = group === "today" ? `Log all of today's cases (${total})` : `Log earlier cases (${total})`;
+  return later ? { head, detail: `Finish later for ${later}` } : { head };
+}
+
+/**
+ * The batch button's title, its spoken name. With nothing left for a look it is the title it always was ("Log all of
+ * today's cases (2) · Finish later for 1"). Fix pass (design review): with some left, it names only the count it logs
+ * and the count left, on one line ("Log 1 of today's cases · 1 to check"; "all" and the group's count are dropped,
+ * since the tap logs fewer), and Finish later moves to the receipt (batchSaid). With none to log it only opens the
+ * check. Built from batchParts: the drawn title is its head, with the Finish later clause as a caption under it.
  */
 export function batchTitle(group: "today" | "earlier", total: number, log: number, check: number, later: number): string {
-  if (!log) return group === "today" ? `Check today's cases (${total})` : `Check earlier cases (${total})`;
-  if (check)
-    return group === "today"
-      ? `Log ${log} of today's cases · ${check} to check`
-      : `Log ${log} earlier ${log === 1 ? "case" : "cases"} · ${check} to check`;
-  const head = group === "today" ? `Log all of today's cases (${total})` : `Log earlier cases (${total})`;
-  return later ? `${head} · Finish later for ${later}` : head;
+  const { head, detail } = batchParts(group, total, log, check, later);
+  return detail ? `${head} · ${detail}` : head;
 }
 
 /**

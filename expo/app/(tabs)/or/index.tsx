@@ -126,13 +126,15 @@ export default function OperatingRoom() {
   const tools = (
     <>
       <Txt bold>Tools in the room</Txt>
-      {/* U2.3b fix 4 (S-077, D-60): the four tiles are slate and told apart by their icons, as on Library and Tools. */}
+      {/* U2.3b fix 4 (S-077, D-60): the four tiles are slate and told apart by their icons, as on Library and Tools.
+          S-086 (critic, rule 2): plain, a fill and no border, as Library's root tiles (Tile plain, U4.4). */}
       <Grid>
         <Tile
           title="Calculators"
           subtitle="Weight, fluids, blood, local, MAC, PONV, drips, antibiotics"
           icon="calculator"
           tone="slate"
+          plain
           onPress={() => router.push("/appstore/calculators")}
         />
         <Tile
@@ -140,6 +142,7 @@ export default function OperatingRoom() {
           subtitle="ETT, LMA, blade, doses, vitals"
           icon="baby"
           tone="slate"
+          plain
           onPress={() => router.push("/appstore/pediatric")}
         />
         <Tile
@@ -147,6 +150,7 @@ export default function OperatingRoom() {
           subtitle="Mallampati, LEMON, STOP-Bang"
           icon="airway"
           tone="slate"
+          plain
           onPress={() => router.push("/appstore/airway")}
         />
         <Tile
@@ -154,6 +158,7 @@ export default function OperatingRoom() {
           subtitle="Dilutions, infusions, acid–base and more"
           icon="layers"
           tone="slate"
+          plain
           onPress={() => router.push("/(tabs)/or/tools")}
         />
       </Grid>

@@ -12,6 +12,7 @@ import { loggedCaseCard, otherCaseCard } from "../features/case/orCaseCards";
 import { preferencesStore } from "../services/data";
 import { orTabShown, roomWords } from "../content/shell";
 import { checklistProgress } from "../content/caseSections";
+import { batchParts, batchTitle } from "../features/log/logBatch";
 
 // U4.2 (S-086 OR tab root and in-room view, S-108 no filled primary on OR). Synthetic cases only.
 
@@ -312,4 +313,30 @@ test("U4.2 fix pass 7 (hierarchy): with nothing filled on OR, Case done · log i
   for (const f of ["app/(tabs)/or/index.tsx", "features/case/BoardAsks.tsx", "features/CaseSections.tsx", "features/log/LogTodayButton.tsx"])
     assert.doesNotMatch(fileText(f), /\bfocal=/, f);
   assert.equal(page.split("focal=").length - 1, 1);
+});
+
+test("S-086 (critic, OR at 375 pt): the batch button's drawn title is one line; Finish later is its caption", () => {
+  // The drawn head carries no clause; the clause is the caption, and the spoken name is still the whole title.
+  assert.deepEqual(batchParts("today", 2, 2, 0, 1), { head: "Log all of today's cases (2)", detail: "Finish later for 1" });
+  assert.doesNotMatch(batchParts("today", 2, 2, 0, 1).head, /·/);
+  assert.deepEqual(batchParts("earlier", 2, 2, 0, 1), { head: "Log earlier cases (2)", detail: "Finish later for 1" });
+  // No caption with nothing to finish later, with cases left for a look, or with nothing to log.
+  assert.deepEqual(batchParts("today", 3, 3, 0, 0), { head: "Log all of today's cases (3)" });
+  assert.deepEqual(batchParts("today", 2, 1, 1, 1), { head: "Log 1 of today's cases · 1 to check" });
+  assert.deepEqual(batchParts("today", 2, 0, 2, 0), { head: "Check today's cases (2)" });
+  assert.equal(batchTitle("today", 2, 2, 0, 1), "Log all of today's cases (2) · Finish later for 1");
+  // The caption is drawn from parts.detail, muted at 13 pt, and hidden from screen readers (the label says it).
+  const src = fileText("features/log/LogTodayButton.tsx").replace(/\s+/g, " ");
+  assert.match(src, /const parts = batchParts\(group, rows\.length, split\.log\.length, split\.check\.length, incomplete\);/);
+  assert.match(
+    src,
+    /if \(!parts\.detail\) return button; return \( <View style=\{\{ gap: 4 \}\}> \{button\} <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden> <Txt muted size=\{13\}> \{parts\.detail\} <\/Txt>/,
+  );
+});
+
+test("S-086 (critic, rule 2): the four Tools in the room tiles are plain, a fill and no border", () => {
+  const tools = or.slice(or.indexOf("<Txt bold>Tools in the room</Txt>"), or.indexOf("</Grid>"));
+  const tiles = tools.split("<Tile").slice(1).map((x) => x.slice(0, x.indexOf("/>")));
+  assert.equal(tiles.length, 4);
+  for (const t of tiles) assert.match(t, /\n\s+plain\n/, t);
 });
