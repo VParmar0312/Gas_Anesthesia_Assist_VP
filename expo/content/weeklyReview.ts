@@ -9,6 +9,7 @@
  */
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import {
+  notYetFileable,
   readyToFile,
   requiredReviews,
   needsReview,
@@ -19,6 +20,7 @@ import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { toFinish, ToFinish } from "./todayCases";
 import { isSample, withoutSamples } from "./sample";
+import { localDate } from "./serviceDay";
 
 export interface WeeklyReview {
   /** Monday to Sunday of the week that holds `today` (YYYY-MM-DD). */
@@ -39,13 +41,16 @@ export interface WeeklyReview {
 
 /** Logged in Gas but not on the resident's ACGME list, by why. */
 export interface NotFiled {
+  /** Every logged case not on the list: ready + submitted + incomplete + waiting, always. */
   total: number;
-  /** Complete, not yet submitted: File all ready takes these. */
+  /** Complete, dated today or earlier, not yet submitted: File all ready takes these (the same rule as readyToFile). */
   ready: number;
   /** Submitted in Gas, not yet seen on the ACGME list (the list read decides). */
   submitted: number;
   /** Missing a field ACGME requires; named under To finish. */
   incomplete: number;
+  /** S-163: complete, not yet submitted, dated after today; joins `ready` on its day ("Can be filed later"). */
+  waiting: number;
 }
 
 /** Filed on ACGME but edited in Gas since: the resident changes the ACGME entry themselves (D-25). */
@@ -62,26 +67,35 @@ const localDay = (iso: string) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
+/**
+ * S-163: `today` (the phone's local day unless given) is the day Ready to file uses, so "Ready to file: N" and the File
+ * ready cases button count the same cases the filing screen's Submit all offers. A complete case dated after today is
+ * logged but not filed: it counts in `waiting` (and so in `total`) until its day comes, then in `ready`.
+ */
 export function notFiled(
   log: AcgmeCase[],
   filing: Record<string, FilingState>,
   reviews?: Reviews,
+  today: string = localDate(),
 ): NotFiled {
   let ready = 0,
     submitted = 0,
-    incomplete = 0;
+    incomplete = 0,
+    waiting = 0;
   for (const c of log) {
     const s = filing[c.caseId]?.status ?? "ready";
     if (s === "filed" || s === "changed") continue;
     if (s === "submitted") submitted++;
     else if (needsReview(c, reviews) || caseProblems(c).length) incomplete++;
+    else if (notYetFileable(c, today)) waiting++;
     else ready++;
   }
   return {
-    total: ready + submitted + incomplete,
+    total: ready + submitted + incomplete + waiting,
     ready,
     submitted,
     incomplete,
+    waiting,
   };
 }
 
@@ -129,7 +143,7 @@ export function weeklyReview(
   });
   const horizon = addDays(today, 7);
   const reviews = requiredReviews(workspace);
-  const ready = readyToFile(log, filing, reviews);
+  const ready = readyToFile(log, filing, reviews, today);
   return {
     week: { start, end },
     logged: log.filter((c) => inRange(c, start, end)).length,
@@ -144,7 +158,7 @@ export function weeklyReview(
     readyToFile: ready.length,
     firstReady: ready[0]?.caseId ?? null,
     filedThisWeek: filedBetween(filing, start, end),
-    notFiled: notFiled(log, filing, reviews),
+    notFiled: notFiled(log, filing, reviews, today),
     behind: (pace ?? [])
       .filter((p) => p.status === "behind")
       .slice(0, 5)

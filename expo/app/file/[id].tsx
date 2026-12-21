@@ -72,7 +72,11 @@ import {
   settleTap,
   type Attempt,
 } from "../../services/filingAttempt";
-import { readyToFile, requiredReviews } from "../../content/acgme/batch";
+import {
+  notYetFileable,
+  readyToFile,
+  requiredReviews,
+} from "../../content/acgme/batch";
 import {
   filingAll,
   holdRun,
@@ -100,8 +104,13 @@ import {
   stampScript,
 } from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
-import { fileDay, fileSubtitle, fileTitle } from "../../content/acgme/filingScreen";
-import { localDate } from "../../content/serviceDay";
+import {
+  fileDay,
+  fileFromLine,
+  fileSubtitle,
+  fileTitle,
+} from "../../content/acgme/filingScreen";
+import { useLocalDay } from "../../services/useServiceDay";
 import { browserConfirm, confirmForget } from "../../features/filing/confirmForget";
 import { cardMatches } from "../../content/acgme/matchCard";
 import MatchCardView from "../../features/filing/MatchCardView";
@@ -244,7 +253,8 @@ function FilingSession({
     [],
   );
   const c = cases.find((x) => x.caseId === id);
-  const today = localDate();
+  // S-163: the local day, refreshed at midnight, so a case dated tomorrow can be filed once its day comes.
+  const today = useLocalDay();
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
   // Ends Submit all on this case with its count when no other signal would come (S-058 review).
   const halt = (signal: RunSignal) => {
@@ -277,6 +287,20 @@ function FilingSession({
         <Txt>A sample case can&apos;t be filed.</Txt>
         <Txt muted size={15}>
           It shows how Gas logs a case and never counts or goes to ACGME.
+        </Txt>
+      </Screen>
+    );
+  // S-163: a case dated after today waits for its day: no ACGME tab, no Submit. A case already submitted, filed or
+  // changed since filing still opens, so its read-back is never cut off (D-13).
+  if (
+    notYetFileable(c, today) &&
+    !["submitted", "filed", "changed"].includes(states[c.caseId]?.status ?? "")
+  )
+    return (
+      <Screen title={fileTitle(c)} back>
+        <Txt>{fileFromLine(c.date, today)}</Txt>
+        <Txt muted size={15}>
+          It stays in your log until then.
         </Txt>
       </Screen>
     );
@@ -443,9 +467,9 @@ function FilingSession({
   const path = candidatePath(url, base);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
-  const readyIds = (reviews ? readyToFile(cases, states, reviews) : []).map(
-    (x) => x.caseId,
-  );
+  const readyIds = (
+    reviews ? readyToFile(cases, states, reviews, today) : []
+  ).map((x) => x.caseId);
   const next = readyIds.filter((x) => x !== c.caseId);
 
   const submit = async () => {

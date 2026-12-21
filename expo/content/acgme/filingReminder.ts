@@ -7,6 +7,7 @@ import { AcgmeCase } from "./caseModel";
 import { FilingState } from "./filingStatus";
 import { readyToFile, type Reviews } from "./batch";
 import { isShiftHour, type ShiftHour, SHIFT_ROUTE } from "../shiftReminder";
+import { localDate } from "../serviceDay";
 
 /** Sunday at 18:00 on the phone's clock: the end of most residents' week, outside OR hours. */
 export const REMINDER_TIME = { weekday: 0, hour: 18, minute: 0 } as const;
@@ -22,13 +23,15 @@ export type Reminder = {
   body: string;
 };
 
-/** The reminder's words, or null when nothing waits (then nothing is shown or scheduled). */
+/** The reminder's words, or null when nothing waits (then nothing is shown or scheduled). S-163: a case dated after
+ * `today` (the phone's local day unless given) is not waiting yet. */
 export function filingReminder(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
   reviews?: Reviews,
+  today: string = localDate(),
 ): Reminder | null {
-  const ready = readyToFile(cases, states, reviews);
+  const ready = readyToFile(cases, states, reviews, today);
   if (!ready.length) return null;
   const n = ready.length;
   return {
@@ -52,7 +55,7 @@ export function showOnToday(
   now: Date,
   reviews?: Reviews,
 ): boolean {
-  const ready = readyToFile(cases, states, reviews);
+  const ready = readyToFile(cases, states, reviews, localDate(now));
   if (!ready.length) return false;
   return (
     now.getDay() === REMINDER_TIME.weekday ||

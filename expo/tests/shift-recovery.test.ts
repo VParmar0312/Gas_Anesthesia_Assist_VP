@@ -120,7 +120,7 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
   assert.equal(replay.logged, 0);
   assert.equal(replay.log.length, 50);
   assert.equal(
-    readyToFile(replay.log, {}, requiredReviews(replay.cases)).length,
+    readyToFile(replay.log, {}, requiredReviews(replay.cases), "2027-02-03").length,
     40,
   );
   for (let n = 0; n < 50; n += 5) {
@@ -140,6 +140,7 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
     db.log.snapshot().data,
     {},
     requiredReviews(db.workspace.snapshot().data),
+    "2027-02-03",
   );
   assert.equal(queue.length, 50);
   const at = now.toISOString();

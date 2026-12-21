@@ -22,6 +22,8 @@ import { isAcgmeCases } from "../content/acgme/quickLog";
 import { changeLogAnswer } from "../content/logQuestions";
 import { Store } from "../services/store";
 import { editCaseFields } from "../services/workspaceLog";
+import { addDays, localDate } from "../content/serviceDay";
+import { receiptAction } from "../features/log/receiptModel";
 
 const mk = (
   caseId: string,
@@ -62,7 +64,7 @@ test("ready to file: complete cases not yet submitted or filed, oldest first", (
     },
   };
   assert.deepEqual(
-    readyToFile(cases, states).map((c) => c.caseId),
+    readyToFile(cases, states, undefined, "2027-03-05").map((c) => c.caseId),
     ["G-AAAA6", "G-AAAA2"],
   );
 });
@@ -102,8 +104,8 @@ test("duplicates in the queue are filed once", () => {
 
 test("D-31a: a complete-looking migration waits for confirmation before filing", () => {
   const c = mk("G-AAAA2", "2027-03-02");
-  assert.deepEqual(readyToFile([{...c, reconcile: ["Review imported fields"]}], {}), []);
-  assert.deepEqual(readyToFile([c], {}), [c]);
+  assert.deepEqual(readyToFile([{...c, reconcile: ["Review imported fields"]}], {}, undefined, "2027-03-02"), []);
+  assert.deepEqual(readyToFile([c], {}, undefined, "2027-03-02"), [c]);
 });
 
 // U3.3 (S-005, S-102): the log sheet's "Log and file now" and the edit of a filed case. Synthetic data only.
@@ -195,4 +197,41 @@ test("U3.3 (ADR-001): changing a filed case from the log sheet marks it changed;
     displayStatus(workspace.snapshot().data[0], view[draft.caseId].status),
     "changed",
   );
+});
+
+// S-163 (owner item GAS2-S3-2): a case dated after today waits for its day. Not in Ready to file, not in Submit all, no
+// File now; the same case dated today is offered everywhere. Synthetic data only.
+test("S-163: a case dated tomorrow is not ready to file, not in Submit all and cannot be filed now; dated today it is", () => {
+  const today = "2026-12-20";
+  const none = new Map<string, string>();
+  const other = mk("G-BBBB3", "2026-12-19");
+  const tomorrow = mk("G-CCCC4", addDays(today, 1));
+  const ready = readyToFile([other, tomorrow], {}, none, today).map((c) => c.caseId);
+  assert.deepEqual(ready, [other.caseId]);
+  assert.ok(!submitAllQueue(other.caseId, ready).includes(tomorrow.caseId), "not in Submit all");
+  assert.equal(canFileNow(tomorrow, {}, none, today), false);
+  assert.equal(receiptAction([tomorrow], canFileNow(tomorrow, {}, none, today), true), undefined, "no File now on the receipt");
+  // The next day, the same case is offered everywhere.
+  const next = addDays(today, 1);
+  assert.deepEqual(readyToFile([other, tomorrow], {}, none, next).map((c) => c.caseId), [other.caseId, tomorrow.caseId]);
+  assert.ok(submitAllQueue(other.caseId, readyToFile([other, tomorrow], {}, none, next).map((c) => c.caseId)).includes(tomorrow.caseId));
+  // Dated today it is offered at once.
+  const sameDay = { ...tomorrow, date: today };
+  assert.deepEqual(readyToFile([other, sameDay], {}, none, today).map((c) => c.caseId), [other.caseId, sameDay.caseId]);
+  assert.equal(canFileNow(sameDay, {}, none, today), true);
+  assert.equal(receiptAction([sameDay], canFileNow(sameDay, {}, none, today), true), "file");
+});
+
+test("S-163: the three-argument calls (badge, Log and file now, the receipt) read the phone's clock", () => {
+  // NativeShellTabs, LogFlow's `fileable` and quickLogState call these without a day: the default is today.
+  const today = localDate();
+  const none = new Map<string, string>();
+  const future = mk("G-DDDD5", addDays(today, 1));
+  const now = { ...future, date: today };
+  assert.deepEqual(readyToFile([future], {}, none), []);
+  assert.equal(canFileNow(future, {}, none), false, "no Log and file now for a case dated tomorrow");
+  assert.equal(receiptAction([future], canFileNow(future, {}, none), true), undefined);
+  assert.deepEqual(readyToFile([now], {}, none), [now]);
+  assert.equal(canFileNow(now, {}, none), true);
+  assert.equal(receiptAction([now], canFileNow(now, {}, none), true), "file");
 });

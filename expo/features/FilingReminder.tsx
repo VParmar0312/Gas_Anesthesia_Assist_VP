@@ -15,6 +15,7 @@ import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
 import { openFromRoot } from "../content/sheetOpener";
+import { useLocalDay } from "../services/useServiceDay";
 import {
   acgmeCaseStore,
   preferencesStore,
@@ -124,9 +125,12 @@ export function useFilingReminder() {
   const role = usePreference("role");
   const roleLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const { acgme } = logView(role);
+  // S-163: the local day, refreshed at midnight and on return to the foreground, so a case dated tomorrow joins the
+  // reminder (its key changes and the notification is rescheduled) once its day comes.
+  const today = useLocalDay();
   const reminder =
     acgme && reviews && statesLoaded && !statesError
-      ? filingReminder(cases, states, reviews)
+      ? filingReminder(cases, states, reviews, today)
       : null;
   const key = reminder ? `${reminder.ready}:${reminder.firstCaseId}` : "none";
   React.useEffect(() => {
@@ -174,13 +178,15 @@ function useTodayReminder() {
   } = useStore(filingStore);
   const role = usePreference("role");
   const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  // S-163: the same day as the root hook, so Today's strip counts a case on its day without a relaunch.
+  const today = useLocalDay();
   const reminder =
     loaded &&
     logView(role).acgme &&
     reviews &&
     statesLoaded &&
     !statesError
-      ? filingReminder(cases, states, reviews)
+      ? filingReminder(cases, states, reviews, today)
       : null;
   return reminder;
 }

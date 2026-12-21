@@ -7,6 +7,7 @@
 import { AcgmeCase, caseProblems, needsConfirming } from "./caseModel";
 import { FilingState } from "./filingStatus";
 import { isSample } from "../sample";
+import { localDate } from "../serviceDay";
 
 import { type GasCase, openRequiredAsks } from "../caseWorkspace";
 
@@ -25,13 +26,21 @@ export function needsReview(c: AcgmeCase, reviews?: Reviews) {
 }
 
 /**
- * Ready to file: complete, and not submitted, filed or changed since filing; oldest first, then save order. U3.7
- * (S-083): never the welcome sample, so it is not in File now, Submit all, the badge, the reminder or the review.
+ * S-163 (owner item GAS2-S3-2): a case dated after `today` (YYYY-MM-DD, the phone's local day) is not offered for
+ * filing until its day comes. It stays logged and the D-88 counts are unchanged; only filing waits.
+ */
+export const notYetFileable = (c: AcgmeCase, today: string) => c.date > today;
+
+/**
+ * Ready to file: complete, dated today or earlier (S-163), and not submitted, filed or changed since filing; oldest
+ * first, then save order. U3.7 (S-083): never the welcome sample, so it is not in File now, Submit all, the badge, the
+ * reminder or the review. `today` defaults to the phone's clock; a caller that already holds a day passes it.
  */
 export function readyToFile(
   cases: AcgmeCase[],
   states: Record<string, FilingState>,
   reviews?: Reviews,
+  today: string = localDate(),
 ): AcgmeCase[] {
   return cases
     .map((c, i) => ({ c, i }))
@@ -39,6 +48,7 @@ export function readyToFile(
       const s = states[c.caseId]?.status ?? "ready";
       return (
         !isSample(c) &&
+        !notYetFileable(c, today) &&
         (s === "ready" || s === "draft") &&
         !needsReview(c, reviews) &&
         caseProblems(c).length === 0
@@ -52,14 +62,17 @@ export function readyToFile(
  * U3.3 (S-005, S-102): whether this one case can go to the filing screen now. The same test the Quick Log's "File now"
  * makes: the filing receipts and the review list are both known (`reviews` is null until the workspace loads), and the
  * case is in Ready to file, so a submitted, filed or changed case (ADR-001: never re-entered) and a case that needs
- * review are not.
+ * review are not. S-163: nor is a case dated after `today`.
  */
 export function canFileNow(
   row: AcgmeCase | undefined,
   states: Record<string, FilingState>,
   reviews: Reviews | null | undefined,
+  today: string = localDate(),
 ): boolean {
-  return !!row && !!reviews && readyToFile([row], states, reviews).length === 1;
+  return (
+    !!row && !!reviews && readyToFile([row], states, reviews, today).length === 1
+  );
 }
 
 export type Batch = {

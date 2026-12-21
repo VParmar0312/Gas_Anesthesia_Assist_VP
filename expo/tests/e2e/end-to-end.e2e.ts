@@ -97,7 +97,7 @@ test("log three cases, file two (skip one), confirm both, then reconcile an entr
   );
 
   // 2. Batch: Ready to file holds all three; skip the second.
-  let batch = startBatch(readyToFile(cases, states).map((c) => c.caseId));
+  let batch = startBatch(readyToFile(cases, states, undefined, "2027-03-04").map((c) => c.caseId));
   assert.equal(progressLabel(batch), "Filing 1 of 3");
 
   const page = await browser.newPage();

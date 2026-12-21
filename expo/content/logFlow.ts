@@ -170,15 +170,26 @@ export const CHANGED_ON_ACGME =
 /**
  * U3.3 review fix: the message after the log sheet logs a case, before the count line. It says what happened and what
  * is next, and names no button that is not on screen. After "Log and file now" the filing screen is already open, so
- * the message says only that the case was logged.
+ * the message says only that the case was logged. S-163: `fileFrom` is the day a case dated after today can be filed
+ * ("Mon 21 Dec", as the filing screen writes it); such a case is not ready to file yet, so the message says when it is.
  */
 export function loggedMessage(
   s: Pick<ConfirmSummary, "needs" | "faults">,
   acgme: boolean,
   filing = false,
+  fileFrom?: string,
 ): string {
   if (!acgme) return "Logged.";
   const owedNow = [...s.needs, ...s.faults];
   if (owedNow.length) return `Logged. Still needs: ${owedNow.join(", ")}.`;
-  return filing ? "Logged." : "Logged · ready to file.";
+  if (filing) return "Logged.";
+  return fileFrom ? `Logged · can be filed from ${fileFrom}.` : "Logged · ready to file.";
+}
+
+/**
+ * S-163: the Log tab's note after one tap finishes a To finish case where it stands. A case dated after today is not
+ * in Ready to file, so the note ends with the filing screen's line instead ("Can be filed from Mon 21 Dec").
+ */
+export function finishedNote(caseId: string, value: string, fileFrom?: string): string {
+  return `Finished ${caseId}: ${value}. ${fileFrom ? `${fileFrom}.` : "Ready to file."}`;
 }

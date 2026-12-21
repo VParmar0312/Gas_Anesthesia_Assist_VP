@@ -31,7 +31,8 @@ import {
   type LogField,
   type ReopenField,
 } from "../content/logQuestions";
-import { canFileNow, requiredReviews } from "../content/acgme/batch";
+import { canFileNow, notYetFileable, requiredReviews } from "../content/acgme/batch";
+import { fileDay } from "../content/acgme/filingScreen";
 import { currentFilings } from "../content/acgme/currentFilings";
 import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { useFilingReviews } from "./filing/useFilingReviews";
@@ -153,7 +154,9 @@ export function LogFlow({
         );
     }
     // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
-    onClose(withCount(loggedMessage(summary, acgme, go), line));
+    // S-163: a case dated after today is not ready to file yet; the message names the day it can be (filing screen's words).
+    const from = notYetFileable(c.draft, today) ? fileDay(c.draft.date, today) : undefined;
+    onClose(withCount(loggedMessage(summary, acgme, go, from), line));
     if (go) router.push(`/file/${caseId}`);
   };
   const logAndFile = () => {

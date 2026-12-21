@@ -5,6 +5,9 @@ import { displayStatus } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
 import { isSample, sampleLoggedMessage } from "../../content/sample";
 import { CHANGED_ON_ACGME } from "../../content/logFlow";
+import { notYetFileable } from "../../content/acgme/batch";
+import { fileFromLine } from "../../content/acgme/filingScreen";
+import { useLocalDay } from "../../services/useServiceDay";
 import { logView } from "../../content/onboarding";
 import { preferencesStore, useStore } from "../../services/data";
 import { useCurrentFilings } from "../filing/useCurrentFilings";
@@ -71,6 +74,9 @@ export function FinishCase({
 }) {
   const missing = owed(c);
   const { sent, acgme } = useLogStatus(c);
+  // S-163: a complete case dated after today waits for its day; the line says when, as the filing screen does.
+  const today = useLocalDay();
+  const waiting = notYetFileable(c.draft, today);
   // U3.7 (S-083): the welcome sample is never filed. Its page says so once, in the row under its title (SampleRow), so
   // here it never reads "ready to file", and the log sheet's message for it never speaks of filing.
   const sample = isSample(c.draft);
@@ -111,7 +117,9 @@ export function FinishCase({
                   ? "In your case log."
                   : missing.length
                     ? `In your case log; ${needs} still owed before it can be filed.`
-                    : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
+                    : waiting
+                      ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
+                      : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
               </Txt>
               {missing.length ? (
                 <Button

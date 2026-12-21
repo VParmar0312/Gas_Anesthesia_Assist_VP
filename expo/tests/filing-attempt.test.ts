@@ -87,7 +87,7 @@ test("D-31f: one durable tap across two callers, restart, missing reply and late
     step: "submitted",
     caseDate: c.date,
   });
-  assert.deepEqual(readyToFile([{ ...c, date: "2027-03-05" }], loaded), []);
+  assert.deepEqual(readyToFile([{ ...c, date: "2027-03-05" }], loaded, undefined, "2027-03-05"), []);
   assert.doesNotMatch(
     t.disk.get("status")!,
     /Main OR|Attending A|reviewed|onPage/,
@@ -165,5 +165,5 @@ test("D-31f: a bridge exception is ambiguous, a different card or date cannot au
     "stale",
   );
   assert.equal(await send(id), "uncertain");
-  assert.deepEqual(readyToFile([c], await t.restart()), []);
+  assert.deepEqual(readyToFile([c], await t.restart(), undefined, "2027-03-04"), []);
 });

@@ -81,7 +81,7 @@ test("demo: every case is complete, all but one filed unchanged, two minimums be
     assert.equal(Object.keys(filing).length, log.length - 1);
     assert.ok(Object.values(filing).every((f) => f.status === "filed"));
     assert.deepEqual(currentFilings(log, filing), filing, "no filed case reads as changed");
-    const ready = readyToFile(log, filing, requiredReviews(work));
+    const ready = readyToFile(log, filing, requiredReviews(work), today);
     assert.deepEqual(ready.map((c) => c.caseId), [log.at(-1)!.caseId]);
     // Pace exactly as Today and Log compute it (no targets in the scene).
     assert.equal(prefs.role, "resident");

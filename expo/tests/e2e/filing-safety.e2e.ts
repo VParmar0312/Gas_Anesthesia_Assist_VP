@@ -243,7 +243,7 @@ test("D-31g: lose the Submit reply, restart, confirm from the list without anoth
     const restored = open();
     await restored.load();
     const states = restored.snapshot().data;
-    assert.deepEqual(readyToFile([c], states), []);
+    assert.deepEqual(readyToFile([c], states, undefined, "2027-06-11"), []);
     assert.equal(
       await recordTap(
         restored,
@@ -381,7 +381,7 @@ test("U3.3 (ADR-001): a filed case edited in Gas is changed since filing; no new
     const view = currentFilings(rows, receipts.snapshot().data);
     assert.equal(view[c.caseId].status, "changed");
     assert.equal(receipts.snapshot().data[c.caseId].status, "filed");
-    const ready = readyToFile(rows, view).map((r) => r.caseId);
+    const ready = readyToFile(rows, view, undefined, "2027-06-12").map((r) => r.caseId);
     assert.ok(!ready.includes(c.caseId), "not in Ready to file");
     assert.ok(
       !submitAllQueue("G-ZZZZZ", ready).includes(c.caseId),

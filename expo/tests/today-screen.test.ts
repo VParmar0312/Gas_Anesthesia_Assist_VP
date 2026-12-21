@@ -26,7 +26,7 @@ test("U2.6: Today's filing pill shows whenever a case is ready to file, in amber
   const src = fileText("features/FilingReminder.tsx");
   const hook = between(src, "function useTodayReminder", "export function FilingStrip");
   assert.doesNotMatch(hook, /showOnToday/, "no Sunday or week-old gate on Today");
-  assert.match(flat(hook), /\? filingReminder\(cases, states, reviews\) : null; return reminder;/);
+  assert.match(flat(hook), /\? filingReminder\(cases, states, reviews, today\) : null; return reminder;/);
   assert.doesNotMatch(src, /\bshowOnToday\b/, "the gate is not imported either");
   const pill = between(src, "export function FilingStrip", "export function WeeklyReminderOptIn");
   assert.match(pill, /borderRadius: 22,/, "U2.6b: radius.card, not the Crisis chip's pill (design-tokens allows 8, 12, 22, 999)");

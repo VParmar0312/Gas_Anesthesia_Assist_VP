@@ -154,6 +154,7 @@ test("logged but not filed: ready, submitted and incomplete counted apart; filed
     ready: 2,
     submitted: 1,
     incomplete: 1,
+    waiting: 0,
   });
   assert.equal(changedSinceFiling(log, filing), 1);
   const r = weeklyReview(log, [], null, "2026-12-09", filing);

@@ -126,7 +126,7 @@ async function submitAll(
   const states: Record<string, FilingState> = Object.fromEntries(
     cases.map((c) => [c.caseId, initialFiling(true)]),
   );
-  const ready = () => readyToFile(cases, states).map((c) => c.caseId);
+  const ready = () => readyToFile(cases, states, undefined, "2027-03-04").map((c) => c.caseId);
   const beforeRead: Outcome["beforeRead"] = [];
   let run: FilingRun | null = null;
   let report = "";

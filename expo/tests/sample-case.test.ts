@@ -220,7 +220,7 @@ test("U3.7 recap: the weekly review, Today's week count and the day wrap-up skip
   assert.equal(r.byDay.find((d) => d.date === TODAY)?.n, 1);
   assert.equal(r.readyToFile, 1);
   assert.equal(r.firstReady, thisWeekReal.caseId);
-  assert.deepEqual(r.notFiled, { total: 1, ready: 1, submitted: 0, incomplete: 0 });
+  assert.deepEqual(r.notFiled, { total: 1, ready: 1, submitted: 0, incomplete: 0, waiting: 0 });
   assert.deepEqual(r.toFinish, []);
   assert.deepEqual(r.upcoming, []);
   assert.equal(loggedThisWeek([thisWeekReal, sample], TODAY), 1);

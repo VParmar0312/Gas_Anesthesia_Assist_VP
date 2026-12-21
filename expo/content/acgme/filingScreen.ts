@@ -22,3 +22,8 @@ export function fileDay(day: string, today: string): string {
 export function fileSubtitle(c: Titled, status: string, today: string): string {
   return `${c.caseId} · ${fileDay(c.date, today)} · ${status}`;
 }
+
+/** S-163: the filing screen's line for a case dated after today: "Can be filed from Mon 21 Dec". */
+export function fileFromLine(day: string, today: string): string {
+  return `Can be filed from ${fileDay(day, today)}`;
+}

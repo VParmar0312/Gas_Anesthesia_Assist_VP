@@ -191,13 +191,22 @@ const JOURNEYS = {
     ["type", "Attending, as on your ACGME list", "Attending A"],
     ["type", "Site, as on your ACGME list", "Main OR"], ["todayOnCard"],
     ["tap", "Log case"], ["loggedToday", 1], ["mark", "logged after entering staff and site"],
+    // S-163 (owner item GAS2-S3-2): the demo scene's complete lap chole is dated tomorrow, so it can be logged but not
+    // filed yet: no "Log and file now", and its filing screen says the day it can be filed, with no Submit. The scene
+    // replaces the storage the segments above wrote.
+    ["note", "Capture: complete demo case dated tomorrow, logged, filing screen says when (S-163)"],
+    ["scene", "demo"], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log case"],
+    ["notSee", "Log and file now"], ["tap", "Log case"], ["see", /^Logged · can be filed from /],
+    ["goFileOf", "case-demo-lap-chole"], ["seeFileFrom", "case-demo-lap-chole"], ["notSee", /Submit/],
+    ["shot", "file-not-yet-fileable"], ["mark", "logged; the filing screen waits for the case's day"],
     // U3.3 (S-005, D-49): a complete case is logged and its filing screen opens in the same tap. A case read from a
     // pasted plan waits for the resident's check before filing (D-31a), so this segment loads the synthetic demo scene
-    // (expo/content/devScenes.ts) and logs its complete lap chole from the case page's log sheet. Filing itself needs
-    // the iPhone web view (D-13), so the journey stops on the filing screen. Last in the journey: the scene replaces
-    // the storage the segments above wrote.
-    ["note", "Capture: complete demo case, Log and file now, filing screen"],
-    ["scene", "demo"], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log and file now"],
+    // (expo/content/devScenes.ts) and logs its complete lap chole from the case page's log sheet. S-163: the scene is
+    // built for yesterday, so its lap chole (the scene's tomorrow) is dated today and can be filed now. Filing itself
+    // needs the iPhone web view (D-13), so the journey stops on the filing screen. Last in the journey: the scene
+    // replaces the storage the segments above wrote.
+    ["note", "Capture: complete demo case dated today, Log and file now, filing screen"],
+    ["scene", "demo", -1], ["go", "/case/case-demo-lap-chole?log=1"], ["see", "Log and file now"],
     ["tap", "Log and file now"], ["url", /\/file\/G-[2-9A-HJ-NP-Z]{5}$/], ["fileOf", "case-demo-lap-chole"],
     ["shot", "file-after-log-and-file-now"], ["mark", "logged and on the filing screen"],
   ],
@@ -341,14 +350,49 @@ const JOURNEYS = {
           seg.path.push(pasted ? `paste ${text.length} chars` : `type ${text.length} chars`);
         } else if (kind === "see") {
           await page.getByText(a).filter({ visible: true }).first().waitFor({ timeout: 10000 });
+        } else if (kind === "notSee") {
+          // S-163: nothing visible with this text once the screen has settled.
+          await page.waitForTimeout(800);
+          const n = await page.getByText(a).filter({ visible: true }).count();
+          if (n) throw new Error(`${n} visible "${a}" where none should be`);
+        } else if (kind === "goFileOf") {
+          // S-163: open the named logged case's filing screen directly (/file/<its ACGME case ID>).
+          const id = await page.evaluate((x) => {
+            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+            return cases.find((c) => c.id === x && c.loggedAt)?.draft.caseId ?? "";
+          }, a);
+          if (!id) throw new Error(`${a} is not logged`);
+          await go(`/file/${id}`);
+          await page.waitForTimeout(1500);
+        } else if (kind === "seeFileFrom") {
+          // S-163: "Can be filed from Mon 21 Dec" for the named case, its day written as the filing screen writes it
+          // (content/acgme/filingScreen.ts fileDay: the year only when it is not this year's).
+          const line = await page.evaluate((x) => {
+            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+            const day = cases.find((c) => c.id === x)?.draft.date ?? "";
+            const d = new Date(`${day}T12:00:00Z`);
+            const text = `${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()]} ${d.getUTCDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]}`;
+            const year = d.getUTCFullYear() !== new Date().getFullYear() ? ` ${d.getUTCFullYear()}` : "";
+            return `Can be filed from ${text}${year}`;
+          }, a);
+          await page.getByText(line, { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 10000 });
         } else if (kind === "url") {
           await page.waitForURL(a, { timeout: 12000 });
         } else if (kind === "wait") {
           await page.waitForTimeout(a);
           seg.t0 && (seg.t0 += a); // the script's own pause is not app time
         } else if (kind === "scene") {
-          // A whole synthetic scene (scripts/synthetic-lists.js sceneSeed), written in place of what is stored.
-          const seed = require("./synthetic-lists").sceneSeed(a);
+          // A whole synthetic scene (scripts/synthetic-lists.js sceneSeed), written in place of what is stored. `b`, when
+          // given, builds the scene for that many days from today on the browser's clock (S-163: -1 dates its
+          // tomorrow's lap chole today).
+          const day = b
+            ? await page.evaluate((n) => {
+                const d = new Date();
+                d.setDate(d.getDate() + n);
+                return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-");
+              }, b)
+            : undefined;
+          const seed = require("./synthetic-lists").sceneSeed(a, day);
           await page.evaluate((s) => {
             localStorage.clear();
             for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);

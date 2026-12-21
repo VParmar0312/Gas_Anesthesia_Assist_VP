@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileDay, fileSubtitle, fileTitle } from "../content/acgme/filingScreen";
+import { fileDay, fileFromLine, fileSubtitle, fileTitle } from "../content/acgme/filingScreen";
 import {
   browserConfirm,
   confirmForget,
@@ -206,4 +206,31 @@ test("every demo-scene case has a site and an attending the mock ACGME form list
     for (const a of new Set(all.map((c) => c.attending))) assert.ok(html.includes(`>${esc(a)}</option>`), a);
   }
   assert.deepEqual([...DEMO_ATTENDINGS], defaultLists.attendings);
+});
+
+// S-163 (owner item GAS2-S3-2): a case dated after today opens a screen that says when it can be filed, with no ACGME
+// tab and no Submit. A submitted, filed or changed case is spared so read-back still runs (D-13).
+test("S-163: a case dated tomorrow says when it can be filed, in words", () => {
+  assert.equal(fileFromLine("2026-12-21", "2026-12-20"), "Can be filed from Mon 21 Dec");
+  assert.equal(fileFromLine("2027-01-04", "2026-12-20"), "Can be filed from Mon 4 Jan 2027", "another year carries its year");
+  assert.doesNotMatch(fileFromLine("2026-12-21", "2026-12-20"), ISO);
+});
+
+test("S-163: the filing screen refuses a case dated after today after the sample guard, before the tab and Submit", () => {
+  const src = fileText("app/file/[id].tsx");
+  const sample = src.indexOf("if (isSample(c))");
+  const guard = src.indexOf("notYetFileable(c, today)");
+  assert.ok(sample > 0 && guard > sample, "after the sample guard");
+  for (const later of ["const complete = caseProblems(c)", "const submit = async", "<AcgmeTab\n", "startAll("])
+    assert.ok(src.indexOf(later) > guard, `${later} after the date guard`);
+  const body = src.indexOf("return (", guard);
+  assert.match(src.slice(guard, body), /!\["submitted", "filed", "changed"\]\.includes\(states\[c\.caseId\]\?\.status \?\? ""\)/, "read-back is never cut off (D-13)");
+  const block = src.slice(body, src.indexOf(");\n", body));
+  assert.match(block, /\{fileFromLine\(c\.date, today\)\}/);
+  assert.doesNotMatch(block, /AcgmeTab|Submit|submit|startAll|copyList|CopyFields/);
+  // The day follows the clock past midnight, read before any early return (hook order).
+  assert.match(src, /const today = useLocalDay\(\);/);
+  assert.ok(src.indexOf("const today = useLocalDay();") < src.indexOf("if (!c)\n"));
+  // Ready to file and Submit all on this screen use the same day.
+  assert.match(flat("app/file/[id].tsx"), /readyToFile\(cases, states, reviews, today\)/);
 });

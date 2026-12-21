@@ -588,7 +588,7 @@ test("U3.3 review fix (copy): the message after logging says what happened and n
   for (const m of [loggedMessage(ready, true), loggedMessage(ready, true, true)])
     assert.doesNotMatch(m, /File all ready/);
   const flow = fs.readFileSync(path.join(__dirname, "..", "features", "LogFlow.tsx"), "utf8");
-  assert.match(flow, /onClose\(withCount\(loggedMessage\(summary, acgme, go\), line\)\);/);
+  assert.match(flow, /onClose\(withCount\(loggedMessage\(summary, acgme, go, from\), line\)\);/);
   assert.ok(!flow.includes("File all ready."), "the old message is gone");
 });
 
@@ -855,4 +855,23 @@ test("U3.3 third fix pass (copy): no 'Done with this case?' heading, one changed
   // The edit row does not read as the footer's "Open the case log".
   const edit = finish.slice(finish.indexOf("const edit = {"), finish.indexOf("};", finish.indexOf("const edit = {")));
   assert.doesNotMatch(edit, /log entry|case log/i);
+});
+
+// S-163 (owner item GAS2-S3-2): "Log and file now" is not offered for a case dated tomorrow. LogFlow's `fileable` makes
+// this exact call, with no day, so it reads the phone's clock (content/acgme/batch.ts readyToFile).
+test("S-163: Log and file now is not offered for a complete case dated tomorrow; dated today it is", async () => {
+  const { canFileNow } = await import("../content/acgme/batch");
+  const { addDays, localDate } = await import("../content/serviceDay");
+  const flow = fs.readFileSync(path.join(__dirname, "..", "features", "LogFlow.tsx"), "utf8");
+  const fileable = flow.slice(flow.indexOf("const fileable ="), flow.indexOf("const finish = async"));
+  assert.match(fileable, /canFileNow\(c\.draft, filings\.data, reviews\);/, "the screen's own call");
+  const today = localDate();
+  for (const [date, offered] of [
+    [addDays(today, 1), false],
+    [today, true],
+  ] as const) {
+    const c = gas({ date });
+    assert.deepEqual(confirmSummary(c).needs, [], "complete either way");
+    assert.equal(canFileNow(c.draft, {}, new Map()), offered, date);
+  }
 });

@@ -7,7 +7,9 @@
  */
 import { useCallback, useRef, useState } from "react";
 import { useFilingReviews } from "../filing/useFilingReviews";
-import { canFileNow } from "../../content/acgme/batch";
+import { canFileNow, notYetFileable } from "../../content/acgme/batch";
+import { fileFromLine } from "../../content/acgme/filingScreen";
+import { finishedNote } from "../../content/logFlow";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import {
   acgmeCaseStore,
@@ -177,7 +179,15 @@ export function useQuickLogState(acgme: boolean) {
       );
       feel("caseSaved");
       setSaved(null);
-      setNote(`Finished ${c.caseId}: ${value}. Ready to file.`);
+      // S-163: a case dated after today waits for its day; the note says when, not "Ready to file".
+      const day = localDate();
+      setNote(
+        finishedNote(
+          c.caseId,
+          value,
+          notYetFileable(done, day) ? fileFromLine(done.date, day) : undefined,
+        ),
+      );
     });
   // A second press can arrive before React paints the disabled button.
   const [busy, setBusy] = useState(false);

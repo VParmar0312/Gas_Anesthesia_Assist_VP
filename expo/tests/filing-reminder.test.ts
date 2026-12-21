@@ -44,7 +44,7 @@ const filed = (n: string): FilingState =>
 test("no reminder, card or schedule when nothing waits", () => {
   const a = syntheticCase("2027-03-01", 0.1);
   assert.equal(filingReminder([], {}), null);
-  assert.equal(filingReminder([a], { [a.caseId]: filed("1") }), null);
+  assert.equal(filingReminder([a], { [a.caseId]: filed("1") }, undefined, "2027-03-01"), null);
   // A Sunday with nothing ready shows nothing.
   assert.equal(
     showOnToday([a], { [a.caseId]: filed("1") }, new Date(2027, 2, 7, 9)),
@@ -56,15 +56,15 @@ test("the reminder counts ready cases and opens the oldest", () => {
   const newer = syntheticCase("2027-03-05", 0.2);
   const older = syntheticCase("2027-03-02", 0.3);
   assert.equal(
-    readyToFile([newer, older], {}).length,
+    readyToFile([newer, older], {}, undefined, "2027-03-05").length,
     2,
     "both synthetic cases are complete",
   );
-  const r = filingReminder([newer, older], {})!;
+  const r = filingReminder([newer, older], {}, undefined, "2027-03-05")!;
   assert.equal(r.ready, 2);
   assert.equal(r.firstCaseId, older.caseId);
   assert.equal(r.title, "2 cases are ready to file");
-  assert.equal(filingReminder([older], {})!.title, "1 case is ready to file");
+  assert.equal(filingReminder([older], {}, undefined, "2027-03-05")!.title, "1 case is ready to file");
   // D-07: the words carry a count only, never case details.
   assert.ok(!r.body.includes(older.caseId) && !r.title.includes(older.caseId));
 });

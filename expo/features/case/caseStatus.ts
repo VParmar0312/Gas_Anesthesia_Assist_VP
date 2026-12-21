@@ -2,6 +2,9 @@ import type { FilingState } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
+import { notYetFileable } from "../../content/acgme/batch";
+import { fileFromLine } from "../../content/acgme/filingScreen";
+import { localDate } from "../../content/serviceDay";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -59,14 +62,19 @@ export function friendlyTime(at: string): string {
  * U2.7: the one status word for a case, wherever a case is listed or titled. A case reads "Prepared" only once
  * something on its list is ticked; until then it says "Planned" (display only; deriveStatus is unchanged). A logged
  * welcome sample says "Logged" (U3.7; review fix, copy: the row under its title already says it is a sample).
+ * S-163: a logged, complete case dated after `today` (the phone's clock unless given) is not in Ready to file yet; it
+ * says when it can be filed, in the filing screen's words ("Can be filed from Mon 21 Dec").
  */
 export function statusWord(
   c: GasCase,
   status?: FilingState["status"],
+  today: string = localDate(),
 ): string {
   // U3.7 (S-083): a logged welcome sample is never "Ready to file".
   if (c.loggedAt && isSample(c.draft)) return "Logged";
   const shown = displayStatus(c, status);
+  if (shown === "ready" && notYetFileable(c.draft, today))
+    return fileFromLine(c.draft.date, today);
   return shown === "prepared" && !c.checklist.some((i) => i.done)
     ? CASE_STATUS.planned
     : CASE_STATUS[shown];

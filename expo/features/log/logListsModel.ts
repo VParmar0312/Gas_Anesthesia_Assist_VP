@@ -6,7 +6,9 @@
  */
 import { caseProblems, type AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
-import { readyToFile, type Reviews } from "../../content/acgme/batch";
+import { notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
+import { fileFromLine } from "../../content/acgme/filingScreen";
+import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
 import { dayTitle } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
@@ -80,13 +82,16 @@ export function readyCard(c: AcgmeCase): CaseCardText {
 
 /**
  * A Logged card: what the case's filing state says next. Gas never edits, deletes or re-submits an ACGME entry
- * (ADR-001): a changed case says how to review the existing entry and never goes back to filing.
+ * (ADR-001): a changed case says how to review the existing entry and never goes back to filing. S-163: a complete case
+ * dated after `today` (the phone's clock unless given) is not in Ready to file, so its card has the neutral rail and
+ * says when it can be filed, in the filing screen's words.
  */
 export function loggedCard(
   c: AcgmeCase,
   status: FilingState["status"] | undefined,
   inPreparation: boolean,
   acgme: boolean,
+  today: string = localDate(),
 ): CaseCardText {
   // The welcome sample is never filed: no filing rail, and its next line is the sample's one wording (U3.7, S-083).
   if (isSample(c)) return card(c, "planned", acgme ? SAMPLE_ROW : undefined);
@@ -99,6 +104,10 @@ export function loggedCard(
   if (inPreparation) return card(c, "preparing", "finish in preparation");
   if ((c.reconcile ?? []).length) return toFinishCard(c);
   if (caseProblems(c).length) return card(c, "toFinish");
+  if (notYetFileable(c, today)) {
+    const from = fileFromLine(c.date, today);
+    return card(c, "planned", from.charAt(0).toLowerCase() + from.slice(1));
+  }
   return card(c, "ready", "file on ACGME");
 }
 

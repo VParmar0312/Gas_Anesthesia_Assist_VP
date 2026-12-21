@@ -123,6 +123,9 @@ export default function WeeklyReviewScreen() {
           {r.notFiled.incomplete ? (
             <Txt>{`Still to complete or confirm: ${r.notFiled.incomplete} (under To finish)`}</Txt>
           ) : null}
+          {r.notFiled.waiting ? (
+            <Txt>{`Can be filed later: ${r.notFiled.waiting} (dated after today)`}</Txt>
+          ) : null}
           {changed ? (
             <Txt>{`Changed in Gas after filing: ${changed}. Change these on ACGME yourself.`}</Txt>
           ) : null}

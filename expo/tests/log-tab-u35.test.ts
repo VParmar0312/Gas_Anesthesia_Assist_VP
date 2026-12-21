@@ -171,7 +171,7 @@ test("U3.5 + U3.7: the welcome sample's Logged card never offers filing, and a t
   // A student's log has no filing lines at all, so the sample's card says nothing there either.
   assert.equal(loggedCard(sample, undefined, false, false).next, undefined);
   // A real case keeps its filing line and its filing screen.
-  assert.equal(loggedCard(labor, undefined, false, true).next, "file on ACGME");
+  assert.equal(loggedCard(labor, undefined, false, true, labor.date).next, "file on ACGME");
   assert.deepEqual(openTarget(labor, { status: undefined }, true, true), { to: "file" });
   // The sample opens its preparation, else nothing; never the filing screen, and never the confirm sheet, whose
   // "Counts toward" line would contradict "never counted" (U3.5 fix pass; before U3.5 the sample's row had no tap).
