@@ -148,7 +148,8 @@ server.listen(PORT, async () => {
       await measure(browser, {
         name: "Plan",
         route: "/plan",
-        ready: (p) => p.waitForFunction(() => document.body.innerText.trim().length > 500, null, { timeout: 120000 }),
+        // U4.1 (S-085): Plan no longer embeds the Library list, so its text is short; it is drawn when its last row is.
+        ready: (p) => p.getByText("Find a procedure", { exact: true }).first().waitFor({ timeout: 120000 }),
       }),
     );
   } finally {

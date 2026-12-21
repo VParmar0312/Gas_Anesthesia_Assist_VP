@@ -19,8 +19,15 @@ export function SwipeRow({
   left,
   right,
   enabled = true,
+  radius,
   children,
-}: PropsWithChildren<{ left?: Action; right?: Action; enabled?: boolean }>) {
+}: PropsWithChildren<{
+  left?: Action;
+  right?: Action;
+  enabled?: boolean;
+  /** U4.1: the corner radius of the row inside (a case card's 22), so the row's backing follows its corners. */
+  radius?: number;
+}>) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const [x] = useState(() => new Animated.Value(0));
@@ -73,7 +80,7 @@ export function SwipeRow({
           alignItems: side === "right" ? "flex-start" : "flex-end",
           paddingHorizontal: 16,
           backgroundColor: tone.fill,
-          borderRadius: 12,
+          borderRadius: radius ?? 12,
         }}
       >
         <Text style={{ color: tone.ink, fontWeight: "700", fontSize: typeScale.callout.size }}>
@@ -88,7 +95,7 @@ export function SwipeRow({
       {left ? panel(left, "left") : null}
       <Animated.View
         {...pan.panHandlers}
-        style={{ transform: [{ translateX: x }], backgroundColor: t.surface }}
+        style={{ transform: [{ translateX: x }], backgroundColor: t.surface, borderRadius: radius }}
       >
         {children}
       </Animated.View>

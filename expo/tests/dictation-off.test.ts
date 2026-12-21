@@ -162,7 +162,8 @@ test("D-82: the copy no longer asks the resident to dictate", () => {
 test("D-82: the paste path still exists from Plan, the case page and Capture", () => {
   assert.match(
     read("plan"),
-    /title="Paste a plan"[\s\S]*?router\.push\("\/paste-plan"\)/,
+    // U4.1 (S-085, spec 5): Plan links the paste path's final route (/paste-plan only redirects there).
+    /title="Paste a plan"[\s\S]*?router\.push\(\{ pathname: "\/capture", params: \{ mode: "plan" \} \}\)/,
   );
   assert.match(
     read("case"),

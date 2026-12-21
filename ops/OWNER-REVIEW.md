@@ -18,6 +18,15 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## UltraCode session 4 • 21 December 2026 UTC
+
+**GAS2-S4-1: where My checklists sits on Plan (U4.1, S-085, S-046a).** Where: Plan tab. Before U4.1 My checklists was in
+Plan's top row beside Tonight's board, on the first screen. Since U4.1 the board manager folds under the plans, so My
+checklists is the third row of Plan's "Get ready" list (Tonight's board, Paste a plan, My checklists, Room preparation,
+Find a procedure); on a clean 375x667 phone it is one scroll down. Choices: (a) keep it in the list; (b) put a My
+checklists row back on the first screen (Plan's fold goes from 9 to 10 controls); (c) reach it only from Today or the
+case page. If nothing is decided: (a); the case page's "Use one of mine" still opens it in one tap.
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),

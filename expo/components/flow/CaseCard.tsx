@@ -23,6 +23,8 @@ export function CaseCard({
   owed = [],
   next,
   size = "row",
+  wrap = false,
+  grouped = false,
   onPress,
 }: {
   title: string;
@@ -34,6 +36,17 @@ export function CaseCard({
   owed?: readonly string[];
   next?: string;
   size?: "hero" | "row" | "compact";
+  /**
+   * U4.1 (S-085): the facts and next lines wrap instead of ending in an ellipsis, so at large text no fact is lost and
+   * the next step reads to its end (Plan: a few cards, read while preparing). Off by default: the other screens keep
+   * one line of facts and two of next.
+   */
+  wrap?: boolean;
+  /**
+   * U4.1 fix (program rule 2, a border or a fill, never both): the card is drawn with its fill only, as the rows of a
+   * grouped list beside it are (Plan). Off by default: the other screens keep the card's hairline border.
+   */
+  grouped?: boolean;
   onPress: () => void;
 }) {
   const t = useTheme();
@@ -68,8 +81,7 @@ export function CaseCard({
         gap: 12,
         padding: hero ? 16 : 12,
         borderRadius: 22,
-        borderWidth: 1,
-        borderColor: t.line,
+        ...(grouped ? null : { borderWidth: 1, borderColor: t.line }),
         backgroundColor: t.surface,
         minHeight: 48,
       }}
@@ -112,7 +124,10 @@ export function CaseCard({
         </View>
         </View>
         {facts.length && !compact ? (
-          <Text numberOfLines={1} style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
+          <Text
+            numberOfLines={wrap ? undefined : 1}
+            style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}
+          >
             {facts.slice(0, 4).join(" · ")}
           </Text>
         ) : null}
@@ -123,6 +138,9 @@ export function CaseCard({
               {needs}
             </Text>
           </View>
+        ) : next && !compact && wrap ? (
+          // U4.1: on Plan the whole next line shows, as its facts do.
+          <Text style={{ ...textRoles.secondary, color: t.muted }}>Next: {next}</Text>
         ) : next && !compact ? (
           // S-045: two lines, so an item that opens with its condition still shows the action after the colon.
           <Text numberOfLines={2} style={{ ...textRoles.secondary, color: t.muted }}>

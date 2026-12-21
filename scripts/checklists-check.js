@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // S-046: a list you own on the web export at 375x667: create -> tick -> add item -> rename -> reorder -> collapse ->
 // reload -> duplicate -> delete -> Undo. D-83 quality pass: rename and delete a phase, Remove and Untick everything
-// with Undo, Add item names told apart, an empty Add item says why. S-046a: the entry points (Plan top row beside the board, Library "Make it mine"
+// with Undo, Add item names told apart, an empty Add item says why. S-046a: the entry points (Plan's Get ready list, beside the board since U4.1, Library "Make it mine"
 // opening the owned copy, case page "Use one of mine" with and without a list). Synthetic text only.
 // Usage: node scripts/checklists-check.js expo/dist (exits 1 on a failure)
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -130,13 +130,18 @@ server.listen(0, async () => {
       tap: async (name) => { const b = p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }).first(); await b.scrollIntoViewIfNeeded().catch(() => {}); await b.click(); await p.waitForTimeout(500); },
       lists: () => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{"data":[]}').data, KEY),
     });
-    // 1. Plan, top row: My checklists beside Tonight's board, in the first screen, 44 pt or more.
+    // 1. Plan: My checklists is a row of Plan's list under the plans, after Tonight's board and Paste a plan, 44 pt or
+    //    more (U4.1, S-085 spec 3: the top row of buttons folded into that list; the first screen holds Start a case and
+    //    the next plan only).
     let p = await fresh(), u = on(p);
     await p.goto(base + "/plan", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
     for (const name of ["Not now", "Skip"]) { const b = p.getByText(name, { exact: true }).filter({ visible: true }).first(); if (await b.isVisible().catch(() => false)) { await b.click(); await p.waitForTimeout(500); } }
     const mine = await u.btn("My checklists").first().boundingBox(), board = await u.btn("Tonight's board").first().boundingBox(), paste = await u.btn("Paste a plan").first().boundingBox();
-    check("Plan: My checklists in the top row, beside Tonight's board", mine && board && Math.abs(mine.y - board.y) < 4 && mine.y < paste.y);
-    check("Plan: My checklists in the first screen, >= 44 pt", mine && mine.y + mine.height <= 667 && mine.height >= 44 && mine.width >= 44);
+    check("Plan: My checklists in one list with Tonight's board, after Paste a plan", mine && board && paste && Math.abs(mine.x - board.x) < 4 && board.y < paste.y && paste.y < mine.y && mine.y - board.y < 3 * mine.height);
+    // U4.1 fix 4: the three are touching rows of one list (no other row or block between them), same width.
+    check("Plan: Tonight's board, Paste a plan, My checklists are touching rows, same width", mine && board && paste && Math.abs(mine.width - board.width) < 1 && Math.abs(paste.width - board.width) < 1 && paste.y - (board.y + board.height) <= 2 && mine.y - (paste.y + paste.height) <= 2);
+    // U4.1 fix 4: was "in the first screen" (bottom <= 667); now one scroll from the top on a clean phone, 44 pt or more.
+    check("Plan: My checklists within one scroll (bottom <= 2 x 667), >= 44 pt", mine && mine.y + mine.height <= 2 * 667 && mine.height >= 44 && mine.width >= 44);
     await u.tap("My checklists");
     check("Plan: My checklists opens /my-checklists", new URL(p.url()).pathname === "/my-checklists");
     await p.context().close();

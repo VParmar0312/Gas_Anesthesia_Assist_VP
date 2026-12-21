@@ -695,6 +695,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/or/block-checklist.tsx": 1,
       "app/(tabs)/or/crisis/[protocolId].tsx": 1,
       "app/(tabs)/or/index.tsx": 2,
+      // U4.1 (S-085): a delete the phone refused, said on Plan where the case shows again (S-139).
+      "app/(tabs)/plan/index.tsx": 1,
       // U3.7 fix pass (S-083): the second is Preferences' main site or usual attending refused as patient
       // information (content/onboarding.ts homeName: the log sheet's typedProblem, drawn as QuestionCard draws it).
       "app/(tabs)/today/about.tsx": 2,
@@ -884,8 +886,6 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "app/_layout.tsx": 1,
     // Controls: Today's "Paste or type a case" button, its outline and icon.
     "app/(tabs)/today/index.tsx": 2,
-    // Control: the plan list's row chevron (a link).
-    "app/(tabs)/plan/index.tsx": 1,
     // Controls: the favourite star when on (pinned above), the note button when a note exists.
     "features/FavoriteIcon.tsx": 2,
     "features/EntryNote.tsx": 1,

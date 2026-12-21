@@ -220,7 +220,8 @@ test("U1.6b rule 8: a day is written as Today writes it, on Plan and on the case
   assert.equal(dayTitle("2027-01-04", true), "Mon 4 Jan 2027");
   assert.equal(dayTitle("not a day"), "not a day");
   for (const file of [
-    ["app", "(tabs)", "plan", "index.tsx"],
+    // U4.1 (S-085): Plan's case cards take their day from features/plan/planModel.ts (was the Plan screen's own card).
+    ["features", "plan", "planModel.ts"],
     ["components", "ui", "CaseDateBanner.tsx"],
   ]) {
     const src = read(...file);

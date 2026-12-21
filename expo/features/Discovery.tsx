@@ -201,19 +201,19 @@ function SearchPage({
   const { locked } = useLock();
   const params = useLocalSearchParams<{ kind?: string }>(),
     router = useRouter();
+  // A link to the drug list (?kind=drug) or to the procedure setups (?kind=procedure, Plan's "Find a procedure", U4.1)
+  // opens that kind with no class filter and an empty search, also when Library is already open; adjusted during
+  // render when the link changes (React: "adjusting state when a prop changes").
+  const kindLink =
+    initialKind === "all" && (params.kind === "drug" || params.kind === "procedure") ? params.kind : undefined;
   const [query, setQuery] = useState(""),
-    [kind, setKind] = useState(
-      initialKind === "all" && params.kind === "drug" ? "drug" : initialKind,
-    ),
+    [kind, setKind] = useState(kindLink ?? initialKind),
     [category, setCategory] = useState("All classes");
-  // A link to the drug list (?kind=drug) opens it with no class filter and an empty search, also when Library is
-  // already open; adjusted during render when the link changes (React: "adjusting state when a prop changes").
-  const drugLink = initialKind === "all" && params.kind === "drug";
-  const [lastDrugLink, setLastDrugLink] = useState(drugLink);
-  if (drugLink !== lastDrugLink) {
-    setLastDrugLink(drugLink);
-    if (drugLink) {
-      setKind("drug");
+  const [lastKindLink, setLastKindLink] = useState(kindLink);
+  if (kindLink !== lastKindLink) {
+    setLastKindLink(kindLink);
+    if (kindLink) {
+      setKind(kindLink);
       setCategory("All classes");
       setQuery("");
     }

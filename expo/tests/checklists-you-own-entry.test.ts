@@ -15,24 +15,29 @@ const read = (...p: string[]) => textOf(join(...p));
 const flat = (s: string) => s.replace(/\s+/g, " ");
 const req = createRequire(__filename);
 
-test("S-046a Plan: My checklists sits in the top row beside Tonight's board, above the plans", () => {
+// U4.1 (S-085, spec 3): the board manager folds into one list under the plans, so My checklists moves from Plan's top
+// row into that list, next to Tonight's board, below the plans (was: a row of two unfilled buttons above <Private>).
+test("S-046a Plan: My checklists is one row in Plan's list beside Tonight's board, below the plans", () => {
   const plan = flat(read(whereIs('title="My checklists"', "plan")[0]));
-  const row = plan.match(
-    /<View style=\{\{ flexDirection: "row", flexWrap: "wrap", gap: 8 \}\}> <Button title="Tonight's board" fill subtle onPress=\{\(\) => router\.push\("\/board"\)\} \/> <Button title="My checklists" fill subtle onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/> <\/View>/,
+  const group = plan.match(
+    /<RowGroup> <Row title="Tonight's board" onPress=\{\(\) => router\.push\(\{ pathname: "\/capture", params: \{ mode: "board" \} \}\)\} \/> <Row title="Paste a plan" onPress=\{\(\) => router\.push\(\{ pathname: "\/capture", params: \{ mode: "plan" \} \}\)\} \/> <Row title="My checklists" onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/>/,
   );
-  // U1.6b (rule 1): both entries are unfilled (fill subtle), so Start a case is Plan's one focal element.
-  assert.ok(row, "one row: the board, then My checklists, both unfilled");
+  // Rows of one list, not filled buttons: Start a case stays Plan's one focal element (U1.6b rule 1).
+  assert.ok(group, "one list: the board, a pasted plan, then My checklists");
   assert.equal(
     flat(read("plan")).match(/title="My checklists"/g)?.length,
     1,
     "one entry, not two",
   );
+  assert.doesNotMatch(plan, /<Button title="My checklists"/);
   assert.ok(
-    plan.indexOf('title="My checklists"') < plan.indexOf("<Private>"),
-    "above the plans",
+    plan.indexOf('title="My checklists"') > plan.indexOf("</Private>"),
+    "below the plans",
   );
-  // Room setup keeps its place and hint below the plans.
-  assert.ok(plan.indexOf('title="Room setup"') > plan.indexOf("</Private>"));
+  // Room preparation (was Room setup; U4.1 fix: named as its screen is, so it shares no word with Find a procedure) keeps
+  // its place and hint below the plans.
+  assert.ok(plan.indexOf('title="Room preparation"') > plan.indexOf("</Private>"));
+  assert.match(plan, /title="Room preparation" hint="The preparation session checklist, saved on this phone\."/);
 });
 
 test("S-046a case page: Use one of mine shows even with no list, and then opens My checklists", () => {

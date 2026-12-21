@@ -1,111 +1,194 @@
-import { checklistProgress } from "../../../content/caseSections";
-import React, { useState } from "react";
+import React, { useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
-import Discovery from "../../../features/Discovery";
-import { Appear, Button, Heading, Txt, useTheme } from "../../../components/ui";
-import { ChevronRight } from "../../../components/ui/icons";
+import {
+  Appear,
+  Button,
+  EmptyState,
+  Icon,
+  Notice,
+  Row,
+  RowGroup,
+  Screen,
+  Skeleton,
+  Toast,
+  useRoleProps,
+  useRoleStyle,
+  useTheme,
+} from "../../../components/ui";
+import { CaseCard, SwipeRow } from "../../../components/flow";
 import PlanArt from "../../../components/ui/PlanArt";
-import { Progress } from "../../../components/ui/clinical";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
 import { useStore, workspaceStore } from "../../../services/data";
 import { Private } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
-import { planGroups } from "../../../content/todayCases";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
 import { DICTATION_ENABLED } from "../../../content/dictation";
-import { typeScale } from "../../../constants/theme";
-import { dayTitle } from "../../../utils/dayTitle";
+import { textRoles } from "../../../constants/theme";
+import { caseDeletes } from "../../../features/case/CaseHistory";
+import { unsavedNotes } from "../../../features/case/CaseNotes";
+import { DELETED_MESSAGE, refusedText } from "../../../features/case/undoDelete";
+import {
+  cardWhen,
+  hasRemovable,
+  planSections,
+  type PlanCard,
+  type PlanSection,
+} from "../../../features/plan/planModel";
 
-type Day = keyof ReturnType<typeof planGroups>;
-function Preparations() {
-  const router = useRouter(),
-    t = useTheme();
-  const { data: cases } = useStore(workspaceStore);
-  const today = useLocalDay();
-  const groups = React.useMemo(() => planGroups(cases, today), [cases, today]);
-  const [choice, setChoice] = useState<Day>();
-  const days = (Object.keys(groups) as Day[]).filter(
-    (day) => groups[day].length,
+/**
+ * U4.1 (S-085): a list's section header, as iOS groups a list (the secondary role, muted): the day over its plans and
+ * "Get ready" over the rows. It reuses the case card's own secondary style, so Plan adds no text style of its own.
+ */
+/**
+ * U4.1 fix: the space above a section header, wider than the 24 it was so the plans, and Get ready below them, read as
+ * separate sections as an iOS grouped list spaces them (and the first Get ready row stays out of a 375 x 667 first
+ * screen with one plan, now that no footer line sits between them). U4.1 fix 2: 48, from 36, since a Today or Tomorrow
+ * card no longer repeats its day: at 36 the first Get ready row showed as a 28 px sliver above the tab bar there.
+ * U4.1 fix 3 (density): 32, the space between the large title and Start a case, so day sections sit as far apart as
+ * the title and the hero do.
+ */
+const SECTION_GAP = 32;
+
+/**
+ * U4.1 fix 4 (fold): the space above Get ready, twice a day section's. The plans are content and Get ready is a list of
+ * places to go, so they are two groups, spaced apart as such. With one plan on a 375 x 667 phone this also keeps the
+ * first Get ready row out from under the tab bar (at 32 its top 36 px showed there, and the first screen counted 10
+ * controls against the close test's 9; fix 2's comment above).
+ */
+const GET_READY_GAP = 2 * SECTION_GAP;
+
+function GroupHeader({ children, gap = SECTION_GAP }: { children: string; gap?: number }) {
+  const t = useTheme();
+  return (
+    <Text accessibilityRole="header" style={{ ...textRoles.secondary, color: t.muted, marginTop: gap }}>
+      {children}
+    </Text>
   );
-  const day = choice && groups[choice].length ? choice : days[0];
-  const [shown, more] = usePagedCount(today + day, 3);
-  if (!day) return null;
-  const rows = groups[day];
+}
+
+/**
+ * U4.1 (S-085): the toast where a removed plan was, with the verb the screen uses. The case goes as the case page's
+ * Delete does (features/case/undoDelete.ts): nothing is written until the Undo window ends. U4.1 fix: it names which
+ * plan by its day ("Plan for Tue 22 Dec removed."), never by procedure, attending or note text (B-14b, as CasePage's
+ * toast).
+ */
+const removedMessage = (when: string) => `Plan for ${when} removed.`;
+
+/** U4.1: whether each plan shows its Remove button (Edit plans, at the foot of the screen, turns it on). */
+const EditingContext = React.createContext(false);
+
+/**
+ * U4.1 (S-085): one day's planned cases, three at a time. Each is the shared case card (the Log tab's since U3.5);
+ * swiping left removes it with Undo, and in Edit each card also has a Remove button (B-10: every swipe has a tap path
+ * on the same screen). A case whose removal waits out the Undo window shows as the toast instead.
+ *
+ * U4.1 fix: a logged or filed case (the Logged day) is a card with no swipe and no Remove: it is not a plan, and its
+ * delete stays on the case page's History fold. If the case page deleted one, its toast keeps that page's words.
+ */
+function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCard) => void }) {
+  const router = useRouter();
+  const today = useLocalDay();
+  const editing = useContext(EditingContext);
+  const [shown, more] = usePagedCount(today + section.day, 3);
+  const { cards, waiting } = section;
+  return (
+    <View style={{ gap: 8 }}>
+      <GroupHeader>{section.day}</GroupHeader>
+      {cards.slice(0, shown).map((c) => {
+        const card = (
+          // U4.1 fix (fold words): the card's day line shows only where its heading does not already name the day
+          // (Later, Earlier, Logged); the count needs no unit word, as the Log tab's cards show it.
+          <CaseCard
+            title={c.title}
+            when={cardWhen(section.day, c.when)}
+            facts={c.facts}
+            done={c.done}
+            total={c.total}
+            stage={c.stage}
+            next={c.next}
+            wrap
+            grouped
+            onPress={() => router.push(c.href as never)}
+          />
+        );
+        if (!c.removable) return <View key={c.id}>{card}</View>;
+        return (
+          <SwipeRow key={c.id} radius={22} left={{ label: "Remove", onAction: () => remove(c) }}>
+            <View style={{ gap: 4 }}>
+              {card}
+              {editing ? (
+                <Button subtle title="Remove" label={`Remove ${c.title}, ${c.when}`} onPress={() => remove(c)} />
+              ) : null}
+            </View>
+          </SwipeRow>
+        );
+      })}
+      {waiting.map((w) => (
+        <Toast
+          key={w.id}
+          message={w.removable ? removedMessage(w.when) : DELETED_MESSAGE}
+          onUndo={() => caseDeletes.undo(w.id)}
+        />
+      ))}
+      {cards.length > shown && (
+        <Button subtle title={`Show more plans (${shown} of ${cards.length} shown)`} onPress={more} />
+      )}
+    </View>
+  );
+}
+
+/**
+ * U4.1 (S-085): the planned cases under day headings, once the store has loaded (U3.8: no false empty state). The
+ * welcome sample never shows here (features/plan/planModel.ts).
+ */
+function Preparations() {
+  const router = useRouter();
+  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const today = useLocalDay();
+  // Re-read the pending deletes whenever one starts, is undone or is written.
+  const version = useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
+  const sections = useMemo(
+    () => planSections(cases, today, caseDeletes.isPending),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` changes whenever isPending's answer does.
+    [cases, today, version],
+  );
+  const [failure, setFailure] = useState("");
+  // S-139: a delete the phone refused brings the case back; say why here, where it shows again.
+  useEffect(() => caseDeletes.onFailed((_id, e) => setFailure(refusedText(e))), []);
+  const remove = (c: PlanCard) => {
+    // U4.1 fix: only a plan is removed here (never a logged or filed case's whole record).
+    if (!c.removable) return;
+    setFailure("");
+    // U2.7: nothing is written until the Undo window ends, so Undo restores the case exactly as it was.
+    caseDeletes.start(c.id, async () => {
+      await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+      // S-113: typed notes a refused save left in memory go with the case.
+      unsavedNotes.delete(c.id);
+    });
+  };
+  if (!loaded) return <Skeleton widths={["100%", "70%"]} label="Loading your plans" />;
+  // B-20d: a store that cannot be read is named by the storage notice; never "nothing planned".
+  if (error) return null;
   return (
     <>
-      <Heading>Your plans</Heading>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {days.map((d) => (
-          <Button
-            key={d}
-            title={`${d} (${groups[d].length})`}
-            subtle
-            selected={day === d}
-            onPress={() => setChoice(d)}
-          />
-        ))}
-      </View>
-      <Appear key={day}>
-        <View style={{ gap: 8 }}>
-          {rows.slice(0, shown).map((c) => {
-            const { done, total } = checklistProgress(c.checklist);
-            const title = c.draft.procedure || "Case";
-            // U1.6b (rule 8): the day as Today writes it ("Sat 19 Dec"), with the year only outside this one.
-            const date = dayTitle(
-              c.draft.date,
-              today.slice(0, 4) !== c.draft.date.slice(0, 4),
-            );
-            return (
-              <Pressable
-                key={c.id}
-                accessibilityRole="button"
-                onPress={() => router.push(`/case/${c.id}`)}
-                style={({ pressed }) => ({
-                  padding: 16,
-                  gap: 12,
-                  borderRadius: 22,
-                  backgroundColor: pressed ? t.raised : t.surface,
-                  borderWidth: 1,
-                  borderColor: t.line,
-                })}
-              >
-                <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                >
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Txt size={13} muted>
-                      {date} · {c.draft.caseId}
-                    </Txt>
-                    <Txt bold size={17}>
-                      {title}
-                    </Txt>
-                  </View>
-                  <ChevronRight color={t.accent} size={20} />
-                </View>
-                {total ? (
-                  <Progress
-                    label={done === total ? "Checklist complete" : "Checklist"}
-                    value={done}
-                    total={total}
-                  />
-                ) : (
-                  <Txt muted size={15}>
-                    No checklist yet
-                  </Txt>
-                )}
-              </Pressable>
-            );
-          })}
-          {rows.length > shown && (
-            <Button
-              subtle
-              title={`Show more plans (${shown} of ${rows.length} shown)`}
-              onPress={more}
-            />
-          )}
-        </View>
-      </Appear>
+      {failure ? <Notice error>{failure}</Notice> : null}
+      {/* U4.1 fix: the empty state names what will show here and offers one action (04 §5.11): the board, which plans
+          a whole list at once (Start a case, above, plans one). */}
+      {sections.length === 0 ? (
+        <EmptyState
+          icon="calendar"
+          title="Nothing planned yet"
+          detail="Cases you plan show here by day, with their checklists."
+          action={{
+            title: "Paste tonight's board",
+            onPress: () => router.push({ pathname: "/capture", params: { mode: "board" } }),
+          }}
+        />
+      ) : null}
+      {sections.map((s) => (
+        <PlanDay key={s.day} section={s} remove={remove} />
+      ))}
     </>
   );
 }
@@ -114,88 +197,97 @@ export default function Prepare() {
   const router = useRouter(),
     t = useTheme();
   const { fontScale, width } = useWindowDimensions();
+  const { data: cases, loaded } = useStore(workspaceStore);
+  const today = useLocalDay();
+  const [editing, setEditing] = useState(false);
+  // U4.1 fix: Edit plans shows only when some card can be removed (a logged or filed case cannot).
+  const anyPlan = loaded && hasRemovable(planSections(cases, today));
+  const titleStyle = useRoleStyle("cardTitle");
+  const titleProps = useRoleProps("cardTitle");
   return (
-    <Discovery
-      initialKind="procedure"
-      title="Plan"
-      lead={
-        <>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/case/new")}
-            style={({ pressed }) => ({
-              backgroundColor: t.hero,
-              borderRadius: 22,
-              padding: 16,
-              flexDirection: "row",
-              gap: 8,
-              alignItems: "center",
-              opacity: pressed ? 0.85 : 1,
-            })}
-          >
-            <View style={{ flex: 1, gap: 8 }}>
-              <Text
-                style={{ fontSize: typeScale.title2.size, fontWeight: "700", color: t.onHero }}
-              >
-                Start a case ›
-              </Text>
-              <Text
-                style={{ fontSize: typeScale.subhead.size, lineHeight: 20, color: t.heroMuted }}
-              >
-                Begin with a procedure or a few details.
-              </Text>
-            </View>
-            {width >= 365 && fontScale <= 1.3 && <PlanArt />}
-          </Pressable>
-          {/* S-046a (packet 029 §1): My checklists is one entry in Plan's top row, beside the board. U1.6b (rule 1): both
-              are unfilled, so Start a case above stays the screen's one focal element. */}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Button
+    <Screen title="Plan">
+      <EditingContext.Provider value={editing && anyPlan}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/capture")}
+          style={({ pressed }) => ({
+            backgroundColor: t.hero,
+            borderRadius: 22,
+            padding: 16,
+            flexDirection: "row",
+            gap: 8,
+            alignItems: "center",
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          {/* U4.1: the card title role, as the case cards below it, so the screen keeps to one set of styles. U4.1 fix:
+              the button's name alone (the sentence under it went for the fold's word budget), and the chevron the Get
+              ready rows draw, not a typed chevron character. */}
+          <Text {...titleProps} style={{ ...titleStyle, flex: 1, color: t.onHero }}>
+            Start a case
+          </Text>
+          {width >= 365 && fontScale <= 1.3 && <PlanArt />}
+          <Icon name="chevron-right" color={t.onHero} scale={fontScale} />
+        </Pressable>
+        <Private>
+          {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}
+          <TomorrowLine />
+          <Preparations />
+        </Private>
+        {/* U4.1 (S-085): the board, pasted plans, checklists, room preparation and the procedure search are one list
+            under the plans, not a block of buttons above them; each row opens its final route (content/routes.ts).
+            U4.1 fix 3 (copy): the Library row says where it goes, Find a procedure (its name before U4.1), so the two
+            rows are not near-synonyms; the room checklist keeps one noun, preparation, as its screen's title. */}
+        <GroupHeader gap={GET_READY_GAP}>Get ready</GroupHeader>
+        <Appear>
+          <RowGroup>
+            <Row
               title="Tonight's board"
-              fill
-              subtle
-              onPress={() => router.push("/board")}
+              onPress={() => router.push({ pathname: "/capture", params: { mode: "board" } })}
             />
-            <Button
-              title="My checklists"
-              fill
-              subtle
-              onPress={() => router.push("/my-checklists")}
-            />
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Button
+            <Row
               title="Paste a plan"
-              fill
-              subtle
-              onPress={() => router.push("/paste-plan")}
+              onPress={() => router.push({ pathname: "/capture", params: { mode: "plan" } })}
             />
-            {/* D-82: dictated pre-charting moves to 3.0-1; in 2.0 a plan is pasted. */}
-            {DICTATION_ENABLED ? (
-              <Button
-                title="Dictate a pre-chart"
-                fill
-                subtle
-                onPress={() => router.push("/pre-chart")}
-              />
-            ) : null}
-          </View>
-          <Private>
-            {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}
-            <TomorrowLine />
-            <Preparations />
-          </Private>
-          {/* S-006: the room setup session moved here from Today (03 §4.1: Plan holds saved templates and
-              checklists); My checklists moved to the top row in S-046a. */}
+            <Row title="My checklists" onPress={() => router.push("/my-checklists")} />
+            <Row
+              title="Room preparation"
+              hint="The preparation session checklist, saved on this phone."
+              onPress={() => router.push("/(tabs)/today/preflight")}
+            />
+            <Row
+              title="Find a procedure"
+              hint="Opens the Library's procedure setups."
+              onPress={() => router.push({ pathname: "/library", params: { kind: "procedure" } })}
+            />
+          </RowGroup>
+        </Appear>
+        {/* D-82: dictated pre-charting moves to 3.0-1; in 2.0 a plan is pasted. */}
+        {DICTATION_ENABLED ? (
           <Button
-            title="Room setup"
+            title="Dictate a pre-chart"
             subtle
-            hint="The preparation session checklist, saved on this phone."
-            onPress={() => router.push("/preflight")}
+            onPress={() => router.push({ pathname: "/capture", params: { mode: "dictation" } })}
           />
-          <Heading>Find a procedure</Heading>
-        </>
-      }
-    />
+        ) : null}
+        {/* U4.1: Edit plans, a text button as an iOS list's Edit, turns on a Remove button under each plan (the tap path
+            beside the swipe, B-10). It is not a row of the Get ready list, which only navigates, and it sits at the foot
+            of the screen so the first screen keeps Start a case and the next plan as its only content controls (surface
+            budget: beside the plans it would be a third on a 375 x 667 phone). U4.1 fix (lock): it edits the plans, so
+            it shows only when they do; while locked nothing draws in its place (Plan is not a covered route). */}
+        <Private fallback={null}>
+          {anyPlan ? (
+            <View style={{ alignItems: "flex-end" }}>
+              <Button
+                plain
+                title={editing ? "Done" : "Edit plans"}
+                label={editing ? "Done removing plans" : undefined}
+                onPress={() => setEditing((e) => !e)}
+              />
+            </View>
+          ) : null}
+        </Private>
+      </EditingContext.Provider>
+    </Screen>
   );
 }
