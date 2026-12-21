@@ -74,6 +74,8 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     // AdaptiveSlider: a typed value out of range, border and message (t.danger). Owner question (U2.3): kept rose by
     // default, like Appear's error alert.
     "components/ui/AdaptiveSlider.tsx": 2,
+    // Plan (U4.1 polish): the Remove row Edit plans shows in each plan's card, a destructive action (t.danger).
+    "app/(tabs)/plan/index.tsx": 1,
   });
 });
 

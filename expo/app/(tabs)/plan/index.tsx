@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Appear,
@@ -24,7 +24,7 @@ import { Private } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
 import { DICTATION_ENABLED } from "../../../content/dictation";
-import { textRoles } from "../../../constants/theme";
+import { metrics, textRoles } from "../../../constants/theme";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { unsavedNotes } from "../../../features/case/CaseNotes";
 import { DELETED_MESSAGE, refusedText } from "../../../features/case/undoDelete";
@@ -75,12 +75,15 @@ function GroupHeader({ children, gap = SECTION_GAP }: { children: string; gap?: 
  */
 const removedMessage = (when: string) => `Plan for ${when} removed.`;
 
-/** U4.1: whether each plan shows its Remove button (Edit plans, at the foot of the screen, turns it on). */
+/** U4.1: whether each plan shows its Remove row (Edit plans, at the foot of the screen, turns it on). */
 const EditingContext = React.createContext(false);
+
+/** U4.1 polish: where a case card's text starts (12 padding, 4 rail, 12 gap); the Remove row lines up with it. */
+const CARD_TEXT_INSET = 12 + 4 + 12;
 
 /**
  * U4.1 (S-085): one day's planned cases, three at a time. Each is the shared case card (the Log tab's since U3.5);
- * swiping left removes it with Undo, and in Edit each card also has a Remove button (B-10: every swipe has a tap path
+ * swiping left removes it with Undo, and in Edit each card also has a Remove row (B-10: every swipe has a tap path
  * on the same screen). A case whose removal waits out the Undo window shows as the toast instead.
  *
  * U4.1 fix: a logged or filed case (the Logged day) is a card with no swipe and no Remove: it is not a plan, and its
@@ -88,6 +91,7 @@ const EditingContext = React.createContext(false);
  */
 function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCard) => void }) {
   const router = useRouter();
+  const t = useTheme();
   const today = useLocalDay();
   const editing = useContext(EditingContext);
   const [shown, more] = usePagedCount(today + section.day, 3);
@@ -115,10 +119,32 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
         if (!c.removable) return <View key={c.id}>{card}</View>;
         return (
           <SwipeRow key={c.id} radius={22} left={{ label: "Remove", onAction: () => remove(c) }}>
-            <View style={{ gap: 4 }}>
+            {/* U4.1 polish (native feel): in Edit, Remove is a row of the card's own surface, under a hairline, in the
+                destructive colour (D-60), as an iOS grouped cell's delete row: one surface, one radius, not a second
+                outlined button hung under the card. */}
+            <View style={{ backgroundColor: t.surface, borderRadius: 22, overflow: "hidden" }}>
               {card}
               {editing ? (
-                <Button subtle title="Remove" label={`Remove ${c.title}, ${c.when}`} onPress={() => remove(c)} />
+                <>
+                  <View
+                    accessible={false}
+                    style={{ height: StyleSheet.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t.line }}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${c.title}, ${c.when}`}
+                    onPress={() => remove(c)}
+                    style={({ pressed }) => ({
+                      minHeight: metrics.target,
+                      justifyContent: "center",
+                      paddingLeft: CARD_TEXT_INSET,
+                      paddingRight: 12,
+                      opacity: pressed ? 0.75 : 1,
+                    })}
+                  >
+                    <Text style={{ ...textRoles.body, color: t.danger }}>Remove</Text>
+                  </Pressable>
+                </>
               ) : null}
             </View>
           </SwipeRow>
@@ -270,11 +296,12 @@ export default function Prepare() {
             onPress={() => router.push({ pathname: "/capture", params: { mode: "dictation" } })}
           />
         ) : null}
-        {/* U4.1: Edit plans, a text button as an iOS list's Edit, turns on a Remove button under each plan (the tap path
-            beside the swipe, B-10). It is not a row of the Get ready list, which only navigates, and it sits at the foot
-            of the screen so the first screen keeps Start a case and the next plan as its only content controls (surface
-            budget: beside the plans it would be a third on a 375 x 667 phone). U4.1 fix (lock): it edits the plans, so
-            it shows only when they do; while locked nothing draws in its place (Plan is not a covered route). */}
+        {/* U4.1: Edit plans, a text button as an iOS list's Edit, turns on a Remove row in each plan's card (the tap
+            path beside the swipe, B-10). It is not a row of the Get ready list, which only navigates, and it sits at
+            the foot of the screen so the first screen keeps Start a case and the next plan as its only content controls
+            (surface budget: beside the plans it would be a third on a 375 x 667 phone). U4.1 fix (lock): it edits the
+            plans, so it shows only when they do; while locked nothing draws in its place (Plan is not a covered
+            route). */}
         <Private fallback={null}>
           {anyPlan ? (
             <View style={{ alignItems: "flex-end" }}>
