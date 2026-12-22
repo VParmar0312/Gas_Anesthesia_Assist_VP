@@ -112,7 +112,8 @@ export function editCaseFields(
   log: Store<AcgmeCase[]>,
   id: string,
   change: (c: GasCase) => GasCase,
-  fields: string[],
+  /** The fields to copy, or how to name them from the stored case before and after the change. */
+  fields: string[] | ((before: GasCase, after: GasCase) => string[]),
 ) {
   return workspace.updateAfter(async (cases) => {
     const c = cases.find((x) => x.id === id);
@@ -120,8 +121,9 @@ export function editCaseFields(
     const next = change(c);
     if (next === c) return cases;
     if (c.loggedAt && !c.filedAt) {
+      const copied = typeof fields === "function" ? fields(c, next) : fields;
       const patch = Object.fromEntries(
-        Object.entries(next.draft).filter(([key]) => fields.includes(key)),
+        Object.entries(next.draft).filter(([key]) => copied.includes(key)),
       );
       await log.update((rows) =>
         rows.map((r) =>

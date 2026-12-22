@@ -29,6 +29,16 @@ import {
 import { ageBandFromMonths } from "./migrate";
 import { caseSetupIndex } from "../caseSetupIndex";
 import { MAX_AGE_YEARS } from "./parseCaseText";
+import {
+  CAPS,
+  INITIAL,
+  laterNames,
+  LOWER,
+  mayBeName,
+  PARTICLE,
+  SUFFIX,
+  TITLE,
+} from "./laterNames";
 import { findProcedure } from "./parsePlan";
 
 export type BoardLine = {
@@ -97,8 +107,15 @@ export function sexedAges(
 
 /** B03: the age only when the line gives one answer. "72F TKA spinal, smoker 40 y" is 72: the case follows the age and
  * sex at once, and no tube is 72 French. "2 M Jones 62 y" and "10 F chest tube 72 y" hold two numbers that could be
- * the age and fall in different bands, so neither is taken and the resident is asked. */
-export function clearAge(line: string): ReturnType<typeof boardAge> {
+ * the age and fall in different bands, so neither is taken and the resident is asked.
+ * S-341: "82F asa 4E, smoker 40 y" is 82 too. M after a number above 12 (a fall of "3 M" is metres) or F above 60 that is
+ * no body temperature can only be the age and sex, unless the second number stands beside a case of its own, or the line
+ * speaks of a fall, a height, a distance or a temperature ("fell 15 M, 72 y"): then the resident is asked. Those words
+ * are looked for in `typed`, the text before any name was taken out of it. */
+export function clearAge(
+  line: string,
+  typed = line,
+): ReturnType<typeof boardAge> {
   const age = boardAge(line);
   if (!age || !/\d\s*(?:yrs?|years?|y)$/i.test(age.text)) return age;
   const band = ageBandFromMonths(age.months);
@@ -114,14 +131,54 @@ export function clearAge(line: string): ReturnType<typeof boardAge> {
   const [first] = others;
   const french = /f$/i.test(first.text) && first.months <= 42 * 12;
   const next = /^\s+(?:[LR]\s+)?([\w-]+(?:\s+[\w-]+)?)/.exec(after(first))?.[1];
+  const years = first.months / 12;
+  // Never -1: that would cut the last letter off the line.
+  const typedBefore = typed.slice(0, Math.max(0, typed.indexOf(first.text)));
+  const surely =
+    !MEASURED_BEFORE.test(typedBefore) &&
+    !MEASURED_AFTER.test(after(first)) &&
+    !TEMPERATURE.test(typed) &&
+    !ROOM_BEFORE.test(typedBefore) &&
+    !initialAndName(typed, first.text) &&
+    (/M$/.test(first.text) ? years > 12 : years > 60 && (years < 95 || years > 107));
   return others.length === 1 &&
     first.index < line.indexOf(age.text) &&
     /[MF]$/.test(first.text) &&
     !french &&
-    next &&
-    namedCase(next)
+    ((next && namedCase(next)) ||
+      (surely && !ownCase(line, first.index + first.text.length, age.text)))
     ? { months: first.months, text: first.text }
     : null;
+}
+
+/** S-341: words that make a later "15 M" metres or a count. */
+const MEASURED_BEFORE =
+  /\b(?:fall|falls|fell|fallen|drop(?:ped)?|jump(?:ed)?|dove|div(?:e|ed|ing)|thrown|ejected|climb\w*|height|high|depth|deep|distance|walk\w*|run|runs|ran|swims?|swam|roof|ladder|cliff|bridge|balcony|scaffold\w*|tree|window|met(?:er|re)s?|feet|ft|wbc|rbc|plts?|platelets|cells|units)\b/i;
+const MEASURED_AFTER =
+  /^\s*(?:fall|drop|jump|dive|high|height|deep|off|from|up|down|above|below|away|distance|walk|run|swim)\b/i;
+/** A body temperature anywhere on the line, or a room's right before the number ("OR 68 F"), or a bed's ("Bed 14 M"). */
+const TEMPERATURE =
+  /\b(?:t|temps?|temperature|tmax|tcurrent|hypotherm\w*|hypertherm\w*|normotherm\w*|febrile|afebrile|fevers?|core|cool\w*|cold|warm\w*|rewarm\w*|heat\w*|ambient|bair|degrees?|deg|fahrenheit)\b|°/i;
+const ROOM_BEFORE =
+  /\b(?:OR|rooms?|rm|suite|bed|bay|pod|slot|spot|chair|stretcher|gurney|cubicle|curtain|station|floor|unit|ward|holding|pre-?op|pacu|\w{0,2}icu|ed|er|case|table|number|no\.?)\s*#?\s*$|#\s*$/i;
+/** "14 M Jones": the M apart from its number may be the first name's initial, so the number may be anything. */
+function initialAndName(typed: string, text: string): boolean {
+  const at = typed.indexOf(text);
+  const name = /^\.?\s+(\p{L}[\p{L}'’-]*)/u.exec(at < 0 ? "" : typed.slice(at + text.length))?.[1];
+  return /\s[MF]$/.test(text) && !!name && mayBeName(name);
+}
+
+/** True when the "40 y" after a first age stands with a case of its own ("82F asa 4E, lap chole 40 y"): a case word
+ * right before it, or a case after it in the same part of the line. */
+function ownCase(line: string, from: number, age: string): boolean {
+  const at = line.indexOf(age, from);
+  const before = line.slice(from, at).split(PART).at(-1)!;
+  const after = line.slice(at + age.length).split(PART)[0];
+  const last = /([\w&-]+)\W*$/.exec(before)?.[1] ?? "";
+  return (
+    !!namedCase(after) ||
+    ((isClinical(last) || isProcedureWord(last)) && !!namedCase(before))
+  );
 }
 
 /** Words right before a number that make it something other than this patient's age now: a temperature, an aspirin or ASA
@@ -321,17 +378,6 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(ga|geta|general|ett|lma)\b/i, "General"],
 ];
 
-/** Title-case name word: "Doe", "O'Neill", "Marsh-Ortega", "McDonald", "Mr.", "José" (D-32d; any letter, D-32g). */
-const TITLE = /^\p{Lu}\p{Ll}*(?:['’-]?\p{Lu}\p{Ll}+)*(?:-\p{Ll}+)?\.?$/u;
-const CAPS = /^\p{Lu}{2,}(?:[-'’]\p{Lu}+)*$/u;
-const INITIAL = /^\p{Lu}\.?$/u;
-const LOWER = /^\p{Ll}[\p{Ll}'’-]+$/u;
-/** A generational suffix just before the age belongs to the name ("Ezekiel Moore III 59 M", D-32g). */
-const SUFFIX = /^(?:Jr\.?|Sr\.?|II|III|IV)$/;
-/** Surname particles inside a Title-case name ("Anouk de Vries", D-32d); never the first or last word. */
-const PARTICLE =
-  /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|le|bin|ibn|al|el|ter|ten)$/;
-
 /** B08: whole phrases the name rule keeps: "dental rehab" and each setup alias written without a capital ("wisdom teeth").
  * An alias with a capital may hold a surname ("Ross procedure"), so it is left out. */
 const casePhrases = new Set([
@@ -411,6 +457,13 @@ export function nameBeforeAge(
   // ALL CAPS names come as a run of two or more ("DOE, JANE"); one CAPS word, or CAPS mixed with Title-case words,
   // is an abbreviation beside a procedure ("AV Fistula", "Cataract Extraction OS", D-32d).
   if (caps && (caps !== named || caps < 2)) return null;
+  // The name before it is already gone ("[NAME] MIS TLIF | 45F"), so capitals Gas knows are the case.
+  if (
+    caps &&
+    /\[NAME\][\s|,;]*$/.test(before.slice(0, start)) &&
+    core.every((x) => !mayBeName(x.w))
+  )
+    return null;
   const text = before.slice(start, end);
   if (
     attendings.some(
@@ -531,6 +584,46 @@ function removeMoreNames(
   return { rest, names };
 }
 
+/** S-338: the names after the age, after "for", in a row or alone, found in the line as written, so the spans are the
+ * line's own. Rooms, times and labelled identifiers are blanked, not cut. */
+export function namesAfterAge(
+  line: string,
+  attendings: string[],
+  inNote = false,
+): Finding[] {
+  const blank = (x: string) => " ".repeat(x.length);
+  let masked = line;
+  for (const f of findIdentifiers(line, attendings))
+    if (f.type !== "NAME" && f.type !== "AGE>89")
+      masked =
+        masked.slice(0, f.start) + blank(f.text) + masked.slice(f.end);
+  masked = masked.replace(ROOM, blank).replace(TIME, blank);
+  return laterNames(line, masked, attendings, inNote);
+}
+
+/** The words of those names still in `clean`, taken out last, so nothing the rules above remove can come back. */
+function removeLaterNames(
+  line: string,
+  clean: string,
+  attendings: string[],
+  inNote: boolean,
+): { rest: string; names: Finding[] } {
+  const names = namesAfterAge(line, attendings, inNote);
+  let rest = clean;
+  // The whole name first, then its words: another rule may have taken part of it already.
+  for (const f of names)
+    for (const text of [f.text, ...(f.text.match(/\p{L}[\p{L}'’-]+/gu) ?? [])])
+      if (!PARTICLE.test(text))
+        rest = rest.replace(
+          new RegExp(
+            `(?<![\\p{L}\\d])${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d])`,
+            "gu",
+          ),
+          " ",
+        );
+  return { rest, names };
+}
+
 /** S-034a: the names one line holds that the board reader reads as the patient's (rooms and times ignored). The
  * single-case review strip uses this so it never offers as attending a name the board reader would remove as the
  * patient's. Called only by local review code; the result never leaves the device. */
@@ -544,6 +637,7 @@ export function boardPatientNames(
       [
         ...removePatientNames(text, attendings).names,
         ...removeMoreNames(text, attendings).names,
+        ...namesAfterAge(line, attendings),
       ].map((n) => n.text),
     ),
   ];
@@ -552,6 +646,7 @@ export function boardPatientNames(
 export function parseBoardLine(
   line: string,
   attendings: string[],
+  inNote = false,
 ): BoardLine | null {
   const removed = removePatientNames(
     line.replace(ROOM, " ").replace(TIME, " "),
@@ -586,11 +681,16 @@ export function parseBoardLine(
     }
   }
   const { clean: first, findings: found } = deidentify(rest, attendings);
-  const { rest: clean, names: more } = removeMoreNames(first, attendings);
-  const findings = [...boardNames, ...found, ...more];
+  const { rest: kept, names: more } = removeMoreNames(first, attendings);
+  const { rest: clean, names: later } = removeLaterNames(line, kept, attendings, inNote);
+  const old = [...boardNames, ...found, ...more];
+  const findings = [
+    ...old,
+    ...later.filter((f) => !old.some((o) => o.text === f.text)),
+  ];
   const label = clean
     .replace(/\[[A-Z>0-9]+\]/g, " ")
-    .replace(/\b(dr\.?|with|w\/)\s*$/i, " ")
+    .replace(/\b(dr\.?|with|w\/|for)\s*$/i, " ")
     .replace(/[|·\t]+/g, " ")
     .replace(/\(\s*[,;:-]?\s*\)/g, " ")
     .replace(/\s*[,;:-]\s*(?=[,;:-]|$)/g, " ")
@@ -598,7 +698,12 @@ export function parseBoardLine(
     .replace(/\s{2,}/g, " ")
     .slice(0, 120)
     .trim();
-  if (!/[a-z]{3}/i.test(label) && !/\b[a-z]&[a-z]\b/i.test(label)) return null;
+  // With a name gone, here or in the capture sheet before this reader, a short form alone is still the case it stood
+  // beside ("5 yo Okonkwo, T & A", "62M [NAME] CI"); the letters after a staff name ("[NAME] MD") are none.
+  const letters = later.length || line.includes("[NAME]")
+    ? /[a-z]{2}|\b[a-z]\s?[&/]\s?[a-z]\b|\by90\b/i
+    : /[a-z]{3}|\b[a-z]&[a-z]\b/i;
+  if (!letters.test(label.replace(/^(?:MD|DO|RN|NP)$/, ""))) return null;
   // B03: a line with two patients' facts gives none of them; the resident is asked.
   if (mixesPatients(line)) {
     let words = label;
@@ -646,9 +751,11 @@ export function readBoard(
 ): { lines: BoardLine[]; unread: UnreadLine[] } {
   const lines: BoardLine[] = [];
   const unread: UnreadLine[] = [];
+  // S-338: a name alone on one line of several is no case ("Example" under "62M lap chole").
+  const inNote = /\S.*\n\s*\S/.test(text);
   for (const [i, l] of text.split(/\r?\n/).entries()) {
     if (!l.trim() || header.test(l)) continue;
-    const row = parseBoardLine(l, attendings);
+    const row = parseBoardLine(l, attendings, inNote);
     if (row) {
       lines.push(row);
       continue;

@@ -22,7 +22,14 @@ export function firstDetailBuildText(
   let masked = text;
   for (const f of [...line.findings].sort((a, b) => b.text.length - a.text.length)) {
     const t = f.text.trim();
-    if (t) masked = masked.split(t).join(`[${f.type}]`);
+    if (!t) continue;
+    // A name only as a whole word: the surname Cho is not part of "Chole".
+    const exact = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const [open, close] = [/^\p{L}/u.test(t) ? "(?<!\\p{L})" : "", /\p{L}$/u.test(t) ? "(?!\\p{L})" : ""];
+    masked =
+      f.type === "NAME"
+        ? masked.replace(new RegExp(open + exact + close, "gu"), "[NAME]")
+        : masked.split(t).join(`[${f.type}]`);
   }
   // An age over 89 is an identifier (HIPAA Safe Harbor). The plan de-identifier catches "92 yo" but not the board's
   // short forms ("94F", "pt 91 M"), which the board parser reads as an age; mask those here.

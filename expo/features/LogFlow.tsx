@@ -98,7 +98,10 @@ export function LogFlow({
   });
   const step = logStep(c, context, skipped, started);
   const summary = confirmSummary(c);
-  const save = (change: (x: GasCase) => GasCase, fields: string[]) => {
+  const save = (
+    change: (x: GasCase) => GasCase,
+    fields: Parameters<typeof editCaseFields>[4],
+  ) => {
     setFailed("");
     return editCaseFields(
       workspaceStore,
@@ -112,14 +115,14 @@ export function LogFlow({
     feel("answerChosen");
     const at = new Date();
     const to = (x: GasCase) => answerLogQuestion(x, field, values, at);
-    void save(to, savedFields(field, c, to(c)));
+    void save(to, (before, after) => savedFields(field, before, after));
   };
   const change = (field: ReopenField, values: string[]) => {
     feel("answerChosen");
     setEditing(null);
     const at = new Date();
     const to = (x: GasCase) => changeLogAnswer(x, field, values, at);
-    void save(to, savedFields(field, c, to(c)));
+    void save(to, (before, after) => savedFields(field, before, after));
   };
   // "Log and file now" is offered only for a complete case that would be in Ready to file the moment it is logged.
   const fileable =

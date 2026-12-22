@@ -639,7 +639,7 @@ test("B06: Emergency follows the typed class when the ASA answer is changed, in 
   assert.deepEqual(savedFields("asa", on, on), ["asa"]);
   assert.deepEqual(savedFields("site", off, on), ["site"]);
   assert.equal(
-    fileText("features/LogFlow.tsx").match(/void save\(to, savedFields\(field, c, to\(c\)\)\);/g)?.length,
+    fileText("features/LogFlow.tsx").match(/void save\(to, \(before, after\) => savedFields\(field, before, after\)\);/g)?.length,
     2,
   );
 });

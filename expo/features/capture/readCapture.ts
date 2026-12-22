@@ -6,6 +6,7 @@ import {
   boardPatientNames,
   clearAge,
   mixesPatients,
+  namesAfterAge,
   namedCase,
   parseBoardLine,
   patientCueBefore,
@@ -14,6 +15,7 @@ import {
   type BoardLine,
   type UnreadLine,
 } from "../../content/acgme/board";
+import { mayBeName } from "../../content/acgme/laterNames";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
   childFromBand,
@@ -57,7 +59,8 @@ function ageOf(line: string) {
 function maskInput(raw: string, staff: string[]) {
   const spans = findIdentifiers(raw, staff);
   let offset = 0;
-  for (const line of raw.split("\n")) {
+  const lines = raw.split("\n");
+  for (const line of lines) {
     // B01: a line that is only a name and an age is no case, so its name comes from the name rule itself. A setup's own
     // name taken for a person's ("acoustic neuroma 45M") is kept.
     const names =
@@ -72,17 +75,24 @@ function maskInput(raw: string, staff: string[]) {
     for (const f of names) {
       const word = f.text.trim();
       if (!word) continue;
+      // Whole words only: the surname Cho is not part of "Chole", nor Tran of "Transplant".
+      const inWord = (at: number) =>
+        /^\p{L}{2}$/u.test(line.slice(at - 1, at + 1)) ||
+        /^\p{L}{2}$/u.test(line.slice(at + word.length - 1, at + word.length + 1));
       for (
         let at = line.indexOf(word);
         at >= 0;
         at = line.indexOf(word, at + word.length)
       )
-        spans.push({
+        if (f.type !== "NAME" || !inWord(at)) spans.push({
           ...f,
           start: offset + at,
           end: offset + at + word.length,
         });
     }
+    // S-338: by position, and one capitalised word alone on a line of a longer note is a name too.
+    for (const f of namesAfterAge(line, staff, lines.length > 1))
+      spans.push({ ...f, start: offset + f.start, end: offset + f.end });
     const age = ageOf(line);
     const ages = sexedAges(line);
     if (age) ages.push({ ...age, index: line.indexOf(age.text) });
@@ -111,8 +121,20 @@ function maskInput(raw: string, staff: string[]) {
   for (const f of merged.reverse())
     masked =
       masked.slice(0, f.start) + "[" + f.type + "]" + masked.slice(f.end);
-  return deidentify(masked, staff).clean;
+  return deidentify(partCase(masked), staff).clean;
 }
+
+/** S-338: the de-identifier takes two words in capitals right before an age for a name. Where the name before them is
+ * already gone and Gas knows each word, they are the case, so a bar parts them from the age: "[NAME] MIS TLIF | 45F". */
+const partCase = (text: string) =>
+  text.replace(
+    /(\[NAME\][\s,;]+)([A-Z][A-Z&-]+(?:\s+[A-Z][A-Z&-]+)+),?\s+(?=\d{1,3}\s?(?:[MF]|yo|y\/o|y\.o\.|years?[- ]old|-year-old)\b)/gi,
+    (all, name: string, words: string) =>
+      words === words.toUpperCase() &&
+      words.split(/\s+/).every((w) => !mayBeName(w))
+        ? `${name}${words} | `
+        : all,
+  );
 
 /** B03: one typed line that holds two patients ("…; TURP 71M", "…, then TURP 71M"), cut only where every part names
  * its own case and one age, so no fact can land on the other patient. Otherwise the line stays whole. */
@@ -204,7 +226,7 @@ export function readCapture(
   parsed.findings = [];
   // Preserve the existing note parser's spoken ages and pediatric setup matching.
   // Use the board reader only for its additional compact forms, e.g. 45M.
-  const compact = ageOf(parsed.clean) && clearAge(parsed.clean);
+  const compact = ageOf(parsed.clean) && clearAge(parsed.clean, raw);
   if (!parsed.fields.ageBand && compact) {
     parsed.fields.ageBand = ageBandFromMonths(compact.months);
     parsed.evidence.ageBand = parsed.fields.ageBand;
