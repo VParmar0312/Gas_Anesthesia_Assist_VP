@@ -12,8 +12,8 @@ export default function Recovery() {
       <Txt>
         Restore replaces current data with its previous saved version. Reset
         starts empty/default data. Both preserve the current raw data in a
-        recovery copy included in raw export. Export first if you need an
-        independent copy.
+        recovery copy included in raw export; Gas keeps the three newest
+        different copies. Export first if you need an independent copy.
       </Txt>
       {/* B-20a: every store; one that could not be read comes first. */}
       {[

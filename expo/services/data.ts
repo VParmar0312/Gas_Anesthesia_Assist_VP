@@ -346,6 +346,8 @@ export const checklistStore = new Store<ChecklistSession>(
       s.custom.every((x) => typeof x === "string")
     );
   },
+  undefined,
+  ["id", "startedAt"],
 );
 export interface CrisisSession {
   protocol: string;
@@ -415,6 +417,8 @@ export const pediatricStore = new Store<PediatricSession>(
   "gas:pediatric:v1",
   newPediatricSession(),
   isPediatricSession,
+  undefined,
+  ["startedAt"],
 );
 export const searchStore = new Store<string[]>(
   AsyncStorage,
