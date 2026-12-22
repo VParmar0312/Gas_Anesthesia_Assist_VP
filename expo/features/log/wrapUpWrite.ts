@@ -1,4 +1,5 @@
 import { suggestedFields, type GasCase } from "../../content/caseWorkspace";
+import { removedFromLog } from "../../content/logFlow";
 import { wrapUpApply, type WrapAnswer } from "./wrapUpModel";
 import { wrapUpValues } from "./wrapUpValues";
 
@@ -35,5 +36,6 @@ const filedAs = (c: GasCase): string =>
  */
 export function wrapUpKeep(drawn: readonly GasCase[]): (c: GasCase) => boolean {
   const seen = new Map(drawn.map((c) => [c.id, filedAs(c)]));
-  return (c) => seen.get(c.id) === filedAs(c);
+  // S-209: a case removed from the log since the sheet was drawn is never logged by it.
+  return (c) => seen.get(c.id) === filedAs(c) && !removedFromLog(c);
 }

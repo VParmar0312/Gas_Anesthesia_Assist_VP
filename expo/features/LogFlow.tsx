@@ -153,6 +153,9 @@ export function LogFlow({
         summary.needs.length || summary.faults.length
           ? "finish-later"
           : "ready",
+        undefined,
+        // S-210: a case removed from the log is logged again as new; its old Trash entry goes in the same write.
+        trashStore,
       ).finally(() => setBusy(false));
       feel("caseSaved");
       // S-007: the counts this save moved, as on the Quick Log.

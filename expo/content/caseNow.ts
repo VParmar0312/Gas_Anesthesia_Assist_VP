@@ -19,7 +19,9 @@ import {
 import { searchEntries } from "../services/search";
 import { numberInput } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
+import { gasToolLines } from "./toolLive";
 import { isSample } from "./sample";
+import { removedFromLog } from "./logFlow";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -27,7 +29,12 @@ const addDays = (d: string, n: number) => {
   return t.toISOString().slice(0, 10);
 };
 
-const open = (c: GasCase) => !c.loggedAt && !c.filedAt;
+/**
+ * S-209: open means not logged, not filed and not removed from the log. A case whose log row was deleted is left out of
+ * the current case, the batch and the shift reminder; only its own page's Log case or Restore brings it back.
+ */
+const unlogged = (c: GasCase) => !c.loggedAt && !c.filedAt;
+const open = (c: GasCase) => unlogged(c) && !removedFromLog(c);
 const byTouched = (a: GasCase, b: GasCase) =>
   b.updatedAt.localeCompare(a.updatedAt);
 
@@ -131,7 +138,8 @@ export function logCases(
   const owed: LogResult["owed"] = [];
   let logged = 0;
   const nextCases = cases.map((c) => {
-    if (!want.has(c.id) || !open(c)) return c;
+    // S-209: a case removed from the log is logged again only when its id is named (its page's own Log case).
+    if (!want.has(c.id) || !unlogged(c)) return c;
     const draft = { ...c.draft } as AcgmeCase;
     delete draft.reconcile;
     const clean = cleanPrivateFields(draft, staffNames(nextLog, draft)).case;
@@ -170,6 +178,34 @@ export function logCases(
 /** Notes are kept short enough to read on the case page; longer text belongs in the plan. */
 export const MAX_NOTES = 2000;
 
+/**
+ * S-212: the notes' de-identifier. As deidentify, except that a NAME finding lying wholly inside a line Gas's own tool
+ * wrote, byte for byte (gasToolLines), is not a name: it is a tool's title, label or choice ("Adult", "Patient: Female").
+ * Every other finding stays, in those lines too (a long decimal read as an ID), and a finding that starts or ends
+ * outside such a line (a name across the join with the notes before it) stays. Anything the resident typed is read
+ * as before.
+ */
+function deidentifyNotes(
+  text: string,
+  keepNames: string[],
+): { clean: string; findings: Finding[] } {
+  const r = deidentify(text, keepNames);
+  const spans = gasToolLines(text);
+  if (!spans.length) return r;
+  const findings = r.findings.filter(
+    (f) =>
+      !(
+        f.type === "NAME" &&
+        spans.some(([start, end]) => f.start >= start && f.end <= end)
+      ),
+  );
+  if (findings.length === r.findings.length) return r;
+  let clean = text;
+  for (const f of [...findings].reverse())
+    clean = clean.slice(0, f.start) + `[${f.type}]` + clean.slice(f.end);
+  return { clean, findings };
+}
+
 /** W-19: the resident's notes on the case, de-identified on the device before they are kept (D-07). */
 export function setCaseNotes(
   c: GasCase,
@@ -177,7 +213,7 @@ export function setCaseNotes(
   keepNames: string[],
   now: Date,
 ): { case: GasCase; removed: Finding[] } {
-  const r = deidentify(text.slice(0, MAX_NOTES), keepNames);
+  const r = deidentifyNotes(text.slice(0, MAX_NOTES), keepNames);
   const notes = r.clean.trim();
   return {
     case: {
@@ -250,7 +286,7 @@ export function addLineToNotes(
  * ("0.0266667 mcg/kg/min") reads to it as an ID number; the result button is not offered for such a line.
  */
 export const lineKeptAsIs = (line: string): boolean =>
-  deidentify(line, []).clean === line;
+  deidentifyNotes(line, []).clean === line;
 
 /**
  * U4.6 (S-090): one line onto one named case's notes (a calculator opened from that case), through addLineToNotes and

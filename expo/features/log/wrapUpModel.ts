@@ -1,5 +1,6 @@
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
+import { removedFromLog } from "../../content/logFlow";
 import { validCaseDate } from "../../content/acgme/caseDate";
 import { addDays } from "../../content/serviceDay";
 import { dayTitleIn } from "../../utils/dayTitle";
@@ -58,14 +59,11 @@ export type WrapCard = {
   values: WrapValue[];
 };
 
-/** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed. */
-const openCase = (c: GasCase) => !isSample(c.draft) && !c.loggedAt && !c.filedAt;
+/** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed, not removed from the log (S-209). */
+const openCase = (c: GasCase) => !isSample(c.draft) && !c.loggedAt && !c.filedAt && !removedFromLog(c);
 
 /** The day's cases not yet logged or filed, oldest first (the order they were done); never the welcome sample. */
-export function wrapUpCases(
-  cases: readonly GasCase[],
-  day: string,
-): GasCase[] {
+export function wrapUpCases(cases: readonly GasCase[], day: string): GasCase[] {
   return cases
     .filter((c) => openCase(c) && c.draft.date === day)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));

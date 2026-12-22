@@ -7,13 +7,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store } from "../services/store";
-import { deleteLogged, restoreLogged } from "../services/logTrash";
+import { deleteLogged, RESTORE_CHANGED, restoreLogged } from "../services/logTrash";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { daysLeft, isTrash, type Trashed } from "../content/acgme/trash";
+import { fixYears } from "../content/acgme/graduation";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { caseProblems, type AcgmeCase, type ProcedureCase } from "../content/acgme/caseModel";
 import { deriveStatus, isGasCases, newCase, type GasCase } from "../content/caseWorkspace";
-import { toLogThroughToday } from "../content/caseNow";
+import { currentCase, logGroups, toLogThroughToday } from "../content/caseNow";
+import { shiftReminder } from "../content/shiftReminder";
+import { batchKeep, batchSplit } from "../features/log/logBatch";
+import { wrapUpOpen } from "../features/log/wrapUpModel";
+import { wrapUpKeep } from "../features/log/wrapUpWrite";
 import {
   confirmSummary,
   labelFault,
@@ -88,13 +93,14 @@ test("S-175: deleting a logged case leaves its case page offering logging again;
   assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-8M4R2"]);
 
   // The case page reads the workspace case: no longer logged, so FinishCase draws no "In your case log" line and its
-  // log sheet offers logging ("Log case", never "Done"); the case is back in the lists of cases to log.
+  // log sheet offers logging ("Log case", never "Done"). S-209: only its own page logs it again; it is not put back in
+  // the lists of cases to log (Today's and OR's batch, the wrap-up, the shift reminder).
   const page = one(s.workspace, "case-1");
   assert.equal(page.loggedAt, undefined);
   assert.equal(page.status, deriveStatus(page));
   assert.ok(!["done", "ready", "filed"].includes(page.status));
   assert.equal(confirmSummary(page).action, "Log case");
-  assert.ok(toLogThroughToday(s.workspace.snapshot().data, "2026-12-13").some((c) => c.id === "case-1"));
+  assert.ok(!toLogThroughToday(s.workspace.snapshot().data, "2026-12-13").some((c) => c.id === "case-1"));
   assert.match(page.history.at(-1)!.added, /deleted from the case log/);
   assert.ok(one(s.workspace, "case-2").loggedAt, "another case keeps its logged state");
 
@@ -389,4 +395,171 @@ test("S-175 fix 2 (states): a deleted case's page restores its Trash entry with 
   const list = fileText("features/case/Details.tsx").replace(/\s+/g, " ");
   assert.match(list, /a\.chevron === false \? \(.*?chevron=\{false\} disabled=\{a\.disabled\} hint=\{a\.hint\}/);
   assert.equal(RESTORED_MESSAGE, "Restored to your case log.");
+});
+
+// S-208 to S-210 (session 4 stranger review of the S-175 delete and Restore). Synthetic cases only.
+const snap = (s: { workspace: Store<GasCase[]>; acgme: Store<AcgmeCase[]>; trash: Store<Trashed[]> }) =>
+  JSON.stringify([s.workspace.snapshot().data, s.acgme.snapshot().data, s.trash.snapshot().data]);
+
+test("S-208: Restore refuses a case edited on its page after the delete, and changes nothing", async () => {
+  const s = await stores([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })]);
+  const row = s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9")!;
+  await deleteLogged(s.acgme, s.trash, row, later, s.workspace);
+  await editCaseFields(s.workspace, s.acgme, "case-1", (c) => ({ ...c, draft: { ...c.draft, asa: 3 } as AcgmeCase }), ["asa"]);
+  const before = snap(s);
+  assert.equal(RESTORE_CHANGED, "This case changed after it was deleted. Log it again from its page instead.");
+  await assert.rejects(
+    restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace),
+    (e: Error) => e.message === RESTORE_CHANGED,
+  );
+  assert.equal(snap(s), before, "log row, Trash entry and page unchanged");
+  const page = one(s.workspace, "case-1");
+  assert.ok(removedFromLog(page) && !page.loggedAt, "the page still offers logging again");
+  assert.equal((page.draft as ProcedureCase).asa, 3);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-8M4R2"]);
+  // Logging it again from its page logs what the page shows.
+  await saveToLog(s.workspace, s.acgme, ["case-1"], later, "ready", undefined, s.trash);
+  assert.equal((s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9") as ProcedureCase).asa, 3);
+  assert.equal(deriveStatus(one(s.workspace, "case-1")), "ready");
+});
+
+test("S-208: Restore with no edit on the page still restores both, whatever the order of the draft's keys", async () => {
+  const s = await stores([gas("case-1")]);
+  const loggedAt = one(s.workspace, "case-1").loggedAt;
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  // An edit that writes the same values in another key order (as a patch can) is no change.
+  await editCaseFields(
+    s.workspace,
+    s.acgme,
+    "case-1",
+    (c) => ({ ...c, draft: Object.fromEntries(Object.entries(c.draft).reverse()) as AcgmeCase }),
+    [],
+  );
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-7K3Q9"]);
+  assert.deepEqual(s.trash.snapshot().data, []);
+  assert.equal(one(s.workspace, "case-1").loggedAt, loggedAt);
+});
+
+test("S-209: a deleted case is left out of OR's current case, the batch, the wrap-up and the shift reminder", async () => {
+  const today = "2026-12-13";
+  const dup = gas("dup", { date: today });
+  const room = newCase("room", { ...complete, caseId: "G-8M4R2", date: today } as AcgmeCase, "manual", "x", new Date("2026-12-13T11:00:00Z"));
+  const s = await stores([dup, room], false);
+  await saveToLog(s.workspace, s.acgme, ["dup"], now, "ready");
+  const drawn = s.workspace.snapshot().data;
+  const touched = one(s.workspace, "dup").updatedAt;
+  const all = () => s.workspace.snapshot().data;
+  assert.equal(currentCase(all(), today).current?.id, "room");
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  assert.ok(removedFromLog(one(s.workspace, "dup")));
+  assert.equal(one(s.workspace, "dup").updatedAt, touched, "the delete does not make it the case touched last");
+  const cur = currentCase(all(), today);
+  assert.equal(cur.current?.id, "room");
+  assert.ok(!cur.others.some((c) => c.id === "dup"));
+  assert.deepEqual(toLogThroughToday(all(), today).map((c) => c.id), ["room"]);
+  const g = logGroups(all(), today);
+  assert.deepEqual(g.today.map((c) => c.id), ["room"]);
+  assert.deepEqual(batchSplit(g.today).log.map((c) => c.id), ["room"]);
+  assert.deepEqual(wrapUpOpen(all(), today).map((c) => c.id), ["room"]);
+  assert.equal(shiftReminder(all(), new Date(2026, 11, 13, 9, 0), 18)?.count, 1);
+  // A list drawn before the delete cannot log it either: the batch's and the wrap-up's keep refuse it under the queue.
+  assert.equal(batchKeep(one(s.workspace, "dup")), false);
+  assert.equal(wrapUpKeep(drawn)(one(s.workspace, "dup")), false);
+  const batch = await saveToLog(s.workspace, s.acgme, ["dup", "room"], later, "ready", batchKeep);
+  assert.deepEqual(batch.left, ["dup"]);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-8M4R2"]);
+  assert.ok(removedFromLog(one(s.workspace, "dup")));
+  // The page's own Log case still logs it.
+  assert.equal(confirmSummary(one(s.workspace, "dup")).action, "Log case");
+  await saveToLog(s.workspace, s.acgme, ["dup"], later, "ready", undefined, s.trash);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId).sort(), ["G-7K3Q9", "G-8M4R2"]);
+  assert.ok(one(s.workspace, "dup").loggedAt && !removedFromLog(one(s.workspace, "dup")));
+});
+
+test("S-210: logging a deleted case again from its page drops its old Trash entry; delete and Restore then work", async () => {
+  const s = await stores([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })]);
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  await s.trash.update((rows) => [...rows, { case: { ...complete, caseId: "G-9P5S3" }, deletedAt: later.toISOString() }]);
+  await editCaseFields(s.workspace, s.acgme, "case-1", (c) => ({ ...c, draft: { ...c.draft, asa: 3 } as AcgmeCase }), ["asa"]);
+  const relog = new Date("2026-12-13T14:00:00Z");
+  await saveToLog(s.workspace, s.acgme, ["case-1"], relog, "ready", undefined, s.trash);
+  assert.deepEqual(s.trash.snapshot().data.map((t) => t.case.caseId), ["G-9P5S3"], "only this label's entry goes");
+  const row = s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9")!;
+  assert.equal((row as ProcedureCase).asa, 3);
+  const entry = await deleteLogged(s.acgme, s.trash, row, later, s.workspace);
+  assert.equal(entry?.loggedAt, relog.toISOString());
+  assert.equal((entry?.case as ProcedureCase).asa, 3);
+  await restoreLogged(s.acgme, s.trash, entry!, later, s.workspace);
+  assert.equal((s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9") as ProcedureCase).asa, 3);
+  assert.equal(one(s.workspace, "case-1").loggedAt, relog.toISOString());
+  assert.deepEqual(s.trash.snapshot().data.map((t) => t.case.caseId), ["G-9P5S3"]);
+});
+
+test("S-208 to S-210 (D-13, ADR-001): a filed or sent case's filing record and page are untouched in every path", async () => {
+  const s = await stores([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })]);
+  // case-2 was filed after read-back and then edited on its page; case-1 is submitted on ACGME.
+  await s.workspace.update((all) =>
+    all.map((c) =>
+      c.id === "case-2"
+        ? { ...c, filedAt: later.toISOString(), status: "filed", draft: { ...c.draft, asa: 3 } as AcgmeCase }
+        : c,
+    ),
+  );
+  const filing = new Store<Record<string, { status: string }>>(
+    memory(),
+    "filing",
+    { "G-7K3Q9": { status: "submitted" }, "G-8M4R2": { status: "filed" } },
+    (v): v is Record<string, { status: string }> => !!v && typeof v === "object",
+  );
+  await filing.load();
+  const record = JSON.stringify(filing.snapshot().data);
+  const sent = (id: string) => ["filed", "submitted", "changed"].includes(filing.snapshot().data[id]?.status ?? "");
+  const workBefore = JSON.stringify(s.workspace.snapshot().data);
+  for (const row of [...s.acgme.snapshot().data]) await deleteLogged(s.acgme, s.trash, row, later, s.workspace, sent);
+  assert.equal(JSON.stringify(s.workspace.snapshot().data), workBefore);
+  // Neither page is open, so no list offers them and the page's log adds nothing and drops no Trash entry.
+  assert.deepEqual(toLogThroughToday(s.workspace.snapshot().data, "2026-12-13"), []);
+  await saveToLog(s.workspace, s.acgme, ["case-1", "case-2"], later, "finish-later", undefined, s.trash);
+  assert.deepEqual(s.acgme.snapshot().data, []);
+  assert.equal(s.trash.snapshot().data.length, 2);
+  // Restore against the edited and filed page: no refusal, the page unchanged.
+  for (const entry of [...s.trash.snapshot().data]) await restoreLogged(s.acgme, s.trash, entry, later, s.workspace);
+  assert.equal(JSON.stringify(s.workspace.snapshot().data), workBefore);
+  assert.equal(s.acgme.snapshot().data.length, 2);
+  assert.equal(JSON.stringify(filing.snapshot().data), record, "the filing record is untouched");
+});
+
+test("S-208 fix: a log row corrected on the Log tab (Fix my year) restores with its page, which was never edited", async () => {
+  const s = await stores([gas("case-1")]);
+  const loggedAt = one(s.workspace, "case-1").loggedAt;
+  // Fix my year changes the log row only (features/LogNotices.tsx); the page keeps year 1.
+  await s.acgme.update((rows) => fixYears(rows, { start: "2025-07-01", years: 3 }));
+  assert.equal(s.acgme.snapshot().data[0].yearInProgram, 2);
+  await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);
+  // The entry keeps a fingerprint of the page (a string, never the page's wording); the store still reads it.
+  const mark = s.trash.snapshot().data[0].pageMark;
+  assert.equal(typeof mark, "string");
+  assert.ok(isTrash(s.trash.snapshot().data));
+  assert.ok(!isTrash([{ ...s.trash.snapshot().data[0], pageMark: 5 }]));
+  await restoreLogged(s.acgme, s.trash, s.trash.snapshot().data[0], later, s.workspace);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.yearInProgram), [2], "the corrected row comes back");
+  assert.deepEqual(s.trash.snapshot().data, []);
+  assert.equal(one(s.workspace, "case-1").loggedAt, loggedAt);
+});
+
+test("S-208 fix: a note naming an attending whose only log row was deleted still restores", async () => {
+  // Case A's note names Dr. Quill, the attending on case B only; with B out of the log, cleaning A again would differ.
+  const a = gas("case-a", { note: "Supervised by Dr. Quill." } as Partial<ProcedureCase>);
+  const b = gas("case-b", { caseId: "G-8M4R2", attending: "Dr. Quill" });
+  const s = await stores([b, a]); // B is logged first, so cleaning A keeps the name of an attending already logged
+  assert.match((s.acgme.snapshot().data.find((r) => r.caseId === "G-7K3Q9") as ProcedureCase).note ?? "", /Quill/);
+  const rowOf = (id: string) => s.acgme.snapshot().data.find((r) => r.caseId === id)!;
+  await deleteLogged(s.acgme, s.trash, rowOf("G-8M4R2"), later, s.workspace);
+  await deleteLogged(s.acgme, s.trash, rowOf("G-7K3Q9"), later, s.workspace);
+  const entry = s.trash.snapshot().data.find((t) => t.case.caseId === "G-7K3Q9")!;
+  await restoreLogged(s.acgme, s.trash, entry, later, s.workspace);
+  assert.deepEqual(s.acgme.snapshot().data.map((r) => r.caseId), ["G-7K3Q9"]);
+  assert.match((rowOf("G-7K3Q9") as ProcedureCase).note ?? "", /Quill/);
+  assert.ok(one(s.workspace, "case-a").loggedAt);
 });

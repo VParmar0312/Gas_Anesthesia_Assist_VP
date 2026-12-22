@@ -2,11 +2,17 @@ import type { Store } from "./store";
 import { logCases, type LogResult } from "../content/caseNow";
 import type { GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
+import type { Trashed } from "../content/acgme/trash";
+import { removedFromLog } from "../content/logFlow";
 
 /**
  * Acquire the workspace queue first, then the log queue. Never write a render snapshot.
  * If the second disk write fails the preparation is still open. Retry finds the saved
  * caseId in the log and finishes the marker without appending another copy.
+ * S-210: with `trash` (the case page's own Log case), a case removed from the log and logged again here is logged as
+ * new: its old Trash entry is dropped in the same write (queues taken workspace, log, trash, as deleteLogged takes
+ * them), so a later delete or Restore of that label never meets a stale copy. Only a case not logged and not filed is
+ * logged here (logCases), so no filing record is touched.
  */
 export async function saveToLog(
   workspace: Store<GasCase[]>,
@@ -15,6 +21,7 @@ export async function saveToLog(
   now: Date,
   intent: "ready" | "finish-later",
   keep?: (c: GasCase) => boolean,
+  trash?: Store<Trashed[]>,
 ) {
   let result: LogResult | undefined;
   // S-178 fix pass 2: the ids `keep` refused under this queue (a case changed since the caller drew it); not logged.
@@ -27,7 +34,7 @@ export async function saveToLog(
     // passes, as before (logCases skips it).
     left = keep ? ids.filter((id) => cases.some((c) => c.id === id && !keep(c))) : [];
     const take = ids.filter((id) => !left.includes(id));
-    await log.update((current) => {
+    await log.updateAfter(async (current) => {
       before = current;
       result = logCases(cases, current, take, now);
       // Re-evaluate under both queues. An edit or cleanup can make a required
@@ -36,6 +43,14 @@ export async function saveToLog(
         throw Error(
           "Some details are missing. Review the case or choose Finish later.",
         );
+      const relogged = new Set(
+        cases
+          .filter((c) => take.includes(c.id) && removedFromLog(c))
+          .filter((c) => result!.cases.some((x) => x.id === c.id && !!x.loggedAt))
+          .map((c) => c.draft.caseId),
+      );
+      if (trash && relogged.size)
+        await trash.update((rows) => rows.filter((t) => !relogged.has(t.case.caseId)));
       return result.log;
     });
     return result!.cases;

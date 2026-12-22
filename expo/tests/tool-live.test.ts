@@ -36,6 +36,7 @@ import {
   FIT_ROOM_SHARE,
   capUnder,
   fieldTitle,
+  gasToolLines,
   keepUnits,
   shownFieldUnit,
   trayTopSize,
@@ -997,11 +998,20 @@ test("U4.6 review (copy): a range message and a note line add only a real unit, 
   assert.equal(out.results, null);
   assert.equal(out.error, "Dose or rate (select direction first): enter 0.000001–10000.", "the tool's own message is as it was");
   assert.equal(fieldUnit(inf, inf.fields[1], v), "Dose", "the field still shows the direction word");
-  assert.equal(messageWithUnit(inf, v, out.error), out.error, "no 'Dose' after the range");
+  // S-211: the range names the dose unit chosen (the label's rule, shownFieldUnit), never the word 'Dose'.
+  assert.equal(
+    messageWithUnit(inf, v, out.error),
+    "Dose or rate (select direction first): enter 0.000001–10000 mcg/kg/min.",
+    "the chosen dose unit after the range, no 'Dose'",
+  );
   const conc = { ...v, amount: "5", concentration: "200000" };
   const cm = liveOutcome(inf, conc).error;
   assert.equal(cm, "Final concentration: enter 0.000001–100000.");
-  assert.equal(messageWithUnit(inf, conc, cm), cm, "no 'see concentration unit' after the range");
+  assert.equal(
+    messageWithUnit(inf, conc, cm),
+    "Final concentration: enter 0.000001–100000 mcg/mL.",
+    "the chosen concentration unit after the range, no 'see concentration unit'",
+  );
   // With no direction picked: no 'see direction'.
   const none = { weight: "70", amount: "20000", concentration: "16" };
   assert.equal(messageWithUnit(inf, none, "Dose or rate (select direction first): enter 0.000001–10000."), "Dose or rate (select direction first): enter 0.000001–10000.");
@@ -1016,10 +1026,10 @@ test("U4.6 review (copy): a range message and a note line add only a real unit, 
   assert.equal(messageWithUnit(teg, {}, `${alpha.label}: enter 0–90.`), `${alpha.label}: enter 0–90°.`);
   const units = tool("units");
   assert.equal(messageWithUnit(units, {}, "Measured value: enter 0.00001–100000."), "Measured value: enter 0.00001–100000.");
-  // The note line follows the same rule: the dose and concentration units are already in it as choices.
+  // The note line follows the same rule (S-211): each number carries the unit chosen for it.
   const ok = { ...v, amount: "0.05" };
   const line = toolNoteLine(inf, ok, liveResults(inf, ok)!);
-  assert.match(line, /Dose unit: mcg\/kg\/min, Concentration unit: mcg\/mL, .*Dose or rate \(select direction first\) 0\.05, Final concentration 16;/);
+  assert.match(line, /Dose unit: mcg\/kg\/min, Concentration unit: mcg\/mL, .*Dose or rate \(select direction first\) 0\.05 mcg\/kg\/min, Final concentration 16 mcg\/mL;/);
   assert.doesNotMatch(line, /0\.05 Dose|see concentration unit|see direction/);
 });
 
@@ -1344,4 +1354,100 @@ test("U4.6 fix 9 (right case): a tool opened from a case links to that case, not
     panel,
     /<AddToCase\s+entry=\{\{ id: tool\.id, title: tool\.title, kind: "tool" \}\}\s+caseId=\{caseId\}\s+title="Link this tool to case"\s+\/>/,
   );
+});
+
+test("S-211: the infusion note line and its range messages carry the unit chosen for every number", () => {
+  const inf = tool("infusion");
+  const [direction, unit, concUnit] = inf.choices!;
+  let lines = 0;
+  for (const d of direction.values)
+    for (const u of unit.values)
+      for (const cu of concUnit.values) {
+        const v = { direction: d, unit: u, concUnit: cu, weight: "70", amount: "5", concentration: "16" };
+        const line = toolNoteLine(inf, v, liveResults(inf, v)!);
+        const inputs = line.slice(0, line.indexOf(";"));
+        // The amount is a dose in the chosen unit (Dose → mL/h) or a rate in mL/h (mL/h → dose).
+        const amountUnit = d === "mL/h → dose" ? "mL/h" : u;
+        assert.ok(
+          inputs.endsWith(`Dose or rate (select direction first) 5 ${amountUnit}, Final concentration 16 ${cu}`),
+          `${d}, ${u}, ${cu}: ${inputs}`,
+        );
+        assert.doesNotMatch(inputs, /\d[,;]|\d$/, `${d}, ${u}, ${cu}: no input number without its unit`);
+        assert.equal(shownFieldUnit(inf, inf.fields[1], v), amountUnit, "the same rule as the field's label");
+        const big = { ...v, amount: "20000" };
+        assert.equal(
+          messageWithUnit(inf, big, liveOutcome(inf, big).error),
+          `Dose or rate (select direction first): enter 0.000001–10000 ${amountUnit}.`,
+        );
+        const thick = { ...v, concentration: "200000" };
+        assert.equal(
+          messageWithUnit(inf, thick, liveOutcome(inf, thick).error),
+          `Final concentration: enter 0.000001–100000 ${cu}.`,
+        );
+        lines++;
+      }
+  assert.equal(lines, 20);
+});
+
+test("S-212: a result line from Gas's own tool goes into the notes byte for byte; typed names are still refused", () => {
+  const later = new Date("2027-01-10T13:00:00Z");
+  const pads = tool("pads");
+  const four: [string, Record<string, string>][] = [
+    ["crcl", { sex: "female", age: "71", weight: "58", cr: "1.3" }],
+    ["adult-ett", { sex: "Female" }],
+    ["pads", Object.fromEntries(pads.choices!.map((c) => [c.id, c.values[0]]))],
+    // Two blocks: three reach past MAX_NOTES ("full"), which is not this row.
+    ["block-compare", { a: "Interscalene", b: "Supraclavicular" }],
+  ];
+  const lines: Record<string, string> = {};
+  for (const [id, v] of four) {
+    const t = tool(id);
+    const line = toolNoteLine(t, v, liveResults(t, v)!);
+    lines[id] = line;
+    assert.notEqual(deidentify(line, []).clean, line, `${id}: the de-identifier alone reads Gas's own text as a name`);
+    assert.deepEqual(gasToolLines(line), [[0, line.length]], `${id}: read as Gas's own line`);
+    assert.ok(lineKeptAsIs(line), `${id}: the button is offered`);
+    const c = { ...synthetic(`case-${id}`), notes: "Synthetic note." };
+    const r = addLineToCase([c], c.id, line, later);
+    assert.equal(r.added, true, `${id}: ${r.reason}`);
+    assert.equal(r.cases[0].notes, `Synthetic note.\n${line}`, `${id}: stored byte for byte`);
+  }
+  // Typed text is still read: a name typed in place of a choice, a name in a field value, a changed result.
+  const ett = lines["adult-ett"];
+  const typed = ett.replace("Patient: Female", "Patient: Kestrel Moon");
+  assert.notEqual(typed, ett);
+  const crcl = tool("crcl");
+  const cv = { sex: "female", age: "71", weight: "58", cr: "1.3" };
+  const named = toolNoteLine(crcl, { ...cv, weight: "Pt Kestrel Moon" }, liveResults(crcl, cv)!);
+  const edited = lines.crcl.replace(/Creatinine clearance [\d.]+/, "Creatinine clearance 40");
+  assert.notEqual(edited, lines.crcl);
+  for (const line of [typed, named, edited]) {
+    assert.deepEqual(gasToolLines(line), [], line);
+    assert.equal(lineKeptAsIs(line), false, line);
+    const c = { ...synthetic("case-typed"), notes: "Synthetic note." };
+    const r = addLineToCase([c], c.id, line, later);
+    assert.equal(r.reason, "altered");
+    assert.deepEqual(r.cases, [c]);
+  }
+  // A name across the join with the notes before it starts outside the line: still refused (S-193).
+  const joined = { ...synthetic("case-j"), notes: "Synthetic note. Patient:" };
+  const j = addLineToCase([joined], "case-j", lines["adult-ett"], later);
+  assert.equal(j.reason, "altered");
+  assert.deepEqual(j.cases, [joined]);
+  // One span per Gas line, at its place in the notes, whatever is around it.
+  const notes = `Typed first line.\n${lines.crcl}\nTyped last line.`;
+  const at = notes.indexOf(lines.crcl);
+  assert.deepEqual(gasToolLines(notes), [[at, at + lines.crcl.length]]);
+  assert.deepEqual(gasToolLines(`${lines.crcl} more typed`), [], "text typed onto the end of the line");
+});
+
+test("S-213: a suggested tool opened on a case page writes to and links that case", () => {
+  const suggestions = read("features", "case", "CaseSuggestions.tsx");
+  assert.match(suggestions, /<ToolPanel[\s\S]*?caseId=\{c\.id\}/);
+  // The sheet's Link button names the case on screen, not the current one: ToolPanel hands caseId to AddToCase,
+  // which picks through caseForPage.
+  const a = { ...synthetic("case-on-screen"), updatedAt: "2027-01-10T08:00:00Z" };
+  const b = { ...synthetic("case-current"), updatedAt: "2027-01-10T11:00:00Z" };
+  assert.equal(caseForPage([a, b], "2027-01-10", a.id)?.id, a.id);
+  assert.notEqual(caseForPage([a, b], "2027-01-10")?.id, a.id, "without caseId the current case is another one");
 });

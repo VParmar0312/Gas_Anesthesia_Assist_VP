@@ -78,6 +78,7 @@ export function CaseSuggestions({ c }: { c: GasCase }) {
           >
             <ToolPanel
               id={open.id}
+              caseId={c.id}
               prefill={prefillFromParams(open, params)}
               answered={choicesFromParams(open, params)}
             />

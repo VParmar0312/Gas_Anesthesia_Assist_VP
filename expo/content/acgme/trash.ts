@@ -9,11 +9,43 @@ import { isAcgmeCases } from "./quickLog";
  * S-175: `loggedAt` is when the case page's own case was logged, kept so Restore can mark that case logged again
  * (services/logTrash.ts). Absent for a case with no case page, or one deleted before S-175.
  */
-export type Trashed = { case: AcgmeCase; deletedAt: string; loggedAt?: string };
+export type Trashed = { case: AcgmeCase; deletedAt: string; loggedAt?: string; pageMark?: string };
 export const TRASH_DAYS = 30;
 /** S-175: the history lines services/logTrash.ts writes on the case page's case when its log row is deleted or restored. */
 export const DELETED_FROM_LOG = "deleted from the case log";
 export const RESTORED_TO_LOG = "restored to the case log";
+
+/** S-208: a value with its object keys sorted, so two copies of a case compare equal whatever their key order. */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((k) => [k, sorted((value as Record<string, unknown>)[k])]),
+  );
+}
+
+/**
+ * S-208: `pageMark`, a fingerprint of the case page's draft when its log row was deleted (services/logTrash.ts), so
+ * Restore can tell whether the page was edited since; a hash, so Trash keeps no second copy of the page's wording.
+ * Key order and `reconcile` (which the log never keeps) are left out. 53-bit cyrb53 string hash.
+ */
+export function draftMark(draft: AcgmeCase): string {
+  const rest = { ...draft } as AcgmeCase;
+  delete rest.reconcile;
+  const text = JSON.stringify(sorted(rest));
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
 
 /** Duplicate copies after an interrupted write are safe to finish only when identical. */
 function checkCollision(a: AcgmeCase | undefined, b: AcgmeCase) {
@@ -80,7 +112,8 @@ export function isTrash(value: unknown): value is Trashed[] {
         t &&
         typeof t.deletedAt === "string" &&
         !Number.isNaN(Date.parse(t.deletedAt)) &&
-        (t.loggedAt === undefined || typeof t.loggedAt === "string"),
+        (t.loggedAt === undefined || typeof t.loggedAt === "string") &&
+        (t.pageMark === undefined || typeof t.pageMark === "string"),
     ) &&
     isAcgmeCases(value.map((t: Trashed) => t.case))
   );

@@ -8,6 +8,7 @@
  */
 import {
   calculateTool,
+  toolDefinitions,
   withInitialChoices,
   type ToolDefinition,
   type ToolField,
@@ -94,7 +95,8 @@ export function toolNoteLine(
     ...tool.fields
       .filter((f) => (v[f.id] ?? "").trim())
       .map((f) =>
-        withRealUnit(`${f.label} ${v[f.id].trim()}`, fieldUnit(tool, f, values)),
+        // S-211: the unit the field's label shows (shownFieldUnit), so a number is never written without its unit.
+        withRealUnit(`${f.label} ${v[f.id].trim()}`, shownFieldUnit(tool, f, values)),
       ),
   ];
   const parts = [
@@ -105,6 +107,73 @@ export function toolNoteLine(
       : "Source: arithmetic",
   ].filter(Boolean);
   return `${tool.title} (Gas tool): ${parts.join("; ")}`;
+}
+
+/**
+ * S-212: the [start, end) span of each line in `text` that is a toolNoteLine exactly as Gas writes it: one of Gas's own
+ * tools, its choices among that choice's fixed values, its fields plain numbers (numberInput's form) with the unit the
+ * label shows, and the result calculateTool gives for those inputs, byte for byte. Such a line holds only Gas's own
+ * words (titles, labels, choice values, results, source names) and the digits typed, so a word in it the de-identifier
+ * reads as a name is Gas's own text. A line with anything else typed in it (a name in place of a value, a changed
+ * result) is not counted.
+ */
+export function gasToolLines(
+  text: string,
+  tools: readonly ToolDefinition[] = toolDefinitions,
+): [number, number][] {
+  const spans: [number, number][] = [];
+  for (let start = 0; start < text.length; ) {
+    for (const tool of tools) {
+      const prefix = `${tool.title} (Gas tool): `;
+      if (!text.startsWith(prefix, start)) continue;
+      const line = rebuiltToolLine(tool, text, start + prefix.length);
+      if (
+        line &&
+        text.startsWith(line, start) &&
+        (start + line.length === text.length || text[start + line.length] === "\n")
+      ) {
+        spans.push([start, start + line.length]);
+        break;
+      }
+    }
+    const next = text.indexOf("\n", start);
+    if (next < 0) break;
+    start = next + 1;
+  }
+  return spans;
+}
+
+/** The note line Gas would write for the inputs read from `text` at `at`, or null when they give no result. */
+function rebuiltToolLine(tool: ToolDefinition, text: string, at: number): string | null {
+  const values: Record<string, string> = {};
+  const sep = (i: number) => text.startsWith(", ", i) || text.startsWith("; ", i);
+  let p = at;
+  for (const c of tool.choices ?? []) {
+    const head = `${c.label}: `;
+    if (!text.startsWith(head, p)) continue;
+    const value = [...c.values]
+      .sort((a, b) => b.length - a.length)
+      .find((x) => x && text.startsWith(x, p + head.length) && sep(p + head.length + x.length));
+    if (value === undefined) break;
+    values[c.id] = value;
+    p += head.length + value.length + 2;
+  }
+  for (const f of tool.fields) {
+    const head = `${f.label} `;
+    if (!text.startsWith(head, p)) continue;
+    const m = /^\d+(?:\.\d+)?/.exec(text.slice(p + head.length, p + head.length + 40));
+    if (!m) break;
+    const typed = { ...values, [f.id]: m[0] };
+    const item = withRealUnit(`${head}${m[0]}`, shownFieldUnit(tool, f, typed));
+    if (!text.startsWith(item, p) || !sep(p + item.length)) break;
+    values[f.id] = m[0];
+    p += item.length + 2;
+  }
+  try {
+    return toolNoteLine(tool, values, calculateTool(tool, values, true));
+  } catch {
+    return null;
+  }
 }
 
 /** A value longer than this is a sentence (a prophylaxis plan, a dose line): never pinned, shown in full inline. */
@@ -289,7 +358,7 @@ export const heroFits = (value: string, room: number, fontScale = 1): boolean =>
  * returned as it is.
  */
 export function messageWithUnit(
-  tool: Pick<ToolDefinition, "id" | "fields">,
+  tool: Pick<ToolDefinition, "id" | "fields" | "choices">,
   values: Record<string, string>,
   message: string,
 ): string {
@@ -297,7 +366,7 @@ export function messageWithUnit(
     const range = new RegExp(`^${literal(f.label)}: enter -?[\\d.]+–-?[\\d.]+$`);
     const body = message.replace(/\.$/, "");
     if (body !== message && range.test(body))
-      return `${withRealUnit(body, fieldUnit(tool, f, values))}.`;
+      return `${withRealUnit(body, shownFieldUnit(tool, f, values))}.`;
   }
   return message;
 }

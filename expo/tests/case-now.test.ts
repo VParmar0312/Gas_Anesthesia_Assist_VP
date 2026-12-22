@@ -15,6 +15,8 @@ import {
   setCaseNotes,
   toLogThroughToday,
 } from "../content/caseNow";
+import { liveResults, toolNoteLine } from "../content/toolLive";
+import { toolDefinitions } from "../content/tools";
 import {
   addPersonalItem,
   answerAsk,
@@ -153,6 +155,19 @@ test("W-19: case notes are de-identified before they are kept, staff names stay,
   assert.ok(isGasCases([r.case]), "notes survive the store's shape check");
   assert.equal(setCaseNotes(r.case, "   ", [], now).case.notes, undefined);
   assert.equal(isGasCases([{ ...c, notes: 5 }]), false);
+});
+
+test("S-212: a Gas tool line in the notes survives a later edit byte for byte; typed text is still de-identified", () => {
+  const crcl = toolDefinitions.find((t) => t.id === "crcl")!;
+  const v = { sex: "female", age: "71", weight: "58", cr: "1.3" };
+  const line = toolNoteLine(crcl, v, liveResults(crcl, v)!);
+  const c = { ...mk("lap chole", "2026-12-09", "gas-line"), notes: `Synthetic note.\n${line}` };
+  // The notes field saves the whole text on every edit, with only the staff names kept (CaseNotes.tsx).
+  const r = setCaseNotes(c, `${c.notes}\nPt Kestrel Moon DOB 03/04/1961 wants a 7.0 tube.`, [], now);
+  const notes = r.case.notes ?? "";
+  assert.ok(notes.startsWith(`Synthetic note.\n${line}\n`), notes);
+  assert.doesNotMatch(notes, /Kestrel|03\/04\/1961/);
+  assert.ok(r.removed.every((f) => f.start > `Synthetic note.\n${line}`.length), "nothing removed from the Gas line");
 });
 
 test("W-21: drugs the case names, once each, in the order they first appear; none invented", () => {

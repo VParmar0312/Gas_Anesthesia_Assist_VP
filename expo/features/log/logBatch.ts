@@ -1,4 +1,5 @@
 import { suggestedFields, type GasCase } from "../../content/caseWorkspace";
+import { removedFromLog } from "../../content/logFlow";
 import { wrapUpFinishHref, wrapUpOpen } from "./wrapUpModel";
 
 /**
@@ -11,8 +12,11 @@ import { wrapUpFinishHref, wrapUpOpen } from "./wrapUpModel";
  * airway, lines or monitoring as display-only rows first, then the confirmation rows, S-191).
  */
 
-/** Whether the batch may log a case: it holds no value Gas suggested. Asked again under saveToLog's queue (`keep`). */
-export const batchKeep = (c: GasCase): boolean => !suggestedFields(c).length;
+/**
+ * Whether the batch may log a case: it holds no value Gas suggested. Asked again under saveToLog's queue (`keep`).
+ * S-209: never a case removed from the log, so a list drawn before the delete cannot log it again.
+ */
+export const batchKeep = (c: GasCase): boolean => !suggestedFields(c).length && !removedFromLog(c);
 
 /** The group split in two: `log`, the cases the batch logs; `check`, the cases with a suggestion it leaves for a look. */
 export function batchSplit<T extends GasCase>(rows: readonly T[]): { log: T[]; check: T[] } {
