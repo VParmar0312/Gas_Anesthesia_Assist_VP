@@ -22,6 +22,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
+import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
 import { metrics, radius, space, typeScale } from "../constants/theme";
 import {
@@ -138,6 +139,9 @@ export function CaseEditorSheet({
   const reduced = useReducedMotion();
   const router = useRouter();
   const { fontScale, width, height } = useWindowDimensions();
+  // S-337: opened cold from a link, the native sheet is the app's first page and iOS draws it over the whole screen.
+  // Its bar then sat under the clock, where iOS takes the taps, so Cancel did nothing: it starts below the status bar.
+  const [firstPage] = useState(() => nativeSheet && !router.canGoBack());
   const [size, setSize] = useState({ width, height });
   const [expanded, setExpanded] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -368,7 +372,9 @@ export function CaseEditorSheet({
           backgroundColor: theme.surface,
         }}
       >
-        {actions}
+        <FooterTextScale.Provider value={nativeSheet ? FOOTER_TEXT_MAX_SCALE : undefined}>
+          {actions}
+        </FooterTextScale.Provider>
       </View>
     ) : null;
   const measure = (w: number, h: number) =>
@@ -382,7 +388,7 @@ export function CaseEditorSheet({
       <GuardedSheet onLeave={letGo}>
         <SheetExitContext.Provider value={leaveSheet}>
           <SafeAreaView
-            edges={["bottom", "left", "right"]}
+            edges={firstPage ? ["top", "bottom", "left", "right"] : ["bottom", "left", "right"]}
             style={{ flex: 1, backgroundColor: theme.bg }}
             onLayout={({ nativeEvent: { layout } }) => {
               const h = Math.round(layout.height);

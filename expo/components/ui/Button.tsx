@@ -8,6 +8,13 @@ import { BAR_CAP_MARK } from "./Txt";
 /** S-236: how far inside its 44 pt target a bar button's face is drawn on iOS (the bar shows the middle 36 pt). */
 const BAR_FACE_INSET = 3;
 
+/**
+ * S-156: the largest text scale of the buttons in a native sheet's pinned footer. At the largest text two full-size
+ * buttons above the keyboard left half a line of the note being typed; at twice the size each stays one large line.
+ */
+export const FooterTextScale = React.createContext<number | undefined>(undefined);
+export const FOOTER_TEXT_MAX_SCALE = 2;
+
 export function Button({
   title,
   onPress,
@@ -25,7 +32,7 @@ export function Button({
   plain = false,
   focal = false,
   wrap = false,
-  textMaxScale,
+  textMaxScale: ownMaxScale,
 }: {
   title: string;
   onPress: () => void;
@@ -79,6 +86,8 @@ export function Button({
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
+  const footerMaxScale = useContext(FooterTextScale);
+  const textMaxScale = ownMaxScale ?? footerMaxScale;
   // U4.2 fix (S-108): under FilledButtons false (the OR tab's case) a would-be filled primary draws as subtle; plain and
   // danger buttons keep their own look. Every nested component of the case (board questions, inline edits, folds) is
   // covered by the one provider, so none can bring a filled teal button back onto the OR tab.

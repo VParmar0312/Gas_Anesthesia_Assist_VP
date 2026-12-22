@@ -28,7 +28,7 @@ the choices and the default.
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
 | 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
 | 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 4 | **Six larger changes to approve** (GAS2-S4-6 to GAS2-S4-9, GAS2-S5-1 and GAS2-S5-2 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
+| 4 | **Eight larger changes to approve** (GAS2-S4-6 to GAS2-S4-9, GAS2-S5-1, S5-2, S5-4 and S5-5 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
 | 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
 | 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
@@ -134,6 +134,14 @@ mg/kg IV; deep block (count 0–1, post-tetanic count ≥ 1): 4 mg/kg IV; immedi
 on its own row, use on the left and amount on the right, cut only at the semicolons already in the text, so no word or
 number changes. Choices: (a) add it to session 9; (b) only for drugs with three or more uses; (c) keep the sentence. If
 nothing is decided: (c), with every amount of a list in bold (S-332, done).
+
+**GAS2-S5-5: the first dose is easier to find on a crisis page (larger change, proposed for session 6, size S).** Where: the
+crisis protocol pages. Seen on the iPhone 17 Pro simulator, 21 December 2026: on malignant hyperthermia the first screen
+holds no dose, and in step 3 "2.5 mg/kg" is plain text, though a dose is bold everywhere else in Gas. Proposal, no word or
+number changed: (1) doses in the steps are drawn as on drug pages; (2) under the title, one tap ("Step 3: dantrolene") goes
+to the step that holds the first drug, on pages where that step is not on the first screen. The step order, the notices
+and the confirm-weight step stay. Choices: (a) both; (b) only the bold doses; (c) leave the pages as they are. If nothing
+is decided: (c), because these pages were pinned on purpose (U4.5). Recommended: (a).
 
 ## UltraCode session 2 • 18 December 2026 UTC
 

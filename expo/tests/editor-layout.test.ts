@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileText } from "./helpers/source";
 import { blockSheetDismiss, editorLayout } from "../content/editorLayout";
 import {
   draftToHold,
@@ -390,4 +391,21 @@ test("S-248: the drawn sheet paints the strip under the home bar in its own colo
     /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: 0, right: 0, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: pinActions && footer \? theme\.surface : theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
     "behind the sheet, as tall as the inset, as wide as the sheet, in the footer's colour or the sheet's ground",
   );
+});
+
+test("S-156: the native sheet's footer buttons stop growing at twice the size, so the note being typed stays in view", () => {
+  const sheet = fileText("features/CaseEditorSheet.tsx").replace(/\s+/g, " ");
+  assert.match(
+    sheet,
+    /<FooterTextScale\.Provider value=\{nativeSheet \? FOOTER_TEXT_MAX_SCALE : undefined\}> \{actions\} <\/FooterTextScale\.Provider>/,
+  );
+  const button = fileText("components/ui/Button.tsx").replace(/\s+/g, " ");
+  assert.match(button, /const textMaxScale = ownMaxScale \?\? footerMaxScale;/);
+  assert.match(button, /FOOTER_TEXT_MAX_SCALE = 2;/);
+});
+
+test("S-337: opened cold from a link, the native sheet keeps its bar below the status bar", () => {
+  const sheet = fileText("features/CaseEditorSheet.tsx").replace(/\s+/g, " ");
+  assert.match(sheet, /const \[firstPage\] = useState\(\(\) => nativeSheet && !router\.canGoBack\(\)\);/);
+  assert.match(sheet, /edges=\{firstPage \? \["top", "bottom", "left", "right"\] : \["bottom", "left", "right"\]\}/);
 });
