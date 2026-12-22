@@ -28,7 +28,12 @@ import {
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
 import { caseSetupIndex } from "../caseSetupIndex";
-import { MAX_AGE_YEARS } from "./parseCaseText";
+import {
+  live,
+  MAC_TECHNIQUE,
+  MAX_AGE_YEARS,
+  type ParsedCase,
+} from "./parseCaseText";
 import {
   CAPS,
   INITIAL,
@@ -337,6 +342,17 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
   ],
 ];
 
+/** S-379: other operations the words above also name ("thyroid lobectomy", "AV graft thrombectomy", "Ahmed valve"). */
+const OTHER_OPERATION: Partial<Record<ProcedureCategory, RegExp>> = {
+  "Cardiac with CPB": /\b(?:ahmed|baerveldt|glaucoma|urethral|ureteral|venous) valve\b/i,
+  "Intracerebral, endovascular":
+    /^(?!.*\b(?:stroke|cerebral|intracranial|mca|dural|avm|aneurysm|neuro|brain)\b).*\b(?:dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi)\b/i,
+  "Intrathoracic, non-cardiac":
+    /\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b/i,
+};
+const boardCategory = (text: string) =>
+  categoryHints.find(([re, category]) => re.test(text) && !OTHER_OPERATION[category]?.test(text))?.[1];
+
 /**
  * W-03c: a block named with "catheter" after it ("adductor canal catheter", "ISB catheter") is a continuous block. The
  * same block word does not also count as a single shot; another block on the line still does.
@@ -354,6 +370,10 @@ const SPINAL_TECHNIQUE =
 const POPLITEAL_BLOCK =
   "(?<!fem(?:oral)?[- ])popliteal(?![- ](?:artery|aneurysm|bypass|entrapment))";
 
+/** S-379: "block" alone is a nerve block; not a heart's, or one that names another technique or a day's list. */
+const NERVE_BLOCK =
+  "(?<!\\b(?:heart|av|branch|bite|bier|beta|spinal|epidural|caudal|subarachnoid|celiac|celiac plexus|stellate|ganglion|sympathetic|or)[- ])block(?! time)";
+
 /** B11: ACB is an adductor canal block (content/regional.ts); "ACB x3" counts grafts, an aortocoronary bypass. */
 export const ACB = /\bacb\b(?!\s*x\s*\d)/gi;
 
@@ -369,14 +389,132 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
   [
     new RegExp(
-      `\\b(block|isb|${ACB.source}|interscalene|supraclavicular|adductor|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
+      `\\b(${NERVE_BLOCK}|isb|${ACB.source}|interscalene|supraclavicular|adductor(?!s?[- ](?:release|tenotomy|transfer|tendon|longus|magnus|psoas))|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
       "i",
     ),
     "Peripheral nerve block, single shot",
   ],
-  [/\b(mac|sedation)\b/i, "MAC / sedation"],
-  [/\b(ga|geta|general|ett|lma)\b/i, "General"],
+  [new RegExp(`\\b(${MAC_TECHNIQUE}|sedation)\\b`, "i"), "MAC / sedation"],
+  [/\b(ga|geta|general(?! surg)|ett|lma)\b/i, "General"],
 ];
+
+/** S-379: a category word is not this case's when the line speaks of the past, of care after a delivery, of a
+ * transcatheter valve or of an AAA repair with no approach (parseCaseText.ts leaves those out too). */
+const NOT_THIS_CATEGORY =
+  /\b(?:hx|history|prior|previous(?:ly)?|status post|post|after|following|postpartum|pph|retained|tubal|tavr|tavi|transcatheter|percutaneous|aaa)\b|\b[sh]\/[po]\b/i;
+
+/** S-379: what may stand before the case's own operation: a room, a time, an attending, the patient, an anesthetic, a
+ * line, or a word for how or why it is done. Any other word before it is another operation or the patient's past. */
+const BEFORE_OPERATION =
+  /\[[^\]]*\]|\b(?:(?:or|rm|room|cat(?:egory)?|bed)\s*#?\d+|dr\.?\s+[\w'’-]+|asa\s*(?:class\s*)?\w+|\d+\s*-?\s*(?:yo|y\/o|yrs?|years?(?: old)?|y|mos?|wks?|weeks?|w)?\s*[mf]?|g\d+(?:\s*p\d+)?|male|female|man|woman|[mf]|(?:first|second|1st|2nd) case|case|to follow|tf|add[- ]?on|stat|urgent|emergent|emergency|crash|elective|scheduled|unscheduled|planned|primary|repeat|redo|re-?do|awake|asleep|robotic|robot|minimally invasive|mis|open|lap(?:aroscopic)?|thoracoscopic|vats|transhiatal|ivor lewis|mckeown|cervical|stereotactic|endoscopic|pterional|retrosigmoid|suboccipital|decompressive|frontal|temporal|parietal|occipital|posterior fossa|left|right|bilat(?:eral)?|[lrb]|bronch(?:oscopy)?|ebus|low transverse|classical|twins?|breech|term|preterm|iup|severe|preeclampsia|failed (?:tolac|induction|iol)|failure to progress|ftp|arrest of (?:descent|dilation)|nrfht|acute|chronic|sdh|subdural|tumou?r|ga|geta|gett|general|ett|dlt|lma|mac|sedation|spinal|epidural|cse|rsi|a-?lines?|art(?:erial)? lines?|cvl|central lines?|pac|tee|and|with|for|the|a|w\/)\b/gi;
+/** What makes the word one from the past, or part of another operation's name ("crani pt", "Bentall 2019", "c/s wound"). */
+const NOT_THE_OPERATION =
+  /^\s*[-,(]?\s*(?:x\s*\d|(?:in\s+)?(?:\d{1,2}\/)?(?:19|20)\d\d\b|\d+\s*(?:yrs?|years?|mos?|months?|wks?|weeks?|days?|d)\s+ago\b|(?:last|yesterday|patient|pt|pts|wound|scar|site|incision|infection|plate|flap|hematoma|dehiscence|niche|defect|complication|leak|stricture)\b)/i;
+const ownOperation = (text: string, start: number, end: number) =>
+  !/[a-z]/i.test(text.slice(0, start).replace(BEFORE_OPERATION, " ")) && !NOT_THE_OPERATION.test(text.slice(end));
+
+/**
+ * S-379: in one typed line "block" alone is a nerve block only beside the place it numbs, straight after an anesthetic,
+ * or after a plus sign. Elsewhere it is a heart's, a muscle relaxant's, a spinal's own level or a time slot.
+ */
+const TYPED_BLOCK = [
+  String.raw`\b(?:nerve|regional|single[- ]shot|supraclav|infraclav|interscalene|axillary|adductor|femoral|fem|popliteal|pop|sciatic|saphenous|ankle|wrist|brachial plexus|plexus|preop|pre-op)[- ]blocks?\b`,
+  String.raw`\b(?:ga|geta|gett|general|ett|lma|mac|sedation)\s*(?:\+|&|\/|,|and\b|with\b|w\/)?\s*blocks?\b`,
+  String.raw`\b(?:spinal|epidural|cse)\s*(?:\+|&|\/|and\b)\s*blocks?\b`,
+  String.raw`(?<!\/)\+\s*blocks?\b`,
+].join("|");
+/** Not a block given: a level ("block to T4"), a list ("block room", "block 4"), or one still open or called off. */
+const NOT_A_BLOCK = String.raw`(?!\s*(?:(?:up )?to\b|at\b|level\b|height\b|room\b|time\b|list\b|#?\d+\b(?!\s*-?\s*(?:yo|y\/o|yrs?|y|mos?|[mf])\b)))`;
+const HEDGE_BEFORE = /(?:\+\s*\/\s*-|±|\?|\b(?:maybe|perhaps|vs\.?|versus|declined|declines|refused|refuses|wants|cancel(?:l?ed)?|held))\s*$/i;
+const CALLED_OFF = /^\s*(?:was |is |has been )?(?:\?|cancel\w*|declined|refused|aborted|abandoned|held\b|not\b|fail\w*|hx\b)/i;
+
+/**
+ * S-379: the board's short forms that mean one thing on any line. Its looser words ("valve", "LVAD", "EVD",
+ * "embolization", "popliteal", "supraclavicular", "femoral nerve") also name what the patient has or where the surgeon
+ * cuts, so they count only beside the word that makes them this case's operation or block.
+ */
+const SURE_TECHNIQUES: [RegExp, AnesthesiaType][] = [
+  [/\b(?:c\.s\.e|combined spinal)(?![a-z])/i, "Combined spinal-epidural"],
+  [
+    /\b(?:catheter|continuous) (?:block|nerve (?:block|cath(?:eter)?))s?\b/i,
+    "Peripheral nerve block, continuous",
+  ],
+  [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
+  [
+    new RegExp(
+      `(?:\\bisb\\b|${ACB.source}|(?:${TYPED_BLOCK})${NOT_A_BLOCK})`,
+      "i",
+    ),
+    "Peripheral nerve block, single shot",
+  ],
+];
+const SURE_CATEGORIES: [RegExp, ProcedureCategory][] = [
+  [
+    /\b(?:high[- ]risk|placenta (?:previa|accreta)|preeclampsia).*\b(?:csxn|c\/s)\b/i,
+    "High-risk cesarean section",
+  ],
+  [/\b(?:csxn|c\/s|lstcs)\b/i, "Cesarean section"],
+  [
+    /\b(?:bentall|coronary (?:artery )?bypass|aortic root (?:replacement|repair)|(?:tricuspid|heart|cardiac) valve (?:replacement|repair)|lvad (?:placement|implant\w*|insertion))\b/i,
+    "Cardiac with CPB",
+  ],
+  [
+    /\b(?:neuro ?ir|(?:stroke|cerebral|intracranial|brain|mca|mma|middle meningeal(?: artery)?)(?: avm| aneurysm)? (?:thrombectomy|embolization))\b/i,
+    "Intracerebral, endovascular",
+  ],
+  [
+    /\b(?:crani|burr hole|evd (?:placement|insertion))\b/i,
+    "Intracerebral, open nonvascular",
+  ],
+  [
+    /\b(?:esophagectomy|mediastinoscopy|(?:r[uml]l|l[ul]l|upper|middle|lower) lobectomy)\b/i,
+    "Intrathoracic, non-cardiac",
+  ],
+];
+/** A block that did not work is not this case's technique. */
+const FAILED_BLOCK =
+  /\bfailed (?:(?!then\b|and\b|so\b|now\b)[\w/-]+ ){0,2}(?:blocks?|isb)\b|\b(?:blocks?|isb)(?: catheter)? (?:has |had |was )?(?:failed|unsuccessful|(?:did not|didn['’]?t|not) work\w*)\b/gi;
+
+/**
+ * S-379: what the board's short forms add to one typed case ("ISB", "csxn", "crani"), so "Start the case" and "Just
+ * log it" save the same technique and category. A word the line rules out ("no block") or leaves open adds nothing.
+ */
+export function addBoardWords(
+  p: Pick<ParsedCase, "clean" | "fields" | "evidence" | "missing">,
+): void {
+  const have = p.fields.anesthesia ?? [];
+  const text = p.clean.replace(FAILED_BLOCK, (m) => " ".repeat(m.length));
+  const found: [AnesthesiaType, string][] = [];
+  for (const [re, type] of SURE_TECHNIQUES) {
+    // A catheter is not also a single shot.
+    const kind = type.split(",")[0];
+    if ([...have, ...found.map(([t]) => t)].some((t) => t.startsWith(kind))) continue;
+    const hit = live(re, text);
+    if (!hit) continue;
+    const end = hit.index + hit[0].length;
+    if (HEDGE_BEFORE.test(text.slice(0, hit.index)) || CALLED_OFF.test(text.slice(end))) continue;
+    found.push([type, hit[0]]);
+  }
+  if (found.length) {
+    // One spinal-epidural is one technique.
+    const cse = found.some(([t]) => t.startsWith("Combined"));
+    p.fields.anesthesia = [...have, ...found.map(([t]) => t)].filter(
+      (t) => !(cse && /^(?:Spinal|Epidural)$/.test(t)),
+    );
+    p.evidence.anesthesia = [p.evidence.anesthesia, ...found.map(([, w]) => w)]
+      .filter(Boolean)
+      .join(", ");
+    p.missing = p.missing.filter((m) => m !== "Anesthesia type");
+  }
+  if (p.fields.category || NOT_THIS_CATEGORY.test(p.clean)) return;
+  for (const [re, category] of SURE_CATEGORIES) {
+    const hit = live(re, p.clean);
+    if (!hit || !ownOperation(p.clean, hit.index, hit.index + hit[0].length)) continue;
+    p.fields.category = category;
+    p.evidence.category = hit[0];
+    return;
+  }
+}
 
 /** B08: whole phrases the name rule keeps: "dental rehab" and each setup alias written without a capital ("wisdom teeth").
  * An alias with a capital may hold a surname ("Ross procedure"), so it is left out. */
@@ -711,7 +849,7 @@ export function parseBoardLine(
       words = words.replace(a.text, " ").replace(/\s{2,}/g, " ");
     return { label: words.trim(), attending, anesthesia: [], findings };
   }
-  const category = categoryHints.find(([re]) => re.test(label))?.[1];
+  const category = boardCategory(label);
   const anesthesia = [
     ...new Set(
       anesthesiaHints
@@ -738,9 +876,65 @@ export function parseBoardLine(
   };
 }
 
-/** Board header lines ("OR 5", "Room 3:", "Time Procedure Surgeon") carry no case. */
-const header =
-  /^\s*((OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\s*:?|time\b.*\b(procedure|case)\b.*)\s*$/i;
+/** S-378: the words of a board's column headings, and of the line that names its day or room. */
+const HEADING_WORDS = new Set(
+  (
+    "room rooms or rm suite loc location bay bed floor unit site campus facility theater theatre " +
+    "time times start starts started end ends finish stop in out arrival arrive begin sched scheduled schedule est " +
+    "estimated actual duration dur length len min mins minutes hr hrs hours wheels turnover date day dos " +
+    "procedure procedures proc procs operation operations surgery surgeries case cases description desc details " +
+    "patient patients pt pts name last first middle initials mrn fin csn acct account number no num id dob birth of " +
+    "age ages sex gender m f yr yrs years ht wt height weight bmi " +
+    "asa class score status stat anes anesth anesthesia anaesthesia anesthetic anesthesiologist anesthesiologists " +
+    "attending attendings att staff resident residents crna crnas crnp aa provider providers team assigned " +
+    "assignment assignments surgeon surgeons surg primary assistant service svc specialty dept department " +
+    "type types technique tech position pos side laterality lat dx diagnosis preop postop pre post op " +
+    "allergies allergy notes note comments comment remarks info equipment equip needs special requests " +
+    "dispo disposition destination inpatient outpatient inpt outpt ip add on add-on add-ons addon addons emergent " +
+    "level priority order seq sequence slot code cpt codes interpreter language isolation precautions consent " +
+    "npo labs h p pacu blood plan planned and for with by per anticipated panel daily my"
+  ).split(" "),
+);
+/** S-378: columns that are also a case's own words ("Block room", "Emergent airway case"): headings only beside two of
+ * the plain columns, and not as the answer after a label ("Procedure: block"). */
+const CASE_COLUMN = /^(?:airway|access|lines?|monitors|blocks?|iv|icu|implants?)$/;
+const PLAIN_COLUMN =
+  /^(?:time|start|procedures?|proc|surgeons?|attendings?|residents?|crna|age|sex|asa|mrn|dob|name|dx|diagnosis|comments?|notes?)$/;
+const LABELLED = /:\s*(?:airway|access|lines?|monitors|blocks?|iv|icu|implants?)\b/i;
+const DAY_WORDS =
+  /^(?:mon|tue|tues|wed|weds|thu|thur|thurs|fri|sat|sun|(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|tonight|am|pm|board|list|main|s)$/;
+
+/**
+ * S-378: a line that carries no case: a board's column headings ("Room Time Procedure Age Sex ASA Anes"), its room or
+ * its day ("OR 5", "Tomorrow OR 5:"). Every word on it must be a heading word; one other word in five may stand there,
+ * or any on a row that opens with "Time", when none is a procedure or clinical word. A time, an age or any other number
+ * makes it a line to read.
+ */
+export function isHeading(line: string): boolean {
+  const text = line
+    .replace(/\[[A-Z>0-9]+\]/g, " ")
+    // A month counts only with its day: "APR" alone is an operation.
+    .replace(
+      /\b\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?\b|\b20\d\d-\d\d-\d\d\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s*20\d\d\b)?/gi,
+      " today ",
+    )
+    .replace(ROOM, " room ")
+    // "ProcedureDescription" is two words.
+    .replace(/([a-z])([A-Z])/g, "$1 $2");
+  if (/\d/.test(text)) return false;
+  const words = text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [];
+  const columns =
+    !LABELLED.test(text) && words.filter((w) => PLAIN_COLUMN.test(w)).length > 1;
+  const other = words.filter(
+    (w) => !HEADING_WORDS.has(w) && !DAY_WORDS.test(w) && !(columns && CASE_COLUMN.test(w)),
+  );
+  if (!other.length) return words.length > 0;
+  return (
+    (other.length * 5 <= words.length || /^time\b.*\b(?:procedure|case)\b/i.test(text.trim())) &&
+    !other.some((w) => isClinical(w) || isProcedureWord(w)) &&
+    !namedCase(line)
+  );
+}
 
 /** B01: a line that names a time, a room or an age but left no procedure to read. Never holds the line's own words. */
 export type UnreadLine = { line: number; time?: string };
@@ -754,13 +948,16 @@ export function readBoard(
   // S-338: a name alone on one line of several is no case ("Example" under "62M lap chole").
   const inNote = /\S.*\n\s*\S/.test(text);
   for (const [i, l] of text.split(/\r?\n/).entries()) {
-    if (!l.trim() || header.test(l)) continue;
+    if (!l.trim()) continue;
+    const heading = isHeading(l);
+    if (heading && !l.includes("[NAME]")) continue;
     const row = parseBoardLine(l, attendings, inNote);
-    if (row) {
+    if (row && !heading) {
       lines.push(row);
       continue;
     }
-    if (![TIME, ROOM, /\[AGE>89\]/].some((re) => l.search(re) >= 0) && !boardAge(l))
+    // "Surgeon: [NAME]" is no case, but it held more than a heading, so it is named below.
+    if (!row && ![TIME, ROOM, /\[AGE>89\]/].some((re) => l.search(re) >= 0) && !boardAge(l))
       continue;
     // Only a time that opens the line is shown back: later digits could be part of an identifier.
     const rest = l.replace(ROOM, " ").trim();

@@ -7,8 +7,8 @@ import type { ProcedureCase } from "./acgme/caseModel";
 export function boardAsa(label = "") {
   if (label.length >= 120) return; // Board labels may have been truncated.
   const match =
-    /(?:^|[\s,;])asa\s+(?:class\s+)?([1-6])(e?)$/i.exec(label.trim()) ??
-    /(?:^|[\s,;])asa\s+(?:class\s+)?([1-6])(e)(?=[\s,;])(?!.*(?:\basa\b|\b(?:vs|or)\b|[?]))/i.exec(
+    /(?:^|[\s,;])asa\s*(?:class\s*)?([1-6])(e?)$/i.exec(label.trim()) ??
+    /(?:^|[\s,;])asa\s*(?:class\s*)?([1-6])(e)(?=[\s,;])(?!.*(?:\basa\b|\b(?:vs|or)\b|[?]))/i.exec(
       label.trim(),
     );
   if (!match || !/[a-z]/i.test(label.slice(0, match.index))) return;

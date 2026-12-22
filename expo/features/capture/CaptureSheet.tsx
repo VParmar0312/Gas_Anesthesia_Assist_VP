@@ -49,6 +49,7 @@ import {
   startFromPlan,
   startFromTemplate,
   startFromText,
+  withTyped,
 } from "../../content/caseWorkspace";
 import { checklistFor } from "../../content/caseChecklists";
 import { firstDetailBuildText } from "../../content/firstDetail";
@@ -80,7 +81,7 @@ import {
 } from "./readCapture";
 import { canSend, withdraw } from "../../content/aiConsent";
 import { plannedForLog } from "../../content/acgme/planToCase";
-import { planFromLines, unreadLine } from "../../content/acgme/board";
+import { isHeading, planFromLines, unreadLine } from "../../content/acgme/board";
 import { storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
@@ -435,7 +436,11 @@ function CapturePage() {
       await start(() => keep(items[0], items.slice(1)));
       return;
     }
-    if (!/[a-z]/i.test(parsed.clean.replace(/\[[^\]]+\]/g, "")))
+    // S-378: the column names of a list, or its day or room, alone are no case either.
+    if (
+      !/[a-z]/i.test(parsed.clean.replace(/\[[^\]]+\]/g, "")) ||
+      (!into && !parsed.clean.includes("[") && parsed.clean.split("\n").every((line) => !line.trim() || isHeading(line)))
+    )
       throw Error("Add a procedure or another case detail.");
     await start(async () => {
       if (into) {
@@ -473,13 +478,9 @@ function CapturePage() {
       if (r.kind === "detail" && !logNow && r.rows.length && !r.several) {
         const detail = fromText(parsed.clean, id);
         if (detail) {
-          const c = detail.case;
+          const c = withTyped(detail.case, parsed.fields);
           c.draft.caseId = uniqueCaseId(taken());
           if (attending) c.draft.attending = attending;
-          if (parsed.fields.ageBand) {
-            c.draft.ageBand = parsed.fields.ageBand;
-            c.asks = c.asks?.filter((a) => a.field !== "ageBand");
-          }
           c.status = deriveStatus(c);
           await keep(c);
           const send = firstDetailBuildText(parsed.clean, staff);

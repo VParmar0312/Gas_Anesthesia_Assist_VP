@@ -14,8 +14,9 @@ import {
 } from "./acgme/caseModel";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { isSample } from "./sample";
-import { parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
+import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import {
+  IMPERATIVE,
   SECTION_ORDER,
   type TodoKind,
   type TodoSection,
@@ -24,6 +25,7 @@ import {
 import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
+import type { ParsedFields } from "./acgme/parseCaseText";
 import { ParsedPlan } from "./acgme/parsePlan";
 import {
   buildRecord,
@@ -489,6 +491,20 @@ export function startFromText(
   };
 }
 
+/**
+ * S-379: the facts read from the typed words, on a case started from them, so "Start the case" saves what "Just log it"
+ * saves. The technique and category come from the same reading only: a word the text rules out is on neither.
+ */
+export function withTyped(c: GasCase, fields: ParsedFields): GasCase {
+  if (c.draft.kind !== "procedure") return c;
+  const { category: _, ...draft } = c.draft;
+  return {
+    ...c,
+    draft: { ...draft, anesthesia: [], ...fields },
+    asks: c.asks?.filter((a) => !(a.field in fields)),
+  };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // W-03 (more inputs), W-04 (enrich with "what this added" and undo), W-05 (plan, attending and personal items).
 
@@ -546,6 +562,14 @@ export function planItems(clean: string): string[] {
   return out;
 }
 
+/** S-384: a line that states the case ("Whipple 66M asa 3 GETA, a-line"): the operation with the patient's age or ASA
+ * class, or the age opening the note. It stays on the case as typed, but it is nothing to tick or to do next. */
+function statesCase(text: string, at: number): boolean {
+  if (IMPERATIVE.test(text)) return false;
+  const aged = !!boardAge(text) || text.includes("[AGE>89]");
+  return (at === 0 && aged) || ((aged || /\basa\s*(?:[1-6]|[iv]+)\b/i.test(text)) && !!namedCase(text));
+}
+
 /** W-05: a de-identified plan's items on the case, under one source so the input can be undone (W-04). */
 export function addPlanText(
   c: GasCase,
@@ -556,11 +580,12 @@ export function addPlanText(
   const source = `plan-${c.history.length}`;
   const r = addItems(
     c,
-    planItems(clean).map((text) => ({
+    planItems(clean).map((text, at) => ({
       text,
       from: "plan" as const,
       phase: "Your plan",
       source,
+      ...(statesCase(text, at) ? { kind: "know" as const } : {}),
     })),
   );
   const planText = c.planText

@@ -79,7 +79,8 @@ export function guessService(name: string): Service {
   if (/\b(ob|l&d|labou?r|obstetric|ob anes|women)/.test(n)) return "Obstetric";
   if (/\b(cardiac|ct anes|cardiothoracic|heart|cvor)/.test(n)) return "Cardiac";
   if (/\b(peds|pediatric|paediatric|children)/.test(n)) return "Pediatric";
-  if (/\b(regional|aps|acute pain|block)/.test(n))
+  // S-398: programs number their four-week blocks ("Neuro block 4"), so "block" alone is no nerve block.
+  if (/\b(regional|aps|acute pain|nerve[- ]blocks?\b|blocks? (team|service|room)\b)/.test(n))
     return "Regional / acute pain";
   if (/\b(neuro)/.test(n)) return "Neuro";
   if (/\b(thoracic|vascular)/.test(n)) return "Thoracic / vascular";

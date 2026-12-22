@@ -2,9 +2,11 @@
  * The choice to keep a staff name sets a field, never a global exception to redaction. */
 import {
   ACB,
+  addBoardWords,
   boardAge,
   boardPatientNames,
   clearAge,
+  isHeading,
   mixesPatients,
   namesAfterAge,
   namedCase,
@@ -136,6 +138,10 @@ const partCase = (text: string) =>
         : all,
   );
 
+/** S-383: "1st case lap chole, 2nd case EGD" numbers its cases, so it holds more than one. */
+const numberedCases =
+  /\b(?:1st|first)\s+case\b.*\b(?:2nd|second)\s+case\b|\bcase\s*#?1\b.*\bcase\s*#?2\b/is;
+
 /** B03: one typed line that holds two patients ("…; TURP 71M", "…, then TURP 71M"), cut only where every part names
  * its own case and one age, so no fact can land on the other patient. Otherwise the line stays whole. */
 function splitPatients(line: string): string[] {
@@ -188,7 +194,7 @@ export function readCapture(
     rows.push({ ...row, findings: [] });
   }
   // B03: more than one patient in the text: two ages, two ASA classes, or lines that name different cases.
-  const written = parts.filter((p) => p.line.trim());
+  const written = parts.filter((p) => p.line.trim() && !isHeading(p.line));
   const named = written.map((p) => namedCase(p.line));
   // The typed text has to agree: there "Temp 99 F" is a temperature, which the tag [AGE>89] has lost.
   const mixed = mixesPatients(clean) && mixesPatients(raw);
@@ -199,7 +205,9 @@ export function readCapture(
     (p, i) => own[i] || parseBoardLine(p.line, staff)?.anesthesia.length,
   ).length;
   const several =
-    mixed || (new Set(named.filter(Boolean)).size > 1 && facts !== 1);
+    mixed ||
+    numberedCases.test(clean) ||
+    (new Set(named.filter(Boolean)).size > 1 && facts !== 1);
   // The board reading is offered only where every line is one patient's own case.
   const separate =
     several &&
@@ -248,6 +256,9 @@ export function readCapture(
     parsed.planEvidence = { attending: parsed.planEvidence.attending };
     parsed.missing = ["Anesthesia type", "Patient age band", "ASA class"];
   }
+  // S-379: the few words of one case, read by both readers, whichever button saves them.
+  else if (!options.dictation && (raw.length < 40 || kind === "detail"))
+    addBoardWords(parsed);
   if (kind === "detail" && rows[0] && parsed.fields.ageBand)
     rows[0].ageBand = parsed.fields.ageBand;
   return {

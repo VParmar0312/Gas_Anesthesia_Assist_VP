@@ -9,6 +9,7 @@ import {
   AsyncButton,
   Button,
   Card,
+  Check,
   Field,
   Notice,
   Txt,
@@ -42,14 +43,16 @@ export default function CaseImport() {
   const [pasted, setPasted] = useState("");
   const [read, setRead] = useState<CaseList | null>(null);
   const [note, setNote] = useState("");
+  const [anyway, setAnyway] = useState<ImportRow[]>([]);
   const readList = (text: string) => {
     setRead(
       readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId)),
     );
     setPasted("");
     setNote("");
+    setAnyway([]);
   };
-  const adding = read ? read.rows.filter((r) => !r.skip) : [];
+  const adding = read ? read.rows.filter((r) => !r.skip || anyway.includes(r)) : [];
   // S-299: a case already here, by its Gas ID, is counted apart from the rows skipped for another reason.
   const inLog = read ? read.rows.filter((r) => r.skip === "in log").length : 0;
   const inTrash = read ? read.rows.filter((r) => r.skip === "in trash").length : 0;
@@ -145,11 +148,10 @@ export default function CaseImport() {
                   <Txt muted size={13}>Give it a date in the list, or log the case yourself.</Txt>
                 </Card>
               );
+            const title = c.procedure ?? (fromGas ? cardTitle(c) : "No procedure");
             return (
-              <Card key={i} tone={r.skip ? undefined : "green"}>
-                <Txt
-                  bold
-                >{`${r.skip ? SKIPPED[r.skip] : ""}${c.procedure ?? (fromGas ? cardTitle(c) : "No procedure")}`}</Txt>
+              <Card key={i} tone={adding.includes(r) ? "green" : undefined}>
+                <Txt bold>{`${r.skip && !anyway.includes(r) ? SKIPPED[r.skip] : ""}${title}`}</Txt>
                 <Txt muted size={13}>
                   {[
                     c.date || "no date",
@@ -166,6 +168,27 @@ export default function CaseImport() {
                     .filter(Boolean)
                     .join(" · ")}
                 </Txt>
+                {/* S-390: a row that looks like another case may still be another patient. */}
+                {r.skip === "duplicate" ? (
+                  <>
+                    <Txt muted size={13}>
+                      {r.sameAs
+                        ? fromGas
+                          ? `Same case ID as line ${r.sameAs}.`
+                          : `Same as line ${r.sameAs} in the columns Gas reads.`
+                        : "Looks like a case already in your log."}
+                    </Txt>
+                    <Check
+                      flat
+                      label="Another patient: add it"
+                      spoken={`Another patient: add it. Line ${r.line}, ${title}`}
+                      checked={anyway.includes(r)}
+                      onPress={() =>
+                        setAnyway((xs) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]))
+                      }
+                    />
+                  </>
+                ) : null}
               </Card>
             );
           })}

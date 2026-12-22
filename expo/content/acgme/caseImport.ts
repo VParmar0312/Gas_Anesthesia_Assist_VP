@@ -233,9 +233,11 @@ export type ImportRow = {
   /**
    * Why the row will not be added, if it will not. S-299: "in log" is a case whose Gas ID is already in the log, "in
    * trash" one the resident deleted, which Restore puts back; "not read" is a row whose cells do not line up with the
-   * header (trustedRows): its draft holds none of them.
+   * header (trustedRows): its draft holds none of them. S-390: "duplicate" matches one case already in the log or,
+   * with `sameAs`, says what the earlier row on that line says; the resident can add either one anyway.
    */
   skip?: "in log" | "in trash" | "duplicate" | "no date" | "not read";
+  sameAs?: number;
   /** The line of the text the row starts on, from 1. */
   line: number;
 };
@@ -261,11 +263,63 @@ function anesthesiaFrom(text: string): AnesthesiaType[] {
     : (parseBoardLine(`x ${text}`, [])?.anesthesia ?? []);
 }
 
-/** Same date, kind, age band, category and techniques: the same case (D-34: duplicates skipped). */
+/** Same date, kind, age band, category and techniques: maybe the same case (D-34: duplicates skipped). */
 const shape = (c: AcgmeCase) =>
   c.kind === "pain"
     ? `${c.date}|pain|${c.pain}|${c.ageBand}`
     : `${c.date}|${c.ageBand}|${c.category ?? ""}|${[...c.anesthesia].sort().join("+")}|${c.procedure ?? ""}`.toLowerCase();
+
+/** One person, however the list and the log spell them: "Dr. A. Okafor", "Okafor, Ada MD" and "Okafor". */
+function sameStaff(a: string, b: string): boolean {
+  const [short, long] = [a, b]
+    .map((s) => (s.toLowerCase().match(/[\p{L}\d'’-]+/gu) ?? []).filter((w) => !/^(?:dr|md|do|phd|attending)$/.test(w)))
+    .sort((x, y) => x.length - y.length);
+  const isWord = (w: string, v: string) =>
+    w === v || (Math.min(w.length, v.length) === 1 && w[0] === v[0]);
+  return short.every((w) => long.some((v) => isWord(w, v)));
+}
+
+/** S-390: what a row wrote. A cell left empty is unknown, so it never tells two patients apart. */
+type Given = { draft: AcgmeCase; asa: boolean; attending: string; repeats?: boolean };
+
+/** The row can be this logged case: the same shape, and no ASA class or attending that says it is another patient. */
+function canBe({ draft, asa, attending }: Given, logged: AcgmeCase): boolean {
+  if (shape(draft) !== shape(logged)) return false;
+  if (asa && draft.kind === "procedure" && logged.kind === "procedure" && (draft.asa !== logged.asa || draft.emergency !== logged.emergency))
+    return false;
+  return sameStaff(attending, logged.attending);
+}
+
+/**
+ * S-390: the rows that are cases already in the log, each logged case standing for one row only: three epidurals on one
+ * day are three rows, and one in the log holds back one of them. Rows that say more are paired first and repeats of an
+ * earlier row last, and a pair is moved when that lets another row pair too, so a list read twice adds nothing the
+ * second time.
+ */
+function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[]): Set<number> {
+  const byShape = new Map<string, number[]>();
+  log.forEach((c, i) => {
+    const same = byShape.get(shape(c));
+    if (same) same.push(i);
+    else byShape.set(shape(c), [i]);
+  });
+  const taken = new Map<number, number>();
+  const pair = (row: number, tried: Set<number>): boolean =>
+    (byShape.get(shape(rows[row]!.draft)) ?? []).some((c) => {
+      if (tried.has(c) || !canBe(rows[row]!, log[c])) return false;
+      tried.add(c);
+      const other = taken.get(c);
+      if (other !== undefined && !pair(other, tried)) return false;
+      taken.set(c, row);
+      return true;
+    });
+  const says = (r: Given) => (r.repeats ? 0 : 1) * 3 + Number(r.asa) + Number(!!r.attending);
+  rows
+    .flatMap((r, i) => (r ? [{ i, n: says(r) }] : []))
+    .sort((a, b) => b.n - a.n)
+    .forEach(({ i }) => pair(i, new Set()));
+  return new Set(taken.values());
+}
 
 type Defaults = { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string };
 export type CaseList = { columns: { header: string; as: ImportColumn }[]; rows: ImportRow[] };
@@ -310,9 +364,9 @@ export function readCaseList(
   if (isGasHeader(head))
     return readGasExport(head, body, existing, defaults, random, trashed);
   const columns = head.map((h) => ({ header: h, as: classifyHeader(h) }));
-  const seen = new Set(existing.map(shape));
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
   const trusted = trustedRows(body, columns);
+  const given: (Given | undefined)[] = [];
   const rows = body.map(({ cells, line }, at): ImportRow => {
     if (!trusted[at]) return notRead(line, defaults);
     const get = (k: ImportColumn) => {
@@ -369,15 +423,30 @@ export function readCaseList(
         `Imported from your case list: confirm ${get("age") ? "" : "age band, "}ASA and the rest`,
       ],
     };
-    const key = shape(draft);
-    const skip: ImportRow["skip"] = !date
-      ? "no date"
-      : seen.has(key)
-        ? "duplicate"
-        : undefined;
-    if (!skip) seen.add(key);
-    return { draft, findings, skip, line };
+    if (!date) return { draft, findings, skip: "no date", line };
+    given[at] = { draft, asa: /[1-6]/.test(get("asa")), attending: get("attending") };
+    return { draft, findings, line };
   });
+  // S-390: cells are compared as written ("31" and "27" are one age band), in memory only. A dropped column is not looked
+  // at, even here, and a note is no sign of another patient.
+  const compared = columns.map((c) => c.as !== "dropped" && !(c.as === "ignored" && /note|comment|remark/i.test(c.header)));
+  const seen = new Map<string, number>();
+  rows.forEach((row, at) => {
+    const g = given[at];
+    if (!g) return;
+    const key = JSON.stringify(
+      compared.map((yes, i) => (yes ? (body[at].cells[i] ?? "").trim().toLowerCase() : "")),
+    );
+    const sameAs = seen.get(key);
+    if (sameAs) {
+      Object.assign(row, { skip: "duplicate", sameAs });
+      g.repeats = true;
+    } else seen.set(key, row.line);
+  });
+  for (const at of rowsInLog(given, existing)) {
+    rows[at].skip = "duplicate";
+    delete rows[at].sameAs;
+  }
   return { columns, rows };
 }
 
@@ -387,9 +456,9 @@ const GAS_UNCONFIRMED = "Still to confirm when it was exported: check the date, 
 
 /**
  * S-299: Gas's own CSV export, known by its header and read by Gas's column names, the case ID first. A case whose ID is
- * already in the log (or earlier in the file) is skipped whatever its other cells say; any other keeps its ID, so the
- * same file read twice adds nothing. A case in the Trash is skipped too. Text cells go through the de-identifier as in any
- * other list. `to_confirm` is never kept (D-07): it goes into every export, and the de-identifier misses a bare name
+ * already in the log is skipped whatever its other cells say, and one whose ID stands earlier in the file is a
+ * "duplicate" (added anyway, it takes a new ID); any other keeps its ID, so the same file read twice adds nothing. A
+ * case in the Trash is skipped too. Text cells go through the de-identifier as in any other list. `to_confirm` is never kept (D-07): it goes into every export, and the de-identifier misses a bare name
  * and reads Gas's own "Site, Attending" as one; Gas's own note stands in for it.
  */
 function readGasExport(
@@ -411,6 +480,8 @@ function readGasExport(
   });
   const ids = new Set(existing.map((c) => c.caseId));
   const bin = new Set(trashed.filter((id) => !ids.has(id)));
+  /** The line each label of this file was first on. */
+  const lines = new Map<string, number>();
   // `to_confirm` is never kept, so it is a column not read when a row's cells do not line up.
   const trusted = trustedRows(
     body,
@@ -431,9 +502,11 @@ function readGasExport(
       return r.clean;
     };
     const label = get("case_id");
-    const here = bin.has(label) ? "in trash" : ids.has(label) ? "in log" : undefined;
+    const sameAs = lines.get(label);
+    const here = bin.has(label) ? "in trash" : sameAs ? "duplicate" : ids.has(label) ? "in log" : undefined;
     const caseId =
-      here || GAS_ID.test(label) ? label : uniqueCaseId(new Set([...ids, ...bin]), random);
+      !sameAs && (here || GAS_ID.test(label)) ? label : uniqueCaseId(new Set([...ids, ...bin]), random);
+    if (!here && GAS_ID.test(label)) lines.set(label, line);
     ids.add(caseId);
     const year = Number(get("year_in_program"));
     const procedure = clean("private_label").slice(0, 120);
@@ -470,7 +543,13 @@ function readGasExport(
             vascularAccess: [],
             monitoring: [],
           };
-    return { draft, findings, skip: here ?? (draft.date ? undefined : "no date"), line };
+    return {
+      draft,
+      findings,
+      skip: !draft.date && (!here || sameAs) ? "no date" : here,
+      ...(sameAs ? { sameAs } : {}),
+      line,
+    };
   });
   return { columns, rows };
 }

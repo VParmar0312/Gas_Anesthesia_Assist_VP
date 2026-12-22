@@ -152,8 +152,13 @@ const SPINAL =
   /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
   /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|double[- ]lumen|dlt|bronchial blocker)\b/gi;
-const MAC =
-  /\b(?:mac(?![- ]?\d)|monitored an(?:a)?esthesia care|sedation|sedated)\b/gi;
+/** MAC as sedation. "MAC 3" is a blade, "MAC 1.2" a dose, "C-MAC" a laryngoscope and a "MAC line" a central line, but the
+ * number in "MAC 75F" or "MAC 5 yo" is the patient's age (S-379). */
+export const MAC_TECHNIQUE = String.raw`(?<!\b(?:c-|[rl]?ij ))mac(?! (?:blade|line|introducer|catheter|cordis)\b)(?![- ]?(?:\d\b|\d?\.\d)(?!\s?(?:yo|y|yrs?|y\/o|mos?|m|f)\b))`;
+const MAC = new RegExp(
+  `\\b(?:${MAC_TECHNIQUE}|monitored an(?:a)?esthesia care|sedation|sedated)\\b`,
+  "gi",
+);
 // E-06l: anatomic words that also name a block (femoral neck fracture, saphenous vein harvest, axillary node dissection,
 // popliteal bypass) count only when "block" or "catheter" follows within three words; the rest are block names only.
 const BLOCK =
@@ -208,22 +213,29 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
 
 const AIRWAY: Rule<string>[] = [
   [
-    /\b(?:video ?laryngoscop\w*|glidescope|c-?mac|mcgrath)\b/i,
+    // S-380: "VL" is also a viral load, so it is read only beside an airway word.
+    /\b(?:video ?laryngoscop\w*|glidescope|glide(?![- ]?(?:wire|path|cath))|c-?mac|mcgrath|(?<=\b(?:geta|ga|ett|rsi|dlt|tube|airway|intubat\w*)[\s,/+]+(?:with |w\/ ?|via |by )?)vl(?!\s*(?:[<>]|\d{2}|undetect))|vl(?=\s+(?:intubat\w*|rsi|ett|geta|grade|x ?\d)))\b/i,
     "Video laryngoscope",
   ],
-  [/\b(?:fib(?:er|re) ?optic|fob|awake fib\w*)\b/i, "Fiberoptic intubation"],
+  [/\b(?:fib(?:er|re) ?optic|fob|a?foi|awake fib\w*)\b/i, "Fiberoptic intubation"],
   [/\b(?:double[- ]lumen|dlt)\b/i, "Double-lumen tube"],
   [/\bbronchial blocker\b/i, "Bronchial blocker"],
   [/\b(?:lma|laryngeal mask|supraglottic|i-?gel)\b/i, "Supraglottic airway"],
 ];
+const VEIN = String.raw`(?:[rl]?ij|(?:internal )?jugular|sc|subclavian|subclav|femoral|fem)`;
 const ACCESS: Rule<string>[] = [
-  [/\b(?:a[- ]?line|art(?:erial)? line)\b/i, "Arterial line"],
+  [/\b(?:a-?lines?|a line|art(?:erial)?[- ]?lines?)\b/i, "Arterial line"],
   [
-    /\b(?:central (?:venous )?line|cvc|central venous catheter|cordis)\b/i,
+    // S-380: "TLC" is also a lung capacity and an "introducer" also a bougie, so both are read only beside a site.
+    new RegExp(
+      `\\b(?:central (?:venous )?lines?|cvc|cvl|central venous catheter|cordis|triple[- ]lumen(?! picc)|(?<=\\b[rl]?ij )mac|(?<=\\b${VEIN}[\\s,]+)(?:tlc|introducer)|(?:tlc|introducer)(?=[\\s,]+(?:(?:in|to|via|at|the|right|left|r|l)\\s+){0,3}${VEIN}\\b)|tlc(?= line\\b))\\b`,
+      "i",
+    ),
     "Central venous catheter",
   ],
   [
-    /\b(?:pa catheter|pulmonary artery catheter|swan(?:[- ]ganz)?)\b/i,
+    // "PAC" is also an extra beat, so it is read only beside another line.
+    /\b(?:pa catheter|pulmonary artery catheter|swan(?:[- ]ganz)?|(?<=\b(?:a[- ]?line|art line|central line|cvl|cvc|cordis|introducer|tlc|tee)[\s,/+&]+(?:and )?)pac|pac(?=[\s,/+&]+(?:and )?(?:a[- ]?line|art line|central line|cvl|cvc|cordis|introducer|tee)\b))\b/i,
     "PA catheter",
   ],
 ];
@@ -286,8 +298,16 @@ export function conditional(text: string, start: number, end: number): boolean {
   return COND_AFTER.test(text.slice(end).split(/[.;:,\n!?)]/)[0]);
 }
 
+/** S-379: "ASA" is aspirin too: a dose or a time after it ("ASA 325", "asa 3 d ago"), or a word for a drug before it, or
+ * "asa in the am", is no class. A class left open ("asa 3 or 4", "asa 2-3", "asa 3?") or ruled out ("not ASA 3") is none
+ * either, so the resident is asked; the 5 in "asa 2 - 5 yo" is an age. */
+const ASA_START = String.raw`(?<!\b(?:not(?: an?)?|hold|holds|held|holding|(?<!add[- ])on|last|took|takes|taking|stop|stopped|continue|aspirin)\s+)`;
+const NEXT_CLASS = String.raw`(?:asa\s*)?(?:(?:[1-6]|iv|vi?|i{1,3})e?|one|two|three|four|five|six)\b(?!\s?(?:yo|y|yrs?|y\/o|years?|mos?|months?|m|f|pivs?|ivs|lines?|units?)\b)`;
+const ASA_OPEN = String.raw`(?:\s*-?\s*e)?(?:\s*\?|\s*[-–/]\s*${NEXT_CLASS}|[\s,(]+(?:or|vs\.?|versus|to)\s+${NEXT_CLASS})`;
+const ASA_END = String.raw`(?!${ASA_OPEN}|\d|[./]\d|\s*(?:mg|d(?!&|\/t)|days?(?! ?(?:surgery|case))|wks?|weeks?|mos?|months?|hrs?|hours?)\b)(?<![ivx](?=[a-z]))`;
+
 /** The first match of `re` in `text` that the text does not rule out (E-06o) or make conditional (E-06p). */
-function live(re: RegExp, text: string): RegExpExecArray | null {
+export function live(re: RegExp, text: string): RegExpExecArray | null {
   const g = new RegExp(
     re.source,
     re.flags.includes("g") ? re.flags : `${re.flags}g`,
@@ -419,13 +439,14 @@ export function parseCaseText(
 
   // ASA, with "E" or the word emergency for an emergency case.
   const asa = new RegExp(
-    `\\basa\\s*(?:class\\s*)?(${Object.keys(ROMAN).reverse().join("|")}|[1-6]|${Object.keys(
+    `${ASA_START}\\basa\\s*(?:class\\s*)?(${Object.keys(ROMAN).reverse().join("|")}|[1-6]|${Object.keys(
       UNITS,
     )
       .filter((w) => UNITS[w] >= 1 && UNITS[w] <= 6)
-      .join("|")})(?:\\s*-?\\s*(e|emergency)\\b)?`,
+      .join("|")})(?:\\s*-?\\s*(e|emergency)\\b)?${ASA_END}`,
     "i",
-  ).exec(clean);
+    // "asa 3, OR 4" names the room.
+  ).exec(clean.replace(/,\s*OR(?=\s*\d)/g, ";"));
   if (asa) {
     const raw = asa[1].toLowerCase();
     const n = ROMAN[raw] ?? wordsToNumber(raw);
@@ -438,7 +459,7 @@ export function parseCaseText(
       evidence.emergency = asa[0];
     }
   }
-  const urgent = /\b(?:emergenc(?:y|ies)|emergent|stat|crash)\b/i.exec(clean);
+  const urgent = live(/\b(?<!\bnon[- ]?)(?:emergenc(?:y|ies)|emergent|stat|crash(?! cart))\b/i, clean);
   if (urgent && !fields.emergency) {
     fields.emergency = true;
     evidence.emergency = urgent[0];

@@ -133,7 +133,7 @@ export function sectionFor(item: Placeable): TodoSection {
 }
 
 // A sentence that starts by telling the reader to do something.
-const IMPERATIVE =
+export const IMPERATIVE =
   /^(agree|aim|ask|aspirate|assess|avoid|add|apply|arrange|attach|book|bring|call|check|choose|confirm|consider|continue|correct|cover|cross-?match|decide|discuss|do|draw|empty|ensure|examine|extubate|find|follow|get|give|have|hold|identify|induce|insert|intubate|irrigate|keep|know|leave|limit|listen|look|lower|maintain|make|mark|measure|minimize|monitor|note|obtain|offer|order|pad|place|plan|position|postpone|pre-?oxygenate|prepare|protect|put|raise|read|recheck|record|recover|reduce|repeat|replace|restart|reverse|review|run|secure|send|set|start|stop|support|take|tape|tell|test|titrate|treat|turn|use|verify|warm|warn|watch (the|her|his|their)|withhold)\b/i;
 // Verbs that are only ever an instruction in these lists, wherever they stand in the sentence.
 const TELLS =
