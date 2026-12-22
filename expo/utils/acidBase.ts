@@ -2,10 +2,25 @@ import { numberInput } from "./calculations";
 export const compensationModes = ["No model selected", "Metabolic acidosis", "Metabolic alkalosis", "Respiratory acidosis — acute", "Respiratory acidosis — chronic", "Respiratory alkalosis — acute", "Respiratory alkalosis — chronic"] as const;
 export type AcidBaseInputs = Record<string, string>;
 export interface AcidBaseResult { title: string; value: string; explanation: string }
+/** B36: each input as the page labels it (features/AcidBase.tsx), so a message names the field the reader sees. */
+export const acidBaseLabels: Record<string, string> = {
+  ph: "Arterial pH",
+  paco2: "Arterial CO₂ partial pressure",
+  hco3: "Blood-gas bicarbonate",
+  sodium: "Serum sodium",
+  chloride: "Serum chloride",
+  serumCO2: "Serum total CO₂",
+  albumin: "Measured albumin (optional pair)",
+  normalAlbumin: "Reference albumin for correction",
+  normalGap: "Reference anion gap for delta ratio (optional pair)",
+  normalHco3: "Reference bicarbonate for delta ratio",
+  pao2: "Arterial oxygen partial pressure",
+  fio2: "Inspired oxygen",
+};
 const rounded = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false });
 /** Educational adult arithmetic, not a diagnosis engine. Models are explicitly selected. */
 export function analyzeAcidBase(v: AcidBaseInputs, model: string): AcidBaseResult[] {
-  const read = (id: string, min: number, max: number, zero = false) => numberInput(v[id] ?? "", id, min, max, zero);
+  const read = (id: string, min: number, max: number, zero = false) => numberInput(v[id] ?? "", acidBaseLabels[id], min, max, zero);
   const ph = read("ph", 6.5, 8), co2 = read("paco2", 5, 200), hco3 = read("hco3", 1, 80);
   if (!(compensationModes as readonly string[]).includes(model)) throw Error("Select a supported compensation model.");
   const results: AcidBaseResult[] = [

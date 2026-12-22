@@ -2,8 +2,11 @@
  * The App Store v1.0.0 pediatric sizing and dose formulas, moved out of app/appstore/pediatric.tsx verbatim (G-33,
  * B-35) so the v1 screen and the 2.0 pediatric workspace show identical numbers. Values and rounding are unchanged
  * (D-12); verification against textbooks and guidelines happens in Phase V, and any change is logged in Corrections.
- * Inputs: age in years (fractions allowed), weight in kg. Outputs are display strings, as v1 rendered them.
+ * Inputs: age in years (fractions allowed), weight in kg. Outputs are display strings, as v1 rendered them, except that
+ * a small dose keeps the digits its formula gives (B25: v1 showed 0.015 mg as 0.01 and 0.004 mg as 0.00).
  */
+import { doseText } from "./calculations";
+
 export type PediatricV1 = {
   ettUncuffed: string;
   ettCuffed: string;
@@ -84,21 +87,22 @@ export function pediatricV1(age: number, weight: number): PediatricV1 {
     bladeRec,
     circuitType,
     lmaSize,
-    maintenanceFluid,
+    // Without float noise: 10.12 kg gives 40.24, not the float's 40.239999999999995.
+    maintenanceFluid: Number(maintenanceFluid.toFixed(2)),
     aplsWeight: aplsWeight.toFixed(0),
     atropine: atropine.toFixed(2),
     atropineMax: atropineMax.toFixed(2),
-    succinylcholine: succinylcholine.toFixed(0),
-    propofol: propofol.toFixed(0),
-    ketamine: ketamine.toFixed(0),
-    fentanyl: fentanyl.toFixed(0),
-    rocuronium: rocuronium.toFixed(1),
-    morphine: morphine.toFixed(1),
-    defibInitial: defibInitial.toFixed(0),
-    defibSubsequent: defibSubsequent.toFixed(0),
-    fluidBolus10: fluidBolus10.toFixed(0),
-    fluidBolus20: fluidBolus20.toFixed(0),
-    epiACLS: epiACLS.toFixed(2),
+    succinylcholine: doseText(succinylcholine, 0),
+    propofol: doseText(propofol, 0),
+    ketamine: doseText(ketamine, 0),
+    fentanyl: doseText(fentanyl, 0),
+    rocuronium: doseText(rocuronium, 1),
+    morphine: doseText(morphine, 1),
+    defibInitial: doseText(defibInitial, 0),
+    defibSubsequent: doseText(defibSubsequent, 0),
+    fluidBolus10: doseText(fluidBolus10, 0),
+    fluidBolus20: doseText(fluidBolus20, 0),
+    epiACLS: doseText(epiACLS, 2),
   };
 }
 

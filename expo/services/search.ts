@@ -24,7 +24,11 @@ export function near(a: string, b: string) {
     (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
   );
 }
-/** How well a query matches one record: title, alternative names and all searchable text. 0 means no match. */
+/**
+ * How well a query matches one record: title, alternative names and all searchable text. 0 means no match.
+ * B34: a query of one to three letters matches only at the start of a word, so "RSI" does not find "conversion".
+ * B33: one edit from the whole title ("fentanil") beats a longer title that contains the query (Alfentanil).
+ */
 function score(q: string, title: string, aliases: string[], text: string) {
   if (!q) return 1;
   // Every query word must start, or be one edit from, some word of the field.
@@ -40,20 +44,24 @@ function score(q: string, title: string, aliases: string[], text: string) {
               (token.length >= 4 && near(token, word)),
           ),
       );
+  const inside = (field: string) =>
+    /^[a-z]{1,3}$/.test(q) ? ` ${field}`.includes(` ${q}`) : field.includes(q);
   // A typo that matches the title outranks one that only matches the summary or aliases (B-30a).
   return title === q || aliases.includes(q)
     ? 100
     : title.startsWith(q)
       ? 80
-      : title.includes(q)
-        ? 70
-        : text.includes(q)
-          ? 60
-          : fuzzy(title)
-            ? 40
-            : fuzzy(text)
-              ? 30
-              : 0;
+      : q.length >= 4 && near(q, title)
+        ? 75
+        : inside(title)
+          ? 70
+          : inside(text)
+            ? 60
+            : fuzzy(title)
+              ? 40
+              : fuzzy(text)
+                ? 30
+                : 0;
 }
 /** S-087: extra words per catalog id (content/searchAliases.ts, each with its source), merged at search time. */
 const extraAliases = new Map<string, string[]>();

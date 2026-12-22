@@ -11,8 +11,8 @@ const BOOKS: [RegExp, string][] = [
   [/^barash9-ch(\d+)$/, "Barash 9e ch $1"],
   [/^stoelting6-ch(\d+)$/, "Stoelting 6e ch $1"],
   [/^millers8-ch(\d+)$/, "Miller's Basics 8e ch $1"],
-  [/^jaffe6-/, "Jaffe 6e"],
-  [/^gaba3/, "Gaba 3e"],
+  [/^jaffe6-(.+)$/, "Jaffe 6e $1"],
+  [/^gaba3e?/, "Gaba 3e"],
 ];
 
 /** A few words naming one source: the registry's `short`, a book and chapter, or "Author year" for a paper. */

@@ -11,6 +11,7 @@ import {
   VOLATILE_AGENTS,
   type VasoactiveV1,
 } from "../content/appstore/calculators.v1";
+import { doseText } from "./calculations";
 
 export type SexV1 = "male" | "female";
 
@@ -42,12 +43,24 @@ export function bodyWeightV1(weight: number, heightCm: number, gender: SexV1) {
   else bmiCategory = "Obese III (Morbid)";
   return {
     ibw: Math.max(ibw, 0).toFixed(1),
-    lbm: Math.max(lbm, 0).toFixed(1),
+    // B27: the James equation goes to 0 and below at a very high weight for the height; that is no lean mass, not
+    // 0.0 kg. Judged on the figure as shown (0.02 kg would read 0.0).
+    lbm: Number(lbm.toFixed(1)) > 0 ? lbm.toFixed(1) : LBM_NOT_GIVEN,
     abw: Math.max(abw, 0).toFixed(1),
     bmi: bmi.toFixed(1),
     bmiCategory,
   };
 }
+
+/** B27: what the lean mass row says when the equation gives nothing. */
+export const LBM_NOT_GIVEN = "Not valid at this size";
+
+/** B27: the weight at which the James lean mass peaks for this height; above it the equation falls as weight rises. */
+export const jamesPeakKg = (heightCm: number, gender: SexV1) =>
+  gender === "male" ? (1.1 * heightCm ** 2) / 256 : (1.07 * heightCm ** 2) / 296;
+
+/** B28: the ideal weight as computed above, its floor at 60 in included. */
+export const IBW_UNDER_60_IN = "Under 60 in (152.4 cm) the height part counts as 0: 50 kg ♂, 45.5 kg ♀";
 
 /**
  * Fluids tab: 4-2-1 maintenance, NPO deficit = maintenance × hours, first hour half, second hour a quarter.
@@ -116,7 +129,7 @@ export function bloodV1(
 }
 
 /**
- * Local tab: mg/kg maximum (with or without epinephrine) × weight, rounded to whole mg.
+ * Local tab: mg/kg maximum (with or without epinephrine) × weight, rounded to whole mg (to a tenth where whole mg is over 5% off, B26).
  * Checked (V-calc, 5 Dec 2026) against M&M 7e Table 16–3 (mg/kg; source mm7-ch16) and Barash 9e Table 22–9 (mg caps;
  * barash9-ch22): lidocaine and mepivacaine match; v1 is lower than M&M for plain bupivacaine, plain prilocaine, plain
  * chloroprocaine and tetracaine; v1 is higher than M&M's single value for ropivacaine (3.5) and chloroprocaine (14)
@@ -133,7 +146,7 @@ export function localAnestheticV1(
   return {
     name: la.name,
     maxPerKg: maxDose,
-    totalMax: Math.round(totalDose),
+    totalMax: Number(doseText(totalDose, 0)),
     concentrations: la.concentration,
   };
 }
@@ -143,7 +156,7 @@ export function localVolumeV1(totalMax: number, concentration: string) {
   const pct = parseFloat(concentration) / 100;
   const mgPerMl = pct * 1000;
   const maxVol = totalMax / mgPerMl;
-  return { mgPerMl, maxVol: maxVol.toFixed(1) };
+  return { mgPerMl, maxVol: doseText(maxVol, 1) };
 }
 
 /**
@@ -251,8 +264,8 @@ export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
     totalUnit = `mcg/min (${weight} kg)`;
   }
   return {
-    rateMLPerHr: rateMLPerHr.toFixed(1),
-    mcgPerMin: totalPerMin?.toFixed(1),
+    rateMLPerHr: doseText(rateMLPerHr, 1),
+    mcgPerMin: totalPerMin === undefined ? undefined : doseText(totalPerMin, 1),
     totalUnit,
     concMgPerMl: concPerMl.toFixed(3),
     stdMix: `${drug.stdConc} ${amountUnit} in ${drug.stdVolume} mL`,
@@ -260,6 +273,21 @@ export function dripV1(drug: VasoactiveV1, dripDose: number, weight: number) {
       ? `${concPerMl.toFixed(2)} units/mL`
       : `${(concPerMl * 1000).toFixed(0)} mcg/mL`,
   };
+}
+
+/** B29: the rate formula of the drug shown, and the same formula turned round to check it. */
+export function dripFormulaV1(drug: VasoactiveV1): string[] {
+  if (drug.unit === "units/min")
+    return [
+      "Rate (mL/hr) = Dose (units/min) × 60 / Conc (units/mL)",
+      "Double-check: Dose = Rate × Conc / 60",
+    ];
+  if (drug.fixedDose)
+    return ["Rate (mL/hr) = Dose (mg/hr) / Conc (mg/mL)", "Double-check: Dose = Rate × Conc"];
+  return [
+    "Rate (mL/hr) = Dose × Weight × 60 / (Conc mg/mL × 1000)",
+    "Double-check: Dose = Rate × Conc × 1000 / (Weight × 60)",
+  ];
 }
 
 /** Opioid table (computed but not rendered in v1): dose / factor = IV morphine equivalent; ≥ 90 flagged. */

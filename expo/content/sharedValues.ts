@@ -71,7 +71,7 @@ export function kindOf(tool: ToolLike, id: string): SharedKind | null {
   return null;
 }
 
-/** A number the field takes: the calculators' own rule (utils/calculations.ts numberInput), restated without an import. */
+/** A number the field takes: the calculators' own rule (utils/calculations.ts numberInput), restated without an import. ".5" and "70.", which they also take, are not kept. */
 const fits = (f: FieldLike, text: string) => {
   if (!NUMBER.test(text)) return false;
   const n = Number(text);

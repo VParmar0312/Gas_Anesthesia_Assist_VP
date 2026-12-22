@@ -8,7 +8,10 @@ export function numberInput(
   max: number,
   allowZero = false,
 ): number {
-  if (!/^\d+(\.\d+)?$/.test(text.trim()))
+  // B35: ".05" and "70." are numbers; a comma is refused, and the message says what to type instead.
+  if (/^\d*,\d*$/.test(text.trim()))
+    throw new InputError(`${label}: leave out commas. Decimals take a point.`);
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(text.trim()))
     throw new InputError(`${label}: enter a number with the displayed unit.`);
   const value = Number(text);
   if (
@@ -20,6 +23,33 @@ export function numberInput(
     throw new InputError(`${label}: enter ${min}–${max}.`);
   }
   return value;
+}
+
+/** B35: a typed number as it is written in a note: ".05" is "0.05", "70." is "70"; anything else as typed. */
+export const typedNumber = (text: string): string =>
+  text.trim().replace(/^\./, "0.").replace(/\.$/, "");
+
+/**
+ * B25, B26: a dose or volume to `places` decimals, with more digits where rounding there would change it by more than
+ * 5%, or, below 1, leave fewer than two significant digits. Zeros past `places` are dropped (0.004, never 0.0040).
+ */
+export function doseText(value: number, places: number): string {
+  if (!(value > 0) || !Number.isFinite(value)) return value.toFixed(places);
+  let digits = value < 1 ? Math.max(places, 1 - Math.floor(Math.log10(value))) : places;
+  while (Math.abs(Number(value.toFixed(digits)) - value) > 0.05 * value) digits++;
+  let text = value.toFixed(digits);
+  for (; digits > places && text.endsWith("0"); digits--) text = text.slice(0, -1);
+  return text.replace(/\.$/, "");
+}
+
+/** B39: a number to `places` decimals, with more when it would read as `limit` (or 0) without being it. */
+export function apartFrom(value: number, limit: number, places: number): string {
+  // 30.000000000000004 is 30: what binary arithmetic adds is never a reading.
+  if (Math.abs(value - limit) < 1e-9) return limit.toFixed(places);
+  let digits = places;
+  const reads = () => Number(value.toFixed(digits));
+  while (digits < 9 && reads() !== value && (reads() === limit || reads() === 0)) digits++;
+  return value.toFixed(digits);
 }
 
 function positive(value: number, name: string) {

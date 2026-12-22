@@ -33,9 +33,13 @@ export function burnFluids(
   };
 }
 
-/** M&M 7e ch 39 urine output targets used to adjust the rate. */
+/**
+ * M&M 7e ch 39 urine output targets used to adjust the rate. The 30 kg rule is for children ("children weighing less
+ * than 30 kg"), so an adult under 30 kg gets the adult target (B38). The chapter names no age; 18 and over is an adult.
+ */
 export function urineTarget(weightKg: number, ageYears: number): string {
   if (ageYears < 1) return "1 to 2 mL/kg/h (infant under 1 year)";
-  if (weightKg < 30) return "1.0 mL/kg/h (child under 30 kg; add 5% dextrose)";
+  if (weightKg < 30 && ageYears < 18)
+    return "1.0 mL/kg/h (child under 30 kg; add 5% dextrose)";
   return "0.5 to 1.0 mL/kg/h (adult; slow the infusion above 1.0)";
 }

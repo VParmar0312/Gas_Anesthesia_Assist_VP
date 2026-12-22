@@ -14,6 +14,7 @@ import {
   type ToolField,
 } from "./tools";
 import { citeList } from "./citeLabel";
+import { typedNumber } from "../utils/calculations";
 import { AX1, typeScale } from "../constants/theme";
 
 export type ToolRow = { label: string; value: string };
@@ -96,7 +97,7 @@ export function toolNoteLine(
       .filter((f) => (v[f.id] ?? "").trim())
       .map((f) =>
         // S-211: the unit the field's label shows (shownFieldUnit), so a number is never written without its unit.
-        withRealUnit(`${f.label} ${v[f.id].trim()}`, shownFieldUnit(tool, f, values)),
+        withRealUnit(`${f.label} ${typedNumber(v[f.id])}`, shownFieldUnit(tool, f, values)),
       ),
   ];
   const parts = [

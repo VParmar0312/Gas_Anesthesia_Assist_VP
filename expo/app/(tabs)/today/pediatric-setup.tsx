@@ -27,6 +27,11 @@ import {
   pediatricV1Formulas,
   PediatricV1,
 } from "../../../utils/pediatricV1";
+import {
+  airwayRowLabel,
+  infantAirwayBand,
+  OUTSIDE_BAND,
+} from "../../../content/pediatricAirway";
 
 const PEDIATRIC_SOURCES =
   assessmentEntries.find((e) => e.id === "pediatric")?.sources ?? [];
@@ -69,8 +74,9 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
   let parsed: { ageMonths: number; weightKg: number } | null = null;
   try {
     parsed = parsePediatricContext(age, weight);
-  } catch {
-    parsed = null;
+  } catch (error) {
+    // B35: with both boxes filled, say what is wrong with them.
+    if (age.trim() && weight.trim()) return <Txt>{(error as Error).message}</Txt>;
   }
   if (!parsed)
     return (
@@ -80,14 +86,28 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
       </Txt>
     );
   const out = pediatricV1(parsed.ageMonths / 12, parsed.weightKg);
+  // B24: under 1 year Table 42-6 comes first; the app's own tube, blade and LMA numbers stay below it, named as such.
+  const band = infantAirwayBand(parsed.ageMonths / 12, parsed.weightKg);
   return (
     <>
+      {band && (
+        <>
+          <Txt bold>{band.title}</Txt>
+          {band.rows.map((r) => (
+            <Txt key={r.label}>
+              {r.label}: <Txt bold>{r.value}</Txt>
+            </Txt>
+          ))}
+          {band.outside && <Txt muted>{OUTSIDE_BAND}</Txt>}
+          <CitationPanel ids={["mm7-ch42"]} />
+        </>
+      )}
       {sizeRows.map((rows, i) => (
         <React.Fragment key={sizeHeadings[i]}>
           <Txt bold>{sizeHeadings[i]}</Txt>
           {rows.map((row) => (
             <Txt key={row.key}>
-              {row.label}:{" "}
+              {airwayRowLabel(row.label, row.key, band)}:{" "}
               <Txt
                 bold
               >{`${out[row.key]}${row.unit ? ` ${row.unit}` : ""}`}</Txt>

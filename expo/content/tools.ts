@@ -1,6 +1,7 @@
 import { blockCoverage, compareBlocks, coverageFor } from "./blockCoverage";
 import { TEG_NORMALS, tegLiverTransplant } from "../utils/teg";
 import {
+  apartFrom,
   bodyMetrics,
   dilution,
   bloodLoss,
@@ -260,7 +261,11 @@ export const toolDefinitions: ToolDefinition[] = [
     formula:
       "mcg/min = dose × (1000 if mg) × (1/60 if per hour) × (kg if per kg). mL/h = mcg/min × 60 / concentration (mcg/mL). Reverse: the same steps backwards.",
     fields: [
-      { ...weight, label: "Weight (used only for per-kg units)" },
+      {
+        ...weight,
+        label: "Weight (used only for per-kg units)",
+        optional: true,
+      },
       field(
         "amount",
         "Dose or rate (select direction first)",
@@ -292,6 +297,8 @@ export const toolDefinitions: ToolDefinition[] = [
     sources: [],
     calculate: (v) => {
       const unit = v.unit as DoseUnit;
+      if (unit.includes("/kg/") && !(v.weight ?? "").trim())
+        throw Error(`Enter the weight: ${unit} is a per-kg unit.`);
       const conc = n(v, "concentration") * (v.concUnit === "mg/mL" ? 1000 : 1);
       return [
         {
@@ -837,6 +844,14 @@ export const toolDefinitions: ToolDefinition[] = [
         n(v, "paco2"),
         n(v, "rq"),
       );
+      if (pA <= 0)
+        throw Error(
+          "These values give an alveolar O₂ of 0 or less, which is not possible: check the pressure, FiO₂, PaCO₂ and RQ.",
+        );
+      if (n(v, "pao2") > pA)
+        throw Error(
+          `PaO₂ is above the alveolar O₂ these values give (${fmt(pA, "mmHg")}), which is not possible: check FiO₂, PaCO₂, RQ and PaO₂.`,
+        );
       return [
         { label: "Alveolar O₂ (PAO₂)", value: fmt(pA, "mmHg") },
         { label: "A–a gradient", value: fmt(pA - n(v, "pao2"), "mmHg") },
@@ -1042,8 +1057,15 @@ export const toolDefinitions: ToolDefinition[] = [
     ],
     sources: ["mm7-ch51"],
     calculate: (v) => {
+      const possible = (hct: number) => {
+        if (hct > 100)
+          throw Error(
+            "The expected hematocrit is above 100%, which is not possible: check the hematocrit, the amount and its basis.",
+          );
+      };
       if (v.basis === "Adult units") {
         const r = expectedRiseAdultUnits(n(v, "amount"));
+        possible(n(v, "hct") + r.hctHigh);
         return [
           {
             label: "Expected hemoglobin",
@@ -1056,6 +1078,7 @@ export const toolDefinitions: ToolDefinition[] = [
         ];
       }
       const r = expectedRiseByVolume(n(v, "amount"));
+      possible(n(v, "hct") + r.hct);
       return [
         { label: "Expected hemoglobin", value: fmt(n(v, "hb") + r.hb, "g/dL") },
         { label: "Expected hematocrit", value: fmt(n(v, "hct") + r.hct, "%") },
@@ -1135,6 +1158,10 @@ export const toolDefinitions: ToolDefinition[] = [
     sources: ["mm7-ch49"],
     calculate: (v) => {
       const r = correctedCalcium(n(v, "ca"), n(v, "albumin"), n(v, "ref"));
+      if (Math.min(r.low, r.high) <= 0)
+        throw Error(
+          "These values give a calcium of 0 or less, which is not possible: check the calcium and both albumins.",
+        );
       return [
         {
           label: "Corrected total calcium (k 0.8 to 1.0)",
@@ -1183,6 +1210,10 @@ export const toolDefinitions: ToolDefinition[] = [
     ],
     sources: ["mm7-ch2"],
     calculate: (v) => {
+      if (n(v, "psig") > n(v, "full"))
+        throw Error(
+          "The pressure now is above the full pressure: check the gauge and the cylinder label.",
+        );
       const r = cylinderMinutes(
         n(v, "psig"),
         n(v, "flow"),
@@ -1611,8 +1642,11 @@ export const toolDefinitions: ToolDefinition[] = [
     sources: ["vandenberk-2016-qtc"],
     calculate: (v) => {
       const r = qtc(n(v, "qt"), n(v, "hr"), v.sex as Sex);
+      // B37: judged on the figure as shown, so 0.3 ms does not read as a QTc of 0 ms.
       const show = (x: number) =>
-        `${Math.round(x)} ms (${Math.round(x) > r.limit ? "above" : "at or below"} ${r.limit})`;
+        Math.round(x) <= 0
+          ? "Not given by this formula at this rate"
+          : `${Math.round(x)} ms (${Math.round(x) > r.limit ? "above" : "at or below"} ${r.limit})`;
       return [
         { label: "Fridericia", value: show(r.fridericia) },
         { label: "Framingham", value: show(r.framingham) },
@@ -1720,11 +1754,11 @@ export const toolDefinitions: ToolDefinition[] = [
       "Score (Barash 9e Table 5-5): 1 point each for a procedure above the xiphoid, an alcohol-based prep, an open oxidizer source and an ignition source; 3 or more is high risk. Delivered oxygen % = (O₂ flow + 0.21 × air flow) ÷ total flow × 100 (Table 5-6 prints the same figures to the whole percent, within 1: 7 air to 1 O₂ about 30%). Keep oxygen at the field at 30% or less where there is a fire risk.",
     fields: [
       {
-        ...field("o2", "Open source: oxygen flow (optional)", "L/min", 0, 15),
+        ...field("o2", "Open source: oxygen flow (optional)", "L/min", 0, 15, true),
         optional: true,
       },
       {
-        ...field("air", "Open source: air flow (optional)", "L/min", 0, 15),
+        ...field("air", "Open source: air flow (optional)", "L/min", 0, 15, true),
         optional: true,
       },
     ],
@@ -1746,13 +1780,16 @@ export const toolDefinitions: ToolDefinition[] = [
       ];
       const has = (id: string) => (v[id] ?? "").trim() !== "";
       if (has("o2") || has("air")) {
-        const pct = blendedOxygen(
-          has("o2") ? n(v, "o2") : 0,
-          has("air") ? n(v, "air") : 0,
-        );
+        const o2 = has("o2") ? n(v, "o2") : 0;
+        const air = has("air") ? n(v, "air") : 0;
+        // B31: no flow at all (a 0 typed on its own) keeps the score and asks for a flow.
+        const pct = o2 + air > 0 ? blendedOxygen(o2, air) : null;
         out.push({
           label: "Delivered oxygen",
-          value: `${pct.toFixed(1)}%${pct > 30 ? ": above 30%" : ""}`,
+          value:
+            pct === null
+              ? "Enter a flow above 0 L/min"
+              : `${apartFrom(pct, 30, 1)}%${pct - 30 > 1e-9 ? ": above 30%" : ""}`,
         });
       }
       firePrevention(v, r.high).forEach((step, i) =>
@@ -1960,7 +1997,7 @@ export const toolDefinitions: ToolDefinition[] = [
       if (r.per5min !== undefined)
         out.push({
           label: "Rate",
-          value: `${Math.round(r.per5min * 100) / 100} units per 5 min (${
+          value: `${Number(apartFrom(r.per5min, 1, 2))} units per 5 min (${
             r.fastCitrate ? "above" : "at or below"
           } 1 per 5 min)`,
         });

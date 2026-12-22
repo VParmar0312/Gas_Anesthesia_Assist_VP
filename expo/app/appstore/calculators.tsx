@@ -12,9 +12,10 @@ import { localAnesthetics } from '@/content/appstore/drugs.v1';
 import { Gender } from '@/content/appstore/types';
 import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/content/appstore/calculators.v1';
 import { localAdoptedV1, macViews, dripViews, fluidsView, bloodViewV1, type CalcView } from '@/content/calculatorViewsV1';
+import { weightStepDose } from '@/content/antibioticProphylaxis';
 import { CitationPanel } from '@/components/ui';
 import { ACCESSIBILITY_SCALE } from '@/components/ui/Row';
-import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, opioidV1 } from '@/utils/calculatorsV1';
+import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, dripFormulaV1, opioidV1, LBM_NOT_GIVEN, IBW_UNDER_60_IN, jamesPeakKg } from '@/utils/calculatorsV1';
 
 type CalcTab = 'weight' | 'fluids' | 'blood' | 'local' | 'mac' | 'ponv' | 'drip' | 'abx';
 
@@ -196,15 +197,21 @@ export default function CalculatorsScreen() {
         <View style={styles.divider} />
         <ResultRow label="Ideal Body Weight" value={bodyWeightMetrics.ibw} unit="kg" />
         <View style={styles.divider} />
-        <ResultRow label="Lean Body Mass" value={bodyWeightMetrics.lbm} unit="kg" />
+        <ResultRow label="Lean Body Mass" value={bodyWeightMetrics.lbm} unit={bodyWeightMetrics.lbm === LBM_NOT_GIVEN ? undefined : 'kg'} />
+        {weight > jamesPeakKg(height, gender) && (
+          <Text style={styles.sliderHint}>{`Above ${Math.round(jamesPeakKg(height, gender))} kg at this height the James equation falls as weight rises, so it reads too low.`}</Text>
+        )}
         <View style={styles.divider} />
         <ResultRow label="Adjusted Body Weight" value={bodyWeightMetrics.abw} unit="kg" />
       </View>
       <View style={styles.formulaCard}>
-        <Text style={styles.formulaTitle}>Formulas (Devine)</Text>
+        <Text style={styles.formulaTitle}>Formulas (Devine; LBM James)</Text>
         <Text style={styles.formulaText}>IBW ♂: 50 + 2.3 × (height_in − 60)</Text>
         <Text style={styles.formulaText}>IBW ♀: 45.5 + 2.3 × (height_in − 60)</Text>
+        <Text style={styles.formulaText}>{IBW_UNDER_60_IN}</Text>
         <Text style={styles.formulaText}>ABW: IBW + 0.4 × (actual − IBW)</Text>
+        <Text style={styles.formulaText}>LBM ♂: 1.1 × kg − 128 × (kg / cm)²</Text>
+        <Text style={styles.formulaText}>LBM ♀: 1.07 × kg − 148 × (kg / cm)²</Text>
       </View>
     </View>
   );
@@ -531,8 +538,7 @@ export default function CalculatorsScreen() {
 
         <View style={styles.formulaCard}>
           <Text style={styles.formulaTitle}>Rate Formula</Text>
-          <Text style={styles.formulaText}>Rate (mL/hr) = Dose × Weight × 60 / (Conc mg/mL × 1000)</Text>
-          <Text style={styles.formulaText}>Double-check: Dose = Rate × Conc / (Weight × 60)</Text>
+          {dripFormulaV1(drug).map((line) => <Text key={line} style={styles.formulaText}>{line}</Text>)}
         </View>
         <TextbookViews views={dripViews[drug.name] ? [dripViews[drug.name]] : []} />
       </View>
@@ -541,6 +547,7 @@ export default function CalculatorsScreen() {
 
   const renderABX = () => {
     const proc = ANTIBIOTIC_PROCEDURES[selectedProcedure];
+    const step = weightStepDose(proc.firstLine, weight);
     return (
       <View>
         <SectionHeader title="Procedure Type" />
@@ -577,7 +584,7 @@ export default function CalculatorsScreen() {
           <View style={styles.divider} />
           <View style={styles.abxRow}>
             <Text style={styles.abxLabel}>Dose</Text>
-            <Text style={styles.abxValue}>{hasPCNAllergy ? proc.altPCN : `${proc.dose}${weight >= 120 ? ' → use 3g dose' : ''}`}</Text>
+            <Text style={styles.abxValue}>{hasPCNAllergy ? proc.altPCN : `${proc.dose}${step ? ` → use ${step} dose` : ''}`}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.abxRow}>

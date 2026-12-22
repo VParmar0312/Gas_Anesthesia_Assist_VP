@@ -64,7 +64,7 @@ test("maintenance 4-2-1 across the three bands", () => {
 
 test("D-30: the v1 succinylcholine rule is kept (2 mg/kg only when weight < 2 kg) until reviewed", () => {
   assert.equal(pediatricV1(0.5, 7).succinylcholine, "11"); // 7 kg × 1.5 = 10.5
-  assert.equal(pediatricV1(0, 1.8).succinylcholine, "4"); // 1.8 kg × 2 = 3.6
+  assert.equal(pediatricV1(0, 1.8).succinylcholine, "3.6"); // 1.8 kg × 2; "4" was 11% over (B25)
   assert.equal(pediatricV1(5, 20).succinylcholine, "30");
 });
 

@@ -1,4 +1,5 @@
 import type { Entry } from "./catalog";
+import type { PediatricV1 } from "../utils/pediatricV1";
 
 // M-03a: pediatric airway sizing. The age bands are Morgan & Mikhail 7e ch 42 Table 42-6 (airway equipment in
 // children); the tube formulas, leak pressure and depth checks are from the same chapter's section on tracheal
@@ -91,6 +92,52 @@ export const pediatricAirwayBands: PediatricAirwayBand[] = [
     lma: "3",
   },
 ];
+
+/**
+ * B24: the table's row for a baby under 1 year, whom the age formulas do not fit (at age 0 they give 12 cm and 4 mm at
+ * any weight), chosen by weight; null from 1 year. Where two rows share a weight (4–5 kg), a newborn takes Neonate and an
+ * older baby Infant. `outside` says the weight is off the row's own range.
+ */
+export function infantAirwayBand(ageYears: number, weightKg: number) {
+  if (!(ageYears < 1)) return null;
+  const [premature, neonate, infant] = pediatricAirwayBands;
+  const newborn = ageYears < 1 / 12;
+  const band =
+    weightKg < 3
+      ? premature
+      : weightKg < 4 || (newborn && weightKg <= 5)
+        ? neonate
+        : infant;
+  const [lo, hi] = band.weightKg.split("–").map(Number);
+  return {
+    title: `${band.group}, ${band.weightKg} kg (M&M 7e Table 42-6)`,
+    outside: weightKg < lo || weightKg > hi,
+    rows: [
+      { label: "ETT size", value: `${band.tubeMm} mm ID` },
+      { label: "ETT depth at the lips", value: `${band.depthCm} cm` },
+      { label: "Laryngoscope blade", value: band.blade },
+      { label: "LMA size", value: band.lma },
+    ],
+  };
+}
+/** B24: what the app's own numbers are called where the table is shown first and may differ from it. */
+export const AGE_FORMULA = "age formula, not for newborns";
+export const AGE_RULE = "the app's age rule, not the table";
+export const WEIGHT_RULE = "the app's weight rule, not the table";
+const appRules: Partial<Record<keyof PediatricV1, string>> = {
+  ettUncuffed: AGE_FORMULA,
+  ettCuffed: AGE_FORMULA,
+  ettDepth: AGE_FORMULA,
+  bladeRec: AGE_RULE,
+  lmaSize: WEIGHT_RULE,
+};
+/** B24: a row's label with the rule behind its number, whenever the table (`band`) is shown above it. */
+export const airwayRowLabel = (
+  label: string,
+  key: keyof PediatricV1,
+  band: ReturnType<typeof infantAirwayBand>,
+) => (band && appRules[key] ? `${label} (${appRules[key]})` : label);
+export const OUTSIDE_BAND = "This weight is outside the table's range for the group.";
 
 export const pediatricAirwayEntry: Entry = {
   id: "pediatric-airway",

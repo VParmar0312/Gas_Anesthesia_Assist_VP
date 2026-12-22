@@ -143,6 +143,11 @@ to the step that holds the first drug, on pages where that step is not on the fi
 and the confirm-weight step stay. Choices: (a) both; (b) only the bold doses; (c) leave the pages as they are. If nothing
 is decided: (c), because these pages were pinned on purpose (U4.5). Recommended: (a).
 
+**GAS2-S5-6: from what age does a burn patient under 30 kg get the adult urine target?** Where: Library → Burn
+resuscitation. The cited chapter (Morgan & Mikhail 7e ch 39) gives the higher target to "children weighing less than
+30 kg" and names no age; an 80-year-old of 29 kg was getting the child's line. Choices: (a) under 18 is a child
+(built, S-296); (b) another age you name; (c) ask an attending first. If nothing is decided: (a) stays.
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),

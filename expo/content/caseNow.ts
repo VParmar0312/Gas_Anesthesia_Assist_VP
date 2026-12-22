@@ -17,7 +17,7 @@ import {
   onCase,
 } from "./caseWorkspace";
 import { searchEntries } from "../services/search";
-import { numberInput } from "../utils/calculations";
+import { numberInput, typedNumber } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
 import { gasToolLines } from "./toolLive";
 import { isSample } from "./sample";
@@ -350,7 +350,7 @@ export function abgNoteLine(values: Record<string, string>): string | null {
     } catch {
       return [];
     }
-    return [`${label} ${v}${unit}`];
+    return [`${label} ${typedNumber(v)}${unit}`];
   });
   return parts.length
     ? `ABG values (Gas worksheet): ${parts.join(", ")}`

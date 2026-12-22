@@ -8,6 +8,8 @@
  * European ABC trauma guideline advises plasma:RBC of at least 1:2 until goal-directed therapy can follow test results;
  * fibrinogen target at least 150 mg/dL in acute major bleeding).
  */
+import { apartFrom } from "./calculations";
+
 export interface TransfusionTally {
   rbc: number;
   plasma: number;
@@ -27,13 +29,12 @@ export function transfusionTally({ rbc, plasma, hours }: TransfusionTally) {
     ratioMet,
     tenUnits: rbc >= 10,
     per5min,
-    fastCitrate: per5min === undefined ? undefined : per5min > 1,
+    fastCitrate: per5min === undefined ? undefined : per5min - 1 > 1e-9,
   };
 }
 
-/** "1 : 1.5" (plasma : RBC) from plasma per RBC; one decimal. */
+/** "1 : 1.5" (plasma : RBC) from plasma per RBC; one decimal, more when it would read as the 1 : 2 limit (B39). */
 export function ratioLabel(plasmaPerRbc: number) {
   if (plasmaPerRbc === 0) return "no plasma";
-  const rbcPerPlasma = Math.round((1 / plasmaPerRbc) * 10) / 10;
-  return `1 : ${rbcPerPlasma}`;
+  return `1 : ${Number(apartFrom(1 / plasmaPerRbc, 2, 1))}`;
 }

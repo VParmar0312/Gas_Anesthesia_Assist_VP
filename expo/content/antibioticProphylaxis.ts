@@ -220,3 +220,10 @@ export const prophylaxisAgents: ProphylaxisAgent[] = [
     redoseHours: null,
   },
 ];
+
+/** B23: the larger dose at this weight, "3g", for an agent whose row above has a weight step (cefazolin only), else null. */
+export function weightStepDose(agent: string, weightKg: number): string | null {
+  const row = prophylaxisAgents.find((a) => a.agent === agent);
+  const step = /; ([\d.]+) g at (\d+) kg or more$/.exec(row?.adult ?? "");
+  return step && weightKg >= Number(step[2]) ? `${step[1]}g` : null;
+}

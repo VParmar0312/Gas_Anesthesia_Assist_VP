@@ -6,6 +6,8 @@ import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { pediatricV1 } from '@/utils/pediatricV1';
+import { doseText } from '@/utils/calculations';
+import { airwayRowLabel, infantAirwayBand, OUTSIDE_BAND } from '@/content/pediatricAirway';
 import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
 import { pediatricSuxView } from '@/content/calculatorViewsV1';
 import { CitationPanel } from '@/components/ui';
@@ -47,6 +49,9 @@ export default function PediatricSetupScreen() {
 
   // v1.0.0 formulas, unchanged, shared with the 2.0 pediatric workspace (utils/pediatricV1.ts, tested).
   const calculations = useMemo(() => pediatricV1(age, weight), [age, weight]);
+
+  // B24: under 1 year Table 42-6 comes first; the app's own tube, blade and LMA numbers stay below it, named as such.
+  const band = infantAirwayBand(age, weight);
 
   const vitalSigns = useMemo(() => {
     return VITAL_SIGNS.find(v => age >= v.minAge && age < v.maxAge) ?? VITAL_SIGNS[VITAL_SIGNS.length - 1];
@@ -110,15 +115,27 @@ export default function PediatricSetupScreen() {
           {/* U2.3c (S-133, D-60): results and doses are not colour-coded by drug or by kind (purple is Suggested only,
               red crisis only, amber a caution with its icon); each row's name says what it is. Values unchanged (D-12). */}
           <SectionHeader title="ETT & Airway Sizing" />
+          {band && (
+            <>
+              <View style={styles.infoCard}>
+                <Text style={styles.formulaTitle}>{band.title}</Text>
+                {band.rows.map((r) => <InfoRow key={r.label} label={r.label} value={r.value} />)}
+                {band.outside && <Text style={styles.formulaText}>{OUTSIDE_BAND}</Text>}
+              </View>
+              <View style={{ marginBottom: 12 }}>
+                <CitationPanel ids={['mm7-ch42']} />
+              </View>
+            </>
+          )}
           <View style={styles.resultsGrid}>
-            <ResultCard label="ETT Uncuffed" value={calculations.ettUncuffed} unit="mm" color={Colors.textPrimary} />
-            <ResultCard label="ETT Cuffed" value={calculations.ettCuffed} unit="mm" color={Colors.textPrimary} />
-            <ResultCard label="ETT Depth" value={calculations.ettDepth} unit="cm" color={Colors.textPrimary} />
-            <ResultCard label="LMA Size" value={calculations.lmaSize} color={Colors.textPrimary} />
+            <ResultCard label={airwayRowLabel('ETT Uncuffed', 'ettUncuffed', band)} value={calculations.ettUncuffed} unit="mm" color={Colors.textPrimary} />
+            <ResultCard label={airwayRowLabel('ETT Cuffed', 'ettCuffed', band)} value={calculations.ettCuffed} unit="mm" color={Colors.textPrimary} />
+            <ResultCard label={airwayRowLabel('ETT Depth', 'ettDepth', band)} value={calculations.ettDepth} unit="cm" color={Colors.textPrimary} />
+            <ResultCard label={airwayRowLabel('LMA Size', 'lmaSize', band)} value={calculations.lmaSize} color={Colors.textPrimary} />
           </View>
 
           <View style={styles.infoCard}>
-            <InfoRow label="Laryngoscope blade" value={calculations.bladeRec} />
+            <InfoRow label={airwayRowLabel('Laryngoscope blade', 'bladeRec', band)} value={calculations.bladeRec} />
             <View style={styles.infoDivider} />
             <InfoRow label="Circuit" value={calculations.circuitType} />
             <View style={styles.infoDivider} />
@@ -175,7 +192,7 @@ export default function PediatricSetupScreen() {
             <View style={styles.infoDivider} />
             <InfoRow label="Acetaminophen IV" value={`${Math.round(weight * 15)} mg IV (15 mg/kg)`} />
             <View style={styles.infoDivider} />
-            <InfoRow label="Ketorolac" value={`${(weight * 0.5).toFixed(1)} mg IV (0.5 mg/kg, max 30 mg)`} />
+            <InfoRow label="Ketorolac" value={`${doseText(weight * 0.5, 1)} mg IV (0.5 mg/kg, max 30 mg)`} />
           </View>
 
           <View style={[styles.formulaCard, { borderColor: Colors.warning }]}>

@@ -22,6 +22,7 @@
  * excludes it). Transdermal fentanyl is a starting drug only (CDC caution 5: absorption varies with heat and other
  * factors).
  */
+import { doseText } from "./calculations";
 
 export interface OpioidEntry {
   name: string;
@@ -126,14 +127,8 @@ export function convertOpioid(
   };
 }
 
-/** "4.5 mg" or "3.8–5 mg"; one decimal below 10, whole numbers from 10 up. */
+/** "4.5 mg" or "3.8–5 mg"; whole numbers from 10 up, one decimal below 10, two significant digits below 1 (B26). */
 export function formatRange([lo, hi]: readonly [number, number], unit: string) {
-  const f = (x: number) =>
-    (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString(
-      "en-US",
-      {
-        useGrouping: false,
-      },
-    );
+  const f = (x: number) => doseText(x, x >= 10 ? 0 : 1).replace(/\.0$/, "");
   return f(lo) === f(hi) ? `${f(lo)} ${unit}` : `${f(lo)}–${f(hi)} ${unit}`;
 }
