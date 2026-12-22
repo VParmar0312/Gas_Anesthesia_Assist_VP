@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Screen, Txt, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
@@ -7,6 +7,7 @@ import { ChevronRight } from "../../../components/ui/icons";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import { useLock } from "../../../features/AppLock";
 import { recordRecent } from "../../../services/data";
+import { resultLines } from "../../../services/librarySearch";
 import type { Entry } from "../../../content/catalog";
 import { calculatorViewHref, calculatorViewOf, toolGroups, toolSearch, toolSearchList } from "../../../content/toolGroups";
 
@@ -32,11 +33,12 @@ const byId = new Map(toolSearchList.map((e) => [e.id, e]));
 
 /**
  * One tool row: EntryRow's flat row without its kind eyebrow (every row on this screen is a tool) and with the summary
- * held to two lines, so more tools show above the fold. The crisis row keeps EntryRow (its eyebrow and crisis tone).
+ * held to two lines, so more tools show above the fold; whole at AX1 and up (resultLines, as Library's rows, S-279). The crisis row keeps EntryRow (its eyebrow and crisis tone).
  * U4.7 fix 4: no icon box per row; the group's panel header carries the icon, and the title gets the row's width.
  */
 function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   // The secondary role (footnote 13/19, 400) is the size EntryRow's summary uses; raw Text for numberOfLines.
   const summaryStyle = useRoleStyle("secondary"),
     summaryProps = useRoleProps("secondary");
@@ -57,7 +59,7 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
         <Txt size={17} bold>
           {entry.title}
         </Txt>
-        <Text numberOfLines={2} {...summaryProps} style={{ ...summaryStyle, color: t.muted }}>
+        <Text numberOfLines={resultLines(fontScale, false, 2)} {...summaryProps} style={{ ...summaryStyle, color: t.muted }}>
           {entry.summary}
         </Text>
       </View>

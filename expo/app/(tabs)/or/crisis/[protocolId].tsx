@@ -1,6 +1,6 @@
 import { Badge, SymbolGlyph } from "../../../../components/ui/clinical";
 import React, { useEffect, useRef, useState, type PropsWithChildren } from "react";
-import { AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
+import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
@@ -21,6 +21,7 @@ import {
   useTheme,
 } from "../../../../components/ui";
 import { textRoles, typeScale } from "../../../../constants/theme";
+import { Refused } from "../../../../features/Refused";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
 import { isV1OnlyCrisis, v1CrisisHref } from "../../../../content/crisisList";
@@ -151,8 +152,12 @@ export default function Protocol() {
     [weight, setWeight] = useState(""),
     [form, setForm] = useState(""),
     [confirmed, setConfirmed] = useState(false),
-    [dose, setDose] = useState<ReturnType<typeof dantroleneBolus> | null>(null),
+    [bolus, setBolus] = useState({ dose: null as ReturnType<typeof dantroleneBolus> | null, refused: "", tries: 0 }),
     [copied, setCopied] = useState(false);
+  // S-316: the helper's result, or why Calculate refused; setting or clearing one clears the other. `tries` counts them,
+  // so the same reason twice shows (and scrolls into view) twice.
+  const { dose, refused } = bolus;
+  const setDose = (next: typeof dose, why = "") => setBolus((b) => ({ dose: next, refused: why, tries: b.tries + 1 }));
   // U4.5 (S-089): the clock time each step was ticked, kept in this page's memory only (the saved session gains no
   // field); after a reload a ticked step shows without a time in the copied summary. U4.5 fix (states): state, not a
   // ref, so a tick shows its time on the step at once.
@@ -293,13 +298,15 @@ export default function Protocol() {
                 form.includes("250") ? "250mg" : "20mg",
               ),
             );
-            setFailure("");
           } catch (e) {
-            setDose(null);
-            setFailure((e as Error).message);
+            const why = (e as Error).message;
+            setDose(null, why);
+            if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(why);
           }
         }}
       />
+      {/* S-316: beside the button it answers; at the top of the page it was about 1,300 px above it. */}
+      {refused ? <Refused key={bolus.tries} reason={refused} /> : null}
       {dose && (
         <>
           <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
@@ -334,6 +341,8 @@ export default function Protocol() {
           <Check
             label="Action acknowledged (clinical reassessment still required)"
             flat
+            // S-273: named by its step, so ticks read one by one can be told apart; the visible words stay in the name.
+            spoken={`${i + 1}. ${a.title}: Action acknowledged (clinical reassessment still required)`}
             checked={!!session?.checked.includes(a.id)}
             onPress={() => toggle(a.id)}
           />

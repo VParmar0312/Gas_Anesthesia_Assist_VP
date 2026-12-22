@@ -1,7 +1,8 @@
 import React from "react";
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
 import { Button, PressableScale, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
+import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AlertCircle, CheckCircle2, ChevronRight } from "../ui/icons";
 import { radius, roles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
@@ -61,6 +62,9 @@ export function LogConfirmCard<F extends string = string>({
 }) {
   const t = useTheme();
   const r = roles(t);
+  // S-274: at large text a value sits under its label (no fixed label column), as Row stacks.
+  const { fontScale } = useWindowDimensions();
+  const large = fontScale >= ACCESSIBILITY_SCALE;
   const line = (role: "success" | "caution", text: string) => {
     const Icon = role === "success" ? CheckCircle2 : AlertCircle;
     return (
@@ -124,7 +128,7 @@ export function LogConfirmCard<F extends string = string>({
           const value = (
             <Text
               style={{
-                flex: stack ? undefined : 1,
+                flex: stack || large ? undefined : 1,
                 color: row.missing ? r.caution.ink : t.text,
                 fontSize: typeScale.callout.size,
                 lineHeight: typeScale.callout.line,
@@ -133,6 +137,37 @@ export function LogConfirmCard<F extends string = string>({
             >
               {row.value}
             </Text>
+          );
+          const parts = (
+            <>
+            <Text
+              style={{
+                width: large ? undefined : 112,
+                color: t.muted,
+                fontSize: typeScale.subhead.size,
+                lineHeight: typeScale.subhead.line,
+              }}
+            >
+              {row.label}
+            </Text>
+            {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
+            {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
+            {stack ? (
+              <View style={{ flex: large ? undefined : 1, alignSelf: large ? "stretch" : undefined, gap: 4 }}>
+                {value}
+                {row.fault ? warn(row.fault) : null}
+                {row.action ? (
+                  // The text button's own padding sits outside the column, so its words line up with the value's.
+                  <View style={{ alignSelf: "flex-start", marginLeft: -16 }}>
+                    <Button plain title={row.action.title} hint={row.action.hint} onPress={row.action.onPress} />
+                  </View>
+                ) : null}
+              </View>
+            ) : (
+              value
+            )}
+            {row.suggested ? <ProvenanceTag from="suggested" /> : null}
+            </>
           );
           const body = (
           <View
@@ -149,33 +184,7 @@ export function LogConfirmCard<F extends string = string>({
               borderColor: t.line,
             }}
           >
-            <Text
-              style={{
-                width: 112,
-                color: t.muted,
-                fontSize: typeScale.subhead.size,
-                lineHeight: typeScale.subhead.line,
-              }}
-            >
-              {row.label}
-            </Text>
-            {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
-            {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
-            {stack ? (
-              <View style={{ flex: 1, gap: 4 }}>
-                {value}
-                {row.fault ? warn(row.fault) : null}
-                {row.action ? (
-                  // The text button's own padding sits outside the column, so its words line up with the value's.
-                  <View style={{ alignSelf: "flex-start", marginLeft: -16 }}>
-                    <Button plain title={row.action.title} hint={row.action.hint} onPress={row.action.onPress} />
-                  </View>
-                ) : null}
-              </View>
-            ) : (
-              value
-            )}
-            {row.suggested ? <ProvenanceTag from="suggested" /> : null}
+            {large ? <View style={{ flex: 1, alignItems: "flex-start", gap: 4 }}>{parts}</View> : parts}
             {field ? <ChevronRight size={18} color={t.muted} strokeWidth={2} /> : null}
           </View>
           );
@@ -204,6 +213,8 @@ export function LogConfirmCard<F extends string = string>({
  */
 function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const large = fontScale >= ACCESSIBILITY_SCALE;
   return (
     <Pressable
       accessibilityRole="switch"
@@ -212,8 +223,8 @@ function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) =
       aria-checked={on}
       onPress={() => onChange(!on)}
       style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "center",
+        flexDirection: large ? "column" : "row",
+        alignItems: large ? "flex-start" : "center",
         gap: 12,
         minHeight: 48,
         paddingVertical: 8,
@@ -224,7 +235,7 @@ function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) =
     >
       <Text
         style={{
-          flex: 1,
+          flex: large ? undefined : 1,
           color: t.text,
           fontSize: typeScale.callout.size,
           lineHeight: typeScale.callout.line,

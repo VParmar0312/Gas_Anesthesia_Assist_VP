@@ -39,6 +39,8 @@ import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
+import { useReducedMotion } from "./useReducedMotion";
+import { otherTabOpened, type TabsState } from "../../utils/tabsCopy";
 
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
 // `from "components/ui"` import is unchanged.
@@ -125,6 +127,19 @@ function BarRight({ slot }: { slot: BarSlot }) {
   // The iOS bar sets its own margins; the web bar puts its right-hand items at the edge.
   return <View style={{ paddingRight: BAR_EDGE_INSET }}>{node}</View>;
 }
+/**
+ * S-314: a push into a tab from a page outside the tabs (Crisis from a tool, a drug or a case) opens a second copy of the
+ * tabs over that page, and Back inside the copy would go to its Today. Closes the copy instead, so the page is there
+ * again with what was typed in it. False when the tabs are not over another page, or another tab was opened in the copy:
+ * closing it would lose what was typed there.
+ */
+type Nav = { getParent: () => Nav | undefined; getState: () => TabsState | undefined; goBack: () => void };
+function closeTabsCopy(navigation: Nav): boolean {
+  const tabs = navigation.getParent(), opened = tabs?.getState(), copy = tabs?.getParent();
+  if (!copy?.getState()?.index || !opened || otherTabOpened(opened)) return false;
+  copy.goBack();
+  return true;
+}
 export function Screen({
   title,
   subtitle,
@@ -167,20 +182,31 @@ export function Screen({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollY = useRef(0);
   const revealTarget = useRef<Measurable | null>(null);
+  // S-316: what a reveal reads when it runs. `under` is the height of the iOS tab bar and home indicator drawn over the
+  // foot of the scroll view, which a footer, the JavaScript tab bar or the keyboard otherwise keeps clear of it.
+  const reduced = useReducedMotion();
+  const band = useRef({ under: 0, animated: false });
+  useLayoutEffect(() => {
+    band.current = {
+      under: footer || inJsTabs || keyboard ? 0 : insets.bottom,
+      animated: Platform.OS === "ios" && !reduced,
+    };
+  });
   const revealNow = useCallback(() => {
     const node = revealTarget.current;
     const scroll = scrollRef.current as (ComponentRef<typeof ScrollView> & Partial<Measurable>) | null;
     const frame = scroll?.measureInWindow?.bind(scroll);
     if (!node || !scroll || !frame) return;
     node.measureInWindow((_x, y, _w, h) =>
-      frame((_sx, sy, _sw, sh) => {
+      frame((_sx, sy, _sw, height) => {
+        const sh = height - band.current.under;
         // The band: the scroll view's frame (it ends at the footer), under the bar even where the bar is drawn over it.
         const top = Math.max(sy, headerHeight) + REVEAL_MARGIN;
         const bottom = sy + sh - REVEAL_MARGIN;
         let by = y + h > bottom ? y + h - bottom : 0;
         if (y - by < top) by = y - top;
         if (Math.abs(by) < 1) return;
-        scroll.scrollTo({ y: Math.max(0, scrollY.current + by), animated: Platform.OS === "ios" });
+        scroll.scrollTo({ y: Math.max(0, scrollY.current + by), animated: band.current.animated });
       }),
     );
   }, [headerHeight]);
@@ -258,7 +284,10 @@ export function Screen({
               {...BAR_CAP_MARK}
               hitSlop={4}
               onPress={() =>
-                onBack ? onBack() : router.canGoBack() ? router.back() : router.replace("/")
+                onBack
+                  ? onBack()
+                  : (firstInStack && closeTabsCopy(navigation)) ||
+                    (router.canGoBack() ? router.back() : router.replace("/"))
               }
               style={({ pressed }) => ({
                 minWidth: 44,
@@ -358,6 +387,7 @@ export function Screen({
           danger
           onPress={() => router.push("/(tabs)/or/crisis")}
           bar
+          once
         />
       )}
     </View>

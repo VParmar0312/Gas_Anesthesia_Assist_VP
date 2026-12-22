@@ -1,7 +1,8 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Appear, useGlove, useTheme } from "../ui";
 import { type LucideIcon } from "../ui/icons";
+import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
@@ -44,6 +45,9 @@ export function ChecklistSection({
 }>) {
   const t = useTheme();
   const glove = useGlove();
+  // S-275: at large text the count sits under the title, as Row stacks; beside it the two were drawn over each other.
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
   if (!total && !know) return null;
@@ -64,7 +68,7 @@ export function ChecklistSection({
       <Rail done={done} total={total} role={complete ? "success" : "action"} />
       <View style={{ flex: 1, gap: 4 }}>
         {/* Progress is included in the spoken button label. The fraction is a visual duplicate. */}
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
@@ -75,7 +79,7 @@ export function ChecklistSection({
               onOpenChange?.(!open);
             }}
             style={({ pressed }) => ({
-              flex: 1,
+              flex: stacked ? undefined : 1,
               minHeight: glove || large ? metrics.gloveTarget : metrics.target,
               justifyContent: "center",
               gap: 2,

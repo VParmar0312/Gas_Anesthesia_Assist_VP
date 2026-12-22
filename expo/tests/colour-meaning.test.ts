@@ -669,6 +669,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/ToolPanel.tsx: <Notice caution> {`From the case: ${tool.choices ?.filter((c) => answered",
       "features/ToolPanel.tsx: <Notice caution> {`From the case: ${tool.fields .filter((f) => prefill[f.",
       "features/ToolPanel.tsx: <Notice caution> {tool.scope}",
+      "features/V1CrisisEvent.tsx: <Notice caution> <Txt bold> {earlier ? \"Earlier event, started\" : \"Closed",
+      "features/V1CrisisEvent.tsx: <Notice caution> Clear saved progress and restart elapsed time for this p",
+      "features/V1CrisisEvent.tsx: <Notice caution> End this event and clear its active progress? The previo",
       "features/case/CaseSuggestions.tsx: <Notice caution> {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(\",",
       "features/filing/CopyFields.tsx: <Notice caution> {intro ?? `ACGME's form has changed since Gas's field ma",
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",
@@ -707,7 +710,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/my-checklists/[id].tsx: <Notice appear> {`Deleted “${deleted.list.title}”.` + (() => { const k =",
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
       "features/CaseImport.tsx: <Notice> {note}",
-      "features/CaseSections.tsx: <Notice appear> {`Deleted “${removed.item.text.slice(0, 60)}”.`}",
+      "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",
       "features/ExportCases.tsx: <Notice> {message}",
       "features/FilingReminder.tsx: <Notice> {note}",
       "features/Recovery.tsx: <Notice> {message}",
@@ -722,8 +725,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // The rose error alert (accessibilityRole alert), counted per file.
     error: {
       "app/(tabs)/log/index.tsx": 1,
-      // s5-a (U5.2): why Save was refused, which AsyncButton drew from the kit before Save moved to the pinned footer.
-      "app/(tabs)/log/new-case.tsx": 1,
       "app/(tabs)/log/rotations.tsx": 1,
       "app/(tabs)/or/block-checklist.tsx": 1,
       "app/(tabs)/or/crisis/[protocolId].tsx": 1,
@@ -736,6 +737,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/today/index.tsx": 1,
       "app/(tabs)/today/pediatric-setup.tsx": 1,
       "app/(tabs)/today/preflight.tsx": 1,
+      // S-318: a tick on a v1.0.0-only crisis page that the phone could not save.
+      "app/appstore/crisis/[protocolId].tsx": 1,
       "app/board.tsx": 1,
       "app/catalogue.tsx": 1,
       "app/file/[id].tsx": 3,
@@ -746,12 +749,16 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/LogFlow.tsx": 1,
       "features/log/QuickLog.tsx": 1,
       "features/log/QuickLogSheet.tsx": 1,
+      // s5-a (U5.2), S-316: why Save (the detailed form) or Calculate (malignant hyperthermia) was refused.
+      "features/Refused.tsx": 1,
       "features/SiriInbox.tsx": 1,
       "features/StoreHealth.tsx": 2,
       "features/ToolPanel.tsx": 1,
       // U3.x (S-169): Today's training card refusing a main site that looks like patient information (content/onboarding.ts
       // homeName, the first-run sheet's rule and notice).
       "features/TrainingSetup.tsx": 1,
+      // S-318: a new event the phone could not start.
+      "features/V1CrisisEvent.tsx": 1,
       // U3.2 fix (S-082): the third is the field's Paste text button's failed read ("Paste directly into the field."),
       // which AsyncButton drew from the kit before Paste became a borderless text button.
       "features/capture/CaptureSheet.tsx": 3,

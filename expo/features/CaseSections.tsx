@@ -55,8 +55,10 @@ import { basisParts, itemBasis } from "../content/caseBasis";
 import {
   DEPTH_LABEL,
   DEPTHS,
+  deletedNote,
   depthNote,
   hasCheckbox,
+  SECTION_ORDER,
   type Depth,
   type TodoSection,
 } from "../content/caseSections";
@@ -69,6 +71,7 @@ import {
   type GasCase,
 } from "../content/caseWorkspace";
 import { describeFindings } from "../utils/deidentify";
+import { lineGuard } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
 import type { CaseTool } from "../content/caseTools";
@@ -213,12 +216,23 @@ export function CaseSections({
   const [editingList, setEditingList] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [draftText, setDraftText] = useState("");
-  const [removed, setRemoved] = useState<{
-    item: CaseItem;
-    index: number;
-    /** S-048: the list as it was, when "Also update" took the line out of it too. */
-    list?: MyChecklist;
-  } | null>(null);
+  // S-317: every deleted line, the last one last; Undo gives them back in that order, so each index still fits.
+  const [deletions, setDeletions] = useState<
+    {
+      item: CaseItem;
+      index: number;
+      section: TodoSection;
+      /** S-048: the list as it was, when "Also update" took the line out of it too. */
+      list?: MyChecklist;
+    }[]
+  >([]);
+  const removed = deletions[deletions.length - 1];
+  // S-315: a line ticked in the room, or dismissed, leaves the list at once and the next one moves under the finger, so
+  // a second tap within BOUNCE_MS on another line does nothing.
+  const [mayTap] = useState(() => lineGuard());
+  const tapLine = (it: CaseItem, leaves: boolean, change: (x: GasCase) => GasCase) => {
+    if (mayTap(it.text, leaves)) void save(change);
+  };
   const [said, setSaid] = useState("");
   const [adding, setAdding] = useState("");
   const { data: lists } = useStore(myChecklistStore);
@@ -267,13 +281,14 @@ export function CaseSections({
   };
   const remove = (k: number) => {
     const item = c.checklist[k];
-    if (!item) return;
+    const section = groups.find((g) => g.items.some((i) => i.k === k))?.section;
+    if (!item || !section) return;
     setEditing(null);
     const id = listIdOf(item);
     const list =
       id && updatesList(c, id) ? lists.find((l) => l.id === id) : undefined;
     if (run({ kind: "remove", index: k }, ""))
-      setRemoved({ item, index: k, list });
+      setDeletions((d) => [...d, { item, index: k, section, list }]);
   };
   /** S-048: a new line in place, after the last line drawn in the section. */
   const addLine = (after: number) => {
@@ -293,34 +308,42 @@ export function CaseSections({
   // S-048: the lists whose lines are on the case, asked about once per case while editing.
   const listsIn = (items: { k: number }[]) =>
     lists.filter((l) => items.some((i) => listIdOf(c.checklist[i.k]) === l.id));
+  // S-317: "Deleted" and Undo sit where the line was: before the line after it in its open section; under the section
+  // when it has folded; and in the section's old place when that was its last line.
+  const home = removed
+    ? groups.filter((g) => SECTION_ORDER.indexOf(g.section) <= SECTION_ORDER.indexOf(removed.section)).pop()
+    : undefined;
+  const inHome = !!home && home.section === removed?.section && isOpen(home.section);
+  const nextLine = inHome ? home.items.find((i) => i.k >= removed.index)?.k : undefined;
+  const undoLine = removed ? (
+    <View key={`deleted-${deletions.length}`} style={{ gap: 8 }}>
+      <Notice appear>{deletedNote(removed.item.text)}</Notice>
+      <Button
+        subtle
+        title="Undo delete"
+        onPress={() => {
+          const r = removed;
+          setDeletions((d) => d.slice(0, -1));
+          void save((x) => restoreCaseItem(x, r.item, r.index, new Date()));
+          // S-048: the list it was also taken out of gets its line back.
+          const prev = r.list;
+          if (prev)
+            void myChecklistStore.update((v) =>
+              v.map((l) => (l.id === prev.id ? prev : l)),
+            );
+        }}
+      />
+    </View>
+  ) : null;
   return (
     <>
       {toolSheet}
-      {removed ? (
-        <Notice appear>{`Deleted “${removed.item.text.slice(0, 60)}”.`}</Notice>
-      ) : null}
-      {removed ? (
-        <Button
-          subtle
-          title="Undo delete"
-          onPress={() => {
-            const r = removed;
-            setRemoved(null);
-            void save((x) => restoreCaseItem(x, r.item, r.index, new Date()));
-            // S-048: the list it was also taken out of gets its line back.
-            const prev = r.list;
-            if (prev)
-              void myChecklistStore.update((v) =>
-                v.map((l) => (l.id === prev.id ? prev : l)),
-              );
-          }}
-        />
-      ) : null}
       {said ? (
         <Txt muted size={13}>
           {said}
         </Txt>
       ) : null}
+      {home ? null : undoLine}
       {groups.map((g, index) => (
         <Assemble key={g.section} on={assemble} index={index}>
           <ChecklistSection
@@ -376,6 +399,7 @@ export function CaseSections({
 
               return (
                 <React.Fragment key={it.k}>
+                  {nextLine === it.k ? undoLine : null}
                   {!prev || itemBasis(c, prev) !== basis ? (
                     <BasisLine basis={basis} />
                   ) : null}
@@ -392,13 +416,13 @@ export function CaseSections({
                       kind={hasCheckbox(it) ? "do" : "know"}
                       checked={it.done}
                       onToggle={() =>
-                        void save((x) => toggleCaseItem(x, it.k, new Date()))
+                        tapLine(it, view.stage === "room", (x) => toggleCaseItem(x, it.k, new Date()))
                       }
                       onAccept={() =>
-                        void save((x) => acceptCaseItem(x, it.k, new Date()))
+                        tapLine(it, false, (x) => acceptCaseItem(x, it.k, new Date()))
                       }
                       onDismiss={() =>
-                        void save((x) => removeCaseItem(x, it.k, new Date()))
+                        tapLine(it, true, (x) => removeCaseItem(x, it.k, new Date()))
                       }
                       onLongPress={
                         it.provenance === "suggested"
@@ -466,6 +490,7 @@ export function CaseSections({
                 </React.Fragment>
               );
             })}
+            {inHome && home.section === g.section && nextLine === undefined ? undoLine : null}
             {editingList === g.section && g.items.length ? (
               <View style={{ gap: 8 }}>
                 <Field
@@ -483,6 +508,7 @@ export function CaseSections({
               </View>
             ) : null}
           </ChecklistSection>
+          {!inHome && home?.section === g.section ? undoLine : null}
         </Assemble>
       ))}
     </>

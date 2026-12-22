@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { PressableScale, useRoleProps, useTheme } from "../ui";
 import { AlertCircle } from "../ui/icons";
+import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { owedLine, stageRole, type CaseStage } from "./model";
@@ -39,7 +40,7 @@ export function CaseCard({
   /**
    * U4.1 (S-085): the facts and next lines wrap instead of ending in an ellipsis, so at large text no fact is lost and
    * the next step reads to its end (Plan: a few cards, read while preparing). Off by default: the other screens keep
-   * one line of facts and two of next.
+   * one line of facts and two of next. S-278: at large text (Row's ACCESSIBILITY_SCALE) both wrap everywhere.
    */
   wrap?: boolean;
   /**
@@ -57,6 +58,7 @@ export function CaseCard({
   // U1.6 (S-013): the title takes the cardTitle role (17/25, 600; no cap at AX1 and up, GAS2-U16-1 (a)). The hero card
   // keeps title2 22/28 below AX1 and drops to the cardTitle size at AX1 and up, as screen and section titles do.
   const { fontScale } = useWindowDimensions();
+  if (fontScale >= ACCESSIBILITY_SCALE) wrap = true;
   const cardTitle = roleStyle("cardTitle", fontScale);
   const titleStyle =
     hero && fontScale < AX1

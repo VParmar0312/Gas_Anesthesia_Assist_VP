@@ -147,8 +147,8 @@ test("U4.7: /or/tools is its own grouped screen: no type chips, no tiles, flat r
   assert.match(src, /if \(entry\.id === "gas-crisis"\) return <EntryRow entry=\{\{ \.\.\.entry, kind: "crisis" \}\} flat \/>;/);
   assert.equal(src.match(/<EntryRow\b/g)?.length, 1);
   assert.doesNotMatch(src, /toUpperCase\(\)/, "no TOOL eyebrow");
-  // The summary is held to two lines.
-  assert.match(src, /<Text numberOfLines=\{2\} \{\.\.\.summaryProps\} style=\{\{ \.\.\.summaryStyle, color: t\.muted \}\}> \{entry\.summary\} <\/Text>/);
+  // The summary is held to two lines, and to none from AX1 (S-279, as the Library's rows).
+  assert.match(src, /<Text numberOfLines=\{resultLines\(fontScale, false, 2\)\} \{\.\.\.summaryProps\} style=\{\{ \.\.\.summaryStyle, color: t\.muted \}\}> \{entry\.summary\} <\/Text>/);
   assert.match(src, /useRoleStyle\("secondary"\)/);
   // No subtitle under the title; the no-match state offers its one action.
   assert.match(src, /<Screen title="Tools">/);

@@ -1,9 +1,10 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Platform, Pressable, Text, type TextProps, View } from "react-native";
 import { metrics, radius, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { FilledButtons, useGlove, useTheme } from "./theme";
 import { BAR_CAP_MARK } from "./Txt";
+import { tapGuard } from "../../utils/tapGuard";
 
 /** S-236: how far inside its 44 pt target a bar button's face is drawn on iOS (the bar shows the middle 36 pt). */
 const BAR_FACE_INSET = 3;
@@ -28,6 +29,7 @@ export function Button({
   expanded,
   fill = false,
   bar = false,
+  once = false,
   capText = false,
   plain = false,
   focal = false,
@@ -54,6 +56,8 @@ export function Button({
    * minimum target (Apple HIG) with less padding, and glove mode does not grow it past the bar.
    */
   bar?: boolean;
+  /** S-319: a second tap within BOUNCE_MS does nothing (Crisis in the bar, which would open its list twice). */
+  once?: boolean;
   /**
    * S-138 (7): cap the text at the bar's scale (BAR_TEXT_MAX_SCALE) and offer the large content viewer, without the
    * bar's 44 pt layout: the button keeps its 48 pt target and still grows to the glove target in glove mode (the
@@ -93,6 +97,7 @@ export function Button({
   // covered by the one provider, so none can bring a filled teal button back onto the OR tab.
   const filled = useContext(FilledButtons);
   if (!filled && !plain && !danger) subtle = true;
+  const [mayTap] = useState(tapGuard);
   const ring = focal && subtle && !danger && !plain && !selected;
   // The button's line: the action colour when selected or focal (D-60: teal is the action, a control), none on a plain
   // or filled button, the rose line on a subtle danger one. The focal label takes the same colour as its hairline.
@@ -140,7 +145,7 @@ export function Button({
       aria-pressed={selected}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={onPress}
+      onPress={once ? () => mayTap() && onPress() : onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 600 : undefined}
       // U1.8 fix (Y-11): the bar text is capped, so iOS shows it large on a long press with Larger Text on.

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Screen,
@@ -15,7 +15,6 @@ import {
   Icon,
   PressableScale,
   useGlove,
-  useRevealInScreen,
   useTheme,
 } from "../../../components/ui";
 import { View, useWindowDimensions } from "react-native";
@@ -24,6 +23,7 @@ import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
 import { numberInput } from "../../../utils/calculations";
 import { deidentify, describeFindings } from "../../../utils/deidentify";
+import { Refused } from "../../../features/Refused";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { caseMonths, monthTitle, monthTitleIn } from "../../../utils/dayTitle";
 import { localDate } from "../../../content/serviceDay";
@@ -150,30 +150,6 @@ function MonthChoice({
         </View>
       ) : null}
     </>
-  );
-}
-
-/**
- * s5-a (U5.2): why Save was refused, at the end of the form and scrolled into view as it appears, as Save is pinned and
- * may be tapped from anywhere in the form. Then let go of, so a field tapped next is not scrolled away.
- */
-function RefusedSave({ reason }: { reason: string }) {
-  const reveal = useRevealInScreen();
-  const box = useRef<ComponentRef<typeof View>>(null);
-  useEffect(() => {
-    reveal(box.current);
-    const letGo = setTimeout(() => reveal(null), 500);
-    return () => {
-      clearTimeout(letGo);
-      reveal(null);
-    };
-  }, [reveal]);
-  return (
-    <View ref={box}>
-      <Notice error appear>
-        {reason}
-      </Notice>
-    </View>
   );
 }
 
@@ -320,7 +296,7 @@ function Form({ existing }: { existing?: CaseRecord }) {
         checked={reviewed}
         onPress={() => setReviewed(!reviewed)}
       />
-      {refused.reason ? <RefusedSave key={refused.tries} reason={refused.reason} /> : null}
+      {refused.reason ? <Refused key={refused.tries} reason={refused.reason} /> : null}
       {/* s5-a (U5.2, B-11): Save stays in reach at the foot of the form. What stops a save shows at the form's end, in the
           scrolling content: in the footer, at the largest text sizes, it covered the form and pushed Save off the screen. */}
       <ScreenFooter>

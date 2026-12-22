@@ -315,6 +315,11 @@ test("screen: the one-line choice, Move up / Move down and Add a line on the cas
   // Ticks only ever save the case.
   assert.match(
     src,
-    /onToggle=\{\(\) =>\s+void save\(\(x\) => toggleCaseItem\(x, it\.k, new Date\(\)\)\)/,
+    /onToggle=\{\(\) =>\s+tapLine\(it, view\.stage === "room", \(x\) => toggleCaseItem\(x, it\.k, new Date\(\)\)\)/,
+  );
+  // S-315: tapLine drops the second tap of a double tap and otherwise saves the case, and nothing else.
+  assert.match(
+    src,
+    /const tapLine = \([^)]*change: \(x: GasCase\) => GasCase\) => \{\s*if \(mayTap\(it\.text, leaves\)\) void save\(change\);\s*\};/,
   );
 });

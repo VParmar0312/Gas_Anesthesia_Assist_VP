@@ -120,7 +120,10 @@ export default function OperatingRoom() {
       <Txt>Resume progress below. Elapsed time is not a medication alarm.</Txt>
       {events.map((event) => {
         const entry = crisisEntries.find((e) => e.id === event.protocol);
-        return entry ? <EntryRow key={entry.id} entry={entry} /> : null;
+        if (entry) return <EntryRow key={entry.id} entry={entry} />;
+        // S-318: a protocol with only its v1.0.0 screen keeps its event too.
+        const v1 = v1OnlyCrisisEntries.find((e) => e.id === event.protocol);
+        return v1 ? <EntryRow key={v1.id} entry={v1} href={v1CrisisHref(v1.id)} /> : null;
       })}
     </Panel>
   ) : null;

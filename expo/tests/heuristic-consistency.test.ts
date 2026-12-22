@@ -44,13 +44,14 @@ test("one name for the reading view: View, Quick or In-depth, on every page", ()
 
 test("stack screens: Back and Crisis share the stack's bar; a crisis protocol has no Crisis button", () => {
   // U1.8 (Y-11): the bar replaces the in-page top row. Its one Back (where onBack decides, or the screen is first in
-  // its own stack, so the stack draws none) calls onBack, else steps back, else opens the start; the system Back and
+  // its own stack, so the stack draws none) calls onBack, else closes the copy of the tabs that Crisis opened over a
+  // tool, drug or case page (S-314), else steps back, else opens the start; the system Back and
   // swipe-back step aside only for onBack. Crisis stays on the right, one button in one style.
   const ui = read(whereIs("navigation.setOptions(", "kit")[0]);
   const bar = ui.slice(ui.indexOf("headerBackVisible"), ui.indexOf('accessibilityRole="header"'));
   assert.match(
     bar,
-    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*accessibilityLabel="Back"[\s\S]*onPress=\{\(\) =>\s*onBack \? onBack\(\) : router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
+    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*accessibilityLabel="Back"[\s\S]*onPress=\{\(\) =>\s*onBack\s*\? onBack\(\)\s*: \(firstInStack && closeTabsCopy\(navigation\)\) \|\|\s*\(router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
   );
   // The fallback asks this stack alone: canGoBack() bubbles to the tabs and would hide Back on a screen opened first in
   // another tab's stack (Plan > Crisis to /or/crisis).

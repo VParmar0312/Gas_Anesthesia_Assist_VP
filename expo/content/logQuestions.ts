@@ -300,8 +300,9 @@ export const readyToLog = (c: GasCase) =>
  * U3.3 (S-005, S-102): every row of the confirmation card reopens its own question. Date and pain entry are never asked
  * by logQuestions (Gas sets the date; a pain case is made as one), so they sit outside LOG_ORDER and the ask flow and
  * answerLogQuestion are unchanged. A reopened question asks for any value the form accepts, whether or not the field is
- * owed; the value on the case is named in the hint. The multi Anesthesia question starts with the case's techniques
- * chosen (`picked`), so an added technique never drops one already there. A value that is still a suggestion keeps its
+ * owed; the value on the case is named in the hint and, when it is among the answers shown, is the chosen one
+ * (`picked`, S-276). The multi Anesthesia question starts with the case's techniques chosen, so an added technique
+ * never drops one already there. A value that is still a suggestion keeps its
  * Suggested mark on the reopened card, as on the row that opened it (D-51, rule 10): `suggested` for one value,
  * `suggestedPicked` for two or more chosen techniques.
  */
@@ -344,7 +345,7 @@ export interface ReopenQuestion extends Omit<LogQuestion, "field"> {
   /** Words to show for an option whose value is not itself readable (a date). */
   labels?: Record<string, string>;
   /**
-   * The case's own answers, already chosen when the card opens (the multi Anesthesia question). When they are still a
+   * The case's own answers, already chosen when the card opens. When they are still a
    * suggestion they are marked: `suggested` for one technique, `suggestedPicked` for two or more.
    */
   picked?: string[];
@@ -416,7 +417,10 @@ export function reopenQuestion(
   context: ReopenContext = {},
 ): ReopenQuestion | undefined {
   if (!reopenApplies(c, field)) return undefined;
-  const now = shownValue(c, field);
+  // S-276: while the case still asks for its ASA class or age band the draft holds only the form's placeholder (B04,
+  // caseWorkspace.ts knownFacts), so the card neither names it nor draws it as the chosen answer.
+  const placeholder = (field === "asa" || field === "ageBand") && (c.asks ?? []).some((a) => a.field === field);
+  const now = placeholder ? undefined : shownValue(c, field);
   // U3.3 fix (D-51, rule 10): a value still suggested is marked on the card as on the row that opened it.
   const marked = !!now && stillSuggested(c, field);
   const base =
@@ -433,6 +437,9 @@ export function reopenQuestion(
   const q = (x: Omit<ReopenQuestion, "field" | "question" | "hint">) => {
     const out: ReopenQuestion = { field, question: base.question, ...x };
     if (hint) out.hint = hint;
+    // S-276: the answer on the case is announced and drawn as the chosen one.
+    const value = field === "date" ? c.draft.date : now;
+    if (!out.picked && value && out.options.includes(value)) out.picked = [value];
     return out;
   };
   if (field === "date") {

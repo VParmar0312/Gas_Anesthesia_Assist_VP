@@ -7,6 +7,7 @@ import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 export function Check({
   label,
+  spoken,
   labelNode,
   checked,
   onPress,
@@ -15,6 +16,8 @@ export function Check({
   round = false,
 }: {
   label: string;
+  /** The spoken name when the visible label alone does not tell this tick from the others; it contains the label. */
+  spoken?: string;
   /** M-10: a richer rendering of the same text (for example highlighted doses); `label` stays the spoken label. */
   labelNode?: React.ReactNode;
   checked: boolean;
@@ -44,7 +47,7 @@ export function Check({
       accessibilityState={{ checked, disabled }}
       aria-checked={checked}
       aria-disabled={disabled}
-      accessibilityLabel={label}
+      accessibilityLabel={spoken ?? label}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

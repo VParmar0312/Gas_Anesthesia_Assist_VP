@@ -40,6 +40,7 @@ export default function TargetControl({
         <Button
           subtle
           title={badge ? "Change my target" : "Set my target"}
+          label={`${badge ? "Change" : "Set"} my target: ${row.title}`}
           onPress={onEdit}
         />
       </View>

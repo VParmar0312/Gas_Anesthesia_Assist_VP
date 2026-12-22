@@ -185,23 +185,22 @@ export function CasePage({
       {/* U3.3 third fix pass (hierarchy): a case on ACGME says so first, under the header, above the stage control. */}
       <FiledStatus c={c} />
       {place === "or" ? null : stageRow}
-      {!logging ? (
-        <ScreenFooter>
-          {feedback ? <Toast message={feedback} /> : null}
-          {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
-              tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
-              action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}
-          <Button
-            title={view.action}
-            subtle={place === "or"}
-            focal={place === "or"}
-            onPress={() => {
-              hush();
-              log();
-            }}
-          />
-        </ScreenFooter>
-      ) : null}
+      {/* S-280: it stays under the open log sheet, so on the web the button that opened the sheet is there for focus. */}
+      <ScreenFooter>
+        {feedback ? <Toast message={feedback} /> : null}
+        {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
+            tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
+            action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}
+        <Button
+          title={view.action}
+          subtle={place === "or"}
+          focal={place === "or"}
+          onPress={() => {
+            hush();
+            log();
+          }}
+        />
+      </ScreenFooter>
       <CaseTools tools={view.tools} caseId={c.id} />
       {/* U3.3 third fix pass (states): no preparation nudge on a case that is already on ACGME. */}
       {sent ? null : (

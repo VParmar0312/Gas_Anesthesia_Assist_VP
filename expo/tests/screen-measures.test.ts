@@ -101,9 +101,9 @@ test("s5-a (B-11): Log a case and the detailed form's Save sit in the pinned foo
 
 test("s5-a (U5.2): a refused save shows its reason in the form, not in the pinned footer, and --ax5 measures it", () => {
   const form = flat("app", "(tabs)", "log", "new-case.tsx");
-  assert.match(form, /\{refused\.reason \? <RefusedSave key=\{refused\.tries\} reason=\{refused\.reason\} \/> : null\}[^<]*<ScreenFooter>/);
+  assert.match(form, /\{refused\.reason \? <Refused key=\{refused\.tries\} reason=\{refused\.reason\} \/> : null\}[^<]*<ScreenFooter>/);
   assert.match(form, /onError=\{\(reason\) => setRefused\(\(r\) => \(\{ reason, tries: r\.tries \+ 1 \}\)\)\}/);
-  assert.match(form, /reveal\(box\.current\);/, "Save is pinned, so the reason is scrolled into view");
+  assert.match(flat("features", "Refused.tsx"), /reveal\(box\.current\);/, "Save is pinned, so the reason is scrolled into view");
   const kit = flat("components", "ui", "Appear.tsx");
   assert.match(kit, /const fail = onError \?\? setError;/);
   assert.equal(kit.match(/setError\(/g), null, "with onError the button draws no notice of its own");

@@ -7,9 +7,11 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
-import { CitationPanel, useDoseRoom } from '@/components/ui';
+import { CitationPanel, Notice, useDoseRoom } from '@/components/ui';
 import { openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
+import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent } from '@/features/V1CrisisEvent';
+import { startedTitle } from '@/utils/crisisSteps';
 import { textRoles } from '@/constants/theme';
 
 export default function ProtocolDetailScreen() {
@@ -19,23 +21,20 @@ export default function ProtocolDetailScreen() {
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  // S-318: a protocol with no 2.0 page keeps its ticks when the resident leaves it.
+  const { ticked, startedAt, failure, toggle } = useV1CrisisTicks(protocolId);
+  // An event already saved when the page opened is named above the steps, since it may be an earlier patient's; one
+  // started here shows its start under them, so the first tick moves no step under the finger.
+  const [openedAt] = useState(Date.now);
+  const resumed = startedAt !== undefined && startedAt < openedAt;
   const [dantroleneWeight, setDantroleneWeight] = useState<number>(70);
 
   const toggleStep = useCallback((stepId: string) => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-    setCompletedSteps(prev => {
-      const next = new Set(prev);
-      if (next.has(stepId)) {
-        next.delete(stepId);
-      } else {
-        next.add(stepId);
-      }
-      return next;
-    });
-  }, []);
+    toggle(stepId);
+  }, [toggle]);
 
   const dantroleneDose = useMemo(() => dantroleneV1(dantroleneWeight), [dantroleneWeight]);
 
@@ -103,60 +102,73 @@ export default function ProtocolDetailScreen() {
           </View>
         )}
 
+        <EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} />
+
         <Text style={styles.stepsHeader}>
-          Steps ({completedSteps.size}/{protocol.steps.length})
+          Steps ({ticked.length}/{protocol.steps.length})
         </Text>
 
         {protocol.steps.map((step) => {
-          const isDone = completedSteps.has(step.id);
+          const isDone = ticked.includes(step.id);
           return (
-            <Pressable
-              key={step.id}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: isDone }}
-              aria-checked={isDone}
-              style={[
-                styles.stepCard,
-                step.isCritical && styles.stepCardCritical,
-                isDone && styles.stepCardDone,
-              ]}
-              onPress={() => toggleStep(step.id)}
-            >
-              <View style={styles.stepLeft}>
-                <View style={[
-                  styles.stepNumber,
-                  { backgroundColor: step.isCritical ? Colors.emergency : Colors.accent },
-                ]}>
-                  {isDone ? (
-                    <CheckCircle2 size={18} color={Colors.textInverse} />
-                  ) : (
-                    <Text style={styles.stepNumberText}>{step.order}</Text>
+            <React.Fragment key={step.id}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isDone }}
+                aria-checked={isDone}
+                style={[
+                  styles.stepCard,
+                  step.isCritical && styles.stepCardCritical,
+                  isDone && styles.stepCardDone,
+                ]}
+                onPress={() => toggleStep(step.id)}
+              >
+                <View style={styles.stepLeft}>
+                  <View style={[
+                    styles.stepNumber,
+                    { backgroundColor: step.isCritical ? Colors.emergency : Colors.accent },
+                  ]}>
+                    {isDone ? (
+                      <CheckCircle2 size={18} color={Colors.textInverse} />
+                    ) : (
+                      <Text style={styles.stepNumberText}>{step.order}</Text>
+                    )}
+                  </View>
+                </View>
+                <View style={styles.stepContent}>
+                  <Text style={[
+                    styles.stepAction,
+                    step.isCritical && styles.stepActionCritical,
+                    isDone && styles.stepActionDone,
+                  ]}>
+                    {step.action}
+                  </Text>
+                  {step.detail && (
+                    <Text
+                      accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room)}
+                      style={[styles.stepDetail, isDone && styles.stepDetailDone]}
+                    >
+                      {openDoses(step.detail, room)}
+                    </Text>
                   )}
                 </View>
-              </View>
-              <View style={styles.stepContent}>
-                <Text style={[
-                  styles.stepAction,
-                  step.isCritical && styles.stepActionCritical,
-                  isDone && styles.stepActionDone,
-                ]}>
-                  {step.action}
-                </Text>
-                {step.detail && (
-                  <Text
-                    accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room)}
-                    style={[styles.stepDetail, isDone && styles.stepDetailDone]}
-                  >
-                    {openDoses(step.detail, room)}
-                  </Text>
+                {/* Kept in place, unseen, on a ticked step: without it the text rewrapped and the steps below moved. */}
+                {step.isCritical && (
+                  <AlertCircle size={18} color={isDone ? 'transparent' : Colors.emergency} style={styles.criticalIcon} />
                 )}
-              </View>
-              {step.isCritical && !isDone && (
-                <AlertCircle size={18} color={Colors.emergency} style={styles.criticalIcon} />
+              </Pressable>
+              {/* Under the step it answers, so no step above the finger moves. */}
+              {failure?.step === step.id && (
+                <View style={styles.failure}>
+                  <Notice error>{failure.reason}</Notice>
+                </View>
               )}
-            </Pressable>
+            </React.Fragment>
           );
         })}
+
+        {startedAt !== undefined && !resumed && <Text style={styles.started}>Started {startedTitle(startedAt)}</Text>}
+        {startedAt !== undefined && <V1CrisisEvent protocol={protocol.id} />}
 
         {/* V-D52l: what these steps were checked against; collapsed, so the steps stay first. */}
         <CitationPanel ids={crisisV1Sources[protocol.id] ?? []} />
@@ -251,6 +263,14 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     ...textRoles.cardTitle,
     color: Colors.textPrimary,
     marginBottom: 12,
+  },
+  started: {
+    ...textRoles.secondary,
+    color: Colors.textSecondary,
+    marginBottom: 12,
+  },
+  failure: {
+    marginBottom: 8,
   },
   stepCard: {
     flexDirection: 'row',

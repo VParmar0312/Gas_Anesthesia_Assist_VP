@@ -38,6 +38,7 @@ function AppStoreStack() {
         danger
         onPress={() => router.push("/(tabs)/or/crisis")}
         bar
+        once
       />
     </View>
   );

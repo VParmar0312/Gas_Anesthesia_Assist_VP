@@ -294,3 +294,10 @@ export function defaultDepth(year: number | undefined): Depth {
       ? "minimal"
       : "full";
 }
+
+/** S-317: names a deleted line. One over 60 characters is cut after its last whole word, without the comma left there. */
+export function deletedNote(text: string): string {
+  if (text.length <= 60) return `Deleted “${text}”.`;
+  const words = text.slice(0, 61).replace(/\s+\S*$/, "").slice(0, 60);
+  return `Deleted “${words.replace(/[\s,;:.(–—-]+$/, "")}…”`;
+}

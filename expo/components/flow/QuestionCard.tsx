@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
+import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
@@ -34,6 +35,8 @@ export interface Question {
  * that one value at once (S-039, D-76: one technique in one tap). "Other" opens the remaining accepted values, or a
  * text field for a typed answer. Nothing is pre-selected: a suggested answer is only marked. A reopened question
  * starts with the case's own answers chosen (`picked`, U3.3); any of them still a suggestion keeps its mark.
+ * S-272: at large text "Only this" sits close under its answer, with a wide gap before the next answer so it is not
+ * taken for that one's, and the Suggested mark sits under the words, as Row stacks.
  * A typed answer saves when the field loses focus, on Return, or with "Use"; while text is typed, "Skip for now"
  * is not offered, so typed text is never dropped (Z-02b).
  */
@@ -55,6 +58,8 @@ export function QuestionCard({
   const t = useTheme();
   const glove = useGlove();
   const r = roles(t);
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const [other, setOther] = useState(false);
   const [picked, setPicked] = useState<string[]>(() => [...(q.picked ?? [])]);
   const [typed, setTyped] = useState("");
@@ -107,7 +112,7 @@ export function QuestionCard({
       </View>
       <View
         accessibilityRole={q.multi ? undefined : "radiogroup"}
-        style={{ gap: 8 }}
+        style={{ gap: stacked && q.multi ? 24 : 8 }}
       >
         {options.map((v) => {
           const on = picked.includes(v);
@@ -120,7 +125,7 @@ export function QuestionCard({
               accessibilityLabel={`${q.question} ${q.labels?.[v] ?? v}${isSuggested(v) ? ", suggested" : ""}`}
               onPress={() => choose(v, "toggle")}
               style={({ pressed }) => ({
-                flex: 1,
+                flex: stacked ? undefined : 1,
                 minHeight: min,
                 flexDirection: "row",
                 alignItems: "center",
@@ -134,18 +139,27 @@ export function QuestionCard({
                 opacity: pressed ? 0.75 : 1,
               })}
             >
-              <Text
+              <View
                 style={{
                   flex: 1,
-                  color: t.text,
-                  fontSize: typeScale.body.size,
-                  lineHeight: typeScale.body.line,
-                  fontWeight: on ? "700" : "400",
+                  flexDirection: stacked ? "column" : "row",
+                  alignItems: stacked ? "flex-start" : "center",
+                  gap: 8,
                 }}
               >
-                {q.labels?.[v] ?? v}
-              </Text>
-              {isSuggested(v) ? <ProvenanceTag from="suggested" /> : null}
+                <Text
+                  style={{
+                    flex: stacked ? undefined : 1,
+                    color: t.text,
+                    fontSize: typeScale.body.size,
+                    lineHeight: typeScale.body.line,
+                    fontWeight: on ? "700" : "400",
+                  }}
+                >
+                  {q.labels?.[v] ?? v}
+                </Text>
+                {isSuggested(v) ? <ProvenanceTag from="suggested" /> : null}
+              </View>
               {on ? (
                 <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
               ) : null}
@@ -154,7 +168,7 @@ export function QuestionCard({
           if (!q.multi) return row;
           // A sibling of the answer row, not inside it, so each is its own control for touch and the screen reader.
           return (
-            <View key={v} style={{ flexDirection: "row", gap: 8 }}>
+            <View key={v} style={{ flexDirection: stacked ? "column" : "row", gap: stacked ? 4 : 8 }}>
               {row}
               <Pressable
                 accessibilityRole="button"

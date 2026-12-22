@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
+import { ACCESSIBILITY_SCALE } from '@/components/ui/Row';
 
 const STOP_BANG_QUESTIONS = [
   { label: 'S – Snoring', detail: 'Do you snore loudly (louder than talking or heard through closed doors)?' },
@@ -100,12 +101,14 @@ function ToggleRow({ label, options, selected, onChange }: {
   abnormalIndex?: number;
 }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  // S-320: at large text the options stack at full width, as Row does; side by side "Adequate" ran out of its box.
+  const stacked = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   // U2.3c (S-133, D-60): an abnormal answer is drawn as any selected answer (the accent), as the v1 calculators' PCN
   // allergy toggle is; its words say it is abnormal (abnormalIndex no longer changes the colour).
   return (
     <View style={styles.toggleRow}>
       <Text style={styles.toggleLabel}>{label}</Text>
-      <View style={styles.toggleOptions}>
+      <View style={[styles.toggleOptions, stacked && styles.toggleOptionsStacked]}>
         {options.map((opt, idx) => {
           return (
             <Pressable
@@ -115,6 +118,7 @@ function ToggleRow({ label, options, selected, onChange }: {
               aria-pressed={idx === selected}
               style={[
                 styles.toggleBtn,
+                !stacked && styles.toggleBtnShared,
                 idx === selected && styles.toggleBtnActive,
               ]}
               onPress={() => {
@@ -415,7 +419,7 @@ export default function AirwayAssessmentScreen() {
 }
 
 /** Tap targets sized by useLegacyStyles: 48 pt, or 64 pt in glove mode (B-11, B-28). */
-const CONTROLS = ['lemonItem', 'sectionTab', 'segmentItem', 'stopBangItem'] as const;
+const CONTROLS = ['lemonItem', 'sectionTab', 'segmentItem', 'stopBangItem', 'toggleBtn'] as const;
 
 const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
@@ -479,8 +483,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   toggleRow: { paddingVertical: 8 },
   toggleLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 8 },
   toggleOptions: { flexDirection: 'row', gap: 8 },
+  toggleOptionsStacked: { flexDirection: 'column' },
+  toggleBtnShared: { flex: 1 },
   toggleBtn: {
-    flex: 1,
     minHeight: 44,
     justifyContent: 'center',
     paddingVertical: 8,

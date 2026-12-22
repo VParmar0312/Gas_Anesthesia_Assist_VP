@@ -33,6 +33,7 @@ import {
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { useKeyboardReveal } from "./useKeyboardReveal";
+import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
 
 /**
@@ -64,7 +65,12 @@ export function SheetRow({ href, title }: { href: Href; title: string }) {
 type WebNode = {
   focus?: (options?: { preventScroll?: boolean }) => void;
   contains?: (node: unknown) => boolean;
+  isConnected?: boolean;
 };
+const webPage = () =>
+  Platform.OS === "web"
+    ? (globalThis as { document?: { activeElement?: WebNode; body?: unknown } }).document
+    : undefined;
 
 /**
  * U3.3 third fix pass (native feel), the drawn sheet on the web only. As the sheet opens, react-native-web's modal focus
@@ -75,6 +81,8 @@ type WebNode = {
  * control and its style draws no ring). The trap then sees focus inside and leaves it; Tab goes on to the fields and
  * Shift-Tab to the bar, where a keyboard user still sees each control's ring. iOS and Android run nothing here; the
  * native sheet is unchanged.
+ * S-280: the trap then took the title for what was focused before the sheet, so closing it left focus on nothing. The
+ * control that opened the sheet, read before the sheet is drawn, gets it back.
  */
 function SheetFirstFocus({
   title,
@@ -92,6 +100,15 @@ function SheetFirstFocus({
     if (!heading?.focus || (active && box?.contains?.(active))) return;
     heading.focus({ preventScroll: true });
   }, [title, sheet]);
+  const [opener] = useState(() => webPage()?.activeElement);
+  useEffect(
+    () => () => {
+      const page = webPage();
+      const left = !page?.activeElement || page.activeElement === page.body;
+      if (left && opener?.isConnected) opener.focus?.({ preventScroll: true });
+    },
+    [opener],
+  );
   return null;
 }
 
@@ -146,6 +163,9 @@ export function CaseEditorSheet({
   const [expanded, setExpanded] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(0);
+  // S-313: the drawn sheet opens under the finger, so for BOUNCE_MS its body and footer take no taps (the second tap on
+  // "Case done · log it" turned Emergency on). Cancel and Crisis in the bar work at once.
+  const settled = useSettled(nativeSheet);
   // U3.3 third fix pass: the drawn sheet's title and box, for its first focus on the web (SheetFirstFocus).
   const titleRef = useRef<ComponentRef<typeof View>>(null);
   const sheetRef = useRef<ComponentRef<typeof View>>(null);
@@ -363,6 +383,7 @@ export function CaseEditorSheet({
   const footer =
     actions && !confirm ? (
       <View
+        pointerEvents={settled ? "auto" : "none"}
         style={{
           gap: space.sm,
           paddingHorizontal: space.lg,
@@ -575,7 +596,7 @@ export function CaseEditorSheet({
               >
                 {(scrollHeader || confirm) && bar}
                 <View
-                  pointerEvents={busy || confirm ? "none" : "auto"}
+                  pointerEvents={busy || confirm || !settled ? "none" : "auto"}
                   accessibilityElementsHidden={confirm}
                   importantForAccessibility={
                     confirm ? "no-hide-descendants" : "auto"
