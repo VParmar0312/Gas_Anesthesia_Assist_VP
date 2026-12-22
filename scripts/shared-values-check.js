@@ -7,7 +7,8 @@
 // /or/crisis/mh never shows one. The lock clear is covered by tests/shared-values.test.ts (the web has no lock); the
 // away clear (fix a) runs here, since the web cannot lock: the page is hidden, the clock moved on, and shown again.
 // Fix (b): a value typed the day before says "entered yesterday". Fix (target, AX5): the Clear link is at least 44 px
-// tall, and at AX5 (3.571) no line of the chip starts with an orphan "·".
+// tall, and at AX5 (3.571) no line of the chip starts with an orphan "·". S-225: a field left after the values were
+// cleared (away, Clear) gives nothing back, and a chip's fill keeps its first time.
 // Usage: node scripts/shared-values-check.js expo/dist (exits 1 on a failure). Synthetic values only, no network.
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
@@ -233,6 +234,63 @@ server.listen(0, async () => {
   await page.waitForTimeout(300);
   const afterFive = await chips().count();
   say(afterMinute === 1 && afterFive === 0, `away: ${afterMinute} chip after 1 minute away, ${afterFive} after 5 minutes away (no lock on the web)`);
+
+  // S-225: a field still focused when the values are cleared gives nothing back when it is left, and a chip's fill
+  // keeps the time the value was first typed. Taps are sent as clicks that leave the focus where it is, as on iOS.
+  const offers = async () => ((await chips().count()) ? (await chips().first().innerText()).replace(/\s+/g, " ").trim() : "none");
+  const heightField = () => visible(page.getByLabel(/height in cm$/i)).first();
+  const typeIn = async (field, text) => {
+    await field.click();
+    await field.fill("");
+    await field.pressSequentially(text, { delay: 40 });
+    await page.waitForTimeout(200);
+  };
+  const leave = async (field) => {
+    await field.evaluate((e) => e.blur());
+    await page.waitForTimeout(200);
+  };
+  const tapKeepingFocus = async (loc) => {
+    await loc.first().evaluate((e) => e.click());
+    await page.waitForTimeout(200);
+    return page.evaluate(() => document.activeElement.tagName);
+  };
+  await go("/tool/fluid");
+  await typeIn(weightField(), WEIGHT);
+  await visibility("hidden");
+  await clockOn(6 * 60 * 60_000);
+  await visibility("visible");
+  await page.waitForTimeout(300);
+  await leave(weightField());
+  await go("/tool/ebv");
+  const afterAway = await offers();
+  say(afterAway === "none", `typed, away 6 hours, then left: /tool/ebv offers ${afterAway}`);
+
+  await go("/tool/lung-protective");
+  await typeIn(heightField(), "170");
+  await go("/tool/body");
+  await typeIn(weightField(), "82");
+  const clearFocus = await tapKeepingFocus(button("Clear shared values"));
+  await leave(weightField());
+  await go("/tool/ebv");
+  const afterClear = await offers();
+  say(clearFocus === "INPUT" && afterClear === "none", `typed, Clear with the field focused (${clearFocus}), then left: /tool/ebv offers ${afterClear}`);
+
+  await go("/tool/lung-protective");
+  await button("Reset inputs").first().click(); // only the height is kept, so the one chip in body is the height's
+  await typeIn(heightField(), "170");
+  await leave(heightField());
+  await clockOn(24 * 60 * 60_000);
+  await go("/tool/body");
+  await typeIn(heightField(), "1");
+  const chipFocus = await tapKeepingFocus(chips());
+  const filled = await heightField().inputValue();
+  await leave(heightField());
+  await go("/tool/lung-protective");
+  await heightField().fill("");
+  await page.waitForTimeout(200);
+  const afterChip = await offers();
+  say(chipFocus === "INPUT" && filled === "170" && /^170 cm · entered yesterday /.test(afterChip),
+    `a day-old chip tapped after one key (${chipFocus}, filled ${filled}), then left: /tool/lung-protective offers ${afterChip}`);
 
   // The crisis page never offers one.
   await go("/tool/fluid");

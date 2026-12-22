@@ -11,8 +11,8 @@ import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { LockSession } from "../services/lockSession";
-import { clearWhenAway, clearWhenLocked } from "../content/sharedValues";
-import { appLockStore, useStore } from "../services/data";
+import { clearWhenAway, clearWhenLocked, clearWhenOff } from "../content/sharedValues";
+import { appLockStore, preferencesStore, useStore } from "../services/data";
 import {
   coverScreen,
   needsCheck,
@@ -29,6 +29,8 @@ clearWhenLocked(session);
 // U4.8 fix (a): and when Gas comes back after being away for the lock's timeout or longer, on every platform, whether
 // or not the lock is on or the phone can lock (the lock's own away rule, its timeout setting or the default).
 clearWhenAway(AppState, () => appLockStore.snapshot().data);
+// S-226: and whenever "Offer these values in other tools" is not on, with or without a calculator open.
+clearWhenOff(preferencesStore);
 
 export const useLock = () =>
   React.useSyncExternalStore(

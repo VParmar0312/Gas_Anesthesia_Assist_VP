@@ -12,7 +12,7 @@
  * U4.8 fix (hierarchy): "Clear shared values" is a small secondary link at the end of the first chip row, after "Check
  * against the chart", so the tool's own "Reset inputs" stays its one tertiary action.
  */
-import React, { useEffect, useSyncExternalStore } from "react";
+import React, { useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { Chip, PressableScale, Txt, useGlove, useTheme } from "../components/ui";
 import { metrics, textRoles } from "../constants/theme";
@@ -29,14 +29,11 @@ import {
 
 /**
  * The preference, read once per panel; re-renders when a kept value changes (another tool, Clear shared values). With
- * the preference off nothing is kept: a value left from before it was turned off elsewhere (a restore) is forgotten.
+ * the preference off nothing is kept (content/sharedValues.ts clearWhenOff).
  */
 export function useSharedValues(): boolean {
   const on = usePreference("shareToolValues") === "on";
   useSyncExternalStore(subscribe, snapshot, snapshot);
-  useEffect(() => {
-    if (!on) clearShared();
-  }, [on]);
   return on;
 }
 

@@ -6,7 +6,8 @@
  * never AsyncStorage, SecureStore, the workspace, a case's notes, a log or a request, and gone when the app quits.
  * Cleared by a tool's Reset inputs, by Clear shared values, when the app lock engages (clearWhenLocked), when Gas comes
  * back after being away for the lock's timeout or longer, whether or not the lock is on or the phone can lock
- * (clearWhenAway, fix a), and when the preference is turned off. Nothing is filled unasked: a receiving tool shows each
+ * (clearWhenAway, fix a), whenever the preference is not "on" (clearWhenOff), and when the phone's data is erased
+ * (services/account.ts). Nothing is filled unasked: a receiving tool shows each
  * value as a chip with the time it was typed (and its day, when not today: fix b), and a tap fills that one field.
  *
  * D-07: numbers and the sex choice only. An age of 90 or more is never kept or offered (HIPAA counts ages over 89 as
@@ -80,6 +81,8 @@ const fits = (f: FieldLike, text: string) => {
 let entries: Readonly<Partial<Record<SharedKind, SharedValue>>> = {};
 /** Which field gave each kept value ("tool:field"), so that field's own later edits can take it back (fix: backspace). */
 let sources: Partial<Record<SharedKind, string>> = {};
+/** How many times the values were cleared (S-225): a field left after a clear gives nothing back. */
+let clears = 0;
 const listeners = new Set<() => void>();
 const set = (next: Partial<Record<SharedKind, SharedValue>>) => {
   entries = next;
@@ -105,14 +108,15 @@ export const subscribe = (f: () => void) => {
 /**
  * The resident typed or chose `text` in `tool`'s field or choice `id`: keep it when it is a shared kind and a valid
  * value for that field. `before` is what the field held just before this keystroke; leave it out to commit what the
- * field holds (on blur or the Done key, features/ToolPanel.tsx).
+ * field holds (on blur or the Done key: shareLeft).
  *
  * Only a value the resident entered is kept, never a fragment of one they are deleting (fix: backspace). Any keystroke
  * that does not extend what the field held, or the kept value it gave, counts as a deletion: backspace from the end
  * ("73.4" to "73" or "7"), a deletion from the middle ("73.4" to "7.4") or a selection typed over. When the field that
  * gave the kept value is emptied, left holding a partial or out-of-range number, or changed by a deletion, that value is
  * forgotten; what the field holds when it is left (blur, Done) is kept again if it is valid. An edit of any other field that is not a valid value leaves the kept value as it was. An
- * age of 90 or more is not kept and drops an earlier age (it is the newer one).
+ * age of 90 or more is not kept and drops an earlier age (it is the newer one). The same value typed or chosen again
+ * takes the new time (S-225).
  */
 export function share(tool: ToolLike, id: string, text: string, now: number = Date.now(), before?: string): void {
   const kind = kindOf(tool, id);
@@ -120,7 +124,6 @@ export function share(tool: ToolLike, id: string, text: string, now: number = Da
   const from = `${tool.id}:${id}`;
   const typed = text.trim();
   const keep = (value: string, unit: string) => {
-    if (sources[kind] === from && entries[kind]?.value === value) return; // already kept (a blur after typing it)
     sources[kind] = from;
     set({ ...entries, [kind]: { value, unit, at: now } });
   };
@@ -143,6 +146,18 @@ export function share(tool: ToolLike, id: string, text: string, now: number = Da
     return;
   }
   keep(typed, f.unit);
+}
+
+/** A field's last keystroke: when it was, and how many clears there had been. */
+export type Typed = { at: number; clears: number };
+export const typedNow = (now: number = Date.now()): Typed => ({ at: now, clears });
+
+/**
+ * S-225: the resident left a field typed in (blur, the Done key): keep what it holds, as of its last keystroke, never
+ * as of now. Nothing is kept when the values were cleared since then (Clear, Reset, the lock, away, the setting off).
+ */
+export function shareLeft(tool: ToolLike, id: string, text: string, typed: Typed): void {
+  if (typed.clears === clears) share(tool, id, text, typed.at);
 }
 
 export type Offer = {
@@ -206,8 +221,12 @@ export function firstOffered(on: boolean, tool: ToolLike, values: Readonly<Recor
 /** True when any value is kept. */
 export const hasShared = () => Object.keys(entries).length > 0;
 
-/** Forget every kept value (Reset inputs, Clear shared values, the preference turned off, the lock, away too long). */
+/**
+ * Forget every kept value (Reset inputs, Clear shared values, the preference not on, the lock, away too long, the phone
+ * erased). It counts even when nothing is kept, since a field still focused may hold an old value (shareLeft).
+ */
 export function clearShared(): void {
+  clears++;
   sources = {};
   if (hasShared()) set({});
 }
@@ -222,6 +241,21 @@ export function clearWhenLocked(session: LockLike): () => void {
   };
   check();
   return session.subscribe(check);
+}
+
+/** The parts of services/data.ts preferencesStore this file reads. */
+export type SettingLike = { subscribe(f: () => void): () => void; snapshot(): { data: { shareToolValues?: "off" | "on" } } };
+
+/**
+ * S-226: forget every kept value whenever the setting is not "on" (turned off, reset, restored or erased), with or
+ * without a calculator open (features/AppLock.tsx, once, at load).
+ */
+export function clearWhenOff(setting: SettingLike): () => void {
+  const check = () => {
+    if (setting.snapshot().data.shareToolValues !== "on") clearShared();
+  };
+  check();
+  return setting.subscribe(check);
 }
 
 /** The parts of React Native's AppState this file reads (the web's react-native-web AppState has no subscription). */

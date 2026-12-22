@@ -11,18 +11,22 @@ import {
   clearShared,
   clearWhenAway,
   clearWhenLocked,
+  clearWhenOff,
   firstOffered,
   kindOf,
   offerFor,
   share,
+  shareLeft,
   snapshot,
   subscribe,
   timeWords,
+  typedNow,
   whenWords,
 } from "../content/sharedValues";
 import { OTHER_WEIGHT } from "../content/weightBasis";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { preferencesStore } from "../services/data";
+import { erasePhoneData } from "../services/account";
 import { Store } from "../services/store";
 import { LockSession } from "../services/lockSession";
 import { DEFAULT_LOCK, type LockSetting } from "../content/appLock";
@@ -60,10 +64,14 @@ test("U4.8: off by default; the stored choice is the only thing Preferences keep
   const panel = read("features", "ToolPanel.tsx");
   assert.match(panel, /if \(shareOn\) share\(tool, c\.id, v\);/, "a choice, kept only while on");
   assert.match(panel, /if \(shareOn\) share\(tool, f\.id, v, Date\.now\(\), values\[f\.id\] \?\? ""\);/, "a keystroke, with what it replaced");
-  assert.match(panel, /if \(shareOn && editing === f\.id\) share\(tool, f\.id, values\[f\.id\] \?\? ""\);/, "leaving a typed field");
-  const calls = (panel.match(/\bshare\(tool,/g) ?? []).length;
+  assert.match(
+    panel,
+    /if \(shareOn && editing\?\.id === f\.id\) shareLeft\(tool, f\.id, values\[f\.id\] \?\? "", editing\);/,
+    "leaving a typed field, as of its last keystroke (S-225)",
+  );
+  const calls = (panel.match(/\bshare(?:Left)?\(tool,/g) ?? []).length;
   assert.equal(calls, 3);
-  assert.equal((panel.match(/if \(shareOn(?: && editing === f\.id)?\) share\(tool,/g) ?? []).length, calls, "every call gated on the setting");
+  assert.equal((panel.match(/if \(shareOn(?: && editing\?\.id === f\.id)?\) share(?:Left)?\(tool,/g) ?? []).length, calls, "every call gated on the setting");
   const about = read("app", "(tabs)", "today", "about.tsx").replace(/\s+/g, " ");
   // D-108 (ops/DECISIONS.md) names the setting; the label is the owner's wording.
   assert.match(about, /label="Offer these values in other tools" display=\{sentence\} options=\{\["on", "off"\]\} value=\{p\.shareToolValues \?\? "off"\}/);
@@ -461,6 +469,118 @@ test("U4.8 fix (a): AppLock wires the away clear at load, on every platform, wit
   // The lock's own rule is unchanged: lockedOnReturn still answers false with the lock off or unable.
   assert.doesNotMatch(read("content", "appLock.ts"), /clearShared|sharedValues/);
   assert.doesNotMatch(read("services", "lockSession.ts"), /clearShared|sharedValues/);
+});
+
+/** A field as features/ToolPanel.tsx drives it: each key shares with what it replaced, leaving it commits the last key's stamp. */
+const typedField = (toolId: string, id: string, text: string, at: number) => {
+  let held = "";
+  let typed = typedNow(at);
+  const key = (next: string, when: number) => {
+    typed = typedNow(when);
+    share(tool(toolId), id, next, when, held);
+    held = next;
+  };
+  for (const ch of text) key(held + ch, at);
+  return { key, leave: () => shareLeft(tool(toolId), id, held, typed) };
+};
+
+test("S-225: a field left after the lock, a long absence, Clear or Reset does not give its old value back", () => {
+  const away = (minutes: number) => {
+    const app = fakeAppState();
+    let now = AT;
+    const stop = clearWhenAway(app, () => DEFAULT_LOCK, () => now);
+    app.emit("background");
+    now += minutes * 60_000;
+    app.emit("active");
+    stop();
+  };
+  const lock = () => {
+    const stop = clearWhenLocked({ subscribe: () => () => undefined, snapshot: () => ({ locked: true }) });
+    stop();
+  };
+  for (const [name, clear] of [["away", () => away(5)], ["lock", lock], ["Clear or Reset", clearShared]] as const) {
+    clearShared();
+    const field = typedField("fluid", "weight", "73.4", AT);
+    assert.equal(offerFor(tool("ebv"), "weight")?.fill, "73.4", name);
+    clear();
+    field.leave();
+    assert.deepEqual(snapshot(), {}, `${name}: the blur keeps nothing`);
+    // Typing again after the clear is a new entry, with its own time.
+    field.key("73.45", AT + 60_000);
+    field.leave();
+    assert.deepEqual(snapshot().weight, { value: "73.45", unit: "kg", at: AT + 60_000 }, name);
+  }
+  // A clear counts even when nothing is kept: a fragment left by a deletion, then a clear, then the blur.
+  clearShared();
+  const field = typedField("fluid", "weight", "73.4", AT);
+  field.key("73", AT);
+  assert.deepEqual(snapshot(), {});
+  clearShared();
+  field.leave();
+  assert.deepEqual(snapshot(), {}, "a clear of an empty slot still counts");
+  // Away for less than the timeout: kept, and the blur keeps the time it was typed, not the time it was left.
+  const soon = typedField("fluid", "weight", "73.4", AT);
+  away(4);
+  soon.leave();
+  assert.equal(snapshot().weight?.at, AT);
+  soon.key("73", AT + 1);
+  soon.leave();
+  assert.deepEqual(snapshot().weight, { value: "73", unit: "kg", at: AT + 1 }, "a deletion left so is kept, from its last key");
+  clearShared();
+});
+
+test("S-225: a chip's tap or a choice ends editing, so the blur after it shares nothing", () => {
+  const panel = read("features", "ToolPanel.tsx").replace(/\s+/g, " ");
+  // Every change ends editing (a chip's fill is change itself, pinned above); only a keystroke starts it again.
+  assert.match(panel, /const change = \(key: string, value: string\) => \{ setEditing\(null\);/);
+  assert.match(panel, /onChange=\{\(v\) => \{ change\(f\.id, v\); setEditing\(\{ id: f\.id, \.\.\.typedNow\(\) \}\);/);
+  assert.equal((panel.match(/setEditing\(\{/g) ?? []).length, 1);
+});
+
+test("S-225: the same value typed or chosen again in the same tool takes the new time", () => {
+  clearShared();
+  const later = AT + 6 * 60 * 60_000;
+  share(tool("qtc"), "sex", "Female", AT);
+  share(tool("qtc"), "sex", "Female", later);
+  assert.equal(snapshot().sex?.at, later);
+  typedField("mac-age", "age", "5", AT);
+  typedField("mac-age", "age", "5", later);
+  assert.equal(snapshot().age?.at, later);
+  clearShared();
+});
+
+test("S-226: erasing the phone forgets the kept values, even when a store fails", async () => {
+  const keys = { getAllKeys: async () => [], multiRemove: async () => undefined };
+  share(tool("fluid"), "weight", "73.4", AT);
+  await erasePhoneData({ stores: [], keys, notifications: null });
+  assert.deepEqual(snapshot(), {});
+  share(tool("fluid"), "weight", "73.4", AT);
+  const broken = { startFresh: async () => Promise.reject(new Error("unavailable")) };
+  await assert.rejects(erasePhoneData({ stores: [broken], keys, notifications: null }));
+  assert.deepEqual(snapshot(), {});
+});
+
+test("S-226: whenever the setting is not on, the kept values go, with no calculator open", async () => {
+  const kv = new Map<string, string>();
+  const store = new Store<{ shareToolValues?: "on" | "off" }>(
+    { getItem: async (k) => kv.get(k) ?? null, setItem: async (k, v) => void kv.set(k, v) },
+    "gas:test-preferences:v1",
+    {},
+    (v): v is { shareToolValues?: "on" | "off" } => !!v,
+  );
+  const stop = clearWhenOff(store);
+  await store.update(() => ({ shareToolValues: "on" }));
+  share(tool("fluid"), "weight", "73.4", AT);
+  await store.update((p) => ({ ...p }));
+  assert.equal(snapshot().weight?.value, "73.4", "kept while on, through other changes");
+  await store.update(() => ({ shareToolValues: "off" }));
+  assert.deepEqual(snapshot(), {}, "turned off");
+  await store.update(() => ({ shareToolValues: "on" }));
+  share(tool("fluid"), "weight", "73.4", AT);
+  await store.startFresh();
+  assert.deepEqual(snapshot(), {}, "a reset or an erase takes the setting back to absent, which is off");
+  stop();
+  assert.match(read("features", "AppLock.tsx"), /\nclearWhenOff\(preferencesStore\);\n/, "wired once, at load");
 });
 
 test("U4.8 fix (b): a chip names the day of a value not typed today; the spoken label says the same words", () => {

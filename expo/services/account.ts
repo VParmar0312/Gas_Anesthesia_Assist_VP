@@ -13,6 +13,7 @@ import {
   isGasKey,
   normalizeEmail,
 } from "../content/account";
+import { clearShared } from "../content/sharedValues";
 
 export type Result = { ok: true } | { ok: false; text: string };
 
@@ -147,7 +148,8 @@ export async function deleteMyAccount(
 }
 
 /**
- * C-08: erase everything Gas keeps on this phone. Each store is emptied in memory first (startFresh), then every Gas
+ * C-08: erase everything Gas keeps on this phone. The values offered across calculators go first (memory only, S-226),
+ * so a store that fails cannot leave them. Each store is emptied in memory first (startFresh), then every Gas
  * key is removed from storage, with the previous and recovery copies the stores keep, and the calendar links kept in
  * the Keychain. Last, Gas's scheduled local notifications (the weekly filing reminder and the end-of-shift reminder,
  * features/FilingReminder.tsx) are cancelled, so no reminder about the erased cases arrives later. The screen passes
@@ -164,6 +166,7 @@ export async function erasePhoneData(d: {
   /** Cancels every scheduled local notification Gas set (expo-notifications cancelAllScheduledNotificationsAsync). */
   notifications: { cancelAll(): Promise<void> } | null;
 }): Promise<number> {
+  clearShared();
   for (const s of d.stores) await s.startFresh();
   if (d.links) for (const k of d.linkKeys ?? []) await d.links.removeItem(k);
   const gone = (await d.keys.getAllKeys()).filter(isGasKey);

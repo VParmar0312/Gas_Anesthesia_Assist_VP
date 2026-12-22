@@ -70,7 +70,7 @@ import { KeyboardDone, keyboardDoneId, useKeyboardHeight } from "./KeyboardDone"
 import { AX1, roleCaps, typeScale } from "../constants/theme";
 import { AddToCase } from "./case/AddToCase";
 import { ResultToNotes } from "./case/DoseToNotes";
-import { clearShared, firstOffered, share } from "../content/sharedValues";
+import { clearShared, firstOffered, share, shareLeft, typedNow, type Typed } from "../content/sharedValues";
 import { SharedValueChip, useSharedValues } from "./SharedValueChips";
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
@@ -99,7 +99,8 @@ export function ToolPanel({
     [error, setError] = useState(""),
     [results, setResults] = useState<{ label: string; value: string }[]>([]),
     // U4.6: the field being typed in; a live result's message waits until it is left (no red while typing).
-    [editing, setEditing] = useState<string | null>(null),
+    // S-225: with its last keystroke, for the value kept when it is left.
+    [editing, setEditing] = useState<({ id: string } & Typed) | null>(null),
     // U4.6 fix: the field that has focus (the keyboard is up on a phone), or null.
     [focusedId, setFocusedId] = useState<string | null>(null);
   const focused = focusedId !== null;
@@ -124,7 +125,9 @@ export function ToolPanel({
   if (!tool) return <Txt>Check the link or search the library.</Txt>;
   // U4.8 fix (hierarchy): the first chip row carries the one "Clear shared values" link.
   const clearRow = firstOffered(shareOn, tool, values);
+  // Every change ends editing (a choice, a chip's fill); a keystroke starts it again (S-225).
   const change = (key: string, value: string) => {
+    setEditing(null);
     setValues((v) => ({ ...v, [key]: value }));
     setResults([]);
     setError("");
@@ -194,7 +197,6 @@ export function ToolPanel({
             label={c.label}
             value={values[c.id] ?? c.initial ?? ""}
             onChange={(v) => {
-              setEditing(null);
               change(c.id, v);
               if (shareOn) share(tool, c.id, v);
             }}
@@ -233,8 +235,8 @@ export function ToolPanel({
               keyboard="decimal-pad"
               value={values[f.id] ?? ""}
               onChange={(v) => {
-                setEditing(f.id);
                 change(f.id, v);
+                setEditing({ id: f.id, ...typedNow() });
                 // U4.8 fix (backspace): what the field held before, so a deletion's fragment is never kept.
                 if (shareOn) share(tool, f.id, v, Date.now(), values[f.id] ?? "");
               }}
@@ -242,9 +244,10 @@ export function ToolPanel({
               onBlur={() => {
                 setEditing(null);
                 setFocusedId(null);
-                // U4.8 fix (backspace): leaving a field typed in (blur, the Done key) keeps what it holds, if valid.
+                // U4.8 fix (backspace): leaving a field typed in (blur, the Done key) keeps what it holds, if valid,
+                // as of its last keystroke, and only if nothing was cleared since (S-225).
                 // `editing` is still this render's value here: the field was typed in since it took focus.
-                if (shareOn && editing === f.id) share(tool, f.id, values[f.id] ?? "");
+                if (shareOn && editing?.id === f.id) shareLeft(tool, f.id, values[f.id] ?? "", editing);
               }}
               accessoryId={keyboardDoneId(doneId)}
             />
