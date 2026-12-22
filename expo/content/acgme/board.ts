@@ -14,6 +14,8 @@ import {
   findIdentifiers,
   Finding,
   NAME_WORD,
+  oneSpelling,
+  plainLetters,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
 import { isProcedureWord } from "../../utils/procedureWords";
@@ -301,7 +303,7 @@ export function mixesPatients(text: string): boolean {
 
 const ROOM = /\b(?:OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\b/gi;
 const TIME =
-  /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:am|pm|a|p)?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/gi;
+  /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:(?:am|pm|a|p)(?!\p{L}))?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/giu;
 
 /** ACGME procedure categories the label suggests; the resident confirms. Order matters: the first match wins. */
 const categoryHints: [RegExp, ProcedureCategory][] = [
@@ -642,7 +644,7 @@ const CUE_WINDOW = 200;
  * ("Pt, attending Dr. Example", "pt (Att) Dr. Example"), and only the last CUE_WINDOW characters are read (a word cut
  * at the window's start is dropped, so "accept" never reads as "pt"). */
 export function patientCueBefore(before: string): boolean {
-  let rest = before;
+  let rest = plainLetters(before);
   if (rest.length > CUE_WINDOW) {
     const cutInWord = /\w/.test(rest[rest.length - CUE_WINDOW - 1]);
     rest = rest.slice(-CUE_WINDOW);
@@ -667,7 +669,8 @@ function removePatientNames(
 ): { rest: string; names: Finding[]; age: ReturnType<typeof boardAge> } {
   let rest = line;
   const boardNames: Finding[] = [];
-  const age = boardAge(rest);
+  // S-455: read in plain letters, so "62 Márquez" is not 62 M; an age has none but plain letters itself.
+  const age = boardAge(plainLetters(rest));
   if (age) {
     // The resident sees every removal in the review.
     const at = rest.indexOf(age.text);
@@ -680,21 +683,27 @@ function removePatientNames(
         start: n.start,
         end: n.end,
       });
+      // S-455: "pt" goes with its name, or the de-identifier takes the case after the age for a second name. Before a
+      // titled name it stays, so that name is not taken for staff.
+      const titled = /^[\s,;:|-]*(?:dr|att|staff|anesth)/i.test(rest.slice(at + age.text.length));
+      const cue = titled ? null : PATIENT_CUE.exec(before.slice(0, n.start));
       rest =
-        before.slice(0, n.start) + " " + before.slice(n.end) + rest.slice(at);
+        before.slice(0, cue?.index ?? n.start) + " " + before.slice(n.end) + rest.slice(at);
     }
     rest = rest.replace(age.text, " ");
   }
   // "Lastname, Firstname" opening a line is a name.
-  const comma = COMMA_NAME.exec(rest);
-  if (comma && !comma[1].split(/,\s*/).some(isClinical)) {
+  const comma = COMMA_NAME.exec(plainLetters(rest));
+  // S-455: the name as typed; the plain letters only show where it ends.
+  const name = comma ? rest.slice(comma[0].length - comma[1].length, comma[0].length) : "";
+  if (name && !name.split(/,\s*/).some(isClinical)) {
     boardNames.push({
       type: "NAME",
-      text: comma[1],
+      text: name,
       start: 0,
-      end: comma[1].length,
+      end: name.length,
     });
-    rest = rest.replace(comma[1], " ");
+    rest = rest.replace(name, " ");
   }
   return { rest, names: boardNames, age };
 }
@@ -705,7 +714,7 @@ function removeMoreNames(
   text: string,
   attendings: string[],
 ): { rest: string; names: Finding[] } {
-  const ages = sexedAges(text);
+  const ages = sexedAges(plainLetters(text));
   const names: Finding[] = [];
   let rest = text;
   for (const s of [...ages].reverse()) {
@@ -732,13 +741,17 @@ export function namesAfterAge(
   const blank = (x: string) => " ".repeat(x.length);
   let masked = line;
   for (const f of findIdentifiers(line, attendings))
-    if (f.type !== "NAME" && f.type !== "AGE>89")
+    // S-455: "asa 3 Zoe St Clair" is no street, and "TKA in Ellis, Louis" no town.
+    if (f.type !== "NAME" && f.type !== "AGE>89" && !(f.type === "PLACE" && (/\bSt\.?$/.test(f.text) || /^(?:,\s*|\s+(?:\p{Lu}\.?\s+|ben\s+)?)\p{Lu}[\p{Ll}'’]/u.test(line.slice(f.end)))))
       masked =
         masked.slice(0, f.start) + blank(f.text) + masked.slice(f.end);
-  masked = masked.replace(ROOM, blank).replace(TIME, blank);
+  // S-455: with "10 0730" blanked as a number, "OR     45M" is no room, and the age has to stay.
+  masked = masked.replace(ROOM, (m) => (/\s{4}/.test(m) ? m : blank(m))).replace(TIME, blank);
   return laterNames(line, masked, attendings, inNote);
 }
 
+/** S-455: the small words inside a surname ("de la Cruz", "St. Clair"). They go with the name, never alone: "LA CLOT". */
+const SMALL = /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|los|las|le|bin|ibn|al|el|ter|ten|des|mc|st|ste|ó)$/i;
 /** The words of those names still in `clean`, taken out last, so nothing the rules above remove can come back. */
 function removeLaterNames(
   line: string,
@@ -748,17 +761,18 @@ function removeLaterNames(
 ): { rest: string; names: Finding[] } {
   const names = namesAfterAge(line, attendings, inNote);
   let rest = clean;
+  const drop = (words: string, after: string) => {
+    rest = rest.replace(new RegExp(`(?<![\\p{L}\\d])${words}${after}`, "gu"), " ");
+  };
   // The whole name first, then its words: another rule may have taken part of it already.
-  for (const f of names)
-    for (const text of [f.text, ...(f.text.match(/\p{L}[\p{L}'’-]+/gu) ?? [])])
-      if (!PARTICLE.test(text))
-        rest = rest.replace(
-          new RegExp(
-            `(?<![\\p{L}\\d])${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\d])`,
-            "gu",
-          ),
-          " ",
-        );
+  for (const f of names) {
+    const words = f.text.match(/\p{L}[\p{L}'’-]*/gu) ?? [];
+    for (const text of [f.text, ...words.filter((w, i) => w.length > 1 && (!SMALL.test(w) || i === words.length - 1))])
+      drop(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "(?![\\p{L}\\d])");
+    // What is left of "de la" stands before the tag or the gap where the rest of the name was.
+    const small = words.filter((w) => SMALL.test(w)).join("|");
+    if (small) drop(`(?:${small})\\.?(?:\\s+(?:${small})\\.?)*`, "(?=\\s*\\[NAME\\]|\\s{2}|\\s*[,;|]|\\s*$)");
+  }
   return { rest, names };
 }
 
@@ -766,9 +780,11 @@ function removeLaterNames(
  * single-case review strip uses this so it never offers as attending a name the board reader would remove as the
  * patient's. Called only by local review code; the result never leaves the device. */
 export function boardPatientNames(
-  line: string,
-  attendings: string[],
+  typed: string,
+  staff: string[],
 ): string[] {
+  const line = oneSpelling(typed);
+  const attendings = staff.map(oneSpelling);
   const text = line.replace(ROOM, " ").replace(TIME, " ");
   return [
     ...new Set(
@@ -782,10 +798,12 @@ export function boardPatientNames(
 }
 
 export function parseBoardLine(
-  line: string,
-  attendings: string[],
+  typed: string,
+  staff: string[],
   inNote = false,
 ): BoardLine | null {
+  const line = oneSpelling(typed);
+  const attendings = staff.map(oneSpelling);
   const removed = removePatientNames(
     line.replace(ROOM, " ").replace(TIME, " "),
     attendings,
@@ -797,7 +815,7 @@ export function parseBoardLine(
   for (const a of attendings) {
     const at = rest.toLowerCase().indexOf(a.toLowerCase());
     if (a.trim() && at >= 0) {
-      attending = a;
+      attending = staff[attendings.indexOf(a)];
       rest = rest.slice(0, at) + " " + rest.slice(at + a.length);
       break;
     }
@@ -806,9 +824,9 @@ export function parseBoardLine(
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
   // and sex, or in "Lastname, Firstname" form, was already removed above as the patient's.
   if (!attending) {
-    const t = STAFF_TITLE.exec(rest);
+    const t = STAFF_TITLE.exec(plainLetters(rest));
     // "Dr. Okafor Lap chole": a clinical word after the surname is the case, not the name.
-    const words = t ? t[1].split(/\s+/) : [];
+    const words = t ? rest.slice(0, t.index + t[0].length).slice(-t[1].length).split(/\s+/) : [];
     while (words.length && isClinical(words[words.length - 1])) words.pop();
     if (t && words.length && !patientCueBefore(rest.slice(0, t.index))) {
       const name = words.join(" ");
@@ -821,7 +839,13 @@ export function parseBoardLine(
   const { clean: first, findings: found } = deidentify(rest, attendings);
   const { rest: kept, names: more } = removeMoreNames(first, attendings);
   const { rest: clean, names: later } = removeLaterNames(line, kept, attendings, inNote);
-  const old = [...boardNames, ...found, ...more];
+  // S-455: a name read across the age that was cut out ("mclaughlin   facial") is no text of the line: only what stood
+  // before the age is the name.
+  const old = [...boardNames, ...found, ...more].flatMap((f) =>
+    f.type !== "NAME" || line.includes(f.text.trim())
+      ? [f]
+      : f.text.trim().split(/\s{2,}/).slice(0, 1).filter((p) => p.split(" ").some(mayBeName)).map((text) => ({ ...f, text })),
+  );
   const findings = [
     ...old,
     ...later.filter((f) => !old.some((o) => o.text === f.text)),
@@ -841,7 +865,7 @@ export function parseBoardLine(
   const letters = later.length || line.includes("[NAME]")
     ? /[a-z]{2}|\b[a-z]\s?[&/]\s?[a-z]\b|\by90\b/i
     : /[a-z]{3}|\b[a-z]&[a-z]\b/i;
-  if (!letters.test(label.replace(/^(?:MD|DO|RN|NP)$/, ""))) return null;
+  if (!letters.test(label.replace(/^(?:MD|DO|RN|NP|PA|pt)$/i, ""))) return null;
   // B03: a line with two patients' facts gives none of them; the resident is asked.
   if (mixesPatients(line)) {
     let words = label;

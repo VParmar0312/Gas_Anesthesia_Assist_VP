@@ -45,7 +45,8 @@ export function applyReview(
   for (const e of choices.extra) {
     const word = e.text.trim();
     if (word.length < 2) continue;
-    const re = new RegExp(`(?<![\\w])${escape(word)}(?![\\w])`, "gi");
+    // S-455: any letter, so hiding "Jos" leaves "José" whole and "Muñoz" is found at its last letter.
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\d_])${escape(word)}(?![\\p{L}\\p{M}\\d_])`, "giu");
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const start = m.index;
       const end = start + m[0].length;

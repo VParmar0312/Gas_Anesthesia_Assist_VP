@@ -124,11 +124,12 @@ test("S-338: the case survives with the name gone, and the resident is told a na
     // Lower case: a lone surname that opens the line, and a full name with no listed first name away from the age.
     "example lap chole 62m",
     "cabg, zorba quillen, cvc 66m",
-    "c-section jane stone 29f",
     // A surname that makes a known operation with the word after it.
     "62M Barton fracture",
   ])
     assert.equal(readCapture(text, []).parsed.clean, text);
+  // S-455: this one stayed until then; right before the age it is a person.
+  assert.equal(readCapture("c-section jane stone 29f", []).parsed.clean, "c-section [NAME] 29f");
   // The builder's text, read from the line as typed.
   assert.equal(firstDetailBuildText("patient 62M Example lap chole", [])!.clean, "patient 62M [NAME] lap chole");
 });
@@ -751,4 +752,213 @@ test("S-341: the log's copy takes the fields worked out from the stored case, no
   assert.deepEqual(savedFields("asa", flag(drawn, true), to(flag(drawn, true))), ["asa"]);
   await editCaseFields(work as never, log as never, "c1", to, (before, after) => savedFields("asa", before, after));
   assert.deepEqual([(rows[0] as { asa: number }).asa, (rows[0] as { emergency: boolean }).emergency], [4, true]);
+});
+
+/** S-455: each line, its text as kept, and every word of the name in it. Accents are tried as one letter and as two. */
+const S455: [string, string][] = [
+  // "Last, First" with an accent, which an A to Z rule cut in two.
+  ["Smith, José-62M-TKA", "[NAME]-62M-TKA"],
+  ["Child, René TKA spinal", "[NAME] TKA spinal"],
+  ["Fish, María\nlap chole 62M GETA", "[NAME]\nlap chole 62M GETA"],
+  ["Smith, María's lap chole 62M", "[NAME] lap chole 62M"],
+  ["Peña, Ñuflo-62M-TKA", "[NAME]-62M-TKA"],
+  ["Müller, Jürgen TKA 62M", "[NAME] TKA 62M"],
+  ["Sørensen, Łukasz TKA 62M", "[NAME] TKA 62M"],
+  ["Sjöberg, Mélanie TKA 62F", "[NAME] TKA 62F"],
+  ["62F Street, Åsa TKA", "62F [NAME] TKA"],
+  ["62F Fish-De la Peña, Renée TKA", "62F [NAME] TKA"],
+  ["62F D’Angelo, Ka'ana TKA", "62F [NAME] TKA"],
+  ["62F DVOŘÁK, ŽOFIA TKA", "62F [NAME] TKA"],
+  ["62f muñoz tka", "62f [NAME] tka"],
+  // DE LA in capitals, and "St.".
+  ["62F MARIA DE LA CRUZ TKA", "62F [NAME] TKA"],
+  ["62F DE LA CRUZ, MARIA TKA", "62F [NAME] TKA"],
+  ["TKA FOR JOSE DE LA ROSA", "TKA FOR [NAME]"],
+  ["62F Maria De La Cruz TKA", "62F [NAME] TKA"],
+  ["62F ANA DEL RIO TKA", "62F [NAME] TKA"],
+  ["62F KAYLEE ST. CLAIR TKA", "62F [NAME] TKA"],
+  ["62F Kaylee St. Clair TKA", "62F [NAME] TKA"],
+  ["62F JANE LE BLANC TKA", "62F [NAME] TKA"],
+  ["ELENA LE ROUX-62F-TKA", "[NAME]-62F-TKA"],
+  // A middle initial.
+  ["62M John Stone lap chole", "62M [NAME] lap chole"],
+  ["62M John A. Stone lap chole", "62M [NAME] lap chole"],
+  ["62F Angel J Stone TKA", "62F [NAME] TKA"],
+  ["TKA 62F Mary J. Best", "TKA 62F [NAME]"],
+  ["62M james j lewis tka", "62M [NAME] tka"],
+  ["62F priya j rosenthal tka", "62F [NAME] tka"],
+  ["62F Jane L Quillen TKA", "62F [NAME] TKA"],
+  // A first name before a surname that is an operation, beside another case.
+  ["62F Faith Whipple TKA", "62F [NAME] TKA"],
+  ["TKA for Jane Whipple", "TKA for [NAME]"],
+  ["TKA for Heaven Bentall", "TKA for [NAME]"],
+  ["62M Whipple, Faith TKA", "62M [NAME] TKA"],
+  ["62F Mary Nissen TKA", "62F [NAME] TKA"],
+  // After the second review: a surname that is no operation, before ", MAC".
+  ["62M Buckley, MAC", "62M [NAME], MAC"],
+  ["62M STAFFORD, MAC", "62M [NAME], MAC"],
+  ["62F York, MAC", "62F [NAME], MAC"],
+  ["62F Foley, MAC", "62F [NAME], MAC"],
+  ["62M Street, LAR", "62M [NAME], LAR"],
+  ["62F Stone-Burns, MAC", "62F [NAME], MAC"],
+  // Two or more words in capitals after a title-case first name, and VAN and DEN.
+  ["62F Jane VAN DEN BERG TKA", "62F [NAME] TKA"],
+  ["62F Loïc VAN DEN HEUVEL TKA", "62F [NAME] TKA"],
+  ["62F José GARCIA LOPEZ TKA", "62F [NAME] TKA"],
+  ["José GARCIA LOPEZ 62M TKA", "[NAME] 62M TKA"],
+  ["TKA for José GARCIA LOPEZ", "TKA for [NAME]"],
+  ["62F Jane GARCIA LOPEZ TKA", "62F [NAME] TKA"],
+  ["62M Raúl SAN MARTIN TKA", "62M [NAME] TKA"],
+  ["62F Günther ABU BAKR TKA", "62F [NAME] TKA"],
+  ["62F JANE VAN TKA", "62F [NAME] TKA"],
+  ["62F NGUYEN, VAN TKA", "62F [NAME] TKA"],
+  ["TKA FOR LINH VAN", "TKA FOR [NAME]"],
+  ["62F ANA VAN DYKE TKA", "62F [NAME] TKA"],
+  ["62F VAN DER BERG, ANA TKA", "62F [NAME] TKA"],
+  // A surname that is a short form or a disease in other places.
+  ["62F Jane Prim TKA", "62F [NAME] TKA"],
+  ["62M PRIM, JOHN TKA", "62M [NAME] TKA"],
+  ["62F TKA\nPANACEA PRIM", "62F TKA\n[NAME]"],
+  ["45F Mallory Weiss lap chole", "45F [NAME] lap chole"],
+  ["TKA for Mallory Weiss", "TKA for [NAME]"],
+  ["62M Barré TKA", "62M [NAME] TKA"],
+  ["62F Ana Barré TKA", "62F [NAME] TKA"],
+  ["62F Ana Sjögren TKA", "62F [NAME] TKA"],
+  ["62M Loïc Behçet TKA", "62M [NAME] TKA"],
+  ["SMITH, Jane Abd closure 19M", "[NAME] Abd closure 19M"],
+  ["SMITH, Hunter Abd washout 19M", "[NAME] Abd washout 19M"],
+  ["62F KAYLEE ST.CLAIR TKA", "62F [NAME] TKA"],
+  ["62F Ana St.Pierre-Jones TKA", "62F [NAME] TKA"],
+  ["8yo GRAY Incarc hernia", "8yo [NAME] Incarc hernia"],
+  ["31F York Rpt C/S", "31F [NAME] Rpt C/S"],
+  ["62F Jane La Rue TKA", "62F [NAME] TKA"],
+  ["62F DES JARDINS, ANA TKA", "62F [NAME] TKA"],
+  ["62F MARIA MC DONALD TKA", "62F [NAME] TKA"],
+  ["62F Máire V. USMAN TKA", "62F [NAME] TKA"],
+  ["62F Begoña DUNN TKA", "62F [NAME] TKA"],
+  ["62F Daniel KÖHLER-Vázquez TKA", "62F [NAME] TKA"],
+  // The L and M of a surname are no side and no sex.
+  ["62M L'Heureux TKA", "62M [NAME] TKA"],
+  ["62M M'Bala TKA", "62M [NAME] TKA"],
+  ["Pt mclaughlin 8yo facial nerve graft", "Pt [NAME] 8yo facial nerve graft"],
+  // After a time and after a place word.
+  ["0730 Pérez, Ana TKA 62F", "0730 [NAME] TKA 62F"],
+  ["0730 Pérez TKA 62F", "0730 [NAME] TKA 62F"],
+  ["0915 Ángel Muñoz TKA 62M", "0915 [NAME] TKA 62M"],
+  ["TKA in Güneş, Louis, age 51", "TKA in [PLACE], age 51"],
+  ["TKA in Ellis, Louis, age 51", "TKA in [PLACE], age 51"],
+  // Third review: a surname that is an eponym only before its own noun.
+  ["62F Jane de Lange TKA", "62F [NAME] TKA"],
+  ["62F De Lange TKA", "62F [NAME] TKA"],
+  ["62F de Lange, Jane TKA", "62F [NAME] TKA"],
+  ["TKA for Jane de Lange", "TKA for [NAME]"],
+  ["62F Jane van der Woude TKA", "62F [NAME] TKA"],
+  ["62F Anna Van Praagh lap chole", "62F [NAME] lap chole"],
+  ["62M John De Bakey TKA", "62M [NAME] TKA"],
+  ["62F Jane Von Hippel TKA", "62F [NAME] TKA"],
+  ["62M Jose Del Nido TKA", "62M [NAME] TKA"],
+  ["31F Jane Prim C/S", "31F [NAME] C/S"],
+  ["62M Tony Bennett fx", "62M [NAME] fx"],
+  ["62M Peter Strang hernia repair", "62M [NAME] hernia repair"],
+  ["62F Jane Bryan disc replacement", "62F [NAME] disc replacement"],
+  ["Ana Vega annuloplasty", "[NAME] annuloplasty"],
+  ["Jane Beard Trim", "[NAME] Trim"],
+  // A room and a time together are blanked as a number; the age after them still counts.
+  ["OR 10 0730 45M Smith lap chole GETA", "OR [ID] 45M [NAME] lap chole GETA"],
+  ["José DE LEON 62M TKA", "[NAME] 62M TKA"],
+  ["Loïc GARCIA LOPEZ 62M TKA", "[NAME] 62M TKA"],
+  ["María VAN DYKE 62F TKA", "[NAME] 62F TKA"],
+  // Before a schedule's short form.
+  ["31f smith rpt c/s", "31f [NAME] rpt c/s"],
+  ["62m smith abd washout", "62m [NAME] abd washout"],
+  ["Okonkwo Rpt C/S", "[NAME] Rpt C/S"],
+  ["Roy Recur hernia", "[NAME] Recur hernia"],
+];
+test("S-455: a name goes whole with an accent, a small word or an initial in it, or an operation's surname", () => {
+  for (const [typed, want] of S455)
+    for (const text of [typed, typed.normalize("NFD"), typed.replace(/['’]/g, "’"), typed.replace(/['’]/g, "'")]) {
+      const r = readCapture(text, []);
+      assert.equal(r.parsed.clean, want, text);
+      assert.ok(r.removed.includes(want.includes("[NAME]") ? "NAME" : "PLACE"), text);
+      const words = [...typed.matchAll(/\p{L}{3,}/gu)].map((m) => m[0]).filter((w) => !has(want, w));
+      for (const left of kept(text))
+        for (const w of words) assert.ok(!has(left.normalize("NFC"), w), `${text} -> ${left}`);
+    }
+});
+
+test("S-455: a name joined to an age over 89 goes from the kept text, the row and the text to send, as the app reports", () => {
+  for (const [text, name] of [["MCDUFFIE-92F-TKA", "MCDUFFIE"], ["Boyle-92F-TKA", "Boyle"], ["Smith-94 yo M-TKA", "Smith"]]) {
+    const r = readCapture(text, []);
+    assert.match(r.parsed.clean, /^\[NAME\]-\[AGE>89\]/, text);
+    assert.ok(r.removed.includes("NAME"), text);
+    for (const left of [...r.rows.map((x) => x.label), firstDetailBuildText(r.parsed.clean, [])?.clean ?? ""])
+      assert.ok(!has(left, name), `${text} -> ${left}`);
+  }
+  // The board screen reads the text as typed, where a name joined to its age is still kept (with "FENN-62M-TKA").
+  assert.equal(parseBoardLine("MCDUFFIE-92F-TKA", [])?.label, "MCDUFFIE -TKA");
+});
+
+test("S-455: the operation after \"pt <name> <age>\" stays, and PA or pt alone is no case", () => {
+  for (const [text, op] of [
+    ["pt Jane Doe 45M thigh lift", "thigh lift"], ["pt Jane Doe 62F brow lift", "brow lift"],
+    ["pt PARK, THADDEUS 45 y/o M arterial switch", "arterial switch"], ["pt Jane Doe 45M TLIF", "TLIF"],
+    ["pt Jane Doe 45M RFA", "RFA"], ["pt Jane Doe 45M DIEP", "DIEP"], ["pt Jane Doe 45M TEP", "TEP"],
+    ["pt Jane Doe 45M TAPP", "TAPP"], ["pt Jane Doe 45M PEG", "PEG"], ["pt Jane Doe 45M duodenal switch", "duodenal switch"],
+    ["pt José Muñoz 45M thigh lift", "thigh lift"],
+  ]) {
+    assert.match(readCapture(text, []).parsed.clean, new RegExp(`^(?:pt )?\\[NAME\\] .*${op}$`), text);
+    assert.equal(parseBoardLine(text, [])?.label, op, text);
+  }
+  for (const text of ["Jane Doe 62F pt", "Jane Doe 62F PA"]) assert.equal(parseBoardLine(text, []), null, text);
+});
+
+test("S-455: an operation with no person beside it stays as typed", () => {
+  const ops = "Hartmann Fournier Colon Rives Cotton Burch Orringer Morrow Pemberton Strasberg Lothrop Roux Root Hashimoto";
+  const short =
+    "Sched Emerg Elec Urg Recur Incarc Obstr Exc Inj Manip Repl Hdwr Hware Suprascap Intuss Esoph Myring Ectop Rect Vented " +
+    "Demented Amputee Snakebite Rpt";
+  for (const text of [
+    ...ops.split(" ").flatMap((x) => [`62M ${x}, MAC`, `62M ${x}, Mac`, `62F for ${x}, MAC`, `62F, ${x}, MAC, asa 3`, `62M ${x}, GETA`]),
+    "62F Colon, LAR", "62F Hartmann, LAR",
+    ...short.split(" ").map((x) => `45M ${x} hernia`),
+    "31F Rpt C/S", "Rpt CS 31F spinal", "31F Prim CS", "45M Bryan disc replacement", "25M Jones ORIF GETA", "25M Jones Fx",
+    "70F Swan and Aline", "70M Tirone David", "30F EGD Mallory Weiss tear", "12M T&A Prader Willi",
+    "30F lap chole, Zollinger Ellison", "45M Strang hernia", "45M Abd washout", "45M Sig colectomy", "45M Beard trim",
+    // Small words and accents of an operation, not of a person.
+    "62F DE QUERVAIN RELEASE", "DE NOVO KIDNEY 45M", "62M ST ELEVATION MI", "62M LE BYPASS", "62F Le Fort I", "62F LA CLOT",
+    "44F Ménière shunt", "44F Sjögren biopsy", "44F Guillain-Barré GETA", "62F Sauvé-Kapandji GETA", "12M van Ness rotationplasty",
+    "62F TKA at St. Luke's", "62F TKA at St.Luke's",
+    "62F, Caldwell-Luc, MAC", "York-Mason, MAC", "62M Whipple, MAC", "62F Bankart, MAC", "62M Block, MAC", "62M Drain, MAC",
+    "31F Prim C/S", "31F Prim c-section", "45F Mallory Weiss tear EGD", "62F Guillain-Barré plex line", "31F Behçet's EUA", "12M de Lange syndrome EUA", "44F Von Hippel-Lindau crani", "6M Van Praagh type A3 repair",
+    "44F Legg-Calvé-Perthes osteotomy", "6M Legg-Calve-Perthes", "62F Bennett fx", "25M Jones Fx ORIF", "45F Mommy makeover",
+    "45M David valve sparing root", "TKA 0730 a 62F", "62F protégé stent", "31F cesárea",
+    "62M Bone Hdwr removal", "62M Block Sched", "pt 62M Graham patch", "pt 47F Le Fort I osteotomy", "pt 33 F Barrett's ablation", "62M Hartmann Sched",
+  ])
+    assert.equal(readCapture(text, []).parsed.clean, text);
+  // Beside a person only the person goes.
+  assert.equal(readCapture("62F Jane L Hand fracture", []).parsed.clean, "62F [NAME] L Hand fracture");
+  assert.equal(readCapture("62F Faith Whipple GETA", []).parsed.clean, "62F [NAME] Whipple GETA");
+  assert.equal(readCapture("62F JANE LE BYPASS", []).parsed.clean, "62F [NAME] LE BYPASS");
+});
+
+test("S-455: the attending's name is read whole, and names this pass still keeps", () => {
+  for (const name of ["Muñoz", "Müller", "Łoś", "Séguin"]) {
+    for (const text of [`62M TKA attending ${name}`, `62M TKA attending ${name}`.normalize("NFD")]) {
+      const line = parseBoardLine(text, []);
+      assert.deepEqual([line?.attending, line?.label], [name, "TKA"], text);
+    }
+    assert.equal(parseBoardLine(`62M TKA ${name}`.normalize("NFD"), [name])?.attending, name);
+    // Capture too: the resident's own attending is not taken for the patient.
+    for (const text of [`62M TKA ${name}`, `62M TKA ${name}`.normalize("NFD")]) {
+      const r = readCapture(text, [name]);
+      assert.deepEqual([r.rows[0]?.attending, r.removed], [name, []], text);
+    }
+  }
+  // An open miss of the header's list, not a rule to keep.
+  for (const text of [
+    "TKA GETA garcía 62F", "FENN-62M-TKA", "stone, jane tka 62f", "62F Kit Whipple TKA", "62M Jones ORIF GETA",
+  ])
+    assert.equal(readCapture(text, []).parsed.clean, text);
+  assert.equal(readCapture("62F Jane R Cross TKA", []).parsed.clean, "62F [NAME] R Cross TKA");
+  assert.equal(readCapture("62F Jane Child's TKA", []).parsed.clean, "62F [NAME] Child's TKA");
 });

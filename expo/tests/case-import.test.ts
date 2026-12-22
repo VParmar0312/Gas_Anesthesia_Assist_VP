@@ -158,3 +158,22 @@ test("S-370: a residency from 1 July ends on 30 June", () => {
   assert.equal(residencyLastDay({ start: "2024-03-01", years: 4 }), "2028-02-29");
   assert.equal(residencyLastDay({ start: "2024-02-29", years: 3 }), "2027-02-28");
 });
+
+test("S-458: a name in the procedure cell goes as it does from a typed line, and the operation stays", () => {
+  const cells: [string, string][] = [
+    ["62F Jane Example TKA", "62F TKA"],
+    ["62F EXAMPLE, VAN TKA", "62F TKA"],
+    ["José DE LEON 62M TKA", "62M TKA"],
+    ["TKA for Mara Quillen", "TKA for"],
+    ["Hartmann, MAC", "Hartmann, MAC"],
+    ["Laparoscopic Whipple", "Laparoscopic Whipple"],
+    ["TKA with Okafor", "TKA with Okafor"],
+  ];
+  const list = readCaseList(
+    "Date,Procedure,Attending\n" + cells.map(([typed]) => `12/20/2026,"${typed}",Okafor`).join("\n"),
+    [], { yearInProgram: 2, site: "Main Hosp", attending: "" },
+  );
+  assert.deepEqual(list.rows.map((r) => (r.draft as { procedure?: string }).procedure), cells.map(([, want]) => want));
+  // The screen says a name was removed, and only where one was.
+  assert.deepEqual(list.rows.map((r) => r.findings.some((f) => f.type === "NAME")), [true, true, true, true, false, false, false]);
+});

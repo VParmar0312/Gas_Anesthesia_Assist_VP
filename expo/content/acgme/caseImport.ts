@@ -7,7 +7,7 @@
  * MRN, DOB, account, phone, address and similar) are dropped whole, without reading their values. Every other text
  * cell goes through the on-device de-identifier, and an exact age becomes the ACGME band.
  */
-import { deidentify, Finding } from "../../utils/deidentify";
+import { deidentify, type Finding, type IdentifierType, oneSpelling } from "../../utils/deidentify";
 import {
   AcgmeCase,
   AgeBand,
@@ -27,6 +27,7 @@ import { ageBandFromMonths } from "./migrate";
 import { csvColumns } from "./exportCases";
 import { listDate } from "./reconcile";
 import { clearAge, parseBoardLine } from "./board";
+import { maskNames } from "./maskNames";
 import { painEntries } from "../logQuestions";
 
 const identifierHeader =
@@ -377,21 +378,22 @@ export function readCaseList(
       return i >= 0 ? (cells[i] ?? "").trim() : "";
     };
     const findings: Finding[] = [];
+    const staff = [defaults.attending, get("attending")].filter((x) => x);
+    const untagged = (s: string) => s.replace(/\[[A-Z>0-9]+\]/g, "").replace(/\s{2,}/g, " ").trim();
     const clean = (s: string) => {
-      const r = deidentify(
-        s,
-        defaults.attending
-          ? [defaults.attending, get("attending")]
-          : [get("attending")],
-      );
+      const r = deidentify(s, staff);
       findings.push(...r.findings);
-      return r.clean
-        .replace(/\[[A-Z>0-9]+\]/g, "")
-        .replace(/\s{2,}/g, " ")
-        .trim();
+      return untagged(r.clean);
+    };
+    // S-458: the procedure is read for names as a typed line is ("62F Jane Example TKA").
+    const cleanProcedure = (s: string) => {
+      const masked = maskNames(oneSpelling(s), staff);
+      for (const [text, type] of masked.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g))
+        findings.push({ type: type as IdentifierType, text, start: 0, end: 0 });
+      return untagged(masked);
     };
     const date = listDate(get("date").trim()) ?? "";
-    const procedure = clean(get("procedure")).slice(0, 120);
+    const procedure = cleanProcedure(get("procedure")).slice(0, 120);
     const categoryText = get("category");
     const category =
       (procedureCategories as readonly string[]).find(

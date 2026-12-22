@@ -446,7 +446,11 @@ const WORDS =
   "womac woman word wording words worked worksheet worse worsen worsened worsening worth wounds wpw wrap wrapped " +
   "wraps wrinkles wrists written xanax xanthoma xarelto xeno xeroform xi xlap xray yacoub yankauer yes yesterday " +
   "yo yohimbine your yr yrs ytd zemuron zenkers zepbound zero zeroed zeroform zofran zoloft zolpidem zoster zosyn " +
-  "zygomatic";
+  "zygomatic " +
+  // S-455: short forms of a schedule and a history.
+  "rpt sched emerg elec urg recur incarc obstr exc inj manip repl rect vented demented amputee snakebite " +
+  // Words with an accent that are no name.
+  "protégé café café-au-lait résumé jalapeño piñata cesárea césarienne résection colonoscopía";
 
 /** Operations, devices and positions named after a person (a rare surname) or a brand, that no setup lists. A common
  * surname among them ("Austin Moore", "Wilson frame") is known only as a phrase, in laterNames.ts PHRASES. */
@@ -483,7 +487,8 @@ const EPONYMS =
   "silfverskiold smartport staheli stamey stener strassmann struthers sturge supera surgimend symbotex " +
   "szymanowski tanzer tennison tenzel tessier trabectome trauner trenaunay trillat ultrapro vaxcel vecchietti " +
   "ventralex ventralight vepex volkmann wartenberg wassmund whitnall wullstein wunderer xcela xenon yasui " +
-  "zavanelli zielke zilver";
+  "zavanelli zielke zilver kienböck ménière sjögren broström " +
+  "behçet legg-calvé-perthes legg-calve-perthes möbius waldenström schönlein hürthle sézary müllerian naïve";
 
 /** Added after the review of S-338: the ordinary words and short forms of operations, body parts and diseases that no
  * page of Gas uses often ("bronch", "takeback", "cubital", "pullthrough"). */
@@ -644,7 +649,7 @@ const PROCEDURES =
   "vipoma vitiligo vitrector vitreoretinal volvuli volvulized vomer vram vulgaris vulval wandering wart warts " +
   "warty watershed wattson wavewriter webbing webs whitlow wick wicks wine winging wounding wry wryneck " +
   "xanthelasma xanthogranulomatous xen xenogeneic xenograft xenografting xenografts xiphisternum xlt xstop " +
-  "yttrium zio zmc zygomaticomaxillary";
+  "yttrium zio zmc zygomaticomaxillary hdwr hware suprascap intuss esoph myring ectop";
 
 /** One sweep of the operating-room short forms, devices and list words that no list above held (22 Dec 2026), so that
  * tests/names-after-age.test.ts can place more than a thousand procedures beside a name. */

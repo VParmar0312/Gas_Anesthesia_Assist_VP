@@ -3,21 +3,18 @@
 import {
   ACB,
   addBoardWords,
-  boardAge,
   boardPatientNames,
   clearAge,
   isHeading,
   mixesPatients,
-  namesAfterAge,
   namedCase,
   parseBoardLine,
   patientCueBefore,
   readBoard,
-  sexedAges,
   type BoardLine,
   type UnreadLine,
 } from "../../content/acgme/board";
-import { mayBeName } from "../../content/acgme/laterNames";
+import { ageOf, maskNames } from "../../content/acgme/maskNames";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
   childFromBand,
@@ -27,10 +24,10 @@ import {
 import { planTextFrom, splitPreChart } from "../../content/acgme/preChart";
 import {
   deidentify,
-  findIdentifiers,
-  type Finding,
   type IdentifierType,
   NAME_WORD,
+  oneSpelling,
+  plainLetters,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
 
@@ -39,8 +36,6 @@ type Options = { kind?: CaptureKind; dictation?: boolean };
 
 const slot =
   /^\s*(?:(?:OR|Rm|Room|Suite)\s*#?\s*\d+|(?:[01]?\d|2[0-3]):?[0-5]\d\b)/i;
-const temperature =
-  /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
 const titled = new RegExp(
   "^(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(" +
     NAME_WORD +
@@ -48,95 +43,6 @@ const titled = new RegExp(
     NAME_WORD +
     ")?)$",
 );
-
-function ageOf(line: string) {
-  const age = boardAge(line);
-  if (!age || temperature.test(line.slice(0, line.indexOf(age.text))))
-    return null;
-  return age;
-}
-
-// Board findings can be relative to a line with room and time already stripped.
-// As in firstDetailBuildText, mask those spans before the note reader splits a name.
-function maskInput(raw: string, staff: string[]) {
-  const spans = findIdentifiers(raw, staff);
-  let offset = 0;
-  const lines = raw.split("\n");
-  for (const line of lines) {
-    // B01: a line that is only a name and an age is no case, so its name comes from the name rule itself. A setup's own
-    // name taken for a person's ("acoustic neuroma 45M") is kept.
-    const names =
-      parseBoardLine(line, staff)?.findings ??
-      boardPatientNames(line, staff)
-        .filter(
-          (text) =>
-            findProcedure(text)?.text.toLowerCase() !==
-            text.trim().toLowerCase(),
-        )
-        .map((text) => ({ text, type: "NAME" as const }));
-    for (const f of names) {
-      const word = f.text.trim();
-      if (!word) continue;
-      // Whole words only: the surname Cho is not part of "Chole", nor Tran of "Transplant".
-      const inWord = (at: number) =>
-        /^\p{L}{2}$/u.test(line.slice(at - 1, at + 1)) ||
-        /^\p{L}{2}$/u.test(line.slice(at + word.length - 1, at + word.length + 1));
-      for (
-        let at = line.indexOf(word);
-        at >= 0;
-        at = line.indexOf(word, at + word.length)
-      )
-        if (f.type !== "NAME" || !inWord(at)) spans.push({
-          ...f,
-          start: offset + at,
-          end: offset + at + word.length,
-        });
-    }
-    // S-338: by position, and one capitalised word alone on a line of a longer note is a name too.
-    for (const f of namesAfterAge(line, staff, lines.length > 1))
-      spans.push({ ...f, start: offset + f.start, end: offset + f.end });
-    const age = ageOf(line);
-    const ages = sexedAges(line);
-    if (age) ages.push({ ...age, index: line.indexOf(age.text) });
-    for (const a of ages)
-      if (
-        a.months >= 90 * 12 &&
-        !temperature.test(line.slice(0, a.index))
-      )
-        spans.push({
-          start: offset + a.index,
-          end: offset + a.index + a.text.length,
-          text: a.text,
-          type: "AGE>89",
-        });
-    offset += line.length + 1;
-  }
-  // Use the union. Masking a fragment first can otherwise expose the rest of a
-  // longer finding from the other reader. Neither wording nor offsets are kept.
-  const merged: Finding[] = [];
-  for (const f of spans.sort((a, b) => a.start - b.start)) {
-    const prev = merged.at(-1);
-    if (!prev || prev.end <= f.start) merged.push(f);
-    else prev.end = Math.max(prev.end, f.end);
-  }
-  let masked = raw;
-  for (const f of merged.reverse())
-    masked =
-      masked.slice(0, f.start) + "[" + f.type + "]" + masked.slice(f.end);
-  return deidentify(partCase(masked), staff).clean;
-}
-
-/** S-338: the de-identifier takes two words in capitals right before an age for a name. Where the name before them is
- * already gone and Gas knows each word, they are the case, so a bar parts them from the age: "[NAME] MIS TLIF | 45F". */
-const partCase = (text: string) =>
-  text.replace(
-    /(\[NAME\][\s,;]+)([A-Z][A-Z&-]+(?:\s+[A-Z][A-Z&-]+)+),?\s+(?=\d{1,3}\s?(?:[MF]|yo|y\/o|y\.o\.|years?[- ]old|-year-old)\b)/gi,
-    (all, name: string, words: string) =>
-      words === words.toUpperCase() &&
-      words.split(/\s+/).every((w) => !mayBeName(w))
-        ? `${name}${words} | `
-        : all,
-  );
 
 /** S-383: "1st case lap chole, 2nd case EGD" numbers its cases, so it holds more than one. */
 const numberedCases =
@@ -159,9 +65,9 @@ export function readCapture(
   staff: string[],
   options: Options = {},
 ) {
-  const raw = text.trim();
+  const raw = oneSpelling(text.trim());
   const lines = raw.split(/\r?\n/);
-  const clean = maskInput(raw, staff);
+  const clean = maskNames(raw, staff);
   const removed = Array.from(
     clean.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g),
     (m) => m[1] as IdentifierType,
@@ -285,13 +191,14 @@ export function readCapture(
  * cue comes before it, also through a staff word ("pt Attending Dr. Example").
  * S-034d: patientCueBefore (shared with the board reader) looks through every staff word and a linking verb between
  * the cue and the title ("pt Att: Dr. Example", "Patient is Dr. Example"), so both readers give no attending there. */
-export function attendingCandidates(raw: string, staff: string[]): string[] {
+export function attendingCandidates(typed: string, staff: string[]): string[] {
+  const raw = oneSpelling(typed);
   const choices = new Set<string>();
   for (const f of deidentify(raw, staff).findings) {
     if (f.type !== "NAME") continue;
-    const match = titled.exec(f.text);
+    const match = titled.exec(plainLetters(f.text));
     if (!match || patientCueBefore(raw.slice(0, f.start))) continue;
-    const words = match[1].split(/\s+/);
+    const words = f.text.slice(-match[1].length).split(/\s+/);
     while (words.length && isClinical(words[words.length - 1])) words.pop();
     const name = words.join(" ");
     if (!name || name.length > 60) continue;

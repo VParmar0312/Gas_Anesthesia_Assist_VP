@@ -270,7 +270,7 @@ const MORE_GIVEN =
   "yusuke yutaka yuto yuuki yuvraj yves yvon zachery zahra zainabu zaira zaki zander zanele zariah zayden zayn " +
   "zaynab zbigniew zdenek zeenat zeina zeinab zenaida ziad ziyad zodwa zofia zoltan zoraida zoran zubair zulma " +
   "zuzana zygmunt " +
-  "tom guy bailey brooke graham lane wren nate nick stu toby barb bess bette bev edie jen marge meg roz mercy ginger";
+  "heaven tom guy bailey brooke graham lane wren nate nick stu toby barb bess bette bev edie jen marge meg roz mercy ginger";
 export const givenNames: ReadonlySet<string> = new Set(`${GIVEN} ${MORE_GIVEN}`.split(" "));
 
 /** Surnames that Gas also knows as ordinary words. They count as a name only right after another name word. */
@@ -288,7 +288,10 @@ const CASE_WORDS =
   "light link lock loose lothrop low major marrow means mild minor mo monday near new night no north orringer ou pace pack palm " +
   "palms person pool poor prime quick ramp rash rest ring rings rives root said salt self sharp she short si sim simple " +
   "sleep small smoke so split standard steel stone strain strasberg street stump sun sunday to tower tree tuck van wall " +
-  "ward wash week weeks wheel wood xi you";
+  "ward wash week weeks wheel wood xi you " +
+  // S-455: also operations, so only beside another case (laterNames.ts NAMED_OPERATION).
+  "child drain fish hook daily hammer holder post point bone whipple nissen bentall heller kocher fontan kasai ladd mustard nuss swenson duhamel ravitch keller " +
+  "behçet möbius waldenström schönlein hürthle sézary sjögren";
 export const surnameWords: ReadonlyMap<string, "any" | "given"> = new Map([
   ...SURNAME_WORDS.split(" ").map((w) => [w, "any"] as const),
   ...CASE_WORDS.split(" ").map((w) => [w, "given"] as const),

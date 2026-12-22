@@ -32,6 +32,41 @@ const MONTHS =
  */
 export const NAME_WORD =
   "[A-Z](?:[a-z]+|(?=['’][A-Za-z]))(?:['’][A-Z]?[a-z]+|(?<=[a-z])[A-Z][a-z]+)*(?:-[A-Z]?[a-z]+(?:['’][A-Z]?[a-z]+|(?<=[a-z])[A-Z][a-z]+)*)*";
+/** S-455: the text as the name rules below read it, letter for letter the same length: an accented letter or a loose
+ * accent becomes a plain "e", so "Muñoz" and "José" are whole words to rules that know A to Z. Not its own base letter:
+ * "Colón" would read as "colon". The operations and diseases with an accent (Kienböck, Ménière, Sjögren) stay as typed. */
+export function plainLetters(text: string): string {
+  if (!/[^\x00-\x7f]/.test(text)) return text;
+  return text
+    .replace(/\p{L}+/gu, (word) =>
+      /^(?:kienböck|ménière|sjögren|broström)$/i.test(word)
+        ? word
+        : word.replace(/[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02af\u1e00-\u1eff]/g, (c) => (c === c.toLowerCase() ? "e" : "E")),
+    )
+    .replace(/[\u0300-\u036f]+/g, (run, at: number, all: string) => {
+      const before = all.slice(Math.max(0, at - 6), at);
+      const next = all[at + run.length] ?? "";
+      // A letter alone keeps its accent: "c̄" is "with".
+      if (!/[A-Za-z]$/.test(before) || !/[A-Za-z][\u0300-\u036f]*[A-Za-z]$/.test(before) && !/[A-Za-z]/.test(next)) return run;
+      const upper = /[A-Z]$/.test(before) && (/[A-Z]/.test(next) || /[A-Z][\u0300-\u036f]*[A-Z]$/.test(before));
+      return (upper ? "E" : "e").repeat(run.length);
+    })
+    .replace(OTHER_APOSTROPHE, "’")
+    .replace(/[\u2010\u2011]/g, "-");
+}
+const OTHER_APOSTROPHE = /[\u02bb\u02bc\u2018\u2032`´](?<=\p{L}\p{M}*.)(?=\p{L})/gu;
+/** S-455: typed text with each accent on its letter, whichever keyboard wrote it, and one kind of apostrophe and hyphen
+ * inside a word. The readers call it first, so a name has one spelling in all of them. */
+export const oneSpelling = (text: string): string =>
+  /[^\x00-\x7f]|`/.test(text)
+    ? text
+        .normalize("NFC")
+        .replace(/İ/g, "I")
+        // An accent no single letter holds ("ọ̀").
+        .replace(/(?<=\p{L}{2})\p{M}+|(?<=\p{L})\p{M}+(?=\p{L})/gu, "")
+        .replace(OTHER_APOSTROPHE, "’")
+        .replace(/[\u2010\u2011]/g, "-")
+    : text;
 const NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`;
 /** E-03b: one capitalised word ("Delgado", "Nguyen-Tran", "O’Brien"). */
 const NW = NAME_WORD;
@@ -317,7 +352,7 @@ function wordsBackward(
 }
 
 /** L-18: names in capitals, in lower case after a cue, and as "Last, First" before an age and sex. */
-function extraNames(text: string): Span[] {
+function extraNames(text: string, typed: string): Span[] {
   const out: Span[] = [];
   const add = (spans: Span[]) => {
     if (spans.length) out.push([spans[0][0], spans[spans.length - 1][1]]);
@@ -380,7 +415,9 @@ function extraNames(text: string): Span[] {
     if (!spans.length) continue;
     const words = spans.map(([a, b]) => text.slice(a, b));
     const lower = wordClass(words[0]) === "lower";
-    const allCaps = words.every((w) => w === w.toUpperCase());
+    // S-455: "José GARCIA LOPEZ 62M": the first name with an accent does not hide the surnames in capitals.
+    const led = words.length > 2 && /[^\x00-\x7f]/.test(typed.slice(...spans[0]));
+    const allCaps = (led ? words.slice(1) : words).every((w) => w === w.toUpperCase());
     // "Smith, John" before an age, or two or more words in capitals ("JOHN SMITH 45M"). In lower case only the
     // schedule shape "smith, john 45m" (one word each side, then a sex letter): "high risk, preeclampsia, 35 year
     // old" is a history, not a name.
@@ -619,10 +656,11 @@ function keptPrefix(bare: string, keep: string[]): string | undefined {
  * (attendings, surgeons): staff are not patients, and Phase F needs them (ADR-002 §4).
  */
 export function findIdentifiers(
-  text: string,
+  typed: string,
   keepNames: string[] = [],
 ): Finding[] {
-  const keep = keepNames.map((n) => n.trim().toLowerCase()).filter(Boolean);
+  const text = plainLetters(typed);
+  const keep = keepNames.map((n) => plainLetters(n.trim()).toLowerCase()).filter(Boolean);
   const found: Finding[] = [];
   for (const [type, re] of patterns) {
     re.lastIndex = 0;
@@ -695,7 +733,7 @@ export function findIdentifiers(
   }
   // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
   // another kind of identifier.
-  for (const [s0, e0] of extraNames(text)) {
+  for (const [s0, e0] of extraNames(text, typed)) {
     let start = s0,
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
@@ -733,7 +771,9 @@ export function findIdentifiers(
     }
     found.push({ type: "NAME", text: text.slice(start, end), start, end });
   }
-  return found.sort((a, b) => a.start - b.start);
+  return found
+    .sort((a, b) => a.start - b.start)
+    .map((f) => ({ ...f, text: typed.slice(f.start, f.end) }));
 }
 
 /** The text with each identifier replaced by its tag, e.g. "[NAME]". */
