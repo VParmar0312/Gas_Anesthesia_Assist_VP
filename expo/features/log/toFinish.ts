@@ -1,5 +1,5 @@
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
+import { asGiven, caseProblems, FINISH, LIST_NOTE } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
 import type { GasCase } from "../../content/caseWorkspace";
 import {
@@ -41,10 +41,11 @@ const shell = (draft: AcgmeCase): GasCase => ({
 
 /**
  * A case is to finish when it was saved with fields owed ("Finish: …", asUnfinished) and still owes them. U3.7
- * (S-083): never the welcome sample.
+ * (S-083): never the welcome sample. S-452: nor one still carrying its list's note; the confirm sheet settles that whole.
  */
 export const isToFinish = (c: AcgmeCase) =>
   !isSample(c) &&
+  !(c.reconcile ?? []).some((r) => LIST_NOTE.test(r)) &&
   (c.reconcile ?? []).some((r) => r.startsWith(FINISH)) &&
   caseProblems(asGiven(c)).length > 0;
 

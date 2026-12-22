@@ -19,13 +19,13 @@ import { deriveRequirements } from "../content/cases";
 import { caseWords } from "../services/search";
 import { summary } from "../features/log/caseLine";
 import { loggedCard, toFinishCard, toFinishCases } from "../features/log/logListsModel";
-import { finishRow } from "../features/log/toFinish";
+import { finishRow, finishWith, isToFinish } from "../features/log/toFinish";
 import { tallyRepeat } from "../features/log/tally";
 import { owedLine as cardOwedLine } from "../components/flow/model";
 import { planCard } from "../features/plan/planModel";
 import { caseView } from "../features/case/caseView";
 import { trashLogEntry } from "../services/logTrash";
-import { editCaseFields } from "../services/workspaceLog";
+import { editCaseFields, answerLogged } from "../services/workspaceLog";
 import { readyToFile } from "../content/acgme/batch";
 import { Store } from "../services/store";
 
@@ -305,4 +305,63 @@ test("S-393: the Log tab's messages and their Undo are pinned above Log a case; 
 
 test("S-399: Progress prints the residency's last day, as Preferences does", () => {
   assert.match(flat("app/(tabs)/log/index.tsx"), /to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
+});
+
+/** The two stores as they are on the phone, holding these pages and rows. */
+async function stores(pages: GasCase[], rows: AcgmeCase[]) {
+  const disk = new Map<string, string>();
+  const kv = { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => void disk.set(k, v) };
+  const log = new Store<AcgmeCase[]>(kv, "log", [], quick.isAcgmeCases);
+  const work = new Store<GasCase[]>(kv, "work", [], ws.isGasCases);
+  const trash = new Store<Trashed[]>(kv, "trash", [], isTrash);
+  await log.load(); await work.load(); await trash.load();
+  await log.update(() => rows);
+  await work.update(() => pages);
+  return { log, work, trash };
+}
+
+test("S-450: deleting a page keeps an answer the resident gave, though a question about it is open again", async () => {
+  // A pasted plan that disagrees opens the question again; the resident's own answers are still on the row.
+  const row = { ...logged.log[0], asa: 3, ageBand: "3 to <12 years" } as AcgmeCase;
+  const c = { ...logged.cases[0], draft: { ...logged.cases[0].draft, asa: 3, ageBand: "3 to <12 years" } } as GasCase;
+  assert.deepEqual(ws.openRequiredAsks(c).sort(), ["ASA class", "Patient age band"]);
+  const { log, trash } = await stores([c], [row]);
+  await trashLogEntry(c, log, trash, now, () => false);
+  const kept = trash.snapshot().data[0].case as ProcedureCase;
+  assert.equal(kept.asa, 3);
+  assert.equal(kept.ageBand, "3 to <12 years");
+  assert.match(kept.reconcile!.join(), /^Finish: .*ASA class/);
+});
+
+test("S-451: a chip answers the case's page and its row together, so neither asks again", async () => {
+  // As after both backups are restored: the row's note and the page both ask for the ASA class only.
+  const asks = logged.cases[0].asks!.filter((a) => a.field === "asa");
+  const c = { ...logged.cases[0], asks, draft: { ...logged.cases[0].draft, ageBand: "12 to <65 years" } } as GasCase;
+  const row = quick.asUnfinished({ ...logged.log[0], ageBand: "12 to <65 years", asa: undefined } as unknown as AcgmeCase);
+  const { log, work } = await stores([c], [row]);
+  const [shown] = read([row], [c]);
+  assert.ok(isToFinish(shown));
+  await answerLogged(work, log, finishWith(shown, "asa", "4", now)!, "asa", "4", now);
+  const [after] = read(log.snapshot().data, work.snapshot().data);
+  assert.equal((after as ProcedureCase).asa, 4);
+  assert.deepEqual(model.caseProblems(after), []);
+  assert.deepEqual(ws.openRequiredAsks(work.snapshot().data[0]), []);
+  assert.equal(after.reconcile, undefined);
+  // A row with no page is still finished where it stands.
+  const alone = await stores([], [row]);
+  await answerLogged(alone.work, alone.log, finishWith(read([row], [])[0], "asa", "4", now)!, "asa", "4", now);
+  assert.equal((alone.log.snapshot().data[0] as ProcedureCase).asa, 4);
+  assert.match(flat("features/log/quickLogState.ts"), /await answerLogged\(workspaceStore, acgmeCaseStore, done, field, value, new Date\(\)\);/);
+});
+
+test("S-452: a case still carrying its list's note draws no chips; the confirm sheet settles it whole", () => {
+  for (const note of [
+    "Imported from your ACGME list (case 12): confirm year in program, site, attending and the rest of the form",
+    "Imported from your case list: confirm ASA and the rest",
+  ]) {
+    const row = quick.asUnfinished({ ...whole, asa: undefined, reconcile: [note] } as unknown as AcgmeCase);
+    assert.ok(row.reconcile!.some((r) => r.startsWith("Finish: ")));
+    assert.equal(isToFinish(row), false, note);
+    assert.ok(toFinishCases([row]).length, "it still waits under To finish");
+  }
 });

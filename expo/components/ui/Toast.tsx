@@ -51,6 +51,7 @@ export function Toast({
       style={{
         minHeight: glove ? metrics.gloveTarget : metrics.target,
         minWidth: metrics.target,
+        maxWidth: "100%",
         paddingHorizontal: 12,
         alignItems: "center",
         justifyContent: "center",
@@ -82,7 +83,8 @@ export function Toast({
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", paddingVertical: 8 }}>
         <Text style={{ ...textRoles.body, color: t.text }}>{message}</Text>
       </View>
-      <View style={{ flexDirection: "row", flexShrink: 0, marginLeft: "auto" }}>
+      {/* S-453: at the largest text two actions are wider than the screen, so they go one under the other. */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>
         {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
         {action ? textButton(action.title, action.onPress) : null}
       </View>

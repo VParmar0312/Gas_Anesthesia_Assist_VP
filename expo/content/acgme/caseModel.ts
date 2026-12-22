@@ -161,13 +161,16 @@ export function withoutAnswers(c: AcgmeCase, open: readonly string[]): AcgmeCase
   } as unknown as AcgmeCase;
 }
 
+/** The note a case added from a list carries until it is confirmed. */
+export const LIST_NOTE = /^Imported from your (ACGME|case) list/;
+
 /**
  * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
  * added from a list says when the list gave no ASA class or age band (an ACGME list never gives the class).
  */
 export function asGiven(c: AcgmeCase): AcgmeCase {
   const notes = c.reconcile ?? [];
-  const list = notes.find((n) => /^Imported from your (ACGME|case) list/.test(n)) ?? "";
+  const list = notes.find((n) => LIST_NOTE.test(n)) ?? "";
   const open = notedFields(notes, FINISH);
   if (/ASA|ACGME list/.test(list) && c.kind === "procedure" && c.asa === 2) open.push("ASA class");
   if (list.includes("age band") && c.ageBand === "12 to <65 years") open.push("Patient age band");

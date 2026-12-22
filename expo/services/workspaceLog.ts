@@ -7,7 +7,26 @@ import type { Trashed } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
 import type { Residency } from "../content/acgme/pace";
-import { changeLogAnswer } from "../content/logQuestions";
+import { answerLogQuestion, changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
+
+/**
+ * S-451: one tapped answer on a To finish row. When the case's page still asks the same question, the answer goes on the
+ * page and the row together, so neither asks again; else `done` replaces the row.
+ */
+export async function answerLogged(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  done: AcgmeCase,
+  field: LogField,
+  value: string,
+  now: Date,
+) {
+  const answer = (c: GasCase) => answerLogQuestion(c, field, [value], now);
+  const page = workspace.snapshot().data.find((w) => w.draft.caseId === done.caseId);
+  if (page?.loggedAt && !page.filedAt && answer(page) !== page)
+    await editCaseFields(workspace, log, page.id, answer, (b, a) => savedFields(field, b, a));
+  else await log.update((rows) => rows.map((r) => (r.caseId === done.caseId ? done : r)));
+}
 
 /**
  * Acquire the workspace queue first, then the log queue. Never write a render snapshot.

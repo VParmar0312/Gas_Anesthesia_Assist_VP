@@ -123,7 +123,10 @@ export async function keepOwed(page: GasCase, log: Log, trash: Trash): Promise<v
   const open = openRequiredAsks(page);
   if (!open.length) return;
   const mine = (c: AcgmeCase) => c.caseId === page.draft.caseId;
-  const owing = (c: AcgmeCase) => (mine(c) ? asUnfinished(withoutAnswers(c, open)) : c);
+  // S-450: only the note. An open question can also be a pasted plan disagreeing with the resident's own answer, and
+  // that answer stays on the row.
+  const owing = (c: AcgmeCase): AcgmeCase =>
+    mine(c) ? { ...c, reconcile: asUnfinished(withoutAnswers(c, open)).reconcile } : c;
   if (log.snapshot().data.some(mine)) await log.update((rows) => rows.map(owing));
   if (trash.snapshot().data.some((t) => mine(t.case)))
     await trash.update((rows) => rows.map((t) => ({ ...t, case: owing(t.case) })));

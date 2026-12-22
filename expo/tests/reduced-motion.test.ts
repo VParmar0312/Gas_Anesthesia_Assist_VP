@@ -66,6 +66,9 @@ test("Y-12: content that answers a tap fades in within the spec's 200 ms, never 
   const toast = read(join(root, "components", "ui", "Toast.tsx"));
   // S-445: on the phone a basis of "auto" left the message 82 pt beside two actions; now it keeps 60% or they wrap.
   assert.match(toast, /flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%"/);
+  // S-453: two actions wider than the screen go one under the other, each no wider than the box.
+  assert.match(toast, /flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto"/);
+  assert.match(toast, /minWidth: metrics\.target,\s*maxWidth: "100%",/);
   assert.match(toast, /const reduced = useReducedMotion\(\);/);
   assert.match(toast, /if \(reduced\) \{\s*opacity\.setValue\(1\);/);
   assert.match(toast, /duration: metrics\.motion\.settleMs/);
