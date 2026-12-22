@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { textRoles } from '@/constants/theme';
-import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
+import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
 import { AlertCircle, Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';

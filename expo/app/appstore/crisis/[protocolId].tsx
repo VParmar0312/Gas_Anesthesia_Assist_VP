@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { V1Text as Text } from '@/features/V1Frame';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { AlertCircle, CheckCircle2 } from '../../../components/ui/icons';
 import Slider from '@/components/ui/AdaptiveSlider';

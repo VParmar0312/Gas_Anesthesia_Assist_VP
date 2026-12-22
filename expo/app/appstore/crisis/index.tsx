@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Animated, Platform } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, Animated, Platform } from 'react-native';
+import { V1Text as Text } from '@/features/V1Frame';
 import { textRoles } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import { Flame, ShieldAlert, Wind, Droplets, AlertTriangle, Syringe, Phone, Zap, HeartPulse } from '../../../components/ui/icons';

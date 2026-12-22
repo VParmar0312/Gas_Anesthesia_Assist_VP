@@ -4,10 +4,19 @@
  * scrolled away ("title on scroll"). Chrome only: nothing on the v1 screens' content changes (D-12).
  */
 import React, { useCallback, useRef } from "react";
-import { NativeScrollEvent, NativeSyntheticEvent, Text } from "react-native";
+import { NativeScrollEvent, NativeSyntheticEvent, Text, type TextProps } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
 import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
+import { keepSigns } from "../utils/highlight";
+
+/**
+ * S-335: the v1 screens' Text. A comparison sign holds to its number ("< 50 kg"), so no line ends in the sign alone.
+ * Only the drawn space after the sign changes; the stored v1 words do not (D-12).
+ */
+export function V1Text({ children, ...props }: TextProps) {
+  return <Text {...props}>{React.Children.map(children, (c) => (typeof c === "string" ? keepSigns(c) : c))}</Text>;
+}
 
 /**
  * Scrolled past this many points, the in-page title is gone under the bar (16 pt top padding + 34 pt line). U1.6c: a

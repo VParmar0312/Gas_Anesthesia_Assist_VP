@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
-import { V1Title } from '@/features/V1Frame';
+import { V1Title, V1Text as Text } from '@/features/V1Frame';
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';

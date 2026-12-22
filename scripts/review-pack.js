@@ -224,6 +224,7 @@ const listen = (s) => new Promise((done) => s.listen(0, () => done(`http://local
     const fill = (r) => r.replace("{id}", caseId).replace("{log}", logId).replace("{mine}", MY_LIST_ID);
 
     if (ax5Only) ax5 = m.ax5Rows(await readScreens(browser, bigBase, m.AX5_SIZES, m.AX5_SCREENS, m.longWordSeed(seed), fill, m.AX5));
+    if (ax5Only) ax5.push(...m.numberRows(await readScreens(browser, bigBase, m.NUMBER_SIZES, m.NUMBER_SCREENS, m.inDepthSeed(seed), fill, m.AX5)));
     if (ax5Only) ax5.push(...(await readRefusedSaves(browser, bigBase, seed)));
     else if (!metricsOnly) reach = m.reachRows(await readScreens(browser, base, m.REACH_SIZES, ROUTES, seed, fill, 1));
     if (ax5Only || reachOnly) return;

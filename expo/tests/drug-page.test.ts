@@ -157,7 +157,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
   }
   assert.deepEqual(
     keepDoseLine(doseLineParts("half doses (15 mg IV); ≥ 65 y, < 50 kg")).map((p) => p.text),
-    ["half doses (", "15", "\u00A0mg", " IV); ≥ 65 y, <\u00A0", "50", "\u00A0kg"],
+    ["half doses (", "15", "\u00A0mg", " IV); ≥\u00A065 y, <\u00A0", "50", "\u00A0kg"],
   );
   // U2.8c fix (Typography 3): DoseLine draws runs, each number's unit apart in the unit role, as a body line does.
   for (const d of checkedDrugs) {

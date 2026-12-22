@@ -3,7 +3,7 @@ import { Platform, Text, type TextProps, type TextStyle, useWindowDimensions } f
 import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../constants/theme";
 import { useTheme } from "./theme";
 import { BAR_TEXT_MAX_SCALE } from "./styles";
-import type { DoseRoom } from "../../utils/highlight";
+import { hasPair, keepSigns, openDoses, spokenIfOpened, type DoseRoom } from "../../utils/highlight";
 
 /**
  * U1.6 (S-013): a text role's Dynamic Type cap at the phone's font scale as Text props, for <Txt role> and for a raw
@@ -73,8 +73,25 @@ function RoleTxt({
   );
 }
 
+/**
+ * S-340: a plain line with a ratio or a range ("2026;51:1233–1261" in a source line), which at the largest text sizes
+ * opens only at its colon or dash (openDoses). On the phone it is spoken as written. Only such a line reads the font scale.
+ */
+function PairTxt({ text, size, style, numberOfLines }: { text: string; size: number; style: TextStyle; numberOfLines?: number }) {
+  const room = useDoseRoom(size, size);
+  return (
+    <Text
+      numberOfLines={numberOfLines}
+      style={style}
+      accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(text, room)}
+    >
+      {openDoses(text, room)}
+    </Text>
+  );
+}
+
 export function Txt({
-  children,
+  children: given,
   muted = false,
   size = 16,
   bold = false,
@@ -99,6 +116,8 @@ export function Txt({
 }) {
   const t = useTheme();
   const color = muted ? t.muted : t.text;
+  // S-335: a line never ends in "≥" with its number on the next one; the words are unchanged.
+  const children = typeof given === "string" ? keepSigns(given) : given;
   // Only a role reads the font scale, so the many plain <Txt> nodes take no window subscription.
   if (role)
     return (
@@ -106,16 +125,11 @@ export function Txt({
         {children}
       </RoleTxt>
     );
+  const style: TextStyle = { color, fontSize: size, lineHeight: lineFor(size), fontWeight: bold ? "700" : "400" };
+  if (typeof given === "string" && hasPair(given))
+    return <PairTxt text={given} size={size} style={style} numberOfLines={numberOfLines} />;
   return (
-    <Text
-      numberOfLines={numberOfLines}
-      style={{
-        color,
-        fontSize: size,
-        lineHeight: lineFor(size),
-        fontWeight: bold ? "700" : "400",
-      }}
-    >
+    <Text numberOfLines={numberOfLines} style={style}>
       {children}
     </Text>
   );

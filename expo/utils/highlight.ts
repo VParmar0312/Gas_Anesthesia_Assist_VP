@@ -104,10 +104,25 @@ export function doseLineParts(text: string): DosePart[] {
 /**
  * U1.6b: a number range drawn so a line never breaks inside it ("100–" / "200" was the fault on the propofol line): a
  * word joiner (U+2060) on each side of the dash and a no-break space (U+00A0) for a space ("2 to 4"). Both are
- * invisible and screen readers skip them; only the rendering changes, never the stored dose text (D-12).
+ * invisible and screen readers skip them; only the rendering changes, never the stored dose text (D-12). S-340: a
+ * ratio's colon ("1:200,000") is held the same way.
  */
 export function unbreakable(range: string): string {
-  return range.replace(/ /g, "\u00A0").replace(/[–-]/g, "\u2060$&\u2060");
+  return range.replace(/ /g, "\u00A0").replace(/[:–-]/g, "\u2060$&\u2060");
+}
+
+/** S-340: a held range or ratio too long for its line may break after its dash or its colon, never between digits. */
+const openRange = (held: string) => held.replace(/[:–-]\u2060?/g, "$&\u200B");
+
+/**
+ * U2.8c, S-335: a comparison or approximation sign and its space right before a number, with a unit or without one
+ * ("< 50 kg", "≥ 1", "~ 2 mg"), or at the end of the text, where a dose token or a chip follows.
+ */
+const SIGN_BEFORE = /([≤≥<>~±≈]) (?=[−-]?\d|$)/g;
+
+/** S-335: text drawn so that a line never ends in a comparison sign apart from its number. */
+export function keepSigns(text: string): string {
+  return text.replace(SIGN_BEFORE, "$1\u00A0");
 }
 
 /**
@@ -116,16 +131,57 @@ export function unbreakable(range: string): string {
  */
 export type DoseRoom = { line: number; numberSize: number; unitSize?: number; scale: number };
 
-const drawnWidth = (text: string, size: number, scale: number) =>
-  text.replace(/[\u200B\u2060]/g, "").length * 0.6 * size * scale;
+/**
+ * Estimated from SF, in ems: "%" and "m" about 0.9, a digit or a dash 0.62, most small letters 0.57, punctuation, a space
+ * and a thin letter 0.3 (S-340: at 0.6 for all, "1:200,000" was taken as too long for lines that hold it).
+ */
+const drawnWidth = (text: string, size: number, scale: number) => {
+  let em = 0;
+  for (const c of text.replace(/[\u200B\u2060]/g, ""))
+    em += /[%mMW]/.test(c) ? 0.9 : /[\s.,:;/()[\]fijlrtI]/.test(c) ? 0.3 : /[a-z]/.test(c) ? 0.57 : 0.62;
+  return em * size * scale;
+};
 
 /**
- * s5-a (U5.1): two amounts written as one ("1 g/250 mL") hold together as each token does, so where the pair is too long
- * for a line it breaks after the slash between them; it was cut inside its last unit ("1 g/250 m" / "L").
+ * S-340: what no line can part from a number: a bracket or a sign before it, and what follows it up to a break. A line
+ * breaks after a dash but not after a slash (measured in Chromium), so the "5/" of "5/8–1 inch" counts.
  */
-function openPair(slash: string, before: string, after: string, room?: DoseRoom): string {
-  if (!room || room.scale < AX1 || slash !== "/") return slash;
-  return drawnWidth(before + slash + after, room.numberSize, room.scale) > room.line ? "/\u200B" : slash;
+type Stuck = { before: string; after: string };
+const STUCK_BEFORE = /(?:[^\s–—-]*[≤≥<>~±≈]\s)?[^\s–—-]*$/;
+const STUCK_AFTER = /^[^\s–—-]*[–—-]?/;
+const stuckTo = (text: string, start: number, end: number): Stuck => ({
+  before: STUCK_BEFORE.exec(text.slice(0, start))?.[0] ?? "",
+  after: STUCK_AFTER.exec(text.slice(end))?.[0] ?? "",
+});
+
+/**
+ * S-340: a unit that goes on after the marked token ("mL/kg" then "/%TBSA") and is too long for a line as a whole opens
+ * after the slash between them, so only that slash counts for the token ("mL/kg/%TBS" / "A" was the fault at 320 pt).
+ */
+const goesOn = (unit: string, after: string, room?: DoseRoom) =>
+  !!room && room.scale >= AX1 && /^\/./.test(after) && drawnWidth(unit.trim() + after, room.unitSize ?? 16, room.scale) > room.line;
+const openTail = (unit: string, stuck: Stuck | undefined, room?: DoseRoom): Stuck | undefined =>
+  stuck && goesOn(unit, stuck.after, room) ? { ...stuck, after: "/" } : stuck;
+
+/** S-340: a ratio or a range in running text ("1:200,000", "10–40", "4-2-1"), with a "/1000" written against it. */
+const PAIR = /\d[\d.,]*(?:[:–/-]\d[\d.,]*)+/g;
+
+/** S-340: whether a plain line holds a ratio or a range, so components/ui/Txt.tsx draws it for the text size. */
+export const hasPair = (text: string) => text.search(PAIR) >= 0;
+
+/**
+ * S-335, S-340: the running text from `start` to `end` of a line, as drawn. A sign holds to its number at every size.
+ * From AX1 up a ratio or a range is held whole too, or opened after its colon or dash when it is too long for a line:
+ * a line that cannot hold it was cut anywhere ("1:200,00" / "0").
+ */
+function plainAsDrawn(line: string, start: number, end: number, room?: DoseRoom): string {
+  const text = line.slice(start, end);
+  if (!room || room.scale < AX1) return keepSigns(text);
+  return keepSigns(text).replace(PAIR, (pair, at: number) => {
+    const { before, after } = stuckTo(line, start + at, start + at + pair.length);
+    const width = drawnWidth(before + pair + after, room.unitSize ?? 16, room.scale);
+    return width > room.line ? openRange(unbreakable(pair)) : unbreakable(pair);
+  });
 }
 
 /**
@@ -133,19 +189,20 @@ function openPair(slash: string, before: string, after: string, room?: DoseRoom)
  * "mcg/kg/min") and, when the number alone is too long, after its dash. When the unit alone is too long it may also break
  * after its slashes ("mcg/kg/" / "min"), never inside "mcg", "kg" or "min": held together, "25–75 mcg/kg/min" read
  * "25–75 mc" / "g/kg/min", then "mcg/kg/mi" / "n". A zero-width space marks each place; a token that fits is unchanged,
- * and so is every token below AX1. Widths are estimated at 0.6 of the size a character (SF digits are about that; units
- * run narrower).
+ * and so is every token below AX1. Widths are estimates (drawnWidth). S-340: `stuck` is what no line can part from the
+ * token ("(10–40%)" with its brackets), so it counts in the width; "(10–40%)" read "(10–4" / "0%)".
  */
-export function openTooLong(value: string, unit: string, room?: DoseRoom): { value: string; unit: string } {
+export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?: Stuck): { value: string; unit: string } {
   if (!room || room.scale < AX1) return { value, unit };
-  const number = drawnWidth(value, room.numberSize, room.scale);
-  const perUnit = drawnWidth(unit, room.unitSize ?? 16, room.scale);
+  const size = room.unitSize ?? 16;
+  const number = drawnWidth(stuck?.before ?? "", size, room.scale) + drawnWidth(value, room.numberSize, room.scale);
+  const perUnit = drawnWidth(unit + (stuck?.after ?? ""), size, room.scale);
   // A sign written against its number ("8.5%", "30°") stays on it; such a range opens at its dash.
-  const held = /^[%°]/.test(unit);
-  const alone = drawnWidth(unit.replace(/^\u00A0/, ""), room.unitSize ?? 16, room.scale);
+  const held = !unit || /^[%°]/.test(unit);
+  const alone = drawnWidth(unit.replace(/^\u00A0/, "") + (stuck?.after ?? ""), size, room.scale);
   const slashes = alone > room.line ? unit.replace(/\//g, "/\u200B") : unit;
   return {
-    value: number + (held ? perUnit : 0) > room.line ? value.replace(/[–-]\u2060?/g, "$&\u200B") : value,
+    value: number + (held ? perUnit : 0) > room.line ? openRange(value) : value,
     unit: unit && !held && number + perUnit > room.line ? slashes.replace(/^\u00A0?/, "$&\u200B") : unit,
   };
 }
@@ -159,67 +216,77 @@ export function openRoute(value: string, unit: string, route: string, room: Dose
   return opened || all > room.line ? `\u200B${route}` : route;
 }
 
-/** U2.8c: a comparison or approximation sign and its space right before a dose token ("< 50 kg", "≤ 3 mg", "~ 2 mg"). */
-const SIGN_BEFORE = /([≤≥<>~±]) $/;
-
 /** A highlighted part as drawn; a marked part also carries its number and its unit apart. */
 export type KeptPart = Part & { value?: string; unit?: string };
 
 /**
  * U2.8c (S-080): highlighted parts drawn so a dose token never splits from its unit or its sign. Each marked token goes
- * through unbreakable() (its spaces become no-break spaces, its dashes are held by word joiners), and a plain part that
- * ends in a comparison sign and a space, right before a token, ends in a no-break space instead. Rendering only: with
+ * through unbreakable() (its spaces become no-break spaces, its dashes are held by word joiners), and the text between
+ * tokens is drawn by plainAsDrawn (S-335, S-340). Rendering only: with
  * the joiners removed and each no-break space read as a space, the parts join back to the text unchanged (D-12). A
  * marked part also carries its number (`value`) and the unit after it (`unit`, with a "/day" left just outside the
  * token) apart, for the numeral and unit roles.
  */
 export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
   const out: KeptPart[] = [];
+  const line = parts.map((p) => p.text).join("");
   let carry = "";
+  let opens = false;
+  let end = 0;
   parts.forEach((p, i) => {
+    const start = end;
+    end += p.text.length;
     if (p.strong) {
       // 04 §2.4: the number takes the numeral role and its unit the unit role, so each marked part keeps the two apart.
       // A "per" the highlighter leaves outside the token ("120 mg" then "/day") belongs to the unit.
       const range = RANGE_AT_START.exec(p.text)?.[0] ?? p.text;
       const next = parts[i + 1];
       carry = next && !next.strong ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
-      const { value, unit } = openTooLong(
-        unbreakable(range),
-        p.text.slice(range.length).replace(/^ /, "\u00A0") + carry,
-        room,
-      );
+      const stuck = room && room.scale >= AX1 ? stuckTo(line, start, end + carry.length) : undefined;
+      // Two amounts written as one ("1 g/250 mL") part at their slash when too long (below), so each counts alone.
+      if (stuck && i > 1 && parts[i - 1].text === "/") stuck.before = "";
+      if (stuck && next?.text === "/" && parts[i + 2]) stuck.after = "/";
+      const own = p.text.slice(range.length).replace(/^ /, "\u00A0") + carry;
+      opens = !!stuck && goesOn(own, stuck.after, room);
+      const { value, unit } = openTooLong(unbreakable(range), own, room, openTail(own, stuck, room));
       out.push({ text: value + unit, strong: true, value, unit });
       return;
     }
-    const text = p.text.slice(carry.length);
+    const text = plainAsDrawn(line, start + carry.length, end, room).replace(/^\/(?=.)/, opens ? "/\u200B" : "/");
     carry = "";
+    opens = false;
     if (!text) return;
     const next = parts[i + 1];
-    out.push({
-      text: next?.strong
-        ? openPair(text, parts[i - 1]?.text ?? "", next.text, room).replace(SIGN_BEFORE, "$1\u00A0")
-        : text,
-      strong: false,
-    });
+    if (text === "/" && next?.strong && room && room.scale >= AX1) {
+      // s5-a (U5.1): two amounts written as one ("1 g/250 mL") hold together as each token does, so where the pair is too
+      // long for a line, its brackets counted (S-340: "(1 mg/3 L)"), it breaks after the slash between them; it was cut
+      // inside its last unit ("1 g/250 m" / "L").
+      const first = parts[i - 1]?.text ?? "";
+      const { before, after } = stuckTo(line, start - first.length, end + next.text.length);
+      const pair = drawnWidth(before + first + text + next.text + after, room.numberSize, room.scale);
+      out.push({ text: pair > room.line ? "/\u200B" : text, strong: false });
+    } else out.push({ text, strong: false });
   });
   return out;
 }
 
 /**
  * s5-a (U5.1): a plain line of text that may hold a dose (a "Gas follows: 200 mcg/kg/min for rate" title), its dose
- * tokens drawn as keepTogether draws them from AX1 up. Below AX1 it is the text itself.
+ * tokens drawn as keepTogether draws them from AX1 up. Below AX1 it is the text itself, its signs held (S-335).
  */
 export function openDoses(text: string, room: DoseRoom): string {
-  if (room.scale < AX1) return text;
+  if (room.scale < AX1) return keepSigns(text);
   return keepTogether(highlightParts(text), room).map((p) => p.text).join("");
 }
 
 /**
  * s5-a: what the phone speaks for a line whose doses were opened: the line as written, so the break marks change nothing a
- * screen reader says. Undefined when nothing was opened (the drawn text is then spoken, as before).
+ * screen reader says. S-340: the same for a line whose ratios or ranges are held at the largest text sizes only.
+ * Undefined when the line is drawn as at the standard sizes (the drawn text is then spoken, as before).
  */
 export function spokenIfOpened(text: string, room: DoseRoom): string | undefined {
-  return openDoses(text, room).includes("\u200B") ? text : undefined;
+  if (room.scale < AX1) return undefined;
+  return openDoses(text, room) === keepTogether(highlightParts(text)).map((p) => p.text).join("") ? undefined : text;
 }
 
 /** U2.8c: a dose unit with every "per" segment it has ("mcg/kg/min", "mg/hr"), right after a number range. */
@@ -289,7 +356,7 @@ export function leadAndValue(amount: string): { lead: string; value: string } {
 
 /**
  * U2.8c (S-080): DoseLine's parts drawn so no number splits from its unit or its sign: the space between a numeral and
- * the unit after it ("15 mg") and between a comparison sign and the numeral after it ("< 50 kg") become no-break
+ * the unit after it ("15 mg") and between a comparison sign and the number after it ("< 50 kg", "≥ 1") become no-break
  * spaces. Kinds and words are unchanged; with each no-break space read as a space the parts join back to the text.
  */
 export function keepDoseLine(parts: DosePart[]): DosePart[] {
@@ -297,8 +364,7 @@ export function keepDoseLine(parts: DosePart[]): DosePart[] {
     if (p.kind !== "plain") return p;
     let text = p.text;
     if (i > 0 && parts[i - 1].kind !== "plain") text = text.replace(/^ /, "\u00A0");
-    if (parts[i + 1] && parts[i + 1].kind !== "plain") text = text.replace(SIGN_BEFORE, "$1\u00A0");
-    return { ...p, text };
+    return { ...p, text: keepSigns(text) };
   });
 }
 
@@ -316,7 +382,11 @@ export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
   const parts = keepDoseLine(doseLineParts(text));
   const out: DoseRun[] = [];
   let carry = 0;
+  let opens = false;
+  let end = 0;
   parts.forEach((p, i) => {
+    const start = end;
+    end += p.text.length;
     if (p.kind !== "plain") {
       out.push({ ...p });
       return;
@@ -327,14 +397,17 @@ export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
       const number = out[out.length - 1];
       // Only the hero is drawn at the room's number size; every other number takes the numeral role.
       const own = room && number.kind !== "hero" ? { ...room, numberSize: 17 } : room;
-      const open = openTooLong(number.text, p.text + per, own);
+      const stuck = own && own.scale >= AX1 ? stuckTo(text, start - number.text.length, end + per.length) : undefined;
+      opens = !!stuck && goesOn(p.text + per, stuck.after, own);
+      const open = openTooLong(number.text, p.text + per, own, openTail(p.text + per, stuck, own));
       number.text = open.value;
       out.push({ text: open.unit, kind: "unit" });
       carry = per.length;
       return;
     }
-    const rest = p.text.slice(carry);
+    const rest = plainAsDrawn(text, start + carry, end, room).replace(/^\/(?=.)/, opens ? "/\u200B" : "/");
     carry = 0;
+    opens = false;
     if (rest) out.push({ text: rest, kind: "plain" });
   });
   return out;

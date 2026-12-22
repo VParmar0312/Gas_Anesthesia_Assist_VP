@@ -29,6 +29,16 @@ const ENFORCED_AX5 = new Set(["/today", "/plan", "/log", "/library", "/case/{id}
 // and body text has no cap (the lead's decision, s5-a), so a word broken in its first view is printed, not failed.
 const DOSES_AX5 = new Set(["/library/rx-esmolol", "/library/rx-gabapentin", "/appstore/crisis/bronchospasm-severe"]);
 
+/**
+ * S-335, S-340: the setup pages --ax5 reads for cut numbers and broken units, in In-depth, at the two narrowest iPhone
+ * screens (320x568 is an iPhone SE with Display Zoom) and at 402x874, where "5/8–1 inch" is just too long (trabeculectomy,
+ * for its unit). Each other page cut a number before the fix: a ratio (1:200,000), a bracketed range or percentage
+ * ("(10–40%)"), a comparison sign before a bare number ("INR ≤ 1.5"), a citation's volume and
+ * pages ("2026;51:1233–1261"), or a number wider than its line ("10,000", "1,000,000", "0.125%").
+ */
+const NUMBER_SIZES = { "320x568": { w: 320, h: 568 }, "375x667": { w: 375, h: 667 }, "402x874": { w: 402, h: 874 } };
+const NUMBER_SCREENS = ["inguinal-hernia", "femoral-hernia", "varicose-veins", "corneal-transplant", "thyroidectomy", "esophagostomy", "cataract", "lap-appendectomy", "fecal-incontinence", "kidney-pancreas-transplant", "labor-epidural", "splenectomy", "colectomy", "trabeculectomy"].map((s) => `/library/setup-${s}`);
+
 const TYPES = { ".js": "application/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".json": "application/json" };
 // React Native web's Dimensions module, as the export writes it.
 const FONT_SCALE_1 = /\.window=\{fontScale:1,/g;
@@ -82,8 +92,8 @@ const scaleText = (page, scale, watch = false) =>
 
 /**
  * Reads the screen in front: its title, its first content, every control in the page and in the pinned footer (not the
- * bar's or the tab bar's), the fold (the bottom of the scroll view, so above the tab bar and any pinned footer), and
- * every word broken inside itself.
+ * bar's or the tab bar's), the fold (the bottom of the scroll view, so above the tab bar and any pinned footer),
+ * every word broken inside itself, and every number cut or parted from its sign.
  */
 const readScreen = (page) =>
   page.evaluate(() => {
@@ -148,10 +158,41 @@ const readScreen = (page) =>
         broken.push({ word: m[0], width: Math.round(rects.reduce((a, r) => a + r.width, 0)), y: Math.round(rects[0].top), px: Math.round(parseFloat(getComputedStyle(p).fontSize)), in: n.textContent.trim().slice(0, 60) });
       }
     }
+    // S-335, S-340: a number and its sign may sit in separate text nodes of one line, so each block's text is read whole.
+    const blocks = new Map();
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      let el = n.parentElement;
+      if (!el || !(scroll.el.contains(el) || inFooter(el)) || !visible(el)) continue;
+      while (getComputedStyle(el).display === "inline") el = el.parentElement;
+      if (!blocks.has(el)) blocks.set(el, []);
+      for (let i = 0; i < n.length; i++) blocks.get(el).push([n, i]);
+    }
+    const cutNumbers = [];
+    for (const [el, chars] of blocks) {
+      const text = chars.map(([n, i]) => n.data[i]).join("");
+      const half = parseFloat(getComputedStyle(el).fontSize) / 2;
+      const rects = (from, to) => chars.slice(from, to).map(([n, i]) => {
+        const range = document.createRange();
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        return range.getBoundingClientRect();
+      }).filter((r) => r.width > 0);
+      const note = (kind, from, to, whole) => {
+        const at = rects(from, to), mid = at.map((r) => r.top + r.height / 2);
+        if (Math.max(...mid) - Math.min(...mid) <= half) return;
+        const width = rects(whole.index, whole.index + whole[0].length).reduce((a, r) => a + r.width, 0);
+        cutNumbers.push({ kind, text: text.slice(from, to), width: Math.round(width), column: Math.round(el.getBoundingClientRect().width), y: Math.round(at[0].top), in: text.slice(Math.max(0, from - 24), to + 12) });
+      };
+      // A number with its % or °. Its width counts the bracket or stop written against it, which no line can part from it.
+      for (const m of text.matchAll(/([([]?)(\d+(?:[.,]\d+)*[\u2060\u200B]*[%°]?)[)\].,;:]*/g))
+        if (m[2].length > 1) note("cut", m.index + m[1].length, m.index + m[1].length + m[2].length, m);
+      for (const m of text.matchAll(/[≤≥<>~±≈]\s[−-]?\d/g)) note("sign", m.index, m.index + m[0].length, m);
+    }
     return {
       title: title ? title.textContent.trim() : "", titleBottom: Math.round(titleBottom),
       firstContent: below.length ? Math.round(Math.min(...below)) : null,
-      fold: Math.round(fold), tabTop: Math.round(tabTop), column: W - 40, controls, broken,
+      fold: Math.round(fold), tabTop: Math.round(tabTop), column: W - 40, controls, broken, cutNumbers,
     };
   });
 
@@ -212,6 +253,13 @@ function longWordSeed(seed) {
   const [saved] = log.data;
   const long = { ...saved, caseId: `${saved.caseId.slice(0, -1)}${saved.caseId.endsWith("2") ? "3" : "2"}`, procedure: LONG_WORD, kind: "procedure" };
   return { ...seed, [key]: JSON.stringify({ ...log, data: [long, ...log.data] }) };
+}
+
+/** The seed with the In-depth view chosen, which shows every section of a setup page. Only the number read uses it. */
+function inDepthSeed(seed) {
+  const key = "gas:preferences:v1";
+  const saved = JSON.parse(seed[key]);
+  return { ...seed, [key]: JSON.stringify({ ...saved, data: { ...saved.data, mode: "learn" } }) };
 }
 
 // Each screen's main action, by its name on screen: the one --ax5 looks for, and the one --reach measures where no
@@ -284,19 +332,46 @@ function reachTable(rows) {
   ].join("\n");
 }
 
-// A dose unit cut inside itself reads as another unit ("25–75 mc" then "g/kg/min"), so it fails anywhere on a page.
-const UNIT = /^\(?(?:mcg|µg|ng|mg|kg|mL|mEq|mmol|units?|min|hr)[/,.;:)]*$/i;
+// A dose or length unit cut inside itself reads as another unit ("25–75 mc" then "g/kg/min"), so it fails anywhere on a page.
+const UNIT = /^\(?(?:mcg|µg|ng|mg|kg|mL|mEq|mmol|units?|min|hr|inch(?:es)?)[/,.;:)]*$/i;
 // A word as it reads: the app marks where a dose may break with a zero-width space, and where not with a word joiner.
 const bare = (word) => word.replace(/[\u200B\u2060]/g, "");
+const brokenOf = (screen) => screen.broken.map((b) => ({ ...b, word: bare(b.word) }));
+const unitsFail = (units) => (units.length ? [`dose units broken: ${units.map((b) => b.word).join(", ")}`] : []);
 
-/** One row per screen: what fails is no main action whole in view, a word broken in view, or a dose unit broken anywhere. */
+/**
+ * S-335, S-340: a number cut inside itself or parted from its comparison sign, anywhere on a page. "1:200,00" then "0" reads
+ * as another strength, so each fails. One wider than its own line ("200,000" at 320 px) fails too and is named so: no
+ * break can hold it, only smaller type could.
+ */
+function numbersOf(screen) {
+  const all = (screen.cutNumbers ?? []).map((c) => ({ ...c, text: bare(c.text) }));
+  return { cut: all.filter((c) => c.width <= c.column), wide: all.filter((c) => c.width > c.column) };
+}
+const numbersFail = ({ cut, wide }) => [
+  ...(cut.length ? [`numbers cut: ${cut.map((c) => c.text).join(", ")}`] : []),
+  ...(wide.length ? [`numbers cut, wider than their line: ${wide.map((c) => c.text).join(", ")}`] : []),
+];
+
+/** A setup page read for its numbers and units only: long words wrap there at this size. */
+function numberRows(read) {
+  return read.map(({ route, size, screen, error }) => {
+    const row = { route, size, enforced: false, numbers: true };
+    if (!screen) return { ...row, missing: error ?? "no page scroll view", fail: ["not measured"] };
+    const numbers = numbersOf(screen);
+    const units = brokenOf(screen).filter((b) => UNIT.test(b.word));
+    return { ...row, ...numbers, units, fail: [...unitsFail(units), ...numbersFail(numbers)] };
+  });
+}
+
+/** One row per screen: what fails is no main action whole in view, a word broken in view, a dose unit broken or a number cut anywhere. */
 function ax5Rows(read) {
   return read.map(({ route, size, screen, error }) => {
     const enforced = ENFORCED_AX5.has(route);
     if (!screen) return { route, size, enforced, missing: error ?? "no page scroll view", fail: ["not measured"] };
     const first = screen.controls.find((c) => !c.footer && c.role !== "tab" && !c.disabled) ?? null;
     const action = primaryOf(route, screen.controls);
-    const broken = screen.broken.map((b) => ({ ...b, word: bare(b.word) }));
+    const broken = brokenOf(screen);
     const inView = broken.filter((b) => b.y < screen.fold);
     const units = broken.filter((b) => UNIT.test(b.word));
     const below = broken.filter((b) => !inView.includes(b) && !units.includes(b));
@@ -304,10 +379,11 @@ function ax5Rows(read) {
     const fail = [];
     if (enforced && !action?.whole) fail.push(`no main action whole above the fold`);
     if (inView.length && !DOSES_AX5.has(route)) fail.push(`broken in view: ${words(inView)}`);
-    if (units.length) fail.push(`dose units broken: ${words(units)}`);
+    const { cut, wide } = numbersOf(screen);
+    fail.push(...unitsFail(units), ...numbersFail({ cut, wide }));
     return {
       route, size, enforced, fold: screen.fold, firstContent: screen.firstContent, first, action,
-      inView, units, below, tooWide: below.filter((b) => b.width > screen.column).length, fail,
+      inView, units, below, cut, wide, tooWide: below.filter((b) => b.width > screen.column).length, fail,
     };
   });
 }
@@ -319,13 +395,16 @@ function ax5Table(rows) {
     ...rows.map((r) =>
       r.missing
         ? `FAIL ${r.route.padEnd(25)} ${r.size.padEnd(6)} not measured: ${r.missing}`
+        : r.numbers
+          ? `${r.fail.length ? "FAIL" : "ok  "} ${r.route.padEnd(41)} ${r.size} cut numbers ${r.cut.length + r.wide.length}, broken dose units ${r.units.length}${r.fail.length ? `  <- ${r.fail.join("; ")}` : ""}`
         : r.refused
           ? `${r.fail.length ? "FAIL" : "ok  "} ${r.route.padEnd(25)} ${r.size.padEnd(6)} refused save "${r.refused.reason.slice(0, 40)}": form ${r.refused.formHeight} px of ${r.refused.tabTop - r.refused.top}, reason y ${r.refused.reasonTop}-${r.refused.reasonBottom}, Save y ${r.refused.saveTop}-${r.refused.saveBottom}, tab bar ${r.refused.tabTop}${r.fail.length ? `  <- ${r.fail.join("; ")}` : ""}`
         : `${r.fail.length ? "FAIL" : "ok  "} ${r.route.padEnd(25)} ${r.size.padEnd(6)} fold ${r.fold}, content ${r.firstContent}; first control ${at(r.first)}; main action ${at(r.action)}; ` +
-          `broken words ${r.inView.length} in view${DOSES_AX5.has(r.route) && r.inView.length ? ` (${r.inView.map((b) => b.word).join(", ")}; not failed here, see DOSES_AX5)` : ""}, ${r.units.length} dose units, ${r.below.length} more further down (${r.tooWide} wider than the text column)${r.fail.length ? `  <- ${r.fail.join("; ")}` : ""}`,
+          `broken words ${r.inView.length} in view${DOSES_AX5.has(r.route) && r.inView.length ? ` (${r.inView.map((b) => b.word).join(", ")}; not failed here, see DOSES_AX5)` : ""}, ${r.units.length} dose units, ${r.below.length} more further down (${r.tooWide} wider than the text column), ${r.cut.length + r.wide.length} cut numbers${r.fail.length ? `  <- ${r.fail.join("; ")}` : ""}`,
     ),
     `${rows.length} screens: ${rows.filter((r) => r.enforced && !r.action?.whole).length} of ${rows.filter((r) => r.enforced).length} enforced have no main action whole above the fold; ${rows.filter((r) => r.fail.length).length} fail`,
+    `Cut numbers: ${rows.reduce((a, r) => a + (r.cut?.length ?? 0) + (r.wide?.length ?? 0), 0)}, of which ${rows.reduce((a, r) => a + (r.wide?.length ?? 0), 0)} are wider than their line`,
   ].join("\n");
 }
 
-module.exports = { LONG_WORD, longWordSeed, AX5, AX5_SIZES, REACH_SIZES, AX5_SCREENS, ENFORCED_AX5, DOSES_AX5, ACTIONS, TYPED, serveExport, scaleText, readScreen, REFUSED_ROUTE, readRefusedSave, refusedSaveRow, primaryOf, inBottomThird, reachRows, reachTable, ax5Rows, ax5Table };
+module.exports = { LONG_WORD, longWordSeed, AX5, AX5_SIZES, REACH_SIZES, AX5_SCREENS, ENFORCED_AX5, DOSES_AX5, ACTIONS, TYPED, serveExport, scaleText, readScreen, REFUSED_ROUTE, readRefusedSave, refusedSaveRow, primaryOf, inBottomThird, reachRows, reachTable, ax5Rows, ax5Table, NUMBER_SIZES, NUMBER_SCREENS, inDepthSeed, numberRows };

@@ -19,8 +19,9 @@
  * (scripts/screen-measures.js): it prints the first content, the first control and the main action against the fold and
  * the words broken inside themselves. It exits 1 when Today, Plan, Log, Library or the case page has no main action
  * whole above the fold; when any measured screen (but those in DOSES_AX5) breaks a word in view; when any breaks a
- * dose unit inside "mcg", "kg" or "min" anywhere; or when a refused save on the detailed log form leaves the form, its
- * reason or Save out of reach on an iPhone SE. Other words broken further down are counted, not failed.
+ * dose unit inside "mcg", "kg" or "min" anywhere; when any, or a setup page in NUMBER_SCREENS (S-335, S-340; In-depth, at
+ * NUMBER_SIZES; its units are read too), cuts a number inside itself or parts it from its comparison sign; or when a refused save on
+ * the detailed log form leaves the form, its reason or Save out of reach on an iPhone SE. Other words broken further down are counted, not failed.
  */
 const fs = require("fs");
 const os = require("os");

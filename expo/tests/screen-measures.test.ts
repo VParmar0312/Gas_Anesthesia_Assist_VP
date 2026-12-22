@@ -186,7 +186,7 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
   assert.deepEqual(openTooLong("5", "\u00A0mg", { ...se, scale: 3.571 }), { value: "5", unit: "\u00A0mg" });
   assert.equal(openTooLong("1000\u2060–\u20602000", "\u00A0mg", { ...se, scale: 3.571 }).value, "1000\u2060–\u2060\u200B2000", "a number too long alone opens after its dash");
   assert.equal(openTooLong("Supine", "", { ...se, scale: 9 }).unit, "", "no unit, nothing to open");
-  // Every dose in the app: unchanged at the standard sizes (up to 1.353) on an iPhone SE; only zero-width spaces are added at AX5.
+  // Every dose in the app: unchanged at the standard sizes (up to 1.353) on an iPhone SE; only zero-width characters are added at AX5.
   const texts = [
     ...checkedDrugs.flatMap((d) => [d.dose, d.pediatricDose ?? "", d.maxDose ?? "", d.notes]),
     ...drugReferences.flatMap((d) => [d.dose, d.warning, d.learn]),
@@ -194,6 +194,7 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
   ];
   assert.ok(texts.length > 500);
   let opened = 0;
+  let held = 0;
   for (const text of texts) {
     assert.deepEqual(doseLineRuns(text, { ...se, numberSize: 22, scale: 1.353 }), doseLineRuns(text), text);
     assert.deepEqual(keepTogether(highlightParts(text), { ...se, scale: 1.353 }), keepTogether(highlightParts(text)), text);
@@ -201,7 +202,10 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
     if (big.includes("\u200B")) opened++;
     // A break is only ever before a unit, after a slash or after a dash: never inside "mcg", "kg", "min" or a number.
     assert.doesNotMatch(big, /[^\u00A0/\u2060]\u200B/, text);
-    assert.equal(big.replace(/\u200B/g, ""), keepTogether(highlightParts(text)).map((p) => p.text).join(""), text);
+    // S-340: a ratio or range in the running text is held at AX5 too, with word joiners; nothing else is added.
+    const joined = keepTogether(highlightParts(text)).map((p) => p.text).join("");
+    assert.equal(big.replace(/[\u200B\u2060]/g, ""), joined.replace(/\u2060/g, ""), text);
+    if (big.replace(/\u200B/g, "") !== joined) held++;
   }
-  assert.ok(opened > 0);
+  assert.ok(opened > 0 && held > 0);
 });

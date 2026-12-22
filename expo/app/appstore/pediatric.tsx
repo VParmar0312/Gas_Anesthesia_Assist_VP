@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet, Platform } from 'react-native';
 import { textRoles } from '@/constants/theme';
-import { V1Title, useTitleOnScroll } from '@/features/V1Frame';
+import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
