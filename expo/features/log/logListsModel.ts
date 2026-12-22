@@ -12,6 +12,7 @@ import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
 import { dayTitle } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
+import { unbreakable } from "../../utils/highlight";
 
 /** The one queue name, on the Log tab, Weekly review and the case page (U3.5 microcopy). */
 export const READY_TO_FILE = "Ready to file";
@@ -72,6 +73,30 @@ export function readyCases(
   reviews: Reviews | null | undefined,
 ): AcgmeCase[] {
   return reviews ? readyToFile(cases, states, reviews) : [];
+}
+
+/** S-253: the heading over cases sent to ACGME and not read back yet; only the resident can settle one, so it says
+ * what to do. Short words, so none breaks at AX5 on an SE. */
+export const WAITING = "Confirm on ACGME";
+
+/** S-253: submitted and not yet seen on the ACGME list (D-13), oldest first. Never in Ready to file or Submit all. */
+export function waitingCases(
+  cases: readonly AcgmeCase[],
+  states: Record<string, FilingState>,
+): AcgmeCase[] {
+  return cases
+    .filter((c) => !isSample(c) && states[c.caseId]?.status === "submitted")
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The Logged card, saying the case was already sent, with its case ID kept on one line when its facts wrap (S-253). */
+export function waitingCard(c: AcgmeCase): CaseCardText {
+  const sent = loggedCard(c, "submitted", false, true);
+  return {
+    ...sent,
+    next: "check that ACGME received it",
+    facts: sent.facts.map((f) => (f === c.caseId ? unbreakable(f) : f)),
+  };
 }
 
 export function readyCard(c: AcgmeCase): CaseCardText {

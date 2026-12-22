@@ -115,9 +115,14 @@ export function requestAction(
   return /^https:\/\//.test(url) ? "open" : "block";
 }
 
+/** S-254: the mock's case list, where the tab starts for a submitted case; null outside mock mode. */
+export const mockListUrl = (mode: AcgmeHostMode): string | null =>
+  mode.kind === "mock" ? `${mode.origin}${MOCK_PATHS.list}` : null;
+
 /**
- * The tab's first address. Mock mode always opens the mock's entry form and never an ACGME address, whatever was
- * learned; otherwise the learned start when it is ACGME's own, else ACGME's start page.
+ * The tab's first address. Mock mode opens the mock's entry form, or its case list when `start` is exactly that
+ * (S-254), and never an ACGME address, whatever was learned; otherwise the learned start when it is ACGME's own, else
+ * ACGME's start page.
  */
 export function firstAddress(
   mode: AcgmeHostMode,
@@ -125,6 +130,7 @@ export function firstAddress(
   isLive: (url: string) => boolean,
   liveStart: string,
 ): string {
-  if (mode.kind === "mock") return `${mode.origin}${MOCK_PATHS.entry}`;
+  if (mode.kind === "mock")
+    return start && start === mockListUrl(mode) ? start : `${mode.origin}${MOCK_PATHS.entry}`;
   return start && isLive(start) ? start : liveStart;
 }

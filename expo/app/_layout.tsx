@@ -15,7 +15,13 @@ import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
 import * as SplashScreen from "expo-splash-screen";
 import { SafetyNet } from "../features/SafetyNet";
-import { preferencesStore, useStoreSelect } from "../services/data";
+import {
+  acgmeCaseStore,
+  preferencesStore,
+  useStoreSelect,
+  workspaceStore,
+} from "../services/data";
+import { finishLoggedOnce } from "../services/workspaceLog";
 import { holdSplash } from "../services/splash";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
@@ -69,6 +75,8 @@ function Layout() {
   usePendingBuilds();
   // K-34 (D-63): connected calendars are read again on open and every 6 hours while open, when due.
   useFeedRefresh();
+  // S-252: a case saved to the log just before Gas was closed gets its case page's logged mark.
+  useEffect(() => finishLoggedOnce(workspaceStore, acgmeCaseStore), []);
   // U2.5 (S-079): a failed read publishes loaded too (services/store.ts), so the splash never waits on an error.
   const preferencesLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   // U4.2 fix (S-086): while a screen of the OR tab is in front with OR-dim on, the status bar follows OR-dim, so its

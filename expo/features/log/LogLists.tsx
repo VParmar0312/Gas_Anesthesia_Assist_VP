@@ -1,7 +1,8 @@
 /**
  * U3.5 (S-007): two of the Log tab's three lists, each case drawn as a Flowline case card (logLists.ts holds the words).
  * To finish keeps packet 007's one-tap chips for a case that owes one field (toFinish.ts); Ready to file is the
- * filing queue, opened oldest first by its one secondary button. Logged is features/CaseList.tsx.
+ * filing queue, opened oldest first by its one secondary button; above it, cases to confirm on ACGME (S-253). Logged is
+ * features/CaseList.tsx.
  */
 import React from "react";
 import { View } from "react-native";
@@ -10,12 +11,21 @@ import { CaseCard } from "../../components/flow";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { LogContext, LogField } from "../../content/logQuestions";
 import { finishRow, isToFinish } from "./toFinish";
-import { READY_TO_FILE, readyCard, toFinishCard, type CaseCardText } from "./logListsModel";
+import { READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type CaseCardText } from "./logListsModel";
 
 /** How many cards a list shows before its count says how many more wait. */
 export const LIST_SHOWN = 10;
 
-function Card({ c, onPress }: { c: CaseCardText; onPress: () => void }) {
+function Card({
+  c,
+  wrap,
+  onPress,
+}: {
+  c: CaseCardText;
+  /** Shows the whole facts line, which ends in the case ID. */
+  wrap?: boolean;
+  onPress: () => void;
+}) {
   return (
     <CaseCard
       title={c.title}
@@ -26,6 +36,7 @@ function Card({ c, onPress }: { c: CaseCardText; onPress: () => void }) {
       stage={c.stage}
       owed={c.owed}
       next={c.next}
+      wrap={wrap}
       onPress={onPress}
     />
   );
@@ -86,6 +97,55 @@ export function ToFinishList({
   );
 }
 
+/** The first cards of a list, and how many more wait under Logged. */
+function CardList({
+  cases,
+  card,
+  wrap,
+  onOpen,
+}: {
+  cases: AcgmeCase[];
+  card: (c: AcgmeCase) => CaseCardText;
+  wrap?: boolean;
+  onOpen: (c: AcgmeCase) => void;
+}) {
+  return (
+    <>
+      {cases.slice(0, LIST_SHOWN).map((c) => (
+        <Card key={c.caseId} c={card(c)} wrap={wrap} onPress={() => onOpen(c)} />
+      ))}
+      {cases.length > LIST_SHOWN ? (
+        <Txt muted size={13}>{`${cases.length - LIST_SHOWN} more under Logged`}</Txt>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * S-253: cases sent to ACGME that Gas has not seen on the list yet; a tap opens the confirmation. The cards wrap, so
+ * the case ID the resident looks for on the ACGME list is never cut.
+ */
+export function WaitingList({
+  waiting,
+  onOpen,
+}: {
+  waiting: AcgmeCase[];
+  onOpen: (c: AcgmeCase) => void;
+}) {
+  if (!waiting.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt bold>{`${WAITING} (${waiting.length})`}</Txt>
+      <CardList
+        cases={waiting}
+        card={waitingCard}
+        wrap
+        onOpen={onOpen}
+      />
+    </View>
+  );
+}
+
 export function ReadyList({
   ready,
   onOpen,
@@ -101,12 +161,7 @@ export function ReadyList({
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>{`${READY_TO_FILE} (${ready.length})`}</Txt>
-      {ready.slice(0, LIST_SHOWN).map((c) => (
-        <Card key={c.caseId} c={readyCard(c)} onPress={() => onOpen(c)} />
-      ))}
-      {ready.length > LIST_SHOWN ? (
-        <Txt muted size={13}>{`${ready.length - LIST_SHOWN} more under Logged`}</Txt>
-      ) : null}
+      <CardList cases={ready} card={readyCard} onOpen={onOpen} />
       {/* S-058: the queue's way to ACGME stays (Logger 3 taps /^File/), secondary: Log a case is the one filled button.
           With one ready case its card is that way (the same filing screen), so the button waits for a second. */}
       {ready.length > 1 ? (

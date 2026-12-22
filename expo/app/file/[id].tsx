@@ -52,7 +52,7 @@ import {
   siteWith,
   startUrl,
 } from "../../content/acgme/learnedSite";
-import { acgmeHostMode } from "../../content/acgme/devSite";
+import { acgmeHostMode, mockListUrl } from "../../content/acgme/devSite";
 import {
   Effect,
   Flow,
@@ -212,6 +212,10 @@ function FilingSession({
   const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
+  // S-254: a page finished loading since this case was submitted, so leaving it cannot cut a submission off.
+  const [pageLoaded, setPageLoaded] = useState(false);
+  // A new key opens the ACGME tab afresh at its start address; the sign-in lives in the shared cookie store.
+  const [tabKey, setTabKey] = useState(0);
   // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen. The parameters count only
   // when they name the run held in memory (filingRun.ts holdRun), so a link alone never starts submitting.
   const [filingRun, setRunState] = useState<FilingRun>(() =>
@@ -464,6 +468,12 @@ function FilingSession({
     }
   };
 
+  // S-254: the resident's case list, or "" while Gas does not know it. A submitted case opens the tab there.
+  const listUrl = mockListUrl(hostMode) ?? startUrl(known, "", base, "list");
+  const openList = () => {
+    setPageLoaded(false);
+    setTabKey((k) => k + 1);
+  };
   const path = candidatePath(url, base);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
@@ -491,6 +501,7 @@ function FilingSession({
         note: "Gas did not press Submit: the form is not open or the card is not ready. Read it again.",
       });
     sending.current = true;
+    setPageLoaded(false);
     setTapped(true);
     setSubmitting(true);
     setTapError("");
@@ -802,9 +813,11 @@ function FilingSession({
             </Txt>
           ) : null}
           <Txt size={15}>
-            {site.listPaths?.length
-              ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
-              : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
+            {listUrl && !onList
+              ? "Sign in below if ACGME asks, then tap Check again to open your case list. Gas marks the case filed when it finds it."
+              : site.listPaths?.length
+                ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
+                : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
           </Txt>
           {!site.listPaths?.length ? (
             <Button
@@ -815,8 +828,11 @@ function FilingSession({
           ) : (
             <Button
               title="Check again"
-              disabled={!onList}
-              onPress={() => run(onPageLoaded(ctx, flow, url))}
+              hint={onList ? undefined : "Opens your ACGME case list below."}
+              disabled={!onList && !(listUrl && pageLoaded)}
+              onPress={() =>
+                onList ? run(onPageLoaded(ctx, flow, url)) : openList()
+              }
             />
           )}
         </Card>
@@ -864,8 +880,12 @@ function FilingSession({
             onPress={() => setShowPage(!showPage)}
           />
           <AcgmeTab
+            key={tabKey}
             ref={tab}
-            start={startUrl(known, ACGME_START, base)}
+            start={
+              (flow.step === "submitted" && listUrl) ||
+              startUrl(known, ACGME_START, base)
+            }
             mode={hostMode}
             visible={showPage}
             height={560}
@@ -876,6 +896,7 @@ function FilingSession({
             onLoaded={(u) => {
               generation.current++;
               setUrl(u);
+              if (flow.step === "submitted") setPageLoaded(true);
               if (!sending.current || flow.step === "submitted")
                 run(onPageLoaded(ctx, flow, u));
             }}

@@ -60,7 +60,10 @@ type Props = {
   onMessage: (data: string) => void;
   onLoaded: (url: string) => void;
   fallback: React.ReactNode;
-  /** S-058: the first address (the learned case entry form); ACGME's start page when absent or not ACGME's. */
+  /**
+   * S-058: the first address (the learned case entry form, or S-254 the case list for a submitted case); ACGME's start
+   * page when absent or not ACGME's.
+   */
   start?: string;
   /** U3.1: which host the tab may open; read from the build when absent. */
   mode?: AcgmeHostMode;
@@ -73,7 +76,7 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
   const view = useRef<any>(null);
   const [host] = useState(() => mode ?? acgmeHostMode());
   // Fixed when the tab mounts: learning the form later must not reload the page the resident is on.
-  // S-162: mock mode always starts on the mock's entry form, never an ACGME address.
+  // S-162: mock mode always starts on the mock's own entry form or list, never an ACGME address.
   const [first] = useState(() => firstAddress(host, start, isAcgmeHost, ACGME_START));
   // In mock mode only the mock's exact origin, never the live site (D-106); otherwise only ACGME's own hosts.
   const allowed = (url: string) =>

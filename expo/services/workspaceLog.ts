@@ -63,6 +63,49 @@ export async function saveToLog(
   return { ...result!, before, left };
 }
 
+/**
+ * S-252: Gas was closed between saveToLog's two writes, so a case is in the log while its page still reads not logged.
+ * Marks each such case as saveToLog would have; the log is only read. A case removed from the log is left alone, and
+ * one given a new label no longer matches its old row. Filing receipts are kept by label and never touched.
+ */
+export async function finishLogged(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  now: Date,
+) {
+  const unmarked = (cases: GasCase[]) => {
+    const { data, loaded, error } = log.snapshot();
+    if (!loaded || error) return [];
+    const labels = new Set(data.map((r) => r.caseId));
+    return cases
+      .filter((c) => !c.loggedAt && !c.filedAt && !removedFromLog(c) && labels.has(c.draft.caseId))
+      .map((c) => c.id);
+  };
+  // No write when there is nothing to finish, so the one-step backup keeps the last real change.
+  if (!unmarked(workspace.snapshot().data).length) return;
+  await workspace.update((cases) => logCases(cases, log.snapshot().data, unmarked(cases), now).cases);
+}
+
+/** S-252: runs finishLogged once, when both stores have loaded. Returns the unsubscribe. */
+export function finishLoggedOnce(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  now: () => Date = () => new Date(),
+): () => void {
+  const ready = (s: Store<GasCase[]> | Store<AcgmeCase[]>) => s.snapshot().loaded && !s.snapshot().error;
+  const run = () => {
+    if (!ready(workspace) || !ready(log)) return;
+    stop();
+    void finishLogged(workspace, log, now()).catch(() => {
+      // The case stays as it was; its page can log it again without a second copy, and the next launch tries again.
+    });
+  };
+  const subs = [workspace.subscribe(run), log.subscribe(run)];
+  const stop = () => subs.forEach((off) => off());
+  run();
+  return stop;
+}
+
 /** Only copy explicitly edited fields. A more recent unrelated log edit must survive. */
 export function editCaseFields(
   workspace: Store<GasCase[]>,
