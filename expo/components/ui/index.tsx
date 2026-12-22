@@ -34,7 +34,7 @@ import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
-import { useTheme } from "./theme";
+import { PaletteContext, useTheme } from "./theme";
 import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
@@ -288,7 +288,9 @@ export function Screen({
   }, [navigation, title]);
   // Y-11 (U1.8): one right-hand group for every screen; a tab root adds Feedback and Preferences, a stack screen its
   // page actions. The Crisis button is drawn once, here, in one style on tab roots and stack screens alike.
+  // S-216: the stack draws the bar outside any palette a page provides, so the group carries the page's own.
   const right = (
+    <PaletteContext.Provider value={t}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       {back && actions}
       {/* S-010 (packet 010): on tester builds, feedback one tap from every tab root, beside Preferences (the
@@ -359,6 +361,7 @@ export function Screen({
         />
       )}
     </View>
+    </PaletteContext.Provider>
   );
   // Every render hands the bar the current controls (a favourite's state, the theme); the bar alone re-renders.
   // S-117 (D-74): only while this screen is in front. A screen under a pushed page re-renders with that page's path,

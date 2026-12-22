@@ -18,7 +18,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
@@ -130,6 +130,7 @@ export function CaseEditorSheet({
   onLeave?: () => void;
 }>) {
   const theme = useTheme();
+  const safe = useSafeAreaInsets();
   const glove = useGlove();
   const reduced = useReducedMotion();
   const router = useRouter();
@@ -469,6 +470,30 @@ export function CaseEditorSheet({
           backgroundColor: banner ? theme.hero : "rgba(12,18,32,0.55)",
         }}
       >
+        {/* S-248: the sheet ends above the home bar, so the strip under it takes the sheet's colour (the pinned
+            footer's, else its ground) instead of showing the page behind. Nothing on the web (no inset). */}
+        {safe.bottom > 0 && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: safe.bottom,
+              alignItems: "center",
+            }}
+          >
+            <View
+              style={{
+                flex: 1,
+                width: "100%",
+                maxWidth: metrics.contentWidth,
+                backgroundColor: pinActions && footer ? theme.surface : theme.bg,
+              }}
+            />
+          </View>
+        )}
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={{ flex: 1 }}

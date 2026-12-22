@@ -77,7 +77,13 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   // stack, which renders inside the root layout's provider; its value is the root palette read with
   // useTheme, or orPalette over it when the screen was opened from OR, so it never reaches the light fallback either.
   const orOrigin = path.join("components", "shell", "OrOriginPalette.tsx");
-  assert.deepEqual(providers.sort(), [orStack, orOrigin, path.join("app", "_layout.tsx")].sort());
+  // S-216 (tools), table procedure (program §4.4): was `[orStack, orOrigin, app/_layout.tsx]`. The kit's Screen gives its
+  // bar's right-hand group, which the stack draws, the page's own palette (its useTheme value), so no light fallback.
+  const kitScreen = path.join("components", "ui", "index.tsx");
+  assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, path.join("app", "_layout.tsx")].sort());
+  const kit = fileText(kitScreen);
+  assert.equal(kit.split("PaletteContext.Provider value=").length - 1, 1, "one provider in the kit, on the bar's group");
+  assert.match(kit, /const t = useTheme\(\),[\s\S]*const right = \(\s*<PaletteContext\.Provider value=\{t\}>/);
   const origin = fileText(orOrigin);
   assert.match(
     origin,

@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import { Stack } from "expo-router";
 import { useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
-import { typeScale } from "../../constants/theme";
+import { typeScale, type Palette } from "../../constants/theme";
 
 /**
  * Every navigator observes the preference, including nested case/crisis stacks (B-13).
@@ -29,6 +29,15 @@ export const WEB_BAR_FIT = {
   headerRightContainerStyle: { flexBasis: "auto", flexShrink: 0 },
 } as const;
 
+/** The stack's ground and bar colours; a page with its own palette sets them again on its route (S-216). */
+export const barColours = (t: Palette) => ({
+  contentStyle: { backgroundColor: t.bg },
+  headerStyle: { backgroundColor: t.chrome },
+  headerTintColor: t.accent,
+  // Y-13: the iOS headline size (17 pt), as in the v1.0.0 stack.
+  headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" as const },
+});
+
 function MotionStack({ children }: { children?: React.ReactNode }) {
   const t = useTheme();
   const reducedMotion = useReducedMotion();
@@ -37,13 +46,9 @@ function MotionStack({ children }: { children?: React.ReactNode }) {
       screenOptions={{
         headerShown: false,
         animation: reducedMotion ? "none" : "default",
-        contentStyle: { backgroundColor: t.bg },
+        ...barColours(t),
         headerTitle: "",
         headerBackTitle: "Back",
-        headerStyle: { backgroundColor: t.chrome },
-        headerTintColor: t.accent,
-        // Y-13: the iOS headline size (17 pt), as in the v1.0.0 stack.
-        headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         headerShadowVisible: false,
         ...(Platform.OS === "web" ? WEB_BAR_FIT : null),
       }}

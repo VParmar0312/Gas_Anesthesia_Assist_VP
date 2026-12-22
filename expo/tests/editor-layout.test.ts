@@ -377,3 +377,15 @@ test("U2.2b: More options is a disclosure row in its own set; Just log it is the
   assert.equal((primary.match(/\bsubtle\b/g) ?? []).length, 1);
   assert.match(primary, /title="Just log it"\s+subtle/);
 });
+
+test("S-248: the drawn sheet paints the strip under the home bar in its own colour, so the page behind never shows", () => {
+  const src = read("features", "CaseEditorSheet.tsx").replace(/\s+/g, " ");
+  const drawn = src.slice(src.indexOf("<GuardedModal transparent"));
+  assert.ok(drawn.length > 1000, "the drawn sheet was found");
+  assert.match(src, /const safe = useSafeAreaInsets\(\);/);
+  assert.match(
+    drawn,
+    /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: 0, right: 0, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: pinActions && footer \? theme\.surface : theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
+    "behind the sheet, as tall as the inset, as wide as the sheet, in the footer's colour or the sheet's ground",
+  );
+});

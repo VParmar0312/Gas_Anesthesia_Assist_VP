@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { toolDefinitions } from "../../content/tools";
 import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
 import { Screen, Txt } from "../../components/ui";
+import { OrOriginPalette, useBarPalette } from "../../components/shell/OrOriginPalette";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
 import { ToolPanel } from "../../features/ToolPanel";
 import { crashProbe } from "../../features/dev/crashProbe";
@@ -10,6 +11,16 @@ import { crashProbe } from "../../features/dev/crashProbe";
 export default function Tool() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("tool");
+  // S-216: opened from the OR tab, the page and its bar take OR-dim when it is on; from anywhere else the app's palette.
+  return (
+    <OrOriginPalette screen="tool/[id]">
+      <ToolPage />
+    </OrOriginPalette>
+  );
+}
+
+function ToolPage() {
+  useBarPalette();
   const params = useLocalSearchParams<{ id: string; caseId?: string }>();
   const tool = toolDefinitions.find((t) => t.id === params.id);
   // W-06: a link from a case may carry its weight and height; only this tool's fields, in range, are taken.

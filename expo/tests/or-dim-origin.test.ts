@@ -3,7 +3,8 @@
  * protocols and every other v1.0.0 screen (app/appstore). They take the OR tab's palette when the root route under them
  * is the tab group with OR in front (components/shell/orOrigin.ts), through one provider
  * (components/shell/OrOriginPalette.tsx); no v1.0.0 screen changes (D-12). scripts/s4-f3-check.js measures the drawn
- * ground on the web export. The tool page (app/tool/[id]) is not wrapped: its bar is the root stack's (see the provider).
+ * ground on the web export. The tool page (app/tool/[id]) uses the same provider and gives its bar, which the root stack
+ * draws, the page's palette; scripts/or-dim-tool-check.js measures it.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -37,6 +38,9 @@ test("S-216: opened from another tab, from a link, or with no state, it is not",
   assert.equal(openedFromOr(undefined, "appstore"), false);
   assert.equal(openedFromOr({ routes: [] }, "appstore"), false);
   assert.equal(openedFromOr(wrapped([tabs("or")]), "appstore"), false, "the screen is not open");
+  // Opened over a page that has the app's palette (a case or a library page), even one opened from OR, it keeps that one.
+  for (const page of ["case/[id]", "library/[id]"])
+    assert.equal(openedFromOr(wrapped([tabs("or"), { name: page }, { name: "tool/[id]" }]), "tool/[id]"), false, `over ${page}`);
   // The OR tab itself is not a screen opened from it.
   assert.equal(openedFromOr(wrapped([tabs("or")]), "(tabs)"), false);
 });
@@ -56,7 +60,7 @@ test("S-216: the v1.0.0 stack draws under the OR-origin palette; the v1.0.0 stac
   assert.ok(provider.includes("const palette = fromOr ? dim : app;"));
   assert.ok(
     provider.includes(
-      'return ( <PaletteContext.Provider value={palette}> {fromOr && palette !== app && <StatusBar style={palette.dark ? "light" : "dark"} />} <ThemeProvider value={theme}>{children}</ThemeProvider> </PaletteContext.Provider> );',
+      'return ( <PaletteContext.Provider value={palette}> {inFront && fromOr && palette !== app && <StatusBar style={palette.dark ? "light" : "dark"} />} <ThemeProvider value={theme}>{children}</ThemeProvider> </PaletteContext.Provider> );',
     ),
   );
   // The OR stack's own provider and the chrome hook are untouched (or-room.test.ts pins both).
@@ -71,10 +75,33 @@ test("S-216 fix (S-086): a v1.0.0 screen dimmed from OR draws its own status bar
   const provider = fileText("components/shell/OrOriginPalette.tsx");
   assert.match(provider, /^import \{ StatusBar \} from "expo-status-bar";$/m);
   assert.equal(provider.match(/<StatusBar /g)?.length, 1);
-  assert.match(provider, /\{fromOr && palette !== app && <StatusBar style=\{palette\.dark \? "light" : "dark"\} \/>\}/);
+  // Only while its screen is in front: it stays mounted under a page opened over it (Crisis, then the Today tab).
+  assert.match(provider, /const inFront = useIsFocused\(\);/);
+  assert.match(provider, /\{inFront && fromOr && palette !== app && <StatusBar style=\{palette\.dark \? "light" : "dark"\} \/>\}/);
   // It sits inside the provider, before the screens, so it mounts after the root layout's status bar.
   const at = provider.indexOf("<PaletteContext.Provider value={palette}>");
   assert.ok(at > 0 && at < provider.indexOf("<StatusBar ") && provider.indexOf("<StatusBar ") < provider.indexOf("<ThemeProvider value={theme}>"));
   // The root one is unchanged: the chrome palette's.
   assert.match(fileText("app/_layout.tsx"), /<StatusBar style=\{chrome\.dark \? "light" : "dark"\} \/>/);
+});
+
+test("S-216: a tool page draws under the OR-origin palette, and so does its bar, which the root stack draws", () => {
+  const page = fileText("app/tool/[id].tsx").replace(/\s+/g, " ");
+  assert.ok(page.includes('return ( <OrOriginPalette screen="tool/[id]"> <ToolPage /> </OrOriginPalette> ); }'));
+  assert.ok(page.includes("function ToolPage() { useBarPalette();"), "called inside the provider, so it reads its palette");
+  // The bar's ground, Back tint and title: the same colours the stacks use, from the page's palette, on its own route.
+  const provider = fileText("components/shell/OrOriginPalette.tsx").replace(/\s+/g, " ");
+  assert.ok(
+    provider.includes(
+      "export function useBarPalette() { const t = useTheme(); const navigation = useNavigation(); useLayoutEffect(() => { navigation.setOptions(barColours(t)); }, [navigation, t]); }",
+    ),
+  );
+  const stack = fileText("components/ui/MotionStack.tsx").replace(/\s+/g, " ");
+  assert.match(stack, /export const barColours = \(t: Palette\) => \(\{ contentStyle: \{ backgroundColor: t\.bg \}, headerStyle: \{ backgroundColor: t\.chrome \}, headerTintColor: t\.accent,/);
+  assert.match(stack, /screenOptions=\{\{ headerShown: false, animation: [^,]+, \.\.\.barColours\(t\),/);
+  // The bar's right-hand group (star, Crisis) carries the page's palette out to the stack.
+  assert.match(
+    fileText("components/ui/index.tsx"),
+    /const right = \(\s*<PaletteContext\.Provider value=\{t\}>[\s\S]*title="Crisis"[\s\S]*?<\/PaletteContext\.Provider>\s*\);/,
+  );
 });

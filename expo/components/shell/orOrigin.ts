@@ -2,7 +2,7 @@
  * S-216: was this screen opened from the OR tab? The v1.0.0 screens (app/appstore/*) are a root stack screen, drawn
  * outside the OR stack's OR-dim provider (app/(tabs)/or/_layout.tsx), so a resident who opened one from the OR tab in
  * a dim room got the app's bright palette. They take OR-dim when the screen they were opened over is the tab group with
- * OR in front (components/shell/OrOriginPalette.tsx). Any root screen name works (a tool page, "tool/[id]", too).
+ * OR in front (components/shell/OrOriginPalette.tsx). The tool page ("tool/[id]") does the same.
  *
  * Pure, and loads nothing but types, so tests/or-dim-origin.test.ts runs it under Node.
  */
@@ -24,10 +24,14 @@ export const OR_TAB = "or";
  */
 export const ROOT_WRAPPER = "__root";
 
+/** The root screens drawn inside OrOriginPalette. Any other root screen (a case, a library page) has the app's palette. */
+const OR_ORIGIN_SCREENS = ["appstore", "tool/[id]"];
+
 /**
  * True when the topmost root route named `screen` sits over the tab group and the tab in front there is OR. A screen
- * opened over another root screen (a tool opened from a v1.0.0 screen) looks further down, to the tab group the chain
- * started from. False with no root state, no such route, no tab group below it, or a tab group with no state yet.
+ * opened over another OR-origin screen (a tool opened from a v1.0.0 screen) looks further down, to the tab group the
+ * chain started from; one opened over a case or a library page keeps that page's palette, the app's. False with no root
+ * state, no such route, no tab group below it, or a tab group with no state yet.
  */
 export function openedFromOr(state: NavStateLike, screen: string): boolean {
   let root = state;
@@ -43,7 +47,8 @@ export function openedFromOr(state: NavStateLike, screen: string): boolean {
       break;
     }
   for (let i = at - 1; i >= 0 && at > 0; i--) {
-    if (routes[i].name !== TABS_ROUTE) continue;
+    if (OR_ORIGIN_SCREENS.includes(routes[i].name)) continue;
+    if (routes[i].name !== TABS_ROUTE) return false;
     const tabs = routes[i].state;
     if (!tabs?.routes?.length) return false;
     return tabs.routes[Math.min(tabs.index ?? 0, tabs.routes.length - 1)]?.name === OR_TAB;
