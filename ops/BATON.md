@@ -15,7 +15,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Claude Opus 5.6 on the Mac: UltraCode session 4 END, then session 5 (D-117, sitting of 21 Dec 2026 18:31 to about 21:31 PST) |
 | Updated | 2026-12-22 UTC, about 04:05 (session 5 under way) |
 | Branch | claude/ultracode-s5 (from main 2218cf82, the session 4 END) |
-| Last pushed commit | this commit; the last full check of app code was 2,399/2,399 at 498a8624 (S-249) |
+| Last pushed commit | this commit (S-258): npm run check 2,414/2,414 |
 | Last reviewed commit | 96f2cc4d by the closing stranger review (S-225 to S-230) and completeness critic; every later unit had its own adversarial review |
 | Starting checks | 2,397 tests; e2e 21/21; web and iOS export OK; journeys 19 OK; flow 43/43; a11y axe 0, small targets 0; surface budget 0 enforced failures; overnight OK; date-text 0 raw dates; details in HANDOFF section 3 |
 | Row in hand | Session 5 fix units in worktrees scratch/ultracode/wt: s4-t1 (S-207), s5-a (U5.1, U5.2, S-271), s5-c (S-252 to S-254), s5-d (S-258), s5-e to s5-h (the bug bash rows S-259 to S-320; reports and causes in scratch/ultracode/s5/bash/round1.json, each row names its unit) |

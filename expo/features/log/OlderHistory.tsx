@@ -23,6 +23,7 @@ import { caseStore, useStore } from "../../services/data";
 import type { CaseRecord } from "../../content/cases";
 import { monthTitle } from "../../utils/dayTitle";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
+import { loggedInV1 } from "./olderLogModel";
 
 /** How many history cases render at a time (B-38). */
 const HISTORY_PAGE = 50;
@@ -52,7 +53,7 @@ export function OlderHistory() {
               : c.techniques.includes(filter)),
       )
       .filter((c) =>
-        `${c.month} ${monthTitle(c.month)} ${c.procedure} ${c.techniques.join(" ")}`
+        `${c.month} ${monthTitle(c.month)} ${c.procedure} ${c.techniques.join(" ")} ${loggedInV1(c)}`
           .toLowerCase()
           .includes(q),
       )
@@ -165,6 +166,7 @@ const HistoryCard = memo(function HistoryCard({
   onAsk: (id: string) => void;
   onDelete: (c: CaseRecord) => Promise<void>;
 }) {
+  const logged = loggedInV1(c);
   return (
     <Card>
       <Txt bold>{c.procedure}</Txt>
@@ -174,7 +176,11 @@ const HistoryCard = memo(function HistoryCard({
       <Txt>
         {`${monthTitle(c.month)} · ${ageBandFromMonths(c.ageMonths)} · ASA ${c.asa}${c.emergency ? " E" : ""}`}
       </Txt>
-      <Txt muted>{c.techniques.map(sentence).join(", ") || "No techniques recorded"}</Txt>
+      {/* S-258: a v1.0.0 record's day and what was logged, in that app's words. */}
+      {logged ? <Txt muted>{logged}</Txt> : null}
+      {!logged || c.techniques.length ? (
+        <Txt muted>{c.techniques.map(sentence).join(", ") || "No techniques recorded"}</Txt>
+      ) : null}
       {c.legacy && (
         <Notice caution>
           Legacy record needs reconciliation before credits are assigned.

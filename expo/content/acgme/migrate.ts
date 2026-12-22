@@ -5,7 +5,7 @@
  * into `reconcile`, and the confirm card asks the resident before the case counts as complete. Old aggregate counters
  * (procedureCounts) are not trusted as extra cases; they become a note to add the other procedures as cases.
  */
-import type { CaseRecord } from "../cases";
+import type { CaseRecord, V1Fields } from "../cases";
 import { deidentify, describeFindings } from "../../utils/deidentify";
 import {
   AcgmeCase,
@@ -31,12 +31,92 @@ const techniqueMap: Record<string, AnesthesiaType> = {
   block: "Peripheral nerve block, single shot",
 };
 
+/**
+ * S-258: v1.0.0's fixed values (content/appstore/acgmeRequirements.v1.ts) that say the same thing as exactly one value
+ * of the current form. Every other value is asked in words: "Regional Block" and "Local" name no form value, a named
+ * block could be single shot or continuous, and each v1.0.0 category fits several of the form's or none.
+ */
+const v1Types = new Map<string, AnesthesiaType>([
+  ["General", "General"],
+  ["MAC/Sedation", "MAC / sedation"],
+  ["Spinal", "Spinal"],
+  ["Epidural", "Epidural"],
+  ["CSE", "Combined spinal-epidural"],
+]);
+/**
+ * Asked in words, never put on the case: the form's own words for airway and access are not known yet (fieldmap.v1.json
+ * `options: "page"`, D-31), so a label of ours could leave a finished case that never matches ACGME's page.
+ */
+const v1Airway = new Set([
+  "Intubation (DL)",
+  "Intubation (VL)",
+  "Intubation (Fiberoptic)",
+  "LMA Placement",
+]);
+const v1Lines = new Set([
+  "Arterial Line",
+  "Central Line (IJ)",
+  "Central Line (Subclavian)",
+  "Central Line (Femoral)",
+]);
+/** On the case already when its anesthesia type says so; otherwise asked, never credited. */
+const v1Neuraxial = new Map<string, AnesthesiaType[]>([
+  ["Epidural Placement", ["Epidural", "Combined spinal-epidural"]],
+  ["Spinal Placement", ["Spinal", "Combined spinal-epidural"]],
+]);
+const v1Blocks = new Set([
+  "Interscalene Block",
+  "Supraclavicular Block",
+  "Axillary Block",
+  "Femoral Block",
+  "Adductor Canal Block",
+  "Popliteal Block",
+  "TAP Block",
+  "Erector Spinae Block",
+]);
+
+/** S-258: the v1.0.0 fields as form values, and in words (`ask`) wherever they have none. */
+function fromV1(v1: V1Fields, recorded: AnesthesiaType[]) {
+  const clean = (text: string) => deidentify(text).clean;
+  // The v1.0.0 form opened with General chosen for both, so General may never have been a choice.
+  const says = (text: string) =>
+    `(your older log says ${clean(text)}${text === "General" ? ", which it preselected" : ""})`;
+  const type = v1.anesthesiaType;
+  const mapped = type ? v1Types.get(type) : undefined;
+  // Techniques recorded in this app are the resident's later answer, so they win.
+  const anesthesia = recorded.length ? recorded : mapped ? [mapped] : [];
+  const ask: string[] = [];
+  if (!recorded.length && (!mapped || mapped === "General"))
+    ask.push(type ? `Anesthesia type ${says(type)}` : "Anesthesia type");
+  if (v1.acgmeCategory)
+    ask.push(`Procedure category ${says(v1.acgmeCategory)}`);
+  const procedures = [...new Set(v1.procedures)];
+  const askGroup = (what: string, group: Set<string>) => {
+    const found = procedures.filter((p) => group.has(p));
+    if (found.length) ask.push(`${what} ${says(found.join(", "))}`);
+  };
+  askGroup("Airway", v1Airway);
+  askGroup("Lines", v1Lines);
+  askGroup("Nerve block, single shot or continuous", v1Blocks);
+  for (const p of procedures) {
+    if (v1Airway.has(p) || v1Lines.has(p) || v1Blocks.has(p)) continue;
+    const neuraxial = v1Neuraxial.get(p);
+    if (!neuraxial) ask.push(`Procedure ${says(p)}`);
+    else if (!neuraxial.some((a) => anesthesia.includes(a)))
+      ask.push(`${p} (in your older log, not in its anesthesia type)`);
+  }
+  return { anesthesia, ask };
+}
+
 export function fromCaseRecord(
   r: CaseRecord,
   random?: () => number,
 ): AcgmeCase {
+  const { v1 } = r;
+  // S-258: v1.0.0 saved the day; it holds unless the record was moved to another month since.
+  const day = v1?.date?.startsWith(r.month) ? v1.date : undefined;
   const reconcile = [
-    "Case date (the older log kept only the month)",
+    ...(day ? [] : ["Case date (the older log kept only the month)"]),
     "Site",
     "Attending",
     "Year in program",
@@ -46,7 +126,7 @@ export function fromCaseRecord(
   const note = deidentify(r.note);
   const header = {
     caseId: newCaseId(random),
-    date: `${r.month}-01`,
+    date: day ?? `${r.month}-01`,
     yearInProgram: 1 as const,
     ageBand: ageBandFromMonths(r.ageMonths),
     site: "",
@@ -61,7 +141,19 @@ export function fromCaseRecord(
     reconcile.push(
       `Removed from the label or note: ${describeFindings(removed)}`,
     );
+  // S-258: the v1.0.0 form opened with the age at 50.
+  if (v1 && r.legacy && r.ageMonths === 600)
+    reconcile.push(
+      "Patient age (your older log says 50, which it preselected)",
+    );
   if (credits.has("pain") && r.techniques.length === 0) {
+    const said = [
+      v1?.anesthesiaType,
+      v1?.acgmeCategory,
+      ...(v1?.procedures ?? []),
+    ].flatMap((x) => (x ? [deidentify(x).clean] : []));
+    if (said.length)
+      reconcile.push(`Your older log also says: ${said.join(", ")}`);
     return {
       ...header,
       kind: "pain",
@@ -101,19 +193,22 @@ export function fromCaseRecord(
     reconcile.push("Major vessel: open or endovascular");
   if (credits.has("critical"))
     reconcile.push("Life-threatening pathology: trauma or non-trauma");
-  if (!r.techniques.length) reconcile.push("Anesthesia type");
+  const anesthesia = r.techniques.map((t) => techniqueMap[t]).filter(Boolean);
+  const old = v1 && fromV1(v1, anesthesia);
+  if (old) reconcile.push(...old.ask);
+  else if (!r.techniques.length) reconcile.push("Anesthesia type");
   for (const [k, n] of Object.entries(r.procedureCounts ?? {}))
     if ((n ?? 0) > 1)
       reconcile.push(
         `The older record counted ${n} ${k} procedures; this case counts once. Add the others as cases`,
       );
-  const anesthesia = r.techniques.map((t) => techniqueMap[t]).filter(Boolean);
   return {
     ...header,
     kind: "procedure",
     asa: r.asa as 1 | 2 | 3 | 4 | 5 | 6,
     emergency: r.emergency,
-    anesthesia: anesthesia.length ? anesthesia : ["General"],
+    // With v1.0.0's own fields an unknown type stays empty, so the form asks for it (caseProblems).
+    anesthesia: old?.anesthesia ?? (anesthesia.length ? anesthesia : ["General"]),
     category,
     lifeThreatening: credits.has("critical") ? "Non-trauma" : "None",
     difficultAirway: "None",

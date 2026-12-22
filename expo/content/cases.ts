@@ -1,6 +1,15 @@
+import { validCaseDate } from "./acgme/caseDate";
 import { rules } from "./acgme/rules";
 import { AcgmeCase, caseProblems, minimumsCountedBy } from "./acgme/caseModel";
 import { isSample } from "./sample";
+/** S-258: what the v1.0.0 app saved that this record has no field for, in v1.0.0's own words. */
+export interface V1Fields {
+  /** YYYY-MM-DD */
+  date?: string;
+  anesthesiaType?: string;
+  acgmeCategory?: string;
+  procedures?: string[];
+}
 export interface CaseRecord {
   id: string;
   month: string;
@@ -14,6 +23,7 @@ export interface CaseRecord {
   legacy?: boolean;
   procedureCounts?: Partial<Record<"epidural" | "spinal" | "block", number>>;
   intracerebralOpen?: boolean;
+  v1?: V1Fields;
 }
 /**
  * D-04 / D-42: the case log's requirement rows. The ids are stored in residents' saved cases (credits), so they never
@@ -64,6 +74,23 @@ export const requirements = [
 export const creditOptions = requirements.filter(
   ([id]) => !["p12", "p3", "p3m", "epidural", "spinal", "block"].includes(id),
 );
+/** S-258: bounds for the v1.0.0 fields; that app wrote only its own short lists (18 procedures). */
+const V1_TEXT = 120;
+const V1_PROCEDURES = 40;
+const isV1Text = (x: unknown): x is string =>
+  typeof x === "string" && x.trim().length > 0 && x.length <= V1_TEXT;
+const isV1Fields = (v: any): v is V1Fields =>
+  !!v &&
+  typeof v === "object" &&
+  !Array.isArray(v) &&
+  (v.date === undefined ||
+    (typeof v.date === "string" && validCaseDate(v.date))) &&
+  (v.anesthesiaType === undefined || isV1Text(v.anesthesiaType)) &&
+  (v.acgmeCategory === undefined || isV1Text(v.acgmeCategory)) &&
+  (v.procedures === undefined ||
+    (Array.isArray(v.procedures) &&
+      v.procedures.length <= V1_PROCEDURES &&
+      v.procedures.every(isV1Text)));
 export function isCases(value: unknown): value is CaseRecord[] {
   if (!Array.isArray(value)) return false;
   const ids = new Set<string>();
@@ -94,6 +121,7 @@ export function isCases(value: unknown): value is CaseRecord[] {
       (c.legacy === undefined || typeof c.legacy === "boolean") &&
       (c.intracerebralOpen === undefined ||
         typeof c.intracerebralOpen === "boolean") &&
+      (c.v1 === undefined || isV1Fields(c.v1)) &&
       (c.procedureCounts === undefined ||
         (c.procedureCounts &&
           typeof c.procedureCounts === "object" &&
@@ -198,6 +226,24 @@ export function deriveRequirements(
       ) + counted.filter((ids) => ids.includes(ruleId)).length,
   }));
 }
+/** S-258: the v1.0.0 fields of one raw case, always within isV1Fields. */
+function v1Fields(c: any): V1Fields {
+  const text = (x: unknown) =>
+    typeof x === "string" ? x.trim().slice(0, V1_TEXT) : "";
+  const day = c.date.slice(0, 10);
+  const anesthesiaType = text(c.anesthesiaType);
+  const acgmeCategory = text(c.acgmeCategory);
+  const procedures = (Array.isArray(c.procedures) ? c.procedures : [])
+    .map(text)
+    .filter(Boolean)
+    .slice(0, V1_PROCEDURES);
+  return {
+    ...(validCaseDate(day) ? { date: day } : {}),
+    ...(anesthesiaType ? { anesthesiaType } : {}),
+    ...(acgmeCategory ? { acgmeCategory } : {}),
+    ...(procedures.length ? { procedures } : {}),
+  };
+}
 export function migrateCases(raw: string | null): CaseRecord[] {
   if (!raw) return [];
   const old = JSON.parse(raw);
@@ -222,6 +268,7 @@ export function migrateCases(raw: string | null): CaseRecord[] {
       credits: [],
       note: typeof c.notes === "string" ? c.notes : "",
       legacy: true,
+      v1: v1Fields(c),
     };
   });
 }
@@ -233,11 +280,14 @@ export function mergeCases(
   const map = new Map(current.map((c) => [c.id, c]));
   for (const c of incoming) {
     const prior = map.get(c.id);
-    if (prior && JSON.stringify(prior) !== JSON.stringify(c))
+    // S-258: a backup written before `v1` existed is the same record; the copy that has it is kept.
+    const same = (a: CaseRecord, b: CaseRecord) =>
+      JSON.stringify({ ...a, v1: b.v1 && a.v1 });
+    if (prior && same(prior, c) !== same(c, prior))
       throw new Error(
         `Conflicting case ${c.id}. Nothing imported; reconcile the records first.`,
       );
-    map.set(c.id, c);
+    map.set(c.id, prior?.v1 ? prior : c);
   }
   return [...map.values()].sort((a, b) => b.month.localeCompare(a.month));
 }

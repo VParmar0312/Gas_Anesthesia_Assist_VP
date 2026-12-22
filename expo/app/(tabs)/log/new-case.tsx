@@ -334,6 +334,8 @@ function Form({ existing }: { existing?: CaseRecord }) {
             ...(credits.includes("brain")
               ? { intracerebralOpen: openBrain === "Yes" }
               : {}),
+            // S-258: what the v1.0.0 app saved stays with the record.
+            ...(existing?.v1 ? { v1: existing.v1 } : {}),
           };
           if (!isCases([record]))
             throw Error(

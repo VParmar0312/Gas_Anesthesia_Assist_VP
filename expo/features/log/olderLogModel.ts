@@ -4,6 +4,9 @@
  * behind ⋯, so moving the older cases stays available (D-12), only off the fold. Nothing is counted twice:
  * content/acgme/migrate.ts `unmigrated` leaves out a record already moved.
  */
+import type { CaseRecord } from "../../content/cases";
+import { dayTitle } from "../../utils/dayTitle";
+
 export type OlderLogPlace = "banner" | "menu";
 
 export type OlderLogOffer = {
@@ -31,4 +34,21 @@ export function olderLogOffer(
         dismiss: "Not now",
       }
     : { text: null, action: `Bring ${cases} in`, dismiss: null };
+}
+
+/**
+ * S-258: the day and what was logged for a v1.0.0 record, in its own words, as one line; "" when the record has none.
+ * The day has no year: the card's line above shows the month and year. A word is not said twice ("General" as both type
+ * and category, "Spinal" then "Spinal Placement").
+ */
+export function loggedInV1(c: CaseRecord): string {
+  const { v1 } = c;
+  if (!v1) return "";
+  const words = new Set([
+    v1.date?.startsWith(c.month) ? dayTitle(v1.date) : "",
+    v1.anesthesiaType,
+    v1.acgmeCategory,
+    ...(v1.procedures ?? []).filter((p) => p !== `${v1.anesthesiaType} Placement`),
+  ]);
+  return [...words].filter(Boolean).join(" · ");
 }
