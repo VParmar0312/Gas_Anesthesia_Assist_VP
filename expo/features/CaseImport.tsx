@@ -4,6 +4,7 @@
  * "Add N". Added cases go to "To confirm" so the resident checks each one.
  */
 import React, { useState } from "react";
+import { View } from "react-native";
 import {
   Accordion,
   AsyncButton,
@@ -99,7 +100,7 @@ export default function CaseImport() {
           />
         </Card>
       ) : (
-        <>
+        <View style={{ gap: 12 }}>
           <Card tone={dropped.length || findings.length || unread ? "amber" : "blue"}>
             <Txt
               bold
@@ -212,7 +213,7 @@ export default function CaseImport() {
             />
           ) : null}
           <Button subtle title="Discard" onPress={() => setRead(null)} />
-        </>
+        </View>
       )}
     </Accordion>
   );

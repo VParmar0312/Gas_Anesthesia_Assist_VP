@@ -397,7 +397,8 @@ export function readCaseList(
       const masked = maskNames(oneSpelling(s), staff);
       for (const [text, type] of masked.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g))
         findings.push({ type: type as IdentifierType, text, start: 0, end: 0 });
-      return untagged(masked);
+      // "TKA for [NAME]" leaves "TKA", not "TKA for".
+      return untagged(masked.replace(/\s+(?:for|of|on|pt|patient)\s+(?=\[NAME\]\s*$)/i, " "));
     };
     const date = listDate(get("date").trim()) ?? "";
     const procedure = cleanProcedure(get("procedure")).slice(0, 120);

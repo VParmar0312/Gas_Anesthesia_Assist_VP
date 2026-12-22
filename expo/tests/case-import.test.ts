@@ -164,7 +164,7 @@ test("S-458: a name in the procedure cell goes as it does from a typed line, and
     ["62F Jane Example TKA", "62F TKA"],
     ["62F EXAMPLE, VAN TKA", "62F TKA"],
     ["José DE LEON 62M TKA", "62M TKA"],
-    ["TKA for Mara Quillen", "TKA for"],
+    ["TKA for Mara Quillen", "TKA"],
     ["Hartmann, MAC", "Hartmann, MAC"],
     ["Laparoscopic Whipple", "Laparoscopic Whipple"],
     ["TKA with Okafor", "TKA with Okafor"],
