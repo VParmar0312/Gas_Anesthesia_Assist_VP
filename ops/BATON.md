@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude Opus 5.6 on the Mac, session 5, second sitting (owner, 21 Dec 2026: continue with the rest of session 5) |
-| Updated | 2026-12-22 UTC, about 09:00 |
-| Branch | claude/ultracode-s5 (main fast-forwarded to it after the green gate) |
-| Last pushed commit | this commit (S-370); before it b989f1c4 (s5-g2, S-369) and 99c71df0 (s5-n, S-256); 2,541/2,541 |
-| Last reviewed commit | every session 5 unit had an adversarial review; d352c25f's last change (removeMoreNames runs after the old rules) was checked by the lead with the reviewer's 10,000-line comparison, not by a second reader: review it first |
-| Starting checks | 2,541 tests; e2e 21/21; web export OK; the rest in HANDOFF section 3 |
-| Row in hand | Four units in review or repair in worktrees: s5-k (S-338, S-341), s5-h2, s4-t2 (workflow wf_29d215be-c5a) and s5-m (S-335, S-340; workflow wf_860c93c9-9ad). s5-g2 and s5-n are applied. Apply only after review passes, in the order s5-h2, s4-t2, s5-m, s5-k. Then S-325, U5.5, the second bug hunt, device screenshots, closing gate |
-| Next step | S-338 first (a name typed after the age is not removed, D-07; held-out set before the rule, with the three forms named in S-346) together with S-341; then s5-g, s5-h, s4-t1, one after another; S-342; S-363 and S-365; then U5.5 on a quiet Mac, a second bug-bash round, the native matrix and the session 5 gate. Session 6a follows: order in the program section 7, plans in ops/design/APPROVED-CHANGES.md |
-| Uncommitted intentions | None in the main tree. The worktrees scratch/ultracode/wt/s5-g, s5-h and s4-t1 hold the unapplied work: do not delete them; copies as patches in scratch/ultracode/s5/patch/wip |
+| Updated | 2026-12-22 UTC, about 14:00 |
+| Branch | claude/ultracode-s5 (main is still at a6a2cd3d: it moves forward only after the closing gate) |
+| Last pushed commit | this commit; before it 95ab2a9e (s5-p) and 20d6e95e (s5-q); 2,631/2,631 tests |
+| Last reviewed commit | every unit had an adversarial review. Changed by the lead after the last review and not read by a second reader: 154cdf07 (whole-word name masking), 20d6e95e (TYPED_BLOCK, ownOperation in content/acgme/board.ts) and 95ab2a9e (startFromTemplate asks): review these first |
+| Starting checks | 2,631 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Row in hand | s5-s, double taps in the OR and crisis pages (S-409 to S-418), workflow wf_663d414b-b95: built, in review. Patch scratch/ultracode/s5/patch/s5-s.patch applies on this commit with --3way. All other units of session 5 are applied |
+| Next step | Apply s5-s when its review passes; time to log on a Release build (U5.5, L-04, P-04); native matrix; closing gate; records; fast-forward main. Then session 6a: order in the program section 7, plans in ops/design/APPROVED-CHANGES.md |
+| Uncommitted intentions | None in the main tree. The worktree scratch/ultracode/wt/s5-s holds the unapplied work: do not delete it |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
