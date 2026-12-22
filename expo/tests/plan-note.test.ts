@@ -119,3 +119,14 @@ test("E-28: a pasted plan (no plan form) closes the note with its own lines, as 
   });
   assert.doesNotMatch(withForm, /As written/);
 });
+
+test("S-339: an ASA class or age band nobody gave is left out of the copied note", () => {
+  const c = fromLine("0730 Lap chole GA");
+  const asks = [
+    { field: "asa" as const, reason: "missing" as const, options: [] },
+    { field: "ageBand" as const, reason: "missing" as const, options: [] },
+  ];
+  const summary = (x: GasCase) => planNote(x).split("\n")[0];
+  assert.doesNotMatch(summary({ ...c, asks } as unknown as GasCase), /ASA|years|months/);
+  assert.match(summary({ ...c, asks: [] }), /years; ASA 2$/);
+});

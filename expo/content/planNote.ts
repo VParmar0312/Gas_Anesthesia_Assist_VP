@@ -5,7 +5,7 @@
  * advice, and a line with nothing behind it is left out. The resident edits it before copying it anywhere. The case's
  * text is de-identified before it is kept (D-07), so the note holds no identifier unless the resident types one in.
  */
-import type { GasCase } from "./caseWorkspace";
+import { knownFacts, type GasCase } from "./caseWorkspace";
 import type { PlanSectionId } from "./planForm";
 
 const joinNonEmpty = (xs: (string | undefined | null | false)[], sep = "; ") =>
@@ -29,11 +29,12 @@ function section(c: GasCase, id: PlanSectionId): string {
 export function planNote(c: GasCase): string {
   const d = c.draft;
   const p = d.kind === "procedure" ? d : undefined;
-  const asa = p ? `ASA ${p.asa}${p.emergency ? "E" : ""}` : "";
+  // S-339: an ASA class or age band the case still asks for is a placeholder, so the note leaves it out, as the cards do.
+  const { asa, ageBand } = knownFacts(d, c.asks);
   const out: [string, string][] = [
     [
       "Summary",
-      joinNonEmpty([d.procedure, d.ageBand, asa, section(c, "patient")]),
+      joinNonEmpty([d.procedure, ageBand, asa, section(c, "patient")]),
     ],
     [
       "Plan",
