@@ -40,3 +40,14 @@ test("S-332: a dose chip never shows the last amount of a list as the dose", () 
   assert.equal(doseChipSpan("2, 4 and 16 mg/kg IV"), null);
   assert.equal(doseChipSpan("2 mg/kg IV; 25 or 50 mg later")?.chip.value, "2");
 });
+
+test("S-368: an interval written against its letter is plain at both ends, never its second number alone", () => {
+  assert.deepEqual(strong("2.5 mg/kg IV bolus; repeat q5–10min until signs resolve"), ["2.5 mg/kg"]);
+  assert.deepEqual(strong("Maintenance: 1 mg/kg q4–6h x24–48h"), ["1 mg/kg"]);
+  assert.deepEqual(strong("Repeat q5-10min; 0.5 mg q3–5min, max 3 mg"), ["0.5 mg", "3 mg"]);
+  // A range that stands alone is marked whole, as before, and so is a dose after a word with a dash.
+  assert.deepEqual(strong("over 5–10 min, then 100–200 mcg/kg/min"), ["5–10 min", "100–200 mcg/kg/min"]);
+  assert.deepEqual(strong("COX-2 inhibitor 200 mg"), ["200 mg"]);
+  const line = "1 mg/kg q4–6h x24–48h";
+  assert.equal(doseLineParts(line).map((p) => p.text).join(""), line);
+});

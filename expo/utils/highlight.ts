@@ -9,7 +9,12 @@ const UNIT =
   "(?:mcg\\/mL|µg\\/mL|mg\\/mL|units?\\/mL|mEq\\/L|mmol\\/L|mg\\/dL|beats\\/min|µg\\/kg|mg\\/kg\\/h|mcg\\/kg\\/min|mcg\\/kg\\/h|ng\\/kg\\/min|mcg\\/kg|mg\\/kg|mcg\\/min|mg\\/min|mg\\/h|units?\\/min|units?\\/h|U\\/L|mL\\/kg\\/h|mL\\/kg\\/min|mL\\/kg|mL\\/h|mL\\/min|L\\/min\\/m²|L\\/min|mOsm\\/L|mEq|mg|mcg|µg|g|mL|L|units?|U|gauge|G|Fr|%|hours?|hrs?|days?|weeks?|months?|years?|minutes?|seconds?|h|min|s|°C|°F|°|mm Hg|mm|cm H₂O|cm|kg|inch(?:es)?|feet|MAC|N|J|breaths)";
 const NUMBER = "\\d+(?:[.,]\\d+)?";
 const RANGE = `${NUMBER}(?:\\s?(?:–|-|to)\\s?${NUMBER})?`;
-const DOSE = new RegExp(`(?<![\\w.])${RANGE}\\s?${UNIT}(?![\\w])`, "g");
+/**
+ * S-368: the second number of a range whose first is written against a letter ("q5–10min", "x24–48h") is not marked on
+ * its own: it drew "q5–" small and "10" large. Such an interval stays plain, as "q6h" does.
+ */
+const HALF_RANGE = "(?<![A-Za-z]\\d+(?:[.,]\\d+)?\\s?[–-]\\s?)";
+const DOSE = new RegExp(`(?<![\\w.])${HALF_RANGE}${RANGE}\\s?${UNIT}(?![\\w])`, "g");
 
 export type Part = { text: string; strong: boolean };
 

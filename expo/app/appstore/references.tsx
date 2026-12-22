@@ -510,9 +510,13 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   tabBtn: {
     flex: 1,
     flexDirection: 'row',
+    // S-368: on the narrowest phones the count goes under the name; on one line it squeezed the icon to a speck.
+    flexWrap: 'wrap',
+    alignContent: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    columnGap: 8,
+    rowGap: 2,
     paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: Colors.card,
