@@ -19,6 +19,23 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 4 END (Claude Opus on the Mac, 22 Dec 2026 from 02:31 UTC, D-117: finish session 4, rank what needs
+the owner, then session 5).** The END checks ran at 96f2cc4d, then a closing stranger review (14 findings, S-225 to
+S-230) and a completeness critic (S-232 to S-234, phone item 416). Fixed, each after an adversarial review: S-216 to
+S-231 except S-207 (moved to session 5: its critic still asks for two changes), S-235 (the crisis timer's digits cut
+off), S-236 (the Crisis button cut off in the iPhone bar), S-248 and S-250 (the log sheet). S-234's native states were
+looked at on the simulator. The ideas round gave rows S-237 to S-247 and four larger changes for the owner, GAS2-S4-6 to
+GAS2-S4-9. Numbers: section 3. Not closed: S-089 (waits for GAS2-S4-4), S-090 (S-207).
+
+**Lessons (session 4 END).** (1) A native matrix proves nothing until someone looks at it: the first END matrix had shot
+one stuck sheet 51 times. The script now names routes of one variant that share a picture; look at the first variant
+before the rest runs. (2) The states a unit adds (an answered score, a ticked step, a sheet over a page) are not on any
+default route; open them by hand. Five faults no web check could see came from that. (3) `npm run check; echo done`
+reports 0 whatever failed; keep the exit code of the check itself. (4) After an edit the simulator can run an old bundle:
+relaunch before judging a fix. (5) A fixed wait in a test (40 ms) fails on a busy Mac; wait on the store's own queue.
+(6) The gate's independent steps run together (`scratch/ultracode/logs/gate-par.sh`, about 4 minutes instead of 10);
+perf numbers are still taken alone. (7) A background job started with `&` inside a tool call dies with it.
+
 **UltraCode session 4 (Claude Opus on the Mac, 21 Dec 2026 13:23 UTC to about 22:00 UTC; D-115 "keep going through
 all of session 4", D-116 "then session 5"; paused by the owner before the END steps).** Branch `claude/ultracode-s4`,
 main fast-forwarded at each gate (last df7d5988; the branch is one ops commit ahead, D-116 and this note). Applied, each
@@ -508,7 +525,16 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-21 UTC, UltraCode session 3 end, third sitting)
+## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 4 end)
+
+**Session 4 end, in one place** (gate `scratch/ultracode/s4/gate/close/summary.txt`, 13 of 13 exit 0): tests 2,397 of 2,397;
+e2e 21 of 21; web and iOS exports OK; journeys 19 OK; flow-audit 43 of 43 budgeted; surface budget 0 enforced failures (6
+within, 8 over, report-only); a11y 28 routes, axe 0, small targets 0; overnight-audit OK; date-text-check 0 raw dates, /log
+included. The older numbers in the lines below are kept for history; these win.
+
+New scripts since session 3 (repo root, NODE_PATH set, after the web export; each exits 0 unless noted):
+`header-title-fit-check.js`, `shared-values-check.js`, `or-dim-tool-check.js`, `s4-f3-check.js`, `s4-w2-check.js`,
+`s4-g3-check.js`, `crisis-large-text-check.js --check sources` (with `--check fold` it exits 1 until GAS2-S4-4 is answered).
 
 **Mac timings (UltraCode session 1, 18 Dec 2026 UTC, M-series, 16 GB, 10 cores):** `npm ci` 9 s, `npm run check` 30 s,
 `npm run test:e2e` 5 s, web export 9 s, `review-journeys.js` 78 s. The six browser scripts `screenshots.js`,
@@ -520,7 +546,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2109/2109 tests (UltraCode session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2397/2397 tests (UltraCode session 4 end; 2109 at the session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 21 of 21 at the session 3 end (17 before; Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)

@@ -6,6 +6,16 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 4 • 21 to 22 Dec 2026 UTC • Claude Opus on the Mac (two sittings)
+- First sitting (D-115, D-116): U4.1 to U4.8 (S-085 to S-092), the mock ACGME guards, side rows and the first stranger
+  review's fixes S-208 to S-215; paused before the END steps with main at df7d5988.
+- Second sitting (D-117, from 02:31 UTC on 22 Dec): END checks at 96f2cc4d; closing stranger review and completeness critic
+  (S-225 to S-235, phone item 416); an ideas round (S-237 to S-247, GAS2-S4-6 to S4-9). Fixed: a47f488b S-235, daee49ed
+  S-216 and S-248, 98bc0dcf S-225/S-226, 5c14bad6 S-227/S-228, aa4d6412 S-229/S-230, e70517c4 S-219/S-220/S-222/S-224,
+  40ebdd19 S-236/S-250, e55f45cb S-231, 3e122142 S-217/S-218/S-221/S-223.
+- Tests 2,109 -> 2,397; flows 29 -> 43; e2e 21 and journeys 19 unchanged. Gate scratch/ultracode/s4/gate/close; native
+  matrix scratch/ultracode/s4/native/end. S-207 moved to session 5.
+
 ### UltraCode session 3 • 19 to 21 Dec 2026 UTC • Claude Opus on the Mac (three sittings)
 - First sitting (D-113, the owner's go with defaults): round 0, the leftovers of sessions 1 and 2 (9f1cc91 S-145,
   968f7ab S-159 with S-158 and S-132, db99397 S-160), the threat-model row T21 (6a987ee) and U3.1 the mock ACGME host

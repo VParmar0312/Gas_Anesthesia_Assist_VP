@@ -28,7 +28,7 @@ the choices and the default.
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
 | 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
 | 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 4 | **Four larger changes to approve** (GAS2-S4-6 to GAS2-S4-9 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
+| 4 | **Five larger changes to approve** (GAS2-S4-6 to GAS2-S4-9 and GAS2-S5-1 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
 | 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
 | 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
@@ -103,6 +103,14 @@ Choices: (a) add it to session 7, proved on the mock; (b) wait for the live form
 but no session has asked the societies whether they want permission for use in an app. Choices: (a) write to ASRA and
 MHAUS now, since an answer can take weeks; (b) take legal advice first; (c) publish with citations as now. Nothing in the
 app changes meanwhile (D-12). If nothing is decided: (c), and the question is asked again at session 9.
+
+**GAS2-S5-1: keep a typed note when iOS closes Gas (larger change; needs your yes).** Where: Start a case. A note typed
+there lives in memory only, because it has not yet passed the identifier check (D-07). iOS closes apps it has not shown
+for a while, so a resident who types half a note, answers a page and returns can find the field empty (seen in the kill
+test of 21 December 2026). Choices: (a) when Gas leaves the screen, run the on-device identifier check and keep only the
+cleaned text, for the same day, deleted once the case is started or the draft is discarded; (b) leave it as it is. (a)
+recommended for session 6: nothing unchecked is ever stored, but it is a new place where text rests on the phone, so it
+gets a threat-model row and an adversarial review first. If nothing is decided: (b).
 
 ## UltraCode session 2 • 18 December 2026 UTC
 
