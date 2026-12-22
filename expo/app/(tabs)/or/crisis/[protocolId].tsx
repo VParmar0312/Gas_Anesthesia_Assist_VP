@@ -1,5 +1,5 @@
 import { Badge, SymbolGlyph } from "../../../../components/ui/clinical";
-import React, { useEffect, useState, type PropsWithChildren } from "react";
+import React, { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
@@ -161,8 +161,9 @@ export default function Protocol() {
   // (page memory only, never stored). Unticking it within STRAY_TICK_WINDOW_MS takes the event away again
   // (dropStrayTick), so a stray tick leaves no Active events panel on the OR tab. Any other tick, Calculate, a confirm
   // or an end sets it back to null, it starts null after a reload, and an untick after the window keeps the event, so a
-  // real event (a start time and a tick time) is never cleared by an untick.
-  const [strayTick, setStrayTick] = useState<StrayTick>(null);
+  // real event (a start time and a tick time) is never cleared by an untick. S-229: a ref, read and written inside the
+  // store's update, so a second tap before the first save finishes sees it.
+  const strayTick = useRef<StrayTick>(null);
   const t = useTheme();
   const session = data.find((s) => s.protocol === id);
   useEffect(() => {
@@ -194,18 +195,26 @@ export default function Protocol() {
   const toggle = (step: string) => {
     if (!loaded)
       return setFailure("Storage still loading. Actions remain available above.");
-    const tick = { at: null as number | null, started: null as StrayTick };
+    const tick = { at: null as number | null, dropped: false };
     void crisisStore
       .update((v) => {
         const at = Date.now();
         tick.at = v.some((s) => s.protocol === id && s.checked.includes(step))
           ? null
           : at;
-        tick.started = v.some((s) => s.protocol === id) ? null : { step, at };
-        return dropStrayTick(tickStep(v, id, step, at), id, step, strayTick, at);
+        const next = dropStrayTick(tickStep(v, id, step, at), id, step, strayTick.current, at);
+        tick.dropped = !next.some((s) => s.protocol === id);
+        if (!v.some((s) => s.protocol === id)) strayTick.current = { step, at };
+        // A dropped event keeps it, so an untick whose save failed can be tried again; the next tick writes over it.
+        else if (!tick.dropped) strayTick.current = null;
+        return next;
       })
       .then(() => {
-        setStrayTick(tick.started);
+        // S-229: the event is gone, so a question about it must not wait for the next one.
+        if (tick.dropped) {
+          setEnding(false);
+          setReset(false);
+        }
         setTickedAt((m) => {
           const next = new Map(m);
           if (tick.at === null) next.delete(step);
@@ -274,7 +283,7 @@ export default function Protocol() {
         title="Calculate 2.5 mg/kg initial bolus"
         onPress={() => {
           // S-214: a dose worked out is event data, so the tick that started the event is no longer a stray one.
-          setStrayTick(null);
+          strayTick.current = null;
           try {
             if (!confirmed || !form)
               throw Error("Confirm weight and formulation first.");
@@ -363,7 +372,7 @@ export default function Protocol() {
                       v.filter((s) => s.protocol !== id),
                     );
                     setTickedAt(new Map());
-                    setStrayTick(null);
+                    strayTick.current = null;
                     setEnding(false);
                     setReset(false);
                     setWeight("");
@@ -413,7 +422,7 @@ export default function Protocol() {
                       { protocol: id, startedAt: Date.now(), checked: [] },
                     ]);
                     setTickedAt(new Map());
-                    setStrayTick(null);
+                    strayTick.current = null;
                     setWeight("");
                     setForm("");
                     setConfirmed(false);
@@ -444,7 +453,8 @@ export default function Protocol() {
                   { protocol: id, startedAt: Date.now(), checked: [] },
                 ]);
                 setTickedAt(new Map());
-                setStrayTick(null);
+                strayTick.current = null;
+                setEnding(false);
                 setReset(false);
                 setWeight("");
                 setForm("");

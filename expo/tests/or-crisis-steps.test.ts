@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { Store } from "../services/store";
 import type { CrisisSession } from "../services/data";
 import {
@@ -521,17 +522,105 @@ test("S-214 fix: an untick after the stray window keeps a real event and its sta
 
 test("S-214: the protocol page drops a stray tick, and every other action ends the stray state", () => {
   const flatPage = page.replace(/\s+/g, " ");
-  assert.ok(flatPage.includes("return dropStrayTick(tickStep(v, id, step, at), id, step, strayTick, at);"));
-  assert.ok(flatPage.includes("tick.started = v.some((s) => s.protocol === id) ? null : { step, at };"));
-  assert.ok(flatPage.includes("setStrayTick(tick.started);"));
-  assert.match(page, /const \[strayTick, setStrayTick\] = useState<StrayTick>\(null\);/, "page memory, never stored");
+  // S-229, table procedure (program §4.4): the stray tick was state read at render; it is a ref the update reads and
+  // writes, so a tap before the save finishes sees it.
+  assert.ok(flatPage.includes("const next = dropStrayTick(tickStep(v, id, step, at), id, step, strayTick.current, at);"));
+  assert.ok(flatPage.includes("if (!v.some((s) => s.protocol === id)) strayTick.current = { step, at };"));
+  assert.ok(flatPage.includes("else if (!tick.dropped) strayTick.current = null; return next; })"), "written inside the update");
+  assert.match(page, /const strayTick = useRef<StrayTick>\(null\);/, "page memory, never stored");
   // Calculate, Confirm end, Confirm start and Confirm new event each set it back to null.
-  assert.equal(page.match(/setStrayTick\(null\);/g)?.length, 4);
+  assert.equal(page.match(/(?<!else if \(!tick\.dropped\) )strayTick\.current = null;/g)?.length, 4);
   const helper = page.slice(page.indexOf("const dantroleneHelper = ("), page.indexOf("  return (\n    <Screen title={entry.title}"));
-  assert.match(helper, /setStrayTick\(null\);/, "Calculate");
+  assert.match(helper, /strayTick\.current = null;/, "Calculate");
   for (const title of ["Confirm end event", "Confirm start event", "Confirm new event"]) {
     const at = page.indexOf(`title="${title}"`);
     assert.ok(at > 0, title);
-    assert.match(page.slice(at, page.indexOf("/>", at)), /setStrayTick\(null\);/, title);
+    assert.match(page.slice(at, page.indexOf("/>", at)), /strayTick\.current = null;/, title);
   }
+});
+
+/**
+ * S-229: the page's own toggle, taken from its source and run against a store whose saves take a turn, so taps can come
+ * faster than a save. Everything the page keeps outside it is passed in; `asked` is the two open confirmations.
+ */
+async function pageToggle() {
+  const from = page.indexOf("const toggle = (step: string) => {");
+  const body = page.slice(from, page.indexOf("\n  };\n", from) + 5);
+  assert.ok(from > 0 && body.length < 2500, "the page's toggle");
+  const js = ts.transpileModule(body, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  const data = new Map<string, string>();
+  const kv = {
+    getItem: async (k: string) => data.get(k) ?? null,
+    setItem: async (k: string, v: string) => {
+      await new Promise((r) => setTimeout(r, 1));
+      data.set(k, v);
+    },
+  };
+  const store = new Store<CrisisSession[]>(kv, "gas:crisis:v1", [], (v: unknown): v is CrisisSession[] => Array.isArray(v));
+  await store.load();
+  const asked = { ending: false, reset: false };
+  const env = {
+    loaded: true,
+    id: "mh",
+    crisisStore: store,
+    tickStep,
+    dropStrayTick,
+    strayTick: { current: null },
+    setStrayTick: () => {},
+    setTickedAt: () => {},
+    setFailure: (m: string) => assert.fail(m),
+    setEnding: (v: boolean) => void (asked.ending = v),
+    setReset: (v: boolean) => void (asked.reset = v),
+  };
+  const toggle = new Function(...Object.keys(env), `${js}\nreturn toggle;`)(...Object.values(env)) as (step: string) => void;
+  // Updates run one after another, so one more that changes nothing ends after every tap's save (a fixed wait was too
+  // short on a busy machine); the turn after it lets the last tap's own follow-up run.
+  const settled = async () => {
+    await store.update((v) => v);
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  return { toggle, store, asked, settled };
+}
+
+test("S-229: an untick before the first tick's save finishes still leaves no event", async () => {
+  const { toggle, store, settled } = await pageToggle();
+  toggle("1");
+  toggle("1");
+  await settled();
+  assert.deepEqual(store.snapshot().data, []);
+  // Two quick ticks of two steps are a real event, whatever is unticked after.
+  for (const step of ["1", "2", "2", "1"]) toggle(step);
+  await settled();
+  assert.deepEqual(store.snapshot().data.map((s) => s.checked), [[]]);
+});
+
+test("S-229: dropping a stray event closes an open End or Reset question; a kept event leaves it open", async () => {
+  const { toggle, asked, settled } = await pageToggle();
+  toggle("1");
+  await settled();
+  asked.ending = asked.reset = true;
+  toggle("1");
+  await settled();
+  assert.deepEqual(asked, { ending: false, reset: false }, "the event is gone, so its questions are too");
+  toggle("1");
+  await settled();
+  asked.ending = asked.reset = true;
+  toggle("2");
+  await settled();
+  assert.deepEqual(asked, { ending: true, reset: true }, "the event is kept, so a question the resident opened stays");
+  // Both questions can be open at once, so the two confirms that take the event away close both.
+  for (const title of ["Confirm end event", "Confirm new event"]) {
+    const at = page.indexOf(`title="${title}"`);
+    const action = page.slice(at, page.indexOf("/>", at));
+    assert.ok(at > 0 && action.includes("setEnding(false);") && action.includes("setReset(false);"), title);
+  }
+});
+
+test("S-230: a ticked v1.0.0 step fades only its card's fill; its words and tick are drawn at full opacity", () => {
+  const screen = readFileSync(join(root, "app", "appstore", "crisis", "[protocolId].tsx"), "utf8");
+  assert.doesNotMatch(screen, /\bopacity:/, "opacity on the card or the badge fades the words or the tick with it");
+  const flat = screen.replace(/\s+/g, " ");
+  assert.ok(flat.includes("stepCardDone: { backgroundColor: 'transparent', },"));
+  assert.ok(flat.includes("stepActionDone: { textDecorationLine: 'line-through' as const, color: Colors.textTertiary, },"));
+  assert.ok(flat.includes("{isDone ? ( <CheckCircle2 size={18} color={Colors.textInverse} />"));
 });

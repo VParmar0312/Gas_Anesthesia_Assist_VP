@@ -123,7 +123,6 @@ export default function ProtocolDetailScreen() {
                 <View style={[
                   styles.stepNumber,
                   { backgroundColor: step.isCritical ? Colors.emergency : Colors.accent },
-                  isDone && { opacity: 0.5 },
                 ]}>
                   {isDone ? (
                     <CheckCircle2 size={18} color={Colors.textInverse} />
@@ -260,8 +259,9 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.emergencyLine,
     backgroundColor: Colors.emergencyMuted,
   },
+  // S-230: only the fill goes; opacity here took the ticked words to 2.5:1 and the tick to 1.6:1 (light).
   stepCardDone: {
-    opacity: 0.6,
+    backgroundColor: 'transparent',
   },
   stepLeft: {
     marginRight: 12,
