@@ -18,27 +18,43 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
-## Ranked list for the owner • end of UltraCode session 4 and the first sitting of session 5 • 21 December 2026 (local)
+## Ranked list for the owner • end of UltraCode session 5 • 22 December 2026
 
-This list replaces the ranking of 8 December 2026 lower down. Most important first; each line names the item that holds
-the choices and the default.
+This list replaces the one from the end of session 4. Most important first; each line names the item that holds the
+choices and the default.
 
 | Rank | Item | What you do | What it holds up |
 |---|---|---|---|
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
-| 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
-| 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 4 | **Two letters to send** (S-362; ASRA after S-363 and S-365) | Read, fill in and send | The ASRA and MHAUS answers can take weeks |
-| 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
-| 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
-| 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
-| 8 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
-| 9 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
-| 10 | **Attending rulings** (TestFlight list items 388 to 390 and 417, new: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
-| 11 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
-| 12 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
-| 13 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
-| 14 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+| 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416 and the session 5 list, S-444) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090, S-444 and B-14b close only on a phone |
+| 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
+| 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
+| 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
+| 6 | **GAS2-S5-13: what the built-in starters may assume** (S-436) | Choose (a), (b) or (c) | One tap per case against an ASA class nobody gave |
+| 7 | **GAS2-S5-14: the Log tab when many cases wait to be filed** (S-446) | Choose (a), (b) or (c) | Where the shortcuts sit |
+| 8 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
+| 9 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
+| 10 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
+| 11 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
+| 12 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
+| 13 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
+| 14 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
+| 15 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
+| 16 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 17 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+
+## From the end of session 5 (22 December 2026)
+
+**GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal
+and the others Gas ships). Press-and-hold logs the case at once with ASA 2 and 12 to <65 years, which nobody chose; a
+starter you saved yourself now asks for what you left open. Choices: (a) the hold opens the sheet with ASA and age
+unanswered, one or two more taps a case; (b) keep the values, and name them in the message that follows with a way to
+change them; (c) leave it. Recommended: (a), because a wrong ASA class reaches ACGME. If nothing is decided: (c).
+
+**GAS2-S5-14: the Log tab when many cases wait to be filed (S-446).** Where: Log, Cases. Ready to file shows up to ten
+cards before the shortcuts, so with 14 or more waiting a template needs two swipes first (iPhone 17 Pro). Choices: (a)
+three cards, then "Show all"; (b) the shortcuts above the lists; (c) leave it. Recommended: (a). If nothing is decided:
+(c).
 
 ## After the approval of 21 December 2026 (D-118)
 
@@ -67,8 +83,8 @@ nothing is decided: (a), in session 6b.
 lavage; Rosenberg 2015, cited on the same page, calls both contraindicated. Step 8 aims for urine output above 2 mL/kg/h,
 as two of its sources do; the Japanese 2025 guideline says 1. If nothing is decided: both stay.
 
-**The two permission letters (S-362).** They were handed to you in chat. Send the ASRA letter after S-363 and S-365 are
-fixed, and the MHAUS letter now that S-364 is done (its text was updated), because both offer screenshots. A "no" from either society would
+**The two permission letters (S-362).** They were handed to you in chat. Both can go now: the pages
+they offer screenshots of are corrected (S-363, S-364, S-365). A "no" from either society would
 conflict with D-12 for those pages.
 
 ## UltraCode session 4 • 21 December 2026 UTC
