@@ -19,6 +19,22 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 5, first sitting (Claude Opus on the Mac, 22 Dec 2026 UTC, D-117; IN PROGRESS, not finished).**
+Branch `claude/ultracode-s5`. Done and applied: a v1.0.0 case keeps its fields on upgrade (S-258); a filing cut short
+stays in view (S-252 to S-254); Log it opens the log sheet on iPhone (S-327); 18 number faults in calculators and
+pediatric sizing with four Corrections rows (S-281 to S-298); typed and pasted cases read as written or asked about
+(S-259 to S-262, S-264 to S-267, S-269); every main action above the fold and no dose cut at the largest text (S-271,
+U5.1, U5.2). **Left for the next sitting:** the three unapplied patches named in `ops/BATON.md` with their open review
+findings, U5.5 (cold start and time-to-log on the Release build, quiet Mac), a second bug-bash round, the native matrix,
+then the rest of the session 5 gate. **Take S-338 first: a name typed after the age is not removed (D-07).**
+
+**Lessons (session 5, first sitting).** (1) Fixing one privacy fault made two new ones: compare old and new code on
+thousands of generated lines (names x ages x orders) before trusting a hand-written list; the reviewer's harness did
+that in a minute. Make a new removal rule run after the old ones, so it can only take more away. (2) A state no web
+check has (a sheet pushed while a page is still sliding in, a link that cold-starts a sheet) is found only by driving
+the iPhone. (3) Eight builders at once took the Mac's load to 165 and slowed every check; four is the useful limit.
+(4) Fix a last small review finding yourself, then have someone else check it: the s5-e rewrite looked right and was not.
+
 **UltraCode session 4 END (Claude Opus on the Mac, 22 Dec 2026 from 02:31 UTC, D-117: finish session 4, rank what needs
 the owner, then session 5).** The END checks ran at 96f2cc4d, then a closing stranger review (14 findings, S-225 to
 S-230) and a completeness critic (S-232 to S-234, phone item 416). Fixed, each after an adversarial review: S-216 to
@@ -525,7 +541,11 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 4 end)
+## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 5, first sitting)
+
+**Now** (d352c25f, gate `scratch/ultracode/s5/gate/close/summary.txt`): tests 2,487 of 2,487; 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
+`node scripts/surface-budget.js <dist> --ax5` exits 0 (12 screens at two sizes, 0 dose units broken) and
+`node scripts/review-pack.js <dist> --reach` exits 0 (74 primaries).
 
 **Session 4 end, in one place** (gate `scratch/ultracode/s4/gate/close/summary.txt`, 13 of 13 exit 0): tests 2,397 of 2,397;
 e2e 21 of 21; web and iOS exports OK; journeys 19 OK; flow-audit 43 of 43 budgeted; surface budget 0 enforced failures (6

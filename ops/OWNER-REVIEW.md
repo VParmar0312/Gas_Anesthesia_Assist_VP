@@ -18,7 +18,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
-## Ranked list for the owner • end of UltraCode session 4 • 21 December 2026 (local)
+## Ranked list for the owner • end of UltraCode session 4 and the first sitting of session 5 • 21 December 2026 (local)
 
 This list replaces the ranking of 8 December 2026 lower down. Most important first; each line names the item that holds
 the choices and the default.
@@ -34,7 +34,7 @@ the choices and the default.
 | 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
 | 8 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
 | 9 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
-| 10 | **Attending rulings** (phone list items 388 to 390, GAS2-S2-14 the focal dose, later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
+| 10 | **Attending rulings** (TestFlight list items 388 to 390 and 417, new: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
 | 11 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
 | 12 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
 | 13 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |

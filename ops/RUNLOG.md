@@ -6,6 +6,17 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 5, first sitting • 22 Dec 2026 UTC (to about 05:30) • Claude Opus on the Mac
+- D-117, same sitting as the session 4 END. U5.3, U5.4, U5.6 and U5.8 done on the simulator; U5.7 bug bash round 1: five
+  personas, 62 reports, 62 confirmed (S-259 to S-320). One round only; the second was not run.
+- Applied: 498a8624 S-249; e63a8d38 S-258; 65c49027 S-252 to S-254; f6ab0d28 S-326 to S-328; 06480a02 S-332, S-333;
+  f56381bf S-156 (Pro only), S-337; daf118ce S-281 to S-298; 779a9be4 S-271 and U5.1, U5.2; d352c25f S-259 to S-262,
+  S-264 to S-267, S-269.
+- Built, not applied: s4-t1 (S-207), s5-g (S-263, S-268, S-270, S-299 to S-312) and s5-h (S-272 to S-280, S-313 to
+  S-320); each has review findings open (BATON).
+- Not run: U5.5 cold start and time-to-log on the Release build, perf-check on a quiet Mac, the native matrix.
+- Tests 2,397 -> 2,487. Gate scratch/ultracode/s5/gate/close.
+
 ### UltraCode session 4 • 21 to 22 Dec 2026 UTC • Claude Opus on the Mac (two sittings)
 - First sitting (D-115, D-116): U4.1 to U4.8 (S-085 to S-092), the mock ACGME guards, side rows and the first stranger
   review's fixes S-208 to S-215; paused before the END steps with main at df7d5988.

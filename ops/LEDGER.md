@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 5 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 205 | 344 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 205 | 345 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -606,6 +606,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-338 A name typed after the age is not removed ("62M" then the name, then the case) | todo |  | [D-59: 2.0 finish line] Found by the lead (22 Dec 2026 UTC) with 8,400 synthetic lines, old code and new alike: the name rule looks only before the age, so a capitalised name right after "62M", "62 y" or "8 mo" stays in the kept text, and in the text for the case builder when suggestions are on (D-07). A lone lower-case surname ("jones 62M TKA") stays too; that one reads like any unknown word. Severity 4. Needs a held-out synthetic set first (age-first names, both cases, all board orders), then the rule in board.ts or deidentify.ts (the second needs the owner to redeploy the server copy), 0 procedure words lost on the golden sets, and an adversarial review. Take first in session 6 if not done in session 5. |
 | S-339 A copied Plan note shows ASA 2 and an adult age band that nobody gave | todo |  | [D-59: 2.0 finish line] Found by the s5-e reviewer (22 Dec 2026 UTC): content/planNote.ts writes the draft's ASA class and age band without looking at the case's open questions, the fault S-262 (B04) fixed on the cards. Use the same helper; close test: a case typed without ASA or age copies a note without them. |
 | S-340 At the largest text a ratio such as 1:200,000 is cut inside the number on setup pages | todo |  | [D-59: 2.0 finish line] Found by the s5-a reviewer (22 Dec 2026 UTC): about 75 setup-page lines on iPhone SE read "1:200,00" then "0"; "10–40" and "%" also split on four setup pages. The --ax5 measure does not count numbers yet. Close test: the measure counts them and reads 0. Do with S-335. |
+| S-341 "82F asa 4E, smoker 40 y" asks for the age although no tube is 82 French | todo |  | [D-59: 2.0 finish line] Seen by the lead on the iPhone 17 Pro simulator (22 Dec 2026 UTC) after S-261: with a second number on the line, clearAge (content/acgme/board.ts) takes the first only when the case follows it at once. Safe (one extra tap, never a wrong band). Smallest fix: a number with M, or F above 60, that is not a temperature needs no case word after it. Same pass: savedFields in LogFlow is worked out from the drawn case, not the stored one (latent, from the s5-e reviewer). |
 
 ### Phase B. Baseline, design system and UI/UX
 

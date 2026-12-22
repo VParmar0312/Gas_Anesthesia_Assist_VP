@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac: UltraCode session 4 END, then session 5 (D-117, sitting of 21 Dec 2026 18:31 to about 21:31 PST) |
-| Updated | 2026-12-22 UTC, about 04:28 (session 5 under way) |
-| Branch | claude/ultracode-s5 (from main 2218cf82, the session 4 END) |
-| Last pushed commit | this commit (S-326, S-327, S-328: the log sheet after Log it, the typed lines on it, the footer above the keyboard): npm run check 2,428/2,428, seen on the iPhone 17 Pro simulator |
-| Last reviewed commit | 96f2cc4d by the closing stranger review (S-225 to S-230) and completeness critic; every later unit had its own adversarial review |
-| Starting checks | 2,397 tests; e2e 21/21; web and iOS export OK; journeys 19 OK; flow 43/43; a11y axe 0, small targets 0; surface budget 0 enforced failures; overnight OK; date-text 0 raw dates; details in HANDOFF section 3 |
-| Row in hand | Session 5 fix units in worktrees scratch/ultracode/wt: s4-t1 (S-207), s5-a (U5.1, U5.2, S-271), s5-c (S-252 to S-254), s5-d (S-258), s5-e to s5-h (the bug bash rows S-259 to S-320; reports and causes in scratch/ultracode/s5/bash/round1.json, each row names its unit) |
-| Next step | Apply each patch whose review passed from scratch/ultracode/s5/patch (t1: s4/patch) with git apply --3way --index, npm run check, simulator look, commit; then U5.5 cold start on the Release build when the Mac is quiet, a second bug-bash round, the session 5 gate, main fast-forward |
-| Uncommitted intentions | None in the main tree; the unapplied patches above are the only work outside git |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md, with six larger changes to approve: GAS2-S4-6 to GAS2-S4-9, GAS2-S5-1, GAS2-S5-2; GAS2-S5-3 is on by default |
+| Held by | Nobody: Claude Opus 5.6 on the Mac stopped at the end of the owner's three hours (D-117), session 5 not finished |
+| Updated | 2026-12-22 UTC, about 05:30 |
+| Branch | claude/ultracode-s5 (main fast-forwarded to it after the green gate) |
+| Last pushed commit | this commit; the last code commit is d352c25f (typed and pasted cases): npm run check 2,487/2,487, gate 13/13 |
+| Last reviewed commit | every session 5 unit had an adversarial review; d352c25f's last change (removeMoreNames runs after the old rules) was checked by the lead with the reviewer's 10,000-line comparison, not by a second reader: review it first |
+| Starting checks | 2,487 tests; e2e 21/21; web and iOS export OK; the rest in HANDOFF section 3 |
+| Row in hand | Session 5 rest. Three patches built, NOT applied. **s5-g** (scratch/ultracode/s5/patch/s5-g.patch; S-263, S-268, S-270, S-299 to S-312): open finding, the new CSV splitRows can move part of a patient name from a dropped column into the procedure (fall back to the old quote toggling within that line; skip a row that cannot be read); conflicts with d352c25f and 779a9be4 in caseImport.ts, logQuestions.ts, CaseList.tsx, LogLists.tsx, logListsModel.ts. **s5-h** (S-272 to S-280, S-313 to S-320): critic asked for tight answer and Only this pairs, the airway exam options as a column from AX1, an ellipsis on a cut deleted line; then an adversarial review and an iPhone look at S-313, S-314, S-315. **s4-t1** (scratch/ultracode/s4/patch; S-207): tall answers hidden behind the marker at the largest text, last source line unreachable; then a second review |
+| Next step | S-338 first (a name typed after the age is not removed, D-07; held-out set before the rule), then S-339 and S-341, then the three patches, one at a time with a full check; then U5.5 on a quiet Mac, a second bug-bash round, the native matrix and the session 5 gate |
+| Uncommitted intentions | None in the main tree. The worktrees scratch/ultracode/wt/s5-g, s5-h and s4-t1 hold the unapplied work: do not delete them |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; eight larger changes to approve: GAS2-S4-6 to S4-9, GAS2-S5-1, S5-2, S5-4, S5-5; S5-3 is on by default; S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
