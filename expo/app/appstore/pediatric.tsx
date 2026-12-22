@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, ScrollView, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
@@ -12,12 +12,15 @@ import { airwayRowLabel, infantAirwayBand, OUTSIDE_BAND } from '@/content/pediat
 import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
 import { pediatricSuxView } from '@/content/calculatorViewsV1';
 import { CitationPanel } from '@/components/ui';
+import { gridStacked } from '@/components/ui/clinical';
 import { AlertCircle } from '../../components/ui/icons';
 
 function ResultCard({ label, value, unit, color, wide }: { label: string; value: string; unit?: string; color: string; wide?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  // S-457: at a large text size a tile takes the whole row; in half of it "14.5" broke after the point.
+  const large = gridStacked(useWindowDimensions().fontScale);
   return (
-    <View style={[styles.resultCard, wide && styles.resultCardWide]}>
+    <View style={[styles.resultCard, (wide || large) && styles.resultCardWide]}>
       <Text style={styles.resultLabel}>{label}</Text>
       <View style={styles.resultValueRow}>
         <Text style={[styles.resultValue, { color }]}>{value}</Text>
@@ -29,10 +32,11 @@ function ResultCard({ label, value, unit, color, wide }: { label: string; value:
 
 function InfoRow({ label, value, color }: { label: string; value: string; color?: string }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  const large = gridStacked(useWindowDimensions().fontScale);
   return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={[styles.infoValue, color ? { color } : undefined]}>{value}</Text>
+    <View style={large ? styles.infoStack : styles.infoRow}>
+      <Text style={[styles.infoLabel, !large && styles.half]}>{label}</Text>
+      <Text style={[styles.infoValue, !large && styles.valueHalf, color ? { color } : undefined]}>{value}</Text>
     </View>
   );
 }
@@ -44,6 +48,7 @@ function SectionHeader({ title }: { title: string }) {
 export default function PediatricSetupScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const titleScroll = useTitleOnScroll('Pediatric sizing and doses');
+  const large = gridStacked(useWindowDimensions().fontScale);
   const [age, setAge] = useState<number>(5);
   const [weight, setWeight] = useState<number>(20);
   const [activeSection, setActiveSection] = useState<'airway' | 'drugs' | 'vitals'>('airway');
@@ -93,14 +98,14 @@ export default function PediatricSetupScreen() {
       </View>
 
       {/* Section Tabs */}
-      <View style={styles.sectionTabRow}>
+      <View style={[styles.sectionTabRow, large && styles.stacked]}>
         {sectionTabs.map(t => (
           <Pressable
             key={t.key}
             accessibilityRole="button"
             accessibilityState={{ selected: activeSection === t.key }}
             aria-pressed={activeSection === t.key}
-            style={[styles.sectionTab, activeSection === t.key && styles.sectionTabActive]}
+            style={[styles.sectionTab, !large && styles.half, activeSection === t.key && styles.sectionTabActive]}
             onPress={() => {
               if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setActiveSection(t.key);
@@ -218,23 +223,23 @@ export default function PediatricSetupScreen() {
         <>
           <View style={styles.infoCard}>
             <Text style={styles.vitalsAgeLabel}>{vitalSigns.ageLabel}</Text>
-            <View style={styles.vitalsGrid}>
-              <View style={styles.vitalsCell}>
+            <View style={[styles.vitalsGrid, large && styles.stacked]}>
+              <View style={[styles.vitalsCell, !large && styles.vitalsHalf]}>
                 <Text style={styles.vitalsLabel}>Heart Rate</Text>
                 <Text style={styles.vitalsValue}>{vitalSigns.hr}</Text>
                 <Text style={styles.vitalsUnit}>bpm</Text>
               </View>
-              <View style={styles.vitalsCell}>
+              <View style={[styles.vitalsCell, !large && styles.vitalsHalf]}>
                 <Text style={styles.vitalsLabel}>Resp Rate</Text>
                 <Text style={styles.vitalsValue}>{vitalSigns.rr}</Text>
                 <Text style={styles.vitalsUnit}>breaths/min</Text>
               </View>
-              <View style={styles.vitalsCell}>
+              <View style={[styles.vitalsCell, !large && styles.vitalsHalf]}>
                 <Text style={styles.vitalsLabel}>SBP</Text>
                 <Text style={styles.vitalsValue}>{vitalSigns.sbp}</Text>
                 <Text style={styles.vitalsUnit}>mmHg</Text>
               </View>
-              <View style={styles.vitalsCell}>
+              <View style={[styles.vitalsCell, !large && styles.vitalsHalf]}>
                 <Text style={styles.vitalsLabel}>DBP</Text>
                 <Text style={styles.vitalsValue}>{vitalSigns.dbp}</Text>
                 <Text style={styles.vitalsUnit}>mmHg</Text>
@@ -290,9 +295,13 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   slider: { width: '100%', height: 40 },
   sectionTabRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   sectionTab: {
-    flex: 1, paddingVertical: 8, borderRadius: 8, backgroundColor: Colors.card,
+    paddingVertical: 8, borderRadius: 8, backgroundColor: Colors.card,
     alignItems: 'center', borderWidth: 1, borderColor: Colors.border,
   },
+  // S-457: at a large text size each tab, vital sign and dose has its own line. A column, not a wrapping row of full-width
+  // items: the phone sizes those for the narrow width first and draws the next block over them.
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
+  vitalsHalf: { flex: 1, minWidth: '40%' },
   sectionTabActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   sectionTabText: { ...textRoles.label, color: Colors.textSecondary },
   sectionTabTextActive: { color: Colors.accent },
@@ -312,8 +321,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1, borderColor: Colors.border, marginBottom: 8,
   },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
-  infoLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
-  infoValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary, textAlign: 'right' as const, flex: 1 },
+  infoStack: { paddingVertical: 8, gap: 2 },
+  half: { flex: 1 },
+  valueHalf: { flex: 1, textAlign: 'right' as const },
+  infoLabel: { ...textRoles.label, color: Colors.textSecondary },
+  infoValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   infoDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 2 },
   formulaCard: {
     backgroundColor: Colors.card, borderRadius: 12, padding: 16,
@@ -325,7 +337,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   formulaText: { ...textRoles.secondary, color: Colors.textTertiary, fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', marginBottom: 4 },
   vitalsAgeLabel: { ...textRoles.cardTitle, color: Colors.textPrimary, marginBottom: 16 },
   vitalsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  vitalsCell: { flex: 1, minWidth: '40%', backgroundColor: Colors.surface, borderRadius: 12, padding: 12, alignItems: 'center' },
+  vitalsCell: { backgroundColor: Colors.surface, borderRadius: 12, padding: 12, alignItems: 'center' },
   vitalsLabel: { ...textRoles.label, color: Colors.textTertiary, textTransform: 'uppercase', marginBottom: 4 },
   vitalsValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   vitalsUnit: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },

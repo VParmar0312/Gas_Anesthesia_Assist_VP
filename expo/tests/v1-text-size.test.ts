@@ -52,7 +52,7 @@ test("S-448: at a large text size v1 values go under their labels and a crisis s
   const src = (f: string) => fs.readFileSync(path.join(__dirname, "..", "app", "appstore", f), "utf8").replace(/\s+/g, " ");
   for (const f of ["calculators.tsx", "pediatric.tsx"]) assert.match(src(f), /inputRow: \{ flexDirection: 'row', flexWrap: 'wrap',/, f);
   assert.match(src("calculators.tsx"), /large && styles\.resultLabelLarge/);
-  assert.match(src("calculators.tsx"), /resultLabelLarge: \{ minWidth: '40%' \}/);
+  assert.match(src("calculators.tsx"), /resultLabelLarge: \{ minWidth: '60%' \}/);
   const crisis = src("crisis/[protocolId].tsx");
   // The number's cap and its box's growth are one constant, and the box has the same size ticked or not (S-318: a tick
   // moves no step).
@@ -60,4 +60,21 @@ test("S-448: at a large text size v1 values go under their labels and a crisis s
   assert.match(crisis, /<Text maxFontSizeMultiplier=\{STEP_NUMBER_MAX_SCALE\} style=\{styles\.stepNumberText\}>/);
   assert.match(crisis, /\{ width: box, height: box \}/);
   assert.match(crisis, /styles\.dantroleneResults, large && styles\.dantroleneResultsLarge/);
+});
+
+// S-457 (22 Dec 2026): at 2.6 to 3.6 times the text size "15.8 mL max" ran off the screen on the Local tab, and a tube
+// size broke inside the number ("14." over "5") on the pediatric page.
+test("S-457: at a large text size a volume, a tube size, a vital sign and a dose have the whole width", () => {
+  const src = (f: string) => fs.readFileSync(path.join(__dirname, "..", "app", "appstore", f), "utf8").replace(/\s+/g, " ");
+  const calc = src("calculators.tsx");
+  assert.match(calc, /concRow: \{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8,/);
+  // The unit runs on from its number in one text.
+  assert.match(calc, /\{large \? \( <Text style=\{\[styles\.resultValue, styles\.shrinks, [^>]*> \{value\} \{unit && <Text style=\{styles\.resultUnit\}> \{unit\}<\/Text>\} <\/Text>/);
+  assert.equal(calc.match(/styles\.genderBtn, !large && styles\.half/g)?.length, 8);
+  assert.equal(calc.match(/styles\.genderRow, large && styles\.stacked/g)?.length, 4);
+  for (const f of [calc, src("pediatric.tsx")]) assert.match(f, /stacked: \{ flexDirection: 'column', flexWrap: 'nowrap' \}/);
+  const peds = src("pediatric.tsx");
+  assert.match(peds, /\(wide \|\| large\) && styles\.resultCardWide/);
+  assert.match(peds, /style=\{large \? styles\.infoStack : styles\.infoRow\}/);
+  assert.equal(peds.match(/styles\.vitalsCell, !large && styles\.vitalsHalf/g)?.length, 4);
 });

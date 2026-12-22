@@ -46,15 +46,23 @@ function TabButton({ label, active, onPress, icon, textScale }: { label: string;
  */
 function ResultRow({ label, value, unit, small }: { label: string; value: string; unit?: string; small?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
-  // S-448: at a large text size the label keeps 40% of the row, or the value goes under it.
+  // S-448, S-457: at a large text size the label keeps 60% of the row or the value goes under it, and the unit runs on
+  // from its number in one text, so the two part only where the line ends.
   const large = gridStacked(useWindowDimensions().fontScale);
   return (
-    <View style={styles.resultRow}>
+    <View style={[styles.resultRow, large && styles.resultRowLarge]}>
       <Text style={[styles.resultLabel, large && styles.resultLabelLarge, small && { ...textRoles.secondary }]}>{label}</Text>
-      <View style={[styles.resultRight, large && styles.resultRightLarge]}>
-        <Text style={[styles.resultValue, small && { ...textRoles.body }]}>{value}</Text>
-        {unit && <Text style={[styles.resultUnit, large && styles.resultUnitLarge]}>{unit}</Text>}
-      </View>
+      {large ? (
+        <Text style={[styles.resultValue, styles.shrinks, small && { ...textRoles.body }]}>
+          {value}
+          {unit && <Text style={styles.resultUnit}> {unit}</Text>}
+        </Text>
+      ) : (
+        <View style={styles.resultRight}>
+          <Text style={[styles.resultValue, small && { ...textRoles.body }]}>{value}</Text>
+          {unit && <Text style={styles.resultUnit}>{unit}</Text>}
+        </View>
+      )}
     </View>
   );
 }
@@ -90,6 +98,7 @@ export default function CalculatorsScreen() {
   const [activeTab, setActiveTab] = useState<CalcTab>(initialCalcTab(tab));
   // S-128: the tab chips size themselves by the system text size (see tabBtn).
   const { fontScale } = useWindowDimensions();
+  const large = gridStacked(fontScale);
 
   // Shared inputs
   const [weight, setWeight] = useState<number>(70);
@@ -188,11 +197,11 @@ export default function CalculatorsScreen() {
         </View>
         <Slider accessibilityLabel="Height (cm)" style={styles.slider} minimumValue={100} maximumValue={220} step={1} value={height} onValueChange={setHeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
-      <View style={styles.genderRow}>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
+      <View style={[styles.genderRow, large && styles.stacked]}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, !large && styles.half, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
           <Text style={[styles.genderText, gender === 'male' && styles.genderTextActive]}>Male</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, !large && styles.half, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
           <Text style={[styles.genderText, gender === 'female' && styles.genderTextActive]}>Female</Text>
         </Pressable>
       </View>
@@ -271,11 +280,11 @@ export default function CalculatorsScreen() {
         </View>
         <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={90} step={1} value={age} onValueChange={setAge} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
-      <View style={styles.genderRow}>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
+      <View style={[styles.genderRow, large && styles.stacked]}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'male' }} aria-pressed={gender === 'male'} style={[styles.genderBtn, !large && styles.half, gender === 'male' && styles.genderBtnActive]} onPress={() => setGender('male')}>
           <Text style={[styles.genderText, gender === 'male' && styles.genderTextActive]}>Male</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: gender === 'female' }} aria-pressed={gender === 'female'} style={[styles.genderBtn, !large && styles.half, gender === 'female' && styles.genderBtnActive]} onPress={() => setGender('female')}>
           <Text style={[styles.genderText, gender === 'female' && styles.genderTextActive]}>Female</Text>
         </Pressable>
       </View>
@@ -326,11 +335,11 @@ export default function CalculatorsScreen() {
           </Pressable>
         ))}
       </ScrollView>
-      <View style={styles.genderRow}>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: !useEpi }} aria-pressed={!useEpi} style={[styles.genderBtn, !useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(false)}>
+      <View style={[styles.genderRow, large && styles.stacked]}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: !useEpi }} aria-pressed={!useEpi} style={[styles.genderBtn, !large && styles.half, !useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(false)}>
           <Text style={[styles.genderText, !useEpi && styles.genderTextActive]}>Without Epi</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ selected: useEpi }} aria-pressed={useEpi} style={[styles.genderBtn, useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(true)}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: useEpi }} aria-pressed={useEpi} style={[styles.genderBtn, !large && styles.half, useEpi && styles.genderBtnActive]} onPress={() => setUseEpi(true)}>
           <Text style={[styles.genderText, useEpi && styles.genderTextActive]}>With Epi</Text>
         </Pressable>
       </View>
@@ -571,11 +580,11 @@ export default function CalculatorsScreen() {
           <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={20} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
         </View>
 
-        <View style={styles.genderRow}>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: !hasPCNAllergy }} aria-pressed={!hasPCNAllergy} style={[styles.genderBtn, !hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(false)}>
+        <View style={[styles.genderRow, large && styles.stacked]}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: !hasPCNAllergy }} aria-pressed={!hasPCNAllergy} style={[styles.genderBtn, !large && styles.half, !hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(false)}>
             <Text style={[styles.genderText, !hasPCNAllergy && styles.genderTextActive]}>No PCN Allergy</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: hasPCNAllergy }} aria-pressed={hasPCNAllergy} style={[styles.genderBtn, hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(true)}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: hasPCNAllergy }} aria-pressed={hasPCNAllergy} style={[styles.genderBtn, !large && styles.half, hasPCNAllergy && styles.genderBtnActive]} onPress={() => setHasPCNAllergy(true)}>
             <Text style={[styles.genderText, hasPCNAllergy && styles.genderTextActive]}>PCN Allergy</Text>
           </Pressable>
         </View>
@@ -721,7 +730,6 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   sliderHint: { ...textRoles.secondary, color: Colors.textTertiary, marginTop: 2 },
   genderRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   genderBtn: {
-    flex: 1,
     paddingVertical: 12,
     borderRadius: 8,
     backgroundColor: Colors.card,
@@ -729,6 +737,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  // S-457: at a large text size each choice has its own line, so no word breaks inside. A column, not a wrapping row of
+  // full-width buttons: the phone sizes those for the narrow width first and draws the next block over them.
+  half: { flex: 1 },
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
   genderBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   genderText: { ...textRoles.cardTitle, color: Colors.textSecondary },
   genderTextActive: { color: Colors.accent },
@@ -740,11 +752,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
     marginBottom: 8,
   },
-  resultRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   resultLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
-  resultLabelLarge: { minWidth: '40%' },
-  resultRightLarge: { flexWrap: 'wrap', flexShrink: 1 },
-  resultUnitLarge: { maxWidth: '100%' },
+  resultRowLarge: { flexWrap: 'wrap', columnGap: 8 },
+  resultLabelLarge: { minWidth: '60%' },
+  shrinks: { flexShrink: 1 },
   resultRight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   resultValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   resultUnit: { ...textRoles.label, color: Colors.textTertiary, maxWidth: 120 },
@@ -783,7 +795,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
     marginTop: 8,
   },
-  concRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
+  // S-457: a volume too wide to stand beside its concentration goes under it; it ran off the screen.
+  concRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, justifyContent: 'space-between', paddingVertical: 4 },
   concLabel: { ...textRoles.secondary, color: Colors.textSecondary },
   concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   // PONV
