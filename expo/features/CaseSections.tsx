@@ -10,9 +10,11 @@
  * Motion), and plays the sectionComplete haptic; a case Capture just built assembles its sections once.
  */
 import React, { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
+import { scaledIconSize } from "../components/ui/Icon";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { myChecklistStore, preferencesStore, useStore } from "../services/data";
 import {
   alsoUpdateLabel,
@@ -544,6 +546,9 @@ export function DepthChoice({ c, open }: { c: GasCase; open: boolean }) {
 /** S-051: the source line under a run of items; citations open from ⓘ (basisParts, content/caseBasis.ts). */
 function BasisLine({ basis }: { basis: string }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  // Large text (rule 10): ⓘ moves under the text, as Row's value does, so long words keep the card's width.
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const [open, setOpen] = useState(false);
   const { short, more } = basisParts(basis);
   if (!more)
@@ -561,17 +566,21 @@ function BasisLine({ basis }: { basis: string }) {
         accessibilityLabel={`${short}. Sources`}
         accessibilityHint={open ? "Hides the sources" : "Shows the sources"}
         onPress={() => setOpen(!open)}
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
+        style={({ pressed }) => ({
+          flexDirection: stacked ? "column" : "row",
+          alignItems: stacked ? "flex-start" : "center",
           gap: 8,
           minHeight: 44,
-        }}
+          opacity: pressed ? 0.75 : 1,
+        })}
       >
-        <Txt muted size={13}>
-          {short}
-        </Txt>
-        <Info size={16} color={t.muted} strokeWidth={2} />
+        {/* S-249: iOS never shrinks a row's child by default, so a wrapped line pushed ⓘ out of the card. */}
+        <View style={{ flexShrink: 1, minWidth: 0, maxWidth: "100%" }}>
+          <Txt muted size={13}>
+            {short}
+          </Txt>
+        </View>
+        <Info size={stacked ? scaledIconSize(16, fontScale) : 16} color={t.muted} strokeWidth={2} style={{ flexShrink: 0 }} />
       </Pressable>
       {open ? (
         <Txt muted size={12}>

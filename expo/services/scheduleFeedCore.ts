@@ -118,14 +118,11 @@ const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
  * holds the secret, and over plain http it would cross the network in the clear. Every message names only the first
  * host (`host`), never a path, a token or a redirect target.
  *
- * Platform caveat. Verified: Node's fetch (the tests, against injected fakes and the local fixture server) returns the
- * 3xx with its Location header under redirect "manual". Not verified (no device in the session that wrote this):
- * React Native's fetch on iOS (NSURLSession) and Android (OkHttp). There, "manual" may be ignored, so the runtime
- * follows the redirect itself, or a redirect may come back opaque (status 0, or type "opaqueredirect") with no
- * readable Location. Both are handled safely rather than read: an opaque reply is refused as unreadable, and a reply
- * the runtime followed on its own is still checked by the K-52 guard below (its final URL must be https, and a
- * redirected reply that reports no final URL is refused). If the runtime follows on its own, an http hop could still
- * have been requested before Gas sees it; only the device can show which way it behaves.
+ * Verified: Node's fetch (the tests) and React Native's fetch on iOS (NSURLSession, development build on the iPhone SE
+ * simulator, 22 December 2026) return the 3xx with a readable Location header under redirect "manual", and send nothing
+ * to the next address. Not verified: Android (OkHttp). A runtime that hides a redirect (status 0, or type
+ * "opaqueredirect") is refused as unreadable, and a reply the runtime followed on its own is still checked by the K-52
+ * guard below (its final URL must be https, and a redirected reply that reports no final URL is refused).
  */
 async function fetchChecked(
   first: string,

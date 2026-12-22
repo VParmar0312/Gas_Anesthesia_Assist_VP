@@ -38,3 +38,28 @@ test("S-051: the case to-do draws basis lines through BasisLine, not as a raw pa
   );
   assert.match(src, /accessibilityLabel=\{`\$\{short\}\. Sources`\}/);
 });
+
+test("S-249: a wrapped source line shrinks beside its ⓘ, so the button stays inside the card", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "features", "CaseSections.tsx"), "utf8");
+  const line = src.slice(src.indexOf("function BasisLine("));
+  const row = line.slice(line.indexOf("<Pressable"), line.indexOf("</Pressable>"));
+  // The text's box may shrink and the icon may not: Yoga's flexShrink is 0 unless set, the web's is 1.
+  assert.match(
+    row,
+    /<View style=\{\{ flexShrink: 1, minWidth: 0, maxWidth: "100%" \}\}>\s*<Txt muted size=\{13\}>\s*\{short\}\s*<\/Txt>\s*<\/View>\s*<Info [^>]*style=\{\{ flexShrink: 0 \}\}/,
+  );
+  // The whole line is the button, at least 44 pt tall.
+  assert.match(row, /minHeight: 44,/);
+});
+
+test("S-249: at accessibility text sizes ⓘ moves under the source line and grows, so the text has the full width", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "features", "CaseSections.tsx"), "utf8");
+  const line = src.slice(src.indexOf("function BasisLine("));
+  const row = line.slice(line.indexOf("<Pressable"), line.indexOf("</Pressable>"));
+  assert.match(src, /import \{ ACCESSIBILITY_SCALE \} from "\.\.\/components\/ui\/Row";/);
+  assert.match(line, /const \{ fontScale \} = useWindowDimensions\(\);/);
+  assert.match(line, /const stacked = fontScale >= ACCESSIBILITY_SCALE;/);
+  // Below the accessibility sizes: the row, centred, with the 16 pt icon.
+  assert.match(row, /flexDirection: stacked \? "column" : "row",\s*alignItems: stacked \? "flex-start" : "center",/);
+  assert.match(row, /<Info size=\{stacked \? scaledIconSize\(16, fontScale\) : 16\}/);
+});
