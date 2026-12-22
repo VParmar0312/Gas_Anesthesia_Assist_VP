@@ -13,7 +13,7 @@ export function boardAsa(label = "") {
     );
   if (!match || !/[a-z]/i.test(label.slice(0, match.index))) return;
   if (
-    /\b(?:asa|prior|history|hx|previous|possible|if|vs|not|no|aspirin|hold|meds?|taking|allergy|allergic|on|was|consider|maybe|likely|suspected|pending|without)\b|[?]/i.test(
+    /\b(?:asa|prior|history|hx|previous|possible|prob|probably|perhaps|if|vs|not|no|aspirin|hold|meds?|taking|allergy|allergic|on|was|consider|maybe|likely|suspected|pending|without)\b|[?]/i.test(
       label.slice(0, match.index),
     )
   )

@@ -254,6 +254,13 @@ function ageFrom(text: string): AgeBand | undefined {
   return a ? ageBandFromMonths(a.months) : undefined;
 }
 
+/** S-454: the one class a cell gives; "3-4", "2 or 3" and "3?" leave it open, so the row asks for it. */
+function asaFrom(text: string) {
+  const [asa, ...more] = new Set(text.match(/(?<!\d|\d\.)[1-6](?!\d)/g));
+  if (!asa || more.length || /[?~]|\b(?:maybe|poss\w*|prob\w*|likely|not|prior|was)\b/i.test(text)) return undefined;
+  return Number(asa) as 1 | 2 | 3 | 4 | 5 | 6;
+}
+
 function anesthesiaFrom(text: string): AnesthesiaType[] {
   // S-306: a combined spinal-epidural is one technique; its words are taken out before Spinal and Epidural are looked for.
   const rest = text.toLowerCase().replace(/combined spinal[\s/-]*epidural/g, "\n");
@@ -399,8 +406,7 @@ export function readCaseList(
       (procedureCategories as readonly string[]).find(
         (c) => c.toLowerCase() === categoryText.toLowerCase(),
       ) ?? parseBoardLine(`x ${procedure} ${categoryText}`, [])?.category;
-    const asa = Number(/([1-6])/.exec(get("asa"))?.[1] ?? 2) as
-      1 | 2 | 3 | 4 | 5 | 6;
+    const asa = asaFrom(get("asa"));
     const year = Number(
       /([1-4])/.exec(get("year"))?.[1] ?? defaults.yearInProgram,
     ) as 1 | 2 | 3 | 4;
@@ -408,7 +414,7 @@ export function readCaseList(
     ids.add(caseId);
     const missing = [
       ageFrom(get("age")) ? "" : "age band",
-      /[1-6]/.test(get("asa")) ? "" : "ASA",
+      asa ? "" : "ASA",
     ].filter(Boolean);
     const draft: AcgmeCase = {
       caseId,
@@ -418,7 +424,7 @@ export function readCaseList(
       site: clean(get("site")) || defaults.site,
       attending: get("attending").trim() || defaults.attending,
       kind: "procedure",
-      asa,
+      asa: asa ?? 2,
       emergency: /[1-6]\s*E\b/i.test(get("asa")),
       anesthesia: anesthesiaFrom(get("anesthesia")),
       category: category as ProcedureCategory | undefined,
@@ -434,7 +440,7 @@ export function readCaseList(
       ],
     };
     if (!date) return { draft, findings, skip: "no date", line };
-    given[at] = { draft, asa: /[1-6]/.test(get("asa")), attending: get("attending") };
+    given[at] = { draft, asa: !!asa, attending: get("attending") };
     return { draft, findings, line };
   });
   // S-390: cells are compared as written ("31" and "27" are one age band), in memory only. A dropped column is not looked

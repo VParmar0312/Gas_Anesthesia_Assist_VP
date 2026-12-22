@@ -31,9 +31,12 @@ import {
 import { ageBandFromMonths } from "./migrate";
 import { caseSetupIndex } from "../caseSetupIndex";
 import {
+  HX,
   live,
   MAC_TECHNIQUE,
   MAX_AGE_YEARS,
+  withoutEither,
+  withoutPast,
   type ParsedCase,
 } from "./parseCaseText";
 import {
@@ -57,6 +60,10 @@ export type BoardLine = {
   findings: Finding[];
 };
 
+/** S-454: in "asa 3 F 70" and "asa 3 or 4 F 70" the number before the F is the ASA class. */
+const NOT_ASA = String.raw`(?!(?<=\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?(?:[1-6]e?(?:,|[\s,(]*(?:or|vs\.?|versus|to|and|&|~|->|maybe|possibly|likely|prob(?:ably)?)\s*))?)[1-6](?!\d))`;
+const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])`;
+
 /** Age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
 export function boardAge(
   line: string,
@@ -73,7 +80,7 @@ export function boardAge(
     ],
     // "37 f" in a lower-case row; "37 fr" (a catheter size) is not an age. "80 | F" and "33, F" in a column board
     // (D-32g).
-    [new RegExp(pre + String.raw`(?:[|,]\s*)?[MFmf]\b(?![&/])`), (n) => n * 12],
+    [new RegExp(SEXED), (n) => n * 12],
     [
       new RegExp(pre + String.raw`(?:mos?|months?)\b(?:\s*old)?`, "i"),
       (n) => n,
@@ -85,7 +92,8 @@ export function boardAge(
     [new RegExp(pre + String.raw`(?:d|days?)\b\s*old`, "i"), () => 0],
   ];
   for (const [re, toMonths] of forms) {
-    const hit = re.exec(line);
+    // S-454: "2y ago" is when something was done.
+    const hit = new RegExp(`${re.source}(?!\\s+ago\\b)`, re.flags).exec(line);
     if (!hit) continue;
     const months = toMonths(Number(hit[1]));
     if (months > MAX_AGE_YEARS * 12) continue;
@@ -100,9 +108,7 @@ export function sexedAges(
   line: string,
 ): { months: number; text: string; index: number }[] {
   return [
-    ...line.matchAll(
-      /(?<![\w./-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])/g,
-    ),
+    ...line.matchAll(new RegExp(SEXED, "g")),
   ]
     .filter((m) => Number(m[1]) <= MAX_AGE_YEARS)
     .map((m) => ({
@@ -191,7 +197,7 @@ function ownCase(line: string, from: number, age: string): boolean {
 /** Words right before a number that make it something other than this patient's age now: a temperature, an aspirin or ASA
  * figure, an age in the history, a relative's age. */
 const NOT_AGE_BEFORE =
-  /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at|asa|since|until|age|x|foley|sheath|mother|father|mom|dad|sister|brother|wife|husband)\s*:?\s*$/i;
+  /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at|asa(?:\s*[1-6]e?\s+(?:or|vs\.?))?|since|until|age|x|foley|sheath|mother|father|mom|dad|sister|brother|wife|husband)\s*:?\s*$/i;
 /** The same after a bare "8 mo" or "5 y": a time span ("8 mo ago", "3 mo postpartum"), not an age. */
 const NOT_AGE_AFTER =
   /^\s*(?:ago|later|prior|before|after|post\w*|pregnan\w*|gest\w*|hx|history|of|f\/u|follow\w*)\b/i;
@@ -301,19 +307,24 @@ export function mixesPatients(text: string): boolean {
   return ages.size > 1 || classes.size > 1;
 }
 
-const ROOM = /\b(?:OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\b/gi;
+/** S-454: the lower-case "or 4" of "asa 3 or 4" is no room. */
+const ROOM =
+  /\b(?:OR|[Rr][Mm]|[Rr]oom|ROOM|[Ss]uite|SUITE|(?<!\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?[1-6][Ee]?\s+)[Oo]r)\s*#?\s*\d{1,3}[A-Za-z]?\b/g;
 const TIME =
   /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:(?:am|pm|a|p)(?!\p{L}))?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/giu;
 
+/** S-454: "hx preeclampsia c/s" is not a high-risk one. */
+const HIGH_RISK_CESAREAN = new RegExp(
+  String.raw`(?<=\b(?<!\b(?:h\/o|${HX}|hx of|prior|prev(?:ious)?|no) )(?:high[- ]risk|placenta (?:previa|accreta)|preeclampsia).*)\b(?:c[- ]?section|cesarean|csxn|c\/s)\b`,
+  "i",
+);
+
 /** ACGME procedure categories the label suggests; the resident confirms. Order matters: the first match wins. */
 const categoryHints: [RegExp, ProcedureCategory][] = [
-  [
-    /\b(high[- ]risk|placenta (previa|accreta)|preeclampsia).*(c[- ]?section|cesarean|csxn|c\/s)\b/i,
-    "High-risk cesarean section",
-  ],
+  [HIGH_RISK_CESAREAN, "High-risk cesarean section"],
   [/\b(c[- ]?section|cesarean|csxn|c\/s|lstcs)\b/i, "Cesarean section"],
   [/\b(labou?r epidural|vaginal delivery|nsvd|svd)\b/i, "Vaginal delivery"],
-  [/\b(off[- ]pump|opcab)\b/i, "Cardiac without CPB"],
+  [/\b(off[- ]pump(?: cabg)?|opcab)\b/i, "Cardiac without CPB"],
   [
     /\b(cabg|avr|mvr|valve|aortic root|bentall|cpb|bypass graft|lvad|heart transplant)\b/i,
     "Cardiac with CPB",
@@ -335,25 +346,25 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
     "Intracerebral, open vascular",
   ],
   [
-    /\b(craniotomy|crani|tumou?r resection.*brain|evd|burr hole)\b/i,
+    /\b(craniotomy|crani|tumou?r resection(?=.*brain)|evd|burr hole)\b/i,
     "Intracerebral, open nonvascular",
   ],
   [
-    /\b(lobectomy|pneumonectomy|vats|thoracotomy|wedge resection|esophagectomy|mediastin\w*)\b/i,
+    /\b(lobectomy|pneumonectomy|vats|thoracoscop\w*|thoracotomy|wedge resection|esophagectomy|mediastin\w*)\b/i,
     "Intrathoracic, non-cardiac",
   ],
 ];
 
 /** S-379: other operations the words above also name ("thyroid lobectomy", "AV graft thrombectomy", "Ahmed valve"). */
 const OTHER_OPERATION: Partial<Record<ProcedureCategory, RegExp>> = {
-  "Cardiac with CPB": /\b(?:ahmed|baerveldt|glaucoma|urethral|ureteral|venous) valve\b/i,
+  "Cardiac with CPB": /\b(?:ahmed|baerveldt|glaucoma|urethral|ureteral|venous) valve\b/gi,
   "Intracerebral, endovascular":
-    /^(?!.*\b(?:stroke|cerebral|intracranial|mca|dural|avm|aneurysm|neuro|brain)\b).*\b(?:dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi)\b/i,
+    /^(?!.*\b(?:stroke|cerebral|intracranial|m1|m2|mca|ica|acomm?|pcomm?|basilar|galen|sinus|dural|avm|aneurysm|neuro|brain)\b).*\b(?:(?<!\bcoiling\b.*\bon )dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi)\b.*$/i,
   "Intrathoracic, non-cardiac":
-    /\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b/i,
+    /\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b/gi,
 };
 const boardCategory = (text: string) =>
-  categoryHints.find(([re, category]) => re.test(text) && !OTHER_OPERATION[category]?.test(text))?.[1];
+  categoryHints.find(([re, category]) => re.test(text.replace(OTHER_OPERATION[category] ?? "", " ")))?.[1];
 
 /**
  * W-03c: a block named with "catheter" after it ("adductor canal catheter", "ISB catheter") is a continuous block. The
@@ -400,19 +411,15 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [/\b(ga|geta|general(?! surg)|ett|lma)\b/i, "General"],
 ];
 
-/** S-379: a category word is not this case's when the line speaks of the past, of care after a delivery, of a
- * transcatheter valve or of an AAA repair with no approach (parseCaseText.ts leaves those out too). */
-const NOT_THIS_CATEGORY =
-  /\b(?:hx|history|prior|previous(?:ly)?|status post|post|after|following|postpartum|pph|retained|tubal|tavr|tavi|transcatheter|percutaneous|aaa)\b|\b[sh]\/[po]\b/i;
-
 /** S-379: what may stand before the case's own operation: a room, a time, an attending, the patient, an anesthetic, a
- * line, or a word for how or why it is done. Any other word before it is another operation or the patient's past. */
+ * line, or a word for how or why it is done. Any other word before it is another operation or the patient's past.
+ * S-454: a condition or a "no" with its word may stand there too ("hx COPD crani", "no PMH c/s"). */
 const BEFORE_OPERATION =
-  /\[[^\]]*\]|\b(?:(?:or|rm|room|cat(?:egory)?|bed)\s*#?\d+|dr\.?\s+[\w'’-]+|asa\s*(?:class\s*)?\w+|\d+\s*-?\s*(?:yo|y\/o|yrs?|years?(?: old)?|y|mos?|wks?|weeks?|w)?\s*[mf]?|g\d+(?:\s*p\d+)?|male|female|man|woman|[mf]|(?:first|second|1st|2nd) case|case|to follow|tf|add[- ]?on|stat|urgent|emergent|emergency|crash|elective|scheduled|unscheduled|planned|primary|repeat|redo|re-?do|awake|asleep|robotic|robot|minimally invasive|mis|open|lap(?:aroscopic)?|thoracoscopic|vats|transhiatal|ivor lewis|mckeown|cervical|stereotactic|endoscopic|pterional|retrosigmoid|suboccipital|decompressive|frontal|temporal|parietal|occipital|posterior fossa|left|right|bilat(?:eral)?|[lrb]|bronch(?:oscopy)?|ebus|low transverse|classical|twins?|breech|term|preterm|iup|severe|preeclampsia|failed (?:tolac|induction|iol)|failure to progress|ftp|arrest of (?:descent|dilation)|nrfht|acute|chronic|sdh|subdural|tumou?r|ga|geta|gett|general|ett|dlt|lma|mac|sedation|spinal|epidural|cse|rsi|a-?lines?|art(?:erial)? lines?|cvl|central lines?|pac|tee|and|with|for|the|a|w\/)\b/gi;
-/** What makes the word one from the past, or part of another operation's name ("crani pt", "Bentall 2019", "c/s wound"). */
-const NOT_THE_OPERATION =
-  /^\s*[-,(]?\s*(?:x\s*\d|(?:in\s+)?(?:\d{1,2}\/)?(?:19|20)\d\d\b|\d+\s*(?:yrs?|years?|mos?|months?|wks?|weeks?|days?|d)\s+ago\b|(?:last|yesterday|patient|pt|pts|wound|scar|site|incision|infection|plate|flap|hematoma|dehiscence|niche|defect|complication|leak|stricture)\b)/i;
+  /\[[^\]]*\](?:\s*(?:yo?|[mf])\b)?|\b(?:(?:h\/o|hx(?: of)?|history of|pmh|s\/p|status post|old|prior|prev(?:ious)?|no|not|without)[\s:]+(?:(?:emergent|lap|ex|open|total|vp)\s+)*[\w'-]+|[\w-]+\s+(?:19[5-9]\d|20[0-2]\d|'\d\d|\d+\s?\w+\s+ago)|htn|cad|copd|osa|a-?fib|dm2?|esrd|ckd|chf|asthma|gerd|obese|non|maybe|perhaps|possibl[ey]|prob(?:ably)?|likely|was|or|to|vs\.?|versus|failed(?!\s+(?:tolac|induction|iol))|held|cancell?ed|declined|refused|if \w+|(?:\w+ ){0,2}blocks?|isb|acb|[rl]?ij|high[- ]risk|rpt|tiva|sab|local|npo|healthy|\d+g(?: p?ivs?)?|placenta(?: previa| accreta)?|previa|accreta|\d+ (?:p?ivs?|units?|ml|cc|min)|ropi|bupi|x\s?\d|perf|nicu|standby|post op|w\/o|(?:or|rm|room|cat(?:egory)?|bed)\s*#?\d+|dr\.?\s+[\w'’-]+|asa\s*(?:class\s*)?\w+(?:\/[iv]+|\s?e\b)?|\d+\s*-?\s*(?:yo|y\/o|yrs?|years?(?: old)?|y|mos?|wks?|weeks?|w)?\s*[mf]?|g\d+(?:\s*p\d+)?|male|female|man|woman|[mf]|(?:first|second|1st|2nd) case|case|to follow|tf|add[- ]?on|stat|urgent|emergent|emergency|crash|elective|scheduled|unscheduled|planned|primary|repeat|redo|re-?do|awake|asleep|robotic|robot|minimally invasive|mis|open|lap(?:aroscopic)?|thoracoscopic|vats|transhiatal|ivor lewis|mckeown|cervical|stereotactic|endoscopic|pterional|retrosigmoid|suboccipital|decompressive|frontal|temporal|parietal|occipital|posterior fossa|left|right|bilat(?:eral)?|[lrb]|bronch(?:oscopy)?|ebus|low transverse|classical|twins?|breech|term|preterm|iup|severe|preeclampsia|failed (?:tolac|induction|iol)|failure to progress|ftp|arrest of (?:descent|dilation)|nrfht|acute|chronic|sdh|subdural|tumou?r|ga|geta|gett|general|ett|dlt|lma|mac|sedation|spinal|epidural|cse|rsi|a-?lines?|art(?:erial)? lines?|cvl|central lines?|pac|tee|and|with|for|the|a)\b|\bw\/(?!\w)/gi;
+/** "c/s x2" counts the past ones. */
+const NOT_THE_OPERATION = /^\s*[-,(]?\s*x\s*\d/i;
 const ownOperation = (text: string, start: number, end: number) =>
+  !/\b(?:if|or)\s*$/i.test(text.slice(0, start)) &&
   !/[a-z]/i.test(text.slice(0, start).replace(BEFORE_OPERATION, " ")) && !NOT_THE_OPERATION.test(text.slice(end));
 
 /**
@@ -420,16 +427,13 @@ const ownOperation = (text: string, start: number, end: number) =>
  * or after a plus sign. Elsewhere it is a heart's, a muscle relaxant's, a spinal's own level or a time slot.
  */
 const TYPED_BLOCK = [
-  String.raw`\b(?:nerve|regional|single[- ]shot|supraclav|infraclav|interscalene|axillary|adductor|femoral|fem|popliteal|pop|sciatic|saphenous|ankle|wrist|brachial plexus|plexus|preop|pre-op)[- ]blocks?\b`,
-  String.raw`\b(?:ga|geta|gett|general|ett|lma|mac|sedation)\s*(?:\+|&|\/|,|and\b|with\b|w\/)?\s*blocks?\b`,
-  String.raw`\b(?:spinal|epidural|cse)\s*(?:\+|&|\/|and\b)\s*blocks?\b`,
+  String.raw`\b(?:nerve|regional|single[- ]shot|supraclav|infraclav|interscalene|axillary|adductor|femoral|fem|popliteal|pop|sciatic|saphenous|ankle|wrist|brachial plexus|plexus|preop|pre-op|post-?op|post op|pacu|penile|scalp|intercostal|fi|ax|digital)[- ]blocks?\b`,
+  String.raw`\b(?:ga|geta|gett|general|ett|lma|mac|sedation)\s*(?:\+|&|\/|,|and\b|with\b|w\/|plus\b|,?\s*then\b)?\s*blocks?\b`,
+  String.raw`\b(?:spinal|epidural|cse)\s*(?:(?:\+|&|\/|and\b|with\b|w\/|plus\b|,?\s*then\b)\s*blocks?\b|,\s*blocks?\b(?=\s*(?:$|[,;.+&]|asa\b|\d|with\b|w\/|for\b|by\b)))`,
   String.raw`(?<!\/)\+\s*blocks?\b`,
 ].join("|");
-/** Not a block given: a level ("block to T4"), a list ("block room", "block 4"), or one still open or called off. */
-const NOT_A_BLOCK = String.raw`(?!\s*(?:(?:up )?to\b|at\b|level\b|height\b|room\b|time\b|list\b|#?\d+\b(?!\s*-?\s*(?:yo|y\/o|yrs?|y|mos?|[mf])\b)))`;
-const HEDGE_BEFORE = /(?:\+\s*\/\s*-|±|\?|\b(?:maybe|perhaps|vs\.?|versus|declined|declines|refused|refuses|wants|cancel(?:l?ed)?|held))\s*$/i;
-const CALLED_OFF = /^\s*(?:was |is |has been )?(?:\?|cancel\w*|declined|refused|aborted|abandoned|held\b|not\b|fail\w*|hx\b)/i;
-
+/** Not a block given: a level ("block to T4"), a list ("block room", "block 4"). */
+const NOT_A_BLOCK = String.raw`(?!\s*(?:(?:up )?to\b|at\b|level\b|height\b|room\b|time\b|list\b|[tl]\d|#?\d+\b(?!\s*-?\s*(?:yo|y\/o|yrs?|years?|y|mos?|[mf]|ml|cc|min|mg)\b)))`;
 /**
  * S-379: the board's short forms that mean one thing on any line. Its looser words ("valve", "LVAD", "EVD",
  * "embolization", "popliteal", "supraclavicular", "femoral nerve") also name what the patient has or where the surgeon
@@ -451,10 +455,7 @@ const SURE_TECHNIQUES: [RegExp, AnesthesiaType][] = [
   ],
 ];
 const SURE_CATEGORIES: [RegExp, ProcedureCategory][] = [
-  [
-    /\b(?:high[- ]risk|placenta (?:previa|accreta)|preeclampsia).*\b(?:csxn|c\/s)\b/i,
-    "High-risk cesarean section",
-  ],
+  [HIGH_RISK_CESAREAN, "High-risk cesarean section"],
   [/\b(?:csxn|c\/s|lstcs)\b/i, "Cesarean section"],
   [
     /\b(?:bentall|coronary (?:artery )?bypass|aortic root (?:replacement|repair)|(?:tricuspid|heart|cardiac) valve (?:replacement|repair)|lvad (?:placement|implant\w*|insertion))\b/i,
@@ -469,13 +470,16 @@ const SURE_CATEGORIES: [RegExp, ProcedureCategory][] = [
     "Intracerebral, open nonvascular",
   ],
   [
-    /\b(?:esophagectomy|mediastinoscopy|(?:r[uml]l|l[ul]l|upper|middle|lower) lobectomy)\b/i,
+    /\b(?:esophagectomy|mediastinoscopy|(?:r[uml]l|l[ul]l|upper|middle|lower|robotic) lobectomy)\b/i,
     "Intrathoracic, non-cardiac",
   ],
 ];
 /** A block that did not work is not this case's technique. */
 const FAILED_BLOCK =
-  /\bfailed (?:(?!then\b|and\b|so\b|now\b)[\w/-]+ ){0,2}(?:blocks?|isb)\b|\b(?:blocks?|isb)(?: catheter)? (?:has |had |was )?(?:failed|unsuccessful|(?:did not|didn['’]?t|not) work\w*)\b/gi;
+  /\bfailed (?:(?!then\b|and\b|so\b|now\b)[\w/-]+ ){0,2}(?:blocks?|isb)\b|\b(?:blocks?|isb)(?: catheter)?(?: x\s?\d)? (?:has |had |was )?(?:failed|unsuccessful|(?:did not|didn['’]?t|not) work\w*)\b/gi;
+
+/** S-454: `text` without a block that failed or two techniques joined by "or". */
+const statedIn = (text: string) => withoutEither(text).replace(FAILED_BLOCK, (m) => " ".repeat(m.length));
 
 /**
  * S-379: what the board's short forms add to one typed case ("ISB", "csxn", "crani"), so "Start the case" and "Just
@@ -485,17 +489,14 @@ export function addBoardWords(
   p: Pick<ParsedCase, "clean" | "fields" | "evidence" | "missing">,
 ): void {
   const have = p.fields.anesthesia ?? [];
-  const text = p.clean.replace(FAILED_BLOCK, (m) => " ".repeat(m.length));
+  const text = statedIn(p.clean);
   const found: [AnesthesiaType, string][] = [];
   for (const [re, type] of SURE_TECHNIQUES) {
     // A catheter is not also a single shot.
     const kind = type.split(",")[0];
     if ([...have, ...found.map(([t]) => t)].some((t) => t.startsWith(kind))) continue;
     const hit = live(re, text);
-    if (!hit) continue;
-    const end = hit.index + hit[0].length;
-    if (HEDGE_BEFORE.test(text.slice(0, hit.index)) || CALLED_OFF.test(text.slice(end))) continue;
-    found.push([type, hit[0]]);
+    if (hit) found.push([type, hit[0]]);
   }
   if (found.length) {
     // One spinal-epidural is one technique.
@@ -508,10 +509,12 @@ export function addBoardWords(
       .join(", ");
     p.missing = p.missing.filter((m) => m !== "Anesthesia type");
   }
-  if (p.fields.category || NOT_THIS_CATEGORY.test(p.clean)) return;
-  for (const [re, category] of SURE_CATEGORIES) {
-    const hit = live(re, p.clean);
-    if (!hit || !ownOperation(p.clean, hit.index, hit.index + hit[0].length)) continue;
+  if (/high-risk|vaginal/i.test(p.fields.category ?? "") || /\b(?:tavr|tavi|transcatheter)\b/i.test(p.clean)) return;
+  const own = withoutPast([...categoryHints, ...SURE_CATEGORIES], p.clean);
+  // The c/s that is this line's own operation wins over a heart or brain operation named after it.
+  for (const [re, category] of p.fields.category ? SURE_CATEGORIES.slice(0, 2) : SURE_CATEGORIES) {
+    const hit = live(re, own);
+    if (!hit || !ownOperation(own, hit.index, hit.index + hit[0].length)) continue;
     p.fields.category = category;
     p.evidence.category = hit[0];
     return;
@@ -850,16 +853,17 @@ export function parseBoardLine(
     ...old,
     ...later.filter((f) => !old.some((o) => o.text === f.text)),
   ];
-  const label = clean
+  // S-454: the label joins the cells; the techniques are read cell by cell ("No | General").
+  const [label, cells] = [" ", "; "].map((gap) => clean
     .replace(/\[[A-Z>0-9]+\]/g, " ")
     .replace(/\b(dr\.?|with|w\/|for)\s*$/i, " ")
-    .replace(/[|·\t]+/g, " ")
+    .replace(/\s*[|·\t]\s*| {2,}/g, gap)
     .replace(/\(\s*[,;:-]?\s*\)/g, " ")
     .replace(/\s*[,;:-]\s*(?=[,;:-]|$)/g, " ")
     .replace(/^[\s,;:-]+|[\s,;:-]+$/g, "")
     .replace(/\s{2,}/g, " ")
-    .slice(0, 120)
-    .trim();
+    .slice(0, gap === " " ? 120 : undefined)
+    .trim());
   // With a name gone, here or in the capture sheet before this reader, a short form alone is still the case it stood
   // beside ("5 yo Okonkwo, T & A", "62M [NAME] CI"); the letters after a staff name ("[NAME] MD") are none.
   const letters = later.length || line.includes("[NAME]")
@@ -873,15 +877,19 @@ export function parseBoardLine(
       words = words.replace(a.text, " ").replace(/\s{2,}/g, " ");
     return { label: words.trim(), attending, anesthesia: [], findings };
   }
-  const category = boardCategory(label);
+  // S-454: read on the line as written, whose years the label has lost to the times ("bentall 2019, hernia").
+  const own = withoutPast(categoryHints, line);
+  const category = boardCategory(own === line ? label : own);
+  const stated = statedIn(withoutPast(categoryHints, cells));
   const anesthesia = [
     ...new Set(
       anesthesiaHints
         .filter(([re, a]) =>
-          re.test(
+          live(
+            re,
             a === "Peripheral nerve block, single shot"
-              ? label.replace(new RegExp(BLOCK_CATHETER, "gi"), " ")
-              : label,
+              ? stated.replace(new RegExp(BLOCK_CATHETER, "gi"), " ")
+              : stated,
           ),
         )
         .map(([, a]) => a),

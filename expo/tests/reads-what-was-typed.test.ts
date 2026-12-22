@@ -405,3 +405,295 @@ test("S-379: the board reader names no technique or category that belongs to ano
   assert.equal(read("AV graft thrombectomy")?.category, undefined);
   assert.equal(read("stroke thrombectomy")?.category, "Intracerebral, endovascular");
 });
+
+/** S-454: a line and what both buttons must save; a longer line has only "Just log it". */
+const buttons = (text: string) => (text.length < 40 ? [logged(text), started(text)] : [logged(text)]).map(facts);
+const hasBlock = (f: ReturnType<typeof facts>) => f.anesthesia.some((a: string) => /nerve block/.test(a));
+
+test("S-454: an emergency is lost only when the word itself is taken back", () => {
+  for (const [text, asa] of [
+    ["no a-line emergent ex lap 50M GETA asa 4", 4],
+    ["possible perf emergent ex lap 60M asa 4 GETA", 4],
+    ["no PMH emergent appy 23M GA asa 1", 1],
+    ["not NPO stat c/s 25F GETA asa 2", 2],
+    ["emergent AAA? 70M GETA asa 4", 4],
+    ["emergent c/s NICU standby 25F GA", "?"],
+  ] as const)
+    for (const f of buttons(text)) {
+      assert.deepEqual([f.emergency, f.asa, f.anesthesia], [true, asa, ["General"]], text);
+    }
+  for (const text of ["not emergent c/s 30F GA", "no longer emergent ex lap 50M GA", "possible emergent c/s 30F GA", "emergent? ex lap 50M GA", "s/p emergent c/s, D&C 30F GA",
+    "ex lap 50M GETA asa 4 not truly emergent", "lap appy 23M GA not really emergent", "appy 23M GA not urgent or emergent",
+    "appy 23M GA not urgent/emergent", "appy 23M GA not yet emergent", "appy 23M GA not stat or emergent", "c/s 30F spinal without emergency",
+    "c/s 30F spinal, not a true emergency", "D&C 30F GA hx emergent c/s", "prior crash c/s, hernia 45F GA",
+    "ex lap 50M GETA asa 4 not actually emergent", "appy 23M GA not considered emergent", "appy 23M GA not currently emergent",
+    "appy 23M GA not super emergent", "appy 23M GA not an actual emergency", "c/s 30F spinal, not deemed emergent",
+    "c/s 30F spinal emergency drugs ready", "c/s 30F spinal emergency meds available"])
+    for (const f of buttons(text)) assert.equal(f.emergency, false, text);
+});
+
+test("S-454: a past operation is no category, and it does not hide this case's own", () => {
+  const [CPB, CS, IO, TH] = ["Cardiac with CPB", "Cesarean section", "Intracerebral, open nonvascular", "Intrathoracic, non-cardiac"];
+  for (const [text, category] of [
+    ["C/S 34F GA h/o AVR", CS],
+    ["c/s 31F GETA s/p AVR", CS],
+    ["C/S 34F spinal h/o craniotomy", CS],
+    ["stat c/s, 28F, s/p EVAR, LMA", CS],
+    ["c/s GETA s/p VATS 31 yo F", CS],
+    ["C/S 30F spinal hx preE", CS],
+    ["csxn 30F spinal prior c/s x2", CS],
+    ["c/s + tubal 34F spinal", CS],
+    ["burr hole 80M MAC h/o afib", IO],
+    ["crani 60M GETA hx HTN asa 3", IO],
+    ["crani 60M GETA s/p CEA", IO],
+    ["bentall 60M GETA hx HTN", CPB],
+    ["s/p EVAR CABG 70M GETA", CPB],
+    ["80 yr old CABG GETA", CPB],
+    ["THA 70F spinal h/o CABG asa 3", undefined],
+    ["lap chole 45F s/p CABG GA", undefined],
+    ["TKA 70F GA prior craniotomy", undefined],
+    ["hernia 60M GA s/p CABG/AVR", undefined],
+    ["hernia 60M GA h/o TKA/AVR", undefined],
+    ["R IJ MAC hernia 60M s/p bentall", undefined],
+    ["MVR 2019 62 y/o asa 3 possibly 4 c/s", CS],
+    ["s/p emergent lap chole, crani 72M GA", IO],
+    ["crani 1y ago TKA 60F GA", undefined],
+    ["c/s 2y ago, lap chole 34F GA", undefined],
+    ["c/s '19 lap chole 34F GA", undefined],
+    ["esophagectomy 2y ago EGD 60M MAC", undefined],
+    ["RUL lobectomy 2y ago TKA 60F GA", undefined],
+    ["bentall 2y ago hernia 60M GA", undefined],
+    ["crani POD 2 trach 50M GA", undefined],
+    ["c/s POD 3 wound washout 30F GA", undefined],
+    ["c/s pending, I&D abscess 40M GA", undefined],
+    // A condition, a "last case" or a "no PSH" is not a past operation.
+    ["s/p MI CABG/AVR 70M GETA", CPB],
+    ["hx CAD CABG/AVR 70M GETA", CPB],
+    ["h/o AS CABG/AVR 70M GETA asa 4", CPB],
+    ["CABG last case 60M GETA asa 4", CPB],
+    ["CABG pt 62M GETA asa 4", CPB],
+    ["craniotomy hematoma evacuation 70M GETA", IO],
+    ["no PSH CABG 70M GETA", CPB],
+    ["no sig PMH craniotomy 30F GETA", IO],
+    ["neg PMH craniotomy 30F GETA", IO],
+    ["CABG/AVR 2015, TKA 70F spinal", undefined],
+    ["TKA 70F spinal CABG and AVR 3 yrs ago", undefined],
+    ["TKA 60M spinal remote CABG", undefined],
+    ["TKA 60M spinal PSHx CABG", undefined],
+    ["CABG pt, 62M GETA asa 4", CPB],
+    ["CABG pt asa 4 62M GETA", CPB],
+    ["CABG patient, GETA 62M", CPB],
+    ["no known PMH CABG 60M GETA", CPB],
+    ["unremarkable PMH CABG 60M GETA", CPB],
+    ["minimal PMH craniotomy 60M GETA", IO],
+    ["negative PMH craniotomy 60M GETA", IO],
+    ["premed declined CABG 60M GETA", CPB],
+    ["blood declined CABG 60M GETA", CPB],
+    ["1st case cancelled CABG 60M GETA", CPB],
+    ["CABG 2026-12-22 60M GETA", CPB],
+    // A cesarean: high risk, beside a past or valve word, or called off.
+    ["high risk c/s 34F spinal", "High-risk cesarean section"],
+    ["placenta accreta c/s 34F GETA", "High-risk cesarean section"],
+    ["placenta accreta c-section 34F GETA", "High-risk cesarean section"],
+    ["hx preeclampsia c/s 34F spinal", CS],
+    ["rpt c/s 30F spinal", CS],
+    ["SAB c/s 30F asa 2", CS],
+    ["TKA 60M spinal h/o off pump CABG", undefined],
+    ["cath, possible CABG 60M GA", undefined],
+    ["not emergent CABG 60M GETA", CPB],
+    ["robotic lobectomy 60F GETA", TH],
+    ["c/s 34F spinal mechanical AVR", CS],
+    ["C/S 34F spinal had AVR", CS],
+    ["c/s 34F spinal, CABG x1 SCAD 2020", CS],
+    ["CABG 34F, c/s pending", CPB],
+    ["crani 60M abscess, send c/s", IO],
+    ["cancelled c/s 30F epidural", undefined],
+    ["held c/s 30F epidural", undefined],
+    ["epidural vs c/s 30F", undefined],
+    ["was c/s now D&C 30F GA", undefined],
+    ["was planned c/s, now D&C 30F GA", undefined],
+    ["prior stat c/s, hernia 45F GA", undefined],
+  ] as const)
+    for (const f of buttons(text)) assert.equal(f.category, category, text);
+  for (const f of buttons("bentall 2y ago hernia 60M GA")) assert.equal(f.ageBand, "12 to <65 years", "2y ago is no age");
+  const board = (s: string) => parseBoardLine(s, [])?.category;
+  for (const text of ["THA 70F spinal h/o CABG asa 3", "lap chole 45F s/p CABG GA", "TKA 70F GA prior craniotomy", "bentall 2019, hernia 60M GA", "CABG/AVR 2015, TKA 70F spinal", "cancelled c/s 30F epidural"])
+    assert.equal(board(text), undefined, text);
+  assert.equal(board("crani 60M GETA s/p CEA"), IO);
+  for (const text of ["was planned c/s, now D&C 30F GA", "held c/s 30F epidural", "epidural vs c/s 30F"]) assert.equal(board(text), undefined, text);
+  for (const text of ["s/p MI CABG/AVR 70M GETA", "CABG last case 60M GETA asa 4", "CABG pt 62M GETA asa 4", "CABG patient, GETA 62M", "no PSH CABG 70M GETA", "no known PMH CABG 60M GETA",
+    "blood declined CABG 60M GETA", "1st case cancelled CABG 60M GETA", "OR 4\t0730\tCABG\t2026-12-22\t60 M\tGeneral", "CABG 34F, c/s pending"])
+    assert.equal(board(text), CPB, text);
+  for (const text of ["c/s pt G2P1 30F spinal", "neuraxial declined c/s 30F GA", "regional refused c/s 30F GA"]) assert.equal(board(text), CS, text);
+  assert.equal(board("VATS lobectomy, hepatic lobectomy"), TH);
+  for (const text of ["mechanical thrombectomy M1 via femoral", "thrombectomy M1 occlusion arterial line", "coiling Acomm, femoral access", "thrombectomy left ICA, L arm plegia", "coiling pt on dialysis"])
+    assert.equal(board(text), "Intracerebral, endovascular", text);
+  for (const text of ["AVF thrombectomy", "mechanical thrombectomy DVT femoral", "PE thrombectomy"]) assert.equal(board(text), undefined, text);
+});
+
+test("S-454: a nerve block is saved when the line gives one, and not when it is past, called off or one of two", () => {
+  for (const text of [
+    "TKA 70F spinal with block", "TKA 70F spinal w/ block", "TKA 70F spinal, then block", "TKA 70F spinal, block",
+    "TKA 70F GA plus block", "TKA 70F GA post op block", "TKA 70F GA pacu block", "TKA 70F GA block 20 ml ropi",
+    "TKA 70F GA, block 30 min", "circ 2yo GA penile block", "crani 50M GA scalp block",
+    "rib fx 40M intercostal block GA", "hip fx 80F GA FI block", "shoulder scope 60M GA ISB hx COPD",
+    "TKA 70F GA block hx CAD", "csection GA, block hx CEA", "shoulder 60M GA ISB or supraclav block", "shoulder 60M GA + ISB or SCB",
+    "TKA 70F GA adductor or femoral block", "TKA 70F spinal femoral block or ACB", "shoulder 60M GA COPD hx ISB",
+    "shoulder 60M GA ISB not stat", "shoulder 60M GA ISB refused blood", "TKA 70F GA + block ? asa 2",
+  ])
+    for (const f of buttons(text)) {
+      assert.ok(hasBlock(f), text);
+      assert.equal(f.anesthesia.length, 2, text);
+    }
+  for (const text of [
+    "shoulder scope 60M GA w/o ISB", "shoulder scope 60M GA, prior ISB", "shoulder scope 60M GA h/o ISB",
+    "shoulder scope 60M GA ISB x2 failed", "shoulder scope 60M GA ISB if time", "TKA 60F GA declined block",
+    "shoulder 60M GA hx interscalene block", "shoulder 60M GA h/o femoral nerve block",
+    "TKA 70F GA ACB if time", "TKA 70F GA ACB?", "TKA 70F GA adductor canal block if time", "TKA 70F GA adductor canal block?", "hip fx 80F GA fascia iliaca block?",
+    "hip fx 80F GA PENG block if pain", "shoulder 60M GA interscalene block?", "TKA 70F GA ACB on standby", "ex lap 60M GETA consider bilateral TAP block",
+    "ex lap 60M GETA no bilateral TAP block", "TKA 70F GA ISB in pacu if needed", "TKA 70F GA ACB maybe",
+  ]) {
+    for (const f of buttons(text)) assert.deepEqual(f.anesthesia, ["General"], text);
+    assert.deepEqual(parseBoardLine(text, [])?.anesthesia, ["General"], text);
+  }
+  // Two readings: the anesthesia type is left for the resident.
+  for (const text of ["shoulder scope 60M GA or ISB", "shoulder scope 60M ISB or GA", "shoulder scope 60M ISB vs GA", "shoulder scope 60M GA vs ISB", "TKA 70F spinal vs GA"]) {
+    for (const f of buttons(text)) assert.deepEqual(f.anesthesia, [], text);
+    assert.deepEqual(parseBoardLine(text, [])?.anesthesia, [], text);
+  }
+  for (const f of buttons("no spinal GA vs ISB EVAR 66 M")) assert.deepEqual(f.anesthesia, []);
+  for (const f of buttons("TKA 70F refused spinal or epidural GETA")) assert.deepEqual(f.anesthesia, ["General"]);
+});
+
+test("S-454: a 'no', a 'backup' or an 'if' reaches the next technique or line, unless it speaks of a word between", () => {
+  for (const [text, type] of [
+    ["appy 23M no allergies GETA", "General"], ["45F lap chole possible open GA", "General"], ["c/s 30F GA refused neuraxial", "General"],
+    ["TKA 70F GETA refused blood products", "General"], ["60M ex lap GETA glidescope available", "General"],
+    ["45F lap chole GA difficult airway?", "General"], ["70F TKA spinal DNR?", "Spinal"], ["70F TKA no anticoagulation spinal", "Spinal"],
+    ["60M ex lap GETA glidescope backup", "General"], ["60M ex lap cmac backup GETA", "General"], ["c/s 30F spinal backup GA", "Spinal"],
+    ["c/s 30F spinal GA backup", "Spinal"], ["60M CABG perfusion standby GETA", "General"], ["60M lap chole CAD hx GETA asa 3", "General"],
+    ["45F lap chole PONV hx GETA", "General"], ["70F TKA CAD hx spinal asa 3", "Spinal"], ["TKA 70F GA hx spinal", "General"],
+    ["45F lap chole no regional GETA", "General"], ["45F lap chole no indication for spinal GA", "General"],
+    ["shoulder 60M GA declined regional block", "General"], ["TKA 70F spinal if stable", undefined], ["TKA 70F GA?", undefined], ["ISB refused spinal, GA 60M shoulder", "General"],
+    ["TKA 80F spinal not fit for GA", "Spinal"], ["TKA 80F spinal, not stable for GA", "Spinal"], ["TKA 80F spinal not safe for GA", "Spinal"],
+    ["c/s 30F spinal no issues with GA", "Spinal"], ["c/s 30F spinal no family hx issues with GA", "Spinal"], ["c/s 30F GA not suitable for spinal", "General"],
+    ["c/s 30F GA not amenable to spinal", "General"], ["TKA 70F spinal avoid heavy sedation", "Spinal"], ["TKA 70F spinal refuses all sedation", "Spinal"],
+    ["c/s 30F spinal, possible urgent GA", "Spinal"], ["c/s 30F spinal, GA available", "Spinal"], ["c/s 30F spinal, GA contraindicated", "Spinal"],
+    ["TKA 70F spinal, GA contraindicated", "Spinal"], ["TKA 70F spinal low threshold to convert to GA", "Spinal"], ["60M ex lap GETA cmac backup", "General"],
+    ["GA block if time TKA 70F", "General"], ["OR 4 / 0730 / TKA / 70 F / No / General", "General"],
+    ["appy 23M no problems GETA", "General"], ["appy 23M not emergent GETA", "General"], ["45F lap chole GA ETT or spinal", undefined],
+    // A patient or a room that is ready, and a "No" in its own column.
+    ["0730 OR 4 TKA 70F Spinal Ready", "Spinal"], ["0730 OR 4 TKA 70F General Available", "General"], ["c/s 36F, CSE pt ready", "Combined spinal-epidural"],
+    ["OR 4\t0730\tTKA\t70 F\tNo\tGeneral", "General"], ["OR 4 | 0730 | TKA | 70 F | No | General", "General"], ["TKA / 70F / No / General", "General"],
+  ] as const) {
+    for (const f of buttons(text)) assert.deepEqual(f.anesthesia, type ? [type] : [], text);
+    assert.deepEqual(parseBoardLine(text, [])?.anesthesia, type ? [type] : [], text);
+  }
+  assert.deepEqual(parseBoardLine("OR 4  0730  TKA  70 F  No  General", [])?.anesthesia, ["General"]);
+  const lines = (text: string) => buttons(text).map((f) => f.lines);
+  for (const text of ["CABG 60M GETA COPD hx a-line", "ex lap 60M a-line glidescope backup"])
+    for (const l of lines(text)) assert.deepEqual(l, ["Arterial line"], text);
+  for (const text of ["ex lap 60M GETA no invasive a-line", "ex lap 60M GETA a-line in room ready", "ex lap 60M GETA consider CVL a-line",
+    "CEA 72M GETA consider preinduction a-line", "CEA 72M GETA no preinduction a-line", "CEA 72M GETA a-line after induction if needed",
+    "ex lap 60M GETA a-line intraop if unstable", "ex lap 60M GETA possible subclavian CVL", "ex lap 60M GETA no plan for R IJ CVL", "ex lap 60M GETA +/- a-line",
+    "CEA 72M GETA a-line declined", "ex lap 60M GETA possible R IJ CVL", "ex lap 60M GETA a-line in ICU if unstable"])
+    for (const l of lines(text)) assert.deepEqual(l, [], text);
+  for (const f of buttons("ex lap 60M GETA possible intraop TEE")) assert.deepEqual(f.monitoring, []);
+  for (const [text, type] of [["EGD, 81M, MH hx, aline declined CSE", "Combined spinal-epidural"], ["CEA 72M a-line declined GETA", "General"]] as const) {
+    for (const f of buttons(text)) assert.deepEqual([f.lines, f.anesthesia], [[], [type]], text);
+    assert.deepEqual(parseBoardLine(text, [])?.anesthesia, [type], text);
+  }
+  for (const f of buttons("cesarean GA asa 3, COPD hx emergency")) assert.equal(f.emergency, true);
+});
+
+test("S-454: a hedge passes a level, a gauge and a \"with\", and a 'no' does not pass a whole phrase", () => {
+  // [text, technique, lines, block]
+  const G = "General", S = "Spinal", M = "MAC / sedation";
+  const rows: [string, string[], string[], boolean][] = [
+    // A number between them is no stop; only an age is.
+    ["whipple 62M GETA possible T7-8 epidural", [G], [], false], ["whipple 62M GETA no T7-8 epidural", [G], [], false],
+    ["ex lap 60M GETA no 20g a-line", [G], [], false], ["ex lap 60M GETA consider 7Fr RIJ CVL", [G], [], false],
+    ["ex lap 60M GETA possible 9Fr cordis", [G], [], false], ["TKA 62M GETA possible 15 cc ISB", [G], [], false],
+    // What comes with a hedged technique is as unsure as it is.
+    ["EGD 72M MAC, possible GA with a-line", [M], [], false], ["EGD 72M MAC, possible GETA w/ a-line", [M], [], false],
+    ["EGD 72M MAC, consider GETA plus a-line", [M], [], false], ["EGD 72M MAC, consider GETA then a-line", [M], [], false],
+    ["TAVR 85M MAC, possible conversion to GA with CVL", [M], [], false], ["TKA 70F spinal, consider GA with ACB", [S], [], false],
+    // A short form and the word "block".
+    ["TKA 70F GETA ACB block if time", [G], [], false], ["TKA 70F GETA ACB block?", [G], [], false],
+    ["shoulder 60M GETA ISB block if time", [G], [], false], ["shoulder 60M GETA ISB block prn", [G], [], false],
+    ["TKA 70F GETA ACB block", [G], [], true], ["shoulder 60M GETA ISB block", [G], [], true],
+    // The spinal's own block.
+    ["c/s 30F spinal, block patchy", [S], [], false], ["c/s 30F epidural, block one sided", ["Epidural"], [], false],
+    ["TURP 70M spinal, block wearing off", [S], [], false], ["TKA 70F spinal, block asa 3", [S], [], true],
+    ["knee scope 30M nerve block available", [], [], false], ["labor 28F epidural available", [], [], false],
+    ["hip fx 80F GA poss FI block", [G], [], false], ["TKA 70F GA poss postop block", [G], [], false],
+    // A plain technique after a "no", a "can't", a backup or a setup of something else.
+    ["mastectomy 50F no BP left arm GETA", [G], [], false], ["lap chole 45F no chest pain or SOB GETA", [G], [], false],
+    ["lap chole 45F no known cardiac disease GETA", [G], [], false], ["hernia 60M can't lie flat GETA", [G], [], false],
+    ["hernia 60M cannot lie flat GETA", [G], [], false], ["MRI 6M can't hold still GA", [G], [], false],
+    ["hernia 50M didn't take metoprolol GETA", [G], [], false], ["appy 23M GETA VL backup", [G], [], false],
+    ["appy 23M GETA fiberoptic backup", [G], [], false], ["spine fusion 60M GETA prone setup", [G], [], false],
+    ["CABG 65M GETA a-line cell saver setup", [G], ["Arterial line"], false],
+    ["TURP 70M not a good candidate for GA, MAC", [M], [], false],
+    ["TKA 63F no drips GETA", [G], [], false], ["T&A 41F no stairs GETA", [G], [], false], ["hernia 50M no latex spinal", [S], [], false],
+    // What the patient wants is the plan.
+    ["TKA 70F pt wants spinal", [S], [], false], ["labor 28F wants epidural", ["Epidural"], [], false],
+  ];
+  for (const [text, type, lines, block] of rows)
+    for (const f of buttons(text)) {
+      const nerve = (x: string) => /nerve block/i.test(x);
+      assert.deepEqual(f.anesthesia.filter((x) => !nerve(x)), type, text);
+      assert.deepEqual(f.lines, lines, text);
+      assert.equal(f.anesthesia.some(nerve), block, text);
+    }
+  for (const text of ["TKA 63F no drips GETA", "T&A 41F no stairs GETA"]) assert.deepEqual(parseBoardLine(text, [])?.anesthesia, ["General"], text);
+});
+
+test("S-454: a hedged or past ASA class is asked, and its number is never the age", () => {
+  for (const text of [
+    "TKA 70F spinal maybe asa 3", "TKA 70F spinal possible asa 3", "TKA 70F spinal prob asa 3", "TKA 70F spinal likely asa 3",
+    "TKA 70F spinal ?asa 3", "TKA 70F spinal prior asa 3", "TKA 70F spinal was asa 3", "TKA 70F spinal asa 3,4",
+    "TKA 70F spinal asa 3 and 4", "TKA 70F spinal asa 3 & 4", "TKA 70F spinal asa 3 ~4", "TKA 70F spinal asa 3 possibly 4",
+    "TKA 70F spinal asa 2, maybe 3", "TKA 70F spinal asa 2->3", "Whipple asa 2 (3?) 28F", "asa 3-4 F 70 TKA",
+    "AKA asa 3-4 M 70yo GA", "TKA 70F spinal asa 3 or 4 F", "TKA 70F spinal asa 3 +/- 4", "TKA 70F asa 2-3 18g PIV spinal",
+    "lap chole 45F GA asa 2 or maybe 3", "lap chole 45F GA asa 2, possibly 3 GETA",
+  ])
+    for (const f of buttons(text)) assert.equal(f.asa, "?", text);
+  for (const [text, asa] of [["TKA 70F asa 3, 2 PIVs", 3], ["EGD 60M MAC asa 3 and 2 18g PIVs", 3], ["TKA 70F asa 3 and 2 grams TXA spinal", 3], ["T&A asa 2, 5 F", 2], ["AAA? asa 4 70M GETA", 4]] as const)
+    for (const f of buttons(text)) assert.equal(f.asa, asa, text);
+  for (const [text, asa] of [["TKA asa 3 F 70 spinal", 3], ["AKA asa 4 M 82 GA", 4], ["asa 3 or 4 F 70 TKA", "?"]] as const) {
+    for (const f of buttons(text)) assert.deepEqual([f.ageBand, f.asa], ["?", asa], text);
+    assert.equal(parseBoardLine(text, [])?.ageBand, undefined, text);
+  }
+  for (const text of ["TKA 70F asa3 or 4", "TKA 70F asa 3 or 4", "TKA 70F prob asa 3"])
+    assert.equal(boardAsa(parseBoardLine(text, [])!.label), undefined, text);
+  assert.equal(boardAsa(parseBoardLine("TKA 70F asa 3", [])!.label)?.patch.asa, 3);
+});
+
+test("S-454: 'R IJ MAC' is sedation for a line case and an introducer beside a general anesthetic", () => {
+  for (const text of ["permacath 60F R IJ MAC", "port 60F right IJ MAC", "tunneled line 60F LIJ MAC asa 3", "vascath 60F RIJ MAC"]) {
+    for (const f of buttons(text)) assert.deepEqual([f.anesthesia, f.lines], [["MAC / sedation"], []], text);
+    assert.deepEqual(parseBoardLine(text, [])?.anesthesia, ["MAC / sedation"], text);
+  }
+  // A big case with no technique written: the introducer, and the type is asked.
+  for (const text of ["esophagectomy 65M asa 3 RIJ MAC", "Whipple 65M asa 3 R IJ MAC", "liver transplant 55M asa 4 RIJ MAC"])
+    for (const f of buttons(text)) assert.deepEqual([f.anesthesia, f.lines], [[], ["Central venous catheter"]], text);
+  for (const text of ["R IJ MAC 60M CABG GETA", "CABG 60M GETA R IJ MAC"])
+    for (const f of buttons(text)) assert.deepEqual([f.anesthesia, f.lines], [["General"], ["Central venous catheter"]], text);
+});
+
+test("S-454: an imported ASA cell that leaves the class open is not given, and the note says so", () => {
+  const row = (cell: string) => {
+    const { draft } = readCaseList(`Date,Age,ASA,Procedure,Anesthesia\n12/20/2026,45,"${cell}",TKA,Spinal`, [], ctx).rows[0];
+    assert.equal(draft.kind, "procedure");
+    return draft as Extract<typeof draft, { kind: "procedure" }>;
+  };
+  for (const cell of ["3-4", "2 or 3", "3?", "2/3", "3 vs 4", "1-2", "maybe 3", ""]) {
+    assert.match(row(cell).reconcile!.join(), /confirm ASA and the rest/, cell);
+    assert.equal(row(cell).asa, 2, `${cell}: the form's placeholder, as for an empty cell`);
+  }
+  for (const [cell, asa, emergency] of [["3", 3, false], ["ASA 3", 3, false], ["4E", 4, true], ["P3", 3, false], ["3.0", 3, false], ["3 - severe systemic disease", 3, false]] as const) {
+    assert.deepEqual([row(cell).asa, row(cell).emergency], [asa, emergency], cell);
+    assert.match(row(cell).reconcile!.join(), /check the rest of the form/, cell);
+  }
+});
