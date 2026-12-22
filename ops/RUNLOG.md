@@ -14,8 +14,9 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   S-264 to S-267, S-269.
 - Built, not applied: s4-t1 (S-207), s5-g (S-263, S-268, S-270, S-299 to S-312) and s5-h (S-272 to S-280, S-313 to
   S-320); each has review findings open (BATON).
-- Not run: U5.5 cold start and time-to-log on the Release build, perf-check on a quiet Mac, the native matrix.
-- Tests 2,397 -> 2,487. Gate scratch/ultracode/s5/gate/close.
+- 369b62dc S-339. perf-check on a quiet Mac: Log faster, Plan slower (S-342). Not run: U5.5 cold start and time-to-log on
+  the Release build, the native matrix.
+- Tests 2,397 -> 2,488. Gate scratch/ultracode/s5/gate/final; closing browser checks 31 of 31.
 
 ### UltraCode session 4 • 21 to 22 Dec 2026 UTC • Claude Opus on the Mac (two sittings)
 - First sitting (D-115, D-116): U4.1 to U4.8 (S-085 to S-092), the mock ACGME guards, side rows and the first stranger

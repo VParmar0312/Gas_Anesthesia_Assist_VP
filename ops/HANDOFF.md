@@ -543,9 +543,10 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 5, first sitting)
 
-**Now** (S-339 on top of d352c25f; gate at d352c25f, `scratch/ultracode/s5/gate/close/summary.txt`): tests 2,488 of 2,488 (2,487 at the gate); 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
+**Now** (369b62dc, gate `scratch/ultracode/s5/gate/final/summary.txt`; 31 of 31 closing browser checks, `scratch/ultracode/s5/end`): tests 2,488 of 2,488; 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
 `node scripts/surface-budget.js <dist> --ax5` exits 0 (12 screens at two sizes, 0 dose units broken) and
-`node scripts/review-pack.js <dist> --reach` exits 0 (74 primaries).
+`node scripts/review-pack.js <dist> --out <dir> --reach` exits 0 (74 primaries). perf-check on a quiet Mac: Today 548 ms, Log
+0/300/1000 609/742/746, Plan 994 (S-342).
 
 **Session 4 end, in one place** (gate `scratch/ultracode/s4/gate/close/summary.txt`, 13 of 13 exit 0): tests 2,397 of 2,397;
 e2e 21 of 21; web and iOS exports OK; journeys 19 OK; flow-audit 43 of 43 budgeted; surface budget 0 enforced failures (6
