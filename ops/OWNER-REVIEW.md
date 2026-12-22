@@ -51,6 +51,11 @@ each protocol's own page are unaffected. (2) A protocol's title splits inside a 
 Choices: (a) let a title shrink to fit its longest word, as an exception to GAS2-U16-1; (b) leave the split. If nothing
 is decided: (c) for the list and (b) for the title.
 
+**GAS2-S4-5: the Tools screen's first-screen budget (U4.7, S-091).** The program set /or/tools to 10 or fewer controls
+on a 375x667 first screen; once the subtitle and eyebrow went, a third tool row fits, which makes 11. The lead restated
+the bound to 11 (the program file records it). Choices: (a) keep 11; (b) back to 10, by taller rows or one fewer tool
+row above the fold. If nothing is decided: (a).
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),
