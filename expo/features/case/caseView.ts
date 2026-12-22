@@ -18,9 +18,11 @@ export function caseView(
     stage,
     depth = "full",
     profile,
-  }: { stage: Stage; depth?: Depth; profile: { acgme: boolean } },
+    sent = false,
+  }: { stage: Stage; depth?: Depth; profile: { acgme: boolean }; sent?: boolean },
 ) {
   const questions = owed(c);
+  const finish = !!c.loggedAt && !c.filedAt && !sent && questions.length > 0;
   const d = c.draft;
   const { asa, ageBand } = knownFacts(d, c.asks);
   const header = [
@@ -65,8 +67,14 @@ export function caseView(
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",
     /**
      * U2.7: one footer action at every stage. A logged case opens the case log instead, so it is never logged twice.
+     * S-381: one that still owes answers, and is not on ACGME, opens its log sheet to answer them (`finish`).
      */
-    action: c.loggedAt ? "Open the case log" : "Case done · log it",
+    action: finish
+      ? `Finish the log (${questions.length} to answer)`
+      : c.loggedAt
+        ? "Open the case log"
+        : "Case done · log it",
+    finish,
   };
 }
 export type CaseView = ReturnType<typeof caseView>;

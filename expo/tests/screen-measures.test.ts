@@ -95,7 +95,9 @@ test("s5-a: a primary out of reach fails unless its screen says why in one line;
 });
 
 test("s5-a (B-11): Log a case and the detailed form's Save sit in the pinned footer", () => {
-  assert.match(flat("app", "(tabs)", "log", "index.tsx"), /<ScreenFooter> <Button title="Log a case" hint="[^"]+" onPress=[^<]*\/> <\/ScreenFooter>/);
+  // S-393: LogFooter pins the last action's message, with its Undo, above the button.
+  assert.match(flat("app", "(tabs)", "log", "index.tsx"), /<LogFooter> <Button title="Log a case" hint="[^"]+" onPress=[^<]*\/> <\/LogFooter>/);
+  assert.match(flat("features", "log", "QuickLog.tsx"), /<ScreenFooter> \{pinned\} \{children\} <\/ScreenFooter>/);
   assert.match(flat("app", "(tabs)", "log", "new-case.tsx"), /<ScreenFooter> <AsyncButton title="Save case" onError=/);
 });
 

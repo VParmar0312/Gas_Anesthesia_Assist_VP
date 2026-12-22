@@ -19,7 +19,8 @@ import {
 import { CaseCard, SwipeRow } from "../../../components/flow";
 import PlanArt from "../../../components/ui/PlanArt";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
-import { useStore, workspaceStore } from "../../../services/data";
+import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../../../services/data";
+import { keepOwed } from "../../../services/logTrash";
 import { Private } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
@@ -110,6 +111,7 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
             done={c.done}
             total={c.total}
             stage={c.stage}
+            standing={c.standing}
             next={c.next}
             wrap
             grouped
@@ -188,6 +190,9 @@ function Preparations() {
     setFailure("");
     // U2.7: nothing is written until the Undo window ends, so Undo restores the case exactly as it was.
     caseDeletes.start(c.id, async () => {
+      // S-376: its entry in Trash, if it has one, keeps what the case still owes.
+      const page = workspaceStore.snapshot().data.find((x) => x.id === c.id);
+      if (page) await keepOwed(page, acgmeCaseStore, trashStore);
       await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
       // S-113: typed notes a refused save left in memory go with the case.
       unsavedNotes.delete(c.id);

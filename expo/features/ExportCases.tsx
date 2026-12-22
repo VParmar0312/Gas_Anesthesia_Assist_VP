@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
 import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
+import { useGivenLog } from "./log/useGivenLog";
 import { exportText } from "../services/export";
 import {
   acgmeCasesCsv,
@@ -19,7 +20,9 @@ import { localDate } from "./QuickLog";
 import { withoutSamples } from "../content/sample";
 
 export default function ExportCases() {
-  const { data: cases, loaded } = useStore(acgmeCaseStore);
+  const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
+  const { exported, pagesLoaded } = useGivenLog();
+  const loaded = logLoaded && pagesLoaded;
   const [includePrivate, setIncludePrivate] = useState(false);
   const [message, setMessage] = useState("");
   const stamp = localDate();
@@ -46,7 +49,7 @@ export default function ExportCases() {
           if (!loaded) throw Error("Cases are still loading.");
           await exportText(
             `gas-cases-${stamp}.csv`,
-            acgmeCasesCsv(cases, includePrivate),
+            acgmeCasesCsv(exported, includePrivate),
             "text/csv",
           );
           await remember();
@@ -59,7 +62,7 @@ export default function ExportCases() {
           if (!loaded) throw Error("Cases are still loading.");
           await exportText(
             `gas-cases-${stamp}.json`,
-            acgmeCasesJson(cases, new Date()),
+            acgmeCasesJson(cases, new Date(), exported),
           );
           await remember();
           setMessage(
@@ -76,7 +79,7 @@ export default function ExportCases() {
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
           const html = credentialingHtml(
-            cases,
+            exported,
             deriveRequirements([], cases),
             new Date(),
           );

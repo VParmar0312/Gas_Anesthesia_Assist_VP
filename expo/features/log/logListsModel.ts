@@ -11,7 +11,7 @@ import { fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
 import { toFinish } from "../../content/todayCases";
-import type { GasCase } from "../../content/caseWorkspace";
+import { knownFacts, openRequiredAsks, type GasCase } from "../../content/caseWorkspace";
 import { dayTitle, dayTitleIn } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
 import { unbreakable } from "../../utils/highlight";
@@ -41,10 +41,9 @@ export function cardTitle(c: AcgmeCase): string {
 /** Up to three facts the title does not already say, then the case ID (the ID is always the last fact). */
 export function cardFacts(c: AcgmeCase): string[] {
   const title = cardTitle(c);
-  const core =
-    c.kind === "pain"
-      ? [c.ageBand]
-      : [c.anesthesia.join(" + "), c.ageBand, `ASA ${c.asa}${c.emergency ? "E" : ""}`];
+  // S-377: an ASA class or age band the case still owes is not printed (givenCases leaves it empty).
+  const { asa, ageBand } = knownFacts(c);
+  const core = c.kind === "pain" ? [ageBand] : [c.anesthesia.join(" + "), ageBand, asa];
   return [...core.filter((f) => f && f !== title).slice(0, 3), c.caseId];
 }
 
@@ -64,6 +63,15 @@ function card(c: AcgmeCase, stage: CaseStage, next?: string, today?: string): Ca
 /** The page of a logged case, for one that has a page: it is corrected there, so page and log never differ. */
 export const pageOf = (c: AcgmeCase, work: readonly GasCase[]): GasCase | undefined =>
   work.find((w) => w.draft.caseId === c.caseId);
+
+/**
+ * S-376: the page a logged case is finished on: a case with notes to check is settled on the confirm sheet, unless its
+ * page is what still asks for the ASA class or age band.
+ */
+export function finishPage(c: AcgmeCase, work: readonly GasCase[]): GasCase | undefined {
+  const page = pageOf(c, work);
+  return page && (!c.reconcile?.length || openRequiredAsks(page).length) ? page : undefined;
+}
 
 /**
  * To finish: the logged cases Today and Weekly review count (S-303: content/todayCases.ts toFinish is the one rule), in

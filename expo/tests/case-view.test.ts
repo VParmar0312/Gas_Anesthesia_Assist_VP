@@ -9,6 +9,7 @@ import {
   addRoomChecklist,
   deriveStatus,
   isGasCases,
+  owed,
   startFromText,
   toggleCaseItem,
 } from "../content/caseWorkspace";
@@ -120,7 +121,16 @@ test("U2.7: the footer says Case done · log it at every stage, and a logged cas
     assert.equal(caseView(c, { stage, profile }).action, "Case done · log it", stage);
   const logged = { ...c, loggedAt: now.toISOString() };
   for (const stage of ["prep", "room", "log"] as const)
-    assert.equal(caseView(logged, { stage, profile }).action, "Open the case log", stage);
+    assert.equal(caseView(logged, { stage, profile, sent: true }).action, "Open the case log", stage);
+  // S-381: while it still owes answers and is not on ACGME, the footer finishes the log; answered, it opens the case log.
+  const complete = { ...logged, asks: [], draft: { ...logged.draft, asa: 3, attending: "Dr Test", anesthesia: ["General"] } } as typeof c;
+  assert.deepEqual(owed(complete), []);
+  for (const stage of ["prep", "room", "log"] as const) {
+    const n = owed(logged).length;
+    assert.ok(n > 0);
+    assert.equal(caseView(logged, { stage, profile }).action, `Finish the log (${n} to answer)`, stage);
+    assert.equal(caseView(complete, { stage, profile }).action, "Open the case log", stage);
+  }
 });
 
 test("U2.7: friendly dates read the day as written, in fixed English words, and leave other text alone", () => {

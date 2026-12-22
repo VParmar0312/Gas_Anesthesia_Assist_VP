@@ -5,7 +5,7 @@
  */
 import { checklistProgress } from "./caseSections";
 import { addDays } from "./serviceDay";
-import { AcgmeCase, caseProblems } from "./acgme/caseModel";
+import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
 import type { FilingState } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
@@ -77,7 +77,8 @@ export function toFinish(
   const linked = new Set(unfinished.map((c) => c.draft.caseId));
   const fromLog: ToFinish[] = withoutSamples(log)
     .filter((c) => actionable(c.caseId))
-    .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).length > 0)
+    .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).some((n) => !n.startsWith(FINISH)))
+    .map(asGiven)
     .filter((c) => (c.reconcile ?? []).length > 0 || caseProblems(c).length > 0)
     .map((c) => ({
       kind: "log",

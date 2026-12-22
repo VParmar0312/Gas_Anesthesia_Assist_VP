@@ -3,18 +3,15 @@
  * of features/QuickLog.tsx, which re-exports it.
  */
 import { AcgmeCase, minimumsCountedBy } from "../../content/acgme/caseModel";
+import { knownFacts } from "../../content/caseWorkspace";
 import { rules } from "../../content/acgme/rules";
 import { localDate } from "../../content/serviceDay";
 export { localDate };
 
+/** S-377: an ASA class or age band the case still owes is left out (content/caseWorkspace.ts givenCases). */
 export function summary(c: AcgmeCase): string {
-  if (c.kind === "pain") return `${c.pain} · ${c.ageBand}`;
-  return [
-    c.category,
-    c.anesthesia.join(" + "),
-    c.ageBand,
-    `ASA ${c.asa}${c.emergency ? "E" : ""}`,
-  ]
+  const { asa, ageBand } = knownFacts(c);
+  return (c.kind === "pain" ? [c.pain, ageBand] : [c.category, c.anesthesia.join(" + "), ageBand, asa])
     .filter(Boolean)
     .join(" · ");
 }

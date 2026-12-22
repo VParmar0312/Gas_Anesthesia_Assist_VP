@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import {
   Screen,
   ScreenFooter,
@@ -19,7 +19,9 @@ import {
 } from "../../../components/ui";
 import { View, useWindowDimensions } from "react-native";
 import { metrics } from "../../../constants/theme";
-import { caseStore, preferencesStore, useStore } from "../../../services/data";
+import { acgmeCaseStore, caseStore, preferencesStore, useStore } from "../../../services/data";
+import { fromCaseRecord, unmigrated } from "../../../content/acgme/migrate";
+import { logView } from "../../../content/onboarding";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
 import { numberInput } from "../../../utils/calculations";
 import { deidentify, describeFindings } from "../../../utils/deidentify";
@@ -189,10 +191,44 @@ function Form({ existing }: { existing?: CaseRecord }) {
         ? "Yes"
         : "No",
   );
+  // S-391: the form writes to the older log, so a new case is offered into the log it can be filed from once saved.
+  const { acgme } = logView(prefs.role);
+  const [saved, setSaved] = useState<CaseRecord | null>(null);
+  const navigation = useNavigation();
+  const toLog = () => router.replace("/(tabs)/log");
+  if (saved)
+    return (
+      // Its own key: a new page, read from its top, not the form scrolled to its end.
+      <Screen key="saved" title="Saved to your older log" back>
+        <Txt>
+          {acgme
+            ? "It cannot be filed on ACGME from there. Bring it into your log to finish and file it."
+            : "Bring it into your log to see it with your other cases."}
+        </Txt>
+        <ScreenFooter>
+          <AsyncButton
+            title="Bring it into your log"
+            action={async () => {
+              // Checked inside the update, so a second tap cannot add the same record twice.
+              await acgmeCaseStore.update((v) => [...v, ...unmigrated([saved], v).map((r) => fromCaseRecord(r))]);
+              toLog();
+            }}
+          />
+          <Button title="Not now" subtle onPress={toLog} />
+        </ScreenFooter>
+      </Screen>
+    );
   const toggle = (v: string, list: string[], set: (v: string[]) => void) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
     <Screen title={existing ? "Edit case" : "Log a case"} back>
+      {existing ? null : (
+        <Txt>
+          {acgme
+            ? "This form saves to your older log. After you save, bring the case into your log to file it on ACGME."
+            : "This form saves to your older log. After you save, you can bring the case into your log."}
+        </Txt>
+      )}
       <Notice caution>
         Do not enter patient names, MRNs, dates of birth or identifying clinical
         narratives. Month-level dates reduce detail but do not guarantee
@@ -355,7 +391,10 @@ function Form({ existing }: { existing?: CaseRecord }) {
                 ? current.map((c) => (c.id === record.id ? record : c))
                 : [record, ...current],
             );
-            router.replace("/(tabs)/log");
+            if (existing) return toLog();
+            // The form was scrolled to its end, so the bar holds its title; the page that follows has its own.
+            navigation.setOptions({ headerTitle: "" });
+            setSaved(record);
           }}
         />
       </ScreenFooter>

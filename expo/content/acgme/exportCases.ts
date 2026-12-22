@@ -4,7 +4,9 @@
  * complications) go into the CSV only when the resident asks, are always in the JSON backup, and never in the summary.
  */
 import { independence } from "./independence";
-import { AcgmeCase } from "./caseModel";
+import { AcgmeCase, caseProblems, UNSURE } from "./caseModel";
+import { asUnfinished } from "./quickLog";
+import { knownFacts } from "../caseWorkspace";
 import { countsTowardLabels } from "./explainLabels";
 import { rules } from "./rules";
 import { withoutSamples } from "../sample";
@@ -15,6 +17,13 @@ export function csvCell(value: unknown): string {
   const str = value === undefined || value === null ? "" : String(value);
   return `"${/^[=+@\-\t\r]/.test(str) ? "'" : ""}${str.replace(/"/g, '""')}"`;
 }
+
+/**
+ * S-377: what a case has to confirm, in the CSV and the backup. One that still owes its ASA class or age band (left
+ * empty by givenCases) says so, so neither reads as given in a spreadsheet or after a restore.
+ */
+const toConfirm = (c: AcgmeCase): string[] | undefined =>
+  caseProblems(c).some((p) => p === "ASA class" || p === "Patient age band") ? asUnfinished(c).reconcile : c.reconcile;
 
 /** The CSV's header; the import knows Gas's own export by it (caseImport.ts, S-299). */
 export const csvColumns = (includePrivate: boolean): string[] => [
@@ -65,7 +74,7 @@ export function acgmeCasesCsv(
         p?.difficultAirway ?? "",
         c.kind === "pain" ? c.pain : "",
         countsTowardLabels(c).join("; "),
-        (c.reconcile ?? []).join("; "),
+        (toConfirm(c) ?? []).join("; "),
         ...(includePrivate
           ? [
               c.procedure ?? "",
@@ -79,13 +88,15 @@ export function acgmeCasesCsv(
   return [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
 }
 
-export function acgmeCasesJson(cases: AcgmeCase[], now: Date): string {
+/** `given` (useGivenLog's `exported`, in the same order) says what each case still owes; the backup keeps every stored value. */
+export function acgmeCasesJson(cases: AcgmeCase[], now: Date, given = cases): string {
+  const notes = new Map(given.map((c) => [c.caseId, toConfirm(c)]));
   return JSON.stringify(
     {
       format: "gas-acgme-cases",
       version: 1,
       exportedAt: now.toISOString(),
-      cases: withoutSamples(cases),
+      cases: withoutSamples(cases).map((c) => ({ ...c, reconcile: notes.get(c.caseId) })),
     },
     null,
     2,
@@ -101,7 +112,8 @@ const esc = (s: unknown) =>
       ]!,
   );
 
-/** A printable summary for credentialing: counts against each minimum, then every case. No private fields. */
+/** A printable summary for credentialing: counts against each minimum, then every case. No private fields. A case whose
+ * ASA class or age band may never have been answered (caseWorkspace.ts unsureCases) says so. */
 export function credentialingHtml(
   cases: AcgmeCase[],
   requirements: {
@@ -128,11 +140,12 @@ export function credentialingHtml(
           : [
               c.category,
               c.anesthesia.join(" + "),
-              `ASA ${c.asa}${c.emergency ? "E" : ""}`,
+              knownFacts(c).asa,
             ]
               .filter(Boolean)
               .join(" · ");
-      return `<tr><td>${esc(c.date)}</td><td>${esc(c.caseId)}</td><td>${esc(c.ageBand)}</td><td>${esc(what)}</td><td>${esc(c.site)}</td><td>${esc(c.attending)}</td></tr>`;
+      const unsure = c.reconcile?.find((n) => n.startsWith(UNSURE));
+      return `<tr><td>${esc(c.date)}</td><td>${esc(c.caseId)}</td><td>${esc(c.ageBand)}</td><td>${esc(unsure ? `${what}. ${unsure}` : what)}</td><td>${esc(c.site)}</td><td>${esc(c.attending)}</td></tr>`;
     })
     .join("");
   return `<!doctype html><html><head><meta charset="utf-8"><title>Case experience summary</title>

@@ -34,6 +34,7 @@ import { paceRows, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
+import { useGivenLog } from "../../../features/log/useGivenLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
@@ -387,16 +388,18 @@ function TodayMore() {
 function RepeatLast() {
   const router = useRouter();
   const { data: log } = useStore(acgmeCaseStore);
+  // S-376: Repeat last copies, and names, only the answers the last case was given; the open questions are on its page.
+  const { given } = useGivenLog();
   // S-174 (D-13, ADR-001): Undo is offered only while the held copy is still in the log and unsent, as on the Log tab's
   // receipt; a copy filed in the meantime, or a filing store still loading or unreadable, offers none.
   const filing = useStore(filingStore);
   const countLine = useCountLine();
-  const last = mostRecent(log);
+  const last = mostRecent(given);
   const [held, setHeld] = React.useState<{ id: string; text: string }>();
   const heldCase = held ? log.find((c) => c.caseId === held.id) : undefined;
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
-    const copy = quickRepeat(log, localDate());
+    const copy = quickRepeat(given, localDate());
     if (!copy) {
       router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
       return;

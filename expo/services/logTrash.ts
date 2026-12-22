@@ -1,6 +1,7 @@
 import type { Store } from "./store";
-import type { AcgmeCase } from "../content/acgme/caseModel";
-import { deriveStatus, type GasCase } from "../content/caseWorkspace";
+import { withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
+import { asUnfinished } from "../content/acgme/quickLog";
+import { deriveStatus, openRequiredAsks, type GasCase } from "../content/caseWorkspace";
 import {
   DELETED_FROM_LOG,
   RESTORED_TO_LOG,
@@ -113,12 +114,28 @@ const rowToo = (page: GasCase, rows: readonly AcgmeCase[], sent: Sent) =>
     : rows.find((r) => r.caseId === page.draft.caseId);
 
 /**
+ * S-376: a page about to be deleted takes its open ASA class or age band question with it, so its row, in the log or in
+ * Trash, first takes the note that says it is owed; else it would stay or come back with Gas's placeholders as answers.
+ */
+export async function keepOwed(page: GasCase, log: Log, trash: Trash): Promise<void> {
+  await log.load();
+  await trash.load();
+  const open = openRequiredAsks(page);
+  if (!open.length) return;
+  const mine = (c: AcgmeCase) => c.caseId === page.draft.caseId;
+  const owing = (c: AcgmeCase) => (mine(c) ? asUnfinished(withoutAnswers(c, open)) : c);
+  if (log.snapshot().data.some(mine)) await log.update((rows) => rows.map(owing));
+  if (trash.snapshot().data.some((t) => mine(t.case)))
+    await trash.update((rows) => rows.map((t) => ({ ...t, case: owing(t.case) })));
+}
+
+/**
  * S-263: "Delete this case" on the case page takes its log entry to the Trash first, in the same commit of the Undo
  * window; the page is deleted after it. A submitted or filed case keeps its log entry (D-13, ADR-001); the page says so
  * (deleteCaseLine). If the page's own delete then fails, the case stays and Restore puts its entry back.
  */
 export async function trashLogEntry(page: GasCase, log: Log, trash: Trash, now: Date, sent: Sent): Promise<void> {
-  await log.load();
+  await keepOwed(page, log, trash);
   const row = rowToo(page, log.snapshot().data, sent);
   if (row) await deleteLogged(log, trash, row, now);
 }

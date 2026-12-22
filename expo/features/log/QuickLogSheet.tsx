@@ -11,6 +11,7 @@ import {
   AcgmeCase,
   ageBands,
   AgeBand,
+  FINISH,
   caseTags,
   complications,
   procedureCategories,
@@ -30,6 +31,8 @@ import { countsLine, summary } from "./caseLine";
 import { NO_CATEGORY, recentDays } from "../../content/logQuestions";
 import { dayTitleIn } from "../../utils/dayTitle";
 
+/** S-376: not a "Finish: …" note, which says only what the status line by Save already says is blank. */
+const older = (note: string) => !note.startsWith(FINISH);
 
 export function QuickLogSheet({
   draft,
@@ -122,8 +125,8 @@ export function QuickLogSheet({
         current={draft.attending}
         choose={(a) => set({ attending: a })}
       />
-      {(draft.reconcile ?? []).length > 0 && (
-        <Notice caution>{`From your older log. Please check: ${(draft.reconcile ?? []).join("; ")}. Saving confirms these.`}</Notice>
+      {(draft.reconcile ?? []).some(older) && (
+        <Notice caution>{`From your older log. Please check: ${(draft.reconcile ?? []).filter(older).join("; ")}. Saving confirms these.`}</Notice>
       )}
       {draft.procedure ? (
         <Txt muted>{`Private label: ${draft.procedure}`}</Txt>
@@ -173,7 +176,7 @@ export function QuickLogSheet({
           <Choice
             label="ASA"
             options={["1", "2", "3", "4", "5", "6"]}
-            value={String(draft.asa)}
+            value={draft.asa ? String(draft.asa) : ""}
             onChange={(v) =>
               set({ asa: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 })
             }

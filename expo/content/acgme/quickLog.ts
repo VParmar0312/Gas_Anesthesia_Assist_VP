@@ -7,13 +7,19 @@ import { deidentify, Finding } from "../../utils/deidentify";
  */
 import {
   AcgmeCase,
+  FINISH,
   ageBands,
+  asGiven,
   anesthesiaTypes,
   caseProblems,
   caseTags,
   complications,
+  inSentence,
   newCaseId,
+  notedFields,
   uniqueCaseId,
+  UNSURE,
+  withoutAnswers,
   procedureCategories,
   ProcedureCase,
   PainCase,
@@ -130,13 +136,15 @@ export function defaultsFrom(
 ): Context {
   // U3.7: mostRecent skips the welcome sample, so its synthetic site and attending never prefill a real case.
   const last = mostRecent(cases);
+  // S-382: a case logged with its site or attending still blank never hides the last one that had it.
+  const lastNamed = (key: "site" | "attending") => mostRecent(cases.filter((c) => c[key].trim()))?.[key];
   return {
     today,
     yearInProgram:
       last?.yearInProgram ??
       (residency ? (expectedYear(residency, today) as Context["yearInProgram"]) : 1),
-    site: daySite || (last?.site ?? homeSite),
-    attending: last?.attending ?? homeAttending,
+    site: daySite || lastNamed("site") || homeSite,
+    attending: lastNamed("attending") || homeAttending,
   };
 }
 
@@ -203,15 +211,21 @@ export function draftFromTemplate(
   ctx: Context,
   random?: () => number,
 ): AcgmeCase {
-  return {
+  // S-376: a template kept from a case that owed its ASA class or age band leaves them to answer.
+  const draft = asGiven({
     ...structuredCopy(t.body),
     caseId: newCaseId(random),
     date: ctx.today,
     yearInProgram: ctx.yearInProgram,
     site: ctx.site,
     attending: ctx.attending,
-  } as AcgmeCase;
+  } as AcgmeCase);
+  delete draft.reconcile;
+  return draft;
 }
+
+/** S-376: what a copy may start from: neither an answer still owed nor one noted as maybe never given (S-377). */
+const copyable = (c: AcgmeCase) => withoutAnswers(asGiven(c), notedFields(c.reconcile, UNSURE));
 
 /** Tap 1: "same as last case" (D-08): everything copied except a new case ID and today's date. */
 export function draftFromCase(
@@ -219,8 +233,9 @@ export function draftFromCase(
   today: string,
   random?: () => number,
 ): AcgmeCase {
-  // The private note, the link to an older record and any unconfirmed items are never copied (D-08).
-  const copy = structuredCopy(c);
+  // The private note, the link to an older record and any unconfirmed items are never copied (D-08), nor is an ASA class
+  // or age band nobody gave (S-376): the copy owes it, so it cannot be saved as complete.
+  const copy = structuredCopy(copyable(c));
   delete copy.note;
   delete copy.legacyId;
   delete copy.reconcile;
@@ -307,7 +322,8 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
  * D-07: the resident's own template, made from a saved case. Header fields (ID, date, year, site, attending), the
  * private note and migration flags are dropped; the form values and the private procedure label are kept.
  */
-export function templateFromCase(c: AcgmeCase): Template {
+export function templateFromCase(saved: AcgmeCase): Template {
+  const c = copyable(saved);
   const body = structuredCopy(c) as Partial<AcgmeCase> &
     Record<string, unknown>;
   for (const k of [
@@ -324,6 +340,9 @@ export function templateFromCase(c: AcgmeCase): Template {
     "sample",
   ])
     delete body[k];
+  // S-376: an ASA class or age band the case still owes is owed by the template too, never kept as its value.
+  const open = caseProblems(c).filter((p) => p === "ASA class" || p === "Patient age band");
+  if (open.length) Object.assign(body, placeholders(c), { reconcile: [FINISH + open.join(", ")] });
   const what =
     c.kind === "pain"
       ? c.pain
@@ -331,7 +350,7 @@ export function templateFromCase(c: AcgmeCase): Template {
   return {
     id: `own-${c.caseId}`,
     title: (c.procedure || what).slice(0, 40),
-    detail: `${what} · ${c.ageBand}`,
+    detail: [what, c.ageBand].filter(Boolean).join(" · "),
     body: body as Template["body"],
   };
 }
@@ -368,10 +387,17 @@ export function isTemplates(value: unknown): value is Template[] {
  */
 export function asUnfinished(draft: AcgmeCase): AcgmeCase {
   const missing = caseProblems(draft);
-  return missing.length
-    ? { ...draft, reconcile: [`Finish: ${missing.join(", ")}`] }
-    : draft;
+  const others = (draft.reconcile ?? []).filter((n) => !n.startsWith(FINISH));
+  if (missing.length)
+    return { ...draft, ...placeholders(draft), reconcile: [...others, FINISH + missing.join(", ")] } as AcgmeCase;
+  return others.length === (draft.reconcile ?? []).length ? draft : { ...draft, reconcile: others.length ? others : undefined };
 }
+
+/** S-376: what the store's validator needs in place of an answer the case owes (asGiven leaves it empty again). */
+export const placeholders = (c: AcgmeCase) => ({
+  ...(c.kind === "procedure" && !c.asa ? { asa: 2 as const } : {}),
+  ...(c.ageBand ? {} : { ageBand: "12 to <65 years" as const }),
+});
 
 /**
  * D-12: the private label and note never keep an identifier (ADR-002 §4, D-07). Each is run through the on-device
@@ -445,9 +471,7 @@ export function requiredStatus(draft: AcgmeCase): string {
   const total = REQUIRED[draft.kind];
   const owed = caseProblems(draft).filter((p) => !p.startsWith("Case ID"));
   if (!owed.length) return `All ${total} required fields set`;
-  return `${total - owed.length} of ${total} required fields set · ${owed
-    .join(", ")
-    .toLowerCase()} still blank`;
+  return `${total - owed.length} of ${total} required fields set · ${inSentence(owed).join(", ")} still blank`;
 }
 
 /** Run inside the log writer queue. An unchanged row keeps its object identity

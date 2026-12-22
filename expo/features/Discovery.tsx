@@ -27,7 +27,8 @@ import {
   wayDetailLines,
 } from "../services/librarySearch";
 import { todayFavorites } from "./today/todayView";
-import type { AcgmeCase } from "../content/acgme/caseModel";
+import { withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
+import { givenCases, openRequiredAsks } from "../content/caseWorkspace";
 import { summary as caseSummary } from "./QuickLog";
 import {
   preferencesStore,
@@ -297,21 +298,25 @@ function SearchPage() {
   );
   // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
   // from a prepared case (same random label) shows once, as the prepared case, which has its own page.
-  const { data: prepared } = useStore(workspaceStore);
+  const pages = useStore(workspaceStore);
+  const prepared = pages.data;
   const { data: logged } = useStore(acgmeCaseStore);
   const caseRows = useMemo((): CaseRow[] => {
     if (locked || kind !== "all") return [];
     const ids = new Set(prepared.map((w) => w.draft.caseId));
     return [
-      ...prepared.map((w) => ({
-        key: `w-${w.id}`,
-        c: w.draft,
-        title: w.draft.procedure || caseSummary(w.draft),
-        more: `${w.notes ?? ""} ${w.planText ?? ""}`,
-        open: `/case/${w.id}` as Href,
-      })),
-      ...logged
-        .filter((c) => !ids.has(c.caseId))
+      ...prepared.map((w) => {
+        // S-377: found and named by the ASA class and age band it was given, never by a placeholder; as the log's below.
+        const c = withoutAnswers(w.draft, openRequiredAsks(w));
+        return {
+          key: `w-${w.id}`,
+          c,
+          title: c.procedure || caseSummary(c),
+          more: `${w.notes ?? ""} ${w.planText ?? ""}`,
+          open: `/case/${w.id}` as Href,
+        };
+      }),
+      ...givenCases(logged.filter((c) => !ids.has(c.caseId)), pages.loaded && !pages.error ? prepared : undefined)
         .map((c) => ({
           key: `l-${c.caseId}`,
           c,
@@ -321,7 +326,7 @@ function SearchPage() {
             : undefined,
         })),
     ];
-  }, [prepared, logged, kind, locked, p.role]);
+  }, [prepared, pages.loaded, pages.error, logged, kind, locked, p.role]);
   const caseHits = useMemo(() => searchCases(caseRows, deferredQuery, (h) => h), [caseRows, deferredQuery]);
   // S-218: asked for, the matching cases show a page at a time (CASES_PAGE); a new search starts at two again.
   const caseKey = deferredQuery + "\n" + kind;

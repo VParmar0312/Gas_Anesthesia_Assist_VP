@@ -24,6 +24,7 @@ export function CaseCard({
   owed = [],
   next,
   standing = false,
+  nameAll = false,
   size = "row",
   wrap = false,
   grouped = false,
@@ -39,6 +40,8 @@ export function CaseCard({
   next?: string;
   /** S-325: `next` is how the case stands, not a step: drawn as written, without "Next:". */
   standing?: boolean;
+  /** S-377: every owed field is named, on as many lines as that takes (the Log tab's To finish). */
+  nameAll?: boolean;
   size?: "hero" | "row" | "compact";
   /**
    * U4.1 (S-085): the facts and next lines wrap instead of ending in an ellipsis, so at large text no fact is lost and
@@ -55,7 +58,7 @@ export function CaseCard({
 }) {
   const t = useTheme();
   const r = roles(t);
-  const needs = owedLine(owed);
+  const needs = owedLine(owed, nameAll);
   const compact = size === "compact";
   const hero = size === "hero";
   // U1.6 (S-013): the title takes the cardTitle role (17/25, 600; no cap at AX1 and up, GAS2-U16-1 (a)). The hero card
@@ -145,7 +148,7 @@ export function CaseCard({
         {needs ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <AlertCircle size={15} color={r.caution.ink} strokeWidth={2} />
-            <Text numberOfLines={1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
+            <Text numberOfLines={nameAll ? undefined : 1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
               {needs}
             </Text>
           </View>

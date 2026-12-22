@@ -25,6 +25,8 @@ import {
   cleanPrivateFields,
   staffNames,
 } from "../content/acgme/quickLog";
+import { asGiven } from "../content/acgme/caseModel";
+import { knownFacts } from "../content/caseWorkspace";
 import { describeFindings } from "../utils/deidentify";
 import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
@@ -129,7 +131,8 @@ export default function CaseImport() {
             </Txt>
           </Card>
           {read.rows.map((r, i) => {
-            const c = r.draft;
+            const c = asGiven(r.draft);
+            const { asa, ageBand } = knownFacts(c);
             if (r.skip === "not read")
               return (
                 <Card key={i}>
@@ -155,10 +158,8 @@ export default function CaseImport() {
                 <Txt muted size={13}>
                   {[
                     c.date || "no date",
-                    c.ageBand,
-                    c.kind === "procedure"
-                      ? `ASA ${c.asa}${c.emergency ? "E" : ""}`
-                      : null,
+                    ageBand,
+                    asa,
                     c.kind === "procedure"
                       ? c.anesthesia.join(" + ") || "technique to set"
                       : null,

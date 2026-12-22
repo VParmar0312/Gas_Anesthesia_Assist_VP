@@ -6,7 +6,7 @@
  * - W-19 case notes, de-identified on the device before they are kept (D-07);
  * - W-21 the drugs a case names and the library pages its setups link to (Gas's own pages only).
  */
-import { AcgmeCase } from "./acgme/caseModel";
+import { AcgmeCase, inSentence } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
 import type { FilingState } from "./acgme/filingStatus";
@@ -166,7 +166,7 @@ export function logCases(
           at,
           input: "manual" as const,
           added: missing.length
-            ? `logged; still owed: ${missing.join(", ").toLowerCase()}`
+            ? `logged; still owed: ${inSentence(missing).join(", ")}`
             : "logged; ready to file",
         },
       ],

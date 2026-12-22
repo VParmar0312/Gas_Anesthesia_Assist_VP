@@ -16,16 +16,18 @@ import {
   filingStore,
   rotationStore,
   templateStore,
+  trashStore,
   useStore,
   homeSite,
   homeAttending,
   homeResidency,
   calendarSite,
   scheduleStore,
-  workspaceStore,
 } from "../../services/data";
 import { tallyRepeat } from "./tally";
 import { finishWith } from "./toFinish";
+import { useFeedback } from "../case/usePageState";
+import { useGivenLog } from "./useGivenLog";
 import type { LogField } from "../../content/logQuestions";
 import { feel } from "../../services/haptics";
 import {
@@ -54,8 +56,9 @@ import {
 import { localDate } from "./caseLine";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
-import { pageOf, toFinishCases } from "./logListsModel";
+import { finishPage, toFinishCases } from "./logListsModel";
 import { isSent } from "../../content/acgme/filingStatus";
+import type { Trashed } from "../../content/acgme/trash";
 import { exclusive, receiptCases, receiptUndo, undoReceipt } from "./receiptModel";
 
 /** The Quick Log's state and handlers (one owner for the Log tab: QuickLogProvider). */
@@ -91,10 +94,13 @@ export function useQuickLogState(acgme: boolean) {
     canFileNow(saved, filing.data, reviews);
   const [failure, setFailure] = useState("");
   const today = useLocalDay();
-  const last = mostRecent(cases);
+  // S-376, S-377: everything here that shows or copies a case reads `given`; a write starts from the stored row.
+  const { given, pages: work, pagesLoaded } = useGivenLog();
+  const asLogged = (c: AcgmeCase) => given.find((x) => x.caseId === c.caseId) ?? c;
+  const last = mostRecent(given);
   // D-10, D-11: today's rotation puts its templates first and, after 3 cases, offers the usual case.
   const rotation = rotationOn(useStore(rotationStore).data, today);
-  const usual = rotation ? usualCase(cases, rotation) : undefined;
+  const usual = rotation ? usualCase(given, rotation) : undefined;
   // K-35: with no rotation covering today, the connected calendar's service for the day orders the templates.
   const schedule = useStore(scheduleStore);
   const service = rotation?.service ?? dayService(schedule.data.shifts, today);
@@ -111,7 +117,6 @@ export function useQuickLogState(acgme: boolean) {
     edit?: string;
   }>();
   const own = useStore(templateStore);
-  const { data: work } = useStore(workspaceStore);
   // The tab survives a switch to Today. Consume one incoming action, not
   // one action per template over the lifetime of this mounted screen.
   const consuming = useRef(false);
@@ -121,7 +126,7 @@ export function useQuickLogState(acgme: boolean) {
         consuming.current = false;
         return;
       }
-      if (!loaded || (template && !own.loaded) || consuming.current) return;
+      if (!loaded || !pagesLoaded || (template && !own.loaded) || consuming.current) return;
       if (edit && !filing.loaded && !filing.error) return;
       consuming.current = true;
       router.setParams({ repeat: undefined, template: undefined, edit: undefined });
@@ -132,11 +137,11 @@ export function useQuickLogState(acgme: boolean) {
       if (wrong && !filing.error && !isSent(filing.data[wrong.caseId])) {
         setSaved(null);
         setEditing(wrong);
-        begin(wrong);
+        begin(given.find((c) => c.caseId === edit) ?? wrong);
         return;
       }
       const t = templateById(own.data, template);
-      const source = repeatSource(repeat, cases);
+      const source = repeatSource(repeat, given);
       const date = localDate();
       const next = t
         ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date), homeAttending(), homeResidency()))
@@ -157,9 +162,11 @@ export function useQuickLogState(acgme: boolean) {
       filing.data,
       filing.error,
       filing.loaded,
+      given,
       loaded,
       own.data,
       own.loaded,
+      pagesLoaded,
       repeat,
       router,
       template,
@@ -171,7 +178,7 @@ export function useQuickLogState(acgme: boolean) {
     setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
   };
 
-  const [note, setNote] = useState("");
+  const { text: note, say: setNote } = useFeedback();
   const saveTemplate = async (c: AcgmeCase) => {
     const t = templateFromCase(c);
     await templateStore.update((v) =>
@@ -181,9 +188,8 @@ export function useQuickLogState(acgme: boolean) {
     setNote(`Template saved: ${t.title}`);
   };
   // A student's log is private (B-18a): only what they saved to finish later waits here.
-  const toConfirm = acgme
-    ? toFinishCases(cases, work, filing.data)
-    : cases.filter((c) => c.reconcile?.length);
+  const owing = acgme ? toFinishCases(cases, work, filing.data) : cases.filter((c) => c.reconcile?.length);
+  const toConfirm = owing.map(asLogged);
   // S-007: names the resident has used, for one-tap answers on a To finish row (never a guess, D-22).
   const finishContext = {
     attendings: knownValues(cases, "attending"),
@@ -288,7 +294,7 @@ export function useQuickLogState(acgme: boolean) {
   const logTally = () =>
     void write(async () => {
       if (draft) return;
-      const out = tallyRepeat(cases, tally, localDate());
+      const out = tallyRepeat(given, tally, localDate());
       setSaved(null);
       if (!out) {
         if (last) begin(draftFromCase(last, localDate()));
@@ -318,7 +324,6 @@ export function useQuickLogState(acgme: boolean) {
         setFailure(e instanceof Error ? e.message : "Could not undo. Try again.");
       }
     });
-
   const cancel = () => {
     if (writing.current) return;
     setDraft(null);
@@ -327,16 +332,20 @@ export function useQuickLogState(acgme: boolean) {
   };
   /** Opens a saved case to finish or correct: on its case page when it has one, else (or with a note) on the sheet. */
   const review = (c: AcgmeCase) => {
-    const page = c.reconcile?.length ? undefined : pageOf(c, work);
+    const page = finishPage(c, work);
     if (page) return router.push(`/case/${page.id}`);
-    setSaved(null);
-    setEditing(c);
-    begin(c);
+    setSaved(null); // The save replaces the stored row (confirmDraft).
+    setEditing(cases.find((x) => x.caseId === c.caseId) ?? c);
+    begin(asLogged(c));
   };
+  // S-393: the case just moved to the Trash, its Undo, and the receipt it came after (`over`), so the newer one shows.
+  const [removed, setRemoved] = useState<{ entry: Trashed; undo: () => void; over: AcgmeCase | null }>();
+  const trash = useStore(trashStore).data;
   return {
     acgme,
     cases,
-    loaded,
+    asLogged,
+    loaded: loaded && pagesLoaded,
     error,
     failure,
     setFailure,
@@ -355,6 +364,8 @@ export function useQuickLogState(acgme: boolean) {
     saved: currentReceipt ? saved : null,
     savedAll,
     canFile,
+    removed: removed && trash.includes(removed.entry) ? removed : null,
+    showRemoved: (entry: Trashed, undo: () => void) => setRemoved({ entry, undo, over: saved }),
     undo,
     toConfirm,
     finishContext,

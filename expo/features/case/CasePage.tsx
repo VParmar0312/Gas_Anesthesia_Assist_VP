@@ -122,10 +122,11 @@ export function CasePage({
     depth: settings.caseDepth,
     stage: logging ? "log" : (stage ?? (sent ? "log" : initialStage)),
     profile,
+    sent,
   });
   const { progress } = view;
   const log = () =>
-    c.loggedAt ? router.push("/(tabs)/log") : setLogging(true);
+    c.loggedAt && !view.finish ? router.push("/(tabs)/log") : setLogging(true);
   const attending = c.draft.attending.trim();
   const theirs = prefsFor(prefs, attending);
   const prefsOnCase =

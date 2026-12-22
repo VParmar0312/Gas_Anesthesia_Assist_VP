@@ -143,7 +143,7 @@ export function caseWords(c: AcgmeCase): string {
       ? [c.pain]
       : [
           c.category,
-          `ASA ${c.asa}${c.emergency ? "E" : ""}`,
+          c.asa ? `ASA ${c.asa}${c.emergency ? "E" : ""}` : "",
           c.emergency ? "emergency" : "",
           ...c.anesthesia,
           ...c.airwayTechniques,

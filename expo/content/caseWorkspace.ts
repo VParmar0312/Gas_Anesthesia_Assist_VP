@@ -9,10 +9,13 @@
 import {
   AcgmeCase,
   ageBands,
+  asGiven,
   caseProblems,
   procedureCategories,
+  UNSURE,
+  withoutAnswers,
 } from "./acgme/caseModel";
-import { isAcgmeCases } from "./acgme/quickLog";
+import { isAcgmeCases, placeholders } from "./acgme/quickLog";
 import { isSample } from "./sample";
 import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import {
@@ -152,6 +155,34 @@ export function knownFacts(
         : "",
     ageBand: open("ageBand") ? "" : d.ageBand,
   };
+}
+
+/**
+ * S-376: the log's cases with only the answers they were given. A case's open questions are on its page, or in its own
+ * note once it has none; without this its placeholder ASA class and age band read, export and copy as if given. `pages`
+ * is undefined while the pages cannot be read: nothing then says what was asked, so neither value is known.
+ */
+export function givenCases(log: readonly AcgmeCase[], pages: readonly GasCase[] | undefined): AcgmeCase[] {
+  if (!pages) return log.map((c) => withoutAnswers(c, ["ASA class", "Patient age band"]));
+  const open = new Map(pages.map((p) => [p.draft.caseId, openRequiredAsks(p)]));
+  return log.map((c) => withoutAnswers(asGiven(c), open.get(c.caseId) ?? []));
+}
+
+/**
+ * S-377: the log to export while the pages cannot be read. Every stored value is kept, for this may be the only copy;
+ * ASA 2 and the adult band, the values a placeholder has, are noted as ones that may not have been answered.
+ */
+export function unsureCases(log: readonly AcgmeCase[]): AcgmeCase[] {
+  return log.map((stored) => {
+    const c = asGiven(stored);
+    const unsure = [
+      ...(c.kind === "procedure" && c.asa === 2 ? ["ASA class"] : []),
+      ...(c.ageBand === "12 to <65 years" ? ["Patient age band"] : []),
+    ];
+    if (!unsure.length) return c;
+    const others = (c.reconcile ?? []).filter((n) => !n.startsWith(UNSURE));
+    return { ...c, reconcile: [...others, UNSURE + unsure.join(", ")] };
+  });
 }
 
 export interface BuildPending {
@@ -1098,13 +1129,20 @@ export function startFromTemplate(
   setupTitle: (setupId: string) => string,
   matchSetups: (label: string, ageBand?: string) => string[],
 ): GasCase {
+  // S-376: a template kept from a case that owed its ASA class or age band leaves them empty. The case record holds the
+  // form's placeholders and asks for both, as a case from a board line does.
+  const owed = [
+    ...(draft.kind === "procedure" && !draft.asa ? (["asa"] as const) : []),
+    ...(draft.ageBand ? [] : (["ageBand"] as const)),
+  ];
   let c = newCase(
     id,
-    draft,
+    { ...draft, ...placeholders(draft) } as AcgmeCase,
     "template",
     `started from the template “${title}”`,
     now,
   );
+  if (owed.length) c.asks = confirmAsks(owed);
   for (const s of matchSetups(title)) {
     const list = checklistFor(s);
     if (list) c = addChecklist(c, list, setupTitle(s), now, title).case;

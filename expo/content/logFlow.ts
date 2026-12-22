@@ -5,7 +5,7 @@
  */
 import { countsTowardLabels } from "./acgme/explainLabels";
 import { dayTitle } from "../utils/dayTitle";
-import { caseProblems, uniqueCaseId } from "./acgme/caseModel";
+import { caseProblems, inSentence, uniqueCaseId } from "./acgme/caseModel";
 import { DELETED_FROM_LOG } from "./acgme/trash";
 import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
@@ -135,7 +135,7 @@ export function confirmRows(c: GasCase): ConfirmRow[] {
 export interface ConfirmSummary {
   /** "Counts toward: A · B", or undefined when the case counts toward no minimum. */
   counts?: string;
-  /** Owed words, lower case, for "Still needs: …"; empty when the case is complete. */
+  /** Owed words, as inSentence writes them, for "Still needs: …"; empty when the case is complete. */
   needs: string[];
   /** Faults no question can settle (a malformed label or date). */
   faults: string[];
@@ -146,9 +146,7 @@ export interface ConfirmSummary {
 export function confirmSummary(c: GasCase): ConfirmSummary {
   const labels = countsTowardLabels(c.draft);
   const faults = unaskable(c);
-  const needs = owed(c)
-    .filter((w) => !faults.includes(w))
-    .map((w) => w.toLowerCase());
+  const needs = inSentence(owed(c).filter((w) => !faults.includes(w)));
   const s: ConfirmSummary = {
     needs,
     faults,
@@ -236,10 +234,7 @@ export const NEW_LABEL_STEP = "make a new Gas label (G- and five characters)";
  * Empty when nothing is owed.
  */
 export function owedLine(c: GasCase): string {
-  const asks = owed(c)
-    .filter((w) => !isLabelFault(w))
-    .join(", ")
-    .toLowerCase();
+  const asks = inSentence(owed(c).filter((w) => !isLabelFault(w))).join(", ");
   const label = labelFault(c);
   if (!c.loggedAt)
     return [

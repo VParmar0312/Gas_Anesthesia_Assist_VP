@@ -20,11 +20,14 @@ export const LIST_SHOWN = 10;
 function Card({
   c,
   wrap,
+  nameAll,
   onPress,
 }: {
   c: CaseCardText;
   /** Shows the whole facts line, which ends in the case ID. */
   wrap?: boolean;
+  /** Names every answer the case owes. */
+  nameAll?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -36,6 +39,7 @@ function Card({
       total={0}
       stage={c.stage}
       owed={c.owed}
+      nameAll={nameAll}
       next={c.next}
       wrap={wrap}
       onPress={onPress}
@@ -67,7 +71,7 @@ export function ToFinishList({
         const row = isToFinish(c) ? finishRow(c, context) : null;
         return (
           <View key={c.caseId} style={{ gap: 8 }}>
-            <Card c={toFinishCard(c, today)} onPress={() => onOpen(c)} />
+            <Card c={toFinishCard(c, today)} nameAll onPress={() => onOpen(c)} />
             {row?.field && (
               <>
                 <Txt muted size={13}>

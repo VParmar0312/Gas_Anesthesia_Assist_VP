@@ -11,6 +11,9 @@ import type { Template } from "../../content/acgme/quickLog";
 import { TALLY_CAP } from "./tally";
 import { summary } from "./caseLine";
 
+/** What the shortcut copies, after its name; nothing more for a case that was given no category, type, age or class. */
+const named = (name: string, c: AcgmeCase) => [name, summary(c)].filter(Boolean).join(" · ");
+
 export function Shortcuts({
   loaded,
   busy,
@@ -104,7 +107,7 @@ export function Shortcuts({
       {usual && (
         // U3.5: secondary, so Log a case stays the Log tab's one filled button.
         <Button
-          title={`Usual for ${rotation?.name} · ${summary(usual)}`}
+          title={named(`Usual for ${rotation?.name}`, usual)}
           subtle
           disabled={!loaded}
           onPress={startUsual}
@@ -117,8 +120,8 @@ export function Shortcuts({
           <Row
             title={
               tally > 1
-                ? `Log ${tally} like last case · ${summary(last)}`
-                : `Same as last case · ${summary(last)}`
+                ? named(`Log ${tally} like last case`, last)
+                : named("Same as last case", last)
             }
             hint={
               tally > 1

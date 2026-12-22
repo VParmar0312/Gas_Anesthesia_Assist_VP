@@ -122,10 +122,10 @@ server.listen(0, async () => {
     const row = page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).first();
     await row.scrollIntoViewIfNeeded();
     await swipe(row, -200);
-    const trashed = await page.getByText(`Moved ${id} to the trash (kept 30 days).`).count();
+    const trashed = await page.getByText(new RegExp(`^Moved .*\\(${id}\\) to the trash \\(kept 30 days\\)\\.$`)).filter({ visible: true }).count();
     check("log: swipe left moves the case to the trash with Undo", trashed === 1, trashed);
     if (trashed) {
-      await page.getByRole("button", { name: "Undo", exact: true }).first().click();
+      await page.getByRole("button", { name: /^Undo: Moved / }).filter({ visible: true }).first().click();
       await page.waitForTimeout(800);
     }
     const restored = await page.getByText(new RegExp(`· ${id}`)).filter({ visible: true }).count();

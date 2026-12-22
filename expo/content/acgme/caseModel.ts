@@ -134,6 +134,50 @@ export function uniqueCaseId(
 /** D-03: items a migrated case still needs the resident to confirm (shown on the confirm card). */
 export const needsConfirming = (c: AcgmeCase): string[] => c.reconcile ?? [];
 
+/** A case saved unfinished says what it owes in one `reconcile` note: "Finish: Site, ASA class" (asUnfinished). */
+export const FINISH = "Finish: ";
+
+/** S-377: exported while the case pages could not be read: these stored values may be answers or placeholders. */
+export const UNSURE = "May not have been answered: ";
+
+/** The fields a case's notes name after `prefix`: "Finish: Site, ASA class" gives Site and ASA class. */
+export const notedFields = (notes: readonly string[] = [], prefix: string): string[] =>
+  notes.filter((n) => n.startsWith(prefix)).flatMap((n) => n.slice(prefix.length).split(", "));
+
+/**
+ * S-376: a stored case must hold an ASA class and an age band, so one saved without them holds ASA 2 and the adult band
+ * as placeholders. This is the case with the named answers ("ASA class", "Patient age band", as openRequiredAsks and
+ * caseProblems name them) left empty, for showing, exporting and copying; caseProblems then owes them. The same row
+ * when nothing is named. Never stored: asUnfinished puts the placeholders back.
+ */
+export function withoutAnswers(c: AcgmeCase, open: readonly string[]): AcgmeCase {
+  const asa = c.kind === "procedure" && open.includes("ASA class");
+  const age = open.includes("Patient age band");
+  if (!asa && !age) return c;
+  return {
+    ...c,
+    ...(asa ? { asa: undefined } : {}),
+    ...(age ? { ageBand: "" } : {}),
+  } as unknown as AcgmeCase;
+}
+
+/**
+ * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
+ * added from a list says when the list gave no ASA class or age band (an ACGME list never gives the class).
+ */
+export function asGiven(c: AcgmeCase): AcgmeCase {
+  const notes = c.reconcile ?? [];
+  const list = notes.find((n) => /^Imported from your (ACGME|case) list/.test(n)) ?? "";
+  const open = notedFields(notes, FINISH);
+  if (/ASA|ACGME list/.test(list) && c.kind === "procedure" && c.asa === 2) open.push("ASA class");
+  if (list.includes("age band") && c.ageBand === "12 to <65 years") open.push("Patient age band");
+  return withoutAnswers(c, open);
+}
+
+/** S-389: owed fields inside a sentence: "site, ASA class". Only the first letter is lowered, and never ASA's. */
+export const inSentence = (fields: readonly string[]): string[] =>
+  fields.map((f) => (f.startsWith("ASA") ? f : f.charAt(0).toLowerCase() + f.slice(1)));
+
 /** What is missing or invalid before the case can be filed; empty when complete. */
 export function caseProblems(c: AcgmeCase): string[] {
   const p: string[] = [];
@@ -169,7 +213,7 @@ export function minimumsCountedBy(c: AcgmeCase): string[] {
     if (c.pain === "New patient evaluation") ids.add("pain-initial-evaluation");
     return [...ids];
   }
-  peds[c.ageBand].forEach((id) => ids.add(id));
+  peds[c.ageBand]?.forEach((id) => ids.add(id));
   const byCategory: Partial<Record<ProcedureCategory, string[]>> = {
     "Cardiac with CPB": ["cardiac", "cardiac-cpb"],
     "Cardiac without CPB": ["cardiac"],

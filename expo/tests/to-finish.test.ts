@@ -6,9 +6,10 @@ import {
   asUnfinished,
   canSave,
   draftFromTemplate,
+  isAcgmeCases,
   starterTemplates,
 } from "../content/acgme/quickLog";
-import { caseProblems, type AcgmeCase } from "../content/acgme/caseModel";
+import { asGiven, caseProblems, type AcgmeCase } from "../content/acgme/caseModel";
 
 const ctx = {
   today: "2027-01-10",
@@ -42,7 +43,9 @@ test("S-007: a case saved without its attending shows the resident's attendings 
 
 test("S-007: an owed ASA class offers only values the ACGME form accepts, and a tap on one completes the case", () => {
   const c = owing({ asa: undefined } as Partial<AcgmeCase>);
-  assert.equal(caseProblems(c).length, 1, caseProblems(c).join());
+  // S-376: the stored row passes the store's validator, and is still known to owe its ASA class.
+  assert.ok(isAcgmeCases([c]));
+  assert.deepEqual(caseProblems(asGiven(c)), ["ASA class"]);
   const row = finishRow(c);
   assert.equal(row.field, "asa");
   assert.ok(row.options.length >= 1);

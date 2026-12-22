@@ -1,5 +1,5 @@
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { caseProblems } from "../../content/acgme/caseModel";
+import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
 import type { GasCase } from "../../content/caseWorkspace";
 import {
@@ -45,10 +45,11 @@ const shell = (draft: AcgmeCase): GasCase => ({
  */
 export const isToFinish = (c: AcgmeCase) =>
   !isSample(c) &&
-  (c.reconcile ?? []).some((r) => r.startsWith("Finish: ")) &&
-  caseProblems(c).length > 0;
+  (c.reconcile ?? []).some((r) => r.startsWith(FINISH)) &&
+  caseProblems(asGiven(c)).length > 0;
 
-export function finishRow(c: AcgmeCase, context: LogContext = {}): FinishRow {
+export function finishRow(stored: AcgmeCase, context: LogContext = {}): FinishRow {
+  const c = asGiven(stored);
   const missing = caseProblems(c);
   const qs = logQuestions(shell(c), context);
   const q = missing.length === 1 && qs.length === 1 ? qs[0] : undefined;
@@ -71,15 +72,16 @@ export function finishRow(c: AcgmeCase, context: LogContext = {}): FinishRow {
  * complete it (a value the form refuses, or other fields still owed); the caller then leaves the case as it was.
  */
 export function finishWith(
-  c: AcgmeCase,
+  stored: AcgmeCase,
   field: LogField,
   value: string,
   now: Date,
 ): AcgmeCase | undefined {
+  const c = asGiven(stored);
   const answered = answerLogQuestion(shell(c), field, [value], now).draft;
   if (answered === c || caseProblems(answered).length) return undefined;
   const reconcile = (answered.reconcile ?? []).filter(
-    (r) => !r.startsWith("Finish: "),
+    (r) => !r.startsWith(FINISH),
   );
   const done = { ...answered } as AcgmeCase;
   if (reconcile.length) done.reconcile = reconcile;

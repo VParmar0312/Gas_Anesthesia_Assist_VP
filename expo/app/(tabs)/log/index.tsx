@@ -7,7 +7,6 @@ import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
 import {
   Screen,
-  ScreenFooter,
   Txt,
   Card,
   Heading,
@@ -32,10 +31,11 @@ import {
   paceRows,
   PaceRow,
   Residency,
-  residencyEnd,
+  residencyLastDay,
 } from "../../../content/acgme/pace";
 import { rules } from "../../../content/acgme/rules";
 import QuickLog, {
+  LogFooter,
   QuickLogProvider,
   QuickLogShortcuts,
 } from "../../../features/log/QuickLog";
@@ -162,7 +162,7 @@ export default function Cases() {
         // every logged case), the one-time older-log offer, then the shortcuts; the older log sits at the end.
         <QuickLogProvider acgme={view.acgme}>
           {/* s5-a (U5.2, B-11): pinned above the tab bar, in reach of the thumb, as the case page's Case done is. */}
-          <ScreenFooter>
+          <LogFooter>
             <Button
               title="Log a case"
               hint="Opens a sheet to type or paste the case."
@@ -170,7 +170,7 @@ export default function Cases() {
                 router.push({ pathname: "/capture", params: { mode: "log" } })
               }
             />
-          </ScreenFooter>
+          </LogFooter>
           <LogNotices />
           <SiriInbox />
           {view.acgme && <WrapUp />}
@@ -239,7 +239,7 @@ export default function Cases() {
               {residency && (
                 <Txt
                   muted
-                >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyEnd(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+                >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
               )}
               {rows.map((r) => (
                 <Card key={r.id}>

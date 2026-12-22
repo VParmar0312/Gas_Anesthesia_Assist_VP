@@ -13,6 +13,7 @@
 import type { CaseStage } from "../../components/flow/model";
 import { checklistProgress, nextAction } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
+import { removedFromLog } from "../../content/logFlow";
 import { isSample } from "../../content/sample";
 import { planGroups } from "../../content/todayCases";
 import { dayTitle } from "../../utils/dayTitle";
@@ -31,6 +32,8 @@ export interface PlanCard {
   total: number;
   stage: CaseStage;
   next?: string;
+  /** S-387: `next` says how the case stands ("Removed from your log"), so the card writes it without "Next:". */
+  standing?: boolean;
   href: string;
   /** Whether Plan offers Remove (swipe and Edit): a plan only, never a logged or filed case (`isPlan`). */
   removable: boolean;
@@ -59,6 +62,8 @@ export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 export function planCard(c: GasCase, day: PlanDay, today: string): PlanCard {
   const { done, total } = checklistProgress(c.checklist);
   const action = nextAction(c.checklist);
+  // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
+  const removed = removedFromLog(c);
   return {
     id: c.id,
     title: c.draft.procedure || "Case",
@@ -66,8 +71,9 @@ export function planCard(c: GasCase, day: PlanDay, today: string): PlanCard {
     facts: caseFacts(c.draft, c.asks),
     done,
     total,
-    stage: stageOf(day, done),
-    next: action ? plainLine(action.text) : undefined,
+    stage: removed ? "planned" : stageOf(day, done),
+    next: removed ? "Removed from your log" : action ? plainLine(action.text) : undefined,
+    ...(removed ? { standing: true } : {}),
     href: `/case/${c.id}`,
     removable: day !== "Logged" && isPlan(c),
   };

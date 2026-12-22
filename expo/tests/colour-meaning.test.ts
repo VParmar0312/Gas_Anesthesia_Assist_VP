@@ -746,7 +746,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/file/[id].tsx": 3,
       "features/AcidBase.tsx": 1,
       "features/Anticoagulation.tsx": 1,
-      "features/CaseList.tsx": 2,
+      "features/CaseList.tsx": 1,
       "features/Feedback.tsx": 1,
       "features/LogFlow.tsx": 1,
       "features/log/QuickLog.tsx": 1,

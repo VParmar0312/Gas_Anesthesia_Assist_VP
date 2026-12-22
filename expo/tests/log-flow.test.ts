@@ -122,7 +122,7 @@ test("S-005: a skipped question is not asked again in this sheet, and the case c
   assert.equal(done.stage, "confirm");
   const sum = confirmSummary(c);
   assert.equal(sum.action, "Log it · finish later");
-  assert.deepEqual(sum.needs, ["site", "asa class"]);
+  assert.deepEqual(sum.needs, ["site", "ASA class"]);
 });
 
 test("S-005: the confirmation card lists every ACGME field in the form's order and hides none", () => {

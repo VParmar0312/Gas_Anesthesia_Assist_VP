@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Heading, Txt } from "../../components/ui";
+import { Heading, Txt } from "../../components/ui";
 import { StatusRow } from "../../components/flow";
 import { displayStatus } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
@@ -70,8 +70,8 @@ export function FiledStatus({ c }: { c: GasCase }) {
  * where to change it (on ACGME, CHANGED_ON_ACGME); it is never offered for filing again (ADR-001).
  * U3.3 fixes (hierarchy, density): the Log area opens with one status row once the case is on ACGME (the same icon,
  * label and line as the log sheet's entry, StatusRow), then one grouped list: the edit row and the page's
- * folds (`folds`: Add to this case, History and delete). The pinned footer is the one way to the case log, so no
- * button here repeats it.
+ * folds (`folds`: Add to this case, History and delete). The pinned footer is the one way to the case log, or to the
+ * answers a logged case still owes (S-381), so no button here repeats it.
  * U3.3 third fix pass: the status row moved to the top of the page (FiledStatus); the Log area is headed "This case"
  * (or "Logged" while it waits to be filed) and its edit row says what it edits, apart from the footer's case log.
  */
@@ -158,25 +158,17 @@ export function FinishCase({
       {sent ? null : (
         <React.Fragment key="finish">
           {c.loggedAt ? (
-            <>
-              <Txt muted size={15}>
-                {!acgme || sample
-                  ? "In your case log."
-                  : missing.length
-                    ? needs
-                    : !known
-                      ? "In your case log."
-                      : waiting
-                        ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
-                        : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
-              </Txt>
-              {missing.length ? (
-                <Button
-                  title={`Finish the log (${missing.length} to answer)`}
-                  onPress={() => setOpen(true)}
-                />
-              ) : null}
-            </>
+            <Txt muted size={15}>
+              {!acgme || sample
+                ? "In your case log."
+                : missing.length
+                  ? needs
+                  : !known
+                    ? "In your case log."
+                    : waiting
+                      ? `In your case log. ${fileFromLine(c.draft.date, today)}.`
+                      : "In your case log and ready to file. It waits under Ready to file on the Log tab."}
+            </Txt>
           ) : (
             <>
               {removed ? (

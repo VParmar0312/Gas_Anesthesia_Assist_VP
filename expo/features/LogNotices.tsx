@@ -17,11 +17,14 @@ import {
   expectedYear,
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
+import { useGivenLog } from "./log/useGivenLog";
 import { withoutSamples } from "../content/sample";
 
 export default function LogNotices() {
   const { data: prefs } = useStore(preferencesStore);
-  const { data: cases } = useStore(acgmeCaseStore);
+  const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
+  const { exported, pagesLoaded } = useGivenLog();
+  const loaded = logLoaded && pagesLoaded;
   const [showMismatches, setShowMismatches] = useState(false);
   const today = useLocalDay();
   if (!prefs.residencyStart) return null;
@@ -50,9 +53,10 @@ export default function LogNotices() {
             title="Export full backup (JSON)"
             subtle
             action={async () => {
+              if (!loaded) throw Error("Cases are still loading.");
               await exportText(
                 `gas-cases-${today}.json`,
-                acgmeCasesJson(cases, new Date()),
+                acgmeCasesJson(cases, new Date(), exported),
               );
               await remember();
             }}
@@ -61,10 +65,11 @@ export default function LogNotices() {
             title="Export printable summary"
             subtle
             action={async () => {
+              if (!loaded) throw Error("Cases are still loading.");
               await exportText(
                 `gas-case-summary-${today}.html`,
                 credentialingHtml(
-                  cases,
+                  exported,
                   deriveRequirements([], cases),
                   new Date(),
                 ),

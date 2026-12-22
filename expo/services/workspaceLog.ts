@@ -1,7 +1,8 @@
 import type { Store } from "./store";
 import { logCases, type LogResult } from "../content/caseNow";
 import type { GasCase } from "../content/caseWorkspace";
-import type { AcgmeCase } from "../content/acgme/caseModel";
+import { asGiven, FINISH, type AcgmeCase } from "../content/acgme/caseModel";
+import { asUnfinished } from "../content/acgme/quickLog";
 import type { Trashed } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
@@ -126,9 +127,13 @@ export function editCaseFields(
         Object.entries(next.draft).filter(([key]) => copied.includes(key)),
       );
       await log.update((rows) =>
-        rows.map((r) =>
-          r.caseId === c.draft.caseId ? ({ ...r, ...patch } as AcgmeCase) : r,
-        ),
+        rows.map((r) => {
+          if (r.caseId !== c.draft.caseId) return r;
+          // S-376: a row whose own note says what it owes keeps that note true to what is still owed.
+          return r.reconcile?.some((n) => n.startsWith(FINISH))
+            ? asUnfinished({ ...asGiven(r), ...patch } as AcgmeCase)
+            : ({ ...r, ...patch } as AcgmeCase);
+        }),
       );
     }
     return cases.map((x) => (x === c ? next : x));

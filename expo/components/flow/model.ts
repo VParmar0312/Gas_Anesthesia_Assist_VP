@@ -3,6 +3,7 @@
  * kept apart from the views so each rule has a test (tests/flow-model.test.ts).
  */
 import type { Role } from "../../constants/theme";
+import { inSentence } from "../../content/acgme/caseModel";
 
 /** Where a to-do item or a field value came from. Always shown as icon + word; the colour only repeats it. */
 export type Provenance = "note" | "library" | "evidence" | "suggested" | "you" | "attending";
@@ -74,16 +75,17 @@ export function caseCardLabel(c: {
   const parts = [c.title];
   if (c.when) parts.push(c.when);
   if (c.total) parts.push(`${c.done} of ${c.total} done`);
-  if (c.owed?.length) parts.push(`needs ${c.owed.join(", ").toLowerCase()}`);
+  if (c.owed?.length) parts.push(`needs ${inSentence(c.owed).join(", ")}`);
   else if (c.next) parts.push(`next: ${c.next}`);
   return parts.join(", ");
 }
 
-/** The one caution line on a card: at most two owed fields named, the rest counted. */
-export function owedLine(owed: readonly string[]): string | undefined {
+/** The one caution line on a card: at most two owed fields named (`all`: every one, S-377), the rest counted. */
+export function owedLine(owed: readonly string[], all = false): string | undefined {
   if (!owed.length) return undefined;
-  const shown = owed.slice(0, 2).join(", ").toLowerCase();
-  return owed.length > 2 ? `Needs: ${shown} +${owed.length - 2}` : `Needs: ${shown}`;
+  const most = all ? owed.length : 2;
+  const shown = inSentence(owed.slice(0, most)).join(", ");
+  return owed.length > most ? `Needs: ${shown} +${owed.length - most}` : `Needs: ${shown}`;
 }
 
 /** 04 §7: a to-do line is at most 14 words; longer text is a deep dive, not a line. */

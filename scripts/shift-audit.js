@@ -148,13 +148,13 @@ async function audit(browser) {
   assert.equal(await page.getByText(/Filing inside Gas needs/).count(),0);
   await go("/log");
   await page.getByRole("button", { name: /Logged \(/ }).first().click();
-  const changedLine = () => page.getByText(/changed since filing\. Review the existing entry on ACGME\./).first();
+  const changedLine = () => page.getByText(/[Cc]hanged since filing\. Review the existing entry on ACGME\./).first();
   await changedLine().waitFor();
   assert.equal(await page.getByRole("button", { name: new RegExp(`${id}[\\s\\S]*Next: file on ACGME`) }).count(), 0);
   await tap("Delete " + id);
-  await text("Moved " + id + " to the trash (kept 30 days).").waitFor();
+  await page.getByText(new RegExp("^Moved .*\\(" + id + "\\) to the trash \\(kept 30 days\\)\\.$")).filter({ visible: true }).first().waitFor();
   assert.equal((await rows()).length,1);
-  await tap("Undo");
+  await page.getByRole("button", { name: /^Undo: Moved / }).filter({ visible: true }).first().click();
   await changedLine().waitFor();
   assert.deepEqual(await rows(),cases);
   console.log("History: changed values kept out of filing, delete and Undo retain original data and receipt");

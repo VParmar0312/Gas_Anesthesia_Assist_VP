@@ -7,7 +7,7 @@ import { fileText } from "./helpers/source";
 import { dateTitle, datesInWords, dayRangeIn, dayTitleIn, monthTitle } from "../utils/dayTitle";
 import { graduationPrompt } from "../content/acgme/graduation";
 import { rules } from "../content/acgme/rules";
-import { residencyEnd } from "../content/acgme/pace";
+import { residencyLastDay } from "../content/acgme/pace";
 import { ageBandFromMonths } from "../content/acgme/migrate";
 
 const flat = (p: string) => fileText(p).replace(/\s+/g, " ");
@@ -16,7 +16,7 @@ const SITES: { file: string; raw: RegExp; words: RegExp }[] = [
   {
     file: "app/(tabs)/log/index.tsx",
     raw: /Residency \$\{residency\.start\} to \$\{residencyEnd\(residency\)\}/,
-    words: /Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyEnd\(residency\)\)\}/,
+    words: /Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/,
   },
   {
     file: "app/(tabs)/log/rotations.tsx",
@@ -75,14 +75,14 @@ test("S-172: the older log's month filter still finds a case by the stored month
 test("S-172: the composed lines read in words for synthetic dates, as the Log tab composes them", () => {
   // Review fix: the lines below are the templates the screens draw (read from their source), so this fails on the old
   // code, where the residency line and the rotation range drew the stored days.
-  assert.match(flat("app/(tabs)/log/index.tsx"), /`Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyEnd\(residency\)\)\}/);
+  assert.match(flat("app/(tabs)/log/index.tsx"), /`Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /until \$\{dayTitleIn\(current\.end, today\)\}/);
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /detail=\{`\$\{dayRangeIn\(r\.start, r\.end, today\)\} · \$\{r\.service\}`\}/);
   const today = "2026-12-21";
   const residency = { start: "2025-07-01", years: 3 as const };
   assert.equal(
-    `Residency ${dateTitle(residency.start)} to ${dateTitle(residencyEnd(residency))}`,
-    "Residency 1 Jul 2025 to 1 Jul 2028",
+    `Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))}`,
+    "Residency 1 Jul 2025 to 30 Jun 2028",
   );
   // A rotation inside today's year has no year; one into the next year carries it, as Plan writes days.
   assert.equal(`until ${dayTitleIn("2026-12-28", today)}`, "until Mon 28 Dec");

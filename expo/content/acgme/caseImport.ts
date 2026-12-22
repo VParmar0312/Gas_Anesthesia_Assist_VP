@@ -16,7 +16,10 @@ import {
   anesthesiaTypes,
   caseTags,
   complications,
+  FINISH,
+  notedFields,
   uniqueCaseId,
+  UNSURE,
   ProcedureCategory,
   procedureCategories,
 } from "./caseModel";
@@ -401,6 +404,10 @@ export function readCaseList(
     ) as 1 | 2 | 3 | 4;
     const caseId = uniqueCaseId(ids, random);
     ids.add(caseId);
+    const missing = [
+      ageFrom(get("age")) ? "" : "age band",
+      /[1-6]/.test(get("asa")) ? "" : "ASA",
+    ].filter(Boolean);
     const draft: AcgmeCase = {
       caseId,
       date,
@@ -420,7 +427,8 @@ export function readCaseList(
       monitoring: [],
       procedure: procedure || undefined,
       reconcile: [
-        `Imported from your case list: confirm ${get("age") ? "" : "age band, "}ASA and the rest`,
+        // S-376: asGiven reads this note, so it names the age band and the ASA class only when the list gave neither.
+        `Imported from your case list: ${missing.length ? `confirm ${missing.join(", ")} and the rest` : "check the rest of the form"}`,
       ],
     };
     if (!date) return { draft, findings, skip: "no date", line };
@@ -509,6 +517,13 @@ function readGasExport(
     if (!here && GAS_ID.test(label)) lines.set(label, line);
     ids.add(caseId);
     const year = Number(get("year_in_program"));
+    const blank = [
+      get("kind") === "pain" || /^[1-6]$/.test(get("asa")) ? "" : "ASA class",
+      ageFrom(get("age_band")) ? "" : "Patient age band",
+    ].filter(Boolean);
+    // S-377: which of the two may never have been answered; only these two names are read, never the cell's own text.
+    const noted = notedFields(list("to_confirm"), UNSURE);
+    const unsure = ["ASA class", "Patient age band"].filter((f) => noted.includes(f));
     const procedure = clean("private_label").slice(0, 120);
     const note = clean("private_note").slice(0, 1000);
     const tags = known(caseTags, "tags");
@@ -525,7 +540,8 @@ function readGasExport(
       ...(note ? { note } : {}),
       ...(tags.length ? { tags } : {}),
       ...(problems.length ? { complications: problems } : {}),
-      reconcile: [GAS_IMPORTED, ...(get("to_confirm") ? [GAS_UNCONFIRMED] : [])],
+      // S-376: a blank ASA class or age band is still owed, so the copy keeps the note that says so.
+      reconcile: [GAS_IMPORTED, ...(get("to_confirm") ? [GAS_UNCONFIRMED] : []), ...(blank.length ? [FINISH + blank.join(", ")] : []), ...(unsure.length ? [UNSURE + unsure.join(", ")] : [])],
     };
     const draft: AcgmeCase =
       get("kind") === "pain"

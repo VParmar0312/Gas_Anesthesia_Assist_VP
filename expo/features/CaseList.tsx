@@ -9,7 +9,7 @@ import { usePagedCount } from "../components/ui/usePagedCount";
  * the trash lists what can be restored and for how many more days. Writes go to the trash first and to the log
  * second (and the reverse on restore), so a crash between the two can leave a case in both places but never lose it.
  */
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
@@ -30,7 +30,8 @@ import { useLocalDay } from "../services/useServiceDay";
 import { dayTitleIn } from "../utils/dayTitle";
 import { CaseCard, SwipeRow } from "../components/flow";
 import { ReadyList, WaitingList } from "./log/LogLists";
-import { loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
+import { givenCases } from "../content/caseWorkspace";
+import { cardTitle, loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
 import { isSample, withoutSamples } from "../content/sample";
 import { useQuickLog } from "./log/QuickLog";
 
@@ -49,14 +50,20 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     acgme && filing.loaded && !filing.error ? waitingCases(cases.data, filing.data) : [];
   // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
   const quick = useQuickLog();
-  const [removed, setRemoved] = useState<Trashed | null>(null);
-  const [failure, setFailure] = useState("");
-  const failed = (error: unknown) =>
-    setFailure(
-      error instanceof Error
-        ? error.message
-        : "Unable to save the change. Try again.",
-    );
+  const { data: work } = useStore(workspaceStore);
+  // S-377: a card shows only what was given (features/log/useGivenLog.ts).
+  const asLogged = quick?.asLogged ?? ((c: AcgmeCase) => c);
+  // S-393: a refused change is said in the pinned footer with the delete's Undo (LogFooter), not at the top of the list.
+  const setFailure = quick?.setFailure;
+  const failed = useCallback(
+    (error: unknown) =>
+      setFailure?.(
+        error instanceof Error
+          ? error.message
+          : "Unable to save the change. Try again.",
+      ),
+    [setFailure],
+  );
   const [show, setShow] = useState<CaseFilter>("All");
   const [open, setOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
@@ -70,13 +77,14 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       purgeTrash(trash.data, new Date()).length !== trash.data.length
     )
       void trashStore.update((v) => purgeTrash(v, new Date())).catch(failed);
-  }, [trash.loaded, trash.data]);
+  }, [trash.loaded, trash.data, failed]);
 
   // Y-11c: the quick log opens with this case copied to today (as Repeat last does for the newest case).
   const repeat = (c: AcgmeCase) =>
     router.push({ pathname: "/(tabs)/log", params: { repeat: c.caseId } });
-  const remove = async (selected: AcgmeCase) => {
-    setFailure("");
+  const remove = async (shownCase: AcgmeCase) => {
+    setFailure?.("");
+    const selected = cases.data.find((c) => c.caseId === shownCase.caseId) ?? shownCase;
     // S-175: the case's own page offers logging again, unless the case was sent to ACGME (kept logged, ADR-001);
     // while the filing record is unknown every case counts as sent, so none is offered for filing twice.
     const entry = await deleteLogged(
@@ -90,12 +98,11 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         !!filing.error ||
         ["filed", "submitted", "changed"].includes(filing.data[id]?.status ?? ""),
     );
-    if (entry) setRemoved(entry);
+    if (entry) quick?.showRemoved(entry, () => void restore(entry).catch(failed));
   };
   const restore = async (item: Trashed) => {
-    setFailure("");
+    setFailure?.("");
     await restoreLogged(acgmeCaseStore, trashStore, item, new Date(), workspaceStore);
-    setRemoved((current) => (current === item ? null : current));
   };
 
   // A case's filing state, for a resident once the receipts and the review list are known; null otherwise (a student's
@@ -117,17 +124,6 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const newest = newestFirst(filterCases(cases.data, show));
   return (
     <>
-      {failure ? <Notice error>{failure}</Notice> : null}
-      {removed && trash.data.includes(removed) && (
-        <Card>
-          <Txt>{`Moved ${removed.case.caseId} to the trash (kept 30 days).`}</Txt>
-          <Button
-            title="Undo"
-            subtle
-            onPress={() => void restore(removed).catch(failed)}
-          />
-        </Card>
-      )}
       <WaitingList waiting={waiting} onOpen={(c) => router.push(`/file/${c.caseId}`)} />
       {acgme && ready.length > 0 && (
         <ReadyList
@@ -170,7 +166,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                 {show === "All" ? "No cases yet." : "No cases with this tag."}
               </Txt>
             )}
-            {newest.slice(0, shown).map((c) => (
+            {newest.slice(0, shown).map(asLogged).map((c) => (
               // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are
               // buttons below.
               // S-374: the swiped row is the card alone, with its corners; its buttons sit close under it and well clear of
@@ -262,10 +258,13 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
               {trash.error && <Notice error>{trash.error}</Notice>}
               {trash.data.map((t) => (
                 <Card key={t.case.caseId}>
-                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(t.case)}`}</Txt>
+                  {/* S-388: named as its card was, so two deleted cases of one day are told apart. */}
+                  <Txt bold>{cardTitle(t.case)}</Txt>
+                  <Txt>{`${dayTitleIn(t.case.date, today)} · ${t.case.caseId} · ${summary(givenCases([t.case], work)[0])}`}</Txt>
                   <Txt muted>{`${daysLeft(t, now)} days left`}</Txt>
                   <Button
-                    title={`Restore ${t.case.caseId}`}
+                    title={`Restore ${cardTitle(t.case)}`}
+                    label={`Restore ${cardTitle(t.case)}, ${t.case.caseId}`}
                     subtle
                     onPress={() => void restore(t).catch(failed)}
                   />
