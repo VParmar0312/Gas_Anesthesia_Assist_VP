@@ -135,7 +135,28 @@ test("U4.1 fix: a logged or filed case on Plan offers no Remove: one swipe must 
   assert.ok(plain > 0, "a card that is not removable is drawn without SwipeRow");
   assert.ok(plain < src.indexOf('<SwipeRow key={c.id} radius={22} left={{ label: "Remove"'));
   assert.match(src, /const remove = \(c: PlanCard\) => \{ \/\/ [^\n]*? if \(!c\.removable\) return;/);
-  assert.match(src, /const anyPlan = loaded && hasRemovable\(planSections\(cases, today\)\);/);
+  assert.match(src, /const anyPlan = loaded && hasRemovable\(planSections\(cases, today, caseDeletes\.isPending\)\);/);
+});
+
+test("S-220: Edit plans / Done goes while the only plan waits out its Undo, and is back on Undo", () => {
+  const cases = [
+    mk("lap chole", "2026-12-08", "a"),
+    { ...mk("knee arthroscopy", "2026-12-06", "logged"), loggedAt: "2026-12-06T20:00:00Z" },
+  ];
+  const deletes = createUndoDelete({ setTimer: () => () => {}, locked: () => false, onBackground: () => () => {} });
+  const shown = () => hasRemovable(planSections(cases, today, deletes.isPending));
+  assert.equal(shown(), true);
+  deletes.start("a", () => {});
+  assert.equal(shown(), false, "only a toast and a logged case are left");
+  deletes.undo("a");
+  assert.equal(shown(), true);
+  // The screen asks the same question, and asks again whenever a delete starts, is undone or is written.
+  const src = fileText("app/(tabs)/plan/index.tsx").replace(/\s+/g, " ");
+  const screen = src.slice(src.indexOf("export default function Prepare()"));
+  assert.match(
+    screen,
+    /useSyncExternalStore\(caseDeletes\.subscribe, caseDeletes\.snapshot, caseDeletes\.snapshot\); const anyPlan = loaded && hasRemovable\(planSections\(cases, today, caseDeletes\.isPending\)\);/,
+  );
 });
 
 /** Every app route that only redirects (a file that renders <Redirect>), as its path. */

@@ -120,6 +120,21 @@ function SettingsForm() {
     typing("homeAttending");
     setAttendingDraft(v);
   };
+  // S-219: after a reset, a restore or an erase both fields show what is stored now, so leaving one later cannot write
+  // the old text back. An ordinary save does not run this, so the text being typed stays.
+  React.useEffect(() => {
+    let seen = preferencesStore.recoveries;
+    return preferencesStore.subscribe(() => {
+      if (preferencesStore.recoveries === seen) return;
+      seen = preferencesStore.recoveries;
+      const stored = preferencesStore.snapshot().data;
+      setHomeSite(stored.homeSite ?? "");
+      setHomeAttending(stored.homeAttending ?? "");
+      typed.current = {};
+      setNameProblem(null);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one subscription; the setters use only refs and state setters.
+  }, []);
   const saveHome = (key: "homeSite" | "homeAttending", raw: string) => {
     typed.current = { ...typed.current, [key]: undefined };
     const kept = homeName(raw);

@@ -32,10 +32,12 @@ class TestFlight(unittest.TestCase):
             tf.main()
 
     def test_check_is_local(self):
-        self.invoke("check")
+        with patch.object(tf, "installed", return_value=True):
+            self.invoke("check")
         self.assertEqual(self.calls, [
             (("git", "rev-parse", "--short", "HEAD"), tf.ROOT),
-            (("git", "status", "--porcelain", "--untracked-files=all"), tf.ROOT)])
+            (("git", "status", "--porcelain", "--untracked-files=all"), tf.ROOT),
+            (("npm", "run", "release:mock-check"), tf.ROOT / "expo")])
 
     def test_deploy(self):
         for flag in ["--remote", "--project-ref"]:
@@ -124,7 +126,10 @@ case "${0##*/}" in
     echo latest > supabase/.temp/cli-latest
     echo '{}' > supabase/.temp/linked-project.json
     ;;
-  npm|eas) test -f eas.json ;;
+  npm|eas) test -f eas.json
+    if [ "$*" = "${NPM_FAILS-}" ]; then echo "stub: FAIL"; exit 1; fi
+    if [ "$*" = ci ]; then mkdir -p node_modules; echo '{}' > node_modules/.package-lock.json; fi
+    ;;
 esac
 """)
             stub.chmod(0o755)
@@ -146,6 +151,36 @@ esac
         self.assertEqual(self.calls.read_text().splitlines()[-3:], [
             "npm ci", "npm run check",
             "eas build --platform ios --profile testflight --auto-submit-with-profile testflight"])
+
+    def test_check_fails_when_the_mock_check_fails(self):
+        # S-222: a release bundle that carries the mock ACGME origin fails `check`, with the check's own lines shown.
+        self.env["NPM_FAILS"] = "run release:mock-check"
+        result = self.invoke("check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("stub: FAIL", result.stdout)
+        self.assertIn("npm stopped (exit 1)", result.stderr)
+
+    def check_calls(self):
+        self.calls.unlink(missing_ok=True)
+        result = self.invoke("check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        return self.calls.read_text().splitlines()
+
+    def test_check_installs_when_the_install_does_not_match_the_lockfile(self):
+        # The guide's step 1 clones or pulls main, then runs `check`, before anything else has run npm ci.
+        install, no_install = ["npm ci", "npm run release:mock-check"], ["npm run release:mock-check"]
+        self.assertEqual(self.check_calls(), install, "a fresh clone")
+        self.assertEqual(self.check_calls(), no_install, "already installed")
+        (self.root / "expo/package-lock.json").write_text('{"version":"pulled"}')
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qam", "a pull")
+        self.assertEqual(self.check_calls(), install, "the pull changed the lockfile")
+        self.assertEqual(self.check_calls(), no_install, "installed again")
+
+    def test_check_installs_over_an_unfinished_install(self):
+        # An npm ci that was stopped leaves node_modules without the file npm writes last.
+        (self.root / "expo/node_modules/some-package").mkdir(parents=True)
+        self.assertEqual(self.check_calls(), ["npm ci", "npm run release:mock-check"])
 
     def test_real_edits_still_stop_every_action(self):
         (self.root / "expo/extra.ts").write_text("not printed")

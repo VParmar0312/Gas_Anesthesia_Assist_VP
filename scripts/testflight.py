@@ -42,6 +42,13 @@ def require_clean():
              "\nKeep your edits. See ops/guides/TESTFLIGHT-LOOP.md for a separate clean checkout.")
 
 
+def installed():
+    # npm writes node_modules/.package-lock.json last, so a missing one is an install that never finished, and one older
+    # than package-lock.json is an install from before the lockfile changed (a pull).
+    marker = ROOT / "expo/node_modules/.package-lock.json"
+    return marker.is_file() and marker.stat().st_mtime_ns >= (ROOT / "expo/package-lock.json").stat().st_mtime_ns
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["check", "deploy", "build"])
@@ -49,6 +56,11 @@ def main():
     preflight()
     require_clean()
     if action == "check":
+        # S-222: a release export must not carry the mock ACGME origin (expo/scripts/release-mock-check.ts). The guide
+        # runs `check` first, after a clone or a pull, so install when the packages do not match the lockfile.
+        if not installed():
+            run("npm", "ci", cwd=ROOT / "expo")
+        run("npm", "run", "release:mock-check", cwd=ROOT / "expo")
         return
     for tool in (["supabase"] if action == "deploy" else ["npm", "eas"]):
         if not shutil.which(tool):

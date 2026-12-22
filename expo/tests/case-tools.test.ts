@@ -535,3 +535,17 @@ test("S-004 review: chip results keep small values and a stated weight out of ra
   assert.equal(body.needs, undefined);
   assert.equal(body.suggested, true);
 });
+
+test("S-224: the other-weight rule is defined once, in content/weightBasis.ts, and caseTools imports it", () => {
+  const root = path.join(__dirname, "..");
+  const files = ["app", "components", "content", "features", "services", "utils"].flatMap((d) =>
+    (fs.readdirSync(path.join(root, d), { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f))
+      .map((f) => path.join(d, f)),
+  );
+  assert.ok(files.length > 200, String(files.length));
+  // By its name, or by the pattern under another name.
+  const defines = files.filter((f) => /\b(?:const|let|var) OTHER_WEIGHT\b|lean\|ideal\|predicted\|adjusted/.test(fs.readFileSync(path.join(root, f), "utf8")));
+  assert.deepEqual(defines, [path.join("content", "weightBasis.ts")]);
+  assert.match(fileText("content/caseTools.ts"), /import \{ OTHER_WEIGHT \} from "\.\/weightBasis";/);
+});

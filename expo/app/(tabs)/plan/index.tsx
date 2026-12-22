@@ -226,8 +226,10 @@ export default function Prepare() {
   const { data: cases, loaded } = useStore(workspaceStore);
   const today = useLocalDay();
   const [editing, setEditing] = useState(false);
-  // U4.1 fix: Edit plans shows only when some card can be removed (a logged or filed case cannot).
-  const anyPlan = loaded && hasRemovable(planSections(cases, today));
+  // U4.1 fix: Edit plans shows only when some card can be removed (a logged or filed case cannot). S-220: nor can a
+  // plan waiting out its Undo, so this re-reads the pending deletes as Preparations does.
+  useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
+  const anyPlan = loaded && hasRemovable(planSections(cases, today, caseDeletes.isPending));
   const titleStyle = useRoleStyle("cardTitle");
   const titleProps = useRoleProps("cardTitle");
   return (

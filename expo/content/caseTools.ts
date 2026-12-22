@@ -11,6 +11,7 @@ import { caseRiskScores, caseToolExtras, type ExtraToolId } from "./caseRisk";
 import { caseMeasures, caseToolLinks, prefillFor } from "./caseSizing";
 import type { GasCase } from "./caseWorkspace";
 import { calculateTool, toolDefinitions } from "./tools";
+import { OTHER_WEIGHT } from "./weightBasis";
 
 export type ToolReason =
   | "setup"
@@ -72,9 +73,6 @@ const SHORT: Record<string, string> = {
   "fire-risk": "Fire risk",
   cylinder: "O₂ cylinder",
 };
-
-/** A weight field that asks for another basis (lean, ideal); the case's measured weight never fills it. */
-const OTHER_WEIGHT = /\b(?:lean|ideal|predicted|adjusted)\b/i;
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
