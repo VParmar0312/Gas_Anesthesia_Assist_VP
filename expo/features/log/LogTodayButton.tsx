@@ -7,6 +7,8 @@ import { owed, type GasCase } from "../../content/caseWorkspace";
 import { logView } from "../../content/onboarding";
 import {
   acgmeCaseStore,
+  filingStore,
+  maybeSent,
   usePreference,
   useStore,
   workspaceStore,
@@ -63,6 +65,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
         label={title}
         subtle={group === "earlier"}
         action={async () => {
+          await filingStore.load(); // S-456: `maybeSent` reads it
           const result = await saveToLog(
             workspaceStore,
             acgmeCaseStore,
@@ -70,6 +73,8 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             new Date(),
             incomplete ? "finish-later" : "ready",
             batchKeep,
+            undefined,
+            maybeSent,
           );
           // A case given a suggestion since this render is left out by `keep`: it is one more to check.
           const toCheck = rows.filter((c) => !batchKeep(c) || result.left.includes(c.id));

@@ -14,7 +14,7 @@ import { View } from "react-native";
 import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
-import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import {
   CaseFilter,
   daysLeft,
@@ -102,7 +102,8 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   };
   const restore = async (item: Trashed) => {
     setFailure?.("");
-    await restoreLogged(acgmeCaseStore, trashStore, item, new Date(), workspaceStore);
+    await filingStore.load(); // S-456: `maybeSent` reads it
+    await restoreLogged(acgmeCaseStore, trashStore, item, new Date(), workspaceStore, maybeSent);
   };
 
   // A case's filing state, for a resident once the receipts and the review list are known; null otherwise (a student's

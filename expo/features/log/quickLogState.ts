@@ -30,7 +30,7 @@ import { finishWith } from "./toFinish";
 import { useFeedback } from "../case/usePageState";
 import { useGivenLog } from "./useGivenLog";
 import type { LogField } from "../../content/logQuestions";
-import { answerLogged } from "../../services/workspaceLog";
+import { answerLogged, confirmLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import {
   rotationOn,
@@ -40,7 +40,6 @@ import {
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import {
   canSave,
-  confirmDraft,
   defaultsFrom,
   draftFromCase,
   repeatSource,
@@ -250,7 +249,7 @@ export function useQuickLogState(acgme: boolean) {
     }
     if (editing) {
       // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
-      await acgmeCaseStore.update((v) => confirmDraft(v, editing, cleaned));
+      await confirmLogged(workspaceStore, acgmeCaseStore, editing, cleaned);
       feel("caseSaved");
       setEditing(null);
       setSaved(null);

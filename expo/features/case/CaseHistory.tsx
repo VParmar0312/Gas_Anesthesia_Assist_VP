@@ -3,9 +3,8 @@ import { AppState, useWindowDimensions } from "react-native";
 import { Button, Heading, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { redoEvent, undoable, undoEvent, type GasCase } from "../../content/caseWorkspace";
-import { acgmeCaseStore, filingStore, trashStore, useStore, workspaceStore } from "../../services/data";
-import { deleteCaseLine, trashLogEntry } from "../../services/logTrash";
-import { isSent } from "../../content/acgme/filingStatus";
+import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../../services/data";
+import { deleteCaseLine, removePage, trashLogEntry } from "../../services/logTrash";
 import { feel } from "../../services/haptics";
 import { lockedNow } from "../AppLock";
 import { unsavedNotes } from "./CaseNotes";
@@ -34,12 +33,6 @@ export const caseDeletes = createUndoDelete({
 // S-139: a delete the phone refused plays the "not saved" haptic once, wherever the case is showing (the OR tab and
 // /case/[id] can both show it); the page that shows the case says why (usePendingDelete).
 caseDeletes.onFailed(() => feel("saveFailed"));
-
-/** S-263: while the filing record is unknown every case counts as sent, as on the Log tab, so its log entry stays. */
-const sent = (caseId: string) => {
-  const filing = filingStore.snapshot();
-  return !filing.loaded || !!filing.error || isSent(filing.data[caseId]);
-};
 
 /**
  * U2.1 (S-076): the case page's "History and delete" fold: what was added, each undoable step, and Delete this case.
@@ -70,8 +63,8 @@ export function CaseHistory({
     });
   };
   const { data: log } = useStore(acgmeCaseStore);
-  useStore(filingStore); // `sent` reads it
-  const line = deleteCaseLine(c, log, sent);
+  useStore(filingStore); // `maybeSent` reads it
+  const line = deleteCaseLine(c, log, maybeSent);
   return (
     <>
       <Heading>What was added</Heading>
@@ -105,8 +98,8 @@ export function CaseHistory({
             // S-263: its log entry goes to the Trash in the same step, unless the case was sent to ACGME. The case as it
             // is now, not as it was at the tap: it can have changed during the Undo window.
             const page = workspaceStore.snapshot().data.find((x) => x.id === c.id);
-            if (page) await trashLogEntry(page, acgmeCaseStore, trashStore, new Date(), sent);
-            await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+            if (page) await trashLogEntry(page, acgmeCaseStore, trashStore, new Date(), maybeSent, workspaceStore);
+            await removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent);
             // S-113: typed notes a refused save left in memory go with the case.
             unsavedNotes.delete(c.id);
             if (go) onDeleted?.();

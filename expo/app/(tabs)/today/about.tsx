@@ -34,7 +34,10 @@ import {
   planTemplateStore,
   phraseStore,
   acgmeCaseStore,
+  filingStore,
   homeResidency,
+  maybeSent,
+  trashStore,
 } from "../../../services/data";
 import {
   mergeById,
@@ -44,6 +47,7 @@ import {
 } from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
+import { addPages, addRows } from "../../../services/workspaceLog";
 import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
@@ -510,25 +514,16 @@ function SettingsForm() {
             title="Check and restore"
             action={async () => {
               const b = readBackup(restore);
+              await filingStore.load();
               if (b.kind === "acgme") {
-                let r = { added: 0, kept: 0 };
-                await acgmeCaseStore.update((v) => {
-                  const m = mergeById(v, b.cases, (c) => c.caseId);
-                  r = m;
-                  return m.merged;
-                });
+                const r = await addRows(workspaceStore, acgmeCaseStore, b.cases, maybeSent);
                 setMessage(
                   `Case log: added ${r.added}, already here ${r.kept}.`,
                 );
               } else {
-                let c = { added: 0, kept: 0 };
+                const c = await addPages(workspaceStore, acgmeCaseStore, b.cases, trashStore, maybeSent);
                 let l = { added: 0, kept: 0 };
                 let p = 0;
-                await workspaceStore.update((v) => {
-                  const m = mergeById(v, b.cases, (x) => x.id);
-                  c = m;
-                  return m.merged;
-                });
                 await myChecklistStore.update((v) => {
                   const m = mergeById(v, b.checklists, (x) => x.id);
                   l = m;

@@ -167,7 +167,7 @@ test("S-175: without a workspace the old calls behave as before (D-14 trash, tes
 test("S-175: the Log tab passes the workspace and the sent filter to delete and restore", () => {
   const list = fileText("features/CaseList.tsx").replace(/\s+/g, " ");
   assert.match(list, /deleteLogged\( acgmeCaseStore, trashStore, selected, new Date\(\), workspaceStore, \(id\) => !filing\.loaded \|\| !!filing\.error \|\| \["filed", "submitted", "changed"\]\.includes\(filing\.data\[id\]\?\.status \?\? ""\), \)/);
-  assert.match(list, /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore\)/);
+  assert.match(list, /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore, maybeSent\)/);
   // FinishCase's "In your case log" lines key on the workspace case's loggedAt, which the delete clears.
   assert.match(fileText("features/case/FinishCase.tsx").replace(/\s+/g, " "), /\{c\.loggedAt \? \(/);
 });
@@ -377,11 +377,11 @@ test("S-175 fix 2 (states): a deleted case's page restores its Trash entry with 
   const finish = fileText("features/case/FinishCase.tsx").replace(/\s+/g, " ");
   const fn = finish.slice(finish.indexOf("export function FinishCase("));
   // The same call, with the same stores, as the Log tab's Trash (features/CaseList.tsx `restore`).
-  const call = "restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore)";
+  const call = "restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore, maybeSent)";
   assert.ok(fn.includes(call), "the page runs the Log tab's restore");
   assert.match(
     fileText("features/CaseList.tsx").replace(/\s+/g, " "),
-    /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore\)/,
+    /restoreLogged\(acgmeCaseStore, trashStore, item, new Date\(\), workspaceStore, maybeSent\)/,
   );
   assert.match(fn, /title: RESTORE_FROM_TRASH,/);
   assert.match(fn, /if \(restoring\) return; setRestoring\(true\);/, "a second tap while it runs does nothing");

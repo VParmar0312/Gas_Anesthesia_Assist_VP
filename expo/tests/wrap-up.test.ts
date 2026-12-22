@@ -539,7 +539,7 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\)\);/);
   assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
   // S-178 fix pass 2: the Log hands plan.log to saveToLog with wrapUpKeep, which leaves out a case changed since.
-  assert.match(src, /const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep\);/);
+  assert.match(src, /const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep, undefined, maybeSent\);/);
   assert.match(src, /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\)/);
   assert.doesNotMatch(src, /saveToLog\([^)]*plan\.ready/);
   assert.match(src, /if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round label=\{`Log \$\{c\.title\}\. It owes nothing\.`\}/);
@@ -852,7 +852,7 @@ test("S-180: the one Log applies the answers to the stored case as the write fin
   assert.doesNotMatch(src, /byId/);
   assert.match(
     src,
-    /await workspaceStore\.update\(\(v\) => wrapUpWrite\(v, answers, now\)\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep\);/,
+    /await editPages\(workspaceStore, acgmeCaseStore, \(v\) => wrapUpWrite\(v, answers, now\), maybeSent\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep, undefined, maybeSent\);/,
   );
   assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
 });

@@ -1,7 +1,7 @@
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { asGiven, caseProblems, FINISH, LIST_NOTE } from "../../content/acgme/caseModel";
+import { asGiven, caseProblems, FINISH } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
-import type { GasCase } from "../../content/caseWorkspace";
+import { confirmAsks, type GasCase } from "../../content/caseWorkspace";
 import {
   answerLogQuestion,
   logQuestions,
@@ -41,12 +41,13 @@ const shell = (draft: AcgmeCase): GasCase => ({
 
 /**
  * A case is to finish when it was saved with fields owed ("Finish: …", asUnfinished) and still owes them. U3.7
- * (S-083): never the welcome sample. S-452: nor one still carrying its list's note; the confirm sheet settles that whole.
+ * (S-083): never the welcome sample. S-452, S-456: nor one with any other note, such as an import's; the confirm sheet
+ * settles that whole.
  */
 export const isToFinish = (c: AcgmeCase) =>
   !isSample(c) &&
-  !(c.reconcile ?? []).some((r) => LIST_NOTE.test(r)) &&
-  (c.reconcile ?? []).some((r) => r.startsWith(FINISH)) &&
+  !!c.reconcile?.length &&
+  c.reconcile.every((r) => r.startsWith(FINISH)) &&
   caseProblems(asGiven(c)).length > 0;
 
 export function finishRow(stored: AcgmeCase, context: LogContext = {}): FinishRow {
@@ -79,7 +80,9 @@ export function finishWith(
   now: Date,
 ): AcgmeCase | undefined {
   const c = asGiven(stored);
-  const answered = answerLogQuestion(shell(c), field, [value], now).draft;
+  // S-456: asked as its page asks it, so a class typed with an E ("asa 4E") turns Emergency on here too.
+  const asked = field === "asa" ? { ...shell(c), asks: confirmAsks(["asa"]) } : shell(c);
+  const answered = answerLogQuestion(asked, field, [value], now).draft;
   if (answered === c || caseProblems(answered).length) return undefined;
   const reconcile = (answered.reconcile ?? []).filter(
     (r) => !r.startsWith(FINISH),

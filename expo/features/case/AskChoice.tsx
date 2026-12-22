@@ -8,9 +8,11 @@ import {
   type CaseAsk,
   type GasCase,
 } from "../../content/caseWorkspace";
+import { answerLogQuestion, savedFields } from "../../content/logQuestions";
 import {
   acgmeCaseStore,
   filingStore,
+  maybeSent,
   useStore,
   workspaceStore,
 } from "../../services/data";
@@ -38,12 +40,17 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
       ).catch(() => setFailed(true));
       return;
     }
+    // S-456: through the log sheet's own answer for the class, so one typed with an E ("asa 4E") turns Emergency on.
     void editCaseFields(
       workspaceStore,
       acgmeCaseStore,
       c.id,
-      (x) => answerAsk(x, a.field, v, new Date(), isOther),
-      [a.field],
+      (x) =>
+        a.field === "asa"
+          ? answerLogQuestion(x, "asa", [v], new Date())
+          : answerAsk(x, a.field, v, new Date(), isOther),
+      (before, after) => savedFields(a.field, before, after),
+      maybeSent,
     ).catch(() => setFailed(true));
   };
   const all = askAllowed(a.field);

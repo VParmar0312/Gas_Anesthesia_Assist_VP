@@ -28,8 +28,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { type Href, useRouter } from "expo-router";
 import { Button, Check, Notice, Row, RowGroup, Skeleton, Txt } from "../../components/ui";
-import { acgmeCaseStore, useStore, workspaceStore } from "../../services/data";
-import { saveToLog } from "../../services/workspaceLog";
+import { acgmeCaseStore, filingStore, maybeSent, useStore, workspaceStore } from "../../services/data";
+import { editPages, saveToLog } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import { knownValues } from "../../content/acgme/quickLog";
 import { useLocalDay } from "../../services/useServiceDay";
@@ -108,12 +108,12 @@ export function WrapUp() {
     setFailed("");
     try {
       const now = new Date();
-      // Only the answered cases are written; the answers go on first, so a case skipped here keeps them in the wrap-up.
-      // S-180: applied to each case as the store holds it now (never a render snapshot, services/workspaceLog.ts).
-      // S-178 fix pass 2: saveToLog leaves out, under its queue, a case whose values differ from this render's.
-      await workspaceStore.update((v) => wrapUpWrite(v, answers, now));
+      // The answers go on first, so a case skipped here keeps them; each on the stored case, never a render snapshot
+      // (S-180). saveToLog leaves out a case whose values differ from this render's (S-178).
+      await filingStore.load(); // S-456: `maybeSent` reads it
+      await editPages(workspaceStore, acgmeCaseStore, (v) => wrapUpWrite(v, answers, now), maybeSent);
       const keep = wrapUpKeep(plan.cases);
-      const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep);
+      const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep, undefined, maybeSent);
       const changed = result.left.length;
       if (plan.log.length > changed) feel("caseSaved"); // Nothing logged (every case changed): no success haptic.
       setSaid(

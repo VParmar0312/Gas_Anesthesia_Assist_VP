@@ -18,15 +18,17 @@ import { readCaseList } from "../content/acgme/caseImport";
 import { deriveRequirements } from "../content/cases";
 import { caseWords } from "../services/search";
 import { summary } from "../features/log/caseLine";
-import { loggedCard, toFinishCard, toFinishCases } from "../features/log/logListsModel";
+import { finishPage, loggedCard, toFinishCard, toFinishCases } from "../features/log/logListsModel";
 import { finishRow, finishWith, isToFinish } from "../features/log/toFinish";
 import { tallyRepeat } from "../features/log/tally";
 import { owedLine as cardOwedLine } from "../components/flow/model";
 import { planCard } from "../features/plan/planModel";
 import { caseView } from "../features/case/caseView";
-import { trashLogEntry } from "../services/logTrash";
-import { editCaseFields, answerLogged } from "../services/workspaceLog";
-import { readyToFile } from "../content/acgme/batch";
+import { deleteLogged, removePage, restoreLogged, trashLogEntry } from "../services/logTrash";
+import * as both from "../services/workspaceLog";
+import { editCaseFields, answerLogged, saveToLog } from "../services/workspaceLog";
+import { answerLogQuestion, changeLogAnswer, savedFields } from "../content/logQuestions";
+import { readyToFile, requiredReviews } from "../content/acgme/batch";
 import { Store } from "../services/store";
 
 const now = new Date("2026-12-22T12:00:00Z");
@@ -310,14 +312,21 @@ test("S-399: Progress prints the residency's last day, as Preferences does", () 
 /** The two stores as they are on the phone, holding these pages and rows. */
 async function stores(pages: GasCase[], rows: AcgmeCase[]) {
   const disk = new Map<string, string>();
-  const kv = { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => void disk.set(k, v) };
+  let refused = "";
+  const kv = {
+    getItem: async (k: string) => disk.get(k) ?? null,
+    setItem: async (k: string, v: string) => {
+      if (k === refused) throw Error("full");
+      disk.set(k, v);
+    },
+  };
   const log = new Store<AcgmeCase[]>(kv, "log", [], quick.isAcgmeCases);
   const work = new Store<GasCase[]>(kv, "work", [], ws.isGasCases);
   const trash = new Store<Trashed[]>(kv, "trash", [], isTrash);
   await log.load(); await work.load(); await trash.load();
   await log.update(() => rows);
   await work.update(() => pages);
-  return { log, work, trash };
+  return { log, work, trash, refuse: (key: string) => (refused = key) };
 }
 
 test("S-450: deleting a page keeps an answer the resident gave, though a question about it is open again", async () => {
@@ -363,5 +372,464 @@ test("S-452: a case still carrying its list's note draws no chips; the confirm s
     assert.ok(row.reconcile!.some((r) => r.startsWith("Finish: ")));
     assert.equal(isToFinish(row), false, note);
     assert.ok(toFinishCases([row]).length, "it still waits under To finish");
+  }
+});
+
+/* S-456: a case page, its log row and its Trash entry agree. */
+
+type Stores = Awaited<ReturnType<typeof stores>>;
+/** The resident answers a question on the case's page. */
+const answerOn = (s: Stores, id: string, field: "asa" | "ageBand", value: string) =>
+  editCaseFields(s.work, s.log, id, (c) => answerLogQuestion(c, field, [value], now), (b, a) => savedFields(field, b, a));
+/** ASA class, Emergency and age band, as the row or page holds them. */
+const facts = (c: AcgmeCase) => [(c as ProcedureCase).asa, (c as ProcedureCase).emergency, c.ageBand];
+const never = () => false;
+const offered = (s: Stores) =>
+  readyToFile(s.log.snapshot().data, {}, requiredReviews(s.work.snapshot().data), DAY).length;
+/** A logged case whose page asks for the ASA class alone. */
+const asksAsa = (): GasCase => ({
+  ...logged.cases[0], asks: logged.cases[0].asks!.filter((a) => a.field === "asa"),
+});
+
+test("S-456: Log case refused at its second write; an answer given on the page then still reaches the row", async () => {
+  const s = await stores([page], []);
+  s.refuse("work");
+  await assert.rejects(saveToLog(s.work, s.log, [page.id], now, "finish-later"));
+  s.refuse("");
+  assert.equal(s.log.snapshot().data.length, 1);
+  await answerOn(s, page.id, "asa", "4");
+  await answerOn(s, page.id, "ageBand", "≥65 years");
+  assert.deepEqual(facts(s.log.snapshot().data[0]), [4, false, "≥65 years"]);
+  await saveToLog(s.work, s.log, [page.id], now, "ready");
+  assert.deepEqual(facts(s.log.snapshot().data[0]), facts(s.work.snapshot().data[0].draft));
+});
+
+test("S-456: answers given on the page after its row was deleted go to Trash with the page, and come back", async () => {
+  const s = await stores(logged.cases, logged.log);
+  await deleteLogged(s.log, s.trash, s.log.snapshot().data[0], now, s.work, never);
+  await answerOn(s, page.id, "asa", "4");
+  const p = s.work.snapshot().data[0];
+  await trashLogEntry(p, s.log, s.trash, now, never);
+  await s.work.update(() => []);
+  await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work);
+  const [row] = read(s.log.snapshot().data, []);
+  assert.equal((row as ProcedureCase).asa, 4);
+  assert.deepEqual(model.caseProblems(row), ["Patient age band"], "the age nobody gave is still owed");
+  assert.equal(offered(s), 0);
+});
+
+test("S-456: a chip on a case with no page keeps the Emergency typed with its class", () => {
+  const row = quick.asUnfinished({ ...whole, procedure: "ex lap GA 70M asa 4E", asa: undefined } as unknown as AcgmeCase);
+  assert.deepEqual(facts(finishWith(row, "asa", "4", now)!), [4, true, whole.ageBand]);
+  assert.deepEqual(facts(finishWith(row, "asa", "3", now)!), [3, false, whole.ageBand], "another class leaves it off");
+});
+
+test("S-456: a chip settles a page that is not marked logged, on the Log tab and in the weekly review", async () => {
+  const { loggedAt: _, ...open } = asksAsa();
+  const row = quick.asUnfinished({ ...logged.log[0], asa: undefined } as unknown as AcgmeCase);
+  const s = await stores([open], [row]);
+  await answerLogged(s.work, s.log, finishWith(read([row], [open])[0], "asa", "4", now)!, "asa", "4", now);
+  assert.deepEqual(ws.openRequiredAsks(s.work.snapshot().data[0]), []);
+  assert.deepEqual(facts(s.work.snapshot().data[0].draft), facts(s.log.snapshot().data[0]));
+  assert.equal(offered(s), 1);
+  assert.match(flat("features/review/FinishChips.tsx"), /await answerLogged\(workspaceStore, acgmeCaseStore, done, field, value, new Date\(\)\);/);
+});
+
+test("S-456: the card of a case whose page still owes its site and attending keeps opening the page", () => {
+  const c = asksAsa();
+  const p = { ...c, asks: undefined, draft: { ...c.draft, site: "", attending: "" } } as GasCase;
+  const row = quick.asUnfinished(p.draft);
+  assert.equal(finishPage(row, [p]), p);
+  const done = { ...p, draft: { ...p.draft, site: "Main Hosp", attending: "Alpha" } } as GasCase;
+  assert.equal(finishPage(row, [done]), undefined, "the page owes nothing, so the sheet settles the row");
+});
+
+test("S-456: a case from Gas's own CSV export draws no chips; the confirm sheet settles it whole", () => {
+  const row = quick.asUnfinished({
+    ...whole, asa: undefined, reconcile: ["Imported from a Gas export: check that it is not already on ACGME"],
+  } as unknown as AcgmeCase);
+  assert.ok(row.reconcile!.some((n) => n.startsWith("Finish: ")));
+  assert.equal(isToFinish(row), false);
+  assert.equal(toFinishCases([row]).length, 1, "it still waits under To finish");
+});
+
+test("S-456: a restored row owes only what its page still asks", async () => {
+  const c = asksAsa();
+  const s = await stores([c], [quick.asUnfinished({ ...logged.log[0], asa: undefined } as unknown as AcgmeCase)]);
+  await deleteLogged(s.log, s.trash, s.log.snapshot().data[0], now, s.work, never);
+  // The class the draft already held, so the page's draft reads as unchanged (S-208).
+  await answerOn(s, c.id, "asa", "2");
+  await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work);
+  assert.equal(s.log.snapshot().data[0].reconcile, undefined);
+  assert.deepEqual(facts(s.log.snapshot().data[0]), facts(s.work.snapshot().data[0].draft));
+});
+
+test("S-456: a page delete refused after its row went to Trash; Restore never brings back what the page has changed", async () => {
+  const c = { ...logged.cases[0], asks: undefined } as GasCase;
+  const s = await stores([c], [c.draft]);
+  await trashLogEntry(c, s.log, s.trash, now, never, s.work);
+  // The page is still here, for its own delete was refused.
+  await editCaseFields(s.work, s.log, c.id, (x) => changeLogAnswer(x, "ageBand", ["≥65 years"], now), ["ageBand"]);
+  assert.equal(s.work.snapshot().data[0].draft.ageBand, "≥65 years");
+  await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work).catch(() => {});
+  // Restore refused (S-208) or carried the edit; either way the case is logged with what its page says.
+  await saveToLog(s.work, s.log, [c.id], now, "ready", undefined, s.trash);
+  assert.deepEqual(s.log.snapshot().data.map((row) => row.ageBand), ["≥65 years"]);
+  assert.match(flat("features/case/CaseHistory.tsx"), /trashLogEntry\(page, acgmeCaseStore, trashStore, new Date\(\), maybeSent, workspaceStore\)/);
+});
+
+test("S-456: the confirm sheet's Save reaches the case's page, and a refused write leaves both as they were", async () => {
+  const c = asksAsa();
+  const s = await stores([c], logged.log);
+  const [row] = s.log.snapshot().data;
+  const edited = { ...row, asa: 3, emergency: true, attending: "Beta" } as AcgmeCase;
+  s.refuse("work");
+  await assert.rejects(both.confirmLogged(s.work, s.log, row, edited));
+  s.refuse("");
+  assert.deepEqual([facts(s.log.snapshot().data[0]), s.work.snapshot().data[0]], [facts(row), c]);
+  await both.confirmLogged(s.work, s.log, s.log.snapshot().data[0], edited);
+  const p = s.work.snapshot().data[0];
+  assert.deepEqual(facts(p.draft), [3, true, row.ageBand]);
+  assert.deepEqual([p.draft.attending, ws.owed(p).length], ["Beta", 0]);
+  assert.match(flat("features/log/quickLogState.ts"), /await confirmLogged\(workspaceStore, acgmeCaseStore, editing, cleaned\);/);
+});
+
+test("S-456: an older backup never makes a page and its row disagree", async () => {
+  const p = { ...logged.cases[0], asks: undefined, draft: { ...logged.cases[0].draft, asa: 4 } } as GasCase;
+  const old = { ...p.draft, asa: 1 } as AcgmeCase;
+  const page4 = await stores([p], []);
+  assert.equal((await both.addRows(page4.work, page4.log, [old])).added, 1);
+  assert.deepEqual(facts(page4.log.snapshot().data[0]), facts(p.draft), "the page on the phone is what counts");
+  assert.deepEqual(ws.openRequiredAsks(page4.work.snapshot().data[0]), ["ASA class"], "both were given, so it is asked");
+  const row4 = await stores([], [p.draft]);
+  assert.equal((await both.addPages(row4.work, row4.log, [{ ...p, draft: old } as GasCase])).added, 1);
+  assert.deepEqual(facts(row4.work.snapshot().data[0].draft), facts(p.draft), "so is the row on the phone");
+  assert.deepEqual(ws.openRequiredAsks(row4.work.snapshot().data[0]), ["ASA class"]);
+  assert.deepEqual([offered(page4), offered(row4)], [0, 0], "neither is filed until the resident answers once");
+  await answerOn(row4, p.id, "asa", "1");
+  assert.deepEqual([facts(row4.log.snapshot().data[0])[0], offered(row4)], [1, 1]);
+  const about = flat("app/(tabs)/today/about.tsx");
+  assert.match(about, /addRows\(workspaceStore, acgmeCaseStore, b\.cases, maybeSent\)/);
+  assert.match(about, /addPages\(workspaceStore, acgmeCaseStore, b\.cases, trashStore, maybeSent\)/);
+});
+
+test("S-456: an ASA question left on a pain case holds nothing up", () => {
+  const { asa: _a, emergency: _e, anesthesia: _t, ...rest } = whole;
+  const pain = { ...rest, kind: "pain", pain: "New patient evaluation" } as unknown as AcgmeCase;
+  const c = { ...asksAsa(), draft: pain } as GasCase;
+  assert.deepEqual(ws.owed(c), []);
+  assert.equal(readyToFile([pain], {}, requiredReviews([c]), DAY).length, 1);
+});
+
+test("S-456: the page's own ASA chip goes through the log sheet's answer, so a typed E is kept", () => {
+  assert.match(
+    flat("features/case/AskChoice.tsx"),
+    /a\.field === "asa" \? answerLogQuestion\(x, "asa", \[v\], new Date\(\)\)/,
+  );
+});
+
+/** A logged case with every answer given, its class `asa`. */
+const givenPage = (asa: number): GasCase => ({
+  ...logged.cases[0], asks: undefined, draft: { ...logged.cases[0].draft, asa } as AcgmeCase,
+});
+const editOn = (s: Stores, id: string, field: "site" | "asa" | "ageBand", value: string) =>
+  editCaseFields(s.work, s.log, id, (c) => changeLogAnswer(c, field, [value], now), (b, a) => savedFields(field, b, a));
+
+test("S-456: a filed row takes only the field that was edited on its page, and none when nothing was", async () => {
+  // Filed as ASA 4; a later question about the class was answered 3 on the page only (AskChoice).
+  const filed = givenPage(4).draft;
+  const s = await stores([givenPage(3)], [filed]);
+  await editOn(s, page.id, "site", filed.site);
+  assert.deepEqual(s.log.snapshot().data[0], filed);
+  const asShown = (c: GasCase) => changeLogAnswer(c, "asa", ["3"], now);
+  await editCaseFields(s.work, s.log, page.id, asShown, ["asa"], () => true);
+  assert.deepEqual(s.log.snapshot().data[0], filed, "the class its page already shows changes nothing either");
+  assert.match(flat("features/LogFlow.tsx"), /editCaseFields\( workspaceStore, acgmeCaseStore, c\.id, change, fields, maybeSent, \)/);
+  await editOn(s, page.id, "site", "West Hosp");
+  assert.deepEqual(s.log.snapshot().data[0], { ...filed, site: "West Hosp" });
+});
+
+test("S-456: an answer the page already shows still reaches a row a full disk left different", async () => {
+  const s = await stores([givenPage(3)], [givenPage(1).draft]);
+  await editOn(s, page.id, "asa", "3");
+  assert.equal(facts(s.log.snapshot().data[0])[0], 3);
+});
+
+test("S-456: a sent case's row comes back from a backup as it was filed, and its page is never asked again", async () => {
+  const filed = givenPage(4).draft;
+  const s = await stores([givenPage(3)], []);
+  await both.addRows(s.work, s.log, [filed], () => true);
+  assert.deepEqual([s.log.snapshot().data[0], s.work.snapshot().data[0]], [filed, givenPage(3)]);
+  const { loggedAt: _, ...open } = givenPage(3);
+  const t = await stores([], [filed]);
+  await both.addPages(t.work, t.log, [open], t.trash, () => true);
+  const back = t.work.snapshot().data[0];
+  assert.deepEqual(t.log.snapshot().data[0], filed);
+  assert.deepEqual([facts(back.draft), ws.owed(back)], [facts(filed), []]);
+  assert.ok(back.loggedAt, "marked logged now, so the page knows it was sent");
+  assert.match(flat("features/CaseImport.tsx"), /await filingStore\.load\(\); await addRows\(workspaceStore, acgmeCaseStore, clean, maybeSent\)/);
+  assert.match(flat("app/(tabs)/today/about.tsx"), /await filingStore\.load\(\);/);
+});
+
+test("S-456: an older plans backup never replaces the answer kept in Trash", async () => {
+  for (const again of [false, true]) {
+    const s = await stores([givenPage(2)], [givenPage(2).draft]);
+    await editOn(s, page.id, "asa", "4");
+    const remove = async () => {
+      await trashLogEntry(s.work.snapshot().data[0], s.log, s.trash, now, never, s.work);
+      await removePage(page.id, s.work, s.log, s.trash, never);
+    };
+    await remove();
+    await both.addPages(s.work, s.log, [givenPage(2)], s.trash, never);
+    assert.equal(facts(s.work.snapshot().data[0].draft)[0], 4);
+    if (again) await remove();
+    await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work);
+    assert.deepEqual(s.log.snapshot().data.map((r) => facts(r)[0]), [4]);
+    assert.deepEqual(s.work.snapshot().data.map((c) => facts(c.draft)[0]), again ? [] : [4]);
+  }
+});
+
+test("S-456: on a new phone, backups restored in either order keep every answer, and ask again where they differ", async () => {
+  const asked = page; // backed up while the class and age band were still asked
+  const answered = { ...givenPage(4).draft, emergency: true, ageBand: "≥65 years" } as AcgmeCase;
+  const restore = async (p: GasCase, row: AcgmeCase, pagesFirst: boolean) => {
+    const s = await stores([], []);
+    const steps = [() => both.addPages(s.work, s.log, [p], s.trash, never), () => both.addRows(s.work, s.log, [row], never)];
+    for (const step of pagesFirst ? steps : steps.reverse()) await step();
+    const c = s.work.snapshot().data[0];
+    return { row: facts(s.log.snapshot().data[0]), page: facts(c.draft), owed: ws.owed(c), ready: offered(s) };
+  };
+  for (const first of [true, false]) {
+    const both4 = [4, true, "≥65 years"];
+    assert.deepEqual(await restore(asked, answered, first), { row: both4, page: both4, owed: [], ready: 1 });
+    // The other way round: the page alone holds them. The row's note can also stand over a disputed ASA 2, so they are
+    // asked once more, and nothing is ready to file until then.
+    const owing = quick.asUnfinished({ ...answered, asa: undefined, emergency: false, ageBand: "" } as unknown as AcgmeCase);
+    const one = await restore({ ...givenPage(4), draft: answered }, owing, first);
+    assert.deepEqual({ ...one, owed: [...one.owed].sort() }, { row: both4, page: both4, owed: ["ASA class", "Patient age band"], ready: 0 });
+    const differ = await restore(givenPage(2), { ...givenPage(4).draft, ageBand: "≥65 years" } as AcgmeCase, first);
+    assert.deepEqual(differ.row, differ.page);
+    assert.deepEqual([[...differ.owed].sort(), differ.ready], [["ASA class", "Patient age band"], 0]);
+    const e = await restore(givenPage(4), { ...givenPage(4).draft, emergency: true } as AcgmeCase, first);
+    assert.deepEqual([e.owed, e.ready], [["ASA class"], 0], "Emergency alone differs");
+  }
+});
+
+test("S-456: a refused write while restoring a log backup leaves no row whose page did not take it", async () => {
+  const s = await stores([page], []);
+  s.refuse("work");
+  await assert.rejects(both.addRows(s.work, s.log, [givenPage(4).draft], never));
+  assert.deepEqual([s.log.snapshot().data, s.work.snapshot().data], [[], [page]]);
+  // The log alone is written when no page meets a row, so it can be restored while the pages cannot be saved.
+  const other = { ...givenPage(4).draft, caseId: "G-ZZZZZ" } as AcgmeCase;
+  assert.equal((await both.addRows(s.work, s.log, [other], never)).added, 1);
+});
+
+test("S-456: a row's empty lists never wipe its page's; a list the resident clears on the sheet does", async () => {
+  const lists = { airwayTechniques: ["Endotracheal tube"], vascularAccess: ["Arterial line"] };
+  const none = { ...givenPage(4).draft, airwayTechniques: [], vascularAccess: [] } as AcgmeCase;
+  const filled = { ...givenPage(4), draft: { ...none, ...lists } as AcgmeCase };
+  const of = (c: GasCase) => [(c.draft as ProcedureCase).airwayTechniques, (c.draft as ProcedureCase).vascularAccess];
+  const s = await stores([], [none]);
+  await both.addPages(s.work, s.log, [filled], s.trash, never);
+  assert.deepEqual(of(s.work.snapshot().data[0]), [["Endotracheal tube"], ["Arterial line"]]);
+  await both.confirmLogged(s.work, s.log, s.log.snapshot().data[0], { ...none, asa: 3 } as AcgmeCase);
+  assert.deepEqual(of(s.work.snapshot().data[0]), [["Endotracheal tube"], ["Arterial line"]]);
+  const t = await stores([filled], [filled.draft]);
+  await both.confirmLogged(t.work, t.log, filled.draft, { ...filled.draft, airwayTechniques: [] } as AcgmeCase);
+  assert.deepEqual(of(t.work.snapshot().data[0]), [[], ["Arterial line"]]);
+});
+
+test("S-456: a Log case that lands while its page is being deleted leaves the row owing what nobody gave", async () => {
+  const s = await stores([page], []);
+  await Promise.all([
+    saveToLog(s.work, s.log, [page.id], now, "finish-later"),
+    trashLogEntry(page, s.log, s.trash, now, never, s.work).then(() => removePage(page.id, s.work, s.log, s.trash, never)),
+  ]);
+  const rows = [...s.log.snapshot().data, ...s.trash.snapshot().data.map((t) => t.case)];
+  assert.deepEqual([s.work.snapshot().data.length, rows.length], [0, 1]);
+  assert.deepEqual(model.caseProblems(model.asGiven(rows[0])).sort(), ["ASA class", "Patient age band"]);
+  assert.match(
+    flat("app/(tabs)/plan/index.tsx"),
+    /await filingStore\.load\(\); await removePage\(c\.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent\);/,
+  );
+});
+
+/* S-456, second review. */
+
+const inUse = () => true; // submitted or filed on ACGME
+/** Log case, its second write (the page's) refused: the row is in the log, the page is not marked logged. */
+async function halfLogged(p: GasCase): Promise<Stores> {
+  const { loggedAt: _, ...open } = p;
+  const s = await stores([open], []);
+  s.refuse("work");
+  await assert.rejects(saveToLog(s.work, s.log, [p.id], now, "ready"));
+  s.refuse("");
+  return s;
+}
+
+test("S-456: a pasted plan re-opens the class over an answer; an older backup never settles it", async () => {
+  // Answered 3 (or 65 or over) after the backup, then a plan that gives the old value asks "3 or 2?".
+  const over = (field: "asa" | "ageBand", value: 3 | string, other: string): GasCase => ({
+    ...givenPage(2), draft: { ...givenPage(2).draft, [field]: value } as AcgmeCase,
+    asks: [{ field, question: "Which?", options: [String(value), other] }],
+  });
+  for (const [p, i, word, value] of [
+    [over("asa", 3, "2"), 0, "ASA class", 3],
+    [over("ageBand", "≥65 years", "12 to <65 years"), 2, "Patient age band", "≥65 years"],
+  ] as const) {
+    const old = givenPage(2).draft;
+    // The older log over the page, on this phone or a new one: the later answer stays, and is still asked.
+    const s = await stores([p], []);
+    await both.addRows(s.work, s.log, [old], never);
+    const c = s.work.snapshot().data[0];
+    assert.deepEqual([facts(c.draft)[i], ws.owed(c), offered(s)], [value, [word], 0]);
+    assert.deepEqual(facts(s.log.snapshot().data[0]), facts(c.draft));
+    // The other order: both were given, so it is asked.
+    const t = await stores([], [old]);
+    await both.addPages(t.work, t.log, [p], t.trash, never);
+    assert.deepEqual([ws.owed(t.work.snapshot().data[0]), offered(t)], [[word], 0]);
+    // The page deleted while asked, then the older plans, then Restore.
+    const u = await stores([p], [p.draft]);
+    await trashLogEntry(p, u.log, u.trash, now, never, u.work);
+    await removePage(p.id, u.work, u.log, u.trash, never);
+    await both.addPages(u.work, u.log, [givenPage(1)], u.trash, never);
+    const back = u.work.snapshot().data[0];
+    assert.deepEqual([facts(back.draft)[i], ws.owed(back)], [value, [word]]);
+    await restoreLogged(u.log, u.trash, u.trash.snapshot().data[0], now, u.work);
+    assert.deepEqual([facts(u.log.snapshot().data[0])[i], offered(u)], [value, 0]);
+  }
+});
+
+test("S-456: a plan's question in place of Gas's own is still one nobody has answered", () => {
+  const plan = {
+    fields: {}, questions: [{ field: "asa", question: "ASA class?", options: ["2", "3"] }],
+    prepare: [], setupIds: [], calculators: [], attendingPrefs: [],
+  };
+  const c = ws.withBuild(
+    page, { kind: "built", dropped: [], merged: plan } as unknown as Parameters<typeof ws.withBuild>[1],
+    "plan", now, checklistFor, (x) => x,
+  );
+  // So the row's 4 answers it; the placeholder 2 is never taken for an answer.
+  const met = ws.pageMeetsRow(c, givenPage(4).draft, false);
+  assert.deepEqual([facts(met.draft)[0], ws.openRequiredAsks(met)], [4, []]);
+});
+
+test("S-456: a submitted row never changes from a page that was not marked logged", async () => {
+  const filed = givenPage(2).draft;
+  const ask3 = (c: GasCase): GasCase => ({ ...c, asks: [{ field: "asa", question: "Which?", options: ["2", "3"] }] });
+  const answer = (c: GasCase) => answerLogQuestion(ask3(c), "asa", ["3"], now);
+  const routes: Record<string, (s: Stores) => Promise<unknown>> = {
+    "the page's question or the log sheet": (s) => editCaseFields(s.work, s.log, page.id, answer, ["asa"], inUse),
+    "the wrap-up": (s) => both.editPages(s.work, s.log, (v) => v.map(answer), inUse),
+    "Log case, or Today's Log button": async (s) => {
+      await s.work.update((v) => v.map(answer));
+      const r = await saveToLog(s.work, s.log, [page.id], now, "ready", () => true, undefined, inUse);
+      assert.deepEqual(r.log, [filed], "and the log it reports is the one it wrote");
+    },
+    "Restore": async (s) => {
+      await s.work.update((v) => v.map(answer));
+      await deleteLogged(s.log, s.trash, s.log.snapshot().data[0], now, s.work, inUse);
+      await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work, inUse);
+    },
+    "its page deleted while the row is in Trash": async (s) => {
+      await deleteLogged(s.log, s.trash, s.log.snapshot().data[0], now, s.work, inUse);
+      await s.work.update((v) => v.map(answer));
+      await trashLogEntry(s.work.snapshot().data[0], s.log, s.trash, now, inUse, s.work);
+      await removePage(page.id, s.work, s.log, s.trash, inUse);
+      await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], now, s.work, inUse);
+    },
+  };
+  for (const [name, run] of Object.entries(routes)) {
+    const s = await halfLogged(givenPage(2));
+    assert.deepEqual(s.log.snapshot().data, [filed]);
+    await run(s);
+    assert.deepEqual(s.log.snapshot().data, [filed], name);
+  }
+  // Every screen that can reach such a row says which cases were sent.
+  assert.match(flat("features/case/AskChoice.tsx"), /savedFields\(a\.field, before, after\), maybeSent, \)/);
+  assert.match(flat("features/case/BoardAsks.tsx"), /Object\.keys\(hint\.patch\), maybeSent, \)/);
+  assert.match(flat("features/LogFlow.tsx"), /trashStore, maybeSent, \)\.finally/);
+  for (const f of ["features/log/WrapUp.tsx", "features/log/LogTodayButton.tsx", "features/CaseList.tsx"])
+    assert.match(flat(f), /await filingStore\.load\(\);.{0,900}maybeSent,? ?\)/, f);
+});
+
+test("S-456: older backups, then a delete or a Restore, never replace the newer answer in Trash", async () => {
+  for (const last of ["delete", "restore"]) {
+    const s = await stores([givenPage(1)], [givenPage(1).draft]);
+    await editOn(s, page.id, "asa", "3");
+    const remove = async () => {
+      await trashLogEntry(s.work.snapshot().data[0], s.log, s.trash, later, never, s.work);
+      await removePage(page.id, s.work, s.log, s.trash, never);
+    };
+    const later = new Date(now.getTime() + 60_000);
+    await remove();
+    await both.addRows(s.work, s.log, [givenPage(1).draft], never);
+    await both.addPages(s.work, s.log, [givenPage(1)], s.trash, never);
+    await assert.rejects(
+      last === "delete" ? remove() : restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], later, s.work),
+      /Both copies were kept/,
+    );
+    assert.deepEqual(s.trash.snapshot().data.map((t) => facts(t.case)[0]), [3], last);
+    assert.deepEqual(s.log.snapshot().data.map((r) => facts(r)[0]), [1], last);
+  }
+});
+
+test("S-456: Emergency turned on before the class was answered is kept when older plans meet the newer log", async () => {
+  const older = asksAsa();
+  const on = { ...older, draft: { ...older.draft, emergency: true } as AcgmeCase };
+  const row = quick.asUnfinished({ ...on.draft, asa: undefined } as unknown as AcgmeCase);
+  for (const pagesFirst of [true, false]) {
+    const s = await stores(pagesFirst ? [older] : [], pagesFirst ? [] : [row]);
+    if (pagesFirst) await both.addRows(s.work, s.log, [row], never);
+    else await both.addPages(s.work, s.log, [older], s.trash, never);
+    await answerOn(s, page.id, "asa", "3");
+    const all = [3, true, older.draft.ageBand];
+    assert.deepEqual([facts(s.log.snapshot().data[0]), facts(s.work.snapshot().data[0].draft)], [all, all]);
+  }
+});
+
+test("S-456: the class takes Emergency with it to a row a closed app left with the last answer", async () => {
+  // "asa 4E": 4 was answered and only the row was written; then 3 is.
+  const p = { ...asksAsa(), draft: { ...asksAsa().draft, procedure: "ex lap GA 70M asa 4E" } } as GasCase;
+  const s = await stores([p], [{ ...p.draft, asa: 4, emergency: true } as AcgmeCase]);
+  await answerOn(s, p.id, "asa", "3");
+  assert.deepEqual(facts(s.work.snapshot().data[0].draft).slice(0, 2), [3, false]);
+  assert.deepEqual(facts(s.log.snapshot().data[0]).slice(0, 2), [3, false]);
+  // A filed row of a logged case takes the edited field alone.
+  const filed = { ...givenPage(4).draft, emergency: true } as AcgmeCase;
+  const t = await stores([givenPage(4)], [filed]);
+  await editCaseFields(t.work, t.log, page.id, (c) => changeLogAnswer(c, "asa", ["3"], now), ["asa"], inUse);
+  assert.deepEqual(t.log.snapshot().data[0], { ...filed, asa: 3 });
+});
+
+/* S-456, third review. */
+
+test("S-456: a disputed ASA 2 is still asked after an older plans backup, never settled by the older answer", async () => {
+  // Logged at ASA 1 and backed up; changed to 2; a pasted plan said 3. The page is deleted and its row restored.
+  const s = await stores([givenPage(1)], [givenPage(1).draft]);
+  await editOn(s, page.id, "asa", "2");
+  await s.work.update((v) => v.map((c) => ({ ...c, asks: [{ field: "asa", question: "Which?", options: ["2", "3"] }] }) as GasCase));
+  const later = new Date(now.getTime() + 60_000);
+  await trashLogEntry(s.work.snapshot().data[0], s.log, s.trash, later, never, s.work);
+  await removePage(page.id, s.work, s.log, s.trash, never);
+  await restoreLogged(s.log, s.trash, s.trash.snapshot().data[0], later, s.work);
+  await both.addPages(s.work, s.log, [givenPage(1)], s.trash, never);
+  assert.deepEqual(ws.openRequiredAsks(s.work.snapshot().data[0]), ["ASA class"]);
+  assert.equal(offered(s), 0);
+});
+
+test("S-456: while the filing record cannot be read, a deleted page still leaves its row owing what nobody gave", async () => {
+  // maybeSent then counts every case as sent.
+  for (const inTrash of [false, true]) {
+    const s = await stores([page], []);
+    await saveToLog(s.work, s.log, [page.id], now, "finish-later");
+    const row = s.log.snapshot().data[0];
+    if (inTrash) await deleteLogged(s.log, s.trash, row, now, s.work, inUse);
+    await trashLogEntry(s.work.snapshot().data[0], s.log, s.trash, now, inUse, s.work);
+    await removePage(page.id, s.work, s.log, s.trash, inUse);
+    const left = inTrash ? s.trash.snapshot().data[0].case : s.log.snapshot().data[0];
+    assert.deepEqual(model.caseProblems(model.asGiven(left)).sort(), ["ASA class", "Patient age band"], String(inTrash));
+    assert.deepEqual({ ...left, reconcile: undefined }, { ...row, reconcile: undefined }, "no value changes");
   }
 });

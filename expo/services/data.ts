@@ -14,7 +14,7 @@ import { AcgmeCase } from "../content/acgme/caseModel";
 import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
 import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
-import { FilingState, isFilingStates } from "../content/acgme/filingStatus";
+import { FilingState, isFilingStates, isSent } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
 import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
@@ -119,6 +119,11 @@ export const filingStore = new Store<Record<string, FilingState>>(
   {},
   isFilingStates,
 );
+/** S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is. */
+export const maybeSent = (caseId: string): boolean => {
+  const { data, loaded, error } = filingStore.snapshot();
+  return !loaded || !!error || isSent(data[caseId]);
+};
 /** B-14, L-20: the app lock; on by default, five minutes. */
 export const appLockStore = new Store<LockSetting>(
   AsyncStorage,

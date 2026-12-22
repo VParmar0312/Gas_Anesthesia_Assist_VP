@@ -11,11 +11,13 @@ import {
   ageBands,
   asGiven,
   caseProblems,
+  FINISH,
+  notedFields,
   procedureCategories,
   UNSURE,
   withoutAnswers,
 } from "./acgme/caseModel";
-import { isAcgmeCases, placeholders } from "./acgme/quickLog";
+import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
 import { isSample } from "./sample";
 import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
 import {
@@ -130,10 +132,13 @@ export function confirmAsks(
   );
 }
 
-/** D-33a: an open question about ASA or the age band means the draft's value is not the resident's yet. */
-export function openRequiredAsks(c: { asks?: CaseAsk[] }): string[] {
+/**
+ * D-33a: an open question about ASA or the age band means the draft's value is not the resident's yet. S-024, S-456: ASA
+ * exists only on a procedure case; an ASA question left on a pain case, which nothing can answer, holds nothing up.
+ */
+export function openRequiredAsks(c: { asks?: CaseAsk[]; draft?: AcgmeCase }): string[] {
   return (c.asks ?? [])
-    .filter((a) => a.field === "asa" || a.field === "ageBand")
+    .filter((a) => (a.field === "asa" && c.draft?.kind !== "pain") || a.field === "ageBand")
     .map((a) => (a.field === "asa" ? "ASA class" : "Patient age band"));
 }
 
@@ -166,6 +171,125 @@ export function givenCases(log: readonly AcgmeCase[], pages: readonly GasCase[] 
   if (!pages) return log.map((c) => withoutAnswers(c, ["ASA class", "Patient age band"]));
   const open = new Map(pages.map((p) => [p.draft.caseId, openRequiredAsks(p)]));
   return log.map((c) => withoutAnswers(asGiven(c), open.get(c.caseId) ?? []));
+}
+
+/**
+ * S-456: a log or Trash row brought in line with its case page: the page's ASA class, Emergency and age band, its site,
+ * attending and technique where the row has none, and a Finish note, if it has one, for what is still owed. `leaving`:
+ * the page is about to go, so the row takes the note in any case. The same row when nothing differs.
+ */
+export function rowAsPage(row: AcgmeCase, page: GasCase, leaving = false): AcgmeCase {
+  const d = page.draft;
+  const next = {
+    ...row,
+    ageBand: d.ageBand,
+    site: row.site.trim() ? row.site : d.site,
+    attending: row.attending.trim() ? row.attending : d.attending,
+    ...(row.kind === "procedure" && d.kind === "procedure"
+      ? { asa: d.asa, emergency: d.emergency, anesthesia: row.anesthesia.length ? row.anesthesia : d.anesthesia }
+      : {}),
+  } as AcgmeCase;
+  // The page knows what was answered, so a note that only guesses (S-377) goes.
+  if (row.reconcile) next.reconcile = row.reconcile.filter((n) => !n.startsWith(UNSURE));
+  if (leaving || next.reconcile?.some((n) => n.startsWith(FINISH)))
+    next.reconcile = asUnfinished(withoutAnswers(next, openRequiredAsks(page))).reconcile;
+  if (!next.reconcile?.length) delete next.reconcile;
+  return JSON.stringify(next) === JSON.stringify(row) ? row : next;
+}
+
+/**
+ * S-456: the values a case was given: nothing empty unless `was` had a value there. Emergency off says nothing without a
+ * class; on, it is always the resident's.
+ */
+function givenValues(c: AcgmeCase, was?: AcgmeCase): Record<string, unknown> {
+  const blank = (v: unknown) => v === undefined || v === "" || (Array.isArray(v) && !v.length);
+  const before = (was ?? {}) as Record<string, unknown>;
+  const { reconcile: _, ...values } = copyable(c);
+  return Object.fromEntries(
+    Object.entries(values).filter(
+      ([k, v]) =>
+        !(blank(v) && blank(before[k])) &&
+        !(k === "emergency" && !v && blank((values as { asa?: number }).asa)),
+    ),
+  );
+}
+
+const ASKED = { asa: "ASA class", ageBand: "Patient age band" } as const;
+type Asked = keyof typeof ASKED;
+/** S-456: true when the field holds what an unanswered one holds (placeholders); any other value was given. */
+const isPlaceholder = (c: AcgmeCase, f: Asked) =>
+  f === "asa" ? c.kind === "procedure" && c.asa === 2 : c.ageBand === "12 to <65 years";
+/** The two answers the row's Finish note asks for. */
+const owedAsks = (row: AcgmeCase) =>
+  (["asa", "ageBand"] as const).filter((f) => notedFields(row.reconcile, FINISH).includes(ASKED[f]));
+/** S-456: what nobody ever answered on this page: Gas's own question over a placeholder. */
+const neverGiven = (page: GasCase) =>
+  openRequiredAsks({
+    draft: page.draft,
+    asks: page.asks?.filter((a) => a.board && (a.field === "asa" || a.field === "ageBand") && isPlaceholder(page.draft, a.field)),
+  });
+/** S-456: the row, with a Finish note for each placeholder nobody answered on its page; no value changes. */
+export function stillOwing(row: AcgmeCase, page: GasCase): AcgmeCase {
+  const never = neverGiven(page);
+  const owed = (["asa", "ageBand"] as const).filter((f) => never.includes(ASKED[f]) && isPlaceholder(row, f));
+  if (owed.every((f) => owedAsks(row).includes(f))) return row;
+  return { ...row, reconcile: asUnfinished(withoutAnswers(row, owed.map((f) => ASKED[f]))).reconcile };
+}
+/** S-456: givenValues, with an answer that a Finish note asks again (a pasted plan disagreed) as the row still holds it. */
+function heldValues(row: AcgmeCase, was?: AcgmeCase): Record<string, unknown> {
+  const notes = (row.reconcile ?? []).filter((n) => !n.startsWith(FINISH));
+  const never = owedAsks(row).filter((f) => isPlaceholder(row, f)).map((f) => ASKED[f]);
+  return givenValues(withoutAnswers({ ...row, reconcile: notes }, never), was);
+}
+
+/**
+ * S-456: a case page brought in line with its log row: every value the row holds, and no question it answers. What the
+ * row's Finish note asks is asked here too. With `was`, the row before the resident's edit, a value cleared in that edit
+ * is cleared here too.
+ */
+export function pageAsRow(page: GasCase, row: AcgmeCase, was?: AcgmeCase): GasCase {
+  const had = heldValues(row, was);
+  const next = { ...page, draft: { ...page.draft, ...had } as AcgmeCase };
+  const asks = (page.asks ?? []).filter((a) => !((a.field === "asa" || a.field === "ageBand") && a.field in had));
+  asks.push(...confirmAsks(owedAsks(row).filter((f) => !asks.some((a) => a.field === f))));
+  if (asks.length) next.asks = asks;
+  else delete next.asks;
+  return { ...next, status: deriveStatus(next) };
+}
+
+/**
+ * S-456: a page and a log row that a backup brought together; nothing says which is newer. What only one was given goes
+ * on the page. An ASA class, Emergency or age band given to both that differs is asked again. In any other field the
+ * row's value counts when `rowCounts`, else the page's.
+ */
+export function pageMeetsRow(page: GasCase, row: AcgmeCase, rowCounts: boolean): GasCase {
+  // A question of Gas's own over a placeholder was never answered. Any other asks about an answer already given: that
+  // answer counts, and the question stays open.
+  const open = (page.asks ?? []).filter(
+    (a) => (a.field === "asa" || a.field === "ageBand") && !(a.board && isPlaceholder(page.draft, a.field)),
+  );
+  const mine = givenValues(withoutAnswers(page.draft, neverGiven(page)));
+  const its = heldValues(row);
+  const settled = givenValues(row);
+  const differ = (f: string) => f in mine && f in its && mine[f] !== its[f];
+  // A row that owes the answer can hold a disputed one equal to the placeholder, so a page that says otherwise asks.
+  const ask = (f: Asked) =>
+    differ(f) ||
+    (f in its && !(f in settled) && !(f in mine)) ||
+    (owedAsks(row).includes(f) && f in mine && !isPlaceholder(page.draft, f));
+  const again = confirmAsks([
+    ...(ask("asa") || differ("emergency") ? (["asa"] as const) : []),
+    ...(ask("ageBand") ? (["ageBand"] as const) : []),
+  ]).map((a) =>
+    a.field === "asa" && differ("emergency") ? { ...a, question: "ASA class? Then check Emergency." } : a,
+  );
+  const met = pageAsRow(page, (rowCounts ? its : { ...its, ...mine }) as unknown as AcgmeCase);
+  const asks = [...again, ...open, ...(met.asks ?? [])].filter(
+    (a, i, all) => all.findIndex((x) => x.field === a.field) === i,
+  );
+  if (!asks.length) return met;
+  const next = { ...met, asks };
+  return { ...next, status: deriveStatus(next) };
 }
 
 /**
@@ -372,12 +496,7 @@ export function deriveStatus(c: GasCase): CaseStatus {
 /** Capnolog's "To finish": what the ACGME draft still needs, in words. */
 export function owed(c: GasCase): string[] {
   const p = caseProblems(c.draft);
-  // S-024: ASA exists only on a procedure case, and answerAsk refuses it elsewhere; an open ASA question on a pain
-  // case must not keep the case owed forever.
-  const asks = openRequiredAsks(c).filter(
-    (x) => x !== "ASA class" || c.draft.kind === "procedure",
-  );
-  return [...p, ...asks.filter((x) => !p.includes(x))];
+  return [...p, ...openRequiredAsks(c).filter((x) => !p.includes(x))];
 }
 
 function isBuildPending(p: unknown): p is BuildPending {
@@ -1445,6 +1564,8 @@ export function withBuild(
       field: q.field as CaseAsk["field"],
       question: q.question,
       options: [...new Set(q.options)].slice(0, 8),
+      // S-456: in place of Gas's own question it is still one nobody has answered.
+      ...(r.case.asks?.some((a) => a.board && a.field === q.field) ? { board: true as const } : {}),
     }));
   // Questions still open on the case stay unless this build asks about the same field again.
   const kept = (r.case.asks ?? []).filter(

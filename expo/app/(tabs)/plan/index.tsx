@@ -20,8 +20,8 @@ import {
 import { CaseCard, SwipeRow } from "../../../components/flow";
 import PlanArt from "../../../components/ui/PlanArt";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
-import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../../../services/data";
-import { keepOwed } from "../../../services/logTrash";
+import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../../../services/data";
+import { removePage } from "../../../services/logTrash";
 import { Private } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
@@ -192,9 +192,8 @@ function Preparations() {
     // U2.7: nothing is written until the Undo window ends, so Undo restores the case exactly as it was.
     caseDeletes.start(c.id, async () => {
       // S-376: its entry in Trash, if it has one, keeps what the case still owes.
-      const page = workspaceStore.snapshot().data.find((x) => x.id === c.id);
-      if (page) await keepOwed(page, acgmeCaseStore, trashStore);
-      await workspaceStore.update((v) => v.filter((x) => x.id !== c.id));
+      await filingStore.load();
+      await removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent);
       // S-113: typed notes a refused save left in memory go with the case.
       unsavedNotes.delete(c.id);
     });

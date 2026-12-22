@@ -19,6 +19,7 @@ import { logView } from "../../content/onboarding";
 import { daysLeft } from "../../content/acgme/trash";
 import {
   acgmeCaseStore,
+  maybeSent,
   preferencesStore,
   trashStore,
   useStore,
@@ -119,7 +120,7 @@ export function FinishCase({
         onPress: () => {
           if (restoring) return;
           setRestoring(true);
-          restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore)
+          restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore, maybeSent)
             .then(() => setMessage(RESTORED_MESSAGE))
             .catch((e: unknown) => setMessage(e instanceof Error ? e.message : String(e)))
             .finally(() => setRestoring(false));

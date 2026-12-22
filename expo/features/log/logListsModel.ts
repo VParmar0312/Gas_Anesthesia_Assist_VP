@@ -4,14 +4,14 @@
  * newest first. Each case is drawn with the Flowline case card (components/flow/CaseCard.tsx), which takes display
  * strings only: when, a title, up to four facts and what the case still owes or what is next.
  */
-import { caseProblems, type AcgmeCase } from "../../content/acgme/caseModel";
+import { caseProblems, FINISH, type AcgmeCase } from "../../content/acgme/caseModel";
 import { isSent, type FilingState } from "../../content/acgme/filingStatus";
 import { notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
 import { fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
 import { toFinish } from "../../content/todayCases";
-import { knownFacts, openRequiredAsks, type GasCase } from "../../content/caseWorkspace";
+import { knownFacts, owed, type GasCase } from "../../content/caseWorkspace";
 import { dayTitle, dayTitleIn } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
 import { unbreakable } from "../../utils/highlight";
@@ -65,12 +65,13 @@ export const pageOf = (c: AcgmeCase, work: readonly GasCase[]): GasCase | undefi
   work.find((w) => w.draft.caseId === c.caseId);
 
 /**
- * S-376: the page a logged case is finished on: a case with notes to check is settled on the confirm sheet, unless its
- * page is what still asks for the ASA class or age band.
+ * S-376, S-456: the page a logged case is finished on, for as long as that page owes anything. A case with an import's
+ * notes, or whose row alone owes something, is settled whole on the confirm sheet, which writes to its page too.
  */
 export function finishPage(c: AcgmeCase, work: readonly GasCase[]): GasCase | undefined {
   const page = pageOf(c, work);
-  return page && (!c.reconcile?.length || openRequiredAsks(page).length) ? page : undefined;
+  if (c.reconcile?.some((n) => !n.startsWith(FINISH))) return undefined;
+  return page && (owed(page).length || !(c.reconcile?.length || caseProblems(c).length)) ? page : undefined;
 }
 
 /**

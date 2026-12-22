@@ -16,7 +16,7 @@ import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
-import { acgmeCaseStore, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
@@ -109,6 +109,7 @@ export function LogFlow({
       c.id,
       change,
       fields,
+      maybeSent,
     ).catch(() => setFailed("Could not save this answer. Try again."));
   };
   const answer = (field: LogField, values: string[]) => {
@@ -165,6 +166,7 @@ export function LogFlow({
         undefined,
         // S-210: a case removed from the log is logged again as new; its old Trash entry goes in the same write.
         trashStore,
+        maybeSent,
       ).finally(() => setBusy(false));
       feel("caseSaved");
       // S-007: the counts this save moved, as on the Quick Log.

@@ -6,6 +6,7 @@ import { answerAsk, type GasCase } from "../../content/caseWorkspace";
 import {
   acgmeCaseStore,
   filingStore,
+  maybeSent,
   useStore,
   workspaceStore,
 } from "../../services/data";
@@ -51,6 +52,7 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
             return { ...answered, draft: { ...answered.draft, ...hint.patch } };
           },
           Object.keys(hint.patch),
+          maybeSent,
         )
       }
     />

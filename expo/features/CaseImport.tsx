@@ -14,7 +14,8 @@ import {
   Notice,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, trashStore, useStore } from "../services/data";
+import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { addRows } from "../services/workspaceLog";
 import {
   readCaseList,
   type CaseList,
@@ -202,10 +203,8 @@ export default function CaseImport() {
                     cleanPrivateFields(r.draft, staffNames(cases, r.draft))
                       .case,
                 );
-                await acgmeCaseStore.update((v) => [
-                  ...v,
-                  ...clean.filter((c) => !v.some((x) => x.caseId === c.caseId)),
-                ]);
+                await filingStore.load();
+                await addRows(workspaceStore, acgmeCaseStore, clean, maybeSent);
                 feel("caseImported");
                 setRead(null);
                 setNote(`${clean.length} added under To finish`);

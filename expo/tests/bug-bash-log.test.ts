@@ -414,7 +414,7 @@ test("S-263: a submitted or filed case keeps its log entry, and the page says so
   assert.match(logTrash.deleteCaseLine(logged, [base], () => false) ?? "", /Trash/);
   assert.equal(logTrash.deleteCaseLine(gas("c1", base), [], () => false), undefined, "not logged: no line");
   const page = flat("features/case/CaseHistory.tsx");
-  assert.match(page, /await trashLogEntry\(page, acgmeCaseStore, trashStore, new Date\(\), sent\); await workspaceStore\.update\(/);
+  assert.match(page, /await trashLogEntry\(page, acgmeCaseStore, trashStore, new Date\(\), maybeSent, workspaceStore\); await removePage\(c\.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent\);/);
   assert.match(page, /deleteCaseLine\(/);
 });
 

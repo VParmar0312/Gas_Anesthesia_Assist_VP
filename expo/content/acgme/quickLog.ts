@@ -225,7 +225,7 @@ export function draftFromTemplate(
 }
 
 /** S-376: what a copy may start from: neither an answer still owed nor one noted as maybe never given (S-377). */
-const copyable = (c: AcgmeCase) => withoutAnswers(asGiven(c), notedFields(c.reconcile, UNSURE));
+export const copyable = (c: AcgmeCase) => withoutAnswers(asGiven(c), notedFields(c.reconcile, UNSURE));
 
 /** Tap 1: "same as last case" (D-08): everything copied except a new case ID and today's date. */
 export function draftFromCase(
