@@ -13,12 +13,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude Opus 5.6 on the Mac, session 5, second sitting (owner, 21 Dec 2026: continue with the rest of session 5) |
-| Updated | 2026-12-22 UTC, about 07:35 |
+| Updated | 2026-12-22 UTC, about 09:00 |
 | Branch | claude/ultracode-s5 (main fast-forwarded to it after the green gate) |
-| Last pushed commit | this commit; the code before it is 8c87f07a (S-368), 2,493/2,493 |
+| Last pushed commit | this commit (S-370); before it b989f1c4 (s5-g2, S-369) and 99c71df0 (s5-n, S-256); 2,541/2,541 |
 | Last reviewed commit | every session 5 unit had an adversarial review; d352c25f's last change (removeMoreNames runs after the old rules) was checked by the lead with the reviewer's 10,000-line comparison, not by a second reader: review it first |
-| Starting checks | 2,493 tests; e2e 21/21; web export OK; the rest in HANDOFF section 3 |
-| Row in hand | Six units building in worktrees. Workflow wf_29d215be-c5a: s5-k (S-338, S-341), s5-g2, s5-h2, s4-t2; workflow wf_860c93c9-9ad: s5-m (S-335, S-340), s5-n (S-256). Patches go to scratch/ultracode/s5/patch; apply only after review passes, in the order s5-g2, s5-k, s5-h2, s4-t2, s5-m, s5-n. The older worktrees s5-g, s5-h, s4-t1 stay until these are applied |
+| Starting checks | 2,541 tests; e2e 21/21; web export OK; the rest in HANDOFF section 3 |
+| Row in hand | Four units in review or repair in worktrees: s5-k (S-338, S-341), s5-h2, s4-t2 (workflow wf_29d215be-c5a) and s5-m (S-335, S-340; workflow wf_860c93c9-9ad). s5-g2 and s5-n are applied. Apply only after review passes, in the order s5-h2, s4-t2, s5-m, s5-k. Then S-325, U5.5, the second bug hunt, device screenshots, closing gate |
 | Next step | S-338 first (a name typed after the age is not removed, D-07; held-out set before the rule, with the three forms named in S-346) together with S-341; then s5-g, s5-h, s4-t1, one after another; S-342; S-363 and S-365; then U5.5 on a quiet Mac, a second bug-bash round, the native matrix and the session 5 gate. Session 6a follows: order in the program section 7, plans in ops/design/APPROVED-CHANGES.md |
 | Uncommitted intentions | None in the main tree. The worktrees scratch/ultracode/wt/s5-g, s5-h and s4-t1 hold the unapplied work: do not delete them; copies as patches in scratch/ultracode/s5/patch/wip |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-6 is a small one |

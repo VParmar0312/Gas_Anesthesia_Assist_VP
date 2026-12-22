@@ -300,8 +300,12 @@ export function readCaseList(
   random?: () => number,
   trashed: readonly string[] = [],
 ): CaseList {
-  const [top, ...body] = listRows(text);
+  const [top, ...listed] = listRows(text);
   if (!top) return { columns: [], rows: [] };
+  // S-370: every row ends in a comma the header lacks: that empty last cell is no column, in all of them or in none.
+  const wide = top.cells.length + 1;
+  const comma = listed.length > 0 && listed.every((r) => r.cells.length === wide && !r.cells[wide - 1].trim() && !r.loose && !r.open);
+  const body = comma ? listed.map((r) => ({ ...r, cells: r.cells.slice(0, -1) })) : listed;
   const head = top.cells.map((h) => h.trim());
   if (isGasHeader(head))
     return readGasExport(head, body, existing, defaults, random, trashed);
@@ -441,8 +445,9 @@ function readGasExport(
       date: listDate(get("date")) ?? "",
       yearInProgram: ([1, 2, 3, 4].includes(year) ? year : defaults.yearInProgram) as 1 | 2 | 3 | 4,
       ageBand: ageFrom(get("age_band")) ?? ("12 to <65 years" as const),
-      site: clean("site") || defaults.site,
-      attending: get("attending") || defaults.attending,
+      // S-370: a blank one is still owed; filled from the last case it read as if it had been written.
+      site: clean("site"),
+      attending: get("attending"),
       ...(procedure ? { procedure } : {}),
       ...(note ? { note } : {}),
       ...(tags.length ? { tags } : {}),

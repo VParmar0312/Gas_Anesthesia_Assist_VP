@@ -7,6 +7,8 @@ import {
   splitRows,
 } from "../content/acgme/caseImport";
 import { AcgmeCase } from "../content/acgme/caseModel";
+import { acgmeCasesCsv } from "../content/acgme/exportCases";
+import { residencyLastDay } from "../content/acgme/pace";
 
 test("identifier headers are dropped before anything else, including 'Patient age'", () => {
   for (const h of [
@@ -134,4 +136,25 @@ test("S-369: a patient's number under a hospital's name, or an identifier writte
   const { rows } = readCaseList("Date,Procedure,Hospital number,Hospital\n2026-12-01,Lap chole,H123456,Main", [], { yearInProgram: 2, site: "", attending: "" });
   assert.equal(rows.length, 1);
   assert.doesNotMatch(JSON.stringify(rows), /H123456/);
+});
+
+test("S-370: a comma after every row that the header lacks is no column; one row's own extra comma still is", () => {
+  const read = (body: string) => readCaseList(`Date,Procedure,Site,Notes\n${body}`, [], { yearInProgram: 2, site: "", attending: "" }).rows;
+  const all = read("2026-12-01,Lap chole,Main OR,x,\n2026-12-02,Hernia repair,Main OR,,");
+  assert.deepEqual(all.map((r) => [r.skip, r.draft.procedure, r.draft.site]), [[undefined, "Lap chole", "Main OR"], [undefined, "Hernia repair", "Main OR"]]);
+  // A filled extra cell, or the comma on one row only, may be a name split in two (S-299): refused as before.
+  assert.deepEqual(read("2026-12-01,Lap chole,Testname, Jane,x").map((r) => r.skip), ["not read"]);
+  assert.deepEqual(read("2026-12-01,Lap chole,Main OR,x,\n2026-12-02,Hernia repair,Main OR,x").map((r) => r.skip), ["not read", undefined]);
+});
+
+test("S-370: a blank attending or site in Gas's own export stays blank, not the last one used", () => {
+  const c = { caseId: "G-AAAAA", kind: "procedure", date: "2026-12-01", yearInProgram: 2, ageBand: "12 to <65 years", site: "", attending: "", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None", airwayTechniques: [], vascularAccess: [], monitoring: [], reconcile: [] } as unknown as AcgmeCase;
+  const [row] = readCaseList(acgmeCasesCsv([c], true), [], { yearInProgram: 2, site: "Last site", attending: "Last attending" }).rows;
+  assert.deepEqual([row.draft.site, row.draft.attending], ["", ""]);
+});
+
+test("S-370: a residency from 1 July ends on 30 June", () => {
+  assert.equal(residencyLastDay({ start: "2025-07-01", years: 3 }), "2028-06-30");
+  assert.equal(residencyLastDay({ start: "2024-03-01", years: 4 }), "2028-02-29");
+  assert.equal(residencyLastDay({ start: "2024-02-29", years: 3 }), "2027-02-28");
 });

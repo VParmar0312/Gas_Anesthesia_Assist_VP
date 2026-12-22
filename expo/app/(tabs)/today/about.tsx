@@ -3,6 +3,7 @@ import AiConsent from "../../../features/AiConsent";
 import { AppLockSettings, Private } from "../../../features/AppLock";
 import { ShiftReminderSettings } from "../../../features/FilingReminder";
 import React, { useState } from "react";
+import { View } from "react-native";
 import {
   Screen,
   Txt,
@@ -50,7 +51,7 @@ import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
-import { residencyEnd } from "../../../content/acgme/pace";
+import { residencyLastDay } from "../../../content/acgme/pace";
 import { logView } from "../../../content/onboarding";
 import { ResidencyForm } from "../../../features/TrainingSetup";
 import { dateTitle } from "../../../utils/dayTitle";
@@ -188,10 +189,10 @@ function SettingsForm() {
         />
         {/* S-301: the start and length behind the pace and the year in program can be corrected after they are set. */}
         {logView(p.role).acgme ? (
-          <>
+          <View style={{ gap: 8 }}>
             {residency ? (
               <Txt muted size={15}>
-                {`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyEnd(residency))}`}
+                {`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))}`}
               </Txt>
             ) : null}
             <Button
@@ -203,7 +204,7 @@ function SettingsForm() {
             {datesOpen ? (
               <ResidencyForm saved={residency} onSaved={() => setDatesOpen(false)} />
             ) : null}
-          </>
+          </View>
         ) : null}
         <Choice
           label="How you use Gas"

@@ -32,6 +32,13 @@ export function residencyEnd(r: Residency): string {
   return `${y}${r.start.slice(4)}`;
 }
 
+/** S-370: the last day of the residency, for the screen: a start of 1 July ends on 30 June. */
+export function residencyLastDay(r: Residency): string {
+  // By parts: three years after 29 February is a date that does not exist, and parsing it would throw on some engines.
+  const [y, m, d] = residencyEnd(r).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
 /** Share of the residency elapsed on `today`, 0 to 1. */
 export function elapsed(r: Residency, today: string): number {
   const span = t(residencyEnd(r)) - t(r.start);
