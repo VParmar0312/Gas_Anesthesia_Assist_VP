@@ -1,0 +1,47 @@
+# Phone pack
+
+**What this is:** the checks only a real iPhone can settle, in the order to do them, each with the row or list item it
+closes. Unit U5.8 (row M-09). Details of each item are in `ops/TESTFLIGHT-REVIEW.md` under the same number. Use synthetic
+cases only: no patient, no real name.
+
+**Before you start.** Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, wait for TestFlight to offer it, and keep the
+v1.0.0 app on the phone until step 2. To report: a sentence and a screenshot per fault, as an issue labelled `feedback`
+or in chat. "Fine" is a useful answer too.
+
+## Part 1. You alone, no ACGME account (about 40 minutes)
+
+If tabs, headers or sheets misbehave at any point, open `gas-anesthesia://catalogue`, turn **Classic shell** on, write
+down what failed, and carry on.
+
+| Step | Do | Passes when | Closes |
+|---|---|---|---|
+| 1 | In v1.0.0, log three synthetic cases. Write down the count and what Progress shows | You have the numbers to compare | L-06, upgrade |
+| 2 | Install the TestFlight build over v1.0.0 and open it | The three cases are there; the offer to bring older cases in appears once and not again after a relaunch; Progress counts match | L-06, upgrade |
+| 3 | The ten-minute look: five tabs, tap a tab again to reach its top, swipe back, Crisis from every tab, Start a case with the keyboard up, glove mode, the largest text size, Face ID while Start a case is open | Nothing cut off, stuck or hidden | Item 403; S-002, S-004 |
+| 4 | Lock on, leave Gas longer than the lock time, open Log. Cancel Face ID; then tap Unlock and pass it | One prompt; Cancel stays on the Unlock card with no second prompt; cases open and stay open between tabs | Item 287; B-14b |
+| 5 | Crisis → Malignant hyperthermia: tick a step, watch the timer, untick within ten seconds | Digits whole, first step reachable at once, OR shows no active event | Items 411, 415; S-089 |
+| 6 | Tools: Apfel, blood volume and local anesthetic maximum, once at your normal text size and once at the largest | Every number shows with its label and unit; the result is reachable with the keyboard up | Item 412; S-090 |
+| 7 | Start a case, press Home with half a note typed, come back within a minute | The text is still there | Item 404; S-159 |
+| 8 | Log a case, then kill Gas from the app switcher straight away and reopen | The case is in the log once | L-06 |
+| 9 | Preferences: turn the weekly filing reminder on; look for any question about the local network | The reminder arrives; Gas never asks about the local network | Item 382; L-07a |
+| 10 | Preferences → Account: ask for the email code and sign in (after GAS2-34) | A six-digit code arrives and signs you in | Item 174; C-06a |
+| 11 | Signed in, Airplane Mode on, paste a synthetic plan and start the case; Airplane Mode off, leave Gas, come back | The phone fills the case at once and asks for suggestions when it is online again | Item 210; E-25, E-27 |
+| 12 | With a throwaway email only: Account → Delete account, leave "Also erase" off | The phone is signed out and the cases stay | Item 334; C-08 |
+| 13 | Log → Rotations → Connect your schedule with a published calendar link | It loads. The simulator already shows Gas checking each redirect (K-53) | Item 328 |
+| 14 | Log → a complete case → File to ACGME, then stop at the sign-in page | ACGME's sign-in page opens inside Gas. Write down the host if it sends you to another site. Do not sign in | Item 176, first half |
+
+Only after the owner redeploys case-build with a tiny daily ceiling, and not needed for this build: item 197.
+
+## Part 2. With a consenting resident (about 20 minutes, D-31)
+
+The resident signs in themselves, on their own phone or yours. Gas never sees the password. Submit only if their program
+allows a test entry.
+
+| Step | Do | Passes when | Closes |
+|---|---|---|---|
+| 1 | Sign in on ACGME's page inside Gas, open the anesthesia entry form, tap "This is the case entry form" | Gas recognises the form | Item 176; walk-through check 1 |
+| 2 | Log one synthetic case in Gas, then File now | Every field on the match card is what ACGME's form shows; write down any that is empty or wrong | Walk-through checks 2 and 3; D-31 |
+| 3 | If a test entry is allowed: Submit | The case is on ACGME's own list, and Gas then reads it as Filed, not before. Delete the test entry on ACGME afterwards | Walk-through check 4; S-058 |
+| 4 | File a second case | No teaching step this time | Item 178 |
+| 5 | Close Gas from the app switcher, open it, file again | Write down whether ACGME asked for the sign-in, and whether the keyboard offered the saved password | Item 188; W-11 |
+| 6 | Send the notes | The field map is corrected from them | Walk-through check 5; D-31 |
