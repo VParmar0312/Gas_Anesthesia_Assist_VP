@@ -5,12 +5,14 @@
  * strings only: when, a title, up to four facts and what the case still owes or what is next.
  */
 import { caseProblems, type AcgmeCase } from "../../content/acgme/caseModel";
-import type { FilingState } from "../../content/acgme/filingStatus";
+import { isSent, type FilingState } from "../../content/acgme/filingStatus";
 import { notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
 import { fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
-import { dayTitle } from "../../utils/dayTitle";
+import { toFinish } from "../../content/todayCases";
+import type { GasCase } from "../../content/caseWorkspace";
+import { dayTitle, dayTitleIn } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
 import { unbreakable } from "../../utils/highlight";
 
@@ -44,11 +46,12 @@ export function cardFacts(c: AcgmeCase): string[] {
   return [...core.filter((f) => f && f !== title).slice(0, 3), c.caseId];
 }
 
-function card(c: AcgmeCase, stage: CaseStage, next?: string): CaseCardText {
+/** S-309: given `today`, the day carries its year when it is not this one. */
+function card(c: AcgmeCase, stage: CaseStage, next?: string, today?: string): CaseCardText {
   return {
     caseId: c.caseId,
     title: cardTitle(c),
-    when: dayTitle(c.date),
+    when: today ? dayTitleIn(c.date, today) : dayTitle(c.date),
     facts: cardFacts(c),
     stage,
     owed: stage === "toFinish" ? caseProblems(c) : [],
@@ -56,14 +59,28 @@ function card(c: AcgmeCase, stage: CaseStage, next?: string): CaseCardText {
   };
 }
 
-/** To finish: a case saved with fields owed, or carried over from the older log to check (D-03). Oldest first. */
-export function toFinishCases(cases: readonly AcgmeCase[]): AcgmeCase[] {
-  return cases.filter((c) => (c.reconcile ?? []).length > 0);
+/** The page of a logged case, for one that has a page: it is corrected there, so page and log never differ. */
+export const pageOf = (c: AcgmeCase, work: readonly GasCase[]): GasCase | undefined =>
+  work.find((w) => w.draft.caseId === c.caseId);
+
+/**
+ * To finish: the logged cases Today and Weekly review count (S-303: content/todayCases.ts toFinish is the one rule), in
+ * the order they were logged.
+ */
+export function toFinishCases(
+  cases: AcgmeCase[],
+  work: GasCase[] = [],
+  states: Record<string, FilingState> = {},
+): AcgmeCase[] {
+  const label = new Map(work.map((w) => [w.id, w.draft.caseId]));
+  const pages = new Set(toFinish(work, [], states).map((f) => label.get(f.id)));
+  return cases.filter((c) => pages.has(c.caseId) || toFinish([], [c], states).length > 0);
 }
 
-export function toFinishCard(c: AcgmeCase): CaseCardText {
+export function toFinishCard(c: AcgmeCase, today?: string): CaseCardText {
   // A carried-over case owes nothing the form needs; its card says what the tap does instead of a "Needs" line.
-  return card(c, "toFinish", "check the details carried over, then save");
+  const next = c.reconcile?.length ? "check the details carried over, then save" : "confirm the details on its case page";
+  return card(c, "toFinish", next, today);
 }
 
 /** Ready to file: empty until the filing receipts and the review list are both known (reviews null while loading). */
@@ -99,9 +116,9 @@ export function waitingCard(c: AcgmeCase): CaseCardText {
   };
 }
 
-export function readyCard(c: AcgmeCase): CaseCardText {
+export function readyCard(c: AcgmeCase, today?: string): CaseCardText {
   // The queue's card keeps to what the resident matches on ACGME's form; the case ID is on the filing screen.
-  const ready = card(c, "ready", "file on ACGME");
+  const ready = card(c, "ready", "file on ACGME", today);
   return { ...ready, facts: ready.facts.filter((f) => f !== c.caseId) };
 }
 
@@ -118,22 +135,23 @@ export function loggedCard(
   acgme: boolean,
   today: string = localDate(),
 ): CaseCardText {
+  const at = (stage: CaseStage, next?: string) => card(c, stage, next, today);
   // The welcome sample is never filed: no filing rail, and its next line is the sample's one wording (U3.7, S-083).
-  if (isSample(c)) return card(c, "planned", acgme ? SAMPLE_ROW : undefined);
-  if (!acgme) return card(c, "planned");
+  if (isSample(c)) return at("planned", acgme ? SAMPLE_ROW : undefined);
+  if (!acgme) return at("planned");
   if (status === "changed")
     // Neutral, not the filed (success) rail: the entry on ACGME no longer matches this case.
-    return card(c, "planned", "changed since filing. Review the existing entry on ACGME.");
-  if (status === "filed") return card(c, "filed", "filed on ACGME");
-  if (status === "submitted") return card(c, "ready", "confirm on ACGME");
-  if (inPreparation) return card(c, "preparing", "finish in preparation");
-  if ((c.reconcile ?? []).length) return toFinishCard(c);
-  if (caseProblems(c).length) return card(c, "toFinish");
+    return at("planned", "changed since filing. Review the existing entry on ACGME.");
+  if (status === "filed") return at("filed", "filed on ACGME");
+  if (status === "submitted") return at("ready", "confirm on ACGME");
+  if (inPreparation) return at("preparing", "finish in preparation");
+  if ((c.reconcile ?? []).length) return toFinishCard(c, today);
+  if (caseProblems(c).length) return at("toFinish");
   if (notYetFileable(c, today)) {
     const from = fileFromLine(c.date, today);
-    return card(c, "planned", from.charAt(0).toLowerCase() + from.slice(1));
+    return at("planned", from.charAt(0).toLowerCase() + from.slice(1));
   }
-  return card(c, "ready", "file on ACGME");
+  return at("ready", "file on ACGME");
 }
 
 /** Where a tap on a Logged card goes (CaseList's openCase). */
@@ -164,4 +182,18 @@ export function openTarget(
   const unconfirmed = (c.reconcile ?? []).length > 0 && f?.status !== "submitted";
   if (hasQuick && unconfirmed) return { to: "review" };
   return { to: "file" };
+}
+
+/**
+ * S-302: whether a Logged row offers Edit. A tap on a complete case opens its filing screen, so a wrong value needs its
+ * own way in, until the case is submitted (ADR-001). Not while the filing record is unknown, and never the sample.
+ */
+export function offersEdit(
+  c: AcgmeCase,
+  f: { status?: FilingState["status"]; preparation?: string } | null,
+  acgme: boolean,
+  hasQuick: boolean,
+): boolean {
+  if (!f || isSent(f)) return false;
+  return hasQuick && openTarget(c, f, acgme, hasQuick)?.to === "file";
 }

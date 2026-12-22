@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { Button, Txt } from "../../components/ui";
 import { CaseCard } from "../../components/flow";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
+import { useLocalDay } from "../../services/useServiceDay";
 import type { LogContext, LogField } from "../../content/logQuestions";
 import { finishRow, isToFinish } from "./toFinish";
 import { READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type CaseCardText } from "./logListsModel";
@@ -52,11 +53,12 @@ export function ToFinishList({
   cases: AcgmeCase[];
   context: LogContext;
   busy: boolean;
-  /** Opens the case on the confirm sheet. */
+  /** Opens the case on its page, or on the confirm sheet when it has none. */
   onOpen: (c: AcgmeCase) => void;
   /** Completes a case that owed one field, where it stands. */
   onFinish: (c: AcgmeCase, field: LogField, value: string) => void;
 }) {
+  const today = useLocalDay();
   if (!cases.length) return null;
   return (
     <View style={{ gap: 8 }}>
@@ -65,7 +67,7 @@ export function ToFinishList({
         const row = isToFinish(c) ? finishRow(c, context) : null;
         return (
           <View key={c.caseId} style={{ gap: 8 }}>
-            <Card c={toFinishCard(c)} onPress={() => onOpen(c)} />
+            <Card c={toFinishCard(c, today)} onPress={() => onOpen(c)} />
             {row?.field && (
               <>
                 <Txt muted size={13}>
@@ -157,11 +159,12 @@ export function ReadyList({
   /** Opens the first ready case; the filing screen walks the rest (D-26). */
   onFileAll: () => void;
 }) {
+  const today = useLocalDay();
   if (!ready.length) return null;
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>{`${READY_TO_FILE} (${ready.length})`}</Txt>
-      <CardList cases={ready} card={readyCard} onOpen={onOpen} />
+      <CardList cases={ready} card={(c) => readyCard(c, today)} onOpen={onOpen} />
       {/* S-058: the queue's way to ACGME stays (Logger 3 taps /^File/), secondary: Log a case is the one filled button.
           With one ready case its card is that way (the same filing screen), so the button waits for a second. */}
       {ready.length > 1 ? (

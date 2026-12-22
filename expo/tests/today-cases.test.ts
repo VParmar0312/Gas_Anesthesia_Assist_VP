@@ -72,14 +72,16 @@ test("to finish: owed fields are named for logged cases and for drafts saved to 
   assert.deepEqual(f[2].owed, ["check what was done"]);
 });
 
-test("logged this week counts Monday to today", () => {
+test("logged this week counts Monday to Sunday, by case date", () => {
   // 2026-12-07 is a Monday.
   const log = [
     logged("2026-12-06", 0.1),
     logged("2026-12-07", 0.2),
     logged("2026-12-09", 0.3),
   ];
-  assert.equal(loggedThisWeek(log, "2026-12-07"), 1);
+  // S-268: a case dated later this week counts from Monday on.
+  assert.equal(loggedThisWeek(log, "2026-12-07"), 2);
+  assert.equal(loggedThisWeek(log, "2026-12-14"), 0);
   assert.equal(loggedThisWeek(log, "2026-12-13"), 2);
 });
 

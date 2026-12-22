@@ -13,7 +13,9 @@ import type { FilingState } from "../../content/acgme/filingStatus";
 import type { PaceRow } from "../../content/acgme/pace";
 import { addDays } from "../../content/serviceDay";
 import { toFinish, upcoming } from "../../content/todayCases";
+import { filedInWeek, loggedInWeek, weekOf } from "../../content/week";
 import { dayTitleIn } from "../../utils/dayTitle";
+export { mondayOf } from "../../content/week";
 
 export interface TodayCase {
   /** Stable key for the list. */
@@ -65,12 +67,6 @@ export function caseFacts(d: AcgmeCase, asks?: readonly CaseAsk[]): string[] {
 }
 
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
-
-/** Monday of the week that holds `today` (local dates as YYYY-MM-DD). */
-export function mondayOf(today: string): string {
-  const d = new Date(`${today}T12:00:00Z`);
-  return addDays(today, -((d.getUTCDay() + 6) % 7));
-}
 
 export function todayView({
   work,
@@ -126,19 +122,18 @@ export function todayView({
     },
   );
   const all = [...next, ...finish];
-  const monday = mondayOf(today);
+  const week = weekOf(today);
   const days: WeekDay[] = LETTERS.map((letter, i) => {
-    const date = addDays(monday, i);
+    const date = addDays(week.start, i);
     return { date, letter, logged: log.filter((c) => c.date === date).length };
   });
-  const inWeek = log.filter((c) => c.date >= monday && c.date <= today);
   return {
     hero: all[0],
     more: all.slice(1),
     week: {
       days,
-      logged: inWeek.length,
-      filed: inWeek.filter((c) => filing[c.caseId]?.status === "filed").length,
+      logged: loggedInWeek(log, week),
+      filed: filedInWeek(filing, week),
     },
   };
 }

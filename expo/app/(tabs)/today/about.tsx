@@ -33,6 +33,7 @@ import {
   planTemplateStore,
   phraseStore,
   acgmeCaseStore,
+  homeResidency,
 } from "../../../services/data";
 import {
   mergeById,
@@ -49,6 +50,10 @@ import { attribution, imageCredits } from "../../../content/imageCredits";
 import { chooseUse, USE_MODES } from "../../../content/useModes";
 import { judgmentReminder } from "../../../content/judgment";
 import { Feedback } from "../../../features/Feedback";
+import { residencyEnd } from "../../../content/acgme/pace";
+import { logView } from "../../../content/onboarding";
+import { ResidencyForm } from "../../../features/TrainingSetup";
+import { dateTitle } from "../../../utils/dayTitle";
 import { homeDraftsToSave, homeName, markTyped, type HomeKey, type HomeTyped, withTrainingDepth } from "../../../content/onboarding";
 import { useSaveBeforeLock } from "../../../features/useSaveBeforeLock";
 import { useLocalDay } from "../../../services/useServiceDay";
@@ -103,6 +108,8 @@ function SettingsForm() {
       text: string;
     } | null>(null);
   const today = useLocalDay();
+  const residency = homeResidency();
+  const [datesOpen, setDatesOpen] = useState(false);
   // U3.7 (S-083, review fix): the main site and usual attending from the first-run sheet, kept when the field is left
   // or Return is pressed, under the log sheet's rules for typed names (content/onboarding.ts homeName). Empty clears it.
   // Fix pass 2 (states): a refused name is not saved (the saved one stays), and the line saying so sits directly under
@@ -179,6 +186,25 @@ function SettingsForm() {
               .catch((e) => setFailure(e.message))
           }
         />
+        {/* S-301: the start and length behind the pace and the year in program can be corrected after they are set. */}
+        {logView(p.role).acgme ? (
+          <>
+            {residency ? (
+              <Txt muted size={15}>
+                {`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyEnd(residency))}`}
+              </Txt>
+            ) : null}
+            <Button
+              subtle
+              title={residency ? "Change residency dates" : "Set residency dates"}
+              expanded={datesOpen}
+              onPress={() => setDatesOpen(!datesOpen)}
+            />
+            {datesOpen ? (
+              <ResidencyForm saved={residency} onSaved={() => setDatesOpen(false)} />
+            ) : null}
+          </>
+        ) : null}
         <Choice
           label="How you use Gas"
           options={USE_MODES.map((m) => m.label)}

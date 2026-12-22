@@ -130,7 +130,8 @@ test("D-14a: a failed delete or restore can be retried after reopening either st
     f = await d.open();
     assert.equal(f.trash.snapshot().data.length, 1);
     await f.restore();
-    assert.deepEqual(f.log.snapshot().data, [b, a]);
+    // S-270: back in its own place, not at the end.
+    assert.deepEqual(f.log.snapshot().data, [a, b]);
     assert.deepEqual(f.trash.snapshot().data, []);
   }
 });

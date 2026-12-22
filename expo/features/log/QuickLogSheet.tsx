@@ -27,10 +27,9 @@ import {
 } from "../../content/acgme/quickLog";
 import { describeFindings } from "../../utils/deidentify";
 import { countsLine, summary } from "./caseLine";
-import { recentDays } from "../../content/logQuestions";
+import { NO_CATEGORY, recentDays } from "../../content/logQuestions";
 import { dayTitleIn } from "../../utils/dayTitle";
 
-const NO_CATEGORY = "No listed category";
 
 export function QuickLogSheet({
   draft,

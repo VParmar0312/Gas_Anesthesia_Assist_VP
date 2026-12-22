@@ -14,16 +14,27 @@ import {
   ageBands,
   AnesthesiaType,
   anesthesiaTypes,
+  caseTags,
+  complications,
   uniqueCaseId,
   ProcedureCategory,
   procedureCategories,
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
+import { csvColumns } from "./exportCases";
 import { listDate } from "./reconcile";
 import { clearAge, parseBoardLine } from "./board";
+import { painEntries } from "../logQuestions";
 
 const identifierHeader =
   /\b(name|patient|pt|mrn|medical record|record( number| no)?|acct|account|fin|csn|encounter|dob|birth|ssn|social|phone|tel|email|address|street|zip|postcode|insurance|member|policy|room|bed)\b/i;
+
+/**
+ * S-369 (D-07): a patient's number under a place's or a chart's name ("Hospital number", "Hospital No", "Site ID"), and
+ * identifiers written as one word ("casemrn", "patientname"). "Hospital" alone is still the site.
+ */
+const numberedHeader =
+  /\b(hospital|site|facility|location|unit|chart|visit|admission|accession|health card|nhs)\s*(#|(no|num|nr|number|id|identifier|code)\b)|mrn|\b(patient|pt|first|last|full|sur|maiden|middle)name|\bpatient(id|no|number)\b|\bdateofbirth\b|\b(initials|surname|next of kin|guardian)\b/;
 
 export type ImportColumn =
   | "date"
@@ -35,18 +46,28 @@ export type ImportColumn =
   | "attending"
   | "site"
   | "year"
+  /** S-299: a column of Gas's own CSV export, read as it was written (readGasExport). */
+  | "gas"
   | "dropped"
   | "ignored";
 
-/** What each header becomes. Identifier headers are checked first, so "Patient age" is dropped, not read. */
+/**
+ * What each header becomes. Identifier headers are checked first, so "Patient age" is dropped, not read. S-299: an
+ * underscore reads as a space, so "case_mrn" is dropped as "Case MRN" is; "procedure_name" is still the procedure.
+ */
 export function classifyHeader(h: string): ImportColumn {
-  const x = h.trim().toLowerCase();
-  if (identifierHeader.test(x)) return "dropped";
+  // S-369: "CaseMRN" and "PatientName" read as two words, as "case_mrn" does.
+  const apart = h.trim().replace(/([a-z])([A-Z])/g, "$1_$2");
+  const x = apart.toLowerCase().replace(/_/g, " ");
+  const named = /_/.test(apart) ? x.replace(/\b(procedure|surgery|operation|attending|staff|site|hospital|facility) name\b/, "$1") : x;
+  if (identifierHeader.test(named) || numberedHeader.test(x)) return "dropped";
   if (/\b(date|dos)\b/.test(x)) return "date";
   if (/\bage\b|age band/.test(x)) return "age";
   if (/\basa\b/.test(x)) return "asa";
   if (/(anesth|anaesth|technique|type)/.test(x)) return "anesthesia";
   if (/(category|acgme)/.test(x)) return "category";
+  // S-306: a case label is not a procedure ("Case ID", "Case No.", "Case #"); "Case notes" still is one, as before.
+  if (/\bcase\s*(id\b|no\b|num\b|number\b|#)/.test(x)) return "ignored";
   if (/(procedure|surgery|operation|case)/.test(x)) return "procedure";
   if (/(attending|staff|supervisor|faculty|anesthesiologist)/.test(x))
     return "attending";
@@ -55,45 +76,168 @@ export function classifyHeader(h: string): ImportColumn {
   return "ignored";
 }
 
-/** Split CSV (quoted fields, doubled quotes) or tab-separated text into rows of cells. */
-export function splitRows(text: string): string[][] {
-  const tab = text.split("\n")[0]?.includes("\t");
-  const rows: string[][] = [];
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    if (tab) {
-      rows.push(line.split("\t").map((c) => c.trim()));
-      continue;
+type ListRow = {
+  /** The cells as written, not trimmed. */
+  cells: string[];
+  /** The line of the text the row starts on, from 1. */
+  line: number;
+  /** A quote stood inside a cell instead of around it, so where the cells end is a guess. */
+  loose: boolean;
+  /** A quote was never closed. */
+  open: boolean;
+  /** Some cells after the first start with a space outside quotes and some do not. */
+  uneven: boolean;
+};
+
+/** One row's cells. A quote opens or closes wherever it stands, a doubled one inside quotes is a quote. */
+function readRow(text: string, tab: boolean) {
+  const cells: string[] = [];
+  let cur = "";
+  let open = false;
+  let openedAt = 0;
+  let loose = false;
+  let spaced = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (!open && cells.length && !cur && /\s/.test(ch) && text[i - 1] === ",") spaced++;
+    if (open && ch === '"' && text[i + 1] === '"') {
+      cur += '"';
+      i++;
+    } else if (!tab && ch === '"') {
+      if (open ? !/^\s*(,|$)/.test(text.slice(i + 1)) : cur.trim()) loose = true;
+      open = !open;
+      if (open) openedAt = i;
+    } else if (!open && ch === (tab ? "\t" : ",")) {
+      cells.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  cells.push(cur);
+  return { cells, loose, open, openedAt, uneven: !tab && spaced > 0 && spaced < cells.length - 1 };
+}
+
+const GAS_ID = /^G-[2-9A-HJ-NP-Z]{5}$/;
+const isGasHeader = (head: string[]) => ["case_id", "date", "kind", "age_band"].every((h) => head.includes(h));
+const isDate = (cell: string | undefined) => !!listDate((cell ?? "").trim());
+
+/** A whole quoted cell: its closing quote stands before a comma, a line end or the end of the text. */
+const quotedCell = /"[^"]*(?:""[^"]*)*"(?=[^\S\n]*(?:,|\n|$))/y;
+
+/** Two cells or more, one of them a date: what is left of a row of its own, not a line of a note. */
+const datedLine = (l: string) => l.includes(",") && l.replace(/"/g, "").split(",").some(isDate);
+
+const isRead = (as: ImportColumn) => as !== "dropped" && as !== "ignored";
+
+/**
+ * CSV (quoted fields, doubled quotes) or tab-separated text as rows. S-299: a quoted cell may hold line breaks (a private
+ * note in Gas's own export does), but only when its quotes are well formed, the row it makes is as wide as the header, and
+ * no line inside it looks like a row of its own; otherwise a stray quote ends with its line, so it never hides the rows
+ * after it. In any list but Gas's own, a line inside the quotes with a date among its cells is a row, and so are the first
+ * and last lines when both are as wide as the header without the quotes. In one with a column not read, a cell Gas reads
+ * may not hide both a line break and a comma (it could hold a neighbour's name).
+ */
+function listRows(input: string): ListRow[] {
+  const text = input.replace(/\r\n/g, "\n");
+  const tab = /\S.*/.exec(text)?.[0].includes("\t") ?? false;
+  const lineEnd = (from: number) => {
+    const at = text.indexOf("\n", from);
+    return at < 0 ? text.length : at;
+  };
+  const rows: ListRow[] = [];
+  let gas = false;
+  /** For a list with a column not read, which cells are read; empty for any other and for Gas's own. */
+  let read: boolean[] = [];
+  let refused = 0;
+  for (let start = 0, line = 1; start < text.length; ) {
+    let end = lineEnd(start);
+    let row = readRow(text.slice(start, end), tab);
+    const alone = { end, row };
+    while (row.open && !row.loose) {
+      const quote = start + row.openedAt;
+      quotedCell.lastIndex = quote;
+      if (!quotedCell.test(text)) break;
+      const close = quotedCell.lastIndex - 1;
+      const to = lineEnd(close);
+      const whole = readRow(text.slice(start, to), tab);
+      const width = (rows[0] ?? whole).cells.length;
+      const dated = row.cells.findIndex(isDate);
+      const isRow = ({ cells }: { cells: string[] }) =>
+        gas
+          ? cells.length >= width && cells.some((c) => GAS_ID.test(c.trim()))
+          : cells.length === width || (cells.length > 1 && isDate(cells[dated]));
+      const inside = (text.slice(end + 1, close) + text.slice(close + 1, to)).split("\n").map((l) => readRow(l, tab));
+      const opening = readRow(text.slice(start, quote) + text.slice(quote + 1, end), tab);
+      const wide = [opening, ...inside.slice(-1)].every((r) => r.cells.length >= width);
+      if (
+        inside.some(isRow) ||
+        (!gas && (wide || text.slice(quote + 1, close).split("\n").some(datedLine))) ||
+        (!whole.open && whole.cells.length !== width) ||
+        whole.cells.some((c, i) => read[i] && c.includes("\n") && c.includes(","))
+      ) {
+        refused = Math.max(refused, to);
+        break;
+      }
+      end = to;
+      row = whole;
     }
-    const cells: string[] = [];
-    let cur = "";
-    let quoted = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (quoted) {
-        if (ch === '"' && line[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else if (ch === '"') quoted = false;
-        else cur += ch;
-      } else if (ch === '"') quoted = true;
-      else if (ch === ",") {
-        cells.push(cur.trim());
-        cur = "";
-      } else cur += ch;
+    // Lines joined to a row that still does not close are given back, each to be read or named by itself.
+    if (end > alone.end && (row.open || row.loose)) {
+      refused = Math.max(refused, end);
+      ({ end, row } = alone);
     }
-    cells.push(cur.trim());
-    rows.push(cells);
+    const { cells, loose, uneven } = row;
+    if (!rows.length) {
+      const head = cells.map((c) => c.trim());
+      gas = isGasHeader(head);
+      const reads = head.map((h) => isRead(classifyHeader(h)));
+      if (!gas && reads.includes(false)) read = reads;
+    }
+    if (cells.some((c) => c.trim())) rows.push({ cells, line, loose, open: row.open || start < refused, uneven });
+    line += text.slice(start, end).split("\n").length;
+    start = end + 1;
   }
   return rows;
+}
+
+export const splitRows = (text: string): string[][] => listRows(text).map((r) => r.cells.map((c) => c.trim()));
+
+/**
+ * S-299: the rows whose cells can be trusted to stand under their own headers. A row with more cells than the header is
+ * never one. In a list with a column Gas does not read (a name, an MRN), a comma or a quote out of place could put part
+ * of that cell under a header Gas does read, and so could a cell left out, wherever the column stands. There a row must
+ * also close its quotes, have every cell, and have a space after all of its commas or after none ("Testname, Jane" without
+ * quotes, in a row with no other space after a comma, is a name split in two). A row with a quote inside a cell is kept
+ * only when the one column not read is the only place a comma was hidden.
+ * Not detectable: a name split at a comma that looks like the row's other commas, in a row that also lacks one cell.
+ */
+function trustedRows(rows: ListRow[], columns: { as: ImportColumn }[]): boolean[] {
+  const read = columns.map((c) => isRead(c.as));
+  const unread = read.filter((r) => !r).length;
+  let before = true;
+  return rows.map(({ cells, loose, open, uneven }) => {
+    const last = before;
+    const ok = () => {
+      if (cells.length > columns.length) return false;
+      if (!unread) return true;
+      if (open || uneven || cells.length < columns.length) return false;
+      return !loose || (unread === 1 && last && !cells.some((c, i) => read[i] && c.includes(",")));
+    };
+    return (before = ok());
+  });
 }
 
 export type ImportRow = {
   /** The case Gas would add; never stored until "Add N". */
   draft: AcgmeCase;
   findings: Finding[];
-  /** Why the row will not be added, if it will not. */
-  skip?: "duplicate" | "no date";
+  /**
+   * Why the row will not be added, if it will not. S-299: "in log" is a case whose Gas ID is already in the log, "in
+   * trash" one the resident deleted, which Restore puts back; "not read" is a row whose cells do not line up with the
+   * header (trustedRows): its draft holds none of them.
+   */
+  skip?: "in log" | "in trash" | "duplicate" | "no date" | "not read";
+  /** The line of the text the row starts on, from 1. */
+  line: number;
 };
 
 function ageFrom(text: string): AgeBand | undefined {
@@ -105,8 +249,12 @@ function ageFrom(text: string): AgeBand | undefined {
 }
 
 function anesthesiaFrom(text: string): AnesthesiaType[] {
+  // S-306: a combined spinal-epidural is one technique; its words are taken out before Spinal and Epidural are looked for.
+  const rest = text.toLowerCase().replace(/combined spinal[\s/-]*epidural/g, "\n");
   const exact = anesthesiaTypes.filter((a) =>
-    text.toLowerCase().includes(a.toLowerCase()),
+    a === "Combined spinal-epidural"
+      ? rest.includes("\n")
+      : rest.includes(a.toLowerCase()),
   );
   return exact.length
     ? exact
@@ -119,20 +267,53 @@ const shape = (c: AcgmeCase) =>
     ? `${c.date}|pain|${c.pain}|${c.ageBand}`
     : `${c.date}|${c.ageBand}|${c.category ?? ""}|${[...c.anesthesia].sort().join("+")}|${c.procedure ?? ""}`.toLowerCase();
 
+type Defaults = { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string };
+export type CaseList = { columns: { header: string; as: ImportColumn }[]; rows: ImportRow[] };
+
+/** A row not read: nothing written in it is kept, not even for the screen, because Gas cannot tell which cell is which. */
+const notRead = (line: number, defaults: Defaults): ImportRow => ({
+  draft: {
+    kind: "procedure",
+    caseId: "",
+    date: "",
+    ageBand: "12 to <65 years",
+    ...defaults,
+    asa: 2,
+    emergency: false,
+    anesthesia: [],
+    lifeThreatening: "None",
+    difficultAirway: "None",
+    airwayTechniques: [],
+    vascularAccess: [],
+    monitoring: [],
+  },
+  findings: [],
+  skip: "not read",
+  line,
+});
+
+/** `trashed`: the labels of the cases in the Trash, which no added case may take (Delete and Restore go by label). */
 export function readCaseList(
   text: string,
   existing: AcgmeCase[],
-  defaults: { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string },
+  defaults: Defaults,
   random?: () => number,
-): { columns: { header: string; as: ImportColumn }[]; rows: ImportRow[] } {
-  const [head = [], ...body] = splitRows(text);
+  trashed: readonly string[] = [],
+): CaseList {
+  const [top, ...body] = listRows(text);
+  if (!top) return { columns: [], rows: [] };
+  const head = top.cells.map((h) => h.trim());
+  if (isGasHeader(head))
+    return readGasExport(head, body, existing, defaults, random, trashed);
   const columns = head.map((h) => ({ header: h, as: classifyHeader(h) }));
   const seen = new Set(existing.map(shape));
-  const ids = new Set(existing.map((c) => c.caseId));
-  const rows: ImportRow[] = body.map((cells) => {
+  const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
+  const trusted = trustedRows(body, columns);
+  const rows = body.map(({ cells, line }, at): ImportRow => {
+    if (!trusted[at]) return notRead(line, defaults);
     const get = (k: ImportColumn) => {
       const i = columns.findIndex((c) => c.as === k);
-      return i >= 0 ? (cells[i] ?? "") : "";
+      return i >= 0 ? (cells[i] ?? "").trim() : "";
     };
     const findings: Finding[] = [];
     const clean = (s: string) => {
@@ -191,7 +372,100 @@ export function readCaseList(
         ? "duplicate"
         : undefined;
     if (!skip) seen.add(key);
-    return { draft, findings, skip };
+    return { draft, findings, skip, line };
+  });
+  return { columns, rows };
+}
+
+/** What an added case still needs: the CSV holds no filing record, so a filed case must not be filed a second time. */
+const GAS_IMPORTED = "Imported from a Gas export: check that it is not already on ACGME";
+const GAS_UNCONFIRMED = "Still to confirm when it was exported: check the date, age band, ASA and the rest";
+
+/**
+ * S-299: Gas's own CSV export, known by its header and read by Gas's column names, the case ID first. A case whose ID is
+ * already in the log (or earlier in the file) is skipped whatever its other cells say; any other keeps its ID, so the
+ * same file read twice adds nothing. A case in the Trash is skipped too. Text cells go through the de-identifier as in any
+ * other list. `to_confirm` is never kept (D-07): it goes into every export, and the de-identifier misses a bare name
+ * and reads Gas's own "Site, Attending" as one; Gas's own note stands in for it.
+ */
+function readGasExport(
+  head: string[],
+  body: ListRow[],
+  existing: AcgmeCase[],
+  defaults: Defaults,
+  random: (() => number) | undefined,
+  trashed: readonly string[],
+): CaseList {
+  const names = new Set(csvColumns(true));
+  const columns = head.map((header) => {
+    const as: ImportColumn = names.has(header)
+      ? "gas"
+      : classifyHeader(header) === "dropped"
+        ? "dropped"
+        : "ignored";
+    return { header, as };
+  });
+  const ids = new Set(existing.map((c) => c.caseId));
+  const bin = new Set(trashed.filter((id) => !ids.has(id)));
+  // `to_confirm` is never kept, so it is a column not read when a row's cells do not line up.
+  const trusted = trustedRows(
+    body,
+    columns.map((c) => (c.header === "to_confirm" ? { as: "dropped" } : c)),
+  );
+  const rows = body.map(({ cells, line }, at): ImportRow => {
+    if (!trusted[at]) return notRead(line, defaults);
+    // csvCell puts a ' before a cell a spreadsheet would run as a formula; it is not part of the value.
+    const get = (name: string) =>
+      (cells[head.indexOf(name)] ?? "").trim().replace(/^'(?=[=+@-])/, "");
+    const list = (name: string) => get(name).split("; ").filter(Boolean);
+    const known = <T extends string>(all: readonly T[], name: string) =>
+      all.filter((v) => list(name).includes(v));
+    const findings: Finding[] = [];
+    const clean = (name: string) => {
+      const r = deidentify(get(name), [get("attending")]);
+      findings.push(...r.findings);
+      return r.clean;
+    };
+    const label = get("case_id");
+    const here = bin.has(label) ? "in trash" : ids.has(label) ? "in log" : undefined;
+    const caseId =
+      here || GAS_ID.test(label) ? label : uniqueCaseId(new Set([...ids, ...bin]), random);
+    ids.add(caseId);
+    const year = Number(get("year_in_program"));
+    const procedure = clean("private_label").slice(0, 120);
+    const note = clean("private_note").slice(0, 1000);
+    const tags = known(caseTags, "tags");
+    const problems = known(complications, "complications");
+    const header = {
+      caseId,
+      date: listDate(get("date")) ?? "",
+      yearInProgram: ([1, 2, 3, 4].includes(year) ? year : defaults.yearInProgram) as 1 | 2 | 3 | 4,
+      ageBand: ageFrom(get("age_band")) ?? ("12 to <65 years" as const),
+      site: clean("site") || defaults.site,
+      attending: get("attending") || defaults.attending,
+      ...(procedure ? { procedure } : {}),
+      ...(note ? { note } : {}),
+      ...(tags.length ? { tags } : {}),
+      ...(problems.length ? { complications: problems } : {}),
+      reconcile: [GAS_IMPORTED, ...(get("to_confirm") ? [GAS_UNCONFIRMED] : [])],
+    };
+    const draft: AcgmeCase =
+      get("kind") === "pain"
+        ? { ...header, kind: "pain", pain: known(painEntries, "pain_entry")[0] ?? "Pain procedure" }
+        : {
+            ...header,
+            kind: "procedure",
+            asa: Number(/^[1-6]$/.exec(get("asa"))?.[0] ?? 2) as 1 | 2 | 3 | 4 | 5 | 6,
+            emergency: get("emergency") === "E",
+            anesthesia: known(anesthesiaTypes, "anesthesia"),
+            category: known(procedureCategories, "category")[0],
+            lifeThreatening: known(["Trauma", "Non-trauma"] as const, "life_threatening")[0] ?? "None",
+            difficultAirway: known(["Anticipated", "Unanticipated"] as const, "difficult_airway")[0] ?? "None",
+            airwayTechniques: [],
+            vascularAccess: [],
+            monitoring: [],
+          };
+    return { draft, findings, skip: here ?? (draft.date ? undefined : "no date"), line };
   });
   return { columns, rows };
 }

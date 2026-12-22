@@ -383,6 +383,9 @@ export default function WeeklyReviewScreen() {
                 })}
               </InCard>
             )}
+            {finishLoaded && r.toFinish.length > 10 ? (
+              <Txt muted size={13}>{`${r.toFinish.length - 10} more on the Log tab`}</Txt>
+            ) : null}
           </Section>
 
           <Section>
@@ -406,6 +409,9 @@ export default function WeeklyReviewScreen() {
                     perMonth={b.perMonth}
                   />
                 ))}
+                {r.behindMore > 0 ? (
+                  <Txt muted size={13}>{`${r.behindMore} more on the Log tab, under Progress`}</Txt>
+                ) : null}
               </Lines>
             )}
           </Section>

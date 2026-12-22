@@ -21,7 +21,9 @@ import { GasCase } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
 import { isSample, withoutSamples } from "./sample";
-import { localDate } from "./serviceDay";
+import { addDays, localDate } from "./serviceDay";
+import { filedInWeek, loggedInWeek, weekOf } from "./week";
+export { mondayOf } from "./week";
 
 export interface WeeklyReview {
   /** Monday to Sunday of the week that holds `today` (YYYY-MM-DD). */
@@ -42,6 +44,8 @@ export interface WeeklyReview {
   filedThisWeek: number;
   notFiled: NotFiled;
   behind: { title: string; behindBy: number; perMonth: number | null }[];
+  /** S-305: minimums behind pace beyond those in `behind`. */
+  behindMore: number;
   upcoming: { id: string; date: string; title: string }[];
 }
 
@@ -64,14 +68,6 @@ export const changedSinceFiling = (
   log: AcgmeCase[],
   filing: Record<string, FilingState>,
 ) => log.filter((c) => filing[c.caseId]?.status === "changed").length;
-
-/** The phone's calendar day (YYYY-MM-DD) of an ISO time. */
-const localDay = (iso: string) => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
 
 /**
  * S-163: `today` (the phone's local day unless given) is the day Ready to file uses, so "Ready to file: N" and the File
@@ -105,28 +101,11 @@ export function notFiled(
   };
 }
 
-export function filedBetween(
-  filing: Record<string, FilingState>,
-  start: string,
-  end: string,
-): number {
-  return Object.values(filing).filter((s) => {
-    if (s.status !== "filed" && s.status !== "changed") return false;
-    const day = localDay(s.filedAt);
-    return day >= start && day <= end;
-  }).length;
-}
+export const filedBetween = (filing: Record<string, FilingState>, start: string, end: string): number =>
+  filedInWeek(filing, { start, end });
 
-const addDays = (d: string, n: number) => {
-  const t = new Date(`${d}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
-
-export function mondayOf(today: string): string {
-  const d = new Date(`${today}T12:00:00Z`);
-  return addDays(today, -((d.getUTCDay() + 6) % 7));
-}
+/** How many minimums behind pace the review lists; `behindMore` counts the rest. */
+const BEHIND_SHOWN = 5;
 
 export function weeklyReview(
   log: AcgmeCase[],
@@ -138,11 +117,8 @@ export function weeklyReview(
   // U3.7 (S-083): the welcome sample is in no count, list or recap.
   log = withoutSamples(log);
   workspace = workspace.filter((c) => !isSample(c.draft));
-  const start = mondayOf(today);
-  const end = addDays(start, 6);
-  const lastStart = addDays(start, -7);
-  const inRange = (c: AcgmeCase, a: string, b: string) =>
-    c.date >= a && c.date <= b;
+  const week = weekOf(today);
+  const { start } = week;
   const byDay = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(start, i);
     return { date, n: log.filter((c) => c.date === date).length };
@@ -150,11 +126,11 @@ export function weeklyReview(
   const horizon = addDays(today, 7);
   const reviews = requiredReviews(workspace);
   const ready = readyToFile(log, filing, reviews, today);
+  const behind = (pace ?? []).filter((p) => p.status === "behind");
   return {
-    week: { start, end },
-    logged: log.filter((c) => inRange(c, start, end)).length,
-    lastWeek: log.filter((c) => inRange(c, lastStart, addDays(start, -1)))
-      .length,
+    week,
+    logged: loggedInWeek(log, week),
+    lastWeek: loggedInWeek(log, weekOf(addDays(start, -7))),
     byDay,
     // Weekly review separates missing form fields from confirmations on the same case.
     toFinish: toFinish(workspace, log, filing).map((item) => ({
@@ -164,16 +140,14 @@ export function weeklyReview(
     readyToFile: ready.length,
     firstReady: ready[0]?.caseId ?? null,
     readyIds: ready.map((c) => c.caseId),
-    filedThisWeek: filedBetween(filing, start, end),
+    filedThisWeek: filedInWeek(filing, week),
     notFiled: notFiled(log, filing, reviews, today),
-    behind: (pace ?? [])
-      .filter((p) => p.status === "behind")
-      .slice(0, 5)
-      .map((p) => ({
-        title: p.title,
-        behindBy: p.behindBy,
-        perMonth: p.perMonth,
-      })),
+    behind: behind.slice(0, BEHIND_SHOWN).map((p) => ({
+      title: p.title,
+      behindBy: p.behindBy,
+      perMonth: p.perMonth,
+    })),
+    behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     upcoming: workspace
       .filter(
         (c) =>

@@ -106,6 +106,31 @@ export async function deleteLogged(
   return removed;
 }
 
+/** The log row a page's delete takes with it: this case's own, unless it was submitted or filed. */
+const rowToo = (page: GasCase, rows: readonly AcgmeCase[], sent: Sent) =>
+  page.filedAt || sent(page.draft.caseId)
+    ? undefined
+    : rows.find((r) => r.caseId === page.draft.caseId);
+
+/**
+ * S-263: "Delete this case" on the case page takes its log entry to the Trash first, in the same commit of the Undo
+ * window; the page is deleted after it. A submitted or filed case keeps its log entry (D-13, ADR-001); the page says so
+ * (deleteCaseLine). If the page's own delete then fails, the case stays and Restore puts its entry back.
+ */
+export async function trashLogEntry(page: GasCase, log: Log, trash: Trash, now: Date, sent: Sent): Promise<void> {
+  await log.load();
+  const row = rowToo(page, log.snapshot().data, sent);
+  if (row) await deleteLogged(log, trash, row, now);
+}
+
+/** S-263: what deleting the case does to its log entry, said above the button; nothing for a case not in the log. */
+export function deleteCaseLine(page: GasCase, rows: readonly AcgmeCase[], sent: Sent): string | undefined {
+  if (!rows.some((r) => r.caseId === page.draft.caseId)) return undefined;
+  return rowToo(page, rows, sent)
+    ? "Its log entry moves to the Trash, where you can restore it for 30 days."
+    : "Its log entry stays in your case log, because it may already be on ACGME.";
+}
+
 /** Not logged and not filed: its page can log it. */
 const isOpen = (c: GasCase) => !c.loggedAt && !c.filedAt;
 

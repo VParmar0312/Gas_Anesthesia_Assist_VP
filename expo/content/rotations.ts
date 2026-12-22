@@ -6,6 +6,7 @@
  */
 import { deidentify } from "../utils/deidentify";
 import { AcgmeCase } from "./acgme/caseModel";
+import { validCaseDate } from "./acgme/caseDate";
 
 export const services = [
   "General OR",
@@ -46,6 +47,22 @@ export function thirteenBlocks(yearStart: string): Rotation[] {
     start: iso(start + i * 28 * DAY),
     end: iso(i === 12 ? nextYear - DAY : start + (i + 1) * 28 * DAY - DAY),
   }));
+}
+
+/**
+ * S-307: the schedule with new rotations added: one already there (same start and name) is not added again, and an id
+ * already taken gets a number, so removing or changing one rotation never touches another.
+ */
+export function addRotations(stored: Rotation[], added: Rotation[]): Rotation[] {
+  const key = (r: Rotation) => `${r.start}|${r.name}`;
+  const seen = new Set(stored.map(key));
+  const ids = new Set<string>();
+  return [...stored, ...added.filter((r) => !seen.has(key(r)))].map((r) => {
+    let id = r.id;
+    for (let n = 2; ids.has(id); n++) id = `${r.id}-${n}`;
+    ids.add(id);
+    return id === r.id ? r : { ...r, id };
+  });
 }
 
 /** The rotation covering a date (inclusive), or undefined. Later entries win if two overlap. */
@@ -90,7 +107,8 @@ export function parseIcs(text: string): {
   let ev: Record<string, string> | null = null;
   const date = (v?: string) => {
     const m = v?.match(/(\d{4})(\d{2})(\d{2})/);
-    return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+    const day = m ? `${m[1]}-${m[2]}-${m[3]}` : "";
+    return validCaseDate(day) ? day : undefined;
   };
   for (const line of lines) {
     if (line.startsWith("BEGIN:VEVENT")) ev = {};

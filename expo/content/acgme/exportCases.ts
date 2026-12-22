@@ -8,6 +8,7 @@ import { AcgmeCase } from "./caseModel";
 import { countsTowardLabels } from "./explainLabels";
 import { rules } from "./rules";
 import { withoutSamples } from "../sample";
+import { localDate } from "../serviceDay";
 
 /** CSV cell: quoted, quotes doubled, and a leading = + - @ tab or CR neutralised so a spreadsheet never runs it. */
 export function csvCell(value: unknown): string {
@@ -15,31 +16,34 @@ export function csvCell(value: unknown): string {
   return `"${/^[=+@\-\t\r]/.test(str) ? "'" : ""}${str.replace(/"/g, '""')}"`;
 }
 
+/** The CSV's header; the import knows Gas's own export by it (caseImport.ts, S-299). */
+export const csvColumns = (includePrivate: boolean): string[] => [
+  "case_id",
+  "date",
+  "year_in_program",
+  "kind",
+  "age_band",
+  "site",
+  "attending",
+  "asa",
+  "emergency",
+  "anesthesia",
+  "category",
+  "life_threatening",
+  "difficult_airway",
+  "pain_entry",
+  "counts_toward",
+  "to_confirm",
+  ...(includePrivate
+    ? ["private_label", "private_note", "tags", "complications"]
+    : []),
+];
+
 export function acgmeCasesCsv(
   cases: AcgmeCase[],
   includePrivate = false,
 ): string {
-  const head = [
-    "case_id",
-    "date",
-    "year_in_program",
-    "kind",
-    "age_band",
-    "site",
-    "attending",
-    "asa",
-    "emergency",
-    "anesthesia",
-    "category",
-    "life_threatening",
-    "difficult_airway",
-    "pain_entry",
-    "counts_toward",
-    "to_confirm",
-    ...(includePrivate
-      ? ["private_label", "private_note", "tags", "complications"]
-      : []),
-  ];
+  const head = csvColumns(includePrivate);
   // U3.7 (S-083): the welcome sample is never exported (CSV, backup or summary).
   const rows = [...withoutSamples(cases)]
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -136,7 +140,7 @@ export function credentialingHtml(
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n{text-align:right}
 @media print{body{margin:0}}</style></head><body>
 <h1>Case experience summary</h1>
-<p>${cases.length} cases logged in Gas, exported ${esc(now.toISOString().slice(0, 10))}. ${independence} The program director verifies case logs.</p>
+<p>${cases.length} cases logged in Gas, exported ${esc(localDate(now))}. ${independence} The program director verifies case logs.</p>
 <h2>ACGME minimum experiences (${esc(rules.source.title)}, effective ${esc(rules.source.effective)})</h2>
 <table><tr><th>Minimum</th><th>PR</th><th>Logged</th><th>Required</th></tr>${minRows}</table>
 <h2>Cases</h2>

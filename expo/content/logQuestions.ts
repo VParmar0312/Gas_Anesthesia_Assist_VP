@@ -305,7 +305,11 @@ export const readyToLog = (c: GasCase) =>
  * Suggested mark on the reopened card, as on the row that opened it (D-51, rule 10): `suggested` for one value,
  * `suggestedPicked` for two or more chosen techniques.
  */
-export type ReopenField = LogField | "date" | "pain";
+export type ReopenField = LogField | "date" | "pain" | "lifeThreatening";
+
+/** The answer that takes a category off a case (S-300), as the Log tab's sheet words it. */
+export const NO_CATEGORY = "No listed category";
+const lifeThreatening = ["None", "Trauma", "Non-trauma"];
 
 /**
  * U3.3 fix (D-51): the fields whose value can still be a suggestion (E-33b suggestedFields), on the confirmation row and
@@ -370,7 +374,8 @@ export function recentDays(today: string): { day: string; label: string }[] {
   });
 }
 
-const REOPEN_TEXT: Record<"date" | "pain", { question: string }> = {
+const REOPEN_TEXT: Record<"date" | "pain" | "lifeThreatening", { question: string }> = {
+  lifeThreatening: { question: "Life-threatening pathology?" },
   date: { question: "Case date?" },
   pain: { question: "Pain entry?" },
 };
@@ -383,7 +388,7 @@ function shownValue(c: GasCase, field: ReopenField): string | undefined {
   else if (field === "pain") v = d.kind === "pain" ? d.pain : undefined;
   else if (field === "anesthesia")
     v = d.kind === "procedure" ? d.anesthesia.join(", ") : undefined;
-  else if (field === "asa" || field === "category")
+  else if (field === "asa" || field === "category" || field === "lifeThreatening")
     v = d.kind === "procedure" && d[field] ? String(d[field]) : undefined;
   else v = String(d[field] ?? "").trim();
   return v || undefined;
@@ -391,11 +396,18 @@ function shownValue(c: GasCase, field: ReopenField): string | undefined {
 
 /** The fields a case's draft has: ASA, anesthesia type and category only on a procedure case, pain entry only on a pain case. */
 export function reopenApplies(c: GasCase, field: ReopenField): boolean {
-  if (field === "asa" || field === "category" || field === "anesthesia")
+  if (field === "asa" || field === "category" || field === "anesthesia" || field === "lifeThreatening")
     return c.draft.kind === "procedure";
   if (field === "pain") return c.draft.kind === "pain";
   return true;
 }
+
+/**
+ * S-300: the questions a tapped row opens. The Category row opens both optional fields that count toward a minimum, so
+ * the entry has one row for them; every other row opens its own.
+ */
+export const reopenFields = (field: ReopenField): ReopenField[] =>
+  field === "category" ? ["category", "lifeThreatening"] : [field];
 
 /** The question a tapped confirmation row reopens; undefined for a field this case's draft does not have. */
 export function reopenQuestion(
@@ -407,7 +419,8 @@ export function reopenQuestion(
   const now = shownValue(c, field);
   // U3.3 fix (D-51, rule 10): a value still suggested is marked on the card as on the row that opened it.
   const marked = !!now && stillSuggested(c, field);
-  const base = field === "date" || field === "pain" ? REOPEN_TEXT[field] : TEXT[field];
+  const base =
+    field === "date" || field === "pain" || field === "lifeThreatening" ? REOPEN_TEXT[field] : TEXT[field];
   const written = field === "asa" ? typedAsa(c) : undefined;
   const hint =
     [
@@ -433,6 +446,8 @@ export function reopenQuestion(
     const all = [...painEntries];
     return q({ options: all, allowed: all, multi: false, allowOther: false });
   }
+  if (field === "lifeThreatening")
+    return q({ options: lifeThreatening, allowed: lifeThreatening, multi: false, allowOther: false });
   const all = accepted(field);
   if (!all) {
     const history = field === "attending" ? context.attendings : context.sites;
@@ -473,9 +488,11 @@ export function reopenQuestion(
   // A suggested value outside the shown options would be invisible; show it in place of the last option.
   if (value && !options.includes(value))
     options = [...options.slice(0, MAX_SHOWN - 1), value];
+  // S-300: a category on the case can be taken off again; the answer stands last, after the listed ones.
+  const off = field === "category" && now ? [NO_CATEGORY] : [];
   const out = q({
-    options,
-    allowed: all,
+    options: [...options, ...off],
+    allowed: [...all, ...off],
     multi: false,
     allowOther: all.length > options.length,
   });
@@ -528,6 +545,13 @@ export function changeLogAnswer(
   } else if (field === "pain") {
     if (!(painEntries as readonly string[]).includes(values[0])) return c;
     patch = { pain: values[0] };
+  } else if (field === "lifeThreatening") {
+    if (!lifeThreatening.includes(values[0])) return c;
+    patch = { lifeThreatening: values[0] };
+  } else if (field === "category" && values[0] === NO_CATEGORY) {
+    // The key stays, so the log row is cleared with the page (editCaseFields copies the keys present).
+    if (d.kind === "procedure" && d.category) patch = { category: undefined };
+    else return c;
   } else {
     const all = accepted(field);
     if (all) {

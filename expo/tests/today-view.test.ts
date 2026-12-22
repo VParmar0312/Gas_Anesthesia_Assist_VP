@@ -90,11 +90,11 @@ test("S-006: no case at all gives no hero and nothing folded", () => {
   assert.equal(moreLabel([]), "");
 });
 
-test("S-006: week bars run Monday to Sunday; logged and filed count this week up to today", () => {
+test("S-006: week bars run Monday to Sunday; logged and filed count the whole week", () => {
   const a = logged("2026-12-06", 0.1); // Sunday before: not this week
   const b = logged("2026-12-08", 0.2);
   const c = logged("2026-12-09", 0.3);
-  const d = logged("2026-12-12", 0.4); // after "today" below: drawn, not counted
+  const d = logged("2026-12-12", 0.4); // after "today" below: drawn and counted (S-268)
   const v = todayView({
     work: [],
     log: [a, b, c, d],
@@ -116,7 +116,7 @@ test("S-006: week bars run Monday to Sunday; logged and filed count this week up
     ["M0", "T1", "W1", "T0", "F0", "S1", "S0"],
   );
   assert.equal(v.week.days[0].date, "2026-12-07");
-  assert.equal(v.week.logged, 2);
+  assert.equal(v.week.logged, 3);
   assert.equal(v.week.filed, 1);
   assert.equal(mondayOf("2026-12-13"), "2026-12-07");
   assert.equal(mondayOf("2026-12-07"), "2026-12-07");

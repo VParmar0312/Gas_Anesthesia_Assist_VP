@@ -21,12 +21,20 @@ import {
   validResidencyStart,
   withTrainingDepth,
 } from "../content/onboarding";
+import type { Residency } from "../content/acgme/pace";
 import { useLocalDay } from "../services/useServiceDay";
 
-export function ResidencyForm({ onSaved }: { onSaved?: () => void }) {
+/** `saved` (S-301): the residency on file, to change; without it the form starts empty. */
+export function ResidencyForm({
+  saved,
+  onSaved,
+}: {
+  saved?: Residency;
+  onSaved?: () => void;
+}) {
   const today = useLocalDay();
-  const [start, setStart] = useState("");
-  const [length, setLength] = useState("3 years");
+  const [start, setStart] = useState(saved?.start ?? "");
+  const [length, setLength] = useState(saved?.years === 4 ? "4 years" : "3 years");
   return (
     <>
       <Field

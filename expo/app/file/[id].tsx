@@ -35,6 +35,7 @@ import {
 } from "../../services/data";
 import { caseProblems } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
+import { pageOf } from "../../features/log/logListsModel";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildShowScript,
@@ -180,6 +181,7 @@ function FilingSession({
   // U3.1 (S-081): live in a release build; the local mock, or off (copy fields only), in a development build.
   const [hostMode] = useState(acgmeHostMode);
   const reviews = useFilingReviews();
+  const { data: work } = useStore(workspaceStore);
   const tab = useRef<AcgmeTabHandle>(null);
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
   // next render is still matched.
@@ -294,6 +296,17 @@ function FilingSession({
         </Txt>
       </Screen>
     );
+  // S-302: a wrong value is corrected before Submit, where the case is edited: its case page, or the Log's sheet.
+  const edit = (
+    <Button
+      subtle
+      title="Edit this case"
+      onPress={() => {
+        const page = pageOf(c, work);
+        router.replace(page ? `/case/${page.id}` : `/log?edit=${c.caseId}`);
+      }}
+    />
+  );
   // S-163: a case dated after today waits for its day: no ACGME tab, no Submit. A case already submitted, filed or
   // changed since filing still opens, so its read-back is never cut off (D-13).
   if (
@@ -306,6 +319,7 @@ function FilingSession({
         <Txt muted size={15}>
           It stays in your log until then.
         </Txt>
+        {edit}
       </Screen>
     );
 
@@ -870,6 +884,13 @@ function FilingSession({
           )}
         </Card>
       ) : null}
+
+      {(flow.step === "open" || flow.step === "filled" || flow.step === "unhealthy") &&
+      !submitting &&
+      !unsaved &&
+      filingRun.mode !== "all"
+        ? edit
+        : null}
 
       {native && flow.step !== "filed" ? (
         <>

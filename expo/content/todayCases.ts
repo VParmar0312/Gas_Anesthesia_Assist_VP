@@ -10,6 +10,7 @@ import type { FilingState } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
+import { loggedInWeek, weekOf } from "./week";
 
 export interface UpcomingCase {
   id: string;
@@ -87,12 +88,9 @@ export function toFinish(
   return [...fromCases, ...fromLog];
 }
 
-/** Cases logged from Monday of this week to today (local dates as YYYY-MM-DD); the welcome sample is not one (U3.7). */
-export function loggedThisWeek(log: AcgmeCase[], today: string): number {
-  const d = new Date(`${today}T12:00:00Z`);
-  const monday = addDays(today, -((d.getUTCDay() + 6) % 7));
-  return withoutSamples(log).filter((c) => c.date >= monday && c.date <= today).length;
-}
+/** Cases logged this week (content/week.ts); the welcome sample is not one (U3.7). */
+export const loggedThisWeek = (log: AcgmeCase[], today: string): number =>
+  loggedInWeek(withoutSamples(log), weekOf(today));
 
 /** W-23. One home per preparation, preserving board order within a day. */
 export function planGroups(cases: GasCase[], today: string) {

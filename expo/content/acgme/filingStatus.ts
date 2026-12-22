@@ -47,6 +47,10 @@ export type FilingEvent =
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
   | { type: "listRead"; at: string; found: string | null; mapVersion: number };
 
+/** Submitted, filed or changed since filing: the case has, or may have, an entry on ACGME that Gas never touches. */
+export const isSent = (s: { status?: FilingState["status"] } | undefined): boolean =>
+  s?.status === "submitted" || s?.status === "filed" || s?.status === "changed";
+
 export const initialFiling = (complete: boolean): FilingState => ({
   status: complete ? "ready" : "draft",
 });

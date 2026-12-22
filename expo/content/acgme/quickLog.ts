@@ -153,6 +153,13 @@ export function repeatSource(repeat: string | undefined, cases: AcgmeCase[]): Ac
 }
 
 /**
+ * S-312: the one order for "newest first": by case date, then by when it was logged (cases are stored in save order).
+ * A new list; the stored one is not changed.
+ */
+export const newestFirst = (cases: readonly AcgmeCase[]): AcgmeCase[] =>
+  [...cases].reverse().sort((a, b) => b.date.localeCompare(a.date));
+
+/**
  * The latest case by date; on the same date, the one saved later (cases are stored in save order). U3.7 (S-083): the
  * welcome sample is never "the last case" (no defaults, no Repeat last from it).
  */
@@ -406,10 +413,7 @@ export function knownValues(
 ): string[] {
   const seen = new Map<string, string>();
   // U3.7 (S-083): the welcome sample's synthetic site and attending are never offered as choices.
-  const ordered = withoutSamples(cases)
-    .map((c, i) => ({ c, i }))
-    .sort((a, b) => b.c.date.localeCompare(a.c.date) || b.i - a.i);
-  for (const { c } of ordered) {
+  for (const c of newestFirst(withoutSamples(cases))) {
     const value = c[key].trim();
     const k = value.toLowerCase();
     if (value && !seen.has(k)) seen.set(k, value);

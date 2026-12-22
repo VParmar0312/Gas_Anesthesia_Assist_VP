@@ -125,3 +125,13 @@ test("a row already in the log is a duplicate", () => {
   ).rows;
   assert.equal(again[0].skip, "duplicate");
 });
+
+test("S-369: a patient's number under a hospital's name, or an identifier written as one word, is dropped", () => {
+  for (const h of ["Hospital number", "Hospital No", "Hospital No.", "Hospital #", "hospital_id", "HospitalNumber", "Site ID", "Facility number", "Chart no", "Visit number", "CaseMRN", "casemrn", "PatientName", "patientname", "LastName", "surname", "DateOfBirth", "PatientID", "Initials"])
+    assert.equal(classifyHeader(h), "dropped", h);
+  for (const [h, as] of [["Hospital", "site"], ["hospital_name", "site"], ["Site", "site"], ["Location", "site"], ["ProcedureName", "procedure"], ["AttendingName", "attending"], ["AnesthesiaType", "anesthesia"], ["CaseID", "ignored"], ["Case number", "ignored"], ["Case notes", "procedure"], ["CaseDate", "date"], ["Year", "year"]] as const)
+    assert.equal(classifyHeader(h), as, h);
+  const { rows } = readCaseList("Date,Procedure,Hospital number,Hospital\n2026-12-01,Lap chole,H123456,Main", [], { yearInProgram: 2, site: "", attending: "" });
+  assert.equal(rows.length, 1);
+  assert.doesNotMatch(JSON.stringify(rows), /H123456/);
+});

@@ -68,7 +68,7 @@ export interface ConfirmRow {
 /** U3.3 fix (rule 8): the day as Today's title writes it ("Sun 20 Dec"), the same on every phone language. */
 const day = (iso: string) => dayTitle(iso);
 
-/** Every ACGME field of the draft, in the form's order; nothing is hidden, an owed field says "Not set". */
+/** The ACGME fields the sheet changes, in the form's order; nothing is hidden, an owed field says "Not set". */
 export function confirmRows(c: GasCase): ConfirmRow[] {
   const d = c.draft;
   const missing = owed(c);
@@ -111,8 +111,19 @@ export function confirmRows(c: GasCase): ConfirmRow[] {
         "Anesthesia type",
       ),
     );
-    if (d.category)
-      rows.push(row("category", "Category", d.category));
+    // S-300: neither is owed. The Category row is always there and opens both (reopenFields); life-threatening has a row
+    // of its own only when it is set.
+    rows.push(
+      d.category
+        ? row("category", "Category", d.category)
+        : {
+            field: "category",
+            label: "Category",
+            value: d.lifeThreatening === "None" ? "Add category or life-threatening" : "Add category",
+          },
+    );
+    if (d.lifeThreatening !== "None")
+      rows.push(row("lifeThreatening", "Life-threatening", d.lifeThreatening));
   } else rows.push(row("pain", "Pain entry", d.pain));
   rows.push(
     row("site", "Site", d.site.trim(), "Site"),

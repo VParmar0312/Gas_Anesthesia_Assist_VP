@@ -17,7 +17,8 @@ const VALUE_FIELDS = ["anesthesia", "asa", "ageBand", "attending", "site", "cate
  * or a pain case's ASA and anesthesia) is left out.
  */
 export function wrapUpValues(c: GasCase): WrapValue[] {
-  const rows = confirmRows(c);
+  const set = c.draft.kind === "procedure" && !!c.draft.category;
+  const rows = confirmRows(c).filter((r) => r.field !== "category" || set);
   return [...VALUE_FIELDS.flatMap((f) => rows.filter((r) => r.field === f)), ...suggestedExtras(c)];
 }
 

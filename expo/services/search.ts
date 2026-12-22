@@ -1,6 +1,8 @@
 import type { Entry } from "../content/catalog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
+import { listDate } from "../content/acgme/caseDate";
 import { searchAliases } from "../content/searchAliases";
+import { dayTitle, monthTitle } from "../utils/dayTitle";
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -156,6 +158,37 @@ export function caseWords(c: AcgmeCase): string {
     .join(" ");
 }
 
+const MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+const DAY_TYPED = new RegExp(`\\b(?:(sun|mon|tue|wed|thu|fri|sat) )?(\\d{1,2}) ${MONTH}\\b(?: (\\d{4})\\b)?`);
+const MONTH_TYPED = new RegExp(`\\b${MONTH} (\\d{4})\\b`);
+
+/**
+ * S-310: the day or month in a case search, and the words left without it. A full date (2026-12-19, 12/19/2026) or a day
+ * as the app writes it ("Sat 19 Dec", "19 Dec 2026") matches only that day, in any year when none is typed; "Dec 2026"
+ * matches that month.
+ */
+function typedDate(query: string): { on?: (date: string) => boolean; words: string } {
+  const q = query.toLowerCase().replace(/\s+/g, " ");
+  const without = (found: string) => q.replace(found, " ");
+  const full = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/.exec(q);
+  const date = listDate(full?.[0]);
+  if (full && date) return { on: (d) => d === date, words: without(full[0]) };
+  const day = DAY_TYPED.exec(q);
+  if (day) {
+    const [found, weekday, n, month, year] = day;
+    const shown = `${Number(n)} ${month}`;
+    const on = (d: string) => {
+      const [w, ...rest] = dayTitle(d).toLowerCase().split(" ");
+      return rest.join(" ") === shown && (!weekday || w === weekday) && (!year || d.startsWith(year));
+    };
+    return { on, words: without(found) };
+  }
+  const month = MONTH_TYPED.exec(q);
+  if (month)
+    return { on: (d) => monthTitle(d.slice(0, 7)).toLowerCase() === month[0], words: without(month[0]) };
+  return { words: query };
+}
+
 /**
  * B-30: the resident's own cases that match a query, best first, newest first among equals. `title` is what the case
  * is called on screen (its procedure, or its summary when no procedure was typed); `more` adds text kept beside the
@@ -166,9 +199,11 @@ export function searchCases<T>(
   query: string,
   read: (item: T) => { c: AcgmeCase; title: string; more?: string },
 ): T[] {
-  const q = normalize(query);
-  if (!q) return [];
+  if (!normalize(query)) return [];
+  const { on, words } = typedDate(query);
+  const q = normalize(words);
   return items
+    .filter((item) => !on || on(read(item).c.date))
     .map((item) => {
       const { c, title, more } = read(item);
       return {

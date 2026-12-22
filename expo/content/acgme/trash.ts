@@ -11,6 +11,8 @@ import { isAcgmeCases } from "./quickLog";
  * S-227: `pageId` is the case page's own case, so the entry is still found after that case gets a new Gas label.
  * `pageFields` is a fingerprint of each field of its draft, so Restore can carry the fields edited since onto the row of
  * a case that kept its logged state (withPageEdits).
+ * S-270: `place` is where the case stood in the log, counting the cases then in Trash as still there, so Restore puts it
+ * back in its order. Absent for one deleted before S-270; it goes to the end.
  */
 export type Trashed = {
   case: AcgmeCase;
@@ -19,6 +21,7 @@ export type Trashed = {
   pageMark?: string;
   pageId?: string;
   pageFields?: Record<string, string>;
+  place?: number;
 };
 export const TRASH_DAYS = 30;
 /** S-175: the history lines services/logTrash.ts writes on the case page's case when its log row is deleted or restored. */
@@ -100,11 +103,17 @@ export function moveToTrash(
   const target = cases.find((c) => c.caseId === caseId);
   if (!target) return { cases, trash };
   checkCollision(trash.find((t) => t.case.caseId === caseId)?.case, target);
+  const others = trash.filter((t) => t.case.caseId !== caseId);
+  // S-270: each case already in Trash that stood before this one moves it one place on.
+  const place = others
+    .map((t) => t.place ?? Infinity)
+    .sort((a, b) => a - b)
+    .reduce((at, p) => (p <= at ? at + 1 : at), cases.indexOf(target));
   return {
     cases: cases.filter((c) => c.caseId !== caseId),
     trash: [
-      { case: target, deletedAt: now.toISOString() },
-      ...trash.filter((t) => t.case.caseId !== caseId),
+      { case: target, deletedAt: now.toISOString(), place },
+      ...others,
     ],
   };
 }
@@ -119,16 +128,30 @@ export function restoreFromTrash(
   if (!item) return { cases, trash };
   const exists = cases.find((c) => c.caseId === caseId);
   checkCollision(exists, item.case);
+  const rest = trash.filter((t) => t.case.caseId !== caseId);
+  const place = item.place ?? Infinity;
+  // S-270: the cases still in Trash that stood before it are not in the log, so its place there is that much earlier.
+  const at = Math.max(0, place - rest.filter((t) => (t.place ?? Infinity) < place).length);
   return {
-    cases: exists ? cases : [...cases, item.case],
-    trash: trash.filter((t) => t.case.caseId !== caseId),
+    cases: exists ? cases : [...cases.slice(0, at), item.case, ...cases.slice(at)],
+    trash: rest,
   };
 }
 
-/** Items deleted more than 30 days ago are removed for good. */
+/**
+ * Items deleted more than 30 days ago are removed for good. S-270: a kept entry's `place` counts the cases in Trash that
+ * stood before it, so it moves back one for each of those removed here.
+ */
 export function purgeTrash(trash: Trashed[], now: Date): Trashed[] {
   const limit = now.getTime() - TRASH_DAYS * 86_400_000;
-  return trash.filter((t) => Date.parse(t.deletedAt) > limit);
+  const kept = (t: Trashed) => Date.parse(t.deletedAt) > limit;
+  const gone = trash.filter((t) => !kept(t));
+  return trash.filter(kept).map((t) => {
+    const { place } = t;
+    if (place === undefined) return t;
+    const before = gone.filter((g) => (g.place ?? Infinity) < place).length;
+    return before ? { ...t, place: place - before } : t;
+  });
 }
 
 export const daysLeft = (t: Trashed, now: Date) =>
@@ -151,6 +174,7 @@ export function isTrash(value: unknown): value is Trashed[] {
         (t.loggedAt === undefined || typeof t.loggedAt === "string") &&
         (t.pageMark === undefined || typeof t.pageMark === "string") &&
         (t.pageId === undefined || typeof t.pageId === "string") &&
+        (t.place === undefined || Number.isInteger(t.place)) &&
         (t.pageFields === undefined ||
           (!!t.pageFields &&
             typeof t.pageFields === "object" &&

@@ -22,6 +22,7 @@ import {
   purgeTrash,
 } from "../content/acgme/trash";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
+import { newestFirst } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./log/caseLine";
@@ -29,7 +30,7 @@ import { useLocalDay } from "../services/useServiceDay";
 import { dayTitleIn } from "../utils/dayTitle";
 import { CaseCard, SwipeRow } from "../components/flow";
 import { ReadyList, WaitingList } from "./log/LogLists";
-import { loggedCard, openTarget, readyCases, waitingCases } from "./log/logListsModel";
+import { loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
 import { isSample, withoutSamples } from "../content/sample";
 import { useQuickLog } from "./log/QuickLog";
 
@@ -113,9 +114,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     if (target?.to === "file") router.push(`/file/${c.caseId}`);
   };
   const [shown, more] = usePagedCount(show, 30);
-  const newest = filterCases(cases.data, show).sort((a, b) =>
-    b.date.localeCompare(a.date),
-  );
+  const newest = newestFirst(filterCases(cases.data, show));
   return (
     <>
       {failure ? <Notice error>{failure}</Notice> : null}
@@ -208,6 +207,13 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                     </Txt>
                   )}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                    {offersEdit(c, filingOf(c), acgme, !!quick) ? (
+                      <Button
+                        title={`Edit ${c.caseId}`}
+                        subtle
+                        onPress={() => quick?.review(c)}
+                      />
+                    ) : null}
                     {isSample(c) ? null : (
                       <Button
                         title={`Repeat ${c.caseId}`}

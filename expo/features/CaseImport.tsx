@@ -13,11 +13,11 @@ import {
   Notice,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, useStore } from "../services/data";
+import { acgmeCaseStore, trashStore, useStore } from "../services/data";
 import {
   readCaseList,
-  ImportColumn,
-  ImportRow,
+  type CaseList,
+  type ImportRow,
 } from "../content/acgme/caseImport";
 import {
   defaultsFrom,
@@ -28,16 +28,35 @@ import { describeFindings } from "../utils/deidentify";
 import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
+import { cardTitle } from "./log/logListsModel";
+
+const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | undefined>, string> = {
+  "in log": "Already in your log: ",
+  "in trash": "In your Trash: ",
+  duplicate: "Skipped (duplicate): ",
+  "no date": "Skipped (no date): ",
+};
 
 export default function CaseImport() {
   const { data: cases } = useStore(acgmeCaseStore);
+  const { data: trash } = useStore(trashStore);
   const [pasted, setPasted] = useState("");
-  const [read, setRead] = useState<{
-    columns: { header: string; as: ImportColumn }[];
-    rows: ImportRow[];
-  } | null>(null);
+  const [read, setRead] = useState<CaseList | null>(null);
   const [note, setNote] = useState("");
+  const readList = (text: string) => {
+    setRead(
+      readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId)),
+    );
+    setPasted("");
+    setNote("");
+  };
   const adding = read ? read.rows.filter((r) => !r.skip) : [];
+  // S-299: a case already here, by its Gas ID, is counted apart from the rows skipped for another reason.
+  const inLog = read ? read.rows.filter((r) => r.skip === "in log").length : 0;
+  const inTrash = read ? read.rows.filter((r) => r.skip === "in trash").length : 0;
+  const unread = read ? read.rows.filter((r) => r.skip === "not read").length : 0;
+  const skipped = read ? read.rows.length - adding.length - inLog - inTrash - unread : 0;
+  const fromGas = read?.columns.some((c) => c.as === "gas");
   const dropped = read
     ? read.columns.filter((c) => c.as === "dropped").map((c) => c.header)
     : [];
@@ -59,11 +78,7 @@ export default function CaseImport() {
             title="Choose a CSV file"
             action={async () => {
               const f = await pickTextFile("caseList");
-              if (!f) return;
-              const d = defaultsFrom(cases, localDate());
-              setRead(readCaseList(f.text, cases, d));
-              setPasted("");
-              setNote("");
+              if (f) readList(f.text);
             }}
           />
           <Field
@@ -75,20 +90,23 @@ export default function CaseImport() {
           <Button
             title="Read the list"
             disabled={!pasted.trim()}
-            onPress={() => {
-              const d = defaultsFrom(cases, localDate());
-              setRead(readCaseList(pasted, cases, d));
-              setPasted("");
-              setNote("");
-            }}
+            onPress={() => readList(pasted)}
           />
         </Card>
       ) : (
         <>
-          <Card tone={dropped.length || findings.length ? "amber" : "blue"}>
+          <Card tone={dropped.length || findings.length || unread ? "amber" : "blue"}>
             <Txt
               bold
-            >{`${adding.length} to add · ${read.rows.length - adding.length} skipped`}</Txt>
+            >{[
+              `${adding.length} to add`,
+              inLog ? `${inLog} already in your log` : "",
+              inTrash ? `${inTrash} in your Trash` : "",
+              skipped || !(inLog || inTrash || unread) ? `${skipped} skipped` : "",
+              unread ? `${unread} not read` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}</Txt>
             {dropped.length ? (
               <Txt
                 size={13}
@@ -100,19 +118,31 @@ export default function CaseImport() {
               >{`Removed from other cells: ${describeFindings(findings)}`}</Txt>
             ) : null}
             <Txt muted size={13}>
-              {`Read as: ${read.columns
-                .filter((c) => c.as !== "dropped" && c.as !== "ignored")
-                .map((c) => `${c.header} → ${c.as}`)
-                .join(", ")}`}
+              {fromGas
+                ? "Read as a case list exported from Gas."
+                : `Read as: ${read.columns
+                    .filter((c) => c.as !== "dropped" && c.as !== "ignored")
+                    .map((c) => `${c.header} → ${c.as}`)
+                    .join(", ")}`}
             </Txt>
           </Card>
-          {read.rows.map((r) => {
+          {read.rows.map((r, i) => {
             const c = r.draft;
+            if (r.skip === "not read")
+              return (
+                <Card key={i}>
+                  <Txt bold>{`Not read: line ${r.line}`}</Txt>
+                  <Txt muted size={13}>
+                    Its cells do not line up with the header, so none of it was kept. Check its commas and quotes, or
+                    log the case yourself.
+                  </Txt>
+                </Card>
+              );
             return (
-              <Card key={c.caseId} tone={r.skip ? undefined : "green"}>
+              <Card key={i} tone={r.skip ? undefined : "green"}>
                 <Txt
                   bold
-                >{`${r.skip ? `Skipped (${r.skip === "duplicate" ? "duplicate" : "no date"}): ` : ""}${c.procedure ?? "No procedure"}`}</Txt>
+                >{`${r.skip ? SKIPPED[r.skip] : ""}${c.procedure ?? (fromGas ? cardTitle(c) : "No procedure")}`}</Txt>
                 <Txt muted size={13}>
                   {[
                     c.date || "no date",

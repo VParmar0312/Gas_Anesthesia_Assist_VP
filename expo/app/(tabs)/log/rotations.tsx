@@ -25,7 +25,9 @@ import {
 } from "../../../services/data";
 import { feedDeps } from "../../../services/scheduleFeed";
 import { refreshDue } from "../../../services/scheduleFeedCore";
+import { validCaseDate } from "../../../content/acgme/caseDate";
 import {
+  addRotations,
   parseIcs,
   rotationOn,
   services,
@@ -38,6 +40,14 @@ import { localDate } from "../../../features/QuickLog";
 import { pickTextFile } from "../../../services/pickText";
 import { ConnectSchedule } from "../../../features/schedule/ConnectSchedule";
 import { dayRangeIn, dayTitleIn } from "../../../utils/dayTitle";
+
+/** S-308: why a form's button is off: a finished date that does not exist. Nothing while a date is still being typed. */
+const badDate = (...dates: string[]) =>
+  dates.some((d) => d.trim().length >= 10 && !validCaseDate(d)) ? (
+    <Txt muted size={13}>
+      Use a real date, written as year-month-day, for example 2026-07-01.
+    </Txt>
+  ) : null;
 
 const academicYearStart = (today: string) => {
   const y = Number(today.slice(0, 4));
@@ -60,10 +70,7 @@ export default function Rotations() {
   const current = rotationOn(data, today);
   const sorted = [...data].sort((a, b) => a.start.localeCompare(b.start));
   const add = (rows: Rotation[]) =>
-    rotationStore.update((v) => {
-      const seen = new Set(v.map((r) => `${r.start}|${r.name}`));
-      return [...v, ...rows.filter((r) => !seen.has(`${r.start}|${r.name}`))];
-    });
+    rotationStore.update((v) => addRotations(v, rows));
   const importIcs = async (text: string) => {
     const r = parseIcs(text);
     await add(r.rotations);
@@ -97,9 +104,10 @@ export default function Rotations() {
         value={yearStart}
         onChange={setYearStart}
       />
+      {badDate(yearStart)}
       <Button
         title="Add 13 blocks"
-        disabled={!loaded || !/^\d{4}-\d{2}-\d{2}$/.test(yearStart)}
+        disabled={!loaded || !validCaseDate(yearStart)}
         onPress={() =>
           void add(thirteenBlocks(yearStart)).then(() =>
             setMessage("13 blocks added; set each block's service below."),
@@ -152,6 +160,7 @@ export default function Rotations() {
       />
       <Field label="Starts (YYYY-MM-DD)" value={start} onChange={setStart} />
       <Field label="Ends (YYYY-MM-DD)" value={end} onChange={setEnd} />
+      {badDate(start, end)}
       <Button
         title="Add rotation"
         subtle
@@ -159,8 +168,8 @@ export default function Rotations() {
           !loaded ||
           !name.trim() ||
           !(start <= end) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(start) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(end)
+          !validCaseDate(start) ||
+          !validCaseDate(end)
         }
         onPress={() =>
           void add([

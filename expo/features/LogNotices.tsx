@@ -98,6 +98,9 @@ export default function LogNotices() {
                   size={13}
                 >{`${dayTitleIn(c.date, today)} · ${c.caseId} · year ${c.yearInProgram} → ${expectedYear(residency, c.date)}`}</Txt>
               ))}
+          {showMismatches && mismatched.length > 20 ? (
+            <Txt muted size={13}>{`${mismatched.length - 20} more`}</Txt>
+          ) : null}
           <Button
             title="Fix my year"
             subtle

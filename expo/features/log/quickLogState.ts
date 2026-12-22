@@ -22,6 +22,7 @@ import {
   homeResidency,
   calendarSite,
   scheduleStore,
+  workspaceStore,
 } from "../../services/data";
 import { tallyRepeat } from "./tally";
 import { finishWith } from "./toFinish";
@@ -53,7 +54,8 @@ import {
 import { localDate } from "./caseLine";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
-import { toFinishCases } from "./logListsModel";
+import { pageOf, toFinishCases } from "./logListsModel";
+import { isSent } from "../../content/acgme/filingStatus";
 import { exclusive, receiptCases, receiptUndo, undoReceipt } from "./receiptModel";
 
 /** The Quick Log's state and handlers (one owner for the Log tab: QuickLogProvider). */
@@ -102,25 +104,37 @@ export function useQuickLogState(acgme: boolean) {
     ...starterTemplates.filter((t) => !first.includes(t.id)),
   ];
   // W-09: Today's "Repeat last" opens this screen with the last case copied (D-08), still one tap from saved.
-  const { repeat, template } = useLocalSearchParams<{
+  // S-302: `edit` names a logged case to correct (the filing screen's Edit this case).
+  const { repeat, template, edit } = useLocalSearchParams<{
     repeat?: string;
     template?: string;
+    edit?: string;
   }>();
   const own = useStore(templateStore);
+  const { data: work } = useStore(workspaceStore);
   // The tab survives a switch to Today. Consume one incoming action, not
   // one action per template over the lifetime of this mounted screen.
   const consuming = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      if (!repeat && !template) {
+      if (!repeat && !template && !edit) {
         consuming.current = false;
         return;
       }
       if (!loaded || (template && !own.loaded) || consuming.current) return;
+      if (edit && !filing.loaded && !filing.error) return;
       consuming.current = true;
-      router.setParams({ repeat: undefined, template: undefined });
+      router.setParams({ repeat: undefined, template: undefined, edit: undefined });
       // A crisis round trip or a second shortcut must never replace edits.
       if (draft || writing.current || error) return;
+      const wrong = cases.find((c) => c.caseId === edit && !c.sample);
+      // Never a case that was submitted, or may have been (ADR-001).
+      if (wrong && !filing.error && !isSent(filing.data[wrong.caseId])) {
+        setSaved(null);
+        setEditing(wrong);
+        begin(wrong);
+        return;
+      }
       const t = templateById(own.data, template);
       const source = repeatSource(repeat, cases);
       const date = localDate();
@@ -138,7 +152,11 @@ export function useQuickLogState(acgme: boolean) {
       begin,
       cases,
       draft,
+      edit,
       error,
+      filing.data,
+      filing.error,
+      filing.loaded,
       loaded,
       own.data,
       own.loaded,
@@ -162,7 +180,10 @@ export function useQuickLogState(acgme: boolean) {
     feel("templateSaved");
     setNote(`Template saved: ${t.title}`);
   };
-  const toConfirm = toFinishCases(cases);
+  // A student's log is private (B-18a): only what they saved to finish later waits here.
+  const toConfirm = acgme
+    ? toFinishCases(cases, work, filing.data)
+    : cases.filter((c) => c.reconcile?.length);
   // S-007: names the resident has used, for one-tap answers on a To finish row (never a guess, D-22).
   const finishContext = {
     attendings: knownValues(cases, "attending"),
@@ -304,8 +325,10 @@ export function useQuickLogState(acgme: boolean) {
     setEditing(null);
     setFailure("");
   };
-  /** Opens a To finish case on the confirm sheet. */
+  /** Opens a saved case to finish or correct: on its case page when it has one, else (or with a note) on the sheet. */
   const review = (c: AcgmeCase) => {
+    const page = c.reconcile?.length ? undefined : pageOf(c, work);
+    if (page) return router.push(`/case/${page.id}`);
     setSaved(null);
     setEditing(c);
     begin(c);

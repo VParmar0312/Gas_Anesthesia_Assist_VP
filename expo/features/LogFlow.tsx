@@ -26,6 +26,7 @@ import type { GasCase } from "../content/caseWorkspace";
 import {
   answerLogQuestion,
   changeLogAnswer,
+  reopenFields,
   reopenProblem,
   reopenQuestion,
   savedFields,
@@ -213,17 +214,18 @@ export function LogFlow({
           : x,
       ["emergency"],
     );
-  const reopened = editing
-    ? reopenQuestion(c, editing, { ...context, today })
-    : undefined;
+  // S-300: the Category row opens two questions; every other row opens one.
+  const reopened = (editing ? reopenFields(editing) : []).flatMap(
+    (f) => reopenQuestion(c, f, { ...context, today }) ?? [],
+  );
   // While a reopened question is on screen there is no log button, as while a question is asked.
-  const logButton = reopened ? undefined : step.stage === "confirm" ? (
+  const logButton = reopened.length ? undefined : step.stage === "confirm" ? (
     <AsyncButton title={summary.action} action={finish} disabled={busy} />
   ) : undefined;
   return (
     <CaseEditorSheet
       // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
-      title={reopened ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
+      title={reopened.length ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
       dirty={false}
       // S-250: every answer and the Emergency switch are saved as they change, so nothing is cancelled here.
       closeLabel="Close"
@@ -257,14 +259,16 @@ export function LogFlow({
       }
     >
       {failed ? <Notice error>{failed}</Notice> : null}
-      {reopened ? (
+      {reopened.length ? (
         <>
-          <QuestionCard
-            key={`change-${reopened.field}`}
-            q={reopened}
-            onAnswer={(values) => change(reopened.field, values)}
-            problem={(typed) => reopenProblem(reopened.field, typed)}
-          />
+          {reopened.map((q) => (
+            <QuestionCard
+              key={`change-${q.field}`}
+              q={q}
+              onAnswer={(values) => change(q.field, values)}
+              problem={(typed) => reopenProblem(q.field, typed)}
+            />
+          ))}
           <Button
             title="Keep it as it is"
             subtle
