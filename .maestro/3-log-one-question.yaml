@@ -1,0 +1,19 @@
+# Smoke 3 of 6: a complete case is logged from its page; the receipt says so and nothing is submitted.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://dev/seed?scene=demo
+- runFlow: common/unlock.yaml
+- extendedWaitUntil:
+    visible: "Paste or type a case"
+    timeout: 60000
+- openLink: gas-anesthesia://case/case-demo-lap-chole
+- tapOn: "Case done · log it"
+- extendedWaitUntil:
+    visible: "Log case"
+    timeout: 10000
+- tapOn: "Log case"
+- extendedWaitUntil:
+    visible: "Logged · .*"
+    timeout: 10000

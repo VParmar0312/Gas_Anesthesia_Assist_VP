@@ -1,0 +1,9 @@
+# The app lock is on by default. Maestro cannot answer Face ID: enrol it on the simulator first and send the match with
+# notifyutil (ops/guides/DEVICE-SMOKE.md), or turn the lock off in Preferences for the run.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- runFlow:
+    when:
+      visible: "Unlock"
+    commands:
+      - tapOn: "Unlock"

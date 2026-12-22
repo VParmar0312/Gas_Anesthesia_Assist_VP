@@ -1,0 +1,12 @@
+# Smoke 5 of 6: after a relaunch the case list is covered until the unlock; Crisis is not.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://log
+- extendedWaitUntil:
+    visible: "Unlock"
+    timeout: 60000
+- assertNotVisible: "Tonsillectomy.*"
+- openLink: gas-anesthesia://or/crisis/mh
+- assertVisible: "CRISIS REFERENCE · CALL FOR HELP"

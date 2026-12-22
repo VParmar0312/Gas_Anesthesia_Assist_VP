@@ -1,0 +1,12 @@
+# Smoke 1 of 6: a cold start reaches Today. Development build; synthetic demo scene only.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://dev/seed?scene=demo
+- runFlow: common/unlock.yaml
+- extendedWaitUntil:
+    visible: "Paste or type a case"
+    timeout: 60000
+- assertVisible: "Crisis scenarios"
+- assertVisible: "Lap chole.*"

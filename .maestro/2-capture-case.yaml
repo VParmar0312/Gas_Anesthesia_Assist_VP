@@ -1,0 +1,24 @@
+# Smoke 2 of 6: three typed words become a case with its checklist.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://dev/seed?scene=demo
+- runFlow: common/unlock.yaml
+- extendedWaitUntil:
+    visible: "Paste or type a case"
+    timeout: 60000
+- tapOn: "Paste or type a case"
+- extendedWaitUntil:
+    visible: "Note or board.*"
+    timeout: 10000
+- tapOn: "Note or board.*"
+- inputText: "Lap chole GA"
+# "Start the case" is drawn once something is typed.
+- extendedWaitUntil:
+    visible: "Start the case"
+    timeout: 10000
+- tapOn: "Start the case"
+- extendedWaitUntil:
+    visible: "Checklist \\(.*"
+    timeout: 15000

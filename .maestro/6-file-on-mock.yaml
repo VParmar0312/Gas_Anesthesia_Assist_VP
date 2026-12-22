@@ -1,0 +1,34 @@
+# Smoke 6 of 6: one case filed on the MOCK ACGME site, filed only after read-back (D-13). Development bundle ID only.
+# Start Metro with `npm run sim:metro` (it starts the mock on 127.0.0.1:8137). The flow stops before any filing step
+# unless About this build reads "ACGME host: mock". Never run it on a Release build, a TestFlight build or a phone.
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://dev/seed?scene=demo
+- runFlow: common/unlock.yaml
+- extendedWaitUntil:
+    visible: "Paste or type a case"
+    timeout: 60000
+- openLink: gas-anesthesia://today/about
+- scrollUntilVisible:
+    element: ".*About Gas: version and image credits"
+- tapOn: ".*About Gas: version and image credits"
+- scrollUntilVisible:
+    element: "ACGME host: mock.*"
+- assertVisible: "ACGME host: mock.*"
+- openLink: gas-anesthesia://log
+- tapOn: ".*Tonsillectomy.*Next: file on ACGME"
+# The mock's own sign-in page: one button, no account and no password.
+- runFlow:
+    when:
+      visible: "Sign in"
+    commands:
+      - tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Submit in Gas"
+    timeout: 60000
+- tapOn: "Submit in Gas"
+- extendedWaitUntil:
+    visible: "Filed · ACGME case .*"
+    timeout: 60000
