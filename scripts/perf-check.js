@@ -149,7 +149,8 @@ server.listen(PORT, async () => {
         name: "Plan",
         route: "/plan",
         // U4.1 (S-085): Plan no longer embeds the Library list, so its text is short; it is drawn when its last row is.
-        ready: (p) => p.getByText("Find a procedure", { exact: true }).first().waitFor({ timeout: 120000 }),
+        // S-342: checked on every frame; a locator's waitFor retries up to 500 ms apart, which read 621 ms as 990.
+        ready: (p) => p.waitForFunction(() => document.body.innerText.includes("Find a procedure"), null, { timeout: 120000 }),
       }),
     );
   } finally {
