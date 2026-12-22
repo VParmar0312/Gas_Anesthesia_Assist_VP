@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable } from "./Pressable";
 import { useTheme } from "../components/ui";
 import { Star } from "../components/ui/icons";
 import { preferencesStore, toggleFavorite, useStore } from "../services/data";

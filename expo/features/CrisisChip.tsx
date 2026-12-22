@@ -21,6 +21,7 @@ export function CrisisChip() {
       label="Crisis scenarios"
       hint="Opens the list of crisis protocols; each opens with one tap."
       onPress={() => router.push(CRISIS_LIST)}
+      once
     />
   );
 }

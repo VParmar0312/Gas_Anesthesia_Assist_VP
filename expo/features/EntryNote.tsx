@@ -3,7 +3,7 @@
  * de-identifier (content/entryNotes.ts) and says what it replaced, before the save, as the quick log does.
  */
 import React, { useEffect, useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable } from "./Pressable";
 import {
   AsyncButton,
   Button,

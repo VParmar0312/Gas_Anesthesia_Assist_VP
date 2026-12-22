@@ -3,7 +3,7 @@
  * the page in the screenTitle role, as on every Gas 2.0 page, and the 44 pt bar above shows it only once the title has
  * scrolled away ("title on scroll"). Chrome only: nothing on the v1 screens' content changes (D-12).
  */
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, Text, type TextProps } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
@@ -49,6 +49,15 @@ export function useTitleOnScroll(title: string) {
       if (show === shown.current) return;
       shown.current = show;
       navigation.setOptions({ headerTitle: show ? title : "" });
+    },
+    [navigation, title],
+  );
+  // S-418: a page put in this one's place in the same tab starts at its top, so this title must not stay in the bar.
+  useEffect(
+    () => () => {
+      if (!shown.current) return;
+      shown.current = false;
+      navigation.setOptions({ headerTitle: "" });
     },
     [navigation, title],
   );

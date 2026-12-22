@@ -1,10 +1,12 @@
 import React, { useContext, useState } from "react";
-import { Platform, Pressable, Text, type TextProps, View } from "react-native";
+import { Platform, Text, type TextProps, View } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { metrics, radius, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { FilledButtons, useGlove, useTheme } from "./theme";
 import { BAR_CAP_MARK } from "./Txt";
 import { tapGuard } from "../../utils/tapGuard";
+import { useLeaveGuard } from "../../features/useLeaveGuard";
 
 /** S-236: how far inside its 44 pt target a bar button's face is drawn on iOS (the bar shows the middle 36 pt). */
 const BAR_FACE_INSET = 3;
@@ -98,6 +100,7 @@ export function Button({
   const filled = useContext(FilledButtons);
   if (!filled && !plain && !danger) subtle = true;
   const [mayTap] = useState(tapGuard);
+  const pressIn = useLeaveGuard();
   const ring = focal && subtle && !danger && !plain && !selected;
   // The button's line: the action colour when selected or focal (D-60: teal is the action, a control), none on a plain
   // or filled button, the rose line on a subtle danger one. The focal label takes the same colour as its hairline.
@@ -145,6 +148,7 @@ export function Button({
       aria-pressed={selected}
       aria-disabled={disabled}
       disabled={disabled}
+      onPressIn={pressIn}
       onPress={once ? () => mayTap() && onPress() : onPress}
       onLongPress={onLongPress}
       delayLongPress={onLongPress ? 600 : undefined}

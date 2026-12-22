@@ -102,6 +102,8 @@ export default function OperatingRoom() {
                 : statusWord(c, filing[c.draft.caseId]?.status),
             owes ? o : [],
           );
+          // S-418: tomorrow's case, logged the evening before.
+          if (c.draft.date !== today) card.when = "Tomorrow";
           return (
             <CaseCard
               key={c.id}
@@ -189,7 +191,9 @@ export default function OperatingRoom() {
       .filter(Boolean)
       .join(" · ");
     return (
+      // S-418: keyed, so when the case is logged or another takes its place the tab starts at its top.
       <Screen
+        key={current.id}
         title={current.draft.procedure ?? "Your case"}
         subtitle={early ? undefined : meta}
       >

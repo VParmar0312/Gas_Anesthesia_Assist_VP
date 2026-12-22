@@ -193,6 +193,8 @@ async function audit(browser) {
     plans[0].asks.map((a) => a.field),
     ["asa", "ageBand"],
   );
+  // S-416: a tap on the same spot this soon after the page opened is refused as a bounce (utils/tapGuard.ts).
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: /^Before logging/ }).click();
   const defaults = page.getByRole("button", { name: /^(ASA class\?: 2|Patient age band\?: 12 to <65 years)$/ });
   assert.equal(await defaults.count(), 2);

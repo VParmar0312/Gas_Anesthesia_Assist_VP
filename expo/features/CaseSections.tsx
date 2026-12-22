@@ -9,8 +9,9 @@
  * U2.4 (S-078): a section finished by a tick stays open for metrics.motion.foldDelayMs, then folds (at once with Reduce
  * Motion), and plays the sectionComplete haptic; a case Capture just built assembles its sections once.
  */
-import React, { useEffect, useState } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { View, useWindowDimensions } from "react-native";
+import { Pressable } from "./Pressable";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
 import { scaledIconSize } from "../components/ui/Icon";
@@ -33,7 +34,7 @@ import {
   TodoItem,
   ToolChip,
 } from "../components/flow";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { catalog } from "../content/catalog";
 import { entryRoute } from "./Discovery";
 import {
@@ -59,6 +60,7 @@ import {
   depthNote,
   hasCheckbox,
   SECTION_ORDER,
+  tickedNote,
   type Depth,
   type TodoSection,
 } from "../content/caseSections";
@@ -71,9 +73,10 @@ import {
   type GasCase,
 } from "../content/caseWorkspace";
 import { describeFindings } from "../utils/deidentify";
-import { lineGuard } from "../utils/tapGuard";
+import { lineGuard, spot } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
+import { CaseSay } from "./case/usePageState";
 import type { CaseTool } from "../content/caseTools";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { metrics } from "../constants/theme";
@@ -233,6 +236,30 @@ export function CaseSections({
   const tapLine = (it: CaseItem, leaves: boolean, change: (x: GasCase) => GasCase) => {
     if (mayTap(it.text, leaves)) void save(change);
   };
+  // S-417: a line ticked in the room leaves the list, so the footer names it and gives it back. Not in the line's old
+  // place: the next line is there, and ticking down a list with one finger goes on working.
+  const say = useContext(CaseSay);
+  const { fontScale } = useWindowDimensions();
+  const focused = useIsFocused();
+  const before = useRef(c.checklist);
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = c.checklist;
+    if (was === c.checklist || !focused) return;
+    const now = (i: CaseItem) => c.checklist.find((x) => x.text === i.text);
+    const ticked = view.stage === "room" ? was.find((i) => !i.done && now(i)?.done) : undefined;
+    // S-412: what takes the place of a ticked, dismissed or accepted line is not tapped by a bounce, whatever it is.
+    if (ticked || was.some((i) => i.suggested && !now(i)?.suggested)) spot.changed();
+    if (!ticked) return;
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Ticked." : tickedNote(ticked.text), {
+      title: "Undo",
+      onPress: () =>
+        void save((x) => {
+          const k = x.checklist.findIndex((i) => i.done && i.text === ticked.text);
+          return k < 0 ? x : toggleCaseItem(x, k, new Date());
+        }),
+    });
+  });
   const [said, setSaid] = useState("");
   const [adding, setAdding] = useState("");
   const { data: lists } = useStore(myChecklistStore);
@@ -287,6 +314,8 @@ export function CaseSections({
     const id = listIdOf(item);
     const list =
       id && updatesList(c, id) ? lists.find((l) => l.id === id) : undefined;
+    // S-412: the next line, its checkbox and its Delete move under the finger.
+    spot.changed();
     if (run({ kind: "remove", index: k }, ""))
       setDeletions((d) => [...d, { item, index: k, section, list }]);
   };
@@ -303,6 +332,7 @@ export function CaseSections({
   const move = (k: number, w: number | undefined) => {
     if (w === undefined) return;
     setEditing(null);
+    spot.changed();
     run({ kind: "move", index: k, with: w }, "");
   };
   // S-048: the lists whose lines are on the case, asked about once per case while editing.

@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, Animated, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Animated, Platform } from 'react-native';
+import { Pressable } from '../../../features/Pressable';
 import { V1Text as Text } from '@/features/V1Frame';
 import { textRoles } from '@/constants/theme';
 import { useRouter } from 'expo-router';

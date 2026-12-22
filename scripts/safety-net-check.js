@@ -220,6 +220,8 @@ server.listen(port, async () => {
         check("today-home: a tab's fallback says to try again or open another tab", tabs, `tab wording on top ${tabs}, root wording on top ${await onTop(page, TEXT_ROOT)}`);
         await tapOnTop(page, RECOVERY_BUTTON);
         const prefs = await waitOnTop(page, "Preferences & data");
+        // S-416: a tap on the same spot this soon after the page opened is refused as a bounce (utils/tapGuard.ts).
+        await page.waitForTimeout(600);
         // The section row reads "+ Data: export, backup, import, recovery" (the sign shows it is folded).
         await page.getByText(/Data: export, backup, import, recovery$/).filter({ visible: true }).first().click();
         // Accordion titles read "+ Title" while folded.

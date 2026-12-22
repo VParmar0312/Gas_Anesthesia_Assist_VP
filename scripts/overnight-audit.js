@@ -94,8 +94,12 @@ async function replay(browser) {
   await tap("Detailed plan review");
   const plan = page.getByLabel("Plan (as you would text it)");
   await plan.fill("58 yo F, for lap chole, ASA 2, GETA");
+  // S-409 to S-416: each of the next two buttons is where the one before it was, and a second tap there within 500 ms is
+  // taken for a bounce.
+  await page.waitForTimeout(600);
   await tap("Check for identifiers");
   await text("Use this text").waitFor();
+  await page.waitForTimeout(600);
   await after();
   await tap("Use this text");
   await text("Case day").waitFor();

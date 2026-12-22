@@ -5,7 +5,8 @@
  * chipResult); otherwise the value it fills or the answer it lacks.
  */
 import React, { useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
+import { Pressable } from "./Pressable";
 import { useRouter } from "expo-router";
 import { useGlove, useTheme } from "../components/ui";
 import { ChevronRight } from "../components/ui/icons";
@@ -18,6 +19,7 @@ import { toolDefinitions } from "../content/tools";
 import { entryRoute } from "./Discovery";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { ToolPanel } from "./ToolPanel";
+import { useHeldAnswers } from "./useHeldAnswers";
 import { choicesFromParams, prefillFromParams } from "../content/caseSizing";
 
 /** S-004 (spec 05 §5): a calculator opens in place on the case page; a workspace or a reading page still navigates. */
@@ -34,6 +36,7 @@ export function useToolOpener(caseId?: string): {
 } {
   const router = useRouter();
   const [inPlace, setInPlace] = useState<CaseTool | null>(null);
+  const held = useHeldAnswers();
   const open = (t: CaseTool) => {
     if (opensInPlace(t)) {
       setInPlace(t);
@@ -56,13 +59,17 @@ export function useToolOpener(caseId?: string): {
         title={def.title}
         dirty={false}
         closeLabel="Close"
-        onCancel={() => setInPlace(null)}
+        onCancel={() => {
+          setInPlace(null);
+          held[1](null);
+        }}
       >
         <ToolPanel
           id={def.id}
           prefill={prefillFromParams(def, inPlace.params)}
           answered={choicesFromParams(def, inPlace.params)}
           caseId={caseId}
+          held={held}
         />
       </CaseEditorSheet>
     ) : null;

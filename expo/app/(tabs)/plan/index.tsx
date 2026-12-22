@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../../features/Pressable";
 import { useRouter } from "expo-router";
 import {
   Appear,

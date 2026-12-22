@@ -1,5 +1,6 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../../features/Pressable";
 import { useRouter, type Href } from "expo-router";
 import { Screen, Txt, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";

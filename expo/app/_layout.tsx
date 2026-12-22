@@ -13,6 +13,7 @@ import { Platform, View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
+import { useBounceGuard } from "../features/useBounceGuard";
 import * as SplashScreen from "expo-splash-screen";
 import { SafetyNet } from "../features/SafetyNet";
 import {
@@ -82,11 +83,13 @@ function Layout() {
   // U4.2 fix (S-086): while a screen of the OR tab is in front with OR-dim on, the status bar follows OR-dim, so its
   // text stays light over the dim ground even when Gas itself is drawn light (components/shell/orChrome.ts).
   const { chrome } = useOrChrome();
+  // S-409 to S-416: a second tap on what the first one moved, replaced or opened does nothing.
+  const bounceGuard = useBounceGuard();
   useEffect(() => {
     if (preferencesLoaded) hideSplash();
   }, [preferencesLoaded]);
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} {...bounceGuard}>
       <ThemeProvider value={theme}>
         <StatusBar style={chrome.dark ? "light" : "dark"} />
         <View

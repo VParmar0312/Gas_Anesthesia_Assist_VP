@@ -9,7 +9,8 @@
  * "Copied <label>" after a copy, so a screen reader hears the confirmation the eye sees.
  */
 import React, { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../Pressable";
 import * as Clipboard from "expo-clipboard";
 import { Notice, RowGroup, Txt, useGlove, useTheme } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";

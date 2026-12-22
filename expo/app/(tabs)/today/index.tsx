@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Pressable, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../../features/Pressable";
 import { useRouter } from "expo-router";
 import {
   Search,

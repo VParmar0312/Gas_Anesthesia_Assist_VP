@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { useDoseRoom, useTheme } from "../ui";
 import { textRoles } from "../../constants/theme";
 import { openRoute, openTooLong, unbreakable } from "../../utils/highlight";

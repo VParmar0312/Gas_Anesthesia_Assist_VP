@@ -7,10 +7,10 @@ import React, {
 import {
   Animated,
   Platform,
-  Pressable,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
 import { metrics, Tone } from "../../constants/theme";
 import { Button } from "./Button";

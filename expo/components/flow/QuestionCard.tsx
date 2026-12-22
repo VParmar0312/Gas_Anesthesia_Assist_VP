@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
+import { spot } from "../../utils/tapGuard";
 
 export interface Question {
   field: string;
@@ -74,7 +76,10 @@ export function QuestionCard({
   const choose = (v: string, how: "toggle" | "only") => {
     const next = chooseAnswer(q, picked, v, how);
     setPicked(next.picked);
-    if (next.answer) onAnswer(next.answer);
+    if (!next.answer) return;
+    // S-416: the next question, or the entry, takes this one's place; "Other" below puts an answer where it was.
+    spot.changed();
+    onAnswer(next.answer);
   };
   const min = glove ? metrics.gloveTarget : 52;
   const isSuggested = (v: string) =>
@@ -206,7 +211,10 @@ export function QuestionCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${q.question} Other`}
-            onPress={() => setOther(true)}
+            onPress={() => {
+              spot.changed();
+              setOther(true);
+            }}
             style={({ pressed }) => ({
               minHeight: min,
               justifyContent: "center",

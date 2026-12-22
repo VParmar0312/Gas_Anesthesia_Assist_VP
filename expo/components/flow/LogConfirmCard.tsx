@@ -1,5 +1,6 @@
 import React from "react";
-import { Platform, Pressable, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { Button, PressableScale, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";

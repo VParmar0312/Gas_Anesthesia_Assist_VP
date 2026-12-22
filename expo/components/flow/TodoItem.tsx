@@ -1,5 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";

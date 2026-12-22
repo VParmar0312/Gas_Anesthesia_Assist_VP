@@ -6,7 +6,8 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * leaves the phone: these are local notifications, not push.
  */
 import React from "react";
-import { Platform, Pressable, useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
+import { Pressable } from "./Pressable";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Choice, Notice, Txt, useTheme } from "../components/ui";

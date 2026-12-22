@@ -81,6 +81,7 @@ import { AddToCase } from "./case/AddToCase";
 import { ResultToNotes } from "./case/DoseToNotes";
 import { clearShared, firstOffered, share, shareLeft, typedNow, type Typed } from "../content/sharedValues";
 import { SharedValueChip, useSharedValues } from "./SharedValueChips";
+import type { HeldAnswers, useHeldAnswers } from "./useHeldAnswers";
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
 
@@ -90,6 +91,7 @@ export function ToolPanel({
   answered,
   pin = false,
   caseId,
+  held,
 }: {
   id: string;
   prefill: Record<string, string>;
@@ -98,12 +100,16 @@ export function ToolPanel({
   pin?: boolean;
   /** U4.6: the case the tool was opened from; its result can then go into that case's notes. */
   caseId?: string;
+  /** S-415: in a sheet over a case, the page's useHeldAnswers, so the answers outlive the sheet. */
+  held?: ReturnType<typeof useHeldAnswers>;
 }) {
   const tool = toolDefinitions.find((t) => t.id === id);
-  const [values, setValues] = useState<Record<string, string>>(() => ({
+  const [start] = useState<Record<string, string>>(() => ({
       ...prefill,
       ...answered,
     })),
+    own = useState<HeldAnswers>(null),
+    [changed, setValues] = held ?? own,
     [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState(""),
     [results, setResults] = useState<ToolRow[]>([]),
@@ -112,6 +118,7 @@ export function ToolPanel({
     [editing, setEditing] = useState<({ id: string } & Typed) | null>(null),
     // U4.6 fix: the field that has focus (the keyboard is up on a phone), or null.
     [focusedId, setFocusedId] = useState<string | null>(null);
+  const values = changed ?? start;
   const focused = focusedId !== null;
   // U4.6 fix 8 (accessibility): on the page, the field being typed in is kept whole between the bar and the tray, which
   // sits above the keyboard (Screen's reveal), as the keyboard comes up and as the tray grows.
@@ -147,7 +154,7 @@ export function ToolPanel({
   // Every change ends editing (a choice, a chip's fill); a keystroke starts it again (S-225).
   const change = (key: string, value: string) => {
     setEditing(null);
-    setValues((v) => ({ ...v, [key]: value }));
+    setValues((v) => ({ ...(v ?? start), [key]: value }));
     setResults([]);
     setError("");
     setConfirmed(false);

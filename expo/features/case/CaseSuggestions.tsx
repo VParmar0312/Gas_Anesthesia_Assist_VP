@@ -16,6 +16,7 @@ import { toolDefinitions } from "../../content/tools";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { ResultDetails } from "../ResultDetails";
 import { ToolPanel } from "../ToolPanel";
+import { useHeldAnswers } from "../useHeldAnswers";
 import { AskChoice } from "./AskChoice";
 
 /**
@@ -25,6 +26,7 @@ import { AskChoice } from "./AskChoice";
 export function CaseSuggestions({ c }: { c: GasCase }) {
   // S-004 (spec 05 §5): a suggested calculator opens in place, as the tool row's chips do; the case stays on screen.
   const [inPlace, setInPlace] = useState<string | null>(null);
+  const held = useHeldAnswers();
   const fields = suggestedFields(c);
   const asks = (c.asks ?? []).filter((a) => !a.board);
   const tools = (c.suggestedTools ?? [])
@@ -74,13 +76,17 @@ export function CaseSuggestions({ c }: { c: GasCase }) {
             title={open.title}
             dirty={false}
             closeLabel="Close"
-            onCancel={() => setInPlace(null)}
+            onCancel={() => {
+              setInPlace(null);
+              held[1](null);
+            }}
           >
             <ToolPanel
               id={open.id}
               caseId={c.id}
               prefill={prefillFromParams(open, params)}
               answered={choicesFromParams(open, params)}
+              held={held}
             />
           </CaseEditorSheet>
         );

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { View, ScrollView, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, TextInput, StyleSheet, Platform } from 'react-native';
+import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, V1Text as Text } from '@/features/V1Frame';
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';

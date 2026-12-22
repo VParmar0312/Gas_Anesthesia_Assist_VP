@@ -16,12 +16,12 @@ import React, { createContext, useContext, useState } from "react";
 import {
   Image,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   StyleSheet,
   View,
 } from "react-native";
+import { Pressable } from "./Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { Panel } from "../components/ui/clinical";

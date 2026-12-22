@@ -11,12 +11,12 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   View,
   Text,
-  Pressable,
   StyleProp,
   TextInput,
   useWindowDimensions,
   ViewStyle,
 } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";

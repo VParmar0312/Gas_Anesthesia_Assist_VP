@@ -2,7 +2,8 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "r
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { usePagedCount } from "../components/ui/usePagedCount";
-import { View, Pressable, ScrollView, TextInput, Platform, useWindowDimensions, type TextStyle } from "react-native";
+import { View, ScrollView, TextInput, Platform, useWindowDimensions, type TextStyle } from "react-native";
+import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight, Search } from "../components/ui/icons";
 import { Icon } from "../components/ui/Icon";

@@ -62,7 +62,9 @@ function AddToCaseButton({
   const name = c.draft.procedure ?? "your case";
   if (onCase(c, entry.id))
     return (
+      // S-416: keyed, so it is another button than the one just tapped and a bounce on that one does not open the case.
       <Button
+        key="open"
         subtle
         title={`On the case · open ${name}`}
         onPress={() => router.push(`/case/${c.id}`)}

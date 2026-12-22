@@ -2,12 +2,12 @@ import React, { PropsWithChildren, useRef, useState } from "react";
 import {
   View,
   Text,
-  Pressable,
   TextInput,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import {
   Activity,
   AlertCircle,

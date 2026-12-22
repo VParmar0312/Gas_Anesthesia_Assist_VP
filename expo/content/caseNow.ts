@@ -22,6 +22,7 @@ import { deidentify, Finding } from "../utils/deidentify";
 import { gasToolLines } from "./toolLive";
 import { isSample } from "./sample";
 import { removedFromLog } from "./logFlow";
+import { localDate } from "./serviceDay";
 
 const addDays = (d: string, n: number) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -73,10 +74,20 @@ export function caseForPage(
     : currentCase(cases, today).current;
 }
 
-/** W-17: today's cases already in the case log and not yet filed, so the tab still shows them after "log it". */
+/**
+ * W-17: today's cases already in the case log and not yet filed, so the tab still shows them after "log it". S-418:
+ * and tomorrow's case logged today, the evening before.
+ */
 export function loggedToday(cases: GasCase[], today: string): GasCase[] {
+  const tomorrow = addDays(today, 1);
   return cases
-    .filter((c) => c.loggedAt && !c.filedAt && c.draft.date === today)
+    .filter(
+      (c) =>
+        c.loggedAt &&
+        !c.filedAt &&
+        (c.draft.date === today ||
+          (c.draft.date === tomorrow && localDate(new Date(c.loggedAt)) === today)),
+    )
     .sort((a, b) => (b.loggedAt ?? "").localeCompare(a.loggedAt ?? ""));
 }
 

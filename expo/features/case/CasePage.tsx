@@ -12,7 +12,8 @@ import {
   prepSummary,
   type PrepId,
 } from "../../content/casePrep";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { Pressable } from "../Pressable";
 import { ChevronDown, ChevronUp } from "../../components/ui/icons";
 import {
   caseRoomChecklist,
@@ -63,7 +64,7 @@ import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { SampleRow } from "./SampleRow";
 import { saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
-import { useFeedback, usePendingDelete } from "./usePageState";
+import { CaseSay, useFeedback, usePendingDelete } from "./usePageState";
 import { usePageSettled } from "./usePageSettled";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
@@ -98,7 +99,7 @@ export function CasePage({
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const { text: feedback, say, hush } = useFeedback();
+  const { shown, say, hush } = useFeedback();
   const setNote = say;
   // U2.7: a pending delete (Undo window) shows only the Undo toast (CaseHistory, undoDelete.ts).
   const { deleting, deleted, mayGoBack } = usePendingDelete(
@@ -169,7 +170,7 @@ export function CasePage({
       <Toast message={DELETED_MESSAGE} onUndo={() => caseDeletes.undo(c.id)} />
     );
   return (
-    <>
+    <CaseSay.Provider value={say}>
       {view.header.length ? (
         <Txt muted size={15}>
           {view.header.join(" · ")}
@@ -188,7 +189,7 @@ export function CasePage({
       {place === "or" ? null : stageRow}
       {/* S-280: it stays under the open log sheet, so on the web the button that opened the sheet is there for focus. */}
       <ScreenFooter>
-        {feedback ? <Toast message={feedback} /> : null}
+        {shown.message ? <Toast {...shown} /> : null}
         {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
             tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
             action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}
@@ -309,7 +310,7 @@ export function CasePage({
           },
         ]}
       />
-    </>
+    </CaseSay.Provider>
   );
 }
 

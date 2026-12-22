@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { metrics } from "../../constants/theme";
 import { Icon } from "./Icon";
 import { s } from "./styles";

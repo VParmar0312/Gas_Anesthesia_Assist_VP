@@ -1072,6 +1072,39 @@ export function undoEvent(c: GasCase, index: number, now: Date): GasCase {
   };
 }
 
+/**
+ * S-414: takes back an undo made on `before`. What it took off comes back in its place, what it put back goes, and each
+ * field it changed is as it was. Anything ticked, added or changed since the undo stays.
+ */
+export function redoEvent(c: GasCase, before: GasCase, index: number, now: Date): GasCase {
+  const e = before.history[index];
+  if (!e || e.undone || !c.history[index]?.undone) return c;
+  const after = undoEvent(before, index, now);
+  const has = (list: readonly CaseItem[], i: CaseItem) => list.some((x) => x.text === i.text);
+  const checklist = c.checklist.filter((i) => i.done || has(before.checklist, i) || !has(after.checklist, i));
+  before.checklist.forEach((item, at) => {
+    if (!has(after.checklist, item) && !has(checklist, item))
+      checklist.splice(Math.min(at, checklist.length), 0, item);
+  });
+  const draft: Record<string, unknown> = { ...c.draft };
+  const was = before.draft as unknown as Record<string, unknown>;
+  const undone = after.draft as unknown as Record<string, unknown>;
+  for (const { field } of e.fields ?? [])
+    if (same(draft[field], undone[field])) draft[field] = was[field];
+  const said = c.history.map((h) => h.added).lastIndexOf(`undid: ${e.added}`);
+  const back: GasCase = {
+    ...c,
+    draft: draft as unknown as AcgmeCase,
+    checklist,
+    setupIds: [...new Set([...before.setupIds, ...c.setupIds])],
+    history: c.history
+      .map((h, k) => (k === index ? e : h))
+      .filter((_, k) => k !== said),
+    updatedAt: iso(now),
+  };
+  return { ...back, status: deriveStatus(back) };
+}
+
 /** W-04: entries the case screen offers to undo (newest first). */
 export function undoable(c: GasCase): number[] {
   return c.history

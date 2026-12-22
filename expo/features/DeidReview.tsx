@@ -7,6 +7,7 @@ import React, { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Button, Card, Field, Txt, useTheme } from "../components/ui";
 import { describeFindings } from "../utils/deidentify";
+import { spot } from "../utils/tapGuard";
 import { applyReview, noChoices, ReviewChoices } from "../utils/deidReview";
 import { textRoles } from "../constants/theme";
 
@@ -63,7 +64,10 @@ export default function DeidReview({
               onPress={
                 s.kind === "hidden" && s.byResident
                   ? undefined
-                  : () => toggle(s.text)
+                  : (e) => {
+                      // S-409: a bounce of the tap that opened this review must not keep a hidden word (tapGuard.ts).
+                      if (!spot.refused() || !("changedTouches" in e.nativeEvent)) toggle(s.text);
+                    }
               }
               style={{
                 backgroundColor:

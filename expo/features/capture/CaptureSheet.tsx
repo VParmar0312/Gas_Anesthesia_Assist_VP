@@ -60,7 +60,8 @@ import { useServiceDay } from "../../services/useServiceDay";
 import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
-import { Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../Pressable";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";

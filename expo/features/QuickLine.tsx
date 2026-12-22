@@ -7,7 +7,8 @@
  * then the copy is removed. A line within three lines is drawn as before, with no control.
  */
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "./Pressable";
 import { useTheme } from "../components/ui";
 import { lineFor, typeScale, type Tone, type TypeSize } from "../constants/theme";
 import { Highlighted } from "./CaseChecklist";

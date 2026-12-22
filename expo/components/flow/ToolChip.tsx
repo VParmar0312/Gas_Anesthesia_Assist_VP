@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { useGlove, useTheme } from "../ui";
 import { BookOpen, Calculator, ChevronRight } from "../ui/icons";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";

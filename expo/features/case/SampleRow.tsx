@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../Pressable";
 import { useRouter } from "expo-router";
 import { useGlove, useTheme } from "../../components/ui";
 import { Icon } from "../../components/ui/Icon";

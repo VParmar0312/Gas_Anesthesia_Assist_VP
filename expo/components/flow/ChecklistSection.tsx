@@ -1,5 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { type LucideIcon } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";

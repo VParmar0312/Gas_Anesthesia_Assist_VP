@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, ScrollView, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
 import { AlertCircle, CheckCircle2, AlertTriangle, ShieldAlert } from '../../components/ui/icons';

@@ -1,17 +1,22 @@
 /** U2.7: the case page's short-lived state, kept out of CasePage.tsx (400-line limit, U2.1). */
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useIsFocused, useNavigation } from "expo-router";
 import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 
 /** How long a short message after an action stays above the footer. */
 export const FEEDBACK_MS = 6000;
 
+/** One way back from what was just done, on the message that says it. */
+type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
+/** S-414, S-417: how a part of the case page says what it did, with its way back. */
+export const CaseSay = createContext<(text: string, back?: WayBack) => void>(() => undefined);
+
 /**
  * What an action did ("Added 12 room setup items…"), shown in a Toast above the footer button so it is in view
  * wherever the page is scrolled. `hush` clears it (the next stage or footer tap); it also clears after FEEDBACK_MS.
  */
 export function useFeedback() {
-  const [feedback, setFeedback] = useState({ text: "", n: 0 });
+  const [feedback, setFeedback] = useState<{ text: string; back?: WayBack; n: number }>({ text: "", n: 0 });
   useEffect(() => {
     if (!feedback.text) return;
     const t = setTimeout(
@@ -20,10 +25,22 @@ export function useFeedback() {
     );
     return () => clearTimeout(t);
   }, [feedback]);
+  const hush = () => setFeedback((f) => (f.text ? { ...f, text: "" } : f));
+  const back = feedback.back;
+  const press = () => {
+    hush();
+    back?.onPress();
+  };
   return {
     text: feedback.text,
-    say: (text: string) => setFeedback((f) => ({ text, n: f.n + 1 })),
-    hush: () => setFeedback((f) => (f.text ? { ...f, text: "" } : f)),
+    /** The Toast's props. */
+    shown: {
+      message: feedback.text,
+      onUndo: back?.title === "Undo" ? press : undefined,
+      action: back?.title === "Redo" ? { title: back.title, onPress: press } : undefined,
+    },
+    say: (text: string, back?: WayBack) => setFeedback((f) => ({ text, back, n: f.n + 1 })),
+    hush,
   };
 }
 

@@ -13,11 +13,11 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
 } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useNavigation,

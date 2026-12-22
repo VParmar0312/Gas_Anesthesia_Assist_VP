@@ -2,14 +2,15 @@ import React, { useState } from "react";
 import {
   Animated,
   Platform,
-  Pressable,
   type GestureResponderEvent,
   type PressableProps,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { metrics } from "../../constants/theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { useLeaveGuard } from "../../features/useLeaveGuard";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -37,6 +38,7 @@ export type PressableScaleProps = Omit<PressableProps, "style"> & {
 export function PressableScale({ style, scale = false, onPressIn, onPressOut, ...rest }: PressableScaleProps) {
   const reduced = useReducedMotion();
   const [pressed] = useState(() => new Animated.Value(0));
+  const mayLeave = useLeaveGuard();
   const to = (value: 0 | 1) =>
     Animated.timing(pressed, {
       toValue: value,
@@ -54,6 +56,7 @@ export function PressableScale({ style, scale = false, onPressIn, onPressOut, ..
       {...rest}
       onPressIn={(e: GestureResponderEvent) => {
         to(1);
+        mayLeave();
         onPressIn?.(e);
       }}
       onPressOut={(e: GestureResponderEvent) => {

@@ -81,6 +81,8 @@ async function audit(browser, scheme) {
   await inspect("log");
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await sheet.waitFor({ state: "hidden" });
+  // S-409 to S-416: Prep is under where Close was, and a second tap there within 500 ms is taken for a bounce.
+  await page.waitForTimeout(600);
   await tap("Prep");
   assert.equal(
     await page

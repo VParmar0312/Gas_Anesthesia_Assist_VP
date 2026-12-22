@@ -1,6 +1,7 @@
 import React, { useState, type PropsWithChildren } from "react";
 import { View } from "react-native";
 import { Button, Row, RowGroup } from "../../components/ui";
+import { spot } from "../../utils/tapGuard";
 
 /** Keep drafts mounted once opened, including an unsaved note across stage switches. */
 export function Details({ title, children }: PropsWithChildren<{ title: string }>) {
@@ -84,9 +85,11 @@ export function ActionList({
             key={f.title}
             title={f.title}
             expanded={!!opened[f.title]}
-            onPress={() =>
-              setOpened((o) => ({ ...o, [f.title]: !o[f.title] }))
-            }
+            onPress={() => {
+              // S-409: closing one shortens the page, which can put another row under the finger.
+              if (opened[f.title]) spot.changed();
+              setOpened((o) => ({ ...o, [f.title]: !o[f.title] }));
+            }}
           />
         ))}
         {children}

@@ -21,7 +21,7 @@ import {
   useTheme,
 } from "../../../../components/ui";
 import { textRoles, typeScale } from "../../../../constants/theme";
-import { Refused } from "../../../../features/Refused";
+import { Refused, Revealed } from "../../../../features/Refused";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
 import { isV1OnlyCrisis, v1CrisisHref } from "../../../../content/crisisList";
@@ -307,17 +307,23 @@ export default function Protocol() {
       />
       {/* S-316: beside the button it answers; at the top of the page it was about 1,300 px above it. */}
       {refused ? <Refused key={bolus.tries} reason={refused} /> : null}
-      {dose && (
-        <>
-          <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
-          <NumeralRow label="Initial bolus amount" value={dose.doseMg} unit="mg" />
-          <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
-          <NumeralRow label="Vials required to supply this amount" value={dose.vials} unit="vial(s)" />
-          <Txt>
-            {`Reconstitute each vial with ${dose.diluentPerVialMl} mL sterile water according to the exact product instructions. A vial count is not the dose to administer.`}
-          </Txt>
-        </>
-      )}
+      {/* S-413: the dose too, or it was drawn under the timer bar and Calculate looked dead. */}
+      <Revealed
+        key={`dose-${bolus.tries}`}
+        say={dose ? `Initial bolus amount ${dose.doseMg} mg. Vials required to supply this amount: ${dose.vials}.` : undefined}
+      >
+        {dose && (
+          <>
+            <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+            <NumeralRow label="Initial bolus amount" value={dose.doseMg} unit="mg" />
+            <View accessible={false} style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }} />
+            <NumeralRow label="Vials required to supply this amount" value={dose.vials} unit="vial(s)" />
+            <Txt>
+              {`Reconstitute each vial with ${dose.diluentPerVialMl} mL sterile water according to the exact product instructions. A vial count is not the dose to administer.`}
+            </Txt>
+          </>
+        )}
+      </Revealed>
     </>
   );
   return (

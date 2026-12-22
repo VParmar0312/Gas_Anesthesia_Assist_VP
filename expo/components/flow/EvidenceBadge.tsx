@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "../../features/Pressable";
 import { roleProps, useTheme } from "../ui";
 import { AlertCircle } from "../ui/icons";
 import { evidenceLevels, roles, textRoles, type EvidenceLevel } from "../../constants/theme";

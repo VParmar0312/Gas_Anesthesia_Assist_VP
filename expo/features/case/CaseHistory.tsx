@@ -1,7 +1,8 @@
-import React from "react";
-import { AppState } from "react-native";
+import React, { useContext } from "react";
+import { AppState, useWindowDimensions } from "react-native";
 import { Button, Heading, Txt } from "../../components/ui";
-import { undoable, undoEvent, type GasCase } from "../../content/caseWorkspace";
+import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
+import { redoEvent, undoable, undoEvent, type GasCase } from "../../content/caseWorkspace";
 import { acgmeCaseStore, filingStore, trashStore, useStore, workspaceStore } from "../../services/data";
 import { deleteCaseLine, trashLogEntry } from "../../services/logTrash";
 import { isSent } from "../../content/acgme/filingStatus";
@@ -10,6 +11,7 @@ import { lockedNow } from "../AppLock";
 import { unsavedNotes } from "./CaseNotes";
 import { friendlyTime } from "./caseStatus";
 import { createUndoDelete } from "./undoDelete";
+import { CaseSay } from "./usePageState";
 
 /**
  * U2.7: the one pending-delete list, kept at module level so a delete started on the OR tab's case still commits (or is
@@ -56,6 +58,17 @@ export function CaseHistory({
   mayGoBack?: () => boolean;
 }) {
   const undo = undoable(c);
+  const say = useContext(CaseSay);
+  const { fontScale } = useWindowDimensions();
+  // S-414: an undo can take off a whole checklist, so it says so and can be taken back. At the accessibility sizes
+  // without the setup's name, which would push Redo off the screen.
+  const takeOff = async (k: number) => {
+    await save((x) => undoEvent(x, k, new Date()));
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Undone." : `Undone: ${c.history[k].added}.`, {
+      title: "Redo",
+      onPress: () => void save((x) => redoEvent(x, c, k, new Date())),
+    });
+  };
   const { data: log } = useStore(acgmeCaseStore);
   useStore(filingStore); // `sent` reads it
   const line = deleteCaseLine(c, log, sent);
@@ -72,7 +85,7 @@ export function CaseHistory({
             <Button
               subtle
               title={`Undo: ${h.added}`}
-              onPress={() => void save((x) => undoEvent(x, k, new Date()))}
+              onPress={() => void takeOff(k)}
             />
           ) : null}
         </React.Fragment>
