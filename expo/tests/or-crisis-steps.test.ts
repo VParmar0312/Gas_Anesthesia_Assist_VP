@@ -107,9 +107,11 @@ test("S-089: Copy summary writes nothing to storage (a counting store) and the s
 });
 
 test("S-089: the elapsed timer and Copy summary are pinned in the screen footer, not the header", () => {
+  // S-235: iOS takes a line's height from its first span, so the label carries the time's line height; with its own
+  // (19 pt) the time's digits were cut off at the top on the iPhone.
   assert.match(
     page,
-    /<ScreenFooter>[\s\S]*<Txt role="secondary" muted>\s*Elapsed\s*<\/Txt>\s*<Txt role="numeralLarge">\s*\{Math\.floor\(elapsed \/ 60\)\}[\s\S]*<Txt size=\{12\} muted>\s*Wall clock, not a dosing alarm\s*<\/Txt>[\s\S]*onPress=\{copySummary\}[\s\S]*<\/ScreenFooter>/,
+    /<ScreenFooter>[\s\S]*<Text\s+style=\{\{\s*color: t\.muted,\s*fontSize: textRoles\.secondary\.fontSize,\s*lineHeight: textRoles\.numeralLarge\.lineHeight,\s*\}\}\s*>\s*Elapsed\s*<\/Text>\s*<Txt role="numeralLarge">\s*\{Math\.floor\(elapsed \/ 60\)\}[\s\S]*<Txt size=\{12\} muted>\s*Wall clock, not a dosing alarm\s*<\/Txt>[\s\S]*onPress=\{copySummary\}[\s\S]*<\/ScreenFooter>/,
     "a muted Elapsed label, the time alone in the numeral role, and the caveat beside the pinned timer",
   );
   // The step tick and the dantrolene confirm tick are flat rows inside the step panel (Y-05a), not boxes in a box.
@@ -355,7 +357,7 @@ test("S-089 fix (footer at large text): the footer caps its own text, the time a
   const footer = page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>")).replace(/\s+/g, " ");
   assert.match(
     footer,
-    /<Text \{\.\.\.footerCap\(FOOTER_TIME_MAX_SCALE\)\} [^>]*> (\{\/\*[^]*?\*\/\} )?<Txt role="secondary" muted> Elapsed <\/Txt> <Txt role="numeralLarge">[^]*?<\/Txt> <\/Text>/,
+    /<Text \{\.\.\.footerCap\(FOOTER_TIME_MAX_SCALE\)\} [^>]*> (\{\/\*[^]*?\*\/\} )?<Text\s+style=\{\{\s*color: t\.muted,\s*fontSize: textRoles\.secondary\.fontSize,\s*lineHeight: textRoles\.numeralLarge\.lineHeight,\s*\}\}\s*> Elapsed <\/Text> <Txt role="numeralLarge">[^]*?<\/Txt> <\/Text>/,
     "the label and the time inside the time cap",
   );
   assert.match(

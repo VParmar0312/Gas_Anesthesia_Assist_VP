@@ -18,6 +18,28 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Ranked list for the owner • end of UltraCode session 4 • 21 December 2026 (local)
+
+This list replaces the ranking of 8 December 2026 lower down. Most important first; each line names the item that holds
+the choices and the default.
+
+| Rank | Item | What you do | What it holds up |
+|---|---|---|---|
+| 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
+| 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
+| 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
+| 4 | **Four larger changes to approve** (GAS2-S4-6 to GAS2-S4-9 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
+| 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
+| 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
+| 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
+| 8 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
+| 9 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
+| 10 | **Attending rulings** (phone list items 388 to 390, GAS2-S2-14 the focal dose, later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
+| 11 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
+| 12 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
+| 13 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 14 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+
 ## UltraCode session 4 • 21 December 2026 UTC
 
 **GAS2-S4-1: where My checklists sits on Plan (U4.1, S-085, S-046a).** Where: Plan tab. Before U4.1 My checklists was in
@@ -55,6 +77,32 @@ is decided: (c) for the list and (b) for the title.
 on a 375x667 first screen; once the subtitle and eyebrow went, a third tool row fits, which makes 11. The lead restated
 the bound to 11 (the program file records it). Choices: (a) keep 11; (b) back to 10, by taller rows or one fewer tool
 row above the fold. If nothing is decided: (a).
+
+**GAS2-S4-6: cases that are already on ACGME (larger change, proposed for session 6, size M).** Where: the case import
+and the Log tab. An imported or older case becomes "ready to file" once it is complete, and nothing lets the resident
+say it is already on ACGME, so someone who starts using Gas mid-training could file duplicates. Proposal: the import asks
+"Are these already on ACGME?" (Yes, all / No / Some, nothing preselected); Yes means "On ACGME, by your word": counted in
+Progress, never offered for filing, never shown as filed (D-13 keeps that for read-back). It adds a filing state, so
+ADR-001 would get a line. Choices: (a) add it to session 6; (b) leave it for 2.1. If nothing is decided: (b).
+
+**GAS2-S4-7: starting totals (larger change, proposed for session 6, size M).** Where: Log, Progress. Progress counts only
+cases in Gas, but pace counts from the residency start, so a CA-2 or CA-3 who installs Gas reads "behind" on nearly every
+row. Proposal: one optional sheet, "Totals ACGME shows today": one number per minimum and an as-of date; each row then
+shows "31 from ACGME on 21 Dec + 4 in Gas", and Gas cases dated on or before that date are not added twice. It changes
+what Progress means under D-88. Choices: (a) add it to session 6, before U6.3; (b) leave it for 2.1. If nothing is
+decided: (b), and session 6's deficit guidance will be right only for someone who logged in Gas from the start.
+
+**GAS2-S4-8: use ACGME's own spelling of a site or attending (larger change, proposed for session 7, size M).** Where: the
+filing screen's match card. The form accepts only its own spelling, so a name typed another way stops Submit, and the
+next case stops the same way. Proposal: when the page's name differs, one tap ("Use ACGME's spelling") writes it into the
+Gas case and remembers the pair on the phone; nothing pairs without a tap, and the card still compares exact text.
+Choices: (a) add it to session 7, proved on the mock; (b) wait for the live form (D-31). If nothing is decided: (b).
+
+**GAS2-S4-9: permission for the society-derived tables (needs you, before session 9).** Where: the anticoagulation table
+(summarized from the ASRA guideline), and the MHAUS and LAST crisis summaries. Every line is cited and in our own words,
+but no session has asked the societies whether they want permission for use in an app. Choices: (a) write to ASRA and
+MHAUS now, since an answer can take weeks; (b) take legal advice first; (c) publish with citations as now. Nothing in the
+app changes meanwhile (D-12). If nothing is decided: (c), and the question is asked again at session 9.
 
 ## UltraCode session 2 • 18 December 2026 UTC
 
@@ -743,7 +791,7 @@ If you added them already: they may be on a different account than the one this 
 was started before they synced. Nothing in the security pass is critical; the two high items (L-18, L-20) are
 build rows, not questions for you.
 
-## Ranked owner items (8 December 2026, 91st run), most important to the roadmap first
+## Earlier ranking (8 December 2026, 91st run; replaced by the list at the end of UltraCode session 4)
 
 Under D-52 no content question blocks building: sessions research the literature, build the supported textbook view
 with an in-app citation, and keep the item on the review list for your attending panel before publishing. What is

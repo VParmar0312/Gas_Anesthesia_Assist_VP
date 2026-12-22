@@ -452,6 +452,7 @@ cases) shows only the resident's own words, setup checklists already listed abov
 | 414 | **Log tab dates and delete/restore (S-172, S-175, S-177; owner, phone).** Log tab, Older log, Trash and the rotation schedule show dates in words. Delete a logged synthetic case and open its page: it offers Restore from Trash (no chevron) and logging again; restore brings it back. A case with a malformed label offers Make a new Gas label on its log sheet. The batch caption 'Finish later for N' sits under the one-line button and VoiceOver reads the whole title once. |
 | 415 | **Crisis tick and OR-dim on v1 screens (S-214, S-216; owner, phone).** On a crisis protocol, tick a step and untick it within a few seconds: OR shows no Active events. Tick, wait more than 10 seconds, untick: the event stays (say if 10 s is the right window). With OR-dim on and the phone in light mode, open Calculators, Pediatric sizing and a v1-only crisis protocol from OR: the screen is dark and the status bar is legible; go back to OR and to Library: each has its own look. |
 
+
 ## Final attending review (D-93, owner 18 Dec 2026)
 
 Clinical rulings that need an attending, collected here and settled together once the app is done. Nothing here blocks

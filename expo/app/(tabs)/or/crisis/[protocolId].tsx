@@ -483,9 +483,17 @@ export default function Protocol() {
                   {...footerCap(FOOTER_TIME_MAX_SCALE)}
                   style={{ fontSize: textRoles.numeralLarge.fontSize, lineHeight: textRoles.numeralLarge.lineHeight }}
                 >
-                  <Txt role="secondary" muted>
+                  {/* S-235: iOS sets the whole line's height from its first span, so "Elapsed" carries the time's
+                      line height; with its own, the digits were cut off at the top. */}
+                  <Text
+                    style={{
+                      color: t.muted,
+                      fontSize: textRoles.secondary.fontSize,
+                      lineHeight: textRoles.numeralLarge.lineHeight,
+                    }}
+                  >
                     Elapsed
-                  </Txt> <Txt role="numeralLarge">
+                  </Text> <Txt role="numeralLarge">
                     {Math.floor(elapsed / 60)}:
                     {String(elapsed % 60).padStart(2, "0")}
                   </Txt>
