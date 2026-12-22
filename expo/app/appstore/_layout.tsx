@@ -2,12 +2,25 @@ import React from "react";
 import { Stack, useRouter } from "expo-router";
 import { Platform, View } from "react-native";
 import { BAR_EDGE_INSET, Button, useTheme } from "../../components/ui";
+import { OrOriginPalette } from "../../components/shell/OrOriginPalette";
 import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 import { typeScale } from "../../constants/theme";
 
-/** Stack for the screens carried from the App Store v1.0.0 build (D-12): native header with a back button. */
+/**
+ * S-216: opened from the OR tab, the v1.0.0 screens and their bar take the OR tab's palette (OR-dim when it is on); from
+ * anywhere else the app's own (components/shell/OrOriginPalette.tsx). No v1.0.0 screen changes (D-12).
+ */
 export default function AppStoreLayout() {
+  return (
+    <OrOriginPalette screen="appstore">
+      <AppStoreStack />
+    </OrOriginPalette>
+  );
+}
+
+/** Stack for the screens carried from the App Store v1.0.0 build (D-12): native header with a back button. */
+function AppStoreStack() {
   const t = useTheme();
   // B-13: push and pop without sliding when Reduce Motion is on, as in every other stack.
   const reducedMotion = useReducedMotion();

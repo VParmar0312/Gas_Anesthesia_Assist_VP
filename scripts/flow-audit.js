@@ -41,8 +41,9 @@ const CRISIS_FROM = [
   { route: "/or", via: ["Calculators"], name: "v1 Calculators (from OR)" },
   { route: "/or", via: ["Pediatric sizing"], name: "v1 Pediatric sizing (from OR)" },
   { route: "/or", via: ["Airway assessment"], name: "v1 Airway assessment (from OR)" },
-  // S-009: one crisis entry; the App Store set is a row inside the OR tab's crisis list.
-  { route: "/or", via: ["All crisis protocols", "Crisis protocols (13)"], name: "v1 Crisis protocols (from OR)" },
+  // S-009: one crisis entry. S-215: the App Store set left the OR tab's fold (it lists all 13 protocols now); it is the
+  // "Version 1.0 crisis cards" row on the list the Crisis chip opens. /^Crisis$/: the chip's visible word alone.
+  { route: "/or", via: [/^Crisis$/, "Version 1.0 crisis cards"], name: "v1 Crisis protocols (from OR)" },
   { route: "/or", via: ["All tools", "Drug reference"], name: "v1 Drug reference (from OR, All tools)" },
 ];
 

@@ -15,9 +15,10 @@ import { feel } from "../../services/haptics";
 import { metrics, Tone } from "../../constants/theme";
 import { Button } from "./Button";
 import { CautionGlyph } from "./Card";
+import { Icon } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
-import { useTheme } from "./theme";
+import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 import { useReducedMotion } from "./useReducedMotion";
 /**
@@ -171,6 +172,7 @@ export function Accordion({
   tone = "slate",
   icon: iconProp,
   defaultOpen = false,
+  disclosure = false,
 }: PropsWithChildren<{
   title: string;
   tone?: Tone;
@@ -180,8 +182,16 @@ export function Accordion({
    */
   icon?: ReactNode;
   defaultOpen?: boolean;
+  /**
+   * S-215 fix (native feel): a quiet disclosure row in place of the boxed "+ title" control: no border and no fill, the
+   * title in the text colour, then a trailing chevron in the tone's ink (down closed, up open), as the OR tab's room
+   * control draws its own. The spoken name is the title alone; the expanded state says open or closed. 44 pt target,
+   * 64 in glove mode. Opt-in: every other fold keeps the boxed control.
+   */
+  disclosure?: boolean;
 }>) {
   const [open, setOpen] = useState(defaultOpen);
+  const glove = useGlove();
   const t = useTheme();
   // U2.3c (D-60): a fold with no tone is slate (a category, not a meaning); an amber fold is a caution and draws the
   // caution icon when the caller passes none.
@@ -195,6 +205,30 @@ export function Accordion({
       {open ? "−" : "+"} {title}
     </Txt>
   );
+  if (disclosure)
+    return (
+      <View style={{ gap: 8 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          onPress={() => setOpen(!open)}
+          style={({ pressed }) => ({
+            minHeight: glove ? metrics.gloveTarget : 44,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            opacity: pressed ? 0.75 : 1,
+          })}
+        >
+          <View style={{ flex: 1 }}>
+            <Txt bold>{title}</Txt>
+          </View>
+          <Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />
+        </Pressable>
+        {open && <Appear>{children}</Appear>}
+      </View>
+    );
   return (
     <View style={{ gap: 8 }}>
       <Pressable

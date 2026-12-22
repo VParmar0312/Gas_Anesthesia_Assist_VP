@@ -1,6 +1,6 @@
 import { useLocalDay } from "../../../services/useServiceDay";
 import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
-import { Grid, Panel, Tile } from "../../../components/ui/clinical";
+import { Grid, Panel, PanelRows, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
@@ -15,11 +15,13 @@ import {
   Screen,
   Txt,
   sentence,
+  useTheme,
 } from "../../../components/ui";
 import { FilledButtons } from "../../../components/ui/theme";
 import { CaseCard } from "../../../components/flow/CaseCard";
 import { metrics, type OrDimSetting } from "../../../constants/theme";
-import { catalog, crisisEntries } from "../../../content/catalog";
+import { crisisEntries } from "../../../content/catalog";
+import { v1CrisisHref, v1OnlyCrisisEntries } from "../../../content/crisisList";
 import { logView } from "../../../content/onboarding";
 import {
   displayStatus,
@@ -49,14 +51,12 @@ import {
   workspaceStore,
 } from "../../../services/data";
 
-/** S-009: the App Store crisis set (13 protocols with dose helpers) as one row in the OR tab's crisis list. */
-const appstoreCrisis = catalog.find((e) => e.id === "gas-crisis");
-
 /**
  * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
  * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). D-74: one Crisis chip at the top
  * opens the list of crisis protocols (each one tap from it). With no case, the tab is the OR toolkit:
- * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056).
+ * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056): all 13
+ * protocols, the list the Crisis chip opens (S-215).
  * U4.2 (S-086): in both views the room control (glove mode and OR-dim, one control) sits beside the Crisis chip, in
  * its row (RoomRow). Other cases and today's logged cases are drawn with the shared case card. S-108: no
  * filled action button on the tab; Start a case is an unfilled button, as Start another case is.
@@ -65,6 +65,7 @@ export default function OperatingRoom() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("or-home");
   const router = useRouter();
+  const t = useTheme();
   const { data: p } = useStore(preferencesStore);
   const { data: events, error } = useStore(crisisStore);
   const { data: cases } = useStore(workspaceStore);
@@ -268,19 +269,30 @@ export default function OperatingRoom() {
       )}
       {tools}
       {/* S-056: the full crisis list repeats the Crisis chip's list, so it folds into one line; the source notice travels
-          with it unchanged (D-12). Every protocol stays two taps from the top through the chip (D-74). */}
-      <Accordion title={`All crisis protocols (${crisisEntries.length})`} tone="rose">
+          with it unchanged (D-12). Every protocol stays two taps from the top through the chip (D-74).
+          S-215: the fold lists all 13 protocols, as /or/crisis does: the seven 2.0 pages, then the six v1.0.0-only
+          protocols, each opening its own v1.0.0 screen unchanged (D-12). The App Store set's row ("Crisis protocols
+          (13)") left the fold: with the fold listing 7 it read as a second, larger list. The v1.0.0 set stays one tap
+          from the Crisis chip's list ("Version 1.0 crisis cards") and in Tools.
+          S-215 fix (native feel, D-74): the fold is a quiet disclosure row (the title, a rose chevron; no box, no +/−),
+          so no second rose box sits under the one Crisis chip. S-215 fix (density, rule 2): open, the 13 rows are one
+          grouped list, drawn as /or/crisis draws them: one surface (a fill, no border) with flat rows and a hairline
+          between them, no CRISIS kind line on each (the fold's title names the list). The amber notice is unchanged. */}
+      <Accordion title={`All crisis protocols (${crisisEntries.length + v1OnlyCrisisEntries.length})`} tone="rose" disclosure>
         <Notice caution>
           These summaries are checked against their sources. They do not replace
           the full algorithms, your training or the emergency team.
         </Notice>
-        {crisisEntries.map((entry) => (
-          <EntryRow entry={entry} key={entry.id} />
-        ))}
-        {/* S-009 (packet 009: one crisis entry): the App Store set, with its dose helpers, is listed here instead of a
-            second tile marked v1; same route, unchanged screens (D-12). */}
-        {/* Review: shown as a crisis row (icon, tag, tone) among the crisis rows; the route comes from its id. */}
-        {appstoreCrisis && <EntryRow entry={{ ...appstoreCrisis, kind: "crisis" }} />}
+        <View style={{ borderRadius: 22, backgroundColor: t.surface, paddingHorizontal: 16, overflow: "hidden" }}>
+          <PanelRows>
+            {crisisEntries.map((entry) => (
+              <EntryRow entry={entry} flat hideKind key={entry.id} />
+            ))}
+            {v1OnlyCrisisEntries.map((entry) => (
+              <EntryRow entry={entry} flat hideKind key={entry.id} href={v1CrisisHref(entry.id)} />
+            ))}
+          </PanelRows>
+        </View>
       </Accordion>
     </Screen>
   );

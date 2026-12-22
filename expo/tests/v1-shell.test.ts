@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileText } from "./helpers/source";
-import { catalog } from "../content/catalog";
+import { catalog, crisisEntries } from "../content/catalog";
+import { v1OnlyCrisisEntries } from "../content/crisisList";
 import { appstoreRoutes } from "../content/appstore/library";
 import { calculatorViewHref, calculatorViewOf, toolGroups } from "../content/toolGroups";
 import { initialCalcTab } from "../content/calculatorViews";
@@ -21,12 +22,26 @@ test("S-009: no screen labels anything '(v1)'", () => {
   assert.deepEqual(hits, []);
 });
 
-test("S-009: the OR tab has one crisis list, and the App Store set is a row in it on the same route", () => {
+// S-215 (table procedure, program §4.4): the OR fold listed 7 protocols with the App Store set's row "Crisis protocols
+// (13)" under them, a second and larger list. The fold now lists all 13 protocols and no App Store row; the App Store set
+// stays a row on the Crisis chip's list (/or/crisis) on the same route, and in Tools.
+test("S-009: the OR tab has one crisis list of all 13, and the App Store set is a row on the crisis list on the same route", () => {
   const or = readFileSync(join(root, "app", "(tabs)", "or", "index.tsx"), "utf8");
   assert.doesNotMatch(or, /router\.push\("\/appstore\/crisis"\)/, "no second crisis tile");
-  assert.match(or, /const appstoreCrisis = catalog\.find\(\(e\) => e\.id === "gas-crisis"\);/);
+  assert.doesNotMatch(or, /appstoreCrisis|"gas-crisis"/, "no App Store set row on the OR tab");
   const list = or.slice(or.indexOf("<Accordion title={`All crisis protocols"), or.indexOf("</Accordion>", or.indexOf("<Accordion title={`All crisis protocols")));
-  assert.match(list, /<EntryRow entry=\{\{ \.\.\.appstoreCrisis, kind: "crisis" \}\} \/>/, "shown as a crisis row");
+  assert.ok(list.includes("<Accordion title={`All crisis protocols (${crisisEntries.length + v1OnlyCrisisEntries.length})`}"));
+  // S-215 fix (density, rule 2): one grouped list, drawn as /or/crisis draws it: flat rows with no kind line inside one
+  // surface (PanelRows); the fold itself is the quiet disclosure row (no box, no +/−).
+  const rows = [...list.matchAll(/(crisisEntries|v1OnlyCrisisEntries)\.map\(\(entry\) => \(\s*<EntryRow entry=\{entry\} flat hideKind key=\{entry\.id\}( href=\{v1CrisisHref\(entry\.id\)\})? \/>/g)];
+  assert.ok(list.includes("tone=\"rose\" disclosure>"), "the fold is the quiet disclosure row");
+  assert.match(list, /<View style=\{\{ borderRadius: 22, backgroundColor: t\.surface, paddingHorizontal: 16, overflow: "hidden" \}\}>\s*<PanelRows>\s*\{crisisEntries\.map/);
+  assert.deepEqual(rows.map((m) => [m[1], !!m[2]]), [["crisisEntries", false], ["v1OnlyCrisisEntries", true]]);
+  assert.equal(list.match(/<EntryRow\b/g)?.length, 2, "only the two maps draw rows");
+  assert.equal(crisisEntries.length + v1OnlyCrisisEntries.length, 13, "the fold lists 13 protocol rows");
+  const crisisList = readFileSync(join(root, "app", "(tabs)", "or", "crisis", "index.tsx"), "utf8");
+  assert.ok(crisisList.includes("appstoreCrisis && ("), "the App Store set is still a row on /or/crisis");
+  assert.match(crisisList, /const appstoreCrisis = catalog\.find\(\(e\) => e\.id === "gas-crisis"\);/);
   assert.ok(catalog.some((e) => e.id === "gas-crisis"));
   assert.equal(appstoreRoutes["gas-crisis"], "/appstore/crisis");
   // entryRoute resolves App Store ids before kind, so the crisis-styled row still opens /appstore/crisis.
@@ -106,4 +121,24 @@ test("S-009: v1 tool screens use the page frame (title in the page, bar title on
   }
   for (const f of ["crisis/index.tsx", "crisis/[protocolId].tsx"])
     assert.doesNotMatch(readFileSync(join(dir, f), "utf8"), /V1Title/, `${f}: crisis screens unchanged`);
+});
+
+// S-215 fix (native feel, D-74): the OR fold's control was a full-width rose box reading "+ All crisis protocols (13)",
+// close to the one Crisis chip above it, with the +/− glyph the anti-pattern list bans. Accordion gains an opt-in quiet
+// disclosure row (no border, no fill, no sign, a trailing chevron in the tone's ink); every other fold keeps its box.
+test("S-215 fix: the OR crisis fold is a quiet disclosure row; no other fold changes", () => {
+  const appear = fileText("components/ui/Appear.tsx").replace(/\s+/g, " ");
+  const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
+  const row = accordion.slice(accordion.indexOf("if (disclosure)"), accordion.indexOf("return ( <View style={{ gap: 8 }}> <Pressable", accordion.indexOf("if (disclosure)") + 20));
+  assert.ok(accordion.includes("disclosure = false,"), "opt-in, off by default");
+  assert.ok(row.includes("<Txt bold>{title}</Txt>"), "the name is the title alone, no +/− sign");
+  assert.ok(row.includes('<Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />'));
+  assert.ok(row.includes("minHeight: glove ? metrics.gloveTarget : 44,"), "44 pt target, 64 in glove mode");
+  assert.ok(row.includes("accessibilityState={{ expanded: open }}"));
+  assert.doesNotMatch(row, /borderWidth|backgroundColor|[+−]"/, "no box and no sign");
+  // Only the OR crisis fold opts in.
+  const users = ["app", "features", "components"].flatMap(files).filter((f) =>
+    /<Accordion\b[^>]*\bdisclosure\b/.test(readFileSync(join(root, f), "utf8").replace(/\s+/g, " ")),
+  );
+  assert.deepEqual(users, [join("app", "(tabs)", "or", "index.tsx")]);
 });

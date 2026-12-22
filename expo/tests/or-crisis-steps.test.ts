@@ -9,7 +9,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Store } from "../services/store";
 import type { CrisisSession } from "../services/data";
-import { clockTitle, crisisSummary, elapsedLabel, startedTitle, tickStep } from "../utils/crisisSteps";
+import {
+  STRAY_TICK_WINDOW_MS,
+  clockTitle,
+  crisisSummary,
+  dropStrayTick,
+  elapsedLabel,
+  startedTitle,
+  tickStep,
+  type StrayTick,
+} from "../utils/crisisSteps";
 import { dateTitle, datesInWords } from "../utils/dayTitle";
 import { sources } from "../content/sources";
 import { v1CrisisTo2, v1OnlyCrisisEntries, isV1OnlyCrisis } from "../content/crisisList";
@@ -378,4 +387,149 @@ test("S-089 fix (copy, rule 8): Sources writes dates in words and no build label
   assert.ok(cite.includes("<Txt>{datesInWords(source.version)}</Txt>"));
   assert.match(cite, /Source checked \{dateTitle\(source\.checked\)\}\./);
   assert.doesNotMatch(cite, /contentVersion|\{source\.checked\}/);
+});
+
+test("S-214: a tick and its untick leave no saved event; a real event (Start, a second step, a reload) is never cleared", async () => {
+  // A counting store, driven the way the page's toggle drives it: the stray step is the one whose tick started the event,
+  // and any other action sets it back to null (page memory, never stored).
+  const data = new Map<string, string>();
+  const kv = {
+    getItem: async (k: string) => data.get(k) ?? null,
+    setItem: async (k: string, v: string) => void data.set(k, v),
+  };
+  const valid = (v: unknown): v is CrisisSession[] => Array.isArray(v);
+  const fresh = async () => {
+    data.clear();
+    const store = new Store<CrisisSession[]>(kv, "gas:crisis:v1", [], valid);
+    await store.load();
+    let stray: StrayTick = null;
+    let clock = Date.UTC(2026, 0, 1, 9, 0, 0);
+    const toggle = async (step: string) => {
+      let started: StrayTick = null;
+      await store.update((v) => {
+        const at = (clock += 1000);
+        started = v.some((s) => s.protocol === "mh") ? null : { step, at };
+        return dropStrayTick(tickStep(v, "mh", step, at), "mh", step, stray, at);
+      });
+      stray = started;
+    };
+    const start = async () => {
+      await store.update((v) => [...v.filter((s) => s.protocol !== "mh"), { protocol: "mh", startedAt: (clock += 1000), checked: [] }]);
+      stray = null;
+    };
+    const saved = () => (JSON.parse(data.get("gas:crisis:v1")!) as { data: CrisisSession[] }).data;
+    return { store, toggle, start, saved, reload: () => (stray = null) };
+  };
+  // A stray tick: tick step 1, untick it. Nothing is left saved, so the OR tab has no Active events panel.
+  {
+    const s = await fresh();
+    await s.toggle("1");
+    assert.equal(s.saved().length, 1, "the tick starts the event");
+    await s.toggle("1");
+    assert.deepEqual(s.saved(), [], "the untick takes it away again");
+    assert.deepEqual(s.store.snapshot().data, []);
+  }
+  // Started with Start: an untick leaves the event and its start time.
+  {
+    const s = await fresh();
+    await s.start();
+    const startedAt = s.saved()[0].startedAt;
+    await s.toggle("1");
+    await s.toggle("1");
+    assert.deepEqual(s.saved(), [{ protocol: "mh", startedAt, checked: [] }]);
+  }
+  // A second step: tick A, tick B, untick B, untick A keeps the event.
+  {
+    const s = await fresh();
+    await s.toggle("1");
+    const startedAt = s.saved()[0].startedAt;
+    await s.toggle("2");
+    await s.toggle("2");
+    await s.toggle("1");
+    assert.deepEqual(s.saved(), [{ protocol: "mh", startedAt, checked: [] }]);
+  }
+  // Loaded after a reload: the page's memory starts empty, so an untick keeps the event.
+  {
+    const s = await fresh();
+    await s.toggle("1");
+    s.reload();
+    await s.toggle("1");
+    assert.equal(s.saved().length, 1);
+  }
+  // The pure helper: only the stray step's untick, within the window, that leaves nothing ticked drops the event, and
+  // only that protocol's.
+  const other: CrisisSession = { protocol: "last", startedAt: 1, checked: ["2"] };
+  const empty: CrisisSession = { protocol: "mh", startedAt: 5, checked: [] };
+  const stray1 = { step: "1", at: 5 };
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", stray1, 6), [other]);
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", stray1, 5 + STRAY_TICK_WINDOW_MS), [other], "at the edge");
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", stray1, 6 + STRAY_TICK_WINDOW_MS), [other, empty], "late");
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", stray1, 4), [other, empty], "a clock set back");
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", null, 6), [other, empty]);
+  assert.deepEqual(dropStrayTick([other, empty], "mh", "1", { step: "2", at: 5 }, 6), [other, empty]);
+  const ticked: CrisisSession = { protocol: "mh", startedAt: 5, checked: ["1"] };
+  assert.deepEqual(dropStrayTick([other, ticked], "mh", "1", stray1, 6), [other, ticked], "a re-tick is kept");
+});
+
+test("S-214 fix: an untick after the stray window keeps a real event and its start time", async () => {
+  // The window is short (a product value on the owner's list), so a stray tap is a quick tick and untick; a real event
+  // that a tick started minutes ago has a start time and a tick time, and a late untick (a gloved tap at 09:10 on the
+  // step ticked at 09:00) never clears it.
+  assert.ok(STRAY_TICK_WINDOW_MS > 0 && STRAY_TICK_WINDOW_MS <= 30_000, `${STRAY_TICK_WINDOW_MS} ms`);
+  const data = new Map<string, string>();
+  const kv = {
+    getItem: async (k: string) => data.get(k) ?? null,
+    setItem: async (k: string, v: string) => void data.set(k, v),
+  };
+  const store = new Store<CrisisSession[]>(kv, "gas:crisis:v1", [], (v: unknown): v is CrisisSession[] => Array.isArray(v));
+  await store.load();
+  let stray: StrayTick = null;
+  let clock = Date.UTC(2026, 0, 1, 9, 0, 0);
+  const toggle = async (step: string) => {
+    let started: StrayTick = null;
+    await store.update((v) => {
+      const at = clock;
+      started = v.some((s) => s.protocol === "mh") ? null : { step, at };
+      return dropStrayTick(tickStep(v, "mh", step, at), "mh", step, stray, at);
+    });
+    stray = started;
+  };
+  await toggle("1");
+  const startedAt = store.snapshot().data[0].startedAt;
+  clock += 10 * 60_000;
+  await toggle("1");
+  const saved = (JSON.parse(data.get("gas:crisis:v1")!) as { data: CrisisSession[] }).data;
+  assert.deepEqual(saved, [{ protocol: "mh", startedAt, checked: [] }], "the event and its start time stay");
+  // Just past the window is late too: a fresh event, ticked, then unticked 1 ms after the window.
+  await store.update(() => []);
+  stray = null;
+  await toggle("1");
+  const second = store.snapshot().data[0].startedAt;
+  clock += STRAY_TICK_WINDOW_MS + 1;
+  await toggle("1");
+  assert.deepEqual(store.snapshot().data, [{ protocol: "mh", startedAt: second, checked: [] }]);
+  // Within the window it is a stray tap and goes.
+  await store.update(() => []);
+  stray = null;
+  await toggle("1");
+  clock += STRAY_TICK_WINDOW_MS;
+  await toggle("1");
+  assert.deepEqual(store.snapshot().data, []);
+});
+
+test("S-214: the protocol page drops a stray tick, and every other action ends the stray state", () => {
+  const flatPage = page.replace(/\s+/g, " ");
+  assert.ok(flatPage.includes("return dropStrayTick(tickStep(v, id, step, at), id, step, strayTick, at);"));
+  assert.ok(flatPage.includes("tick.started = v.some((s) => s.protocol === id) ? null : { step, at };"));
+  assert.ok(flatPage.includes("setStrayTick(tick.started);"));
+  assert.match(page, /const \[strayTick, setStrayTick\] = useState<StrayTick>\(null\);/, "page memory, never stored");
+  // Calculate, Confirm end, Confirm start and Confirm new event each set it back to null.
+  assert.equal(page.match(/setStrayTick\(null\);/g)?.length, 4);
+  const helper = page.slice(page.indexOf("const dantroleneHelper = ("), page.indexOf("  return (\n    <Screen title={entry.title}"));
+  assert.match(helper, /setStrayTick\(null\);/, "Calculate");
+  for (const title of ["Confirm end event", "Confirm start event", "Confirm new event"]) {
+    const at = page.indexOf(`title="${title}"`);
+    assert.ok(at > 0, title);
+    assert.match(page.slice(at, page.indexOf("/>", at)), /setStrayTick\(null\);/, title);
+  }
 });

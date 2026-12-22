@@ -73,7 +73,18 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   // provider for OR-dim. It renders inside the root one: its value is orPalette over the root palette (read with
   // useTheme), so a screen of the OR stack gets the app's palette unchanged or OR-dim, never the light fallback.
   const orStack = path.join("app", "(tabs)", "or", "_layout.tsx");
-  assert.deepEqual(providers.sort(), [orStack, path.join("app", "_layout.tsx")].sort());
+  // S-216, table procedure (program §4.4): was `[orStack, app/_layout.tsx]`. The OR-origin provider wraps the v1.0.0
+  // stack, which renders inside the root layout's provider; its value is the root palette read with
+  // useTheme, or orPalette over it when the screen was opened from OR, so it never reaches the light fallback either.
+  const orOrigin = path.join("components", "shell", "OrOriginPalette.tsx");
+  assert.deepEqual(providers.sort(), [orStack, orOrigin, path.join("app", "_layout.tsx")].sort());
+  const origin = fileText(orOrigin);
+  assert.match(
+    origin,
+    /const app = useTheme\(\);\s*const dim = orPalette\(app, usePreference\("orDim"\), usePreference\("contrast"\)\);[\s\S]*const palette = fromOr \? dim : app;/,
+  );
+  assert.equal(origin.split("PaletteContext.Provider value=").length - 1, 1, "one provider, its value the palette above");
+  assert.match(origin, /<PaletteContext\.Provider value=\{palette\}>/);
   const or = fileText(orStack);
   assert.match(
     or,

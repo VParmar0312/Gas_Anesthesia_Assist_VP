@@ -2,6 +2,8 @@
  * U4.5 (S-089): the crisis protocol page's step ticks and its copied summary, as pure functions.
  *
  * tickStep: a step can be ticked without pressing Start; the first tick starts the event (its clock) at that moment.
+ * dropStrayTick (S-214): unticking that first tick within a few seconds, before anything else happened, takes the event
+ * away again.
  * crisisSummary: the ticked step titles, verbatim, with the clock time each was ticked. The times are kept in the page's
  * memory only; the saved crisis session (gas:crisis:v1) gains no field, and building or copying the summary writes
  * nothing. A step ticked before the app reloaded shows without a time.
@@ -28,6 +30,38 @@ export function tickStep(
         }
       : s,
   );
+}
+
+/**
+ * S-214 fix: how long after the tick that started an event its untick still counts as a stray tap, in ms. Past it, the
+ * tick is the event's real start (a start time and a tick time) and an untick never clears it. A product value, not a
+ * clinical one: 10 s is the short default and is on the owner's list.
+ */
+export const STRAY_TICK_WINDOW_MS = 10_000;
+
+/** S-214: the step whose tick started the protocol's event, and when (page memory only, never stored). */
+export type StrayTick = { step: string; at: number } | null;
+
+/**
+ * S-214: a stray tick. When a tick started the protocol's event (`stray` is that step and its tick time, kept in the
+ * page's memory) and the next action, within STRAY_TICK_WINDOW_MS of that tick, is unticking that same step, so no step
+ * stays ticked, the event is taken away again: a tick and its quick untick leave nothing saved and no Active events
+ * panel on the OR tab. An event started with Start, loaded from storage, or given any other tick, a dose calculation, a
+ * confirm or an end has no stray step (`stray` null), and an untick after the window keeps the event, so a real event's
+ * start time stays. Any other call returns `sessions` unchanged.
+ */
+export function dropStrayTick(
+  sessions: CrisisSession[],
+  protocol: string,
+  stepId: string,
+  stray: StrayTick,
+  now: number,
+): CrisisSession[] {
+  if (stray === null || stray.step !== stepId) return sessions;
+  if (!(now >= stray.at && now - stray.at <= STRAY_TICK_WINDOW_MS)) return sessions;
+  const session = sessions.find((s) => s.protocol === protocol);
+  if (!session || session.checked.length > 0) return sessions;
+  return sessions.filter((s) => s.protocol !== protocol);
 }
 
 /**

@@ -298,9 +298,11 @@ const slateScreens: Record<
   string,
   { tags: number; crisis?: string[]; caution?: string[]; data?: string[]; unset?: string[] }
 > = {
+  // S-215 (table procedure, program §4.4): the fold's title counts all 13 protocols, the seven 2.0 pages and the six
+  // v1.0.0-only ones; still rose, still the one crisis fold on the tab.
   "app/(tabs)/or/index.tsx": {
     tags: 6,
-    crisis: ["Active events", "=`All crisis protocols (${crisisEntries.length})`"],
+    crisis: ["Active events", "=`All crisis protocols (${crisisEntries.length + v1OnlyCrisisEntries.length})`"],
   },
   "features/AcidBase.tsx": { tags: 6 },
   "features/Anticoagulation.tsx": { tags: 9, caution: ["Bridging & urgent management"] },
