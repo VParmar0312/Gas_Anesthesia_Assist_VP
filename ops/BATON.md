@@ -13,15 +13,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude Opus 5.6 on the Mac: UltraCode session 4 END, then session 5 (D-117, sitting of 21 Dec 2026 18:31 to about 21:31 PST) |
-| Updated | 2026-12-22 UTC (session 4 closed; session 5 started) |
-| Branch | claude/ultracode-s4 (from main 00c86e6) |
-| Last pushed commit | this commit (session 4 END): closing gate 13 of 13 exit 0, npm run check 2,397/2,397; main fast-forwarded to it |
+| Updated | 2026-12-22 UTC, about 04:05 (session 5 under way) |
+| Branch | claude/ultracode-s5 (from main 2218cf82, the session 4 END) |
+| Last pushed commit | this commit; the last full check of app code was 2,399/2,399 at 498a8624 (S-249) |
 | Last reviewed commit | 96f2cc4d by the closing stranger review (S-225 to S-230) and completeness critic; every later unit had its own adversarial review |
 | Starting checks | 2,397 tests; e2e 21/21; web and iOS export OK; journeys 19 OK; flow 43/43; a11y axe 0, small targets 0; surface budget 0 enforced failures; overnight OK; date-text 0 raw dates; details in HANDOFF section 3 |
-| Row in hand | Session 5 units in worktrees scratch/ultracode/wt: s4-t1 (S-207), s5-a (U5.1, U5.2), s5-b (S-249), s5-c (S-252 to S-254) |
-| Next step | Branch claude/ultracode-s5 from main; apply each passed patch from scratch/ultracode/s4/patch (t1) and s5/patch (git apply --3way --index), npm run check, commit; then the U5.7 bug bash (scratch/ultracode/logs/bug-bash-s5.js), U5.5 performance, U5.6 probes, U5.8 phone pack |
-| Uncommitted intentions | Smoke flows and guide drafted in scratch/ultracode/s5/draft (.maestro, DEVICE-SMOKE.md), walked by hand 6 of 6; commit them on the session 5 branch |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md (end of session 4), with five larger changes to approve: GAS2-S4-6 to GAS2-S4-9, and GAS2-S5-1 |
+| Row in hand | Session 5 fix units in worktrees scratch/ultracode/wt: s4-t1 (S-207), s5-a (U5.1, U5.2, S-271), s5-c (S-252 to S-254), s5-d (S-258), s5-e to s5-h (the bug bash rows S-259 to S-320; reports and causes in scratch/ultracode/s5/bash/round1.json, each row names its unit) |
+| Next step | Apply each patch whose review passed from scratch/ultracode/s5/patch (t1: s4/patch) with git apply --3way --index, npm run check, simulator look, commit; then U5.5 cold start on the Release build when the Mac is quiet, a second bug-bash round, the session 5 gate, main fast-forward |
+| Uncommitted intentions | None in the main tree; the unapplied patches above are the only work outside git |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md, with six larger changes to approve: GAS2-S4-6 to GAS2-S4-9, GAS2-S5-1, GAS2-S5-2; GAS2-S5-3 is on by default |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
