@@ -64,6 +64,7 @@ import { SampleRow } from "./SampleRow";
 import { saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
 import { useFeedback, usePendingDelete } from "./usePageState";
+import { usePageSettled } from "./usePageSettled";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
 const STAGE_TITLE: Record<Stage, string> = {
@@ -112,6 +113,8 @@ export function CasePage({
   // changed since filing) opens on Log, not on Prep with its pre-case nudge; any other case on initialStage.
   const [stage, setStage] = useState<Exclude<Stage, "log"> | null>(null);
   const [logging, setLogging] = useState(!!logNow && !c.loggedAt);
+  // S-327: a log sheet that opens with the page waits until the page has arrived, or iOS drops it.
+  const settled = usePageSettled(logging);
   const { sent } = useLogStatus(c);
   const setMessage = say;
   const profile = logView(settings.role);
@@ -142,7 +145,11 @@ export function CasePage({
       onChange={(v) => {
         hush();
         if (v === "log") log();
-        else setStage(v);
+        else {
+          // S-327: the open sheet covers this control, so a tap here means no sheet is showing: give the page back.
+          setLogging(false);
+          setStage(v);
+        }
       }}
     />
   );
@@ -279,7 +286,7 @@ export function CasePage({
       {/* U3.3 fix (density): Add to this case and History and delete end the Log area's one grouped list. */}
       <FinishCase
         c={c}
-        open={logging}
+        open={logging && settled}
         setOpen={setLogging}
         setMessage={setMessage}
         folds={[

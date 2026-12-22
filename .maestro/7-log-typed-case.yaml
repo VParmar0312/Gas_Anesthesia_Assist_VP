@@ -1,0 +1,21 @@
+# Smoke 7 of 7: a typed line is logged. The log sheet must open by itself after "Log it" (S-327: iOS dropped it).
+appId: app.rork.anesthassist-medical-suite.dev
+---
+- launchApp:
+    stopApp: true
+- openLink: gas-anesthesia://dev/seed?scene=demo
+- runFlow: common/unlock.yaml
+- extendedWaitUntil:
+    visible: "Paste or type a case"
+    timeout: 60000
+- tapOn: "Log"
+- tapOn: "Log a case"
+- inputText: "lap appy 24M asa 1 GETA"
+- tapOn: "Log it"
+- extendedWaitUntil:
+    visible: "Ready to log"
+    timeout: 10000
+- tapOn: "Log case"
+- extendedWaitUntil:
+    visible: "Logged · .*"
+    timeout: 10000

@@ -1,4 +1,4 @@
-# Smoke 1 of 6: a cold start reaches Today. Development build; synthetic demo scene only.
+# Smoke 1 of 7: a cold start reaches Today. Development build; synthetic demo scene only.
 appId: app.rork.anesthassist-medical-suite.dev
 ---
 - launchApp:

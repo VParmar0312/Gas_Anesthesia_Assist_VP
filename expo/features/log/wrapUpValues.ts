@@ -46,11 +46,25 @@ const EXTRA_FIELDS = [
  */
 function suggestedExtras(c: GasCase): WrapValue[] {
   const suggested = new Set<string>(suggestedFields(c));
+  return extraValues(c).flatMap((r) => (suggested.has(r.field) ? [{ ...r, suggested: true as const }] : []));
+}
+
+/** Every extra field that has a value, suggested or not. */
+function extraValues(c: GasCase): WrapValue[] {
   const d = c.draft as unknown as Record<string, unknown>;
   return EXTRA_FIELDS.flatMap(([field, label]) => {
     const value = [d[field] ?? []].flat().map((v) => String(v).trim()).filter(Boolean).join(", ");
-    return suggested.has(field) && value ? [{ field, label, value, suggested: true as const }] : [];
+    return value ? [{ field, label, value }] : [];
   });
+}
+
+/**
+ * S-326: the airway, lines and monitoring read from what the resident typed ("a-line"), which the Log also files. Not
+ * suggestions, so they follow the confirmation rows without a mark. The procedure is left out: it is the card's title.
+ */
+function typedExtras(c: GasCase): WrapValue[] {
+  const suggested = new Set<string>(suggestedFields(c));
+  return extraValues(c).filter((r) => r.field !== "procedure" && !suggested.has(r.field));
 }
 
 /**
@@ -66,11 +80,12 @@ export type LogSheetRow = Omit<ConfirmRow, "field"> & { field?: ReopenField };
  * airway, lines, monitoring), marked Suggested, then the confirmation rows unchanged, so the sheet's Log button never
  * logs one of them unseen. The extras come first so their Suggested marks are in the first view on the smallest phone
  * (SE), above the pinned Log button, not below the fold (fix pass, design review). The same rows the wrap-up adds
- * (S-189), without their `field`.
+ * (S-189), without their `field`. What the resident typed for airway, lines and monitoring comes last (S-326).
  */
 export function logSheetRows(c: GasCase): LogSheetRow[] {
   const extras = suggestedExtras(c).map(({ label, value, suggested }) => ({ label, value, suggested }));
-  return [...extras, ...confirmRows(c)];
+  const typed = typedExtras(c).map(({ label, value }) => ({ label, value }));
+  return [...extras, ...confirmRows(c), ...typed];
 }
 
 /** S-189: whether a row is one of the extra rows (a build's suggested procedure, airway, lines or monitoring). */

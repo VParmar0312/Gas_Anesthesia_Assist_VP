@@ -1,4 +1,4 @@
-# Smoke 6 of 6: one case filed on the MOCK ACGME site, filed only after read-back (D-13). Development bundle ID only.
+# Smoke 6 of 7: one case filed on the MOCK ACGME site, filed only after read-back (D-13). Development bundle ID only.
 # Start Metro with `npm run sim:metro` (it starts the mock on 127.0.0.1:8137). The flow stops before any filing step
 # unless About this build reads "ACGME host: mock". Never run it on a Release build, a TestFlight build or a phone.
 appId: app.rork.anesthassist-medical-suite.dev

@@ -1,4 +1,4 @@
-# Smoke 2 of 6: three typed words become a case with its checklist.
+# Smoke 2 of 7: three typed words become a case with its checklist.
 appId: app.rork.anesthassist-medical-suite.dev
 ---
 - launchApp:

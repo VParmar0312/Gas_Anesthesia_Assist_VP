@@ -93,6 +93,8 @@ test("U2.2 (Y-11b): a dirty native sheet asks before it goes; Discard lets it go
     /<GuardedSheet onLeave=\{letGo\}>\s*<SheetExitContext\.Provider value=\{leaveSheet\}>\s*<SafeAreaView/,
   );
   assert.match(sheet, /keyboardVerticalOffset=\{keyboardOffset\}/);
+  // S-328: the height changes with the offset, or React Native keeps the padding of the sheet's first layout.
+  assert.match(sheet, /style=\{\{ flex: 1, marginBottom: keyboardOffset \? 0 : 1 \}\}/);
   assert.match(sheet, /\{pinned && footer\}/);
   assert.doesNotMatch(
     sheet,

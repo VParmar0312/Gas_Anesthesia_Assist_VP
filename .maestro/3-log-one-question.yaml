@@ -1,4 +1,4 @@
-# Smoke 3 of 6: a complete case is logged from its page; the receipt says so and nothing is submitted.
+# Smoke 3 of 7: a complete case is logged from its page; the receipt says so and nothing is submitted.
 appId: app.rork.anesthassist-medical-suite.dev
 ---
 - launchApp:

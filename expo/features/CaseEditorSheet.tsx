@@ -392,7 +392,11 @@ export function CaseEditorSheet({
             <KeyboardAvoidingView
               behavior={Platform.OS === "ios" ? "padding" : undefined}
               keyboardVerticalOffset={keyboardOffset}
-              style={{ flex: 1 }}
+              // S-328: iOS lays the sheet out at the window's height first and at its own a moment later, and React
+              // Native works the padding out again only when a keyboard event or this view's height changes, never when
+              // the offset does. The footer's second button then stayed under the keyboard. The one point goes away in
+              // the same commit as the offset arrives, so the padding is worked out again with it.
+              style={{ flex: 1, marginBottom: keyboardOffset ? 0 : 1 }}
             >
               <View
                 onAccessibilityEscape={cancel}

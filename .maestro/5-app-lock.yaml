@@ -1,4 +1,4 @@
-# Smoke 5 of 6: after a relaunch the case list is covered until the unlock; Crisis is not.
+# Smoke 5 of 7: after a relaunch the case list is covered until the unlock; Crisis is not.
 appId: app.rork.anesthassist-medical-suite.dev
 ---
 - launchApp:

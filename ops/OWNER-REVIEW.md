@@ -96,6 +96,8 @@ decided: (b), and session 6's deficit guidance will be right only for someone wh
 filing screen's match card. The form accepts only its own spelling, so a name typed another way stops Submit, and the
 next case stops the same way. Proposal: when the page's name differs, one tap ("Use ACGME's spelling") writes it into the
 Gas case and remembers the pair on the phone; nothing pairs without a tap, and the card still compares exact text.
+The same stop happens for airway, line and monitor words (S-329, seen 21 Dec 2026): when the form has no box with Gas's
+label, ticking the right box on the page does not open Submit. The approval would cover both.
 Choices: (a) add it to session 7, proved on the mock; (b) wait for the live form (D-31). If nothing is decided: (b).
 
 **GAS2-S4-9: permission for the society-derived tables (needs you, before session 9).** Where: the anticoagulation table

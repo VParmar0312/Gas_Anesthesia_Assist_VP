@@ -1,4 +1,4 @@
-# Smoke 4 of 6: a crisis protocol is two taps from Today, also while the app lock is on (D-74: the lock never gates it).
+# Smoke 4 of 7: a crisis protocol is two taps from Today, also while the app lock is on (D-74: the lock never gates it).
 appId: app.rork.anesthassist-medical-suite.dev
 ---
 - launchApp:

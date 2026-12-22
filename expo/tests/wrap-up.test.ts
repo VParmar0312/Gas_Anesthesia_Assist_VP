@@ -735,7 +735,7 @@ test("U3.6 fix pass 5: the place the wrap-up names holds its cases: the case pag
   assert.match(page, /const c = cases\.find\(\(x\) => x\.id === id\);/);
   assert.match(page, /logNow=\{log === "1"\}/);
   assert.match(flatSrc("features/case/CasePage.tsx"), /const \[logging, setLogging\] = useState\(!!logNow && !c\.loggedAt\);/);
-  assert.match(flatSrc("features/case/CasePage.tsx"), /<FinishCase c=\{c\} open=\{logging\}/);
+  assert.match(flatSrc("features/case/CasePage.tsx"), /<FinishCase c=\{c\} open=\{logging && settled\}/); // S-327: once the page has arrived
   assert.match(flatSrc("features/case/FinishCase.tsx"), /const sheet = open \? \( <LogFlow key="log-sheet"/);
   // Each card that needs typing opens it, after the wrap-up closes (the one push waits, no sheet over a sheet).
   const cards = wrapUpCards(shown, context);
