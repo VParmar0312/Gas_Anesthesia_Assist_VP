@@ -15,6 +15,7 @@ import { VOLATILE_AGENTS, VASOACTIVE_DRUGS, ANTIBIOTIC_PROCEDURES } from '@/cont
 import { localAdoptedV1, macViews, dripViews, fluidsView, bloodViewV1, type CalcView } from '@/content/calculatorViewsV1';
 import { weightStepDose } from '@/content/antibioticProphylaxis';
 import { CitationPanel } from '@/components/ui';
+import { gridStacked } from '@/components/ui/clinical';
 import { ACCESSIBILITY_SCALE } from '@/components/ui/Row';
 import { bodyWeightV1, fluidsV1, bloodV1, EBV_BANDS_V1, localAnestheticV1, localVolumeV1, macV1, ponvV1, dripV1, dripFormulaV1, opioidV1, LBM_NOT_GIVEN, IBW_UNDER_60_IN, jamesPeakKg } from '@/utils/calculatorsV1';
 
@@ -45,12 +46,14 @@ function TabButton({ label, active, onPress, icon, textScale }: { label: string;
  */
 function ResultRow({ label, value, unit, small }: { label: string; value: string; unit?: string; small?: boolean }) {
   const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  // S-448: at a large text size the label keeps 40% of the row, or the value goes under it.
+  const large = gridStacked(useWindowDimensions().fontScale);
   return (
     <View style={styles.resultRow}>
-      <Text style={[styles.resultLabel, small && { ...textRoles.secondary }]}>{label}</Text>
-      <View style={styles.resultRight}>
+      <Text style={[styles.resultLabel, large && styles.resultLabelLarge, small && { ...textRoles.secondary }]}>{label}</Text>
+      <View style={[styles.resultRight, large && styles.resultRightLarge]}>
         <Text style={[styles.resultValue, small && { ...textRoles.body }]}>{value}</Text>
-        {unit && <Text style={styles.resultUnit}>{unit}</Text>}
+        {unit && <Text style={[styles.resultUnit, large && styles.resultUnitLarge]}>{unit}</Text>}
       </View>
     </View>
   );
@@ -709,7 +712,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  inputRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
+  // S-448: a value too wide to stand beside its label goes under it.
+  inputRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   inputLabel: { ...textRoles.cardTitle, color: Colors.textPrimary },
   inputValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   inputUnit: { ...textRoles.label, color: Colors.textSecondary },
@@ -736,8 +740,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
     marginBottom: 8,
   },
-  resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  resultRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   resultLabel: { ...textRoles.label, color: Colors.textSecondary, flex: 1 },
+  resultLabelLarge: { minWidth: '40%' },
+  resultRightLarge: { flexWrap: 'wrap', flexShrink: 1 },
+  resultUnitLarge: { maxWidth: '100%' },
   resultRight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   resultValue: { ...textRoles.numeralLarge, color: Colors.textPrimary },
   resultUnit: { ...textRoles.label, color: Colors.textTertiary, maxWidth: 120 },

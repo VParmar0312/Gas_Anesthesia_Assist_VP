@@ -282,7 +282,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     backgroundColor: Colors.card, borderRadius: 12, padding: 16, marginBottom: 12,
     borderWidth: 1, borderColor: Colors.border,
   },
-  inputRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  inputRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   inputLabel: { ...textRoles.cardTitle, color: Colors.textPrimary },
   inputValue: { ...textRoles.screenTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   inputUnit: { ...textRoles.body, color: Colors.textSecondary },

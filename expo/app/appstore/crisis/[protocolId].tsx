@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../../features/Pressable';
 import { V1Text as Text } from '@/features/V1Frame';
 import { useLocalSearchParams, Stack } from 'expo-router';
@@ -10,16 +10,26 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel, Notice, useDoseRoom } from '@/components/ui';
+import { gridStacked } from '@/components/ui/clinical';
 import { openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent } from '@/features/V1CrisisEvent';
 import { startedTitle } from '@/utils/crisisSteps';
 import { textRoles } from '@/constants/theme';
 
+/** S-448: the step's number and its box grow together, up to this many times. */
+const STEP_NUMBER_MAX_SCALE = 1.8;
+const STEP_NUMBER_BOX = 30;
+
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
   // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min".
   const room = useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize);
+  // S-448: past the text size where tiles stack, the number sits above its step, so the words get the card's width. The box
+  // has one size, ticked or not, so a tick still moves no step.
+  const { fontScale } = useWindowDimensions();
+  const large = gridStacked(fontScale);
+  const box = STEP_NUMBER_BOX * Math.min(Math.max(fontScale, 1), STEP_NUMBER_MAX_SCALE);
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
@@ -87,16 +97,16 @@ export default function ProtocolDetailScreen() {
               maximumTrackTintColor={Colors.border}
               thumbTintColor={Colors.accent}
             />
-            <View style={styles.dantroleneResults}>
-              <View style={styles.dantroleneResult}>
+            <View style={[styles.dantroleneResults, large && styles.dantroleneResultsLarge]}>
+              <View style={[styles.dantroleneResult, large && styles.sizedByWords]}>
                 <Text style={styles.dantroleneResultLabel}>Bolus Dose</Text>
                 <Text style={styles.dantroleneResultValue}>{dantroleneDose.bolus} mg</Text>
               </View>
-              <View style={styles.dantroleneResult}>
+              <View style={[styles.dantroleneResult, large && styles.sizedByWords]}>
                 <Text style={styles.dantroleneResultLabel}>10 mg/kg Total</Text>
                 <Text style={styles.dantroleneResultValue}>{dantroleneDose.maxTotal} mg</Text>
               </View>
-              <View style={styles.dantroleneResult}>
+              <View style={[styles.dantroleneResult, large && styles.sizedByWords]}>
                 <Text style={styles.dantroleneResultLabel}>Vials (20mg ea)</Text>
                 <Text style={styles.dantroleneResultValue}>{dantroleneDose.vials}</Text>
               </View>
@@ -120,6 +130,7 @@ export default function ProtocolDetailScreen() {
                 aria-checked={isDone}
                 style={[
                   styles.stepCard,
+                  large && styles.stepCardLarge,
                   step.isCritical && styles.stepCardCritical,
                   isDone && styles.stepCardDone,
                 ]}
@@ -128,16 +139,17 @@ export default function ProtocolDetailScreen() {
                 <View style={styles.stepLeft}>
                   <View style={[
                     styles.stepNumber,
+                    { width: box, height: box },
                     { backgroundColor: step.isCritical ? Colors.emergency : Colors.accent },
                   ]}>
                     {isDone ? (
                       <CheckCircle2 size={18} color={Colors.textInverse} />
                     ) : (
-                      <Text style={styles.stepNumberText}>{step.order}</Text>
+                      <Text maxFontSizeMultiplier={STEP_NUMBER_MAX_SCALE} style={styles.stepNumberText}>{step.order}</Text>
                     )}
                   </View>
                 </View>
-                <View style={styles.stepContent}>
+                <View style={[styles.stepContent, large && styles.sizedByWords]}>
                   <Text style={[
                     styles.stepAction,
                     step.isCritical && styles.stepActionCritical,
@@ -156,7 +168,7 @@ export default function ProtocolDetailScreen() {
                 </View>
                 {/* Kept in place, unseen, on a ticked step: without it the text rewrapped and the steps below moved. */}
                 {step.isCritical && (
-                  <AlertCircle size={18} color={isDone ? 'transparent' : Colors.emergency} style={styles.criticalIcon} />
+                  <AlertCircle size={18} color={isDone ? 'transparent' : Colors.emergency} style={large ? styles.criticalIconLarge : styles.criticalIcon} />
                 )}
               </Pressable>
               {/* Under the step it answers, so no step above the finger moves. */}
@@ -227,6 +239,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   dantroleneRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 8,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 4,
@@ -247,6 +261,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   dantroleneResults: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  dantroleneResultsLarge: {
+    flexDirection: 'column',
+    gap: 8,
   },
   dantroleneResult: {
     flex: 1,
@@ -283,6 +301,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  stepCardLarge: {
+    flexDirection: 'column',
+    padding: 12,
+    gap: 8,
+  },
   stepCardCritical: {
     borderColor: Colors.emergencyLine,
     backgroundColor: Colors.emergencyMuted,
@@ -296,8 +319,6 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     paddingTop: 2,
   },
   stepNumber: {
-    width: 30,
-    height: 30,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -308,6 +329,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   stepContent: {
     flex: 1,
+  },
+  // In a column a basis of 0 would give the words no height.
+  sizedByWords: {
+    flexGrow: 0,
+    flexBasis: 'auto' as const,
   },
   stepAction: {
     ...textRoles.cardTitle,
@@ -331,6 +357,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   criticalIcon: {
     marginLeft: 8,
     alignSelf: 'center' as const,
+  },
+  criticalIconLarge: {
+    position: 'absolute' as const,
+    top: 18,
+    right: 12,
   },
   bottomSpacer: {
     height: 20,

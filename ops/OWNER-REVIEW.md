@@ -52,7 +52,7 @@ unanswered, one or two more taps a case; (b) keep the values, and name them in t
 change them; (c) leave it. Recommended: (a), because a wrong ASA class reaches ACGME. If nothing is decided: (c).
 
 **GAS2-S5-14: the Log tab when many cases wait to be filed (S-446).** Where: Log, Cases. Ready to file shows up to ten
-cards before the shortcuts, so with 14 or more waiting a template needs two swipes first (iPhone 17 Pro). Choices: (a)
+cards before the shortcuts, so on the small iPhone one waiting case already puts them off the first screen, and from ten cases a template needs two or three swipes. Choices: (a)
 three cards, then "Show all"; (b) the shortcuts above the lists; (c) leave it. Recommended: (a). If nothing is decided:
 (c).
 

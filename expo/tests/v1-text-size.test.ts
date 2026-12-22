@@ -45,3 +45,19 @@ test("S-009: v1 computed values use tabular figures", () => {
     }
   }
 });
+
+// S-448 (22 Dec 2026): at the largest text size on the phone the weight's "kg" ran out of its card, the v1 crisis steps'
+// number was cut to an unreadable corner in a 30 pt box, and the dantrolene doses stood in three narrow columns.
+test("S-448: at a large text size v1 values go under their labels and a crisis step's number stays readable", () => {
+  const src = (f: string) => fs.readFileSync(path.join(__dirname, "..", "app", "appstore", f), "utf8").replace(/\s+/g, " ");
+  for (const f of ["calculators.tsx", "pediatric.tsx"]) assert.match(src(f), /inputRow: \{ flexDirection: 'row', flexWrap: 'wrap',/, f);
+  assert.match(src("calculators.tsx"), /large && styles\.resultLabelLarge/);
+  assert.match(src("calculators.tsx"), /resultLabelLarge: \{ minWidth: '40%' \}/);
+  const crisis = src("crisis/[protocolId].tsx");
+  // The number's cap and its box's growth are one constant, and the box has the same size ticked or not (S-318: a tick
+  // moves no step).
+  assert.match(crisis, /const box = STEP_NUMBER_BOX \* Math\.min\(Math\.max\(fontScale, 1\), STEP_NUMBER_MAX_SCALE\);/);
+  assert.match(crisis, /<Text maxFontSizeMultiplier=\{STEP_NUMBER_MAX_SCALE\} style=\{styles\.stepNumberText\}>/);
+  assert.match(crisis, /\{ width: box, height: box \}/);
+  assert.match(crisis, /styles\.dantroleneResults, large && styles\.dantroleneResultsLarge/);
+});
