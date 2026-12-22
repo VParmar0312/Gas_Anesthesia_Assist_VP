@@ -220,6 +220,8 @@ export function LogFlow({
       // S-177 fix (copy): while the entry shows a fault no question settles, the title says so, not "Ready to log".
       title={reopened ? "Change the entry" : logTitle(step, !!c.loggedAt, sent ? 0 : summary.faults.length)}
       dirty={false}
+      // S-250: every answer and the Emergency switch are saved as they change, so nothing is cancelled here.
+      closeLabel="Close"
       onCancel={() => onClose()}
       actions={
         // U3.3 fix (density): "Log and file now" sits beside the one filled primary in the pinned footer, half width

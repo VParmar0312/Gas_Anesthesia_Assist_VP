@@ -491,7 +491,8 @@ test("U3.3: Log and file now is a plain button; the case is saved once and the f
   assert.match(flow, /const stacked = fontScale >= ACCESSIBILITY_SCALE;/);
   assert.equal((flow.match(/title="Log and file now"/g) ?? []).length, 1, "offered once, in the footer");
   const button = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "Button.tsx"), "utf8");
-  assert.match(button, /backgroundColor: plain\s*\?\s*"transparent"/);
+  assert.match(button, /const ground = plain\s*\?\s*"transparent"/);
+  assert.match(button, /backgroundColor: inset \? "transparent" : ground,/);
   assert.match(button, /: plain\s*\?\s*"transparent"\s*: subtle/, "no border");
   assert.match(button, /color: plain\s*\?\s*t\.accent/, "the action colour (D-60)");
   assert.match(flow, /canFileNow\(c\.draft, filings\.data, reviews\)/);

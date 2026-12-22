@@ -208,7 +208,7 @@ async function audit(browser) {
     await sheet.getByRole("button", { name: "Skip for now: " + question, exact: true }).click();
   }
   await sheet.getByText("Log it · finish later", { exact: true }).waitFor();
-  await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
+  await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await sheet.waitFor({ state: "hidden" });
   assert.deepEqual(await data(planKey), plans);
   // Crash between writing the log and writing the workspace marker.

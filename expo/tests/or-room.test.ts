@@ -217,7 +217,9 @@ test("S-108 fix pass 3: no button of the case on the OR tab is a filled primary,
   assert.match(theme, /export const FilledButtons = React\.createContext\(true\);/);
   const button = fileText("components/ui/Button.tsx");
   assert.match(button, /const filled = useContext\(FilledButtons\);\s*if \(!filled && !plain && !danger\) subtle = true;/);
-  assert.ok(button.indexOf("subtle = true;") < button.indexOf("backgroundColor: plain"), "decided before the style");
+  // S-236: the ground is worked out once (`ground`) and drawn on the button, or on the iOS bar button's inner face.
+  const at = button.indexOf("const ground = plain");
+  assert.ok(at > 0 && button.indexOf("subtle = true;") < at, "decided before the style");
   // AsyncButton draws the kit Button, so it follows the same rule.
   assert.match(fileText("components/ui/Appear.tsx"), /<Button\s+title=\{busy \? busyTitle : title\}[\s\S]*?subtle=\{subtle\}/);
   // The OR tab draws its one CasePage inside the provider.

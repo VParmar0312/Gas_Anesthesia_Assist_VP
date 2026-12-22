@@ -1,9 +1,13 @@
 import React, { useContext } from "react";
-import { Platform, Pressable, Text, type TextProps } from "react-native";
-import { metrics, typeScale } from "../../constants/theme";
+import { Platform, Pressable, Text, type TextProps, View } from "react-native";
+import { metrics, radius, typeScale } from "../../constants/theme";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { FilledButtons, useGlove, useTheme } from "./theme";
 import { BAR_CAP_MARK } from "./Txt";
+
+/** S-236: how far inside its 44 pt target a bar button's face is drawn on iOS (the bar shows the middle 36 pt). */
+const BAR_FACE_INSET = 3;
+
 export function Button({
   title,
   onPress,
@@ -92,6 +96,20 @@ export function Button({
         ? t.tones.rose.line
         : t.line
       : "transparent";
+  const ground = plain
+    ? "transparent"
+    : subtle
+      ? selected
+        ? t.tones.teal.fill
+        : danger
+          ? t.tones.rose.fill
+          : t.surface
+      : danger
+        ? t.danger
+        : t.accent;
+  // S-236: the iOS bar draws only the middle 36 pt of its 44 pt items, which cut off this button's outline at the top
+  // and bottom. The button keeps its 44 pt target; its face is drawn inside it, whole, with the bar capsule's round ends.
+  const inset = bar && !plain && Platform.OS === "ios";
   // S-138 (7): capText caps the text as the bar does, laid over the bar's own cap below, and touches nothing else.
   const textCap: Pick<TextProps, "maxFontSizeMultiplier"> = capText
     ? { maxFontSizeMultiplier: BAR_TEXT_MAX_SCALE }
@@ -137,22 +155,28 @@ export function Button({
           opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
           // Y-15: a subtle danger button (the OR tab's crisis chips) keeps the crisis tone instead of looking like
           // every other chip.
-          backgroundColor: plain
-            ? "transparent"
-            : subtle
-            ? selected
-              ? t.tones.teal.fill
-              : danger
-                ? t.tones.rose.fill
-                : t.surface
-            : danger
-              ? t.danger
-              : t.accent,
-          borderColor: line,
+          backgroundColor: inset ? "transparent" : ground,
+          borderColor: inset ? "transparent" : line,
           borderWidth: selected ? 2 : 1,
         },
       ]}
     >
+      {inset && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: BAR_FACE_INSET,
+            bottom: BAR_FACE_INSET,
+            borderRadius: radius.pill,
+            borderWidth: 1,
+            borderColor: line,
+            backgroundColor: ground,
+          }}
+        />
+      )}
       <Text
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         {...textCap}

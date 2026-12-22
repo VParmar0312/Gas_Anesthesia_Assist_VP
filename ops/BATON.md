@@ -15,10 +15,10 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | Claude Opus 5.6 on the Mac: UltraCode session 4 END, then session 5 (D-117, sitting of 21 Dec 2026 18:31 to about 21:31 PST) |
 | Updated | 2026-12-22 UTC (session 4 END under way) |
 | Branch | claude/ultracode-s4 (from main 00c86e6) |
-| Last pushed commit | this commit, on claude/ultracode-s4; main still at df7d5988 until the closing gate is green |
+| Last pushed commit | this commit, on claude/ultracode-s4 (npm run check 2,383/2,383); main still at df7d5988 until the closing gate is green |
 | Last reviewed commit | 96f2cc4d: closing stranger review of the session 4 commits not yet read (wf_9f5c4909-978, 14 findings, all verified: S-225 to S-230) and a completeness critic (S-232 to S-234, item 416; S-092 back to in progress) |
 | Starting checks | 2,109 tests, exit 0; e2e 21/21; web and iOS export OK; journeys 19 OK; flow 29/29; a11y axe 0, small targets 0; surface budget 0 enforced failures (/log 15/55 report-only); contrast standard and increased 0 failures; safety net 28/28; overnight-audit OK; date-text-check 0 raw dates; weekly-review bar check OK; screenshots 132, 0 errors; quick-lines 66 kept whole, 427 clamped; perf Today 567 ms median; npm audit 9 moderate; END logs scratch/ultracode/s3/end3/summary.txt; native matrix scratch/ultracode/s3/native/end3 (SE and Pro; the Pro Max cannot pass the passcode sheet, S-166) |
-| Row in hand | S-207, S-216 to S-231 being built in worktrees scratch/ultracode/wt/s4-* and reviewed; S-235 done here; S-248 next |
+| Row in hand | S-207, S-217, S-218, S-221, S-223, S-231 being rebuilt or reviewed in worktrees scratch/ultracode/wt/s4-t1, s4-w1, s4-g4; S-234 (two native states left: Apfel answered, a value chip) |
 | Next step | Apply each passed patch from scratch/ultracode/s4/patch (git apply --3way --index), npm run check, commit; then gate-s4.sh, the affected END checks, the native matrix (order corrected), HANDOFF, RUNLOG, main; then session 5 on claude/ultracode-s5 |
 | Uncommitted intentions | Smoke flow drafts in scratch/ultracode/s5/draft (U5.3); each walked on the simulator so far: capture, log, crisis, filing on the mock |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md (end of session 4), with four larger changes to approve: GAS2-S4-6 to GAS2-S4-9 |

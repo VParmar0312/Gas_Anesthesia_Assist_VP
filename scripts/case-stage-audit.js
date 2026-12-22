@@ -79,7 +79,7 @@ async function audit(browser, scheme) {
   const sheet = page.getByRole("dialog");
   await sheet.waitFor();
   await inspect("log");
-  await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
+  await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await sheet.waitFor({ state: "hidden" });
   await tap("Prep");
   assert.equal(

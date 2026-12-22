@@ -33,7 +33,7 @@ test("U3.3 fix (native feel): the drawn sheet's Cancel and Expand are plain text
   assert.match(read("components", "ui", "index.tsx"), /<Button\s+title="Crisis"\s+subtle\s+danger/);
   // The plain kit button: no fill, no border, the action colour (D-60: teal is the action).
   const button = read("components", "ui", "Button.tsx");
-  assert.match(button, /backgroundColor: plain\s*\?\s*"transparent"/);
+  assert.match(button, /const ground = plain\s*\?\s*"transparent"/);
   assert.match(button, /: plain\s*\?\s*"transparent"\s*: subtle/);
   assert.match(button, /color: plain\s*\?\s*t\.accent/);
 });
