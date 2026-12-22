@@ -28,7 +28,7 @@ the choices and the default.
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
 | 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
 | 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 4 | **Eight larger changes to approve** (GAS2-S4-6 to GAS2-S4-9, GAS2-S5-1, S5-2, S5-4 and S5-5 below) | Yes or no to each | The plan for sessions 6, 7 and 9 |
+| 4 | **Two letters and four short questions** (GAS2-S5-7 to S5-10 below; the eight larger changes are approved, D-118) | Read and send the letters; one word per question | The order of sessions 6a to 7b; the ASRA and MHAUS answers can take weeks |
 | 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
 | 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
@@ -39,6 +39,31 @@ the choices and the default.
 | 12 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
 | 13 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
 | 14 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+
+## After the approval of 21 December 2026 (D-118)
+
+**GAS2-S5-7: two more sessions.** Where: the program. The eight approved changes bring session 6 to 30 units; a session
+holds 8. Sessions 6 and 7 are therefore each split in two (6a, 6b, 7a, 7b), so six sessions remain after session 5
+instead of four. Four older units moved to the overflow list: U6.1 library pages, U6.2 small batch, U6.5 milestones and
+U6.7 the message to an attending. Choices: (a) this plan; (b) keep four sessions and move the case store, or the
+starting totals and the spelling work, to 2.1. If nothing is decided: (a).
+
+**GAS2-S5-8: the dantrolene limit on the older malignant hyperthermia page (S-364).** Where: OR, Crisis, the older
+Malignant Hyperthermia page kept from v1.0.0. Step 4 says "up to 10 mg/kg" and its calculator shows a "Max Total". The
+newer page says 10 mg/kg is not a hard maximum. Choices: (a) make the older page say the same, with the MHAUS page as
+source and a Corrections row; (b) ask an attending first; (c) leave it. Recommended: (a). If nothing is decided: (c),
+because D-12 keeps v1.0.0 content.
+
+**GAS2-S5-9: a case on ACGME by your word, with no site or attending.** Where: Log, Progress. D-88 counts a case only when
+both are present. Choices: (a) count it, because you said ACGME already has it; (b) leave it out until both are added. If
+nothing is decided: (a), in session 6b.
+
+**GAS2-S5-10: when drug pages get one row per use (S-361).** Choices: (a) session 7b, so the last proof session covers it;
+(b) session 9, as approved. Recommended: (a). If nothing is decided: (b), with every drug page checked again.
+
+**The two permission letters (S-362).** They were handed to you in chat. Send the ASRA letter after S-363 and S-365 are
+fixed, and the MHAUS letter after GAS2-S5-8 is answered, because both offer screenshots. A "no" from either society would
+conflict with D-12 for those pages.
 
 ## UltraCode session 4 • 21 December 2026 UTC
 
@@ -78,21 +103,21 @@ on a 375x667 first screen; once the subtitle and eyebrow went, a third tool row 
 the bound to 11 (the program file records it). Choices: (a) keep 11; (b) back to 10, by taller rows or one fewer tool
 row above the fold. If nothing is decided: (a).
 
-**GAS2-S4-6: cases that are already on ACGME (larger change, proposed for session 6, size M).** Where: the case import
+**[Approved, D-118] GAS2-S4-6: cases that are already on ACGME (larger change, proposed for session 6, size M).** Where: the case import
 and the Log tab. An imported or older case becomes "ready to file" once it is complete, and nothing lets the resident
 say it is already on ACGME, so someone who starts using Gas mid-training could file duplicates. Proposal: the import asks
 "Are these already on ACGME?" (Yes, all / No / Some, nothing preselected); Yes means "On ACGME, by your word": counted in
 Progress, never offered for filing, never shown as filed (D-13 keeps that for read-back). It adds a filing state, so
 ADR-001 would get a line. Choices: (a) add it to session 6; (b) leave it for 2.1. If nothing is decided: (b).
 
-**GAS2-S4-7: starting totals (larger change, proposed for session 6, size M).** Where: Log, Progress. Progress counts only
+**[Approved, D-118] GAS2-S4-7: starting totals (larger change, proposed for session 6, size M).** Where: Log, Progress. Progress counts only
 cases in Gas, but pace counts from the residency start, so a CA-2 or CA-3 who installs Gas reads "behind" on nearly every
 row. Proposal: one optional sheet, "Totals ACGME shows today": one number per minimum and an as-of date; each row then
 shows "31 from ACGME on 21 Dec + 4 in Gas", and Gas cases dated on or before that date are not added twice. It changes
 what Progress means under D-88. Choices: (a) add it to session 6, before U6.3; (b) leave it for 2.1. If nothing is
 decided: (b), and session 6's deficit guidance will be right only for someone who logged in Gas from the start.
 
-**GAS2-S4-8: use ACGME's own spelling of a site or attending (larger change, proposed for session 7, size M).** Where: the
+**[Approved, D-118] GAS2-S4-8: use ACGME's own spelling of a site or attending (larger change, proposed for session 7, size M).** Where: the
 filing screen's match card. The form accepts only its own spelling, so a name typed another way stops Submit, and the
 next case stops the same way. Proposal: when the page's name differs, one tap ("Use ACGME's spelling") writes it into the
 Gas case and remembers the pair on the phone; nothing pairs without a tap, and the card still compares exact text.
@@ -100,13 +125,13 @@ The same stop happens for airway, line and monitor words (S-329, seen 21 Dec 202
 label, ticking the right box on the page does not open Submit. The approval would cover both.
 Choices: (a) add it to session 7, proved on the mock; (b) wait for the live form (D-31). If nothing is decided: (b).
 
-**GAS2-S4-9: permission for the society-derived tables (needs you, before session 9).** Where: the anticoagulation table
+**[Approved, D-118] GAS2-S4-9: permission for the society-derived tables (needs you, before session 9).** Where: the anticoagulation table
 (summarized from the ASRA guideline), and the MHAUS and LAST crisis summaries. Every line is cited and in our own words,
 but no session has asked the societies whether they want permission for use in an app. Choices: (a) write to ASRA and
 MHAUS now, since an answer can take weeks; (b) take legal advice first; (c) publish with citations as now. Nothing in the
 app changes meanwhile (D-12). If nothing is decided: (c), and the question is asked again at session 9.
 
-**GAS2-S5-1: keep a typed note when iOS closes Gas (larger change; needs your yes).** Where: Start a case. A note typed
+**[Approved, D-118] GAS2-S5-1: keep a typed note when iOS closes Gas (larger change; needs your yes).** Where: Start a case. A note typed
 there lives in memory only, because it has not yet passed the identifier check (D-07). iOS closes apps it has not shown
 for a while, so a resident who types half a note, answers a page and returns can find the field empty (seen in the kill
 test of 21 December 2026). Choices: (a) when Gas leaves the screen, run the on-device identifier check and keep only the
@@ -114,7 +139,7 @@ cleaned text, for the same day, deleted once the case is started or the draft is
 recommended for session 6: nothing unchecked is ever stored, but it is a new place where text rests on the phone, so it
 gets a threat-model row and an adversarial review first. If nothing is decided: (b).
 
-**GAS2-S5-2: one record per case (larger change; needs your yes).** Where: under every case screen. A prepared case and its
+**[Approved, D-118] GAS2-S5-2: one record per case (larger change; needs your yes).** Where: under every case screen. A prepared case and its
 log entry are kept in two separate stores, each saved as one block. Several faults found this week come from that split: a
 case that reads Planned after it was logged (S-252), a delete that leaves the log entry behind (S-263), cases missing from
 To finish (S-303), and every checklist tick rewriting all prepared cases (3.5 MB a tick with 300 of them, S-321). Each is
@@ -128,14 +153,14 @@ easier while the testers are few. If nothing is decided: (b).
 round per remaining session, its severity 3 and 4 findings fixed before the session closes; (b) only sessions 5 and 8, as
 planned. If nothing is decided: (a).
 
-**GAS2-S5-4: one line per use on drug pages (larger change, proposed for session 9, size M).** Where: the dose card of the
+**[Approved, D-118] GAS2-S5-4: one line per use on drug pages (larger change, proposed for session 9, size M).** Where: the dose card of the
 drug pages. Today a drug with several uses is one flowing sentence: sugammadex reads "Moderate block (TOF count ≥ 2): 2
 mg/kg IV; deep block (count 0–1, post-tetanic count ≥ 1): 4 mg/kg IV; immediate reversal: 16 mg/kg IV". Proposal: each use
 on its own row, use on the left and amount on the right, cut only at the semicolons already in the text, so no word or
 number changes. Choices: (a) add it to session 9; (b) only for drugs with three or more uses; (c) keep the sentence. If
 nothing is decided: (c), with every amount of a list in bold (S-332, done).
 
-**GAS2-S5-5: the first dose is easier to find on a crisis page (larger change, proposed for session 6, size S).** Where: the
+**[Approved, D-118] GAS2-S5-5: the first dose is easier to find on a crisis page (larger change, proposed for session 6, size S).** Where: the
 crisis protocol pages. Seen on the iPhone 17 Pro simulator, 21 December 2026: on malignant hyperthermia the first screen
 holds no dose, and in step 3 "2.5 mg/kg" is plain text, though a dose is bold everywhere else in Gas. Proposal, no word or
 number changed: (1) doses in the steps are drawn as on drug pages; (2) under the title, one tap ("Step 3: dantrolene") goes

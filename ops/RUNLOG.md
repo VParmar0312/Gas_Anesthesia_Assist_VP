@@ -17,6 +17,8 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - 369b62dc S-339. perf-check on a quiet Mac: Log faster, Plan slower (S-342). Not run: U5.5 cold start and time-to-log on
   the Release build, the native matrix.
 - Tests 2,397 -> 2,488. Gate scratch/ultracode/s5/gate/final; closing browser checks 31 of 31.
+- After the sitting the owner approved all eight larger changes (D-118). Planned by four readers and a critic: rows S-343 to
+  S-365, ops/design/APPROVED-CHANGES.md, sessions 6 and 7 split in two (GAS2-S5-7). No app code changed.
 
 ### UltraCode session 4 • 21 to 22 Dec 2026 UTC • Claude Opus on the Mac (two sittings)
 - First sitting (D-115, D-116): U4.1 to U4.8 (S-085 to S-092), the mock ACGME guards, side rows and the first stranger

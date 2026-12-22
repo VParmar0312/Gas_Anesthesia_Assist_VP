@@ -26,9 +26,11 @@ and 39 major findings are folded in. Nothing was built or run; numbers are the r
 | 2 | Foundation II, flagship screens, **pause** | Capture as a native sheet; motion; Today, case page and drug page rebuilt | **Build A**, a 10-minute phone look, go or notes, module answers |
 | 3 | Core flow I | Mock ACGME in the simulator; Capture; log sheet; filing; Log tab; onboarding | |
 | 4 | Core flow II and reference I | Plan; OR and in-room; search; crisis; calculators | |
-| 5 | Proof 1 | Largest text; smoke flows; kill and upgrade tests; performance; bug bash | **Build 1**, one phone sitting |
-| 6 | Reference II and progress | Library pages; deficit guidance; Progress; milestones; backup | |
-| 7 | Features, then freeze | Dose arithmetic behind a switch; attending card; reminder; recap | |
+| 5 | Proof 1 (first sitting done, rest open) | Largest text; smoke flows; kill and upgrade tests; performance; bug bash | **Build 1**, one phone sitting |
+| 6a | The case store (D-118) | Filing receipts in the backup; one record per case; kill and upgrade proof; a typed note kept | A build after round 1, if you want testers to have the full backup |
+| 6b | Counting (D-118) | The Progress count put right; cases already on ACGME; starting totals; deficit guidance; crisis pages | |
+| 7a | Progress and daily use | Progress screen; backup as a file; the small safety rows | |
+| 7b | Filing and features, then freeze | ACGME's own spelling; dose arithmetic behind a switch; attending card; reminder; recap | |
 | 8 | Proof 2, trust and release | Everything from 6 and 7 re-proven; release rows closed on evidence; final reviews | **Build 2**, second sitting, residents invited |
 | 9 | Launch prep | Store screenshots; listing; icon; finish-line map | Final test build, then the release steps (§8) |
 
@@ -566,6 +568,37 @@ what failed, and say so.
 
 Then the owner runs `python3 scripts/testflight.py build` (build 1) and does the sitting. Findings become rows.
 
+### Order of sessions 6a to 7b since D-118 (this table wins over the unit order below)
+The owner approved eight larger changes on 21 December 2026. With them session 6 held 30 units against a cap of 8, so
+sessions 6 and 7 are each split in two (GAS2-S5-7). Plans, corrections and close tests:
+`ops/design/APPROVED-CHANGES.md`. The rest of session 5 comes first: S-338 with S-341, s5-g, s5-h, s4-t1 (one after
+the other), S-342, S-363 and S-365, then U5.5, the second bug bash, the native matrix and the gate.
+
+| Session | Round | Units | Why here |
+|---|---|---|---|
+| 6a, the case store | 1 | S-344 (design note), S-238 (receipts in the backup), S-237 | The backup is safe before any data moves. Offer the owner a TestFlight build after this round |
+| | 2 | S-345 (scripts), S-346 (typed note; only once S-338 is done) | S-346 and S-348 both edit `app/_layout.tsx` |
+| | 3 | S-347 (the store and the move) | Alone |
+| | 4 | S-348 (one write per case) | Alone |
+| | 5 | S-349 (proof, lead) | `main` does not move and no build is made between S-347 and the end of S-349 |
+| 6b, counting | 1 | S-343 with S-240 and S-245 (one builder); S-350 (bold crisis doses) | The count is right before totals and guidance use it |
+| | 2 | S-351 (on ACGME, by your word); S-352 (tap to the first drug) | |
+| | 3 | S-353 (the import question); S-354 (counting rule) | One after the other if the scout finds a shared file |
+| | 4 | S-355 (the totals sheet) | |
+| | 5 | U6.3 | |
+| 7a, progress and daily use | 1 | U6.4; U6.6; S-243 | |
+| | 2 | S-356 (one set of details); S-241 with S-242 | Kill tests again after S-356 |
+| | 3 | S-239; S-244; S-246 | S-246 lands before the match card work |
+| 7b, filing and features, then freeze | 1 | S-357 (reading the page again); U7.1 | |
+| | 2 | S-358 (spelling pairs); U7.2 | |
+| | 3 | S-359 (notes still open); U7.4 | |
+| | 4 | S-360 (the one tap) | Alone, adversarial review, mock only |
+| | 5 | U7.3 | The freeze follows |
+
+If 6a runs short of time, S-346 and S-237 move out, never S-349. U6.1, U6.2, U6.5 and U6.7 go to Overflow. U7.5 to
+U7.8 stay conditional. S-247 is in session 8, whose U8.1 also covers the new store, the word state, the totals, the
+spellings and the kept note. S-361 is the first round of session 9.
+
 ### Session 6: reference II and progress (sitting fixes first)
 | Unit | Row | What changes | Close test |
 |---|---|---|---|
@@ -599,6 +632,9 @@ Then the owner runs `python3 scripts/testflight.py build` (build 1) and does the
 Then build 2 and a 20-minute second sitting; residents are invited to this build (L-12, Y-14).
 
 ### Session 9: launch prep
+First round, alone: S-361 with S-335 (one row per use on drug pages, D-118), all 68 drug pages checked again before U9.1.
+Before U9.2: what ASRA and MHAUS answered (S-362).
+
 | Unit | Row | What changes | Close test |
 |---|---|---|---|
 | U9.1 Store screenshots | L-17a | Six frames from the demo scene on the simulator at the sizes App Store Connect asks for (confirm there): note → checklist; log in two taps; what you are short on; file from Gas (only if the live filing is recorded); crisis in two taps; free and private | Synthetic data only; each caption backed by an evidence row |
@@ -617,7 +653,7 @@ with the extension from that branch, and ships only after its own phone sitting.
   never a drug prompt (D-05).
 
 ### Overflow (only when a session finishes early; each already has a row)
-Handoff card (K-20) · learned templates and multi-case edit · Y-05b batches from setup-cesarean, one setup per
+First: U6.2, U6.1, U6.7, U6.5 (moved here by D-118; 2.1 if no session ends early) · Handoff card (K-20) · learned templates and multi-case edit · Y-05b batches from setup-cesarean, one setup per
 commit with a `TESTFLIGHT-REVIEW` line each (the lead runs `line-audit.js`) · the V-D52f1 statements from DailyMed.
 
 ## 8. Release steps (the owner; not a session)
