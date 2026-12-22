@@ -766,3 +766,12 @@ tool row). 1132/1132 tests, 17/17 mock e2e, web export builds, nine review journ
 the fold 8 controls, 57 words, 0 primary buttons (budget 7, 40, 1). New row S-030 (tool row agreement below target);
 new owner question GAS2-S004-1 (default depth by training year). Not run: device or VoiceOver checks, axe and
 contrast after these three commits. Next: S-004 stage switch and remembered dismissals.
+
+## UltraCode session 4 (21 Dec 2026, Claude Opus on the Mac, branch claude/ultracode-s4; paused before END)
+
+- Units: U4.1 to U4.8 applied and gated (S-085 to S-092), plus fix-d51 rows, the ACGME mock guards, 15 side rows and 8
+  stranger-review fixes (S-216 in part). Gates r1a, r1b, r2a, r2b, r3a, r3b all green; main last at df7d5988.
+- Numbers at gate r3b: 2,361 tests (2,109 at the start), e2e green, journeys 19 OK, flow-audit 42/42, axe 0, 0 raw dates.
+- Ledger: 846 / 1188 (811 / 1152 at the start).
+- Paused by the owner (app restart, new model next). Left: S-207 (partial work in scratch/ultracode/wt/s4-t1, unreviewed),
+  the END checks and native matrix (scripts in scratch/ultracode/logs, not run), HANDOFF §3. Next: session 5 (D-116).

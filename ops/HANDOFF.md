@@ -19,6 +19,29 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode session 4 (Claude Opus on the Mac, 21 Dec 2026 13:23 UTC to about 22:00 UTC; D-115 "keep going through
+all of session 4", D-116 "then session 5"; paused by the owner before the END steps).** Branch `claude/ultracode-s4`,
+main fast-forwarded at each gate (last df7d5988; the branch is one ops commit ahead, D-116 and this note). Applied, each
+after a design critic and a fresh adversarial review (U4.4 and U4.6 took five to six passes), a round gate and a
+simulator check: fix-d51 S-189/S-185/S-190 and S-191, S-165/S-162 (mock ACGME origin guards), U4.3 search (S-087),
+U4.1 Plan (S-085), U4.2 OR (S-086, S-108), U4.5 Crisis (S-089), U4.4 Library (S-088, summaries whole: GAS2-S4-3), U4.7
+Tools (S-091), U4.6 Calculators (S-090, S-193, S-198), U4.8 shared values (S-092, D-108), side rows S-172, S-175,
+S-177, S-181, S-183, S-186, S-187, S-195, S-200, S-203, S-204, S-206, and the stranger-review fixes S-208 to S-215
+(S-216 in part). Tests 2,109 -> 2,361; flow-audit 29 -> 42 budgeted flows; journeys 19 OK. Owner items GAS2-S4-1 to
+GAS2-S4-5; phone items 409 to 415; rows S-189 to S-224. **Not done at the pause:** S-207 (partial, unreviewed), the
+session 4 END checks and native matrix (scripts written, not run), the §3 update below, the RUNLOG entry. Section 3's
+numbers are still the session 3 end's; the gate r3b numbers above are the current ones.
+
+**Lessons (session 4).** (1) The stranger review again found real defects every unit review missed (nine, three of them
+in the lead's own delete/restore side unit); run it before END, with one verifier per area. (2) A verifier can return no
+verdicts; check its findings yourself rather than drop them. (3) Units that converge slowly (U4.4 summary cutting, U4.6
+large-text tray) stop converging when each pass gets new design nits; decide the clinical-safety core (summaries whole;
+no number without its unit) and move the rest to rows. (4) A critic item the lead can fix in a few lines (a chevron, a
+search order, a copy line) is cheaper fixed in the main tree with a test than another hour-long builder pass. (5) Before
+changing any line a test pins, grep the tests for it: one lead fix broke log-flow.test.ts:641 and was redone around it.
+(6) A record claim can be wrong (the OR 'In room' accessory was built though the row said not): the completeness critic
+caught it.
+
 **UltraCode session 3, third sitting (Claude Opus on the Mac, 20 Dec 2026 22:07 UTC to 21 Dec 2026, on the owner's
 "keep going until session 3 is done", D-114).** Applied, each after a critic and a fresh adversarial review (most after
 two to five passes), a round gate and, where it shows on iOS, a simulator check: U3.2 Start a case day row and the
