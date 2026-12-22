@@ -213,7 +213,7 @@ function PediatricForm({
       </Panel>
       <Panel
         title="Sizes and doses"
-        subtitle={`For ${age || "?"} months and ${weight || "?"} kg, App Store v1.0.0 formulas`}
+        subtitle={`For ${age || "?"} months and ${weight || "?"} kg`}
         tone="slate"
         icon="baby"
       >
