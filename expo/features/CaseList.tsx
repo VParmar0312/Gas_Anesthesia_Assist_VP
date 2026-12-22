@@ -173,8 +173,11 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             {newest.slice(0, shown).map((c) => (
               // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are
               // buttons below.
+              // S-374: the swiped row is the card alone, with its corners; its buttons sit close under it and well clear of
+              // the next case's card, so Delete never seems to belong to that one.
+              <View key={c.caseId} style={{ gap: 4, marginTop: 20 }}>
               <SwipeRow
-                key={c.caseId}
+                radius={22}
                 // U3.7 (S-083): no Repeat on the welcome sample; a copy would carry its synthetic staff into a real case.
                 right={isSample(c) ? undefined : { label: "Repeat", onAction: () => repeat(c) }}
                 left={{
@@ -182,7 +185,6 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                   onAction: () => void remove(c).catch(failed),
                 }}
               >
-                <View style={{ gap: 4 }}>
                   {(() => {
                     const f = filingOf(c);
                     const card = loggedCard(c, f?.status, !!f?.preparation, !!f);
@@ -201,6 +203,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                       />
                     );
                   })()}
+              </SwipeRow>
                   {((c.tags ?? []).length > 0 ||
                     (c.complications ?? []).length > 0) && (
                     <Txt muted size={13}>
@@ -229,8 +232,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                       onPress={() => void remove(c).catch(failed)}
                     />
                   </View>
-                </View>
-              </SwipeRow>
+              </View>
             ))}
             {newest.length > shown && (
               <Button

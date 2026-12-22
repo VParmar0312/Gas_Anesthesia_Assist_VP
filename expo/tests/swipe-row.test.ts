@@ -72,4 +72,7 @@ test("Y-11c: a Log history row swipes to Repeat and Delete, and both are buttons
   );
   assert.match(src, /title=\{`Repeat \$\{c\.caseId\}`\}/);
   assert.match(src, /title=\{`Delete \$\{c\.caseId\}`\}/);
+  // S-374: a case's buttons sit closer to its own card (4) than to the next case's (20), outside the swiped card.
+  assert.match(src, /<View key=\{c\.caseId\} style=\{\{ gap: 4, marginTop: 20 \}\}>\s*<SwipeRow\s+radius=\{22\}/);
+  assert.ok(src.indexOf("</SwipeRow>") < src.indexOf("title={`Delete ${c.caseId}`}"));
 });
