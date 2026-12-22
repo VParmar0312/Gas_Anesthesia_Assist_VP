@@ -8,6 +8,7 @@ import { addDays } from "./serviceDay";
 import { AcgmeCase, caseProblems } from "./acgme/caseModel";
 import type { FilingState } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
+import { removedFromLog } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
 
 export interface UpcomingCase {
@@ -28,11 +29,13 @@ export interface ToFinish {
   confirmations?: string[];
 }
 
-/** Cases dated today or tomorrow that are not logged yet, today first. */
+/** Cases dated today or tomorrow that are not logged yet, today first; never one deleted from the log (S-227). */
 export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
   const days = [today, addDays(today, 1)];
   return cases
-    .filter((c) => days.includes(c.draft.date) && !c.loggedAt && !c.filedAt)
+    .filter(
+      (c) => days.includes(c.draft.date) && !c.loggedAt && !c.filedAt && !removedFromLog(c),
+    )
     .sort((a, b) => a.draft.date.localeCompare(b.draft.date))
     .map((c) => ({
       id: c.id,

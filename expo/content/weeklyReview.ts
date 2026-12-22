@@ -18,6 +18,7 @@ import {
 import { FilingState } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
+import { removedFromLog } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
 import { isSample, withoutSamples } from "./sample";
 import { localDate } from "./serviceDay";
@@ -179,7 +180,8 @@ export function weeklyReview(
           c.draft.date >= today &&
           c.draft.date <= horizon &&
           !c.loggedAt &&
-          !c.filedAt,
+          !c.filedAt &&
+          !removedFromLog(c),
       )
       .sort((a, b) => a.draft.date.localeCompare(b.draft.date))
       .map((c) => ({

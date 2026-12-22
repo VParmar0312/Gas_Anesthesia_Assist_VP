@@ -42,7 +42,8 @@ export function CaseRiskScores({ c }: { c: GasCase }) {
             onPress={() =>
               router.push({
                 pathname: "/tool/[id]",
-                params: { id: s.toolId, ...s.params },
+                // S-227: the tool's result goes to this case, not the current one.
+                params: { id: s.toolId, ...s.params, caseId: c.id },
               })
             }
           />
@@ -79,7 +80,7 @@ export function CaseCalculators({ c }: { c: GasCase }) {
                     })
                   : router.push({
                       pathname: "/tool/[id]",
-                      params: { id: l.toolId, ...l.params },
+                      params: { id: l.toolId, ...l.params, caseId: c.id },
                     })
               }
             />

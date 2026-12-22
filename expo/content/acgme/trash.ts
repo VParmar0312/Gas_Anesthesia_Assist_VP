@@ -8,8 +8,18 @@ import { isAcgmeCases } from "./quickLog";
 /**
  * S-175: `loggedAt` is when the case page's own case was logged, kept so Restore can mark that case logged again
  * (services/logTrash.ts). Absent for a case with no case page, or one deleted before S-175.
+ * S-227: `pageId` is the case page's own case, so the entry is still found after that case gets a new Gas label.
+ * `pageFields` is a fingerprint of each field of its draft, so Restore can carry the fields edited since onto the row of
+ * a case that kept its logged state (withPageEdits).
  */
-export type Trashed = { case: AcgmeCase; deletedAt: string; loggedAt?: string; pageMark?: string };
+export type Trashed = {
+  case: AcgmeCase;
+  deletedAt: string;
+  loggedAt?: string;
+  pageMark?: string;
+  pageId?: string;
+  pageFields?: Record<string, string>;
+};
 export const TRASH_DAYS = 30;
 /** S-175: the history lines services/logTrash.ts writes on the case page's case when its log row is deleted or restored. */
 export const DELETED_FROM_LOG = "deleted from the case log";
@@ -45,6 +55,32 @@ export function draftMark(draft: AcgmeCase): string {
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/** S-227: draftMark of each field on its own. */
+export const fieldMarks = (draft: AcgmeCase): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(draft)
+      .filter(([key, value]) => key !== "reconcile" && value !== undefined)
+      .map(([key, value]) => [key, draftMark({ [key]: value } as unknown as AcgmeCase)]),
+  );
+
+/**
+ * S-227: the deleted row with the fields the case page changed since the delete, and only those, so a value corrected
+ * on the log row alone stays. The same row when nothing changed or the entry has no field fingerprints.
+ */
+export function withPageEdits(t: Trashed, draft: AcgmeCase): AcgmeCase {
+  const then = t.pageFields;
+  if (!then) return t.case;
+  const now = fieldMarks(draft);
+  const edited = Object.keys({ ...then, ...now }).filter((key) => now[key] !== then[key]);
+  if (!edited.length) return t.case;
+  const row = { ...t.case } as Record<string, unknown>;
+  for (const key of edited) {
+    if (key in now) row[key] = (draft as unknown as Record<string, unknown>)[key];
+    else delete row[key];
+  }
+  return row as unknown as AcgmeCase;
 }
 
 /** Duplicate copies after an interrupted write are safe to finish only when identical. */
@@ -113,7 +149,12 @@ export function isTrash(value: unknown): value is Trashed[] {
         typeof t.deletedAt === "string" &&
         !Number.isNaN(Date.parse(t.deletedAt)) &&
         (t.loggedAt === undefined || typeof t.loggedAt === "string") &&
-        (t.pageMark === undefined || typeof t.pageMark === "string"),
+        (t.pageMark === undefined || typeof t.pageMark === "string") &&
+        (t.pageId === undefined || typeof t.pageId === "string") &&
+        (t.pageFields === undefined ||
+          (!!t.pageFields &&
+            typeof t.pageFields === "object" &&
+            Object.values(t.pageFields).every((v) => typeof v === "string"))),
     ) &&
     isAcgmeCases(value.map((t: Trashed) => t.case))
   );

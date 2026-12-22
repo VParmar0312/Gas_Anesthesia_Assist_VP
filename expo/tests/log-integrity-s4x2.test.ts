@@ -533,7 +533,7 @@ test("S-208 to S-210 (D-13, ADR-001): a filed or sent case's filing record and p
 test("S-208 fix: a log row corrected on the Log tab (Fix my year) restores with its page, which was never edited", async () => {
   const s = await stores([gas("case-1")]);
   const loggedAt = one(s.workspace, "case-1").loggedAt;
-  // Fix my year changes the log row only (features/LogNotices.tsx); the page keeps year 1.
+  // The log row alone is corrected (as Fix my year did before S-227); the page keeps year 1.
   await s.acgme.update((rows) => fixYears(rows, { start: "2025-07-01", years: 3 }));
   assert.equal(s.acgme.snapshot().data[0].yearInProgram, 2);
   await deleteLogged(s.acgme, s.trash, s.acgme.snapshot().data[0], later, s.workspace);

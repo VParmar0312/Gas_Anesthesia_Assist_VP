@@ -8,6 +8,8 @@ import {
   restoreFromTrash,
   daysLeft,
   draftMark,
+  fieldMarks,
+  withPageEdits,
   type Trashed,
 } from "../content/acgme/trash";
 
@@ -18,14 +20,11 @@ type Workspace = Store<GasCase[]>;
 type Sent = (caseId: string) => boolean;
 
 /**
- * S-175: the case page's own case for a log row: logged, not filed after read-back and not sent. A sent or filed case
- * keeps its logged state (D-13, ADR-001): clearing it would offer filing again for an entry already on ACGME.
+ * S-175: whether the delete clears this page case's logged state: logged, not filed after read-back and not sent. A
+ * sent or filed case keeps it (D-13, ADR-001): clearing it would offer filing again for an entry already on ACGME.
  */
-const pageCase = (cases: GasCase[], caseId: string, sent?: Sent) =>
-  cases.find(
-    (c) =>
-      c.draft.caseId === caseId && !!c.loggedAt && !c.filedAt && !sent?.(caseId),
-  );
+const clears = (c: GasCase, sent?: Sent) =>
+  !!c.loggedAt && !c.filedAt && !sent?.(c.draft.caseId);
 
 /**
  * S-175: the case page's case with its logged state set or cleared, its status derived again, and a history line.
@@ -69,7 +68,7 @@ export async function deleteLogged(
   sent?: Sent,
 ) {
   let removed: Trashed | undefined;
-  const fromLog = (mine?: GasCase) =>
+  const fromLog = (page?: GasCase) =>
     log.updateAfter(async (cases) => {
       const current = cases.find((c) => c.caseId === selected.caseId);
       if (!current) return cases;
@@ -78,9 +77,16 @@ export async function deleteLogged(
       await trash.update((rows) => {
         const moved = moveToTrash(cases, rows, selected.caseId, now);
         const entry = moved.trash[0];
-        // S-208: the page's draft as it is now, so Restore can tell an edit made after this delete.
-        removed = mine?.loggedAt
-          ? { ...entry, loggedAt: mine.loggedAt, pageMark: draftMark(mine.draft) }
+        // S-208, S-227: the page's draft as it is now, whatever its state, so Restore can tell an edit made after this
+        // delete.
+        removed = page
+          ? {
+              ...entry,
+              pageId: page.id,
+              pageMark: draftMark(page.draft),
+              pageFields: fieldMarks(page.draft),
+              ...(clears(page, sent) ? { loggedAt: page.loggedAt } : {}),
+            }
           : entry;
         return [removed, ...moved.trash.slice(1)];
       });
@@ -91,13 +97,17 @@ export async function deleteLogged(
     return removed;
   }
   await workspace.updateAfter(async (gas) => {
-    const mine = pageCase(gas, selected.caseId, sent);
-    await fromLog(mine);
-    if (!mine || !removed) return gas;
-    return gas.map((c) => (c === mine ? markLogged(c, undefined, now) : c));
+    const labelled = gas.filter((c) => c.draft.caseId === selected.caseId);
+    const page = labelled.find((c) => clears(c, sent)) ?? labelled[0];
+    await fromLog(page);
+    if (!page || !removed || !clears(page, sent)) return gas;
+    return gas.map((c) => (c === page ? markLogged(c, undefined, now) : c));
   });
   return removed;
 }
+
+/** Not logged and not filed: its page can log it. */
+const isOpen = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
 /** S-208: Restore's refusal when the case page's case was edited after its log row was deleted. */
 export const RESTORE_CHANGED =
@@ -109,8 +119,12 @@ export const RESTORE_CHANGED =
  * logged; a case logged again since the delete keeps that later time.
  * S-208: if the case page's case (not logged, not filed) was edited since the delete, its draft no longer matches the
  * fingerprint the delete kept (`pageMark`); Restore then refuses and changes nothing, so the log never holds values the
- * page no longer shows. The page itself decides: a log row changed on the Log tab (Fix my year) or a staff list that
- * changed since never refuses. An entry with no fingerprint (deleted before S-208) restores as before. */
+ * page no longer shows. The page itself decides: a log row changed on the Log tab or a staff list that
+ * changed since never refuses. An entry with no fingerprint (deleted before S-208) restores as before.
+ * S-227: a case that kept its logged state (sent, filed, or its filing record not known at the delete) is never refused:
+ * its page cannot log it again. The row comes back with the page's edits, so a filed case reads changed since filing
+ * (ADR-001) and never returns to Ready to file. The page's case is found by its own id, so a case given a new Gas label
+ * since the delete counts as edited, and its old label never comes back as a second row. */
 export async function restoreLogged(
   log: Log,
   trash: Trash,
@@ -118,7 +132,7 @@ export async function restoreLogged(
   now: Date,
   workspace?: Workspace,
 ) {
-  const toLog = (mine?: GasCase) =>
+  const toLog = (page?: GasCase) =>
     log.updateAfter(async (cases) => {
       await trash.load();
       const { data, error } = trash.snapshot();
@@ -126,21 +140,30 @@ export async function restoreLogged(
         throw Error(
           "This Trash entry is no longer available. Check the case log.",
         );
-      if (mine && selected.pageMark !== undefined && draftMark(mine.draft) !== selected.pageMark)
+      if (
+        page &&
+        isOpen(page) &&
+        selected.pageMark !== undefined &&
+        draftMark(page.draft) !== selected.pageMark
+      )
         throw Error(RESTORE_CHANGED);
-      return restoreFromTrash(cases, data, selected.case.caseId).cases;
+      const row = page && !isOpen(page) ? withPageEdits(selected, page.draft) : selected.case;
+      const entries = data.map((t) => (t === selected ? { ...t, case: row } : t));
+      return restoreFromTrash(cases, entries, row.caseId).cases;
     });
   if (!workspace) await toLog();
   else
     await workspace.updateAfter(async (gas) => {
-      const mine = gas.find(
-        (c) =>
-          c.draft.caseId === selected.case.caseId && !c.loggedAt && !c.filedAt,
+      const mine = gas.filter((c) =>
+        selected.pageId
+          ? c.id === selected.pageId
+          : c.draft.caseId === selected.case.caseId,
       );
-      await toLog(mine);
+      const page = mine.find(isOpen) ?? mine[0];
+      await toLog(page);
       const at = selected.loggedAt;
-      if (!mine || !at) return gas;
-      return gas.map((c) => (c === mine ? markLogged(c, at, now) : c));
+      if (!page || !isOpen(page) || !at) return gas;
+      return gas.map((c) => (c === page ? markLogged(c, at, now) : c));
     });
   await trash.update((rows) => rows.filter((item) => item !== selected));
 }

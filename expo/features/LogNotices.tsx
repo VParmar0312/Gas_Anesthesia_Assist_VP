@@ -4,14 +4,14 @@ import { dateTitle, datesInWords, dayTitleIn } from "../utils/dayTitle";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { SymbolGlyph } from "../components/ui/clinical";
-import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
+import { acgmeCaseStore, preferencesStore, useStore, workspaceStore } from "../services/data";
+import { fixLoggedYears } from "../services/workspaceLog";
 import { exportText } from "../services/export";
 import {
   acgmeCasesJson,
   credentialingHtml,
 } from "../content/acgme/exportCases";
 import {
-  fixYears,
   graduationPrompt,
   yearMismatches,
   expectedYear,
@@ -102,7 +102,7 @@ export default function LogNotices() {
             title="Fix my year"
             subtle
             onPress={() =>
-              void acgmeCaseStore.update((v) => fixYears(v, residency))
+              void fixLoggedYears(workspaceStore, acgmeCaseStore, residency, new Date())
             }
           />
         </Card>

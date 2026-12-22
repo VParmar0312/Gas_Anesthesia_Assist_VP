@@ -4,6 +4,9 @@ import type { GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
+import { fixYears } from "../content/acgme/graduation";
+import type { Residency } from "../content/acgme/pace";
+import { changeLogAnswer } from "../content/logQuestions";
 
 /**
  * Acquire the workspace queue first, then the log queue. Never write a render snapshot.
@@ -11,7 +14,8 @@ import { removedFromLog } from "../content/logFlow";
  * caseId in the log and finishes the marker without appending another copy.
  * S-210: with `trash` (the case page's own Log case), a case removed from the log and logged again here is logged as
  * new: its old Trash entry is dropped in the same write (queues taken workspace, log, trash, as deleteLogged takes
- * them), so a later delete or Restore of that label never meets a stale copy. Only a case not logged and not filed is
+ * them), so a later delete or Restore of that label never meets a stale copy. S-227: the entry is matched by the case's
+ * own id too, so one deleted under a label since replaced goes with it. Only a case not logged and not filed is
  * logged here (logCases), so no filing record is touched.
  */
 export async function saveToLog(
@@ -43,14 +47,15 @@ export async function saveToLog(
         throw Error(
           "Some details are missing. Review the case or choose Finish later.",
         );
-      const relogged = new Set(
-        cases
-          .filter((c) => take.includes(c.id) && removedFromLog(c))
-          .filter((c) => result!.cases.some((x) => x.id === c.id && !!x.loggedAt))
-          .map((c) => c.draft.caseId),
-      );
-      if (trash && relogged.size)
-        await trash.update((rows) => rows.filter((t) => !relogged.has(t.case.caseId)));
+      const relogged = cases
+        .filter((c) => take.includes(c.id) && removedFromLog(c))
+        .filter((c) => result!.cases.some((x) => x.id === c.id && !!x.loggedAt));
+      if (trash && relogged.length)
+        await trash.update((rows) =>
+          rows.filter(
+            (t) => !relogged.some((c) => t.pageId === c.id || t.case.caseId === c.draft.caseId),
+          ),
+        );
       return result.log;
     });
     return result!.cases;
@@ -82,5 +87,32 @@ export function editCaseFields(
       );
     }
     return cases.map((x) => (x === c ? next : x));
+  });
+}
+
+/**
+ * S-227: "Fix my year" on the log and on the case pages of the same cases, in one action, so a case deleted and logged
+ * again keeps the corrected year. A case not in the log is not touched.
+ */
+export function fixLoggedYears(
+  workspace: Store<GasCase[]>,
+  log: Store<AcgmeCase[]>,
+  residency: Residency,
+  now: Date,
+) {
+  return workspace.updateAfter(async (cases) => {
+    const years = new Map<string, string>();
+    await log.update((rows) => {
+      const fixed = fixYears(rows, residency);
+      for (const r of fixed)
+        if (r.date >= residency.start) years.set(r.caseId, String(r.yearInProgram));
+      return fixed;
+    });
+    return cases.map((c) => {
+      const year = years.get(c.draft.caseId);
+      return year && year !== String(c.draft.yearInProgram)
+        ? changeLogAnswer(c, "yearInProgram", [year], now)
+        : c;
+    });
   });
 }
