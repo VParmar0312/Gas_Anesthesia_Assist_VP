@@ -77,7 +77,9 @@ export function Toast({
         ...(t.dark ? { borderWidth: 1, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
       }}
     >
-      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", paddingVertical: 8 }}>
+      {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what
+          two actions left over, 82 pt on a 402 pt screen, while the web wrapped. */}
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", paddingVertical: 8 }}>
         <Text style={{ ...textRoles.body, color: t.text }}>{message}</Text>
       </View>
       <View style={{ flexDirection: "row", flexShrink: 0, marginLeft: "auto" }}>

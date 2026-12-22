@@ -64,6 +64,8 @@ test("Y-12: content that answers a tap fades in within the spec's 200 ms, never 
   // U3.5 (S-007): the save receipt is the kit's toast, which fades in over settleMs and at once with Reduce Motion.
   assert.match(read("quicklog"), /<Toast\s+message=\{`Saved /);
   const toast = read(join(root, "components", "ui", "Toast.tsx"));
+  // S-445: on the phone a basis of "auto" left the message 82 pt beside two actions; now it keeps 60% or they wrap.
+  assert.match(toast, /flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%"/);
   assert.match(toast, /const reduced = useReducedMotion\(\);/);
   assert.match(toast, /if \(reduced\) \{\s*opacity\.setValue\(1\);/);
   assert.match(toast, /duration: metrics\.motion\.settleMs/);
