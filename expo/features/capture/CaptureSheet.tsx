@@ -95,7 +95,8 @@ import {
 } from "./boardStaff";
 import { DICTATION_ENABLED } from "../../content/dictation";
 import { whenTitle } from "../../utils/dayTitle";
-import { captureWhen, otherDays, seedDay, startOption } from "../../content/captureWhen";
+import { captureWhen, otherDays, seedDay, startOption, switchDay } from "../../content/captureWhen";
+import { capturePage, staysOnCapture } from "../../content/sheetOpener";
 import { pasteButtonBox } from "../../utils/pasteButton";
 
 /**
@@ -161,13 +162,25 @@ const setupName = (s: string) =>
 const matchSetups = (label: string, ageBand?: string) =>
   checklistsForLabel(label, 2, ageBand).map((k) => k.setupId);
 
+/**
+ * S-231: on the native sheet the page is one per case it adds to. A link to another case's page (or from one to a new
+ * case) keeps the route, so without the key the typed text would move to the wrong case; the sheet holds the draft first
+ * (onLeave), and the page that opens takes back its own.
+ */
 export default function CaptureSheet() {
-  const { mode, into, sample } = useLocalSearchParams<{
+  const { into } = useLocalSearchParams<{ into?: string }>();
+  return <CapturePage key={nativeSheetOn(Platform.OS, NATIVE_SHEET) ? capturePage(into) : undefined} />;
+}
+
+function CapturePage() {
+  const { mode, into, ...opened } = useLocalSearchParams<{
     mode?: string;
     into?: string;
     /** S-010: "1" from Today's welcome card: the sample note is typed in, and its build stays on the phone. */
     sample?: string;
   }>();
+  // S-231: a link that switches the mode replaces the parameters; the flag the page opened with still holds (S-010).
+  const [sample] = useState(opened.sample);
   // D-82: dictation moves to 3.0-1; with the flag off a "dictation" link opens the paste path.
   const [dictation, setDictation] = useState(
     DICTATION_ENABLED && mode === "dictation",
@@ -226,6 +239,20 @@ export default function CaptureSheet() {
   const choice = captureWhen(today, date, pick, () => setOtherOpen(!otherOpen), otherOpen);
   const other = otherDays(today, date, pick, () => setOtherOpen(false));
   const [starters, setStarters] = useState(false);
+  // S-231: a link to this sheet while it is open switches its mode in place, during render as the seed above. The typed
+  // text stays; the read-as starts as the new mode does, the day too unless the resident chose it, and what was open
+  // for the old mode (the other days, Suggestions, a review waiting for "Looks right") closes.
+  const [shownMode, setShownMode] = useState(mode);
+  if (mode !== shownMode) {
+    setShownMode(mode);
+    const day = switchDay(shownMode, mode, today, date, !!text.trim());
+    if (day) pick(day);
+    if (mode === "board" || shownMode === "board")
+      setKind(mode === "board" && !into ? "board" : undefined);
+    setOtherOpen(false);
+    setConsent(false);
+    setPending(undefined);
+  }
   const [pasteError, setPasteError] = useState("");
   const glove = useGlove();
   const { width: windowWidth, fontScale } = useWindowDimensions();
@@ -513,6 +540,8 @@ export default function CaptureSheet() {
         saving: starting.current,
       }),
     );
+  // S-231: a link to this page (another mode of it) keeps the native sheet up, draft and all.
+  const staysFor = (href: string) => staysOnCapture(href, into);
   const isBoard = (shown?.kind ?? kind) === "board";
   const rowNames =
     isBoard && shown && pending ? rowStaffCandidates(text, staff, shown) : [];
@@ -589,6 +618,7 @@ export default function CaptureSheet() {
         guard={sheet && draftDirty}
         onBlocked={() => setConsent(false)}
         onLeave={holdDraft}
+        staysFor={staysFor}
       >
         <AiAsk feature={input} />
         {featureAllowed ? (
@@ -611,6 +641,7 @@ export default function CaptureSheet() {
         dirty={false}
         nativeSheet={sheet}
         onLeave={holdDraft}
+        staysFor={staysFor}
       >
         <Notice>{added}</Notice>
         <Button
@@ -634,6 +665,7 @@ export default function CaptureSheet() {
       onCancel={cancel}
       nativeSheet={sheet}
       onLeave={holdDraft}
+      staysFor={staysFor}
       // On the native sheet the save buttons sit in the pinned footer, above the keyboard.
       actions={sheet ? primary : undefined}
     >

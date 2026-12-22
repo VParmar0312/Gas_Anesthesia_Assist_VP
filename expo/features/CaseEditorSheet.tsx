@@ -111,6 +111,7 @@ export function CaseEditorSheet({
   guard = dirty,
   onBlocked,
   onLeave,
+  staysFor,
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
@@ -128,6 +129,8 @@ export function CaseEditorSheet({
   onBlocked?: () => void;
   /** U2.2 fix: runs before the native sheet steps aside for another page (Crisis, a link): the owner holds its draft. */
   onLeave?: () => void;
+  /** S-231: true for a link to this same page (another mode of it): the native sheet stays up and only switches. */
+  staysFor?: (href: string) => boolean;
 }>) {
   const theme = useTheme();
   const safe = useSafeAreaInsets();
@@ -199,12 +202,19 @@ export function CaseEditorSheet({
     letGo();
     router.dismissTo(href);
   };
+  // S-231: a link to the page that is already up closes nothing, so nothing is held and the guard stays on; the router
+  // only gives the page its new parameters. Every other link leaves.
+  const openLink = (href: Href) => {
+    if (!staysFor?.(String(href))) return leaveSheet(href);
+    setConfirm(false);
+    router.dismissTo(href);
+  };
   // S-158 / S-132: while the native sheet is up, a notification tap or a deep link (content/sheetOpener.ts) leaves
-  // the same way: the draft is held, the route let go, then dismissTo. The ref keeps the newest leaveSheet; the drawn
+  // the same way: the draft is held, the route let go, then dismissTo. The ref keeps the newest openLink; the drawn
   // sheet registers nothing, so there such an open stays a plain push.
-  const leaveRef = useRef(leaveSheet);
+  const leaveRef = useRef(openLink);
   useEffect(() => {
-    leaveRef.current = leaveSheet;
+    leaveRef.current = openLink;
   });
   useEffect(
     () =>

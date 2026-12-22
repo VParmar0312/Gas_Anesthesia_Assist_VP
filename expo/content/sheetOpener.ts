@@ -5,8 +5,9 @@
  * On iOS with NATIVE_SHEET, /capture is a presented form sheet, and a page pushed while it is up opens under it
  * (react-native-screens; features/CaseEditorSheet.tsx leaveSheet). While that sheet is up it registers its way out
  * here: hold the draft (content/captureHold.ts), let the route go, then router.dismissTo the page. A root-level opener
- * goes through openFromRoot, which uses that way out when it is registered and a plain push otherwise. On the web, on
- * Android and with the native sheet off nothing registers, so every open stays a plain push.
+ * goes through openFromRoot, which uses that way out when it is registered and a plain push otherwise. S-231: the way
+ * out stays registered until the sheet closes (its cleanup), because a link to /capture itself keeps the sheet up.
+ * On the web, on Android and with the native sheet off nothing registers, so every open stays a plain push.
  *
  * Kept import-free, like captureHold.ts: a slot in memory only.
  */
@@ -25,27 +26,32 @@ export function registerSheetLeave(fn: SheetLeave): () => void {
   };
 }
 
-/** Takes the registered way out from the slot (each one is used once: the sheet is leaving). */
-function takeLeave(): SheetLeave | null {
-  const fn = leave;
-  leave = null;
-  return fn;
-}
-
 /** Opens `href` from a root-level listener: past the native sheet when it is up (dismiss first), else a plain push. */
 export function openFromRoot(router: { push(href: string): void }, href: string): void {
-  const fn = takeLeave();
-  if (fn) fn(href);
-  else router.push(href);
+  if (!sheetTakesLink(href)) router.push(href);
 }
 
 /**
- * A deep link arriving while the native sheet is up: the sheet leaves to `href` itself and true is returned, so the
+ * A deep link arriving while the native sheet is up: the sheet opens `href` itself and true is returned, so the
  * caller (app/+native-intent.tsx) gives the router nothing to navigate. False when no sheet is up.
  */
 export function sheetTakesLink(href: string): boolean {
-  const fn = takeLeave();
-  if (!fn) return false;
-  fn(href);
+  if (!leave) return false;
+  leave(href);
   return true;
+}
+
+/** S-231: which capture page an `into` names: its case, or "" for a new case (a missing and an empty one are the same). */
+export const capturePage = (into: string | null | undefined): string => into ?? "";
+
+/**
+ * S-231: true when `href` is the capture page that is open (`into`: the case it adds to, if any), whatever its mode:
+ * the sheet stays up and only switches. Another case's page is not the same one: its link leaves, so the draft is held.
+ */
+export function staysOnCapture(href: string, into: string | undefined): boolean {
+  const [path, query] = href.split("?");
+  return (
+    path.replace(/\/$/, "") === "/capture" &&
+    capturePage(new URLSearchParams(query).get("into")) === capturePage(into)
+  );
 }

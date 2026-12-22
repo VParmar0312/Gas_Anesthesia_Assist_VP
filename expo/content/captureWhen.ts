@@ -39,6 +39,28 @@ export function seedDay(mode: string | undefined, today: string, kept?: string):
   return mode === "log" && !kept ? today : undefined;
 }
 
+/**
+ * S-231: the day to keep when a link switches the open sheet from one mode to another; undefined leaves the day alone.
+ * A day other than the old mode's start day was picked by the resident and stays. Otherwise log mode starts on Today,
+ * and back from it an untouched sheet is on Tomorrow again; a typed draft then keeps the day it shows.
+ *
+ * @example
+ * switchDay(undefined, "log", "2026-12-19", "2026-12-20", false); // "2026-12-19"
+ * switchDay(undefined, "log", "2026-12-19", "2026-12-18", false); // undefined
+ */
+export function switchDay(
+  from: string | undefined,
+  to: string | undefined,
+  today: string,
+  date: string,
+  typed: boolean,
+): string | undefined {
+  const start = startOption(to);
+  if (start === startOption(from) || optionFor(today, date) !== startOption(from)) return undefined;
+  if (start === "Today") return today;
+  return typed ? undefined : addDays(today, 1);
+}
+
 /** The 7 days before yesterday, newest first (yesterday has its own chip). */
 export function earlierDays(today: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(today, -(i + 2)));
