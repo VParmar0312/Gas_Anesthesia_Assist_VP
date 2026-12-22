@@ -13,13 +13,16 @@ export function Rail({
   done,
   total,
   role = "action",
+  full = false,
 }: {
   done: number;
   total: number;
   role?: Role;
+  /** S-325: a filed case is whole, with nothing left to count: the rail is full in its colour. */
+  full?: boolean;
 }) {
   const t = useTheme();
-  const f = fraction(done, total);
+  const f = full ? 1 : fraction(done, total);
   return (
     <View
       accessible={false}

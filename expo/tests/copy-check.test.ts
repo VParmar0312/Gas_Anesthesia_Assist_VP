@@ -53,7 +53,7 @@ test("AI-made fields, checklist items and tools carry the Suggested marker (D-51
   );
   assert.match(model, /if \(item\.suggested\) return "suggested";/);
   const todo = read("components/flow/TodoItem.tsx");
-  assert.match(todo, /const spoken = `\$\{text\}\. \$\{provenance\[from\]\.spoken\}\.`;/);
+  assert.match(todo, /const spoken = `\$\{text\.replace\([^`]*\)\}\. \$\{provenance\[from\]\.spoken\}\.`;/);
   assert.match(todo, /kind === "do" && !suggested \?/, "a suggested item has no checkbox");
   assert.match(ws, /`Suggested: \$\{fields/, "suggested fields notice");
   assert.match(ws, /· Suggested\$\{why/, "suggested tool button");

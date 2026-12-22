@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { source } from "./helpers/source";
+import { fileText, source } from "./helpers/source";
 import { draftFromTemplate, starterTemplates, asUnfinished } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { recentDays, reopenQuestion } from "../content/logQuestions";
@@ -93,6 +93,11 @@ test("U3.5: the three lists' cards say what the case owes or what is next; a cha
   assert.match(loggedCard(labor, "changed", false, true).next ?? "", /Review the existing entry on ACGME/);
   assert.notEqual(loggedCard(labor, "changed", false, true).stage, "ready");
   assert.equal(loggedCard(labor, "filed", false, true).stage, "filed");
+  // S-325: how a case stands is not written as its next step ("Next: filed on ACGME").
+  for (const status of ["filed", "changed"] as const) assert.equal(loggedCard(labor, status, false, true).standing, true);
+  assert.equal(loggedCard(labor, "filed", false, true).next, "Filed on ACGME");
+  assert.equal(loggedCard(labor, undefined, true, true).standing, undefined, "a step still reads Next:");
+  assert.match(fileText("components/flow/CaseCard.tsx"), /\) : standing && !compact \? \(\s*<Text [^>]*>\{next\}<\/Text>/);
   assert.equal(loggedCard(labor, undefined, true, true).next, "finish in preparation");
   assert.equal(loggedCard(labor, undefined, false, false).next, undefined, "a student's log has no filing line");
 });

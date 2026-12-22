@@ -27,6 +27,8 @@ export type CaseCardText = {
   stage: CaseStage;
   owed: string[];
   next?: string;
+  /** S-325: `next` says how the case stands ("Filed on ACGME"), not what to do, so the card writes it without "Next:". */
+  standing?: boolean;
 };
 
 /** The card's title: the private label when there is one, else the category, the technique or the pain entry. */
@@ -141,8 +143,8 @@ export function loggedCard(
   if (!acgme) return at("planned");
   if (status === "changed")
     // Neutral, not the filed (success) rail: the entry on ACGME no longer matches this case.
-    return at("planned", "changed since filing. Review the existing entry on ACGME.");
-  if (status === "filed") return at("filed", "filed on ACGME");
+    return { ...at("planned", "Changed since filing. Review the existing entry on ACGME."), standing: true };
+  if (status === "filed") return { ...at("filed", "Filed on ACGME"), standing: true };
   if (status === "submitted") return at("ready", "confirm on ACGME");
   if (inPreparation) return at("preparing", "finish in preparation");
   if ((c.reconcile ?? []).length) return toFinishCard(c, today);

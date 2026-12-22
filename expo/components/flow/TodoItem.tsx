@@ -55,7 +55,8 @@ export function TodoItem({
   const textRole = large
     ? { ...textRoles.body, fontSize: typeScale.body.size, lineHeight: typeScale.body.line }
     : textRoles.body;
-  const spoken = `${text}. ${provenance[from].spoken}.`;
+  // S-331: a line that already ends in a full stop gets no second one.
+  const spoken = `${text.replace(/\.\s*$/, "")}. ${provenance[from].spoken}.`;
   const body = (
     <View style={{ flex: 1, gap: 4, paddingVertical: 8 }}>
       {rich ? (

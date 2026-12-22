@@ -196,6 +196,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                         stage={card.stage}
                         owed={card.owed}
                         next={card.next}
+                        standing={card.standing}
                         onPress={() => openCase(c, f)}
                       />
                     );

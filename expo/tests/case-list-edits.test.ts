@@ -323,3 +323,15 @@ test("screen: the one-line choice, Move up / Move down and Add a line on the cas
     /const tapLine = \([^)]*change: \(x: GasCase\) => GasCase\) => \{\s*if \(mayTap\(it\.text, leaves\)\) void save\(change\);\s*\};/,
   );
 });
+
+test("S-371: a line skipped for no date shows its number, none of its text", () => {
+  const src = readFileSync(join(__dirname, "../features/CaseImport.tsx"), "utf8");
+  const card = /if \(r\.skip === "no date"\)[\s\S]*?<\/Card>/.exec(src)?.[0] ?? "";
+  assert.match(card, /line \$\{r\.line\}/);
+  assert.doesNotMatch(card, /\bc\.|draft|procedure/);
+});
+
+test("S-331: a checklist line that ends in a full stop is spoken with one", () => {
+  const src = readFileSync(join(__dirname, "../components/flow/TodoItem.tsx"), "utf8");
+  assert.match(src, /const spoken = `\$\{text\.replace\(\/\\\.\\s\*\$\/, ""\)\}\. /);
+});

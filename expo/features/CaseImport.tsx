@@ -30,11 +30,10 @@ import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
 import { cardTitle } from "./log/logListsModel";
 
-const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | undefined>, string> = {
+const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | undefined>, string> = {
   "in log": "Already in your log: ",
   "in trash": "In your Trash: ",
   duplicate: "Skipped (duplicate): ",
-  "no date": "Skipped (no date): ",
 };
 
 export default function CaseImport() {
@@ -136,6 +135,14 @@ export default function CaseImport() {
                     Its cells do not line up with the header, so none of it was kept. Check its commas and quotes, or
                     log the case yourself.
                   </Txt>
+                </Card>
+              );
+            // S-371: a line with no date may be a broken one, with a name where the case should be: say only where it is.
+            if (r.skip === "no date")
+              return (
+                <Card key={i}>
+                  <Txt bold>{`Skipped (no date): line ${r.line}`}</Txt>
+                  <Txt muted size={13}>Give it a date in the list, or log the case yourself.</Txt>
                 </Card>
               );
             return (

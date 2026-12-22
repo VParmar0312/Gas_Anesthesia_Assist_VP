@@ -23,6 +23,7 @@ export function CaseCard({
   stage,
   owed = [],
   next,
+  standing = false,
   size = "row",
   wrap = false,
   grouped = false,
@@ -36,6 +37,8 @@ export function CaseCard({
   stage: CaseStage;
   owed?: readonly string[];
   next?: string;
+  /** S-325: `next` is how the case stands, not a step: drawn as written, without "Next:". */
+  standing?: boolean;
   size?: "hero" | "row" | "compact";
   /**
    * U4.1 (S-085): the facts and next lines wrap instead of ending in an ellipsis, so at large text no fact is lost and
@@ -95,7 +98,7 @@ export function CaseCard({
       {/* s5-a (S-013): from AX1 the rail is not drawn, so the title has the card's full width: beside it, "Tonsillectomy"
           broke inside itself at AX5 on a Pro Max. The rail only repeats what the card says in words. */}
       {countUnder ? null : (
-        <Rail done={done} total={total} role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]} />
+        <Rail done={done} total={total} role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]} full={stage === "filed"} />
       )}
       <View style={{ flex: 1, gap: 4 }}>
         {/* U2.6b fix 3: the eyebrow ("Tomorrow") has its own full-width line above the title and count, so at the
@@ -146,6 +149,8 @@ export function CaseCard({
               {needs}
             </Text>
           </View>
+        ) : standing && !compact ? (
+          <Text style={{ ...textRoles.secondary, color: t.muted }}>{next}</Text>
         ) : next && !compact && wrap ? (
           // U4.1: on Plan the whole next line shows, as its facts do.
           <Text style={{ ...textRoles.secondary, color: t.muted }}>Next: {next}</Text>
