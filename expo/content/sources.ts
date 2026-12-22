@@ -4572,4 +4572,5 @@ sources["lit-jsa-mh2025"] = {
   checked: "2026-12-21",
   scope:
     "Sets no upper limit for dantrolene: repeat until ETCO2, temperature and rigidity improve; notes that Western guidelines go above 10 mg/kg while it remains effective, and that the Japanese label stops at 7 mg/kg (S-364)",
+  short: "JSA 2025",
 };

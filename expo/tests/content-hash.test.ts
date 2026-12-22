@@ -105,7 +105,9 @@ const EXPECTED: Record<string, string> = {
   // showed that page only, 664 before and after (was 57687159c5807be2). Etomidate renders outside this hash.
   // V-D52f1 (run 144): rx-meperidine-demerol gains the Demerol label section and its corrected pediatric line; a JSON
   // diff against the commit before showed that page only, 664 before and after (was dbd85a0608b28c6c).
-  catalog: "3858a84fadf62cbe",
+  // S-366 (21 Dec 2026, D-120): rx-dantrolene's dose line no longer says "max 10 mg/kg" and its note names the sources
+  // that set no limit; a JSON diff showed that page only, 664 before and after (was 3858a84fadf62cbe).
+  catalog: "9d9907ea982d5c1f",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

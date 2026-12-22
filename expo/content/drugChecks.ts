@@ -1776,7 +1776,7 @@ drugChecks.push(
   {
     name: "Dantrolene",
     checkedOn: ON,
-    sources: ["mm7-ch52", "label-dantrium-iv", "label-ryanodex"],
+    sources: ["mm7-ch52", "label-dantrium-iv", "label-ryanodex", "mh", "lit-rosenberg2015", "lit-jsa-mh2025"],
     textbook: [
       {
         title: "Dose",
@@ -1788,11 +1788,14 @@ drugChecks.push(
       },
       {
         title: "Gas follows: the labels set a floor of 1 mg/kg, and the ceiling is not a wall",
-        body: "Both US labels give dantrolene for a crisis as a rapid IV push of at least 1 mg/kg, continued until the signs subside or a cumulative 10 mg/kg is reached, and the same again if they return; children take the adult dose. The 2.5 mg/kg on this page and in M&M 7e ch 52 is above that floor and is the usual first dose, and the label's 2.5 mg/kg is its prophylactic dose, so the two do not conflict; the labels' 10 mg/kg is the cumulative maximum for one run, and they allow the whole regimen again if the signs return. After a crisis the label gives oral dantrolene 4–8 mg/kg/day in four doses for 1–3 days, while M&M gives 1 mg/kg IV every 6 hours for 24–48 hours. The two products mix differently: each 20 mg Dantrium or Revonto vial takes 60 mL of sterile water and holds 3 g of mannitol; a 250 mg Ryanodex vial takes 5 mL. Neither label lists a contraindication, and both forbid dextrose or saline as the diluent.",
+        body: "Both US labels give dantrolene for a crisis as a rapid IV push of at least 1 mg/kg, continued until the signs subside or a cumulative 10 mg/kg is reached, and the same again if they return; children take the adult dose. The 2.5 mg/kg on this page and in M&M 7e ch 52 is above that floor and is the usual first dose, and the label's 2.5 mg/kg is its prophylactic dose, so the two do not conflict; the labels' 10 mg/kg is the cumulative maximum for one run, and they allow the whole regimen again if the signs return. MHAUS says 10 mg/kg is not a hard maximum, and a 2015 review (Rosenberg) and the Japanese 2025 guideline give no upper limit, so this page follows them: keep giving dantrolene while the signs persist, and also reassess the diagnosis with expert help. After a crisis the label gives oral dantrolene 4–8 mg/kg/day in four doses for 1–3 days, while M&M gives 1 mg/kg IV every 6 hours for 24–48 hours. The two products mix differently: each 20 mg Dantrium or Revonto vial takes 60 mL of sterile water and holds 3 g of mannitol; a 250 mg Ryanodex vial takes 5 mL. Neither label lists a contraindication, and both forbid dextrose or saline as the diluent.",
       },
     ],
-    corrections: {},
-    doseSources: ["label-dantrium-iv", "label-ryanodex", "mm7-ch52"],
+    // S-366 (owner, D-120): the crisis pages' sentence in place of "max 10 mg/kg"; the rest of the line is v1's.
+    corrections: {
+      dose: "MH treatment: 2.5 mg/kg IV bolus; repeat q5–10min until signs resolve. A total of 10 mg/kg is not a hard limit: keep giving it while signs persist, and also reassess the diagnosis with expert help. Maintenance: 1 mg/kg q4–6h x24–48h",
+    },
+    doseSources: ["mh", "lit-rosenberg2015", "mm7-ch52", "lit-jsa-mh2025", "label-dantrium-iv", "label-ryanodex"],
     notVerified: [
       "Repeat every 5–10 min (M&M every 5 min; the labels say continuous push)",
       "Maintenance every 4–6 h (M&M every 6 h; the labels give oral dosing after a crisis)",

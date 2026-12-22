@@ -13,11 +13,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude Opus 5.6 on the Mac, session 5, second sitting (owner, 21 Dec 2026: continue with the rest of session 5) |
-| Updated | 2026-12-22 UTC, about 06:55 |
+| Updated | 2026-12-22 UTC, about 07:20 |
 | Branch | claude/ultracode-s5 (main fast-forwarded to it after the green gate) |
-| Last pushed commit | this commit: S-363, S-364, S-365 (two crisis pages and the Anticoag footer), 2,491/2,491 |
+| Last pushed commit | this commit: S-366, the dantrolene drug page (D-120), 2,492/2,492 |
 | Last reviewed commit | every session 5 unit had an adversarial review; d352c25f's last change (removeMoreNames runs after the old rules) was checked by the lead with the reviewer's 10,000-line comparison, not by a second reader: review it first |
-| Starting checks | 2,491 tests; e2e 21/21; web export OK; the rest in HANDOFF section 3 |
+| Starting checks | 2,492 tests; e2e 21/21; web export OK; the rest in HANDOFF section 3 |
 | Row in hand | Four units building in worktrees (workflow wf_29d215be-c5a): s5-k (S-338, S-341), s5-g2, s5-h2, s4-t2; patches go to scratch/ultracode/s5/patch. The older worktrees s5-g, s5-h, s4-t1 stay until these are applied |
 | Next step | S-338 first (a name typed after the age is not removed, D-07; held-out set before the rule, with the three forms named in S-346) together with S-341; then s5-g, s5-h, s4-t1, one after another; S-342; S-363 and S-365; then U5.5 on a quiet Mac, a second bug-bash round, the native matrix and the session 5 gate. Session 6a follows: order in the program section 7, plans in ops/design/APPROVED-CHANGES.md |
 | Uncommitted intentions | None in the main tree. The worktrees scratch/ultracode/wt/s5-g, s5-h and s4-t1 hold the unapplied work: do not delete them; copies as patches in scratch/ultracode/s5/patch/wip |

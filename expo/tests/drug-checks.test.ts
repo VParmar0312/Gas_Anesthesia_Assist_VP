@@ -8,6 +8,7 @@ import {
   drugCheckFor,
   drugChecks,
 } from "../content/drugChecks";
+import { crisisProtocols } from "../content/appstore/crisisProtocols.v1";
 import { sources } from "../content/sources";
 import { catalog } from "../content/catalog";
 
@@ -142,6 +143,7 @@ test("only the contradicted v1 values change; the v1 file stays verbatim as hist
     "Tranexamic Acid (TXA)",
     "Protamine",
     "Desmopressin (DDAVP)",
+    "Dantrolene",
     "Intralipid 20%",
     "Ketorolac",
     "Acetaminophen IV (Ofirmev)",
@@ -908,7 +910,7 @@ test("V-D52v and V-D52w (run 144, opioids): the labels' bands are case totals; o
   );
 });
 
-test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across three drugs; dantrolene stands", () => {
+test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across three drugs; dantrolene's limit changed later (S-366)", () => {
   const check = (name: string) => drugChecks.find((c) => c.name === name)!;
   const follows = (name: string) => check(name).textbook.find((t) => t.title.startsWith("Gas follows: ") && /label/.test(t.body))!;
 
@@ -932,7 +934,8 @@ test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across t
   assert.match(follows("Desmopressin (DDAVP)").body, /dexamethasone for nausea is routine/);
 
   const dan = check("Dantrolene");
-  assert.deepEqual(dan.corrections, {}, "the labels' 1 mg/kg floor does not contradict 2.5 mg/kg");
+  // The labels' 1 mg/kg floor does not contradict 2.5 mg/kg; S-366 changed only the limit in the dose line.
+  assert.deepEqual(Object.keys(dan.corrections), ["dose"]);
   assert.match(follows("Dantrolene").body, /at least 1 mg\/kg/);
   assert.match(follows("Dantrolene").body, /250 mg Ryanodex vial takes 5 mL/);
 
@@ -1133,4 +1136,25 @@ test("V-D52f1 (run 144): meperidine's pediatric line follows the Demerol label; 
   assert.ok(!mep.notVerified.some((n) => /SSRI/.test(n)), "the label names SSRIs");
   assert.ok(sources["label-demerol"] && mep.doseSources!.includes("label-demerol"));
   assert.equal(allDrugs.find((d) => d.name === "Meperidine (Demerol)")!.pediatricDose, "Not recommended", "v1 text kept");
+});
+
+test("S-366: the dantrolene drug page gives the crisis page's limit sentence, with its sources; the rest of the line is v1's", () => {
+  const v1 = allDrugs.find((d) => d.name === "Dantrolene")!.dose;
+  const now = checkedDrugs.find((d) => d.name === "Dantrolene")!.dose;
+  const mh = crisisProtocols.find((c) => c.id === "malignant-hyperthermia")!.steps.find((s) => s.id === "mh4")!.detail!;
+  const sentence = mh.match(/A total of 10 mg\/kg is not a hard limit: [^.]+\./)![0];
+  assert.equal(
+    now,
+    v1.replace("repeat q5–10min; max 10 mg/kg; Maintenance", `repeat q5–10min until signs resolve. ${sentence} Maintenance`),
+  );
+  assert.doesNotMatch(now, /max 10 mg\/kg/);
+  const check = drugChecks.find((c) => c.name === "Dantrolene")!;
+  for (const id of ["mh", "lit-rosenberg2015", "lit-jsa-mh2025"]) {
+    assert.ok(sources[id], `${id} registered`);
+    assert.ok(check.sources.includes(id) && check.doseSources!.includes(id), id);
+  }
+  // The labels' own limit is still stated, beside the sources that set none.
+  const note = check.textbook.find((x) => x.title.startsWith("Gas follows: "))!.body;
+  assert.match(note, /the labels' 10 mg\/kg is the cumulative maximum for one run/);
+  assert.match(note, /MHAUS says 10 mg\/kg is not a hard maximum/);
 });

@@ -61,10 +61,7 @@ nothing is decided: (a), in session 6b.
 **[Answered, D-119] GAS2-S5-10: when drug pages get one row per use (S-361).** Choices: (a) session 7b, so the last proof session covers it;
 (b) session 9, as approved. Recommended: (a). If nothing is decided: (b), with every drug page checked again.
 
-**GAS2-S5-11: the dantrolene limit on the drug page (S-366).** Where: Library, Dantrolene, and the v1 drug reference. The
-dose line still says "max 10 mg/kg", and both crisis pages now say that is not a hard limit. Choices: (a) the same words
-as the crisis page, with its sources; (b) leave it, since both FDA labels give 10 mg/kg. Recommended: (a). If nothing is
-decided: (b).
+**GAS2-S5-11: the dantrolene limit on the drug page (S-366).** Answered 21 Dec 2026: (a), correct it (D-120).
 
 **GAS2-S5-12: two lines on the malignant hyperthermia page for an attending (S-367).** Step 5 lists cold gastric and bladder
 lavage; Rosenberg 2015, cited on the same page, calls both contraindicated. Step 8 aims for urine output above 2 mL/kg/h,
