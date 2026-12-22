@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 5 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 164 | 261 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 164 | 262 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -519,6 +519,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-255 Three framework warnings in the development log name faults to come | todo |  | [D-59: 2.0 finish line] Found by the lead in the U5.4 kill tests on 21 Dec 2026 (iPhone 17 Pro simulator, development build, mock ACGME), severity 1: (1) components/ui/index.tsx reads navigation.getState() and isFocused() during render, which can be stale; (2) a header's visibility changes in a modal, which remounts the screen and loses its state; (3) tool/[id] and weekly-review have no presentation option above a modal. Find each cause and fix it or record why it is safe. Close test: the same walk on the simulator prints none of the three. |
 | S-256 Every restore or start-fresh keeps another recovery copy for ever | todo |  | [D-59: 2.0 finish line] Found by the lead in the U5.4 kill tests on 21 Dec 2026 (iPhone 17 Pro simulator, development build, mock ACGME), severity 1: services/store.ts recoverWith writes <key>:recovery:<time> each time and nothing removes the old ones (18 sets after repeated seeding on the simulator; a resident makes one per restore). Fix: keep the newest few per store. Close test: a store test; Erase still removes all of them. |
 | S-257 Tools list at the largest text splits 'assessment' ("assessme / nt") on the iPhone 17 Pro | todo |  | [D-59: 2.0 finish line] Seen by the lead in the session 4 END native matrix (22 Dec 2026 UTC, scratch/ultracode/s4/native/end/pro_*_largest_or-tools.png), severity 2: a row title at 390 pt breaks inside a word. Close test: the --ax5 word check of surface-budget.js (U5.1) covers /or/tools and finds none; the same shot retaken. |
+| S-258 A case from v1.0.0 keeps only its month, age, ASA and label: its day, anesthesia type, category and procedures are not shown anywhere in 2.0 | in progress |  | [D-59: 2.0 finish line] Found by the lead preparing the U5.4 upgrade rehearsal (22 Dec 2026 UTC), severity 4: every App Store user meets it once. content/cases.ts migrateCases writes techniques [] and drops date, anesthesiaType, acgmeCategory and procedures; content/acgme/migrate.ts then says 'the older log kept only the month', which is untrue of v1.0.0 (it saved the day). The old file itself is untouched under its own key. Close test: every field v1.0.0 saved is on the case after 'Bring in' (as its answer where the two lists agree, else as words to confirm), tested over v1's whole value lists, with no credit counted that the old record does not prove, no duplicate, and stores already migrated without the fields still valid. |
 
 ### Phase B. Baseline, design system and UI/UX
 
