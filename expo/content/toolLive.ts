@@ -604,3 +604,58 @@ export function trayValueCap(
   const cap = Math.floor(((room * FIT_ROOM_SHARE) / width) * 100) / 100;
   return cap < fontScale ? Math.max(1, cap) : undefined;
 }
+
+/**
+ * S-207 (hierarchy): at accessibility sizes, the most of the answer's drawn size any other text in the tray may take, so
+ * local-max's "By weight 450 mg" is plainly smaller than the 300 mg that binds. A tool with no known answer (body, qtc:
+ * neither in HERO_TOOLS nor ANSWER_ROW) lists equals, so there no row is ranked under another (1, as before).
+ */
+export const TRAY_ROW_SHARE = 0.75;
+export const trayRowShare = (toolId: string): number =>
+  HERO_TOOLS.includes(toolId) || toolId in ANSWER_ROW ? TRAY_ROW_SHARE : 1;
+
+/** S-207: the height (pt) of the "More below" line at the tray's foot; a row is read in the rest of the tray's cap. */
+export const TRAY_MORE_LINE = 28;
+
+/**
+ * S-207: a tray value at accessibility sizes, its ratios held on one line by no-break spaces ("1 : 2", never "1 :" and
+ * then "2"). Display only, apart from keepUnits, which leaves a ratio as it is.
+ */
+export const keepRatios = (value: string): string =>
+  value.replace(/(\d) : (?=\d)/g, `$1${NO_BREAK_SPACE}:${NO_BREAK_SPACE}`);
+
+/** The lines a text wraps to between its words (a no-break space holds), by the wide estimate, so rarely too few. */
+function wrappedLines(text: string, size: number, room: number): number {
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(" ")) {
+    const width = textWidthEstimate(word, size);
+    const next = used ? used + textWidthEstimate(" ", size) + width : width;
+    if (used && next > room) lines++;
+    used = used && next <= room ? next : width;
+  }
+  return lines;
+}
+
+/**
+ * S-207 (accessibility): the largest text scale, up to `own`, at which a tray row, its label over every line of its value,
+ * is no taller than the tray's `view` (pt), so the whole row (both ends of a range, the unit) can be scrolled into view
+ * at once. Never below 1; `own` until the room is measured. The label is counted at the label role's cap (x2).
+ */
+export function trayFitCap(row: ToolRow, hero: boolean, room: number, view: number, own: number): number {
+  if (room <= 0) return own;
+  const { caption, body, title1, title3 } = typeScale;
+  const forValue = view - wrappedLines(row.label, caption.size * 2, room) * caption.line * 2;
+  const height = (scale: number): number => {
+    if (!hero) return wrappedLines(keepUnits(keepRatios(row.value)), body.size * scale, room) * body.line * scale;
+    // The hero's number and unit take one line, 38 pt at 1x (the smaller unit on the same baseline adds 4 to title1's
+    // line); words after them sit beside it or wrap under it.
+    const rest = heroParts(row.value)[3].trim();
+    const line = heroPieces(row.value, scale).reduce((w, p) => w + textWidthEstimate(p.text, p.size), 0);
+    const beside = !rest || line + 8 + textWidthEstimate(rest, title3.size * scale) <= room;
+    return (38 + (beside ? 0 : wrappedLines(rest, title3.size * scale, room) * title1.line)) * scale;
+  };
+  let scale = own;
+  while (scale > 1 && height(scale) > forValue) scale -= 0.02;
+  return Math.max(1, Math.floor(scale * 100) / 100);
+}

@@ -35,8 +35,12 @@ import {
   FIT_MIN_SCALE,
   FIT_ROOM_SHARE,
   capUnder,
+  trayFitCap,
+  trayRowShare,
+  TRAY_MORE_LINE,
   fieldTitle,
   gasToolLines,
+  keepRatios,
   keepUnits,
   shownFieldUnit,
   trayTopSize,
@@ -764,7 +768,9 @@ test("U4.6 fix (typography): a short row's unit is weight 400 in the muted colou
   );
   assert.match(panel, /\{unit \? \(\s+<Text style=\{\{ \.\.\.rowLighter, color: t\.muted \}\}>\s+\{unit\.replace\(\/\^ \/, NO_BREAK_SPACE\)\}\s+<\/Text>\s+\) : null\}/);
   assert.match(panel, /const rowLighter: TextStyle = \{ fontWeight: "400" \};/);
-  assert.match(panel, /\{shortValue\(r\.value\)\}/);
+  // S-207: the value itself, with only a ratio's spaces made no-break in the tray at accessibility sizes.
+  assert.match(panel, /const shown = inTray && axTray \? keepRatios\(r\.value\) : r\.value;/);
+  assert.match(panel, /\{shortValue\(shown\)\}/);
   assert.doesNotMatch(panel, />\s+\{r\.value\}\s+<\/Text>\s+<\/View>\s+\);\s+const longRow/, "the short row no longer draws its value in one weight");
   // The pieces: the number at 600, the unit lighter; the string is calculateTool's, unchanged.
   for (const [value, parts] of [
@@ -1136,11 +1142,13 @@ test("U4.6 fix 7 (accessibility): at AX5 every short result row of local-max and
   assert.ok(splitResult(ebv, "ebv", 3.571).pinned.some((r) => r.label === "Coefficient used"));
   const panel = read("features", "ToolPanel.tsx");
   // Every pinned row and the whole source line are drawn in the tray, keyboard up or not.
-  assert.match(panel, /\{pinned\.map\(trayRow\)\}\s*\{pinsResult \? sourceLine : null\}\s*\{status\}\s*<\/ScrollView>/);
+  // S-207: the rows sit in one measured block; only the space kept for the "More below" line follows them in the scroll.
+  assert.match(panel, /\{pinned\.map\(trayRow\)\}\s*\{pinsResult \? sourceLine : null\}\s*\{status\}\s*<\/View>\s*\{\/\* S-207[^{}]*\*\/\}\s*\{moreLine \? <View style=\{\{ height: TRAY_MORE_LINE - 4 \}\} \/> : null\}\s*<\/ScrollView>/);
   // The visible edge: a fade over the tray's bottom while more is below; iOS also flashes its scroll bar.
   assert.match(panel, /const overflow = content > box \+ 1;/);
   assert.match(panel, /const moreBelow = overflow && scrolled \+ box < content - 1;/);
-  assert.match(panel, /\{moreBelow \? <TrayEdge color=\{t\.surface\} \/> : null\}/);
+  // S-207: at accessibility sizes a line at the tray's foot says it instead of the fade.
+  assert.match(panel, /\{moreBelow && !axTray \? <TrayEdge color=\{t\.surface\} \/> : null\}\s+\{moreBelow && moreLine \? <TrayMoreLine \/> : null\}/);
   assert.match(panel, /if \(overflow && Platform\.OS === "ios"\) tray\.current\?\.flashScrollIndicators\(\);/);
   assert.match(panel, /onScroll=\{\(e\) => setScrolled\(e\.nativeEvent\.contentOffset\.y\)\}/);
   assert.match(panel, /testID="tray-more"\s+pointerEvents="none"/);
@@ -1236,6 +1244,63 @@ test("U4.6 fix 8 (hierarchy): at AX5 no tray value, label or source line is draw
   assert.match(panel, /axTray && answer \? trayTopSize\(answer\.value, !!hero, room, fontScale\) : undefined;/);
   assert.match(panel, /const labelCap = under\(labelStyle\.fontSize \?\? 12, LABEL_CAP\);/);
   assert.match(panel, /valueCapProps\(under\(typeScale\.footnote\.size, SOURCE_CAP\) \?\? SOURCE_CAP\)/);
+});
+
+// S-207. Fails on the code before it: trayFitCap, trayRowShare and the line under the tray did not exist, and local-max's
+// "By weight 450 mg" was drawn at the binding 300 mg's size.
+test("S-207: at AX5 every tray row fits the tray whole, and in a tool with an answer the rest is at most 0.75 of it", () => {
+  const AX5 = 3.571;
+  const cases: [string, Record<string, string>][] = [
+    ["local-max", { product: "Lidocaine, plain", weight: "100", percent: "1" }],
+    ["ebv", { line: "Adult woman · 65 mL/kg", weight: "62" }],
+    ["drip", { drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose", weight: "80", amount: "6" }],
+    ["corrected-calcium", { ca: "8", albumin: "2.1", ref: "4" }],
+    ["opioid-convert", { from: "Hydromorphone IV", to: "Oxycodone oral", dose: "50", reduction: "50" }],
+  ];
+  for (const [id, values] of cases)
+    for (const room of [SE_ROOM, PROMAX_ROOM])
+      for (const cap of [trayMaxHeight(667), trayMaxHeight(667, 260)]) {
+        const { hero, lead, pinned } = splitResult(liveResults(tool(id), values)!, id, AX5, room, AX5);
+        const answer = (hero ?? lead)!;
+        const base = hero ? 28 : 17;
+        const view = cap - TRAY_MORE_LINE;
+        const drawn = base * trayFitCap(answer, !!hero, room, view, trayTopSize(answer.value, !!hero, room, AX5) / base);
+        // A line of its label at the label role's x2 cap and a line of the value fit the view together.
+        assert.ok((drawn / base) * (hero ? 34 : 25) + 34 <= view, `${id} ${room} ${cap}: the answer ${drawn} pt`);
+        // The rows under it, at 0.75 of it, are never pushed below their own default size.
+        assert.equal(trayRowShare(id), 0.75, id);
+        assert.ok(0.75 * drawn >= 17, `${id} ${room} ${cap}: 0.75 of ${drawn} pt`);
+        for (const r of pinned.filter((p) => p !== lead))
+          assert.ok(17 * trayFitCap(r, false, room, view, capUnder(0.75 * drawn, 17, AX5)) <= 0.75 * drawn + 0.01, r.label);
+      }
+  // EBV's "Adult woman · 65 mL/kg" took 302 pt at x3.571 in an SE's 163 pt; both its lines now fit under its label.
+  const coefficient = { label: "Coefficient used", value: "Adult woman · 65 mL/kg" };
+  const fitted = trayFitCap(coefficient, false, SE_ROOM, 135, AX5);
+  assert.ok(fitted > 1 && 34 + 2 * 25 * fitted <= 135, `x${fitted}`);
+  assert.equal(trayFitCap(coefficient, false, SE_ROOM, 40, AX5), 1, "never below the default size");
+  assert.equal(trayFitCap(coefficient, false, 0, 135, AX5), AX5, "no cap before the room is measured");
+  // A ratio is one word to the estimate and on the screen: "1 : 2)" moves to the next line whole.
+  assert.equal(keepUnits(keepRatios("1 : 1 (at or above 1 : 2)")), "1\u00a0:\u00a01 (at or above 1\u00a0:\u00a02)");
+  assert.equal(keepRatios("1 : 1.5"), "1\u00a0:\u00a01.5");
+  for (const v of ["4 mg in 250 mL = 16 mcg/mL", "Lists: 2 units"]) assert.equal(keepRatios(v), v);
+  // The size estimate wraps the same words: at this width a ratio counted as three words would take one line more (x3.31).
+  assert.equal(trayFitCap({ label: "Plasma : RBC", value: "1 : 2.5 (below 1 : 2)" }, false, 190, 316, AX5), 3.57);
+  // A tool whose rows are equals ranks none of them under another.
+  for (const id of ["body", "qtc", "teg-liver", "hemodynamics"]) assert.equal(trayRowShare(id), 1, id);
+  const panel = read("features", "ToolPanel.tsx");
+  assert.match(panel, /capUnder\(trayRowShare\(toolId\) \* answerCap \* answerBase, base, own\)/);
+  // The line, only at accessibility sizes, is an opaque strip over the scroll's foot that takes no touch, so a drag that
+  // starts on it scrolls the tray; as much space is kept under the last row, so every row scrolls clear of it. The rows
+  // are measured without that space, so it never turns itself on or off.
+  assert.match(panel, /const moreLine = axTray && rowsHeight > trayCap;/);
+  assert.match(panel, /onLayout=\{\(e\) => setRowsHeight\(e\.nativeEvent\.layout\.height\)\}\s+>\s+\{top\}[\s\S]{0,300}\{status\}\s+<\/View>/);
+  const start = panel.indexOf("function TrayMoreLine");
+  const line = panel.slice(start, panel.indexOf("\n}\n", start));
+  assert.match(line, /<View\s+pointerEvents="none"/);
+  assert.match(line, /position: "absolute",\s+left: 0,\s+right: 0,\s+bottom: 0,\s+height: TRAY_MORE_LINE,/);
+  assert.match(line, /backgroundColor: t\.surface,/);
+  // It scrolls freely: no resting places.
+  assert.doesNotMatch(panel, /snapTo|pagingEnabled/);
 });
 
 test("U4.6 fix 8 (never a number without its unit): a short value keeps each number with its unit word", () => {

@@ -35,13 +35,16 @@ import {
   optionLabelCap,
   heroShape,
   isLive,
+  keepRatios,
   keepUnits,
   liveOutcome,
   NO_BREAK_SPACE,
   messageWithUnit,
   shownFieldUnit,
   splitResult,
+  trayFitCap,
   trayMaxHeight,
+  trayRowShare,
   trayTopSize,
   trayValueCap,
   wordFitCap,
@@ -49,6 +52,7 @@ import {
   toolNoteLine,
   toolSourceLine,
   LONG_RESULT,
+  TRAY_MORE_LINE,
   type FitPiece,
   type ToolRow,
 } from "../content/toolLive";
@@ -368,9 +372,10 @@ function oneLineFit(
  * without its label or its unit: a hero whose number and unit do not fit one line is the labelled body-size lead
  * (splitResult, heroFits). The tray is capped at 40% of the window's height less the keyboard (trayMaxHeight), so the
  * field being typed in stays in view; past the cap the tray scrolls within itself with a fade over its bottom edge
- * while more is below (TrayEdge), and at accessibility sizes it goes back to its top whenever what it holds changes,
- * so it never opens mid-label. Every other row is shown in full under the inputs, never behind a fold (rule 14). In
- * the case sheet everything sits in one card.
+ * while more is below (TrayEdge). At accessibility sizes a "More below" line at the tray's foot says so instead (S-207),
+ * and the tray goes back to its top whenever what it holds changes, so it never opens mid-label.
+ * Every other row is shown in full under the inputs, never behind a fold (rule 14). In the case sheet everything sits in
+ * one card.
  */
 function ToolResults({
   rows,
@@ -401,6 +406,8 @@ function ToolResults({
   // U4.6 fix 7: the tray's drawn height, its content's height and how far it is scrolled, for its visible edge.
   const [box, setBox] = useState(0);
   const [content, setContent] = useState(0);
+  // S-207: the height of the tray's rows, without the space kept under them for the "More below" line.
+  const [rowsHeight, setRowsHeight] = useState(0);
   const [scrolled, setScrolled] = useState(0);
   const measure = (e: {
     nativeEvent: { layout: { width: number; height: number } };
@@ -430,11 +437,23 @@ function ToolResults({
   // U4.6 fix 8 (hierarchy): in the tray at accessibility sizes the answer (the hero, else the lead row) is the largest
   // text there. Its drawn size (trayTopSize, by the wide estimate, so it errs small) caps every other value, every label
   // and the source line (capUnder), so no row under it outranks it.
+  // S-207: the answer is drawn at that size (answerCap), less when its row would be taller than the tray (trayFitCap),
+  // and every other text at most 0.75 of it (trayRowShare).
   const answer = hero ?? lead;
   const topSize =
     axTray && answer ? trayTopSize(answer.value, !!hero, room, fontScale) : undefined;
+  const trayCap = trayMaxHeight(height, keyboard);
+  const trayView = trayCap - TRAY_MORE_LINE;
+  const answerBase = hero ? typeScale.title1.size : typeScale.body.size;
+  const answerCap =
+    answer && topSize !== undefined
+      ? trayFitCap(answer, !!hero, room, trayView, topSize / answerBase)
+      : undefined;
+  const heroCap = hero && answerCap ? valueCapProps(answerCap) : {};
   const under = (base: number, own: number) =>
-    topSize === undefined ? undefined : capUnder(topSize, base, own);
+    answerCap === undefined
+      ? undefined
+      : capUnder(trayRowShare(toolId) * answerCap * answerBase, base, own);
   const labelStyle = useRoleStyle("label");
   const labelCap = under(labelStyle.fontSize ?? 12, LABEL_CAP);
   // A label in the tray at accessibility sizes: the label role (its cap, x2), or under the answer's size when smaller.
@@ -461,6 +480,9 @@ function ToolResults({
   // view.
   const overflow = content > box + 1;
   const moreBelow = overflow && scrolled + box < content - 1;
+  // S-207: while the rows are over the cap, that much space is kept under the last one, scrolled to the end or not, so
+  // every row scrolls clear of the "More below" line and scrolling never resizes the tray.
+  const moreLine = axTray && rowsHeight > trayCap;
   useEffect(() => {
     if (overflow && Platform.OS === "ios") tray.current?.flashScrollIndicators();
   }, [overflow, held]);
@@ -508,7 +530,7 @@ function ToolResults({
       >
         {/* Words set off by a space are their own piece (a line may break there); glued ones stay with the number. */}
         {before.trim() && /\s$/.test(before) ? (
-          <Text {...hidden} style={lighter}>
+          <Text {...hidden} {...heroCap} style={lighter}>
             {before.trim()}
           </Text>
         ) : null}
@@ -516,6 +538,7 @@ function ToolResults({
         <Text
           selectable
           accessibilityLabel={`${hero.label}: ${hero.value}`}
+          {...heroCap}
           {...heroFit.props}
           accessibilityLiveRegion="polite"
           style={{
@@ -534,7 +557,7 @@ function ToolResults({
           {unit ? <Text style={lighter}>{unit}</Text> : null}
         </Text>
         {after.trim() ? (
-          <Text {...hidden} style={lighter}>
+          <Text {...hidden} {...heroCap} style={lighter}>
             {after.trim()}
           </Text>
         ) : null}
@@ -569,15 +592,24 @@ function ToolResults({
     // edge while the number shows. The cap is maxFontSizeMultiplier on iOS and data-fscap on the web's emulation.
     const valueCap = inTray && axTray ? trayValueCap(r.value, room, fontScale) : undefined;
     // U4.6 fix 8 (hierarchy): every other tray value at or under the answer's drawn size.
-    const cap =
+    const sized =
       inTray && axTray && r !== lead
         ? under(typeScale.body.size, valueCap ?? fontScale)
         : valueCap;
-    const drawn = cap ?? fontScale;
+    // S-207: and never so large that the row, its label and every line of its value, is taller than the tray.
+    const cap = !(inTray && axTray)
+      ? undefined
+      : r === lead
+        ? answerCap
+        : trayFitCap(r, false, room, trayView, sized ?? fontScale);
+    // There a value is on one line only when it fits at that size; otherwise it wraps, never shrunk under the other rows.
+    const drawn = cap ? cap / FIT_MIN_SCALE : fontScale;
     const fit = oneLineFit(
       [{ text: r.value, size: typeScale.body.size * drawn }],
       room,
     );
+    // S-207: there a ratio is never split across lines (trayFitCap counts its lines the same way).
+    const shown = inTray && axTray ? keepRatios(r.value) : r.value;
     return (
       <View
         key={rows.indexOf(r)}
@@ -620,7 +652,7 @@ function ToolResults({
             ...(inTray ? { flexShrink: 1, ...fit.style } : {}),
           }}
         >
-          {shortValue(r.value)}
+          {shortValue(shown)}
         </Text>
       </View>
     );
@@ -712,13 +744,21 @@ function ToolResults({
             onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y)}
             scrollEventThrottle={32}
           >
-            {top}
-            {/* Every pinned row with its label, keyboard up or not (U4.6 fix 7): the tray scrolls past its cap. */}
-            {pinned.map(trayRow)}
-            {pinsResult ? sourceLine : null}
-            {status}
+            <View
+              style={{ gap: 4 }}
+              onLayout={(e) => setRowsHeight(e.nativeEvent.layout.height)}
+            >
+              {top}
+              {/* Every pinned row with its label, keyboard up or not (U4.6 fix 7): the tray scrolls past its cap. */}
+              {pinned.map(trayRow)}
+              {pinsResult ? sourceLine : null}
+              {status}
+            </View>
+            {/* S-207: with the 4 pt gap above it, the height of the "More below" line. */}
+            {moreLine ? <View style={{ height: TRAY_MORE_LINE - 4 }} /> : null}
           </ScrollView>
-          {moreBelow ? <TrayEdge color={t.surface} /> : null}
+          {moreBelow && !axTray ? <TrayEdge color={t.surface} /> : null}
+          {moreBelow && moreLine ? <TrayMoreLine /> : null}
         </View>
       </ScreenFooter>
       {rest.length || notes || (!pinsResult && sourceLine) ? (
@@ -748,6 +788,48 @@ function TrayEdge({ color }: { color: string }) {
       {[0.15, 0.35, 0.6, 0.85].map((o) => (
         <View key={o} style={{ flex: 1, backgroundColor: color, opacity: o }} />
       ))}
+    </View>
+  );
+}
+
+/**
+ * S-207: the one line at the tray's foot at accessibility sizes while more of it is below: an opaque strip with its own
+ * edge, so the rows end above it. It lies over the scroll and takes no touch, so a drag that starts on it scrolls the
+ * tray; the space kept under the last row lets every row scroll clear of it. VoiceOver reads the rows themselves.
+ */
+function TrayMoreLine() {
+  const t = useTheme();
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: TRAY_MORE_LINE,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: t.surface,
+        borderTopWidth: 1,
+        borderColor: t.line,
+      }}
+    >
+      <Text
+        testID="tray-more-line"
+        {...valueCapProps(1.5)}
+        style={{
+          color: t.muted,
+          fontSize: typeScale.caption.size,
+          lineHeight: typeScale.caption.line,
+          fontWeight: "600",
+        }}
+      >
+        More below
+      </Text>
     </View>
   );
 }
