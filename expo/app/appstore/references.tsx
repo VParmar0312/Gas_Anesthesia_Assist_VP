@@ -475,7 +475,7 @@ export default function ReferencesScreen() {
               </View>
             ))}
             <View style={styles.asraNote}>
-              <Text style={styles.asraNoteTitle}>ASRA 2018 Guidelines</Text>
+              <Text style={styles.asraNoteTitle}>ASRA Guidelines, Fifth Edition</Text>
               <Text style={styles.asraNoteText}>Hold times are minimum intervals before neuraxial anesthesia. Clinical judgment required based on procedure, coagulation status, and individual risk factors. When in doubt, obtain specialist consultation.</Text>
             </View>
           </>

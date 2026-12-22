@@ -17,7 +17,8 @@ const flat = page.replace(/\s+/g, " ");
 
 test("S-089: the crisis protocol content is unchanged (hash of content/crises.ts)", () => {
   const hash = createHash("sha256").update(JSON.stringify(crises)).digest("hex").slice(0, 16);
-  assert.equal(hash, "d0c716e09a89e3e5");
+  // S-363 (21 Dec 2026): two LAST limits as the ASRA 2020 checklist prints them (was d0c716e09a89e3e5).
+  assert.equal(hash, "a5a4fdc9926f0942");
 });
 
 test("S-089: the protocol page keeps its crisis badge, scope notice, step tick and timer caveat", () => {

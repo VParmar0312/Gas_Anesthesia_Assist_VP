@@ -28,7 +28,7 @@ the choices and the default.
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
 | 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090 and B-14b close only on a phone |
 | 3 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 4 | **Two letters and four short questions** (GAS2-S5-7 to S5-10 below; the eight larger changes are approved, D-118) | Read and send the letters; one word per question | The order of sessions 6a to 7b; the ASRA and MHAUS answers can take weeks |
+| 4 | **Two letters to send** (S-362; ASRA after S-363 and S-365) | Read, fill in and send | The ASRA and MHAUS answers can take weeks |
 | 5 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
 | 6 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 7 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
@@ -42,27 +42,36 @@ the choices and the default.
 
 ## After the approval of 21 December 2026 (D-118)
 
-**GAS2-S5-7: two more sessions.** Where: the program. The eight approved changes bring session 6 to 30 units; a session
+**[Answered, D-119] GAS2-S5-7: two more sessions.** Where: the program. The eight approved changes bring session 6 to 30 units; a session
 holds 8. Sessions 6 and 7 are therefore each split in two (6a, 6b, 7a, 7b), so six sessions remain after session 5
 instead of four. Four older units moved to the overflow list: U6.1 library pages, U6.2 small batch, U6.5 milestones and
 U6.7 the message to an attending. Choices: (a) this plan; (b) keep four sessions and move the case store, or the
 starting totals and the spelling work, to 2.1. If nothing is decided: (a).
 
-**GAS2-S5-8: the dantrolene limit on the older malignant hyperthermia page (S-364).** Where: OR, Crisis, the older
+**[Answered, D-119] GAS2-S5-8: the dantrolene limit on the older malignant hyperthermia page (S-364).** Where: OR, Crisis, the older
 Malignant Hyperthermia page kept from v1.0.0. Step 4 says "up to 10 mg/kg" and its calculator shows a "Max Total". The
 newer page says 10 mg/kg is not a hard maximum. Choices: (a) make the older page say the same, with the MHAUS page as
 source and a Corrections row; (b) ask an attending first; (c) leave it. Recommended: (a). If nothing is decided: (c),
 because D-12 keeps v1.0.0 content.
 
-**GAS2-S5-9: a case on ACGME by your word, with no site or attending.** Where: Log, Progress. D-88 counts a case only when
+**[Answered, D-119] GAS2-S5-9: a case on ACGME by your word, with no site or attending.** Where: Log, Progress. D-88 counts a case only when
 both are present. Choices: (a) count it, because you said ACGME already has it; (b) leave it out until both are added. If
 nothing is decided: (a), in session 6b.
 
-**GAS2-S5-10: when drug pages get one row per use (S-361).** Choices: (a) session 7b, so the last proof session covers it;
+**[Answered, D-119] GAS2-S5-10: when drug pages get one row per use (S-361).** Choices: (a) session 7b, so the last proof session covers it;
 (b) session 9, as approved. Recommended: (a). If nothing is decided: (b), with every drug page checked again.
 
+**GAS2-S5-11: the dantrolene limit on the drug page (S-366).** Where: Library, Dantrolene, and the v1 drug reference. The
+dose line still says "max 10 mg/kg", and both crisis pages now say that is not a hard limit. Choices: (a) the same words
+as the crisis page, with its sources; (b) leave it, since both FDA labels give 10 mg/kg. Recommended: (a). If nothing is
+decided: (b).
+
+**GAS2-S5-12: two lines on the malignant hyperthermia page for an attending (S-367).** Step 5 lists cold gastric and bladder
+lavage; Rosenberg 2015, cited on the same page, calls both contraindicated. Step 8 aims for urine output above 2 mL/kg/h,
+as two of its sources do; the Japanese 2025 guideline says 1. If nothing is decided: both stay.
+
 **The two permission letters (S-362).** They were handed to you in chat. Send the ASRA letter after S-363 and S-365 are
-fixed, and the MHAUS letter after GAS2-S5-8 is answered, because both offer screenshots. A "no" from either society would
+fixed, and the MHAUS letter now that S-364 is done (its text was updated), because both offer screenshots. A "no" from either society would
 conflict with D-12 for those pages.
 
 ## UltraCode session 4 • 21 December 2026 UTC

@@ -92,7 +92,7 @@ export default function ProtocolDetailScreen() {
                 <Text style={styles.dantroleneResultValue}>{dantroleneDose.bolus} mg</Text>
               </View>
               <View style={styles.dantroleneResult}>
-                <Text style={styles.dantroleneResultLabel}>Max Total</Text>
+                <Text style={styles.dantroleneResultLabel}>10 mg/kg Total</Text>
                 <Text style={styles.dantroleneResultValue}>{dantroleneDose.maxTotal} mg</Text>
               </View>
               <View style={styles.dantroleneResult}>

@@ -62,11 +62,11 @@ export const crises: CrisisGuide[] = [
       ],
       [
         "If unstable, reassess lipid treatment",
-        "Repeat the bolus and double the infusion according to the checklist. Continue infusion for more than 15 minutes after stability; maximum total lipid dose 12 mL/kg.",
+        "Repeat the bolus and double the infusion according to the checklist. Continue infusion for at least 15 minutes after stability; maximum total lipid dose 12 mL/kg.",
       ],
       [
         "Use modified resuscitation and monitor",
-        "Use smaller epinephrine doses (start below 1 mcg/kg). Avoid vasopressin, beta blockers, calcium-channel blockers and local anesthetic antiarrhythmics. Arrange observation according to the event and checklist.",
+        "Use smaller epinephrine doses (start at 1 mcg/kg or less). Avoid vasopressin, beta blockers, calcium-channel blockers and local anesthetic antiarrhythmics. Arrange observation according to the event and checklist.",
       ],
     ]),
     cautions: [

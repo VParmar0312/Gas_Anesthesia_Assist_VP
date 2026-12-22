@@ -4,6 +4,10 @@
 
 Made on 21 December 2026 by four planners who read the code at f9218aa2, then one critic who tried to break the plans.
 Where a **Correction** line and the plan above it differ, the correction holds. Line numbers move: check them before building.
+**D-119 (21 December 2026) wins over the text below.** A case on ACGME by word counts, and leaves To finish, only when
+no required detail is missing; otherwise it is in progress and adds 0 (S-351, S-353; the question asks whether the cases
+are completely logged on ACGME). S-361 is built in session 7b, before U7.1.
+
 Nothing here was run on a phone or simulator. Default answers stand unless the owner says otherwise.
 
 ## S-344 · GAS2-S5-2a · Design note: one record per case, its migration, backup and recovery
@@ -777,11 +781,11 @@ On a row with an offer, the card shows both words and one button, Use ACGME's sp
 
 ## S-361 · GAS2-S5-4 · Drug pages: one row per use in the dose card, cut only at semicolons in the text
 
-Session 9, size M.
+Session 7b, size M.
 
 In DrugDetail's dose card, the v1 dose line (DrugDetail.tsx:219) becomes rows on 40 of 68 pages. A pure function cuts with clauses() (content/bodyLines.ts:86, outside brackets only) and follows a reviewed table of which clauses open a row. A clause that limits or continues the one before stays in its row, joined by '; ' as written. A page not in the table keeps its sentence. Where a row starts with 'Use:', the use sits left and the rest right; otherwise the row is full width, words in their order. At accessibility sizes the two stack. The first-dose chip stays in the row that holds it. Label text, maximum, warnings, sources and 'Add dose to notes' do not change.
 
-**Correction:** First round, alone, with S-335, before the store screenshots. Epinephrine keeps its sentence until S-152 is answered: 39 pages change, not 40. Whoever sorts the clauses is not the reviewer.
+**Correction:** First round of 7b, one builder with S-335, before U7.1. Epinephrine keeps its sentence until S-152 is answered: 39 pages change, not 40. Whoever sorts the clauses is not the reviewer.
 
 **Files**
 

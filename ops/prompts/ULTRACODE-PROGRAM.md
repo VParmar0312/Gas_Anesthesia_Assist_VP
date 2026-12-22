@@ -570,7 +570,7 @@ Then the owner runs `python3 scripts/testflight.py build` (build 1) and does the
 
 ### Order of sessions 6a to 7b since D-118 (this table wins over the unit order below)
 The owner approved eight larger changes on 21 December 2026. With them session 6 held 30 units against a cap of 8, so
-sessions 6 and 7 are each split in two (GAS2-S5-7). Plans, corrections and close tests:
+sessions 6 and 7 are each split in two (D-119). Plans, corrections and close tests:
 `ops/design/APPROVED-CHANGES.md`. The rest of session 5 comes first: S-338 with S-341, s5-g, s5-h, s4-t1 (one after
 the other), S-342, S-363 and S-365, then U5.5, the second bug bash, the native matrix and the gate.
 
@@ -589,15 +589,15 @@ the other), S-342, S-363 and S-365, then U5.5, the second bug bash, the native m
 | 7a, progress and daily use | 1 | U6.4; U6.6; S-243 | |
 | | 2 | S-356 (one set of details); S-241 with S-242 | Kill tests again after S-356 |
 | | 3 | S-239; S-244; S-246 | S-246 lands before the match card work |
-| 7b, filing and features, then freeze | 1 | S-357 (reading the page again); U7.1 | |
-| | 2 | S-358 (spelling pairs); U7.2 | |
-| | 3 | S-359 (notes still open); U7.4 | |
+| 7b, filing and features, then freeze | 1 | S-357 (reading the page again); S-361 with S-335 (one row per use on drug pages) | S-361 before U7.1: both change dose lines (D-119) |
+| | 2 | S-358 (spelling pairs); U7.1 | |
+| | 3 | S-359 (notes still open); U7.2; U7.4 | |
 | | 4 | S-360 (the one tap) | Alone, adversarial review, mock only |
 | | 5 | U7.3 | The freeze follows |
 
 If 6a runs short of time, S-346 and S-237 move out, never S-349. U6.1, U6.2, U6.5 and U6.7 go to Overflow. U7.5 to
 U7.8 stay conditional. S-247 is in session 8, whose U8.1 also covers the new store, the word state, the totals, the
-spellings and the kept note. S-361 is the first round of session 9.
+spellings and the kept note. U8.1 covers the drug pages of S-361 too.
 
 ### Session 6: reference II and progress (sitting fixes first)
 | Unit | Row | What changes | Close test |
@@ -632,7 +632,6 @@ spellings and the kept note. S-361 is the first round of session 9.
 Then build 2 and a 20-minute second sitting; residents are invited to this build (L-12, Y-14).
 
 ### Session 9: launch prep
-First round, alone: S-361 with S-335 (one row per use on drug pages, D-118), all 68 drug pages checked again before U9.1.
 Before U9.2: what ASRA and MHAUS answered (S-362).
 
 | Unit | Row | What changes | Close test |

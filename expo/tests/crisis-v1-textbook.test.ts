@@ -1,10 +1,12 @@
 /**
- * V-crisis: the v1.0.0 crisis protocols (kept unchanged, D-12) checked against Gaba et al., Crisis Management in
+ * V-crisis: the v1.0.0 crisis protocols (D-12; changed only by a logged correction) checked against Gaba et al., Crisis Management in
  * Anesthesiology 3e (source gaba3e), M&M 7e and Barash 9e. Differences between the books are on the
  * TestFlight review list for an attending, not changed here.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { crisisProtocols } from "../content/appstore/crisisProtocols.v1";
 
 const steps = (id: string) => {
@@ -13,10 +15,13 @@ const steps = (id: string) => {
   return p.steps.map((s) => `${s.action} — ${s.detail}`).join("\n");
 };
 
-test("V-crisis MH: v1 matches Gaba 3e Event 46 and M&M 7e ch 52", () => {
+test("V-crisis MH: v1 matches Gaba 3e Event 46 and M&M 7e ch 52, except the dantrolene limit (S-364)", () => {
   const mh = steps("malignant-hyperthermia");
   assert.match(mh, /Dantrolene 2\.5 mg\/kg/); // both books
-  assert.match(mh, /up to 10 mg\/kg/); // M&M upper limit; Gaba maximum
+  // S-364: M&M, Gaba and the labels stop at 10 mg/kg; MHAUS, Rosenberg 2015 and the JSA 2025 guideline set no
+  // upper limit. The page follows them, as the 2.0 page does.
+  assert.match(mh, /total of 10 mg\/kg is not a hard limit: keep giving it while signs persist/);
+  assert.doesNotMatch(mh, /up to 10 mg\/kg/);
   assert.match(mh, /20mg vial with 60mL sterile water/); // both books
   assert.match(mh, />10 L\/min/); // Gaba: 10–15 L/min fresh gas
   assert.match(mh, /1-800-644-9737/); // Gaba, M&M Table 52–4
@@ -198,4 +203,29 @@ test("V-crisis difficult extubation: v1 against M&M 7e ch 19 (dexamethasone ceil
   // V-D52k: the 1996 Crit Care Med RCT used 0.5 mg/kg, maximum 10 mg; the ceiling is added.
   assert.match(d, /dexamethasone 0\.5 mg\/kg \(max 10 mg\)/);
   assert.match(d, /dexamethasone 8–10 mg IV/);
+});
+
+test("S-364: neither malignant hyperthermia page shows 10 mg/kg as a limit", () => {
+  const screen = readFileSync(
+    join(__dirname, "..", "app", "appstore", "crisis", "[protocolId].tsx"),
+    "utf8",
+  );
+  assert.match(screen, />10 mg\/kg Total</);
+  assert.doesNotMatch(screen, /Max Total/);
+  assert.match(
+    readFileSync(join(__dirname, "..", "content", "crises.ts"), "utf8"),
+    /10 mg\/kg is not a hard maximum/,
+  );
+});
+
+test("S-363: the LAST page gives ASRA's 2020 limits as printed: 1 mcg/kg or less, at least 15 minutes", () => {
+  const crises = readFileSync(join(__dirname, "..", "content", "crises.ts"), "utf8");
+  assert.match(crises, /start at 1 mcg\/kg or less/);
+  assert.match(crises, /for at least 15 minutes after stability/);
+});
+
+test("S-365: the anticoagulant tab names one ASRA edition", () => {
+  const tab = readFileSync(join(__dirname, "..", "app", "appstore", "references.tsx"), "utf8");
+  assert.match(tab, /ASRA Guidelines, Fifth Edition/);
+  assert.doesNotMatch(tab, /ASRA 2018/);
 });

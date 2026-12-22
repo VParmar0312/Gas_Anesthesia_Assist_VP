@@ -11,7 +11,7 @@ export const crisisProtocols: CrisisProtocol[] = [
       { id: 'mh1', order: 1, action: 'STOP all triggering agents immediately', detail: 'Turn off volatile anesthetics, disconnect vaporizers', isCritical: true },
       { id: 'mh2', order: 2, action: 'Hyperventilate with 100% O2 at high flows (>10 L/min)', detail: 'Use clean circuit or Ambu bag if needed', isCritical: true },
       { id: 'mh3', order: 3, action: 'CALL FOR HELP - Notify surgeon', detail: 'Call MH Hotline: 1-800-644-9737', isCritical: true },
-      { id: 'mh4', order: 4, action: 'Dantrolene 2.5 mg/kg IV bolus', detail: 'Repeat q5-10min up to 10 mg/kg. Mix each 20mg vial with 60mL sterile water.', isCritical: true },
+      { id: 'mh4', order: 4, action: 'Dantrolene 2.5 mg/kg IV bolus', detail: 'Repeat q5-10min until signs resolve. A total of 10 mg/kg is not a hard limit: keep giving it while signs persist, and also reassess the diagnosis with expert help. Mix each 20mg vial with 60mL sterile water.', isCritical: true },
       { id: 'mh5', order: 5, action: 'Cool the patient actively', detail: 'Cold saline IV, ice packs to groin/axillae/neck, cold gastric/bladder lavage', isCritical: false },
       { id: 'mh6', order: 6, action: 'Treat hyperkalemia', detail: 'Calcium chloride 10mg/kg, insulin + glucose, sodium bicarbonate', isCritical: false },
       { id: 'mh7', order: 7, action: 'Treat arrhythmias', detail: 'Avoid calcium channel blockers with dantrolene! Use amiodarone if needed.', isCritical: false },

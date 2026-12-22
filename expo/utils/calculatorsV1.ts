@@ -374,7 +374,8 @@ export function stopBangRiskV1(answers: boolean[]): {
 /**
  * MH protocol card: 2.5 mg/kg bolus, 10 mg/kg cumulative, 20 mg vials for the bolus.
  * Checked (V-calc, 5 Dec 2026) against M&M 7e ch 52 (source mm7-ch52): 2.5 mg/kg IV every 5 min until the
- * episode ends, upper limit 10 mg/kg; conventional vials hold 20 mg (each reconstituted in 60 mL sterile water).
+ * episode ends, upper limit 10 mg/kg. S-364: the screen labels `maxTotal` "10 mg/kg Total", because MHAUS, Rosenberg
+ * 2015 and the JSA 2025 guideline set no hard limit. Conventional vials hold 20 mg (each reconstituted in 60 mL sterile water).
  */
 export function dantroleneV1(weight: number) {
   return {

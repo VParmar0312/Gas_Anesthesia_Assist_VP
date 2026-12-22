@@ -2,7 +2,7 @@
 // The v1 protocol text stays in content/appstore/crisisProtocols.v1.ts (D-12); this map only adds citations.
 // Each id names a source the verification rows actually read (tests/crisis-v1-textbook.test.ts, V-D52a–c).
 export const crisisV1Sources: Record<string, string[]> = {
-  "malignant-hyperthermia": ["gaba3e", "mm7-ch52", "mh", "lit-rosenberg2015"],
+  "malignant-hyperthermia": ["gaba3e", "mm7-ch52", "mh", "lit-rosenberg2015", "lit-jsa-mh2025"],
   last: ["gaba3e", "mm7-ch16", "lit-leesohn2023"],
   anaphylaxis: ["gaba3e"],
   "failed-airway": ["gaba3e", "das-2015"],

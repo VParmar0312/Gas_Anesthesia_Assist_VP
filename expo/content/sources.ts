@@ -3261,7 +3261,7 @@ sources["lit-rosenberg2015"] = {
   url: "https://doi.org/10.1186/s13023-015-0310-1",
   checked: "2026-12-12",
   scope:
-    "Hyperkalemia in MH is managed in the standard way (calcium, bicarbonate, glucose and insulin, hyperventilation); avoid calcium channel blockers with dantrolene (V-D52a, D-52)",
+    "Hyperkalemia in MH is managed in the standard way (calcium, bicarbonate, glucose and insulin, hyperventilation); avoid calcium channel blockers with dantrolene (V-D52a, D-52). The review states no upper dose limit for dantrolene; above 10 mg/kg, reconsider the diagnosis (S-364, read 21 Dec 2026)",
 };
 
 sources["lit-leesohn2023"] = {
@@ -4561,4 +4561,15 @@ sources["label-lorazepam-inj"] = {
   scope:
     "Preanesthetic, intravenous: 2 mg in total, or 0.044 mg/kg, whichever is the smaller; this suffices for most adults and ordinarily should not be exceeded over 50 years of age, though up to 0.05 mg/kg to a total of 4 mg may be given where more amnesia would help, 15-20 min before the procedure. Preanesthetic, intramuscular: 0.05 mg/kg up to a maximum of 4 mg, at least 2 h before, injected deep into muscle. Status epilepticus: 4 mg slowly (2 mg/min) at 18 years and older, repeated once after 10-15 min if seizures continue. Before intravenous use the solution must be diluted with an equal volume of compatible fluid and given no faster than 2 mg/min, with airway equipment to hand. The intended effects of the recommended adult dose usually last 6-8 h. No dose adjustment is needed in the elderly or in hepatic disease; halve the dose with probenecid or valproate. Contraindicated in known sensitivity to benzodiazepines or to the vehicle (polyethylene glycol, propylene glycol and benzyl alcohol), acute narrow-angle glaucoma, sleep apnea syndrome, severe respiratory insufficiency except where anxiety relief is needed in a ventilated patient, and in premature infants because of the benzyl alcohol. There are insufficient data to recommend a dose under 18 years of age by either route, and safety in children is not established",
   short: "FDA label (lorazepam)",
+};
+
+sources["lit-jsa-mh2025"] = {
+  id: "lit-jsa-mh2025",
+  title:
+    "Japanese Society of Anesthesiologists guideline for management of malignant hyperthermia in 2025. J Anesth. PMID 41504952",
+  version: "Guideline, English version, open access (PMC12860801); treatment section read 21 Dec 2026",
+  url: "https://doi.org/10.1007/s00540-025-03647-y",
+  checked: "2026-12-21",
+  scope:
+    "Sets no upper limit for dantrolene: repeat until ETCO2, temperature and rigidity improve; notes that Western guidelines go above 10 mg/kg while it remains effective, and that the Japanese label stops at 7 mg/kg (S-364)",
 };
