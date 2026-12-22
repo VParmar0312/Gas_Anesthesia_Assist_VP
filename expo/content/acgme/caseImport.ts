@@ -20,7 +20,7 @@ import {
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
 import { listDate } from "./reconcile";
-import { boardAge, parseBoardLine } from "./board";
+import { clearAge, parseBoardLine } from "./board";
 
 const identifierHeader =
   /\b(name|patient|pt|mrn|medical record|record( number| no)?|acct|account|fin|csn|encounter|dob|birth|ssn|social|phone|tel|email|address|street|zip|postcode|insurance|member|policy|room|bed)\b/i;
@@ -100,7 +100,7 @@ function ageFrom(text: string): AgeBand | undefined {
   if ((ageBands as readonly string[]).includes(text)) return text as AgeBand;
   if (/^\d{1,3}$/.test(text.trim()))
     return ageBandFromMonths(Number(text.trim()) * 12);
-  const a = boardAge(text);
+  const a = clearAge(text);
   return a ? ageBandFromMonths(a.months) : undefined;
 }
 

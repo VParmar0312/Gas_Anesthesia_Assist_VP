@@ -44,11 +44,13 @@ import CalendarAttending from "../features/CalendarAttending";
 import {
   BoardLine,
   confirmPlanned,
-  parseBoard,
   planFromLines,
   PlannedCase,
+  readBoard,
   readyToLog,
   unconfirmedLabels,
+  UnreadLine,
+  unreadLine,
 } from "../content/acgme/board";
 import { describeFindings } from "../utils/deidentify";
 import { defaultsFrom, knownValues } from "../content/acgme/quickLog";
@@ -98,6 +100,8 @@ function BoardManager() {
   );
   const [pasted, setPasted] = useState("");
   const [lines, setLines] = useState<BoardLine[] | null>(null);
+  // B01: lines that looked like a case and gave none, by number and time only.
+  const [unread, setUnread] = useState<UnreadLine[]>([]);
   const [skip, setSkip] = useState<Set<number>>(new Set());
   const [note, setNote] = useState("");
   const { current, earlier } = boardGroups(planned, today);
@@ -322,7 +326,9 @@ function BoardManager() {
             title="Read the board"
             disabled={!pasted.trim()}
             onPress={() => {
-              setLines(parseBoard(pasted, attendings));
+              const read = readBoard(pasted, attendings);
+              setLines(read.lines);
+              setUnread(read.unread);
               setPasted("");
               setSkip(new Set());
             }}
@@ -339,6 +345,9 @@ function BoardManager() {
                 ? `Removed: ${describeFindings(removed)}. Rooms, times and ages are never kept.`
                 : "Rooms, times and ages are never kept."}
             </Txt>
+            {unread.length ? (
+              <Txt>{`${unreadLine(unread)} Add that case on its own, or discard and paste the board again with its procedure.`}</Txt>
+            ) : null}
           </Card>
           {lines.map((l, i) => (
             <Card key={i}>

@@ -28,6 +28,7 @@ import {
   changeLogAnswer,
   reopenProblem,
   reopenQuestion,
+  savedFields,
   type LogField,
   type ReopenField,
 } from "../content/logQuestions";
@@ -108,12 +109,16 @@ export function LogFlow({
   };
   const answer = (field: LogField, values: string[]) => {
     feel("answerChosen");
-    void save((x) => answerLogQuestion(x, field, values, new Date()), [field]);
+    const at = new Date();
+    const to = (x: GasCase) => answerLogQuestion(x, field, values, at);
+    void save(to, savedFields(field, c, to(c)));
   };
   const change = (field: ReopenField, values: string[]) => {
     feel("answerChosen");
     setEditing(null);
-    void save((x) => changeLogAnswer(x, field, values, new Date()), [field]);
+    const at = new Date();
+    const to = (x: GasCase) => changeLogAnswer(x, field, values, at);
+    void save(to, savedFields(field, c, to(c)));
   };
   // "Log and file now" is offered only for a complete case that would be in Ready to file the moment it is logged.
   const fileable =

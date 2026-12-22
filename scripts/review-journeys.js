@@ -65,13 +65,14 @@ const JOURNEYS = {
     ["note", "Logger 5: prepare a short case for today with the saved site"],
     ["go", "/case/new"], ["tap", "When: Today"], ["type", "Note or board", "Lap chole"],
     ["tap", "Start the case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "prepared"],
-    ["note", "Logger 6: prepared case with four questions and a known attending"],
-    ["tap", /^(?:Case done · log it|Log: case done)/], ["see", "4 quick questions"],
+    ["note", "Logger 6: prepared case with three questions; the usual attending is already on it"],
+    ["tap", /^(?:Case done · log it|Log: case done)/], ["see", "3 quick questions"],
     // S-039 (D-76): one technique is one tap with "Only this"; the Planner journey keeps the multi-select + Done path.
     ["tap", "Only this: General, Anesthesia type?"],
     ["tap", "Patient age band? 12 to <65 years"], ["tap", "ASA class? 2"],
-    ["tap", "Attending? Attending A"], ["todayOnCard"], ["tap", "Log case"],
-    ["loggedToday", 4], ["mark", "four questions answered and logged"],
+    // S-093 (B07): a case typed in a few words takes the usual attending, as a note does, so it is not asked again.
+    ["see", "Attending A"], ["todayOnCard"], ["tap", "Log case"],
+    ["loggedToday", 4], ["mark", "three questions answered and logged"],
   ],
   planner: [
     ["note", "Planner: one detail tonight → case page → checklist → ACGME fields → done and logged → filing page"],

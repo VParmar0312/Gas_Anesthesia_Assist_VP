@@ -16,6 +16,7 @@ import {
   NAME_WORD,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
+import { isProcedureWord } from "../../utils/procedureWords";
 import {
   AcgmeCase,
   AgeBand,
@@ -26,7 +27,9 @@ import {
   uniqueCaseId,
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
+import { caseSetupIndex } from "../caseSetupIndex";
 import { MAX_AGE_YEARS } from "./parseCaseText";
+import { findProcedure } from "./parsePlan";
 
 export type BoardLine = {
   label: string;
@@ -74,6 +77,166 @@ export function boardAge(
   return null;
 }
 
+/** Every "62M" on a line, whichever number boardAge picks. "5 F" may be a catheter size, so these are only ever used to
+ * take more away (the name before one, an age over 89) or to leave the age to the resident; never as the answer. */
+export function sexedAges(
+  line: string,
+): { months: number; text: string; index: number }[] {
+  return [
+    ...line.matchAll(
+      /(?<![\w./-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])/g,
+    ),
+  ]
+    .filter((m) => Number(m[1]) <= MAX_AGE_YEARS)
+    .map((m) => ({
+      months: Number(m[1]) * 12,
+      text: m[0],
+      index: m.index,
+    }));
+}
+
+/** B03: the age only when the line gives one answer. "72F TKA spinal, smoker 40 y" is 72: the case follows the age and
+ * sex at once, and no tube is 72 French. "2 M Jones 62 y" and "10 F chest tube 72 y" hold two numbers that could be
+ * the age and fall in different bands, so neither is taken and the resident is asked. */
+export function clearAge(line: string): ReturnType<typeof boardAge> {
+  const age = boardAge(line);
+  if (!age || !/\d\s*(?:yrs?|years?|y)$/i.test(age.text)) return age;
+  const band = ageBandFromMonths(age.months);
+  const after = (s: { index: number; text: string }) =>
+    line.slice(s.index + s.text.length);
+  const others = sexedAges(line).filter(
+    (s) =>
+      ageBandFromMonths(s.months) !== band &&
+      !NOT_AGE_BEFORE.test(line.slice(0, s.index)) &&
+      !/^\s*(?:foley|sheath)\b/i.test(after(s)),
+  );
+  if (!others.length) return age;
+  const [first] = others;
+  const french = /f$/i.test(first.text) && first.months <= 42 * 12;
+  const next = /^\s+(?:[LR]\s+)?([\w-]+(?:\s+[\w-]+)?)/.exec(after(first))?.[1];
+  return others.length === 1 &&
+    first.index < line.indexOf(age.text) &&
+    /[MF]$/.test(first.text) &&
+    !french &&
+    next &&
+    namedCase(next)
+    ? { months: first.months, text: first.text }
+    : null;
+}
+
+/** Words right before a number that make it something other than this patient's age now: a temperature, an aspirin or ASA
+ * figure, an age in the history, a relative's age. */
+const NOT_AGE_BEFORE =
+  /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at|asa|since|until|age|x|foley|sheath|mother|father|mom|dad|sister|brother|wife|husband)\s*:?\s*$/i;
+/** The same after a bare "8 mo" or "5 y": a time span ("8 mo ago", "3 mo postpartum"), not an age. */
+const NOT_AGE_AFTER =
+  /^\s*(?:ago|later|prior|before|after|post\w*|pregnan\w*|gest\w*|hx|history|of|f\/u|follow\w*)\b/i;
+const AGES: [RegExp, number, boolean][] = [
+  [
+    /(?<![\w./-])(\d{1,3})[- ]?(?:y\.o\.|y\/o|yoa|yo|(?:years?|yrs?|y)[- ]?old)(?=[MF]?(?![a-z]))/gi,
+    12,
+    false,
+  ],
+  [
+    /(?<![\w./-])(\d{1,3})\s*(?:[|,]\s*)?[MF]\b(?![&/]|\s*(?:foley|sheath)\b)/gi,
+    12,
+    false,
+  ],
+  [/(?<![\w./-])(\d{1,3})\s?y\b(?![/.]|[- ]?old)/gi, 12, true],
+  [/(?<![\w./-])(\d{1,3})[- ]?(?:months?|mos?)\b/gi, 1, true],
+];
+
+/** Residents' short forms that no setup lists, as the word findProcedure knows. */
+const SHORT: Record<string, string> = {
+  cysto: "cystoscopy",
+  csection: "c-section",
+  cesarean: "c-section",
+  appy: "appendectomy",
+  hyst: "hysterectomy",
+  crani: "craniotomy",
+  bronch: "bronchoscopy",
+};
+
+/** The setup a line names, as one key; undefined for a line that names none, or for a labelled or history line
+ * ("Plan: …", "s/p appendectomy"), which is part of one patient's note. Bypass and laparotomy are steps of other cases. */
+export function namedCase(line: string): string | undefined {
+  if (
+    /^\s*[A-Za-z][\w /-]*:(?!\d)|\b(?:hx|history|prior|previous(?:ly)?|status post|psh|pmh)\b|\bs\/p\b/i.test(
+      line,
+    )
+  )
+    return undefined;
+  const ids = findProcedure(
+    line.replace(/[a-z]+/gi, (w) => SHORT[w.toLowerCase()] ?? w),
+  )?.setupIds.filter(
+    (id) => id !== "setup-cpb" && id !== "setup-laparotomy",
+  );
+  return ids?.length ? ids.join() : undefined;
+}
+
+/** Where one part of a typed line ends and the next begins. */
+const PART = /[,;\n]|\b(?:then|and)\b/gi;
+
+/**
+ * B03: true when the text gives two different patient ages or two ASA classes, so its facts may belong to two
+ * patients. Nothing read from such text is put on one case: the resident is asked. Once the patient's age is known, a
+ * bare "3 mo" or "40 y" is how long something has lasted ("stent 3 mo", "smoker 40 y"); it is a second patient's age
+ * only in a part of the text that names its own case, beside another case ("lap chole 45M GA, cleft palate 8mo GA").
+ */
+export function mixesPatients(text: string): boolean {
+  const line = text.replace(ROOM, " ").replace(TIME, " ");
+  const ages = new Set<number>();
+  const spans: { n: number; start: number; end: number }[] = [];
+  const cuts = [0, line.length, ...[...line.matchAll(PART)].map((m) => m.index)];
+  if (line.includes("[AGE>89]")) {
+    ages.add(90 * 12);
+    cuts.push(line.indexOf("[AGE>89]") + "[AGE>89]".length);
+  }
+  for (const [re, months, span] of AGES)
+    for (const m of line.matchAll(re)) {
+      const n = Number(m[1]) * months;
+      const end = m.index + m[0].length;
+      if (
+        n > MAX_AGE_YEARS * 12 ||
+        NOT_AGE_BEFORE.test(line.slice(0, m.index)) ||
+        (span && NOT_AGE_AFTER.test(line.slice(end)))
+      )
+        continue;
+      if (span) spans.push({ n, start: m.index, end });
+      else {
+        ages.add(n);
+        cuts.push(end);
+      }
+    }
+  spans.sort((a, b) => a.start - b.start);
+  if (!ages.size && spans.length) {
+    ages.add(spans[0].n);
+    cuts.push(spans[0].end);
+  }
+  const technique = (s: string) => anesthesiaHints.some(([re]) => re.test(s));
+  for (const { n, start, end } of spans) {
+    if (ages.has(n)) continue;
+    const from = Math.max(...cuts.filter((c) => c <= start));
+    const to = Math.min(...cuts.filter((c) => c >= end));
+    const part = line.slice(from, to);
+    const rest = `${line.slice(0, from)} ${line.slice(to)}`;
+    const own =
+      namedCase(part) ||
+      (part.split(/[^A-Za-z-]+/).some(isProcedureWord) &&
+        technique(line.slice(end, to)));
+    if (own && (namedCase(rest) || technique(rest))) ages.add(n);
+  }
+  const roman = ["", "i", "ii", "iii", "iv", "v", "vi"];
+  const classes = new Set(
+    [
+      ...line.matchAll(
+        /\basa\s*(?:class\s*)?([1-6](?!\d)|iv|vi?|i{1,3})e?\b/gi,
+      ),
+    ].map((m) => Number(m[1]) || roman.indexOf(m[1].toLowerCase())),
+  );
+  return ages.size > 1 || classes.size > 1;
+}
+
 const ROOM = /\b(?:OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\b/gi;
 const TIME =
   /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:am|pm|a|p)?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/gi;
@@ -81,10 +244,10 @@ const TIME =
 /** ACGME procedure categories the label suggests; the resident confirms. Order matters: the first match wins. */
 const categoryHints: [RegExp, ProcedureCategory][] = [
   [
-    /\b(high[- ]risk|placenta (previa|accreta)|preeclampsia).*(c-?section|cesarean|csxn|c\/s)\b/i,
+    /\b(high[- ]risk|placenta (previa|accreta)|preeclampsia).*(c[- ]?section|cesarean|csxn|c\/s)\b/i,
     "High-risk cesarean section",
   ],
-  [/\b(c-?section|cesarean|csxn|c\/s|lstcs)\b/i, "Cesarean section"],
+  [/\b(c[- ]?section|cesarean|csxn|c\/s|lstcs)\b/i, "Cesarean section"],
   [/\b(labou?r epidural|vaginal delivery|nsvd|svd)\b/i, "Vaginal delivery"],
   [/\b(off[- ]pump|opcab)\b/i, "Cardiac without CPB"],
   [
@@ -112,7 +275,7 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
     "Intracerebral, open nonvascular",
   ],
   [
-    /\b(lobectomy|pneumonectomy|vats|thoracotomy|wedge resection|esophagectomy|mediastin)/i,
+    /\b(lobectomy|pneumonectomy|vats|thoracotomy|wedge resection|esophagectomy|mediastin\w*)\b/i,
     "Intrathoracic, non-cardiac",
   ],
 ];
@@ -122,7 +285,7 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
  * same block word does not also count as a single shot; another block on the line still does.
  */
 const BLOCK_CATHETER =
-  /\b(?:block|isb|interscalene|supraclavicular|infraclavicular|adductor(?: canal)?|femoral(?: nerve)?|popliteal|sciatic|paravertebral|fascia iliaca|tap|esp)\s+(?:block\s+)?catheter\b/i;
+  /\b(?:block|isb|acb|interscalene|supraclavicular|infraclavicular|adductor(?: canal)?|femoral(?: nerve)?|popliteal|sciatic|paravertebral|fascia iliaca|tap|esp)\s+(?:block\s+)?catheter\b/i;
 
 /**
  * S-030d: "spinal" and "popliteal" also name procedures ("posterior spinal fusion", "femoral-popliteal bypass"). The
@@ -134,24 +297,28 @@ const SPINAL_TECHNIQUE =
 const POPLITEAL_BLOCK =
   "(?<!fem(?:oral)?[- ])popliteal(?![- ](?:artery|aneurysm|bypass|entrapment))";
 
+/** B11: ACB is an adductor canal block (content/regional.ts); "ACB x3" counts grafts, an aortocoronary bypass. */
+export const ACB = /\bacb\b(?!\s*x\s*\d)/gi;
+
 const anesthesiaHints: [RegExp, AnesthesiaType][] = [
-  [/\b(cse|combined spinal)/i, "Combined spinal-epidural"],
+  // B02: closed at the end of the word, or "csection" reads as "cse".
+  [/\b(c\.?s\.?e|combined spinal)(?![a-z])/i, "Combined spinal-epidural"],
   [SPINAL_TECHNIQUE, "Spinal"],
   [/\bepidural\b/i, "Epidural"],
   [
-    /\b(catheter|continuous) (block|nerve)/i,
+    /\b(catheter|continuous) (block|nerve (block|cath(eter)?))s?\b/i,
     "Peripheral nerve block, continuous",
   ],
   [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
   [
     new RegExp(
-      `\\b(block|isb|interscalene|supraclavicular|adductor|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
+      `\\b(block|isb|${ACB.source}|interscalene|supraclavicular|adductor|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
       "i",
     ),
     "Peripheral nerve block, single shot",
   ],
   [/\b(mac|sedation)\b/i, "MAC / sedation"],
-  [/\b(ga|general|ett|lma)\b/i, "General"],
+  [/\b(ga|geta|general|ett|lma)\b/i, "General"],
 ];
 
 /** Title-case name word: "Doe", "O'Neill", "Marsh-Ortega", "McDonald", "Mr.", "José" (D-32d; any letter, D-32g). */
@@ -165,12 +332,26 @@ const SUFFIX = /^(?:Jr\.?|Sr\.?|II|III|IV)$/;
 const PARTICLE =
   /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|le|bin|ibn|al|el|ter|ten)$/;
 
+/** B08: whole phrases the name rule keeps: "dental rehab" and each setup alias written without a capital ("wisdom teeth").
+ * An alias with a capital may hold a surname ("Ross procedure"), so it is left out. */
+const casePhrases = new Set([
+  "dental rehab",
+  ...caseSetupIndex
+    .flatMap((s) => s.aliases)
+    .filter((a) => a === a.toLowerCase()),
+]);
+/** True when nothing in the words could be a name: each is a procedure word, or together they are a listed phrase. */
+const isCaseName = (words: string[]) =>
+  words.every(isProcedureWord) || casePhrases.has(words.join(" "));
+
 /**
  * D-32b: the patient's name on a board sits just before the age ("Jane Doe 81 yo", "DOE, JANE 81F",
  * "| Ravi Tamsin | 54 yo", "Lena Vos DOB 03/14/1997 29F", "TKA (Otto Fenn, 67 M)"). Walk back from the age over
  * separators and labelled identifiers, then take up to four name-shaped words joined by spaces or one comma,
  * stopping at a clinical word. Title-case runs may be one word; ALL CAPS runs need two words; lower-case runs need two
  * words and must open the line. Returns the span in `before`, or null.
+ * B08: a lower-case run that is wholly a procedure ("cleft palate", "wisdom teeth"; isCaseName) stays. One other word
+ * in it can be a surname ("smith cleft palate"), so such a run still goes whole.
  */
 export function nameBeforeAge(
   before: string,
@@ -193,6 +374,8 @@ export function nameBeforeAge(
     const m = /(\p{L}[\p{L}'’&-]*\.?)$/u.exec(mask.slice(0, i));
     if (!m) break;
     const w = m[1];
+    // The E of "asa 4E" and the F of "72F" are no initial.
+    if (INITIAL.test(w) && /\d$/.test(mask.slice(0, i - w.length))) break;
     const particle =
       PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
     const suffix = SUFFIX.test(w) && words.length === 0;
@@ -235,6 +418,7 @@ export function nameBeforeAge(
     )
   )
     return null;
+  if (lower && isCaseName(core.map((x) => x.w))) return null;
   return { start, end };
 }
 
@@ -324,6 +508,29 @@ function removePatientNames(
   return { rest, names: boardNames, age };
 }
 
+/** D-07: the name before any "62M" the rules above left, taken last, so nothing they remove can come back. The name
+ * starts after the age before it: "72F Mary Vos 45M" is Mary Vos, not "F Mary Vos". */
+function removeMoreNames(
+  text: string,
+  attendings: string[],
+): { rest: string; names: Finding[] } {
+  const ages = sexedAges(text);
+  const names: Finding[] = [];
+  let rest = text;
+  for (const s of [...ages].reverse()) {
+    const from = Math.max(
+      0,
+      ...ages.map((x) => x.index + x.text.length).filter((e) => e <= s.index),
+    );
+    const n = nameBeforeAge(text.slice(from, s.index), attendings);
+    if (!n) continue;
+    const [start, end] = [n.start + from, n.end + from];
+    names.push({ type: "NAME", text: text.slice(start, end), start, end });
+    rest = rest.slice(0, start) + " " + rest.slice(end);
+  }
+  return { rest, names };
+}
+
 /** S-034a: the names one line holds that the board reader reads as the patient's (rooms and times ignored). The
  * single-case review strip uses this so it never offers as attending a name the board reader would remove as the
  * patient's. Called only by local review code; the result never leaves the device. */
@@ -331,10 +538,15 @@ export function boardPatientNames(
   line: string,
   attendings: string[],
 ): string[] {
-  return removePatientNames(
-    line.replace(ROOM, " ").replace(TIME, " "),
-    attendings,
-  ).names.map((n) => n.text);
+  const text = line.replace(ROOM, " ").replace(TIME, " ");
+  return [
+    ...new Set(
+      [
+        ...removePatientNames(text, attendings).names,
+        ...removeMoreNames(text, attendings).names,
+      ].map((n) => n.text),
+    ),
+  ];
 }
 
 export function parseBoardLine(
@@ -347,7 +559,7 @@ export function parseBoardLine(
   );
   let rest = removed.rest;
   const boardNames = removed.names;
-  const age = removed.age;
+  const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
   let attending: string | undefined;
   for (const a of attendings) {
     const at = rest.toLowerCase().indexOf(a.toLowerCase());
@@ -373,8 +585,9 @@ export function parseBoardLine(
       rest = rest.slice(0, t.index) + " " + rest.slice(end);
     }
   }
-  const { clean, findings: found } = deidentify(rest, attendings);
-  const findings = [...boardNames, ...found];
+  const { clean: first, findings: found } = deidentify(rest, attendings);
+  const { rest: clean, names: more } = removeMoreNames(first, attendings);
+  const findings = [...boardNames, ...found, ...more];
   const label = clean
     .replace(/\[[A-Z>0-9]+\]/g, " ")
     .replace(/\b(dr\.?|with|w\/)\s*$/i, " ")
@@ -386,6 +599,13 @@ export function parseBoardLine(
     .slice(0, 120)
     .trim();
   if (!/[a-z]{3}/i.test(label) && !/\b[a-z]&[a-z]\b/i.test(label)) return null;
+  // B03: a line with two patients' facts gives none of them; the resident is asked.
+  if (mixesPatients(line)) {
+    let words = label;
+    for (let a = boardAge(words); a; a = boardAge(words))
+      words = words.replace(a.text, " ").replace(/\s{2,}/g, " ");
+    return { label: words.trim(), attending, anesthesia: [], findings };
+  }
   const category = categoryHints.find(([re]) => re.test(label))?.[1];
   const anesthesia = [
     ...new Set(
@@ -417,13 +637,40 @@ export function parseBoardLine(
 const header =
   /^\s*((OR|Rm|Room|Suite)\s*#?\s*\d{1,3}[A-Z]?\s*:?|time\b.*\b(procedure|case)\b.*)\s*$/i;
 
-export function parseBoard(text: string, attendings: string[]): BoardLine[] {
-  return text
-    .split(/\r?\n/)
-    .filter((l) => l.trim() && !header.test(l))
-    .map((l) => parseBoardLine(l, attendings))
-    .filter((x): x is BoardLine => x !== null);
+/** B01: a line that names a time, a room or an age but left no procedure to read. Never holds the line's own words. */
+export type UnreadLine = { line: number; time?: string };
+
+export function readBoard(
+  text: string,
+  attendings: string[],
+): { lines: BoardLine[]; unread: UnreadLine[] } {
+  const lines: BoardLine[] = [];
+  const unread: UnreadLine[] = [];
+  for (const [i, l] of text.split(/\r?\n/).entries()) {
+    if (!l.trim() || header.test(l)) continue;
+    const row = parseBoardLine(l, attendings);
+    if (row) {
+      lines.push(row);
+      continue;
+    }
+    if (![TIME, ROOM, /\[AGE>89\]/].some((re) => l.search(re) >= 0) && !boardAge(l))
+      continue;
+    // Only a time that opens the line is shown back: later digits could be part of an identifier.
+    const rest = l.replace(ROOM, " ").trim();
+    const time = rest.search(TIME) === 0 ? rest.match(TIME)?.[0].trim() : "";
+    unread.push({ line: i + 1, ...(time ? { time } : {}) });
+  }
+  return { lines, unread };
 }
+
+export const parseBoard = (text: string, attendings: string[]): BoardLine[] =>
+  readBoard(text, attendings).lines;
+
+/** B01: "Not read as a case: line 2 (0900), line 4." */
+export const unreadLine = (unread: readonly UnreadLine[]): string =>
+  `Not read as a case: ${unread
+    .map((u) => `line ${u.line}${u.time ? ` (${u.time})` : ""}`)
+    .join(", ")}.`;
 
 /**
  * D-33a (GAS2-28 (a)): fields the draft holds only as a placeholder because the board line did not give them. A planned

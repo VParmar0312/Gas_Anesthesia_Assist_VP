@@ -32,7 +32,7 @@ export function otherCaseCard(c: GasCase, today: string): OrCaseCard {
   return {
     title: c.draft.procedure ?? "Case",
     when: isToday ? "Today" : "Tomorrow",
-    facts: caseFacts(c.draft),
+    facts: caseFacts(c.draft, c.asks),
     done,
     total,
     stage: isToday ? "room" : done ? "preparing" : "planned",
@@ -56,7 +56,7 @@ export function loggedCaseCard(
   // tab draws its logged cases the same way (features/log/LogLists.tsx, done 0 of 0).
   const done = 0;
   const total = 0;
-  const facts = caseFacts(c.draft);
+  const facts = caseFacts(c.draft, c.asks);
   if (owed.length)
     return { title: c.draft.procedure ?? "Case", facts, done, total, stage: "toFinish", owed: [...owed] };
   const stage: CaseStage =

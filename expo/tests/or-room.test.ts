@@ -111,7 +111,9 @@ test("U4.2: another case on the OR tab is drawn as Today draws it, with the shar
   assert.ok(today.total > 0 && today.done === 0);
   // Fix pass 2 (density): the switcher card carries no next-step line on the OR tab.
   assert.equal(today.next, undefined);
-  assert.ok(today.facts.length > 0);
+  // B04 (S-093): the case still asks for its ASA class and age, so neither placeholder is drawn; answered, both are.
+  assert.deepEqual(today.facts, []);
+  assert.deepEqual(otherCaseCard({ ...c, asks: undefined }, "2026-12-10").facts, ["ASA 2", "12 to <65 years"]);
   const tomorrow = otherCaseCard(c, "2026-12-09");
   assert.equal(tomorrow.when, "Tomorrow");
   assert.equal(tomorrow.stage, "planned");

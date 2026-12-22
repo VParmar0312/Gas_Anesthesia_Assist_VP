@@ -7,7 +7,7 @@
  */
 import type { CaseStage } from "../../components/flow/model";
 import { checklistProgress, nextAction } from "../../content/caseSections";
-import type { GasCase } from "../../content/caseWorkspace";
+import { knownFacts, type CaseAsk, type GasCase } from "../../content/caseWorkspace";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
 import type { PaceRow } from "../../content/acgme/pace";
@@ -49,15 +49,15 @@ export interface TodayView {
 export const plainLine = (s: string) =>
   s.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
 
-/** Up to four short facts from the case's own ACGME draft: technique, ASA, age band, attending. */
-export function caseFacts(d: AcgmeCase): string[] {
-  if (d.kind === "pain") return [d.pain, d.ageBand].filter(Boolean).slice(0, 4);
+/** Up to four short facts from the case's own ACGME draft: technique, ASA, age band, attending. A fact the case still
+ * asks for (`asks`) is not shown (B04). */
+export function caseFacts(d: AcgmeCase, asks?: readonly CaseAsk[]): string[] {
+  const { asa, ageBand } = knownFacts(d, asks);
+  if (d.kind === "pain") return [d.pain, ageBand].filter(Boolean).slice(0, 4);
   return [
     d.anesthesia.join(" + "),
-    [1, 2, 3, 4, 5, 6].includes(d.asa)
-      ? `ASA ${d.asa}${d.emergency ? "E" : ""}`
-      : "",
-    d.ageBand,
+    asa,
+    ageBand,
     d.attending.trim(),
   ]
     .filter(Boolean)
@@ -94,7 +94,7 @@ export function todayView({
       key: `case-${u.id}`,
       title: u.title,
       when: u.date === today ? "Today" : "Tomorrow",
-      facts: caseFacts(c.draft),
+      facts: caseFacts(c.draft, c.asks),
       done: u.done,
       total: u.total,
       stage: u.date === today ? "room" : u.done ? "preparing" : "planned",
@@ -116,7 +116,7 @@ export function todayView({
         key: `${f.kind}-${f.id}`,
         title: rest.join(" · ") || f.title,
         when: date === today ? "Today" : dayTitleIn(date, today),
-        facts: c ? caseFacts(c.draft) : [],
+        facts: c ? caseFacts(c.draft, c.asks) : [],
         done: progress.done,
         total: progress.total,
         stage: "toFinish",

@@ -9,7 +9,7 @@ import {
 } from "../../content/caseSections";
 import { caseTools } from "../../content/caseTools";
 import { caseItemTools } from "../../content/itemTools";
-import { owed, type GasCase } from "../../content/caseWorkspace";
+import { knownFacts, owed, type GasCase } from "../../content/caseWorkspace";
 
 export type Stage = "prep" | "room" | "log";
 export function caseView(
@@ -21,16 +21,12 @@ export function caseView(
   }: { stage: Stage; depth?: Depth; profile: { acgme: boolean } },
 ) {
   const questions = owed(c);
-  const open = new Set(c.asks?.map((a) => a.field));
   const d = c.draft;
+  const { asa, ageBand } = knownFacts(d, c.asks);
   const header = [
-    ...(d.kind === "procedure"
-      ? [
-          d.anesthesia.join(" + "),
-          !open.has("asa") && d.asa ? "ASA " + d.asa : "",
-        ]
-      : []),
-    open.has("ageBand") ? "" : d.ageBand,
+    d.kind === "procedure" ? d.anesthesia.join(" + ") : "",
+    asa,
+    ageBand,
   ].filter(Boolean);
   // Keep original indices across section ordering, filtering and view changes.
   const { shown, rest } = atDepth(

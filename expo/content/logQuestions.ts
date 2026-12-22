@@ -14,6 +14,7 @@ import {
   type PainEntry,
 } from "./acgme/caseModel";
 import { validCaseDate } from "./acgme/caseDate";
+import { boardAsa } from "./boardAsa";
 import { dayTitle } from "../utils/dayTitle";
 import {
   answerAsk,
@@ -130,6 +131,42 @@ function openFields(c: GasCase): Map<LogField, CaseAsk | undefined> {
   return open;
 }
 
+/** B06: the ASA class the resident typed in the case's own words ("asa 4E"), while the case still asks for it. */
+const typedAsa = (c: GasCase) =>
+  c.draft.kind === "procedure" ? boardAsa(c.draft.procedure)?.patch : undefined;
+
+/** B06: Emergency follows the class the resident typed with an E: on when that class is chosen, off again when the
+ * class moves off it. A class that did not change, or any other move, leaves the switch as the resident set it. */
+function withTypedE(before: GasCase, next: GasCase): GasCase {
+  const written = typedAsa(before);
+  if (
+    !written?.emergency ||
+    before.draft.kind !== "procedure" ||
+    next.draft.kind !== "procedure"
+  )
+    return next;
+  const asked = before.asks?.some((a) => a.field === "asa");
+  const now = next.draft.asa;
+  if (!asked && now === before.draft.asa) return next;
+  if (now !== written.asa && (asked || before.draft.asa !== written.asa))
+    return next;
+  return { ...next, draft: { ...next.draft, emergency: now === written.asa } };
+}
+const typedEHint = (asa: number) =>
+  `You typed ASA ${asa}E. Choosing ${asa} also turns on Emergency.`;
+/** The draft fields an answer changed, for the log's own copy of a logged case: the class takes Emergency with it only
+ * when the answer turned it on or off. */
+export const savedFields = (
+  field: ReopenField,
+  before: GasCase,
+  after: GasCase,
+): string[] => {
+  const e = (c: GasCase) => c.draft.kind === "procedure" && c.draft.emergency;
+  return field === "asa" && e(before) !== e(after)
+    ? ["asa", "emergency"]
+    : [field];
+};
+
 export function logQuestions(
   c: GasCase,
   context: LogContext = {},
@@ -141,6 +178,7 @@ export function logQuestions(
     const ask = open.get(field);
     const all = accepted(field);
     const typed = !all;
+    const written = field === "asa" && ask ? typedAsa(c) : undefined;
     let options: string[];
     if (typed) {
       const history =
@@ -155,6 +193,7 @@ export function logQuestions(
     }
     const wanted =
       context.suggested?.[field] ??
+      (written ? String(written.asa) : undefined) ??
       (field === "site" ? context.sites?.[0]?.trim() : undefined);
     const suggested =
       wanted && (typed ? options.includes(wanted) : all.includes(wanted))
@@ -173,6 +212,8 @@ export function logQuestions(
     if (all) q.allowed = all;
     if (suggested) q.suggested = suggested;
     if (TEXT[field].hint) q.hint = TEXT[field].hint;
+    if (written?.emergency)
+      q.hint = typedEHint(written.asa);
     out.push(q);
   }
   return out;
@@ -207,7 +248,8 @@ export function answerLogQuestion(
   ) {
     if (values.length !== 1) return c;
     if (field === "attending" && typedProblem(values[0])) return c;
-    return answerAsk(c, field, values[0], now, true);
+    const next = answerAsk(c, field, values[0], now, true);
+    return field === "asa" && next !== c ? withTypedE(c, next) : next;
   }
   const all = accepted(field);
   let patch: Partial<Record<string, unknown>>;
@@ -366,8 +408,13 @@ export function reopenQuestion(
   // U3.3 fix (D-51, rule 10): a value still suggested is marked on the card as on the row that opened it.
   const marked = !!now && stillSuggested(c, field);
   const base = field === "date" || field === "pain" ? REOPEN_TEXT[field] : TEXT[field];
+  const written = field === "asa" ? typedAsa(c) : undefined;
   const hint =
-    [now ? `Now: ${now}.` : "", "hint" in base && base.hint ? base.hint : ""]
+    [
+      now ? `Now: ${now}.` : "",
+      "hint" in base && base.hint ? base.hint : "",
+      written?.emergency && String(written.asa) !== now ? typedEHint(written.asa) : "",
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const q = (x: Omit<ReopenQuestion, "field" | "question" | "hint">) => {
@@ -501,7 +548,8 @@ export function changeLogAnswer(
   const draft = { ...d, ...patch } as AcgmeCase;
   const asked = (c.asks ?? []).some((a) => a.field === field);
   if (!asked && JSON.stringify(draft) === JSON.stringify(d)) return c;
-  const next: GasCase = { ...c, draft, updatedAt: now.toISOString() };
+  const edited: GasCase = { ...c, draft, updatedAt: now.toISOString() };
+  const next = field === "asa" ? withTypedE(c, edited) : edited;
   if (asked) {
     const asks = (c.asks ?? []).filter((a) => a.field !== field);
     if (asks.length) next.asks = asks;

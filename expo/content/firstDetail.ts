@@ -7,7 +7,7 @@
  * drops a patient name written before an age ("Jane Doe 81 yo M"). Anything either one removed is removed from what
  * is sent; kept staff names (the resident's attendings) stay, so the attending can be suggested.
  */
-import { boardAge, parseBoardLine } from "./acgme/board";
+import { boardAge, parseBoardLine, sexedAges } from "./acgme/board";
 import { parsePlanText, type ParsedPlan } from "./acgme/parsePlan";
 
 export function firstDetailBuildText(
@@ -28,6 +28,8 @@ export function firstDetailBuildText(
   // short forms ("94F", "pt 91 M"), which the board parser reads as an age; mask those here.
   const age = boardAge(masked);
   if (age && age.months >= 90 * 12) masked = masked.replace(age.text, "[AGE>89] ");
+  for (const s of sexedAges(masked))
+    if (s.months >= 90 * 12) masked = masked.replace(s.text, "[AGE>89] ");
   const clean = parsePlanText(masked, staff).clean.replace(/\s{2,}/g, " ").trim();
   return { clean, staff, parsed: parsePlanText(clean, staff) };
 }

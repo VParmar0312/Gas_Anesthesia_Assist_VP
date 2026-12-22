@@ -80,7 +80,7 @@ import {
 } from "./readCapture";
 import { canSend, withdraw } from "../../content/aiConsent";
 import { plannedForLog } from "../../content/acgme/planToCase";
-import { planFromLines } from "../../content/acgme/board";
+import { planFromLines, unreadLine } from "../../content/acgme/board";
 import { storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
@@ -389,7 +389,7 @@ function CapturePage() {
     startFromText(
       t,
       date,
-      { yearInProgram: d.yearInProgram, site: d.site },
+      d,
       staff,
       id,
       new Date(),
@@ -466,10 +466,11 @@ function CapturePage() {
         setSettled("");
         setAdded(summary);
         setBusy(false);
-        if (!demo) buildInBackground(into, input, request, setupName);
+        if (!demo && !r.several) buildInBackground(into, input, request, setupName);
         return;
       }
-      if (r.kind === "detail" && !logNow && r.rows.length) {
+      // B03: text that may hold two patients never takes the few-words path, which reads one line as one case.
+      if (r.kind === "detail" && !logNow && r.rows.length && !r.several) {
         const detail = fromText(parsed.clean, id);
         if (detail) {
           const c = detail.case;
@@ -510,7 +511,8 @@ function CapturePage() {
       c.status = deriveStatus(c);
       await keep(c, [], logNow);
       // S-010: the welcome sample is read on the phone only; it never goes to the case builder.
-      if (!logNow && !demo) buildInBackground(id, input, request, setupName);
+      // B03: nor does text that may hold two patients, whose facts would come back mixed.
+      if (!logNow && !demo && !r.several) buildInBackground(id, input, request, setupName);
     });
   };
   const cancel = () => {
@@ -770,7 +772,13 @@ function CapturePage() {
       ))}
       {isBoard && shown && text.trim() ? (
         <>
-          <Heading>{shown.rows.length} cases found</Heading>
+          <Heading>
+            {`${shown.rows.length} ${shown.rows.length === 1 ? "case" : "cases"} found${shown.unread.length ? `, ${shown.unread.length} not read` : ""}`}
+          </Heading>
+          {/* B01: a line that lost every word to the identifier check is named by its number and time, never dropped. */}
+          {shown.unread.length ? (
+            <Txt>{`${unreadLine(shown.unread)} Add its procedure in the box above.`}</Txt>
+          ) : null}
           {shown.rows.map((row, i) => (
             <Check
               key={i}
@@ -787,6 +795,11 @@ function CapturePage() {
             />
           ))}
         </>
+      ) : null}
+      {!isBoard && shown?.several ? (
+        <Txt>
+          {`This may be more than one case, so Gas fills in no age, ASA class or technique from it.${into ? "" : " For separate cases, put each on its own line and read it as Board."}`}
+        </Txt>
       ) : null}
       {pending && shown && shown.removed.length ? (
         <IdentifierStrip

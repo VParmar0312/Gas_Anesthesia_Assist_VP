@@ -1,12 +1,18 @@
 /** Packet 003. Only the editor owns the original input. This reader does no I/O.
  * The choice to keep a staff name sets a field, never a global exception to redaction. */
 import {
+  ACB,
   boardAge,
   boardPatientNames,
-  parseBoard,
+  clearAge,
+  mixesPatients,
+  namedCase,
   parseBoardLine,
   patientCueBefore,
+  readBoard,
+  sexedAges,
   type BoardLine,
+  type UnreadLine,
 } from "../../content/acgme/board";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
@@ -52,8 +58,18 @@ function maskInput(raw: string, staff: string[]) {
   const spans = findIdentifiers(raw, staff);
   let offset = 0;
   for (const line of raw.split("\n")) {
-    const board = parseBoardLine(line, staff);
-    for (const f of board?.findings ?? []) {
+    // B01: a line that is only a name and an age is no case, so its name comes from the name rule itself. A setup's own
+    // name taken for a person's ("acoustic neuroma 45M") is kept.
+    const names =
+      parseBoardLine(line, staff)?.findings ??
+      boardPatientNames(line, staff)
+        .filter(
+          (text) =>
+            findProcedure(text)?.text.toLowerCase() !==
+            text.trim().toLowerCase(),
+        )
+        .map((text) => ({ text, type: "NAME" as const }));
+    for (const f of names) {
       const word = f.text.trim();
       if (!word) continue;
       for (
@@ -68,15 +84,19 @@ function maskInput(raw: string, staff: string[]) {
         });
     }
     const age = ageOf(line);
-    if (age && age.months >= 90 * 12) {
-      const start = offset + line.indexOf(age.text);
-      spans.push({
-        start,
-        end: start + age.text.length,
-        text: age.text,
-        type: "AGE>89",
-      });
-    }
+    const ages = sexedAges(line);
+    if (age) ages.push({ ...age, index: line.indexOf(age.text) });
+    for (const a of ages)
+      if (
+        a.months >= 90 * 12 &&
+        !temperature.test(line.slice(0, a.index))
+      )
+        spans.push({
+          start: offset + a.index,
+          end: offset + a.index + a.text.length,
+          text: a.text,
+          type: "AGE>89",
+        });
     offset += line.length + 1;
   }
   // Use the union. Masking a fragment first can otherwise expose the rest of a
@@ -94,6 +114,18 @@ function maskInput(raw: string, staff: string[]) {
   return deidentify(masked, staff).clean;
 }
 
+/** B03: one typed line that holds two patients ("…; TURP 71M", "…, then TURP 71M"), cut only where every part names
+ * its own case and one age, so no fact can land on the other patient. Otherwise the line stays whole. */
+function splitPatients(line: string): string[] {
+  if (!mixesPatients(line)) return [line];
+  const parts = line
+    .split(/;|(?:,|\band\b)?\s*\bthen\b/i)
+    .filter((p) => /\w/.test(p));
+  return parts.every((p) => ageOf(p) && !mixesPatients(p) && namedCase(p))
+    ? parts
+    : [line];
+}
+
 export function readCapture(
   text: string,
   staff: string[],
@@ -109,36 +141,70 @@ export function readCapture(
   const rows: BoardLine[] = [];
   // S-034: the de-identified line each row came from, by index, so a staff choice can be tied to one row.
   const rowLines: number[] = [];
+  // B01: lines that look like a case and gave no row, named to the resident by line number and time only.
+  const unread: UnreadLine[] = [];
   const cleanLines = clean.split("\n");
+  const parts = cleanLines.flatMap((line, index) =>
+    splitPatients(line).map((part) => ({ line: part, index })),
+  );
   let slots = 0;
-  for (const [index, line] of cleanLines.entries()) {
-    const [row] = parseBoard(line, staff);
-    if (!row) continue;
+  for (const { line, index } of parts) {
+    const read = readBoard(line, staff);
+    const [row] = read.lines;
+    if (!row) {
+      for (const u of read.unread) unread.push({ ...u, line: index + 1 });
+      if (read.unread.length && slot.test(line)) slots++;
+      continue;
+    }
     rowLines.push(index);
     if (row.ageBand && !ageOf(line)) delete row.ageBand;
     if (slot.test(line) || (row.ageBand && row.anesthesia.length)) slots++;
-    if (line.includes("[AGE>89]")) row.ageBand = ageBandFromMonths(90 * 12);
+    if (line.includes("[AGE>89]") && !mixesPatients(line))
+      row.ageBand = ageBandFromMonths(90 * 12);
     // A finding includes its original text, so it must never leave the reader.
     removed.push(...row.findings.map((f) => f.type));
     rows.push({ ...row, findings: [] });
   }
+  // B03: more than one patient in the text: two ages, two ASA classes, or lines that name different cases.
+  const written = parts.filter((p) => p.line.trim());
+  const named = written.map((p) => namedCase(p.line));
+  // The typed text has to agree: there "Temp 99 F" is a temperature, which the tag [AGE>89] has lost.
+  const mixed = mixesPatients(clean) && mixesPatients(raw);
+  // One line with every fact, and another case word on its own line, is one patient's case: nothing there shows a second
+  // patient ("Total thyroidectomy 45F GETA asa 2", then "neck dissection").
+  const own = written.map((p) => !!ageOf(p.line) || /\basa\s*[1-6iv]/i.test(p.line));
+  const facts = written.filter(
+    (p, i) => own[i] || parseBoardLine(p.line, staff)?.anesthesia.length,
+  ).length;
+  const several =
+    mixed || (new Set(named.filter(Boolean)).size > 1 && facts !== 1);
+  // The board reading is offered only where every line is one patient's own case.
+  const separate =
+    several &&
+    written.length > 1 &&
+    (own.every(Boolean) || !own.some(Boolean)) &&
+    written.every(
+      (p, i) => named[i] && !mixesPatients(p.line) && (!mixed || ageOf(p.line)),
+    );
   const kind: CaptureKind =
     options.kind ??
     (options.dictation
       ? "note"
-      : slots >= 2
+      : slots >= 2 || separate
         ? "board"
-        : raw.length < 40 && lines.length === 1
+        : raw.length < 40 && lines.length === 1 && !several
           ? "detail"
           : "note");
   const chart = options.dictation ? splitPreChart(clean) : undefined;
   const note = chart ? planTextFrom(chart) : clean;
-  const parsed = parsePlanText(note, staff);
+  // B11: the note rules read "adductor canal block" but not "ACB"; the words kept stay as typed.
+  const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff);
+  parsed.clean = deidentify(note, staff).clean;
   removed.push(...parsed.findings.map((f) => f.type));
   parsed.findings = [];
   // Preserve the existing note parser's spoken ages and pediatric setup matching.
   // Use the board reader only for its additional compact forms, e.g. 45M.
-  const compact = ageOf(parsed.clean);
+  const compact = ageOf(parsed.clean) && clearAge(parsed.clean);
   if (!parsed.fields.ageBand && compact) {
     parsed.fields.ageBand = ageBandFromMonths(compact.months);
     parsed.evidence.ageBand = parsed.fields.ageBand;
@@ -152,12 +218,22 @@ export function readCapture(
     }
     parsed.missing = parsed.missing.filter((x) => x !== "Patient age band");
   }
+  if (several) {
+    // Which patient a fact belongs to is not known, so none is kept and the log sheet asks.
+    parsed.fields = {};
+    parsed.evidence = {};
+    parsed.plan = { attending: parsed.plan.attending };
+    parsed.planEvidence = { attending: parsed.planEvidence.attending };
+    parsed.missing = ["Anesthesia type", "Patient age band", "ASA class"];
+  }
   if (kind === "detail" && rows[0] && parsed.fields.ageBand)
     rows[0].ageBand = parsed.fields.ageBand;
   return {
     kind,
     rows,
     rowLines,
+    unread,
+    several,
     lineCount: cleanLines.length,
     parsed,
     removed,

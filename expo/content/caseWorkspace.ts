@@ -132,6 +132,26 @@ export function openRequiredAsks(c: { asks?: CaseAsk[] }): string[] {
     .map((a) => (a.field === "asa" ? "ASA class" : "Patient age band"));
 }
 
+/**
+ * B04: the ASA class and age band as every card and header shows them: empty while the case still asks for the field,
+ * because the draft then holds only the form's placeholder.
+ */
+export function knownFacts(
+  d: AcgmeCase,
+  asks: readonly CaseAsk[] = [],
+): { asa: string; ageBand: string } {
+  const open = (f: CaseAsk["field"]) => asks.some((a) => a.field === f);
+  return {
+    asa:
+      d.kind === "procedure" &&
+      [1, 2, 3, 4, 5, 6].includes(d.asa) &&
+      !open("asa")
+        ? `ASA ${d.asa}${d.emergency ? "E" : ""}`
+        : "",
+    ageBand: open("ageBand") ? "" : d.ageBand,
+  };
+}
+
 export interface BuildPending {
   input: "plan" | "dictation";
   text: string;
@@ -433,7 +453,8 @@ export function isGasCases(v: unknown): v is GasCase[] {
 export function startFromText(
   text: string,
   date: string,
-  defaults: { yearInProgram: 1 | 2 | 3 | 4; site: string },
+  /** `attending`: the resident's usual one, used when the text names none (B07), as plannedForLog does. */
+  defaults: { yearInProgram: 1 | 2 | 3 | 4; site: string; attending?: string },
   attendings: string[],
   id: string,
   now: Date,
@@ -443,7 +464,11 @@ export function startFromText(
 ): { case: GasCase; removed: number } | null {
   const line = parseBoardLine(text, attendings);
   if (!line) return null;
-  const [planned] = planFromLines([line], date, defaults);
+  const [planned] = planFromLines(
+    [{ ...line, attending: line.attending ?? defaults.attending }],
+    date,
+    defaults,
+  );
   let c = newCase(
     id,
     planned.draft,

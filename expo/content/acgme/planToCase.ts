@@ -12,7 +12,9 @@ import {
   ProcedureCase,
   uniqueCaseId,
 } from "./caseModel";
-import { PlannedCase, Unconfirmed } from "./board";
+import { parseBoardLine, PlannedCase, Unconfirmed } from "./board";
+import { isClinical } from "../../utils/clinicalWords";
+import { isProcedureWord } from "../../utils/procedureWords";
 import { ParsedPlan } from "./parsePlan";
 import { Context } from "./quickLog";
 import { NOTE_LIMIT } from "./siriInbox";
@@ -25,6 +27,29 @@ export type PlanAnswers = {
   site?: string;
   attending?: string;
 };
+
+const TITLE_MAX = 60;
+
+/** B09: the title of a case whose procedure no setup names: the resident's own de-identified words, read as a board
+ * line, so tags, the age and the attending are not in it. From a longer note, the first line with a clinical word: a
+ * line without one could be a name the de-identifier missed. */
+function ownWords(p: ParsedPlan): string | undefined {
+  const staff = p.plan.attending ? [p.plan.attending] : [];
+  const lines = p.clean.split(/\r?\n/).filter((l) => l.trim());
+  for (const line of lines) {
+    const label = parseBoardLine(line, staff)?.label;
+    if (!label) continue;
+    if (
+      lines.length > 1 &&
+      !label.split(/[^A-Za-z&-]+/).some((w) => isClinical(w) || isProcedureWord(w))
+    )
+      continue;
+    return label.length > TITLE_MAX
+      ? `${label.slice(0, TITLE_MAX + 1).replace(/\s+\S*$/, "")}…`
+      : label;
+  }
+  return undefined;
+}
 
 /** The draft both paths share. `v` holds the three required values, given or (for plannedForLog) placeholders. */
 function draftOf(
@@ -60,7 +85,8 @@ function draftOf(
     note: p.clean.trim().slice(0, NOTE_LIMIT),
     reconcile: ["Planned from a pasted plan: check it matches what was done"],
   };
-  if (p.plan.procedure) draft.procedure = p.plan.procedure.text;
+  const title = p.plan.procedure?.text ?? ownWords(p);
+  if (title) draft.procedure = title;
   if (draft.category === undefined) delete draft.category;
   return draft;
 }

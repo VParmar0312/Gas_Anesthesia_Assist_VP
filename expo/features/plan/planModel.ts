@@ -63,7 +63,7 @@ export function planCard(c: GasCase, day: PlanDay, today: string): PlanCard {
     id: c.id,
     title: c.draft.procedure || "Case",
     when: dayTitle(c.draft.date, today.slice(0, 4) !== c.draft.date.slice(0, 4)),
-    facts: caseFacts(c.draft),
+    facts: caseFacts(c.draft, c.asks),
     done,
     total,
     stage: stageOf(day, done),

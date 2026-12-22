@@ -7,7 +7,7 @@
  */
 import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
-import { boardAge } from "./acgme/board";
+import { clearAge } from "./acgme/board";
 import { toolDefinitions, type ToolDefinition } from "./tools";
 // E-16: a weight field that asks for another basis never takes the measured weight (one rule, shared with U4.8).
 import { OTHER_WEIGHT } from "./weightBasis";
@@ -44,7 +44,7 @@ export function caseMeasures(c: GasCase): CaseMeasures {
       }
     }
     if (m.ageMonths === undefined) {
-      const a = boardAge(t);
+      const a = clearAge(t);
       if (a) {
         m.ageMonths = a.months;
         m.evidence.push(a.text.trim());
