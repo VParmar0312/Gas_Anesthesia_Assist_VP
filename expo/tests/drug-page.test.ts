@@ -148,7 +148,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
     ["rarely up to ", "5\u00A0mg", "; ≤\u00A0", "3\u00A0mg", " per hour; <\u00A0", "50\u00A0kg", "; ", "0.6\u2060–\u20601\u00A0mg"],
   );
   // U2.8c fix (reviewer note 1): the words before a chip (`lead`) and the line after it take the same parts.
-  assert.match(textOf("features/CaseChecklist.tsx"), /const draw = \(s: string\) =>\s+keepTogether\(highlightParts\(s\)\)\.map\(/);
+  assert.match(textOf("features/CaseChecklist.tsx"), /const draw = \(s: string\) =>\s+keepTogether\(highlightParts\(s\), room\)\.map\(/);
   // DoseLine: the unit after a numeral and the sign before one stay on its line; kinds unchanged.
   for (const d of checkedDrugs) {
     const kept = keepDoseLine(doseLineParts(d.dose));
@@ -184,7 +184,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
     ],
   );
   const line = textOf("features/DoseLine.tsx").replace(/\s+/g, " ");
-  assert.match(line, /doseLineRuns\(s\)\.map\(/);
+  assert.match(line, /doseLineRuns\(s, room\)\.map\(/);
   assert.match(line, /p\.kind === "unit" \? \( <Text key=\{i\} style=\{\{ fontWeight: "400", color: t\.muted \}\}> \{p\.text\} <\/Text>/);
 });
 

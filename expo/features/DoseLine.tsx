@@ -1,8 +1,8 @@
 import React, { type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { textRoles } from "../constants/theme";
-import { useRoleProps, useRoleStyle, useTheme } from "../components/ui";
-import { doseChipSpan, doseLineRuns, unbreakable } from "../utils/highlight";
+import { useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
+import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../utils/highlight";
 
 /**
  * U1.6b (rule 3): one dose string on a drug page, as one flowing Text. Only the first dose range is the hero (U1.6c: a
@@ -12,7 +12,8 @@ import { doseChipSpan, doseLineRuns, unbreakable } from "../utils/highlight";
  * (maintenance, sedation, "max 4 mg", a threshold) takes the numeral role (17/25, 600, tabular), so each population row
  * has at most one hero number. Units, routes, words and the separators between doses stay
  * running text in the regular weight. A number range never breaks across lines (unbreakable), nor splits from its unit
- * or its comparison sign (U2.8c, keepDoseLine). Style only: the text is
+ * or its comparison sign (U2.8c, keepDoseLine), except at the largest text sizes where the two do not fit one line (s5-a,
+ * openTooLong). Style only: the text is
  * the dose string unchanged (D-12), never split at its semicolons.
  *
  * Not numeralHero (34/41, capped at x1.3, 04 §2.4): its cap would leave the dose, the most important text on the page,
@@ -41,9 +42,10 @@ export function DoseLine({
   const heroProps = useRoleProps("numeralLarge");
   const numeral = useRoleStyle("numeral");
   const numeralProps = useRoleProps("numeral");
+  const room = useDoseRoom((noHero ? textRoles.numeral : textRoles.numeralLarge).fontSize);
   const span = chip ? doseChipSpan(text) : null;
   const draw = (s: string) =>
-    doseLineRuns(s).map((p, i) =>
+    doseLineRuns(s, room).map((p, i) =>
       p.kind === "hero" && !noHero ? (
         <Text key={i} {...heroProps} style={{ ...hero, fontWeight: "700", color: t.text }}>
           {unbreakable(p.text)}
@@ -74,6 +76,14 @@ export function DoseLine({
       )}
     </Text>
   );
+  // s5-a: a line whose doses were opened at the largest text sizes is spoken as written, without the break marks.
+  const opened = Platform.OS === "web" || span ? undefined : spokenIfOpened(text, room);
+  if (opened)
+    return (
+      <View accessible accessibilityLabel={opened}>
+        {line}
+      </View>
+    );
   // U2.8c fix: a chip inside the line is an inline view, which iOS leaves out of a Text's spoken label, so a screen reader
   // would read the line without its amount. Wherever a chip sits in the line, the line is one element whose label is
   // its own words. The web reads the chip's text in place (DOM order), so it keeps the plain line.

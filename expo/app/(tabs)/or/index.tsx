@@ -312,6 +312,7 @@ function RoomRow({ children }: { children: React.ReactNode }) {
   const glove = usePreference("glove") === "on";
   const dim: OrDimSetting = usePreference("orDim") ?? "auto";
   const [open, setOpen] = useState(false);
+  const { fontScale } = useWindowDimensions();
   // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
   const nativeShell = useNativeShellPossible();
   const words = roomWords(glove, dim);
@@ -325,7 +326,8 @@ function RoomRow({ children }: { children: React.ReactNode }) {
           gap: 8,
         }}
       >
-        <View style={{ flexGrow: 1, flexBasis: 140 }}>{children}</View>
+        {/* s5-a (U5.1): from AX1 the chip has the whole row; beside "Display" on a Pro Max it broke as "Crisi / s". */}
+        <View style={{ flexGrow: 1, flexBasis: crisisFirst(fontScale) ? "100%" : 140 }}>{children}</View>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={words.replace(" · ", ", ")}

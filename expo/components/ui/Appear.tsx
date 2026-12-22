@@ -280,6 +280,7 @@ export function AsyncButton({
   subtle = false,
   disabled = false,
   busyTitle = "Saving…",
+  onError,
 }: {
   title: string;
   /** D-83: the spoken name when several buttons share a title ("Add item to Before"); it starts with the title. */
@@ -290,9 +291,16 @@ export function AsyncButton({
   disabled?: boolean;
   /** C-08a: what the button says while the action runs; "Saving…" unless the action is not a save. */
   busyTitle?: string;
+  /**
+   * s5-a: given by a button in a pinned footer, whose screen draws the reason in its scrolling content: called with the
+   * reason when the action fails and with "" when a new try starts. The button then draws no notice of its own, which at
+   * the largest text sizes grew the footer over the whole form.
+   */
+  onError?: (reason: string) => void;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const fail = onError ?? setError;
   return (
     <>
       {error && (
@@ -308,12 +316,12 @@ export function AsyncButton({
         disabled={busy || disabled}
         onPress={() => {
           setBusy(true);
-          setError("");
+          fail("");
           action()
             .catch((e) => {
               // Y-07a: a failed action is felt as well as read (the error haptic; silent on the web or when off).
               feel("saveFailed");
-              setError(e instanceof Error ? e.message : "Action failed");
+              fail(e instanceof Error ? e.message : "Action failed");
             })
             .finally(() => setBusy(false));
         }}

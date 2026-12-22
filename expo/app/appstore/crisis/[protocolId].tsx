@@ -7,12 +7,15 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
-import { CitationPanel } from '@/components/ui';
+import { CitationPanel, useDoseRoom } from '@/components/ui';
+import { openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { textRoles } from '@/constants/theme';
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
+  // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min".
+  const room = useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize);
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
@@ -140,8 +143,11 @@ export default function ProtocolDetailScreen() {
                   {step.action}
                 </Text>
                 {step.detail && (
-                  <Text style={[styles.stepDetail, isDone && styles.stepDetailDone]}>
-                    {step.detail}
+                  <Text
+                    accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room)}
+                    style={[styles.stepDetail, isDone && styles.stepDetailDone]}
+                  >
+                    {openDoses(step.detail, room)}
                   </Text>
                 )}
               </View>

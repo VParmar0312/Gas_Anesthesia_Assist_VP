@@ -3,6 +3,7 @@ import { Platform, Text, type TextProps, type TextStyle, useWindowDimensions } f
 import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../constants/theme";
 import { useTheme } from "./theme";
 import { BAR_TEXT_MAX_SCALE } from "./styles";
+import type { DoseRoom } from "../../utils/highlight";
 
 /**
  * U1.6 (S-013): a text role's Dynamic Type cap at the phone's font scale as Text props, for <Txt role> and for a raw
@@ -39,6 +40,16 @@ export function useRoleStyle(role: TextRole): TextStyle {
 export function useRoleProps(role: TextRole): TextProps {
   const { fontScale } = useWindowDimensions();
   return roleProps(role, fontScale);
+}
+
+/**
+ * s5-a (U5.1): the room a dose token has on this phone at this text size (utils/highlight.ts openTooLong). The narrowest
+ * column that draws doses is a checklist row inside a panel: the window less 140 pt (screen and panel sides 72, the
+ * check mark and its gap 68). `unitSize` is the unit's drawn size, the running text's 16 unless given.
+ */
+export function useDoseRoom(numberSize: number, unitSize = 16): DoseRoom {
+  const { width, fontScale } = useWindowDimensions();
+  return { line: width - 140, numberSize, unitSize, scale: fontScale };
 }
 
 /** <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role. */

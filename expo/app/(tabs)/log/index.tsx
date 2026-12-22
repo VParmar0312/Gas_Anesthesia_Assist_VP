@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
 import {
   Screen,
+  ScreenFooter,
   Txt,
   Card,
   Heading,
@@ -160,13 +161,16 @@ export default function Cases() {
         // U3.5 (S-007): Log a case is the tab's one filled button; the lists follow (To finish, Ready to file, then
         // every logged case), the one-time older-log offer, then the shortcuts; the older log sits at the end.
         <QuickLogProvider acgme={view.acgme}>
-          <Button
-            title="Log a case"
-            hint="Opens a sheet to type or paste the case."
-            onPress={() =>
-              router.push({ pathname: "/capture", params: { mode: "log" } })
-            }
-          />
+          {/* s5-a (U5.2, B-11): pinned above the tab bar, in reach of the thumb, as the case page's Case done is. */}
+          <ScreenFooter>
+            <Button
+              title="Log a case"
+              hint="Opens a sheet to type or paste the case."
+              onPress={() =>
+                router.push({ pathname: "/capture", params: { mode: "log" } })
+              }
+            />
+          </ScreenFooter>
           <LogNotices />
           <SiriInbox />
           {view.acgme && <WrapUp />}

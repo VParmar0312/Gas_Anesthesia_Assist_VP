@@ -7,11 +7,11 @@
 import React, { useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { AsyncButton, Check, Heading, Txt, useTheme } from "../components/ui";
+import { AsyncButton, Check, Heading, Txt, useDoseRoom, useTheme } from "../components/ui";
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
-import { highlightParts, keepTogether } from "../utils/highlight";
+import { highlightParts, keepTogether, spokenIfOpened } from "../utils/highlight";
 import {
   fromCaseChecklist,
   partOfCaseChecklist,
@@ -22,7 +22,8 @@ import { lineFor, textRoles, typeScale, type Tone, type TypeSize } from "../cons
 
 /**
  * Text with doses and numbers in bold, in the phase's colour. U2.8c: a dose token never splits from its unit or its
- * comparison sign across lines (keepTogether, utils/highlight.ts); the words are unchanged.
+ * comparison sign across lines (keepTogether, utils/highlight.ts), unless at the largest text sizes the two do not fit one
+ * line (s5-a, openTooLong); the words are unchanged.
  */
 export function Highlighted({
   text,
@@ -32,7 +33,7 @@ export function Highlighted({
   numeral = false,
   lead,
   before,
-  accessibilityLabel,
+  accessibilityLabel: line,
 }: {
   text: string;
   tone: Tone;
@@ -58,8 +59,10 @@ export function Highlighted({
   accessibilityLabel?: string;
 }) {
   const t = useTheme();
+  const room = useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size);
+  const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room);
   const draw = (s: string) =>
-    keepTogether(highlightParts(s)).map((p, i) =>
+    keepTogether(highlightParts(s), room).map((p, i) =>
       p.strong && numeral ? (
         // U2.8c (04 §2.4, as DoseLine and NumberChip): the number in the numeral role and the text colour, its unit
         // in the unit role (400, muted) at the running text's size; the two never split (keepTogether).

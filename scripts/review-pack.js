@@ -10,23 +10,25 @@
  *    twelve synthetic v1 cases. The resulting localStorage is copied into every later browser context.
  * 2. Shoots every route at iPhone SE (375x667) and iPhone 15 Pro Max (430x932), light and dark, viewport only (the
  *    first screen a resident sees). Legacy v1 paths that only redirect are recorded, not shot.
- * 3. Shoots Today, Plan, the case page, Log and Library at the largest Dynamic Type, emulated: iOS scales text by
- *    the accessibility size AX5, body 53 pt against the default 17 pt (Apple Human Interface Guidelines, Typography,
- *    Dynamic Type sizes), a factor of 3.12. Gas sets no maxFontSizeMultiplier, so the phone applies the full factor.
- *    The web export cannot read the iOS setting, so the script multiplies each element's font size and line height by
- *    3.12 after the screen renders and lets the layout reflow. It approximates the phone; it is not the phone.
+ * 3. Shoots Today, Plan, the case page, Log and Library at the largest Dynamic Type (AX5), emulated as
+ *    scripts/screen-measures.js explains. It approximates the phone; it is not the phone.
  * 4. Per screen (SE, light, default text) measures: words visible above the fold, tappable controls above the fold and
  *    on the whole screen, distinct text styles (size + weight + family) and distinct text colors in visible text.
  * 5. Writes CONTACT-SHEET.png (SE light, every route, plus AX5) and CONTACT-SHEET-ALL.png (every shot) one level
  *    above --out, each tile labelled.
+ * 6. s5-a (U5.2): the reach table. For every route at 390x844 and 440x956 (light, default text), the y of the primary
+ *    action's centre and whether it is in the bottom third of the screen above the tab bar.
+ *
+ * --reach runs only 6; --ax5 only the largest-text measure of scripts/surface-budget.js --ax5 (U5.1). Both print a
+ * table, write it to --json, and need no --out.
  *
  * PNGs are written at deviceScaleFactor 1 to keep the repository small; the script prints a total.
  */
-const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
 const { MY_LIST_ID, myListSeed } = require("./synthetic-lists");
+const m = require("./screen-measures");
 const { chromium } = require("../expo/node_modules/playwright");
 
 const args = process.argv.slice(2);
@@ -37,15 +39,17 @@ const opt = (k, d) => {
 };
 // --metrics-only (scripts/surface-budget.js): one pass at SE light plus the AX5 pass, no contact sheets.
 const metricsOnly = args.includes("--metrics-only");
-const out = opt("out", metricsOnly ? fs.mkdtempSync(path.join(require("os").tmpdir(), "gas-pack-")) : null);
+// --ax5 and --reach: one measure each, no screenshots.
+const ax5Only = args.includes("--ax5");
+const reachOnly = args.includes("--reach");
+const out = opt("out", metricsOnly || ax5Only || reachOnly ? fs.mkdtempSync(path.join(require("os").tmpdir(), "gas-pack-")) : null);
 const jsonOut = opt("json", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/review-pack.js expo/dist --out <dir> [--json metrics.json] [--metrics-only]");
+  console.error("usage: node scripts/review-pack.js expo/dist --out <dir> [--json metrics.json] [--metrics-only | --ax5 | --reach]");
   process.exit(2);
 }
 
 const SIZES = { se: { w: 375, h: 667 }, promax: { w: 430, h: 932 } };
-const AX5 = 53 / 17; // 3.12
 const LEGACY = ["/about", "/new-case", "/preflight", "/pediatric-setup", "/airway-assessment"];
 // {id} and {log} are replaced by the seeded workspace case and Quick Log case; {mine} by the synthetic list the
 // resident owns (S-046a, scripts/synthetic-lists.js).
@@ -61,16 +65,8 @@ const ROUTES = [
 ];
 const BIG_TEXT = ["/today", "/plan", "/case/{id}", "/log", "/library"];
 
-const types = { ".js": "application/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".json": "application/json" };
-const server = http.createServer((q, r) => {
-  let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
-  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-    const h = f + ".html";
-    f = fs.existsSync(h) ? h : path.join(dist, "index.html");
-  }
-  r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream");
-  fs.createReadStream(f).pipe(r);
-});
+const server = m.serveExport(dist);
+const bigServer = m.serveExport(dist, m.AX5); // the same export, told that the phone is at AX5
 
 function syntheticV1Cases() {
   const procs = ["Lap chole", "TKA", "Cesarean", "Hernia repair", "Craniotomy", "Tonsillectomy"];
@@ -117,16 +113,54 @@ const measure = (page) =>
     return { wordsAboveFold: words, controlsAboveFold: fold.length, controlsOnScreen: screen.length, primaryAboveFold: fold.filter(primary).length, primaryOnScreen: screen.filter(primary).length, textStyles: styles.size, textColors: colors.size };
   });
 
-async function bigText(page) {
-  await page.evaluate((k) => {
-    const els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || el.tagName === "INPUT" || el.tagName === "TEXTAREA");
-    const sizes = els.map((el) => { const s = getComputedStyle(el); return [parseFloat(s.fontSize), s.lineHeight === "normal" ? null : parseFloat(s.lineHeight)]; });
-    els.forEach((el, i) => {
-      el.style.setProperty("font-size", `${sizes[i][0] * k}px`, "important");
-      if (sizes[i][1]) el.style.setProperty("line-height", `${sizes[i][1] * k}px`, "important");
-    });
-  }, AX5);
-  await settle(page);
+/** Opens every route at every size, at most four pages at once, and returns one row per page in the order asked. */
+async function readScreens(browser, base, sizes, routes, seed, fill, scale) {
+  const jobs = Object.entries(sizes).flatMap(([size, v]) => routes.map((route) => ({ route, size, v })));
+  const rows = [];
+  const next = jobs.entries();
+  const worker = async () => {
+    for (const [i, { route, size, v }] of next) {
+      const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, colorScheme: "light", reducedMotion: "reduce" });
+      await ctx.addInitScript((s) => { for (const [k, x] of Object.entries(s)) localStorage.setItem(k, x); }, seed);
+      const page = await ctx.newPage();
+      try {
+        await page.goto(base + fill(route), { waitUntil: "networkidle" });
+        await waitForScreen(page, route);
+        if (scale === 1 && m.TYPED.routes.includes(route)) await page.getByLabel(m.TYPED.label).fill(m.TYPED.text);
+        await settle(page);
+        if (scale !== 1) { await m.scaleText(page, scale); await settle(page); }
+        rows[i] = { route, size, screen: await m.readScreen(page) };
+      } catch (e) {
+        rows[i] = { route, size, screen: null, error: e.message.split("\n")[0] };
+      }
+      await ctx.close();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return rows;
+}
+
+/** The detailed log form at the largest text on an iPhone SE, its Save refused for each of its first two reasons. */
+async function readRefusedSaves(browser, base, seed) {
+  const { w, h } = m.AX5_SIZES.se;
+  const rows = [];
+  for (const confirmed of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: "light", reducedMotion: "reduce" });
+    await ctx.addInitScript((s) => { for (const [k, x] of Object.entries(s)) localStorage.setItem(k, x); }, seed);
+    const page = await ctx.newPage();
+    try {
+      await page.goto(base + m.REFUSED_ROUTE, { waitUntil: "networkidle" });
+      await waitForScreen(page, m.REFUSED_ROUTE);
+      await settle(page);
+      await m.scaleText(page, m.AX5, true);
+      await settle(page);
+      rows.push(m.refusedSaveRow({ size: "se", read: await m.readRefusedSave(page, confirmed) }));
+    } catch (e) {
+      rows.push(m.refusedSaveRow({ size: "se", error: e.message.split("\n")[0] }));
+    }
+    await ctx.close();
+  }
+  return rows;
 }
 
 async function dismissFirstRun(page) {
@@ -148,12 +182,13 @@ async function dismissFirstRun(page) {
   }
 }
 
-server.listen(0, async () => {
-  const base = `http://localhost:${server.address().port}`;
+const listen = (s) => new Promise((done) => s.listen(0, () => done(`http://localhost:${s.address().port}`)));
+(async () => {
+  const base = await listen(server), bigBase = await listen(bigServer);
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   const shots = [], metrics = {}, problems = [], redirects = {};
-  let seed, caseId, logId;
+  let seed, caseId, logId, ax5, reach;
   try {
     // 0. First launch on a clean phone, before anything is seeded.
     {
@@ -188,6 +223,11 @@ server.listen(0, async () => {
     console.log(`seeded case ${caseId}, log ${logId}, keys ${Object.keys(seed).length}`);
     const fill = (r) => r.replace("{id}", caseId).replace("{log}", logId).replace("{mine}", MY_LIST_ID);
 
+    if (ax5Only) ax5 = m.ax5Rows(await readScreens(browser, bigBase, m.AX5_SIZES, m.AX5_SCREENS, m.longWordSeed(seed), fill, m.AX5));
+    if (ax5Only) ax5.push(...(await readRefusedSaves(browser, bigBase, seed)));
+    else if (!metricsOnly) reach = m.reachRows(await readScreens(browser, base, m.REACH_SIZES, ROUTES, seed, fill, 1));
+    if (ax5Only || reachOnly) return;
+
     for (const legacy of metricsOnly ? [] : LEGACY) {
       const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
       const page = await ctx.newPage();
@@ -217,15 +257,14 @@ server.listen(0, async () => {
         page.on("pageerror", onErr);
         const file = `${slug(route)}__${run.size}__${run.scheme}${run.big ? "__ax5" : ""}.png`;
         try {
-          await page.goto(base + fill(route), { waitUntil: "networkidle" });
+          await page.goto((run.big ? bigBase : base) + fill(route), { waitUntil: "networkidle" });
           await waitForScreen(page, route);
           await settle(page);
-          if (run.big) await bigText(page);
+          if (run.big) { await m.scaleText(page, m.AX5); await settle(page); }
           await page.screenshot({ path: path.join(out, file) });
           shots.push({ file, label: `${route.replace("{id}", ":id").replace("{log}", ":id")} ${run.size} ${run.scheme}${run.big ? " AX5" : ""}` });
           if (run.size === "se" && run.scheme === "light") {
-            const m = await measure(page);
-            metrics[route + (run.big ? " (AX5)" : "")] = { ...m, pageErrors: errors.length, finalPath: new URL(page.url()).pathname };
+            metrics[route + (run.big ? " (AX5)" : "")] = { ...(await measure(page)), pageErrors: errors.length, finalPath: new URL(page.url()).pathname };
           }
         } catch (e) {
           problems.push(`${route} ${run.size} ${run.scheme}${run.big ? " AX5" : ""}: ${e.message.split("\n")[0]}`);
@@ -253,11 +292,17 @@ server.listen(0, async () => {
   } finally {
     await browser.close();
     server.close();
+    bigServer.close();
+    // Here, so that --ax5 and --reach, which return early, still report.
+    if (ax5) console.log(m.ax5Table(ax5));
+    if (reach) console.log(m.reachTable(reach));
+    if (reachOnly && !reach?.every((r) => r.ok)) process.exitCode = 1;
+    if (jsonOut && (ax5Only || reachOnly)) fs.writeFileSync(jsonOut, JSON.stringify(ax5 ? { ax5 } : { reach }, null, 2));
   }
   const bytes = fs.readdirSync(out).reduce((n, f) => n + fs.statSync(path.join(out, f)).size, 0);
   console.log(`shots ${shots.length}, ${Math.round(bytes / 1024)} KB; problems ${problems.length}`);
   problems.forEach((p) => console.log("  problem: " + p));
   console.log("redirects", JSON.stringify(redirects));
   for (const [r, m] of Object.entries(metrics)) console.log(`${r.padEnd(40)} words ${m.wordsAboveFold} controls ${m.controlsAboveFold}/${m.controlsOnScreen} primary ${m.primaryAboveFold}/${m.primaryOnScreen} styles ${m.textStyles} colors ${m.textColors} errors ${m.pageErrors}`);
-  if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ caseId, logId, redirects, problems, metrics, shots }, null, 2));
-});
+  if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ caseId, logId, redirects, problems, metrics, reach, shots }, null, 2));
+})();

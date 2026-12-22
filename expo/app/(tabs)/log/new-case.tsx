@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Screen,
+  ScreenFooter,
   Txt,
   Field,
   Choice,
@@ -14,6 +15,7 @@ import {
   Icon,
   PressableScale,
   useGlove,
+  useRevealInScreen,
   useTheme,
 } from "../../../components/ui";
 import { View, useWindowDimensions } from "react-native";
@@ -151,6 +153,30 @@ function MonthChoice({
   );
 }
 
+/**
+ * s5-a (U5.2): why Save was refused, at the end of the form and scrolled into view as it appears, as Save is pinned and
+ * may be tapped from anywhere in the form. Then let go of, so a field tapped next is not scrolled away.
+ */
+function RefusedSave({ reason }: { reason: string }) {
+  const reveal = useRevealInScreen();
+  const box = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    reveal(box.current);
+    const letGo = setTimeout(() => reveal(null), 500);
+    return () => {
+      clearTimeout(letGo);
+      reveal(null);
+    };
+  }, [reveal]);
+  return (
+    <View ref={box}>
+      <Notice error appear>
+        {reason}
+      </Notice>
+    </View>
+  );
+}
+
 function Form({ existing }: { existing?: CaseRecord }) {
   const router = useRouter();
   // U3.8 (S-084): the month is picked from this month back to the residency start (48 months with none set; plus an
@@ -169,7 +195,9 @@ function Form({ existing }: { existing?: CaseRecord }) {
     [emergency, setEmergency] = useState(existing?.emergency ?? false),
     [techniques, setTechniques] = useState(existing?.techniques ?? []),
     [credits, setCredits] = useState(existing?.credits ?? []),
-    [reviewed, setReviewed] = useState(false);
+    [reviewed, setReviewed] = useState(false),
+    // s5-a: why the last Save was refused, and which try it was, so the same reason twice shows twice.
+    [refused, setRefused] = useState({ reason: "", tries: 0 });
   const [counts, setCounts] = useState<Record<string, string>>(
     Object.fromEntries(
       Object.entries(existing?.procedureCounts ?? {}).map(([k, n]) => [
@@ -292,63 +320,69 @@ function Form({ existing }: { existing?: CaseRecord }) {
         checked={reviewed}
         onPress={() => setReviewed(!reviewed)}
       />
-      <AsyncButton
-        title="Save case"
-        action={async () => {
-          if (!reviewed) throw Error("Confirm the record before saving.");
-          const ageMonths = numberInput(age, "Age in months", 0, 1440, true);
-          if (!Number.isInteger(ageMonths))
-            throw Error("Enter whole completed months.");
-          const procedureCounts: CaseRecord["procedureCounts"] = {};
-          for (const t of ["epidural", "spinal", "block"] as const)
-            if (techniques.includes(t)) {
-              const n = numberInput(
-                counts[t] ?? "1",
-                `${t} procedure count`,
-                0,
-                20,
-                true,
+      {refused.reason ? <RefusedSave key={refused.tries} reason={refused.reason} /> : null}
+      {/* s5-a (U5.2, B-11): Save stays in reach at the foot of the form. What stops a save shows at the form's end, in the
+          scrolling content: in the footer, at the largest text sizes, it covered the form and pushed Save off the screen. */}
+      <ScreenFooter>
+        <AsyncButton
+          title="Save case"
+          onError={(reason) => setRefused((r) => ({ reason, tries: r.tries + 1 }))}
+          action={async () => {
+            if (!reviewed) throw Error("Confirm the record before saving.");
+            const ageMonths = numberInput(age, "Age in months", 0, 1440, true);
+            if (!Number.isInteger(ageMonths))
+              throw Error("Enter whole completed months.");
+            const procedureCounts: CaseRecord["procedureCounts"] = {};
+            for (const t of ["epidural", "spinal", "block"] as const)
+              if (techniques.includes(t)) {
+                const n = numberInput(
+                  counts[t] ?? "1",
+                  `${t} procedure count`,
+                  0,
+                  20,
+                  true,
+                );
+                if (!Number.isInteger(n))
+                  throw Error("Procedure counts must be whole numbers.");
+                procedureCounts[t] = n;
+              }
+            if (credits.includes("brain") && !openBrain)
+              throw Error(
+                "Confirm whether the intracerebral procedure was open.",
               );
-              if (!Number.isInteger(n))
-                throw Error("Procedure counts must be whole numbers.");
-              procedureCounts[t] = n;
-            }
-          if (credits.includes("brain") && !openBrain)
-            throw Error(
-              "Confirm whether the intracerebral procedure was open.",
+            const record: CaseRecord = {
+              id:
+                existing?.id ??
+                `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+              month,
+              ageMonths,
+              asa: Number(asa),
+              // D-12: identifiers in the label or note are replaced before storing (ADR-002 §4).
+              procedure: deidentify(procedure.trim()).clean,
+              note: deidentify(note.trim()).clean,
+              emergency,
+              techniques,
+              credits,
+              procedureCounts,
+              ...(credits.includes("brain")
+                ? { intracerebralOpen: openBrain === "Yes" }
+                : {}),
+              // S-258: what the v1.0.0 app saved stays with the record.
+              ...(existing?.v1 ? { v1: existing.v1 } : {}),
+            };
+            if (!isCases([record]))
+              throw Error(
+                "Check month, ASA, procedure and note length (maximum 1,000 characters).",
+              );
+            await caseStore.update((current) =>
+              existing
+                ? current.map((c) => (c.id === record.id ? record : c))
+                : [record, ...current],
             );
-          const record: CaseRecord = {
-            id:
-              existing?.id ??
-              `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
-            month,
-            ageMonths,
-            asa: Number(asa),
-            // D-12: identifiers in the label or note are replaced before storing (ADR-002 §4).
-            procedure: deidentify(procedure.trim()).clean,
-            note: deidentify(note.trim()).clean,
-            emergency,
-            techniques,
-            credits,
-            procedureCounts,
-            ...(credits.includes("brain")
-              ? { intracerebralOpen: openBrain === "Yes" }
-              : {}),
-            // S-258: what the v1.0.0 app saved stays with the record.
-            ...(existing?.v1 ? { v1: existing.v1 } : {}),
-          };
-          if (!isCases([record]))
-            throw Error(
-              "Check month, ASA, procedure and note length (maximum 1,000 characters).",
-            );
-          await caseStore.update((current) =>
-            existing
-              ? current.map((c) => (c.id === record.id ? record : c))
-              : [record, ...current],
-          );
-          router.replace("/(tabs)/log");
-        }}
-      />
+            router.replace("/(tabs)/log");
+          }}
+        />
+      </ScreenFooter>
     </Screen>
   );
 }

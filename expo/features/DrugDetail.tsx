@@ -1,8 +1,8 @@
 import React, { useState, type PropsWithChildren, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import type { DrugReference } from "../content/drugs";
 import type { Drug } from "../content/appstore/types";
-import { categoryIcon, categoryTone, type Tone } from "../constants/theme";
+import { categoryIcon, categoryTone, textRoles, type Tone } from "../constants/theme";
 import {
   Screen,
   Txt,
@@ -10,6 +10,7 @@ import {
   Notice,
   CitationPanel,
   Heading,
+  useDoseRoom,
   useTheme,
 } from "../components/ui";
 import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
@@ -19,14 +20,14 @@ import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
 import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog, type Entry } from "../content/catalog";
-import { EntryRow } from "./Discovery";
+import { RelatedRow } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
 import { Highlighted } from "./CaseChecklist";
 import { EntryNoteCard, NoteIcon } from "./EntryNote";
 import { FavoriteIcon } from "./FavoriteIcon";
 import { DoseLine } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
-import { doseChipSpan, type DoseChip } from "../utils/highlight";
+import { doseChipSpan, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
 
 /**
  * U2.8c (S-080, W-14a): a body drawn as its lines (content/bodyLines.ts), each whole: never clamped (D-91) and never
@@ -55,6 +56,28 @@ function Body({ text, chip }: { text: string; chip?: { of: DoseChip; view: React
         );
       })}
     </View>
+  );
+}
+
+/**
+ * s5-a (U5.1): a textbook note's title ("Gas follows: 200 mcg/kg/min for rate"). From AX1 its dose breaks only where a
+ * dose may (openDoses); as a plain line it was cut as "mcg/kg/mi" / "n" on an iPhone SE. On the phone it is spoken as
+ * written, without the break marks.
+ */
+function NoteTitle({ text }: { text: string }) {
+  const t = useTheme();
+  const { fontSize } = textRoles.cardTitle;
+  const room = useDoseRoom(fontSize, fontSize);
+  const style = useRoleStyle("cardTitle");
+  const props = useRoleProps("cardTitle");
+  return (
+    <Text
+      {...props}
+      accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(text, room)}
+      style={[style, { color: t.text }]}
+    >
+      {openDoses(text, room)}
+    </Text>
   );
 }
 
@@ -272,7 +295,7 @@ export default function DrugDetail(
             <SectionRow title="What the textbooks say" tone="slate" icon="textbook">
               {page.textbooks.map((t) => (
                 <View key={t.title} style={{ gap: 4 }}>
-                  <Txt role="cardTitle">{t.title}</Txt>
+                  <NoteTitle text={t.title} />
                   <Body text={t.body} />
                 </View>
               ))}
@@ -291,7 +314,7 @@ export default function DrugDetail(
         .map((r) => catalog.find((e) => e.id === r))
         .filter((e) => !!e)
         .map((e) => (
-          <EntryRow key={e.id} entry={e} />
+          <RelatedRow key={e.id} entry={e} />
         ))}
       <CitationPanel
         ids={page.sources}

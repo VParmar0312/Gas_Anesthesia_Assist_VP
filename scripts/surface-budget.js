@@ -13,11 +13,20 @@
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/surface-budget.js expo/dist [--json out.json]
  *   node scripts/surface-budget.js --from metrics.json        (a JSON already written by review-pack.js --json)
+ *   node scripts/surface-budget.js expo/dist --ax5 [--json out.json]
+ *
+ * --ax5 (U5.1; 04 §8, item 4) measures the largest accessibility text instead, at iPhone SE and Pro Max
+ * (scripts/screen-measures.js): it prints the first content, the first control and the main action against the fold and
+ * the words broken inside themselves. It exits 1 when Today, Plan, Log, Library or the case page has no main action
+ * whole above the fold; when any measured screen (but those in DOSES_AX5) breaks a word in view; when any breaks a
+ * dose unit inside "mcg", "kg" or "min" anywhere; or when a refused save on the detailed log form leaves the form, its
+ * reason or Save out of reach on an iPhone SE. Other words broken further down are counted, not failed.
  */
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { ax5Table } = require("./screen-measures");
 
 // route: [max controls above the fold, max words above the fold]
 const BUDGETS = {
@@ -98,25 +107,36 @@ function main() {
     const i = args.indexOf(`--${k}`);
     return i >= 0 ? args[i + 1] : undefined;
   };
+  const ax5 = args.includes("--ax5");
   let file = opt("from");
   if (!file) {
     const dist = args[0];
     if (!dist || !fs.existsSync(path.join(dist, "index.html"))) {
-      console.error("usage: node scripts/surface-budget.js expo/dist [--json out.json] | --from metrics.json");
+      console.error("usage: node scripts/surface-budget.js expo/dist [--ax5] [--json out.json] | --from metrics.json");
       process.exit(2);
     }
     file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "gas-budget-")), "metrics.json");
     const run = spawnSync(
       process.execPath,
-      [path.join(__dirname, "review-pack.js"), dist, "--metrics-only", "--json", file],
+      [path.join(__dirname, "review-pack.js"), dist, ax5 ? "--ax5" : "--metrics-only", "--json", file],
       { stdio: ["ignore", "ignore", "inherit"] },
     );
     if (run.status !== 0 || !fs.existsSync(file)) {
-      console.error("review-pack.js --metrics-only failed");
+      console.error(`review-pack.js ${ax5 ? "--ax5" : "--metrics-only"} failed`);
       process.exit(2);
     }
   }
-  const { metrics } = JSON.parse(fs.readFileSync(file, "utf8"));
+  const read = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (ax5) {
+    if (!read.ax5?.length) {
+      console.error("no --ax5 rows in the JSON");
+      process.exit(2);
+    }
+    console.log(ax5Table(read.ax5));
+    if (opt("json")) fs.writeFileSync(opt("json"), JSON.stringify(read.ax5, null, 2));
+    process.exit(read.ax5.some((r) => r.fail.length) ? 1 : 0);
+  }
+  const { metrics } = read;
   const rows = check(metrics);
   console.log("Surface budgets at 375x667, light (controls and words above the fold)");
   for (const r of rows) {

@@ -30,7 +30,7 @@ import {
   sectionOpen,
   setSectionOpen,
 } from "../../content/sectionState";
-import { EntryRow } from "../../features/Discovery";
+import { EntryRow, RelatedRow } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
@@ -310,7 +310,7 @@ export default function Detail() {
         .map((id) => catalog.find((e) => e.id === id))
         .filter((e) => !!e)
         .map((e) => (
-          <EntryRow key={e.id} entry={e} />
+          <RelatedRow key={e.id} entry={e} />
         ))}
       <CitationPanel ids={entry.sources} />
     </Screen>

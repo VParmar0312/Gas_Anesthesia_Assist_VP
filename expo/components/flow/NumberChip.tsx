@@ -1,8 +1,8 @@
 import React from "react";
 import { Pressable, Text } from "react-native";
-import { useTheme } from "../ui";
+import { useDoseRoom, useTheme } from "../ui";
 import { textRoles } from "../../constants/theme";
-import { unbreakable } from "../../utils/highlight";
+import { openRoute, openTooLong, unbreakable } from "../../utils/highlight";
 
 /**
  * A number that matters, set apart from prose (04 §5.13): value in tabular numerals, unit beside it, and the basis
@@ -22,9 +22,9 @@ import { unbreakable } from "../../utils/highlight";
  */
 export function NumberChip({
   label: field,
-  value,
-  unit,
-  route,
+  value: amount,
+  unit: givenUnit,
+  route: givenRoute,
   basis,
   onPress,
   testID,
@@ -41,7 +41,12 @@ export function NumberChip({
   testID?: string;
 }) {
   const t = useTheme();
-  const label = [field, value, unit, route, basis].filter(Boolean).join(" ");
+  const label = [field, amount, givenUnit, givenRoute, basis].filter(Boolean).join(" ");
+  // s5-a: at the largest text sizes a chip too long for one line breaks before its unit and its route, and
+  // after a slash of a unit too long for a line of its own, never inside "mcg", "kg" or "min".
+  const room = useDoseRoom(textRoles.numeralLarge.fontSize);
+  const { value, unit } = openTooLong(amount, givenUnit ?? "", room);
+  const route = openRoute(amount, givenUnit ?? "", givenRoute ?? "", room, unit !== (givenUnit ?? ""));
   const after = [unit, route].filter(Boolean).join("\u00A0");
   // A number range never breaks at its dash or its spaces (unbreakable); a worded value (a setup's "Modified dorsal
   // lithotomy") may still wrap between its words.
@@ -51,7 +56,7 @@ export function NumberChip({
   const valueRole = onPress ? textRoles.numeral : numeric ? textRoles.numeralLarge : { ...textRoles.body, fontWeight: "600" as const };
   // U2.8c: one line of text, its parts apart by a no-break space, so the chip reads as the words it was cut from
   // ("0.3 mcg/kg IV") when it sits inside a dose line, its parts share one baseline, and the number never breaks at
-  // its dash (unbreakable) nor splits from its unit, route or basis, at any text size.
+  // its dash (unbreakable) nor splits from its unit, route or basis while it fits a line (s5-a, above).
   // U2.8c native fix (round h5b native critic): a static chip IS this Text, never a View around it. Inside a dose line
   // (DoseLine, Highlighted) it is then a run of the line's own text and shares its baseline; iOS lays a View inside a
   // Text out as an attachment, which rode above the line and clipped the number's top ("10–20", "1000").

@@ -1,3 +1,5 @@
+import { AX1 } from "../constants/theme";
+
 /**
  * M-10: split text so doses, rates and other numbers with units can be shown in bold colour. Pure; the screen decides
  * how a highlighted part looks. S-008 (03 §5 rule 3): durations (6 hours, 3 days), angles (30°), French sizes and
@@ -103,6 +105,55 @@ export function unbreakable(range: string): string {
   return range.replace(/ /g, "\u00A0").replace(/[–-]/g, "\u2060$&\u2060");
 }
 
+/**
+ * s5-a: the room one dose token has: a line's width and the drawn sizes of the number and of its unit (16 when not
+ * given), in points, and the text scale.
+ */
+export type DoseRoom = { line: number; numberSize: number; unitSize?: number; scale: number };
+
+const drawnWidth = (text: string, size: number, scale: number) =>
+  text.replace(/[\u200B\u2060]/g, "").length * 0.6 * size * scale;
+
+/**
+ * s5-a (U5.1): two amounts written as one ("1 g/250 mL") hold together as each token does, so where the pair is too long
+ * for a line it breaks after the slash between them; it was cut inside its last unit ("1 g/250 m" / "L").
+ */
+function openPair(slash: string, before: string, after: string, room?: DoseRoom): string {
+  if (!room || room.scale < AX1 || slash !== "/") return slash;
+  return drawnWidth(before + slash + after, room.numberSize, room.scale) > room.line ? "/\u200B" : slash;
+}
+
+/**
+ * s5-a (U5.1): from AX1 up, a dose token too long for a line of its own breaks before its unit ("25–75" /
+ * "mcg/kg/min") and, when the number alone is too long, after its dash. When the unit alone is too long it may also break
+ * after its slashes ("mcg/kg/" / "min"), never inside "mcg", "kg" or "min": held together, "25–75 mcg/kg/min" read
+ * "25–75 mc" / "g/kg/min", then "mcg/kg/mi" / "n". A zero-width space marks each place; a token that fits is unchanged,
+ * and so is every token below AX1. Widths are estimated at 0.6 of the size a character (SF digits are about that; units
+ * run narrower).
+ */
+export function openTooLong(value: string, unit: string, room?: DoseRoom): { value: string; unit: string } {
+  if (!room || room.scale < AX1) return { value, unit };
+  const number = drawnWidth(value, room.numberSize, room.scale);
+  const perUnit = drawnWidth(unit, room.unitSize ?? 16, room.scale);
+  // A sign written against its number ("8.5%", "30°") stays on it; such a range opens at its dash.
+  const held = /^[%°]/.test(unit);
+  const alone = drawnWidth(unit.replace(/^\u00A0/, ""), room.unitSize ?? 16, room.scale);
+  const slashes = alone > room.line ? unit.replace(/\//g, "/\u200B") : unit;
+  return {
+    value: number + (held ? perUnit : 0) > room.line ? value.replace(/[–-]\u2060?/g, "$&\u200B") : value,
+    unit: unit && !held && number + perUnit > room.line ? slashes.replace(/^\u00A0?/, "$&\u200B") : unit,
+  };
+}
+
+/** s5-a: the route after a chip's unit, on a line of its own when number, unit and route together are too long for one
+ * ("300 mg" / "PO"; it was cut as "300 mg P" / "O"). `opened` says the unit has already left its number. */
+export function openRoute(value: string, unit: string, route: string, room: DoseRoom, opened: boolean): string {
+  if (!route || room.scale < AX1) return route;
+  const size = room.unitSize ?? 16;
+  const all = drawnWidth(value, room.numberSize, room.scale) + drawnWidth(`\u00A0${unit}\u00A0${route}`, size, room.scale);
+  return opened || all > room.line ? `\u200B${route}` : route;
+}
+
 /** U2.8c: a comparison or approximation sign and its space right before a dose token ("< 50 kg", "≤ 3 mg", "~ 2 mg"). */
 const SIGN_BEFORE = /([≤≥<>~±]) $/;
 
@@ -117,7 +168,7 @@ export type KeptPart = Part & { value?: string; unit?: string };
  * marked part also carries its number (`value`) and the unit after it (`unit`, with a "/day" left just outside the
  * token) apart, for the numeral and unit roles.
  */
-export function keepTogether(parts: Part[]): KeptPart[] {
+export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
   const out: KeptPart[] = [];
   let carry = "";
   parts.forEach((p, i) => {
@@ -127,17 +178,43 @@ export function keepTogether(parts: Part[]): KeptPart[] {
       const range = RANGE_AT_START.exec(p.text)?.[0] ?? p.text;
       const next = parts[i + 1];
       carry = next && !next.strong ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
-      const value = unbreakable(range);
-      const unit = p.text.slice(range.length).replace(/^ /, "\u00A0") + carry;
+      const { value, unit } = openTooLong(
+        unbreakable(range),
+        p.text.slice(range.length).replace(/^ /, "\u00A0") + carry,
+        room,
+      );
       out.push({ text: value + unit, strong: true, value, unit });
       return;
     }
     const text = p.text.slice(carry.length);
     carry = "";
     if (!text) return;
-    out.push({ text: parts[i + 1]?.strong ? text.replace(SIGN_BEFORE, "$1\u00A0") : text, strong: false });
+    const next = parts[i + 1];
+    out.push({
+      text: next?.strong
+        ? openPair(text, parts[i - 1]?.text ?? "", next.text, room).replace(SIGN_BEFORE, "$1\u00A0")
+        : text,
+      strong: false,
+    });
   });
   return out;
+}
+
+/**
+ * s5-a (U5.1): a plain line of text that may hold a dose (a "Gas follows: 200 mcg/kg/min for rate" title), its dose
+ * tokens drawn as keepTogether draws them from AX1 up. Below AX1 it is the text itself.
+ */
+export function openDoses(text: string, room: DoseRoom): string {
+  if (room.scale < AX1) return text;
+  return keepTogether(highlightParts(text), room).map((p) => p.text).join("");
+}
+
+/**
+ * s5-a: what the phone speaks for a line whose doses were opened: the line as written, so the break marks change nothing a
+ * screen reader says. Undefined when nothing was opened (the drawn text is then spoken, as before).
+ */
+export function spokenIfOpened(text: string, room: DoseRoom): string | undefined {
+  return openDoses(text, room).includes("\u200B") ? text : undefined;
 }
 
 /** U2.8c: a dose unit with every "per" segment it has ("mcg/kg/min", "mg/hr"), right after a number range. */
@@ -230,19 +307,24 @@ export type DoseRun = { text: string; kind: DosePart["kind"] | "unit" };
  * ("120 mg" then "/day"), as keepTogether does. Kinds of numbers are unchanged; with each no-break space read as a
  * space the runs join back to the text (D-12).
  */
-export function doseLineRuns(text: string): DoseRun[] {
+export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
   const parts = keepDoseLine(doseLineParts(text));
   const out: DoseRun[] = [];
   let carry = 0;
   parts.forEach((p, i) => {
     if (p.kind !== "plain") {
-      out.push(p);
+      out.push({ ...p });
       return;
     }
     if (i > 0 && parts[i - 1].kind !== "plain") {
       const next = parts[i + 1];
       const per = next && next.kind === "plain" ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
-      out.push({ text: p.text + per, kind: "unit" });
+      const number = out[out.length - 1];
+      // Only the hero is drawn at the room's number size; every other number takes the numeral role.
+      const own = room && number.kind !== "hero" ? { ...room, numberSize: 17 } : room;
+      const open = openTooLong(number.text, p.text + per, own);
+      number.text = open.value;
+      out.push({ text: open.unit, kind: "unit" });
       carry = per.length;
       return;
     }

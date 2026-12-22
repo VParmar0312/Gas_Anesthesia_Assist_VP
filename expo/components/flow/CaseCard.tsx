@@ -80,6 +80,8 @@ export function CaseCard({
         flexDirection: "row",
         gap: 12,
         padding: hero ? 16 : 12,
+        // s5-a (S-013): narrower sides from AX1, for the same reason as the rail below: room for a long word.
+        ...(countUnder ? { paddingHorizontal: 8 } : null),
         borderRadius: 22,
         ...(grouped ? null : { borderWidth: 1, borderColor: t.line }),
         backgroundColor: t.surface,
@@ -88,7 +90,11 @@ export function CaseCard({
     >
       {/* U2.3c (D-60): the amber "to finish" rail goes with the owed line and its caution icon; with nothing named as
           owed the rail is slate. */}
-      <Rail done={done} total={total} role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]} />
+      {/* s5-a (S-013): from AX1 the rail is not drawn, so the title has the card's full width: beside it, "Tonsillectomy"
+          broke inside itself at AX5 on a Pro Max. The rail only repeats what the card says in words. */}
+      {countUnder ? null : (
+        <Rail done={done} total={total} role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]} />
+      )}
       <View style={{ flex: 1, gap: 4 }}>
         {/* U2.6b fix 3: the eyebrow ("Tomorrow") has its own full-width line above the title and count, so at the
             largest text sizes no word of it is narrower than its column ("Tomorro / w" at AX5 on a 375-point phone). */}

@@ -722,6 +722,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // The rose error alert (accessibilityRole alert), counted per file.
     error: {
       "app/(tabs)/log/index.tsx": 1,
+      // s5-a (U5.2): why Save was refused, which AsyncButton drew from the kit before Save moved to the pinned footer.
+      "app/(tabs)/log/new-case.tsx": 1,
       "app/(tabs)/log/rotations.tsx": 1,
       "app/(tabs)/or/block-checklist.tsx": 1,
       "app/(tabs)/or/crisis/[protocolId].tsx": 1,

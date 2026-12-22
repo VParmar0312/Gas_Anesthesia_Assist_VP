@@ -178,6 +178,15 @@ export function EntryRow({
     </Pressable>
   );
 }
+/**
+ * s5-a (U5.1): an EntryRow in a page's own list (related references, a case's reading, favourite setups). From AX1 it
+ * stacks, as the Library list's rows do, so its words get the row's whole width: beside its icon and chevron
+ * "mcg/kg/min" broke as "mcg/kg/mi" / "n". Below AX1 it is the plain row.
+ */
+export function RelatedRow({ entry }: { entry: Entry }) {
+  const { fontScale } = useWindowDimensions();
+  return <EntryRow entry={entry} lines={stackedRow(fontScale) ? TITLE_LINES : undefined} />;
+}
 /** One of the resident's own cases in the search results (B-30). */
 function CaseHit({
   title,

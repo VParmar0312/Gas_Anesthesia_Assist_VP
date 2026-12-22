@@ -34,7 +34,7 @@ import {
   useStore,
   workspaceStore,
 } from "../../services/data";
-import { EntryRow } from "../../features/Discovery";
+import { RelatedRow } from "../../features/Discovery";
 import { StoreHealth } from "../../features/StoreHealth";
 
 /** U2.3c (D-60): an import that removed identifiers is a caution (amber, with its icon); "Imported ..." is slate. */
@@ -157,7 +157,7 @@ export default function MyChecklists() {
       ) : null}
       <Heading>Favourite setup checklists</Heading>
       {favorites.length ? (
-        favorites.map((e) => <EntryRow key={e.id} entry={e} />)
+        favorites.map((e) => <RelatedRow key={e.id} entry={e} />)
       ) : (
         <Txt muted size={13}>
           Tap the star at the top of a case setup to keep it here.
