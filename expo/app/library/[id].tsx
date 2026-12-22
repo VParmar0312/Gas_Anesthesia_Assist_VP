@@ -45,6 +45,7 @@ import { FavoriteIcon } from "../../features/FavoriteIcon";
 import { setupGlanceChips, type SetupGlance } from "../../content/setupGlance";
 import { NumberChip } from "../../components/flow/NumberChip";
 import { QuickLine } from "../../features/QuickLine";
+import { SearchLibraryButton } from "../../features/SearchLibraryButton";
 
 /**
  * W-14: a body shows as its lines (content/bodyLines.ts), each with a gap, so no line runs into the next; doses and
@@ -122,6 +123,7 @@ export default function Detail() {
     return (
       <Screen title="Reference unavailable" back>
         <Txt>Search the library for the current title.</Txt>
+        <SearchLibraryButton />
       </Screen>
     );
   const points = keyPoints(entry.summary);

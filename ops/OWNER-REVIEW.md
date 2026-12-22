@@ -128,6 +128,13 @@ easier while the testers are few. If nothing is decided: (b).
 round per remaining session, its severity 3 and 4 findings fixed before the session closes; (b) only sessions 5 and 8, as
 planned. If nothing is decided: (a).
 
+**GAS2-S5-4: one line per use on drug pages (larger change, proposed for session 9, size M).** Where: the dose card of the
+drug pages. Today a drug with several uses is one flowing sentence: sugammadex reads "Moderate block (TOF count ≥ 2): 2
+mg/kg IV; deep block (count 0–1, post-tetanic count ≥ 1): 4 mg/kg IV; immediate reversal: 16 mg/kg IV". Proposal: each use
+on its own row, use on the left and amount on the right, cut only at the semicolons already in the text, so no word or
+number changes. Choices: (a) add it to session 9; (b) only for drugs with three or more uses; (c) keep the sentence. If
+nothing is decided: (c), with every amount of a list in bold (S-332, done).
+
 ## UltraCode session 2 • 18 December 2026 UTC
 
 Session 2 reached the pause on 19 Dec 2026 (fourth sitting): Capture opens as a native iOS sheet (U2.2b, S-138),

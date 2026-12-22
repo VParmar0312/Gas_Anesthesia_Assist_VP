@@ -11,13 +11,36 @@ const DOSE = new RegExp(`(?<![\\w.])${RANGE}\\s?${UNIT}(?![\\w])`, "g");
 
 export type Part = { text: string; strong: boolean };
 
+/**
+ * S-332: the amounts right before a dose that share its unit: "2, 4 and " before "16 mg/kg", "20, 40, " before "80 mg".
+ * Two amounts need "and" or "or" between them ("In 2017, 4 mg" is no list) and no word before them that makes the first
+ * one an age, a count or a limit ("7.3% at 25 and 5.2% at 70"); a ratio ("1:200,000 or 0.5%") is none.
+ */
+const LIST_BEFORE = new RegExp(
+  `(?<![\\w.:,/–-])(?!(?:19|20)\\d\\d\\b)(?:(?<!\\b(?:at|under|over|above|below|age|of|Miller) )${RANGE},? (?:and|or) |${RANGE}(?:, ${RANGE})+,? (?:(?:and|or) )?)$`,
+);
+const IN_LIST = new RegExp(RANGE, "g");
+
+/** The text before a dose, its shared-unit amounts marked like the dose: only the last, largest one used to stand out. */
+function pushBefore(out: Part[], text: string): void {
+  const list = LIST_BEFORE.exec(text);
+  let last = 0;
+  if (list)
+    for (const m of text.slice(list.index).matchAll(IN_LIST)) {
+      const at = list.index + m.index;
+      if (at > last) out.push({ text: text.slice(last, at), strong: false });
+      out.push({ text: m[0], strong: true });
+      last = at + m[0].length;
+    }
+  if (last < text.length) out.push({ text: text.slice(last), strong: false });
+}
+
 export function highlightParts(text: string): Part[] {
   const out: Part[] = [];
   let last = 0;
   DOSE.lastIndex = 0;
   for (let m = DOSE.exec(text); m; m = DOSE.exec(text)) {
-    if (m.index > last)
-      out.push({ text: text.slice(last, m.index), strong: false });
+    if (m.index > last) pushBefore(out, text.slice(last, m.index));
     out.push({ text: m[0], strong: true });
     last = m.index + m[0].length;
   }
@@ -29,6 +52,8 @@ export type DosePart = { text: string; kind: "hero" | "numeral" | "plain" };
 const RANGE_AT_START = new RegExp(`^${RANGE}`);
 /** U1.6c: a dose unit, optionally per kg, minute, hour or mL, right after a number range ("mg/kg", "mcg/min", "U"). */
 const DOSE_UNIT_NEXT = /^\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?:\/(?:kg|min|hr|h|mL))?(?!\w)/;
+/** S-332: the rest of a list of amounts, up to the one the unit follows (", 4 and 16" after "2"). */
+const LIST_REST = new RegExp(`^(?:(?:,? (?:and|or) |, )${RANGE})+`);
 /** U1.6c: a range right after a comparison sign is a threshold ("≥ 50 kg", "< 2 years"), never the dose. */
 const COMPARISON_BEFORE = /[≥≤<>]\s*$/;
 
@@ -54,7 +79,12 @@ export function doseLineParts(text: string): DosePart[] {
       continue;
     }
     const isDose =
-      DOSE_UNIT_NEXT.test(text.slice(offset + range[0].length)) && !COMPARISON_BEFORE.test(text.slice(0, offset));
+      DOSE_UNIT_NEXT.test(
+        // S-332: a bare amount was marked because it shares the unit after its list.
+        p.text === range[0]
+          ? text.slice(offset + range[0].length).replace(LIST_REST, "")
+          : text.slice(offset + range[0].length),
+      ) && !COMPARISON_BEFORE.test(text.slice(0, offset));
     const isHero: boolean = !hero && isDose;
     out.push({ text: range[0], kind: isHero ? "hero" : "numeral" });
     hero = hero || isHero;
@@ -146,6 +176,8 @@ export function doseChipSpan(text: string): ChipSpan | null {
   let offset = 0;
   for (const p of highlightParts(text)) {
     const range = p.strong ? RANGE_AT_START.exec(p.text) : null;
+    // S-332: a chip holds one amount, so a line whose first dose is a list has none (it showed the last, largest one).
+    if (range && p.text === range[0]) return null;
     if (range) {
       const unit = FULL_DOSE_UNIT.exec(text.slice(offset + range[0].length));
       const before = text.slice(0, offset);

@@ -5,6 +5,7 @@ import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
 import { Screen, Txt } from "../../components/ui";
 import { OrOriginPalette, useBarPalette } from "../../components/shell/OrOriginPalette";
 import { FavoriteIcon } from "../../features/FavoriteIcon";
+import { SearchLibraryButton } from "../../features/SearchLibraryButton";
 import { ToolPanel } from "../../features/ToolPanel";
 import { crashProbe } from "../../features/dev/crashProbe";
 
@@ -31,6 +32,7 @@ function ToolPage() {
     return (
       <Screen title="Tool unavailable" back>
         <Txt>Check the link or search the library.</Txt>
+        <SearchLibraryButton />
       </Screen>
     );
   return (
