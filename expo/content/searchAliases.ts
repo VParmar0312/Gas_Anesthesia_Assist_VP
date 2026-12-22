@@ -9,8 +9,10 @@
  * - a DailyMed label whose title names the brand with the generic ("DailyMed setid <uuid> rev <published date>"),
  *   looked up on 2026-12-21 with https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=<brand>.
  *
- * An abbreviation with two drug meanings lists both ids. A brand the label search did not find (Toradol, Adenocard,
- * Primacor, Nitropress, Robinul on 2026-12-21) and a short form no Gas line defines (NTG, SNP) have no row.
+ * An abbreviation with two drug meanings has one row per drug, each with its own source; both then lead the results and
+ * the keyboard's Search key opens neither (S-217, services/librarySearch.ts leadingDrugs and drugsSharing). A brand the
+ * label search did not find (Toradol, Adenocard, Primacor, Nitropress, Robinul on 2026-12-21) and a short form no Gas
+ * line defines (NTG, SNP) have no row.
  */
 export type SearchAlias = { alias: string; ids: string[]; source: string };
 
@@ -44,7 +46,9 @@ export const searchAliases: SearchAlias[] = [
   { alias: "sufent", ids: ["drug-6"], source: "expo/content/planFormFill.ts:34" },
   { alias: "midaz", ids: ["drug-4"], source: "expo/content/planFormFill.ts:35" },
   { alias: "nitrous", ids: ["drug-23"], source: "expo/content/planFormFill.ts:36" },
+  // S-217: "neo" is Neo-Synephrine (phenylephrine) and neostigmine. Line 40 gives neostigmine's short form, "neostig".
   { alias: "neo", ids: ["drug-12"], source: "expo/content/planFormFill.ts:37" },
+  { alias: "neo", ids: ["drug-16"], source: "expo/content/planFormFill.ts:40" },
   { alias: "phenyl", ids: ["drug-12"], source: "expo/content/planFormFill.ts:37" },
   { alias: "ephed", ids: ["drug-13"], source: "expo/content/planFormFill.ts:38" },
   { alias: "norepi", ids: ["drug-15"], source: "expo/content/planFormFill.ts:39" },

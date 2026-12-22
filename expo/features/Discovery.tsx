@@ -10,8 +10,13 @@ import { catalog, Entry } from "../content/catalog";
 import { categoryIcon, roleTone, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
 import {
+  CASES_PAGE,
+  CASES_SHOWN,
+  drugsSharing,
   facetSearch,
+  leadingDrugs,
   LIBRARY_KINDS,
+  moreCasesTitle,
   resultLayout,
   resultLines,
   rowSummary,
@@ -243,32 +248,19 @@ type CaseRow = {
 const CATALOG_PAGE = 40;
 
 // A lock transition discards both the typed and deferred queries, including any recent search.
-export default function Discovery(
-  props: React.ComponentProps<typeof SearchPage>,
-) {
+export default function Discovery() {
   const { locked } = useLock();
-  return <SearchPage key={locked ? "public" : "private"} {...props} />;
+  return <SearchPage key={locked ? "public" : "private"} />;
 }
-function SearchPage({
-  initialKind = "all",
-  title = "Library",
-  lead,
-}: {
-  initialKind?: string;
-  title?: string;
-  /** Shown above the search (the Plan tab puts Tonight's board here). */
-  lead?: React.ReactNode;
-}) {
+function SearchPage() {
   const { locked } = useLock();
   const params = useLocalSearchParams<{ kind?: string }>(),
     router = useRouter();
-  // A link to the drug list (?kind=drug) or to the procedure setups (?kind=procedure, Plan's "Find a procedure", U4.1)
-  // opens that kind with no class filter and an empty search, also when Library is already open; adjusted during
+  // A link to the procedure setups (?kind=procedure, Plan's "Find a procedure", U4.1) opens that kind with no class filter and an empty search, also when Library is already open; adjusted during
   // render when the link changes (React: "adjusting state when a prop changes").
-  const kindLink =
-    initialKind === "all" && (params.kind === "drug" || params.kind === "procedure") ? params.kind : undefined;
+  const kindLink = params.kind === "procedure" ? params.kind : undefined;
   const [query, setQuery] = useState(""),
-    [kind, setKind] = useState(kindLink ?? initialKind),
+    [kind, setKind] = useState<string>(kindLink ?? "all"),
     [category, setCategory] = useState("All classes");
   const [lastKindLink, setLastKindLink] = useState(kindLink);
   if (kindLink !== lastKindLink) {
@@ -291,9 +283,7 @@ function SearchPage({
     [notes, locked],
   );
   const entries = useMemo(
-    () =>
-      // U4.7 (S-091): the Tools tiles left Discovery, so no catalog entry is held back here any more.
-      facetSearch(catalog, deferredQuery, kind, category, notesById),
+    () => facetSearch(catalog, deferredQuery, kind, category, notesById),
     [deferredQuery, kind, category, notesById],
   );
   // B-30: prepared cases (with their notes and plan) and logged cases match the same search. A logged case that came
@@ -324,9 +314,11 @@ function SearchPage({
     ];
   }, [prepared, logged, kind, locked, p.role]);
   const caseHits = useMemo(() => searchCases(caseRows, deferredQuery, (h) => h), [caseRows, deferredQuery]);
-  // U4.4 fix: "Show all N cases" opens every matching case for this search; a new search starts at two again.
+  // S-218: asked for, the matching cases show a page at a time (CASES_PAGE); a new search starts at two again.
   const caseKey = deferredQuery + "\n" + kind;
-  const [allCasesFor, setAllCasesFor] = useState<string | null>(null);
+  const [openCasesFor, setOpenCasesFor] = useState<string | null>(null);
+  const casesOpen = openCasesFor === caseKey;
+  const [casesShown, showMoreCases] = usePagedCount(caseKey, CASES_PAGE);
   const [shown, showMore] = usePagedCount(
     `${deferredQuery}\n${kind}\n${category}`,
     CATALOG_PAGE,
@@ -359,15 +351,17 @@ function SearchPage({
       return;
     }
     if (!top?.entry) return;
+    // S-217: a name more than one drug shares opens none of them, a short name ("neo") or a class word ("opioid"): the
+    // field gives up focus on submit (the TextInput default), so the keyboard closes and the resident picks a row.
+    if (drugsSharing(catalog, query).has(top.entry.id)) return;
     if (!locked) {
       void recordSearch(query).catch(() => {});
       void recordRecent(top.entry.id).catch(() => {});
     }
     router.push(entryRoute(top.entry));
   };
-  // U4.4 (S-088): the Library root's own blocks (tiles, favourites, recents, More in Library) show only on the Library
-  // tab with no facet; Tools and Plan embed this page on a facet, and tapping their "All" chip keeps their chips.
-  const root = initialKind === "all" && kind === "all";
+  // U4.4 (S-088): the Library root's own blocks (tiles, favourites, recents, More in Library) show with no facet.
+  const root = kind === "all";
   // S-204: from AX1 (stackedRow) the root's four ways in are list rows instead of the 2x2 tiles.
   const { fontScale } = useWindowDimensions();
   const waysAsRows = stackedRow(fontScale);
@@ -376,8 +370,9 @@ function SearchPage({
     .slice(0, 4)
     .map((id) => catalog.find((e) => e.id === id))
     .filter((e) => !!e);
-  // U4.4 fix (hierarchy): with case rows showing, the best reference stands alone above them and the rest follow.
-  const results = resultLayout(entries, caseHits, shown, allCasesFor === caseKey);
+  // U4.4 fix (hierarchy): with case rows showing, the best reference (or the drugs of one short name,
+  // "neo", S-217) stands alone above them and the rest follow.
+  const results = resultLayout(entries, caseHits, shown, casesOpen ? casesShown : CASES_SHOWN, leadingDrugs(deferredQuery));
   // U4.4 fix 6 (copy): no "0 references" line under the no-results state; the count shows only when there is a row.
   const count = entries.length ? (
     <View
@@ -395,16 +390,8 @@ function SearchPage({
     </View>
   ) : null;
   return (
-    <Screen
-      title={title}
-      subtitle={
-        title === "Plan"
-          ? "Equipment, context and a shared plan."
-          : // U4.4 (S-088): the Library root opens on its search field, with no line above it.
-            undefined
-      }
-    >
-      {lead}
+    // U4.4 (S-088): the Library root opens on its search field, with no line above it.
+    <Screen title="Library">
       <LibrarySearchField
         value={query}
         onChange={setQuery}
@@ -413,8 +400,8 @@ function SearchPage({
         placeholder={kind === "procedure" ? "Search procedures…" : undefined}
       />
       {/* U4.4 (S-088): while the field has text the results come first, right under it. A facet chosen before typing
-          still applies, so it is named here with a way out instead of hiding behind the type chips: on Library and on
-          Tools alike, the button widens the search to every type. */}
+          still applies, so it is named here with a way out instead of hiding behind the type chips: the button widens
+          the search to every type. */}
       {!!query && kind !== "all" && (
         <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <Txt muted size={15}>
@@ -553,8 +540,7 @@ function SearchPage({
           </Private>
         </>
       )}
-      {/* U4.4 (S-088): the root's tiles are the one way in; the chips switch facets once one is chosen. Tools and Plan
-          start on a facet and keep their chips, "All" included. */}
+      {/* U4.4 (S-088): the root's tiles are the one way in; the chips switch facets once one is chosen. */}
       {!query && !root && (
         <Choice
           label="Browse by type"
@@ -588,40 +574,6 @@ function SearchPage({
             ))}
           </ScrollView>
         </>
-      )}
-      {/* U2.3b (S-077, D-60): every category tile is slate and told apart by its icon. Amber here read as the caution it
-          means on drug pages. U4.7 (S-091): Tools is its own screen (app/(tabs)/or/tools.tsx); its tile grid left here. */}
-      {!query && title === "Prepare" && (
-        <Grid>
-          <Tile
-            title="Room setup"
-            subtitle="Resume your preparation"
-            icon="check"
-            tone="slate"
-            onPress={() => router.push("/preflight")}
-          />
-          <Tile
-            title="Pediatric sizing"
-            subtitle="ETT, LMA, blade, doses"
-            icon="baby"
-            tone="slate"
-            onPress={() => router.push("/appstore/pediatric")}
-          />
-          <Tile
-            title="Pediatric checklist"
-            subtitle="Saved age, weight & checks"
-            icon="list"
-            tone="slate"
-            onPress={() => router.push("/pediatric-setup")}
-          />
-          <Tile
-            title="Airway assessment"
-            subtitle="Mallampati, LEMON, STOP-Bang"
-            icon="airway"
-            tone="slate"
-            onPress={() => router.push("/appstore/airway")}
-          />
-        </Grid>
       )}
       {!query && count}
       {!query && root && (
@@ -668,7 +620,7 @@ function SearchPage({
       )}
       {/* U4.4 (S-088): the results as grouped lists of flat rows (rule 2: one surface, a hairline between rows, no box
           per row). U4.4 fix (hierarchy): the best reference comes first; the resident's matching cases follow under one
-          "Your cases" label, two at most until "Show all N cases"; then the other references. With no case match the
+          "Your cases" label, two at most until more are asked for; then the other references. With no case match the
           references are one list. */}
       {results.top.length > 0 && (
         <RowGroup>
@@ -700,8 +652,8 @@ function SearchPage({
             ))}
             {results.hiddenCases > 0 && (
               <ShowAllRow
-                title={`Show all ${caseHits.length} cases`}
-                onPress={() => setAllCasesFor(caseKey)}
+                title={moreCasesTitle(results.cases.length, caseHits.length)}
+                onPress={casesOpen ? showMoreCases : () => setOpenCasesFor(caseKey)}
               />
             )}
           </RowGroup>
@@ -733,11 +685,11 @@ function SearchPage({
           />
           {/* U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too. */}
           <Button
-            title={kind === initialKind && category === "All classes" ? "Clear search" : "Clear search and filters"}
+            title={kind === "all" && category === "All classes" ? "Clear search" : "Clear search and filters"}
             subtle
             onPress={() => {
               setQuery("");
-              setKind(initialKind);
+              setKind("all");
               setCategory("All classes");
             }}
           />

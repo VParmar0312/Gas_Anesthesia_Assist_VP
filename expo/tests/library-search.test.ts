@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { catalog } from "../content/catalog";
 import { pageType } from "../content/sectionState";
 import {
+  CASES_PAGE,
   CASES_SHOWN,
   facetSearch,
   inFacet,
@@ -242,7 +243,7 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   // Three groups: the best reference; "Your cases" with its Show all row; the other references.
   assert.match(block, /^\{results\.top\.length > 0 && \(\s*<RowGroup>\s*\{results\.top\.map\(\(e\) => \(\s*<ResultRow key=\{e\.id\} entry=\{e\} query=\{query\} \/>/);
   assert.match(block, /\{results\.cases\.length > 0 && \(\s*<>\s*<Heading>Your cases<\/Heading>\s*<RowGroup>\s*\{results\.cases\.map\(\(h\) => \(\s*<CaseHit/);
-  assert.match(block, /\{results\.hiddenCases > 0 && \(\s*<ShowAllRow\s+title=\{`Show all \$\{caseHits\.length\} cases`\}/);
+  assert.match(block, /\{results\.hiddenCases > 0 && \(\s*<ShowAllRow\s+title=\{moreCasesTitle\(results\.cases\.length, caseHits\.length\)\}\s+onPress=\{casesOpen \? showMoreCases : \(\) => setOpenCasesFor\(caseKey\)\}/);
   assert.match(block, /\{results\.more\.length > 0 && \(\s*<>\s*<Heading>More references<\/Heading>\s*<RowGroup>\s*\{results\.more\.map\(\(e\) => \(\s*<ResultRow key=\{e\.id\} entry=\{e\} query=\{query\} \/>/);
   assert.doesNotMatch(block, /\bsubtle\b/, "no filled button inside the lists");
   assert.equal(block.match(/<RowGroup>/g)?.length, 3);
@@ -276,7 +277,7 @@ test("U4.4 fix (hierarchy): the best reference leads, then at most two of the re
   assert.equal(folded.hiddenCases, 9, "Show all 11 cases");
   assert.deepEqual(folded.more, refs.slice(1, 40));
   assert.ok(folded.more.length >= 1);
-  const open = resultLayout(refs, cases, 40, true);
+  const open = resultLayout(refs, cases, 40, CASES_PAGE);
   assert.deepEqual(open.cases, cases);
   assert.equal(open.hiddenCases, 0);
   // No case match: the page's references are one list, as before.
@@ -390,7 +391,7 @@ test("U4.4 fix: the no-results hint names nothing that is hidden while typing", 
 
 test("U4.4 fix 2: the Library root offers one way to each place; the chips appear once a facet is chosen", () => {
   // The tiles (Case setups, Nerve blocks, Calculators, Crisis) are the root's way in, so the chips that duplicate
-  // them hide while the facet is "all"; Tools and Plan start on a facet and keep their chips.
+  // them hide while the facet is "all"; Plan's link starts on procedures, with the chips.
   assert.doesNotMatch(discovery, /\{!query && \(\s*<Choice/);
   assert.match(discovery, /\{!query && !root && \(\s*<Choice\s+label="Browse by type"/);
   // Choosing "all" from the chips must bring the root back, so "all" stays an option.
@@ -433,8 +434,8 @@ test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border an
   assert.match(tile, /plain = false,/, "opt-in");
   assert.match(tile, /borderWidth: plain \? 0 : 1,/);
   assert.match(tile, /minHeight: plain \? 44 : 153,/, "44 pt target, no fixed tile height");
-  // Every Tile on the root (the four ways in; the five shortcuts are list rows, U4.4 fix 6) is plain; Tools and Prepare
-  // are unchanged.
+  // Every Tile on the root (the four ways in; the five shortcuts are list rows, U4.4 fix 6) is plain. S-221: the root's
+  // grid is the only one left in this file.
   const root = (marker: string) => {
     const at = discovery.indexOf(marker);
     return discovery.slice(discovery.lastIndexOf("<Grid>", at), discovery.indexOf("</Grid>", at));
@@ -444,14 +445,12 @@ test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border an
     assert.ok(tiles.length >= 4);
     for (const t of tiles) assert.match(t, /\n\s+plain\n/, t.slice(0, 40));
   }
-  for (const other of ['title="Clinical calculators"', 'title="Room setup"'])
-    assert.doesNotMatch(root(other), /\bplain\b/, other);
+  assert.equal(discovery.match(/<Grid>/g)?.length, 1);
   // Crisis is told apart by its rose icon box and chevron (the tone), not by a border.
   assert.match(root('title="Crisis"'), /title="Crisis"\s+subtitle="Step-by-step protocols"\s+tone="rose"\s+icon="crisis"\s+plain/);
 });
 
-test("U4.4 fix 4: the facet note widens the search to every type, on Library and on Tools alike", () => {
-  // Tools starts on the tool facet; its note used to send the search back to that same facet.
+test("U4.4 fix 4: the facet note widens the search to every type", () => {
   const note = discovery.slice(discovery.indexOf("{!!query && kind"), discovery.indexOf("{!locked && !query && searches.length"));
   assert.match(note, /^\{!!query && kind !== "all" && \(/);
   assert.match(note, /title="Search all types"\s+plain\s+onPress=\{\(\) => \{\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
@@ -468,13 +467,13 @@ test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, the Log tab's,
 
 test("U4.4 fix 4: the Library root has no subtitle; the search field is the first thing under the title", () => {
   assert.doesNotMatch(discovery, /Clinical context, a little easier to find\./);
-  assert.match(discovery, /: \/\/ U4\.4 \(S-088\): the Library root opens on its search field, with no line above it\.\s+undefined/);
+  assert.match(discovery, /<Screen title="Library">\s*<LibrarySearchField\b/);
 });
 
-test("U4.4 fix 3: the root's blocks belong to the Library tab only; Tools and Plan keep their chips after tapping All", () => {
-  // Tools (initialKind "tool") and Plan ("procedure") embed this page; their "All" chip sets kind "all". That must not
-  // hide their chips or draw the Library's rose Crisis tile beside Tools' own Crisis protocols tile.
-  assert.match(discovery, /const root = initialKind === "all" && kind === "all";/);
+test("U4.4 fix 3: the root's blocks show only with no facet chosen, all through the one root flag", () => {
+  // S-221: no screen embeds this page on a facet any more, so the flag is the facet alone.
+  assert.match(discovery, /const root = kind === "all";/);
+  assert.doesNotMatch(discovery, /params\.kind === "drug"|kind=drug/, "no link opens the drug list since S-006");
   assert.doesNotMatch(discovery, /\{!query && kind (===|!==) "all"/, "no root-only block gated on the facet alone");
   for (const marker of ['title="Case setups"', "<Heading>More in Library</Heading>"]) {
     const at = discovery.indexOf(marker);
@@ -488,10 +487,10 @@ test("U4.4 fix 6 (copy): with no results the button names what it clears, and no
   const empty = discovery.slice(discovery.indexOf("{!entries.length && ("), discovery.indexOf("{!!query && count}"));
   assert.match(
     empty,
-    /title=\{kind === initialKind && category === "All classes" \? "Clear search" : "Clear search and filters"\}/,
+    /title=\{kind === "all" && category === "All classes" \? "Clear search" : "Clear search and filters"\}/,
     "'Clear search' with no facet or class set; 'and filters' only when one is",
   );
-  assert.match(empty, /setQuery\(""\);\s*setKind\(initialKind\);\s*setCategory\("All classes"\);/);
+  assert.match(empty, /setQuery\(""\);\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
   // The count row is drawn only when there is an entry; both places it shows read the same element.
   assert.match(discovery, /const count = entries\.length \? \(\s*<View/);
   assert.match(discovery, /<Badge label="OFFLINE COLLECTION" \/>\s*<\/View>\s*\) : null;/);

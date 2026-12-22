@@ -189,7 +189,7 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
     .readFileSync(path.join(root, "features/Discovery.tsx"), "utf8")
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\s+/g, " ");
-  // Every <Tile> the file draws, grouped by the <Grid> it sits in (the OR tools, Prepare and Library root grids).
+  // Every <Tile> the file draws, grouped by the <Grid> it sits in (the Library root grid).
   const grids = [...src.matchAll(/<Grid>(.*?)<\/Grid>/g)].map((g) =>
     [...g[1].matchAll(/<Tile (.*?) \/>/g)].map((m) => ({
       title: m[1].match(/\btitle="([^"]+)"/)?.[1],
@@ -202,7 +202,8 @@ test("U2.3b (D-60): every category tile in Discovery is slate and told apart by 
   // U4.4 (S-088): the Library root's five tiles became four ways in (Crisis among them); its other shortcuts are list
   // rows (U4.4 fix 6, rule 2), not tiles. U4.7 (S-091): the four OR tools tiles left with Discovery's Tools page; Tools
   // is a grouped list of rows (its panels are in slateScreens below, and its crisis row is EntryRow's crisis tone).
-  assert.equal(tiles.length, 8, "four Prepare and four Library root tiles");
+  // S-221: the four Prepare tiles left too; no screen drew that page.
+  assert.equal(tiles.length, 4, "the four Library root tiles");
   for (const tile of tiles) {
     assert.ok(tile.title && tile.icon, "a Tile has a literal title and icon");
     // A tone held in a variable or an expression would not be seen here, so it is refused: the tone is a literal.

@@ -61,6 +61,21 @@ for (const row of searchAliases)
   for (const id of row.ids)
     extraAliases.set(id, [...(extraAliases.get(id) ?? []), row.alias]);
 
+/** Every alias of a page, its own and the extra ones, as the search compares them. */
+const aliasesOf = (e: Entry) => [...e.aliases, ...(extraAliases.get(e.id) ?? [])].map(normalize);
+
+/** S-217: the drugs that have exactly this query as an alias, the catalog's class words ("opioid") included. */
+export function drugsWithAlias(entries: Entry[], query: string): Entry[] {
+  const q = normalize(query);
+  return q ? entries.filter((e) => e.kind === "drug" && aliasesOf(e).includes(q)) : [];
+}
+
+/** S-217: the ids content/searchAliases.ts lists for exactly this query: brands and short names, no class words. */
+export function shortNameIds(query: string): string[] {
+  const q = normalize(query);
+  return searchAliases.filter((row) => normalize(row.alias) === q).flatMap((row) => row.ids);
+}
+
 /**
  * S-087: among equal scores for a typed query, a crisis comes first, then a drug, then a tool, then
  * everything else. An empty query (the Library browse list) keeps plain title order.
@@ -79,13 +94,13 @@ export function searchEntries(
   return entries
     .filter((e) => kind === "all" || e.kind === kind)
     .map((e) => {
-      const aliases = [...e.aliases, ...(extraAliases.get(e.id) ?? [])];
+      const aliases = aliasesOf(e);
       return {
         e,
         score: score(
           q,
           normalize(e.title),
-          aliases.map(normalize),
+          aliases,
           normalize(
             `${e.title} ${e.summary} ${aliases.join(" ")} ${notes[e.id] ?? ""}`,
           ),

@@ -18,9 +18,11 @@ test("tab roots carry no Back button (Apple HIG: a tab's root has no back)", () 
   }
 });
 
-test("Plan and Library each have their own subtitle", () => {
+test("Plan and Library each have their own title and share no subtitle", () => {
+  // S-221: Plan no longer embeds the Library page, so Library's frame is its title alone, with no words for Plan.
   const src = read("discovery");
-  assert.match(src, /title === "Plan"\s*\?\s*"Equipment, context and a shared plan\."/);
+  assert.match(src, /<Screen title="Library">/);
+  assert.doesNotMatch(src, /title === "Plan"|Equipment, context and a shared plan/);
   assert.match(read("plan"), /title="Plan"/);
 });
 

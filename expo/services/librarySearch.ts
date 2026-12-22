@@ -5,7 +5,7 @@
  */
 import type { Entry } from "../content/catalog";
 import { pageType } from "../content/sectionState";
-import { searchEntries } from "./search";
+import { drugsWithAlias, searchEntries, shortNameIds } from "./search";
 import { AX1, AX3 } from "../constants/theme";
 
 /** The type chips under Library's search field, in order; "block" is the nerve-block facet. */
@@ -48,23 +48,54 @@ export function topRow<C>(cases: C[], entries: Entry[]): TopRow<C> | undefined {
   return undefined;
 }
 
-/** U4.4 fix (hierarchy): how many of the resident's cases show before "Show all N cases" (B-30). */
+/**
+ * S-217: the drugs the Search key opens none of by itself: the query is exactly an alias of more than one drug, a short
+ * name ("neo") or a class word of the catalog's own aliases ("opioid", "emergency"). Empty for any other query. This
+ * decides the key alone; the layout goes by leadingDrugs.
+ */
+export function drugsSharing(entries: Entry[], query: string): Set<string> {
+  const drugs = drugsWithAlias(entries, query);
+  return new Set(drugs.length > 1 ? drugs.map((e) => e.id) : []);
+}
+
+/**
+ * S-217: the drugs that lead the results together: the query is one short name of more than one drug ("neo" is
+ * phenylephrine and neostigmine). A class word is not a short name, so "emergency" keeps one reference above the
+ * resident's own emergency cases.
+ */
+export function leadingDrugs(query: string): Set<string> {
+  const ids = shortNameIds(query);
+  return new Set(ids.length > 1 ? ids : []);
+}
+
+/** U4.4 fix (hierarchy): how many of the resident's cases show before the rest are asked for (B-30). */
 export const CASES_SHOWN = 2;
+
+/** S-218: how many of the resident's cases each page adds once they are asked for (B-39; the Log tab's page too). */
+export const CASES_PAGE = 30;
+
+/** S-218: the last row of "Your cases": "Show all" only when one page holds them all. */
+export function moreCasesTitle(shown: number, total: number): string {
+  return total > CASES_PAGE ? `Show more cases (${shown} of ${total} shown)` : `Show all ${total} cases`;
+}
 
 /**
  * U4.4 fix (hierarchy): how Library's results are laid out while the field has text. The best reference comes first,
  * on its own; the resident's matching cases follow under "Your cases", CASES_SHOWN of them until the resident asks for
- * all; then the other references on the page. With no case match the page's references stay one list (`top`).
+ * more, then a page at a time (S-218); then the other references on the page. With no case match the page's references
+ * stay one list (`top`). S-217: the drugs of one short name (`leading`, leadingDrugs) stand together above the cases.
  */
 export function resultLayout<C>(
   entries: Entry[],
   cases: C[],
   shown: number,
-  allCases = false,
+  casesShown = CASES_SHOWN,
+  leading: Set<string> = new Set(),
 ): { top: Entry[]; cases: C[]; hiddenCases: number; more: Entry[] } {
   const page = entries.slice(0, shown);
-  const split = cases.length ? 1 : page.length;
-  const visible = allCases ? cases : cases.slice(0, CASES_SHOWN);
+  const rest = page.findIndex((e) => !leading.has(e.id));
+  const split = cases.length && rest >= 0 ? Math.max(1, rest) : page.length;
+  const visible = cases.slice(0, casesShown);
   return {
     top: page.slice(0, split),
     cases: visible,

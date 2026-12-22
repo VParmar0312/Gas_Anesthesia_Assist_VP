@@ -375,6 +375,34 @@ const server = http
     await page.getByText(/^Checklist \(/).first().waitFor();
     await finish(flow.taps <= 3,"case and checklist open");
 
+    // S-223: a drug's dose from Today through search. The field takes the cursor by itself, so the taps are Today's search
+    // bar and the drug's row; the dose must be on the drug page's first screen with nothing scrolled.
+    await go("/today");
+    start("A drug's dose from Today through search (rocuronium)", 2);
+    try {
+      await tap("Search drugs, tools, labs…");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search names, aliases or topics",
+        null, { timeout: 8000 });
+      await page.keyboard.type("rocuronium");
+      flow.typed += 10;
+      flow.path.push("type 10 chars");
+      const row = page.getByRole("button", { name: /^DRUG\s*Rocuronium/ }).filter({ visible: true }).first();
+      await row.waitFor({ timeout: 8000 });
+      flow.taps += 1;
+      flow.decisions += 1;
+      flow.path.push('"Rocuronium"');
+      await row.click();
+      await page.waitForURL(/\/library\/drug-9$/, { timeout: 8000 });
+      const dose = page.getByTestId("dose-chip").filter({ visible: true }).first();
+      await dose.waitFor({ timeout: 8000 });
+      const box = await dose.boundingBox();
+      const bottom = Math.round(box.y + box.height);
+      const text = (await dose.innerText()).replace(/\s+/g, " ");
+      await finish(flow.taps <= 2 && box.y >= 0 && bottom <= 852, `dose "${text}" on screen, bottom ${bottom} of 852 px, no scroll`);
+    } catch (e) {
+      await finish(false, `no dose: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+
     // U3.7 (S-083): first run, on a clean phone again (a new browser context, so nothing from the flows above). The
     // welcome card's sample is logged (budget 5 taps, 0 characters), the first-run sheet that follows is answered, and
     // then the first real countable case is logged the way review-journeys.js's capture journey logs it ("Capture:
