@@ -70,6 +70,8 @@ import { KeyboardDone, keyboardDoneId, useKeyboardHeight } from "./KeyboardDone"
 import { AX1, roleCaps, typeScale } from "../constants/theme";
 import { AddToCase } from "./case/AddToCase";
 import { ResultToNotes } from "./case/DoseToNotes";
+import { clearShared, firstOffered, share } from "../content/sharedValues";
+import { SharedValueChip, useSharedValues } from "./SharedValueChips";
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
 
@@ -115,7 +117,13 @@ export function ToolPanel({
     [tool, values],
   );
   const doneId = `tool-done-${useId()}`;
+  // U4.8 (S-092, D-108): with "Offer these values in other tools" on, a weight, height, age or sex typed here is
+  // kept in memory and offered in other calculators as a chip; never filled unasked. A confirm tool neither gives nor
+  // takes one.
+  const shareOn = useSharedValues();
   if (!tool) return <Txt>Check the link or search the library.</Txt>;
+  // U4.8 fix (hierarchy): the first chip row carries the one "Clear shared values" link.
+  const clearRow = firstOffered(shareOn, tool, values);
   const change = (key: string, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setResults([]);
@@ -181,50 +189,74 @@ export function ToolPanel({
         </Notice>
       ) : null}
       {tool.choices?.map((c) => (
-        <Choice
-          key={c.id}
-          label={c.label}
-          value={values[c.id] ?? c.initial ?? ""}
-          onChange={(v) => {
-            setEditing(null);
-            change(c.id, v);
-          }}
-          options={c.values}
-          // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
-          // between words, never inside one.
-          labelCap={(row, size) => optionLabelCap(c.values, row, size)}
-          // U4.6 fix 8: the choice's own label by the same rule.
-          titleCap={(row, size) => wordFitCap([c.label], row, size)}
-        />
+        <React.Fragment key={c.id}>
+          <Choice
+            label={c.label}
+            value={values[c.id] ?? c.initial ?? ""}
+            onChange={(v) => {
+              setEditing(null);
+              change(c.id, v);
+              if (shareOn) share(tool, c.id, v);
+            }}
+            options={c.values}
+            // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
+            // between words, never inside one.
+            labelCap={(row, size) => optionLabelCap(c.values, row, size)}
+            // U4.6 fix 8: the choice's own label by the same rule.
+            titleCap={(row, size) => wordFitCap([c.label], row, size)}
+          />
+          <SharedValueChip
+            on={shareOn}
+            tool={tool}
+            id={c.id}
+            current={values[c.id] ?? c.initial ?? ""}
+            fill={(v) => change(c.id, v)}
+            clear={clearRow === c.id}
+          />
+        </React.Fragment>
       ))}
       {tool.fields.map((f) => {
         // U4.6 fix 8 (copy): the unit chosen in place of a placeholder ("see direction"), one parenthetical only.
         const unit = shownFieldUnit(tool, f, values);
         const title = fieldTitle(f.label, unit);
         return (
-          <Field
-            key={f.id}
-            label={f.label}
-            unit={unit || undefined}
-            title={title}
-            // U4.6 fix 8 (typography): the label wraps only between words, as the option labels do.
-            labelCap={(width, size) => wordFitCap([title], width, size)}
-            inputRef={(node) => {
-              inputs.current[f.id] = node;
-            }}
-            keyboard="decimal-pad"
-            value={values[f.id] ?? ""}
-            onChange={(v) => {
-              setEditing(f.id);
-              change(f.id, v);
-            }}
-            onFocus={() => setFocusedId(f.id)}
-            onBlur={() => {
-              setEditing(null);
-              setFocusedId(null);
-            }}
-            accessoryId={keyboardDoneId(doneId)}
-          />
+          <React.Fragment key={f.id}>
+            <Field
+              label={f.label}
+              unit={unit || undefined}
+              title={title}
+              // U4.6 fix 8 (typography): the label wraps only between words, as the option labels do.
+              labelCap={(width, size) => wordFitCap([title], width, size)}
+              inputRef={(node) => {
+                inputs.current[f.id] = node;
+              }}
+              keyboard="decimal-pad"
+              value={values[f.id] ?? ""}
+              onChange={(v) => {
+                setEditing(f.id);
+                change(f.id, v);
+                // U4.8 fix (backspace): what the field held before, so a deletion's fragment is never kept.
+                if (shareOn) share(tool, f.id, v, Date.now(), values[f.id] ?? "");
+              }}
+              onFocus={() => setFocusedId(f.id)}
+              onBlur={() => {
+                setEditing(null);
+                setFocusedId(null);
+                // U4.8 fix (backspace): leaving a field typed in (blur, the Done key) keeps what it holds, if valid.
+                // `editing` is still this render's value here: the field was typed in since it took focus.
+                if (shareOn && editing === f.id) share(tool, f.id, values[f.id] ?? "");
+              }}
+              accessoryId={keyboardDoneId(doneId)}
+            />
+            <SharedValueChip
+              on={shareOn}
+              tool={tool}
+              id={f.id}
+              current={values[f.id] ?? ""}
+              fill={(v) => change(f.id, v)}
+              clear={clearRow === f.id}
+            />
+          </React.Fragment>
         );
       })}
       {tool.fields.length ? <KeyboardDone id={doneId} /> : null}
@@ -263,6 +295,8 @@ export function ToolPanel({
           setError("");
           setConfirmed(false);
           setEditing(null);
+          // U4.8 (D-108): Reset also forgets every value kept for other tools.
+          clearShared();
         }}
       />
       {/* U4.6 (D-14): every formula shown, not folded. */}

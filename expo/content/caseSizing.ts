@@ -9,6 +9,8 @@ import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
 import { boardAge } from "./acgme/board";
 import { toolDefinitions, type ToolDefinition } from "./tools";
+// E-16: a weight field that asks for another basis never takes the measured weight (one rule, shared with U4.8).
+import { OTHER_WEIGHT } from "./weightBasis";
 
 export interface CaseMeasures {
   weightKg?: number;
@@ -93,9 +95,6 @@ const inRange = (f: ToolDefinition["fields"][number], v: number) =>
   (f.min === undefined || v >= f.min) && (f.max === undefined || v <= f.max);
 
 /** The fields of one tool that this case can fill, as strings ready for the tool's inputs. */
-/** E-16: a weight field that asks for another basis ("Lean body weight") never takes the measured weight. */
-const OTHER_WEIGHT = /\b(?:lean|ideal|predicted|adjusted)\b/i;
-
 export function prefillFor(
   tool: ToolDefinition,
   m: CaseMeasures,

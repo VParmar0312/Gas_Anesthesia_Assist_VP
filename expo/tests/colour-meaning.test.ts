@@ -941,6 +941,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "features/case/SampleRow.tsx": 1,
     // Control (U3.7 review fix, S-083): the first-run sheet's title bar Skip text button, as iOS draws a bar button.
     "features/welcome/FirstRunSheet.tsx": 1,
+    // Control (U4.8 fix, hierarchy, S-092): the "Clear shared values" text link at the end of a calculator's first
+    // shared-value chip row (its word only; the chip and its value are the text colour, its time muted).
+    "features/SharedValueChips.tsx": 1,
     // Control: the label overlay slider's track.
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).

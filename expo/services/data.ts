@@ -215,6 +215,11 @@ export interface Preferences {
   orDim?: OrDimSetting;
   /** G-02: sliders are dragged or typed into; the choice is remembered. Absent means slider. */
   sliderEntry?: "slider" | "keypad";
+  /**
+   * U4.8 (S-092, D-108): a weight, height, age or sex typed in one calculator is offered as a chip in the others. Absent
+   * means off. Only the choice is stored; the values stay in memory (content/sharedValues.ts).
+   */
+  shareToolValues?: "off" | "on";
   /** D-16: residency start (YYYY-MM-DD) and length, for pace and forecast. Absent until the resident sets them. */
   residencyStart?: string;
   residencyYears?: "3" | "4";
@@ -280,6 +285,8 @@ export const preferencesStore = new Store<Preferences>(
       (p.orDim === undefined || ["auto", "on", "off"].includes(p.orDim)) &&
       (p.sliderEntry === undefined ||
         ["slider", "keypad"].includes(p.sliderEntry)) &&
+      (p.shareToolValues === undefined ||
+        ["off", "on"].includes(p.shareToolValues)) &&
       (p.residencyStart === undefined ||
         /^\d{4}-\d{2}-\d{2}$/.test(p.residencyStart)) &&
       (p.residencyYears === undefined ||

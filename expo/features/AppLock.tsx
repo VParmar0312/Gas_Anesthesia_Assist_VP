@@ -11,6 +11,7 @@ import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { LockSession } from "../services/lockSession";
+import { clearWhenAway, clearWhenLocked } from "../content/sharedValues";
 import { appLockStore, useStore } from "../services/data";
 import {
   coverScreen,
@@ -23,6 +24,11 @@ import {
 const native = Platform.OS === "ios" || Platform.OS === "android";
 
 const session = new LockSession(native);
+// U4.8 (S-092, D-108): values kept for other calculators are forgotten when the lock engages.
+clearWhenLocked(session);
+// U4.8 fix (a): and when Gas comes back after being away for the lock's timeout or longer, on every platform, whether
+// or not the lock is on or the phone can lock (the lock's own away rule, its timeout setting or the default).
+clearWhenAway(AppState, () => appLockStore.snapshot().data);
 
 export const useLock = () =>
   React.useSyncExternalStore(

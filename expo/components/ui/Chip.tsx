@@ -25,12 +25,19 @@ export function Chip({
   icon,
   selected,
   onPress,
+  runs,
 }: {
   label: string;
   icon?: IconName;
   /** A toggle chip; leave out for a chip that only acts. */
   selected?: boolean;
   onPress?: () => void;
+  /**
+   * U4.8 fix (typography): the label drawn as runs of text with their own roles (a value in the numeral role, its unit
+   * lighter, a time muted: content/sharedValues.ts), inside the chip's one body-role line. `label` stays the spoken
+   * name. Leave out to draw `label` as it is.
+   */
+  runs?: React.ReactNode;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -61,7 +68,7 @@ export function Chip({
       ) : icon ? (
         <Icon name={icon} color={t.muted} scale={fontScale} />
       ) : null}
-      <Text style={{ ...textRoles.body, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{label}</Text>
+      <Text style={{ ...textRoles.body, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{runs ?? label}</Text>
     </>
   );
   if (!onPress)
@@ -82,6 +89,7 @@ export function Chip({
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={runs ? label : undefined}
       accessibilityState={selected === undefined ? undefined : { selected: on }}
       aria-pressed={selected}
       onPress={onPress}

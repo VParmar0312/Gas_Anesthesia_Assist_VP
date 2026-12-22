@@ -21,6 +21,7 @@ import { acgmeHostMode, hostLabel } from "../../../content/acgme/devSite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   preferencesStore,
+  appLockStore,
   caseStore,
   useStore,
   Preferences,
@@ -55,6 +56,7 @@ import { useAccount } from "../../../features/useAccount";
 import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
 import { crashProbe } from "../../../features/dev/crashProbe";
+import { clearShared } from "../../../content/sharedValues";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -81,6 +83,10 @@ function SettingsForm() {
     feedback?: string;
   }>();
   const { data: p, loaded, error } = useStore(preferencesStore);
+  // U4.8 fix (a): shared tool values are cleared after this long away from Gas, the app lock's own timeout (its
+  // setting, or the default), whether or not the lock is on (content/sharedValues.ts clearWhenAway).
+  const { data: lock } = useStore(appLockStore);
+  const awayMinutes = `${lock.timeoutMinutes} minute${lock.timeoutMinutes === 1 ? "" : "s"}`;
   // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
   const nativeShell = useNativeShellPossible();
   const [institution, setInstitution] = useState(p.institution),
@@ -299,6 +305,24 @@ function SettingsForm() {
           value={p.sliderEntry ?? "slider"}
           onChange={(v) => update("sliderEntry", v)}
         />
+        {/* U4.8 (S-092, D-108): opt-in, off unless set; turning it off forgets every value kept. The label is D-108's
+            wording. On | Off in the same order as Haptics below (fix: native feel), so the two binary choices never
+            read in opposite orders. */}
+        <Choice
+          label="Offer these values in other tools"
+          display={sentence}
+          options={["on", "off"]}
+          value={p.shareToolValues ?? "off"}
+          onChange={(v) => {
+            update("shareToolValues", v);
+            if (v === "off") clearShared();
+          }}
+        />
+        {/* U4.8 fix (copy): what the code does, in at most 20 words; the full rule is in Privacy. */}
+        <Txt muted size={13}>
+          Offers weight, height, age and sex across tools. Never saved; cleared
+          on lock, on close and after {awayMinutes} away.
+        </Txt>
         <Choice
           label="Haptics"
           display={sentence}
@@ -342,6 +366,19 @@ function SettingsForm() {
           server. The AI features above are off until you allow them; each then
           sends only what it describes, after the identifier check, and Gas
           keeps none of that text. Offline references are bundled.
+        </Txt>
+        {/* U4.8 (S-092, D-108): the full rule for "Offer these values in other tools" (Appearance). */}
+        {/* U4.8 fix (copy): each clear named here is one the code makes (content/sharedValues.ts clearShared callers). */}
+        <Txt>
+          Offer these values in other tools is off unless you turn it on. When
+          on, a weight, height, age or sex you type in a tool is offered in the
+          other tools with the same field, with the time you typed it (and the
+          day, if not today); nothing is filled until you tap it. The values
+          are never saved or sent: they stay in memory on this phone only. They
+          are cleared by Reset inputs, Clear shared values or turning the
+          setting off, when Gas locks, when you come back after {awayMinutes}{" "}
+          or more away from Gas (the app lock’s timeout, even with the lock
+          off), and when Gas closes. An age of 90 or more is never offered.
         </Txt>
       </Accordion>
       <Accordion title="Data: export, backup, import, recovery" tone="slate">
