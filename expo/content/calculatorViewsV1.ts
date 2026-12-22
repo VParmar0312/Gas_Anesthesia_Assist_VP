@@ -162,8 +162,9 @@ export const fluidsView: CalcView = {
 
 /**
  * V-D52e: allowable blood loss by the two textbook methods, beside v1's EBV × (Hct start − Hct lowest) / Hct start,
- * which is kept: it gives the smallest of the three figures. M&M 7e ch 51: 3 × the red cell volume lost, with blood
- * volume kept up. Barash 9e ch 17 (acute normovolemic hemodilution): EBV × (Hct start − Hct target) / average Hct.
+ * which is kept. S-402: which of the three is smallest depends on the start (M&M's is, below about 33.3%), so the text
+ * ranks none of them. M&M 7e ch 51: 3 × the red cell volume lost, with blood volume kept up. Barash 9e ch 17 (acute
+ * normovolemic hemodilution): EBV × (Hct start − Hct target) / average Hct.
  */
 export function bloodViewV1(
   ebvMl: number,
@@ -179,9 +180,9 @@ export function bloodViewV1(
     body:
       `Morgan & Mikhail 7e ch 51 take 3 × the red cell volume lost, with blood volume kept up: ${fmt(mm)} mL here. ` +
       `Barash 9e ch 17 divide by the average of the two hematocrits: ${fmt(barash)} mL. The figure above divides by ` +
-      "the starting hematocrit and is the smallest of the three. Morgan & Mikhail add that a patient with a normal " +
-      "hematocrit is generally transfused only after losing more than 10–20% of blood volume, timed by the " +
-      "procedure, the patient's conditions and the rate of loss.",
+      "the starting hematocrit. Morgan & Mikhail add that a patient with a normal hematocrit is generally transfused " +
+      "only after losing more than 10–20% of blood volume, timed by the procedure, the patient's conditions and the " +
+      "rate of loss.",
     sources: ["mm7-ch51", "barash9-ch17"],
   };
 }

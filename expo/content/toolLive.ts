@@ -10,6 +10,7 @@ import {
   calculateTool,
   toolDefinitions,
   withInitialChoices,
+  type ResultRow,
   type ToolDefinition,
   type ToolField,
 } from "./tools";
@@ -17,7 +18,7 @@ import { citeList } from "./citeLabel";
 import { typedNumber } from "../utils/calculations";
 import { AX1, typeScale } from "../constants/theme";
 
-export type ToolRow = { label: string; value: string };
+export type ToolRow = ResultRow;
 
 /** No confirm step: the result follows the inputs. */
 export const isLive = (tool: Pick<ToolDefinition, "confirm">) => !tool.confirm;
@@ -36,15 +37,18 @@ export function fieldUnit(
   );
 }
 
-/** Every required field has a value and every choice an answer (a choice's `initial` counts as one). */
+/**
+ * Every required field has a value and every choice an answer (a choice's `initial` counts as one), but for those the
+ * other inputs make unnecessary (S-406).
+ */
 export function inputsComplete(
   tool: ToolDefinition,
   values: Record<string, string>,
 ): boolean {
   const v = withInitialChoices(tool, values);
   return (
-    tool.fields.every((f) => f.optional || (v[f.id] ?? "").trim() !== "") &&
-    (tool.choices ?? []).every((c) => (v[c.id] ?? "") !== "")
+    tool.fields.every((f) => f.optional || f.notNeeded?.(v) || (v[f.id] ?? "").trim() !== "") &&
+    (tool.choices ?? []).every((c) => c.notNeeded?.(v) || (v[c.id] ?? "") !== "")
   );
 }
 
@@ -261,12 +265,23 @@ export function heroShape(value: string): boolean {
  * - local-max 2: "Lower of the two (…)", the maximum, after "By weight (mg/kg × kg)" and "Absolute cap".
  * - opioid-convert 3: "<new opioid> after <n>% reduction", the converted dose, after the oral and IV morphine
  *   equivalents and the calculated equianalgesic dose (Barash 9e: give less than the calculated dose when rotating).
- * A tool not listed here has its answer first (row 0). No tool listed here is a HERO_TOOLS tool.
+ * - block-plan 0 (S-400): the total comes first; listed so that at accessibility sizes each agent's own share is drawn
+ *   smaller than the total (trayRowShare).
+ * No tool listed here is a HERO_TOOLS tool. A tool not listed has its answer first (row 0), except periscope, dasi,
+ * adult-ett and airway-assessment, whose tray shows only a part of it (S-429).
  */
 export const ANSWER_ROW: Readonly<Record<string, number>> = {
   "local-max": 2,
   "opioid-convert": 3,
+  "block-plan": 0,
 };
+
+/** Tools whose rows are findings side by side: a short one alone in the tray would look like the whole answer, so when
+ * one of them is too long to pin, none is, and the tray says where they are. */
+const FINDINGS = ["teg-liver", "block-by-surgery"];
+
+/** S-408: what the tray says when the result is all sentences, which are never pinned, so it is never left empty. */
+export const RESULT_BELOW = "The result is below, under the inputs.";
 
 /**
  * U4.6 review: which result rows the page pins and which it shows under the inputs. The answer row (ANSWER_ROW, else
@@ -286,6 +301,8 @@ export function splitResult(
   heroRoom = 0,
   heroScale = fontScale,
 ): { hero: ToolRow | null; lead: ToolRow | null; pinned: ToolRow[]; inline: ToolRow[] } {
+  if (FINDINGS.includes(toolId) && rows.some((r) => r.value.length > LONG_RESULT))
+    return { hero: null, lead: null, pinned: [], inline: rows };
   const at = ANSWER_ROW[toolId] ?? 0;
   const answer =
     rows[at] && rows[at].value.length <= LONG_RESULT ? rows[at] : null;
@@ -328,6 +345,43 @@ export function splitResult(
   ];
   const inline = rows.filter((r) => r !== hero && !pinned.includes(r));
   return { hero, lead, pinned, inline };
+}
+
+/**
+ * S-422: the result as VoiceOver hears it: the rows the tray pins at the default size, each with its label ("Factors
+ * present: 4 of 4. PONV risk: about 80% (high)"). With nothing pinned, a single row is spoken in full; several are not
+ * read out, only where they are.
+ */
+export function spokenResult(rows: ToolRow[], toolId: string): string {
+  if (!rows.length) return "";
+  const { hero, pinned } = splitResult(rows, toolId);
+  const heard = hero ? [hero, ...pinned] : pinned.length ? pinned : rows.length === 1 ? rows : [];
+  return heard.length ? heard.map((r) => `${r.label}: ${r.value}`).join(". ") : RESULT_BELOW;
+}
+
+/** S-422: how long the inputs must rest before a result is spoken. */
+export const SPEAK_PAUSE_MS = 1000;
+
+/**
+ * S-422: says a result once the inputs have rested. Call `inputs` on every change with the result as it stands ("" for
+ * none): each call starts the pause again, so a key never speaks. The same result is not said twice, unless it was
+ * gone for a whole pause in between (cleared, or a new Calculate).
+ */
+export function resultSpeaker(say: (text: string) => void, pause = SPEAK_PAUSE_MS) {
+  let said = "";
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => clearTimeout(timer);
+  return {
+    stop,
+    inputs(result: string) {
+      stop();
+      if (result === said) return;
+      timer = setTimeout(() => {
+        said = result;
+        if (result) say(result);
+      }, pause);
+    },
+  };
 }
 
 /**

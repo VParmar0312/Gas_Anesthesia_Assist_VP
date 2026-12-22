@@ -17,6 +17,7 @@ import React, {
   type ComponentRef,
 } from "react";
 import {
+  AccessibilityInfo,
   Platform,
   ScrollView,
   Text,
@@ -34,6 +35,8 @@ import {
   heroPieces,
   optionLabelCap,
   heroShape,
+  resultSpeaker,
+  RESULT_BELOW,
   isLive,
   keepRatios,
   keepUnits,
@@ -42,6 +45,7 @@ import {
   messageWithUnit,
   shownFieldUnit,
   splitResult,
+  spokenResult,
   trayFitCap,
   trayMaxHeight,
   trayRowShare,
@@ -70,6 +74,7 @@ import {
   useRoleStyle,
   useTheme,
 } from "../components/ui";
+import { CautionGlyph } from "../components/ui/Card";
 import { KeyboardDone, keyboardDoneId, useKeyboardHeight } from "./KeyboardDone";
 import { AX1, roleCaps, typeScale } from "../constants/theme";
 import { AddToCase } from "./case/AddToCase";
@@ -101,7 +106,7 @@ export function ToolPanel({
     })),
     [confirmed, setConfirmed] = useState(false),
     [error, setError] = useState(""),
-    [results, setResults] = useState<{ label: string; value: string }[]>([]),
+    [results, setResults] = useState<ToolRow[]>([]),
     // U4.6: the field being typed in; a live result's message waits until it is left (no red while typing).
     // S-225: with its last keystroke, for the value kept when it is left.
     [editing, setEditing] = useState<({ id: string } & Typed) | null>(null),
@@ -121,6 +126,16 @@ export function ToolPanel({
     () => (tool && isLive(tool) ? liveOutcome(tool, values) : null),
     [tool, values],
   );
+  // S-422: accessibilityLiveRegion (below) speaks on Android and the web only, so iOS says the result itself.
+  const heard = tool ? spokenResult(live ? (live.results ?? []) : results, tool.id) : "";
+  const [speaker] = useState(() =>
+    resultSpeaker((text) => AccessibilityInfo.announceForAccessibility(text)),
+  );
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    speaker.inputs(heard);
+    return speaker.stop;
+  }, [speaker, heard, values]);
   const doneId = `tool-done-${useId()}`;
   // U4.8 (S-092, D-108): with "Offer these values in other tools" on, a weight, height, age or sex typed here is
   // kept in memory and offered in other calculators as a chip; never filled unasked. A confirm tool neither gives nor
@@ -380,7 +395,7 @@ function oneLineFit(
 function ToolResults({
   rows,
   error,
-  partial,
+  partial: waiting,
   source,
   toolId,
   pin,
@@ -430,6 +445,8 @@ function ToolResults({
     fitRoom,
     fontScale,
   );
+  // S-408: a tray with a result but nothing to pin says where the result is, so it is never an empty strip.
+  const partial = waiting || (pin && rows.length && !hero && !pinned.length ? RESULT_BELOW : "");
   // U4.6 fix (accessibility): at accessibility sizes the tray is put back at its top whenever its content or the
   // compact state changes, so it never opens with the label cut or the number out of view.
   const tray = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -445,9 +462,12 @@ function ToolResults({
   const trayCap = trayMaxHeight(height, keyboard);
   const trayView = trayCap - TRAY_MORE_LINE;
   const answerBase = hero ? typeScale.title1.size : typeScale.body.size;
+  // S-400: the caution icon (20 pt at up to twice its size, and an 8 pt gap) beside a value over its maximum takes room.
+  const valueRoom = (r: ToolRow) =>
+    r.over && room ? room - 20 * Math.min(2, Math.max(1, fontScale)) - 8 : room;
   const answerCap =
     answer && topSize !== undefined
-      ? trayFitCap(answer, !!hero, room, trayView, topSize / answerBase)
+      ? trayFitCap(answer, !!hero, valueRoom(answer), trayView, topSize / answerBase)
       : undefined;
   const heroCap = hero && answerCap ? valueCapProps(answerCap) : {};
   const under = (base: number, own: number) =>
@@ -586,7 +606,7 @@ function ToolResults({
       </>
     );
   };
-  const shortRow = (r: ToolRow, inTray = false) => {
+  const shortRow = (r: ToolRow, inTray = false, room = valueRoom(r)) => {
     // U4.6 fix 7 (never a number without its unit in view): in the tray at accessibility sizes a value's number and
     // unit are capped (trayValueCap) to a scale at which they fit one line, so the unit never wraps below the tray's
     // edge while the number shows. The cap is maxFontSizeMultiplier on iOS and data-fscap on the web's emulation.
@@ -610,6 +630,25 @@ function ToolResults({
     );
     // S-207: there a ratio is never split across lines (trayFitCap counts its lines the same way).
     const shown = inTray && axTray ? keepRatios(r.value) : r.value;
+    const value = (
+      <Text
+        selectable
+        {...(inTray ? fit.props : {})}
+        {...(cap ? valueCapProps(cap) : {})}
+        {...(r === lead ? leadLive : {})}
+        style={{
+          color: r.over ? t.warning : t.text,
+          fontSize: typeScale.body.size,
+          lineHeight: typeScale.body.line,
+          fontWeight: "600",
+          fontVariant: ["tabular-nums"],
+          ...(r.over ? { flexShrink: 1 } : {}),
+          ...(inTray ? { flexShrink: 1, ...fit.style } : {}),
+        }}
+      >
+        {shortValue(shown)}
+      </Text>
+    );
     return (
       <View
         key={rows.indexOf(r)}
@@ -638,22 +677,17 @@ function ToolResults({
             </Txt>
           )}
         </View>
-        <Text
-          selectable
-          {...(inTray ? fit.props : {})}
-          {...(cap ? valueCapProps(cap) : {})}
-          {...(r === lead ? leadLive : {})}
-          style={{
-            color: t.text,
-            fontSize: typeScale.body.size,
-            lineHeight: typeScale.body.line,
-            fontWeight: "600",
-            fontVariant: ["tabular-nums"],
-            ...(inTray ? { flexShrink: 1, ...fit.style } : {}),
-          }}
-        >
-          {shortValue(shown)}
-        </Text>
+        {/* S-400: a value past its limit is in the caution colour with the caution icon beside its words. */}
+        {r.over ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View {...hidden}>
+              <CautionGlyph />
+            </View>
+            {value}
+          </View>
+        ) : (
+          value
+        )}
       </View>
     );
   };

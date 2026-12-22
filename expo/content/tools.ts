@@ -127,7 +127,11 @@ export interface ToolField {
   optional?: boolean;
   /** G-36: a unit that follows the inputs (for example the chosen drug's dose unit). */
   unitFrom?: (v: Record<string, string>) => string | undefined;
+  /** S-406: true when the other inputs make this one unnecessary; it is then neither asked for nor checked. */
+  notNeeded?: (v: Record<string, string>) => boolean;
 }
+/** `over` (S-400): the value is past a maximum. Its words say so; the page adds the caution colour and icon. */
+export type ResultRow = { label: string; value: string; over?: boolean };
 export interface ToolDefinition {
   id: string;
   /**
@@ -140,10 +144,16 @@ export interface ToolDefinition {
   formula: string;
   fields: ToolField[];
   /** `initial` (H-28c) is the value a choice starts with, for optional choices such as a second block. */
-  choices?: { id: string; label: string; values: string[]; initial?: string }[];
+  choices?: {
+    id: string;
+    label: string;
+    values: string[];
+    initial?: string;
+    notNeeded?: ToolField["notNeeded"];
+  }[];
   confirm?: string;
   sources: string[];
-  calculate: (v: Record<string, string>) => { label: string; value: string }[];
+  calculate: (v: Record<string, string>) => ResultRow[];
 }
 const field = (
   id: string,
@@ -159,6 +169,9 @@ const read = (v: Record<string, string>, f: ToolField) =>
 const n = (v: Record<string, string>, id: string) => Number(v[id]);
 const fmt = (value: number, unit: string) =>
   `${value.toLocaleString("en-US", { maximumSignificantDigits: 6, useGrouping: false })} ${unit}`;
+/** S-406: block-plan's second agent, at a volume of 0 mL, needs no name and no concentration. */
+const noSecondAgent = (v: Record<string, string>) =>
+  (v.mb ?? "").trim() !== "" && n(v, "mb") === 0;
 const BLOCK_NAMES = blockCoverage.map((c) => c.name);
 const dripPreset = (name: string | undefined) =>
   VASOACTIVE_DRUGS.find((d) => d.name === name);
@@ -2152,12 +2165,20 @@ export const toolDefinitions: ToolDefinition[] = [
       field("weight", "Measured weight", "kg", 1, 300),
       field("pa", "First agent concentration", "% w/v", 0.01, 10),
       field("ma", "First agent volume", "mL", 0, 500, true),
-      field("pb", "Second agent concentration", "% w/v", 0.01, 10),
+      {
+        ...field("pb", "Second agent concentration", "% w/v", 0.01, 10),
+        notNeeded: noSecondAgent,
+      },
       field("mb", "Second agent volume", "mL", 0, 500, true),
     ],
     choices: [
       { id: "a", label: "First agent", values: Object.keys(localProducts) },
-      { id: "b", label: "Second agent", values: Object.keys(localProducts) },
+      {
+        id: "b",
+        label: "Second agent",
+        values: Object.keys(localProducts),
+        notNeeded: noSecondAgent,
+      },
     ],
     sources: ["mm7-ch16", "barash9-ch22"],
     calculate: (v) => {
@@ -2166,15 +2187,20 @@ export const toolDefinitions: ToolDefinition[] = [
         { product: v.a as LocalProduct, percent: n(v, "pa"), ml: n(v, "ma") },
         { product: v.b as LocalProduct, percent: n(v, "pb"), ml: n(v, "mb") },
       );
+      // S-400: the total comes first, and over 100% it says so. Judged on the figure as shown, so arithmetic noise in
+      // a full maximum (100.00000000000001) is not read as over.
+      const total = fmt(r.total * 100, "%");
+      const over = parseFloat(total) > 100;
       return [
+        {
+          label: "Total, as a share of the maximum",
+          value: over ? `${total}: over maximum` : total,
+          ...(over ? { over } : {}),
+        },
         ...r.parts.map((p) => ({
           label: p.product,
           value: `${fmt(p.mg, "mg")} of ${fmt(p.maxMg, "mg")} (${fmt(p.fraction * 100, "%")})`,
         })),
-        {
-          label: "Total, as a share of the maximum",
-          value: fmt(r.total * 100, "%"),
-        },
       ];
     },
   },
@@ -2197,10 +2223,11 @@ export function calculateTool(
   confirmed: boolean,
 ) {
   for (const f of tool.fields)
-    if (!f.optional || (values[f.id] ?? "").trim()) read(values, f);
+    if (!f.notNeeded?.(values) && (!f.optional || (values[f.id] ?? "").trim()))
+      read(values, f);
   values = withInitialChoices(tool, values);
   for (const c of tool.choices ?? [])
-    if (!c.values.includes(values[c.id]))
+    if (!c.notNeeded?.(values) && !c.values.includes(values[c.id]))
       throw Error(`Select ${c.label.toLowerCase()}.`);
   if (tool.confirm && !confirmed)
     throw Error("Confirm applicability before displaying the label ceiling.");

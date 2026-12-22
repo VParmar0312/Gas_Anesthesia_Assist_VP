@@ -10,6 +10,7 @@ import { checkedDrugs as allDrugs, drugCheckFor } from '@/content/drugChecks';
 import { doseCiteLine } from '@/content/citeLabel';
 import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
+import { searchReferenceAnticoagulants, searchReferenceDrugs } from '@/services/referenceSearch';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
 
@@ -327,22 +328,9 @@ export default function ReferencesScreen() {
   const [search, setSearch] = useState<string>('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const filteredDrugs = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    if (!q) return allDrugs;
-    return allDrugs.filter(d =>
-      d.name.toLowerCase().includes(q) ||
-      d.category.toLowerCase().includes(q) ||
-      d.notes.toLowerCase().includes(q) ||
-      (d.mechanism && d.mechanism.toLowerCase().includes(q))
-    );
-  }, [search]);
-
-  const filteredAnticoag = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    if (!q) return anticoagulants;
-    return anticoagulants.filter(a => a.name.toLowerCase().includes(q));
-  }, [search]);
+  // S-407: brand names and a one-letter slip too (services/referenceSearch.ts).
+  const filteredDrugs = useMemo(() => searchReferenceDrugs(allDrugs, search), [search]);
+  const filteredAnticoag = useMemo(() => searchReferenceAnticoagulants(anticoagulants, search), [search]);
 
   const groupedDrugs = useMemo(() => {
     if (search.trim()) return null; // flat list when searching
@@ -413,6 +401,13 @@ export default function ReferencesScreen() {
             {search.trim() ? (
               <>
                 <Text style={styles.resultCount}>{filteredDrugs.length} result{filteredDrugs.length !== 1 ? 's' : ''}</Text>
+                {filteredDrugs.length === 0 && (
+                  <Text style={styles.drugNotes}>
+                    {filteredAnticoag.length > 0
+                      ? `No drug matches. The Anticoag tab has ${filteredAnticoag.length}.`
+                      : 'No drug matches. Try a generic name.'}
+                  </Text>
+                )}
                 {filteredDrugs.map(drug => (
                   <DrugCard
                     key={drug.id}

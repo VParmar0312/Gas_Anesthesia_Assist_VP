@@ -534,6 +534,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "features/DeidReview.tsx": { blueGreen: 1, amber: 2 },
     // Filing reminder: the chip's amber fill and its AlertCircle, the caution icon itself.
     "features/FilingReminder.tsx": { amber: 2 },
+    // Calculator result (S-400): a value past its maximum ("132.857 %: over maximum"), beside CautionGlyph.
+    "features/ToolPanel.tsx": { amber: 1 },
     // Match card: a field still to set (amber; Card draws the caution icon), the card ready (success) or not (amber),
     // and the matching fields fold (success).
     "features/filing/MatchCardView.tsx": { blueGreen: 2, amber: 2 },

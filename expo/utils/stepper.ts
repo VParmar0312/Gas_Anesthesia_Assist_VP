@@ -35,17 +35,19 @@ export function stepValue(
 /**
  * G-02: a value typed in place of a slider. Accepts any number inside the slider's range (typing is not limited to the
  * slider's step grid); refuses, never clamps, anything else, so a typo is never silently changed into another number.
+ * S-401: `whole` refuses a number that is not whole, for a value the screen uses in whole numbers (age in years).
  */
 export function parseEntry(
   text: string,
   minimum: number,
   maximum: number,
+  whole = false,
 ): { value: number } | { error: string } {
   const cleaned = text.trim().replace(",", ".");
-  const range = `Enter a number from ${minimum} to ${maximum}.`;
+  const range = `Enter a ${whole ? "whole " : ""}number from ${minimum} to ${maximum}.`;
   if (!/^[0-9]*\.?[0-9]+$|^[0-9]+\.$/.test(cleaned)) return { error: range };
   const value = Number(cleaned);
-  if (!Number.isFinite(value) || value < minimum || value > maximum)
+  if (!Number.isFinite(value) || value < minimum || value > maximum || (whole && !Number.isInteger(value)))
     return { error: range };
   return { value };
 }

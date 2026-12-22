@@ -1,7 +1,7 @@
 /**
  * G-02: outside glove mode the resident can type the value instead of dragging ("Type a value" / "Use slider"); the
  * choice is a preference (sliderEntry), so it holds on every slider until changed. A typed value outside the slider's
- * range is refused with a message, never clamped.
+ * range is refused with a message, never clamped; with `whole`, so is one that is not a whole number (S-401).
  *
  * B-28: a slider that becomes a large −/+ stepper in glove mode. Same props as the community Slider the v1 screens
  * use, so a screen swaps the component name and nothing else. The stepper reaches exactly the values the slider can
@@ -35,6 +35,8 @@ type Props = {
   thumbTintColor?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** S-401: the screen works in whole numbers only, so a typed 0.5 is refused rather than rounded. */
+  whole?: boolean;
 };
 
 const HOLD_DELAY_MS = 400;
@@ -69,7 +71,8 @@ export default function AdaptiveSlider(props: Props) {
     return (
       <View>
         {entry === "keypad" ? (
-          <KeypadEntry {...props} />
+          // S-405: a new range (another drug) starts the field again, without the last range's text or error.
+          <KeypadEntry key={`${props.minimumValue}-${props.maximumValue}`} {...props} />
         ) : (
           // B-25: VoiceOver and the web read the number, not a percentage; the touch band is at least 48 pt (B-11).
           <Slider
@@ -187,6 +190,7 @@ function KeypadEntry(props: Props) {
   const [lastValue, setLastValue] = useState(value);
   if (value !== lastValue) {
     setLastValue(value);
+    setError(""); // S-405: a refusal of what was typed before says nothing about the new value.
     setText((current) =>
       Number(current.replace(",", ".")) === value ? current : String(value),
     );
@@ -202,7 +206,7 @@ function KeypadEntry(props: Props) {
         inputMode="decimal"
         onChangeText={(next) => {
           setText(next);
-          const parsed = parseEntry(next, min, max);
+          const parsed = parseEntry(next, min, max, props.whole);
           if ("value" in parsed) {
             setError("");
             onValueChange(parsed.value);

@@ -177,7 +177,7 @@ const keptText = (rows: ReturnType<typeof read>) => {
   return JSON.stringify(cases) + acgmeCasesCsv(cases, true);
 };
 // Synthetic name; the site and the procedures share no word with it.
-const NAME_PART = /Testname|Jane|JJ|1950/;
+const NAME_PART = /Testname|Jane|\bJJ\b|1950/; // whole word: a random case ID may hold "JJ"
 
 test("S-299: a quote or comma out of place in a name never puts a piece of it in another column", () => {
   const head = "Date,Patient name,Procedure,Site\n";

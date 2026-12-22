@@ -58,6 +58,9 @@ export const searchAliases: SearchAlias[] = [
   { alias: "cisatra", ids: ["drug-10"], source: "expo/content/planFormFill.ts:42" },
   { alias: "vaso", ids: ["drug-14"], source: "expo/content/planFormFill.ts:43" },
   // B32: the generic and brand names on the anticoagulation page that its own aliases leave out.
+  // S-404: Lovenox and UFH find the two pages "enoxaparin" finds.
+  { alias: "Lovenox", ids: ["gas-anticoag-table", "anticoag"], source: "expo/content/anticoagulation.ts:20" },
+  { alias: "UFH", ids: ["gas-anticoag-table", "anticoag"], source: "expo/content/anticoagulation.ts:23" },
   { alias: "Coumadin", ids: ["gas-anticoag-table"], source: "expo/content/anticoagulants.ts:31" },
   { alias: "Plavix", ids: ["gas-anticoag-table"], source: "expo/content/anticoagulants.ts:42" },
   { alias: "Prasugrel", ids: ["gas-anticoag-table"], source: "expo/content/anticoagulants.ts:52" },
@@ -95,8 +98,8 @@ export const searchAliases: SearchAlias[] = [
   { alias: "ginkgo", ids: ["gas-anticoag-table"], source: "expo/content/anticoagulants.ts:261" },
   { alias: "ginseng", ids: ["gas-anticoag-table"], source: "expo/content/anticoagulants.ts:261" },
   // B34: the body-size tool by the name of its own rows.
-  { alias: "ideal body weight", ids: ["body"], source: "expo/content/tools.ts:247" },
-  { alias: "IBW", ids: ["body"], source: "expo/content/tools.ts:226" },
+  { alias: "ideal body weight", ids: ["body"], source: "expo/content/tools.ts:260" },
+  { alias: "IBW", ids: ["body"], source: "expo/content/tools.ts:239" },
   // Brand names from DailyMed label titles (title as read on 2026-12-21 in the comment).
   {
     // PRECEDEX (DEXMEDETOMIDINE HYDROCHLORIDE) INJECTION, SOLUTION [HOSPIRA, INC.]

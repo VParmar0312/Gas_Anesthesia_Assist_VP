@@ -506,7 +506,7 @@ export default function CalculatorsScreen() {
         <View style={styles.inputSection}>
           <View style={styles.inputRow}>
             <Text style={styles.inputLabel}>Dose</Text>
-            <Text style={styles.inputValue}>{dripDose.toFixed(3).replace(/\.?0+$/, '')} <Text style={styles.inputUnit}>{drug.unit}</Text></Text>
+            <Text style={styles.inputValue}>{/* S-401: a typed 0.0125 is shown as typed; the slider's own steps have at most 3 decimals. */}{dripDose.toFixed(6).replace(/\.?0+$/, '')} <Text style={styles.inputUnit}>{drug.unit}</Text></Text>
           </View>
           <Slider accessibilityLabel={`Dose (${drug.unit})`}
             style={styles.slider}

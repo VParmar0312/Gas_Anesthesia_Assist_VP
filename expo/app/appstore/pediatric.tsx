@@ -66,14 +66,15 @@ export default function PediatricSetupScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
       <V1Title title="Pediatric sizing and doses" />
-      {/* Inputs */}
+      {/* Inputs. S-401: the slider gives whole years and half kilograms itself; a typed weight is used exactly, and a typed
+          age that is not a whole number is refused in the field (`whole`), never rounded here. */}
       <View style={styles.inputSection}>
         <View style={styles.inputRow}>
           <Text style={styles.inputLabel}>Age</Text>
           <Text style={styles.inputValue}>{age === 0 ? 'Neonate' : `${age} yr`}</Text>
         </View>
-        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={16} step={1} value={age}
-          onValueChange={(v) => setAge(Math.round(v))}
+        <Slider accessibilityLabel="Age (yr)" style={styles.slider} minimumValue={0} maximumValue={16} step={1} value={age} whole
+          onValueChange={setAge}
           minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
 
@@ -86,7 +87,7 @@ export default function PediatricSetupScreen() {
           </View>
         </View>
         <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={1} maximumValue={80} step={0.5} value={weight}
-          onValueChange={(v) => setWeight(Math.round(v * 2) / 2)}
+          onValueChange={setWeight}
           minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
 
