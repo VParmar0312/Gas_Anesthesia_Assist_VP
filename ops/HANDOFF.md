@@ -26,15 +26,16 @@ action on a case is one write, and the four old lists are views of it (S-343 to 
 steps (S-350), staff names (S-460, part 1), the pediatric page on a later day (S-243, S-472, S-473), ACGME's page closed by iOS
 (S-246), "Already on ACGME" by the resident's word (S-351, S-470), the year in program from the case's own date and a forecast that
 ignores first-year cases (S-239, S-497), a button to the first dose step on three crisis pages (S-352), one backup file (S-097, S-467),
-two spellings of one name read as one person (S-358, S-359; no screen makes a pair until S-360), dose units whole on iOS (S-503), two same names on ACGME's form (S-357), one row per use on drug pages (S-361), a dose for the typed weight, off by
+two spellings of one name read as one person (S-358, S-359), made with one tap on the match card (S-360, mock host only), dose units whole on iOS (S-503), two same names on ACGME's form (S-357), one row per use on drug pages (S-361), a dose for the typed weight, off by
 default (S-098), the end-of-shift reminder (S-099, open: no real notification seen), the weight read from a plan (S-477), accuracy bounds (P-09e, P-09a1).
 One current case on OR, Today and Add to case, held past midnight (S-241, S-242); "Not my case" (S-244). From session 8, the
 stranger review (U8.3) and its fixes: a case is in one place only after a delete, a restore or a read error (S-487, S-489); an
 older case that may be on ACGME is held until the resident answers (S-488); birth dates, record numbers and ages over 89 leave
 typed text (S-498, S-500); a case submitted or left on ACGME's own page is held, and an attending the page chose is asked for
-(S-491 to S-493); with Gas locked, Preferences exports and restores nothing (S-499; S-514 is what stays open), and the lock screen
-scrolls at the largest text (S-513). **Not started:** S-353 to S-355 and S-095 (6b), S-096 with S-471 and S-356 (7a), S-360 and U7.3 (7b), U8.1
-proof 2, U8.2. What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
+(S-491 to S-493); with Gas locked, Preferences exports and restores nothing (S-499), and checklists, notes, dates and Library copies are covered (S-514, S-515), and the lock screen
+scrolls at the largest text (S-513). An import or older cases
+first ask what is completely logged on ACGME (S-353), and Progress can start from the totals ACGME shows (S-354, S-355).
+**In progress:** S-095 (6b), S-096 with S-471 and S-356 (7a). **Not started:** U7.3 (7b), U8.1 proof 2, U8.2. What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
 older one, export a full backup; do not go back to an older build after it** (phone pack step 1a).
 
 **Lessons (sessions 6 and 7).** (1) A reader of free text needs three answers: right, wrong and "cannot tell". The first
@@ -609,8 +610,8 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-23, UltraCode sessions 6 and 7)
 
-**Now** (6bac6ddd, gate `scratch/ultracode/s6/gate/final/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
-in about 6 minutes on a quiet Mac): tests 3,245 of 3,245; e2e 70 of 70; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
+**Now** (69dce6ab, gate `scratch/ultracode/s6/gate/units-360/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
+in about 6 minutes on a quiet Mac): tests 3,311 of 3,311 (3,245 at 6bac6ddd); e2e 90 of 90 (70 before S-360); journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
 enforced failures; date-text-check 0 raw dates. New scripts, each exit 0 on the web export: `s6-crisis-dose-check.js` (115), `s6-crisis-age-check.js`
 (70), `file-screen-check.js` (28), `dose-for-weight-check.js`, `not-my-case-check.js`, `s7-dose-jump-check.js` (228 ok), and `kill-test.py` on a simulator
 (`ops/guides/DEVICE-SMOKE.md`). On a loaded Mac the S-460 timing test (100 ms) can fail; run it alone before believing it. Known to
