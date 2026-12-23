@@ -18,28 +18,29 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
-## Ranked list for the owner • end of UltraCode session 5 • 22 December 2026
+## Ranked list for the owner • after UltraCode sessions 6 and 7 (one sitting) • 23 December 2026
 
-This list replaces the one from the end of session 4. Most important first; each line names the item that holds the
+This list replaces the one from the end of session 5. Most important first; each line names the item that holds the
 choices and the default.
 
 | Rank | Item | What you do | What it holds up |
 |---|---|---|---|
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
-| 2 | **A TestFlight build and the ten-minute look** (item 403, then phone items 404 to 416 and the session 5 list, S-444) | Run the build with `ops/guides/TESTFLIGHT-LOOP.md`, note what looks wrong | S-002, S-004, S-013, S-005, S-089, S-090, S-444 and B-14b close only on a phone |
+| 2 | **A TestFlight build and the ten-minute look** (item 403, items 404 to 428, and S-444) | First export both backups on the phone you use now (phone pack step 1a). Then build with `ops/guides/TESTFLIGHT-LOOP.md` and note what looks wrong | The move of your cases to the new store is proved on simulators only; S-002, S-004, S-013, S-005, S-089, S-090, S-099, S-444 and B-14b close only on a phone |
 | 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
 | 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
 | 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 6 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
+| 6 | **GAS2-S6-1 to S6-4: four defaults from this sitting** | Skim; silence keeps each default | Nothing |
 | 7 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 8 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
 | 9 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
 | 10 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
-| 11 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
-| 12 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
-| 13 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
-| 14 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
-| 15 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+| 11 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; the weight map of S-098, which stays off until then) | Ask one attending | S-152 and the dose for a typed weight |
+| 12 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Nothing; the defaults hold |
+| 13 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
+| 14 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
+| 15 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 16 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
 ## From UltraCode session 6a (22 December 2026)
 
@@ -60,6 +61,11 @@ Gas does not know, dates and spoken numbers taken out. A surname that is also a 
 until the case is started, cancelled or the next day; the full list is `ops/THREAT-MODEL.md` T22. Some notes for one patient
 are taken for a list and not kept (numbered plans, for example), as before. Choices: (a) keep the note with that limit; (b)
 keep nothing until S-460 (session 6b) improves the name rules. Default: (a).
+
+**GAS2-S6-4: the dose button on a crisis page (S-352).** Where: OR, Crisis, malignant hyperthermia, local anesthetic toxicity
+and anaphylaxis. The button under the red badge moves step 1 down 64 px, so on the smallest iPhone the last line of step 1's text is
+under the tab bar (38 px on local anesthetic toxicity, 2 px on anaphylaxis). Choices: (a) as built; (b) the button goes under
+step 1. Default: (a), the approved place.
 
 ## From the end of session 5 (22 December 2026)
 
