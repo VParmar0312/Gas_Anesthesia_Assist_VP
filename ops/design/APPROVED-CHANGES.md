@@ -150,6 +150,8 @@ New services/captureNote.ts keeps one slot, gas:capture-note:v1: case it adds to
 
 ## S-347 · GAS2-S5-2c · Store each case as its own record, and move the old stores over with a backup
 
+**Since 22 Dec 2026, `ops/adr/ADR-007-one-record-per-case.md` (§18 build order) decides this unit; where the text below differs, the ADR wins.** For example, the S-252 repair stays in the root layout.
+
 Session 6a, size L.
 
 New CaseRecords store: one key per case, one writer, holding the preparation, log entry, Trash state, filing receipt and list order. Each record keeps one previous copy. The four store names the app uses today (cases, case log, deleted cases, filing status) stay as views over it, so screens and rules do not change. A write saves only the records that changed. First launch: read the four old stores, pair by Gas label, write the records, read them back and compare, then write a 'done' marker last. Old stores are only read. No marker means start again. One unreadable record is left as it is, named in the storage notice, and does not block other cases. The tonight's board store and the v1.0.0 log are not touched.
@@ -199,6 +201,8 @@ New CaseRecords store: one key per case, one writer, holding the preparation, lo
 **Close test:** Bytes per tick with 300 and 1,000 cases: 15 kB or less (3,541 and 11,803 kB now). Kill after every single migration write, reload: same cases, log entries, receipts, Trash, order and Progress as before, 0 duplicates, old stores byte for byte unchanged. Existing store, filing and Trash tests pass unedited. 1,000-case load time recorded before and after. e2e 22 of 22.
 
 ## S-348 · GAS2-S5-2d · Logging, deleting, restoring and filing change a case in one write
+
+**Since 22 Dec 2026, `ops/adr/ADR-007-one-record-per-case.md` (§18 build order) decides this unit; where the text below differs, the ADR wins.** For example, the S-252 repair stays in the root layout.
 
 Session 6a, size M.
 
