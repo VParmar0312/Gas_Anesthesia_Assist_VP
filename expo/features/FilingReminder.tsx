@@ -8,9 +8,10 @@ import { useFilingReviews } from "./filing/useFilingReviews";
 import React from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { Pressable } from "./Pressable";
+import { Revealed } from "./Refused";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
-import { Button, Choice, Notice, Txt, useTheme } from "../components/ui";
+import { Button, Choice, Notice, sentence, Txt, useTheme } from "../components/ui";
 import { AlertCircle, ChevronRight } from "../components/ui/icons";
 import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
@@ -28,12 +29,11 @@ import {
   workspaceStore,
 } from "../services/data";
 import {
-  isShiftHour,
+  SHIFT_DEFAULT,
   SHIFT_HOURS,
   SHIFT_ROUTE,
   shiftLabel,
   shiftReminder,
-  type ShiftHour,
   type ShiftReminder,
 } from "../content/shiftReminder";
 import {
@@ -74,7 +74,12 @@ async function reschedule(reminder: Reminder | null, weekly: boolean) {
 
 const SHIFT_ID = "gas-shift-reminder";
 
-async function rescheduleShift(r: ShiftReminder | null) {
+// S-099: one change at a time, so an "off" right after an "on" cancels what the "on" scheduled.
+let shiftQueue: Promise<void> = Promise.resolve();
+const rescheduleShift = (r: ShiftReminder | null) =>
+  (shiftQueue = shiftQueue.then(() => setShift(r)).catch(() => undefined));
+
+async function setShift(r: ShiftReminder | null) {
   if (!native) return;
   await Notifications.cancelScheduledNotificationAsync(SHIFT_ID).catch(
     () => undefined,
@@ -103,7 +108,7 @@ function useShiftReminder() {
   const key = r ? `${r.count}:${r.at.toISOString()}` : "none";
   React.useEffect(() => {
     if (!loaded || !settingLoaded) return;
-    void rescheduleShift(r).catch(() => undefined);
+    void rescheduleShift(r);
     // The key holds what the notification shows and when; rescheduling on every render would reset it needlessly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, loaded, settingLoaded]);
@@ -274,7 +279,7 @@ export function WeeklyReminderOptIn() {
   );
 }
 
-/** Preferences (D-15): the end-of-shift reminder to log the day's cases; off until a time is picked. */
+/** Preferences (D-15, S-099): the end-of-shift reminder to log the day's cases, on weekdays; off until turned on. */
 export function ShiftReminderSettings() {
   const { data: setting } = useStore(filingReminderStore);
   const [note, setNote] = React.useState<string>();
@@ -282,18 +287,17 @@ export function ShiftReminderSettings() {
     return (
       <Txt muted size={13}>
         End-of-shift reminder: on the phone, Gas can remind you to log the
-        day&apos;s cases at a time you pick.
+        day&apos;s cases on weekdays, at a time you pick.
       </Txt>
     );
-  const pick = async (v: string) => {
-    const hour = SHIFT_HOURS.find((h) => shiftLabel(h) === v);
-    if (!hour) {
-      await filingReminderStore.update((s) => {
-        const next = { ...s };
-        delete next.shiftHour;
-        return next;
-      });
-      setNote(undefined);
+  const hour = setting.shiftHour;
+  const turn = async (v: string) => {
+    setNote(undefined);
+    if (v === "off") {
+      await filingReminderStore.update((s) => ({
+        ...s,
+        shiftHour: undefined,
+      }));
       return;
     }
     const asked = await Notifications.requestPermissionsAsync().catch(
@@ -301,35 +305,54 @@ export function ShiftReminderSettings() {
     );
     if (!asked?.granted) {
       setNote(
-        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
+        `${hour ? "The reminder can't reach you." : "The reminder is still off."} Allow notifications for Gas in the phone's Settings, then tap On again.`,
       );
       return;
     }
     await filingReminderStore.update((s) => ({
       ...s,
-      shiftHour: hour as ShiftHour,
+      shiftHour: s.shiftHour ?? SHIFT_DEFAULT,
     }));
-    setNote(undefined);
+    // Already on, and allowed again: iOS took no reminder meanwhile, and the root hook sees no change to set one.
+    // The stored hour, not this draw's: another time may have been tapped while iOS answered.
+    const kept = filingReminderStore.snapshot().data.shiftHour;
+    if (hour && kept)
+      await rescheduleShift(
+        shiftReminder(workspaceStore.snapshot().data, new Date(), kept),
+      );
   };
-  const value = isShiftHour(setting.shiftHour)
-    ? shiftLabel(setting.shiftHour)
-    : "off";
+  const pickTime = (v: string) =>
+    filingReminderStore.update((s) => ({
+      ...s,
+      shiftHour: SHIFT_HOURS.find((h) => shiftLabel(h) === v),
+    }));
   return (
-    <>
+    <View style={{ gap: 12 }}>
       <Choice
         label="Remind me to log the day's cases"
-        options={["off", ...SHIFT_HOURS.map(shiftLabel)]}
-        value={value}
-        onChange={(v) => void pick(v)}
+        display={sentence}
+        options={["off", "on"]}
+        value={hour ? "on" : "off"}
+        onChange={(v) => void turn(v)}
       />
-      <Txt muted size={13}>
-        Only on days with cases still to log; it says how many and nothing else.
-      </Txt>
-      {note ? (
-        <Txt muted size={13}>
-          {note}
-        </Txt>
+      {hour ? (
+        <Choice
+          label="Reminder time"
+          options={SHIFT_HOURS.map(shiftLabel)}
+          value={shiftLabel(hour)}
+          onChange={(v) => void pickTime(v)}
+        />
       ) : null}
-    </>
+      {note ? (
+        <Revealed key={note} say={note}>
+          <Txt size={13}>{note}</Txt>
+        </Revealed>
+      ) : (
+        <Txt muted size={13}>
+          On weekdays, only when Gas holds cases not logged yet. It says how
+          many and nothing else.
+        </Txt>
+      )}
+    </View>
   );
 }
