@@ -57,6 +57,7 @@ import {
   enrichFromPlan,
   startFromPlan,
 } from "../content/caseWorkspace";
+import { addedLines } from "../content/oneSet";
 import { caseName } from "../content/caseName";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
@@ -285,6 +286,7 @@ function DetailedPlan() {
                         return r.case;
                       }),
                     );
+                    lines = addedLines(lines, workspaceStore.snapshot().data.find((c) => c.id === target.id));
                     setAdded(
                       lines.length
                         ? `Added: ${lines.join("; ")}.`

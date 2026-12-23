@@ -53,6 +53,7 @@ import {
   startFromText,
   withTyped,
 } from "../../content/caseWorkspace";
+import { addedLines } from "../../content/oneSet";
 import { checklistFor } from "../../content/caseChecklists";
 import { firstDetailBuildText } from "../../content/firstDetail";
 import { buildInBackground } from "../../services/caseBuild";
@@ -483,7 +484,7 @@ function CapturePage() {
       throw Error("Add a procedure or another case detail.");
     await start(async () => {
       if (into) {
-        let summary = "";
+        let lines: string[] = [];
         await workspaceStore.update((current) => {
           if (!current.some((c) => c.id === into))
             throw Error("The case is no longer in Plan.");
@@ -500,9 +501,7 @@ function CapturePage() {
               checklistFor,
               setupName,
             );
-            summary = result.added.length
-              ? `Added ${result.added.join(", ")}.`
-              : "No new details.";
+            lines = result.added;
             return result.case;
           });
         });
@@ -510,7 +509,8 @@ function CapturePage() {
         setNote(undefined);
         setText("");
         setSettled("");
-        setAdded(summary);
+        lines = addedLines(lines, workspaceStore.snapshot().data.find((c) => c.id === into));
+        setAdded(lines.length ? `Added ${lines.join(", ")}.` : "No new details.");
         setBusy(false);
         if (!demo && !r.several) buildInBackground(into, input, request, setupName);
         return;

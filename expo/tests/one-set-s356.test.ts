@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readyToFile, requiredReviews } from "../content/acgme/batch";
 import type { AcgmeCase, ProcedureCase } from "../content/acgme/caseModel";
 import { currentFilings } from "../content/acgme/currentFilings";
+import { acgmeCasesJson } from "../content/acgme/exportCases";
 import { fieldMap as map, intendedValues } from "../content/acgme/fieldmap";
 import { fingerprint, isSent, type FilingState } from "../content/acgme/filingStatus";
 import { countsTowardProgress, deriveRequirements, progressLog } from "../content/cases";
@@ -19,11 +20,12 @@ import { rowOwes, toFinish } from "../content/todayCases";
 import { weeklyReview } from "../content/weeklyReview";
 import { finishPage, toFinishCases } from "../features/log/logListsModel";
 import { finishWith } from "../features/log/toFinish";
+import { receiveFilings } from "../services/filingRestore";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import { addPages, addRows, answerLogged, confirmLogged, editCaseFields, editPages, finishLogged, saveToLog } from "../services/workspaceLog";
 import { byWord, heldBy, launch, later, NOW, oldPhone, OLD_KEYS, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
-import { appStores, button, nodes, screen, textIn } from "./helpers/screen";
+import { appStores, button, DRAWN, nodes, press, screen, textIn } from "./helpers/screen";
 
 const TODAY = "2026-12-22";
 const A = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -592,4 +594,77 @@ test("S-356: a phone that refuses every write says nothing at launch, where the 
     await finishLogged(b.cases, NOW);
     allSame(b.lists(), name);
   }
+});
+
+// ---- After the second review ----
+
+test("S-356: a filed case restored with its open question takes the answer from the log sheet, once", async () => {
+  const id = label(1);
+  // The backup names what the page still asks in the entry's note (S-376).
+  const pages = [{ ...page("p1", id), asks: confirmAsks(["asa", "ageBand"]) }];
+  const cases = JSON.parse(acgmeCasesJson([row(id)], NOW, givenCases([row(id)], pages))).cases as AcgmeCase[];
+  assert.deepEqual(cases[0].reconcile, ["Finish: Patient age band, ASA class"]);
+  const filings = { [id]: filedAs(row(id), "M-1") };
+  for (const [value, status] of [["2", "filed"], ["3", "changed"]] as const) {
+    const a = await launch(await oldPhone({ pages: [], log: [], trash: [], filing: {} }));
+    const stores = { filing: a.filing, log: a.log, workspace: a.pages, trash: a.trash };
+    await receiveFilings(stores, { kind: "acgme", cases, filings }, NOW);
+    await addRows(a.cases, cases, sentOn(a));
+    await receiveFilings(stores, { kind: "workspace", cases: pages, filings }, NOW);
+    await addPages(a.cases, pages, sentOn(a));
+    const say = (field: LogField, v: string) => editCaseFields(a.cases, "p1", answer(field, v), (b, c) => savedFields(field, b, c), sentOn(a));
+    await say("asa", value);
+    assert.deepEqual([openRequiredAsks(a.lists().pages[0]), a.lists().log[0].reconcile], [["Patient age band"], ["Finish: Patient age band"]], value);
+    await say("ageBand", "12 to <65 years");
+    const l = a.lists();
+    assert.deepEqual([openRequiredAsks(l.pages[0]), l.log[0].reconcile, (l.log[0] as ProcedureCase).asa], [[], undefined, Number(value)], value);
+    assert.equal(currentFilings(l.log, l.filing)[id].status, status);
+    allSame(l, value);
+    assert.equal(joinAll(l, later(1)), l, "nor at the next launch");
+  }
+});
+
+test("S-356: a plan added to a sent case never says it filled the details that stay as they were sent, and offers no Undo for them", async (t) => {
+  const plan = "Cesarean section, spinal, arterial line";
+  const kept = "the plan's ACGME details to the case history only, because this case was sent to ACGME";
+  for (const file of ["features/capture/CaptureSheet.tsx", "app/paste-plan.tsx"])
+    for (const sent of [false, true]) {
+      const id = label(1);
+      const { data } = appStores(t, await oldPhone({ pages: [page("p1", id)], log: [row(id)], trash: [], filing: sent ? { [id]: submitted } : {} }));
+      await Promise.all(data.allStores.map(({ store }) => store.load()));
+      const params = { into: "p1", mode: "plan", ...(file.startsWith("app") ? { text: plan } : {}) };
+      const { draw } = screen(file, data, {
+        "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({}), useIsFocused: () => true },
+        "features/DeidReview": { __esModule: true, default: "DeidReview" },
+        "features/capture/readCapture": DRAWN,
+        "features/capture/boardStaff": DRAWN,
+      });
+      if (file.startsWith("app")) {
+        press(draw(), "Check for identifiers");
+        draw().find((n) => n.type === "DeidReview")!.props.onAccept(plan);
+      } else draw().find((n) => n.props.label === "Note or board")!.props.onChange(plan);
+      await press(draw(), "Add to this case");
+      const said = draw().filter((n) => n.type === "Notice").map(textIn).find((x) => x.startsWith("Added"))!;
+      const at = `${file}, ${sent ? "sent" : "not sent"}`;
+      assert.deepEqual([said.includes("Filled procedure, ACGME category, lines"), said.includes(kept), said.includes("+1 plan item")], [!sent, sent, true], at);
+      const c = data.workspaceStore.snapshot().data[0];
+      assert.equal((c.draft as ProcedureCase).category, sent ? undefined : "Cesarean section", at);
+      const history = screen("features/case/CaseHistory.tsx", data, { "features/case/undoDelete": { createUndoDelete: () => ({ onFailed: () => {} }) } });
+      const undo = history.draw("CaseHistory", { c, save: () => Promise.resolve() }).map((n) => n.props.title).filter((x) => /^Undo: /.test(x ?? ""));
+      assert.deepEqual([undo.includes("Undo: filled procedure, ACGME category, lines from the plan"), undo.includes("Undo: +1 plan item from the pasted plan")], [!sent, true], at);
+    }
+});
+
+test("S-356: an entry added to its page keeps the year of its own date", async () => {
+  const id = label(1);
+  // Planned for 30 June in year 2; done, and logged, on 2 July in year 3.
+  const p = { ...page("p1", id, false), draft: row(id, "2026-06-30", { yearInProgram: 2 }) };
+  for (const year of [{ yearInProgram: 3 }, { yearInProgram: 3, yearByHand: 3 }] as Partial<AcgmeCase>[])
+    for (const first of ["log", "plans"] as const) {
+      const entry = row(id, "2026-07-02", year);
+      const a = await restored({ pages: [p], log: [entry] }, first);
+      assert.deepEqual(a.lists().log, [entry], first);
+      allSame(a.lists(), first);
+      assert.ok(added(a.lists().pages[0]).includes("matched to your case log; this page had date 30 Jun 2026; year in program 2"), first);
+    }
 });

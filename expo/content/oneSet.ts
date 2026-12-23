@@ -58,6 +58,16 @@ function said(k: string, page: Values): string {
   return `${WORDS[k]} ${words}${more}`;
 }
 
+/**
+ * What a plan added to a case, as the screen says it. `saved`: the case after that write. A sent one keeps its entry's
+ * details, so nothing was filled: the plan's are in the history only.
+ */
+export function addedLines(added: readonly string[], saved?: GasCase): string[] {
+  const filled = (x: string) => x.startsWith("Filled ");
+  if (!added.some(filled) || !saved?.history.at(-1)?.added.startsWith(MATCHED)) return [...added];
+  return [...added.filter((x) => !filled(x)), "the plan's ACGME details to the case history only, because this case was sent to ACGME"];
+}
+
 type Pair = { page?: GasCase; row?: AcgmeCase };
 /** `had`: the page as it came, when what it says was already laid beside the row; its history names those values. */
 type How = { sent: boolean; at: string; had?: GasCase };
@@ -145,7 +155,8 @@ export const KEPT = "kept what this page had; the restored log entry had ";
  * the page had, as at launch. As before S-356, a site, attending or type the entry lacks comes from the page, and an ASA
  * class or age band given to both that differs is asked again (pageMeetsRow, rowAsPage). `sent`: the entry stays as it
  * is. `late`: the entry came to a page that was here and is not on ACGME. The page's class, band and year may be newer
- * than the file, so they count (S-239, S-456), and the history names what the entry had.
+ * than the file, so they count (S-239, S-456), and the history names what the entry had. The year goes with its date: when
+ * the two dates differ, the entry's date and year both count.
  */
 export function meet(page: GasCase, row: AcgmeCase, now: Date, how: { sent?: boolean; late?: boolean }): Required<Pair> {
   const { sent = false, late = false } = how;
@@ -153,7 +164,7 @@ export function meet(page: GasCase, row: AcgmeCase, now: Date, how: { sent?: boo
   const { yearInProgram, yearByHand } = page.draft;
   const { yearByHand: _, ...rest } = row;
   const its =
-    late && yearInProgram !== row.yearInProgram
+    late && page.draft.date === row.date && yearInProgram !== row.yearInProgram
       ? ({ ...rest, yearInProgram, ...(yearByHand ? { yearByHand } : {}) } as AcgmeCase)
       : row;
   const met = sent ? pageAsRow(page, its) : pageMeetsRow(page, its, !late);

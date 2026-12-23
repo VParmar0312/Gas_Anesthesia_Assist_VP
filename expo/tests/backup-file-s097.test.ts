@@ -94,10 +94,16 @@ const spoken = (id: string, text = "45 year old lap chole general ASA 2") => toI
 
 /** `n` cases as the app makes them, four in five logged and most of those with a receipt, and one of everything else. */
 async function fill({ data }: App, n: number) {
+  const labels = new Set<string>();
   const made = Array.from({ length: n }, (_, i): GasCase => {
     const date = `2026-${String(1 + (i % 11)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`;
     const from = { yearInProgram: 2 as const, site: "Main OR", attending: i % 3 ? "Attending A" : "" };
-    return startFromText(TEXTS[i % 10], date, from, [], `c${i}`, NOW, checklistFor, (s) => s, (l) => checklistsForLabel(l).map((k) => k.setupId))!.case;
+    const make = () => startFromText(TEXTS[i % 10], date, from, [], `c${i}`, NOW, checklistFor, (s) => s, (l) => checklistsForLabel(l).map((k) => k.setupId))!.case;
+    let c = make();
+    // Labels are random: among 1,000 two are the same about once in 70 runs, and the app gives a new case a free one.
+    while (labels.has(c.draft.caseId)) c = make();
+    labels.add(c.draft.caseId);
+    return c;
   });
   await data.workspaceStore.update(() => made);
   await saveToLog(data.caseRecords, made.filter((_, i) => i % 5 < 4).map((c) => c.id), NOW, "finish-later");

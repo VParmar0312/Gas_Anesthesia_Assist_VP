@@ -2,12 +2,12 @@ import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
 import { pageAsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
-import type { AcgmeCase } from "../content/acgme/caseModel";
+import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
 import { sameOlder } from "../content/acgme/trash";
-import { confirmDraft } from "../content/acgme/quickLog";
+import { asUnfinished, confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
 import type { Residency } from "../content/acgme/pace";
@@ -264,6 +264,17 @@ export const editCaseFields = (
 ): Promise<void> =>
   cases.change((lists) => ({ next: withFields(lists, id, change, fields, sent), result: undefined }));
 
+const ASKED: Record<string, string> = { asa: "ASA class", ageBand: "Patient age band" };
+/** S-356: a Finish note no longer names the class or band just answered; else its page would ask it again (oneSet.ts). */
+function answeredNote(row: AcgmeCase, answered: string[]): AcgmeCase {
+  const noted = notedFields(row.reconcile, FINISH);
+  const still = noted.filter((n) => !answered.some((k) => ASKED[k] === n));
+  if (still.length === noted.length) return row;
+  const next = { ...asUnfinished(withoutAnswers(row, still)) };
+  if (!next.reconcile?.length) delete next.reconcile;
+  return next;
+}
+
 function withFields(
   lists: CasesNow,
   id: string,
@@ -292,7 +303,7 @@ function withFields(
     const now = { ...r, ...Object.fromEntries(patch(r)) } as AcgmeCase;
     const edited = JSON.stringify(now) === JSON.stringify(r) ? r : now;
     const settled = sent(r.caseId) || (c.loggedAt && !r.reconcile?.length);
-    return settled && !parts ? edited : rowAsPage(edited, next, parts);
+    return settled && !parts ? answeredNote(edited, copied) : rowAsPage(edited, next, parts);
   };
   if (c.loggedAt && !c.filedAt && next !== c) mustKnow(lists, "log");
   // S-351: the resident's word is about the case, so it goes with the new label; without it the case would read as ready.

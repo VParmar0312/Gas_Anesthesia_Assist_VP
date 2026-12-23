@@ -50,7 +50,8 @@ export function CaseHistory({
   /** Asked before the write, which unmounts the page: may the page go back once the case is gone? */
   mayGoBack?: () => boolean;
 }) {
-  const undo = undoable(c);
+  // S-356: a sent case keeps its entry's details, so a step that filled some has nothing to take back.
+  const undo = undoable(c).filter((k) => !c.history[k].fields?.length || !c.loggedAt || !maybeSent(c.draft.caseId));
   const say = useContext(CaseSay);
   const { fontScale } = useWindowDimensions();
   // S-414: an undo can take off a whole checklist, so it says so and can be taken back. At the accessibility sizes
