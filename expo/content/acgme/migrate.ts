@@ -7,6 +7,9 @@
  */
 import type { CaseRecord, V1Fields } from "../cases";
 import { deidentify, describeFindings } from "../../utils/deidentify";
+import { type FilingState, isByWord, isHeld, isSent } from "./filingStatus";
+import { type CaseLists, legacyIn, type Unread } from "../storedCase";
+import type { Trashed } from "./trash";
 import {
   AcgmeCase,
   AgeBand,
@@ -219,11 +222,29 @@ export function fromCaseRecord(
   };
 }
 
-/** The older records that have no ACGME-shaped copy yet. */
+/**
+ * The older records that have no ACGME-shaped copy yet. S-488: a copy in Trash, or in a case that could not be read
+ * (`unread`), is one too. While nothing of such a case is known, it could be any of them, so none is given.
+ */
 export function unmigrated(
   records: CaseRecord[],
-  cases: AcgmeCase[],
+  cases: readonly AcgmeCase[],
+  trash: readonly Trashed[] = [],
+  unread: readonly Unread[] = [],
 ): CaseRecord[] {
-  const done = new Set(cases.map((c) => c.legacyId).filter(Boolean));
+  const hidden = unread.map(legacyIn);
+  if (hidden.includes(null)) return [];
+  const done = new Set([...cases, ...trash.map((t) => t.case)].map((c) => c.legacyId).concat(...(hidden as string[][])));
   return records.filter((r) => !done.has(r.id));
+}
+
+/**
+ * D-13: a case that is or may be on ACGME leaves only its receipt once it is purged from Trash, and the receipt does not
+ * say which older record it was. While there is such a receipt, the cases brought in now are held, not offered for filing.
+ */
+export function heldAgain(brought: AcgmeCase[], { log, trash, filing }: CaseLists, now: Date): Record<string, FilingState> {
+  const here = new Set([...log, ...trash.map((t) => t.case)].map((c) => c.caseId));
+  const gone = Object.entries(filing).some(([id, s]) => !here.has(id) && (isSent(s) || isByWord(s) || isHeld(s)));
+  const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "restore" };
+  return gone ? Object.fromEntries(brought.map((c) => [c.caseId, held])) : {};
 }

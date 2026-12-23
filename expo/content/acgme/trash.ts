@@ -27,6 +27,10 @@ export const TRASH_DAYS = 30;
 /** S-175: the history lines services/logTrash.ts writes on the case page's case when its log row is deleted or restored. */
 export const DELETED_FROM_LOG = "deleted from the case log";
 export const RESTORED_TO_LOG = "restored to the case log";
+/** Restore's refusal when the same case is live already (S-488), here and in Recovery. */
+export const LIVE_AGAIN = "This case is in your case log or Trash again, so this copy was not restored.";
+/** S-488: two copies of one case of the older log. */
+export const sameOlder = (a: AcgmeCase, b: AcgmeCase) => !!a.legacyId && a.legacyId === b.legacyId;
 
 /** S-208: a value with its object keys sorted, so two copies of a case compare equal whatever their key order. */
 function sorted(value: unknown): unknown {

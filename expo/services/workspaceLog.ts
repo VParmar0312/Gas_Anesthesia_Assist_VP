@@ -1,4 +1,5 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
+import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
 import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -54,7 +55,7 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
  * S-456: adds log rows from a backup or a list, none over a row already here. One with a page here meets it
  * (pageMeetsRow); one `sent` names is added as it is. With no page to meet only the log is used, so the log can be
  * restored while the pages cannot be read. S-459: one whose label is in Trash is skipped (`inTrash`), for the deleted
- * copy can be the newer one.
+ * copy can be the newer one. S-487: a page here that read Removed from log is logged again with its row.
  */
 export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false) =>
   cases.change((lists) => {
@@ -70,7 +71,8 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
       const page = fresh.has(r.caseId) ? met.find(isPageOf(r)) : undefined;
       return page ? rowAsPage(r, page) : r;
     });
-    const next = met.some((c) => fresh.has(c.draft.caseId)) ? withMarks({ ...lists, pages: met, log }, new Date()) : { ...lists, log };
+    const back = (c: GasCase) => fresh.has(c.draft.caseId);
+    const next = met.some(back) ? withMarks({ ...lists, pages: met, log }, new Date(), back) : { ...lists, log };
     return { next, result: { added, kept, inTrash: rows.filter((r) => deleted.has(r.caseId)).length } };
   });
 
@@ -92,20 +94,25 @@ const mapped = (rows: AcgmeCase[], to: (r: AcgmeCase) => AcgmeCase) => (rows.som
 /**
  * S-456: adds case pages from a backup, none over a page already here. One whose log row is here meets it
  * (pageMeetsRow), or takes its values when `sent` names it. One whose row is in Trash takes that row's values: it was
- * deleted on this phone, after the backup.
+ * deleted on this phone, after the backup. S-487: so it reads Removed from log, as it did after the delete, unless it was
+ * sent or filed (D-13).
  */
 export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => false) =>
   cases.change((lists) => {
+    const now = new Date();
     const { merged, added, kept } = mergeById(lists.pages, pages, (c) => c.id);
     const met = merged.map((c) => {
       if (lists.pages.includes(c)) return c;
       const row = lists.log.find((r) => isPageOf(r)(c));
       if (row) return sent(row.caseId) ? pageAsRow(c, row) : pageMeetsRow(c, row, true);
       const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
-      return gone ? pageAsRow(c, gone.case) : c;
+      if (!gone) return c;
+      const page = pageAsRow(c, gone.case);
+      return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
     });
+    const fresh = (c: GasCase) => !lists.pages.includes(c);
     // A page whose row is here is marked logged now, not at the next launch, so a sent case reads as sent.
-    return { next: withMarks(withPages(lists, met, sent), new Date()), result: { added, kept } };
+    return { next: withMarks(withPages(lists, met, sent), now, fresh), result: { added, kept } };
   });
 
 /**
@@ -114,6 +121,7 @@ export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => fals
  * goes, so a later delete or Restore of that label never meets a stale copy. S-227: the entry is matched by the case's
  * own id too, so one deleted under a label since replaced goes with it. Only a case not logged and not filed is
  * logged here (logCases), so no filing record is touched. S-456: a row `sent` names stays as it is (D-13).
+ * S-489: the old entry of every case logged here goes, also when its page came from a backup made before the delete.
  */
 export const saveToLog = (
   cases: Cases,
@@ -133,15 +141,19 @@ export const saveToLog = (
     // An edit or cleanup can make a required field missing after the confirmation card was drawn. Abort the whole batch.
     if (intent !== "finish-later" && result.owed.length)
       throw Error("Some details are missing. Review the case or choose Finish later.");
-    const relogged = pages
-      .filter((c) => take.includes(c.id) && removedFromLog(c))
-      .filter((c) => result.cases.some((x) => x.id === c.id && !!x.loggedAt));
-    const trash = relogged.length
-      ? lists.trash.filter((t) => !relogged.some((c) => t.pageId === c.id || t.case.caseId === c.draft.caseId))
-      : lists.trash;
+    const logged = pages.filter((c, i) => result.cases[i] !== c);
+    const old = lists.trash.filter((t) => logged.some((c) => t.pageId === c.id || t.case.caseId === c.draft.caseId));
+    // The same list when nothing goes, so a Trash that cannot be read holds up only a case removed from the log.
+    const trash = old.length || logged.some(removedFromLog) ? lists.trash.filter((t) => !old.includes(t)) : lists.trash;
+    // D-13: logged from a page that did not read Removed from log, a sent row comes back from Trash as it was sent.
+    const asSent = (r: AcgmeCase) =>
+      before.includes(r) || !sent(r.caseId) || logged.some((c) => isPageOf(r)(c) && removedFromLog(c))
+        ? r
+        : old.find((t) => t.case.caseId === r.caseId)?.case ?? r;
+    const log = old.length ? result.log.map(asSent) : result.log;
     // S-007 (stranger review, run 144): `before` is the log as this write found it, so a count line compares against
     // what was stored, not a render snapshot that may not have loaded yet.
-    return { next: { ...lists, pages: result.cases, log: result.log, trash }, result: { ...result, before, left } };
+    return { next: { ...lists, pages: result.cases, log, trash }, result: { ...result, log, before, left } };
   });
 
 /**
@@ -153,9 +165,12 @@ export const saveToLog = (
 export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
   cases.change((lists) => ({ next: withMarks(lists, now), result: undefined }));
 
-function withMarks(lists: CasesNow, now: Date): CaseLists {
+/** `back`: the pages whose row a backup brings back now; one of them that was removed from the log is marked too. */
+function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => boolean = () => false): CaseLists {
   const labels = new Set(lists.log.map((r) => r.caseId));
-  const unmarked = lists.pages.filter((c) => !c.loggedAt && !c.filedAt && !removedFromLog(c) && labels.has(c.draft.caseId));
+  const unmarked = lists.pages.filter(
+    (c) => !c.loggedAt && !c.filedAt && (!removedFromLog(c) || back(c)) && labels.has(c.draft.caseId),
+  );
   // No write when there is nothing to finish, so the one-step backup keeps the last real change.
   if (!unmarked.length) return lists;
   return { ...lists, pages: logCases(lists.pages, lists.log, unmarked.map((c) => c.id), now).cases };

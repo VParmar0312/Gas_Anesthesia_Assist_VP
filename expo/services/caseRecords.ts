@@ -3,10 +3,13 @@
  * one queue for all four: a view's `update`, or a `change` to several lists at once, is applied to the records as they
  * are at that moment. After the load no case record is read from storage again (§7).
  */
+import { isSent } from "../content/acgme/filingStatus";
+import { LIVE_AGAIN, sameOlder } from "../content/acgme/trash";
 import {
   afterRemoval,
   changeRecords,
   emptyLists,
+  hasRow,
   isEmptyCase,
   isMarker,
   isStoredCase,
@@ -33,6 +36,7 @@ import {
 import { casesOver, changedParts, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
 import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
 import { readMany, type GasStorage } from "./gasStorage";
+import { markLogged } from "./logTrash";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
 
@@ -51,7 +55,8 @@ const GROUP = 100;
 const NONE: ReadonlySet<Part> = new Set();
 const DAY = 86_400_000;
 const UNREADABLE = "Gas could not read your cases.";
-const LIVE_AGAIN = "This case is in your case log or Trash again, so this copy was not restored. Remove it instead.";
+const PAGE_AGAIN =
+  "This case's page is in Gas again, so this copy was not restored. To restore this copy, delete that page first.";
 
 export type CaseProblems = {
   unread: readonly Unread[];
@@ -366,6 +371,25 @@ export class CaseRecords implements Cases {
       .sort((a, b) => at(b) - at(a));
     if (rest.length > 3) await this.storage.inner.multiRemove(rest.slice(3));
   }
+  /**
+   * S-487: while a case could not be read, a page with its label stays marked logged when its row is deleted (D-13). The
+   * records, as they are once `gone` is restored or removed, whose page then has no row, was not sent, and has to read
+   * Removed from log.
+   */
+  private unlogged(after: Map<number, StoredCase>, gone: readonly Unread[], unread: readonly Unread[]): Map<number, StoredCase> {
+    const { log, filing } = listsOf(after).lists;
+    const freed = new Set(gone.flatMap((u) => u.labels ?? []));
+    for (const l of [...log.map((c) => c.caseId), ...unread.flatMap((u) => u.labels ?? [])]) freed.delete(l);
+    const out = new Map<number, StoredCase>();
+    for (const [n, r] of after) {
+      const page = r.page?.value;
+      if (page?.loggedAt && !page.filedAt && freed.has(page.draft.caseId) && !isSent(filing[page.draft.caseId]))
+        out.set(n, { ...r, page: { ...r.page!, value: markLogged(page, undefined, this.now()) } });
+    }
+    return out;
+  }
+  /** Saved before the restore or removal itself: Gas closed in between leaves the case named, so it can run again. */
+  private saveUnlogged = (next: Map<number, StoredCase>) => this.save({ next, order: [...next.keys()], purged: new Set() });
   /** A case that could not be read, as it was before its last change; held when it is not known to be sent (D-13). */
   restore = (n: number): Promise<void> =>
     this.enqueue(async () => {
@@ -373,26 +397,40 @@ export class CaseRecords implements Cases {
       this.mustRead();
       const u = this.unread.find((x) => x.n === n && x.restorable);
       if (!u) throw new Error("No previous backup is available.");
-      const r: StoredCase = { ...restoredCase(u, this.now()), savedAt: this.now().toISOString() };
-      const { log, trash } = this.lists;
-      if (
-        log.some((c) => c.caseId === r.log?.value.caseId) ||
-        trash.some((t) => r.deleted?.some((d) => d.value.case.caseId === t.case.caseId))
-      )
-        throw new Error(LIVE_AGAIN);
+      let r: StoredCase = { ...restoredCase(u, this.now()), savedAt: this.now().toISOString() };
+      const { pages, log, trash } = this.lists;
+      // S-488, S-489: in the log or in Trash, under its label or as a second copy of the same older case.
+      const live = [...log, ...trash.map((t) => t.case)];
+      const mine = [...(r.log ? [r.log.value] : []), ...(r.deleted ?? []).map((d) => d.value.case)];
+      if (mine.some((c) => live.some((x) => x.caseId === c.caseId || sameOlder(x, c))))
+        throw new Error(`${LIVE_AGAIN} Remove it instead.`);
+      if (pages.some((c) => c.id === r.page?.value.id)) throw new Error(PAGE_AGAIN);
+      // D-13: a copy with no row does not bring back the row the damaged text may have had. As after Remove (§6.4), that
+      // case from the older log or a list is held when it is added again.
+      const held = hasRow(r) ? this.marker! : this.afterRemoving([]);
+      const unread = this.unread.filter((x) => x !== u);
+      const pagesNow = this.unlogged(new Map(this.cases).set(n, r), [u], unread);
+      r = pagesNow.get(n) ?? r;
+      pagesNow.delete(n);
       try {
-        for (const [k, text] of this.copyOf("recovery", { [recordKey(n)]: u.text })) await this.storage.inner.setItem(k, text);
+        await this.saveUnlogged(pagesNow);
+        const first = this.copyOf("recovery", { [recordKey(n)]: u.text });
+        if (held !== this.marker) first.push([MARKER, JSON.stringify(held)]);
+        for (const [k, text] of first) await this.storage.inner.setItem(k, text);
+        // Kept now: when a later write is refused, the next Restore or Remove writes the marker from this one.
+        this.marker = held;
         await this.storage.inner.setItem(recordKey(n), pack(r));
         // Its own write, after the record's: it makes iOS save its manifest, without which a record written again after a
         // refusal is on no list, and every later change to it would only seem to be saved.
-        const marker = { ...this.marker!, unread: unreadNumbers(this.unread.filter((x) => x !== u)) };
+        const marker = { ...held, unread: unreadNumbers(unread) };
         await this.storage.inner.setItem(MARKER, JSON.stringify(marker));
         this.marker = marker;
       } catch {
+        this.publish();
         throw new Error(NOT_SAVED);
       }
       this.cases.set(n, r);
-      this.unread = this.unread.filter((x) => x !== u);
+      this.unread = unread;
       await this.settleCopies().catch(() => {});
       this.publish();
     });
@@ -421,7 +459,9 @@ export class CaseRecords implements Cases {
       const texts = Object.fromEntries(gone.flatMap((u) => [[recordKey(u.n), u.text], [previousKey(u.n), u.previous]]));
       const unread = this.unread.filter((u) => !numbers.includes(u.n));
       const last: Marker = { ...marker, unread: unreadNumbers(unread) };
+      const pagesNow = this.unlogged(new Map([...this.cases, ...left]), gone, unread);
       try {
+        await this.saveUnlogged(pagesNow);
         await raw.multiSet([[MARKER, JSON.stringify(marker)], ...this.copyOf("removed", texts)]);
         this.marker = marker;
         // Written over first: iOS reports a refused write, but not a refused delete.
@@ -435,6 +475,7 @@ export class CaseRecords implements Cases {
         await raw.multiRemove(gone.flatMap(({ n }) => (isEmptyCase(left.get(n)!) ? [previousKey(n), recordKey(n)] : [previousKey(n)])));
         await raw.setItem(MARKER, JSON.stringify(last));
       } catch {
+        this.publish();
         throw new Error(NOT_SAVED);
       }
       this.marker = last;

@@ -102,7 +102,8 @@ export function isMarker(v: any): v is Marker {
   );
 }
 export const isEmptyCase = (r: StoredCase) => onlyReceipts(r) && !Object.keys(r.filing ?? {}).length;
-export const onlyReceipts = (r: StoredCase) => !r.page && !r.log && !r.deleted?.length;
+export const hasRow = (r: StoredCase) => !!r.log || !!r.deleted?.length;
+export const onlyReceipts = (r: StoredCase) => !r.page && !hasRow(r);
 
 /** Every label a record names, log entry first; null when a part of a damaged one does not say its label, or none does. */
 function labelsIn(v: any): string[] | null {
@@ -116,6 +117,21 @@ function labelsIn(v: any): string[] | null {
   return found.length && found.every((x) => typeof x === "string") ? [...new Set(found as string[])] : null;
 }
 export const labelsOf = (r: StoredCase): string[] => labelsIn(r) ?? [];
+
+/**
+ * S-488: the older log's ids that a case which could not be read holds; null when that is not known. A previous copy with
+ * no log or Trash entry (receipts first, the row in the next write) does not say what the row was.
+ */
+export function legacyIn(u: Unread): string[] | null {
+  const now = parseText(u.text);
+  const before = parseText(u.previous);
+  if (!u.labels || !(labelsIn(now) || hasRow(before))) return null;
+  const found = [now, before].flatMap((v) => [
+    v?.log?.value?.legacyId,
+    ...(Array.isArray(v?.deleted) ? v.deleted.map((t: any) => t?.value?.case?.legacyId) : []),
+  ]);
+  return found.filter((x) => typeof x === "string");
+}
 
 /** §6.3: what is known of a case that could not be read. */
 export function unreadCase(n: number, text: string | null, previous: string | null): Unread {

@@ -7,13 +7,17 @@ import { View } from "react-native";
 import { Button, Notice, Txt } from "../../components/ui";
 import {
   acgmeCaseStore,
+  caseRecords,
   caseStore,
   homeResidency,
   preferencesStore,
+  trashStore,
+  useCaseProblems,
   useStore,
 } from "../../services/data";
+import { mustKnow } from "../../services/caseChange";
 import { yearByDate } from "../../content/acgme/graduation";
-import { fromCaseRecord, unmigrated } from "../../content/acgme/migrate";
+import { fromCaseRecord, heldAgain, unmigrated } from "../../content/acgme/migrate";
 import { olderLogOffer, type OlderLogPlace } from "./olderLogModel";
 
 export function OlderLog({
@@ -24,7 +28,9 @@ export function OlderLog({
   onFailure?: (message: string) => void;
 }) {
   const older = useStore(caseStore);
-  const { data: cases, loaded } = useStore(acgmeCaseStore);
+  const cases = useStore(acgmeCaseStore);
+  const trash = useStore(trashStore);
+  const { unread } = useCaseProblems();
   const { data: prefs } = useStore(preferencesStore);
   // Stranger review (run 144): with no screen handler (the ⋯ entry), a failed move or "Not now" is shown here.
   const [failed, setFailed] = useState("");
@@ -33,17 +39,21 @@ export function OlderLog({
     if (onFailure) onFailure(message);
     else setFailed(message);
   };
-  const count =
-    older.loaded && loaded ? unmigrated(older.data, cases).length : 0;
+  // S-488: a case in Trash, or one that could not be read, is not offered as a new one.
+  const known = [older, cases, trash].every((s) => s.loaded && !s.error);
+  const count = known ? unmigrated(older.data, cases.data, trash.data, unread).length : 0;
   const offer = olderLogOffer(count, prefs.olderLogHidden === true, place);
   if (!offer) return null;
   const bringIn = async () => {
     try {
       // Recomputed inside the update, so a second tap cannot add the same record twice.
-      await acgmeCaseStore.update((v) => [
-        ...v,
-        ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)).map((c) => yearByDate(c, homeResidency())),
-      ]);
+      await caseRecords.change((lists) => {
+        mustKnow(lists, "trash", "log", "filing");
+        const left = unmigrated(older.data, lists.log, lists.trash, caseRecords.problems().unread);
+        const brought = left.map((r) => fromCaseRecord(r)).map((c) => yearByDate(c, homeResidency()));
+        const filing = { ...lists.filing, ...heldAgain(brought, lists, new Date()) };
+        return { next: { ...lists, log: [...lists.log, ...brought], filing }, result: undefined };
+      });
     } catch (e) {
       fail(e);
     }
