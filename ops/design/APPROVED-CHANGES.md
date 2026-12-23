@@ -257,6 +257,8 @@ Add one 'change this case' call to CaseRecords and move the paired writes onto i
 
 ## S-349 · GAS2-S5-2f · Proof: kill tests, upgrade and speed on the one-record store
 
+**Built 23 Dec 2026.** Results: ledger row S-349, ADR-007 section 12, `ops/guides/DEVICE-SMOKE.md`. 42 kills in the move, 0 cases lost. Stores compared, not screens: the v1.0.0 pictures show only the passcode sheet.
+
 Session 6a, size M.
 
 Run the proof on the simulator with the mock ACGME only, and write the results. Repeat the three kill points of DEVICE-SMOKE.md. Add: during the move to the new store, during delete, during restore, during a batch log, and while leaving Gas with a typed note. Rehearse the upgrade twice: from the last TestFlight-shaped data (plans, log, filed, Trash), and from a v1.0.0 store. Restore a backup made before the change into the new build. Measure cold start, one tick, one save and Progress with 1,000 cases against session 5. Read the diff with a second person's eyes: old stores untouched, Erase leaves nothing. Add phone steps for the upgrade to the phone pack.
@@ -343,6 +345,8 @@ Style only. (1) /or/crisis/[protocolId].tsx:332 draws each step's detail through
 **Close test:** On the web export, '2.5 mg/kg' in MH step 3 has number weight 600, and so do the doses in LAST 3 to 5 and anaphylaxis 2 and 3. A test over all 7 + 13 protocols joins the drawn parts back to the source text with 0 differences. Crisis pins, content hash and parity pass unedited. Contrast audit 0 failures. dynamic-type-check at 3.571 shows no new failure on /or/crisis/mh (S-199 already fails there).
 
 ## S-351 · GAS2-S4-6-A · A filing state for cases on ACGME by the resident's word
+
+**Built 23 Dec 2026** with S-470 (ledger rows).
 
 Session 6b, size M.
 
@@ -670,6 +674,8 @@ Fill script (fillScript.ts:194-216). (1) Checkbox field: when the form lacks one
 
 ## S-358 · GAS2-S4-8b · Remembered ACGME spellings: pair rules, one store on the phone, one safe case write
 
+**Built 23 Dec 2026** (ledger row). Its own write, not `editCaseFields`. No screen offers it until S-360.
+
 Session 7b, size M.
 
 New pure module spelling.ts. A pair is field, Gas word, ACGME word. Five fields only: site, attending, airwayTechnique, vascularAccess, monitoring. An offer needs a Gas word the form lacks and a value read from the page. A pair is remembered only for one missing word against one page value; otherwise the change is for this case only. A name listed twice is never offered. A newer pair replaces older ones leading to the same word. New store gas:acgme-spellings:v1, listed in allStores. New service in workspaceLog.ts writes the word to the case page and log through editCaseFields (workspaceLog.ts:110), or to the log alone when the case has no page. It rechecks both inside the write.
@@ -784,6 +790,8 @@ On a row with an offer, the card shows both words and one button, Use ACGME's sp
 **Close test:** Mock e2e. Differing site, attending and line word: Submit absent before the tap; after it all fields match, 1 submit, filed only after the list read, status not changed. Second case with the old words fills with 0 spelling taps and shows the line. Removed option: stops, 0 submits. Tick without the tap: Submit stays absent. Lead repeats it in the simulator web view on the mock host.
 
 ## S-361 · GAS2-S5-4 · Drug pages: one row per use in the dose card, cut only at semicolons in the text
+
+**Built 23 Dec 2026.** 38 drug pages, 84 rows; every dose word for word as before (ledger row S-361). Not looked at on an iPhone.
 
 Session 7b, size M.
 
