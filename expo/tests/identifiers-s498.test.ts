@@ -166,6 +166,9 @@ test("S-498: a list with one drug on a line, a surgeon's degree before a side, a
     "70M ex lap, bipap on 14/6/30 overnight",
     "70M ex lap from ICU, intubated on 14/8/50",
     "30F labor epidural, PCEA 14/7/20",
+    "71M GETA ASA 3\nSurgery: APR, 2 PIVs, a-line",
+    "71M GETA ASA 3\nSurgery: APR 2 PIV",
+    "71M GETA. PONV scheduled: dec 4 q6h, zofran 4",
   ])
     assert.equal(deidentify(text).clean, text);
 });
@@ -182,6 +185,11 @@ test("S-498: what looks like those and is a date still goes", () => {
     ["roc 50\n\ndec 8\nfollow up call", "dec 8"],
     ["DOS: dec 8\n62F TKA spinal", "dec 8"],
     ["62F TKA spinal\nsurgery date: dec 8", "dec 8"],
+    ["62F TKA spinal\nsurgery: dec 8", "dec 8"],
+    ["71M GETA\nSurgery: dec 8 lap chole", "dec 8"],
+    ["71M GETA\nSurgery: apr 8 lap chole", "apr 8"],
+    ["71M GETA\nScheduled: 8 apr lap chole", "8 apr"],
+    ["71M GETA\nDOS: apr, 8", "apr, 8"],
     ["58M hemicolectomy GETA, b. on 15/5/40 vent", "15/5/40"],
     ["70M trach change, polio on 14/2/50 vent dependent since", "14/2/50"],
     ["dec 8\n62F TKA, spinal, propofol gtt", "dec 8"],

@@ -240,6 +240,12 @@ test("S-488: a finished copy from a backup takes the place of one only brought i
   const held = await phone({ log: [stub], filing: { [A]: again } });
   await restore(held, acgmeCasesJson([older(B)], NOW));
   assert.deepEqual([where(held).log, held.lists().filing[B]?.status], [[B], "held"]);
+  // A file with both labels: one row, the sent one, and nothing of the other left to file.
+  for (const rows of [[older(A), older(B)], [older(B), older(A)], [stub, older(B)]]) {
+    const both = await phone({ log: [stub], filing: { [A]: again } });
+    await restore(both, withReceipts(acgmeCasesJson(rows, NOW), { [B]: filed() }));
+    assert.deepEqual([where(both).log, both.lists().filing[B]?.status], [[B], "filed"]);
+  }
   // One answered here stays: the copy in the file may be the older of the two.
   const done = await phone({ log: [older(A)] });
   await restore(done, file);

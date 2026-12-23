@@ -78,15 +78,17 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
       const s = lists.filing[x.caseId];
       return owes(x) && (mayBeOffered(s) || isHeld(s)) && !lists.pages.some(isPageOf(x));
     };
-    const replaced = new Map(
-      wanted.flatMap((r) => {
-        const x = owes(r) ? undefined : twin(r, lists.log);
-        return x && unfinished(x) ? [[x, r] as const] : [];
-      }),
-    );
+    const replaced = new Map<AcgmeCase, AcgmeCase>();
+    for (const r of wanted) {
+      const x = owes(r) ? undefined : twin(r, lists.log);
+      // Of two finished copies in one file, the sent one.
+      if (x && unfinished(x) && (!replaced.has(x) || sent(r.caseId))) replaced.set(x, r);
+    }
     const old = lists.log.filter((x) => !replaced.has(x));
-    const twins = wanted.filter((r) => twin(r, old));
-    const { merged, added, kept } = mergeById(old, wanted.filter((r) => !twin(r, old)), (c) => c.caseId);
+    const instead = [...replaced.values()];
+    const spare = (r: AcgmeCase) => !!twin(r, old) || instead.some((c) => c !== r && sameOlder(c, r));
+    const twins = wanted.filter(spare);
+    const { merged, added, kept } = mergeById(old, wanted.filter((r) => !spare(r)), (c) => c.caseId);
     const now = holdTwins({ ...lists, log: old }, rows, new Date());
     const filing = replaced.size ? { ...now } : now;
     for (const [x, r] of replaced) {

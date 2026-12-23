@@ -224,6 +224,10 @@ const VALUE_NEAR = new RegExp(`\\b(?:${MEASURE}|${DRUG}|gtts?|drips?|infusions?|
 const DRUG_NEAR = new RegExp(`\\b(?:${DRUG}|ponv|nausea|antiemetics?|scop\\w*|\\w+pitant|patch|induction|block)(?![a-z])`, "i");
 /** "DOS: dec 8", not "done: dec 8, zofran 4". */
 const DAY_LABEL = /\b(?:dos|dob|dated?|surgery|scheduled|admitted|discharged|seen) ?[:=]$/i;
+/** After "scheduled: dec 4": a dose, not a day. */
+const DOSE_TIMES = /^ ?(?:q ?\d|[bt]\.?i\.?d|qid|daily|at ind)/i;
+/** After "surgery: APR 2": the operation and a count, not a day. */
+const COUNTED = /^ ?(?:(?:large|small)(?: bore)? |art(?:erial)? |central )?(?:p?ivs?|a?-?lines?|ett|units?|u|h|of)\b/i;
 /** A whole line of a drug list, with its dose, or its heading: "2. roc 50", "PONV ppx:", "adductor canal 20 mL 0.5% ropi". */
 const DRUG_LINE = new RegExp(
   `^\\s*(?:[-–•*]\\s*|\\d{1,2}[.)]\\s*)?(?:(?:${DRUG}|scop(?:olamine)?|\\w+pitant)(?: patch|(?: patch)?[ :]*\\d+(?:\\.\\d+)?(?:${DOSE}| ?%)?)(?: (?:iv|im|po|sl|gtt|bolus))?|` +
@@ -257,7 +261,10 @@ function isDate(text: string, start: number, match: string, kept: boolean): bool
   const phrase = before.slice(-80).replace(/[\s,;(]+$/, "").split(/[,;]/).at(-1)!;
   const value = !april && (VALUE_NEAR.test(phrase) || NUMBER_LAST.test(phrase) || VALUE.test(lastWord(before) ?? ""));
   // "dob 25 dec 12", "4 dec 62", "dec 4 62", not "EF dec 30-35".
-  if (AFTER_CUE.test(before) || DAY_LABEL.test(before) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
+  const label = DAY_LABEL.exec(before)?.[0];
+  // "surgery: APR, 2 PIVs": the abdominoperineal resection. Under DOS, DOB or a date label it is April.
+  const operation = april && !monthLast && numbers.length === 1 && !/^d/i.test(label ?? "") && (/,| [-–—] /.test(match) || COUNTED.test(after));
+  if (AFTER_CUE.test(before) || (label && !operation && !DOSE_TIMES.test(after)) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
   const alone = /^\s*(?:[,.;)|]|$)/.test(after);
   // A list with one drug on each line: "dec 8" under "roc 50". Under any other line, a blank one or none it can be
   // the day, and "8 dec" or "dec 8 12" is no dose anywhere.
