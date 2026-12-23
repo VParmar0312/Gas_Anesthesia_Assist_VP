@@ -26,6 +26,7 @@ import {
 import { wrapUpExtra } from "../features/log/wrapUpValues";
 import { wrapUpKeep } from "../features/log/wrapUpWrite";
 import { batchCheckHref, batchKeep, batchSaid, batchSplit, batchTitle } from "../features/log/logBatch";
+import { casesOver } from "../services/caseChange";
 import { saveToLog } from "../services/workspaceLog";
 import { Store, type KeyValue } from "../services/store";
 import { fileText } from "./helpers/source";
@@ -221,7 +222,7 @@ test("S-185: saveToLog with the batch's ids and keep never logs a suggested case
   assert.deepEqual(split.check.map((c) => c.id), [suggested.id]);
   // A build lands on plainB after the button was drawn.
   await workspace.update((v) => v.map((c) => (c.id === plainB.id ? withBuild(c) : c)));
-  const result = await saveToLog(workspace, log, split.log.map((c) => c.id), now, "finish-later", batchKeep);
+  const result = await saveToLog(casesOver({ pages: workspace, log }), split.log.map((c) => c.id), now, "finish-later", batchKeep);
   assert.deepEqual(result.left, [plainB.id]);
   const stored = workspace.snapshot().data;
   assert.ok(stored.find((c) => c.id === plainA.id)!.loggedAt, "the case with no suggestion is logged");
@@ -236,7 +237,7 @@ test("S-185: saveToLog with the batch's ids and keep never logs a suggested case
 test("S-185: LogTodayButton logs only the split's ids, with its keep, and opens the check when nothing is loggable", () => {
   const src = flat(fileText("features/log/LogTodayButton.tsx"));
   assert.match(src, /const split = batchSplit\(rows\);/);
-  assert.match(src, /saveToLog\( workspaceStore, acgmeCaseStore, split\.log\.map\(\(c\) => c\.id\), new Date\(\), incomplete \? "finish-later" : "ready", batchKeep, undefined, maybeSent, \)/);
+  assert.match(src, /saveToLog\( caseRecords, split\.log\.map\(\(c\) => c\.id\), new Date\(\), incomplete \? "finish-later" : "ready", batchKeep, maybeSent, \)/);
   assert.equal((src.match(/saveToLog\(/g) ?? []).length, 1, "one save, the split's");
   assert.doesNotMatch(src, /rows\.map\(\(c\) => c\.id\)/, "never every row of the group");
   assert.match(src, /if \(!split\.log\.length\) return \( <Button title=\{title\} subtle [\s\S]*?router\.push\(where\(\)\)/);

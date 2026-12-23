@@ -1,6 +1,7 @@
 /** D-14: undo and 30-day trash for ACGME-shaped cases. */
 import { test } from "node:test";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import assert from "node:assert/strict";
 import {
@@ -88,11 +89,13 @@ function disk() {
       const log = new Store(kv, "log", [a, b], isAcgmeCases);
       const trash = new Store(kv, "trash", [], isTrash);
       await Promise.all([log.load(), trash.load()]);
+      const cases = casesOver({ log, trash });
       return {
         log,
         trash,
-        remove: () => deleteLogged(log, trash, log.snapshot().data[0], now),
-        restore: () => restoreLogged(log, trash, trash.snapshot().data[0], now),
+        cases,
+        remove: () => deleteLogged(cases, log.snapshot().data[0], now),
+        restore: () => restoreLogged(cases, trash.snapshot().data[0], now),
       };
     },
   };
@@ -100,10 +103,10 @@ function disk() {
 
 test("D-14a: a queued change invalidates the rendered delete target", async () => {
   const f = await disk().open();
-  const edit = f.log.update(([first, second]) => [
-    { ...first, note: "changed on phone" },
-    second,
-  ]);
+  const edit = f.cases.change((lists) => {
+    const [first, second] = lists.log;
+    return { next: { ...lists, log: [{ ...first, note: "changed on phone" }, second] }, result: undefined };
+  });
   await assert.rejects(f.remove(), /changed/);
   await edit;
   assert.equal(f.log.snapshot().data[0].note, "changed on phone");
@@ -149,8 +152,8 @@ test("D-14a: conflicting copies survive either action and stale Undo never touch
   const [old] = await Promise.all([g.remove(), g.remove()]);
   assert.ok(old);
   await g.restore();
-  await deleteLogged(g.log, g.trash, old.case, now);
-  await assert.rejects(restoreLogged(g.log, g.trash, old, now), /no longer/);
+  await deleteLogged(g.cases, old.case, now);
+  await assert.rejects(restoreLogged(g.cases, old, now), /no longer/);
   assert.deepEqual(g.log.snapshot().data, [b]);
   assert.equal(g.trash.snapshot().data.length, 1);
   assert.notEqual(g.trash.snapshot().data[0], old);

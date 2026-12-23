@@ -7,6 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { finishLogged, finishLoggedOnce, saveToLog } from "../services/workspaceLog";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import { isTrash, type Trashed } from "../content/acgme/trash";
@@ -174,27 +175,33 @@ test("S-253: the Log tab draws them unfolded beside Ready to file, for a residen
 
 /* S-252 */
 
-/** A phone's storage that outlives the app: `fail` refuses writes to one key, as a kill between two writes leaves it. */
+/** A phone's storage that outlives the app: `fail` closes the app at the first write to a key. */
 function phone(cases: GasCase[]) {
   const disk = new Map<string, string>([["work", JSON.stringify({ version: 1, data: cases })]]);
   const writes: string[] = [];
   let refused = "";
+  let closed = false;
   const kv = {
     getItem: async (k: string) => disk.get(k) ?? null,
     setItem: async (k: string, v: string) => {
-      if (refused && k === refused) throw Error("killed");
+      closed ||= !!refused && k === refused;
+      if (closed) throw Error("killed");
       writes.push(k);
       disk.set(k, v);
     },
   };
   return {
     writes,
-    fail: (key: string) => (refused = key),
-    open: () => ({
-      work: new Store<GasCase[]>(kv, "work", [], isGasCases),
-      log: new Store<AcgmeCase[]>(kv, "log", [], isAcgmeCases),
-      trash: new Store<Trashed[]>(kv, "trash", [], isTrash),
-    }),
+    fail: (key: string) => {
+      refused = key;
+      closed = false;
+    },
+    open: () => {
+      const work = new Store<GasCase[]>(kv, "work", [], isGasCases);
+      const log = new Store<AcgmeCase[]>(kv, "log", [], isAcgmeCases);
+      const trash = new Store<Trashed[]>(kv, "trash", [], isTrash);
+      return { work, log, trash, cases: casesOver({ pages: work, log, trash }) };
+    },
   };
 }
 const gas = (id: string, patch: Partial<ProcedureCase> = {}) =>
@@ -205,7 +212,7 @@ async function killedBetween(cases: GasCase[], ids: string[]) {
   const p = phone(cases);
   const app = p.open();
   p.fail("work");
-  await assert.rejects(saveToLog(app.work, app.log, ids, now, "ready"));
+  await assert.rejects(saveToLog(app.cases, ids, now, "ready"));
   p.fail("");
   p.writes.length = 0;
   return p;
@@ -214,11 +221,12 @@ async function killedBetween(cases: GasCase[], ids: string[]) {
 test("S-252: killed between the log and the marker, the next launch marks the case logged with one write and no new row", async () => {
   const p = await killedBetween([gas("case-1"), gas("case-2", { caseId: "G-8M4R2" })], ["case-1"]);
   const app = p.open();
-  finishLoggedOnce(app.work, app.log, () => later);
+  finishLoggedOnce(app.cases, () => later);
   await app.work.load();
   assert.equal(app.work.snapshot().data[0].loggedAt, undefined, "nothing before the log is loaded");
   await app.log.load();
-  await app.work.updateAfter((v) => v); // waits for the queued write
+  await new Promise((r) => setImmediate(r));
+  await app.cases.change((v) => ({ next: v, result: undefined })); // waits for the queued write
   const [one, two] = app.work.snapshot().data;
   assert.equal(one.loggedAt, later.toISOString());
   assert.match(one.history.at(-1)!.added, /^logged/);
@@ -232,16 +240,16 @@ test("S-252: a case deleted from the log or given a new label is left alone, and
   const p = phone([gas("case-1")]);
   let app = p.open();
   await Promise.all([app.work.load(), app.log.load(), app.trash.load()]);
-  await saveToLog(app.work, app.log, ["case-1"], now, "ready");
-  await deleteLogged(app.log, app.trash, app.log.snapshot().data[0], later, app.work);
+  await saveToLog(app.cases, ["case-1"], now, "ready");
+  await deleteLogged(app.cases, app.log.snapshot().data[0], later);
   p.fail("work");
-  await assert.rejects(restoreLogged(app.log, app.trash, app.trash.snapshot().data[0], later, app.work));
+  await assert.rejects(restoreLogged(app.cases, app.trash.snapshot().data[0], later));
   p.fail("");
   app = p.open();
   await Promise.all([app.work.load(), app.log.load()]);
   assert.equal(app.log.snapshot().data.length, 1);
   p.writes.length = 0;
-  await finishLogged(app.work, app.log, later);
+  await finishLogged(app.cases, later);
   assert.equal(app.work.snapshot().data[0].loggedAt, undefined);
   assert.deepEqual(p.writes, []);
 
@@ -251,7 +259,7 @@ test("S-252: a case deleted from the log or given a new label is left alone, and
   await Promise.all([next.work.load(), next.log.load()]);
   await next.work.update((v) => v.map((c) => relabel(c, ["G-7K3Q9"], later, () => 0.4)));
   q.writes.length = 0;
-  await finishLogged(next.work, next.log, later);
+  await finishLogged(next.cases, later);
   assert.equal(next.work.snapshot().data[0].loggedAt, undefined);
   assert.deepEqual(q.writes, []);
 });
@@ -266,25 +274,30 @@ test("S-252: a case already logged or filed keeps its times, and an unreadable l
   await app.work.load();
   const before = app.work.snapshot().data;
   p.writes.length = 0;
-  await finishLogged(app.work, app.log, later);
+  await finishLogged(app.cases, later);
   assert.deepEqual(app.work.snapshot().data, before);
   assert.deepEqual(p.writes, []);
 
-  const work = p.open().work;
+  // A page not logged, so there is something to mark.
+  const open = phone([gas("c")]);
+  const work = open.open().work;
   const broken = new Store<AcgmeCase[]>(
     { getItem: async () => "{not json", setItem: async () => assert.fail("written") },
     "log",
     [],
     isAcgmeCases,
   );
-  finishLoggedOnce(work, broken, () => later);
+  const cases = casesOver({ pages: work, log: broken });
+  finishLoggedOnce(cases, () => later);
   await Promise.all([work.load(), broken.load()]);
+  await new Promise((r) => setImmediate(r));
+  await cases.change((v) => ({ next: v, result: undefined })); // waits for the queued write
   assert.ok(broken.snapshot().error);
-  assert.deepEqual(p.writes, []);
+  assert.deepEqual(open.writes, []);
 });
 
 test("S-252: the app finishes markers once, at launch, and the filing receipts are not part of it", () => {
   const layout = flat("app/_layout.tsx");
-  assert.equal(layout.match(/finishLoggedOnce\(workspaceStore, acgmeCaseStore\)/g)?.length, 1);
+  assert.equal(layout.match(/finishLoggedOnce\(caseRecords\)/g)?.length, 1);
   assert.doesNotMatch(fileText("services/workspaceLog.ts"), /filingStore|FilingState/);
 });

@@ -27,6 +27,7 @@ import {
   GasCase,
 } from "../content/caseWorkspace";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { saveToLog, editCaseFields } from "../services/workspaceLog";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { toFinish } from "../content/todayCases";
@@ -286,10 +287,11 @@ function stores(initial: GasCase[]) {
       disk.set(k, v);
     },
   };
-  const open = () => ({
-    workspace: new Store(storage, "workspace", initial, isGasCases),
-    log: new Store<GasCase["draft"][]>(storage, "log", [], isAcgmeCases),
-  });
+  const open = () => {
+    const workspace = new Store(storage, "workspace", initial, isGasCases);
+    const log = new Store<GasCase["draft"][]>(storage, "log", [], isAcgmeCases);
+    return { workspace, log, cases: casesOver({ pages: workspace, log }) };
+  };
   return {
     open,
     reject: (key: string) => {
@@ -301,17 +303,17 @@ function stores(initial: GasCase[]) {
 test("W-22a: a failed write to either store is retryable after relaunch, once per case", async () => {
   for (const key of ["workspace", "log"]) {
     const disk = stores([mk("lap chole", "2026-12-09", "case")]);
-    const { workspace, log } = disk.open();
+    const { workspace, log, cases } = disk.open();
     disk.reject(key);
     await assert.rejects(
-      saveToLog(workspace, log, ["case"], now, "finish-later"),
+      saveToLog(cases, ["case"], now, "finish-later"),
       /This phone did not save the change/,
     );
     assert.ok(!workspace.snapshot().data[0].loggedAt);
-    assert.equal(log.snapshot().data.length, key === "log" ? 0 : 1);
+    assert.equal(log.snapshot().data.length, 0);
     disk.reject("");
     const next = disk.open();
-    await saveToLog(next.workspace, next.log, ["case"], now, "finish-later");
+    await saveToLog(next.cases, ["case"], now, "finish-later");
     assert.ok(next.workspace.snapshot().data[0].loggedAt);
     assert.equal(next.log.snapshot().data.length, 1);
   }
@@ -320,21 +322,15 @@ test("W-22a: a failed write to either store is retryable after relaunch, once pe
 test("W-22a: overlapping log actions and later answers preserve unrelated edits", async () => {
   const a = mk("lap chole", "2026-12-09", "a");
   const b = mk("cesarean", "2026-12-09", "b");
-  const { workspace, log } = stores([a, b]).open();
+  const { workspace, log, cases } = stores([a, b]).open();
   await Promise.all([
-    saveToLog(workspace, log, ["a"], now, "finish-later"),
-    saveToLog(workspace, log, ["a", "b"], now, "finish-later"),
-    log.update((rows) => [...rows, mk("total knee", "2026-12-09", "c").draft]),
+    saveToLog(cases, ["a"], now, "finish-later"),
+    saveToLog(cases, ["a", "b"], now, "finish-later"),
+    cases.change((lists) => ({ next: { ...lists, log: [...lists.log, mk("total knee", "2026-12-09", "c").draft] }, result: undefined })),
   ]);
   assert.equal(log.snapshot().data.length, 3);
   await log.update((rows) => rows.map((r) => ({ ...r, site: "Other OR" })));
-  await editCaseFields(
-    workspace,
-    log,
-    "a",
-    (x) => answerAsk(x, "asa", "3", now),
-    ["asa"],
-  );
+  await editCaseFields(cases, "a", (x) => answerAsk(x, "asa", "3", now), ["asa"]);
   const saved = log.snapshot().data.find((c) => c.caseId === a.draft.caseId)!;
   assert.equal((saved as ProcedureCase).asa, 3);
   assert.equal(saved.site, "Other OR");
@@ -381,19 +377,19 @@ test("S-005: one owed case blocks a ready-only write and a mixed batch until Fin
     anesthesia: ["General"],
   };
   delete complete.asks;
-  const { workspace, log } = stores([complete, incomplete]).open();
+  const { workspace, log, cases } = stores([complete, incomplete]).open();
   for (const ids of [["part"], ["full", "part"]]) {
     await assert.rejects(
-      saveToLog(workspace, log, ids, now, "ready"),
+      saveToLog(cases, ids, now, "ready"),
       /Finish later/,
     );
     assert.equal(log.snapshot().data.length, 0);
     assert.ok(workspace.snapshot().data.every((c) => !c.loggedAt));
   }
-  const logged = await saveToLog(workspace, log, ["full"], now, "ready");
+  const logged = await saveToLog(cases, ["full"], now, "ready");
   assert.equal(logged.logged, 1);
   assert.deepEqual(logged.owed, []);
-  const later = await saveToLog(workspace, log, ["part"], now, "finish-later");
+  const later = await saveToLog(cases, ["part"], now, "finish-later");
   assert.equal(later.logged, 1);
   assert.equal(later.owed.length, 1);
   assert.equal(log.snapshot().data.length, 2);
@@ -407,11 +403,12 @@ test("S-005: a ready confirmation cannot save after the queued case loses its si
   };
   delete c.asks;
   assert.deepEqual(caseProblems(c.draft), []);
-  const { workspace, log } = stores([c]).open();
-  const edit = workspace.update((rows) =>
-    rows.map((x) => ({ ...x, draft: { ...x.draft, site: "" } })),
-  );
-  const save = saveToLog(workspace, log, [c.id], now, "ready");
+  const { workspace, log, cases } = stores([c]).open();
+  const edit = cases.change((lists) => ({
+    next: { ...lists, pages: lists.pages.map((x) => ({ ...x, draft: { ...x.draft, site: "" } })) },
+    result: undefined,
+  }));
+  const save = saveToLog(cases, [c.id], now, "ready");
   await edit;
   await assert.rejects(save, /Finish later/);
   assert.equal(log.snapshot().data.length, 0);
@@ -420,8 +417,8 @@ test("S-005: a ready confirmation cannot save after the queued case loses its si
 
 test("S-007 review: saveToLog returns the log as the write found it, for the count line", async () => {
   const disk = stores([mk("lap chole", "2026-12-09", "case")]);
-  const { workspace, log } = disk.open();
-  const result = await saveToLog(workspace, log, ["case"], now, "finish-later");
+  const { cases } = disk.open();
+  const result = await saveToLog(cases, ["case"], now, "finish-later");
   assert.deepEqual(result.before, [], "the log was empty when this write ran");
   assert.equal(result.log.length, 1);
 });

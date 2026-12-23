@@ -57,6 +57,7 @@ import {
 } from "../content/sample";
 import { asSamplePlan } from "../content/welcomeDemo";
 import { Store, type KeyValue } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { removeSamples, watchSamples } from "../services/data";
 import { statusWord } from "../features/case/caseStatus";
 import { textOf } from "./helpers/source";
@@ -286,23 +287,24 @@ test("U3.7 removal: the first real log takes the sample out of both stores; Dism
     const m = new Map<string, string>();
     return { getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => void m.set(k, v) };
   };
-  const log = new Store<AcgmeCase[]>(kv(), "log", [], isAcgmeCases);
-  const work = new Store<GasCase[]>(kv(), "work", [], isGasCases);
-  const stop = watchSamples(log, work);
+  const phone = kv();
+  const log = new Store<AcgmeCase[]>(phone, "log", [], isAcgmeCases);
+  const work = new Store<GasCase[]>(phone, "work", [], isGasCases);
+  const cases = casesOver({ pages: work, log });
+  const stop = watchSamples(log, cases);
   await log.update(() => [sample]);
   await work.update(() => [gas(sample, { loggedAt: "2026-12-16T09:00:00.000Z" }), gas(real, { status: "planned" })]);
   assert.equal(log.snapshot().data.length, 1, "the sample alone is kept");
   await log.update((v) => [...v, real]);
-  // The watcher's writes queue behind this one; wait for both stores' queues.
-  await log.update((v) => v);
-  await work.update((v) => v);
+  // The watcher's write queues behind this one; wait for the cases' queue.
+  await cases.change((v) => ({ next: v, result: undefined }));
   assert.deepEqual(log.snapshot().data.map((c) => c.caseId), [real.caseId]);
   assert.deepEqual(work.snapshot().data.map((c) => c.draft.caseId), [real.caseId]);
   stop();
   // Dismiss sample: the same removal, from the sample's case page.
   await log.update(() => [sample]);
   await work.update(() => [gas(sample)]);
-  await removeSamples(log, work);
+  await removeSamples(cases);
   assert.deepEqual(log.snapshot().data, []);
   assert.deepEqual(work.snapshot().data, []);
   // The page's one sample row under the title holds Dismiss; the Logged section no longer repeats it (review fix).
@@ -418,16 +420,17 @@ test("U3.7 review fix, removal: the first real log also removes a sample that wa
     const m = new Map<string, string>();
     return { getItem: async (k) => m.get(k) ?? null, setItem: async (k, v) => void m.set(k, v) };
   };
-  const log = new Store<AcgmeCase[]>(kv(), "log", [], isAcgmeCases);
-  const work = new Store<GasCase[]>(kv(), "work", [], isGasCases);
+  const phone = kv();
+  const log = new Store<AcgmeCase[]>(phone, "log", [], isAcgmeCases);
+  const work = new Store<GasCase[]>(phone, "work", [], isGasCases);
   await log.load();
-  const stop = watchSamples(log, work);
+  const cases = casesOver({ pages: work, log });
+  const stop = watchSamples(log, cases);
   // Try the sample note, Build: the sample is in the cases only.
   await work.update(() => [gas(sample, { status: "planned" })]);
   // A real case is logged from another path (Quick Log, paste a plan).
   await log.update(() => [real]);
-  await log.update((v) => v);
-  await work.update((v) => v);
+  await cases.change((v) => ({ next: v, result: undefined }));
   assert.deepEqual(work.snapshot().data, []);
   assert.deepEqual(log.snapshot().data.map((c) => c.caseId), [real.caseId]);
   stop();
@@ -435,6 +438,6 @@ test("U3.7 review fix, removal: the first real log also removes a sample that wa
   let writes = 0;
   const counting: KeyValue = { getItem: async () => null, setItem: async () => void (writes += 1) };
   const quiet = new Store<AcgmeCase[]>(counting, "quiet", [], isAcgmeCases);
-  await removeSamples(quiet, new Store<GasCase[]>(kv(), "w2", [], isGasCases));
+  await removeSamples(casesOver({ pages: new Store<GasCase[]>(kv(), "w2", [], isGasCases), log: quiet }));
   assert.equal(writes, 0);
 });

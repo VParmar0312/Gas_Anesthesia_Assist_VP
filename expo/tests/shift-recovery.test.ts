@@ -1,6 +1,7 @@
 /** L-06a. Seven dates crossing a month boundary, local stores only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { casesOver } from "../services/caseChange";
 import { Store } from "../services/store";
 import { moveToPlan } from "../services/boardTransfer";
 import { saveToLog, editCaseFields } from "../services/workspaceLog";
@@ -34,17 +35,18 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
       disk.set(key, value);
     },
   };
-  const open = () => ({
-    board: new Store(kv, "board", [], isPlanned),
-    workspace: new Store(kv, "workspace", [], isGasCases),
-    log: new Store(kv, "log", [], isAcgmeCases),
-    filing: new Store<Record<string, FilingState>>(
+  const open = () => {
+    const board = new Store(kv, "board", [], isPlanned);
+    const workspace = new Store(kv, "workspace", [], isGasCases);
+    const log = new Store(kv, "log", [], isAcgmeCases);
+    const filing = new Store<Record<string, FilingState>>(
       kv,
       "filing",
       {},
       isFilingStates,
-    ),
-  });
+    );
+    return { board, workspace, log, filing, cases: casesOver({ pages: workspace, log, filing }) };
+  };
   const now = new Date("2027-02-03T12:00:00Z");
   const dates = [
     "2027-01-28",
@@ -71,7 +73,7 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
   await db.board.update(() => entries);
   for (const [i, p] of entries.entries()) {
     const move = () =>
-      moveToPlan(db.board, db.workspace, db.log, p.draft.caseId, now);
+      moveToPlan(db.board, db.cases, p.draft.caseId, now);
     if (i === 12 || i === 32) {
       fault = i === 12 ? "workspace" : "board";
       await assert.rejects(move());
@@ -104,19 +106,13 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
   ] as const) {
     fault = key;
     await assert.rejects(
-      saveToLog(db.workspace, db.log, group, now, "finish-later"),
+      saveToLog(db.cases, group, now, "finish-later"),
       /This phone did not save the change/,
     );
     db = open();
-    await saveToLog(db.workspace, db.log, group, now, "finish-later");
+    await saveToLog(db.cases, group, now, "finish-later");
   }
-  const replay = await saveToLog(
-    db.workspace,
-    db.log,
-    ids,
-    now,
-    "finish-later",
-  );
+  const replay = await saveToLog(db.cases, ids, now, "finish-later");
   assert.equal(replay.logged, 0);
   assert.equal(replay.log.length, 50);
   assert.equal(
@@ -128,13 +124,7 @@ test("L-06a: 50 offline cases retain their labels, dates, tasks and filing state
       ["asa", "2"],
       ["ageBand", "12 to <65 years"],
     ] as const)
-      await editCaseFields(
-        db.workspace,
-        db.log,
-        ids[n],
-        (c) => answerAsk(c, field, value, now),
-        [field],
-      );
+      await editCaseFields(db.cases, ids[n], (c) => answerAsk(c, field, value, now), [field]);
   }
   const queue = readyToFile(
     db.log.snapshot().data,

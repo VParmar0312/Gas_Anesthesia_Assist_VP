@@ -114,9 +114,9 @@ test("U2.7: the CasePage delete action removes nothing at once; the store write 
   assert.ok(at > 0);
   const action = src.slice(at, src.indexOf("onDeleted?.()", at));
   const start = action.indexOf("caseDeletes.start(c.id, async () => {");
-  const remove = action.indexOf("removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent)");
+  const remove = action.indexOf("deleteCase(caseRecords, c.id, new Date(), maybeSent)");
   assert.ok(start > 0 && remove > start, "start the window, then delete inside its commit");
-  assert.equal(action.split(/removePage\(|workspaceStore\.update\(/).length - 1, 1, "one store write, inside the commit");
+  assert.equal(action.split(/deleteCase\(|removePage\(|workspaceStore\.update\(/).length - 1, 1, "one store write, inside the commit");
   assert.doesNotMatch(src, /await confirmDelete\(/, "no question before the window");
 });
 
@@ -502,7 +502,7 @@ test("S-113: deleting a case also drops typed notes a refused save left in memor
   const at = src.indexOf('title="Delete this case"');
   assert.ok(at > 0);
   const action = src.slice(at, src.indexOf("onDeleted?.()", at) + "onDeleted?.()".length);
-  const remove = action.indexOf("await removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent);");
+  const remove = action.indexOf("await deleteCase(caseRecords, c.id, new Date(), maybeSent);");
   const forget = action.indexOf("unsavedNotes.delete(c.id);");
   const done = action.indexOf("onDeleted?.()");
   assert.ok(remove > 0 && forget > remove && done > forget, "delete the case, forget its waiting notes, then leave");

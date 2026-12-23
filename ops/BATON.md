@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, sessions 6 and 7 run on in one sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit: S-350, S-243, S-246, S-099 and part 1 of S-460, on the session branch only. 3,025 of 3,025 tests, e2e 29 of 29. `main` = c6ba0cb7 |
+| Last pushed commit | this commit: S-347 closed and S-348, on the session branch only. 3,055 of 3,055 tests, e2e 29 of 29. `main` = c6ba0cb7 |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 2,767 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | S-347 (committed 76c07854; its fix pass is in review 4) and S-348 (patch, not in the branch; review 3). S-352 and S-357 are being built in worktrees; S-098 has two findings on its case chip |
-| Next step | Land the S-347 fixes, then S-348 (when it lands, two calls in tests/progress-counts-s343.test.ts take `data.caseRecords`: addPages and addRows), then S-349 (proof); then 6b, 7a, 7b as in the program section 7 table, then session 8. `main` does not move and no build is made between S-347 and the end of S-349 |
+| Row in hand | S-349, the proof, by the lead on the simulators (scratch/ultracode/s6/perf). S-352 and S-357 are being built in worktrees; S-098 has two findings on its case chip |
+| Next step | S-349, then the gate, the native check and `main` fast-forwarded. `main` does not move and no build is made until S-349 is done. Then S-351, S-353 to S-356 and the rest of 7a and 7b (specs in scratch/ultracode/s6/units) |
 | Uncommitted intentions | Patches in `scratch/ultracode/s6/patch/` as they finish (s6-347 first) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

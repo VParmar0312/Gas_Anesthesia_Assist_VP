@@ -1,4 +1,4 @@
-import type { StoreView } from "./store";
+import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { deriveStatus, pageAsRow, rowAsPage, stillOwing, type GasCase } from "../content/caseWorkspace";
 import {
@@ -13,9 +13,6 @@ import {
   type Trashed,
 } from "../content/acgme/trash";
 
-type Log = StoreView<AcgmeCase[]>;
-type Trash = StoreView<Trashed[]>;
-type Workspace = StoreView<GasCase[]>;
 /** True for a case label whose case was submitted or filed on ACGME: its case page keeps its logged state. */
 type Sent = (caseId: string) => boolean;
 
@@ -51,59 +48,43 @@ function markLogged(c: GasCase, loggedAt: string | undefined, now: Date): GasCas
 }
 
 /**
- * D-14a. Lock the log first in both directions. A queued edit must never be
- * discarded by a tap on an older rendering. Save the destination first.
- * S-175: with `workspace`, the queues are taken workspace, log, trash (as services/workspaceLog.ts does), and the case
- * page's case for this row is marked not logged, so its page offers logging again; the trash entry keeps when it was
- * logged for Restore. A case `sent` names, or one filed after read-back, keeps its logged state. If the last write
- * fails, the case is out of the log while its page still says logged; Restore, or logging it again, puts it back
- * (logCases never adds a second copy of a label already in the log).
+ * D-14a. Moves the case from the log to Trash. A queued edit must never be discarded by a tap on an older rendering.
+ * S-175: the case page's case for this row is marked not logged, so its page offers logging again; the trash entry keeps
+ * when it was logged for Restore. A case `sent` names, or one filed after read-back, keeps its logged state.
+ * S-348: the row, the entry and the page change in one write. On the old stores Trash is written first, so a stop leaves
+ * the case in both lists; Delete, Restore or logging it again finishes (ADR-007 §10).
  */
-export async function deleteLogged(
-  log: Log,
-  trash: Trash,
-  selected: AcgmeCase,
-  now: Date,
-  workspace?: Workspace,
-  sent?: Sent,
-) {
-  let removed: Trashed | undefined;
-  const fromLog = (page?: GasCase) =>
-    log.updateAfter(async (cases) => {
-      const current = cases.find((c) => c.caseId === selected.caseId);
-      if (!current) return cases;
-      if (current !== selected)
-        throw Error("This case changed. Check it again before deleting.");
-      await trash.update((rows) => {
-        const moved = moveToTrash(cases, rows, selected.caseId, now);
-        const entry = moved.trash[0];
-        // S-208, S-227: the page's draft as it is now, whatever its state, so Restore can tell an edit made after this
-        // delete.
-        removed = page
-          ? {
-              ...entry,
-              pageId: page.id,
-              pageMark: draftMark(page.draft),
-              pageFields: fieldMarks(page.draft),
-              ...(clears(page, sent) ? { loggedAt: page.loggedAt } : {}),
-            }
-          : entry;
-        return [removed, ...moved.trash.slice(1)];
-      });
-      return cases.filter((c) => c !== current);
-    });
-  if (!workspace) {
-    await fromLog();
-    return removed;
-  }
-  await workspace.updateAfter(async (gas) => {
-    const labelled = gas.filter((c) => c.draft.caseId === selected.caseId);
-    const page = labelled.find((c) => clears(c, sent)) ?? labelled[0];
-    await fromLog(page);
-    if (!page || !removed || !clears(page, sent)) return gas;
-    return gas.map((c) => (c === page ? markLogged(c, undefined, now) : c));
-  });
-  return removed;
+export const deleteLogged = (cases: Cases, selected: AcgmeCase, now: Date, sent?: Sent): Promise<Trashed | undefined> =>
+  cases.change((lists) => rowToTrash(lists, selected, now, sent));
+
+function rowToTrash(lists: CasesNow, selected: AcgmeCase, now: Date, sent?: Sent): { next: CasesNow; result: Trashed | undefined } {
+  mustKnow(lists, "pages", "log");
+  const current = lists.log.find((c) => c.caseId === selected.caseId);
+  if (!current) return { next: lists, result: undefined };
+  if (current !== selected) throw Error("This case changed. Check it again before deleting.");
+  const labelled = lists.pages.filter((c) => c.draft.caseId === selected.caseId);
+  const page = labelled.find((c) => clears(c, sent)) ?? labelled[0];
+  const cleared = page && clears(page, sent);
+  const { cases: log, trash } = moveToTrash(lists.log, lists.trash, selected.caseId, now);
+  // S-208, S-227: the page's draft as it is now, whatever its state, so Restore can tell an edit made after this delete.
+  const result: Trashed = page
+    ? {
+        ...trash[0],
+        pageId: page.id,
+        pageMark: draftMark(page.draft),
+        pageFields: fieldMarks(page.draft),
+        ...(cleared ? { loggedAt: page.loggedAt } : {}),
+      }
+    : trash[0];
+  return {
+    next: {
+      ...lists,
+      log,
+      trash: [result, ...trash.slice(1)],
+      pages: cleared ? lists.pages.map((c) => (c === page ? markLogged(c, undefined, now) : c)) : lists.pages,
+    },
+    result,
+  };
 }
 
 /** Not logged and not filed: its page can log it. */
@@ -121,56 +102,58 @@ const rowToo = (page: GasCase, rows: readonly AcgmeCase[], sent: Sent) =>
  * S-450: only the note. An open question can also be a pasted plan disagreeing with the resident's own answer, and that
  * answer stays on the row. S-456: with it go the answers given on the page since the row was deleted; the row of a case
  * sent to ACGME takes those only, and the note for a placeholder nobody answered: while the filing record cannot be
- * read, every case counts as sent.
+ * read, every case counts as sent. S-459: the entry keeps its own label, which may not be the page's any more.
  */
-export async function keepOwed(page: GasCase, log: Log, trash: Trash, sent: Sent): Promise<void> {
-  await log.load();
-  await trash.load();
+function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
   const label = page.draft.caseId;
   const last = (c: AcgmeCase) => (sent(label) ? stillOwing(c, page) : rowAsPage(c, page, true));
   const row = (c: AcgmeCase) => (c.caseId === label ? last(c) : c);
-  const inLog = log.snapshot().data.find((c) => c.caseId === label);
+  const inLog = lists.log.find((c) => c.caseId === label);
   const entry = (t: Trashed) => {
     if (t.pageId !== page.id && t.case.caseId !== label) return t;
     // Another copy in the log (an older backup): Trash keeps its own, and the delete is refused (checkCollision).
     if (inLog && JSON.stringify(inLog) !== JSON.stringify(t.case)) return t;
     // A sent case whose page was never marked logged takes no value from it (D-13).
-    const kept = last(sent(label) && isOpen(page) ? t.case : withPageEdits(t, page.draft));
-    return kept === t.case ? t : { ...t, case: kept };
+    const edited = sent(label) && isOpen(page) ? t.case : { ...withPageEdits(t, page.draft), caseId: t.case.caseId };
+    const kept = last(edited);
+    return JSON.stringify(kept) === JSON.stringify(t.case) ? t : { ...t, case: kept };
   };
-  if (log.snapshot().data.some((c) => row(c) !== c)) await log.update((rows) => rows.map(row));
-  if (trash.snapshot().data.some((t) => entry(t) !== t)) await trash.update((rows) => rows.map(entry));
+  // A list that nothing changes stays the same one, so one that cannot be read does not hold up the page's delete.
+  return {
+    ...lists,
+    log: lists.log.some((c) => row(c) !== c) ? lists.log.map(row) : lists.log,
+    trash: lists.trash.some((t) => entry(t) !== t) ? lists.trash.map(entry) : lists.trash,
+  };
 }
 
 /**
- * S-263: "Delete this case" on the case page takes its log entry to the Trash first, in the same commit of the Undo
- * window; the page is deleted after it. A submitted or filed case keeps its log entry (D-13, ADR-001); the page says so
- * (deleteCaseLine). If the page's own delete then fails, the case stays, marked not logged (S-456), and Restore puts its
- * entry back.
+ * S-263: "Delete this case" on the case page: its log entry goes to the Trash and the page goes, in one change. A
+ * submitted or filed case keeps its log entry (D-13, ADR-001); the page says so (deleteCaseLine).
  */
-export async function trashLogEntry(
-  page: GasCase,
-  log: Log,
-  trash: Trash,
-  now: Date,
-  sent: Sent,
-  workspace?: Workspace,
-): Promise<void> {
-  await keepOwed(page, log, trash, sent);
-  const row = rowToo(page, log.snapshot().data, sent);
-  if (row) await deleteLogged(log, trash, row, now, workspace, sent);
-}
-
-/**
- * S-456: takes the page itself away, its open questions kept (keepOwed) in the same queue, so a Log case that lands in
- * the same instant leaves no row with Gas's placeholders as answers.
- */
-export const removePage = (id: string, workspace: Workspace, log: Log, trash: Trash, sent: Sent) =>
-  workspace.updateAfter(async (cases) => {
-    const page = cases.find((c) => c.id === id);
-    if (page) await keepOwed(page, log, trash, sent);
-    return cases.filter((c) => c.id !== id);
+export const deleteCase = (cases: Cases, id: string, now: Date, sent: Sent): Promise<void> =>
+  cases.change((lists) => {
+    const page = lists.pages.find((c) => c.id === id);
+    return { next: withoutPage(page ? entryToTrash(lists, page, now, sent) : lists, id, sent), result: undefined };
   });
+
+/** The first half of deleteCase: the page stays, marked not logged. */
+export const trashLogEntry = (cases: Cases, page: GasCase, now: Date, sent: Sent): Promise<void> =>
+  cases.change((lists) => ({ next: entryToTrash(lists, page, now, sent), result: undefined }));
+
+function entryToTrash(lists: CasesNow, page: GasCase, now: Date, sent: Sent): CasesNow {
+  const kept = keepOwed(lists, page, sent);
+  const row = rowToo(page, kept.log, sent);
+  return row ? rowToTrash(kept, row, now, sent).next : kept;
+}
+
+/** S-456: takes the page itself away; its open questions stay with its row (keepOwed). */
+export const removePage = (cases: Cases, id: string, sent: Sent): Promise<void> =>
+  cases.change((lists) => ({ next: withoutPage(lists, id, sent), result: undefined }));
+
+function withoutPage(lists: CasesNow, id: string, sent: Sent): CasesNow {
+  const page = lists.pages.find((c) => c.id === id);
+  return { ...(page ? keepOwed(lists, page, sent) : lists), pages: lists.pages.filter((c) => c.id !== id) };
+}
 
 /** S-263: what deleting the case does to its log entry, said above the button; nothing for a case not in the log. */
 export function deleteCaseLine(page: GasCase, rows: readonly AcgmeCase[], sent: Sent): string | undefined {
@@ -184,9 +167,9 @@ export function deleteCaseLine(page: GasCase, rows: readonly AcgmeCase[], sent: 
 export const RESTORE_CHANGED =
   "This case changed after it was deleted. Log it again from its page instead.";
 
-/** If cleanup fails the identical copy is safe to retry. A second deletion
- * creates a different trash entry even if its case and date are unchanged.
- * S-175: with `workspace`, the case page's case is marked logged again (its old time), only while it is still not
+/** On the old stores Trash is written last: closed before it, the case is in both lists and Restore can run again. A
+ * second deletion creates a different trash entry even if its case and date are unchanged.
+ * S-175: the case page's case is marked logged again (its old time), only while it is still not
  * logged; a case logged again since the delete keeps that later time.
  * S-208: if the case page's case (not logged, not filed) was edited since the delete, its draft no longer matches the
  * fingerprint the delete kept (`pageMark`); Restore then refuses and changes nothing, so the log never holds values the
@@ -198,53 +181,37 @@ export const RESTORE_CHANGED =
  * since the delete counts as edited, and its old label never comes back as a second row.
  * S-456: the row of a case not sent (`sent`) owes only what its page still asks. A page an older backup
  * brought back after the delete takes the row's answers instead. */
-export async function restoreLogged(
-  log: Log,
-  trash: Trash,
-  selected: Trashed,
-  now: Date,
-  workspace?: Workspace,
-  sent: Sent = () => false,
-) {
-  // S-456: last touched before the delete, yet not the page the delete saw: an older backup brought it back.
-  const older = (page: GasCase) =>
-    page.updatedAt < selected.deletedAt && (!selected.pageId || draftMark(page.draft) !== selected.pageMark);
-  const toLog = (page?: GasCase) =>
-    log.updateAfter(async (cases) => {
-      await trash.load();
-      const { data, error } = trash.snapshot();
-      if (error || !data.includes(selected) || !daysLeft(selected, now))
-        throw Error(
-          "This Trash entry is no longer available. Check the case log.",
-        );
-      if (
-        page &&
-        isOpen(page) &&
-        selected.pageMark !== undefined &&
-        draftMark(page.draft) !== selected.pageMark
-      )
-        throw Error(RESTORE_CHANGED);
-      const edited = page && !older(page) ? withPageEdits(selected, page.draft) : selected.case;
-      const unsent =
-        page && !sent(selected.case.caseId) && (isOpen(page) || selected.loggedAt || !selected.pageId);
-      const row = unsent && !older(page) ? rowAsPage(edited, page) : edited;
-      const entries = data.map((t) => (t === selected ? { ...t, case: row } : t));
-      return restoreFromTrash(cases, entries, row.caseId).cases;
-    });
-  if (!workspace) await toLog();
-  else
-    await workspace.updateAfter(async (gas) => {
-      const mine = gas.filter((c) =>
-        selected.pageId
-          ? c.id === selected.pageId
-          : c.draft.caseId === selected.case.caseId,
-      );
-      const page = mine.find(isOpen) ?? mine[0];
-      await toLog(page);
-      const at = selected.loggedAt;
-      if (page && older(page)) return gas.map((c) => (c === page ? pageAsRow(c, selected.case) : c));
-      if (!page || !isOpen(page) || !at) return gas;
-      return gas.map((c) => (c === page ? markLogged(c, at, now) : c));
-    });
-  await trash.update((rows) => rows.filter((item) => item !== selected));
-}
+export const restoreLogged = (cases: Cases, selected: Trashed, now: Date, sent: Sent = () => false): Promise<void> =>
+  cases.change((lists) => {
+    mustKnow(lists, "pages", "log");
+    const mine = lists.pages.filter((c) =>
+      selected.pageId ? c.id === selected.pageId : c.draft.caseId === selected.case.caseId,
+    );
+    const page = mine.find(isOpen) ?? mine[0];
+    if (!lists.trash.includes(selected) || !daysLeft(selected, now))
+      throw Error("This Trash entry is no longer available. Check the case log.");
+    if (page && isOpen(page) && selected.pageMark !== undefined && draftMark(page.draft) !== selected.pageMark)
+      throw Error(RESTORE_CHANGED);
+    // S-456: last touched before the delete, yet not the page the delete saw: an older backup brought it back.
+    const older =
+      !!page &&
+      page.updatedAt < selected.deletedAt &&
+      (!selected.pageId || draftMark(page.draft) !== selected.pageMark);
+    const edited = page && !older ? withPageEdits(selected, page.draft) : selected.case;
+    const unsent = page && !sent(selected.case.caseId) && (isOpen(page) || selected.loggedAt || !selected.pageId);
+    const row = unsent && !older ? rowAsPage(edited, page) : edited;
+    const entries = lists.trash.map((t) => (t === selected ? { ...t, case: row } : t));
+    const at = selected.loggedAt;
+    const back = (c: GasCase) =>
+      c !== page ? c : older ? pageAsRow(c, selected.case) : isOpen(c) && at ? markLogged(c, at, now) : c;
+    return {
+      next: {
+        ...lists,
+        log: restoreFromTrash(lists.log, entries, row.caseId).cases,
+        pages: page ? lists.pages.map(back) : lists.pages,
+        trash: lists.trash.filter((t) => t !== selected),
+      },
+      result: undefined,
+      trashLast: true,
+    };
+  });

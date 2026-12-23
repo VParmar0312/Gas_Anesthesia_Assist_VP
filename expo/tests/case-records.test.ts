@@ -137,14 +137,14 @@ test("S-347: append, prepend, an insert and another order come back the same aft
 test("S-347: delete, restore and purge keep the order, and a purged case is in no previous copy", async () => {
   const d = await phone(3, { status: "ready" });
   const a = await launch(d);
-  await deleteLogged(a.log, a.trash, a.lists().log[1], NOW);
+  await deleteLogged(a.cases, a.lists().log[1], NOW);
   assert.deepEqual([labels(a), a.lists().trash.map((x) => x.case.caseId)], [[G(1), G(3)], [G(2)]]);
-  await restoreLogged(a.log, a.trash, a.lists().trash[0], NOW);
+  await restoreLogged(a.cases, a.lists().trash[0], NOW);
   assert.deepEqual(labels(await launch(d)), [G(1), G(2), G(3)]);
   // The second write of a Restore is no purge: its previous copy stays.
   assert.ok(d.text(previousKey(2)));
   await a.log.update((v) => v.map((c) => (c.caseId === G(2) ? ({ ...c, attending: "Attending PURGED" } as AcgmeCase) : c)));
-  await deleteLogged(a.log, a.trash, a.lists().log[1], NOW);
+  await deleteLogged(a.cases, a.lists().log[1], NOW);
   await killed(d, (x) => x.trash.update(() => []), async (e, k, done) => {
     const b = await launch(e);
     assert.deepEqual([b.named(), b.records.problems().notComplete, labels(b)], [[], 0, [G(1), G(3)]], `killed at ${k}`);
@@ -202,7 +202,7 @@ test("S-347: a group refused at its 1st, 61st or 100th case is taken back whole;
       assert.deepEqual([b.named(), b.lists().filing[G(1)]?.status], [[], "filed"]);
       if (extra === Infinity) assert.deepEqual([labels(b), p.notComplete], [[G(1)], 0]);
       if (p.notComplete) assert.match(caseText(p)!, /not saved completely, and nothing is left of/);
-      await addRows(b.pages, b.log, rows);
+      await addRows(b.cases, rows);
       const c = await launch(d);
       assert.deepEqual([labels(c).sort(), c.named(), c.records.problems().notComplete], [[G(1), ...rows.map((r) => r.caseId)].sort(), [], 0]);
     }
@@ -211,15 +211,10 @@ test("S-347: a group refused at its 1st, 61st or 100th case is taken back whole;
 test("S-347: a log write and a filing change at the same moment both stay", async () => {
   const d = await phone(2, { status: "ready" });
   const a = await launch(d);
-  let go = () => {};
-  const waiting = new Promise<void>((r) => (go = r));
-  const slow = a.filing.updateAfter(async (s) => {
-    await waiting;
-    return { ...s, [G(1)]: submitted };
-  });
-  await a.log.update((v) => [...v.map((c) => ({ ...c, site: "Other OR" }) as AcgmeCase), row(G(3))]);
-  go();
-  await slow;
+  await Promise.all([
+    a.filing.update((s) => ({ ...s, [G(1)]: submitted })),
+    a.log.update((v) => [...v.map((c) => ({ ...c, site: "Other OR" }) as AcgmeCase), row(G(3))]),
+  ]);
   const l = (await launch(d)).lists();
   assert.deepEqual([l.log.map((c) => c.site), l.filing[G(1)]?.status], [["Other OR", "Other OR", "Main OR"], "submitted"]);
 });
@@ -572,11 +567,11 @@ test("S-347 (D-13): a sent case hidden with or without a known label, or removed
       }
       if (removed) await (await launch(base)).records.remove([n]);
       const ways: Record<string, (a: Launch) => Promise<unknown>> = {
-        "second page with its label": (a) => a.pages.update((v) => [page("p9", G(1), false), ...v]).then(() => saveToLog(a.pages, a.log, ["p9"], NOW, "finish-later")),
-        "Gas CSV row": (a) => addRows(a.pages, a.log, [row(G(1))]),
-        "older log, new label": (a) => addRows(a.pages, a.log, [row("G-NEWWW", "2026-12-01", { legacyId: "old-1" } as Partial<AcgmeCase>)]),
-        "own case list, new label": (a) => addRows(a.pages, a.log, [listed(row(G(1)), a.lists().log)]),
-        "Gas CSV without its ID": (a) => addRows(a.pages, a.log, [gasCsv(row(G(1)), a.lists().log)]),
+        "second page with its label": (a) => a.pages.update((v) => [page("p9", G(1), false), ...v]).then(() => saveToLog(a.cases, ["p9"], NOW, "finish-later")),
+        "Gas CSV row": (a) => addRows(a.cases, [row(G(1))]),
+        "older log, new label": (a) => addRows(a.cases, [row("G-NEWWW", "2026-12-01", { legacyId: "old-1" } as Partial<AcgmeCase>)]),
+        "own case list, new label": (a) => addRows(a.cases, [listed(row(G(1)), a.lists().log)]),
+        "Gas CSV without its ID": (a) => addRows(a.cases, [gasCsv(row(G(1)), a.lists().log)]),
         "Trash restore": (a) => a.trash.update((v) => [bin(G(1)), ...v]).then(() => a.log.update((v) => restoreFromTrash(v, a.lists().trash, G(1)).cases)),
       };
       for (const [way, add] of Object.entries(ways)) {
@@ -752,7 +747,7 @@ test("S-347: the S-252 repair on the old stores: the load ends, the page is mark
   const d = await oldPhone({ pages: [page("p1", G(1), false)], log: [row(G(1))], trash: [], filing: {} });
   const a = await launch(d, NOW, new IosStorage(d, Infinity, (step, _, key) => step === "file" && key.endsWith(":probe")));
   assert.equal(a.records.onOld, true);
-  await finishLogged(a.pages, a.log, NOW);
+  await finishLogged(a.cases, NOW);
   await a.storage.setItem(PREFS, '{"a":1}');
   assert.ok(a.lists().pages[0].loggedAt);
   assert.ok((await launch(d)).lists().pages[0].loggedAt);
@@ -997,6 +992,23 @@ test("S-347: Erase with a write or a first read under way: nothing from before i
       assert.match(d.text(STORES[0])!, /NEW/);
       assert.deepEqual(labels(await launch(d)), ["G-NEWWW"], say);
     }
+});
+
+test("S-348: after an erase that was refused, a case logged before anything else is saved stays saved", async () => {
+  const base = await filled();
+  for (let at = 0; at < 14; at++) {
+    const d = base.clone();
+    const raw = new IosStorage(d);
+    const a = await app(raw);
+    await Promise.all([a.cases.load(), ...a.stores.map((s) => s.load())]);
+    let n = 0;
+    raw.refuse = () => a.storage.lock === "running" && n++ >= at;
+    await a.erase().catch(() => {});
+    raw.refuse = () => false;
+    const said = await a.log.update((v) => [...v, row("G-NEWWW")]).then(() => true, () => false);
+    for (let i = 0; i < 3; i++) await a.stores[0].update((v) => [...v, "NEW"]).catch(() => {});
+    if (said) assert.ok(labels(await launch(d)).includes("G-NEWWW"), `refused from step ${at}`);
+  }
 });
 
 test("S-347: Erase killed at each step, then a launch where every store loads at once: nothing old is shown or kept, and each edit is saved", async () => {

@@ -121,7 +121,7 @@ fits, else to a new one. A part that the same change removes still counts as hol
 
 - **A log entry always has its receipt beside it.** A write that puts a log entry in a record, or gives it a new
   label, also puts that label's receipt there; the other copy is cleared after it. A close between leaves two copies:
-  the more advanced one counts (S-238's `moreAdvanced`), and the next launch clears the other. So a record that cannot
+  the more advanced one counts (S-238's `moreAdvanced`). Nothing clears the other one (§17 item 5). So a record that cannot
   be read hides a log entry and its receipt together, never the receipt alone (D-13).
 - A row given a new label in the list (same index, same length, old label gone) is the same case and stays put.
 - Two pages with one label pass today's check. Each has its own record; in the move the log entry goes with the page
@@ -208,8 +208,9 @@ Runs at the first launch without a marker, before any view publishes.
 
 1. Read the marker, finish an unfinished erase (both are the launch check of §7.2), then list the keys. If the marker
    or the list cannot be read, §6.2. `done`: load the records. `erasing`, because the erase was refused again: the
-   views are empty and the next write finishes it. `old` or none: go on. If none, but a record with `savedAt` exists,
-   or records and no old store, the marker was lost: never move twice. Write it again with `moved` as the highest
+   views are empty and the next write finishes it. `old` or none: go on. If none, but a record with `savedAt`, a
+   `:previous` of any record or a recovery copy of §4.2 exists, or records and no old store, the marker was lost: never
+   move twice. No move writes any of these, so they count also when no record can be read. Write it again with `moved` as the highest
    listed number and, because what it held is not known, `removed` with `all` (§6.4). `movedAt` and the hashes are gone,
    so the old stores then stay until Erase. Load the records.
 2. Read each old store **once** and check it with today's validator (§6.1). No old store: a new phone, or one just
@@ -513,7 +514,12 @@ other. A paired action is still two or three writes, in today's order.
 of time) `change` has a second back end, not a second set of helpers. It writes only the lists that changed, through
 the four old `Store`s: a receipt before the case it holds back, then Trash, log, pages; with `trashLast` (Restore)
 log, pages, Trash. That is today's order. A refusal puts back the lists already written, as `changeBoth` does. A close
-between two writes leaves what it leaves today (inventory §3), and the S-252 repair runs at every launch. S-348's kill
+between two writes leaves what it leaves today (inventory §3), and the S-252 repair runs at every launch.
+After a refusal, iOS may still save the refused text with its next manifest. So the next change first writes the lists in
+doubt again, as they are on screen, and then the marker `old`; if that is refused too, the whole change is refused and
+says so. A list that has its own file is never shrunk back into the manifest. Two limits, both older than S-348: Log case
+for a case deleted earlier can leave it only on its page, not logged, after a close or two refusals; a refused Reset or
+Restore previous can still appear at the next launch (the case is then held, never ready). S-348's kill
 tests run in this mode too, against today's results.
 
 **Order rule** when one action touches several records: a receipt before the case it holds back; the record that gains
@@ -538,7 +544,7 @@ a part before the one that loses it; each case whole. No batch marker is needed,
 | Log entry meets its receipt | Two copies of the receipt, the more advanced one counts (§3.1) |
 
 If a write in a batch is refused, the view publishes what was saved and `change` rejects with the count: "12 of 40
-cases saved."
+cases saved." It counts records, so one case held in two of them reads "1 of 2".
 
 ## 11. The same object
 
@@ -723,7 +729,10 @@ Items 1 to 5 stay as written if nothing is decided.
 5. **Sent cases the hold can miss,** all rare: the limit of §6.4; a hidden case with a known label that is typed in
    again by hand; a case above `moved` that has a receipt but no `:previous` (after a purge, restored receipts alone, or
    receipts left by Remove) and whose file is lost with no read error; a case whose record and `:previous` are both lost
-   that way, which looks like a removal (§4.1).
+   that way, which looks like a removal (§4.1); the marker lost, no `:previous` or recovery copy listed, and every record
+   saved since the move unreadable, so that the old stores are moved again; a stale lesser copy of a receipt, left by a
+   close between two writes, when the record with the better copy later becomes unreadable (2 of 144 pairs of kill points,
+   with four faults needed in a row).
 6. **Not measured:** load and write time on a phone or simulator; a real kill inside a `multiSet`; a real full disk;
    power loss (the storage source has no `fsync`); what the launch check costs the first frame. S-347 and S-349
    measure the first two and the last on the simulator.

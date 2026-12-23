@@ -12,7 +12,8 @@ import { isFilingStates, type FilingState } from "../content/acgme/filingStatus"
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { isTrash } from "../content/acgme/trash";
 import { isGasCases } from "../content/caseWorkspace";
-import { listsOf, MARKER, recordNumber, type Part, type StoredCase } from "../content/storedCase";
+import { emptyLists, listsOf, MARKER, recordNumber, type CaseLists, type Part, type StoredCase } from "../content/storedCase";
+import * as change from "../services/caseChange";
 import { openCases, type CaseRecords } from "../services/caseRecords";
 import { previousFilings, resetFilings } from "../services/filingRestore";
 import { GasStorage } from "../services/gasStorage";
@@ -70,9 +71,31 @@ class StoreOrView<T> {
     if (!run || run.names.has(part)) runs.set(kv, (run = start(kv, run?.disk ?? new Disk())));
     run.names.set(part, { name, initial });
     views++;
-    return run.records.view(part) as never;
+    const view = run.records.view(part);
+    recordsOf.set(view, run.records);
+    return view as never;
   }
 }
+
+/**
+ * S-348: an action over these views is one change of the records, as in the app. A list the test did not name is left as
+ * it is and read as empty, as over the stores.
+ */
+const recordsOf = new Map<unknown, CaseRecords>();
+const casesOverViews: typeof change.casesOver = (stores) => {
+  const records = Object.values(stores).map((s) => recordsOf.get(s)).find(Boolean);
+  if (!records) return change.casesOver(stores);
+  const without = (["pages", "log", "trash", "filing"] as Part[]).filter((p) => !stores[p]);
+  const swap = <T extends CaseLists>(to: T, from: CaseLists): T => ({ ...to, ...Object.fromEntries(without.map((p) => [p, from[p]])) });
+  return {
+    load: () => records.load(),
+    change: (fn) =>
+      records.change((now) => {
+        const done = fn(swap(now, emptyLists()));
+        return { ...done, next: swap(done.next, now) };
+      }),
+  };
+};
 
 /**
  * ADR-007 §2.1, §16: a view has no previous copy of a whole list, so "Restore previous" has nothing to bring back. These
@@ -88,12 +111,14 @@ const plain = runner.test;
 let left = 0;
 runner.test = ((name: string, run: () => Promise<void>) =>
   PREVIOUS_LIST.has(name) ? void left++ : plain(name, run)) as unknown as typeof test;
-const at = load.resolve("../services/store");
-const module_ = load.cache[at]!;
+const module_ = load.cache[load.resolve("../services/store")]!;
+const changes = load.cache[load.resolve("../services/caseChange")]!;
 module_.exports = { ...real, Store: StoreOrView };
+changes.exports = { ...change, casesOver: casesOverViews };
 for (const file of ["filing-attempt", "log-integrity-s4x2", "log-truth-s376", "log-trash-links", "filing-held-s238", "sample-case", "trash"])
   describe(`over the case records: ${file}`, () => void load(`./${file}.test`));
 module_.exports = real;
+changes.exports = change;
 runner.test = plain;
 
 test("S-347: the tests above ran over views, and the views wrote records", () => {

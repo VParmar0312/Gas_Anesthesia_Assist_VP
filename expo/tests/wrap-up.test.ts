@@ -38,6 +38,7 @@ import {
 import { isGasCases, suggestedFields } from "../content/caseWorkspace";
 import { wrapUpKeep, wrapUpWrite } from "../features/log/wrapUpWrite";
 import { wrapUpChangedSaid } from "../features/log/wrapUpValues";
+import { casesOver } from "../services/caseChange";
 import { saveToLog } from "../services/workspaceLog";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { Store, type KeyValue } from "../services/store";
@@ -539,7 +540,7 @@ test("U3.6 rebase: a case owing nothing is not logged until its include tap; the
   assert.match(src, /const foot = wrapUpFooter\(plan\.log\.length, left, plan\.unchecked\.length, wrapUpOwing\(cards, answers\)\);/);
   assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
   // S-178 fix pass 2: the Log hands plan.log to saveToLog with wrapUpKeep, which leaves out a case changed since.
-  assert.match(src, /const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep, undefined, maybeSent\);/);
+  assert.match(src, /const result = await saveToLog\(caseRecords, plan\.log, now, "ready", keep, maybeSent\);/);
   assert.match(src, /wrapUpSaid\(plan\.log\.length - changed, plan\.skipped\.length\)/);
   assert.doesNotMatch(src, /saveToLog\([^)]*plan\.ready/);
   assert.match(src, /if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round label=\{`Log \$\{c\.title\}\. It owes nothing\.`\}/);
@@ -852,7 +853,7 @@ test("S-180: the one Log applies the answers to the stored case as the write fin
   assert.doesNotMatch(src, /byId/);
   assert.match(
     src,
-    /await editPages\(workspaceStore, acgmeCaseStore, \(v\) => wrapUpWrite\(v, answers, now\), maybeSent\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(workspaceStore, acgmeCaseStore, plan\.log, now, "ready", keep, undefined, maybeSent\);/,
+    /await editPages\(caseRecords, \(v\) => wrapUpWrite\(v, answers, now\), maybeSent\); const keep = wrapUpKeep\(plan\.cases\); const result = await saveToLog\(caseRecords, plan\.log, now, "ready", keep, maybeSent\);/,
   );
   assert.match(src, /if \(busy \|\| !plan\.log\.length\) return;/);
 });
@@ -1037,6 +1038,7 @@ test("S-178 fix pass: a field answered on the sheet and filled by a write before
   };
   const workspace = new Store<GasCase[]>(mem(), "workspace", [], isGasCases);
   const log = new Store<AcgmeCase[]>(mem(), "log", [], isAcgmeCases);
+  const cases = casesOver({ pages: workspace, log });
   // Two cases owe the attending (storable drafts: the store refuses an ASA of 0).
   const built = g10({ procedure: "Shoulder arthroscopy", attending: "" });
   const kept = g10({ procedure: "Carpal tunnel release", attending: "" });
@@ -1066,7 +1068,7 @@ test("S-178 fix pass: a field answered on the sheet and filled by a write before
   );
   // Log: WrapUp.tsx's own lines.
   await workspace.update((v) => wrapUpWrite(v, answers, now));
-  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  const result = await saveToLog(cases, plan.log, now, "ready", wrapUpKeep(plan.cases));
   // The changed case is not logged: not in the case log, not marked logged, its suggested value standing.
   const after = workspace.snapshot().data;
   const b = after.find((x) => x.id === built.id)!;
@@ -1098,7 +1100,7 @@ test("S-178 fix pass: a field answered on the sheet and filled by a write before
   // Checked and logged (nothing changed since this render, so keep passes), the value is still a suggestion: nothing
   // records it as taken, so no line says so.
   const checked = wrapUpPlan(wrapUpOpen(after, today), {}, now, new Set([built.id]));
-  const second = await saveToLog(workspace, log, checked.log, now, "ready", wrapUpKeep(checked.cases));
+  const second = await saveToLog(cases, checked.log, now, "ready", wrapUpKeep(checked.cases));
   assert.deepEqual(second.left, []);
   const logged = workspace.snapshot().data.find((x) => x.id === built.id)!;
   assert.ok(logged.loggedAt);
@@ -1114,12 +1116,13 @@ const memKv = (): KeyValue => {
   const disk = new Map<string, string>();
   return { getItem: async (k: string) => disk.get(k) ?? null, setItem: async (k: string, v: string) => void disk.set(k, v) };
 };
-const twoStores = () => ({
-  workspace: new Store<GasCase[]>(memKv(), "workspace", [], isGasCases),
-  log: new Store<AcgmeCase[]>(memKv(), "log", [], isAcgmeCases),
-});
+const twoStores = () => {
+  const workspace = new Store<GasCase[]>(memKv(), "workspace", [], isGasCases);
+  const log = new Store<AcgmeCase[]>(memKv(), "log", [], isAcgmeCases);
+  return { workspace, log, cases: casesOver({ pages: workspace, log }) };
+};
 /** A build-style write: one blank field filled with a suggested value (content/caseWorkspace.ts fills blanks only). */
-const buildFills = (workspace: Store<GasCase[]>, id: string, field: "category", value: string) =>
+const buildFills = (workspace: Pick<Store<GasCase[]>, "update">, id: string, field: "category", value: string) =>
   workspace.update((v) =>
     v.map((x) =>
       x.id !== id
@@ -1136,7 +1139,7 @@ const buildFills = (workspace: Store<GasCase[]>, id: string, field: "category", 
   );
 
 test("S-178 fix pass 2: an answered case whose blank category is filled with a suggestion before Log is not logged", async () => {
-  const { workspace, log } = twoStores();
+  const { workspace, log, cases } = twoStores();
   // Owes only the attending; no category on the draft.
   const c = g10({ procedure: "Hip arthroplasty", attending: "" });
   const other = g10({ procedure: "Bunionectomy", attending: "" });
@@ -1154,7 +1157,7 @@ test("S-178 fix pass 2: an answered case whose blank category is filled with a s
   assert.deepEqual(suggestedFields(workspace.snapshot().data[0]), ["category"]);
   // Log: WrapUp.tsx's own lines.
   await workspace.update((v) => wrapUpWrite(v, answers, now));
-  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  const result = await saveToLog(cases, plan.log, now, "ready", wrapUpKeep(plan.cases));
   const after = workspace.snapshot().data;
   const x = after.find((y) => y.id === c.id)!;
   assert.equal(x.loggedAt, undefined, "not logged with a suggestion never on screen");
@@ -1169,7 +1172,7 @@ test("S-178 fix pass 2: an answered case whose blank category is filled with a s
 });
 
 test("S-178 fix pass 2: a checked case that owed nothing, given a suggested category before Log, is not logged", async () => {
-  const { workspace, log } = twoStores();
+  const { workspace, log, cases } = twoStores();
   const c = g10({ procedure: "Cataract extraction" });
   await workspace.update(() => [c]);
   const shown = workspace.snapshot().data;
@@ -1177,7 +1180,7 @@ test("S-178 fix pass 2: a checked case that owed nothing, given a suggested cate
   assert.deepEqual(plan.log, [c.id], "checked: the Log takes it");
   await buildFills(workspace, c.id, "category", "Cesarean section");
   await workspace.update((v) => wrapUpWrite(v, {}, now));
-  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  const result = await saveToLog(cases, plan.log, now, "ready", wrapUpKeep(plan.cases));
   assert.equal(workspace.snapshot().data[0].loggedAt, undefined);
   assert.deepEqual(log.snapshot().data, []);
   assert.deepEqual(result.left, [c.id]);
@@ -1189,17 +1192,21 @@ test("S-178 fix pass 2: a checked case that owed nothing, given a suggested cate
 });
 
 test("S-178 fix pass 2: a write queued between the answers' write and the log is caught inside saveToLog's queue", async () => {
-  const { workspace, log } = twoStores();
+  const { workspace, log, cases } = twoStores();
   const c = g10({ procedure: "Laminectomy", attending: "" });
   await workspace.update(() => [c]);
   const shown = workspace.snapshot().data;
   const answers = wrapUpLive(wrapUpCards(shown, context), { [c.id]: [{ field: "attending", values: ["Attending B"] }] });
   const plan = wrapUpPlan(shown, answers, now);
   // The answers' write is queued, a build write queues behind it, then the log: the build lands between the two steps.
-  const first = workspace.update((v) => wrapUpWrite(v, answers, now));
-  const build = buildFills(workspace, c.id, "category", "Cesarean section");
+  // Both go through the cases' one queue, as every write in the app does (S-348).
+  const pages: Pick<Store<GasCase[]>, "update"> = {
+    update: (f) => cases.change((lists) => ({ next: { ...lists, pages: f(lists.pages) }, result: undefined })),
+  };
+  const first = pages.update((v) => wrapUpWrite(v, answers, now));
+  const build = buildFills(pages, c.id, "category", "Cesarean section");
   await first;
-  const result = await saveToLog(workspace, log, plan.log, now, "ready", wrapUpKeep(plan.cases));
+  const result = await saveToLog(cases, plan.log, now, "ready", wrapUpKeep(plan.cases));
   await build;
   assert.equal(workspace.snapshot().data[0].loggedAt, undefined);
   assert.deepEqual(log.snapshot().data, []);
@@ -1212,7 +1219,7 @@ test("S-178 fix pass 2: a write queued between the answers' write and the log is
   const dAnswers = wrapUpLive(wrapUpCards(dShown, context), { [d.id]: [{ field: "attending", values: ["Attending B"] }] });
   const dPlan = wrapUpPlan(dShown, dAnswers, now);
   await fresh.workspace.update((v) => wrapUpWrite(v, dAnswers, now));
-  const ok = await saveToLog(fresh.workspace, fresh.log, dPlan.log, now, "ready", wrapUpKeep(dPlan.cases));
+  const ok = await saveToLog(fresh.cases, dPlan.log, now, "ready", wrapUpKeep(dPlan.cases));
   assert.deepEqual(ok.left, []);
   assert.ok(fresh.workspace.snapshot().data[0].loggedAt);
   // The view: no success haptic when every case changed; the after-log line adds the changed clause.

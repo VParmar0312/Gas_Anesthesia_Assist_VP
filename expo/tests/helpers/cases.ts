@@ -80,7 +80,7 @@ export async function launch(disk: Disk, at = NOW, raw = new IosStorage(disk)) {
     trash: trash.snapshot().data,
     filing: filing.snapshot().data,
   });
-  return { disk, raw, storage, records, pages, log, trash, filing, lists, named: () => records.problems().unread.map((u) => u.n) };
+  return { disk, raw, storage, records, cases: records, pages, log, trash, filing, lists, named: () => records.problems().unread.map((u) => u.n) };
 }
 export type Launch = Awaited<ReturnType<typeof launch>>;
 /** The lists as text, to compare: every value and every order; receipts by label. */

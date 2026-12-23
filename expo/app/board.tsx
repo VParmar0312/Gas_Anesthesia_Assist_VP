@@ -28,6 +28,7 @@ import {
   homeAttending,
   homeResidency,
   calendarSite,
+  caseRecords,
 } from "../services/data";
 import {
   boardGroups,
@@ -67,8 +68,7 @@ async function logPlanned(items: PlannedCase[]) {
   const now = new Date();
   await logFromBoard(
     boardStore,
-    workspaceStore,
-    acgmeCaseStore,
+    caseRecords,
     items.map((p) => p.draft.caseId),
     now,
     localDate(now),
@@ -130,8 +130,7 @@ function BoardManager() {
     const move = async () => {
       const id = await moveToPlan(
         boardStore,
-        workspaceStore,
-        acgmeCaseStore,
+        caseRecords,
         c.caseId,
         new Date(),
       );

@@ -16,7 +16,7 @@ import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
-import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
@@ -101,12 +101,11 @@ export function LogFlow({
   const summary = confirmSummary(c);
   const save = (
     change: (x: GasCase) => GasCase,
-    fields: Parameters<typeof editCaseFields>[4],
+    fields: Parameters<typeof editCaseFields>[3],
   ) => {
     setFailed("");
     return editCaseFields(
-      workspaceStore,
-      acgmeCaseStore,
+      caseRecords,
       c.id,
       change,
       fields,
@@ -158,16 +157,13 @@ export function LogFlow({
       // Both footer buttons wait while either one saves, so one tap of each cannot log the case twice.
       setBusy(true);
       const result = await saveToLog(
-        workspaceStore,
-        acgmeCaseStore,
+        caseRecords,
         [c.id],
         new Date(),
         summary.needs.length || summary.faults.length
           ? "finish-later"
           : "ready",
         undefined,
-        // S-210: a case removed from the log is logged again as new; its old Trash entry goes in the same write.
-        trashStore,
         maybeSent,
       ).finally(() => setBusy(false));
       feel("caseSaved");

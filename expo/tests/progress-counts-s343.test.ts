@@ -173,11 +173,11 @@ for (const order of ["pages file first", "log file first"])
         const S = { filing: data.filingStore, log: data.acgmeCaseStore, workspace: data.workspaceStore, trash: data.trashStore };
         const pagesFile = async () => {
           await receiveFilings(S, { kind: "workspace", cases: [asking()], filings: {} } as never, NOW);
-          await addPages(data.workspaceStore, data.acgmeCaseStore, [asking()], data.trashStore, data.maybeSent);
+          await addPages(data.caseRecords, [asking()], data.maybeSent);
         };
         const logFile = async () => {
           await receiveFilings(S, { kind: "acgme", cases: [answered], filings: { [ID]: filed() } } as never, NOW);
-          await addRows(data.workspaceStore, data.acgmeCaseStore, [answered], data.maybeSent);
+          await addRows(data.caseRecords, [answered], data.maybeSent);
         };
         for (const f of order === "pages file first" ? [pagesFile, logFile] : [logFile, pagesFile]) await f();
         const filing = data.filingStore.snapshot().data;

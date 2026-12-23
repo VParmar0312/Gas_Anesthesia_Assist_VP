@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { deleteLogged, RESTORE_CHANGED, restoreLogged } from "../services/logTrash";
 import * as workspaceLog from "../services/workspaceLog";
 import { isTrash, type Trashed } from "../content/acgme/trash";
@@ -55,20 +56,22 @@ async function stores(cases: GasCase[], logged = cases.map((c) => c.id)) {
   const log = new Store<AcgmeCase[]>(kv, "log", [], isAcgmeCases);
   const trash = new Store<Trashed[]>(kv, "trash", [], isTrash);
   await Promise.all([work.load(), log.load(), trash.load()]);
-  if (logged.length) await saveToLog(work, log, logged, at(1), "finish-later");
+  const over = casesOver({ pages: work, log, trash });
+  if (logged.length) await saveToLog(over, logged, at(1), "finish-later");
   const s = {
     work,
     log,
     trash,
+    cases: over,
     rows: () => log.snapshot().data as ProcedureCase[],
     page: (id: string) => work.snapshot().data.find((c) => c.id === id)!,
     /** The Log tab's Delete, with the filing record's answer for the case. */
-    remove: (sent: boolean) => deleteLogged(log, trash, log.snapshot().data[0], at(2), work, () => sent),
+    remove: (sent: boolean) => deleteLogged(over, log.snapshot().data[0], at(2), () => sent),
     /** A field changed in the page's log sheet. */
     change: (id: string, field: ReopenField, value: string) =>
-      editCaseFields(work, log, id, (c) => changeLogAnswer(c, field, [value], at(3)), [field]),
-    restore: () => restoreLogged(log, trash, trash.snapshot().data[0], at(5), work),
-    relog: (id: string) => saveToLog(work, log, [id], at(4), "ready", undefined, trash),
+      editCaseFields(over, id, (c) => changeLogAnswer(c, field, [value], at(3)), [field]),
+    restore: () => restoreLogged(over, trash.snapshot().data[0], at(5)),
+    relog: (id: string) => saveToLog(over, [id], at(4), "ready"),
   };
   return s;
 }
@@ -152,7 +155,7 @@ test("S-227: a case deleted from the log is not Today's next case or in the week
 
 test("S-228: a deleted case given a new Gas label keeps one Trash entry and one log row", async () => {
   const newLabel = (s: Awaited<ReturnType<typeof stores>>) =>
-    editCaseFields(s.work, s.log, "c1", (c) => relabel(c, ["OLD-1"], at(3)), ["caseId"]);
+    editCaseFields(s.cases, "c1", (c) => relabel(c, ["OLD-1"], at(3)), ["caseId"]);
   const s = await stores([gas("c1", { caseId: "OLD-1" })]);
   await s.remove(false);
   await newLabel(s);
@@ -174,7 +177,7 @@ test("S-228: a deleted case given a new Gas label keeps one Trash entry and one 
 
 test("S-228: Fix my year corrects the case page too, so delete and log again keeps the year", async () => {
   const s = await stores([gas("c1"), gas("c2", { caseId: "G-8M4R2" })], ["c1"]);
-  await workspaceLog.fixLoggedYears(s.work, s.log, { start: "2025-07-01", years: 3 }, at(2));
+  await workspaceLog.fixLoggedYears(s.cases, { start: "2025-07-01", years: 3 }, at(2));
   assert.equal(s.rows()[0].yearInProgram, 2);
   assert.equal(s.page("c1").draft.yearInProgram, 2);
   assert.ok(s.page("c1").loggedAt);
@@ -185,7 +188,7 @@ test("S-228: Fix my year corrects the case page too, so delete and log again kee
   // The Log tab's button runs it.
   assert.match(
     fileText("features/LogNotices.tsx").replace(/\s+/g, " "),
-    /title="Fix my year" subtle onPress=\{\(\) => void fixLoggedYears\(workspaceStore, acgmeCaseStore, residency, new Date\(\)\) \}/,
+    /title="Fix my year" subtle onPress=\{\(\) => void fixLoggedYears\(caseRecords, residency, new Date\(\)\) \}/,
   );
 });
 

@@ -29,16 +29,18 @@ export interface StoreView<T> {
   subscribe(listener: () => void): () => void;
   load(): Promise<void>;
   update(change: (current: T) => T): Promise<void>;
-  updateAfter(change: (current: T) => T | Promise<T>): Promise<void>;
   raw(): Promise<string | null>;
   previousRaw(): Promise<string | null>;
   reads(text: string): boolean;
-  recoverWith(next: T): Promise<void>;
+  /** Replaces the data and keeps a recovery copy. A function gets the data as the last change left it. */
+  recoverWith(next: T | ((current: T) => T)): Promise<void>;
   startFresh(): Promise<void>;
   recoverPrevious(): Promise<void>;
   /** Erase only: once a write or a load under way has ended, empties the list in memory and writes nothing. */
   forget(): Promise<void>;
 }
+/** ADR-007 §1: iOS keeps a text of this many characters or fewer in its manifest, a longer one in a file of its own. */
+export const IN_MANIFEST = 1024;
 /** What a read gave: a text, nothing, or an error. */
 export type Read = { text: string | null } | { error: string };
 /** One serialized writer per key. Never replaces invalid raw data automatically. */
@@ -47,7 +49,8 @@ export class Store<T> implements StoreView<T> {
   private listeners = new Set<() => void>();
   private queue: Promise<unknown> = Promise.resolve();
   private loading?: Promise<void>;
-  private valid = false;
+  /** The saved data was read or replaced. A recovery that failed can leave an `error` on data that is sound. */
+  valid = false;
   private copies: RecoveryCopies<T>;
   /**
    * S-181 (review fix): how many times the data was replaced by a recovery (startFresh, a reset, the C-08 erase, or
@@ -78,7 +81,8 @@ export class Store<T> implements StoreView<T> {
     this.listeners.forEach((f) => f());
   }
   /** Y-07b: a refused change leaves the data and its read state as they were and records why it was not saved. */
-  private publishWriteError(message: string) {
+  refuse(message: string) {
+    if (this.current.writeError === message) return;
     this.current = { ...this.current, writeError: message };
     this.listeners.forEach((f) => f());
   }
@@ -130,6 +134,20 @@ export class Store<T> implements StoreView<T> {
         );
       }
     })());
+  /**
+   * The saved form. A text in a file of its own (`held`: what is saved now) stays there, made up with spaces, for iOS
+   * deletes the file of a text that gets short before it saves the text.
+   */
+  private text = (data: T, held: string | null) =>
+    JSON.stringify({ version: 1, data }).padEnd(held !== null && held.length > IN_MANIFEST ? IN_MANIFEST + 1 : 0);
+  /** After a refused write: the data on screen once more, with no previous copy. */
+  rewrite = (): Promise<void> => {
+    const run = this.queue.then(async () =>
+      this.write(this.key, this.text(this.current.data, await this.kv.getItem(this.key))),
+    );
+    this.queue = run.catch(() => {});
+    return run;
+  };
   update = (change: (current: T) => T): Promise<void> =>
     this.updateAfter(change);
   /** Wait inside this key's writer queue. A dependent write must never wait on this same key. */
@@ -143,11 +161,11 @@ export class Store<T> implements StoreView<T> {
         throw new Error("Invalid data; nothing was saved.");
       const previous = await this.kv.getItem(this.key);
       if (previous !== null) await this.write(`${this.key}:previous`, previous);
-      await this.write(this.key, JSON.stringify({ version: 1, data: next }));
+      await this.write(this.key, this.text(next, previous));
       this.publish(next);
     });
     this.queue = run.catch((error) =>
-      this.publishWriteError(
+      this.refuse(
         error instanceof Error ? error.message : NOT_SAVED,
       ),
     );
@@ -155,9 +173,10 @@ export class Store<T> implements StoreView<T> {
   };
   reads = (raw: string): boolean => readsAs(raw, this.validate);
   /** Explicit recovery only: preserve the current raw payload even when it is invalid. */
-  recoverWith = (next: T): Promise<void> => {
+  recoverWith = (to: T | ((current: T) => T)): Promise<void> => {
     const run = this.queue.then(async () => {
       await this.load();
+      const next = typeof to === "function" ? (to as (current: T) => T)(this.current.data) : to;
       if (!this.validate(next)) throw new Error("Replacement data is invalid.");
       const raw = await this.kv.getItem(this.key);
       const copies = raw !== null ? await this.copies.keep(raw) : [];

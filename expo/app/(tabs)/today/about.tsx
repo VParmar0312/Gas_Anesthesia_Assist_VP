@@ -545,12 +545,12 @@ function SettingsForm() {
                   ? ` ${held} to check on your ACGME list before filing.`
                   : ` ${held} logged before: restore your case log backup too.`;
               if (b.kind === "acgme") {
-                const r = await addRows(workspaceStore, acgmeCaseStore, b.cases, maybeSent);
+                const r = await addRows(caseRecords, b.cases, maybeSent);
                 setMessage(
-                  `Case log: added ${r.added}, already here ${r.kept}.${check}`,
+                  `Case log: added ${r.added}, already here ${r.kept}${r.inTrash ? `, in your Trash ${r.inTrash}` : ""}.${check}`,
                 );
               } else {
-                const c = await addPages(workspaceStore, acgmeCaseStore, b.cases, trashStore, maybeSent);
+                const c = await addPages(caseRecords, b.cases, maybeSent);
                 let l = { added: 0, kept: 0 };
                 let p = 0;
                 await myChecklistStore.update((v) => {

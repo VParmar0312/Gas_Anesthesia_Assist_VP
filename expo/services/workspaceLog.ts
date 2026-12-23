@@ -1,14 +1,14 @@
-import type { StoreView } from "./store";
-import { logCases, type LogResult } from "../content/caseNow";
+import { mustKnow, type Cases, type CasesNow } from "./caseChange";
+import { logCases } from "../content/caseNow";
 import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { confirmDraft } from "../content/acgme/quickLog";
-import type { Trashed } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
 import type { Residency } from "../content/acgme/pace";
 import { mergeById } from "../content/workspaceBackup";
 import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
+import type { CaseLists } from "../content/storedCase";
 
 /** True for a case label that is, or may be, on ACGME (D-13). */
 type Sent = (caseId: string) => boolean;
@@ -16,257 +16,159 @@ type Sent = (caseId: string) => boolean;
 /** The page of a log row's case, by its label. */
 const isPageOf = (row: AcgmeCase) => (c: GasCase) => c.draft.caseId === row.caseId;
 
+/*
+ * S-348: each action below is one `change`: it reads the lists as they are, never a render snapshot, and a case is saved
+ * with its page, its log row and its Trash entry together, or not at all.
+ */
+
 /**
  * S-451, S-456: one tapped answer on a To finish row. When the case has a page, logged or not, the answer goes on the
  * page and the row together, so neither asks again; else, or when the page already says so, `done` replaces the row.
  */
-export async function answerLogged(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  done: AcgmeCase,
-  field: LogField,
-  value: string,
-  now: Date,
-) {
-  const answer = (c: GasCase) => changeLogAnswer(c, field, [value], now);
-  const page = workspace.snapshot().data.find(isPageOf(done));
-  if (page && !page.filedAt && answer(page) !== page)
-    await editCaseFields(workspace, log, page.id, answer, (b, a) => savedFields(field, b, a));
-  else await log.update((rows) => rows.map((r) => (r.caseId === done.caseId ? done : r)));
-}
-
-/**
- * S-456: a change to case pages and their log rows together. When the pages' write is refused, the rows it changed go
- * back to what they were and those it added go, so page and row still agree.
- */
-async function changeBoth(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  change: (cases: GasCase[], setRows: (to: (rows: AcgmeCase[]) => AcgmeCase[]) => Promise<void>) => Promise<GasCase[]>,
-) {
-  const was = new Map<AcgmeCase, AcgmeCase[]>();
-  const setRows = (to: (rows: AcgmeCase[]) => AcgmeCase[]) =>
-    log.update((rows) => {
-      const next = to(rows);
-      next.forEach((r, i) => r !== rows[i] && was.set(r, rows.slice(i, i + 1)));
-      return next;
-    });
-  try {
-    await workspace.updateAfter((cases) => change(cases, setRows));
-  } catch (e) {
-    if (log.snapshot().data.some((r) => was.has(r)))
-      await log.update((rows) => rows.flatMap((r) => was.get(r) ?? [r])).catch(() => {});
-    throw e;
-  }
-}
+export const answerLogged = (cases: Cases, done: AcgmeCase, field: LogField, value: string, now: Date): Promise<void> =>
+  cases.change((lists) => {
+    const answer = (c: GasCase) => changeLogAnswer(c, field, [value], now);
+    const page = lists.pages.find(isPageOf(done));
+    const next =
+      page && !page.filedAt && answer(page) !== page
+        ? withFields(lists, page.id, answer, (b, a) => savedFields(field, b, a), () => false)
+        : { ...lists, log: lists.log.map((r) => (r.caseId === done.caseId ? done : r)) };
+    return { next, result: undefined };
+  });
 
 /** S-456: the confirm sheet's Save. A case that has a page takes the same values there. */
-export async function confirmLogged(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  original: AcgmeCase,
-  edited: AcgmeCase,
-) {
-  const page = isPageOf(edited);
-  if (!workspace.snapshot().data.some(page)) return log.update((rows) => confirmDraft(rows, original, edited));
-  await changeBoth(workspace, log, async (cases, setRows) => {
-    await setRows((rows) => confirmDraft(rows, original, edited));
-    return cases.map((c) => (page(c) ? pageAsRow(c, { ...edited, reconcile: undefined }, original) : c));
+export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCase): Promise<void> =>
+  cases.change((lists) => {
+    const page = isPageOf(edited);
+    const pages = lists.pages.some(page)
+      ? lists.pages.map((c) => (page(c) ? pageAsRow(c, { ...edited, reconcile: undefined }, original) : c))
+      : lists.pages;
+    return { next: { ...lists, pages, log: confirmDraft(lists.log, original, edited) }, result: undefined };
   });
-}
 
 /**
  * S-456: adds log rows from a backup or a list, none over a row already here. One with a page here meets it
  * (pageMeetsRow); one `sent` names is added as it is. With no page to meet only the log is used, so the log can be
- * restored while the pages cannot be read.
+ * restored while the pages cannot be read. S-459: one whose label is in Trash is skipped (`inTrash`), for the deleted
+ * copy can be the newer one.
  */
-export async function addRows(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  rows: AcgmeCase[],
-  sent: Sent = () => false,
-) {
-  let result = { added: 0, kept: 0 };
-  let met: GasCase[] = [];
-  const add = (cases: GasCase[]) => (have: AcgmeCase[]) => {
-    const m = mergeById(have, rows, (c) => c.caseId);
-    result = m;
-    const fresh = new Map(m.merged.slice(have.length).filter((r) => !sent(r.caseId)).map((r) => [r.caseId, r]));
-    met = cases.map((c) => {
+export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false) =>
+  cases.change((lists) => {
+    const here = new Set(lists.log.map((r) => r.caseId));
+    const deleted = new Set(lists.trash.map((t) => t.case.caseId).filter((id) => !here.has(id)));
+    const { merged, added, kept } = mergeById(lists.log, rows.filter((r) => !deleted.has(r.caseId)), (c) => c.caseId);
+    const fresh = new Map(merged.slice(lists.log.length).filter((r) => !sent(r.caseId)).map((r) => [r.caseId, r]));
+    const met = lists.pages.map((c) => {
       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
       return row ? pageMeetsRow(c, row, false) : c;
     });
-    return m.merged.map((r) => {
+    const log = merged.map((r) => {
       const page = fresh.has(r.caseId) ? met.find(isPageOf(r)) : undefined;
       return page ? rowAsPage(r, page) : r;
     });
-  };
-  await workspace.load();
-  await log.load();
-  const here = new Set(log.snapshot().data.map((r) => r.caseId));
-  const meets = rows.filter((r) => !here.has(r.caseId) && !sent(r.caseId));
-  if (!workspace.snapshot().data.some((c) => meets.some((r) => isPageOf(r)(c)))) {
-    await log.update(add([]));
-    return result;
-  }
-  await changeBoth(workspace, log, async (cases, setRows) => {
-    await setRows(add(cases));
-    return met;
+    const next = met.some((c) => fresh.has(c.draft.caseId)) ? withMarks({ ...lists, pages: met, log }, new Date()) : { ...lists, log };
+    return { next, result: { added, kept, inTrash: rows.filter((r) => deleted.has(r.caseId)).length } };
   });
-  await markLogged(workspace, log);
-  return result;
-}
-
-/** S-456: a page whose row a backup brought is marked logged now, not at the next launch, so a sent case reads as sent. */
-const markLogged = (workspace: StoreView<GasCase[]>, log: StoreView<AcgmeCase[]>) =>
-  finishLogged(workspace, log, new Date()).catch(() => {});
 
 /** S-456: a change to the case pages that also brings the log rows they already have in line, but never one `sent` names. */
-export function editPages(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  change: (cases: GasCase[]) => GasCase[],
-  sent: Sent = () => false,
-) {
-  return changeBoth(workspace, log, async (cases, setRows) => {
-    await log.load();
-    const next = change(cases);
-    const changed = next.filter((c) => !cases.includes(c) && !c.filedAt);
-    const synced = (r: AcgmeCase) => {
-      const page = sent(r.caseId) ? undefined : changed.find(isPageOf(r));
-      return page ? rowAsPage(r, page) : r;
-    };
-    if (log.snapshot().data.some((r) => synced(r) !== r)) await setRows((rows) => rows.map(synced));
-    return next;
-  });
+export const editPages = (cases: Cases, change: (pages: GasCase[]) => GasCase[], sent: Sent = () => false): Promise<void> =>
+  cases.change((lists) => ({ next: withPages(lists, change(lists.pages), sent), result: undefined }));
+
+function withPages(lists: CasesNow, pages: GasCase[], sent: Sent): CasesNow {
+  const changed = pages.filter((c) => !lists.pages.includes(c) && !c.filedAt);
+  const synced = (r: AcgmeCase) => {
+    const page = sent(r.caseId) ? undefined : changed.find(isPageOf(r));
+    return page ? rowAsPage(r, page) : r;
+  };
+  return { ...lists, pages, log: mapped(lists.log, synced) };
 }
+/** The same list when no row changes, so a list that cannot be read is not in the way of a change to another. */
+const mapped = (rows: AcgmeCase[], to: (r: AcgmeCase) => AcgmeCase) => (rows.some((r) => to(r) !== r) ? rows.map(to) : rows);
 
 /**
  * S-456: adds case pages from a backup, none over a page already here. One whose log row is here meets it
  * (pageMeetsRow), or takes its values when `sent` names it. One whose row is in Trash takes that row's values: it was
  * deleted on this phone, after the backup.
  */
-export async function addPages(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  pages: GasCase[],
-  trash?: StoreView<Trashed[]>,
-  sent: Sent = () => false,
-) {
-  let result = { added: 0, kept: 0 };
-  await trash?.load();
-  await editPages(workspace, log, (have) => {
-    const m = mergeById(have, pages, (c) => c.id);
-    result = m;
-    return m.merged.map((c) => {
-      if (have.includes(c)) return c;
-      const row = log.snapshot().data.find((r) => isPageOf(r)(c));
+export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => false) =>
+  cases.change((lists) => {
+    const { merged, added, kept } = mergeById(lists.pages, pages, (c) => c.id);
+    const met = merged.map((c) => {
+      if (lists.pages.includes(c)) return c;
+      const row = lists.log.find((r) => isPageOf(r)(c));
       if (row) return sent(row.caseId) ? pageAsRow(c, row) : pageMeetsRow(c, row, true);
-      const gone = trash?.snapshot().data.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
+      const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
       return gone ? pageAsRow(c, gone.case) : c;
     });
-  }, sent);
-  await markLogged(workspace, log);
-  return result;
-}
+    // A page whose row is here is marked logged now, not at the next launch, so a sent case reads as sent.
+    return { next: withMarks(withPages(lists, met, sent), new Date()), result: { added, kept } };
+  });
 
 /**
- * Acquire the workspace queue first, then the log queue. Never write a render snapshot.
- * If the second disk write fails the preparation is still open. Retry finds the saved
- * caseId in the log and finishes the marker without appending another copy.
- * S-210: with `trash` (the case page's own Log case), a case removed from the log and logged again here is logged as
- * new: its old Trash entry is dropped in the same write (queues taken workspace, log, trash, as deleteLogged takes
- * them), so a later delete or Restore of that label never meets a stale copy. S-227: the entry is matched by the case's
+ * Logs these cases: each gets its row, and its page is marked logged. A case already in the log gets no second row.
+ * S-210: a case removed from the log and logged again (its page's own Log case) is logged as new: its old Trash entry
+ * goes, so a later delete or Restore of that label never meets a stale copy. S-227: the entry is matched by the case's
  * own id too, so one deleted under a label since replaced goes with it. Only a case not logged and not filed is
  * logged here (logCases), so no filing record is touched. S-456: a row `sent` names stays as it is (D-13).
  */
-export async function saveToLog(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
+export const saveToLog = (
+  cases: Cases,
   ids: string[],
   now: Date,
   intent: "ready" | "finish-later",
   keep?: (c: GasCase) => boolean,
-  trash?: StoreView<Trashed[]>,
   sent: Sent = () => false,
-) {
-  let result: LogResult | undefined;
-  // S-178 fix pass 2: the ids `keep` refused under this queue (a case changed since the caller drew it); not logged.
-  let left: string[] = [];
-  // S-007 (stranger review, run 144): the log as this write found it, so a count line compares against what was
-  // stored, not a render snapshot that may not have loaded yet.
-  let before: AcgmeCase[] = [];
-  await workspace.updateAfter(async (cases) => {
-    // Asked of each case as stored now, so a write queued after the caller's render is seen. An id with no case
-    // passes, as before (logCases skips it).
-    left = keep ? ids.filter((id) => cases.some((c) => c.id === id && !keep(c))) : [];
+) =>
+  cases.change((lists) => {
+    const { pages, log: before } = lists;
+    // S-178 fix pass 2: the ids `keep` refuses are not logged. It is asked of each case as stored now, so a write queued
+    // after the caller's render is seen. An id with no case passes, as before (logCases skips it).
+    const left = keep ? ids.filter((id) => pages.some((c) => c.id === id && !keep(c))) : [];
     const take = ids.filter((id) => !left.includes(id));
-    await log.updateAfter(async (current) => {
-      before = current;
-      result = logCases(cases, current, take, now, sent);
-      // Re-evaluate under both queues. An edit or cleanup can make a required
-      // field missing after the confirmation card was drawn. Abort the whole batch.
-      if (intent !== "finish-later" && result.owed.length)
-        throw Error(
-          "Some details are missing. Review the case or choose Finish later.",
-        );
-      const relogged = cases
-        .filter((c) => take.includes(c.id) && removedFromLog(c))
-        .filter((c) => result!.cases.some((x) => x.id === c.id && !!x.loggedAt));
-      if (trash && relogged.length)
-        await trash.update((rows) =>
-          rows.filter(
-            (t) => !relogged.some((c) => t.pageId === c.id || t.case.caseId === c.draft.caseId),
-          ),
-        );
-      return result.log;
-    });
-    return result!.cases;
+    const result = logCases(pages, before, take, now, sent);
+    // An edit or cleanup can make a required field missing after the confirmation card was drawn. Abort the whole batch.
+    if (intent !== "finish-later" && result.owed.length)
+      throw Error("Some details are missing. Review the case or choose Finish later.");
+    const relogged = pages
+      .filter((c) => take.includes(c.id) && removedFromLog(c))
+      .filter((c) => result.cases.some((x) => x.id === c.id && !!x.loggedAt));
+    const trash = relogged.length
+      ? lists.trash.filter((t) => !relogged.some((c) => t.pageId === c.id || t.case.caseId === c.draft.caseId))
+      : lists.trash;
+    // S-007 (stranger review, run 144): `before` is the log as this write found it, so a count line compares against
+    // what was stored, not a render snapshot that may not have loaded yet.
+    return { next: { ...lists, pages: result.cases, log: result.log, trash }, result: { ...result, before, left } };
   });
-  return { ...result!, before, left };
-}
 
 /**
- * S-252: Gas was closed between saveToLog's two writes, so a case is in the log while its page still reads not logged.
- * Marks each such case as saveToLog would have; the log is only read. A case removed from the log is left alone, and
- * one given a new label no longer matches its old row. Filing receipts are kept by label and never touched.
+ * S-252: a case that is in the log while its page still reads not logged is marked as saveToLog would have; the log is
+ * only read. Gas closed between two writes could leave one, and still can on the old stores (ADR-007 §10). A case removed
+ * from the log is left alone, and one given a new label no longer matches its old row. Filing receipts are kept by label
+ * and never touched.
  */
-export async function finishLogged(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  now: Date,
-) {
-  const unmarked = (cases: GasCase[]) => {
-    const { data, loaded, error } = log.snapshot();
-    if (!loaded || error) return [];
-    const labels = new Set(data.map((r) => r.caseId));
-    return cases
-      .filter((c) => !c.loggedAt && !c.filedAt && !removedFromLog(c) && labels.has(c.draft.caseId))
-      .map((c) => c.id);
-  };
+export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
+  cases.change((lists) => ({ next: withMarks(lists, now), result: undefined }));
+
+function withMarks(lists: CasesNow, now: Date): CaseLists {
+  const labels = new Set(lists.log.map((r) => r.caseId));
+  const unmarked = lists.pages.filter((c) => !c.loggedAt && !c.filedAt && !removedFromLog(c) && labels.has(c.draft.caseId));
   // No write when there is nothing to finish, so the one-step backup keeps the last real change.
-  if (!unmarked(workspace.snapshot().data).length) return;
-  await workspace.update((cases) => logCases(cases, log.snapshot().data, unmarked(cases), now).cases);
+  if (!unmarked.length) return lists;
+  return { ...lists, pages: logCases(lists.pages, lists.log, unmarked.map((c) => c.id), now).cases };
 }
 
-/** S-252: runs finishLogged once, when both stores have loaded. Returns the unsubscribe. */
-export function finishLoggedOnce(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  now: () => Date = () => new Date(),
-): () => void {
-  const ready = (s: StoreView<GasCase[]> | StoreView<AcgmeCase[]>) => s.snapshot().loaded && !s.snapshot().error;
-  const run = () => {
-    if (!ready(workspace) || !ready(log)) return;
-    stop();
-    void finishLogged(workspace, log, now()).catch(() => {
+/** S-252: runs finishLogged once, when the cases have loaded. Returns the unsubscribe. */
+export function finishLoggedOnce(cases: Cases, now: () => Date = () => new Date()): () => void {
+  let off = false;
+  void cases
+    .load()
+    .then(() => (off ? undefined : finishLogged(cases, now())))
+    .catch(() => {
       // The case stays as it was; its page can log it again without a second copy, and the next launch tries again.
     });
+  return () => {
+    off = true;
   };
-  const subs = [workspace.subscribe(run), log.subscribe(run)];
-  const stop = () => subs.forEach((off) => off());
-  run();
-  return stop;
 }
 
 /**
@@ -274,70 +176,65 @@ export function finishLoggedOnce(
  * (rowAsPage), to any row the case has: a refused Log case or a restored backup leaves one before the page is logged.
  * The settled row of a logged page takes the edited fields only; so does the row of a logged case `sent` names (D-13).
  */
-export function editCaseFields(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
+export const editCaseFields = (
+  cases: Cases,
   id: string,
   change: (c: GasCase) => GasCase,
   /** The fields to copy, or how to name them from the stored case before and after the change. */
   fields: string[] | ((before: GasCase, after: GasCase) => string[]),
   sent: Sent = () => false,
-) {
-  return changeBoth(workspace, log, async (cases, setRows) => {
-    const c = cases.find((x) => x.id === id);
-    if (!c) return cases;
-    const next = change(c);
-    const copied = typeof fields === "function" ? fields(c, next) : fields;
-    // The class takes Emergency with it, for a row a closed app left behind can still hold the last answer's; a sent
-    // row takes the edited fields only.
-    const patch = (r: AcgmeCase) =>
-      Object.entries(next.draft).filter(
-        ([key]) => copied.includes(key) || (key === "emergency" && copied.includes("asa") && !sent(r.caseId)),
-      );
-    // A new label parts the row from its page if the page's write is refused, so the row itself says what is owed.
-    const parts = next.draft.caseId !== c.draft.caseId;
-    const synced = (r: AcgmeCase) => {
-      // An answer the page already shows still goes on a row that differs (a full disk can leave one). Never on a sent one,
-      // which also takes nothing from a page that was not marked logged (D-13).
-      if (!isPageOf(r)(c) || (sent(r.caseId) && (next === c || !c.loggedAt))) return r;
-      const now = { ...r, ...Object.fromEntries(patch(r)) } as AcgmeCase;
-      const edited = JSON.stringify(now) === JSON.stringify(r) ? r : now;
-      const settled = sent(r.caseId) || (c.loggedAt && !r.reconcile?.length);
-      return settled && !parts ? edited : rowAsPage(edited, next, parts);
-    };
-    const differs = async () => {
-      await log.load();
-      return log.snapshot().data.some((r) => synced(r) !== r);
-    };
-    if (!c.filedAt && ((c.loggedAt && next !== c) || (await differs())))
-      await setRows((rows) => rows.map(synced));
-    return next === c ? cases : cases.map((x) => (x === c ? next : x));
-  });
+): Promise<void> =>
+  cases.change((lists) => ({ next: withFields(lists, id, change, fields, sent), result: undefined }));
+
+function withFields(
+  lists: CasesNow,
+  id: string,
+  change: (c: GasCase) => GasCase,
+  fields: string[] | ((before: GasCase, after: GasCase) => string[]),
+  sent: Sent,
+): CaseLists {
+  mustKnow(lists, "pages");
+  const c = lists.pages.find((x) => x.id === id);
+  if (!c) return lists;
+  const next = change(c);
+  const copied = typeof fields === "function" ? fields(c, next) : fields;
+  // The class takes Emergency with it, for a row a closed app left behind can still hold the last answer's; a sent
+  // row takes the edited fields only.
+  const patch = (r: AcgmeCase) =>
+    Object.entries(next.draft).filter(
+      ([key]) => copied.includes(key) || (key === "emergency" && copied.includes("asa") && !sent(r.caseId)),
+    );
+  // A new label parts the row from its page if only one of them is saved (the old stores), so the row itself says what
+  // is owed.
+  const parts = next.draft.caseId !== c.draft.caseId;
+  const synced = (r: AcgmeCase) => {
+    // An answer the page already shows still goes on a row that differs (a full disk can leave one). Never on a sent one,
+    // which also takes nothing from a page that was not marked logged (D-13).
+    if (!isPageOf(r)(c) || (sent(r.caseId) && (next === c || !c.loggedAt))) return r;
+    const now = { ...r, ...Object.fromEntries(patch(r)) } as AcgmeCase;
+    const edited = JSON.stringify(now) === JSON.stringify(r) ? r : now;
+    const settled = sent(r.caseId) || (c.loggedAt && !r.reconcile?.length);
+    return settled && !parts ? edited : rowAsPage(edited, next, parts);
+  };
+  if (c.loggedAt && !c.filedAt && next !== c) mustKnow(lists, "log");
+  return {
+    ...lists,
+    log: c.filedAt ? lists.log : mapped(lists.log, synced),
+    pages: next === c ? lists.pages : lists.pages.map((x) => (x === c ? next : x)),
+  };
 }
 
 /**
  * S-227: "Fix my year" on the log and on the case pages of the same cases, in one action, so a case deleted and logged
  * again keeps the corrected year. A case not in the log is not touched.
  */
-export function fixLoggedYears(
-  workspace: StoreView<GasCase[]>,
-  log: StoreView<AcgmeCase[]>,
-  residency: Residency,
-  now: Date,
-) {
-  return workspace.updateAfter(async (cases) => {
-    const years = new Map<string, string>();
-    await log.update((rows) => {
-      const fixed = fixYears(rows, residency);
-      for (const r of fixed)
-        if (r.date >= residency.start) years.set(r.caseId, String(r.yearInProgram));
-      return fixed;
-    });
-    return cases.map((c) => {
+export const fixLoggedYears = (cases: Cases, residency: Residency, now: Date): Promise<void> =>
+  cases.change((lists) => {
+    const log = fixYears(lists.log, residency);
+    const years = new Map(log.filter((r) => r.date >= residency.start).map((r) => [r.caseId, String(r.yearInProgram)]));
+    const pages = lists.pages.map((c) => {
       const year = years.get(c.draft.caseId);
-      return year && year !== String(c.draft.yearInProgram)
-        ? changeLogAnswer(c, "yearInProgram", [year], now)
-        : c;
+      return year && year !== String(c.draft.yearInProgram) ? changeLogAnswer(c, "yearInProgram", [year], now) : c;
     });
+    return { next: { ...lists, log, pages }, result: undefined };
   });
-}

@@ -1,4 +1,5 @@
-import type { Store, StoreView } from "./store";
+import type { Cases } from "./caseChange";
+import type { Store } from "./store";
 import type { PlannedCase } from "../content/acgme/board";
 import { readyToLog } from "../content/acgme/board";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -7,14 +8,11 @@ import {
   addChecklist,
   deriveStatus,
   fromPlanned,
-  type GasCase,
 } from "../content/caseWorkspace";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 
 type Board = Store<PlannedCase[]>;
-type Workspace = StoreView<GasCase[]>;
-type Log = StoreView<AcgmeCase[]>;
 
 export function boardGroups(planned: PlannedCase[], today: string) {
   const open = planned.filter((p) => !p.loggedAt);
@@ -45,21 +43,15 @@ function currentItem(rows: PlannedCase[], id: string) {
   return matches[0];
 }
 
-// Lock board before workspace or log. Write the destination first. The board
+// Lock the board before the cases, and write the case first. The board
 // writer backs up its previous payload before clearing the source. A retry
 // after an interrupted cleanup must keep the resident's new Plan edits.
-export async function moveToPlan(
-  board: Board,
-  workspace: Workspace,
-  log: Log,
-  id: string,
-  now: Date,
-) {
+export async function moveToPlan(board: Board, cases: Cases, id: string, now: Date) {
   const destination = "case-" + id;
   await board.updateAfter(async (rows) => {
     const item = currentItem(rows, id);
-    await workspace.updateAfter(async (cases) => {
-      const existing = cases.find(
+    await cases.change((lists) => {
+      const existing = lists.pages.find(
         (c) => c.id === destination || c.draft.caseId === id,
       );
       if (existing) {
@@ -73,17 +65,16 @@ export async function moveToPlan(
           throw new Error(
             "This label is already in Plan. Check the saved case first.",
           );
-        return cases;
+        return { next: lists, result: undefined };
       }
-      await log.load();
       if (
-        log.snapshot().error ||
-        log.snapshot().data.some((c) => c.caseId === id)
+        lists.unreadable.has("log") ||
+        lists.log.some((c) => c.caseId === id)
       )
         throw new Error(
           "Check the case log before moving this entry. Gas could not verify a new label.",
         );
-      return [prepareBoardCase(item, now), ...cases];
+      return { next: { ...lists, pages: [prepareBoardCase(item, now), ...lists.pages] }, result: undefined };
     });
     return rows.filter((p) => p !== item);
   });
@@ -93,31 +84,28 @@ export async function moveToPlan(
 /** A prior move or pending field write must win over a stale button tap. */
 export async function logFromBoard(
   board: Board,
-  workspace: Workspace,
-  log: Log,
+  cases: Cases,
   ids: string[],
   now: Date,
   today: string,
 ) {
   await board.updateAfter(async (rows) => {
     const items = ids.map((id) => currentItem(rows, id));
-    await workspace.load();
-    const plans = workspace.snapshot();
-    if (plans.error || plans.data.some((c) => ids.includes(c.draft.caseId)))
-      throw new Error("Check Plan first. This entry may have moved.");
-    if (
-      items.some(
-        (p) => p.draft.date > today || !readyToLog([p], p.draft.date).length,
+    await cases.change((lists) => {
+      if (lists.unreadable.has("pages") || lists.pages.some((c) => ids.includes(c.draft.caseId)))
+        throw new Error("Check Plan first. This entry may have moved.");
+      if (
+        items.some(
+          (p) => p.draft.date > today || !readyToLog([p], p.draft.date).length,
+        )
       )
-    )
-      throw new Error("Review the date and missing details before logging.");
-    await log.update((cases) => {
-      const have = new Map(cases.map((c) => [c.caseId, c]));
+        throw new Error("Review the date and missing details before logging.");
+      const have = new Map(lists.log.map((c) => [c.caseId, c]));
       const added: AcgmeCase[] = [];
       for (const p of items) {
         const draft = { ...p.draft };
         delete draft.reconcile;
-        const clean = cleanPrivateFields(draft, staffNames(cases, draft)).case;
+        const clean = cleanPrivateFields(draft, staffNames(lists.log, draft)).case;
         const previous = have.get(clean.caseId);
         if (previous) {
           if (JSON.stringify(previous) !== JSON.stringify(clean))
@@ -129,7 +117,7 @@ export async function logFromBoard(
         added.push(clean);
         have.set(clean.caseId, clean);
       }
-      return [...cases, ...added];
+      return { next: { ...lists, log: [...lists.log, ...added] }, result: undefined };
     });
     return rows.map((p) =>
       items.includes(p) ? { ...p, loggedAt: now.toISOString() } : p,

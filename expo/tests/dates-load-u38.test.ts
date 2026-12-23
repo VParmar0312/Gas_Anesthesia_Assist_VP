@@ -193,7 +193,7 @@ test("U3.8: a log draft owing one field shows its answers as chips on the weekly
   const chips = read("features/review/FinishChips.tsx").replace(/\s+/g, " ");
   assert.match(chips, /if \(!entry \|\| !isToFinish\(entry\)\) return null;/);
   assert.match(chips, /finishRow\(entry, \{ attendings: knownValues\(log, "attending"\), sites: knownValues\(log, "site"\), \}\)/);
-  assert.match(chips, /const done = finishWith\(entry, field, value, new Date\(\)\); if \(!done\) return; await answerLogged\(workspaceStore, acgmeCaseStore, done, field, value, new Date\(\)\);/);
+  assert.match(chips, /const done = finishWith\(entry, field, value, new Date\(\)\); if \(!done\) return; await answerLogged\(caseRecords, done, field, value, new Date\(\)\);/);
   // The Log tab's chip label, word for word.
   assert.match(chips, /label=\{`\$\{row\.question\} \$\{o\}\. Completes \$\{entry\.caseId\}\.`\}/);
   // No accent or warning colour: a chip is a plain choice (colour-meaning.test.ts keeps the review's count).

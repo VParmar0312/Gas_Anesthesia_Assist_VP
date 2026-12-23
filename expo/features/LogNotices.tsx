@@ -4,7 +4,7 @@ import { dateTitle, datesInWords, dayTitleIn } from "../utils/dayTitle";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { SymbolGlyph } from "../components/ui/clinical";
-import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
 import { backupWithFilings } from "../services/filingRestore";
 import { fixLoggedYears } from "../services/workspaceLog";
 import { exportText } from "../services/export";
@@ -119,7 +119,7 @@ export default function LogNotices() {
             title="Fix my year"
             subtle
             onPress={() =>
-              void fixLoggedYears(workspaceStore, acgmeCaseStore, residency, new Date())
+              void fixLoggedYears(caseRecords, residency, new Date())
             }
           />
         </Card>

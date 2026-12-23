@@ -4,11 +4,10 @@ import { boardAsa } from "../../content/boardAsa";
 import { displayStatus } from "../../content/caseNow";
 import { answerAsk, type GasCase } from "../../content/caseWorkspace";
 import {
-  acgmeCaseStore,
+  caseRecords,
   filingStore,
   maybeSent,
   useStore,
-  workspaceStore,
 } from "../../services/data";
 import { editCaseFields } from "../../services/workspaceLog";
 import { AskChoice } from "./AskChoice";
@@ -31,8 +30,7 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
       title={hint.title}
       action={() =>
         editCaseFields(
-          workspaceStore,
-          acgmeCaseStore,
+          caseRecords,
           c.id,
           (x) => {
             if (

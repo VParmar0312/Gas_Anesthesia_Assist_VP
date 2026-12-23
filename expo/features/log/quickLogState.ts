@@ -17,13 +17,13 @@ import {
   rotationStore,
   templateStore,
   trashStore,
-  workspaceStore,
   useStore,
   homeSite,
   homeAttending,
   homeResidency,
   calendarSite,
   scheduleStore,
+  caseRecords,
 } from "../../services/data";
 import { tallyRepeat } from "./tally";
 import { finishWith } from "./toFinish";
@@ -202,7 +202,7 @@ export function useQuickLogState(acgme: boolean) {
     void write(async () => {
       const done = finishWith(c, field, value, new Date());
       if (!done) return;
-      await answerLogged(workspaceStore, acgmeCaseStore, done, field, value, new Date());
+      await answerLogged(caseRecords, done, field, value, new Date());
       feel("caseSaved");
       setSaved(null);
       // S-163: a case dated after today waits for its day; the note says when, not "Ready to file".
@@ -250,7 +250,7 @@ export function useQuickLogState(acgme: boolean) {
     }
     if (editing) {
       // Saving a migrated case from the confirm card is the resident's confirmation: its flags clear (D-03).
-      await confirmLogged(workspaceStore, acgmeCaseStore, editing, cleaned);
+      await confirmLogged(caseRecords, editing, cleaned);
       feel("caseSaved");
       setEditing(null);
       setSaved(null);

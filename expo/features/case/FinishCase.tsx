@@ -21,12 +21,11 @@ import { useLocalDay } from "../../services/useServiceDay";
 import { logView } from "../../content/onboarding";
 import { daysLeft } from "../../content/acgme/trash";
 import {
-  acgmeCaseStore,
+  caseRecords,
   maybeSent,
   preferencesStore,
   trashStore,
   useStore,
-  workspaceStore,
 } from "../../services/data";
 import { restoreLogged } from "../../services/logTrash";
 import { useCurrentFilings } from "../filing/useCurrentFilings";
@@ -125,7 +124,7 @@ export function FinishCase({
         onPress: () => {
           if (restoring) return;
           setRestoring(true);
-          restoreLogged(acgmeCaseStore, trashStore, entry, new Date(), workspaceStore, maybeSent)
+          restoreLogged(caseRecords, entry, new Date(), maybeSent)
             .then(() => setMessage(RESTORED_MESSAGE))
             .catch((e: unknown) => setMessage(e instanceof Error ? e.message : String(e)))
             .finally(() => setRestoring(false));

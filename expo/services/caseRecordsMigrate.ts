@@ -32,6 +32,9 @@ const PROBE = `${MARKER}:probe`;
 const GROUP = 100;
 const DAYS_30 = 30 * 86_400_000;
 
+/** Gas works on the old stores. */
+export const saveOldMarker = (raw: Pick<RawStorage, "setItem">) =>
+  raw.setItem(MARKER, JSON.stringify({ version: 1, state: "old" } satisfies Marker));
 const dropRecords = async (raw: RawStorage) => {
   const mine = (await raw.getAllKeys()).filter((k) => recordNumber(k) || k === PROBE);
   if (mine.length) await raw.multiRemove(mine);
@@ -42,7 +45,7 @@ const dropRecords = async (raw: RawStorage) => {
  */
 export async function backToOld(raw: RawStorage): Promise<boolean> {
   try {
-    await raw.setItem(MARKER, JSON.stringify({ version: 1, state: "old" } satisfies Marker));
+    await saveOldMarker(raw);
   } catch {
     return false;
   }

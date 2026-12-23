@@ -21,6 +21,7 @@ import { isGasCases, newCase, type GasCase } from "../content/caseWorkspace";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { changeLogAnswer } from "../content/logQuestions";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { editCaseFields } from "../services/workspaceLog";
 import { addDays, localDate } from "../content/serviceDay";
 import { receiptAction } from "../features/log/receiptModel";
@@ -178,8 +179,7 @@ test("U3.3 (ADR-001): changing a filed case from the log sheet marks it changed;
   };
   assert.equal(currentFilings(log.snapshot().data, states)[draft.caseId].status, "filed");
   await editCaseFields(
-    workspace,
-    log,
+    casesOver({ pages: workspace, log }),
     "case-1",
     (x) => changeLogAnswer(x, "attending", ["Attending B"], now),
     ["attending"],

@@ -14,7 +14,7 @@ import { View } from "react-native";
 import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
-import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import {
   CaseFilter,
   daysLeft,
@@ -89,11 +89,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
     // S-175: the case's own page offers logging again, unless the case was sent to ACGME (kept logged, ADR-001);
     // while the filing record is unknown every case counts as sent, so none is offered for filing twice.
     const entry = await deleteLogged(
-      acgmeCaseStore,
-      trashStore,
+      caseRecords,
       selected,
       new Date(),
-      workspaceStore,
       (id) =>
         !filing.loaded ||
         !!filing.error ||
@@ -104,7 +102,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const restore = async (item: Trashed) => {
     setFailure?.("");
     await filingStore.load(); // S-456: `maybeSent` reads it
-    await restoreLogged(acgmeCaseStore, trashStore, item, new Date(), workspaceStore, maybeSent);
+    await restoreLogged(caseRecords, item, new Date(), maybeSent);
   };
 
   // A case's filing state, for a resident once the receipts and the review list are known; null otherwise (a student's

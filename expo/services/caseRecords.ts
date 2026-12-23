@@ -1,12 +1,8 @@
 /**
- * ADR-007 (S-347): the cases, one record each, and the four lists the screens use as views over them. A view keeps its
- * own queue, as a Store does; below them one writer applies each change to the records as they are at that moment, so
- * two views writing one case never undo each other. After the load no case record is read from storage again (§7).
+ * ADR-007 (S-347, S-348): the cases, one record each, and the four lists the screens use as views over them. There is
+ * one queue for all four: a view's `update`, or a `change` to several lists at once, is applied to the records as they
+ * are at that moment. After the load no case record is read from storage again (§7).
  */
-import { isFilingStates } from "../content/acgme/filingStatus";
-import { isAcgmeCases } from "../content/acgme/quickLog";
-import { isTrash } from "../content/acgme/trash";
-import { isGasCases } from "../content/caseWorkspace";
 import {
   afterRemoval,
   changeRecords,
@@ -34,23 +30,25 @@ import {
   type StoredCase,
   type Unread,
 } from "../content/storedCase";
-import { backToOld, moveCases, removeOldStores, type OldStores } from "./caseRecordsMigrate";
+import { casesOver, changedParts, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
+import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
 import { readMany, type GasStorage } from "./gasStorage";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
 
 const PARTS: { [P in Part]: { key: string; validate: (v: unknown) => v is CaseLists[P] } } = {
   /** W-02: case pages (one per case, from the first detail to filed; de-identified text only). */
-  pages: { key: "gas:cases-workspace:v1", validate: isGasCases },
+  pages: { key: "gas:cases-workspace:v1", validate: VALID.pages },
   /** D-05: log entries in the ACGME form's shape (content/acgme/caseModel.ts). */
-  log: { key: "gas:acgme-cases:v1", validate: isAcgmeCases },
+  log: { key: "gas:acgme-cases:v1", validate: VALID.log },
   /** D-14: deleted cases, kept 30 days. */
-  trash: { key: "gas:acgme-trash:v1", validate: isTrash },
+  trash: { key: "gas:acgme-trash:v1", validate: VALID.trash },
   /** D-25: filing status per Gas label; `filed` is set only from a read of the resident's ACGME list. */
-  filing: { key: "gas:acgme-filing:v1", validate: isFilingStates },
+  filing: { key: "gas:acgme-filing:v1", validate: VALID.filing },
 };
 const NAMES = Object.keys(PARTS) as Part[];
 const GROUP = 100;
+const NONE: ReadonlySet<Part> = new Set();
 const DAY = 86_400_000;
 const UNREADABLE = "Gas could not read your cases.";
 const LIVE_AGAIN = "This case is in your case log or Trash again, so this copy was not restored. Remove it instead.";
@@ -84,7 +82,7 @@ export function openCases(storage: GasStorage, now?: () => Date): CaseRecords {
   return records;
 }
 
-export class CaseRecords {
+export class CaseRecords implements Cases {
   /** The cases that could be read, by number. The rows of the lists are the objects in here. */
   private cases = new Map<number, StoredCase>();
   private lists = emptyLists();
@@ -104,6 +102,7 @@ export class CaseRecords {
   private loading?: Promise<void>;
   private queue: Promise<unknown> = Promise.resolve();
   private views: { [P in Part]: CaseView<P> };
+  private oldCases: Cases;
   private shown: CaseProblems = { unread: [], notComplete: 0, tooMany: false, closed: false, notMoved: undefined, olderBuild: false };
   private listeners = new Set<() => void>();
 
@@ -114,11 +113,11 @@ export class CaseRecords {
   ) {
     const view = <P extends Part>(p: P) => new CaseView(this, p, old[p], storage);
     this.views = { pages: view("pages"), log: view("log"), trash: view("trash"), filing: view("filing") };
+    this.oldCases = casesOver(old, () => saveOldMarker(storage));
     storage.loaded = false;
     storage.caseLoad = this.load;
   }
   view = <P extends Part>(part: P): StoreView<CaseLists[P]> => this.views[part] as unknown as StoreView<CaseLists[P]>;
-  list = <P extends Part>(part: P): CaseLists[P] => this.lists[part];
   problems = () => this.shown;
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -233,7 +232,8 @@ export class CaseRecords {
 
   // ---- Writing ----
 
-  private enqueue<R>(job: () => Promise<R>): Promise<R> {
+  /** The one queue. A job in it must not wait for another one. */
+  enqueue<R>(job: () => Promise<R>): Promise<R> {
     const run = this.queue.then(job);
     this.queue = run.catch(() => {});
     return run;
@@ -248,28 +248,34 @@ export class CaseRecords {
     if (!(await backToOld(this.storage.inner))) throw new Error(NOT_SAVED);
     this.owesOld = false;
   }
-  /** Saves the difference between two versions of one list. */
-  write<P extends Part>(part: P, base: CaseLists[P], next: CaseLists[P]): Promise<void> {
-    return this.enqueue(async () => {
-      await this.storage.mayWrite();
-      this.mustRead();
-      const seen = this.twice.length ? new Map([...this.cases].filter(([n]) => !this.twice.includes(n))) : this.cases;
-      const heldAt = this.now().toISOString();
-      const change = changeRecords(
-        seen,
-        { ...this.lists, [part]: base },
-        { ...this.lists, [part]: next },
-        this.next,
-        (row) => (mayBeHidden(row, this.unread, this.marker?.removed) ? { status: "held", heldAt, from: "restore" } : undefined),
-      );
-      try {
-        await this.save(change);
-      } catch {
-        this.publish();
-        throw new Error(NOT_SAVED);
-      }
-      this.publish(part, change.order.length ? { [part]: next } : {});
-    });
+  change = <R>(fn: (now: CasesNow) => Change<R>): Promise<R> => this.enqueue(() => this.apply(fn));
+  /** `change`, for a job that is in the queue already. */
+  async apply<R>(fn: (now: CasesNow) => Change<R>): Promise<R> {
+    await this.load();
+    if (this.onOld) return this.oldCases.change(fn);
+    this.mustRead();
+    const base = this.lists;
+    const { next, result } = fn({ ...base, unreadable: NONE });
+    const parts = changedParts(base, next);
+    if (!parts.length) return result;
+    await this.storage.mayWrite();
+    this.mustRead();
+    const seen = this.twice.length ? new Map([...this.cases].filter(([n]) => !this.twice.includes(n))) : this.cases;
+    const heldAt = this.now().toISOString();
+    const change = changeRecords(seen, base, next, this.next, (row) =>
+      mayBeHidden(row, this.unread, this.marker?.removed) ? { status: "held", heldAt, from: "restore" } : undefined,
+    );
+    const was = new Map(this.cases);
+    try {
+      await this.save(change);
+    } catch {
+      const e = new NotSaved(change.order.filter((n) => this.cases.get(n) !== was.get(n)).length, change.order.length);
+      this.publish();
+      parts.forEach((p) => this.views[p].refuse(e.message));
+      throw e;
+    }
+    this.publish(parts, change.order.length ? next : {});
+    return result;
   }
   /** §4, §4.1, §10: new records in groups, then the changed ones, each after its previous copy. `cases` follows the phone. */
   private async save({ next, order, purged }: ReturnType<typeof changeRecords>) {
@@ -321,8 +327,8 @@ export class CaseRecords {
     // Cut short or refused: the next launch finds an empty record and finishes.
     if (empty.length) await raw.multiRemove(empty.flatMap((n) => [previousKey(n), recordKey(n)])).catch(() => {});
   }
-  /** Replaces every list that changed, then tells the listeners. `written`: that view's last change was saved. */
-  private publish(written?: Part, hint: Partial<CaseLists> = {}) {
+  /** Replaces every list that changed, then tells the listeners. `written`: the lists whose last change was saved. */
+  private publish(written: Part[] = [], hint: Partial<CaseLists> = {}) {
     const { lists, twice } = this.error ? { lists: emptyLists(), twice: [] } : listsOf(this.cases, { ...this.lists, ...hint });
     this.lists = lists;
     this.twice = twice;
@@ -337,7 +343,7 @@ export class CaseRecords {
     const { unread: was, ...flags } = this.shown;
     const same = was.length === shown.unread.length && was.every((u, i) => u === shown.unread[i]);
     if (!same || Object.entries(flags).some(([k, v]) => shown[k as keyof CaseProblems] !== v)) this.shown = shown;
-    const changed = NAMES.filter((p) => this.views[p].show(lists[p] as never, this.error, p === written));
+    const changed = NAMES.filter((p) => this.views[p].show(lists[p] as never, this.error, written.includes(p)));
     changed.forEach((p) => this.views[p].tell());
     this.listeners.forEach((f) => f());
   }
@@ -504,7 +510,6 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   private own = 0;
   private current: Snapshot<CaseLists[P]>;
   private listeners = new Set<() => void>();
-  private queue: Promise<unknown> = Promise.resolve();
   private copies: RecoveryCopies<CaseLists[P]>;
 
   constructor(
@@ -542,26 +547,22 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
     return true;
   }
   load = () => this.records.load();
+  /** The last change to this list was not saved. */
+  refuse(message: string) {
+    if (this.records.onOld) return this.old.refuse(message);
+    if (this.current.writeError === message) return;
+    this.current = { ...this.current, writeError: message };
+    this.tell();
+  }
   private run(job: () => Promise<void>): Promise<void> {
-    const run = this.queue.then(job);
-    this.queue = run.catch((e) => {
-      if (this.records.onOld) return;
-      this.current = { ...this.current, writeError: e instanceof Error ? e.message : NOT_SAVED };
-      this.tell();
-    });
+    const run = this.records.enqueue(job);
+    run.catch((e) => this.refuse(e instanceof Error ? e.message : NOT_SAVED));
     return run;
   }
-  update = (change: (current: CaseLists[P]) => CaseLists[P]) => this.updateAfter(change);
-  /** Wait inside this list's queue. A dependent write must never wait on this same list. */
-  updateAfter = (change: (current: CaseLists[P]) => CaseLists[P] | Promise<CaseLists[P]>) =>
+  update = (change: (current: CaseLists[P]) => CaseLists[P]) =>
     this.run(async () => {
       await this.load();
-      if (this.records.onOld) return this.old.updateAfter(change);
-      this.records.mustRead();
-      const base = this.records.list(this.part);
-      const next = await change(base);
-      if (!this.validate(next)) throw new Error("Invalid data; nothing was saved.");
-      await this.records.write(this.part, base, next);
+      await this.records.apply((now) => ({ next: { ...now, [this.part]: change(now[this.part]) }, result: undefined }));
     });
   private text = () => JSON.stringify({ version: 1, data: this.current.data });
   raw = async () => {
@@ -571,16 +572,17 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   };
   previousRaw = async () => (this.records.onOld ? this.old.previousRaw() : null);
   reads = (text: string) => readsAs(text, this.validate);
-  recoverWith = (next: CaseLists[P]) =>
+  recoverWith = (to: CaseLists[P] | ((current: CaseLists[P]) => CaseLists[P])) =>
     this.run(async () => {
       await this.load();
-      if (this.records.onOld) return this.old.recoverWith(next);
+      if (this.records.onOld) return this.old.recoverWith(to);
       this.records.mustRead();
+      const next = typeof to === "function" ? to(this.current.data) : to;
       if (!this.validate(next)) throw new Error("Replacement data is invalid.");
       const raw = await this.raw();
       const copies = raw === null ? [] : await this.copies.keep(raw);
       this.own++;
-      await this.records.write(this.part, this.records.list(this.part), next);
+      await this.records.apply((now) => ({ next: { ...now, [this.part]: next }, result: undefined }));
       await this.copies.removeOld(copies, raw, async () => true);
     });
   startFresh = () => this.recoverWith(this.initial);
@@ -590,9 +592,8 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
       if (this.records.onOld) return this.old.recoverPrevious();
       throw new Error("No previous backup is available.");
     });
-  forget = () =>
-    this.run(async () => {
-      await this.records.forget();
-      this.own++;
-    });
+  forget = async () => {
+    await this.records.forget();
+    this.own++;
+  };
 }

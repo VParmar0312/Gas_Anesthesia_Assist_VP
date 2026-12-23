@@ -37,6 +37,7 @@ import { wrapUpSaid } from "../features/log/wrapUpModel";
 import { recordTap } from "../services/filingAttempt";
 import { previousFilings, receiveFilings, resetFilings, backupWithFilings, type FilingStores } from "../services/filingRestore";
 import { Store } from "../services/store";
+import { casesOver } from "../services/caseChange";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import { addPages, addRows, finishLogged, saveToLog } from "../services/workspaceLog";
 
@@ -98,7 +99,7 @@ async function phone(have: { log?: AcgmeCase[]; work?: GasCase[]; states?: State
   put("work", have.work);
   put("filing", have.states);
   put("trash", have.trash);
-  const s: FilingStores = {
+  const s = {
     filing: new Store<States>(kv, "filing", {}, isFilingStates),
     log: new Store<AcgmeCase[]>(kv, "log", [], isAcgmeCases),
     workspace: new Store<GasCase[]>(kv, "work", [], isGasCases),
@@ -107,15 +108,16 @@ async function phone(have: { log?: AcgmeCase[]; work?: GasCase[]; states?: State
   await Promise.all(Object.values(s).map((store) => store.load()));
   const sent = (id: string) => ["submitted", "filed", "changed"].includes(states()[id]?.status);
   const states = () => s.filing.snapshot().data;
+  const cases = casesOver({ pages: s.workspace, log: s.log, trash: s.trash, filing: s.filing });
   /** What app/(tabs)/today/about.tsx "Check and restore" does (its order is pinned below). */
   const restore = async (text: string) => {
     const b = readBackup(text);
     const n = await receiveFilings(s, b, now);
-    if (b.kind === "acgme") await addRows(s.workspace, s.log, b.cases, sent);
-    else await addPages(s.workspace, s.log, b.cases, s.trash, sent);
+    if (b.kind === "acgme") await addRows(cases, b.cases, sent);
+    else await addPages(cases, b.cases, sent);
     return n;
   };
-  return { ...s, disk, writes, fail, states, restore, rows: () => s.log.snapshot().data };
+  return { ...s, cases, disk, writes, fail, states, restore, rows: () => s.log.snapshot().data };
 }
 type Phone = Awaited<ReturnType<typeof phone>>;
 const statuses = (s: States) => ids.map((id) => s[id]?.status);
@@ -316,11 +318,11 @@ test("S-238: after a Reset, nothing Restore previous brings back is ready: a cas
   // (c) x is deleted and Trash emptied; it comes back from the log's previous copy, or from Trash's.
   for (const from of ["log", "trash"] as const) {
     const c = await start();
-    await deleteLogged(c.log, c.trash, c.rows().find((r) => r.caseId === x)!, now, c.workspace);
+    await deleteLogged(c.cases, c.rows().find((r) => r.caseId === x)!, now);
     await c.trash.update(() => []);
     await resetFilings(c, now);
     await c[from].recoverPrevious();
-    if (from === "trash") await restoreLogged(c.log, c.trash, c.trash.snapshot().data[0], now, c.workspace);
+    if (from === "trash") await restoreLogged(c.cases, c.trash.snapshot().data[0], now);
     assert.ok(c.rows().some((r) => r.caseId === x), from);
     assert.deepEqual([c.states()[x]?.status, ready(c)], ["held", []], from);
   }
@@ -357,8 +359,8 @@ test("S-238: the page's history never says a held case is ready to file", async 
   // As Log case does it, and as the finish of a log that was cut off does it.
   for (const log of [undefined, [rows[0]]]) {
     const s = await phone({ work: [page(rows[0], false)], log, states: { [ids[0]]: held } });
-    if (log) await finishLogged(s.workspace, s.log, now);
-    else await saveToLog(s.workspace, s.log, [`case-${ids[0]}`], now, "ready", undefined, s.trash);
+    if (log) await finishLogged(s.cases, now);
+    else await saveToLog(s.cases, [`case-${ids[0]}`], now, "ready");
     const done = s.workspace.snapshot().data[0];
     assert.equal(displayStatus(done, "held"), "held");
     assert.equal(done.history.at(-1)!.added, "logged");

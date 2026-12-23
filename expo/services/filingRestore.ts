@@ -106,16 +106,20 @@ export async function resetFilings(s: FilingStores, now = new Date()): Promise<v
 
 /**
  * "Restore previous ACGME filing status": the version before the last save knows less than the record it replaces, so
- * each case keeps the one that says more. With the record unreadable, a case with no sent receipt is held.
+ * each case keeps the one that says more. With the record unreadable, a case with no sent receipt is held. The record is
+ * taken as it is when it is replaced, so a receipt saved meanwhile stays (S-348).
  */
 export async function previousFilings(s: FilingStores, now = new Date()): Promise<void> {
   await s.filing.load();
   if (!(await s.filing.previousRaw())) throw Error("No previous backup is available.");
   const old = await previousOf(s.filing);
   if (!old) throw Error("Backup is invalid.");
-  const next: States = s.filing.snapshot().error ? await allHeld(s, now) : { ...s.filing.snapshot().data };
-  for (const [id, state] of Object.entries(old)) next[id] = moreAdvanced(next[id], state);
-  await s.filing.recoverWith(next);
+  const held = s.filing.snapshot().error ? await allHeld(s, now) : {};
+  await s.filing.recoverWith((states) => {
+    const next = { ...held, ...states };
+    for (const [id, state] of Object.entries(old)) next[id] = moreAdvanced(next[id], state);
+    return next;
+  });
 }
 
 /** The backup with its receipts, and what to say when the filing record, or some cases (`unread`), are left out. */

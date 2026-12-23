@@ -28,7 +28,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { type Href, useRouter } from "expo-router";
 import { Button, Check, Notice, Row, RowGroup, Skeleton, Txt } from "../../components/ui";
-import { acgmeCaseStore, filingStore, maybeSent, useStore, workspaceStore } from "../../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../services/data";
 import { editPages, saveToLog } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import { knownValues } from "../../content/acgme/quickLog";
@@ -111,9 +111,9 @@ export function WrapUp() {
       // The answers go on first, so a case skipped here keeps them; each on the stored case, never a render snapshot
       // (S-180). saveToLog leaves out a case whose values differ from this render's (S-178).
       await filingStore.load(); // S-456: `maybeSent` reads it
-      await editPages(workspaceStore, acgmeCaseStore, (v) => wrapUpWrite(v, answers, now), maybeSent);
+      await editPages(caseRecords, (v) => wrapUpWrite(v, answers, now), maybeSent);
       const keep = wrapUpKeep(plan.cases);
-      const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep, undefined, maybeSent);
+      const result = await saveToLog(caseRecords, plan.log, now, "ready", keep, maybeSent);
       const held = wrapUpHeld(result.cases, plan.log, result.left, filingStore.snapshot().data);
       const changed = result.left.length;
       if (plan.log.length > changed) feel("caseSaved"); // Nothing logged (every case changed): no success haptic.

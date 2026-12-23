@@ -21,7 +21,6 @@ import {
   ReminderSetting,
 } from "../content/acgme/filingReminder";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
-import { GasCase } from "../content/caseWorkspace";
 import {
   dropSamplesOnRealLog,
   isSample,
@@ -43,6 +42,7 @@ import {
 } from "../content/pediatric";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
+import type { Cases } from "./caseChange";
 import { openCases } from "./caseRecords";
 import { GasStorage } from "./gasStorage";
 import { Store, type Snapshot, type StoreView } from "./store";
@@ -56,7 +56,10 @@ import {
 } from "../content/scheduleFeeds";
 /** ADR-007 §7.2: every store reads and writes the phone through this one object. */
 export const gasStorage = new GasStorage(AsyncStorage);
-/** ADR-007: one record per case. Case pages, log, Trash and filing status below are views over it. */
+/**
+ * ADR-007: one record per case. Case pages, log, Trash and filing status below are views over it. An action on more than
+ * one of them goes through its `change` (S-348), so that a case is saved whole.
+ */
 export const caseRecords = openCases(gasStorage);
 export const useCaseProblems = () =>
   useSyncExternalStore(caseRecords.subscribe, caseRecords.problems, caseRecords.problems);
@@ -540,17 +543,16 @@ export function calendarAttendings(cases: AcgmeCase[], date: string): string[] {
  * U3.7 (S-083): take the welcome sample out of the case log and the cases (its case page). "Dismiss sample" calls it,
  * and so does the watcher below once a real case is logged. A store with no sample is left as it is.
  */
-export async function removeSamples(
-  log: StoreView<AcgmeCase[]> = acgmeCaseStore,
-  work: StoreView<GasCase[]> = workspaceStore,
-): Promise<void> {
-  // A store with no sample is not written, so its one-step backup (`:previous`) keeps the last real change.
-  await Promise.all([log.load(), work.load()]);
-  if (log.snapshot().data.some(isSample))
-    await log.update((v) => withoutSamples(v));
-  if (work.snapshot().data.some((c) => isSample(c.draft)))
-    await work.update((v) => v.filter((c) => !isSample(c.draft)));
-}
+export const removeSamples = (from: Cases = caseRecords): Promise<void> =>
+  // A list with no sample is not written, so its one-step backup (`:previous`) keeps the last real change.
+  from.change((lists) => ({
+    next: {
+      ...lists,
+      log: withoutSamples(lists.log),
+      pages: lists.pages.some((c) => isSample(c.draft)) ? lists.pages.filter((c) => !isSample(c.draft)) : lists.pages,
+    },
+    result: undefined,
+  }));
 
 /**
  * U3.7 (S-083): once the log holds a real case (logged on any path, restored or migrated), the sample goes from both
@@ -559,7 +561,7 @@ export async function removeSamples(
  */
 export function watchSamples(
   log: StoreView<AcgmeCase[]> = acgmeCaseStore,
-  work: StoreView<GasCase[]> = workspaceStore,
+  from: Cases = caseRecords,
 ): () => void {
   let before = log.snapshot().data;
   return log.subscribe(() => {
@@ -569,7 +571,7 @@ export function watchSamples(
     if (!loaded || error) return;
     // A logged sample beside a real case, or a real case just logged while a built sample waits unlogged.
     if (dropSamplesOnRealLog(was, after) === after && !realLogged(was, after)) return;
-    void removeSamples(log, work).catch(() => {
+    void removeSamples(from).catch(() => {
       // A store that cannot be written keeps the sample; it still counts toward nothing (content/sample.ts).
     });
   });

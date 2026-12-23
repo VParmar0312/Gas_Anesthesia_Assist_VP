@@ -20,7 +20,7 @@ import {
 import { CaseCard, SwipeRow } from "../../../components/flow";
 import PlanArt from "../../../components/ui/PlanArt";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
-import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../../../services/data";
+import { caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../../services/data";
 import { removePage } from "../../../services/logTrash";
 import { Private } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
@@ -193,7 +193,7 @@ function Preparations() {
     caseDeletes.start(c.id, async () => {
       // S-376: its entry in Trash, if it has one, keeps what the case still owes.
       await filingStore.load();
-      await removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent);
+      await removePage(caseRecords, c.id, maybeSent);
       // S-113: typed notes a refused save left in memory go with the case.
       unsavedNotes.delete(c.id);
     });

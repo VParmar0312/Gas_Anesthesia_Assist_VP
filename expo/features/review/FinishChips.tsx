@@ -10,7 +10,7 @@ import { Button, Txt } from "../../components/ui";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { knownValues } from "../../content/acgme/quickLog";
 import type { LogField } from "../../content/logQuestions";
-import { acgmeCaseStore, workspaceStore } from "../../services/data";
+import { caseRecords } from "../../services/data";
 import { answerLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
 import { finishRow, finishWith, isToFinish } from "../log/toFinish";
@@ -45,7 +45,7 @@ export function FinishChips({
     try {
       const done = finishWith(entry, field, value, new Date());
       if (!done) return;
-      await answerLogged(workspaceStore, acgmeCaseStore, done, field, value, new Date());
+      await answerLogged(caseRecords, done, field, value, new Date());
       setFailed(false);
       feel("caseSaved");
     } catch {

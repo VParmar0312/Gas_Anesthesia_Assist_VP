@@ -15,7 +15,7 @@ import {
   Notice,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore } from "../services/data";
 import { addRows } from "../services/workspaceLog";
 import {
   readCaseList,
@@ -205,7 +205,7 @@ export default function CaseImport() {
                       .case,
                 );
                 await filingStore.load();
-                await addRows(workspaceStore, acgmeCaseStore, clean, maybeSent);
+                await addRows(caseRecords, clean, maybeSent);
                 feel("caseImported");
                 setRead(null);
                 setNote(`${clean.length} added under To finish`);

@@ -9,6 +9,7 @@ import {
 } from "../content/acgme/board";
 import { isGasCases, openRequiredAsks } from "../content/caseWorkspace";
 import { isAcgmeCases } from "../content/acgme/quickLog";
+import { casesOver } from "../services/caseChange";
 import { Store } from "../services/store";
 import {
   boardGroups,
@@ -46,12 +47,13 @@ function fixture(start = item) {
     const board = new Store(kv, "board", [start], isPlanned);
     const log = new Store(kv, "log", [], isAcgmeCases);
     const workspace = new Store(kv, "workspace", [], isGasCases);
+    const cases = casesOver({ pages: workspace, log });
     return {
       board,
       log,
       workspace,
-      move: () => moveToPlan(board, workspace, log, id, now),
-      save: () => logFromBoard(board, workspace, log, [id], now, day),
+      move: () => moveToPlan(board, cases, id, now),
+      save: () => logFromBoard(board, cases, [id], now, day),
     };
   }
   return {

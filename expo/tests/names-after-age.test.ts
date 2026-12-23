@@ -14,9 +14,12 @@ import { catalog, cheatSheets } from "../content/catalog";
 import { answerLogQuestion, savedFields } from "../content/logQuestions";
 import { firstDetailBuildText } from "../content/firstDetail";
 import { blocks } from "../content/regional";
-import { startFromText, type GasCase } from "../content/caseWorkspace";
+import { isGasCases, startFromText, type GasCase } from "../content/caseWorkspace";
 import { type AcgmeCase } from "../content/acgme/caseModel";
+import { isAcgmeCases } from "../content/acgme/quickLog";
 import { attendingCandidates, readCapture } from "../features/capture/readCapture";
+import { casesOver } from "../services/caseChange";
+import { Store } from "../services/store";
 import { editCaseFields } from "../services/workspaceLog";
 
 const DAY = "2026-12-22";
@@ -743,14 +746,14 @@ test("S-341: the log's copy takes the fields worked out from the stored case, no
   const flag = (c: GasCase, emergency: boolean) => ({ ...c, draft: { ...c.draft, emergency } }) as GasCase;
   const stored = { ...flag(drawn, false), loggedAt: now.toISOString() };
   const row = { ...stored.draft, asa: 2 } as AcgmeCase;
-  let cases = [stored];
-  let rows = [row];
-  const work = { updateAfter: async (f: (c: GasCase[]) => Promise<GasCase[]>) => void (cases = (await f(cases)) as typeof cases) };
-  const log = { update: async (f: (r: AcgmeCase[]) => AcgmeCase[]) => void (rows = f(rows)) };
+  const kv = { getItem: async () => null, setItem: async () => {} };
+  const work = new Store<GasCase[]>(kv, "work", [stored], isGasCases);
+  const log = new Store<AcgmeCase[]>(kv, "log", [row], isAcgmeCases);
   const to = (x: GasCase) => answerLogQuestion(x, "asa", ["4"], now);
   // On the screen Emergency is already on, so an answer there would change the class alone.
   assert.deepEqual(savedFields("asa", flag(drawn, true), to(flag(drawn, true))), ["asa"]);
-  await editCaseFields(work as never, log as never, "c1", to, (before, after) => savedFields("asa", before, after));
+  await editCaseFields(casesOver({ pages: work, log }), "c1", to, (before, after) => savedFields("asa", before, after));
+  const rows = log.snapshot().data;
   assert.deepEqual([(rows[0] as { asa: number }).asa, (rows[0] as { emergency: boolean }).emergency], [4, true]);
 });
 

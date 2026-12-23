@@ -10,11 +10,10 @@ import {
 } from "../../content/caseWorkspace";
 import { answerLogQuestion, savedFields } from "../../content/logQuestions";
 import {
-  acgmeCaseStore,
+  caseRecords,
   filingStore,
   maybeSent,
   useStore,
-  workspaceStore,
 } from "../../services/data";
 import { editCaseFields } from "../../services/workspaceLog";
 import { saveCase } from "./saveCase";
@@ -42,8 +41,7 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
     }
     // S-456: through the log sheet's own answer for the class, so one typed with an E ("asa 4E") turns Emergency on.
     void editCaseFields(
-      workspaceStore,
-      acgmeCaseStore,
+      caseRecords,
       c.id,
       (x) =>
         a.field === "asa"

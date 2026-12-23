@@ -322,7 +322,7 @@ test("U2.7b: a blur during the write (the crisis list pushed then) gives no back
 test("U2.7b: CaseHistory asks mayGoBack before the store write and goes back only after it", () => {
   const history = fileText("features/case/CaseHistory.tsx");
   const ask = history.indexOf("const go = mayGoBack?.() ?? false;");
-  const write = history.indexOf("await removePage(");
+  const write = history.indexOf("await deleteCase(");
   const notes = history.indexOf("unsavedNotes.delete(c.id);");
   const back = history.indexOf("if (go) onDeleted?.();");
   assert.ok(ask > 0, "the decision is made in the commit");

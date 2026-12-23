@@ -11,6 +11,7 @@ import { acgmeCasesCsv, credentialingHtml } from "../content/acgme/exportCases";
 import * as quickLog from "../content/acgme/quickLog";
 import * as trash from "../content/acgme/trash";
 import * as logTrash from "../services/logTrash";
+import { casesOver } from "../services/caseChange";
 import { saveToLog } from "../services/workspaceLog";
 import * as logLists from "../features/log/logListsModel";
 import * as logQuestions from "../content/logQuestions";
@@ -385,19 +386,20 @@ async function stores(cases: GasCase[]) {
   const log = new Store<AcgmeCase[]>(kv, "log", [], quickLog.isAcgmeCases);
   const bin = new Store<trash.Trashed[]>(kv, "trash", [], trash.isTrash);
   await Promise.all([work.load(), log.load(), bin.load()]);
-  await saveToLog(work, log, cases.map((c) => c.id), now, "finish-later");
-  return { work, log, bin };
+  const over = casesOver({ pages: work, log, trash: bin });
+  await saveToLog(over, cases.map((c) => c.id), now, "finish-later");
+  return { work, log, bin, cases: over };
 }
 
 test("S-263: deleting a logged case from its page moves its log entry to the Trash in the same step", async () => {
   const s = await stores([gas("c1", base), gas("c2", mk("G-8M4R2"))]);
-  await logTrash.trashLogEntry(s.work.snapshot().data[0], s.log, s.bin, now, () => false);
+  await logTrash.trashLogEntry(s.cases, s.work.snapshot().data[0], now, () => false);
   await s.work.update((v) => v.filter((c) => c.id !== "c1"));
   assert.deepEqual(s.work.snapshot().data.map((c) => c.id), ["c2"]);
   assert.deepEqual(s.log.snapshot().data.map((c) => c.caseId), ["G-8M4R2"], "not in the log or Ready to file");
   assert.deepEqual(s.bin.snapshot().data.map((t) => t.case.caseId), ["G-7K3Q9"]);
   // The entry can be put back from the Trash.
-  await logTrash.restoreLogged(s.log, s.bin, s.bin.snapshot().data[0], now, s.work);
+  await logTrash.restoreLogged(s.cases, s.bin.snapshot().data[0], now);
   assert.deepEqual(s.log.snapshot().data.map((c) => c.caseId), ["G-7K3Q9", "G-8M4R2"]);
 });
 
@@ -405,7 +407,7 @@ test("S-263: a submitted or filed case keeps its log entry, and the page says so
   for (const [patch, sent] of [[{}, true], [{ filedAt: now.toISOString() }, false]] as const) {
     const s = await stores([gas("c1", base)]);
     if (Object.keys(patch).length) await s.work.update((v) => v.map((c) => ({ ...c, ...patch })));
-    await logTrash.trashLogEntry(s.work.snapshot().data[0], s.log, s.bin, now, () => sent);
+    await logTrash.trashLogEntry(s.cases, s.work.snapshot().data[0], now, () => sent);
     assert.equal(s.log.snapshot().data.length, 1, "the log entry stays");
     assert.equal(s.bin.snapshot().data.length, 0);
   }
@@ -414,7 +416,7 @@ test("S-263: a submitted or filed case keeps its log entry, and the page says so
   assert.match(logTrash.deleteCaseLine(logged, [base], () => false) ?? "", /Trash/);
   assert.equal(logTrash.deleteCaseLine(gas("c1", base), [], () => false), undefined, "not logged: no line");
   const page = flat("features/case/CaseHistory.tsx");
-  assert.match(page, /await trashLogEntry\(page, acgmeCaseStore, trashStore, new Date\(\), maybeSent, workspaceStore\); await removePage\(c\.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent\);/);
+  assert.match(page, /await deleteCase\(caseRecords, c\.id, new Date\(\), maybeSent\);/);
   assert.match(page, /deleteCaseLine\(/);
 });
 

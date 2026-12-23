@@ -3,8 +3,8 @@ import { AppState, useWindowDimensions } from "react-native";
 import { Button, Heading, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { redoEvent, undoable, undoEvent, type GasCase } from "../../content/caseWorkspace";
-import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../../services/data";
-import { deleteCaseLine, removePage, trashLogEntry } from "../../services/logTrash";
+import { acgmeCaseStore, caseRecords, filingStore, maybeSent, useStore } from "../../services/data";
+import { deleteCase, deleteCaseLine } from "../../services/logTrash";
 import { feel } from "../../services/haptics";
 import { lockedNow } from "../AppLock";
 import { unsavedNotes } from "./CaseNotes";
@@ -95,11 +95,9 @@ export function CaseHistory({
             // U2.7b: decide before the write. The write re-renders the route without this case, which unmounts the
             // page and marks it left, so asking afterwards would never go back.
             const go = mayGoBack?.() ?? false;
-            // S-263: its log entry goes to the Trash in the same step, unless the case was sent to ACGME. The case as it
+            // S-263: its log entry goes to the Trash in the same write, unless the case was sent to ACGME. The case as it
             // is now, not as it was at the tap: it can have changed during the Undo window.
-            const page = workspaceStore.snapshot().data.find((x) => x.id === c.id);
-            if (page) await trashLogEntry(page, acgmeCaseStore, trashStore, new Date(), maybeSent, workspaceStore);
-            await removePage(c.id, workspaceStore, acgmeCaseStore, trashStore, maybeSent);
+            await deleteCase(caseRecords, c.id, new Date(), maybeSent);
             // S-113: typed notes a refused save left in memory go with the case.
             unsavedNotes.delete(c.id);
             if (go) onDeleted?.();

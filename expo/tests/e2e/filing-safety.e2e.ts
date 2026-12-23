@@ -48,6 +48,7 @@ import { submitAllQueue } from "../../content/acgme/filingRun";
 import { isAcgmeCases } from "../../content/acgme/quickLog";
 import { isGasCases, newCase, type GasCase } from "../../content/caseWorkspace";
 import { changeLogAnswer } from "../../content/logQuestions";
+import { casesOver } from "../../services/caseChange";
 import { editCaseFields } from "../../services/workspaceLog";
 import { PATHS } from "../mock-acgme/pages";
 
@@ -369,13 +370,7 @@ test("U3.3 (ADR-001): a filed case edited in Gas is changed since filing; no new
     );
     const log = new Store<AcgmeCase[]>(kv, "log", [c], isAcgmeCases);
     const site2 = defaultLists.sites.find((x) => x !== c.site)!;
-    await editCaseFields(
-      workspace,
-      log,
-      "case-u33",
-      (x) => changeLogAnswer(x, "site", [site2], now),
-      ["site"],
-    );
+    await editCaseFields(casesOver({ pages: workspace, log }), "case-u33", (x) => changeLogAnswer(x, "site", [site2], now), ["site"]);
     const rows = log.snapshot().data;
     assert.equal(rows[0].site, site2);
     const view = currentFilings(rows, receipts.snapshot().data);
