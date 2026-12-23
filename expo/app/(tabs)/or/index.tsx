@@ -11,6 +11,7 @@ import {
   Icon,
   Notice,
   PressableScale,
+  Row,
   RowGroup,
   Screen,
   Txt,
@@ -33,6 +34,7 @@ import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
 import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
+import { useSeenAt } from "../../../features/useSeenAt";
 import { CasePage } from "../../../features/case/CasePage";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import {
@@ -43,6 +45,7 @@ import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import { GLOVE_TAB_BAR_NOTICE, roomWords } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
+import { isEarlierEvent, startedTitle } from "../../../utils/crisisSteps";
 import {
   crisisStore,
   preferencesStore,
@@ -117,10 +120,31 @@ export default function OperatingRoom() {
       </RowGroup>
     </>
   ) : null;
-  const activeEvents = events.length ? (
+  // S-237: an event left for hours is not active. A plain row still leads to its page, where Resume is.
+  const seenAt = useSeenAt();
+  const active = events.filter((e) => !isEarlierEvent(e, seenAt));
+  const earlier = events.flatMap((event) => {
+    if (active.includes(event)) return [];
+    const v2 = crisisEntries.find((e) => e.id === event.protocol);
+    const entry = v2 ?? v1OnlyCrisisEntries.find((e) => e.id === event.protocol);
+    if (!entry) return [];
+    const href = v2
+      ? ({ pathname: "/(tabs)/or/crisis/[protocolId]", params: { protocolId: entry.id } } as const)
+      : v1CrisisHref(entry.id);
+    return (
+      <Row
+        key={entry.id}
+        title={entry.title}
+        detail={`Earlier event, ${startedTitle(event.startedAt)}`}
+        onPress={() => router.push(href)}
+      />
+    );
+  });
+  const earlierEvents = earlier.length ? <RowGroup>{earlier}</RowGroup> : null;
+  const activeEvents = active.length ? (
     <Panel title="Active events" tone="rose" icon="clock">
       <Txt>Resume progress below. Elapsed time is not a medication alarm.</Txt>
-      {events.map((event) => {
+      {active.map((event) => {
         const entry = crisisEntries.find((e) => e.id === event.protocol);
         if (entry) return <EntryRow key={entry.id} entry={entry} />;
         // S-318: a protocol with only its v1.0.0 screen keeps its event too.
@@ -202,6 +226,7 @@ export default function OperatingRoom() {
         </RoomRow>
         {early ? <Txt muted>{meta}</Txt> : null}
         {activeEvents}
+        {earlierEvents}
         {error && <Notice error>{error}</Notice>}
         {/* U4.2 fix (S-108): no filled primary anywhere in the case on the OR tab, the board's class confirmation, an
             inline edit's Save and every fold included (components/ui/theme.tsx FilledButtons). */}
@@ -270,6 +295,7 @@ export default function OperatingRoom() {
       )}
       {loggedList}
       {activeEvents}
+      {earlierEvents}
       {error && <Notice error>{error}</Notice>}
       {p.emergencyContact && (
         <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>

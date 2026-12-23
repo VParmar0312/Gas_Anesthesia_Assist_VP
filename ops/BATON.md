@@ -15,12 +15,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, session 6a START |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit: S-346, the kept Start a case note. 2,737 of 2,737 tests, e2e 22 of 22 |
+| Last pushed commit | this commit: S-237, the crisis event age limit. 2,750 of 2,750 tests, e2e 22 of 22 |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
-| Starting checks | 2,737 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | Round 1: S-237 (crisis page age limit), second review running. Round 2: S-345 (scripts/case-storage.js, kill-test.py), being built |
-| Next step | Finish round 1, gate, move main; then round 2 (S-345, S-346), round 3 (S-347 alone), round 4 (S-348 alone), round 5 (S-349). main does not move and no build is made between S-347 and the end of S-349 |
-| Uncommitted intentions | Worktrees wt/s6-237 and wt/s6-345, patches in scratch/ultracode/s6/patch |
+| Starting checks | 2,750 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Row in hand | Round 1 is done (S-344, S-238, S-237) and S-346 of round 2. Round 2: S-345 (scripts/case-storage.js, kill-test.py), second review running |
+| Next step | Gate, move main; land S-345, gate, move main; then round 3 (S-347 alone), round 4 (S-348 alone), round 5 (S-349). main does not move and no build is made between S-347 and the end of S-349 |
+| Uncommitted intentions | Worktree wt/s6-345, patch in scratch/ultracode/s6/patch |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

@@ -358,6 +358,8 @@ export interface CrisisSession {
   protocol: string;
   startedAt: number;
   checked: string[];
+  /** S-237: when Resume was last tapped on an earlier event; only Resume writes it. */
+  resumedAt?: number;
 }
 export const crisisStore = new Store<CrisisSession[]>(
   AsyncStorage,
@@ -370,6 +372,7 @@ export const crisisStore = new Store<CrisisSession[]>(
         s &&
         typeof s.protocol === "string" &&
         Number.isFinite(s.startedAt) &&
+        (s.resumedAt === undefined || Number.isFinite(s.resumedAt)) &&
         Array.isArray(s.checked) &&
         s.checked.every((x: unknown) => typeof x === "string"),
     ),

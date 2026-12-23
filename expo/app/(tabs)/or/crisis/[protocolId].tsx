@@ -21,7 +21,9 @@ import {
   useTheme,
 } from "../../../../components/ui";
 import { textRoles, typeScale } from "../../../../constants/theme";
+import { EarlierEvent } from "../../../../features/EarlierEvent";
 import { Refused, Revealed } from "../../../../features/Refused";
+import { useSeenAt } from "../../../../features/useSeenAt";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
 import { isV1OnlyCrisis, v1CrisisHref } from "../../../../content/crisisList";
@@ -29,6 +31,7 @@ import {
   crisisStore,
   preferencesStore,
   useStore,
+  type CrisisSession,
 } from "../../../../services/data";
 import { dantroleneBolus, numberInput } from "../../../../utils/calculations";
 import {
@@ -36,7 +39,11 @@ import {
   crisisSummary,
   dropStrayTick,
   elapsedLabel,
+  isEarlierEvent,
+  overEarlier,
+  resumeEvent,
   startedTitle,
+  ticksOf,
   tickStep,
   type StrayTick,
 } from "../../../../utils/crisisSteps";
@@ -169,8 +176,24 @@ export default function Protocol() {
   // real event (a start time and a tick time) is never cleared by an untick. S-229: a ref, read and written inside the
   // store's update, so a second tap before the first save finishes sees it.
   const strayTick = useRef<StrayTick>(null);
+  // S-237: the earlier event a tick has just replaced, so taking that tick back brings it back (page memory only).
+  const replaced = useRef<CrisisSession | undefined>(undefined);
   const t = useTheme();
-  const session = data.find((s) => s.protocol === id);
+  // S-237: an event left for hours is not shown as this patient's: no ticks and no timer until Resume, and the weight,
+  // the dose and an open question go with it.
+  const saved = data.find((s) => s.protocol === id);
+  const seenAt = useSeenAt(saved, () => {
+    setWeight("");
+    setForm("");
+    setConfirmed(false);
+    setDose(null);
+    setStarting(false);
+    setEnding(false);
+    setReset(false);
+  });
+  const earlier = saved && isEarlierEvent(saved, seenAt) ? saved : undefined;
+  const session = earlier ? undefined : saved;
+  const tickTimes = ticksOf(session, tickedAt);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000),
       sub = AppState.addEventListener("change", () => setNow(Date.now()));
@@ -202,7 +225,7 @@ export default function Protocol() {
       return setFailure("Storage still loading. Actions remain available above.");
     const tick = { at: null as number | null, dropped: false };
     void crisisStore
-      .update((v) => {
+      .update(overEarlier(id, earlier, replaced, (v) => {
         const at = Date.now();
         tick.at = v.some((s) => s.protocol === id && s.checked.includes(step))
           ? null
@@ -213,7 +236,7 @@ export default function Protocol() {
         // A dropped event keeps it, so an untick whose save failed can be tried again; the next tick writes over it.
         else if (!tick.dropped) strayTick.current = null;
         return next;
-      })
+      }))
       .then(() => {
         // S-229: the event is gone, so a question about it must not wait for the next one.
         if (tick.dropped) {
@@ -236,7 +259,7 @@ export default function Protocol() {
       crisisSummary(
         { title: entry.title, actions: guide.actions },
         session,
-        tickedAt,
+        tickTimes,
       ),
     ).then(
       () => setCopied(true),
@@ -245,7 +268,7 @@ export default function Protocol() {
   };
   const stepDone = (step: string) => {
     if (!session?.checked.includes(step)) return undefined;
-    const at = tickedAt.get(step);
+    const at = tickTimes.get(step);
     return at === undefined ? "Ticked" : `Ticked ${clockTitle(at)}`;
   };
   const dantroleneHelper = (
@@ -538,6 +561,17 @@ export default function Protocol() {
             />
           </View>
         </ScreenFooter>
+      )}
+      {earlier && (
+        <EarlierEvent
+          footer
+          event={earlier}
+          onResume={() => {
+            strayTick.current = null;
+            setStarting(false);
+            return crisisStore.update((v) => resumeEvent(v, earlier, Date.now()));
+          }}
+        />
       )}
       {/* U4.5 fix (native feel): Sources as a grouped disclosure row (one surface, a trailing chevron), not a +/− fold. */}
       <CitationPanel ids={entry.sources} row />

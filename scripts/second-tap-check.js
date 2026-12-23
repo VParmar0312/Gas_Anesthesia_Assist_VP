@@ -245,6 +245,11 @@ const rows = {
 
 // ---- the sweep ----
 const tickTwo = async (u) => { for (let i = 0; i < 2; i++) { await u.page.getByRole("checkbox").filter({ visible: true }).nth(i).click(); await u.wait(80); } await u.wait(500); };
+/** S-237: the saved event is 7 h old when the page is opened again. */
+const leftForHours = (route) => async (u) => {
+  await u.page.evaluate((k) => { const v = JSON.parse(localStorage.getItem(k)); for (const s of v.data) s.startedAt -= 7 * 36e5; localStorage.setItem(k, JSON.stringify(v)); }, CRISIS);
+  await u.go(route);
+};
 const press = (name, role) => async (u) => { await u.el(name, role).click(); await u.wait(700); };
 /** The case still asks for the first `n` of these. */
 const asking = (n) => async (u) => {
@@ -288,6 +293,8 @@ const pages = {
   "v1 high-spinal, event": ["/appstore/crisis/high-spinal", tickTwo],
   "v1 high-spinal, ending": ["/appstore/crisis/high-spinal", tickTwo, press("End this event")],
   "v1 high-spinal, resetting": ["/appstore/crisis/high-spinal", tickTwo, press(/^Reset \/ start/)],
+  "Crisis anaphylaxis, earlier event": ["/or/crisis/anaphylaxis", tickTwo, leftForHours("/or/crisis/anaphylaxis")],
+  "v1 high-spinal, event of 7 h": ["/appstore/crisis/high-spinal", tickTwo, leftForHours("/appstore/crisis/high-spinal")],
   "v1 high-spinal, earlier event": ["/appstore/crisis/high-spinal", tickTwo, (u) => u.go("/appstore/crisis/high-spinal")],
 };
 /** What is stored and what is on screen, without clocks. */

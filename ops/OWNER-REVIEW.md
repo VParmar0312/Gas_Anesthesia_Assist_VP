@@ -47,7 +47,8 @@ Each is built with the default named; silence keeps it.
 
 **GAS2-S6-1: after how long a crisis event is an earlier one (S-237).** Where: OR, Crisis, every protocol page. An event
 left for this long opens with no ticks and no timer, with one row to resume it. Choices: (a) 6 hours, (b) 12, (c) 24.
-Default: (a). It is a product value, not a clinical one.
+Default: (a). It is a product value, not a clinical one. Know this too: ticking a step instead of tapping Resume starts a
+new event, and the earlier one can be brought back only by taking that tick back within 10 seconds.
 
 **GAS2-S6-2: what a restored case may do (S-238).** Where: Preferences, Restore a Gas backup; Log. A case from a backup
 without a sent receipt is held under "Check your ACGME list first", also one the backup called ready, because it may have

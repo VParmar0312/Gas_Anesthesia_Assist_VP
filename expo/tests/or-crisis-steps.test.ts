@@ -16,6 +16,7 @@ import {
   crisisSummary,
   dropStrayTick,
   elapsedLabel,
+  overEarlier,
   startedTitle,
   tickStep,
   type StrayTick,
@@ -528,8 +529,8 @@ test("S-214: the protocol page drops a stray tick, and every other action ends t
   assert.ok(flatPage.includes("if (!v.some((s) => s.protocol === id)) strayTick.current = { step, at };"));
   assert.ok(flatPage.includes("else if (!tick.dropped) strayTick.current = null; return next; })"), "written inside the update");
   assert.match(page, /const strayTick = useRef<StrayTick>\(null\);/, "page memory, never stored");
-  // Calculate, Confirm end, Confirm start and Confirm new event each set it back to null.
-  assert.equal(page.match(/(?<!else if \(!tick\.dropped\) )strayTick\.current = null;/g)?.length, 4);
+  // Calculate, Confirm end, Confirm start, Confirm new event and Resume (S-237) each set it back to null.
+  assert.equal(page.match(/(?<!else if \(!tick\.dropped\) )strayTick\.current = null;/g)?.length, 5);
   const helper = page.slice(page.indexOf("const dantroleneHelper = ("), page.indexOf("  return (\n    <Screen title={entry.title}"));
   assert.match(helper, /strayTick\.current = null;/, "Calculate");
   for (const title of ["Confirm end event", "Confirm start event", "Confirm new event"]) {
@@ -566,6 +567,10 @@ async function pageToggle() {
     tickStep,
     dropStrayTick,
     strayTick: { current: null },
+    // S-237: no earlier event in these runs (crisis-earlier-event.test.ts has those).
+    overEarlier,
+    earlier: undefined,
+    replaced: { current: undefined },
     setStrayTick: () => {},
     setTickedAt: () => {},
     setFailure: (m: string) => assert.fail(m),

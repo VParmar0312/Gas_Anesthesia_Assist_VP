@@ -7,6 +7,7 @@
  * crisisSummary: the ticked step titles, verbatim, with the clock time each was ticked. The times are kept in the page's
  * memory only; the saved crisis session (gas:crisis:v1) gains no field, and building or copying the summary writes
  * nothing. A step ticked before the app reloaded shows without a time.
+ * isEarlierEvent (S-237): an event left for CRISIS_EVENT_LIMIT_MS is an earlier one: its ticks wait for Resume.
  */
 import type { CrisisSession } from "../services/data";
 import { stampTitle } from "./dayTitle";
@@ -63,6 +64,63 @@ export function dropStrayTick(
   if (!session || session.checked.length > 0) return sessions;
   return sessions.filter((s) => s.protocol !== protocol);
 }
+
+/**
+ * S-237: how long after its start (or its last Resume) an event still shows its ticks and timer when a page is looked at.
+ * Past it the ticks may be an earlier patient's, so the page offers Resume instead. A product value, not a clinical one.
+ */
+export const CRISIS_EVENT_LIMIT_MS = 6 * 60 * 60_000;
+
+const eventSince = (s: CrisisSession) => s.resumedAt ?? s.startedAt;
+
+/** S-237: whether an event is an earlier one at `at`. After the phone's clock was set back it is not. */
+export const isEarlierEvent = (s: CrisisSession, at: number) => at - eventSince(s) >= CRISIS_EVENT_LIMIT_MS;
+
+/**
+ * S-237: whether what a page still holds (a weight, a dose) was for an earlier event, when it is looked at again at `at`
+ * after `seenAt`: its event has turned earlier, or `was`, the one it showed, has been replaced, ended or resumed since.
+ */
+export const isPastEvent = (
+  was: CrisisSession | undefined,
+  now: CrisisSession | undefined,
+  seenAt: number,
+  at: number,
+): boolean =>
+  (was && eventSince(was)) !== (now && eventSince(now)) || (!!now && isEarlierEvent(now, at) && !isEarlierEvent(now, seenAt));
+
+/** S-237: the tick times that belong to `session`: one from before its start was an earlier event's. */
+export const ticksOf = (
+  session: CrisisSession | undefined,
+  tickedAt: ReadonlyMap<string, number>,
+): ReadonlyMap<string, number> => new Map([...tickedAt].filter(([, at]) => !!session && at >= session.startedAt));
+
+/** The stored event is still the one the page showed: not one started or resumed since. */
+const isShown = (s: CrisisSession, shown: CrisisSession | undefined) =>
+  !!shown && s.protocol === shown.protocol && eventSince(s) === eventSince(shown);
+
+/** S-237: Resume. The event shows its ticks for another CRISIS_EVENT_LIMIT_MS; its start time stays. */
+export const resumeEvent = (sessions: CrisisSession[], shown: CrisisSession, now: number): CrisisSession[] =>
+  sessions.map((s) => (isShown(s, shown) ? { ...s, resumedAt: now } : s));
+
+/**
+ * S-237: a page's tick while it shows `earlier` as an earlier event. The first tick starts a new event in its place; when
+ * that tick is taken back as a stray one, the earlier event returns. `replaced` is the page's memory of it. Read from the
+ * stored event, so a second tap before the first is drawn, or one straight after Resume, replaces nothing.
+ */
+export const overEarlier =
+  (
+    protocol: string,
+    earlier: CrisisSession | undefined,
+    replaced: { current: CrisisSession | undefined },
+    change: (sessions: CrisisSession[]) => CrisisSession[],
+  ) =>
+  (stored: CrisisSession[]): CrisisSession[] => {
+    const saved = stored.find((s) => s.protocol === protocol);
+    const old = saved && isShown(saved, earlier) ? saved : undefined;
+    if (old || !saved) replaced.current = old;
+    const next = change(old ? stored.filter((s) => s !== old) : stored);
+    return !replaced.current || next.some((s) => s.protocol === protocol) ? next : [...next, replaced.current];
+  };
 
 /**
  * U4.5 fix (copy, rule 8): when the event started, as the event card and the summary write it: "Mon 21 Dec, 8:15 AM"

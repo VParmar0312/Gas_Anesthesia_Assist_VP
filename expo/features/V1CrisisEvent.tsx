@@ -10,36 +10,69 @@ import { View } from "react-native";
 import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { isV1OnlyCrisis } from "../content/crisisList";
 import { crisisStore, useStore, type CrisisSession } from "../services/data";
-import { dropStrayTick, startedTitle, tickStep, type StrayTick } from "../utils/crisisSteps";
+import { Store } from "../services/store";
+import {
+  dropStrayTick,
+  isEarlierEvent,
+  overEarlier,
+  resumeEvent,
+  startedTitle,
+  tickStep,
+  type StrayTick,
+} from "../utils/crisisSteps";
+import { useSeenAt } from "./useSeenAt";
+
+/** A page's own events, forgotten with the page. */
+const pageStore = () => {
+  const kept = new Map<string, string>();
+  return new Store<CrisisSession[]>(
+    { getItem: async (k) => kept.get(k) ?? null, setItem: async (k, v) => void kept.set(k, v) },
+    "page",
+    [],
+    (v): v is CrisisSession[] => Array.isArray(v),
+  );
+};
 
 /**
  * The ticked steps and their toggle. The seven v1.0.0 cards whose 2.0 page keeps the event (different steps, another
- * id) keep their ticks on the screen only, as before.
+ * id) keep their ticks on the screen only, as before. S-237: on both, an event left for hours is `earlier`: no ticks and
+ * no start until Resume. `row` is the one named above the steps: the earlier event, also while the new one that took its
+ * place is saved, so the first tick moves no step. `forget`: what else the page holds is an earlier patient's.
  */
-export function useV1CrisisTicks(protocol: string | undefined) {
-  const saved = !!protocol && isV1OnlyCrisis(protocol);
-  const { data } = useStore(crisisStore);
-  const [local, setLocal] = useState<string[]>([]);
+export function useV1CrisisTicks(protocol: string, forget: () => void) {
+  const saved = isV1OnlyCrisis(protocol);
+  const [own] = useState(pageStore);
+  const store = saved ? crisisStore : own;
+  const { data } = useStore(store);
   const [failure, setFailure] = useState<{ step: string; reason: string } | null>(null);
   const stray = useRef<StrayTick>(null);
-  const session = saved ? data.find((s) => s.protocol === protocol) : undefined;
+  const replaced = useRef<CrisisSession | undefined>(undefined);
+  const event = data.find((s) => s.protocol === protocol);
+  const seenAt = useSeenAt(event, forget);
+  const earlier = event && isEarlierEvent(event, seenAt) ? event : undefined;
+  const session = earlier ? undefined : event;
+  const [shown, setShown] = useState<CrisisSession>();
+  const row = earlier ?? (session && session.startedAt !== shown?.startedAt ? shown : undefined);
+  if (row !== shown) setShown(row);
   const toggle = useCallback(
     (step: string) => {
-      if (!saved)
-        return setLocal((v) => (v.includes(step) ? v.filter((x) => x !== step) : [...v, step]));
-      crisisStore
-        .update((v) => {
+      store
+        .update(overEarlier(protocol, earlier, replaced, (v) => {
           const at = Date.now();
           const next = dropStrayTick(tickStep(v, protocol, step, at), protocol, step, stray.current, at);
           if (!v.some((s) => s.protocol === protocol)) stray.current = { step, at };
           else if (next.some((s) => s.protocol === protocol)) stray.current = null;
           return next;
-        })
+        }))
         .then(() => setFailure(null), (e: Error) => setFailure({ step, reason: e.message }));
     },
-    [saved, protocol],
+    [store, protocol, earlier],
   );
-  return { ticked: saved ? (session?.checked ?? []) : local, startedAt: session?.startedAt, failure, toggle };
+  const resume = earlier && (() => {
+    stray.current = null;
+    return store.update((v) => resumeEvent(v, earlier, Date.now()));
+  });
+  return { ticked: session?.checked ?? [], startedAt: saved ? session?.startedAt : undefined, failure, toggle, row, resume };
 }
 
 /**

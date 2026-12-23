@@ -112,10 +112,10 @@ async function open({ size = SE, ax = false, scheme = "light", prefs = {} }, fn)
 }
 const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
 
-/** Opens the operating room fire page on a synthetic event left open a week ago, its first three steps ticked. */
+/** Opens the operating room fire page on a synthetic event left open two hours ago, its first three steps ticked. */
 async function oldFire(u) {
   await u.go("/today");
-  await u.page.evaluate(() => localStorage.setItem("gas:crisis:v1", JSON.stringify({ version: 1, data: [{ protocol: "or-fire", startedAt: Date.now() - 7 * 864e5, checked: [] }] })));
+  await u.page.evaluate(() => localStorage.setItem("gas:crisis:v1", JSON.stringify({ version: 1, data: [{ protocol: "or-fire", startedAt: Date.now() - 2 * 36e5, checked: [] }] })));
   await u.go("/appstore/crisis/or-fire");
   for (let i = 0; i < 3; i++) { await u.page.getByRole("checkbox").filter({ visible: true }).nth(i).evaluate((e) => e.click()); await u.wait(200); }
   await u.go("/appstore/crisis/or-fire");
@@ -302,7 +302,7 @@ const checks = {
       ok &&= now === "1,2,3" && kept === now && first === "under" && then === "above" && active === 1 && after === "" && saved === 0;
       said.push(`after End ${after || "none"}`);
     });
-    // An event left open a week ago: said, with one tap to start a new one, on the first screen; no step is shown as done
+    // An event left open two hours ago (one of 6 h or more is s6-crisis-age-check.js's, S-237): said, with one tap to start a new one, on the first screen; no step is shown as done
     // after it. A double tap on it, and Undo, move no step and tick none.
     for (const ax of [false, true]) await open({ ax }, async (u) => {
       await oldFire(u);
@@ -317,10 +317,10 @@ const checks = {
       await fresh.click(); await u.wait(600); await steps(u).nth(4).evaluate((e) => e.click()); await u.wait(300);
       const [event] = await u.store("gas:crisis:v1"), now = await ticked(u);
       const good = old === "1,2,3" && (ax || at.every((v) => v <= SE.height)) && cleared === "" && saved === 0 && still && undone === old && now === "5" && Date.now() - event.startedAt < 60e3;
-      ok &&= good; said.push(`${ax ? "AX5" : "default"}, a week-old event: said by y=${at[0]}, new event by y=${at[1]}; after a double tap ${cleared || "none"} ticked, steps ${still ? "still" : "moved"}; Undo ${undone}; then ${now} in a new event`);
+      ok &&= good; said.push(`${ax ? "AX5" : "default"}, a two-hour-old event: said by y=${at[0]}, new event by y=${at[1]}; after a double tap ${cleared || "none"} ticked, steps ${still ? "still" : "moved"}; Undo ${undone}; then ${now} in a new event`);
     });
     // Once the new event has a tick, no single tap above the steps clears it, on the first round or after an Undo, and the
-    // box names the event it closed, never the one whose ticks are shown. The start of a week-old event has another day.
+    // box names the event it closed, never the one whose ticks are shown. The start of a two-hour-old event has another time.
     for (const ax of [false, true]) await open({ ax }, async (u) => {
       await oldFire(u);
       const size = ax ? "AX5" : "default", fresh = u.el("Start a new event"), undo = u.el("Undo new event");

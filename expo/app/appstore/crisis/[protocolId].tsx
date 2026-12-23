@@ -13,6 +13,7 @@ import { CitationPanel, Notice, useDoseRoom } from '@/components/ui';
 import { gridStacked } from '@/components/ui/clinical';
 import { openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
+import { EarlierEvent } from '@/features/EarlierEvent';
 import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent } from '@/features/V1CrisisEvent';
 import { startedTitle } from '@/utils/crisisSteps';
 import { textRoles } from '@/constants/theme';
@@ -20,6 +21,8 @@ import { textRoles } from '@/constants/theme';
 /** S-448: the step's number and its box grow together, up to this many times. */
 const STEP_NUMBER_MAX_SCALE = 1.8;
 const STEP_NUMBER_BOX = 30;
+/** The dantrolene calculator's weight when the page opens. */
+const DANTROLENE_START_KG = 70;
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
@@ -33,13 +36,13 @@ export default function ProtocolDetailScreen() {
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
+  const [dantroleneWeight, setDantroleneWeight] = useState<number>(DANTROLENE_START_KG);
   // S-318: a protocol with no 2.0 page keeps its ticks when the resident leaves it.
-  const { ticked, startedAt, failure, toggle } = useV1CrisisTicks(protocolId);
+  const { ticked, startedAt, failure, toggle, row, resume } = useV1CrisisTicks(protocolId, () => setDantroleneWeight(DANTROLENE_START_KG));
   // An event already saved when the page opened is named above the steps, since it may be an earlier patient's; one
   // started here shows its start under them, so the first tick moves no step under the finger.
   const [openedAt] = useState(Date.now);
   const resumed = startedAt !== undefined && startedAt < openedAt;
-  const [dantroleneWeight, setDantroleneWeight] = useState<number>(70);
 
   const toggleStep = useCallback((stepId: string) => {
     if (Platform.OS !== 'web') {
@@ -114,7 +117,9 @@ export default function ProtocolDetailScreen() {
           </View>
         )}
 
-        <EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} />
+        {row && <EarlierEvent event={row} onResume={resume} />}
+        {/* S-237: gone while an earlier event waits for Resume, so it never names a third one it closed before. */}
+        {!resume && <EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} />}
 
         <Text style={styles.stepsHeader}>
           Steps ({ticked.length}/{protocol.steps.length})
