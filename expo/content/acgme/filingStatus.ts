@@ -34,7 +34,7 @@ export type FilingState =
       status: "filed" | "changed";
       acgmeCaseNumber: string;
       filedAt: string;
-      /** S-354: when the resident tapped Submit. Read, not written yet. */
+      /** S-354: when the resident tapped Submit. Not known for a case Gas did not send, or sent before S-354. */
       submittedAt?: string;
       mapVersion: number;
       /** The form values as filed; a different fingerprint later means the Gas case changed since filing. */
@@ -90,6 +90,10 @@ export const isHeldWaiting = (s: FilingState | undefined): boolean => s?.status 
 /** S-351: on ACGME by the resident's word. It can still be edited and finished in Gas (D-119), so it is not `isSent`. */
 export const isByWord = (s: Has): boolean => s?.status === "byWord";
 
+/** S-354: when the case went to ACGME, as far as Gas knows: the tap on Submit, or when the resident said it is there. */
+export const sentAt = (s: FilingState): string | undefined =>
+  "submittedAt" in s ? s.submittedAt : "saidAt" in s ? s.saidAt : undefined;
+
 /** No state yet, ready or missing a field: the only cases that may be offered for filing, once complete. */
 export const mayBeOffered = (s: Has): boolean =>
   !s?.status || s.status === "ready" || s.status === "draft";
@@ -129,6 +133,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
           status: "filed",
           acgmeCaseNumber: e.found,
           filedAt: e.at,
+          submittedAt: s.submittedAt,
           mapVersion: s.mapVersion,
           fingerprint: s.fingerprint,
         };

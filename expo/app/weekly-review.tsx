@@ -21,12 +21,13 @@ import {
   acgmeCaseStore,
   caseStore,
   preferencesStore,
+  startingTotalsStore,
   targetStore,
   useStore,
   workspaceStore,
 } from "../services/data";
 import { deriveRequirements } from "../content/cases";
-import { useProgressLog } from "../features/log/useProgressLog";
+import { useProgressLog, useStart } from "../features/log/useProgressLog";
 import { logView } from "../content/onboarding";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, paceStart, Residency } from "../content/acgme/pace";
@@ -173,6 +174,8 @@ export default function WeeklyReviewScreen() {
   const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
   // S-343: the minimums count each case with only the answers it was given.
   const counting = useProgressLog();
+  const start = useStart();
+  const { loaded: totalsLoaded } = useStore(startingTotalsStore);
   const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
   const { data: prefs, loaded: prefsLoaded } = useStore(preferencesStore);
   const {
@@ -193,7 +196,7 @@ export default function WeeklyReviewScreen() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
-  const requirements = applyTargets(deriveRequirements(legacy, counting, residency ? paceStart(residency) : undefined), targets);
+  const requirements = applyTargets(deriveRequirements(legacy, counting, residency ? paceStart(residency) : undefined, start), targets);
   const r = weeklyReview(
     log,
     workspace,
@@ -204,7 +207,7 @@ export default function WeeklyReviewScreen() {
   const changed = changedSinceFiling(log, filing);
   // U3.8 (S-084): a count or an empty message waits for the stores it reads, so it never shows a false zero.
   const finishLoaded = logLoaded && workspaceLoaded && filingLoaded;
-  const paceLoaded = prefsLoaded && legacyLoaded && targetsLoaded && logLoaded;
+  const paceLoaded = prefsLoaded && legacyLoaded && targetsLoaded && totalsLoaded && logLoaded;
   // U3.8: the n the filing screen's "Submit all (n)" offers when this button opens the first ready case (D-72: the
   // button only opens it; the resident starts Submit all there).
   const fileCount = r.firstReady ? submitAllCount(r.firstReady, r.readyIds) : 0;
@@ -401,6 +404,10 @@ export default function WeeklyReviewScreen() {
               <Txt muted>
                 Set when your residency started (Log → Pace and forecast) to see
                 which minimums are behind.
+              </Txt>
+            ) : !r.behind.length && r.unsure ? (
+              <Txt muted>
+                {`No minimum is known to be behind. ${r.unsure} cannot be judged from ACGME's number alone: see Progress on the Log tab.`}
               </Txt>
             ) : !r.behind.length ? (
               paceLoaded && <Txt muted>Every minimum is on pace or met.</Txt>

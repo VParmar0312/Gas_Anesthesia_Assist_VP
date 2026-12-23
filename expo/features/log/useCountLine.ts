@@ -7,6 +7,7 @@ import { useCallback } from "react";
 import {
   caseStore,
   filingStore,
+  startingTotalsStore,
   targetStore,
   usePreference,
   useStore,
@@ -28,7 +29,8 @@ export function useCountLine() {
       // S-343: read at the call, since a save's page is newer than this render.
       const counting = (log: readonly AcgmeCase[]) =>
         progressLog(log, workspaceStore.snapshot(), filingStore.snapshot());
-      return countLine(legacy, counting(before), counting(after), targets);
+      const start = { totals: startingTotalsStore.snapshot().data, filings: filingStore.snapshot().data };
+      return countLine(legacy, counting(before), counting(after), targets, start);
     },
     [acgme, legacy, targets],
   );

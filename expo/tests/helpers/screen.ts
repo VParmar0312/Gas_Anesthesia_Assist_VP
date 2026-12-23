@@ -47,6 +47,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   };
   const react = {
     Fragment: "Fragment",
+    Children: { toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
     useState: (v: unknown) => {
       const i = keep(() => (typeof v === "function" ? v() : v));
       return [slots[i], (x: unknown) => void (slots[i] = typeof x === "function" ? x(slots[i]) : x)];
@@ -81,7 +82,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     "services/data": {
       ...data,
       useStore: (s: { snapshot(): unknown }) => s.snapshot(),
-      useStoreSelect: (s: { snapshot(): { data: unknown } }, f: (x: unknown) => unknown) => f(s.snapshot().data),
+      useStoreSelect: (s: { snapshot(): unknown }, f: (x: unknown) => unknown) => f(s.snapshot()),
       usePreference: (k: keyof ReturnType<typeof data.preferencesStore.snapshot>["data"]) => data.preferencesStore.snapshot().data[k],
       useCaseProblems: () => data.caseRecords.problems(),
       useCrisisNotSaved: () => data.gasStorage.notSaved(),

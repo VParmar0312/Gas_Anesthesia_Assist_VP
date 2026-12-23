@@ -18,8 +18,8 @@ test("B-20a: every Store in services/data.ts is listed once in allStores", () =>
   const views = [...src.matchAll(/export const (\w+) = caseRecords\.view\(/g)].map((m) => m[1]);
   const list = src.slice(src.indexOf("export const allStores"));
   const listed = [...list.matchAll(/store: (\w+) \}/g)].map((m) => m[1]).sort();
-  // ADR-007: the case pages, log, Trash and filing status are views over the case records. 24 stores: the last is acgmeSpellingStore (S-358).
-  assert.equal(made.length, 24);
+  // ADR-007: the case pages, log, Trash and filing status are views over the case records. 25 stores: the last is startingTotalsStore (S-354).
+  assert.equal(made.length, 25);
   assert.equal(views.length, 4);
   assert.deepEqual(listed, [...made, ...views].sort());
   const names = [...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);

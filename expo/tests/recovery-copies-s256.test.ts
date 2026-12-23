@@ -156,14 +156,14 @@ test("S-256: resets in later launches never push out the last preparation sessio
 });
 
 test("S-256: every starting value in services/data.ts is the same at each launch, apart from its store's launch fields", async () => {
-  type Inside = { initial: object; launchFields: string[] };
+  type Inside = { initial: object | null; launchFields: string[] };
   const starts: { name: string; data: string }[][] = [];
   for (const now of [1e12, 2e12])
     await launch(now, async ({ allStores }) => {
       starts.push(
         allStores.map(({ name, store }) => {
           const { initial, launchFields } = store as unknown as Inside;
-          const rest = Object.entries(initial).filter(([field]) => !launchFields.includes(field));
+          const rest = Object.entries(initial ?? {}).filter(([field]) => !launchFields.includes(field));
           return { name, data: JSON.stringify(rest) };
         }),
       );

@@ -46,6 +46,8 @@ export interface WeeklyReview {
   behind: { title: string; behindBy: number; perMonth: number | null }[];
   /** S-305: minimums behind pace beyond those in `behind`. */
   behindMore: number;
+  /** S-354: minimums whose pace cannot be told from ACGME's number (content/acgme/pace.ts). */
+  unsure: number;
   upcoming: { id: string; date: string; title: string }[];
 }
 
@@ -154,6 +156,7 @@ export function weeklyReview(
       perMonth: p.perMonth,
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
+    unsure: (pace ?? []).filter((p) => p.status === "unsure").length,
     upcoming: workspace
       .filter(
         (c) =>

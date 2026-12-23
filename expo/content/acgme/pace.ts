@@ -13,7 +13,12 @@ export type RequirementRow = {
   title: string;
   minimum: number;
   completed: number;
-  /** S-497: how many of `completed` came before the pace starts (paceStart): they count, but say nothing about the rate. */
+  /** S-354: ACGME's own number in `completed`, typed by the resident, and its day. The rest are cases in Gas. */
+  fromAcgme?: { count: number; asOf: string };
+  /**
+   * S-497: how many of `completed` came before the pace starts (paceStart): they count, but say nothing about the rate.
+   * Of the cases in Gas only: ACGME's number has no dates.
+   */
   early?: number;
   /** S-240: intracerebral only: how many of `completed` were open. */
   open?: number;
@@ -23,7 +28,10 @@ export type RequirementRow = {
 export type PaceRow = RequirementRow & {
   pr: string;
   expected: number;
-  status: "met" | "on pace" | "behind";
+  /** S-354: "unsure" when the number is not behind, and ACGME's own number leaves open whether it is met or on pace. */
+  status: "met" | "on pace" | "behind" | "unsure";
+  /** S-354: ACGME's number may hold first-year cases of a four-year program, so there is no rate and no forecast. */
+  undated?: true;
   behindBy: number;
   forecast: number | null;
   shortfall: number;
@@ -64,6 +72,16 @@ export function paceStart(r: Residency): string {
 export const majorityShort = (r: Pick<RequirementRow, "minimum" | "completed" | "open">): boolean =>
   r.open !== undefined && r.completed >= r.minimum && r.open * 2 <= r.completed;
 
+/** S-240: with a number from ACGME, how many of these were open is not known. */
+export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
+  r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
+
+/**
+ * S-354: ACGME's number has no dates. In a three-year program all of it falls in the CA years, so the pace is worked out as
+ * before. In a four-year program it is all first-year cases when its day is no later than the start of CA-1; after that
+ * nobody can say how many are, so such a row has no rate: no forecast and never "on pace". `expected` is then the least it
+ * can be, so "behind" still holds.
+ */
 export function paceRows(
   rows: RequirementRow[],
   r: Residency,
@@ -77,23 +95,29 @@ export function paceRows(
   );
   const out = rows.map((row) => {
     const pr = rules.minimums.find((m) => m.id === row.ruleId)?.pr ?? "";
-    const early = row.early ?? 0;
+    const from = row.fromAcgme;
+    const allEarly = r.years === 4 && !!from && from.asOf <= start;
+    const undated = r.years === 4 && !!from && !allEarly;
+    const early = undated ? 0 : (row.early ?? 0) + (allEarly ? from.count : 0);
     // S-497: from the first-year cases to the minimum, so "on pace" and the forecast agree.
     const expected = Math.round(early + Math.max(0, row.minimum - early) * f);
     // Too early for a rate (under 5% of the three years): no forecast rather than a wild one.
-    const forecast = f >= 0.05 ? early + Math.round((row.completed - early) / f) : null;
-    const met = row.completed >= row.minimum && !majorityShort(row);
+    const forecast = f >= 0.05 && !undated ? early + Math.round((row.completed - early) / f) : null;
+    const met = row.completed >= row.minimum && !majorityShort(row) && !openNotKnown(row);
     const status: PaceRow["status"] = met
       ? "met"
-      : row.completed >= expected
-        ? "on pace"
-        : "behind";
+      : row.completed < expected
+        ? "behind"
+        : undated || openNotKnown(row)
+          ? "unsure"
+          : "on pace";
     const remaining = Math.max(0, row.minimum - row.completed);
     return {
       ...row,
       pr,
       expected,
       status,
+      ...(undated ? { undated } : {}),
       behindBy: status === "behind" ? expected - row.completed : 0,
       forecast,
       shortfall:
@@ -106,7 +130,7 @@ export function paceRows(
     };
   });
   const rank = (p: PaceRow) =>
-    p.status === "met" ? 2 : p.status === "on pace" ? 1 : 0;
+    p.status === "met" ? 2 : p.status === "behind" ? 0 : 1;
   return out.sort(
     (a, b) =>
       rank(a) - rank(b) ||

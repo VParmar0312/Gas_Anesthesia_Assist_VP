@@ -29,6 +29,7 @@ import {
   academicYear,
   elapsed,
   majorityShort,
+  openNotKnown,
   paceRows,
   PaceRow,
   paceStart,
@@ -41,7 +42,8 @@ import QuickLog, {
   QuickLogProvider,
   QuickLogShortcuts,
 } from "../../../features/log/QuickLog";
-import { useProgressLog } from "../../../features/log/useProgressLog";
+import { StartingTotalsEntry } from "../../../features/log/StartingTotalsSheet";
+import { useProgressLog, useStart } from "../../../features/log/useProgressLog";
 import { OlderHistory } from "../../../features/log/OlderHistory";
 import { WrapUp } from "../../../features/log/WrapUp";
 import { OlderLog } from "../../../features/log/OlderLog";
@@ -56,11 +58,13 @@ import TargetControl from "../../../features/TargetControl";
 import { ResidencyForm } from "../../../features/TrainingSetup";
 import { logView } from "../../../content/onboarding";
 import { applyTargets } from "../../../content/acgme/targets";
+import { joinsLine, startLine } from "../../../content/acgme/startingTotals";
 import { independence } from "../../../content/acgme/independence";
 import {
   countedCases,
   deriveRequirements,
   intracerebralSplit,
+  joiningCases,
   notCountedLine,
   notCountedYet,
 } from "../../../content/cases";
@@ -69,6 +73,8 @@ export default function Cases() {
   const { data, loaded, error } = useStore(caseStore);
   // S-343: with only the answers each case was given, so one that still owes a required answer is not counted yet.
   const acgmeCases = useProgressLog();
+  // S-354: ACGME's own totals, if the resident typed them.
+  const start = useStart();
   const { loaded: logLoaded, error: logError } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
@@ -83,8 +89,8 @@ export default function Cases() {
   const { residencyStart, residencyYears } = prefs;
   const requirements = useMemo(() => {
     const from = residencyStart ? paceStart({ start: residencyStart, years: residencyYears === "4" ? 4 : 3 }) : undefined;
-    return applyTargets(deriveRequirements(data, acgmeCases, from), targets);
-  }, [data, acgmeCases, targets, residencyStart, residencyYears]);
+    return applyTargets(deriveRequirements(data, acgmeCases, from, start), targets);
+  }, [data, acgmeCases, start, targets, residencyStart, residencyYears]);
   // S-240: the header and the intracerebral line read the same cases as the bars.
   const which = useMemo(() => countedCases(data, acgmeCases), [data, acgmeCases]);
   const brain = intracerebralSplit(which);
@@ -116,6 +122,8 @@ export default function Cases() {
   const rows: (PaceRow | (typeof requirements)[number])[] = residency
     ? paceRows(requirements, residency, today)
     : requirements;
+  const { totals } = start;
+  const joining = joiningCases(acgmeCases, start).length;
   return (
     <Screen title={view.title} subtitle={view.subtitle}>
       <StoreHealth />
@@ -204,15 +212,17 @@ export default function Cases() {
                 title={
                   // S-172 critic (copy): one case reads "1 recorded case".
                   recorded === 1
-                    ? "1 recorded case"
-                    : `${recorded ?? "—"} recorded cases`
+                    ? `1 recorded case${totals ? " in Gas" : ""}`
+                    : `${recorded ?? "—"} recorded cases${totals ? " in Gas" : ""}`
                 }
                 subtitle="Personal experience · not an official program log"
                 tone="slate"
                 icon="progress"
               >
                 <Txt muted>
-                  {"Counts are Gas's own until ACGME reads them back."}
+                  {totals
+                    ? "A minimum you gave an ACGME total starts from it. The others count your cases in Gas."
+                    : "Counts are Gas's own until ACGME reads them back."}
                 </Txt>
               </Panel>
               {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged.
@@ -240,6 +250,8 @@ export default function Cases() {
               {notCountedLine(notCountedYet(acgmeCases)) !== "" && (
                 <Notice caution>{notCountedLine(notCountedYet(acgmeCases))}</Notice>
               )}
+              <StartingTotalsEntry />
+              {totals && joining > 0 && <Txt muted>{joinsLine(joining, totals.asOf, today)}</Txt>}
               {!residency && (
                 <Card>
                   <Txt bold>Pace and forecast</Txt>
@@ -262,6 +274,7 @@ export default function Cases() {
                     value={r.completed}
                     total={r.minimum}
                   />
+                  {r.fromAcgme && <Txt size={13}>{startLine(r.fromAcgme, r.completed, today)}</Txt>}
                   <Txt muted size={13}>
                     {paceLine(r, thisYear[r.id] ?? 0)}
                   </Txt>
@@ -279,7 +292,7 @@ export default function Cases() {
                 </Card>
               ))}
               <Txt muted>
-                {`Open intracerebral procedures: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
+                {`Open intracerebral procedures${totals?.counts.intracerebral === undefined ? "" : " in Gas"}: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
                 Confirm the majority-open requirement and any unclassified
                 imported cases with your program.
               </Txt>
@@ -296,7 +309,7 @@ export default function Cases() {
 
 /** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
 function paceLine(
-  r: Pick<PaceRow, "ruleId" | "minimum" | "completed" | "open" | "unclassified"> & Partial<PaceRow>,
+  r: Pick<PaceRow, "ruleId" | "minimum" | "completed" | "open" | "unclassified" | "fromAcgme"> & Partial<PaceRow>,
   yearCount: number,
 ): string {
   const pr = r.pr || rules.minimums.find((m) => m.id === r.ruleId)?.pr || "";
@@ -311,12 +324,16 @@ function paceLine(
     parts.push(`On pace (expected ${r.expected} by today)`);
   else if (r.status === "behind")
     parts.push(`Behind by ${r.behindBy} (expected ${r.expected} by today)`);
+  else if (r.status === "unsure")
+    parts.push(`Expected ${r.undated ? "at least " : ""}${r.expected} by today`);
+  if (openNotKnown(r)) parts.push("check on ACGME that more than half were open");
+  if (r.undated && r.status !== "met") parts.push("no forecast: ACGME's number has no dates");
   if (r.status && r.status !== "met" && !short) {
     if (r.forecast !== null && r.forecast !== undefined)
       parts.push(`forecast ${r.forecast} at this rate`);
     if (r.perMonth) parts.push(`${r.perMonth} a month to reach the minimum`);
   }
-  parts.push(`this year ${yearCount}`);
+  parts.push(`${r.fromAcgme ? "in Gas " : ""}this year ${yearCount}`);
   parts.push(`ACGME PR ${pr}`);
   return parts.join(" · ");
 }

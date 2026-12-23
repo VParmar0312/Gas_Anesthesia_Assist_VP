@@ -24,6 +24,7 @@ import {
   filingStore,
   homeResidency,
   preferencesStore,
+  startingTotalsStore,
   targetStore,
   usePreference,
   useStore,
@@ -38,7 +39,7 @@ import { StoreHealth } from "../../../features/StoreHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { yearByDate } from "../../../content/acgme/graduation";
 import { useGivenLog } from "../../../features/log/useGivenLog";
-import { useProgressLog } from "../../../features/log/useProgressLog";
+import { useProgressLog, useStart } from "../../../features/log/useProgressLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
@@ -71,6 +72,7 @@ import {
 import {
   moreLabel,
   paceSummary,
+  paceWords,
   todayFavorites,
   todayView,
   type TodayCase,
@@ -287,11 +289,13 @@ function TodayMore() {
   const { loaded, filingLoaded, acgme, view, card } = useTodayCases();
   const counting = useProgressLog();
   const older = useStore(caseStore);
+  const start = useStart();
+  const { loaded: totalsLoaded } = useStore(startingTotalsStore);
   const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
   // residency start that is saved but not read yet.
   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
-  const paceLoaded = prefsLoaded && older.loaded && targetsLoaded && loaded;
+  const paceLoaded = prefsLoaded && older.loaded && targetsLoaded && totalsLoaded && loaded;
   const prefs = {
     residencyStart: usePreference("residencyStart"),
     residencyYears: usePreference("residencyYears"),
@@ -308,7 +312,7 @@ function TodayMore() {
     acgme && residency
       ? paceSummary(
           paceRows(
-            applyTargets(deriveRequirements(older.data, counting, paceStart(residency)), targets),
+            applyTargets(deriveRequirements(older.data, counting, paceStart(residency), start), targets),
             residency,
             today,
           ),
@@ -340,7 +344,7 @@ function TodayMore() {
               Pace
             </Txt>
             {/* U3.8 fix: the ring and its percent wait for the case log too, so a slow read never shows 0%. */}
-            {pace && paceLoaded ? (
+            {pace?.total && paceLoaded ? (
               <ChartRow>
                 <PaceRing percent={pace.percent} />
                 <ChartValue large>{`${pace.percent}%`}</ChartValue>
@@ -348,7 +352,7 @@ function TodayMore() {
             ) : null}
             {paceLoaded ? (
               <Txt muted size={13}>
-                {pace ? "of minimums on pace" : "Set your residency start"}
+                {pace ? paceWords(pace) : "Set your residency start"}
               </Txt>
             ) : (
               <SizedSkeleton

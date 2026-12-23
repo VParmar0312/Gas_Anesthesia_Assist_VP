@@ -31,6 +31,7 @@ import {
   preferencesStore,
   rotationStore,
   siriInboxStore,
+  startingTotalsStore,
   targetStore,
   templateStore,
   trashStore,
@@ -57,6 +58,7 @@ const OTHERS = [
   templateStore,
   rotationStore,
   targetStore,
+  startingTotalsStore,
   boardStore,
   siriInboxStore,
   preferencesStore,
@@ -126,6 +128,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
         templates: data(templateStore),
         rotations: data(rotationStore),
         targets: data(targetStore),
+        startingTotals: data(startingTotalsStore) ?? undefined,
         board: waitingOnBoard(data(boardStore)),
         siri: data(siriInboxStore).map(({ caseId: _given, ...item }) => item),
         settings: { ...data(preferencesStore) },
@@ -248,6 +251,11 @@ export async function restoreRest({ parts, rest, exportedAt }: BackupFile, newPh
   await add("Case targets", targetStore, (v) => ({
     merged: { ...rest.targets, ...v },
     added: Object.keys(rest.targets).filter((k) => !(k in v)).length,
+  }));
+  // S-354: one as-of day goes with all the numbers, so the phone's own are kept whole.
+  await add("ACGME totals", startingTotalsStore, (v) => ({
+    merged: v ?? rest.startingTotals ?? null,
+    added: v ? 0 : Object.keys(rest.startingTotals?.counts ?? {}).length,
   }));
   const settings = rest.settings as Partial<Preferences>;
   const made = exportedAt && newPhone && Number.isFinite(Date.parse(exportedAt)) ? new Date(exportedAt).toISOString() : undefined;

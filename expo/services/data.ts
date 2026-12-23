@@ -6,6 +6,7 @@ import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
 import { isEntryNotes, type EntryNote } from "../content/entryNotes";
 import { isTargets, Targets } from "../content/acgme/targets";
+import { isStartingTotals, type StartingTotals } from "../content/acgme/startingTotals";
 import type { Residency } from "../content/acgme/pace";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
 import { isRotations, Rotation } from "../content/rotations";
@@ -101,6 +102,13 @@ export const targetStore = new Store<Targets>(
   "gas:targets:v1",
   {},
   isTargets,
+);
+/** S-354: the totals ACGME showed on a day, typed by the resident; null when none are. Counts and dates only. */
+export const startingTotalsStore = new Store<StartingTotals | null>(
+  gasStorage,
+  "gas:starting-totals:v1",
+  null,
+  (v): v is StartingTotals | null => v === null || isStartingTotals(v),
 );
 /** B-29k (D-39): cases spoken to Siri, de-identified and parsed; the raw text is never stored. */
 export const siriInboxStore = new Store<InboxItem[]>(
@@ -487,6 +495,7 @@ export const allStores: { name: string; store: StoreView<unknown> }[] = [
   { name: "case templates", store: templateStore },
   { name: "rotations", store: rotationStore },
   { name: "case targets", store: targetStore },
+  { name: "ACGME totals", store: startingTotalsStore },
   { name: "Siri inbox", store: siriInboxStore },
   { name: "My checklists", store: myChecklistStore },
   { name: "attending preferences", store: attendingPrefsStore },

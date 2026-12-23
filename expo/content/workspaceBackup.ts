@@ -8,6 +8,7 @@
 import { AcgmeCase } from "./acgme/caseModel";
 import { type FilingState, isBroughtAgain, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
 import { isAcgmeCases, isTemplates, type Template } from "./acgme/quickLog";
+import { isStartingTotals, type StartingTotals } from "./acgme/startingTotals";
 import { isTargets, type Targets } from "./acgme/targets";
 import { isPlanned, type PlannedCase } from "./acgme/board";
 import { type InboxItem, isInbox } from "./acgme/siriInbox";
@@ -110,6 +111,8 @@ export type BackupRest = {
   templates: Template[];
   rotations: Rotation[];
   targets: Targets;
+  /** S-354: left out when none were typed. A Gas from before it ignores them. */
+  startingTotals?: StartingTotals;
   /** Cases that wait on the board or from Siri, and are nowhere else yet. */
   board: PlannedCase[];
   siri: InboxItem[];
@@ -154,18 +157,19 @@ export function readBackupFile(text: string): BackupFile {
   if (v.version !== 1) throw Error("This backup was made by a newer Gas. Update Gas, then restore it.");
   const [log, plans] = [v.log, v.plans].map((p) => backupIn((p ?? {}) as Record<string, unknown>));
   if (log.kind !== "acgme" || plans.kind !== "workspace") throw Error("The cases in this backup are damaged.");
-  const { olderCases = [], templates = [], rotations = [], targets = {}, board = [], siri = [], settings = {}, gone = {} } = v;
+  const { olderCases = [], templates = [], rotations = [], targets = {}, startingTotals, board = [], siri = [], settings = {}, gone = {} } = v;
   if (!isCases(olderCases)) throw Error("The older case log in this backup is damaged.");
   if (!isTemplates(templates)) throw Error("The case templates in this backup are damaged.");
   if (!isRotations(rotations)) throw Error("The rotations in this backup are damaged.");
   if (!isTargets(targets)) throw Error("The case targets in this backup are damaged.");
+  if (startingTotals !== undefined && !isStartingTotals(startingTotals)) throw Error("The ACGME totals in this backup are damaged.");
   if (!isPlanned(board)) throw Error("The cases on the board in this backup are damaged.");
   if (!isInbox(siri)) throw Error("The cases from Siri in this backup are damaged.");
   if (!isFilingStates(gone)) throw Error("The ACGME filing status in this backup is damaged.");
   if (!settings || typeof settings !== "object") throw Error("The settings in this backup are damaged.");
   return {
     parts: [log, plans],
-    rest: { olderCases, templates, rotations, targets, board, siri, gone, settings: pickSettings(settings as Record<string, unknown>) },
+    rest: { olderCases, templates, rotations, targets, startingTotals, board, siri, gone, settings: pickSettings(settings as Record<string, unknown>) },
     exportedAt: typeof v.exportedAt === "string" ? v.exportedAt : undefined,
   };
 }

@@ -3,6 +3,7 @@ import type { RequirementRow } from "./acgme/pace";
 import { rules } from "./acgme/rules";
 import { AcgmeCase, asGiven, caseProblems, FINISH, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
 import { type FilingState, isSent } from "./acgme/filingStatus";
+import { addsToTotals, joinsWhenFiled, type Start } from "./acgme/startingTotals";
 import { type GasCase, givenCases } from "./caseWorkspace";
 import { isSample } from "./sample";
 /** S-258: what the v1.0.0 app saved that this record has no field for, in v1.0.0's own words. */
@@ -165,7 +166,8 @@ export function caseCredits(c: CaseRecord): Set<string> {
  */
 export const countsTowardProgress = (c: AcgmeCase): boolean =>
   // U3.7 (S-083): the welcome sample never counts, however complete it is.
-  !isSample(c) && (Boolean(c.legacyId) || caseProblems(asGiven(c)).length === 0);
+  !isSample(c) && (Boolean(c.legacyId) || isFinished(c));
+const isFinished = (c: AcgmeCase): boolean => caseProblems(asGiven(c)).length === 0;
 
 type Read<T> = { data: T; loaded: boolean; error: string | null };
 /**
@@ -209,8 +211,34 @@ export function countedCases(cases: readonly CaseRecord[], acgmeCases: readonly 
   };
 }
 
+type Counted = ReturnType<typeof countedCases>;
+/** The day of an older record: v1.0.0's own while it is in the record's month, else the first of that month, as migrate.ts dates its copy. */
+const olderDay = (c: CaseRecord) => (c.v1?.date?.startsWith(c.month) ? c.v1.date : `${c.month}-01`);
+/**
+ * S-354: the counted cases that ACGME's number, typed by the resident, cannot include. A minimum with such a number is that
+ * number plus these; every other minimum counts them all.
+ */
+const besideTotals = ({ older, counted }: Counted, totals: NonNullable<Start["totals"]>, filings: Start["filings"]): Counted => ({
+  older: older.filter((c) => addsToTotals(totals, olderDay(c))),
+  counted: counted.filter((c) => addsToTotals(totals, c.date, filings[c.caseId])),
+});
+
+/**
+ * S-354: the finished cases that a minimum with a starting total will add once Gas files them. A copy from the older log
+ * counts before it is finished (countsTowardProgress), but it may be on ACGME already, so it is not named until it is.
+ */
+export const joiningCases = (acgmeCases: readonly AcgmeCase[], { totals, filings }: Start): AcgmeCase[] =>
+  totals
+    ? countedCases([], acgmeCases).counted.filter(
+        (c) =>
+          isFinished(c) &&
+          joinsWhenFiled(totals, c.date, filings[c.caseId]) &&
+          minimumsCountedBy(c).some((id) => id in totals.counts),
+      )
+    : [];
+
 /** S-240: the counted intracerebral cases, how many were open, and how many older ones do not say. */
-export function intracerebralSplit({ older, counted }: ReturnType<typeof countedCases>) {
+export function intracerebralSplit({ older, counted }: Counted) {
   const old = older.filter((c) => caseCredits(c).has("brain"));
   const own = counted.filter((c) => minimumsCountedBy(c).includes(ruleIdFor.brain));
   const category = (c: AcgmeCase) => (c.kind === "procedure" ? (c.category ?? "") : "");
@@ -283,44 +311,59 @@ function toFinishLine(n: ReturnType<typeof owedBy>): string {
   return `${one ? "1 saved case doesn't" : `${n.count} saved cases don't`} count yet: ${one ? "it needs" : "they need"} ${owed}. Finish ${one ? "it" : "them"} under To finish.`;
 }
 
+/** How many of these cases count toward one minimum. */
+function tally({ older, counted }: Counted) {
+  // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
+  const toward = counted.map(minimumsCountedBy);
+  return (id: RequirementId, ruleId: string): number =>
+    older.reduce(
+      (sum, c) =>
+        sum +
+        (caseCredits(c).has(id)
+          ? ["epidural", "spinal", "block"].includes(id)
+            ? (c.procedureCounts?.[id as "epidural" | "spinal" | "block"] ?? 1)
+            : 1
+          : 0),
+      0,
+    ) + toward.filter((ids) => ids.includes(ruleId)).length;
+}
+
 export function deriveRequirements(
   cases: CaseRecord[],
   acgmeCases: AcgmeCase[] = [],
   /** S-497: with the day the pace starts (paceStart), each row also says how many cases came before it. */
   paceFrom?: string,
+  /** S-354: each minimum with a starting total counts from it. Left out: Gas's own cases only (the printed summary). */
+  { totals, filings }: Start = { totals: null, filings: {} },
 ): RequirementRow[] {
   const which = countedCases(cases, acgmeCases);
-  const early: Map<string, number> | undefined = paceFrom
-    ? new Map(
-        deriveRequirements(
-          which.older.filter((c) => c.month < paceFrom.slice(0, 7)),
-          which.counted.filter((c) => c.date < paceFrom),
-        ).map((r) => [r.id, r.completed]),
-      )
-    : undefined;
-  // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
-  const counted = which.counted.map(minimumsCountedBy);
+  const count = (w: Counted) => ({
+    all: tally(w),
+    early: paceFrom
+      ? tally({
+          older: w.older.filter((c) => c.month < paceFrom.slice(0, 7)),
+          counted: w.counted.filter((c) => c.date < paceFrom),
+        })
+      : undefined,
+  });
+  const every = count(which);
+  const beside = totals ? count(besideTotals(which, totals, filings)) : every;
   const { open, unclassified } = intracerebralSplit(which);
-  return requirements.map(([id, title, minimum, ruleId]) => ({
-    id,
-    ruleId,
-    title,
-    minimum,
-    completed:
-      which.older.reduce(
-        (sum, c) =>
-          sum +
-          (caseCredits(c).has(id)
-            ? ["epidural", "spinal", "block"].includes(id)
-              ? (c.procedureCounts?.[id as "epidural" | "spinal" | "block"] ??
-                1)
-              : 1
-            : 0),
-        0,
-      ) + counted.filter((ids) => ids.includes(ruleId)).length,
-    ...(early ? { early: early.get(id) } : {}),
-    ...(id === "brain" ? { open, unclassified } : {}),
-  }));
+  return requirements.map(([id, title, minimum, ruleId]) => {
+    const start = totals?.counts[ruleId];
+    const { all, early } = start === undefined ? every : beside;
+    return {
+      id,
+      ruleId,
+      title,
+      minimum,
+      completed: (start ?? 0) + all(id, ruleId),
+      ...(early ? { early: early(id, ruleId) } : {}),
+      ...(totals && start !== undefined ? { fromAcgme: { count: start, asOf: totals.asOf } } : {}),
+      // S-240: ACGME's number does not say how many were open.
+      ...(id === "brain" && start === undefined ? { open, unclassified } : {}),
+    };
+  });
 }
 /** S-258: the v1.0.0 fields of one raw case, always within isV1Fields. */
 function v1Fields(c: any): V1Fields {

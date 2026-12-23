@@ -22,6 +22,11 @@ export function dateTitle(day: string): string {
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : day;
 }
 
+/** S-355: dateTitle with the year only when it is not the year of `today` (both YYYY-MM-DD): "21 Dec", "21 Dec 2025". */
+export function dateTitleIn(day: string, today: string): string {
+  return day.slice(0, 4) === today.slice(0, 4) ? dateTitle(day).replace(/ \d{4}$/, "") : dateTitle(day);
+}
+
 /** U4.5 fix (rule 8): every YYYY-MM-DD day inside a line of text written as dateTitle writes it; nothing else changes. */
 export function datesInWords(text: string): string {
   return text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) => dateTitle(day));

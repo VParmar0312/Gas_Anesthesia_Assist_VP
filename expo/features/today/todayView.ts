@@ -149,18 +149,30 @@ export function todayView({
   };
 }
 
-/** The pace ring: how many ACGME minimums are met or on pace (content/acgme/pace.ts), as a whole percent. */
+/**
+ * The pace ring: how many ACGME minimums are met or on pace (content/acgme/pace.ts), as a whole percent. S-354: of those
+ * that can be judged; `unsure` counts the others.
+ */
 export function paceSummary(rows: readonly Pick<PaceRow, "status">[]): {
   onPace: number;
   total: number;
   percent: number;
+  unsure?: number;
 } {
-  const onPace = rows.filter((r) => r.status !== "behind").length;
+  const judged = rows.filter((r) => r.status !== "unsure");
+  const onPace = judged.filter((r) => r.status !== "behind").length;
   return {
     onPace,
-    total: rows.length,
-    percent: rows.length ? Math.round((onPace / rows.length) * 100) : 0,
+    total: judged.length,
+    percent: judged.length ? Math.round((onPace / judged.length) * 100) : 0,
+    ...(judged.length < rows.length ? { unsure: rows.length - judged.length } : {}),
   };
+}
+
+/** The words under the ring. They name how many minimums it covers when that is not all of them. */
+export function paceWords({ total, unsure }: { total: number; unsure?: number }): string {
+  if (!unsure) return "of minimums on pace";
+  return total ? `of ${total} minimums on pace` : "No pace from ACGME's numbers";
 }
 
 /** The "N more" row under the hero: what the folded rows are, in words. */

@@ -10,8 +10,8 @@ import { Toast } from "../../components/ui/Toast";
 import { caseStore, filingStore, targetStore, useStore } from "../../services/data";
 import { countsTowardProgress } from "../../content/cases";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { countMoves, moveLine } from "./logView";
-import { useProgressLog } from "./useProgressLog";
+import { countMoves, joinsLater, movesLine } from "./logView";
+import { useProgressLog, useStart } from "./useProgressLog";
 import { summary } from "./caseLine";
 import { receiptAction, receiptLabel, receiptUndo } from "./receiptModel";
 
@@ -37,6 +37,7 @@ export function Receipt({
   const targets = useStore(targetStore).data;
   const filing = useStore(filingStore);
   const counting = useProgressLog();
+  const start = useStart();
   const savedLabel = receiptLabel(savedAll);
   const action = receiptAction(savedAll, canFile, acgme);
   // Undo runs through the owner's write (quickLogState.ts, exclusive): a second tap while any write runs is refused.
@@ -45,9 +46,10 @@ export function Receipt({
   const undo = receiptUndo(savedAll, cases, filing);
   // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
   // B-18a (stranger review, run 144): a student's card names no ACGME minimum, as the prop's comment says.
-  const moves = acgme ? countMoves(older.data, counting, savedAll, targets) : [];
+  const moves = acgme ? countMoves(older.data, counting, savedAll, targets, start) : [];
   // D-88: a case still owing a site or an attending does not count yet; say so rather than show nothing.
   const waiting = savedAll.filter((c) => !countsTowardProgress(c));
+  const later = joinsLater(savedAll, start);
   return (
     <View style={{ gap: 8 }}>
       <Toast
@@ -56,13 +58,15 @@ export function Receipt({
         action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}
       />
       {moves.length > 0 ? (
-        <Txt>{`In your Gas log: ${moves.map(moveLine).join(" · ")}`}</Txt>
+        <Txt>{movesLine(moves, start)}</Txt>
       ) : acgme && waiting.length > 0 ? (
         <Txt muted>
           {waiting.length === 1
             ? "Counts toward Progress once it is finished."
             : `${waiting.length} count toward Progress once they are finished.`}
         </Txt>
+      ) : acgme && later ? (
+        <Txt muted>{`${later}.`}</Txt>
       ) : null}
     </View>
   );

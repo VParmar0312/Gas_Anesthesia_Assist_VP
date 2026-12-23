@@ -134,13 +134,13 @@ test("U3.8: every count or empty line that could read as a false zero waits for 
   // What each waits for, named.
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
   assert.match(review, /const finishLoaded = logLoaded && workspaceLoaded && filingLoaded;/);
-  assert.match(review, /const paceLoaded = prefsLoaded && legacyLoaded && targetsLoaded && logLoaded;/);
+  assert.match(review, /const paceLoaded = prefsLoaded && legacyLoaded && targetsLoaded && totalsLoaded && logLoaded;/);
   const today = read("app/(tabs)/today/index.tsx").replace(/\s+/g, " ");
   assert.match(today, /const \{ data: filing, loaded: filingLoaded \} = useStore\(filingStore\);/);
   assert.match(today, /\{loaded && filingLoaded \? \(/);
-  assert.match(today, /const paceLoaded = prefsLoaded && older\.loaded && targetsLoaded && loaded;/);
+  assert.match(today, /const paceLoaded = prefsLoaded && older\.loaded && targetsLoaded && totalsLoaded && loaded;/);
   // The pace ring and its percent wait too: with the case log still loading, pace reads 0% (fix, seen on a capture).
-  assert.match(today, /\{pace && paceLoaded \? \( <ChartRow> <PaceRing percent=\{pace\.percent\} \/>/);
+  assert.match(today, /\{pace\?\.total && paceLoaded \? \( <ChartRow> <PaceRing percent=\{pace\.percent\} \/>/);
 });
 
 test("U3.8: the weekly review's File button counts the cases the filing screen's Submit all (n) takes, and only opens it", () => {

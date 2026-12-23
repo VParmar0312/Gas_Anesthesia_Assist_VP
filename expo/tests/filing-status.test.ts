@@ -28,6 +28,7 @@ const filed: FilingState = {
   status: "filed",
   acgmeCaseNumber: "M-0001",
   filedAt: at,
+  submittedAt: at,
   mapVersion: 1,
   fingerprint: "aaaa",
 };
@@ -82,6 +83,7 @@ test("submit from anything but ready is ignored, and a found read keeps the numb
     status: "filed",
     acgmeCaseNumber: "M-0042",
     filedAt: "2027-03-05T00:00:00.000Z",
+    submittedAt: at,
     mapVersion: 1,
     fingerprint: "aaaa",
   });

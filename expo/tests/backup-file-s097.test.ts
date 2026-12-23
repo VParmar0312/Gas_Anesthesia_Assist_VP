@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import type { PlannedCase } from "../content/acgme/board";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { acgmeCasesJson, credentialingHtml } from "../content/acgme/exportCases";
+import { startingTotals } from "../content/acgme/startingTotals";
 import { starterTemplates } from "../content/acgme/quickLog";
 import { readyToFile } from "../content/acgme/batch";
 import { isBroughtAgain, isHeld } from "../content/acgme/filingStatus";
@@ -294,6 +295,8 @@ test("S-097: a file with a damaged part, or from a newer Gas, writes nothing; wh
     [{ templates: [{}] }, /case templates in this backup are damaged/],
     [{ rotations: [{}] }, /rotations in this backup are damaged/],
     [{ targets: { nothing: 1 } }, /case targets in this backup are damaged/],
+    [{ startingTotals: [1] }, /ACGME totals in this backup are damaged/],
+    [{ startingTotals: { asOf: "2026-12-21", cutoff: NOW.toISOString(), counts: { spinal: 1.5 } } }, /ACGME totals in this backup are damaged/],
     [{ board: [{ draft: {} }] }, /cases on the board in this backup are damaged/],
     [{ siri: [{ id: "s1" }] }, /cases from Siri in this backup are damaged/],
     [{ settings: null }, /settings in this backup are damaged/],
@@ -303,8 +306,33 @@ test("S-097: a file with a damaged part, or from a newer Gas, writes nothing; wh
     assert.equal(JSON.stringify(Object.entries(b.disk.manifest)), empty, `${reason}`);
     assert.equal(b.data.acgmeCaseStore.snapshot().data.length, 0);
   }
-  await b.choose(JSON.stringify({ ...file, startingTotals: [1], settings: { ...file.settings, theme: "dark", lastExportAt: "x" } }));
+  await b.choose(JSON.stringify({ ...file, laterThing: [1], settings: { ...file.settings, theme: "dark", lastExportAt: "x" } }));
   assert.deepEqual([b.data.acgmeCaseStore.snapshot().data.length, b.prefs().theme, b.prefs().lastExportAt], [4, "system", undefined]);
+});
+
+test("S-354: the totals ACGME shows go in the file: an empty phone takes them, a phone keeps its own, an older file changes none", async (t) => {
+  at(t, NOW);
+  const totals = (asOf: string, counts: Record<string, number>) => startingTotals(asOf, counts, NOW, null);
+  const a = await open(t);
+  const older = await a.backUp();
+  assert.equal("startingTotals" in JSON.parse(older), false, "none typed: the file is as before");
+  await a.data.startingTotalsStore.update(() => totals("2026-12-21", { spinal: 31, epidural: 0 }));
+  const file = await a.backUp();
+  const mine = a.data.startingTotalsStore.snapshot().data;
+
+  const empty = await open(t);
+  assert.match(await empty.choose(file), /ACGME totals: added 2\./);
+  assert.deepEqual((await open(t, empty.disk)).data.startingTotalsStore.snapshot().data, mine);
+  assert.doesNotMatch(await empty.choose(file), /ACGME totals/, "a second restore adds none");
+  assert.doesNotMatch(await empty.choose(older), /ACGME totals/);
+  assert.deepEqual(empty.data.startingTotalsStore.snapshot().data, mine);
+
+  // One day goes with all the numbers, so none are mixed in.
+  const other = await open(t);
+  const own = totals("2026-12-20", { cesarean: 9 });
+  await other.data.startingTotalsStore.update(() => own);
+  assert.doesNotMatch(await other.choose(file), /ACGME totals/);
+  assert.deepEqual(other.data.startingTotalsStore.snapshot().data, own);
 });
 
 test("S-097: the settings in the file are those a resident would type again, and they show in the open fields", async (t) => {

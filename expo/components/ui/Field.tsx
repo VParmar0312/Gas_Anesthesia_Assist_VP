@@ -25,7 +25,7 @@ export function Field({
   value: string;
   onChange: (v: string) => void;
   unit?: string;
-  keyboard?: "default" | "decimal-pad";
+  keyboard?: "default" | "decimal-pad" | "number-pad";
   multiline?: boolean;
   autoFocus?: boolean;
   /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
