@@ -266,8 +266,10 @@ test("S-181: Preferences saves only typed drafts before the lock, from SettingsF
     form,
     /useSaveBeforeLock\(\(\) => \{ const drafts = \{ homeSite, homeAttending \}; const stored = preferencesStore\.snapshot\(\)\.data; for \(const key of homeDraftsToSave\(drafts, stored, typed\.current, preferencesStore\.recoveries\)\) saveHome\(key, drafts\[key\]\); \}\);/,
   );
-  // Both fields stay inside the one <Private> block (as tests/lock-undo-counts-s173.test.ts).
-  const inside = form.slice(form.indexOf("<Private fallback={null}>"), form.indexOf("</Private>"));
+  // Both fields stay inside their own <Private> block (as tests/lock-undo-counts-s173.test.ts; S-514 added one above).
+  const home = form.indexOf('<Private fallback={null}> <Field label="Main site"');
+  assert.ok(home > 0);
+  const inside = form.slice(home, form.indexOf("</Private>", home));
   assert.equal((inside.match(/value=\{home(Site|Attending)\}/g) ?? []).length, 2);
   // The store adds one recovery as each recovery publishes, so a mark made before it no longer matches.
   const store = flat(fileText("services/store.ts"));

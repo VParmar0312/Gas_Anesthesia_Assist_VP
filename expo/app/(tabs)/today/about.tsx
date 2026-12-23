@@ -285,6 +285,7 @@ function SettingsForm() {
           }
         />
         {/* S-301: the start and length behind the pace and the year in program can be corrected after they are set. */}
+        <Private fallback={null}>
         {logView(p.role).acgme ? (
           <View style={{ gap: 8 }}>
             {residency ? (
@@ -298,10 +299,11 @@ function SettingsForm() {
               expanded={datesOpen}
               onPress={() => setDatesOpen(!datesOpen)}
             />
-            {datesOpen ? (
-              <ResidencyForm saved={residency} onSaved={() => setDatesOpen(false)} />
-            ) : null}
           </View>
+        ) : null}
+        </Private>
+        {logView(p.role).acgme && datesOpen ? (
+          <ResidencyForm saved={residency} onSaved={() => setDatesOpen(false)} />
         ) : null}
         <Choice
           label="How you use Gas"
@@ -355,6 +357,9 @@ function SettingsForm() {
           subtle
           onPress={() => router.push("/(tabs)/log")}
         />
+        {/* S-514: what is saved here shows where it is needed (the emergency contact on OR and the crisis pages, the
+            concentrations on Preflight); reading it back or saving over it here waits for the unlock. */}
+        <Private>
         <Heading>Local institution notes</Heading>
         <Txt muted>
           Personal notes only; not an approved institutional content pack.
@@ -397,6 +402,7 @@ function SettingsForm() {
             setMessage("Local notes saved.");
           }}
         />
+        </Private>
         <ShiftReminderSettings />
         {/* S-010 (packet 010): only on a build that can sign in; without a backend there is nothing to open. */}
         {account.available ? (

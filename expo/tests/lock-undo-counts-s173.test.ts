@@ -65,9 +65,11 @@ test("S-173: Preferences' main site, usual attending, their refusals and the lin
     /<Private fallback=\{null\}> <Field label="Main site"[\s\S]*?\{nameProblem\?\.key === "homeSite" \? nameRefusal : null\} <Field label="Usual attending"[\s\S]*?\{nameProblem\?\.key === "homeAttending" \? nameRefusal : null\} <Txt muted size=\{13\}> A new case starts with these until you log one with its own\. <\/Txt> <\/Private>/,
   );
   // Nothing else holding the stored names sits outside the wrapper.
-  assert.equal((you.match(/<Private fallback=\{null\}>/g) ?? []).length, 1);
+  // The second is the residency dates (S-514).
+  assert.equal((you.match(/<Private fallback=\{null\}>/g) ?? []).length, 2);
+  assert.match(you, /<Private fallback=\{null\}> \{logView\(p\.role\)\.acgme \?/);
   assert.equal((you.match(/value=\{home(Site|Attending)\}/g) ?? []).length, 2);
-  const inside = between(you, "<Private fallback={null}>", "</Private>");
+  const inside = between(you, '<Private fallback={null}> <Field label="Main site"', "</Private>");
   assert.equal((inside.match(/value=\{home(Site|Attending)\}/g) ?? []).length, 2, "both fields inside");
 });
 

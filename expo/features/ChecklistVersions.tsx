@@ -5,7 +5,8 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { AsyncButton, Button, Field, Notice, Txt } from "../components/ui";
+import { AsyncButton, Button, Field, Heading, Notice, Txt } from "../components/ui";
+import { Private } from "./AppLock";
 import { checklistFor } from "../content/caseChecklists";
 import {
   family,
@@ -142,8 +143,10 @@ export function ListVersions({ list }: { list: MyChecklist }) {
         ? `${what} ${REMOVED_BEFORE_SAVING}${describeFindings(removed)}.`
         : what,
     );
+  // S-514: guarded here, not around it, so typed tags stay in this component while Gas is locked.
   return (
-    <>
+    <Private>
+      <Heading>List</Heading>
       <Button
         subtle
         title={`Versions (${fam.length - 1})`}
@@ -232,6 +235,6 @@ export function ListVersions({ list }: { list: MyChecklist }) {
           </View>
         </>
       ) : null}
-    </>
+    </Private>
   );
 }

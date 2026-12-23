@@ -7,6 +7,7 @@
  * D-83 quality pass: rename and delete a phase; Undo for Remove, Delete phase and Untick everything (pinned at the
  * bottom); empty or over-limit typing says why instead of doing nothing; each phase and item is a memoised row, so a
  * tick re-renders one row, not every row of a 200-item list.
+ * S-514: while Gas is locked the list opens, folds and ticks; editing, versions, Duplicate and Delete wait for the unlock.
  */
 import React, { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -16,7 +17,6 @@ import {
   Button,
   Check,
   Field,
-  Heading,
   Notice,
   Screen,
   ScreenFooter,
@@ -63,6 +63,8 @@ import { Highlighted, Legend } from "../../features/CaseChecklist";
 import { catalog } from "../../content/catalog";
 import { StoreHealth } from "../../features/StoreHealth";
 import { GasUpdates, ListVersions } from "../../features/ChecklistVersions";
+import { Private, useLock } from "../../features/AppLock";
+import { lockedTitle } from "../../content/checklistVersions";
 
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
 const removedNote = (removed: Finding[]) =>
@@ -202,6 +204,7 @@ const PhaseBlock = React.memo(function PhaseBlock({
   lastPhase,
   several,
   editing,
+  locked,
   editor,
   draft,
   renaming,
@@ -220,6 +223,7 @@ const PhaseBlock = React.memo(function PhaseBlock({
   lastPhase: boolean;
   several: boolean;
   editing: boolean;
+  locked: boolean;
   /** The open item editor if it is in this phase. */
   editor: ItemEditor;
   draft: string;
@@ -349,7 +353,7 @@ const PhaseBlock = React.memo(function PhaseBlock({
           onlyItem={ph.items.length === 1}
         />
       ))}
-      {editing || ph.items.length === 0 ? (
+      {editing || (ph.items.length === 0 && !locked) ? (
         <AddField
           pi={pi}
           phase={ph.phase}
@@ -408,7 +412,9 @@ export default function MyChecklistScreen() {
   const router = useRouter();
   const { data: lists, loaded, error } = useStore(myChecklistStore);
   const { data: cases } = useStore(workspaceStore);
-  const [editing, setEditing] = useState(false);
+  const { locked } = useLock();
+  const [edit, setEditing] = useState(false);
+  const editing = edit && !locked;
   const [draft, setDraft] = useState<Record<number, string>>({});
   const [note, setNote] = useState(arrived ?? "");
   const [name, setName] = useState<string | null>(null);
@@ -472,6 +478,7 @@ export default function MyChecklistScreen() {
     },
     [id, saveTyped],
   );
+  const titleOf = (l: MyChecklist) => (locked ? lockedTitle(lists, l) : l.title);
   const list = lists.find((l) => l.id === id);
   if (!list)
     return (
@@ -481,7 +488,7 @@ export default function MyChecklistScreen() {
         ) : deleted ? (
           <>
             <Notice appear>
-              {`Deleted “${deleted.list.title}”.` +
+              {`Deleted “${titleOf(deleted.list)}”.` +
                 (() => {
                   const k = lists.filter(
                     (l) => l.versionOf === deleted.list.id,
@@ -493,7 +500,7 @@ export default function MyChecklistScreen() {
             </Notice>
             <Button
               title="Undo delete"
-              label={`Undo delete: ${deleted.list.title}`}
+              label={`Undo delete: ${titleOf(deleted.list)}`}
               onPress={() => {
                 const d = deleted;
                 setDeleted(null);
@@ -522,8 +529,8 @@ export default function MyChecklistScreen() {
     list.phases.length > 0 && list.phases.every((ph) => ph.collapsed);
   return (
     <Screen
-      title={list.title}
-      subtitle={`${n ? `${d} of ${n} done` : "No items yet"} · ${usageLine(listUsage(list.id, cases))}`}
+      title={titleOf(list)}
+      subtitle={[n ? `${d} of ${n} done` : "No items yet", locked ? "" : usageLine(listUsage(list.id, cases))].filter(Boolean).join(" · ")}
       back
     >
       {note ? <Notice caution>{note}</Notice> : null}
@@ -534,12 +541,12 @@ export default function MyChecklistScreen() {
           onPress={() => router.push(`/library/${source.id}`)}
         />
       ) : null}
-      <GasUpdates list={list} />
+      <Private fallback={null}><GasUpdates list={list} /></Private>
       {list.phases.length ? (
         <Legend titles={list.phases.map((ph) => ph.phase)} />
       ) : null}
       <View style={row}>
-        <Button
+        {locked ? null : <Button
           subtle
           title={editing ? "Done editing" : "Edit list"}
           expanded={editing}
@@ -549,7 +556,7 @@ export default function MyChecklistScreen() {
             setName(null);
             setRenaming(null);
           }}
-        />
+        />}
         {list.phases.length ? (
           <Button
             subtle
@@ -582,18 +589,20 @@ export default function MyChecklistScreen() {
       {list.phases.length === 0 ? (
         <>
           <Txt muted>
-            {editing
+            {locked
+              ? "This list is empty."
+              : editing
               ? "This list is empty. Add the first item, or add a phase below."
               : "This list is empty. Add the first item; add phases with Edit list."}
           </Txt>
-          <AddField
+          {locked ? null : <AddField
             pi={0}
             phase="Checklist"
             draft={draft[0] ?? ""}
             setDraft={setDraft}
             addTo={addTo}
             setNote={setNote}
-          />
+          />}
         </>
       ) : null}
       {list.phases.map((ph, pi) => (
@@ -605,6 +614,7 @@ export default function MyChecklistScreen() {
           lastPhase={pi === list.phases.length - 1}
           several={list.phases.length > 1}
           editing={editing}
+          locked={locked}
           editor={item && item.p === pi ? item : null}
           draft={draft[pi] ?? ""}
           renaming={renaming && renaming.p === pi ? renaming.text : null}
@@ -635,7 +645,6 @@ export default function MyChecklistScreen() {
           />
         </>
       ) : null}
-      <Heading>List</Heading>
       <ListVersions key={list.id} list={list} />
       {d > 0 ? (
         <Button
@@ -650,6 +659,7 @@ export default function MyChecklistScreen() {
           }
         />
       ) : null}
+      <Private fallback={null}>
       <AsyncButton
         subtle
         title="Duplicate this checklist"
@@ -674,6 +684,7 @@ export default function MyChecklistScreen() {
           setDeleted(gone);
         }}
       />
+      </Private>
       {undo ? (
         <ScreenFooter>
           <Notice appear>

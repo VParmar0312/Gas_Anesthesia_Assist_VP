@@ -226,6 +226,24 @@ export function family(lists: MyChecklist[], l: MyChecklist): MyChecklist[] {
 export const tagLine = (l: { attending?: string; site?: string }) =>
   [l.attending, l.site].filter((x) => x?.trim()).join(" · ");
 
+/**
+ * S-514: a list's name while Gas is locked. A version is named after its attending or site, so it says only that it is
+ * a version, and which; the resident's own name for a list stays.
+ */
+export function lockedTitle(lists: MyChecklist[], l: MyChecklist): string {
+  const version = (x: MyChecklist) => !!x.versionOf || !!tagLine(x);
+  if (!version(l)) return l.title;
+  const name = (x: MyChecklist) => {
+    const root = rootOf(lists, x);
+    return version(root) ? "Checklist" : root.title;
+  };
+  const same = lists.filter((x) => version(x) && name(x) === name(l));
+  // Counted from the oldest (new ones go first), so a version keeps its number when another is made. A deleted one is
+  // in no list any more: no number.
+  const n = same.includes(l) ? same.length - same.indexOf(l) : 0;
+  return `${name(l)} (version${same.length > 1 && n ? ` ${n}` : ""})`;
+}
+
 /** Lists to offer on a case: one per family (versions are reached through their list). */
 export const roots = (lists: MyChecklist[]) =>
   lists.filter((l) => !l.versionOf || !lists.some((x) => x.id === l.versionOf));

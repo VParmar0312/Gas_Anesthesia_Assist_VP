@@ -2,6 +2,8 @@
  * M-13, M-14: "My checklists": favourited setup checklists, the resident's own lists, and import by pasting text.
  * Pasted text is de-identified on the device before it is kept (D-07); the paste itself is not stored.
  * S-046: a new list from nothing, and each list's use on cases.
+ * S-514: while Gas is locked the lists open and tick, so a checklist is at hand in the room; whose they are, their use on
+ * cases, New checklist and Import wait for the unlock.
  */
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
@@ -26,7 +28,7 @@ import {
   parseChecklistText,
   usageLine,
 } from "../../content/myChecklists";
-import { setupChanged, tagLine } from "../../content/checklistVersions";
+import { lockedTitle, setupChanged, tagLine } from "../../content/checklistVersions";
 import { describeFindings } from "../../utils/deidentify";
 import {
   myChecklistStore,
@@ -35,6 +37,7 @@ import {
   workspaceStore,
 } from "../../services/data";
 import { RelatedRow } from "../../features/Discovery";
+import { Private, useLock } from "../../features/AppLock";
 import { StoreHealth } from "../../features/StoreHealth";
 
 /** U2.3c (D-60): an import that removed identifiers is a caution (amber, with its icon); "Imported ..." is slate. */
@@ -43,6 +46,7 @@ const count = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
 
 export default function MyChecklists() {
   const router = useRouter();
+  const { locked } = useLock();
   const { data: lists, loaded, error } = useStore(myChecklistStore);
   const { data: p } = useStore(preferencesStore);
   const [title, setTitle] = useState("");
@@ -62,6 +66,7 @@ export default function MyChecklists() {
     >
       <StoreHealth />
       {note ? <Notice caution={note.includes(REMOVED)}>{note}</Notice> : null}
+      <Private fallback={null}>
       <Button
         title="New checklist"
         subtle={creating}
@@ -118,6 +123,7 @@ export default function MyChecklists() {
           />
         </>
       ) : null}
+      </Private>
       <Heading>Your lists</Heading>
       {lists.length ? (
         lists.map((l) => {
@@ -131,10 +137,10 @@ export default function MyChecklists() {
             <React.Fragment key={l.id}>
               <Button
                 subtle
-                title={`${l.title} · ${progressText(d, n)}`}
+                title={`${locked ? lockedTitle(lists, l) : l.title} · ${progressText(d, n)}`}
                 onPress={() => router.push(`/my-checklists/${l.id}`)}
               />
-              <Txt muted size={13}>
+              {locked ? null : <Txt muted size={13}>
                 {[
                   usageLine(u),
                   l.versionOf && tagLine(l) ? `Version for ${tagLine(l)}` : "",
@@ -144,14 +150,18 @@ export default function MyChecklists() {
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-              </Txt>
+              </Txt>}
             </React.Fragment>
           );
         })
       ) : loaded && !error ? (
         <EmptyState
           title="No lists yet"
-          detail="Tap “New checklist”, open any case setup and tap “Make it mine”, or paste a list below."
+          detail={
+            locked
+              ? "Unlock Gas to add one."
+              : "Tap “New checklist”, open any case setup and tap “Make it mine”, or paste a list below."
+          }
           icon="check"
         />
       ) : null}
@@ -163,6 +173,7 @@ export default function MyChecklists() {
           Tap the star at the top of a case setup to keep it here.
         </Txt>
       )}
+      <Private>
       <Heading>Import a checklist</Heading>
       <Txt muted size={13}>
         Paste one item per line. A line ending in “:” starts a section (“Room:”,
@@ -206,6 +217,7 @@ export default function MyChecklists() {
           );
         }}
       />
+      </Private>
     </Screen>
   );
 }

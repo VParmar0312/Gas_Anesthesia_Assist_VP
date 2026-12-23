@@ -719,7 +719,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/catalogue.tsx: <Notice appear> A notice that answers a tap fades in over 160 ms (not wi",
       "app/catalogue.tsx: <Notice> A notice: something to know before going on.",
       "app/my-checklists/[id].tsx: <Notice appear> <View style={{ flexDirection: \"row\", alignItems: \"center",
-      "app/my-checklists/[id].tsx: <Notice appear> {`Deleted “${deleted.list.title}”.` + (() => { const k =",
+      "app/my-checklists/[id].tsx: <Notice appear> {`Deleted “${titleOf(deleted.list)}”.` + (() => { const ",
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
       "features/CaseImport.tsx: <Notice> {note}",
       "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",

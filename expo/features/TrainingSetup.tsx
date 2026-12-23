@@ -23,6 +23,7 @@ import {
 } from "../content/onboarding";
 import type { Residency } from "../content/acgme/pace";
 import { useLocalDay } from "../services/useServiceDay";
+import { Private } from "./AppLock";
 
 /** `saved` (S-301): the residency on file, to change; without it the form starts empty. */
 export function ResidencyForm({
@@ -35,8 +36,9 @@ export function ResidencyForm({
   const today = useLocalDay();
   const [start, setStart] = useState(saved?.start ?? "");
   const [length, setLength] = useState(saved?.years === 4 ? "4 years" : "3 years");
+  // S-514: guarded here, not around it, so typed dates stay in this component while Gas is locked.
   return (
-    <>
+    <Private fallback={null}>
       <Field
         label="Residency start (YYYY-MM-DD)"
         value={start}
@@ -71,7 +73,7 @@ export function ResidencyForm({
       ) : (
         <Button title="Save" disabled onPress={() => {}} />
       )}
-    </>
+    </Private>
   );
 }
 
