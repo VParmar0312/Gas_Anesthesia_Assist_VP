@@ -31,16 +31,97 @@ export const IN_TO_CM = 2.54;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Weight with a unit: "82 kg", "4.2kg", "180 lbs", "154 pounds". */
+/** S-477: what a number of kg can be besides the patient's weight now. */
+const OF_BABY = String.raw`EFW|f(?:o)?etal|f(?:o)?etus|baby|newborn|twin(?: [ab])?|birth ?(?:weight|wt)?`;
+const BASIS = String.raw`(?:IBW|LBW|LBM|ABW|PBW|FFM|EDW|adj(?:usted|\.)?|adjBW|ideal|lean|predicted|fat[- ]?free|dry|dosing|goal|target|pre[- ]?preg(?:nancy|nant)?|pregravid|(?<!living )donor|${OF_BABY})`;
+const EARLIER = String.raw`(?:previous(?:ly)?|prev|prior|former(?:ly)?|usual(?:ly)?|highest|peak|max(?:imum)?|admission|pre-?op|old|initial|original|starting|historical|booking|non-?pregnant|scaling|used to|was(?! weighed))`;
+const CHANGED = String.raw`(?:lost|losing|gain(?:ed)?|down|(?:weight|wt) (?:loss|gain)|traction|lifts|lifting|UF)`;
+const THING = String.raw`(?:tumou?r|mass|fibroids?|uterus|spleen|cyst|specimen|graft|pannus|lipoma)`;
+/** The only words that may stand between one of these and its number, on one line. */
+const link = (more = "") =>
+  String.raw`(?:[ \t:=~≈<>(-]|\b(?:wt|approx|est|calc)\.|\b(?:from|body|weight|wt|bw|is|was|of|at|a|total|about|approx(?:imately)?|around|over|up|to|est(?:imated)?|calc(?:ulated)?|weigh(?:s|ing|ed)?${more})\b)*(?:\d+(?:\.\d+)?[ \t]*[-–][ \t]*)?`;
+const NOW_WORDS = "now|currently|current|actual|measured|today|TBW";
+const leads = (words: string, more?: string) => new RegExp(String.raw`(?<!\w)${words}(?!\w)${link(more)}$`, "i");
+const BASIS_LEAD = leads(BASIS, "|now|currently|current|today|measured");
+const THING_LEAD = leads(THING, "|now|currently|current|today|measured");
+const PAST_LEAD = leads(`(?:${EARLIER}|${CHANGED})`);
+const NOW_LEAD = leads(`(?:${NOW_WORDS})`);
+/** "wt 82 kg"; asked only after the leads above, so never "prev wt" or "dry weight". */
+const WEIGHT_LEAD = leads("(?:weight|wt|weighs)");
+/** A label after the number ends its phrase ("60 kg IBW"), or goes on to a number that may be its own. */
+const tails = (words: string) =>
+  new RegExp(String.raw`^[ \t]*\(?[ \t]*(?:(?:body )?(?:weight|wt) )?${words}(?!\w)[ \t]*(?:(?:body )?(?:weight|wt|bw)\b)?[ \t]*(?=$|[,;.)\n|/-]|\d|[:=(]|(?:since|over|in|on|with|after|from|and)\b)`, "i");
+const NOW_TAIL = tails(`(?:${NOW_WORDS})`);
+const ACTUAL_TAIL = tails("(?:TBW|actual)");
+const BASIS_TAIL = tails(BASIS);
+/** These mean nothing else, whatever follows: "60 kg IBW GETA", "70 kg dry weight for HD". */
+const LABEL_TAIL = new RegExp(
+  String.raw`^[ \t]*\(?[ \t]*(?:(?:IBW|LBW|LBM|PBW|FFM|EDW|adjBW)|${BASIS}[ \t]+(?:body[ \t]+)?(?:weight|wt|bw)|${EARLIER}[ \t]+(?:weight|wt))(?!\w)[ \t]*`,
+  "i",
+);
+/** "130 kg lost 20 kg": the number after the verb is the change. */
+const VERB_TAIL = /^[ \t]*(?:lost|gained|gain|down|used to)\b/i;
+const PAST_TAIL = tails(`(?:${EARLIER}|lost|gain(?:ed)?|loss)`);
+const BABY_TAIL = tails(`(?:${OF_BABY})`);
+const THING_TAIL = new RegExp(String.raw`^[ \t]*(?:(?!(?:with|for|has|and)\b)[a-z]+ ){0,2}${THING}(?!\w)`, "i");
+/** The label after this number has a number of its own: with a unit it could belong to either, without one it is the label's. */
+const OWN_NUMBER = /^[ \t:=~≈(]*\d{1,3}(?:\.\d{1,2})?(?![\d.]|[ \t]*(?:cm|m|mL|%|yo|y\/o)(?!\w))(?:[ \t]*(kg|kgs|kilograms?|lbs?|pounds?)\b)?/i;
+const ADULT = /\b(?:1[89]|[2-9]\d)[ -]?(?:yo|y\/o|yrs?|years?|[mf])\b/i;
+const CHILD = /\b(?:\d|1[0-7])[ -]?(?:yo|y\/o|yrs?|years?)\b|\b\d{1,3}[ -]?(?:mo|mos|months?|wks?|weeks?|days?)[ -]?(?:old)?\b|\b(?:neonate|newborn|infant|toddler|child|boy|girl)\b/i;
+/** Within this, two numbers are one weight written twice ("82 kg (180 lb)"). */
+const SAME = 0.08;
+
+/**
+ * Weight with a unit: "82 kg", "4.2kg", "180 lbs", "154 pounds". Every one in the text is read with the words beside it:
+ * an ideal, lean, adjusted, prepregnancy, earlier or fetal weight, an amount lost and a tumor's weight are left out
+ * (S-477). A weight said to be the one now is taken first, then one written "wt", then the only one left. When two that
+ * differ are left, none is taken: an empty box is safer than the wrong weight under a dose.
+ */
 export function findWeightKg(text: string): [number, string] | undefined {
-  const m =
-    /(?<![\w/.])(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lbs?|pounds?)\b(?!\s*\/)/i.exec(
-      text,
-    );
-  if (!m) return undefined;
-  const n = Number(m[1]);
-  const kg = /^k/i.test(m[2]) ? n : n * LB_TO_KG;
-  return kg >= 0.3 && kg <= 400 ? [round1(kg), m[0]] : undefined;
+  type Kind = "now" | "weight" | "plain" | "thing" | "unsure" | "other";
+  const found: { kg: number; words: string; kind: Kind }[] = [];
+  let from = 0;
+  for (const m of text.matchAll(
+    /(?<![\w/.])(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lbs?|pounds?)\b(?!\s*\/(?!\s*(?:\d|[A-Z]BW\b|(?<=\s)[a-z]{4})))/gi,
+  )) {
+    const n = Number(m[1]);
+    const kg = /^k/i.test(m[2]) ? n : n * LB_TO_KG;
+    const end = m.index + m[0].length;
+    const before = text.slice(Math.max(from, m.index - 60), m.index);
+    const after = text.slice(end, end + 60);
+    from = end;
+    const last = found.at(-1);
+    let kind: Kind = "plain";
+    /** The label after the number, unless it goes on to a number of its own. */
+    const said = (re: RegExp) => {
+      const t = re.exec(after);
+      return !!t && !OWN_NUMBER.test(after.slice(t[0].length));
+    };
+    const tail = LABEL_TAIL.exec(after) ?? BASIS_TAIL.exec(after) ?? PAST_TAIL.exec(after);
+    const own = tail && OWN_NUMBER.exec(after.slice(tail[0].length));
+    if (last && /^\s*[(/=]\s*$/.test(before) && Math.abs(kg - last.kg) <= SAME * last.kg) kind = last.kind;
+    else if (said(ACTUAL_TAIL)) kind = "now";
+    else if (BASIS_LEAD.test(before)) kind = "other";
+    else if (NOW_LEAD.test(before) || said(NOW_TAIL)) kind = "now";
+    else if (PAST_LEAD.test(before)) kind = "other";
+    else if (WEIGHT_LEAD.test(before)) kind = "weight";
+    else if (THING_LEAD.test(before)) kind = "thing";
+    else if (tail && !own) kind = "other";
+    // "110 kg IBW 60 kg" and "60 kg IBW 110 kg" read alike; in brackets, or a baby's beside an adult's, the label is the next one's.
+    else if (own?.[1] && !/^[ \t]*\(/.test(after) && !VERB_TAIL.test(after) && !(kg > 8 && BABY_TAIL.test(after))) kind = "unsure";
+    else if (THING_TAIL.test(after)) kind = "thing";
+    found.push({ kg, words: m[0], kind });
+  }
+  for (const kinds of [["now"], ["weight"], ["plain", "unsure"], ["thing"]]) {
+    const left = found.filter((f) => kinds.includes(f.kind));
+    if (!left.length) continue;
+    const { kg, words, kind } = left[0];
+    // A child's weight is often written beside the tumor ("Wilms tumor 12 kg"); an adult's is never that small.
+    if (kind === "thing" && kg < 20 && !CHILD.test(text) && (kg < 8 || ADULT.test(text))) return undefined;
+    if (left.some((f) => f.kind === "unsure" || Math.abs(f.kg - kg) > SAME * kg)) return undefined;
+    return kg >= 0.3 && kg <= 400 ? [round1(kg), words] : undefined;
+  }
+  return undefined;
 }
 
 /** Height with a unit: "175 cm", "1.75 m", "5'10\"", "5 ft 10 in", "68 inches". */

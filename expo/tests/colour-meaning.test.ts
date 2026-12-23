@@ -647,7 +647,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/today/about.tsx: <Notice caution> Exports may contain sensitive information entered by the",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> Incomplete assessment — no score displayed.",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> No combined difficult-airway score is calculated. An ind",
-      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> <Txt>Clear saved age, weight and checkmarks for a new se",
+      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> <Txt> {fromCase ? \"Start a new session with the age and ",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> {`From the case: ${[prefill.age && `age ${prefill.age} m",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> {`Session from another day. Start a new session before p",
       "app/(tabs)/today/preflight.tsx: <Notice caution> <Txt> Clear all checkmarks and start a new session? Cust",

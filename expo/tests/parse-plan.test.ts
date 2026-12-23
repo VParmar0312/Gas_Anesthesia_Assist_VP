@@ -9,7 +9,9 @@ import {
   parsePlanText,
   procedureIndex,
 } from "../content/acgme/parsePlan";
+import { caseMeasures } from "../content/caseSizing";
 import { caseSetups } from "../content/caseSetups";
+import type { GasCase } from "../content/caseWorkspace";
 
 test("weight needs a unit, converts pounds, ignores dose ratios and implausible values", () => {
   assert.deepEqual(findWeightKg("82 kg"), [82, "82 kg"]);
@@ -20,6 +22,61 @@ test("weight needs a unit, converts pounds, ignores dose ratios and implausible 
   assert.equal(findWeightKg("weight 70"), undefined);
   assert.equal(findWeightKg("900 kg"), undefined);
   assert.equal(findWeightKg("BMI 32 kg/m2"), undefined);
+});
+
+test("S-477: the patient's weight now is found whatever other weight stands beside it", () => {
+  for (const [text, kg] of [
+    ["IBW 60 kg, weight 110 kg", 110],
+    ["weight 110 kg, IBW 60 kg", 110],
+    ["110 kg (IBW 60 kg)", 110],
+    ["60 kg IBW 110 kg TBW", 110],
+    ["62F, wt 110 kg IBW 60 kg, lap chole", 110],
+    ["Wt 110 kg\nIBW 60 kg\nBMI 40", 110],
+    ["Weight: 110 kg\nIdeal body weight: 60 kg", 110],
+    ["actual 110 kg ideal 60 kg", 110],
+    ["TBW 110 kg IBW 60 kg LBW 70 kg ABW 80 kg", 110],
+    ["wt 110 kg IBW 60", 110],
+    ["110 kg ideal 60", 110],
+    ["adjusted body weight 70 kg, actual 95 kg", 95],
+    ["G2P1 39w 95 kg EFW 3.4 kg", 95],
+    ["EFW 3.4 kg, G2P1 38 wk 82 kg", 82],
+    ["EFW today 3.4 kg, 82 kg", 82],
+    ["ESRD, wt 83 kg\ndry wt 80 kg", 83],
+    ["dry weight now 80 kg, today 83 kg", 83],
+    ["70 kg prepregnancy weight, 85 kg now", 85],
+    ["3 mo 4.1 kg\nbirth weight 0.9 kg", 4.1],
+    ["birth weight 0.9 kg now 3.2 kg", 3.2],
+    ["130 kg lost 20 kg on GLP-1", 130],
+    ["lost 10 kg (22 lb), 82 kg", 82],
+    ["lost 5-10 kg, 82 kg", 82],
+    ["40 kg weight loss, 95 kg", 95],
+    ["weight 95 kg, previously 110 kg", 95],
+    ["IBW 70 kg (154 lb), actual 82 kg", 82],
+    ["82 kg (180 lb)", 82],
+    ["ovarian tumor 25 kg, 80 kg", 80],
+    ["traction 10 lbs, 80 kg", 80],
+    ["4yo Wilms tumor 16 kg", 16],
+    ["2yo 12 kg neck mass", 12],
+    ["Wilms tumor 12 kg", 12],
+    ["82 kg down from 110 kg", 82],
+    ["preop weight 150 kg, 110 kg", 110],
+    ["denies weight loss. wt. 82 kg", 82],
+    ["82 kg/175 cm", 82],
+    ["95 kg, 62 kg adjBW 175 cm", 95],
+    ["61 kg ideal TBW 139 kg", 139],
+    ["BMI 44, OSA wt 97 kg, 67 kg lean body weight GETA", 97],
+    ["131 kg / specimen 9 kg", 131],
+  ] as const)
+    assert.equal(findWeightKg(text)?.[0], kg, text);
+  // The same words about something else leave the patient's own weight alone.
+  for (const text of ["tumor resection 82 kg", "82 kg goal MAP 65", "82 kg goal 65-75 MAP", "82 kg predicted difficult airway", "living donor nephrectomy 82 kg", "45F living donor 82 kg", "82 kg, lean", "82 kg weight loss surgery", "82 kg lost IV access", "hearing loss 82 kg", "baseline 82 kg", "weight was 82 kg today"])
+    assert.equal(findWeightKg(text)?.[0], 82, text);
+  assert.equal(caseMeasures({ checklist: [], planText: "45 yo, IBW 60 kg, weight 110 kg" } as unknown as GasCase).weightKg, 110);
+});
+
+test("S-477: only another weight, or two that differ with nothing to say which is now: no weight at all", () => {
+  for (const text of ["IBW 60 kg", "60 kg ideal body weight", "lean body weight 55 kg", "adj. BW 70 kg", "dosing weight 70 kg", "dry wt 70 kg", "EDW 80 kg", "goal: 70 kg", "70 kg pregravid", "prepreg wt 70 kg", "lost 40 kg", "weight was 110 kg", "62F tumor 3 kg", "62F ovarian mass 12 kg", "fibroid uterus 2 kg", "donor 90 kg", "110 kg IBW 60 kg", "60 kg IBW 110 kg", "120 kg -> 100 kg", "BW 0.9 kg, 3.2 kg"])
+    assert.equal(findWeightKg(text), undefined, text);
 });
 
 test("height in cm, m, feet and inches, inside 30–250 cm", () => {

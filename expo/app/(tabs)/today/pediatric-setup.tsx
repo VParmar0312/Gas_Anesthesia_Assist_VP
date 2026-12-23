@@ -157,16 +157,22 @@ function PediatricForm({
   const router = useRouter(),
     { data, error } = useStore(pediatricStore);
   const fromCase = !!(prefill.age || prefill.weight);
+  // S-473: the session's own numbers fill a page no case opened: beside a case's age they may be another child's.
+  const own = (n: number | null) => (stale || fromCase ? "" : String(n ?? ""));
+  // The day's ticks show on a case's page only when both its numbers are the saved ones.
+  const sameChild = !fromCase || (Number(prefill.age) === session.ageMonths && Number(prefill.weight) === session.weightKg);
   // Only what was typed is state, so a new day never puts another value over it.
   const [typedAge, setAge] = useState<string>(),
     [typedWeight, setWeight] = useState<string>(),
-    [ticked, setChecks] = useState(session.checked),
+    [ticks, setTicks] = useState({ of: session.startedAt, list: sameChild ? session.checked : [] }),
     [reset, setReset] = useState(false),
     [dirty, setDirty] = useState(fromCase),
     [saved, setSaved] = useState(false);
-  const age = typedAge ?? prefill.age ?? (stale ? "" : String(session.ageMonths ?? "")),
-    weight = typedWeight ?? prefill.weight ?? (stale ? "" : String(session.weightKg ?? "")),
-    checks = stale ? [] : ticked;
+  const age = typedAge ?? prefill.age ?? own(session.ageMonths),
+    weight = typedWeight ?? prefill.weight ?? own(session.weightKg),
+    checks = stale || ticks.of !== session.startedAt ? [] : ticks.list;
+  // Ticks belong to one session: one started in another copy of this page shows none of them here.
+  const setChecks = (list: string[]) => setTicks({ of: session.startedAt, list });
   const change = (set: (s: string) => void) => (value: string) => {
     set(value);
     setChecks([]);
@@ -272,11 +278,10 @@ function PediatricForm({
             checked={checks.includes(label)}
             disabled={stale}
             onPress={() => {
-              setChecks((v) =>
-                v.includes(label)
-                  ? v.filter((x) => x !== label)
-                  : [...v, label],
-              );
+              setTicks((v) => {
+                const list = v.of === session.startedAt ? v.list : [];
+                return { of: session.startedAt, list: list.includes(label) ? list.filter((x) => x !== label) : [...list, label] };
+              });
               setDirty(true);
               setSaved(false);
             }}
@@ -332,15 +337,20 @@ function PediatricForm({
       />
       {reset && (
         <Notice caution>
-          <Txt>Clear saved age, weight and checkmarks for a new session?</Txt>
+          <Txt>
+            {fromCase
+              ? "Start a new session with the age and weight above? Checkmarks are cleared."
+              : "Clear saved age, weight and checkmarks for a new session?"}
+          </Txt>
           <AsyncButton
             title="Confirm new pediatric session"
             action={async () => {
               await pediatricStore.update(() => newPediatricSession());
-              setAge("");
-              setWeight("");
+              // S-472: a case's page keeps what its boxes show, a correction too; the link never fills them again.
+              setAge(fromCase ? age : "");
+              setWeight(fromCase ? weight : "");
               setChecks([]);
-              setDirty(false);
+              setDirty(fromCase);
               setSaved(false);
               setReset(false);
             }}
@@ -366,8 +376,9 @@ export default function Pediatrics() {
   return loaded ? (
     <PediatricForm
       // A page left open past midnight starts over, unless a case opened it: that keeps its numbers and any correction.
-      // Opened again with other case values or none, it starts over too.
-      key={`${data.startedAt} ${fromCase ? "" : today} ${prefill.age} ${prefill.weight}`}
+      // Opened again with other case values or none, it starts over too. A new session, started here or in another copy of
+      // this page, starts over only a page no case opened (S-472).
+      key={fromCase ? `${prefill.age} ${prefill.weight}` : `${data.startedAt} ${today}`}
       session={data}
       stale={localDate(new Date(data.startedAt)) !== today}
       prefill={prefill}

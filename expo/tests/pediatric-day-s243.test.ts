@@ -66,6 +66,12 @@ async function open(t: TestContext, opened: string, { params = {}, saved = true,
       tapChip: () => of("Chip")[0].props.onPress(),
       type: (label: string, value: string) => of("Field").find((n) => n.props.label === label)!.props.onChange(value),
       save: () => of("AsyncButton").find((n) => n.props.title === "Save preparation session")!.props.action(),
+      startNew: () => {
+        of("Button").find((n) => n.props.title === "Start new pediatric session")!.props.onPress();
+        const ask = page.draw();
+        const words = ask.filter((n) => n.type === "Notice" && n.props.caution).map(textIn).join(" ");
+        return { words, confirm: () => ask.find((n) => n.props.title === "Confirm new pediatric session")!.props.action() };
+      },
     };
   };
   /** Another link to the open page: the router keeps the page and changes only the link's values. */
@@ -221,10 +227,10 @@ test("S-243: midnight never puts the case's number back over the one the residen
   emptied.look().type(WEIGHT, "");
   emptied.at(AFTER);
   assert.deepEqual(emptied.look().fields, ["48", ""]);
-  // A case with only an age: the saved child's weight and checks go at midnight, the typed age stays.
+  // A case with only an age never had the saved child's weight (S-473); the typed age stays past midnight.
   const ageOnly = await open(t, LATE, { params: { age: "48" } });
-  assert.deepEqual(ageOnly.look().fields, ["48", "10"]);
-  assert.equal(ageOnly.look().checks, 2);
+  assert.deepEqual(ageOnly.look().fields, ["48", ""]);
+  assert.equal(ageOnly.look().checks, 0);
   ageOnly.at(AFTER);
   assert.deepEqual(ageOnly.look().fields, ["48", ""]);
   assert.equal(ageOnly.look().checks, 0);
@@ -233,4 +239,62 @@ test("S-243: midnight never puts the case's number back over the one the residen
   ageOnly.at(AFTER);
   assert.deepEqual(ageOnly.look().fields, ["50", ""]);
   assert.deepEqual(ageOnly.look().rows, []);
+});
+
+test("S-473: a case that gives only an age or only a weight takes nothing from the child saved that day", async (t) => {
+  for (const [params, fields] of [
+    [{ age: "48" }, ["48", ""]],
+    [{ weight: "17" }, ["", "17"]],
+  ] as const) {
+    const seen = (await open(t, SAME_DAY, { params })).look();
+    assert.deepEqual(seen.fields, fields);
+    assert.deepEqual(seen.rows, [], "no size and no dose");
+    assert.equal(seen.checks, 0);
+  }
+  // Both numbers and the saved child's ticks: only when both are the saved ones.
+  assert.equal((await open(t, SAME_DAY, { params: { age: "48", weight: "17" } })).look().checks, 0);
+  assert.equal((await open(t, SAME_DAY, { params: { age: "14", weight: "10" } })).look().checks, 2);
+});
+
+test("S-472: Start new session on a case's page keeps what the boxes show, a correction too, and it can be saved", async (t) => {
+  const p = await open(t, NEXT_DAY, { params: { age: "48", weight: "17" } });
+  p.look().type("Confirmed measured weight", "14");
+  const before = p.look();
+  const ask = before.startNew();
+  assert.match(ask.words, /Start a new session with the age and weight above\? Checkmarks are cleared\./);
+  await ask.confirm();
+  const seen = p.look();
+  assert.deepEqual(seen.fields, ["48", "14"]);
+  assert.deepEqual(seen.rows, before.rows);
+  assert.equal(seen.checks, 0);
+  await seen.save();
+  const { ageMonths, weightKg } = p.data.pediatricStore.snapshot().data;
+  assert.deepEqual([ageMonths, weightKg], [48, 14]);
+  // Without a case it empties, as before.
+  const q = await open(t, SAME_DAY);
+  const clear = q.look().startNew();
+  assert.match(clear.words, /Clear saved age, weight and checkmarks for a new session\?/);
+  await clear.confirm();
+  assert.deepEqual(q.look().fields, ["", ""]);
+});
+
+test("S-472: a session started in another copy of the page never fills this copy from its link again", async (t) => {
+  const p = await open(t, SAME_DAY, { params: { age: "48", weight: "17" } });
+  p.look().type("Confirmed measured weight", "14");
+  const key = p.key();
+  p.at("2026-12-22T18:30:00");
+  await p.data.pediatricStore.update(() => ({ ...p.session, startedAt: new Date().toISOString(), savedAt: null, ageMonths: null, weightKg: null, checked: [] }));
+  assert.equal(p.key(), key);
+  assert.deepEqual(p.look().fields, ["48", "14"]);
+});
+
+test("S-472: ticks of an earlier session never come back in one started in another copy of the page", async (t) => {
+  for (const day of [SAME_DAY, NEXT_DAY]) {
+    const p = await open(t, day, { params: { age: "14", weight: "10" } });
+    p.look();
+    await p.data.pediatricStore.update(() => ({ ...p.session, startedAt: new Date().toISOString(), savedAt: null, ageMonths: null, weightKg: null, checked: [] }));
+    assert.equal(p.look().checks, 0);
+    await p.look().save();
+    assert.deepEqual(p.data.pediatricStore.snapshot().data.checked, []);
+  }
 });
