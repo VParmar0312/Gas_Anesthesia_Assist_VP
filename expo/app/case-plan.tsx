@@ -19,6 +19,7 @@ import {
 } from "../components/ui";
 import {
   acgmeCaseStore,
+  acgmeSpellingStore,
   aiConsentStore,
   attendingPrefsStore,
   drugSetStore,
@@ -95,6 +96,7 @@ export default function CasePlan() {
   const { data: cases, loaded, error } = useStore(workspaceStore);
   const { data: logged } = useStore(acgmeCaseStore);
   const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const { data: lists } = useStore(myChecklistStore);
   const { data: sets } = useStore(drugSetStore);
   const { data: templates } = useStore(planTemplateStore);
@@ -134,7 +136,7 @@ export default function CasePlan() {
       </Screen>
     );
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());
-  const theirs = prefsFor(prefs, c.draft.attending);
+  const theirs = prefsFor(prefs, c.draft.attending, pairs);
   // W-07c: the plan's own sentences that the saved form now says in full (ticked ones are never offered).
   const saved = c.planForm;
   const repeats = saved

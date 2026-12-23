@@ -192,7 +192,7 @@ test("U3.8: a log draft owing one field shows its answers as chips on the weekly
   assert.match(review, /t\.kind === "case" \? router\.push\(`\/case\/\$\{t\.id\}`\) : router\.push\("\/\(tabs\)\/log"\)/);
   const chips = read("features/review/FinishChips.tsx").replace(/\s+/g, " ");
   assert.match(chips, /if \(!entry \|\| !isToFinish\(entry\)\) return null;/);
-  assert.match(chips, /finishRow\(entry, \{ attendings: knownValues\(log, "attending"\), sites: knownValues\(log, "site"\), \}\)/);
+  assert.match(chips, /const names = useKnownNames\(log\);.* finishRow\(entry, names\)/);
   assert.match(chips, /const done = finishWith\(entry, field, value, new Date\(\)\); if \(!done\) return; await answerLogged\(caseRecords, done, field, value, new Date\(\)\);/);
   // The Log tab's chip label, word for word.
   assert.match(chips, /label=\{`\$\{row\.question\} \$\{o\}\. Completes \$\{entry\.caseId\}\.`\}/);

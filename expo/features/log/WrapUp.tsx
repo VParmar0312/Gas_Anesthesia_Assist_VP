@@ -31,7 +31,7 @@ import { Button, Check, Notice, Row, RowGroup, Skeleton, Txt } from "../../compo
 import { acgmeCaseStore, caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../services/data";
 import { editPages, saveToLog } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
-import { knownValues } from "../../content/acgme/quickLog";
+import { useKnownNames } from "./useKnownNames";
 import { useLocalDay } from "../../services/useServiceDay";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
@@ -68,6 +68,7 @@ export function WrapUp() {
   const { wrap, openFor, setOpenFor } = useWrapOpen();
   const { data: workspace, loaded } = useStore(workspaceStore);
   const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
+  const names = useKnownNames(log);
   // The count, the empty line and the attending and site chips (known names from the case log) wait for both stores.
   const storesLoaded = loaded && logLoaded;
   const countLine = useCountLine();
@@ -90,10 +91,7 @@ export function WrapUp() {
     router.push(href);
   }, [open, router]);
   const list = storesLoaded ? workspace : [];
-  const sections = wrapUpSections(list, today, {
-    attendings: knownValues(log, "attending"),
-    sites: knownValues(log, "site"),
-  });
+  const sections = wrapUpSections(list, today, names);
   const cards = sections.flatMap((s) => s.cards);
   const answers = wrapUpLive(cards, given);
   if (!cards.length && !said && !open) return null;

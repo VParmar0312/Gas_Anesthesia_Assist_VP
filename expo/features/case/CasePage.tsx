@@ -34,6 +34,7 @@ import {
 } from "../../components/ui";
 import {
   acgmeCaseStore,
+  acgmeSpellingStore,
   attendingPrefsStore,
   preferencesStore,
   useStore,
@@ -45,7 +46,8 @@ import {
   caseStaff,
   GasCase,
 } from "../../content/caseWorkspace";
-import { prefsFor, type AttendingPrefs } from "../../content/attendingPrefs";
+import type { Pair } from "../../content/acgme/spelling";
+import { prefsFor, prefsToAdd, type AttendingPrefs } from "../../content/attendingPrefs";
 import { staffNames } from "../../content/acgme/quickLog";
 import {
   AIRWAY_PLAN_SOURCE,
@@ -98,6 +100,7 @@ export function CasePage({
   const router = useRouter();
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const { data: logged } = useStore(acgmeCaseStore);
   const { shown, say, hush } = useFeedback();
   const setNote = say;
@@ -129,12 +132,8 @@ export function CasePage({
   const log = () =>
     c.loggedAt && !view.finish ? router.push("/(tabs)/log") : setLogging(true);
   const attending = c.draft.attending.trim();
-  const theirs = prefsFor(prefs, attending);
-  const prefsOnCase =
-    !!theirs &&
-    c.checklist.some(
-      (i) => i.source === `attending:${theirs.name.toLowerCase()}`,
-    );
+  const theirs = prefsFor(prefs, attending, pairs);
+  const toAdd = prefsToAdd(prefs, attending, c.checklist, pairs);
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
   // U2.7: one segmented control. Its spoken names are its visible words (WCAG 2.5.3); Log opens the log sheet, or the
   // case log once the case is logged, exactly as the footer does.
@@ -209,19 +208,24 @@ export function CasePage({
         <CasePrep
           c={c}
           prefs={prefs}
+          pairs={pairs}
           asks={place === "or" ? null : <BoardAsks c={c} />}
           actions={{
             attending:
-              theirs && !prefsOnCase ? (
+              theirs && toAdd.length ? (
                 <AsyncButton
                   subtle
-                  title={`Add ${theirs.name}'s preferences (${theirs.items.length})`}
+                  title={`Add ${theirs.name}'s preferences (${toAdd.flatMap((p) => p.items).length})`}
                   action={async () => {
                     let n = 0;
                     await save((x) => {
-                      const r = addAttendingPrefs(x, theirs, new Date());
-                      n = r.added;
-                      return r.case;
+                      n = 0;
+                      for (const p of toAdd) {
+                        const r = addAttendingPrefs(x, p, new Date());
+                        n += r.added;
+                        x = r.case;
+                      }
+                      return x;
                     });
                     setNote(`Added ${n} from ${theirs.name}'s preferences.`);
                   }}
@@ -330,17 +334,19 @@ export function CasePage({
 function CasePrep({
   c,
   prefs,
+  pairs,
   actions,
   asks,
 }: {
   c: GasCase;
   prefs: AttendingPrefs[];
+  pairs: readonly Pair[];
   actions: Partial<Record<PrepId, React.ReactNode>>;
   asks?: React.ReactNode;
 }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
-  const lines = casePrep(c, prefs);
+  const lines = casePrep(c, prefs, pairs);
   const left = lines.filter((l) => !l.done).length;
   const Chevron = open ? ChevronUp : ChevronDown;
   const askNames = asks ? boardAskNames(c) : "";

@@ -595,7 +595,8 @@ test("U3.6 rebase: the empty line, the Wrap up count and the attending chips wai
   assert.match(src, /const storesLoaded = loaded && logLoaded;/);
   // The cards (and so the attending chips, known names from the case log) come from the gated list only.
   assert.match(src, /const list = storesLoaded \? workspace : \[\];/);
-  assert.match(src, /const sections = wrapUpSections\(list, today, \{ attendings: knownValues\(log, "attending"\), sites: knownValues\(log, "site"\), \}\);/);
+  assert.match(src, /const sections = wrapUpSections\(list, today, names\);/);
+  assert.match(src, /const names = useKnownNames\(log\);/);
   assert.match(src, /\{storesLoaded && cards\.length > 0 && \( <RowGroup> <Row title="Wrap up"/);
   // While loading, the sheet draws the list's shape, never the empty line.
   assert.match(src, /\) : storesLoaded \? \( <Txt muted size=\{15\}> Nothing to wrap up\./);

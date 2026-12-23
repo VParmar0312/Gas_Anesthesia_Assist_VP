@@ -3,7 +3,7 @@
  * it is parsed and de-identified on the device, the resident reviews every line, and only the reviewed lines are
  * kept, as planned cases. A planned case counts toward nothing until it is logged.
  */
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
@@ -21,6 +21,7 @@ import {
 } from "../components/ui";
 import {
   acgmeCaseStore,
+  acgmeSpellingStore,
   boardStore,
   workspaceStore,
   useStore,
@@ -54,7 +55,8 @@ import {
   unreadLine,
 } from "../content/acgme/board";
 import { describeFindings } from "../utils/deidentify";
-import { defaultsFrom, knownValues } from "../content/acgme/quickLog";
+import { boardStaff, defaultsFrom } from "../content/acgme/quickLog";
+import { useKnownNames } from "../features/log/useKnownNames";
 import {
   AcgmeCase,
   AgeBand,
@@ -94,10 +96,8 @@ function BoardManager() {
     loaded: boardLoaded,
     error: boardError,
   } = useStore(boardStore);
-  const attendings = useMemo(
-    () => knownValues(cases, "attending", 50),
-    [cases],
-  );
+  const { attendings } = useKnownNames(cases, 50);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   const [lines, setLines] = useState<BoardLine[] | null>(null);
   // B01: lines that looked like a case and gave none, by number and time only.
@@ -325,7 +325,7 @@ function BoardManager() {
             title="Read the board"
             disabled={!pasted.trim()}
             onPress={() => {
-              const read = readBoard(pasted, attendings);
+              const read = readBoard(pasted, boardStaff(cases, pairs));
               setLines(read.lines);
               setUnread(read.unread);
               setPasted("");

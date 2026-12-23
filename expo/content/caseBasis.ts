@@ -5,6 +5,7 @@
  * each item shows the phrase that triggered it and its basis. The case page prints this above each run of items that
  * share it.
  */
+import { sameName, type Pair } from "./acgme/spelling";
 import { citeList, checklistFor } from "./caseChecklists";
 import { caseSetupIndex } from "./caseSetupIndex";
 import type { CaseItem, GasCase } from "./caseWorkspace";
@@ -36,10 +37,10 @@ function setupItemSources(setupId: string, text: string): string[] {
   return caseSetupIndex.find((s) => s.id === setupId)?.sources ?? [];
 }
 
-export function itemBasis(c: GasCase, it: CaseItem): string {
+export function itemBasis(c: GasCase, it: CaseItem, pairs: readonly Pair[] = []): string {
   // S-052: an edited item is the resident's wording; where it first came from stays one tap away (S-051).
   if (it.edited)
-    return `Edited by you · first from ${itemBasis(c, { ...it, edited: false })}`;
+    return `Edited by you · first from ${itemBasis(c, { ...it, edited: false }, pairs)}`;
   if (it.suggested)
     return "Suggested from your plan by the case builder; check it against your plan";
   if (it.from === "mine") return "Your own item";
@@ -48,7 +49,7 @@ export function itemBasis(c: GasCase, it: CaseItem): string {
     const name = it.source?.replace(/^attending:/, "") ?? "";
     // Show the attending as the case spells the name; the source keeps it in lower case.
     const shown =
-      c.draft.attending.trim().toLowerCase() === name
+      sameName(pairs, "attending", c.draft.attending, name)
         ? c.draft.attending.trim()
         : name;
     return `${shown || "The attending"}'s saved preferences`;

@@ -708,6 +708,8 @@ New pure module spelling.ts. A pair is field, Gas word, ACGME word. Five fields 
 
 ## S-359 · GAS2-S4-8d · An attending's notes and checklists still open after the name takes ACGME's spelling
 
+**Built 23 Dec 2026** (ledger row S-359). Nothing shows until S-360: no screen makes a pair yet.
+
 Session 7b, size S.
 
 Three lookups match an attending or site by its text: saved preferences (attendingPrefs.ts:24-30), checklist versions (checklistVersions.ts:236-254) and the source line on a preference item (caseBasis.ts:48-54). Give them one shared helper that treats the two sides of a remembered pair as the same name. Pickers that use knownValues (quickLog.ts:402) offer ACGME's spelling once and hide the paired old one. Stored preferences, checklists and older cases are not rewritten. U7.3's attending card uses the same helper.

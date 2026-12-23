@@ -25,12 +25,12 @@ import {
   requiredStatus,
   cleanPrivateFields,
   staffNames,
-  knownValues,
 } from "../../content/acgme/quickLog";
 import { describeFindings } from "../../utils/deidentify";
 import { yearFault } from "../../content/acgme/graduation";
 import { homeResidency } from "../../services/data";
 import { countsLine, summary } from "./caseLine";
+import { useKnownNames } from "./useKnownNames";
 import { NO_CATEGORY, recentDays } from "../../content/logQuestions";
 import { dayTitleIn } from "../../utils/dayTitle";
 
@@ -71,6 +71,7 @@ export function QuickLogSheet({
   const days = recentDays(today);
   // S-239: said here, before Save, in the log sheet's words.
   const yearSays = yearFault(draft, homeResidency());
+  const names = useKnownNames(cases);
   return (
     <CaseEditorSheet
       title={editing ? "Review saved case" : "Confirm case"}
@@ -146,18 +147,18 @@ export function QuickLogSheet({
       {/* First use: the owed site and attending come first; once known they live under Change details. */}
       {teamOnCard && (
         <>
-          {knownValues(cases, "site").length > 0 && (
+          {names.sites.length > 0 && (
             <Choice
               label="Site"
-              options={knownValues(cases, "site")}
+              options={names.sites}
               value={draft.site}
               onChange={(v) => set({ site: v })}
             />
           )}
-          {knownValues(cases, "attending").length > 0 && (
+          {names.attendings.length > 0 && (
             <Choice
               label="Attending"
-              options={knownValues(cases, "attending")}
+              options={names.attendings}
               value={draft.attending}
               onChange={(v) => set({ attending: v })}
             />
@@ -277,10 +278,10 @@ export function QuickLogSheet({
         ))}
         {!teamOnCard && (
           <>
-            {knownValues(cases, "site").length > 0 && (
+            {names.sites.length > 0 && (
               <Choice
                 label="Recent sites"
-                options={knownValues(cases, "site")}
+                options={names.sites}
                 value={draft.site}
                 onChange={(v) => set({ site: v })}
               />
@@ -290,10 +291,10 @@ export function QuickLogSheet({
               value={draft.site}
               onChange={(v) => set({ site: v })}
             />
-            {knownValues(cases, "attending").length > 0 && (
+            {names.attendings.length > 0 && (
               <Choice
                 label="Recent attendings"
-                options={knownValues(cases, "attending")}
+                options={names.attendings}
                 value={draft.attending}
                 onChange={(v) => set({ attending: v })}
               />

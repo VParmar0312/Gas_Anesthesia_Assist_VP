@@ -4,9 +4,10 @@
  * the case can fill, what the ACGME log still needs), each marked done or not, from what is on the case now. Nothing
  * is added or guessed here; each line points at the section below it that does the work.
  */
+import type { Pair } from "./acgme/spelling";
 import { checklistProgress } from "./caseSections";
 import type { AttendingPrefs } from "./attendingPrefs";
-import { prefsFor } from "./attendingPrefs";
+import { prefsFor, prefsToAdd } from "./attendingPrefs";
 import { caseRiskScores, caseToolExtras } from "./caseRisk";
 import { ROOM_SOURCE } from "./caseRoom";
 import { caseMeasures, caseToolLinks, type CaseToolLink } from "./caseSizing";
@@ -63,7 +64,7 @@ export interface PrepLine {
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
-export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
+export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pair[] = []): PrepLine[] {
   const out: PrepLine[] = [];
   // S-004: items to keep in mind have no checkbox and are not counted (content/caseSections.ts).
   const { done, total: n, next } = checklistProgress(c.checklist);
@@ -87,18 +88,16 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[]): PrepLine[] {
       : "Room setup (MS MAIDS): not added yet.",
   });
   const attending = c.draft.attending.trim();
-  const theirs = attending ? prefsFor(prefs, attending) : undefined;
+  const theirs = attending ? prefsFor(prefs, attending, pairs) : undefined;
   if (theirs) {
-    const added = c.checklist.some(
-      (i) => i.source === `attending:${theirs.name.toLowerCase()}`,
-    );
+    const left = prefsToAdd(prefs, attending, c.checklist, pairs).flatMap((p) => p.items).length;
     out.push({
       id: "attending",
       label: `${theirs.name}'s preferences`,
-      done: added,
-      text: added
-        ? `${theirs.name}'s preferences: on the checklist.`
-        : `${theirs.name}'s preferences: ${plural(theirs.items.length, "saved item")}, not added yet.`,
+      done: !left,
+      text: left
+        ? `${theirs.name}'s preferences: ${plural(left, "saved item")}, not added yet.`
+        : `${theirs.name}'s preferences: on the checklist.`,
     });
   }
   const asks = c.asks ?? [];

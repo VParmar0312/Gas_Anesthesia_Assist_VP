@@ -4,6 +4,7 @@
  * is phase F (F-03, F-09). Staff names are kept as ADR-002 §4 allows; every item passes the on-device de-identifier,
  * with the resident's staff names kept, so a patient name or number never reaches the list (D-07).
  */
+import { sameName, type Pair } from "./acgme/spelling";
 import { deidentify, Finding } from "../utils/deidentify";
 
 export interface AttendingPrefs {
@@ -18,12 +19,49 @@ export const MAX_PREF_TEXT = 200;
 
 const key = (name: string) => name.trim().toLowerCase();
 
+/** The stored lists of one attending: the name's own spelling first, then the paired one (S-359). */
+function listsFor(all: AttendingPrefs[], name: string | undefined, pairs: readonly Pair[]): AttendingPrefs[] {
+  if (!name?.trim()) return [];
+  const own = all.find((p) => key(p.name) === key(name));
+  const other = all.filter((p) => key(p.name) !== key(name) && sameName(pairs, "attending", p.name, name));
+  return own ? [own, ...other] : other;
+}
+
 export function prefsFor(
   all: AttendingPrefs[],
   name: string | undefined,
+  pairs: readonly Pair[] = [],
 ): AttendingPrefs | undefined {
-  if (!name?.trim()) return undefined;
-  return all.find((p) => key(p.name) === key(name));
+  const lists = listsFor(all, name, pairs);
+  const [first] = lists;
+  if (!name || !first) return undefined;
+  if (lists.length === 1 && key(first.name) === key(name)) return first;
+  // S-359: both spellings read as one list; the stored lists stay as they are, so Forget parts them again.
+  const items = lists.flatMap((p) => p.items);
+  return {
+    ...first,
+    name: key(first.name) === key(name) ? first.name : name.trim(),
+    items: items.filter((i, k) => items.findIndex((x) => x.toLowerCase() === i.toLowerCase()) === k),
+  };
+}
+
+/**
+ * S-359: the stored lists not on the case yet, each under its own name. A list is on the case when an item came from it;
+ * the other spelling's list then keeps only the items that neither the case nor the added list has.
+ */
+export function prefsToAdd(
+  all: AttendingPrefs[],
+  name: string | undefined,
+  checklist: readonly { text: string; source?: string }[],
+  pairs: readonly Pair[] = [],
+): AttendingPrefs[] {
+  const lists = listsFor(all, name, pairs);
+  const added = lists.filter((p) => checklist.some((i) => i.source === `attending:${p.name.toLowerCase()}`));
+  const have = new Set(
+    added.length ? [...checklist.map((i) => i.text), ...added.flatMap((p) => p.items)].map((t) => t.toLowerCase()) : [],
+  );
+  const fresh = (t: string) => !have.has(t.toLowerCase()) && !!have.add(t.toLowerCase());
+  return lists.map((p) => ({ ...p, items: p.items.filter(fresh) })).filter((p) => p.items.length);
 }
 
 /** Adds one preference for an attending (de-identified first). Duplicates and empty text add nothing. */

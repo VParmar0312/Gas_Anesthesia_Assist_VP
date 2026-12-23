@@ -10,6 +10,7 @@ import {
 import { pickVersion, roots } from "../../content/checklistVersions";
 import { DICTATION_ENABLED } from "../../content/dictation";
 import {
+  acgmeSpellingStore,
   attendingPrefsStore,
   myChecklistStore,
   useStore,
@@ -34,6 +35,7 @@ export function AddToThisCase({
 }) {
   const router = useRouter();
   const { data: lists } = useStore(myChecklistStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const [item, setItem] = useState("");
   const [alsoPref, setAlsoPref] = useState("Only this case");
   const [picking, setPicking] = useState(false);
@@ -121,7 +123,7 @@ export function AddToThisCase({
       {picking &&
         // S-047: one entry per list; the version that matches this case's attending or site is offered.
         roots(lists).map((root) => {
-          const pick = pickVersion(lists, root, c.draft);
+          const pick = pickVersion(lists, root, c.draft, pairs);
           const l = pick.list;
           return (
             <AsyncButton

@@ -49,9 +49,9 @@ import {
   asUnfinished,
   cleanPrivateFields,
   staffNames,
-  knownValues,
 } from "../../content/acgme/quickLog";
 import { localDate } from "./caseLine";
+import { useKnownNames } from "./useKnownNames";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
@@ -189,10 +189,7 @@ export function useQuickLogState(acgme: boolean) {
   const owing = acgme ? toFinishCases(cases, work, filing.data) : cases.filter((c) => c.reconcile?.length);
   const toConfirm = owing.map(asLogged);
   // S-007: names the resident has used, for one-tap answers on a To finish row (never a guess, D-22).
-  const finishContext = {
-    attendings: knownValues(cases, "attending"),
-    sites: knownValues(cases, "site"),
-  };
+  const finishContext = useKnownNames(cases);
   // S-007: one tap on a chip completes a case that owed one field, where it stands. The note says it is
   // complete; Progress counts it from then on (S-343).
   const finishInPlace = (c: AcgmeCase, field: LogField, value: string) =>

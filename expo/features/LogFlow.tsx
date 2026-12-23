@@ -20,7 +20,7 @@ import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, tra
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
-import { knownValues } from "../content/acgme/quickLog";
+import { useKnownNames } from "./log/useKnownNames";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { GasCase } from "../content/caseWorkspace";
 import {
@@ -85,10 +85,7 @@ export function LogFlow({
   // S-187: until the filings store has loaded without an error, a logged case may already be on ACGME; `sent` cannot
   // tell yet, so nothing below says it is ready to file.
   const known = filings.loaded && !filings.error;
-  const context = {
-    attendings: knownValues(log, "attending"),
-    sites: knownValues(log, "site"),
-  };
+  const context = useKnownNames(log);
   const [started] = useState(() => {
     const m = logStep(c, context, []).mode;
     return m === "none" ? undefined : m;

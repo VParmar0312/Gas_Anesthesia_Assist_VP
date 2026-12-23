@@ -16,7 +16,7 @@ import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
 import { scaledIconSize } from "../components/ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
-import { myChecklistStore, preferencesStore, useStore } from "../services/data";
+import { acgmeSpellingStore, myChecklistStore, preferencesStore, useStore } from "../services/data";
 import {
   alsoUpdateLabel,
   applyCaseEdit,
@@ -263,6 +263,7 @@ export function CaseSections({
   const [said, setSaid] = useState("");
   const [adding, setAdding] = useState("");
   const { data: lists } = useStore(myChecklistStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const staff = [c.draft.attending].filter((x) => x.trim());
   const startEdit = (k: number) => {
     setEditing(k);
@@ -424,13 +425,13 @@ export function CaseSections({
               : null}
             {g.items.map((it, n) => {
               // E-14: why the items below are here, printed once per run of items that share it.
-              const basis = itemBasis(c, it);
+              const basis = itemBasis(c, it, pairs);
               const prev = g.items[n - 1];
 
               return (
                 <React.Fragment key={it.k}>
                   {nextLine === it.k ? undoLine : null}
-                  {!prev || itemBasis(c, prev) !== basis ? (
+                  {!prev || itemBasis(c, prev, pairs) !== basis ? (
                     <BasisLine basis={basis} />
                   ) : null}
                   <SwipeRow

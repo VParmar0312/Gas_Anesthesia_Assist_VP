@@ -25,6 +25,7 @@ import {
   ProcedureCase,
   PainCase,
 } from "./caseModel";
+import { acgmeWord, type Pair } from "./spelling";
 import { isSample, withoutSamples } from "../sample";
 import { yearOn } from "./graduation";
 import type { Residency } from "./pace";
@@ -446,17 +447,27 @@ export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
 export function knownValues(
   cases: AcgmeCase[],
   key: "site" | "attending",
+  pairs: readonly Pair[] = [],
   limit = 8,
 ): string[] {
   const seen = new Map<string, string>();
   // U3.7 (S-083): the welcome sample's synthetic site and attending are never offered as choices.
   for (const c of newestFirst(withoutSamples(cases))) {
-    const value = c[key].trim();
+    // S-359: a name paired with ACGME's is offered once, in ACGME's spelling.
+    const value = acgmeWord(pairs, key, c[key]).trim();
     const k = value.toLowerCase();
     if (value && !seen.has(k)) seen.set(k, value);
   }
   return [...seen.values()].slice(0, limit);
 }
+
+/** S-359: the staff names a pasted OR board may print: those logged, and the old name of each pair. Never a picker's list. */
+export const boardStaff = (cases: AcgmeCase[], pairs: readonly Pair[]) => [
+  ...new Set([
+    ...knownValues(cases, "attending", [], 50),
+    ...pairs.filter((p) => p.field === "attending").map((p) => p.gas.trim()),
+  ]),
+];
 
 /**
  * W-09: press and hold "Repeat last" on Today logs a copy of the last case dated today at once (D-08: everything but

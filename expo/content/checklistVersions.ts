@@ -11,6 +11,7 @@
  * Typed text (tags, titles) passes the on-device de-identifier; staff names the resident already uses are kept (D-07).
  * Pure functions only; the store is `myChecklistStore` in services/data.ts.
  */
+import { sameName, type Pair } from "./acgme/spelling";
 import type { CaseChecklist } from "./caseChecklists";
 import type { GasCase } from "./caseWorkspace";
 import {
@@ -237,17 +238,22 @@ export function pickVersion(
   lists: MyChecklist[],
   l: MyChecklist,
   c: { attending: string; site: string },
+  pairs: readonly Pair[] = [],
 ): { list: MyChecklist; why: "attending" | "site" | "default" } {
   const all = family(lists, l);
   const a = norm(c.attending);
   const s = norm(c.site);
-  const byAttending = a ? all.filter((x) => norm(x.attending) === a) : [];
-  const both = byAttending.find((x) => s && norm(x.site) === s);
+  // S-359: the case's own spelling first, then the paired one.
+  const tagged = (field: "attending" | "site", name: string) =>
+    all
+      .filter((x) => x[field] && name && sameName(pairs, field, x[field], name))
+      .sort((x, y) => Number(norm(y[field]) === name) - Number(norm(x[field]) === name));
+  const byAttending = tagged("attending", a);
+  const atSite = tagged("site", s);
+  const both = byAttending.find((x) => atSite.includes(x));
   if (both || byAttending[0])
     return { list: both ?? byAttending[0], why: "attending" };
-  const bySite = s
-    ? all.find((x) => norm(x.site) === s && !norm(x.attending))
-    : undefined;
+  const bySite = atSite.find((x) => !norm(x.attending));
   if (bySite) return { list: bySite, why: "site" };
   return { list: all[0], why: "default" };
 }

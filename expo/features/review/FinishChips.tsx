@@ -8,11 +8,11 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { Button, Txt } from "../../components/ui";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { knownValues } from "../../content/acgme/quickLog";
 import type { LogField } from "../../content/logQuestions";
 import { caseRecords } from "../../services/data";
 import { answerLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
+import { useKnownNames } from "../log/useKnownNames";
 import { finishRow, finishWith, isToFinish } from "../log/toFinish";
 
 export function FinishChips({
@@ -32,11 +32,9 @@ export function FinishChips({
 }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const names = useKnownNames(log);
   if (!entry || !isToFinish(entry)) return null;
-  const row = finishRow(entry, {
-    attendings: knownValues(log, "attending"),
-    sites: knownValues(log, "site"),
-  });
+  const row = finishRow(entry, names);
   if (!row.field) return null;
   const field: LogField = row.field;
   const finish = async (value: string) => {

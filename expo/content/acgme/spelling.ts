@@ -52,11 +52,25 @@ export function spellingOffer(
   };
 }
 
-/** A newer pair replaces an older one from the same word or to the same word, and one to a word the form now lacks. */
+/** One word whatever its letter case and outer blanks: the one rule for keeping a pair and for reading it. */
+const key = (v: string) => v.trim().toLowerCase();
+const same = (a: string, b: string) => key(a) === key(b);
+
+/** A newer pair replaces every older one that has either of its words, so a word never stands for two (S-359). */
 export const remember = (pairs: Pair[], p: Pair): Pair[] => [
-  ...pairs.filter((q) => q.field !== p.field || (q.gas !== p.gas && q.acgme !== p.acgme && q.acgme !== p.gas)),
+  ...pairs.filter((q) => q.field !== p.field || ![q.gas, q.acgme].some((w) => same(w, p.gas) || same(w, p.acgme))),
   p,
 ];
+
+/** S-359: one name in any letter case, or the two sides of a remembered pair. */
+export function sameName(pairs: readonly Pair[], field: SpellingField, a: string, b: string): boolean {
+  const pair = (p: Pair, gas: string, acgme: string) => same(p.gas, gas) && same(p.acgme, acgme);
+  return same(a, b) || pairs.some((p) => p.field === field && (pair(p, a, b) || pair(p, b, a)));
+}
+
+/** ACGME's word for a name with a pair, else the name as it is. */
+export const acgmeWord = (pairs: readonly Pair[], field: SpellingField, name: string) =>
+  pairs.find((p) => p.field === field && same(p.gas, name))?.acgme ?? name;
 
 export const withSpelling = <T extends AcgmeCase>(c: T, o: Offer): T => ({ ...c, [FIELDS[o.field]]: o.value });
 
