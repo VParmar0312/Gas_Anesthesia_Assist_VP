@@ -29,7 +29,7 @@ import { deriveRequirements } from "../content/cases";
 import { useProgressLog } from "../features/log/useProgressLog";
 import { logView } from "../content/onboarding";
 import { applyTargets } from "../content/acgme/targets";
-import { paceRows, Residency } from "../content/acgme/pace";
+import { paceRows, paceStart, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { CHECK_LIST } from "../content/acgme/filingScreen";
 import { localDate } from "../features/QuickLog";
@@ -193,7 +193,7 @@ export default function WeeklyReviewScreen() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
-  const requirements = applyTargets(deriveRequirements(legacy, counting), targets);
+  const requirements = applyTargets(deriveRequirements(legacy, counting, residency ? paceStart(residency) : undefined), targets);
   const r = weeklyReview(
     log,
     workspace,

@@ -32,7 +32,7 @@ import {
 } from "../../../services/data";
 import { deriveRequirements } from "../../../content/cases";
 import { applyTargets } from "../../../content/acgme/targets";
-import { paceRows, type Residency } from "../../../content/acgme/pace";
+import { paceRows, paceStart, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
@@ -306,7 +306,7 @@ function TodayMore() {
     acgme && residency
       ? paceSummary(
           paceRows(
-            applyTargets(deriveRequirements(older.data, counting), targets),
+            applyTargets(deriveRequirements(older.data, counting, paceStart(residency)), targets),
             residency,
             today,
           ),

@@ -13,6 +13,8 @@ export type RequirementRow = {
   title: string;
   minimum: number;
   completed: number;
+  /** S-497: how many of `completed` came before the pace starts (paceStart): they count, but say nothing about the rate. */
+  early?: number;
   /** S-240: intracerebral only: how many of `completed` were open. */
   open?: number;
   /** Of those, how many older cases do not say whether they were open. */
@@ -51,7 +53,7 @@ export function elapsed(r: Residency, today: string): number {
 
 /**
  * S-245: pace runs over the three CA years, so a four-year program's starts a year after the residency does. Cases of
- * the first year still count.
+ * the first year still count, but not toward the rate (S-497).
  */
 export function paceStart(r: Residency): string {
   const [y, m, d] = r.start.split("-").map(Number);
@@ -76,8 +78,9 @@ export function paceRows(
   const out = rows.map((row) => {
     const pr = rules.minimums.find((m) => m.id === row.ruleId)?.pr ?? "";
     const expected = Math.round(row.minimum * f);
+    const early = row.early ?? 0;
     // Too early for a rate (under 5% of the three years): no forecast rather than a wild one.
-    const forecast = f >= 0.05 ? Math.round(row.completed / f) : null;
+    const forecast = f >= 0.05 ? early + Math.round((row.completed - early) / f) : null;
     const met = row.completed >= row.minimum && !majorityShort(row);
     const status: PaceRow["status"] = met
       ? "met"

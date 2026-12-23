@@ -31,6 +31,7 @@ import {
   majorityShort,
   paceRows,
   PaceRow,
+  paceStart,
   Residency,
   residencyLastDay,
 } from "../../../content/acgme/pace";
@@ -70,10 +71,19 @@ export default function Cases() {
   const { loaded: logLoaded, error: logError } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
-  const requirements = useMemo(
-    () => applyTargets(deriveRequirements(data, acgmeCases), targets),
-    [data, acgmeCases, targets],
-  );
+  // D-16: pace, forecast and this academic year's count for each minimum.
+  const { data: prefs } = useStore(preferencesStore);
+  const residency: Residency | null = prefs.residencyStart
+    ? {
+        start: prefs.residencyStart,
+        years: prefs.residencyYears === "4" ? 4 : 3,
+      }
+    : null;
+  const { residencyStart, residencyYears } = prefs;
+  const requirements = useMemo(() => {
+    const from = residencyStart ? paceStart({ start: residencyStart, years: residencyYears === "4" ? 4 : 3 }) : undefined;
+    return applyTargets(deriveRequirements(data, acgmeCases, from), targets);
+  }, [data, acgmeCases, targets, residencyStart, residencyYears]);
   // S-240: the header and the intracerebral line read the same cases as the bars.
   const which = useMemo(() => countedCases(data, acgmeCases), [data, acgmeCases]);
   const brain = intracerebralSplit(which);
@@ -86,17 +96,9 @@ export default function Cases() {
   const [more, setMore] = useState(false);
   // S-059 / S-172 fix: the note on what Progress counts, folded behind one chevron row.
   const [countsOpen, setCountsOpen] = useState(false);
-  // D-16: pace, forecast and this academic year's count for each minimum.
-  const { data: prefs } = useStore(preferencesStore);
   // B-18a: a student sees a personal log only (IA §6).
   const view = logView(prefs.role);
   const today = useLocalDay();
-  const residency: Residency | null = prefs.residencyStart
-    ? {
-        start: prefs.residencyStart,
-        years: prefs.residencyYears === "4" ? 4 : 3,
-      }
-    : null;
   const thisYear = useMemo(() => {
     const year = academicYear(today);
     return Object.fromEntries(

@@ -1,4 +1,5 @@
 import { validCaseDate } from "./acgme/caseDate";
+import type { RequirementRow } from "./acgme/pace";
 import { rules } from "./acgme/rules";
 import { AcgmeCase, asGiven, caseProblems, FINISH, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
 import { type FilingState, isSent } from "./acgme/filingStatus";
@@ -285,8 +286,18 @@ function toFinishLine(n: ReturnType<typeof owedBy>): string {
 export function deriveRequirements(
   cases: CaseRecord[],
   acgmeCases: AcgmeCase[] = [],
-) {
+  /** S-497: with the day the pace starts (paceStart), each row also says how many cases came before it. */
+  paceFrom?: string,
+): RequirementRow[] {
   const which = countedCases(cases, acgmeCases);
+  const early: Map<string, number> | undefined = paceFrom
+    ? new Map(
+        deriveRequirements(
+          which.older.filter((c) => c.month < paceFrom.slice(0, 7)),
+          which.counted.filter((c) => c.date < paceFrom),
+        ).map((r) => [r.id, r.completed]),
+      )
+    : undefined;
   // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
   const counted = which.counted.map(minimumsCountedBy);
   const { open, unclassified } = intracerebralSplit(which);
@@ -307,6 +318,7 @@ export function deriveRequirements(
             : 0),
         0,
       ) + counted.filter((ids) => ids.includes(ruleId)).length,
+    ...(early ? { early: early.get(id) } : {}),
     ...(id === "brain" ? { open, unclassified } : {}),
   }));
 }

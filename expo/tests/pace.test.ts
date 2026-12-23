@@ -6,7 +6,10 @@ import {
   elapsed,
   paceRows,
   residencyEnd,
+  paceStart,
 } from "../content/acgme/pace";
+import { deriveRequirements } from "../content/cases";
+import { row as acgmeRow } from "./helpers/cases";
 
 const res = { start: "2027-07-01", years: 3 as const };
 const row = (
@@ -65,4 +68,20 @@ test("academic year runs 1 July to 30 June", () => {
     start: "2027-07-01",
     end: "2028-06-30",
   });
+});
+
+test("S-497: first-year cases of a four-year program count, but do not raise the forecast", () => {
+  const four = { start: "2026-07-01", years: 4 as const };
+  const blocks = (dates: string[]) =>
+    dates.map((date, i) => acgmeRow(`G-AAA${"23456789"[i >> 3]}${"23456789"[i & 7]}`, date, { anesthesia: ["Peripheral nerve block, single shot"] }));
+  const at = (today: string, dates: string[]) => {
+    const [r] = paceRows(deriveRequirements([], blocks(dates), paceStart(four)).filter((x) => x.id === "block"), four, today);
+    return [r.completed, r.forecast, r.shortfall];
+  };
+  const firstYear = Array.from({ length: 12 }, () => "2026-11-10");
+  // 12 of 40 and none since: 12 is all the numbers say. Before: 235 on 25 Aug 2027.
+  assert.deepEqual(at("2027-08-25", firstYear), [12, 12, 28]);
+  assert.deepEqual(at("2028-07-01", firstYear), [12, 12, 28]);
+  // 12 first, then 8 in the first third of the CA years: 12 + 8 x 3.
+  assert.deepEqual(at("2028-07-01", [...firstYear, ...Array.from({ length: 8 }, () => "2027-12-01")]), [20, 36, 4]);
 });
