@@ -545,7 +545,8 @@ test("S-456: a filed row takes only the field that was edited on its page, and n
   const s = await stores([givenPage(3)], [filed]);
   await editOn(s, page.id, "site", filed.site);
   assert.deepEqual(s.log.snapshot().data[0], filed);
-  const asShown = (c: GasCase) => changeLogAnswer(c, "asa", ["3"], now);
+  // S-356: over the case records the page has taken the filed class by now, so it is read, not assumed.
+  const asShown = (c: GasCase) => changeLogAnswer(c, "asa", [String((c.draft as ProcedureCase).asa)], now);
   await editCaseFields(s.cases, page.id, asShown, ["asa"], () => true);
   assert.deepEqual(s.log.snapshot().data[0], filed, "the class its page already shows changes nothing either");
   assert.match(flat("features/LogFlow.tsx"), /editCaseFields\( caseRecords, c\.id, change, fields, maybeSent, \)/);
@@ -563,7 +564,10 @@ test("S-456: a sent case's row comes back from a backup as it was filed, and its
   const filed = givenPage(4).draft;
   const s = await stores([givenPage(3)], []);
   await both.addRows(s.cases, [filed], () => true);
-  assert.deepEqual([s.log.snapshot().data[0], s.work.snapshot().data[0]], [filed, givenPage(3)]);
+  // S-356: the page shows what was filed, and its history keeps what it said.
+  const shown = s.work.snapshot().data[0];
+  assert.deepEqual([s.log.snapshot().data[0], { ...shown, history: [] }], [filed, { ...givenPage(4), status: "ready", history: [] }]);
+  assert.deepEqual(shown.history.map((h) => h.added), [...givenPage(3).history.map((h) => h.added), "matched to your case log; this page had ASA 3"]);
   const { loggedAt: _, ...open } = givenPage(3);
   const t = await stores([], [filed]);
   await both.addPages(t.cases, [open], () => true);
@@ -629,16 +633,19 @@ test("S-456: a refused write while restoring a log backup leaves no row whose pa
   assert.equal((await both.addRows(s.cases, [other], never)).added, 1);
 });
 
-test("S-456: a row's empty lists never wipe its page's; a list the resident clears on the sheet does", async () => {
+test("S-456: a row's empty lists count (S-356), and the history keeps its page's; a list the resident clears on the sheet goes", async () => {
   const lists = { airwayTechniques: ["Endotracheal tube"], vascularAccess: ["Arterial line"] };
   const none = { ...givenPage(4).draft, airwayTechniques: [], vascularAccess: [] } as AcgmeCase;
   const filled = { ...givenPage(4), draft: { ...none, ...lists } as AcgmeCase };
   const of = (c: GasCase) => [(c.draft as ProcedureCase).airwayTechniques, (c.draft as ProcedureCase).vascularAccess];
   const s = await stores([], [none]);
   await both.addPages(s.cases, [filled], never);
-  assert.deepEqual(of(s.work.snapshot().data[0]), [["Endotracheal tube"], ["Arterial line"]]);
+  // S-356: the entry counts, for they may have been taken off it; the page shows the entry, and its history keeps them.
+  const kept = "matched to your case log; this page had airway Endotracheal tube; lines Arterial line";
+  assert.deepEqual([s.log.snapshot().data[0], of(s.work.snapshot().data[0])], [none, [[], []]]);
+  assert.equal(s.work.snapshot().data[0].history.at(-1)!.added, kept);
   await both.confirmLogged(s.cases, s.log.snapshot().data[0], { ...none, asa: 3 } as AcgmeCase);
-  assert.deepEqual(of(s.work.snapshot().data[0]), [["Endotracheal tube"], ["Arterial line"]]);
+  assert.deepEqual([of(s.work.snapshot().data[0]), s.work.snapshot().data[0].history.at(-1)!.added], [[[], []], kept]);
   const t = await stores([filled], [filled.draft]);
   await both.confirmLogged(t.cases, filled.draft, { ...filled.draft, airwayTechniques: [] } as AcgmeCase);
   assert.deepEqual(of(t.work.snapshot().data[0]), [[], ["Arterial line"]]);

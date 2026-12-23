@@ -161,7 +161,7 @@ test("S-097: a phone that has some of the cases keeps each as it is, and gets th
   const some = new Set(all[1].filter((_, i) => i % 3 === 0).map((c) => c.draft.caseId));
   const mine = {
     log: all[0].filter((c) => some.has(c.caseId)).map((c) => ({ ...c, site: "Changed here", note: "typed here" }) as AcgmeCase),
-    pages: all[1].filter((c) => some.has(c.draft.caseId)).map((c) => ({ ...c, draft: { ...c.draft, site: "Changed here" } })),
+    pages: all[1].filter((c) => some.has(c.draft.caseId)).map((c) => ({ ...c, draft: { ...c.draft, site: "Changed here", note: "typed here" } })),
   };
   assert.ok(mine.log.length > 10);
   await phone.data.caseRecords.change((lists) => ({ next: { ...lists, ...mine }, result: undefined }));

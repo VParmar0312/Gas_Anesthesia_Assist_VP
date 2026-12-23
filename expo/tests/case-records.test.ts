@@ -12,6 +12,7 @@ import { acgmeCasesCsv } from "../content/acgme/exportCases";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { restoreFromTrash } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
+import { keepOneSet } from "../content/oneSet";
 import { scene } from "../content/devScenes";
 import { localDate } from "../content/serviceDay";
 import { caseText, removeAsk, restoreAsk, storageText } from "../content/storeHealth";
@@ -286,8 +287,13 @@ test("S-347: random changes, removals, restores and relaunches: the lists are al
         // As after any launch: the rows are other objects with the same values.
         Object.assign(plain, a.lists());
       }
-      await a.pages.update(() => plain.pages);
-      await a.log.update(() => plain.log);
+      // S-356: a write to the pages or the log also keeps the two copies of a logged case the same.
+      const asked = { ...plain };
+      Object.assign(plain, a.lists());
+      Object.assign(plain, keepOneSet(plain, { ...plain, pages: asked.pages }, NOW));
+      Object.assign(plain, keepOneSet(plain, { ...plain, log: asked.log }, NOW), { trash: asked.trash, filing: asked.filing });
+      await a.pages.update(() => asked.pages);
+      await a.log.update(() => asked.log);
       await a.trash.update(() => plain.trash);
       await a.filing.update(() => plain.filing);
       assert.equal(same(a.lists()), same(plain), `game ${game}, step ${i}`);

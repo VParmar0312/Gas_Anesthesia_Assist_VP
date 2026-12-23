@@ -15,7 +15,7 @@ import {
   owed as caseOwed,
   deriveStatus,
   onCase,
-  rowAsPage,
+  rowFromPage,
 } from "./caseWorkspace";
 import { searchEntries } from "../services/search";
 import { numberInput, typedNumber } from "../utils/calculations";
@@ -168,7 +168,7 @@ export function logCases(
       nextLog.push(clean);
       logged += 1;
       // S-456: left by a refused Log case; the page counts, unless the row is on ACGME by now (D-13).
-    } else if (!sent(clean.caseId)) nextLog[row] = rowAsPage(nextLog[row], c);
+    } else if (!sent(clean.caseId)) nextLog[row] = rowFromPage(nextLog[row], { ...c, draft: clean });
     // Use the confirmation card's exact rule, including inapplicable questions on older cases.
     const missing = caseOwed({ ...c, draft: clean });
     if (missing.length)

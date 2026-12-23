@@ -1,0 +1,206 @@
+/**
+ * S-356: one set of ACGME details per logged case. A case's record holds them on its page and on its log row, so an older
+ * Gas can still read it; every write keeps the two the same, whichever screen it came from (services/caseChange.ts), and
+ * `joinAll` brings together those that differ from before. Pure functions.
+ */
+import { asGiven, FINISH, withoutAnswers, type AcgmeCase } from "./acgme/caseModel";
+import { isSent } from "./acgme/filingStatus";
+import { asUnfinished } from "./acgme/quickLog";
+import {
+  confirmAsks,
+  deriveStatus,
+  FIELD_WORDS,
+  neverGiven,
+  openRequiredAsks,
+  pageAsRow,
+  pageMeetsRow,
+  rowAsPage,
+  type GasCase,
+} from "./caseWorkspace";
+import type { CaseLists } from "./storedCase";
+import { dateTitle } from "../utils/dayTitle";
+
+type Values = Record<string, unknown>;
+/** Not details of the case: what its row still owes, and its link to the older log. */
+const OWN = ["reconcile", "legacyId"];
+const detailsOf = (c: AcgmeCase): Values =>
+  Object.fromEntries(Object.entries(c).filter(([k, v]) => !OWN.includes(k) && v !== undefined));
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const blank = (v: unknown) =>
+  v === undefined || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
+/** The same to a reader: the order of a list and a space at the end say nothing. */
+const alike = (a: unknown, b: unknown) => {
+  const plain = (v: unknown) => (Array.isArray(v) ? [...v].sort() : typeof v === "string" ? v.trim() : v);
+  return same(plain(a), plain(b));
+};
+const ASKS = ["asa", "ageBand"] as const;
+
+/** In the log sheet's order. */
+const WORDS: Record<string, string> = {
+  date: "date",
+  yearInProgram: "year in program",
+  ageBand: "age band",
+  asa: "ASA",
+  pain: "pain entry",
+  lifeThreatening: "life-threatening",
+  difficultAirway: "difficult airway",
+  ...FIELD_WORDS,
+  note: "note",
+  tags: "tags",
+  complications: "complications",
+};
+/** The history line that keeps what the page said: "matched to your case log; this page had ASA 3E; site Main OR". */
+export const MATCHED = "matched to your case log; this page had ";
+function said(k: string, page: Values): string {
+  const v = page[k];
+  const words = Array.isArray(v) ? v.join(" + ") : k === "date" ? dateTitle(String(v)) : String(v);
+  const more = k === "asa" && page.emergency ? "E" : k === "yearInProgram" && page.yearByHand === v ? ", chosen by you" : "";
+  return `${WORDS[k]} ${words}${more}`;
+}
+
+type Pair = { page?: GasCase; row?: AcgmeCase };
+/** `had`: the page as it came, when what it says was already laid beside the row; its history names those values. */
+type How = { sent: boolean; at: string; had?: GasCase };
+
+/**
+ * One logged case in step, `was` being its page and row before the change. What the change set on the page, or answered
+ * there, goes on the row, unless the case was sent (D-13); in all else the row counts, also where it is empty: the
+ * resident may have taken that value off. A value of the page's that goes is named in its history. A question stays open
+ * until it is answered, and what the row holds for one nobody answered is no detail yet: no screen shows it. A page and
+ * row that were both here take only what the change touched: joinAll settles the rest.
+ */
+function matched(page: GasCase, row: AcgmeCase, was: Pair, { sent, at, had }: How): Required<Pair> {
+  // No screen changes a case's kind, and the fields of two kinds do not go together.
+  if (page.draft.kind !== row.kind) return { page, row };
+  const [mine, its] = [detailsOf(page.draft), detailsOf(row)];
+  const before = was.page && detailsOf(was.page.draft);
+  const rowBefore = was.row && detailsOf(was.row);
+  // Logged by this change over an entry that was here already (a refused Log case left it): the two first meet now.
+  const both = before && rowBefore && (was.page!.loggedAt || was.page!.filedAt);
+  const asks = page.asks ?? [];
+  const asked = (c: GasCase | undefined, f: string) => !!c?.asks?.some((a) => a.field === f);
+  // The answer can be the value that stood in its place, so the values alone do not tell. Emergency is said with the class.
+  const answered = (k: string) => {
+    const f = k === "emergency" ? "asa" : k;
+    return asked(was.page, f) && !asked(page, f);
+  };
+  const set = (k: string) => !!before && (answered(k) || !same(before[k], mine[k]));
+  const touched = (k: string) => !both || set(k) || !same(rowBefore[k], its[k]);
+  const never = (c: GasCase, k: string) =>
+    neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");
+  const differ = Object.keys({ ...mine, ...its }).filter((k) => !same(mine[k], its[k]) && touched(k) && !never(page, k));
+  // The rest the change itself set on the row.
+  const old = differ.filter((k) => !rowBefore || same(rowBefore[k], its[k]));
+  const taken = sent ? [] : old.filter(set);
+  const put = (c: Values, keys: string[], from: Values) => {
+    const next = { ...c };
+    for (const k of keys)
+      if (from[k] === undefined) delete next[k];
+      else next[k] = from[k];
+    return next as unknown as AcgmeCase;
+  };
+
+  const given = detailsOf(asGiven(row));
+  // Of two that first meet, or of a sent entry that owes the answer itself and does not take the page's.
+  const asksAgain = (f: string) => (answered(f) ? sent : !both);
+  const more = confirmAsks(ASKS.filter((f) => f in its && blank(given[f]) && !asked(page, f) && asksAgain(f)));
+
+  const own = had ? detailsOf(had.draft) : mine;
+  const lost = (k: string) =>
+    !alike(own[k], its[k]) && (had ? !never(had, k) : old.includes(k) && !taken.includes(k));
+  const gone = Object.keys(WORDS).filter(
+    (k) =>
+      !blank(own[k]) &&
+      (lost(k) ||
+        (k === "asa" && lost("emergency")) ||
+        (k === "yearInProgram" && own.yearByHand === own[k] && lost("yearByHand"))),
+  );
+
+  let nextPage = page;
+  if (differ.length || more.length || gone.length) {
+    nextPage = { ...page, draft: put({ ...page.draft }, differ.filter((k) => !taken.includes(k)), its) };
+    if (more.length) nextPage.asks = [...asks, ...more];
+    if (gone.length)
+      nextPage.history = [...page.history, { at, input: "manual", added: MATCHED + gone.map((k) => said(k, own)).join("; ") }];
+    nextPage.status = deriveStatus(nextPage);
+  }
+  let nextRow = taken.length ? put({ ...row }, taken, mine) : row;
+  const noted = row.reconcile?.some((n) => n.startsWith(FINISH));
+  if (!sent && noted && (taken.length || ASKS.some(answered))) {
+    // Only the note: an answer that is asked again stays under its question (S-456).
+    const { reconcile } = asUnfinished(withoutAnswers(nextRow, openRequiredAsks(nextPage)));
+    const next = { ...nextRow };
+    if (reconcile?.length) next.reconcile = reconcile;
+    else delete next.reconcile;
+    if (!same(next, row)) nextRow = next;
+  }
+  return { page: nextPage, row: nextRow };
+}
+
+/** The line for what a log file had and the page's own answer took the place of. */
+export const KEPT = "kept what this page had; the restored log entry had ";
+
+/**
+ * A page and a log entry that a backup brought together. Whichever came first the entry counts and the history names what
+ * the page had, as at launch. As before S-356, a site, attending or type the entry lacks comes from the page, and an ASA
+ * class or age band given to both that differs is asked again (pageMeetsRow, rowAsPage). `sent`: the entry stays as it
+ * is. `late`: the entry came to a page that was here and is not on ACGME. The page's class, band and year may be newer
+ * than the file, so they count (S-239, S-456), and the history names what the entry had.
+ */
+export function meet(page: GasCase, row: AcgmeCase, now: Date, how: { sent?: boolean; late?: boolean }): Required<Pair> {
+  const { sent = false, late = false } = how;
+  const at = now.toISOString();
+  const { yearInProgram, yearByHand } = page.draft;
+  const { yearByHand: _, ...rest } = row;
+  const its =
+    late && yearInProgram !== row.yearInProgram
+      ? ({ ...rest, yearInProgram, ...(yearByHand ? { yearByHand } : {}) } as AcgmeCase)
+      : row;
+  const met = sent ? pageAsRow(page, its) : pageMeetsRow(page, its, !late);
+  const next = matched(met, sent ? its : rowAsPage(its, met), {}, { sent, at, had: page });
+  const [had, has] = [detailsOf(asGiven(row)), detailsOf(next.row)];
+  const other = (k: string) => !blank(had[k]) && !alike(had[k], has[k]);
+  const gone = ["yearInProgram", "ageBand", "asa"].filter((k) => other(k) || (k === "asa" && !blank(had.asa) && other("emergency")));
+  if (!gone.length) return next;
+  const line = { at, input: "manual" as const, added: KEPT + gone.map((k) => said(k, had)).join("; ") };
+  return { ...next, page: { ...next.page, history: [...next.page.history, line] } };
+}
+
+/** Each logged page of `lists` that has a row, put through `join`; the same lists when nothing changes. */
+function eachPair(lists: CaseLists, join: (page: GasCase, row: AcgmeCase) => Required<Pair>): CaseLists {
+  const rows = new Map(lists.log.map((r) => [r.caseId, r]));
+  const was = new Map(rows);
+  const pages = lists.pages.map((page) => {
+    const row = page.loggedAt || page.filedAt ? rows.get(page.draft.caseId) : undefined;
+    if (!row) return page;
+    const next = join(page, row);
+    rows.set(row.caseId, next.row);
+    return next.page;
+  });
+  const log = lists.log.map((r) => (was.get(r.caseId) === r ? rows.get(r.caseId)! : r));
+  const other = (a: readonly unknown[], b: readonly unknown[]) => a.some((x, i) => x !== b[i]);
+  const [toPages, toLog] = [other(pages, lists.pages), other(log, lists.log)];
+  return toPages || toLog ? { ...lists, pages: toPages ? pages : lists.pages, log: toLog ? log : lists.log } : lists;
+}
+/** Filed by its own page's mark, or sent by the filing record. */
+const wasSent = (page: GasCase, lists: CaseLists) => !!page.filedAt || isSent(lists.filing[page.draft.caseId]);
+
+/** `next` with every case that this change touched in step. `hidden`: a label that may have been sent, out of sight. */
+export function keepOneSet(base: CaseLists, next: CaseLists, now: Date, hidden: (label: string) => boolean = () => false): CaseLists {
+  if (next.pages === base.pages && next.log === base.log) return next;
+  const pages = new Map(base.pages.map((p) => [p.id, p]));
+  const rows = new Map(base.log.map((r) => [r.caseId, r]));
+  return eachPair(next, (page, row) => {
+    const old = pages.get(page.id);
+    const was = { page: old, row: rows.get(row.caseId) ?? (old && rows.get(old.draft.caseId)) };
+    if (was.page === page && was.row === row) return { page, row };
+    return matched(page, row, was, { sent: wasSent(page, next) || hidden(row.caseId), at: now.toISOString() });
+  });
+}
+
+/**
+ * Every logged case in step, for those that differ from before; run at launch. No log entry changes, so no count does,
+ * and a second run finds nothing.
+ */
+export const joinAll = (lists: CaseLists, now: Date): CaseLists =>
+  eachPair(lists, (page, row) => matched(page, row, {}, { sent: wasSent(page, lists), at: now.toISOString() }));

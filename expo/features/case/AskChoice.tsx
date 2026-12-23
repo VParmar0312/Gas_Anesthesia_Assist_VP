@@ -32,7 +32,7 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
   const answer = (v: string, isOther: boolean) => {
     setFailed(false);
     if (inRoom) void markRoom(c.id);
-    // Preserve the local answer without modifying a submitted or confirmed record.
+    // A submitted or confirmed entry is not changed: the page keeps its values, and its history the answer (S-356).
     if (isSent({ status: displayStatus(c, filing[c.draft.caseId]?.status) })) {
       void saveCase(c.id, (x) =>
         answerAsk(x, a.field, v, new Date(), isOther),

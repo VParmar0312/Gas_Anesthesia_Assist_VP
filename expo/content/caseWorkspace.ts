@@ -214,6 +214,13 @@ function givenValues(c: AcgmeCase, was?: AcgmeCase): Record<string, unknown> {
   );
 }
 
+/** S-356: rowAsPage where the page counts, also in what was taken off it: the row keeps only its notes and its older link. */
+export function rowFromPage(row: AcgmeCase, page: GasCase): AcgmeCase {
+  const { reconcile, legacyId } = row;
+  const own = { ...(reconcile ? { reconcile } : {}), ...(legacyId ? { legacyId } : {}) };
+  return rowAsPage({ ...page.draft, ...own } as AcgmeCase, page);
+}
+
 const ASKED = { asa: "ASA class", ageBand: "Patient age band" } as const;
 type Asked = keyof typeof ASKED;
 /** S-456: true when the field holds what an unanswered one holds (placeholders); any other value was given. */
@@ -223,7 +230,7 @@ const isPlaceholder = (c: AcgmeCase, f: Asked) =>
 const owedAsks = (row: AcgmeCase) =>
   (["asa", "ageBand"] as const).filter((f) => notedFields(row.reconcile, FINISH).includes(ASKED[f]));
 /** S-456: what nobody ever answered on this page: Gas's own question over a placeholder. */
-const neverGiven = (page: GasCase) =>
+export const neverGiven = (page: GasCase) =>
   openRequiredAsks({
     draft: page.draft,
     asks: page.asks?.filter((a) => a.board && (a.field === "asa" || a.field === "ageBand") && isPlaceholder(page.draft, a.field)),
@@ -259,8 +266,8 @@ export function pageAsRow(page: GasCase, row: AcgmeCase, was?: AcgmeCase): GasCa
 
 /**
  * S-456: a page and a log row that a backup brought together; nothing says which is newer. What only one was given goes
- * on the page. An ASA class, Emergency or age band given to both that differs is asked again. In any other field the
- * row's value counts when `rowCounts`, else the page's.
+ * on the page. An ASA class, Emergency or age band given to both that differs is asked again, over the row's value when
+ * `rowCounts`, else the page's. In any other field the row's value counts (S-356).
  */
 export function pageMeetsRow(page: GasCase, row: AcgmeCase, rowCounts: boolean): GasCase {
   // A question of Gas's own over a placeholder was never answered. Any other asks about an answer already given: that
@@ -283,7 +290,8 @@ export function pageMeetsRow(page: GasCase, row: AcgmeCase, rowCounts: boolean):
   ]).map((a) =>
     a.field === "asa" && differ("emergency") ? { ...a, question: "ASA class? Then check Emergency." } : a,
   );
-  const met = pageAsRow(page, (rowCounts ? its : { ...its, ...mine }) as unknown as AcgmeCase);
+  const answers = Object.entries(mine).filter(([f]) => !rowCounts && ["asa", "emergency", "ageBand"].includes(f));
+  const met = pageAsRow(page, { ...its, ...Object.fromEntries(answers) } as unknown as AcgmeCase);
   const asks = [...again, ...open, ...(met.asks ?? [])].filter(
     (a, i, all) => all.findIndex((x) => x.field === a.field) === i,
   );

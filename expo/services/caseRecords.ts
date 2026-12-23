@@ -33,7 +33,7 @@ import {
   type StoredCase,
   type Unread,
 } from "../content/storedCase";
-import { casesOver, changedParts, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
+import { casesOver, changedParts, inStep, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
 import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
 import { readMany, type GasStorage } from "./gasStorage";
 import { markLogged } from "./logTrash";
@@ -260,7 +260,9 @@ export class CaseRecords implements Cases {
     if (this.onOld) return this.oldCases.change(fn);
     this.mustRead();
     const base = this.lists;
-    const { next, result } = fn({ ...base, unreadable: NONE });
+    const now = { ...base, unreadable: NONE };
+    const { next: asked, result, quiet } = fn(now);
+    const next = inStep(now, asked, this.now(), this.hides);
     const parts = changedParts(base, next);
     if (!parts.length) return result;
     await this.storage.mayWrite();
@@ -276,7 +278,7 @@ export class CaseRecords implements Cases {
     } catch {
       const e = new NotSaved(change.order.filter((n) => this.cases.get(n) !== was.get(n)).length, change.order.length);
       this.publish();
-      parts.forEach((p) => this.views[p].refuse(e.message));
+      if (!quiet) parts.forEach((p) => this.views[p].refuse(e.message));
       throw e;
     }
     this.publish(parts, change.order.length ? next : {});

@@ -7,13 +7,14 @@ import { isFilingStates } from "../content/acgme/filingStatus";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { isTrash } from "../content/acgme/trash";
 import { isGasCases } from "../content/caseWorkspace";
+import { keepOneSet } from "../content/oneSet";
 import { emptyLists, type CaseLists, type Part } from "../content/storedCase";
 import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
 
 /** Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. */
 export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part> };
-/** `trashLast`: only Restore sets it, for the order of the old stores. */
-export type Change<R> = { next: CaseLists; result: R; trashLast?: true };
+/** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
+export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
 export interface Cases {
   load(): Promise<void>;
   /** Runs `fn` once, on the lists as they are after every change asked for before. If it throws, nothing changes. */
@@ -45,6 +46,13 @@ export function changedParts(base: CaseLists, next: CaseLists): Part[] {
 export function mustKnow(now: CasesNow, ...parts: Part[]) {
   if (parts.some((p) => now.unreadable.has(p))) throw new Error("Storage is unavailable. Recover it before saving.");
 }
+
+/**
+ * S-356: the change with a logged case's page and log row kept the same. While the filing record cannot be read, what may
+ * not change is not known (D-13), so they stay as the change left them, and a later launch brings them together.
+ */
+export const inStep = (base: CasesNow, next: CaseLists, now: Date, hidden?: (label: string) => boolean): CaseLists =>
+  base.unreadable.has("filing") ? next : keepOneSet(base, next, now, hidden);
 
 type List = CaseLists[Part];
 const sameList = (a: List, b: List) => {
@@ -102,7 +110,7 @@ export function casesOver(stores: { [P in Part]?: Store<CaseLists[P]> }, saveMan
     });
     for (const [p, was] of written) await write(p, was);
   };
-  const save = async (base: CaseLists, next: CaseLists, order: Part[]) => {
+  const save = async (base: CaseLists, next: CaseLists, order: Part[], quiet?: true) => {
     const steps = order.filter((p) => !sameList(base[p], next[p])).map((p): Step => [p, next[p]]);
     // A row that changes on its way to Trash changes in the log first: closed between, the two copies are the same, so
     // Delete or Restore can finish. A row that stays in the log keeps its own values.
@@ -131,7 +139,7 @@ export function casesOver(stores: { [P in Part]?: Store<CaseLists[P]> }, saveMan
     } catch {
       const e = new NotSaved();
       // Said on Today and the Log tab: putting a list back cleared it.
-      for (const [p] of steps) store(p).refuse(e.message);
+      for (const [p] of steps) store(p).refuse(quiet ? null : e.message);
       throw e;
     }
   };
@@ -142,9 +150,10 @@ export function casesOver(stores: { [P in Part]?: Store<CaseLists[P]> }, saveMan
       const run = queue.then(async () => {
         await load();
         const base = now();
-        const { next, result, trashLast } = fn(base);
+        const { next: asked, result, trashLast, quiet } = fn(base);
+        const next = inStep(base, asked, new Date());
         mustKnow(base, ...changedParts(base, next));
-        await save(base, next, trashLast ? TRASH_LAST : ORDER);
+        await save(base, next, trashLast ? TRASH_LAST : ORDER, quiet);
         return result;
       });
       queue = run.catch(() => {});

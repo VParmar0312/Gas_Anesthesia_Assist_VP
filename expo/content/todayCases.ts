@@ -5,9 +5,9 @@
  */
 import { checklistProgress } from "./caseSections";
 import { addDays, roomClock } from "./serviceDay";
-import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
+import { AcgmeCase, asGiven, caseProblems, FINISH, withoutAnswers } from "./acgme/caseModel";
 import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
-import { deriveStatus, GasCase, owed } from "./caseWorkspace";
+import { deriveStatus, GasCase, openRequiredAsks, owed } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
 import { loggedInWeek, weekOf } from "./week";
@@ -71,7 +71,8 @@ export const rowOwes = (c: AcgmeCase, state?: { status?: string }): boolean =>
 
 /**
  * "To finish": case records logged with fields still owed, and case-log drafts saved to finish later (their reconcile
- * notes or the fields ACGME still needs). Owed fields are named, never just counted.
+ * notes or the fields ACGME still needs). Owed fields are named, never just counted. S-356: each case once, so Today,
+ * Weekly review and the Log tab count the same; one with an import's note is settled on the Log tab's sheet (finishPage).
  */
 export function toFinish(
   cases: GasCase[],
@@ -86,7 +87,20 @@ export function toFinish(
       deriveStatus(c) === "done" &&
       actionable(c.draft.caseId),
   );
-  const fromCases: ToFinish[] = unfinished.map((c) => ({
+  const linked = new Map(unfinished.map((c) => [c.draft.caseId, c]));
+  const fromLog: ToFinish[] = withoutSamples(log)
+    .filter((c) => actionable(c.caseId))
+    .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).some((n) => !n.startsWith(FINISH)))
+    .filter((c) => rowOwes(c, states[c.caseId]))
+    .map((c) => withoutAnswers(asGiven(c), openRequiredAsks(linked.get(c.caseId) ?? {})))
+    .map((c) => ({
+      kind: "log",
+      id: c.caseId,
+      title: `${c.date} · ${c.procedure ?? c.caseId}`,
+      owed: caseProblems(c).length ? caseProblems(c) : ["check what was done"],
+    }));
+  const listed = new Set(fromLog.map((f) => f.id));
+  const fromCases: ToFinish[] = unfinished.filter((c) => !listed.has(c.draft.caseId)).map((c) => ({
     kind: "case",
     id: c.id,
     title: `${c.draft.date} · ${c.draft.procedure ?? "Case"}`,
@@ -95,18 +109,6 @@ export function toFinish(
       (word) => !caseProblems(c.draft).includes(word),
     ),
   }));
-  const linked = new Set(unfinished.map((c) => c.draft.caseId));
-  const fromLog: ToFinish[] = withoutSamples(log)
-    .filter((c) => actionable(c.caseId))
-    .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).some((n) => !n.startsWith(FINISH)))
-    .filter((c) => rowOwes(c, states[c.caseId]))
-    .map(asGiven)
-    .map((c) => ({
-      kind: "log",
-      id: c.caseId,
-      title: `${c.date} · ${c.procedure ?? c.caseId}`,
-      owed: caseProblems(c).length ? caseProblems(c) : ["check what was done"],
-    }));
   return [...fromCases, ...fromLog];
 }
 

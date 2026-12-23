@@ -80,8 +80,8 @@ export class Store<T> implements StoreView<T> {
     this.current = { data, error, loaded: true, writeError: null };
     this.listeners.forEach((f) => f());
   }
-  /** Y-07b: a refused change leaves the data and its read state as they were and records why it was not saved. */
-  refuse(message: string) {
+  /** Y-07b: a refused change leaves the data and its read state as they were and records why it was not saved. Null: nothing to say. */
+  refuse(message: string | null) {
     if (this.current.writeError === message) return;
     this.current = { ...this.current, writeError: message };
     this.listeners.forEach((f) => f());

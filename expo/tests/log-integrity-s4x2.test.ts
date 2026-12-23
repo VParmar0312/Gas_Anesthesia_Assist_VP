@@ -525,9 +525,22 @@ test("S-208 to S-210 (D-13, ADR-001): a filed or sent case's filing record and p
   await saveToLog(s.cases, ["case-1", "case-2"], later, "finish-later");
   assert.deepEqual(s.acgme.snapshot().data, []);
   assert.equal(s.trash.snapshot().data.length, 2);
-  // Restore against the edited and filed page: no refusal, the page unchanged.
-  for (const entry of [...s.trash.snapshot().data]) await restoreLogged(s.cases, entry, later);
-  assert.equal(JSON.stringify(s.workspace.snapshot().data), workBefore);
+  // Restore against the edited and filed page: no refusal, the filed entry as it was. S-356: the page shows that entry,
+  // and its history keeps the class it had, once (over the records, from the edit on); nothing else on a page changes.
+  const entries = [...s.trash.snapshot().data];
+  for (const entry of entries) await restoreLogged(s.cases, entry, later);
+  assert.deepEqual(entries.map((t) => s.acgme.snapshot().data.find((r) => r.caseId === t.case.caseId)), entries.map((t) => t.case));
+  const back = one(s.workspace, "case-2");
+  assert.equal((back.draft as ProcedureCase).asa, 2);
+  const kept = "matched to your case log; this page had ASA 3";
+  assert.equal(back.history.filter((h) => h.added === kept).length, 1);
+  const rest = (pages: GasCase[]) =>
+    JSON.stringify(
+      pages.map((c) =>
+        c.id === "case-2" ? { ...c, draft: { ...c.draft, asa: 0 }, history: c.history.filter((h) => h.added !== kept) } : c,
+      ),
+    );
+  assert.equal(rest(s.workspace.snapshot().data), rest(JSON.parse(workBefore)));
   assert.equal(s.acgme.snapshot().data.length, 2);
   assert.equal(JSON.stringify(filing.snapshot().data), record, "the filing record is untouched");
 });
