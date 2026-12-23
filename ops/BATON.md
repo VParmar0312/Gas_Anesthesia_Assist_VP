@@ -15,7 +15,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, sessions 6 and 7 run on in one sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit: S-472, S-473 and S-477. 3,076 of 3,076 tests, e2e 33 of 33. `main` = b7679e04 (S-349, gate 13 of 13) |
+| Last pushed commit | this commit: S-472, S-473 and S-477. 3,076 of 3,076 tests, e2e 33 of 33. `main` = eb8f7c8b (gate 13 of 13) |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 2,767 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
 | Row in hand | S-351, S-352, S-097, S-239 (then S-244), S-358 (then S-359) and S-241 are being built in worktrees |

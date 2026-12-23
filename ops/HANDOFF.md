@@ -19,6 +19,24 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode sessions 6 and 7, one sitting (Claude Opus 5.6 on the Mac, 22 to 23 Dec 2026 PST, D-122).** Branch
+`claude/ultracode-s6`. **Session 6a is done:** every case is one stored record with a backup of the version before it, an
+action on a case is one write, and the four old lists are views of it (S-343 to S-349, `ops/adr/`; results in ADR-007 §12 and
+`ops/guides/DEVICE-SMOKE.md`). From 6b and 7: Progress counts only finished cases (S-343, S-240, S-245), bold doses in crisis
+steps (S-350), staff names (S-460, part 1), the pediatric page on a later day (S-243, S-472, S-473), ACGME's page closed by iOS
+(S-246), two same names on ACGME's form (S-357), one row per use on drug pages (S-361), a dose for the typed weight, off by
+default (S-098), the end-of-shift reminder (S-099), the weight read from a plan (S-477), accuracy bounds (P-09e, P-09a1).
+What is still open, and which patches wait, is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
+older one, export a full backup; do not go back to an older build after it** (phone pack step 1a).
+
+**Lessons (sessions 6 and 7).** (1) A reader of free text needs three answers: right, wrong and "cannot tell". The first
+S-477 rule took a number whatever stood beside it; the second broke "110 kg IBW 60 kg", the commoner order. The one that held
+classifies every number, then leaves the box empty when two disagree. (2) A review with its own generator found that in three
+minutes; the lead's 41 examples had not. (3) Six to seven agents is what this Mac takes, load 65; a test that sleeps can fail
+then. (4) One subagent committed in the main checkout and undid it itself; every brief now says read-only on the main
+checkout, and the lead should look at `git reflog` before a commit. (5) Prove a storage change by killing the app at chosen
+moments (`scripts/kill-test.py`), not only at the end of a write.
+
 **After session 5: the four approved choices (22 Dec 2026; the owner: "Approve all four", D-121).** Done: a built-in starter
 asks for the ASA class and age (S-436); Ready to file shows three cards, then Show all (S-446); `case-build` with the newer
 name rules is on gas-dev, version 13, its downloaded source equal to the repository's, a signed-out request refused (401), no
