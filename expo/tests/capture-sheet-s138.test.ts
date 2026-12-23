@@ -174,8 +174,11 @@ test("S-138 (4): both lock covers draw in one frame; the sheet's cover keeps its
   assert.ok(frame.length > 0, "CoverFrame comes before GuardedSheet");
   assert.match(
     frame,
-    /fill \? StyleSheet\.absoluteFill : \{ flex: 1 \},\s*\{ backgroundColor: t\.bg, justifyContent: "center", padding: 20 \},/,
+    /<ScrollView\s*style=\{\[\s*fill \? StyleSheet\.absoluteFill : \{ flex: 1 \},\s*\{ backgroundColor: t\.bg \},\s*\]\}\s*contentContainerStyle=\{\{\s*flexGrow: 1,\s*justifyContent: "center",\s*gap: 12,\s*padding: 20,/,
+    "S-513: it scrolls, for text larger than the screen",
   );
+  // S-513: at the accessibility sizes the card is its title and Unlock, so crisis under it is in view.
+  assert.match(host, /const large = useWindowDimensions\(\)\.fontScale >= ACCESSIBILITY_SCALE;[\s\S]*?\{large \? null : <Txt muted>/);
   const sheet = host.slice(host.indexOf("export function GuardedSheet("), host.indexOf("export function AppLockCover("));
   const cover = sheet.slice(sheet.indexOf('if (show === "cover")'), sheet.indexOf("return <>{children}</>;"));
   assert.match(cover, /return \(\s*<CoverFrame>\s*<UnlockCard \/>/);

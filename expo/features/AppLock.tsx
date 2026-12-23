@@ -6,10 +6,12 @@
  * iOS and Android only: the web preview has no lock.
  */
 import React from "react";
-import { AppState, Modal, Platform, StyleSheet, View } from "react-native";
+import { AppState, Modal, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LockSession } from "../services/lockSession";
 import { clearWhenAway, clearWhenLocked, clearWhenOff } from "../content/sharedValues";
 import { appLockStore, preferencesStore, useStore } from "../services/data";
@@ -115,13 +117,17 @@ export function useAppLock() {
   }, [loaded, setting.enabled]);
 }
 
-/** The unlock card shown in place of anything personal. */
+/**
+ * The unlock card shown in place of anything personal. S-513: at the accessibility text sizes only its title and button,
+ * so Crisis protocols under it on the lock screen is in view on a small iPhone.
+ */
 export function UnlockCard() {
   const { ready } = useLock();
+  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   return (
     <Card tone="slate">
       <Heading>Your cases are locked</Heading>
-      <Txt muted>Crisis checklists, calculators and the library stay open.</Txt>
+      {large ? null : <Txt muted>Crisis checklists, calculators and the library stay open.</Txt>}
       <Button title="Unlock" disabled={!ready} onPress={() => void unlock()} />
     </Card>
   );
@@ -161,21 +167,32 @@ export function GuardedModal(props: React.ComponentProps<typeof Modal>) {
  * written out in each cover (accepted, not shared): each cover's way out differs (the root navigates, the sheet lets
  * its route go and dismisses), and the crisis tests read those buttons where they are (app-lock.test.ts,
  * crisis-chip.test.ts), which a shared button component would hide from them.
+ * S-513: it scrolls, because at the largest text sizes the card and the buttons are taller than a small iPhone.
  */
 function CoverFrame({
   fill = false,
   children,
 }: React.PropsWithChildren<{ fill?: boolean }>) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <View
+    <ScrollView
       style={[
         fill ? StyleSheet.absoluteFill : { flex: 1 },
-        { backgroundColor: t.bg, justifyContent: "center", padding: 20 },
+        { backgroundColor: t.bg },
       ]}
+      contentContainerStyle={{
+        flexGrow: 1,
+        justifyContent: "center",
+        gap: 12,
+        padding: 20,
+        paddingTop: insets.top + 20,
+        paddingBottom: insets.bottom + 20,
+      }}
+      contentInsetAdjustmentBehavior="never"
     >
       {children}
-    </View>
+    </ScrollView>
   );
 }
 

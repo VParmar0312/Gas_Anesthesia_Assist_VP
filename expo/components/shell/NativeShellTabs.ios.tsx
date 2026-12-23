@@ -9,6 +9,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Text, type ColorValue } from "react-native";
 import { Pressable } from "../../features/Pressable";
+import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
 import { textRoles } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
@@ -93,7 +94,8 @@ export default function NativeShellTabs() {
             onPress={() => router.navigate("/(tabs)/or")}
             style={{ flex: 1, justifyContent: "center", paddingHorizontal: 16, minHeight: 44 }}
           >
-            <Text numberOfLines={1} style={{ ...textRoles.body, color: t.text }}>
+            {/* S-513: the bar is one line high at every text size. */}
+            <Text numberOfLines={1} maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ ...textRoles.body, color: t.text }}>
               {`In room · ${room}`}
             </Text>
           </Pressable>
