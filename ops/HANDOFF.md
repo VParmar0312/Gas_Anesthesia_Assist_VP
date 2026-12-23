@@ -19,7 +19,31 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
-**UltraCode session 5, first sitting (Claude Opus on the Mac, 22 Dec 2026 UTC, D-117; IN PROGRESS, not finished).**
+**UltraCode session 5 END (Claude Opus on the Mac, second sitting, 22 Dec 2026; the owner: "continue with the rest of
+session 5").** Branch `claude/ultracode-s5`, commits a9c85632 to 041809f3. All units of session 5 are applied: names typed
+after the age (S-338, S-341), case list import and its Undo (s5-g), crisis pages and late sheets (s5-h), the calculator
+tray (S-207), and the second bug hunt (55 confirmed findings, S-376 to S-425) with its fixes: reading typed lines and
+boards, the log's open answers, calculators, double taps. Corrections to existing clinical text: dantrolene has no hard
+10 mg/kg limit (S-364 to S-366, D-120), two LAST limits as ASRA prints them (S-363), the Anticoag footer (S-365) and the Blood
+tab's ranking line (S-402); each is in the Corrections table. U5.5: cold start on a Release build 1.88 s (Pro) and 1.21 s
+(SE); time to log in rows L-04 and P-04. Native matrix: 136 pictures, looked at; it gave S-448. An independent review of
+the changes the lead made after each unit's last review gave S-450 to S-454, one of them severity 3 in the log (an answer
+the resident gave was replaced); a second review gave S-455 (names), S-456 (page and log row) and S-457 (large text). All are done: typed lines and boards (S-454, four reviews), names in typed text (S-455, three reviews) and in imported lists (S-458), the case page and its log row (S-456), large text (S-457). Looked at on the iPhone 17 Pro simulator on the final code: a typed line with a name and a hedged block, a skipped ASA question, To finish, the answer given on the case page, Delete and Undo, and the import of a list with names. That look gave two fixes (an imported "TKA for" with the name gone, cards with no space between them) and S-462. Left open: S-426 to S-447, S-449, S-459 (page and log row, rare cases), S-460 (names still kept), S-461 (readings still blank or wrong), S-462 (Log tab, small), S-444 (looks on a real phone).
+Two letters are written and wait for the owner to send them. Numbers: section 3.
+
+**Lessons (session 5, second sitting).** (1) The small edits a lead makes after the last review are where the faults were:
+14 in reading typed lines, 4 in the log. Have those read too, by someone with their own generated inputs, before main moves.
+(2) How far a "no", "possible" or "h/o" reaches decides both kinds of fault: too short stores a false fact, too long drops a
+true one (see 6). Count right, asked and wrong per field against the old code. (3) React Native lays out a growing box with
+`flexBasis: "auto"` differently from the web: give it a `minWidth`, and look on the simulator. A wrapping row of full-width items overlaps what follows on the phone and not
+on the web: use a plain column (S-457). (4) The web export reports a
+font scale of 1, so a layout that branches on the text size is only seen on a simulator. (5) When a page and a log row both
+hold a question, an answer must be written to both in one step (`answerLogged` in `expo/services/workspaceLog.ts`). (6) A reader of typed text needs a safe default: after a
+"no" or a "possible", an unknown word must leave the field blank and asked. A list of words that let the hedge through is never
+complete; four rounds went into learning that (S-454). (7) Give each reviewer their own generator, and let a reviewer who
+finds a fault also try the fix and measure it: the last round of S-454 and of S-455 closed that way without another build.
+
+**UltraCode session 5, first sitting (Claude Opus on the Mac, 22 Dec 2026 UTC, D-117; finished in the second sitting, above).**
 Branch `claude/ultracode-s5`. Done and applied: a v1.0.0 case keeps its fields on upgrade (S-258); a filing cut short
 stays in view (S-252 to S-254); Log it opens the log sheet on iPhone (S-327); 18 number faults in calculators and
 pediatric sizing with four Corrections rows (S-281 to S-298); typed and pasted cases read as written or asked about
@@ -541,9 +565,11 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 5, first sitting)
+## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 5 END)
 
-**Now** (369b62dc, gate `scratch/ultracode/s5/gate/final/summary.txt`; 31 of 31 closing browser checks, `scratch/ultracode/s5/end`): tests 2,488 of 2,488; 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
+**Now** (041809f3, gate `scratch/ultracode/s5/gate/close/summary.txt`; closing browser checks `scratch/ultracode/s5/end2`, 31 of 31, second-tap-check 10 of 10, bug-bash-taps-check 17 of 17, safety-net-check 28 of 28 on its own export with EXPO_PUBLIC_GAS_CRASH_PROBE=1; on the ordinary export it fails by design): tests 2,693 of 2,693; 13 of 13 steps exit 0. The four evals (deid, board, plans, first-detail) print the same as before S-454 and S-455.
+
+**Session 5, first sitting** (369b62dc, gate `scratch/ultracode/s5/gate/final/summary.txt`; 31 of 31 closing browser checks, `scratch/ultracode/s5/end`): tests 2,488 of 2,488; 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
 `node scripts/surface-budget.js <dist> --ax5` exits 0 (12 screens at two sizes, 0 dose units broken) and
 `node scripts/review-pack.js <dist> --out <dir> --reach` exits 0 (74 primaries). perf-check on a quiet Mac: Today 548 ms, Log
 0/300/1000 609/742/746, Plan 994 (S-342).
@@ -567,7 +593,7 @@ unchanged; `--port 0` is any free port), so audits can run beside each other.
 ```sh
 cd expo
 npm ci                         # exit 0
-npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2397/2397 tests (UltraCode session 4 end; 2109 at the session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
+npm run check                  # exit 0: tsc clean (with and without Metro's typed routes), eslint 0 warnings, 2693/2693 tests (UltraCode session 5 end; 2397 at the session 4 end; 2109 at the session 3 end, 85b252c; 1939 at the second sitting; 1913 at the session 2 pause, 787a049; 1858 at the third sitting, 1735 at session 1 end), "Content structure valid"
 npm run test:e2e               # exit 0: 21 of 21 at the session 3 end (17 before; Chromium on the mock ACGME pages; Playwright 1.63.0)
 npx expo export --platform web # exit 0
 node ../scripts/surface-budget.js dist   # exit 0, 14 screens: 6 within budget, 8 over, 0 enforced failures, 6 enforced since S-125 (setup-lap-chole joined ENFORCED, 18 Dec 2026); earlier 5 within, 9 over; 2 reported with no budget (run 139; /or 18/34/1 with a case, GAS2-S041-1)

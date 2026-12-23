@@ -6,6 +6,19 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode session 5, second sitting • 22 Dec 2026 UTC • Claude Opus on the Mac
+- Applied, in order: a9c85632 S-363 to S-365; 93879480 S-342; 70e103fd S-366 (D-120); 8c87f07a S-368; 99c71df0 S-256;
+  b989f1c4 s5-g (S-263, S-268, S-270, S-299 to S-312, S-369); fd532b5f S-370; 5e2cbbff s5-h (S-272 to S-280, S-313 to
+  S-320); e130fea4 S-207; cdadfe9c S-335, S-340; 0698b167 S-325, S-331, S-371; 3dd2d741 S-374; 39bfb8eb S-156;
+  154cdf07 S-338, S-341; 740a054b S-400 to S-402, S-404 to S-408, S-422; 20d6e95e S-378 to S-380, S-384, S-390, S-398;
+  95ab2a9e S-376, S-377, S-381, S-382, S-387 to S-389, S-391, S-393, S-399; 3f4e174e S-409 to S-418; 071c9570 S-445;
+  44bb4676 S-448; d4b915d3 S-450 to S-453; 405e243b S-457; 1308c70c S-456; ae2fea0c S-455, S-458; 492bf6a7 S-454; 041809f3 import fixes after the simulator look.
+- Second bug hunt: 55 confirmed findings, rows S-376 to S-425. Timed on Release builds: cold start and time to log (L-04,
+  P-04). Native matrix scratch/ultracode/s5/native/end, 136 pictures.
+- Independent review of the lead's own late changes: scratch/ultracode/s5/leadrev. It gave S-450 to S-458; looked at on the iPhone 17 Pro simulator on the final code: a typed line with a name and a hedged block, a skipped ASA question, To finish, the answer given on the case page, Delete and Undo, and the import of a list with names. That look gave two fixes (an imported "TKA for" with the name gone, cards with no space between them) and S-462.
+- Tests 2,488 -> 2,693. Gate scratch/ultracode/s5/gate/close; closing browser checks scratch/ultracode/s5/end2.
+- Owner items GAS2-S5-11 to S5-16; the ranked list is at the top of ops/OWNER-REVIEW.md.
+
 ### UltraCode session 5, first sitting • 22 Dec 2026 UTC (to about 05:30) • Claude Opus on the Mac
 - D-117, same sitting as the session 4 END. U5.3, U5.4, U5.6 and U5.8 done on the simulator; U5.7 bug bash round 1: five
   personas, 62 reports, 62 confirmed (S-259 to S-320). One round only; the second was not run.

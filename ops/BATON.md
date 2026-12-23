@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac, session 5, second sitting (owner, 21 Dec 2026: continue with the rest of session 5) |
-| Updated | 2026-12-22 UTC, about 14:00 |
-| Branch | claude/ultracode-s5 (main is still at a6a2cd3d: it moves forward only after the closing gate) |
-| Last pushed commit | this commit; before it 95ab2a9e (s5-p) and 20d6e95e (s5-q); 2,631/2,631 tests |
-| Last reviewed commit | every unit had an adversarial review. Changed by the lead after the last review and not read by a second reader: 154cdf07 (whole-word name masking), 20d6e95e (TYPED_BLOCK, ownOperation in content/acgme/board.ts) and 95ab2a9e (startFromTemplate asks): review these first |
-| Starting checks | 2,631 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | s5-s, double taps in the OR and crisis pages (S-409 to S-418), workflow wf_663d414b-b95: built, in review. Patch scratch/ultracode/s5/patch/s5-s.patch applies on this commit with --3way. All other units of session 5 are applied |
-| Next step | Apply s5-s when its review passes; time to log on a Release build (U5.5, L-04, P-04); native matrix; closing gate; records; fast-forward main. Then session 6a: order in the program section 7, plans in ops/design/APPROVED-CHANGES.md |
-| Uncommitted intentions | None in the main tree. The worktree scratch/ultracode/wt/s5-s holds the unapplied work: do not delete it |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-6 is a small one |
+| Held by | nobody: session 5 is finished (Claude Opus 5.6 on the Mac). The next model takes it |
+| Updated | 2026-12-22 UTC, session 5 END |
+| Branch | claude/ultracode-s5; main is fast-forwarded to the same commit after the green closing gate |
+| Last pushed commit | this commit (records); before it 041809f3 (import fixes), 492bf6a7 (S-454), ae2fea0c (S-455, S-458), 1308c70c (S-456); 2,693/2,693 tests |
+| Last reviewed commit | 492bf6a7: every unit had an adversarial review. Applied by the lead from the reviewer measured patches and not read again by a second person: the last fixes of S-454 and S-455, and content/acgme/maskNames.ts (moved from readCapture.ts for S-458) |
+| Starting checks | 2,693 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Row in hand | none |
+| Next step | Session 6a, the case store: order in section 7 of ops/prompts/ULTRACODE-PROGRAM.md, plans in ops/design/APPROVED-CHANGES.md. Round 1 is S-344 (design note), S-238 (receipts in the backup) and S-237. S-459 (page and log row, rare cases) belongs with the single case record of 6a |
+| Uncommitted intentions | None |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; open and new: S5-13 to S5-16; S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
