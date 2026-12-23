@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody. Last: UltraCode program, Claude Opus 5.6 on the Mac, sessions 6 and 7 closed |
+| Held by | UltraCode program, Claude Opus 5.6 on the Mac, same sitting (D-122): the unbuilt rows of sessions 6 and 7 |
 | Updated | 2026-12-23 UTC, end of the sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
 | Last pushed commit | this commit (docs only). App code: 6bac6ddd, 3,245 of 3,245 tests, e2e 70 of 70, gate 13 of 13; `main` = 6bac6ddd |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 3,245 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | None in part built. Next row: S-353 (are these already on ACGME?), then S-354, S-355, S-095 (6b) |
-| Next step | S-353 to S-355 and S-095; S-096 with S-471, S-356; S-360, U7.3 (specs: ops/design/APPROVED-CHANGES.md); S-514 (My checklists and local notes while locked, severity 3); then U8.1 proof 2 and U8.2 |
+| Row in hand | S-353, S-354 with S-355, S-360 and S-514, each in its own git worktree under scratch/ultracode/wt (s6-353, s6-354, s7-360, s8-514), cut from 52e878b9. Nothing of them is on this branch yet |
+| Next step | Land each after an independent read and the full checks, then gate and move `main`. Then S-095 (with K-36a), S-096 with S-471, S-356 (briefs in scratch/ultracode/s6/args, specs in ops/design/APPROVED-CHANGES.md), then U7.3, U8.1 proof 2 and U8.2 |
 | Uncommitted intentions | None. Native looks still to do: "Not my case" in the batch, filing on ACGME's page and the held older case (phone items 429 to 435) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
