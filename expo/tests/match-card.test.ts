@@ -116,3 +116,36 @@ test("'Show me' is guarded like the fill and carries only the label", () => {
   assert.ok(s.includes('input[type="password"]'));
   assert.ok(!/submit|fetch\(|cookie/i.test(s));
 });
+
+test("S-357: a missing word with something on the page, and a name listed twice, say what to do and stay shut", () => {
+  const lines = intendedValues({ ...c, vascularAccess: ["Arterial line"] });
+  const values = Object.fromEntries(lines.map((v) => [v.id, v.value]));
+  const missing = matchCard(
+    lines,
+    filled(
+      { ...values, vascularAccess: ["Access A"] },
+      { notOffered: { vascularAccess: ["Arterial line"] } },
+    ),
+  );
+  const line = missing.rows.find((r) => r.id === "vascularAccess");
+  assert.equal(line?.status, "check");
+  assert.equal(
+    line?.why,
+    "Not offered on the form: Arterial line · page: Access A",
+  );
+  assert.equal(missing.ready, false);
+  const twice = matchCard(
+    intended,
+    filled({ ...perfect, attending: null }, { twice: ["attending"] }),
+  );
+  assert.equal(twice.summary, "8 match · 1 to set");
+  assert.equal(
+    twice.rows.find((r) => r.id === "attending")?.why,
+    "Listed more than once on the form: Attending A. Pick the right one on ACGME's page.",
+  );
+  assert.equal(twice.ready, false);
+  // The page puts one of the two back by itself as Gas clears the field: still nobody's pick.
+  const putBack = matchCard(intended, filled(perfect, { twice: ["attending"] }));
+  assert.equal(putBack.summary, "8 match · 1 to set");
+  assert.equal(putBack.ready, false);
+});

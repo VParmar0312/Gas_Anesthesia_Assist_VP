@@ -68,6 +68,8 @@ export type FillMessage =
       notFound: string[];
       /** Field id → intended labels the page does not offer. */
       notOffered: Record<string, string[]>;
+      /** S-357: fields whose intended name the page lists more than once, left blank for the resident to pick. */
+      twice?: string[];
     };
 
 /** Parse a message from the page; anything malformed is ignored (the page is not trusted). */
@@ -88,7 +90,8 @@ export function parseFillMessage(data: string): FillMessage | null {
       typeof m.readBack === "object" &&
       Array.isArray(m.notFound) &&
       m.notOffered &&
-      typeof m.notOffered === "object"
+      typeof m.notOffered === "object" &&
+      (m.twice === undefined || Array.isArray(m.twice))
     )
       return m;
   } catch {
@@ -189,7 +192,12 @@ const SCRIPT =
     Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
     fire(el);
   };
-  var notFound = [], notOffered = {}, found = {};
+  var notFound = [], notOffered = {}, found = {}, twice = [];
+  // S-357: the repeated name Gas last cleared in each field, for this case on this page load. Another case or a new page
+  // starts empty, so a pick made for one case is never kept for another.
+  var caseId = payload.fields.filter(function (f) { return f.id === "caseId"; }).map(function (f) { return f.value; })[0];
+  if (!window.__gasCleared || window.__gasCleared.caseId !== caseId) window.__gasCleared = { caseId: caseId, names: {} };
+  var cleared = window.__gasCleared.names;
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
   ordered.forEach(function (f) {
     var el = locate(f);
@@ -199,10 +207,23 @@ const SCRIPT =
     var want = Array.isArray(f.value) ? f.value : [f.value];
     if (f.type === "text" || f.type === "date") return setValue(el, String(f.value));
     if (f.type === "select") {
-      var idx = -1;
-      for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) idx = k;
-      if (idx < 0) { notOffered[f.id] = want; return; }
-      el.selectedIndex = idx;
+      var hits = [], blank = -1;
+      for (var k = 0; k < el.options.length; k++) {
+        if (norm(el.options[k].textContent) === want[0]) hits.push(k);
+        if (blank < 0 && el.options[k].value === "") blank = k;
+      }
+      if (!hits.length) { notOffered[f.id] = want; return; }
+      if (hits.length > 1) {
+        // Gas cannot tell two same names apart: clear the field once, then keep only what the resident picks.
+        if (cleared[f.id] === want[0] && hits.indexOf(el.selectedIndex) >= 0) return;
+        cleared[f.id] = want[0];
+        twice.push(f.id);
+        if (read(f, el) === null) return;
+        el.selectedIndex = blank;
+        fire(el);
+        return;
+      }
+      el.selectedIndex = hits[0];
       fire(el);
       return;
     }
@@ -211,12 +232,13 @@ const SCRIPT =
     if (missing.length) notOffered[f.id] = missing;
     el.forEach(function (x, n) {
       var on = want.indexOf(labels[n]) >= 0;
-      if (f.type === "radio" ? on && !x.checked : on !== x.checked) x.click();
+      // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
+      if (f.type === "radio" || missing.length ? on && !x.checked : on !== x.checked) x.click();
     });
   });
   var readBack = {};
   payload.fields.forEach(function (f) { readBack[f.id] = read(f, found[f.id]); });
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice });
 })`;
 
 /**

@@ -2,8 +2,8 @@
  * D-24: the match card (ADR-001 §3.6). After the fill script reads every field back, Gas compares what the page holds
  * with what it intended and sorts each field into one of three groups:
  *   match: the page holds exactly the intended value;
- *   set:   Gas had no value the form accepts (required and blank, an option the page does not offer, or the field was
- *          not found); the resident sets it on ACGME's page;
+ *   set:   Gas had no value the form accepts (required and blank, an option the page does not offer or lists more than
+ *          once, or the field was not found); the resident sets it on ACGME's page;
  *   check: the page holds something other than what Gas intended (including a value in a field Gas left empty).
  * A field in "set" that the resident then fills on ACGME's page counts as a match on the next read-back.
  * The resident can submit only when nothing is in "set" or "check" (D-39).
@@ -83,7 +83,14 @@ export function matchCard(
     }
     if (f.action === "fill") {
       const missing = filled.notOffered[f.id];
-      if (same(f.value, onPage)) rows.push({ ...base, status: "match" });
+      // Before the match: a page that puts one of the same names back by itself is not the resident's pick.
+      if (filled.twice?.includes(f.id))
+        rows.push({
+          ...base,
+          status: "set",
+          why: `Listed more than once on the form: ${show(f.value)}. Pick the right one on ACGME's page.`,
+        });
+      else if (same(f.value, onPage)) rows.push({ ...base, status: "match" });
       else if (missing?.length && onPage === null)
         rows.push({
           ...base,
@@ -94,7 +101,9 @@ export function matchCard(
         rows.push({
           ...base,
           status: "check",
-          why: `Gas: ${show(f.value)} · page: ${show(onPage)}`,
+          why: missing?.length
+            ? `Not offered on the form: ${missing.join(", ")} · page: ${show(onPage)}`
+            : `Gas: ${show(f.value)} · page: ${show(onPage)}`,
         });
     } else if (f.action === "resident") {
       if (onPage === null)

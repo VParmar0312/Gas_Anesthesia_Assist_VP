@@ -122,3 +122,19 @@ test("messages from the page are parsed strictly", () => {
   };
   assert.deepEqual(parseFillMessage(JSON.stringify(ok)), ok);
 });
+
+test("S-357: the list of names the page repeats is optional, and anything but a list is ignored", () => {
+  const base = {
+    type: "filled",
+    mapVersion: 1,
+    readBack: {},
+    notFound: [],
+    notOffered: {},
+  };
+  const twice = { ...base, twice: ["attending"] };
+  assert.deepEqual(parseFillMessage(JSON.stringify(twice)), twice);
+  assert.equal(
+    parseFillMessage(JSON.stringify({ ...base, twice: "attending" })),
+    null,
+  );
+});

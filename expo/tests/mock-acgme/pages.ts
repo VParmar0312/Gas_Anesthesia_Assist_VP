@@ -7,7 +7,12 @@
  */
 import { FieldMap, MapField } from "../../content/acgme/fieldmap";
 
-export type ProgramLists = { sites: string[]; attendings: string[] };
+export type ProgramLists = {
+  sites: string[];
+  attendings: string[];
+  /** S-357: the attending (by index) the page opens with already chosen; none by default. */
+  chosen?: number;
+};
 
 /** Synthetic option labels for fields whose real options are not known before D-31. Test-only. */
 export const pageOptions: Record<string, string[]> = {
@@ -49,7 +54,10 @@ function control(f: MapField, n: number, lists: ProgramLists): string {
       return `<div class="row"><label for="${id}">${esc(f.label)}</label><input id="${id}" name="${id}" type="${f.type}"></div>`;
     case "select":
       return `<div class="row"><label for="${id}">${esc(f.label)}</label><select id="${id}" name="${id}"><option value="">Select…</option>${opts
-        .map((o, i) => `<option value="o${i}">${esc(o)}</option>`)
+        .map(
+          (o, i) =>
+            `<option value="o${i}"${f.id === "attending" && i === lists.chosen ? " selected" : ""}>${esc(o)}</option>`,
+        )
         .join("")}</select></div>`;
     case "radio":
     case "checkbox":

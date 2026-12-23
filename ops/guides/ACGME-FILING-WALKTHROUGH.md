@@ -57,10 +57,13 @@ and are unknown on the live site (D-31).
 | Each case, Submit | 2 Gas taps (Submit, Next ready case) plus finding the form on ACGME's site again | 1 Gas tap (Submit); the next case opens and fills by itself |
 | Each case, Submit all | not available | 1 tap for all n cases (4 cases: 1 tap instead of 8) |
 
-Two things are not known until a resident tries the live site (D-31). First, whether ACGME's page goes to the case
+Three things are not known until a resident tries the live site (D-31). First, whether ACGME's page goes to the case
 list after Submit, as Gas's mock site does; if it does not, the resident opens the list (and taps **Check again**)
 before the case counts as filed, and Submit all stops there. Second, whether the remembered form address opens a
 blank form by itself; Gas keeps only the path, not any query string.
+Third (S-357), what the attending list does: whether it reloads or refills after another field changes, and whether it can
+hold the same name twice. Gas clears a name that is listed twice and waits for the resident's pick; if the page reloads the
+list each time, that pick cannot stay and the case is submitted on ACGME's page by hand.
 
 ## What a resident tester should check (synthetic case only)
 

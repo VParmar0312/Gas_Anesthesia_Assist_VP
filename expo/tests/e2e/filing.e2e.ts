@@ -50,7 +50,7 @@ after(async () => {
   await mock?.close();
 });
 
-async function signedInPage(): Promise<{
+async function signedInPage(url = mock.url): Promise<{
   page: Page;
   messages: FillMessage[];
 }> {
@@ -60,7 +60,7 @@ async function signedInPage(): Promise<{
     const m = parseFillMessage(s);
     if (m) messages.push(m);
   });
-  await page.goto(mock.url + PATHS.signIn);
+  await page.goto(url + PATHS.signIn);
   await page.fill("#u", "synthetic-resident");
   await page.fill("#p", "synthetic-password");
   await page.click("button[type=submit]");
@@ -312,3 +312,145 @@ test("if the page changed after the resident reviewed it, Gas stops and does not
   assert.equal(page.url(), mock.url + PATHS.entry);
   await page.close();
 });
+
+/** S-357: fill, or read the page again, and return the match card. */
+async function readCard(page: Page, messages: FillMessage[], c: AcgmeCase) {
+  await page.evaluate(buildFillScript(fieldMap, intendedValues(c), site()));
+  const m = messages.at(-1);
+  if (m?.type !== "filled") throw new Error("not filled");
+  const card = matchCard(intendedValues(c), m);
+  return { card, row: (id: string) => card.rows.find((r) => r.id === id) };
+}
+const lineCase = (vascularAccess: string[]): AcgmeCase => ({
+  ...header,
+  caseId: "G-5T9W7",
+  kind: "procedure",
+  ageBand: "≥65 years",
+  asa: 2,
+  emergency: false,
+  anesthesia: ["General"],
+  lifeThreatening: "None",
+  difficultAirway: "None",
+  airwayTechniques: [],
+  vascularAccess,
+  monitoring: [],
+});
+const attendingSelect = (page: Page) =>
+  page
+    .locator("label", { hasText: "Attending" })
+    .locator("xpath=following-sibling::select");
+const attendingIndex = (page: Page) =>
+  attendingSelect(page).evaluate((s) => (s as HTMLSelectElement).selectedIndex);
+
+test("S-357: with a word the form lacks, reading again keeps the resident's tick and never opens Submit", async () => {
+  const c = lineCase(["Arterial line", "Access B"]);
+  const { page, messages } = await signedInPage();
+  const before = mock.submits;
+  await readCard(page, messages, c);
+  await page.getByLabel("Access A").check();
+  const { card, row } = await readCard(page, messages, c);
+  assert.equal(await page.getByLabel("Access A").isChecked(), true);
+  assert.equal(await page.getByLabel("Access B").isChecked(), true);
+  assert.equal(row("vascularAccess")?.status, "check");
+  assert.equal(
+    row("vascularAccess")?.why,
+    "Not offered on the form: Arterial line · page: Access A, Access B",
+  );
+  assert.equal(card.ready, false);
+  const intended = intendedValues(c);
+  assert.equal(
+    buildSubmitScript(
+      fieldMap,
+      c.caseId,
+      intended,
+      card,
+      confirmationFor(c.caseId, intended, card),
+      site(),
+    ),
+    null,
+  );
+  assert.equal(mock.submits, before);
+  await page.close();
+});
+
+test("when the form offers every word, reading again still clears an extra tick", async () => {
+  const c = lineCase(["Access A"]);
+  const { page, messages } = await signedInPage();
+  await readCard(page, messages, c);
+  await page.getByLabel("Access B").check();
+  const { card } = await readCard(page, messages, c);
+  assert.equal(await page.getByLabel("Access B").isChecked(), false);
+  assert.equal(card.ready, true);
+  await page.close();
+});
+
+for (const chosen of [undefined, 1])
+  test(`S-357: a name listed twice is left to the resident, and the pick is kept (page opens with ${chosen === undefined ? "none" : "one"} chosen)`, async () => {
+    const twice = await startMockAcgme(0, fieldMap, {
+      sites: ["Children's"],
+      attendings: ["Attending A", "Attending B", "Attending B"],
+      chosen,
+    });
+    try {
+      const c = painCase("G-6V2X8");
+      const { page, messages } = await signedInPage(twice.url);
+      const first = await readCard(page, messages, c);
+      assert.equal(await attendingIndex(page), 0, "neither is chosen");
+      assert.equal(first.row("attending")?.status, "set");
+      assert.match(
+        first.row("attending")?.why ?? "",
+        /^Listed more than once on the form: Attending B/,
+      );
+      assert.equal(first.card.ready, false);
+      // Still blank on a second read; a different name is cleared, never kept.
+      assert.equal(
+        (await readCard(page, messages, c)).row("attending")?.status,
+        "set",
+      );
+      await attendingSelect(page).selectOption({ index: 1 });
+      assert.equal(
+        (await readCard(page, messages, c)).row("attending")?.status,
+        "set",
+      );
+      assert.equal(await attendingIndex(page), 0);
+      for (const index of [2, 3]) {
+        await attendingSelect(page).selectOption({ index });
+        const again = await readCard(page, messages, c);
+        assert.equal(
+          await attendingIndex(page),
+          index,
+          "the resident's own pick stays",
+        );
+        assert.equal(again.card.ready, true);
+      }
+      // Another case in the same page load starts again: the old pick is not this case's.
+      const other = await readCard(page, messages, painCase("G-6V2X9"));
+      assert.equal(other.row("attending")?.status, "set");
+      await attendingSelect(page).selectOption({ index: 3 });
+      assert.equal(
+        (await readCard(page, messages, c)).row("attending")?.status,
+        "set",
+      );
+      // The other case has no attending in Gas; the one picked for it is not kept for this case either.
+      const none = { ...painCase("G-6V2X9"), attending: "" };
+      await readCard(page, messages, none);
+      await attendingSelect(page).selectOption({ index: 3 });
+      assert.equal((await readCard(page, messages, none)).card.ready, true);
+      assert.equal(
+        (await readCard(page, messages, c)).row("attending")?.status,
+        "set",
+      );
+      assert.equal(await attendingIndex(page), 0);
+      // A new page load starts again too, whatever that page opens with.
+      await page.goto(twice.url + PATHS.entry);
+      assert.equal(
+        (await readCard(page, messages, c)).row("attending")?.status,
+        "set",
+      );
+      assert.equal(await attendingIndex(page), 0);
+      assert.equal(twice.submits, 0);
+      await page.close();
+    } finally {
+      await twice.close();
+    }
+  });
