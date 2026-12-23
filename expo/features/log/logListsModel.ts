@@ -5,9 +5,9 @@
  * strings only: when, a title, up to four facts and what the case still owes or what is next.
  */
 import { caseProblems, FINISH, type AcgmeCase } from "../../content/acgme/caseModel";
-import { isHeld, isSent, type FilingState } from "../../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent, type FilingState } from "../../content/acgme/filingStatus";
 import { needsReview, notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
-import { fileFromLine } from "../../content/acgme/filingScreen";
+import { BY_WORD, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
 import { toFinish } from "../../content/todayCases";
@@ -184,6 +184,8 @@ export function loggedCard(
   if (inPreparation) return at("preparing", "finish in preparation");
   if ((c.reconcile ?? []).length) return toFinishCard(c, today);
   if (caseProblems(c).length) return at("toFinish");
+  // S-351: neutral, as a changed case; green is for a case Gas read on the list.
+  if (isByWord({ status })) return { ...at("planned", BY_WORD), standing: true };
   if (notYetFileable(c, today)) {
     const from = fileFromLine(c.date, today);
     return at("planned", from.charAt(0).toLowerCase() + from.slice(1));

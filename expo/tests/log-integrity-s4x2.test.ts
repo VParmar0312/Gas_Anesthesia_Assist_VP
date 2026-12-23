@@ -169,7 +169,7 @@ test("S-175: without a workspace the old calls behave as before (D-14 trash, tes
 
 test("S-175: the Log tab passes the workspace and the sent filter to delete and restore", () => {
   const list = fileText("features/CaseList.tsx").replace(/\s+/g, " ");
-  assert.match(list, /deleteLogged\( caseRecords, selected, new Date\(\), \(id\) => !filing\.loaded \|\| !!filing\.error \|\| \["filed", "submitted", "changed"\]\.includes\(filing\.data\[id\]\?\.status \?\? ""\), \)/);
+  assert.match(list, /deleteLogged\( caseRecords, selected, new Date\(\), \(id\) => !filing\.loaded \|\| !!filing\.error \|\| isSent\(filing\.data\[id\]\), \)/);
   assert.match(list, /restoreLogged\(caseRecords, item, new Date\(\), maybeSent\)/);
   // FinishCase's "In your case log" lines key on the workspace case's loggedAt, which the delete clears.
   assert.match(fileText("features/case/FinishCase.tsx").replace(/\s+/g, " "), /\{c\.loggedAt \? \(/);

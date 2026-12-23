@@ -5,7 +5,7 @@
  */
 import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { isHeld, isSent, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
 import type { Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
@@ -53,7 +53,7 @@ export async function receiveFilings(s: FilingStores, b: Backup, now: Date): Pro
     for (const a of arriving) {
       const mine = next[a.id];
       const receipt = b.filings[a.id];
-      const sent = isSent(receipt) || receipt?.status === "byWord";
+      const sent = isSent(receipt) || isByWord(receipt);
       if (!sent && (mine || here.has(a.id) || a.notYet)) continue;
       const kept = moreAdvanced(
         mine,

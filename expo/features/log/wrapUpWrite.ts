@@ -1,4 +1,4 @@
-import { type FilingState, isHeld } from "../../content/acgme/filingStatus";
+import { type FilingState, isByWord, isHeld } from "../../content/acgme/filingStatus";
 import { suggestedFields, type GasCase } from "../../content/caseWorkspace";
 import { removedFromLog } from "../../content/logFlow";
 import { wrapUpApply, type WrapAnswer } from "./wrapUpModel";
@@ -48,4 +48,7 @@ export const wrapUpHeld = (
   left: string[],
   states: Record<string, FilingState>,
 ): number =>
-  cases.filter((c) => log.includes(c.id) && !left.includes(c.id) && isHeld(states[c.draft.caseId])).length;
+  cases.filter((c) => {
+    const s = states[c.draft.caseId];
+    return log.includes(c.id) && !left.includes(c.id) && (isHeld(s) || isByWord(s));
+  }).length;

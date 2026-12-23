@@ -9,11 +9,13 @@ import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildFillScript,
   buildListReadScript,
+  buildStructureScript,
   FillMessage,
   FillSite,
   ListMessage,
   parseFillMessage,
   parseListMessage,
+  parseStructureMessage,
 } from "../../content/acgme/fillScript";
 import {
   findOnList,
@@ -22,6 +24,7 @@ import {
   nextFiling,
 } from "../../content/acgme/filingStatus";
 import { AcgmeCase } from "../../content/acgme/caseModel";
+import { spellingOffer, withSpelling } from "../../content/acgme/spelling";
 import { matchCard } from "../../content/acgme/matchCard";
 import {
   buildSubmitScript,
@@ -454,3 +457,40 @@ for (const chosen of [undefined, 1])
       await twice.close();
     }
   });
+
+test("S-358: the offer comes only from what the form lacks and the resident chose; with it on the case, every field matches", async () => {
+  const names = { sites: ["Main OR"], attendings: ["A, Attending", "B, Attending", "B, Attending"] };
+  const own = await startMockAcgme(0, fieldMap, names);
+  try {
+    let c: AcgmeCase = { ...lineCase(["Arterial line", "Access B"]), site: "Main OR", attending: "Attending A" };
+    const { page, messages } = await signedInPage(own.url);
+    let listed: string | undefined;
+    await page.exposeFunction("__heard", (s: string) => void (listed = s));
+    const offers = async () => {
+      await readCard(page, messages, c);
+      const m = messages.at(-1)!;
+      await page.evaluate(`{ const was = window.__gasBridge; window.__gasBridge = window.__heard; ${buildStructureScript(fieldMap, site())}; window.__gasBridge = was; }`);
+      await page.waitForTimeout(50);
+      const shapes = parseStructureMessage(listed!);
+      if (m.type !== "filled" || shapes?.type !== "structure") throw new Error("not read");
+      return intendedValues(c).flatMap((f) => spellingOffer(f, m, shapes.fields[f.id]?.options ?? []) ?? []);
+    };
+    assert.deepEqual(await offers(), [], "nothing chosen yet");
+    await attendingSelect(page).selectOption({ index: 2 });
+    assert.deepEqual(await offers(), [], "a name listed twice");
+    await attendingSelect(page).selectOption({ index: 1 });
+    await page.getByLabel("Access A").check();
+    const found = await offers();
+    assert.deepEqual(found.map((o) => o.pair), [
+      { field: "attending", gas: "Attending A", acgme: "A, Attending" },
+      { field: "vascularAccess", gas: "Arterial line", acgme: "Access A" },
+    ]);
+    assert.equal((await readCard(page, messages, c)).card.ready, false);
+    c = found.reduce(withSpelling, c);
+    assert.equal((await readCard(page, messages, c)).card.ready, true);
+    assert.equal(own.submits, 0);
+    await page.close();
+  } finally {
+    await own.close();
+  }
+});

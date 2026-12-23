@@ -1,6 +1,7 @@
 import React from "react";
 import { AsyncButton } from "../../components/ui";
 import { boardAsa } from "../../content/boardAsa";
+import { isSent } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
 import { answerAsk, type GasCase } from "../../content/caseWorkspace";
 import {
@@ -20,9 +21,7 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
   if (
     !hint ||
     !c.asks?.some((a) => a.board && a.field === "asa") ||
-    ["submitted", "filed", "changed"].includes(
-      displayStatus(c, filing[c.draft.caseId]?.status),
-    )
+    isSent({ status: displayStatus(c, filing[c.draft.caseId]?.status) })
   )
     return null;
   return (

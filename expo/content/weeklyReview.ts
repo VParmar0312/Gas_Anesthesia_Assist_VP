@@ -15,7 +15,7 @@ import {
   needsReview,
   type Reviews,
 } from "./acgme/batch";
-import { FilingState, isHeld } from "./acgme/filingStatus";
+import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
@@ -49,7 +49,7 @@ export interface WeeklyReview {
   upcoming: { id: string; date: string; title: string }[];
 }
 
-/** Logged in Gas but not on the resident's ACGME list, by why. */
+/** Logged in Gas but not on the resident's ACGME list, by why. A case on ACGME by the resident's word is not one. */
 export interface NotFiled {
   /** Every logged case not on the list: ready + submitted + incomplete + waiting + toCheck, always. */
   total: number;
@@ -88,12 +88,13 @@ export function notFiled(
     waiting = 0,
     toCheck = 0;
   for (const c of log) {
-    const s = filing[c.caseId]?.status ?? "ready";
-    if (s === "filed" || s === "changed") continue;
-    if (s === "submitted") submitted++;
+    const s = filing[c.caseId];
+    // S-351: on ACGME by the resident's word; one that owes a field is named under To finish.
+    if (isRead(s) || isByWord(s)) continue;
+    if (s?.status === "submitted") submitted++;
     else if (needsReview(c, reviews) || caseProblems(c).length) incomplete++;
     else if (notYetFileable(c, today)) waiting++;
-    else if (isHeld(filing[c.caseId])) toCheck++;
+    else if (isHeld(s)) toCheck++;
     else ready++;
   }
   return {

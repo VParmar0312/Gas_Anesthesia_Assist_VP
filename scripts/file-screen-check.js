@@ -83,6 +83,37 @@ server.listen(0, async () => {
     await page.waitForTimeout(800);
     out.push(["Not on ACGME goes to the Log, where it is ready to file", new URL(page.url()).pathname === "/log" && /Ready to file \(1\)/.test(await text()) && !/Check your ACGME list first/.test(await text())]);
 
+    // S-351: "Already on ACGME" takes the case out of filing; the same screen has the way back, and it asks first.
+    const buttons = (name) => page.getByRole("button", { name }).filter({ visible: true }).count();
+    await go(`/file/${id}`);
+    await tap("Already on ACGME");
+    await page.waitForTimeout(800);
+    out.push(["Already on ACGME: the screen says so, with nothing to copy or submit", (await text()).includes("Gas has not read it there") && (await buttons(/^(Copy|Submit)/)) === 0 && (await storage.read(page, "filing"))[id].status === "byWord"]);
+    out.push(["the Log has it under neither Ready to file nor Check your ACGME list first", await onLog(/Logged/) && !/Ready to file \(|Check your ACGME list first/.test(await text())]);
+    await tap("Progress");
+    out.push(["complete, it counts in Progress", /1 recorded case/.test(await text()) && !/count yet|not counted here/.test(await text())]);
+    // D-119: without its attending it is in progress; one tap finishes it, and it is still not ready to file.
+    const [whole] = await storage.read(page, "log");
+    const other = { ...whole, caseId: "G-22222" };
+    await storage.write(page, "log", [{ ...whole, attending: "", reconcile: ["Finish: Attending"] }, other]);
+    await storage.write(page, "filing", { [id]: { status: "byWord", saidAt: "2026-12-22T12:00:00.000Z" }, "G-22222": { status: "byWord", saidAt: "2026-12-22T12:00:00.000Z" } });
+    await go(`/file/${id}`);
+    out.push(["without its attending the screen says what Gas needs", /Gas still needs: Attending\. It stays under To finish until then\./.test(await text())]);
+    out.push(["and it is under To finish", await onLog(/To finish/)]);
+    await tap("Attending A");
+    await page.waitForTimeout(800);
+    out.push(["one tap finishes it, still by the resident's word", new RegExp(`Finished ${id}: Attending A\\. On ACGME, by your word\\.`).test(await text()) && !/Ready to file/.test(await text())]);
+    await storage.write(page, "log", [whole]);
+    yes = false;
+    await go(`/file/${id}`);
+    await tap("Not on ACGME after all");
+    await page.waitForTimeout(800);
+    out.push(["Not on ACGME after all asks, and No keeps it", asked.length === 3 && (await storage.read(page, "filing"))[id].status === "byWord"]);
+    yes = true;
+    await tap("Not on ACGME after all");
+    await page.waitForTimeout(800);
+    out.push(["yes makes it ready to file again", new URL(page.url()).pathname === "/log" && /Ready to file \(1\)/.test(await text())]);
+
     // S-238: a held case whose label is not a Gas label keeps it until the list is checked; a new label would lose the hold.
     const at = "2026-12-22T12:00:00.000Z";
     const draft = { kind: "procedure", caseId: "case7", date: "2026-12-01", procedure: "Appendectomy", yearInProgram: 2, ageBand: "12 to <65 years", site: "Main OR", attending: "Attending A", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None", airwayTechniques: [], vascularAccess: [], monitoring: [] };
@@ -97,7 +128,7 @@ server.listen(0, async () => {
     out.push(["its log sheet offers the list check, not a new label", (await button("Make a new Gas label").count()) === 0 && (await button("Check ACGME list").count()) === 1]);
     await tap("Check ACGME list");
     await page.waitForTimeout(800);
-    out.push(["that opens its filing screen", page.url().endsWith("/file/case7") && /Look for case7 on your list\.[^]*It stays under To finish\./.test(await text())]);
+    out.push(["that opens its filing screen", page.url().endsWith("/file/case7") && /Look for case7 on your list\.[^]*it stays under To finish\./.test(await text())]);
     await tap("Not on ACGME");
     await page.waitForTimeout(800);
     await sheet();

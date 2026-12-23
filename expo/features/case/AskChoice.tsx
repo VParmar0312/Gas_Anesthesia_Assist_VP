@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button, Choice, Field, Notice } from "../../components/ui";
+import { isSent } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
 import {
   answerAsk,
@@ -29,11 +30,7 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
   const answer = (v: string, isOther: boolean) => {
     setFailed(false);
     // Preserve the local answer without modifying a submitted or confirmed record.
-    if (
-      ["submitted", "filed", "changed"].includes(
-        displayStatus(c, filing[c.draft.caseId]?.status),
-      )
-    ) {
+    if (isSent({ status: displayStatus(c, filing[c.draft.caseId]?.status) })) {
       void saveCase(c.id, (x) =>
         answerAsk(x, a.field, v, new Date(), isOther),
       ).catch(() => setFailed(true));

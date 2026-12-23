@@ -22,7 +22,9 @@ import {
   FilingEvent,
   findOnList,
   fingerprint,
+  isByWord,
   isHeld,
+  isRead,
 } from "./filingStatus";
 import {
   LearnedSite,
@@ -76,8 +78,8 @@ export type FlowContext = {
 export function startFlow(state?: FilingState): Flow {
   if (state?.status === "submitted")
     return { step: "submitted", caseDate: state.caseDate };
-  if (isHeld(state)) return { step: "submitted", held: true };
-  if (state?.status === "filed" || state?.status === "changed")
+  if (isHeld(state) || isByWord(state)) return { step: "submitted", held: true };
+  if (isRead(state))
     return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
   return { step: "open" };
 }

@@ -6,7 +6,7 @@
 import { checklistProgress } from "./caseSections";
 import { addDays } from "./serviceDay";
 import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
-import type { FilingState } from "./acgme/filingStatus";
+import { type FilingState, isSent } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
@@ -56,8 +56,7 @@ export function toFinish(
   log: AcgmeCase[],
   states: Record<string, FilingState> = {},
 ): ToFinish[] {
-  const actionable = (id: string) =>
-    !["filed", "submitted", "changed"].includes(states[id]?.status);
+  const actionable = (id: string) => !isSent(states[id]);
   // U3.7 (S-083): the welcome sample is never to finish, as a case record or as a log entry.
   const unfinished = cases.filter(
     (c) =>

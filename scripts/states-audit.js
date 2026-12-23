@@ -33,7 +33,7 @@ const ROUTES = [
 const KEYS = [
   "gas:cases:v1", "gas:rotations:v1", "gas:board:v1", "gas:targets:v1",
   "gas:siri-inbox:v1", "gas:ai-consent:v1", "gas:app-lock:v1", "gas:filing-reminder:v1",
-  "gas:acgme-site:v1", "gas:case-templates:v1", "gas:attending-prefs:v1", "gas:drug-sets:v1",
+  "gas:acgme-site:v1", "gas:acgme-spellings:v1", "gas:case-templates:v1", "gas:attending-prefs:v1", "gas:drug-sets:v1",
   "gas:plan-templates:v1", "gas:phrases:v1", "gas:entry-notes:v1", "gas:my-checklists:v1", "gas:preferences:v1", "gas:checklist:v1",
   "gas:crisis:v1", "gas:pediatric:v1", "gas:searches:v1",
   ...Object.values(require("./case-storage").KEYS.old),

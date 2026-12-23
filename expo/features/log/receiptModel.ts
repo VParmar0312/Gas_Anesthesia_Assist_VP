@@ -7,7 +7,7 @@
  * can go to the filing screen at once. Save as template moved to the shortcuts (Save the last case as a template).
  */
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import type { FilingState } from "../../content/acgme/filingStatus";
+import { type FilingState, isSent } from "../../content/acgme/filingStatus";
 import { withoutBatch } from "./tally";
 
 export type ReceiptAction = "file" | undefined;
@@ -25,10 +25,6 @@ export function receiptCases(
 export function receiptLabel(all: readonly AcgmeCase[]): string {
   return all.length > 1 ? `${all.length} cases` : (all[0]?.caseId ?? "");
 }
-
-/** A filing state that means the case has gone to ACGME: Submit was tapped, read-back found it, or it changed since. */
-const sentToAcgme = (s: FilingState | undefined): boolean =>
-  s?.status === "submitted" || s?.status === "filed" || s?.status === "changed";
 
 /**
  * Undo shows on a receipt whose cases are all still in the log and none of which has been submitted, filed or changed
@@ -49,7 +45,7 @@ export function receiptUndo(
   const ids = new Set(log.map((c) => c.caseId));
   return (
     all.length > 0 &&
-    all.every((c) => ids.has(c.caseId) && !sentToAcgme(filing.data[c.caseId]))
+    all.every((c) => ids.has(c.caseId) && !isSent(filing.data[c.caseId]))
   );
 }
 

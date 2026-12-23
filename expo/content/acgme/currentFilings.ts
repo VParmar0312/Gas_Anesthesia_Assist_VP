@@ -1,6 +1,6 @@
 import type { AcgmeCase } from "./caseModel";
 import { fieldMaps, intendedValues } from "./fieldmap";
-import { type FilingState, fingerprint } from "./filingStatus";
+import { type FilingState, fingerprint, isRead } from "./filingStatus";
 
 type States = Record<string, FilingState>;
 
@@ -15,7 +15,7 @@ export function currentFilings(log: AcgmeCase[], receipts: States): States {
   let result = receipts;
   for (const c of log) {
     const receipt = receipts[c.caseId];
-    if (receipt?.status !== "filed" && receipt?.status !== "changed") continue;
+    if (!isRead(receipt)) continue;
     const map = fieldMaps[receipt.mapVersion];
     // Imports and legacy receipts may have no comparable fingerprint.
     if (!map || !/^[0-9a-f]{8}$/.test(receipt.fingerprint)) continue;

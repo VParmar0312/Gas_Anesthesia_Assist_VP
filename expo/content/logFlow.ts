@@ -6,7 +6,7 @@
 import { countsTowardLabels } from "./acgme/explainLabels";
 import { dayTitle } from "../utils/dayTitle";
 import { caseProblems, inSentence, uniqueCaseId } from "./acgme/caseModel";
-import { CHECK_LIST } from "./acgme/filingScreen";
+import { BY_WORD, CHECK_LIST } from "./acgme/filingScreen";
 import { DELETED_FROM_LOG } from "./acgme/trash";
 import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
@@ -210,7 +210,7 @@ export function loggedMessage(
 /**
  * S-163: the Log tab's note after one tap finishes a To finish case where it stands. A case dated after today is not
  * in Ready to file, so the note ends with the filing screen's line instead ("Can be filed from Mon 21 Dec"), as a held
- * case's does (S-238, CHECK_LIST).
+ * case's does (S-238, CHECK_LIST) and one on ACGME by the resident's word (S-351, BY_WORD).
  */
 export function finishedNote(caseId: string, value: string, fileFrom?: string): string {
   return `Finished ${caseId}: ${value}. ${fileFrom ? `${fileFrom}.` : "Ready to file."}`;
@@ -261,6 +261,12 @@ export function heldLabelLine(c: GasCase): string {
   if (c.loggedAt)
     return `In your case log${asks ? `; ${asks} still owed` : ""}. ${CHECK_LIST}, then ${NEW_LABEL_STEP}.`;
   return `${asks ? `When you log it, Gas will ask for: ${asks}. ` : ""}Log it and check your ACGME list before you ${NEW_LABEL_STEP}.`;
+}
+
+/** S-351: owedLine for a logged case that is on ACGME by the resident's word: what is owed finishes it, not files it. */
+export function byWordLine(c: GasCase): string {
+  const asks = inSentence(owed(c).filter((w) => !isLabelFault(w))).join(", ");
+  return `In your case log${asks ? `; ${asks} still owed` : ""}. ${BY_WORD}.${labelFault(c) ? ` To finish it, ${NEW_LABEL_STEP}.` : ""}`;
 }
 
 /**

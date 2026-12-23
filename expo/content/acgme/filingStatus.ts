@@ -16,7 +16,7 @@ export type FilingState =
   | { status: "draft" }
   | { status: "ready" }
   | { status: "held"; heldAt: string; from: "restore" | "reset" }
-  /** S-351: the resident says it is on ACGME; Gas has not read it there. Read, not written yet. */
+  /** S-351: the resident says it is on ACGME; Gas has not read it there. Never offered for filing, never `filed`. */
   | { status: "byWord"; saidAt: string }
   | {
       status: "submitted";
@@ -51,18 +51,36 @@ export type FilingEvent =
       mapVersion: number;
       fingerprint: string;
     }
-  /** S-238: the resident looked at their ACGME list and the held case is not on it. */
+  /** S-238: the resident looked at their ACGME list and the case, held or on ACGME by their word, is not on it. */
   | { type: "saidNotOnAcgme"; complete: boolean }
+  /** S-351: the resident says the case is on ACGME already. Only saidNotOnAcgme undoes it. */
+  | { type: "saidOnAcgme"; at: string }
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
   | { type: "listRead"; at: string; found: string | null; mapVersion: number };
 
+/*
+ * S-351: every question about a status is asked here, so a new state is settled in one place. Any other list of
+ * statuses fails tests/filing-by-word.test.ts.
+ */
+type Has = { status?: string } | undefined;
+
 /** Submitted, filed or changed since filing: the case has, or may have, an entry on ACGME that Gas never touches. */
-export const isSent = (s: { status?: FilingState["status"] } | undefined): boolean =>
+export const isSent = (s: Has): boolean =>
   s?.status === "submitted" || s?.status === "filed" || s?.status === "changed";
 
+/** Read on the resident's ACGME list (D-13): filed, or changed in Gas since. */
+export const isRead = <S extends Has>(s: S): s is Extract<S, { status: "filed" | "changed" }> =>
+  s?.status === "filed" || s?.status === "changed";
+
 /** S-238: it may be on ACGME and Gas has not seen it there: looked for on the list, never offered for filing. */
-export const isHeld = (s: { status?: FilingState["status"] } | undefined): boolean =>
-  s?.status === "held" || s?.status === "byWord";
+export const isHeld = (s: Has): boolean => s?.status === "held";
+
+/** S-351: on ACGME by the resident's word. It can still be edited and finished in Gas (D-119), so it is not `isSent`. */
+export const isByWord = (s: Has): boolean => s?.status === "byWord";
+
+/** No state yet, ready or missing a field: the only cases that may be offered for filing, once complete. */
+export const mayBeOffered = (s: Has): boolean =>
+  !s?.status || s.status === "ready" || s.status === "draft";
 
 export const initialFiling = (complete: boolean): FilingState => ({
   status: complete ? "ready" : "draft",
@@ -113,7 +131,9 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
         };
       return s;
     case "saidNotOnAcgme":
-      return isHeld(s) ? initialFiling(e.complete) : s;
+      return isHeld(s) || isByWord(s) ? initialFiling(e.complete) : s;
+    case "saidOnAcgme":
+      return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at } : s;
   }
 }
 

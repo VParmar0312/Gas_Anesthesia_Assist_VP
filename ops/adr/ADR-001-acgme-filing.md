@@ -62,6 +62,9 @@ credential ever leaves ACGME's page.
   option; every ACGME required field has a source; a fixture of synthetic cases fills to the expected values.
 - A change to the live form ships as a new map version; old versions stay so a case filed under v3 can be audited.
 
+S-358: when the form lacks a word Gas has and the resident chooses one there, ACGME's word is written into the case, not
+translated at fill time, so the receipt and the case agree.
+
 ## 5. Health check (does ACGME's form still match the map?)
 
 - **No server-side check.** A Gas server visiting ACGME would be the vendor access the ACGME prohibits.
@@ -83,6 +86,7 @@ credential ever leaves ACGME's page.
 | `byWord` | The resident says it is on ACGME; Gas has not read it there. Never offered for filing | Read from backups since S-238; first written by S-351 |
 | `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list | Read-back |
 | `filed` | Seen in the resident's ACGME list, with ACGME case number and time | Read-back only |
+| `byWord` (S-351) | The resident said the case is on ACGME; Gas has not read it there. Never offered for filing, never shown as filed | The resident's "Already on ACGME", from no state, draft, ready or held. Only their "Not on ACGME after all" undoes it, after a question; Reset filing status makes it held |
 | `on ACGME, not in Gas` / `needs resolution` | From reconciliation (§6.1) | Read-back |
 
 Nothing else sets `filed`. Editing a filed case in Gas marks it `changed since filing` and offers the steps to edit it

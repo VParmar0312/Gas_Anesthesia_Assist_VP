@@ -31,6 +31,7 @@ import { SymbolGlyph } from "../../components/ui/clinical";
 import {
   acgmeCaseStore,
   acgmeSiteStore,
+  caseRecords,
   filingStore,
   workspaceStore,
   useStore,
@@ -47,7 +48,8 @@ import {
 import {
   initialFiling,
   applyFilingEvents,
-  isHeld,
+  isByWord,
+  isRead,
   nextFiling,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
@@ -76,6 +78,7 @@ import {
 } from "../../content/acgme/submitGate";
 import {
   recordTap,
+  sayOnAcgme,
   settleTap,
   type Attempt,
 } from "../../services/filingAttempt";
@@ -113,6 +116,7 @@ import {
 } from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
 import {
+  BY_WORD,
   CHECK_LIST,
   fileDay,
   fileFromLine,
@@ -143,7 +147,7 @@ const STATUS: Record<string, string> = {
   draft: "Missing an ACGME field",
   ready: "Ready to file",
   held: CHECK_LIST,
-  byWord: CHECK_LIST,
+  byWord: BY_WORD,
   submitted: "Submitted, not yet seen on your ACGME list",
   filed: "Filed",
   changed: "Changed in Gas since filing",
@@ -309,9 +313,9 @@ function FilingSession({
       </Screen>
     );
   // S-302: a wrong value is corrected before Submit, where the case is edited: its case page, or the Log's sheet.
-  const edit = (
+  const editButton = (first = false) => (
     <Button
-      subtle
+      subtle={!first}
       title="Edit this case"
       onPress={() => {
         const page = pageOf(c, work);
@@ -319,11 +323,14 @@ function FilingSession({
       }}
     />
   );
+  const edit = editButton();
   // S-163: a case dated after today waits for its day: no ACGME tab, no Submit. A case already submitted, filed or
-  // changed since filing still opens, so its read-back is never cut off (D-13).
+  // changed since filing still opens, so its read-back is never cut off (D-13). S-351: one on ACGME by the resident's
+  // word is never filed from here, so it waits for no day.
   if (
     notYetFileable(c, today) &&
-    !["submitted", "filed", "changed"].includes(states[c.caseId]?.status ?? "")
+    !["submitted", "filed", "changed"].includes(states[c.caseId]?.status ?? "") &&
+    !isByWord(states[c.caseId])
   )
     return (
       <Screen title={fileTitle(c)} back>
@@ -435,6 +442,13 @@ function FilingSession({
     }));
     router.replace("/log");
   };
+  // S-351: no question first; the screen that follows has the way back. The flow starts over: a list page read before the
+  // resident's word must not let "Not on ACGME after all" skip its question.
+  const sayOn = async () => {
+    await sayOnAcgme(caseRecords, c.caseId, new Date());
+    setFlow(startFlow(filingStore.snapshot().data[c.caseId]));
+  };
+  const onAcgme = <AsyncButton title="Already on ACGME" subtle action={sayOn} />;
   // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
   const forgetPages = async () => {
     if (await ask()) saveSite({});
@@ -712,6 +726,24 @@ function FilingSession({
   const native = webViewAvailable() && hostMode.kind !== "off";
   const note = flow.note ? <Notice caution>{flow.note}</Notice> : null;
 
+  // S-351: on ACGME by the resident's word. Nothing to fill, copy or submit, so the ACGME tab never opens.
+  if (isByWord(state)) {
+    const owes = !complete || (!!reviews && needsReview(c, reviews));
+    return (
+      <Screen title={fileTitle(c)} subtitle={fileSubtitle(c, STATUS[state.status], today)} back>
+        <Card>
+          <Txt bold>{BY_WORD}</Txt>
+          <Txt>You said this case is on ACGME. Gas has not read it there and never offers it for filing.</Txt>
+          {owes ? (
+            <Txt>{`${complete ? "It still has details to confirm" : `Gas still needs: ${caseProblems(c).join(", ")}`}. It stays under To finish until then.`}</Txt>
+          ) : null}
+          {editButton(owes)}
+          <AsyncButton title="Not on ACGME after all" busyTitle="Not on ACGME after all" subtle action={notOnAcgme} />
+        </Card>
+      </Screen>
+    );
+  }
+
   return (
     <Screen
       title={fileTitle(c)}
@@ -898,10 +930,11 @@ function FilingSession({
               }
             />
           )}
+          {flow.held ? onAcgme : null}
           {flow.held && !flow.seen ? <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action={notOnAcgme} /> : null}
           {flow.held && !flow.seen ? (
             <Txt muted size={13}>
-              {complete && !!reviews && !needsReview(c, reviews) ? "Moves it to Ready to file." : "It stays under To finish."}
+              {complete && !!reviews && !needsReview(c, reviews) ? "Not on ACGME moves it to Ready to file." : "With Not on ACGME it stays under To finish."}
             </Txt>
           ) : null}
         </Card>
@@ -924,11 +957,7 @@ function FilingSession({
               </Txt>
               <Button subtle title="Stay on this case" onPress={stayHere} />
             </>
-          ) : unsaved ||
-            state.status === "submitted" ||
-            isHeld(state) ||
-            state.status === "ready" ||
-            state.status === "draft" ? null : next.length ? (
+          ) : unsaved || !isRead(state) ? null : next.length ? (
             <Button
               title={`Next ready case (${next.length} left)`}
               onPress={() => router.replace(`/file/${next[0]}`)}
@@ -944,9 +973,12 @@ function FilingSession({
       {(flow.step === "open" || flow.step === "filled" || flow.step === "unhealthy") &&
       !submitting &&
       !unsaved &&
-      filingRun.mode !== "all"
-        ? edit
-        : null}
+      filingRun.mode !== "all" ? (
+        <>
+          {edit}
+          {onAcgme}
+        </>
+      ) : null}
 
       {native && flow.step !== "filed" ? (
         <>

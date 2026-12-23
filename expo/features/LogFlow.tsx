@@ -35,7 +35,7 @@ import {
 } from "../content/logQuestions";
 import { canFileNow, notYetFileable, requiredReviews } from "../content/acgme/batch";
 import { fileDay } from "../content/acgme/filingScreen";
-import { isHeld } from "../content/acgme/filingStatus";
+import { isHeld, isSent, mayBeOffered } from "../content/acgme/filingStatus";
 import { currentFilings } from "../content/acgme/currentFilings";
 import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { useFilingReviews } from "./filing/useFilingReviews";
@@ -80,11 +80,7 @@ export function LogFlow({
   const reviews = useFilingReviews();
   const caseId = c.draft.caseId;
   const filingStatus = filings.data[caseId]?.status;
-  const sent =
-    !!c.loggedAt &&
-    (filingStatus === "filed" ||
-      filingStatus === "submitted" ||
-      filingStatus === "changed");
+  const sent = !!c.loggedAt && isSent({ status: filingStatus });
   const changed = sent && filingStatus === "changed";
   // S-187: until the filings store has loaded without an error, a logged case may already be on ACGME; `sent` cannot
   // tell yet, so nothing below says it is ready to file.
@@ -182,8 +178,8 @@ export function LogFlow({
     // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
     // S-163: a case dated after today is not ready to file yet; the message names the day it can be (filing screen's words).
     const from = notYetFileable(c.draft, today) ? fileDay(c.draft.date, today) : undefined;
-    if (!isHeld({ status })) onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
-    // S-238: held, so not ready to file.
+    if (mayBeOffered({ status })) onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
+    // S-238, S-351: held, or on ACGME by the resident's word, so not ready to file.
     else onClose(withCount(loggedMessage(summary, acgme, true), line));
     if (go) router.push(`/file/${caseId}`);
   };

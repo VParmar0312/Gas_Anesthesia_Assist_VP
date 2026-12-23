@@ -22,6 +22,7 @@ import {
   purgeTrash,
 } from "../content/acgme/trash";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
+import { isSent } from "../content/acgme/filingStatus";
 import { newestFirst } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
@@ -95,7 +96,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       (id) =>
         !filing.loaded ||
         !!filing.error ||
-        ["filed", "submitted", "changed"].includes(filing.data[id]?.status ?? ""),
+        isSent(filing.data[id]),
     );
     if (entry) quick?.showRemoved(entry, () => void restore(entry).catch(failed));
   };

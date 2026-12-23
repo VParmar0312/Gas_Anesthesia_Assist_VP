@@ -6,7 +6,7 @@
  * or edited file is refused whole. All of it is de-identified text already (D-07); nothing here leaves the phone.
  */
 import { AcgmeCase } from "./acgme/caseModel";
-import { type FilingState, isFilingStates } from "./acgme/filingStatus";
+import { type FilingState, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { GasCase, isGasCases } from "./caseWorkspace";
 import { isMyChecklists, MyChecklist } from "./myChecklists";
@@ -64,7 +64,7 @@ export function withReceipts(json: string, states: Record<string, FilingState>):
   for (const c of file.cases) {
     const id = "draft" in c ? c.draft.caseId : c.caseId;
     const s = states[id];
-    if (s && s.status !== "ready" && s.status !== "draft") filings[id] = s;
+    if (!mayBeOffered(s)) filings[id] = s;
   }
   return Object.keys(filings).length ? JSON.stringify({ ...file, version: 2, filings }, null, 2) : json;
 }

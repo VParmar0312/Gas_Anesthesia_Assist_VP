@@ -5,7 +5,7 @@
  * screen drives it with the fill, match card, submit and list-read messages.
  */
 import { AcgmeCase, caseProblems, needsConfirming } from "./caseModel";
-import { FilingState } from "./filingStatus";
+import { FilingState, mayBeOffered } from "./filingStatus";
 import { isSample } from "../sample";
 import { localDate } from "../serviceDay";
 
@@ -44,16 +44,14 @@ export function readyToFile(
 ): AcgmeCase[] {
   return cases
     .map((c, i) => ({ c, i }))
-    .filter(({ c }) => {
-      const s = states[c.caseId]?.status ?? "ready";
-      return (
+    .filter(
+      ({ c }) =>
         !isSample(c) &&
         !notYetFileable(c, today) &&
-        (s === "ready" || s === "draft") &&
+        mayBeOffered(states[c.caseId]) &&
         !needsReview(c, reviews) &&
-        caseProblems(c).length === 0
-      );
-    })
+        caseProblems(c).length === 0,
+    )
     .sort((a, b) => a.c.date.localeCompare(b.c.date) || a.i - b.i)
     .map(({ c }) => c);
 }

@@ -2,6 +2,7 @@ import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import { logCases } from "../content/caseNow";
 import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
+import { isByWord, mayBeOffered } from "../content/acgme/filingStatus";
 import { confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
@@ -9,6 +10,9 @@ import type { Residency } from "../content/acgme/pace";
 import { mergeById } from "../content/workspaceBackup";
 import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
 import type { CaseLists } from "../content/storedCase";
+import { isSample } from "../content/sample";
+import { remember, withSpelling, type Offer, type Pair } from "../content/acgme/spelling";
+import type { StoreView } from "./store";
 
 /** True for a case label that is, or may be, on ACGME (D-13). */
 type Sent = (caseId: string) => boolean;
@@ -217,8 +221,12 @@ function withFields(
     return settled && !parts ? edited : rowAsPage(edited, next, parts);
   };
   if (c.loggedAt && !c.filedAt && next !== c) mustKnow(lists, "log");
+  // S-351: the resident's word is about the case, so it goes with the new label; without it the case would read as ready.
+  // The old label keeps its own, for a copy in Trash can carry that label.
+  const word = lists.filing[c.draft.caseId];
   return {
     ...lists,
+    filing: parts && isByWord(word) ? { ...lists.filing, [next.draft.caseId]: word } : lists.filing,
     log: c.filedAt ? lists.log : mapped(lists.log, synced),
     pages: next === c ? lists.pages : lists.pages.map((x) => (x === c ? next : x)),
   };
@@ -238,3 +246,41 @@ export const fixLoggedYears = (cases: Cases, residency: Residency, now: Date): P
     });
     return { next: { ...lists, log, pages }, result: undefined };
   });
+
+/**
+ * S-358: writes ACGME's word on the case, its log row and its page together, then keeps the pair. Refused inside the
+ * write when the row is no longer the one the resident saw, or the case is a sample or is, or may be, on ACGME (D-13).
+ * If the pair cannot be saved the case keeps the word ("saved").
+ */
+export async function takeSpelling(
+  cases: Cases,
+  pairs: StoreView<Pair[]>,
+  original: AcgmeCase,
+  offer: Offer,
+  sent: Sent,
+  now: Date,
+): Promise<"refused" | "saved" | "remembered"> {
+  const done = await cases.change((lists) => {
+    mustKnow(lists, "filing", "pages");
+    const page = isPageOf(original);
+    const open =
+      mayBeOffered(lists.filing[original.caseId]) &&
+      !sent(original.caseId) &&
+      !isSample(original) &&
+      lists.log.includes(original) &&
+      !lists.pages.some((c) => page(c) && c.filedAt);
+    if (!open) return { next: lists, result: false };
+    const log = lists.log.map((r) => (r === original ? withSpelling(r, offer) : r));
+    const pages = lists.pages.some(page)
+      ? lists.pages.map((c) => (page(c) ? { ...c, draft: withSpelling(c.draft, offer), updatedAt: now.toISOString() } : c))
+      : lists.pages;
+    return { next: { ...lists, log, pages }, result: true };
+  });
+  if (!done) return "refused";
+  const { pair } = offer;
+  if (!pair) return "saved";
+  return pairs.update((all) => remember(all, pair)).then(
+    () => "remembered" as const,
+    () => "saved" as const,
+  );
+}

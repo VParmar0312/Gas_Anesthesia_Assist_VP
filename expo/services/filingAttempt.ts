@@ -1,9 +1,10 @@
 /** D-31f. A tap is durable before the web view can act on it. A restart
  * always resumes at list confirmation, even if the page reply was lost. */
 import { listDate } from "../content/acgme/caseDate";
-import { fingerprint, type FilingState } from "../content/acgme/filingStatus";
+import { fingerprint, mayBeOffered, nextFiling, type FilingState } from "../content/acgme/filingStatus";
 import type { MatchCard } from "../content/acgme/matchCard";
 import type { SubmitMessage } from "../content/acgme/submitGate";
+import { mustKnow, type Cases } from "./caseChange";
 import type { StoreView } from "./store";
 
 type Receipts = StoreView<Record<string, FilingState>>;
@@ -66,12 +67,7 @@ export async function recordTap(
   try {
     await store.update((states) => {
       const previous = states[id];
-      if (
-        previous &&
-        previous.status !== "ready" &&
-        previous.status !== "draft"
-      )
-        return states;
+      if (!mayBeOffered(previous)) return states;
       attempt.previous = previous;
       return { ...states, [id]: receipt };
     });
@@ -94,3 +90,12 @@ export async function recordTap(
     return "uncertain";
   }
 }
+
+/** S-351: the resident says this case is on ACGME already. One submitted, or found there meanwhile, stays as it is. */
+export const sayOnAcgme = (cases: Cases, id: string, now: Date): Promise<void> =>
+  cases.change((lists) => {
+    mustKnow(lists, "filing");
+    const was = lists.filing[id] ?? { status: "ready" };
+    const said = nextFiling(was, { type: "saidOnAcgme", at: now.toISOString() });
+    return { next: said === was ? lists : { ...lists, filing: { ...lists.filing, [id]: said } }, result: undefined };
+  });

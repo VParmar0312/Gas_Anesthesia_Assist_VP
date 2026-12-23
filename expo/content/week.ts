@@ -4,7 +4,7 @@
  * week counts; a filed case counts by the day Gas found it on the ACGME list, whatever its case date.
  */
 import type { AcgmeCase } from "./acgme/caseModel";
-import type { FilingState } from "./acgme/filingStatus";
+import { type FilingState, isRead } from "./acgme/filingStatus";
 import { addDays, localDate } from "./serviceDay";
 
 export type Week = { start: string; end: string };
@@ -25,7 +25,7 @@ export const loggedInWeek = (log: readonly AcgmeCase[], { start, end }: Week): n
 /** Filed, or filed and edited in Gas since, by the phone's calendar day of the read that found the case. */
 export const filedInWeek = (filing: Record<string, FilingState>, { start, end }: Week): number =>
   Object.values(filing).filter((s) => {
-    if (s.status !== "filed" && s.status !== "changed") return false;
+    if (!isRead(s)) return false;
     const at = new Date(s.filedAt);
     if (Number.isNaN(at.getTime())) return false;
     const day = localDate(at);

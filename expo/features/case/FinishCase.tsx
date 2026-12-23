@@ -8,6 +8,7 @@ import {
   CHANGED_ON_ACGME,
   RESTORED_MESSAGE,
   RESTORE_FROM_TRASH,
+  byWordLine,
   heldLabelLine,
   labelFault,
   owedLine,
@@ -15,7 +16,7 @@ import {
   removedLine,
 } from "../../content/logFlow";
 import { notYetFileable } from "../../content/acgme/batch";
-import { isHeld } from "../../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent } from "../../content/acgme/filingStatus";
 import { CHECK_LIST, fileFromLine } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
 import { logView } from "../../content/onboarding";
@@ -43,7 +44,7 @@ export function useLogStatus(c: GasCase) {
   const { data: prefs } = useStore(preferencesStore);
   const { acgme } = logView(prefs.role);
   const status = displayStatus(c, filing[c.draft.caseId]?.status);
-  const sent = status === "filed" || status === "submitted" || status === "changed";
+  const sent = isSent({ status });
   // S-187: false until the filings store has loaded without an error; `sent` cannot be trusted before that.
   const known = loaded && !error;
   return { status, sent, acgme, known };
@@ -158,12 +159,15 @@ export function FinishCase({
   const needs = owedLine(c);
   // S-238: it may be on ACGME (held, or no record to read), so the list comes first, also before a new label.
   const mayBeSent = !!noRecord || isHeld(filing[c.draft.caseId]);
+  // S-351: complete or not, the line says it is on ACGME by the resident's word, never "ready to file".
   const checkFirst =
-    acgme && !sample && mayBeSent && labelFault(c)
-      ? heldLabelLine(c)
-      : held && !waiting
-        ? `In your case log. ${CHECK_LIST}.`
-        : "";
+    acgme && !sample && c.loggedAt && isByWord(filing[c.draft.caseId])
+      ? byWordLine(c)
+      : acgme && !sample && mayBeSent && labelFault(c)
+        ? heldLabelLine(c)
+        : held && !waiting
+          ? `In your case log. ${CHECK_LIST}.`
+          : "";
   return (
     <>
       {/* U3.3 third fix pass (copy): a plain noun, not a question the footer already asks. */}

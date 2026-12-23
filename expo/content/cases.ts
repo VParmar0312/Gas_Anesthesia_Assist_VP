@@ -168,6 +168,11 @@ export const countsTowardProgress = (c: AcgmeCase): boolean =>
 
 type Read<T> = { data: T; loaded: boolean; error: string | null };
 /**
+ * S-470: `sent` marks a case sent to ACGME, which To finish leaves out: "page" when its logged case page can still add
+ * what is missing, "row" when nothing in Gas can. Never stored.
+ */
+type ProgressCase = AcgmeCase & { sent?: "page" | "row" };
+/**
  * S-343: the log as Progress counts it: each case with only the answers it was given. A case sent to ACGME asks for
  * nothing more, whatever its page or its notes say: Progress matches ACGME, and To finish leaves it out. A copy of an
  * older record stays as stored (countsTowardProgress). While the pages or the filing record cannot be read, the rows
@@ -177,12 +182,13 @@ export function progressLog(
   log: readonly AcgmeCase[],
   pages: Read<GasCase[]>,
   filings: Read<Record<string, FilingState>>,
-): AcgmeCase[] {
+): ProgressCase[] {
   if (![pages, filings].every((s) => s.loaded && !s.error)) return [...log];
   const given = givenCases(log, pages.data);
+  const paged = new Set(pages.data.filter((p) => p.loggedAt && !p.filedAt).map((p) => p.draft.caseId));
   return log.map((c, i) =>
     isSent(filings.data[c.caseId])
-      ? { ...c, reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n)) }
+      ? { ...c, sent: paged.has(c.caseId) ? "page" : "row", reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n)) }
       : c.legacyId
         ? c
         : given[i],
@@ -225,10 +231,15 @@ export function intracerebralSplit({ older, counted }: ReturnType<typeof counted
 }
 
 /** D-88: the saved cases Progress leaves out until they are finished, and what they owe. The sample is not one. */
-export function notCountedYet(acgmeCases: readonly AcgmeCase[]) {
-  const waiting = acgmeCases
-    .filter((c) => !isSample(c) && !countsTowardProgress(c))
-    .map(asGiven);
+export function notCountedYet(acgmeCases: readonly ProgressCase[]) {
+  const left = acgmeCases.filter((c) => !isSample(c) && !countsTowardProgress(c));
+  // S-470: To finish holds the first ones only; one sent to ACGME is named apart.
+  const sent = left.filter((c) => c.sent);
+  return { ...owedBy(left.filter((c) => !c.sent)), sent: { ...owedBy(sent), final: sent.every((c) => c.sent === "row") } };
+}
+
+function owedBy(cases: readonly AcgmeCase[]) {
+  const waiting = cases.map(asGiven);
   const owes = (field: string) =>
     waiting.filter((c) => caseProblems(c).includes(field)).length;
   return {
@@ -244,16 +255,30 @@ export function notCountedYet(acgmeCases: readonly AcgmeCase[]) {
 
 /** D-88: "2 saved cases don't count yet: they need a site or an attending. …" Empty when every case counts. */
 export function notCountedLine(n: ReturnType<typeof notCountedYet>): string {
+  return [toFinishLine(n), sentLine(n.sent)].filter(Boolean).join(" ");
+}
+
+const owedWords = (n: ReturnType<typeof owedBy>): string =>
+  n.other > 0
+    ? "details the ACGME form requires"
+    : n.site && n.attending
+      ? "a site or an attending"
+      : n.site
+        ? "a site"
+        : "an attending";
+
+/** S-470: a case sent to ACGME is not under To finish, so this says why it is left out, and never "yet" (ADR-001). */
+function sentLine(n: ReturnType<typeof notCountedYet>["sent"]): string {
   if (!n.count) return "";
   const one = n.count === 1;
-  const owed =
-    n.other > 0
-      ? "details the ACGME form requires"
-      : n.site && n.attending
-        ? "a site or an attending"
-        : n.site
-          ? "a site"
-          : "an attending";
+  const ends = n.final ? ` and cannot add ${n.other ? "them" : "one"}` : "";
+  return `${one ? "1 case sent to ACGME is" : `${n.count} cases sent to ACGME are`} not counted here: Gas lacks ${owedWords(n)} for ${one ? "it" : "them"}${ends}.`;
+}
+
+function toFinishLine(n: ReturnType<typeof owedBy>): string {
+  if (!n.count) return "";
+  const one = n.count === 1;
+  const owed = owedWords(n);
   return `${one ? "1 saved case doesn't" : `${n.count} saved cases don't`} count yet: ${one ? "it needs" : "they need"} ${owed}. Finish ${one ? "it" : "them"} under To finish.`;
 }
 

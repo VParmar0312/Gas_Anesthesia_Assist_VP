@@ -15,6 +15,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isSent } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
+import { isPairs, type Pair } from "../content/acgme/spelling";
 import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
   isReminderSetting,
@@ -145,6 +146,13 @@ export const acgmeSiteStore = new Store<LearnedSite>(
   "gas:acgme-site:v1",
   {},
   isLearnedSite,
+);
+/** S-358: words the resident paired with ACGME's own spelling. Out of the backup, like the learned pages above. */
+export const acgmeSpellingStore = new Store<Pair[]>(
+  gasStorage,
+  "gas:acgme-spellings:v1",
+  [],
+  isPairs,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(
@@ -482,6 +490,7 @@ export const allStores: { name: string; store: StoreView<unknown> }[] = [
   { name: "app lock", store: appLockStore },
   { name: "filing reminder", store: filingReminderStore },
   { name: "ACGME site", store: acgmeSiteStore },
+  { name: "ACGME spellings", store: acgmeSpellingStore },
   { name: "preferences", store: preferencesStore },
   { name: "v1 case log", store: caseStore },
   { name: "preparation session", store: checklistStore },

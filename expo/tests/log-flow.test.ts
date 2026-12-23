@@ -619,7 +619,7 @@ test("U3.3 review fix (states, ADR-001): an edited filed case says Changed since
 
 test("U3.3 fix (hierarchy): the case page's Log area opens with the log sheet's status row; no loose note, no button that repeats the footer", () => {
   const finish = fs.readFileSync(path.join(__dirname, "..", "features", "case", "FinishCase.tsx"), "utf8");
-  assert.match(finish, /const sent = status === "filed" \|\| status === "submitted" \|\| status === "changed";/);
+  assert.match(finish, /const sent = isSent\(\{ status \}\);/);
   // One status row, the same component as the log sheet's entry (icon, label, one line on what to do). U3.3 third fix
   // pass (hierarchy): it is FiledStatus, drawn at the top of the case page (the next test), not in the Log area.
   const status = finish.slice(finish.indexOf("export function FiledStatus("), finish.indexOf("export function FinishCase("));
@@ -812,7 +812,7 @@ test("U3.3 third fix pass (hierarchy, states): a case on ACGME shows its status 
   // Until a stage is picked, a submitted, filed or changed case opens on Log.
   assert.match(page, /const \[stage, setStage\] = useState<Exclude<Stage, "log"> \| null>\(null\);/);
   assert.match(page, /stage: logging \? "log" : \(stage \?\? \(sent \? "log" : initialStage\)\),/);
-  assert.match(finish, /const sent = status === "filed" \|\| status === "submitted" \|\| status === "changed";/);
+  assert.match(finish, /const sent = isSent\(\{ status \}\);/);
   // The preparation line (and its "N prep steps left") is not drawn for such a case.
   assert.match(page, /\{sent \? null : \(\s*<CasePrep\b/);
 });

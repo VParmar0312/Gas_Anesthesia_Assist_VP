@@ -14,6 +14,7 @@ import {
   toggleCaseItem,
 } from "../content/caseWorkspace";
 import { caseView, prepLeftLine } from "../features/case/caseView";
+import { isSent } from "../content/acgme/filingStatus";
 import { currentCase } from "../content/caseNow";
 import {
   caseSubtitle,
@@ -204,10 +205,11 @@ test("S-168: a case on ACGME leaves the status word out of the meta line; the st
   assert.equal(caseSubtitle(c, "filed"), `${day} · ${statusWord(c, "filed")}`);
   // The status row (FiledStatus) shows for exactly these three, so the phrase is drawn once on the page.
   const finish = readFileSync("features/case/FinishCase.tsx", "utf8");
-  assert.match(finish, /const sent = status === "filed" \|\| status === "submitted" \|\| status === "changed";/);
+  assert.match(finish, /const sent = isSent\(\{ status \}\);/);
   const helper = readFileSync("features/case/caseStatus.ts", "utf8");
-  assert.match(helper, /export const ON_ACGME: readonly string\[\] = \["filed", "submitted", "changed"\];/);
-  assert.match(helper, /ON_ACGME\.includes\(displayStatus\(c, status\)\)/);
+  assert.match(helper, /const word = isSent\(\{ status: displayStatus\(c, status\) \}\)\s*\? ""/);
+  for (const s of ["draft", "ready", "held", "byWord", "submitted", "filed", "changed"])
+    assert.equal(isSent({ status: s }), ["submitted", "filed", "changed"].includes(s), s);
 });
 
 test("U2.7: the preparation line's count names its own noun and never borrows the board questions' names", () => {

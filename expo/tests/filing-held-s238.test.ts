@@ -396,7 +396,7 @@ test("S-238: every state and event; a held case leaves only by a list read or it
     draft: "ready ready draft draft draft draft draft draft",
     ready: "ready ready draft submitted ready ready ready ready",
     held: "held held held held filed held ready draft",
-    byWord: "byWord byWord byWord byWord filed byWord ready draft",
+    byWord: "byWord byWord byWord byWord byWord byWord ready draft",
     submitted: "submitted submitted submitted submitted filed submitted submitted submitted",
     filed: "filed changed changed filed filed filed filed filed",
     changed: "filed changed changed changed changed changed changed changed",
@@ -517,7 +517,7 @@ test("S-238: the filing screen only looks for a held case: no form, no fill, and
   assert.match(src, /next\.step === "filed" && !flow\.held\) setJustFiled\(true\);/, "no next case opens by itself");
   assert.match(src, /\{flow\.step === "submitted" && \(native \|\| flow\.held\) \? \(/, "the way out is there without the iPhone app too");
   assert.match(src, /\{flow\.held && !flow\.seen \? <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action=\{notOnAcgme\} \/> : null\}/);
-  assert.match(src, /complete && !!reviews && !needsReview\(c, reviews\) \? "Moves it to Ready to file\." : "It stays under To finish\."/);
+  assert.match(src, /complete && !!reviews && !needsReview\(c, reviews\) \? "Not on ACGME moves it to Ready to file\." : "With Not on ACGME it stays under To finish\."/);
   // One tap only once Gas has read a page of the list without the case; before that, a slip is asked about first.
   assert.equal(startFlow(held).missed, undefined);
   assert.equal(flow.missed, true);

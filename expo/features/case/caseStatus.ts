@@ -1,9 +1,9 @@
-import type { FilingState } from "../../content/acgme/filingStatus";
+import { type FilingState, isSent } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
 import { notYetFileable } from "../../content/acgme/batch";
-import { CHECK_LIST, FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
+import { BY_WORD, CHECK_LIST, FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import { removedFromLog } from "../../content/logFlow";
 
@@ -13,6 +13,7 @@ export const CASE_STATUS: Record<string, string> = {
   done: "Done · fields owed",
   ready: "Ready to file",
   held: CHECK_LIST,
+  byWord: BY_WORD,
   filed: "Filed",
   submitted: "Check your ACGME list",
   changed: "Changed since filing",
@@ -88,9 +89,6 @@ export function statusWord(
     : CASE_STATUS[shown];
 }
 
-/** The statuses of a case that is on ACGME: the case page draws them once, in its status row (FinishCase FiledStatus). */
-export const ON_ACGME: readonly string[] = ["filed", "submitted", "changed"];
-
 /**
  * "Sat 19 Dec · Planned · Dr A" under the case title; the word comes from statusWord. S-168: a case on ACGME (filed,
  * submitted, changed since filing) leaves the word out, "Sun 20 Dec · Attending B", because the status row under the
@@ -112,7 +110,8 @@ export function caseSubtitle(
   const logged =
     !!c.loggedAt &&
     (!acgme || (!filingKnown && (waits || said === CASE_STATUS.ready)));
-  const word = ON_ACGME.includes(displayStatus(c, status))
+  // The case page draws these three once, in its status row (FinishCase FiledStatus).
+  const word = isSent({ status: displayStatus(c, status) })
     ? ""
     : ` · ${logged ? "Logged" : waits ? FILE_THAT_DAY : said}`;
   return `${friendlyDay(c.draft.date)}${word}${attending ? ` · ${attending}` : ""}`;

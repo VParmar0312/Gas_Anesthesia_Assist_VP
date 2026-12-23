@@ -9,7 +9,7 @@
 import { AcgmeCase, inSentence } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
-import { type FilingState, isHeld } from "./acgme/filingStatus";
+import { type FilingState, isSent, mayBeOffered } from "./acgme/filingStatus";
 import {
   type GasCase,
   owed as caseOwed,
@@ -116,14 +116,11 @@ export function logGroups(cases: GasCase[], today: string) {
 
 /** Only a list read confirms filing. Keep the preparation's status separate from the filing record. */
 export function displayStatus(c: GasCase, status?: FilingState["status"]) {
-  if (
-    c.loggedAt &&
-    (status === "filed" || status === "submitted" || status === "changed")
-  )
-    return status;
   const own = deriveStatus(c);
-  // S-238: complete, but it may already be on ACGME (a backup or a reset).
-  return c.loggedAt && own === "ready" && isHeld({ status }) ? "held" : own;
+  if (!c.loggedAt || !status) return own;
+  if (isSent({ status })) return status;
+  // S-238, S-351: complete, but held (a backup or a reset) or on ACGME by the resident's word, so not ready to file.
+  return own === "ready" && !mayBeOffered({ status }) ? status : own;
 }
 
 export interface LogResult {
