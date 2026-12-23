@@ -212,7 +212,7 @@ test("U4.1 fix: one verb, Remove; Edit plans is not a row of the Get ready list;
   // calls the same remove(c) as the swipe.
   assert.match(
     plan,
-    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.line \}\} \/> <Pressable accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}`\} onPress=\{\(\) => remove\(c\)\} style=\{\(\{ pressed \}\) => \(\{ minHeight: metrics\.target,[^}]*\}\)\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/Pressable> <\/> \) : null\} <\/View> <\/SwipeRow>/,
+    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.line \}\} \/> <Pressable accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\} onPress=\{\(\) => remove\(c\)\} style=\{\(\{ pressed \}\) => \(\{ minHeight: metrics\.target,[^}]*\}\)\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/Pressable> <\/> \) : null\} <\/View> <\/SwipeRow>/,
   );
   assert.doesNotMatch(plan, /<Button subtle title="Remove"/, "no outlined Remove button under the card");
   assert.match(plan, /const removedMessage = \(when: string\) => `Plan for \$\{when\} removed\.`;/);
@@ -272,7 +272,7 @@ test("U4.1 fix (fold words): Plan's case card shows the bare count, as the Log t
   assert.equal(cardWhen("Logged", "Sun 6 Dec"), "Sun 6 Dec");
   // The day stays in the card's data: Remove's label and the Undo toast still name it. U4.1 polish: Remove is the
   // card's own row (a Pressable), so its spoken name is accessibilityLabel.
-  assert.match(plan, /accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}`\}/);
+  assert.match(plan, /accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\}/);
 });
 
 test("U4.1 fix (lock): Edit plans / Done draws only when unlocked; nothing stands in its place while locked", () => {

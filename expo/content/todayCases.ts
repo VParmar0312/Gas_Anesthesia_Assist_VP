@@ -4,7 +4,7 @@
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */
 import { checklistProgress } from "./caseSections";
-import { addDays } from "./serviceDay";
+import { addDays, roomClock } from "./serviceDay";
 import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
 import { type FilingState, isSent } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
@@ -30,21 +30,36 @@ export interface ToFinish {
   confirmations?: string[];
 }
 
-/** Cases dated today or tomorrow that are not logged yet, today first; never one deleted from the log (S-227). */
+/** S-209, S-227: open means not logged, not filed and not removed from the log. */
+export const isOpen = (c: GasCase) => !c.loggedAt && !c.filedAt && !removedFromLog(c);
+
+/** S-241: whether the case was worked in In room less than 24 hours from `now`, either way: a clock can be set back. */
+export const inRoomLately = (c: GasCase, now: number) =>
+  Math.abs(now - Date.parse(c.roomAt ?? "")) < 24 * 3600000;
+
+/**
+ * S-241: the open cases in the one order OR, Today and Add to case use. First the case last worked in In room, which
+ * stays past midnight until it is logged, removed or replaced, for up to 24 hours; then today's; then tomorrow's.
+ */
+export function openNow(cases: GasCase[], today: string, now = roomClock()): GasCase[] {
+  const tomorrow = addDays(today, 1);
+  const open = cases.filter(isOpen);
+  const [held] = open
+    .filter((c) => c.draft.date <= tomorrow && inRoomLately(c, now))
+    .sort((a, b) => Date.parse(b.roomAt!) - Date.parse(a.roomAt!));
+  const on = (day: string) => open.filter((c) => c !== held && c.draft.date === day);
+  return [...(held ? [held] : []), ...on(today), ...on(tomorrow)];
+}
+
+/** The open cases as Today lists them (openNow). */
 export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
-  const days = [today, addDays(today, 1)];
-  return cases
-    .filter(
-      (c) => days.includes(c.draft.date) && !c.loggedAt && !c.filedAt && !removedFromLog(c),
-    )
-    .sort((a, b) => a.draft.date.localeCompare(b.draft.date))
-    .map((c) => ({
-      id: c.id,
-      date: c.draft.date,
-      title: c.draft.procedure ?? "Case",
-      done: checklistProgress(c.checklist).done,
-      total: checklistProgress(c.checklist).total,
-    }));
+  return openNow(cases, today).map((c) => ({
+    id: c.id,
+    date: c.draft.date,
+    title: c.draft.procedure ?? "Case",
+    done: checklistProgress(c.checklist).done,
+    total: checklistProgress(c.checklist).total,
+  }));
 }
 
 /**

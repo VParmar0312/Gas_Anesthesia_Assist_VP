@@ -57,6 +57,7 @@ import {
   enrichFromPlan,
   startFromPlan,
 } from "../content/caseWorkspace";
+import { caseName } from "../content/caseName";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
@@ -260,7 +261,7 @@ function DetailedPlan() {
             <>
               <Heading>Add to this case</Heading>
               <Txt size={15} muted>
-                {`Fills only what “${target.draft.procedure ?? "the case"}” does not have yet; you can undo it on the case.`}
+                {`Fills only what “${caseName(target, workspace, today)}” does not have yet; you can undo it on the case.`}
               </Txt>
               {added ? (
                 <Notice caution={added.startsWith(STILL_NEEDED)}>{added}</Notice>

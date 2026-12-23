@@ -59,6 +59,7 @@ import {
   removeItems,
   GasCase,
 } from "../content/caseWorkspace";
+import { caseDiff } from "../content/caseName";
 import { staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { canSend } from "../content/aiConsent";
@@ -135,6 +136,7 @@ export default function CasePlan() {
         )}
       </Screen>
     );
+  const diff = caseDiff(c, cases);
   const f = form ?? c.planForm ?? emptyPlanForm(new Date());
   const theirs = prefsFor(prefs, c.draft.attending, pairs);
   // W-07c: the plan's own sentences that the saved form now says in full (ticked ones are never offered).
@@ -342,7 +344,7 @@ export default function CasePlan() {
   return (
     <Screen
       title="Plan"
-      subtitle={`${c.draft.procedure ?? "Case"} · ${dayTitleIn(c.draft.date, localDate())}`}
+      subtitle={`${c.draft.procedure ?? "Case"} · ${dayTitleIn(c.draft.date, localDate())}${diff ? ` · ${diff}` : ""}`}
       back
     >
       {message ? <Notice caution={message.includes(REMOVED_ON_PHONE)}>{message}</Notice> : null}

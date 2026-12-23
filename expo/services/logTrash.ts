@@ -25,8 +25,7 @@ const clears = (c: GasCase, sent?: Sent) =>
 
 /**
  * S-175: the case page's case with its logged state set or cleared, its status derived again, and a history line.
- * S-209: the delete keeps the case's updatedAt, so a deleted case never becomes the case touched last (OR's current
- * case); Restore sets it.
+ * S-209: the delete keeps the case's updatedAt; Restore sets it.
  */
 function markLogged(c: GasCase, loggedAt: string | undefined, now: Date): GasCase {
   const at = now.toISOString();

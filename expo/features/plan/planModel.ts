@@ -11,13 +11,14 @@
  * that delete stays on the case page's History fold.
  */
 import type { CaseStage } from "../../components/flow/model";
+import { caseDiff } from "../../content/caseName";
 import { checklistProgress, nextAction } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
 import { removedFromLog } from "../../content/logFlow";
 import { isSample } from "../../content/sample";
-import { planGroups } from "../../content/todayCases";
+import { isOpen, planGroups } from "../../content/todayCases";
 import { dayTitle } from "../../utils/dayTitle";
-import { caseFacts, plainLine } from "../today/todayView";
+import { caseFacts, openCaseFacts, plainLine } from "../today/todayView";
 
 export type PlanDay = keyof ReturnType<typeof planGroups>;
 
@@ -25,6 +26,8 @@ export type PlanDay = keyof ReturnType<typeof planGroups>;
 export interface PlanCard {
   id: string;
   title: string;
+  /** S-242: what separates an open case from another of its name and day; Remove's label says it. */
+  mark?: string;
   /** The case's day as Today writes it ("Tue 22 Dec"), with the year only outside this one (U1.6b rule 8). */
   when: string;
   facts: string[];
@@ -59,7 +62,7 @@ function stageOf(day: PlanDay, done: number): CaseStage {
 /** A case still being planned: not logged, not filed. Only these can be removed from Plan (U4.1 fix). */
 export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
-export function planCard(c: GasCase, day: PlanDay, today: string): PlanCard {
+export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c]): PlanCard {
   const { done, total } = checklistProgress(c.checklist);
   const action = nextAction(c.checklist);
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
@@ -68,7 +71,9 @@ export function planCard(c: GasCase, day: PlanDay, today: string): PlanCard {
     id: c.id,
     title: c.draft.procedure || "Case",
     when: dayTitle(c.draft.date, today.slice(0, 4) !== c.draft.date.slice(0, 4)),
-    facts: caseFacts(c.draft, c.asks),
+    ...(isOpen(c)
+      ? { facts: openCaseFacts(c, cases), mark: caseDiff(c, cases) || undefined }
+      : { facts: caseFacts(c.draft, c.asks) }),
     done,
     total,
     stage: removed ? "planned" : stageOf(day, done),
@@ -95,7 +100,7 @@ export function planSections(
   return (Object.keys(groups) as PlanDay[])
     .map((day) => ({
       day,
-      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today)),
+      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today, cases)),
       waiting: groups[day]
         .filter((c) => pending(c.id))
         .map((c) => {

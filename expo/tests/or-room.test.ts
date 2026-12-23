@@ -119,7 +119,7 @@ test("U4.2: another case on the OR tab is drawn as Today draws it, with the shar
   assert.equal(tomorrow.stage, "planned");
   assert.equal(otherCaseCard(toggleCaseItem(c, 0, now), "2026-12-09").stage, "preparing");
   // Fix pass 8 (rule 2): grouped cards (fill, no border) in one surface with hairlines between them, as on Plan.
-  assert.match(withCase, /<RowGroup>\s*\{others\.map\(\(c\) => \(\s*<CaseCard\s+key=\{c\.id\}\s+\{\.\.\.otherCaseCard\(c, today\)\}\s+grouped\s+onPress=\{\(\) => router\.push\(`\/case\/\$\{c\.id\}\?stage=room`\)\}\s*\/>\s*\)\)\}\s*<\/RowGroup>/);
+  assert.match(withCase, /<RowGroup>\s*\{others\.map\(\(c\) => \(\s*<CaseCard\s+key=\{c\.id\}\s+\{\.\.\.otherCaseCard\(c, today, cases\)\}\s+grouped\s+onPress=\{\(\) => router\.push\(`\/case\/\$\{c\.id\}\?stage=room`\)\}\s*\/>\s*\)\)\}\s*<\/RowGroup>/);
   assert.doesNotMatch(or, /Switch to \$\{/);
 });
 
@@ -173,7 +173,7 @@ test("U4.2: the native tab bar's accessory names the case in the room, never whi
   const hook = ios.slice(ios.indexOf("function useRoomCaseTitle"), ios.indexOf("export default function NativeShellTabs"));
   assert.match(hook, /const \{ locked, hidden \} = useLock\(\);\s*if \(locked \|\| hidden\) return undefined;/);
   assert.ok(hook.indexOf("if (locked || hidden)") < hook.indexOf("currentCase("), "the lock check comes first");
-  assert.match(hook, /current\.draft\.date === today/);
+  assert.match(hook, /current && current\.draft\.date <= today\s*\?/);
   assert.match(ios, /\{room \? \(\s*<NativeTabs\.BottomAccessory>/);
   assert.match(ios, /router\.navigate\("\/\(tabs\)\/or"\)/);
   // The web and JavaScript shells are unchanged: the stub imports nothing.
@@ -285,7 +285,7 @@ test("U4.2 fix pass 8 (copy, density): the room control, closed, is one word at 
 test("U4.2 fix pass 4 (hierarchy): with a case, Other cases follow the active case's page, never between its title and its meta and tools", () => {
   const page = withCase.indexOf("<CasePage");
   const other = withCase.indexOf("<Txt bold>Other cases</Txt>");
-  const picker = withCase.indexOf("{...otherCaseCard(c, today)}");
+  const picker = withCase.indexOf("{...otherCaseCard(c, today, cases)}");
   const batch = withCase.indexOf("<LogTodayButton min={2} />");
   assert.ok(page > 0 && other > page && picker > other && batch > page, "other cases and the batch button after the case");
   assert.ok(withCase.indexOf("<CrisisChip />") < page, "the Crisis chip stays first");

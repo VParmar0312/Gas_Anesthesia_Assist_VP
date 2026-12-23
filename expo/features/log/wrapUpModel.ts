@@ -1,8 +1,9 @@
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
-import { removedFromLog } from "../../content/logFlow";
+import { caseTitle } from "../../content/caseName";
 import { validCaseDate } from "../../content/acgme/caseDate";
-import { addDays } from "../../content/serviceDay";
+import { addDays, localDate } from "../../content/serviceDay";
+import { isOpen } from "../../content/todayCases";
 import { dayTitleIn } from "../../utils/dayTitle";
 import {
   answerLogQuestion,
@@ -60,7 +61,7 @@ export type WrapCard = {
 };
 
 /** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed, not removed from the log (S-209). */
-const openCase = (c: GasCase) => !isSample(c.draft) && !c.loggedAt && !c.filedAt && !removedFromLog(c);
+const openCase = (c: GasCase) => !isSample(c.draft) && isOpen(c);
 
 /** The day's cases not yet logged or filed, oldest first (the order they were done); never the welcome sample. */
 export function wrapUpCases(cases: readonly GasCase[], day: string): GasCase[] {
@@ -133,15 +134,13 @@ function plain(q: LogQuestion): WrapQuestion {
   return out;
 }
 
-export function wrapUpCards(
-  cases: readonly GasCase[],
-  context: LogContext = {},
-): WrapCard[] {
+/** S-242: `all` (every case) and `today` give each card a title no other open case has: it is on every answer button. */
+export function wrapUpCards(cases: readonly GasCase[], context: LogContext = {}, all = cases, today = localDate()): WrapCard[] {
   return cases.map((c) => {
     const qs = logQuestions(c, context).map(plain);
     const card: WrapCard = {
       id: c.id,
-      title: c.draft.procedure?.trim() || "Case",
+      title: caseTitle(c, all, today),
       questions: qs,
       open: qs.length,
       values: wrapUpValues(c),
@@ -161,7 +160,7 @@ export function wrapUpSections(
 ): WrapSection[] {
   return wrapUpDays(cases, today).map((d) => ({
     ...d,
-    cards: wrapUpCards(wrapUpCases(cases, d.day), context),
+    cards: wrapUpCards(wrapUpCases(cases, d.day), context, cases, today),
   }));
 }
 

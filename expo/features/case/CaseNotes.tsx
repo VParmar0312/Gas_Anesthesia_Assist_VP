@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useNavigation } from "expo-router";
 import { AsyncButton, Field, Heading, Notice } from "../../components/ui";
@@ -16,7 +16,8 @@ import {
   stillEdited,
   type UnsavedNotes,
 } from "./notesToSave";
-import { saveCase } from "./saveCase";
+import { markRoom, saveCase } from "./saveCase";
+import { InRoom } from "./usePageState";
 
 /** U2.3c (D-60): "Saved." is slate; a save that removed identifiers is a caution (amber, with its icon). */
 const REMOVED_ON_PHONE = "Removed on this phone: ";
@@ -39,6 +40,7 @@ export function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
   // S-111: typing a refused save left in memory was dropped because the notes were saved since; say it was not saved.
   const [earlierNotSaved, setEarlierNotSaved] = useState(start.dropped);
   const navigation = useNavigation();
+  const inRoom = useContext(InRoom);
   // S-075: the latest text and staff, for the saves that run outside a render (leaving the page, unmount).
   const latest = useRef({ text, staff, notes: c.notes });
   useEffect(() => {
@@ -144,6 +146,8 @@ export function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
         onChange={(v) => {
           // New typing is a new save, even if it repeats text de-identification changed.
           lastSent.current = undefined;
+          // S-241: marked when typing starts, not when it is saved: leaving for another case saves after that one opened.
+          if (inRoom && !edited.current) void markRoom(id);
           edited.current = true;
           // An old "Saved." would show over unsaved typing.
           setSaid("");

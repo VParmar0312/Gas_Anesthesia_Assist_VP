@@ -223,6 +223,7 @@ function useTodayCases() {
       key={c.key}
       size={size}
       title={c.title}
+      mark={c.mark}
       when={c.when}
       facts={c.facts}
       done={c.done}

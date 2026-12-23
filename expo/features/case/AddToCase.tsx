@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { useRouter } from "expo-router";
 import { Button, Notice } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
+import { caseName } from "../../content/caseName";
 import { caseForPage, currentCase } from "../../content/caseNow";
 import {
   addChecklist,
@@ -13,6 +14,8 @@ import type { CaseChecklist } from "../../content/caseChecklists";
 import { partOfCaseChecklist } from "../../content/myChecklists";
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
+import { markRoom } from "./saveCase";
+import { InRoom } from "./usePageState";
 
 /**
  * S-054 (owner feedback run 137; IA §4 "contextual Add to case when a case is open"): on a Library, drug or tool page,
@@ -33,7 +36,7 @@ export function AddToCase({
   title?: string;
   /**
    * U4.6 fix 9: the case the page was opened from. Given, the button names and writes to that case only (the same
-   * case as "Add result to notes"), never the case touched last; without it, the current case (W-17).
+   * case as "Add result to notes"), never the current one; without it, the current case (W-17).
    */
   caseId?: string;
 }) {
@@ -58,8 +61,9 @@ function AddToCaseButton({
   const today = useLocalDay();
   const [failed, setFailed] = useState(false);
   const c = caseForPage(cases, today, caseId);
+  const inRoom = useContext(InRoom);
   if (!loaded || error || !c) return null;
-  const name = c.draft.procedure ?? "your case";
+  const name = caseName(c, cases, today);
   if (onCase(c, entry.id))
     return (
       // S-416: keyed, so it is another button than the one just tapped and a bounce on that one does not open the case.
@@ -71,6 +75,7 @@ function AddToCaseButton({
       />
     );
   const add = async () => {
+    void markRoom(c.id, inRoom);
     try {
       await workspaceStore.update((all) =>
         all.map((x) =>
@@ -136,9 +141,10 @@ function AddPartButton({
   const [said, setSaid] = useState("");
   const c = currentCase(cases, today).current;
   if (!loaded || error || !c || !keys.length) return null;
-  const name = c.draft.procedure ?? "your case";
+  const name = caseName(c, cases, today);
   const add = async () => {
     let added = 0;
+    void markRoom(c.id, false);
     try {
       await workspaceStore.update((all) =>
         all.map((x) => {

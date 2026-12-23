@@ -1386,11 +1386,12 @@ test("U4.6 fix 8 (accessibility): the field being typed in is kept between the b
 
 // U4.6 fix 9 (review of fix 8). Fails on the fix 8 code: caseForPage did not exist, AddToCaseButton took
 // currentCase(...).current and ToolPanel passed no caseId to AddToCase.
-test("U4.6 fix 9 (right case): a tool opened from a case links to that case, not to the case touched last", () => {
-  // Two synthetic unlogged cases today; B was touched last, so B is the current case (W-17).
-  const a = { ...synthetic("case-a"), updatedAt: "2027-01-10T08:00:00.000Z" };
-  const b = { ...synthetic("case-b"), updatedAt: "2027-01-10T11:00:00.000Z" };
-  const all = [a, b];
+test("U4.6 fix 9 (right case): a tool opened from a case links to that case, not to the current one", () => {
+  // Two synthetic unlogged cases today; B is first in Today's order, so B is the current case (W-17, S-241), though A
+  // was touched last.
+  const a = { ...synthetic("case-a"), updatedAt: "2027-01-10T11:00:00.000Z" };
+  const b = { ...synthetic("case-b"), updatedAt: "2027-01-10T08:00:00.000Z" };
+  const all = [b, a];
   const today = "2027-01-10";
   assert.equal(currentCase(all, today).current?.id, "case-b");
   // Opened from A: both case actions act on A; a case that is gone gives none (no fallback to B).
@@ -1404,9 +1405,9 @@ test("U4.6 fix 9 (right case): a tool opened from a case links to that case, not
   const after = all.map((x) =>
     x.id === c.id ? addLibraryRef(x, { id: apfel.id, title: apfel.title, kind: "tool" }, now).case : x,
   );
-  assert.ok(onCase(after[0], apfel.id), "linked to the case the tool came from");
-  assert.ok(!onCase(after[1], apfel.id), "the current case is untouched");
-  assert.deepEqual(after[1], b);
+  assert.ok(onCase(after[1], apfel.id), "linked to the case the tool came from");
+  assert.ok(!onCase(after[0], apfel.id), "the current case is untouched");
+  assert.deepEqual(after[0], b);
   // The components take the case this way: ToolPanel passes its caseId; both buttons pick through caseForPage.
   const add = read("features", "case", "AddToCase.tsx");
   assert.match(add, /const c = caseForPage\(cases, today, caseId\);/);
@@ -1512,8 +1513,8 @@ test("S-213: a suggested tool opened on a case page writes to and links that cas
   assert.match(suggestions, /<ToolPanel[\s\S]*?caseId=\{c\.id\}/);
   // The sheet's Link button names the case on screen, not the current one: ToolPanel hands caseId to AddToCase,
   // which picks through caseForPage.
-  const a = { ...synthetic("case-on-screen"), updatedAt: "2027-01-10T08:00:00Z" };
-  const b = { ...synthetic("case-current"), updatedAt: "2027-01-10T11:00:00Z" };
-  assert.equal(caseForPage([a, b], "2027-01-10", a.id)?.id, a.id);
-  assert.notEqual(caseForPage([a, b], "2027-01-10")?.id, a.id, "without caseId the current case is another one");
+  const a = { ...synthetic("case-on-screen"), updatedAt: "2027-01-10T11:00:00Z" };
+  const b = { ...synthetic("case-current"), updatedAt: "2027-01-10T08:00:00Z" };
+  assert.equal(caseForPage([b, a], "2027-01-10", a.id)?.id, a.id);
+  assert.notEqual(caseForPage([b, a], "2027-01-10")?.id, a.id, "without caseId the current case is another one");
 });

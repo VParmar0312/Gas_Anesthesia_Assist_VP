@@ -1,7 +1,7 @@
 /**
  * D-55 (owner, 9 Dec 2026): the middle tab opens the case the resident is working now, and the case page carries what
  * the room needs. Pure functions over the stores, no clinical content of their own:
- * - W-17 which case is "now" (today's unlogged case touched last; else tomorrow's, for the night-before prep);
+ * - W-17, S-241 which case is "now" (the one last worked in In room; else today's first, else tomorrow's);
  * - W-18 and W-20 logging one case, or every unlogged case through today, into the case log in one tap;
  * - W-19 case notes, de-identified on the device before they are kept (D-07);
  * - W-21 the drugs a case names and the library pages its setups link to (Gas's own pages only).
@@ -22,43 +22,51 @@ import { numberInput, typedNumber } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
 import { gasToolLines } from "./toolLive";
 import { isSample } from "./sample";
-import { removedFromLog } from "./logFlow";
-import { localDate } from "./serviceDay";
-
-const addDays = (d: string, n: number) => {
-  const t = new Date(`${d}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
+import { addDays, localDate } from "./serviceDay";
+import { isOpen, openNow } from "./todayCases";
 
 /**
- * S-209: open means not logged, not filed and not removed from the log. A case whose log row was deleted is left out of
- * the current case, the batch and the shift reminder; only its own page's Log case or Restore brings it back.
+ * S-209: a case whose log row was deleted is not open (isOpen): it is left out of the current case, the batch and the
+ * shift reminder; only its own page's Log case or Restore brings it back.
  */
 const unlogged = (c: GasCase) => !c.loggedAt && !c.filedAt;
-const open = (c: GasCase) => unlogged(c) && !removedFromLog(c);
-const byTouched = (a: GasCase, b: GasCase) =>
-  b.updatedAt.localeCompare(a.updatedAt);
 
 /**
- * W-17: the case the middle tab opens. Today's unlogged cases come first, the one touched last on top (the case in
- * the room is the one being ticked); with none left today, tomorrow's (the evening before). `others` are the rest of
- * today's and tomorrow's unlogged cases for a one-tap switch.
+ * W-17, S-241: the case the middle tab opens and a page's case buttons write to: the first of the open cases in Today's
+ * order (openNow). `others` are the rest, for a one-tap switch.
  */
 export function currentCase(
   cases: GasCase[],
   today: string,
 ): { current?: GasCase; others: GasCase[] } {
-  const tomorrow = addDays(today, 1);
-  const todays = cases
-    .filter((c) => open(c) && c.draft.date === today)
-    .sort(byTouched);
-  const tomorrows = cases
-    .filter((c) => open(c) && c.draft.date === tomorrow)
-    .sort(byTouched);
-  const all = [...todays, ...tomorrows];
-  return { current: all[0], others: all.slice(1) };
+  const [current, ...others] = openNow(cases, today);
+  return { current, others };
 }
+
+/**
+ * S-241: the resident worked on this case in In room, so it is the current case (openNow). Only an open case dated today
+ * or yesterday: preparing tomorrow's case the evening before does not hold it. It takes the mark from the case before,
+ * so that one does not come back when this one is logged or removed. The case's date, updatedAt and history stay as they were. The welcome sample is never held: it
+ * would stand in front of the resident's first real case.
+ */
+export function markInRoom(cases: GasCase[], id: string, now: Date): GasCase[] {
+  const today = localDate(now);
+  const c = cases.find((x) => x.id === id);
+  if (!c || !isOpen(c) || isSample(c.draft) || ![today, addDays(today, -1)].includes(c.draft.date)) return cases;
+  return cases.map((x) => {
+    if (x === c) return { ...x, roomAt: now.toISOString() };
+    if (x.roomAt === undefined) return x;
+    const { roomAt: _replaced, ...rest } = x;
+    return rest;
+  });
+}
+
+/**
+ * S-241: work on a case from outside In room: a write from a drug or tool page, or its log sheet opened. It keeps the
+ * current case current past midnight; it never makes another case current.
+ */
+export const markCurrent = (cases: GasCase[], id: string, now: Date): GasCase[] =>
+  currentCase(cases, localDate(now)).current?.id === id ? markInRoom(cases, id, now) : cases;
 
 /**
  * U4.6 fix 9: the case a page's case actions write to. A page opened from a case (caseId) acts on that case only,
@@ -98,7 +106,7 @@ export function loggedToday(cases: GasCase[], today: string): GasCase[] {
  */
 export function toLogThroughToday(cases: GasCase[], today: string): GasCase[] {
   return cases
-    .filter((c) => open(c) && !isSample(c.draft) && c.draft.date <= today)
+    .filter((c) => isOpen(c) && !isSample(c.draft) && c.draft.date <= today)
     .sort(
       (a, b) =>
         a.draft.date.localeCompare(b.draft.date) ||

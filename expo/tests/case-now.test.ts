@@ -57,7 +57,7 @@ const touched = (c: GasCase, iso: string): GasCase => ({
 const related = (id: string) =>
   caseSetups.find((s) => s.id === id)?.related ?? [];
 
-test("W-17: today's unlogged case touched last is current; tomorrow's only when today has none", () => {
+test("W-17, S-241: today's first unlogged case is current, or the one worked in the room; tomorrow's only when today has none", () => {
   const a = touched(mk("lap chole", "2026-12-09", "a"), "2026-12-09T13:00:00Z");
   const b = touched(mk("cesarean", "2026-12-09", "b"), "2026-12-09T14:30:00Z");
   const t = mk("total knee", "2026-12-10", "t");
@@ -67,9 +67,15 @@ test("W-17: today's unlogged case touched last is current; tomorrow's only when 
     loggedAt: now.toISOString(),
   };
   const r = currentCase([a, b, t, old, done], "2026-12-09");
-  assert.equal(r.current?.id, "b");
+  assert.equal(r.current?.id, "a", "the order Today shows, not the one touched last (b)");
   assert.deepEqual(
     r.others.map((c) => c.id),
+    ["b", "t"],
+  );
+  const worked = currentCase([a, { ...b, roomAt: new Date().toISOString() }, t, old, done], "2026-12-09");
+  assert.equal(worked.current?.id, "b", "the one worked in the room");
+  assert.deepEqual(
+    worked.others.map((c) => c.id),
     ["a", "t"],
   );
   // The evening before: nothing left today, so tomorrow's case is the one to prepare.

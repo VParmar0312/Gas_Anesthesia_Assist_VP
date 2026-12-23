@@ -16,6 +16,7 @@ const COUNT_UNDER_SCALE = 1.6;
  */
 export function CaseCard({
   title,
+  mark,
   when,
   facts = [],
   done,
@@ -31,6 +32,8 @@ export function CaseCard({
   onPress,
 }: {
   title: string;
+  /** S-242: the day and what separates this case from another of its name, on its own line and never cut. */
+  mark?: string;
   when?: string;
   facts?: readonly string[];
   done: number;
@@ -137,6 +140,9 @@ export function CaseCard({
           ) : null}
         </View>
         </View>
+        {mark ? (
+          <Text style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>{mark}</Text>
+        ) : null}
         {facts.length && !compact ? (
           <Text
             numberOfLines={wrap ? undefined : 1}

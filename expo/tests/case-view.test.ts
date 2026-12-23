@@ -183,7 +183,7 @@ test("S-170 (guard; not reproduced): the OR tab's meta line takes the case's fil
   const or = readFileSync("app/(tabs)/or/index.tsx", "utf8").replace(/\s+/g, " ");
   assert.match(
     or,
-    /const meta = \[ current\.draft\.date === today \? "Today" : "Tomorrow", \.\.\.caseSubtitle\( current, filing\[current\.draft\.caseId\]\?\.status, logView\(p\.role\)\.acgme, \) \.split\(" · "\) \.slice\(1\), \] \.filter\(Boolean\) \.join\(" · "\);/,
+    /const meta = \[ dayWord\(current\.draft\.date, today\), casePlace\(current, cases\), \.\.\.caseSubtitle\( current, filing\[current\.draft\.caseId\]\?\.status, logView\(p\.role\)\.acgme, \) \.split\(" · "\) \.slice\(1\), \] \.filter\(Boolean\) \.join\(" · "\);/,
   );
   assert.doesNotMatch(or, /caseSubtitle\(current\)/);
 });

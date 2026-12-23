@@ -13,10 +13,13 @@ import {
 import { editCaseFields } from "../../services/workspaceLog";
 import { AskChoice } from "./AskChoice";
 import { Details } from "./Details";
+import { markRoom } from "./saveCase";
+import { InRoom } from "./usePageState";
 
 /** D-33a: ASA and the age band a board line did not give, asked before the case is logged. */
 function BoardClassConfirmation({ c }: { c: GasCase }) {
   const { data: filing } = useStore(filingStore);
+  const inRoom = React.useContext(InRoom);
   const hint = boardAsa(c.draft.procedure);
   if (
     !hint ||
@@ -27,8 +30,9 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
   return (
     <AsyncButton
       title={hint.title}
-      action={() =>
-        editCaseFields(
+      action={() => {
+        if (inRoom) void markRoom(c.id);
+        return editCaseFields(
           caseRecords,
           c.id,
           (x) => {
@@ -50,8 +54,8 @@ function BoardClassConfirmation({ c }: { c: GasCase }) {
           },
           Object.keys(hint.patch),
           maybeSent,
-        )
-      }
+        );
+      }}
     />
   );
 }

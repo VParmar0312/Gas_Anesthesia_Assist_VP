@@ -29,6 +29,7 @@ import {
   currentCase,
   loggedToday,
 } from "../../../content/caseNow";
+import { casePlace, dayWord } from "../../../content/caseName";
 import { owed } from "../../../content/caseWorkspace";
 import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
@@ -55,9 +56,9 @@ import {
 } from "../../../services/data";
 
 /**
- * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before), the tab is
- * that case: checklist, drugs, calculators, notes and "Case done · log it" (W-17). D-74: one Crisis chip at the top
- * opens the list of crisis protocols (each one tap from it). With no case, the tab is the OR toolkit:
+ * B-16 and D-55: the middle tab. When the resident has a case today (or tomorrow, the evening before; or one in the
+ * room since before midnight, S-241), the tab is that case: checklist, drugs, calculators, notes and "Case done · log
+ * it" (W-17). D-74: one Crisis chip at the top opens the list of crisis protocols (each one tap from it). With no case, the tab is the OR toolkit:
  * the Crisis chip, Start a case, the tools used in the room, then the full crisis list in one fold (S-056): all 13
  * protocols, the list the Crisis chip opens (S-215).
  * U4.2 (S-086): in both views the room control (glove mode and OR-dim, one control) sits beside the Crisis chip, in
@@ -203,7 +204,8 @@ export default function OperatingRoom() {
     // S-170: the meta line reads the case's filing status as the case page does (caseSubtitle with the status), and
     // is built from its parts, so it never ends in "Today · ".
     const meta = [
-      current.draft.date === today ? "Today" : "Tomorrow",
+      dayWord(current.draft.date, today),
+      casePlace(current, cases),
       ...caseSubtitle(
         current,
         filing[current.draft.caseId]?.status,
@@ -247,7 +249,7 @@ export default function OperatingRoom() {
             {others.map((c) => (
               <CaseCard
                 key={c.id}
-                {...otherCaseCard(c, today)}
+                {...otherCaseCard(c, today, cases)}
                 grouped
                 onPress={() => router.push(`/case/${c.id}?stage=room`)}
               />

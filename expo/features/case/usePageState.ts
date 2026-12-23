@@ -1,6 +1,7 @@
 /** U2.7: the case page's short-lived state, kept out of CasePage.tsx (400-line limit, U2.1). */
 import { createContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useIsFocused, useNavigation } from "expo-router";
+import { markRoom } from "./saveCase";
 import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 
 /** How long a short message after an action stays above the footer. */
@@ -10,6 +11,16 @@ export const FEEDBACK_MS = 6000;
 type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
 /** S-414, S-417: how a part of the case page says what it did, with its way back. */
 export const CaseSay = createContext<(text: string, back?: WayBack) => void>(() => undefined);
+
+/** S-241: true while the case page shows In room, for the parts that save by themselves. */
+export const InRoom = createContext(false);
+
+/** S-241: a page opened on In room (Today's card, OR's Other cases). The OR tab only being shown is not work on it. */
+export function useOpenedInRoom(id: string, opened: boolean) {
+  useEffect(() => {
+    if (opened) void markRoom(id);
+  }, [opened, id]);
+}
 
 /**
  * What an action did ("Added 12 room setup items…"), shown in a Toast above the footer button so it is in view

@@ -6,6 +6,7 @@ import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "../../components/ui";
+import { casePlace } from "../../content/caseName";
 import { logView } from "../../content/onboarding";
 import {
   preferencesStore,
@@ -38,16 +39,17 @@ export default function CaseScreen() {
         )}
       </Screen>
     );
+  const place = casePlace(c, cases);
   return (
     <Screen
       title={c.draft.procedure ?? "Case"}
-      subtitle={caseSubtitle(
+      subtitle={`${caseSubtitle(
         c,
         filing[c.draft.caseId]?.status,
         logView(prefs.role).acgme,
         // S-187: no filing word until the filings store has loaded without an error.
         filings.loaded && !filings.error,
-      )}
+      )}${place ? ` · ${place}` : ""}`}
       back
     >
       <CasePage

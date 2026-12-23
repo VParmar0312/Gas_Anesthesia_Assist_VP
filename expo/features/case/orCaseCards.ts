@@ -4,10 +4,11 @@
  * and the words the tab already works out; no identifier, no clinical content made here.
  */
 import type { CaseStage } from "../../components/flow/model";
+import { dayWord } from "../../content/caseName";
 import { checklistProgress } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
 import type { displayStatus } from "../../content/caseNow";
-import { caseFacts } from "../today/todayView";
+import { caseFacts, openCaseFacts } from "../today/todayView";
 
 export interface OrCaseCard {
   title: string;
@@ -26,16 +27,15 @@ export interface OrCaseCard {
  * On the OR tab this card only switches cases, and the line added about 20 words above the fold on an iPhone SE; the
  * case's own page and Today still show it.
  */
-export function otherCaseCard(c: GasCase, today: string): OrCaseCard {
+export function otherCaseCard(c: GasCase, today: string, cases: GasCase[] = [c]): OrCaseCard {
   const { done, total } = checklistProgress(c.checklist);
-  const isToday = c.draft.date === today;
   return {
     title: c.draft.procedure ?? "Case",
-    when: isToday ? "Today" : "Tomorrow",
-    facts: caseFacts(c.draft, c.asks),
+    when: dayWord(c.draft.date, today),
+    facts: openCaseFacts(c, cases),
     done,
     total,
-    stage: isToday ? "room" : done ? "preparing" : "planned",
+    stage: c.draft.date <= today ? "room" : done ? "preparing" : "planned",
     owed: [],
   };
 }

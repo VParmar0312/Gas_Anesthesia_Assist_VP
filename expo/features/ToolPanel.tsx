@@ -338,7 +338,7 @@ export function ToolPanel({
         </Txt>
       </View>
       {/* U4.6 fix 7 (copy): opened from a case, the page's Add to case names what it attaches (a link to this tool),
-          so it reads unlike "Add result to notes". Fix 9: it links to that same case (caseId), not the case touched last. */}
+          so it reads unlike "Add result to notes". Fix 9: it links to that same case (caseId), not the current one. */}
       {caseId ? (
         <AddToCase
           entry={{ id: tool.id, title: tool.title, kind: "tool" }}

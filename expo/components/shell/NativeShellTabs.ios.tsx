@@ -11,6 +11,7 @@ import { Text, type ColorValue } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { textRoles } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
+import { caseMarks } from "../../content/caseName";
 import { currentCase } from "../../content/caseNow";
 import { logView } from "../../content/onboarding";
 import { acgmeCaseStore, usePreference, useStore, workspaceStore } from "../../services/data";
@@ -53,7 +54,8 @@ function useReadyCount(): number {
 
 /**
  * U4.2 (S-086): the case in the room, for the tab bar's bottom accessory (iOS 26 and later): today's case the OR tab
- * opens (currentCase), by its private label only. Undefined while Gas is locked or covered (B-14, B-14b: the tab bar
+ * opens (currentCase), or the one still in the room after midnight (S-241), by its private label only. The line is cut at
+ * its end, so the day and what separates two cases come before the name (S-242). Undefined while Gas is locked or covered (B-14, B-14b: the tab bar
  * stays above the lock cover), and when today has no open case. It is never the only way to the case: the OR tab is.
  */
 function useRoomCaseTitle(): string | undefined {
@@ -62,7 +64,9 @@ function useRoomCaseTitle(): string | undefined {
   const { locked, hidden } = useLock();
   if (locked || hidden) return undefined;
   const { current } = currentCase(cases, today);
-  return current && current.draft.date === today ? (current.draft.procedure ?? "Your case") : undefined;
+  return current && current.draft.date <= today
+    ? [...caseMarks(current, cases, today), current.draft.procedure ?? "Your case"].join(" · ")
+    : undefined;
 }
 
 export default function NativeShellTabs() {

@@ -354,6 +354,8 @@ export interface GasCase {
   /** Set when the draft has been saved to the case log (acgmeCaseStore) and when it was filed after read-back. */
   loggedAt?: string;
   filedAt?: string;
+  /** S-241: ISO time the case was last worked in In room, or from a page while it was current (content/caseNow.ts). */
+  roomAt?: string;
   history: CaseEvent[];
 }
 
@@ -574,6 +576,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         ["planned", "prepared", "done", "ready", "filed"].includes(c.status) &&
         (c.loggedAt === undefined || typeof c.loggedAt === "string") &&
         (c.filedAt === undefined || typeof c.filedAt === "string") &&
+        (c.roomAt === undefined || typeof c.roomAt === "string") &&
         Array.isArray(c.history) &&
         c.history.every(
           (h: CaseEvent) =>

@@ -135,7 +135,7 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
                   />
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove ${c.title}, ${c.when}`}
+                    accessibilityLabel={`Remove ${c.title}, ${c.when}${c.mark ? `, ${c.mark}` : ""}`}
                     onPress={() => remove(c)}
                     style={({ pressed }) => ({
                       minHeight: metrics.target,

@@ -7,6 +7,7 @@
  */
 import type { CaseStage } from "../../components/flow/model";
 import { checklistProgress, nextAction } from "../../content/caseSections";
+import { caseDiff, caseMarks, dayWord, sameName } from "../../content/caseName";
 import { knownFacts, type CaseAsk, type GasCase } from "../../content/caseWorkspace";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
@@ -21,6 +22,8 @@ export interface TodayCase {
   /** Stable key for the list. */
   key: string;
   title: string;
+  /** S-242: on a folded row, which draws neither `when` nor the facts: what separates it from a case of the same name. */
+  mark?: string;
   when: string;
   facts: string[];
   done: number;
@@ -66,6 +69,12 @@ export function caseFacts(d: AcgmeCase, asks?: readonly CaseAsk[]): string[] {
     .slice(0, 4);
 }
 
+/** S-242: an open case's facts, what separates it from another open case of the same name first. */
+export function openCaseFacts(c: GasCase, cases: GasCase[]): string[] {
+  const diff = caseDiff(c, cases);
+  return [diff, ...caseFacts(c.draft, c.asks).filter((f) => f !== diff.replace(/\u00a0/g, " "))].filter(Boolean).slice(0, 4);
+}
+
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function todayView({
@@ -83,17 +92,19 @@ export function todayView({
   acgme: boolean;
 }): TodayView {
   const byId = new Map(work.map((c) => [c.id, c]));
-  const next: TodayCase[] = upcoming(work, today).map((u) => {
+  const next: TodayCase[] = upcoming(work, today).map((u, i, all) => {
     const c = byId.get(u.id)!;
+    const twin = i > 0 && all.some((x) => x !== u && sameName(byId.get(x.id)!, c));
     const action = nextAction(c.checklist);
     return {
       key: `case-${u.id}`,
       title: u.title,
-      when: u.date === today ? "Today" : "Tomorrow",
-      facts: caseFacts(c.draft, c.asks),
+      mark: twin ? caseMarks(c, work, today).join(" · ") : undefined,
+      when: dayWord(u.date, today),
+      facts: openCaseFacts(c, work),
       done: u.done,
       total: u.total,
-      stage: u.date === today ? "room" : u.done ? "preparing" : "planned",
+      stage: u.date <= today ? "room" : u.done ? "preparing" : "planned",
       owed: [],
       next: action ? plainLine(action.text) : undefined,
       href: `/case/${u.id}`,

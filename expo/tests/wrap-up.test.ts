@@ -203,8 +203,12 @@ test("U3.6 close test: five cases over three days are logged in 2 taps plus one 
   // Fix pass: every answered case folds to its one row, the procedure then its answers in the order asked.
   assert.ok(cards.every((c) => wrapUpFolded(c.id, plan.ready, new Set())), "all five fold once answered");
   assert.deepEqual(
-    cards.map((c) => wrapUpSummary(c, answers[c.id])),
-    ["Case · General", "Case · Year 1", "Case · ASA 1 · Attending A", "Case · Main OR", "Case · <3 months"],
+    // S-242: five cases with no name, so each title says which one it is (no-break spaces read as spaces here).
+    cards.map((c) => wrapUpSummary(c, answers[c.id]).replace(/\u00a0/g, " ")),
+    [
+      "Case · 1st of 2 · General", "Case · 2nd of 2 · Year 1", "Case · Yesterday · 1st of 2 · ASA 1 · Attending A",
+      "Case · Yesterday · 2nd of 2 · Main OR", "Case · Fri 8 Jan · <3 months",
+    ],
     "Today, Yesterday, then 8 Jan; a bare year names its field",
   );
   assert.equal(questions, 6, "1 + 2 + 1 + 1 + 1 questions");

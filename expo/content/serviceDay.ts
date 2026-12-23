@@ -11,6 +11,12 @@ export function addDays(day: string, count: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * S-241: the time the current-case rule reads, by the hour, so every screen ends the 24 hours at the same moment. It is
+ * the end of the hour, so a case never stays longer than that.
+ */
+export const roomClock = () => Math.ceil(Date.now() / 3600000) * 3600000;
+
 export function serviceDay(today: string, pinned?: string) {
   const tomorrow = addDays(today, 1);
   const date = pinned ?? tomorrow;

@@ -66,7 +66,7 @@ function caseStore(kv, KEYS) {
   const RANK = { draft: 0, ready: 0, held: 1, byWord: 2, submitted: 3, filed: 4, changed: 5 };
   const isText = (v) => typeof v === "string";
   const TYPES = {
-    pages: { id: "string", createdAt: "string", updatedAt: "string", setupIds: "array", checklist: "array", history: "array", status: "string", loggedAt: "string", filedAt: "string", planText: "string", notes: "string", asks: "array", builds: "array" },
+    pages: { id: "string", createdAt: "string", updatedAt: "string", setupIds: "array", checklist: "array", history: "array", status: "string", loggedAt: "string", filedAt: "string", roomAt: "string", planText: "string", notes: "string", asks: "array", builds: "array" },
     log: { caseId: "string", date: "string", yearInProgram: "number", ageBand: "string", site: "string", attending: "string", procedure: "string", note: "string", legacyId: "string", asa: "number", emergency: "boolean", anesthesia: "array", airwayTechniques: "array", vascularAccess: "array", monitoring: "array", tags: "array", complications: "array", reconcile: "array" },
     trash: { deletedAt: "string", loggedAt: "string", pageMark: "string", pageId: "string", place: "number" },
     filing: { status: "string", heldAt: "string", from: "string", saidAt: "string", submittedAt: "string", caseDate: "string", acgmeCaseNumber: "string", filedAt: "string", mapVersion: "number", fingerprint: "string" },

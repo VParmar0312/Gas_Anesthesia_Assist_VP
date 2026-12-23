@@ -136,6 +136,24 @@ const storage = require("./case-storage");
     const all = await storage.read(page, "pages");
     const where = [firstId, secondId].map((id) => all.find((c) => c.id === id).checklist.filter((i) => i.source === "library:ebv").length);
     out.push(["the link lands on the first case, not the current one", where[0] === 1 && where[1] === 0]);
+    // S-242: a second lap chole today. The button for the current one and the one for the first case (?caseId=) read apart.
+    await go("/case/new");
+    await page.getByRole("button", { name: "When: Today", exact: true }).click();
+    await page.getByLabel("Note or board").fill("Lap chole");
+    await tap("Start the case");
+    await page.waitForURL((u) => /case\/case-/.test(u.pathname) && ![firstId, secondId].some((id) => u.pathname.endsWith(id)));
+    // S-241: the first case was worked on last, so it stays the current one until the new one is opened in the room.
+    await go(new URL(page.url()).pathname + "?stage=room"); await page.waitForTimeout(1200);
+    const words = [];
+    for (const [route, name] of [["/tool/rcri", /^Add to case · /], [`/tool/rcri?caseId=${firstId}`, /^Link this tool to case · /]]) {
+      await go(route); await page.waitForTimeout(1200);
+      words.push((await btn(name).first().innerText()).replace(name, ""));
+    }
+    out.push([`two lap choles today read apart (${words.join(" / ")})`, words.every((w) => /^Lap chole · /i.test(w)) && words[0] !== words[1]]);
+    // S-242: Wrap up lists both, and no two of its buttons have one spoken name.
+    await go("/log?wrap=1"); await page.waitForTimeout(1200);
+    const names = await page.evaluate(() => [...document.querySelectorAll("[aria-label]")].filter((e) => e.offsetParent).map((e) => e.getAttribute("aria-label")).filter((n) => /^(Log |Open )?Lap chole/i.test(n)));
+    out.push([`Wrap up: ${names.length} buttons name a lap chole, each its own`, names.length > 2 && new Set(names).size === names.length]);
     out.push(["no page errors", errors.length === 0]);
   } finally {
     await browser.close();

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Button, Choice, Field, Notice } from "../../components/ui";
 import { isSent } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
@@ -17,7 +17,8 @@ import {
   useStore,
 } from "../../services/data";
 import { editCaseFields } from "../../services/workspaceLog";
-import { saveCase } from "./saveCase";
+import { markRoom, saveCase } from "./saveCase";
+import { InRoom } from "./usePageState";
 
 const OTHER = "Other";
 
@@ -27,8 +28,10 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
   const [typed, setTyped] = useState("");
   const { data: filing } = useStore(filingStore);
   const [failed, setFailed] = useState(false);
+  const inRoom = useContext(InRoom);
   const answer = (v: string, isOther: boolean) => {
     setFailed(false);
+    if (inRoom) void markRoom(c.id);
     // Preserve the local answer without modifying a submitted or confirmed record.
     if (isSent({ status: displayStatus(c, filing[c.draft.caseId]?.status) })) {
       void saveCase(c.id, (x) =>

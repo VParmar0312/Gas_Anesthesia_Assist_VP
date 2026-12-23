@@ -64,9 +64,9 @@ import { CaseSetupList } from "./CaseSetupList";
 import { CaseSuggestions } from "./CaseSuggestions";
 import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { SampleRow } from "./SampleRow";
-import { saveCase } from "./saveCase";
+import { markRoom, saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
-import { CaseSay, useFeedback, usePendingDelete } from "./usePageState";
+import { CaseSay, InRoom, useFeedback, useOpenedInRoom, usePendingDelete } from "./usePageState";
 import { usePageSettled } from "./usePageSettled";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
@@ -111,7 +111,6 @@ export function CasePage({
     onDeleted,
     say,
   );
-  const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f);
   const { data: settings } = useStore(preferencesStore);
   // U3.3 third fix pass (states): until the resident picks a stage, a case already on ACGME (submitted, filed or
   // changed since filing) opens on Log, not on Prep with its pre-case nudge; any other case on initialStage.
@@ -129,8 +128,13 @@ export function CasePage({
     sent,
   });
   const { progress } = view;
-  const log = () =>
-    c.loggedAt && !view.finish ? router.push("/(tabs)/log") : setLogging(true);
+  const inRoom = view.stage === "room";
+  const save = (f: (x: GasCase) => GasCase) => saveCase(c.id, f, inRoom);
+  useOpenedInRoom(c.id, place === "page" && initialStage === "room");
+  const log = () => {
+    void markRoom(c.id, inRoom);
+    return c.loggedAt && !view.finish ? router.push("/(tabs)/log") : setLogging(true);
+  };
   const attending = c.draft.attending.trim();
   const theirs = prefsFor(prefs, attending, pairs);
   const toAdd = prefsToAdd(prefs, attending, c.checklist, pairs);
@@ -147,6 +151,7 @@ export function CasePage({
         hush();
         if (v === "log") log();
         else {
+          if (v === "room") void markRoom(c.id);
           // S-327: the open sheet covers this control, so a tap here means no sheet is showing: give the page back.
           setLogging(false);
           setStage(v);
@@ -169,6 +174,7 @@ export function CasePage({
       <Toast message={DELETED_MESSAGE} onUndo={() => caseDeletes.undo(c.id)} />
     );
   return (
+    <InRoom.Provider value={inRoom}>
     <CaseSay.Provider value={say}>
       {view.header.length ? (
         <Txt muted size={15}>
@@ -315,6 +321,7 @@ export function CasePage({
         ]}
       />
     </CaseSay.Provider>
+    </InRoom.Provider>
   );
 }
 

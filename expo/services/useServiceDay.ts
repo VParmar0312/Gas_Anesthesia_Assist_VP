@@ -1,9 +1,9 @@
 import { useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
-import { localDate, serviceDay } from "../content/serviceDay";
+import { localDate, roomClock, serviceDay } from "../content/serviceDay";
 
 // One foreground clock for the whole app. React rechecks the snapshot on
-// render and only notifies consumers when the local calendar day changes.
+// render and only notifies consumers when the local calendar day or the hour changes.
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let subscription: ReturnType<typeof AppState.addEventListener> | undefined;
@@ -37,8 +37,10 @@ function subscribe(notify: () => void) {
   };
 }
 
+/** S-241: the hour is in the snapshot, so a case held in the room leaves every screen in the hour its time is up. */
+const dayAndHour = () => `${localDate()} ${roomClock()}`;
 export function useLocalDay() {
-  return useSyncExternalStore(subscribe, localDate, localDate);
+  return useSyncExternalStore(subscribe, dayAndHour, dayAndHour).slice(0, 10);
 }
 
 /** Pristine intake follows the clock. Once the resident types or chooses

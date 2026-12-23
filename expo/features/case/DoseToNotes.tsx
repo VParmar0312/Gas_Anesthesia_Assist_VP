@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { useRouter } from "expo-router";
 import { Button, Notice, Txt } from "../../components/ui";
 import {
@@ -10,6 +10,7 @@ import {
 import { caseStaff } from "../../content/caseWorkspace";
 import { staffNames } from "../../content/acgme/quickLog";
 import { useLocalDay } from "../../services/useServiceDay";
+import { caseName } from "../../content/caseName";
 import {
   addLineToCase,
   caseForPage,
@@ -19,6 +20,8 @@ import {
 } from "../../content/caseNow";
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
+import { markRoom } from "./saveCase";
+import { InRoom } from "./usePageState";
 
 /**
  * S-054 (owner feedback run 137): on a drug page, while today's case is open, one tap copies the page's dose line into
@@ -79,10 +82,12 @@ function useLineToNotes(line: string | null, caseId?: string) {
   const today = useLocalDay();
   const [said, setSaid] = useState("");
   const c = caseForPage(cases, today, caseId);
+  const inRoom = useContext(InRoom);
   if (!loaded || error || !c) return null;
   if (!line) return null;
   const add = async () => {
     let reason: string | undefined;
+    void markRoom(c.id, inRoom);
     try {
       await workspaceStore.update((all) => {
         const x = all.find((y) => y.id === c.id);
@@ -111,7 +116,7 @@ function useLineToNotes(line: string | null, caseId?: string) {
     }
   };
   return {
-    name: c.draft.procedure ?? "your case",
+    name: caseName(c, cases, today),
     on: lineOnNotes(c, line),
     open: caseId ? null : () => router.push(`/case/${c.id}`),
     add,
