@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { pediatricPrefill } from "../../../content/caseSizing";
 import { assessmentEntries } from "../../../content/catalog";
@@ -10,8 +11,14 @@ import {
   Check,
   AsyncButton,
   Button,
+  Chip,
   CitationPanel,
+  useTheme,
 } from "../../../components/ui";
+import { textRoles } from "../../../constants/theme";
+import { NBSP, whenWords } from "../../../content/sharedValues";
+import { localDate } from "../../../content/serviceDay";
+import { useLocalDay } from "../../../services/useServiceDay";
 import { Panel, Badge, Progress } from "../../../components/ui/clinical";
 import { pediatricStore, useStore } from "../../../services/data";
 import {
@@ -122,36 +129,55 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
     </>
   );
 }
+/** The chip's words in their roles, as in features/SharedValueChips.tsx: numbers in the numeral role, the time muted. */
+function EarlierRuns({ age, months, weight, when }: { age: number | null; months: string; weight: number | null; when: string }) {
+  const t = useTheme();
+  const numeral = { ...textRoles.numeral, color: t.text },
+    unit = { ...textRoles.body, color: t.text };
+  return (
+    <>
+      <Text style={numeral}>{age}</Text>
+      <Text style={unit}>{` ${months}, `}</Text>
+      <Text style={numeral}>{weight}</Text>
+      <Text style={unit}>{`${NBSP}kg`}</Text>
+      <Text style={{ ...textRoles.body, color: t.muted }}>{`${NBSP}· ${when}`}</Text>
+    </>
+  );
+}
 function PediatricForm({
   session,
+  stale,
   prefill,
 }: {
   session: PediatricSession;
+  /** Started on another day. */
+  stale: boolean;
   prefill: { age?: string; weight?: string };
 }) {
   const router = useRouter(),
     { data, error } = useStore(pediatricStore);
   const fromCase = !!(prefill.age || prefill.weight);
-  const [age, setAge] = useState(
-      prefill.age ??
-        (session.ageMonths === null ? "" : String(session.ageMonths)),
-    ),
-    [weight, setWeight] = useState(
-      prefill.weight ??
-        (session.weightKg === null ? "" : String(session.weightKg)),
-    ),
-    [checks, setChecks] = useState(session.checked),
+  // Only what was typed is state, so a new day never puts another value over it.
+  const [typedAge, setAge] = useState<string>(),
+    [typedWeight, setWeight] = useState<string>(),
+    [ticked, setChecks] = useState(session.checked),
     [reset, setReset] = useState(false),
     [dirty, setDirty] = useState(fromCase),
     [saved, setSaved] = useState(false);
+  const age = typedAge ?? prefill.age ?? (stale ? "" : String(session.ageMonths ?? "")),
+    weight = typedWeight ?? prefill.weight ?? (stale ? "" : String(session.weightKg ?? "")),
+    checks = stale ? [] : ticked;
   const change = (set: (s: string) => void) => (value: string) => {
     set(value);
     setChecks([]);
     setDirty(true);
     setSaved(false);
   };
-  const stale =
-    new Date(session.startedAt).toDateString() !== new Date().toDateString();
+  // S-243: another day's measurements wait in a chip; never beside a case's own.
+  const { savedAt } = session;
+  const earlier = stale && !fromCase && savedAt !== null;
+  const months = session.ageMonths === 1 ? "month" : "months",
+    when = earlier ? `saved ${whenWords(Date.parse(savedAt))}` : "";
   return (
     <Screen
       title="Pediatric preparation"
@@ -175,8 +201,7 @@ function PediatricForm({
       )}
       {stale && (
         <Notice caution>
-          Previous-day session. Start a new session before preparing for another
-          case. Saved values are shown for review, not automatically reused.
+          {`Session from another day. Start a new session before preparing for another case.${earlier ? " The saved age and weight are filled in only if you tap them." : ""}`}
         </Notice>
       )}
       <Panel
@@ -189,6 +214,21 @@ function PediatricForm({
         tone="slate"
         icon="baby"
       >
+        {earlier && !age && !weight && (
+          <>
+            <Chip
+              label={`${session.ageMonths} ${months}, ${session.weightKg} kg · ${when}`}
+              runs={<EarlierRuns age={session.ageMonths} months={months} weight={session.weightKg} when={when} />}
+              onPress={() => {
+                change(setAge)(String(session.ageMonths));
+                change(setWeight)(String(session.weightKg));
+              }}
+            />
+            <Txt muted size={13}>
+              Check against the chart
+            </Txt>
+          </>
+        )}
         <Field
           label="Age"
           unit="completed months"
@@ -207,7 +247,7 @@ function PediatricForm({
           Zero months is valid. No patient identifiers. Values remain on this
           device until the session is reset; verify before reuse.
         </Txt>
-        {!dirty && data.savedAt && (
+        {!dirty && !stale && data.savedAt && (
           <Badge label={ageContext(data.ageMonths)} />
         )}
       </Panel>
@@ -320,11 +360,17 @@ function PediatricForm({
 export default function Pediatrics() {
   const { data, loaded } = useStore(pediatricStore);
   const params = useLocalSearchParams<{ age?: string; weight?: string }>();
+  const today = useLocalDay();
+  const prefill = pediatricPrefill(params);
+  const fromCase = !!(prefill.age || prefill.weight);
   return loaded ? (
     <PediatricForm
-      key={data.startedAt}
+      // A page left open past midnight starts over, unless a case opened it: that keeps its numbers and any correction.
+      // Opened again with other case values or none, it starts over too.
+      key={`${data.startedAt} ${fromCase ? "" : today} ${prefill.age} ${prefill.weight}`}
       session={data}
-      prefill={pediatricPrefill(params)}
+      stale={localDate(new Date(data.startedAt)) !== today}
+      prefill={prefill}
     />
   ) : (
     <Screen title="Pediatric preparation" back>
