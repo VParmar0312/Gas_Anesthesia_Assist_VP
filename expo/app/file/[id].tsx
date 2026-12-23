@@ -1,5 +1,6 @@
 import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import { useFilingReviews } from "../../features/filing/useFilingReviews";
+import { useSpellings } from "../../features/filing/useSpellings";
 /**
  * D-22, D-31, W-10 (D-13, D-49, D-57; ADR-001 §3): file one logged case on ACGME from inside Gas. ACGME's page opens
  * in a tab the resident can show or hide; the first time, the resident signs in there and tells Gas which page is the
@@ -132,8 +133,9 @@ import {
   fileTitle,
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
-import { browserConfirm, confirmForget, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
+import { browserConfirm, confirmForget, FORGET_SPELLINGS, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
 import { cardMatches } from "../../content/acgme/matchCard";
+import type { Offer } from "../../content/acgme/spelling";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
@@ -292,6 +294,7 @@ function FilingSession({
   // S-163: the local day, refreshed at midnight, so a case dated tomorrow can be filed once its day comes.
   const today = useLocalDay();
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
+  const spellings = useSpellings(id, intended);
   // Ends Submit all on this case with its count when no other signal would come (S-058 review).
   const halt = (signal: RunSignal) => {
     const r = stepRun(runNow.current, signal);
@@ -407,7 +410,7 @@ function FilingSession({
   const base = hostMode.kind === "mock" ? hostMode.site : liveSite;
   const known = hostMode.kind === "mock" ? emptyLearned : learned;
   const site = siteWith(known, base);
-  const ctx = { map: fieldMap, c, intended, learned: known, base, now: new Date() };
+  const ctx = { map: fieldMap, c, intended, learned: known, base, now: new Date(), pairs: spellings.pairs };
   const fields = copyFields(intended);
 
   const persist = async () => {
@@ -467,6 +470,9 @@ function FilingSession({
   // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
   const forgetPages = async () => {
     if (await ask()) saveSite({});
+  };
+  const forgetSpellings = async () => {
+    if (await ask(FORGET_SPELLINGS)) await spellings.forget();
   };
   const saveSite = (value: typeof learned) => {
     void acgmeSiteStore
@@ -561,11 +567,23 @@ function FilingSession({
     for (const e of effects) {
       if (e.type === "inject") inject(e.script);
       else if (e.type === "learned") saveSite(e.learned);
+      else if (e.type === "spell") void spellings.put(c, e.offers).then(() => inject(e.script));
       else {
         pending.current.push(e.event);
         void persist();
       }
     }
+  };
+
+  // S-360: the tap writes the case, then the form is filled and read again. The card is never edited into a match, and
+  // Submit waits for its own tap. A page or screen that changed during the write asks for itself.
+  const takeSpelling = async (offer: Offer) => {
+    const version = generation.current;
+    await spellings.take(c, offer);
+    if (generation.current !== version) return;
+    const again = readAgain(ctx, flow);
+    setFlow((now) => (now.step === "filled" ? again.flow : now));
+    for (const e of again.effects) if (e.type === "inject") inject(e.script);
   };
 
   // S-254: the resident's case list, or "" while Gas does not know it. A submitted case opens the tab there.
@@ -715,6 +733,7 @@ function FilingSession({
   const submitAll = () => {
     if (!flow.card || sending.current) return;
     setReport("");
+    setTapError("");
     setRun(startAll(c.caseId, readyIds));
   };
   const signal = ((): { key: string; signal: RunSignal } | null => {
@@ -745,6 +764,10 @@ function FilingSession({
       };
     if (flow.step === "filled" && flow.note && !submitting)
       return needs(flow.note);
+    // S-360, D-72: Submit all sends only what the resident has seen. The case it was started on is on screen.
+    const respelled = filingRun.mode === "all" && filingRun.batch.at > 0 && spellings.replaced.length > 0;
+    const unseen = respelled && flow.step === "filled" && flow.card?.ready && stallSignal(filingRun, c.caseId, "replaced");
+    if (unseen) return { key: "stall|replaced", signal: unseen };
     if (flow.step === "filled" && flow.card && !submitting)
       return flow.card.ready &&
         cardMatches(flow.card, intended, fieldMap.version)
@@ -764,6 +787,8 @@ function FilingSession({
     signal && (filingRun.mode === "all" || signal.signal.type === "filed")
       ? signal
       : null;
+  // Submit all started again on a screen that has not changed is a new run; a filed case is counted once in any run.
+  const runToken = filingRun.mode === "all" && signal?.signal.type !== "filed" ? filingRun.token : "";
   const progress = runProgress(filingRun);
 
   const copyList = (intro: string) => (
@@ -818,7 +843,7 @@ function FilingSession({
       ) : null}
       {sendSignal ? (
         <SignalOnce
-          id={sendSignal.key}
+          id={`${sendSignal.key}|${runToken}`}
           send={() => dispatch(filingRun, sendSignal.signal)}
         />
       ) : null}
@@ -897,7 +922,7 @@ function FilingSession({
       ) : null}
 
       {flow.step === "filled" && flow.card ? (
-        !submitting && !cardMatches(flow.card, intended, fieldMap.version) ? (
+        !submitting && !spellings.taking && !cardMatches(flow.card, intended, fieldMap.version) ? (
           <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
             <Txt bold>Case updated in Gas</Txt>
             <Txt>
@@ -920,6 +945,9 @@ function FilingSession({
             }}
             onReadAgain={() => !sending.current && run(readAgain(ctx, flow))}
             submitting={submitting}
+            replaced={spellings.replaced}
+            onSpelling={takeSpelling}
+            taking={spellings.taking}
             onSubmit={submit}
             onSubmitAll={filingAll(filingRun) ? undefined : submitAll}
             allCount={submitAllQueue(c.caseId, readyIds).length}
@@ -1030,7 +1058,7 @@ function FilingSession({
       {(flow.step === "open" || flow.step === "filled" || flow.step === "unhealthy") &&
       !submitting &&
       !unsaved &&
-      filingRun.mode !== "all" ? (
+      (filingRun.mode !== "all" || filingRun.stopped) ? (
         <>
           {edit}
           {onAcgme}
@@ -1085,6 +1113,9 @@ function FilingSession({
               title="Forget the ACGME pages Gas learned"
               onPress={() => void forgetPages()}
             />
+          ) : null}
+          {spellings.any ? (
+            <AsyncButton title="Forget remembered spellings" busyTitle="Forget remembered spellings" subtle action={forgetSpellings} />
           ) : null}
         </>
       ) : null}

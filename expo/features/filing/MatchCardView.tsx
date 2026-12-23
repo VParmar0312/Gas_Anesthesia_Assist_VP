@@ -6,20 +6,32 @@
  */
 import React from "react";
 import { View } from "react-native";
-import { Accordion, Button, Card, ScreenFooter, Txt } from "../../components/ui";
+import { Accordion, AsyncButton, Button, Card, ScreenFooter, Txt } from "../../components/ui";
 import { MatchCard, MatchRow } from "../../content/acgme/matchCard";
 import { independence } from "../../content/acgme/independence";
+import { type Offer, type Replaced, replacedBy } from "../../content/acgme/spelling";
 
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
 
+/** S-360: what the one tap does, with both words. */
+function offered(row: MatchRow, offer: Offer) {
+  const { gas, acgme } = replacedBy(row.intended, offer);
+  return `This case will say ${acgme.join(", ")}, not ${gas.join(", ")}.${offer.pair ? " Gas will do the same on your next cases." : ""}`;
+}
+
 function Row({
   row,
   onShowMe,
+  onSpelling,
+  taking,
 }: {
   row: MatchRow;
   onShowMe?: (row: MatchRow) => void;
+  onSpelling?: (offer: Offer) => Promise<void>;
+  taking?: boolean;
 }) {
+  const { offer } = row;
   const heading =
     row.status === "set"
       ? `To set: ${row.label}`
@@ -40,6 +52,13 @@ function Row({
       <Txt muted size={13}>
         {row.why ?? show(row.onPage)}
       </Txt>
+      {row.next ? <Txt size={15}>{row.next}</Txt> : null}
+      {offer && onSpelling ? (
+        <>
+          <Txt size={15}>{offered(row, offer)}</Txt>
+          <AsyncButton title="Use ACGME's spelling" label={`Use ACGME's spelling for ${row.label}`} disabled={taking} action={() => onSpelling(offer)} />
+        </>
+      ) : null}
       {row.status !== "match" && onShowMe ? (
         <Button subtle title="Show me" onPress={() => onShowMe(row)} />
       ) : null}
@@ -56,10 +75,19 @@ export default function MatchCardView({
   onSubmitAll,
   allCount = 0,
   submitting = false,
+  replaced = [],
+  onSpelling,
+  taking = false,
 }: {
   card: MatchCard;
   caseId: string;
   onShowMe?: (row: MatchRow) => void;
+  /** S-360: words of this case that ACGME's took the place of, said here because matching rows are folded. */
+  replaced?: Replaced[];
+  /** The tap on "Use ACGME's spelling". */
+  onSpelling?: (offer: Offer) => Promise<void>;
+  /** One such tap is being saved: the other offers wait, for each is refused once the case has changed. */
+  taking?: boolean;
   onReadAgain: () => void;
   onSubmit: () => void;
   /** S-058, D-72: file every ready case in turn, stopping at the first that does not read back. */
@@ -82,8 +110,18 @@ export default function MatchCardView({
             : `${caseId}: set or check the fields below on ACGME's page, then read it again.`}
         </Txt>
       </Card>
+      {replaced.length ? (
+        <Card>
+          {replaced.map((r) => (
+            <Txt key={`${r.field}|${r.gas.join()}`} size={15}>
+              {`ACGME's spelling: ${r.acgme.join(", ")}, for ${r.gas.join(", ")}`}
+              {r.kept === false ? ". Gas could not save this for your next cases." : ""}
+            </Txt>
+          ))}
+        </Card>
+      ) : null}
       {open.map((r) => (
-        <Row key={r.id} row={r} onShowMe={onShowMe} />
+        <Row key={r.id} row={r} onShowMe={onShowMe} onSpelling={onSpelling} taking={taking} />
       ))}
       {matches.length ? (
         <Accordion title={`${matches.length} matching fields`} tone="green">

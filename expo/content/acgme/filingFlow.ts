@@ -12,6 +12,7 @@ import {
   buildListReadScript,
   buildStructureScript,
   canInjectFill,
+  type FieldShape,
   FillSite,
   isSignIn,
   ListMessage,
@@ -38,6 +39,7 @@ import {
   trialSite,
 } from "./learnedSite";
 import { MatchCard, matchCard } from "./matchCard";
+import { type Offer, type Pair, rememberedOffers } from "./spelling";
 import { parseSubmitMessage } from "./submitGate";
 import { structureProblems } from "./structure";
 
@@ -72,6 +74,8 @@ export type Flow = {
 export type Effect =
   | { type: "inject"; script: string }
   | { type: "learned"; learned: LearnedSite }
+  /** S-360: put ACGME's remembered words on the case, then run `script` to check the form again. Nothing is filled before. */
+  | { type: "spell"; offers: Offer[]; script: string }
   | { type: "filing"; event: FilingEvent };
 
 export type FlowContext = {
@@ -82,6 +86,8 @@ export type FlowContext = {
   now: Date;
   /** The ACGME site; the live one unless a test points at the mock pages. */
   base?: FillSite;
+  /** S-360: the remembered spellings; none when they could not be put on this case. */
+  pairs?: Pair[];
 };
 
 /** Never offer a fresh form for an existing submission, even on a cold start. */
@@ -202,6 +208,15 @@ function onListSeen(ctx: FlowContext, flow: Flow, list: ListMessage, data: strin
   return out(read.flow, [...held.effects, ...read.effects]);
 }
 
+/** Fills a form that was checked, or first puts the words it has on the case (S-360). */
+function fillWith(ctx: FlowContext, learned: LearnedSite, fields: Record<string, FieldShape>): Effect {
+  const site = siteWith(learned, ctx.base);
+  const offers = rememberedOffers(ctx.pairs ?? [], ctx.intended, (id) => fields[id]?.options ?? []);
+  return offers.length
+    ? { type: "spell", offers, script: buildStructureScript(ctx.map, site) }
+    : { type: "inject", script: buildFillScript(ctx.map, ctx.intended, site) };
+}
+
 /** A message from the ACGME tab. */
 export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow: Flow; effects: Effect[] } {
   // Late form replies cannot reopen a submitted case. A refusal is shared
@@ -256,29 +271,13 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         { step: "checking", ...kept, note: "Gas will fill this form from now on." },
         [
           { type: "learned", learned: r.learned },
-          {
-            type: "inject",
-            script: buildFillScript(
-              ctx.map,
-              ctx.intended,
-              siteWith(r.learned, ctx.base),
-            ),
-          },
+          fillWith(ctx, r.learned, structure.fields),
         ],
       );
     }
     const problems = structureProblems(ctx.map, ctx.c.kind, structure.fields);
     if (problems.length) return out({ step: "unhealthy", problems, ...kept });
-    return out({ step: "checking", ...kept }, [
-      {
-        type: "inject",
-        script: buildFillScript(
-          ctx.map,
-          ctx.intended,
-          siteWith(ctx.learned, ctx.base),
-        ),
-      },
-    ]);
+    return out({ step: "checking", ...kept }, [fillWith(ctx, ctx.learned, structure.fields)]);
   }
 
   const fill = parseFillMessage(data);

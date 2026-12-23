@@ -26,11 +26,11 @@ choices and the default.
 | Rank | Item | What you do | What it holds up |
 |---|---|---|---|
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
-| 2 | **A TestFlight build and the ten-minute look** (item 403, items 404 to 435, and S-444) | First export both backups on the phone you use now (phone pack step 1a). Then build with `ops/guides/TESTFLIGHT-LOOP.md` and note what looks wrong | The move of your cases to the new store is proved on simulators only; S-002, S-004, S-013, S-005, S-089, S-090, S-099, S-444 and B-14b close only on a phone |
+| 2 | **A TestFlight build and the ten-minute look** (item 403, items 404 to 439, and S-444) | First export both backups on the phone you use now (phone pack step 1a). Then build with `ops/guides/TESTFLIGHT-LOOP.md` and note what looks wrong | The move of your cases to the new store is proved on simulators only; S-002, S-004, S-013, S-005, S-089, S-090, S-099, S-444 and B-14b close only on a phone |
 | 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
 | 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
 | 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 6 | **GAS2-S6-1 to S6-6: six defaults from this sitting** | Skim; silence keeps each default | Nothing |
+| 6 | **GAS2-S6-1 to S6-9: nine defaults from this sitting** | Skim; silence keeps each default | Nothing |
 | 7 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
 | 8 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
 | 9 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
@@ -77,6 +77,22 @@ yes, as for v12 and v13; (b) leave it to the next deploy. Default: (b).
 Decadron. Beside a drug, a vital or another number it stays; alone between commas it is taken out as a date, and the
 "Looks right" step shows that. Choices: (a) as built; (b) keep it, and accept that a day without a year stays in the case.
 Default: (a).
+
+**GAS2-S6-7: what counts when you say a case is on ACGME (S-353, S-518, S-519).** Where: Log, importing a list or bringing in
+older cases. (1) A case from the older log has no site or attending: after "Yes, all" it is under To finish and counts in
+Progress too, because D-88 lets older cases count and D-119 says an unfinished case adds 0. Choices: (a) it keeps counting;
+(b) it adds 0 until finished. Default: (a). (2) A Gas list whose ASA class or age band may never have been given counts with
+ASA 2 and the adult band. Choices: (a) as built; (b) it stays under To finish and adds 0. Default: (b), row S-518, not built
+yet. (3) A case that is on ACGME but incomplete has no right answer: after No, Gas offers to file it once you confirm it.
+Choices: (a) the approved words; (b) add a line that says so. Default: (a).
+
+**GAS2-S6-8: opening the ACGME totals again (S-355).** Where: Log, Progress, ACGME totals. The sheet opens with your saved numbers and
+today's date, and says to check them all. Saved without a change, cases finished since the old date add 0 until Gas files
+them (35 becomes 31). Choices: (a) as built, low and never double; (b) open it with blank fields. Default: (a).
+
+**GAS2-S6-9: a word the ACGME form has no box for (S-360).** Where: the match card, when filing. Site and attending can be
+edited in Gas; an airway, line or monitor word cannot (S-523), so the card says to submit on ACGME's own page. Choices: (a)
+as built until S-523; (b) add "Leave this out on ACGME". Default: (a).
 
 ## From the end of session 5 (22 December 2026)
 

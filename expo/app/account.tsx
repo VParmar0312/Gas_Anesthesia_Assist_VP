@@ -37,7 +37,7 @@ import {
   verifyCode,
 } from "../services/account";
 import { captureNote } from "../services/captureNote";
-import { allStores, gasStorage, scheduleStore } from "../services/data";
+import { allStores, gasStorage, replacedWords, scheduleStore } from "../services/data";
 import { keychain, supabase } from "../services/supabase";
 import { chunkedStore, functionInvoker } from "../services/supabaseCore";
 import { linkKey } from "../services/scheduleFeedCore";
@@ -122,6 +122,7 @@ export default function AccountScreen() {
                     signOut: () => signOut(client),
                     erasePhone: async () => {
                       await scheduleStore.load();
+                      replacedWords.clear();
                       const k = keychain();
                       await eraseGas(gasStorage, {
                         stores: [...allStores.map(({ store }) => store), captureNote],

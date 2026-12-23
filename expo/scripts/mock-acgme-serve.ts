@@ -1,7 +1,8 @@
 /**
  * U3.1 (S-081): the local mock ACGME server for a simulator on a development build (`npm run mock:acgme`, or started
  * by `npm run sim:metro`). Listens on 127.0.0.1:8137 only; the pages are synthetic (tests/mock-acgme/pages.ts) and
- * GET /mock/state prints the counts. Stop it with Ctrl-C.
+ * GET /mock/state prints the counts. Stop it with Ctrl-C. S-360: with MOCK_ACGME_NAMES=other in front, its sites and
+ * attendings are spelled another way than the demo cases have them.
  *
  * S-162: when the port is already taken it prints which port and exits 1, so `npm run sim:metro` stops instead of
  * starting Metro against a mock that is not there. Importing this file starts nothing (tests call serveMock).

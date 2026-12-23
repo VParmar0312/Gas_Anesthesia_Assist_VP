@@ -38,6 +38,13 @@ export const NOT_ON_LIST = {
   plain: true,
 } as const;
 
+/** S-360. */
+export const FORGET_SPELLINGS = {
+  title: "Forget remembered spellings?",
+  message: "Gas will no longer put ACGME's words in place of yours. Cases that already have them stay as they are. Preferences and checklists you saved under your own words may no longer open on those cases.",
+  button: "Forget",
+} as const;
+
 /**
  * Resolves true only when its button is chosen while Gas is unlocked and has stayed in front since the alert opened.
  * The first answer settles it; a later press changes nothing.

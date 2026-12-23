@@ -207,6 +207,7 @@ export const STALL_REASONS = {
   alreadyFiled: "it was already submitted or filed.",
   held: "look for it on your ACGME list first.",
   leftBefore: "Gas filled its form earlier and the form was left. If it is not on your ACGME list, tap Submit in Gas.",
+  replaced: "ACGME's spelling took the place of a word on it. Check it below, then tap Submit in Gas.",
   notInFront:
     "Gas did not press Submit because the screen was locked or another screen was open.",
   noCard: "Gas did not press Submit because the match card was not ready.",

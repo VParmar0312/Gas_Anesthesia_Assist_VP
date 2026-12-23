@@ -30,6 +30,16 @@ export const defaultLists: ProgramLists = {
   attendings: ["Attending A", "Attending B"],
 };
 
+/**
+ * S-360: the same people and places in another spelling, for the simulator: `MOCK_ACGME_NAMES=other npm run sim:metro` (or
+ * `npm run mock:acgme`). The line, airway and monitor words differ from Gas's in every mock (pages.ts pageOptions).
+ */
+export const otherLists: ProgramLists = {
+  sites: ["Main Operating Room", "Children's Hospital", "Ambulatory Surgery Center"],
+  attendings: ["A, Attending", "B, Attending"],
+};
+const startLists = () => (process.env.MOCK_ACGME_NAMES === "other" ? otherLists : defaultLists);
+
 const SESSION = "mock_session=ok";
 
 function readBody(req: http.IncomingMessage): Promise<string> {
@@ -43,7 +53,7 @@ function readBody(req: http.IncomingMessage): Promise<string> {
 export function startMockAcgme(
   port = 0,
   map: FieldMap = fieldMap,
-  lists: ProgramLists = defaultLists,
+  lists: ProgramLists = startLists(),
   /** S-246: answer Submit on the form's own address, with no redirect; reloading that page sends the form again. */
   direct = false,
 ): Promise<MockAcgme> {

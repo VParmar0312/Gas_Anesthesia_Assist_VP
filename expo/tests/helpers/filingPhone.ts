@@ -12,7 +12,7 @@ import type { FilingState } from "../../content/acgme/filingStatus";
 import { defaultLists, startMockAcgme } from "../mock-acgme/server";
 import { PATHS, type ProgramLists } from "../mock-acgme/pages";
 import { row } from "./cases";
-import { Disk } from "./iosStorage";
+import { Disk, IosStorage } from "./iosStorage";
 import { appStores, press, screen, textIn } from "./screen";
 
 /** The day of every case here. */
@@ -50,20 +50,28 @@ type Options = {
   /** Changes ACGME's form, or its list, as it is sent to the tab. */
   form?: (html: string) => string;
   list?: (html: string) => string;
+  /** A phone still on the old stores, with its own cases: the move to the new store is refused (ADR-007). */
+  old?: Disk;
 };
 
-export async function phone(t: TestContext, ids: string[], { direct = false, lost = "", lists = defaultLists, filing, form, list }: Options = {}) {
+export async function phone(t: TestContext, ids: string[], { direct = false, lost = "", lists = defaultLists, filing, form, list, old }: Options = {}) {
   const mock = await startMockAcgme(0, fieldMap, lists, direct);
   const browser = await chromium.launch();
   t.after(async () => {
     await browser.close();
     await mock.close();
   });
-  const { data } = appStores(t, new Disk());
+  const raw = new IosStorage(old);
+  const { data } = appStores(t, raw.disk, raw);
+  if (old) {
+    raw.refuse = () => true;
+    await data.caseRecords.load();
+    raw.refuse = () => false;
+  }
   await Promise.all(
     [data.acgmeCaseStore, data.filingStore, data.acgmeSiteStore, data.workspaceStore].map((s) => (s as { load(): Promise<unknown> }).load()),
   );
-  await data.acgmeCaseStore.update(() => ids.map((id) => row(id, DAY)));
+  if (!old) await data.acgmeCaseStore.update(() => ids.map((id) => row(id, DAY)));
   if (filing) await data.filingStore.update(() => filing);
   const mode = devSite.hostModeFor(true, mock.url);
   const context = await browser.newContext();
@@ -165,5 +173,5 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
       },
     };
   };
-  return { mock, context, data, status, ready, asked, replaced, file, lose: (kind: string) => void (lost = kind) };
+  return { raw, mock, context, data, status, ready, asked, replaced, file, lose: (kind: string) => void (lost = kind) };
 }

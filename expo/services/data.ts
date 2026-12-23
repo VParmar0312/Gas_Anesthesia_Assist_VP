@@ -16,7 +16,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isSent } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
-import { isPairs, type Pair } from "../content/acgme/spelling";
+import { isPairs, type Pair, type Replaced } from "../content/acgme/spelling";
 import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
   isReminderSetting,
@@ -128,6 +128,8 @@ export const aiConsentStore = new Store<AiConsent[]>(
 export const filingStore = caseRecords.view("filing");
 /** S-491: cases whose ACGME form was filled since Gas opened. Submit all never sends one that was filled before and left. */
 export const filledForms = new Set<string>();
+/** S-360: what ACGME's words took the place of on each case since Gas opened, for its match card and for Submit all. */
+export const replacedWords = new Map<string, Replaced[]>();
 /**
  * S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is; so does
  * the label of a case that could not be read.

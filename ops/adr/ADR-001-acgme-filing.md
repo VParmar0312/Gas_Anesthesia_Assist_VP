@@ -65,6 +65,11 @@ credential ever leaves ACGME's page.
 S-358: when the form lacks a word Gas has and the resident chooses one there, ACGME's word is written into the case, not
 translated at fill time, so the receipt and the case agree.
 
+S-360 (23 Dec 2026): the resident takes ACGME's word with one tap on the match card. It is offered only where the resident's
+own pick or tick chose it (a trusted event), never a value the page set, and never when two names on the form could be the
+word. The tap writes the case, then the form is filled and read again; it never submits. Remembered words go on the next
+case after the form check and before the first fill. Submit all stops once at each case whose word was replaced (D-72).
+
 ## 5. Health check (does ACGME's form still match the map?)
 
 - **No server-side check.** A Gas server visiting ACGME would be the vendor access the ACGME prohibits.

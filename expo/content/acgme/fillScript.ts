@@ -83,7 +83,14 @@ export type FillMessage =
       notOffered: Record<string, string[]>;
       /** S-357: fields whose intended name the page lists more than once, left blank for the resident to pick. */
       twice?: string[];
+      /**
+       * S-360: fields with a word in `notOffered` where the resident chose what stands there, for that word: every label
+       * the form has for the field. A value the page chose by itself is never here.
+       */
+      answered?: Record<string, string[]>;
     };
+
+const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** Parse a message from the page; anything malformed is ignored (the page is not trusted). */
 export function parseFillMessage(data: string): FillMessage | null {
@@ -104,7 +111,9 @@ export function parseFillMessage(data: string): FillMessage | null {
       Array.isArray(m.notFound) &&
       m.notOffered &&
       typeof m.notOffered === "object" &&
-      (m.twice === undefined || Array.isArray(m.twice))
+      (m.twice === undefined || Array.isArray(m.twice)) &&
+      (m.answered === undefined ||
+        (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels)))
     )
       return m;
   } catch {
@@ -219,22 +228,33 @@ const SCRIPT =
   window.__gasTyped = true;
   // S-492: what the resident last picked in each select, by its label, kept here because the page can replace the
   // select. A change event made by a script is not a pick.
+  // S-360: "asked" is the word the form lacked when the resident chose; a choice made for another word is no answer to it.
   if (!window.__gasPicks) {
     window.__gasPicks = {};
+    window.__gasTicks = [];
+    // The boxes the resident ticked. A click made by a script, on a box or on its label, is not one.
+    document.addEventListener("click", function (e) {
+      var el = e.target, set = el.type === "checkbox" && el.closest("fieldset");
+      if (!set) return;
+      window.__gasTicks = window.__gasTicks.filter(function (t) { return t.box !== el; });
+      var legend = set.querySelector("legend");
+      if (e.isTrusted && el.checked && legend) window.__gasTicks.push({ box: el, asked: window.__gasLacks[norm(legend.textContent)] });
+    }, true);
     document.addEventListener("change", function (e) {
       var el = e.target, o = e.isTrusted && el.tagName === "SELECT" && el.options[el.selectedIndex];
       if (o) Array.prototype.forEach.call(el.labels, function (l) {
         var label = norm(l.textContent);
-        if (locate({ label: label, type: "select" }) === el) window.__gasPicks[label] = { option: o, value: o.value, name: norm(o.textContent) };
+        if (locate({ label: label, type: "select" }) === el) window.__gasPicks[label] = { option: o, value: o.value, name: norm(o.textContent), asked: window.__gasLacks[label] };
       });
     }, true);
   }
   // S-357: the repeated name Gas last cleared in each field, for this case on this page load. Another case or a new page
   // starts empty, so a pick made for one case is never kept for another.
   var caseId = payload.fields.filter(function (f) { return f.id === "caseId"; }).map(function (f) { return f.value; })[0];
-  if (window.__gasCleared && window.__gasCleared.caseId !== caseId) { window.__gasSent = false; window.__gasPicks = {}; }
+  if (window.__gasCleared && window.__gasCleared.caseId !== caseId) { window.__gasSent = false; window.__gasPicks = {}; window.__gasTicks = []; }
   if (!window.__gasCleared || window.__gasCleared.caseId !== caseId) window.__gasCleared = { caseId: caseId, names: {} };
   var cleared = window.__gasCleared.names;
+  var lacks = window.__gasLacks = {};
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
   ordered.forEach(function (f) {
     var el = locate(f);
@@ -247,7 +267,7 @@ const SCRIPT =
     if (f.type === "select") {
       var hits = [];
       for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) hits.push(k);
-      if (!hits.length) { notOffered[f.id] = want; return; }
+      if (!hits.length) { notOffered[f.id] = want; lacks[f.label] = want[0]; return; }
       if (hits.length > 1) { many[f.id] = hits; return; }
       if (el.selectedIndex !== hits[0]) {
         el.selectedIndex = hits[0];
@@ -258,7 +278,7 @@ const SCRIPT =
     }
     var labels = el.map(labelText);
     var missing = want.filter(function (w) { return labels.indexOf(w) < 0; });
-    if (missing.length) notOffered[f.id] = missing;
+    if (missing.length) { notOffered[f.id] = missing; lacks[f.label] = missing.join("\n"); }
     el.forEach(function (x, n) {
       var on = want.indexOf(labels[n]) >= 0;
       // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
@@ -268,8 +288,11 @@ const SCRIPT =
   // The selects only the resident can answer, last, once no other field can move them. Gas cannot tell two same names
   // apart: it clears the field once, then keeps only what the resident picks.
   payload.fields.forEach(function (f) {
-    var el = found[f.id], hits = many[f.id];
-    if (hits) {
+    var el = found[f.id], hits = many[f.id], pick = window.__gasPicks[f.label];
+    if (f.type === "select" && lacks[f.label]) {
+      // S-360: picked for a word Gas no longer has here.
+      if (!pick || pick.value === "" || pick.asked === lacks[f.label]) return;
+    } else if (hits) {
       if (cleared[f.id] === f.value && !moved(f, el) && hits.indexOf(el.selectedIndex) >= 0) return;
       cleared[f.id] = f.value;
       twice.push(f.id);
@@ -292,7 +315,18 @@ const SCRIPT =
     // A name the page put back after it was cleared is not the resident's pick.
     readBack[f.id] = f.action !== "resident" || !moved(f, found[f.id]) ? read(f, found[f.id]) : null;
   });
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice });
+  var answered = {};
+  payload.fields.forEach(function (f) {
+    var el = found[f.id], asked = lacks[f.label], pick = window.__gasPicks[f.label];
+    if (!asked) return;
+    if (f.type === "select") {
+      if (pick && !moved(f, el))
+        answered[f.id] = Array.prototype.filter.call(el.options, function (o) { return o.value !== ""; }).map(function (o) { return norm(o.textContent); });
+    } else if (el.every(function (x) {
+      return !x.checked || f.value.indexOf(labelText(x)) >= 0 || window.__gasTicks.some(function (t) { return t.box === x && t.asked === asked; });
+    })) answered[f.id] = el.map(labelText);
+  });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered });
 })`;
 
 /**

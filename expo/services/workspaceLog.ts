@@ -316,19 +316,11 @@ export const fixLoggedYears = (cases: Cases, residency: Residency, now: Date): P
   });
 
 /**
- * S-358: writes ACGME's word on the case, its log row and its page together, then keeps the pair. Refused inside the
+ * S-358: writes ACGME's words on the case, its log row and its page together, and says whether it did. Refused inside the
  * write when the row is no longer the one the resident saw, or the case is a sample or is, or may be, on ACGME (D-13).
- * If the pair cannot be saved the case keeps the word ("saved").
  */
-export async function takeSpelling(
-  cases: Cases,
-  pairs: StoreView<Pair[]>,
-  original: AcgmeCase,
-  offer: Offer,
-  sent: Sent,
-  now: Date,
-): Promise<"refused" | "saved" | "remembered"> {
-  const done = await cases.change((lists) => {
+export const writeSpellings = (cases: Cases, original: AcgmeCase, offers: Offer[], sent: Sent, now: Date): Promise<boolean> =>
+  cases.change((lists) => {
     mustKnow(lists, "filing", "pages");
     const page = isPageOf(original);
     const open =
@@ -338,13 +330,24 @@ export async function takeSpelling(
       lists.log.includes(original) &&
       !lists.pages.some((c) => page(c) && c.filedAt);
     if (!open) return { next: lists, result: false };
-    const log = lists.log.map((r) => (r === original ? withSpelling(r, offer) : r));
+    const spelled = <T extends AcgmeCase>(c: T) => offers.reduce<T>(withSpelling, c);
+    const log = lists.log.map((r) => (r === original ? spelled(r) : r));
     const pages = lists.pages.some(page)
-      ? lists.pages.map((c) => (page(c) ? { ...c, draft: withSpelling(c.draft, offer), updatedAt: now.toISOString() } : c))
+      ? lists.pages.map((c) => (page(c) ? { ...c, draft: spelled(c.draft), updatedAt: now.toISOString() } : c))
       : lists.pages;
     return { next: { ...lists, log, pages }, result: true };
   });
-  if (!done) return "refused";
+
+/** S-358: the resident's tap on one offer: the write above, then the pair. If that cannot be saved the case keeps the word ("saved"). */
+export async function takeSpelling(
+  cases: Cases,
+  pairs: StoreView<Pair[]>,
+  original: AcgmeCase,
+  offer: Offer,
+  sent: Sent,
+  now: Date,
+): Promise<"refused" | "saved" | "remembered"> {
+  if (!(await writeSpellings(cases, original, [offer], sent, now))) return "refused";
   const { pair } = offer;
   if (!pair) return "saved";
   return pairs.update((all) => remember(all, pair)).then(

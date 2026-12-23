@@ -1,6 +1,6 @@
 /**
  * S-358: ACGME's spelling of a word Gas has, learned when the resident chose ACGME's word on its form. Pure rules; the
- * write is `takeSpelling` in services/workspaceLog.ts. Only pairs the resident tapped are kept, never the program's list.
+ * write is `writeSpellings` in services/workspaceLog.ts. Only pairs the resident tapped are kept, never the program's list.
  */
 import type { AcgmeCase } from "./caseModel";
 import type { Intended } from "./fieldmap";
@@ -24,30 +24,76 @@ export type Offer = { field: SpellingField; value: string | string[]; pair?: Pai
 const word = (v: unknown): v is string => typeof v === "string" && !!v.trim();
 const words = (v: unknown) => (Array.isArray(v) ? v : [v]).filter(word);
 
+const TITLE = /^(dr|doctor|prof|professor|mr|mrs|ms|md|do|phd|mbbs|mbchb|crna)$/;
+/** The words of a name, without its titles: "M.D." and "M. D." are one, "J.A." is two initials. */
+const parts = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[\p{M}'’]/gu, "")
+    .toLowerCase()
+    .replace(/\b(m|d|ph)\.\s+(?=[do]\b)/g, "$1.")
+    .split(/[^\p{L}\p{N}.]+/u)
+    .flatMap((x) => (TITLE.test(x.replace(/\./g, "")) ? [] : x.split(".")))
+    .filter((x) => x && !TITLE.test(x));
+const isInitial = (x: string) => x.length === 1;
+
+/**
+ * Every part of the shorter one is in the other, whole or as its beginning: "Dr J Smith" and "Smith, John A". One pair at
+ * least is more than an initial, unless the shorter one has only initials: "Smith" is not "Jones, Ann S".
+ */
+function couldBe(a: string, b: string): boolean {
+  const [few, many] = [parts(a), parts(b)].sort((x, y) => x.length - y.length);
+  const left = [...many];
+  let named = few.every(isInitial);
+  const take = (x: string, fits: (y: string) => boolean) => {
+    const at = left.findIndex(fits);
+    if (at < 0) return false;
+    const [y] = left.splice(at, 1);
+    named ||= !isInitial(x) && !isInitial(y);
+    return true;
+  };
+  // Whole parts first, so an initial never uses up a name.
+  const rest = few.filter((x) => !take(x, (y) => y === x));
+  return rest.every((x) => take(x, (y) => y.startsWith(x) || x.startsWith(y))) && named;
+}
+
+/** S-360: "Smith" can be two people. True when no word on the form but the chosen ones could be `gas`, nor two of those. */
+function clear(field: SpellingField, gas: string, chosen: readonly string[], listed: readonly string[]): boolean {
+  let could = listed.filter((w) => couldBe(gas, w));
+  // "Smith (cardiac)" is nobody's whole name: then everyone who has one of its names could be it.
+  if (!could.length && field === "attending") {
+    const names = parts(gas).filter((x) => !isInitial(x));
+    could = listed.filter((w) => parts(w).some((x) => names.includes(x)));
+  }
+  return could.length < 2 && could.every((w) => chosen.includes(w));
+}
+const once = (all: readonly string[], w: string) => all.filter((x) => x === w).length === 1;
+
 /** `listed`: every label the form has for this field, from the structure check. */
 export function spellingOffer(
   f: Intended,
   filled: Extract<FillMessage, { type: "filled" }>,
   listed: readonly string[],
 ): Offer | null {
-  if (!isField(f.id) || f.action !== "fill") return null;
-  const read = filled.readBack[f.id];
+  const field = f.id;
+  if (!isField(field) || f.action !== "fill") return null;
+  const read = filled.readBack[field];
   // The page is not trusted: a list for one name, or one name for a list, is not an answer.
   if (Array.isArray(read) !== Array.isArray(f.value)) return null;
   const mine = words(f.value);
   const onPage = words(read);
-  const missing = mine.filter((w) => words(filled.notOffered[f.id]).includes(w));
+  const missing = mine.filter((w) => words(filled.notOffered[field]).includes(w));
   const kept = mine.filter((w) => !missing.includes(w));
   const chosen = onPage.filter((w) => !kept.includes(w));
   if (!missing.length || !chosen.length || !kept.every((w) => onPage.includes(w))) return null;
   // A name that is there twice says nothing about which one it is.
-  const once = (all: readonly string[], w: string) => all.filter((x) => x === w).length === 1;
   if (!chosen.every((w) => once(listed, w) && once(onPage, w))) return null;
+  if (!missing.every((w) => clear(field, w, chosen, listed))) return null;
   return {
-    field: f.id,
+    field,
     value: Array.isArray(f.value) ? [...kept, ...chosen] : chosen[0],
     ...(missing.length === 1 && chosen.length === 1
-      ? { pair: { field: f.id, gas: missing[0], acgme: chosen[0] } }
+      ? { pair: { field, gas: missing[0], acgme: chosen[0] } }
       : {}),
   };
 }
@@ -67,6 +113,42 @@ export function sameName(pairs: readonly Pair[], field: SpellingField, a: string
   const pair = (p: Pair, gas: string, acgme: string) => same(p.gas, gas) && same(p.acgme, acgme);
   return same(a, b) || pairs.some((p) => p.field === field && (pair(p, a, b) || pair(p, b, a)));
 }
+
+/**
+ * S-360: the remembered words to put on a case before its first fill, one offer for each. Only where the form lacks Gas's
+ * word and has ACGME's once, with no other that could be it; else the card stops at Gas's word. `listed` as above.
+ */
+export function rememberedOffers(pairs: readonly Pair[], intended: readonly Intended[], listed: (id: string) => readonly string[]): Offer[] {
+  const offers: Offer[] = [];
+  for (const { id, action, value } of intended) {
+    if (!isField(id) || action !== "fill") continue;
+    const form = listed(id);
+    let now = words(value);
+    for (const gas of now) {
+      const acgme = acgmeWord(pairs, id, gas);
+      if (form.includes(gas) || !once(form, acgme) || !clear(id, gas, [acgme], form)) continue;
+      now = [...new Set(now.map((w) => (w === gas ? acgme : w)))];
+      offers.push({ field: id, value: Array.isArray(value) ? now : acgme, pair: { field: id, gas, acgme } });
+    }
+  }
+  return offers;
+}
+
+/** S-360: what the match card says of a word that ACGME's took the place of. `kept`: false when it could not be remembered. */
+export type Replaced = { field: SpellingField; gas: string[]; acgme: string[]; kept?: false };
+
+export function replacedBy(was: Intended["value"], o: Offer): Replaced {
+  if (o.pair) return { field: o.field, gas: [o.pair.gas], acgme: [o.pair.acgme] };
+  const [old, now] = [words(was), words(o.value)];
+  return { field: o.field, gas: old.filter((w) => !now.includes(w)), acgme: now.filter((w) => !old.includes(w)) };
+}
+
+/** Those of `all` that the case has now, in the place of Gas's words. */
+export const stillReplaced = (all: readonly Replaced[], intended: readonly Intended[]) =>
+  all.filter((r) => {
+    const now = words(intended.find((f) => f.id === r.field)?.value);
+    return r.acgme.every((w) => now.includes(w)) && !r.gas.some((w) => now.includes(w));
+  });
 
 /** ACGME's word for a name with a pair, else the name as it is. */
 export const acgmeWord = (pairs: readonly Pair[], field: SpellingField, name: string) =>

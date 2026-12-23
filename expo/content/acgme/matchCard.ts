@@ -10,6 +10,7 @@
  */
 import { Intended } from "./fieldmap";
 import { FillMessage } from "./fillScript";
+import { type Offer, spellingOffer } from "./spelling";
 
 export type MatchStatus = "match" | "set" | "check";
 export type MatchRow = {
@@ -19,6 +20,10 @@ export type MatchRow = {
   intended: string | string[] | null;
   onPage: string | string[] | null;
   why?: string;
+  /** S-360: ACGME's word the resident chose for one of Gas's that the form lacks. The row matches only once it is taken. */
+  offer?: Offer;
+  /** What to do about such a word while there is nothing to take. */
+  next?: string;
 };
 export type MatchCard = {
   /** In-memory snapshot, including optional fields omitted from the visible rows. */
@@ -64,6 +69,15 @@ export function cardMatches(
   );
 }
 
+/**
+ * Airway, line and monitor words have no editor in Gas, so there the way out is ACGME's own Submit (S-491 then holds the
+ * case). `unasked`: the page holds a value for the word that the resident was not seen to choose.
+ */
+const nextFor = (f: Intended, unasked: boolean) =>
+  Array.isArray(f.value)
+    ? `Tick ACGME's word for it on ACGME's page, then tap Read the page again.${unasked ? " If it is already ticked there, untick it and tick it again first." : ""} If that does not settle it, submit on ACGME's page yourself: this word cannot be edited in Gas.`
+    : `Pick ACGME's word for it on ACGME's page, then tap Read the page again.${unasked ? " If the one there now is right, pick another one and then this one again first." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
+
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
 
@@ -83,6 +97,9 @@ export function matchCard(
     }
     if (f.action === "fill") {
       const missing = filled.notOffered[f.id];
+      const listed = filled.answered?.[f.id];
+      const offer = listed && spellingOffer(f, filled, listed);
+      const way = offer ? { offer } : { next: nextFor(f, !listed && onPage !== null) };
       // Before the match: a page that puts one of the same names back by itself is not the resident's pick.
       if (filled.twice?.includes(f.id))
         rows.push({
@@ -96,6 +113,7 @@ export function matchCard(
           ...base,
           status: "set",
           why: `Not offered on the form: ${missing.join(", ")}`,
+          ...way,
         });
       else
         rows.push({
@@ -104,6 +122,7 @@ export function matchCard(
           why: missing?.length
             ? `Not offered on the form: ${missing.join(", ")} · page: ${show(onPage)}`
             : `Gas: ${show(f.value)} · page: ${show(onPage)}`,
+          ...(missing?.length ? way : {}),
         });
     } else if (f.action === "resident") {
       if (onPage === null)
