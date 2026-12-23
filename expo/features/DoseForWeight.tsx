@@ -1,11 +1,10 @@
-import React, { useId, useState } from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 import { Field, Notice } from "../components/ui";
 import { useDoseForWeight } from "../services/doseForWeight";
 import { DoseRows, ProductLines } from "./DoseLine";
 import { doseLinesFor, sharedWeightIsAdult, weightError, WEIGHT_BASIS, WEIGHT_FIELD, WEIGHT_TOOL } from "./doseFor";
 import type { DrugPage } from "./drugPage";
-import { KeyboardDone, keyboardDoneId } from "./KeyboardDone";
 import { SharedValueChip, useSharedValues } from "./SharedValueChips";
 
 /**
@@ -25,7 +24,6 @@ function WeightDoses({ page }: { page: DrugPage }) {
   // An unfinished number is not an error: the message waits until the field is left.
   const [left, setLeft] = useState(false);
   const shareOn = useSharedValues();
-  const doneId = `dose-weight-${useId()}`;
   const error = left && weight.trim() ? weightError(weight) : "";
   return (
     <View testID="dose-for-weight" style={{ gap: 8 }}>
@@ -39,9 +37,7 @@ function WeightDoses({ page }: { page: DrugPage }) {
           setLeft(false);
         }}
         onBlur={() => setLeft(true)}
-        accessoryId={keyboardDoneId(doneId)}
       />
-      <KeyboardDone id={doneId} />
       <SharedValueChip on={shareOn && sharedWeightIsAdult()} tool={WEIGHT_TOOL} id="weight" current={weight} fill={setWeight} clear />
       {error ? <Notice error>{error}</Notice> : null}
       <View accessibilityLiveRegion="polite">

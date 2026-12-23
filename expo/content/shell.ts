@@ -59,6 +59,14 @@ export function orTabShown(pathname: string): boolean {
 }
 
 /**
+ * S-527: the "In room" bar above the native tab bar. Not on the OR tab, where it leads, nor on Today, whose first card is
+ * that case: on the smallest iPhone it covered Today's Crisis chip and the first step of a crisis page.
+ */
+export function roomBarShown(pathname: string): boolean {
+  return !orTabShown(pathname) && !/^\/(today\/?)?$/.test(pathname);
+}
+
+/**
  * U4.2 fix pass 4 (copy), fix pass 8: the OR tab's room control, closed. With glove mode off and OR-dim on auto (both
  * defaults) it is one plain word, "Display"; otherwise it names only the setting that differs from its default, in
  * full: "Glove mode on", "OR-dim on", "OR-dim off", or both ("Glove mode on · OR-dim on"). It never shows a bare

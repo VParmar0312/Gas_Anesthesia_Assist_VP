@@ -10,7 +10,6 @@
  */
 import React, {
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -75,7 +74,7 @@ import {
   useTheme,
 } from "../components/ui";
 import { CautionGlyph } from "../components/ui/Card";
-import { KeyboardDone, keyboardDoneId, useKeyboardHeight } from "./KeyboardDone";
+import { useKeyboardHeight } from "./KeyboardDone";
 import { AX1, roleCaps, typeScale } from "../constants/theme";
 import { AddToCase } from "./case/AddToCase";
 import { ResultToNotes } from "./case/DoseToNotes";
@@ -143,7 +142,6 @@ export function ToolPanel({
     speaker.inputs(heard);
     return speaker.stop;
   }, [speaker, heard, values]);
-  const doneId = `tool-done-${useId()}`;
   // U4.8 (S-092, D-108): with "Offer these values in other tools" on, a weight, height, age or sex typed here is
   // kept in memory and offered in other calculators as a chip; never filled unasked. A confirm tool neither gives nor
   // takes one.
@@ -275,7 +273,6 @@ export function ToolPanel({
                 // `editing` is still this render's value here: the field was typed in since it took focus.
                 if (shareOn && editing?.id === f.id) shareLeft(tool, f.id, values[f.id] ?? "", editing);
               }}
-              accessoryId={keyboardDoneId(doneId)}
             />
             <SharedValueChip
               on={shareOn}
@@ -288,7 +285,6 @@ export function ToolPanel({
           </React.Fragment>
         );
       })}
-      {tool.fields.length ? <KeyboardDone id={doneId} /> : null}
       {tool.confirm && (
         <Check
           label={tool.confirm}

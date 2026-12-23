@@ -268,12 +268,9 @@ test("U4.6: the case passes its id to its tools, and the result action shows onl
 test("U4.6: Done on the number pad is iOS only; the web draws no accessory", () => {
   const done = read("features", "KeyboardDone.tsx");
   assert.match(done, /if \(Platform\.OS !== "ios"\) return null;/);
-  assert.match(done, /Platform\.OS === "ios" \? id : undefined/);
   assert.match(done, /onPress=\{\(\) => Keyboard\.dismiss\(\)\}/);
-  assert.match(
-    read("components", "ui", "Field.tsx"),
-    /inputAccessoryViewID=\{accessoryId\}/,
-  );
+  // S-526: each number field ties a bar of its own (tests/keyboard-done-s526.test.ts draws them).
+  assert.match(read("components", "ui", "Field.tsx"), /Platform\.OS === "ios" && keyboard !== "default" \? `done-\$\{id\}` : undefined/);
   // D-14: the formula is shown, not folded.
   const panel = read("features", "ToolPanel.tsx");
   assert.doesNotMatch(panel, /<Accordion title="Formula & assumptions">/);

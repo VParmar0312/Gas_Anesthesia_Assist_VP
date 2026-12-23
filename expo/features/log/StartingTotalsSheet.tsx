@@ -17,9 +17,7 @@ import { startingTotalsStore, useStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
 import { dateTitleIn } from "../../utils/dayTitle";
 import { CaseEditorSheet } from "../CaseEditorSheet";
-import { KeyboardDone, keyboardDoneId } from "../KeyboardDone";
 
-const DONE = "starting-totals-done";
 const titleOf = (id: string) => requirements.find(([, , , ruleId]) => ruleId === id)![1];
 const typedFrom = (saved: StartingTotals | null): Record<string, string> =>
   Object.fromEntries(Object.entries(saved?.counts ?? {}).map(([id, n]) => [id, String(n)]));
@@ -116,13 +114,11 @@ export function StartingTotalsEntry() {
                 value={draft.typed[id] ?? ""}
                 onChange={(text) => setDraft({ ...draft, typed: { ...draft.typed, [id]: text } })}
                 keyboard="number-pad"
-                accessoryId={keyboardDoneId(DONE)}
               />
               {reason(problems[id])}
             </View>
           ))}
           {saved ? <AsyncButton title="Clear these totals" busyTitle="Clearing…" subtle danger action={clear} /> : null}
-          <KeyboardDone id={DONE} />
         </CaseEditorSheet>
       ) : null}
     </View>

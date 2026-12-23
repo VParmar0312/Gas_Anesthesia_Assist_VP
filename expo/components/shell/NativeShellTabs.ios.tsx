@@ -4,7 +4,7 @@
  * classicShell tester flag keep the JavaScript tabs. Each tab is a MotionStack whose screens draw the stack's bar.
  */
 import React from "react";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Text, type ColorValue } from "react-native";
@@ -15,6 +15,7 @@ import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
 import { currentCase } from "../../content/caseNow";
 import { logView } from "../../content/onboarding";
+import { roomBarShown } from "../../content/shell";
 import { acgmeCaseStore, usePreference, useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
 import { useLock } from "../../features/AppLock";
@@ -75,7 +76,9 @@ export default function NativeShellTabs() {
   // native bar and its accessory match the dim OR stack instead of the app's light chrome (components/shell/orChrome.ts).
   const { chrome: t } = useOrChrome();
   const ready = useReadyCount();
-  const room = useRoomCaseTitle();
+  const shown = roomBarShown(usePathname());
+  const title = useRoomCaseTitle();
+  const room = shown ? title : undefined;
   const router = useRouter();
   return (
     <NativeTabs

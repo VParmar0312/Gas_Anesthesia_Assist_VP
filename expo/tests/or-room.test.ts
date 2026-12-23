@@ -10,7 +10,7 @@ import { addRoomChecklist, startFromText, toggleCaseItem } from "../content/case
 import { increasedContrast, orDim, orDimOn, orPalette, palettes } from "../constants/theme";
 import { loggedCaseCard, otherCaseCard } from "../features/case/orCaseCards";
 import { preferencesStore } from "../services/data";
-import { orTabShown, roomWords } from "../content/shell";
+import { orTabShown, roomBarShown, roomWords } from "../content/shell";
 import { checklistProgress } from "../content/caseSections";
 import { batchParts, batchTitle } from "../features/log/logBatch";
 
@@ -175,6 +175,11 @@ test("U4.2: the native tab bar's accessory names the case in the room, never whi
   assert.ok(hook.indexOf("if (locked || hidden)") < hook.indexOf("currentCase("), "the lock check comes first");
   assert.match(hook, /current && current\.draft\.date <= today\s*\?/);
   assert.match(ios, /\{room \? \(\s*<NativeTabs\.BottomAccessory>/);
+  // S-527: never over the steps of a crisis page or over Today's Crisis chip.
+  assert.match(ios, /const shown = roomBarShown\(usePathname\(\)\);/);
+  assert.match(ios, /const room = shown \? title : undefined;/);
+  for (const p of ["/", "/today", "/today/", "/or", "/or/tools", "/or/crisis/mh", "/or/crisis/last"]) assert.equal(roomBarShown(p), false, p);
+  for (const p of ["/plan", "/log", "/library", "/log/rotations", "/today/about", "/orders/x"]) assert.equal(roomBarShown(p), true, p);
   assert.match(ios, /router\.navigate\("\/\(tabs\)\/or"\)/);
   // The web and JavaScript shells are unchanged: the stub imports nothing.
   assert.doesNotMatch(fileText("components/shell/NativeShellTabs.tsx"), /BottomAccessory/);

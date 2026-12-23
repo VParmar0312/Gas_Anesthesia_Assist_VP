@@ -4,13 +4,10 @@ import { Button } from "../components/ui/Button";
 import { useTheme } from "../components/ui/theme";
 
 /**
- * U4.6 (S-090): the iPhone's number pad has no Return key, so a calculator's fields get a bar above the keyboard with
- * one Done that puts the keyboard away. iOS only (React Native's own InputAccessoryView, no new dependency); on the web
- * and Android nothing is drawn and no field is tied to it.
+ * U4.6 (S-090): the iPhone's number pad has no Return key, so a number field gets a bar above the keyboard with one
+ * Done that puts the keyboard away. iOS only (React Native's own InputAccessoryView, no new dependency); on the web and
+ * Android nothing is drawn. S-526: Field draws one for itself, because iOS shows a bar on the first field with its id only.
  */
-export const keyboardDoneId = (id: string): string | undefined =>
-  Platform.OS === "ios" ? id : undefined;
-
 export function KeyboardDone({ id }: { id: string }) {
   const t = useTheme();
   if (Platform.OS !== "ios") return null;

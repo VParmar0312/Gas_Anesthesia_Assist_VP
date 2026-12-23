@@ -7,8 +7,9 @@
  * use, so a screen swaps the component name and nothing else. The stepper reaches exactly the values the slider can
  * (utils/stepper.ts), is an "adjustable" control for VoiceOver, and repeats while held.
  */
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
+  Platform,
   View,
   Text,
   StyleProp,
@@ -18,6 +19,7 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { useAtOnce } from "../../features/useAtOnce";
+import { KeyboardDone } from "../../features/KeyboardDone";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
@@ -183,6 +185,8 @@ export default function AdaptiveSlider(props: Props) {
 function KeypadEntry(props: Props) {
   const t = useTheme();
   const { minimumValue: min, maximumValue: max, value, onValueChange } = props;
+  const id = useId();
+  const doneId = Platform.OS === "ios" ? `done-${id}` : undefined;
   const [text, setText] = useState(String(value));
   const [error, setError] = useState("");
   // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same;
@@ -203,6 +207,7 @@ function KeypadEntry(props: Props) {
         }
         value={text}
         keyboardType="decimal-pad"
+        inputAccessoryViewID={doneId}
         inputMode="decimal"
         onChangeText={(next) => {
           setText(next);
@@ -223,6 +228,7 @@ function KeypadEntry(props: Props) {
           paddingHorizontal: 16,
         }}
       />
+      {doneId ? <KeyboardDone id={doneId} /> : null}
       {error ? (
         <Text
           accessibilityLiveRegion="polite"

@@ -1,6 +1,7 @@
-import React, { useState, type ComponentRef, type Ref } from "react";
+import React, { useId, useState, type ComponentRef, type Ref } from "react";
 import { Platform, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { lineFor, metrics } from "../../constants/theme";
+import { KeyboardDone } from "../../features/KeyboardDone";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -16,7 +17,6 @@ export function Field({
   onFocus,
   onSubmit,
   placeholder,
-  accessoryId,
   title,
   labelCap,
   inputRef,
@@ -35,8 +35,6 @@ export function Field({
   onSubmit?: () => void;
   /** U3.2 fix (S-082): an example shown in the empty box (muted), in place of a hint line under it. Never the label. */
   placeholder?: string;
-  /** U4.6 (S-090): the iOS keyboard bar (KeyboardDone) this field shows; undefined draws none. */
-  accessoryId?: string;
   /**
    * U4.6 fix 8 (copy): the label as drawn, when the caller words the label and its unit itself (the calculator's
    * fieldTitle: one parenthetical). The spoken name stays "<label> in <unit>".
@@ -53,6 +51,9 @@ export function Field({
   const t = useTheme();
   const glove = useGlove();
   const [focused, setFocused] = useState(false);
+  // S-526: a number pad has no Return key. iOS ties a bar to one field only, so each number field draws its own Done.
+  const id = useId();
+  const doneId = Platform.OS === "ios" && keyboard !== "default" ? `done-${id}` : undefined;
   const { width: windowWidth } = useWindowDimensions();
   // The field's measured width; until it is laid out, the window less the screen's 20 pt sides.
   const [width, setWidth] = useState(0);
@@ -96,7 +97,7 @@ export function Field({
         returnKeyType={onSubmit ? "done" : undefined}
         onChangeText={onChange}
         keyboardType={keyboard}
-        inputAccessoryViewID={accessoryId}
+        inputAccessoryViewID={doneId}
         autoCapitalize="none"
         autoCorrect={false}
         autoFocus={autoFocus}
@@ -114,6 +115,7 @@ export function Field({
         ]}
         placeholderTextColor={t.muted}
       />
+      {doneId ? <KeyboardDone id={doneId} /> : null}
     </View>
   );
 }

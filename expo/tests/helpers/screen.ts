@@ -54,6 +54,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
     useMemo: (f: () => unknown) => f(),
+    useId: () => slots[keep(() => `:r${at}:`)],
     useCallback: (f: unknown) => f,
     useEffectEvent: (f: unknown) => f,
     useEffect: (f: () => unknown, deps?: unknown[]) => {

@@ -267,6 +267,10 @@ test("S-360: the card shows both words and one button, and the replaced word unf
   assert.ok(said.includes("This case will say Main Operating Room, not Main OR. Gas will do the same on your next cases."));
   assert.equal(button(tree, "Use ACGME's spelling").label, "Use ACGME's spelling for Site");
   assert.ok(!tree.some((n) => n.props.title === "Submit in Gas"));
+  // S-528 (D-60): one tap settles it, so it is not drawn as a wrong value; a value nobody chose still is.
+  const toneOf = (x: typeof tree) => x.find((n) => n.type === "Card" && textIn(n).includes("To check: Site"))!.props.tone;
+  assert.equal(toneOf(tree), "amber");
+  assert.equal(toneOf(draw({ card: filledWith(c, { site: "Main Operating Room" }, { site: ["Main OR"] }, {}) })), "rose");
   await press(tree, "Use ACGME's spelling");
   assert.deepEqual(taken, [rowOf(card, "site").offer]);
   assert.deepEqual([false, true].map((taking) => button(draw({ taking }), "Use ACGME's spelling").disabled), [false, true], "one at a time");

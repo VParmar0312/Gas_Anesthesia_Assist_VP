@@ -43,7 +43,7 @@ function Row({
       tone={
         row.status === "match"
           ? undefined
-          : row.status === "set"
+          : row.status === "set" || offer
             ? "amber"
             : "rose"
       }
