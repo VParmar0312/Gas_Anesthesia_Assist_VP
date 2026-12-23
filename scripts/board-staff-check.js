@@ -7,6 +7,7 @@
 // Usage: node scripts/board-staff-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 const BOARD =
   "OR 3 0730 Lap chole GA Dr. Example\nOR 3 0930 Inguinal hernia GA LMA Dr Sample\nOR 3 1130 TKA spinal\nOR 3 1330 Appendectomy GA Attending: Dr. Example";
 (async () => {
@@ -50,9 +51,7 @@ const BOARD =
     await btn(/^Looks right$/).first().click();
     await page.waitForURL(/\/plan/);
     await page.waitForTimeout(800);
-    const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data.map((c) => [c.title || c.draft.label || "", c.draft.attending || ""]),
-    );
+    const saved = (await storage.read(page, "pages")).map((c) => [c.title || c.draft.label || "", c.draft.attending || ""]);
     const att = saved.map(([, a]) => a).filter(Boolean);
     out.push(["four cases built", saved.length === 4]);
     out.push(["only one case has the kept attending, and it is Sample", att.length === 1 && att[0] === "Sample"]);

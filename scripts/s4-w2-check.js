@@ -23,8 +23,9 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 
-const PREFS = "gas:preferences:v1", WORK = "gas:cases-workspace:v1";
+const PREFS = "gas:preferences:v1";
 const demo = require("./synthetic-lists").sceneSeed("demo");
+const storage = require("./case-storage");
 const withPrefs = (extra) => {
   const p = JSON.parse(demo[PREFS]);
   return { ...demo, [PREFS]: JSON.stringify({ ...p, data: { ...p.data, ...extra } }) };
@@ -104,9 +105,10 @@ server.listen(0, async () => {
       await ctx.close();
     }
     {
-      const w = JSON.parse(demo[WORK]);
-      const one = w.data.filter((c) => !c.loggedAt && !c.filedAt && !c.draft.sample).slice(0, 1);
-      const { ctx, page } = await open({ ...demo, [WORK]: JSON.stringify({ ...w, data: one }) }, "/plan");
+      const seed = { ...demo }, cases = storage.seed(seed);
+      const one = cases.read("pages").filter((c) => !c.loggedAt && !c.filedAt && !c.draft.sample).slice(0, 1);
+      cases.write("pages", one);
+      const { ctx, page } = await open(seed, "/plan");
       const toggles = async () => (await button(page, "Edit plans").count()) + (await button(page, "Done removing plans").count());
       check(one.length === 1 && (await toggles()) === 1, `S-220 control, one plan: Edit plans shown ${await toggles()}`);
       await tap(page, "Edit plans");

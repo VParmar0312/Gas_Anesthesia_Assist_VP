@@ -17,6 +17,7 @@ const PORT = require("./port-arg")(0); // --port <n>, 0 = any free port
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
 const waitForScreen = require("./wait-for-screen");
 const { sceneSeed } = require("./synthetic-lists");
+const storage = require("./case-storage");
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : ""; };
@@ -36,7 +37,7 @@ const server = http.createServer((q, r) => {
   fs.createReadStream(f).pipe(r);
 });
 let browser, base, scene;
-const CASES = "gas:cases-workspace:v1", LOG = "gas:acgme-cases:v1", CRISIS = "gas:crisis:v1";
+const CRISIS = "gas:crisis:v1";
 
 /** Runs `fn` on a fresh context holding the demo scene. */
 async function open({ size = PRO, scheme = "light", prefs = { glove: "on" } }, fn) {
@@ -60,7 +61,7 @@ async function open({ size = PRO, scheme = "light", prefs = { glove: "on" } }, f
     el: (name, role = "button") => page.getByRole(role, { name }).filter({ visible: true }).first(),
     text: (t) => page.getByText(t).filter({ visible: true }).first(),
     store: (k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null")?.data, k),
-    lap: async () => (await u.store(CASES)).find((c) => c.draft.procedure === "Lap chole"),
+    lap: async () => (await storage.read(page, "pages")).find((c) => c.draft.procedure === "Lap chole"),
     done: async () => (await u.lap()).checklist.filter((i) => i.done).map((i) => i.text),
     ticks: async () => (await u.store(CRISIS) || []).map((s) => s.checked.join(",")).join(";"),
     /** Brings the control in view and gives its middle, or `fy` of its height. */
@@ -230,12 +231,12 @@ const rows = {
   "S-418": ["tomorrow's case, logged from the OR tab, shows under 'Logged today'", async () => {
     const said = []; let ok = true;
     for (const size of [SE, PRO]) await open({ size }, async (u) => {
-      await u.go("/or"); const c = await u.lap(), n = (await u.store(LOG)).length, d = new Date(); d.setDate(d.getDate() + 1);
+      await u.go("/or"); const c = await u.lap(), n = (await storage.read(u.page, "log")).length, d = new Date(); d.setDate(d.getDate() + 1);
       const tomorrow = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       // As when the checklist has been worked down before logging.
       await u.page.getByRole("checkbox").filter({ visible: true }).nth(3).scrollIntoViewIfNeeded();
       await u.el("Case done · log it").click(); await u.wait(900); await u.twice(u.el("Log case"), 200); await u.wait(600);
-      const logged = (await u.store(LOG)).length - n, head = await u.seen(u.text(/^Logged today \(1\)$/)), card = await u.seen(u.el(/^TomorrowLap chole|^Tomorrow.*Lap chole/));
+      const logged = (await storage.read(u.page, "log")).length - n, head = await u.seen(u.text(/^Logged today \(1\)$/)), card = await u.seen(u.el(/^TomorrowLap chole|^Tomorrow.*Lap chole/));
       await u.shot(`S-418-${size.width}`);
       ok &&= c.draft.date === tomorrow && logged === 1 && head && card && u.path() === "/or"; said.push(`${size.width}: ${logged} logged, heading ${head ? "in view" : "not in view"}, card ${card ? "in view" : "not in view"}, on ${u.path()}`);
     });
@@ -253,11 +254,11 @@ const leftForHours = (route) => async (u) => {
 const press = (name, role) => async (u) => { await u.el(name, role).click(); await u.wait(700); };
 /** The case still asks for the first `n` of these. */
 const asking = (n) => async (u) => {
-  await u.page.evaluate(({ k, n }) => {
-    const v = JSON.parse(localStorage.getItem(k));
-    for (const c of v.data) if (c.draft.procedure === "Lap chole") c.asks = [["asa", "ASA class?"], ["ageBand", "Patient age band?"], ["category", "Procedure category?"], ["attending", "Attending?"]].slice(0, n).map(([field, question]) => ({ field, question, options: [] }));
-    localStorage.setItem(k, JSON.stringify(v));
-  }, { k: CASES, n });
+  await storage.evaluate(u.page, (s, n) => {
+    const all = s.read("pages");
+    for (const c of all) if (c.draft.procedure === "Lap chole") c.asks = [["asa", "ASA class?"], ["ageBand", "Patient age band?"], ["category", "Procedure category?"], ["attending", "Attending?"]].slice(0, n).map(([field, question]) => ({ field, question, options: [] }));
+    s.write("pages", all);
+  }, n);
   await u.go("/case/case-demo-lap-chole");
 };
 const V2 = ["mh", "last", "anaphylaxis", "failed-airway", "hemorrhage", "hypoxia", "arrest"];

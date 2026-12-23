@@ -6,8 +6,8 @@
 // Usage: node scripts/checklist-versions-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 const LISTS = "gas:my-checklists:v1";
-const CASES = "gas:cases-workspace:v1";
 (async () => {
   const browser = await chromium.launch();
   const out = [];
@@ -65,16 +65,16 @@ const CASES = "gas:cases-workspace:v1";
     await page.getByLabel("Note or board").fill("Synthetic case");
     await btn("Start the case").first().click();
     await page.waitForURL(/case\/case-/); await page.waitForTimeout(800);
-    const cs = await read(CASES);
+    const cs = await storage.readOr(page, "pages", []);
     cs[0].draft.attending = "Dr Test";
-    await write(CASES, cs);
+    await storage.write(page, "pages", cs);
     await page.reload(); await page.waitForTimeout(1500);
     await tap("Add to this case");
     await tap("Use one of mine");
     const offered = btn(/\(this case's attending\)$/);
     check("case offers the attending's version", (await offered.count()) === 1 && (await offered.first().innerText()).includes("Dr Test"));
     await offered.first().click(); await page.waitForTimeout(800);
-    let c = (await read(CASES))[0];
+    let c = (await storage.readOr(page, "pages", []))[0];
     check("version's items on the case", c.checklist.some((i) => i.source === `my:${v.id}`));
 
     // Save as mine from the case.

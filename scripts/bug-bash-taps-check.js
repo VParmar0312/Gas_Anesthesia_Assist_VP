@@ -15,6 +15,7 @@ const PORT = require("./port-arg")(0); // --port <n>, 0 = any free port
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
 const waitForScreen = require("./wait-for-screen");
 const { sceneSeed } = require("./synthetic-lists");
+const storage = require("./case-storage");
 const args = process.argv.slice(2);
 const dist = args[0];
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : ""; };
@@ -89,7 +90,7 @@ async function open({ size = SE, ax = false, scheme = "light", prefs = {} }, fn)
     el: (name, role = "button") => page.getByRole(role, { name }).filter({ visible: true }).first(),
     text: (t) => page.getByText(t).filter({ visible: true }).first(),
     store: (k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null")?.data, k),
-    lap: async () => (await u.store("gas:cases-workspace:v1")).find((c) => c.draft.procedure === "Lap chole"),
+    lap: async () => (await storage.read(page, "pages")).find((c) => c.draft.procedure === "Lap chole"),
     center: async (l) => { await l.evaluate((e) => e.scrollIntoView({ block: "center" })); await page.waitForTimeout(300); const b = await l.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, box: b }; },
     swipeLeft: async (l) => {
       const { box } = await u.center(l), cdp = await ctx.newCDPSession(page), y = box.y + box.height / 2, x = box.x + box.width - 20;

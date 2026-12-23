@@ -8,6 +8,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
 const answerStarter = require("./answer-starter");
+const storage = require("./case-storage");
 const dist = path.resolve(process.argv[2] || "expo/dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png" };
 const server = http.createServer((q, r) => { let f = path.join(dist, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { const h = f + ".html"; f = fs.existsSync(h) ? h : path.join(dist, "index.html"); } r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream"); fs.createReadStream(f).pipe(r); });
@@ -64,7 +65,7 @@ server.listen(0, async () => {
     out.push(["no Submit control without the iPhone app (D-13)", await page.getByRole("button", { name: /^Submit/ }).filter({ visible: true }).count() === 0]);
 
     // S-238: a held case (a backup, or a reset filing status) is looked up, never filed; its own tap moves it on.
-    await page.evaluate((c) => localStorage.setItem("gas:acgme-filing:v1", JSON.stringify({ version: 1, data: { [c]: { status: "held", heldAt: "2026-12-22T12:00:00.000Z", from: "restore" } } })), id);
+    await storage.write(page, "filing", { [id]: { status: "held", heldAt: "2026-12-22T12:00:00.000Z", from: "restore" } });
     const onLog = async (re) => { await go("/log"); return re.test(await text()); };
     out.push(["a held case is under Check your ACGME list first, not Ready to file", await onLog(/Check your ACGME list first \(1\)/) && !/Ready to file \(/.test(await text())]);
     await go(`/file/${id}`);
@@ -76,7 +77,7 @@ server.listen(0, async () => {
     page.on("dialog", (d) => { asked.push(d.message()); return yes ? d.accept() : d.dismiss(); });
     await tap("Not on ACGME");
     await page.waitForTimeout(800);
-    out.push(["Not on ACGME asks before any list was read, names no case, and No keeps it held", asked.length === 1 && /Did you check your ACGME list\?/.test(asked[0]) && !asked[0].includes(id) && page.url().endsWith(`/file/${id}`) && await page.evaluate((c) => JSON.parse(localStorage.getItem("gas:acgme-filing:v1")).data[c].status === "held", id)]);
+    out.push(["Not on ACGME asks before any list was read, names no case, and No keeps it held", asked.length === 1 && /Did you check your ACGME list\?/.test(asked[0]) && !asked[0].includes(id) && page.url().endsWith(`/file/${id}`) && (await storage.read(page, "filing"))[id].status === "held"]);
     yes = true;
     await tap("Not on ACGME");
     await page.waitForTimeout(800);
@@ -86,8 +87,9 @@ server.listen(0, async () => {
     const at = "2026-12-22T12:00:00.000Z";
     const draft = { kind: "procedure", caseId: "case7", date: "2026-12-01", procedure: "Appendectomy", yearInProgram: 2, ageBand: "12 to <65 years", site: "Main OR", attending: "Attending A", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None", airwayTechniques: [], vascularAccess: [], monitoring: [] };
     const page7 = { id: "case-7", createdAt: at, updatedAt: at, loggedAt: at, setupIds: [], draft, checklist: [], status: "planned", history: [{ at, input: "manual", added: "synthetic" }] };
-    await page.evaluate((seed) => { for (const [k, data] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify({ version: 1, data })); },
-      { "gas:acgme-cases:v1": [draft], "gas:cases-workspace:v1": [page7], "gas:acgme-filing:v1": { case7: { status: "held", heldAt: at, from: "restore" } } });
+    await storage.write(page, "log", [draft]);
+    await storage.write(page, "pages", [page7]);
+    await storage.write(page, "filing", { case7: { status: "held", heldAt: at, from: "restore" } });
     const button = (name) => page.getByRole("button", { name, exact: true }).filter({ visible: true });
     const sheet = async () => { await go("/case/case-7"); const line = await text(); await tap("Finish the log (1 to answer)"); await page.waitForTimeout(400); return line; };
     const line7 = await sheet();
@@ -101,7 +103,7 @@ server.listen(0, async () => {
     await sheet();
     out.push(["after Not on ACGME the new label is offered", (await button("Make a new Gas label").count()) === 1]);
     await tap("Make a new Gas label");
-    out.push(["and the case takes it", await page.evaluate(() => /^G-/.test(JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data[0].caseId))]);
+    out.push(["and the case takes it", /^G-/.test((await storage.read(page, "log"))[0].caseId)]);
 
     await go("/file/G-NOTSAVED");
     out.push(["an id that is not saved says so", /This case is no longer saved\./.test(await text())]);

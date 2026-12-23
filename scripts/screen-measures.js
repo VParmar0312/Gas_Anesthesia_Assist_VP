@@ -248,11 +248,13 @@ function refusedSaveRow({ size, read, error }) {
  */
 const LONG_WORD = "Tonsillectomy";
 function longWordSeed(seed) {
-  const key = "gas:acgme-cases:v1";
-  const log = JSON.parse(seed[key]);
-  const [saved] = log.data;
+  const next = { ...seed };
+  const cases = require("./case-storage").seed(next);
+  const log = cases.read("log");
+  const [saved] = log;
   const long = { ...saved, caseId: `${saved.caseId.slice(0, -1)}${saved.caseId.endsWith("2") ? "3" : "2"}`, procedure: LONG_WORD, kind: "procedure" };
-  return { ...seed, [key]: JSON.stringify({ ...log, data: [long, ...log.data] }) };
+  cases.write("log", [long, ...log]);
+  return next;
 }
 
 /** The seed with the In-depth view chosen, which shows every section of a setup page. Only the number read uses it. */

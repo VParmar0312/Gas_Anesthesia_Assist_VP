@@ -218,7 +218,7 @@ const listen = (s) => new Promise((done) => s.listen(0, () => done(`http://local
       seed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("gas:")).map((k) => [k, localStorage.getItem(k)])));
       seed["gas:cases:v1"] = JSON.stringify(syntheticV1Cases());
       Object.assign(seed, myListSeed());
-      logId = JSON.parse(seed["gas:acgme-cases:v1"]).data[0].caseId;
+      logId = require("./case-storage").seed(seed).read("log")[0].caseId;
       await ctx.close();
     }
     console.log(`seeded case ${caseId}, log ${logId}, keys ${Object.keys(seed).length}`);

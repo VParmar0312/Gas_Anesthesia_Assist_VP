@@ -9,6 +9,7 @@
 // Usage: node scripts/item-tools-check.js expo/dist (exits 1 on a failure). Synthetic cases only, no network.
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 const contrast = require("./contrast-measure");
 
 async function startCase(page, go, tap, board) {
@@ -86,7 +87,7 @@ async function chipsOnItem(page, line) {
     }
     await page.waitForTimeout(300);
     ok(`${scheme}: the result and one source line after every answer`, (await sheet.getByText(/^Source: /).count()) === 1);
-    const before = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data);
+    const before = await storage.read(page, "pages");
     const toNotes = sheet.getByRole("button", { name: /^Add result to notes · / });
     ok(`${scheme}: Add result to notes offered`, (await toNotes.count()) === 1);
     // U4.6 fix 7 (copy): opened from the case, the page's own Add to case names what it attaches, so the two read apart.
@@ -95,7 +96,7 @@ async function chipsOnItem(page, line) {
         (await sheet.getByRole("button", { name: /^Link this tool to case · / }).count()) === 1);
     if (await toNotes.count()) await toNotes.first().click();
     await page.waitForTimeout(600);
-    const after = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data);
+    const after = await storage.read(page, "pages");
     const caseId = new URL(url).pathname.split("/").pop();
     const mine = after.find((x) => x.id === caseId);
     const lines = (mine?.notes || "").split("\n").filter((l) => l.startsWith("STOP-Bang (Gas tool): "));
@@ -117,7 +118,7 @@ async function chipsOnItem(page, line) {
     if (scheme === "light") {
       // U4.6 review (D-07): a drip result whose long decimal the notes would read as an ID number ("0.0266667") is not
       // offered, and nothing is written to the case.
-      const held = await page.evaluate(() => localStorage.getItem("gas:cases-workspace:v1"));
+      const held = await storage.raw(page, "pages");
       const q = new URLSearchParams({ caseId, weight: "70", drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose" });
       await go(`/tool/drip?${q}`);
       await page.getByLabel(/^Dose or pump rate/).filter({ visible: true }).first().fill("7");
@@ -126,7 +127,7 @@ async function chipsOnItem(page, line) {
       ok("drip from a case: Add result to notes not offered for a line the de-identifier would change; the plain next step shows",
         (await page.getByRole("button", { name: /^Add result to notes/ }).count()) === 0 &&
           (await page.getByText("Not added automatically: type the result into the case notes yourself.", { exact: true }).filter({ visible: true }).count()) === 1);
-      ok("drip from a case: nothing written", (await page.evaluate(() => localStorage.getItem("gas:cases-workspace:v1"))) === held);
+      ok("drip from a case: nothing written", (await storage.raw(page, "pages")) === held);
       await startCase(page, go, tap, "Cataract MAC\n78 yo M");
       const fire = await chipsOnItem(page, "Oxygen under the drape");
       ok("cataract: fire-risk chip on the oxygen line", !!fire && fire.some((c) => /fire risk/i.test(c)), JSON.stringify(fire));

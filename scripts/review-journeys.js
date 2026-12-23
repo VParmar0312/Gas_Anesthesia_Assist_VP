@@ -19,6 +19,7 @@
  */
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 
 const args = process.argv.slice(2);
 const opt = (k, d) => {
@@ -311,9 +312,9 @@ const JOURNEYS = {
           });
           await page.getByRole("dialog").getByText(day,{exact:true}).first().waitFor({timeout:10000});
         } else if (kind === "loggedToday") {
-          await page.waitForFunction(n => {
-            const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1"))?.data ?? [];
-            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+          await storage.waitFor(page, (s, n) => {
+            const rows = s.readOr("log", []);
+            const cases = s.readOr("pages", []);
             const c = cases.find(x => x.loggedAt && x.draft.caseId === rows.at(-1)?.caseId);
             const log = rows.find(x => x.caseId === c?.draft.caseId);
             const now = new Date();
@@ -323,7 +324,7 @@ const JOURNEYS = {
               log.ageBand === "12 to <65 years" && log.anesthesia.includes("General") && !c.asks?.length;
           }, a, {timeout:10000});
         } else if (kind === "workspace") {
-          await page.waitForFunction(n => JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data.length === n, a, {timeout: 10000});
+          await storage.waitFor(page, (s, n) => s.readOr("pages")?.length === n, a, {timeout: 10000});
         } else if (kind === "tapCheck") {
           const boxes = page.getByRole("checkbox").filter({ visible: true });
           for (let i = 0; i < a; i++) {
@@ -362,8 +363,8 @@ const JOURNEYS = {
           if (n) throw new Error(`${n} visible "${a}" where none should be`);
         } else if (kind === "goFileOf") {
           // S-163: open the named logged case's filing screen directly (/file/<its ACGME case ID>).
-          const id = await page.evaluate((x) => {
-            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+          const id = await storage.evaluate(page, (s, x) => {
+            const cases = s.readOr("pages", []);
             return cases.find((c) => c.id === x && c.loggedAt)?.draft.caseId ?? "";
           }, a);
           if (!id) throw new Error(`${a} is not logged`);
@@ -372,8 +373,8 @@ const JOURNEYS = {
         } else if (kind === "seeFileFrom") {
           // S-163: "Can be filed from Mon 21 Dec" for the named case, its day written as the filing screen writes it
           // (content/acgme/filingScreen.ts fileDay: the year only when it is not this year's).
-          const line = await page.evaluate((x) => {
-            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
+          const line = await storage.evaluate(page, (s, x) => {
+            const cases = s.readOr("pages", []);
             const day = cases.find((c) => c.id === x)?.draft.date ?? "";
             const d = new Date(`${day}T12:00:00Z`);
             const text = `${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()]} ${d.getUTCDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]}`;
@@ -404,9 +405,9 @@ const JOURNEYS = {
           }, seed);
         } else if (kind === "fileOf") {
           // The filing screen is the one for the named case, now logged: /file/<its ACGME case ID>.
-          await page.waitForFunction((id) => {
-            const cases = JSON.parse(localStorage.getItem("gas:cases-workspace:v1"))?.data ?? [];
-            const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1"))?.data ?? [];
+          await storage.waitFor(page, (s, id) => {
+            const cases = s.readOr("pages", []);
+            const rows = s.readOr("log", []);
             const c = cases.find((x) => x.id === id && x.loggedAt);
             return !!c && rows.some((r) => r.caseId === c.draft.caseId) && location.pathname === `/file/${c.draft.caseId}`;
           }, a, { timeout: 10000 });

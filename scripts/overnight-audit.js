@@ -3,6 +3,7 @@ const { chromium } = require("../expo/node_modules/playwright");
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
 const answerStarter = require("./answer-starter");
+const storage = require("./case-storage");
 
 // Leaving a pristine editor untouched must refresh its relative defaults
 // without relying on another keystroke, route transition or storage update.
@@ -26,9 +27,9 @@ async function replay(browser) {
   const after = () => at("2027-01-01", "00");
   const data = (key) =>
     page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.data, key);
-  const logs = () => data("gas:acgme-cases:v1");
+  const logs = () => storage.readOr(page, "log");
   const board = () => data("gas:board:v1");
-  const starts = () => data("gas:cases-workspace:v1");
+  const starts = () => storage.readOr(page, "pages");
   const date = () =>
     text("CASE DATE").evaluate((e) => e.parentElement.innerText);
   const field = page.getByLabel("Note or board");

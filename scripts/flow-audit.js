@@ -15,6 +15,7 @@ const { chromium } = require("playwright");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const storage = require("./case-storage");
 
 const dist = process.argv[2] || "expo/dist";
 const opt = (k, d) => {
@@ -287,7 +288,7 @@ const server = http
     }
     // S-436: a hold on a built-in starter opens the case and logs nothing; with site and attending known it is five
     // taps from Today: Log, hold, ASA class, age, Save.
-    const logged = () => page.evaluate(() => JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data.length);
+    const logged = () => storage.read(page, "log").then((rows) => rows.length);
     start("Log from a built-in starter from Today (Log tab, press and hold)", 5);
     try {
       const before = await logged();
@@ -446,8 +447,8 @@ const server = http
       await tap("Build case");
       await tap("Case done · log it");
       await tap("Log case");
-      const logged = await page.waitForFunction(() => {
-        const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1") || "null")?.data ?? [];
+      const logged = await storage.waitFor(page, (s) => {
+        const rows = s.readOr("log", []);
         return rows.length === 1 && rows[0].sample === true;
       }, null, { timeout: 10000 }).then(() => true, () => false);
       // Fix pass (copy): the note is short ("Sample logged."); "never counted, never filed" is the row under the title.
@@ -510,9 +511,9 @@ const server = http
           await type(label, value);
         }
       await tap("Log case");
-      const real = await page.waitForFunction(() => {
-        const rows = JSON.parse(localStorage.getItem("gas:acgme-cases:v1") || "null")?.data ?? [];
-        const work = JSON.parse(localStorage.getItem("gas:cases-workspace:v1") || "null")?.data ?? [];
+      const real = await storage.waitFor(page, (s) => {
+        const rows = s.readOr("log", []);
+        const work = s.readOr("pages", []);
         const c = rows[0];
         // Countable (D-88): every field the ACGME form requires is set; the sample has left the log and the cases.
         return rows.length === 1 && !c.sample && c.site === "Main OR" && c.attending === "Attending A" &&
@@ -520,7 +521,7 @@ const server = http
           !work.some((w) => w.draft.sample);
       }, null, { timeout: 10000 }).then(() => true, () => false);
       // The year the CA-2 chip set (an ACGME field; LogNotices flags a case whose year differs from its date's).
-      const year = (await stored("gas:acgme-cases:v1"))?.[0]?.yearInProgram;
+      const year = (await storage.readOr(page, "log", []))[0]?.yearInProgram;
       await finish(real && year === 2 && flow.typed === 0 && flow.taps <= 5,
         real ? `a countable case with the onboarding site and attending, year in program ${year} (expected 2 for CA-2); the sample is gone${flow.typed ? `; ${flow.typed} chars typed (budget 0)` : ""}` : "no countable case, or the sample is still there");
     } catch (e) {

@@ -53,12 +53,37 @@ Before flow 6, `curl -s http://127.0.0.1:8137/mock/state` gives the submit count
 
 S-014 stays open until the seven files have run with Maestro, and until flow 1 has run once on an iPad in compatibility mode.
 
-## Kill tests (L-06)
+## Kill tests (L-06, S-345)
 
-Kill the app at the worst moment, reopen it, and compare what is stored. Simulator results, 21 Dec 2026, iPhone 17 Pro:
+Kill the app at the worst moment, read what is stored, reopen the app and read it again. `scripts/kill-test.py` does it on
+a simulator that has the development build, with Metro and the mock running (Set up, step 1). `U` is the simulator's id:
 
-| Killed when | Stored after reopening | Verdict |
-|---|---|---|
-| A note is typed in Start a case, not yet started: type "62M quillen lap chole", go to the Home Screen, swipe Gas away, reopen | Since S-346 a cleaned copy: the field reads "62M [NAME] lap chole" with "Kept from" and the time. After Cancel and Discard it is empty. Two lines, "7:30a Stone knee scope" and "8:30a Power L shoulder", are a board and are never kept | Before S-346 the text was gone. Killed without leaving the app first, it still is |
-| On the first storage write after Log case | The case is in the log once; its own page still said Planned. Logging it again kept one row | No duplicate; the page's word is row S-252 |
-| As the mock received Submit | The case was already saved as submitted; Gas did not offer Submit again; the mock had 2 submits for 2 cases | No duplicate; that nothing on the Log tab says so is row S-253, and the way to the list is S-254 |
+```sh
+python3 scripts/kill-test.py note   $U            # 1: type a note in Start a case, then press Return in the terminal
+python3 scripts/kill-test.py log    $U --on log   # 2: tap Case done · log it, then Log case
+python3 scripts/kill-test.py submit $U            # 3: tap Sign in on the mock page, then Submit in Gas
+python3 scripts/kill-test.py state  $U            # only print what is stored
+```
+
+It boots the simulator, answers Face ID, loads the synthetic demo scene **in place of what the development build holds**,
+opens the right screen and says what to tap. The taps are made by hand or with the simulator tool; `simctl` cannot tap.
+`--on` names the part whose first write kills the app: `pages`, `log`, `trash`, `filing` or `any`. It prints the stored
+state at the kill and after reopening, one OK or FAIL line per expectation, and exits 1 when one differs or when it saw
+nothing to kill on. A store or a record that is listed but cannot be read is named after "not readable", and `state` then
+exits 1 too. After reopening it asks Metro whether Gas itself runs, not only its process, and saves a screenshot to look
+at. The OK and FAIL lines are written for `--on log`. For kill point 3, no one else may file on the mock at the same time: it counts the mock's submits.
+
+Simulator results, 22 Dec 2026, iPhone 17 Pro, development build, old case stores (before the move of ADR-007):
+
+| Killed when | At the kill | After reopening | Verdict |
+|---|---|---|---|
+| 1. A note is typed in Start a case, not yet started, and Gas is killed without leaving the app first | Nothing new: 1 case page, 139 log entries, 138 receipts, as before | The same; the typed text is gone | Consistent, exit 0 |
+| 2. On the first write of the log after Log case | The case is in the log once (139 to 140 entries); its page still says Planned | The log is unchanged; the page is marked logged by the repair at launch (S-252) | No duplicate, exit 0 |
+| 3. As the mock received Submit | The case is saved as submitted; the mock has one more submit | The same; the filing screen says "Submitted · awaiting confirmation" with Check again, no Submit; no second submit | No duplicate, exit 0 |
+
+By hand, not with the script (S-346): type "62M quillen lap chole", go to the Home Screen, swipe Gas away, reopen. A cleaned
+copy is back: the field reads "62M [NAME] lap chole" with "Kept from" and the time. After Cancel and Discard it is empty.
+Two lines, "7:30a Stone knee scope" and "8:30a Power L shoulder", are a board and are never kept.
+
+The 21 Dec 2026 run by hand had the same stored results; its page in kill point 2 stayed Planned because the S-252 repair
+did not exist yet. Repeat the three after the move to one record per case (S-347): the script reads both forms.

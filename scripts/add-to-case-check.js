@@ -6,6 +6,7 @@
 // Usage: node scripts/add-to-case-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 (async () => {
   const browser = await chromium.launch();
   const out = [];
@@ -32,7 +33,7 @@ const offlinePage = require("./offline-page");
     if (await add.count()) await add.first().click();
     await page.waitForTimeout(800);
     out.push(["after tap: On the case", (await btn(/^On the case · open /).count()) === 1]);
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "library:apfel").length);
+    const saved = (await storage.read(page, "pages"))[0].checklist.filter((i) => i.source === "library:apfel").length;
     out.push(["saved once on the case", saved === 1]);
     await go(caseUrl); await page.waitForTimeout(1200);
     // A reference item has no section of its own, so it sits under "Other", which starts folded.
@@ -62,7 +63,7 @@ const offlinePage = require("./offline-page");
     if (await dose.count()) await dose.first().click();
     await page.waitForTimeout(600);
     out.push(["after tap: Dose in case notes", (await btn(/^Dose in case notes · open /).count()) === 1]);
-    const notes = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].notes || "");
+    const notes = (await storage.read(page, "pages"))[0].notes || "";
     out.push(["notes hold the dose line once", (notes.match(/\(Gas drug page\): /g) || []).length === 1]);
     // S-054: the ABG worksheet's typed values into the case notes, as typed; nothing offered before a value is typed.
     await go("/library/abg"); await page.waitForTimeout(1200);
@@ -75,7 +76,7 @@ const offlinePage = require("./offline-page");
     if (await vals.count()) await vals.first().click();
     await page.waitForTimeout(600);
     out.push(["after tap: Values in case notes", (await btn(/^Values in case notes · open /).count()) === 1]);
-    const abgNotes = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].notes || "");
+    const abgNotes = (await storage.read(page, "pages"))[0].notes || "";
     out.push(["notes hold the typed values once", abgNotes.split("ABG values (Gas worksheet): pH 7.31, PaCO₂ 48 mmHg").length === 2]);
     await go("/library/labs"); await page.waitForTimeout(1200);
     const addLabs = btn(/^Add to case · /);
@@ -100,7 +101,7 @@ const offlinePage = require("./offline-page");
     out.push(["case open: Add the 2 ticked to case", (await toCase.count()) === 1]);
     if (await toCase.count()) await toCase.first().click();
     await page.waitForTimeout(800);
-    const onCase = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "setup-cesarean").length);
+    const onCase = (await storage.read(page, "pages"))[0].checklist.filter((i) => i.source === "setup-cesarean").length;
     out.push(["two setup items on the case", onCase === 2]);
     // S-054: from the case page itself: the Library search in "Add to this case" adds a page without leaving the case.
     await go(caseUrl); await page.waitForTimeout(1200);
@@ -114,7 +115,7 @@ const offlinePage = require("./offline-page");
     out.push(["case page search: a result to add", (await pecs.count()) === 1]);
     if (await pecs.count()) await pecs.first().click();
     await page.waitForTimeout(800);
-    const pecsOn = await page.evaluate(() => JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data[0].checklist.filter((i) => i.source === "library:block-pecs-serratus").length);
+    const pecsOn = (await storage.read(page, "pages"))[0].checklist.filter((i) => i.source === "library:block-pecs-serratus").length;
     out.push(["added once, still on the case page", pecsOn === 1 && new URL(page.url()).pathname === caseUrl]);
     out.push(["then reads as on the case", (await page.getByText("On the case: Pecs I/II and serratus anterior plane blocks").count()) === 1]);
     // U4.6 fix 9: a second synthetic case started now is the current case; a tool opened from the first one
@@ -132,11 +133,8 @@ const offlinePage = require("./offline-page");
     out.push(["from the first case: Link names it, not the current case", (await link.count()) === 1 && /Lap chole/i.test(linkName) && !/second/i.test(linkName)]);
     if (await link.count()) await link.first().click();
     await page.waitForTimeout(800);
-    const where = await page.evaluate(([a, b]) => {
-      const all = JSON.parse(localStorage.getItem("gas:cases-workspace:v1")).data;
-      const n = (id) => all.find((c) => c.id === id).checklist.filter((i) => i.source === "library:ebv").length;
-      return [n(a), n(b)];
-    }, [firstId, secondId]);
+    const all = await storage.read(page, "pages");
+    const where = [firstId, secondId].map((id) => all.find((c) => c.id === id).checklist.filter((i) => i.source === "library:ebv").length);
     out.push(["the link lands on the first case, not the current one", where[0] === 1 && where[1] === 0]);
     out.push(["no page errors", errors.length === 0]);
   } finally {

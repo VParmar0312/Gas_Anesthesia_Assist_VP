@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
+const storage = require("./case-storage");
 const contrast = require("./contrast-measure");
 
 async function audit(browser, scheme) {
@@ -12,9 +13,7 @@ async function audit(browser, scheme) {
   // U2.7: the stage control is a segmented tab list (Prep, In room, Log); a segment reports aria-selected.
   const tab = (name) =>
     page.getByRole("tab", { name, exact: true }).filter({ visible: true });
-  const key = "gas:cases-workspace:v1";
-  const cases = () =>
-    page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, key);
+  const cases = () => storage.read(page, "pages");
   const inspect = async (label) => {
     await page.waitForTimeout(450);
     await page.addScriptTag({
@@ -102,12 +101,7 @@ async function audit(browser, scheme) {
   await tap("Plan and notes");
   assert.equal(await notes.inputValue(), "Synthetic rehearsal");
   // S-075: leaving the field saved the notes; no "Save notes" tap.
-  await page.waitForFunction(
-    (k) =>
-      JSON.parse(localStorage.getItem(k)).data[0].notes ===
-      "Synthetic rehearsal",
-    key,
-  );
+  await storage.waitFor(page, (s) => s.read("pages")[0].notes === "Synthetic rehearsal");
   await text("Saved.").waitFor();
   assert.equal((await cases())[0].notes, "Synthetic rehearsal");
   // Typing clears the old notice. Tapping "Save notes" saves and the notice comes back; on the web the press blurs
@@ -116,12 +110,7 @@ async function audit(browser, scheme) {
   assert.equal(await text("Saved.").count(), 0);
   await tap("Save notes");
   await text("Saved.").waitFor();
-  await page.waitForFunction(
-    (k) =>
-      JSON.parse(localStorage.getItem(k)).data[0].notes ===
-      "Synthetic rehearsal, second line",
-    key,
-  );
+  await storage.waitFor(page, (s) => s.read("pages")[0].notes === "Synthetic rehearsal, second line");
   await tap("Add to this case");
   await page
     .getByLabel("An item of your own", { exact: true })
@@ -162,11 +151,7 @@ async function audit(browser, scheme) {
   await tap("Delete this case");
   await text("Case deleted.").waitFor();
   assert.equal((await cases()).length, 1, "nothing removed inside the window");
-  await page.waitForFunction(
-    (k) => JSON.parse(localStorage.getItem(k)).data.length === 0,
-    key,
-    { timeout: 15000 },
-  );
+  await storage.waitFor(page, (s) => s.read("pages").length === 0, null, { timeout: 15000 });
   assert.deepEqual(await cases(), []);
   page.off("dialog", onDialog);
   assert.deepEqual(asked, [], "no question asked");
@@ -192,11 +177,7 @@ async function audit(browser, scheme) {
     await text("Case deleted.").waitFor();
   };
   const written = () =>
-    page.waitForFunction(
-      (k) => JSON.parse(localStorage.getItem(k)).data.length === 0,
-      key,
-      { timeout: 15000 },
-    );
+    storage.waitFor(page, (s) => s.read("pages").length === 0, null, { timeout: 15000 });
   await openCase();
   await written();
   await page.waitForURL((u) => !/\/case\//.test(u.pathname));
@@ -309,19 +290,11 @@ async function audit(browser, scheme) {
   await inspect("batch-or");
   assert.ok((await cases()).every((c) => !c.loggedAt));
   await batch.click();
-  await page.waitForFunction(
-    (k) => JSON.parse(localStorage.getItem(k)).data.every((x) => x.loggedAt),
-    key,
-  );
+  await storage.waitFor(page, (s) => s.read("pages").every((x) => x.loggedAt));
   const rows = await cases();
   assert.equal(rows.length, 2);
   assert.ok(rows.every((c) => c.asks.length > 0));
-  assert.equal(
-    await page.evaluate(
-      () => JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data.length,
-    ),
-    2,
-  );
+  assert.equal((await storage.read(page, "log")).length, 2);
   console.log("PASS: two logged explicitly, both still owe answers");
   assert.deepEqual(errors, []);
   await page.close();

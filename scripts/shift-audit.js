@@ -10,15 +10,10 @@ const MEASURED = (() => {
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
 const answerStarter = require("./answer-starter");
+const storage = require("./case-storage");
 async function audit(browser) {
   const { page, errors, go, text, tap, origin } = await offlinePage(browser);
-  const logKey = "gas:acgme-cases:v1";
-  const filingKey = "gas:acgme-filing:v1";
-  const rows = () =>
-    page.evaluate(
-      (k) => JSON.parse(localStorage.getItem(k))?.data ?? [],
-      logKey,
-    );
+  const rows = () => storage.readOr(page, "log", []);
   const store = (key, data) =>
     page.evaluate(
       ([k, v]) =>
@@ -28,21 +23,13 @@ async function audit(browser) {
   await go("/log");
   await tap("Labor epidural");
   // One refused write, then two immediate taps in the same JS turn.
-  await page.evaluate((key) => {
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) {
-      if (k === key) {
-        Storage.prototype.setItem = original;
-        throw new Error("Synthetic write failure");
-      }
-      return original.call(this, k, v);
-    };
-  }, logKey);
+  const refused = await storage.refuseNextWrite(page, "log");
   await tap("Save and finish later");
   await page
     .getByText(/This phone did not save/)
     .first()
     .waitFor();
+  assert.ok(await refused(), "the write of the draft was never refused");
   assert.equal((await rows()).length, 0);
   await text("Save and finish later").evaluate((el) => {
     el.click();
@@ -91,7 +78,7 @@ async function audit(browser) {
   };
   // Interrupted between the durable tap and an acknowledgement. A cold
   // start must show the list check without offering another form.
-  await store(filingKey, {
+  await storage.write(page, "filing", {
     [id]: { ...pending, awaitingReply: true, caseDate: cases[1].date },
   });
   await go("/file/" + id);
@@ -111,7 +98,7 @@ async function audit(browser) {
   assert.equal(await page.getByText(/Submitted, not yet seen|Filing inside Gas needs/).count(), 0);
   // A missing value used to override the Confirm button's accessible
   // name with File. Even an incomplete pending case belongs in read-back.
-  await store(logKey, [{ ...cases[1], attending: "" }]);
+  await storage.write(page, "log", [{ ...cases[1], attending: "" }]);
   await go("/log");
   await page.getByRole("button", { name: /Logged \(/ }).first().click();
   // U3.5: each logged case is one card button whose name is its text: the case ID, then what is next.
@@ -127,12 +114,12 @@ async function audit(browser) {
   await count("Ready to file: 0").waitFor();
   assert.equal(await page.getByRole("button", { name: /File ready cases/ }).count(), 0);
   console.log("Pending: accessible Confirm, one awaiting confirmation and no batch action");
-  await store(logKey, cases);
-  await store(filingKey, { [id]: pending });
+  await storage.write(page, "log", cases);
+  await storage.write(page, "filing", { [id]: pending });
   await go("/file/" + id);
   await page.getByText(/Do not submit again/).waitFor();
   assert.equal(await page.getByText(/Filing inside Gas needs/).count(), 0);
-  await store(filingKey, {
+  await storage.write(page, "filing", {
     [id]: {
       ...pending,
       status: "filed",
@@ -143,7 +130,7 @@ async function audit(browser) {
   await go("/file/" + id);
   await text("Filed · ACGME case 123").waitFor();
   // Simulate a saved receipt whose form values differ from the restored log.
-  await store(filingKey, {
+  await storage.write(page, "filing", {
     [id]: {...pending, status:"filed", fingerprint:"12345678",filedAt:"2027-03-04",acgmeCaseNumber:"123"},
   });
   await go("/file/" + id);
@@ -161,12 +148,11 @@ async function audit(browser) {
   await changedLine().waitFor();
   assert.deepEqual(await rows(),cases);
   console.log("History: changed values kept out of filing, delete and Undo retain original data and receipt");
-  await store(logKey, [{ ...cases[0], reconcile: ["Confirm"] }]);
+  await storage.write(page, "log", [{ ...cases[0], reconcile: ["Confirm"] }]);
   await go("/file/" + cases[0].caseId);
   await text("Open Log").waitFor();
   console.log("Filing: resumed submitted, filed and unconfirmed cases");
   const boardKey = "gas:board:v1";
-  const planKey = "gas:cases-workspace:v1";
   const earlier = {
     ...cases[0],
     caseId: "G-8H9G2",
@@ -188,7 +174,7 @@ async function audit(browser) {
   const data = (key) =>
     page.evaluate((k) => JSON.parse(localStorage.getItem(k)).data, key);
   assert.deepEqual(await data(boardKey), []);
-  const plans = await data(planKey);
+  const plans = await storage.read(page, "pages");
   assert.equal(plans.length, 1);
   assert.equal(plans[0].draft.date, earlier.date);
   assert.ok(plans[0].checklist.length);
@@ -215,9 +201,9 @@ async function audit(browser) {
   await sheet.getByText("Log it · finish later", { exact: true }).waitFor();
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await sheet.waitFor({ state: "hidden" });
-  assert.deepEqual(await data(planKey), plans);
+  assert.deepEqual(await storage.read(page, "pages"), plans);
   // Crash between writing the log and writing the workspace marker.
-  await store(logKey, [earlier]);
+  await storage.write(page, "log", [earlier]);
   await go("/file/" + earlier.caseId);
   await tap("Review preparation");
   await page.waitForURL(origin + "/case/case-" + earlier.caseId);
@@ -225,12 +211,12 @@ async function audit(browser) {
     "Board: earlier case moved once with setup, open questions and direct review route",
   );
   const suggested = { ...plans[0], checklist: plans[0].checklist.map((item,i)=>i===0?{...item,suggested:true}:item) };
-  await store(planKey, [suggested]);
+  await storage.write(page, "pages", [suggested]);
   await go("/case/" + suggested.id);
   await tap("About this result");
   await text("Version details were not saved for these suggestions.").waitFor();
   await tap("Done");
-  await store(planKey, [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:MEASURED.version}]}]);
+  await storage.write(page, "pages", [{...suggested, builds: [{at: "2026-12-12T12:00:00.000Z", model:"claude-haiku-5-5",prompt:"case-build-2026-12-09b",rules:MEASURED.version}]}]);
   await go("/case/" + suggested.id);
   await text("About this result").waitFor();
   assert.equal(await page.getByText(/claude-haiku/).count(), 0);
@@ -260,7 +246,7 @@ async function audit(browser) {
   await page.waitForURL(origin + "/case/case-" + marked.caseId);
   await tap("Confirm ASA 4 · Emergency");
   await text("Confirm ASA 4 · Emergency").waitFor({state:"hidden"});
-  const markedPlan = (await data(planKey)).find(x => x.draft.caseId===marked.caseId);
+  const markedPlan = (await storage.read(page, "pages")).find(x => x.draft.caseId===marked.caseId);
   assert.equal(markedPlan.draft.asa,4);
   assert.equal(markedPlan.draft.emergency,true);
   assert.deepEqual(markedPlan.asks.map(a => a.field),["ageBand"]);

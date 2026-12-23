@@ -14,11 +14,26 @@ import { Screen, Txt } from "../../components/ui";
 import { migrateCases } from "../../content/cases";
 import { isSceneName, scene, SCENE_KEYS, type SceneName } from "../../content/devScenes";
 import { localDate } from "../../content/serviceDay";
-import { allStores, appLockStore, caseStore } from "../../services/data";
+import { acgmeCaseStore, allStores, appLockStore, caseStore, filingStore, trashStore, workspaceStore } from "../../services/data";
 import { useLock } from "../AppLock";
 
 /** What the screen says while it works; tests/dev-seed-export.test.ts looks for it in the bundles. */
 export const SEED_LABEL = "Loading synthetic scene";
+
+type AnyStore = (typeof allStores)[number]["store"];
+/** S-345: where the cases are. A scene names them by the four old keys (content/devScenes.ts); ADR-007 changes only this. */
+const CASE_STORES = new Set<unknown>([workspaceStore, acgmeCaseStore, trashStore, filingStore]);
+
+/** A store the scene does not name goes back to empty; one never written stays unwritten. */
+async function seedStore(store: AnyStore, raw: string | undefined) {
+  await store.load();
+  if (raw !== undefined) await store.recoverWith(JSON.parse(raw).data);
+  else if ((await store.raw()) !== null) await store.startFresh();
+}
+
+async function seedCases(values: Record<string, string>) {
+  for (const { store } of allStores) if (CASE_STORES.has(store)) await seedStore(store, values[store.key]);
+}
 
 export async function seedScene(name: SceneName, today = localDate()) {
   const values = scene(name, today);
@@ -26,14 +41,13 @@ export async function seedScene(name: SceneName, today = localDate()) {
   // The v1.0.0 key is not a store: set or clear it directly, before the v1 case log store reads it.
   if (legacy === undefined) await AsyncStorage.removeItem(SCENE_KEYS.legacy);
   else await AsyncStorage.setItem(SCENE_KEYS.legacy, legacy);
+  await seedCases(values);
   for (const { store } of allStores) {
-    if (store === (appLockStore as unknown)) continue;
-    await store.load();
-    const raw = values[store.key];
-    if (store === (caseStore as unknown) && legacy !== undefined) await store.recoverWith(migrateCases(legacy));
-    else if (raw !== undefined) await store.recoverWith(JSON.parse(raw).data);
-    // A store the scene does not name goes back to empty; one never written stays unwritten.
-    else if ((await store.raw()) !== null) await store.startFresh();
+    if (store === (appLockStore as unknown) || CASE_STORES.has(store)) continue;
+    if (store === (caseStore as unknown) && legacy !== undefined) {
+      await store.load();
+      await store.recoverWith(migrateCases(legacy));
+    } else await seedStore(store, values[store.key]);
   }
 }
 

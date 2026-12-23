@@ -34,6 +34,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const PORT = require("./port-arg")(0); // --port <n>, 0 = any free port
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
 const { sceneSeed } = require("./synthetic-lists");
+const storage = require("./case-storage");
 
 const dist = path.resolve(process.argv[2] || "expo/dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png" };
@@ -68,19 +69,19 @@ async function scan(page, where) {
  */
 function seed(hero = false) {
   const s = sceneSeed("demo");
-  const log = JSON.parse(s["gas:acgme-cases:v1"]);
-  const last = log.data[log.data.length - 1];
+  const cases = storage.seed(s);
+  const log = cases.read("log");
+  const last = log[log.length - 1];
   const d = new Date();
   d.setDate(d.getDate() - 9);
   const p = (n) => String(n).padStart(2, "0");
   const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   const draft = { ...last, caseId: `${last.caseId}X`, date: day, attending: "", reconcile: ["Finish: attending"] };
   if (hero) {
-    log.data.unshift(draft);
-    const ws = JSON.parse(s["gas:cases-workspace:v1"]);
-    s["gas:cases-workspace:v1"] = JSON.stringify({ ...ws, data: [] });
-  } else log.data.push(draft);
-  s["gas:acgme-cases:v1"] = JSON.stringify(log);
+    log.unshift(draft);
+    cases.write("pages", []);
+  } else log.push(draft);
+  cases.write("log", log);
   return s;
 }
 
@@ -103,7 +104,7 @@ async function heroPass(browser, base) {
 
 async function scenePass(browser, base) {
   const s = seed();
-  const workspace = JSON.parse(s["gas:cases-workspace:v1"]).data;
+  const workspace = storage.seed(s).read("pages");
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce" });
   await ctx.addInitScript((v) => {
     if (sessionStorage.getItem("seeded")) return;
@@ -197,8 +198,9 @@ async function midnightPass(browser, base) {
 /** S-172: the Log tab, its folds, the quick-log sheet and the rotation schedule, with the rows each one draws. */
 async function logPass(browser, base) {
   const s = seed();
-  const log = JSON.parse(s["gas:acgme-cases:v1"]);
-  const last = log.data[log.data.length - 1];
+  const cases = storage.seed(s);
+  const log = cases.read("log");
+  const last = log[log.length - 1];
   const p = (n) => String(n).padStart(2, "0");
   const ymd = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   const shift = (days) => {
@@ -208,12 +210,9 @@ async function logPass(browser, base) {
   };
   const next = new Date().getFullYear() + 1;
   // One case whose year in program is wrong for its day (LogNotices), and one deleted case still in Trash (CaseList).
-  log.data.push({ ...last, caseId: `${last.caseId}M`, date: shift(-2), yearInProgram: 3 });
-  s["gas:acgme-cases:v1"] = JSON.stringify(log);
-  s["gas:acgme-trash:v1"] = JSON.stringify({
-    version: 1,
-    data: [{ case: { ...last, caseId: `${last.caseId}T`, date: shift(-3) }, deletedAt: new Date().toISOString() }],
-  });
+  log.push({ ...last, caseId: `${last.caseId}M`, date: shift(-2), yearInProgram: 3 });
+  cases.write("log", log);
+  cases.write("trash", [{ case: { ...last, caseId: `${last.caseId}T`, date: shift(-3) }, deletedAt: new Date().toISOString() }]);
   s["gas:cases:v1"] = JSON.stringify({
     version: 1,
     data: [

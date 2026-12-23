@@ -3,23 +3,8 @@ const { chromium } = require("../expo/node_modules/playwright");
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
 const answerStarter = require("./answer-starter");
-const logKey = "gas:acgme-cases:v1";
-const plansKey = "gas:cases-workspace:v1";
-const rows = (page, key) =>
-  page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.data ?? [], key);
-
-async function refuseOnce(page, key) {
-  await page.evaluate((key) => {
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) {
-      if (k === key) {
-        Storage.prototype.setItem = original;
-        throw new Error("Synthetic write failure");
-      }
-      return original.call(this, k, v);
-    };
-  }, key);
-}
+const storage = require("./case-storage");
+const rows = (page, part) => storage.readOr(page, part, []);
 
 async function firstCase(browser, reverse) {
   const { page, errors, go, tap } = await offlinePage(browser);
@@ -44,7 +29,7 @@ async function firstCase(browser, reverse) {
     .getByText(/^Saved G-/)
     .first()
     .waitFor();
-  const log = await rows(page, logKey);
+  const log = await rows(page, "log");
   assert.equal(log.length, 1);
   assert.deepEqual([log[0].site, log[0].attending], ["Main OR", "Attending A"]);
   assert.deepEqual(errors, []);
@@ -60,20 +45,21 @@ async function start(browser) {
     exact: true,
   });
   await field.fill("Lap chole");
-  await refuseOnce(page, plansKey);
+  const refused = await storage.refuseNextWrite(page, "pages");
   await tap("Start the case");
   await page
     .getByText(/This phone did not save/)
     .first()
     .waitFor();
+  assert.ok(await refused(), "the write of the new case was never refused");
   assert.equal(await field.inputValue(), "Lap chole");
-  assert.equal((await rows(page, plansKey)).length, 0);
+  assert.equal((await rows(page, "pages")).length, 0);
   await submit.evaluate((el) => {
     el.click();
     el.click();
   });
   await page.waitForURL(/case\/case-/);
-  const plans = await rows(page, plansKey);
+  const plans = await rows(page, "pages");
   assert.equal(plans.length, 1);
   assert.ok(page.url().endsWith("/case/" + plans[0].id));
 
@@ -94,7 +80,7 @@ async function start(browser) {
     await template.elementHandle(),
   );
   await page.waitForURL(/case\/case-/);
-  const next = await rows(page, plansKey);
+  const next = await rows(page, "pages");
   assert.equal(next.length, 2);
   assert.equal(next[1].id, plans[0].id);
   assert.ok(page.url().endsWith("/case/" + next[0].id));
@@ -166,7 +152,7 @@ async function interaction(browser) {
   await tap("Cancel");
   await tap("Discard");
   await dialog.waitFor({ state: "hidden" });
-  assert.equal((await rows(page, logKey)).length, 0);
+  assert.equal((await rows(page, "log")).length, 0);
 
   await page.setViewportSize({ width: 393, height: 852 });
   await go("/case/new");
@@ -185,14 +171,14 @@ async function interaction(browser) {
     .first()
     .waitFor();
   await start.waitFor({ state: "hidden" });
-  assert.equal((await rows(page, plansKey)).length, 0);
+  assert.equal((await rows(page, "pages")).length, 0);
   await page.goBack();
   await start.waitFor();
   assert.equal(await field.inputValue(), "TKA");
   await tap("Cancel");
   await tap("Discard");
   await start.waitFor({ state: "hidden" });
-  assert.equal((await rows(page, plansKey)).length, 0);
+  assert.equal((await rows(page, "pages")).length, 0);
 
   await go("/catalogue");
   await tap("Try the case editor");
@@ -259,7 +245,7 @@ async function shortcuts(browser) {
         .click();
       await dialog.waitFor({ state: "hidden" });
       await text("Undo").waitFor();
-      const log = await rows(page, logKey);
+      const log = await rows(page, "log");
       assert.equal(log.length, ++count, entry.name);
       assert.equal(new Set(log.map((r) => r.caseId)).size, count);
       await today();
@@ -284,7 +270,7 @@ async function shortcuts(browser) {
   await logTab();
   await text("Labor epidural").waitFor();
   assert.equal(await dialog.count(), 0);
-  assert.equal((await rows(page, logKey)).length, count);
+  assert.equal((await rows(page, "log")).length, count);
   // The detailed form (Today's "Detailed log" tile before S-006) is in the Log tab's ⋯ menu since S-007 unit 4:
   // Log tab, ⋯, then the form.
   await today();
