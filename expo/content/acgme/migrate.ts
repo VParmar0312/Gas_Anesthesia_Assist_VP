@@ -257,11 +257,11 @@ export function heldAgain(brought: AcgmeCase[], { log, trash, pages, filing }: C
 }
 
 /**
- * D-13: `arriving` rows from a backup are not added where another copy of the same older case is in the log (addRows).
- * When the arriving one is or may be on ACGME, the copy here is held, unless its own receipt says more.
+ * D-13: when an `arriving` row from a backup is or may be on ACGME, another copy of the same older case in the log or in
+ * Trash is held, unless its own receipt says more.
  */
-export function holdTwins({ log, filing }: CaseLists, arriving: AcgmeCase[], now: Date): Record<string, FilingState> {
-  const unsure = log.filter(
+export function holdTwins({ log, trash, filing }: CaseLists, arriving: AcgmeCase[], now: Date): Record<string, FilingState> {
+  const unsure = [...log, ...trash.map((t) => t.case)].filter(
     (x) => mayBeOffered(filing[x.caseId]) && arriving.some((r) => r.caseId !== x.caseId && sameOlder(r, x) && !mayBeOffered(filing[r.caseId])),
   );
   if (!unsure.length) return filing;

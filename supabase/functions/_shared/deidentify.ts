@@ -189,7 +189,9 @@ const beside = (words: string): [RegExp, RegExp] => [
 ];
 const VENT = beside(VENT_WORDS);
 const ON_SETTING = /(?<!\b(?:seen|done|dated?|admitted|discharged|scheduled|surgery) )\bon $/i;
-const BIRTH = /\b(?:born|birth\w*|b-?day|d\.? ?o\.? ?b)\b|\[DATE\]/i;
+const BIRTH = /\bb\. ?on $|\bturned \d+ on $|\b(?:born|birth\w*|b-?day|d\.? ?o\.? ?b)\b|\[DATE\][^,;.\n]*$/i;
+/** "polio on 14/2/50 vent dependent since": the day something happened. */
+const SINCE = /^,? ?(?:chronic\w* )?(?:vent\w*|trach\w*)[ -](?:dependent|since)/i;
 const PRESSURE = beside("m?pap?s?|pasp|rvs?p|[lr][av]|[lr]hc|swan|pcwp|paop|wedge|pulm(?:onary)?|pressures?|abp|a-?line|art(?:erial)?(?: line)?|cvp");
 /** Three numbers with a two-digit year may be a setting (inspiratory, expiratory, FiO2) or a pressure with its mean. */
 function isFigureDate(text: string, start: number, match: string): boolean {
@@ -198,7 +200,8 @@ function isFigureDate(text: string, start: number, match: string): boolean {
   const before = text.slice(Math.max(0, start - 40), start);
   const near = ([left, right]: [RegExp, RegExp]) => left.test(before) || right.test(text.slice(start + match.length, start + match.length + 40));
   // "ex lap on 15/5/40 vent": no month is over 12, and no recent year ends in 30 or more.
-  if (ON_SETTING.test(before) && !BIRTH.test(text.slice(Math.max(0, start - 120), start)) && a > 12 && a > b && c >= 30 && c % 5 === 0 && near(VENT)) return false;
+  const event = BIRTH.test(text.slice(Math.max(0, start - 120), start)) || SINCE.test(text.slice(start + match.length, start + match.length + 40));
+  if (ON_SETTING.test(before) && !event && a > 12 && a > b && c >= 30 && c % 5 === 0 && near(VENT)) return false;
   if (AFTER_CUE.test(before.trimEnd())) return true;
   if ((c <= 60 || c % 5 === 0) && SETTING.test(before)) return false;
   if (a > b && ((c >= 20 && c % 5 === 0) || [21, 24, 28].includes(c)) && near(VENT)) return false;
@@ -220,9 +223,11 @@ const NOT_DAY = new RegExp(
 );
 const VALUE_NEAR = new RegExp(`\\b(?:${MEASURE}|${DRUG}|gtts?|drips?|infusions?|settings?|dose|oxytocin|pit(?:ocin)?|milrinone|(?:func|frac|satura|ventila|sensa)tion|perfusion|tension|vision)(?![a-z])|\\d(?: ?%|${DOSE})`, "i");
 const DRUG_NEAR = new RegExp(`\\b(?:${DRUG}|ponv|nausea|antiemetics?|scop\\w*|\\w+pitant|patch|induction|block)(?![a-z])`, "i");
-/** A whole line of a drug list or its heading: "2. roc 50", "PONV ppx:", "adductor canal 20 mL 0.5% ropi". */
+/** "DOS: dec 8", not "done: dec 8, zofran 4". */
+const DAY_LABEL = /\b(?:dos|dob|dated?|surgery|scheduled|admitted|discharged|seen) ?[:=]$/i;
+/** A whole line of a drug list, with its dose, or its heading: "2. roc 50", "PONV ppx:", "adductor canal 20 mL 0.5% ropi". */
 const DRUG_LINE = new RegExp(
-  `^\\s*(?:[-–•*]\\s*|\\d{1,2}[.)]\\s*)?(?:(?:${DRUG}|scop\\w*|\\w+pitant)(?: patch)?(?:[ :]*\\d+(?:\\.\\d+)?(?:${DOSE}| ?%)?)?(?: (?:iv|im|po|sl|gtt|bolus))?|` +
+  `^\\s*(?:[-–•*]\\s*|\\d{1,2}[.)]\\s*)?(?:(?:${DRUG}|scop(?:olamine)?|\\w+pitant)(?: patch|(?: patch)?[ :]*\\d+(?:\\.\\d+)?(?:${DOSE}| ?%)?)(?: (?:iv|im|po|sl|gtt|bolus))?|` +
     `(?:ponv|nausea|antiemetics?|induction|drugs|meds)(?: (?:ppx|prophylaxis|drugs|meds))? ?:|(?:[a-z]+ ){1,3}\\d+ ?ml (?:of )?(?:\\d*\\.?\\d+ ?% ?)?(?:${DRUG}))\\s*$`,
   "i",
 );
@@ -253,11 +258,12 @@ function isDate(text: string, start: number, match: string, kept: boolean): bool
   const phrase = before.slice(-80).replace(/[\s,;(]+$/, "").split(/[,;]/).at(-1)!;
   const value = !april && (VALUE_NEAR.test(phrase) || NUMBER_LAST.test(phrase) || VALUE.test(lastWord(before) ?? ""));
   // "dob 25 dec 12", "4 dec 62", "dec 4 62", not "EF dec 30-35".
-  if (AFTER_CUE.test(before) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
+  if (AFTER_CUE.test(before) || DAY_LABEL.test(before) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
   const alone = /^\s*(?:[,.;)|]|$)/.test(after);
-  // A list with one drug on each line: "dec 8" under "roc 50". Under any other line, or first, it can be the day.
-  const above = line.slice(0, line.lastIndexOf("\n") + 1).trimEnd().split("\n").at(-1)!;
-  const listed = alone && /^\s*(?:[-–•*]|\d{1,2}[.)])?$/.test(before) && DRUG_LINE.test(above);
+  // A list with one drug on each line: "dec 8" under "roc 50". Under any other line, a blank one or none it can be
+  // the day, and "8 dec" or "dec 8 12" is no dose anywhere.
+  const above = line.split("\n").at(-2) ?? "";
+  const listed = alone && /^dec ?\d{1,2}$/i.test(match) && /^\s*(?:[-–•*]|\d{1,2}[.)])?$/.test(before) && DRUG_LINE.test(above);
   const drug = !april && small && (listed || DRUG_NEAR.test(`${before}\n${after}`));
   if (kept) return !(drug || (value && (small || day > 31 || !/[,;(]$/.test(before))));
   if (value || drug || /\[NAME\]$/.test(before)) return false;

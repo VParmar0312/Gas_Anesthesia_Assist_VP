@@ -173,6 +173,17 @@ test("S-498: a list with one drug on a line, a surgeon's degree before a side, a
 test("S-498: what looks like those and is a date still goes", () => {
   for (const [text, gone] of [
     ["45M lap chole\nDOB:\ndec 8\nroc 50", "dec 8"],
+    ["62F TKA spinal\nancef 2000\n8 dec 26", "dec"],
+    ["45M lap chole GETA\nroc 50\n8 dec", "8 dec"],
+    ["6yo T&A GETA\nfent 25\ndec 8 12", "dec 8"],
+    ["62F TKA spinal\nallergies:\npenicillin\ndec 8", "dec 8"],
+    ["5yo adenoidectomy mask\nallergy:\nmorphine\ndec 8", "dec 8"],
+    ["scopes\ndec 8\n62F EGD MAC", "dec 8"],
+    ["roc 50\n\ndec 8\nfollow up call", "dec 8"],
+    ["DOS: dec 8\n62F TKA spinal", "dec 8"],
+    ["62F TKA spinal\nsurgery date: dec 8", "dec 8"],
+    ["58M hemicolectomy GETA, b. on 15/5/40 vent", "15/5/40"],
+    ["70M trach change, polio on 14/2/50 vent dependent since", "14/2/50"],
     ["dec 8\n62F TKA, spinal, propofol gtt", "dec 8"],
     ["dec 8\n70M CABG GETA, heparin 30000, protamine 300", "dec 8"],
     ["62F TKA spinal, adductor canal block\ndec 12", "dec 12"],

@@ -3,7 +3,7 @@ import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
 import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { isByWord, mayBeOffered } from "../content/acgme/filingStatus";
+import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { sameOlder } from "../content/acgme/trash";
 import { confirmDraft } from "../content/acgme/quickLog";
@@ -57,20 +57,44 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
  * S-456: adds log rows from a backup or a list, none over a row already here. One with a page here meets it
  * (pageMeetsRow); one `sent` names is added as it is. With no page to meet only the log is used, so the log can be
  * restored while the pages cannot be read. S-459: one whose label is in Trash is skipped (`inTrash`), for the deleted
- * copy can be the newer one. S-488: so is another copy of an older case that is here or in Trash; if the skipped one may
- * be on ACGME, the one here is held. S-487: a page here that read Removed from log is logged again with its row.
+ * copy can be the newer one. S-488: so is another copy of an older case that is here, held if the skipped one may be on
+ * ACGME; but a finished one takes the place, and the hold, of a copy here still to finish that has no page. One in Trash gives way to a
+ * copy that is finished or sent. S-487: a page here that read Removed from log is logged again with its row.
  */
 export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false) =>
   cases.change((lists) => {
     const here = new Set(lists.log.map((r) => r.caseId));
     const deleted = new Set(lists.trash.map((t) => t.case.caseId).filter((id) => !here.has(id)));
     const twin = (r: AcgmeCase, among: AcgmeCase[]) => (here.has(r.caseId) ? undefined : among.find((x) => sameOlder(x, r)));
-    const binned = (r: AcgmeCase) => deleted.has(r.caseId) || (!twin(r, lists.log) && !!twin(r, lists.trash.map((t) => t.case)));
+    const owes = (c: AcgmeCase) => !!c.reconcile?.length;
+    const bins = lists.trash.map((t) => t.case);
+    const binned = (r: AcgmeCase) => {
+      const x = twin(r, lists.log) ? undefined : twin(r, bins);
+      return deleted.has(r.caseId) || (!!x && !(owes(x) && !owes(r)) && (!sent(r.caseId) || sent(x.caseId)));
+    };
     const wanted = rows.filter((r) => !binned(r));
-    const { merged, added, kept } = mergeById(lists.log, wanted.filter((r) => !twin(r, lists.log)), (c) => c.caseId);
-    const twins = wanted.flatMap((r) => twin(r, lists.log) ?? []);
-    const filing = twins.length ? holdTwins(lists, wanted, new Date()) : lists.filing;
-    const fresh = new Map(merged.slice(lists.log.length).filter((r) => !sent(r.caseId)).map((r) => [r.caseId, r]));
+    // Brought in and still to finish: no page, never sent.
+    const unfinished = (x: AcgmeCase) => {
+      const s = lists.filing[x.caseId];
+      return owes(x) && (mayBeOffered(s) || isHeld(s)) && !lists.pages.some(isPageOf(x));
+    };
+    const replaced = new Map(
+      wanted.flatMap((r) => {
+        const x = owes(r) ? undefined : twin(r, lists.log);
+        return x && unfinished(x) ? [[x, r] as const] : [];
+      }),
+    );
+    const old = lists.log.filter((x) => !replaced.has(x));
+    const twins = wanted.filter((r) => twin(r, old));
+    const { merged, added, kept } = mergeById(old, wanted.filter((r) => !twin(r, old)), (c) => c.caseId);
+    const now = holdTwins({ ...lists, log: old }, rows, new Date());
+    const filing = replaced.size ? { ...now } : now;
+    for (const [x, r] of replaced) {
+      const mine = filing[x.caseId];
+      if (isHeld(mine)) filing[r.caseId] = moreAdvanced(filing[r.caseId], mine);
+      delete filing[x.caseId];
+    }
+    const fresh = new Map(merged.slice(old.length).filter((r) => !sent(r.caseId)).map((r) => [r.caseId, r]));
     const met = lists.pages.map((c) => {
       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
       return row ? pageMeetsRow(c, row, false) : c;

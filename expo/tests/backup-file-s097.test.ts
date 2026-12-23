@@ -635,13 +635,16 @@ test("S-488: a board and a Siri case held by a restore, then removed, hold no ol
 test("S-488 (D-13): an older case brought in, then a later backup that only has the receipt of its deleted copy: it is held", async (t) => {
   const b = await open(t);
   const here = row("G-HERE2", "2026-03-14", { legacyId: "old-1" } as Partial<AcgmeCase>);
+  const binned = row("G-TRSH2", "2026-03-15", { legacyId: "old-2" } as Partial<AcgmeCase>);
   await b.data.acgmeCaseStore.update(() => [here, row("G-KEPT2")]);
+  await b.data.trashStore.update(() => [{ case: binned, deletedAt: NOW.toISOString() }]);
   const a = await open(t);
   await a.data.filingStore.update(() => ({ "G-SENT2": filed("M-1") }));
   const file = await a.backUp();
   await b.choose(file);
   const states = b.data.filingStore.snapshot().data;
   assert.ok(isBroughtAgain(states[here.caseId]));
+  assert.ok(isBroughtAgain(states[binned.caseId]), "in Trash too: it can be restored");
   assert.equal(states["G-KEPT2"], undefined, "not an older case");
   // Answered, and the same file again: nothing new, so the answer stays.
   await b.data.filingStore.update((v) => ({ ...v, [here.caseId]: { status: "ready" } }));

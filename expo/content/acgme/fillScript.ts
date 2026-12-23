@@ -288,7 +288,10 @@ const SCRIPT =
     window.__gasPicks[f.label] = { value: "" };
   });
   var readBack = {};
-  payload.fields.forEach(function (f) { readBack[f.id] = read(f, found[f.id]); });
+  payload.fields.forEach(function (f) {
+    // A name the page put back after it was cleared is not the resident's pick.
+    readBack[f.id] = f.action !== "resident" || !moved(f, found[f.id]) ? read(f, found[f.id]) : null;
+  });
   post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice });
 })`;
 

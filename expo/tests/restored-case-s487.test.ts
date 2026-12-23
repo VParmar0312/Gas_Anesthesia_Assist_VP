@@ -219,8 +219,31 @@ test("S-488 (D-13): a backup that has the older case under another label adds no
     await restore(sent, file);
     assert.deepEqual([where(sent).log, sent.lists().filing[A]], [[A], filed()], "a filed one stays filed");
     const bin = await phone({ trash: [{ case: older(A), deletedAt: NOW.toISOString() }] });
-    assert.deepEqual(await restore(bin, file), { added: 0, kept: 0, inTrash: 1 });
+    const onAcgme = there ? 1 : 0;
+    assert.deepEqual(await restore(bin, file), { added: onAcgme, kept: 0, inTrash: 1 - onAcgme });
+    assert.deepEqual(where(bin).log, there ? [B] : [], "a sent one comes in from the file");
+    assert.equal(bin.lists().filing[A]?.status, "held", "the copy in Trash is held");
   }
+});
+
+test("S-488: a finished copy from a backup takes the place of one only brought in here, and its hold", async () => {
+  const older = (label: string, more = {}) => row(label, "2026-12-01", { legacyId: "old-1", ...more } as Partial<AcgmeCase>);
+  const B = "G-BBBB2", stub = older(A, { site: "", attending: "", reconcile: ["Site", "Attending"] });
+  const again: FilingState = { status: "held", heldAt: NOW.toISOString(), from: "older" };
+  const file = withReceipts(acgmeCasesJson([older(B)], NOW), { [B]: filed() });
+  for (const mine of [undefined, again]) {
+    const a = await phone({ log: [stub], filing: mine ? { [A]: mine } : {} });
+    assert.deepEqual(await restore(a, file), { added: 1, kept: 0, inTrash: 0 });
+    assert.deepEqual([where(a).log, a.lists().filing], [[B], { [B]: filed() }]);
+    assert.deepEqual(await restore(a, file), { added: 0, kept: 1, inTrash: 0 }, "and again: nothing new");
+  }
+  const held = await phone({ log: [stub], filing: { [A]: again } });
+  await restore(held, acgmeCasesJson([older(B)], NOW));
+  assert.deepEqual([where(held).log, held.lists().filing[B]?.status], [[B], "held"]);
+  // One answered here stays: the copy in the file may be the older of the two.
+  const done = await phone({ log: [older(A)] });
+  await restore(done, file);
+  assert.deepEqual([where(done).log, done.lists().filing[A]?.status], [[A], "held"]);
 });
 
 test("S-488: the answer Not on ACGME stays when a backup from before it is restored on the same phone", async () => {

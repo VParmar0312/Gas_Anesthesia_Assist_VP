@@ -79,22 +79,19 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
 
 /**
  * S-488: the receipts a full backup holds for cases that are not in it. One that says a case was sent wins here too. One
- * this phone did not know may be of an older case brought in here already, so those not sent yet are held.
+ * this phone did not know may be of an older case brought in here already, so those not sent yet are held, in Trash too.
  */
 export async function receiveGone({ filing, log, trash, workspace }: FilingStores, gone: States, now: Date): Promise<void> {
   if (!Object.keys(gone).length) return;
-  const here = new Set([
-    ...log.snapshot().data.map((c) => c.caseId),
-    ...trash.snapshot().data.map((t) => t.case.caseId),
-    ...workspace.snapshot().data.map((c) => c.draft.caseId),
-  ]);
+  const cases = [...log.snapshot().data, ...trash.snapshot().data.map((t) => t.case)];
+  const here = new Set([...cases, ...workspace.snapshot().data.map((c) => c.draft)].map((c) => c.caseId));
   const plan = (states: States): States => {
     const more = Object.entries(gone).filter(
       ([id, s]) => !mayBeOffered(s) && !(isHeld(s) && here.has(id)) && moreAdvanced(states[id], s) !== states[id],
     );
     if (!more.length) return states;
     const news = more.some(([id]) => !states[id] && !here.has(id));
-    const older = news ? log.snapshot().data.filter((c) => c.legacyId && mayBeOffered(states[c.caseId])) : [];
+    const older = news ? cases.filter((c) => c.legacyId && mayBeOffered(states[c.caseId])) : [];
     const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
     return { ...states, ...Object.fromEntries(older.map((c) => [c.caseId, held])), ...Object.fromEntries(more) };
   };
