@@ -193,9 +193,9 @@ for (const [name, how] of [
       // The count would have caught a reload: on this host, reloading the answer sends the form a second time.
       const other = await context.newPage();
       await other.goto(mock.url + PATHS.entry);
-      await Promise.all([other.waitForLoadState("load"), other.evaluate(() => document.forms[0].submit())]);
-      await until("sent by hand", () => mock.submits === 2);
-      await other.waitForLoadState();
+      // The answer has the form's own address, so only the navigation itself tells the new page from the old one.
+      await Promise.all([other.waitForNavigation({ waitUntil: "load" }), other.evaluate(() => document.forms[0].submit())]);
+      assert.equal(mock.submits, 2, "sent by hand");
       await other.reload();
       assert.equal(mock.submits, 3);
     }

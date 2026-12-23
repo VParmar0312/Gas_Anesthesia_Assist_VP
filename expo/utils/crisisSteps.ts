@@ -173,3 +173,11 @@ export function elapsedLabel(seconds: number): string {
   const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return `Elapsed ${unit(m, "minute")} ${unit(r, "second")}. Wall clock, not a dosing alarm.`;
 }
+
+/** S-352: the first step of a 2.0 page that gives a drug dose, and its drug as the step's title names it. */
+export const FIRST_DOSE: Partial<Record<string, { step: string; drug: string }>> = {
+  mh: { step: "3", drug: "dantrolene" },
+  last: { step: "3", drug: "20% lipid emulsion" },
+  anaphylaxis: { step: "2", drug: "epinephrine" },
+};
+export const doseStepTitle = ({ step, drug }: { step: string; drug: string }) => `Step ${step}: ${drug}`;

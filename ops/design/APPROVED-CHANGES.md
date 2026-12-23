@@ -407,6 +407,8 @@ Add status `byWord` with `saidAt` to FilingState and its validator (filingStatus
 
 ## S-352 · GAS2-S5-5b · Crisis page: one tap under the title goes to the step with the first drug dose
 
+**Built 23 Dec 2026** (ledger row S-352). On an iPhone the button stays even where the dose would just fit: a spare button costs 64 pt, a missing one hides a dose.
+
 Session 6b, size S.
 
 On /or/crisis/[protocolId], one subtle button near the title scrolls to the first step that gives a drug dose, only when that step's detail is not fully on the first screen. Labels: mh 'Step 3: dantrolene', last 'Step 3: 20% lipid emulsion', anaphylaxis 'Step 2: epinephrine'. The other four 2.0 pages give no drug dose and get no button. A small map outside content/crises.ts holds step id and drug word. A plain View around each Step gives its position. Screen (components/ui/index.tsx) gains a scroll-to-top-of-node function beside useRevealInScreen. The tap scrolls, moves VoiceOver to the step heading, and does nothing else: no tick, no event, no stored value. Reduce Motion: no animation.

@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -96,6 +97,16 @@ const RevealContext = React.createContext<((node: Measurable | null) => void) | 
 export const useRevealInScreen = (): ((node: Measurable | null) => void) =>
   useContext(RevealContext) ?? noReveal;
 const noReveal = () => undefined;
+/**
+ * S-352: `toTop` scrolls a node to the top of the page once. `fits` says whether a node is wholly on the first screen when
+ * `spare` (a node above it) is taken away; false once the page has moved, and while iOS has not yet put it below the bar.
+ * Neither keeps the node, so the keyboard or a footer never scrolls back to it, as a reveal does. Outside a Screen they
+ * do nothing.
+ */
+type Boxed = { getBoundingClientRect: () => { top: number; bottom: number; height: number } };
+type ScreenPlace = { toTop: (node: Boxed | null) => void; fits: (node: Boxed | null, spare: Boxed | null) => boolean };
+const PlaceContext = React.createContext<ScreenPlace>({ toTop: noReveal, fits: () => false });
+export const useScreenPlace = () => useContext(PlaceContext);
 /** The space kept between the revealed node and the band's edges. */
 const REVEAL_MARGIN = 8;
 /**
@@ -210,6 +221,32 @@ export function Screen({
         scroll.scrollTo({ y: Math.max(0, sy - cy + by), animated: band.current.animated });
       })),
     );
+  }, [headerHeight]);
+  const place = useMemo<ScreenPlace>(() => {
+    const boxes = () => {
+      const scroll = scrollRef.current;
+      const frame = (scroll as Partial<Boxed> | null)?.getBoundingClientRect?.();
+      const content = scroll?.getInnerViewRef()?.getBoundingClientRect();
+      return scroll && frame && content ? { scroll, frame, content } : null;
+    };
+    return {
+      toTop: (node) => {
+        const at = boxes();
+        if (!node || !at) return;
+        const bar = Math.max(0, headerHeight - at.frame.top);
+        const y = node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN;
+        at.scroll.scrollTo({ y: Math.max(0, y), animated: band.current.animated });
+      },
+      fits: (node, spare) => {
+        const at = boxes(), box = node?.getBoundingClientRect();
+        if (!spare || !at || !box?.height || at.content.top < at.frame.top) return false;
+        // iOS moves the page below the stack's bar only after its first layout, and the bar's height is a guess until
+        // then: everything still reads too high.
+        if (!headerHeight || at.frame.top < headerHeight) return false;
+        const gone = spare.getBoundingClientRect().height + s.screen.gap;
+        return box.bottom - gone <= at.frame.bottom - band.current.under;
+      },
+    };
   }, [headerHeight]);
   const revealSoon = useCallback(() => {
     if (revealTarget.current) requestAnimationFrame(revealNow);
@@ -414,6 +451,7 @@ export function Screen({
         keyboardVerticalOffset={headerHeight}
       >
         <FooterContext.Provider value={setFooter}>
+          <PlaceContext.Provider value={place}>
           <RevealContext.Provider value={reveal}>
           <ScrollView
             ref={scrollRef}
@@ -453,6 +491,7 @@ export function Screen({
             <View style={{ height: 24 }} />
           </ScrollView>
           </RevealContext.Provider>
+          </PlaceContext.Provider>
         </FooterContext.Provider>
         {footer ? (
           <View

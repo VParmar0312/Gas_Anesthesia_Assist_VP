@@ -28,6 +28,9 @@ import { crisisEntries } from "../content/catalog";
 import { crisisProtocols } from "../content/appstore/crisisProtocols.v1";
 import { crises } from "../content/crises";
 import { roleCaps as textRoleCaps } from "../constants/theme";
+import * as steps from "../utils/crisisSteps";
+import { highlightParts } from "../utils/highlight";
+import { screen } from "./helpers/screen";
 
 const root = join(__dirname, "..");
 const page = readFileSync(join(root, "app", "(tabs)", "or", "crisis", "[protocolId].tsx"), "utf8");
@@ -628,4 +631,106 @@ test("S-230: a ticked v1.0.0 step fades only its card's fill; its words and tick
   assert.ok(flat.includes("stepCardDone: { backgroundColor: 'transparent', },"));
   assert.ok(flat.includes("stepActionDone: { textDecorationLine: 'line-through' as const, color: Colors.textTertiary, },"));
   assert.ok(flat.includes("{isDone ? ( <CheckCircle2 size={18} color={Colors.textInverse} />"));
+});
+
+test("S-352: the button names the first step that gives a drug dose, on the three pages that have one", () => {
+  const { FIRST_DOSE, doseStepTitle } = steps;
+  assert.deepEqual(Object.keys(FIRST_DOSE).sort(), ["anaphylaxis", "last", "mh"]);
+  // An amount of a drug: a marked mg, mcg or mL ("100%" oxygen and "5 cm" are marked too, and are no dose).
+  const hasDose = (detail: string) => highlightParts(detail).some((p) => p.strong && /\d.*(mg|mcg|mL)/.test(p.text));
+  for (const { id, actions } of crises) {
+    const first = FIRST_DOSE[id];
+    assert.equal(actions.find((a) => hasDose(a.detail))?.id, first?.step, id);
+    if (first) assert.ok(actions.find((a) => a.id === first.step)!.title.toLowerCase().includes(first.drug.toLowerCase()), id);
+  }
+  assert.deepEqual(
+    ["mh", "last", "anaphylaxis"].map((id) => doseStepTitle(FIRST_DOSE[id]!)),
+    ["Step 3: dantrolene", "Step 3: 20% lipid emulsion", "Step 2: epinephrine"],
+  );
+});
+
+test("S-352: the button sits after the badge and before the scope; a tap scrolls, moves VoiceOver and saves nothing", () => {
+  const flatPage = page.replace(/\s+/g, " ");
+  assert.match(flatPage, /<Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" \/> \{firstDose && \( <DoseJump [^]*?\/> \)\} <Notice caution>\{guide\.scope\}<\/Notice>/);
+  const jump = readFileSync(join(root, "features", "DoseJump.tsx"), "utf8");
+  assert.doesNotMatch(jump, /services\/|Store|toggle|feel\(|haptics/);
+
+  const did: unknown[] = [];
+  const s = screen("features/DoseJump.tsx", {} as never, {
+    "components/ui": { Button: "Button", useScreenPlace: () => ({ toTop: (n: unknown) => did.push(["top", n]), fits: () => false }) },
+    "react-native": {
+      View: "View", Platform: { OS: "ios" },
+      AccessibilityInfo: { sendAccessibilityEvent: (n: unknown, what: string) => did.push([what, n]) },
+    },
+    "utils/tapGuard": { spot: { changed: () => did.push("moved") } },
+  });
+  const button = s
+    .draw("DoseJump", { title: "Step 3: dantrolene", step: { current: "step" }, heading: { current: "heading" }, dose: { current: "dose" }, ready: true, event: false })
+    .find((n) => n.type === "Button")!.props;
+  assert.equal(button.subtle, true);
+  button.onPress();
+  assert.deepEqual(did, [["top", "step"], "moved", ["focus", "heading"]]);
+});
+
+test("S-352: the page scrolls to a step once, under the bar, and knows if a node is on the first screen", () => {
+  const kit = readFileSync(join(root, "components", "ui", "index.tsx"), "utf8");
+  const place = kit.slice(kit.indexOf("const place = useMemo"), kit.indexOf("const revealSoon"));
+  assert.match(place, /animated: band\.current\.animated/, "no animation under Reduce Motion, as a reveal");
+  assert.doesNotMatch(place, /revealTarget/, "the node is not kept, so the keyboard never scrolls back to it");
+
+  const scrolled: object[] = [];
+  const at = (top: number, height: number) => ({ getBoundingClientRect: () => ({ top, height, bottom: top + height }) });
+  /** A page under a bar of height `bar`, with `under` of tab bar over its foot; `lay` puts the scroll view and the page's top. */
+  const draw = (bar: number, under: number) => {
+    const createContext = () => ({});
+    const tree = screen("components/ui/index.tsx", {} as never, {
+      react: {
+        __esModule: true, default: { createContext }, createContext,
+        useState: (v: unknown) => [typeof v === "function" ? v() : v, () => {}],
+        useRef: (current: unknown) => ({ current }),
+        useMemo: (f: () => unknown) => f(), useCallback: (f: unknown) => f, useEffect: () => {},
+        useLayoutEffect: (f: () => unknown) => void f(), useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
+        useContext: (c: unknown) => (c === "HeaderHeightContext" ? bar : undefined),
+      },
+      "expo-router": {
+        useNavigation: () => ({ getState: () => undefined, isFocused: () => true, setOptions: () => {} }),
+        usePathname: () => "/or/crisis/mh", useRoute: () => ({ key: "mh" }), useRouter: () => ({}),
+      },
+      "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: under }) },
+      "features/V1Frame": { useTitleOnScroll: () => ({}) },
+      "components/ui/useReducedMotion": { useReducedMotion: () => true },
+      "components/ui/styles": { s: { screen: { gap: 16 } }, BAR_EDGE_INSET: 0 },
+    }).draw("Screen", { title: "MH", back: true });
+    const ref = tree.find((n) => n.type === "ScrollView")!.props.ref;
+    const { toTop, fits } = tree.map((n) => n.props.value).find((v) => typeof v?.toTop === "function");
+    const lay = (top: number, height: number, content = top) =>
+      (ref.current = { ...at(top, height), getInnerViewRef: () => at(content, 2000), scrollTo: (to: object) => scrolled.push(to) });
+    return { toTop, fits, lay };
+  };
+  // The web page: the scroll view from 64 to 618, below a bar of 64.
+  const web = draw(64, 0);
+  web.lay(64, 554);
+  web.toTop(at(664, 300));
+  web.lay(64, 554, -36);
+  web.toTop(at(564, 300));
+  assert.deepEqual(scrolled, [{ y: 592, animated: false }, { y: 592, animated: false }], "8 above it, from wherever the page is");
+  // Without the 48 button and its 16 gap the node ends 64 higher.
+  web.lay(64, 554);
+  assert.equal(web.fits(at(582, 100), at(180, 48)), true);
+  assert.equal(web.fits(at(583, 100), at(180, 48)), false);
+  web.lay(64, 554, 63);
+  assert.equal(web.fits(at(200, 100), at(180, 48)), false, "not decided once the page has moved");
+
+  // iPhone 17 Pro Max, anaphylaxis: the detail ends 793 below the page's top without the button; the tab bar starts at 873.
+  const detail = (pageTop: number, end = 793) => at(pageTop + end + 64 - 100, 100);
+  const phone = draw(116, 83);
+  phone.lay(0, 956);
+  assert.equal(phone.fits(detail(0), at(100, 48)), false, "first layout: the page is not yet below the bar");
+  phone.lay(116, 840);
+  assert.equal(phone.fits(detail(116), at(216, 48)), false, "36 past the tab bar's top");
+  assert.equal(phone.fits(detail(116, 757), at(216, 48)), true);
+  assert.equal(phone.fits(at(0, 0), at(216, 48)), false, "nothing laid out yet");
+  const early = draw(0, 83);
+  early.lay(0, 956);
+  assert.equal(early.fits(detail(0), at(100, 48)), false, "the bar's height is not known yet");
 });

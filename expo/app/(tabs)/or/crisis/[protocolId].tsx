@@ -1,5 +1,5 @@
 import { Badge, SymbolGlyph } from "../../../../components/ui/clinical";
-import React, { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import React, { useEffect, useRef, useState, type ComponentRef, type PropsWithChildren, type Ref } from "react";
 import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
@@ -22,6 +22,7 @@ import {
 } from "../../../../components/ui";
 import { textRoles, typeScale } from "../../../../constants/theme";
 import { Highlighted } from "../../../../features/CaseChecklist";
+import { DoseJump } from "../../../../features/DoseJump";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
 import { Refused, Revealed } from "../../../../features/Refused";
 import { StepsNotSaved } from "../../../../features/StepsNotSaved";
@@ -39,8 +40,10 @@ import { dantroleneBolus, numberInput } from "../../../../utils/calculations";
 import {
   clockTitle,
   crisisSummary,
+  doseStepTitle,
   dropStrayTick,
   elapsedLabel,
+  FIRST_DOSE,
   isEarlierEvent,
   overEarlier,
   resumeEvent,
@@ -101,15 +104,16 @@ function NumeralRow({ label, value, unit }: { label: string; value: number; unit
     </View>
   );
 }
+type StepProps = PropsWithChildren<{ title: string; subtitle?: string; heading?: Ref<ComponentRef<typeof Text>> }>;
 /**
  * U4.5 fix (rule 2): one protocol step as one surface: the crisis shield and the bold numbered title sit on the step's
  * own ground (no tinted header band over a white body), a hairline under them, then the step. The title is the step's
  * heading for VoiceOver; the shield is hidden from it. A ticked step says so under its title (`subtitle`).
  */
-function Step({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: string }>) {
+function Step({ title, subtitle, heading, children }: StepProps) {
   const t = useTheme();
   const titleStyle = useRoleStyle("cardTitle");
-  const titleProps = useRoleProps("cardTitle");
+  const titleProps = { ...useRoleProps("cardTitle"), ref: heading };
   return (
     <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, gap: 12 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -152,7 +156,7 @@ export default function Protocol() {
   const guide = crises.find((c) => c.id === id),
     entry = crisisEntries.find((c) => c.id === id);
   const { data, loaded, error } = useStore(crisisStore),
-    { data: p } = useStore(preferencesStore);
+    { data: p, loaded: prefsLoaded } = useStore(preferencesStore);
   const [now, setNow] = useState(() => Date.now()),
     [reset, setReset] = useState(false),
     [starting, setStarting] = useState(false),
@@ -209,6 +213,11 @@ export default function Protocol() {
     const done = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(done);
   }, [copied]);
+  // S-352: the first step with a drug dose, its heading and its detail, for the button at the top of the page.
+  const firstDose = FIRST_DOSE[id];
+  const doseStep = useRef<ComponentRef<typeof View>>(null);
+  const doseHeading = useRef<ComponentRef<typeof Text>>(null);
+  const doseDetail = useRef<ComponentRef<typeof View>>(null);
   // U4.5 (S-089): a v1.0.0 protocol with no 2.0 page opens its own v1.0.0 screen, unchanged (D-12).
   if ((!guide || !entry) && protocolId && isV1OnlyCrisis(protocolId))
     return <Redirect href={v1CrisisHref(protocolId)} />;
@@ -354,6 +363,17 @@ export default function Protocol() {
   return (
     <Screen title={entry.title} back crisis={false}>
       <Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" />
+      {firstDose && (
+        <DoseJump
+          key={id}
+          title={doseStepTitle(firstDose)}
+          step={doseStep}
+          heading={doseHeading}
+          dose={doseDetail}
+          ready={loaded && prefsLoaded}
+          event={!!saved}
+        />
+      )}
       <Notice caution>{guide.scope}</Notice>
       {p.emergencyContact && (
         <Txt bold>Local contact: {p.emergencyContact}</Txt>
@@ -361,25 +381,29 @@ export default function Protocol() {
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       <Heading>Actions</Heading>
       {guide.actions.map((a, i) => (
-        <Step
-          key={a.id}
-          title={`${i + 1}. ${a.title}`}
-          // U4.5 fix (states): a ticked step says so under its title, with the time it was ticked when this page kept it.
-          subtitle={stepDone(a.id)}
-        >
-          <Highlighted text={a.detail} tone="slate" size={17} numeral />
-          {/* U4.5 fix (Y-05a): a flat tick, so the step stays the one surface (no card inside a card). */}
-          <Check
-            label="Action acknowledged (clinical reassessment still required)"
-            flat
-            // S-273: named by its step, so ticks read one by one can be told apart; the visible words stay in the name.
-            spoken={`${i + 1}. ${a.title}: Action acknowledged (clinical reassessment still required)`}
-            checked={!!session?.checked.includes(a.id)}
-            onPress={() => toggle(a.id)}
-          />
-          {/* U4.5 (S-089): the dantrolene helper sits under its own step, all three gates kept. */}
-          {id === "mh" && a.id === "3" && dantroleneHelper}
-        </Step>
+        <View key={a.id} ref={a.id === firstDose?.step ? doseStep : undefined}>
+          <Step
+            heading={a.id === firstDose?.step ? doseHeading : undefined}
+            title={`${i + 1}. ${a.title}`}
+            // U4.5 fix (states): a ticked step says so under its title, with the time it was ticked when this page kept it.
+            subtitle={stepDone(a.id)}
+          >
+            <View ref={a.id === firstDose?.step ? doseDetail : undefined}>
+              <Highlighted text={a.detail} tone="slate" size={17} numeral />
+            </View>
+            {/* U4.5 fix (Y-05a): a flat tick, so the step stays the one surface (no card inside a card). */}
+            <Check
+              label="Action acknowledged (clinical reassessment still required)"
+              flat
+              // S-273: named by its step, so ticks read one by one can be told apart; the visible words stay in the name.
+              spoken={`${i + 1}. ${a.title}: Action acknowledged (clinical reassessment still required)`}
+              checked={!!session?.checked.includes(a.id)}
+              onPress={() => toggle(a.id)}
+            />
+            {/* U4.5 (S-089): the dantrolene helper sits under its own step, all three gates kept. */}
+            {id === "mh" && a.id === "3" && dantroleneHelper}
+          </Step>
+        </View>
       ))}
       {guide.cautions.map((c) => (
         <Notice key={c} caution>{c}</Notice>
