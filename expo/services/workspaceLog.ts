@@ -1,12 +1,12 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
-import { pageAsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
+import { ASKED, deriveStatus, pageAsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
-import { sameOlder } from "../content/acgme/trash";
+import { sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
 import { asUnfinished, confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
@@ -59,11 +59,12 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
 
 /**
  * S-456: adds log rows from a backup or a list, none over a row already here. One with a page here meets it
- * (oneSet.ts); one `sent` names is added as it is. With no page to meet only the log is used, so the log can be
- * restored while the pages cannot be read. S-459: one whose label is in Trash is skipped (`inTrash`), for the deleted
- * copy can be the newer one. S-488: so is another copy of an older case that is here, held if the skipped one may be on
- * ACGME; but a finished one takes the place, and the hold, of a copy here still to finish that has no page. One in Trash gives way to a
- * copy that is finished or sent. S-487: a page here that read Removed from log is logged again with its row.
+ * (oneSet.ts); one `sent` names is added as it is. S-541: its page is marked logged now too, so the case reads as sent
+ * at once. With no page to meet only the log is used, so the log can be restored while the pages cannot be read. S-459:
+ * one whose label is in Trash is skipped (`inTrash`), for the deleted copy can be the newer one. S-488: so is another
+ * copy of an older case that is here, held if the skipped one may be on ACGME; but a finished one takes the place, and
+ * the hold, of a copy here still to finish that has no page. One in Trash gives way to a copy that is finished or sent.
+ * S-487: a page here that read Removed from log is logged again with its row.
  * S-353: `onAcgme` holds the labels the resident says are on ACGME; only a row added here takes their word.
  */
 export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = []) =>
@@ -102,12 +103,12 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
       if (isHeld(mine)) filing[r.caseId] = moreAdvanced(filing[r.caseId], mine);
       delete filing[x.caseId];
     }
-    const fresh = new Map(merged.slice(old.length).filter((r) => !sent(r.caseId)).map((r) => [r.caseId, r]));
+    const fresh = new Map(merged.slice(old.length).map((r) => [r.caseId, r]));
     const at = new Date();
     const met = lists.pages.map((c) => {
       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
       if (!row) return c;
-      const both = meet(c, row, at, { late: mayBeOffered(filing[row.caseId]) });
+      const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]) });
       fresh.set(row.caseId, both.row);
       return both.page;
     });
@@ -132,23 +133,30 @@ function withPages(lists: CasesNow, pages: GasCase[], sent: Sent): CasesNow {
 /** The same list when no row changes, so a list that cannot be read is not in the way of a change to another. */
 const mapped = (rows: AcgmeCase[], to: (r: AcgmeCase) => AcgmeCase) => (rows.some((r) => to(r) !== r) ? rows.map(to) : rows);
 
+function notLogged({ loggedAt: _, ...own }: GasCase, now: Date): GasCase {
+  const c = { ...own, history: [...own.history, { at: now.toISOString(), input: "manual" as const, added: WITHOUT_ENTRY }] };
+  return { ...c, status: deriveStatus(c) };
+}
+
 /**
  * S-456: adds case pages from a backup, none over a page already here. One whose log row is here meets it
  * (oneSet.ts), or takes its values when `sent` names it. One whose row is in Trash takes that row's values: it was
  * deleted on this phone, after the backup. S-487: so it reads Removed from log, as it did after the delete, unless it was
- * sent or filed (D-13).
+ * sent or filed (D-13). S-536: a page logged on another phone whose row is nowhere here is not logged yet: it can be
+ * logged from here, and the log's own backup marks it logged again. Without this it was To finish on Today and in no log.
  */
 export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => false) =>
   cases.change((lists) => {
     const now = new Date();
+    const withoutEntry = (c: GasCase) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !lists.unreadable.has("log");
     const { merged, added, kept } = mergeById(lists.pages, pages, (c) => c.id);
     const met = merged.map((c) => {
       if (lists.pages.includes(c)) return c;
       const row = lists.log.find((r) => isPageOf(r)(c));
       if (row) return meet(c, row, now, { sent: sent(row.caseId) }).page;
       const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
-      if (!gone) return c;
-      const page = pageAsRow(c, gone.case);
+      if (!gone) return withoutEntry(c) ? notLogged(c, now) : c;
+      const page = meet(c, gone.case, now, { sent: true }).page;
       return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
     });
     const fresh = (c: GasCase) => !lists.pages.includes(c);
@@ -266,11 +274,10 @@ export const editCaseFields = (
 ): Promise<void> =>
   cases.change((lists) => ({ next: withFields(lists, id, change, fields, sent), result: undefined }));
 
-const ASKED: Record<string, string> = { asa: "ASA class", ageBand: "Patient age band" };
 /** S-356: a Finish note no longer names the class or band just answered; else its page would ask it again (oneSet.ts). */
 function answeredNote(row: AcgmeCase, answered: string[]): AcgmeCase {
   const noted = notedFields(row.reconcile, FINISH);
-  const still = noted.filter((n) => !answered.some((k) => ASKED[k] === n));
+  const still = noted.filter((n) => !answered.some((k) => (ASKED as Record<string, string>)[k] === n));
   if (still.length === noted.length) return row;
   const next = { ...asUnfinished(withoutAnswers(row, still)) };
   if (!next.reconcile?.length) delete next.reconcile;

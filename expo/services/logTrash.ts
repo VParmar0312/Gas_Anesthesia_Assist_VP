@@ -1,7 +1,7 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { deriveStatus, pageAsRow, rowAsPage, stillOwing, type GasCase } from "../content/caseWorkspace";
-import { removedFromLog } from "../content/logFlow";
+import { deriveStatus, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
+import { meet } from "../content/oneSet";
 import {
   DELETED_FROM_LOG,
   LIVE_AGAIN,
@@ -181,9 +181,10 @@ export const RESTORE_CHANGED =
  * its page cannot log it again. The row comes back with the page's edits, so a filed case reads changed since filing
  * (ADR-001) and never returns to Ready to file. The page's case is found by its own id, so a case given a new Gas label
  * since the delete counts as edited, and its old label never comes back as a second row.
- * S-456: the row of a case not sent (`sent`) owes only what its page still asks. A page an older backup
- * brought back after the delete takes the row's answers instead. S-487: that is no edit since the delete, so it is not
- * refused; such a page has no line of this delete in its history.
+ * S-456: the row of a case not sent (`sent`) owes only what its page still asks. S-540: a class or age band it was given
+ * comes back with it, and the page's history names the page's own (oneSet.ts). A page an older backup brought back after
+ * the delete takes all of the row's answers. S-487: that is no edit since the delete, so it is not refused; such a page
+ * has no line of this delete in its history.
  * S-488: refused while the log has another copy of the same older case. */
 export const restoreLogged = (cases: Cases, selected: Trashed, now: Date, sent: Sent = () => false): Promise<void> =>
   cases.change((lists) => {
@@ -205,14 +206,14 @@ export const restoreLogged = (cases: Cases, selected: Trashed, now: Date, sent: 
       throw Error(RESTORE_CHANGED);
     const edited = page && !older ? withPageEdits(selected, page.draft) : selected.case;
     const unsent = page && !sent(selected.case.caseId) && (isOpen(page) || selected.loggedAt || !selected.pageId);
-    const row = unsent && !older ? rowAsPage(edited, page) : edited;
+    const row = unsent && !older ? rowComesBack(edited, page) : edited;
     const entries = lists.trash.map((t) => (t === selected ? { ...t, case: row } : t));
-    // S-487: a page that came back from a backup after its case was deleted without one has no old time to take.
-    const at = selected.loggedAt ?? (page && removedFromLog(page) ? now.toISOString() : undefined);
+    // S-487, S-541: a page that came back from a backup, or was never marked logged, has no old time to take.
+    const at = selected.loggedAt ?? now.toISOString();
     const back = (c: GasCase) => {
       if (c !== page) return c;
-      const met = older ? pageAsRow(c, selected.case) : c;
-      return isOpen(met) && at ? markLogged(met, at, now) : met;
+      const met = older ? meet(c, selected.case, now, { sent: true }).page : c;
+      return isOpen(met) ? markLogged(met, at, now) : met;
     };
     return {
       next: {

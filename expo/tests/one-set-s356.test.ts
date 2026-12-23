@@ -384,6 +384,9 @@ test("S-356: Undo and Redo of a plan's step on a logged case's own page reach th
 // ---- After the review: a restore in either order, details taken off the entry, and a sent case's open question ----
 
 const added = (p: GasCase, from = 1) => p.history.slice(from).map((h) => h.added);
+/** Without the lines of a page that came before its log entry: not logged until the entry came (S-536). */
+const NOT_VALUES = /^(restored without its log entry|logged(; still owed: .+)?)$/;
+const named = (p: GasCase) => added(p).filter((x) => !NOT_VALUES.test(x));
 const minimums = (l: CaseLists) => counts(l).minimums.filter((m) => !m.endsWith(" 0"));
 /** An empty phone after a log file and a plans file, in either order. */
 async function restored(l: Partial<CaseLists>, first: "log" | "plans", filing = {}) {
@@ -408,8 +411,6 @@ test("S-356: a log file and a plans file restored in either order keep what was 
       for (const first of ["log", "plans"] as const) {
         const a = await restored({ pages: [p], log: [entry] }, first, filing);
         const at = `${first} first, ${JSON.stringify(filing)}, ${p.loggedAt ? "logged" : "older"}`;
-        // A sent entry leaves a page that was not logged for the next launch to mark, as before this version.
-        if (!a.lists().pages[0].loggedAt) await finishLogged(a.cases, NOW);
         const l = a.lists();
         assert.deepEqual(l.log, [entry], at);
         allSame(l, at);
@@ -417,7 +418,7 @@ test("S-356: a log file and a plans file restored in either order keep what was 
         assert.deepEqual(minimums(l), minimums({ pages: [], log: [entry], trash: [], filing }), at);
         assert.ok(l.pages[0].loggedAt, at);
         const said = "matched to your case log; this page had life-threatening Trauma; procedure C-section; ACGME category Cesarean section; anesthesia type Spinal; lines Arterial line; note planned";
-        assert.deepEqual(added(l.pages[0]).filter((x) => x !== "logged"), [said], at);
+        assert.deepEqual(named(l.pages[0]), [said], at);
         assert.equal(joinAll(l, later(1)), l, `${at}: the next launch finds nothing`);
       }
 });
@@ -447,7 +448,7 @@ test("S-356: a backup's year gives way to the page's, as in S-239, unless the en
   assert.equal(a.lists().log[0].yearInProgram, 2);
   assert.equal("yearByHand" in a.lists().log[0], false);
   allSame(a.lists(), "year");
-  assert.deepEqual(added(a.lists().pages[0]), ["kept what this page had; the restored log entry had year in program 3, chosen by you"]);
+  assert.deepEqual(named(a.lists().pages[0]), ["kept what this page had; the restored log entry had year in program 3, chosen by you"]);
   const b = await restored({ pages: [page("p1", id)], log: [entry] }, "plans", { [id]: heldBy });
   assert.deepEqual([b.lists().log[0], b.lists().pages[0].draft.yearInProgram], [entry, 3]);
   // The year the resident chose, when the entry has the same one unchosen.
@@ -470,7 +471,7 @@ test("S-356: a class or age band that a log file and the page give differently i
     const a = await restored(l, first, filing);
     const p = a.lists().pages[0];
     assert.deepEqual([facts(a.lists().log[0]), facts(p.draft)], [stands, stands], first);
-    assert.deepEqual([openRequiredAsks(p).sort(), counts(a.lists()).ready, added(p)], [["ASA class", "Patient age band"], [], [said]], first);
+    assert.deepEqual([openRequiredAsks(p).sort(), counts(a.lists()).ready, named(p)], [["ASA class", "Patient age band"], [], [said]], first);
     if (first === "log") assert.deepEqual(a.lists().log, [entry]);
   }
 });
@@ -493,7 +494,7 @@ test("S-356 (D-13, D-07): what was taken off the log entry never comes back from
   for (const [at, a] of Object.entries(phones)) {
     assert.deepEqual(a.lists().log, [entry], at);
     allSame(a.lists(), at);
-    assert.deepEqual(added(a.lists().pages[0]), [said], at);
+    assert.deepEqual(named(a.lists().pages[0]), [said], at);
   }
   // A delete the older version was closed in the middle of, with the entry in the log and in Trash, can still finish.
   const half = await launch(await oldPhone({ ...l, trash: [{ case: entry, deletedAt: NOW.toISOString(), pageId: "p1", place: 0 }], filing: {} }));
@@ -626,7 +627,7 @@ test("S-356: a filed case restored with its open question takes the answer from 
 
 test("S-356: a plan added to a sent case never says it filled the details that stay as they were sent, and offers no Undo for them", async (t) => {
   const plan = "Cesarean section, spinal, arterial line";
-  const kept = "the plan's ACGME details to the case history only, because this case was sent to ACGME";
+  const kept = "This case's log details were not changed, because it may already be on ACGME.";
   for (const file of ["features/capture/CaptureSheet.tsx", "app/paste-plan.tsx"])
     for (const sent of [false, true]) {
       const id = label(1);
@@ -650,8 +651,14 @@ test("S-356: a plan added to a sent case never says it filled the details that s
       const c = data.workspaceStore.snapshot().data[0];
       assert.equal((c.draft as ProcedureCase).category, sent ? undefined : "Cesarean section", at);
       const history = screen("features/case/CaseHistory.tsx", data, { "features/case/undoDelete": { createUndoDelete: () => ({ onFailed: () => {} }) } });
-      const undo = history.draw("CaseHistory", { c, save: () => Promise.resolve() }).map((n) => n.props.title).filter((x) => /^Undo: /.test(x ?? ""));
-      assert.deepEqual([undo.includes("Undo: filled procedure, ACGME category, lines from the plan"), undo.includes("Undo: +1 plan item from the pasted plan")], [!sent, true], at);
+      const offered = () => {
+        const undo = history.draw("CaseHistory", { c, save: () => Promise.resolve() }).map((n) => n.props.title);
+        return [undo.includes("Undo: filled procedure, ACGME category, lines from the plan"), undo.includes("Undo: +1 plan item from the pasted plan")];
+      };
+      assert.deepEqual(offered(), [!sent, true], at);
+      // Filled first and sent later: the entry stays as it was sent, so there is nothing to take back.
+      await data.filingStore.update((all) => ({ ...all, [id]: submitted }));
+      assert.deepEqual(offered(), [false, true], at);
     }
 });
 

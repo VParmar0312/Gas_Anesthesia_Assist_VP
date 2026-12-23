@@ -169,6 +169,11 @@ export function withoutAnswers(c: AcgmeCase, open: readonly string[]): AcgmeCase
 /** The note a case added from a list carries until it is confirmed. */
 export const LIST_NOTE = /^Imported from your (ACGME|case) list/;
 
+/** S-535: said in that note once the resident answered on the case's page; the note stays, for the rest of the form. */
+const answered = (field: string) => `; ${inSentence([field])[0]} answered`;
+export const withListAnswers = (notes: readonly string[], fields: readonly string[]): string[] =>
+  notes.map((n) => (LIST_NOTE.test(n) ? fields.reduce((said, f) => (said.includes(answered(f)) ? said : said + answered(f)), n) : n));
+
 /**
  * S-376: the case with only the answers it was given, by its own notes: a "Finish: …" note names what it owes, and one
  * added from a list says when the list gave no ASA class or age band (an ACGME list never gives the class).
@@ -177,8 +182,9 @@ export function asGiven(c: AcgmeCase): AcgmeCase {
   const notes = c.reconcile ?? [];
   const list = notes.find((n) => LIST_NOTE.test(n)) ?? "";
   const open = notedFields(notes, FINISH);
-  if (/ASA|ACGME list/.test(list) && c.kind === "procedure" && c.asa === 2) open.push("ASA class");
-  if (list.includes("age band") && c.ageBand === "12 to <65 years") open.push("Patient age band");
+  const asks = (field: string) => !list.includes(answered(field));
+  if (/ASA|ACGME list/.test(list) && asks("ASA class") && c.kind === "procedure" && c.asa === 2) open.push("ASA class");
+  if (list.includes("age band") && asks("Patient age band") && c.ageBand === "12 to <65 years") open.push("Patient age band");
   return withoutAnswers(c, open);
 }
 

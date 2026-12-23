@@ -19,6 +19,7 @@ import {
   acgmeCaseStore,
   aiConsentStore,
   boardStore,
+  filingStore,
   attendingPrefsStore,
   myChecklistStore,
   templateStore,
@@ -53,10 +54,10 @@ import {
   startFromText,
   withTyped,
 } from "../../content/caseWorkspace";
-import { addedLines } from "../../content/oneSet";
 import { checklistFor } from "../../content/caseChecklists";
 import { firstDetailBuildText } from "../../content/firstDetail";
 import { buildInBackground } from "../../services/caseBuild";
+import { mayBeOnAcgme } from "../../services/mayBeOnAcgme";
 import { checklistsForLabel } from "../../content/boardChecklists";
 import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
 import { useServiceDay } from "../../services/useServiceDay";
@@ -484,7 +485,8 @@ function CapturePage() {
       throw Error("Add a procedure or another case detail.");
     await start(async () => {
       if (into) {
-        let lines: string[] = [];
+        let summary = "";
+        await filingStore.load();
         await workspaceStore.update((current) => {
           if (!current.some((c) => c.id === into))
             throw Error("The case is no longer in Plan.");
@@ -500,8 +502,12 @@ function CapturePage() {
               now,
               checklistFor,
               setupName,
+              mayBeOnAcgme,
             );
-            lines = result.added;
+            const said = result.added.length
+              ? `Added ${result.added.join(", ")}.`
+              : "No new details.";
+            summary = `${said} ${result.kept}`.trim();
             return result.case;
           });
         });
@@ -509,8 +515,7 @@ function CapturePage() {
         setNote(undefined);
         setText("");
         setSettled("");
-        lines = addedLines(lines, workspaceStore.snapshot().data.find((c) => c.id === into));
-        setAdded(lines.length ? `Added ${lines.join(", ")}.` : "No new details.");
+        setAdded(summary);
         setBusy(false);
         if (!demo && !r.several) buildInBackground(into, input, request, setupName);
         return;

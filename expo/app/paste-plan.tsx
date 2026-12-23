@@ -37,6 +37,7 @@ import {
   plannedForLog,
   plannedFromPlan,
 } from "../content/acgme/planToCase";
+import { mayBeOnAcgme } from "../services/mayBeOnAcgme";
 import DeidReview from "../features/DeidReview";
 import { canSend } from "../content/aiConsent";
 import {
@@ -44,6 +45,7 @@ import {
   aiConsentStore,
   attendingPrefsStore,
   boardStore,
+  filingStore,
   useStore,
   workspaceStore,
   homeSite,
@@ -55,9 +57,9 @@ import {
   caseStaff,
   confirmAsks,
   enrichFromPlan,
+  keepsLogDetails,
   startFromPlan,
 } from "../content/caseWorkspace";
-import { addedLines } from "../content/oneSet";
 import { caseName } from "../content/caseName";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
@@ -120,6 +122,8 @@ function DetailedPlan() {
   );
   const target =
     typeof into === "string" ? workspace.find((c) => c.id === into) : undefined;
+  useStore(filingStore);
+  const onAcgme = !!target && keepsLogDetails(target, mayBeOnAcgme);
   const [text, setText] = useState(typeof handed === "string" ? handed : "");
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
@@ -262,7 +266,7 @@ function DetailedPlan() {
             <>
               <Heading>Add to this case</Heading>
               <Txt size={15} muted>
-                {`Fills only what “${caseName(target, workspace, today)}” does not have yet; you can undo it on the case.`}
+                {`${onAcgme ? "Adds the plan's items to" : "Fills only what"} “${caseName(target, workspace, today)}”${onAcgme ? "" : " does not have yet"}; you can undo it on the case.`}
               </Txt>
               {added ? (
                 <Notice caution={added.startsWith(STILL_NEEDED)}>{added}</Notice>
@@ -271,6 +275,8 @@ function DetailedPlan() {
                   title="Add to this case"
                   action={async () => {
                     let lines: string[] = [];
+                    let kept = "";
+                    await filingStore.load();
                     await workspaceStore.update((v) =>
                       v.map((c) => {
                         if (c.id !== target.id) return c;
@@ -281,17 +287,17 @@ function DetailedPlan() {
                           new Date(),
                           checklistFor,
                           setupName,
+                          mayBeOnAcgme,
                         );
                         lines = r.added;
+                        kept = r.kept;
                         return r.case;
                       }),
                     );
-                    lines = addedLines(lines, workspaceStore.snapshot().data.find((c) => c.id === target.id));
-                    setAdded(
-                      lines.length
-                        ? `Added: ${lines.join("; ")}.`
-                        : "Nothing new in this plan for the case.",
-                    );
+                    const said = lines.length
+                      ? `Added: ${lines.join("; ")}.`
+                      : "Nothing new in this plan for the case.";
+                    setAdded(`${said} ${kept}`.trim());
                     // E-33e: suggestions follow in the background when allowed; the rules' additions stand either way.
                     buildInBackground(
                       target.id,

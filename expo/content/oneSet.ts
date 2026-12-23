@@ -3,10 +3,11 @@
  * Gas can still read it; every write keeps the two the same, whichever screen it came from (services/caseChange.ts), and
  * `joinAll` brings together those that differ from before. Pure functions.
  */
-import { asGiven, FINISH, withoutAnswers, type AcgmeCase } from "./acgme/caseModel";
+import { asGiven, FINISH, withListAnswers, withoutAnswers, type AcgmeCase } from "./acgme/caseModel";
 import { isSent } from "./acgme/filingStatus";
 import { asUnfinished } from "./acgme/quickLog";
 import {
+  ASKED,
   confirmAsks,
   deriveStatus,
   FIELD_WORDS,
@@ -56,16 +57,6 @@ function said(k: string, page: Values): string {
   const words = Array.isArray(v) ? v.join(" + ") : k === "date" ? dateTitle(String(v)) : String(v);
   const more = k === "asa" && page.emergency ? "E" : k === "yearInProgram" && page.yearByHand === v ? ", chosen by you" : "";
   return `${WORDS[k]} ${words}${more}`;
-}
-
-/**
- * What a plan added to a case, as the screen says it. `saved`: the case after that write. A sent one keeps its entry's
- * details, so nothing was filled: the plan's are in the history only.
- */
-export function addedLines(added: readonly string[], saved?: GasCase): string[] {
-  const filled = (x: string) => x.startsWith("Filled ");
-  if (!added.some(filled) || !saved?.history.at(-1)?.added.startsWith(MATCHED)) return [...added];
-  return [...added.filter((x) => !filled(x)), "the plan's ACGME details to the case history only, because this case was sent to ACGME"];
 }
 
 type Pair = { page?: GasCase; row?: AcgmeCase };
@@ -144,6 +135,11 @@ function matched(page: GasCase, row: AcgmeCase, was: Pair, { sent, at, had }: Ho
     else delete next.reconcile;
     if (!same(next, row)) nextRow = next;
   }
+  // S-535: a list's note says the class or band was not in the list, so it also says when the page has answered it.
+  const now = detailsOf(asGiven(nextRow));
+  const owing = sent ? [] : ASKS.filter((f) => set(f) && !asked(page, f) && f in its && blank(now[f]));
+  if (owing.length && nextRow.reconcile)
+    nextRow = { ...nextRow, reconcile: withListAnswers(nextRow.reconcile, owing.map((f) => ASKED[f])) };
   return { page: nextPage, row: nextRow };
 }
 

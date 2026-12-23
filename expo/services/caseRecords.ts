@@ -4,7 +4,8 @@
  * are at that moment. After the load no case record is read from storage again (§7).
  */
 import { isSent } from "../content/acgme/filingStatus";
-import { LIVE_AGAIN, sameOlder } from "../content/acgme/trash";
+import { LIVE_AGAIN, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
+import { removedFromLog } from "../content/logFlow";
 import {
   afterRemoval,
   changeRecords,
@@ -376,7 +377,8 @@ export class CaseRecords implements Cases {
   /**
    * S-487: while a case could not be read, a page with its label stays marked logged when its row is deleted (D-13). The
    * records, as they are once `gone` is restored or removed, whose page then has no row, was not sent, and has to read
-   * Removed from log.
+   * Removed from log. So does a page whose history says that a backup brought it without its row (S-536): the row may have
+   * come and been deleted since, or be lost with the damaged text, and with Trash emptied nothing here tells which.
    */
   private unlogged(after: Map<number, StoredCase>, gone: readonly Unread[], unread: readonly Unread[]): Map<number, StoredCase> {
     const { log, filing } = listsOf(after).lists;
@@ -385,7 +387,8 @@ export class CaseRecords implements Cases {
     const out = new Map<number, StoredCase>();
     for (const [n, r] of after) {
       const page = r.page?.value;
-      if (page?.loggedAt && !page.filedAt && freed.has(page.draft.caseId) && !isSent(filing[page.draft.caseId]))
+      const logged = page?.loggedAt || page?.history.some((h) => h.added === WITHOUT_ENTRY);
+      if (page && logged && !removedFromLog(page) && !page.filedAt && freed.has(page.draft.caseId) && !isSent(filing[page.draft.caseId]))
         out.set(n, { ...r, page: { ...r.page!, value: markLogged(page, undefined, this.now()) } });
     }
     return out;

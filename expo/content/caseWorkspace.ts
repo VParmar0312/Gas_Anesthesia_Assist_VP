@@ -13,6 +13,7 @@ import {
   caseProblems,
   FINISH,
   notedFields,
+  type ProcedureCase,
   procedureCategories,
   UNSURE,
   withoutAnswers,
@@ -214,6 +215,16 @@ function givenValues(c: AcgmeCase, was?: AcgmeCase): Record<string, unknown> {
   );
 }
 
+/**
+ * S-540: rowAsPage for a deleted row that comes back. The class, with its Emergency, and the age band it was given stay,
+ * for the entry counts (S-356, oneSet.ts); what it still owes comes from the page.
+ */
+export function rowComesBack(row: AcgmeCase, page: GasCase): AcgmeCase {
+  const { asa, emergency, ageBand } = copyable(row) as Partial<ProcedureCase>;
+  const own = { ...(asa ? { asa, emergency } : {}), ...(ageBand ? { ageBand } : {}) };
+  return rowAsPage(row, { ...page, draft: { ...page.draft, ...own } as AcgmeCase });
+}
+
 /** S-356: rowAsPage where the page counts, also in what was taken off it: the row keeps only its notes and its older link. */
 export function rowFromPage(row: AcgmeCase, page: GasCase): AcgmeCase {
   const { reconcile, legacyId } = row;
@@ -221,7 +232,8 @@ export function rowFromPage(row: AcgmeCase, page: GasCase): AcgmeCase {
   return rowAsPage({ ...page.draft, ...own } as AcgmeCase, page);
 }
 
-const ASKED = { asa: "ASA class", ageBand: "Patient age band" } as const;
+/** The two answers in words, as caseProblems names them. */
+export const ASKED = { asa: "ASA class", ageBand: "Patient age band" } as const;
 type Asked = keyof typeof ASKED;
 /** S-456: true when the field holds what an unanswered one holds (placeholders); any other value was given. */
 const isPlaceholder = (c: AcgmeCase, f: Asked) =>
@@ -260,7 +272,7 @@ export function pageAsRow(page: GasCase, row: AcgmeCase, was?: AcgmeCase): GasCa
   const asks = (page.asks ?? []).filter((a) => !((a.field === "asa" || a.field === "ageBand") && a.field in had));
   asks.push(...confirmAsks(owedAsks(row).filter((f) => !asks.some((a) => a.field === f))));
   if (asks.length) next.asks = asks;
-  else delete next.asks;
+  else if (page.asks) delete next.asks;
   return { ...next, status: deriveStatus(next) };
 }
 
@@ -1063,7 +1075,8 @@ const blank = (v: unknown) =>
  * from words in the plan (the evidence the paste screen shows); nothing the resident set is overwritten and no ACGME
  * field is guessed (E-27). Age band and ASA are never changed here: a board line may have filled them (GAS2-28) and
  * the plan's value goes to the resident instead. Then the plan's own items and every setup it names are added. Each
- * part is one entry in the history with its own undo. Returns the lines for "what this added".
+ * part is one entry in the history with its own undo. Returns the lines for "what this added", and in `kept` why a case
+ * that may be on ACGME (`onAcgme`) took no log detail (S-534, D-13).
  */
 export function enrichFromPlan(
   c: GasCase,
@@ -1072,7 +1085,9 @@ export function enrichFromPlan(
   now: Date,
   checklistFor: (setupId: string) => CaseChecklist | undefined,
   setupTitle: (setupId: string) => string,
-): { case: GasCase; added: string[] } {
+  onAcgme: (caseId: string) => boolean = () => false,
+): { case: GasCase; added: string[]; kept: string } {
+  const stays = keepsLogDetails(c, onAcgme);
   const d: Record<string, unknown> = { ...c.draft };
   const want: Partial<Record<EnrichField, unknown>> = {
     procedure: parsed.plan.procedure?.text,
@@ -1088,7 +1103,7 @@ export function enrichFromPlan(
   const fields: FieldChange[] = [];
   const draft = { ...d };
   for (const [k, v] of Object.entries(want) as [EnrichField, unknown][]) {
-    if (blank(v) || !blank(d[k])) continue;
+    if (stays || blank(v) || !blank(d[k])) continue;
     fields.push({ field: k, before: d[k], after: v });
     draft[k] = Array.isArray(v) ? [...v] : v;
   }
@@ -1119,8 +1134,13 @@ export function enrichFromPlan(
     next = r.case;
     if (r.added) added.push(`+${r.added} items from ${setupTitle(id)}`);
   }
-  return { case: { ...next, status: deriveStatus(next) }, added };
+  return { case: { ...next, status: deriveStatus(next) }, added, kept: stays ? DETAILS_KEPT : "" };
 }
+
+/** S-534: a logged case that is, or may be, on ACGME: a plan leaves its log details as they are. */
+export const keepsLogDetails = (c: GasCase, onAcgme: (caseId: string) => boolean) =>
+  !!c.filedAt || (!!c.loggedAt && onAcgme(c.draft.caseId));
+const DETAILS_KEPT = "This case's log details were not changed, because it may already be on ACGME.";
 
 export const FIELD_WORDS: Record<EnrichField, string> = {
   procedure: "procedure",

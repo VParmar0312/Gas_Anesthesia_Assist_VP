@@ -496,7 +496,10 @@ is empty, because the resident may have taken that value off. The launch step (`
 and nothing taken off comes back. While the filing record cannot be read nothing is joined. A log file and a plans file restored in
 either order meet by the same rule (`meet`); the page's ASA class, age band and year still count when the page was there first
 (S-239, S-456), and the history names the value that lost. The year goes with its date: where the two dates differ, the log
-entry's date and year both count. Killed on the simulator with 81, 95 and 116 of 120 differing cases written (23 Dec 2026):
+entry's date and year both count. A row that comes back from Trash keeps the class and age band it was given (S-540). A log
+backup marks the page of a sent entry logged in the same change (S-541), and a page from a plans backup whose entry is nowhere
+here comes in as not logged, unless it was sent (S-536). A pasted plan fills no log detail of a case that is or may be on ACGME
+(S-534). Killed on the simulator with 81, 95 and 116 of 120 differing cases written (23 Dec 2026):
 no record half changed, no log entry or receipt changed, and the next launch did the rest. The storage shape is unchanged: an older build can read it.
 
 ## 10. Queues and locking
