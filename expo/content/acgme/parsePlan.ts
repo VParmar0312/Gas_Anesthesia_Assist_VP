@@ -12,6 +12,7 @@
  */
 import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { parseCaseText, ParsedCase } from "./parseCaseText";
+import { oneApostrophe } from "../../utils/deidentify";
 
 export type PlanFields = {
   weightKg?: number;
@@ -233,16 +234,18 @@ export function findProcedure(
 const isOpenTitle = (id: string) =>
   /^open\b/i.test(caseSetups.find((x) => x.id === id)?.title ?? "");
 
-/** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. */
+/** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. S-460:
+ * whichever apostrophe either was typed with, as the de-identifier keeps it; the name comes back as saved. */
 export function findAttending(
   clean: string,
   keepNames: string[],
 ): [string, string] | undefined {
+  const text = oneApostrophe(clean);
   const found = keepNames
     .map((n) => n.trim())
     .filter(Boolean)
     .map((name) => {
-      const m = new RegExp(`\\b${escape(name)}\\b`, "i").exec(clean);
+      const m = new RegExp(`\\b${escape(oneApostrophe(name))}\\b`, "i").exec(text);
       if (!m) return undefined;
       const before = clean.slice(Math.max(0, m.index - 24), m.index);
       const cued =
@@ -252,7 +255,7 @@ export function findAttending(
       return {
         name,
         cued,
-        words: `${before.match(/\S+\s*$/)?.[0] ?? ""}${m[0]}`.trim(),
+        words: `${before.match(/\S+\s*$/)?.[0] ?? ""}${clean.slice(m.index, m.index + m[0].length)}`.trim(),
       };
     })
     .filter((x): x is { name: string; cued: boolean; words: string } => !!x);

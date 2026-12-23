@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Card, Txt } from "../../components/ui";
 import { SymbolGlyph } from "../../components/ui/clinical";
-import type { IdentifierType } from "../../utils/deidentify";
+import { describeFindings, type IdentifierType } from "../../utils/deidentify";
 
 /** S-034: one selected board row with the titled staff names that may be kept for it alone. */
 export type RowStaffOffer = {
@@ -30,7 +30,7 @@ export function IdentifierStrip({
 }) {
   return (
     <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
-      <Txt bold>{`Removed before saving · ${removed.join(" · ")}`}</Txt>
+      <Txt bold>{`Removed before saving · ${describeFindings(removed.map((type) => ({ type })))}`}</Txt>
       <Txt>{clean}</Txt>
       {candidates.map((name) => (
         <Button

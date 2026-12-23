@@ -180,6 +180,13 @@ export function readCapture(
   };
 }
 
+/** S-460: what the review strip counts. A note counts the tags it shows: `removed` also holds what the board reader found
+ * on the same lines, which the note may still have. */
+export function removedShown(r: ReturnType<typeof readCapture>, board: boolean): IdentifierType[] {
+  const tags = Array.from(r.parsed.clean.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g), (m) => m[1] as IdentifierType);
+  return board || !tags.length ? r.removed : tags;
+}
+
 /** Called only by the local review strip. No restoration of ID, date or other spans.
  * Never put the candidate in the parsed text, a URL, history or the builder request.
  * S-034a: a titled name is offered only where the board reader also reads it as staff: never after a patient cue

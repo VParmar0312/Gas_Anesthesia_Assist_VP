@@ -5,7 +5,7 @@
 import { boardAge, boardPatientNames, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
-import { deidentify, findIdentifiers, type Finding, oneSpelling, plainLetters } from "../../utils/deidentify";
+import { deidentify, findIdentifiers, type Finding, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
 
 const temperature =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
@@ -172,6 +172,15 @@ const DATES = [
 ].map((re) => new RegExp(re, "gi"));
 export const maskDates = (typed: string) => DATES.reduce((t, re) => t.replace(re, "[DATE]"), typed);
 
+/** Where the staff names stand in `clean`, whichever apostrophe either was typed with. */
+function staffIn(clean: string, staff: string[]) {
+  const text = oneApostrophe(plainLetters(clean).toLowerCase());
+  return staff.flatMap((name) => {
+    const n = oneApostrophe(plainLetters(oneSpelling(name.trim())).toLowerCase()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return n ? [...text.matchAll(new RegExp(`(?<!\\p{L})${n}(?!\\p{L})`, "gu"))] : [];
+  });
+}
+
 /** Units and short forms that stand against a digit and are in none of Gas's lists ("30yom", "HCO3", "ket50"). */
 const BESIDE_DIGIT = new Set(
   "yof yom yf ym y/o hrs min mins gm lbs ft cc hz ket paco hco a&ox wko wga ega dm na plt cr".split(" "),
@@ -186,11 +195,7 @@ const BESIDE_DIGIT = new Set(
  */
 export function maskUnknownWords(raw: string, staff: string[]): string {
   const clean = spokenOut(raw);
-  const text = plainLetters(clean).toLowerCase();
-  const held = staff.flatMap((name) => {
-    const n = plainLetters(oneSpelling(name.trim())).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return n ? [...text.matchAll(new RegExp(`(?<!\\p{L})${n}(?!\\p{L})`, "gu"))] : [];
-  });
+  const held = staffIn(clean, staff);
   const words = [
     ...clean.matchAll(
       /\[(?:NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]|(?<=\d)[MF](?=-\p{Lu})|\p{L}(?:[\p{L}\p{M}'’&-]*[\p{L}\p{M}&])?/gu,

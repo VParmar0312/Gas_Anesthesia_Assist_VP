@@ -82,6 +82,7 @@ import * as Clipboard from "expo-clipboard";
 import AiAsk from "../AiAsk";
 import {
   readCapture,
+  removedShown,
   attendingCandidates,
   type CaptureKind,
 } from "./readCapture";
@@ -866,7 +867,7 @@ function CapturePage() {
       ) : null}
       {pending && shown && shown.removed.length ? (
         <IdentifierStrip
-          removed={shown.removed}
+          removed={removedShown(shown, isBoard)}
           clean={
             isBoard
               ? shown.rows.map((x) => x.label).join("\n")

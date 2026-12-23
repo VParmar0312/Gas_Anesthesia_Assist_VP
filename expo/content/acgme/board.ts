@@ -14,6 +14,7 @@ import {
   findIdentifiers,
   Finding,
   NAME_WORD,
+  oneApostrophe,
   oneSpelling,
   plainLetters,
 } from "../../utils/deidentify";
@@ -610,7 +611,7 @@ export function nameBeforeAge(
   const text = before.slice(start, end);
   if (
     attendings.some(
-      (a) => a.trim() && text.toLowerCase().includes(a.toLowerCase()),
+      (a) => a.trim() && oneApostrophe(text.toLowerCase()).includes(oneApostrophe(a.toLowerCase())),
     )
   )
     return null;
@@ -816,7 +817,7 @@ export function parseBoardLine(
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
   let attending: string | undefined;
   for (const a of attendings) {
-    const at = rest.toLowerCase().indexOf(a.toLowerCase());
+    const at = oneApostrophe(rest.toLowerCase()).indexOf(oneApostrophe(a.toLowerCase()));
     if (a.trim() && at >= 0) {
       attending = staff[attendings.indexOf(a)];
       rest = rest.slice(0, at) + " " + rest.slice(at + a.length);

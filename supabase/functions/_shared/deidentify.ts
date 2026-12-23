@@ -56,9 +56,14 @@ export function plainLetters(text: string): string {
     .replace(/[\u2010\u2011]/g, "-");
 }
 const OTHER_APOSTROPHE = /[\u02bb\u02bc\u2018\u2032`´](?<=\p{L}\p{M}*.)(?=\p{L})/gu;
+/** S-460: every kind of apostrophe as one, letter for letter, to compare a typed name with a saved staff name. */
+export const oneApostrophe = (text: string): string => text.replace(OTHER_APOSTROPHE, "’").replace(/'/g, "’");
 /** S-455: typed text with each accent on its letter, whichever keyboard wrote it, and one kind of apostrophe and hyphen
- * inside a word. The readers call it first, so a name has one spelling in all of them. */
-export const oneSpelling = (text: string): string =>
+ * inside a word. The readers call it first, so a name has one spelling in all of them. S-460: a long run of blanks,
+ * which is slow to read, becomes two spaces (the board reads those as a column gap) or one tab. */
+export const oneSpelling = (typed: string): string =>
+  spelled(typed.replace(/[^\S\r\n]{3,}/g, (run) => (run.includes("\t") ? "\t" : "  ")));
+const spelled = (text: string): string =>
   /[^\x00-\x7f]|`/.test(text)
     ? text
         .normalize("NFC")
@@ -660,8 +665,28 @@ export function findIdentifiers(
   typed: string,
   keepNames: string[] = [],
 ): Finding[] {
+  // S-460: long runs of white space are slow to read, so they are read short and each finding gets its own place back.
+  const cuts: { at: number; by: number }[] = [];
+  let by = 0;
+  const short = typed.replace(/\s{4,}/g, (run, at: number) => {
+    by += run.length - 2;
+    cuts.push({ at: at + run.length - by, by });
+    return run.includes("\n") ? "\n\n" : "  ";
+  });
+  if (cuts.length) {
+    const before = (test: (at: number) => boolean) => cuts.findLast((c) => test(c.at))?.by ?? 0;
+    return findIdentifiers(short, keepNames).map((f) => {
+      const start = f.start + before((at) => at <= f.start);
+      const end = f.end + before((at) => at < f.end);
+      return { ...f, start, end, text: typed.slice(start, end) };
+    });
+  }
   const text = plainLetters(typed);
-  const keep = keepNames.map((n) => plainLetters(n.trim()).toLowerCase()).filter(Boolean);
+  // Both apostrophes, so the saved "O'Brien" keeps a typed "O’Brien".
+  const keep = keepNames
+    .map((n) => oneApostrophe(plainLetters(n.trim()).toLowerCase()))
+    .filter(Boolean)
+    .flatMap((n) => [n, n.replace(/’/g, "'")]);
   const found: Finding[] = [];
   for (const [type, re] of patterns) {
     re.lastIndex = 0;
@@ -790,7 +815,7 @@ export function deidentify(
 }
 
 /** "2 names, 1 date" style count for the review screen and notices. */
-export function describeFindings(findings: Finding[]): string {
+export function describeFindings(findings: Pick<Finding, "type">[]): string {
   const labels: Record<IdentifierType, [string, string]> = {
     NAME: ["name", "names"],
     ID: ["record or ID number", "record or ID numbers"],

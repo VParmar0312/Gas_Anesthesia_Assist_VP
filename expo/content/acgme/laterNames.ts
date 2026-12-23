@@ -60,7 +60,7 @@
  */
 import { caseSetupIndex } from "../caseSetupIndex";
 import { isClinical } from "../../utils/clinicalWords";
-import { type Finding, oneSpelling, plainLetters } from "../../utils/deidentify";
+import { type Finding, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
 import { caseForms, gasWords } from "../../utils/gasWords";
 import { givenNames, givenWords, surnameWords } from "../../utils/givenNames";
 import { isProcedureWord } from "../../utils/procedureWords";
@@ -397,8 +397,8 @@ const OWN_NOUN = new RegExp(
 function wordsOf(text: string, line: string, staff: string[]): Word[] {
   const kept = staff.flatMap((name) => {
     // S-455: `text` is in plain letters, so the staff name has to be too.
-    const n = plainLetters(oneSpelling(name.trim())).toLowerCase();
-    return n ? [...text.toLowerCase().matchAll(new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu"))] : [];
+    const n = oneApostrophe(plainLetters(oneSpelling(name.trim())).toLowerCase());
+    return n ? [...oneApostrophe(text.toLowerCase()).matchAll(new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu"))] : [];
   });
   // S-455: "Jane St. John's hernia" is no place, and "Jane Prim C/S" no primary section.
   kept.push(...[...line.matchAll(SAINT), ...line.matchAll(OWN_NOUN)].filter((m) => {
