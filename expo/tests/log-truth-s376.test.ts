@@ -236,11 +236,16 @@ test("S-376, S-377: every screen that shows, copies or exports the log reads the
   for (const f of ["features/ExportCases.tsx", "features/LogNotices.tsx"]) {
     assert.match(flat(f), /const \{ exported, pagesLoaded \} = useGivenLog\(\); const loaded = logLoaded && pagesLoaded;/, f);
     assert.match(flat(f), /credentialingHtml\( exported,/, f);
-    assert.match(flat(f), /acgmeCasesJson\(cases, new Date\(\), exported\)/, f);
+    // S-097 (table procedure, program §4.4): both files hand over the one full backup, which gives the case log so.
+    assert.match(flat(f), /await fullBackup\(at\)/, f);
     // Every export waits for both stores.
     assert.equal(flat(f).match(/await exportText\(/g)!.length, f.includes("LogNotices") ? 2 : 3, f);
     assert.equal(flat(f).match(/if \(!loaded\) throw Error\("Cases are still loading\."\);/g)?.length, f.includes("LogNotices") ? 2 : 3, f);
   }
+  assert.match(
+    flat("services/backup.ts"),
+    /acgmeCasesJson\(log, now, workspaceStore\.snapshot\(\)\.error \? unsureCases\(log\) : givenCases\(log, pages\)\)/,
+  );
   assert.match(flat("features/log/useGivenLog.ts"), /exported = useMemo\(\(\) => \(known \? given : unsureCases\(log\)\)/);
   assert.match(flat("features/Discovery.tsx"), /givenCases\(/);
 });

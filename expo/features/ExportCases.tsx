@@ -1,5 +1,5 @@
 /**
- * D-35: export the ACGME-shaped cases as CSV, a JSON backup, or the credentialing summary. On the phone the summary
+ * D-35: export the ACGME-shaped cases as CSV, the full backup (S-097), or the credentialing summary. On the phone the summary
  * opens the iOS print sheet, where Share or Save to Files gives a PDF (expo-print, D-35a); on the web it downloads as
  * printable HTML (Print > Save as PDF).
  */
@@ -7,20 +7,20 @@ import React, { useState } from "react";
 import { Platform } from "react-native";
 import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
-import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
-import { backupWithFilings } from "../services/filingRestore";
-import { mustReadLog, useGivenLog } from "./log/useGivenLog";
+import { BACKUP_NOTE, backedUp, fullBackup, mustReadLog } from "../services/backup";
+import { acgmeCaseStore, caseRecords, preferencesStore, useStore } from "../services/data";
+import { useGivenLog } from "./log/useGivenLog";
 import { useProgressLog } from "./log/useProgressLog";
 import { exportText } from "../services/export";
 import { Revealed } from "./Refused";
 import {
   acgmeCasesCsv,
-  acgmeCasesJson,
   credentialingHtml,
 } from "../content/acgme/exportCases";
 import { deriveRequirements } from "../content/cases";
 import { localDate } from "./QuickLog";
 import { withoutSamples } from "../content/sample";
+import { notInFile } from "../content/storeHealth";
 
 export default function ExportCases() {
   const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
@@ -28,8 +28,12 @@ export default function ExportCases() {
   const loaded = logLoaded && pagesLoaded;
   const counting = useProgressLog();
   const [includePrivate, setIncludePrivate] = useState(false);
-  const [message, setMessage] = useState("");
+  const [said, setSaid] = useState({ n: 0, text: "", left: false });
+  /** Amber when the file leaves something out (S-467). A new key for each export, so the same result shows again. */
+  const say = (text: string, left: string) =>
+    setSaid((v) => ({ n: v.n + 1, text: [text, left].filter(Boolean).join(" "), left: !!left }));
   const stamp = localDate();
+  const unread = () => caseRecords.problems().unread.length;
   // D-36: remember the last export so the graduation reminder knows a copy exists.
   const remember = () =>
     preferencesStore.update((p) => ({
@@ -52,30 +56,25 @@ export default function ExportCases() {
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
           mustReadLog();
-          await exportText(
+          const shared = await exportText(
             `gas-cases-${stamp}.csv`,
             acgmeCasesCsv(exported, includePrivate),
             "text/csv",
           );
+          if (shared === false) return;
           await remember();
-          setMessage("CSV exported.");
+          say("CSV exported.", notInFile(unread()));
         }}
       />
       <AsyncButton
         title="Export full backup (JSON)"
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
-          mustReadLog();
-          const { json, left } = await backupWithFilings(
-            filingStore,
-            acgmeCasesJson(cases, new Date(), exported),
-            caseRecords.problems().unread.length,
-          );
-          await exportText(`gas-cases-${stamp}.json`, json);
-          await remember();
-          setMessage(
-            `Backup exported. It contains your private notes and ACGME case numbers: keep it somewhere safe.${left ? ` ${left}` : ""}`,
-          );
+          const at = new Date();
+          const { json, left } = await fullBackup(at);
+          if ((await exportText(`gas-backup-${stamp}.json`, json)) === false) return;
+          await backedUp(at);
+          say(`Backup exported. ${BACKUP_NOTE}`, left);
         }}
       />
       <AsyncButton
@@ -91,6 +90,7 @@ export default function ExportCases() {
             exported,
             deriveRequirements([], counting),
             new Date(),
+            unread(),
           );
           if (Platform.OS === "web")
             await exportText(
@@ -101,12 +101,12 @@ export default function ExportCases() {
           // The print sheet renders the HTML on the device; its Share button saves or sends it as a PDF.
           else await Print.printAsync({ html });
           await remember();
-          setMessage("Summary exported. It has no private fields.");
+          say("Summary exported. It has no private fields.", notInFile(unread()));
         }}
       />
-      {message ? (
-        <Revealed key={message} say={message}>
-          <Notice>{message}</Notice>
+      {said.text ? (
+        <Revealed key={said.n} say={said.text}>
+          <Notice caution={said.left}>{said.text}</Notice>
         </Revealed>
       ) : null}
     </Accordion>

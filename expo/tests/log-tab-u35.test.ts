@@ -28,16 +28,16 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
     assert.ok(i >= 0, s);
     return i;
   };
-  const order = ["<Segmented", 'title="⋯"', 'title="Log a case"', "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<QuickLogShortcuts />", "<OlderHistory />"];
+  const order = ["<Segmented", 'title="⋯"', 'title="Log a case"', "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<BackupNudge />", "<QuickLogShortcuts />", "<OlderHistory />"];
   for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
   // Every other button the Cases view draws is secondary: no Button or AsyncButton without subtle or danger, in every
   // component the Cases view places (the notices, the Siri queue's cards, the day wrap-up, the lists, the receipt, the
   // shortcuts, the older log). SiriInbox.tsx is read from its queue card on: its banner is Today's, not the Log tab's.
-  const placed = ["<LogNotices />", "<SiriInbox />", "<WrapUp />", "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<QuickLogShortcuts />", "<OlderHistory />"];
+  const placed = ["<LogNotices />", "<SiriInbox />", "<WrapUp />", "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<BackupNudge />", "<QuickLogShortcuts />", "<OlderHistory />"];
   for (const p of placed) assert.ok(log.includes(p), `the Cases view places ${p}`);
   const siri = flat("features/SiriInbox.tsx");
   const views: [string, string][] = [
-    ...["features/LogNotices.tsx", "features/log/WrapUp.tsx", "features/log/QuickLog.tsx", "features/log/LogLists.tsx", "features/log/Receipt.tsx", "features/log/Shortcuts.tsx", "features/CaseList.tsx", "features/log/OlderHistory.tsx", "features/log/OlderLog.tsx"].map((f): [string, string] => [f, flat(f)]),
+    ...["features/LogNotices.tsx", "features/log/WrapUp.tsx", "features/log/QuickLog.tsx", "features/log/LogLists.tsx", "features/log/Receipt.tsx", "features/log/Shortcuts.tsx", "features/CaseList.tsx", "features/log/OlderHistory.tsx", "features/log/OlderLog.tsx", "features/log/BackupNudge.tsx"].map((f): [string, string] => [f, flat(f)]),
     ["features/SiriInbox.tsx (queue)", siri.slice(siri.indexOf("function InboxCard("))],
   ];
   for (const [f, src] of views) {

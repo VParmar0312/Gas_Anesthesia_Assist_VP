@@ -645,6 +645,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/or/crisis/index.tsx: <Notice caution> These summaries are checked against their sources. They ",
       "app/(tabs)/or/index.tsx: <Notice caution> These summaries are checked against their sources. They ",
       "app/(tabs)/today/about.tsx: <Notice caution> Exports may contain sensitive information entered by the",
+      // S-097: a file was made and a case is not in it.
+      "app/(tabs)/today/about.tsx: <Notice caution> {leftOut.text}",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> Incomplete assessment — no score displayed.",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> No combined difficult-airway score is calculated. An ind",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> <Txt> {fromCase ? \"Start a new session with the age and ",
@@ -681,6 +683,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/case/CaseSuggestions.tsx: <Notice caution> {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(\",",
       "features/filing/CopyFields.tsx: <Notice caution> {intro ?? `ACGME's form has changed since Gas's field ma",
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",
+      "features/log/BackupNudge.tsx: <Notice caution> {left}",
       "features/log/OlderHistory.tsx: <Notice caution> Legacy record needs reconciliation before credits are as",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`From your older log. Please check: ${(draft.reconcile ",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
@@ -696,6 +699,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/paste-plan.tsx: <Notice caution={added.startsWith(STILL_NEEDED)}> {added}",
       "app/paste-plan.tsx: <Notice caution={added.startsWith(STILL_NEEDED)}> {added}",
       "features/ChecklistVersions.tsx: <Notice caution={note.includes(REMOVED_BEFORE_SAVING)}> {note}",
+      // S-097: amber when the file made leaves something out.
+      "features/ExportCases.tsx: <Notice caution={said.left}> {said.text}",
+      "features/LogNotices.tsx: <Notice caution={said.left}> {said.text}",
       "features/case/CaseNotes.tsx: <Notice caution={said.includes(REMOVED_ON_PHONE)}> {said}",
       "features/case/SaveAsMine.tsx: <Notice appear caution={saved.removed}> {saved.note}",
     ],
@@ -704,7 +710,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // some of these messages can carry (account, add to case) is still slate; only the error alert is rose.
     slate: [
       "app/(tabs)/log/rotations.tsx: <Notice> {message}",
-      "app/(tabs)/today/about.tsx: <Notice> {leftOut}",
       "app/(tabs)/today/about.tsx: <Notice> {message}",
       "app/(tabs)/today/index.tsx: <Notice appear> {held.text}",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice> This workspace records the measurements for one case and",
@@ -718,7 +723,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
       "features/CaseImport.tsx: <Notice> {note}",
       "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",
-      "features/ExportCases.tsx: <Notice> {message}",
       "features/FilingReminder.tsx: <Notice> {note}",
       "features/Recovery.tsx: <Notice> {message}",
       "features/SiriInbox.tsx: <Notice appear> {said}",

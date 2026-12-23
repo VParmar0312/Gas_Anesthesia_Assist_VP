@@ -286,18 +286,22 @@ test("S-347: each backup says when a case could not be read and is left out", as
   await press(log.draw(), "Export full backup (JSON)");
   assert.match(said(log.draw()).at(-1)!, new RegExp(`^Backup exported\\. .* ${MISSING}$`));
   assert.match(log.draw().find((n) => n.type === "Revealed")!.props.say, new RegExp(`${MISSING}$`), "scrolled into view");
-  assert.ok(!files["gas-cases.json"].includes(G(2)) && files["gas-cases.json"].includes(G(3)));
+  assert.ok(!files["gas-backup.json"].includes(G(2)) && files["gas-backup.json"].includes(G(3)));
   const about = screen("app/(tabs)/today/about.tsx", data, { ...modules, ...settings });
   await press(about.draw(), "Export plans and checklists (JSON)");
   // Under its button and scrolled into view, not at the end of the page.
   const at = about.draw();
-  const line = at.findIndex((n) => n.type === "Revealed" && n.props.say === MISSING);
+  // S-097 (table procedure, program §4.4): it names the file, for four exports stand here.
+  const named = `Plans and checklists (JSON) exported. ${MISSING}`;
+  const line = at.findIndex((n) => n.type === "Revealed" && n.props.say === named);
   assert.equal(at[line - 1].props.title, "Export plans and checklists (JSON)");
-  assert.deepEqual(said(at.slice(line, line + 2)), [MISSING]);
-  // The reminder before graduation shows it on its button.
+  assert.deepEqual(said(at.slice(line, line + 2)), [named]);
+  // S-097 (table procedure): the reminder before graduation goes once a copy is made, so it is said in its place.
   await data.preferencesStore.update((p) => ({ ...p, residencyStart: "2023-07-01", residencyYears: "3", lastExportAt: undefined }));
   const notices = screen("features/LogNotices.tsx", data, { ...modules, "services/useServiceDay": { useLocalDay: () => "2026-06-20" } });
-  await assert.rejects(async () => press(notices.draw(), "Export full backup (JSON)"), { message: `Backup exported. ${MISSING}` });
+  await press(notices.draw(), "Export full backup (JSON)");
+  assert.equal(notices.draw().some((n) => n.type === "AsyncButton"), false, "the card is gone");
+  assert.match(said(notices.draw())[0], new RegExp(`^Backup exported\\. .* ${MISSING}$`));
 });
 test("S-347 (§7): no file of the cases is made while the case log cannot be read: the reason is given and no copy is counted", async (t) => {
   const start = async (d: Disk) => {

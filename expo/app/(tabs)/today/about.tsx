@@ -44,15 +44,19 @@ import {
 import {
   mergeById,
   mergePrefs,
-  readBackup,
+  readBackupFile,
   workspaceJson,
 } from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { rawExport } from "../../../services/caseRecords";
+import type { StoreView } from "../../../services/store";
 import { exportText } from "../../../services/export";
 import { addPages, addRows } from "../../../services/workspaceLog";
 import { backupWithFilings, receiveFilings } from "../../../services/filingRestore";
-import { caseText } from "../../../content/storeHealth";
+import { caseText, notInFile } from "../../../content/storeHealth";
+import { lastBackupLine } from "../../../content/backupNudge";
+import { BACKUP_NOTE, backUpGas, beforeFullRestore, mustReadCases, restoreRest } from "../../../services/backup";
+import { pickTextFile } from "../../../services/pickText";
 import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
@@ -110,7 +114,7 @@ function SettingsForm() {
     [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
-    [leftOut, setLeftOut] = useState(""),
+    [leftOut, setLeftOut] = useState({ n: 0, from: "", text: "" }),
     [failure, setFailure] = useState(""),
     [homeSite, setSiteDraft] = useState(p.homeSite ?? ""),
     [homeAttending, setAttendingDraft] = useState(p.homeAttending ?? ""),
@@ -176,6 +180,83 @@ function SettingsForm() {
     void preferencesStore
       .update((v) => ({ ...v, [key]: value }))
       .catch((e) => setFailure(e.message));
+  };
+  /** S-467: what an export left out, drawn under its own button and naming the file; a new key shows it again each time. */
+  const say = (from: string, left: string) =>
+    setLeftOut((v) => ({ n: v.n + 1, from, text: left && `${from} exported. ${left}` }));
+  const leftOutOf = (from: string) =>
+    leftOut.from === from && leftOut.text ? (
+      <Revealed key={leftOut.n} say={leftOut.text}>
+        <Notice caution>{leftOut.text}</Notice>
+      </Revealed>
+    ) : null;
+  /** Adds what this phone does not have from a backup file: every part of it is checked before the first is written. */
+  const restoreBackup = async (text: string) => {
+    const file = readBackupFile(text);
+    const problems = caseRecords.problems();
+    if (problems.closed || problems.tooMany) throw Error(caseText(problems)!);
+    const newPhone = !!file.rest && (await beforeFullRestore(file));
+    await filingStore.load();
+    const said: string[] = [];
+    let toCheck = 0;
+    const toCheckLine = () => (toCheck ? [`${toCheck} to check on your ACGME list before filing.`] : []);
+    try {
+      for (const b of file.parts) {
+        // S-238: the receipts first, so no case is here before what is known of its filing.
+        const held = await receiveFilings(
+          { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore },
+          b,
+          new Date(),
+        );
+        if (b.kind === "acgme") {
+          const r = await addRows(caseRecords, b.cases, maybeSent);
+          toCheck += held;
+          said.push(
+            `Case log: added ${r.added}, already here ${r.kept}${r.inTrash ? `, in your Trash ${r.inTrash}` : ""}.`,
+          );
+          continue;
+        }
+        const c = await addPages(caseRecords, b.cases, maybeSent);
+        if (file.rest) toCheck += held;
+        said.push(`Cases: added ${c.added}, already here ${c.kept}.`);
+        const add = async <T,>(name: string, store: StoreView<T>, merge: (v: T) => { merged: T; added: number; kept: number }) => {
+          let r = { added: 0, kept: 0 };
+          await store.update((v) => {
+            const m = merge(v);
+            r = m;
+            return m.merged;
+          });
+          if (r.added || r.kept) said.push(`${name}: added ${r.added}, already here ${r.kept}.`);
+        };
+        await add("Checklists", myChecklistStore, (v) => mergeById(v, b.checklists, (x) => x.id));
+        let prefs = 0;
+        await attendingPrefsStore.update((v) => {
+          const m = mergePrefs(v, b.prefs);
+          prefs = m.added;
+          return m.merged;
+        });
+        if (prefs) said.push(`Attending preferences: added ${prefs}.`);
+        await add("Drug sets", drugSetStore, (v) => mergeById(v, b.drugSets, (x) => x.id));
+        await add("Plan templates", planTemplateStore, (v) => mergeById(v, b.planTemplates, (x) => x.id));
+        await add("Phrases", phraseStore, (v) => mergeById(v, b.phrases, (x) => x.id));
+        await add("Notes", entryNoteStore, (v) => mergeById(v, b.entryNotes, (x) => x.entryId));
+        // A plans backup brings the pages of logged cases, not their log entries: nothing to check until those are here.
+        if (held && !file.rest) said.push(`${held} logged before: restore your case log backup too.`);
+      }
+      await restoreRest(file, newPhone, said);
+    } catch (e) {
+      // The phone can refuse a write part way: what went in before it is said too.
+      throw Error([...said, ...toCheckLine(), (e as Error).message].join(" "));
+    }
+    said.push(...toCheckLine());
+    // The fields here are drafts: an empty one takes what was restored, or leaving it would save it empty again.
+    const now = preferencesStore.snapshot().data;
+    if (!homeSite && now.homeSite) setHomeSite(now.homeSite);
+    if (!homeAttending && now.homeAttending) setHomeAttending(now.homeAttending);
+    setInstitution((v) => v || now.institution);
+    setContact((v) => v || now.emergencyContact);
+    setConcentrations((v) => v || now.concentrations);
+    setMessage(said.join(" "));
   };
   return (
     <Screen title="Preferences & data" back onBack={backTo(from, router)}>
@@ -434,6 +515,20 @@ function SettingsForm() {
         </Txt>
       </Accordion>
       <Accordion title="Data: export, backup, import, recovery" tone="slate">
+        {/* S-097: one file with everything; each file below holds a part. */}
+        <View style={{ gap: 8 }}>
+          <AsyncButton
+            title="Back up Gas"
+            busyTitle="Making the file…"
+            action={async () => {
+              const left = await backUpGas();
+              if (left !== null) say("Backup", left);
+            }}
+          />
+          {leftOutOf("Backup")}
+          <Txt>{lastBackupLine(p.lastBackupAt, today)}</Txt>
+          <Txt muted size={13}>{BACKUP_NOTE}</Txt>
+        </View>
         <Heading>Export & recovery</Heading>
         <Notice caution>
           Exports may contain sensitive information entered by the user. Review
@@ -441,14 +536,16 @@ function SettingsForm() {
           trusted destination.
         </Notice>
         <AsyncButton
+          subtle
           title="Export case backup (JSON)"
           action={async () => {
-            await caseStore.load();
+            await Promise.all([caseStore.load(), caseRecords.load()]);
+            mustReadCases();
             if (caseStore.snapshot().error)
               throw Error(
                 "Use raw recovery export while case storage has an error.",
               );
-            await exportText(
+            const shared = await exportText(
               "gas-cases.json",
               JSON.stringify(
                 {
@@ -461,9 +558,12 @@ function SettingsForm() {
                 2,
               ),
             );
+            if (shared !== false) say("Case backup (JSON)", notInFile(caseRecords.problems().unread.length));
           }}
         />
+        {leftOutOf("Case backup (JSON)")}
         <AsyncButton
+          subtle
           title="Export plans and checklists (JSON)"
           action={async () => {
             // W-16: case records, My checklists and attending preferences; the case log has its own backup under Log.
@@ -503,111 +603,59 @@ function SettingsForm() {
               ),
               caseRecords.problems().unread.length,
             );
-            await exportText("gas-plans-and-checklists.json", json);
-            setLeftOut(left);
+            const shared = await exportText("gas-plans-and-checklists.json", json);
+            if (shared !== false) say("Plans and checklists (JSON)", left);
           }}
         />
-        {/* Here, not at the page's end, so it is in view after the tap. */}
-        {leftOut ? (
-          <Revealed key={leftOut} say={leftOut}>
-            <Notice>{leftOut}</Notice>
-          </Revealed>
-        ) : null}
+        {leftOutOf("Plans and checklists (JSON)")}
         <Accordion title="Restore a Gas backup">
-          <Txt>
-            Paste a plans-and-checklists backup or a case log backup (Log →
-            Export → full backup). Records already on this phone stay as they
-            are; only missing ones are added.
-          </Txt>
-          <Field
-            label="Backup JSON"
-            value={restore}
-            onChange={setRestore}
-            multiline
-          />
-          <AsyncButton
-            title="Check and restore"
-            action={async () => {
-              const b = readBackup(restore);
-              const problems = caseRecords.problems();
-              if (problems.closed || problems.tooMany) throw Error(caseText(problems)!);
-              await filingStore.load();
-              // S-238: the receipts first, so no case is here before what is known of its filing.
-              const held = await receiveFilings(
-                { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore },
-                b,
-                new Date(),
-              );
-              // A plans backup brings the pages of logged cases, not their log entries: nothing to check until those are here.
-              const check = !held
-                ? ""
-                : b.kind === "acgme"
-                  ? ` ${held} to check on your ACGME list before filing.`
-                  : ` ${held} logged before: restore your case log backup too.`;
-              if (b.kind === "acgme") {
-                const r = await addRows(caseRecords, b.cases, maybeSent);
-                setMessage(
-                  `Case log: added ${r.added}, already here ${r.kept}${r.inTrash ? `, in your Trash ${r.inTrash}` : ""}.${check}`,
-                );
-              } else {
-                const c = await addPages(caseRecords, b.cases, maybeSent);
-                let l = { added: 0, kept: 0 };
-                let p = 0;
-                await myChecklistStore.update((v) => {
-                  const m = mergeById(v, b.checklists, (x) => x.id);
-                  l = m;
-                  return m.merged;
-                });
-                await attendingPrefsStore.update((v) => {
-                  const m = mergePrefs(v, b.prefs);
-                  p = m.added;
-                  return m.merged;
-                });
-                let d = { added: 0, kept: 0 };
-                await drugSetStore.update((v) => {
-                  const m = mergeById(v, b.drugSets, (x) => x.id);
-                  d = m;
-                  return m.merged;
-                });
-                let t = { added: 0, kept: 0 };
-                await planTemplateStore.update((v) => {
-                  const m = mergeById(v, b.planTemplates, (x) => x.id);
-                  t = m;
-                  return m.merged;
-                });
-                let ph = { added: 0, kept: 0 };
-                await phraseStore.update((v) => {
-                  const m = mergeById(v, b.phrases, (x) => x.id);
-                  ph = m;
-                  return m.merged;
-                });
-                let n = { added: 0, kept: 0 };
-                await entryNoteStore.update((v) => {
-                  const m = mergeById(v, b.entryNotes, (x) => x.entryId);
-                  n = m;
-                  return m.merged;
-                });
-                setMessage(
-                  `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.${check}`,
-                );
-              }
-              setRestore("");
-            }}
-          />
+          <View style={{ gap: 12 }}>
+            <Txt>
+              Choose or paste any backup file Gas made. Records already on this
+              phone stay as they are; only missing ones are added.
+            </Txt>
+            <AsyncButton
+              subtle
+              title="Choose a backup file"
+              busyTitle="Restoring…"
+              action={async () => {
+                const f = await pickTextFile("backup");
+                if (f) await restoreBackup(f.text);
+              }}
+            />
+            <Field
+              label="Backup JSON"
+              value={restore}
+              onChange={setRestore}
+              multiline
+            />
+            <AsyncButton
+              subtle
+              title="Check and restore"
+              action={async () => {
+                await restoreBackup(restore);
+                setRestore("");
+              }}
+            />
+          </View>
         </Accordion>
         <AsyncButton
+          subtle
           title="Export case history (CSV)"
           action={async () => {
-            await caseStore.load();
+            await Promise.all([caseStore.load(), caseRecords.load()]);
+            mustReadCases();
             if (caseStore.snapshot().error)
               throw Error("Use raw export while case storage needs recovery.");
-            await exportText(
+            const shared = await exportText(
               "gas-cases.csv",
               casesCsv(caseStore.snapshot().data),
               "text/csv",
             );
+            if (shared !== false) say("Case history (CSV)", notInFile(caseRecords.problems().unread.length));
           }}
         />
+        {leftOutOf("Case history (CSV)")}
         <Accordion title="Import case backup">
           <Txt>
             Paste a JSON case backup. Matching records are deduplicated;
@@ -621,6 +669,7 @@ function SettingsForm() {
             multiline
           />
           <AsyncButton
+            subtle
             title="Validate and merge case backup"
             action={async () => {
               const parsed = JSON.parse(backup);
@@ -639,6 +688,7 @@ function SettingsForm() {
             separate recovery copy first.
           </Txt>
           <AsyncButton
+            subtle
             title="Export raw recovery data"
             action={async () => {
               const keys = (await gasStorage.getAllKeys()).filter(
@@ -700,7 +750,11 @@ function SettingsForm() {
           )}
         </Accordion>
       </Accordion>
-      {message && <Notice>{message}</Notice>}
+      {message && (
+        <Revealed key={message} say={message}>
+          <Notice>{message}</Notice>
+        </Revealed>
+      )}
     </Screen>
   );
 }

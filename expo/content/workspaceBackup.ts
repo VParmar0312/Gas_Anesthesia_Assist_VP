@@ -3,12 +3,17 @@
  * attending preferences (W-05), drug sets, plan templates and phrases (W-07), notes on references (B-31); "gas-acgme-cases" is the case log backup that Log → Export already writes (D-35).
  * Restoring merges and never overwrites: a record whose id is already on the phone is kept as it is on the phone, and
  * the count of such records is reported. Every record is checked by the same validators the stores use, so a damaged
- * or edited file is refused whole. All of it is de-identified text already (D-07); nothing here leaves the phone.
+ * or edited file is refused whole. S-097: "gas-backup" is one file with both of these, whole, and what neither holds. All of it is de-identified text already (D-07); nothing here leaves the phone.
  */
 import { AcgmeCase } from "./acgme/caseModel";
 import { type FilingState, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
-import { isAcgmeCases } from "./acgme/quickLog";
-import { GasCase, isGasCases } from "./caseWorkspace";
+import { isAcgmeCases, isTemplates, type Template } from "./acgme/quickLog";
+import { isTargets, type Targets } from "./acgme/targets";
+import { isPlanned, type PlannedCase } from "./acgme/board";
+import { type InboxItem, isInbox } from "./acgme/siriInbox";
+import { isCases, type CaseRecord } from "./cases";
+import { isRotations, type Rotation } from "./rotations";
+import { deriveStatus, GasCase, isGasCases } from "./caseWorkspace";
 import { isMyChecklists, MyChecklist } from "./myChecklists";
 import { AttendingPrefs, isAttendingPrefs, MAX_PREFS } from "./attendingPrefs";
 import {
@@ -84,8 +89,88 @@ export type Backup = { filings: Record<string, FilingState> } & (
   | { kind: "acgme"; cases: AcgmeCase[] }
 );
 
-/** Reads a pasted or opened backup; throws a plain-language error when the file is not one Gas can restore. */
-export function readBackup(text: string): Backup {
+const BACKUP_FORMAT = "gas-backup";
+/** The preferences a backup holds. Not the look, the app lock, consent or the calendar, whose links are secrets. */
+const SETTINGS = [
+  "residencyStart",
+  "residencyYears",
+  "homeSite",
+  "homeAttending",
+  "institution",
+  "emergencyContact",
+  "concentrations",
+  "favorites",
+  "role",
+  "use",
+  "trainingAsked",
+] as const;
+/** What the two older files do not hold. */
+export type BackupRest = {
+  olderCases: CaseRecord[];
+  templates: Template[];
+  rotations: Rotation[];
+  targets: Targets;
+  /** Cases that wait on the board or from Siri, and are nowhere else yet. */
+  board: PlannedCase[];
+  siri: InboxItem[];
+  settings: Record<string, unknown>;
+};
+
+const pickSettings = (from: Record<string, unknown>) =>
+  Object.fromEntries(SETTINGS.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
+
+/**
+ * S-097: one backup from the case log backup and the plans backup (JSON, with their receipts) and the rest. The same
+ * data gives the same text: a page's status is worked out as a restore does, and a held receipt is left out, for a
+ * restore holds that case anyway and puts its own time on it.
+ */
+export function fullBackupJson(log: string, plans: string, rest: Partial<BackupRest>, now: Date): string {
+  const part = (json: string) => {
+    const file = JSON.parse(json);
+    const sent = Object.entries((file.filings ?? {}) as Record<string, FilingState>).filter(([, s]) => s.status !== "held");
+    return { ...file, version: 2, filings: Object.fromEntries(sent) };
+  };
+  const pages = part(plans);
+  return JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    exportedAt: now.toISOString(),
+    log: part(log),
+    plans: { ...pages, cases: (pages.cases as GasCase[]).map((c) => ({ ...c, status: deriveStatus(c) })) },
+    ...rest,
+    settings: pickSettings(rest.settings ?? {}),
+  });
+}
+
+/** A backup file as the parts to restore, in order: the case log first, so that a plan finds its log entry here. */
+export type BackupFile = { parts: Backup[]; rest?: BackupRest; exportedAt?: string };
+
+/** S-097: reads any of the three backups. The whole file is checked before a part of it is given. */
+export function readBackupFile(text: string): BackupFile {
+  const v = parsed(text);
+  if (v.format !== BACKUP_FORMAT) return { parts: [backupIn(v)] };
+  if (v.version !== 1) throw Error("This backup was made by a newer Gas. Update Gas, then restore it.");
+  const [log, plans] = [v.log, v.plans].map((p) => backupIn((p ?? {}) as Record<string, unknown>));
+  if (log.kind !== "acgme" || plans.kind !== "workspace") throw Error("The cases in this backup are damaged.");
+  const { olderCases = [], templates = [], rotations = [], targets = {}, board = [], siri = [], settings = {} } = v;
+  if (!isCases(olderCases)) throw Error("The older case log in this backup is damaged.");
+  if (!isTemplates(templates)) throw Error("The case templates in this backup are damaged.");
+  if (!isRotations(rotations)) throw Error("The rotations in this backup are damaged.");
+  if (!isTargets(targets)) throw Error("The case targets in this backup are damaged.");
+  if (!isPlanned(board)) throw Error("The cases on the board in this backup are damaged.");
+  if (!isInbox(siri)) throw Error("The cases from Siri in this backup are damaged.");
+  if (!settings || typeof settings !== "object") throw Error("The settings in this backup are damaged.");
+  return {
+    parts: [log, plans],
+    rest: { olderCases, templates, rotations, targets, board, siri, settings: pickSettings(settings as Record<string, unknown>) },
+    exportedAt: typeof v.exportedAt === "string" ? v.exportedAt : undefined,
+  };
+}
+
+/** Reads a plans backup or a case log backup; throws a plain-language error when the file is not one Gas can restore. */
+export const readBackup = (text: string): Backup => backupIn(parsed(text));
+
+function parsed(text: string): Record<string, unknown> {
   let v: Record<string, unknown>;
   try {
     v = JSON.parse(text);
@@ -94,6 +179,10 @@ export function readBackup(text: string): Backup {
   }
   if (!v || typeof v !== "object")
     throw Error("This is not a Gas backup file.");
+  return v;
+}
+
+function backupIn(v: Record<string, unknown>): Backup {
   const read = v.version === 1 || v.version === 2;
   const filings = (read && v.filings) || {};
   if (!isFilingStates(filings))
@@ -138,7 +227,7 @@ export function readBackup(text: string): Backup {
     return { kind: "acgme", filings, cases: v.cases };
   }
   throw Error(
-    "Unsupported backup. Gas restores its plans-and-checklists backup and its case log backup (JSON).",
+    "Unsupported backup. Gas restores its full backup, its plans-and-checklists backup and its case log backup (JSON).",
   );
 }
 

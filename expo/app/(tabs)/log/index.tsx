@@ -45,6 +45,7 @@ import { useProgressLog } from "../../../features/log/useProgressLog";
 import { OlderHistory } from "../../../features/log/OlderHistory";
 import { WrapUp } from "../../../features/log/WrapUp";
 import { OlderLog } from "../../../features/log/OlderLog";
+import { BackupNudge } from "../../../features/log/BackupNudge";
 import CaseList from "../../../features/CaseList";
 import HowCasesCount from "../../../features/HowCasesCount";
 import ExportCases from "../../../features/ExportCases";
@@ -191,6 +192,7 @@ export default function Cases() {
           {/* U3.5 design fix (rule 9): the one-time offer of the older cases sits right under the lists they would
               fill, above the shortcuts, so it is on the first screen while those lists are empty. */}
           <OlderLog place="banner" />
+          <BackupNudge />
           <QuickLogShortcuts />
         </QuickLogProvider>
       )}

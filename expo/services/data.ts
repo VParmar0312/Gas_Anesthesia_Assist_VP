@@ -236,6 +236,10 @@ export interface Preferences {
   haptics?: "on" | "off";
   /** D-36: when the resident last exported cases (ISO time). */
   lastExportAt?: string;
+  /** S-097: when the file of the last full backup was made (ISO time). A CSV or a summary does not count. */
+  lastBackupAt?: string;
+  /** S-097: when the backup reminder on the Log tab was put away (ISO time). */
+  backupNudgeHiddenAt?: string;
   /** B-18a: a student keeps a personal log only (no ACGME filing or pace, IA §6). */
   role: "resident" | "attending" | "student";
   mode: "quick" | "learn";
@@ -302,6 +306,8 @@ export const preferencesStore = new Store<Preferences>(
         ["3", "4"].includes(p.residencyYears)) &&
       (p.haptics === undefined || ["on", "off"].includes(p.haptics)) &&
       (p.lastExportAt === undefined || typeof p.lastExportAt === "string") &&
+      (p.lastBackupAt === undefined || typeof p.lastBackupAt === "string") &&
+      (p.backupNudgeHiddenAt === undefined || typeof p.backupNudgeHiddenAt === "string") &&
       ["resident", "attending", "student"].includes(p.role) &&
       ["quick", "learn"].includes(p.mode) &&
       (p.use === undefined || isUseMode(p.use)) &&

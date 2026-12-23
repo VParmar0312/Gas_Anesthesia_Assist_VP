@@ -4,23 +4,22 @@ import { dateTitle, datesInWords, dayTitleIn } from "../utils/dayTitle";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { SymbolGlyph } from "../components/ui/clinical";
-import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
-import { backupWithFilings } from "../services/filingRestore";
+import { BACKUP_NOTE, backedUp, fullBackup, mustReadLog } from "../services/backup";
+import { acgmeCaseStore, caseRecords, preferencesStore, useStore } from "../services/data";
 import { fixLoggedYears } from "../services/workspaceLog";
 import { exportText } from "../services/export";
-import {
-  acgmeCasesJson,
-  credentialingHtml,
-} from "../content/acgme/exportCases";
+import { credentialingHtml } from "../content/acgme/exportCases";
 import {
   graduationPrompt,
   yearMismatches,
   expectedYear,
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
-import { mustReadLog, useGivenLog } from "./log/useGivenLog";
+import { useGivenLog } from "./log/useGivenLog";
 import { useProgressLog } from "./log/useProgressLog";
+import { Revealed } from "./Refused";
 import { withoutSamples } from "../content/sample";
+import { notInFile } from "../content/storeHealth";
 
 export default function LogNotices() {
   const { data: prefs } = useStore(preferencesStore);
@@ -29,6 +28,10 @@ export default function LogNotices() {
   const loaded = logLoaded && pagesLoaded;
   const counting = useProgressLog();
   const [showMismatches, setShowMismatches] = useState(false);
+  /** What an export from the card said: the card goes once a copy is made, so it is drawn in its place. */
+  const [said, setSaid] = useState({ text: "", left: false });
+  const say = (text: string, left: string) =>
+    setSaid({ text: [text, left].filter(Boolean).join(" "), left: !!left });
   const today = useLocalDay();
   if (!prefs.residencyStart) return null;
   const residency = {
@@ -57,16 +60,11 @@ export default function LogNotices() {
             subtle
             action={async () => {
               if (!loaded) throw Error("Cases are still loading.");
-              mustReadLog();
-              const { json, left } = await backupWithFilings(
-                filingStore,
-                acgmeCasesJson(cases, new Date(), exported),
-                caseRecords.problems().unread.length,
-              );
-              await exportText(`gas-cases-${today}.json`, json);
-              await remember();
-              // The button shows it, as it shows any problem.
-              if (left) throw Error(`Backup exported. ${left}`);
+              const at = new Date();
+              const { json, left } = await fullBackup(at);
+              if ((await exportText(`gas-backup-${today}.json`, json)) === false) return;
+              await backedUp(at);
+              say(`Backup exported. ${BACKUP_NOTE}`, left);
             }}
           />
           <AsyncButton
@@ -75,20 +73,29 @@ export default function LogNotices() {
             action={async () => {
               if (!loaded) throw Error("Cases are still loading.");
               mustReadLog();
-              await exportText(
+              const unread = caseRecords.problems().unread.length;
+              const shared = await exportText(
                 `gas-case-summary-${today}.html`,
                 credentialingHtml(
                   exported,
                   deriveRequirements([], counting),
                   new Date(),
+                  unread,
                 ),
                 "text/html",
               );
+              if (shared === false) return;
               await remember();
+              say("Summary exported.", notInFile(unread));
             }}
           />
         </Card>
       )}
+      {!prompt && said.text ? (
+        <Revealed say={said.text}>
+          <Notice caution={said.left}>{said.text}</Notice>
+        </Revealed>
+      ) : null}
       {mismatched.length > 0 && (
         <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt

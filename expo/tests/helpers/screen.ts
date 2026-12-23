@@ -12,7 +12,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import ts from "typescript";
 import { IosStorage, type Disk } from "./iosStorage";
 
-type Node = { type: unknown; props: Record<string, any> };
+type Node = { type: unknown; props: Record<string, any>; key?: unknown };
+const element = (type: unknown, props: object, key?: unknown) => ({ type, props, key });
 type Data = typeof import("../../services/data");
 const ROOT = resolve(__dirname, "../..");
 const real = createRequire(__filename);
@@ -68,7 +69,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   };
   const given: Record<string, object> = {
     react: names({ ...react, default: react }),
-    "react/jsx-runtime": { jsx: (type: unknown, props: object) => ({ type, props }), jsxs: (type: unknown, props: object) => ({ type, props }), Fragment: "Fragment" },
+    "react/jsx-runtime": { jsx: element, jsxs: element, Fragment: "Fragment" },
     "react-native": names({
       AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },

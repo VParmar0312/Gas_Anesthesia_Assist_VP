@@ -35,6 +35,8 @@ export type InboxItem = {
   fields: ParsedFields;
   evidence: ParsedCase["evidence"];
   missing: ParsedCase["missing"];
+  /** S-097: given by a restore, so the case it becomes is held until the resident checks ACGME (S-238). */
+  caseId?: string;
 };
 
 /**
@@ -110,7 +112,7 @@ export function caseFromInboxItem(
   if (problems.length) return { problems };
   const c: ProcedureCase = {
     kind: "procedure",
-    caseId: uniqueCaseId(takenIds),
+    caseId: item.caseId && !takenIds.has(item.caseId) ? item.caseId : uniqueCaseId(takenIds),
     date: item.capturedOn,
     yearInProgram: ctx.yearInProgram,
     site: ctx.site,
@@ -149,6 +151,7 @@ export function isInbox(value: unknown): value is InboxItem[] {
         /^\d{4}-\d{2}-\d{2}$/.test(i.capturedOn) &&
         typeof i.clean === "string" &&
         typeof i.removed === "string" &&
+        (i.caseId === undefined || typeof i.caseId === "string") &&
         i.fields &&
         typeof i.fields === "object" &&
         i.evidence &&

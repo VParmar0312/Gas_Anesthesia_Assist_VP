@@ -10,6 +10,7 @@ import type { Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
 import { localDate } from "../content/serviceDay";
+import { notInFile } from "../content/storeHealth";
 import { withReceipts, type Backup } from "../content/workspaceBackup";
 
 type States = Record<string, FilingState>;
@@ -20,15 +21,20 @@ export type FilingStores = {
   trash: StoreView<Trashed[]>;
 };
 
+/** A case not logged yet, or its page: all that receiveFilings reads of it. */
+type Waiting = { draft: Pick<AcgmeCase, "caseId" | "date" | "sample">; loggedAt?: string };
+/** A backup's cases with their receipts. */
+type Arriving = Pick<Backup, "filings"> & ({ kind: "acgme"; cases: AcgmeCase[] } | { kind: "workspace"; cases: Waiting[] });
+
 /** Not logged and dated after today: it cannot be on ACGME yet, so there is nothing to check. */
-const notYet = (page: GasCase, today: string) => !page.loggedAt && page.draft.date > today;
+const notYet = (page: Waiting, today: string) => !page.loggedAt && page.draft.date > today;
 
 /**
  * Before a backup's cases are added: gives each arriving case its receipt from the file, or holds it. Written first, so
  * a stop between this and the cases leaves states without cases, never a ready case. A case already on the phone changes
  * only when the file's receipt says more (moreAdvanced). Returns how many logged cases it leaves to check.
  */
-export async function receiveFilings(s: FilingStores, b: Backup, now: Date): Promise<number> {
+export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): Promise<number> {
   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
   if (s.filing.snapshot().error || s.log.snapshot().error)
     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
@@ -130,9 +136,7 @@ export async function backupWithFilings(
 ): Promise<{ json: string; left: string }> {
   await filing.load();
   const { data, error } = filing.snapshot();
-  const missing = unread
-    ? `${unread} case${unread === 1 ? "" : "s"} could not be read and ${unread === 1 ? "is" : "are"} not in this backup.`
-    : "";
+  const missing = notInFile(unread, "backup");
   return error
     ? { json, left: `Your filing status could not be read, so it is not in this backup.${missing && ` ${missing}`}` }
     : { json: withReceipts(json, data), left: missing };

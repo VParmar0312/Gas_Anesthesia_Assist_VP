@@ -466,10 +466,11 @@ test("S-238: receipts in the backups: only for cases in the file, none for ready
   const made = await backupWithFilings(broken, log);
   assert.equal(made.json, log);
   assert.match(made.left, /filing status could not be read, so it is not in this backup/);
-  for (const [f, n] of [["features/ExportCases.tsx", 1], ["features/LogNotices.tsx", 1], ["app/(tabs)/today/about.tsx", 1]] as const) {
+  // S-097 (table procedure, program §4.4): the case log and plans parts of the full backup are made in one place.
+  for (const [f, n] of [["services/backup.ts", 2], ["app/(tabs)/today/about.tsx", 1]] as const)
     assert.equal(flat(f).match(/await backupWithFilings\( filingStore, (acgmeCasesJson|workspaceJson)\(/g)?.length, n, f);
+  for (const f of ["features/ExportCases.tsx", "features/LogNotices.tsx", "features/log/BackupNudge.tsx", "app/(tabs)/today/about.tsx"])
     assert.match(flat(f), /\bleft\b.*\bleft\b/, `${f} says it`);
-  }
 });
 
 const ctx = (c = rows[0]) => ({ map: fieldMap, c, intended: intendedValues(c), learned: { ...emptyLearned, listPath: "/list" }, now });

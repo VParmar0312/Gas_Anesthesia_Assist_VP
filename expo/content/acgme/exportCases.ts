@@ -11,6 +11,7 @@ import { countsTowardLabels } from "./explainLabels";
 import { rules } from "./rules";
 import { withoutSamples } from "../sample";
 import { localDate } from "../serviceDay";
+import { notInFile } from "../storeHealth";
 
 /** CSV cell: quoted, quotes doubled, and a leading = + - @ tab or CR neutralised so a spreadsheet never runs it. */
 export function csvCell(value: unknown): string {
@@ -113,7 +114,8 @@ const esc = (s: unknown) =>
   );
 
 /** A printable summary for credentialing: counts against each minimum, then every case. No private fields. A case whose
- * ASA class or age band may never have been answered (caseWorkspace.ts unsureCases) says so. */
+ * ASA class or age band may never have been answered (caseWorkspace.ts unsureCases) says so. S-467: so do the cases
+ * that could not be read (`unread`). */
 export function credentialingHtml(
   cases: AcgmeCase[],
   requirements: {
@@ -123,6 +125,7 @@ export function credentialingHtml(
     completed: number;
   }[],
   now: Date,
+  unread = 0,
 ): string {
   cases = withoutSamples(cases);
   const minRows = requirements
@@ -153,7 +156,7 @@ export function credentialingHtml(
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}td.n{text-align:right}
 @media print{body{margin:0}}</style></head><body>
 <h1>Case experience summary</h1>
-<p>${cases.length} cases logged in Gas, exported ${esc(localDate(now))}. ${independence} The program director verifies case logs.</p>
+<p>${cases.length} cases logged in Gas, exported ${esc(localDate(now))}. ${independence} The program director verifies case logs.</p>${unread ? `\n<p>${esc(notInFile(unread, "summary"))}</p>` : ""}
 <h2>ACGME minimum experiences (${esc(rules.source.title)}, effective ${esc(rules.source.effective)})</h2>
 <table><tr><th>Minimum</th><th>PR</th><th>Logged</th><th>Required</th></tr>${minRows}</table>
 <h2>Cases</h2>

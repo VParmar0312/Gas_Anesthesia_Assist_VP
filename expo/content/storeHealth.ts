@@ -17,7 +17,7 @@ export function storeProblems(states: StoreState[]): string[] {
   return states.filter((s) => s.loaded && s.error).map((s) => s.name);
 }
 
-const listOf = (names: string[]) =>
+export const listOf = (names: string[]) =>
   names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 /** Y-07b: stores whose last change the phone refused, but whose saved data reads normally. */
@@ -35,6 +35,12 @@ export function storeProblemText(names: string[]): string | null {
   const list = listOf(names);
   return `Gas could not read your ${list} on this phone, so new changes there are not saved. The saved data is kept as it was. In Preferences & data, Storage recovery exports it and can restore the previous copy.`;
 }
+
+/** S-467: what a file of the cases says when some could not be read, so they are not in it; "" when all are. */
+export const notInFile = (unread: number, file = "file") =>
+  unread
+    ? `${unread} case${unread === 1 ? "" : "s"} could not be read and ${unread === 1 ? "is" : "are"} not in this ${file}.`
+    : "";
 
 type Problems = { unread: readonly Unread[]; notComplete: number; tooMany: boolean; closed: boolean };
 /** The four lists over the case records, by their names in services/data.ts allStores. */
