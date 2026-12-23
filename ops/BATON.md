@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody: session 5 is finished (Claude Opus 5.6 on the Mac). The next model takes it |
-| Updated | 2026-12-22 UTC, session 5 END |
-| Branch | claude/ultracode-s5; main is fast-forwarded to the same commit after the green closing gate |
-| Last pushed commit | this commit (D-121: S-436, S-446, records); before it 041809f3 (import fixes), 492bf6a7 (S-454), ae2fea0c (S-455, S-458), 1308c70c (S-456); 2,698/2,698 tests |
-| Last reviewed commit | 492bf6a7: every unit had an adversarial review. Applied by the lead from the reviewer measured patches and not read again by a second person: the last fixes of S-454 and S-455, and content/acgme/maskNames.ts (moved from readCapture.ts for S-458) |
+| Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
+| Updated | 2026-12-23 UTC, session 6a START |
+| Branch | claude/ultracode-s6, cut from main at 750681c9 |
+| Last pushed commit | this commit (baton only); before it 750681c9 (D-121). START gate 13 of 13: 2,698/2,698 tests, e2e 22 of 22 |
+| Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 2,698 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | none |
-| Next step | Session 6a, the case store: order in section 7 of ops/prompts/ULTRACODE-PROGRAM.md, plans in ops/design/APPROVED-CHANGES.md. Round 1 is S-344 (design note), S-238 (receipts in the backup) and S-237. S-459 (page and log row, rare cases) belongs with the single case record of 6a |
-| Uncommitted intentions | None |
+| Row in hand | Round 1: S-344 (design note ADR-007), S-238 (receipts in the backup), S-237 (crisis page age limit) |
+| Next step | Finish round 1, gate, move main; then round 2 (S-345, S-346), round 3 (S-347 alone), round 4 (S-348 alone), round 5 (S-349). main does not move and no build is made between S-347 and the end of S-349 |
+| Uncommitted intentions | Worktrees wt/s6-238 and wt/s6-237, patches in scratch/ultracode/s6/patch; the ADR draft in scratch/ultracode/s6/adr |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
