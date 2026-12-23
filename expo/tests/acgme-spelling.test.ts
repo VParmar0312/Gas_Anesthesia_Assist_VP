@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
 import { caseProblems, minimumsCountedBy, type AcgmeCase } from "../content/acgme/caseModel";
-import { isPairs, remember, spellingOffer, type Offer, type Pair } from "../content/acgme/spelling";
+import { isPairs, remember, replacedBy, spellingOffer, type Offer, type Pair } from "../content/acgme/spelling";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { recordNumber } from "../content/storedCase";
 import { Store } from "../services/store";
@@ -98,8 +98,11 @@ for (const on of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
         const [r, d] = [log[0], pages[0].draft] as unknown as Record<string, unknown>[];
         const key = CASE_FIELD[o.field];
         assert.deepEqual([r[key], d[key]], [o.value, o.value]);
-        assert.deepEqual({ ...log[0], [key]: null }, { ...seen, [key]: null });
-        assert.deepEqual({ ...pages[0], draft: { ...d, [key]: null } }, { ...was, updatedAt: later(1).toISOString(), draft: { ...was.draft, [key]: null } });
+        // S-522: beside the word, only what it took the place of.
+        const respelled = [replacedBy((seen as never)[key], o)];
+        assert.deepEqual({ ...log[0], [key]: null }, { ...seen, [key]: null, respelled });
+        const { respelled: _, ...draft } = { ...pages[0].draft, [key]: null } as AcgmeCase;
+        assert.deepEqual({ ...pages[0], draft }, { ...was, updatedAt: later(1).toISOString(), draft: { ...was.draft, [key]: null } });
         assert.equal(log[1], other);
         assert.deepEqual([minimumsCountedBy(log[0]), caseProblems(log[0])], [minimumsCountedBy(seen), caseProblems(seen)]);
         assert.deepEqual(filing[ID], state);

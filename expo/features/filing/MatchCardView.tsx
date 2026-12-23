@@ -107,14 +107,14 @@ export default function MatchCardView({
         <Txt muted size={13}>
           {card.ready
             ? `${caseId}: every field on ACGME's page reads back as Gas filled it.`
-            : `${caseId}: set or check the fields below on ACGME's page, then read it again.`}
+            : `${caseId}: set or check the fields below on ACGME's page. Gas sees what you pick or tick there. After any other change, tap Read the page again.`}
         </Txt>
       </Card>
       {replaced.length ? (
         <Card>
           {replaced.map((r) => (
-            <Txt key={`${r.field}|${r.gas.join()}`} size={15}>
-              {`ACGME's spelling: ${r.acgme.join(", ")}, for ${r.gas.join(", ")}`}
+            <Txt key={`${r.field}|${r.gas.join()}|${r.acgme.join()}`} size={15}>
+              {`ACGME's spelling: ${r.acgme.join(", ")}${r.gas.length ? `, for ${r.gas.join(", ")}` : ""}`}
               {r.kept === false ? ". Gas could not save this for your next cases." : ""}
             </Txt>
           ))}

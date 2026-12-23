@@ -50,18 +50,20 @@ type Options = {
   /** Changes ACGME's form, or its list, as it is sent to the tab. */
   form?: (html: string) => string;
   list?: (html: string) => string;
+  /** This phone after Gas was closed: what it had saved, and no more. */
+  disk?: Disk;
   /** A phone still on the old stores, with its own cases: the move to the new store is refused (ADR-007). */
   old?: Disk;
 };
 
-export async function phone(t: TestContext, ids: string[], { direct = false, lost = "", lists = defaultLists, filing, form, list, old }: Options = {}) {
+export async function phone(t: TestContext, ids: string[], { direct = false, lost = "", lists = defaultLists, filing, form, list, disk, old }: Options = {}) {
   const mock = await startMockAcgme(0, fieldMap, lists, direct);
   const browser = await chromium.launch();
   t.after(async () => {
     await browser.close();
     await mock.close();
   });
-  const raw = new IosStorage(old);
+  const raw = new IosStorage(old ?? disk);
   const { data } = appStores(t, raw.disk, raw);
   if (old) {
     raw.refuse = () => true;
@@ -71,7 +73,7 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
   await Promise.all(
     [data.acgmeCaseStore, data.filingStore, data.acgmeSiteStore, data.workspaceStore].map((s) => (s as { load(): Promise<unknown> }).load()),
   );
-  if (!old) await data.acgmeCaseStore.update(() => ids.map((id) => row(id, DAY)));
+  if (!old && !disk) await data.acgmeCaseStore.update(() => ids.map((id) => row(id, DAY)));
   if (filing) await data.filingStore.update(() => filing);
   const mode = devSite.hostModeFor(true, mock.url);
   const context = await browser.newContext();
@@ -87,6 +89,8 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
   const ready = () => readyToFile(data.acgmeCaseStore.snapshot().data, data.filingStore.snapshot().data, undefined, "2026-12-23").map((c) => c.caseId);
   /** The question before "Not on ACGME" is taken: how often it was asked, and the answer. */
   const asked = { times: 0, yes: false };
+  /** The lock cover, over every screen. */
+  const cover = { on: false };
 
   /** The filing screen of one case, and the page in its tab. */
   const file = (id: string, params: object = {}) => {
@@ -104,7 +108,7 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
         "features/filing/AcgmeTab": { __esModule: true, default: "AcgmeTab", webViewAvailable: () => true, ACGME_START: "https://apps.acgme.org/ads/" },
         "features/filing/MatchCardView": { __esModule: true, default: "MatchCardView" },
         "content/acgme/devSite": { ...devSite, acgmeHostMode: () => mode },
-        "features/AppLock": { lockedNow: () => false, useScreenCover: () => false },
+        "features/AppLock": { lockedNow: () => false, useScreenCover: () => cover.on },
         "features/filing/confirmForget": { NOT_ON_LIST: {}, browserConfirm: () => undefined, confirmForget: async () => (asked.times++, asked.yes) },
       },
       true,
@@ -137,6 +141,9 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
     const loaded = () => tab().props.onLoaded(page.url());
     return {
       card, said, ran, tab, mount, loaded,
+      spoken: s.spoken,
+      /** The resident leaves the filing screen. */
+      leave: s.close,
       page: () => page,
       titles: () => s.draw().map((n) => n.props.title).filter(Boolean) as string[],
       press: (title: string) => press(s.draw(), title),
@@ -173,5 +180,5 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
       },
     };
   };
-  return { raw, mock, context, data, status, ready, asked, replaced, file, lose: (kind: string) => void (lost = kind) };
+  return { raw, mock, context, data, status, ready, asked, cover, replaced, file, lose: (kind: string) => void (lost = kind) };
 }

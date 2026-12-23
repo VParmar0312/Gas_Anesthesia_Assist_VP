@@ -16,7 +16,7 @@ import { changeLogAnswer, savedFields, type LogField } from "../content/logQuest
 import { joinAll, meet } from "../content/oneSet";
 import type { CaseLists } from "../content/storedCase";
 import { isSample } from "../content/sample";
-import { remember, withSpelling, type Offer, type Pair } from "../content/acgme/spelling";
+import { remember, respell, type Offer, type Pair } from "../content/acgme/spelling";
 import type { StoreView } from "./store";
 
 /** True for a case label that is, or may be, on ACGME (D-13). */
@@ -49,10 +49,12 @@ export const answerLogged = (cases: Cases, done: AcgmeCase, field: LogField, val
 export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCase): Promise<void> =>
   cases.change((lists) => {
     const page = isPageOf(edited);
+    const log = confirmDraft(lists.log, original, edited);
+    const saved = log.find((r) => r.caseId === edited.caseId)!;
     const pages = lists.pages.some(page)
-      ? lists.pages.map((c) => (page(c) ? pageAsRow(c, { ...edited, reconcile: undefined }, original) : c))
+      ? lists.pages.map((c) => (page(c) ? pageAsRow(c, saved, original) : c))
       : lists.pages;
-    return { next: { ...lists, pages, log: confirmDraft(lists.log, original, edited) }, result: undefined };
+    return { next: { ...lists, pages, log }, result: undefined };
   });
 
 /**
@@ -349,7 +351,7 @@ export const writeSpellings = (cases: Cases, original: AcgmeCase, offers: Offer[
       lists.log.includes(original) &&
       !lists.pages.some((c) => page(c) && c.filedAt);
     if (!open) return { next: lists, result: false };
-    const spelled = <T extends AcgmeCase>(c: T) => offers.reduce<T>(withSpelling, c);
+    const spelled = <T extends AcgmeCase>(c: T) => offers.reduce<T>(respell, c);
     const log = lists.log.map((r) => (r === original ? spelled(r) : r));
     const pages = lists.pages.some(page)
       ? lists.pages.map((c) => (page(c) ? { ...c, draft: spelled(c.draft), updatedAt: now.toISOString() } : c))

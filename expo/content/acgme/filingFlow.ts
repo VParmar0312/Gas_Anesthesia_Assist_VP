@@ -191,6 +191,21 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
       ? "This page has a password field, so Gas does nothing on it. Sign in, then open the case entry form."
       : 'This is not the case entry form Gas knows. Open the form, then tap "This is the case entry form".';
 
+/**
+ * S-529: after the resident's pick or tick on the page. The page is only read, never filled: "Read the page again" puts
+ * back whatever differs from the case, so doing that unasked would undo, unseen, what the resident changed on purpose.
+ */
+export const lookScript = (ctx: FlowContext) =>
+  buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), true);
+
+/** The filled form with the card that reading gives. All else stays, a note with a reason too. The same flow when nothing is new. */
+export function onLook(ctx: FlowContext, flow: Flow, data: string): Flow {
+  const read = parseFillMessage(data);
+  if (flow.step !== "filled" || read?.type !== "filled" || read.mapVersion !== ctx.map.version) return flow;
+  const card = matchCard(ctx.intended, read);
+  return JSON.stringify(card) === JSON.stringify(flow.card) ? flow : { ...flow, card };
+}
+
 /** S-493: a table with no rows is not a page Gas has read. */
 const NOT_BY_LABEL =
   "This page does not show it under its new Gas label. Look for its date and procedure on every page before you tap Not on ACGME.";
@@ -224,7 +239,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
   if (flow.step === "filed") return out(flow);
   const form = parseFormMessage(data);
   if (form) {
-    if (flow.step === "submitted") return out(flow);
+    if (flow.step === "submitted" || form.what === "chose") return out(flow);
     return form.what === "typed" ? out({ ...flow, entered: true }) : leaveForm(ctx);
   }
   const list = parseListMessage(data);

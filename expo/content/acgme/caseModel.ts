@@ -7,6 +7,7 @@ import { validCaseDate } from "./caseDate";
  * random label and the age is an ACGME band, never a date of birth.
  */
 import { rules } from "./rules";
+import type { Replaced } from "./spelling";
 
 export const caseTags = ["M&M", "Research", "Case report", "Teaching"] as const;
 export type CaseTag = (typeof caseTags)[number];
@@ -88,6 +89,8 @@ type Header = {
   /** D-03: the older CaseRecord this case came from, and what the resident still has to confirm. */
   legacyId?: string;
   reconcile?: string[];
+  /** S-522: words that ACGME's took the place of. Submit all stops at the case until the resident has seen them. */
+  respelled?: Replaced[];
   /** U3.7 (S-083): the welcome sample (content/sample.ts). Never counted, listed to finish or file, filed or exported. */
   sample?: true;
 };

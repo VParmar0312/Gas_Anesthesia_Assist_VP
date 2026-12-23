@@ -224,6 +224,8 @@ const SCRIPT =
     Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
     fire(el);
   };
+  // S-529: with look the page is only read: no field is set, cleared or clicked.
+  var look = payload.look;
   var notFound = [], notOffered = {}, found = {}, twice = [], many = {};
   window.__gasTyped = true;
   // S-492: what the resident last picked in each select, by its label, kept here because the page can replace the
@@ -263,12 +265,13 @@ const SCRIPT =
     if (f.action !== "fill") return;
     var want = Array.isArray(f.value) ? f.value : [f.value];
     // A field that already holds its value is left alone: its change event can make the page reset another field.
-    if (f.type === "text" || f.type === "date") return el.value === String(f.value) ? undefined : setValue(el, String(f.value));
+    if (f.type === "text" || f.type === "date") return look || el.value === String(f.value) ? undefined : setValue(el, String(f.value));
     if (f.type === "select") {
       var hits = [];
       for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) hits.push(k);
       if (!hits.length) { notOffered[f.id] = want; lacks[f.label] = want[0]; return; }
       if (hits.length > 1) { many[f.id] = hits; return; }
+      if (look) return;
       if (el.selectedIndex !== hits[0]) {
         el.selectedIndex = hits[0];
         fire(el);
@@ -279,6 +282,7 @@ const SCRIPT =
     var labels = el.map(labelText);
     var missing = want.filter(function (w) { return labels.indexOf(w) < 0; });
     if (missing.length) { notOffered[f.id] = missing; lacks[f.label] = missing.join("\n"); }
+    if (look) return;
     el.forEach(function (x, n) {
       var on = want.indexOf(labels[n]) >= 0;
       // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
@@ -294,6 +298,7 @@ const SCRIPT =
       if (!pick || pick.value === "" || pick.asked === lacks[f.label]) return;
     } else if (hits) {
       if (cleared[f.id] === f.value && !moved(f, el) && hits.indexOf(el.selectedIndex) >= 0) return;
+      if (look) return twice.push(f.id);
       cleared[f.id] = f.value;
       twice.push(f.id);
     } else {
@@ -303,6 +308,7 @@ const SCRIPT =
       // No pick yet: a name that stands here is the page's own, or one Gas filled before the case was changed.
       if (window.__gasPicks[f.label] && !moved(f, el)) return;
     }
+    if (look) return;
     if (read(f, el) !== null) {
       el.selectedIndex = Array.prototype.findIndex.call(el.options, function (o) { return o.value === ""; });
       fire(el);
@@ -320,7 +326,7 @@ const SCRIPT =
     var el = found[f.id], asked = lacks[f.label], pick = window.__gasPicks[f.label];
     if (!asked) return;
     if (f.type === "select") {
-      if (pick && !moved(f, el))
+      if (pick && (pick.value === "" || pick.asked === asked) && !moved(f, el))
         answered[f.id] = Array.prototype.filter.call(el.options, function (o) { return o.value !== ""; }).map(function (o) { return norm(o.textContent); });
     } else if (el.every(function (x) {
       return !x.checked || f.value.indexOf(labelText(x)) >= 0 || window.__gasTicks.some(function (t) { return t.box === x && t.asked === asked; });
@@ -331,15 +337,17 @@ const SCRIPT =
 
 /**
  * The script to inject for one case. Gas checks `canInjectFill` before injecting; the script checks the path and the
- * absence of a password field again on the page itself.
+ * absence of a password field again on the page itself. `look` (S-529) only reads the page, for the same reply.
  */
 export function buildFillScript(
   map: FieldMap,
   intended: Intended[],
   site: FillSite,
+  look = false,
 ): string {
   const payload = {
     mapVersion: map.version,
+    look,
     fields: intended.map(({ id, label, type, value, action }) => ({
       id,
       label,
@@ -524,6 +532,17 @@ const STRUCTURE =
     document.addEventListener("input", typed, true);
     document.addEventListener("change", typed, true);
     document.addEventListener("submit", function (e) { sent(e.target); }, true);
+    // S-529: tell Gas, once the page is quiet, that the resident picked or ticked in a field Gas reads. The change event
+    // of a box counts as the resident's even when a script clicked it, so for a box the click is asked.
+    var quiet, chose = function (e) {
+      var el = e.target, box = el.type === "checkbox" || el.type === "radio";
+      if (!e.isTrusted || (e.type === "click") !== box || !(box || el.tagName === "SELECT")) return;
+      if (!fields.some(function (f) { return [].concat(locate(f)).indexOf(el) >= 0; })) return;
+      clearTimeout(quiet);
+      quiet = setTimeout(function () { window.__gasTell({ type: "form", what: "chose" }); }, 400);
+    };
+    document.addEventListener("change", chose, true);
+    document.addEventListener("click", chose, true);
     // A form that a script sends fires no submit event.
     var send = HTMLFormElement.prototype.submit;
     HTMLFormElement.prototype.submit = function () { sent(this); return send.call(this); };
@@ -561,13 +580,16 @@ export function buildStructureScript(map: FieldMap, site: FillSite): string {
 /** Whether a script keeps listening to the page after its reply, on the same nonce. */
 export const staysOn = (script: string) => script.includes("window.__gasTell = post;");
 
-/** S-491: what the page says of the case's form after the structure check. */
-export type FormMessage = { type: "form"; what: "typed" | "sent" };
+/**
+ * S-491: what the page says of the case's form after the structure check. The page is not trusted: it can say any of
+ * these by itself. "typed" and "sent" only ever hold a case back; "chose" (S-529) only makes Gas read the page.
+ */
+export type FormMessage = { type: "form"; what: "typed" | "sent" | "chose" };
 
 export function parseFormMessage(data: string): FormMessage | null {
   try {
     const m = JSON.parse(data);
-    if (m?.type === "form" && ["typed", "sent"].includes(m.what)) return { type: "form", what: m.what };
+    if (m?.type === "form" && ["typed", "sent", "chose"].includes(m.what)) return { type: "form", what: m.what };
   } catch {
     // not ours
   }

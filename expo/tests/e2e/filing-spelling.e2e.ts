@@ -9,8 +9,14 @@ import { intendedValues } from "../../content/acgme/fieldmap";
 import { fingerprint, type FilingState } from "../../content/acgme/filingStatus";
 import type { MatchRow } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
+import * as caseLine from "../../features/log/caseLine";
+import * as logListsModel from "../../features/log/logListsModel";
+import * as receiptModel from "../../features/log/receiptModel";
+import * as tally from "../../features/log/tally";
+import * as toFinish from "../../features/log/toFinish";
 import { byWord, filed, heldBy, oldPhone, page as casePage, row as caseRow, submitted } from "../helpers/cases";
 import { DAY, phone, until } from "../helpers/filingPhone";
+import { screen } from "../helpers/screen";
 import { otherLists } from "../mock-acgme/server";
 import { PATHS } from "../mock-acgme/pages";
 
@@ -470,4 +476,454 @@ test("S-360: the page opened with the right name or box: the row says how to con
   await f.page().getByLabel("Access A").check();
   await readAgain(f);
   assert.deepEqual([offers(f).sort(), f.card().card.ready], [["attending", "vascularAccess"], false]);
+});
+
+const isLook = (code: string) => code.includes('"look":true');
+const looks = (f: Tab) => f.ran.filter(isLook).length;
+/** The page waits 400 ms after a pick; Gas's reading of it is then done. */
+const heard = (f: Tab, n: number) => until(`${n} readings`, () => looks(f) >= n).then(settle);
+const pageHas = (f: Tab, label: string) => f.page().getByLabel(label, { exact: true }).evaluate((s: HTMLSelectElement) => s.options[s.selectedIndex].text);
+/** The mouse, on a box or on its words. */
+const mouse = async (f: Tab, words: string, on: "box" | "words" = "box") => {
+  const label = f.page().locator(`label:text-is("${words}")`);
+  await label.scrollIntoViewIfNeeded();
+  const b = (await (on === "box" ? label.locator("input") : label).boundingBox())!;
+  await f.page().mouse.click(on === "box" ? b.x + b.width / 2 : b.x + b.width - 4, b.y + b.height / 2);
+};
+const GROUPS = { airwayTechniques: ["Mask"], vascularAccess: ["Arterial line"], monitoring: ["TEE"] };
+
+test("S-529: a pick by hand brings \"Use ACGME's spelling\" with no other tap: the page is read once, nothing is filled, and the card never goes", async (t) => {
+  const p = await other(t, [ID]);
+  const f = await open(p);
+  const before = f.ran.length;
+  assert.equal(row(f, "site").next, "Pick ACGME's word for it on ACGME's page. If that does not settle it, tap Edit this case and write it as ACGME does.");
+  await f.pick("Site", 1);
+  await until("the offer", () => (assert.ok(f.card(), "the card stays while Gas reads"), offers(f).length));
+  assert.deepEqual([offers(f), looks(f), f.ran.length - before], [["site"], 1, 1], "one reading, no form check and no fill");
+  assert.equal(f.spoken.length, 1);
+  assert.match(f.spoken[0], /^Gas read ACGME's page\. \d+ match · 2 to set · 1 to check\. You can use ACGME's spelling for Site\.$/);
+  // Two picks in one go are one reading.
+  await f.pick("Attending", 1);
+  await mouse(f, "Access A");
+  await heard(f, 2);
+  assert.deepEqual([offers(f).sort(), looks(f), f.spoken.length], [["attending", "site", "vascularAccess"], 2, 2]);
+  assert.deepEqual([p.mock.submits, p.status(), pairs(p), logged(p).site, f.card().card.ready], [0, undefined, [], "Main OR", false]);
+  for (const id of ["site", "attending", "vascularAccess"]) await take(f, id);
+  assert.equal(f.card().card.ready, true);
+  await settle();
+  assert.equal(p.mock.submits, 0, "Submit waits for its own tap");
+});
+
+test("S-524, S-529: in the airway, line and monitor groups a mouse click on a box or its words is the resident's; a click made by script, or a value the page sets, is not", async (t) => {
+  const p = await other(t, [ID], { lists: undefined }, GROUPS);
+  const f = await open(p);
+  const js = (code: string) => f.page().evaluate(code);
+  const BOX = (words: string) => `Array.from(document.querySelectorAll("label")).find((l) => l.textContent === "${words}")`;
+  const quietly = () => new Promise((r) => setTimeout(r, 700));
+  for (const words of ["Technique A", "Access A", "Monitor A"])
+    // Ticked, unticked, ticked.
+    for (const code of [`${BOX(words)}.querySelector("input").click()`, `${BOX(words)}.click()`, `${BOX(words)}.querySelector("input").checked = true`]) await js(code);
+  await quietly();
+  assert.deepEqual([looks(f), offers(f)], [0, []], "the page's own doing is not heard");
+  await readAgain(f);
+  assert.deepEqual([row(f, "monitoring").onPage, offers(f)], [["Monitor A"], []], "nor offered when Gas reads for another reason");
+  await js(`document.querySelectorAll("fieldset input[type=checkbox]").forEach((x) => (x.checked = false))`);
+  let n = 0;
+  for (const [id, words, on] of [["airwayTechnique", "Technique A", "box"], ["vascularAccess", "Access A", "words"], ["monitoring", "Monitor A", "box"]] as const) {
+    await mouse(f, words, on);
+    await heard(f, ++n);
+    assert.deepEqual([row(f, id).onPage, row(f, id).offer?.value, looks(f)], [[words], [words], n], id);
+  }
+  // Unticked by the mouse: read too, and the offer goes.
+  await mouse(f, "Access A");
+  await heard(f, ++n);
+  assert.deepEqual([row(f, "vascularAccess").offer, row(f, "vascularAccess").status], [undefined, "set"]);
+  // Ticked again by the page.
+  await js(`${BOX("Access A")}.click()`);
+  await quietly();
+  await readAgain(f);
+  assert.deepEqual([row(f, "vascularAccess").onPage, row(f, "vascularAccess").offer, p.mock.submits], [["Access A"], undefined, 0]);
+});
+
+test("S-529: a value set by the page in a list brings no reading and no offer", async (t) => {
+  const p = await other(t, [ID]);
+  const f = await open(p);
+  await f.page().getByLabel("Site", { exact: true }).selectOption({ index: 1 });
+  await new Promise((r) => setTimeout(r, 700));
+  assert.deepEqual([await pageHas(f, "Site"), looks(f), offers(f)], ["Main Operating Room", 0, []]);
+  await readAgain(f);
+  assert.deepEqual([row(f, "site").onPage, offers(f)], ["Main Operating Room", []]);
+});
+
+test("S-529: what the resident changed on purpose is read, not put back; the button still puts it back", async (t) => {
+  const p = await other(t, [ID], {}, {});
+  const f = await open(p);
+  const now = () => pageHas(f, "ASA");
+  assert.equal(await now(), "2");
+  await f.pick("ASA", 4);
+  await heard(f, 1);
+  assert.deepEqual([await now(), row(f, "asa").status, row(f, "asa").why], ["4", "check", "Gas: 2 · page: 4"]);
+  await quiet();
+  await f.pick("Site", 1);
+  await heard(f, 2);
+  assert.deepEqual([await now(), offers(f), row(f, "asa").status], ["4", ["site"], "check"], "a pick elsewhere leaves it too");
+  await readAgain(f);
+  assert.deepEqual([await now(), row(f, "asa").status], ["2", "match"]);
+});
+
+test("S-529: the last field only the resident can answer: picking it makes the card ready, and only their tap submits", async (t) => {
+  const p = await phone(t, [ID], { lists: { sites: ["Main OR", "Main OR"], attendings: ["Attending A"] } });
+  const f = await open(p);
+  assert.deepEqual([f.card().card.ready, row(f, "site").status], [false, "set"]);
+  await f.pick("Site", 2);
+  await until("ready", () => f.card().card.ready);
+  await settle();
+  assert.deepEqual([looks(f), p.mock.submits, p.status()], [1, 0, undefined]);
+  void f.card().onSubmit();
+  await until("sent", () => p.mock.submits === 1);
+  await readList(p, f, ID);
+  assert.equal(p.mock.submits, 1);
+});
+
+test("S-529: a page that says by itself that the resident picked gets a reading and no more; a forged reading is not heard", async (t) => {
+  const p = await other(t, [ID]);
+  const f = await open(p);
+  const { card } = f.card();
+  const before = JSON.stringify([logged(p), pairs(p)]);
+  await f.page().evaluate(`for (let i = 0; i < 3; i++) window.__gasTell({ type: "form", what: "chose" })`);
+  await until("a reading", () => looks(f));
+  await settle();
+  assert.ok(looks(f) <= 3);
+  assert.ok(f.ran.slice(-looks(f)).every(isLook), "never a fill or a Submit");
+  const forged = { type: "filled", mapVersion: 1, readBack: Object.fromEntries(intendedValues(logged(p) as never).map((v) => [v.id, v.value])), notFound: [], notOffered: {} };
+  for (const gasNonce of [undefined, "", "0".repeat(32)]) await f.page().evaluate((m) => (window as never as { __gasBridge(s: string): void }).__gasBridge(m), JSON.stringify({ ...forged, gasNonce }));
+  await settle();
+  assert.deepEqual([f.card().card === card, f.spoken, JSON.stringify([logged(p), pairs(p)]), p.mock.submits, p.status()], [true, [], before, 0, undefined]);
+});
+
+test("S-529: nothing is read behind the lock cover, while a tap on Submit is saved, during Submit all, or once sent", async (t) => {
+  const p = await other(t, [ID, SECOND], {}, { site: "Main Operating Room", attending: "A, Attending" });
+  const f = await open(p);
+  await f.ready();
+  const tell = (g: Tab) => g.page().evaluate(`window.__gasTell({ type: "form", what: "chose" })`).then(settle);
+  await tell(f);
+  assert.equal(looks(f), 1, "it is heard before");
+  p.cover.on = true;
+  await tell(f);
+  p.cover.on = false;
+  assert.equal(looks(f), 1, "covered");
+  /** The next write of the filing record waits. */
+  const held = () => {
+    const store = p.data.filingStore as unknown as { update: (...a: unknown[]) => Promise<unknown> };
+    const own = store.update;
+    let go = () => {};
+    const hold = new Promise<void>((r) => (go = r));
+    store.update = async (...a) => ((store.update = own), await hold, own.apply(store, a));
+    return go;
+  };
+  const go = held();
+  f.card().onSubmitAll();
+  f.said();
+  await tell(f);
+  assert.deepEqual([looks(f), p.mock.submits], [1, 0], "Submit all, its first tap being saved");
+  go();
+  await until("sent", () => p.mock.submits === 1);
+  assert.equal(looks(f), 1);
+  await readList(p, f, ID);
+  // One case, by its own Submit.
+  const g = await open(p, SECOND);
+  await g.ready();
+  const go2 = held();
+  void g.card().onSubmit();
+  await tell(g);
+  assert.deepEqual([looks(g), p.mock.submits], [0, 1], "Submit, the tap being saved");
+  go2();
+  await until("sent", () => p.mock.submits === 2);
+  await readList(p, g, SECOND);
+  assert.deepEqual([looks(g), p.mock.submits], [0, 2]);
+});
+
+test("S-529: nothing is read while a word is being saved, for a case edited meanwhile, or once the page has moved on", async (t) => {
+  const p = await other(t, [ID]);
+  const f = await open(p);
+  await f.pick("Site", 1);
+  await until("the offer", () => offers(f).length);
+  const n = looks(f);
+  const tell = () => f.page().evaluate(`window.__gasTell({ type: "form", what: "chose" })`).then(settle);
+  // Saving.
+  const records = p.data.caseRecords as unknown as { change: (...a: unknown[]) => Promise<unknown> };
+  const change = records.change.bind(records);
+  let go = () => {};
+  const hold = new Promise<void>((r) => (go = r));
+  records.change = async (...a) => ((records.change = change), await hold, change(...a));
+  const saving = next(f, () => f.card().onSpelling(row(f, "site").offer as Offer));
+  await tell();
+  assert.equal(looks(f), n);
+  go();
+  await saving;
+  // Edited: "Case updated in Gas" waits for the resident.
+  await p.data.acgmeCaseStore.update((l) => l.map((c) => ({ ...c, attending: "Attending B" })));
+  await tell();
+  assert.deepEqual([looks(f), f.titles().includes("Update form")], [n, true]);
+  await f.press("Update form");
+  await until("a card", () => f.card());
+  // Asked, and the page's address changed before the answer came.
+  const { current } = f.tab().props.ref;
+  const { inject } = current;
+  current.inject = (code: string) => {
+    if (isLook(code)) f.tab().props.onUrl(`${p.mock.url}${PATHS.entry}?next`);
+    inject(code);
+  };
+  const { card } = f.card();
+  await quiet();
+  await f.pick("Attending", 1);
+  await heard(f, n + 1);
+  assert.equal(f.card()?.card, card, "the answer is of another page");
+});
+
+test("S-529: where Submit all stopped, a pick does not start it again, and its reason stays", async (t) => {
+  const p = await other(t, [ID, SECOND, THIRD]);
+  await p.data.acgmeCaseStore.update((l) => l.map((c) => (c.caseId === ID ? { ...c, site: "Main Operating Room", attending: "A, Attending", vascularAccess: ["Access A"] } as typeof c : c)));
+  const f = await open(p);
+  f.card().onSubmitAll();
+  f.said();
+  await until("the first is sent", () => p.mock.submits === 1);
+  await readList(p, f, ID);
+  await until("the second opens", () => (f.said(), p.replaced.length));
+  const g = await open(p, SECOND, Object.fromEntries(new URL(p.replaced[0], p.mock.url).searchParams));
+  g.said();
+  const reason = `Submit all stopped at ${SECOND}: set or check the fields on its match card. 1 of 3 filed.`;
+  await until("the reason", () => g.said().includes(reason));
+  await g.pick("Site", 1);
+  await until("the offer", () => offers(g).length);
+  g.said();
+  await settle();
+  assert.deepEqual([g.said().includes(reason), p.mock.submits, p.replaced.length], [true, 1, 1]);
+  // Made ready by a pick, not by a fill: still nothing goes.
+  await p.data.acgmeCaseStore.update((l) => l.map((c) => (c.caseId === SECOND ? { ...c, site: "Main Operating Room", attending: "A, Attending", vascularAccess: ["Access A"] } as typeof c : c)));
+  await g.press("Update form");
+  await g.ready();
+  await quiet();
+  await g.pick("Site", 2);
+  await until("not ready", () => !g.card().card.ready);
+  await quiet();
+  await g.pick("Site", 1);
+  await until("ready", () => g.card().card.ready);
+  g.said();
+  await settle();
+  g.said();
+  assert.deepEqual([g.said().includes(reason), p.mock.submits, p.replaced.length], [true, 1, 1]);
+});
+
+/** Submit all from the first case, up to the screen it opens next. */
+const runOn = async (p: Phone, f: Tab, id: string, nextId: string) => {
+  const [sent, opened] = [p.mock.submits, p.replaced.length];
+  f.card().onSubmitAll();
+  f.said();
+  await until("sent", () => p.mock.submits === sent + 1);
+  await readList(p, f, id);
+  await until("the next opens", () => (f.said(), p.replaced.length === opened + 1));
+  f.leave();
+  assert.ok(p.replaced[opened].startsWith(`/file/${nextId}?`));
+  const g = await open(p, nextId, Object.fromEntries(new URL(p.replaced[opened], p.mock.url).searchParams));
+  await g.ready();
+  g.said();
+  await settle();
+  g.said();
+  return g;
+};
+const again = async (t: Parameters<typeof phone>[0], p: Phone) => {
+  const q = await phone(t, [], { lists: otherLists, disk: p.raw.disk });
+  await q.data.acgmeSpellingStore.load();
+  return q;
+};
+const STOPPED = (id: string) => `Submit all stopped at ${id}: ACGME's spelling took the place of a word on it. Check it below, then tap Submit in Gas. 1 of `;
+
+test("S-522, D-72: a remembered word goes on case 2, Gas is closed on it and opened again: Submit all from case 1 stops at case 2 with the line", async (t) => {
+  const p = await other(t, [THIRD, ID, SECOND]);
+  await learn(await open(p, THIRD));
+  const own = { site: "Main Operating Room", attending: "A, Attending", vascularAccess: ["Access A"] };
+  await p.data.acgmeCaseStore.update((l) => l.flatMap((c) => (c.caseId === THIRD ? [] : [c.caseId === ID ? ({ ...c, ...own } as typeof c) : c])));
+  const g = await open(p, SECOND);
+  assert.deepEqual([g.card().card.ready, said(g)], [true, TAUGHT]);
+  // Closed by iOS: nothing is told, so the resident has not been seen to leave it.
+  const q = await again(t, p);
+  const h = await runOn(q, await open(q, ID), ID, SECOND);
+  assert.ok(h.said().includes(STOPPED(SECOND)), h.said());
+  assert.deepEqual([said(h), q.mock.submits, q.status(SECOND)], [TAUGHT, 1, undefined]);
+  // Submit there sends it, and the case then keeps no old word.
+  void h.card().onSubmit();
+  await until("sent", () => q.mock.submits === 2);
+  await readList(q, h, SECOND);
+  h.leave();
+  await until("no old word", () => !logged(q, SECOND).respelled);
+  assert.deepEqual([logged(q, SECOND).site, q.mock.submits], ["Main Operating Room", 2]);
+});
+
+test("S-522, D-72: once the resident has seen the case and left it, Submit all sends it, also after a restart", async (t) => {
+  const p = await other(t, [ID, SECOND, THIRD]);
+  const f = await open(p);
+  await learn(f);
+  const g = await runOn(p, f, ID, SECOND);
+  assert.ok(g.said().includes(STOPPED(SECOND)));
+  g.leave();
+  await until("seen", () => (logged(p, SECOND).respelled as { seen?: true }[]).every((r) => r.seen));
+  const q = await again(t, p);
+  const h = await open(q, THIRD);
+  await h.ready();
+  const k = await runOn(q, h, THIRD, SECOND);
+  assert.doesNotMatch(k.said(), /Submit all stopped/);
+  await until("sent", () => (k.said(), q.mock.submits === 2));
+  await readList(q, k, SECOND);
+  assert.deepEqual(q.mock.entries.map((e) => e.values["Case ID"]), [THIRD, SECOND]);
+});
+
+test("S-522, D-72: spellings forgotten before the case was seen: Submit all still stops there, and Gas's own words are gone", async (t) => {
+  const p = await other(t, [ID, SECOND]);
+  const f = await open(p);
+  await learn(f);
+  await open(p, SECOND);
+  p.asked.yes = true;
+  await f.press("Forget remembered spellings");
+  assert.doesNotMatch(JSON.stringify([logged(p), logged(p, SECOND), pairs(p)]), /Main OR|Attending A|Arterial line/);
+  const q = await again(t, p);
+  const h = await runOn(q, await open(q, ID), ID, SECOND);
+  assert.ok(h.said().includes(STOPPED(SECOND)));
+  assert.deepEqual([said(h), q.mock.submits], [TAUGHT.map(([, now]) => ["", now]), 1]);
+});
+
+test("S-522: a remembered word the phone cannot save: the case keeps Gas's word, and Submit all stops at its card", async (t) => {
+  const p = await other(t, [ID, SECOND]);
+  const f = await open(p);
+  await learn(f);
+  f.card().onSubmitAll();
+  f.said();
+  await until("sent", () => p.mock.submits === 1);
+  await readList(p, f, ID);
+  await until("the second opens", () => (f.said(), p.replaced.length));
+  (p.data.caseRecords as unknown as { change: unknown }).change = async () => Promise.reject(new Error("full"));
+  const g = await open(p, SECOND, Object.fromEntries(new URL(p.replaced[0], p.mock.url).searchParams));
+  g.said();
+  await settle();
+  g.said();
+  assert.match(g.said(), new RegExp(`Submit all stopped at ${SECOND}: set or check the fields`));
+  assert.deepEqual([logged(p, SECOND).site, g.card().card.ready, p.mock.submits], ["Main OR", false, 1]);
+});
+
+/** The Log tab's own state (features/log/quickLogState.ts), opened at the address the filing screen gives. */
+async function logTab(p: Phone, to: string) {
+  await Promise.all([p.data.templateStore, p.data.rotationStore, p.data.scheduleStore].map((s) => (s as { load(): Promise<unknown> }).load()));
+  const params: Record<string, unknown> = Object.fromEntries(new URL(to, p.mock.url).searchParams);
+  const s = screen("features/log/quickLogState.ts", p.data, {
+    "expo-router": {
+      useFocusEffect: (f: () => unknown) => void f(),
+      useRouter: () => ({ setParams: (x: object) => Object.assign(params, x), push: () => {}, replace: () => {} }),
+      useLocalSearchParams: () => ({ ...params }),
+    },
+    "features/log/caseLine": caseLine,
+    "features/log/logListsModel": logListsModel,
+    "features/log/receiptModel": receiptModel,
+    "features/log/tally": tally,
+    "features/log/toFinish": toFinish,
+    "features/case/usePageState": { useFeedback: () => ({ text: "", say: () => {} }) },
+  });
+  type State = { draft: Record<string, unknown> | null; set(patch: object): void; save(): Promise<void> };
+  const { useQuickLogState } = s.module as { useQuickLogState(acgme: boolean): State };
+  let state!: State;
+  s.module.LogTab = function LogTab() {
+    state = useQuickLogState(true);
+    return null;
+  };
+  return () => (s.draw("LogTab"), state);
+}
+
+for (const [name, stopped] of [["taught on this case", false], ["put on it by Submit all, which stopped there", true]] as const)
+  test(`S-522: Edit this case from a ready card with ACGME's words, ${name}: the sheet's Save is taken, and the case can be filed`, async (t) => {
+    const p = await other(t, [ID, SECOND]);
+    let f = await open(p);
+    await learn(f);
+    if (stopped) f = await runOn(p, f, ID, SECOND);
+    const id = stopped ? SECOND : ID;
+    const sent = p.mock.submits;
+    assert.deepEqual([f.card().card.ready, f.said().includes(STOPPED(SECOND))], [true, stopped]);
+    await f.press("Edit this case");
+    assert.equal(p.replaced.at(-1), `/log?edit=${id}`);
+    // React runs the clean-up of the screen that goes, then the effects of the one that comes, in one go.
+    f.leave();
+    const log = await logTab(p, p.replaced.at(-1)!);
+    log();
+    assert.equal(log().draft?.caseId, id, "the sheet is open");
+    await until("the note of what was seen is saved", () => (logged(p, id).respelled as { seen?: true }[]).every((r) => r.seen));
+    log().set({ asa: 3 });
+    await log().save();
+    assert.deepEqual([logged(p, id).asa, logged(p, id).attending, log().draft], [3, "A, Attending", null]);
+    assert.ok((logged(p, id).respelled as { seen?: true }[]).every((r) => r.seen), "the note is not taken back");
+    const g = await open(p, id);
+    await g.ready();
+    assert.deepEqual([said(g), p.mock.submits, p.status(id)], [TAUGHT, sent, undefined]);
+    void g.card().onSubmit();
+    await until("sent", () => p.mock.submits === sent + 1);
+    await readList(p, g, id);
+    assert.equal(p.mock.entries.at(-1)!.values.ASA, "3");
+  });
+
+/** The resident picks ASA 3, and the page's words wait from then on: `reading` has been asked for and is not yet heard. */
+const readLate = async (f: Tab) => {
+  await f.page().evaluate("window.__own = window.__gasBridge; window.__kept = []; window.__gasBridge = (m) => void window.__kept.push(m)");
+  const word = async (kind: string) => {
+    await f.page().waitForFunction(`window.__kept.some((m) => m.includes('"${kind}"'))`);
+    return f.page().evaluate(`window.__kept.find((m) => m.includes('"${kind}"'))`) as Promise<string>;
+  };
+  await f.pick("ASA", 3);
+  f.tab().props.onMessage(await word("chose"));
+  return { reading: await word("filled"), word, off: () => f.page().evaluate("window.__gasBridge = window.__own") };
+};
+const OWN = { site: "Main Operating Room", attending: "A, Attending", vascularAccess: ["Access A"] };
+
+test("S-529: the form was sent on ACGME's page and Gas's reading of it comes in the same moment: the card does not come back", async (t) => {
+  const p = await other(t, [ID], {}, OWN);
+  const f = await open(p);
+  await f.ready();
+  await f.page().evaluate(`document.addEventListener("submit", (e) => e.preventDefault())`);
+  const { reading, word } = await readLate(f);
+  await f.page().click("button[type=submit]");
+  const sent = await word("sent");
+  // One drawn screen hears both.
+  const { onMessage } = f.tab().props;
+  onMessage(sent);
+  onMessage(reading);
+  assert.equal(f.card(), undefined);
+  await until("held", () => p.status()?.status === "held");
+  assert.deepEqual([f.card(), f.spoken, p.mock.submits], [undefined, [], 0]);
+});
+
+test("S-529: a reading that comes after the form was filled again does not take the newer card's place", async (t) => {
+  const p = await other(t, [ID], {}, OWN);
+  const f = await open(p);
+  await f.ready();
+  const { reading, off } = await readLate(f);
+  await off();
+  await readAgain(f);
+  const { card } = f.card();
+  assert.deepEqual([card.ready, row(f, "asa").onPage], [true, "2"]);
+  f.tab().props.onMessage(reading);
+  await settle();
+  assert.deepEqual([f.card().card === card, f.spoken, p.mock.submits], [true, [], 0]);
+});
+
+test("S-522: two words for two make no pair, and Gas's words can still be forgotten, on every case", async (t) => {
+  const p = await other(t, [ID, SECOND], { lists: undefined }, { vascularAccess: ["Arterial line", "Central line"] });
+  const f = await open(p);
+  assert.ok(!f.titles().includes("Forget remembered spellings"), "nothing to forget");
+  for (const words of ["Access A", "Access B"]) await mouse(f, words);
+  await until("the offer", () => offers(f).length);
+  await take(f, "vascularAccess");
+  assert.deepEqual([pairs(p), said(f)], [[], [["Arterial line,Central line", "Access A,Access B"]]]);
+  f.leave();
+  // From another case: the button is about all of them.
+  const g = await open(p, SECOND);
+  p.asked.yes = true;
+  await g.press("Forget remembered spellings");
+  assert.doesNotMatch(JSON.stringify(logged(p)), /Arterial line|Central line/);
+  assert.deepEqual([logged(p).vascularAccess, g.titles().includes("Forget remembered spellings")], [["Access A", "Access B"], false]);
 });

@@ -540,6 +540,7 @@ for (const [name, other] of [["the other person", 1], ["the same option", 2]] as
     await readAgain(f);
     assert.equal(f.card().card.ready, true);
     await f.page().evaluate(`other = ${other}`);
+    p.lose("form"); // the page's word of these picks (S-529) has not reached Gas when Submit is tapped
     await f.pick("Site", 2);
     await new Promise((r) => setTimeout(r, 1200)); // the browser reads quick keys as one word
     await f.pick("Site", 1);
@@ -547,6 +548,7 @@ for (const [name, other] of [["the other person", 1], ["the same option", 2]] as
     await f.card().onSubmit();
     await until("stopped", () => f.said().includes("these fields changed after you checked them: attending"));
     assert.deepEqual([p.mock.submits, p.status()], [0, undefined]);
+    p.lose("");
     await f.press("Check the form again");
     await until("a card", () => f.card());
     assert.deepEqual([f.card().card.ready, attendingOf(f), await chosenIn(f)], [false, ["set", null], 0]);
@@ -557,6 +559,18 @@ for (const [name, other] of [["the other person", 1], ["the same option", 2]] as
     assert.match((await post).postData() ?? "", /=o1(&|$)/);
     await until("sent", () => p.mock.submits === 1);
   });
+
+test("S-529: a pick that makes the page draw another list anew: the card asks for that one by itself, before any Submit", async (t) => {
+  const p = await phone(t, [ID], { lists: { sites: ["Main OR", "Ambulatory"], attendings: ["Attending A", "Attending A"] }, form: redraws });
+  const f = await open(p);
+  await until("a card", () => f.card());
+  await f.pick("Attending", 2);
+  await until("ready", () => f.card().card.ready);
+  await f.page().evaluate("other = 1");
+  await f.pick("Site", 2);
+  await until("asked again", () => attendingOf(f)[0] === "set");
+  assert.deepEqual([f.card().card.ready, await chosenIn(f), p.mock.submits, p.status()], [false, 1, 0, undefined], "asked for, not cleared");
+});
 
 test("S-492: an attending Gas does not have, in a list a new site draws anew: the resident's pick is kept, another person is asked for", async (t) => {
   const p = await phone(t, [ID], { form: redraws });

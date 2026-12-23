@@ -160,6 +160,7 @@ export function Screen({
   onBack,
   actions,
   onRefresh,
+  steady = false,
 }: {
   title: string;
   subtitle?: string;
@@ -173,6 +174,8 @@ export function Screen({
   actions?: React.ReactNode;
   /** K-34: pull to refresh, for a screen whose content is read from elsewhere (a calendar feed). */
   onRefresh?: () => Promise<unknown>;
+  /** S-529: on iOS, what is in view stays where it is when something above it grows, shrinks or goes. */
+  steady?: boolean;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const t = useTheme(),
@@ -460,6 +463,7 @@ export function Screen({
             contentContainerStyle={s.screen}
             {...titleScroll}
             onLayout={revealSoon}
+            maintainVisibleContentPosition={steady ? { minIndexForVisible: 0 } : undefined}
             refreshControl={
               onRefresh ? (
                 <RefreshControl

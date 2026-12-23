@@ -134,8 +134,12 @@ export function rememberedOffers(pairs: readonly Pair[], intended: readonly Inte
   return offers;
 }
 
-/** S-360: what the match card says of a word that ACGME's took the place of. `kept`: false when it could not be remembered. */
-export type Replaced = { field: SpellingField; gas: string[]; acgme: string[]; kept?: false };
+/**
+ * S-360: what the match card says of a word that ACGME's took the place of. S-522: kept on the case (`respelled`) until it is
+ * sent. `seen`: the resident has had it on the filing screen. `gas` is empty once the spellings were forgotten. `kept`, never
+ * saved: false when the word could not be remembered.
+ */
+export type Replaced = { field: SpellingField; gas: string[]; acgme: string[]; seen?: true; kept?: false };
 
 export function replacedBy(was: Intended["value"], o: Offer): Replaced {
   if (o.pair) return { field: o.field, gas: [o.pair.gas], acgme: [o.pair.acgme] };
@@ -155,6 +159,17 @@ export const acgmeWord = (pairs: readonly Pair[], field: SpellingField, name: st
   pairs.find((p) => p.field === field && same(p.gas, name))?.acgme ?? name;
 
 export const withSpelling = <T extends AcgmeCase>(c: T, o: Offer): T => ({ ...c, [FIELDS[o.field]]: o.value });
+
+/** S-522: the same, and the case says what the word took the place of. */
+export const respell = <T extends AcgmeCase>(c: T, o: Offer): T => {
+  const now = replacedBy((c as unknown as Record<string, string | string[] | undefined>)[FIELDS[o.field]] ?? null, o);
+  const others = (c.respelled ?? []).filter((r) => r.field !== now.field || r.gas.join() !== now.gas.join());
+  return { ...withSpelling(c, o), respelled: [...others, now] };
+};
+
+export const isReplaced = (v: unknown): v is Replaced[] =>
+  Array.isArray(v) &&
+  v.every((r) => r && isField(r.field) && [r.gas, r.acgme].every((w) => Array.isArray(w) && w.every(word)) && (r.seen === undefined || r.seen === true));
 
 export const isPairs = (v: unknown): v is Pair[] =>
   Array.isArray(v) && v.every((p) => p && isField(p.field) && word(p.gas) && word(p.acgme));

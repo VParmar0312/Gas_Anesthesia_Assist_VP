@@ -46,11 +46,13 @@ function sorted(value: unknown): unknown {
 /**
  * S-208: `pageMark`, a fingerprint of the case page's draft when its log row was deleted (services/logTrash.ts), so
  * Restore can tell whether the page was edited since; a hash, so Trash keeps no second copy of the page's wording.
- * Key order and `reconcile` (which the log never keeps) are left out. 53-bit cyrb53 string hash.
+ * Key order, `reconcile` (which the log never keeps) and `respelled` (S-522, no edit of the page) are left out.
+ * 53-bit cyrb53 string hash.
  */
 export function draftMark(draft: AcgmeCase): string {
   const rest = { ...draft } as AcgmeCase;
   delete rest.reconcile;
+  delete rest.respelled;
   const text = JSON.stringify(sorted(rest));
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
@@ -68,7 +70,7 @@ export function draftMark(draft: AcgmeCase): string {
 export const fieldMarks = (draft: AcgmeCase): Record<string, string> =>
   Object.fromEntries(
     Object.entries(draft)
-      .filter(([key, value]) => key !== "reconcile" && value !== undefined)
+      .filter(([key, value]) => key !== "reconcile" && key !== "respelled" && value !== undefined)
       .map(([key, value]) => [key, draftMark({ [key]: value } as unknown as AcgmeCase)]),
   );
 

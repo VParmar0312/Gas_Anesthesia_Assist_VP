@@ -70,16 +70,23 @@ export function cardMatches(
 }
 
 /**
- * Airway, line and monitor words have no editor in Gas, so there the way out is ACGME's own Submit (S-491 then holds the
- * case). `unasked`: the page holds a value for the word that the resident was not seen to choose.
+ * S-529: Gas reads the page by itself after a pick or a tick there. Airway, line and monitor words have no editor in Gas,
+ * so there the way out is ACGME's own Submit (S-491 then holds the case). `unasked`: the page holds a value for the word
+ * that the resident was not seen to choose.
  */
 const nextFor = (f: Intended, unasked: boolean) =>
   Array.isArray(f.value)
-    ? `Tick ACGME's word for it on ACGME's page, then tap Read the page again.${unasked ? " If it is already ticked there, untick it and tick it again first." : ""} If that does not settle it, submit on ACGME's page yourself: this word cannot be edited in Gas.`
-    : `Pick ACGME's word for it on ACGME's page, then tap Read the page again.${unasked ? " If the one there now is right, pick another one and then this one again first." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
+    ? `Tick ACGME's word for it on ACGME's page.${unasked ? " If it is already ticked there, untick it and tick it again." : ""} If that does not settle it, submit on ACGME's page yourself: this word cannot be edited in Gas.`
+    : `Pick ACGME's word for it on ACGME's page.${unasked ? " If the one there now is right, pick another one and then this one again." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
 
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
+
+/** S-529: what a screen reader says when Gas has read the page by itself. */
+export function cardSaid(card: MatchCard): string {
+  const offered = card.rows.filter((r) => r.offer).map((r) => r.label);
+  return `Gas read ACGME's page. ${card.summary}.${offered.length ? ` You can use ACGME's spelling for ${offered.join(", ")}.` : ""}`;
+}
 
 export function matchCard(
   intended: Intended[],

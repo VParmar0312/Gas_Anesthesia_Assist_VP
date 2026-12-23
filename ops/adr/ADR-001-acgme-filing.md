@@ -70,6 +70,12 @@ own pick or tick chose it (a trusted event), never a value the page set, and nev
 word. The tap writes the case, then the form is filled and read again; it never submits. Remembered words go on the next
 case after the form check and before the first fill. Submit all stops once at each case whose word was replaced (D-72).
 
+S-529, S-522 (23 Dec 2026): 400 ms after the resident's own pick or tick in a field Gas reads, Gas reads the page again by
+itself. It only reads. It never fills, because a fill would put back, unseen, what the resident changed there on purpose; "Read
+the page again" still fills. The page can forge the message that starts it, so the message causes a reading and nothing else.
+What a word took the place of is kept on the case (`respelled`), written with the word, so Submit all stops there after a
+restart too.
+
 ## 5. Health check (does ACGME's form still match the map?)
 
 - **No server-side check.** A Gas server visiting ACGME would be the vendor access the ACGME prohibits.

@@ -25,7 +25,7 @@ import {
   ProcedureCase,
   PainCase,
 } from "./caseModel";
-import { acgmeWord, type Pair } from "./spelling";
+import { acgmeWord, isReplaced, type Pair } from "./spelling";
 import { isSample, withoutSamples } from "../sample";
 import { yearOn } from "./graduation";
 import type { Residency } from "./pace";
@@ -247,6 +247,7 @@ export function draftFromCase(
   delete copy.note;
   delete copy.legacyId;
   delete copy.reconcile;
+  delete copy.respelled;
   delete copy.tags;
   delete copy.complications;
   delete copy.sample;
@@ -301,6 +302,7 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
       (c.reconcile === undefined ||
         (Array.isArray(c.reconcile) &&
           c.reconcile.every((x: unknown) => typeof x === "string"))) &&
+      (c.respelled === undefined || isReplaced(c.respelled)) &&
       // U3.7 (S-083): the welcome sample's flag, only ever true.
       (c.sample === undefined || c.sample === true);
     if (!header || !optional) return false;
@@ -347,6 +349,7 @@ export function templateFromCase(saved: AcgmeCase): Template {
     "note",
     "legacyId",
     "reconcile",
+    "respelled",
     "tags",
     "complications",
     "sample",
@@ -498,17 +501,24 @@ export function requiredStatus(draft: AcgmeCase): string {
 
 /** Run inside the log writer queue. An unchanged row keeps its object identity
  * across unrelated appends. A replacement, restore or delete invalidates an
- * open confirmation, even if the label was reused. */
+ * open confirmation, even if the label was reused. S-522: Gas's own note of
+ * replaced words (services/respelled.ts) can change meanwhile, for the filing
+ * screen writes it as it closes. That is no edit of the case, and the newer
+ * note stays. */
 export function confirmDraft(
   rows: AcgmeCase[],
   original: AcgmeCase,
   edited: AcgmeCase,
 ): AcgmeCase[] {
-  if (original.caseId !== edited.caseId || !rows.includes(original))
+  const details = (c: AcgmeCase) => JSON.stringify({ ...c, respelled: undefined });
+  const noted = (c: AcgmeCase) =>
+    c.caseId === original.caseId && c.respelled !== original.respelled && details(c) === details(original);
+  const row = rows.includes(original) ? original : rows.find(noted);
+  if (original.caseId !== edited.caseId || !row)
     throw new Error(
       "This case changed or was removed. Cancel and reopen it from Log to review the latest details.",
     );
-  return rows.map((c) =>
-    c === original ? { ...edited, reconcile: undefined } : c,
-  );
+  const { respelled: _, ...own } = edited;
+  const next = { ...own, reconcile: undefined, ...(row.respelled ? { respelled: row.respelled } : {}) } as AcgmeCase;
+  return rows.map((c) => (c === row ? next : c));
 }

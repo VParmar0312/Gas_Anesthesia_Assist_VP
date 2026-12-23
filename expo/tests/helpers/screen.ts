@@ -2,8 +2,8 @@
  * A screen's own code run without React Native: the kit, the packages and the other features are names, the hooks keep
  * their state in slots, and content, utils, services and our own hooks (use*) are the real ones. `press` calls what the
  * resident taps; `textIn` is what is drawn. Each part of the file keeps its own state at its place in the tree, and loses
- * it when a draw leaves it out, as in React. It draws no layout, and runs effects (never their clean-up) only when asked; the
- * web audits do that.
+ * it when a draw leaves it out, as in React. It draws no layout, and runs effects only when asked, their clean-up only when
+ * the screen is closed; the web audits do that.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -43,10 +43,12 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   /** The state of each part drawn, by its place. */
   const parts = new Map<string, any[]>();
   let slots: any[] = [];
+  /** What a screen reader was told. */
+  const spoken: string[] = [];
   let at = 0;
   let drawn = new Set<string>();
   let ids = 0;
-  const due: (() => unknown)[] = [];
+  const due: (() => void)[] = [];
   const drawPart = (part: (props: object) => unknown, props: object, place: string) => {
     const outer = [slots, at] as const;
     drawn.add(place);
@@ -79,8 +81,9 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     useEffect: (f: () => unknown, deps?: unknown[]) => {
       if (!effects) return;
       const i = keep(() => ({}));
-      if (!deps || !slots[i].deps || deps.some((d, j) => d !== slots[i].deps[j])) due.push(f);
-      slots[i] = { deps };
+      const slot: { deps?: unknown[]; undo?: unknown } = { deps, undo: slots[i].undo };
+      if (!deps || !slots[i].deps || deps.some((d, j) => d !== slots[i].deps[j])) due.push(() => (slot.undo = f()));
+      slots[i] = slot;
     },
     useLayoutEffect: () => {},
     useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
@@ -93,6 +96,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     react: names({ ...react, default: react }),
     "react/jsx-runtime": { jsx: element, jsxs: element, Fragment: "Fragment" },
     "react-native": names({
+      AccessibilityInfo: { announceForAccessibility: (text: string) => void spoken.push(text) },
       AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },
       StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
@@ -140,7 +144,9 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     for (const f of due.splice(0)) f();
     return tree;
   };
-  return { module, draw };
+  /** The screen goes away: the clean-up of every effect. */
+  const close = () => [...parts.values()].flat().forEach((x) => typeof x?.undo === "function" && x.undo());
+  return { module, draw, close, spoken };
 }
 type DrawPart = (part: (props: object) => unknown, props: object, place: string) => unknown;
 /**

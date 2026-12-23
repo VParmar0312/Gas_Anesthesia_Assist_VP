@@ -5,7 +5,7 @@
  * without the nonce is dropped, and a captured message cannot be replayed.
  *
  * S-491: the structure check's nonce stays good for what its form says later (fillScript.ts staysOn, FormMessage). Such a
- * message can only hold a case back from filing.
+ * message can only hold a case back from filing or, since S-529, make Gas read the page again without filling it.
  *
  * What this does not stop: a page script that hooks JSON.stringify before Gas injects could read one nonce and race
  * the real reply. That needs ACGME's own page to be compromised; AcgmeTab.tsx already drops messages from any other

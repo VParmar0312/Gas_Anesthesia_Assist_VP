@@ -13,7 +13,7 @@ import { useSpellings } from "../../features/filing/useSpellings";
  * ready cases in turn and stops at the first that needs the resident or does not read back (content/acgme/filingRun.ts).
  */
 import React, { useMemo, useRef, useState } from "react";
-import { Alert, AppState, Platform } from "react-native";
+import { AccessibilityInfo, Alert, AppState, Platform } from "react-native";
 import { lockedNow, useScreenCover } from "../../features/AppLock";
 import { Revealed } from "../../features/Refused";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
@@ -72,6 +72,8 @@ import {
   Flow,
   leaveForm,
   learnPage,
+  lookScript,
+  onLook,
   onPageLoaded,
   onTabMessage,
   PAGE_CLOSED,
@@ -134,7 +136,7 @@ import {
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
 import { browserConfirm, confirmForget, FORGET_SPELLINGS, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
-import { cardMatches } from "../../content/acgme/matchCard";
+import { cardMatches, cardSaid } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
@@ -212,6 +214,8 @@ function FilingSession({
   const waiting = useRef<string[]>([]);
   // S-491: the structure check's nonce, on which the page says that the form was typed in or sent.
   const listening = useRef("");
+  // S-529: Gas's own reading of the page under way, for the page and screen it was asked on.
+  const looking = useRef<{ nonce: string; version: number } | null>(null);
   // S-491: the form was sent or left on ACGME's page while Gas saved the tap on Submit.
   const leftMeanwhile = useRef(false);
   // S-491: this case's form was filled before, here or on an earlier screen, and left; Submit all stops at it.
@@ -294,7 +298,7 @@ function FilingSession({
   // S-163: the local day, refreshed at midnight, so a case dated tomorrow can be filed once its day comes.
   const today = useLocalDay();
   const intended = useMemo(() => (c ? intendedValues(c) : []), [c]);
-  const spellings = useSpellings(id, intended);
+  const spellings = useSpellings(c, intended, focused && !covered && session.step === "filled" && !!session.card?.ready);
   // Ends Submit all on this case with its count when no other signal would come (S-058 review).
   const halt = (signal: RunSignal) => {
     const r = stepRun(runNow.current, signal);
@@ -490,7 +494,37 @@ function FilingSession({
     if (staysOn(script)) listening.current = nonce;
     tab.current?.inject(stampScript(script, nonce));
   };
+  // S-529: whether the page may be read now without a tap: its card is on screen and is of this case, and no Submit,
+  // write, check or Submit all is under way.
+  const canLook = () =>
+    flow.step === "filled" &&
+    !!flow.card &&
+    cardMatches(flow.card, intended, fieldMap.version) &&
+    onEntry &&
+    focused &&
+    !covered &&
+    !sending.current &&
+    !submitted.current &&
+    !spellings.taking &&
+    !filingAll(filingRun);
+  // The page says that the resident picked or ticked. It could say so by itself, so this only reads; the newest one counts.
+  const look = () => {
+    if (!canLook()) return;
+    const nonce = newNonce();
+    looking.current = { nonce, version: generation.current };
+    tab.current?.inject(stampScript(lookScript(ctx), nonce));
+  };
   const hear = (data: string) => {
+    const asked = looking.current;
+    const read = asked && acceptMessage([asked.nonce], data).data;
+    if (read) {
+      looking.current = null;
+      const next = generation.current === asked.version && canLook() ? onLook(ctx, flow, read) : flow;
+      if (next === flow) return;
+      setFlow((now) => onLook(ctx, now, read));
+      if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(cardSaid(next.card!));
+      return;
+    }
     const active = submitted.current;
     if (active) {
       const response = acceptMessage([active.nonce], data).data;
@@ -532,6 +566,7 @@ function FilingSession({
       const said = acceptMessage([listening.current], data).data;
       const form = said && parseFormMessage(said);
       if (!form) return;
+      if (form.what === "chose") return look();
       if (form.what !== "typed" && sending.current && !submitted.current) {
         generation.current++;
         leftMeanwhile.current = true;
@@ -559,6 +594,8 @@ function FilingSession({
     }
     // S-491: the page that took the form's place has loaded, so the case list can open.
     if (flow.step !== "submitted" && next.held) setPageLoaded(true);
+    // S-529: a reading still under way is of a form that is gone, or that is read anew.
+    if (next.step !== "filled") looking.current = null;
     if (next.entered && !flow.entered) {
       if (filledForms.has(c.caseId)) setLeftBefore(true);
       filledForms.add(c.caseId);
@@ -765,7 +802,7 @@ function FilingSession({
     if (flow.step === "filled" && flow.note && !submitting)
       return needs(flow.note);
     // S-360, D-72: Submit all sends only what the resident has seen. The case it was started on is on screen.
-    const respelled = filingRun.mode === "all" && filingRun.batch.at > 0 && spellings.replaced.length > 0;
+    const respelled = filingRun.mode === "all" && filingRun.batch.at > 0 && spellings.replaced.some((r) => !r.seen);
     const unseen = respelled && flow.step === "filled" && flow.card?.ready && stallSignal(filingRun, c.caseId, "replaced");
     if (unseen) return { key: "stall|replaced", signal: unseen };
     if (flow.step === "filled" && flow.card && !submitting)
@@ -775,9 +812,7 @@ function FilingSession({
             key: `ready|${c.caseId}`,
             signal: { type: "cardReady", caseId: c.caseId },
           }
-        : needs(
-            "set or check the fields on its match card, then read the page again.",
-          );
+        : needs("set or check the fields on its match card.");
     if (flow.step === "unhealthy")
       return needs("ACGME's form does not match Gas's field map.");
     if (flow.step === "open" && flow.note) return needs(flow.note);
@@ -825,6 +860,7 @@ function FilingSession({
       title={fileTitle(c)}
       subtitle={fileSubtitle(c, uncertain ? "Check case list" : (STATUS[state.status] ?? state.status), today)}
       back
+      steady
     >
       {progress ? (
         <Card tone="blue">
