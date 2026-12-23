@@ -7,6 +7,8 @@ import { countsTowardLabels } from "./acgme/explainLabels";
 import { dayTitle } from "../utils/dayTitle";
 import { caseProblems, inSentence, uniqueCaseId } from "./acgme/caseModel";
 import { BY_WORD, CHECK_LIST } from "./acgme/filingScreen";
+import { yearFault } from "./acgme/graduation";
+import type { Residency } from "./acgme/pace";
 import { DELETED_FROM_LOG } from "./acgme/trash";
 import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
@@ -64,13 +66,18 @@ export interface ConfirmRow {
   suggested?: true;
   /** The field is owed: the value is "Not set" and the row is drawn in the caution role. */
   missing?: true;
+  /** S-239: what is wrong with the value, drawn under it (LogConfirmCard). */
+  fault?: string;
 }
 
 /** U3.3 fix (rule 8): the day as Today's title writes it ("Sun 20 Dec"), the same on every phone language. */
 const day = (iso: string) => dayTitle(iso);
 
-/** The ACGME fields the sheet changes, in the form's order; nothing is hidden, an owed field says "Not set". */
-export function confirmRows(c: GasCase): ConfirmRow[] {
+/**
+ * The ACGME fields the sheet changes, in the form's order; nothing is hidden, an owed field says "Not set". With the
+ * residency, the year row says when the case's date falls in another year (S-239).
+ */
+export function confirmRows(c: GasCase, residency?: Residency): ConfirmRow[] {
   const d = c.draft;
   const missing = owed(c);
   const suggested = new Set<string>(suggestedFields(c));
@@ -97,6 +104,8 @@ export function confirmRows(c: GasCase): ConfirmRow[] {
     ),
     row("ageBand", "Age band", d.ageBand, "Patient age band"),
   ];
+  const fault = yearFault(d, residency);
+  if (fault) rows[1].fault = fault;
   if (d.kind === "procedure") {
     rows.push(
       row(

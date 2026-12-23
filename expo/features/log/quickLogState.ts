@@ -32,12 +32,9 @@ import { useGivenLog } from "./useGivenLog";
 import type { LogField } from "../../content/logQuestions";
 import { answerLogged, confirmLogged } from "../../services/workspaceLog";
 import { feel } from "../../services/haptics";
-import {
-  rotationOn,
-  templatesForService,
-  usualCase,
-} from "../../content/rotations";
+import { rotationOn, templatesForService, usualCase } from "../../content/rotations";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
+import { editDraft, yearByDate } from "../../content/acgme/graduation";
 import {
   canSave,
   defaultsFrom,
@@ -147,7 +144,7 @@ export function useQuickLogState(acgme: boolean) {
       const next = t
         ? draftFromTemplate(t, defaultsFrom(cases, date, homeSite(), calendarSite(cases, date), homeAttending(), homeResidency()))
         : source
-          ? draftFromCase(source, date)
+          ? yearByDate(draftFromCase(source, date), homeResidency())
           : null;
       if (next) {
         setEditing(null);
@@ -176,7 +173,7 @@ export function useQuickLogState(acgme: boolean) {
   const set = (patch: Partial<AcgmeCase>) => {
     if (writing.current) return;
     setDirty(true);
-    setDraft((d) => (d ? ({ ...d, ...patch } as AcgmeCase) : d));
+    setDraft((d) => (d ? editDraft(d, patch, homeResidency(), editing ? asLogged(editing) : d) : d));
   };
 
   const { text: note, say: setNote } = useFeedback();
@@ -294,10 +291,10 @@ export function useQuickLogState(acgme: boolean) {
   const logTally = () =>
     void write(async () => {
       if (draft) return;
-      const out = tallyRepeat(given, tally, localDate());
+      const out = tallyRepeat(given, tally, localDate())?.map((c) => yearByDate(c, homeResidency()));
       setSaved(null);
       if (!out) {
-        if (last) begin(draftFromCase(last, localDate()));
+        if (last) begin(yearByDate(draftFromCase(last, localDate()), homeResidency()));
         return;
       }
       await acgmeCaseStore.update((v) => [...v, ...out]);
@@ -380,13 +377,13 @@ export function useQuickLogState(acgme: boolean) {
     startUsual: () => {
       if (!usual) return;
       setSaved(null);
-      begin(draftFromCase(usual, localDate()));
+      begin(yearByDate(draftFromCase(usual, localDate()), homeResidency()));
     },
     startLast: () => {
       if (!last) return;
       if (tally > 1) return logTally();
       setSaved(null);
-      begin(draftFromCase(last, localDate()));
+      begin(yearByDate(draftFromCase(last, localDate()), homeResidency()));
     },
     startTemplate,
     holdTemplate,

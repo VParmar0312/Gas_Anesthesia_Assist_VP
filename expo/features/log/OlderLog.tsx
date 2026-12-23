@@ -8,9 +8,11 @@ import { Button, Notice, Txt } from "../../components/ui";
 import {
   acgmeCaseStore,
   caseStore,
+  homeResidency,
   preferencesStore,
   useStore,
 } from "../../services/data";
+import { yearByDate } from "../../content/acgme/graduation";
 import { fromCaseRecord, unmigrated } from "../../content/acgme/migrate";
 import { olderLogOffer, type OlderLogPlace } from "./olderLogModel";
 
@@ -40,7 +42,7 @@ export function OlderLog({
       // Recomputed inside the update, so a second tap cannot add the same record twice.
       await acgmeCaseStore.update((v) => [
         ...v,
-        ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)),
+        ...unmigrated(older.data, v).map((r) => fromCaseRecord(r)).map((c) => yearByDate(c, homeResidency())),
       ]);
     } catch (e) {
       fail(e);

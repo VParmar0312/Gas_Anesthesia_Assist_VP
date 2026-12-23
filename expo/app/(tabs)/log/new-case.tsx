@@ -19,7 +19,8 @@ import {
 } from "../../../components/ui";
 import { View, useWindowDimensions } from "react-native";
 import { metrics } from "../../../constants/theme";
-import { acgmeCaseStore, caseStore, preferencesStore, useStore } from "../../../services/data";
+import { acgmeCaseStore, caseStore, homeResidency, preferencesStore, useStore } from "../../../services/data";
+import { yearByDate } from "../../../content/acgme/graduation";
 import { fromCaseRecord, unmigrated } from "../../../content/acgme/migrate";
 import { logView } from "../../../content/onboarding";
 import { CaseRecord, creditOptions, isCases } from "../../../content/cases";
@@ -210,7 +211,7 @@ function Form({ existing }: { existing?: CaseRecord }) {
             title="Bring it into your log"
             action={async () => {
               // Checked inside the update, so a second tap cannot add the same record twice.
-              await acgmeCaseStore.update((v) => [...v, ...unmigrated([saved], v).map((r) => fromCaseRecord(r))]);
+              await acgmeCaseStore.update((v) => [...v, ...unmigrated([saved], v).map((r) => fromCaseRecord(r)).map((c) => yearByDate(c, homeResidency()))]);
               toLog();
             }}
           />

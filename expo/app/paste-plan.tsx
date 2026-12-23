@@ -170,10 +170,11 @@ function DetailedPlan() {
       ...board.map((b) => b.draft.caseId),
       ...workspace.map((w) => w.draft.caseId),
     ]);
-    const ctx = defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency());
     // S-005: "Just log it" never stops here for a missing field; the log sheet asks for it on the case page.
     // S-075: a case is never logged in the future; the intake day defaults to tomorrow.
     const day = logNow ? logDay(today, date) : date;
+    // S-239: the year is the case's own day's.
+    const ctx = defaultsFrom(cases, day, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency());
     const r = logNow
       ? { planned: plannedForLog(parsed!, answers, ctx, day, taken) }
       : plannedFromPlan(parsed!, answers, ctx, day, taken);
@@ -399,7 +400,7 @@ function DetailedPlan() {
                 const r = plannedFromPlan(
                   parsed!,
                   answers,
-                  defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()),
+                  defaultsFrom(cases, date, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()),
                   date,
                   new Set([
                     ...cases.map((c) => c.caseId),

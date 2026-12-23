@@ -3,6 +3,7 @@
  * resident set (D-16) and the cases. ACGME case logs become view-only after the program archives a graduate
  * (ops/ACGME-RULES.md §5), so Gas reminds the resident to keep a copy; Gas never edits ACGME.
  */
+import { validCaseDate } from "./caseDate";
 import { AcgmeCase } from "./caseModel";
 import { Residency, residencyEnd } from "./pace";
 
@@ -37,17 +38,57 @@ export function expectedYear(r: Residency, date: string): number {
   return Math.min(r.years, Math.max(1, years + 1));
 }
 
-/** Cases whose year in program differs from the year their date falls in. Cases before the start are skipped. */
+type Year = AcgmeCase["yearInProgram"];
+
+/** S-239: the year a case on this date takes. Undefined with no start date, a date half typed, or one before the start. */
+export const yearOn = (r: Residency | undefined, date: string): Year | undefined =>
+  r && validCaseDate(date) && date >= r.start ? (expectedYear(r, date) as Year) : undefined;
+
+/** S-239: true while the case's year is the one the resident chose. A year a backup brought since is not. */
+const byHand = (c: AcgmeCase) => c.yearByHand === c.yearInProgram;
+
+/** S-239: a new case with the year of its own date, unless the resident chose one. The same object when nothing changes. */
+export function yearByDate<T extends AcgmeCase | undefined>(c: T, r: Residency | undefined): T {
+  const year = c && !byHand(c) ? yearOn(r, c.date) : undefined;
+  return c && year && year !== c.yearInProgram ? { ...c, yearInProgram: year } : c;
+}
+
+/** S-239: what the confirm row says when the case's year is not the one its date falls in, chosen by hand or not. */
+export function yearFault(c: AcgmeCase, r: Residency | undefined): string | undefined {
+  const year = yearOn(r, c.date);
+  return year && year !== c.yearInProgram ? `Your residency dates say year ${year}` : undefined;
+}
+
+/**
+ * S-239: the one rule for an edit. A year the resident picks is theirs and holds. A new date takes its own year, unless
+ * the year was picked, or already differed from the date of the case as `opened`: nothing tells whether an older case's
+ * year was picked, so it is held but never marked, and the Log tab's notice and Fix my year still reach it. A sheet that
+ * saves later passes `opened`, for the date passes through values that are no date while it is typed.
+ */
+export function editDraft(c: AcgmeCase, patch: Partial<AcgmeCase>, r?: Residency, opened = c): AcgmeCase {
+  const next = { ...c, ...patch } as AcgmeCase;
+  if (patch.yearInProgram !== undefined) {
+    if (yearFault(c, r) || next.yearInProgram !== c.yearInProgram) next.yearByHand = next.yearInProgram;
+  } else if (next.date !== c.date && !byHand(c) && !yearFault(opened, r)) {
+    next.yearInProgram = yearOn(r, next.date) ?? c.yearInProgram;
+  }
+  return next;
+}
+
+/**
+ * Cases whose year in program differs from the year their date falls in. Cases before the start are skipped, and one
+ * whose year the resident chose (S-239).
+ */
 export function yearMismatches(cases: AcgmeCase[], r: Residency): AcgmeCase[] {
   return cases.filter(
-    (c) => c.date >= r.start && c.yearInProgram !== expectedYear(r, c.date),
+    (c) => c.date >= r.start && c.yearInProgram !== expectedYear(r, c.date) && !byHand(c),
   );
 }
 
 /** "Fix my year": the same cases with the year from their date. Only this resident's Gas copy changes. */
 export function fixYears(cases: AcgmeCase[], r: Residency): AcgmeCase[] {
   return cases.map((c) =>
-    c.date >= r.start && c.yearInProgram !== expectedYear(r, c.date)
+    c.date >= r.start && c.yearInProgram !== expectedYear(r, c.date) && !byHand(c)
       ? ({
           ...c,
           yearInProgram: expectedYear(r, c.date) as 1 | 2 | 3 | 4,

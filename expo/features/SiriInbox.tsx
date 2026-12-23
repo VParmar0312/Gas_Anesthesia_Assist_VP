@@ -142,7 +142,7 @@ function InboxCard({
         action={async () => {
           const r = caseFromInboxItem(
             item,
-            defaultsFrom(cases, localDate(), homeSite(), calendarSite(cases, localDate()), homeAttending(), homeResidency()),
+            defaultsFrom(cases, item.capturedOn, homeSite(), calendarSite(cases, localDate()), homeAttending(), homeResidency()),
             answers,
             new Set(cases.map((c) => c.caseId)),
           );

@@ -26,7 +26,7 @@ import {
   PainCase,
 } from "./caseModel";
 import { isSample, withoutSamples } from "../sample";
-import { expectedYear } from "./graduation";
+import { yearOn } from "./graduation";
 import type { Residency } from "./pace";
 
 type ProcedureBody = Omit<
@@ -128,10 +128,9 @@ export type Context = {
 
 /**
  * Defaults for a new draft: the most recent case's year, site and attending (D-11 learned defaults start here). S-010
- * (W-12 rescoped): before the first case, the site typed at onboarding (Preferences homeSite) fills the site. U3.7
- * (S-083, review fix): before the first real case, the year in program is the one the residency start puts today in
- * (the first-run sheet's CA-year chip or the Log tab's residency form), not year 1, so a CA-2's first case is not
- * flagged as a year mismatch (LogNotices compares with the same expectedYear).
+ * (W-12 rescoped): before the first case, the site typed at onboarding (Preferences homeSite) fills the site. S-239:
+ * with a residency start (the first-run sheet's CA-year chip or the Log tab's residency form), the year in program is
+ * the one `today` falls in, not the last case's; LogNotices compares with the same expectedYear.
  */
 export function defaultsFrom(
   cases: AcgmeCase[],
@@ -150,9 +149,7 @@ export function defaultsFrom(
   const lastNamed = (key: "site" | "attending") => mostRecent(cases.filter((c) => c[key].trim()))?.[key];
   return {
     today,
-    yearInProgram:
-      last?.yearInProgram ??
-      (residency ? (expectedYear(residency, today) as Context["yearInProgram"]) : 1),
+    yearInProgram: yearOn(residency, today) ?? last?.yearInProgram ?? 1,
     site: daySite || lastNamed("site") || homeSite,
     attending: lastNamed("attending") || homeAttending,
   };
@@ -252,6 +249,8 @@ export function draftFromCase(
   delete copy.tags;
   delete copy.complications;
   delete copy.sample;
+  // S-239: a year chosen by hand belongs to its own case.
+  delete copy.yearByHand;
   return { ...copy, caseId: newCaseId(random), date: today };
 }
 
@@ -278,6 +277,7 @@ export function isAcgmeCases(value: unknown): value is AcgmeCase[] {
     const header =
       typeof c.date === "string" &&
       [1, 2, 3, 4].includes(c.yearInProgram) &&
+      (c.yearByHand === undefined || [1, 2, 3, 4].includes(c.yearByHand)) &&
       (ageBands as readonly string[]).includes(c.ageBand) &&
       typeof c.site === "string" &&
       typeof c.attending === "string";
@@ -340,6 +340,7 @@ export function templateFromCase(saved: AcgmeCase): Template {
     "caseId",
     "date",
     "yearInProgram",
+    "yearByHand",
     "site",
     "attending",
     "note",

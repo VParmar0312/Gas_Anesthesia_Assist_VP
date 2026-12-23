@@ -24,6 +24,8 @@ import {
   procedureCategories,
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
+import { yearOn } from "./graduation";
+import type { Residency } from "./pace";
 import { csvColumns } from "./exportCases";
 import { listDate } from "./reconcile";
 import { clearAge, parseBoardLine } from "./board";
@@ -364,6 +366,8 @@ export function readCaseList(
   defaults: Defaults,
   random?: () => number,
   trashed: readonly string[] = [],
+  /** S-239: a row with no year of its own takes the year its date falls in. */
+  residency?: Residency,
 ): CaseList {
   const [top, ...listed] = listRows(text);
   if (!top) return { columns: [], rows: [] };
@@ -373,7 +377,7 @@ export function readCaseList(
   const body = comma ? listed.map((r) => ({ ...r, cells: r.cells.slice(0, -1) })) : listed;
   const head = top.cells.map((h) => h.trim());
   if (isGasHeader(head))
-    return readGasExport(head, body, existing, defaults, random, trashed);
+    return readGasExport(head, body, existing, defaults, random, trashed, residency);
   const columns = head.map((h) => ({ header: h, as: classifyHeader(h) }));
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
   const trusted = trustedRows(body, columns);
@@ -409,7 +413,7 @@ export function readCaseList(
       ) ?? parseBoardLine(`x ${procedure} ${categoryText}`, [])?.category;
     const asa = asaFrom(get("asa"));
     const year = Number(
-      /([1-4])/.exec(get("year"))?.[1] ?? defaults.yearInProgram,
+      /([1-4])/.exec(get("year"))?.[1] ?? yearOn(residency, date) ?? defaults.yearInProgram,
     ) as 1 | 2 | 3 | 4;
     const caseId = uniqueCaseId(ids, random);
     ids.add(caseId);
@@ -485,6 +489,7 @@ function readGasExport(
   defaults: Defaults,
   random: (() => number) | undefined,
   trashed: readonly string[],
+  residency: Residency | undefined,
 ): CaseList {
   const names = new Set(csvColumns(true));
   const columns = head.map((header) => {
@@ -537,10 +542,11 @@ function readGasExport(
     const note = clean("private_note").slice(0, 1000);
     const tags = known(caseTags, "tags");
     const problems = known(complications, "complications");
+    const date = listDate(get("date")) ?? "";
     const header = {
       caseId,
-      date: listDate(get("date")) ?? "",
-      yearInProgram: ([1, 2, 3, 4].includes(year) ? year : defaults.yearInProgram) as 1 | 2 | 3 | 4,
+      date,
+      yearInProgram: ([1, 2, 3, 4].includes(year) ? year : (yearOn(residency, date) ?? defaults.yearInProgram)) as 1 | 2 | 3 | 4,
       ageBand: ageFrom(get("age_band")) ?? ("12 to <65 years" as const),
       // S-370: a blank one is still owed; filled from the last case it read as if it had been written.
       site: clean("site"),

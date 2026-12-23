@@ -14,6 +14,8 @@ import {
   type PainEntry,
 } from "./acgme/caseModel";
 import { validCaseDate } from "./acgme/caseDate";
+import { editDraft } from "./acgme/graduation";
+import type { Residency } from "./acgme/pace";
 import { boardAsa } from "./boardAsa";
 import { dayTitle } from "../utils/dayTitle";
 import {
@@ -155,16 +157,19 @@ function withTypedE(before: GasCase, next: GasCase): GasCase {
 const typedEHint = (asa: number) =>
   `You typed ASA ${asa}E. Choosing ${asa} also turns on Emergency.`;
 /** The draft fields an answer changed, for the log's own copy of a logged case: the class takes Emergency with it only
- * when the answer turned it on or off. */
+ * when the answer turned it on or off, and the date its year in program only when that changed (S-239). */
 export const savedFields = (
   field: ReopenField,
   before: GasCase,
   after: GasCase,
 ): string[] => {
   const e = (c: GasCase) => c.draft.kind === "procedure" && c.draft.emergency;
+  const year = (["yearInProgram", "yearByHand"] as const).filter(
+    (f) => f !== field && before.draft[f] !== after.draft[f],
+  );
   return field === "asa" && e(before) !== e(after)
     ? ["asa", "emergency"]
-    : [field];
+    : [field, ...year];
 };
 
 export function logQuestions(
@@ -286,7 +291,7 @@ export function answerLogQuestion(
   }
   const next: GasCase = {
     ...c,
-    draft: { ...c.draft, ...patch } as AcgmeCase,
+    draft: editDraft(c.draft, patch as Partial<AcgmeCase>),
     updatedAt: now.toISOString(),
   };
   return { ...next, status: deriveStatus(next) };
@@ -530,6 +535,8 @@ export function changeLogAnswer(
   field: ReopenField,
   values: readonly string[],
   now: Date,
+  /** S-239: with it, a changed date brings its own year in program (editDraft). */
+  residency?: Residency,
 ): GasCase {
   if (!values.length || !reopenApplies(c, field)) return c;
   const d = c.draft;
@@ -576,7 +583,7 @@ export function changeLogAnswer(
       patch = { [field]: v };
     }
   }
-  const draft = { ...d, ...patch } as AcgmeCase;
+  const draft = editDraft(d, patch as Partial<AcgmeCase>, residency);
   const asked = (c.asks ?? []).some((a) => a.field === field);
   if (!asked && JSON.stringify(draft) === JSON.stringify(d)) return c;
   const edited: GasCase = { ...c, draft, updatedAt: now.toISOString() };

@@ -15,7 +15,7 @@ import {
   Notice,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, useStore } from "../services/data";
 import { addRows } from "../services/workspaceLog";
 import {
   readCaseList,
@@ -50,7 +50,7 @@ export default function CaseImport() {
   const [anyway, setAnyway] = useState<ImportRow[]>([]);
   const readList = (text: string) => {
     setRead(
-      readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId)),
+      readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency()),
     );
     setPasted("");
     setNote("");

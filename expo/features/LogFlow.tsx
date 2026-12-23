@@ -16,7 +16,7 @@ import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
-import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
@@ -118,7 +118,7 @@ export function LogFlow({
     feel("answerChosen");
     setEditing(null);
     const at = new Date();
-    const to = (x: GasCase) => changeLogAnswer(x, field, values, at);
+    const to = (x: GasCase) => changeLogAnswer(x, field, values, at, homeResidency());
     void save(to, (before, after) => savedFields(field, before, after));
   };
   // "Log and file now" is offered only for a complete case that would be in Ready to file the moment it is logged.
@@ -310,7 +310,7 @@ export function LogFlow({
             title={c.draft.procedure?.trim() || "This case"}
             // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, display
             // only (no editor exists for them), then the confirmation rows, so the Log button logs none unseen.
-            rows={logSheetRows(c)}
+            rows={logSheetRows(c, homeResidency())}
             // S-177 fix (hierarchy): the list opens with the case's label; a label that is not a Gas label has its fault
             // under it and its fix as the row's own button, so both show together on the smallest phone, and the new
             // label shows in the same place once it is made.

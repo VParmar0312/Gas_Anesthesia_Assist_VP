@@ -1,6 +1,7 @@
 import { suggestedFields, type EnrichField, type GasCase } from "../../content/caseWorkspace";
 import { confirmRows, type ConfirmRow } from "../../content/logFlow";
 import type { ReopenField } from "../../content/logQuestions";
+import type { Residency } from "../../content/acgme/pace";
 
 /**
  * S-179 (stranger review of a346f7c): the values a wrap-up case that owes nothing would be filed with, drawn under its
@@ -83,10 +84,10 @@ export type LogSheetRow = Omit<ConfirmRow, "field"> & { field?: ReopenField };
  * (SE), above the pinned Log button, not below the fold (fix pass, design review). The same rows the wrap-up adds
  * (S-189), without their `field`. What the resident typed for airway, lines and monitoring comes last (S-326).
  */
-export function logSheetRows(c: GasCase): LogSheetRow[] {
+export function logSheetRows(c: GasCase, residency?: Residency): LogSheetRow[] {
   const extras = suggestedExtras(c).map(({ label, value, suggested }) => ({ label, value, suggested }));
   const typed = typedExtras(c).map(({ label, value }) => ({ label, value }));
-  return [...extras, ...confirmRows(c), ...typed];
+  return [...extras, ...confirmRows(c, residency), ...typed];
 }
 
 /** S-189: whether a row is one of the extra rows (a build's suggested procedure, airway, lines or monitoring). */

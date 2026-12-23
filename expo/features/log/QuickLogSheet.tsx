@@ -6,6 +6,7 @@
 import React from "react";
 import { View } from "react-native";
 import { Accordion, Button, Check, Choice, Field, Notice, Txt } from "../../components/ui";
+import { StatusRow } from "../../components/flow";
 import { CaseEditorSheet } from "../CaseEditorSheet";
 import {
   AcgmeCase,
@@ -27,6 +28,8 @@ import {
   knownValues,
 } from "../../content/acgme/quickLog";
 import { describeFindings } from "../../utils/deidentify";
+import { yearFault } from "../../content/acgme/graduation";
+import { homeResidency } from "../../services/data";
 import { countsLine, summary } from "./caseLine";
 import { NO_CATEGORY, recentDays } from "../../content/logQuestions";
 import { dayTitleIn } from "../../utils/dayTitle";
@@ -66,6 +69,8 @@ export function QuickLogSheet({
   onSave: (later: boolean) => void;
 }) {
   const days = recentDays(today);
+  // S-239: said here, before Save, in the log sheet's words.
+  const yearSays = yearFault(draft, homeResidency());
   return (
     <CaseEditorSheet
       title={editing ? "Review saved case" : "Confirm case"}
@@ -113,6 +118,7 @@ export function QuickLogSheet({
         muted
         size={13}
       >{`${draft.caseId} · ${dayTitleIn(draft.date, today)} · year ${draft.yearInProgram}`}</Txt>
+      {yearSays ? <StatusRow title={yearSays} /> : null}
       <Txt bold>{summary(draft)}</Txt>
       {!teamOnCard && (
         <Txt>{`${draft.site || "Site not set"} · ${draft.attending || "Attending not set"}`}</Txt>

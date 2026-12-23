@@ -83,10 +83,9 @@ translated at fill time, so the receipt and the case agree.
 | `draft` | Missing a required ACGME field | Gas |
 | `ready` | Complete; not yet opened on ACGME | Gas |
 | `held` | From a backup, or its filing status was reset: Gas cannot tell whether it is on ACGME. Never offered for filing | Restore or reset (S-238); left only by a list read or the resident's "Not on ACGME" |
-| `byWord` | The resident says it is on ACGME; Gas has not read it there. Never offered for filing | Read from backups since S-238; first written by S-351 |
+| `byWord` (S-351) | The resident said the case is on ACGME; Gas has not read it there. Never offered for filing, never shown as filed | The resident's "Already on ACGME", from no state, draft, ready or held. Only their "Not on ACGME after all" undoes it, after a question; Reset filing status makes it held |
 | `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list | Read-back |
 | `filed` | Seen in the resident's ACGME list, with ACGME case number and time | Read-back only |
-| `byWord` (S-351) | The resident said the case is on ACGME; Gas has not read it there. Never offered for filing, never shown as filed | The resident's "Already on ACGME", from no state, draft, ready or held. Only their "Not on ACGME after all" undoes it, after a question; Reset filing status makes it held |
 | `on ACGME, not in Gas` / `needs resolution` | From reconciliation (§6.1) | Read-back |
 
 Nothing else sets `filed`. Editing a filed case in Gas marks it `changed since filing` and offers the steps to edit it

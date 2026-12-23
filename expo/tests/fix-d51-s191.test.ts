@@ -83,7 +83,7 @@ test("S-191: a suggested procedure gets its own marked row; a case with no sugge
 
 test("S-191: the log sheet's card draws logSheetRows, and a row without a field is never a button", () => {
   const flow = flat(fileText("features/LogFlow.tsx"));
-  assert.match(flow, /rows=\{logSheetRows\(c\)\}/);
+  assert.match(flow, /rows=\{logSheetRows\(c, homeResidency\(\)\)\}/);
   assert.doesNotMatch(flow, /rows=\{confirmRows\(c\)\}/, "the sheet no longer draws the confirmation rows alone");
   // LogConfirmCard: a row is a button only with both onEdit and its own field; the chevron follows the same field.
   const card = flat(fileText("components/flow/LogConfirmCard.tsx"));

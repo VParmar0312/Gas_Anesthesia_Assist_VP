@@ -37,6 +37,7 @@ import {
   staffNames,
   Template,
 } from "../../content/acgme/quickLog";
+import { yearByDate } from "../../content/acgme/graduation";
 import { uniqueCaseId } from "../../content/acgme/caseModel";
 import { feel } from "../../services/haptics";
 import { markJustCaptured } from "../caseMotion";
@@ -372,7 +373,8 @@ function CapturePage() {
     return id;
   };
   const keep = async (first: GasCase, rest: GasCase[] = [], logNow = false) => {
-    const items = [first, ...rest];
+    // S-239: the defaults are today's; each case takes the year of its own day.
+    const items = [first, ...rest].map((c) => ({ ...c, draft: yearByDate(c.draft, homeResidency()) }));
     await workspaceStore.update((current) => {
       const used = new Set(current.map((c) => c.draft.caseId));
       const ids = new Set(current.map((c) => c.id));

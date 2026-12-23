@@ -72,6 +72,8 @@ type Header = {
   date: string;
   /** "Year in Program" as the ACGME form asks it (1–4; FCSE year is 1). */
   yearInProgram: 1 | 2 | 3 | 4;
+  /** S-239: the year the resident chose themselves. It holds only while it is also the case's year (graduation.ts). */
+  yearByHand?: 1 | 2 | 3 | 4;
   ageBand: AgeBand;
   /** Exactly as the program's ACGME site and attending lists spell them (ledger row D-09). */
   site: string;

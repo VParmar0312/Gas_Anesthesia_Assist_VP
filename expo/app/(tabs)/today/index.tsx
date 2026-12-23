@@ -22,6 +22,7 @@ import {
   acgmeCaseStore,
   caseStore,
   filingStore,
+  homeResidency,
   preferencesStore,
   targetStore,
   usePreference,
@@ -35,6 +36,7 @@ import { paceRows, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
+import { yearByDate } from "../../../content/acgme/graduation";
 import { useGivenLog } from "../../../features/log/useGivenLog";
 import { useProgressLog } from "../../../features/log/useProgressLog";
 import { feel } from "../../../services/haptics";
@@ -401,7 +403,7 @@ function RepeatLast() {
   const heldCase = held ? log.find((c) => c.caseId === held.id) : undefined;
   // W-09: a hold logs a complete copy at once; an incomplete one opens the confirm card instead.
   const holdRepeat = async () => {
-    const copy = quickRepeat(given, localDate());
+    const copy = yearByDate(quickRepeat(given, localDate()), homeResidency());
     if (!copy) {
       router.push({ pathname: "/(tabs)/log", params: { repeat: "last" } });
       return;

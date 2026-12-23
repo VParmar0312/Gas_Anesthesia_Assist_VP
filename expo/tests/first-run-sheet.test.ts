@@ -107,9 +107,10 @@ test("U3.7 review fix: with a CA-2 chip and no real case yet, the first real cas
     site: "Sample site", attending: "Sample attending", pain: "New patient evaluation", sample: true,
   } as AcgmeCase;
   assert.equal(defaultsFrom([sample], today, "", "", "", residency).yearInProgram, 2);
-  // Once a real case is logged, its year leads, as before; with no residency set, year 1 as before.
+  // S-239: the date's year leads a logged case's too; with no residency set, the last case's year, then year 1.
   const real = { ...sample, caseId: "G-RRRR2", sample: undefined, yearInProgram: 3 } as AcgmeCase;
-  assert.equal(defaultsFrom([real], today, "", "", "", residency).yearInProgram, 3);
+  assert.equal(defaultsFrom([real], today, "", "", "", residency).yearInProgram, 2);
+  assert.equal(defaultsFrom([real], today).yearInProgram, 3);
   assert.equal(defaultsFrom([], today).yearInProgram, 1);
   // The reader the capture paths pass: undefined until a start date is set, the programme length from the preferences.
   const data = flat("services", "data.ts");

@@ -239,10 +239,12 @@ function withFields(
 export const fixLoggedYears = (cases: Cases, residency: Residency, now: Date): Promise<void> =>
   cases.change((lists) => {
     const log = fixYears(lists.log, residency);
-    const years = new Map(log.filter((r) => r.date >= residency.start).map((r) => [r.caseId, String(r.yearInProgram)]));
+    const years = new Map(log.filter((r) => r.date >= residency.start).map((r) => [r.caseId, r.yearInProgram]));
     const pages = lists.pages.map((c) => {
       const year = years.get(c.draft.caseId);
-      return year && year !== String(c.draft.yearInProgram) ? changeLogAnswer(c, "yearInProgram", [year], now) : c;
+      return year && year !== c.draft.yearInProgram
+        ? { ...c, draft: { ...c.draft, yearInProgram: year }, updatedAt: now.toISOString() }
+        : c;
     });
     return { next: { ...lists, log, pages }, result: undefined };
   });

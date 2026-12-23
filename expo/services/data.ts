@@ -512,8 +512,8 @@ export function homeAttending(): string {
 }
 
 /**
- * U3.7 (S-083, review fix): the residency the resident set, for defaultsFrom's year in program before the first real
- * case; undefined until a start date is set (a CA-year chip in the first-run sheet or the Log tab's residency form).
+ * U3.7 (S-083, review fix): the residency the resident set, for the year in program of a case's own date (S-239);
+ * undefined until a start date is set (a CA-year chip in the first-run sheet or the Log tab's residency form).
  */
 export function homeResidency(): Residency | undefined {
   const p = preferencesStore.snapshot().data;
