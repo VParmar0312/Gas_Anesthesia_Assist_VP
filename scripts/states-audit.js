@@ -78,9 +78,9 @@ const server = http
         if (!text.trim()) errors.push("Empty screen after initial render");
         const changed = await page.evaluate(([put, keep]) => keep.filter((key) => localStorage.getItem(key) !== put[key]), [put, keep]);
         if (changed.length) errors.push("Damaged keys changed: " + changed.join(", "));
-        // Today and the Log say it; the crisis pages open as ever.
+        // Today, the Log and a link to a case say it; the crisis pages open as ever.
         const say = { "damaged record": "1 case could not be read", "damaged marker": "Gas could not read your" }[state];
-        if (say && ["/today", "/log"].includes(route) && !text.includes(say)) errors.push(`No notice: ${say}`);
+        if (say && ["/today", "/log", "/case/missing-case"].includes(route) && !text.includes(say)) errors.push(`No notice: ${say}`);
         const row = {
           route,
           state,

@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { MARKER, previousKey, recordKey } from "../content/storedCase";
-import { filed, launch, NOW, page, row } from "./helpers/cases";
+import { filed, launch, NOW, oldPhone, page, row } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
 import { appStores, button, nodes, press, screen, textIn } from "./helpers/screen";
 import { fileText } from "./helpers/source";
@@ -114,7 +114,7 @@ test("S-347 (§6.2): when no case can be read, the notice and Recovery say what 
   const s = screen("features/Recovery.tsx", data).draw();
   const text = "Gas could not read your cases, so it shows none and saves no new ones. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it.";
   assert.deepEqual(said(screen("features/StoreHealth.tsx", data).draw("StoreHealth")), [text]);
-  assert.ok(s.some((n) => n.type === "Txt" && textIn(n) === text));
+  assert.deepEqual(said(s), [text], "in a notice, apart from the help text");
   for (const list of LISTS) assert.ok(!titles(s).includes(`Reset ${list}`) && !titles(s).includes(`Restore previous ${list}`), list);
   // Start a case says the same.
   assert.match(
@@ -129,7 +129,16 @@ test("S-347 (§6.2): when no case can be read, the notice and Recovery say what 
   const many = await open(t, await phone(42, Array.from({ length: 41 }, (_, i) => i + 1)));
   const r = screen("features/Recovery.tsx", many.data);
   assert.deepEqual(titles(r.draw()).filter((x) => /^(Reset|Restore)/.test(x)), []);
-  assert.match(said(screen("features/StoreHealth.tsx", many.data).draw("StoreHealth"))[0], /^Gas could not read 41 of your cases, .* remove the 41 cases in Storage recovery\.$/);
+  assert.match(said(screen("features/StoreHealth.tsx", many.data).draw("StoreHealth"))[0], /^Gas could not read 41 of your cases, .* remove the 41 cases under Recover or reset a local store\.$/);
+  // The way out the notice names comes first, before the 40 cases, and its question is under it.
+  assert.deepEqual(titles(r.draw()).slice(0, 3), ["Recover or reset a local store", "Remove all 41", `Remove ${G(1)}`]);
+  assert.match(said(r.draw())[0], /^Gas could not read 41 of your cases/);
+  press(r.draw(), "Remove all 41");
+  assert.deepEqual(titles(r.draw()).slice(1, 4), ["Remove all 41", "Confirm recovery action", "Cancel"]);
+  press(r.draw(), "Cancel");
+  // A change refused meanwhile is not said to need more room on the phone.
+  await assert.rejects(many.data.preferencesStore.update((p) => ({ ...p, haptics: "off" })));
+  assert.equal(said(screen("features/StoreHealth.tsx", many.data).draw("StoreHealth")).length, 1);
   press(r.draw(), `Remove ${G(1)}`);
   await press(r.draw(), "Confirm recovery action");
   assert.ok(titles(r.draw()).includes("Reset case log"), "the store is open again");
@@ -143,6 +152,79 @@ test("S-347: the notice on Today and Log names a case that could not be read; th
   assert.ok(titles(tree).includes("Open storage recovery"));
   const s = titles(screen("features/Recovery.tsx", data).draw());
   assert.deepEqual([s.includes("Restore previous case log"), s.includes("Reset case log"), s.includes("Restore previous preferences")], [false, true, true]);
+});
+
+test("S-347: Recovery says in a notice when the cases were not moved, or an older version changed them", async (t) => {
+  const { data } = await open(t, await phone(1));
+  const s = screen("features/Recovery.tsx", data, {
+    "services/data": { ...data, useCaseProblems: () => ({ ...data.caseRecords.problems(), notMoved: "full", olderBuild: true }) },
+  });
+  assert.deepEqual(said(s.draw()), [
+    "Gas could not move your cases to its new storage yet. They are safe where they are. Free some space, then open Gas again.",
+    "An older version of Gas saved cases on this phone, and this version does not show them. Export the raw data to keep a copy.",
+  ]);
+});
+
+const route = (params: object) => ({ "expo-router": { useLocalSearchParams: () => params, useRouter: () => ({}), useIsFocused: () => true } });
+
+test("S-347: a filing, case or plan screen opened for a case that could not be read says so, never that it is no longer saved", async (t) => {
+  const GONE = "This case is no longer saved.";
+  const d = await phone(3, [1]);
+  for (const [lost, label, words] of [
+    [false, G(1), `1 case could not be read: ${G(1)}. Your other cases are fine.`],
+    [false, G(9), GONE],
+    // Its label is not known: it can be any case.
+    [true, G(9), "1 case could not be read. Your other cases are fine. Until you restore or remove it, Gas asks you to check your ACGME list before you file a case you log now."],
+  ] as const) {
+    if (lost) for (const k of [recordKey(1), previousKey(1)]) d.bad.add(k);
+    const { data } = await open(t, d);
+    const s = screen("features/StoreHealth.tsx", data);
+    const drawn = (props: object) => s.draw("CaseNotHere", { loaded: true, ...props }).filter((n) => /^(Notice|Txt)$/.test(String(n.type))).map(textIn);
+    assert.deepEqual(drawn({ label }), [words]);
+    // A page's id is in no notice, so any unreadable case can be the one.
+    assert.match(drawn({})[0], /^1 case could not be read/);
+    for (const [file, params, props] of [
+      ["app/file/[id].tsx", { id: label }, { loaded: true, label }],
+      ["app/case/[id].tsx", { id: "p-4" }, { loaded: true }],
+      ["app/case-plan.tsx", { id: "p-4" }, { loaded: true }],
+    ] as const) {
+      const tree = screen(file, data, route(params)).draw();
+      assert.deepEqual(tree.filter((n) => n.type === "CaseNotHere").map((n) => n.props), [props], file);
+    }
+  }
+  const sound = await open(t, await phone(1));
+  assert.deepEqual(screen("features/StoreHealth.tsx", sound.data).draw("CaseNotHere", { loaded: true }).map(textIn), [GONE]);
+});
+
+test("S-347: a Library section and a calculator's Type a value open at once: while the records load, on a full phone and with too many unreadable cases", async (t) => {
+  const slider = { minimumValue: 20, maximumValue: 200, step: 1, value: 70, onValueChange: () => {} };
+  const section = (tree: Tree) => tree.find((n) => n.type === "Panel" && n.props.title === "Position")!.props;
+  const entry = (tree: Tree) => tree.map(textIn).filter((x) => /^(Type a value|Use slider)$/.test(x))[0];
+  for (const state of ["loading", "full", "many"]) {
+    const d = await phone(42, state === "many" ? Array.from({ length: 41 }, (_, i) => i + 1) : []);
+    const raw = new IosStorage(d, Infinity, () => state === "full");
+    const { data } = state === "loading" ? appStores(t, d, raw) : await open(t, d, raw);
+    const library = screen("app/library/[id].tsx", data, route({ id: "block-interscalene" }));
+    const tool = screen("components/ui/AdaptiveSlider.tsx", data, { "components/ui": { useGlove: () => false, useTheme: () => ({}) } });
+    const tap = () => {
+      const p = section(library.draw());
+      p.onToggle(!p.open);
+      tool.draw("default", slider).find((n) => n.props.accessibilityHint)!.props.onPress();
+    };
+    assert.deepEqual([section(library.draw()).open, entry(tool.draw("default", slider))], [false, "Type a value"]);
+    tap();
+    // Nothing was waited for.
+    assert.deepEqual([section(library.draw()).open, entry(tool.draw("default", slider))], [true, "Use slider"], state);
+    await data.caseRecords.load();
+    await turns(40);
+    assert.deepEqual([section(library.draw()).open, entry(tool.draw("default", slider))], [true, "Use slider"], state);
+    assert.equal(/Position/.test(d.text("gas:section-state:v1") ?? ""), state === "loading", "saved as soon as it can be");
+    tap();
+    tap();
+    tap();
+    await turns(40);
+    assert.deepEqual([section(library.draw()).open, entry(tool.draw("default", slider))], [false, "Type a value"], state);
+  }
 });
 
 const crisis = { "expo-router": { useLocalSearchParams: () => ({ id: "mh", protocolId: "mh" }), useRouter: () => ({}), useNavigation: () => ({}), Stack: { Screen: "Screen" } } };
@@ -203,14 +285,48 @@ test("S-347: each backup says when a case could not be read and is left out", as
   const log = screen("features/ExportCases.tsx", data, { ...modules, "features/QuickLog": { localDate: () => "2026-12-22" } });
   await press(log.draw(), "Export full backup (JSON)");
   assert.match(said(log.draw()).at(-1)!, new RegExp(`^Backup exported\\. .* ${MISSING}$`));
+  assert.match(log.draw().find((n) => n.type === "Revealed")!.props.say, new RegExp(`${MISSING}$`), "scrolled into view");
   assert.ok(!files["gas-cases.json"].includes(G(2)) && files["gas-cases.json"].includes(G(3)));
   const about = screen("app/(tabs)/today/about.tsx", data, { ...modules, ...settings });
   await press(about.draw(), "Export plans and checklists (JSON)");
-  assert.ok(said(about.draw()).includes(MISSING), said(about.draw()).join(" | "));
+  // Under its button and scrolled into view, not at the end of the page.
+  const at = about.draw();
+  const line = at.findIndex((n) => n.type === "Revealed" && n.props.say === MISSING);
+  assert.equal(at[line - 1].props.title, "Export plans and checklists (JSON)");
+  assert.deepEqual(said(at.slice(line, line + 2)), [MISSING]);
   // The reminder before graduation shows it on its button.
   await data.preferencesStore.update((p) => ({ ...p, residencyStart: "2023-07-01", residencyYears: "3", lastExportAt: undefined }));
   const notices = screen("features/LogNotices.tsx", data, { ...modules, "services/useServiceDay": { useLocalDay: () => "2026-06-20" } });
   await assert.rejects(async () => press(notices.draw(), "Export full backup (JSON)"), { message: `Backup exported. ${MISSING}` });
+});
+test("S-347 (§7): no file of the cases is made while the case log cannot be read: the reason is given and no copy is counted", async (t) => {
+  const start = async (d: Disk) => {
+    const { data } = await open(t, d);
+    const { files, modules } = exported();
+    const log = screen("features/ExportCases.tsx", data, { ...modules, "features/QuickLog": { localDate: () => "2026-12-22" } });
+    const notices = screen("features/LogNotices.tsx", data, { ...modules, "services/useServiceDay": { useLocalDay: () => "2026-06-20" } });
+    return { data, files, log, notices };
+  };
+  const grad = JSON.stringify({ version: 1, data: { theme: "system", role: "resident", mode: "quick", favorites: [], recents: [], institution: "", emergencyContact: "", concentrations: "", residencyStart: "2023-07-01", residencyYears: "3" } });
+  const marker = await phone(3);
+  marker.manifest[MARKER] = '{"version":7,"state":"later"}';
+  const many = await phone(42, Array.from({ length: 41 }, (_, i) => i + 1));
+  const old = await oldPhone({ log: [row(G(1))] });
+  old.manifest["gas:acgme-cases:v1"] = "{not json";
+  old.manifest["gas:cases:v1"] = '{"version":1,"data":[]}';
+  for (const [d, reason] of [
+    [marker, /^Error: Gas could not read your cases, so it shows none/],
+    [many, /^Error: Gas could not read 41 of your cases/],
+    [old, /^Error: Gas could not read your case log on this phone/],
+  ] as const) {
+    d.manifest["gas:preferences:v1"] = grad;
+    const { data, files, log, notices } = await start(d);
+    for (const title of ["Export CSV", "Export full backup (JSON)", "Summary as PDF (print, share or save to Files)"])
+      await assert.rejects(async () => press(log.draw(), title), reason, title);
+    for (const title of ["Export full backup (JSON)", "Export printable summary"])
+      await assert.rejects(async () => press(notices.draw(), title), reason, title);
+    assert.deepEqual([files, data.preferencesStore.snapshot().data.lastExportAt], [{}, undefined]);
+  }
 });
 const settings = {
   "expo-router": { useLocalSearchParams: () => ({}), useRouter: () => ({}) },

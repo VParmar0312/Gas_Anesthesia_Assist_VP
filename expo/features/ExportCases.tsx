@@ -9,9 +9,10 @@ import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
 import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
 import { backupWithFilings } from "../services/filingRestore";
-import { useGivenLog } from "./log/useGivenLog";
+import { mustReadLog, useGivenLog } from "./log/useGivenLog";
 import { useProgressLog } from "./log/useProgressLog";
 import { exportText } from "../services/export";
+import { Revealed } from "./Refused";
 import {
   acgmeCasesCsv,
   acgmeCasesJson,
@@ -50,6 +51,7 @@ export default function ExportCases() {
         title="Export CSV"
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
+          mustReadLog();
           await exportText(
             `gas-cases-${stamp}.csv`,
             acgmeCasesCsv(exported, includePrivate),
@@ -63,6 +65,7 @@ export default function ExportCases() {
         title="Export full backup (JSON)"
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
+          mustReadLog();
           const { json, left } = await backupWithFilings(
             filingStore,
             acgmeCasesJson(cases, new Date(), exported),
@@ -83,6 +86,7 @@ export default function ExportCases() {
         }
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
+          mustReadLog();
           const html = credentialingHtml(
             exported,
             deriveRequirements([], counting),
@@ -100,7 +104,11 @@ export default function ExportCases() {
           setMessage("Summary exported. It has no private fields.");
         }}
       />
-      {message ? <Notice>{message}</Notice> : null}
+      {message ? (
+        <Revealed key={message} say={message}>
+          <Notice>{message}</Notice>
+        </Revealed>
+      ) : null}
     </Accordion>
   );
 }

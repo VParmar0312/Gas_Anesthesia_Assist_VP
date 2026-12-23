@@ -5,6 +5,7 @@ import { AddToCase } from "../../features/case/AddToCase";
 import { drugReferences } from "../../content/drugs";
 import { checkedDrugs } from "../../content/drugChecks";
 import { Panel, PanelRows } from "../../components/ui/clinical";
+import { useAtOnce } from "../../features/useAtOnce";
 import Anticoagulation from "../../features/Anticoagulation";
 import React, { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
@@ -88,7 +89,7 @@ export default function Detail() {
     .map((r) => catalog.find((e) => e.id === r))
     .filter((e): e is NonNullable<typeof e> => !!e && e.kind === "tool");
   const { data: p } = useStore(preferencesStore);
-  const { data: sections } = useStore(sectionStateStore);
+  const [sections, showSections] = useAtOnce(useStore(sectionStateStore).data);
   // W-13: follow the saved depth (which loads after the first render) until the reader picks a view on this page.
   const [picked, setMode] = useState<"quick" | "learn">();
   const mode = picked ?? p.mode;
@@ -269,8 +270,11 @@ export default function Detail() {
                 // S-008 rule 2: open state remembered per page type (content/sectionState.ts), not per page.
                 open={sectionOpen(sections, pageType(entry), s.title, i)}
                 onToggle={(o) =>
-                  void sectionStateStore.update((st) =>
-                    setSectionOpen(st, pageType(entry), s.title, o),
+                  showSections(
+                    setSectionOpen(sections, pageType(entry), s.title, o),
+                    sectionStateStore.update((st) =>
+                      setSectionOpen(st, pageType(entry), s.title, o),
+                    ),
                   )
                 }
               >

@@ -84,6 +84,18 @@ export default function Recovery() {
         {answer}
       </Revealed>
     ) : null;
+  const removeAll = (
+    <>
+      {unread.length > 1 ? (
+        <Button
+          title={`Remove all ${unread.length}`}
+          subtle
+          onPress={() => remove(ALL, unread, `Remove all ${unread.length}`)}
+        />
+      ) : null}
+      {answerAt(ALL)}
+    </>
+  );
   const shown = unread.slice(0, UNREAD_LIMIT);
   // The answer stays where the case was after it is restored or removed.
   const rows: { n: number; u?: Unread }[] = shown.map((u) => ({ n: u.n, u }));
@@ -97,18 +109,20 @@ export default function Recovery() {
         different copies. Export first if you need an independent copy.
       </Txt>
       {notMoved === "full" ? (
-        <Txt>
+        <Notice caution>
           Gas could not move your cases to its new storage yet. They are safe where they are. Free some space, then open
           Gas again.
-        </Txt>
+        </Notice>
       ) : null}
       {olderBuild ? (
-        <Txt>
+        <Notice caution>
           An older version of Gas saved cases on this phone, and this version does not show them. Export the raw data to
           keep a copy.
-        </Txt>
+        </Notice>
       ) : null}
-      {tooMany || closed ? <Txt>{caseText(problems)}</Txt> : null}
+      {tooMany || closed ? <Notice caution>{caseText(problems)}</Notice> : null}
+      {/* With more than 40, the way out the notice names is above their long list. */}
+      {tooMany ? removeAll : null}
       {/* ADR-007 §7: each case that could not be read, by its label. */}
       {rows
         .sort((a, b) => a.n - b.n)
@@ -131,14 +145,7 @@ export default function Recovery() {
             {answerAt(n)}
           </React.Fragment>
         ))}
-      {unread.length > 1 ? (
-        <Button
-          title={`Remove all ${unread.length}`}
-          subtle
-          onPress={() => remove(ALL, unread, `Remove all ${unread.length}`)}
-        />
-      ) : null}
-      {answerAt(ALL)}
+      {tooMany ? null : removeAll}
       {/* B-20a: every store; one that could not be read comes first. Not those whose reset would be refused (§6.2). */}
       {[
         ...allStores.filter(({ store }) => store.snapshot().error),

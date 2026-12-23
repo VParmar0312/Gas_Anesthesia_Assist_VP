@@ -52,8 +52,10 @@ export async function backToOld(raw: RawStorage): Promise<boolean> {
 
 /** §5.1 step 1: records without a marker that no unfinished move explains. They are never moved over. */
 async function lostMarker(raw: RawStorage, keys: readonly string[], anyOld: boolean, now: Date): Promise<Marker | null> {
-  const numbers = keys.map(recordNumber).filter((x) => x && !x.previous).map((x) => x!.n);
-  if (!numbers.length) return null;
+  const numbers = [...new Set(keys.flatMap((k) => recordNumber(k)?.n ?? []))];
+  // No move writes a previous copy or a recovery copy, so they prove a finished one also when no record can be read.
+  const after = keys.some((k) => recordNumber(k)?.previous || (k.startsWith(`${MARKER}:`) && k !== PROBE));
+  if (!numbers.length && !after) return null;
   const got = await readMany(raw, numbers.map(recordKey));
   const records = new Map<number, StoredCase>();
   const unread: number[] = [];
@@ -64,9 +66,9 @@ async function lostMarker(raw: RawStorage, keys: readonly string[], anyOld: bool
     // Named here, because a second read of it gives nothing and no error.
     if ("error" in read) unread.push(n);
   }
-  if (anyOld && ![...records.values()].some((r) => r.savedAt)) return null;
+  if (anyOld && !after && ![...records.values()].some((r) => r.savedAt)) return null;
   const marker = afterRemoval(
-    { version: 1, state: "done", moved: Math.max(...numbers), unread },
+    { version: 1, state: "done", moved: Math.max(0, ...numbers), unread },
     true,
     records,
     now,

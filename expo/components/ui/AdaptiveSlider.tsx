@@ -17,6 +17,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
+import { useAtOnce } from "../../features/useAtOnce";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
@@ -60,14 +61,13 @@ export default function AdaptiveSlider(props: Props) {
   };
   useEffect(() => stop, []);
 
-  const entry = useStore(preferencesStore).data.sliderEntry ?? "slider";
+  const [entry, showEntry] = useAtOnce(useStore(preferencesStore).data.sliderEntry ?? "slider");
 
   if (!glove) {
-    const switchEntry = () =>
-      void preferencesStore.update((p) => ({
-        ...p,
-        sliderEntry: entry === "keypad" ? "slider" : "keypad",
-      }));
+    const switchEntry = () => {
+      const sliderEntry = entry === "keypad" ? "slider" : "keypad";
+      showEntry(sliderEntry, preferencesStore.update((p) => ({ ...p, sliderEntry })));
+    };
     return (
       <View>
         {entry === "keypad" ? (

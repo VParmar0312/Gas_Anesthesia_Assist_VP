@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { Button, Notice } from "../components/ui";
+import { Button, Notice, Txt } from "../components/ui";
 import { allStores, useCaseProblems } from "../services/data";
 import {
   storageText,
@@ -32,8 +32,10 @@ export function StoreHealth() {
     update();
     return () => offs.forEach((off) => off());
   }, []);
-  const text = storageText(names, useCaseProblems());
-  const notSaved = storeWriteText(unsaved);
+  const problems = useCaseProblems();
+  const text = storageText(names, problems);
+  // With too many unreadable cases Gas saves nothing: `text` says so, and more space would not help.
+  const notSaved = problems.tooMany ? null : storeWriteText(unsaved);
   if (!text && !notSaved) return null;
   return (
     <>
@@ -46,4 +48,14 @@ export function StoreHealth() {
       ) : null}
     </>
   );
+}
+
+/**
+ * S-347: a screen opened for a case that is in no list: gone, or one that could not be read. `label`: the case's, when the
+ * screen knows it.
+ */
+export function CaseNotHere({ loaded, label }: { loaded: boolean; label?: string }) {
+  const { unread } = useCaseProblems();
+  if (unread.some((u) => !label || !u.labels || u.labels.includes(label))) return <StoreHealth />;
+  return <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>;
 }

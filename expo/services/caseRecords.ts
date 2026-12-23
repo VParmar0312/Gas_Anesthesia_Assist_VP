@@ -298,8 +298,17 @@ export class CaseRecords {
     }
     if (purged.size) await raw.multiRemove([...purged].map(previousKey));
     const kept = changed.filter((n) => !purged.has(n));
-    for (let i = 0; i < kept.length; i += GROUP)
-      await raw.multiSet(kept.slice(i, i + GROUP).map((n) => [previousKey(n), pack(this.cases.get(n))]));
+    for (let i = 0; i < kept.length; i += GROUP) {
+      const group = kept.slice(i, i + GROUP);
+      try {
+        await raw.multiSet(group.map((n) => [previousKey(n), pack(this.cases.get(n))]));
+      } catch (e) {
+        // Taken back too: a key left in the phone's memory would not be listed by the next try, and a removal cut short
+        // could then not be told from a lost case (§4.1).
+        await raw.multiRemove(group.map(previousKey)).catch(() => {});
+        throw e;
+      }
+    }
     const empty: number[] = [];
     for (const n of changed) {
       const gone = isEmptyCase(next.get(n)!);
@@ -368,13 +377,16 @@ export class CaseRecords {
       try {
         for (const [k, text] of this.copyOf("recovery", { [recordKey(n)]: u.text })) await this.storage.inner.setItem(k, text);
         await this.storage.inner.setItem(recordKey(n), pack(r));
+        // Its own write, after the record's: it makes iOS save its manifest, without which a record written again after a
+        // refusal is on no list, and every later change to it would only seem to be saved.
+        const marker = { ...this.marker!, unread: unreadNumbers(this.unread.filter((x) => x !== u)) };
+        await this.storage.inner.setItem(MARKER, JSON.stringify(marker));
+        this.marker = marker;
       } catch {
         throw new Error(NOT_SAVED);
       }
       this.cases.set(n, r);
       this.unread = this.unread.filter((x) => x !== u);
-      // Refused: the next launch reads the case and drops its number.
-      await this.nameUnread().catch(() => {});
       await this.settleCopies().catch(() => {});
       this.publish();
     });

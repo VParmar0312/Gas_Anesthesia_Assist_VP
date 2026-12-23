@@ -49,7 +49,7 @@ export function storageText(names: string[], cases: Problems): string | null {
 /** ADR-007 §6.2 and §6.3: the case records as a whole, or single cases, that could not be read. */
 export function caseText({ unread, notComplete, tooMany, closed }: Problems): string | null {
   if (tooMany)
-    return `Gas could not read ${unread.length} of your cases, so it shows no cases and saves nothing new. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it. If that does not help, remove the ${unread.length} cases in Storage recovery.`;
+    return `Gas could not read ${unread.length} of your cases, so it shows no cases and saves nothing new. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it. If that does not help, remove the ${unread.length} cases under Recover or reset a local store.`;
   if (closed)
     return "Gas could not read your cases, so it shows none and saves no new ones. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it.";
   const said: string[] = [];

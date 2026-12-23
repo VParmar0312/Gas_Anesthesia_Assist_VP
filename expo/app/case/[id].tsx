@@ -5,7 +5,7 @@ import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
  */
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Screen, Txt } from "../../components/ui";
+import { Screen } from "../../components/ui";
 import { logView } from "../../content/onboarding";
 import {
   preferencesStore,
@@ -14,7 +14,7 @@ import {
 } from "../../services/data";
 import { CasePage } from "../../features/case/CasePage";
 import { caseSubtitle } from "../../features/case/caseStatus";
-import { StoreHealth } from "../../features/StoreHealth";
+import { CaseNotHere, StoreHealth } from "../../features/StoreHealth";
 
 export default function CaseScreen() {
   const { id, log, stage } = useLocalSearchParams<{
@@ -34,7 +34,7 @@ export default function CaseScreen() {
         {error ? (
           <StoreHealth />
         ) : (
-          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+          <CaseNotHere loaded={loaded} />
         )}
       </Screen>
     );

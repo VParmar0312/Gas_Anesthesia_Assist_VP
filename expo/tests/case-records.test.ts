@@ -511,6 +511,24 @@ test("S-347: a removal cut short is finished at the next launch: no key of the c
   assert.ok(cut, "one of the closes fell between the empty record and its removal");
 });
 
+test("S-347 (§4.1): on a nearly full phone, where a case's file fits and the key list does not, a page deleted twice is not taken for a lost case", async () => {
+  const d = await oldPhone({ pages: [page("p1", G(1), false), page("p2", G(2), false)], log: [row(G(3))], trash: [], filing: {} });
+  await launch(d);
+  let full = false;
+  const a = await launch(d, NOW, new IosStorage(d, Infinity, (step) => full && step === "manifest"));
+  full = true;
+  const remove = (x: Launch) => x.pages.update((v) => v.filter((p) => p.id !== "p1"));
+  for (let i = 0; i < 2; i++) await assert.rejects(remove(a), { message: NOT_SAVED });
+  assert.deepEqual(a.lists().pages.map((p) => p.id), ["p1", "p2"]);
+  const b = await launch(d);
+  assert.deepEqual([b.named(), b.records.problems().notComplete, b.lists().pages.map((p) => p.id)], [[], 0, ["p1", "p2"]]);
+  await b.log.update((v) => [...v, row(G(9))]);
+  assert.equal(b.lists().filing[G(9)], undefined, "a new case is not held");
+  await remove(b);
+  const c = await launch(d);
+  assert.deepEqual([c.named(), c.lists().pages.map((p) => p.id)], [[], ["p2"]]);
+});
+
 test("S-347: Restore is refused when its Trash entry is in Trash again", async () => {
   const d = await phone(2);
   const s = await launch(d);
@@ -708,7 +726,7 @@ test("S-347: the words of the notice and of each confirmation", () => {
   assert.equal(storageText(lists, { ...none, unread: [], closed: true }), closed);
   assert.equal(
     storageText(lists, { ...none, unread: Array.from({ length: 41 }, (_, i) => u(i)), tooMany: true }),
-    "Gas could not read 41 of your cases, so it shows no cases and saves nothing new. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it. If that does not help, remove the 41 cases in Storage recovery.",
+    "Gas could not read 41 of your cases, so it shows no cases and saves nothing new. They are kept as they were. Export the raw data in Preferences & data, then close Gas and open it again, or update it. If that does not help, remove the 41 cases under Recover or reset a local store.",
   );
   const board = "Gas could not read your planned cases (board) on this phone, so new changes there are not saved. The saved data is kept as it was. In Preferences & data, Storage recovery exports it and can restore the previous copy.";
   assert.equal(storageText(["planned cases (board)", ...lists], { ...none, unread: [], closed: true }), `${closed} ${board}`);
@@ -749,6 +767,25 @@ test("S-347: while Gas is on the old stores, a change tells the screens", async 
   await a.log.update((v) => [...v, row(G(2))]);
   assert.ok(told);
   assert.deepEqual(labels(a), [G(1), G(2)]);
+});
+
+test("S-347 (D-13): Restore tapped twice on an almost full phone never says saved for a case that no list on the phone names", async () => {
+  const d = await phone(2, { status: "ready" } as FilingState);
+  d.files.delete(recordKey(1));
+  const a = await launch(d);
+  assert.deepEqual(a.named(), [1]);
+  // A small file still fits; the manifest does not.
+  a.raw.refuse = (step) => step === "manifest";
+  const said = (p: Promise<unknown>) => p.then(() => "saved", () => "not saved");
+  const taps = [await said(a.records.restore(1)), await said(a.records.restore(1))];
+  const receipt = await said(a.filing.update((v) => ({ ...v, [G(1)]: submitted })));
+  const b = await launch(d);
+  if (taps.includes("saved")) assert.deepEqual(b.named(), [], "what was said to be restored is there");
+  if (receipt === "saved") assert.equal(b.lists().filing[G(1)]?.status, "submitted", "a receipt said to be saved is there");
+  assert.deepEqual(taps, ["not saved", "not saved"]);
+  // With room again, the same tap restores it.
+  await b.records.restore(1);
+  assert.deepEqual((await launch(d)).named(), []);
 });
 
 test("S-347: Reset of a list keeps one recovery copy of the whole list and touches no unreadable case", async () => {

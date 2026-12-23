@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { givenCases, unsureCases } from "../../content/caseWorkspace";
-import { acgmeCaseStore, useStore, workspaceStore } from "../../services/data";
+import { storageText } from "../../content/storeHealth";
+import { acgmeCaseStore, caseRecords, useStore, workspaceStore } from "../../services/data";
 
 /**
  * S-376, S-377: the case log as it is shown, copied and exported: each case with only the answers it was given. The
@@ -15,4 +16,9 @@ export function useGivenLog() {
   const given = useMemo(() => givenCases(log, known ? pages : undefined), [log, known, pages]);
   const exported = useMemo(() => (known ? given : unsureCases(log)), [log, known, given]);
   return { given, exported, pages, pagesLoaded: loaded };
+}
+
+/** S-347: no file is made while the case log cannot be read, so an empty one never passes for a copy. Gives the reason. */
+export function mustReadLog() {
+  if (acgmeCaseStore.snapshot().error) throw Error(storageText(["case log"], caseRecords.problems())!);
 }

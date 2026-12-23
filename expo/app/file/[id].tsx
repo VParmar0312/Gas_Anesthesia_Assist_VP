@@ -131,7 +131,7 @@ import AcgmeTab, {
   AcgmeTabHandle,
   webViewAvailable,
 } from "../../features/filing/AcgmeTab";
-import { StoreHealth } from "../../features/StoreHealth";
+import { CaseNotHere, StoreHealth } from "../../features/StoreHealth";
 
 /** U2.3c (D-60): a Submit all report that stopped is a caution (amber, with its icon); "finished" is slate. */
 const STOPPED = "Submit all stopped";
@@ -293,7 +293,7 @@ function FilingSession({
         {error ? (
           <StoreHealth />
         ) : (
-          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+          <CaseNotHere loaded={loaded} label={id} />
         )}
       </Screen>
     );

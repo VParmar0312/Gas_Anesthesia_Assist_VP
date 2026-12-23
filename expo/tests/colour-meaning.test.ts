@@ -666,6 +666,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/EntryNote.tsx: <Notice caution> {`Possible patient identifiers (${describeFindings(check",
       "features/Labs.tsx: <Notice caution> Source reconciliation is not independent clinical approv",
       "features/LogNotices.tsx: <Notice caution> { \"These notes are from your own dates; ACGME is the sys",
+      "features/Recovery.tsx: <Notice caution> An older version of Gas saved cases on this phone, and t",
+      "features/Recovery.tsx: <Notice caution> Gas could not move your cases to its new storage yet. Th",
+      "features/Recovery.tsx: <Notice caution> {caseText(problems)}",
       "features/Recovery.tsx: <Notice caution> {pending.ask}",
       "features/Recovery.tsx: <Notice caution> {pending.label}? This replaces the active data and keeps",
       "features/SiriInbox.tsx: <Notice caution> Removed before saving: {item.removed}.",
@@ -701,6 +704,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // some of these messages can carry (account, add to case) is still slate; only the error alert is rose.
     slate: [
       "app/(tabs)/log/rotations.tsx: <Notice> {message}",
+      "app/(tabs)/today/about.tsx: <Notice> {leftOut}",
       "app/(tabs)/today/about.tsx: <Notice> {message}",
       "app/(tabs)/today/index.tsx: <Notice appear> {held.text}",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice> This workspace records the measurements for one case and",

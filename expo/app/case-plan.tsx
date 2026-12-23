@@ -72,7 +72,7 @@ import {
   sentenceRedundant,
 } from "../content/planFormFill";
 import { prefsFor } from "../content/attendingPrefs";
-import { StoreHealth } from "../features/StoreHealth";
+import { CaseNotHere, StoreHealth } from "../features/StoreHealth";
 import { DICTATION_ENABLED } from "../content/dictation";
 
 /** What a fill switched on, in words ("Induction: Propofol, Rocuronium; Destination: PACU"). */
@@ -129,7 +129,7 @@ export default function CasePlan() {
         {error ? (
           <StoreHealth />
         ) : (
-          <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>
+          <CaseNotHere loaded={loaded} />
         )}
       </Screen>
     );

@@ -1,4 +1,5 @@
 import Recovery from "../../../features/Recovery";
+import { Revealed } from "../../../features/Refused";
 import AiConsent from "../../../features/AiConsent";
 import { AppLockSettings, Private } from "../../../features/AppLock";
 import { ShiftReminderSettings } from "../../../features/FilingReminder";
@@ -109,6 +110,7 @@ function SettingsForm() {
     [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
+    [leftOut, setLeftOut] = useState(""),
     [failure, setFailure] = useState(""),
     [homeSite, setSiteDraft] = useState(p.homeSite ?? ""),
     [homeAttending, setAttendingDraft] = useState(p.homeAttending ?? ""),
@@ -502,9 +504,15 @@ function SettingsForm() {
               caseRecords.problems().unread.length,
             );
             await exportText("gas-plans-and-checklists.json", json);
-            setMessage(left);
+            setLeftOut(left);
           }}
         />
+        {/* Here, not at the page's end, so it is in view after the tap. */}
+        {leftOut ? (
+          <Revealed key={leftOut} say={leftOut}>
+            <Notice>{leftOut}</Notice>
+          </Revealed>
+        ) : null}
         <Accordion title="Restore a Gas backup">
           <Txt>
             Paste a plans-and-checklists backup or a case log backup (Log →

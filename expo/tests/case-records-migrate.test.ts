@@ -10,7 +10,7 @@ import type { FilingState } from "../content/acgme/filingStatus";
 import { deriveRequirements } from "../content/cases";
 import { isSample } from "../content/sample";
 import { emptyLists, MARKER, previousKey, recordKey, recordNumber, type CaseLists } from "../content/storedCase";
-import { bin, byWord, DAY, filed, heldBy, later, launch, markerOf, NOW, oldPhone, oldTexts, OLD_KEYS, page, row, same, submitted } from "./helpers/cases";
+import { bin, byWord, DAY, filed, heldBy, later, launch, markerOf, NOW, oldPhone, oldTexts, OLD_KEYS, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
 
 const today = "2026-12-22";
@@ -226,6 +226,49 @@ test("S-347: records whose marker was lost are never moved over; what the marker
   // Never moved, so never removed on day 30.
   await launch(d, later(40));
   assert.ok(d.text(OLD_KEYS.log));
+});
+
+test("S-347 (D-13): the marker is lost and no changed case can be read: nothing is moved again, and a sent case is never ready", async () => {
+  const ready = (a: Launch) => readyToFile(a.lists().log, a.lists().filing, new Map(), today).map((c) => c.caseId);
+  for (const ids of [["G-AAAAA", "G-BBBBB"], ["G-AAAAA"]])
+    for (const how of ["error", "damaged", "error, and its previous copy too", "record not listed", "removed"] as const) {
+      const d = await oldPhone({ log: ids.map((id) => row(id)) });
+      const before = oldTexts(d);
+      const a = await launch(d);
+      await a.filing.update((f) => ({ ...f, "G-AAAAA": submitted }));
+      if (how === "damaged") d.files.set(recordKey(1), "{".padEnd(1200));
+      else if (how === "record not listed") delete d.manifest[recordKey(1)];
+      else if (how === "removed") {
+        // A damaged text with no label, so Remove leaves no receipt and only its copy says that Gas had moved.
+        for (const k of [recordKey(1), previousKey(1)]) d.files.set(k, "{".padEnd(1200));
+        await (await launch(d)).records.remove([1]);
+      } else d.bad.add(recordKey(1));
+      if (how === "error, and its previous copy too") d.bad.add(previousKey(1));
+      delete d.manifest[MARKER];
+
+      const what = `${ids.length} cases, ${how}`;
+      for (const b of [await launch(d), await launch(d)]) {
+        assert.deepEqual(ready(b), ids.slice(1), what);
+        assert.deepEqual(b.named(), how === "removed" ? [] : [1], what);
+        assert.deepEqual(markerOf(d)?.removed, { day: "2026-12-23", all: true }, what);
+      }
+      const b = await launch(d);
+      await b.log.update((v) => [...v, row("G-AAAAA")]);
+      assert.equal(b.lists().filing["G-AAAAA"]?.status, "held", `${what}: added again`);
+      assert.equal(oldTexts(d), before);
+    }
+});
+
+test("S-347: a move cut short before its marker, with a record that cannot be read, is still done again", async () => {
+  for (const how of ["error", "damaged"] as const) {
+    const d = await oldPhone(full);
+    await launch(d);
+    delete d.manifest[MARKER];
+    if (how === "error") d.bad.add(recordKey(1));
+    else d.files.set(recordKey(1), "{".padEnd(1200));
+    await sound(d, full);
+    assert.equal(markerOf(d)?.removed, undefined);
+  }
 });
 
 test("S-347: a marker of an unknown state or version is not touched and every case write is refused", async () => {

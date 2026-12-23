@@ -18,7 +18,7 @@ import {
   expectedYear,
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
-import { useGivenLog } from "./log/useGivenLog";
+import { mustReadLog, useGivenLog } from "./log/useGivenLog";
 import { useProgressLog } from "./log/useProgressLog";
 import { withoutSamples } from "../content/sample";
 
@@ -57,6 +57,7 @@ export default function LogNotices() {
             subtle
             action={async () => {
               if (!loaded) throw Error("Cases are still loading.");
+              mustReadLog();
               const { json, left } = await backupWithFilings(
                 filingStore,
                 acgmeCasesJson(cases, new Date(), exported),
@@ -73,6 +74,7 @@ export default function LogNotices() {
             subtle
             action={async () => {
               if (!loaded) throw Error("Cases are still loading.");
+              mustReadLog();
               await exportText(
                 `gas-case-summary-${today}.html`,
                 credentialingHtml(
