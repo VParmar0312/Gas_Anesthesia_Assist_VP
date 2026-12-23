@@ -113,7 +113,7 @@ Zero-based fixture rows with mismatches include 12.
 
 ### first-detail-blind · rules-2026-12-23a
 
-Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. Only the three fields below are labeled.
+Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. The writer already knew one planned rule (a mask or inhalational induction is General), and lines 47 and 48 test it: without that rule anesthesia is 77/80. Only the three fields below are labeled.
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
