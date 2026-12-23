@@ -10,7 +10,7 @@ import type { AcgmeCase } from "../content/acgme/caseModel";
 import { acgmeCasesJson, credentialingHtml } from "../content/acgme/exportCases";
 import { starterTemplates } from "../content/acgme/quickLog";
 import { readyToFile } from "../content/acgme/batch";
-import { isHeld } from "../content/acgme/filingStatus";
+import { isBroughtAgain, isHeld } from "../content/acgme/filingStatus";
 import { caseFromInboxItem, toInboxItems } from "../content/acgme/siriInbox";
 import { backupNudge, lastBackupLine } from "../content/backupNudge";
 import { checklistsForLabel } from "../content/boardChecklists";
@@ -20,7 +20,9 @@ import { startFromText, type GasCase } from "../content/caseWorkspace";
 import { MARKER, recordKey } from "../content/storedCase";
 import { readBackupFile, withReceipts, workspaceJson } from "../content/workspaceBackup";
 import { logFromBoard, moveToPlan } from "../services/boardTransfer";
+import { deleteLogged } from "../services/logTrash";
 import { saveToLog } from "../services/workspaceLog";
+import * as olderLogModel from "../features/log/olderLogModel";
 import { refusePicked } from "../utils/pickRules";
 import { bin, byWord, DAY, filed, heldBy, launch, later, NOW, OLD_KEYS, oldPhone, page, row, submitted } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
@@ -608,4 +610,69 @@ test("S-097: the line backs up or goes away; it is not drawn while the case log 
   await blind.data.acgmeCaseStore.update(() => [row("G-AAAA1", "2026-10-01")]);
   for (const b of [await unread(t, "whole"), blind])
     assert.deepEqual(screen("features/log/BackupNudge.tsx", b.data, b.modules).draw("BackupNudge"), []);
+});
+
+test("S-488: a board and a Siri case held by a restore, then removed, hold no older case; the second backup is the same", async (t) => {
+  at(t, NOW);
+  const a = await open(t);
+  await a.data.caseStore.update(() => [older("old-1"), older("old-2")]);
+  await a.data.boardStore.update(() => [planned("G-BRDA2")]);
+  await a.data.siriInboxStore.update(() => [spoken("s1")]);
+  const file = await a.backUp();
+  const b = await open(t);
+  await b.choose(file);
+  assert.deepEqual(Object.values(b.data.filingStore.snapshot().data).map((s) => s.status === "held" && s.from), ["waiting", "waiting"]);
+  await b.data.boardStore.update(() => []);
+  await b.data.siriInboxStore.update(() => []);
+  assert.equal(JSON.parse(await b.backUp()).gone && Object.keys(JSON.parse(await b.backUp()).gone).length, 0);
+  const offer = nodes(screen("features/log/OlderLog.tsx", b.data, { "features/log/olderLogModel": olderLogModel }).draw("OlderLog", { place: "banner" }));
+  await press(offer, "Bring 2 older cases in");
+  await b.data.caseRecords.change((lists) => ({ next: lists, result: undefined }));
+  const { data: log } = b.data.acgmeCaseStore.snapshot();
+  assert.deepEqual(log.map((c) => b.data.filingStore.snapshot().data[c.caseId]), [undefined, undefined]);
+});
+
+test("S-488 (D-13): an older case brought in, then a later backup that only has the receipt of its deleted copy: it is held", async (t) => {
+  const b = await open(t);
+  const here = row("G-HERE2", "2026-03-14", { legacyId: "old-1" } as Partial<AcgmeCase>);
+  await b.data.acgmeCaseStore.update(() => [here, row("G-KEPT2")]);
+  const a = await open(t);
+  await a.data.filingStore.update(() => ({ "G-SENT2": filed("M-1") }));
+  const file = await a.backUp();
+  await b.choose(file);
+  const states = b.data.filingStore.snapshot().data;
+  assert.ok(isBroughtAgain(states[here.caseId]));
+  assert.equal(states["G-KEPT2"], undefined, "not an older case");
+  // Answered, and the same file again: nothing new, so the answer stays.
+  await b.data.filingStore.update((v) => ({ ...v, [here.caseId]: { status: "ready" } }));
+  await b.choose(file);
+  assert.equal(b.data.filingStore.snapshot().data[here.caseId].status, "ready");
+});
+
+test("S-488 (D-13): an older case sent and then deleted is held when a new phone brings it in from the backup", async (t) => {
+  for (const state of [submitted, filed("M-1"), byWord])
+    for (const purged of [true, false]) {
+      const what = `${state.status}, ${purged ? "purged" : "in Trash"}`;
+      const { data, backUp } = await open(t);
+      await data.caseStore.update(() => [older("old-1")]);
+      const sent = row("G-SENT2", "2026-12-01", { legacyId: "old-1" } as Partial<AcgmeCase>);
+      await data.acgmeCaseStore.update(() => [sent, row("G-KEPT2")]);
+      await data.filingStore.update(() => ({ [sent.caseId]: state }));
+      await deleteLogged(data.caseRecords, sent, NOW, data.maybeSent);
+      if (purged) await data.trashStore.update(() => []);
+      const text = await backUp();
+      const b = await open(t);
+      await b.choose(text);
+      await b.choose(text);
+      assert.deepEqual(b.data.filingStore.snapshot().data[sent.caseId], state, what);
+      const offer = nodes(screen("features/log/OlderLog.tsx", b.data, { "features/log/olderLogModel": olderLogModel }).draw("OlderLog", { place: "banner" }));
+      await press(offer, "Bring 1 older case in");
+      await b.data.caseRecords.change((lists) => ({ next: lists, result: undefined }));
+      const back = b.data.acgmeCaseStore.snapshot().data.find((c) => c.legacyId === "old-1")!;
+      assert.ok(isBroughtAgain(b.data.filingStore.snapshot().data[back.caseId]), what);
+      // Backed up again, the hold still says why.
+      const c = await open(t);
+      await c.choose(await b.backUp());
+      assert.ok(isBroughtAgain(c.data.filingStore.snapshot().data[back.caseId]), `${what}, second backup`);
+    }
 });

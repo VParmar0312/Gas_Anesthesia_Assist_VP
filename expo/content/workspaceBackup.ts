@@ -6,7 +6,7 @@
  * or edited file is refused whole. S-097: "gas-backup" is one file with both of these, whole, and what neither holds. All of it is de-identified text already (D-07); nothing here leaves the phone.
  */
 import { AcgmeCase } from "./acgme/caseModel";
-import { type FilingState, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
+import { type FilingState, isBroughtAgain, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
 import { isAcgmeCases, isTemplates, type Template } from "./acgme/quickLog";
 import { isTargets, type Targets } from "./acgme/targets";
 import { isPlanned, type PlannedCase } from "./acgme/board";
@@ -114,6 +114,8 @@ export type BackupRest = {
   board: PlannedCase[];
   siri: InboxItem[];
   settings: Record<string, unknown>;
+  /** S-488: receipts of cases that are not in the file (deleted here): an older case brought in again is then held. */
+  gone: Record<string, FilingState>;
 };
 
 const pickSettings = (from: Record<string, unknown>) =>
@@ -127,7 +129,7 @@ const pickSettings = (from: Record<string, unknown>) =>
 export function fullBackupJson(log: string, plans: string, rest: Partial<BackupRest>, now: Date): string {
   const part = (json: string) => {
     const file = JSON.parse(json);
-    const sent = Object.entries((file.filings ?? {}) as Record<string, FilingState>).filter(([, s]) => s.status !== "held");
+    const sent = Object.entries((file.filings ?? {}) as Record<string, FilingState>).filter(([, s]) => s.status !== "held" || isBroughtAgain(s));
     return { ...file, version: 2, filings: Object.fromEntries(sent) };
   };
   const pages = part(plans);
@@ -152,17 +154,18 @@ export function readBackupFile(text: string): BackupFile {
   if (v.version !== 1) throw Error("This backup was made by a newer Gas. Update Gas, then restore it.");
   const [log, plans] = [v.log, v.plans].map((p) => backupIn((p ?? {}) as Record<string, unknown>));
   if (log.kind !== "acgme" || plans.kind !== "workspace") throw Error("The cases in this backup are damaged.");
-  const { olderCases = [], templates = [], rotations = [], targets = {}, board = [], siri = [], settings = {} } = v;
+  const { olderCases = [], templates = [], rotations = [], targets = {}, board = [], siri = [], settings = {}, gone = {} } = v;
   if (!isCases(olderCases)) throw Error("The older case log in this backup is damaged.");
   if (!isTemplates(templates)) throw Error("The case templates in this backup are damaged.");
   if (!isRotations(rotations)) throw Error("The rotations in this backup are damaged.");
   if (!isTargets(targets)) throw Error("The case targets in this backup are damaged.");
   if (!isPlanned(board)) throw Error("The cases on the board in this backup are damaged.");
   if (!isInbox(siri)) throw Error("The cases from Siri in this backup are damaged.");
+  if (!isFilingStates(gone)) throw Error("The ACGME filing status in this backup is damaged.");
   if (!settings || typeof settings !== "object") throw Error("The settings in this backup are damaged.");
   return {
     parts: [log, plans],
-    rest: { olderCases, templates, rotations, targets, board, siri, settings: pickSettings(settings as Record<string, unknown>) },
+    rest: { olderCases, templates, rotations, targets, board, siri, gone, settings: pickSettings(settings as Record<string, unknown>) },
     exportedAt: typeof v.exportedAt === "string" ? v.exportedAt : undefined,
   };
 }

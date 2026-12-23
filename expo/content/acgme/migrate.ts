@@ -7,9 +7,9 @@
  */
 import type { CaseRecord, V1Fields } from "../cases";
 import { deidentify, describeFindings } from "../../utils/deidentify";
-import { type FilingState, isByWord, isHeld, isSent } from "./filingStatus";
+import { type FilingState, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered } from "./filingStatus";
 import { type CaseLists, legacyIn, type Unread } from "../storedCase";
-import type { Trashed } from "./trash";
+import { sameOlder, type Trashed } from "./trash";
 import {
   AcgmeCase,
   AgeBand,
@@ -241,10 +241,30 @@ export function unmigrated(
 /**
  * D-13: a case that is or may be on ACGME leaves only its receipt once it is purged from Trash, and the receipt does not
  * say which older record it was. While there is such a receipt, the cases brought in now are held, not offered for filing.
+ * So is one of about the day of a case with a receipt that does not say it came from the older log: a copy pasted back
+ * from Gas's own CSV does not. Its day may have been corrected; many older records kept only the month.
  */
-export function heldAgain(brought: AcgmeCase[], { log, trash, filing }: CaseLists, now: Date): Record<string, FilingState> {
-  const here = new Set([...log, ...trash.map((t) => t.case)].map((c) => c.caseId));
-  const gone = Object.entries(filing).some(([id, s]) => !here.has(id) && (isSent(s) || isByWord(s) || isHeld(s)));
-  const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "restore" };
-  return gone ? Object.fromEntries(brought.map((c) => [c.caseId, held])) : {};
+export function heldAgain(brought: AcgmeCase[], { log, trash, pages, filing }: CaseLists, now: Date): Record<string, FilingState> {
+  const rows = [...log, ...trash.map((t) => t.case)];
+  const here = new Set(rows.map((c) => c.caseId));
+  const planned = new Set(pages.map((c) => c.draft.caseId));
+  const maySent = (s: FilingState | undefined) => isSent(s) || isByWord(s) || (isHeld(s) && !isHeldWaiting(s));
+  const gone = Object.entries(filing).some(([id, s]) => !here.has(id) && maySent(s) && !(isHeld(s) && planned.has(id)));
+  const days = rows.filter((c) => !c.legacyId && maySent(filing[c.caseId])).map((c) => c.date);
+  const near = (a: string, b: string) => a.slice(0, 7) === b.slice(0, 7) || Math.abs(Date.parse(a) - Date.parse(b)) <= 7 * 86_400_000;
+  const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
+  return Object.fromEntries(brought.filter((c) => gone || days.some((d) => near(d, c.date))).map((c) => [c.caseId, held]));
+}
+
+/**
+ * D-13: `arriving` rows from a backup are not added where another copy of the same older case is in the log (addRows).
+ * When the arriving one is or may be on ACGME, the copy here is held, unless its own receipt says more.
+ */
+export function holdTwins({ log, filing }: CaseLists, arriving: AcgmeCase[], now: Date): Record<string, FilingState> {
+  const unsure = log.filter(
+    (x) => mayBeOffered(filing[x.caseId]) && arriving.some((r) => r.caseId !== x.caseId && sameOlder(r, x) && !mayBeOffered(filing[r.caseId])),
+  );
+  if (!unsure.length) return filing;
+  const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
+  return { ...filing, ...Object.fromEntries(unsure.map((x) => [x.caseId, held])) };
 }

@@ -3,6 +3,7 @@
  * the two older backups do not hold. Nothing is sent anywhere: services/export.ts hands the file to the share sheet.
  */
 import type { PlannedCase } from "../content/acgme/board";
+import { isHeldWaiting, mayBeOffered } from "../content/acgme/filingStatus";
 import { uniqueCaseId } from "../content/acgme/caseModel";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
 import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
@@ -37,7 +38,7 @@ import {
   type Preferences,
 } from "./data";
 import { exportText } from "./export";
-import { backupWithFilings, receiveFilings } from "./filingRestore";
+import { backupWithFilings, receiveFilings, receiveGone } from "./filingRestore";
 import type { StoreView } from "./store";
 
 /** Said wherever a full backup is made. */
@@ -82,6 +83,12 @@ function waitingOnBoard(board: PlannedCase[]): PlannedCase[] {
   return board.filter((p) => !p.loggedAt && !elsewhere.has(p.draft.caseId));
 }
 
+/** S-488: the receipts of the cases that `labels` does not name, but for a hold on one that waited. */
+function receiptsAlone(labels: string[]): BackupRest["gone"] {
+  const inFile = new Set(labels);
+  return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && !mayBeOffered(s) && !isHeldWaiting(s)));
+}
+
 /** The backup, and what could not be read and is not in it ("" when all is). */
 export async function fullBackup(now: Date): Promise<{ json: string; left: string }> {
   await Promise.all([acgmeCaseStore, workspaceStore, trashStore, ...OTHERS].map((s) => s.load()));
@@ -122,6 +129,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
         board: waitingOnBoard(data(boardStore)),
         siri: data(siriInboxStore).map(({ caseId: _given, ...item }) => item),
         settings: { ...data(preferencesStore) },
+        gone: receiptsAlone([...log, ...pages.map((c) => c.draft)].map((c) => c.caseId)),
       },
       now,
     ),
@@ -211,13 +219,15 @@ async function holdWaiting({ board, siri }: BackupRest, inFile: ReadonlySet<stri
     });
   const cases = [...planned, ...spoken.map((i) => ({ draft: { caseId: i.caseId, date: i.capturedOn } }))];
   const stores = { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore };
-  if (cases.length) await receiveFilings(stores, { kind: "workspace", filings: {}, cases }, new Date());
+  if (cases.length) await receiveFilings(stores, { kind: "workspace", filings: {}, cases, from: "waiting" }, new Date());
   return { board: planned, siri: spoken };
 }
 
 /** Adds what the two older backups do not hold; puts what was added in `said`. `newPhone`: beforeFullRestore's answer. */
 export async function restoreRest({ parts, rest, exportedAt }: BackupFile, newPhone: boolean, said: string[]): Promise<void> {
   if (!rest) return;
+  // Before the older log, so a stop between the two leaves receipts without cases, never a sent case that reads as new.
+  await receiveGone({ filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore }, rest.gone, new Date());
   /** No write when nothing is added, so the one-step copy keeps the last real change. */
   const add = async <T>(name: string, store: StoreView<T>, more: (have: T) => { merged: T; added: number }) => {
     const { added } = more(store.snapshot().data);

@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checklistFor } from "../content/caseChecklists";
 import { plannedForLog } from "../content/acgme/planToCase";
+import { maskUnknownWords } from "../content/acgme/maskNames";
 import { defaultsFrom } from "../content/acgme/quickLog";
 import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { startFromPlan } from "../content/caseWorkspace";
@@ -149,4 +150,55 @@ test("S-500: the kept note loses a long number with no unit; the saved case keep
   assert.equal(kept("CPT 47562 lap chole 45M").includes("47562"), false);
   assert.equal(readCapture("CPT 47562 lap chole 45M", []).parsed.clean, "CPT 47562 lap chole 45M");
   for (const same of ["heparin 25000 units, 62M CABG", "TKA 62M, epi 1:200000"]) assert.equal(kept(same), same);
+});
+
+test("S-498: a list with one drug on a line, a surgeon's degree before a side, and a ventilator setting after \"on\" stay", () => {
+  for (const text of [
+    "45M lap chole GETA\nprop 200\nroc 50\ndec 8\nzofran 4",
+    "45M lap chole GETA\nPONV ppx:\ndec 8\nzofran 4\nscop patch",
+    "adductor canal 20 mL 0.5% ropi\ndec 4",
+    "8yo T&A\n25 kg\nfent 25\ndec 4\nmorphine 1",
+    "45M lap chole\n1. prop 200\n2. roc 50\n3. dec 8",
+    "62M surgeon Jones D.O. B/L inguinal hernia GETA",
+    "62F spinal, D.O. b/l TKA",
+    "45M ex lap on 15/5/40 vent",
+    "70M ex lap, intubated, vent on 15/5/40",
+    "70M ex lap, bipap on 14/6/30 overnight",
+    "70M ex lap from ICU, intubated on 14/8/50",
+    "30F labor epidural, PCEA 14/7/20",
+  ])
+    assert.equal(deidentify(text).clean, text);
+});
+
+test("S-498: what looks like those and is a date still goes", () => {
+  for (const [text, gone] of [
+    ["45M lap chole\nDOB:\ndec 8\nroc 50", "dec 8"],
+    ["dec 8\n62F TKA, spinal, propofol gtt", "dec 8"],
+    ["dec 8\n70M CABG GETA, heparin 30000, protamine 300", "dec 8"],
+    ["62F TKA spinal, adductor canal block\ndec 12", "dec 12"],
+    ["allergies: cefazolin\ndec 8\n62M TKA spinal", "dec 8"],
+    ["last dose heparin\ndec 8\n62M CABG", "dec 8"],
+    ["preop call\n8 dec\npt on insulin 20\n62F TKA spinal", "8 dec"],
+    ["81M trach change, D.O.B. on 15/5/45 vent dependent", "15/5/45"],
+    ["81M trach change, date of birth is on 15/5/45 vent dependent", "15/5/45"],
+    ["intubated pt born in India on 15/5/40, ex lap", "15/5/40"],
+    ["birthdate on 25/10/45 intubated", "25/10/45"],
+    ["vent pt with birthday on 15/5/45, trach change", "15/5/45"],
+    ["D.O.B/25/10/1945 62F TKA", "1945"],
+    ["D.O.B/3.4.62 62F TKA", "3.4.62"],
+    ["62F TKA spinal, D.O.B/8 dec 45", "dec 45"],
+    ["D.O.B/4mar62 TKA", "4mar62"],
+    ["45M lap chole\ndec 8\nfollow up in clinic", "dec 8"],
+    ["45M TKA, D.O.B. 3/4/62", "3/4/62"],
+    ["45M intubated on 12/5/25", "12/5/25"],
+    ["vented pt born on 15/5/40", "15/5/40"],
+    ["seen on 3/4/62 for vent", "3/4/62"],
+  ])
+    assert.ok(!deidentify(text).clean.includes(gone), text);
+});
+
+test("S-500: the kept note keeps thousands beside heparin or a count, and no other number of five digits", () => {
+  for (const text of ["62M CABG, heparin 30000, protamine 300", "45F c-section, platelets 85000, spinal", "45M ex lap, WBC 15000"])
+    assert.equal(maskUnknownWords(text, []), text);
+  for (const text of ["45M ex lap 48213", "45M CABG heparin 48213", "45M ex lap 85000"]) assert.match(maskUnknownWords(text, []), /\[ID\]/, text);
 });

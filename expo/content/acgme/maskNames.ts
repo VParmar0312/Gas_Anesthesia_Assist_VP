@@ -155,6 +155,8 @@ const spokenOut = (raw: string) =>
         : "[DATE]",
   );
 
+/** "heparin 30000", "platelets 85000": thousands beside one of these are a dose or a count. */
+const THOUSANDS = /\b(?:heparin|bicarb(?:onate)?|wbcs?|platelets?|plts?)(?: (?:of|was|is|count))*[ :=]*$/i;
 /** S-500: five digits or more with no unit beside them may be a record number or a ZIP. Not "1:200000". */
 const LONG_NUMBER = /(?<![\d.,/]|\d:)\d{5,}(?![\d/]|[.,]\d| ?(?:units?|u|iu|m?l|mcg|mg|g|k|cells|per)\b| ?%)/gi;
 
@@ -180,7 +182,7 @@ const BESIDE_DIGIT = new Set(
  * tests/capture-note-s5-1.test.ts counts those.
  */
 export function maskUnknownWords(raw: string, staff: string[]): string {
-  const clean = spokenOut(raw).replace(LONG_NUMBER, "[ID]");
+  const clean = spokenOut(raw).replace(LONG_NUMBER, (n, at: number, all: string) => (/000$/.test(n) && THOUSANDS.test(all.slice(Math.max(0, at - 30), at)) ? n : "[ID]"));
   const held = staffIn(clean, staff);
   const words = [
     ...clean.matchAll(

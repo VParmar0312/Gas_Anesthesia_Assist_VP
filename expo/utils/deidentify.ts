@@ -180,22 +180,26 @@ const VENT_WORDS =
   "bi-?pap|cpap|nip?pv|niv|avaps|aprv|asv|simv|prvc|cmv|hfjv|ac|[pv]cv?|psv?|(?:pressure|volume) (?:support|control)|vent(?:ilat(?:or|ed))?|" +
   "intubated|trach|spontaneous|peep|rate|rr|settings?|fio2|[ie]pap|trilogy";
 /** "vent 14/6/44", "dilaudid PCA 20/10/30", "labetalol 5 - 10 - 20", "levels 10 - 11 - 12". */
-const SETTING = new RegExp(`\\b(?:${VENT_WORDS}|pca|levels?|ribs?|doses?|glucose|${DRUG})(?:[ :=]|\\b(?:at|of|on|to|is|was|set|settings?|demand)\\b)*$`, "i");
+const SETTING = new RegExp(`\\b(?:${VENT_WORDS}|pca|pcea|pieb|levels?|ribs?|doses?|glucose|${DRUG})(?:[ :=]|\\b(?:at|of|on|to|is|was|set|settings?|demand)\\b)*$`, "i");
 /** `words` in the same phrase before the numbers, or closing the phrase before them ("bipap (15/5/40)"), or just after. */
 const beside = (words: string): [RegExp, RegExp] => [
   new RegExp(`\\b(?:${words})\\b(?:[^,;(\\n]*|(?: [\\w-]+)? ?[,(] ?)$`, "i"),
   new RegExp(`^\\)?(?: [\\w-]+){0,2} (?:${words})\\b`, "i"),
 ];
 const VENT = beside(VENT_WORDS);
+const ON_SETTING = /(?<!\b(?:seen|done|dated?|admitted|discharged|scheduled|surgery) )\bon $/i;
+const BIRTH = /\b(?:born|birth\w*|b-?day|d\.? ?o\.? ?b)\b|\[DATE\]/i;
 const PRESSURE = beside("m?pap?s?|pasp|rvs?p|[lr][av]|[lr]hc|swan|pcwp|paop|wedge|pulm(?:onary)?|pressures?|abp|a-?line|art(?:erial)?(?: line)?|cvp");
 /** Three numbers with a two-digit year may be a setting (inspiratory, expiratory, FiO2) or a pressure with its mean. */
 function isFigureDate(text: string, start: number, match: string): boolean {
   const [a, b, c] = match.split(/\D+/).map(Number);
   if (/\d{4}/.test(match)) return true;
   const before = text.slice(Math.max(0, start - 40), start);
+  const near = ([left, right]: [RegExp, RegExp]) => left.test(before) || right.test(text.slice(start + match.length, start + match.length + 40));
+  // "ex lap on 15/5/40 vent": no month is over 12, and no recent year ends in 30 or more.
+  if (ON_SETTING.test(before) && !BIRTH.test(text.slice(Math.max(0, start - 120), start)) && a > 12 && a > b && c >= 30 && c % 5 === 0 && near(VENT)) return false;
   if (AFTER_CUE.test(before.trimEnd())) return true;
   if ((c <= 60 || c % 5 === 0) && SETTING.test(before)) return false;
-  const near = ([left, right]: [RegExp, RegExp]) => left.test(before) || right.test(text.slice(start + match.length, start + match.length + 40));
   if (a > b && ((c >= 20 && c % 5 === 0) || [21, 24, 28].includes(c)) && near(VENT)) return false;
   return !(a >= c && c >= b && near(PRESSURE));
 }
@@ -215,6 +219,12 @@ const NOT_DAY = new RegExp(
 );
 const VALUE_NEAR = new RegExp(`\\b(?:${MEASURE}|${DRUG}|gtts?|drips?|infusions?|settings?|dose|oxytocin|pit(?:ocin)?|milrinone|(?:func|frac|satura|ventila|sensa)tion|perfusion|tension|vision)(?![a-z])|\\d(?: ?%|${DOSE})`, "i");
 const DRUG_NEAR = new RegExp(`\\b(?:${DRUG}|ponv|nausea|antiemetics?|scop\\w*|\\w+pitant|patch|induction|block)(?![a-z])`, "i");
+/** A whole line of a drug list or its heading: "2. roc 50", "PONV ppx:", "adductor canal 20 mL 0.5% ropi". */
+const DRUG_LINE = new RegExp(
+  `^\\s*(?:[-–•*]\\s*|\\d{1,2}[.)]\\s*)?(?:(?:${DRUG}|scop\\w*|\\w+pitant)(?: patch)?(?:[ :]*\\d+(?:\\.\\d+)?(?:${DOSE}| ?%)?)?(?: (?:iv|im|po|sl|gtt|bolus))?|` +
+    `(?:ponv|nausea|antiemetics?|induction|drugs|meds)(?: (?:ppx|prophylaxis|drugs|meds))? ?:|(?:[a-z]+ ){1,3}\\d+ ?ml (?:of )?(?:\\d*\\.?\\d+ ?% ?)?(?:${DRUG}))\\s*$`,
+  "i",
+);
 /** "cool to 28, dec 26": a number that is no class, room or age. */
 const NUMBER_LAST = /(?<![\w./-]|\b(?:asa|or|rm|room|class|age|aged) ?)\d{1,3}$/i;
 /** After a day no month in short is: "sept 10 mm", "SEP 20%", "oct 2 L nc", "mar 2 doses". */
@@ -243,10 +253,13 @@ function isDate(text: string, start: number, match: string, kept: boolean): bool
   const value = !april && (VALUE_NEAR.test(phrase) || NUMBER_LAST.test(phrase) || VALUE.test(lastWord(before) ?? ""));
   // "dob 25 dec 12", "4 dec 62", "dec 4 62", not "EF dec 30-35".
   if (AFTER_CUE.test(before) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
-  const drug = !april && small && DRUG_NEAR.test(`${before}\n${after}`);
+  const alone = /^\s*(?:[,.;)|]|$)/.test(after);
+  // A list with one drug on each line: "dec 8" under "roc 50". Under any other line, or first, it can be the day.
+  const above = line.slice(0, line.lastIndexOf("\n") + 1).trimEnd().split("\n").at(-1)!;
+  const listed = alone && /^\s*(?:[-–•*]|\d{1,2}[.)])?$/.test(before) && DRUG_LINE.test(above);
+  const drug = !april && small && (listed || DRUG_NEAR.test(`${before}\n${after}`));
   if (kept) return !(drug || (value && (small || day > 31 || !/[,;(]$/.test(before))));
   if (value || drug || /\[NAME\]$/.test(before)) return false;
-  const alone = /^\s*(?:[,.;)|]|$)/.test(after);
   if (small) return alone && /(?:^|[,;.(|•])$/.test(before);
   return (alone || !(monthLast ? /\s/ : /,/).test(match)) && factStarts(text, start, DATE_AFTER);
 }
@@ -311,7 +324,7 @@ const YOUNGER_NEXT = /^\s*,? ?(?:child|kid|boy|girl|baby|teen\w*|adolescent|dol\
  * Under 30, "5 years s/p CABG" is a time since. */
 const LONG_AGO = "ago|since|prior|post|pack|out|later|smok\\w*|(?:hx|history) of|on (?:dialysis|hd)|of(?! age)";
 const YOUNGER_BESIDE = new RegExp(
-  `^[\\s,(]*(?:about |approx\\.? |~ ?)?(?:[3-8]\\d[ -]?(?:y|yrs?|years?)(?! ?(?:${LONG_AGO})\\b)|(?:${YOUNG}|${IN_WORDS})[ -]?(?:(?:y|yrs?|years?)(?! ?(?:${LONG_AGO}|s\\/p|status)\\b)|(?:mos?|mths?|months?|wks?|weeks?)(?![ -]?(?:${LONG_AGO}|old|on|hx|history|status|s\\/p)\\b)))(?![a-z])`,
+  `^[\\s,(]*(?:about |approx\\.? |~ ?)?(?:[3-8]\\d[ -]?(?:y|yrs?|years?)(?! ?(?:${LONG_AGO})\\b)|(?:${YOUNG}|${IN_WORDS})[ -]?(?:(?:y|yrs?|years?)(?! ?(?:${LONG_AGO}|s\\/p|status(?! (?:asthm|epilep)))\\b)|(?:mos?|mths?|months?|wks?|weeks?)(?![ -]?(?:${LONG_AGO}|old|on|hx|history|status|s\\/p)\\b)))(?![a-z])`,
   "i",
 );
 const AGE_NEXT = /^,? ?\(?[2-8]\d(?:(?=\s*(?:[,.;)\n]|$))| ([a-z][a-z0-9&-]*))/i;
@@ -384,7 +397,7 @@ const patterns: [IdentifierType, RegExp][] = [
   // Spelled out only with dots or in capitals: "do b/l TAP blocks" is an order.
   [
     "DATE",
-    /\b(?:[Dd]\. ?[Oo]\. ?[Bb]\b\.?|D O B\b)\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/g,
+    /\b(?:[Dd]\. ?[Oo]\. ?[Bb]\b(?!\/ ?[LlRrSs]\b)\.?|D O B\b)\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/g,
   ],
   ["DATE", /\bbirthday\s*(?:is|was|on|[:=–—-])?\s*\d{1,2} ?[/.–—-] ?\d{1,2}\b/gi],
   ...RECORD_NUMBERS.map((re): [IdentifierType, RegExp] => ["ID", re]),

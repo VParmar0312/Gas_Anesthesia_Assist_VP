@@ -9,14 +9,17 @@ import * as olderLogModel from "../features/log/olderLogModel";
 import { statusWord } from "../features/case/caseStatus";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
-import { isSent } from "../content/acgme/filingStatus";
+import { fieldMap } from "../content/acgme/fieldmap";
+import { type FlowContext, onTabMessage, startFlow } from "../content/acgme/filingFlow";
+import { type FilingState, isBroughtAgain, isSent } from "../content/acgme/filingStatus";
+import { heldAgain } from "../content/acgme/migrate";
 import { LIVE_AGAIN, purgeTrash } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { scene } from "../content/devScenes";
 import { relabel, removedFromLog } from "../content/logFlow";
 import { previousKey, recordKey, recordNumber } from "../content/storedCase";
 import { readBackup, withReceipts, workspaceJson } from "../content/workspaceBackup";
-import { receiveFilings } from "../services/filingRestore";
+import { receiveFilings, resetFilings } from "../services/filingRestore";
 import { deleteCase, deleteLogged, restoreLogged } from "../services/logTrash";
 import { addPages, addRows, editCaseFields, saveToLog } from "../services/workspaceLog";
 import { byWord, filed, launch, later, NOW, oldPhone, oldTexts, page, row, same, submitted, type Launch } from "./helpers/cases";
@@ -174,6 +177,66 @@ async function olderPhone(t: Parameters<typeof appStores>[0]) {
   assert.equal(first.log().length, 8);
   return { disk, open, ...first };
 }
+
+test("S-488 (D-13): the case brought in again: a list with its old label does not make it one tap from ready, and the date is what to look for", async (t) => {
+  const { data, bring, log } = await olderPhone(t);
+  const [gone] = log();
+  await data.filingStore.update((v) => ({ ...v, [gone.caseId]: submitted }));
+  await deleteLogged(data.caseRecords, gone, new Date(), data.maybeSent);
+  await data.trashStore.update(() => []);
+  await bring();
+  const again = log().find((c) => c.legacyId === gone.legacyId)!;
+  assert.notEqual(again.caseId, gone.caseId);
+  const state = data.filingStore.snapshot().data[again.caseId];
+  assert.ok(isBroughtAgain(state));
+  const ctx = { c: again, map: fieldMap, now: NOW, base: { hosts: ["mock.test"], entryPaths: ["/entry"], listPaths: ["/list"] }, learned: {} } as unknown as FlowContext;
+  const list = { type: "list", mapVersion: fieldMap.version, tableFound: true, rows: [{ caseNumber: "M-7", cells: { [fieldMap.list.caseIdColumn]: gone.caseId, [fieldMap.list.dateColumn ?? "Date"]: gone.date } }] };
+  const { flow } = onTabMessage(ctx, startFlow(state), JSON.stringify(list));
+  assert.deepEqual([flow.step, flow.held, flow.again, flow.missed], ["submitted", true, true, undefined], "Not on ACGME still asks");
+  assert.match(flow.note!, /Look for its date and procedure on every page/);
+});
+
+test("S-488 (D-13): with a copy pasted back from Gas's CSV, its day corrected, the older case of that month is held and no other; a held page holds none", () => {
+  const older = ["2026-03-01", "2026-09-02"].map((date, i) => row(`G-NEW0${i}`, date, { legacyId: `old-${i}` } as Partial<AcgmeCase>));
+  const lists = { log: [row(A, "2026-03-14")], trash: [], pages: [], filing: { [A]: submitted } };
+  assert.deepEqual(Object.keys(heldAgain(older, lists, NOW)), ["G-NEW00"]);
+  assert.deepEqual(heldAgain(older, { ...lists, filing: {} }, NOW), {});
+  const held = { status: "held", heldAt: NOW.toISOString(), from: "restore" } as const;
+  assert.deepEqual(heldAgain(older, { ...lists, log: [], pages: [page("p1", A, false)], filing: { [A]: held } }, NOW), {});
+  assert.deepEqual(heldAgain(older, { ...lists, log: [], filing: { [A]: { ...held, from: "waiting" } } }, NOW), {}, "it was on the board");
+  assert.equal(Object.keys(heldAgain(older, { ...lists, log: [], filing: { [A]: held } }, NOW)).length, 2);
+});
+
+test("S-488 (D-13): a backup that has the older case under another label adds no second row, and holds the one here", async () => {
+  const older = (label: string) => row(label, "2026-12-01", { legacyId: "old-1" } as Partial<AcgmeCase>);
+  const B = "G-BBBB2";
+  for (const [there, want] of [[submitted, "held"], [filed(), "held"], [undefined, "held"]] as const) {
+    const file = withReceipts(acgmeCasesJson([older(B)], NOW), there ? { [B]: there } : {});
+    const a = await phone({ log: [older(A)] });
+    assert.deepEqual(await restore(a, file), { added: 0, kept: 1, inTrash: 0 });
+    assert.deepEqual([where(a).log, a.lists().filing[A]?.status], [[A], want]);
+    const sent = await phone({ log: [older(A)], filing: { [A]: filed() } });
+    await restore(sent, file);
+    assert.deepEqual([where(sent).log, sent.lists().filing[A]], [[A], filed()], "a filed one stays filed");
+    const bin = await phone({ trash: [{ case: older(A), deletedAt: NOW.toISOString() }] });
+    assert.deepEqual(await restore(bin, file), { added: 0, kept: 0, inTrash: 1 });
+  }
+});
+
+test("S-488: the answer Not on ACGME stays when a backup from before it is restored on the same phone", async () => {
+  const again: FilingState = { status: "held", heldAt: NOW.toISOString(), from: "older" };
+  const file = withReceipts(acgmeCasesJson([row(A)], NOW), { [A]: again });
+  const a = await phone({ log: [row(A)], filing: { [A]: { status: "ready" } } });
+  await restore(a, file);
+  assert.equal(a.lists().filing[A].status, "ready");
+});
+
+test("S-488: a reset keeps what the hold says of such a case", async () => {
+  const again: FilingState = { status: "held", heldAt: NOW.toISOString(), from: "older" };
+  const a = await phone({ log: [row(A)], filing: { [A]: again } });
+  await resetFilings({ filing: a.filing, log: a.log, workspace: a.pages, trash: a.trash }, later(1));
+  assert.deepEqual(a.lists().filing[A], again);
+});
 
 test("S-488: a case of the older log that is in Trash is not offered again, and its Restore gives one row", async (t) => {
   const { data, offer, log, disk, key, was } = await olderPhone(t);

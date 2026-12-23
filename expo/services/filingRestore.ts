@@ -5,7 +5,7 @@
  */
 import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { isByWord, isHeld, isSent, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
+import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
 import type { Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
@@ -24,7 +24,7 @@ export type FilingStores = {
 /** A case not logged yet, or its page: all that receiveFilings reads of it. */
 type Waiting = { draft: Pick<AcgmeCase, "caseId" | "date" | "sample">; loggedAt?: string };
 /** A backup's cases with their receipts. */
-type Arriving = Pick<Backup, "filings"> & ({ kind: "acgme"; cases: AcgmeCase[] } | { kind: "workspace"; cases: Waiting[] });
+type Arriving = Pick<Backup, "filings"> & ({ kind: "acgme"; cases: AcgmeCase[] } | { kind: "workspace"; cases: Waiting[]; from?: "waiting" });
 
 /** Not logged and dated after today: it cannot be on ACGME yet, so there is nothing to check. */
 const notYet = (page: Waiting, today: string) => !page.loggedAt && page.draft.date > today;
@@ -53,6 +53,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
       : b.cases
           .filter((c) => !isSample(c.draft))
           .map((c) => ({ id: c.draft.caseId, logged: !!c.loggedAt, notYet: notYet(c, today) }));
+  const from = (b.kind === "workspace" && b.from) || "restore";
   const plan = (states: States): States => {
     const next = { ...states };
     let changed = false;
@@ -63,7 +64,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
       if (!sent && (mine || here.has(a.id) || a.notYet)) continue;
       const kept = moreAdvanced(
         mine,
-        sent ? receipt : { status: "held", heldAt: now.toISOString(), from: "restore" },
+        sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from },
       );
       if (kept === mine) continue;
       next[a.id] = kept;
@@ -74,6 +75,30 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
   if (plan(s.filing.snapshot().data) !== s.filing.snapshot().data) await s.filing.update(plan);
   const after = s.filing.snapshot().data;
   return arriving.filter((a) => a.logged && !here.has(a.id) && isHeld(after[a.id])).length;
+}
+
+/**
+ * S-488: the receipts a full backup holds for cases that are not in it. One that says a case was sent wins here too. One
+ * this phone did not know may be of an older case brought in here already, so those not sent yet are held.
+ */
+export async function receiveGone({ filing, log, trash, workspace }: FilingStores, gone: States, now: Date): Promise<void> {
+  if (!Object.keys(gone).length) return;
+  const here = new Set([
+    ...log.snapshot().data.map((c) => c.caseId),
+    ...trash.snapshot().data.map((t) => t.case.caseId),
+    ...workspace.snapshot().data.map((c) => c.draft.caseId),
+  ]);
+  const plan = (states: States): States => {
+    const more = Object.entries(gone).filter(
+      ([id, s]) => !mayBeOffered(s) && !(isHeld(s) && here.has(id)) && moreAdvanced(states[id], s) !== states[id],
+    );
+    if (!more.length) return states;
+    const news = more.some(([id]) => !states[id] && !here.has(id));
+    const older = news ? log.snapshot().data.filter((c) => c.legacyId && mayBeOffered(states[c.caseId])) : [];
+    const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
+    return { ...states, ...Object.fromEntries(older.map((c) => [c.caseId, held])), ...Object.fromEntries(more) };
+  };
+  if (plan(filing.snapshot().data) !== filing.snapshot().data) await filing.update(plan);
 }
 
 /** What "Restore previous" would bring back; nothing when there is none or it would refuse the damaged copy. */
@@ -100,8 +125,9 @@ async function allHeld(s: FilingStores, now: Date): Promise<States> {
     ...pages.filter((c) => !isSample(c.draft) && !notYet(c, today)).map((c) => c.draft.caseId),
     ...Object.keys({ ...s.filing.snapshot().data, ...(await previousOf(s.filing)) }),
   ];
+  const was = s.filing.snapshot().data;
   return Object.fromEntries(
-    labels.map((id) => [id, { status: "held", heldAt: now.toISOString(), from: "reset" } as const]),
+    labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset" } as const)]),
   );
 }
 
