@@ -10,8 +10,8 @@ import {
   draftFromTemplate,
   isAcgmeCases,
   mostRecent,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { minimumsCountedBy, AcgmeCase } from "../content/acgme/caseModel";
 
 const ctx = {
@@ -21,7 +21,7 @@ const ctx = {
   attending: "Attending A",
 };
 
-test("every starter template makes a complete, savable case in one tap", () => {
+test("every starter template makes a complete, savable case once its ASA class and age are answered", () => {
   for (const t of starterTemplates) {
     const d = draftFromTemplate(t, ctx);
     assert.ok(canSave(d), t.id);

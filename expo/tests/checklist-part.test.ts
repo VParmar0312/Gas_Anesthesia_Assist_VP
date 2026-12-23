@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { curatedChecklists } from "../content/caseChecklists";
 import { fromCaseChecklist, partOfCaseChecklist } from "../content/myChecklists";
 import { addChecklist, newCase, removeSource } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const now = new Date("2027-01-10T12:00:00Z");
 const c = curatedChecklists[0];

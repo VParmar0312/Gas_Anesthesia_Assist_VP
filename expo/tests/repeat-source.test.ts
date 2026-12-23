@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import {
   draftFromTemplate,
   repeatSource,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const make = (caseId: string, date: string) => ({
   ...draftFromTemplate(starterTemplates[0], {

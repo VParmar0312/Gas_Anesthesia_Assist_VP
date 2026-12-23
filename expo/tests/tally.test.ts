@@ -7,7 +7,8 @@ import {
   tallyRepeat,
   withoutBatch,
 } from "../features/log/tally";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

@@ -3,7 +3,8 @@ import { deidentify, Finding } from "../../utils/deidentify";
  * D-05 two-tap entry, D-07 starter templates, D-08 "same as last case". Pure logic; the screen is
  * features/QuickLog.tsx. Tap 1 picks a source (last case or template) and builds a draft; tap 2 saves it after the
  * confirm card. Templates hold ACGME form values only (categories, techniques, age band), never clinical advice; every
- * value is shown on the confirm card and can be changed before saving.
+ * value is shown on the confirm card and can be changed before saving. A starter never gives an ASA class or an age
+ * band: the card asks for them (S-436).
  */
 import {
   AcgmeCase,
@@ -43,6 +44,12 @@ export type Template = {
   body: ProcedureBody | PainBody;
 };
 
+/**
+ * S-436 (D-121): what a starter leaves to the resident. ACGME gets both, and nobody chose them, so every case from a
+ * starter is asked for them; the values beside this note only satisfy the store's validator (asGiven drops them).
+ */
+const ASKED = { reconcile: [`${FINISH}ASA class, Patient age band`] };
+
 const procedure = (b: Partial<ProcedureBody>): ProcedureBody => ({
   kind: "procedure",
   ageBand: "12 to <65 years",
@@ -54,6 +61,7 @@ const procedure = (b: Partial<ProcedureBody>): ProcedureBody => ({
   airwayTechniques: [],
   vascularAccess: [],
   monitoring: [],
+  ...ASKED,
   ...b,
 });
 
@@ -74,14 +82,15 @@ export const starterTemplates: Template[] = [
   {
     id: "peds-ga",
     title: "Pediatric GA",
-    detail: "3 to <12 years · general",
-    body: procedure({ ageBand: "3 to <12 years", asa: 1 }),
+    detail: "Child · general",
+    // The private label says it was a child until the age is answered (the under-12 minimums depend on it).
+    body: procedure({ procedure: "Pediatric GA" }),
   },
   {
     id: "cardiac-cpb",
     title: "Cardiac on bypass",
     detail: "Cardiac with CPB · general",
-    body: procedure({ category: "Cardiac with CPB", asa: 4 }),
+    body: procedure({ category: "Cardiac with CPB" }),
   },
   {
     id: "ga-block",
@@ -105,6 +114,7 @@ export const starterTemplates: Template[] = [
       kind: "pain",
       ageBand: "12 to <65 years",
       pain: "New patient evaluation",
+      reconcile: [`${FINISH}Patient age band`],
     },
   },
 ];
@@ -211,7 +221,7 @@ export function draftFromTemplate(
   ctx: Context,
   random?: () => number,
 ): AcgmeCase {
-  // S-376: a template kept from a case that owed its ASA class or age band leaves them to answer.
+  // S-376, S-436: a starter, and a template kept from a case that owed its ASA class or age band, leave them to answer.
   const draft = asGiven({
     ...structuredCopy(t.body),
     caseId: newCaseId(random),

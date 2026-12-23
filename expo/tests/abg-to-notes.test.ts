@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { newCase, type GasCase } from "../content/caseWorkspace";
 import { abgNoteLine, ABG_NOTE_FIELDS, addLineToNotes, lineOnNotes, addDoseToNotes, doseNoteLine } from "../content/caseNow";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { drugReferences } from "../content/drugs";
 
 const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");

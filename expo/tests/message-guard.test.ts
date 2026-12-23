@@ -27,8 +27,8 @@ import {
 import {
   cleanPrivateFields,
   draftFromTemplate,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const N1 = "0123456789abcdef0123456789abcdef";
 const N2 = "fedcba9876543210fedcba9876543210";

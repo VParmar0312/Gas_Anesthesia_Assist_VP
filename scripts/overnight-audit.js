@@ -2,6 +2,7 @@
 const { chromium } = require("../expo/node_modules/playwright");
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
+const answerStarter = require("./answer-starter");
 
 // Leaving a pristine editor untouched must refresh its relative defaults
 // without relying on another keystroke, route transition or storage update.
@@ -125,6 +126,7 @@ async function replay(browser) {
     await page
       .getByLabel(label + " (as on your ACGME list)", { exact: true })
       .fill(label + " A");
+  await answerStarter(page);
   await tap("Save case");
   await text("Undo").waitFor();
   assert.deepEqual(

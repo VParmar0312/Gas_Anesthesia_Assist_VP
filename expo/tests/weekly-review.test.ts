@@ -11,7 +11,8 @@ import {
 import { startFromText } from "../content/caseWorkspace";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { PaceRow } from "../content/acgme/pace";
 
 const now = new Date("2026-12-09T18:00:00Z");

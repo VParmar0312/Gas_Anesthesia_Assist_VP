@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { countLine, countMoves, moveLine, newEntries } from "../features/log/logView";
 import { withCount } from "../features/log/useCountLine";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 
 const ctx = {

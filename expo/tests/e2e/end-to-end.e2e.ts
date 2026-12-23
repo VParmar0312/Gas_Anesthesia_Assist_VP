@@ -9,8 +9,8 @@ import {
   draftFromTemplate,
   canSave,
   cleanPrivateFields,
-  starterTemplates,
 } from "../../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "../fixtures/starters";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
 import {
   buildFillScript,

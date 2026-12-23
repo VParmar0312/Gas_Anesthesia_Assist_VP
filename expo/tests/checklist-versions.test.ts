@@ -42,7 +42,8 @@ import {
   addPersonalItem,
   newCase,
 } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { readBackup, workspaceJson } from "../content/workspaceBackup";
 
 const now = new Date("2026-12-15T12:00:00Z");

@@ -7,7 +7,8 @@ import { addLibraryRef, newCase, onCase, type GasCase } from "../content/caseWor
 import { libraryPicks, LIBRARY_PICKS } from "../content/caseNow";
 import { catalog } from "../content/catalog";
 import { searchEntries } from "../services/search";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const read = (...p: string[]) => textOf(join(...p));
 const now = new Date("2027-01-10T12:00:00Z");

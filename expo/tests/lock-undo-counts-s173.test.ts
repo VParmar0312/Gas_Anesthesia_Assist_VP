@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { coverScreen } from "../content/appLock";
-import { draftFromTemplate, quickRepeat, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate, quickRepeat, } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { FilingState } from "../content/acgme/filingStatus";
 import { fileText, source } from "./helpers/source";
 

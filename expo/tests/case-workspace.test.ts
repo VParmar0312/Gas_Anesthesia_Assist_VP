@@ -27,7 +27,8 @@ import {
 } from "../content/caseWorkspace";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { plannedFromPlan } from "../content/acgme/planToCase";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { parseChecklistText } from "../content/myChecklists";
 import {
   savePref,

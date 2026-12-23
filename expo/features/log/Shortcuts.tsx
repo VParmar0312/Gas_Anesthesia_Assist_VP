@@ -1,7 +1,8 @@
 /**
  * D-07, D-08, D-10, D-11, S-006, S-007 F16: the Log tab's shortcuts (U3.5 split them out of features/QuickLog.tsx).
  * The usual case for today's rotation, the last case again (× N copies at once), the resident's own templates and the
- * starter templates. A tap opens the confirm sheet; press and hold on a template logs a complete one at once.
+ * starter templates. A tap opens the confirm sheet; press and hold on one of the resident's own templates logs a complete
+ * one at once.
  */
 import React, { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -89,7 +90,8 @@ export function Shortcuts({
           title={t.title}
           subtle
           disabled={!loaded}
-          hint="Tap to check the case before saving; press and hold to log it now."
+          // S-436: a starter never holds an ASA class or age, so a hold opens the case too.
+          hint="Opens the case to answer the ASA class and age, then save."
           onLongPress={() => holdTemplate(t)}
           onPress={() => startTemplate(t)}
         />

@@ -9,6 +9,7 @@ const MEASURED = (() => {
 })();
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
+const answerStarter = require("./answer-starter");
 async function audit(browser) {
   const { page, errors, go, text, tap, origin } = await offlinePage(browser);
   const logKey = "gas:acgme-cases:v1";
@@ -51,7 +52,7 @@ async function audit(browser) {
   await text("To finish (1)").waitFor();
   assert.equal((await rows()).length, 1);
   await page
-    .getByRole("button", { name: /Needs: site, attending/ })
+    .getByRole("button", { name: /Needs: patient age band, site, attending, ASA class/ })
     .first()
     .click();
   for (const [label, value] of [
@@ -65,8 +66,10 @@ async function audit(browser) {
       .first()
       .fill(value);
   }
+  await answerStarter(page);
   await tap("Save case");
   await tap("Labor epidural");
+  await answerStarter(page);
   await text("Save case").evaluate((el) => {
     el.click();
     el.click();

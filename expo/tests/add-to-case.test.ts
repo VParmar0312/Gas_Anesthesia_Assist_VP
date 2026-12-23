@@ -12,7 +12,8 @@ import {
   undoable,
   type GasCase,
 } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { hasCheckbox } from "../content/caseSections";
 import { catalog } from "../content/catalog";
 

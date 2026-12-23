@@ -9,7 +9,8 @@ import {
   type FilingState,
 } from "../content/acgme/filingStatus";
 import { matchCard } from "../content/acgme/matchCard";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { recordTap, settleTap, type Attempt } from "../services/filingAttempt";
 import { Store } from "../services/store";
 

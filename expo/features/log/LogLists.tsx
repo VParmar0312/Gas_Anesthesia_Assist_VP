@@ -4,7 +4,7 @@
  * filing queue, opened oldest first by its one secondary button; above it, cases to confirm on ACGME (S-253). Logged is
  * features/CaseList.tsx.
  */
-import React from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 import { Button, Txt } from "../../components/ui";
 import { CaseCard } from "../../components/flow";
@@ -16,6 +16,10 @@ import { READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type Case
 
 /** How many cards a list shows before its count says how many more wait. */
 export const LIST_SHOWN = 10;
+/** S-446 (D-121): Ready to file shows three until Show all, so a full queue leaves the shortcuts in reach. */
+export const READY_SHOWN = 3;
+/** The most cards Show all draws at once; the count under them says how many more are under Logged. */
+export const READY_MOST = 50;
 
 function Card({
   c,
@@ -106,22 +110,24 @@ export function ToFinishList({
 /** The first cards of a list, and how many more wait under Logged. */
 function CardList({
   cases,
+  shown = LIST_SHOWN,
   card,
   wrap,
   onOpen,
 }: {
   cases: AcgmeCase[];
+  shown?: number;
   card: (c: AcgmeCase) => CaseCardText;
   wrap?: boolean;
   onOpen: (c: AcgmeCase) => void;
 }) {
   return (
     <>
-      {cases.slice(0, LIST_SHOWN).map((c) => (
+      {cases.slice(0, shown).map((c) => (
         <Card key={c.caseId} c={card(c)} wrap={wrap} onPress={() => onOpen(c)} />
       ))}
-      {cases.length > LIST_SHOWN ? (
-        <Txt muted size={13}>{`${cases.length - LIST_SHOWN} more under Logged`}</Txt>
+      {cases.length > shown ? (
+        <Txt muted size={13}>{`${cases.length - shown} more under Logged`}</Txt>
       ) : null}
     </>
   );
@@ -164,11 +170,30 @@ export function ReadyList({
   onFileAll: () => void;
 }) {
   const today = useLocalDay();
+  const [all, setAll] = useState(false);
+  const more = ready.length > READY_SHOWN;
+  // Filed down to three: the next long queue starts folded again.
+  if (all && !more) setAll(false);
   if (!ready.length) return null;
+  const most = ready.length > READY_MOST ? `Show ${READY_MOST} of ${ready.length}` : `Show all ${ready.length}`;
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>{`${READY_TO_FILE} (${ready.length})`}</Txt>
-      <CardList cases={ready} card={(c) => readyCard(c, today)} onOpen={onOpen} />
+      <CardList
+        cases={all || !more ? ready : ready.slice(0, READY_SHOWN)}
+        shown={READY_MOST}
+        card={(c) => readyCard(c, today)}
+        onOpen={onOpen}
+      />
+      {more ? (
+        <Button
+          title={all ? `Show ${READY_SHOWN}` : most}
+          label={all ? `Show ${READY_SHOWN} ready cases` : `${most} ready cases`}
+          subtle
+          expanded={all}
+          onPress={() => setAll(!all)}
+        />
+      ) : null}
       {/* S-058: the queue's way to ACGME stays (Logger 3 taps /^File/), secondary: Log a case is the one filled button.
           With one ready case its card is that way (the same filing screen), so the button waits for a second. */}
       {ready.length > 1 ? (

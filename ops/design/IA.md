@@ -45,7 +45,8 @@ voice command ("open malignant hyperthermia") and a search hit at the top for an
 | Task | From | Budget |
 |---|---|---|
 | Open a crisis protocol | Any screen | 2 taps, or one voice command |
-| Log a routine case from a template or the last case | Today | 2 taps, ≤ 10 s |
+| Log a routine case from one of the resident's own templates or the last case | Today | 2 taps, ≤ 10 s |
+| Log a routine case from a built-in starter (D-121: it asks for the ASA class and age) | Today | 5 taps |
 | File a drafted case on ACGME | Log | 2 taps (open, Submit) after the match card shows "All N match" |
 | Open the preparation page for the next case | Today | 1 tap |
 | Pediatric sizing for a weight | Any screen | 2 taps (OR → Pediatric) plus the weight |

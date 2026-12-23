@@ -25,8 +25,8 @@ import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
 import {
   cleanPrivateFields,
   draftFromTemplate,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const NOW = new Date("2027-03-04T21:00:00Z");
 

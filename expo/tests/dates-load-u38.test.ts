@@ -13,8 +13,8 @@ import {
   asUnfinished,
   draftFromTemplate,
   knownValues,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { finishRow, isToFinish } from "../features/log/toFinish";
 import { todayView } from "../features/today/todayView";
 

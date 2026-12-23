@@ -15,13 +15,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | nobody: session 5 is finished (Claude Opus 5.6 on the Mac). The next model takes it |
 | Updated | 2026-12-22 UTC, session 5 END |
 | Branch | claude/ultracode-s5; main is fast-forwarded to the same commit after the green closing gate |
-| Last pushed commit | this commit (records); before it 041809f3 (import fixes), 492bf6a7 (S-454), ae2fea0c (S-455, S-458), 1308c70c (S-456); 2,693/2,693 tests |
+| Last pushed commit | this commit (D-121: S-436, S-446, records); before it 041809f3 (import fixes), 492bf6a7 (S-454), ae2fea0c (S-455, S-458), 1308c70c (S-456); 2,698/2,698 tests |
 | Last reviewed commit | 492bf6a7: every unit had an adversarial review. Applied by the lead from the reviewer measured patches and not read again by a second person: the last fixes of S-454 and S-455, and content/acgme/maskNames.ts (moved from readCapture.ts for S-458) |
-| Starting checks | 2,693 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Starting checks | 2,698 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
 | Row in hand | none |
 | Next step | Session 6a, the case store: order in section 7 of ops/prompts/ULTRACODE-PROGRAM.md, plans in ops/design/APPROVED-CHANGES.md. Round 1 is S-344 (design note), S-238 (receipts in the backup) and S-237. S-459 (page and log row, rare cases) belongs with the single case record of 6a |
 | Uncommitted intentions | None |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; open and new: S5-13 to S5-16; S5-6 is a small one |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note

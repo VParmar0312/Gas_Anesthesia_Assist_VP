@@ -7,6 +7,7 @@
 // Usage: node scripts/file-screen-check.js expo/dist (exits 1 on a failure). Synthetic site and attending only.
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
+const answerStarter = require("./answer-starter");
 const dist = path.resolve(process.argv[2] || "expo/dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png" };
 const server = http.createServer((q, r) => { let f = path.join(dist, decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { const h = f + ".html"; f = fs.existsSync(h) ? h : path.join(dist, "index.html"); } r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream"); fs.createReadStream(f).pipe(r); });
@@ -37,6 +38,7 @@ server.listen(0, async () => {
     // U3.4: the case's private label (its procedure) is what the filing screen's title names.
     await page.getByText(/Change details$/).filter({ visible: true }).first().click(); await page.waitForTimeout(400);
     await page.getByLabel("Private label (never sent; no patient identifiers)", { exact: true }).first().fill("Labor epidural");
+    await answerStarter(page);
     await tap("Save case");
     const saved = (await text()).match(/Saved (G-[A-Z0-9]+)/);
     out.push(["a complete case is saved from the Log tab", !!saved]);

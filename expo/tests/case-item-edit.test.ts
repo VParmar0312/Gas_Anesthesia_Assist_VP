@@ -14,7 +14,8 @@ import {
   type CaseItem,
   type GasCase,
 } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { provenanceOf } from "../components/flow/model";
 import { itemBasis } from "../content/caseBasis";
 

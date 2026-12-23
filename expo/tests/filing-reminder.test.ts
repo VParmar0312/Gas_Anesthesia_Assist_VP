@@ -17,8 +17,8 @@ import { FilingState } from "../content/acgme/filingStatus";
 import {
   cleanPrivateFields,
   draftFromTemplate,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 function syntheticCase(today: string, r: number) {
   const t = starterTemplates.find((x) => x.id === "labor-epidural")!;

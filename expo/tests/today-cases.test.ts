@@ -14,8 +14,8 @@ import {
   draftFromTemplate,
   quickRepeat,
   requiredStatus,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const now = new Date("2026-12-07T18:00:00Z");
 const mk = (text: string, date: string, id: string) =>

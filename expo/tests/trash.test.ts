@@ -12,9 +12,9 @@ import {
 } from "../content/acgme/trash";
 import {
   draftFromTemplate,
-  starterTemplates,
   isAcgmeCases,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const ctx = {
   today: "2027-08-14",

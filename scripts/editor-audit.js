@@ -2,6 +2,7 @@
 const { chromium } = require("../expo/node_modules/playwright");
 const assert = require("node:assert/strict");
 const offlinePage = require("./offline-page");
+const answerStarter = require("./answer-starter");
 const logKey = "gas:acgme-cases:v1";
 const plansKey = "gas:cases-workspace:v1";
 const rows = (page, key) =>
@@ -37,6 +38,7 @@ async function firstCase(browser, reverse) {
     assert.equal(await field.inputValue(), value);
     assert.ok(await field.evaluate((el) => el === document.activeElement));
   }
+  await answerStarter(page);
   await tap("Save case");
   await page
     .getByText(/^Saved G-/)
@@ -209,6 +211,7 @@ async function shortcuts(browser) {
     await page
       .getByLabel(label + " (as on your ACGME list)", { exact: true })
       .fill(label + " A");
+  await answerStarter(page);
   await tap("Save case");
   await text("Undo").waitFor();
   await go("/today");
@@ -234,6 +237,7 @@ async function shortcuts(browser) {
           .filter({ visible: true })
           .first()
           .click();
+        await answerStarter(page);
       },
     },
     {

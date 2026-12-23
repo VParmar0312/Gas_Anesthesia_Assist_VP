@@ -7,7 +7,8 @@ import { execFileSync } from "node:child_process";
 import { HAPTIC_CALL, hapticKind, readBackMismatch, type HapticKind } from "../utils/hapticRules";
 import { onTabMessage, startFlow, type FlowContext } from "../content/acgme/filingFlow";
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
-import { cleanPrivateFields, draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { cleanPrivateFields, draftFromTemplate, } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const root = join(__dirname, "..");
 const src = (p: string) => textOf(p);

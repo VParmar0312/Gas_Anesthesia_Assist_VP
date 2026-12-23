@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { textOf } from "./helpers/source";
 import { newCase, type GasCase } from "../content/caseWorkspace";
 import { addDoseToNotes, doseNoteLine, doseOnNotes, MAX_NOTES } from "../content/caseNow";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { drugReferences } from "../content/drugs";
 
 const read = (...p: string[]) => textOf(join(...p));

@@ -10,7 +10,8 @@ import {
   sectionFor,
 } from "../content/caseSections";
 import { addChecklist, newCase } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const items = () =>
   curatedChecklists.flatMap((l) =>

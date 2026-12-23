@@ -41,6 +41,8 @@ const JOURNEYS = {
     ["tap", "Labor epidural"],
     ["type", "Site (as on your ACGME list)", "Main OR"],
     ["type", "Attending (as on your ACGME list)", "Attending A"],
+    // S-436: a starter asks for the ASA class and age.
+    ["tap", "ASA: 2"], ["tap", "Patient age: 12 to <65 years"],
     ["tap", "Save case"],
     ["see", /^Saved G-/],
     ["mark", "first case logged (site and attending typed once)"],

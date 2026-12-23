@@ -10,7 +10,8 @@ import {
   usualCase,
   Rotation,
 } from "../content/rotations";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 test("thirteen four-week blocks cover the academic year with no gap", () => {
   const b = thirteenBlocks("2027-07-01");

@@ -15,7 +15,8 @@ import {
 import { startFromText, toggleCaseItem } from "../content/caseWorkspace";
 import { checklistFor } from "../content/caseChecklists";
 import { checklistsForLabel } from "../content/boardChecklists";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const now = new Date("2026-12-07T18:00:00Z");
 const mk = (text: string, date: string, id: string) =>

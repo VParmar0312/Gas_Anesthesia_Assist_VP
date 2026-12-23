@@ -7,8 +7,8 @@ import {
   canSave,
   draftFromTemplate,
   isAcgmeCases,
-  starterTemplates,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { asGiven, caseProblems, type AcgmeCase } from "../content/acgme/caseModel";
 
 const ctx = {

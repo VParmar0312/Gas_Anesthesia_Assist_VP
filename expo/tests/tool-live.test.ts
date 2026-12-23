@@ -64,7 +64,8 @@ import {
   onCase,
   type GasCase,
 } from "../content/caseWorkspace";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { deidentify } from "../utils/deidentify";
 import { drugReferences } from "../content/drugs";
 

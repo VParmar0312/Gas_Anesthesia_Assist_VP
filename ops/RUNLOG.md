@@ -6,6 +6,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### The four choices approved after session 5 • 22 Dec 2026 UTC • Claude Opus on the Mac
+- D-121. S-436 (starters ask for ASA class and age), S-446 (three cards, then Show all). `case-build` deployed to gas-dev, 12 to 13.
+- S-460 (names) is planned for session 6b, not built.
+- Independent review: 4 findings, 3 fixed here, 1 is S-343 (6b). Seen on the iPhone 17 Pro simulator.
+- Tests 2,693 -> 2,698. Gate scratch/ultracode/s5/gate/d121; browser checks scratch/ultracode/s5/end2.
+
 ### UltraCode session 5, second sitting • 22 Dec 2026 UTC • Claude Opus on the Mac
 - Applied, in order: a9c85632 S-363 to S-365; 93879480 S-342; 70e103fd S-366 (D-120); 8c87f07a S-368; 99c71df0 S-256;
   b989f1c4 s5-g (S-263, S-268, S-270, S-299 to S-312, S-369); fd532b5f S-370; 5e2cbbff s5-h (S-272 to S-280, S-313 to

@@ -9,9 +9,9 @@ import {
 } from "../content/acgme/exportCases";
 import {
   draftFromTemplate,
-  starterTemplates,
   isAcgmeCases,
 } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import { deriveRequirements } from "../content/cases";
 
 const ctx = {

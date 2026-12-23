@@ -30,40 +30,36 @@ choices and the default.
 | 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
 | 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
 | 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 6 | **GAS2-S5-13: what the built-in starters may assume** (S-436) | Choose (a), (b) or (c) | One tap per case against an ASA class nobody gave |
-| 7 | **GAS2-S5-14: the Log tab when many cases wait to be filed** (S-446) | Choose (a), (b) or (c) | Where the shortcuts sit |
-| 8 | **GAS2-S5-15: put the newer name rules on the test server** | Say yes: a session deploys `case-build` to gas-dev | AI suggestions only; the phone already removes names before anything is sent |
-| 9 | **GAS2-S5-16: remove more names, or keep more words** (S-460) | Choose (a), (b) or (c) | Names typed in lower case |
-| 10 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
-| 11 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
-| 12 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
-| 13 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
-| 14 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
-| 15 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
-| 16 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
-| 17 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
-| 18 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
-| 19 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+| 6 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Session 7; the defaults hold if you say nothing |
+| 7 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
+| 8 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
+| 9 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
+| 10 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
+| 11 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; later the weight map of U7.1) | Ask one attending | S-152 and U7.1; not the rest of the build |
+| 12 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
+| 13 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
+| 14 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 15 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
 ## From the end of session 5 (22 December 2026)
 
-**GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal
+**[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal
 and the others Gas ships). Press-and-hold logs the case at once with ASA 2 and 12 to <65 years, which nobody chose; a
 starter you saved yourself now asks for what you left open. Choices: (a) the hold opens the sheet with ASA and age
 unanswered, one or two more taps a case; (b) keep the values, and name them in the message that follows with a way to
 change them; (c) leave it. Recommended: (a), because a wrong ASA class reaches ACGME. If nothing is decided: (c).
 
-**GAS2-S5-14: the Log tab when many cases wait to be filed (S-446).** Where: Log, Cases. Ready to file shows up to ten
+**[Answered, D-121] GAS2-S5-14: the Log tab when many cases wait to be filed (S-446).** Where: Log, Cases. Ready to file shows up to ten
 cards before the shortcuts, so on the small iPhone one waiting case already puts them off the first screen, and from ten
 cases a template needs two or three swipes. Choices: (a) three cards, then "Show all"; (b) the shortcuts above the lists;
 (c) leave it. Recommended: (a). If nothing is decided: (c).
 
-**GAS2-S5-15: put the newer name rules on the test server.** Where: `supabase/functions/_shared/deidentify.ts`, the server's
+**[Answered, D-121] GAS2-S5-15: put the newer name rules on the test server.** Where: `supabase/functions/_shared/deidentify.ts`, the server's
 second check of a case text. The phone removes names first with the new rules (S-338, S-455), so nothing is less safe than before;
 the server's copy on gas-dev is the version of 18 December. Choices: (a) a session deploys `case-build` to gas-dev, as on 18
 December, and compares the source; (b) wait for the next change to that function. Recommended: (a). If nothing is decided: (b).
 
-**GAS2-S5-16: remove more names, or keep more words (S-460).** Where: every place a case is typed, pasted or imported. A name in
+**[Answered, D-121] GAS2-S5-16: remove more names, or keep more words (S-460).** Where: every place a case is typed, pasted or imported. A name in
 lower case can stay ("Colette kowalczyk 62F CABG" keeps "kowalczyk"): about 15 % of invented lines with a name, nearly all in lower or
 mixed case. Choices: (a) an unknown word that touches a removed name goes with it, so now and then a word of the operation goes too and has
 to be typed again; (b) the same, with a tap to put the word back; (c) leave it. Recommended: (b), in session 6b, measured before

@@ -212,6 +212,7 @@ const listen = (s) => new Promise((done) => s.listen(0, () => done(`http://local
       for (const [label, value] of [["Site", "Main OR"], ["Attending", "Attending A"]]) {
         await page.getByLabel(label + " (as on your ACGME list)", { exact: true }).pressSequentially(value);
       }
+      await require("./answer-starter")(page);
       await page.getByText("Save case", { exact: true }).filter({ visible: true }).last().click();
       await page.getByText(/^Saved G-/).first().waitFor({ timeout: 8000 });
       seed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("gas:")).map((k) => [k, localStorage.getItem(k)])));

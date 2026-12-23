@@ -258,6 +258,8 @@ const server = http
           flow.decisions += 1;
           await type(label, value);
         }
+      await tap("ASA: 2"); // S-436: a starter asks for the ASA class and age.
+      await tap("Patient age: 12 to <65 years");
       await tap("Save case");
       const ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       await finish(ok, ok ? "Saved notice shown" : "no Saved notice");
@@ -283,12 +285,34 @@ const server = http
       shortcutSizes.push({ width: w, boxes, aligned });
       console.log(`${aligned ? "INFO" : "FAIL"} Today pace and week card heights at ${w} px wide: ${boxes.map(b => b.height).join(", ") || "missing"} px`);
     }
-    // Y-04a budget kept: a routine case from a template in 2 taps from Today, now Log tab and press and hold on the
-    // template (a complete draft is logged at once, with Undo, as Repeat last's hold does).
+    // S-436: a hold on a built-in starter opens the case and logs nothing; with site and attending known it is five
+    // taps from Today: Log, hold, ASA class, age, Save.
+    const logged = () => page.evaluate(() => JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data.length);
+    start("Log from a built-in starter from Today (Log tab, press and hold)", 5);
+    try {
+      const before = await logged();
+      await tap("Log");
+      await tap("Labor epidural", { hold: true });
+      await page.getByText("Confirm case", { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+      const none = (await logged()) === before;
+      await tap("ASA: 2");
+      await tap("Patient age: 12 to <65 years");
+      await tap("Save case");
+      ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+      await finish(ok && none && flow.taps <= 5, ok ? (none ? "Saved notice shown" : "the hold logged a case") : "no Saved notice");
+    } catch (e) {
+      await finish(false, `no starter: ${String(e.message).split("\n")[0].slice(0, 80)}`);
+    }
+    // Y-04a budget kept: a routine case from a template in 2 taps from Today, now Log tab and press and hold on one of
+    // the resident's own templates (a complete draft is logged at once, with Undo, as Repeat last's hold does).
+    start("setup", null);
+    await page.getByRole("button", { name: "Save the last case as a template", exact: true }).filter({ visible: true }).first().click();
+    await page.getByText(/^Template saved/).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+    await go("/today");
     start("Log from a template from Today (Log tab, press and hold)", 2);
     try {
       await tap("Log");
-      await tap("Labor epidural", { hold: true });
+      await tap("Vaginal delivery · Epidural", { hold: true });
       ok = await page.getByText(/^Saved /).filter({ visible: true }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
       await finish(ok && flow.taps <= 2, ok ? "Saved notice shown" : "no Saved notice");
     } catch (e) {

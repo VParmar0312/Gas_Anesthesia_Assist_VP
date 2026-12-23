@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileText, source } from "./helpers/source";
-import { draftFromTemplate, starterTemplates, asUnfinished } from "../content/acgme/quickLog";
+import { draftFromTemplate, asUnfinished } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { recentDays, reopenQuestion } from "../content/logQuestions";
 

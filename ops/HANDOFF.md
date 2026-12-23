@@ -19,6 +19,16 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**After session 5: the four approved choices (22 Dec 2026; the owner: "Approve all four", D-121).** Done: a built-in starter
+asks for the ASA class and age (S-436); Ready to file shows three cards, then Show all (S-446); `case-build` with the newer
+name rules is on gas-dev, version 13, its downloaded source equal to the repository's, a signed-out request refused (401), no
+model call made; version 12 is kept in `scratch/ultracode/s5/case-build-v12`. Not built yet: the fourth, removing an unknown
+word beside a removed name with a tap to put it back (S-460), is session 6b work. An independent review found nothing on
+filing or export; its three small findings are fixed and the fourth is S-343 (Progress still counts unfinished cases, 6b).
+**For tests and scripts:** a starter is no longer a complete case. Tests that need one import `answeredStarters` from
+`expo/tests/fixtures/starters.ts`; browser scripts call `scripts/answer-starter.js` after they open a starter. The Supabase
+command line refuses a deploy from an agent without `--yes`; pass it only after the owner said yes to that function and project.
+
 **UltraCode session 5 END (Claude Opus on the Mac, second sitting, 22 Dec 2026; the owner: "continue with the rest of
 session 5").** Branch `claude/ultracode-s5`, commits a9c85632 to 041809f3. All units of session 5 are applied: names typed
 after the age (S-338, S-341), case list import and its Undo (s5-g), crisis pages and late sheets (s5-h), the calculator
@@ -567,7 +577,11 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-22 UTC, UltraCode session 5 END)
 
-**Now** (041809f3, gate `scratch/ultracode/s5/gate/close/summary.txt`; closing browser checks `scratch/ultracode/s5/end2`, 31 of 31, second-tap-check 10 of 10, bug-bash-taps-check 17 of 17, safety-net-check 28 of 28 on its own export with EXPO_PUBLIC_GAS_CRASH_PROBE=1; on the ordinary export it fails by design): tests 2,693 of 2,693; 13 of 13 steps exit 0. The four evals (deid, board, plans, first-detail) print the same as before S-454 and S-455.
+**Now** (after D-121, gate `scratch/ultracode/s5/gate/d121/summary.txt`, 13 of 13; browser checks
+`scratch/ultracode/s5/end2`, 31 of 31, second-tap 10 of 10, bug-bash-taps 17 of 17, safety-net 28 of 28): tests 2,698 of
+2,698; flow-audit has one more budgeted flow (a built-in starter from Today, 5 taps); the rest as at the session 5 END, next.
+
+**Session 5 END** (041809f3, gate `scratch/ultracode/s5/gate/close/summary.txt`; closing browser checks `scratch/ultracode/s5/end2`, 31 of 31, second-tap-check 10 of 10, bug-bash-taps-check 17 of 17, safety-net-check 28 of 28 on its own export with EXPO_PUBLIC_GAS_CRASH_PROBE=1; on the ordinary export it fails by design): tests 2,693 of 2,693; 13 of 13 steps exit 0. The four evals (deid, board, plans, first-detail) print the same as before S-454 and S-455.
 
 **Session 5, first sitting** (369b62dc, gate `scratch/ultracode/s5/gate/final/summary.txt`; 31 of 31 closing browser checks, `scratch/ultracode/s5/end`): tests 2,488 of 2,488; 13 of 13 steps exit 0 (e2e 21, journeys 19, flow-audit within budget, a11y, surface budget, overnight, date text). New:
 `node scripts/surface-budget.js <dist> --ax5` exits 0 (12 screens at two sizes, 0 dose units broken) and

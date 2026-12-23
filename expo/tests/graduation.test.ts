@@ -7,7 +7,8 @@ import {
   graduationPrompt,
   yearMismatches,
 } from "../content/acgme/graduation";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const res = { start: "2027-07-01", years: 3 as const };
 

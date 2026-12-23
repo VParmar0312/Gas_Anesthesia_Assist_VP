@@ -9,6 +9,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require(path.join(__dirname, "..", "expo", "node_modules", "playwright"));
+const answerStarter = require("./answer-starter");
 
 const dist = path.resolve(process.argv[2] || "expo/dist");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -112,6 +113,7 @@ server.listen(0, async () => {
     await page.getByRole("button", { name: "Labor epidural" }).filter({ visible: true }).first().click();
     await page.getByLabel("Site (as on your ACGME list)").fill("Main OR");
     await page.getByLabel("Attending (as on your ACGME list)").fill("Attending A");
+    await answerStarter(page);
     await page.getByRole("button", { name: "Save case", exact: true }).click();
     await page.getByText(/^Saved G-/).first().waitFor({ timeout: 8000 });
     const id = (await page.getByText(/^Saved G-/).first().textContent()).match(/G-[\w-]+/)[0];

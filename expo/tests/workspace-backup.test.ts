@@ -13,7 +13,8 @@ import { checklistsForLabel } from "../content/boardChecklists";
 import { parseChecklistText } from "../content/myChecklists";
 import { savePref } from "../content/attendingPrefs";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
-import { draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { draftFromTemplate } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 
 const now = new Date("2026-12-07T18:00:00Z");
 const mk = (text: string, id: string) =>

@@ -581,7 +581,7 @@ the other), S-342, S-363 and S-365, then U5.5, the second bug bash, the native m
 | | 3 | S-347 (the store and the move) | Alone |
 | | 4 | S-348 (one write per case) | Alone |
 | | 5 | S-349 (proof, lead) | `main` does not move and no build is made between S-347 and the end of S-349 |
-| 6b, counting | 1 | S-343 with S-240 and S-245 (one builder); S-350 (bold crisis doses) | The count is right before totals and guidance use it |
+| 6b, counting | 1 | S-343 with S-240 and S-245 (one builder); S-350 (bold crisis doses); S-460 (names: an unknown word beside a removed name goes too, one tap puts it back, D-121; measured before it is kept) | The count is right before totals and guidance use it |
 | | 2 | S-351 (on ACGME, by your word); S-352 (tap to the first drug) | |
 | | 3 | S-353 (the import question); S-354 (counting rule) | One after the other if the scout finds a shared file |
 | | 4 | S-355 (the totals sheet) | |

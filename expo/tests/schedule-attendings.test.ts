@@ -11,7 +11,8 @@ import { textOf } from "./helpers/source";
 import { matchAttending, parseFeed } from "../content/schedule";
 import { calendarOffers, dayAttendings, isScheduleState, withFeedShifts } from "../content/scheduleFeeds";
 import { readFeed, type FeedDeps } from "../services/scheduleFeedCore";
-import { defaultsFrom, draftFromTemplate, starterTemplates } from "../content/acgme/quickLog";
+import { defaultsFrom, draftFromTemplate, } from "../content/acgme/quickLog";
+import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 
 const feed = (...events: string[][]) =>
