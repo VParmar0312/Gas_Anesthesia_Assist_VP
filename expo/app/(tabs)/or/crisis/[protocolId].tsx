@@ -21,6 +21,7 @@ import {
   useTheme,
 } from "../../../../components/ui";
 import { textRoles, typeScale } from "../../../../constants/theme";
+import { Highlighted } from "../../../../features/CaseChecklist";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
 import { Refused, Revealed } from "../../../../features/Refused";
 import { StepsNotSaved } from "../../../../features/StepsNotSaved";
@@ -366,7 +367,7 @@ export default function Protocol() {
           // U4.5 fix (states): a ticked step says so under its title, with the time it was ticked when this page kept it.
           subtitle={stepDone(a.id)}
         >
-          <Txt size={17}>{a.detail}</Txt>
+          <Highlighted text={a.detail} tone="slate" size={17} numeral />
           {/* U4.5 fix (Y-05a): a flat tick, so the step stays the one surface (no card inside a card). */}
           <Check
             label="Action acknowledged (clinical reassessment still required)"

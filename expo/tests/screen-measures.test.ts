@@ -184,7 +184,7 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
   assert.equal(openRoute("5", "mg", "IV", { line: 300, numberSize: 16, scale: 1.8 }, false), "IV");
   assert.match(flat("components/flow", "NumberChip.tsx"), /openRoute\(amount, givenUnit \?\? "", givenRoute \?\? "", room,/);
   // The v1.0.0 crisis steps go through the same rule; their words are the file's own.
-  assert.match(flat("app/appstore/crisis", "[protocolId].tsx"), /\{openDoses\(step\.detail, room\)\}/);
+  assert.match(flat("app/appstore/crisis", "[protocolId].tsx"), /\{keepTogether\(highlightParts\(step\.detail\), room\)\.map\(/);
   assert.deepEqual(openTooLong("5", "\u00A0mg", { ...se, scale: 3.571 }), { value: "5", unit: "\u00A0mg" });
   assert.equal(openTooLong("1000\u2060–\u20602000", "\u00A0mg", { ...se, scale: 3.571 }).value, "1000\u2060–\u2060\u200B2000", "a number too long alone opens after its dash");
   assert.equal(openTooLong("Supine", "", { ...se, scale: 9 }).unit, "", "no unit, nothing to open");

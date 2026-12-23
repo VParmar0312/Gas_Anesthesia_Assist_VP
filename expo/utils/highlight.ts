@@ -127,9 +127,10 @@ export function keepSigns(text: string): string {
 
 /**
  * s5-a: the room one dose token has: a line's width and the drawn sizes of the number and of its unit (16 when not
- * given), in points, and the text scale.
+ * given), in points, and the text scale. S-350: `column` is the real column where a page's is narrower than `line` (a
+ * v1.0.0 crisis step); only there may a dose leave its unit below AX1.
  */
-export type DoseRoom = { line: number; numberSize: number; unitSize?: number; scale: number };
+export type DoseRoom = { line: number; numberSize: number; unitSize?: number; scale: number; column?: number };
 
 /**
  * Estimated from SF, in ems: "%" and "m" about 0.9, a digit or a dash 0.62, most small letters 0.57, punctuation, a space
@@ -191,12 +192,14 @@ function plainAsDrawn(line: string, start: number, end: number, room?: DoseRoom)
  * "25–75 mc" / "g/kg/min", then "mcg/kg/mi" / "n". A zero-width space marks each place; a token that fits is unchanged,
  * and so is every token below AX1. Widths are estimates (drawnWidth). S-340: `stuck` is what no line can part from the
  * token ("(10–40%)" with its brackets), so it counts in the width; "(10–40%)" read "(10–4" / "0%)".
+ * S-350: below AX1 a token too long for a given `column` keeps its plain space ("0.02–0.1 mcg/kg/mi" / "n" at 320 pt).
  */
 export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?: Stuck): { value: string; unit: string } {
-  if (!room || room.scale < AX1) return { value, unit };
+  if (!room || (room.scale < AX1 && !room.column)) return { value, unit };
   const size = room.unitSize ?? 16;
   const number = drawnWidth(stuck?.before ?? "", size, room.scale) + drawnWidth(value, room.numberSize, room.scale);
   const perUnit = drawnWidth(unit + (stuck?.after ?? ""), size, room.scale);
+  if (room.scale < AX1) return { value, unit: number + perUnit > room.column! ? unit.replace(/^\u00A0/, " ") : unit };
   // A sign written against its number ("8.5%", "30°") stays on it; such a range opens at its dash.
   const held = !unit || /^[%°]/.test(unit);
   const alone = drawnWidth(unit.replace(/^\u00A0/, "") + (stuck?.after ?? ""), size, room.scale);
@@ -242,7 +245,7 @@ export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
       const range = RANGE_AT_START.exec(p.text)?.[0] ?? p.text;
       const next = parts[i + 1];
       carry = next && !next.strong ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
-      const stuck = room && room.scale >= AX1 ? stuckTo(line, start, end + carry.length) : undefined;
+      const stuck = room && (room.scale >= AX1 || room.column) ? stuckTo(line, start, end + carry.length) : undefined;
       // Two amounts written as one ("1 g/250 mL") part at their slash when too long (below), so each counts alone.
       if (stuck && i > 1 && parts[i - 1].text === "/") stuck.before = "";
       if (stuck && next?.text === "/" && parts[i + 2]) stuck.after = "/";

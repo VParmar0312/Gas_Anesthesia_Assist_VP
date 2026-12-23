@@ -129,7 +129,7 @@ test("S-089: the dantrolene helper sits inside MH step 3's panel with its three 
   const helper = page.slice(page.indexOf("const dantroleneHelper = ("), page.indexOf("  return (\n    <Screen title={entry.title}"));
   for (const gate of ['label="Confirmed patient weight"', 'label="I confirmed measured weight', 'title="Calculate 2.5 mg/kg initial bolus"', "if (!confirmed || !form)"])
     assert.ok(helper.includes(gate), gate);
-  assert.match(page, /<Txt size=\{17\}>\{a\.detail\}<\/Txt>/, "step text at the body size (17 pt)");
+  assert.match(page, /<Highlighted text=\{a\.detail\} tone="slate" size=\{17\} numeral \/>/, "step text at the body size (17 pt), its doses as on drug pages (S-350)");
   // Inside step 3 the helper's title is a heading in the running-text size, bold (16 pt 700): as large as its own field
   // labels (Field: <Txt bold>, 16 pt 700), below the step title (cardTitle, 17 pt) and not a section heading (20 pt)
   // that would outrank the step it sits in; a hairline sets it off from the step's tick.

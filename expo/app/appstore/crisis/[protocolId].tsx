@@ -11,7 +11,7 @@ import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel, Notice, useDoseRoom } from '@/components/ui';
 import { gridStacked } from '@/components/ui/clinical';
-import { openDoses, spokenIfOpened } from '@/utils/highlight';
+import { highlightParts, keepTogether, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { EarlierEvent } from '@/features/EarlierEvent';
 import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent, V1StepsNotSaved } from '@/features/V1CrisisEvent';
@@ -21,18 +21,21 @@ import { textRoles } from '@/constants/theme';
 /** S-448: the step's number and its box grow together, up to this many times. */
 const STEP_NUMBER_MAX_SCALE = 1.8;
 const STEP_NUMBER_BOX = 30;
+/** S-350: what a critical step's words leave beside its box: page 40, card 34, the box's gap 12, the alert icon 26. */
+const STEP_SIDES = 112;
 /** The dantrolene calculator's weight when the page opens. */
 const DANTROLENE_START_KG = 70;
 
 export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
-  // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min".
-  const room = useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize);
   // S-448: past the text size where tiles stack, the number sits above its step, so the words get the card's width. The box
   // has one size, ticked or not, so a tick still moves no step.
-  const { fontScale } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const large = gridStacked(fontScale);
   const box = STEP_NUMBER_BOX * Math.min(Math.max(fontScale, 1), STEP_NUMBER_MAX_SCALE);
+  // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min". S-350: at the standard
+  // sizes too, where it is too long for the words beside the number box.
+  const room = { ...useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize), column: width - STEP_SIDES - box };
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
@@ -167,7 +170,9 @@ export default function ProtocolDetailScreen() {
                       accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room)}
                       style={[styles.stepDetail, isDone && styles.stepDetailDone]}
                     >
-                      {openDoses(step.detail, room)}
+                      {keepTogether(highlightParts(step.detail), room).map((p, i) =>
+                        p.strong ? <Text key={i}><Text style={styles.stepDose}>{p.value}</Text>{p.unit}</Text> : p.text,
+                      )}
                     </Text>
                   )}
                 </View>
@@ -356,6 +361,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     ...textRoles.secondary,
     color: Colors.textSecondary,
     marginTop: 4,
+  },
+  // S-350: a dose's number, as on drug pages. No colour, so a ticked step and OR dim still set it; the unit is as muted as the text.
+  stepDose: {
+    fontWeight: textRoles.numeral.fontWeight,
+    fontVariant: textRoles.numeral.fontVariant,
   },
   stepDetailDone: {
     color: Colors.textTertiary,
