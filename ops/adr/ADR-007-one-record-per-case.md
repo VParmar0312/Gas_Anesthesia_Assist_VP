@@ -577,6 +577,13 @@ so the number would pass whatever is built. S-347 measures the old code first, t
   copies. More does not fit beside the test for room, and Gas would then time the old code.
 - The script fails unless the marker reads `done` before it records an "after" time.
 
+**Result (S-349, 23 Dec 2026, iPhone simulator, production bundle, old and new in turns, 7 launches each).** Opening Gas to
+the Log tab painted, median, 1,000 log rows with receipts and 300 pages: 1,419 ms before, 1,188 ms after (spread of the old
+181). With 1,000 pages: 1,595 before, 1,300 after (spread 264), measured on S-347 before its last fixes; the repeat on the
+final code ran beside other work and is no evidence (2,190 and 2,007, spread 1,198). In the web export at 4x throttle the
+new code is 21 to 106 ms slower with 1,000 log rows (review, a busy Mac). One tick, Node, storage in memory: 300 cases 2.2
+to 0.7 ms, 1,000 cases 5.9 to 1.9 ms. A real phone is not measured.
+
 **Bytes per tick,** counted as the text passed to `setItem`: at most 15 kB for a logged page of 24 items, at any number
 of cases (calculated: 12.9 kB with its receipt, 14.7 kB with a deleted copy too). A longer plan can pass it. Not in the
 count: the first edit of each case adds a key, so iOS rewrites its manifest once (up to 60 kB at 1,000 cases).

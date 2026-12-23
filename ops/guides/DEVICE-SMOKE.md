@@ -86,4 +86,19 @@ copy is back: the field reads "62M [NAME] lap chole" with "Kept from" and the ti
 Two lines, "7:30a Stone knee scope" and "8:30a Power L shoulder", are a board and are never kept.
 
 The 21 Dec 2026 run by hand had the same stored results; its page in kill point 2 stayed Planned because the S-252 repair
-did not exist yet. Repeat the three after the move to one record per case (S-347): the script reads both forms.
+did not exist yet.
+
+**After the move to one record per case (S-349), 23 Dec 2026, iPhone SE simulator, iOS 26.2, development build.** All three
+exit 0. The script now expects a case on the records to be saved whole.
+
+| Killed when | At the kill | After reopening |
+|---|---|---|
+| 1. A note is typed, not yet started | Nothing new: 1 case page, 139 log entries, 138 receipts | The same |
+| 2. On the first write after Log case | The case is in the log once (140) and its page is marked logged, in the same write | The same |
+| 3. As the mock received Submit | Saved as submitted; the mock has 1 submit | The same; still 1 submit |
+
+The move itself, on a simulator of its own (iPhone 17 Pro size): the old stores were laid down, the new build opened and
+Gas killed at a chosen or random number of storage files, one time in three killed twice. 42 kills in all: 15 with 139 log
+entries and 40 pages, 15 with 1,000 and 300, 12 with 1,000 and 1,000. After reopening, each had every case, page and
+receipt once, nothing unreadable and the old stores unchanged. Delete, Restore, a batch and a restored backup are killed at
+every storage step in the tests (tests/case-change.test.ts, tests/case-records.test.ts), not on the simulator.

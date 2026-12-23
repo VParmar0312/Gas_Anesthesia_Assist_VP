@@ -16,6 +16,7 @@ down what failed, and carry on.
 | Step | Do | Passes when | Closes |
 |---|---|---|---|
 | 1 | In v1.0.0, log three synthetic cases. Write down the count and what Progress shows | You have the numbers to compare | L-06, upgrade |
+| 1a | On the last TestFlight build, if you have cases there: Log → Export → Export full backup, and keep the file. Do not go back to an older build after this one: it shows the cases as they were before the move | You have the file | S-349 |
 | 2 | Install the TestFlight build over v1.0.0 and open it | The three cases are there; the offer to bring older cases in appears once and not again after a relaunch; Progress counts match | L-06, upgrade |
 | 3 | The ten-minute look: five tabs, tap a tab again to reach its top, swipe back, Crisis from every tab, Start a case with the keyboard up, glove mode, the largest text size, Face ID while Start a case is open | Nothing cut off, stuck or hidden | Item 403; S-002, S-004 |
 | 4 | Lock on, leave Gas longer than the lock time, open Log. Cancel Face ID; then tap Unlock and pass it | One prompt; Cancel stays on the Unlock card with no second prompt; cases open and stay open between tabs | Item 287; B-14b |
