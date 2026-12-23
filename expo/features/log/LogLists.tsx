@@ -1,8 +1,8 @@
 /**
  * U3.5 (S-007): two of the Log tab's three lists, each case drawn as a Flowline case card (logLists.ts holds the words).
  * To finish keeps packet 007's one-tap chips for a case that owes one field (toFinish.ts); Ready to file is the
- * filing queue, opened oldest first by its one secondary button; above it, cases to confirm on ACGME (S-253). Logged is
- * features/CaseList.tsx.
+ * filing queue, opened oldest first by its one secondary button; above it, cases to confirm on ACGME (S-253) and cases
+ * to look for there before filing (S-238). Logged is features/CaseList.tsx.
  */
 import React, { useState } from "react";
 import { View } from "react-native";
@@ -12,7 +12,8 @@ import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { useLocalDay } from "../../services/useServiceDay";
 import type { LogContext, LogField } from "../../content/logQuestions";
 import { finishRow, isToFinish } from "./toFinish";
-import { READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type CaseCardText } from "./logListsModel";
+import { CHECK_LIST } from "../../content/acgme/filingScreen";
+import { heldCard, READY_TO_FILE, readyCard, toFinishCard, WAITING, waitingCard, type CaseCardText } from "./logListsModel";
 
 /** How many cards a list shows before its count says how many more wait. */
 export const LIST_SHOWN = 10;
@@ -154,6 +155,37 @@ export function WaitingList({
         wrap
         onOpen={onOpen}
       />
+    </View>
+  );
+}
+
+/** S-238: cases that may already be on ACGME, one tap each to the list check. Three until Show all, as Ready to file. */
+export function HeldList({ held, onOpen }: { held: AcgmeCase[]; onOpen: (c: AcgmeCase) => void }) {
+  const today = useLocalDay();
+  const [all, setAll] = useState(false);
+  const more = held.length > READY_SHOWN;
+  if (all && !more) setAll(false);
+  if (!held.length) return null;
+  const most = held.length > READY_MOST ? `Show ${READY_MOST} of ${held.length}` : `Show all ${held.length}`;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt bold>{`${CHECK_LIST} (${held.length})`}</Txt>
+      <CardList
+        cases={all || !more ? held : held.slice(0, READY_SHOWN)}
+        shown={READY_MOST}
+        card={(c) => heldCard(c, today)}
+        wrap
+        onOpen={onOpen}
+      />
+      {more ? (
+        <Button
+          title={all ? `Show ${READY_SHOWN}` : most}
+          label={all ? `Show ${READY_SHOWN} cases to check` : `${most} cases to check`}
+          subtle
+          expanded={all}
+          onPress={() => setAll(!all)}
+        />
+      ) : null}
     </View>
   );
 }

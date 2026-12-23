@@ -388,11 +388,13 @@ export function wrapUpFooter(
 /**
  * U3.6: what the wrap-up says after a log of `n` cases (every one dated today or earlier: filed from Ready to file now).
  * Fix pass 5: a case the Log skipped is not logged, so it is named where it still is, the wrap-up, never To finish.
+ * S-238: `held` of the logged cases are looked for on the ACGME list first, so they are not in Ready to file.
  * S-178 fix pass 2: a case left out because it changed since the render is not `skipped` (wrapUpChangedSaid names it).
  */
-export function wrapUpSaid(n: number, skipped: number): string {
+export function wrapUpSaid(n: number, skipped: number, held = 0): string {
   const rest = skipped
     ? ` ${cases(skipped)} still ${skipped === 1 ? "needs a detail and stays" : "need a detail and stay"} in Wrap up.`
     : "";
-  return `${n ? `Logged ${n}. File them from Ready to file.` : "Nothing logged."}${rest}`;
+  const check = held ? ` Check ${held === n ? "them" : held} on your ACGME list first.` : "";
+  return `${n ? `Logged ${n}.${held === n ? "" : " File them from Ready to file."}${check}` : "Nothing logged."}${rest}`;
 }

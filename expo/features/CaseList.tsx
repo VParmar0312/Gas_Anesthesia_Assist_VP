@@ -29,9 +29,9 @@ import { summary } from "./log/caseLine";
 import { useLocalDay } from "../services/useServiceDay";
 import { dayTitleIn } from "../utils/dayTitle";
 import { CaseCard, SwipeRow } from "../components/flow";
-import { ReadyList, WaitingList } from "./log/LogLists";
+import { HeldList, ReadyList, WaitingList } from "./log/LogLists";
 import { givenCases } from "../content/caseWorkspace";
-import { cardTitle, loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
+import { cardTitle, heldCases, loggedCard, offersEdit, openTarget, readyCases, waitingCases } from "./log/logListsModel";
 import { isSample, withoutSamples } from "../content/sample";
 import { useQuickLog } from "./log/QuickLog";
 
@@ -48,6 +48,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   // S-253: sent to ACGME and not read back yet (D-13); shown to a resident as soon as the receipts are known.
   const waiting =
     acgme && filing.loaded && !filing.error ? waitingCases(cases.data, filing.data) : [];
+  const held = acgme && available ? heldCases(cases.data, filing.data, reviews) : [];
   // The confirm sheet for a case carried over from the older log (the Log tab's QuickLogProvider), when there is one.
   const quick = useQuickLog();
   const { data: work } = useStore(workspaceStore);
@@ -126,6 +127,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   return (
     <>
       <WaitingList waiting={waiting} onOpen={(c) => router.push(`/file/${c.caseId}`)} />
+      <HeldList held={held} onOpen={(c) => router.push(`/file/${encodeURIComponent(c.caseId)}`)} />
       {acgme && ready.length > 0 && (
         <ReadyList
           ready={ready}

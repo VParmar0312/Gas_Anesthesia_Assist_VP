@@ -199,7 +199,7 @@ export class Store<T> {
     for (const field of this.launchFields) delete parsed.data[field];
     return JSON.stringify(parsed);
   }
-  private reads(raw: string): boolean {
+  reads(raw: string): boolean {
     try {
       const parsed = JSON.parse(raw);
       return parsed.version === 1 && this.validate(parsed.data);
@@ -231,6 +231,7 @@ export class Store<T> {
   };
   startFresh = () => this.recoverWith(this.initial);
   raw = () => this.kv.getItem(this.key);
+  previousRaw = () => this.kv.getItem(`${this.key}:previous`);
   recoverPrevious = (): Promise<void> => {
     const run = this.queue.then(async () => {
       await this.load();

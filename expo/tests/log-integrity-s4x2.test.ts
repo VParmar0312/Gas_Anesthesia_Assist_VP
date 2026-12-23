@@ -206,14 +206,14 @@ test("S-177: a logged case with a bad label is relabelled in the case log too", 
 
 test("S-177: the log sheet offers Make a new Gas label for a bad label, never for a sent or filed case", () => {
   const flow = fileText("features/LogFlow.tsx").replace(/\s+/g, " ");
-  assert.match(flow, /const newLabel = labelFault\(c\) && !sent && !c\.filedAt \? \(\) => void save\(\(x\) => \{/);
+  assert.match(flow, /const newLabel = labelFault\(c\) && !sent && !c\.filedAt && known && !isHeld\(\{ status: filingStatus \}\) \? \(\) => void save\(\(x\) => \{/);
   assert.match(flow, /return relabel\(x, taken, new Date\(\)\); \}, \["caseId"\]\)/);
   assert.match(flow, /trashStore\.snapshot\(\)\.data\.map\(\(t\) => t\.case\.caseId\)/);
   // Fix pass (hierarchy): the fix is the Case ID row's own action, first in the entry's list, with the fault under the
   // label; no free-standing button below the card, and the card's top lines no longer repeat the label fault.
   assert.match(
     flow,
-    /lead=\{\{ label: "Case ID", value: caseId, fault: summary\.faults\.find\(isLabelFault\), action: newLabel \? \{ title: "Make a new Gas label", hint: "[^"]+", onPress: newLabel, \} : undefined, \}\}/,
+    /lead=\{\{ label: "Case ID", value: caseId, fault: summary\.faults\.find\(isLabelFault\), action: newLabel \? \{ title: "Make a new Gas label", hint: "[^"]+", onPress: newLabel, \} : checkList && labelFault\(c\) \? \{ title: "Check ACGME list", hint: "[^"]+", onPress: checkList, \} : undefined, \}\}/,
   );
   assert.match(flow, /faults=\{summary\.faults\.filter\(\(f\) => !isLabelFault\(f\)\)\}/);
   assert.doesNotMatch(flow, /<Button title="Make a new Gas label"/, "no bordered button below the card");

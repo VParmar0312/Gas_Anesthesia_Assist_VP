@@ -7,7 +7,8 @@ import React, { useState } from "react";
 import { Platform } from "react-native";
 import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
-import { acgmeCaseStore, preferencesStore, useStore } from "../services/data";
+import { acgmeCaseStore, filingStore, preferencesStore, useStore } from "../services/data";
+import { backupWithFilings } from "../services/filingRestore";
 import { useGivenLog } from "./log/useGivenLog";
 import { exportText } from "../services/export";
 import {
@@ -60,13 +61,14 @@ export default function ExportCases() {
         title="Export full backup (JSON)"
         action={async () => {
           if (!loaded) throw Error("Cases are still loading.");
-          await exportText(
-            `gas-cases-${stamp}.json`,
+          const { json, left } = await backupWithFilings(
+            filingStore,
             acgmeCasesJson(cases, new Date(), exported),
           );
+          await exportText(`gas-cases-${stamp}.json`, json);
           await remember();
           setMessage(
-            "Backup exported. It contains your private notes: keep it somewhere safe.",
+            `Backup exported. It contains your private notes and ACGME case numbers: keep it somewhere safe.${left ? ` ${left}` : ""}`,
           );
         }}
       />

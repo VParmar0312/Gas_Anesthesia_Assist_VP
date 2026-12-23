@@ -5,8 +5,8 @@
  * strings only: when, a title, up to four facts and what the case still owes or what is next.
  */
 import { caseProblems, FINISH, type AcgmeCase } from "../../content/acgme/caseModel";
-import { isSent, type FilingState } from "../../content/acgme/filingStatus";
-import { notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
+import { isHeld, isSent, type FilingState } from "../../content/acgme/filingStatus";
+import { needsReview, notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
 import { fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
@@ -119,13 +119,39 @@ export function waitingCases(
 
 /** The Logged card, saying the case was already sent, with its case ID kept on one line when its facts wrap (S-253). */
 export function waitingCard(c: AcgmeCase): CaseCardText {
-  const sent = loggedCard(c, "submitted", false, true);
-  return {
-    ...sent,
-    next: "check that ACGME received it",
-    facts: sent.facts.map((f) => (f === c.caseId ? unbreakable(f) : f)),
-  };
+  return wholeId(c, { ...loggedCard(c, "submitted", false, true), next: "check that ACGME received it" });
 }
+
+const wholeId = (c: AcgmeCase, on: CaseCardText): CaseCardText => ({
+  ...on,
+  facts: on.facts.map((f) => (f === c.caseId ? unbreakable(f) : f)),
+});
+
+/**
+ * S-238: held (a backup or a reset) and otherwise ready, oldest first: to look for on the ACGME list before filing. One
+ * that owes a field stays in To finish, and one dated after today waits for its day, as with Ready to file.
+ */
+export function heldCases(
+  cases: readonly AcgmeCase[],
+  states: Record<string, FilingState>,
+  reviews: Reviews,
+  today: string = localDate(),
+): AcgmeCase[] {
+  return cases
+    .filter(
+      (c) =>
+        !isSample(c) &&
+        isHeld(states[c.caseId]) &&
+        !notYetFileable(c, today) &&
+        !needsReview(c, reviews) &&
+        !caseProblems(c).length,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The Logged card, with the case ID to look for kept whole. */
+export const heldCard = (c: AcgmeCase, today?: string): CaseCardText =>
+  wholeId(c, loggedCard(c, "held", false, true, today));
 
 export function readyCard(c: AcgmeCase, today?: string): CaseCardText {
   // The queue's card keeps to what the resident matches on ACGME's form; the case ID is on the filing screen.
@@ -162,6 +188,7 @@ export function loggedCard(
     const from = fileFromLine(c.date, today);
     return at("planned", from.charAt(0).toLowerCase() + from.slice(1));
   }
+  if (isHeld({ status })) return at("planned", "check your ACGME list");
   return at("ready", "file on ACGME");
 }
 

@@ -8,7 +8,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useFilingReviews } from "../filing/useFilingReviews";
 import { canFileNow, notYetFileable } from "../../content/acgme/batch";
-import { fileFromLine } from "../../content/acgme/filingScreen";
+import { CHECK_LIST, fileFromLine } from "../../content/acgme/filingScreen";
 import { finishedNote } from "../../content/logFlow";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import {
@@ -58,7 +58,7 @@ import { localDate } from "./caseLine";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
-import { isSent } from "../../content/acgme/filingStatus";
+import { isHeld, isSent } from "../../content/acgme/filingStatus";
 import type { Trashed } from "../../content/acgme/trash";
 import { exclusive, receiptCases, receiptUndo, undoReceipt } from "./receiptModel";
 
@@ -214,6 +214,7 @@ export function useQuickLogState(acgme: boolean) {
           notYetFileable(done, day) ? fileFromLine(done.date, day) : undefined,
         ),
       );
+      if (isHeld(filing.data[c.caseId]) && !notYetFileable(done, day)) setNote(finishedNote(c.caseId, value, CHECK_LIST));
     });
   // A second press can arrive before React paints the disabled button.
   const [busy, setBusy] = useState(false);

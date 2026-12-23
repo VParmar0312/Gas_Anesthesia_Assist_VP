@@ -63,6 +63,38 @@ server.listen(0, async () => {
     out.push(["the copy rows show a Copy button named for each value", copyWords.length >= 3 && copyWords.every((w) => w === "Copy") && (await page.getByRole("button", { name: "Copy Site", exact: true }).count()) === 1]);
     out.push(["no Submit control without the iPhone app (D-13)", await page.getByRole("button", { name: /^Submit/ }).filter({ visible: true }).count() === 0]);
 
+    // S-238: a held case (a backup, or a reset filing status) is looked up, never filed; its own tap moves it on.
+    await page.evaluate((c) => localStorage.setItem("gas:acgme-filing:v1", JSON.stringify({ version: 1, data: { [c]: { status: "held", heldAt: "2026-12-22T12:00:00.000Z", from: "restore" } } })), id);
+    const onLog = async (re) => { await go("/log"); return re.test(await text()); };
+    out.push(["a held case is under Check your ACGME list first, not Ready to file", await onLog(/Check your ACGME list first \(1\)/) && !/Ready to file \(/.test(await text())]);
+    await go(`/file/${id}`);
+    const heldScreen = await text();
+    out.push(["its screen says to look for it, with no values to copy and no Submit", heldScreen.includes(`Look for ${id} on your list.`) && (await page.getByRole("button", { name: /^(Copy|Submit)/ }).filter({ visible: true }).count()) === 0]);
+    await tap("Not on ACGME");
+    await page.waitForTimeout(800);
+    out.push(["Not on ACGME goes to the Log, where it is ready to file", new URL(page.url()).pathname === "/log" && /Ready to file \(1\)/.test(await text()) && !/Check your ACGME list first/.test(await text())]);
+
+    // S-238: a held case whose label is not a Gas label keeps it until the list is checked; a new label would lose the hold.
+    const at = "2026-12-22T12:00:00.000Z";
+    const draft = { kind: "procedure", caseId: "case7", date: "2026-12-01", procedure: "Appendectomy", yearInProgram: 2, ageBand: "12 to <65 years", site: "Main OR", attending: "Attending A", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None", airwayTechniques: [], vascularAccess: [], monitoring: [] };
+    const page7 = { id: "case-7", createdAt: at, updatedAt: at, loggedAt: at, setupIds: [], draft, checklist: [], status: "planned", history: [{ at, input: "manual", added: "synthetic" }] };
+    await page.evaluate((seed) => { for (const [k, data] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify({ version: 1, data })); },
+      { "gas:acgme-cases:v1": [draft], "gas:cases-workspace:v1": [page7], "gas:acgme-filing:v1": { case7: { status: "held", heldAt: at, from: "restore" } } });
+    const button = (name) => page.getByRole("button", { name, exact: true }).filter({ visible: true });
+    const sheet = async () => { await go("/case/case-7"); const line = await text(); await tap("Finish the log (1 to answer)"); await page.waitForTimeout(400); return line; };
+    const line7 = await sheet();
+    out.push(["the page of a held case with another label says to check the list first", /In your case log\. Check your ACGME list first, then make a new Gas label/.test(line7)]);
+    out.push(["its log sheet offers the list check, not a new label", (await button("Make a new Gas label").count()) === 0 && (await button("Check ACGME list").count()) === 1]);
+    await tap("Check ACGME list");
+    await page.waitForTimeout(800);
+    out.push(["that opens its filing screen", page.url().endsWith("/file/case7") && /Look for case7 on your list\.[^]*It stays under To finish\./.test(await text())]);
+    await tap("Not on ACGME");
+    await page.waitForTimeout(800);
+    await sheet();
+    out.push(["after Not on ACGME the new label is offered", (await button("Make a new Gas label").count()) === 1]);
+    await tap("Make a new Gas label");
+    out.push(["and the case takes it", await page.evaluate(() => /^G-/.test(JSON.parse(localStorage.getItem("gas:acgme-cases:v1")).data[0].caseId))]);
+
     await go("/file/G-NOTSAVED");
     out.push(["an id that is not saved says so", /This case is no longer saved\./.test(await text())]);
     out.push(["no page errors", errors.length === 0]);

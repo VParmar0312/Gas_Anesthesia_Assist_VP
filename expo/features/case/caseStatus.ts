@@ -3,7 +3,7 @@ import { displayStatus } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample } from "../../content/sample";
 import { notYetFileable } from "../../content/acgme/batch";
-import { FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
+import { CHECK_LIST, FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import { removedFromLog } from "../../content/logFlow";
 
@@ -12,6 +12,7 @@ export const CASE_STATUS: Record<string, string> = {
   prepared: "Prepared",
   done: "Done · fields owed",
   ready: "Ready to file",
+  held: CHECK_LIST,
   filed: "Filed",
   submitted: "Check your ACGME list",
   changed: "Changed since filing",
@@ -80,7 +81,7 @@ export function statusWord(
   if (c.loggedAt && isSample(c.draft)) return "Logged";
   if (removedFromLog(c)) return REMOVED_FROM_LOG;
   const shown = displayStatus(c, status);
-  if (shown === "ready" && notYetFileable(c.draft, today))
+  if ((shown === "ready" || shown === "held") && notYetFileable(c.draft, today))
     return fileFromLine(c.draft.date, today);
   return shown === "prepared" && !c.checklist.some((i) => i.done)
     ? CASE_STATUS.planned

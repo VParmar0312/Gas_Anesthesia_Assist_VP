@@ -2,6 +2,8 @@
  * D-25: filing status that is always true (ADR-001 §6). A case is `filed` only when a read of the resident's ACGME
  * case list finds it; nothing else sets `filed`. Submitting moves a case to `submitted` (not confirmed). Editing a
  * filed case in Gas marks it `changed` (Gas never edits an ACGME entry; the resident does it on ACGME).
+ * S-238: a case from a backup, or one whose filing status was reset, is `held`: it may already be on ACGME, so it is
+ * offered for filing only after a list read or the resident's own "Not on ACGME".
  *
  * Pure transitions; the store and screens use them (D-26, D-39). An event that does not apply leaves the state as it
  * was, so a stray message from the page can never promote a case.
@@ -13,6 +15,9 @@ import { ListRow } from "./fillScript";
 export type FilingState =
   | { status: "draft" }
   | { status: "ready" }
+  | { status: "held"; heldAt: string; from: "restore" | "reset" }
+  /** S-351: the resident says it is on ACGME; Gas has not read it there. Read, not written yet. */
+  | { status: "byWord"; saidAt: string }
   | {
       status: "submitted";
       submittedAt: string;
@@ -28,6 +33,8 @@ export type FilingState =
       status: "filed" | "changed";
       acgmeCaseNumber: string;
       filedAt: string;
+      /** S-354: when the resident tapped Submit. Read, not written yet. */
+      submittedAt?: string;
       mapVersion: number;
       /** The form values as filed; a different fingerprint later means the Gas case changed since filing. */
       fingerprint: string;
@@ -44,12 +51,18 @@ export type FilingEvent =
       mapVersion: number;
       fingerprint: string;
     }
+  /** S-238: the resident looked at their ACGME list and the held case is not on it. */
+  | { type: "saidNotOnAcgme"; complete: boolean }
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
   | { type: "listRead"; at: string; found: string | null; mapVersion: number };
 
 /** Submitted, filed or changed since filing: the case has, or may have, an entry on ACGME that Gas never touches. */
 export const isSent = (s: { status?: FilingState["status"] } | undefined): boolean =>
   s?.status === "submitted" || s?.status === "filed" || s?.status === "changed";
+
+/** S-238: it may be on ACGME and Gas has not seen it there: looked for on the list, never offered for filing. */
+export const isHeld = (s: { status?: FilingState["status"] } | undefined): boolean =>
+  s?.status === "held" || s?.status === "byWord";
 
 export const initialFiling = (complete: boolean): FilingState => ({
   status: complete ? "ready" : "draft",
@@ -89,8 +102,37 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
           mapVersion: s.mapVersion,
           fingerprint: s.fingerprint,
         };
+      // As an imported row (reconcile.ts): Gas cannot know the values on ACGME.
+      if (isHeld(s) && e.found)
+        return {
+          status: "filed",
+          acgmeCaseNumber: e.found,
+          filedAt: e.at,
+          mapVersion: e.mapVersion,
+          fingerprint: "imported",
+        };
       return s;
+    case "saidNotOnAcgme":
+      return isHeld(s) ? initialFiling(e.complete) : s;
   }
+}
+
+const RANK: Record<FilingState["status"], number> = {
+  draft: 0,
+  ready: 0,
+  held: 1,
+  byWord: 2,
+  submitted: 3,
+  filed: 4,
+  changed: 5,
+};
+
+/**
+ * S-238: which of two records of one case to keep, the phone's or a backup's: the one that says more about ACGME. A tie
+ * returns the phone's own object, because a Submit in progress compares it by identity (services/filingAttempt.ts).
+ */
+export function moreAdvanced(phone: FilingState | undefined, backup: FilingState): FilingState {
+  return RANK[backup.status] > (phone ? RANK[phone.status] : -1) ? backup : phone!;
 }
 
 /** A stable short fingerprint of the form values (FNV-1a over the sorted values); not a security hash. */
@@ -152,6 +194,9 @@ export function isFilingStates(
     const s = raw as Record<string, unknown>;
     if (!s || typeof s !== "object") return false;
     if (s.status === "draft" || s.status === "ready") return true;
+    if (s.status === "held")
+      return typeof s.heldAt === "string" && (s.from === "restore" || s.from === "reset");
+    if (s.status === "byWord") return typeof s.saidAt === "string";
     const common =
       typeof s.mapVersion === "number" && typeof s.fingerprint === "string";
     if (s.status === "submitted")
@@ -167,7 +212,8 @@ export function isFilingStates(
       return (
         common &&
         typeof s.acgmeCaseNumber === "string" &&
-        typeof s.filedAt === "string"
+        typeof s.filedAt === "string" &&
+        (s.submittedAt === undefined || typeof s.submittedAt === "string")
       );
     return false;
   });

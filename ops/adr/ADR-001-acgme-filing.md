@@ -79,12 +79,19 @@ credential ever leaves ACGME's page.
 |---|---|---|
 | `draft` | Missing a required ACGME field | Gas |
 | `ready` | Complete; not yet opened on ACGME | Gas |
+| `held` | From a backup, or its filing status was reset: Gas cannot tell whether it is on ACGME. Never offered for filing | Restore or reset (S-238); left only by a list read or the resident's "Not on ACGME" |
+| `byWord` | The resident says it is on ACGME; Gas has not read it there. Never offered for filing | Read from backups since S-238; first written by S-351 |
 | `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list | Read-back |
 | `filed` | Seen in the resident's ACGME list, with ACGME case number and time | Read-back only |
 | `on ACGME, not in Gas` / `needs resolution` | From reconciliation (§6.1) | Read-back |
 
 Nothing else sets `filed`. Editing a filed case in Gas marks it `changed since filing` and offers the steps to edit it
 on ACGME (Gas never edits or deletes an ACGME entry).
+
+A backup carries the receipts (S-238). When a backup and the phone both know a case, the record that says more is kept:
+none, `draft` and `ready` < `held` < `byWord` < `submitted` < `filed` < `changed`; a tie keeps the phone's. "Restore
+previous" follows the same order, and "Reset ACGME filing status" holds every case instead of making it ready. If the list
+shows a held case's label but Gas cannot match one entry, "Not on ACGME" is not offered.
 
 ### 6.1 Reconciliation
 

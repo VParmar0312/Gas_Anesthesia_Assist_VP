@@ -125,7 +125,7 @@ test("W-18, W-20: logging puts each case in the log once, marks it logged and na
     ["part", "dup"],
   );
   assert.ok(r.owed[0].owed.includes("Attending"));
-  assert.match(r.cases[0].history.at(-1)!.added, /ready to file/);
+  assert.equal(r.cases[0].history.at(-1)!.added, "logged");
   assert.match(r.cases[1].history.at(-1)!.added, /still owed: .*attending/);
   // A second tap logs nothing more.
   const again = logCases(r.cases, r.log, ["full", "part"], now);

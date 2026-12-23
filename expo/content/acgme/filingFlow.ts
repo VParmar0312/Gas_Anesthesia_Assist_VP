@@ -22,6 +22,7 @@ import {
   FilingEvent,
   findOnList,
   fingerprint,
+  isHeld,
 } from "./filingStatus";
 import {
   LearnedSite,
@@ -42,6 +43,10 @@ export type Flow = {
   card?: MatchCard;
   /** The date reviewed at Submit. It may differ from a subsequent local edit. */
   caseDate?: string;
+  /** S-238: Gas does not know whether this case was ever submitted (a backup or a reset); it only looks for it. */
+  held?: true;
+  /** S-238: the list just read shows this label, but not as one entry Gas can match; "Not on ACGME" is not offered. */
+  seen?: true;
   problems?: string[];
   /** Plain words for the resident about the last thing that happened. */
   note?: string;
@@ -69,6 +74,7 @@ export type FlowContext = {
 export function startFlow(state?: FilingState): Flow {
   if (state?.status === "submitted")
     return { step: "submitted", caseDate: state.caseDate };
+  if (isHeld(state)) return { step: "submitted", held: true };
   if (state?.status === "filed" || state?.status === "changed")
     return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
   return { step: "open" };
@@ -138,26 +144,24 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
   if (flow.step === "filed") return out(flow);
   const list = parseListMessage(data);
   if (flow.step === "submitted") {
+    const stay = (note: string) =>
+      out({ step: "submitted", caseDate: flow.caseDate, ...(flow.held ? { held: flow.held } : {}), ...(flow.seen ? { seen: flow.seen } : {}), note });
     if (!list) return out(flow);
     if (list.type === "refused")
-      return out({
-        step: "submitted",
-        caseDate: flow.caseDate,
-        note: "Open your ACGME case list to confirm this submission.",
-      });
+      return stay(
+        flow.held
+          ? "Open your ACGME case list so Gas can look for this case."
+          : "Open your ACGME case list to confirm this submission.",
+      );
     if (list.mapVersion !== ctx.map.version) return out(flow);
     if (list.incomplete)
-      return out({
-        step: "submitted",
-        caseDate: flow.caseDate,
-        note: "Gas could not read one complete case table. Check your ACGME list before continuing. Do not submit again.",
-      });
+      return stay(
+        flow.held
+          ? "Gas could not read one complete case table. Look for the case on your ACGME list yourself."
+          : "Gas could not read one complete case table. Check your ACGME list before continuing. Do not submit again.",
+      );
     if (!list.tableFound)
-      return out({
-        step: "submitted",
-        caseDate: flow.caseDate,
-        note: "No case table found. Open your ACGME case list and try again.",
-      });
+      return stay("No case table found. Open your ACGME case list and try again.");
   } else if (list?.type === "list") return out(flow);
 
   const structure = parseStructureMessage(data);
@@ -290,6 +294,9 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
           mapVersion: list.mapVersion,
         },
       });
+    const labelled = list.rows.some(
+      (row) => row.cells[ctx.map.list.caseIdColumn] === ctx.c.caseId,
+    );
     flowNext = found
       ? {
           step: "filed",
@@ -298,11 +305,16 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         }
       : {
           ...flowNext,
-          note: list.rows.some(
-            (row) => row.cells[ctx.map.list.caseIdColumn] === ctx.c.caseId,
-          )
-            ? `Gas could not verify a single entry for ${ctx.c.caseId}. Check the date and case number on ACGME. Do not submit again.`
-            : `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
+          ...(flow.held && labelled ? { seen: true as const } : {}),
+          note: labelled
+            ? flow.held
+              ? `Your list shows ${ctx.c.caseId}, but Gas could not match one entry by its date and case number. Compare it with this case on ACGME.`
+              : `Gas could not verify a single entry for ${ctx.c.caseId}. Check the date and case number on ACGME. Do not submit again.`
+            : flow.held
+              ? flow.seen
+                ? `${ctx.c.caseId} is not on this page, but another page of your list shows it. Compare that entry with this case.`
+                : `${ctx.c.caseId} is not on this page of your list. If it is on no page, tap Not on ACGME.`
+              : `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
         };
     return out(flowNext, effects);
   }

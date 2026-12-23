@@ -205,6 +205,7 @@ export const STALL_REASONS = {
   reconcile: "it needs checking in Log (To finish) first.",
   preparation: "its preparation has unanswered details to confirm first.",
   alreadyFiled: "it was already submitted or filed.",
+  held: "look for it on your ACGME list first.",
   notInFront:
     "Gas did not press Submit because the screen was locked or another screen was open.",
   noCard: "Gas did not press Submit because the match card was not ready.",

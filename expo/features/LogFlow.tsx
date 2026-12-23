@@ -35,6 +35,7 @@ import {
 } from "../content/logQuestions";
 import { canFileNow, notYetFileable, requiredReviews } from "../content/acgme/batch";
 import { fileDay } from "../content/acgme/filingScreen";
+import { isHeld } from "../content/acgme/filingStatus";
 import { currentFilings } from "../content/acgme/currentFilings";
 import { useCurrentFilings } from "./filing/useCurrentFilings";
 import { useFilingReviews } from "./filing/useFilingReviews";
@@ -181,7 +182,9 @@ export function LogFlow({
     // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
     // S-163: a case dated after today is not ready to file yet; the message names the day it can be (filing screen's words).
     const from = notYetFileable(c.draft, today) ? fileDay(c.draft.date, today) : undefined;
-    onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
+    if (!isHeld({ status: filingStatus })) onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
+    // S-238: held, so not ready to file.
+    else onClose(withCount(loggedMessage(summary, acgme, true), line));
     if (go) router.push(`/file/${caseId}`);
   };
   const logAndFile = () => {
@@ -193,9 +196,10 @@ export function LogFlow({
   };
   // S-177: a label that is not a Gas label is the one fault no question settles; one tap gives the case a new random
   // label, not one already in the log, the workspace or the trash. A logged case's log row takes it too (editCaseFields).
-  // Never for a case sent to ACGME or filed (its entry there keeps its label, ADR-001).
+  // Never for a case sent to ACGME or filed (its entry there keeps its label, ADR-001). S-238: nor while it is held or the
+  // filing record is unknown: it may be on ACGME under this label, which the list check looks for.
   const newLabel =
-    labelFault(c) && !sent && !c.filedAt
+    labelFault(c) && !sent && !c.filedAt && known && !isHeld({ status: filingStatus })
       ? () =>
           void save((x) => {
             const taken = [
@@ -205,6 +209,15 @@ export function LogFlow({
             ];
             return relabel(x, taken, new Date());
           }, ["caseId"])
+      : undefined;
+  // S-238: the way to that check, on the filing screen, which opens only for a case in the log and
+  // offers the recovery when the filing record cannot be read.
+  const checkList =
+    acgme && c.loggedAt && (filings.error || isHeld({ status: filingStatus }))
+      ? () => {
+          onClose();
+          router.push(`/file/${encodeURIComponent(caseId)}`);
+        }
       : undefined;
   // U3.3 fix (native feel): the Emergency switch is the entry list's last row, saved as it changes.
   const setEmergency = (on: boolean) =>
@@ -315,7 +328,13 @@ export function LogFlow({
                     hint: "Gives this case a new random label, G- and five characters, so it can be logged and filed.",
                     onPress: newLabel,
                   }
-                : undefined,
+                : checkList && labelFault(c)
+                  ? {
+                      title: "Check ACGME list",
+                      hint: "Opens this case's filing screen. The label can be changed after the check.",
+                      onPress: checkList,
+                    }
+                  : undefined,
             }}
             onEdit={setEditing}
             emergency={

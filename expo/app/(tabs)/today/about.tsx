@@ -48,6 +48,7 @@ import {
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { exportText } from "../../../services/export";
 import { addPages, addRows } from "../../../services/workspaceLog";
+import { backupWithFilings, receiveFilings } from "../../../services/filingRestore";
 import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
@@ -483,8 +484,8 @@ function SettingsForm() {
                 throw Error(
                   "Use raw recovery export while storage has an error.",
                 );
-            await exportText(
-              "gas-plans-and-checklists.json",
+            const { json, left } = await backupWithFilings(
+              filingStore,
               workspaceJson(
                 workspaceStore.snapshot().data,
                 myChecklistStore.snapshot().data,
@@ -496,6 +497,8 @@ function SettingsForm() {
                 entryNoteStore.snapshot().data,
               ),
             );
+            await exportText("gas-plans-and-checklists.json", json);
+            setMessage(left);
           }}
         />
         <Accordion title="Restore a Gas backup">
@@ -515,10 +518,22 @@ function SettingsForm() {
             action={async () => {
               const b = readBackup(restore);
               await filingStore.load();
+              // S-238: the receipts first, so no case is here before what is known of its filing.
+              const held = await receiveFilings(
+                { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore },
+                b,
+                new Date(),
+              );
+              // A plans backup brings the pages of logged cases, not their log entries: nothing to check until those are here.
+              const check = !held
+                ? ""
+                : b.kind === "acgme"
+                  ? ` ${held} to check on your ACGME list before filing.`
+                  : ` ${held} logged before: restore your case log backup too.`;
               if (b.kind === "acgme") {
                 const r = await addRows(workspaceStore, acgmeCaseStore, b.cases, maybeSent);
                 setMessage(
-                  `Case log: added ${r.added}, already here ${r.kept}.`,
+                  `Case log: added ${r.added}, already here ${r.kept}.${check}`,
                 );
               } else {
                 const c = await addPages(workspaceStore, acgmeCaseStore, b.cases, trashStore, maybeSent);
@@ -559,7 +574,7 @@ function SettingsForm() {
                   return m.merged;
                 });
                 setMessage(
-                  `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.`,
+                  `Cases: added ${c.added}, already here ${c.kept}. Checklists: added ${l.added}, already here ${l.kept}. Attending preferences: added ${p}. Drug sets: added ${d.added}, already here ${d.kept}. Plan templates: added ${t.added}, already here ${t.kept}. Phrases: added ${ph.added}, already here ${ph.kept}. Notes: added ${n.added}, already here ${n.kept}.${check}`,
                 );
               }
               setRestore("");

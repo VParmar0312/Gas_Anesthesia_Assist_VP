@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import { Accordion, Txt, Button, AsyncButton, Notice } from "../components/ui";
-import { allStores } from "../services/data";
+import { acgmeCaseStore, allStores, filingStore, trashStore, workspaceStore } from "../services/data";
+import { previousFilings, resetFilings } from "../services/filingRestore";
+
+// S-238: a reset or an older filing record never makes a case look unsent.
+const stores = { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore };
+const previous = (store: (typeof allStores)[number]["store"]) =>
+  Object.is(store, filingStore) ? () => previousFilings(stores) : store.recoverPrevious;
+const reset = (store: (typeof allStores)[number]["store"]) =>
+  Object.is(store, filingStore) ? () => resetFilings(stores) : store.startFresh;
+
 export default function Recovery() {
   const [pending, setPending] = useState<{
       label: string;
@@ -27,7 +36,7 @@ export default function Recovery() {
             onPress={() =>
               setPending({
                 label: `Restore previous ${name}`,
-                action: store.recoverPrevious,
+                action: previous(store),
               })
             }
           />
@@ -35,7 +44,7 @@ export default function Recovery() {
             title={`Reset ${name}`}
             subtle
             onPress={() =>
-              setPending({ label: `Reset ${name}`, action: store.startFresh })
+              setPending({ label: `Reset ${name}`, action: reset(store) })
             }
           />
         </React.Fragment>

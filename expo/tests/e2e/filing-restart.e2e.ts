@@ -150,4 +150,23 @@ test("S-254: submitted, killed, reopened, signed in again: the list read files i
   assert.equal(final.status === "filed" && final.acgmeCaseNumber, mock.entries[0].caseNumber);
   assert.equal(mock.submits, 1, "submissions unchanged");
   await b.context.close();
+
+  // S-238: the filing status is reset. The held case is looked up on the list, never filled or submitted again.
+  const reset = await open();
+  await reset.recoverWith({ [c.caseId]: { status: "held", heldAt: now.toISOString(), from: "reset" } });
+  const h = await tab(reset);
+  assert.equal(firstAddress(h.mode, mockListUrl(h.mode)!, isLive, ""), start);
+  await h.page.goto(mock.url + PATHS.entry);
+  await signIn(h.page);
+  await h.loaded();
+  assert.equal(h.injected(), 0, "nothing runs on the entry form for a held case");
+  assert.equal(reset.snapshot().data[c.caseId].status, "held");
+  await h.page.goto(start);
+  await h.loaded();
+  assert.equal(h.flow().step, "filed", String(h.flow().note));
+  const back = reset.snapshot().data[c.caseId];
+  assert.equal(back.status === "filed" && back.acgmeCaseNumber, mock.entries[0].caseNumber);
+  assert.equal(back.status === "filed" && back.fingerprint, "imported");
+  assert.equal(mock.submits, 1, "still one submission");
+  await h.context.close();
 });

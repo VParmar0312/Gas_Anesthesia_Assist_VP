@@ -6,6 +6,7 @@
  * or edited file is refused whole. All of it is de-identified text already (D-07); nothing here leaves the phone.
  */
 import { AcgmeCase } from "./acgme/caseModel";
+import { type FilingState, isFilingStates } from "./acgme/filingStatus";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { GasCase, isGasCases } from "./caseWorkspace";
 import { isMyChecklists, MyChecklist } from "./myChecklists";
@@ -52,7 +53,24 @@ export function workspaceJson(
   );
 }
 
-export type Backup =
+/**
+ * S-238: either backup with the filing receipts of the cases in it, so a restored case is not taken for one never sent.
+ * Ready and missing-a-field are left out: a restore holds a case with no receipt. A file with receipts is version 2,
+ * which an earlier Gas refuses whole rather than restore without them.
+ */
+export function withReceipts(json: string, states: Record<string, FilingState>): string {
+  const file = JSON.parse(json) as { cases: (AcgmeCase | GasCase)[] };
+  const filings: Record<string, FilingState> = {};
+  for (const c of file.cases) {
+    const id = "draft" in c ? c.draft.caseId : c.caseId;
+    const s = states[id];
+    if (s && s.status !== "ready" && s.status !== "draft") filings[id] = s;
+  }
+  return Object.keys(filings).length ? JSON.stringify({ ...file, version: 2, filings }, null, 2) : json;
+}
+
+/** `filings`: the receipts by case label; empty in a file from before S-238. */
+export type Backup = { filings: Record<string, FilingState> } & (
   | {
       kind: "workspace";
       cases: GasCase[];
@@ -63,7 +81,8 @@ export type Backup =
       phrases: Phrase[];
       entryNotes: EntryNote[];
     }
-  | { kind: "acgme"; cases: AcgmeCase[] };
+  | { kind: "acgme"; cases: AcgmeCase[] }
+);
 
 /** Reads a pasted or opened backup; throws a plain-language error when the file is not one Gas can restore. */
 export function readBackup(text: string): Backup {
@@ -75,7 +94,11 @@ export function readBackup(text: string): Backup {
   }
   if (!v || typeof v !== "object")
     throw Error("This is not a Gas backup file.");
-  if (v.format === WORKSPACE_FORMAT && v.version === 1) {
+  const read = v.version === 1 || v.version === 2;
+  const filings = (read && v.filings) || {};
+  if (!isFilingStates(filings))
+    throw Error("The filing status in this backup is damaged.");
+  if (v.format === WORKSPACE_FORMAT && read) {
     const cases = v.cases ?? [];
     const checklists = v.checklists ?? [];
     const prefs = v.attendingPreferences ?? [];
@@ -99,6 +122,7 @@ export function readBackup(text: string): Backup {
       throw Error("The notes in this backup are damaged.");
     return {
       kind: "workspace",
+      filings,
       cases,
       checklists,
       prefs,
@@ -108,10 +132,10 @@ export function readBackup(text: string): Backup {
       entryNotes,
     };
   }
-  if (v.format === "gas-acgme-cases" && v.version === 1) {
+  if (v.format === "gas-acgme-cases" && read) {
     if (!isAcgmeCases(v.cases))
       throw Error("The case log in this backup is damaged.");
-    return { kind: "acgme", cases: v.cases };
+    return { kind: "acgme", filings, cases: v.cases };
   }
   throw Error(
     "Unsupported backup. Gas restores its plans-and-checklists backup and its case log backup (JSON).",

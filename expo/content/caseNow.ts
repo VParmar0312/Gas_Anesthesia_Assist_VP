@@ -9,7 +9,7 @@
 import { AcgmeCase, inSentence } from "./acgme/caseModel";
 import { cleanPrivateFields, staffNames } from "./acgme/quickLog";
 import type { Entry } from "./catalog";
-import type { FilingState } from "./acgme/filingStatus";
+import { type FilingState, isHeld } from "./acgme/filingStatus";
 import {
   type GasCase,
   owed as caseOwed,
@@ -121,7 +121,9 @@ export function displayStatus(c: GasCase, status?: FilingState["status"]) {
     (status === "filed" || status === "submitted" || status === "changed")
   )
     return status;
-  return deriveStatus(c);
+  const own = deriveStatus(c);
+  // S-238: complete, but it may already be on ACGME (a backup or a reset).
+  return c.loggedAt && own === "ready" && isHeld({ status }) ? "held" : own;
 }
 
 export interface LogResult {
@@ -182,7 +184,7 @@ export function logCases(
           input: "manual" as const,
           added: missing.length
             ? `logged; still owed: ${inSentence(missing).join(", ")}`
-            : "logged; ready to file",
+            : "logged", // S-238: without "ready to file": the line stays, and a held case is not ready.
         },
       ],
     };

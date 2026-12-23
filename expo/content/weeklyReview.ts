@@ -15,7 +15,7 @@ import {
   needsReview,
   type Reviews,
 } from "./acgme/batch";
-import { FilingState } from "./acgme/filingStatus";
+import { FilingState, isHeld } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { removedFromLog } from "./logFlow";
@@ -51,7 +51,7 @@ export interface WeeklyReview {
 
 /** Logged in Gas but not on the resident's ACGME list, by why. */
 export interface NotFiled {
-  /** Every logged case not on the list: ready + submitted + incomplete + waiting, always. */
+  /** Every logged case not on the list: ready + submitted + incomplete + waiting + toCheck, always. */
   total: number;
   /** Complete, dated today or earlier, not yet submitted: File all ready takes these (the same rule as readyToFile). */
   ready: number;
@@ -61,6 +61,8 @@ export interface NotFiled {
   incomplete: number;
   /** S-163: complete, not yet submitted, dated after today; joins `ready` on its day ("Can be filed later"). */
   waiting: number;
+  /** S-238: held, to look for on the ACGME list before filing; left out when there are none. */
+  toCheck?: number;
 }
 
 /** Filed on ACGME but edited in Gas since: the resident changes the ACGME entry themselves (D-25). */
@@ -83,21 +85,24 @@ export function notFiled(
   let ready = 0,
     submitted = 0,
     incomplete = 0,
-    waiting = 0;
+    waiting = 0,
+    toCheck = 0;
   for (const c of log) {
     const s = filing[c.caseId]?.status ?? "ready";
     if (s === "filed" || s === "changed") continue;
     if (s === "submitted") submitted++;
     else if (needsReview(c, reviews) || caseProblems(c).length) incomplete++;
     else if (notYetFileable(c, today)) waiting++;
+    else if (isHeld(filing[c.caseId])) toCheck++;
     else ready++;
   }
   return {
-    total: ready + submitted + incomplete + waiting,
+    total: ready + submitted + incomplete + waiting + toCheck,
     ready,
     submitted,
     incomplete,
     waiting,
+    ...(toCheck ? { toCheck } : {}),
   };
 }
 

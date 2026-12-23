@@ -30,6 +30,7 @@ import { logView } from "../content/onboarding";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
+import { CHECK_LIST } from "../content/acgme/filingScreen";
 import { localDate } from "../features/QuickLog";
 import { StoreHealth } from "../features/StoreHealth";
 import { WeeklyReminderOptIn } from "../features/FilingReminder";
@@ -280,6 +281,7 @@ export default function WeeklyReviewScreen() {
           <Lines>
             <CountRow label="Filed on ACGME this week" n={r.filedThisWeek} />
             <CountRow label="Ready to file" n={r.notFiled.ready} />
+            {r.notFiled.toCheck ? <CountRow label={CHECK_LIST} n={r.notFiled.toCheck} /> : null}
             {r.notFiled.submitted ? (
               <CountRow label="Awaiting list confirmation" n={r.notFiled.submitted} />
             ) : null}

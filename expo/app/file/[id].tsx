@@ -17,6 +17,7 @@ import { lockedNow, useScreenCover } from "../../features/AppLock";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
+  AsyncButton,
   Button,
   Card,
   Notice,
@@ -45,6 +46,8 @@ import {
 import {
   initialFiling,
   applyFilingEvents,
+  isHeld,
+  nextFiling,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
 import {
@@ -74,6 +77,7 @@ import {
   type Attempt,
 } from "../../services/filingAttempt";
 import {
+  needsReview,
   notYetFileable,
   readyToFile,
   requiredReviews,
@@ -106,6 +110,7 @@ import {
 } from "../../content/acgme/messageGuard";
 import { copyFields } from "../../content/acgme/structure";
 import {
+  CHECK_LIST,
   fileDay,
   fileFromLine,
   fileSubtitle,
@@ -134,6 +139,8 @@ const NEXT_CASE_DELAY_MS = 1200;
 const STATUS: Record<string, string> = {
   draft: "Missing an ACGME field",
   ready: "Ready to file",
+  held: CHECK_LIST,
+  byWord: CHECK_LIST,
   submitted: "Submitted, not yet seen on your ACGME list",
   filed: "Filed",
   changed: "Changed in Gas since filing",
@@ -395,6 +402,14 @@ function FilingSession({
       setUnsaved(true);
     }
   };
+  // S-238: the resident looked at the list themselves. The list read wins if it got there first (nextFiling).
+  const notOnAcgme = async () => {
+    await filingStore.update((s) => ({
+      ...s,
+      [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNotOnAcgme", complete }),
+    }));
+    router.replace("/log");
+  };
   // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
   const forgetPages = async () => {
     const yes = await confirmForget({
@@ -464,7 +479,8 @@ function FilingSession({
   };
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
-    if (flow.step === "submitted" && next.step === "filed") setJustFiled(true);
+    // S-238: a held case found on the list was looked up, not filed now, so the next ready case does not open by itself.
+    if (flow.step === "submitted" && next.step === "filed" && !flow.held) setJustFiled(true);
     if (flow.step === "submitted" && next.step === "submitted" && next.note) {
       // U2.4 (S-078): a real read-back mismatch is felt as well as read, once per new reason (the same page read again
       // does not buzz again); a note that only asks the resident to look does not buzz. The case stays unfiled (D-13).
@@ -620,7 +636,7 @@ function FilingSession({
     // Submit all landed on a case that is already submitted or filed (not by a tap on this screen).
     const landed =
       !tapped && (flow.step === "filed" || flow.step === "submitted")
-        ? stallSignal(filingRun, c.caseId, "alreadyFiled")
+        ? stallSignal(filingRun, c.caseId, flow.held ? "held" : "alreadyFiled")
         : null;
     if (landed) return { key: `stall|alreadyFiled`, signal: landed };
     if (flow.step === "filed") {
@@ -723,7 +739,7 @@ function FilingSession({
       ) : null}
       {flow.note ? <Notice caution>{flow.note}</Notice> : null}
 
-      {!native && flow.step === "submitted" && (
+      {!native && flow.step === "submitted" && !flow.held && (
         <Notice caution>
           Check this case on your ACGME list in the iPhone app. Do not submit
           again.
@@ -805,13 +821,21 @@ function FilingSession({
         )
       ) : null}
 
-      {native && flow.step === "submitted" ? (
+      {flow.step === "submitted" && (native || flow.held) ? (
         <Card tone="amber" icon={<SymbolGlyph icon="caution" tone="amber" />}>
           <Txt bold>
-            {uncertain
-              ? "Check whether this case went through"
-              : "Submitted · awaiting confirmation"}
+            {flow.held
+              ? CHECK_LIST
+              : uncertain
+                ? "Check whether this case went through"
+                : "Submitted · awaiting confirmation"}
           </Txt>
+          {flow.held ? (
+            <Txt>
+              This case came from a backup, or its filing status was reset. Gas cannot tell whether it is already on
+              ACGME. Look for {c.caseId} on your list.
+            </Txt>
+          ) : null}
           {uncertain && (
             <Txt>
               Gas saved your tap but has no reply from the page. Check for{" "}
@@ -826,14 +850,16 @@ function FilingSession({
               {fileDay(c.date, today)}.
             </Txt>
           ) : null}
-          <Txt size={15}>
-            {listUrl && !onList
-              ? "Sign in below if ACGME asks, then tap Check again to open your case list. Gas marks the case filed when it finds it."
-              : site.listPaths?.length
-                ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
-                : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
-          </Txt>
-          {!site.listPaths?.length ? (
+          {native ? (
+            <Txt size={15}>
+              {listUrl && !onList
+                ? "Sign in below if ACGME asks, then tap Check again to open your case list. Gas marks the case filed when it finds it."
+                : site.listPaths?.length
+                  ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
+                  : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
+            </Txt>
+          ) : null}
+          {!native ? null : !site.listPaths?.length ? (
             <Button
               title="This page is my case list"
               disabled={!path}
@@ -849,6 +875,12 @@ function FilingSession({
               }
             />
           )}
+          {flow.held && !flow.seen ? <AsyncButton title="Not on ACGME" subtle action={notOnAcgme} /> : null}
+          {flow.held && !flow.seen ? (
+            <Txt muted size={13}>
+              {complete && !!reviews && !needsReview(c, reviews) ? "Moves it to Ready to file." : "It stays under To finish."}
+            </Txt>
+          ) : null}
         </Card>
       ) : null}
 
@@ -871,6 +903,7 @@ function FilingSession({
             </>
           ) : unsaved ||
             state.status === "submitted" ||
+            isHeld(state) ||
             state.status === "ready" ||
             state.status === "draft" ? null : next.length ? (
             <Button

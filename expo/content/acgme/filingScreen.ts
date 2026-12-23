@@ -5,6 +5,9 @@
  */
 import { dayTitle } from "../../utils/dayTitle";
 
+/** S-238: the one line for a held case, wherever its status is written. */
+export const CHECK_LIST = "Check your ACGME list first";
+
 type Titled = { caseId: string; date: string; procedure?: string };
 
 /** "File: Tonsillectomy"; a case with no procedure keeps the screen's general title. */

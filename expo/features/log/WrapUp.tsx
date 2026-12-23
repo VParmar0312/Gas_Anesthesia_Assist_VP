@@ -37,7 +37,7 @@ import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
 import { useWrapOpen } from "./useWrapOpen";
 import { IncludeValues, withValues } from "./IncludeValues";
-import { wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
+import { wrapUpHeld, wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
 import { wrapUpChangedSaid } from "./wrapUpValues";
 import {
   wrapUpFinishHref,
@@ -114,14 +114,14 @@ export function WrapUp() {
       await editPages(workspaceStore, acgmeCaseStore, (v) => wrapUpWrite(v, answers, now), maybeSent);
       const keep = wrapUpKeep(plan.cases);
       const result = await saveToLog(workspaceStore, acgmeCaseStore, plan.log, now, "ready", keep, undefined, maybeSent);
+      const held = wrapUpHeld(result.cases, plan.log, result.left, filingStore.snapshot().data);
       const changed = result.left.length;
       if (plan.log.length > changed) feel("caseSaved"); // Nothing logged (every case changed): no success haptic.
       setSaid(
         withCount(
-          wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
-          countLine(result.before, result.log),
-        ),
-      );
+          held ? wrapUpSaid(plan.log.length - changed, plan.skipped.length, held) + wrapUpChangedSaid(changed)
+            : wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
+          countLine(result.before, result.log)));
       setAnswers({});
       setReopened(new Set());
       setIncluded(new Set());

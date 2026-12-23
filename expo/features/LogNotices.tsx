@@ -4,7 +4,8 @@ import { dateTitle, datesInWords, dayTitleIn } from "../utils/dayTitle";
 import React, { useState } from "react";
 import { AsyncButton, Button, Card, Notice, Txt } from "../components/ui";
 import { SymbolGlyph } from "../components/ui/clinical";
-import { acgmeCaseStore, preferencesStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, filingStore, preferencesStore, useStore, workspaceStore } from "../services/data";
+import { backupWithFilings } from "../services/filingRestore";
 import { fixLoggedYears } from "../services/workspaceLog";
 import { exportText } from "../services/export";
 import {
@@ -54,11 +55,14 @@ export default function LogNotices() {
             subtle
             action={async () => {
               if (!loaded) throw Error("Cases are still loading.");
-              await exportText(
-                `gas-cases-${today}.json`,
+              const { json, left } = await backupWithFilings(
+                filingStore,
                 acgmeCasesJson(cases, new Date(), exported),
               );
+              await exportText(`gas-cases-${today}.json`, json);
               await remember();
+              // The button shows it, as it shows any problem.
+              if (left) throw Error(`Backup exported. ${left}`);
             }}
           />
           <AsyncButton

@@ -8,12 +8,15 @@ import {
   CHANGED_ON_ACGME,
   RESTORED_MESSAGE,
   RESTORE_FROM_TRASH,
+  heldLabelLine,
+  labelFault,
   owedLine,
   removedFromLog,
   removedLine,
 } from "../../content/logFlow";
 import { notYetFileable } from "../../content/acgme/batch";
-import { fileFromLine } from "../../content/acgme/filingScreen";
+import { isHeld } from "../../content/acgme/filingStatus";
+import { CHECK_LIST, fileFromLine } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
 import { logView } from "../../content/onboarding";
 import { daysLeft } from "../../content/acgme/trash";
@@ -91,7 +94,9 @@ export function FinishCase({
   folds?: readonly Fold[];
 }) {
   const missing = owed(c);
-  const { sent, acgme, known } = useLogStatus(c);
+  const { sent, acgme, known, status } = useLogStatus(c);
+  const held = status === "held" && acgme;
+  const { data: filing, error: noRecord } = useCurrentFilings();
   // S-163: a complete case dated after today waits for its day; the line says when, as the filing screen does.
   const today = useLocalDay();
   const waiting = notYetFileable(c.draft, today);
@@ -152,6 +157,14 @@ export function FinishCase({
   };
   // S-177 fix (copy): the owed questions in lower case; a label that is not a Gas label is said as its fix (owedLine).
   const needs = owedLine(c);
+  // S-238: it may be on ACGME (held, or no record to read), so the list comes first, also before a new label.
+  const mayBeSent = !!noRecord || isHeld(filing[c.draft.caseId]);
+  const checkFirst =
+    acgme && !sample && mayBeSent && labelFault(c)
+      ? heldLabelLine(c)
+      : held && !waiting
+        ? `In your case log. ${CHECK_LIST}.`
+        : "";
   return (
     <>
       {/* U3.3 third fix pass (copy): a plain noun, not a question the footer already asks. */}
@@ -159,6 +172,7 @@ export function FinishCase({
       {sent ? null : (
         <React.Fragment key="finish">
           {c.loggedAt ? (
+            checkFirst ? <Txt muted size={15}>{checkFirst}</Txt> :
             <Txt muted size={15}>
               {!acgme || sample
                 ? "In your case log."
@@ -179,7 +193,7 @@ export function FinishCase({
               ) : null}
               {needs ? (
                 <Txt muted size={15}>
-                  {needs}
+                  {checkFirst || needs}
                 </Txt>
               ) : null}
             </>

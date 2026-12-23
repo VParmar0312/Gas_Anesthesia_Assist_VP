@@ -85,7 +85,7 @@ test("S-187: LogFlow and FinishCase gate their ready-to-file wording on the fili
   const finish = read("features/case/FinishCase.tsx");
   assert.match(finish, /const \{ data: filing, loaded, error \} = useCurrentFilings\(\);/);
   assert.match(finish, /const known = loaded && !error; return \{ status, sent, acgme, known \};/);
-  assert.match(finish, /const \{ sent, acgme, known \} = useLogStatus\(c\);/);
+  assert.match(finish, /const \{ sent, acgme, known, status \} = useLogStatus\(c\);/);
   const ready = at(finish, '"In your case log and ready to file.');
   assert.match(finish.slice(ready - 260, ready), /: missing\.length \? needs : !known \? "In your case log\." : waiting \?/);
   // LogFlow: a logged case closes with no message while unknown; a new log's message is told whether it is known.
