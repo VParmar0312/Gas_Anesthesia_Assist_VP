@@ -99,6 +99,31 @@ test("S-471: a target above 20 does not put the missing open majority off", asyn
   assert.ok(weekly(data).includes("Every minimum is on pace or met."));
 });
 
+test("S-471: older cases that do not say open or closed leave the majority not known, unless they cannot make one", async (t) => {
+  const imports = (n: number, more: Partial<CaseRecord> = {}) => Array.from({ length: n }, (_, i) => older(`o${i}`, "2026-09", { credits: ["brain"], ...more }));
+  for (const [open, closed, unsaid, known] of [
+    [8, 0, 12, false],
+    [8, 9, 3, false],
+    [8, 10, 2, true],
+    [0, 20, 0, true],
+  ] as const) {
+    const { data, progress } = await app(t, brains(open + closed, open));
+    await data.startingTotalsStore.update(() => startingTotals("2026-09-01", others, new Date(2026, 8, 1, 18), null));
+    await data.caseStore.update(() => imports(unsaid));
+    const said = words(progress.folded());
+    const line = `20 of 20, ${open} open${unsaid ? `, ${unsaid} unclassified` : ""}: a majority must be open`;
+    assert.ok(said.includes("14 of 15"), said.join("\n"));
+    assert.deepEqual([said.includes("Behind · 1"), said.includes("Not known · 1")], [known, !known], `${open}, ${closed}, ${unsaid}`);
+    assert.equal(said.some((x) => /^Furthest behind/.test(x)), known);
+    assert.ok(said.some((x) => x.startsWith(line)), said.join("\n"));
+    const week = weekly(data);
+    assert.ok(week.includes(`Intracerebral procedures: ${line}.`), week.join("\n"));
+    assert.equal(week.some((x) => /on pace or met|known to be behind/.test(x)), false);
+    assert.match(ring(data), known ? /93%/ : /100%/);
+    t.mock.reset();
+  }
+});
+
 test("S-471: generated counts: each minimum stands in one place, met only with its number and a known open majority, and the three screens agree", () => {
   let seed = 471;
   const upTo = (n: number) => Math.floor(((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * (n + 1));

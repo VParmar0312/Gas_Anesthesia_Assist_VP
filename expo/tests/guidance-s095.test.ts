@@ -146,7 +146,7 @@ test("S-095: where two rotations overlap the later entry wins, as everywhere, so
   const away = own("Other", "2026-12-20", "2026-12-31", "Vacation");
   const line = (known: Rotation[], today = TODAY) => rotationLine("cardiac", knownRotations(known, []), today);
   assert.equal(line([block, away]), "");
-  assert.equal(line([block, away], "2026-12-10"), "On now: Cardiac, to Thu 31 Dec");
+  assert.equal(line([block, away], "2026-12-10"), "On now: Cardiac, to Sat 19 Dec");
   // Entered the other way round, the block is the later entry.
   assert.equal(line([away, block]), "On now: Cardiac, to Thu 31 Dec");
   // The block goes on after the vacation, or its first days are away: the day it is next really on.
@@ -155,6 +155,9 @@ test("S-095: where two rotations overlap the later entry wins, as everywhere, so
   const next = own("Cardiac", "2027-01-04", "2027-01-31");
   assert.equal(line([next, own("Other", "2027-01-01", "2027-01-10", "Vacation")]), "Coming up: Cardiac, from Mon 11 Jan 2027");
   assert.equal(line([next, own("Other", "2027-01-01", "2027-02-10", "Vacation")]), "");
+  // Its last day is the one before the vacation, before another rotation, or of the last of two in a row.
+  assert.equal(line([own("Cardiac", "2026-12-01", "2027-01-31"), own("Critical care", "2026-12-24", "2026-12-31")]), "On now: Cardiac, to Wed 23 Dec");
+  assert.equal(line([own("Cardiac", "2026-12-01", "2026-12-28"), own("Cardiac", "2026-12-29", "2027-01-25")]), "On now: Cardiac, to Mon 25 Jan 2027");
   // The earliest one that is coming, whatever the order they were entered in.
   assert.equal(line([own("Cardiac", "2027-03-01", "2027-03-28"), next]), "Coming up: Cardiac, from Mon 4 Jan 2027");
 });
@@ -171,8 +174,9 @@ test("S-095: generated rotations: the line agrees with rotationOn on every day",
     const helps = (back: number) => rotationOn(known, addDays(TODAY, back))?.service === "Cardiac";
     const first = Array.from({ length: 70 }, (_, i) => i).find(helps);
     const line = rotationLine("cardiac", known, TODAY);
-    const want = first === undefined ? "" : first === 0 ? "On now: Cardiac, to " : `Coming up: Cardiac, from ${dayTitleIn(addDays(TODAY, first), TODAY)}`;
-    assert.ok(first === 0 ? line.startsWith(want) : line === want, `${line} | ${want} | ${JSON.stringify(known)}`);
+    const ends = Array.from({ length: 70 }, (_, i) => i).find((i) => !helps(i))!;
+    const want = first === undefined ? "" : first === 0 ? `On now: Cardiac, to ${dayTitleIn(addDays(TODAY, ends - 1), TODAY)}` : `Coming up: Cardiac, from ${dayTitleIn(addDays(TODAY, first), TODAY)}`;
+    assert.ok(line === want, `${line} | ${want} | ${JSON.stringify(known)}`);
     said.add(line.slice(0, 6));
   }
   assert.equal(said.size, 3);
@@ -207,6 +211,14 @@ test("K-36a: a call that runs past midnight is one workday, and its case may car
   assert.equal(n(feed(call), ["2026-12-20"]), 0);
   assert.equal(n(feed(call), ["2026-12-21"]), 0);
   assert.equal(n(feed(call), ["2026-12-19", "2026-12-22"]), 1);
+});
+
+test("K-36a: one timed entry over several nights is held by a case of any of its days, and a week of nights does not say which", () => {
+  const weekend = shift("2026-12-18", "callIn", { start: "17:00", end: "2026-12-21T07:00", title: "Weekend call" });
+  assert.equal(n(feed(weekend)), 1);
+  for (const date of ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"]) assert.equal(n(feed(weekend), [date]), 0, date);
+  assert.equal(n(feed(weekend), ["2026-12-17", "2026-12-22"]), 1);
+  assert.equal(n(feed(shift("2026-12-13", "callIn", { start: "19:00", end: "2026-12-18T07:00", title: "Night float" }))), 0);
 });
 
 test("K-36a: a call that is still running, or that ended this morning, is not a day without a case yet", () => {
@@ -247,9 +259,9 @@ test("K-36a: a case in the older log counts on its day, and one that kept only i
 });
 
 test("K-36a: an entry that says there is no case, or that covers more than a working week, is no workday", () => {
-  for (const title of ["No call", "Jeopardy call", "Preop phone call", "Resident meeting conference room", "Orientation or onboarding"])
+  for (const title of ["No call", "Jeopardy call", "Preop phone call", "Resident meeting conference room", "Orientation or onboarding", "Labor Day"])
     assert.equal(n(feed(shift("2026-12-21", classify(title).kind, { title }))), 0, title);
-  for (const title of ["Main OR", "Room 12", "Late call", "Endo suite", "Night call"]) assert.equal(n(feed(shift("2026-12-21", classify(title).kind, { title }))), 1, title);
+  for (const title of ["Main OR", "Room 12", "Late call", "Endo suite", "Night call", "L&D day shift"]) assert.equal(n(feed(shift("2026-12-21", classify(title).kind, { title }))), 1, title);
   // The same day holds real work too.
   assert.equal(n(feed(shift("2026-12-21", "callIn", { title: "No call" }), shift("2026-12-21"))), 1);
   assert.equal(n(feed(allDay("2026-12-14", "2026-12-18", "or"))), 5, "Monday to Friday");

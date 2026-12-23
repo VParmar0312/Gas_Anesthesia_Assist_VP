@@ -27,8 +27,8 @@ export type RequirementRow = {
 };
 /**
  * Where a minimum stands. S-354: "unsure" when the number is not behind, and ACGME's own number leaves open whether it is
- * met or on pace. S-471: "majority short" when the number is there and no majority was open. "not met" is all that can be
- * said with no residency start.
+ * met or on pace, or older cases that do not say whether they were open do. S-471: "majority short" when the number is
+ * there and no majority was open. "not met" is all that can be said with no residency start.
  */
 export type Standing = "met" | "on pace" | "behind" | "unsure" | "majority short" | "not met";
 export type PaceRow = RequirementRow & {
@@ -80,6 +80,10 @@ const BRAIN_MINIMUM = rules.minimums.find((m) => m.id === "intracerebral")!.mini
 export const majorityShort = (r: Pick<RequirementRow, "minimum" | "completed" | "open">): boolean =>
   r.open !== undefined && r.completed >= Math.min(r.minimum, BRAIN_MINIMUM) && r.open * 2 <= r.completed;
 
+/** Of a row that is majorityShort: older cases that do not say whether they were open could still make the majority. */
+const mayBeOpen = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): boolean =>
+  ((r.open ?? 0) + (r.unclassified ?? 0)) * 2 > r.completed;
+
 /** S-240: with a number from ACGME, how many of these were open is not known. */
 export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
   r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
@@ -103,7 +107,7 @@ export function byStanding<T extends { status: Standing }>(rows: readonly T[]) {
 export const withoutPace = <T extends RequirementRow>(rows: readonly T[]): (T & { status: Standing })[] =>
   rows.map((r) => ({
     ...r,
-    status: isMet(r) ? "met" : majorityShort(r) ? "majority short" : r.completed >= r.minimum ? "unsure" : "not met",
+    status: isMet(r) ? "met" : majorityShort(r) ? (mayBeOpen(r) ? "unsure" : "majority short") : r.completed >= r.minimum ? "unsure" : "not met",
   }));
 
 /**
@@ -139,7 +143,9 @@ export function paceRows(
       : row.completed < expected
         ? "behind"
         : majorityShort(row)
-          ? "majority short"
+          ? mayBeOpen(row)
+            ? "unsure"
+            : "majority short"
           : undated || openNotKnown(row)
             ? "unsure"
             : "on pace";

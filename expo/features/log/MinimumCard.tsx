@@ -121,7 +121,7 @@ function WhatFills({ row, templates, onStarter }: { row: ProgressRow; templates:
 function paceLine(r: ProgressRow, yearCount: number): string {
   const pr = r.pr || rules.minimums.find((m) => m.id === r.ruleId)?.pr || "";
   const parts: string[] = [];
-  const short = r.status === "majority short";
+  const short = majorityShort(r) && r.status !== "behind";
   if (short) parts.push(majorityWords(r));
   else if (r.status === "met") parts.push("Met");
   else if (r.status === "on pace") parts.push(`On pace (expected ${r.expected} by today)`);

@@ -14,7 +14,7 @@ export const WORKDAY_WINDOW = 14;
 /** A longer all-day entry (two weeks of "Night call") does not say which of its days were worked. */
 const WORKING_WEEK = 5;
 /** Titles the calendar's classifier reads as a call or an OR day, though they say there is no work or no patient. */
-const NO_CASES = /\bno call\b|\bjeopardy\b|\bphone call\b|\bmeeting\b|\bconference\b|\borientation\b/i;
+const NO_CASES = /\bno call\b|\bjeopardy\b|\bphone call\b|\bmeeting\b|\bconference\b|\borientation\b|\blabou?r day\b/i;
 
 /**
  * The shift that shows this day as worked in the OR: an OR day, or a call in house on the day it starts. A rotation
@@ -53,10 +53,14 @@ export function workdaysWithoutCase(
   for (let back = 1; back <= WORKDAY_WINDOW; back++) {
     const date = addDays(today, -back);
     const shift = workedOn(schedule.shifts, own, date);
-    if (!shift || mayHold(date)) continue;
+    if (!shift) continue;
     // One that ends at midnight ends with its own day.
     const ends = shift.allDay || shift.end === `${addDays(date, 1)}T00:00` ? date : shift.end.slice(0, 10);
-    if (ends < today && !mayHold(ends)) n++;
+    // A timed entry over several nights is held by a case of any of its days; a week of them says as little as an all-day one.
+    if (ends >= today || (!shift.allDay && ends >= addDays(date, WORKING_WEEK))) continue;
+    let held = false;
+    for (let day = date; day <= ends; day = addDays(day, 1)) held ||= mayHold(day);
+    if (!held) n++;
   }
   return n;
 }

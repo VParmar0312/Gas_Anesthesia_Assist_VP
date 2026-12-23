@@ -103,13 +103,14 @@ export function rotationLine(ruleId: string, known: readonly Rotation[], today: 
     const r = rotationOn([...known], date);
     return r && minimumsOnService[r.service].includes(ruleId) ? r : undefined;
   };
-  const now = on(today);
-  if (now) return `On now: ${now.service}, to ${dayTitleIn(now.end, today)}`;
   // The rotation of a day changes only where one starts or the day after one ends.
-  const from = known
+  const changes = known
     .flatMap((r) => [r.start, addDays(r.end, 1)])
     .filter((d) => d > today)
-    .sort()
-    .find(on);
+    .sort();
+  const now = on(today);
+  // Its last day is the one before another rotation or a vacation takes over, which may be before its own end.
+  if (now) return `On now: ${now.service}, to ${dayTitleIn(addDays(changes.find((d) => on(d)?.service !== now.service)!, -1), today)}`;
+  const from = changes.find(on);
   return from ? `Coming up: ${on(from)!.service}, from ${dayTitleIn(from, today)}` : "";
 }

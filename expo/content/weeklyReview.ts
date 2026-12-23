@@ -16,7 +16,7 @@ import {
   type Reviews,
 } from "./acgme/batch";
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
-import { byStanding, majorityWords, PaceRow } from "./acgme/pace";
+import { byStanding, majorityShort, majorityWords, PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
@@ -138,7 +138,7 @@ export function weeklyReview(
   const ready = readyToFile(log, filing, reviews, today);
   const at = byStanding(pace ?? []);
   const behind = at.short.filter((p) => p.status === "behind");
-  const split = at.short.find((p) => p.status === "majority short");
+  const split = [...at.short, ...at.unsure].find((p) => p.status !== "behind" && majorityShort(p));
   return {
     week,
     logged: loggedInWeek(log, week),
@@ -161,7 +161,7 @@ export function weeklyReview(
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),
-    unsure: at.unsure.length,
+    unsure: at.unsure.filter((p) => p !== split).length,
     upcoming: workspace
       .filter(
         (c) =>
