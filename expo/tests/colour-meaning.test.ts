@@ -752,6 +752,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/AcidBase.tsx": 1,
       "features/Anticoagulation.tsx": 1,
       "features/CaseList.tsx": 1,
+      // S-098: a weight outside the field's range (flag doseForWeight, off).
+      "features/DoseForWeight.tsx": 1,
       // S-237: a Resume that the phone could not save.
       "features/EarlierEvent.tsx": 1,
       "features/Feedback.tsx": 1,

@@ -1,10 +1,16 @@
-import React, { type ReactNode } from "react";
+import React, { createContext, useContext, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { textRoles } from "../constants/theme";
 import { useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../utils/highlight";
 import { splitUse } from "./doseRows";
+
+/**
+ * S-098: around lines that end in a product ("2 mg/kg × 70 kg (…) = 140 mg IV"): only the number after the "=" takes the
+ * numeral role; the numbers before it keep the body size and weight (tabular), so the product stands out.
+ */
+export const ProductLines = createContext(false);
 
 /**
  * U1.6b (rule 3): one dose string on a drug page, as one flowing Text. Only the first dose range is the hero (U1.6c: a
@@ -45,15 +51,24 @@ export function DoseLine({
   const numeral = useRoleStyle("numeral");
   const numeralProps = useRoleProps("numeral");
   const room = useDoseRoom((noHero ? textRoles.numeral : textRoles.numeralLarge).fontSize);
+  const products = useContext(ProductLines);
   const span = chip ? doseChipSpan(text) : null;
   const draw = (s: string) =>
-    doseLineRuns(s, room).map((p, i) =>
+    doseLineRuns(s, room).map((p, i, runs) =>
       p.kind === "hero" && !noHero ? (
         <Text key={i} {...heroProps} style={{ ...hero, fontWeight: "700", color: t.text }}>
           {unbreakable(p.text)}
         </Text>
       ) : p.kind === "hero" || p.kind === "numeral" ? (
-        <Text key={i} {...numeralProps} style={{ ...numeral, color: t.text }}>
+        <Text
+          key={i}
+          {...numeralProps}
+          style={
+            products && !runs.slice(0, i).some((r) => r.text.includes("="))
+              ? { fontVariant: ["tabular-nums"] }
+              : { ...numeral, color: t.text }
+          }
+        >
           {unbreakable(p.text)}
         </Text>
       ) : p.kind === "unit" ? (

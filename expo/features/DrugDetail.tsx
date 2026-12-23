@@ -25,6 +25,7 @@ import { bodyLines } from "../content/bodyLines";
 import { Highlighted } from "./CaseChecklist";
 import { EntryNoteCard, NoteIcon } from "./EntryNote";
 import { FavoriteIcon } from "./FavoriteIcon";
+import { DoseForWeight } from "./DoseForWeight";
 import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
 import { doseChipSpan, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
@@ -231,6 +232,8 @@ export default function DrugDetail(
                 chip={page.chipOn === "v1" ? chipView : undefined}
               />
             )}
+            {/* S-098: behind the doseForWeight flag (off): nothing is drawn unless it is on. */}
+            <DoseForWeight page={page} />
             {v1.maxDose ? (
               <View style={{ gap: 4 }}>
                 <Txt role="cardTitle">Maximum dose</Txt>

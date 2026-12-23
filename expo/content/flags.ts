@@ -15,6 +15,8 @@ export const flagDefaults = {
   orDim: false,
   /** U1.8 tester switch (S-073): the classic (pre-native) shell, for comparing it with the native one. */
   classicShell: false,
+  /** S-098: the case-weight dose lines on two drug pages; off until the attending's review is recorded. */
+  doseForWeight: false,
 } as const;
 export type Flag = keyof typeof flagDefaults;
 export type Flags = Record<Flag, boolean>;

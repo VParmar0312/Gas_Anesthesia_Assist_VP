@@ -218,6 +218,9 @@ export function firstOffered(on: boolean, tool: ToolLike, values: Readonly<Recor
   return rows.find(([id, current]) => offerFor(tool, id, current))?.[0] ?? null;
 }
 
+/** S-098: the id of the tool the kept value was typed in, or undefined. */
+export const sharedFrom = (kind: SharedKind) => sources[kind]?.split(":")[0];
+
 /** True when any value is kept. */
 export const hasShared = () => Object.keys(entries).length > 0;
 
