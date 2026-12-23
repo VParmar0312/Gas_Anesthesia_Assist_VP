@@ -461,6 +461,9 @@ test("S-346: one writer at the root; the page takes the note back only into an u
   assert.doesNotMatch(sheet, /captureNote\.save|AppState/);
   assert.match(sheet, /useState\(!held && sample !== "1"\)/);
   assert.match(sheet, /if \(awaitsNote && kept\) \{ setAwaitsNote\(false\);/);
+  // Its "Kept from" line is under the field: the keyboard stays down so that line shows, however late the note comes.
+  assert.match(sheet, /useEffect\(\(\) => \{ if \(note\) Keyboard\.dismiss\(\); \}, \[note\]\);/);
+  assert.match(sheet, /multiline autoFocus=\{!note\}/);
   assert.match(sheet, /const change = \(v: string\) => \{ revision\.current\+\+; retain\(\); setAwaitsNote\(false\);/);
   assert.match(sheet, /return \[\.\.\.items, \.\.\.current\]; \}\); forgetNote\(\);/);
   // The sample shows none of the resident's own note, so closing or building it leaves that note alone.

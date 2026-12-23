@@ -117,7 +117,7 @@ import {
   fileTitle,
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
-import { browserConfirm, confirmForget } from "../../features/filing/confirmForget";
+import { browserConfirm, confirmForget, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
 import { cardMatches } from "../../content/acgme/matchCard";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
@@ -402,17 +402,11 @@ function FilingSession({
       setUnsaved(true);
     }
   };
-  // S-238: the resident looked at the list themselves. The list read wins if it got there first (nextFiling).
-  const notOnAcgme = async () => {
-    await filingStore.update((s) => ({
-      ...s,
-      [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNotOnAcgme", complete }),
-    }));
-    router.replace("/log");
-  };
-  // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
-  const forgetPages = async () => {
-    const yes = await confirmForget({
+  /** S-238: nothing was checked yet when a held case opens. */
+  const checkTitle = flow.held && !flow.missed && !flow.seen ? "Check my ACGME list" : "Check again";
+  /** Asks on this screen; only a yes, given unlocked and in front, counts. */
+  const ask = (words?: ConfirmForgetDeps["words"]) =>
+    confirmForget({
       os: Platform.OS,
       alert: (title, message, buttons) => Alert.alert(title, message, buttons),
       confirm: browserConfirm(),
@@ -424,8 +418,21 @@ function FilingSession({
         );
         return () => sub.remove();
       },
+      words,
     });
-    if (yes) saveSite({});
+  // S-238: the resident looked at the list themselves. The list read wins if it got there first (nextFiling). One tap once
+  // Gas has read a page of the list without the case; before that a slip would offer a filed case again, so it asks.
+  const notOnAcgme = async () => {
+    if (!flow.missed && !(await ask(NOT_ON_LIST))) return;
+    await filingStore.update((s) => ({
+      ...s,
+      [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNotOnAcgme", complete }),
+    }));
+    router.replace("/log");
+  };
+  // U3.4 (S-058): forgetting the learned pages asks first; only a yes, given unlocked and in front, forgets them.
+  const forgetPages = async () => {
+    if (await ask()) saveSite({});
   };
   const saveSite = (value: typeof learned) => {
     void acgmeSiteStore
@@ -853,9 +860,9 @@ function FilingSession({
           {native ? (
             <Txt size={15}>
               {listUrl && !onList
-                ? "Sign in below if ACGME asks, then tap Check again to open your case list. Gas marks the case filed when it finds it."
+                ? `Sign in below if ACGME asks, then tap ${checkTitle} to open your case list. Gas marks the case filed when it finds it.`
                 : site.listPaths?.length
-                  ? "Open your ACGME case list below. Gas reads it and marks the case filed when it finds it."
+                  ? `Open ${flow.missed ? "the next page of your" : "your ACGME case"} list below. Gas reads it and marks the case filed when it finds it.`
                   : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
             </Txt>
           ) : null}
@@ -867,7 +874,7 @@ function FilingSession({
             />
           ) : (
             <Button
-              title="Check again"
+              title={checkTitle}
               hint={onList ? undefined : "Opens your ACGME case list below."}
               disabled={!onList && !(listUrl && pageLoaded)}
               onPress={() =>
@@ -875,7 +882,7 @@ function FilingSession({
               }
             />
           )}
-          {flow.held && !flow.seen ? <AsyncButton title="Not on ACGME" subtle action={notOnAcgme} /> : null}
+          {flow.held && !flow.seen ? <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action={notOnAcgme} /> : null}
           {flow.held && !flow.seen ? (
             <Txt muted size={13}>
               {complete && !!reviews && !needsReview(c, reviews) ? "Moves it to Ready to file." : "It stays under To finish."}

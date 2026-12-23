@@ -47,6 +47,8 @@ export type Flow = {
   held?: true;
   /** S-238: the list just read shows this label, but not as one entry Gas can match; "Not on ACGME" is not offered. */
   seen?: true;
+  /** S-238: Gas read a page of the list and this label was not on it. */
+  missed?: true;
   problems?: string[];
   /** Plain words for the resident about the last thing that happened. */
   note?: string;
@@ -305,7 +307,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         }
       : {
           ...flowNext,
-          ...(flow.held && labelled ? { seen: true as const } : {}),
+          ...(flow.held ? (labelled ? { seen: true as const } : { missed: true as const }) : {}),
           note: labelled
             ? flow.held
               ? `Your list shows ${ctx.c.caseId}, but Gas could not match one entry by its date and case number. Compare it with this case on ACGME.`

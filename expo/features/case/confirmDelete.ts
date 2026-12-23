@@ -8,7 +8,7 @@
 
 export type ConfirmButton = {
   text: string;
-  style: "cancel" | "destructive";
+  style?: "cancel" | "destructive";
   onPress?: () => void;
 };
 

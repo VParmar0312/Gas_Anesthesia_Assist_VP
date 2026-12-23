@@ -13,6 +13,7 @@ import {
   FORGET_BUTTON,
   FORGET_MESSAGE,
   FORGET_TITLE,
+  NOT_ON_LIST,
 } from "../features/filing/confirmForget";
 import type { ConfirmButton } from "../features/case/confirmDelete";
 import { DEMO_ATTENDINGS, scene, SCENE_KEYS } from "../content/devScenes";
@@ -141,6 +142,18 @@ test("Forget on the web uses the browser's confirm; no confirm() on a native pla
   assert.equal(browserConfirm(scope)!("x"), true);
 });
 
+test("S-238: Not on ACGME asks in the same way, in its own generic words", async () => {
+  const a = alertFake();
+  const no = confirmForget({ os: "ios", alert: a.alert, words: NOT_ON_LIST });
+  assert.equal(a.calls[0].title, "Did you check your ACGME list?");
+  assert.deepEqual(a.calls[0].buttons.map((b) => [b.text, b.style]), [["Cancel", "cancel"], ["Not on ACGME", undefined]]);
+  a.press("Cancel");
+  assert.equal(await no, false);
+  const locked = confirmForget({ os: "web", alert: () => assert.fail(), confirm: () => true, locked: () => true, words: NOT_ON_LIST });
+  assert.equal(await locked, false);
+  assert.doesNotMatch(Object.values(NOT_ON_LIST).join(" "), /G-[A-Z0-9]{5}|Attending|Main OR/);
+});
+
 test("the alert's words are generic (B-14b): no case label, procedure, site or attending", () => {
   const words = `${FORGET_TITLE} ${FORGET_MESSAGE} ${FORGET_BUTTON}`;
   assert.doesNotMatch(words, /G-[A-Z0-9]{5}|Attending|Main OR|\$\{/);
@@ -153,8 +166,9 @@ test("the filing screen's Forget button awaits the confirm before it forgets the
   const src = flat("app/file/[id].tsx");
   assert.match(
     src,
-    /const forgetPages = async \(\) => \{ const yes = await confirmForget\(\{ os: Platform\.OS, alert: [^;]*?confirm: browserConfirm\(\), locked: lockedNow, onBackground: [\s\S]*?\}\); if \(yes\) saveSite\(\{\}\); \};/,
+    /const ask = \(words\?: [^=]*?\) => confirmForget\(\{ os: Platform\.OS, alert: [^;]*?confirm: browserConfirm\(\), locked: lockedNow, onBackground: [\s\S]*?words, \}\);/,
   );
+  assert.match(src, /const forgetPages = async \(\) => \{ if \(await ask\(\)\) saveSite\(\{\}\); \};/);
   assert.ok(src.includes('title="Forget the ACGME pages Gas learned" onPress={() => void forgetPages()}'));
   assert.doesNotMatch(src, /onPress=\{\(\) => saveSite\(\{\}\)\}/, "no tap forgets the pages unasked");
   assert.equal(src.match(/saveSite\(\{\}\)/g)?.length, 1, "the one place that forgets is after the yes");

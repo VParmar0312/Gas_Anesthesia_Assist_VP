@@ -21,6 +21,8 @@ export type ConfirmForgetDeps = {
   locked?: () => boolean;
   /** Subscribes to Gas going to the background and returns the unsubscribe; leaving Gas answers "no". */
   onBackground?: (cb: () => void) => () => void;
+  /** S-238: another question asked the same way. Its words go in the same alert, so they never name a case (B-14b). */
+  words?: { title: string; message: string; button: string; plain?: true };
 };
 
 export const FORGET_TITLE = "Forget the ACGME pages?";
@@ -28,8 +30,16 @@ export const FORGET_MESSAGE =
   "Next time, Gas asks you to show it the case entry form and your case list again.";
 export const FORGET_BUTTON = "Forget";
 
+/** S-238: asked before a held case is let go when Gas has read no list page without it. */
+export const NOT_ON_LIST = {
+  title: "Did you check your ACGME list?",
+  message: "Gas has not read it. If the case is already there, filing it again makes a second entry.",
+  button: "Not on ACGME",
+  plain: true,
+} as const;
+
 /**
- * Resolves true only when "Forget" is chosen while Gas is unlocked and has stayed in front since the alert opened.
+ * Resolves true only when its button is chosen while Gas is unlocked and has stayed in front since the alert opened.
  * The first answer settles it; a later press changes nothing.
  */
 export function confirmForget({
@@ -38,6 +48,7 @@ export function confirmForget({
   confirm,
   locked,
   onBackground,
+  words = { title: FORGET_TITLE, message: FORGET_MESSAGE, button: FORGET_BUTTON },
 }: ConfirmForgetDeps): Promise<boolean> {
   if (os === "ios" || typeof confirm !== "function")
     return new Promise((resolve) => {
@@ -50,11 +61,11 @@ export function confirmForget({
         off = undefined;
         resolve(yes);
       };
-      alert(FORGET_TITLE, FORGET_MESSAGE, [
+      alert(words.title, words.message, [
         { text: "Cancel", style: "cancel", onPress: () => settle(false) },
         {
-          text: FORGET_BUTTON,
-          style: "destructive",
+          text: words.button,
+          ...(words.plain ? {} : { style: "destructive" as const }),
           onPress: () => settle(locked?.() ? false : true),
         },
       ]);
@@ -67,6 +78,6 @@ export function confirmForget({
         }
       }
     });
-  const yes = confirm(`${FORGET_TITLE} ${FORGET_MESSAGE}`) === true;
+  const yes = confirm(`${words.title} ${words.message}`) === true;
   return Promise.resolve(yes && !locked?.());
 }

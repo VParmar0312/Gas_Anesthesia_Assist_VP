@@ -60,7 +60,7 @@ import { useServiceDay } from "../../services/useServiceDay";
 import { logDay } from "../../content/serviceDay";
 
 import type { Href } from "expo-router";
-import { Platform, Text, View, useWindowDimensions } from "react-native";
+import { Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../Pressable";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { roleProps } from "../../components/ui/Txt";
@@ -254,6 +254,10 @@ function CapturePage() {
     setText(kept.text);
     if (kept.date) pick(kept.date);
   }
+  // The keyboard would cover the line that says the note was kept, so it stays down until the field is tapped.
+  useEffect(() => {
+    if (note) Keyboard.dismiss();
+  }, [note]);
   // U3.2 (S-082): Today, Yesterday, and a third chip (Tomorrow, the kept day, or "Other day") that opens Tomorrow and
   // the 7 days before yesterday in place. The day chosen is the case's day (startFromText, plannedForLog).
   const [otherOpen, setOtherOpen] = useState(false);
@@ -727,7 +731,7 @@ function CapturePage() {
       <Field
         label="Note or board"
         multiline
-        autoFocus
+        autoFocus={!note}
         placeholder="Try “lap chole”."
         value={text}
         onChange={change}

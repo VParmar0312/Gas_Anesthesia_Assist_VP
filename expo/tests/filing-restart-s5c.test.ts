@@ -112,8 +112,11 @@ test("S-254: a submitted case starts on the list; Check again opens it from anot
     /start=\{ \(flow\.step === "submitted" && listUrl\) \|\| startUrl\(known, ACGME_START, base\) \}/,
   );
   // One button, not two. While Submit's own page load runs, leaving the page could cut the submission off, so it waits.
-  assert.equal(src.match(/title="Check again"/g)?.length, 1);
-  assert.match(src, /title="Check again" [^>]*?disabled=\{!onList && !\(listUrl && pageLoaded\)\}/);
+  assert.equal(src.match(/title=\{checkTitle\}/g)?.length, 1);
+  // S-238: a submitted case always reads "Check again"; only a held case nothing was checked for reads otherwise.
+  assert.match(src, /const checkTitle = flow\.held && !flow\.missed && !flow\.seen \? "Check my ACGME list" : "Check again";/);
+  assert.equal(src.match(/"Check again"/g)?.length, 1);
+  assert.match(src, /title=\{checkTitle\} [^>]*?disabled=\{!onList && !\(listUrl && pageLoaded\)\}/);
   assert.match(src, /onPress=\{\(\) => onList \? run\(onPageLoaded\(ctx, flow, url\)\) : openList\(\) \}/);
   assert.match(src, /setPageLoaded\(false\); setTapped\(true\);/, "a new Submit waits for its own page");
   assert.match(src, /if \(flow\.step === "submitted"\) setPageLoaded\(true\);/);

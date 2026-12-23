@@ -514,8 +514,15 @@ test("S-238: the filing screen only looks for a held case: no form, no fill, and
   const src = flat("app/file/[id].tsx");
   assert.match(src, /next\.step === "filed" && !flow\.held\) setJustFiled\(true\);/, "no next case opens by itself");
   assert.match(src, /\{flow\.step === "submitted" && \(native \|\| flow\.held\) \? \(/, "the way out is there without the iPhone app too");
-  assert.match(src, /\{flow\.held && !flow\.seen \? <AsyncButton title="Not on ACGME" subtle action=\{notOnAcgme\} \/> : null\}/);
+  assert.match(src, /\{flow\.held && !flow\.seen \? <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action=\{notOnAcgme\} \/> : null\}/);
   assert.match(src, /complete && !!reviews && !needsReview\(c, reviews\) \? "Moves it to Ready to file\." : "It stays under To finish\."/);
+  // One tap only once Gas has read a page of the list without the case; before that, a slip is asked about first.
+  assert.equal(startFlow(held).missed, undefined);
+  assert.equal(flow.missed, true);
+  assert.equal(other.missed, true, "the page read before it");
+  for (const message of [list({ incomplete: true }), list({ tableFound: false }), JSON.stringify({ type: "refused", reason: "path" })])
+    assert.equal(onTabMessage(ctx(), startFlow(held), message).flow.missed, undefined, message);
+  assert.match(src, /const notOnAcgme = async \(\) => \{ if \(!flow\.missed && !\(await ask\(NOT_ON_LIST\)\)\) return; await filingStore\.update/);
   assert.match(src, /nextFiling\(s\[c\.caseId\] \?\? state, \{ type: "saidNotOnAcgme", complete \}\), \}\)\); router\.replace\("\/log"\);/);
   assert.match(src, /stallSignal\(filingRun, c\.caseId, flow\.held \? "held" : "alreadyFiled"\)/);
 });

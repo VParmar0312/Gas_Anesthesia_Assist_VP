@@ -70,6 +70,14 @@ server.listen(0, async () => {
     await go(`/file/${id}`);
     const heldScreen = await text();
     out.push(["its screen says to look for it, with no values to copy and no Submit", heldScreen.includes(`Look for ${id} on your list.`) && (await page.getByRole("button", { name: /^(Copy|Submit)/ }).filter({ visible: true }).count()) === 0]);
+    // Gas has read no list here, so it asks first; No changes nothing.
+    const asked = [];
+    let yes = false;
+    page.on("dialog", (d) => { asked.push(d.message()); return yes ? d.accept() : d.dismiss(); });
+    await tap("Not on ACGME");
+    await page.waitForTimeout(800);
+    out.push(["Not on ACGME asks before any list was read, names no case, and No keeps it held", asked.length === 1 && /Did you check your ACGME list\?/.test(asked[0]) && !asked[0].includes(id) && page.url().endsWith(`/file/${id}`) && await page.evaluate((c) => JSON.parse(localStorage.getItem("gas:acgme-filing:v1")).data[c].status === "held", id)]);
+    yes = true;
     await tap("Not on ACGME");
     await page.waitForTimeout(800);
     out.push(["Not on ACGME goes to the Log, where it is ready to file", new URL(page.url()).pathname === "/log" && /Ready to file \(1\)/.test(await text()) && !/Check your ACGME list first/.test(await text())]);
