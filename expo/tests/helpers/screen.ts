@@ -32,6 +32,7 @@ const KIT = {
   useTheme: () => anything,
   useRoleStyle: () => ({}),
   useRoleProps: () => ({}),
+  useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),
 };
 
 /** `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. */

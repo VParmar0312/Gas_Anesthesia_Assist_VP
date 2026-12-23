@@ -96,7 +96,9 @@ export function TrainingQuestion() {
   };
   const done = () =>
     void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
+  // S-173 (B-14b): it shows the stored site, so it hides while locked; from inside (S-515), so a typed one stays.
   return (
+    <Private fallback={null}>
     <Card tone="slate">
       <Txt bold size={17}>
         About your training
@@ -147,5 +149,6 @@ export function TrainingQuestion() {
         Nothing here is required, and every screen works without it.
       </Txt>
     </Card>
+    </Private>
   );
 }

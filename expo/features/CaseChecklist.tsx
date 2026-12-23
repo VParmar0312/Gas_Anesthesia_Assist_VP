@@ -17,6 +17,7 @@ import {
   partOfCaseChecklist,
 } from "../content/myChecklists";
 import { AddPartToCase } from "./case/AddToCase";
+import { Private, useLock } from "./AppLock";
 import { myChecklistStore } from "../services/data";
 import { lineFor, textRoles, typeScale, type Tone, type TypeSize } from "../constants/theme";
 
@@ -163,6 +164,7 @@ export default function CaseChecklistView({
   mode: "quick" | "learn";
 }) {
   const router = useRouter();
+  const { locked } = useLock();
   const [done, setDone] = useState<string[]>([]);
   const total = list.phases.reduce((n, ph) => n + ph.items.length, 0);
   const toggle = (k: string) =>
@@ -176,10 +178,14 @@ export default function CaseChecklistView({
           ? `Written for this case from several textbooks read together${deep ? "; each item shows its sources" : ""}.`
           : `Built from this case's setup (${citeList(list.phases[0]?.items[0]?.sources ?? [])}).`}
         {
-          " Ticks last only while this page is open; “Make it mine” keeps an editable copy."
+          locked
+            ? " Ticks last only while this page is open."
+            : " Ticks last only while this page is open; “Make it mine” keeps an editable copy."
         }
       </Txt>
       <Legend titles={list.phases.map((ph) => ph.phase)} />
+      {/* S-515: a copy of the resident's own waits for the unlock, as New checklist does. */}
+      <Private fallback={null}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {/* S-062: the favourite is the header star (features/FavoriteIcon.tsx), as on every Library page. */}
         <View style={{ flexGrow: 1 }}>
@@ -221,6 +227,7 @@ export default function CaseChecklistView({
           </View>
         ) : null}
       </View>
+      </Private>
       <AddPartToCase list={list} keys={done} label={title} />
       {list.phases.map((ph) => {
         const st = sectionStyle(ph.phase);

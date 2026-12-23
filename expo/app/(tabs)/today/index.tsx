@@ -671,12 +671,10 @@ export default function Home() {
       {/* U3.7 (S-083): after the sample's count line, one card offers the sheet that asks what the first real case
           needs; the Today training card waits behind it (one first-run card at a time). */}
       <FirstRunSheet />
-      {/* S-173 (B-14b): the training card fills its Main site field from the stored site, so it hides while locked. */}
-      <Private fallback={null}>
-        {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
-          <TrainingQuestion />
-        ) : null}
-      </Private>
+      {/* S-173 (B-14b): it hides itself while locked. */}
+      {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
+        <TrainingQuestion />
+      ) : null}
       {todayOrder(p.use).map((section) =>
         section === "cases" ? (
           <Private key="cases" fallback={null}>

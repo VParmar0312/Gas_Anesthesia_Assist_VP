@@ -165,6 +165,7 @@ export default function MyChecklists() {
           icon="check"
         />
       ) : null}
+      <Private fallback={null}>
       <Heading>Favourite setup checklists</Heading>
       {favorites.length ? (
         favorites.map((e) => <RelatedRow key={e.id} entry={e} />)
@@ -173,6 +174,7 @@ export default function MyChecklists() {
           Tap the star at the top of a case setup to keep it here.
         </Txt>
       )}
+      </Private>
       <Private>
       <Heading>Import a checklist</Heading>
       <Txt muted size={13}>

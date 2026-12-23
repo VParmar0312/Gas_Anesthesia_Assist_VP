@@ -45,12 +45,12 @@ test("S-173: the first-run card and sheet draw nothing while Gas is locked", () 
 
 test("S-173: Today's training card, which fills its Main site field from the stored site, is hidden while locked", () => {
   const home = flat(source("today"));
-  // The whole card and its show rule sit in one Private with no fallback (B-14b); the first-run pin
-  // (tests/first-run-sheet.test.ts) keeps the inner condition as it was.
-  assert.match(
-    home,
-    /<Private fallback=\{null\}> \{loaded && showTrainingQuestion\(p\) && !firstRunShowing \? \( <TrainingQuestion \/> \) : null\} <\/Private>/,
-  );
+  // The whole card sits in one Private with no fallback (B-14b), its own since S-515, so a typed site stays; drawn
+  // locked in tests/lock-typed-s515.test.ts. The first-run pin (tests/first-run-sheet.test.ts) keeps the condition.
+  const setup = flat(fileText("features/TrainingSetup.tsx"));
+  const card = setup.slice(setup.indexOf("export function TrainingQuestion()"));
+  assert.match(card, /return \( <Private fallback=\{null\}> <Card tone="slate">[\s\S]*<\/Card> <\/Private> \); \}\s*$/);
+  assert.equal((card.match(/return \(/g) ?? []).length, 1, "nothing is drawn outside it");
   assert.equal((home.match(/<TrainingQuestion \/>/g) ?? []).length, 1, "no other mount");
   // The card reads the stored site into its field, which is why it needs the guard.
   assert.match(flat(fileText("features/TrainingSetup.tsx")), /const \[site, setSite\] = useState\(p\.homeSite \?\? ""\);/);
