@@ -8,7 +8,7 @@ import { addDays, roomClock } from "./serviceDay";
 import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
 import { type FilingState, isSent } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
-import { removedFromLog } from "./logFlow";
+import { setAside } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
 import { loggedInWeek, weekOf } from "./week";
 
@@ -30,8 +30,8 @@ export interface ToFinish {
   confirmations?: string[];
 }
 
-/** S-209, S-227: open means not logged, not filed and not removed from the log. */
-export const isOpen = (c: GasCase) => !c.loggedAt && !c.filedAt && !removedFromLog(c);
+/** S-209, S-227, S-244: open means not logged, not filed, not removed from the log and not marked "Not my case". */
+export const isOpen = (c: GasCase) => !c.loggedAt && !c.filedAt && !setAside(c);
 
 /** S-241: whether the case was worked in In room less than 24 hours from `now`, either way: a clock can be set back. */
 export const inRoomLately = (c: GasCase, now: number) =>

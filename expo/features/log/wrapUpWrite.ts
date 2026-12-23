@@ -1,6 +1,6 @@
 import { type FilingState, isByWord, isHeld } from "../../content/acgme/filingStatus";
 import { suggestedFields, type GasCase } from "../../content/caseWorkspace";
-import { removedFromLog } from "../../content/logFlow";
+import { setAside } from "../../content/logFlow";
 import { wrapUpApply, type WrapAnswer } from "./wrapUpModel";
 import { wrapUpValues } from "./wrapUpValues";
 
@@ -37,8 +37,8 @@ const filedAs = (c: GasCase): string =>
  */
 export function wrapUpKeep(drawn: readonly GasCase[]): (c: GasCase) => boolean {
   const seen = new Map(drawn.map((c) => [c.id, filedAs(c)]));
-  // S-209: a case removed from the log since the sheet was drawn is never logged by it.
-  return (c) => seen.get(c.id) === filedAs(c) && !removedFromLog(c);
+  // S-209, S-244: a case removed from the log, or marked not theirs, since the sheet was drawn is never logged by it.
+  return (c) => seen.get(c.id) === filedAs(c) && !setAside(c);
 }
 
 /** S-238: how many of the cases just logged are held: looked for on the ACGME list before filing. */

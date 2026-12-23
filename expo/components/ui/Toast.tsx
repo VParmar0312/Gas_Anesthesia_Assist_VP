@@ -18,10 +18,13 @@ export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
  */
 export function Toast({
   message,
+  spoken = message,
   onUndo,
   action,
 }: {
   message: string;
+  /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
+  spoken?: string;
   onUndo?: () => void;
   action?: { title: string; onPress: () => void };
 }) {
@@ -41,8 +44,8 @@ export function Toast({
     }).start();
   }, [opacity, reduced]);
   useEffect(() => {
-    if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(message);
-  }, [message]);
+    if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
   const textButton = (title: string, onPress: () => void, label?: string) => (
     <PressableScale
       accessibilityRole="button"
@@ -81,7 +84,12 @@ export function Toast({
       {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what
           two actions left over, 82 pt on a 402 pt screen, while the web wrapped. */}
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", paddingVertical: 8 }}>
-        <Text style={{ ...textRoles.body, color: t.text }}>{message}</Text>
+        <Text
+          accessibilityLabel={Platform.OS === "web" || spoken === message ? undefined : spoken}
+          style={{ ...textRoles.body, color: t.text }}
+        >
+          {message}
+        </Text>
       </View>
       {/* S-453: at the largest text two actions are wider than the screen, so they go one under the other. */}
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>

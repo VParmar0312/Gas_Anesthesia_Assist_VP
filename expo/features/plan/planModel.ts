@@ -14,10 +14,11 @@ import type { CaseStage } from "../../components/flow/model";
 import { caseDiff } from "../../content/caseName";
 import { checklistProgress, nextAction } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
-import { removedFromLog } from "../../content/logFlow";
+import { isNotMine, removedFromLog } from "../../content/logFlow";
 import { isSample } from "../../content/sample";
 import { isOpen, planGroups } from "../../content/todayCases";
 import { dayTitle } from "../../utils/dayTitle";
+import { NOT_MY_CASE } from "../case/caseStatus";
 import { caseFacts, openCaseFacts, plainLine } from "../today/todayView";
 
 export type PlanDay = keyof ReturnType<typeof planGroups>;
@@ -66,7 +67,8 @@ export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase
   const { done, total } = checklistProgress(c.checklist);
   const action = nextAction(c.checklist);
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
-  const removed = removedFromLog(c);
+  // S-244: a case marked "Not my case" keeps its preparation here, and its card says so.
+  const stands = removedFromLog(c) ? "Removed from your log" : isNotMine(c) ? NOT_MY_CASE : undefined;
   return {
     id: c.id,
     title: c.draft.procedure || "Case",
@@ -76,9 +78,9 @@ export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase
       : { facts: caseFacts(c.draft, c.asks) }),
     done,
     total,
-    stage: removed ? "planned" : stageOf(day, done),
-    next: removed ? "Removed from your log" : action ? plainLine(action.text) : undefined,
-    ...(removed ? { standing: true } : {}),
+    stage: stands ? "planned" : stageOf(day, done),
+    next: stands ?? (action ? plainLine(action.text) : undefined),
+    ...(stands ? { standing: true } : {}),
     href: `/case/${c.id}`,
     removable: day !== "Logged" && isPlan(c),
   };

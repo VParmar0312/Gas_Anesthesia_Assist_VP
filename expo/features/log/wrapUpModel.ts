@@ -60,7 +60,7 @@ export type WrapCard = {
   values: WrapValue[];
 };
 
-/** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed, not removed from the log (S-209). */
+/** A case the wrap-up can offer: not the welcome sample (U3.7), not logged, not filed, not set aside (S-209, S-244). */
 const openCase = (c: GasCase) => !isSample(c.draft) && isOpen(c);
 
 /** The day's cases not yet logged or filed, oldest first (the order they were done); never the welcome sample. */

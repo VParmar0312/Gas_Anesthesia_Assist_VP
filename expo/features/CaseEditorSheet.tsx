@@ -120,6 +120,7 @@ export function CaseEditorSheet({
   title,
   children,
   actions,
+  toast,
   banner,
   onCancel,
   dirty,
@@ -133,6 +134,8 @@ export function CaseEditorSheet({
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
+  /** S-244, the drawn sheet: a Toast kept in view, above `actions` or, where those scroll, pinned by itself. */
+  toast?: React.ReactNode;
   banner?: React.ReactNode;
   onCancel: () => void;
   dirty: boolean;
@@ -393,6 +396,7 @@ export function CaseEditorSheet({
           backgroundColor: theme.surface,
         }}
       >
+        {pinActions ? toast : null}
         <FooterTextScale.Provider value={nativeSheet ? FOOTER_TEXT_MAX_SCALE : undefined}>
           {actions}
         </FooterTextScale.Provider>
@@ -636,6 +640,7 @@ export function CaseEditorSheet({
                 {!pinActions && footer}
               </ScrollView>
               {pinActions && footer}
+              {!pinActions && !confirm && toast ? <View style={{ paddingHorizontal: space.lg }}>{toast}</View> : null}
               {/* S-138 (6): the web's way to speak "Saving…": a polite live region, off screen, empty until a save. */}
               {Platform.OS === "web" ? (
                 <Text

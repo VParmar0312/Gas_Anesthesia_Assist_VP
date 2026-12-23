@@ -1,28 +1,17 @@
 /**
  * S-007 (06-FEATURES F09): the day wrap-up sheet. One card per open case, each with its open questions as chips; one
  * Log logs every case that then owes nothing. A case still owing a field is skipped and stays in the wrap-up (D-22).
- * Filing stays a separate tap on the ready list (D-13, D-49).
- * U3.6 (K-23a): a drawn sheet (CaseEditorSheet, inside a GuardedModal, so the lock covers it, B-14b) with every open
- * day in one scrolling list, a section per day ("Yesterday · 2"), newest first; a day with no open case has no section,
- * and a case dated after today is left out (planned work lives on Plan and OR). One footer: "Log 5 cases", or, while
- * nothing is ready, a plain line naming what is left.
- * Fix pass: each day's cases are rows on one grouped surface (RowGroup: a fill, no border, hairlines between), so the
- * answer chips are the only bordered controls; a case whose last question is answered folds to one row ("Cesarean ·
- * General", a check) that a tap opens again, so the questions still open stand out.
- * Fix pass 3: a technique tap keeps its case open for the next technique (wrapUpReopenAfter), with the question's hint
- * ("Choose every major technique used.") under it; a fixed-list field offers every accepted value (no truncated list
- * with no "Other"), and a typed field's known names end with where to finish a name not listed.
- * Rebase fix pass (lead decisions, GAS2-S3-5): the list is the last seven days; a case that owes nothing has a check
- * and is logged only once checked (an answered case is included by its answers), so no case is logged unseen. The
- * entry is one row on a grouped surface ("Wrap up", the count, a chevron), drawn, like the empty line and the attending
- * chips, only once the workspace and the case log have loaded (no false zero, B-20b). The empty sheet's one filled
- * primary is Log a case, in the bar.
- * Fix pass 5 (lead review): only a case the Log can take has the include check (wrapUpIncludable); a detail no chip
- * gives is typed on the case's own page, which "Open case page" opens with its log sheet (wrapUpFinishHref), after the
- * wrap-up has closed. The Log tab's finish list holds logged cases only, never these, so no line sends a case there.
+ * Filing stays a separate tap on the ready list (D-13, D-49). S-244: each case also has "Not my case" (NotMine.tsx).
+ * U3.6 (K-23a): a drawn sheet (CaseEditorSheet, inside a GuardedModal, so the lock covers it, B-14b), a section per open
+ * day of the last seven, newest first. One footer: "Log 5 cases", or, while nothing is ready, a line naming what is left.
+ * Fix pass: each day's cases are rows on one grouped surface (RowGroup), so the answer chips are the only bordered
+ * controls; a case whose last question is answered folds to one row that a tap opens again (wrapUpReopenAfter).
+ * Rebase fix pass (lead decisions, GAS2-S3-5): a case that owes nothing has a check and is logged only once checked, so
+ * no case is logged unseen. Nothing is counted before the workspace and the case log have loaded (B-20b).
+ * Fix pass 5 (lead review): only a case the Log can take has the check (wrapUpIncludable); a detail no chip gives is
+ * typed on the case's own page (wrapUpFinishHref), after the wrap-up has closed.
  * S-178 to S-180: `answers` keeps of `given` what the cards still ask (wrapUpLive); the Log patches stored cases as
- * it finds them (wrapUpWrite) and leaves out a case changed since this render (wrapUpKeep); every suggested value the
- * Log files is on screen, marked (D-51, withValues).
+ * it finds them and leaves out a case changed since this render; every suggested value it files is marked (D-51).
  */
 import React, { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -37,6 +26,7 @@ import { CaseEditorSheet } from "../CaseEditorSheet";
 import { useCountLine, withCount } from "./useCountLine";
 import { useWrapOpen } from "./useWrapOpen";
 import { IncludeValues, withValues } from "./IncludeValues";
+import { NotMineButton, NotMineUndo, SharedCaseRule } from "./NotMine";
 import { wrapUpHeld, wrapUpKeep, wrapUpWrite } from "./wrapUpWrite";
 import { wrapUpChangedSaid } from "./wrapUpValues";
 import {
@@ -221,7 +211,7 @@ export function WrapUp() {
       />
     </View>
   );
-  const card = (c: (typeof cards)[number]) => {
+  const row = (c: (typeof cards)[number]) => {
     // A case that owes nothing: one check on its row; the Log takes it only once checked (never logged unseen). Fix
     // pass: the selection circle (Check round), and a hint that states the case's state; the footer alone says to check
     // it. Fix pass 5: only a case the Log can take (wrapUpIncludable); one that asks nothing yet is not ready (a problem
@@ -339,6 +329,14 @@ export function WrapUp() {
       </View>
     );
   };
+  const card = (c: (typeof cards)[number]) => (
+    <View key={c.id}>
+      {row(c)}
+      {/* S-244: after Undo a case waits for its check again, so it is never logged unseen. */}
+      <NotMineButton id={c.id} name={c.title} disabled={busy} onDone={() => setIncluded((all) => new Set([...all].filter((id) => id !== c.id)))} />
+    </View>
+  );
+  const undo = <NotMineUndo />; // S-244: in view at every text size, unlike the footer
   const sheet = open ? (
     <CaseEditorSheet
       title="Wrap up"
@@ -346,6 +344,7 @@ export function WrapUp() {
       nativeSheet={false}
       busy={busy}
       dirty={Object.keys(answers).length > 0 || included.size > 0}
+      toast={undo}
       onCancel={() => {
         setAnswers({});
         setReopened(new Set());
@@ -370,6 +369,7 @@ export function WrapUp() {
       ) : (
         <Skeleton widths={["90%", "60%"]} label="Loading cases to wrap up" />
       )}
+      {cards.length ? <SharedCaseRule /> : null}
     </CaseEditorSheet>
   ) : null;
   return (

@@ -18,7 +18,7 @@ import {
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
 import { PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
-import { removedFromLog } from "./logFlow";
+import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
 import { isSample, withoutSamples } from "./sample";
 import { addDays, localDate } from "./serviceDay";
@@ -161,7 +161,7 @@ export function weeklyReview(
           c.draft.date <= horizon &&
           !c.loggedAt &&
           !c.filedAt &&
-          !removedFromLog(c),
+          !setAside(c),
       )
       .sort((a, b) => a.draft.date.localeCompare(b.draft.date))
       .map((c) => ({

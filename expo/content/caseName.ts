@@ -3,6 +3,7 @@
  * procedure, the day unless it is today, and the shortest fact that separates it from another open case of that name.
  */
 import { knownFacts, type GasCase } from "./caseWorkspace";
+import { isNotMine } from "./logFlow";
 import { addDays } from "./serviceDay";
 import { isOpen } from "./todayCases";
 import { dayTitleIn } from "../utils/dayTitle";
@@ -37,7 +38,7 @@ export function caseDiff(c: GasCase, cases: readonly GasCase[]): string {
     .filter((x) => x.id === c.id || (isOpen(x) && x.draft.date === c.draft.date && sameName(x, c)))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   if (alike.length < 2) return "";
-  if (!isOpen(c)) return c.loggedAt || c.filedAt ? "Logged" : "Removed from log";
+  if (!isOpen(c)) return c.loggedAt || c.filedAt ? "Logged" : isNotMine(c) ? "Not my case" : "Removed from log";
   const asa = alike.map((x) => knownFacts(x.draft, x.asks).asa);
   if (asa.every(Boolean) && new Set(asa).size === asa.length) return whole(knownFacts(c.draft, c.asks).asa);
   return whole(`${ordinal(alike.findIndex((x) => x.id === c.id) + 1)} of ${alike.length}`);

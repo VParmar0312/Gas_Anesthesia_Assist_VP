@@ -62,6 +62,7 @@ import { BoardAsks, BoardAsksInline, boardAskNames } from "./BoardAsks";
 import { caseDeletes, CaseHistory } from "./CaseHistory";
 import { CaseSetupList } from "./CaseSetupList";
 import { CaseSuggestions } from "./CaseSuggestions";
+import { NotMineUndo } from "../log/NotMine";
 import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { SampleRow } from "./SampleRow";
 import { markRoom, saveCase } from "./saveCase";
@@ -184,17 +185,15 @@ export function CasePage({
       {/* U3.7 (S-083): a sample case says so once, under its title, with Dismiss in the same row. */}
       <SampleRow c={c} />
       {/* U2.7: the case is still being built; its suggestions arrive later (D-51: no vendor or model name). */}
-      {c.buildPending ? (
-        <Txt muted size={15}>
-          Suggestions pending
-        </Txt>
-      ) : null}
+      {c.buildPending ? <Txt muted size={15}>Suggestions pending</Txt> : null}
       {/* U3.3 third fix pass (hierarchy): a case on ACGME says so first, under the header, above the stage control. */}
       <FiledStatus c={c} />
       {place === "or" ? null : stageRow}
       {/* S-280: it stays under the open log sheet, so on the web the button that opened the sheet is there for focus. */}
       <ScreenFooter>
         {shown.message ? <Toast {...shown} /> : null}
+        {/* S-244: the batch on the OR tab is under the case, and a screen has one footer. */}
+        {place === "or" ? <NotMineUndo /> : null}
         {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
             tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
             action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}

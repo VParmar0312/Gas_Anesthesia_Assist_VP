@@ -286,6 +286,12 @@ export function removedFromLog(c: GasCase): boolean {
   return !c.loggedAt && c.history.some((h) => h.added === DELETED_FROM_LOG);
 }
 
+/** S-244: marked "Not my case". Logged wins: an older build shows a marked case as open and can log it. */
+export const isNotMine = (c: GasCase): boolean => !c.loggedAt && !!c.notMine;
+
+/** Not logged, and not waiting to be: in Plan, and in no wrap-up, batch, reminder or list of what is next. */
+export const setAside = (c: GasCase): boolean => removedFromLog(c) || isNotMine(c);
+
 /**
  * S-175 fix (states): the case page's line for such a case. While the entry is still in Trash the page offers it back
  * (RESTORE_FROM_TRASH, fix 2), so the line says what each choice does; after that, only logging it again is left.

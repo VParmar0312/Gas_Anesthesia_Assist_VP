@@ -5,7 +5,7 @@ import { isSample } from "../../content/sample";
 import { notYetFileable } from "../../content/acgme/batch";
 import { BY_WORD, CHECK_LIST, FILE_THAT_DAY, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
-import { removedFromLog } from "../../content/logFlow";
+import { isNotMine, removedFromLog } from "../../content/logFlow";
 
 export const CASE_STATUS: Record<string, string> = {
   planned: "Planned",
@@ -21,6 +21,8 @@ export const CASE_STATUS: Record<string, string> = {
 
 /** S-175 fix (states): the status word of a case whose log row was deleted (statusWord). */
 export const REMOVED_FROM_LOG = "Removed from log";
+/** S-244 */
+export const NOT_MY_CASE = "Not my case";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -81,6 +83,7 @@ export function statusWord(
   // U3.7 (S-083): a logged welcome sample is never "Ready to file".
   if (c.loggedAt && isSample(c.draft)) return "Logged";
   if (removedFromLog(c)) return REMOVED_FROM_LOG;
+  if (isNotMine(c)) return NOT_MY_CASE;
   const shown = displayStatus(c, status);
   if ((shown === "ready" || shown === "held") && notYetFileable(c.draft, today))
     return fileFromLine(c.draft.date, today);

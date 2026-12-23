@@ -44,6 +44,7 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
 import { repeatLabels } from "../../../features/log/repeat";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
+import { NotMineUndo } from "../../../features/log/NotMine";
 import { receiptUndo } from "../../../features/log/receiptModel";
 import { FilingStrip } from "../../../features/FilingReminder";
 import { TrainingQuestion } from "../../../features/TrainingSetup";
@@ -326,6 +327,7 @@ function TodayMore() {
           {open ? view.more.map((c) => card(c, "compact")) : null}
         </>
       ) : null}
+      <NotMineUndo pinned />
       <LogTodayButton min={2} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {acgme ? (

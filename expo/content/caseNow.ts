@@ -26,8 +26,8 @@ import { addDays, localDate } from "./serviceDay";
 import { isOpen, openNow } from "./todayCases";
 
 /**
- * S-209: a case whose log row was deleted is not open (isOpen): it is left out of the current case, the batch and the
- * shift reminder; only its own page's Log case or Restore brings it back.
+ * S-209, S-244: a case whose log row was deleted, or marked "Not my case", is not open (isOpen): it is left out of the current case, the batch and the
+ * shift reminder; only its own page's Log case, Restore or Undo brings it back.
  */
 const unlogged = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
@@ -177,8 +177,9 @@ export function logCases(
         title: c.draft.procedure ?? "Case",
         owed: missing,
       });
+    const { notMine: _, ...own } = c; // S-244: logged from its own page, so it is the resident's
     return {
-      ...c,
+      ...own,
       draft: clean,
       loggedAt: at,
       updatedAt: at,

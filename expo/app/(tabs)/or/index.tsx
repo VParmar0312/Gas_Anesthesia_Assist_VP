@@ -2,7 +2,7 @@ import { useLocalDay } from "../../../services/useServiceDay";
 import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
 import { Grid, Panel, PanelRows, Tile } from "../../../components/ui/clinical";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { View, useWindowDimensions } from "react-native";
 import {
   Accordion,
@@ -37,12 +37,14 @@ import { crisisFirst } from "../../../content/crisisOrder";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { useSeenAt } from "../../../features/useSeenAt";
 import { CasePage } from "../../../features/case/CasePage";
+import { caseDeletes } from "../../../features/case/CaseHistory";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import {
   loggedCaseCard,
   otherCaseCard,
 } from "../../../features/case/orCaseCards";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
+import { NotMineUndo } from "../../../features/log/NotMine";
 import { UnlockCard, useLock } from "../../../features/AppLock";
 import { GLOVE_TAB_BAR_NOTICE, roomWords } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
@@ -240,6 +242,7 @@ export default function OperatingRoom() {
             c={current}
           />
         </FilledButtons.Provider>
+        <NotMineWhileDeleting id={current.id} />
         {/* U4.2 (S-086): the other open cases today and tomorrow, as case cards; each opens on its room stage. Fix pass 4
             (hierarchy): they follow the active case, so its meta line and tools stay under its title. Fix pass 8 (rule 2):
             grouped cards in one surface with hairlines between them, as Plan's lists. */}
@@ -282,6 +285,7 @@ export default function OperatingRoom() {
         <CrisisChip />
       </RoomRow>
       {early ? <Txt muted>{meta}</Txt> : null}
+      {locked ? null : <NotMineUndo pinned />}
       <Button
         subtle
         title="Start a case (plan, checklist, log)"
@@ -331,6 +335,12 @@ export default function OperatingRoom() {
       </Accordion>
     </Screen>
   );
+}
+
+/** S-244: its Undo is in the footer the case's page draws, which is away while that case is being deleted. */
+function NotMineWhileDeleting({ id }: { id: string }) {
+  useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
+  return caseDeletes.isPending(id) ? <NotMineUndo pinned /> : null;
 }
 
 /** U4.2 (S-086): the room control's settings, in the order the open panel lists them. */

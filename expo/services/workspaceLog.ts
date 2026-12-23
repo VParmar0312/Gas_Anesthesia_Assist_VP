@@ -176,6 +176,20 @@ function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => boolean = (
   return { ...lists, pages: logCases(lists.pages, lists.log, unmarked.map((c) => c.id), now).cases };
 }
 
+/**
+ * S-244: marks a case "Not my case", or takes the mark off, and says whether it did. Only a case that is neither logged
+ * nor filed, nor in the log, nor removed from it, is marked. Nothing else on the page changes, so Undo leaves it as it was.
+ */
+export const setNotMine = (cases: Cases, id: string, on: boolean): Promise<boolean> =>
+  cases.change((lists) => {
+    const c = lists.pages.find((x) => x.id === id);
+    if (!c || c.loggedAt || c.filedAt || !!c.notMine === on) return { next: lists, result: false };
+    if (on && (removedFromLog(c) || lists.log.some((x) => isPageOf(x)(c)))) return { next: lists, result: false };
+    const { notMine: _, ...own } = c;
+    const next: GasCase = on ? { ...own, notMine: true } : own;
+    return { next: { ...lists, pages: lists.pages.map((x) => (x === c ? next : x)) }, result: true };
+  });
+
 /** S-252: runs finishLogged once, when the cases have loaded. Returns the unsubscribe. */
 export function finishLoggedOnce(cases: Cases, now: () => Date = () => new Date()): () => void {
   let off = false;

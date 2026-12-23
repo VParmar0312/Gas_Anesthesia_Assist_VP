@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { AsyncButton, Button, Notice, Txt } from "../../components/ui";
 import { logGroups } from "../../content/caseNow";
 import { owed, type GasCase } from "../../content/caseWorkspace";
+import { isNotMine } from "../../content/logFlow";
 import { logView } from "../../content/onboarding";
 import {
   caseRecords,
@@ -16,6 +17,7 @@ import {
 import { feel } from "../../services/haptics";
 import { saveToLog } from "../../services/workspaceLog";
 import { useLocalDay } from "../../services/useServiceDay";
+import { BatchTitles } from "./NotMine";
 import { useCountLine, withCount } from "./useCountLine";
 import { batchCheckHref, batchKeep, batchParts, batchSaid, batchSplit, batchTitle } from "./logBatch";
 
@@ -29,6 +31,7 @@ import { batchCheckHref, batchKeep, batchParts, batchSaid, batchSplit, batchTitl
  * earlier group is the second batch, so both are the outlined (subtle) variant; the title counts only what the tap logs.
  * S-086 (critic, OR at 375 pt): the drawn title is one line (batchParts' head) and "Finish later for n" is a caption
  * under it, hidden from screen readers because the button's spoken name (`label`, the whole title, D-83) already says it.
+ * S-244: the titles the tap logs are above the button, each with "Not my case".
  */
 export function LogTodayButton({ min = 1 }: { min?: number }) {
   const router = useRouter();
@@ -39,7 +42,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
   const [said, setSaid] = useState("");
   const today = useLocalDay();
   const groups = logGroups(cases, today);
-  const batch = (rows: GasCase[], group: "today" | "earlier") => {
+  const logButton = (rows: GasCase[], group: "today" | "earlier") => {
     const split = batchSplit(rows);
     const acgme = logView(prefs.role).acgme;
     const where = (check = split.check) => batchCheckHref(check, cases, today, acgme, String(Date.now()));
@@ -75,7 +78,11 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             maybeSent,
           );
           // A case given a suggestion since this render is left out by `keep`: it is one more to check.
-          const toCheck = rows.filter((c) => !batchKeep(c) || result.left.includes(c.id));
+          // S-244: one marked "Not my case" since then is not.
+          const toCheck = rows.filter(
+            (c) =>
+              (!batchKeep(c) || result.left.includes(c.id)) && !result.cases.some((x) => x.id === c.id && isNotMine(x)),
+          );
           if (result.logged) feel("caseSaved");
           // S-007: the counts this save moved, as on the Quick Log (Gas's own log until ACGME reads them back). Finish
           // later, off a title that leaves cases to check, is said here unless the To finish line below says it.
@@ -101,6 +108,15 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             {parts.detail}
           </Txt>
         </View>
+      </View>
+    );
+  };
+  const batch = (rows: GasCase[], group: "today" | "earlier") => {
+    const { log } = batchSplit(rows);
+    return (
+      <View style={{ gap: 8 }}>
+        {log.length ? <BatchTitles rows={log} cases={cases} today={today} /> : null}
+        {logButton(rows, group)}
       </View>
     );
   };
