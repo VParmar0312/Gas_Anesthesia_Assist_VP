@@ -94,6 +94,22 @@ them (35 becomes 31). Choices: (a) as built, low and never double; (b) open it w
 edited in Gas; an airway, line or monitor word cannot (S-523), so the card says to submit on ACGME's own page. Choices: (a)
 as built until S-523; (b) add "Leave this out on ACGME". Default: (a).
 
+**GAS2-S7-1: a site or attending that only the case page had (S-356, S-539).** Where: a logged case that still owes its site or
+attending. Where its page and its log entry differed, the log entry counts, and the page's word is now named in the case history
+only, so the case still asks. Choices: (a) as built; (b) offer that word as one Suggested tap. Default: (a) until S-539.
+
+**GAS2-S7-2: when intracerebral is behind (S-471, S-542).** Where: Progress, Today, Weekly review. ACGME asks for 20 with a majority
+open. Choices: (a) it is behind as soon as 20 can no longer be enough, that is with 10 or more that were not open; (b) only once 20 is
+reached. Default: (a), being built.
+
+**GAS2-S7-3: the first screen of Progress (S-096).** Where: Log, Progress, on a small iPhone. The minimums met, the three furthest
+behind and the workday line come first, so the first bar is below the screen edge (874 px against 691 before). Choices: (a) as
+built; (b) move "What these counts are, and are not" and "Start from your ACGME totals" below the minimums that are behind. Default: (a).
+
+**GAS2-S7-4: the workday line (K-36a).** Where: Log, Progress, only with a connected calendar: "3 workdays on your calendar without
+a case logged in Gas, last 14 days." ICU, vacation, home call and post-call days are left out. Choices: (a) as built; (b) another
+period; (c) no line. Default: (a).
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

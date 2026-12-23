@@ -490,6 +490,13 @@ is restored or removed, or, for an older build's changes, until Erase.
 | Submitted, filed, changed, held or byWord | Log entry unchanged | Log entry unchanged, so a filed case never turns to changed |
 | Deleted copy and page | Today's rule (`withPageEdits`, `RESTORE_CHANGED`) | The same for older Trash entries |
 
+**As built (S-356, 23 Dec 2026).** `content/oneSet.ts`, called by `change` on both back ends, so no screen can write one side
+only. What a change sets on the page goes on the log entry unless the case was sent; otherwise the log entry counts, also where it
+is empty, because the resident may have taken that value off. The launch step (`joinAll`) changes no log entry, so no count moves
+and nothing taken off comes back. While the filing record cannot be read nothing is joined. A log file and a plans file restored in
+either order meet by the same rule (`meet`); the page's ASA class, age band and year still count when the page was there first
+(S-239, S-456), and the history names the value that lost. The storage shape is unchanged: an older build can read it.
+
 ## 10. Queues and locking
 
 **S-347.** Each view keeps its own queue, taken in today's order: board, pages, log, Trash; filing alone. Below them
