@@ -282,7 +282,11 @@ export function FirstRunSheet() {
                     subtle
                     title="Enter the exact start date"
                     hint="For a residency that did not start on 1 July."
-                    onPress={() => setExact(true)}
+                    onPress={() => {
+                      // It starts empty, with the length chosen above.
+                      dates[1]({ ...NO_DATES, length });
+                      setExact(true);
+                    }}
                   />
                 )}
               </>

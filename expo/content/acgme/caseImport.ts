@@ -309,8 +309,13 @@ function canBe({ draft, asa, attending }: Given, logged: AcgmeCase, pairs: reado
   if (shape(draft) !== shape(logged)) return false;
   if (asa && draft.kind === "procedure" && logged.kind === "procedure" && (draft.asa !== logged.asa || draft.emergency !== logged.emergency))
     return false;
-  // S-360: the logged case can have taken ACGME's spelling since: "Mike Jones" is "Jones, Michael" once they are a pair.
-  return sameStaff(attending, logged.attending) || sameName(pairs, "attending", attending, logged.attending);
+  // S-360: the logged case can have taken ACGME's spelling since, so the row is held against both words of a pair: "Dr. Mike
+  // Jones" is "Jones, Michael" once that and "Mike Jones" are one.
+  const isLogged = (name: string) => sameName([], "attending", name, logged.attending);
+  return (
+    sameStaff(attending, logged.attending) ||
+    pairs.some((p) => p.field === "attending" && ((isLogged(p.acgme) && sameStaff(attending, p.gas)) || (isLogged(p.gas) && sameStaff(attending, p.acgme))))
+  );
 }
 
 /**

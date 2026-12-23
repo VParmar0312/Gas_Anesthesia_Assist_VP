@@ -1,8 +1,9 @@
 /**
  * A screen's own code run without React Native: the kit, the packages and the other features are names, the hooks keep
  * their state in slots, and content, utils, services and our own hooks (use*) are the real ones. `press` calls what the
- * resident taps; `textIn` is what is drawn. It draws no layout, and runs effects (never their clean-up) only when asked;
- * the web audits do that.
+ * resident taps; `textIn` is what is drawn. Each part of the file keeps its own state at its place in the tree, and loses
+ * it when a draw leaves it out, as in React. It draws no layout, and runs effects (never their clean-up) only when asked; the
+ * web audits do that.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -35,11 +36,28 @@ const KIT = {
   useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),
 };
 
+/** For `modules`: another file's own parts, drawn with the screen instead of being names. */
+export const DRAWN = {};
 /** `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. */
 export function screen(file: string, data: Data, modules: Record<string, object> = {}, effects = false) {
-  const slots: any[] = [];
-  const due: (() => unknown)[] = [];
+  /** The state of each part drawn, by its place. */
+  const parts = new Map<string, any[]>();
+  let slots: any[] = [];
   let at = 0;
+  let drawn = new Set<string>();
+  let ids = 0;
+  const due: (() => unknown)[] = [];
+  const drawPart = (part: (props: object) => unknown, props: object, place: string) => {
+    const outer = [slots, at] as const;
+    drawn.add(place);
+    if (!parts.has(place)) parts.set(place, []);
+    [slots, at] = [parts.get(place)!, 0];
+    try {
+      return part(props);
+    } finally {
+      [slots, at] = outer;
+    }
+  };
   const keep = (first: () => unknown) => {
     const i = at++;
     if (!(i in slots)) slots[i] = first();
@@ -50,11 +68,12 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     Children: { toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
     useState: (v: unknown) => {
       const i = keep(() => (typeof v === "function" ? v() : v));
-      return [slots[i], (x: unknown) => void (slots[i] = typeof x === "function" ? x(slots[i]) : x)];
+      const own = slots;
+      return [own[i], (x: unknown) => void (own[i] = typeof x === "function" ? x(own[i]) : x)];
     },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
     useMemo: (f: () => unknown) => f(),
-    useId: () => slots[keep(() => `:r${at}:`)],
+    useId: () => slots[keep(() => `:r${ids++}:`)],
     useCallback: (f: unknown) => f,
     useEffectEvent: (f: unknown) => f,
     useEffect: (f: () => unknown, deps?: unknown[]) => {
@@ -103,10 +122,11 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       const own = /^(\.|@\/)/.test(name);
       const full = own ? (name.startsWith("@/") ? join(ROOT, name.slice(2)) : resolve(dirname(path), name)) : name;
       const id = own ? relative(ROOT, full) : name;
-      if (id in given) return given[id];
-      if (!own || /^(app|components|features)\//.test(id) && !/\/use[A-Z]\w+$/.test(id)) return names(KIT);
+      const isDrawn = given[id] === DRAWN;
+      if (id in given && !isDrawn) return given[id];
+      if (!own || !isDrawn && /^(app|components|features)\//.test(id) && !/\/use[A-Z]\w+$/.test(id)) return names(KIT);
       const at = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map((x) => full + x).find((x) => /\.tsx?$/.test(x) && ts.sys.fileExists(x))!;
-      return /^services\/|\/use[A-Z]\w+$/.test(id) ? load(at) : real(at);
+      return isDrawn || /^services\/|\/use[A-Z]\w+$/.test(id) ? load(at) : real(at);
     };
     new Function("require", "exports", js)(need, exports);
     return exports;
@@ -114,19 +134,27 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   const module = load(join(ROOT, file));
   /** Draws the component anew. */
   const draw = (part = "default", props: object = {}) => {
-    at = 0;
-    const tree = nodes(module[part](props));
+    drawn = new Set();
+    const tree = nodes(drawPart(module[part], props, part), drawPart, part);
+    for (const place of parts.keys()) if (place.startsWith(`${part}/`) && !drawn.has(place)) parts.delete(place);
     for (const f of due.splice(0)) f();
     return tree;
   };
   return { module, draw };
 }
-/** Every element in a tree, in the order it is drawn, those handed over in a prop included; the file's own parts are drawn. */
-export function nodes(x: any): Node[] {
-  if (Array.isArray(x)) return x.flatMap(nodes);
+type DrawPart = (part: (props: object) => unknown, props: object, place: string) => unknown;
+/**
+ * Every element in a tree, in the order it is drawn, those handed over in a prop included; the file's own parts are drawn.
+ * `place`: where in the tree it is, by name and by key or position.
+ */
+export function nodes(x: any, draw: DrawPart = (part, props) => part(props), place = ""): Node[] {
+  if (Array.isArray(x)) return x.flatMap((c, i) => nodes(c, draw, `${place}/${(isNode(c) && c.key) || i}`));
   if (!isNode(x)) return [];
-  if (typeof x.type === "function") return nodes(x.type(x.props));
-  return [x, ...Object.values(x.props).flatMap((v) => (Array.isArray(v) || isNode(v) ? nodes(v) : []))];
+  if (typeof x.type === "function") {
+    const own = `${place}/${x.type.name}${x.key ?? ""}`;
+    return nodes(draw(x.type as (props: object) => unknown, x.props, own), draw, own);
+  }
+  return [x, ...Object.entries(x.props).flatMap(([k, v]) => (Array.isArray(v) || isNode(v) ? nodes(v, draw, `${place}/${String(x.type)}/${k}`) : []))];
 }
 export const textIn = (x: any): string =>
   Array.isArray(x) ? x.map(textIn).join("") : isNode(x) ? textIn(x.props.children) : typeof x === "string" || typeof x === "number" ? String(x) : "";

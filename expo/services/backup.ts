@@ -123,7 +123,8 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
     ),
   );
   await acgmeSpellingStore.load();
-  const spelled = data(acgmeSpellingStore).length > 0;
+  // One that cannot be read shows none, but has some.
+  const spelled = !!acgmeSpellingStore.snapshot().error || data(acgmeSpellingStore).length > 0;
   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
   const others = names.length ? `Gas could not read your ${listOf(names)}, so this backup leaves that out.` : "";
   return {

@@ -36,7 +36,7 @@ const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 
 /** One launch of the app over a disk, with its files, and what the share sheet and the file picker give. */
 async function open(t: TestContext, disk = new Disk()) {
-  const { data } = appStores(t, disk);
+  const { data, raw } = appStores(t, disk);
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   const files: Record<string, string> = {};
   const printed: string[] = [];
@@ -59,7 +59,7 @@ async function open(t: TestContext, disk = new Disk()) {
   const about = screen(ABOUT, data, modules);
   const said = (s = about, type = "Notice") => s.draw().filter((n) => n.type === type).map((n) => textIn(n).replace(/\s+/g, " ").trim());
   return {
-    disk, data, files, printed, sheet, modules, about, said,
+    disk, data, raw, files, printed, sheet, modules, about, said,
     prefs: () => data.preferencesStore.snapshot().data,
     lists: () => JSON.stringify([data.acgmeCaseStore, data.workspaceStore, data.trashStore].map((s) => s.snapshot().data)),
     backUp: async () => {
@@ -716,4 +716,16 @@ test("S-360 (T23): the file has no remembered spellings, and Gas says so when th
   await a.data.acgmeSpellingStore.update(() => [{ field: "attending", gas: "Mike Jones", acgme: "Jones, Michael" }]);
   assert.doesNotMatch(await a.backUp(), /Mike Jones|Jones, Michael/);
   assert.match(a.said().join(" "), /Backup exported\. The ACGME spellings Gas remembers are not in this backup\./);
+});
+
+test("S-533: remembered spellings that cannot be read are named as left out too", async (t) => {
+  const disk = new Disk();
+  const a = await open(t, disk);
+  await a.data.acgmeCaseStore.update(() => [row("G-22222")]);
+  await a.data.acgmeSpellingStore.update(() => [{ field: "attending", gas: "Mike Jones", acgme: "Jones, Michael" }]);
+  await a.raw.setItem(a.data.acgmeSpellingStore.key, "{damaged");
+  const b = await open(t, disk);
+  assert.ok(b.data.acgmeSpellingStore.snapshot().error);
+  await b.backUp();
+  assert.match(b.said().join(" "), /Backup exported\. The ACGME spellings Gas remembers are not in this backup\./);
 });

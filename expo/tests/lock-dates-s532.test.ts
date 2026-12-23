@@ -1,0 +1,91 @@
+// S-532 (B-14b): Gas takes the residency form away while it is locked, on Today's training card and on the first-run
+// sheet. A start and a program length typed there are still there after the unlock. Synthetic data only.
+import { test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import { row } from "./helpers/cases";
+import { Disk } from "./helpers/iosStorage";
+import { appStores, DRAWN, press, screen } from "./helpers/screen";
+
+const START = "Residency start (YYYY-MM-DD)";
+const LENGTH = "Program length";
+async function open(t: TestContext) {
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  const lock = { locked: false };
+  const modules = {
+    "features/AppLock": {
+      useLock: () => lock,
+      Private: ({ children, fallback = { type: "UnlockCard", props: {} } }: any) => (lock.locked ? fallback : children),
+      GuardedModal: "GuardedModal",
+    },
+    "expo-router": { useRouter: () => ({ push: () => {} }) },
+    "services/useServiceDay": { useLocalDay: () => "2026-12-23" },
+  };
+  return { data, lock, modules };
+}
+
+test("S-532: Today's training card keeps the site, start and length typed before the lock, and saves them", async (t) => {
+  const { data, lock, modules } = await open(t);
+  const card = screen("features/TrainingSetup.tsx", data, modules);
+  const draw = () => card.draw("TrainingQuestion");
+  const field = (label: string) => draw().find((n) => n.props.label === label)?.props;
+  field("Main site (optional)")!.onChange("Synthetic Gen");
+  field(START)!.onChange("2025-07-0");
+  field(LENGTH)!.onChange("4 years");
+  lock.locked = true;
+  assert.deepEqual(draw(), []);
+  lock.locked = false;
+  assert.deepEqual(["Main site (optional)", START, LENGTH].map((x) => field(x)!.value), ["Synthetic Gen", "2025-07-0", "4 years"]);
+  field(START)!.onChange("2025-07-01");
+  await press(draw(), "Save");
+  const { residencyStart, residencyYears } = data.preferencesStore.snapshot().data;
+  assert.deepEqual([residencyStart, residencyYears], ["2025-07-01", "4"]);
+});
+
+test("S-532: a form with no owner's state starts from the residency on file and keeps its own", async (t) => {
+  const { data, modules } = await open(t);
+  const form = screen("features/TrainingSetup.tsx", data, modules);
+  const values = (props?: object) => form.draw("ResidencyForm", props).filter((n) => n.props.label).map((n) => n.props.value);
+  assert.deepEqual(values({ saved: { start: "2024-07-01", years: 4 } }), ["2024-07-01", "4 years"]);
+  const empty = screen("features/TrainingSetup.tsx", data, modules);
+  const draw = () => empty.draw("ResidencyForm");
+  assert.deepEqual(draw().filter((n) => n.props.label).map((n) => n.props.value), ["", "3 years"]);
+  draw().find((n) => n.props.label === LENGTH)!.props.onChange("4 years");
+  draw().find((n) => n.props.label === START)!.props.onChange("2025-07-01");
+  assert.deepEqual(draw().filter((n) => n.props.label).map((n) => n.props.value), ["2025-07-01", "4 years"]);
+});
+
+test("S-532: the first-run sheet keeps an exact start and length typed before the lock", async (t) => {
+  const { data, lock, modules } = await open(t);
+  await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true }]);
+  const sheet = screen("features/welcome/FirstRunSheet.tsx", data, { ...modules, "features/TrainingSetup": DRAWN });
+  const draw = () => sheet.draw("FirstRunSheet");
+  // The sheet's own "Program length" stands above the form's.
+  const last = (label: string) => draw().filter((n) => n.props.label === label).at(-1)!.props;
+  press(draw(), "Set up");
+  press(draw(), "Enter the exact start date");
+  last(START).onChange("2025-08-15");
+  last(LENGTH).onChange("4 years");
+  lock.locked = true;
+  assert.deepEqual(draw(), []);
+  lock.locked = false;
+  assert.deepEqual([last(START).value, last(LENGTH).value], ["2025-08-15", "4 years"]);
+});
+
+test("the first-run sheet's exact start date takes the program length chosen above it, and starts empty each time", async (t) => {
+  const { data, modules } = await open(t);
+  await data.acgmeCaseStore.update(() => [{ ...row("G-22222"), sample: true }]);
+  const sheet = screen("features/welcome/FirstRunSheet.tsx", data, { ...modules, "features/TrainingSetup": DRAWN });
+  const draw = () => sheet.draw("FirstRunSheet");
+  const field = (label: string) => draw().filter((n) => n.props.label === label).map((n) => n.props);
+  press(draw(), "Set up");
+  field(LENGTH)[0].onChange("4 years");
+  press(draw(), "Enter the exact start date");
+  assert.deepEqual(field(LENGTH).map((f) => f.value), ["4 years", "4 years"]);
+  field(START)[0].onChange("2025-07-15");
+  await press(draw(), "Save");
+  const { residencyStart, residencyYears } = data.preferencesStore.snapshot().data;
+  assert.deepEqual([residencyStart, residencyYears], ["2025-07-15", "4"]);
+  press(draw(), "Enter the exact start date");
+  assert.equal(field(START)[0].value, "");
+});

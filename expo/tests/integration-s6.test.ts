@@ -39,6 +39,38 @@ for (const [gas, acgme] of [["Mike Jones", "Jones, Michael"], ["Liz Chen", "Chen
     assert.equal(add()!.title, "Add 2", "another attending is still another case");
   });
 
+test("S-531: a list that writes one attending two ways, read again after both took ACGME's word, adds nothing", async (t) => {
+  const data = await open(t);
+  const s = screen("features/CaseImport.tsx", data, { "features/QuickLog": { localDate: () => "2026-12-23" }, "features/log/logListsModel": logListsModel });
+  const read = async (names: string[]) => {
+    const text = ["Date,Age,Procedure,Anesthesia,ASA,Site,Attending", ...names.map((n, i) => `2026-12-0${i + 1},45,Lap chole,General,2,Main OR,"${n}"`)].join("\n");
+    s.draw().find((n) => n.type === "Field")!.props.onChange(text);
+    await press(s.draw(), "Read the list");
+  };
+  const add = () => s.draw().find((n) => n.type === "AsyncButton" && /^Add \d/.test(n.props.title))?.props;
+  const both = ["Mike Jones", "Dr. Mike Jones"];
+  await read(both);
+  s.draw().find((n) => n.type === "OnAcgmeQuestion")!.props.onAnswer("No");
+  await add()!.action();
+  const log = () => data.acgmeCaseStore.snapshot().data;
+  for (const c of log()) await confirmLogged(data.caseRecords, c, { ...c, reconcile: undefined } as AcgmeCase);
+  assert.deepEqual(log().map((c) => c.attending).sort(), [...both].sort());
+  // The second pair takes the place of the first (S-359), so only one of the two words is still remembered.
+  for (const gas of both) {
+    const c = log().find((x) => x.attending === gas)!;
+    await takeSpelling(data.caseRecords, data.acgmeSpellingStore, c, { field: "attending", value: "Jones, Michael", pair: { field: "attending", gas, acgme: "Jones, Michael" } }, data.maybeSent, new Date());
+  }
+  assert.deepEqual(log().map((c) => c.attending), ["Jones, Michael", "Jones, Michael"]);
+  assert.equal(data.acgmeSpellingStore.snapshot().data.length, 1);
+  for (const names of [both, ["Jones, Mike", "M. Jones, MD"]]) {
+    await read(names);
+    assert.equal(add(), undefined, names.join(" and "));
+    await press(s.draw(), "Discard");
+  }
+  await read(["Ann Jones", "Dr. Mike Garcia"]);
+  assert.equal(add()!.title, "Add 2", "another attending is still another case");
+});
+
 test("S-354: the count line is right on a screen opened first from a link", async (t) => {
   const data = await open(t);
   const used: unknown[] = [];
