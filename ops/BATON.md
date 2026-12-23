@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, sessions 6 and 7 run on in one sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit: S-098, on the session branch only. 3,068 of 3,068 tests, e2e 29 of 29. `main` = c6ba0cb7 |
+| Last pushed commit | this commit: S-349, the one-record store is proved; gate 13 of 13; `main` is fast-forwarded to it |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 2,767 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | S-349, the proof, by the lead on the simulators (scratch/ultracode/s6/perf). S-351, S-352, S-357, S-097, S-239 and S-244 are being built in worktrees |
-| Next step | S-349, then the gate, the native check and `main` fast-forwarded. `main` does not move and no build is made until S-349 is done. Then S-351, S-353 to S-356 and the rest of 7a and 7b (specs in scratch/ultracode/s6/units) |
+| Row in hand | S-357 is being applied. S-351, S-352, S-097, S-239 and S-244 are being built in worktrees |
+| Next step | Land those as they pass, then S-353 to S-356, S-241, S-096, S-095, S-358 to S-360 and U7.3 (specs in scratch/ultracode/s6/units) |
 | Uncommitted intentions | Patches in `scratch/ultracode/s6/patch/` as they finish (s6-347 first) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
