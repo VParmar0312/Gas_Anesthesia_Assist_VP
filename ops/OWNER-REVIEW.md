@@ -26,7 +26,7 @@ choices and the default.
 | Rank | Item | What you do | What it holds up |
 |---|---|---|---|
 | 1 | **GAS2-HQ-2: the textbook folder in Drive** | Open the Drive folder's Share settings and make sure General access reads Restricted; then choose what happens to the IDs in this repository | Privacy and copyright; nothing in the build |
-| 2 | **A TestFlight build and the ten-minute look** (item 403, items 404 to 431, and S-444) | First export both backups on the phone you use now (phone pack step 1a). Then build with `ops/guides/TESTFLIGHT-LOOP.md` and note what looks wrong | The move of your cases to the new store is proved on simulators only; S-002, S-004, S-013, S-005, S-089, S-090, S-099, S-444 and B-14b close only on a phone |
+| 2 | **A TestFlight build and the ten-minute look** (item 403, items 404 to 435, and S-444) | First export both backups on the phone you use now (phone pack step 1a). Then build with `ops/guides/TESTFLIGHT-LOOP.md` and note what looks wrong | The move of your cases to the new store is proved on simulators only; S-002, S-004, S-013, S-005, S-089, S-090, S-099, S-444 and B-14b close only on a phone |
 | 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
 | 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
 | 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |

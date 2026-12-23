@@ -6,6 +6,22 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode sessions 6 and 7, and a start on 8, one sitting • 22 to 23 Dec 2026 PST • Claude Opus on the Mac
+- D-122. Branch claude/ultracode-s6, aa3a9f9b to 6bac6ddd, 51 commits.
+- 6a done: S-237, S-238, S-344 to S-349 (one record per case, ADR-007). 6b: S-343, S-240, S-245, S-350, S-460 part 1, S-351,
+  S-470, S-352. 7a: S-243, S-246, S-239, S-097, S-467, S-241, S-242, S-244. 7b: S-357, S-361, S-098, S-358, S-359; S-099 stays
+  open (no real notification seen). Session 8: the stranger review (U8.3) and its fixes S-486 to S-489, S-491 to S-493, S-497,
+  S-498, S-499, S-500, S-513.
+- Not started: S-353 to S-355, S-095, S-096, S-471, S-356, S-360, U7.3, U8.1 proof 2, U8.2.
+- Kill test: 42 kills in the move to the new store and 3 kill points for the new write, 0 cases lost.
+- The lead's own late fixes were read by someone else four times; each read found faults, fixed before `main` moved. The
+  small changes after the last read (0477a3a0, 6bac6ddd) follow its own proposals and were checked with its scripts, not read
+  again. What the reads leave is in S-505 to S-512 and S-514.
+- Incidents: the S-348 builder made a stray commit (3ae90df4) in the main checkout and undid it with `git reset --keep`, never
+  pushed; one reviewer read the ledger and handoff though told not to; one builder overwrote a scratch copy of a finished unit.
+- Tests 2,767 -> 3,245; e2e -> 70. Gates scratch/ultracode/s6/gate/late (b9661beb) and final (6bac6ddd), 13 of 13 each.
+- Owner items GAS2-S6-1 to S6-6; the ranked list is at the top of ops/OWNER-REVIEW.md.
+
 ### The four choices approved after session 5 • 22 Dec 2026 UTC • Claude Opus on the Mac
 - D-121. S-436 (starters ask for ASA class and age), S-446 (three cards, then Show all). `case-build` deployed to gas-dev, 12 to 13.
 - S-460 (names) is planned for session 6b, not built.
