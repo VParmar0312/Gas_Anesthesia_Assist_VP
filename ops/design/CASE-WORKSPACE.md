@@ -45,6 +45,9 @@ Today these pieces exist separately: tonight's board (`PlannedCase`), Paste a pl
 pre-chart, setup checklists (M-07/M-08), My checklists (M-14), the Siri inbox, quick log and drafts (`AcgmeCase`),
 batch filing (D-26). W-02 joins them under one case id; nothing already saved is lost (migration with backup first).
 
+*Stored since S-347 (23 Dec 2026, ADR-007):* each case is one record on the phone with its page, log entry, deleted copy and
+filing receipts. Before that they were four separate lists.
+
 ### Any input starts a case; any later input enriches it
 
 | Input | On the device today (no model) | With Claude (after GAS2-20, E-10) |
