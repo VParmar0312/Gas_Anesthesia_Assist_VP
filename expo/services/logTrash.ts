@@ -1,4 +1,4 @@
-import type { Store } from "./store";
+import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { deriveStatus, pageAsRow, rowAsPage, stillOwing, type GasCase } from "../content/caseWorkspace";
 import {
@@ -13,9 +13,9 @@ import {
   type Trashed,
 } from "../content/acgme/trash";
 
-type Log = Store<AcgmeCase[]>;
-type Trash = Store<Trashed[]>;
-type Workspace = Store<GasCase[]>;
+type Log = StoreView<AcgmeCase[]>;
+type Trash = StoreView<Trashed[]>;
+type Workspace = StoreView<GasCase[]>;
 /** True for a case label whose case was submitted or filed on ACGME: its case page keeps its logged state. */
 type Sent = (caseId: string) => boolean;
 

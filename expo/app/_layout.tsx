@@ -15,14 +15,19 @@ import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
 import { useBounceGuard } from "../features/useBounceGuard";
+import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { SafetyNet } from "../features/SafetyNet";
 import {
   acgmeCaseStore,
+  gasStorage,
   preferencesStore,
   useStoreSelect,
   workspaceStore,
 } from "../services/data";
+import { finishErase } from "../services/account";
+import { keychain } from "../services/supabase";
+import { chunkedStore } from "../services/supabaseCore";
 import { finishLoggedOnce } from "../services/workspaceLog";
 import { holdSplash } from "../services/splash";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
@@ -30,6 +35,17 @@ import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 // U2.5 (S-079): the native splash (dark in dark mode, app.json) stays up until preferences have loaded, so the first
 // frame is drawn in the resident's own appearance; the timer hides it if the read hangs (services/splash.ts).
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// ADR-007 §7.2: before any store gets a text, an erase that was cut short is finished. Started before the first render.
+gasStorage.finishErase = async () => {
+  const links = keychain();
+  const phone = Platform.OS === "ios" || Platform.OS === "android";
+  await finishErase(
+    gasStorage,
+    links && chunkedStore(links),
+    phone ? { cancelAll: Notifications.cancelAllScheduledNotificationsAsync } : null,
+  );
+};
+void gasStorage.ready().catch(() => {});
 const hideSplash = holdSplash(() => SplashScreen.hide());
 /**
  * U2.2 (Y-11b): on iOS with NATIVE_SHEET, Start a case (/capture) is a native form sheet with a grabber, at full height

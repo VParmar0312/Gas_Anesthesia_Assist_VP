@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, sessions 6 and 7 run on in one sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit (ops only) on c6ba0cb7: 2,767 of 2,767 tests, e2e 22 of 22; `main` = c6ba0cb7 after a green gate |
+| Last pushed commit | this commit: S-347, one record per case and the move, on the session branch only. 2,968 of 2,968 tests, e2e 22 of 22. `main` = c6ba0cb7 |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
 | Starting checks | 2,767 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | S-347 (one record per case, last fix pass). Beside it, units that do not touch case storage: S-350, S-243, S-460, S-361, U7.2 (P-09a1, P-09e) |
-| Next step | Apply S-347, time old against new (ADR-007 §12), then S-348 alone, S-349 (proof); then 6b, 7a, 7b as in the program section 7 table. `main` does not move and no build is made between S-347 and the end of S-349 |
+| Row in hand | S-347: in the branch; its second review round is still reading it (findings follow as a fix commit). Next S-348 alone. Beside it, units that do not touch case storage: S-350, S-243, S-460, S-361, U7.2 (P-09a1, P-09e) |
+| Next step | S-348 (brief in ops/adr/ADR-007 §18), S-349 (proof); then 6b, 7a, 7b as in the program section 7 table, then session 8. `main` does not move and no build is made between S-347 and the end of S-349 |
 | Uncommitted intentions | Patches in `scratch/ultracode/s6/patch/` as they finish (s6-347 first) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

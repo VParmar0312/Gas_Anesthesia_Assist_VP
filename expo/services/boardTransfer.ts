@@ -1,4 +1,4 @@
-import type { Store } from "./store";
+import type { Store, StoreView } from "./store";
 import type { PlannedCase } from "../content/acgme/board";
 import { readyToLog } from "../content/acgme/board";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -13,8 +13,8 @@ import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 
 type Board = Store<PlannedCase[]>;
-type Workspace = Store<GasCase[]>;
-type Log = Store<AcgmeCase[]>;
+type Workspace = StoreView<GasCase[]>;
+type Log = StoreView<AcgmeCase[]>;
 
 export function boardGroups(planned: PlannedCase[], today: string) {
   const open = planned.filter((p) => !p.loggedAt);

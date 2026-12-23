@@ -1,4 +1,4 @@
-import type { Store } from "./store";
+import type { StoreView } from "./store";
 import { logCases, type LogResult } from "../content/caseNow";
 import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -21,8 +21,8 @@ const isPageOf = (row: AcgmeCase) => (c: GasCase) => c.draft.caseId === row.case
  * page and the row together, so neither asks again; else, or when the page already says so, `done` replaces the row.
  */
 export async function answerLogged(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   done: AcgmeCase,
   field: LogField,
   value: string,
@@ -40,8 +40,8 @@ export async function answerLogged(
  * back to what they were and those it added go, so page and row still agree.
  */
 async function changeBoth(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   change: (cases: GasCase[], setRows: (to: (rows: AcgmeCase[]) => AcgmeCase[]) => Promise<void>) => Promise<GasCase[]>,
 ) {
   const was = new Map<AcgmeCase, AcgmeCase[]>();
@@ -62,8 +62,8 @@ async function changeBoth(
 
 /** S-456: the confirm sheet's Save. A case that has a page takes the same values there. */
 export async function confirmLogged(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   original: AcgmeCase,
   edited: AcgmeCase,
 ) {
@@ -81,8 +81,8 @@ export async function confirmLogged(
  * restored while the pages cannot be read.
  */
 export async function addRows(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   rows: AcgmeCase[],
   sent: Sent = () => false,
 ) {
@@ -118,13 +118,13 @@ export async function addRows(
 }
 
 /** S-456: a page whose row a backup brought is marked logged now, not at the next launch, so a sent case reads as sent. */
-const markLogged = (workspace: Store<GasCase[]>, log: Store<AcgmeCase[]>) =>
+const markLogged = (workspace: StoreView<GasCase[]>, log: StoreView<AcgmeCase[]>) =>
   finishLogged(workspace, log, new Date()).catch(() => {});
 
 /** S-456: a change to the case pages that also brings the log rows they already have in line, but never one `sent` names. */
 export function editPages(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   change: (cases: GasCase[]) => GasCase[],
   sent: Sent = () => false,
 ) {
@@ -147,10 +147,10 @@ export function editPages(
  * deleted on this phone, after the backup.
  */
 export async function addPages(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   pages: GasCase[],
-  trash?: Store<Trashed[]>,
+  trash?: StoreView<Trashed[]>,
   sent: Sent = () => false,
 ) {
   let result = { added: 0, kept: 0 };
@@ -181,13 +181,13 @@ export async function addPages(
  * logged here (logCases), so no filing record is touched. S-456: a row `sent` names stays as it is (D-13).
  */
 export async function saveToLog(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   ids: string[],
   now: Date,
   intent: "ready" | "finish-later",
   keep?: (c: GasCase) => boolean,
-  trash?: Store<Trashed[]>,
+  trash?: StoreView<Trashed[]>,
   sent: Sent = () => false,
 ) {
   let result: LogResult | undefined;
@@ -232,8 +232,8 @@ export async function saveToLog(
  * one given a new label no longer matches its old row. Filing receipts are kept by label and never touched.
  */
 export async function finishLogged(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   now: Date,
 ) {
   const unmarked = (cases: GasCase[]) => {
@@ -251,11 +251,11 @@ export async function finishLogged(
 
 /** S-252: runs finishLogged once, when both stores have loaded. Returns the unsubscribe. */
 export function finishLoggedOnce(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   now: () => Date = () => new Date(),
 ): () => void {
-  const ready = (s: Store<GasCase[]> | Store<AcgmeCase[]>) => s.snapshot().loaded && !s.snapshot().error;
+  const ready = (s: StoreView<GasCase[]> | StoreView<AcgmeCase[]>) => s.snapshot().loaded && !s.snapshot().error;
   const run = () => {
     if (!ready(workspace) || !ready(log)) return;
     stop();
@@ -275,8 +275,8 @@ export function finishLoggedOnce(
  * The settled row of a logged page takes the edited fields only; so does the row of a logged case `sent` names (D-13).
  */
 export function editCaseFields(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   id: string,
   change: (c: GasCase) => GasCase,
   /** The fields to copy, or how to name them from the stored case before and after the change. */
@@ -320,8 +320,8 @@ export function editCaseFields(
  * again keeps the corrected year. A case not in the log is not touched.
  */
 export function fixLoggedYears(
-  workspace: Store<GasCase[]>,
-  log: Store<AcgmeCase[]>,
+  workspace: StoreView<GasCase[]>,
+  log: StoreView<AcgmeCase[]>,
   residency: Residency,
   now: Date,
 ) {

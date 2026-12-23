@@ -6,13 +6,13 @@
  * One entry per case it adds to ("" for a new case). It goes when the case is started, on Cancel or Discard, on Erase
  * and once the local day changes. Not a Store: that class copies the old value to ":previous" on every write.
  */
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { listsCases } from "../content/acgme/caseList";
 import { maskDates, maskUnknownWords } from "../content/acgme/maskNames";
 import { type OpenCapture, releaseAllCaptures } from "../content/captureHold";
 import { localDate } from "../content/serviceDay";
 import { isSampleBuild } from "../content/welcomeDemo";
 import { readCapture } from "../features/capture/readCapture";
+import { gasStorage } from "./data";
 
 export const CAPTURE_NOTE_KEY = "gas:capture-note:v1";
 /** Reading time grows faster than the text; a longer note is not kept (0.13 s for 4,000 characters on a Mac). */
@@ -163,23 +163,32 @@ export class CaptureNotes {
       return changed;
     });
   };
-  forget = (into: string): Promise<void> => this.change(() => this.notes.delete(into));
+  /** One page's note; with no page, Erase: everything in memory goes and nothing is written (ADR-007 §7.1). */
+  forget = async (into?: string): Promise<void> => {
+    if (into !== undefined) return this.change(() => this.notes.delete(into));
+    await this.empty();
+    await this.queue;
+    this.stored = false;
+  };
   dropOldDays = (today: string): Promise<void> =>
     this.change(() => {
       const old = [...this.notes].filter(([, n]) => n.day !== today);
       old.forEach(([into]) => this.notes.delete(into));
       return old.length > 0;
     });
-  /** Erase (services/account.ts): the drafts in memory go too, so nothing writes the note again. */
-  startFresh = async (): Promise<void> => {
+  /** The drafts in memory go too, so nothing writes the note again. */
+  private async empty() {
     releaseAllCaptures();
     this.cleaned = { from: "", text: "" };
     await this.load();
     this.notes.clear();
-    this.stored = true;
     this.listeners.forEach((f) => f());
+  }
+  startFresh = async (): Promise<void> => {
+    await this.empty();
+    this.stored = true;
     await this.write();
   };
 }
 
-export const captureNote = new CaptureNotes(AsyncStorage);
+export const captureNote = new CaptureNotes(gasStorage);

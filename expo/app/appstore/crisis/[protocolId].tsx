@@ -14,7 +14,7 @@ import { gridStacked } from '@/components/ui/clinical';
 import { openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { EarlierEvent } from '@/features/EarlierEvent';
-import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent } from '@/features/V1CrisisEvent';
+import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent, V1StepsNotSaved } from '@/features/V1CrisisEvent';
 import { startedTitle } from '@/utils/crisisSteps';
 import { textRoles } from '@/constants/theme';
 
@@ -194,6 +194,7 @@ export default function ProtocolDetailScreen() {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+      <V1StepsNotSaved startedAt={startedAt} />
     </>
   );
 }

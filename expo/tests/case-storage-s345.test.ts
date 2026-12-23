@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
 import { SCENE_KEYS } from "../content/devScenes";
+import * as made from "./helpers/cases";
+import { Disk, IosStorage } from "./helpers/iosStorage";
 import { acgmeCaseStore, filingStore, trashStore, workspaceStore } from "../services/data";
 
 type Part = "pages" | "log" | "trash" | "filing";
@@ -199,6 +201,65 @@ test("a record that cannot be read is an error by number, never an empty list or
   assert.equal(seed(named).read("log").length, 2, "named in the marker and readable again");
   delete named[key(2)];
   assert.throws(() => seed(named).read("log"), /cannot be read: 2$/, "named in the marker, its key gone");
+});
+
+test("S-347: the same damaged records: the script names exactly the cases the app names, and reads the same lists from the others", async () => {
+  const moved = await made.oldPhone({
+    pages: [made.page("a", "G-AAAA2"), made.page("b", "G-BBBB2", false)],
+    log: [made.row("G-AAAA2"), made.row("G-CCCC2")],
+    trash: [made.bin("G-DDDD2")],
+    filing: { "G-AAAA2": made.filed(), "G-CCCC2": made.submitted },
+  });
+  await made.launch(moved);
+  const n = (part: string, label: string) =>
+    [1, 2, 3, 4].find((i) => JSON.stringify(JSON.parse(moved.text(key(i))!)[part] ?? "").includes(label))!;
+  const [log, page_, bin_] = [n("log", "G-AAAA2"), n("page", "G-BBBB2"), n("deleted", "G-DDDD2")];
+  const set = (i: number, path: string, value: unknown) => (d: Disk) => {
+    const r = JSON.parse(d.text(key(i))!);
+    const steps = path.split(".");
+    const last = steps.pop()!;
+    steps.reduce((o, k) => o[k], r)[last] = value;
+    d.files.set(key(i), pack(r));
+  };
+  const twice = (d: Disk) => new IosStorage(d).setItem(key(9), pack({ version: 1, log: { at: 9, value: made.row("G-AAAA2") } }));
+  const harms: [string, (d: Disk) => unknown][] = [
+    ["none", () => {}],
+    ["cut short", (d) => d.files.set(key(log), "{cut".padEnd(1300))],
+    ["file gone", (d) => d.files.delete(key(log))],
+    ["key gone, previous listed", (d) => { d.manifest[`${key(2)}:previous`] = null; d.files.set(`${key(2)}:previous`, d.text(key(2))!); delete d.manifest[key(2)]; }],
+    ["version", set(log, "version", 2)],
+    ["no place", set(log, "log.at", null)],
+    ["label", set(log, "log.value.caseId", 5)],
+    ["date", set(log, "log.value.date", 20261201)],
+    ["year", set(log, "log.value.yearInProgram", "2")],
+    ["site", set(log, "log.value.site", null)],
+    ["anesthesia", set(log, "log.value.anesthesia", "General")],
+    ["note", set(log, "log.value.note", {})],
+    ["page id", set(page_, "page.value.id", 1)],
+    ["page draft", set(page_, "page.value.draft.attending", 1)],
+    ["page checklist", set(page_, "page.value.checklist", {})],
+    ["page dates", set(page_, "page.value.updatedAt", 1)],
+    ["Trash date", set(bin_, "deleted.0.value.deletedAt", 1)],
+    ["Trash case", set(bin_, "deleted.0.value.case.site", 1)],
+    ["Trash place", set(bin_, "deleted.0.value.place", "1")],
+    ["receipt status", set(log, "filing", { "G-AAAA2": { status: "sent" } })],
+    ["receipt number", set(log, "filing", { "G-AAAA2": { ...made.filed(), acgmeCaseNumber: 5 } })],
+    ["receipts not a map", set(log, "filing", [])],
+    ["one label twice", twice],
+    ["an empty record", (d) => d.files.set(key(bin_), pack({ version: 1 }))],
+  ];
+  for (const [what, harm] of harms) {
+    const d = moved.clone();
+    await harm(d);
+    const map = Object.fromEntries(d.keys().map((k) => [k, d.text(k) ?? null]));
+    const script = seed(map).summary();
+    const app = await made.launch(d);
+    assert.deepEqual(script.unread, app.named(), what);
+    assert.equal(script.unread.length > 0, !["none", "an empty record"].includes(what), what);
+    if (what === "one label twice") continue; // the script refuses to read lists from such a phone
+    assert.deepEqual([script.log, script.trash, script.pages.map((p: Data) => p.id), Object.keys(script.filing).sort()],
+      [labels(app.lists().log), labels(app.lists().trash.map((x) => x.case)), app.lists().pages.map((p) => p.id), Object.keys(app.lists().filing).sort()], what);
+  }
 });
 
 test("a removal cut short, and a new record of which nothing is left, are no cases", () => {

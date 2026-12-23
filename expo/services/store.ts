@@ -1,3 +1,5 @@
+import { RecoveryCopies, readsAs } from "./recoveryCopies";
+export { RECOVERY_COPIES } from "./recoveryCopies";
 export interface KeyValue {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
@@ -5,8 +7,6 @@ export interface KeyValue {
   getAllKeys?(): Promise<readonly string[]>;
   multiRemove?(keys: string[]): Promise<void>;
 }
-/** S-256: how many recovery copies each store keeps (which ones: removeOldCopies). */
-export const RECOVERY_COPIES = 3;
 /**
  * `error`: the saved data could not be read or recovered (the store blocks writes until recovery). `writeError`
  * (Y-07b): the last change was not saved; the data shown is what was saved before, and the next change is tried
@@ -21,13 +21,34 @@ export type Snapshot<T> = {
 /** Y-07b: what a resident reads when the phone refused a write (full disk, storage unavailable). */
 export const NOT_SAVED =
   "This phone did not save the change. What was saved before is kept; try again, and if it keeps failing, free some storage on the phone.";
+/** ADR-007 §2.1: what screens and helpers use; a Store, or one list of the case records (services/caseRecords.ts). */
+export interface StoreView<T> {
+  readonly key: string;
+  recoveries: number;
+  snapshot(): Snapshot<T>;
+  subscribe(listener: () => void): () => void;
+  load(): Promise<void>;
+  update(change: (current: T) => T): Promise<void>;
+  updateAfter(change: (current: T) => T | Promise<T>): Promise<void>;
+  raw(): Promise<string | null>;
+  previousRaw(): Promise<string | null>;
+  reads(text: string): boolean;
+  recoverWith(next: T): Promise<void>;
+  startFresh(): Promise<void>;
+  recoverPrevious(): Promise<void>;
+  /** Erase only: once a write or a load under way has ended, empties the list in memory and writes nothing. */
+  forget(): Promise<void>;
+}
+/** What a read gave: a text, nothing, or an error. */
+export type Read = { text: string | null } | { error: string };
 /** One serialized writer per key. Never replaces invalid raw data automatically. */
-export class Store<T> {
+export class Store<T> implements StoreView<T> {
   private current: Snapshot<T>;
   private listeners = new Set<() => void>();
   private queue: Promise<unknown> = Promise.resolve();
   private loading?: Promise<void>;
   private valid = false;
+  private copies: RecoveryCopies<T>;
   /**
    * S-181 (review fix): how many times the data was replaced by a recovery (startFresh, a reset, the C-08 erase, or
    * recoverPrevious), so a draft typed before one is never saved over it (content/onboarding.ts homeDraftsToSave).
@@ -43,6 +64,7 @@ export class Store<T> {
     private launchFields: readonly (keyof T & string)[] = [],
   ) {
     this.current = { data: initial, loaded: false, error: null };
+    this.copies = new RecoveryCopies(kv, key, initial, validate, launchFields);
   }
   snapshot = () => this.current;
   subscribe = (listener: () => void) => {
@@ -68,10 +90,17 @@ export class Store<T> {
       throw new Error(NOT_SAVED);
     }
   }
-  load = () =>
+  load = () => this.loadWith(() => this.kv.getItem(this.key));
+  /** ADR-007 §6.1: the move has read this key already, and a second read could show a lost file as an empty store. */
+  loadFrom = (read: Read) =>
+    this.loadWith(async () => {
+      if ("error" in read) throw new Error(read.error);
+      return read.text;
+    });
+  private loadWith = (read: () => Promise<string | null>) =>
     (this.loading ??= (async () => {
       try {
-        const raw = await this.kv.getItem(this.key);
+        const raw = await read();
         if (raw === null) {
           const data = this.migrate ? await this.migrate() : this.initial;
           if (!this.validate(data))
@@ -124,102 +153,20 @@ export class Store<T> {
     );
     return run;
   };
-  private copyKey = (at: number) => `${this.key}:recovery:${at}`;
-  /** S-256: the times of this store's recovery copies, newest first. A key with any other ending is not a copy. */
-  private async copyTimes(): Promise<number[]> {
-    const start = this.copyKey(0).slice(0, -1);
-    return ((await this.kv.getAllKeys?.()) ?? [])
-      .filter((k) => k.startsWith(start))
-      .map((k) => k.slice(start.length))
-      .filter((at) => /^[1-9]\d{0,14}$/.test(at))
-      .map(Number)
-      .sort((a, b) => b - a);
-  }
-  /**
-   * Copies the raw value a recovery is about to replace. Returns the times of all copies, newest first; only the new
-   * one when the keys cannot be listed, so nothing older is removed.
-   */
-  private async keepCopy(old: string): Promise<number[]> {
-    const copies = await this.copyTimes().catch(() => []);
-    // Later than every copy, also after the phone's clock moved back, and never a key already used.
-    let at = Math.max(Date.now(), (copies[0] ?? 0) + 1);
-    while ((await this.kv.getItem(this.copyKey(at))) !== null) at++;
-    await this.kv.setItem(this.copyKey(at), old);
-    return [at, ...copies];
-  }
-  /**
-   * S-256: keep the newest three different copies that hold more than the store's starting value, damaged or not.
-   * Repeats of a newer copy and starting values go first (both compared without launchFields); they stay only while
-   * there are fewer than three others.
-   * When none of the three reads as this store's data, the newest older copy that does is kept as well. Called last,
-   * once the recovery's writes are done; it removes nothing unless both read back as written, and it never fails the
-   * recovery (copies it could not remove stay until the next one).
-   */
-  private async removeOldCopies(copies: number[], old: string | null, now: string) {
-    if (copies.length <= RECOVERY_COPIES) return;
-    try {
-      if (
-        (await this.kv.getItem(this.copyKey(copies[0]))) !== old ||
-        (await this.kv.getItem(this.key)) !== now
-      )
-        return;
-      const seen = new Set([
-        this.content(JSON.stringify({ version: 1, data: this.initial })),
-      ]);
-      const different: number[] = [];
-      const rest: number[] = [];
-      let readable = false;
-      let spare: number | undefined;
-      for (const at of copies) {
-        const raw = await this.kv.getItem(this.copyKey(at));
-        if (raw === null) continue; // Not known what it holds: neither counted nor removed.
-        const content = this.content(raw);
-        if (seen.has(content)) {
-          rest.push(at);
-          continue;
-        }
-        seen.add(content);
-        different.push(at);
-        if (readable || !this.reads(raw)) continue;
-        readable = true;
-        if (different.length > RECOVERY_COPIES) spare = at;
-      }
-      const remove = [...different, ...rest]
-        .slice(RECOVERY_COPIES)
-        .filter((at) => at !== spare);
-      if (remove.length) await this.kv.multiRemove?.(remove.map(this.copyKey));
-    } catch {
-      // The recovery itself is saved.
-    }
-  }
-  /** A copy without its launchFields. One that does not read is compared as it is. */
-  private content(raw: string): string {
-    if (!this.launchFields.length || !this.reads(raw)) return raw;
-    const parsed = JSON.parse(raw);
-    for (const field of this.launchFields) delete parsed.data[field];
-    return JSON.stringify(parsed);
-  }
-  reads(raw: string): boolean {
-    try {
-      const parsed = JSON.parse(raw);
-      return parsed.version === 1 && this.validate(parsed.data);
-    } catch {
-      return false;
-    }
-  }
+  reads = (raw: string): boolean => readsAs(raw, this.validate);
   /** Explicit recovery only: preserve the current raw payload even when it is invalid. */
   recoverWith = (next: T): Promise<void> => {
     const run = this.queue.then(async () => {
       await this.load();
       if (!this.validate(next)) throw new Error("Replacement data is invalid.");
       const raw = await this.kv.getItem(this.key);
-      const copies = raw !== null ? await this.keepCopy(raw) : [];
+      const copies = raw !== null ? await this.copies.keep(raw) : [];
       const written = JSON.stringify({ version: 1, data: next });
       await this.kv.setItem(this.key, written);
       this.valid = true;
       this.recoveries++;
       this.publish(next);
-      await this.removeOldCopies(copies, raw, written);
+      await this.copies.removeOld(copies, raw, () => this.holds(written));
     });
     this.queue = run.catch((error) =>
       this.publish(
@@ -229,6 +176,8 @@ export class Store<T> {
     );
     return run;
   };
+  private holds = async (written: string) =>
+    (await this.kv.getItem(this.key)) === written;
   startFresh = () => this.recoverWith(this.initial);
   raw = () => this.kv.getItem(this.key);
   previousRaw = () => this.kv.getItem(`${this.key}:previous`);
@@ -241,12 +190,12 @@ export class Store<T> {
       if (parsed.version !== 1 || !this.validate(parsed.data))
         throw new Error("Backup is invalid.");
       const damaged = await this.kv.getItem(this.key);
-      const copies = damaged ? await this.keepCopy(damaged) : [];
+      const copies = damaged ? await this.copies.keep(damaged) : [];
       await this.kv.setItem(this.key, raw);
       this.valid = true;
       this.recoveries++;
       this.publish(parsed.data);
-      await this.removeOldCopies(copies, damaged, raw);
+      await this.copies.removeOld(copies, damaged, () => this.holds(raw));
     });
     this.queue = run.catch((error) =>
       this.publish(
@@ -254,6 +203,17 @@ export class Store<T> {
         error instanceof Error ? error.message : "Recovery failed",
       ),
     );
+    return run;
+  };
+  forget = (): Promise<void> => {
+    const run = this.queue.then(async () => {
+      await this.loading;
+      this.loading = Promise.resolve();
+      this.valid = true;
+      this.recoveries++;
+      this.publish(this.initial);
+    });
+    this.queue = run;
     return run;
   };
 }

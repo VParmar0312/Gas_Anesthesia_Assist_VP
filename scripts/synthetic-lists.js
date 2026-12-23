@@ -37,6 +37,21 @@ function myLists() {
 /** localStorage keys and values to set before the app starts. */
 const myListSeed = () => ({ [KEY]: JSON.stringify({ version: 1, data: myLists() }) });
 
+/** S-347: the same for two case records (ADR-007), of which the first cannot be read. */
+function unreadCaseSeed() {
+  const { KEYS } = require("./case-storage");
+  const row = {
+    kind: "procedure", caseId: "G-AUDT2", date: "2026-12-01", yearInProgram: 2, ageBand: "12 to <65 years", site: "Main OR",
+    attending: "Attending A", asa: 2, emergency: false, anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None",
+    airwayTechniques: [], vascularAccess: [], monitoring: [], procedure: "Synthetic hernia repair",
+  };
+  return {
+    [KEYS.marker]: JSON.stringify({ version: 1, state: "done" }),
+    [`${KEYS.record}000001`]: "{not json",
+    [`${KEYS.record}000002`]: JSON.stringify({ version: 1, log: { at: 1, value: row } }).padEnd(1200, " "),
+  };
+}
+
 /** localStorage keys and values for a synthetic scene (today's local date unless `today` is given as YYYY-MM-DD). */
 function sceneSeed(name, today) {
   const { execFileSync } = require("child_process");
@@ -50,4 +65,4 @@ function sceneSeed(name, today) {
   return JSON.parse(out);
 }
 
-module.exports = { MY_LIST_ID, KEY, myLists, myListSeed, sceneSeed };
+module.exports = { MY_LIST_ID, KEY, myLists, myListSeed, unreadCaseSeed, sceneSeed };

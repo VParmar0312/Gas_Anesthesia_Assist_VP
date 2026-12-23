@@ -308,7 +308,7 @@ test("S-256: Erase removes every copy, and the raw export holds the kept ones", 
   // The raw export takes every key that starts with "gas:" (Settings), so each kept copy is in it.
   assert.match(
     fileText("app/(tabs)/today/about.tsx"),
-    /title="Export raw recovery data"\s+action=\{async \(\) => \{\s+const keys = \(await AsyncStorage\.getAllKeys\(\)\)\.filter\(\s+\(k\) =>\s+k\.startsWith\("gas:"\) \|\|/,
+    /title="Export raw recovery data"\s+action=\{async \(\) => \{\s+const keys = \(await gasStorage\.getAllKeys\(\)\)\.filter\(\s+\(k\) =>\s+k\.startsWith\("gas:"\) \|\|/,
   );
   assert.ok(kept.every((k) => k.startsWith("gas:") && isGasKey(k)));
   await erasePhoneData({ stores: [s], keys: kv, links: null, notifications: null });

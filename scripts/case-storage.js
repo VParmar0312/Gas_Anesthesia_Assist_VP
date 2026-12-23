@@ -4,7 +4,9 @@
  *
  * The marker alone decides where the cases are: state "done" means one record per case; state "old", or no marker, means
  * the four old stores. Any other marker throws, and so does a record or an old store that cannot be read. Nothing falls
- * back. Of a part's value only the label or the receipt's status is checked, not every field as the app's validators do.
+ * back. Of a part's value the label or the receipt's status is checked, and the type of each field in TYPES that is
+ * there; a field that is missing, or a wrong word in it, is not noticed, as the app's validators would
+ * (expo/tests/case-storage-s345.test.ts compares the two).
  *
  * Parts: "pages" (preparations), "log", "trash", "filing".
  *
@@ -63,12 +65,19 @@ function caseStore(kv, KEYS) {
   const labelOf = { pages: (v) => v.draft.caseId, log: (v) => v.caseId, trash: (v) => v.case.caseId };
   const RANK = { draft: 0, ready: 0, held: 1, byWord: 2, submitted: 3, filed: 4, changed: 5 };
   const isText = (v) => typeof v === "string";
+  const TYPES = {
+    pages: { id: "string", createdAt: "string", updatedAt: "string", setupIds: "array", checklist: "array", history: "array", status: "string", loggedAt: "string", filedAt: "string", planText: "string", notes: "string", asks: "array", builds: "array" },
+    log: { caseId: "string", date: "string", yearInProgram: "number", ageBand: "string", site: "string", attending: "string", procedure: "string", note: "string", legacyId: "string", asa: "number", emergency: "boolean", anesthesia: "array", airwayTechniques: "array", vascularAccess: "array", monitoring: "array", tags: "array", complications: "array", reconcile: "array" },
+    trash: { deletedAt: "string", loggedAt: "string", pageMark: "string", pageId: "string", place: "number" },
+    filing: { status: "string", heldAt: "string", from: "string", saidAt: "string", submittedAt: "string", caseDate: "string", acgmeCaseNumber: "string", filedAt: "string", mapVersion: "number", fingerprint: "string" },
+  };
+  const typed = (part, v) => Object.entries(TYPES[part]).every(([k, type]) => v[k] === undefined || (Array.isArray(v[k]) ? "array" : typeof v[k]) === type);
   /** Whether one value of a part can be used: a page, log or Trash entry has its label, a receipt a known status. */
   const usable = {
-    pages: (v) => isText(v?.id) && isText(v.draft?.caseId),
-    log: (v) => isText(v?.caseId),
-    trash: (v) => isText(v?.case?.caseId),
-    filing: (v) => isText(v?.status) && Object.hasOwn(RANK, v.status),
+    pages: (v) => isText(v?.id) && typed("pages", v) && usable.log(v.draft),
+    log: (v) => isText(v?.caseId) && typed("log", v),
+    trash: (v) => typed("trash", v ?? {}) && usable.log(v?.case),
+    filing: (v) => isText(v?.status) && Object.hasOwn(RANK, v.status) && typed("filing", v),
   };
   const usableReceipts = (f) => !!f && typeof f === "object" && !Array.isArray(f) && Object.values(f).every(usable.filing);
 
@@ -84,7 +93,7 @@ function caseStore(kv, KEYS) {
   const placed = (part) => (e) => Number.isFinite(e?.at) && usable[part](e.value);
   /** A record passes or fails whole (section 3). */
   const sound = (r) => r?.version === 1 && ["pages", "log"].every((p) => r[KEYS.fields[p]] === undefined || placed(p)(r[KEYS.fields[p]])) &&
-    (r.deleted === undefined || (Array.isArray(r.deleted) && r.deleted.every(placed("trash")))) &&
+    (r.deleted === undefined || (Array.isArray(r.deleted) && r.deleted.every(placed("trash")) && new Set(r.deleted.map((e) => labelOf.trash(e.value))).size === r.deleted.length)) &&
     (r.filing === undefined || usableReceipts(r.filing));
   const placesOf = (r, part) => (part === "trash" ? r.deleted ?? [] : [r[KEYS.fields[part]]].filter(Boolean));
   const holds = (r, part, label) => (part === "filing" ? !!r.filing && label in r.filing : placesOf(r, part).some((e) => labelOf[part](e.value) === label));

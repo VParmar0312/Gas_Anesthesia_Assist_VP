@@ -14,6 +14,9 @@ import {
   normalizeEmail,
 } from "../content/account";
 import { clearShared } from "../content/sharedValues";
+import { MARKER, parseText, type Marker } from "../content/storedCase";
+import type { GasStorage } from "./gasStorage";
+import { linkKey } from "./scheduleFeedCore";
 
 export type Result = { ok: true } | { ok: false; text: string };
 
@@ -173,4 +176,61 @@ export async function erasePhoneData(d: {
   if (gone.length) await d.keys.multiRemove(gone);
   if (d.notifications) await d.notifications.cancelAll();
   return gone.length;
+}
+
+type Links = { removeItem(key: string): Promise<void> } | null;
+type Notifications = { cancelAll(): Promise<void> } | null;
+const ERASING = JSON.stringify({ version: 1, state: "erasing" } satisfies Marker);
+/** Every key but the marker, which goes last (ADR-007 §7.1). */
+const erasable = (storage: GasStorage) => ({
+  getAllKeys: async () => (await storage.inner.getAllKeys()).filter((k) => k !== MARKER),
+  multiRemove: (keys: string[]) => storage.inner.multiRemove(keys),
+});
+async function eraseMarker(storage: GasStorage) {
+  await storage.inner.multiRemove([MARKER]);
+  // Files that no key lists, as an unfinished move can leave.
+  if (!(await storage.inner.getAllKeys()).length) await storage.inner.clear();
+  storage.lock = "open";
+}
+
+/**
+ * ADR-007 §7.1 (S-347): the erase as the app runs it. No store writes while it runs, and each is emptied in memory only,
+ * once its last write has ended. Cut short or refused, the lock stays `erasing`: the next write, or the next launch,
+ * finishes it.
+ */
+export async function eraseGas(
+  storage: GasStorage,
+  d: { stores: { forget(): Promise<void> }[]; links: Links; linkKeys: string[]; notifications: Notifications },
+): Promise<number> {
+  storage.lock = "running";
+  try {
+    // Refused: it stays in the phone's memory, and the removal's own write carries it.
+    await storage.inner.setItem(MARKER, ERASING).catch(() => {});
+    const gone = await erasePhoneData({
+      ...d,
+      stores: d.stores.map((s) => ({ startFresh: () => s.forget() })),
+      keys: erasable(storage),
+    });
+    storage.dropHeld();
+    await eraseMarker(storage);
+    return gone;
+  } catch (e) {
+    storage.lock = "erasing";
+    throw e;
+  }
+}
+
+/** The rest of an erase that was cut short. A link or a reminder that cannot be removed does not hold it up. */
+export async function finishErase(storage: GasStorage, links: Links, notifications: Notifications): Promise<void> {
+  // Saved again first: iOS reports success for a repeated removal without writing anything.
+  await storage.inner.setItem(MARKER, ERASING);
+  const schedule = parseText(await storage.inner.getItem("gas:schedule:v1").catch(() => null));
+  const feeds: { id: string }[] = Array.isArray(schedule?.data?.feeds) ? schedule.data.feeds : [];
+  if (links) for (const f of feeds) await links.removeItem(linkKey(f.id)).catch(() => {});
+  const keys = erasable(storage);
+  const gone = (await keys.getAllKeys()).filter(isGasKey);
+  if (gone.length) await keys.multiRemove(gone);
+  await notifications?.cancelAll().catch(() => {});
+  storage.dropHeld();
+  await eraseMarker(storage);
 }

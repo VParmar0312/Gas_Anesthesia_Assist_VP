@@ -5,6 +5,12 @@
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/perf-check.js expo/dist [--cases 0,300,1000,3000] [--throttle 4] [--json out.json]
  *
+ *   node scripts/perf-check.js expo/dist --store records        S-347, ADR-007 section 12: the Log with 1,000 log entries
+ * and receipts, and with 200 cases that have a page, an entry and a receipt; 7 openings each, the median and the spread.
+ * `--store old` measures a build from before the move the same way. The first opening, which moves the cases, is timed
+ * apart; the first content is "Logged (n)". It fails when the cases are not where the option says (the marker), so an old
+ * number is never called new.
+ *
  * For each screen: time from navigation to the first content, DOM nodes, JS heap, and (Log) the time for one filter
  * change to render. Since U3.5 the Log runs with cases open the "Older log (n)" fold with one tap before the first row
  * and the filter, so their first-content time includes that tap. Chromium at 393x852, CPU throttled through CDP. Uses the Playwright the cloud image provides.
@@ -13,6 +19,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const storage = require("./case-storage");
 
 const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
 const args = process.argv.slice(2);
@@ -24,6 +31,8 @@ const opt = (name, dflt) => {
 const caseCounts = opt("cases", "0,300,1000,3000").split(",").map(Number);
 const throttle = Number(opt("throttle", "4"));
 const jsonOut = opt("json", null);
+const store = opt("store", null); // where the Gas 2.0 cases are: "old" or "records"
+if (store && !["old", "records"].includes(store)) throw Error(`--store is old or records, not ${store}`);
 if (!dist || !fs.existsSync(path.join(dist, "index.html"))) {
   console.error("usage: node scripts/perf-check.js expo/dist [--cases 0,300,1000] [--throttle 4] [--json out.json]");
   process.exit(2);
@@ -49,6 +58,30 @@ function syntheticCases(n) {
     });
   }
   return { version: 1, data: out };
+}
+
+/** N logged Gas 2.0 cases in the four old stores, as {key: text}; the first `pages` of them have a page of 24 items. */
+function syntheticPhone(n, pages) {
+  const at = "2026-12-01T12:00:00.000Z";
+  const label = (i) => `G-${String(i).padStart(5, "0")}`;
+  const row = (i) => ({
+    kind: "procedure", caseId: label(i), date: `202${4 + (i % 3)}-${String((i % 11) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`,
+    yearInProgram: 1 + (i % 3), ageBand: "12 to <65 years", site: "Main OR", attending: "Attending A", asa: 2, emergency: false,
+    anesthesia: ["General"], lifeThreatening: "None", difficultAirway: "None", airwayTechniques: [], vascularAccess: [], monitoring: [],
+    procedure: `${PROCEDURES[i % PROCEDURES.length]} synthetic ${i}`,
+  });
+  const page = (i) => ({
+    id: `perf-${i}`, createdAt: at, updatedAt: at, setupIds: [], draft: row(i), status: "ready", loggedAt: at, history: [],
+    checklist: Array.from({ length: 24 }, (_, k) => ({ text: `Synthetic checklist item ${k} of case ${i}`, done: k % 2 === 0, from: "setup", phase: "Before induction" })),
+  });
+  const all = Array.from({ length: n }, (_, i) => i);
+  const map = {};
+  const phone = storage.seed(map);
+  phone.write("log", all.map(row));
+  phone.write("pages", all.slice(0, pages).map(page));
+  phone.write("filing", Object.fromEntries(all.map((i) => [label(i),
+    { status: "filed", acgmeCaseNumber: `P-${i}`, filedAt: at, mapVersion: 1, fingerprint: "00000000" }])));
+  return map;
 }
 
 const types = {
@@ -113,8 +146,55 @@ async function measure(browser, { name, route, cases, ready, filter }) {
   return { name, route, cases: cases ?? null, firstMs, dom: s.dom, heapMB: s.heapMB, filterMs, errors: errors.length };
 }
 
+/** Seven openings of the Log on a phone that holds these cases, after the opening that may move them. */
+async function measureStore(browser, n, pages) {
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 } });
+  const url = `http://localhost:${server.address().port}`;
+  const blank = await ctx.newPage();
+  await blank.route("**/seed", (r) => r.fulfill({ contentType: "text/html", body: "" }));
+  await blank.goto(`${url}/seed`); // the origin's storage, without the app
+  await blank.evaluate((m) => Object.entries(m).forEach(([k, v]) => localStorage.setItem(k, v)), syntheticPhone(n, pages));
+  await blank.close();
+  const times = [];
+  for (let run = 0; run < 8; run++) {
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+    const t0 = Date.now();
+    await page.goto(`${url}/log`, { waitUntil: "commit" });
+    await page.waitForFunction((n) => document.body.innerText.includes(`Logged (${n})`), n, { timeout: 120000 });
+    times.push(Date.now() - t0);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await storage.waitFor(page, (s, want) => s.source() === want, store, { timeout: 60000 }).catch(() => {
+      throw Error(`the cases are not in the ${store} store: nothing recorded`);
+    });
+    const have = [(await storage.read(page, "log")).length, (await storage.read(page, "pages")).length];
+    if (have[0] !== n || have[1] !== pages) throw Error(`${have} cases and pages, not ${n} and ${pages}`);
+    await page.close();
+  }
+  await ctx.close();
+  const [first, ...rest] = times;
+  const sorted = [...rest].sort((a, b) => a - b);
+  return { store, cases: n, pages, firstOpeningMs: first, runs: rest, medianMs: sorted[3], spreadMs: sorted[6] - sorted[0] };
+}
+
 server.listen(PORT, async () => {
   const browser = await chromium.launch();
+  if (store) {
+    try {
+      const results = [await measureStore(browser, 1000, 0), await measureStore(browser, 200, 200)];
+      console.log(`Log, ${store} store, CPU throttle ${throttle}x, 393x852, synthetic cases`);
+      for (const r of results)
+        console.log(`${r.cases} entries, ${r.pages} pages: median ${r.medianMs} ms, spread ${r.spreadMs} ms (${r.runs.join(", ")}); first opening ${r.firstOpeningMs} ms`);
+      if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ throttle, results }, null, 1));
+    } catch (e) {
+      console.error(e.message);
+      process.exitCode = 1;
+    }
+    await browser.close();
+    server.close();
+    return;
+  }
   const results = [];
   try {
     results.push(

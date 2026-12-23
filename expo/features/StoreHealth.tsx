@@ -6,9 +6,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Button, Notice } from "../components/ui";
-import { allStores } from "../services/data";
+import { allStores, useCaseProblems } from "../services/data";
 import {
-  storeProblemText,
+  storageText,
   storeProblems,
   storeWriteProblems,
   storeWriteText,
@@ -32,7 +32,7 @@ export function StoreHealth() {
     update();
     return () => offs.forEach((off) => off());
   }, []);
-  const text = storeProblemText(names);
+  const text = storageText(names, useCaseProblems());
   const notSaved = storeWriteText(unsaved);
   if (!text && !notSaved) return null;
   return (

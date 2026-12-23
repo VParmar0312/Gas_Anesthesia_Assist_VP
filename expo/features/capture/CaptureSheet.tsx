@@ -28,6 +28,7 @@ import {
   homeAttending,
   homeResidency,
   calendarSite,
+  useCaseProblems,
 } from "../../services/data";
 import {
   defaultsFrom,
@@ -87,7 +88,7 @@ import {
 import { canSend, withdraw } from "../../content/aiConsent";
 import { plannedForLog } from "../../content/acgme/planToCase";
 import { isHeading, planFromLines, unreadLine } from "../../content/acgme/board";
-import { storeProblemText } from "../../content/storeHealth";
+import { storageText, storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
 import CalendarAttending from "../CalendarAttending";
@@ -212,13 +213,14 @@ function CapturePage() {
   const { data: workspace, error: workspaceError } = useStore(workspaceStore);
   // S-042: the stores this sheet reads or writes, named before the first write when the phone could not read them
   // (the store keeps the raw record and refuses writes; B-20a wording, same names as services/data.ts allStores).
-  const unreadable = storeProblemText(
-    [
-      workspaceError ? "cases" : "",
-      boardError ? "planned cases (board)" : "",
-      logError ? "case log" : "",
-    ].filter(Boolean),
-  );
+  const caseProblems = useCaseProblems();
+  const notRead = [
+    workspaceError ? "cases" : "",
+    boardError ? "planned cases (board)" : "",
+    logError ? "case log" : "",
+  ].filter(Boolean);
+  const unreadable =
+    caseProblems.tooMany || caseProblems.closed ? storageText(notRead, caseProblems) : storeProblemText(notRead);
   const { data: prefs } = useStore(attendingPrefsStore);
   const theme = useTheme();
   // U2.2 fix (B-15b): a draft held when the native sheet stepped aside (Crisis, a link) comes back here, once.

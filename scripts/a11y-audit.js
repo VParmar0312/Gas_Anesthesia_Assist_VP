@@ -12,6 +12,8 @@
  *   node scripts/a11y-audit.js expo/dist [--json out.json] [--routes /today,/plan] [--scheme light|dark]
  *   SEED_LISTS=1 node scripts/a11y-audit.js expo/dist --routes /my-checklists,/my-checklists/my-audit-1   (S-046a: a
  *   synthetic list the resident owns, from scripts/synthetic-lists.js, is stored before each page loads)
+ *   SEED_UNREAD=1 node scripts/a11y-audit.js expo/dist --routes /today/about,/log   (S-347: with one case that cannot be
+ *   read, so Storage recovery offers Restore or Remove for it)
  * --scheme dark (U1.7) loads every page with prefers-color-scheme: dark, the way scripts/screenshots.js does, so the dark
  * palette is audited too; the default is light, as before.
  */
@@ -69,6 +71,10 @@ server.listen(PORT, async () => {
     await page.addInitScript((s) => {
       for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
     }, require("./synthetic-lists").myListSeed());
+  if (process.env.SEED_UNREAD)
+    await page.addInitScript((s) => {
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    }, require("./synthetic-lists").unreadCaseSeed());
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const report = [];

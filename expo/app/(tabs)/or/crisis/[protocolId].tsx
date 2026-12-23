@@ -23,6 +23,7 @@ import {
 import { textRoles, typeScale } from "../../../../constants/theme";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
 import { Refused, Revealed } from "../../../../features/Refused";
+import { StepsNotSaved } from "../../../../features/StepsNotSaved";
 import { useSeenAt } from "../../../../features/useSeenAt";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
@@ -508,6 +509,7 @@ export default function Protocol() {
       {session && (
         // U4.5 (S-089): pinned below the page, so the elapsed time stays in view while the steps scroll.
         <ScreenFooter>
+          <StepsNotSaved style={{ marginBottom: 8 }} />
           {/* U4.5 fix (large text): the bar wraps. The timer column takes its own width (flexBasis auto), so when the
               time, its caveat and Copy summary no longer fit one row (from the larger text sizes on an SE) Copy summary
               moves under the timer instead of squeezing it; its label is capped at the bar's scale (capText), with the

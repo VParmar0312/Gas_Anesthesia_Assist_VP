@@ -839,8 +839,8 @@ function FilingSession({
           </Txt>
           {flow.held ? (
             <Txt>
-              This case came from a backup, or its filing status was reset. Gas cannot tell whether it is already on
-              ACGME. Look for {c.caseId} on your list.
+              This case came from a backup, its filing status was reset, or a case on this phone could not be read. Gas
+              cannot tell whether it is already on ACGME. Look for {c.caseId} on your list.
             </Txt>
           ) : null}
           {uncertain && (

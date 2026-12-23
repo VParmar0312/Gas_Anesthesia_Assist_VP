@@ -19,11 +19,12 @@ import {
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { prefsBackTarget } from "../../../content/routes";
 import { acgmeHostMode, hostLabel } from "../../../content/acgme/devSite";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   preferencesStore,
   appLockStore,
   caseStore,
+  caseRecords,
+  gasStorage,
   useStore,
   Preferences,
   workspaceStore,
@@ -46,9 +47,11 @@ import {
   workspaceJson,
 } from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases } from "../../../content/cases";
+import { rawExport } from "../../../services/caseRecords";
 import { exportText } from "../../../services/export";
 import { addPages, addRows } from "../../../services/workspaceLog";
 import { backupWithFilings, receiveFilings } from "../../../services/filingRestore";
+import { caseText } from "../../../content/storeHealth";
 import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
 import { buildLabel } from "../../../utils/buildInfo";
@@ -496,6 +499,7 @@ function SettingsForm() {
                 phraseStore.snapshot().data,
                 entryNoteStore.snapshot().data,
               ),
+              caseRecords.problems().unread.length,
             );
             await exportText("gas-plans-and-checklists.json", json);
             setMessage(left);
@@ -517,6 +521,8 @@ function SettingsForm() {
             title="Check and restore"
             action={async () => {
               const b = readBackup(restore);
+              const problems = caseRecords.problems();
+              if (problems.closed || problems.tooMany) throw Error(caseText(problems)!);
               await filingStore.load();
               // S-238: the receipts first, so no case is here before what is known of its filing.
               const held = await receiveFilings(
@@ -627,7 +633,7 @@ function SettingsForm() {
           <AsyncButton
             title="Export raw recovery data"
             action={async () => {
-              const keys = (await AsyncStorage.getAllKeys()).filter(
+              const keys = (await gasStorage.getAllKeys()).filter(
                 (k) =>
                   k.startsWith("gas:") ||
                   [
@@ -636,11 +642,8 @@ function SettingsForm() {
                     "anesthesia_checklist_state",
                   ].includes(k),
               );
-              const raw = Object.fromEntries(
-                await Promise.all(
-                  keys.map(async (k) => [k, await AsyncStorage.getItem(k)]),
-                ),
-              );
+              // ADR-007 §7: the cases as Gas read them at launch; no case key is read from the phone again.
+              const raw = await rawExport(gasStorage, caseRecords, keys);
               await exportText(
                 "gas-raw-recovery.json",
                 JSON.stringify(raw, null, 2),

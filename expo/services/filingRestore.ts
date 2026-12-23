@@ -3,7 +3,7 @@
  * was never sent to ACGME is held: it is in no filing queue until a list read finds it or the resident says it is not
  * there. Nothing here ever makes a case ready.
  */
-import type { Store } from "./store";
+import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isHeld, isSent, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
 import type { Trashed } from "../content/acgme/trash";
@@ -14,10 +14,10 @@ import { withReceipts, type Backup } from "../content/workspaceBackup";
 
 type States = Record<string, FilingState>;
 export type FilingStores = {
-  filing: Store<States>;
-  log: Store<AcgmeCase[]>;
-  workspace: Store<GasCase[]>;
-  trash: Store<Trashed[]>;
+  filing: StoreView<States>;
+  log: StoreView<AcgmeCase[]>;
+  workspace: StoreView<GasCase[]>;
+  trash: StoreView<Trashed[]>;
 };
 
 /** Not logged and dated after today: it cannot be on ACGME yet, so there is nothing to check. */
@@ -71,7 +71,7 @@ export async function receiveFilings(s: FilingStores, b: Backup, now: Date): Pro
 }
 
 /** What "Restore previous" would bring back; nothing when there is none or it would refuse the damaged copy. */
-async function previousOf<T>(store: Store<T>): Promise<T | undefined> {
+async function previousOf<T>(store: StoreView<T>): Promise<T | undefined> {
   const raw = await store.previousRaw();
   return raw && store.reads(raw) ? JSON.parse(raw).data : undefined;
 }
@@ -118,11 +118,18 @@ export async function previousFilings(s: FilingStores, now = new Date()): Promis
   await s.filing.recoverWith(next);
 }
 
-/** The backup with its receipts, and what to say when the filing record cannot be read and so is left out. */
-export async function backupWithFilings(filing: Store<States>, json: string): Promise<{ json: string; left: string }> {
+/** The backup with its receipts, and what to say when the filing record, or some cases (`unread`), are left out. */
+export async function backupWithFilings(
+  filing: StoreView<States>,
+  json: string,
+  unread = 0,
+): Promise<{ json: string; left: string }> {
   await filing.load();
   const { data, error } = filing.snapshot();
+  const missing = unread
+    ? `${unread} case${unread === 1 ? "" : "s"} could not be read and ${unread === 1 ? "is" : "are"} not in this backup.`
+    : "";
   return error
-    ? { json, left: "Your filing status could not be read, so it is not in this backup." }
-    : { json: withReceipts(json, data), left: "" };
+    ? { json, left: `Your filing status could not be read, so it is not in this backup.${missing && ` ${missing}`}` }
+    : { json: withReceipts(json, data), left: missing };
 }

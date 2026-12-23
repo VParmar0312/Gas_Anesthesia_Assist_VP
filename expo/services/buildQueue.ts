@@ -7,7 +7,7 @@ import {
 } from "../content/caseWorkspace";
 import { planFormLines } from "../content/planForm";
 import type { BuildOutcome } from "../content/ai/caseBuildCall";
-import type { Store } from "./store";
+import type { StoreView } from "./store";
 
 const open = (c: GasCase) =>
   !c.loggedAt &&
@@ -28,7 +28,7 @@ export function retryable(c: GasCase, now: number) {
 }
 
 /** Prune before taking the batch, including when consent is off. Keep the local plan and its history. */
-export async function retirePending(store: Store<GasCase[]>, now: number) {
+export async function retirePending(store: StoreView<GasCase[]>, now: number) {
   const stale = (c: GasCase) => c.buildPending && !retryable(c, now);
   if (!store.snapshot().data.some(stale)) return;
   await store.update((cases) =>
@@ -42,7 +42,7 @@ export class BuildQueue {
   private active = new Map<string, symbol>();
 
   constructor(
-    private store: Store<GasCase[]>,
+    private store: StoreView<GasCase[]>,
     private now = Date.now,
   ) {}
 

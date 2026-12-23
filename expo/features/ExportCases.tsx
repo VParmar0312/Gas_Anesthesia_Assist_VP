@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { Platform } from "react-native";
 import * as Print from "expo-print";
 import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
-import { acgmeCaseStore, filingStore, preferencesStore, useStore } from "../services/data";
+import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
 import { backupWithFilings } from "../services/filingRestore";
 import { useGivenLog } from "./log/useGivenLog";
 import { exportText } from "../services/export";
@@ -64,6 +64,7 @@ export default function ExportCases() {
           const { json, left } = await backupWithFilings(
             filingStore,
             acgmeCasesJson(cases, new Date(), exported),
+            caseRecords.problems().unread.length,
           );
           await exportText(`gas-cases-${stamp}.json`, json);
           await remember();

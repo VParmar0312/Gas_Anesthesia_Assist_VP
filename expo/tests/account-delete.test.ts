@@ -3,7 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { IosStorage } from "./helpers/iosStorage";
 import { fileText, whereIs } from "./helpers/source";
+import { MARKER } from "../content/storedCase";
+import { GasStorage } from "../services/gasStorage";
 import { DELETE_ACCOUNT, deleteFailureText, isGasKey } from "../content/account";
 import {
   chunkedStore,
@@ -14,6 +17,7 @@ import {
 import {
   currentEmail,
   deleteMyAccount,
+  eraseGas,
   erasePhoneData,
   signOut,
 } from "../services/account";
@@ -314,4 +318,43 @@ test("S-346: the erase choice clears the kept Start a case note too: it is in th
   const src = readFileSync(join(__dirname, "..", "app", "account.tsx"), "utf8");
   assert.match(src, /stores: \[\.\.\.allStores\.map\(\(\{ store \}\) => store\), captureNote\]/);
   assert.ok(isGasKey("gas:capture-note:v1"));
+});
+
+test("S-347 (ADR-007 §7.1): the app's Erase says so in storage first, writes no store, takes the marker away last, and stays unfinished when refused", async () => {
+  const phone = async (more: Partial<IosStorage> = {}) => {
+    const raw = Object.assign(new IosStorage(), more);
+    await raw.multiSet([["gas:board:v1", "synthetic".padEnd(1300)], [MARKER, '{"version":1,"state":"done"}']]);
+    return { raw, storage: new GasStorage(raw) };
+  };
+  const { raw, storage } = await phone();
+  const order: string[] = [];
+  const real = { multiSet: raw.multiSet, multiRemove: raw.multiRemove, clear: raw.clear };
+  raw.multiSet = async (pairs) => (order.push(...pairs.map(([k, v]) => `save ${k} ${v}`)), real.multiSet(pairs));
+  raw.multiRemove = async (keys) => (order.push(`remove ${keys.join()}`), real.multiRemove(keys));
+  raw.clear = async () => (order.push("clear"), real.clear());
+  const d = {
+    stores: [{ forget: async () => void order.push(`forget, ${storage.lock}`) }],
+    links: { removeItem: async (k: string) => void order.push(`link ${k}`) },
+    linkKeys: ["one"],
+    notifications: { cancelAll: async () => void order.push("reminders") },
+  };
+  assert.equal(await eraseGas(storage, d), 1);
+  assert.deepEqual(order, [
+    `save ${MARKER} {"version":1,"state":"erasing"}`,
+    "forget, running",
+    "link one",
+    "remove gas:board:v1",
+    "reminders",
+    `remove ${MARKER}`,
+    "clear",
+  ]);
+  assert.deepEqual([raw.disk.keys(), storage.lock], [[], "open"]);
+
+  const refused = await phone();
+  refused.raw.multiRemove = async () => {
+    throw Error("synthetic refusal");
+  };
+  await assert.rejects(eraseGas(refused.storage, d), /synthetic refusal/);
+  assert.equal(refused.storage.lock, "erasing");
+  assert.match(fileText("app/account.tsx"), /await eraseGas\(gasStorage, \{\s+stores: \[/);
 });

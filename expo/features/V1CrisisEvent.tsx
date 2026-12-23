@@ -7,7 +7,8 @@
  */
 import React, { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
-import { AsyncButton, Button, Notice, Txt } from "../components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AsyncButton, Button, Notice, Txt, useTheme } from "../components/ui";
 import { isV1OnlyCrisis } from "../content/crisisList";
 import { crisisStore, useStore, type CrisisSession } from "../services/data";
 import { Store } from "../services/store";
@@ -20,6 +21,7 @@ import {
   tickStep,
   type StrayTick,
 } from "../utils/crisisSteps";
+import { StepsNotSaved } from "./StepsNotSaved";
 import { useSeenAt } from "./useSeenAt";
 
 /** A page's own events, forgotten with the page. */
@@ -73,6 +75,18 @@ export function useV1CrisisTicks(protocol: string, forget: () => void) {
     return store.update((v) => resumeEvent(v, earlier, Date.now()));
   });
   return { ticked: session?.checked ?? [], startedAt: saved ? session?.startedAt : undefined, failure, toggle, row, resume };
+}
+
+/** S-347: for a saved event, under the scroll view: these pages have no footer. */
+export function V1StepsNotSaved({ startedAt }: { startedAt?: number }) {
+  const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
+  if (startedAt === undefined) return null;
+  return (
+    <StepsNotSaved
+      style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}
+    />
+  );
 }
 
 /**

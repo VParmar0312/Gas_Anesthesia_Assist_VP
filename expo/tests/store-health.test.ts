@@ -15,10 +15,13 @@ const read = (f: string) => textOf(f);
 test("B-20a: every Store in services/data.ts is listed once in allStores", () => {
   const src = read("services/data.ts");
   const made = [...src.matchAll(/export const (\w+) = new Store</g)].map((m) => m[1]).sort();
+  const views = [...src.matchAll(/export const (\w+) = caseRecords\.view\(/g)].map((m) => m[1]);
   const list = src.slice(src.indexOf("export const allStores"));
   const listed = [...list.matchAll(/store: (\w+) \}/g)].map((m) => m[1]).sort();
-  assert.equal(made.length, 27); // 25th: entryNoteStore (B-31); 26th: sectionStateStore (S-008 rule 2); 27th: scheduleStore (K-34)
-  assert.deepEqual(listed, made);
+  // ADR-007: the case pages, log, Trash and filing status are views over the case records. 23rd store: scheduleStore (K-34).
+  assert.equal(made.length, 23);
+  assert.equal(views.length, 4);
+  assert.deepEqual(listed, [...made, ...views].sort());
   const names = [...list.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(names).size, names.length, "names are unique");
 });

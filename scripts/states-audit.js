@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * B-20d: walk every route of the web export twice, on a clean phone (every store empty) and with every gas:* store
- * damaged, and record per route: page errors, the visible text length, whether an empty-state or storage notice is
- * shown, and a screenshot of the damaged state. Synthetic: no case data is written; "damaged" is the text "{not json"
- * in each store key, which services/store.ts must report and never overwrite.
+ * B-20d: walk every route of the web export on a clean phone (every store empty), with every gas:* store damaged, and
+ * (S-347, ADR-007) with one case record damaged and with the marker of the case records damaged. Per route it records
+ * page errors, the visible text length, whether an empty-state or storage notice is shown, and a screenshot of the
+ * damaged state. Synthetic: "damaged" is the text "{not json", which Gas must report and never overwrite. The two
+ * record states hold two synthetic cases, of which one is damaged.
  *
  *   node scripts/states-audit.js expo/dist [--json out.json] [--shots dir]
  */
@@ -37,6 +38,17 @@ const KEYS = [
   "gas:crisis:v1", "gas:pediatric:v1", "gas:searches:v1",
   ...Object.values(require("./case-storage").KEYS.old),
 ];
+const { KEYS: CASES } = require("./case-storage");
+const { unreadCaseSeed } = require("./synthetic-lists");
+const [recordOne, recordTwo] = [1, 2].map((n) => `${CASES.record}${String(n).padStart(6, "0")}`);
+const oneUnread = unreadCaseSeed();
+/** What each state puts in storage, and the keys that must be as they were after each route. */
+const STATES = {
+  clean: { put: {}, keep: [] },
+  damaged: { put: Object.fromEntries(KEYS.map((k) => [k, "{not json"])), keep: KEYS },
+  "damaged record": { put: oneUnread, keep: [recordOne, recordTwo] },
+  "damaged marker": { put: { ...oneUnread, [CASES.marker]: "{not json" }, keep: [CASES.marker, recordOne, recordTwo] },
+};
 const EMPTY = /No [a-z ]+ yet|Nothing planned|not found|could not find|No matching|belong here|No lists yet/i;
 
 const server = http
@@ -52,10 +64,9 @@ const server = http
     const base = `http://localhost:${server.address().port}`;
     const browser = await chromium.launch();
     const rows = [];
-    for (const state of ["clean", "damaged"]) {
+    for (const [state, { put, keep }] of Object.entries(STATES)) {
       const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
-      if (state === "damaged")
-        await ctx.addInitScript((keys) => keys.forEach((k) => localStorage.setItem(k, "{not json")), KEYS);
+      await ctx.addInitScript((put) => Object.entries(put).forEach(([k, v]) => localStorage.setItem(k, v)), put);
       for (const route of ROUTES) {
         const page = await ctx.newPage();
         const errors = [];
@@ -65,22 +76,22 @@ const server = http
         await page.waitForTimeout(500);
         const text = await page.evaluate(() => document.body.innerText);
         if (!text.trim()) errors.push("Empty screen after initial render");
-        if (state === "damaged") {
-          const changed = await page.evaluate(keys =>
-            keys.filter(key => localStorage.getItem(key) !== "{not json"), KEYS);
-          if (changed.length) errors.push("Damaged keys changed: " + changed.join(", "));
-        }
+        const changed = await page.evaluate(([put, keep]) => keep.filter((key) => localStorage.getItem(key) !== put[key]), [put, keep]);
+        if (changed.length) errors.push("Damaged keys changed: " + changed.join(", "));
+        // Today and the Log say it; the crisis pages open as ever.
+        const say = { "damaged record": "1 case could not be read", "damaged marker": "Gas could not read your" }[state];
+        if (say && ["/today", "/log"].includes(route) && !text.includes(say)) errors.push(`No notice: ${say}`);
         const row = {
           route,
           state,
           errors,
           chars: text.trim().length,
           empty: (text.match(EMPTY) || [""])[0],
-          notice: text.includes("Gas could not read"),
+          notice: /Gas could not read|could not be read/.test(text),
           other: (text.match(/(damaged data|Storage unavailable|Unsupported or damaged)[^\n]{0,60}/) || [""])[0],
         };
-        if (shots && state === "damaged")
-          await page.screenshot({ path: path.join(shots, route.replace(/\//g, "_").replace(/^_/, "") + ".png") });
+        if (shots && state !== "clean")
+          await page.screenshot({ path: path.join(shots, (state === "damaged" ? "" : state.replace(" ", "-") + "_") + route.replace(/\//g, "_").replace(/^_/, "") + ".png") });
         rows.push(row);
         await page.close();
       }
@@ -94,7 +105,7 @@ const server = http
         [r.state, r.route, r.errors.length ? r.errors.join("; ") : 0, r.chars, r.empty || "-", r.notice ? "yes" : "-", r.other || "-"].join(" | "),
       );
     const errs = rows.filter((r) => r.errors.length).length;
-    console.log(`routes ${ROUTES.length}, states 2, rows with page errors ${errs}`);
+    console.log(`routes ${ROUTES.length}, states ${Object.keys(STATES).length}, rows with page errors ${errs}`);
     if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(rows, null, 1));
     process.exitCode = errs ? 1 : 0;
   });

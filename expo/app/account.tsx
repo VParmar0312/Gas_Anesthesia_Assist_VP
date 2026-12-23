@@ -10,7 +10,6 @@
  */
 import React, { useEffect, useState } from "react";
 import { Platform } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import {
   AsyncButton,
@@ -32,13 +31,13 @@ import {
 } from "../content/account";
 import {
   deleteMyAccount,
-  erasePhoneData,
+  eraseGas,
   sendCode,
   signOut,
   verifyCode,
 } from "../services/account";
 import { captureNote } from "../services/captureNote";
-import { allStores, scheduleStore } from "../services/data";
+import { allStores, gasStorage, scheduleStore } from "../services/data";
 import { keychain, supabase } from "../services/supabase";
 import { chunkedStore, functionInvoker } from "../services/supabaseCore";
 import { linkKey } from "../services/scheduleFeedCore";
@@ -124,9 +123,8 @@ export default function AccountScreen() {
                     erasePhone: async () => {
                       await scheduleStore.load();
                       const k = keychain();
-                      await erasePhoneData({
+                      await eraseGas(gasStorage, {
                         stores: [...allStores.map(({ store }) => store), captureNote],
-                        keys: AsyncStorage,
                         links: k ? chunkedStore(k) : null,
                         linkKeys: scheduleStore
                           .snapshot()

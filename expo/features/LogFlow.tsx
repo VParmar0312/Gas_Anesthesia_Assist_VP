@@ -16,7 +16,7 @@ import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
-import { acgmeCaseStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { acgmeCaseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
@@ -139,6 +139,7 @@ export function LogFlow({
   const finish = async (file = false) => {
     let line: string | null = null;
     let go = false;
+    let status = filingStatus;
     if (sent) {
       // A filed or submitted case: Gas never changes the ACGME entry (ADR-001), so say where to change it.
       onClose(
@@ -172,17 +173,20 @@ export function LogFlow({
       feel("caseSaved");
       // S-007: the counts this save moved, as on the Quick Log.
       line = acgme ? countLine(result.before, result.log) : null;
+      // ADR-007 §6.4: the save itself can hold the case, so its status is read after it.
+      const saved = currentFilings(result.log, filingStore.snapshot().data);
+      status = saved[caseId]?.status;
       if (file)
         go = canFileNow(
           result.log.find((r) => r.caseId === caseId),
-          currentFilings(result.log, filings.data),
+          saved,
           requiredReviews(result.cases),
         );
     }
     // U3.3 review fix: say what happened and what is next; after "Log and file now" the filing screen is open.
     // S-163: a case dated after today is not ready to file yet; the message names the day it can be (filing screen's words).
     const from = notYetFileable(c.draft, today) ? fileDay(c.draft.date, today) : undefined;
-    if (!isHeld({ status: filingStatus })) onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
+    if (!isHeld({ status })) onClose(withCount(loggedMessage(summary, acgme, go, from, known), line));
     // S-238: held, so not ready to file.
     else onClose(withCount(loggedMessage(summary, acgme, true), line));
     if (go) router.push(`/file/${caseId}`);

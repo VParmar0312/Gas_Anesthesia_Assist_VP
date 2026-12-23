@@ -5,16 +5,15 @@ import { findIdentifiers } from "../utils/deidentify";
 import { AttendingPrefs, isAttendingPrefs } from "../content/attendingPrefs";
 import { isUseMode, type UseMode } from "../content/useModes";
 import { isEntryNotes, type EntryNote } from "../content/entryNotes";
-import { isTrash, Trashed } from "../content/acgme/trash";
 import { isTargets, Targets } from "../content/acgme/targets";
 import type { Residency } from "../content/acgme/pace";
 import { isPlanned, PlannedCase } from "../content/acgme/board";
 import { isRotations, Rotation } from "../content/rotations";
 import { AcgmeCase } from "../content/acgme/caseModel";
-import { isAcgmeCases, isTemplates, Template } from "../content/acgme/quickLog";
+import { isTemplates, Template } from "../content/acgme/quickLog";
 import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
-import { FilingState, isFilingStates, isSent } from "../content/acgme/filingStatus";
+import { isSent } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
 import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
@@ -22,7 +21,7 @@ import {
   ReminderSetting,
 } from "../content/acgme/filingReminder";
 import { isMyChecklists, MyChecklist } from "../content/myChecklists";
-import { GasCase, isGasCases } from "../content/caseWorkspace";
+import { GasCase } from "../content/caseWorkspace";
 import {
   dropSamplesOnRealLog,
   isSample,
@@ -44,7 +43,9 @@ import {
 } from "../content/pediatric";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useSyncExternalStore } from "react";
-import { Store, type Snapshot } from "./store";
+import { openCases } from "./caseRecords";
+import { GasStorage } from "./gasStorage";
+import { Store, type Snapshot, type StoreView } from "./store";
 import { CaseRecord, isCases, migrateCases } from "../content/cases";
 import {
   daySite,
@@ -53,157 +54,149 @@ import {
   isScheduleState,
   type ScheduleState,
 } from "../content/scheduleFeeds";
+/** ADR-007 §7.2: every store reads and writes the phone through this one object. */
+export const gasStorage = new GasStorage(AsyncStorage);
+/** ADR-007: one record per case. Case pages, log, Trash and filing status below are views over it. */
+export const caseRecords = openCases(gasStorage);
+export const useCaseProblems = () =>
+  useSyncExternalStore(caseRecords.subscribe, caseRecords.problems, caseRecords.problems);
+/** True while crisis steps are shown and not saved on the phone. */
+export const useCrisisNotSaved = () =>
+  useSyncExternalStore(gasStorage.subscribe, gasStorage.notSaved, gasStorage.notSaved);
 export const caseStore = new Store<CaseRecord[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:cases:v1",
   [],
   isCases,
-  async () => migrateCases(await AsyncStorage.getItem("anesthesia_case_logs")),
+  async () => migrateCases(await gasStorage.getItem("anesthesia_case_logs")),
 );
 /**
  * D-05: cases in the ACGME form's shape (content/acgme/caseModel.ts), saved by two-tap entry. They live beside the
  * refurbishment's CaseRecord log until D-03 migrates those; progress counts both (content/cases.ts).
  */
-export const acgmeCaseStore = new Store<AcgmeCase[]>(
-  AsyncStorage,
-  "gas:acgme-cases:v1",
-  [],
-  isAcgmeCases,
-);
+export const acgmeCaseStore = caseRecords.view("log");
 /** D-14: deleted ACGME-shaped cases, kept 30 days. */
-export const trashStore = new Store<Trashed[]>(
-  AsyncStorage,
-  "gas:acgme-trash:v1",
-  [],
-  isTrash,
-);
+export const trashStore = caseRecords.view("trash");
 /** D-10: the resident's rotation schedule. */
 export const rotationStore = new Store<Rotation[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:rotations:v1",
   [],
   isRotations,
 );
 /** D-32: cases planned from tonight's board (de-identified lines only; the pasted board is never stored). */
 export const boardStore = new Store<PlannedCase[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:board:v1",
   [],
   isPlanned,
 );
 /** D-18: the resident's own targets per ACGME minimum (never below it). */
 export const targetStore = new Store<Targets>(
-  AsyncStorage,
+  gasStorage,
   "gas:targets:v1",
   {},
   isTargets,
 );
 /** B-29k (D-39): cases spoken to Siri, de-identified and parsed; the raw text is never stored. */
 export const siriInboxStore = new Store<InboxItem[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:siri-inbox:v1",
   [],
   isInbox,
 );
 /** E-05: explicit consent per AI feature, to one disclosure version each; empty means nothing may be sent. */
 export const aiConsentStore = new Store<AiConsent[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:ai-consent:v1",
   [],
   isAiConsents,
 );
 /** D-25: ACGME filing status per Gas case label; `filed` is set only from a read of the resident's ACGME list. */
-export const filingStore = new Store<Record<string, FilingState>>(
-  AsyncStorage,
-  "gas:acgme-filing:v1",
-  {},
-  isFilingStates,
-);
-/** S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is. */
+export const filingStore = caseRecords.view("filing");
+/**
+ * S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is; so does
+ * the label of a case that could not be read.
+ */
 export const maybeSent = (caseId: string): boolean => {
   const { data, loaded, error } = filingStore.snapshot();
-  return !loaded || !!error || isSent(data[caseId]);
+  return !loaded || !!error || isSent(data[caseId]) || caseRecords.hides(caseId);
 };
 /** B-14, L-20: the app lock; on by default, five minutes. */
 export const appLockStore = new Store<LockSetting>(
-  AsyncStorage,
+  gasStorage,
   "gas:app-lock:v1",
   DEFAULT_LOCK,
   isLockSetting,
 );
 /** W-10 (D-49): whether the resident turned on the Sunday reminder when cases wait. */
 export const filingReminderStore = new Store<ReminderSetting>(
-  AsyncStorage,
+  gasStorage,
   "gas:filing-reminder:v1",
   { weekly: false },
   isReminderSetting,
 );
 /** D-22, D-31: where this phone found ACGME's case entry form and case list (paths only). */
 export const acgmeSiteStore = new Store<LearnedSite>(
-  AsyncStorage,
+  gasStorage,
   "gas:acgme-site:v1",
   {},
   isLearnedSite,
 );
 /** D-07: the resident's own case templates. */
 export const templateStore = new Store<Template[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:case-templates:v1",
   [],
   isTemplates,
 );
 /** W-02: case records (one per case, from the first detail to filed; de-identified text only). */
-export const workspaceStore = new Store<GasCase[]>(
-  AsyncStorage,
-  "gas:cases-workspace:v1",
-  [],
-  isGasCases,
-);
+export const workspaceStore = caseRecords.view("pages");
 /** W-05: the resident's own notes on what each attending asks for (de-identified; this phone only, phase F shares). */
 export const attendingPrefsStore = new Store<AttendingPrefs[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:attending-prefs:v1",
   [],
   isAttendingPrefs,
 );
 /** W-07: drug sets saved from the plan form (drug names and the resident's own chips; de-identified). */
 export const drugSetStore = new Store<DrugSet[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:drug-sets:v1",
   [],
   isDrugSets,
 );
 /** W-07: whole plan forms saved as templates (de-identified). */
 export const planTemplateStore = new Store<PlanTemplate[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:plan-templates:v1",
   [],
   isPlanTemplates,
 );
 /** W-07: saved phrases inserted with "." in plan notes (de-identified). */
 export const phraseStore = new Store<Phrase[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:phrases:v1",
   [],
   isPhrases,
 );
 /** B-31: the resident's own notes on Library entries (de-identified; this phone only until Phase C sync). */
 export const entryNoteStore = new Store<EntryNote[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:entry-notes:v1",
   [],
   isEntryNotes,
 );
 /** S-008 (03 §5 rule 2): which Quick-view sections are open, per page type; content titles only. */
 export const sectionStateStore = new Store<SectionState>(
-  AsyncStorage,
+  gasStorage,
   "gas:section-state:v1",
   {},
   isSectionState,
 );
 /** M-14: the resident's own checklists (de-identified text only; never patient data). */
 export const myChecklistStore = new Store<MyChecklist[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:my-checklists:v1",
   [],
   isMyChecklists,
@@ -276,7 +269,7 @@ const preferences: Preferences = {
   concentrations: "",
 };
 export const preferencesStore = new Store<Preferences>(
-  AsyncStorage,
+  gasStorage,
   "gas:preferences:v1",
   preferences,
   (v): v is Preferences => {
@@ -335,7 +328,7 @@ export const freshSession = (): ChecklistSession => ({
   custom: [],
 });
 export const checklistStore = new Store<ChecklistSession>(
-  AsyncStorage,
+  gasStorage,
   "gas:checklist:v1",
   freshSession(),
   (v): v is ChecklistSession => {
@@ -362,7 +355,8 @@ export interface CrisisSession {
   resumedAt?: number;
 }
 export const crisisStore = new Store<CrisisSession[]>(
-  AsyncStorage,
+  // Never waits for the case records.
+  gasStorage.atOnce,
   "gas:crisis:v1",
   [],
   (v): v is CrisisSession[] =>
@@ -377,7 +371,7 @@ export const crisisStore = new Store<CrisisSession[]>(
         s.checked.every((x: unknown) => typeof x === "string"),
     ),
 );
-export function useStore<T>(store: Store<T>) {
+export function useStore<T>(store: StoreView<T>) {
   useEffect(() => {
     void store.load();
   }, [store]);
@@ -389,7 +383,7 @@ export function useStore<T>(store: Store<T>) {
  * primitive or a reference the store keeps between writes (a field of the data), never a new object or array.
  */
 export function useStoreSelect<T, R>(
-  store: Store<T>,
+  store: StoreView<T>,
   select: (snapshot: Snapshot<T>) => R,
 ): R {
   useEffect(() => {
@@ -421,7 +415,7 @@ export function recordRecent(id: string) {
 
 // Separate envelopes preserve existing PR #4 case/preferences/session schemas.
 export const pediatricStore = new Store<PediatricSession>(
-  AsyncStorage,
+  gasStorage,
   "gas:pediatric:v1",
   newPediatricSession(),
   isPediatricSession,
@@ -429,7 +423,7 @@ export const pediatricStore = new Store<PediatricSession>(
   ["startedAt"],
 );
 export const searchStore = new Store<string[]>(
-  AsyncStorage,
+  gasStorage,
   "gas:searches:v1",
   [],
   (v): v is string[] =>
@@ -459,13 +453,13 @@ export function recordSearch(query: string) {
  * bearer secrets and are never in this store or any other: they stay in the Keychain (services/scheduleFeedCore.ts).
  */
 export const scheduleStore = new Store<ScheduleState>(
-  AsyncStorage,
+  gasStorage,
   "gas:schedule:v1",
   emptySchedule,
   isScheduleState,
 );
 
-export const allStores: { name: string; store: Store<unknown> }[] = [
+export const allStores: { name: string; store: StoreView<unknown> }[] = [
   { name: "case log", store: acgmeCaseStore },
   { name: "cases", store: workspaceStore },
   { name: "planned cases (board)", store: boardStore },
@@ -493,7 +487,7 @@ export const allStores: { name: string; store: Store<unknown> }[] = [
   { name: "recent searches", store: searchStore },
   { name: "open sections by page type", store: sectionStateStore },
   { name: "calendar schedule (no links)", store: scheduleStore },
-] as { name: string; store: Store<unknown> }[];
+] as { name: string; store: StoreView<unknown> }[];
 
 /** S-010: the onboarding site for defaultsFrom, read when a draft is made (empty until the resident types one). */
 export function homeSite(): string {
@@ -547,8 +541,8 @@ export function calendarAttendings(cases: AcgmeCase[], date: string): string[] {
  * and so does the watcher below once a real case is logged. A store with no sample is left as it is.
  */
 export async function removeSamples(
-  log: Store<AcgmeCase[]> = acgmeCaseStore,
-  work: Store<GasCase[]> = workspaceStore,
+  log: StoreView<AcgmeCase[]> = acgmeCaseStore,
+  work: StoreView<GasCase[]> = workspaceStore,
 ): Promise<void> {
   // A store with no sample is not written, so its one-step backup (`:previous`) keeps the last real change.
   await Promise.all([log.load(), work.load()]);
@@ -564,8 +558,8 @@ export async function removeSamples(
  * once, for the whole app; LogFlow and QuickLog need no change. Returns the unsubscribe.
  */
 export function watchSamples(
-  log: Store<AcgmeCase[]> = acgmeCaseStore,
-  work: Store<GasCase[]> = workspaceStore,
+  log: StoreView<AcgmeCase[]> = acgmeCaseStore,
+  work: StoreView<GasCase[]> = workspaceStore,
 ): () => void {
   let before = log.snapshot().data;
   return log.subscribe(() => {

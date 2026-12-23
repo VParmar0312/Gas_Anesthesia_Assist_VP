@@ -4,9 +4,9 @@ import { listDate } from "../content/acgme/caseDate";
 import { fingerprint, type FilingState } from "../content/acgme/filingStatus";
 import type { MatchCard } from "../content/acgme/matchCard";
 import type { SubmitMessage } from "../content/acgme/submitGate";
-import type { Store } from "./store";
+import type { StoreView } from "./store";
 
-type Receipts = Store<Record<string, FilingState>>;
+type Receipts = StoreView<Record<string, FilingState>>;
 export type Attempt = {
   id: string;
   receipt: Extract<FilingState, { status: "submitted" }>;

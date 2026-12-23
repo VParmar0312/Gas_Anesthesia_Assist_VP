@@ -449,7 +449,8 @@ const server = http
       await tap("Log case");
       const logged = await storage.waitFor(page, (s) => {
         const rows = s.readOr("log", []);
-        return rows.length === 1 && rows[0].sample === true;
+        // S-347: a new phone keeps its first case as a record, so every flow below runs on records.
+        return s.source() === "records" && rows.length === 1 && rows[0].sample === true;
       }, null, { timeout: 10000 }).then(() => true, () => false);
       // Fix pass (copy): the note is short ("Sample logged."); "never counted, never filed" is the row under the title.
       const line = await page.getByText(/^Sample logged\./).filter({ visible: true }).first()
