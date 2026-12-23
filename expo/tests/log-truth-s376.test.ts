@@ -571,7 +571,7 @@ test("S-456: a sent case's row comes back from a backup as it was filed, and its
   assert.deepEqual(t.log.snapshot().data[0], filed);
   assert.deepEqual([facts(back.draft), ws.owed(back)], [facts(filed), []]);
   assert.ok(back.loggedAt, "marked logged now, so the page knows it was sent");
-  assert.match(flat("features/CaseImport.tsx"), /await filingStore\.load\(\); await addRows\(caseRecords, clean, maybeSent\)/);
+  assert.match(flat("features/CaseImport.tsx"), /await filingStore\.load\(\); const said = on\.map\(\(r\) => r\.draft\.caseId\); await addRows\(caseRecords, clean, maybeSent, said\)/);
   assert.match(flat("app/(tabs)/today/about.tsx"), /await filingStore\.load\(\);/);
 });
 

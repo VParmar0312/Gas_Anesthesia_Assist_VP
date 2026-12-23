@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { batchKeep } from "../features/log/logBatch";
-import * as olderLogModel from "../features/log/olderLogModel";
+import { olderLog } from "./helpers/olderLog";
 import { statusWord } from "../features/case/caseStatus";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
@@ -24,7 +24,7 @@ import { deleteCase, deleteLogged, restoreLogged } from "../services/logTrash";
 import { addPages, addRows, editCaseFields, saveToLog } from "../services/workspaceLog";
 import { byWord, filed, launch, later, NOW, oldPhone, oldTexts, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, nodes, press, screen } from "./helpers/screen";
+import { appStores } from "./helpers/screen";
 
 const A = "G-AAAA2";
 /** As `maybeSent` in services/data.ts: the label of a case that could not be read counts as sent. */
@@ -161,13 +161,7 @@ async function olderPhone(t: Parameters<typeof appStores>[0]) {
   const open = async () => {
     const { data } = appStores(t, disk);
     await Promise.all([data.caseStore.load(), data.caseRecords.load(), data.preferencesStore.load(), data.filingStore.load()]);
-    const banner = () => nodes(screen("features/log/OlderLog.tsx", data, { "features/log/olderLogModel": olderLogModel }).draw("OlderLog", { place: "banner" }));
-    const offer = () => banner().map((n) => n.props.title).find((x) => /older case/.test(x ?? "")) as string | undefined;
-    const bring = async () => {
-      const title = offer();
-      if (title) await press(banner(), title);
-      await data.caseRecords.change((lists) => ({ next: lists, result: undefined }));
-    };
+    const { offer, bring } = olderLog(data);
     const log = () => data.acgmeCaseStore.snapshot().data;
     return { data, offer, bring, log, key, was: text };
   };

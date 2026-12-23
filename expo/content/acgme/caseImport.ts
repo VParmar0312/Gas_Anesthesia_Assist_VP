@@ -243,10 +243,18 @@ export type ImportRow = {
    * with `sameAs`, says what the earlier row on that line says; the resident can add either one anyway.
    */
   skip?: "in log" | "in trash" | "duplicate" | "no date" | "not read";
+  /** S-353: the site and attending the list did not give, left empty; the draft has the last case's there, a guess. */
+  blank?: { site?: ""; attending?: "" };
   sameAs?: number;
   /** The line of the text the row starts on, from 1. */
   line: number;
 };
+
+/**
+ * S-353 (D-119): the case with only what the list gave. One said to be on ACGME is not confirmed again once it has every
+ * field, so a guessed site or attending would count as if the resident had given it.
+ */
+export const asListed = (r: ImportRow): AcgmeCase => ({ ...r.draft, ...r.blank });
 
 function ageFrom(text: string): AgeBand | undefined {
   if ((ageBands as readonly string[]).includes(text)) return text as AgeBand;
@@ -421,13 +429,15 @@ export function readCaseList(
       ageFrom(get("age")) ? "" : "age band",
       asa ? "" : "ASA",
     ].filter(Boolean);
+    const site = clean(get("site"));
+    const attending = get("attending").trim();
     const draft: AcgmeCase = {
       caseId,
       date,
       yearInProgram: year,
       ageBand: ageFrom(get("age")) ?? "12 to <65 years",
-      site: clean(get("site")) || defaults.site,
-      attending: get("attending").trim() || defaults.attending,
+      site: site || defaults.site,
+      attending: attending || defaults.attending,
       kind: "procedure",
       asa: asa ?? 2,
       emergency: /[1-6]\s*E\b/i.test(get("asa")),
@@ -445,8 +455,9 @@ export function readCaseList(
       ],
     };
     if (!date) return { draft, findings, skip: "no date", line };
-    given[at] = { draft, asa: !!asa, attending: get("attending") };
-    return { draft, findings, line };
+    given[at] = { draft, asa: !!asa, attending };
+    const blank = { ...(site ? {} : { site: "" as const }), ...(attending ? {} : { attending: "" as const }) };
+    return { draft, findings, line, blank };
   });
   // S-390: cells are compared as written ("31" and "27" are one age band), in memory only. A dropped column is not looked
   // at, even here, and a note is no sign of another patient.

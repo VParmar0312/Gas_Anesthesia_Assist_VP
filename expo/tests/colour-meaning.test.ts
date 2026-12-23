@@ -730,6 +730,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/capture/CaptureSheet.tsx: <Notice> {added}",
       "features/case/AddToCase.tsx: <Notice> {said}",
       "features/log/LogTodayButton.tsx: <Notice appear> {said}",
+      "features/log/OlderLog.tsx: <Notice> {done}",
       "features/log/WrapUp.tsx: <Notice appear> {said}",
       "features/schedule/ConnectSchedule.tsx: <Notice> {message}",
     ],

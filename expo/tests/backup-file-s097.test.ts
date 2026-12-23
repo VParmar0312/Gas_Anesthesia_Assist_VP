@@ -22,7 +22,7 @@ import { readBackupFile, withReceipts, workspaceJson } from "../content/workspac
 import { logFromBoard, moveToPlan } from "../services/boardTransfer";
 import { deleteLogged } from "../services/logTrash";
 import { saveToLog } from "../services/workspaceLog";
-import * as olderLogModel from "../features/log/olderLogModel";
+import { olderLog } from "./helpers/olderLog";
 import { refusePicked } from "../utils/pickRules";
 import { bin, byWord, DAY, filed, heldBy, launch, later, NOW, OLD_KEYS, oldPhone, page, row, submitted } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
@@ -625,9 +625,9 @@ test("S-488: a board and a Siri case held by a restore, then removed, hold no ol
   await b.data.boardStore.update(() => []);
   await b.data.siriInboxStore.update(() => []);
   assert.equal(JSON.parse(await b.backUp()).gone && Object.keys(JSON.parse(await b.backUp()).gone).length, 0);
-  const offer = nodes(screen("features/log/OlderLog.tsx", b.data, { "features/log/olderLogModel": olderLogModel }).draw("OlderLog", { place: "banner" }));
-  await press(offer, "Bring 2 older cases in");
-  await b.data.caseRecords.change((lists) => ({ next: lists, result: undefined }));
+  const offered = olderLog(b.data);
+  assert.equal(offered.offer(), "Bring 2 older cases in");
+  await offered.bring();
   const { data: log } = b.data.acgmeCaseStore.snapshot();
   assert.deepEqual(log.map((c) => b.data.filingStore.snapshot().data[c.caseId]), [undefined, undefined]);
 });
@@ -668,9 +668,9 @@ test("S-488 (D-13): an older case sent and then deleted is held when a new phone
       await b.choose(text);
       await b.choose(text);
       assert.deepEqual(b.data.filingStore.snapshot().data[sent.caseId], state, what);
-      const offer = nodes(screen("features/log/OlderLog.tsx", b.data, { "features/log/olderLogModel": olderLogModel }).draw("OlderLog", { place: "banner" }));
-      await press(offer, "Bring 1 older case in");
-      await b.data.caseRecords.change((lists) => ({ next: lists, result: undefined }));
+      const offered = olderLog(b.data);
+      assert.equal(offered.offer(), "Bring 1 older case in");
+      await offered.bring();
       const back = b.data.acgmeCaseStore.snapshot().data.find((c) => c.legacyId === "old-1")!;
       assert.ok(isBroughtAgain(b.data.filingStore.snapshot().data[back.caseId]), what);
       // Backed up again, the hold still says why.

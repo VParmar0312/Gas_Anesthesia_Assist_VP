@@ -6,7 +6,7 @@
 import { checklistProgress } from "./caseSections";
 import { addDays, roomClock } from "./serviceDay";
 import { AcgmeCase, asGiven, caseProblems, FINISH } from "./acgme/caseModel";
-import { type FilingState, isSent } from "./acgme/filingStatus";
+import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, owed } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { isSample, withoutSamples } from "./sample";
@@ -63,6 +63,13 @@ export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
 }
 
 /**
+ * What keeps a log row in To finish: a field the form needs, or a note to confirm. S-353 (D-119): once the resident says
+ * the case is completely logged on ACGME a note alone does not, so such a case is to finish or it counts, never both.
+ */
+export const rowOwes = (c: AcgmeCase, state?: { status?: string }): boolean =>
+  caseProblems(asGiven(c)).length > 0 || (!!c.reconcile?.length && !isByWord(state));
+
+/**
  * "To finish": case records logged with fields still owed, and case-log drafts saved to finish later (their reconcile
  * notes or the fields ACGME still needs). Owed fields are named, never just counted.
  */
@@ -92,8 +99,8 @@ export function toFinish(
   const fromLog: ToFinish[] = withoutSamples(log)
     .filter((c) => actionable(c.caseId))
     .filter((c) => !linked.has(c.caseId) || (c.reconcile ?? []).some((n) => !n.startsWith(FINISH)))
+    .filter((c) => rowOwes(c, states[c.caseId]))
     .map(asGiven)
-    .filter((c) => (c.reconcile ?? []).length > 0 || caseProblems(c).length > 0)
     .map((c) => ({
       kind: "log",
       id: c.caseId,

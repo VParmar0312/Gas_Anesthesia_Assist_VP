@@ -10,7 +10,7 @@ import { needsReview, notYetFileable, readyToFile, type Reviews } from "../../co
 import { BY_WORD, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
 import type { CaseStage } from "../../components/flow/model";
-import { toFinish } from "../../content/todayCases";
+import { rowOwes, toFinish } from "../../content/todayCases";
 import { knownFacts, owed, type GasCase } from "../../content/caseWorkspace";
 import { dayTitle, dayTitleIn } from "../../utils/dayTitle";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
@@ -182,10 +182,10 @@ export function loggedCard(
   if (status === "filed") return { ...at("filed", "Filed on ACGME"), standing: true };
   if (status === "submitted") return at("ready", "confirm on ACGME");
   if (inPreparation) return at("preparing", "finish in preparation");
+  // S-351: neutral, as a changed case; green is for a case Gas read on the list.
+  if (isByWord({ status }) && !rowOwes(c, { status })) return { ...at("planned", BY_WORD), standing: true };
   if ((c.reconcile ?? []).length) return toFinishCard(c, today);
   if (caseProblems(c).length) return at("toFinish");
-  // S-351: neutral, as a changed case; green is for a case Gas read on the list.
-  if (isByWord({ status })) return { ...at("planned", BY_WORD), standing: true };
   if (notYetFileable(c, today)) {
     const from = fileFromLine(c.date, today);
     return at("planned", from.charAt(0).toLowerCase() + from.slice(1));

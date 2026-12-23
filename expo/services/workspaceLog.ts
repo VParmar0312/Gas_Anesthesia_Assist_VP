@@ -5,6 +5,7 @@ import { pageAsRow, pageMeetsRow, rowAsPage, type GasCase } from "../content/cas
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
+import { withWord } from "../content/acgme/onAcgme";
 import { sameOlder } from "../content/acgme/trash";
 import { confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
@@ -60,8 +61,9 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
  * copy can be the newer one. S-488: so is another copy of an older case that is here, held if the skipped one may be on
  * ACGME; but a finished one takes the place, and the hold, of a copy here still to finish that has no page. One in Trash gives way to a
  * copy that is finished or sent. S-487: a page here that read Removed from log is logged again with its row.
+ * S-353: `onAcgme` holds the labels the resident says are on ACGME; only a row added here takes their word.
  */
-export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false) =>
+export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = []) =>
   cases.change((lists) => {
     const here = new Set(lists.log.map((r) => r.caseId));
     const deleted = new Set(lists.trash.map((t) => t.case.caseId).filter((id) => !here.has(id)));
@@ -89,7 +91,8 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
     const spare = (r: AcgmeCase) => !!twin(r, old) || instead.some((c) => c !== r && sameOlder(c, r));
     const twins = wanted.filter(spare);
     const { merged, added, kept } = mergeById(old, wanted.filter((r) => !spare(r)), (c) => c.caseId);
-    const now = holdTwins({ ...lists, log: old }, rows, new Date());
+    const said = merged.slice(old.length).map((r) => r.caseId).filter((id) => onAcgme.includes(id));
+    const now = holdTwins({ ...lists, log: old, filing: withWord(lists.filing, said, new Date()) }, rows, new Date());
     const filing = replaced.size ? { ...now } : now;
     for (const [x, r] of replaced) {
       const mine = filing[x.caseId];

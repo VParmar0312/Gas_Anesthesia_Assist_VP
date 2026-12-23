@@ -95,6 +95,7 @@ import {
   readyToFile,
   requiredReviews,
 } from "../../content/acgme/batch";
+import { rowOwes } from "../../content/todayCases";
 import {
   filingAll,
   holdRun,
@@ -778,7 +779,7 @@ function FilingSession({
 
   // S-351: on ACGME by the resident's word. Nothing to fill, copy or submit, so the ACGME tab never opens.
   if (isByWord(state)) {
-    const owes = !complete || (!!reviews && needsReview(c, reviews));
+    const owes = rowOwes(c, state) || !!reviews?.has(c.caseId);
     return (
       <Screen title={fileTitle(c)} subtitle={fileSubtitle(c, STATUS[state.status], today)} back>
         <Card>
