@@ -114,6 +114,7 @@ function SettingsForm() {
     [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
+    [restoreFailed, setRestoreFailed] = useState(""),
     [leftOut, setLeftOut] = useState({ n: 0, from: "", text: "" }),
     [failure, setFailure] = useState(""),
     [homeSite, setSiteDraft] = useState(p.homeSite ?? ""),
@@ -122,6 +123,11 @@ function SettingsForm() {
       key: "homeSite" | "homeAttending";
       text: string;
     } | null>(null);
+  // S-499: drawn outside <Private>, as `message` is: a restore can end after Gas has locked and its button is gone.
+  const onRestoreError = (reason: string) => {
+    setRestoreFailed(reason);
+    setMessage("");
+  };
   const today = useLocalDay();
   const residency = homeResidency();
   const [datesOpen, setDatesOpen] = useState(false);
@@ -515,6 +521,8 @@ function SettingsForm() {
         </Txt>
       </Accordion>
       <Accordion title="Data: export, backup, import, recovery" tone="slate">
+        {/* S-499: every button here gives out, adds or replaces the resident's records, so none is drawn while locked. */}
+        <Private>
         {/* S-097: one file with everything; each file below holds a part. */}
         <View style={{ gap: 8 }}>
           <AsyncButton
@@ -622,6 +630,7 @@ function SettingsForm() {
                 const f = await pickTextFile("backup");
                 if (f) await restoreBackup(f.text);
               }}
+              onError={onRestoreError}
             />
             <Field
               label="Backup JSON"
@@ -636,6 +645,7 @@ function SettingsForm() {
                 await restoreBackup(restore);
                 setRestore("");
               }}
+              onError={onRestoreError}
             />
           </View>
         </Accordion>
@@ -710,6 +720,7 @@ function SettingsForm() {
           />
         </Accordion>
         <Recovery />
+        </Private>
       </Accordion>
       <Accordion
         title="Feedback: what you saw, with the build filled in"
@@ -750,6 +761,11 @@ function SettingsForm() {
           )}
         </Accordion>
       </Accordion>
+      {restoreFailed && (
+        <Revealed key={restoreFailed} say={restoreFailed}>
+          <Notice error>{restoreFailed}</Notice>
+        </Revealed>
+      )}
       {message && (
         <Revealed key={message} say={message}>
           <Notice>{message}</Notice>

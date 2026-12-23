@@ -71,6 +71,8 @@ export function unlock(purpose: "automatic" | "unlock" = "unlock") {
   );
 }
 
+const NOT_CHANGED = "Not changed: Face ID or the passcode did not pass.";
+
 /** Change the lock; turning it off or lengthening the timeout asks for Face ID or the passcode first. */
 export async function changeLock(from: LockSetting, to: LockSetting) {
   if (
@@ -82,6 +84,18 @@ export async function changeLock(from: LockSetting, to: LockSetting) {
     return false;
   await appLockStore.update(() => to);
   return true;
+}
+
+/** S-499: a change Recovery makes to the stored lock, which may weaken it: the same check comes first. */
+export async function afterCheck(change: () => Promise<void>) {
+  if (
+    appLockStore.snapshot().data.enabled &&
+    !(await session.authenticate("settings", () =>
+      checkOwner("Change the app lock"),
+    ))
+  )
+    throw Error(NOT_CHANGED);
+  await change();
 }
 
 /** Root layout: track the lock and the background cover. */
@@ -285,9 +299,7 @@ export function AppLockSettings() {
     );
   const change = async (to: LockSetting) => {
     const ok = await changeLock(setting, to);
-    setNote(
-      ok ? undefined : "Not changed: Face ID or the passcode did not pass.",
-    );
+    setNote(ok ? undefined : NOT_CHANGED);
   };
   return (
     <>

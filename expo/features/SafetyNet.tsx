@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Heading, Txt, useTheme } from "../components/ui";
 import { space } from "../constants/theme";
 import { CrisisChip } from "./CrisisChip";
+import { Private } from "./AppLock";
 import Recovery from "./Recovery";
 import {
   CLEAR,
@@ -137,7 +138,9 @@ function Fallback({
       ) : null}
       <Button title={TRY_AGAIN} onPress={onRetry} />
       {recoveryHere ? (
-        <Recovery />
+        <Private>
+          <Recovery />
+        </Private>
       ) : (
         <Button title={OPEN_RECOVERY} subtle onPress={() => router.push(RECOVERY)} />
       )}

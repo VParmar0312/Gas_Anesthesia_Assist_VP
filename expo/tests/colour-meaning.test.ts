@@ -744,7 +744,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/plan/index.tsx": 1,
       // U3.7 fix pass (S-083): the second is Preferences' main site or usual attending refused as patient
       // information (content/onboarding.ts homeName: the log sheet's typedProblem, drawn as QuestionCard draws it).
-      "app/(tabs)/today/about.tsx": 2,
+      "app/(tabs)/today/about.tsx": 3,
       "app/(tabs)/today/index.tsx": 1,
       "app/(tabs)/today/pediatric-setup.tsx": 1,
       "app/(tabs)/today/preflight.tsx": 1,

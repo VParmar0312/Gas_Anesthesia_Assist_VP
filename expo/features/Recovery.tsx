@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Accordion, Txt, Button, AsyncButton, Notice } from "../components/ui";
 import { caseText, restoreAsk, removeAsk, unreadName } from "../content/storeHealth";
 import { UNREAD_LIMIT, type Unread } from "../content/storedCase";
-import { acgmeCaseStore, allStores, caseRecords, filingStore, trashStore, useCaseProblems, workspaceStore } from "../services/data";
+import { acgmeCaseStore, allStores, appLockStore, caseRecords, filingStore, trashStore, useCaseProblems, workspaceStore } from "../services/data";
 import { previousFilings, resetFilings } from "../services/filingRestore";
+import { afterCheck } from "./AppLock";
 import { Revealed } from "./Refused";
 
 // S-238: a reset or an older filing record never makes a case look unsent.
@@ -24,6 +25,8 @@ type Pending = {
   ask?: string;
   done?: string;
   danger?: boolean;
+  /** S-499: it changes the app lock, so Face ID or the passcode comes first, as in the lock's own settings. */
+  lock?: boolean;
 };
 /** Where a question and its answer are drawn: under the buttons of case `n`, of Remove all, or after the stores. */
 const ALL = Infinity;
@@ -66,7 +69,7 @@ export default function Recovery() {
             title="Confirm recovery action"
             danger={pending.danger}
             action={async () => {
-              await pending.action();
+              await (pending.lock ? afterCheck(pending.action) : pending.action());
               setMessage(pending.done ?? `${pending.label} completed.`);
               setPending(null);
             }}
@@ -162,6 +165,7 @@ export default function Recovery() {
                   ask(STORES, {
                     label: `Restore previous ${name}`,
                     action: previous(store),
+                    lock: Object.is(store, appLockStore),
                   })
                 }
               />
@@ -170,7 +174,7 @@ export default function Recovery() {
               title={`Reset ${name}`}
               subtle
               onPress={() =>
-                ask(STORES, { label: `Reset ${name}`, action: reset(store) })
+                ask(STORES, { label: `Reset ${name}`, action: reset(store), lock: Object.is(store, appLockStore) })
               }
             />
           </React.Fragment>

@@ -178,10 +178,11 @@ test("U2.5: when the tab layer itself fails, Crisis opens the v1.0.0 protocols o
   // S-116, table procedure (program §4.4): was `\{tabLayer \? \(\s*<Recovery \/>...`. Recovery is still drawn in place when
   // the tab layer failed (recoveryInPlace(true, ...) is true, pinned below), and now also when the recovery screen itself
   // is the one that failed; the button stays everywhere else.
-  assert.match(fallback, /\{recoveryHere \? \(\s*<Recovery \/>\s*\) : \(\s*<Button title=\{OPEN_RECOVERY\}/);
+  assert.match(fallback, /\{recoveryHere \? \(\s*<Private>\s*<Recovery \/>\s*<\/Private>\s*\) : \(\s*<Button title=\{OPEN_RECOVERY\}/);
   assert.match(fallback, /const recoveryHere = recoveryInPlace\(tabLayer, segments, pathname\);/);
   assert.equal(recoveryInPlace(true, ["(tabs)", "today"], "/today"), true, "the tab layer failed: recovery in place");
   assert.match(net, /import Recovery from "\.\/Recovery";/);
+  assert.match(net, /import \{ Private \} from "\.\/AppLock";/);
   assert.match(net, /const segments = useSegments\(\);\s*return \(\s*<Boundary\s+resetKey=\{pathname\}\s+tabLayer=\{tabLayerFailed\(root, segments\[0\]\)\}\s+rootCrisis=\{rootCrisisNeeded\(root, segments, pathname\)\}\s*>/);
   // The fallback scrolls, so drawn-in recovery never pushes Crisis off a small screen's reach.
   assert.match(fallback, /<ScrollView/);
