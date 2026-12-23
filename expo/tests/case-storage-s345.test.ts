@@ -444,6 +444,10 @@ print(json.dumps(k.judge(*json.loads(sys.argv[1]))))`, JSON.stringify(args)]);
   assert.deepEqual(judge("log", before, after, after, "G-NEW22"), ["at the kill: its page still says Planned"]);
   assert.deepEqual(judge("log", before, kill, kill, "G-NEW22"), ["S-252 repair after reopening: its page is marked logged"]);
   assert.equal(judge("log", before, kill, state(["G-A", "G-NEW22", "G-NEW22"], true), "G-NEW22").length, 1, "a duplicate");
+  // S-348: on the case records the row and its page are one write.
+  const [was, whole, half] = [before, after, kill].map((s) => ({ ...s, source: "records" }));
+  assert.deepEqual(judge("log", was, whole, whole, "G-NEW22"), []);
+  assert.deepEqual(judge("log", was, half, whole, "G-NEW22"), ["at the kill: its page is marked logged too, in the same write"]);
   assert.deepEqual(judge("note", before, before, before), []);
   assert.equal(judge("note", before, before, kill).length, 1);
   const held = state(["G-A"], false, { "G-A": "submitted" });

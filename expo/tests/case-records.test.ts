@@ -185,6 +185,25 @@ test("S-347: 1,000 new cases are written 100 at a time, with one manifest write 
   assert.equal(labels(await launch(a.disk)).length, 1000);
 });
 
+test("S-347: a take-back cut short after the last moved case was deleted: nothing named", async () => {
+  const d = await oldPhone({ pages: [page("p2", G(2), false)], log: [row(G(1))], trash: [], filing: {} });
+  await (await launch(d)).pages.update(() => []);
+  assert.equal(d.text(recordKey(2)), undefined);
+  let cut = 0;
+  for (let extra = 0; extra < 8; extra++) {
+    const e = d.clone();
+    const a = await launch(e);
+    const from = a.raw.steps;
+    a.raw.refuse = (step, n) => step === "file" && n === from + 2;
+    a.raw.killAt = from + 3 + extra;
+    await a.log.update((v) => [...v, row(G(7)), row(G(8)), row(G(9))]).catch(() => {});
+    const b = await launch(e);
+    if (b.records.problems().notComplete) cut++;
+    assert.deepEqual(b.named(), [], `killed ${extra} steps later`);
+  }
+  assert.ok(cut, "the take-back was cut short at least once");
+});
+
 test("S-347: a group refused at its 1st, 61st or 100th case is taken back whole; killed inside that, the file added again completes it", async () => {
   const base = await phone(1);
   const rows = Array.from({ length: 100 }, (_, i) => row(`G-R${String(i).padStart(4, "0")}`));

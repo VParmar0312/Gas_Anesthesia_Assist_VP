@@ -244,11 +244,13 @@ def judge(point, before, at_kill, after, label=None, sent=None):
                 (after == before, "after reopening: the same")]
     if point == "log":
         page = lambda s: [p["logged"] for p in s["pages"] if p["label"] == label]
+        whole = before["source"] == "records"  # the four old stores are written one after the other
         return [(at_kill["log"] == [*before["log"], label], f"at the kill: {label} is in the log once, after the others"),
+                (page(at_kill) == [True], "at the kill: its page is marked logged too, in the same write") if whole else
                 (page(at_kill) == [False] and at_kill["pages"] == before["pages"], "at the kill: its page still says Planned"),
                 (rest(at_kill, "log", "pages") == rest(before, "log", "pages"), "at the kill: Trash and receipts unchanged"),
                 (rest(after, "pages") == rest(at_kill, "pages"), "after reopening: log, Trash and receipts are as at the kill"),
-                (page(after) == [True], "S-252 repair after reopening: its page is marked logged")]
+                (page(after) == [True], "after reopening: its page is marked logged" if whole else "S-252 repair after reopening: its page is marked logged")]
     held = {**before["filing"], label: "submitted"}
     return [(at_kill["filing"] == held, f"at the kill: {label} is saved as submitted, no other receipt changed"),
             (rest(at_kill, "filing") == rest(before, "filing"), "at the kill: pages, log and Trash unchanged"),
