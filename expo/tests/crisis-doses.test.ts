@@ -73,6 +73,6 @@ test("S-350: a v1 step's dose too long for the words' column keeps its plain spa
 test("S-350: both crisis pages draw the number in the numeral weight and figures; v1 adds no size and no colour", () => {
   assert.ok(flat("app/(tabs)/or/crisis", "[protocolId].tsx").includes('<Highlighted text={a.detail} tone="slate" size={17} numeral />'));
   const v1 = flat("app/appstore/crisis", "[protocolId].tsx");
-  assert.ok(v1.includes("<Text key={i}><Text style={styles.stepDose}>{p.value}</Text>{p.unit}</Text> : p.text"));
+  assert.ok(v1.includes("<Text key={i}><Text style={styles.stepDose}>{p.value}</Text>{drawnUnit(p.unit ?? \"\", p.value, room)}</Text> : p.text"));
   assert.ok(v1.includes("stepDose: { fontWeight: textRoles.numeral.fontWeight, fontVariant: textRoles.numeral.fontVariant, },"));
 });

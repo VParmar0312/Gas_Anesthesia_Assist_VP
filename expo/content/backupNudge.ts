@@ -13,7 +13,7 @@ const daysTo = (day: string, today: string) => Math.round((Date.parse(today) - D
 
 /** "Last backup: Fri 11 Dec, 12 days ago". */
 export function lastBackupLine(at: string | undefined, today: string): string {
-  if (!at) return "No full backup of Gas yet";
+  if (!at) return "No full backup made on this phone yet";
   const day = dayOf(at);
   const n = daysTo(day, today);
   const ago = n <= 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`;
@@ -43,5 +43,5 @@ export function backupNudge(
     : newer.map((c) => (loggedAt.get(c.caseId) ? dayOf(loggedAt.get(c.caseId)!) : c.date)).reduce((a, b) => (a < b ? a : b));
   if (daysTo(since, today) < MONTH) return null;
   const cases = `${newer.length} case${newer.length === 1 ? "" : "s"}`;
-  return last ? `${cases} since your last backup.` : `${cases} and no full backup of Gas yet.`;
+  return last ? `${cases} since your last backup.` : `${cases} and no full backup made on this phone yet.`;
 }

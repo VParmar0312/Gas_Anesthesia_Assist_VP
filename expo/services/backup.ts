@@ -188,14 +188,16 @@ function withSettings(p: Preferences, s: Partial<Preferences>): Preferences {
  * One logged from Siri since is known by its day and words. A row of the file's own log is another case, spoken alike:
  * the file lists this one as waiting beside it. And one row is one case, so it takes the place of one item only.
  */
-async function holdWaiting({ board, siri }: BackupRest, inFile: ReadonlySet<string>): Promise<{ board: PlannedCase[]; siri: InboxItem[] }> {
+async function holdWaiting({ board, siri }: BackupRest, inFile: ReadonlySet<string>, madeAt: number): Promise<{ board: PlannedCase[]; siri: InboxItem[] }> {
   const rows = [...acgmeCaseStore.snapshot().data, ...trashStore.snapshot().data.map((t) => t.case)];
   const onBoard = new Set(boardStore.snapshot().data.map((p) => p.draft.caseId));
   const inInbox = new Set(siriInboxStore.snapshot().data.map((i) => i.id));
   const planned = waitingOnBoard(board).filter((p) => !onBoard.has(p.draft.caseId));
   const labels = new Set([...rows, ...workspaceStore.snapshot().data.map((c) => c.draft)].map((c) => c.caseId));
   for (const id of [...onBoard, ...planned.map((p) => p.draft.caseId)]) labels.add(id);
-  const since = rows.filter((c) => !inFile.has(c.caseId));
+  // Trash is not in the file, so one in Trash since before the file was made is another case too.
+  const before = new Set(trashStore.snapshot().data.filter((t) => Date.parse(t.deletedAt) < madeAt).map((t) => t.case.caseId));
+  const since = rows.filter((c) => !inFile.has(c.caseId) && !before.has(c.caseId));
   const loggedSince = (i: InboxItem) => {
     const at = since.findIndex((c) => c.date === i.capturedOn && c.note === i.clean.slice(0, NOTE_LIMIT));
     return at >= 0 && since.splice(at, 1).length > 0;
@@ -229,7 +231,8 @@ export async function restoreRest({ parts, rest, exportedAt }: BackupFile, newPh
     const merged = addRotations(v, rest.rotations);
     return { merged, added: merged.length - v.length };
   });
-  const waiting = await holdWaiting(rest, new Set(parts.flatMap((p) => (p.kind === "acgme" ? p.cases.map((c) => c.caseId) : []))));
+  const inFile = new Set(parts.flatMap((p) => (p.kind === "acgme" ? p.cases.map((c) => c.caseId) : [])));
+  const waiting = await holdWaiting(rest, inFile, Date.parse(exportedAt ?? "") || 0);
   await add("Tonight's board", boardStore, (v) => mergeById(v, waiting.board, (p) => p.draft.caseId));
   await add("Cases from Siri", siriInboxStore, (v) => mergeById(v, waiting.siri, (i) => i.id));
   await add("Case targets", targetStore, (v) => ({

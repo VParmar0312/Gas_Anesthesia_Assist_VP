@@ -211,8 +211,16 @@ export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?
 }
 
 /** S-503: a unit drawn on iOS, which may end a line after a slash ("2 mg/" then "kg IV"): a word joiner after each slash
- * holds it, unless openTooLong marked a break there. */
-export const wholeUnit = (unit: string) => unit.replace(/\/(?!\u200B)/g, "/\u2060");
+ * holds it, unless openTooLong marked a break there. A dose too wide for its column leaves its number instead and goes to
+ * the next line whole; one with nothing to break at keeps its slashes, so it is never cut inside "kg" or "min". */
+export function wholeUnit(unit: string, value = "", room?: DoseRoom): string {
+  const width = (s: string, size: number) => drawnWidth(s, size, room!.scale);
+  if (room && width(value, room.numberSize) + width(unit, room.unitSize ?? 16) > (room.column ?? room.line)) {
+    if (!/^\u00A0|\u200B/.test(unit)) return unit;
+    unit = unit.replace(/^\u00A0/, " ");
+  }
+  return unit.replace(/\/(?!\u200B)/g, "/\u2060");
+}
 
 /** s5-a: the route after a chip's unit, on a line of its own when number, unit and route together are too long for one
  * ("300 mg" / "PO"; it was cut as "300 mg P" / "O"). `opened` says the unit has already left its number. */
@@ -248,7 +256,7 @@ export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
       // A "per" the highlighter leaves outside the token ("120 mg" then "/day") belongs to the unit.
       const range = RANGE_AT_START.exec(p.text)?.[0] ?? p.text;
       const next = parts[i + 1];
-      carry = next && !next.strong ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
+      carry = next && !next.strong ? (/^(?:\/[a-z]+)+/i.exec(next.text)?.[0] ?? "") : "";
       const stuck = room && (room.scale >= AX1 || room.column) ? stuckTo(line, start, end + carry.length) : undefined;
       // Two amounts written as one ("1 g/250 mL") part at their slash when too long (below), so each counts alone.
       if (stuck && i > 1 && parts[i - 1].text === "/") stuck.before = "";
@@ -400,7 +408,7 @@ export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
     }
     if (i > 0 && parts[i - 1].kind !== "plain") {
       const next = parts[i + 1];
-      const per = next && next.kind === "plain" ? (/^\/[a-z]+/i.exec(next.text)?.[0] ?? "") : "";
+      const per = next && next.kind === "plain" ? (/^(?:\/[a-z]+)+/i.exec(next.text)?.[0] ?? "") : "";
       const number = out[out.length - 1];
       // Only the hero is drawn at the room's number size; every other number takes the numeral role.
       const own = room && number.kind !== "hero" ? { ...room, numberSize: 17 } : room;

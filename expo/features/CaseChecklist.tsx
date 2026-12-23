@@ -68,7 +68,7 @@ export function Highlighted({
         // in the unit role (400, muted) at the running text's size; the two never split (keepTogether).
         <Text key={i}>
           <Text style={{ ...textRoles.numeral, color: t.text }}>{p.value}</Text>
-          {p.unit ? <Text style={{ fontWeight: "400", color: t.muted }}>{drawnUnit(p.unit)}</Text> : null}
+          {p.unit ? <Text style={{ fontWeight: "400", color: t.muted }}>{drawnUnit(p.unit, p.value, room)}</Text> : null}
         </Text>
       ) : p.strong ? (
         <Text
@@ -80,7 +80,8 @@ export function Highlighted({
             fontVariant: ["tabular-nums"],
           }}
         >
-          {drawnUnit(p.text)}
+          {p.value}
+          {drawnUnit(p.unit ?? "", p.value, room)}
         </Text>
       ) : (
         <Text key={i}>{p.text}</Text>

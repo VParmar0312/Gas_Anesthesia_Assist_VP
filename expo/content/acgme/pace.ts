@@ -77,8 +77,9 @@ export function paceRows(
   );
   const out = rows.map((row) => {
     const pr = rules.minimums.find((m) => m.id === row.ruleId)?.pr ?? "";
-    const expected = Math.round(row.minimum * f);
     const early = row.early ?? 0;
+    // S-497: from the first-year cases to the minimum, so "on pace" and the forecast agree.
+    const expected = Math.round(early + Math.max(0, row.minimum - early) * f);
     // Too early for a rate (under 5% of the three years): no forecast rather than a wild one.
     const forecast = f >= 0.05 ? early + Math.round((row.completed - early) / f) : null;
     const met = row.completed >= row.minimum && !majorityShort(row);

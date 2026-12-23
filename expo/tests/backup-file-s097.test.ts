@@ -265,6 +265,18 @@ test("S-097: Siri cases in the same words on one day, one of them logged, all co
   assert.equal(a.data.siriInboxStore.snapshot().data.length, 1);
 });
 
+test("S-097: a Siri case deleted before the backup does not stand in for one in the same words that still waits", async (t) => {
+  at(t, NOW);
+  const a = await open(t);
+  const text = "72 year old cataract MAC ASA 3";
+  await a.data.siriInboxStore.update(() => [spoken("s2", text)]);
+  const gone = { ...row("G-GNEA2", "2026-12-21"), note: a.data.siriInboxStore.snapshot().data[0].clean } as AcgmeCase;
+  await a.data.trashStore.update(() => [{ case: gone, deletedAt: later(-1).toISOString() }]);
+  const file = await a.backUp();
+  await a.data.siriInboxStore.update(() => []);
+  assert.match(await a.choose(file), /Cases from Siri: added 1\./);
+});
+
 test("S-097: a file with a damaged part, or from a newer Gas, writes nothing; what this Gas does not know is ignored", async (t) => {
   at(t, NOW);
   const a = await open(t);
@@ -476,7 +488,7 @@ test("S-097: only a full backup that was shared counts as one; the CSV and the s
   await a.backUp();
   for (const title of ["Export CSV", "Export full backup (JSON)"]) await press(log.draw(), title);
   assert.deepEqual([dates(), a.said(log)], [[undefined, undefined], []], "the sheet was closed");
-  assert.ok(a.said(a.about, "Txt").includes("No full backup of Gas yet"));
+  assert.ok(a.said(a.about, "Txt").includes("No full backup made on this phone yet"));
   a.sheet.shared = true;
   await press(log.draw(), "Export CSV");
   assert.deepEqual(dates(), [undefined, NOW.toISOString()]);
@@ -552,7 +564,7 @@ test("S-097: the line on the Log tab: only with cases newer than a backup a mont
   const rows = [row("G-AAAA1", "2026-10-01"), row("G-AAAA2", "2026-12-20"), { ...row("G-AAAA3", "2026-01-01"), sample: true } as AcgmeCase];
   const pages = [logged("G-AAAA1", 82), logged("G-AAAA2", 2)];
   const line = (more: object, log = rows, on = pages) => backupNudge(log, on, more, today);
-  assert.equal(line({}), "2 cases and no full backup of Gas yet.");
+  assert.equal(line({}), "2 cases and no full backup made on this phone yet.");
   assert.equal(line({}, [rows[1]]), null, "the first case is not a month old");
   assert.equal(line({ lastBackupAt: ago(30) }), "1 case since your last backup.");
   assert.equal(line({ lastBackupAt: ago(29) }), null);
@@ -561,10 +573,10 @@ test("S-097: the line on the Log tab: only with cases newer than a backup a mont
   assert.equal(line({ lastBackupAt: ago(40) }, [row("G-AAAA2", "2026-08-01")]), "1 case since your last backup.");
   assert.equal(line({ lastBackupAt: ago(40) }, rows, []), "1 case since your last backup.");
   assert.equal(line({ backupNudgeHiddenAt: ago(29) }), null);
-  assert.equal(line({ backupNudgeHiddenAt: ago(30) }), "2 cases and no full backup of Gas yet.");
+  assert.equal(line({ backupNudgeHiddenAt: ago(30) }), "2 cases and no full backup made on this phone yet.");
   assert.deepEqual(
     [undefined, ago(0), ago(1), ago(11), new Date(NOW.getTime() - 400 * DAY).toISOString()].map((x) => lastBackupLine(x, today)),
-    ["No full backup of Gas yet", "Last backup: Tue 22 Dec, today", "Last backup: Mon 21 Dec, yesterday", "Last backup: Fri 11 Dec, 11 days ago", "Last backup: Mon 17 Nov 2025, 400 days ago"],
+    ["No full backup made on this phone yet", "Last backup: Tue 22 Dec, today", "Last backup: Mon 21 Dec, yesterday", "Last backup: Fri 11 Dec, 11 days ago", "Last backup: Mon 17 Nov 2025, 400 days ago"],
   );
 });
 
@@ -574,12 +586,12 @@ test("S-097: the line backs up or goes away; it is not drawn while the case log 
   await a.data.acgmeCaseStore.update(() => [row("G-AAAA1", "2026-10-01")]);
   const nudge = () => screen("features/log/BackupNudge.tsx", a.data, a.modules);
   const texts = (s: ReturnType<typeof nudge>) => s.draw("BackupNudge").filter((n) => n.type === "Txt").map(textIn);
-  assert.deepEqual(texts(nudge()), ["1 case and no full backup of Gas yet."]);
+  assert.deepEqual(texts(nudge()), ["1 case and no full backup made on this phone yet."]);
   await press(nudge().draw("BackupNudge"), "Not now");
   assert.deepEqual(texts(nudge()), []);
   at(t, later(31));
   const s = screen("features/log/BackupNudge.tsx", a.data, { ...a.modules, "services/useServiceDay": { useLocalDay: () => "2027-01-22" } });
-  assert.deepEqual(texts(s), ["1 case and no full backup of Gas yet."]);
+  assert.deepEqual(texts(s), ["1 case and no full backup made on this phone yet."]);
   await press(s.draw("BackupNudge"), "Back up Gas");
   assert.ok(a.files["gas-backup.json"].includes("G-AAAA1"));
   assert.deepEqual(texts(s), [`Backup exported. ${BACKUP_NOTE}`]);

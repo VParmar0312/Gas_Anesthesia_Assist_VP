@@ -9,7 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
-import { CitationPanel, Notice, useDoseRoom } from '@/components/ui';
+import { CitationPanel, Notice, drawnUnit, useDoseRoom } from '@/components/ui';
 import { gridStacked } from '@/components/ui/clinical';
 import { highlightParts, keepTogether, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
@@ -167,11 +167,11 @@ export default function ProtocolDetailScreen() {
                   </Text>
                   {step.detail && (
                     <Text
-                      accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room)}
+                      accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.detail, room) ?? step.detail}
                       style={[styles.stepDetail, isDone && styles.stepDetailDone]}
                     >
                       {keepTogether(highlightParts(step.detail), room).map((p, i) =>
-                        p.strong ? <Text key={i}><Text style={styles.stepDose}>{p.value}</Text>{p.unit}</Text> : p.text,
+                        p.strong ? <Text key={i}><Text style={styles.stepDose}>{p.value}</Text>{drawnUnit(p.unit ?? "", p.value, room)}</Text> : p.text,
                       )}
                     </Text>
                   )}

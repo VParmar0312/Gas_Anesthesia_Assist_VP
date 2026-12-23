@@ -84,4 +84,13 @@ test("S-497: first-year cases of a four-year program count, but do not raise the
   assert.deepEqual(at("2028-07-01", firstYear), [12, 12, 28]);
   // 12 first, then 8 in the first third of the CA years: 12 + 8 x 3.
   assert.deepEqual(at("2028-07-01", [...firstYear, ...Array.from({ length: 8 }, () => "2027-12-01")]), [20, 36, 4]);
+  // "On pace" says what the forecast says: none since the first year is behind, on every day of the CA years.
+  const late = (today: string, dates: string[]) => paceRows(deriveRequirements([], blocks(dates), paceStart(four)).filter((x) => x.id === "block"), four, today)[0];
+  const r = late("2028-07-01", firstYear);
+  assert.deepEqual([r.status, r.expected, r.behindBy], ["behind", 21, 9]);
+  for (const day of ["2027-09-15", "2028-03-01", "2029-06-30", "2030-06-01"])
+    for (const since of [0, 3, 8, 15, 27]) {
+      const x = late(day, [...firstYear, ...Array.from({ length: since }, () => "2027-08-01")]);
+      assert.ok(x.status === "on pace" ? x.shortfall <= 1 : x.shortfall > 0, `${day}, ${since} since: ${x.status}, short ${x.shortfall}`);
+    }
 });

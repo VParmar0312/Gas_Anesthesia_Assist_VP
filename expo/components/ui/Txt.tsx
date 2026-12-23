@@ -53,7 +53,8 @@ export function useDoseRoom(numberSize: number, unitSize = 16): DoseRoom {
 }
 
 /** S-503: a dose's unit as drawn. The web never breaks after a slash, and its scripts read the text as written. */
-export const drawnUnit = (unit: string) => (Platform.OS === "web" ? unit : wholeUnit(unit));
+export const drawnUnit = (unit: string, value?: string, room?: DoseRoom) =>
+  Platform.OS === "web" ? unit : wholeUnit(unit, value, room);
 
 /** <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role. */
 function RoleTxt({

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { AX1, categoryTone, roleCap, roleStyle, textRoles, typeScale, type TextRole } from "../constants/theme";
-import { doseLineParts, unbreakable, wholeUnit } from "../utils/highlight";
+import { doseLineParts, doseLineRuns, highlightParts, keepTogether, unbreakable, wholeUnit } from "../utils/highlight";
 import { dayTitle } from "../utils/dayTitle";
 import { propofolDoses } from "../content/drugDetails";
 import { checkedDrugs } from "../content/drugChecks";
@@ -252,4 +252,12 @@ test("S-503: a unit's slash is held on the phone, a marked break stays, and the 
   assert.equal(wholeUnit("\u00A0mg/kg"), "\u00A0mg/\u2060kg");
   assert.equal(wholeUnit("\u200Bmcg/\u200Bkg/\u200Bmin"), "\u200Bmcg/\u200Bkg/\u200Bmin");
   assert.equal(wholeUnit("mcg/kg/min IV").replace(/\u2060/g, ""), "mcg/kg/min IV");
+  // Too wide for the column: the unit goes to the next line whole. With no space to break at, it keeps its slashes.
+  const room = { line: 180, numberSize: 17, scale: 1.353 };
+  assert.equal(wholeUnit("\u00A0mcg/kg/min", "50\u2060–\u2060100", room), " mcg/\u2060kg/\u2060min");
+  assert.equal(wholeUnit("\u00A0mcg/kg/min", "50\u2060–\u2060100", { ...room, line: 300 }), "\u00A0mcg/\u2060kg/\u2060min");
+  assert.equal(wholeUnit("mcg/kg/min IV", "50\u2060–\u2060100", room), "mcg/kg/min IV");
+  // Every "per" belongs to the unit: "18 units/kg/hr" was held at its first slash only.
+  assert.ok(keepTogether(highlightParts("18 units/kg/hr")).some((p) => p.strong && p.unit === "\u00A0units/kg/hr"));
+  assert.ok(doseLineRuns("18 units/kg/hr").some((x) => x.kind === "unit" && x.text === "\u00A0units/kg/hr"));
 });

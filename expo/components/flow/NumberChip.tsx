@@ -73,7 +73,7 @@ export function NumberChip({
       {after ? (
         <>
           {"\u00A0"}
-          <Text style={{ ...textRoles.body, color: t.muted }}>{drawnUnit(after)}</Text>
+          <Text style={{ ...textRoles.body, color: t.muted }}>{drawnUnit(after, value, { ...room, column: room.line + 68 })}</Text>
         </>
       ) : null}
       {basis ? (

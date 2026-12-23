@@ -51,6 +51,8 @@ export function DoseLine({
   const numeral = useRoleStyle("numeral");
   const numeralProps = useRoleProps("numeral");
   const room = useDoseRoom((noHero ? textRoles.numeral : textRoles.numeralLarge).fontSize);
+  // The page's own column: a checklist row, which `room` is measured for, is 68 pt narrower.
+  const wide = { ...room, column: room.line + 68 };
   const products = useContext(ProductLines);
   const span = chip ? doseChipSpan(text) : null;
   const draw = (s: string) =>
@@ -73,7 +75,7 @@ export function DoseLine({
         </Text>
       ) : p.kind === "unit" ? (
         <Text key={i} style={{ fontWeight: "400", color: t.muted }}>
-          {drawnUnit(p.text)}
+          {drawnUnit(p.text, runs[i - 1]?.text, wide)}
         </Text>
       ) : (
         p.text
