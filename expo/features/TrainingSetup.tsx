@@ -25,30 +25,37 @@ import type { Residency } from "../content/acgme/pace";
 import { useLocalDay } from "../services/useServiceDay";
 import { Private } from "./AppLock";
 
-/** `saved` (S-301): the residency on file, to change; without it the form starts empty. */
+export const NO_DATES = { start: "", length: "3 years" };
+/**
+ * `saved` (S-301): the residency on file, to change; without it the form starts empty. `draft`: the owner's own state for
+ * what is typed, for an owner that takes this form away while Gas is locked.
+ */
 export function ResidencyForm({
   saved,
   onSaved,
+  draft,
 }: {
   saved?: Residency;
   onSaved?: () => void;
+  draft?: [typeof NO_DATES, (d: typeof NO_DATES) => void];
 }) {
   const today = useLocalDay();
-  const [start, setStart] = useState(saved?.start ?? "");
-  const [length, setLength] = useState(saved?.years === 4 ? "4 years" : "3 years");
+  const [ownStart, setStart] = useState(saved?.start ?? "");
+  const [ownLength, setLength] = useState(saved?.years === 4 ? "4 years" : "3 years");
+  const { start, length } = draft?.[0] ?? { start: ownStart, length: ownLength };
   // S-514: guarded here, not around it, so typed dates stay in this component while Gas is locked.
   return (
     <Private fallback={null}>
       <Field
         label="Residency start (YYYY-MM-DD)"
         value={start}
-        onChange={setStart}
+        onChange={draft ? (v) => draft[1]({ start: v, length }) : setStart}
       />
       <Choice
         label="Program length"
         options={["3 years", "4 years"]}
         value={length}
-        onChange={setLength}
+        onChange={draft ? (v) => draft[1]({ start, length: v }) : setLength}
       />
       {start.trim() !== "" && !validResidencyStart(start) && (
         <Txt muted size={13}>
@@ -84,6 +91,7 @@ export function TrainingQuestion() {
   const today = useLocalDay();
   const [site, setSite] = useState(p.homeSite ?? "");
   const [problem, setProblem] = useState("");
+  const dates = useState(NO_DATES);
   // S-010 (W-12 rescoped): kept when the field is left or Return is pressed; the first log's site until a case has one.
   // S-169: through the first-run sheet's rules (homeName: trimmed, at most 80, refused with the reason when it looks
   // like patient information); a refused site is not stored, and the line under the field starts "Not saved." so the
@@ -127,7 +135,7 @@ export function TrainingQuestion() {
         onSubmit={saveSite}
       />
       {problem ? <Notice error>{`Not saved. ${problem}`}</Notice> : null}
-      {p.role === "resident" && <ResidencyForm onSaved={done} />}
+      {p.role === "resident" && <ResidencyForm onSaved={done} draft={dates} />}
       {p.role === "student" && (
         <Txt muted size={15}>
           The Log tab keeps a personal log of the cases you take part in,

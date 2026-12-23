@@ -26,6 +26,7 @@ import {
 import { ageBandFromMonths } from "./migrate";
 import { yearOn } from "./graduation";
 import type { Residency } from "./pace";
+import { type Pair, sameName } from "./spelling";
 import { csvColumns } from "./exportCases";
 import { listDate } from "./reconcile";
 import { clearAge, parseBoardLine } from "./board";
@@ -304,11 +305,12 @@ function sameStaff(a: string, b: string): boolean {
 type Given = { draft: AcgmeCase; asa: boolean; attending: string; repeats?: boolean };
 
 /** The row can be this logged case: the same shape, and no ASA class or attending that says it is another patient. */
-function canBe({ draft, asa, attending }: Given, logged: AcgmeCase): boolean {
+function canBe({ draft, asa, attending }: Given, logged: AcgmeCase, pairs: readonly Pair[]): boolean {
   if (shape(draft) !== shape(logged)) return false;
   if (asa && draft.kind === "procedure" && logged.kind === "procedure" && (draft.asa !== logged.asa || draft.emergency !== logged.emergency))
     return false;
-  return sameStaff(attending, logged.attending);
+  // S-360: the logged case can have taken ACGME's spelling since: "Mike Jones" is "Jones, Michael" once they are a pair.
+  return sameStaff(attending, logged.attending) || sameName(pairs, "attending", attending, logged.attending);
 }
 
 /**
@@ -317,7 +319,7 @@ function canBe({ draft, asa, attending }: Given, logged: AcgmeCase): boolean {
  * earlier row last, and a pair is moved when that lets another row pair too, so a list read twice adds nothing the
  * second time.
  */
-function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[]): Set<number> {
+function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[], pairs: readonly Pair[]): Set<number> {
   const byShape = new Map<string, number[]>();
   log.forEach((c, i) => {
     const same = byShape.get(shape(c));
@@ -327,7 +329,7 @@ function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[]): Set<number> {
   const taken = new Map<number, number>();
   const pair = (row: number, tried: Set<number>): boolean =>
     (byShape.get(shape(rows[row]!.draft)) ?? []).some((c) => {
-      if (tried.has(c) || !canBe(rows[row]!, log[c])) return false;
+      if (tried.has(c) || !canBe(rows[row]!, log[c], pairs)) return false;
       tried.add(c);
       const other = taken.get(c);
       if (other !== undefined && !pair(other, tried)) return false;
@@ -376,6 +378,8 @@ export function readCaseList(
   trashed: readonly string[] = [],
   /** S-239: a row with no year of its own takes the year its date falls in. */
   residency?: Residency,
+  /** The remembered ACGME spellings. */
+  pairs: readonly Pair[] = [],
 ): CaseList {
   const [top, ...listed] = listRows(text);
   if (!top) return { columns: [], rows: [] };
@@ -475,7 +479,7 @@ export function readCaseList(
       g.repeats = true;
     } else seen.set(key, row.line);
   });
-  for (const at of rowsInLog(given, existing)) {
+  for (const at of rowsInLog(given, existing, pairs)) {
     rows[at].skip = "duplicate";
     delete rows[at].sameAs;
   }

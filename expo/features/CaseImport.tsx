@@ -16,7 +16,7 @@ import {
   Notice,
   Txt,
 } from "../components/ui";
-import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, usePreference, useStore } from "../services/data";
+import { acgmeCaseStore, acgmeSpellingStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, usePreference, useStore } from "../services/data";
 import { addRows } from "../services/workspaceLog";
 import {
   asListed,
@@ -50,6 +50,7 @@ const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | undefi
 export default function CaseImport() {
   const { data: cases } = useStore(acgmeCaseStore);
   const { data: trash } = useStore(trashStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   const [read, setRead] = useState<CaseList | null>(null);
   const [note, tell] = useAddedNote("added");
@@ -65,7 +66,7 @@ export default function CaseImport() {
   const toggle = (xs: ImportRow[], r: ImportRow) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]);
   const readList = (text: string) => {
     setRead(
-      readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency()),
+      readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs),
     );
     setPasted("");
     tell(null);

@@ -120,7 +120,7 @@ test("S-239: the screens pass the residency to each path", () => {
   assert.match(paste, /const day = logNow \? logDay\(today, date\) : date; [^;]*const ctx = defaultsFrom\(cases, day, /);
   assert.match(paste, /answers, defaultsFrom\(cases, date, /);
   assert.match(flat("features/SiriInbox.tsx"), /defaultsFrom\(cases, item\.capturedOn, /);
-  assert.match(flat("features/CaseImport.tsx"), /trash\.map\(\(t\) => t\.case\.caseId\), homeResidency\(\)\)/);
+  assert.match(flat("features/CaseImport.tsx"), /trash\.map\(\(t\) => t\.case\.caseId\), homeResidency\(\), pairs\)/);
   const flow = flat("features/LogFlow.tsx");
   assert.match(flow, /changeLogAnswer\(x, field, values, at, homeResidency\(\)\)/);
   assert.match(flow, /logSheetRows\(c, homeResidency\(\)\)/);

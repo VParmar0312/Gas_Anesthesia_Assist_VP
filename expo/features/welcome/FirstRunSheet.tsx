@@ -35,7 +35,7 @@ import {
 } from "../../content/onboarding";
 import { useLocalDay } from "../../services/useServiceDay";
 import { GuardedModal, useLock } from "../AppLock";
-import { ResidencyForm } from "../TrainingSetup";
+import { NO_DATES, ResidencyForm } from "../TrainingSetup";
 
 /**
  * Web only: no browser focus ring round the focusable scroll area (the whole sheet) or the title, which takes the
@@ -72,6 +72,7 @@ export function FirstRunSheet() {
   const [ca, setCa] = useState("");
   const [length, setLength] = useState("3 years");
   const [exact, setExact] = useState(false);
+  const dates = useState(NO_DATES);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
   const title = useRef<React.ComponentRef<typeof Text>>(null);
@@ -275,7 +276,7 @@ export function FirstRunSheet() {
                   }}
                 />
                 {exact ? (
-                  <ResidencyForm onSaved={() => setExact(false)} />
+                  <ResidencyForm onSaved={() => setExact(false)} draft={dates} />
                 ) : (
                   <Button
                     subtle

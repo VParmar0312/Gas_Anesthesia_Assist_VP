@@ -707,3 +707,13 @@ test("S-488 (D-13): an older case sent and then deleted is held when a new phone
       assert.ok(isBroughtAgain(c.data.filingStore.snapshot().data[back.caseId]), `${what}, second backup`);
     }
 });
+
+test("S-360 (T23): the file has no remembered spellings, and Gas says so when there are any", async (t) => {
+  const a = await open(t);
+  await a.data.acgmeCaseStore.update(() => [row("G-22222")]);
+  await a.backUp();
+  assert.ok(!a.said().join(" ").includes("ACGME spellings"), "nothing is said while there are none");
+  await a.data.acgmeSpellingStore.update(() => [{ field: "attending", gas: "Mike Jones", acgme: "Jones, Michael" }]);
+  assert.doesNotMatch(await a.backUp(), /Mike Jones|Jones, Michael/);
+  assert.match(a.said().join(" "), /Backup exported\. The ACGME spellings Gas remembers are not in this backup\./);
+});

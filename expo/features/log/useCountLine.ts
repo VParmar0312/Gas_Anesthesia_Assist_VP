@@ -21,6 +21,8 @@ import { countLine } from "./logView";
 export function useCountLine() {
   const { data: legacy } = useStore(caseStore);
   const { data: targets } = useStore(targetStore);
+  // Read at the call below; used here so that it is loaded on a screen opened first from a link.
+  useStore(startingTotalsStore);
   // B-18a: a student keeps a personal log with no ACGME minimums, so no path shows one (stranger review, run 144).
   const acgme = logView(usePreference("role")).acgme;
   return useCallback(

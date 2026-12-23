@@ -17,6 +17,7 @@ import { chooseUse } from "../content/useModes";
 import { fullBackupJson, mergeById, workspaceJson, type BackupFile, type BackupRest } from "../content/workspaceBackup";
 import {
   acgmeCaseStore,
+  acgmeSpellingStore,
   allStores,
   attendingPrefsStore,
   boardStore,
@@ -45,6 +46,10 @@ import type { StoreView } from "./store";
 /** Said wherever a full backup is made. */
 export const BACKUP_NOTE =
   "The file is not encrypted. It holds your case log, plans, notes and settings: keep it somewhere private.";
+
+/** S-360: said with a file made while there are remembered spellings (threat row T23 keeps them out of every backup). */
+const SPELLINGS_STAY =
+  "The ACGME spellings Gas remembers are not in this backup. On a new phone, preferences and checklists saved under your own word for an attending or site may not open on cases that have ACGME's word.";
 
 /** The stores beside the case records that a backup holds. */
 const OTHERS = [
@@ -91,7 +96,7 @@ function receiptsAlone(labels: string[]): BackupRest["gone"] {
   return Object.fromEntries(Object.entries(filingStore.snapshot().data).filter(([id, s]) => !inFile.has(id) && !mayBeOffered(s) && !isHeldWaiting(s)));
 }
 
-/** The backup, and what could not be read and is not in it ("" when all is). */
+/** The backup, and what is not in it ("" when all is). */
 export async function fullBackup(now: Date): Promise<{ json: string; left: string }> {
   await Promise.all([acgmeCaseStore, workspaceStore, trashStore, ...OTHERS].map((s) => s.load()));
   mustReadLog();
@@ -117,6 +122,8 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
       data(entryNoteStore),
     ),
   );
+  await acgmeSpellingStore.load();
+  const spelled = data(acgmeSpellingStore).length > 0;
   const names = unreadable([workspaceStore as StoreView<unknown>, ...OTHERS]);
   const others = names.length ? `Gas could not read your ${listOf(names)}, so this backup leaves that out.` : "";
   return {
@@ -136,7 +143,7 @@ export async function fullBackup(now: Date): Promise<{ json: string; left: strin
       },
       now,
     ),
-    left: [cases.left, others].filter(Boolean).join(" "),
+    left: [cases.left, others, spelled ? SPELLINGS_STAY : ""].filter(Boolean).join(" "),
   };
 }
 
