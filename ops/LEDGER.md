@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 334 | 505 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 335 | 506 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -773,6 +773,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-500 The kept note can hold a hospital number, an age over 89 and spaced dates | todo |  | [D-59: 2.0 finish line] Severity 3, from S-346 (D-07); same review, ran: "Medical record number 48213", "chart # 48213", "94-yo female", "03 / 14 / 1962". T22 does not list them. Close test: none of the forms in scratch/ultracode/s8/privacy is written, and T22 says what is left. |
 | S-501 Erase leaves the ACGME sign-in on the phone, and without a Gas account there is no Erase | todo |  | [D-59: 2.0 finish line] Severity 2, older; same review, traced. The web page's cookies stay, though Gas says everything is erased; the control shows only when signed in. Close test: Preferences has the erase for everyone, and its words name what stays, or the web data is cleared too. |
 | S-502 While Gas is locked, Today names an unreadable case and the pediatric page shows old values | todo |  | Severity 1; same review, ran. A Gas label, and an age in months with a weight; no name. Close test: neither is drawn while locked. |
+| S-503 On iOS a dose's unit breaks at its slash ("2 mg/" then "kg IV") | done | expo/tests/design-review-fixes.test.ts (S-503 test); npm test 3,129/3,129, e2e 34/34; seen on Gas SE, drug-17: "2 mg/kg IV" on one line, before "2 mg/" then "kg IV" | Severity 2; found by the lead on Gas SE looking at S-361's sugammadex page. The web never breaks there, so no web check can see it. Close test: "mg/kg" on one line on the SE; words and spoken text unchanged. A word joiner (U+2060) after each slash of a unit, on the phone only (drawnUnit in components/ui/Txt.tsx), in dose lines, highlighted body doses and number chips; the phone speaks the line as written. Three source pins in drug-page.test.ts now name drawnUnit; no behavior assertion changed. Not covered: a dose inside a plain title or paragraph (openDoses in Txt and DrugDetail) can still break at its slash. VoiceOver not run. |
 
 ### Phase B. Baseline, design system and UI/UX
 

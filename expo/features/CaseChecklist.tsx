@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { Platform, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { AsyncButton, Check, Heading, Txt, useDoseRoom, useTheme } from "../components/ui";
+import { AsyncButton, Check, Heading, Txt, drawnUnit, useDoseRoom, useTheme } from "../components/ui";
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
@@ -60,7 +60,7 @@ export function Highlighted({
 }) {
   const t = useTheme();
   const room = useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size);
-  const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room);
+  const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room) ?? `${lead ?? ""}${text}`;
   const draw = (s: string) =>
     keepTogether(highlightParts(s), room).map((p, i) =>
       p.strong && numeral ? (
@@ -68,7 +68,7 @@ export function Highlighted({
         // in the unit role (400, muted) at the running text's size; the two never split (keepTogether).
         <Text key={i}>
           <Text style={{ ...textRoles.numeral, color: t.text }}>{p.value}</Text>
-          {p.unit ? <Text style={{ fontWeight: "400", color: t.muted }}>{p.unit}</Text> : null}
+          {p.unit ? <Text style={{ fontWeight: "400", color: t.muted }}>{drawnUnit(p.unit)}</Text> : null}
         </Text>
       ) : p.strong ? (
         <Text
@@ -80,7 +80,7 @@ export function Highlighted({
             fontVariant: ["tabular-nums"],
           }}
         >
-          {p.text}
+          {drawnUnit(p.text)}
         </Text>
       ) : (
         <Text key={i}>{p.text}</Text>

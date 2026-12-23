@@ -210,6 +210,10 @@ export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?
   };
 }
 
+/** S-503: a unit drawn on iOS, which may end a line after a slash ("2 mg/" then "kg IV"): a word joiner after each slash
+ * holds it, unless openTooLong marked a break there. */
+export const wholeUnit = (unit: string) => unit.replace(/\/(?!\u200B)/g, "/\u2060");
+
 /** s5-a: the route after a chip's unit, on a line of its own when number, unit and route together are too long for one
  * ("300 mg" / "PO"; it was cut as "300 mg P" / "O"). `opened` says the unit has already left its number. */
 export function openRoute(value: string, unit: string, route: string, room: DoseRoom, opened: boolean): string {

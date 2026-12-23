@@ -1,7 +1,7 @@
 import React from "react";
 import { Text } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import { useDoseRoom, useTheme } from "../ui";
+import { drawnUnit, useDoseRoom, useTheme } from "../ui";
 import { textRoles } from "../../constants/theme";
 import { openRoute, openTooLong, unbreakable } from "../../utils/highlight";
 
@@ -73,7 +73,7 @@ export function NumberChip({
       {after ? (
         <>
           {"\u00A0"}
-          <Text style={{ ...textRoles.body, color: t.muted }}>{after}</Text>
+          <Text style={{ ...textRoles.body, color: t.muted }}>{drawnUnit(after)}</Text>
         </>
       ) : null}
       {basis ? (

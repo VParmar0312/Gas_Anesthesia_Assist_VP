@@ -1,7 +1,7 @@
 import React, { createContext, useContext, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { textRoles } from "../constants/theme";
-import { useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
+import { drawnUnit, useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../utils/highlight";
 import { splitUse } from "./doseRows";
@@ -73,7 +73,7 @@ export function DoseLine({
         </Text>
       ) : p.kind === "unit" ? (
         <Text key={i} style={{ fontWeight: "400", color: t.muted }}>
-          {p.text}
+          {drawnUnit(p.text)}
         </Text>
       ) : (
         p.text
@@ -94,7 +94,8 @@ export function DoseLine({
     </Text>
   );
   // s5-a: a line whose doses were opened at the largest text sizes is spoken as written, without the break marks.
-  const opened = Platform.OS === "web" || span ? undefined : spokenIfOpened(text, room);
+  // S-503: so is one with a unit held at its slash.
+  const opened = Platform.OS === "web" || span ? undefined : (spokenIfOpened(text, room) ?? (text.includes("/") ? text : undefined));
   if (opened)
     return (
       <View accessible accessibilityLabel={opened}>

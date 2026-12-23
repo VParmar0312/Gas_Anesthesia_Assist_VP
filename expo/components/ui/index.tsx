@@ -45,7 +45,7 @@ import { otherTabOpened, type TabsState } from "../../utils/tabsCopy";
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
 // `from "components/ui"` import is unchanged.
 export { useTheme, useGlove } from "./theme";
-export { Txt, roleProps, useDoseRoom, useRoleProps, useRoleStyle } from "./Txt";
+export { Txt, drawnUnit, roleProps, useDoseRoom, useRoleProps, useRoleStyle } from "./Txt";
 export { Card } from "./Card";
 export { Heading } from "./Heading";
 export { Button } from "./Button";

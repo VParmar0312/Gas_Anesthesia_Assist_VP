@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { AX1, categoryTone, roleCap, roleStyle, textRoles, typeScale, type TextRole } from "../constants/theme";
-import { doseLineParts, unbreakable } from "../utils/highlight";
+import { doseLineParts, unbreakable, wholeUnit } from "../utils/highlight";
 import { dayTitle } from "../utils/dayTitle";
 import { propofolDoses } from "../content/drugDetails";
 import { checkedDrugs } from "../content/drugChecks";
@@ -246,4 +246,10 @@ test("U1.6c rule 2: Logged on Log is one kit row with a chevron, not a filled an
     assert.match(src, /getByRole\("button", \{ name: \/Logged \\\(\/ \}\)/, script);
     assert.doesNotMatch(src, /\+ (Your cases|Logged)/, script);
   }
+});
+
+test("S-503: a unit's slash is held on the phone, a marked break stays, and the words are unchanged", () => {
+  assert.equal(wholeUnit("\u00A0mg/kg"), "\u00A0mg/\u2060kg");
+  assert.equal(wholeUnit("\u200Bmcg/\u200Bkg/\u200Bmin"), "\u200Bmcg/\u200Bkg/\u200Bmin");
+  assert.equal(wholeUnit("mcg/kg/min IV").replace(/\u2060/g, ""), "mcg/kg/min IV");
 });

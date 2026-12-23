@@ -185,7 +185,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
   );
   const line = textOf("features/DoseLine.tsx").replace(/\s+/g, " ");
   assert.match(line, /doseLineRuns\(s, room\)\.map\(/);
-  assert.match(line, /p\.kind === "unit" \? \( <Text key=\{i\} style=\{\{ fontWeight: "400", color: t\.muted \}\}> \{p\.text\} <\/Text>/);
+  assert.match(line, /p\.kind === "unit" \? \( <Text key=\{i\} style=\{\{ fontWeight: "400", color: t\.muted \}\}> \{drawnUnit\(p\.text\)\} <\/Text>/);
 });
 
 test("U2.8c (04 §5.13): a chip is cut verbatim from a dose line's first dose, with its route, and drawn inside the line", () => {
@@ -318,13 +318,13 @@ test("U2.8c (04 §2.4): numbers in a body take the numeral role in the text colo
   for (const p of parts) if (p.strong) assert.equal(`${p.value}${p.unit}`, p.text);
   const hl = textOf("features/CaseChecklist.tsx").replace(/\s+/g, " ");
   assert.match(hl, /<Text style=\{\{ \.\.\.textRoles\.numeral, color: t\.text \}\}>\{p\.value\}<\/Text>/);
-  assert.match(hl, /<Text style=\{\{ fontWeight: "400", color: t\.muted \}\}>\{p\.unit\}<\/Text>/);
+  assert.match(hl, /<Text style=\{\{ fontWeight: "400", color: t\.muted \}\}>\{drawnUnit\(p\.unit\)\}<\/Text>/);
   // NumberChip: the same value and unit roles. U2.8c fix 4 (critic, Touch and motion 3, rule 6): only a chip that does
   // something looks like a control. A static chip (no onPress) draws no border, no fill, no 48-pt target and no press
   // state: the value in the large numeral role, in place. The box (line-colour border, radius 8, no fill), the target
   // and the press state are drawn only inside the Pressable branch, which only a chip with onPress reaches.
   const chip = textOf("components/flow/NumberChip.tsx").replace(/\s+/g, " ");
-  assert.match(chip, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}>\{after\}<\/Text>/);
+  assert.match(chip, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}>\{drawnUnit\(after\)\}<\/Text>/);
   assert.match(
     chip,
     /if \(!onPress\) return \( <Text testID=\{testID\} accessibilityLabel=\{label\} style=\{\{ \.\.\.textRoles\.body, color: t\.muted \}\}> \{runs\} <\/Text> \);/,
