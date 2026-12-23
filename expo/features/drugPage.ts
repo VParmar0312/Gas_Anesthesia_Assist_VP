@@ -2,7 +2,8 @@
  * U2.8c (S-080): what a drug page shows, as data, for the 27 refurbished pages (drug-N) and the 41 v1.0.0 monograph
  * pages (rx-…), which share one layout (features/DrugDetail.tsx). Pure, so tests/drug-page.test.ts can check every page
  * in both views: no dose, maximum or caution line sits behind a fold, a tap or the View choice (rule 14), and every dose
- * keeps its one true source line (D-86). Nothing here rewords, splits or computes a clinical string.
+ * keeps its one true source line (D-86). Nothing here rewords or computes a clinical string; a v1 dose line is only cut
+ * into rows at its own semicolons (S-361, features/doseRows.ts).
  *
  * The rule is structural, not a word list: every section is an open panel in both views, Mechanism included (U2.8c
  * fix: every Mechanism body on the 68 pages is one line, so a fold to its first line hid nothing). The page's only fold
@@ -26,6 +27,7 @@ import { checkedDrugs, drugCheckFor } from "../content/drugChecks";
 import { agentKey } from "../content/appstore/library";
 import { doseCiteLine, pediatricCiteLine, shortCite } from "../content/citeLabel";
 import { doseChip, doseChipSpan, leadAndValue, type DoseChip } from "../utils/highlight";
+import { doseRows } from "./doseRows";
 
 export const sections: {
   id: DrugSection;
@@ -122,6 +124,8 @@ export type DrugPage = {
   /** The v1.0.0 monograph and the source line of its dose and maximum. */
   v1?: Drug;
   v1Cite: string | null;
+  /** S-361: the v1 dose line as one row per use, or null when the page keeps its sentence. */
+  rows: string[] | null;
   /**
    * The chip of a dose line (utils/highlight.ts doseChip: its first dose, with the route right after it), drawn in place
    * inside the line: on the v1 line, or on the label line of a page with no v1 monograph; drug-1's are its label rows.
@@ -193,6 +197,7 @@ export function drugPage(
       labelCite: `Source: ${shortCite(ref.source)}`,
       v1,
       v1Cite: v1 ? doseCiteLine(check) : null,
+      rows: v1 ? doseRows(`drug-${ref.id}`, v1.dose) : null,
       chip: v1Chip ?? labelChip,
       chipOn: v1Chip ? "v1" : labelChip ? "label" : null,
       sections: sections.flatMap((s) => {
@@ -251,6 +256,7 @@ export function drugPage(
     labelCite: null,
     v1,
     v1Cite: doseCiteLine(check),
+    rows: doseRows(entry.id, v1.dose),
     chip: v1Chip,
     chipOn: v1Chip ? "v1" : null,
     sections: rxSections.filter((s) => s !== contraindications),

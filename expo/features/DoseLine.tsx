@@ -1,8 +1,10 @@
 import React, { type ReactNode } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { textRoles } from "../constants/theme";
 import { useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../utils/highlight";
+import { splitUse } from "./doseRows";
 
 /**
  * U1.6b (rule 3): one dose string on a drug page, as one flowing Text. Only the first dose range is the hero (U1.6c: a
@@ -14,7 +16,7 @@ import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../util
  * running text in the regular weight. A number range never breaks across lines (unbreakable), nor splits from its unit
  * or its comparison sign (U2.8c, keepDoseLine), except at the largest text sizes where the two do not fit one line (s5-a,
  * openTooLong). Style only: the text is
- * the dose string unchanged (D-12), never split at its semicolons.
+ * the dose string unchanged (D-12). A line cut into one row per use is drawn by DoseRows, below (S-361).
  *
  * Not numeralHero (34/41, capped at x1.3, 04 §2.4): its cap would leave the dose, the most important text on the page,
  * smaller than a later numeral from AX3 and smaller than its own unit text from AX4 (44.2 px against 57.1 and 60.7 px
@@ -93,5 +95,44 @@ export function DoseLine({
     </View>
   ) : (
     line
+  );
+}
+
+/**
+ * S-361: a dose line as one row per use (features/doseRows.ts), every row open. A row is one flowing DoseLine, so its
+ * dose starts right after its use. From the largest standard text size the use sits on its own line above its dose, and
+ * the space between rows grows with the text, so each use reads with its own dose. DoseLine draws every part, so
+ * numbers, units and the chip look as they do in a whole line. On iOS and Android a row is one element, spoken as written.
+ */
+export function DoseRows({
+  rows,
+  noHero,
+  chip,
+  chipRow,
+}: {
+  rows: string[];
+  noHero: boolean;
+  chip?: ReactNode;
+  /** The row the chip was cut from; -1 for none. */
+  chipRow: number;
+}) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  return (
+    <View style={{ gap: stacked ? 8 * fontScale : 8 }}>
+      {rows.map((row, i) => {
+        const { use, amount } = stacked ? splitUse(row) : { use: null, amount: row };
+        return (
+          <View
+            key={i}
+            testID="dose-row"
+            {...(Platform.OS === "web" ? null : { accessible: true, accessibilityLabel: row })}
+          >
+            {use ? <DoseLine text={use} noHero /> : null}
+            <DoseLine text={amount} noHero={noHero} chip={i === chipRow ? chip : undefined} />
+          </View>
+        );
+      })}
+    </View>
   );
 }

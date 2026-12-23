@@ -25,7 +25,7 @@ import { bodyLines } from "../content/bodyLines";
 import { Highlighted } from "./CaseChecklist";
 import { EntryNoteCard, NoteIcon } from "./EntryNote";
 import { FavoriteIcon } from "./FavoriteIcon";
-import { DoseLine } from "./DoseLine";
+import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
 import { doseChipSpan, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
 
@@ -215,12 +215,22 @@ export default function DrugDetail(
           <View style={{ gap: 8 }}>
             {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. U2.8c: on a page
                 with any chip the chip is the one focal number, so the line draws no hero (its numbers stay numerals),
-                and a chip cut from this line is drawn in place of its span. */}
-            <DoseLine
-              text={v1.dose}
-              noHero={page.labelRows.length > 0 || page.chipOn !== null}
-              chip={page.chipOn === "v1" ? chipView : undefined}
-            />
+                and a chip cut from this line is drawn in place of its span. S-361: a page in the ROW_STARTS table draws
+                the same words as one row per use, the chip in the row that holds it. */}
+            {page.rows ? (
+              <DoseRows
+                rows={page.rows}
+                noHero={page.labelRows.length > 0 || page.chipOn !== null}
+                chip={chipView}
+                chipRow={page.chipOn === "v1" && chip ? chipLineIn(page.rows, chip) : -1}
+              />
+            ) : (
+              <DoseLine
+                text={v1.dose}
+                noHero={page.labelRows.length > 0 || page.chipOn !== null}
+                chip={page.chipOn === "v1" ? chipView : undefined}
+              />
+            )}
             {v1.maxDose ? (
               <View style={{ gap: 4 }}>
                 <Txt role="cardTitle">Maximum dose</Txt>

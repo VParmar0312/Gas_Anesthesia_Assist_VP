@@ -113,12 +113,12 @@ test("U1.6b rule 3: a number range never breaks across lines, and only invisible
     assert.equal(unbreakable(p.text).replace(/\u2060/g, "").replace(/\u00A0/g, " "), p.text);
 });
 
-test("U1.6b rule 3: every v1 dose on a drug page is one DoseLine (drug-1's label rows are NumberChips); one focal number", () => {
+test("U1.6b rule 3: every v1 dose on a drug page is drawn by DoseLine, whole or one row per use (drug-1's label rows are NumberChips); one focal number", () => {
   const drug = flat("features", "DrugDetail.tsx");
   // U2.8c (S-080): drug-1's structured label rows show their amount, unit and route as given in a number chip (numeral
-  // role), any word before the amount beside it; never computed, never split. Every dose string stays one DoseLine;
-  // on a page with any chip it draws no hero (the chip is the one focal number), and a chip cut from it is drawn in
-  // place of its span.
+  // role), any word before the amount beside it; never computed, never split. A dose string is one DoseLine, or one row
+  // per use cut at its own semicolons (S-361, tests/dose-rows.test.ts); on a page with any chip it draws no hero (the
+  // chip is the one focal number), and a chip cut from it is drawn in place of its span.
   assert.match(drug, /\{d\.lead \? <Txt>\{d\.lead\}<\/Txt> : null\} <NumberChip testID="dose-chip" value=\{d\.value\} unit=\{d\.unit\} route=\{d\.route\} \/>/);
   // U2.8c fix: the chip's number is held together (unbreakable) and kept to its unit by a no-break space.
   assert.match(

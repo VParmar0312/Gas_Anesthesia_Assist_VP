@@ -60,9 +60,16 @@ const srv = http.createServer((q, r) => {
         const more = !!(col && [...col.querySelectorAll('[role="button"]')].some((x) => /whole line/.test(x.getAttribute("aria-label") || "")));
         // U2.8c: textContent, not innerText: a dose chip drawn inside a line is an inline box, and innerText puts line
         // breaks around it that are not in the text ("Infusion: \n5–15 mg/hr IV\n; titrate").
-        out.push({ text: el.textContent, lines, more });
+        out.push({ text: el.textContent, lines, more, row: el.closest('[data-testid="dose-row"]') });
       }
-      return out;
+      // S-361: a dose line drawn as rows (features/DoseLine.tsx DoseRows) is measured as the one line it was cut from.
+      const cut = [...document.querySelectorAll('[data-testid="dose-row"]')];
+      if (cut.length) {
+        const rowText = (r) => [...r.children].map((c) => c.textContent).join(" ");
+        const inRows = out.filter((o) => cut.includes(o.row));
+        out.push({ text: cut.map(rowText).join("; "), lines: inRows.reduce((n, o) => n + o.lines, 0), more: inRows.some((o) => o.more) });
+      }
+      return out.map(({ row, ...o }) => o);
     });
     const by = new Map(); for (const s of seen) { const k = norm(s.text); if (!by.has(k)) by.set(k, s); }
     for (const bl of blocks.filter((x) => x.page === page)) {
