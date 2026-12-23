@@ -196,8 +196,8 @@ export function useQuickLogState(acgme: boolean) {
     attendings: knownValues(cases, "attending"),
     sites: knownValues(cases, "site"),
   };
-  // S-007: one tap on a chip completes a case that owed one field, where it stands. The case already counted while
-  // it was unfinished, so the note says it is complete rather than showing a count that did not move.
+  // S-007: one tap on a chip completes a case that owed one field, where it stands. The note says it is
+  // complete; Progress counts it from then on (S-343).
   const finishInPlace = (c: AcgmeCase, field: LogField, value: string) =>
     void write(async () => {
       const done = finishWith(c, field, value, new Date());

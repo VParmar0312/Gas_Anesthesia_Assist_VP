@@ -1,6 +1,8 @@
 import { validCaseDate } from "./acgme/caseDate";
 import { rules } from "./acgme/rules";
-import { AcgmeCase, caseProblems, minimumsCountedBy } from "./acgme/caseModel";
+import { AcgmeCase, asGiven, caseProblems, FINISH, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
+import { type FilingState, isSent } from "./acgme/filingStatus";
+import { type GasCase, givenCases } from "./caseWorkspace";
 import { isSample } from "./sample";
 /** S-258: what the v1.0.0 app saved that this record has no field for, in v1.0.0's own words. */
 export interface V1Fields {
@@ -157,16 +159,76 @@ export function caseCredits(c: CaseRecord): Set<string> {
  * ACGME form requires (caseProblems is empty: above all a site and an attending). A copy carried over from the older
  * log (legacyId) keeps counting as its old record did, because that case may already be on ACGME and migrating it must
  * not lower a count.
+ * S-343: an ASA class or age band nobody gave is owed too. The case's own notes say so here; the questions open on its
+ * page are blanked in the list the caller passes (progressLog).
  */
 export const countsTowardProgress = (c: AcgmeCase): boolean =>
   // U3.7 (S-083): the welcome sample never counts, however complete it is.
-  !isSample(c) && (Boolean(c.legacyId) || caseProblems(c).length === 0);
+  !isSample(c) && (Boolean(c.legacyId) || caseProblems(asGiven(c)).length === 0);
+
+type Read<T> = { data: T; loaded: boolean; error: string | null };
+/**
+ * S-343: the log as Progress counts it: each case with only the answers it was given. A case sent to ACGME asks for
+ * nothing more, whatever its page or its notes say: Progress matches ACGME, and To finish leaves it out. A copy of an
+ * older record stays as stored (countsTowardProgress). While the pages or the filing record cannot be read, the rows
+ * stay as stored too; only what a row's own notes still ask is owed then.
+ */
+export function progressLog(
+  log: readonly AcgmeCase[],
+  pages: Read<GasCase[]>,
+  filings: Read<Record<string, FilingState>>,
+): AcgmeCase[] {
+  if (![pages, filings].every((s) => s.loaded && !s.error)) return [...log];
+  const given = givenCases(log, pages.data);
+  return log.map((c, i) =>
+    isSent(filings.data[c.caseId])
+      ? { ...c, reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n)) }
+      : c.legacyId
+        ? c
+        : given[i],
+  );
+}
+
+/**
+ * The one place that decides which cases Progress counts: the bars, the header and the intracerebral line all use it.
+ * D-88: only a case that could be filed counts, so Progress matches what ACGME shows after filing. D-03: an older record
+ * stops counting once its ACGME-shaped copy exists, so nothing counts twice.
+ */
+export function countedCases(cases: readonly CaseRecord[], acgmeCases: readonly AcgmeCase[]) {
+  const migrated = new Set(acgmeCases.map((c) => c.legacyId).filter(Boolean));
+  return {
+    older: cases.filter((c) => !migrated.has(c.id)),
+    counted: acgmeCases.filter(countsTowardProgress),
+  };
+}
+
+/** S-240: the counted intracerebral cases, how many were open, and how many older ones do not say. */
+export function intracerebralSplit({ older, counted }: ReturnType<typeof countedCases>) {
+  const old = older.filter((c) => caseCredits(c).has("brain"));
+  const own = counted.filter((c) => minimumsCountedBy(c).includes(ruleIdFor.brain));
+  const category = (c: AcgmeCase) => (c.kind === "procedure" ? (c.category ?? "") : "");
+  return {
+    total: old.length + own.length,
+    open:
+      old.filter((c) => c.intracerebralOpen).length +
+      own.filter((c) => category(c).startsWith("Intracerebral, open")).length,
+    unclassified:
+      old.filter((c) => c.intracerebralOpen === undefined).length +
+      // A copy of an older record says endovascular when the record had no value too; its note still asks (migrate.ts).
+      own.filter(
+        (c) =>
+          c.legacyId &&
+          category(c) === "Intracerebral, endovascular" &&
+          c.reconcile?.some((n) => n.startsWith("Intracerebral:")),
+      ).length,
+  };
+}
 
 /** D-88: the saved cases Progress leaves out until they are finished, and what they owe. The sample is not one. */
 export function notCountedYet(acgmeCases: readonly AcgmeCase[]) {
-  const waiting = acgmeCases.filter(
-    (c) => !isSample(c) && !countsTowardProgress(c),
-  );
+  const waiting = acgmeCases
+    .filter((c) => !isSample(c) && !countsTowardProgress(c))
+    .map(asGiven);
   const owes = (field: string) =>
     waiting.filter((c) => caseProblems(c).includes(field)).length;
   return {
@@ -199,21 +261,17 @@ export function deriveRequirements(
   cases: CaseRecord[],
   acgmeCases: AcgmeCase[] = [],
 ) {
+  const which = countedCases(cases, acgmeCases);
   // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
-  // D-88 (GAS2-R12-1 (a)): only a case that could be filed counts, so Progress matches what ACGME shows after filing.
-  const counted = acgmeCases
-    .filter(countsTowardProgress)
-    .map(minimumsCountedBy);
-  // D-03: an older record stops counting once its ACGME-shaped copy exists, so nothing counts twice.
-  const migrated = new Set(acgmeCases.map((c) => c.legacyId).filter(Boolean));
-  const own = cases.filter((c) => !migrated.has(c.id));
+  const counted = which.counted.map(minimumsCountedBy);
+  const { open, unclassified } = intracerebralSplit(which);
   return requirements.map(([id, title, minimum, ruleId]) => ({
     id,
     ruleId,
     title,
     minimum,
     completed:
-      own.reduce(
+      which.older.reduce(
         (sum, c) =>
           sum +
           (caseCredits(c).has(id)
@@ -224,6 +282,7 @@ export function deriveRequirements(
             : 0),
         0,
       ) + counted.filter((ids) => ids.includes(ruleId)).length,
+    ...(id === "brain" ? { open, unclassified } : {}),
   }));
 }
 /** S-258: the v1.0.0 fields of one raw case, always within isV1Fields. */

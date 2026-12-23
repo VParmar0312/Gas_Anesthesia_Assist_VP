@@ -26,6 +26,7 @@ import {
   workspaceStore,
 } from "../services/data";
 import { deriveRequirements } from "../content/cases";
+import { useProgressLog } from "../features/log/useProgressLog";
 import { logView } from "../content/onboarding";
 import { applyTargets } from "../content/acgme/targets";
 import { paceRows, Residency } from "../content/acgme/pace";
@@ -170,6 +171,8 @@ export default function WeeklyReviewScreen() {
   const t = useTheme();
   const { data: legacy, loaded: legacyLoaded } = useStore(caseStore);
   const { data: log, loaded: logLoaded } = useStore(acgmeCaseStore);
+  // S-343: the minimums count each case with only the answers it was given.
+  const counting = useProgressLog();
   const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
   const { data: prefs, loaded: prefsLoaded } = useStore(preferencesStore);
   const {
@@ -190,7 +193,7 @@ export default function WeeklyReviewScreen() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
-  const requirements = applyTargets(deriveRequirements(legacy, log), targets);
+  const requirements = applyTargets(deriveRequirements(legacy, counting), targets);
   const r = weeklyReview(
     log,
     workspace,

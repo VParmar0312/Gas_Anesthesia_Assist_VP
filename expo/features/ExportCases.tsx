@@ -10,6 +10,7 @@ import { Accordion, AsyncButton, Check, Notice, Txt } from "../components/ui";
 import { acgmeCaseStore, caseRecords, filingStore, preferencesStore, useStore } from "../services/data";
 import { backupWithFilings } from "../services/filingRestore";
 import { useGivenLog } from "./log/useGivenLog";
+import { useProgressLog } from "./log/useProgressLog";
 import { exportText } from "../services/export";
 import {
   acgmeCasesCsv,
@@ -24,6 +25,7 @@ export default function ExportCases() {
   const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
   const { exported, pagesLoaded } = useGivenLog();
   const loaded = logLoaded && pagesLoaded;
+  const counting = useProgressLog();
   const [includePrivate, setIncludePrivate] = useState(false);
   const [message, setMessage] = useState("");
   const stamp = localDate();
@@ -83,7 +85,7 @@ export default function ExportCases() {
           if (!loaded) throw Error("Cases are still loading.");
           const html = credentialingHtml(
             exported,
-            deriveRequirements([], cases),
+            deriveRequirements([], counting),
             new Date(),
           );
           if (Platform.OS === "web")

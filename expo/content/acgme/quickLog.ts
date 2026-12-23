@@ -393,7 +393,7 @@ export function isTemplates(value: unknown): value is Template[] {
 
 /**
  * D-06: save a case that is not finished yet. It is stored with what is missing in `reconcile`, appears under
- * "To confirm", and counts toward progress; it cannot be filed until the confirm card saves it complete.
+ * "To confirm", and neither counts toward Progress (S-343) nor can be filed until the confirm card saves it complete.
  */
 export function asUnfinished(draft: AcgmeCase): AcgmeCase {
   const missing = caseProblems(draft);

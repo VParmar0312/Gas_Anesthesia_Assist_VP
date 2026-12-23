@@ -19,6 +19,7 @@ import {
 } from "../content/acgme/graduation";
 import { deriveRequirements } from "../content/cases";
 import { useGivenLog } from "./log/useGivenLog";
+import { useProgressLog } from "./log/useProgressLog";
 import { withoutSamples } from "../content/sample";
 
 export default function LogNotices() {
@@ -26,6 +27,7 @@ export default function LogNotices() {
   const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
   const { exported, pagesLoaded } = useGivenLog();
   const loaded = logLoaded && pagesLoaded;
+  const counting = useProgressLog();
   const [showMismatches, setShowMismatches] = useState(false);
   const today = useLocalDay();
   if (!prefs.residencyStart) return null;
@@ -75,7 +77,7 @@ export default function LogNotices() {
                 `gas-case-summary-${today}.html`,
                 credentialingHtml(
                   exported,
-                  deriveRequirements([], cases),
+                  deriveRequirements([], counting),
                   new Date(),
                 ),
                 "text/html",

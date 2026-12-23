@@ -11,6 +11,7 @@ import { caseStore, filingStore, targetStore, useStore } from "../../services/da
 import { countsTowardProgress } from "../../content/cases";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { countMoves, moveLine } from "./logView";
+import { useProgressLog } from "./useProgressLog";
 import { summary } from "./caseLine";
 import { receiptAction, receiptLabel, receiptUndo } from "./receiptModel";
 
@@ -35,6 +36,7 @@ export function Receipt({
   const older = useStore(caseStore);
   const targets = useStore(targetStore).data;
   const filing = useStore(filingStore);
+  const counting = useProgressLog();
   const savedLabel = receiptLabel(savedAll);
   const action = receiptAction(savedAll, canFile, acgme);
   // Undo runs through the owner's write (quickLogState.ts, exclusive): a second tap while any write runs is refused.
@@ -43,7 +45,7 @@ export function Receipt({
   const undo = receiptUndo(savedAll, cases, filing);
   // F02 (S-007): the counts this save moved. They are Gas's own log until ACGME reads them back (D-13).
   // B-18a (stranger review, run 144): a student's card names no ACGME minimum, as the prop's comment says.
-  const moves = acgme ? countMoves(older.data, cases, savedAll, targets) : [];
+  const moves = acgme ? countMoves(older.data, counting, savedAll, targets) : [];
   // D-88: a case still owing a site or an attending does not count yet; say so rather than show nothing.
   const waiting = savedAll.filter((c) => !countsTowardProgress(c));
   return (

@@ -6,10 +6,13 @@
 import { useCallback } from "react";
 import {
   caseStore,
+  filingStore,
   targetStore,
   usePreference,
   useStore,
+  workspaceStore,
 } from "../../services/data";
+import { progressLog } from "../../content/cases";
 import { logView } from "../../content/onboarding";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { countLine } from "./logView";
@@ -20,8 +23,13 @@ export function useCountLine() {
   // B-18a: a student keeps a personal log with no ACGME minimums, so no path shows one (stranger review, run 144).
   const acgme = logView(usePreference("role")).acgme;
   return useCallback(
-    (before: readonly AcgmeCase[], after: readonly AcgmeCase[]) =>
-      acgme ? countLine(legacy, before, after, targets) : null,
+    (before: readonly AcgmeCase[], after: readonly AcgmeCase[]) => {
+      if (!acgme) return null;
+      // S-343: read at the call, since a save's page is newer than this render.
+      const counting = (log: readonly AcgmeCase[]) =>
+        progressLog(log, workspaceStore.snapshot(), filingStore.snapshot());
+      return countLine(legacy, counting(before), counting(after), targets);
+    },
     [acgme, legacy, targets],
   );
 }

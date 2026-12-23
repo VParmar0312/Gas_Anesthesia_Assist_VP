@@ -36,6 +36,7 @@ import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { useGivenLog } from "../../../features/log/useGivenLog";
+import { useProgressLog } from "../../../features/log/useProgressLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
@@ -236,7 +237,6 @@ function useTodayCases() {
     />
   );
   return {
-    log,
     loaded,
     logError,
     workLoaded,
@@ -280,7 +280,8 @@ function TodayNext() {
  */
 function TodayMore() {
   const router = useRouter();
-  const { log, loaded, filingLoaded, acgme, view, card } = useTodayCases();
+  const { loaded, filingLoaded, acgme, view, card } = useTodayCases();
+  const counting = useProgressLog();
   const older = useStore(caseStore);
   const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
@@ -303,7 +304,7 @@ function TodayMore() {
     acgme && residency
       ? paceSummary(
           paceRows(
-            applyTargets(deriveRequirements(older.data, log), targets),
+            applyTargets(deriveRequirements(older.data, counting), targets),
             residency,
             today,
           ),

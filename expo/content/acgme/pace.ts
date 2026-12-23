@@ -1,7 +1,7 @@
 /**
- * D-16: progress against the ACGME minimums with pace and a forecast. Straight-line: the share of the residency that
- * has passed sets the expected count today, and the current rate projects the count at graduation. Rows that will
- * fall short come first; rows already met go last. Every row carries its Program Requirements section (citation).
+ * D-16: progress against the ACGME minimums with pace and a forecast. Straight-line: the share of the three CA years
+ * that has passed (paceStart) sets the expected count today, and the current rate projects the count at graduation. Rows
+ * that will fall short come first; rows already met go last. Every row carries its Program Requirements section (citation).
  * A forecast is an arithmetic projection, not a judgment of competence; the program director verifies logs (PR 4.11.n).
  */
 import { rules } from "./rules";
@@ -13,6 +13,10 @@ export type RequirementRow = {
   title: string;
   minimum: number;
   completed: number;
+  /** S-240: intracerebral only: how many of `completed` were open. */
+  open?: number;
+  /** Of those, how many older cases do not say whether they were open. */
+  unclassified?: number;
 };
 export type PaceRow = RequirementRow & {
   pr: string;
@@ -45,22 +49,36 @@ export function elapsed(r: Residency, today: string): number {
   return Math.min(1, Math.max(0, (t(today) - t(r.start)) / span));
 }
 
+/**
+ * S-245: pace runs over the three CA years, so a four-year program's starts a year after the residency does. Cases of
+ * the first year still count.
+ */
+export function paceStart(r: Residency): string {
+  const [y, m, d] = r.start.split("-").map(Number);
+  return new Date(Date.UTC(y + r.years - 3, m - 1, d)).toISOString().slice(0, 10);
+}
+
+/** S-240: the number is reached, but no more than half of the cases were open, so the minimum is not met. */
+export const majorityShort = (r: Pick<RequirementRow, "minimum" | "completed" | "open">): boolean =>
+  r.open !== undefined && r.completed >= r.minimum && r.open * 2 <= r.completed;
+
 export function paceRows(
   rows: RequirementRow[],
   r: Residency,
   today: string,
 ): PaceRow[] {
-  const f = elapsed(r, today);
+  const start = paceStart(r);
+  const f = elapsed({ start, years: 3 }, today);
   const monthsLeft = Math.max(
     0,
-    (t(residencyEnd(r)) - t(today)) / (DAY * 30.44),
+    (t(residencyEnd(r)) - Math.max(t(today), t(start))) / (DAY * 30.44),
   );
   const out = rows.map((row) => {
     const pr = rules.minimums.find((m) => m.id === row.ruleId)?.pr ?? "";
     const expected = Math.round(row.minimum * f);
-    // Too early for a rate (under 5% of the residency): no forecast rather than a wild one.
+    // Too early for a rate (under 5% of the three years): no forecast rather than a wild one.
     const forecast = f >= 0.05 ? Math.round(row.completed / f) : null;
-    const met = row.completed >= row.minimum;
+    const met = row.completed >= row.minimum && !majorityShort(row);
     const status: PaceRow["status"] = met
       ? "met"
       : row.completed >= expected

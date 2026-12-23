@@ -28,6 +28,7 @@ import {
 import {
   academicYear,
   elapsed,
+  majorityShort,
   paceRows,
   PaceRow,
   Residency,
@@ -39,6 +40,7 @@ import QuickLog, {
   QuickLogProvider,
   QuickLogShortcuts,
 } from "../../../features/log/QuickLog";
+import { useProgressLog } from "../../../features/log/useProgressLog";
 import { OlderHistory } from "../../../features/log/OlderHistory";
 import { WrapUp } from "../../../features/log/WrapUp";
 import { OlderLog } from "../../../features/log/OlderLog";
@@ -54,20 +56,28 @@ import { logView } from "../../../content/onboarding";
 import { applyTargets } from "../../../content/acgme/targets";
 import { independence } from "../../../content/acgme/independence";
 import {
+  countedCases,
   deriveRequirements,
+  intracerebralSplit,
   notCountedLine,
   notCountedYet,
 } from "../../../content/cases";
 export default function Cases() {
   const router = useRouter();
   const { data, loaded, error } = useStore(caseStore);
-  const { data: acgmeCases } = useStore(acgmeCaseStore);
+  // S-343: with only the answers each case was given, so one that still owes a required answer is not counted yet.
+  const acgmeCases = useProgressLog();
+  const { loaded: logLoaded, error: logError } = useStore(acgmeCaseStore);
   const { data: targets } = useStore(targetStore);
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
   const requirements = useMemo(
     () => applyTargets(deriveRequirements(data, acgmeCases), targets),
     [data, acgmeCases, targets],
   );
+  // S-240: the header and the intracerebral line read the same cases as the bars.
+  const which = useMemo(() => countedCases(data, acgmeCases), [data, acgmeCases]);
+  const brain = intracerebralSplit(which);
+  const recorded = loaded && !error && logLoaded && !logError ? which.older.length + which.counted.length : null;
   const [editing, setEditing] = useState("");
   const [targetInput, setTargetInput] = useState("");
   // S-007 (04 §6.4): the tab opens on Cases; Progress holds the minimums, deficits first. Board, rotations, the detailed
@@ -189,9 +199,9 @@ export default function Cases() {
               <Panel
                 title={
                   // S-172 critic (copy): one case reads "1 recorded case".
-                  loaded && !error && data.length === 1
+                  recorded === 1
                     ? "1 recorded case"
-                    : `${loaded && !error ? data.length : "—"} recorded cases`
+                    : `${recorded ?? "—"} recorded cases`
                 }
                 subtitle="Personal experience · not an official program log"
                 tone="slate"
@@ -239,7 +249,7 @@ export default function Cases() {
               {residency && (
                 <Txt
                   muted
-                >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first`}</Txt>
+                >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first${residency.years === 4 ? " · Pace starts at CA-1" : ""}`}</Txt>
               )}
               {rows.map((r) => (
                 <Card key={r.id}>
@@ -265,13 +275,7 @@ export default function Cases() {
                 </Card>
               ))}
               <Txt muted>
-                Open intracerebral procedures:{" "}
-                {
-                  data.filter(
-                    (c) => c.credits.includes("brain") && c.intracerebralOpen,
-                  ).length
-                }{" "}
-                / {data.filter((c) => c.credits.includes("brain")).length}.
+                {`Open intracerebral procedures: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
                 Confirm the majority-open requirement and any unclassified
                 imported cases with your program.
               </Txt>
@@ -288,17 +292,22 @@ export default function Cases() {
 
 /** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
 function paceLine(
-  r: { ruleId: string } & Partial<PaceRow>,
+  r: Pick<PaceRow, "ruleId" | "minimum" | "completed" | "open" | "unclassified"> & Partial<PaceRow>,
   yearCount: number,
 ): string {
   const pr = r.pr || rules.minimums.find((m) => m.id === r.ruleId)?.pr || "";
   const parts: string[] = [];
-  if (r.status === "met") parts.push("Met");
+  const short = majorityShort(r);
+  if (short)
+    parts.push(
+      `${r.completed} of ${r.minimum}, ${r.open} open${r.unclassified ? `, ${r.unclassified} unclassified` : ""}: a majority must be open`,
+    );
+  else if (r.status === "met") parts.push("Met");
   else if (r.status === "on pace")
     parts.push(`On pace (expected ${r.expected} by today)`);
   else if (r.status === "behind")
     parts.push(`Behind by ${r.behindBy} (expected ${r.expected} by today)`);
-  if (r.status && r.status !== "met") {
+  if (r.status && r.status !== "met" && !short) {
     if (r.forecast !== null && r.forecast !== undefined)
       parts.push(`forecast ${r.forecast} at this rate`);
     if (r.perMonth) parts.push(`${r.perMonth} a month to reach the minimum`);
