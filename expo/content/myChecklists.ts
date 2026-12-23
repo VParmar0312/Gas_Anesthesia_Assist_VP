@@ -145,7 +145,7 @@ export function parseChecklistText(
       continue;
     }
     line = line
-      .replace(/^(?:[-*•▪◦]|\d+[.)]|\[[ xX]?\]|☐|☑|✓|✔)\s*/, "")
+      .replace(/^(?:[-*•▪◦]|\d+(?:\.(?!\d)|\))|\[[ xX]?\]|☐|☑|✓|✔)\s*/, "")
       .replace(/^(?:\[[ xX]?\]|☐|☑)\s*/, "");
     if (!line) continue;
     if (count >= MAX_ITEMS) {

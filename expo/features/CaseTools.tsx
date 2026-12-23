@@ -44,7 +44,7 @@ export function useToolOpener(caseId?: string): {
     }
     const entry = catalog.find((e) => e.id === t.id);
     if (t.pathname)
-      router.push({ pathname: t.pathname as never, params: t.params });
+      router.push({ pathname: t.pathname as never, params: { ...t.params, ...(caseId ? { caseId } : {}) } });
     else if (toolDefinitions.some((d) => d.id === t.id) || !entry)
       router.push({
         pathname: "/tool/[id]",

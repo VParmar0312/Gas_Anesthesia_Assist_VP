@@ -16,7 +16,7 @@ const CHIP = "14 months, 10 kg · saved yesterday 3:00\u00a0PM";
 const ASKS = "Session from another day. Start a new session before preparing for another case.";
 const ONLY_IF_TAPPED = " The saved age and weight are filled in only if you tap them.";
 
-type Opts = { params?: { age?: string; weight?: string }; saved?: boolean; ageMonths?: number };
+type Opts = { params?: { age?: string; weight?: string; caseId?: string }; saved?: boolean; ageMonths?: number };
 
 /** The page opened at `opened`, over a session of 14 months and 10 kg started and saved at SAVED. */
 async function open(t: TestContext, opened: string, { params = {}, saved = true, ageMonths = 14 }: Opts = {}) {
@@ -66,6 +66,7 @@ async function open(t: TestContext, opened: string, { params = {}, saved = true,
       tapChip: () => of("Chip")[0].props.onPress(),
       type: (label: string, value: string) => of("Field").find((n) => n.props.label === label)!.props.onChange(value),
       save: () => of("AsyncButton").find((n) => n.props.title === "Save preparation session")!.props.action(),
+      tick: () => of("Check")[0].props.onPress(),
       startNew: () => {
         of("Button").find((n) => n.props.title === "Start new pediatric session")!.props.onPress();
         const ask = page.draw();
@@ -254,6 +255,7 @@ test("S-473: a case that gives only an age or only a weight takes nothing from t
   // Both numbers and the saved child's ticks: only when both are the saved ones.
   assert.equal((await open(t, SAME_DAY, { params: { age: "48", weight: "17" } })).look().checks, 0);
   assert.equal((await open(t, SAME_DAY, { params: { age: "14", weight: "10" } })).look().checks, 2);
+  assert.equal((await open(t, SAME_DAY, { params: { age: "14", weight: "10", caseId: "b" } })).look().checks, 0, "saved without this case");
 });
 
 test("S-472: Start new session on a case's page keeps what the boxes show, a correction too, and it can be saved", async (t) => {
@@ -297,4 +299,34 @@ test("S-472: ticks of an earlier session never come back in one started in anoth
     await p.look().save();
     assert.deepEqual(p.data.pediatricStore.snapshot().data.checked, []);
   }
+});
+
+test("S-484: the weight typed for one case never shows under the next case of the same age", async (t) => {
+  const p = await open(t, SAME_DAY, { params: { age: "48", caseId: "a" } });
+  p.look().type("Confirmed measured weight", "25");
+  assert.equal(p.look().rows.length, 19);
+  p.go({ age: "48", caseId: "a" });
+  assert.deepEqual(p.look().fields, ["48", "25"], "the same case keeps it");
+  p.go({ age: "48", caseId: "b" });
+  assert.deepEqual(p.look().fields, ["48", ""]);
+  assert.deepEqual(p.look().rows, []);
+});
+
+test("S-484: ticks saved for one case show again on that case and never on another with the same numbers", async (t) => {
+  const p = await open(t, SAME_DAY, { params: { age: "48", weight: "17", caseId: "a" } });
+  p.look().tick();
+  await p.look().save();
+  p.go();
+  p.look();
+  p.go({ age: "48", weight: "17", caseId: "a" });
+  assert.equal(p.look().checks, 1);
+  p.go({ age: "48", weight: "17", caseId: "b" });
+  assert.deepEqual([p.look().fields, p.look().checks], [["48", "17"], 0]);
+});
+
+test("S-484: a page opened without a case never shows its old ticks beside another case's numbers", async (t) => {
+  const p = await open(t, SAME_DAY);
+  assert.equal(p.look().checks, 2);
+  await p.data.pediatricStore.update((s) => ({ ...s, ageMonths: 48, weightKg: 17, checked: [], caseId: "a" }));
+  assert.equal(p.look().checks, 0);
 });

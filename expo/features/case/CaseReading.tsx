@@ -76,7 +76,7 @@ export function CaseCalculators({ c }: { c: GasCase }) {
                 l.pathname
                   ? router.push({
                       pathname: l.pathname as never,
-                      params: l.params,
+                      params: { ...l.params, caseId: c.id },
                     })
                   : router.push({
                       pathname: "/tool/[id]",

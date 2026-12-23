@@ -699,7 +699,8 @@ export function planItems(clean: string): string[] {
   )) {
     const t = raw
       .trim()
-      .replace(/^(?:[-*▪◦]|\d+[.)])\s*/, "")
+      // "1. Art line" loses its list number; "0.5% bupivacaine" and "1.5 mg/kg" are not list items (S-486).
+      .replace(/^(?:[-*▪◦]|\d+(?:\.(?!\d)|\)))\s*/, "")
       .replace(/[.]+$/, "")
       .trim();
     if (t.length < 3 || seen.has(t.toLowerCase())) continue;

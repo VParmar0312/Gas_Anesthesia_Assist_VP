@@ -33,10 +33,16 @@ export function caseTexts(c: GasCase): string[] {
   return out.filter((t) => t.trim());
 }
 
+const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9.]+|\.(?!\d)/g, " ").replace(/ +/g, " ").trim();
+
 export function caseMeasures(c: GasCase): CaseMeasures {
   const m: CaseMeasures = { evidence: [] };
+  // S-477: the checklist holds the plan's own lines. One of them alone ("60 kg", its "IBW" on the line above) never gives
+  // the weight that the whole plan left unclear.
+  const plan = ` ${words(c.planText ?? "")} `;
+  const ofPlan = new Set(c.checklist.filter((i) => i.from === "plan" && plan.includes(` ${words(i.text)}${i.text.endsWith("…") ? "" : " "}`)).map((i) => i.text));
   for (const t of caseTexts(c)) {
-    if (m.weightKg === undefined) {
+    if (m.weightKg === undefined && !ofPlan.has(t)) {
       const w = findWeightKg(t);
       if (w) {
         m.weightKg = w[0];

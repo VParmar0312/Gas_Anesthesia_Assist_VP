@@ -5,6 +5,8 @@ export interface PediatricSession {
   ageMonths: number | null;
   weightKg: number | null;
   checked: string[];
+  /** The case whose page saved it (Gas's own id), so its ticks never show on another case with the same numbers. */
+  caseId?: string;
 }
 export const pediatricChecks = [
   "Confirm completed-month age, gestational history where relevant, and measured weight",
@@ -41,6 +43,7 @@ export function isPediatricSession(value: unknown): value is PediatricSession {
     ((s.ageMonths === null && s.weightKg === null && s.savedAt === null) ||
       (s.ageMonths !== null && s.weightKg !== null && s.savedAt !== null)) &&
     Array.isArray(s.checked) &&
+    (s.caseId === undefined || typeof s.caseId === "string") &&
     s.checked.every((id) => pediatricChecks.includes(id)) &&
     new Set(s.checked).size === s.checked.length
   );

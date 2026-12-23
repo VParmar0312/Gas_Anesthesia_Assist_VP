@@ -11,7 +11,7 @@ import {
 } from "../content/acgme/parsePlan";
 import { caseMeasures } from "../content/caseSizing";
 import { caseSetups } from "../content/caseSetups";
-import type { GasCase } from "../content/caseWorkspace";
+import { addPlanText, type GasCase } from "../content/caseWorkspace";
 
 test("weight needs a unit, converts pounds, ignores dose ratios and implausible values", () => {
   assert.deepEqual(findWeightKg("82 kg"), [82, "82 kg"]);
@@ -72,6 +72,36 @@ test("S-477: the patient's weight now is found whatever other weight stands besi
   for (const text of ["tumor resection 82 kg", "82 kg goal MAP 65", "82 kg goal 65-75 MAP", "82 kg predicted difficult airway", "living donor nephrectomy 82 kg", "45F living donor 82 kg", "82 kg, lean", "82 kg weight loss surgery", "82 kg lost IV access", "hearing loss 82 kg", "baseline 82 kg", "weight was 82 kg today"])
     assert.equal(findWeightKg(text)?.[0], 82, text);
   assert.equal(caseMeasures({ checklist: [], planText: "45 yo, IBW 60 kg, weight 110 kg" } as unknown as GasCase).weightKg, 110);
+});
+
+test("S-477: an age in words, a relative, a baby and a specimen beside the patient's weight", () => {
+  const ages = [["3 year old", 14], ["3-year-old", 14], ["6 month old", 7], ["6 week old", 4], ["9 yo", 30], ["67 years old", 82], ["45 yr old", 82]] as const;
+  const others = ["", ", born at 0.9 kg", ", mom 80 kg", ", 2 kg tumor", ", mother's weight 75 kg", ", donor is mom 70 kg", ", uterine weight 1.2 kg", ", specimen weight 2 kg", ", baby's weight 3.4 kg"];
+  for (const [age, kg] of ages)
+    for (const join of [" ", ", ", " (", " male ", " weighing ", " wt ", " weight ", " - "])
+      for (const other of others) {
+        const text = `${age}${join}${kg} kg${join === " (" ? ")" : ""} for hernia repair${other}`;
+        assert.equal(findWeightKg(text)?.[0], kg, text);
+      }
+  for (const [text, kg] of [
+    ["newborn 3.2 kg, mom 80 kg", 3.2],
+    ["baby 4 kg", 4],
+    ["G2P1 mom 85 kg baby 3.4 kg", 85],
+    ["45M recipient 82 kg, donor 70 kg", 82],
+    ["IBW\n60 kg\nWeight\n110 kg", 110],
+  ] as const)
+    assert.equal(findWeightKg(text)?.[0], kg, text);
+  // Said to be a weight, but not whose or when: nothing, never the second one.
+  for (const text of ["82 kg M, his weight at diagnosis 100 kg", "82 kg skeletal traction, weight 5 kg", "5 yo, admission weight 18 kg, BW 0.9 kg, 45 kg", "ESRD 62M dry weight 70 kg, came in 3 kg over", "IBW\\r\\n60 kg", "baby 3.4 kg, mom 85 kg", "G2P1 39w, baby 3.4 kg", "3 yo, mom 70 kg", "EDW\n70 kg"])
+    assert.equal(findWeightKg(text), undefined, text);
+});
+
+test("S-477: a weight the plan leaves unclear is not taken from the plan's own checklist lines", () => {
+  const now = new Date("2026-12-23T09:00:00");
+  const measured = (text: string) => caseMeasures(addPlanText({ checklist: [], history: [], prep: [] } as unknown as GasCase, text, "plan", now).case).weightKg;
+  for (const text of ["3 mo ex-prem, hernia repair; BW 0.9 kg; 3.2 kg", "45F lap chole\n120 kg before surgery\n84 kg", "45F hernia\nweights: 110 kg; 84 kg", "ESRD 62M AVF\nEDW\n70 kg"])
+    assert.equal(measured(text), undefined, text);
+  assert.equal(measured("45F lap chole\nIBW\n60 kg\nWeight\n110 kg"), 110);
 });
 
 test("S-477: only another weight, or two that differ with nothing to say which is now: no weight at all", () => {

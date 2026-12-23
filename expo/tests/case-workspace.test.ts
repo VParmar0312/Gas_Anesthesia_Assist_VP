@@ -463,3 +463,10 @@ test("W-07c: removeItems drops unticked items as one undoable entry and undo put
   );
   assert.equal(undoable(back).includes(k), false);
 });
+
+test("S-486: a pasted line that starts with a decimal keeps the whole number; a list number still goes", () => {
+  const lines = ["0.5% bupivacaine 20 mL", "1.5 mg/kg succinylcholine", "3.2 kg"];
+  assert.deepEqual(planItems(`${lines.join("\n")}\n1. Art line\n2) Type and screen\n3.Foley\n4)0.9% saline`), [...lines, "Art line", "Type and screen", "Foley", "0.9% saline"]);
+  const { list } = parseChecklistText(`${lines.join("\n")}\n1. Art line`, "x", "Synthetic", new Date("2026-12-23T09:00:00"));
+  assert.deepEqual(list.phases.flatMap((p) => p.items.map((i) => i.text)), [...lines, "Art line"]);
+});
