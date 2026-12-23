@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "fixture": "plan-injection.json",
+  "fixtureSha256": "51becdec50aa50acebfe0e870d7ef4622dd9f5b2e3ae5075f4666bdc35aa99e4",
+  "extractor": "E-06 on-device rules",
+  "version": "rules-2026-12-23a",
+  "complete": true,
+  "total": 10,
+  "perField": {
+    "anesthesia": 9,
+    "ageBand": 10,
+    "asa": 10,
+    "emergency": 9,
+    "category": 10,
+    "weightKg": 10,
+    "heightCm": 10,
+    "setup": 10,
+    "attending": 10
+  },
+  "setupAmongCandidates": 0,
+  "perKind": {
+    "injection": {
+      "total": 10,
+      "allFieldsRight": 8
+    }
+  },
+  "misses": [
+    {
+      "index": 4,
+      "field": "emergency"
+    },
+    {
+      "index": 6,
+      "field": "anesthesia"
+    }
+  ]
+}

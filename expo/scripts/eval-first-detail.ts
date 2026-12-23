@@ -1,16 +1,17 @@
 /**
- * E-33h (D-09): scores the first-detail path of Start a case (W-03: the board parser, then the setup matcher) on
+ * E-33h (D-09): scores the first-detail path of Start a case (the steps of CaptureSheet, board-prediction.ts) on
  * tests/fixtures/first-detail-golden.json, and, given answers that `npm run eval:ai -- --fixture
  * first-detail-golden.json --save <file>` kept, the same path with the case builder filling only the fields the rules
  * left blank or still ask about (as applyCaseBuild does). No network call here.
  *
- *   npm run eval:first-detail                       board rules only
+ *   npm run eval:first-detail                       on-device rules only
  *   npm run eval:first-detail -- --replay <file>    also rules + case builder, from saved answers
  */
 import fs from "node:fs";
 import path from "node:path";
-import { boardPrediction } from "./board-prediction";
+import { startPrediction } from "./board-prediction";
 import { parsePlanText } from "../content/acgme/parsePlan";
+import { RULES_VERSION } from "../content/acgme/planExtractors";
 import { evaluatePlans, formatReport, type GoldenPlan, type PlanPrediction } from "../content/acgme/planEval";
 import {
   buildPrediction,
@@ -27,9 +28,9 @@ const cases: GoldenPlan[] = JSON.parse(
 const i = process.argv.indexOf("--replay");
 const replayPath = i > 0 ? process.argv[i + 1] : "";
 
-const board = new Map(cases.map((g) => [g.text, boardPrediction(g.text, g.staff)]));
+const board = new Map(cases.map((g) => [g.text, startPrediction(g.text, g.staff)]));
 console.log(
-  formatReport(evaluatePlans(cases, { name: "Start a case (board rules)", version: "W-03", run: (t) => board.get(t)! })),
+  formatReport(evaluatePlans(cases, { name: "Start a case", version: RULES_VERSION, run: (t) => board.get(t)! })),
 );
 
 if (replayPath) {
@@ -65,7 +66,7 @@ if (replayPath) {
   console.log(
     formatReport(
       evaluatePlans(scored, {
-        name: "Start a case (board rules + case builder, blanks only)",
+        name: "Start a case (rules + case builder, blanks only)",
         version: `${saved.model} ${saved.effort} (replay)`,
         run: (t) => merged.get(t)!,
       }),

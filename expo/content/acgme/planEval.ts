@@ -141,12 +141,27 @@ export function evaluatePlans(
   };
 }
 
+/** P-09e: Wilson score interval, 95% lower bound (z = 1.96) as a proportion; undefined when nothing was measured. */
+export function wilsonLower(correct: number, total: number): number | undefined {
+  if (total === 0) return undefined;
+  const z2 = 1.96 ** 2;
+  const p = correct / total;
+  const spread = 1.96 * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total));
+  return (p + z2 / (2 * total) - spread) / (1 + z2 / total);
+}
+
+/** "86.2%", or a dash when nothing was measured. */
+export const lowerBound = (correct: number, total: number) => {
+  const w = wilsonLower(correct, total);
+  return w === undefined ? "—" : `${(100 * w).toFixed(1)}%`;
+};
+
 export function formatReport(r: EvalReport): string {
   const lines = [
     `${r.extractor} ${r.version}: ${r.total} plans`,
     ...PLAN_FIELDS.map(
       (f) =>
-        `  ${f.padEnd(10)} ${r.perField[f]}/${r.total} (${Math.round((100 * r.perField[f]) / r.total)}%)`,
+        `  ${f.padEnd(10)} ${r.perField[f]}/${r.total} (${Math.round((100 * r.perField[f]) / r.total)}%, 95% lower bound ${lowerBound(r.perField[f], r.total)})`,
     ),
     `  setup among several candidates: ${r.setupAmongCandidates}`,
     ...Object.entries(r.perKind).map(

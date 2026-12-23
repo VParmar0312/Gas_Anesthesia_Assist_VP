@@ -4,12 +4,14 @@ import path from "node:path";
 import { evaluateDeid, type DeidSnippet } from "../utils/deidEval";
 import {
   evaluatePlans,
+  fieldCorrect,
+  lowerBound,
   PLAN_FIELDS,
   type GoldenPlan,
   type PlanField,
 } from "../content/acgme/planEval";
-import { rulesExtractor } from "../content/acgme/planExtractors";
-import { boardPrediction } from "./board-prediction";
+import { RULES_VERSION, rulesExtractor } from "../content/acgme/planExtractors";
+import { startPrediction } from "./board-prediction";
 
 const read = (name: string) =>
   JSON.parse(
@@ -50,11 +52,11 @@ export function accuracyReport() {
   const row = (label: string, n: number, total: number, minimum: number) => {
     const status = assessment(n, total, minimum);
     if (status !== "Meets") gaps.push(label);
-    return `| ${label} | ${total ? n + "/" + total : "—"} | ${minimum}% | ${status} |`;
+    return `| ${label} | ${total ? n + "/" + total : "—"} | ${lowerBound(n, total)} | ${minimum}% | ${status} |`;
   };
   const header = [
-    "| Check | Correct | Target | Result |",
-    "|---|---:|---:|---|",
+    "| Check | Correct | 95% lower bound | Target | Result |",
+    "|---|---:|---:|---:|---|",
   ];
   const lines = [
     "# Preparation accuracy",
@@ -83,9 +85,11 @@ export function accuracyReport() {
     "",
     "The extraction target is 95% for ACGME fields and 90% for setup, height and weight. Every row includes cases with absent values. A correct blank counts as a match. Weight tolerance is 0.1 kg and height tolerance is 0.5 cm. Setup must be the sole correct match. Compare integer counts without rounding.",
     "",
-    "These synthetic examples have been used for tuning. File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.",
+    "The 95% lower bound is the Wilson score interval (z = 1.96). It assumes fresh lines, so on a tuned set it says how small the set is, not how the rules will do on new text. The result compares the count with the target, not the bound.",
+    "",
+    "Except for first-detail-blind, these synthetic examples have been used for tuning. File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.",
   );
-  const board = { name: "Board", version: "W-03", run: boardPrediction };
+  const start = { name: "Start a case", version: RULES_VERSION, run: startPrediction };
   for (const name of [
     "plan-golden",
     "plan-heldout",
@@ -96,11 +100,13 @@ export function accuracyReport() {
   ]) {
     const first = name === "first-detail-golden";
     const cases: GoldenPlan[] = read(name).cases;
-    const r = evaluatePlans(cases, first ? board : rulesExtractor);
+    const r = evaluatePlans(cases, first ? start : rulesExtractor);
     lines.push("", "### " + name + " · " + r.version, "");
     if (first)
       lines.push(
         "Start a case does not extract height or weight on this path. Omit those fields. Resident confirmation of ASA and emergency status receives no automatic credit.",
+        "",
+        "Until 23 Dec 2026 this set was scored through the reader of pasted boards, which Start a case no longer uses for one line (anesthesia 22/24, ASA 20/24, emergency 22/24, setup 24/24). Through the app's own steps the same rules scored 23/24, 24/24, 24/24 and 23/24. That difference is a change of scorer, not of the app.",
         "",
       );
     lines.push(...header);
@@ -118,6 +124,27 @@ export function accuracyReport() {
           ".",
       );
   }
+  const blind: GoldenPlan[] = read("first-detail-blind").cases;
+  const guesses = blind.map((g) => startPrediction(g.text, g.staff));
+  const blindMisses = new Set<number>();
+  lines.push(
+    "",
+    "### first-detail-blind · " + RULES_VERSION,
+    "",
+    "Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. Only the three fields below are labeled.",
+    "",
+    ...header,
+  );
+  for (const field of ["anesthesia", "asa", "emergency"] as const) {
+    const right = blind.filter((g, i) => {
+      const ok = fieldCorrect(field, g, guesses[i]);
+      if (!ok) blindMisses.add(i);
+      return ok;
+    }).length;
+    lines.push(row("first-detail-blind · " + field, right, blind.length, minimums[field]));
+  }
+  if (blindMisses.size)
+    lines.push("", "Zero-based fixture rows with mismatches include " + [...blindMisses].join(", ") + ".");
   lines.push(
     "",
     "## Evidence still needed",

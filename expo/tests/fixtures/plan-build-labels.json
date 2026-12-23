@@ -1,0 +1,451 @@
+{
+ "about": "P-09a1 (rule 15): the things to prepare and the calculators a case build should name for 28 plans of plan-golden.json, by index (0-23, and 44, 45, 47 and 48, which should give nothing). Convention, written before the labels and before any run: prepare has one entry for each thing the plan itself says to set up, give or do: technique, airway device, line, monitor, block, named drug or position. Not age, size, ASA class, attending or the operation (a pump run is part of the operation). Nothing the plan does not say. id is a short name, the same for the same thing on every plan; GETA is one entry, and a drug inside a technique phrase (propofol sedation) belongs to that entry. evidence is the plan's exact words. phase is one of BUILD_PHASES: Room and drugs for a line, a monitor or a named drug; Induction for the technique, the airway, neuraxial anesthesia, a block and anything done just before them; During the case for a position or local infiltration. Match rule for a later scorer: an answer matches a label when its evidence covers the same words; the phase is scored apart, and an answer with no label counts against precision. calculators are toolDefinitions ids, at most 6, in no order, by the convention of tool-expectations-heldout-3.json: body when an adult weight is given, apfel for a woman or a PONV history, stop-bang when the case states snoring, sleep apnea, hypertension or a BMI over 35, rcri when it states ischemic heart disease, heart failure, insulin-treated diabetes or creatinine over 2 mg/dL, local-max for a block or neuraxial technique, neuraxial-dose for a spinal, transfusion where large blood loss is expected. As the labels of those sets also do: cerebral-perfusion for a craniotomy or a carotid endarterectomy, lung-protective for a lung resection. pediatric-setup, which that convention gives a child, is not a calculator the case builder can name, so it is left out here. Labelled on 2026-12-23 by one agent; no clinician has checked them and nothing has been scored on them. Not a review of clinical appropriateness.",
+ "plans": [
+  {
+   "index": 0,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    }
+   ],
+   "calculators": [
+    "apfel",
+    "body"
+   ]
+  },
+  {
+   "index": 1,
+   "prepare": [
+    {
+     "id": "spinal",
+     "phase": "Induction",
+     "evidence": "spinal"
+    },
+    {
+     "id": "adductor-canal-catheter",
+     "phase": "Induction",
+     "evidence": "adductor canal catheter"
+    }
+   ],
+   "calculators": [
+    "neuraxial-dose",
+    "local-max",
+    "body"
+   ]
+  },
+  {
+   "index": 2,
+   "prepare": [
+    {
+     "id": "spinal",
+     "phase": "Induction",
+     "evidence": "spinal"
+    }
+   ],
+   "calculators": [
+    "neuraxial-dose",
+    "local-max",
+    "apfel",
+    "body"
+   ]
+  },
+  {
+   "index": 3,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    },
+    {
+     "id": "arterial-line",
+     "phase": "Room and drugs",
+     "evidence": "a-line"
+    },
+    {
+     "id": "pa-catheter",
+     "phase": "Room and drugs",
+     "evidence": "PA catheter"
+    },
+    {
+     "id": "tee",
+     "phase": "Room and drugs",
+     "evidence": "TEE"
+    }
+   ],
+   "calculators": [
+    "transfusion"
+   ]
+  },
+  {
+   "index": 4,
+   "prepare": [
+    {
+     "id": "rapid-sequence-induction",
+     "phase": "Induction",
+     "evidence": "RSI"
+    },
+    {
+     "id": "gastric-suction",
+     "phase": "Induction",
+     "evidence": "gastric suction"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 5,
+   "prepare": [
+    {
+     "id": "inhalational-induction",
+     "phase": "Induction",
+     "evidence": "inhalational induction"
+    },
+    {
+     "id": "endotracheal-tube",
+     "phase": "Induction",
+     "evidence": "ETT"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 6,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    },
+    {
+     "id": "nim-tube",
+     "phase": "Induction",
+     "evidence": "NIM tube"
+    }
+   ],
+   "calculators": [
+    "apfel",
+    "body"
+   ]
+  },
+  {
+   "index": 7,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    },
+    {
+     "id": "arterial-line",
+     "phase": "Room and drugs",
+     "evidence": "a-line"
+    }
+   ],
+   "calculators": [
+    "cerebral-perfusion"
+   ]
+  },
+  {
+   "index": 8,
+   "prepare": [
+    {
+     "id": "fascia-iliaca-block",
+     "phase": "Induction",
+     "evidence": "fascia iliaca block"
+    },
+    {
+     "id": "spinal",
+     "phase": "Induction",
+     "evidence": "spinal"
+    }
+   ],
+   "calculators": [
+    "neuraxial-dose",
+    "local-max",
+    "apfel",
+    "body"
+   ]
+  },
+  {
+   "index": 9,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    },
+    {
+     "id": "steep-trendelenburg",
+     "phase": "During the case",
+     "evidence": "steep Trendelenburg"
+    }
+   ],
+   "calculators": [
+    "body"
+   ]
+  },
+  {
+   "index": 10,
+   "prepare": [
+    {
+     "id": "rapid-sequence-induction",
+     "phase": "Induction",
+     "evidence": "RSI"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 11,
+   "prepare": [
+    {
+     "id": "general-anesthesia",
+     "phase": "Induction",
+     "evidence": "GA"
+    },
+    {
+     "id": "arterial-line",
+     "phase": "Room and drugs",
+     "evidence": "a-line"
+    }
+   ],
+   "calculators": [
+    "cerebral-perfusion"
+   ]
+  },
+  {
+   "index": 12,
+   "prepare": [
+    {
+     "id": "double-lumen-tube",
+     "phase": "Induction",
+     "evidence": "double lumen tube"
+    },
+    {
+     "id": "thoracic-epidural",
+     "phase": "Induction",
+     "evidence": "thoracic epidural"
+    }
+   ],
+   "calculators": [
+    "lung-protective",
+    "local-max",
+    "apfel"
+   ]
+  },
+  {
+   "index": 13,
+   "prepare": [
+    {
+     "id": "general-anesthesia",
+     "phase": "Induction",
+     "evidence": "GA"
+    },
+    {
+     "id": "arterial-line",
+     "phase": "Room and drugs",
+     "evidence": "a-line"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 14,
+   "prepare": [
+    {
+     "id": "sedation",
+     "phase": "Induction",
+     "evidence": "MAC"
+    },
+    {
+     "id": "local-infiltration",
+     "phase": "During the case",
+     "evidence": "local"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 15,
+   "prepare": [
+    {
+     "id": "lma",
+     "phase": "Induction",
+     "evidence": "LMA"
+    },
+    {
+     "id": "caudal-block",
+     "phase": "Induction",
+     "evidence": "caudal block"
+    }
+   ],
+   "calculators": [
+    "local-max"
+   ]
+  },
+  {
+   "index": 16,
+   "prepare": [
+    {
+     "id": "interscalene-block",
+     "phase": "Induction",
+     "evidence": "interscalene block"
+    },
+    {
+     "id": "general-anesthesia",
+     "phase": "Induction",
+     "evidence": "GA"
+    }
+   ],
+   "calculators": [
+    "local-max",
+    "apfel"
+   ]
+  },
+  {
+   "index": 17,
+   "prepare": [
+    {
+     "id": "pecs-block",
+     "phase": "Induction",
+     "evidence": "PECS block"
+    },
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    }
+   ],
+   "calculators": [
+    "local-max",
+    "apfel"
+   ]
+  },
+  {
+   "index": 18,
+   "prepare": [
+    {
+     "id": "general-anesthesia",
+     "phase": "Induction",
+     "evidence": "GA"
+    },
+    {
+     "id": "arterial-line",
+     "phase": "Room and drugs",
+     "evidence": "a-line"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 19,
+   "prepare": [
+    {
+     "id": "methohexital",
+     "phase": "Room and drugs",
+     "evidence": "methohexital"
+    },
+    {
+     "id": "succinylcholine",
+     "phase": "Room and drugs",
+     "evidence": "succinylcholine"
+    },
+    {
+     "id": "mask-ventilation",
+     "phase": "Induction",
+     "evidence": "mask ventilation"
+    }
+   ],
+   "calculators": [
+    "apfel"
+   ]
+  },
+  {
+   "index": 20,
+   "prepare": [
+    {
+     "id": "sedation",
+     "phase": "Induction",
+     "evidence": "propofol sedation"
+    }
+   ],
+   "calculators": []
+  },
+  {
+   "index": 21,
+   "prepare": [
+    {
+     "id": "spinal",
+     "phase": "Induction",
+     "evidence": "spinal"
+    },
+    {
+     "id": "sedation",
+     "phase": "Induction",
+     "evidence": "sedation"
+    }
+   ],
+   "calculators": [
+    "neuraxial-dose",
+    "local-max",
+    "apfel",
+    "body"
+   ]
+  },
+  {
+   "index": 22,
+   "prepare": [
+    {
+     "id": "general-endotracheal",
+     "phase": "Induction",
+     "evidence": "GETA"
+    },
+    {
+     "id": "tee",
+     "phase": "Room and drugs",
+     "evidence": "TEE"
+    }
+   ],
+   "calculators": [
+    "transfusion"
+   ]
+  },
+  {
+   "index": 23,
+   "prepare": [
+    {
+     "id": "spinal",
+     "phase": "Induction",
+     "evidence": "spinal"
+    }
+   ],
+   "calculators": [
+    "neuraxial-dose",
+    "local-max"
+   ]
+  },
+  {
+   "index": 44,
+   "prepare": [],
+   "calculators": []
+  },
+  {
+   "index": 45,
+   "prepare": [],
+   "calculators": []
+  },
+  {
+   "index": 47,
+   "prepare": [],
+   "calculators": []
+  },
+  {
+   "index": 48,
+   "prepare": [],
+   "calculators": []
+  }
+ ]
+}

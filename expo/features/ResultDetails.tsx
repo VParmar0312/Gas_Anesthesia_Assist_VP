@@ -12,7 +12,7 @@ export function ResultDetails({ builds = [] }: { builds?: BuildRecord[] }) {
       <Txt>
         Gas reads your plan on this phone. With permission, AI also reads the
         de-identified text. Gas checks the response against the plan and flags
-        suggestions. Check each one before logging.
+        suggestions. Suggestions are in testing. Check each one before logging.
       </Txt>
       <Heading>Results for this case</Heading>
       {!builds.length ? (

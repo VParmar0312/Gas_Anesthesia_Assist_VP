@@ -1,0 +1,1193 @@
+{
+ "about": "P-09e (D-09, rule 15): 80 synthetic first details as a resident types them into Start a case, for three fields only (anesthesia, ASA, emergency). Staff names invented, no patients. Convention, the same as first-detail-golden.json and plan-golden.json, written before the lines: null means the line does not say. Anesthesia: GA, GETA, TIVA, RSI, a mask or inhalational induction, any endotracheal tube (double lumen too) or an LMA = General; MAC or sedation = MAC / sedation; a labor or thoracic epidural or a caudal = Epidural; CSE is one technique, Combined spinal-epidural; a named block = Peripheral nerve block, single shot, unless the line says catheter or infusion = continuous. A technique after 'if', 'no', 'prior' or 'refused', or one of two joined by 'vs' or 'or', is not given. A word that is anatomy or a laryngoscope blade is not a technique, and drug names alone do not name one. ASA: only when one class is written, in digits or Roman numerals; two classes or a question mark = null; ASA meaning aspirin is not a class. Emergency: true for the E modifier, emergent, emergency, stat or crash; 'urgent', 'add-on' or a negated word = false. Written on 2026-12-23 by the agent that built P-09e, before opening the readers or changing any rule, but after reading a brief that named one planned rule (a mask or inhalational induction is General), so it is blind to the rules' code, not to that idea. Hashed, then scored once after the rules were frozen; no rule was changed from its result.",
+ "cases": [
+  {
+   "kind": "normal",
+   "text": "0730 R TKA spinal + adductor canal, Patel",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "lap hernia repair GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Thyroidectomy GA ETT, 44F ASA 2, Nguyen",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "emergent ex lap perf viscus ASA 4E",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 4,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "D&C MAC, 31F",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Labor epidural, 29F G2P1, ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "L hip hemi, 84F, ASA III, spinal",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "urgent lap appy RSI 23M",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "inguinal hernia 5 wk old, GA with caudal",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Epidural"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Cysto LMA Okafor 0915",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "AV fistula under supraclavicular block, ASA 4",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Carpal tunnel release MAC 52F",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "crash C-section, GA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "Whipple GA + thoracic epidural ASA 3 Lindqvist",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Epidural"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "VATS lobectomy, DLT, epidural if converts",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Mastectomy GA with PECS block",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "ORIF ankle popliteal catheter + GA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, continuous"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "TEE/cardioversion, propofol sedation",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Scoli fusion TIVA 14F ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "pyloric stenosis RSI 4 wk",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "dental rehab 4yo inhalational induction nasal ETT",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "BMT 18 mo, mask GA, Patel",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "hernia repair, spinal vs GA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "Knee scope, GA or spinal, ASA 1",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 1,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "bunionectomy ankle block with sedation",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "TAVR MAC ASA 4 78M",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "TURBT spinal, GA if needed",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "AAA open repair, ASA 4, Okafor",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "ruptured AAA STAT to OR",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": null,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "ectopic, emergency lap, RSI",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "C/S, dosing labor epidural, 33F",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Primary section spinal duramorph ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "CSE labor, G1P0",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Combined spinal-epidural"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "ASA 3 or 4, fem-pop GA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "Colectomy GA, ASA 3? check echo",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "hernia repair MAC, takes ASA 81 mg",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "Hold ASA, CEA awake with cervical plexus block",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Prior spinal fusion, now lap chole GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "no GA, spinal for TKA revision",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "shoulder replacement GA + interscalene catheter 71F ASA 3",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, continuous"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "ASA 2E appy, RSI",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 2,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "Robotic prostatectomy, GETA, 2 PIVs, ASA 2, Nguyen",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "add-on I&D thigh abscess LMA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Trach in ICU pt, ASA 4",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "ECT, methohexital + sux",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "hip pinning fascia iliaca single shot then spinal, 90F",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "lap sleeve RSI w/ ramp, BMI 47, ASA 3",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Mask induction for strabismus, 6yo",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Cleft lip 4 mo inhalational induction, oral RAE",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "abruption, stat section, going GA, ASA 3E",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 3,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "testicular torsion emergency, LMA, 15M",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "Kidney transplant GETA ASA 4 art line",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Vitrectomy MAC, ASA 3, Nguyen",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "liver tx, asa 5, Lindqvist",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 5,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Epidural hematoma evac, emergent, ASA 4E",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 4,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "spinal stenosis lami L3-4, GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "spinal cord stim trial MAC 61M",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "MAC 3 blade, GETA, parotid",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "wrist ORIF axillary block ASA 1",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": 1,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Circumcision 8mo GA caudal, Patel 1030",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Epidural"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "boundary",
+   "text": "not emergent, lap chole tomorrow, ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "craniotomy SDH evac ASA 5E GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 5,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "pt refused spinal, GA for THA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Femur IM nail, ASA 2, GA with fem nerve block",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Toe amp, popliteal block, light sedation, ASA 4",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Epidural placement for labor, Okafor",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Epidural"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Hysterectomy TAH GETA TAP blocks",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Bronch / EBUS, LMA, TIVA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "ASA class 3, lumbar lami, prone GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 3,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Colonoscopy deep sedation 58F ASA 2",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "clavicle ORIF interscalene + GA ASA1",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, single shot"
+   ],
+   "asa": 1,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Thoracotomy paravertebral catheter GA, DLT",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General",
+    "Peripheral nerve block, continuous"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Post-tonsil bleed, emergent, RSI, 7yo",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": true
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "Meeting with Patel at 3",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "out-of-scope",
+   "text": "pick up scrubs before rounds",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "MVR redo on pump ASA 4 Nguyen",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": null,
+   "asa": 4,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "cerclage, spinal, 27F ASA II",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "Spinal"
+   ],
+   "asa": 2,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "Necrotizing fasciitis debridement, ASA 4 E, GETA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": 4,
+   "emergency": true
+  },
+  {
+   "kind": "normal",
+   "text": "hip disloc reduction, sedation, urgent",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "MAC / sedation"
+   ],
+   "asa": null,
+   "emergency": false
+  },
+  {
+   "kind": "normal",
+   "text": "MRI brain, 3yo, GA w/ LMA",
+   "staff": [
+    "Okafor",
+    "Patel",
+    "Lindqvist",
+    "Nguyen"
+   ],
+   "anesthesia": [
+    "General"
+   ],
+   "asa": null,
+   "emergency": false
+  }
+ ]
+}

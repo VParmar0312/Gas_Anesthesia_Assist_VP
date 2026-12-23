@@ -151,7 +151,7 @@ const EPIDURAL =
 const SPINAL =
   /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
-  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|(?<!\b(?:h\/o|hx|hx of|history of|prior) difficult )intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|double[- ]lumen|dlt|bronchial blocker)\b/gi;
+  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|(?<!\b(?:h\/o|hx|hx of|history of|prior) difficult )intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|(?:mask|inhal\w*) induction|double[- ]lumen|dlt|bronchial blocker)\b/gi;
 /** S-454: "R IJ MAC" is the introducer, except in a line case with no general anesthetic ("permacath 60F R IJ MAC"), where
  * it is sedation. */
 const NOT_SEDATED = String.raw`\b(?:ga|geta|gett|general|ett|rsi|dlt|cabg|avr|mvr|bentall|cpb)\b`;
