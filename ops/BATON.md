@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode program, Claude Opus 5.6 on the Mac, same sitting (D-122): the unbuilt rows of sessions 6 and 7 |
-| Updated | 2026-12-23 21:20 UTC, same sitting (D-122) |
+| Held by | UltraCode program, Claude Opus 5.6 on the Mac, same sitting (D-122): the ends of sessions 6 and 7, then session 8 proofs |
+| Updated | 2026-12-23 23:35 UTC, same sitting (D-122) |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit (docs only). App code: 69dce6ab, 3,311 of 3,311 tests, e2e 90 of 90, gate 13 of 13 (scratch/ultracode/s6/gate/units-360). `main` = 6bac6ddd, held until the integration review of 6bac6ddd..69dce6ab ends |
+| Last pushed commit | this commit (docs only). App code: 94379551, 3,375 of 3,375 tests, e2e 90 of 90, gate 13 of 13 (scratch/ultracode/s6/gate/reads-356). `main` = 94379551 |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
-| Starting checks | 3,311 tests; e2e 90; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | S-095 (with K-36a) then S-096 with S-471 in scratch/ultracode/wt/s6-095; S-356 in scratch/ultracode/wt/s7-356; both cut from 69dce6ab, nothing of them on this branch yet. An integration review of the units landed today runs beside them |
-| Next step | Mend what the integration review finds, gate if app code changes, move `main` to the gated commit. Land S-095/S-096 and S-356 each after an independent read and the full checks. Then U7.3 (brief: scratch/ultracode/s6/args/U7.3.md), U8.1 proof 2 and U8.2 |
-| Uncommitted intentions | None. Native looks still to do: S-353 to S-355, S-360, S-514, S-515, "Not my case" in the batch, filing on ACGME's page and the held older case (phone items 429 to 439) |
+| Starting checks | 3,375 tests; e2e 90; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Row in hand | S-529 with S-522 and S-524 (scratch/ultracode/wt/s7-529, being mended after review); U7.3 attending preferences and S-516 with S-517, S-518, S-537 (scratch/ultracode/nx.noindex/wt/s7-u73 and s7-516, being mended); S-546, S-535 to S-541, and S-542 with S-544, S-545, S-547, S-530 (same folder: s7-546, s7-534, s7-542, in review). Nothing of these is on this branch yet |
+| Next step | Land each unit as its own commit after its mend is read by someone else and the full checks pass (S-546 also needs `npm run --silent eval:accuracy > ../ops/evals/accuracy.md`). Then the small rows in scratch/ultracode/s6/args/S-552.md, U8.1 proof 2, the final gate and the records |
+| Uncommitted intentions | None. Seen on the iPhone SE simulator today: the new Progress screen, its year picture, Clear and Undo of the ACGME totals, the largest text; Gas killed mid-write in the S-356 launch step. Native looks still to do: S-353, S-360, S-514, S-515, "Not my case" in the batch, filing on ACGME's page and the held older case (phone items 429 to 439) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
