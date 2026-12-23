@@ -82,6 +82,289 @@ const PERSON_CUES =
 const DATE_CUES =
   "[Oo]n|[Tt]o|[Ff]rom|[Ss]ince|[Uu]ntil|[Tt]ill|[Bb]y|[Ss]cheduled|[Ss]urgery|[Aa]dmitted|[Dd]ischarged|[Ee]xtubated|[Ii]ntubated|[Ss]een|[Dd]ated|[Dd]ate|[Dd]os|[Oo]p";
 
+/** Numbers in words, for the dates below and for the kept note's spoken numbers (content/acgme/maskNames.ts). */
+export const DIGIT = "zero|one|two|three|four|five|six|seven|eight|nine";
+export const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty";
+export const TEENS = "ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen";
+export const ORDINAL =
+  `(?:(?:twenty|thirty)[\\s-]+)?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|tenth|eleventh|twelfth|` +
+  `(?:thir|four|fif|six|seven|eigh|nine)teenth|twentieth|thirtieth`;
+
+/** S-498: dates in any letter case and order: a month with its day or year ("march 4 1962", "04-mar-62", "4th of march",
+ * "July '62"), and figures with the day first, dots, or spaces and long dashes between ("25/12/1962", "4.3.62",
+ * "03 / 14 / 1962"), also with the year first. "May" is also a verb, so alone it needs a year, "4th", or the end of a phrase. */
+const MON =
+  "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])";
+const MAY = "may(?![a-z])";
+const NTH = "\\d{1,2}(?:st|nd|rd|th)(?![a-z])";
+const ORDINAL_DAY = `(?:${NTH}|(?:${ORDINAL})(?![a-z]))`;
+const DAY = `(?:${ORDINAL_DAY}|\\d{1,2}(?!\\d)|(?:${TEENS}|${DIGIT})(?![a-z]))`;
+/** Before the month a day is 1 to 31: not "HR 94 dec to 80". */
+const DAY_FIRST = `(?:${ORDINAL_DAY}|(?:0?[1-9]|[12]\\d|3[01])(?!\\d)|(?:${TEENS}|${DIGIT})(?![a-z]))`;
+const YEAR =
+  `(?:(?:19|20)\\d{2}(?!\\d)|\\d{2}(?!\\d)|` +
+  `(?:nineteen|twenty|two[ -]thousand(?:[ -]and)?)(?:[ -]+(?:oh|${DIGIT}|${TEENS}|${TENS}|ninety)(?![a-z])){1,2})`;
+const DOSE = " ?(?:mg|mcg|ml|cc|l|kg|cm|mm|units?)\\b";
+const SEX = "(?:(?:fe)?male|(?:wo)?man)";
+/** Not "march 4 62M", "dec 8 mg". */
+const NO_UNIT = "(?!\\w|\\.\\d|[ -]?(?:mg|mcg|ml|cc|kg|g|units?|yo|y\\/?o?|yrs?|years?|mos?|months?|[mf])\\b)";
+/** Nor the time, pressure or age in "march 4 12:30", "march 4 90/60", "march 4 45 male". */
+const SHORT_YEAR = `${YEAR}${NO_UNIT}(?![:/–-]\\d| ?%| ?(?:[ap]m|cm|mm|lbs?|gauge|min|bpm|${SEX})\\b)`;
+/** "march 4 1962 F": a year in full is no age. */
+const FULL_YEAR = `(?:19|20)\\d{2}(?!\\w|\\.\\d|${DOSE})`;
+/** The first letters a day can have, so the slower look back runs only there. */
+const FIRST = "(?=[\\dtfsen])(?<![\\w./]|\\b(?:asa|bmi|ef|or|rm|room|class) )(?:the )?";
+const PHRASE_END = "(?=\\s*(?:[,.;\\n]|$))";
+const DATES = [
+  `${FIRST}${DAY_FIRST}[ ./-]*(?:of )?(?:${MON}|${MAY})[ ,./'’-]*(?:${FULL_YEAR}|${SHORT_YEAR})`,
+  `\\b(?:${MON}|${MAY})[ ,./-]*(?:the )?${DAY}[ ,./'’-]*(?:${FULL_YEAR}|${SHORT_YEAR})`,
+  // Not "zofran 4 dec 8 mg", "PEEP 5 dec to 3", nor "the second may be difficult".
+  `${FIRST}(?:${DAY_FIRST}[ ./-]*(?:of )?${MON}(?! ?\\d+(?:\\.\\d+)?${DOSE}| to \\d)|${ORDINAL_DAY} of ${MAY}|${ORDINAL_DAY} ${MAY}${PHRASE_END})`,
+  `(?<!\\w)(?:(?:(?:19|20)\\d{2}[ ./-]+)?${MON}[ ,./'’-]*(?:the )?${DAY}|${MAY} (?:the )?(?:${NTH}|(?:${ORDINAL}|\\d{1,2})${PHRASE_END}))${NO_UNIT}(?!:\\d)`,
+  `\\b(?:${MON}|${MAY})[ ,./'’-]*(?:of )?(?:19|20)\\d{2}(?!\\d)`,
+].map((re) => new RegExp(re, "gi"));
+/** A day and a month in either order, so "20-30-40" is a range. Not from the minutes of "07:30 - 09 - 30". */
+const DAY_MONTH =
+  "(?<!\\d:)(?=(?:(?:0?[1-9]|[12]\\d|3[01])\\D{1,3}(?:0?[1-9]|1[0-2])|(?:0?[1-9]|1[0-2])\\D{1,3}(?:0?[1-9]|[12]\\d|3[01]))(?!\\d))";
+const FIGURES = [
+  `(?=\\d)(?<![\\w./-])${DAY_MONTH}\\d{1,2}([./-])\\d{1,2}\\1(?:19|20)?\\d{2}(?![\\w/%-]|\\.\\d)`,
+  `(?<![\\w./-])(?:19|20)\\d{2}([./-])\\d{1,2}\\1\\d{1,2}(?![\\w/-]|\\.\\d)`,
+  `(?=\\d)(?<![\\w./–—-])${DAY_MONTH}\\d{1,2} ?([/–—-]) ?\\d{1,2} ?\\1 ?(?:19|20)?\\d{2}(?! ?[/–—-]\\d|[\\w%]|\\.\\d|${DOSE})`,
+  `(?<![\\w./–—-])(?:19|20)\\d{2} ?([/–—-]) ?${DAY_MONTH}\\d{1,2} ?\\1 ?\\d{1,2}(?! ?[/–—-]\\d|[\\w%]|\\.\\d|${DOSE})`,
+].map((re) => new RegExp(re, "gi"));
+const HAS_MONTH = new RegExp(`(?<![a-z])(?:${MON}|${MAY})`, "i");
+const HAS_FIGURES = /\d ?[./–—-] ?\d{1,2} ?[./–—-] ?\d/;
+const datePatterns = (text: string): RegExp[] => [
+  ...(HAS_MONTH.test(text) ? DATES : []),
+  ...(HAS_FIGURES.test(text) ? FIGURES : []),
+];
+
+const MEASURE =
+  "hr|pulse|ox|map|cpp|icp|cvp|m?pap|pcwp|sats?|[sp][ap]?o2|o2|rr|[sd]?bp|nibp|systolic|diastolic|et ?co2|p?a?co2|glucose|sugar|bg|bs|fsbg|" +
+  "na|sodium|cl|chloride|cr|crcl|e?gfr|bun|lactate|hgb|hb|hct|plts?|platelets|wbc|ldl|act|alt|ast|ebl|uop|tv|vt|flows?|peak|peep|rate|psv?|bis|" +
+  "wt|weigh(?:s|t|ing)?|[it]bw|bmi|temp|tmax|tcurrent|temperature|fio2|fev1|[lr]?v?ef|tourniquet|" +
+  "pip|pplat|plateau|svv|ppv|pvi|ci|svr|pvr|sc?vo2|pasp|rvsp|inr|ptt|bnp|qtc";
+const VITAL = `${MEASURE}|heart rate|ht|height|t|pump|line|para|gravida|iv|heart|room|rm|bed|bay`;
+const DRUG =
+  "roc|sux|succ|vec|prop|propofol|fent|remi|precedex|dilaudid|morphine|methadone|ket|etomidate|versed|lido|bupi|ropi|mepi|exparel|" +
+  "neo|epi|norepi|vaso\\w*|levo\\w*|mag|magnesium|suga|sugammadex|gent|vanc|ancef|cef\\w+|clinda|heparin|protamine|insulin|lantus|glargine|lispro|\\w+sone|" +
+  "solumedrol|lasix|txa|toradol|tramadol|tylenol|gabapentin|celecoxib|celebrex|dex|dexamethasone|zofran|sevo|nitrous|" +
+  "\\w+(?:caine|curium|curonium|choline|zolam|tanil|tanyl|lol|zolin|mycin|micin|cillin|setron|dipine|tropine|amine|phrine|drine|flurane|idine|" +
+  "orphone|codone|mide|profen|stigmine|rolac|parin|minophen|pime|penem|floxacin|azole|zepam|pressin)";
+/** What a number stands beside when it is a value. */
+const VALUE = new RegExp(`^(?:${VITAL}|${DRUG})$`, "i");
+/** Joining words that clinicalWords.ts lists, and the operating room. */
+const JOINING = /^(?:or|of|for|with|and|the|to|in|on)$/i;
+const procedureWord = (w: string | undefined) => !!w && isClinical(w) && !VALUE.test(w) && !JOINING.test(w);
+const lastWord = (before: string) => /[a-z][a-z0-9&-]*$/i.exec(before)?.[0];
+/** Where a new fact begins: the start of a line or phrase, an ASA class, or after a procedure word or one of `cues`.
+ * Elsewhere the word before a number may be anything the number measures. */
+function factStarts(text: string, at: number, cues: RegExp): boolean {
+  const near = text.slice(Math.max(0, at - 40), at);
+  const before = near.replace(/[\s–—-]+$/, "");
+  return (
+    !before ||
+    /[,;.(|•]$/.test(before) ||
+    near.slice(before.length).includes("\n") ||
+    /\basa ?[1-6] ?e?$/i.test(before) ||
+    cues.test(before) ||
+    procedureWord(lastWord(before))
+  );
+}
+const DATE_CUE =
+  "\\b(?:on|since|until|till|scheduled|surgery|admitted|discharged|seen|done|dated?|dos|dob|born|b(?:irth ?)?da(?:y|te)|today|tomorrow|yesterday)";
+const AFTER_CUE = new RegExp(`${DATE_CUE}$`, "i");
+const DATE_AFTER = new RegExp(`(?:${DATE_CUE}|\\d ?(?:[mf]|yo)|\\[(?:DATE|ID|AGE>89)\\]|\uE000)$`, "i");
+
+const VENT_WORDS =
+  "bi-?pap|cpap|nip?pv|niv|avaps|aprv|asv|simv|prvc|cmv|hfjv|ac|[pv]cv?|psv?|(?:pressure|volume) (?:support|control)|vent(?:ilat(?:or|ed))?|" +
+  "intubated|trach|spontaneous|peep|rate|rr|settings?|fio2|[ie]pap|trilogy";
+/** "vent 14/6/44", "dilaudid PCA 20/10/30", "labetalol 5 - 10 - 20", "levels 10 - 11 - 12". */
+const SETTING = new RegExp(`\\b(?:${VENT_WORDS}|pca|levels?|ribs?|doses?|glucose|${DRUG})(?:[ :=]|\\b(?:at|of|on|to|is|was|set|settings?|demand)\\b)*$`, "i");
+/** `words` in the same phrase before the numbers, or closing the phrase before them ("bipap (15/5/40)"), or just after. */
+const beside = (words: string): [RegExp, RegExp] => [
+  new RegExp(`\\b(?:${words})\\b(?:[^,;(\\n]*|(?: [\\w-]+)? ?[,(] ?)$`, "i"),
+  new RegExp(`^\\)?(?: [\\w-]+){0,2} (?:${words})\\b`, "i"),
+];
+const VENT = beside(VENT_WORDS);
+const PRESSURE = beside("m?pap?s?|pasp|rvs?p|[lr][av]|[lr]hc|swan|pcwp|paop|wedge|pulm(?:onary)?|pressures?|abp|a-?line|art(?:erial)?(?: line)?|cvp");
+/** Three numbers with a two-digit year may be a setting (inspiratory, expiratory, FiO2) or a pressure with its mean. */
+function isFigureDate(text: string, start: number, match: string): boolean {
+  const [a, b, c] = match.split(/\D+/).map(Number);
+  if (/\d{4}/.test(match)) return true;
+  const before = text.slice(Math.max(0, start - 40), start);
+  if (AFTER_CUE.test(before.trimEnd())) return true;
+  if ((c <= 60 || c % 5 === 0) && SETTING.test(before)) return false;
+  const near = ([left, right]: [RegExp, RegExp]) => left.test(before) || right.test(text.slice(start + match.length, start + match.length + 40));
+  if (a > b && ((c >= 20 && c % 5 === 0) || [21, 24, 28].includes(c)) && near(VENT)) return false;
+  return !(a >= c && c >= b && near(PRESSURE));
+}
+
+/** "Dec" is also "decreased" ("PEEP 10 dec 5") and Decadron ("zofran 4 and dec 8"), and "APR" is an operation. Sure only
+ * with a year in full, "25th", "of dec", "'62" or one separator ("25dec62"). */
+const TWO_MEANINGS = /(?<![a-z])(?:dec|apr)(?![a-z])/i;
+const SURE_MONTH = new RegExp(
+  `(?:19|20)\\d\\d|\\d(?:st|nd|rd|th)|\\b(?:${ORDINAL})\\b|of (?:dec|apr)|(?:dec|apr) ?['’]|\\d([./-]?)(?:dec|apr)\\1\\d\\d$`,
+  "i",
+);
+const doubtful = (match: string) => TWO_MEANINGS.test(match) && !SURE_MONTH.test(match);
+/** "dec 4-8 mg", "dec 40%", "dec 8 IV", "12 dec from baseline". */
+const NOT_DAY = new RegExp(
+  `^(?: ?(?:[-–]|to) ?\\d+(?:\\.\\d+)?)?(?:${DOSE}| ?%| ?(?:milligrams?|micrograms?|mics?|percent|points?|fr|french|gauge|hours?|hrs?|min|ivp?|im|po)\\b)`,
+  "i",
+);
+const VALUE_NEAR = new RegExp(`\\b(?:${MEASURE}|${DRUG}|gtts?|drips?|infusions?|settings?|dose|oxytocin|pit(?:ocin)?|milrinone|(?:func|frac|satura|ventila|sensa)tion|perfusion|tension|vision)(?![a-z])|\\d(?: ?%|${DOSE})`, "i");
+const DRUG_NEAR = new RegExp(`\\b(?:${DRUG}|ponv|nausea|antiemetics?|scop\\w*|\\w+pitant|patch|induction|block)(?![a-z])`, "i");
+/** "cool to 28, dec 26": a number that is no class, room or age. */
+const NUMBER_LAST = /(?<![\w./-]|\b(?:asa|or|rm|room|class|age|aged) ?)\d{1,3}$/i;
+/** After a day no month in short is: "sept 10 mm", "SEP 20%", "oct 2 L nc", "mar 2 doses". */
+const MEASURED = /^(?: ?(?:[-–]|to) ?\d+)?(?: ?%| ?(?:mm|cm|mg|mcg|microns?|doses?|l(?:\/min| nc| o2| oxygen))\b)/i;
+/** `kept`: the kept note, which no one reads first, loses the doubtful ones too, as before S-498. */
+function isDate(text: string, start: number, match: string, kept: boolean): boolean {
+  if (/^\d[^a-z]*$/i.test(match)) return isFigureDate(text, start, match);
+  if (!doubtful(match)) {
+    // "per MAR 10 oxycodone": the medication record.
+    if (!kept && /^mar\b/i.test(match) && /\b(?:per|see) $/i.test(text.slice(Math.max(0, start - 5), start))) return false;
+    return !(/^[a-z]+ \d{1,2}$/i.test(match) && MEASURED.test(text.slice(start + match.length, start + match.length + 20)));
+  }
+  const line = text.slice(Math.max(0, start - 200), start);
+  const before = line.slice(line.lastIndexOf("\n") + 1).trimEnd();
+  const after = /^[^\n]*/.exec(text.slice(start + match.length, start + match.length + 200))![0];
+  const numbers = (match.match(/\d+/g) ?? ["0"]).map(Number);
+  const last = numbers.at(-1)!;
+  const monthLast = /(?:dec|apr)$/i.test(match);
+  if (NOT_DAY.test(after) || (monthLast && /^ (?:from|by|to)\b/i.test(after))) return false;
+  if (last > 31 && new RegExp(`^ ${SEX}\\b`, "i").test(after)) return false;
+  const april = /apr/i.test(match);
+  const day = Math.min(...numbers);
+  // What a dose of Decadron, or a count of lines or hours after an APR, can be.
+  const small = day <= 12 || day === 16 || day === 20;
+  const phrase = before.slice(-80).replace(/[\s,;(]+$/, "").split(/[,;]/).at(-1)!;
+  const value = !april && (VALUE_NEAR.test(phrase) || NUMBER_LAST.test(phrase) || VALUE.test(lastWord(before) ?? ""));
+  // "dob 25 dec 12", "4 dec 62", "dec 4 62", not "EF dec 30-35".
+  if (AFTER_CUE.test(before) || (numbers.length > 1 && last > 31 && numbers[0] <= 31 && !(value && /^dec/i.test(match)))) return true;
+  const drug = !april && small && DRUG_NEAR.test(`${before}\n${after}`);
+  if (kept) return !(drug || (value && (small || day > 31 || !/[,;(]$/.test(before))));
+  if (value || drug || /\[NAME\]$/.test(before)) return false;
+  const alone = /^\s*(?:[,.;)|]|$)/.test(after);
+  if (small) return alone && /(?:^|[,;.(|•])$/.test(before);
+  return (alone || !(monthLast ? /\s/ : /,/).test(match)) && factStarts(text, start, DATE_AFTER);
+}
+/** For the kept note, on the typed text, before a reader takes half of a date. */
+export const maskDates = (typed: string) =>
+  datePatterns(typed).reduce(
+    (t, re) => t.replace(re, (m, ...rest) => (isDate(t, rest.find((x) => typeof x === "number")!, m, true) ? "[DATE]" : m)),
+    typed,
+  );
+
+/** S-500: a record number after its label, with "is", "-", "=", "#" or ":" between. A label that is also an everyday
+ * word (chart, visit, record) needs "number" or "#" before a short number, a year or a time: "last visit 2019". */
+const ID_LINK = "(?:\\s*(?:numbers?\\b|num\\b|no\\b\\.?|id\\b|is\\b|was\\b|ends?\\b|ending\\b|in\\b|with\\b|[#:=–—-]))";
+const ID_VALUE = `(?=[A-Z]{0,4}-?\\d)(?:\\d{1,3}(?:[ -]\\d{2,4}${NO_UNIT}(?! ${SEX}))+|[A-Z0-9-]*\\d{3}[A-Z0-9-]*)${NO_UNIT}`;
+const RECORD_NUMBERS = [
+  `\\b(?:MRN?#|(?:MRN|SSN|FIN|CSN)(?![a-z])|(?:(?:medical |med |hospital )?rec(?:ord)?|chart|visit|account|acct|encounter|hosp(?:ital)?)(?:\\.?\\s*(?:numbers?|num|no|id)\\b\\.?|\\s*#)|(?:patient|pt)['’]?s? id\\b)${ID_LINK}{0,3}\\s*${ID_VALUE}`,
+  // The label stays, as before: "chart [ID] reviewed".
+  `(?=[A-Z]{0,3}-?\\d{4})(?<=\\b(?:record|chart|visit|account|acct|encounter|id)\\b${ID_LINK}{0,2}\\s*)(?!(?:(?:19|20)\\d{2}|(?:[01]\\d|2[0-3])[0-5]\\d)(?!\\d))[A-Z]{0,3}-?\\d{4,}${NO_UNIT}(?! (?:ebl|uop|urine|crystalloids?|colloid|fluids?|albumin|lr|ns)\\b)`,
+  `\\blast (?:four|4)\\b(?: (?:digits|of|the|ssn|mrn|social)\\b)*${ID_LINK}?\\s*\\d{4}${NO_UNIT}`,
+].map((re) => new RegExp(re, "gi"));
+
+/** S-500: an age over 89 with hyphens or the sex as a word: "94-yo", "94-y-o", "94 y.o.", "94yowm", "94 y female". */
+const OLD = "(?:9\\d|1[0-4]\\d)";
+const OLD_BEFORE = "(?<![\\w.]|\\d ?[-–/] ?)";
+const OLD_YO = new RegExp(
+  `${OLD_BEFORE}${OLD}[^\\S\\n]*[–—-]?[^\\S\\n]*(?:y[ ./-]{0,2}o(?:[a-z]?[mf])?(?![a-z])\\.?|(?:years?|yrs?|y)[ -]*${SEX}\\b)`,
+  "gi",
+);
+/** Beside the sex alone an age ends at 109: "110 male" is a weight or a room. */
+const OLD_BARE = "(?:9\\d|10\\d)";
+/** "94 female" and "female 94" look like a room, a weight or a vital beside the sex: isOldAge decides. */
+const OLD_SEX = new RegExp(`${OLD_BEFORE}${OLD_BARE}(?:[^\\S\\n]*|-)${SEX}\\b(?! hours?\\b)`, "gi");
+const SEX_THEN_OLD = new RegExp(`\\b${SEX} ${OLD_BARE}(?![\\w%/]|\\.\\d| ?[-–] ?\\d)`, "gi");
+/** The weight in "45 yo female 100", not "asa 3 female 94". */
+const AGED = /(?<![\w./-]|\basa ?)\d{1,3} ?-?(?:yo|y\/o|y\.o\.|y|yrs?|years?|mos?|months?)?(?:[ -]old)?,? $/i;
+const RELATIVE = "son|daughter|wife|husband|spouse|sister|brother|mother|father|partner";
+const NOT_RELATIVE = `(?<!\\b(?:${RELATIVE})(?: is| aged?)?,? )`;
+const YOUNG = "(?<![\\w./-])[1-8]?\\d(?:\\.\\d)?";
+const IN_WORDS = `(?<![\\w-])(?:(?:${TENS})(?:[ -](?:${DIGIT}))?|${TEENS}|${DIGIT})`;
+const LENGTH = "(?<!\\b(?:x|for|past|last|over|in|after|since|about|every|next|within|until|smok\\w*|hx|history|dm|t[12]dm|htn|copd|osa|a ?fib|cad|chf|esrd|dialysis|than) ?)";
+const NOT_SINCE = "(?! ?(?:ago|hx|history|post|prior|pack|since|of|out|later|smok\\w*|s\\/p|old|x|with|on|dialysis|status)\\b)";
+/** The patient's own age under 90, however short, which makes the other number a room, a weight or a value. Not a time ("3 mo
+ * ago", "smoker 40 y", "2 week old fracture"), a size ("10 F chest tube"), a height ("fell 3 M") or a relative's age. */
+const YOUNGER = new RegExp(
+  [
+    `${NOT_RELATIVE}(?:${YOUNG}|1\\/2|${IN_WORDS})[ -]?(?:y[ ./-]{0,2}o(?:[a-z]?[mf])?(?![a-z])|wo\\b|(?:years?|yrs?|y)[ -]old\\b)(?! (?:${RELATIVE})\\b)`,
+    `${NOT_RELATIVE}(?:${YOUNG}|${IN_WORDS})[ -]?(?:months?|mos?|weeks?|wks?|days?)[ -]old\\b(?! (?:\\w+ )?(?:${RELATIVE}|fracture|fx|wound|injury|graft|implant)\\b)`,
+    `${NOT_RELATIVE}${LENGTH}${YOUNG}[ -]?(?:y|yrs?|years?|mo|mos|mths?|months?|wks?|weeks?)(?:[mf])?(?![a-z])${NOT_SINCE}`,
+    `${NOT_RELATIVE}(?<!\\b(?:at|since|from|until|before|after|by) )(?:${YOUNG}|${IN_WORDS})[ -]?(?:y|yrs?|years?|mos?|months?|wks?|weeks?|days?) of age\\b`,
+    `${NOT_RELATIVE}\\bage[ds]?[ :=]*[1-8]?\\d(?![\\d%])`,
+    `${NOT_RELATIVE}(?<!\\b(?:fell|fall|from|of|to|temp|t) ?)${YOUNG} ?[/|,]? ?(?:[mf]|${SEX})(?![a-z&/])(?! ?(?:foley|chest|ct|tube|sheath|cath\\w*|introducer|[no]gt?|drain|pigtail|dlt|ett|picc|cvc|swan|cordis|fall|high|height|${RELATIVE})\\b)`,
+    `(?<![\\w./-])[mf] ?/? ?[1-8]\\d(?![\\d/%.]|${DOSE})`,
+    // No one over 89 has these.
+    "\\b(?:c-?section|cesarean|labor|cerclage|pregnant|gravida|g\\d ?p\\d|pyloromyotomy|gastroschisis)\\b",
+    "\\b(?:newborn|neonat\\w*|infant|toddler|pre?emie|preterm|pa?ediatric|peds)\\b",
+  ].join("|"),
+  "i",
+);
+/** Right after the match: "101 male child", "101 male 3 d", "101 female 45 lap chole". */
+const YOUNGER_NEXT = /^\s*,? ?(?:child|kid|boy|girl|baby|teen\w*|adolescent|dol\b|\d{1,2} ?(?:d|days?|w)\b(?! ?(?:ago|post|of|since|s\/p)\b))/i;
+/** An age typed next to the match is the patient's, whatever follows it: "101 male 8y with OSA", "101 male, about 45 y".
+ * Under 30, "5 years s/p CABG" is a time since. */
+const LONG_AGO = "ago|since|prior|post|pack|out|later|smok\\w*|(?:hx|history) of|on (?:dialysis|hd)|of(?! age)";
+const YOUNGER_BESIDE = new RegExp(
+  `^[\\s,(]*(?:about |approx\\.? |~ ?)?(?:[3-8]\\d[ -]?(?:y|yrs?|years?)(?! ?(?:${LONG_AGO})\\b)|(?:${YOUNG}|${IN_WORDS})[ -]?(?:(?:y|yrs?|years?)(?! ?(?:${LONG_AGO}|s\\/p|status)\\b)|(?:mos?|mths?|months?|wks?|weeks?)(?![ -]?(?:${LONG_AGO}|old|on|hx|history|status|s\\/p)\\b)))(?![a-z])`,
+  "i",
+);
+const AGE_NEXT = /^,? ?\(?[2-8]\d(?:(?=\s*(?:[,.;)\n]|$))| ([a-z][a-z0-9&-]*))/i;
+/** The words that name an operation, not how or on whom it is done. */
+const namesCase = (part: string) =>
+  (part.match(/[a-z][a-z0-9&-]*/gi) ?? []).some((w) => procedureWord(w) && !/^(?:asa|osa|bmi|ga|mac|lma|ett|cse|geta|gett|spinal|epidural|general|sedation|left|right|lt|rt|pt|patient|case|dm|htn|cad|chf|copd|npo)$/i.test(w));
+/** Also after a finished value or a date: "roc 50 mg 94 female", "HR 80 94 female", "march 4 94 female". */
+const PERSON_BEFORE = new RegExp(
+  `(?:\\b(?:pt|patient|an?|this|elderly|frail)|\\d(?:${DOSE}| ?%|\\/\\d+)|\\b(?:${MON}|${MAY}) \\d{1,2}|\\[(?:DATE|ID)\\]|\uE000|` +
+    `\\b(?:room air|on ra)|\\b(?:hr|map|sats?|spo2|${DRUG}) \\d{1,3})$`,
+  "i",
+);
+const LAST_NAME = new RegExp(`(?<![\\w'’-])(${NAME_WORD}),?\\s*$`);
+const TITLED = /\b(?:mrs?|ms|miss)\.? [a-z'’-]+,? $/i;
+
+function isOldAge(text: string, start: number, end: number, sexFirst: boolean, anyYounger: () => boolean): boolean {
+  const near = text.slice(Math.max(0, start - 200), start);
+  const far = text.slice(end, end + 200);
+  // The case it stands in: its line, to a semicolon.
+  const before = near.slice(Math.max(near.lastIndexOf("\n"), near.lastIndexOf(";")) + 1);
+  const after = /^[^\n;]*/.exec(far)![0];
+  if (!(sexFirst ? endsAge(after) : startsAge(text, start, end, before))) return false;
+  if (sexFirst && AGED.test(before.slice(-20))) return false;
+  const young = anyYounger();
+  if ((young && (YOUNGER.test(before) || YOUNGER.test(after))) || YOUNGER_NEXT.test(far) || YOUNGER_BESIDE.test(far)) return false;
+  const next = AGE_NEXT.exec(far);
+  if (!sexFirst && next && (!next[1] || procedureWord(next[1]))) return false;
+  if (!young) return true;
+  // An age on another line is this patient's, unless each line names its own operation.
+  const own = () => namesCase(before) || namesCase(after);
+  return ![...near.slice(0, near.length - before.length).split(/[\n;]/), ...far.slice(after.length).split(/[\n;]/)].some(
+    (part) => YOUNGER.test(part) && !(namesCase(part) && own()),
+  );
+}
+const endsAge = (after: string) =>
+  /^\s*(?:[,.)|]|$)/.test(after) ||
+  /^ (?:for|with|w\/|s\/p|here|who|scheduled|presents|presenting|undergoing|having|fell|ex)(?![a-z])/i.test(after) ||
+  procedureWord(/^ ([a-z][a-z0-9&-]*)/i.exec(after)?.[1]);
+function startsAge(text: string, start: number, end: number, before: string): boolean {
+  // "IR 101 male", "labor 101 female".
+  if (/^1/.test(text.slice(start)) && /\b(?:cath|ir|ep|gi|endo|mri|ct|labor|l&d|[pn]?icu|pacu|preop|clinic|unit|floor|ward|suite) $/i.test(before)) return false;
+  // "94-female" is no room.
+  if (/^\d+-/.test(text.slice(start, end)) || TITLED.test(before.slice(-40))) return true;
+  // "Ada Okafor 94 female": a name may stand between.
+  for (let at = start, words = 0; words < 4; words++) {
+    if (factStarts(text, at, PERSON_BEFORE)) return true;
+    const name = LAST_NAME.exec(text.slice(Math.max(start - before.length, at - 60), at));
+    if (!name || !nameCandidate(name[1]) || VALUE.test(name[1])) return false;
+    at -= name[0].length;
+  }
+  return false;
+}
+
 /** Ordered: earlier patterns win when matches overlap. */
 /** W-03g: short-form ages over 89; see the pattern list. */
 const SHORT_AGE =
@@ -96,8 +379,15 @@ const patterns: [IdentifierType, RegExp][] = [
   // E-03f review: a month name glued to the cue ("DOBJan 3, 1950") is still a date of birth.
   [
     "DATE",
-    /\b(?:DOB|D\.O\.B\.|date of birth|born(?: on)?)(?:(?![A-Za-z])|(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))\s*[:#]?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
+    /\b(?:DOB|date of birth|birth ?date|born(?: on)?)(?:(?![A-Za-z])|(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
   ],
+  // Spelled out only with dots or in capitals: "do b/l TAP blocks" is an order.
+  [
+    "DATE",
+    /\b(?:[Dd]\. ?[Oo]\. ?[Bb]\b\.?|D O B\b)\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/g,
+  ],
+  ["DATE", /\bbirthday\s*(?:is|was|on|[:=–—-])?\s*\d{1,2} ?[/.–—-] ?\d{1,2}\b/gi],
+  ...RECORD_NUMBERS.map((re): [IdentifierType, RegExp] => ["ID", re]),
   [
     "ID",
     // The cue must end its word: "finger" is not FIN, "encountered" is not Encounter; "MRN12345" still matches.
@@ -146,6 +436,7 @@ const patterns: [IdentifierType, RegExp][] = [
   // whole-number Fahrenheit temperature looks the same ("Tmax 101 F"), so a match right after a temperature cue is
   // dropped in findIdentifiers (TEMP_CUE).
   ["AGE>89", SHORT_AGE],
+  ["AGE>89", OLD_YO],
   // L-19: a named hospital or clinic ("Springfield General Hospital", "St. Agnes Hospital", "Lakeview Health Clinic");
   // the town in its name is a place smaller than a state.
   [
@@ -240,7 +531,8 @@ const patterns: [IdentifierType, RegExp][] = [
     ),
   ],
   // Long numbers and codes (record, account, device, serial numbers)
-  ["ID", /\b\d(?:[\s-]?\d){5,}\b/g],
+  // Not "epi 1:200000".
+  ["ID", /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g],
   [
     "ID",
     /\b(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/g,
@@ -658,11 +950,13 @@ function keptPrefix(bare: string, keep: string[]): string | undefined {
 
 /**
  * Every identifier found, in text order, with overlaps removed. `keepNames` are staff names the resident entered
- * (attendings, surgeons): staff are not patients, and Phase F needs them (ADR-002 §4).
+ * (attendings, surgeons): staff are not patients, and Phase F needs them (ADR-002 §4). `ageTaken`: the caller took the
+ * patient's age out of the text, so a number left beside the sex is none.
  */
 export function findIdentifiers(
   typed: string,
   keepNames: string[] = [],
+  ageTaken = false,
 ): Finding[] {
   // S-460: long runs of white space are slow to read, so they are read short and each finding gets its own place back.
   const cuts: { at: number; by: number }[] = [];
@@ -674,7 +968,7 @@ export function findIdentifiers(
   });
   if (cuts.length) {
     const before = (test: (at: number) => boolean) => cuts.findLast((c) => test(c.at))?.by ?? 0;
-    return findIdentifiers(short, keepNames).map((f) => {
+    return findIdentifiers(short, keepNames, ageTaken).map((f) => {
       const start = f.start + before((at) => at <= f.start);
       const end = f.end + before((at) => at < f.end);
       return { ...f, start, end, text: typed.slice(start, end) };
@@ -743,6 +1037,44 @@ export function findIdentifiers(
       found.push({ type, text: m[0], start, end });
     }
   }
+  // S-498: a date that overlaps another finding joins it: "dob 4" and "4 march 1962" are one.
+  const joinDate = (start: number, end: number) => {
+    let type: IdentifierType = "DATE";
+    for (let i = found.length - 1; i >= 0; i--) {
+      const f = found[i];
+      if (start >= f.end || end <= f.start) continue;
+      start = Math.min(start, f.start);
+      end = Math.max(end, f.end);
+      type = f.type;
+      found.splice(i, 1);
+    }
+    found.push({ type, text: text.slice(start, end), start, end });
+  };
+  const unsure: { re: RegExp; at: number; match: string }[] = [];
+  for (const re of [...datePatterns(text), ...(ageTaken ? [] : [OLD_SEX, SEX_THEN_OLD])])
+    for (const m of text.matchAll(re)) {
+      if (re === OLD_SEX || re === SEX_THEN_OLD || doubtful(m[0])) unsure.push({ re, at: m.index, match: m[0] });
+      else if (isDate(text, m.index, m[0], false)) joinDate(m.index, m.index + m[0].length);
+    }
+  if (unsure.length) {
+    // What is found is blanked first, letter for letter, so this reading sees what a second one will: the server reads the
+    // cleaned text again and refuses it if anything is left.
+    let left = text;
+    // Once for the whole text, and only if asked: most texts hold no other age.
+    let younger: boolean | undefined;
+    const anyYounger = () => (younger ??= YOUNGER.test(text));
+    const blank = (start: number, end: number) => (left = left.slice(0, start) + "\uE000".repeat(end - start) + left.slice(end));
+    for (const f of found) if (f.type !== "NAME" && f.type !== "PLACE") blank(f.start, f.end);
+    for (const { re, at, match } of unsure.sort((a, b) => a.at - b.at)) {
+      const end = at + match.length;
+      if (re === OLD_SEX || re === SEX_THEN_OLD) {
+        if (found.some((f) => at < f.end && end > f.start) || !isOldAge(left, at, end, re === SEX_THEN_OLD, anyYounger)) continue;
+        found.push({ type: "AGE>89", text: match, start: at, end });
+      } else if (isDate(left, at, match, false)) joinDate(at, end);
+      else continue;
+      blank(at, end);
+    }
+  }
   // L-19a: places with no address; never over another finding, never a kept staff name ("Okafor, MD").
   for (const [start, end] of extraPlaces(text)) {
     if (found.some((f) => start < f.end && end > f.start)) continue;
@@ -805,8 +1137,9 @@ export function findIdentifiers(
 export function deidentify(
   text: string,
   keepNames: string[] = [],
+  ageTaken = false,
 ): { clean: string; findings: Finding[] } {
-  const findings = findIdentifiers(text, keepNames);
+  const findings = findIdentifiers(text, keepNames, ageTaken);
   let clean = text;
   for (const f of [...findings].reverse())
     clean = clean.slice(0, f.start) + `[${f.type}]` + clean.slice(f.end);

@@ -5,7 +5,20 @@
 import { boardAge, boardPatientNames, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
-import { deidentify, findIdentifiers, type Finding, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
+import {
+  deidentify,
+  DIGIT,
+  findIdentifiers,
+  type Finding,
+  oneApostrophe,
+  oneSpelling,
+  ORDINAL,
+  plainLetters,
+  TEENS,
+  TENS,
+} from "../../utils/deidentify";
+
+export { maskDates } from "../../utils/deidentify";
 
 const temperature =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
@@ -108,14 +121,8 @@ export function maskNames(raw: string, staff: string[]): string {
 
 /** Numbers in words, which Gas's lists leave out: without them a spoken age is lost ("Eighteen month old"). "Ninety" and
  * "hundred" are not here: an age over 89 is an identifier. */
-const DIGIT = "zero|one|two|three|four|five|six|seven|eight|nine";
-const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty";
-const TEENS = "ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen";
 const NUMBER_WORDS = new Set(`${DIGIT}|${TENS}|${TEENS}`.split("|"));
 const isNumber = (w: string) => w.toLowerCase().split("-").every((x) => NUMBER_WORDS.has(x));
-const ORDINAL =
-  `(?:(?:twenty|thirty)[\\s-]+)?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|tenth|eleventh|twelfth|` +
-  `(?:thir|four|fif|six|seven|eigh|nine)teenth|twentieth|thirtieth`;
 const MONTH = "january|february|march|april|may|june|july|august|september|october|november|december";
 /** Identifiers spoken in words, which the de-identifier reads only in figures: an age over 89 ("ninety four year old"), a
  * day, a year ("nineteen sixty two"), and a number read out digit by digit. */
@@ -148,29 +155,8 @@ const spokenOut = (raw: string) =>
         : "[DATE]",
   );
 
-/** Dates the de-identifier misses: a month in lower case or all capitals with its day or year ("march 4 1962",
- * "04-mar-62", "4th of march"), and figures with the day first or dots ("25/12/1962", "4.3.62"). "May" is also a verb, so
- * alone it needs a year, "4th", or the end of a phrase. Runs on the typed text, before a reader takes half of a date. */
-const MON =
-  "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])";
-const MAY = "may(?![a-z])";
-const ORDINAL_DAY = `(?:\\d{1,2}(?:st|nd|rd|th)|(?:${ORDINAL}))(?![a-z])`;
-const DAY = `(?:${ORDINAL_DAY}|\\d{1,2}(?!\\d)|(?:${TEENS}|${DIGIT})(?![a-z]))`;
-const YEAR =
-  `(?:(?:19|20)\\d{2}(?!\\d)|\\d{2}(?!\\d)|` +
-  `(?:nineteen|twenty|two[ -]thousand(?:[ -]and)?)(?:[ -]+(?:oh|${DIGIT}|${TEENS}|${TENS}|ninety)(?![a-z])){1,2})`;
-/** Not "march 4 62M", "dec 8 mg". */
-const NO_UNIT = "(?!\\w|\\.\\d|[ -]?(?:mg|mcg|ml|cc|kg|g|units?|yo|y\\/?o?|yrs?|years?|mos?|months?|[mf])\\b)";
-const FIRST = "(?<![\\w.]|\\b(?:asa|bmi|ef|or|rm|room|class) )(?:the )?";
-const DATES = [
-  `${FIRST}${DAY}[ ./-]*(?:of )?(?:${MON}|${MAY})[ ,./'’-]*${YEAR}${NO_UNIT}`,
-  `\\b(?:${MON}|${MAY})[ ,./-]*(?:the )?${DAY}[ ,./'’-]*${YEAR}${NO_UNIT}`,
-  `${FIRST}(?:${DAY}[ ./-]*(?:of )?${MON}|${ORDINAL_DAY} (?:of )?${MAY})`,
-  `(?<!\\w)(?:(?:(?:19|20)\\d{2}[ ./-]+)?${MON}[ ,./'’-]*(?:the )?${DAY}|${MAY} (?:the )?(?:${ORDINAL_DAY}|\\d{1,2}(?=\\s*(?:[,.;\\n]|$))))${NO_UNIT}`,
-  `\\b(?:${MON}|${MAY})[ ,./'’-]*(?:of )?(?:19|20)\\d{2}(?!\\d)`,
-  "(?<![\\w./-])(?:\\d{1,2}([./-])\\d{1,2}\\1(?:19|20)?\\d{2}|(?:19|20)\\d{2}([./-])\\d{1,2}\\2\\d{1,2})(?![\\w/-]|\\.\\d)",
-].map((re) => new RegExp(re, "gi"));
-export const maskDates = (typed: string) => DATES.reduce((t, re) => t.replace(re, "[DATE]"), typed);
+/** S-500: five digits or more with no unit beside them may be a record number or a ZIP. Not "1:200000". */
+const LONG_NUMBER = /(?<![\d.,/]|\d:)\d{5,}(?![\d/]|[.,]\d| ?(?:units?|u|iu|m?l|mcg|mg|g|k|cells|per)\b| ?%)/gi;
 
 /** Where the staff names stand in `clean`, whichever apostrophe either was typed with. */
 function staffIn(clean: string, staff: string[]) {
@@ -194,7 +180,7 @@ const BESIDE_DIGIT = new Set(
  * tests/capture-note-s5-1.test.ts counts those.
  */
 export function maskUnknownWords(raw: string, staff: string[]): string {
-  const clean = spokenOut(raw);
+  const clean = spokenOut(raw).replace(LONG_NUMBER, "[ID]");
   const held = staffIn(clean, staff);
   const words = [
     ...clean.matchAll(

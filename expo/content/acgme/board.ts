@@ -840,7 +840,7 @@ export function parseBoardLine(
       rest = rest.slice(0, t.index) + " " + rest.slice(end);
     }
   }
-  const { clean: first, findings: found } = deidentify(rest, attendings);
+  const { clean: first, findings: found } = deidentify(rest, attendings, !!removed.age);
   const { rest: kept, names: more } = removeMoreNames(first, attendings);
   const { rest: clean, names: later } = removeLaterNames(line, kept, attendings, inNote);
   // S-455: a name read across the age that was cut out ("mclaughlin   facial") is no text of the line: only what stood

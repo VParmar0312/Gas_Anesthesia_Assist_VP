@@ -1,0 +1,139 @@
+{
+ "about": "S-498, S-500: a second set by the same author, written before the rules and scored once after them (first score in tests/identifiers-s498.test.ts). Synthetic text only.",
+ "removed": [
+  {
+   "text": "60F hernia, 14/02/1958, latex allergy",
+   "secret": "14/02/1958"
+  },
+  {
+   "text": "60F hernia GETA 2 feb 1958 latex allergy",
+   "secret": "2 feb 1958"
+  },
+  {
+   "text": "oct 9, 60F hernia GETA",
+   "secret": "oct 9"
+  },
+  {
+   "text": "60F hernia GETA, 9OCT58",
+   "secret": "9OCT58"
+  },
+  {
+   "text": "60F hernia GETA, 1958.10.09",
+   "secret": "1958.10.09"
+  },
+  {
+   "text": "60F hernia GETA, 09 - 10 - 1958",
+   "secret": "09 - 10 - 1958"
+  },
+  {
+   "text": "60F hernia GETA, d.o.b. = 9 oct 1958",
+   "secret": "9 oct 1958"
+  },
+  {
+   "text": "60F hernia GETA, birthday is 10/9",
+   "secret": "10/9"
+  },
+  {
+   "text": "60F hernia GETA, Nov '58",
+   "secret": "Nov '58"
+  },
+  {
+   "text": "60F hernia GETA, 21st november",
+   "secret": "21st november"
+  },
+  {
+   "text": "60F hernia GETA, 9—10—58",
+   "secret": "9—10—58"
+  },
+  {
+   "text": "60F hernia GETA, january 22nd, 1958",
+   "secret": "january 22nd"
+  },
+  {
+   "text": "60F hernia GETA, med rec # 77120",
+   "secret": "77120"
+  },
+  {
+   "text": "60F hernia GETA, chart no. 77120",
+   "secret": "77120"
+  },
+  {
+   "text": "account number is 77120, 60F hernia",
+   "secret": "77120"
+  },
+  {
+   "text": "60F hernia GETA visit # 77120",
+   "secret": "77120"
+  },
+  {
+   "text": "hospital no 77120 60F hernia",
+   "secret": "77120"
+  },
+  {
+   "text": "60F hernia GETA pt id 77120",
+   "secret": "77120"
+  },
+  {
+   "text": "60F hernia GETA, record number: 77 12 03",
+   "secret": "77 12 03"
+  },
+  {
+   "text": "60F hernia GETA, MRN – 77120",
+   "secret": "77120"
+  },
+  {
+   "text": "mrn = 7712 60F hernia",
+   "secret": "7712"
+  },
+  {
+   "text": "hernia repair 92 woman asa 3",
+   "secret": "92"
+  },
+  {
+   "text": "92-yo hernia repair",
+   "secret": "92"
+  },
+  {
+   "text": "97 man, colectomy",
+   "secret": "97"
+  },
+  {
+   "text": "colectomy GETA 97-y-o",
+   "secret": "97"
+  },
+  {
+   "text": "100 yo male colectomy",
+   "secret": "100"
+  },
+  {
+   "text": "woman 92 hernia repair",
+   "secret": "92"
+  },
+  {
+   "text": "male, 97-yo, colectomy",
+   "secret": "97"
+  }
+ ],
+ "stays": [
+  "prop 150 female 30 yo D&C",
+  "pulse 98 man 66 yo CABG",
+  "SBP 110 woman 30 yo C-section",
+  "etco2 35, sat 98 female 30 yo",
+  "female 30 yo, 100 mcg fentanyl",
+  "woman 95 kg 30 yo sleeve",
+  "98 on room air, man 66 yo",
+  "labetalol 10 then 20 then 40, 66M carotid",
+  "vent 12, 450, 5, 40%, 66M CABG",
+  "CPAP 10, FiO2 0.4, 66M CABG",
+  "suture 3-0, 4-0, 66M CABG",
+  "epi 1:200000, 10 mL, 30F",
+  "goal MAP 65-75, SBP 90 - 110, 66M carotid",
+  "in at 0800 out at 1130, 30F D&C",
+  "we may 1) wake up 2) trach, 66M",
+  "august heart failure clinic follow up, 66M",
+  "40 mL LR/kg, 5 yo tonsillectomy",
+  "seen in clinic visit 6 months ago, 66M",
+  "record MAP every 5 min, 66M",
+  "2nd IV, 1st case, 66M"
+ ]
+}

@@ -1,0 +1,735 @@
+{
+ "about": "S-498, S-500 (23 Dec 2026): written before the rules. Synthetic text only. `removed`: the secret must be gone from the saved case, the case builder's request and the kept note. `stays`: ordinary plans no rule may touch. One line was taken out afterwards: \"last 4 glucose 110 120 130 140\" is read as one long number, as before S-498. After the first review: the `stays` lines from \"room 101 female 45 yo D&C GETA asa 2\" on, and the `removed` lines from \"45M lap chole GETA asa 2 03 / 14 / 1962\" on. After the second review: the `stays` lines from \"101 male 18 mo BMT mask GA\" on, and the `removed` lines from \"45M TKA GETA, 1962 / 03 / 14\" on. After the third review: the `stays` lines from \"45M lap chole GETA, will do b/l TAP blocks\" on, compared as whole texts.",
+ "removed": [
+  {
+   "text": "45M lap chole GETA asa 2, 25/12/1962, difficult airway last time",
+   "secret": "25/12/1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 31/12/62, difficult airway last time",
+   "secret": "31/12/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, march 4 1962, difficult airway last time",
+   "secret": "march 4 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 4 march 1962, difficult airway last time",
+   "secret": "4 march 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, march 4, difficult airway last time",
+   "secret": "march 4"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, MAR 4 1962, difficult airway last time",
+   "secret": "MAR 4 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 04MAR1962, difficult airway last time",
+   "secret": "04MAR1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 25.12.62, difficult airway last time",
+   "secret": "25.12.62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 1962/12/25, difficult airway last time",
+   "secret": "1962/12/25"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, sept 14, difficult airway last time",
+   "secret": "sept 14"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, DEC 25, difficult airway last time",
+   "secret": "DEC 25"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, dec 25, difficult airway last time",
+   "secret": "dec 25"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 25DEC62, difficult airway last time",
+   "secret": "25DEC62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, July '62, difficult airway last time",
+   "secret": "July '62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, july 62, difficult airway last time",
+   "secret": "july 62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 14th of September, difficult airway last time",
+   "secret": "14th of September"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 03 / 14 / 1962, difficult airway last time",
+   "secret": "03 / 14 / 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 3 / 14 / 62, difficult airway last time",
+   "secret": "3 / 14 / 62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 3–4–62, difficult airway last time",
+   "secret": "3–4–62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 3‑4‑62, difficult airway last time",
+   "secret": "3‑4‑62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, 4 – 3 – 1962, difficult airway last time",
+   "secret": "4 – 3 – 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, birthday march 4, difficult airway last time",
+   "secret": "march 4"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, dob is march 4 1962, difficult airway last time",
+   "secret": "march 4 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, dob is 25/12/1962, difficult airway last time",
+   "secret": "25/12/1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, DOB - 3/4/62, difficult airway last time",
+   "secret": "3/4/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, DOB = 3/4/62, difficult airway last time",
+   "secret": "3/4/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, date of birth is 3/4/62, difficult airway last time",
+   "secret": "3/4/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, birthdate 03 / 14 / 1962, difficult airway last time",
+   "secret": "03 / 14 / 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, birthdate 3–4–62, difficult airway last time",
+   "secret": "3–4–62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, birthdate 3/4, difficult airway last time",
+   "secret": "3/4"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, birth date: 3/4/62, difficult airway last time",
+   "secret": "3/4/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, D O B 3/4/62, difficult airway last time",
+   "secret": "3/4/62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, born 4 march 62, difficult airway last time",
+   "secret": "4 march 62"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, Medical record number 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, medical record 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, record # 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, record: 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, chart # 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, chart 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, chart = 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, chart is 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, MRN - 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, mrn is 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, MRN=48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, MRN no 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, mrn: 482 13, difficult airway last time",
+   "secret": "482 13"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, mrn is 4821, difficult airway last time",
+   "secret": "4821"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, mrn ends 6789, difficult airway last time",
+   "secret": "6789"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, hospital number 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, hospital number is 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, hospital # 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, patient id 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, patient ID: 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, pt id = 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, visit 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, visit number - 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, account - 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, acct is 48213, difficult airway last time",
+   "secret": "48213"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, last four 6789, difficult airway last time",
+   "secret": "6789"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, last 4 of ssn 6789, difficult airway last time",
+   "secret": "6789"
+  },
+  {
+   "text": "45M lap chole GETA asa 2, record number AB-4821, difficult airway last time",
+   "secret": "AB-4821"
+  },
+  {
+   "text": "94-yo female hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94-yo male hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94-y-o male hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 y-o hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 y.o. male hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 female hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 male hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 woman hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 man hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94-year-old female hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94 y female hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "94yowm hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "female 94 hip fracture spinal asa 3",
+   "secret": "94"
+  },
+  {
+   "text": "101 female hip fracture spinal asa 3",
+   "secret": "101"
+  },
+  {
+   "text": "103 woman hip fracture spinal asa 3",
+   "secret": "103"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94-yo female",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94-yo male",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94-y-o male",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 y-o",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 y.o. male",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 female",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 male",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 woman",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 94 man",
+   "secret": "94"
+  },
+  {
+   "text": "45M lap chole GETA asa 2 03 / 14 / 1962",
+   "secret": "03 / 14 / 1962"
+  },
+  {
+   "text": "45M lap chole GETA asa 2 24 / 11 / 1954",
+   "secret": "24 / 11 / 1954"
+  },
+  {
+   "text": "45M lap chole, HR 94 9–22–54",
+   "secret": "9–22–54"
+  },
+  {
+   "text": "45M lap chole, HR 94 11 - 18 - 75",
+   "secret": "11 - 18 - 75"
+  },
+  {
+   "text": "45M ex lap, vent wean 25/12/62",
+   "secret": "25/12/62"
+  },
+  {
+   "text": "45M ex lap on bipap, 25/12/58",
+   "secret": "25/12/58"
+  },
+  {
+   "text": "45M lap chole dec 25 redo",
+   "secret": "dec 25"
+  },
+  {
+   "text": "45M TKA, 4 dec 62, redo",
+   "secret": "4 dec 62"
+  },
+  {
+   "text": "45M TKA difficult airway 25 dec 62",
+   "secret": "25 dec 62"
+  },
+  {
+   "text": "45M TKA dec '62",
+   "secret": "dec '62"
+  },
+  {
+   "text": "45M TKA done 4 dec",
+   "secret": "4 dec"
+  },
+  {
+   "text": "45M TKA dob 25 dec 12",
+   "secret": "25 dec 12"
+  },
+  {
+   "text": "Okafor 94 female hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "mrs okonkwo 94 female hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "roc 50 mg 94 female hip fracture",
+   "secret": "94"
+  },
+  {
+   "text": "pt is a 94 male TKA spinal",
+   "secret": "94"
+  },
+  {
+   "text": "94–yo hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "94 female with 60 yo daughter, hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "94 female, 2 week old hip fracture, spinal",
+   "secret": "94"
+  },
+  {
+   "text": "female 94 for hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "45M TKA GETA, 1962 / 03 / 14",
+   "secret": "1962 / 03 / 14"
+  },
+  {
+   "text": "45M TKA GETA, 1962 - 03 - 14",
+   "secret": "1962 - 03 - 14"
+  },
+  {
+   "text": "45M TKA GETA, 1962–03–14",
+   "secret": "1962–03–14"
+  },
+  {
+   "text": "45M TKA GETA, bday 1962–03–14",
+   "secret": "1962–03–14"
+  },
+  {
+   "text": "45M TKA GETA, birthdate 1962 / 03 / 14",
+   "secret": "03 / 14"
+  },
+  {
+   "text": "OSA on bipap at home, 45M lap chole, 25/12/60",
+   "secret": "25/12/60"
+  },
+  {
+   "text": "45M CABG, PA 25/10/15, dob 25/12/62",
+   "secret": "25/12/62"
+  },
+  {
+   "text": "45M CABG, seen 25/10/15, PA 30",
+   "secret": "25/10/15"
+  },
+  {
+   "text": "45M lap chole GETA, dec 8, difficult airway",
+   "secret": "dec 8"
+  },
+  {
+   "text": "45M lap chole GETA, 25 dec, difficult airway",
+   "secret": "25 dec"
+  },
+  {
+   "text": "45M lap chole GETA dob dec 8",
+   "secret": "dec 8"
+  },
+  {
+   "text": "45M lap chole GETA apr 14 redo",
+   "secret": "apr 14"
+  },
+  {
+   "text": "94 female, smoker 40 y, hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "94 female hip fracture spinal, THA 3 mo ago",
+   "secret": "94"
+  },
+  {
+   "text": "94 female, 14 F foley, hip fracture",
+   "secret": "94"
+  },
+  {
+   "text": "94 female, fell 3 M, hip fracture",
+   "secret": "94"
+  },
+  {
+   "text": "94 female hip fracture, daughter 60F",
+   "secret": "94"
+  },
+  {
+   "text": "95 woman hip ORIF, husband 88 yo",
+   "secret": "95"
+  },
+  {
+   "text": "94 female 50 kg hip fracture spinal",
+   "secret": "94"
+  },
+  {
+   "text": "hip fracture spinal asa 3 female 94",
+   "secret": "94"
+  }
+ ],
+ "stays": [
+  "45M lap chole GETA, propofol 200 mg, rocuronium 50 mg, fentanyl 100 mcg",
+  "1/2 NS at 75 mL/hr, 45M TURP",
+  "3/4 of the dose, then titrate, 45M",
+  "4/4 twitches before reversal, TOF 4/4",
+  "TOF 2/4, sugammadex 200 mg",
+  "BP 120/80, HR 94, sat 94, MAP 94",
+  "MAP 94 female 45 lap chole",
+  "HR 94 female 45 yo TKA",
+  "sat 94 male 60 yo on 2 L",
+  "SpO2 94 man 60 yo COPD",
+  "HR of 94 female 45 yo",
+  "weight 94 female 45 yo sleeve gastrectomy",
+  "wt 110 male 45 yo sleeve",
+  "BP 120/94 female 45 yo",
+  "glucose 110 female 45 yo",
+  "roc 100 male 45 yo RSI",
+  "fentanyl 100 female 45 yo",
+  "45 yo male 94 kg TKA spinal",
+  "45 yo female 100 kg sleeve gastrectomy",
+  "45 female 94 kg C-section spinal",
+  "female 94 kg 45 yo TKA",
+  "male 120/80 on arrival, TKA spinal",
+  "94% on room air, 45F lap chole",
+  "94 kg 45M TKA spinal",
+  "2-0 silk to skin, 45M port",
+  "ETT 7.0 at 21 cm, 45F lap chole",
+  "ETT 7.5, MAC 3, 45M ORIF",
+  "1.5 MAC sevoflurane, 45M ex lap",
+  "20 mL 0.25% bupivacaine TAP, 45F hysterectomy",
+  "15 mL 0.5% ropivacaine, interscalene, 60M shoulder",
+  "PEEP 10-12 cmH2O, 45M robotic prostatectomy",
+  "tidal volume 6-8 mL/kg, rate 12-14",
+  "rate 10 - 12, PEEP 5 - 8, 45M",
+  "start 0730, 45M lap chole",
+  "0730 OR 12 lap chole 45M GETA asa 2",
+  "turnover 1430 room 402, 45M TURP",
+  "89 yo hip fracture spinal asa 3",
+  "89 female hip fracture spinal asa 3",
+  "6 week old 4.2 kg pyloromyotomy",
+  "CPT 47562 lap chole 45M",
+  "may need a second IV, 45M lap chole",
+  "may 2 units be ready, 45M ex lap",
+  "the second may be difficult, 45F redo",
+  "the 2nd may be difficult, 45F redo",
+  "may first try an LMA, 45M knee scope",
+  "may third space, 45M ex lap",
+  "march in at noon, 45M TKA",
+  "asa 3 march in at noon, 45M TKA",
+  "HR 94 dec to 80 after esmolol, 45M",
+  "dec 8 mg at induction, zofran 4 mg, 45F",
+  "zofran 4 dec 8 mg, 45F lap chole",
+  "decadron 10 mg, 45F",
+  "L3-4-5 fusion 62M prone",
+  "C5-6-7 ACDF 62M",
+  "4-2-1 rule, 18 kg child",
+  "heparin 5000 units, 62M CABG",
+  "heparin 25000 units in 500 mL, 62M CABG",
+  "EBL 1500 mL, 62M ex lap",
+  "chart 1500 mL EBL, 62M ex lap",
+  "last visit 2019 echo EF 55, 62M TKA",
+  "last visit 1430, seen by cardiology, 62M TKA",
+  "record 2 sets of vitals, 62M TKA",
+  "chart reviewed, 62M TKA",
+  "visit 3 weeks ago, 62M TKA",
+  "last 4 hours NPO, 62M TKA",
+  "last four twitches back, 62M TKA",
+  "hospital day 3, 62M washout",
+  "bentall 2019, hernia repair 62M",
+  "platelets 150, INR 1.2, 62M TKA",
+  "ID 7.0 tube, 62M",
+  "phenylephrine 100 mcg boluses, 62F",
+  "26G 3.5 inch, 62F spinal",
+  "14 Fr foley, 62M",
+  "A1c 9.4, glucose 194, 62M",
+  "vanc 1500 mg over 90 min, 62M",
+  "BMI 45, 120 kg, 62F",
+  "gravida 2 para 1 38 weeks c-section spinal",
+  "Fall of 15 M, 72 yo, ex lap",
+  "Tmax 101 F, 72 yo, ex lap",
+  "100 man hours, 45M",
+  "room 101 female 45 yo D&C GETA asa 2",
+  "OR 101 male 8 yo tonsillectomy GETA",
+  "101 female 45 yo D&C GETA",
+  "OR\n101 female\n45 yo D&C GETA",
+  "PaO2 94 female 45 yo ex lap GETA",
+  "SaO2 94 female 45 yo ex lap GETA",
+  "45 yo TKA spinal BP 120 over 94 female",
+  "pO2 94 female TKA",
+  "pulse ox 94 female TKA",
+  "eGFR 94 female TKA",
+  "GFR 94 female TKA",
+  "IBW 120 male TKA",
+  "TBW 120 male TKA",
+  "Hb 140 male TKA",
+  "ACT 140 male CABG",
+  "ALT 94 female lap chole",
+  "FEV1 94 male VATS",
+  "SBP low 90 female TKA",
+  "tourniquet 120 male TKA",
+  "cefepime 100 male TKA",
+  "Cefepime 100 male TKA",
+  "rm 101 female TKA",
+  "bed 101 female TKA",
+  "lap chole GETA, LR 100\nfemale 45 yo asa 2",
+  "crystalloid 100\nfemale 45 yo lap chole",
+  "lap chole 0730 OR 101\nmale 45 yo GETA",
+  "female 110 kilograms 45 yo sleeve GETA",
+  "female 95 percent on room air, 45 yo lap chole GETA",
+  "lap chole GETA 45 yo diabetic female 110, BP ok",
+  "male 110 kilos TKA",
+  "male 100 micrograms fentanyl TKA",
+  "male 100 milligrams propofol TKA",
+  "female 100 IV propofol TKA",
+  "male 120 mmHg TKA",
+  "male 90 min tourniquet TKA",
+  "male 96 room air TKA",
+  "female 96 RA TKA",
+  "62M CABG GETA, PEEP 10 dec 5 before extubation",
+  "62M CABG GETA, HR 110 dec 80 after esmolol",
+  "62M lumbar fusion GETA, strength 4/5 dec sensation L leg",
+  "29F c-section spinal, para 2 dec fetal movement",
+  "62M CABG, FiO2 60 dec 40",
+  "62M CABG, RR 20 dec 12",
+  "62M TKA, propofol 100 dec 75 at closure",
+  "62M TKA, hgb 12 dec from baseline",
+  "62M CABG, levophed 10 dec by half",
+  "62M TKA, O2 4 dec 2 L",
+  "62M TKA, dec 4-8 mg",
+  "62M TKA, dec 4 to 8 mg",
+  "62M TKA, zofran 4 dec 10 at induction",
+  "62M TKA, zofran 4, dec 8, ketorolac 30",
+  "COPD 62M ex lap GETA, BiPAP at 15/5/40",
+  "62M ex lap, BIPAP: 15/5/40",
+  "62M ex lap, bipap settings 18/8/50",
+  "62M ex lap, pressure support 15/5/40",
+  "62M ex lap, NIV 15/5/40",
+  "62M ex lap, SIMV 14/5/40",
+  "62M ex lap, AC 14/5/40",
+  "62M ex lap, vent settings 14/5/40",
+  "62M ex lap, dilaudid PCA 20/10/30",
+  "62M carotid, labetalol 5 - 10 - 20",
+  "62M levels 10 - 11 - 12 fusion",
+  "62M TKA start 07:30 - 09 - 30",
+  "record 2500 EBL, 62M ex lap",
+  "101 male 18 mo BMT mask GA",
+  "101 female 45F lap chole GETA",
+  "101 male 6 wk pyloromyotomy GETA",
+  "101 male 8y tonsillectomy GETA",
+  "101 male 8yr tonsillectomy GETA",
+  "101 male 2.5 yo tonsillectomy GETA",
+  "101 male 6wo hernia GETA",
+  "101 male eight year old tonsillectomy GETA",
+  "101 male newborn TEF repair GETA",
+  "101 male hip fracture 8 yo GETA",
+  "101 female 45 years lap chole GETA",
+  "101 female 45 lap chole GETA",
+  "101 male; 8 yo; tonsillectomy GETA",
+  "101 female TKA spinal\n45 yo asa 2",
+  "TKA spinal, 110 male, age 45, asa 3",
+  "45F sleeve GETA, 120 female",
+  "45M sleeve GETA, 120 male",
+  "120 female 38 weeks c-section spinal",
+  "IR 101 male biopsy MAC",
+  "lap chole GETA, 95 male, 45 yo",
+  "lap chole GETA asa 2, 95 male 45 yo",
+  "OR 5 95 male 45 yo TKA spinal",
+  "62M TKA, zofran 4 and dec 8",
+  "62M TKA, zofran 4 + dec 8",
+  "62M TKA, zofran 4 & dec 8",
+  "62M TKA, zofran 4/dec 8",
+  "62M TKA, zofran4, dec10",
+  "62M TKA, zofran 4 mg, toradol 30, dec 8",
+  "62M TKA, dec 8 and zofran 4",
+  "62M TKA, dec 8 IV at induction",
+  "62M TKA, dec 8 for ponv",
+  "62M TKA, dec 8 milligrams at induction",
+  "62M TKA, scopolamine patch, dec 8",
+  "62M TKA, ropi 0.5% 20 mL + dec 4",
+  "62M TKA, ropi 0.5% 20 mL with dec 4",
+  "62M CABG GETA, PA 25/10/15, CVP 8",
+  "62M CABG GETA, PAP 28/12/18",
+  "62M CABG GETA, PA pressures 30/12/20",
+  "62M CABG GETA, RHC RA 8 PA 28/12/18 wedge 10",
+  "62M CABG GETA, RV 30/8/12",
+  "62M ex lap, bipap, 15/5/40",
+  "62M ex lap, bipap (15/5/40)",
+  "62M ex lap, BiPAP ST 15/5/40",
+  "62M ex lap, bipap currently 15/5/40",
+  "62M ex lap, BiPAP with settings of 15/5/40",
+  "62M ex lap, BiPAP overnight 16/8/40",
+  "62M ex lap, 15/5/40 on bipap",
+  "62M ex lap, intubated, rate 14/5/40",
+  "62M ex lap, avaps 15/5/40",
+  "62M CABG, HR 110, dec 80 after esmolol",
+  "62M CABG, HR 110; dec 80 after esmolol",
+  "62M CABG, PEEP 10, dec 5 before extubation",
+  "62M CABG, FiO2 60%, dec 40%",
+  "62M CABG, FiO2 60% dec 30, extubate",
+  "62M CABG, EF 55% dec 30, milrinone",
+  "62M CABG, levophed 10 mcg dec 5, MAP 70",
+  "62M CABG, hgb 12.1 dec 9",
+  "62M CABG, LVEF dec 30",
+  "62M CABG, PIP dec 25",
+  "62M CABG, SVV dec 10",
+  "62M CABG, CI dec 2",
+  "62M CABG, mPAP dec 28",
+  "62M CABG, epi gtt dec 2",
+  "62M CABG, epi drip dec 2",
+  "45M lap chole GETA, will do b/l TAP blocks 20 mL 0.25% bupi",
+  "45M sternotomy, do b/l ESP 20 mL each side",
+  "45M ex lap, do B/L QL blocks",
+  "45M trauma, do b-lines on US",
+  "45M TKA, do b.i.d. gabapentin",
+  "45M TKA, plan to do B then A",
+  "45M TKA, Do b/l adductor canal",
+  "OR 5, 101 male 8y with OSA T&A GETA",
+  "101 male 6 mo with hernia, hernia repair GETA",
+  "112 female 45 years of age sleeve GETA",
+  "95 male, 45 years of age, TKA spinal",
+  "101 male 45 y s/p fall TKA GETA",
+  "101 male 8 y on albuterol tonsillectomy",
+  "101 male 8 yr hx asthma T&A GETA",
+  "101 male, about 45 y, TKA GETA",
+  "afib 110 male ex lap",
+  "AFib RVR, 140 male ex lap",
+  "sleeve gastrectomy 162 cm 120 female asa 3",
+  "sleeve gastrectomy, female 120, BMI 45",
+  "110 male TKA spinal"
+ ]
+}
