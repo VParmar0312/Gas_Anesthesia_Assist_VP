@@ -405,11 +405,11 @@ export default function WeeklyReviewScreen() {
                 Set when your residency started (Log → Pace and forecast) to see
                 which minimums are behind.
               </Txt>
-            ) : !r.behind.length && r.unsure ? (
+            ) : !r.behind.length && !r.majorityShort && r.unsure ? (
               <Txt muted>
                 {`No minimum is known to be behind. ${r.unsure} cannot be judged from ACGME's number alone: see Progress on the Log tab.`}
               </Txt>
-            ) : !r.behind.length ? (
+            ) : !r.behind.length && !r.majorityShort ? (
               paceLoaded && <Txt muted>Every minimum is on pace or met.</Txt>
             ) : (
               <Lines>
@@ -424,6 +424,8 @@ export default function WeeklyReviewScreen() {
                 {r.behindMore > 0 ? (
                   <Txt muted size={13}>{`${r.behindMore} more on the Log tab, under Progress`}</Txt>
                 ) : null}
+                {/* S-471: the number is there, so it is not behind; without an open majority it is not on pace either. */}
+                {r.majorityShort ? <Txt muted>{r.majorityShort}</Txt> : null}
               </Lines>
             )}
           </Section>

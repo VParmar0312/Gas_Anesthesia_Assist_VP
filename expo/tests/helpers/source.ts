@@ -80,7 +80,8 @@ export const FEATURES = {
     "features/log/caseLine.ts",
   ],
   // U3.5: the older (v1) log folded behind one row at the end of Cases.
-  log: ["app/(tabs)/log/index.tsx", "features/log/OlderHistory.tsx"],
+  // S-096: Progress is its own file, and so is each minimum on it.
+  log: ["app/(tabs)/log/index.tsx", "features/log/ProgressView.tsx", "features/log/MinimumCard.tsx", "features/log/OlderHistory.tsx"],
   plan: ["app/(tabs)/plan/index.tsx"],
   or: ["app/(tabs)/or/index.tsx"],
   discovery: ["features/Discovery.tsx"],

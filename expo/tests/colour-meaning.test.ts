@@ -549,7 +549,7 @@ test("U2.3c (D-60): untoned panels, folds, badges and bars are slate; a notice, 
   const clinical = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(clinical, /export function Badge\(\{ label, tone = "slate", icon, \}/);
   assert.match(clinical, /export function Panel\(\{ title, subtitle, tone = "slate", icon = "book",/);
-  assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", \}/);
+  assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", start, labelMaxScale, \}/);
   const appear = fs.readFileSync(path.join(root, "components/ui/Appear.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(appear, /export function Accordion\(\{ title, children, tone = "slate", icon: iconProp,/);
   assert.ok(appear.includes('const icon = iconProp ?? (tone === "amber" ? <CautionGlyph /> : undefined);'));
@@ -633,8 +633,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // Amber with the caution icon: a tool's or a page's limits, identifiers found or removed, a detail still needed
     // or owed, a step that clears saved work, a value to check against the chart, a filing that needs a look.
     caution: [
-      "app/(tabs)/log/index.tsx: <Notice caution> {`US ACGME minimum experiences, effective July 2026. Pro",
-      "app/(tabs)/log/index.tsx: <Notice caution> {notCountedLine(notCountedYet(acgmeCases))}",
       "app/(tabs)/log/new-case.tsx: <Notice caution> Do not enter patient names, MRNs, dates of birth or iden",
       "app/(tabs)/log/new-case.tsx: <Notice caution> Legacy record: confirm age, techniques and qualifying ex",
       "app/(tabs)/log/new-case.tsx: <Notice caution> {`Possible patient identifiers (${describeFindings(found",
@@ -685,6 +683,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",
       "features/log/BackupNudge.tsx: <Notice caution> {left}",
       "features/log/OlderHistory.tsx: <Notice caution> Legacy record needs reconciliation before credits are as",
+      // S-096: Progress moved out of the Log tab's file; the same two notices.
+      "features/log/ProgressView.tsx: <Notice caution> {`US ACGME minimum experiences, effective July 2026. Pro",
+      "features/log/ProgressView.tsx: <Notice caution> {notCountedLine(notCountedYet(acgmeCases))}",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`From your older log. Please check: ${(draft.reconcile ",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
     ],

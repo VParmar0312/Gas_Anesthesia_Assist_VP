@@ -11,7 +11,7 @@ import { caseDiff, caseMarks, dayWord, sameName } from "../../content/caseName";
 import { knownFacts, type CaseAsk, type GasCase } from "../../content/caseWorkspace";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { FilingState } from "../../content/acgme/filingStatus";
-import type { PaceRow } from "../../content/acgme/pace";
+import { byStanding, type PaceRow } from "../../content/acgme/pace";
 import { addDays } from "../../content/serviceDay";
 import { toFinish, upcoming } from "../../content/todayCases";
 import { filedInWeek, loggedInWeek, weekOf } from "../../content/week";
@@ -159,13 +159,14 @@ export function paceSummary(rows: readonly Pick<PaceRow, "status">[]): {
   percent: number;
   unsure?: number;
 } {
-  const judged = rows.filter((r) => r.status !== "unsure");
-  const onPace = judged.filter((r) => r.status !== "behind").length;
+  const at = byStanding(rows);
+  const onPace = at.onPace.length + at.met.length;
+  const total = rows.length - at.unsure.length;
   return {
     onPace,
-    total: judged.length,
-    percent: judged.length ? Math.round((onPace / judged.length) * 100) : 0,
-    ...(judged.length < rows.length ? { unsure: rows.length - judged.length } : {}),
+    total,
+    percent: total ? Math.round((onPace / total) * 100) : 0,
+    ...(at.unsure.length ? { unsure: at.unsure.length } : {}),
   };
 }
 

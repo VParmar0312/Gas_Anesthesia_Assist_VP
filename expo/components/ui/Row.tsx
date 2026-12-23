@@ -4,6 +4,7 @@ import { metrics, textRoles } from "../../constants/theme";
 import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
+import { capAt } from "./Txt";
 
 /**
  * The font scale from which a row stacks. React Native reports 1.353 for the largest standard size (xxxLarge) and
@@ -40,11 +41,14 @@ export function Row({
   disabled = false,
   expanded,
   numeral = false,
+  titleMaxScale,
 }: {
   title: string;
   detail?: string;
   /** A short trailing value ("3 of 5", "On"). */
   value?: string;
+  /** The title's Dynamic Type cap, so that a long word stays whole (wordFitCap, S-521). */
+  titleMaxScale?: number;
   /**
    * The value is a count: drawn in the numeral role (textRoles.numeral, tabular figures, the text colour), as the
    * weekly review's counts are, not as a muted setting value. U3.6 rebase fix pass: the Log tab's Wrap up row.
@@ -92,7 +96,9 @@ export function Row({
       {icon && !stacked ? iconMark : null}
       <View style={{ flex: 1, gap: 2 }}>
         {icon && stacked ? iconMark : null}
-        <Text style={{ ...textRoles.body, color: t.text }}>{title}</Text>
+        <Text {...capAt(titleMaxScale)} style={{ ...textRoles.body, color: t.text }}>
+          {title}
+        </Text>
         {detail ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{detail}</Text> : null}
         {value && stacked ? valueText : null}
       </View>

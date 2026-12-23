@@ -312,7 +312,7 @@ test("S-393: the Log tab's messages and their Undo are pinned above Log a case; 
 });
 
 test("S-399: Progress prints the residency's last day, as Preferences does", () => {
-  assert.match(flat("app/(tabs)/log/index.tsx"), /to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
+  assert.match(flat("features/log/ProgressView.tsx"), /to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
 });
 
 /** The two stores as they are on the phone, holding these pages and rows. */

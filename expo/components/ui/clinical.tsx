@@ -40,8 +40,8 @@ import {
   LucideIcon,
 } from "./icons";
 import { useTheme, Txt, Appear } from ".";
-import { roleProps, useRoleProps, useRoleStyle } from "./Txt";
-import { textRoles, Tone, typeScale } from "../../constants/theme";
+import { capAt, roleProps, useRoleProps, useRoleStyle } from "./Txt";
+import { lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
 import { Icon } from "./Icon";
 export const symbols = {
@@ -367,19 +367,30 @@ export function Grid({ children }: PropsWithChildren) {
     </View>
   );
 }
+/**
+ * A count against its total. S-096: `start` is the part of `value` that ACGME gave; it is drawn as an outline and the rest
+ * solid, so the two read apart without colour. The track's end is `total`; a count above it fills the track.
+ */
 export function Progress({
   label,
   value,
   total,
   tone = "slate",
+  start,
+  labelMaxScale,
 }: {
   label: string;
   value: number;
   total: number;
   tone?: Tone;
+  start?: number;
+  /** The label's Dynamic Type cap, so that a long word stays whole (wordFitCap). */
+  labelMaxScale?: number;
 }) {
-  const t = useTheme(),
-    pct = total > 0 ? Math.max(0, Math.min(value / total, 1)) : 0;
+  const t = useTheme();
+  const share = (n: number) => `${Math.max(0, Math.min(n / Math.max(total, value, 1), 1)) * 100}%` as const;
+  const ink = t.tones[tone].ink;
+  const spoken = `${value} of ${total}${start === undefined ? "" : `, ${start} from ACGME`}`;
   return (
     <View
       accessibilityRole="progressbar"
@@ -387,12 +398,12 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={Math.min(value, total)}
-      aria-valuetext={`${value} of ${total}`}
+      aria-valuetext={spoken}
       accessibilityValue={{
         min: 0,
         max: total,
         now: Math.min(value, total),
-        text: `${value} of ${total}`,
+        text: spoken,
       }}
       style={{ gap: 8 }}
     >
@@ -405,37 +416,28 @@ export function Progress({
         }}
       >
         <View style={{ flexShrink: 1 }}>
-          <Txt size={15} bold>
+          <Text
+            {...capAt(labelMaxScale)}
+            style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: lineFor(typeScale.subhead.size), fontWeight: "700" }}
+          >
             {label}
-          </Txt>
+          </Text>
         </View>
-        <Text
-          style={{
-            color: t.tones[tone].ink,
-            fontSize: typeScale.subhead.size,
-            fontWeight: "700",
-            fontVariant: ["tabular-nums"],
-          }}
-        >
+        <Text style={{ ...textRoles.numeral, color: ink }}>
           {value} / {total}
         </Text>
       </View>
       <View
         style={{
-          height: 7,
+          flexDirection: "row",
+          height: 8,
           backgroundColor: t.raised,
           borderRadius: 8,
           overflow: "hidden",
         }}
       >
-        <View
-          style={{
-            height: 7,
-            width: `${pct * 100}%`,
-            backgroundColor: t.tones[tone].ink,
-            borderRadius: 8,
-          }}
-        />
+        {start ? <View style={{ width: share(start), borderWidth: 2, borderColor: ink, borderRadius: 8 }} /> : null}
+        <View style={{ width: share(value - (start ?? 0)), backgroundColor: ink, borderRadius: 8 }} />
       </View>
     </View>
   );

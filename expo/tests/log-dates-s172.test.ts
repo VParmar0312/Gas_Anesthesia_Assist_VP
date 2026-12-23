@@ -14,7 +14,7 @@ const flat = (p: string) => fileText(p).replace(/\s+/g, " ");
 
 const SITES: { file: string; raw: RegExp; words: RegExp }[] = [
   {
-    file: "app/(tabs)/log/index.tsx",
+    file: "features/log/ProgressView.tsx",
     raw: /Residency \$\{residency\.start\} to \$\{residencyEnd\(residency\)\}/,
     words: /Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/,
   },
@@ -75,7 +75,7 @@ test("S-172: the older log's month filter still finds a case by the stored month
 test("S-172: the composed lines read in words for synthetic dates, as the Log tab composes them", () => {
   // Review fix: the lines below are the templates the screens draw (read from their source), so this fails on the old
   // code, where the residency line and the rotation range drew the stored days.
-  assert.match(flat("app/(tabs)/log/index.tsx"), /`Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
+  assert.match(flat("features/log/ProgressView.tsx"), /`Residency \$\{dateTitle\(residency\.start\)\} to \$\{dateTitle\(residencyLastDay\(residency\)\)\}/);
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /until \$\{dayTitleIn\(current\.end, today\)\}/);
   assert.match(flat("app/(tabs)/log/rotations.tsx"), /detail=\{`\$\{dayRangeIn\(r\.start, r\.end, today\)\} · \$\{r\.service\}`\}/);
   const today = "2026-12-21";

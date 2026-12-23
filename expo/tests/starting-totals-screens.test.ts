@@ -14,7 +14,7 @@ import * as logView from "../features/log/logView";
 import * as todayView from "../features/today/todayView";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, button, press, screen, textIn } from "./helpers/screen";
+import { appStores, button, press, progressScreen, screen, textIn } from "./helpers/screen";
 
 const LOG = "app/(tabs)/log/index.tsx";
 const SHEET = "features/log/StartingTotalsSheet.tsx";
@@ -34,10 +34,12 @@ async function open(t: TestContext, now: Date, disk = new Disk()) {
   const { data } = appStores(t, disk);
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   const log = screen(LOG, data);
+  const view = progressScreen(data);
   const sheet = screen(SHEET, data);
   const progress = () => {
     log.draw().find((n) => n.type === "Segmented")!.props.onChange("progress");
-    return log.draw();
+    assert.equal(log.draw().filter((n) => n.type === "ProgressView").length, 1);
+    return view.draw();
   };
   return {
     data,

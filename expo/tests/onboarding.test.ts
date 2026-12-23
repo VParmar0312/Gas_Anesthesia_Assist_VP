@@ -56,8 +56,13 @@ test("B-18a: a student's Log tab is a personal log, without ACGME filing, minimu
   const end = log.indexOf("<OlderHistory />");
   assert.ok(end > log.indexOf("{view.acgme && ("), "the older log follows the ACGME block");
   const block = log.slice(log.indexOf("{view.acgme && ("), end);
+  // S-096: they are ProgressView's, which only this block draws.
+  assert.match(block, /^\{view\.acgme && \(/);
+  assert.match(block, /\{view\.acgme && segment === "progress" && \(\s*<ProgressView\b/);
+  assert.equal(log.match(/<ProgressView\b/g)?.length, 1);
+  const progress = read("features/log/ProgressView.tsx");
   for (const part of ["US ACGME minimum experiences", "Experience progress & requirements", "<HowCasesCount />"])
-    assert.ok(block.includes(part), part);
+    assert.ok(progress.includes(part), part);
   const list = read("features/CaseList.tsx");
   assert.match(list, /acgme && ready\.length > 0/);
   assert.match(list, /if \(!acgme\) return null;/);

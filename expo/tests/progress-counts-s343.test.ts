@@ -30,7 +30,7 @@ import { receiveFilings } from "../services/filingRestore";
 import { addPages, addRows } from "../services/workspaceLog";
 import { byWord, filed, heldBy, page as pageOf, row, submitted } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, press, screen, textIn } from "./helpers/screen";
+import { appStores, press, progressScreen, screen, textIn } from "./helpers/screen";
 
 const NOW = new Date("2026-12-23T12:00:00Z");
 const DAY = "2026-12-23";
@@ -99,7 +99,8 @@ async function progress(
     }));
   const log = screen("app/(tabs)/log/index.tsx", data);
   log.draw().find((n) => n.type === "Segmented")!.props.onChange("progress");
-  const tree = log.draw();
+  assert.equal(log.draw().filter((n) => n.type === "ProgressView").length, 1);
+  const tree = progressScreen(data).draw();
   const texts = tree.filter((n) => n.type === "Txt" || n.type === "Notice").map((n) => textIn(n).replace(/\s+/g, " ").trim());
   const card = (label: string) =>
     tree.filter((n) => n.type === "Card").find((n) => textInProgress(n, label))!;

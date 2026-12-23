@@ -25,11 +25,16 @@ export type RequirementRow = {
   /** Of those, how many older cases do not say whether they were open. */
   unclassified?: number;
 };
+/**
+ * Where a minimum stands. S-354: "unsure" when the number is not behind, and ACGME's own number leaves open whether it is
+ * met or on pace. S-471: "majority short" when the number is there and no majority was open. "not met" is all that can be
+ * said with no residency start.
+ */
+export type Standing = "met" | "on pace" | "behind" | "unsure" | "majority short" | "not met";
 export type PaceRow = RequirementRow & {
   pr: string;
   expected: number;
-  /** S-354: "unsure" when the number is not behind, and ACGME's own number leaves open whether it is met or on pace. */
-  status: "met" | "on pace" | "behind" | "unsure";
+  status: Exclude<Standing, "not met">;
   /** S-354: ACGME's number may hold first-year cases of a four-year program, so there is no rate and no forecast. */
   undated?: true;
   behindBy: number;
@@ -68,13 +73,38 @@ export function paceStart(r: Residency): string {
   return new Date(Date.UTC(y + r.years - 3, m - 1, d)).toISOString().slice(0, 10);
 }
 
-/** S-240: the number is reached, but no more than half of the cases were open, so the minimum is not met. */
+/** ACGME's own number: the majority is owed from there on, however high the resident's own target is (D-18). */
+const BRAIN_MINIMUM = rules.minimums.find((m) => m.id === "intracerebral")!.minimum;
+
+/** S-240: ACGME's number is reached, but no more than half of the cases were open, so the minimum is not met. */
 export const majorityShort = (r: Pick<RequirementRow, "minimum" | "completed" | "open">): boolean =>
-  r.open !== undefined && r.completed >= r.minimum && r.open * 2 <= r.completed;
+  r.open !== undefined && r.completed >= Math.min(r.minimum, BRAIN_MINIMUM) && r.open * 2 <= r.completed;
 
 /** S-240: with a number from ACGME, how many of these were open is not known. */
 export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
   r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
+
+/** S-240: "20 of 20, 8 open, 2 unclassified: a majority must be open", for a row that is majorityShort. */
+export const majorityWords = (r: Pick<RequirementRow, "minimum" | "completed" | "open" | "unclassified">): string =>
+  `${r.completed} of ${r.minimum}, ${r.open} open${r.unclassified ? `, ${r.unclassified} unclassified` : ""}: a majority must be open`;
+
+const isMet = (r: RequirementRow): boolean => r.completed >= r.minimum && !majorityShort(r) && !openNotKnown(r);
+
+/**
+ * S-471: the minimums by where they stand, for every screen that says how many are met or on pace: Progress, Today and the
+ * weekly review. `short` are the deficits; an intracerebral count without its open majority is one.
+ */
+export function byStanding<T extends { status: Standing }>(rows: readonly T[]) {
+  const at = (...standing: Standing[]) => rows.filter((r) => standing.includes(r.status));
+  return { short: at("behind", "majority short", "not met"), unsure: at("unsure"), onPace: at("on pace"), met: at("met") };
+}
+
+/** With no residency start there is no pace: each row is met, or it is not met yet. */
+export const withoutPace = <T extends RequirementRow>(rows: readonly T[]): (T & { status: Standing })[] =>
+  rows.map((r) => ({
+    ...r,
+    status: isMet(r) ? "met" : majorityShort(r) ? "majority short" : r.completed >= r.minimum ? "unsure" : "not met",
+  }));
 
 /**
  * S-354: ACGME's number has no dates. In a three-year program all of it falls in the CA years, so the pace is worked out as
@@ -103,14 +133,16 @@ export function paceRows(
     const expected = Math.round(early + Math.max(0, row.minimum - early) * f);
     // Too early for a rate (under 5% of the three years): no forecast rather than a wild one.
     const forecast = f >= 0.05 && !undated ? early + Math.round((row.completed - early) / f) : null;
-    const met = row.completed >= row.minimum && !majorityShort(row) && !openNotKnown(row);
+    const met = isMet(row);
     const status: PaceRow["status"] = met
       ? "met"
       : row.completed < expected
         ? "behind"
-        : undated || openNotKnown(row)
-          ? "unsure"
-          : "on pace";
+        : majorityShort(row)
+          ? "majority short"
+          : undated || openNotKnown(row)
+            ? "unsure"
+            : "on pace";
     const remaining = Math.max(0, row.minimum - row.completed);
     return {
       ...row,
@@ -130,12 +162,13 @@ export function paceRows(
     };
   });
   const rank = (p: PaceRow) =>
-    p.status === "met" ? 2 : p.status === "behind" ? 0 : 1;
+    p.status === "met" ? 2 : p.status === "behind" || p.status === "majority short" ? 0 : 1;
   return out.sort(
     (a, b) =>
       rank(a) - rank(b) ||
-      b.shortfall - a.shortfall ||
+      // Before the shortfall, which a row with no forecast does not have.
       b.behindBy - a.behindBy ||
+      b.shortfall - a.shortfall ||
       a.completed / a.minimum - b.completed / b.minimum,
   );
 }

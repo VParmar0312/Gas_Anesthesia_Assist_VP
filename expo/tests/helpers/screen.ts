@@ -168,6 +168,25 @@ export const press = (tree: Node[], title: string): unknown => {
   return (action ?? onPress)();
 };
 
+/** Log's Progress as the tab draws it, with the row of met minimums open. */
+export function progressScreen(data: Data, modules: Record<string, object> = {}) {
+  // Each minimum's card is its own file, and is drawn too.
+  const { module: card } = screen("features/log/MinimumCard.tsx", data, modules);
+  const view = screen("features/log/ProgressView.tsx", data, { ...modules, "features/log/MinimumCard": card });
+  let target: unknown = null;
+  const opened: string[] = [];
+  const props = () => ({ target, onTarget: (next: unknown) => void (target = next), onStarter: (id: string) => void opened.push(id) });
+  const draw = () => {
+    const tree = view.draw("ProgressView", props());
+    const met = tree.find((n) => n.type === "Row" && / met$/.test(n.props.title) && !n.props.expanded);
+    if (!met) return tree;
+    met.props.onPress();
+    return view.draw("ProgressView", props());
+  };
+  /** `folded`: as it opens, the met minimums behind their row. */
+  return { draw, folded: () => view.draw("ProgressView", props()), opened };
+}
+
 /** services/data.ts as a new launch builds it, over this disk. */
 export function appStores(t: TestContext, d: Disk, raw = new IosStorage(d)) {
   for (const name of ["getItem", "setItem", "removeItem", "getAllKeys", "multiGet", "multiSet", "multiRemove", "clear"] as const)

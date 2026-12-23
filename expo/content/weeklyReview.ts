@@ -16,7 +16,7 @@ import {
   type Reviews,
 } from "./acgme/batch";
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
-import { PaceRow } from "./acgme/pace";
+import { byStanding, majorityWords, PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
@@ -46,6 +46,8 @@ export interface WeeklyReview {
   behind: { title: string; behindBy: number; perMonth: number | null }[];
   /** S-305: minimums behind pace beyond those in `behind`. */
   behindMore: number;
+  /** S-471: an intracerebral count that reached its number without an open majority, in words. */
+  majorityShort?: string;
   /** S-354: minimums whose pace cannot be told from ACGME's number (content/acgme/pace.ts). */
   unsure: number;
   upcoming: { id: string; date: string; title: string }[];
@@ -134,7 +136,9 @@ export function weeklyReview(
   const horizon = addDays(today, 7);
   const reviews = requiredReviews(workspace);
   const ready = readyToFile(log, filing, reviews, today);
-  const behind = (pace ?? []).filter((p) => p.status === "behind");
+  const at = byStanding(pace ?? []);
+  const behind = at.short.filter((p) => p.status === "behind");
+  const split = at.short.find((p) => p.status === "majority short");
   return {
     week,
     logged: loggedInWeek(log, week),
@@ -156,7 +160,8 @@ export function weeklyReview(
       perMonth: p.perMonth,
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
-    unsure: (pace ?? []).filter((p) => p.status === "unsure").length,
+    ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),
+    unsure: at.unsure.length,
     upcoming: workspace
       .filter(
         (c) =>

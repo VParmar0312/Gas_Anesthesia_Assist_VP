@@ -30,6 +30,12 @@ export function roleProps(role: TextRole, fontScale = 1): TextProps {
 export const BAR_CAP_MARK: { dataSet?: { fscap: string } } =
   Platform.OS === "web" ? { dataSet: { fscap: String(BAR_TEXT_MAX_SCALE) } } : {};
 
+/** S-521: a text's own Dynamic Type cap: maxFontSizeMultiplier for iOS, data-fscap for the web's text-size emulation. */
+export const capAt = (scale: number | undefined): TextProps =>
+  scale === undefined
+    ? {}
+    : ({ maxFontSizeMultiplier: scale, ...(Platform.OS === "web" ? { dataSet: { fscap: String(scale) } } : null) } as TextProps);
+
 /** U1.6: a role's style at the phone's current text size (roleStyle: titles drop to the cardTitle size at AX1 and up). */
 export function useRoleStyle(role: TextRole): TextStyle {
   const { fontScale } = useWindowDimensions();

@@ -72,7 +72,7 @@ const QUICKLOG = [
   "features/log/Shortcuts.tsx",
   "features/log/caseLine.ts",
 ];
-const LOG = ["app/(tabs)/log/index.tsx", "features/log/OlderHistory.tsx"];
+const LOG = ["app/(tabs)/log/index.tsx", "features/log/ProgressView.tsx", "features/log/MinimumCard.tsx", "features/log/OlderHistory.tsx"];
 const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 
 test("U1.1: every feature but the kit, the case page, the Quick Log and the Log tab is one file, and source() is byte-identical to the readFileSync it replaces", () => {
