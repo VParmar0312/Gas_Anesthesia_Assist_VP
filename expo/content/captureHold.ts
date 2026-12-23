@@ -7,6 +7,9 @@
  * memory only (never written to storage, gone when the app quits), and the next /capture for the same case takes it
  * back: Crisis, then the capture bar again, shows the note as it was. The drawn sheet (web, Android, switch off) never
  * leaves its route this way and never holds.
+ *
+ * S-346: when Gas goes to the background, services/captureNote.ts reads the open pages and the held drafts from here and
+ * keeps a cleaned copy of the note for the rest of the day. The text as typed still stays in memory only.
  */
 export type HeldCapture = {
   /** The case the draft adds to ("" for a new case): a draft is only given back to the same kind of page. */
@@ -47,7 +50,8 @@ export function draftToHold({ saving, ...draft }: DraftState): HeldCapture {
 const held = new Map<string, HeldCapture>();
 const heldAt = new Map<string, number>();
 
-/** S-159: how long a held draft lasts. A crisis detour and back sits well inside it; a later Start a case opens empty. */
+/** S-159: how long a held draft lasts. A crisis detour and back sits well inside it; a later Start a case opens empty, or with
+ * the cleaned note services/captureNote.ts kept that day (S-346). */
 export const CAPTURE_HOLD_TTL_MS = 30 * 60_000;
 
 /** The local calendar day of a moment, for the same-day check (kept here: this file imports nothing). */
@@ -83,4 +87,41 @@ export function heldCapture(into: string, now: number = Date.now()): HeldCapture
 export function releaseCapture(into: string): void {
   held.delete(into);
   heldAt.delete(into);
+}
+
+/** S-346: what an open Start a case page holds now, for the note kept when Gas goes to the background. */
+export type OpenCapture = DraftState & {
+  /** The resident reads it as a board: a board is never kept. */
+  board?: boolean;
+};
+const pages = new Set<() => OpenCapture>();
+/** The pages whose draft was left as a board; a held draft does not say so itself. */
+const boards = new Set<string>();
+
+/** An open page gives its draft while it is mounted. */
+export function registerCapture(page: () => OpenCapture): () => void {
+  pages.add(page);
+  return () => {
+    const { into, board } = page();
+    if (board && pages.has(page)) boards.add(into);
+    else boards.delete(into);
+    pages.delete(page);
+  };
+}
+
+/** Every draft in memory: the held ones that have not lapsed, then the open pages', which are newer. */
+export function heldCaptures(now: number = Date.now()): OpenCapture[] {
+  const drafts = [...held.keys()].flatMap((into) => heldCapture(into, now) ?? []);
+  return [
+    ...drafts.map((d) => ({ ...d, saving: false, board: boards.has(d.into) })),
+    ...[...pages].map((page) => page()),
+  ];
+}
+
+/** Erase: no draft in memory is given back or kept again, an open page's included. */
+export function releaseAllCaptures(): void {
+  held.clear();
+  heldAt.clear();
+  boards.clear();
+  pages.clear();
 }

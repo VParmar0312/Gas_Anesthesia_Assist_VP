@@ -311,6 +311,11 @@ const known = (word: string) => {
 /** A word that may be a person's name: no list knows it, or it is a listed first name or a common surname. */
 export const mayBeName = (word: string) =>
   ALSO_A_NAME.has(plain(word)) || givenNames.has(plain(word)) || !known(word);
+/** S-346: the same lists for the kept note's mask (maskUnknownWords): a word Gas knows, and two words that stand side by
+ * side in a setup's own text ("Ivor Lewis", "Ross procedure"), as inPhrase reads them. */
+export const knownWord = known;
+export const setupPhrase = (a: string, b: string) =>
+  setupWords().pairs.has(pair(plain(a).split("-").at(-1)!, plain(b).split("-")[0]));
 
 /** A letter or a short form that belongs to the case, by its shape: the letters of "C/S", "T & A" and "I and D", a word that
  * one letter and a hyphen open ("A-fib", "C-spine"), and capitals joined by a slash ("TAH/BSO"). */

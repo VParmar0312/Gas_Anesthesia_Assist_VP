@@ -37,6 +37,7 @@ import {
   signOut,
   verifyCode,
 } from "../services/account";
+import { captureNote } from "../services/captureNote";
 import { allStores, scheduleStore } from "../services/data";
 import { keychain, supabase } from "../services/supabase";
 import { chunkedStore, functionInvoker } from "../services/supabaseCore";
@@ -124,7 +125,7 @@ export default function AccountScreen() {
                       await scheduleStore.load();
                       const k = keychain();
                       await erasePhoneData({
-                        stores: allStores.map(({ store }) => store),
+                        stores: [...allStores.map(({ store }) => store), captureNote],
                         keys: AsyncStorage,
                         links: k ? chunkedStore(k) : null,
                         linkKeys: scheduleStore

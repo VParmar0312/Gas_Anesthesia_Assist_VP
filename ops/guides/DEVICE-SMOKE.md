@@ -59,6 +59,6 @@ Kill the app at the worst moment, reopen it, and compare what is stored. Simulat
 
 | Killed when | Stored after reopening | Verdict |
 |---|---|---|
-| A note is typed in Start a case, not yet started | Nothing new; the typed text is gone (it is kept in memory only until its identifier check, D-07) | Consistent |
+| A note is typed in Start a case, not yet started: type "62M quillen lap chole", go to the Home Screen, swipe Gas away, reopen | Since S-346 a cleaned copy: the field reads "62M [NAME] lap chole" with "Kept from" and the time. After Cancel and Discard it is empty. Two lines, "7:30a Stone knee scope" and "8:30a Power L shoulder", are a board and are never kept | Before S-346 the text was gone. Killed without leaving the app first, it still is |
 | On the first storage write after Log case | The case is in the log once; its own page still said Planned. Logging it again kept one row | No duplicate; the page's word is row S-252 |
 | As the mock received Submit | The case was already saved as submitted; Gas did not offer Submit again; the mock had 2 submits for 2 cases | No duplicate; that nothing on the Log tab says so is row S-253, and the way to the list is S-254 |

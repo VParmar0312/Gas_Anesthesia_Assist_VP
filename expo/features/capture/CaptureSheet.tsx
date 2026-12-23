@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SAMPLE_NOTE, asSamplePlan, isSampleBuild } from "../../content/welcomeDemo";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
 import { CaseEditorSheet, SheetRow } from "../../features/CaseEditorSheet";
@@ -71,8 +71,12 @@ import {
   draftToHold,
   heldCapture,
   holdCapture,
+  type OpenCapture,
+  registerCapture,
   releaseCapture,
 } from "../../content/captureHold";
+import { timeWords } from "../../content/sharedValues";
+import { captureNote, type CaptureNote, stillHolds } from "../../services/captureNote";
 import * as Clipboard from "expo-clipboard";
 import AiAsk from "../AiAsk";
 import {
@@ -235,6 +239,21 @@ function CapturePage() {
     setSeed(undefined);
     pick(seed);
   }
+  // S-346: the cleaned note kept when Gas last went to the background comes back into an untouched, empty field, during
+  // render as the seed above. Never over a held draft, the sample or typing, however late storage answers.
+  const [awaitsNote, setAwaitsNote] = useState(!held && sample !== "1");
+  const [note, setNote] = useState<CaptureNote>();
+  const kept = useSyncExternalStore(
+    captureNote.subscribe,
+    () => captureNote.get(into ?? ""),
+    () => undefined,
+  );
+  if (awaitsNote && kept) {
+    setAwaitsNote(false);
+    setNote(kept);
+    setText(kept.text);
+    if (kept.date) pick(kept.date);
+  }
   // U3.2 (S-082): Today, Yesterday, and a third chip (Tomorrow, the kept day, or "Other day") that opens Tomorrow and
   // the 7 days before yesterday in place. The day chosen is the case's day (startFromText, plannedForLog).
   const [otherOpen, setOtherOpen] = useState(false);
@@ -267,6 +286,11 @@ function CapturePage() {
   // All entry paths share this guard. A second tap can precede even the
   // first disabled render. Keep the guard until this route is replaced.
   const starting = useRef(false);
+  const closed = useRef(false);
+  // S-346: this page's kept note goes with it. The sample never shows the resident's own note, so it leaves it alone.
+  const forgetNote = () => {
+    if (!isSampleBuild(sample ?? held?.sample, text)) void captureNote.forget(into ?? "");
+  };
   const [busy, setBusy] = useState(false);
   const start = async (action: () => Promise<void>) => {
     if (starting.current) return;
@@ -307,6 +331,10 @@ function CapturePage() {
   const change = (v: string) => {
     revision.current++;
     retain();
+    setAwaitsNote(false);
+    // S-346: a kept note that was emptied or typed over is gone for good, not offered again for another case.
+    if (kept && sample !== "1" && !stillHolds(v, kept.text)) void captureNote.forget(into ?? "");
+    if (note && !stillHolds(v, note.text)) setNote(undefined);
     setText(v);
     setPending(undefined);
     setAttending("");
@@ -349,6 +377,7 @@ function CapturePage() {
       }
       return [...items, ...current];
     });
+    forgetNote();
     // U2.4 (S-078): the case is built. Felt here; the one case opened next assembles its sections once.
     feel("caseBuilt");
     if (items.length === 1) markJustCaptured(items[0].id);
@@ -468,6 +497,8 @@ function CapturePage() {
             return result.case;
           });
         });
+        void captureNote.forget(into);
+        setNote(undefined);
         setText("");
         setSettled("");
         setAdded(summary);
@@ -519,6 +550,8 @@ function CapturePage() {
   };
   const cancel = () => {
     if (starting.current && !added) return;
+    closed.current = true;
+    forgetNote();
     if (router.canGoBack()) router.back();
     // S-138 (3): opened cold from a link (gas-anesthesia://capture), nothing is under it: close to the app's start
     // (Today, or Plan for a planner), as the kit's Back does. Not a root `unstable_settings.anchor` of "(tabs)": on the
@@ -544,6 +577,23 @@ function CapturePage() {
         saving: starting.current,
       }),
     );
+  // S-346: what this page holds when Gas goes to the background (features/useCaptureNote.ts); nothing once it is saving
+  // or was closed with Cancel or Discard.
+  const open = useRef<OpenCapture>({ into: into ?? "", text: "", saving: false });
+  useEffect(() => {
+    open.current = {
+      into: into ?? "",
+      text,
+      date: !into && draftDirty ? date : undefined,
+      sample: sample ?? held?.sample,
+      saving: false,
+      board: !into && kind === "board",
+    };
+  });
+  useEffect(
+    () => registerCapture(() => ({ ...open.current, saving: starting.current || closed.current })),
+    [],
+  );
   // S-231: a link to this page (another mode of it) keeps the native sheet up, draft and all.
   const staysFor = (href: string) => staysOnCapture(href, into);
   const isBoard = (shown?.kind ?? kind) === "board";
@@ -682,6 +732,11 @@ function CapturePage() {
         value={text}
         onChange={change}
       />
+      {note && text.trim() ? (
+        <Txt muted size={13}>
+          {`Kept from ${timeWords(note.at)}.${/\[[A-Z>\d]+\]/.test(text) ? " Names, dates and words Gas does not know were taken out. Check it first." : ""}`}
+        </Txt>
+      ) : null}
       {/* U3.2 (S-082): the field's accessory row, under the box and above the day: Paste (iOS's system paste button
           where it exists and the field is empty, which pastes without the clipboard prompt; the borderless text
           button elsewhere, dimmed and disabled once there is text) and the identifier-check caption. Both Paste

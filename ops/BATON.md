@@ -15,12 +15,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac, session 6a |
 | Updated | 2026-12-23 UTC, session 6a START |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit: ADR-007 (S-344) and the close of S-238. No app code since aa3a9f9b (2,715 of 2,715 tests, e2e 22 of 22) |
+| Last pushed commit | this commit: S-346, the kept Start a case note. 2,737 of 2,737 tests, e2e 22 of 22 |
 | Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
-| Starting checks | 2,715 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
-| Row in hand | Round 1: S-237 (crisis page age limit), fix pass running. Round 2: S-346 (kept note), second fix pass running |
+| Starting checks | 2,737 tests; web export OK; surface budget 0 enforced failures; the rest in HANDOFF section 3 |
+| Row in hand | Round 1: S-237 (crisis page age limit), second review running. Round 2: S-345 (scripts/case-storage.js, kill-test.py), being built |
 | Next step | Finish round 1, gate, move main; then round 2 (S-345, S-346), round 3 (S-347 alone), round 4 (S-348 alone), round 5 (S-349). main does not move and no build is made between S-347 and the end of S-349 |
-| Uncommitted intentions | Worktrees wt/s6-237 and wt/s6-346, patches in scratch/ultracode/s6/patch |
+| Uncommitted intentions | Worktrees wt/s6-237 and wt/s6-345, patches in scratch/ultracode/s6/patch |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 

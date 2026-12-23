@@ -41,6 +41,25 @@ choices and the default.
 | 14 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
 | 15 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
+## From UltraCode session 6a (22 December 2026)
+
+Each is built with the default named; silence keeps it.
+
+**GAS2-S6-1: after how long a crisis event is an earlier one (S-237).** Where: OR, Crisis, every protocol page. An event
+left for this long opens with no ticks and no timer, with one row to resume it. Choices: (a) 6 hours, (b) 12, (c) 24.
+Default: (a). It is a product value, not a clinical one.
+
+**GAS2-S6-2: what a restored case may do (S-238).** Where: Preferences, Restore a Gas backup; Log. A case from a backup
+without a sent receipt is held under "Check your ACGME list first", also one the backup called ready, because it may have
+been filed after the backup was made. Each is released by a list read or by "Not on ACGME", one at a time. Choices: (a) as
+built; (b) add one button that releases them all. Default: (a). Cases restored by an earlier build cannot be told apart.
+
+**GAS2-S6-3: the note kept from Start a case (S-346).** Where: Start a case, after iOS closes Gas. The kept copy has names
+Gas does not know, dates and spoken numbers taken out. A surname that is also a word (Stone, Power) can stay on the phone
+until the case is started, cancelled or the next day; the full list is `ops/THREAT-MODEL.md` T22. Some notes for one patient
+are taken for a list and not kept (numbered plans, for example), as before. Choices: (a) keep the note with that limit; (b)
+keep nothing until S-460 (session 6b) improves the name rules. Default: (a).
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

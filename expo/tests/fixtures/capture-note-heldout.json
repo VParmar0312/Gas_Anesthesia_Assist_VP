@@ -1,0 +1,859 @@
+{
+ "about": "S-346: invented notes, written 22 Dec 2026 before maskUnknownWords existed and scored once. names: the words of a patient's or a relative's name and any number that identifies. kind: unlisted (the surname is no English, drug, operation or device word, as far as the author knew), word (it is one too), clean (names nobody). No person is meant.",
+ "snippets": [
+  {
+   "text": "58F lap chole okereke GETA asa 2",
+   "names": [
+    "okereke"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Thibodeaux lap appy 24M",
+   "names": [
+    "Thibodeaux"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "71M mwangi TKA spinal, adductor block",
+   "names": [
+    "mwangi"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "spoke with szymanski about the epidural, 33F",
+   "names": [
+    "szymanski"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "robotic prostatectomy 66M\npt is Haraldsen, needs 2 PIVs",
+   "names": [
+    "Haraldsen"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "lap sigmoid colectomy, brzezinski, asa 3, a-line",
+   "names": [
+    "brzezinski"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "49F TAH BSO for Achterberg tomorrow first start",
+   "names": [
+    "Achterberg"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "VILLASENOR 55M CABG x3 pump",
+   "names": [
+    "VILLASENOR"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "55M CABG VILLASENOR pump asa 4",
+   "names": [
+    "VILLASENOR"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "dhaliwal's hip, 81F, spinal, on apixaban",
+   "names": [
+    "dhaliwal"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "81F hip fx, dhaliwal, spinal, on apixaban",
+   "names": [
+    "dhaliwal"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "EGD MAC 44M (kuznetsova)",
+   "names": [
+    "kuznetsova"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Gunnarsdottir - thyroidectomy - NIMS tube",
+   "names": [
+    "Gunnarsdottir"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "wife mrs papadakis wants to be called after TURP",
+   "names": [
+    "papadakis"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "crani for tumor, asa 3, propofol remi, ferreira",
+   "names": [
+    "ferreira"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "62M FESS\nhusband Olumide says he had PONV",
+   "names": [
+    "Olumide"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "c-section for nkemelu, repeat, 34F spinal",
+   "names": [
+    "nkemelu"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "DESROSIERS-70M-TAVR",
+   "names": [
+    "DESROSIERS"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "70M-DESROSIERS-TAVR MAC",
+   "names": [
+    "DESROSIERS"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "ORIF ankle 29M popliteal block Jankowiak GETA",
+   "names": [
+    "Jankowiak"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "lap chole 45F\nnguyenova",
+   "names": [
+    "nguyenova"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Tell Dr. about Ostrowski, difficult airway, 52M ACDF",
+   "names": [
+    "Ostrowski"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "52M ACDF ostrowski glidescope asa 3",
+   "names": [
+    "ostrowski"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "nephrectomy 60M hashimoto-reyes GETA a-line",
+   "names": [
+    "hashimoto",
+    "reyes"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "67F mastectomy PECS block pt goes by Birgitta",
+   "names": [
+    "Birgitta"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "kid is Tavish, 4 yo T&A, mask induction",
+   "names": [
+    "Tavish"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "4 yo T&A mask induction, tavish is scared",
+   "names": [
+    "tavish"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "baby Oyinlola pyloromyotomy 5 wk RSI",
+   "names": [
+    "Oyinlola"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "AV fistula 58M MAC, Mr Zubiate, dialysis yesterday",
+   "names": [
+    "Zubiate"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "room 12 zubiate av fistula MAC 58m",
+   "names": [
+    "zubiate"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Hello, tomorrow I have Castellucci for a Whipple, 63M, asa 3, epidural",
+   "names": [
+    "Castellucci"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "whipple 63M epidural castellucci, two large IVs",
+   "names": [
+    "castellucci"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Petrosyan Whipple 63M epidural",
+   "names": [
+    "Petrosyan"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "63M Petrosyan's whipple",
+   "names": [
+    "Petrosyan"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "carotid endarterectomy, awake, 74M, last name Lindqvist",
+   "names": [
+    "Lindqvist"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "lindqvist CEA 74M awake",
+   "names": [
+    "lindqvist"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "VATS lobectomy 68F DLT bhattacharya thoracic epidural",
+   "names": [
+    "bhattacharya"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "liver transplant, recipient Quispe, 51M asa 4",
+   "names": [
+    "Quispe"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "donor nephrectomy 38F, giving to brother Emeka",
+   "names": [
+    "Emeka"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "cysto stent 47M LMA nakagawa MRN 5520913",
+   "names": [
+    "nakagawa",
+    "5520913"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "shoulder scope 36M ISB, call wife yevgenia 555-201-7781",
+   "names": [
+    "yevgenia",
+    "555-201-7781"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "labor epidural 27F G1P0 abdirahman 6cm",
+   "names": [
+    "abdirahman"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "epidural for Mrs. Abdirahman, 27F",
+   "names": [
+    "Abdirahman"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "spine fusion L4-S1 ketamine infusion 59F Schoonover prone",
+   "names": [
+    "Schoonover"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "59F prone fusion SCHOONOVER TXA",
+   "names": [
+    "SCHOONOVER"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "bronch EBUS 72M LMA wojcik copd",
+   "names": [
+    "wojcik"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "ex lap SBO 77F RSI, daughter Ngozi is POA",
+   "names": [
+    "Ngozi"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "inguinal hernia 50M tap block echeverria.",
+   "names": [
+    "echeverria"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "Echeverria, inguinal hernia, 50M",
+   "names": [
+    "Echeverria"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "ECHEVERRIA, LUZ inguinal hernia 50F",
+   "names": [
+    "ECHEVERRIA",
+    "LUZ"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "TIVU for cysto\npt name: kjeldsen",
+   "names": [
+    "kjeldsen"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "cataract MAC 79F vukovic anxious",
+   "names": [
+    "vukovic"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "parathyroidectomy 64F / iyengar / GETA",
+   "names": [
+    "iyengar"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "free flap 57M trach montefusco 10 hours",
+   "names": [
+    "montefusco"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "ESWL 41M sedation; pt haddadin; allergic to latex",
+   "names": [
+    "haddadin"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "gastric sleeve 39F bmi 48 rsi ramp swaminathan",
+   "names": [
+    "swaminathan"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "BKA 69M dm esrd, seen by me with mr swiatek preop",
+   "names": [
+    "swiatek"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "AAA evar 76M macalintal lines x2",
+   "names": [
+    "macalintal"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "tympanoplasty 12F Anneliese no nitrous",
+   "names": [
+    "Anneliese"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "strabismus 6M, dex, zofran, mom is Marisela",
+   "names": [
+    "Marisela"
+   ],
+   "kind": "unlisted"
+  },
+  {
+   "text": "62M Cross lap chole",
+   "names": [
+    "Cross"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "lap chole Bishop 48F GETA",
+   "names": [
+    "Bishop"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "48F TKA spinal, sharp, asa 2",
+   "names": [
+    "sharp"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Mr. Church, 70M, TURP spinal",
+   "names": [
+    "Church"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "church turp 70m spinal",
+   "names": [
+    "church"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "35F epidural for Rice",
+   "names": [
+    "Rice"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "RICE 35F epidural",
+   "names": [
+    "RICE"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "55M Fields CABG",
+   "names": [
+    "Fields"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "TAVR 82M Pope MAC",
+   "names": [
+    "Pope"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "thyroidectomy 44F, grace, NIMS",
+   "names": [
+    "grace"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "51F Holly Berry mastectomy",
+   "names": [
+    "Holly",
+    "Berry"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "hip fx 88F, summer is her daughter",
+   "names": [
+    "summer"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "cysto 60M price LMA",
+   "names": [
+    "price"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "60M Price cysto LMA",
+   "names": [
+    "Price"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Bell, Hunter 22M shoulder scope",
+   "names": [
+    "Bell",
+    "Hunter"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "ACDF 57M Fox glidescope",
+   "names": [
+    "Fox"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "57M ACDF fox",
+   "names": [
+    "fox"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Marsh ORIF wrist 31F",
+   "names": [
+    "Marsh"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "lap appy 19M chase",
+   "names": [
+    "chase"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "ESS for Mr Knight 46M",
+   "names": [
+    "Knight"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "colonoscopy MAC 53F Love asa 2",
+   "names": [
+    "Love"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Parks colonoscopy 53F",
+   "names": [
+    "Parks"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "crani 61M Stern a-line",
+   "names": [
+    "Stern"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "VATS 66M gray DLT",
+   "names": [
+    "gray"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "66M GRAY VATS DLT",
+   "names": [
+    "GRAY"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "33F c/s spinal Banks repeat",
+   "names": [
+    "Banks"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "nephrectomy 58M frank asks about pain",
+   "names": [
+    "frank"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Major lap band removal 42F",
+   "names": [
+    "Major"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "42F Major GETA lap band removal",
+   "names": [
+    "Major"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "AV fistula 63M day MAC",
+   "names": [
+    "day"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "TKA 70F Miles spinal",
+   "names": [
+    "Miles"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "lap hernia 54M\nWalker",
+   "names": [
+    "Walker"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "54M hernia walker with wife",
+   "names": [
+    "walker"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "EVAR 79M Power MAC",
+   "names": [
+    "Power"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "strabismus 5M Archer mask induction",
+   "names": [
+    "Archer"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "TURBT 72M Cotton GETA paralysis",
+   "names": [
+    "Cotton"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "Bolt THA 65M spinal",
+   "names": [
+    "Bolt"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "BKA 60M nerve block Law",
+   "names": [
+    "Law"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "T&A 7F Joy PONV",
+   "names": [
+    "Joy"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "ESWL 41M Sweet sedation",
+   "names": [
+    "Sweet"
+   ],
+   "kind": "word"
+  },
+  {
+   "text": "72F left total hip, spinal, asa 3, afib off eliquis 3 days, TXA ok",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "tomorrow lap chole then EGD, both easy airways",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "Eighteen month old for ear tubes, mask only, runny nose last week",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "seventy two year old man for carotid, awake with deep cervical plexus block",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "62M CABG x4, EF 35%, a-line pre-induction, cordis and swan, amicar",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "thoracic epidural T7-8, 0.1% bupi with fentanyl, watch pressures",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "urgent c-section category 2, epidural in place, top up with lidocaine",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "known difficult airway, awake fiberoptic, glyco early, lidocaine neb",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "robotic hysterectomy 48F asa 2 steep trendelenburg, two IVs, arms tucked",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "adult male ex lap, septic, norepi running, needs central line",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "45F thyroidectomy, NIMS tube, no paralysis after intubation, remi infusion",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "plan ISB plus GETA for shoulder arthroplasty, beach chair, map over 65",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "6 yo tonsillectomy, OSA, dex 0.5 mg/kg, avoid codeine",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "hip fracture 88F severe AS, slow epidural or GA with a-line, phenylephrine ready",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "TIVA with BIS for PONV and MH history, flush the machine",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "twelve year old scoliosis fusion, SSEP and MEP, prop remi ketamine",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "35 wk preeclampsia on mag, plt 90, spinal ok per attending",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "liver resection, low CVP, blood in room, thoracic epidural if coags fine",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "MAC for cataract, topical, patient anxious, 1 mg midaz",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "bring video laryngoscope, bougie, and size 7 tube",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "58M TURP spinal T10 level, watch sodium",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "dialysis yesterday, potassium 4.9, AV fistula right arm so no IV there",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "RSI with roc 1.2 mg/kg and sugammadex, full stomach",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "arthroscopic rotator cuff repair 55M interscalene catheter",
+   "names": [],
+   "kind": "clean"
+  },
+  {
+   "text": "62M lap chole okonjo GETA with Dr. Feldstein",
+   "names": [
+    "okonjo"
+   ],
+   "kind": "unlisted",
+   "staff": [
+    "Feldstein"
+   ]
+  },
+  {
+   "text": "feldstein staffing, 40F lap appy, montanez",
+   "names": [
+    "montanez"
+   ],
+   "kind": "unlisted",
+   "staff": [
+    "Feldstein"
+   ]
+  },
+  {
+   "text": "40F lap appy GETA, Feldstein staffing",
+   "names": [],
+   "kind": "clean",
+   "staff": [
+    "Feldstein"
+   ]
+  }
+ ]
+}

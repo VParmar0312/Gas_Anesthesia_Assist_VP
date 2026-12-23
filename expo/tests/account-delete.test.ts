@@ -309,3 +309,9 @@ test("C-08a: while the deletion runs the confirm button says Deleting…, and ev
   assert.match(button, /title=\{busy \? busyTitle : title\}/);
   assert.doesNotMatch(button, /title=\{busy \? "Saving…"/);
 });
+
+test("S-346: the erase choice clears the kept Start a case note too: it is in the stores the account screen passes", () => {
+  const src = readFileSync(join(__dirname, "..", "app", "account.tsx"), "utf8");
+  assert.match(src, /stores: \[\.\.\.allStores\.map\(\(\{ store \}\) => store\), captureNote\]/);
+  assert.ok(isGasKey("gas:capture-note:v1"));
+});

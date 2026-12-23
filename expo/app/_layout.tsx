@@ -8,6 +8,7 @@ import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
 import { useOrChrome } from "../components/shell/orChrome";
 import { useSiriImport } from "../features/SiriInbox";
+import { useCaptureNote } from "../features/useCaptureNote";
 import { useFilingReminder } from "../features/FilingReminder";
 import { Platform, View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
@@ -67,6 +68,8 @@ function Layout() {
   );
   // B-29k: waiting Siri cases are imported (de-identified, parsed) when Gas opens or returns to the foreground.
   useSiriImport();
+  // S-346: a cleaned copy of a typed Start a case note is kept for the day when Gas goes to the background.
+  useCaptureNote();
   // W-10 (D-49): one Sunday reminder when cases wait to be filed; tapping it opens File all ready.
   useFilingReminder();
   // B-14, L-20: Face ID before the resident's own record; reference and crisis stay open.

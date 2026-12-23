@@ -16,7 +16,7 @@ de-identified on the device before it is kept or sent anywhere.
 | Class | Examples | Where it may live |
 |---|---|---|
 | P0 raw pasted text | The plan texted to the attending; the OR board; a PDF case list | **Memory only**, on the device, while the review screen is open. Never written to disk, never logged, never sent |
-| P1 de-identified text | The same text after §4, reviewed and accepted by the resident | Device; sent to the LLM proxy only for paste-to-plan, with consent |
+| P1 de-identified text | The same text after §4, reviewed and accepted by the resident; also the cleaned Start a case note of the same day, not yet reviewed (S-346, device only) | Device; sent to the LLM proxy only for paste-to-plan, with consent |
 | P2 private case log | Case date, structured case fields, private note, attending name, site | Device (encrypted at rest, §6); synced only end-to-end encrypted (server cannot read) |
 | P3 de-identified case copy | Year-month, age band, ASA, techniques, ACGME categories, rotation label, filed status, random case ID, program ID | Device and backend (D-04: syncs by default, resident can turn it off and purge) |
 | P4 institution knowledge | Attending preferences, room setup asks (no patient data, §8) | Backend, institution-scoped |
@@ -56,6 +56,10 @@ runs identically on iOS, Android and web, and is unit-tested.
 removal highlighted and counted ("6 identifiers removed: 2 names, 1 MRN, 1 date of birth, 2 dates"). The resident can
 restore a false positive or mark something the tool missed. Nothing proceeds until the resident taps "Looks clean".
 The raw text is then discarded from memory.
+
+**One exception on the device (S-346, D-118):** when Gas goes to the background, a cleaned copy of the note typed in Start
+a case is kept for the day with nobody having reviewed it. It never leaves the phone from there; what it can miss is in
+`ops/THREAT-MODEL.md` T22.
 
 **Measured, not assumed.** A synthetic golden set of 200 snippets with planted identifiers (ledger row E-deid-golden)
 measures recall per identifier type. Release threshold proposed: **recall ≥ 99% overall and 100% for MRN and date of
