@@ -109,11 +109,11 @@
       <div class="badge">Medical App</div>
       <h1>Privacy Policy</h1>
       <!-- OWNER: set this date to the day the 2.0 page goes live. -->
-      <p class="meta">Gas: Anesthesia Companion &nbsp;·&nbsp; Version 2.0 &nbsp;·&nbsp; Last updated: December 15, 2026</p>
+      <p class="meta">Gas: Anesthesia Companion &nbsp;·&nbsp; Version 2.0 &nbsp;·&nbsp; Last updated: December 23, 2026</p>
     </header>
 
     <div class="highlight-box">
-      <p><strong style="color:#00E5B0;">Summary:</strong> Your cases, case log and notes stay on your phone. An account is optional. If you sign in, Gas's server keeps your email address and a record of each AI suggestion you ask for. If you allow AI suggestions, Gas removes patient identifiers on your phone first, and only the cleaned text goes to Anthropic to write the suggestion. Gas has no ads, no analytics and no tracking.</p>
+      <p><strong style="color:#00E5B0;">Summary:</strong> Your cases, case log and notes stay on your phone unless you file them on ACGME, share or copy them yourself, or allow AI suggestions. An account is optional. If you sign in, Gas's server keeps your email address, records of your sign-ins and a record of each AI suggestion you ask for. If you allow AI suggestions, Gas looks for patient identifiers on your phone and removes what it finds, and the checked text goes to Anthropic to write the suggestion. Gas has no ads, no analytics and no tracking.</p>
     </div>
 
     <h2>1. Overview</h2>
@@ -121,96 +121,121 @@
     <p>Gas is free. It has no paid features and no advertising.</p>
 
     <h2>2. What Stays on Your Phone</h2>
-    <p>Gas keeps the following <strong>on your phone only</strong>. None of it is sent to Gas's server:</p>
+    <p>Gas keeps the following <strong>on your phone</strong>. None of it is sent to Gas's server, except what section 3 lists for AI suggestions, and that only if you allow AI suggestions:</p>
     <ul>
-      <li><strong>Cases and the case log</strong>, including cases deleted to the log's trash</li>
-      <li><strong>Plans, notes, checklists and templates</strong> you write or save</li>
-      <li><strong>Rotations, targets and your schedule</strong>, including shifts read from a calendar link</li>
-      <li><strong>Filing status</strong> for each case you file on ACGME</li>
-      <li><strong>Settings</strong>, such as the app lock, reminders and your AI choices</li>
+      <li><strong>Cases and the case log</strong>, including planned cases, cases deleted to the log's trash, and the older case log if you used Gas before version 2.0</li>
+      <li><strong>Plans, notes, checklists and templates</strong> you write or save, with your drug sets, saved phrases and notes on references</li>
+      <li><strong>Your notes on attendings</strong>, by name: what each one asks for</li>
+      <li><strong>Rotations, targets and your schedule</strong>, including shifts read from a calendar link (with the site, and an attending you have already logged, when the calendar names them), and any ACGME totals you type in</li>
+      <li><strong>Filing status</strong> for each case you file on ACGME, with ACGME's case number, the spellings ACGME uses that you asked Gas to remember, and the addresses of ACGME's form and list pages</li>
+      <li><strong>Progress and recent items:</strong> crisis steps and preparation checks you ticked, the age and weight you save in pediatric preparation, recent searches and recent pages</li>
+      <li><strong>Settings</strong>, such as the app lock, reminders, favorites and your AI choices, and what you enter about your work: role, how you use Gas, residency dates, main site, usual attending, institution, emergency contact and drug concentrations</li>
+      <li><strong>Data from version 1.0</strong>, if you had it: its case log, ACGME requirements and checklist state, kept as they were</li>
     </ul>
-    <p>Gas stores these in the App's own storage on your phone. Gas does not add its own encryption to them. Like other app data, they are included in your iCloud or computer backups unless you turn backups off for Gas.</p>
-    <p>Two kinds of secrets are kept in the iOS Keychain instead, set to stay on this phone and never go into a backup or to another device: your sign-in session (if you sign in), and any calendar subscription link you connect.</p>
-    <p>Reminders are local notifications that your phone schedules itself. They show only how many cases wait to be filed, never case details. Gas does not use push notifications.</p>
-    <p>The app lock is on by default. It uses Face ID or your phone's passcode through iOS. Gas only learns whether the check passed; it never receives your face data or passcode.</p>
+    <p>If you leave Gas with a note unfinished in Start a case, or while adding a note to a case, Gas may keep a cleaned copy of it for that day only. The copy goes when you start the case, add the note or cancel, or when Gas is open on a later day.</p>
+    <p><strong>Files and the clipboard.</strong> When you open a calendar, case list or backup file in Gas, it is read on your phone, and Gas deletes the temporary copy it made to read it. Copy buttons put a case value, a plan note or crisis steps on your phone's clipboard when you tap them. Gas reads the clipboard when you tap Paste in Start a case.</p>
+    <p>Gas stores the data in the list above in the App's own storage on your phone. Gas does not add its own encryption to it.</p>
+    <p><strong>Phone backups.</strong> The storage folder is marked so that iCloud and computer backups leave it out. iOS treats that mark as guidance, not a guarantee, so a copy can still end up in a backup. Do not count on a phone backup to bring your cases back: a new or restored phone may not have them. Make your own copy with Back up Gas (section 7).</p>
+    <p>Two kinds of secrets are kept in the iOS Keychain instead, set so that they do not move to another phone, even from a backup: your sign-in session (if you sign in), and any calendar subscription link you connect.</p>
+    <p>Reminders are local notifications that your phone schedules itself. There are two, and both are off until you turn them on: one on Sundays when cases are ready to file, and one on weekdays when cases are not logged yet. They show only how many cases wait, never case details. iOS asks for your permission the first time you turn one on. Gas does not use push notifications.</p>
+    <p>The app lock is on by default. It uses Face ID or your phone's passcode through iOS. Gas only learns whether the check passed; it never receives your face data or passcode. On a phone with no Face ID, Touch ID or passcode, Gas cannot lock.</p>
 
     <h2>3. What Leaves Your Phone, and When</h2>
-    <p>Without an account, and with AI suggestions off, Gas sends nothing to its own server. Data leaves your phone only in the cases below.</p>
+    <p>Without an account, and with AI suggestions off, Gas sends nothing to its own server. Data leaves your phone in the cases below, and in files you share (section 7).</p>
 
     <p><strong>Sign-in (optional).</strong> Everything on your phone works without an account. If you sign in, Gas sends your email address to Gas's server, which emails you a one-time code. The server then keeps:</p>
     <ul>
       <li>Your <strong>email address</strong>, for sign-in</li>
       <li>An <strong>account ID</strong> (a random number) and a profile that holds only that ID, a default role and the times it was created and changed</li>
+      <li><strong>Sign-in records:</strong> when you signed in and, for each sign-in that is still active, its IP address and a technical description of the app that signed in</li>
     </ul>
+    <p>While you are signed in and Gas is open, it renews your sign-in with the server.</p>
 
-    <p><strong>AI suggestions (off until you allow them).</strong> Gas can ask an AI model to fill case-log fields from a plan you paste. This happens only after you allow the feature on its consent screen and only while you are signed in. Before anything is sent:</p>
+    <p><strong>AI suggestions (off until you allow them).</strong> Gas can ask an AI model to suggest case-log fields, checklist items and questions from a plan you paste or type. This happens only after you allow the feature on its consent screen and only while you are signed in. Before anything is sent:</p>
     <ul>
-      <li>Gas looks for patient identifiers on your phone (names, dates, record numbers, contact details, places and ages over 89) and removes them.</li>
-      <li>You see what was removed, and you can hide more or restore a word before you accept.</li>
+      <li>Gas looks for patient identifiers on your phone (names, dates, record numbers, contact details, places and ages over 89) and removes what it finds. It can miss one (section 9).</li>
+      <li>On Paste a plan, you see what was removed, and you can hide more or restore a word before you accept.</li>
+      <li>In Start a case, and when you add a note to a case, if Gas removes something, it shows you what it removed and the cleaned text, and waits for you to tap again. If it finds nothing to remove, the text is sent when you tap once.</li>
+      <li>On a case's plan page, Gas cleans your notes when you save them, sends the cleaned plan, and then tells you what it removed.</li>
       <li>Gas's server checks the text again and refuses it if it still finds an identifier.</li>
     </ul>
-    <p>What is sent: the cleaned text you accepted, the staff names from your own staff list (so the suggestion can fill the attending field), and the titles of the case setups Gas offers. Never the original text, never your email address and never your account ID.</p>
+    <p>In Start a case, a board, text that may hold two patients and a case you only log are not sent.</p>
+    <p>What is sent: the checked text, with any word you restored; the names of staff you have already saved in Gas if they appear in that text (so the suggestion can fill the attending field); and the names of Gas's own case setups that may fit the plan. Gas does not send text that has not been through this check. When the check finds nothing to remove, the text sent is what you wrote. Your phone also sends your sign-in to Gas's server so it can check the request; Anthropic never gets your email address or your account ID.</p>
+    <p>If the phone is offline or the server fails, the checked text waits with the case on your phone, and Gas tries again when you open it: up to 5 tries within 7 days, and only while you still allow suggestions and are signed in.</p>
     <p>Gas's server passes this to Anthropic's Claude API. Anthropic processes it under its commercial terms to produce the suggestion, and the suggestion comes back to your phone. Gas's server keeps no copy of the text or the suggestion and does not log them.</p>
     <!-- D-67: Anthropic support confirmed zero data retention by phone on 14 Dec 2026; the owner has asked for it in writing. Keep the written confirmation with ops/DECISIONS.md D-67 before this page is published. -->
     <p>Anthropic keeps no copy of the request or the answer (zero data retention).</p>
-    <p>For each suggestion, Gas's server keeps a <strong>usage record</strong> under your account: the time, the task, the model, the number of tokens and the cost. It holds no text from the plan. Gas uses these records to keep each account, and the whole service, within a daily and monthly spending limit.</p>
+    <p>Each time Gas's server calls the model, it keeps a <strong>usage record</strong> under your account: the time, the task, the model, the number of tokens and the cost (a call that fails can be recorded at the highest cost it could have had). One suggestion can take up to three recorded calls. A record holds no text from the plan. Gas uses these records to keep each account, and the whole service, within a daily and monthly spending limit.</p>
     <p>Gas does not record audio and does not ask for microphone access. If you type with the keyboard's microphone, iOS turns your speech into text before Gas sees it.</p>
 
-    <p><strong>ACGME filing.</strong> Gas shows ACGME's own website in a tab inside the App. You sign in on ACGME's page; Gas never sees your ACGME password. ACGME's sign-in is kept in that tab's storage on your phone and is not sent to Gas's server. When you tap Submit in Gas, Gas fills ACGME's case form and submits it to ACGME. What you file is then held by ACGME under ACGME's own terms and privacy policy.</p>
+    <p><strong>ACGME filing.</strong> Gas shows ACGME's own website in a tab inside the App. The tab loads when you open a case to file. You sign in on ACGME's page; Gas never sees your ACGME password. ACGME's sign-in is kept in that tab's storage on your phone and is not sent to Gas's server. Gas fills ACGME's case form with the case you chose, and submits to ACGME only after you tap Submit in Gas. One tap on Submit sends one case. One tap on Submit all sends each case that is ready, one after another, and stops at the first one that needs you. Gas also reads the form and your ACGME case list in that tab, to check what was filed. What it reads stays on your phone. What you file is then held by ACGME under ACGME's own terms and privacy policy.</p>
 
-    <p><strong>Calendar link (optional).</strong> If you connect a calendar subscription link, your phone downloads the calendar directly from the address in the link. It does not pass through Gas's server.</p>
+    <p><strong>Calendar link (optional).</strong> If you paste a calendar subscription link and ask Gas to read it, your phone downloads the calendar directly from the address in the link. It does not pass through Gas's server. While the calendar is connected, Gas downloads it again when Gas is open and the last try is 6 hours old, or when you refresh it.</p>
 
-    <p><strong>Links you open.</strong> Source links, the feedback form and any address outside ACGME's site that the ACGME tab meets open in your browser. The feedback form is on GitHub and is filled in with the app version and the screen you came from, never anything from a case.</p>
+    <p><strong>Links you open.</strong> Source links, the feedback form and any address outside ACGME's site that the ACGME tab meets open in your browser. The feedback form is on GitHub and is filled in with the build, the kind of build (such as TestFlight) and the screen you came from, and nothing from a case. What you add goes to GitHub under your GitHub account. You can share a feedback note instead; it also names the version and, on a test build, the server.</p>
 
     <h2>4. Information We Do Not Collect</h2>
-    <p>Gas does <strong>not</strong> collect, store or share any of the following:</p>
+    <p>Gas does <strong>not</strong> ask for, collect or share any of the following:</p>
     <ul>
-      <li>Patient identifiers or protected health information (PHI). No screen has a field for a patient's name or record number.</li>
+      <li>Patient identifiers or protected health information (PHI), by design. No screen has a field for a patient's name or record number, and Gas removes the identifiers its check finds in text. The check can miss one, so do not type them (section 9).</li>
       <li>Your name, phone number, date of birth or address</li>
       <li>Location, contacts, photos, camera or microphone recordings</li>
       <li>Health data about you</li>
       <li>Advertising identifiers or push notification tokens</li>
-      <li>Usage analytics or behavioral data</li>
+      <li>Usage analytics or behavioral data, other than the usage records in section 3</li>
       <li>Crash reports or diagnostic logs sent to third parties</li>
     </ul>
     <p>Gas does not track you across other companies' apps or websites, and it does not sell or rent any data.</p>
 
     <h2>5. Who Receives Data</h2>
     <ul>
-      <li><strong>Supabase</strong> runs Gas's server: sign-in, the database that holds your account, profile and usage records, and the functions that handle AI suggestions and account deletion. Like most hosting services, Supabase records technical details of each request, such as the IP address, in its own service logs. Gas does not use those logs.</li>
-      <li><strong>Anthropic</strong> receives the cleaned text described in section 3, only when you have allowed AI suggestions.</li>
+      <li><strong>Supabase</strong> runs Gas's server: sign-in, the database that holds your account, profile and usage records, and the functions that handle AI suggestions and account deletion. Like most hosting services, Supabase records technical details of each request, such as the IP address, in its own service logs. Its sign-in service also logs sign-in events with your account ID and email address. Gas does not use those logs.</li>
+      <li><strong>An email service</strong> delivers the one-time code, so it receives your email address and that message.</li>
+      <li><strong>Anthropic</strong> receives the checked text, staff names and setup names described in section 3, only when you have allowed AI suggestions.</li>
       <li><strong>ACGME</strong> receives the cases you choose to submit, through its own website.</li>
+      <li><strong>Sites you choose:</strong> the host of a calendar link you connect, and any site you open from Gas, get the request straight from your phone.</li>
     </ul>
     <p>The App contains no analytics, advertising or crash-reporting software. The only software in the App that talks to a server for Gas is Supabase's client library.</p>
 
     <h2>6. How Long Data Is Kept</h2>
     <ul>
-      <li><strong>On your phone:</strong> until you delete it, erase it from the Account screen, or uninstall the App.</li>
-      <li><strong>Email address, account ID and profile:</strong> until you delete your account.</li>
+      <li><strong>On your phone:</strong> until you delete it, erase it from the Account screen, or uninstall the App. Section 7 says what an uninstall can leave.</li>
+      <li><strong>Deleted cases:</strong> in the log's trash for 30 days. Gas removes the log entry for good the next time you open the case list after that. What stays: the case's own page, if you deleted the case from the log only; the filing status of a case sent to ACGME, so that it is not filed twice; and, for a case that came from the older case log, its entry in that older log.</li>
+      <li><strong>Earlier copies on your phone:</strong> Gas keeps the last saved version of each record, and a few recovery copies, so a damaged record can be repaired. A case that Gas cannot read and you remove is kept as a copy for at least 30 days. When an update changes how cases are stored, the older copy stays for at least 30 days.</li>
+      <li><strong>Email address, account ID, profile and sign-in records:</strong> until you delete your account.</li>
+      <li><strong>Supabase's service logs:</strong> Supabase keeps them for a time that Gas does not set, so an entry can outlast your account.</li>
       <li><strong>Usage records:</strong> while your account exists, they are linked to it. When you delete your account, they are kept with no link to any account until the end of that day (UTC), because the service's daily spending limit adds them up, and are deleted shortly after midnight UTC. They hold no text and no email address.</li>
       <li><strong>Text sent for AI suggestions:</strong> not kept by Gas's server. Anthropic handles it under its commercial terms.</li>
     </ul>
 
     <h2>7. Your Choices and Deleting Your Data</h2>
     <ul>
-      <li><strong>Turn off AI suggestions</strong> at any time in Preferences &amp; data, under Privacy &amp; suggestions. Nothing more is sent after that.</li>
+      <li><strong>Turn off AI suggestions</strong> at any time in Preferences &amp; data, under Privacy &amp; suggestions. No new request is sent after that.</li>
       <li><strong>Sign out</strong> on the Account screen. This removes the sign-in session from your phone.</li>
-      <li><strong>Delete your account</strong> on the Account screen. This deletes your sign-in account, email address and profile from Gas's server. It cannot be undone. Usage records stay with no link to any account until the end of that day (UTC), then are deleted (section 6).</li>
-      <li><strong>Erase this phone's data:</strong> when you delete your account you can also choose to erase everything Gas keeps on the phone: cases, case log, checklists, notes, settings, calendar links and scheduled reminders. This choice is off by default, so your cases stay unless you pick it.</li>
+      <li><strong>Delete your account</strong> on the Account screen. This deletes your sign-in account, with its email address, and your profile from Gas's server. It cannot be undone. Supabase's service logs are separate (section 6). Usage records stay with no link to any account until the end of that day (UTC), then are deleted (section 6).</li>
+      <li><strong>Erase this phone's data:</strong> when you delete your account you can also choose to erase everything Gas keeps on the phone: everything listed in section 2, with the earlier copies, calendar links and scheduled reminders. This choice is off by default, so your cases stay unless you pick it. It does not remove your ACGME sign-in, cases already filed on ACGME, or files you exported. Gas offers it only while you delete an account; without an account, uninstall the App.</li>
       <li><strong>Disconnect a calendar link</strong> where you connected it. Gas removes the link from the Keychain and the shifts it brought.</li>
       <li><strong>ACGME sign-in:</strong> sign out on ACGME's page in the ACGME tab.</li>
-      <li><strong>Uninstall the App</strong> to remove everything it keeps on your phone. Copies already in your device backups or in files you exported are not affected.</li>
+      <li><strong>Uninstall the App</strong> to remove its storage from your phone. iOS can keep Keychain items after an app is deleted, so sign out and disconnect your calendar links first. Copies already in your device backups or in files you exported are not affected.</li>
     </ul>
-    <p>Exports (CSV, a JSON backup or a summary) go only where you send them through the share sheet. Review them before you share.</p>
+    <p><strong>Files you make.</strong> Exports (CSV, a JSON backup or a summary) go only where you send them through the share sheet or the print sheet. None of them is encrypted. Review them before you share.</p>
+    <ul>
+      <li><strong>Back up Gas (JSON)</strong> holds your case log, with private labels and notes; the older case log; your case pages and planned cases; ACGME filing status, also for cases you deleted; checklists, notes on attendings, drug sets, templates, saved phrases and notes on references; rotations, targets and ACGME totals you typed; and these settings: role, how you use Gas, residency dates, main site, usual attending, institution, emergency contact, drug concentrations and favorites.</li>
+      <li><strong>The backup leaves out</strong> cases in the trash, the ACGME spellings Gas remembers, the addresses of ACGME's pages, your calendar links and the shifts they brought, your sign-in, your AI choices, the app lock, reminders and display settings, recent searches and pages, the progress of crisis and preparation checklists, an unfinished Start a case note, and the earlier copies.</li>
+      <li><strong>The CSV</strong> holds each logged case with its date, age band, site and attending. Private labels, notes, tags and complications are in it only if you tick that choice.</li>
+      <li><strong>The summary</strong> holds your counts toward the ACGME minimums and a list of cases with date, age band, site and attending. It has no private fields.</li>
+      <li><strong>The smaller exports</strong> in Preferences &amp; data each hold a part of the backup.</li>
+      <li><strong>The raw recovery export</strong> holds everything in Gas's own storage, including the trash and the earlier copies. It does not hold your sign-in or calendar links.</li>
+    </ul>
 
     <h2>8. Security</h2>
-    <p>All connections to Gas's server use HTTPS. Each account can read only its own profile and usage records; other accounts cannot. The server checks your sign-in on every request and deletes only the account the sign-in belongs to. Your sign-in session and calendar links are kept in the iOS Keychain on this phone only. The app lock guards your case log and the ACGME tab.</p>
+    <p>All connections to Gas's server use HTTPS. Each account can read only its own profile and usage records; other accounts cannot. The server checks your sign-in on every AI and account-deletion request, and deletes only the account the sign-in belongs to. Your sign-in session and calendar links are kept in the iOS Keychain on this phone only. While Gas is locked, the app lock hides your case log, case pages, filing and the ACGME tab, pasted plans, the Account screen and your own cards on other screens. References, calculators and crisis steps stay open.</p>
 
     <h2>9. HIPAA Notice</h2>
-    <p>Gas is a reference, calculation and case-logging tool for healthcare professionals and trainees. It is <strong>not</strong> designed to store, process, or transmit protected health information (PHI) as defined by HIPAA. Do not enter identifiable patient information into the App. The identifier check is a safeguard, not a guarantee: it can miss an identifier, so read the review screen before you accept.</p>
+    <p>Gas is a reference, calculation and case-logging tool for healthcare professionals and trainees. It is <strong>not</strong> designed to store, process, or transmit protected health information (PHI) as defined by HIPAA. Do not enter identifiable patient information into the App. The identifier check is a safeguard, not a guarantee: it can miss an identifier, so check what you type, and read the cleaned text when Gas shows it.</p>
 
     <h2>10. Not a Substitute for Clinical Judgment</h2>
-    <p>The drug dosages, protocols, and clinical references provided in this App are for informational purposes only. They are not a substitute for professional medical judgment, institutional protocols, or package insert guidance. Always verify critical information before clinical use. AI suggestions fill case-log fields only; check every field before you file.</p>
+    <p>The drug dosages, protocols, and clinical references provided in this App are for informational purposes only. They are not a substitute for professional medical judgment, institutional protocols, or package insert guidance. Always verify critical information before clinical use. AI suggestions fill case-log fields and add checklist items and questions; check each one before you use it or file the case.</p>
 
     <h2>11. Children's Privacy</h2>
     <p>Gas is intended for medical students, residents and practicing clinicians and is not directed at individuals under the age of 17. We do not knowingly collect information from minors.</p>

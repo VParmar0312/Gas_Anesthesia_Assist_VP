@@ -77,4 +77,4 @@ the L rows below are built.
   *11 Dec 2026 (110th run):* folded into §2 as T17 to T20 (T20 adds backup restore, which had no row either); the
   persistent ACGME session is covered by T6.
 - **T2:** add a global daily spend ceiling and sign-up limits to the proxy (L-25).
-- **Residual risk "AsyncStorage unencrypted":** it also reaches iCloud and computer backups by default (L-23).
+- **Residual risk "AsyncStorage unencrypted":** the library leaves the folder out of iCloud and computer backups by default (L-23, corrected 23 Dec 2026; seen on the simulator, not yet on a real iPhone). The other side of it is loss: a new phone has no cases without a file from Back up Gas (S-548).

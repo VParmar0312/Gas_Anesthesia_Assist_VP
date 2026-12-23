@@ -8,6 +8,11 @@ import { localDate } from "./serviceDay";
 import { dayTitleIn } from "../utils/dayTitle";
 
 const MONTH = 30;
+/**
+ * S-548: the storage library marks Gas's folder as left out of the phone's own backups (RCTAsyncStorageExcludeFromBackup,
+ * on unless app.json says otherwise), so a file is the only copy.
+ */
+export const PHONE_BACKUP = "iCloud and computer backups of this phone leave your cases out.";
 const dayOf = (iso: string) => localDate(new Date(iso));
 const daysTo = (day: string, today: string) => Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
 

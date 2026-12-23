@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { AsyncButton, Notice, Txt } from "../../components/ui";
-import { backupNudge } from "../../content/backupNudge";
+import { backupNudge, PHONE_BACKUP } from "../../content/backupNudge";
 import { BACKUP_NOTE, backUpGas } from "../../services/backup";
 import { acgmeCaseStore, preferencesStore, useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
@@ -31,6 +31,7 @@ export function BackupNudge() {
   return (
     <View style={{ gap: 8 }}>
       <Txt>{line}</Txt>
+      <Txt muted>{PHONE_BACKUP}</Txt>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {/* A reason the button gives stands above it, no wider than the screen. */}
         <View style={{ gap: 8, maxWidth: "100%" }}>

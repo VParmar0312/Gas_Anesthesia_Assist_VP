@@ -5,6 +5,7 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { PlannedCase } from "../content/acgme/board";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { acgmeCasesJson, credentialingHtml } from "../content/acgme/exportCases";
@@ -13,7 +14,7 @@ import { starterTemplates } from "../content/acgme/quickLog";
 import { readyToFile } from "../content/acgme/batch";
 import { isBroughtAgain, isHeld } from "../content/acgme/filingStatus";
 import { caseFromInboxItem, toInboxItems } from "../content/acgme/siriInbox";
-import { backupNudge, lastBackupLine } from "../content/backupNudge";
+import { backupNudge, lastBackupLine, PHONE_BACKUP } from "../content/backupNudge";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 import type { CaseRecord } from "../content/cases";
@@ -616,12 +617,12 @@ test("S-097: the line backs up or goes away; it is not drawn while the case log 
   await a.data.acgmeCaseStore.update(() => [row("G-AAAA1", "2026-10-01")]);
   const nudge = () => screen("features/log/BackupNudge.tsx", a.data, a.modules);
   const texts = (s: ReturnType<typeof nudge>) => s.draw("BackupNudge").filter((n) => n.type === "Txt").map(textIn);
-  assert.deepEqual(texts(nudge()), ["1 case and no full backup made on this phone yet."]);
+  assert.deepEqual(texts(nudge()), ["1 case and no full backup made on this phone yet.", PHONE_BACKUP]);
   await press(nudge().draw("BackupNudge"), "Not now");
   assert.deepEqual(texts(nudge()), []);
   at(t, later(31));
   const s = screen("features/log/BackupNudge.tsx", a.data, { ...a.modules, "services/useServiceDay": { useLocalDay: () => "2027-01-22" } });
-  assert.deepEqual(texts(s), ["1 case and no full backup made on this phone yet."]);
+  assert.deepEqual(texts(s), ["1 case and no full backup made on this phone yet.", PHONE_BACKUP]);
   await press(s.draw("BackupNudge"), "Back up Gas");
   assert.ok(a.files["gas-backup.json"].includes("G-AAAA1"));
   assert.deepEqual(texts(s), [`Backup exported. ${BACKUP_NOTE}`]);
@@ -728,4 +729,14 @@ test("S-533: remembered spellings that cannot be read are named as left out too"
   assert.ok(b.data.acgmeSpellingStore.snapshot().error);
   await b.backUp();
   assert.match(b.said().join(" "), /Backup exported\. The ACGME spellings Gas remembers are not in this backup\./);
+});
+
+test("S-548: Gas says the phone's own backup leaves its cases out, and that is what the storage library does", async (t) => {
+  const a = await open(t);
+  assert.ok(a.said(a.about, "Txt").some((x) => x.startsWith(PHONE_BACKUP) && /Before you change phones/.test(x)));
+  assert.ok(a.said(a.about, "Txt").some((x) => /not encrypted storage/.test(x) && x.includes(PHONE_BACKUP) && !/Device backups/.test(x)));
+  // The default in the library's iOS code, and no key in app.json that turns it off.
+  const ios = readFileSync("node_modules/@react-native-async-storage/async-storage/ios/RNCAsyncStorage.mm", "utf8");
+  assert.match(ios, /if \(isExcludedFromBackup == nil\) \{[^}]*isExcludedFromBackup = @YES;/);
+  for (const f of ["app.json", "app.config.ts"]) assert.doesNotMatch(readFileSync(f, "utf8"), /RCTAsyncStorageExcludeFromBackup/);
 });

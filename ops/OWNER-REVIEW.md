@@ -94,6 +94,22 @@ them (35 becomes 31). Choices: (a) as built, low and never double; (b) open it w
 edited in Gas; an airway, line or monitor word cannot (S-523), so the card says to submit on ACGME's own page. Choices: (a)
 as built until S-523; (b) add "Leave this out on ACGME". Default: (a).
 
+**GAS2-S8-1: the AI suggestions card (S-549).** Where: the card that asks before a plan is sent for suggestions. It says the text goes
+"as you accepted it on the review screen". That is true for a pasted plan. The plan form cleans the text on Save, sends it, and then says
+what was removed; the titles of matching Gas setups go too. Choices: (a) correct the words and ask everyone once more; (b) correct the
+words without asking again, as in D-70; (c) add a review step to the plan form. Recommended: (a). If nothing is decided the card stays
+inaccurate for the plan form; it should not reach the App Store that way.
+
+**GAS2-S8-2: sign-in records after an account is deleted (S-550).** Where: Supabase, gas-prod and gas-dev, Authentication, Audit Logs. If
+"write audit logs to the database" is on, sign-in events with the email address stay after deletion, and the draft policy's promise is
+false. Choices: (a) turn it off; (b) say in the policy that they stay. Recommended: (a). Only you can look at gas-prod.
+
+**GAS2-S8-3: Erase without an account (S-551).** Choices: (a) as now, delete the app; (b) add Erase to Preferences, Data. Default: (a).
+
+**GAS2-S8-4: phone backups (S-548).** Gas's cases are not in iCloud or computer backups, so a new phone starts empty unless a file from
+Back up Gas is restored. Gas now says so. Choices: (a) keep them out, which is more private; (b) let the phone back them up (one app.json
+key and a new build), so a new phone has them, and say so in the policy. Default: (a).
+
 **GAS2-S7-1: a site or attending that only the case page had (S-356, S-539).** Where: a logged case that still owes its site or
 attending. Where its page and its log entry differed, the log entry counts, and the page's word is now named in the case history
 only, so the case still asks. Choices: (a) as built; (b) offer that word as one Suggested tap. Default: (a) until S-539.

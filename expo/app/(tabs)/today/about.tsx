@@ -54,7 +54,7 @@ import { exportText } from "../../../services/export";
 import { addPages, addRows } from "../../../services/workspaceLog";
 import { backupWithFilings, receiveFilings } from "../../../services/filingRestore";
 import { caseText, notInFile } from "../../../content/storeHealth";
-import { lastBackupLine } from "../../../content/backupNudge";
+import { lastBackupLine, PHONE_BACKUP } from "../../../content/backupNudge";
 import { BACKUP_NOTE, backUpGas, beforeFullRestore, mustReadCases, restoreRest } from "../../../services/backup";
 import { pickTextFile } from "../../../services/pickText";
 import { contentVersion } from "../../../content/sources";
@@ -499,7 +499,7 @@ function SettingsForm() {
         <Txt>
           Cases, preferences and checklist state are stored locally with
           AsyncStorage, which is not encrypted storage. Do not enter patient
-          identifiers. Device backups and shared exports may retain data.
+          identifiers. {PHONE_BACKUP} Files you export stay where you send them.
           Reference links open external sites. Native SDK, backup and network
           behavior require release-specific verification; this build does not
           promise zero transmission or PHI compliance.
@@ -541,6 +541,7 @@ function SettingsForm() {
           />
           {leftOutOf("Backup")}
           <Txt>{lastBackupLine(p.lastBackupAt, today)}</Txt>
+          <Txt>{`${PHONE_BACKUP} Before you change phones, make this file and keep it off this phone.`}</Txt>
           <Txt muted size={13}>{BACKUP_NOTE}</Txt>
         </View>
         <Heading>Export & recovery</Heading>
