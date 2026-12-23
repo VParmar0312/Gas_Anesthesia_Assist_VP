@@ -336,7 +336,7 @@ test("S-351: details to confirm are the filled step too", async (t) => {
 
 test("S-351: a list page read before the resident's word never lets the way back skip its question", async (t) => {
   const { caseIdColumn, caseNumberColumn, dateColumn } = fieldMap.list;
-  const without: Record<string, string>[] = [];
+  const without: Record<string, string>[] = [{ [caseIdColumn]: "G-33333", [caseNumberColumn]: "M-7", [dateColumn!]: "11/02/2026" }];
   const otherDate = [{ [caseIdColumn]: "G-22222", [caseNumberColumn]: "M-7", [dateColumn!]: "11/02/2026" }];
   for (const [name, reads] of [["missed", [without]], ["seen", [otherDate]], ["missed, then seen", [without, otherDate]]] as const) {
     const f = await filingScreen(t, row("G-22222"), heldBy);

@@ -477,7 +477,9 @@ const ctx = (c = rows[0]) => ({ map: fieldMap, c, intended: intendedValues(c), l
 const list = (over: object = {}, cells: Record<string, string> | null = null) => {
   const { caseIdColumn, dateColumn, caseNumberColumn } = fieldMap.list;
   const cell = { [caseIdColumn]: ids[0], ...(dateColumn ? { [dateColumn]: "12/01/2026" } : {}), [caseNumberColumn]: "M-7", ...cells };
-  return JSON.stringify({ type: "list", mapVersion: fieldMap.version, tableFound: true, incomplete: false, rows: cells ? [{ caseNumber: "M-7", cells: cell }] : [], ...over });
+  // With no cells: a page that shows another case.
+  const shown = cells ? cell : { ...cell, [caseIdColumn]: "G-ZZZZZ" };
+  return JSON.stringify({ type: "list", mapVersion: fieldMap.version, tableFound: true, incomplete: false, rows: [{ caseNumber: "M-7", cells: shown }], ...over });
 };
 
 test("S-238: the filing screen only looks for a held case: no form, no fill, and the held flow survives each note", () => {
@@ -523,7 +525,7 @@ test("S-238: the filing screen only looks for a held case: no form, no fill, and
   assert.equal(startFlow(held).missed, undefined);
   assert.equal(flow.missed, true);
   assert.equal(other.missed, true, "the page read before it");
-  for (const message of [list({ incomplete: true }), list({ tableFound: false }), JSON.stringify({ type: "refused", reason: "path" })])
+  for (const message of [list({ incomplete: true }), list({ tableFound: false }), list({ rows: [] }), JSON.stringify({ type: "refused", reason: "path" })])
     assert.equal(onTabMessage(ctx(), startFlow(held), message).flow.missed, undefined, message);
   assert.match(src, /const notOnAcgme = async \(\) => \{ if \(!flow\.missed && !\(await ask\(NOT_ON_LIST\)\)\) return; await filingStore\.update/);
   assert.match(src, /nextFiling\(s\[c\.caseId\] \?\? state, \{ type: "saidNotOnAcgme", complete \}\), \}\)\); router\.replace\("\/log"\);/);

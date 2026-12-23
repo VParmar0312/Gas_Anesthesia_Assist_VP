@@ -3,125 +3,15 @@
  * The filing screen's own code runs here with a Playwright page as its tab; `die` crashes that page for real and then
  * tells the screen, as the web view does. The mock host counts every form it is sent. Synthetic cases only.
  */
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chromium, type Page } from "playwright";
-import * as devSite from "../../content/acgme/devSite";
 import { PAGE_CLOSED } from "../../content/acgme/filingFlow";
-import { fieldMap } from "../../content/acgme/fieldmap";
-import { defaultLists, startMockAcgme } from "../mock-acgme/server";
 import { PATHS } from "../mock-acgme/pages";
-import { row } from "../helpers/cases";
-import { Disk } from "../helpers/iosStorage";
-import { appStores, screen, textIn } from "../helpers/screen";
+import { phone, until } from "../helpers/filingPhone";
 
 const ID = "G-7K3Q9";
 const SECOND = "G-AAAA2";
 const THIRD = "G-AAAA3";
-const DAY = "2026-12-20";
-
-async function until(what: string, ok: () => unknown) {
-  for (let i = 0; i < 200; i++) {
-    if (ok()) return;
-    await new Promise((r) => setTimeout(r, 25));
-  }
-  assert.fail(`never: ${what}`);
-}
-
-/** `direct`: ACGME answers Submit on the form's own address. `lost`: the kind of message from the page that is lost. */
-async function phone(t: TestContext, ids: string[], { direct = false, lost = "" } = {}) {
-  const mock = await startMockAcgme(0, fieldMap, defaultLists, direct);
-  const browser = await chromium.launch();
-  t.after(async () => {
-    await browser.close();
-    await mock.close();
-  });
-  const { data } = appStores(t, new Disk());
-  await Promise.all(
-    [data.acgmeCaseStore, data.filingStore, data.acgmeSiteStore, data.workspaceStore].map((s) => (s as { load(): Promise<unknown> }).load()),
-  );
-  await data.acgmeCaseStore.update(() => ids.map((id) => row(id, DAY)));
-  const mode = devSite.hostModeFor(true, mock.url);
-  const context = await browser.newContext();
-  const status = (id = ID) => data.filingStore.snapshot().data[id];
-  const replaced: string[] = [];
-
-  /** The filing screen of one case, and the page in its tab. */
-  const file = (id: string, params: object = {}) => {
-    const el = (type: unknown, props: object, key?: string) => ({ type, props, key });
-    const s = screen(
-      "app/file/[id].tsx",
-      data,
-      {
-        "react/jsx-runtime": { jsx: el, jsxs: el, Fragment: "Fragment" },
-        "expo-router": {
-          useIsFocused: () => true,
-          useRouter: () => ({ replace: (to: string) => replaced.push(to) }),
-          useLocalSearchParams: () => ({ id, ...params }),
-        },
-        "features/filing/AcgmeTab": { __esModule: true, default: "AcgmeTab", webViewAvailable: () => true, ACGME_START: "https://apps.acgme.org/ads/" },
-        "features/filing/MatchCardView": { __esModule: true, default: "MatchCardView" },
-        "content/acgme/devSite": { ...devSite, acgmeHostMode: () => mode },
-        "features/AppLock": { lockedNow: () => false, useScreenCover: () => false },
-      },
-      true,
-    );
-    const drawn = (type: string) => s.draw().find((n) => n.type === type) as any;
-    const tab = () => drawn("AcgmeTab");
-    const card = () => drawn("MatchCardView")?.props;
-    const said = () => s.draw().map(textIn).join(" ");
-    const ran: string[] = [];
-    let key: unknown = "none";
-    let page!: Page;
-    /** Draws the tab: a new key is a new web view at its start address. */
-    const mount = async () => {
-      const x = tab();
-      assert.notEqual(x.key, key, "a new tab, not the dead one");
-      key = x.key;
-      const p = (page = await context.newPage());
-      await p.exposeFunction("__gasBridge", (m: string) => {
-        if (!lost || !m.includes(`"${lost}"`)) tab().props.onMessage(m);
-      });
-      x.props.ref.current = {
-        inject: (code: string) => {
-          ran.push(code);
-          void p.evaluate(code).catch(() => {});
-        },
-        reload: () => void p.reload().catch(() => {}),
-      };
-      await p.goto(devSite.firstAddress(mode, x.props.start, () => false, ""));
-    };
-    const loaded = () => tab().props.onLoaded(page.url());
-    return {
-      card, said, ran, tab, mount, loaded,
-      page: () => page,
-      signIn: async () => {
-        assert.ok(page.url().endsWith(PATHS.signIn), page.url());
-        loaded();
-        await page.fill("#u", "a");
-        await page.fill("#p", "b");
-        await page.click("button[type=submit]");
-        await page.waitForURL(`**${PATHS.entry}`);
-        loaded();
-      },
-      ready: () => until("a ready card", () => card()?.card.ready),
-      go: async (path: string) => {
-        await page.goto(mock.url + path);
-        loaded();
-      },
-      /** The page's process ends, and ACGME asks for the sign-in again. */
-      die: async () => {
-        await context.clearCookies();
-        const gone = page.waitForEvent("crash");
-        const cdp = await context.newCDPSession(page);
-        cdp.send("Page.crash").catch(() => {});
-        await gone;
-        tab().props.onClosed();
-      },
-    };
-  };
-  return { mock, context, status, replaced, file, lose: (kind: string) => void (lost = kind) };
-}
 
 test("S-246: closed before Submit: the start page opens again with the sentence, and nothing is sent", async (t) => {
   const { mock, status, file } = await phone(t, [ID]);

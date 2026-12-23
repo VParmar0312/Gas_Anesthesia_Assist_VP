@@ -4,6 +4,7 @@
  * filed case in Gas marks it `changed` (Gas never edits an ACGME entry; the resident does it on ACGME).
  * S-238: a case from a backup, or one whose filing status was reset, is `held`: it may already be on ACGME, so it is
  * offered for filing only after a list read or the resident's own "Not on ACGME".
+ * S-491: so is a case whose filled form was left on ACGME's page without Gas pressing Submit.
  *
  * Pure transitions; the store and screens use them (D-26, D-39). An event that does not apply leaves the state as it
  * was, so a stray message from the page can never promote a case.
@@ -15,7 +16,7 @@ import { ListRow } from "./fillScript";
 export type FilingState =
   | { status: "draft" }
   | { status: "ready" }
-  | { status: "held"; heldAt: string; from: "restore" | "reset" }
+  | { status: "held"; heldAt: string; from: "restore" | "reset" | "form" | "older" | "waiting" }
   /** S-351: the resident says it is on ACGME; Gas has not read it there. Never offered for filing, never `filed`. */
   | { status: "byWord"; saidAt: string }
   | {
@@ -55,6 +56,8 @@ export type FilingEvent =
   | { type: "saidNotOnAcgme"; complete: boolean }
   /** S-351: the resident says the case is on ACGME already. Only saidNotOnAcgme undoes it. */
   | { type: "saidOnAcgme"; at: string }
+  /** S-491: ACGME's filled form was left, or sent there, and Gas did not press Submit. */
+  | { type: "leftForm"; at: string }
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
   | { type: "listRead"; at: string; found: string | null; mapVersion: number };
 
@@ -74,6 +77,15 @@ export const isRead = <S extends Has>(s: S): s is Extract<S, { status: "filed" |
 
 /** S-238: it may be on ACGME and Gas has not seen it there: looked for on the list, never offered for filing. */
 export const isHeld = (s: Has): boolean => s?.status === "held";
+
+/** S-491: held because its filled form was left on ACGME's page. */
+export const isLeft = (s: FilingState | undefined): boolean => s?.status === "held" && s.from === "form";
+
+/** S-488: an older case brought in again under a new label. Its entry on ACGME, if any, has another one. */
+export const isBroughtAgain = (s: FilingState | undefined): boolean => s?.status === "held" && s.from === "older";
+
+/** Held while it waited on the board or from Siri. Such a case never came from the older log. */
+export const isHeldWaiting = (s: FilingState | undefined): boolean => s?.status === "held" && s.from === "waiting";
 
 /** S-351: on ACGME by the resident's word. It can still be edited and finished in Gas (D-119), so it is not `isSent`. */
 export const isByWord = (s: Has): boolean => s?.status === "byWord";
@@ -134,6 +146,8 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
       return isHeld(s) || isByWord(s) ? initialFiling(e.complete) : s;
     case "saidOnAcgme":
       return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at } : s;
+    case "leftForm":
+      return mayBeOffered(s) ? { status: "held", heldAt: e.at, from: "form" } : s;
   }
 }
 
@@ -215,7 +229,7 @@ export function isFilingStates(
     if (!s || typeof s !== "object") return false;
     if (s.status === "draft" || s.status === "ready") return true;
     if (s.status === "held")
-      return typeof s.heldAt === "string" && (s.from === "restore" || s.from === "reset");
+      return typeof s.heldAt === "string" && ["restore", "reset", "form", "older", "waiting"].includes(s.from as string);
     if (s.status === "byWord") return typeof s.saidAt === "string";
     const common =
       typeof s.mapVersion === "number" && typeof s.fingerprint === "string";

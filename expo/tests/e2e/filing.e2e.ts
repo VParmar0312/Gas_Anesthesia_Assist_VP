@@ -34,6 +34,7 @@ import {
 } from "../../content/acgme/submitGate";
 import { startMockAcgme, MockAcgme } from "../mock-acgme/server";
 import { PATHS } from "../mock-acgme/pages";
+import { pickByKeys } from "../helpers/filingPhone";
 
 let browser: Browser;
 let mock: MockAcgme;
@@ -410,14 +411,14 @@ for (const chosen of [undefined, 1])
         (await readCard(page, messages, c)).row("attending")?.status,
         "set",
       );
-      await attendingSelect(page).selectOption({ index: 1 });
+      await pickByKeys(page, "Attending", 1);
       assert.equal(
         (await readCard(page, messages, c)).row("attending")?.status,
         "set",
       );
       assert.equal(await attendingIndex(page), 0);
       for (const index of [2, 3]) {
-        await attendingSelect(page).selectOption({ index });
+        await pickByKeys(page, "Attending", index);
         const again = await readCard(page, messages, c);
         assert.equal(
           await attendingIndex(page),
@@ -429,7 +430,7 @@ for (const chosen of [undefined, 1])
       // Another case in the same page load starts again: the old pick is not this case's.
       const other = await readCard(page, messages, painCase("G-6V2X9"));
       assert.equal(other.row("attending")?.status, "set");
-      await attendingSelect(page).selectOption({ index: 3 });
+      await pickByKeys(page, "Attending", 3);
       assert.equal(
         (await readCard(page, messages, c)).row("attending")?.status,
         "set",
@@ -437,7 +438,7 @@ for (const chosen of [undefined, 1])
       // The other case has no attending in Gas; the one picked for it is not kept for this case either.
       const none = { ...painCase("G-6V2X9"), attending: "" };
       await readCard(page, messages, none);
-      await attendingSelect(page).selectOption({ index: 3 });
+      await pickByKeys(page, "Attending", 3);
       assert.equal((await readCard(page, messages, none)).card.ready, true);
       assert.equal(
         (await readCard(page, messages, c)).row("attending")?.status,

@@ -56,6 +56,19 @@ export function canInjectFill(
   );
 }
 
+/** S-491: a whole step of the path, unlike `deny`: "CaseLogInsert" and "VerifyCase" are not a sign-in. */
+const signIn =
+  /\/((sign|log)-?(in|on|out|off)|authorize|sso|saml2?|oauth2?|mfa|2fa|two-?factor|otp)(\.\w+)?(\/|$)/i;
+
+/** ACGME's sign-in page, by its address. */
+export function isSignIn(url: string): boolean {
+  try {
+    return signIn.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
 /** What the script posts back to Gas. */
 export type FillMessage =
   | { type: "refused"; reason: "host" | "path" | "password-field" }
@@ -152,6 +165,16 @@ export const HELPERS = String.raw`
     }
     return el.value === "" ? null : el.value;
   };
+  // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
+  // once is then known by its text and value; one listed twice counts only on the very option that was picked.
+  var moved = function (f, el) {
+    if (f.type !== "select" || !el) return false;
+    var pick = (window.__gasPicks || {})[f.label], now = el.options[el.selectedIndex], name = now && norm(now.textContent);
+    var twice = !!now && now.value !== "" && Array.prototype.filter.call(el.options, function (o) { return norm(o.textContent) === name; }).length > 1;
+    if (!pick) return twice;
+    if (pick.value === "") return !!now && now.value !== "";
+    return !now || now.value !== pick.value || name !== pick.name || (twice && now !== pick.option);
+  };
 `;
 
 /**
@@ -192,10 +215,24 @@ const SCRIPT =
     Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
     fire(el);
   };
-  var notFound = [], notOffered = {}, found = {}, twice = [];
+  var notFound = [], notOffered = {}, found = {}, twice = [], many = {};
+  window.__gasTyped = true;
+  // S-492: what the resident last picked in each select, by its label, kept here because the page can replace the
+  // select. A change event made by a script is not a pick.
+  if (!window.__gasPicks) {
+    window.__gasPicks = {};
+    document.addEventListener("change", function (e) {
+      var el = e.target, o = e.isTrusted && el.tagName === "SELECT" && el.options[el.selectedIndex];
+      if (o) Array.prototype.forEach.call(el.labels, function (l) {
+        var label = norm(l.textContent);
+        if (locate({ label: label, type: "select" }) === el) window.__gasPicks[label] = { option: o, value: o.value, name: norm(o.textContent) };
+      });
+    }, true);
+  }
   // S-357: the repeated name Gas last cleared in each field, for this case on this page load. Another case or a new page
   // starts empty, so a pick made for one case is never kept for another.
   var caseId = payload.fields.filter(function (f) { return f.id === "caseId"; }).map(function (f) { return f.value; })[0];
+  if (window.__gasCleared && window.__gasCleared.caseId !== caseId) { window.__gasSent = false; window.__gasPicks = {}; }
   if (!window.__gasCleared || window.__gasCleared.caseId !== caseId) window.__gasCleared = { caseId: caseId, names: {} };
   var cleared = window.__gasCleared.names;
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
@@ -205,26 +242,18 @@ const SCRIPT =
     if (!el) { notFound.push(f.id); return; }
     if (f.action !== "fill") return;
     var want = Array.isArray(f.value) ? f.value : [f.value];
-    if (f.type === "text" || f.type === "date") return setValue(el, String(f.value));
+    // A field that already holds its value is left alone: its change event can make the page reset another field.
+    if (f.type === "text" || f.type === "date") return el.value === String(f.value) ? undefined : setValue(el, String(f.value));
     if (f.type === "select") {
-      var hits = [], blank = -1;
-      for (var k = 0; k < el.options.length; k++) {
-        if (norm(el.options[k].textContent) === want[0]) hits.push(k);
-        if (blank < 0 && el.options[k].value === "") blank = k;
-      }
+      var hits = [];
+      for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) hits.push(k);
       if (!hits.length) { notOffered[f.id] = want; return; }
-      if (hits.length > 1) {
-        // Gas cannot tell two same names apart: clear the field once, then keep only what the resident picks.
-        if (cleared[f.id] === want[0] && hits.indexOf(el.selectedIndex) >= 0) return;
-        cleared[f.id] = want[0];
-        twice.push(f.id);
-        if (read(f, el) === null) return;
-        el.selectedIndex = blank;
+      if (hits.length > 1) { many[f.id] = hits; return; }
+      if (el.selectedIndex !== hits[0]) {
+        el.selectedIndex = hits[0];
         fire(el);
-        return;
       }
-      el.selectedIndex = hits[0];
-      fire(el);
+      delete window.__gasPicks[f.label];
       return;
     }
     var labels = el.map(labelText);
@@ -235,6 +264,28 @@ const SCRIPT =
       // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
       if (f.type === "radio" || missing.length ? on && !x.checked : on !== x.checked) x.click();
     });
+  });
+  // The selects only the resident can answer, last, once no other field can move them. Gas cannot tell two same names
+  // apart: it clears the field once, then keeps only what the resident picks.
+  payload.fields.forEach(function (f) {
+    var el = found[f.id], hits = many[f.id];
+    if (hits) {
+      if (cleared[f.id] === f.value && !moved(f, el) && hits.indexOf(el.selectedIndex) >= 0) return;
+      cleared[f.id] = f.value;
+      twice.push(f.id);
+    } else {
+      // One Gas leaves blank asks for no pick, so an old one there must not stop Submit.
+      if (f.action !== "resident" && f.action !== "fill") delete window.__gasPicks[f.label];
+      if (f.action !== "resident" || f.type !== "select" || !el) return;
+      // No pick yet: a name that stands here is the page's own, or one Gas filled before the case was changed.
+      if (window.__gasPicks[f.label] && !moved(f, el)) return;
+    }
+    if (read(f, el) !== null) {
+      el.selectedIndex = Array.prototype.findIndex.call(el.options, function (o) { return o.value === ""; });
+      fire(el);
+    }
+    // Asked again until the resident picks: whatever the page puts here next is not their answer.
+    window.__gasPicks[f.label] = { value: "" };
   });
   var readBack = {};
   payload.fields.forEach(function (f) { readBack[f.id] = read(f, found[f.id]); });
@@ -403,6 +454,8 @@ export type StructureMessage =
       type: "structure";
       mapVersion: number;
       fields: Record<string, FieldShape>;
+      /** S-491: the page Gas last checked, that page reloaded, or another one at the same address. */
+      page?: "same" | "reload" | "new";
     };
 
 const STRUCTURE =
@@ -411,6 +464,34 @@ const STRUCTURE =
   HELPERS +
   GUARDS +
   String.raw`
+  // S-491: tell Gas, once, that the resident typed in the case's form, and each time it is sent.
+  var page = window.__gasTell ? "same" : performance.navigation.type === 1 ? "reload" : "new";
+  var ofCase = function (target) {
+    for (var i = 0; i < fields.length; i++) {
+      var el = locate(fields[i]), node = Array.isArray(el) ? el[0] : el;
+      if (node) return !node.form || node.form === (target.tagName === "FORM" ? target : target.form);
+    }
+    return false;
+  };
+  if (!window.__gasTell) {
+    var typed = function (e) {
+      if (window.__gasTyped || !e.isTrusted || !ofCase(e.target)) return;
+      window.__gasTyped = true;
+      window.__gasTell({ type: "form", what: "typed" });
+    };
+    var sent = function (form) {
+      if (!window.__gasTyped || !ofCase(form)) return;
+      window.__gasSent = true; // Gas's own press, on its way before this message is read, stops here (submitGate.ts)
+      window.__gasTell({ type: "form", what: "sent" });
+    };
+    document.addEventListener("input", typed, true);
+    document.addEventListener("change", typed, true);
+    document.addEventListener("submit", function (e) { sent(e.target); }, true);
+    // A form that a script sends fires no submit event.
+    var send = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function () { sent(this); return send.call(this); };
+  }
+  window.__gasTell = post;
   var out = {};
   fields.forEach(function (f) {
     var el = locate(f);
@@ -431,13 +512,29 @@ const STRUCTURE =
       out[f.id] = { found: true, type: "select", options: opts };
     } else out[f.id] = { found: true, type: el.type, options: null };
   });
-  post({ type: "structure", mapVersion: mapVersion, fields: out });
+  post({ type: "structure", mapVersion: mapVersion, fields: out, page: page });
 })`;
 
 /** D-27: the read-only structure check, run before any fill (ADR-001 §3.4, §5). Same guards as the fill. */
 export function buildStructureScript(map: FieldMap, site: FillSite): string {
   const fields = map.fields.map(({ id, label, type }) => ({ id, label, type }));
   return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)});\ntrue;`;
+}
+
+/** Whether a script keeps listening to the page after its reply, on the same nonce. */
+export const staysOn = (script: string) => script.includes("window.__gasTell = post;");
+
+/** S-491: what the page says of the case's form after the structure check. */
+export type FormMessage = { type: "form"; what: "typed" | "sent" };
+
+export function parseFormMessage(data: string): FormMessage | null {
+  try {
+    const m = JSON.parse(data);
+    if (m?.type === "form" && ["typed", "sent"].includes(m.what)) return { type: "form", what: m.what };
+  } catch {
+    // not ours
+  }
+  return null;
 }
 
 export function parseStructureMessage(data: string): StructureMessage | null {
@@ -454,7 +551,8 @@ export function parseStructureMessage(data: string): StructureMessage | null {
       m?.type === "structure" &&
       typeof m.mapVersion === "number" &&
       m.fields &&
-      typeof m.fields === "object"
+      typeof m.fields === "object" &&
+      (m.page === undefined || ["same", "reload", "new"].includes(m.page))
     ) {
       const ok = Object.values(m.fields as Record<string, FieldShape>).every(
         (f) =>

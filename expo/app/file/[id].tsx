@@ -32,6 +32,7 @@ import {
   acgmeCaseStore,
   acgmeSiteStore,
   caseRecords,
+  filledForms,
   filingStore,
   workspaceStore,
   useStore,
@@ -44,12 +45,17 @@ import {
   buildShowScript,
   canInjectFill,
   liveSite,
+  parseFormMessage,
+  staysOn,
 } from "../../content/acgme/fillScript";
 import {
   initialFiling,
   applyFilingEvents,
   isByWord,
+  isHeld,
+  isLeft,
   isRead,
+  isSent,
   nextFiling,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
@@ -63,6 +69,7 @@ import { acgmeHostMode, mockListUrl } from "../../content/acgme/devSite";
 import {
   Effect,
   Flow,
+  leaveForm,
   learnPage,
   onPageLoaded,
   onTabMessage,
@@ -200,6 +207,12 @@ function FilingSession({
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
   // next render is still matched.
   const waiting = useRef<string[]>([]);
+  // S-491: the structure check's nonce, on which the page says that the form was typed in or sent.
+  const listening = useRef("");
+  // S-491: the form was sent or left on ACGME's page while Gas saved the tap on Submit.
+  const leftMeanwhile = useRef(false);
+  // S-491: this case's form was filled before, here or on an earlier screen, and left; Submit all stops at it.
+  const [leftBefore, setLeftBefore] = useState(() => filledForms.has(id));
   const [session, setFlow] = useState<Flow>(() => startFlow(states[id]));
   const pending = useRef<FilingEvent[]>([]);
   const [unsaved, setUnsaved] = useState(false);
@@ -441,6 +454,7 @@ function FilingSession({
       [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNotOnAcgme", complete }),
     }));
     router.replace("/log");
+    filledForms.delete(c.caseId);
   };
   // S-351: no question first; the screen that follows has the way back. The flow starts over: a list page read before the
   // resident's word must not let "Not on ACGME after all" skip its question.
@@ -466,6 +480,7 @@ function FilingSession({
     if (!postsReply(script)) return tab.current?.inject(script);
     const nonce = newNonce();
     waiting.current = expectReply(waiting.current, nonce);
+    if (staysOn(script)) listening.current = nonce;
     tab.current?.inject(stampScript(script, nonce));
   };
   const hear = (data: string) => {
@@ -484,8 +499,16 @@ function FilingSession({
                 { step: "filled" },
                 response,
               ).flow;
-              // A fresh read and another deliberate tap are required.
-              setFlow({ step: "open", note: stopped.note });
+              // A fresh read and another deliberate tap are required. S-491: or the case is held.
+              const now = filingStore.snapshot().data[id];
+              if (isHeld(now))
+                setFlow({ ...startFlow(now), ...(reply.type === "submitStopped" ? { note: stopped.note } : {}) });
+              else
+                setFlow({
+                  step: "open",
+                  note: stopped.note,
+                  ...(reply.type === "submitStopped" ? { entered: true } : {}),
+                });
             }
           })
           .catch(() =>
@@ -498,7 +521,21 @@ function FilingSession({
     }
     const r = acceptMessage(waiting.current, data);
     waiting.current = r.outstanding;
-    if (!r.data) return;
+    if (!r.data) {
+      const said = acceptMessage([listening.current], data).data;
+      const form = said && parseFormMessage(said);
+      if (!form) return;
+      if (form.what !== "typed" && sending.current && !submitted.current) {
+        generation.current++;
+        leftMeanwhile.current = true;
+        return;
+      }
+      // Gas's own Submit is heard here too; its receipt is already saved.
+      if (submitted.current || isSent(filingStore.snapshot().data[id])) return;
+      run(onTabMessage(ctx, flow, said!));
+      if (form.what === "sent") setPageLoaded(false); // ACGME's answer has not loaded yet
+      return;
+    }
     const reply = parseSubmitMessage(r.data);
     if (reply && reply.type !== "refused") return;
     run(onTabMessage(ctx, flow, r.data));
@@ -512,6 +549,12 @@ function FilingSession({
       // does not buzz again); a note that only asks the resident to look does not buzz. The case stays unfiled (D-13).
       if (next.note !== readBackFailed && readBackMismatch(next.note)) feel("filingMismatch");
       setReadBackFailed(next.note);
+    }
+    // S-491: the page that took the form's place has loaded, so the case list can open.
+    if (flow.step !== "submitted" && next.held) setPageLoaded(true);
+    if (next.entered && !flow.entered) {
+      if (filledForms.has(c.caseId)) setLeftBefore(true);
+      filledForms.add(c.caseId);
     }
     setFlow(next);
     for (const e of effects) {
@@ -534,6 +577,7 @@ function FilingSession({
   const onClosed = () => {
     generation.current++;
     waiting.current = [];
+    listening.current = "";
     setUrl("");
     setShowPage(true);
     openList();
@@ -567,6 +611,7 @@ function FilingSession({
         note: "Gas did not press Submit: the form is not open or the card is not ready. Read it again.",
       });
     sending.current = true;
+    leftMeanwhile.current = false;
     setPageLoaded(false);
     setTapped(true);
     setSubmitting(true);
@@ -605,15 +650,18 @@ function FilingSession({
     );
     sending.current = false;
     setSubmitting(false);
-    if (result === "unsaved")
+    // S-491: the form was sent or left during the write, and the case is not saved as submitted.
+    if (leftMeanwhile.current && (result === "stale" || result === "unsaved")) run(leaveForm(ctx));
+    else if (result === "unsaved")
       setTapError(
         "This phone could not save the filing step. Gas did not press Submit. Free some storage and try again.",
       );
-    if (result === "stale")
-      setFlow({
+    else if (result === "stale")
+      setFlow((now) => ({
         step: "open",
         note: "The case or page changed. Gas did not press Submit. Open the form again to review it.",
-      });
+        ...(now.entered ? { entered: true } : {}),
+      }));
     if (result === "uncertain")
       setTapError(
         "The page did not confirm what happened. Check your ACGME list before continuing.",
@@ -671,10 +719,12 @@ function FilingSession({
   const signal = ((): { key: string; signal: RunSignal } | null => {
     // Submit all landed on a case that is already submitted or filed (not by a tap on this screen).
     const landed =
-      !tapped && (flow.step === "filed" || flow.step === "submitted")
+      (!tapped || flow.held) && (flow.step === "filed" || flow.step === "submitted")
         ? stallSignal(filingRun, c.caseId, flow.held ? "held" : "alreadyFiled")
-        : null;
-    if (landed) return { key: `stall|alreadyFiled`, signal: landed };
+        : leftBefore && flow.step !== "filed" && flow.step !== "submitted"
+          ? stallSignal(filingRun, c.caseId, "leftBefore")
+          : null;
+    if (landed) return { key: `stall|${flow.held ? "held" : "landed"}`, signal: landed };
     if (flow.step === "filed") {
       if (!justFiled || unsaved || state.status !== "filed") return null;
       return {
@@ -830,7 +880,7 @@ function FilingSession({
       {native && onEntry && flow.step === "open" && flow.note && (
         <Button
           title="Check the form again"
-          onPress={() => !sending.current && run(readAgain(ctx))}
+          onPress={() => !sending.current && run(readAgain(ctx, flow))}
         />
       )}
       {flow.step === "checking" ? (
@@ -856,7 +906,7 @@ function FilingSession({
             <Button
               title="Update form"
               disabled={!onEntry}
-              onPress={() => !sending.current && run(readAgain(ctx))}
+              onPress={() => !sending.current && run(readAgain(ctx, flow))}
             />
           </Card>
         ) : (
@@ -867,7 +917,7 @@ function FilingSession({
               setShowPage(true);
               inject(buildShowScript(row.label, site));
             }}
-            onReadAgain={() => !sending.current && run(readAgain(ctx))}
+            onReadAgain={() => !sending.current && run(readAgain(ctx, flow))}
             submitting={submitting}
             onSubmit={submit}
             onSubmitAll={filingAll(filingRun) ? undefined : submitAll}
@@ -885,10 +935,16 @@ function FilingSession({
                 ? "Check whether this case went through"
                 : "Submitted · awaiting confirmation"}
           </Txt>
-          {flow.held ? (
+          {flow.again ? (
             <Txt>
-              This case came from a backup, its filing status was reset, or a case on this phone could not be read. Gas
-              cannot tell whether it is already on ACGME. Look for {c.caseId} on your list.
+              {`An older case that may have been sent to ACGME was deleted or brought in twice, so Gas cannot tell whether this one is there. If it is, it has another Gas label: look for ${fileDay(c.date, today)} and the procedure, not for ${c.caseId}.`}
+            </Txt>
+          ) : flow.held ? (
+            <Txt>
+              {isHeld(state) && !isLeft(state)
+                ? "This case came from a backup, its filing status was reset, or a case on this phone could not be read. Gas cannot tell whether it is already on ACGME."
+                : "This case was filled in on ACGME's page and Gas did not press Submit there. Gas cannot tell whether you did."}{" "}
+              Look for {c.caseId} on your list.
             </Txt>
           ) : null}
           {uncertain && (
@@ -1006,8 +1062,10 @@ function FilingSession({
               generation.current++;
               setUrl(u);
               if (flow.step === "submitted") setPageLoaded(true);
-              if (!sending.current || flow.step === "submitted")
-                run(onPageLoaded(ctx, flow, u));
+              const next = onPageLoaded(ctx, flow, u);
+              if (!sending.current || flow.step === "submitted") run(next);
+              else if (next.flow.held) leftMeanwhile.current = true;
+              else if (next.flow.step === "open") setFlow(next.flow);
             }}
             onClosed={onClosed}
             onMessage={hear}

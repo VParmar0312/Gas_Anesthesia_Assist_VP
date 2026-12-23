@@ -45,10 +45,12 @@ const SUBMIT =
     x = x.slice().sort(); y = y.slice().sort();
     return x.length === y.length && x.every(function (v, i) { return v === y[i]; });
   };
+  // S-491: the resident sent this form on the page a moment ago; a second press would be a second entry.
+  if (window.__gasSent) return post({ type: "refused", reason: "path" });
   var differs = [], form = null;
   expected.forEach(function (f) {
     var el = locate(f);
-    if (!same(read(f, el), f.value)) differs.push(f.id);
+    if (!same(read(f, el), f.value) || moved(f, el)) differs.push(f.id);
     var node = Array.isArray(el) ? el[0] : el;
     if (!form && node && node.form) form = node.form;
   });
@@ -56,6 +58,7 @@ const SUBMIT =
   var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
   if (buttons.length !== 1) return post({ type: "submitStopped", differs: [], reason: "button" });
   post({ type: "submitClicked", mapVersion: mapVersion });
+  window.__gasTyped = false; // S-491: this press is Gas's own, not the resident's
   buttons[0].click();
 })`;
 

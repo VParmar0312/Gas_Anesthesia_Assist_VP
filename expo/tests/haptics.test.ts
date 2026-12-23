@@ -162,7 +162,9 @@ test("U2.4: filingMismatch buzzes only on a real read-back mismatch, never on a 
       ),
       false,
     ],
-    ["not on the list yet", noteFor({ type: "list", mapVersion: v, tableFound: true, rows: [] }), true],
+    ["not on the list yet", noteFor({ type: "list", mapVersion: v, tableFound: true, rows: [{ caseNumber: "1", cells: { [id]: "G-7K3Q8" } }] }), true],
+    // S-493: a table with no rows yet read nothing back.
+    ["no rows yet", noteFor({ type: "list", mapVersion: v, tableFound: true, rows: [] }), false],
     [
       "could not verify a single entry",
       noteFor({

@@ -14,6 +14,11 @@ export type Attempt = {
   previous?: FilingState;
 };
 
+/** S-491: Gas pressed nothing, but the resident was told to submit on the page, or the filled form was gone. */
+const mayHaveSent = (reply: SubmitMessage | { type: "cancelledBeforeDispatch" }) =>
+  (reply.type === "submitStopped" && reply.reason === "button") ||
+  (reply.type === "refused" && reply.reason !== "password-field");
+
 /** Only a definite no-click can reopen a case. Compare object identity
  * inside the writer queue so a late reply cannot undo a list read, a
  * restored backup or a later attempt with the same field values. */
@@ -33,7 +38,9 @@ export async function settleTap(
       const acknowledged = { ...receipt };
       delete acknowledged.awaitingReply;
       next[id] = acknowledged;
-    } else if (previous) next[id] = previous;
+    } else if (mayHaveSent(reply))
+      next[id] = nextFiling(previous ?? { status: "ready" }, { type: "leftForm", at: receipt.submittedAt });
+    else if (previous) next[id] = previous;
     else delete next[id];
     return next;
   });

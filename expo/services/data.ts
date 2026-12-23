@@ -118,6 +118,8 @@ export const aiConsentStore = new Store<AiConsent[]>(
 );
 /** D-25: ACGME filing status per Gas case label; `filed` is set only from a read of the resident's ACGME list. */
 export const filingStore = caseRecords.view("filing");
+/** S-491: cases whose ACGME form was filled since Gas opened. Submit all never sends one that was filled before and left. */
+export const filledForms = new Set<string>();
 /**
  * S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is; so does
  * the label of a case that could not be read.

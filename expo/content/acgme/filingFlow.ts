@@ -13,7 +13,10 @@ import {
   buildStructureScript,
   canInjectFill,
   FillSite,
+  isSignIn,
+  ListMessage,
   parseFillMessage,
+  parseFormMessage,
   parseListMessage,
   parseStructureMessage,
 } from "./fillScript";
@@ -22,6 +25,7 @@ import {
   FilingEvent,
   findOnList,
   fingerprint,
+  isBroughtAgain,
   isByWord,
   isHeld,
   isRead,
@@ -47,10 +51,16 @@ export type Flow = {
   caseDate?: string;
   /** S-238: Gas does not know whether this case was ever submitted (a backup or a reset); it only looks for it. */
   held?: true;
+  /** S-488: held under a label that ACGME may not know, so a list without it says nothing of the case. */
+  again?: true;
   /** S-238: the list just read shows this label, but not as one entry Gas can match; "Not on ACGME" is not offered. */
   seen?: true;
   /** S-238: Gas read a page of the list and this label was not on it. */
   missed?: true;
+  /** S-491: ACGME's form holds values, Gas's or typed there. If it is left now, Gas cannot know whether it was sent. */
+  entered?: true;
+  /** S-491: Gas is reading the list for a case it was not asked to look for. */
+  looking?: true;
   problems?: string[];
   /** Plain words for the resident about the last thing that happened. */
   note?: string;
@@ -78,7 +88,7 @@ export type FlowContext = {
 export function startFlow(state?: FilingState): Flow {
   if (state?.status === "submitted")
     return { step: "submitted", caseDate: state.caseDate };
-  if (isHeld(state) || isByWord(state)) return { step: "submitted", held: true };
+  if (isHeld(state) || isByWord(state)) return { step: "submitted", held: true, ...(isBroughtAgain(state) ? { again: true as const } : {}) };
   if (isRead(state))
     return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
   return { step: "open" };
@@ -86,21 +96,44 @@ export function startFlow(state?: FilingState): Flow {
 
 const out = (flow: Flow, effects: Effect[] = []) => ({ flow, effects });
 
-/** A page finished loading in the ACGME tab: check a known form, or read a known list after Submit. */
-export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string) {
+const entered = (flow?: Flow) => (flow?.entered ? { entered: true as const } : {});
+
+/** The form is gone when a sign-in shows; on any other refusal its values may still be on their way to ACGME. */
+const refusedFlow = (flow: Flow, reason: "host" | "path" | "password-field"): Flow => ({
+  step: "open",
+  note: refusedNote(reason),
+  ...(reason === "password-field" ? {} : entered(flow)),
+});
+
+/**
+ * S-491: a form that held values was left or sent, and Gas did not press Submit: hold the case, only look for it. No later
+ * page undoes that: after a Submit, ACGME's sign-in page can also mean that the resident logged off.
+ */
+export function leaveForm(ctx: FlowContext) {
+  return out({ step: "submitted", held: true }, [
+    { type: "filing", event: { type: "leftForm", at: ctx.now.toISOString() } },
+  ]);
+}
+
+/**
+ * A page finished loading in the ACGME tab: check a known form, or read a known list. S-491: another page after a form
+ * that held values holds the case; the sign-in page does not (tests/filing-left-s491.test.ts has every navigation). The
+ * form is checked on every load: each new page has to be asked again to say that it was typed in or sent.
+ */
+export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string): { flow: Flow; effects: Effect[] } {
   const site = siteWith(ctx.learned, ctx.base);
-  if (
-    (flow.step === "open" || flow.step === "filled") &&
-    canInjectFill(url, site, "entry")
-  )
-    return out({ step: "checking" }, [
-      { type: "inject", script: buildStructureScript(ctx.map, site) },
-    ]);
-  if (flow.step === "submitted" && canInjectFill(url, site, "list"))
-    return out(flow, [
-      { type: "inject", script: buildListReadScript(ctx.map, site) },
-    ]);
-  return out(flow);
+  const list: Effect[] = canInjectFill(url, site, "list")
+    ? [{ type: "inject", script: buildListReadScript(ctx.map, site) }]
+    : [];
+  if (flow.step === "filed") return out(flow);
+  if (flow.step === "submitted") return out(flow, list);
+  if (canInjectFill(url, site, "entry")) return readAgain(ctx, flow);
+  if (flow.entered) {
+    if (isSignIn(url)) return out({ step: "open" });
+    const left = leaveForm(ctx);
+    return out(left.flow, [...left.effects, ...list]);
+  }
+  return list.length ? out({ ...flow, looking: true }, list) : out(flow);
 }
 
 export const PAGE_CLOSED = "ACGME's page closed while you were away. Sign in again.";
@@ -138,9 +171,9 @@ export function learnPage(
 }
 
 /** "Read it again" on the match card: run the structure check and fill once more on the current page. */
-export function readAgain(ctx: FlowContext) {
+export function readAgain(ctx: FlowContext, flow?: Flow) {
   const site = siteWith(ctx.learned, ctx.base);
-  return out({ step: "checking" }, [
+  return out({ step: "checking", ...entered(flow) }, [
     { type: "inject", script: buildStructureScript(ctx.map, site) },
   ]);
 }
@@ -152,15 +185,38 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
       ? "This page has a password field, so Gas does nothing on it. Sign in, then open the case entry form."
       : 'This is not the case entry form Gas knows. Open the form, then tap "This is the case entry form".';
 
+/** S-493: a table with no rows is not a page Gas has read. */
+const NOT_BY_LABEL =
+  "This page does not show it under its new Gas label. Look for its date and procedure on every page before you tap Not on ACGME.";
+const NO_ROWS = "No cases are shown on this page yet. Wait a moment, then check again.";
+
+/** S-491: a list the resident opened while the case was not sent. Only its label there changes anything. */
+function onListSeen(ctx: FlowContext, flow: Flow, list: ListMessage, data: string) {
+  const shown =
+    list.type === "list" &&
+    list.mapVersion === ctx.map.version &&
+    list.rows.some((row) => row.cells[ctx.map.list.caseIdColumn] === ctx.c.caseId);
+  if (!shown) return out({ ...flow, looking: undefined });
+  const held = leaveForm(ctx);
+  const read = onTabMessage(ctx, held.flow, data);
+  return out(read.flow, [...held.effects, ...read.effects]);
+}
+
 /** A message from the ACGME tab. */
-export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
+export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow: Flow; effects: Effect[] } {
   // Late form replies cannot reopen a submitted case. A refusal is shared
   // by all scripts, so dispatch it according to the active step.
   if (flow.step === "filed") return out(flow);
+  const form = parseFormMessage(data);
+  if (form) {
+    if (flow.step === "submitted") return out(flow);
+    return form.what === "typed" ? out({ ...flow, entered: true }) : leaveForm(ctx);
+  }
   const list = parseListMessage(data);
+  if (list && flow.looking) return onListSeen(ctx, flow, list, data);
   if (flow.step === "submitted") {
     const stay = (note: string) =>
-      out({ step: "submitted", caseDate: flow.caseDate, ...(flow.held ? { held: flow.held } : {}), ...(flow.seen ? { seen: flow.seen } : {}), note });
+      out({ step: "submitted", caseDate: flow.caseDate, ...(flow.held ? { held: flow.held } : {}), ...(flow.again ? { again: flow.again } : {}), ...(flow.seen ? { seen: flow.seen } : {}), note });
     if (!list) return out(flow);
     if (list.type === "refused")
       return stay(
@@ -182,7 +238,10 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
   const structure = parseStructureMessage(data);
   if (structure) {
     if (structure.type === "refused")
-      return out({ step: "open", note: refusedNote(structure.reason) });
+      return out(refusedFlow(flow, structure.reason));
+    // S-491: the form's own address with another page on it is what ACGME shows after a form is sent.
+    if (flow.entered && structure.page === "new") return leaveForm(ctx);
+    const kept = structure.page === "reload" ? {} : entered(flow);
     if (flow.learning?.kind === "entry") {
       const r = learnEntry(
         ctx.learned,
@@ -192,9 +251,9 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         structure.fields,
         ctx.now,
       );
-      if (!r.ok) return out({ step: "unhealthy", problems: r.problems });
+      if (!r.ok) return out({ step: "unhealthy", problems: r.problems, ...kept });
       return out(
-        { step: "checking", note: "Gas will fill this form from now on." },
+        { step: "checking", ...kept, note: "Gas will fill this form from now on." },
         [
           { type: "learned", learned: r.learned },
           {
@@ -209,8 +268,8 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
       );
     }
     const problems = structureProblems(ctx.map, ctx.c.kind, structure.fields);
-    if (problems.length) return out({ step: "unhealthy", problems });
-    return out({ step: "checking" }, [
+    if (problems.length) return out({ step: "unhealthy", problems, ...kept });
+    return out({ step: "checking", ...kept }, [
       {
         type: "inject",
         script: buildFillScript(
@@ -225,9 +284,9 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
   const fill = parseFillMessage(data);
   if (fill) {
     if (fill.type === "refused")
-      return out({ step: "open", note: refusedNote(fill.reason) });
+      return out(refusedFlow(flow, fill.reason));
     if (fill.mapVersion !== ctx.map.version) return out(flow);
-    return out({ step: "filled", card: matchCard(ctx.intended, fill) });
+    return out({ step: "filled", card: matchCard(ctx.intended, fill), entered: true });
   }
 
   const submit = parseSubmitMessage(data);
@@ -293,6 +352,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         });
       effects.push({ type: "learned", learned: l });
     }
+    if (!list.rows.length) return out({ ...flowNext, note: NO_ROWS }, effects);
     const found = findOnList(
       ctx.c.caseId,
       flow.caseDate ?? ctx.c.date,
@@ -320,7 +380,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
         }
       : {
           ...flowNext,
-          ...(flow.held ? (labelled ? { seen: true as const } : { missed: true as const }) : {}),
+          ...(flow.held ? (labelled ? { seen: true as const } : flow.again ? {} : { missed: true as const }) : {}),
           note: labelled
             ? flow.held
               ? `Your list shows ${ctx.c.caseId}, but Gas could not match one entry by its date and case number. Compare it with this case on ACGME.`
@@ -328,7 +388,9 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string) {
             : flow.held
               ? flow.seen
                 ? `${ctx.c.caseId} is not on this page, but another page of your list shows it. Compare that entry with this case.`
-                : `${ctx.c.caseId} is not on this page of your list. If it is on no page, tap Not on ACGME.`
+                : flow.again
+                  ? NOT_BY_LABEL
+                  : `${ctx.c.caseId} is not on this page of your list. If it is on no page, tap Not on ACGME.`
               : `${ctx.c.caseId} is not on this list yet. Wait a moment, then tap Check again.`,
         };
     return out(flowNext, effects);

@@ -134,7 +134,9 @@ function runAt(script: string, url: string) {
         touched++;
         return [];
       },
+      addEventListener: () => {},
     },
+    performance: { navigation: { type: 0 } },
     window: {
       ReactNativeWebView: {
         postMessage: (s: string) => posted.push(JSON.parse(s)),

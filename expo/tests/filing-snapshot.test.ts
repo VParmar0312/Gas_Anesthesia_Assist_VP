@@ -149,5 +149,8 @@ test("D-31h: do not confirm from reused numbers, incomplete lists or unresolved 
     check(good, row("124", edited.date)).flow.acgmeCaseNumber,
     "123",
   );
-  assert.match(check().flow.note ?? "", /not on this list/);
+  assert.match(check(row("124", edited.date, "G-7K3Q8")).flow.note ?? "", /not on this list/);
+  // S-493: a table with no rows says nothing about the case.
+  const none = check();
+  assert.deepEqual([none.flow.note, none.effects], ["No cases are shown on this page yet. Wait a moment, then check again.", []]);
 });

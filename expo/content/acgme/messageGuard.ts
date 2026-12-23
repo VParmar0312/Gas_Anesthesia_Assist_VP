@@ -4,12 +4,15 @@
  * has not used yet. A script already on the ACGME page that posts a well-formed "submitClicked" or list message
  * without the nonce is dropped, and a captured message cannot be replayed.
  *
+ * S-491: the structure check's nonce stays good for what its form says later (fillScript.ts staysOn, FormMessage). Such a
+ * message can only hold a case back from filing.
+ *
  * What this does not stop: a page script that hooks JSON.stringify before Gas injects could read one nonce and race
  * the real reply. That needs ACGME's own page to be compromised; AcgmeTab.tsx already drops messages from any other
  * host, and filed still needs the case on ACGME's own list (D-13).
  */
 
-/** Each injected script posts exactly one message through this line (fillScript.ts HELPERS and LIST). */
+/** Each injected script posts its reply through this line (fillScript.ts HELPERS and LIST). */
 const POST_LINE = "var s = JSON.stringify(m);";
 
 /** Whether a script posts a reply at all (the "Show me" outline script does not, so it needs no nonce). */
