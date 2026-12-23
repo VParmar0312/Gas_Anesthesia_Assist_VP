@@ -180,7 +180,6 @@ export function Screen({
   // U4.6 fix 8: the keyboard's height (web: the visual viewport it covers), and the node kept in view while it is up.
   const keyboard = useKeyboardHeight();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const scrollY = useRef(0);
   const revealTarget = useRef<Measurable | null>(null);
   // S-316: what a reveal reads when it runs. `under` is the height of the iOS tab bar and home indicator drawn over the
   // foot of the scroll view, which a footer, the JavaScript tab bar or the keyboard otherwise keeps clear of it.
@@ -196,9 +195,11 @@ export function Screen({
     const node = revealTarget.current;
     const scroll = scrollRef.current as (ComponentRef<typeof ScrollView> & Partial<Measurable>) | null;
     const frame = scroll?.measureInWindow?.bind(scroll);
-    if (!node || !scroll || !frame) return;
+    const content = scroll?.getInnerViewRef();
+    if (!node || !scroll || !frame || !content) return;
     node.measureInWindow((_x, y, _w, h) =>
-      frame((_sx, sy, _sw, height) => {
+      // S-246: how far the page is scrolled is measured with the rest; the last scroll event is late when the page shrinks.
+      content.measureInWindow((_cx, cy) => frame((_sx, sy, _sw, height) => {
         const sh = height - band.current.under;
         // The band: the scroll view's frame (it ends at the footer), under the bar even where the bar is drawn over it.
         const top = Math.max(sy, headerHeight) + REVEAL_MARGIN;
@@ -206,8 +207,8 @@ export function Screen({
         let by = y + h > bottom ? y + h - bottom : 0;
         if (y - by < top) by = y - top;
         if (Math.abs(by) < 1) return;
-        scroll.scrollTo({ y: Math.max(0, scrollY.current + by), animated: band.current.animated });
-      }),
+        scroll.scrollTo({ y: Math.max(0, sy - cy + by), animated: band.current.animated });
+      })),
     );
   }, [headerHeight]);
   const revealSoon = useCallback(() => {
@@ -420,10 +421,6 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
             {...titleScroll}
-            onScroll={(e) => {
-              scrollY.current = e.nativeEvent.contentOffset.y;
-              titleScroll.onScroll(e);
-            }}
             onLayout={revealSoon}
             refreshControl={
               onRefresh ? (

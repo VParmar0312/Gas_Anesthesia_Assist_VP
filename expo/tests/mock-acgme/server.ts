@@ -44,6 +44,8 @@ export function startMockAcgme(
   port = 0,
   map: FieldMap = fieldMap,
   lists: ProgramLists = defaultLists,
+  /** S-246: answer Submit on the form's own address, with no redirect; reloading that page sends the form again. */
+  direct = false,
 ): Promise<MockAcgme> {
   const { html, formNames } = entryPage(map, lists);
   const state = { entries: [] as MockEntry[], submits: 0, signIns: 0 };
@@ -103,6 +105,7 @@ export function startMockAcgme(
         caseNumber: `M-${String(state.entries.length + 1).padStart(4, "0")}`,
         values,
       });
+      if (direct) return send(res, 200, "<p>Saved.</p>");
       return send(res, 303, "", { location: PATHS.list });
     }
     if (path === PATHS.entry) return send(res, 200, html);

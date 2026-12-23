@@ -101,6 +101,17 @@ export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string) {
   return out(flow);
 }
 
+export const PAGE_CLOSED = "ACGME's page closed while you were away. Sign in again.";
+
+/** S-246: the system closed ACGME's page. A sent case stays on its list check; any other starts over. Nothing runs. */
+export function pageClosed(flow: Flow) {
+  return out(
+    flow.step === "submitted"
+      ? { ...flow, learning: undefined, note: PAGE_CLOSED }
+      : { step: "open", note: PAGE_CLOSED },
+  );
+}
+
 /** The resident named the page on screen as the case entry form or as their case list. */
 export function learnPage(
   ctx: FlowContext,

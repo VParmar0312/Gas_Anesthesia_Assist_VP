@@ -1,7 +1,8 @@
 /**
  * A screen's own code run without React Native: the kit, the packages and the other features are names, the hooks keep
  * their state in slots, and content, utils, services and our own hooks (use*) are the real ones. `press` calls what the
- * resident taps; `textIn` is what is drawn. It draws no layout and runs no effect; the web audits do that.
+ * resident taps; `textIn` is what is drawn. It draws no layout, and runs effects (never their clean-up) only when asked;
+ * the web audits do that.
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -32,9 +33,10 @@ const KIT = {
   useRoleProps: () => ({}),
 };
 
-/** `modules`: what a module gives instead, by its path from expo/. */
-export function screen(file: string, data: Data, modules: Record<string, object> = {}) {
+/** `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. */
+export function screen(file: string, data: Data, modules: Record<string, object> = {}, effects = false) {
   const slots: any[] = [];
+  const due: (() => unknown)[] = [];
   let at = 0;
   const keep = (first: () => unknown) => {
     const i = at++;
@@ -51,17 +53,24 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     useMemo: (f: () => unknown) => f(),
     useCallback: (f: unknown) => f,
     useEffectEvent: (f: unknown) => f,
-    useEffect: () => {},
+    useEffect: (f: () => unknown, deps?: unknown[]) => {
+      if (!effects) return;
+      const i = keep(() => ({}));
+      if (!deps || !slots[i].deps || deps.some((d, j) => d !== slots[i].deps[j])) due.push(f);
+      slots[i] = { deps };
+    },
+    useLayoutEffect: () => {},
     useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
     createContext: () => ({}),
     useContext: () => undefined,
     memo: (f: unknown) => f,
+    forwardRef: (f: (props: object, ref: unknown) => unknown) => (props: object) => f(props, null),
   };
   const given: Record<string, object> = {
     react: names({ ...react, default: react }),
     "react/jsx-runtime": { jsx: (type: unknown, props: object) => ({ type, props }), jsxs: (type: unknown, props: object) => ({ type, props }), Fragment: "Fragment" },
     "react-native": names({
-      AppState: { addEventListener: () => ({ remove: () => {} }) },
+      AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },
       StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
       useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 1 }),
@@ -102,7 +111,9 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   /** Draws the component anew. */
   const draw = (part = "default", props: object = {}) => {
     at = 0;
-    return nodes(module[part](props));
+    const tree = nodes(module[part](props));
+    for (const f of due.splice(0)) f();
+    return tree;
   };
   return { module, draw };
 }

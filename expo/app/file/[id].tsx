@@ -14,6 +14,7 @@ import { useFilingReviews } from "../../features/filing/useFilingReviews";
 import React, { useMemo, useRef, useState } from "react";
 import { Alert, AppState, Platform } from "react-native";
 import { lockedNow, useScreenCover } from "../../features/AppLock";
+import { Revealed } from "../../features/Refused";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
@@ -63,6 +64,8 @@ import {
   learnPage,
   onPageLoaded,
   onTabMessage,
+  PAGE_CLOSED,
+  pageClosed,
   readAgain,
   startFlow,
 } from "../../content/acgme/filingFlow";
@@ -225,6 +228,8 @@ function FilingSession({
   const [pageLoaded, setPageLoaded] = useState(false);
   // A new key opens the ACGME tab afresh at its start address; the sign-in lives in the shared cookie store.
   const [tabKey, setTabKey] = useState(0);
+  // S-246: how often ACGME's page closed; each time the sentence is scrolled into view and spoken again.
+  const [closes, setCloses] = useState(0);
   // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen. The parameters count only
   // when they name the run held in memory (filingRun.ts holdRun), so a link alone never starts submitting.
   const [filingRun, setRunState] = useState<FilingRun>(() =>
@@ -511,6 +516,16 @@ function FilingSession({
     setPageLoaded(false);
     setTabKey((k) => k + 1);
   };
+  // S-246: a new tab at the start address, never a reload, so a form is not sent twice. It is shown, to sign in on.
+  const onClosed = () => {
+    generation.current++;
+    waiting.current = [];
+    setUrl("");
+    setShowPage(true);
+    openList();
+    setCloses((n) => n + 1);
+    run(pageClosed(flow));
+  };
   const path = candidatePath(url, base);
   const onEntry = canInjectFill(url, site, "entry");
   const onList = canInjectFill(url, site, "list");
@@ -695,6 +710,7 @@ function FilingSession({
     />
   );
   const native = webViewAvailable() && hostMode.kind !== "off";
+  const note = flow.note ? <Notice caution>{flow.note}</Notice> : null;
 
   return (
     <Screen
@@ -744,7 +760,7 @@ function FilingSession({
       {flow.step === "open" && !complete ? (
         <Notice caution>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
       ) : null}
-      {flow.note ? <Notice caution>{flow.note}</Notice> : null}
+      {flow.note === PAGE_CLOSED ? <Revealed key={closes} say={PAGE_CLOSED}>{note}</Revealed> : note}
 
       {!native && flow.step === "submitted" && !flow.held && (
         <Notice caution>
@@ -961,6 +977,7 @@ function FilingSession({
               if (!sending.current || flow.step === "submitted")
                 run(onPageLoaded(ctx, flow, u));
             }}
+            onClosed={onClosed}
             onMessage={hear}
             fallback={null}
           />

@@ -59,6 +59,8 @@ type Props = {
   onUrl: (url: string) => void;
   onMessage: (data: string) => void;
   onLoaded: (url: string) => void;
+  /** S-246: the system ended the page's process. The caller opens a new tab; reload() could send a form again. */
+  onClosed: () => void;
   fallback: React.ReactNode;
   /**
    * S-058: the first address (the learned case entry form, or S-254 the case list for a submitted case); ACGME's start
@@ -70,7 +72,7 @@ type Props = {
 };
 
 const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
-  { visible, height, onUrl, onMessage, onLoaded, fallback, start, mode },
+  { visible, height, onUrl, onMessage, onLoaded, onClosed, fallback, start, mode },
   ref,
 ) {
   const view = useRef<any>(null);
@@ -115,6 +117,8 @@ const AcgmeTab = forwardRef<AcgmeTabHandle, Props>(function AcgmeTab(
         }}
         onNavigationStateChange={(n) => onUrl(n.url)}
         onLoadEnd={(e) => onLoaded(e.nativeEvent.url)}
+        onContentProcessDidTerminate={onClosed}
+        onRenderProcessGone={onClosed}
         // B-20c: offline or a failed load shows plain words and a retry instead of a blank page.
         renderError={(_domain, code) => (
           <View style={{ padding: 20, gap: 12 }}>
