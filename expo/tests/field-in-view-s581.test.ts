@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, nodes, screen } from "./helpers/screen";
+import { fileText } from "./helpers/source";
 import * as reader from "../features/capture/readCapture";
 
 /**
@@ -518,4 +519,25 @@ test("S-619: a case with a name taken out asks for a look, and what to look at c
   const { top, bottom } = p.row();
   assert.ok(top >= 112 && bottom <= FOOT - KEYBOARD, `${top} to ${bottom}`);
   assert.equal(p.spoken.at(-1), "Removed before saving: 1 name. Check what is left.");
+});
+
+test("S-578: Show me brings ACGME's page up from below the match card, each time it is tapped, and then lets go of it", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const told: unknown[] = [];
+  const s = screen("features/Refused.tsx", appStores(t, new Disk()).data, { "components/ui": { useRevealInScreen: () => tell } }, (tree) => {
+    tree.find((n) => n.type === "View")!.props.ref.current = "ACGME's page";
+  });
+  function tell(node: unknown) {
+    told.push(node);
+  }
+  const show = (ask: number) => {
+    s.draw("ShownOnAsk", { ask, children: "page" });
+    t.mock.timers.tick(500);
+    return told.splice(0).filter((n, i, all) => i === 0 || n !== all[i - 1]);
+  };
+  assert.deepEqual([show(0), show(1), show(1)], [[], ["ACGME's page", null], []]);
+  assert.deepEqual(show(2).slice(-2), ["ACGME's page", null], "again at the next tap");
+  const file = fileText("app/file/[id].tsx").replace(/\s+/g, " ");
+  assert.match(file, /onShowMe=\{\(row\) => \{ setShowPage\(true\); setAsked\(asked \+ 1\);/);
+  assert.match(file, /<ShownOnAsk ask=\{asked\}> <AcgmeTab /);
 });

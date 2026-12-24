@@ -15,7 +15,7 @@ import { useSpellings } from "../../features/filing/useSpellings";
 import React, { useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Alert, AppState, Platform } from "react-native";
 import { lockedNow, useScreenCover } from "../../features/AppLock";
-import { Revealed } from "../../features/Refused";
+import { Revealed, ShownOnAsk } from "../../features/Refused";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Accordion,
@@ -250,6 +250,8 @@ function FilingSession({
   const [submitting, setSubmitting] = useState(false);
   const [url, setUrl] = useState("");
   const [showPage, setShowPage] = useState(true);
+  // S-578: the taps on "Show me"; each brings ACGME's page up from below the match card.
+  const [asked, setAsked] = useState(0);
   // S-254: a page finished loading since this case was submitted, so leaving it cannot cut a submission off.
   const [pageLoaded, setPageLoaded] = useState(false);
   // A new key opens the ACGME tab afresh at its start address; the sign-in lives in the shared cookie store.
@@ -986,6 +988,7 @@ function FilingSession({
             caseId={c.caseId}
             onShowMe={(row) => {
               setShowPage(true);
+              setAsked(asked + 1);
               inject(buildShowScript(row.label, site));
             }}
             onReadAgain={() => !sending.current && run(readAgain(ctx, flow))}
@@ -1119,33 +1122,35 @@ function FilingSession({
             expanded={showPage}
             onPress={() => setShowPage(!showPage)}
           />
-          <AcgmeTab
-            key={tabKey}
-            ref={tab}
-            start={
-              (flow.step === "submitted" && listUrl) ||
-              startUrl(known, ACGME_START, base)
-            }
-            mode={hostMode}
-            visible={showPage}
-            height={560}
-            onUrl={(u) => {
-              if (u !== url) generation.current++;
-              setUrl(u);
-            }}
-            onLoaded={(u) => {
-              generation.current++;
-              setUrl(u);
-              if (flow.step === "submitted") setPageLoaded(true);
-              const next = onPageLoaded(ctx, flow, u);
-              if (!sending.current || flow.step === "submitted") run(next);
-              else if (next.flow.held) leftMeanwhile.current = true;
-              else if (next.flow.step === "open") setFlow(next.flow);
-            }}
-            onClosed={onClosed}
-            onMessage={hear}
-            fallback={null}
-          />
+          <ShownOnAsk ask={asked}>
+            <AcgmeTab
+              key={tabKey}
+              ref={tab}
+              start={
+                (flow.step === "submitted" && listUrl) ||
+                startUrl(known, ACGME_START, base)
+              }
+              mode={hostMode}
+              visible={showPage}
+              height={560}
+              onUrl={(u) => {
+                if (u !== url) generation.current++;
+                setUrl(u);
+              }}
+              onLoaded={(u) => {
+                generation.current++;
+                setUrl(u);
+                if (flow.step === "submitted") setPageLoaded(true);
+                const next = onPageLoaded(ctx, flow, u);
+                if (!sending.current || flow.step === "submitted") run(next);
+                else if (next.flow.held) leftMeanwhile.current = true;
+                else if (next.flow.step === "open") setFlow(next.flow);
+              }}
+              onClosed={onClosed}
+              onMessage={hear}
+              fallback={null}
+            />
+          </ShownOnAsk>
           {flow.step !== "submitted" && (
             <Accordion title="Copy the values instead">
               {copyList(

@@ -3,6 +3,30 @@ import { AccessibilityInfo, Platform, View } from "react-native";
 import { Notice, useRevealInScreen } from "../components/ui";
 import { spot } from "../utils/tapGuard";
 
+/** Brings a box into view each time `now` becomes something else that is not empty, then lets go of it. */
+function useShown(now: unknown) {
+  const reveal = useRevealInScreen();
+  const box = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    if (!now) return;
+    reveal(box.current);
+    const letGo = setTimeout(() => reveal(null), 500);
+    return () => {
+      clearTimeout(letGo);
+      reveal(null);
+    };
+  }, [now, reveal]);
+  return box;
+}
+
+/**
+ * S-578: something already on the page, scrolled into view each time `ask` grows ("Show me" for ACGME's page, which stands
+ * below the match card).
+ */
+export function ShownOnAsk({ ask, children }: PropsWithChildren<{ ask: number }>) {
+  return <View ref={useShown(ask)}>{children}</View>;
+}
+
 /**
  * S-316, S-413: what a tap answered with (a dose, a reason), scrolled into view as it appears, as the button may be at the
  * edge of the screen. Then let go of, so a field tapped next is not scrolled away. The page moves under the finger, so
@@ -10,19 +34,11 @@ import { spot } from "../utils/tapGuard";
  * each answer.
  */
 export function Revealed({ say, children }: PropsWithChildren<{ say?: string }>) {
-  const reveal = useRevealInScreen();
-  const box = useRef<ComponentRef<typeof View>>(null);
   const shown = !!children;
+  const box = useShown(shown);
   useEffect(() => {
-    if (!shown) return;
-    reveal(box.current);
-    const letGo = setTimeout(() => reveal(null), 500);
-    spot.changed();
-    return () => {
-      clearTimeout(letGo);
-      reveal(null);
-    };
-  }, [reveal, shown]);
+    if (shown) spot.changed();
+  }, [shown]);
   useEffect(() => {
     if (say && Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(say);
   }, [say]);
