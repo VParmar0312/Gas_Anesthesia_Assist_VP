@@ -15,7 +15,7 @@ import {
 } from "../../content/checklistVersions";
 import type { GasCase } from "../../content/caseWorkspace";
 import { myChecklistStore, useStore } from "../../services/data";
-import { describeFindings, type Finding } from "../../utils/deidentify";
+import { describeTaken, type Taken } from "../../content/planCheck";
 
 /**
  * U3.3 third fix pass (density): "Save as mine" is a row of the case page's setup list (CaseSetupList), not an outlined
@@ -76,11 +76,11 @@ export function SaveAsMine({
       ? { site: c.draft.site.trim() }
       : null;
   const title = name ?? (c.draft.procedure?.trim() || "Case checklist");
-  const done = (id: string, what: string, removed: Finding[]) => {
+  const done = (id: string, what: string, removed: Taken[]) => {
     setSaved({
       id,
       note: removed.length
-        ? `${what} Removed before saving: ${describeFindings(removed)}.`
+        ? `${what} Removed before saving: ${describeTaken(removed)}.`
         : what,
       // U2.3c (D-60): the saved note is a confirmation (slate); identifiers removed before saving are a caution.
       removed: removed.length > 0,

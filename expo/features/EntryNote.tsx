@@ -2,7 +2,7 @@
  * B-31: "Your note" on a Library page. Read mode shows the note; Edit opens a field. Saving runs the on-device
  * de-identifier (content/entryNotes.ts) and says what it replaced, before the save, as the quick log does.
  */
-import React, { useEffect, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Pressable } from "./Pressable";
 import {
   AsyncButton,
@@ -25,7 +25,7 @@ import { staffNames } from "../content/acgme/quickLog";
 import { caseStaff } from "../content/caseWorkspace";
 import { cleanNote, MAX_NOTE, setNote } from "../content/entryNotes";
 import { useLock } from "./AppLock";
-import { describeFindings } from "../utils/deidentify";
+import { describeTaken } from "../content/planCheck";
 import { dayTitleIn } from "../utils/dayTitle";
 import { localDate } from "../content/serviceDay";
 
@@ -95,8 +95,11 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
       openers.delete(open);
     };
   }, [entryId, note?.text]);
+  const staff = useMemo(() => [...staffNames(logged), ...caseStaff(prepared, prefs)], [logged, prepared, prefs]);
+  // S-774: the check is slower than a key press, so typing does not wait for it. Saving checks the text again.
+  const shown = useDeferredValue(draft);
+  const check = useMemo(() => cleanNote(shown ?? "", staff), [shown, staff]);
   if (locked || !loaded || error) return null;
-  const staff = [...staffNames(logged), ...caseStaff(prepared, prefs)];
   if (draft === null)
     return note ? (
       <Card tone="slate">
@@ -110,7 +113,6 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         <Button title="Edit note" subtle onPress={() => setDraft(note.text)} />
       </Card>
     ) : null;
-  const check = cleanNote(draft, staff);
   return (
     <Card tone="slate">
       <Field
@@ -125,7 +127,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         {`On this phone only, never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}
       </Txt>
       {check.findings.length > 0 && (
-        <Notice caution>{`Possible patient identifiers (${describeFindings(check.findings)}). Saving replaces them: ${check.text}`}</Notice>
+        <Notice caution>{`Possible patient identifiers (${describeTaken(check.findings)}). Saving replaces them: ${check.text}`}</Notice>
       )}
       <AsyncButton
         title={draft.trim() ? "Save note" : note ? "Delete note" : "Done"}

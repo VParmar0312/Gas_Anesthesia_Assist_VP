@@ -28,7 +28,7 @@ import {
   useStore,
   workspaceStore,
 } from "../services/data";
-import { describeFindings, type Finding } from "../utils/deidentify";
+import { describeTaken, type Taken } from "../content/planCheck";
 
 /** U2.3c (D-60): a save that removed identifiers is a caution (amber, with its icon); the plain confirmation is slate. */
 const REMOVED_BEFORE_SAVING = "Removed before saving: ";
@@ -140,10 +140,10 @@ export function ListVersions({ list }: { list: MyChecklist }) {
   ];
   const a = attending ?? (list.versionOf ? (list.attending ?? "") : "");
   const s = site ?? (list.versionOf ? (list.site ?? "") : "");
-  const said = (removed: Finding[], what: string) =>
+  const said = (removed: Taken[], what: string) =>
     setNote(
       removed.length
-        ? `${what} ${REMOVED_BEFORE_SAVING}${describeFindings(removed)}.`
+        ? `${what} ${REMOVED_BEFORE_SAVING}${describeTaken(removed)}.`
         : what,
     );
   // S-514: guarded here, not around it, so typed tags stay in this component while Gas is locked.
@@ -221,7 +221,7 @@ export function ListVersions({ list }: { list: MyChecklist }) {
                   subtle
                   title="Save tags"
                   action={async () => {
-                    let removed: Finding[] = [];
+                    let removed: Taken[] = [];
                     await saveList(list.id, (l) => {
                       const r = setTags(
                         l,

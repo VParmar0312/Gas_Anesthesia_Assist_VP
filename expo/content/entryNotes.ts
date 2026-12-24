@@ -3,7 +3,7 @@
  * (encrypted sync waits for Phase C), go in the plans-and-checklists backup, and are found by Library search. The text
  * passes the on-device de-identifier before it is kept (D-07): a note is about the reference, never about a patient.
  */
-import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 
 export interface EntryNote {
   /** The catalog entry's id (content/catalog.ts). */
@@ -36,9 +36,9 @@ export const isEntryNotes = (v: unknown): v is EntryNote[] =>
 export function cleanNote(
   text: string,
   keepNames: string[] = [],
-): { text: string; findings: Finding[] } {
-  const r = deidentify(text.trim().slice(0, MAX_NOTE), keepNames);
-  return { text: r.clean.slice(0, MAX_NOTE), findings: r.findings };
+): { text: string; findings: Taken[] } {
+  const r = cleanText(text.trim().slice(0, MAX_NOTE), keepNames);
+  return { text: r.text.slice(0, MAX_NOTE), findings: r.taken };
 }
 
 /** Saves, replaces or (with empty text) removes the note on one entry. The text is cleaned here, not by the caller. */

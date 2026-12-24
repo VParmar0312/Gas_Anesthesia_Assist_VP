@@ -54,7 +54,7 @@ import {
   usageLine,
   withUndo,
 } from "../../content/myChecklists";
-import { describeFindings, Finding } from "../../utils/deidentify";
+import { describeTaken, type Taken } from "../../content/planCheck";
 import {
   myChecklistStore,
   useStore,
@@ -70,15 +70,15 @@ import { lockedTitle } from "../../content/checklistVersions";
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
 /** S-596: round a button in a row, so that the reason it gives when a save is refused is no wider than the screen. */
 const whole = { gap: 8, maxWidth: "100%" } as const;
-const removedNote = (removed: Finding[]) =>
-  removed.length ? `Removed before saving: ${describeFindings(removed)}.` : "";
+const removedNote = (removed: Taken[]) =>
+  removed.length ? `Removed before saving: ${describeTaken(removed)}.` : "";
 const short = (t: string) => (t.length > 40 ? `${t.slice(0, 39)}…` : t);
 const doneCount = (l: MyChecklist) =>
   l.phases.reduce((k, ph) => k + ph.items.filter((i) => i.done).length, 0);
 
 type Save = (f: (l: MyChecklist) => MyChecklist) => Promise<void>;
 type SaveTyped = (
-  f: (l: MyChecklist) => { list: MyChecklist; removed: Finding[] },
+  f: (l: MyChecklist) => { list: MyChecklist; removed: Taken[] },
 ) => Promise<void>;
 type Undoable = (f: (l: MyChecklist) => MyChecklist, what: string) => void;
 type ItemEditor = { p: number; i: number; text: string } | null;
@@ -447,7 +447,7 @@ export default function MyChecklistScreen() {
   /** Runs an edit that de-identifies typed text, then says what was removed (or clears the note). */
   const saveTyped = useCallback<SaveTyped>(
     async (f) => {
-      let removed: Finding[] = [];
+      let removed: Taken[] = [];
       await write((l) => {
         const r = f(l);
         removed = r.removed;

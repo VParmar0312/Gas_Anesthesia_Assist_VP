@@ -664,7 +664,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/AcidBase.tsx: <Notice caution> Mixed processes, sampling errors and clinical instabilit",
       "features/Anticoagulation.tsx: <Notice caution> Guided source-review checklist. Choosing an agent shows ",
       "features/DrugDetail.tsx: <Notice caution icon={<SymbolGlyph icon=\"caution\" tone=\"amber\" />}> {drug.warning}",
-      "features/EntryNote.tsx: <Notice caution> {`Possible patient identifiers (${describeFindings(check",
+      "features/EntryNote.tsx: <Notice caution> {`Possible patient identifiers (${describeTaken(check.fi",
       "features/Labs.tsx: <Notice caution> Source reconciliation is not independent clinical approv",
       "features/LogNotices.tsx: <Notice caution> { \"These notes are from your own dates; ACGME is the sys",
       "features/Recovery.tsx: <Notice caution> An older version of Gas saved cases on this phone, and t",
@@ -816,10 +816,10 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
   assert.ok(notes.includes("removed ? `Saved. ${REMOVED_ON_PHONE}${removed}.` : \"Saved.\","));
   const lists = flat("app/my-checklists/index.tsx");
   assert.ok(lists.includes('const REMOVED = "Removed: ";'));
-  assert.ok(lists.includes("? ` ${REMOVED}${describeFindings(removed)}.`"));
+  assert.ok(lists.includes("? ` ${REMOVED}${describeTaken(removed)}.`"));
   const versions = flat("features/ChecklistVersions.tsx");
   assert.ok(versions.includes('const REMOVED_BEFORE_SAVING = "Removed before saving: ";'));
-  assert.ok(versions.includes("? `${what} ${REMOVED_BEFORE_SAVING}${describeFindings(removed)}.`"));
+  assert.ok(versions.includes("? `${what} ${REMOVED_BEFORE_SAVING}${describeTaken(removed)}.`"));
   const save = fs.readFileSync(path.join(root, "features/case/SaveAsMine.tsx"), "utf8");
   assert.match(save, /removed: removed\.length > 0,/, "caution only when identifiers were removed");
 });

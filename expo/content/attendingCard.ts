@@ -7,7 +7,7 @@ import { sameName, type Pair } from "./acgme/spelling";
 import { listsFor, hasWords, MAX_PREFS, prefsFor, removePref, type AttendingPrefs, type NotAdded } from "./attendingPrefs";
 import type { GasCase } from "./caseWorkspace";
 import { isSample } from "./sample";
-import { deidentify, type Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 
 const key = (v: string) => v.trim().toLowerCase();
 const same = (a: string, b: string) => key(a) === key(b);
@@ -92,11 +92,11 @@ export function editPref(
   staff: string[],
   pairs: readonly Pair[],
   now: Date,
-): { all: AttendingPrefs[]; removed: Finding[]; why?: NotAdded } {
-  const r = deidentify(to.trim(), [...staff, name]);
-  const clean = r.clean.trim();
-  if (!hasWords(clean)) return { all, removed: r.findings, why: "empty" };
-  if (itemsOf(all, name, pairs).some((t) => same(t, clean) && !same(t, from))) return { all, removed: r.findings, why: "have" };
+): { all: AttendingPrefs[]; removed: Taken[]; why?: NotAdded } {
+  const r = cleanText(to.trim(), [...staff, name]);
+  const clean = r.text;
+  if (!hasWords(clean)) return { all, removed: r.taken, why: "empty" };
+  if (itemsOf(all, name, pairs).some((t) => same(t, clean) && !same(t, from))) return { all, removed: r.taken, why: "have" };
   const lists = listsFor(all, name, pairs);
   return {
     all: all.map((p) =>
@@ -104,7 +104,7 @@ export function editPref(
         ? { ...p, items: p.items.map((t) => (same(t, from) ? clean : t)), updatedAt: now.toISOString() }
         : p,
     ),
-    removed: r.findings,
+    removed: r.taken,
   };
 }
 

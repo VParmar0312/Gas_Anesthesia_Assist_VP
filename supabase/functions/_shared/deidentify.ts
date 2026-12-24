@@ -447,7 +447,7 @@ const patterns: [IdentifierType, RegExp][] = [
   // E-03f review: a month name glued to the cue ("DOBJan 3, 1950") is still a date of birth.
   [
     "DATE",
-    /\b(?:DOB|date of birth|birth ?date|born(?: on)?)(?:(?![A-Za-z])|(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
+    /\b(?:DOB|date of birth|birth ?date|born(?!\s+(?:(?:before|after|at)\s+\d{2}(?:\s?[+.\/]\s?\d)?[ -]?w|(?:by|via|with|preterm|premature\w*|term)\b))(?: on)?)(?:(?![A-Za-z])|(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))\s*(?:is\b|was\b|[:#=–—-])?\s*[^\s,;]+(?:\s+\d{1,2},?\s+\d{2,4})?/gi,
   ],
   // Spelled out only with dots or in capitals: "do b/l TAP blocks" is an order.
   [
@@ -618,7 +618,7 @@ const NOT_NAME = new Set(
     "height age sex airway difficult easy first last next same other unknown none redacted private room bed " +
     "floor unit ward clinic hospital service team attending resident fellow crna surgeon anesthesia anesthesiologist " +
     "held hold continue continued stopped start started given give gets got received receive " +
-    "during under while so if when once quickly still most must becomes become follows follow sits sit speaks stays " +
+    "often usually sometimes always about during under while so if when once quickly still most must becomes become follows follow sits sit speaks stays " +
     "stay movement moving moves factors little positioned positioning reporting breathing spontaneously " +
     "anesthetized supine prone lateral sitting standing lying awake asleep " +
     // Acronyms that appear in capitals next to an age or after "pt" in a plan.

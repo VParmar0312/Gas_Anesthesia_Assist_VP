@@ -151,7 +151,8 @@ export function cleanText(text: string, staff: string[], band = ""): { text: str
     // The board's reader knows "John Smith" and "Smith 62M", which the check below leaves. It reads the line first: the
     // age or the room beside a name is what tells it.
     const named = boardPatientNames(line, staff).reduce((t, name) => {
-      if (twoThings(name)) return t;
+      // "Obstruction is commoner under 2 years": the board's reader takes small letters before an age for a name.
+      if (twoThings(name) || /^(?:is|are|was|were) \p{Ll}/u.test(name)) return t;
       // Whole words where it stands as one: "Cho" is not part of "Chole", but it is in "62MCho".
       const whole = new RegExp(`(?<!\\p{L})${escaped(name)}(?!\\p{L})`, "gu");
       const next = t.replace(t.search(whole) < 0 ? new RegExp(escaped(name), "gu") : whole, (m, at: number) => (ofTheRoom(m, t.slice(at + m.length)) ? m : "[NAME]"));

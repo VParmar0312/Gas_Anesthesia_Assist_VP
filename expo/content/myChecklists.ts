@@ -4,7 +4,7 @@
  * a checklist is a plan for a kind of case, never a record of a patient.
  */
 import { CaseChecklist } from "./caseChecklists";
-import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 import { localDate } from "./serviceDay";
 
 export interface MyItem {
@@ -45,9 +45,9 @@ export interface MyChecklist {
 export const MAX_ITEMS = 200;
 export const MAX_TEXT = 300;
 
-const clean = (s: string): { text: string; findings: Finding[] } => {
-  const r = deidentify(s.trim().slice(0, MAX_TEXT));
-  return { text: r.clean, findings: r.findings };
+const clean = (s: string): { text: string; findings: Taken[] } => {
+  const r = cleanText(s.trim().slice(0, MAX_TEXT), []);
+  return { text: r.text, findings: r.taken };
 };
 
 /** S-047: a short, stable hash (FNV-1a, 32-bit, hex) of a setup's item texts by phase. Not a security hash. */
@@ -125,8 +125,8 @@ export function parseChecklistText(
   title: string,
   id: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[]; skipped: number } {
-  const removed: Finding[] = [];
+): { list: MyChecklist; removed: Taken[]; skipped: number } {
+  const removed: Taken[] = [];
   const phases: MyPhase[] = [];
   let current: MyPhase | null = null;
   let count = 0;
@@ -140,7 +140,8 @@ export function parseChecklistText(
     if (heading) {
       const h = clean(heading[1]);
       removed.push(...h.findings);
-      current = { phase: h.text, items: [] };
+      // S-774: a heading that was no more than a room ("OR 7:") names nothing.
+      current = { phase: h.text || "Checklist", items: [] };
       phases.push(current);
       continue;
     }
@@ -154,6 +155,7 @@ export function parseChecklistText(
     }
     const c = clean(line);
     removed.push(...c.findings);
+    if (!c.text) continue;
     if (!current) {
       current = { phase: "Checklist", items: [] };
       phases.push(current);
@@ -166,7 +168,7 @@ export function parseChecklistText(
   return {
     list: {
       id,
-      title: t.text.slice(0, 120),
+      title: t.text.slice(0, 120) || "Imported checklist",
       phases: phases.filter((p) => p.items.length > 0),
       updatedAt: now.toISOString(),
     },
@@ -219,7 +221,7 @@ export function addItem(
   p: number,
   text: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const c = clean(text);
   if (
     !c.text ||
@@ -319,7 +321,7 @@ export function newChecklist(
   text: string,
   id: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[]; skipped: number } {
+): { list: MyChecklist; removed: Taken[]; skipped: number } {
   return parseChecklistText(text, title.trim() || "New checklist", id, now);
 }
 
@@ -327,7 +329,7 @@ export function renameList(
   l: MyChecklist,
   title: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const t = clean(title.slice(0, 120));
   if (!t.text) return { list: l, removed: t.findings };
   return {
@@ -343,7 +345,7 @@ export function editItem(
   i: number,
   text: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const c = clean(text);
   if (!c.text || !l.phases[p]?.items[i])
     return { list: l, removed: c.findings };
@@ -371,7 +373,7 @@ export function addPhase(
   l: MyChecklist,
   name: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const c = clean(name.slice(0, 60));
   if (!c.text) return { list: l, removed: c.findings };
   return {
@@ -386,7 +388,7 @@ export function renamePhase(
   p: number,
   name: string,
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const c = clean(name.slice(0, 60));
   if (!c.text || !l.phases[p]) return { list: l, removed: c.findings };
   return {

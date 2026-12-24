@@ -23,7 +23,8 @@ import {
   snapshotOf,
   SourceSnapshot,
 } from "./myChecklists";
-import { deidentify, Finding, findIdentifiers } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
+import { type Finding, findIdentifiers } from "../utils/deidentify";
 
 // ---------------------------------------------------------------- 1. Gas setup updates
 
@@ -289,7 +290,7 @@ export function newVersion(
   id: string,
   now: Date,
   phases: MyPhase[] = l.phases,
-): { list: MyChecklist | null; removed: Finding[] } {
+): { list: MyChecklist | null; removed: Taken[] } {
   const a = cleanTag(tag.attending ?? "", keep, true);
   const s = cleanTag(tag.site ?? "", keep);
   const removed = [...a.findings, ...s.findings];
@@ -321,7 +322,7 @@ export function setTags(
   tag: { attending: string; site: string },
   keep: string[],
   now: Date,
-): { list: MyChecklist; removed: Finding[] } {
+): { list: MyChecklist; removed: Taken[] } {
   const a = cleanTag(tag.attending, keep, true);
   const s = cleanTag(tag.site, keep);
   const next: MyChecklist = { ...l, updatedAt: now.toISOString() };
@@ -352,17 +353,17 @@ export function caseListIds(c: GasCase): string[] {
 export function phasesFromCase(
   c: GasCase,
   keep: string[],
-): { phases: MyPhase[]; removed: Finding[] } {
-  const removed: Finding[] = [];
+): { phases: MyPhase[]; removed: Taken[] } {
+  const removed: Taken[] = [];
   const phases: MyPhase[] = [];
   let n = 0;
   for (const i of c.checklist) {
     if (i.suggested || n >= MAX_ITEMS) continue;
     let text = i.text.trim().slice(0, MAX_TEXT);
     if (i.from !== "setup" || i.edited) {
-      const r = deidentify(text, keep);
-      removed.push(...r.findings);
-      text = r.clean.trim();
+      const r = cleanText(text, keep);
+      removed.push(...r.taken);
+      text = r.text;
     }
     if (!text) continue;
     const name = i.phase.trim() || "Checklist";
@@ -386,23 +387,23 @@ export function saveCaseAsList(
   id: string,
   now: Date,
   checklistFor: (setupId: string) => CaseChecklist | undefined,
-): { list: MyChecklist | null; removed: Finding[] } {
+): { list: MyChecklist | null; removed: Taken[] } {
   const { phases, removed } = phasesFromCase(c, keep);
-  const t = deidentify(
+  const t = cleanText(
     (title.trim() || c.draft.procedure?.trim() || "Case checklist").slice(
       0,
       120,
     ),
     keep,
   );
-  removed.push(...t.findings);
+  removed.push(...t.taken);
   if (!phases.length) return { list: null, removed };
   const setup =
     c.setupIds.length === 1 ? checklistFor(c.setupIds[0]) : undefined;
   return {
     list: {
       id,
-      title: t.clean.trim().slice(0, 120) || "Case checklist",
+      title: t.text.slice(0, 120) || "Case checklist",
       ...(setup ? { from: setup.setupId, base: snapshotOf(setup) } : {}),
       phases,
       updatedAt: now.toISOString(),
@@ -422,7 +423,7 @@ export function saveCaseAsVersion(
   keep: string[],
   id: string,
   now: Date,
-): { list: MyChecklist | null; removed: Finding[] } {
+): { list: MyChecklist | null; removed: Taken[] } {
   const from = caseListIds(c)
     .map((x) => lists.find((l) => l.id === x))
     .find(Boolean);

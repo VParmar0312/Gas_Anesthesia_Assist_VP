@@ -29,7 +29,7 @@ import {
   usageLine,
 } from "../../content/myChecklists";
 import { lockedTitle, setupChanged, tagLine } from "../../content/checklistVersions";
-import { describeFindings } from "../../utils/deidentify";
+import { describeTaken } from "../../content/planCheck";
 import {
   myChecklistStore,
   preferencesStore,
@@ -112,7 +112,7 @@ export default function MyChecklists() {
               // Categories only ("1 name"), never the removed text.
               const said = (
                 (removed.length
-                  ? `Removed before saving: ${describeFindings(removed)}.`
+                  ? `Removed before saving: ${describeTaken(removed)}.`
                   : "") + skippedText(skipped)
               ).trim();
               router.push({
@@ -213,7 +213,7 @@ export default function MyChecklists() {
           setNote(
             `Imported “${list.title}” with ${count(list.phases.reduce((k, ph) => k + ph.items.length, 0))}.` +
               (removed.length
-                ? ` ${REMOVED}${describeFindings(removed)}.`
+                ? ` ${REMOVED}${describeTaken(removed)}.`
                 : "") +
               skippedText(skipped),
           );

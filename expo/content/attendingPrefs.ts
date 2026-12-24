@@ -5,7 +5,7 @@
  * with the resident's staff names kept, so a patient name or number never reaches the list (D-07).
  */
 import { sameName, type Pair } from "./acgme/spelling";
-import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 
 export interface AttendingPrefs {
   /** The attending as the resident's case log spells them. */
@@ -81,9 +81,9 @@ export function savePref(
   staff: string[],
   now: Date,
   pairs: readonly Pair[] = [],
-): { all: AttendingPrefs[]; added: boolean; removed: Finding[]; why?: NotAdded } {
-  const r = deidentify(text.trim().slice(0, MAX_PREF_TEXT), [...staff, name]);
-  const clean = r.clean.trim();
+): { all: AttendingPrefs[]; added: boolean; removed: Taken[]; why?: NotAdded } {
+  const r = cleanText(text.trim().slice(0, MAX_PREF_TEXT), [...staff, name]);
+  const clean = r.text;
   const have = prefsFor(all, name);
   const why = !name.trim() || !hasWords(clean)
     ? "empty"
@@ -92,7 +92,7 @@ export function savePref(
       : (have?.items.length ?? 0) >= MAX_PREFS
         ? "full"
         : undefined;
-  if (why) return { all, added: false, removed: r.findings, why };
+  if (why) return { all, added: false, removed: r.taken, why };
   const next: AttendingPrefs = {
     name: have?.name ?? name.trim(),
     items: [...(have?.items ?? []), clean],
@@ -101,7 +101,7 @@ export function savePref(
   return {
     all: have ? all.map((p) => (p === have ? next : p)) : [...all, next],
     added: true,
-    removed: r.findings,
+    removed: r.taken,
   };
 }
 

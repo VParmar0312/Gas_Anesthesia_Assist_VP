@@ -7,7 +7,7 @@ import { editPref } from "../content/attendingCard";
 import { staffNames } from "../content/acgme/quickLog";
 import { caseStaff } from "../content/caseWorkspace";
 import { toneFlag, toneQuestion } from "../content/toneRules";
-import { describeFindings, type Finding } from "../utils/deidentify";
+import { describeTaken, type Taken } from "../content/planCheck";
 import { acgmeCaseStore, acgmeSpellingStore, attendingPrefsStore, workspaceStore } from "./data";
 
 /** Under a field that takes a preference. */
@@ -33,9 +33,9 @@ const WHY = {
   have: (name: string) => `Already in ${name}'s preferences.`,
   full: (name: string) => `${name}'s list is full (${MAX_PREFS}). Remove one first.`,
 };
-export const takenOut = (removed: Finding[]) => (removed.length ? ` Taken out on this phone: ${describeFindings(removed)}.` : "");
+export const takenOut = (removed: Taken[]) => (removed.length ? ` Taken out on this phone: ${describeTaken(removed)}.` : "");
 
-async function write(name: string, text: string, how: (...a: Parameters<typeof savePref>) => Omit<ReturnType<typeof savePref>, "added">): Promise<Finding[]> {
+async function write(name: string, text: string, how: (...a: Parameters<typeof savePref>) => Omit<ReturnType<typeof savePref>, "added">): Promise<Taken[]> {
   const no = prefProblem(name, text);
   if (no) throw Error(no);
   let r!: ReturnType<typeof how>;
