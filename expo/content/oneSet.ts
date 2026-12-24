@@ -19,6 +19,7 @@ import {
   rowAsPage,
   type GasCase,
 } from "./caseWorkspace";
+import { applyPlanTemplate, type PlanForm } from "./planForm";
 import type { CaseLists } from "./storedCase";
 import { dateTitle } from "../utils/dayTitle";
 
@@ -60,6 +61,10 @@ function said(k: string, page: Values): string {
   return `${WORDS[k]} ${words}${more}`;
 }
 
+/** Nobody answered it on this page: what it holds there is Gas's own placeholder. */
+const never = (c: GasCase, k: string) =>
+  neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");
+
 type Pair = { page?: GasCase; row?: AcgmeCase };
 /** `had`: the page as it came, when what it says was already laid beside the row; its history names those values. */
 type How = { sent: boolean; at: string; had?: GasCase };
@@ -88,8 +93,6 @@ function matched(page: GasCase, row: AcgmeCase, was: Pair, { sent, at, had }: Ho
   };
   const set = (k: string) => !!before && (answered(k) || !same(before[k], mine[k]));
   const touched = (k: string) => !both || set(k) || !same(rowBefore[k], its[k]);
-  const never = (c: GasCase, k: string) =>
-    neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");
   const differ = Object.keys({ ...mine, ...its }).filter((k) => !same(mine[k], its[k]) && touched(k) && !never(page, k));
   // The rest the change itself set on the row.
   const old = differ.filter((k) => !rowBefore || same(rowBefore[k], its[k]));
@@ -214,3 +217,34 @@ export function keepOneSet(base: CaseLists, next: CaseLists, now: Date, hidden: 
  */
 export const joinAll = (lists: CaseLists, now: Date): CaseLists =>
   eachPair(lists, (page, row) => matched(page, row, {}, { sent: wasSent(page, lists), at: now.toISOString() }));
+
+export const TWICE = "this page was here twice; the other copy had ";
+/** Both texts: one that goes on from the other, or else the lines that only the second has after the first. */
+function bothTexts(a = "", b = ""): string | undefined {
+  if (b.startsWith(a) || a.startsWith(b)) return (a.length > b.length ? a : b) || undefined;
+  const have = a.split("\n");
+  return [a, ...b.split("\n").filter((l) => !have.includes(l))].join("\n");
+}
+/**
+ * S-508: one page of two copies of it. Nothing tells which one the resident wrote on last, so what they wrote on `goes`, its
+ * notes, plan and checklist, is added to `stays`. The details of the case are those of `stays`; its history names the others.
+ */
+export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
+  const [own, other] = [detailsOf(stays.draft), detailsOf(goes.draft)];
+  const differs = (k: string) => !alike(own[k], other[k]) || never(stays, k);
+  const gone = Object.keys(WORDS).filter((k) => !blank(other[k]) && !never(goes, k) && (differs(k) || (k === "asa" && differs("emergency"))));
+  const [plan, had] = [stays.planForm, goes.planForm];
+  const sections = Object.keys({ ...plan?.notes, ...had?.notes }) as (keyof PlanForm["notes"])[];
+  const next: GasCase = {
+    ...stays,
+    notes: bothTexts(stays.notes, goes.notes),
+    planText: bothTexts(stays.planText, goes.planText),
+    planForm: plan && had
+      ? { ...applyPlanTemplate(plan, { ...had, id: "", name: "" }, now), notes: Object.fromEntries(sections.map((s) => [s, bothTexts(plan.notes[s], had.notes[s]) ?? ""])) }
+      : (plan ?? had),
+    setupIds: [...new Set([...stays.setupIds, ...goes.setupIds])],
+    checklist: [...stays.checklist, ...goes.checklist.filter((i) => !stays.checklist.some((x) => x.text === i.text))],
+    history: gone.length ? [...stays.history, { at: now.toISOString(), input: "manual", added: TWICE + gone.map((k) => said(k, other)).join("; ") }] : stays.history,
+  };
+  return { ...next, status: deriveStatus(next) };
+}

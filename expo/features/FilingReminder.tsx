@@ -264,52 +264,12 @@ export function FilingStrip() {
 }
 
 /**
- * W-10: the opt-in to the Sunday reminder. It sat on Today's filing card; S-006 keeps the strip to the count and one
- * action, so the opt-in moved to Weekly review, which the week bars on Today open. Native only (local notifications).
+ * S-476: notifications can be turned off in the phone's Settings later. While a reminder is `on` that is read, never asked,
+ * when its settings open and each time Gas is in front again; once they are allowed, `again` sets the reminder.
  */
-export function WeeklyReminderOptIn() {
-  const { data: setting } = useStore(filingReminderStore);
-  const [note, setNote] = React.useState<string>();
-  if (!native || (setting.weekly && !note)) return null;
-  const turnOn = async () => {
-    const asked = await Notifications.requestPermissionsAsync().catch(
-      () => null,
-    );
-    if (!asked?.granted) {
-      setNote(
-        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
-      );
-      return;
-    }
-    await filingReminderStore.update((s) => ({ ...s, weekly: true }));
-    setNote("Gas will remind you on Sundays at 6 pm when cases are waiting.");
-  };
-  return (
-    <>
-      {!setting.weekly ? (
-        <Button
-          subtle
-          title="Remind me on Sundays"
-          hint="A local reminder when cases are ready to file."
-          onPress={() => void turnOn().catch((e) => setNote(refusedText(e)))}
-        />
-      ) : null}
-      {note ? <Notice>{note}</Notice> : null}
-    </>
-  );
-}
-
-/** Preferences (D-15, S-099): the end-of-shift reminder to log the day's cases, on weekdays; off until turned on. */
-export function ShiftReminderSettings() {
-  const { data: setting } = useStore(filingReminderStore);
-  const [answer, setNote] = React.useState<string>();
+function useSilent(on: boolean, again: () => Promise<void> | undefined) {
   const [silent, setSilent] = React.useState(false);
-  /** The last tap on Off or On. */
-  const tapped = React.useRef("");
-  const hour = setting.shiftHour;
-  const on = !!hour;
-  // S-476: notifications can be turned off in the phone's Settings later. Read, never asked, when this opens and each time
-  // Gas is in front again.
+  const allowed = React.useEffectEvent(again);
   React.useEffect(() => {
     if (!native || !on) return;
     let open = true;
@@ -317,7 +277,7 @@ export function ShiftReminderSettings() {
       const now = await Notifications.getPermissionsAsync().catch(() => null);
       if (!open || !now) return;
       setSilent(!now.granted);
-      if (now.granted) await setShiftAgain();
+      if (now.granted) await allowed();
     };
     void read();
     const sub = AppState.addEventListener("change", (s) => {
@@ -328,6 +288,80 @@ export function ShiftReminderSettings() {
       sub.remove();
     };
   }, [on]);
+  return [silent, setSilent] as const;
+}
+
+/**
+ * W-10: the opt-in to the Sunday reminder. It sat on Today's filing card; S-006 keeps the strip to the count and one
+ * action, so the opt-in moved to Weekly review, which the week bars on Today open. Native only (local notifications).
+ * S-684: once on, it says so, or that the phone lets none through, and can be turned off here.
+ */
+export function WeeklyReminderOptIn() {
+  const { weekly } = useStore(filingReminderStore).data;
+  const reminder = useTodayReminder();
+  const [answer, setNote] = React.useState<string>();
+  const [silent, setSilent] = useSilent(weekly, () =>
+    reminder
+      ? reschedule(reminder, filingReminderStore.snapshot().data.weekly)
+      : undefined,
+  );
+  if (!native) return null;
+  const turnOn = async () => {
+    const asked = await Notifications.requestPermissionsAsync().catch(
+      () => null,
+    );
+    if (!asked?.granted) {
+      setNote(
+        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
+      );
+      return;
+    }
+    setSilent(false);
+    await filingReminderStore.update((s) => ({ ...s, weekly: true }));
+    setNote(undefined);
+  };
+  const turnOff = async () => {
+    setNote(undefined);
+    await filingReminderStore.update((s) => ({ ...s, weekly: false }));
+  };
+  const refused = (e: unknown) => setNote(refusedText(e));
+  const note =
+    answer ??
+    (!weekly
+      ? undefined
+      : silent
+        ? "The Sunday reminder is on but can't reach you. Allow notifications for Gas in the phone's Settings."
+        : "Gas will remind you on Sundays at 6 pm when cases are waiting.");
+  return (
+    <>
+      {weekly ? (
+        <Button
+          subtle
+          title="Turn off the Sunday reminder"
+          onPress={() => void turnOff().catch(refused)}
+        />
+      ) : (
+        <Button
+          subtle
+          title="Remind me on Sundays"
+          hint="A local reminder when cases are ready to file."
+          onPress={() => void turnOn().catch(refused)}
+        />
+      )}
+      {note ? <Notice>{note}</Notice> : null}
+    </>
+  );
+}
+
+/** Preferences (D-15, S-099): the end-of-shift reminder to log the day's cases, on weekdays; off until turned on. */
+export function ShiftReminderSettings() {
+  const { data: setting } = useStore(filingReminderStore);
+  const [answer, setNote] = React.useState<string>();
+  /** The last tap on Off or On. */
+  const tapped = React.useRef("");
+  const hour = setting.shiftHour;
+  const on = !!hour;
+  const [silent, setSilent] = useSilent(on, setShiftAgain);
   if (!native)
     return (
       <Txt muted size={13}>

@@ -296,3 +296,37 @@ test("S-476: the Sunday reminder too: off right after on leaves nothing schedule
   await settle();
   assert.equal(p.scheduled.size, 0);
 });
+
+test("S-684 close test: with the Sunday reminder on and notifications refused, Weekly review says so and offers Off; allowed again, it is set again", async (t) => {
+  // The screen waits for midnight (useLocalDay), and this file would with it.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.filingReminderStore.update((x) => ({ ...x, weekly: true, shiftHour: 18 }));
+  const { p, module } = phone(false);
+  const active = new Set<(state: string) => void>();
+  const AppState = { currentState: "active", addEventListener: (_: string, f: (state: string) => void) => (active.add(f), { remove: () => active.delete(f) }) };
+  const native = { AppState, Platform: { OS: "ios" }, useWindowDimensions: () => ({ width: 375, fontScale: 1 }) };
+  const ready = { ready: 2, firstCaseId: "G-AAAA2", title: "2 cases ready to file", body: "" };
+  const s = screen(FILE, data, { "expo-notifications": module, "react-native": native, "content/acgme/filingReminder": { ...filingReminderModule, filingReminder: () => ready } }, () => {});
+  const tree = () => s.draw("WeeklyReminderOptIn");
+  const seen = async () => (tree(), await settle(), { offers: tree().filter((n) => n.type === "Button").map((n) => n.props.title), said: tree().filter((n) => n.type === "Notice").map(textIn) });
+  const [ON, OFF] = ["Remind me on Sundays", "Turn off the Sunday reminder"];
+  const silent = { offers: [OFF], said: ["The Sunday reminder is on but can't reach you. Allow notifications for Gas in the phone's Settings."] };
+  const fine = { offers: [OFF], said: ["Gas will remind you on Sundays at 6 pm when cases are waiting."] };
+  assert.deepEqual(await seen(), silent);
+  p.granted = true;
+  active.forEach((f) => f("active"));
+  assert.deepEqual([await seen(), [...p.scheduled.keys()], p.asked], [fine, ["gas-filing-reminder"], 0]);
+  await tree().find((n) => n.props.title === OFF)!.props.onPress();
+  await settle();
+  // The other reminder is left as it was.
+  assert.deepEqual([await seen(), data.filingReminderStore.snapshot().data], [{ offers: [ON], said: [] }, { weekly: false, shiftHour: 18 }]);
+  // As the root layout does with it: nothing stays scheduled.
+  s.draw("useFilingReminder");
+  await settle();
+  assert.equal(p.scheduled.has("gas-filing-reminder"), false);
+  await tree().find((n) => n.props.title === ON)!.props.onPress();
+  await settle();
+  assert.deepEqual([await seen(), p.asked], [fine, 1]);
+});

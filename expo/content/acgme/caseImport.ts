@@ -162,8 +162,10 @@ export function classifyHeader(h: string): ImportColumn {
 /** One column for the attending and the surgeon: whose name it gives, Gas cannot tell. */
 const withSurgeon = /(?:attending|ana?esthesiologist).*(?:[/&,+]|\band\b).*surg|surg.*(?:[/&,+]|\band\b).*(?:attending|ana?esthesiologist)/;
 
-/** Another day, operation, technique or place than the case's own: read only when the list has no other column of the kind. */
-const another = "schedul|plan|request|order|propos|tentativ|estimat|expect|cancel|prior|previous|\\bpast\\b|\\bprev\\b|\\blast\\b|\\bnext\\b|original|initial|histor|\\bhx\\b|second|additional|backup|pre-?op|post-?op";
+/** Another day, operation or technique than the case's own (S-639: "last" and "history" are earlier ones). */
+const anotherTime = "cancel|\\bprior\\b|previous|\\bpast\\b|\\bprev\\b|\\blast\\b|\\bnext\\b|\\bold\\b|\\bearlier\\b|\\bformer|\\bupcoming\\b|\\bfuture\\b|\\bhistor|\\bhx\\b";
+/** That or one of the case's own, as planned or in part: read only when the list has no other column of the kind. */
+const another = `${anotherTime}|prior|schedul|plan|request|order|propos|tentativ|estimat|expect|original|initial|second|additional|backup|pre-?op|post-?op`;
 const own = (rest: string) => new RegExp(`^(?!.*(?:${another}|${rest}))`);
 /** S-606: the age of another person, of a pregnancy or a bone, or at a diagnosis. */
 const anotherAge = "matern|mother|patern|father|\\bparent|gest|fetal|bone|diagnos|onset|donor";
@@ -190,26 +192,38 @@ export const readColumn = (columns: CaseList["columns"], as: ImportColumn): numb
   return -1;
 };
 
+/** S-683: the words that a header of the case's own place or of the patient's own age may have. */
+const caseWords = "the|my|of|at|in|on|by|and|or|for|to|when|where|case|procedures?|surg(?:ery|ical)|operat(?:ion|ive|ing)|room|ana?esthe(?:sia|tic)|encounter|day|date|dos|time|names?|actual|main|primary|current|required|optional|if|known|free|text|acgme|epic|s|\\d+";
+const siteWords =
+  "sites?|hospitals?|locations?|loc|facility|facilities|(?<!hospital )service|home|clinical|rotation|training|teaching|participating|affiliated?|practice|work|assigned|performed|performing|done|campus|cent(?:er|re)|clinic|medical|health|system|department|dept|city|state|code|abbrev(?:iation)?|abbr|short|full|description|type|role|level|scheduled|planned|requested|institution(?:al|s)?|affiliation|program|residency|accredited|visited|used|worked|which|what|select(?:ed|ion)?|choose|one|dropdown|place|setting|care|treat(?:ment|ing)|procedural|geographic|physical|host|our|log|entry|asc|surgicenter|group|network|branch|va|university|childrens?";
+const ageWords =
+  "ages?|band|group|range|bracket|category|class|units?|uom|pts?|patients?|adult|pa?ediatric|peds|sex|gender|male|female|[mfywd]|yo|old|y(?:ea)?rs?|m(?:o|th|nth|onth)s?|w(?:ee)?ks?|days|service|visit|type|measure|period|qualifier|approx(?:imate)?|rounded|exact|calculated|calc|computed|est(?:imated)?|decimal|completed|full|whole|numeric|value|number|display|grp|cat|bucket|bin|chronologic(?:al)?|subject|person|client|asa|admission|treatment|seen|o";
+const onlyWords = (own: string) => new RegExp(`^(?:\\W|\\b(?:${caseWords}|${own})\\b)*$`);
+/** "sitename" and "ORLocation" as two words. */
+const apart = (x: string) => x.replace(/(?<=\b(?:or|case|site|hospital|location|facility))(?=(?:site|hospital|location|facility|name)\b)/g, " ");
 /**
- * S-605: said of a place, an operation, a technique or an age that is another than the case's own. Such a column is not read
- * even when the list has no other. "Postop procedure" is the one that was done. S-639: "last" and "history" are earlier ones.
+ * S-605, S-683: whether a column that names a field is of the case itself; one that is not is never read, also when the list has
+ * no other. Places, times and people have no end of names ("Holding location", "Baby age"), so a place or an age with a word
+ * Gas does not know is another's. An operation has as many headers of its own, so there only another time says so.
+ * That place may still be the site, and a location the room: beside "Mercy hospital" an "OR location" is not read either.
  */
-const earlier = "\\bprev(?:ious)?\\b|\\bprior\\b|\\bpast\\b|\\blast\\b|\\bhistory\\b|\\bhx\\b";
-const notItsOwn: Partial<Record<ImportColumn, RegExp>> = {
-  age: new RegExp(anotherAge),
-  site: new RegExp(`${earlier}|post-?\\s?op|\\bpacu\\b|\\brecovery\\b|\\bdischarge|\\btransfer|\\breferr|fracture`),
-  procedure: new RegExp(earlier),
-  anesthesia: new RegExp(earlier),
-};
+const thisTime = new RegExp(`^(?!.*(?:${anotherTime}))`);
+const itsOwn = { age: onlyWords(ageWords), site: onlyWords(siteWords), procedure: thisTime, anesthesia: thisTime };
+const anotherPlace = new RegExp(`${anotherTime}|pre-?\\s?op|post-?\\s?op|\\bpacu\\b|\\bicu\\b|\\bholding\\b|\\brecovery\\b|\\bdischarge|\\btransfer|\\breferr`);
+const mayBeRoom = /^(?!.*(?:site|hospital|facilit|institution)).*location/;
 /** The columns with those that are not the case's own ignored, and the fields that are owed for it on every row. */
 function ownColumns(columns: CaseList["columns"]): { columns: CaseList["columns"]; owed: Set<ImportColumn> } {
   const own = columns.map((c) => ({ ...c }));
   const owed = new Set<ImportColumn>();
-  for (const as of ["age", "site", "procedure", "anesthesia"] as const)
-    for (let at = readColumn(own, as); at >= 0 && notItsOwn[as]!.test(words(own[at].header)); at = readColumn(own, as)) {
+  for (const as of ["age", "site", "procedure", "anesthesia"] as const) {
+    let unknown = false;
+    const isOwn = (h: string) => itsOwn[as].test(apart(h)) && !(unknown && mayBeRoom.test(h));
+    for (let at = readColumn(own, as); at >= 0 && !isOwn(words(own[at].header)); at = readColumn(own, as)) {
       own[at].as = "ignored";
       owed.add(as);
+      unknown ||= as === "site" && !anotherPlace.test(words(own[at].header));
     }
+  }
   for (const as of [...owed]) if (readColumn(own, as) >= 0) owed.delete(as);
   return { columns: own, owed };
 }
@@ -508,15 +522,17 @@ function ageUnits(columns: CaseList["columns"], body: ListRow[]): { columns: Cas
   // "Months", "yrs": a word that is of no shift ("Days") and no ward ("M", "W").
   const written = (at: number) => cells(at).some((x) => x.length > 1 && /[ymw]/.test(unitOf(x) ?? ""));
   const isUnits = (at: number) => all[at].as !== "dropped" && mayBeUnit.test(words(all[at].header)) && hasUnits(at) && (!weak(at) || written(at) || onlyUnits(at));
-  const sure = (at: number) => (weak(at) ? written(at) && onlyUnits(at) : cells(at).some((x) => !/^day$/i.test(x) && unitOf(x)));
+  // S-683: a "Unit" with nothing but "Days" can be a ward or a shift.
+  const shift = (at: number) => (/\bunit\b/.test(words(all[at].header)) ? /^d(?:ays?)?$/i : /^day$/i);
+  const sure = (at: number) => (weak(at) ? written(at) && onlyUnits(at) : cells(at).some((x) => !shift(at).test(x) && unitOf(x)));
   const numbers = (at: number) => {
     const c = all[at];
     if (!c || at === age || c.as === "date" || (c.as === "age" && ageOf(c.header) === ageOf(all[age].header))) return false;
     const h = words(c.header);
     if (c.as === "dropped") return counted.test(h) || ofSomeAge.test(h);
     const named = c.as === "age" || counted.test(h);
-    // One of a kind that has another column to read is not read either: "Surgery interval" beside "Procedure".
-    return (named || c.as === "ignored" || readColumn(all, c.as) !== at) && cells(at).some((x) => (named || /^\W*\d/.test(x)) && !noCount(x));
+    // One of a kind that has another column to read is not read either: "Surgery interval" beside "Procedure". "G39" is a pregnancy.
+    return (named || c.as === "ignored" || readColumn(all, c.as) !== at) && cells(at).some((x) => (named || /^\W*(?:e?ga?\W*)?\d/i.test(x)) && !noCount(x));
   };
   /** Whether the units at `i` are those of a stay: not when the age is next. */
   const ofStay = (i: number) => {
