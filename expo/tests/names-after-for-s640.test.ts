@@ -259,3 +259,26 @@ test("S-631: the case page's note is kept without a patient who has the attendin
   await press(draw(), "Save notes");
   assert.equal(c().notes, "[NAME] wants spinal, tell Dr. Lee. Labs re [NAME]");
 });
+
+test("S-670: a patient last on the line, with a saved attending's surname, is not the attending, and the surname goes", () => {
+  for (const [line, attending, note] of [
+    // This attending has a cell already.
+    ["0730 | TKA | 63M | GETA | Dr. Lee | LEE, ROBERT", "Lee", "0730 | TKA | 63M | GETA | Dr. Lee | [NAME]"],
+    ["63M | TKA | GETA | LEE | LEE, ROBERT", "Lee", "63M | TKA | GETA | LEE | [NAME]"],
+    // Another attending is named by title, though not saved.
+    ["63M | TKA | GETA | attending: Patel | LEE, ROBERT", "Patel", "63M | TKA | GETA | attending: Patel | [NAME]"],
+    // The cell says who it is, or stands beside a record number or a birth date.
+    ["OR 3 | 63M | TKA | GETA | surgeon: LEE, ROBERT", undefined, "OR 3 | 63M | TKA | GETA | surgeon: [NAME]"],
+    ["OR 3 | 63M | TKA | GETA | CRNA LEE, ROBERT", undefined, "OR 3 | 63M | TKA | GETA | CRNA [NAME]"],
+    ["63M | TKA | GETA | Patient | LEE, ROBERT", undefined, "63M | TKA | GETA | Patient | [NAME]"],
+    ["63M TKA GETA mother LEE, SUSAN", undefined, "63M TKA GETA mother [NAME]"],
+    ["63M | TKA | MRN 1234567 | LEE, ROBERT", undefined, "63M | TKA | [ID] | [NAME]"],
+    // The attending's own column still.
+    ["0730 | SMITH, JOHN | 63M | TKA | GETA | MARSH, HELEN", "Marsh", "0730 | [NAME] | 63M | TKA | GETA | MARSH, [NAME]"],
+  ] as const) {
+    const read = parseBoardLine(line, STAFF)!;
+    assert.equal(read.attending ?? undefined, attending, line);
+    assert.doesNotMatch(read.label, /lee|robert|susan|helen/i, line);
+    assert.equal(readCapture(line, STAFF).parsed.clean, note, line);
+  }
+});

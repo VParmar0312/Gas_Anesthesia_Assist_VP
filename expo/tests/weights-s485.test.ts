@@ -212,3 +212,35 @@ test("S-652: a dose or volume for an average or a standard weight is nobody's", 
   ];
   for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
 });
+
+test("S-669: beside a baby's own operation a grown person's weight is never the baby's, nor the baby's the mother's", () => {
+  const lines: [string, number | undefined][] = [
+    // The baby's: a grown person's 82 kg here would be a dose twenty times too large.
+    ["Pyloric stenosis 4.1 kg baby, mom breastfeeding at bedside, 31F 82 kg", 4.1],
+    ["TEF repair 2.8 kg baby, mom G2P1 C/S under spinal, 31F 82 kg", 2.8],
+    ["Perineal anoplasty newborn 3.1 kg, 31F 82 kg", 3.1],
+    ["Imperforate anus, perineal fistula, neonate 3.1 kg, 31F G2P1 82 kg", 3.1],
+    ["Face laceration repair infant 5 kg, dad 33M 90 kg", 5],
+    // Not said for sure: empty.
+    ["Hernia repair 3.9 kg baby, dad 33M 90 kg", undefined],
+    ["Hernia repair 3.9 kg baby, grandmother 55F 80 kg", undefined],
+    ["Hernia repair baby 3.9 kg, mom at bedside. 31F 82 kg", undefined],
+    ["Hernia repair 3900 g baby, 31F mom 82 kg", undefined],
+    ["Gastroschisis closure bb 2.4 kg, delivered by C/S to 24F 70 kg", undefined],
+    ["PDA ligation baby 0.9 kg, 31F 82 kg", undefined],
+    ["TEF repair baby 2.8 kg, C/S 31F 82 kg", undefined],
+    ["Myelomeningocele repair baby 3.1 kg born to 28F 70 kg", undefined],
+    ["Uterine inversion after 3.4 kg newborn, 31F 82 kg GETA", undefined],
+    // The mother's own operation comes first.
+    ["Cervical tear repair after newborn 3.4 kg, 31F 82 kg spinal", 82],
+    ["Bakri balloon, infant 3.8 kg, 33F 68 kg", 68],
+    ["31F lap appy 77 kg, baby 3.4 kg", 77],
+    // One weight only.
+    ["Pyloromyotomy 4 kg infant", 4],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
+
+test("S-652: a patient's own averaged weight is kept", () => {
+  for (const line of ["45M TKA. Last 3 clinic weights average 82 kg", "Home weights average 82 kg, 45M TKA"]) assert.equal(findWeightKg(line)?.[0], 82, line);
+});

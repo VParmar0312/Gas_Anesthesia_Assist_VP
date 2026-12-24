@@ -101,7 +101,7 @@ const RULE_TAIL = /^[ \t]*(?:or|and)[ \t]+(?:more|greater|over|above|less|under|
 /** "standard 70 kg adult", "average 70 kg man": anybody's. "TKA spinal standard 82 kg" is the patient's. */
 const ANYBODY_LEAD = /\b(?:standard|average|typical)[ \t]*(?:of[ \t]+)?$/i;
 /** "tidal volume for an average 70 kg", "dose for standard 70 kg": anybody's, whatever follows. */
-const ANYBODY = /\b(?:average|typical|(?:for|per)[ \t]+(?:an?[ \t]+|the[ \t]+)?standard)[ \t]*(?:of[ \t]+)?$/i;
+const ANYBODY = /\b(?:for|per)[ \t]+(?:an?[ \t]+|the[ \t]+)?(?:average|typical|standard)[ \t]*(?:of[ \t]+)?$/i;
 const ANYBODY_TAIL = /^[ \t]*(?:adults?|m[ae]n|wom[ae]n|males?|females?|persons?|patients?|pts?|dos(?:e|es|ing))\b/i;
 /** "up to 120 kg now", "up to 120 kg on admission": the patient's, not a rule. */
 const UP_TO_NOW = /^[ \t]*(?:now|today|currently|this morning|on admission)\b/i;
@@ -153,9 +153,7 @@ const OBSTETRIC = /\bg\d+ ?p\d|\b(?:c\/s|c-?section|cesarean|caesarean|pregnan\w
 /** S-651: a line that opens with a newborn is about the newborn, though it names a C-section or G2P1: those are the mother's. */
 const NEWBORN_FIRST = /^\W*(?:(?:ex-?)?(?:premie|preterm|premature|term|full-?term)[ -]+)?(?:neonat(?:e|al)|newborn|infant|DOL ?#?\d+|\d{1,3}[ -]?(?:d|days?|wks?|weeks?|mos?|months?)[ -]?(?:old|o)\b)(?!['’]s?\b)/i;
 /** S-651: where a line starts to speak of the mother: her words, the birth's, or an adult's age. */
-const MOTHER = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)|${OBSTETRIC.source}|${ADULT.source}|\b(?:placenta\w*|pph|ptl|btl|tubal|d&[ce]|poc|lacerations?|perineal|atony|hysterectomy)\b|\b(?:breast-?feeding|nursing|has)[ \t]+(?:(?:an?|her|the)[ \t]+)?(?:newborn|infant|baby)\b|\b(?:newborn|infant|baby)[ \t]+at[ \t]+home\b`, "i");
-/** An adult's age said of a parent: "31F mom", "mother is 28F". */
-const MOTHERS_AGE = new RegExp(String.raw`${ADULT.source}[^;.\n]{0,20}(?<!\w)${PARENT}(?!\w)|(?<!\w)${PARENT}(?!\w)[^;.\n]{0,20}${ADULT.source}`, "i");
+const MOTHER = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)|${OBSTETRIC.source}|${ADULT.source}|\b(?:placenta\w*|pph|ptl|btl|tubal|d&[ce]|poc|(?:perineal|vaginal|labial|cervical|degree)[ \t]+(?:tears?|lac\w*)|uter(?:ine|us)|bakri|b-?lynch|atony|hysterectomy|forceps|vacuum[ \t]+deliver\w*)\b|\b(?:breast-?feeding|nursing|has)[ \t]+(?:(?:an?|her|the)[ \t]+)?(?:newborn|infant|baby)\b|\b(?:newborn|infant|baby)[ \t]+at[ \t]+home\b`, "i");
 /** What is said of any newborn at its birth: with nothing else said, no operation of the newborn's is named. */
 const BIRTH_WORDS = /\b(?:newborn|neonat(?:e|al)|infant|pree?mie|baby|girl|boy|male|female|bb|bg|vigorous|viable|recently|just|delivered|delivery|born|out|apgars?|nicu|nursery|bedside|healthy|well|crying|weight|weighs|wt|is|in|to|the|her|an?|and|with|at|kgs?|kilograms?|lbs?|pounds?|old|now|today|yesterday)\b/gi;
 const namesOperation = (head: string) => /[a-z]{2,}/i.test(head.replace(BIRTH_WORDS, " ").replace(SMALL_ONE, " "));
@@ -192,6 +190,29 @@ const SAME_UNIT = 0.02;
  * taken: an empty box is safer than the wrong weight under a dose.
  */
 export function findWeightKg(text: string): [number, string] | undefined {
+  const read = readWeightKg(text);
+  return read && whoseIsUnsaid(text, read[0]) ? undefined : read;
+}
+
+/** A weight said of a baby: "baby 3.4 kg", "3.4 kg newborn". */
+const BABYS = /\b(?:baby|bb|bg|newborn|neonate|infant|pree?mie|twin)\b[^,;.\n\d]{0,20}(?<![\w/.])(?:\d{1,2}(?:\.\d{1,2})?\s*(?:kg|lbs?)|\d{3,4}\s*g)\b|(?<![\w/.])(?:\d{1,2}(?:\.\d{1,2})?\s*(?:kg|lbs?)|\d{3,4}\s*g)[ \t]+(?:baby|bb|bg|newborn|neonate|infant|pree?mie|twin)\b/i;
+/**
+ * S-669: a line with a baby's weight and a grown person's is one of two cases, and the wrong one is a dose twenty times too
+ * large. The grown person's is taken only where the line speaks of the mother, or names no operation, before the baby's
+ * weight ("tear repair after 4 kg baby, 28F 70 kg"); the baby's only where it does not. Else the box stays empty.
+ */
+function whoseIsUnsaid(text: string, kg: number): boolean {
+  const baby = BABYS.exec(text);
+  // "his twin 24 kg" is no baby.
+  if (!baby || /(?<![\d.])[2-9]\d(?:\.\d+)?\s*kg/i.test(baby[0])) return false;
+  const head = text.slice(0, baby.index);
+  const grown = [...head.matchAll(/(?<![\w/.])(\d{2,3}(?:\.\d{1,2})?)\s*(kg|lbs?)\b(?!\s*\/)/gi)].some((m) => Number(m[1]) * (/^k/i.test(m[2]) ? 1 : LB_TO_KG) >= 20);
+  const hers = grown || MOTHER.test(head) || NOT_BORN.test(head);
+  if (kg >= 20) return !hers && namesOperation(head);
+  return hers && !aboutNewborn(text);
+}
+
+function readWeightKg(text: string): [number, string] | undefined {
   type Kind = "now" | "plain" | "thing" | "parent" | "relative" | "newborn" | "unsure" | "weak" | "change" | "other";
   const found: { kg: number; metric: boolean; words: string; kind: Kind; bw?: boolean; donor?: boolean; its?: boolean }[] = [];
   let from = 0;
@@ -258,8 +279,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
   const grown = text.search(ADULT), small = text.search(CHILD);
   const birth = /\b(?:born|delivered|uncomplicated|normal|s\/p|via)\b/i.test(text) && !/\bg\d+ ?p\d/i.test(text);
   const ob = OBSTETRIC.test(text) && !newborn && !(birth && small >= 0 && grown < 0);
-  // S-651: "PDA ligation preemie 1.2 kg, 31F mom 77 kg": the age is the mother's. "Tear repair after 4 kg baby, 28F 70 kg": the patient's.
-  const adult = !(newborn && (MOTHERS_AGE.test(text) || NEWBORN_WORD.test(text) || /\b(?:preterm|\d\d ?-?weekers?)\b/i.test(text))) && ((ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small)));
+  const adult = !newborn && ((ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small)));
   // No adult weighs under 20 kg: what is left under that is a change, a load or a baby.
   if (adult) for (const f of found) if (f.kind === "thing" && f.kg >= 40) f.kind = "plain";
     else if (f.kg < 20 && f.kind !== "thing" && f.kind !== "newborn") f.kind = "change";

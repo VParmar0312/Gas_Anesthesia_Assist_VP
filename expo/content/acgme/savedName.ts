@@ -50,12 +50,15 @@ const TOLD = /\d[ \t]*(?:(?:y\/?o|yrs?|mo|wks?|[ymwd])[ \t]*)?[MF]\b.*\p{L}{3}/i
 function ownFirstName(name: string, before: string, after: string, staff: string[]): string | null {
   const first = /^,\s*(\p{L}[\p{L}’-]+)\s*(?:$|\n)/u.exec(after)?.[1];
   const line = before.slice(before.lastIndexOf("\n") + 1);
-  if (!first || !givenNames.has(first.toLowerCase()) || isKnown(first) || !TOLD.test(line) || PATIENT_HERE.test(line) || CUED.test(line)) return null;
-  const other = staff.map((s) => oneApostrophe(s.trim())).filter((s) => s && s.toLowerCase() !== name.toLowerCase());
+  if (!first || !givenNames.has(first.toLowerCase()) || isKnown(first) || !TOLD.test(line) || PATIENT_HERE.test(line) || CUED.test(line) || !OWN_CELL.test(line) || NOT_THEIRS.test(line) || NAMED.test(line)) return null;
+  const other = staff.map((s) => oneApostrophe(s.trim())).filter(Boolean);
   if (other.some((s) => s.toLowerCase() === first.toLowerCase() || [...line.matchAll(whole(s))].some((m) => !/^\s*,\s*\p{L}/u.test(line.slice(m.index + m[0].length))))) return null;
   return first;
 }
 
+const OWN_CELL = /(?:[|·\t]|\b(?:geta|ga|mac|lma|tiva|cse|general|spinal|epidural|regional|sedation|block))\s*$/i;
+const NOT_THEIRS = /(?:\b(?:patient|pt|name|surgeon|crna|srna|resident|fellow|nurse|rn|mother|father|mom|dad)|\b(?:mrn|dob|id)\b[^|]*)[\s|:(.-]*$/i;
+const NAMED = /\b(?:dr\.?|attending:?|anesthesiologist:?)[ \t]+(?:dr\.?[ \t]+)?\p{L}|\p{L},?[ \t]+(?:MD|DO)\b/iu;
 const CUED = new RegExp(`${PATIENT_CUE.source}|\\bname\\b[\\s:=-]*$`, "i");
 /** S-631: a board line without those whole names, cut before its attending is read: "Helen Marsh | CABG | Dr. Marsh".
  * `typed`: the line with the age that `text` has lost. */
