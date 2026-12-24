@@ -5,6 +5,7 @@
  */
 /** Everyday words, and those of a hospital's desks, phones and rooms. */
 const EVERYDAY =
+  "ec-ic ez-io rv-pa " +
   "abbott abduction abroad accepts acct ache acknowledge acknowledged activated acupuncture addendum administration " +
   "administrator aerosol affair affiliate afraid afternoon agency agreeable aide airborne aisle alaris album alias " +
   "alive allergist allied alternate amazing ambulate amended ample analyzer ancient anger angry animal announce " +

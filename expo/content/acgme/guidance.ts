@@ -90,9 +90,9 @@ export function plannedLine(ruleId: string, pages: readonly GasCase[], today: st
   return `Counts: ${n}${days.at(-1) === days[0] ? " " : ", the first "}${day}`;
 }
 
-/** About vacations, not one: "Vacation requests due", "Covering vacation", "No vacation", "Leave early". */
+/** About vacations, not one: "Vacation requests due", "Covering vacation", "No vacation", "Leave early", "Can leave at 3", "Back from leave". */
 const ABOUT_LEAVE =
-  /\b(blackout|requests?|deadline)\b|\b(no|cover(s|ing|age)?( for)?) (vacation|pto|leave)\b|\b(vacation|pto|leave) (\w+ )?(cover|coverage|relief|pool|due(?! to)|early)\b/i;
+  /\b(blackout|requests?|deadline)\b|\b(no|cover(s|ing|age)?( for)?|from|before|after) (vacation|pto|leave)\b|\bcan leave\b|\b(vacation|pto|leave) (\w+ )?(cover|coverage|relief|pool|due(?! to)|early|bids?|picks?|swaps?|ineligible|accrual|forms?)\b/i;
 /** A rotation away is work: it names its service, a site or a month. Any "Or..." or "Main..." reads as General OR, so that is no name. */
 const awayAtWork = (title: string) => /\baway (site|month)\b/i.test(title) || !["Other", "General OR"].includes(guessService(title));
 const namesTimeAway = ({ title }: Shift) =>

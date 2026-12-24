@@ -6,7 +6,7 @@ import { PanelRows, Progress } from "../../components/ui/clinical";
 import { Appear, Button, Card, Row, Txt } from "../../components/ui";
 import { textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
-import { majorityShort, majorityWords, needWords, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
+import { majorityShort, majorityWords, needWords, openCheck, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
 import type { Template } from "../../content/acgme/quickLog";
 import { rules } from "../../content/acgme/rules";
 import { startLine } from "../../content/acgme/startingTotals";
@@ -130,7 +130,7 @@ function paceLine(r: ProgressRow, yearCount: number): string {
     parts.push(`Expected ${r.undated ? "at least " : ""}${r.expected} by today`);
   // S-471: behind its number, and with too few open as well.
   if (r.status === "behind" && majorityShort(r)) parts.push(majorityWords(r));
-  if (openNotKnown(r)) parts.push("check on ACGME that more than half were open");
+  if (openNotKnown(r)) parts.push(openCheck);
   if (r.undated && r.status !== "met") parts.push("no forecast: ACGME's number has no dates");
   if (r.expected !== undefined && r.status !== "met" && !short) {
     if (r.forecast !== null && r.forecast !== undefined) parts.push(`forecast ${r.forecast} at this rate`);

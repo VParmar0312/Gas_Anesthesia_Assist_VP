@@ -144,7 +144,7 @@ by hand, unless that site is already in Gas; (b) a hospital name in a column hea
 
 **GAS2-S7-8: words beside a record number, phone or birth date (S-572).** Where: every note and typed field. Gas now takes a name
 there out ("MRN 1234567 J. Smith"). A single word it does not know goes too, so a rare trade name or eponym can be lost (about 8 of
-1,000 clinical words in lines that hold such a number; none in other text). Choices: (a) as built, hide it; (b) keep a lone unknown
+1,000 clinical words in lines that hold such a number). After "pt" a capital letter and an unknown word can go too, as an initial and a surname. Choices: (a) as built, hide it; (b) keep a lone unknown
 word, and with it a lone surname. Default: (a), because a missed name cannot be taken back.
 
 ## From the end of session 5 (22 December 2026)

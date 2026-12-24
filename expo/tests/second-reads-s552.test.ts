@@ -20,6 +20,7 @@ import { addDays } from "../content/serviceDay";
 import { recordKey, recordNumber } from "../content/storedCase";
 import { workdaysWithoutCase } from "../content/workdays";
 import * as todayView from "../features/today/todayView";
+import { type FilingStores, resetFilings } from "../services/filingRestore";
 import { editCaseFields, editPages, finishLogged } from "../services/workspaceLog";
 import { heldBy, launch, NOW, oldPhone, OLD_KEYS, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
@@ -136,6 +137,31 @@ test("S-552: Restore in Recovery does it", async (t) => {
   assert.deepEqual([asaOf(p.draft), asaOf(r), p.history.at(-1)!.added], [4, 4, HAD]);
 });
 
+test("S-552: on the case records Reset and Remove end with the match too, so no page says it is logged with no entry", async () => {
+  const stores = (a: Launch) => ({ filing: a.filing, log: a.log, workspace: a.pages, trash: a.trash }) as unknown as FilingStores;
+  const settled = async (a: Launch, what: string) => {
+    const b = await launch(a.disk);
+    await finishLogged(b.cases, NOW);
+    assert.equal(same(b.lists()), same(a.lists()), `${what}: nothing left for the next launch`);
+  };
+  const a = await launch(await oldPhone({ pages: [page("p1", ID)], log: [row(ID)], trash: [], filing: {} }));
+  await a.log.startFresh();
+  assert.deepEqual([one(a).page.loggedAt, a.lists().filing[ID]?.status], [undefined, "held"], "can be logged again, and is checked first");
+  await settled(a, "Reset case log");
+  const b = await launch(await oldPhone({ pages: [page("p1", ID)], log: [], trash: [], filing: { [ID]: submitted } }));
+  await resetFilings(stores(b), NOW);
+  assert.deepEqual([one(b).page.loggedAt, b.lists().filing[ID].status], [undefined, "held"]);
+  await settled(b, "Reset ACGME filing status");
+  // A page with no entry waits while another case is unread; Remove ends the wait.
+  const c = await launch(await oldPhone({ pages: [page("p1", ID)], log: [row("G-BBBBB")], trash: [], filing: {} }));
+  const n = c.disk.keys().map((k) => recordNumber(k)?.n).find((x) => x && c.disk.text(recordKey(x))!.includes("G-BBBBB"))!;
+  c.disk.manifest[recordKey(n)] = "{";
+  const d = await launch(c.disk);
+  await d.records.remove([n]);
+  assert.equal(one(d).page.loggedAt, undefined);
+  await settled(d, "Remove");
+});
+
 const facts = (c: AcgmeCase) => [asaOf(c), (c as ProcedureCase).emergency, c.ageBand];
 
 test("S-553: an edit of the site leaves the entry's class and band as they were, from every screen and on both back ends", async () => {
@@ -225,7 +251,7 @@ test("S-556: what every split of ACGME's own number decides is said on Progress,
   for (const [acgme, cases, open, group, line] of [
     [5, 40, 0, "Behind · 1", "0 open of 45, 5 unclassified; a majority of 20 needs up to 11 more open · "],
     [5, 40, 38, null, "Met · "],
-    [18, 12, 0, "Not known · 1", "Expected 17 by today · check on ACGME that more than half were open · "],
+    [18, 12, 0, "Not known · 1", "Expected 17 by today · check on ACGME how many were open: a majority of 20 is 11 · "],
   ] as const) {
     const { data, progress } = await app(t, { log: brains(cases, open), counts: { ...others, intracerebral: acgme } });
     const at = `${acgme} and ${open} of ${cases}`;
@@ -269,6 +295,26 @@ test("S-556: generated numbers: a row with ACGME's number stands where every spl
               seen[status] = (seen[status] ?? 0) + 1;
             }
   for (const status of ["met", "behind", "majority short", "on pace", "unsure", "not met"]) assert.ok(seen[status] > 50, `${status}: ${seen[status]}`);
+});
+
+test("S-556: where ACGME's own number leaves the open majority open, no screen says that fewer cases finish it than may be needed", async (t) => {
+  // 12 on ACGME, none here: 8 more make 20, but if none of the 12 were open it takes 11.
+  const { data, progress } = await app(t, { counts: { ...others, intracerebral: 12 } });
+  assert.match(card(progress.folded()).lines[1], / · check on ACGME how many were open: a majority of 20 is 11 · .* · at least 1\.3 a month to reach the minimum · /);
+  assert.ok(weekly(data).some((x) => x.props.accessibilityLabel === `${BRAIN}, 5 behind, at least 1.3 a month to finish`));
+  // "At least" exactly when some split of the unsaid cases takes more than the number that is named; "up to" when all take it or less.
+  const base = { id: "brain", ruleId: "intracerebral", title: BRAIN };
+  for (const minimum of [20, 30])
+    for (let completed = 0; completed <= 30; completed++)
+      for (let open = 0; open <= completed; open++)
+        for (let count = 0; count <= completed - open; count++) {
+          const row = { ...base, minimum, completed, open, unclassified: count, fromAcgme: { count, asOf: "2026-09-01" } };
+          const [r] = paceRows([row], LAST_YEAR, TODAY);
+          if (!r.missing) continue;
+          const takes = (all: number) => Math.max(minimum - completed, 11 - all, 0);
+          const want = takes(open) > r.missing ? "at least " : takes(open + count) < r.missing ? "up to " : "";
+          assert.equal(/^(at least |up to )?/.exec(needWords(r, "finish"))![0], want, JSON.stringify(row));
+        }
 });
 
 test("S-557: with the role set to student while Progress is open, the Log tab draws the case log", async (t) => {
@@ -376,6 +422,7 @@ test("S-555: an entry about vacations, or a rotation away, takes nobody off the 
   const NOW_ON = "On now: Cardiac, to Sun 3 Jan 2027";
   const week = (title: string): [string, string, string] => [title, "2026-12-21", "2026-12-28"];
   for (const title of [
+    "Vacation bids open", "Vacation picks", "Vacation swap", "PTO accrual reminder", "Clean PTO forms", "ICU (vacation ineligible)", "Return from vacation", "Back from leave", "Last day before vacation", "Can leave at 3 pm",
     "Vacation blackout", "No vacation", "No vacation or leave", "Vacation requests due", "PTO requests due", "Vacation request deadline", "Vacation coverage",
     "Covering vacation: Cardiac OR", "Coverage for PTO", "Covering for leave", "Vacation relief - Cardiac", "Vacation call pool", "Leave early",
     "Away - CHOP cardiac", "Away: Children's cardiac", "Cardiac (away)", "Away month", "Away site",

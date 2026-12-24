@@ -405,6 +405,8 @@ const SHORT_AGE =
 const TEMP_CUE =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
 
+/** Six digits or more with no label, in groups or not. */
+const BARE_NUMBER = /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g;
 const patterns: [IdentifierType, RegExp][] = [
   // Labelled identifiers and dates of birth. V-D52u (run 144): the cue must end its word, or the case-insensitive "DOB"
   // swallows any word that starts with it ("dobutamine" came back as a date of birth) and "born" swallows "borne".
@@ -564,7 +566,7 @@ const patterns: [IdentifierType, RegExp][] = [
   ],
   // Long numbers and codes (record, account, device, serial numbers)
   // Not "epi 1:200000".
-  ["ID", /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g],
+  ["ID", BARE_NUMBER],
   [
     "ID",
     /\b(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/g,
@@ -829,6 +831,16 @@ const EPONYM = new RegExp(
     ["bard", "port"],
     ["austin", "bunionectomy"],
     ["moore|austin moore|thompson", "hemi"],
+    ["brooke", "ileostomy(?![ \\t]+(?:takedown|reversal|revision|closure))"],
+    ["barnett", "pouch"],
+    ["ahmed", "valve(?![ \\t]+(?:re|surgery|leak|thromb))"],
+    ["syed", "template"],
+    ["craig", "needle[ \\t]+biopsy"],
+    ["wise", "pattern"],
+    ["millard", "rotation"],
+    ["kelly", "plication"],
+    ["johnson", "maneuver"],
+    ["pena", "procedure"],
     ["henry|thompson|gibson|watson[ -]jones", "approach"],
   ]
     .map(([name, after]) => `(?:${name.replace(" ", "[ \\t]+")})(?:['’]s?)?[ \\t]+(?:${after})`)
@@ -838,6 +850,12 @@ const EPONYM = new RegExp(
 /** A germ by the initial of its first word, and short forms written the same way: "Pt E. coli", "T. bili 3", "A. fib". */
 const NOT_INITIAL =
   /^(?:e\.[ \t]?(?:coli|faecalis)|c\.[ \t]?(?:diff|difficile|albicans)|s\.[ \t]?(?:aureus|epidermidis|pneumoniae|pyogenes)|k\.[ \t]?pneumoniae|h\.[ \t]?pylori|p\.[ \t]?aeruginosa|[td]\.[ \t]?bili|a\.[ \t]?fib)(?!\w)/i;
+/** The same with no point, and a rhythm, a blood type or a test: "Pt V tach arrest", "pt O neg", "Pt E coli UTI". With a
+ * point it is still an initial ("Pt V. Tach"). */
+const NO_INITIAL =
+  /^(?:e[ \t](?:coli|faecalis|faecium|cloacae)|c[ \t](?:diff?|difficile|albicans|perfringens)|[ns][ \t](?:aureus|epidermidis|pneumo(?:niae)?|pyogenes|meningitidis)|k[ \t]pneumo(?:niae)?|h[ \t](?:pylori|flu|influenzae)|p[ \t](?:aerug(?:inosa)?|mirabilis|mitrale)|m[ \t](?:spike|chesti)|[td][ \t]bili|v[ \t](?:tach|fib)|a[ \t](?:fib|flutter)|[abo][ \t](?:pos|neg)|d[ \t]dimer|b[ \t](?:natriuretic|lynch(?=[ \t]+(?:sutures?|stitch)))|n[ \t]acetylcysteine)(?![\w'’-])/i;
+/** Operations named after someone that have a word before the name: "Ivor Lewis", "bidirectional Glenn". */
+const EPONYM_BEFORE = /(?:\bivor[ \t]+(?=lewis\b)|\bbidirectional[ \t]+(?=glenn\b)|\bpentalogy of[ \t]+(?=cantrell\b)|\bcollett (?:and|&)[ \t]+(?=edwards\b)|\bmodified[ \t]+(?=dunn\b))/;
 
 /** The name that starts at `at`, or with `back` ends there: up to three words with their initials, on one line. */
 function nameBeside(text: string, at: number, back: boolean, staff: Staff): Span | null {
@@ -895,7 +913,9 @@ function nameBeside(text: string, at: number, back: boolean, staff: Staff): Span
   if (!words().length || !isName(words())) return null;
   const span: Span = [from + run[0].start, from + run.at(-1)!.end];
   const typed = text.slice(span[0], span[1] + 30);
-  return EPONYM.test(typed) || NOT_INITIAL.test(typed) ? null : span;
+  if (EPONYM.test(typed) || NOT_INITIAL.test(typed) || NO_INITIAL.test(typed)) return null;
+  const line = text.slice(Math.max(0, span[0] - 16), span[1]);
+  return new RegExp(`(?:${EPONYM_BEFORE.source})[a-z]+$`, "i").test(line) ? null : span;
 }
 
 /** A label before a number that is no person's: a device, a lot, a room. */
@@ -935,7 +955,7 @@ function extraNames(text: string, typed: string, staff: Staff): Span[] {
     // S-572: "Mr. J. Smith", "Pt: J Smith": the initials go with the surname after them, or alone ("Mr. T. 80M").
     const [initials] = /^(?:(?:[A-Z]\.[ \t]?)+|[A-Z][ \t]+(?=[A-Za-z]))/.exec(text.slice(at, at + 12)) ?? [];
     if (NOT_INITIAL.test(text.slice(at, at + 20))) continue;
-    if (initials) {
+    if (initials && !NO_INITIAL.test(text.slice(at, at + 24))) {
       const alone: Span | null = initials.includes(".") ? [at, at + initials.trimEnd().length] : null;
       const whole = nameBeside(text, at, false, staff);
       // In capitals a title needs a surname in capitals, as below: "MS J. flare", "MR. J. OYELARAN".
@@ -1274,7 +1294,15 @@ export function findIdentifiers(
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const start = m.index;
       const end = start + m[0].length;
-      if (found.some((f) => start < f.end && end > f.start)) continue;
+      if (found.some((f) => start < f.end && end > f.start)) {
+        // "3344556 3/4/1960" reads on into the date, already found: the record number before it goes by itself.
+        if (re === BARE_NUMBER)
+          for (const run of m[0].matchAll(/(?<!\d)\d{6,}(?!\d)/g)) {
+            const [a, b] = [start + run.index, start + run.index + run[0].length];
+            if (!found.some((f) => a < f.end && b > f.start)) found.push({ type, text: run[0], start: a, end: b });
+          }
+        continue;
+      }
       if (
         re === SHORT_AGE &&
         TEMP_CUE.test(text.slice(Math.max(0, start - 16), start))

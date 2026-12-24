@@ -265,3 +265,44 @@ test("S-573: on a phone the field takes the cursor when its sheet is up, and aga
   assert.equal(modal({ onShown }).onShow, onShown);
   assert.equal(modal({}).onShow, undefined);
 });
+
+test("S-572: a rhythm, blood type, germ or test after \"pt\" is no initial and surname, with no number on the line", () => {
+  for (const text of [
+    "Pt V tach arrest, shocked x2", "patient V fib", "Pt O neg blood ready", "pt B pos", "Pt A Pos", "Pt E coli UTI", "Pt C dif", "Pt T bili 3",
+    "Pt D dimer 900", "Pt M spike", "Pt B lynch suture placed", "Pt P mirabilis UTI",
+  ])
+    assert.equal(clean(text), text);
+  for (const [text, want] of [
+    ["Pt V Tachman TKA", "Pt [NAME] TKA"],
+    ["Pt O Negron", "Pt [NAME]"],
+    ["Pt B Lynch TKA", "Pt [NAME] TKA"],
+    ["Pt A Posada", "Pt [NAME]"],
+    ["Mr. V. Tach", "Mr. [NAME]"],
+  ])
+    assert.equal(clean(text), want);
+});
+
+test("S-572: an operation that Gas has a setup for stays beside a number, and a patient with that surname goes", () => {
+  for (const what of ["Ivor Lewis", "ivor lewis", "bidirectional Glenn", "pentalogy of Cantrell", "EC-IC bypass", "RV-PA conduit", "EZ-IO", "Brooke ileostomy", "Barnett pouch", "Ahmed valve", "Wise pattern reduction"]) {
+    assert.equal(clean(`${what} MRN 1234567`), `${what} [ID]`);
+    assert.equal(clean(`MRN 1234567 ${what}`), `[ID] ${what}`);
+  }
+  for (const [text, want] of [
+    ["MRN 1234567 Lewis esophagectomy", "[ID] [NAME] esophagectomy"],
+    ["MRN 1234567 Ahmed valve replacement", "[ID] [NAME] valve replacement"],
+    ["MRN 1234567 Brooke ileostomy takedown", "[ID] [NAME] ileostomy takedown"],
+    ["MRN 1234567 Glenn TKA", "[ID] [NAME] TKA"],
+  ])
+    assert.equal(clean(text), want);
+});
+
+test("S-572: a record number with no label goes before a date or a phone, and the name beside it", () => {
+  for (const [text, want] of [
+    ["Tellez 3344556 3/4/1960 TKA", "[NAME] [ID] [DATE] TKA"],
+    ["3344556 1960-03-04 TKA", "[ID] [DATE] TKA"],
+    ["Tellez 3344556 555-123-4567", "[NAME] [ID] [CONTACT]"],
+    ["MRN 1234567 3344556", "[ID] [ID]"],
+    ["BP 3/4/1960 120 80 72", "BP [DATE] 120 80 72"],
+  ])
+    assert.equal(clean(text), want);
+});

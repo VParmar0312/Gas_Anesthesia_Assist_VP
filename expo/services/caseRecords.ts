@@ -360,7 +360,8 @@ export class CaseRecords implements Cases {
   // ---- Recovery (§7) ----
 
   /**
-   * S-552: what a recovery brought back is matched as at launch (finishLogged), in the same job, so no edit comes between.
+   * S-552: what a recovery brought back, or left behind, is matched as at launch (finishLogged), in the same job, so no
+   * edit comes between: after Reset case log a page no longer says that it is logged.
    * The recovery is saved by then: a match the phone refuses is left for the next launch.
    */
   rejoin = (): Promise<void> => finishLogged({ load: this.load, change: (fn) => this.apply(fn) }, this.now()).catch(() => {});
@@ -503,6 +504,7 @@ export class CaseRecords implements Cases {
       }
       await this.settleCopies().catch(() => {});
       this.publish();
+      await this.rejoin();
     });
   /**
    * For the raw export, by key: the records from memory, unreadable ones as they were read at launch. Only when the load
@@ -640,6 +642,7 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
       this.own++;
       await this.records.apply((now) => ({ next: { ...now, [this.part]: next }, result: undefined }));
       await this.copies.removeOld(copies, raw, async () => true);
+      await this.records.rejoin();
     });
   startFresh = () => this.recoverWith(this.initial);
   recoverPrevious = () =>

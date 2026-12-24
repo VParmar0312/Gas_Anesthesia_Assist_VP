@@ -106,6 +106,9 @@ export const openOwed = (r: Split): number =>
 export const openNotKnown = (r: Pick<RequirementRow, "ruleId"> & Split): boolean =>
   r.ruleId === "intracerebral" && !!r.fromAcgme && (r.open === undefined || (tooFew(r.completed, r.open) && mayBeOpen(r)));
 
+/** What to look up for a row that is openNotKnown. Not "more than half": 10 of 18 are, but it takes 11; 11 of 30 are not, and are enough. */
+export const openCheck = `check on ACGME how many were open: a majority of ${BRAIN_MINIMUM} is ${OPEN_MAJORITY}`;
+
 /** "8 open of 20, 2 unclassified; a majority of 20 needs up to 3 more open", for a row that is majorityShort. */
 export const majorityWords = (r: Split): string =>
   `${r.open} open of ${r.completed}${r.unclassified ? `, ${r.unclassified} unclassified` : ""}; a majority of ${BRAIN_MINIMUM} needs ${r.unclassified ? "up to " : ""}${openOwed(r)} more open`;
@@ -115,12 +118,14 @@ const missingIn = (r: Split & Pick<RequirementRow, "minimum">): number => Math.m
 
 /**
  * "1.8 a month to finish", or "11 more to finish" with less than a month left (S-558); "" when nothing is missing. S-580:
- * "up to" where fewer do if the cases that do not say so were open.
+ * "up to" where fewer do if the cases that do not say so were open, and "at least" where the open majority may take more
+ * than the minimum itself, which ACGME's number does not say (openNotKnown).
  */
 export function needWords(r: RequirementRow & Partial<Pick<PaceRow, "missing" | "perMonth">>, to: string): string {
   if (!r.missing) return "";
   const least = missingIn({ ...r, open: r.open === undefined ? undefined : r.open + (r.unclassified ?? 0), unclassified: 0 });
-  return `${least < r.missing ? "up to " : ""}${r.perMonth ? `${r.perMonth} a month` : `${r.missing} more`} to ${to}`;
+  const more = openNotKnown(r) && OPEN_MAJORITY - (r.open ?? 0) > r.missing;
+  return `${more ? "at least " : least < r.missing ? "up to " : ""}${r.perMonth ? `${r.perMonth} a month` : `${r.missing} more`} to ${to}`;
 }
 
 const isMet = (r: RequirementRow): boolean => r.completed >= r.minimum && !majorityShort(r) && !openNotKnown(r);

@@ -134,7 +134,7 @@ test("S-542: with a number from ACGME nothing is said of how many were open", as
   await data.startingTotalsStore.update(() => typed({ ...others, intracerebral: 18 }));
   const { bar, lines } = card(progress.folded(), BRAIN);
   assert.deepEqual([bar.value, bar.start, bar.owed], [30, 18, 0]);
-  assert.match(lines[1], /check on ACGME that more than half were open/);
+  assert.match(lines[1], /check on ACGME how many were open: a majority of 20 is 11/);
   assert.equal(words(progress.folded()).some((x) => /more open|a majority of 20 needs/.test(x)), false);
   assert.ok(words(progress.folded()).includes("Not known · 1"));
   assert.ok(words(weekly(data)).some((x) => x.startsWith("No minimum is known to be behind.")));
