@@ -84,6 +84,15 @@ attending, as now; (b) leave the attending empty and ask whenever nothing on the
 of the wrong attendings left in our made-up boards, and asks on some ordinary boards that end in the attending. If
 nothing is decided: (a) stays.
 
+**GAS2-S9-9: doses for an attending, from the drug pages of 24 Dec 2026.** If nothing is decided, each stays as shown.
+(1) Calcium gluconate 1 g for magnesium toxicity: over 3 min (Gaba 3e Event 88) or 10 min (Chestnut 6e ch 35); the page
+shows both. (2) Glycopyrrolate for bradycardia: the page leads with the label's 0.1 mg and notes Gaba's 0.2 mg (Event 22).
+(3) Severe bronchospasm crisis page, ipratropium 0.5 mg nebulized: its source (M&M 7e ch 13) gives it for COPD; under
+anesthesia Gaba gives 8 puffs of ipratropium combined with albuterol. (4) The same page's epinephrine bolus (0.1–1 mcg/kg),
+epinephrine infusion (0.02–0.1 mcg/kg/min) and ketamine (0.5–1 mg/kg) are higher than Gaba's Event 29 (0.1 mcg/kg;
+5–20 ng/kg/min; 10 mg every 3 min). (5) Some case setups pair neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg, less
+than the label's ratio (S-721).
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
