@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { metrics, Tone } from "../../constants/theme";
+import { metrics, space, Tone } from "../../constants/theme";
 import { Button } from "./Button";
 import { CautionGlyph } from "./Card";
 import { Icon } from "./Icon";
@@ -26,7 +26,7 @@ import { useReducedMotion } from "./useReducedMotion";
  * fades in over metrics.motion.settleMs (160 ms, under the spec's 200 ms); with Reduce Motion it is simply there.
  * Opacity only: nothing moves, and the text can be read from the first frame by VoiceOver.
  */
-export function Appear({ children }: PropsWithChildren) {
+export function Appear({ children, gap }: PropsWithChildren<{ gap?: number }>) {
   const reduced = useReducedMotion();
   const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
@@ -40,7 +40,7 @@ export function Appear({ children }: PropsWithChildren) {
       useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [opacity, reduced]);
-  return <Animated.View style={{ opacity }}>{children}</Animated.View>;
+  return <Animated.View style={{ opacity, gap }}>{children}</Animated.View>;
 }
 /** How far a changed line rises into place, in points. */
 export const RISE_PT = 6;
@@ -226,7 +226,7 @@ export function Accordion({
           </View>
           <Icon name={open ? "chevron-up" : "chevron-down"} color={t.tones[tone].ink} scale={fontScale} />
         </Pressable>
-        {open && <Appear>{children}</Appear>}
+        {open && <Appear gap={space.md}>{children}</Appear>}
       </View>
     );
   return (
@@ -268,7 +268,7 @@ export function Accordion({
           label
         )}
       </Pressable>
-      {open && <Appear>{children}</Appear>}
+      {open && <Appear gap={space.md}>{children}</Appear>}
     </View>
   );
 }

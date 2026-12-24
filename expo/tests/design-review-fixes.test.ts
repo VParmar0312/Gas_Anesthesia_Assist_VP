@@ -261,3 +261,9 @@ test("S-503: a unit's slash is held on the phone, a marked break stays, and the 
   assert.ok(keepTogether(highlightParts("18 units/kg/hr")).some((p) => p.strong && p.unit === "\u00A0units/kg/hr"));
   assert.ok(doseLineRuns("18 units/kg/hr").some((x) => x.kind === "unit" && x.text === "\u00A0units/kg/hr"));
 });
+
+test("S-649: what a fold opens is spaced as the page around it is, in both kinds of fold", () => {
+  const src = flat("components", "ui", "Appear.tsx");
+  assert.match(src, /<Animated\.View style=\{\{ opacity, gap \}\}>/);
+  assert.equal(src.match(/\{open && <Appear gap=\{space\.md\}>\{children\}<\/Appear>\}/g)?.length, 2);
+});

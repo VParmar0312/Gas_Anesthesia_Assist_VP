@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 458 | 651 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 459 | 652 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -919,6 +919,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-646 Small ends of filing after S-494 | todo |  | [D-59: 2.0 finish line] Severity 1; 23 Dec 2026, from the code. (1) A page that fails to load, or loads and then closes, each time is opened again without a limit. (2) After leaving and reopening a submitted case Gas forgets that a list page showed its label (Not on ACGME is offered again, still with a question). (3) Text typed in a required field Gas does not know is seen only after Read the page again. (4) The card can say "ACGME's page had X" of a value Gas filled before the case was changed. (5) A case said never to have arrived loses that mark if it is then held or marked Already on ACGME and let go. (6) A long field name breaks inside the word at the largest text. Close test: one test for each. |
 | S-647 On the v1.0.0 pages the first tap on a chip with the keyboard up only closes the keyboard | done | expo/features/V1Scroll.tsx, app/appstore/references.tsx; tests/field-in-sheets-s611.test.ts S-647 | [D-59: 2.0 finish line] Severity 2, older; review of S-612, 23 Dec 2026, by reading. The scroll views now keep the keyboard and let the tap act, as every Gas 2.0 page does. To be seen on the simulator with S-612. |
 | S-648 A number field drawn a second time takes no touch on the iPhone | done | expo/features/KeyboardDone.tsx HOLDER; tests/progress-ends-s542.test.ts; iPhone SE simulator 23 Dec 2026, before and after | [D-59: 2.0 finish line] Severity 4, older: since a Done bar was first drawn (U4.6, S-090, calculators; every number field since S-526). Found on the simulator at the looks for S-612: on the v1.0.0 pediatric page "Use slider" and then "Type a value" left both fields dead until the app was started again; the same with the page as it was before S-611. The live view tree showed why: React Native reuses the empty holder of the Done bar, does not hide it the second time, and lays it over the field (375 by 57 points). Mended in the one shared part: the holder stands in a box that takes no touch. No unit test can show the fault itself, so the smoke flow has a step for it. |
+| S-649 What a fold opens has no space between its parts | done | expo/components/ui/Appear.tsx; tests/design-review-fixes.test.ts S-649; iPhone SE simulator 23 Dec 2026, before (Change details) and after (Preferences) | [D-59: 2.0 finish line] Severity 1, older: the fade round a fold's contents dropped the page's spacing, so headings stood on the chips above them in all 28 folds. 12 points now, as on the page. |
 
 ### Phase B. Baseline, design system and UI/UX
 

@@ -59,7 +59,7 @@ test("Y-12: content that answers a tap fades in within the spec's 200 ms, never 
   assert.match(appear, /useReducedMotion\(\)/);
   assert.match(appear, /if \(reduced\) \{\s*opacity\.setValue\(1\);/);
   assert.match(appear, /duration: metrics\.motion\.settleMs/);
-  assert.match(ui, /\{open && <Appear>\{children\}<\/Appear>\}/, "an opened accordion fades in");
+  assert.match(ui, /\{open && <Appear gap=\{space\.md\}>\{children\}<\/Appear>\}/, "an opened accordion fades in");
   // The notices that answer a save, an undo or a failure.
   // U3.5 (S-007): the save receipt is the kit's toast, which fades in over settleMs and at once with Reduce Motion.
   assert.match(read("quicklog"), /<Toast\s+message=\{`Saved /);
