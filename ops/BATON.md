@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac, going on after UltraCode session 8 (owner, 23 Dec 2026: keep working for 8 hours, one session after another) |
+| Held by | Claude Opus 5.6 on the Mac, in sessions 9 and 10 of UltraCode (owner, 23 Dec 2026: keep working for 8 hours, one session after another) |
 | Updated | 2026-12-24 UTC |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this docs commit. App code: 43b6f6cb, on `main`, gate 13 of 13 (scratch/ultracode/s247/gate2) |
-| Last reviewed commit | 43b6f6cb, read by independent agents (3f18818c too: it had brought in S-669 and S-670). 5f2eb75f is a part mend, see the two rows |
-| Starting checks | 3,811 tests; e2e 161; the rest in HANDOFF section 3 |
-| Row in hand | Six units in worktrees under scratch/ultracode/nx.noindex/wt (s9r-names, -weights, -filing, -large, -backup, -search), briefs in scratch/ultracode/s9r/args; nothing of them is committed |
-| Next step | Land the six units, each as its own commit, S-669 and S-670 first. Then V-D52z, K-29a, K-21. S-002 needs an iPhone. Session 9 of the program (release) waits for GAS2-PROD-2 and GAS2-L17-1 |
+| Last pushed commit | this docs commit. App code: e3786dec. `main` is at 3d79914f, gate 13 of 13; it must not move before S-760 (1) to (5) are mended and the gate is green |
+| Last reviewed commit | da3079c4, read by independent agents: nine weight faults (S-760) and six screen faults (S-761) |
+| Starting checks | 4,016 tests; the rest in HANDOFF section 3 |
+| Row in hand | Seven units in worktrees under scratch/ultracode/nx.noindex/wt (s10-joint, -record, -people, -drugs3, -crisis3, -formnames, -unread), briefs in scratch/ultracode/s10/args; not committed until each is landed |
+| Next step | Land each unit as its own commit, s10-joint (S-760) first; the full gate; then fast-forward `main` |
 | Uncommitted intentions | None. Not looked at on a simulator: S-353 with an older log, S-515, the held older case, S-524 (a value the page chose), VoiceOver, Reduce Motion, a phone with a home bar for S-611. Nothing was tried on the live ACGME form (S-459) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
