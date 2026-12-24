@@ -107,7 +107,10 @@ const EXPECTED: Record<string, string> = {
   // diff against the commit before showed that page only, 664 before and after (was dbd85a0608b28c6c).
   // S-366 (21 Dec 2026, D-120): rx-dantrolene's dose line no longer says "max 10 mg/kg" and its note names the sources
   // that set no limit; a JSON diff showed that page only, 664 before and after (was 3858a84fadf62cbe).
-  catalog: "9d9907ea982d5c1f",
+  // V-D52z (24 Dec 2026): rx-albuterol-salbutamol and rx-ipratropium carry the GINA 2026 doses from 6 years up and say
+  // which v1 doses GINA does not give; rx-meperidine-demerol's note names Ehrenwerth 2e ch 14 for 12.5–25 mg. A JSON diff
+  // showed those three pages only, none added or removed (was 9d9907ea982d5c1f).
+  catalog: "796361e11c389a97",
   drugs: "e36c7a7933e4a7eb",
   drugDetails: "83ad42c39cfbcd70",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff

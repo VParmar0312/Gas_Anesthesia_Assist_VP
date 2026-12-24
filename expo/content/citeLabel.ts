@@ -13,6 +13,7 @@ const BOOKS: [RegExp, string][] = [
   [/^millers8-ch(\d+)$/, "Miller's Basics 8e ch $1"],
   [/^jaffe6-(.+)$/, "Jaffe 6e $1"],
   [/^gaba3e?/, "Gaba 3e"],
+  [/^ehrenwerth2-ch(\d+)$/, "Ehrenwerth 2e ch $1"],
 ];
 
 /** A few words naming one source: the registry's `short`, a book and chapter, or "Author year" for a paper. */
@@ -28,7 +29,30 @@ export function shortCite(id: string): string {
   return s ? s.title.split(/ [•.(]/)[0] : id;
 }
 
-/** At most three names, joined by " · ". */
+/**
+ * S-149: every name on a drug page's line, none hidden behind a count; the chapters of one book after its one name
+ * ("M&M 7e ch 11, 12").
+ */
+export function citeNames(ids: string[]): string {
+  const names = new Map<string, number[]>();
+  for (const name of new Set(ids.map(shortCite))) {
+    const chapter = /^(.+ ch) (\d+)$/.exec(name);
+    const key = chapter?.[1] ?? name;
+    names.set(key, [...(names.get(key) ?? []), ...(chapter ? [Number(chapter[2])] : [])]);
+  }
+  return [...names]
+    .map(([name, chapters]) => (chapters.length ? `${name} ${chapters.sort((a, b) => a - b).join(", ")}` : name))
+    .join(" · ");
+}
+
+/** S-149: what the two line openings mean, once on a page that shows "Checked against:". */
+export const CITE_KEY =
+  "“Source” is where a dose comes from. “Checked against” is what a dose was compared with, or corrected to.";
+
+/**
+ * At most three names, joined by " · ". The tools' lines (content/toolLive.ts): Gas knows its own saved tool notes by
+ * these exact words (gasToolLines), so they stay as they are.
+ */
 export function citeList(ids: string[], max = 3): string {
   const names = [...new Set(ids.map(shortCite))];
   return names.length > max
@@ -45,7 +69,7 @@ export function doseCiteLine(
 ): string | null {
   if (!check) return null;
   if (check.doseSources?.length)
-    return `Source: ${citeList(check.doseSources)}`;
+    return `Source: ${citeNames(check.doseSources)}`;
   return checkedAgainstLine(check);
 }
 
@@ -58,7 +82,19 @@ export function checkedAgainstLine(
   check: Pick<DrugCheck, "sources"> | undefined,
 ): string | null {
   const books = check?.sources.filter((id) => !id.startsWith("lit-")) ?? [];
-  return books.length ? `Checked against: ${citeList(books, 2)}` : null;
+  return books.length ? `Checked against: ${citeNames(books)}` : null;
+}
+
+/**
+ * S-155: the line under the notes or contraindications, where they hold a dose. The text there is Gas's own, so the line
+ * says what its doses were checked against.
+ */
+export function fieldCiteLine(
+  check: Pick<DrugCheck, "fieldSources"> | undefined,
+  field: "notes" | "contraindications",
+): string | null {
+  const ids = check?.fieldSources?.[field];
+  return ids ? `Checked against: ${citeNames(ids)}` : null;
 }
 
 /** A textbook chapter or a paper, as opposed to a label or a guideline. */
@@ -108,14 +144,17 @@ const isBook = (id: string) => BOOKS.some(([re]) => re.test(id));
  * and other guidelines or labels are left out on purpose: the record ties some of them to adult doses only
  * (meperidine's Kranke 2002 to shivering, scopolamine's PONV consensus to the adult patch), so a line may name fewer
  * sources than were checked (Epinephrine's Cardona 2020 is tied to the pediatric IM dose and is not named), never one
- * that was not. Lead's fixes after the U2.8c reviews (19 Dec 2026).
+ * that was not. Lead's fixes after the U2.8c reviews (19 Dec 2026). S-150, S-155: where the pediatric dose has sources of
+ * its own on record (fieldSources), the line names those.
  */
 export function pediatricCiteLine(
   check:
-    | Pick<DrugCheck, "name" | "sources" | "doseSources" | "corrections">
+    | Pick<DrugCheck, "name" | "sources" | "doseSources" | "fieldSources" | "corrections">
     | undefined,
 ): string | null {
   if (!check) return null;
+  const own = check.fieldSources?.pediatricDose;
+  if (own) return `Checked against: ${citeNames(own)}`;
   const corrected = check.corrections.pediatricDose;
   const named = corrected
     ? (check.doseSources ?? []).filter((id) => !isBookOrPaper(id))
@@ -127,5 +166,5 @@ export function pediatricCiteLine(
     from.length ? (check.doseSources ?? []) : check.sources
   ).filter(isBook);
   const names = [...from, ...books];
-  return names.length ? `Checked against: ${citeList(names)}` : null;
+  return names.length ? `Checked against: ${citeNames(names)}` : null;
 }

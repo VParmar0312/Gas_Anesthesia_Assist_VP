@@ -542,7 +542,7 @@ test("D-86: label and guideline values replace the v1 doses the owner asked to c
   assert.match(d("Protamine").dose, /no more than 50 mg over 10 min/);
   assert.match(d("Atropine").dose, /^Bradycardia: 1 mg IV, repeat every 3–5 min, max 3 mg/);
   assert.equal(d("Adenosine").dose, "6 mg rapid IV push into a large vein with a saline flush; 12 mg once if needed");
-  assert.match(d("Albuterol (Salbutamol)").dose, /4 puffs \(100 mcg each\), one at a time, every 20 min in the first hour/);
+  assert.match(d("Albuterol (Salbutamol)").dose, /4–6 puffs \(100 mcg each\), one at a time, q20–30min ×3 \(severe: 6–10 puffs\)/);
   assert.match(d("Albuterol (Salbutamol)").pediatricDose!, /≤ 5 y: 4 or more puffs/);
   assert.match(d("Ipratropium").pediatricDose!, /4 puffs \(20 mcg each\) by spacer, or 0\.25 mg nebulized/);
   assert.match(d("Neostigmine").dose, /0\.015–0\.03 mg\/kg IV; shallow block .* 0\.04–0\.05 mg\/kg IV/);
@@ -943,11 +943,15 @@ test("V-D52u (run 144, hemostatics and methadone): six v1 fields change across t
     ["Methadone", "label-methadone-inj"],
     ["Idarucizumab (Praxbind)", "label-praxbind"],
     ["Desmopressin (DDAVP)", "label-desmopressin-inj"],
-    ["Dantrolene", "label-dantrium-iv"],
-    ["Dantrolene", "label-ryanodex"],
   ] as const) {
     assert.ok(sources[id], `${id} registered`);
     assert.ok(check(name).doseSources!.includes(id), `${name}: ${id}`);
+  }
+  // V-D52z: the dantrolene labels give another dose (from 1 mg/kg, at most 10 mg/kg), so the page lists them and its
+  // note reads them, but they are not named as the source of "10 mg/kg is not a hard limit".
+  for (const id of ["label-dantrium-iv", "label-ryanodex"]) {
+    assert.ok(sources[id] && dan.sources.includes(id), id);
+    assert.ok(!dan.doseSources!.includes(id), id);
   }
   assert.match(allDrugs.find((d) => d.name === "Desmopressin (DDAVP)")!.dose, /max 20–24 mcg/, "v1 text kept");
 });
@@ -1065,7 +1069,7 @@ test("V-D52u (run 144, vasoactives): the labels change eleven v1 fields across s
 
   for (const [name, id] of [
     ["Epinephrine", "label-epinephrine"],
-    ["Vasopressin", "label-vasostrict"],
+    ["Vasopressin", "label-vasopressin"],
     ["Dobutamine", "label-dobutamine"],
     ["Milrinone", "label-milrinone"],
     ["Hydralazine", "label-hydralazine-inj"],

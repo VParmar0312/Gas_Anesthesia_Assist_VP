@@ -23,9 +23,9 @@ import {
   type DoseFact,
   type DrugSection,
 } from "../content/drugDetails";
-import { checkedDrugs, drugCheckFor } from "../content/drugChecks";
+import { checkedDrugs, drugCheckFor, type DrugCheck } from "../content/drugChecks";
 import { agentKey } from "../content/appstore/library";
-import { doseCiteLine, pediatricCiteLine, shortCite } from "../content/citeLabel";
+import { citeNames, doseCiteLine, fieldCiteLine, pediatricCiteLine } from "../content/citeLabel";
 import { doseChip, doseChipSpan, leadAndValue, type DoseChip } from "../utils/highlight";
 import { doseRows } from "./doseRows";
 
@@ -97,9 +97,10 @@ export type PageSection = {
   /** The body as written; the page draws it as its lines (content/bodyLines.ts), open in both views. */
   text: string;
   /**
-   * D-86: the one source line under a dose this section holds (a v1 pediatric dose), or null. Always "Checked
-   * against:": a corrected pediatric dose names its correcting label or guideline first, then textbook chapters; an
-   * uncorrected one names the textbook chapters the drug was checked against (content/citeLabel.ts).
+   * D-86: the one source line under a dose this section holds (a v1 pediatric dose; S-155: a dose in the notes or the
+   * contraindications), or null. Always "Checked against:": a corrected pediatric dose names its correcting label or
+   * guideline first, then textbook chapters; an uncorrected one names the textbook chapters the drug was checked
+   * against (content/citeLabel.ts).
    */
   cite: string | null;
   /** A reconciled label fact (drug-1): its label section shows in In-depth. */
@@ -160,6 +161,22 @@ export function v1For(ref: DrugReference): Drug | undefined {
   );
 }
 
+/**
+ * S-150: drug-11's label text gives no dose; it sends the reader to three crisis references, and its one recorded source
+ * covers only the first (anaphylaxis), so its line names all three.
+ */
+const LABEL_SOURCES: Record<string, string[]> = { "11": ["rcuk", "aha2025-acls", "last"] };
+
+/** D-86: the source line of the section that shows this v1 field, where it holds a dose. */
+const sectionCite = (id: DrugSection | undefined, check: DrugCheck | undefined) =>
+  id === "pediatrics"
+    ? pediatricCiteLine(check)
+    : id === "pearls"
+      ? fieldCiteLine(check, "notes")
+      : id === "contraindications"
+        ? fieldCiteLine(check, "contraindications")
+        : null;
+
 const styleOf = (id: DrugSection) => sections.find((s) => s.id === id)!;
 
 export function drugPage(
@@ -170,6 +187,7 @@ export function drugPage(
     const v1 = v1For(ref);
     const check = v1 ? drugCheckFor(v1.name) : undefined;
     const facts = drugDetails[ref.id] ?? {};
+    const labelSources = LABEL_SOURCES[ref.id] ?? [ref.source];
     const labelRows = (ref.id === "1" ? propofolDoses : []).map((d) => ({
       ...d,
       ...leadAndValue(d.amount),
@@ -194,7 +212,7 @@ export function drugPage(
       scope: ref.scope,
       labelRows,
       labelDose: labelRows.length ? undefined : ref.dose,
-      labelCite: `Source: ${shortCite(ref.source)}`,
+      labelCite: `Source: ${citeNames(labelSources)}`,
       v1,
       v1Cite: v1 ? doseCiteLine(check) : null,
       rows: v1 ? doseRows(`drug-${ref.id}`, v1.dose) : null,
@@ -211,9 +229,8 @@ export function drugPage(
             tone: s.tone,
             icon: s.icon,
             text,
-            // D-86: every pediatric dose says what it was checked against (a corrected one names its correcting
-            // label or guideline first): content/citeLabel.ts pediatricCiteLine.
-            cite: s.id === "pediatrics" && !fact ? pediatricCiteLine(check) : null,
+            // D-86: every dose here says what it was checked against (content/citeLabel.ts); a label fact has its own line.
+            cite: fact ? null : sectionCite(s.id, check),
             fact,
           },
         ];
@@ -223,7 +240,7 @@ export function drugPage(
       context: ref.learn,
       depth: labelRows.length > 0 || Object.keys(facts).length > 0,
       related: ref.related,
-      sources: [ref.source, ...(check?.sources ?? [])],
+      sources: [...new Set([...labelSources, ...(check?.sources ?? [])])],
       dose: ref,
     };
   }
@@ -241,7 +258,7 @@ export function drugPage(
         tone: style.tone,
         icon: style.icon,
         text: s.body,
-        cite: id === "pediatrics" ? pediatricCiteLine(check) : null,
+        cite: sectionCite(id, check),
       };
     });
   // U2.8c fix (critic, hierarchy): Contraindications leaves the v1 order for the place under the dose; the other
@@ -265,7 +282,7 @@ export function drugPage(
     textbooks: check?.textbook ?? [],
     depth: false,
     related: entry.related,
-    sources: entry.sources,
+    sources: [...new Set(entry.sources)],
     dose: { name: entry.title, dose: v1.dose },
   };
 }

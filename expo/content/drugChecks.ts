@@ -39,6 +39,11 @@ export type DrugCheck = {
    * corrected or confirmed against a named source; otherwise the line says which books the page was checked against.
    */
   doseSources?: string[];
+  /**
+   * S-155: the sources that hold the doses in one other field, where they are not the adult dose's own: the notes, the
+   * contraindications, or a pediatric dose. Each source named here gives every amount it is named for.
+   */
+  fieldSources?: Partial<Record<"pediatricDose" | "notes" | "contraindications", string[]>>;
 };
 
 const ch9 = ["mm7-ch9", "barash9-ch19"];
@@ -254,6 +259,7 @@ export const drugChecks: DrugCheck[] = [
         "Longer acting than midazolam. ICU sedation. Status epilepticus: 4 mg IV at 2 mg/min at 18 years or older, repeated once after 10–15 min if seizures continue. Dilute 1:1 before IV use and give no faster than 2 mg/min. Propylene glycol toxicity with prolonged infusion; no dose adjustment needed in hepatic disease or the elderly, but halve it with probenecid or valproate.",
     },
     doseSources: ["label-lorazepam-inj", "mm7-ch9"],
+    fieldSources: { notes: ["label-lorazepam-inj"] },
     notVerified: ["Onset 1–5 min IV"],
   },
 ];
@@ -370,6 +376,7 @@ drugChecks.push(
         "Histamine release → hypotension/bronchospasm. Active metabolite (M6G) accumulates in renal failure. Intrathecal: a single 0.2–1 mg injection (M&M gives 0.1–0.5 mg), not repeated; epidural 5 mg lumbar, then 1–2 mg, up to 10 mg a day.",
     },
     doseSources: ["label-duramorph", "label-morphine-inj", "mm7-ch10", "barash9-ch20"],
+    fieldSources: { notes: ["label-duramorph", "mm7-ch10"] },
     notVerified: [
       "PCA 1–2 mg every 8–10 min (Barash gives 1 mg, 5-min lockout; no label read has a PCA regimen)",
       "Pediatric 0.05–0.1 mg/kg every 2–4 h (neither label gives a pediatric dose)",
@@ -473,7 +480,7 @@ drugChecks.push(
   {
     name: "Meperidine (Demerol)",
     checkedOn: ON,
-    sources: [...ch10, "lit-kranke2002", "label-demerol"],
+    sources: [...ch10, "lit-kranke2002", "ehrenwerth2-ch14", "label-demerol"],
     textbook: [
       {
         title: "Shivering",
@@ -481,7 +488,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: 12.5–25 mg IV for shivering",
-        body: "In a systematic review of 20 placebo-controlled trials (Kranke 2002), meperidine 25 mg IV stopped postoperative shivering within 5 min with a number needed to treat of 1.3, level with clonidine 150 mcg as the best result; the review reports its meperidine results for 25 mg. M&M 7e ch 10 gives 10–25 mg. The app's earlier 25–50 mg reached twice the studied dose in a drug whose metabolite causes seizures.",
+        body: "In a systematic review of 20 placebo-controlled trials (Kranke 2002), meperidine 25 mg IV stopped postoperative shivering within 5 min with a number needed to treat of 1.3, level with clonidine 150 mcg as the best result; the review reports its meperidine results for 25 mg. M&M 7e ch 10 gives 10–25 mg and Ehrenwerth 2e ch 14 gives 12.5–25 mg. The app's earlier 25–50 mg reached twice the studied dose in a drug whose metabolite causes seizures.",
       },
       {
         title: "Cautions",
@@ -504,7 +511,8 @@ drugChecks.push(
       "Analgesic 0.5–1 mg/kg (the label doses adults 50–150 mg, not per kilogram)",
       "Onset and duration (not in the label)",
     ],
-    doseSources: ["mm7-ch10", "lit-kranke2002", "label-demerol"],
+    doseSources: ["mm7-ch10", "lit-kranke2002", "ehrenwerth2-ch14", "label-demerol"],
+    fieldSources: { pediatricDose: ["label-demerol", "mm7-ch10"] },
   },
 );
 
@@ -562,6 +570,7 @@ drugChecks.push(
     ],
     corrections: {},
     doseSources: ["mm7-ch11", "label-rocuronium"],
+    fieldSources: { notes: ["label-rocuronium", "mm7-ch11"] },
     notVerified: ["Pediatric 0.6 mg/kg IV"],
   },
   {
@@ -664,6 +673,7 @@ drugChecks.push(
       "Asthma as a relative contraindication",
     ],
     doseSources: ["barash9-ch21", "lit-fuchsbuder2023", "label-bloxiverz"],
+    fieldSources: { notes: ["label-bloxiverz", "mm7-ch12"] },
   },
   {
     name: "Sugammadex",
@@ -698,7 +708,7 @@ drugChecks.push(
   {
     name: "Epinephrine",
     checkedOn: ON,
-    sources: [...vaso, "lit-cardona2020", "lit-holden2018", "aha2025-acls", "label-epinephrine"],
+    sources: [...vaso, "lit-cardona2020", "lit-holden2018", "aha2025-acls", "aha2025-pals", "label-epinephrine"],
     textbook: [
       {
         title: "Doses",
@@ -722,7 +732,9 @@ drugChecks.push(
       pediatricDose:
         "ACLS: 0.01 mg/kg IV; Anaphylaxis: 0.01 mg/kg IM up to 0.3 mg under 30 kg, then 0.3–0.5 mg IM, no more than 0.5 mg per injection",
     },
-    doseSources: ["label-epinephrine", "mm7-ch14", "lit-cardona2020"],
+    doseSources: ["label-epinephrine", "mm7-ch14", "lit-cardona2020", "aha2025-acls"],
+    // S-150: the 0.01 mg/kg IV arrest dose is the 2025 AHA/AAP one; the label gives no arrest dose.
+    fieldSources: { pediatricDose: ["label-epinephrine", "aha2025-pals", "mm7-ch14"] },
     notVerified: ["Vasopressor bolus 10–20 mcg"],
   },
   {
@@ -783,8 +795,9 @@ drugChecks.push(
       "barash9-ch39",
       "lit-mentzelopoulos2012",
       "lit-holmberg2022",
+      "lit-wenzel2004",
       "aha2025-acls",
-      "label-vasostrict",
+      "label-vasopressin",
     ],
     textbook: [
       {
@@ -814,7 +827,8 @@ drugChecks.push(
       notes:
         "No tachycardia. Effective in catecholamine-resistant shock (ACE inhibitor or ARB hypotension, vasoplegia). Adjunct in septic shock. Cardiac arrest: not on the AHA 2025 algorithm (epinephrine 1 mg every 3–5 min is the vasopressor); 40 units added no overall benefit in trials.",
     },
-    doseSources: ["label-vasostrict", "barash9-ch13", "barash9-ch39"],
+    doseSources: ["label-vasopressin", "barash9-ch13", "barash9-ch39"],
+    fieldSources: { notes: ["aha2025-acls", "lit-wenzel2004", "lit-mentzelopoulos2012"] },
     notVerified: ["Bolus 1–4 units (no source read gives one)"],
   },
   {
@@ -1078,6 +1092,7 @@ drugChecks.push(
       "Leber optic atrophy as a contraindication",
     ],
     doseSources: ["label-nipride", "mm7-ch15"],
+    fieldSources: { notes: ["label-nipride", "mm7-ch15"] },
   },
 );
 
@@ -1116,7 +1131,7 @@ drugChecks.push(
   {
     name: "Lidocaine (IV)",
     checkedOn: ON,
-    sources: [...arr, "aha2025-acls"],
+    sources: [...arr, "aha2025-acls", "barash9-ch55"],
     textbook: [
       {
         title: "Doses",
@@ -1129,10 +1144,11 @@ drugChecks.push(
     ],
     corrections: {},
     notVerified: [
-      "Analgesic 1–1.5 mg/kg before incision",
+      "Giving the analgesic bolus before incision (Barash 9e ch 55 gives 0.5–1.5 mg/kg during surgery, then an infusion)",
       "Pediatric doses",
     ],
     doseSources: ["aha2025-acls", "stoelting6-ch21"],
+    fieldSources: { pediatricDose: ["stoelting6-ch21", "barash9-ch13"], notes: ["barash9-ch55"] },
   },
   {
     name: "Adenosine",
@@ -1166,7 +1182,7 @@ drugChecks.push(
   {
     name: "Atropine",
     checkedOn: ON,
-    sources: ["mm7-ch13", "mm7-ch12", "barash9-ch13", "aha2025-acls"],
+    sources: ["mm7-ch13", "mm7-ch12", "barash9-ch13", "aha2025-acls", "aha2025-pals"],
     textbook: [
       {
         title: "Doses",
@@ -1187,9 +1203,10 @@ drugChecks.push(
     },
     notVerified: [
       "Myasthenia gravis as a contraindication",
-      "Pediatric 0.1 mg minimum and 0.5 mg maximum",
     ],
-    doseSources: ["aha2025-acls", "mm7-ch13"],
+    // The reversal doses per mg of neostigmine are in ch 12.
+    doseSources: ["aha2025-acls", "mm7-ch12", "mm7-ch13"],
+    fieldSources: { pediatricDose: ["aha2025-pals", "mm7-ch13"], notes: ["aha2025-pals"] },
   },
   {
     name: "Metoprolol (IV)",
@@ -1428,9 +1445,10 @@ drugChecks.push(
     notVerified: [
       "Onset 1–3 min; duration 1–2 hr",
       "Pediatric 0.1–0.15 mg/kg IV",
-      "Cyclosporine interaction; diphenhydramine dose for extrapyramidal reactions",
+      "Cyclosporine interaction",
     ],
     doseSources: ["ponv5", "label-metoclopramide"],
+    fieldSources: { notes: ["label-metoclopramide", "mm7-ch17"] },
   },
   {
     name: "Droperidol",
@@ -1600,6 +1618,7 @@ drugChecks.push(
         "None in the label. Caution: hereditary fructose intolerance (the 5 g dose holds 4 g of sorbitol)",
     },
     doseSources: ["label-praxbind", "lit-pollack2017"],
+    fieldSources: { contraindications: ["label-praxbind"] },
     notVerified: ["Onset and 24 h duration"],
   },
   {
@@ -1766,11 +1785,12 @@ drugChecks.push(
     ],
     corrections: {},
     doseSources: ["label-magnesium-sulfate", "barash9-ch16"],
+    fieldSources: { notes: ["label-magnesium-sulfate", "barash9-ch16"] },
     notVerified: [
       "Bronchospasm 2 g IV with no infusion time (Barash: over 30–60 min)",
       "Myasthenia gravis contraindication",
       "Pediatric 25–50 mg/kg (max 2 g)",
-      "Calcium gluconate 1 g as the reversal dose (Barash gives calcium 5–10 mEq)",
+      "Calcium gluconate as the salt for reversal (the label gives 10–20 mL of a 5% calcium solution, 0.5–1 g; Barash gives calcium 5–10 mEq)",
     ],
   },
   {
@@ -1795,7 +1815,9 @@ drugChecks.push(
     corrections: {
       dose: "MH treatment: 2.5 mg/kg IV bolus; repeat q5–10min until signs resolve. A total of 10 mg/kg is not a hard limit: keep giving it while signs persist, and also reassess the diagnosis with expert help. Maintenance: 1 mg/kg q4–6h x24–48h",
     },
-    doseSources: ["mh", "lit-rosenberg2015", "mm7-ch52", "lit-jsa-mh2025", "label-dantrium-iv", "label-ryanodex"],
+    // The two labels give another dose (from 1 mg/kg, 10 mg/kg at most), so they are named in the note, not here.
+    doseSources: ["mh", "lit-rosenberg2015", "mm7-ch52", "lit-jsa-mh2025"],
+    fieldSources: { notes: ["label-dantrium-iv"] },
     notVerified: [
       "Repeat every 5–10 min (M&M every 5 min; the labels say continuous push)",
       "Maintenance every 4–6 h (M&M every 6 h; the labels give oral dosing after a crisis)",
@@ -1830,7 +1852,7 @@ drugChecks.push(
   {
     name: "Ketorolac",
     checkedOn: ON,
-    sources: [...pain, "label-ketorolac"],
+    sources: [...pain, "label-ketorolac", "lit-spindler1990"],
     textbook: [
       {
         title: "Dose",
@@ -1853,11 +1875,11 @@ drugChecks.push(
         "120 mg/day (60 mg/day if ≥ 65 y, < 50 kg or renal impairment); no more than 5 days in all",
     },
     notVerified: [
-      "Equivalence to about 10 mg morphine",
       "Pediatric 0.5 mg/kg (max 30 mg) (the US label does not include children)",
       "Neuraxial hematoma and age over 65 cautions",
     ],
     doseSources: ["label-ketorolac", "barash9-ch55"],
+    fieldSources: { notes: ["lit-spindler1990"] },
   },
   {
     name: "Acetaminophen IV (Ofirmev)",
@@ -1956,21 +1978,24 @@ drugChecks.push(
         body: "Stoelting 6e ch 25: inhaled short-acting β2 agonists are the mainstay for bronchospasm, wheeze and airflow obstruction, acting within minutes and lasting up to 4–6 h; albuterol can also be given IV, but IV and inhaled β2 agonists bronchodilate equally and IV routes cause more side effects, so inhaled therapy is first line. Systemic absorption causes tremor and tachycardia, hyperglycemia, hypokalemia and hypomagnesemia; in severe asthma PaO₂ may fall 5 mm Hg or more from vasodilation in poorly ventilated lung; tolerance shortens the effect with regular use. Barash 9e ch 13: β2 selectivity is lost at larger doses, bringing β1 effects (tachycardia, arrhythmias).",
       },
       {
-        title: "Gas follows: 4 puffs at a time, repeated in the first hour",
-        body: "GINA 2026: inhaled salbutamol by pMDI and spacer is the usual bronchodilator, for example 4 puffs taken one at a time and repeated during the first hour, more for a severe attack; 2.5 mg by nebulizer where a spacer cannot be used. Intravenous β2 agonists are not supported for most severe exacerbations. Children 5 years and under: 4 or more puffs (100 mcg) by spacer with a face mask if needed, or 2.5 mg nebulized, every 20 min up to 3 times. High doses bring tachycardia, hypokalemia and lactic acidosis. Stoelting 6e ch 25: inhaled and IV β2 agonists bronchodilate equally, and IV routes cause more side effects.",
+        title: "Gas follows: 4–6 puffs at a time, up to 3 times",
+        body: "GINA 2026: inhaled salbutamol by pMDI and spacer is the usual bronchodilator, for example 4 puffs taken one at a time and repeated during the first hour, more for a severe attack; 2.5 mg by nebulizer where a spacer cannot be used. From 6 years up: 4–6 puffs or 2.5 mg nebulized in a moderate attack, 6–10 puffs or 5 mg in a severe one, 20–30 min apart, up to 3 times; in a mild one 4 puffs, repeated once after 30–60 min if needed. Intravenous β2 agonists are not supported for most severe exacerbations. Children 5 years and under: 4 or more puffs (100 mcg) by spacer with a face mask if needed, or 2.5 mg nebulized, every 20 min up to 3 times. High doses bring tachycardia, hypokalemia and lactic acidosis. Stoelting 6e ch 25: inhaled and IV β2 agonists bronchodilate equally, and IV routes cause more side effects.",
       },
     ],
-    // D-86 (V-D52f9): exacerbation doses from GINA 2026; IV β2 agonists are not routinely supported.
+    // D-86 (V-D52f9, V-D52z): exacerbation doses from GINA 2026 (Boxes 9-4 and 9-6 from 6 years, 12-4 below); it does not
+    // support routine IV β2 agonists and gives no IV dose, and neither does Stoelting.
     corrections: {
       dose:
-        "MDI with spacer: 4 puffs (100 mcg each), one at a time, every 20 min in the first hour, more if severe; Neb: 2.5 mg every 20 min × 3; IV not routinely recommended (where available: 0.25–0.5 mg over 15 min)",
+        "MDI with spacer: 4–6 puffs (100 mcg each), one at a time, q20–30min ×3 (severe: 6–10 puffs); Neb: 2.5 mg q20–30min ×3 (severe: 5 mg); IV not routinely recommended (0.25–0.5 mg over 15 min is not in GINA or Stoelting)",
       pediatricDose:
-        "≤ 5 y: 4 or more puffs (100 mcg) by spacer, or 2.5 mg nebulized, every 20 min up to 3 times, then reassess",
+        "≤ 5 y: 4 or more puffs (100 mcg) by spacer, or 2.5 mg nebulized, every 20 min up to 3 times, then reassess; ≥ 6 y: 4–6 puffs, or 2.5 mg nebulized, q20–30min ×3 (severe: 6–10 puffs, or 5 mg)",
     },
     notVerified: [
+      "IV 0.25–0.5 mg over 15 min (no source read gives an IV dose)",
       "MAOI and tricyclic interactions",
     ],
     doseSources: ["gina2026", "stoelting6-ch25"],
+    fieldSources: { pediatricDose: ["gina2026"] },
   },
   {
     name: "Ipratropium",
@@ -1983,20 +2008,23 @@ drugChecks.push(
       },
       {
         title: "Gas follows: add it to albuterol in moderate or severe attacks",
-        body: "GINA 2026: in the emergency department, salbutamol with ipratropium lowered hospital admission compared with salbutamol alone in adults and children with moderate or severe exacerbations, with less nausea and tremor; it added nothing for children already admitted. Children 5 years and under: 4 puffs of 20 mcg by spacer, or 0.25 mg nebulized, with each salbutamol dose, up to 3 times. M&M gives 0.5 mg nebulized for adults.",
+        body: "GINA 2026: in the emergency department, salbutamol with ipratropium lowered hospital admission compared with salbutamol alone in adults and children with moderate or severe exacerbations, with less nausea and tremor; it added nothing for children already admitted. Children 5 years and under: 4 puffs of 20 mcg by spacer, or 0.25 mg nebulized, with each salbutamol dose, up to 3 times; from 6 years up, the same doses. M&M gives 0.5 mg nebulized for adults, twice the GINA dose.",
       },
     ],
-    // D-86 (V-D52f9): children's dose from GINA 2026 (4 puffs of 20 mcg, or 0.25 mg nebulized, with each SABA dose).
+    // D-86 (V-D52f9, V-D52z): doses from GINA 2026 (4 puffs of 20 mcg, or 0.25 mg nebulized, with each SABA dose, at any
+    // age); the adult 0.5 mg nebulized is M&M's.
     corrections: {
+      dose:
+        "MDI with spacer: 4 puffs every 20–30 min up to 3 times (2–4 puffs is not in GINA); Neb: 0.5 mg (GINA: 0.25 mg) every 20–30 min up to 3 times, with albuterol",
       pediatricDose:
-        "≤ 5 y: 4 puffs (20 mcg each) by spacer, or 0.25 mg nebulized, with each albuterol dose, up to 3 times",
+        "≤ 5 y: 4 puffs (20 mcg each) by spacer, or 0.25 mg nebulized, with each albuterol dose, up to 3 times; ≥ 6 y: the same, in a moderate or severe attack",
     },
     notVerified: [
-      "MDI 2–4 puffs every 20 min × 3",
       "Onset 15–30 min; duration 4–6 hr",
-      "Adult MDI 2–4 puffs (GINA gives no adult puff count; the HFA label's COPD maximum is 12 inhalations a day)",
+      "Adult MDI 2–4 puffs (GINA gives 4; the HFA label's COPD maximum is 12 inhalations a day)",
     ],
     doseSources: ["gina2026", "mm7-ch13"],
+    fieldSources: { pediatricDose: ["gina2026"] },
   },
 );
 

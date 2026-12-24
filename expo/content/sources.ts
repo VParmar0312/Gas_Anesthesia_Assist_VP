@@ -436,10 +436,11 @@ Object.assign(sources, {
     title:
       "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 17 (Adjuncts to Anesthesia)",
     version:
-      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 17, Figure 17–2 (Apfel simplified risk score, from the 2014 consensus guidelines)",
+      "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 17, Figure 17–2 (Apfel simplified risk score, from the 2014 consensus guidelines) and the H1-receptor antagonist section (read 24 Dec 2026)",
     url: "",
     checked: "2026-12-03",
-    scope: "PONV risk about 10, 20, 40, 60, 80% with 0–4 Apfel factors",
+    scope:
+      "PONV risk about 10, 20, 40, 60, 80% with 0–4 Apfel factors; diphenhydramine 25–50 mg oral, IM or IV every 3–6 h, drug-induced extrapyramidal effects among its uses",
   },
   "barash9-ch23": {
     id: "barash9-ch23",
@@ -1486,11 +1487,11 @@ Object.assign(sources, {
     title:
       "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 55 (Acute Pain Management)",
     version:
-      "Cullen et al.; Wolters Kluwer 2024; ch 55, Table 55-12 (Opioid Equianalgesic Dosing), Table 55-15 (morphine to methadone) and the opioid-dependent patient section",
+      "Cullen et al.; Wolters Kluwer 2024; ch 55, Table 55-12 (Opioid Equianalgesic Dosing), Table 55-15 (morphine to methadone), the opioid-dependent patient section and Table 55-7 (intraoperative multimodal analgesia; read 24 Dec 2026)",
     url: "",
     checked: "2026-12-01",
     scope:
-      "Equianalgesic doses to morphine 10 mg IV = 30 mg oral; methadone ratio variable; new opioid at less than 50% of the calculated equianalgesic dose",
+      "Equianalgesic doses to morphine 10 mg IV = 30 mg oral; methadone ratio variable; new opioid at less than 50% of the calculated equianalgesic dose; intraoperative IV lidocaine 0.5–1.5 mg/kg then 1–1.5 mg/kg/h, opioid sparing",
   },
   "cdc-opioid-2022": {
     id: "cdc-opioid-2022",
@@ -1813,7 +1814,7 @@ sources["mm7-ch12"] = {
   url: "",
   checked: "2026-12-05",
   scope:
-    "Neostigmine and other cholinesterase inhibitors, anticholinergic pairing, sugammadex",
+    "Neostigmine and other cholinesterase inhibitors, anticholinergic pairing (per 1 mg of neostigmine, glycopyrrolate 0.2 mg or atropine 0.4 mg), sugammadex",
 };
 sources["barash9-ch21"] = {
   id: "barash9-ch21",
@@ -3246,11 +3247,12 @@ sources["aha2025-pals"] = {
   id: "aha2025-pals",
   title:
     "Lasa JJ, et al. Part 8: Pediatric Advanced Life Support: 2025 American Heart Association and American Academy of Pediatrics Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation 2025;152(16 Suppl 2):S479–S537. PMID 41122885",
-  version: "2025 guideline; numbers read from the 2025 AHA/AAP PALS cardiac arrest algorithm sheet",
+  version: "2025 guideline; numbers read from the 2025 AHA/AAP PALS cardiac arrest and bradycardia algorithm sheets",
   url: "https://doi.org/10.1161/CIR.0000000000001368",
-  checked: "2026-12-12",
+  checked: "2026-12-24",
   scope:
-    "Pediatric cardiac arrest: first shock 2 J/kg, second 4 J/kg, later shocks at least 4 J/kg up to 10 J/kg or the adult dose; epinephrine IV/IO 0.01 mg/kg every 3–5 min, maximum 1 mg per dose (V-calc pediatric defibrillation and epinephrine)",
+    "Pediatric cardiac arrest: first shock 2 J/kg, second 4 J/kg, later shocks at least 4 J/kg up to 10 J/kg or the adult dose; epinephrine IV/IO 0.01 mg/kg every 3–5 min, maximum 1 mg per dose (V-calc pediatric defibrillation and epinephrine). Bradycardia: epinephrine IV/IO 0.01 mg/kg, maximum 1 mg; atropine IV/IO 0.02 mg/kg, may repeat once, minimum dose 0.1 mg, maximum single dose 0.5 mg",
+  short: "AHA 2025 PALS",
 };
 
 sources["lit-rosenberg2015"] = {
@@ -3606,6 +3608,29 @@ sources["lit-mentzelopoulos2012"] = {
     "Vasopressin regimens did not improve sustained ROSC, long-term survival or neurological outcome overall versus epinephrine alone; possible benefit in asystole",
 };
 
+sources["lit-wenzel2004"] = {
+  id: "lit-wenzel2004",
+  title:
+    "Wenzel V, Krismer AC, Arntz HR, et al. A comparison of vasopressin and epinephrine for out-of-hospital cardiopulmonary resuscitation. N Engl J Med 2004;350(2):105–113. PMID 14711909",
+  version: "Randomized trial, 1,186 adults analyzed; abstract read 24 Dec 2026",
+  url: "https://doi.org/10.1056/NEJMoa025431",
+  checked: "2026-12-24",
+  scope:
+    "Two injections of vasopressin 40 IU or epinephrine 1 mg, then epinephrine if needed: no difference in hospital admission in ventricular fibrillation or pulseless electrical activity; more admissions and discharges with vasopressin in asystole",
+};
+
+// S-155 (read 24 December 2026).
+sources["lit-spindler1990"] = {
+  id: "lit-spindler1990",
+  title:
+    "Spindler JS, Mehlisch D, Brown CR. Intramuscular ketorolac and morphine in the treatment of moderate to severe pain after major surgery. Pharmacotherapy 1990;10(6 Pt 2):51S–58S. PMID 2082314",
+  version: "Open randomized study, 227 patients; abstract read 24 Dec 2026",
+  url: "https://pubmed.ncbi.nlm.nih.gov/2082314/",
+  checked: "2026-12-24",
+  scope:
+    "Ketorolac 30 mg IM as needed gave equal or better pain relief than morphine 10 mg IM after major surgery, each with other analgesics allowed, and was better tolerated",
+};
+
 sources["lit-holmberg2022"] = {
   id: "lit-holmberg2022",
   title:
@@ -3813,7 +3838,7 @@ sources["label-flumazenil"] = {
   checked: "2026-12-16",
   scope:
     "Reversal of benzodiazepine sedation: 0.2 mg IV over 15 s, then 0.2 mg every 60 s up to 4 more doses, total 1 mg; resedation: repeat every 20 min, no more than 1 mg at a time and 3 mg per hour; overdose: most respond to 1–3 mg, rarely up to 5 mg; children: 0.01 mg/kg (up to 0.2 mg), total 0.05 mg/kg or 1 mg",
-  short: "FDA label (Flumazenil)",
+  short: "FDA label (flumazenil)",
 };
 sources["label-bloxiverz"] = {
   id: "label-bloxiverz",
@@ -3899,11 +3924,11 @@ sources["label-brevibloc"] = {
 sources["label-cleviprex"] = {
   id: "label-cleviprex",
   title: "Chiesi • Cleviprex (clevidipine) emulsion (DailyMed)",
-  version: "SPL published 17 Nov 2025; dosage and pharmacology sections read 16 Dec 2026",
+  version: "SPL published 17 Nov 2025; dosage and pharmacology sections read 16 and 24 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9290625-b723-4eda-bab8-a97bef6041f6",
-  checked: "2026-12-16",
+  checked: "2026-12-24",
   scope:
-    "Most patients received 16 mg/h or less; limited experience up to 32 mg/h; because of the lipid load, no more than 1000 mL (an average of 21 mg/h) per 24 h; little experience beyond 72 h",
+    "Start 1–2 mg/h, doubled at first every 90 s, then smaller steps every 5–10 min; most reach the target at about 4–6 mg/h. Most patients received 16 mg/h or less; limited experience up to 32 mg/h; because of the lipid load, no more than 1000 mL (an average of 21 mg/h) per 24 h; little experience beyond 72 h",
   short: "FDA label (Cleviprex)",
 };
 sources["label-nipride"] = {
@@ -3913,17 +3938,17 @@ sources["label-nipride"] = {
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5acf0836-93ff-4064-b888-3f560e8a558d",
   checked: "2026-12-16",
   scope:
-    "Start 0.3 mcg/kg/min, titrate every few minutes to effect or to the maximum 10 mcg/kg/min; at the maximum rate cyanide buffering is exceeded in under an hour, so keep it as short as possible",
+    "Start 0.3 mcg/kg/min, titrate every few minutes to effect or to the maximum 10 mcg/kg/min; above 2 mcg/kg/min cyanide is made faster than the body clears it; at the maximum rate cyanide buffering is exceeded in under an hour, so keep it as short as possible",
   short: "FDA label (Nipride RTU)",
 };
 sources["label-ofirmev"] = {
   id: "label-ofirmev",
   title: "Ofirmev (acetaminophen) injection, repackaged label (HF Acquisition) (DailyMed)",
-  version: "SPL published 24 Feb 2020; dosage and pharmacology sections read 16 Dec 2026",
+  version: "SPL published 24 Feb 2020; dosage and pharmacology sections read 16 and 24 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9a38f63a-8852-6dab-e053-2a95a90a90d6",
-  checked: "2026-12-16",
+  checked: "2026-12-24",
   scope:
-    "15-min infusion; 50 kg and over: 1000 mg every 6 h or 650 mg every 4 h, maximum 4000 mg/day; under 50 kg and children 2–12 years: 15 mg/kg every 6 h or 12.5 mg/kg every 4 h, maximum 75 mg/kg/day; infants 29 days–2 years 15 mg/kg every 6 h, maximum 60 mg/kg/day; neonates 12.5 mg/kg every 6 h, maximum 50 mg/kg/day",
+    "15-min infusion; 50 kg and over: 1000 mg every 6 h or 650 mg every 4 h, maximum 4000 mg/day; under 50 kg and children 2–12 years: 15 mg/kg every 6 h or 12.5 mg/kg every 4 h, maximum 75 mg/kg/day; infants 29 days–2 years 15 mg/kg every 6 h, maximum 60 mg/kg/day; neonates to 28 days, premature ones born at 32 weeks or more included, 12.5 mg/kg every 6 h, maximum 50 mg/kg/day (under 2 years the label doses fever, not pain)",
   short: "FDA label (Ofirmev)",
 };
 sources["label-ketorolac"] = {
@@ -3944,16 +3969,16 @@ sources["label-protamine"] = {
   checked: "2026-12-16",
   scope:
     "Very slow IV injection over 10 min in doses not over 50 mg; because protamine itself anticoagulates, more than 50 mg over a short period only if clearly needed",
-  short: "FDA label (Protamine)",
+  short: "FDA label (protamine)",
 };
 sources["label-metoclopramide"] = {
   id: "label-metoclopramide",
   title: "Cardinal Health • Metoclopramide injection (DailyMed)",
-  version: "SPL published 9 Nov 2026; dosage and pharmacology sections read 16 Dec 2026",
+  version: "SPL published 9 Nov 2026; dosage and pharmacology sections read 16 Dec 2026, warnings 24 Dec 2026",
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=917494a9-cff1-4ee6-9523-e112120373c5",
-  checked: "2026-12-16",
+  checked: "2026-12-24",
   scope:
-    "Undiluted IV doses slowly, allowing 1–2 min for 10 mg (rapid injection causes intense anxiety and restlessness); diluted infusions over at least 15 min; PONV: 10 mg IM near the end of surgery, 20 mg may be used",
+    "Undiluted IV doses slowly, allowing 1–2 min for 10 mg (rapid injection causes intense anxiety and restlessness); diluted infusions over at least 15 min; PONV: 10 mg IM near the end of surgery, 20 mg may be used; acute dystonic reaction: diphenhydramine 50 mg IM",
   short: "FDA label (metoclopramide)",
 };
 sources["aha2025-acls"] = {
@@ -3963,20 +3988,20 @@ sources["aha2025-acls"] = {
   version:
     "2025 guideline; doses read from the 2025 AHA adult cardiac arrest, bradycardia and tachycardia algorithm sheets (owner's Drive). The owner's copy of the Part 9 article (Drive, 16 Dec 2026) is a web print: its supportive text is readable, but the numbered recommendation tables, their Class and Level of Evidence, and the figures carry no text in it, and some lines are cut at the right margin",
   url: "https://doi.org/10.1161/CIR.0000000000001376",
-  checked: "2026-12-16",
+  checked: "2026-12-24",
   scope:
-    "Cardiac arrest: epinephrine 1 mg IV/IO every 3–5 min; amiodarone 300 mg then 150 mg, or lidocaine 1–1.5 mg/kg then 0.5–0.75 mg/kg; no vasopressin on the arrest algorithm. Bradycardia: atropine 1 mg, repeat every 3–5 min, maximum 3 mg; epinephrine infusion 2–10 mcg/min. Tachycardia: adenosine 6 mg rapid push with flush, 12 mg if needed; amiodarone 150 mg over 10 min then 1 mg/min. From the Part 9 supportive text (read 16 Dec 2026): the drugs it groups as nonvasopressors in arrest (antiarrhythmics, magnesium, sodium bicarbonate, calcium, steroids) have not definitively improved survival, though some may help selected patients",
+    "Cardiac arrest: epinephrine 1 mg IV/IO every 3–5 min; amiodarone 300 mg then 150 mg, or lidocaine 1–1.5 mg/kg then 0.5–0.75 mg/kg; no vasopressin on the arrest algorithm. Bradycardia: atropine 1 mg, repeat every 3–5 min, maximum 3 mg; if it fails, dopamine infusion 5–20 mcg/kg/min or epinephrine infusion 2–10 mcg/min. Tachycardia: adenosine 6 mg rapid push with flush, 12 mg if needed; amiodarone 150 mg over 10 min then 1 mg/min. From the Part 9 supportive text (read 16 Dec 2026): the drugs it groups as nonvasopressors in arrest (antiarrhythmics, magnesium, sodium bicarbonate, calcium, steroids) have not definitively improved survival, though some may help selected patients",
   short: "AHA 2025 ACLS",
 };
 
 sources["gina2026"] = {
   id: "gina2026",
   title: "Global Initiative for Asthma. Global Strategy for Asthma Management and Prevention, 2026 update",
-  version: "GINA 2026 Strategy Report (PDF from ginasthma.org), chapters 9 and 12, Box 12-4; read 16 Dec 2026",
+  version: "GINA 2026 Strategy Report (PDF from ginasthma.org), chapters 9 and 12, Boxes 9-4, 9-6 and 12-4; read 16 and 24 Dec 2026",
   url: "https://ginasthma.org/2026-gina-strategy-report/",
-  checked: "2026-12-16",
+  checked: "2026-12-24",
   scope:
-    "Exacerbations: inhaled salbutamol by pMDI and spacer, e.g. 4 puffs one at a time, repeated in the first hour (more for severe); IV β2 agonists not routinely supported; adding ipratropium in the emergency department for moderate–severe attacks lowered admissions in adults. Children 5 years and under: 4 or more puffs (100 mcg) by spacer or 2.5 mg nebulized, every 20 min up to 3 times; ipratropium 4 puffs of 20 mcg (or 0.25 mg nebulized) with each, up to 3 times",
+    "Exacerbations: inhaled salbutamol by pMDI and spacer, e.g. 4 puffs one at a time, repeated in the first hour (more for severe). From 6 years up (Boxes 9-4 and 9-6), puffs of 100 mcg, 20–30 min apart, up to 3 times: 4–6 puffs or 2.5 mg nebulized if moderate, 6–10 puffs or 5 mg nebulized if severe; mild, 4 puffs, repeated once after 30–60 min if needed; ipratropium 4 puffs of 20 mcg or 0.25 mg nebulized with it if moderate or severe. IV β2 agonists not routinely supported, and no IV dose given; adding ipratropium in the emergency department for moderate–severe attacks lowered admissions in adults. Children 5 years and under: 4 or more puffs (100 mcg) by spacer or 2.5 mg nebulized, every 20 min up to 3 times; ipratropium 4 puffs of 20 mcg (or 0.25 mg nebulized) with each, up to 3 times",
   short: "GINA 2026",
 };
 
@@ -4102,8 +4127,9 @@ sources["label-epinephrine"] = {
   short: "FDA label (epinephrine)",
 };
 
-sources["label-vasostrict"] = {
-  id: "label-vasostrict",
+// S-151: one DailyMed document, one id: this fuller record replaces the one built from content/drugs.ts.
+sources["label-vasopressin"] = {
+  id: "label-vasopressin",
   title: "Par Health USA • Vasostrict (vasopressin) Injection (DailyMed)",
   version:
     "SPL published 20 May 2026; Dosage and Administration, Contraindications, Pediatric Use and Clinical Pharmacology sections; read 16 Dec 2026",
@@ -4111,7 +4137,6 @@ sources["label-vasostrict"] = {
   checked: "2026-12-16",
   scope:
     "Vasodilatory shock: post-cardiotomy 0.03-0.1 units/minute, septic shock 0.01-0.07 units/minute, started at the bottom of the range and titrated up by 0.005 units/minute every 10-15 min to the blood pressure target, then tapered by 0.005 units/minute every hour after 8 hours off catecholamines; diluted to 0.1 or 1 unit/mL; limited data above 0.1 (post-cardiotomy) and 0.07 (septic) units/minute. Apparent half-life at these rates 10 minutes or less. No bolus dose. Contraindicated only in allergy to vasopressin or, for the 10 mL multiple-dose vial, to chlorobutanol; safety and effectiveness in children with vasodilatory shock not established",
-  // U2.8c fix (D-86): the title names the brand, Vasostrict; label-vasopressin (drug-14's own) is "FDA label (vasopressin)".
   short: "FDA label (Vasostrict)",
 };
 
@@ -4209,7 +4234,7 @@ sources["label-duramorph"] = {
   checked: "2026-12-16",
   scope:
     "Intravenous 2-10 mg per 70 kg, titrated. Epidural: 5 mg in the lumbar region may relieve pain for up to 24 hours, then 1-2 mg increments if an hour brings no relief, and not more than 10 mg in 24 hours. Intrathecal: usually a tenth of the epidural dose, a single injection of 0.2-1 mg for up to 24 hours; repeated intrathecal injections are not recommended. Keep neuraxial use to the lumbar area and the epidural route in preference to the intrathecal one; observe in a fully equipped and staffed setting for at least 24 hours, because single-dose neuraxial morphine can depress respiration up to 24 hours later; naloxone 0.6 mg/hr for 24 hours may reduce intrathecal side effects",
-  short: "FDA label (DURAMORPH)",
+  short: "FDA label (Duramorph)",
 };
 
 sources["label-praxbind"] = {
@@ -4279,7 +4304,7 @@ sources["label-magnesium-sulfate"] = {
   url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea05b8f9-6e11-45c3-824a-4a78818019df",
   checked: "2026-12-16",
   scope:
-    "Indicated to prevent and control seizures in preeclampsia and eclampsia. Severe preeclampsia or eclampsia: total initial dose 10-14 g; 4 g IV at no more than 150 mg/minute except in severe eclampsia with seizures, with 4-5 g IM into each buttock, or 1-2 g/hour by constant IV infusion after the IV dose; no more than 30-40 g in 24 hours. Reflexes fade above about 4 mEq/L and vanish near 10 mEq/L, where respiratory paralysis and heart block can occur; renal excretion only, so caution in renal impairment. Contraindication as printed: IV magnesium is not to be given to mothers with toxemia in the 2 hours before delivery. Continuous use beyond 5-7 days in pregnancy can cause fetal hypocalcemia and bone abnormalities",
+    "Indicated to prevent and control seizures in preeclampsia and eclampsia. Severe preeclampsia or eclampsia: total initial dose 10-14 g; 4 g IV at no more than 150 mg/minute except in severe eclampsia with seizures, with 4-5 g IM into each buttock, or 1-2 g/hour by constant IV infusion after the IV dose; no more than 30-40 g in 24 hours. Overdose: IV calcium, 10-20 mL of a 5% solution (0.5-1 g), counters hypermagnesemia. Reflexes fade above about 4 mEq/L and vanish near 10 mEq/L, where respiratory paralysis and heart block can occur; renal excretion only, so caution in renal impairment. Contraindication as printed: IV magnesium is not to be given to mothers with toxemia in the 2 hours before delivery. Continuous use beyond 5-7 days in pregnancy can cause fetal hypocalcemia and bone abnormalities",
   short: "FDA label (magnesium sulfate)",
 };
 

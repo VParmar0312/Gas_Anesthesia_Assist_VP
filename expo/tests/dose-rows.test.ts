@@ -179,13 +179,13 @@ const ROWS: Record<string, string[]> = {
     "Infusion: 0.1–0.2 mg/kg/hr",
   ],
   "rx-albuterol-salbutamol": [
-    "MDI with spacer: 4 puffs (100 mcg each), one at a time, every 20 min in the first hour, more if severe",
-    "Neb: 2.5 mg every 20 min × 3",
-    "IV not routinely recommended (where available: 0.25–0.5 mg over 15 min)",
+    "MDI with spacer: 4–6 puffs (100 mcg each), one at a time, q20–30min ×3 (severe: 6–10 puffs)",
+    "Neb: 2.5 mg q20–30min ×3 (severe: 5 mg)",
+    "IV not routinely recommended (0.25–0.5 mg over 15 min is not in GINA or Stoelting)",
   ],
   "rx-ipratropium": [
-    "MDI: 2–4 puffs q20min x3",
-    "Neb: 0.5 mg q20min x3 (combined with albuterol)",
+    "MDI with spacer: 4 puffs every 20–30 min up to 3 times (2–4 puffs is not in GINA)",
+    "Neb: 0.5 mg (GINA: 0.25 mg) every 20–30 min up to 3 times, with albuterol",
   ],
 };
 

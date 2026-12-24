@@ -16,7 +16,24 @@ const RANGE = `${NUMBER}(?:\\s?(?:–|-|to)\\s?${NUMBER})?`;
 const HALF_RANGE = "(?<![A-Za-z]\\d+(?:[.,]\\d+)?\\s?[–-]\\s?)";
 const DOSE = new RegExp(`(?<![\\w.])${HALF_RANGE}${RANGE}\\s?${UNIT}(?![\\w])`, "g");
 
-export type Part = { text: string; strong: boolean };
+/** `amount`: a marked part that is an amount of drug, not an age, a weight, a time or a lab value (S-148). */
+export type Part = { text: string; strong: boolean; amount?: boolean };
+
+/** S-148: a mass, a volume, units or an inhaled agent's percent or MAC, alone or per kg, minute, hour or mL. */
+const AMOUNT = new RegExp(`^${RANGE}\\s?(?:mcg|µg|ng|mg|g|mL|L|units?|U|mEq|mmol|%|MAC)(?:\\/(?:kg|min|h|mL))*$`);
+/** A percent or a MAC, which is an amount only in a dose (`doseText`): elsewhere it is a share, a rate of events or a depth. */
+const INHALED = /(?:%|MAC)$/;
+/** An amount after ">" or "≥" is a threshold; after "≤" it is a dose's ceiling, and so is a mass after "<" ("< 6 mg"). */
+const isThreshold = (token: string, before: string) =>
+  /[>≥]\s*$/.test(before) || (/<\s*$/.test(before) && !/\d\s?(?:mcg|µg|ng|mg|g)$/.test(token));
+/** A gas flow, a creatinine clearance, a blood level or a count of red cell units: a drug's unit, but no amount of drug. */
+const isOther = (token: string, before: string, after: string) =>
+  /(?<!m)L\/min$/.test(token) ||
+  (/mL\/min$/.test(token) && /\bclearance[^.;]*$/i.test(before)) ||
+  (/\/mL$/.test(token) && /\b(?:levels? of|below|above|at) $/.test(before)) ||
+  /^(?:\/d?L\b| (?:pRBC|red cells)\b)/.test(after);
+const isAmount = (token: string, before: string, after: string, doseText: boolean) =>
+  AMOUNT.test(token) && (doseText || !INHALED.test(token)) && !isThreshold(token, before) && !isOther(token, before, after);
 
 /**
  * S-332: the amounts right before a dose that share its unit: "2, 4 and " before "16 mg/kg", "20, 40, " before "80 mg".
@@ -29,27 +46,30 @@ const LIST_BEFORE = new RegExp(
 const IN_LIST = new RegExp(RANGE, "g");
 
 /** The text before a dose, its shared-unit amounts marked like the dose: only the last, largest one used to stand out. */
-function pushBefore(out: Part[], text: string): void {
+function pushBefore(out: Part[], text: string, amount: boolean): void {
   const list = LIST_BEFORE.exec(text);
   let last = 0;
   if (list)
     for (const m of text.slice(list.index).matchAll(IN_LIST)) {
       const at = list.index + m.index;
       if (at > last) out.push({ text: text.slice(last, at), strong: false });
-      out.push({ text: m[0], strong: true });
+      out.push({ text: m[0], strong: true, amount });
       last = at + m[0].length;
     }
   if (last < text.length) out.push({ text: text.slice(last), strong: false });
 }
 
-export function highlightParts(text: string): Part[] {
+/** `doseText`: the text is a dose (a dose line, a pediatric dose), where an inhaled agent's percent or MAC is an amount too. */
+export function highlightParts(text: string, doseText = false): Part[] {
   const out: Part[] = [];
   let last = 0;
   DOSE.lastIndex = 0;
   for (let m = DOSE.exec(text); m; m = DOSE.exec(text)) {
-    if (m.index > last) pushBefore(out, text.slice(last, m.index));
-    out.push({ text: m[0], strong: true });
-    last = m.index + m[0].length;
+    const end = m.index + m[0].length;
+    const amount = isAmount(m[0], text.slice(0, m.index), text.slice(end), doseText);
+    if (m.index > last) pushBefore(out, text.slice(last, m.index), amount);
+    out.push({ text: m[0], strong: true, amount });
+    last = end;
   }
   if (last < text.length) out.push({ text: text.slice(last), strong: false });
   return out;
@@ -68,9 +88,10 @@ const COMPARISON_BEFORE = /[≥≤<>]\s*$/;
  * U1.6b (rule 3): a dose string drawn as type, kept as one flowing line. The hero is the first number range that is a
  * dose: followed by a dose unit (mcg, µg, mg, g, mL, unit(s), U, mEq or mmol, optionally /kg, /min, /h, /hr or /mL) and
  * not after a comparison sign (U1.6c: "≥ 50 kg" is a threshold, so acetaminophen's hero is "1000", and an inhaled
- * agent's MAC percentage is not a dose, so its line has no hero). Every other range on the string ("100–200" for
- * maintenance, "max 4 mg", a weight or age threshold) is a smaller tabular numeral, so a string with several doses still
- * has at most one focal number. Units, routes, words ("approximately") and the separators between doses stay plain
+ * agent's MAC percentage is not a dose, so its line has no hero). Every other amount on the string ("100–200" for
+ * maintenance, "max 4 mg") is a smaller tabular numeral, so a string with several doses still has at most one focal
+ * number; a weight, an age or a time is running text (S-148). Units, routes, words ("approximately") and the separators
+ * between doses stay plain
  * running text. Pure, and the parts join back to the text unchanged (D-12: style only; no semicolon or word is moved or
  * dropped).
  */
@@ -78,8 +99,8 @@ export function doseLineParts(text: string): DosePart[] {
   const out: DosePart[] = [];
   let hero = false;
   let offset = 0;
-  for (const p of highlightParts(text)) {
-    const range = p.strong ? RANGE_AT_START.exec(p.text) : null;
+  for (const p of highlightParts(text, true)) {
+    const range = p.amount ? RANGE_AT_START.exec(p.text) : null;
     if (!range) {
       out.push({ text: p.text, kind: "plain" });
       offset += p.text.length;
@@ -264,7 +285,7 @@ export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
       const own = p.text.slice(range.length).replace(/^ /, "\u00A0") + carry;
       opens = !!stuck && goesOn(own, stuck.after, room);
       const { value, unit } = openTooLong(unbreakable(range), own, room, openTail(own, stuck, room));
-      out.push({ text: value + unit, strong: true, value, unit });
+      out.push({ text: value + unit, strong: true, amount: p.amount, value, unit });
       return;
     }
     const text = plainAsDrawn(line, start + carry.length, end, room).replace(/^\/(?=.)/, opens ? "/\u200B" : "/");
@@ -370,6 +391,15 @@ export function leadAndValue(amount: string): { lead: string; value: string } {
 }
 
 /**
+ * S-148: a weight, an age or a time in a dose line is running text, but still never parts from its unit ("29 days",
+ * "15-min"). Not at the largest text sizes, where the two may not fit one line.
+ */
+const keepPlain = (text: string, room?: DoseRoom) =>
+  room && room.scale >= AX1
+    ? text
+    : text.replace(DOSE, (m) => unbreakable(m)).replace(/(\d)-(?=(?:min|hour|day)\b)/g, "$1\u2060-\u2060");
+
+/**
  * U2.8c (S-080): DoseLine's parts drawn so no number splits from its unit or its sign: the space between a numeral and
  * the unit after it ("15 mg") and between a comparison sign and the number after it ("< 50 kg", "≥ 1") become no-break
  * spaces. Kinds and words are unchanged; with each no-break space read as a space the parts join back to the text.
@@ -379,7 +409,7 @@ export function keepDoseLine(parts: DosePart[]): DosePart[] {
     if (p.kind !== "plain") return p;
     let text = p.text;
     if (i > 0 && parts[i - 1].kind !== "plain") text = text.replace(/^ /, "\u00A0");
-    return { ...p, text: keepSigns(text) };
+    return { ...p, text: keepPlain(keepSigns(text)) };
   });
 }
 
@@ -394,14 +424,16 @@ export type DoseRun = { text: string; kind: DosePart["kind"] | "unit" };
  * space the runs join back to the text (D-12).
  */
 export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
-  const parts = keepDoseLine(doseLineParts(text));
+  const written = doseLineParts(text);
+  const parts = keepDoseLine(written);
   const out: DoseRun[] = [];
   let carry = 0;
   let opens = false;
   let end = 0;
   parts.forEach((p, i) => {
     const start = end;
-    end += p.text.length;
+    // Places in `text`, so counted without the joiners keepDoseLine adds.
+    end += written[i].text.length;
     if (p.kind !== "plain") {
       out.push({ ...p });
       return;
@@ -420,7 +452,7 @@ export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
       carry = per.length;
       return;
     }
-    const rest = plainAsDrawn(text, start + carry, end, room).replace(/^\/(?=.)/, opens ? "/\u200B" : "/");
+    const rest = keepPlain(plainAsDrawn(text, start + carry, end, room), room).replace(/^\/(?=.)/, opens ? "/\u200B" : "/");
     carry = 0;
     opens = false;
     if (rest) out.push({ text: rest, kind: "plain" });

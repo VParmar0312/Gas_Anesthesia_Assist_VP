@@ -89,15 +89,14 @@ test("U1.6c rule 3: the dose hero is a dose, never a threshold: a dose unit foll
     doseLineParts("≥ 50 kg: 1000 mg IV q6h").map((p) => [p.text, p.kind]),
     [
       ["≥ ", "plain"],
-      ["50", "numeral"],
-      [" kg", "plain"],
+      ["50 kg", "plain"],
       [": ", "plain"],
       ["1000", "hero"],
       [" mg", "plain"],
       [" IV q6h", "plain"],
     ],
   );
-  // An inhaled agent's MAC percentage is not a dose: its line keeps every number as a numeral and has no hero.
+  // An inhaled agent's MAC percentage is not a dose: its line has no hero (the percentages stay numerals).
   for (const name of ["Sevoflurane", "Desflurane", "Isoflurane", "Nitrous Oxide"]) {
     const drug = checkedDrugs.find((d) => d.name === name);
     assert.ok(drug, name);

@@ -18,20 +18,20 @@ export type SearchAlias = { alias: string; ids: string[]; source: string };
 
 export const searchAliases: SearchAlias[] = [
   // Brand names in the DailyMed label titles Gas already cites (content/sources.ts).
-  { alias: "Nexterone", ids: ["rx-amiodarone"], source: "expo/content/sources.ts:3861" },
-  { alias: "Pacerone", ids: ["rx-amiodarone"], source: "expo/content/sources.ts:3871" },
-  { alias: "Quelicin", ids: ["drug-8"], source: "expo/content/sources.ts:3881" },
-  { alias: "Brevibloc", ids: ["rx-esmolol"], source: "expo/content/sources.ts:3891" },
-  { alias: "Cleviprex", ids: ["rx-clevidipine"], source: "expo/content/sources.ts:3901" },
-  { alias: "Nipride", ids: ["rx-sodium-nitroprusside"], source: "expo/content/sources.ts:3911" },
-  { alias: "Duramorph", ids: ["rx-morphine"], source: "expo/content/sources.ts:4205" },
-  { alias: "Dantrium", ids: ["rx-dantrolene"], source: "expo/content/sources.ts:4241" },
-  { alias: "Ryanodex", ids: ["rx-dantrolene"], source: "expo/content/sources.ts:4253" },
-  { alias: "Transderm Scop", ids: ["rx-scopolamine-patch"], source: "expo/content/sources.ts:4299" },
-  { alias: "Dilaudid", ids: ["rx-hydromorphone"], source: "expo/content/sources.ts:4334" },
-  { alias: "Alfenta", ids: ["rx-alfentanil"], source: "expo/content/sources.ts:4345" },
+  { alias: "Nexterone", ids: ["rx-amiodarone"], source: "expo/content/sources.ts:3886" },
+  { alias: "Pacerone", ids: ["rx-amiodarone"], source: "expo/content/sources.ts:3896" },
+  { alias: "Quelicin", ids: ["drug-8"], source: "expo/content/sources.ts:3906" },
+  { alias: "Brevibloc", ids: ["rx-esmolol"], source: "expo/content/sources.ts:3916" },
+  { alias: "Cleviprex", ids: ["rx-clevidipine"], source: "expo/content/sources.ts:3926" },
+  { alias: "Nipride", ids: ["rx-sodium-nitroprusside"], source: "expo/content/sources.ts:3936" },
+  { alias: "Duramorph", ids: ["rx-morphine"], source: "expo/content/sources.ts:4230" },
+  { alias: "Dantrium", ids: ["rx-dantrolene"], source: "expo/content/sources.ts:4266" },
+  { alias: "Ryanodex", ids: ["rx-dantrolene"], source: "expo/content/sources.ts:4278" },
+  { alias: "Transderm Scop", ids: ["rx-scopolamine-patch"], source: "expo/content/sources.ts:4324" },
+  { alias: "Dilaudid", ids: ["rx-hydromorphone"], source: "expo/content/sources.ts:4359" },
+  { alias: "Alfenta", ids: ["rx-alfentanil"], source: "expo/content/sources.ts:4370" },
   // Abbreviation in the drug's own name in Gas (read only; the v1.0.0 file is never edited).
-  { alias: "TXA", ids: ["rx-tranexamic-acid-txa"], source: "expo/content/drugChecks.ts:1606" },
+  { alias: "TXA", ids: ["rx-tranexamic-acid-txa"], source: "expo/content/drugChecks.ts:1625" },
   // Short forms residents write, from the plan-form reader's table (content/planFormFill.ts SHORT).
   { alias: "prop", ids: ["drug-1"], source: "expo/content/planFormFill.ts:26" },
   { alias: "roc", ids: ["drug-9"], source: "expo/content/planFormFill.ts:27" },

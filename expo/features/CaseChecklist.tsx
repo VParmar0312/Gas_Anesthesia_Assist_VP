@@ -43,9 +43,11 @@ export function Highlighted({
   numberOfLines?: number;
   /**
    * U2.8c (S-080): marked numbers take the numeral text role (17/25, 600, tabular) in the text colour and their units the
-   * unit role (400, muted), as in DoseLine and NumberChip on drug pages.
+   * unit role (400, muted), as in DoseLine and NumberChip on drug pages. "amounts" (a drug page, S-148): only amounts of
+   * drug do; an age, a weight or a time is running text, still not parted from a unit utils/highlight.ts knows ("y" and
+   * "wk" are not among them). "dose": the same in a pediatric dose, where an inhaled agent's percent is an amount too.
    */
-  numeral?: boolean;
+  numeral?: boolean | "amounts" | "dose";
   /**
    * U2.8c fix: words that come before `before` in the line (a drug page's "≥ 50 kg: " ahead of its dose chip), drawn
    * through the same parts as `text`, so their numbers keep the numeral role and never split from their units.
@@ -63,8 +65,13 @@ export function Highlighted({
   const room = useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size);
   const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room) ?? `${lead ?? ""}${text}`;
   const draw = (s: string) =>
-    keepTogether(highlightParts(s), room).map((p, i) =>
-      p.strong && numeral ? (
+    keepTogether(highlightParts(s, numeral === "dose"), room).map((p, i) =>
+      p.strong && typeof numeral === "string" && !p.amount ? (
+        <Text key={i}>
+          {p.value}
+          {drawnUnit(p.unit ?? "", p.value, room)}
+        </Text>
+      ) : p.strong && numeral ? (
         // U2.8c (04 §2.4, as DoseLine and NumberChip): the number in the numeral role and the text colour, its unit
         // in the unit role (400, muted) at the running text's size; the two never split (keepTogether).
         <Text key={i}>

@@ -22,6 +22,7 @@ import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog, type Entry } from "../content/catalog";
 import { RelatedRow } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
+import { CITE_KEY } from "../content/citeLabel";
 import { Highlighted } from "./CaseChecklist";
 import { EntryNoteCard, NoteIcon } from "./EntryNote";
 import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
@@ -35,8 +36,9 @@ import { doseChipSpan, openDoses, spokenIfOpened, type DoseChip } from "../utils
  * folded (rule 14). Numbers with units take the numeral role and never split from their units.
  * A dose chip cut from the body is drawn in place of its span, in the line that holds it, and the line runs on after it;
  * that line's own words are then its spoken label (Highlighted), so a screen reader still reads the amount.
+ * `dose`: the body is a dose itself (S-148).
  */
-function Body({ text, chip }: { text: string; chip?: { of: DoseChip; view: ReactNode } }) {
+function Body({ text, chip, dose }: { text: string; chip?: { of: DoseChip; view: ReactNode }; dose?: boolean }) {
   const lines = bodyLines(text);
   const at = chip ? chipLineIn(lines, chip.of) : -1;
   return (
@@ -47,7 +49,7 @@ function Body({ text, chip }: { text: string; chip?: { of: DoseChip; view: React
           <Highlighted
             key={i}
             tone="slate"
-            numeral
+            numeral={dose ? "dose" : "amounts"}
             text={span ? span.after : l}
             accessibilityLabel={span ? l : undefined}
             // U2.8c fix: the words before the chip go through the same parts as the rest of the line.
@@ -150,7 +152,10 @@ export default function DrugDetail(
     { id, v1, chip } = page,
     // S-054: what Add dose to notes copies, word for word; its warning is the standing caution.
     drug = page.dose,
-    tone = categoryTone(page.category);
+    tone = categoryTone(page.category),
+    comparesDose = [page.v1Cite, page.contraindications?.cite, ...page.sections.map((s) => s.cite)].some((c) =>
+      c?.startsWith("Checked against"),
+    );
   // U2.8c (04 §5.13): the chip is the line's first dose with the route as the line gives it ("0.2–0.3 mg/kg IV"). It is
   // drawn in place of the span it was cut from, inside the line, so the amount shows once and every word around it stays.
   const chipView = chip ? (
@@ -268,6 +273,7 @@ export default function DrugDetail(
             icon={page.contraindications.icon}
           >
             <Body text={page.contraindications.text} />
+            <Cite line={page.contraindications.cite} />
           </SectionRow>
         </Sections>
       ) : null}
@@ -294,7 +300,7 @@ export default function DrugDetail(
         <Sections>
           {page.sections.map((s) => (
             <SectionRow key={s.key} title={s.title} tone={s.tone} icon={s.icon}>
-              <Body text={s.text} />
+              <Body text={s.text} dose={/^Pediatric/.test(s.title)} />
               <Cite line={s.cite} />
               {mode === "learn" && s.fact && (
                 <Txt role="secondary" muted>
@@ -330,6 +336,8 @@ export default function DrugDetail(
         .map((e) => (
           <RelatedRow key={e.id} entry={e} />
         ))}
+      {/* S-149: what the two line openings mean, only where the second one is used. */}
+      {comparesDose ? <Cite line={CITE_KEY} /> : null}
       <CitationPanel
         ids={page.sources}
         icon={<SymbolGlyph icon="list" tone="slate" />}

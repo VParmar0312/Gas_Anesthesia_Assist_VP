@@ -126,7 +126,7 @@ test("U2.8c (W-14a): every body keeps its lines; numbers take the numeral role",
   assert.match(flat, /const lines = bodyLines\(text\);/);
   assert.match(
     flat,
-    /\{lines\.map\(\(l, i\) => \{ const span = i === at \? doseChipSpan\(l\) : null; return \( <Highlighted key=\{i\} tone="slate" numeral text=\{span \? span\.after : l\} accessibilityLabel=\{span \? l : undefined\} \/\/ [^\n]*? lead=\{span \? span\.before : undefined\} before=\{span \? chip\?\.view : undefined\} \/> \); \}\)\}/,
+    /\{lines\.map\(\(l, i\) => \{ const span = i === at \? doseChipSpan\(l\) : null; return \( <Highlighted key=\{i\} tone="slate" numeral=\{dose \? "dose" : "amounts"\} text=\{span \? span\.after : l\} accessibilityLabel=\{span \? l : undefined\} \/\/ [^\n]*? lead=\{span \? span\.before : undefined\} before=\{span \? chip\?\.view : undefined\} \/> \); \}\)\}/,
   );
   for (const m of drug.matchAll(/<Highlighted [^>]*\/>/g)) assert.match(m[0], /numeral/, m[0]);
   // Text roles only: no Txt with a size or bold weight of its own.
@@ -148,7 +148,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
     ["rarely up to ", "5\u00A0mg", "; ≤\u00A0", "3\u00A0mg", " per hour; <\u00A0", "50\u00A0kg", "; ", "0.6\u2060–\u20601\u00A0mg"],
   );
   // U2.8c fix (reviewer note 1): the words before a chip (`lead`) and the line after it take the same parts.
-  assert.match(textOf("features/CaseChecklist.tsx"), /const draw = \(s: string\) =>\s+keepTogether\(highlightParts\(s\), room\)\.map\(/);
+  assert.match(textOf("features/CaseChecklist.tsx"), /const draw = \(s: string\) =>\s+keepTogether\(highlightParts\(s, numeral === "dose"\), room\)\.map\(/);
   // DoseLine: the unit after a numeral and the sign before one stay on its line; kinds unchanged.
   for (const d of checkedDrugs) {
     const kept = keepDoseLine(doseLineParts(d.dose));
@@ -157,7 +157,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
   }
   assert.deepEqual(
     keepDoseLine(doseLineParts("half doses (15 mg IV); ≥ 65 y, < 50 kg")).map((p) => p.text),
-    ["half doses (", "15", "\u00A0mg", " IV); ≥\u00A065 y, <\u00A0", "50", "\u00A0kg"],
+    ["half doses (", "15", "\u00A0mg", " IV); ≥\u00A065 y, <\u00A0", "50\u00A0kg"],
   );
   // U2.8c fix (Typography 3): DoseLine draws runs, each number's unit apart in the unit role, as a body line does.
   for (const d of checkedDrugs) {
@@ -345,12 +345,14 @@ test("U2.8c (04 §2.4): numbers in a body take the numeral role in the text colo
   assert.doesNotMatch(chip, /backgroundColor|t\.raised|t\.surface/);
 });
 
-test("U2.8c (D-86): every dose line and label row on a drug page carries its one true source line (notes sections: S-155)", () => {
-  assert.equal(flat.match(/<Cite line=/g)?.length, 3, "label dose, v1 dose and a section's dose");
+test("U2.8c (D-86): every dose line and label row on a drug page carries its one true source line (notes and contraindications: S-155, tests/drug-source-lines.test.ts)", () => {
+  assert.equal(flat.match(/<Cite line=/g)?.length, 5, "label dose, v1 dose, a section's dose, the contraindications' and the key");
   for (const d of drugReferences) {
     const p = drugPage({ drug: d });
-    // The label or guideline text: the page's own recorded source, by its registry short name.
-    assert.equal(p.labelCite, `Source: ${shortCite(d.source)}`);
+    // The label or guideline text: the page's own recorded source, by its registry short name. S-150: drug-11's text
+    // covers three crises, so its line names a source for each, its recorded one first.
+    if (d.id === "11") assert.match(p.labelCite ?? "", /^Source: Resuscitation Council UK · /);
+    else assert.equal(p.labelCite, `Source: ${shortCite(d.source)}`);
     assert.ok(sources[d.source]?.short, `drug-${d.id}: ${d.source} has a short name`);
     if (p.v1) assert.match(p.v1Cite ?? "", /^(Source|Checked against): \S/, `drug-${d.id}`);
     const peds = p.sections.find((s) => s.key === "pediatrics");
@@ -398,13 +400,15 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
     // in new words or name a book inside the line), mixed or not.
     assert.match(line, /^Checked against: /, d.name);
     assert.doesNotMatch(line, /^Source: /, d.name);
-    const named = line.replace(/^(Source|Checked against): /, "").split(" · ");
-    // Every name is one of the check's own dose sources.
-    for (const n of named)
-      assert.ok((check.doseSources ?? []).some((id) => shortCite(id) === n), `${d.name}: ${n} is among its dose sources`);
-    const correcting = named.filter((n) =>
-      (check.doseSources ?? []).some((id) => shortCite(id) === n && (id.startsWith("label-") || id === "gina2026")),
-    );
+    // S-149: the chapters of one book stand after its one name, so each chapter is read apart here.
+    const named = line.replace(/^(Source|Checked against): /, "").split(" · ").flatMap((n) => {
+      const book = /^(.+ ch) ([\d, ]+)$/.exec(n);
+      return book ? book[2].split(", ").map((c) => `${book[1]} ${c}`) : [n];
+    });
+    // Every name is one of the sources on record for that dose: its own (S-150), or else the check's dose sources.
+    const own = check.fieldSources?.pediatricDose ?? check.doseSources ?? [];
+    for (const n of named) assert.ok(own.some((id) => shortCite(id) === n), `${d.name}: ${n} is among its dose sources`);
+    const correcting = named.filter((n) => own.some((id) => shortCite(id) === n && (id.startsWith("label-") || id === "gina2026")));
     // The correcting label or guideline is listed first, mixed or not; only textbook chapters follow it.
     assert.ok(correcting.length > 0 && named[0] === correcting[0], `${d.name}: correcting source first`);
     assert.deepEqual(named.slice(correcting.length).filter((n) => /^FDA label|^GINA/.test(n)), [], d.name);
@@ -427,32 +431,32 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
     ["Alfentanil", "M&M 7e ch 10 · Barash 9e ch 20"],
     ["Methadone", "FDA label (methadone) · Barash 9e ch 20"],
     ["Meperidine (Demerol)", "FDA label (Demerol) · M&M 7e ch 10"],
-    ["Succinylcholine", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Rocuronium", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Cisatracurium", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Vecuronium", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Pancuronium", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Epinephrine", "FDA label (epinephrine) · M&M 7e ch 14"],
+    ["Succinylcholine", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Rocuronium", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Cisatracurium", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Vecuronium", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Pancuronium", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Epinephrine", "FDA label (epinephrine) · AHA 2025 PALS · M&M 7e ch 14"],
     ["Phenylephrine", "M&M 7e ch 14 · Barash 9e ch 13"],
     ["Ephedrine", "M&M 7e ch 14 · Barash 9e ch 13"],
-    ["Vasopressin", "FDA label (Vasostrict) · Barash 9e ch 13 · Barash 9e ch 39"],
+    ["Vasopressin", "FDA label (Vasostrict) · Barash 9e ch 13, 39"],
     ["Norepinephrine", "M&M 7e ch 14 · Barash 9e ch 13"],
     ["Dobutamine", "M&M 7e ch 14 · Barash 9e ch 13"],
-    ["Milrinone", "FDA label (milrinone) · Barash 9e ch 13 · Barash 9e ch 39"],
-    ["Labetalol", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
-    ["Esmolol", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
+    ["Milrinone", "FDA label (milrinone) · Barash 9e ch 13, 39"],
+    ["Labetalol", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
+    ["Esmolol", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
     ["Hydralazine", "FDA label (hydralazine) · M&M 7e ch 15"],
-    ["Nicardipine", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
-    ["Clevidipine", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
-    ["Nitroglycerin", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
-    ["Sodium Nitroprusside", "M&M 7e ch 14 · M&M 7e ch 15 · Barash 9e ch 13"],
+    ["Nicardipine", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
+    ["Clevidipine", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
+    ["Nitroglycerin", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
+    ["Sodium Nitroprusside", "M&M 7e ch 14, 15 · Barash 9e ch 13"],
     ["Amiodarone", "Stoelting 6e ch 21 · Barash 9e ch 13"],
     ["Lidocaine (IV)", "Stoelting 6e ch 21 · Barash 9e ch 13"],
     ["Adenosine", "Stoelting 6e ch 21 · Barash 9e ch 13"],
-    ["Atropine", "M&M 7e ch 13 · M&M 7e ch 12 · Barash 9e ch 13"],
+    ["Atropine", "AHA 2025 PALS · M&M 7e ch 13"],
     ["Metoprolol (IV)", "FDA label (metoprolol IV) · M&M 7e ch 14 · Stoelting 6e ch 21"],
-    ["Neostigmine", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
-    ["Sugammadex", "M&M 7e ch 11 · M&M 7e ch 12 · Barash 9e ch 21"],
+    ["Neostigmine", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
+    ["Sugammadex", "M&M 7e ch 11, 12 · Barash 9e ch 21"],
     ["Flumazenil", "M&M 7e ch 17"],
     ["Naloxone", "FDA label (naloxone) · M&M 7e ch 17"],
     ["Idarucizumab (Praxbind)", "Barash 9e ch 17"],
@@ -466,20 +470,20 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
     ["Droperidol", "M&M 7e ch 17"],
     ["Scopolamine (Patch)", "FDA label (Transderm Scop)"],
     ["Promethazine", "M&M 7e ch 17"],
-    ["Tranexamic Acid (TXA)", "M&M 7e ch 22 · M&M 7e ch 51 · Barash 9e ch 17"],
-    ["Protamine", "M&M 7e ch 22 · M&M 7e ch 51 · Barash 9e ch 17"],
-    ["Desmopressin (DDAVP)", "M&M 7e ch 22 · M&M 7e ch 51 · Barash 9e ch 17"],
-    ["Calcium Chloride", "M&M 7e ch 49 · M&M 7e ch 50 · Barash 9e ch 16 +1"],
-    ["Sodium Bicarbonate", "M&M 7e ch 49 · M&M 7e ch 50 · Barash 9e ch 16 +1"],
-    ["Magnesium Sulfate", "M&M 7e ch 49 · M&M 7e ch 50 · Barash 9e ch 16"],
+    ["Tranexamic Acid (TXA)", "M&M 7e ch 22, 51 · Barash 9e ch 17"],
+    ["Protamine", "M&M 7e ch 22, 51 · Barash 9e ch 17"],
+    ["Desmopressin (DDAVP)", "M&M 7e ch 22, 51 · Barash 9e ch 17"],
+    ["Calcium Chloride", "M&M 7e ch 49, 50, 52 · Barash 9e ch 16"],
+    ["Sodium Bicarbonate", "M&M 7e ch 49, 50, 52 · Barash 9e ch 16"],
+    ["Magnesium Sulfate", "M&M 7e ch 49, 50 · Barash 9e ch 16"],
     ["Dantrolene", "M&M 7e ch 52"],
     ["Intralipid 20%", "M&M 7e ch 16 · Barash 9e ch 22"],
     ["Ketorolac", "M&M 7e ch 10 · Barash 9e ch 55"],
     ["Acetaminophen IV (Ofirmev)", "FDA label (Ofirmev) · Barash 9e ch 55"],
     ["Gabapentin", "M&M 7e ch 10 · Barash 9e ch 55"],
     ["Ketamine (analgesic)", "M&M 7e ch 9 · Barash 9e ch 55"],
-    ["Albuterol (Salbutamol)", "GINA 2026 · Stoelting 6e ch 25"],
-    ["Ipratropium", "GINA 2026 · M&M 7e ch 13"],
+    ["Albuterol (Salbutamol)", "GINA 2026"],
+    ["Ipratropium", "GINA 2026"],
   ]);
   assert.deepEqual(
     checkedDrugs.filter((d) => d.pediatricDose).map((d) => d.name),
@@ -496,27 +500,35 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
   for (const e of rxEntries) assert.equal(rxPage(e.id).v1Cite, doseCiteLine(drugCheckFor(e.title)), `${e.id}: v1 dose`);
   assert.match(flat, /<Body text=\{page\.labelDose\} chip=\{page\.chipOn === "label" && chip \? \{ of: chip, view: chipView \} : undefined\} \/> \) : null\} \{\/\* D-86[^*]*\*\/\} <Cite line=\{page\.labelCite\} \/> \{v1 && \(/);
   assert.match(flat, /<Body text=\{v1\.maxDose\} \/> <\/View> \) : null\} \{\/\* D-86[^*]*\*\/\} <Cite line=\{page\.v1Cite\} \/> <\/View> \)\}/);
-  assert.match(flat, /<SectionRow key=\{s\.key\} title=\{s\.title\} tone=\{s\.tone\} icon=\{s\.icon\}> <Body text=\{s\.text\} \/> <Cite line=\{s\.cite\} \/>/);
+  assert.match(flat, /<SectionRow key=\{s\.key\} title=\{s\.title\} tone=\{s\.tone\} icon=\{s\.icon\}> <Body text=\{s\.text\} dose=\{\/\^Pediatric\/\.test\(s\.title\)\} \/> <Cite line=\{s\.cite\} \/>/);
   assert.doesNotMatch(flat, /mode === "(quick|learn)" && \(?\s*<Cite/);
-  // Round-4 reviewer (19 Dec 2026): only the pediatric dose section carries a source line (none on drug-1, a label
-  // fact, or drug-27, which has none), never Mechanism, Onset or the caution; every label text names its own source,
+  // Round-4 reviewer (19 Dec 2026): the pediatric dose section carries a source line (none on drug-1, a label fact, or
+  // drug-27, which has none); S-155: so do the notes and the contraindications that hold a dose, listed here; never
+  // Mechanism, Onset or a caution without a dose; every label text names its own source,
   // word for word; the two v1 lines with no recorded dose source say what they were checked against; and the Cite
   // component draws its line.
+  const dosedNotes = [
+    "drug-9", "drug-14", "drug-16", "rx-lorazepam", "rx-morphine", "rx-sodium-nitroprusside", "rx-lidocaine-iv",
+    "rx-atropine", "rx-metoclopramide", "rx-magnesium-sulfate", "rx-dantrolene", "rx-ketorolac",
+  ];
   for (const p of pages) {
-    const want = p.id === "drug-1" || p.id === "drug-27" ? [] : [p.id.startsWith("rx-") ? "Pediatric dose" : "pediatrics"];
+    const rx = p.id.startsWith("rx-");
+    const want = p.id === "drug-1" || p.id === "drug-27" ? [] : [rx ? "Pediatric dose" : "pediatrics"];
+    if (dosedNotes.includes(p.id)) want.push(rx ? "Clinical notes" : "pearls");
     assert.deepEqual(
       p.sections.filter((x) => x.cite).map((x) => (p.id.startsWith("rx-") ? x.title : x.key)),
       want,
       `${p.id}: sections with a source line`,
     );
-    assert.equal(p.contraindications?.cite ?? null, null, p.id);
+    const praxbind = p.id === "rx-idarucizumab-praxbind" ? "Checked against: FDA label (Praxbind)" : null;
+    assert.equal(p.contraindications?.cite ?? null, praxbind, p.id);
   }
   const labelCites = [
     "FDA label (propofol)", "FDA label (etomidate)", "FDA label (ketamine)", "FDA label (midazolam)",
     "FDA label (fentanyl)", "FDA label (sufentanil)", "FDA label (remifentanil)", "FDA label (succinylcholine)",
-    "FDA label (rocuronium)", "FDA label (cisatracurium)", "Resuscitation Council UK", "FDA label (phenylephrine)",
-    "FDA label (ephedrine)", "FDA label (vasopressin)", "FDA label (norepinephrine)", "FDA label (neostigmine)",
-    "Merck prescribing information", "FDA label (Flumazenil)", "FDA label (naloxone)", "FDA label (sevoflurane)",
+    "FDA label (rocuronium)", "FDA label (cisatracurium)", "Resuscitation Council UK · AHA 2025 ACLS · ASRA", "FDA label (phenylephrine)",
+    "FDA label (ephedrine)", "FDA label (Vasostrict)", "FDA label (norepinephrine)", "FDA label (neostigmine)",
+    "Merck prescribing information", "FDA label (flumazenil)", "FDA label (naloxone)", "FDA label (sevoflurane)",
     "FDA label (desflurane)", "FDA label (isoflurane)", "gov.uk Drug Safety Update",
     "Fourth PONV consensus guidelines 2020", "Fourth PONV consensus guidelines 2020",
     "Fourth PONV consensus guidelines 2020", "Fourth PONV consensus guidelines 2020",
@@ -527,7 +539,7 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
   );
   // Round-5 reviewer: an rx page has no label text, so no label source line above its v1 dose.
   for (const e of rxEntries) assert.equal(rxPage(e.id).labelCite, null, e.id);
-  assert.equal(rxPage("rx-pancuronium").v1Cite, "Checked against: M&M 7e ch 11 · M&M 7e ch 12 +1");
+  assert.equal(rxPage("rx-pancuronium").v1Cite, "Checked against: M&M 7e ch 11, 12 · Barash 9e ch 21");
   assert.equal(rxPage("rx-ketamine-analgesic").v1Cite, "Checked against: M&M 7e ch 9 · Barash 9e ch 55");
   assert.ok(
     flat.includes(
@@ -597,7 +609,7 @@ test("U2.8c fix (critic, hierarchy): an rx page's Contraindications sits under i
   // The page draws it between the standing caution's place and Add to case, as one open row in its tone and icon.
   assert.match(
     flat,
-    /\{page\.contraindications \? \( <Sections> <SectionRow title=\{page\.contraindications\.title\} tone=\{page\.contraindications\.tone\} icon=\{page\.contraindications\.icon\} > <Body text=\{page\.contraindications\.text\} \/> <\/SectionRow> <\/Sections> \) : null\}/,
+    /\{page\.contraindications \? \( <Sections> <SectionRow title=\{page\.contraindications\.title\} tone=\{page\.contraindications\.tone\} icon=\{page\.contraindications\.icon\} > <Body text=\{page\.contraindications\.text\} \/> <Cite line=\{page\.contraindications\.cite\} \/> <\/SectionRow> <\/Sections> \) : null\}/,
   );
 });
 
@@ -616,17 +628,17 @@ test("U2.8c fix (D-86, reviewer): no drug page names two different sources by th
     checked++;
   }
   assert.equal(checked, 68);
-  // The five pairs the reviewers found: each page's own label and a second label id its check names (an injection
-  // label; for vasopressin, label-vasostrict, the same DailyMed document under a second id, S-151).
+  // The pairs the reviewers found: each page's own label and a second label id its check names (an injection label).
+  // Vasopressin's second id was the same DailyMed document and is gone (S-151).
   for (const [own, inj] of [
     ["label-fentanyl", "label-fentanyl-inj"],
     ["label-phenylephrine", "label-phenylephrine-inj"],
     ["label-ephedrine", "label-ephedrine-inj"],
-    ["label-vasopressin", "label-vasostrict"],
     ["label-midazolam", "label-midazolam-inj"],
   ])
     assert.notEqual(shortCite(own), shortCite(inj), `${own} and ${inj}`);
-  assert.equal(shortCite("label-vasostrict"), "FDA label (Vasostrict)");
+  assert.equal(shortCite("label-vasopressin"), "FDA label (Vasostrict)");
+  assert.equal(sources["label-vasostrict"], undefined);
   assert.equal(shortCite("label-fentanyl-inj"), "FDA label (fentanyl injection)");
   // drug-12: the label text and the v1 bolus no longer read as one label.
   const pe = pages.find((p) => p.id === "drug-12")!;
