@@ -3,6 +3,9 @@ import { AccessibilityInfo, Platform, type Text, View } from "react-native";
 import { Button, useScreenPlace } from "../components/ui";
 import { spot } from "../utils/tapGuard";
 
+/** At the largest text "epinephrine" broke before its last letter on the smallest iPhone. */
+const WORD_SCALE = 2.6;
+
 type Box = RefObject<ComponentRef<typeof View> | null>;
 
 /**
@@ -35,6 +38,7 @@ export function DoseJump({ title, step, heading, dose, ready, event }: {
       <Button
         title={title}
         subtle
+        textMaxScale={WORD_SCALE}
         onPress={() => {
           place.toTop(step.current);
           // The steps are under the finger now: the second tap of a bounce does nothing.

@@ -668,6 +668,7 @@ test("S-352: the button sits after the badge and before the scope; a tap scrolls
     .draw("DoseJump", { title: "Step 3: dantrolene", step: { current: "step" }, heading: { current: "heading" }, dose: { current: "dose" }, ready: true, event: false })
     .find((n) => n.type === "Button")!.props;
   assert.equal(button.subtle, true);
+  assert.ok(button.textMaxScale <= 2.6, "S-624: epinephrine stays one word on the smallest iPhone at the largest text");
   button.onPress();
   assert.deepEqual(did, [["top", "step"], "moved", ["focus", "heading"]]);
 });
