@@ -347,7 +347,7 @@ const WORDS =
   "retroperitoneum retrosternal returned returns retzius reuptake rev reveal reverses reversible reviewed reviews " +
   "revised revisions rewarming rezum rhabdomyosarcoma rhc rhd rheumatic rheumatologic rhomboid rhonchi ribs ridge " +
   "rigidity rij rim ringers rings rinse riociguat riskier risky risperidone ritalin rivaroxaban rives-stoppa rle " +
-  "rlq robo roc rocc rock rods role roles rolled rolls rom romazicon roof rooms rootlets roots ropi ros rosc " +
+  "rlq robinul robo roc rocc rock rods role roles rolled rolls rom romazicon roof rooms rootlets roots ropi ros rosc " +
   "rosuvastatin rota rotate rotated rotating rotem roughly round routes routinely rows rsb rubber rue runoff " +
   "ruptures ruq russian rvad rvef rvh rvr rx ryanodex s/p sadi safely safer safest safety said salbutamol saliva " +
   "salpingo salt salts salvaged sample sap sapb saph sapien sarcoidosis sarcoplasmic sartorius saturday " +

@@ -276,7 +276,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Doses",
-        body: "M&M 7e Table 10–3: intraoperative 2–50 mcg/kg IV (the range spans light to high-dose techniques); postoperative analgesia 0.5–1.5 mcg/kg IV; intrathecal 10–25 mcg with local anesthetic. Barash 9e ch 20: 1.5–3 mcg/kg IV roughly halves volatile or propofol requirements; give 5–10 min before laryngoscopy or incision; infusions accumulate because the context-sensitive half-time rises with duration. Dose by ideal or lean body weight in obesity (M&M).",
+        body: "M&M 7e Table 10–3: intraoperative 2–50 mcg/kg IV (the range spans light to high-dose techniques); postoperative analgesia 0.5–1.5 mcg/kg IV. The chapter text (Pharmacokinetics, Absorption) gives 10–25 mcg intrathecal with local anesthetic. Barash 9e ch 20: 1.5–3 mcg/kg IV roughly halves volatile or propofol requirements; give 5–10 min before laryngoscopy or incision; infusions accumulate because the context-sensitive half-time rises with duration. Dose by ideal or lean body weight in obesity (M&M).",
       },
       {
         title: "Effects",
@@ -352,7 +352,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Doses",
-        body: "M&M 7e Table 10–3: postoperative analgesia 0.03–0.15 mg/kg IV or 0.05–0.2 mg/kg IM; intrathecal 0.1–0.5 mg gives 12–18 h of analgesia. Barash 9e ch 20: peak analgesia lags peak plasma level by 1–2 h, so give 0.15–0.2 mg/kg at least 60 min before the end of surgery, then 2 mg every 5–10 min in recovery; a PCA of 1 mg with a 5-min lockout and at most 24 mg per 4 h.",
+        body: "M&M 7e Table 10–3: postoperative analgesia 0.03–0.15 mg/kg IV or 0.05–0.2 mg/kg IM. The chapter text (Pharmacokinetics, Absorption) gives 0.1–0.5 mg intrathecal for 12–18 h of analgesia. Barash 9e ch 20: peak analgesia lags peak plasma level by 1–2 h, so give 0.15–0.2 mg/kg at least 60 min before the end of surgery, then 2 mg every 5–10 min in recovery; a PCA of 1 mg with a 5-min lockout and at most 24 mg per 4 h.",
       },
       {
         title: "Kidneys and histamine",
@@ -360,7 +360,7 @@ drugChecks.push(
       },
       {
         title: "Gas follows: intrathecal morphine is 0.2–1 mg, and given once",
-        body: "The DURAMORPH label gives a single intrathecal injection of 0.2–1 mg, about a tenth of the epidural dose, for up to 24 hours of relief, and does not recommend repeating it; this page carried 0.1–0.3 mg, whose top is well below the label's, while M&M 7e Table 10–3 gives 0.1–0.5 mg. Epidurally the label starts at 5 mg in the lumbar region, adds 1–2 mg if an hour brings no relief, and stops at 10 mg in 24 hours. Neuraxial use is kept to the lumbar area, the epidural route is preferred to the intrathecal one, and the patient is watched in a fully equipped and staffed place for at least 24 hours, because a single neuraxial dose can depress breathing a day later; naloxone 0.6 mg/hr for 24 hours may soften intrathecal side effects. Intravenously the two labels differ: the preservative-free vial starts at 0.1–0.2 mg/kg every 4 hours, DURAMORPH at 2–10 mg per 70 kg, which contains this page's 0.05–0.1 mg/kg.",
+        body: "The DURAMORPH label gives a single intrathecal injection of 0.2–1 mg, about a tenth of the epidural dose, for up to 24 hours of relief, and does not recommend repeating it; this page carried 0.1–0.3 mg, whose top is well below the label's, while the text of M&M 7e ch 10 gives 0.1–0.5 mg. Epidurally the label starts at 5 mg in the lumbar region, adds 1–2 mg if an hour brings no relief, and stops at 10 mg in 24 hours. Neuraxial use is kept to the lumbar area, the epidural route is preferred to the intrathecal one, and the patient is watched in a fully equipped and staffed place for at least 24 hours, because a single neuraxial dose can depress breathing a day later; naloxone 0.6 mg/hr for 24 hours may soften intrathecal side effects. Intravenously the two labels differ: the preservative-free vial starts at 0.1–0.2 mg/kg every 4 hours, DURAMORPH at 2–10 mg per 70 kg, which contains this page's 0.05–0.1 mg/kg.",
       },
       {
         title: "Gas follows: the label bars morphine in ileus, not in renal failure",
@@ -390,7 +390,7 @@ drugChecks.push(
     textbook: [
       {
         title: "Doses",
-        body: "M&M 7e Table 10–3: postoperative analgesia 0.01–0.02 mg/kg IV or 0.02–0.04 mg/kg IM; intrathecal 0.05–0.2 mg gives 12–18 h of analgesia.",
+        body: "M&M 7e Table 10–3: postoperative analgesia 0.01–0.02 mg/kg IV or 0.02–0.04 mg/kg IM. The chapter text (Pharmacokinetics, Absorption) gives 0.05–0.2 mg intrathecal for 12–18 h of analgesia.",
       },
       {
         title: "Effects",
@@ -1768,7 +1768,7 @@ drugChecks.push(
   {
     name: "Magnesium Sulfate",
     checkedOn: ON,
-    sources: [...lytes, "label-magnesium-sulfate"],
+    sources: [...lytes, "label-magnesium-sulfate", "gaba3e", "chestnut6-ch35"],
     textbook: [
       {
         title: "Doses (Barash 9e Table 16-27)",
@@ -1779,18 +1779,21 @@ drugChecks.push(
         body: "Barash: check deep tendon reflexes during repletion (their loss suggests hypermagnesemia); toxicity runs from lethargy and reduced reflexes to heart block, apnea and arrest; give IV calcium 5–10 mEq to antagonize it and stop all magnesium. M&M: hypermagnesemia potentiates anesthetic vasodilation and myocardial depression; reduce nondepolarizing relaxant doses.",
       },
       {
+        title: "Calcium for magnesium toxicity: the sources differ on how fast",
+        body: "Gaba 3e Event 88 (magnesium toxicity): calcium gluconate 1 g IV over 3 min, repeated as needed, or 5 mL of 10% calcium chloride (500 mg). Chestnut 6e ch 35: calcium gluconate 1 g over 10 min. The label gives 10–20 mL of a 5% calcium solution and names no salt; Barash 9e ch 16 gives calcium 5–10 mEq.",
+      },
+      {
         title: "Gas follows: the label caps a day at 30–40 g and the push at 150 mg a minute",
         body: "The US label covers one indication, seizures in preeclampsia and eclampsia: a total initial dose of 10–14 g, 4 g of it IV at no more than 150 mg a minute except in severe eclampsia with seizures, with 4–5 g IM into each buttock or, after the IV dose, 1–2 g an hour by infusion, and never more than 30–40 g in 24 hours. That matches this page's 4–6 g load and Barash 9e ch 16's 1–2 g an hour. Reflexes fade above about 4 mEq/L and vanish near 10 mEq/L, where breathing can stop and heart block can follow; it leaves the body only through the kidneys, and beyond 5–7 days of continuous use in pregnancy it can harm the fetal skeleton. The label still prints an old contraindication, no IV magnesium in the 2 hours before delivery in toxemia, which Barash's preeclampsia regimen does not carry; the torsades, asthma and analgesic uses on this page are outside the label and rest on Barash.",
       },
     ],
     corrections: {},
     doseSources: ["label-magnesium-sulfate", "barash9-ch16"],
-    fieldSources: { notes: ["label-magnesium-sulfate", "barash9-ch16"] },
+    fieldSources: { pediatricDose: lytes, notes: ["gaba3e", "chestnut6-ch35"] },
     notVerified: [
       "Bronchospasm 2 g IV with no infusion time (Barash: over 30–60 min)",
       "Myasthenia gravis contraindication",
       "Pediatric 25–50 mg/kg (max 2 g)",
-      "Calcium gluconate as the salt for reversal (the label gives 10–20 mL of a 5% calcium solution, 0.5–1 g; Barash gives calcium 5–10 mEq)",
     ],
   },
   {
@@ -1971,7 +1974,7 @@ drugChecks.push(
   {
     name: "Albuterol (Salbutamol)",
     checkedOn: ON,
-    sources: ["stoelting6-ch25", "barash9-ch13", "gina2026"],
+    sources: ["stoelting6-ch25", "barash9-ch13", "gina2026", "gaba3e"],
     textbook: [
       {
         title: "Use and effects",
@@ -1981,7 +1984,12 @@ drugChecks.push(
         title: "Gas follows: 4–6 puffs at a time, up to 3 times",
         body: "GINA 2026: inhaled salbutamol by pMDI and spacer is the usual bronchodilator, for example 4 puffs taken one at a time and repeated during the first hour, more for a severe attack; 2.5 mg by nebulizer where a spacer cannot be used. From 6 years up: 4–6 puffs or 2.5 mg nebulized in a moderate attack, 6–10 puffs or 5 mg in a severe one, 20–30 min apart, up to 3 times; in a mild one 4 puffs, repeated once after 30–60 min if needed. Intravenous β2 agonists are not supported for most severe exacerbations. Children 5 years and under: 4 or more puffs (100 mcg) by spacer with a face mask if needed, or 2.5 mg nebulized, every 20 min up to 3 times. High doses bring tachycardia, hypokalemia and lactic acidosis. Stoelting 6e ch 25: inhaled and IV β2 agonists bronchodilate equally, and IV routes cause more side effects.",
       },
+      {
+        title: "Under anesthesia: 4–8 puffs into the circuit",
+        body: "The 4–6 puffs above are GINA's, for an asthma attack outside anesthesia. For bronchospasm under anesthesia the crisis page follows Gaba 3e Event 29: 4–8 puffs (90 mcg each) into the breathing circuit, again after 10 min if there is no response and no tachycardia, then 4–8 puffs or 2.5 mg nebulized every 20 min. A larger dose may be needed through a tracheal tube. Inhaled treatment comes first here too (Stoelting 6e ch 25).",
+      },
     ],
+    // S-672: the crisis page's dose, with its own source and setting; the dose above it is for an asthma attack.
     // D-86 (V-D52f9, V-D52z): exacerbation doses from GINA 2026 (Boxes 9-4 and 9-6 from 6 years, 12-4 below); it does not
     // support routine IV β2 agonists and gives no IV dose, and neither does Stoelting.
     corrections: {
@@ -2000,7 +2008,7 @@ drugChecks.push(
   {
     name: "Ipratropium",
     checkedOn: ON,
-    sources: ["stoelting6-ch25", "barash9-ch13", "mm7-ch13", "gina2026"],
+    sources: ["stoelting6-ch25", "barash9-ch13", "mm7-ch13", "gina2026", "gaba3e"],
     textbook: [
       {
         title: "Use and effects",
@@ -2008,11 +2016,15 @@ drugChecks.push(
       },
       {
         title: "Gas follows: add it to albuterol in moderate or severe attacks",
-        body: "GINA 2026: in the emergency department, salbutamol with ipratropium lowered hospital admission compared with salbutamol alone in adults and children with moderate or severe exacerbations, with less nausea and tremor; it added nothing for children already admitted. Children 5 years and under: 4 puffs of 20 mcg by spacer, or 0.25 mg nebulized, with each salbutamol dose, up to 3 times; from 6 years up, the same doses. M&M gives 0.5 mg nebulized for adults, twice the GINA dose.",
+        body: "GINA 2026: in the emergency department, salbutamol with ipratropium lowered hospital admission compared with salbutamol alone in adults and children with moderate or severe exacerbations, with less nausea and tremor; it added nothing for children already admitted. Children 5 years and under: 4 puffs of 20 mcg by spacer, or 0.25 mg nebulized, with each salbutamol dose, up to 3 times; from 6 years up, the same doses. M&M gives 0.5 mg nebulized for acute bronchospasm in COPD, twice the GINA dose.",
+      },
+      {
+        title: "The bronchospasm crisis page: 0.5 mg nebulized",
+        body: "GINA's doses are for an asthma attack outside anesthesia. The bronchospasm crisis page gives 0.5 mg nebulized, M&M 7e ch 13's dose for acute bronchospasm in COPD, not for bronchospasm under anesthesia. For that, Gaba 3e Event 29 gives ipratropium combined with albuterol by inhaler, 8 puffs to start.",
       },
     ],
     // D-86 (V-D52f9, V-D52z): doses from GINA 2026 (4 puffs of 20 mcg, or 0.25 mg nebulized, with each SABA dose, at any
-    // age); the adult 0.5 mg nebulized is M&M's.
+    // age); the 0.5 mg nebulized is M&M's, for COPD.
     corrections: {
       dose:
         "MDI with spacer: 4 puffs every 20–30 min up to 3 times (2–4 puffs is not in GINA); Neb: 0.5 mg (GINA: 0.25 mg) every 20–30 min up to 3 times, with albuterol",

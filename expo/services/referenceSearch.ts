@@ -7,7 +7,8 @@ import { antithrombotics } from "../content/anticoagulation";
 import type { AnticoagulantRow } from "../content/anticoagulants";
 import { agentKey, slug, v1AnticoagRowsFor } from "../content/appstore/library";
 import type { Drug } from "../content/appstore/types";
-import { drugReferences } from "../content/drugs";
+import { allDrugs } from "../content/appstore/drugs.v1";
+import { drugReferences, type DrugReference } from "../content/drugs";
 import { searchAliases } from "../content/searchAliases";
 import { near } from "./search";
 
@@ -31,18 +32,21 @@ function drugNames(d: Drug): string[] {
 }
 
 /**
- * S-430: a brand whose drug has no card of its own, by its generic name: Robinul is glycopyrrolate (Drugs@FDA, NDA
- * 017558, read 24 Dec 2026), which neostigmine's card names. The screen says which name was searched.
+ * S-430, S-679: a drug with a library page and no card here (glycopyrrolate, aprepitant), by its name, its brand or the
+ * start of either. The screen lists that page first.
  */
-const UNLISTED_BRANDS = [{ brand: "Robinul", generic: "glycopyrrolate" }];
-export const unlistedBrand = (query: string) => {
+const pageOnly = drugReferences.filter((r) => !allDrugs.some((d) => agentKey(d.name) === agentKey(r.name)));
+export const drugPageFor = (query: string) => {
   const q = query.toLowerCase().trim();
-  return UNLISTED_BRANDS.find((b) => isName(q, [b.brand.toLowerCase()]));
+  if (!q) return undefined;
+  const names = (r: DrugReference) => [r.name, ...r.aliases].flatMap(wordsOf);
+  return pageOnly.find((r) => isName(q, names(r))) ?? pageOnly.find((r) => q.length >= 3 && startsName(q, names(r)));
 };
 
 /** The drugs a search finds: those it names first, then those whose name starts so, then the rest, each in table order. */
 export function searchReferenceDrugs(drugs: Drug[], query: string): Drug[] {
-  const q = unlistedBrand(query)?.generic ?? query.toLowerCase().trim();
+  // The cards that name such a drug stay under its page, by brand too: neostigmine's names glycopyrrolate.
+  const q = (drugPageFor(query)?.name ?? query).toLowerCase().trim();
   if (!q) return drugs;
   const named: Drug[] = [];
   const starts: Drug[] = [];

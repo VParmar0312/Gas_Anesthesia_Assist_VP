@@ -5,15 +5,16 @@ import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, V1Text as Text } from '@/features/V1Frame';
 import { V1Page } from '@/features/V1Scroll';
-import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
+import { Search, ChevronDown, ChevronRight, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 // Phase V: v1 monographs with checked corrections applied (content/drugChecks.ts).
 import { checkedDrugs as allDrugs, drugCheckFor } from '@/content/drugChecks';
 import { doseCiteLine } from '@/content/citeLabel';
 import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
-import { searchReferenceAnticoagulants, searchReferenceDrugs, unlistedBrand } from '@/services/referenceSearch';
+import { drugPageFor, searchReferenceAnticoagulants, searchReferenceDrugs } from '@/services/referenceSearch';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
 
@@ -335,7 +336,9 @@ export default function ReferencesScreen() {
   const filteredDrugs = useMemo(() => searchReferenceDrugs(allDrugs, search), [search]);
   const filteredAnticoag = useMemo(() => searchReferenceAnticoagulants(anticoagulants, search), [search]);
 
-  const brand = unlistedBrand(search);
+  // S-679: a drug with a page in the Library and no card here.
+  const page = drugPageFor(search);
+  const found = filteredDrugs.length + (page ? 1 : 0);
 
   const groupedDrugs = useMemo(() => {
     if (search.trim()) return null; // flat list when searching
@@ -406,17 +409,26 @@ export default function ReferencesScreen() {
           <>
             {search.trim() ? (
               <>
-                <Text style={styles.resultCount}>{filteredDrugs.length} result{filteredDrugs.length !== 1 ? 's' : ''}</Text>
-                {brand && (
-                  <Text style={styles.drugNotes}>
-                    {`${brand.brand} is ${brand.generic}. ${filteredDrugs.length === 1 ? 'This card names' : 'These cards name'} it.`}
-                  </Text>
+                <Text style={styles.resultCount}>{found} result{found !== 1 ? 's' : ''}</Text>
+                {page && (
+                  <Pressable
+                    accessibilityRole="button"
+                    testID="drug-page"
+                    style={[styles.drugCard, { borderLeftColor: Colors.border }]}
+                    onPress={() => router.push(`/library/drug-${page.id}`)}
+                  >
+                    <View style={styles.drugHeader}>
+                      <Text style={styles.drugName}>{page.name}</Text>
+                      <ChevronRight size={18} color={Colors.textTertiary} />
+                    </View>
+                    <Text style={styles.drugNotes}>{`${page.aliases[0]}. Doses and cautions are on its own page.`}</Text>
+                  </Pressable>
                 )}
                 {/* S-430: a drug found here must not hide the hold times in the other tab ("heparin" finds protamine). */}
                 {filteredDrugs.length > 0 && filteredAnticoag.length > 0 && (
                   <Text style={styles.drugNotes}>{`The Anticoag tab has ${filteredAnticoag.length} for this search.`}</Text>
                 )}
-                {filteredDrugs.length === 0 && (
+                {found === 0 && (
                   <Text style={styles.drugNotes}>
                     {filteredAnticoag.length > 0
                       ? `No drug matches. The Anticoag tab has ${filteredAnticoag.length}.`

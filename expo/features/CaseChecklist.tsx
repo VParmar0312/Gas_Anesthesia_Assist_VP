@@ -11,7 +11,7 @@ import { AsyncButton, Check, Heading, Txt, drawnUnit, useDoseRoom, useTheme } fr
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
-import { highlightParts, keepTogether, spokenIfOpened } from "../utils/highlight";
+import { highlightParts, keepPlain, keepTogether, spokenIfOpened } from "../utils/highlight";
 import {
   fromCaseChecklist,
   partOfCaseChecklist,
@@ -44,8 +44,8 @@ export function Highlighted({
   /**
    * U2.8c (S-080): marked numbers take the numeral text role (17/25, 600, tabular) in the text colour and their units the
    * unit role (400, muted), as in DoseLine and NumberChip on drug pages. "amounts" (a drug page, S-148): only amounts of
-   * drug do; an age, a weight or a time is running text, still not parted from a unit utils/highlight.ts knows ("y" and
-   * "wk" are not among them). "dose": the same in a pediatric dose, where an inhaled agent's percent is an amount too.
+   * drug do; an age, a weight or a time is running text, still not parted from its unit (S-674, keepPlain). "dose":
+   * the same in a pediatric dose, where an inhaled agent's percent is an amount too.
    */
   numeral?: boolean | "amounts" | "dose";
   /**
@@ -92,7 +92,7 @@ export function Highlighted({
           {drawnUnit(p.unit ?? "", p.value, room)}
         </Text>
       ) : (
-        <Text key={i}>{p.text}</Text>
+        <Text key={i}>{typeof numeral === "string" ? keepPlain(p.text, room) : p.text}</Text>
       ),
     );
   return (

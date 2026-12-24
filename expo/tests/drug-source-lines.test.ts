@@ -24,8 +24,8 @@ const boxes = (p: (typeof pages)[number]) => [...p.sections, ...(p.contraindicat
 const citeLines = (p: (typeof pages)[number]) => [p.labelCite, p.v1Cite, ...boxes(p).map((s) => s.cite)].filter((c) => c !== null);
 const drug = (name: string) => checkedDrugs.find((d) => d.name === name)!;
 
-test("S-155: on all 68 pages a section that holds a dose has a source line, and Sources lists each id once", () => {
-  assert.equal(pages.length, 68);
+test("S-155: on all 69 pages a section that holds a dose has a source line, and Sources lists each id once", () => {
+  assert.equal(pages.length, 69);
   // An amount of a drug by mass, volume or units: an inhaled concentration (%, MAC) in a note is out of this test's scope.
   const dose = /\d\s?(?:mcg|mg|g|mL|units?|mEq)(?![A-Za-z])(?!\/L)/;
   // Read by hand: a creatinine clearance and a count of red cell units are not doses.
@@ -72,7 +72,9 @@ test("V-D52z, S-150, S-155: the source a line names has the number in its record
     ["Dantrolene", "notes", /20 mg vial with 60 mL/, "label-dantrium-iv", /20 mg vial .*60 mL/],
     ["Lorazepam", "notes", /4 mg IV at 2 mg\/min/, "label-lorazepam-inj", /4 mg slowly \(2 mg\/min\)/],
     ["Morphine", "notes", /0\.2–1 mg/, "label-duramorph", /0\.2-1 mg/],
-    ["Magnesium Sulfate", "notes", /calcium gluconate 1 g/, "label-magnesium-sulfate", /IV calcium, 10-20 mL of a 5% solution \(0\.5-1 g\)/],
+    // S-673: the sources that name the salt; the label gives a volume of "5% solution" and no salt.
+    ["Magnesium Sulfate", "notes", /calcium gluconate 1 g/, "gaba3e", /calcium gluconate 1 g IV over 3 min/],
+    ["Magnesium Sulfate", "notes", /calcium gluconate 1 g/, "chestnut6-ch35", /calcium gluconate 1 g IV over 10 min/],
   ];
   for (const [name, field, shown, id, record] of rows) {
     const c = drugCheckFor(name)!;
@@ -206,7 +208,7 @@ test("S-148, V-D52z: a count of puffs is not drawn as milligrams", () => {
   assert.deepEqual(amounts(drug("Albuterol (Salbutamol)").dose), ["100 mcg", "2.5 mg", "5 mg", "0.25–0.5 mg"]);
 });
 
-test("S-148: over every body of the 68 pages only amounts are marked, and no dose is left out", () => {
+test("S-148: over every body of the 69 pages only amounts are marked, and no dose is left out", () => {
   const plainDoses: string[] = [];
   for (const p of pages)
     for (const [text, doseText] of [

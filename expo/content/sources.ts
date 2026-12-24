@@ -1779,10 +1779,10 @@ sources["mm7-ch10"] = {
   title:
     "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 10 (Analgesic Agents)",
   version:
-    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 10, opioids and Table 10–3 (uses and doses of common opioids)",
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 10, opioids, Pharmacokinetics (Absorption) and Table 10–3 (uses and doses of common opioids); read 5 and 24 Dec 2026",
   url: "",
-  checked: "2026-12-05",
-  scope: "Opioid mechanisms, kinetics, organ effects, interactions and doses",
+  checked: "2026-12-24",
+  scope: "Opioid mechanisms, kinetics, organ effects, interactions and doses; intrathecal, in the text and not in the table: morphine 0.1–0.5 mg and hydromorphone 0.05–0.2 mg for 12–18 h, fentanyl 10–25 mcg with local anesthetic",
 };
 sources["barash9-ch20"] = {
   id: "barash9-ch20",
@@ -1810,22 +1810,22 @@ sources["mm7-ch12"] = {
   title:
     "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 12 (Cholinesterase Inhibitors & Other Pharmacological Antagonists to Neuromuscular Blocking Agents)",
   version:
-    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 12, Table 12–3; sugammadex",
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 12, Table 12–3; sugammadex; glycopyrrolate pairing read 24 Dec 2026",
   url: "",
-  checked: "2026-12-05",
+  checked: "2026-12-24",
   scope:
-    "Neostigmine and other cholinesterase inhibitors, anticholinergic pairing (per 1 mg of neostigmine, glycopyrrolate 0.2 mg or atropine 0.4 mg), sugammadex",
+    "Neostigmine and other cholinesterase inhibitors, anticholinergic pairing (per 1 mg of neostigmine, glycopyrrolate 0.2 mg or atropine 0.4 mg; glycopyrrolate 0.05 mg per 1 mg of pyridostigmine), sugammadex",
 };
 sources["barash9-ch21"] = {
   id: "barash9-ch21",
   title:
     "Barash, Cullen, and Stoelting's Clinical Anesthesia, 9th ed., chapter 21 (Neuromuscular Blocking Agents)",
   version:
-    "Cullen et al.; Wolters Kluwer 2024; ch 21, key points, succinylcholine, reversal by depth of block (Table 21-8), sugammadex",
+    "Cullen et al.; Wolters Kluwer 2024; ch 21, key points, succinylcholine, reversal by depth of block (Table 21-8), sugammadex; glycopyrrolate pairing read 24 Dec 2026",
   url: "",
-  checked: "2026-12-05",
+  checked: "2026-12-24",
   scope:
-    "Succinylcholine use and risks; neostigmine and sugammadex dosing by depth of block; residual paralysis and quantitative monitoring",
+    "Succinylcholine use and risks; neostigmine and sugammadex dosing by depth of block; glycopyrrolate 0.2 mg per 1 mg of neostigmine; residual paralysis and quantitative monitoring",
 };
 // J-K33 (read 11 December 2026 via Barash 9e ch 21, which summarizes these guidelines; metadata confirmed on PubMed).
 sources["asa-nmb-2023"] = {
@@ -1932,10 +1932,10 @@ sources["mm7-ch13"] = {
   title:
     "Morgan & Mikhail's Clinical Anesthesiology, 7th ed., chapter 13 (Anticholinergic Drugs)",
   version:
-    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 13, atropine, scopolamine, glycopyrrolate",
+    "Butterworth, Mackey, Wasnick; McGraw Hill 2022; ch 13, atropine, scopolamine, glycopyrrolate; glycopyrrolate and ipratropium read 24 Dec 2026",
   url: "",
-  checked: "2026-12-05",
-  scope: "Anticholinergic pharmacology, doses and cautions",
+  checked: "2026-12-24",
+  scope: "Anticholinergic pharmacology, doses and cautions; ipratropium 0.5 mg in 2.5 mL nebulized for acute bronchospasm in COPD; glycopyrrolate 0.005–0.01 mg/kg as premedication, up to 0.2–0.3 mg in adults, lasting 2–4 h IV",
 };
 sources["mm7-ch8"] = {
   id: "mm7-ch8",
@@ -1993,11 +1993,11 @@ sources["gaba3e"] = {
   id: "gaba3e",
   title: "Crisis Management in Anesthesiology, 3rd ed. (Gaba et al.)",
   version:
-    "3rd edition (its references run to 2024); Section II, catalog of critical events: chapter 5 (Generic Events: 1 acute hemorrhage, 2 cardiac arrest, 3 difficult tracheal intubation, 10 hypoxemia, 11 operating room fire), chapter 6 (Cardiovascular Events: 16 anaphylaxis, 21 pulmonary embolism, 24 venous gas embolism), chapter 7 (Pulmonary Events: 29 bronchospasm, 35 pneumothorax), chapter 8 (Metabolic Events: 46 malignant hyperthermia), chapter 9 (Neurologic Events: 54 local anesthetic systemic toxicity), chapter 12 (Obstetric Events: 91 total spinal anesthesia)",
+    "3rd edition (its references run to 2024); Section II, catalog of critical events: chapter 5 (Generic Events: 1 acute hemorrhage, 2 cardiac arrest, 3 difficult tracheal intubation, 10 hypoxemia, 11 operating room fire), chapter 6 (Cardiovascular Events: 16 anaphylaxis, 21 pulmonary embolism, 22 sinus bradycardia, 24 venous gas embolism), chapter 7 (Pulmonary Events: 29 bronchospasm, 35 pneumothorax), chapter 8 (Metabolic Events: 46 malignant hyperthermia), chapter 9 (Neurologic Events: 54 local anesthetic systemic toxicity), chapter 12 (Obstetric Events: 88 magnesium toxicity, 91 total spinal anesthesia), chapter 13 (Pediatric Events: 95 bradycardia); Events 22, 29, 88 and 95 read 24 Dec 2026",
   url: "",
-  checked: "2026-12-05",
+  checked: "2026-12-24",
   scope:
-    "Recognition and management steps, drug doses and cognitive aids for perioperative critical events",
+    "Recognition and management steps, drug doses and cognitive aids for perioperative critical events. Bronchospasm: albuterol 4–8 puffs (90 mcg each) or 2.5 mg nebulized, every 20 min; albuterol with ipratropium, 8 puffs. Magnesium toxicity: calcium gluconate 1 g IV over 3 min, repeated as needed. Bradycardia: glycopyrrolate 0.2 mg IV, repeated as needed, in an adult; 10–20 mcg/kg IV, at most 0.4 mg, in a stable child",
 };
 
 // H-32a (read 6 December 2026).
@@ -4621,4 +4621,28 @@ sources["fda-toradol"] = {
   checked: "2026-12-24",
   scope: "Toradol is a brand of ketorolac tromethamine; this record is the injection (S-430)",
   short: "Drugs@FDA (Toradol)",
+};
+
+// S-673: the salt, dose and rate of calcium for magnesium toxicity.
+sources["chestnut6-ch35"] = {
+  id: "chestnut6-ch35",
+  title: "Chestnut's Obstetric Anesthesia: Principles and Practice, 6th ed., chapter 35 (Hypertensive Disorders)",
+  version: "Elsevier 2020; ch 35, magnesium sulfate section; read 24 Dec 2026",
+  url: "",
+  checked: "2026-12-24",
+  scope: "Suspected magnesium toxicity: stop the infusion and give calcium gluconate 1 g IV over 10 min",
+  short: "Chestnut 6e ch 35",
+};
+
+// S-679: the glycopyrrolate page's label; its record is written out, as the drug entry has no url for the loop above.
+sources["label-glycopyrrolate"] = {
+  id: "label-glycopyrrolate",
+  title: "Hikma • Glycopyrrolate Injection, USP (DailyMed)",
+  version:
+    "SPL published 17 Dec 2026, version 8; label revised Oct 2026; sections 1 to 8, 10 to 12; read 24 Dec 2026",
+  url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=516cc4f8-3583-4405-ab66-29d4fcc56d05",
+  checked: "2026-12-24",
+  scope:
+    "Reversal, adults and children: 0.2 mg IV for each 1 mg of neostigmine or 5 mg of pyridostigmine. During surgery: adults 0.1 mg IV every 2–3 min as needed; children 0.004 mg/kg IV, no more than 0.1 mg in a single dose. Before anesthesia: 0.004 mg/kg IM 30–60 min before induction; under 2 years up to 0.009 mg/kg. Peptic ulcer, adults only: 0.1 mg IV or IM every 4 h, 3 or 4 times daily. IV onset within 1 min; IM 15–30 min, peak about 30–45 min; vagal block 2–3 h, dry mouth up to 7 h. Contains benzyl alcohol 9 mg/mL: a product without it for neonates through 44 weeks postmenstrual age when possible",
+  short: "FDA label (glycopyrrolate)",
 };

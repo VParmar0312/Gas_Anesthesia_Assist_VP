@@ -81,6 +81,8 @@ const RANGE_AT_START = new RegExp(`^${RANGE}`);
 const DOSE_UNIT_NEXT = /^\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?:\/(?:kg|min|hr|h|mL))?(?!\w)/;
 /** S-332: the rest of a list of amounts, up to the one the unit follows (", 4 and 16" after "2"). */
 const LIST_REST = new RegExp(`^(?:(?:,? (?:and|or) |, )${RANGE})+`);
+/** S-671: "(100 mcg each)" is the strength of one puff, not a dose. */
+const EACH_NEXT = /^ each\b/;
 /** U1.6c: a range right after a comparison sign is a threshold ("≥ 50 kg", "< 2 years"), never the dose. */
 const COMPARISON_BEFORE = /[≥≤<>]\s*$/;
 
@@ -112,7 +114,9 @@ export function doseLineParts(text: string): DosePart[] {
         p.text === range[0]
           ? text.slice(offset + range[0].length).replace(LIST_REST, "")
           : text.slice(offset + range[0].length),
-      ) && !COMPARISON_BEFORE.test(text.slice(0, offset));
+      ) &&
+      !COMPARISON_BEFORE.test(text.slice(0, offset)) &&
+      !EACH_NEXT.test(text.slice(offset + p.text.length));
     const isHero: boolean = !hero && isDose;
     out.push({ text: range[0], kind: isHero ? "hero" : "numeral" });
     hero = hero || isHero;
@@ -369,6 +373,10 @@ export function doseChipSpan(text: string): ChipSpan | null {
       if (unit && !COMPARISON_BEFORE.test(before) && !/\bmax(?:imum)?\.? $/i.test(before)) {
         const end = offset + range[0].length + unit[0].length;
         const route = ROUTE_NEXT.exec(text.slice(end));
+        if (EACH_NEXT.test(text.slice(end))) {
+          offset += p.text.length;
+          continue;
+        }
         return {
           chip: { value: range[0], unit: unit[0].trimStart(), route: route?.[1] ?? "" },
           before,
@@ -390,14 +398,22 @@ export function leadAndValue(amount: string): { lead: string; value: string } {
   return m ? { lead: m[1], value: m[2] } : { lead: "", value: amount };
 }
 
+/** S-674: a number and a short unit DOSE does not know: an age, a gestation or a count of puffs. */
+const SHORT_UNIT = /(\d) (?=(?:y|yr|wk|mo|puffs?)\b)/g;
+
 /**
- * S-148: a weight, an age or a time in a dose line is running text, but still never parts from its unit ("29 days",
- * "15-min"). Not at the largest text sizes, where the two may not fit one line.
+ * S-148: a weight, an age or a time in a drug page's running text never parts from its unit ("29 days", "15-min"), nor
+ * does a range part at its dash (S-674: "≥ 6 y", "q20–30min"). Not at the largest text sizes, where they may not fit one
+ * line.
  */
-const keepPlain = (text: string, room?: DoseRoom) =>
+export const keepPlain = (text: string, room?: DoseRoom) =>
   room && room.scale >= AX1
     ? text
-    : text.replace(DOSE, (m) => unbreakable(m)).replace(/(\d)-(?=(?:min|hour|day)\b)/g, "$1\u2060-\u2060");
+    : text
+        .replace(DOSE, (m) => unbreakable(m))
+        .replace(PAIR, (m) => unbreakable(m))
+        .replace(SHORT_UNIT, "$1\u00A0")
+        .replace(/(\d)-(?=(?:min|hour|day)\b)/g, "$1\u2060-\u2060");
 
 /**
  * U2.8c (S-080): DoseLine's parts drawn so no number splits from its unit or its sign: the space between a numeral and

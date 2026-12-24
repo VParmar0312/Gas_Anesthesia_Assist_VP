@@ -11,6 +11,8 @@ export interface DrugReference {
   warning: string;
   learn: string;
   related: string[];
+  /** A page with no v1.0.0 monograph: its textbook notes and the sources they name (content/drugChecks.ts has the others'). */
+  books?: { sources: string[]; notes: { title: string; body: string }[] };
 }
 const dm = (id: string) =>
   `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${id}`;
@@ -257,7 +259,7 @@ export const drugReferences: DrugReference[] = [
       "Use quantitative neuromuscular assessment and the locally adopted reversal guideline. “More than two twitches” alone does not establish appropriate use or adequate recovery.",
     learn:
       "Label dose ranges and professional guidance on when to select a reversal strategy answer different questions.",
-    related: ["reversal"],
+    related: ["reversal", "drug-28"],
   },
   {
     id: "17",
@@ -421,5 +423,38 @@ export const drugReferences: DrugReference[] = [
     learn:
       "An NK1 antagonist added to a 5-HT3 antagonist and dexamethasone for multimodal prophylaxis in high-risk patients. This card does not set the regimen.",
     related: [],
+  },
+  // S-679: Robinul is the brand of the injection (Drugs@FDA, NDA 017558). Its sections are in content/drugDetails.ts.
+  {
+    id: "28",
+    name: "Glycopyrrolate",
+    category: "Reversal / anticholinergic",
+    aliases: ["Robinul"],
+    source: "label-glycopyrrolate",
+    scope:
+      "US label; anesthesia uses in adults: given with neostigmine or pyridostigmine, for vagal bradycardia, and to dry secretions. The label's peptic ulcer dose is not shown.",
+    dose: "Reversal: 0.2 mg IV for each 1 mg of neostigmine or 5 mg of pyridostigmine; the two may be given together. Bradycardia from a vagal reflex or a drug: 0.1 mg IV, repeated every 2–3 min as needed. To dry secretions before induction: 0.004 mg/kg IM, 30–60 min before.",
+    warning:
+      "Raises heart rate: look for the cause of a tachycardia first, and take care with coronary disease, heart failure, arrhythmia, hypertension or hyperthyroidism. Can raise eye pressure in glaucoma. Some vials contain benzyl alcohol: for a newborn, through 44 weeks postmenstrual age, use one without it.",
+    learn:
+      "It blocks the slow heart rate and secretions that neostigmine causes; it does not reverse the neuromuscular block itself. The dose depends on the use, so match the row to the reason for giving it.",
+    related: ["reversal", "drug-16"],
+    books: {
+      sources: ["mm7-ch12", "mm7-ch13", "barash9-ch21", "gaba3e", "aha2025-acls"],
+      notes: [
+        {
+          title: "Doses",
+          body: "M&M 7e ch 13: the usual dose is half that of atropine; as premedication 0.005–0.01 mg/kg, up to 0.2–0.3 mg in adults. With neostigmine, M&M 7e ch 12 and Barash 9e ch 21 give the label's 0.2 mg per 1 mg. With pyridostigmine, M&M gives 0.05 mg per 1 mg, or 0.25 mg for 5 mg, where the label gives 0.2 mg.",
+        },
+        {
+          title: "Compared with atropine",
+          body: "Its onset matches neostigmine's, with less tachycardia than atropine (M&M 7e ch 12). It lasts 2–4 h after an IV dose, against 30 min for atropine, and hardly enters the brain or the eye; heart rate usually rises after an IV dose but not after an IM one (M&M 7e ch 13).",
+        },
+        {
+          title: "Bradycardia during anesthesia: books and label differ",
+          body: "Gaba 3e gives more than the label: 0.2 mg IV, repeated as needed, for mild to moderate symptoms in an adult (Event 22), and 10–20 mcg/kg IV, up to 0.4 mg, for a child who is stable (Event 95). In an unstable patient it gives atropine and epinephrine instead. The AHA 2025 adult bradycardia algorithm also gives atropine, 1 mg IV. M&M 7e ch 13 gives no dose for bradycardia.",
+        },
+      ],
+    },
   },
 ];

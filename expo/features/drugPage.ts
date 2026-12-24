@@ -1,12 +1,12 @@
 /**
- * U2.8c (S-080): what a drug page shows, as data, for the 27 refurbished pages (drug-N) and the 41 v1.0.0 monograph
+ * U2.8c (S-080): what a drug page shows, as data, for the 28 refurbished pages (drug-N) and the 41 v1.0.0 monograph
  * pages (rx-…), which share one layout (features/DrugDetail.tsx). Pure, so tests/drug-page.test.ts can check every page
  * in both views: no dose, maximum or caution line sits behind a fold, a tap or the View choice (rule 14), and every dose
  * keeps its one true source line (D-86). Nothing here rewords or computes a clinical string; a v1 dose line is only cut
  * into rows at its own semicolons (S-361, features/doseRows.ts).
  *
  * The rule is structural, not a word list: every section is an open panel in both views, Mechanism included (U2.8c
- * fix: every Mechanism body on the 68 pages is one line, so a fold to its first line hid nothing). The page's only fold
+ * fix: every Mechanism body on the 69 pages is one line, so a fold to its first line hid nothing). The page's only fold
  * is Sources (CitationPanel). An rx page's Contraindications sits under its dose (`contraindications`), as a drug-N page's
  * standing caution does. In-depth adds only the label metadata lines (drug-1's formulation line and each reconciled
  * fact's label section), so a page without them has no View choice.
@@ -26,7 +26,7 @@ import {
 import { checkedDrugs, drugCheckFor, type DrugCheck } from "../content/drugChecks";
 import { agentKey } from "../content/appstore/library";
 import { citeNames, doseCiteLine, fieldCiteLine, pediatricCiteLine } from "../content/citeLabel";
-import { doseChip, doseChipSpan, leadAndValue, type DoseChip } from "../utils/highlight";
+import { doseChip, doseChipSpan, highlightParts, leadAndValue, type DoseChip } from "../utils/highlight";
 import { doseRows } from "./doseRows";
 
 export const sections: {
@@ -177,6 +177,9 @@ const sectionCite = (id: DrugSection | undefined, check: DrugCheck | undefined) 
         ? fieldCiteLine(check, "contraindications")
         : null;
 
+const factCite = (fact: ClinicalFact) =>
+  highlightParts(fact.text).some((p) => p.amount) ? `Source: ${citeNames([fact.sourceId])}` : null;
+
 const styleOf = (id: DrugSection) => sections.find((s) => s.id === id)!;
 
 export function drugPage(
@@ -229,18 +232,19 @@ export function drugPage(
             tone: s.tone,
             icon: s.icon,
             text,
-            // D-86: every dose here says what it was checked against (content/citeLabel.ts); a label fact has its own line.
-            cite: fact ? null : sectionCite(s.id, check),
+            // D-86: every dose here says what it was checked against (content/citeLabel.ts); S-679: one in a label fact
+            // names its label in both views.
+            cite: fact ? factCite(fact) : sectionCite(s.id, check),
             fact,
           },
         ];
       }),
       contraindications: null,
-      textbooks: check?.textbook ?? [],
+      textbooks: check?.textbook ?? ref.books?.notes ?? [],
       context: ref.learn,
       depth: labelRows.length > 0 || Object.keys(facts).length > 0,
       related: ref.related,
-      sources: [...new Set([...labelSources, ...(check?.sources ?? [])])],
+      sources: [...new Set([...labelSources, ...(check?.sources ?? ref.books?.sources ?? [])])],
       dose: ref,
     };
   }

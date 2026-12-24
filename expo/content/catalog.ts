@@ -57,11 +57,11 @@ export const toolsCatalog: Entry[] = [
     "BMI, predicted weight, lean body weight and BSA",
     ["pbw", "lbw"],
   ],
-  ["infusion", "Infusion conversion", "mcg/kg/min ↔ mL/hour", []],
+  ["infusion", "Infusion conversion", "Converts mcg/kg/min to mL/hour and back", []],
   [
     "drip",
     "Vasoactive drip builder",
-    "v1 presets or your own mix; dose ↔ mL/hour",
+    "Standard mixes or your own; converts a dose to mL/hour",
     ["gas-v1"],
   ],
   [

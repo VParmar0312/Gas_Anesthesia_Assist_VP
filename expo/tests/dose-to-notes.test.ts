@@ -20,7 +20,7 @@ const draft = draftFromTemplate(starterTemplates.find((t) => t.id === "gi-mac")!
 const base = (): GasCase => newCase("case-dose", draft, "name", "synthetic", now);
 
 test("S-054: every drug's dose line reaches the notes unchanged, through the de-identifier", () => {
-  assert.equal(drugReferences.length, 27);
+  assert.equal(drugReferences.length, 28);
   for (const d of drugReferences) {
     const r = addDoseToNotes(base(), d, now);
     assert.ok(r.added, d.name);

@@ -52,7 +52,7 @@ test("S-098: the map is these two pages and four doses, and no other page gets a
     Object.entries(WEIGHT_BASIS).map(([id, rows]) => [id, rows.map((r) => r.row)]),
     [["drug-17", [0, 1, 2]], ["rx-desmopressin-ddavp", [0]]],
   );
-  assert.equal(pages.length, 68);
+  assert.equal(pages.length, 69);
   assert.deepEqual(
     pages.filter((p) => doseLinesFor(p, "70").length).map((p) => p.id).sort(),
     Object.keys(WEIGHT_BASIS).sort(),

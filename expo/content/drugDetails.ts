@@ -45,6 +45,23 @@ const propofol = (
   formulation: "Avet propofol injectable emulsion 10 mg/mL with EDTA",
   checked: "2026-09-26",
 });
+/** S-679: the current label; every section here is from it, and the books' notes are in content/drugs.ts. */
+const glycopyrrolate = (
+  text: string,
+  sourceSection: string,
+  context: string,
+  route = "IV or IM",
+): ClinicalFact => ({
+  text,
+  sourceSection,
+  context,
+  route,
+  status: "source-reconciled",
+  sourceId: "label-glycopyrrolate",
+  population: "Selected US label; adults and children",
+  formulation: "Hikma glycopyrrolate injection 0.2 mg/mL with benzyl alcohol",
+  checked: "2026-12-24",
+});
 export const propofolDoses: DoseFact[] = [
   {
     ...propofol(
@@ -136,6 +153,53 @@ export const drugDetails: Record<
       "Induction, maintenance, MAC and adult ventilated ICU sedation are different contexts. The selected induction rows do not supply a sedation protocol.",
       "1; 2",
       "Scope separation",
+    ),
+  },
+  "28": {
+    mechanism: glycopyrrolate(
+      "Blocks acetylcholine at muscarinic receptors in the glands, smooth muscle, and the sinus and AV nodes. It is a charged (quaternary) molecule, so little of it enters the brain.",
+      "12.1; 12.2",
+      "Mechanism",
+    ),
+    onset: glycopyrrolate(
+      "IV: within 1 min. IM: 15–30 min, with the peak at about 30–45 min.",
+      "12.2",
+      "Onset by route",
+    ),
+    duration: glycopyrrolate(
+      "The vagal block lasts 2–3 h and the dry mouth up to 7 h, both longer than with atropine.",
+      "12.2",
+      "Duration of effect",
+    ),
+    contraindications: glycopyrrolate(
+      "Hypersensitivity to glycopyrrolate or any ingredient. Diarrhea with an ileostomy or colostomy, which can be an early sign of bowel obstruction. When it is given for a peptic ulcer, the label also bars it in glaucoma, obstructive uropathy, gastrointestinal obstruction, paralytic ileus, intestinal atony in an older or debilitated patient, unstable circulation in acute hemorrhage, severe ulcerative colitis, toxic megacolon and myasthenia gravis.",
+      "4; 5.5",
+      "Contraindications",
+    ),
+    interactions: glycopyrrolate(
+      "Heart block and a long QTc have been reported when it is given with an anticholinesterase such as neostigmine. Other anticholinergics, phenothiazines, antiparkinson drugs and tricyclic antidepressants add to its effects. With wax-matrix potassium chloride, gut injury can be worse.",
+      "6; 7",
+      "Selected interactions",
+    ),
+    effects: glycopyrrolate(
+      "Tachycardia, and sometimes bradycardia or other arrhythmias; dry mouth; wide pupils and blurred vision; urinary retention. Less sweating, so a febrile patient can overheat, above all a child or an older adult.",
+      "5.2–5.4; 6",
+      "Adverse effects",
+    ),
+    pediatrics: glycopyrrolate(
+      "Reversal: 0.2 mg IV for each 1 mg of neostigmine or 5 mg of pyridostigmine, as in adults. Bradycardia during surgery: 0.004 mg/kg IV, no more than 0.1 mg in a single dose, every 2–3 min. Before induction: 0.004 mg/kg IM, 30–60 min before; under 2 years, up to 0.009 mg/kg. Infants, and children with Down syndrome, spastic paralysis or brain damage, can respond more strongly.",
+      "2.2–2.4; 8.4",
+      "Pediatric doses by use",
+    ),
+    preparation: glycopyrrolate(
+      "Supplied as 0.2 mg/mL. Do not dilute it for an IV push, and do not use it on a sterile field. Lactated Ringer's is not a compatible diluent. Do not mix it in a syringe with drugs that raise its pH, such as sodium bicarbonate, dexamethasone, diazepam, methohexital or thiopental.",
+      "2.1; 2.6; 3",
+      "Preparation",
+    ),
+    specialPopulations: glycopyrrolate(
+      "Renal failure: it is cleared more slowly and a lower dose may be needed. Trials during cesarean delivery found no harm to mother or infant; it may reduce breast milk. Older adults, and patients with autonomic neuropathy, liver disease, an enlarged prostate, ulcerative colitis or a hiatal hernia: consider a lower dose and watch closely.",
+      "5.7; 5.8; 8.1; 8.2; 8.5; 8.6; 12.3",
+      "Special populations",
     ),
   },
 };

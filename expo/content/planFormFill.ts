@@ -68,8 +68,8 @@ const SECTION_WORDS: [DrugSection, RegExp][] = [
 const byCategory = (category: string): DrugSection | undefined => {
   if (/^(Induction|Sedation|Neuromuscular)/.test(category)) return "induction";
   if (/^(Inhaled|Vasopressor)/.test(category)) return "maintenance";
-  if (/^Reversal/.test(category)) return "emergence";
-  return undefined; // opioids: placed by their neighbours
+  if (/^Reversal$/.test(category)) return "emergence";
+  return undefined; // opioids and glycopyrrolate: placed by their neighbours
 };
 
 const DESTINATIONS: [string, RegExp][] = [

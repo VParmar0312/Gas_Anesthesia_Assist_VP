@@ -60,7 +60,7 @@ const routes = JSON.parse(
        import { drugReferences } from "./content/drugs";
        import { crisisProtocols } from "./content/appstore/crisisProtocols.v1";
        console.log(JSON.stringify({
-         drugs: [...drugReferences.map((d) => "drug-" + d.id), ...catalog.filter((e) => e.id.startsWith("rx-")).map((e) => e.id)].map((id) => ["/library/" + id, "Dosing context"]),
+         drugs: [...drugReferences.map((d) => "drug-" + d.id), ...catalog.filter((e) => e.id.startsWith("rx-")).map((e) => e.id)].map((id) => ["/library/" + id, id.startsWith("rx-") ? "Dose" : "Dosing context"]),
          crisis: [
            ...["/or/crisis", "/appstore/crisis"].map((r) => [r, crisisProtocols[0].title]),
            ...crisisEntries.map((e) => ["/or/crisis/" + e.id, e.title]),
@@ -156,7 +156,7 @@ const listen = (srv, port) => new Promise((done) => srv.listen(port, () => done(
         if (n || doses) found[kind].push(route);
       }
     const want = on ? Object.keys(LINES).map((id) => `/library/${id}`).sort() : [];
-    say(routes.drugs.length === 68 && JSON.stringify(found.drugs.sort()) === JSON.stringify(want), `${found.drugs.length} of ${routes.drugs.length} drug pages show the weight field${on ? ` (${found.drugs})` : " or a computed dose"}`);
+    say(routes.drugs.length === 69 && JSON.stringify(found.drugs.sort()) === JSON.stringify(want), `${found.drugs.length} of ${routes.drugs.length} drug pages show the weight field${on ? ` (${found.drugs})` : " or a computed dose"}`);
     say(found.crisis.length === 0, `${found.crisis.length} of ${routes.crisis.length} crisis screens show one`);
 
     // The value typed in a calculator, offered on a drug page and filled only by a tap (in-app navigation keeps its memory).

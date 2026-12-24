@@ -1,7 +1,7 @@
 /**
- * U2.8c (S-080): one drug layout for every drug page. The 27 refurbished pages (drug-N) and the 41 v1.0.0 monograph
+ * U2.8c (S-080): one drug layout for every drug page. The 28 refurbished pages (drug-N) and the 41 v1.0.0 monograph
  * pages (rx-…) both open on features/DrugDetail.tsx, drawn from features/drugPage.ts. These tests run the page's own
- * data function over all 68 pages: no dose, maximum or caution line behind a fold, a tap or the View choice (rule 14);
+ * data function over all 69 pages: no dose, maximum or caution line behind a fold, a tap or the View choice (rule 14);
  * every dose with its one true source line (D-86); chips cut verbatim from the text; nothing of a monograph withheld
  * (D-12). The rendered checks are scripts/quick-lines-check.js (no drug-page line shows More) and the chip count by
  * testID on the web export.
@@ -72,9 +72,9 @@ test("U2.8c (D-12): an rx page shows every section of its monograph, word for wo
   }
 });
 
-test("U2.8c (rule 14): on all 68 pages, in both views, every section is an open panel; the only fold is Sources", () => {
-  assert.equal(pages.length, 68);
-  // U2.8c fix (reviewer must-fix 2): every Mechanism body on the 68 pages is one line, so a fold to its first line hid
+test("U2.8c (rule 14): on all 69 pages, in both views, every section is an open panel; the only fold is Sources", () => {
+  assert.equal(pages.length, 69);
+  // U2.8c fix (reviewer must-fix 2): every Mechanism body on the 69 pages is one line, so a fold to its first line hid
   // nothing; Mechanism is an open panel like every other section, and no section carries a fold flag.
   let mechanisms = 0,
     cautionLines = 0,
@@ -108,9 +108,9 @@ test("U2.8c (rule 14): on all 68 pages, in both views, every section is an open 
   assert.equal(flat.match(/mode === "learn" &&/g)?.length, 2);
   assert.equal(flat.match(/mode === "learn"/g)?.length, 3);
   assert.equal(flat.match(/mode !== "learn"/g)?.length, undefined);
-  // The View choice shows only where In-depth adds something: drug-1 today; never on an rx page.
+  // The View choice shows only where In-depth adds something: the pages with label facts; never on an rx page.
   assert.match(flat, /\{page\.depth && \( <Choice label="View"/);
-  assert.deepEqual(pages.filter((p) => p.depth).map((p) => p.id), ["drug-1"]);
+  assert.deepEqual(pages.filter((p) => p.depth).map((p) => p.id), ["drug-1", "drug-28"]);
   // Every refurbished page's standing caution shows, and its context note is an open panel in both views.
   assert.match(flat, /\{drug\.warning \? \( <Notice caution icon=\{<SymbolGlyph icon="caution" tone="amber" \/>\}> \{drug\.warning\} <\/Notice> \) : null\}/);
   for (const d of drugReferences) {
@@ -157,7 +157,7 @@ test("U2.8c: dose tokens never split from their units or signs; the words are un
   }
   assert.deepEqual(
     keepDoseLine(doseLineParts("half doses (15 mg IV); ≥ 65 y, < 50 kg")).map((p) => p.text),
-    ["half doses (", "15", "\u00A0mg", " IV); ≥\u00A065 y, <\u00A0", "50\u00A0kg"],
+    ["half doses (", "15", "\u00A0mg", " IV); ≥\u00A065\u00A0y, <\u00A0", "50\u00A0kg"],
   );
   // U2.8c fix (Typography 3): DoseLine draws runs, each number's unit apart in the unit role, as a body line does.
   for (const d of checkedDrugs) {
@@ -240,10 +240,10 @@ test("U2.8c (04 §5.13): a chip is cut verbatim from a dose line's first dose, w
       const hero = doseLineParts(p.v1!.dose).find((d) => d.kind === "hero");
       assert.equal(p.chip!.value, hero?.text, p.id);
     }
-  // Close test: 23 of 27 drug-N pages show a chip (drug-1 its two label rows); the inhaled agents drug-20 to drug-23
+  // Close test: 24 of 28 drug-N pages show a chip (drug-1 its two label rows); the inhaled agents drug-20 to drug-23
   // give only MAC %, which is not a dose (GAS2-S2-7), so they have none.
   const drugN = pages.filter((p) => p.id.startsWith("drug-"));
-  assert.equal(drugN.filter((p) => chips(p) > 0).length, 23);
+  assert.equal(drugN.filter((p) => chips(p) > 0).length, 24);
   assert.deepEqual(
     drugN.filter((p) => chips(p) === 0).map((p) => p.id),
     ["drug-20", "drug-21", "drug-22", "drug-23"],
@@ -275,7 +275,7 @@ test("U2.8c (04 §5.13): a chip is cut verbatim from a dose line's first dose, w
   }
   assert.equal(propofolDoses.length, 2);
   assert.equal(flat.match(/testID="dose-chip"/g)?.length, 2, "one chip for label rows, one for a dose line");
-  assert.match(flat, /\{d\.lead \? <Txt>\{d\.lead\}<\/Txt> : null\} <NumberChip testID="dose-chip" value=\{d\.value\} unit=\{d\.unit\} route=\{d\.route\} \/>/);
+  assert.match(flat, /<DoseLine text=\{`\$\{d\.amount\} \$\{d\.unit\} \$\{d\.route\}`\} noHero chip=\{<NumberChip testID="dose-chip" value=\{d\.value\} unit=\{d\.unit\} route=\{d\.route\} \/>\} \/>/);
   assert.match(flat, /<NumberChip testID="dose-chip" value=\{chip\.value\} unit=\{chip\.unit\} route=\{chip\.route\} \/>/);
   // On a page with any chip (drug-1's label rows or a chip in a line), the v1 line draws no hero: the chip is the one
   // focal number. A chip cut from the v1 line is drawn inside it, in place of its span.
@@ -503,7 +503,7 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
   assert.match(flat, /<SectionRow key=\{s\.key\} title=\{s\.title\} tone=\{s\.tone\} icon=\{s\.icon\}> <Body text=\{s\.text\} dose=\{\/\^Pediatric\/\.test\(s\.title\)\} \/> <Cite line=\{s\.cite\} \/>/);
   assert.doesNotMatch(flat, /mode === "(quick|learn)" && \(?\s*<Cite/);
   // Round-4 reviewer (19 Dec 2026): the pediatric dose section carries a source line (none on drug-1, a label fact, or
-  // drug-27, which has none); S-155: so do the notes and the contraindications that hold a dose, listed here; never
+  // drug-27, which has none; drug-28's facts are label text and name it wherever they hold an amount); S-155: so do the notes and the contraindications that hold a dose, listed here; never
   // Mechanism, Onset or a caution without a dose; every label text names its own source,
   // word for word; the two v1 lines with no recorded dose source say what they were checked against; and the Cite
   // component draws its line.
@@ -514,6 +514,7 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
   for (const p of pages) {
     const rx = p.id.startsWith("rx-");
     const want = p.id === "drug-1" || p.id === "drug-27" ? [] : [rx ? "Pediatric dose" : "pediatrics"];
+    if (p.id === "drug-28") want.push("preparation");
     if (dosedNotes.includes(p.id)) want.push(rx ? "Clinical notes" : "pearls");
     assert.deepEqual(
       p.sections.filter((x) => x.cite).map((x) => (p.id.startsWith("rx-") ? x.title : x.key)),
@@ -531,7 +532,7 @@ test("U2.8c (D-86): every dose line and label row on a drug page carries its one
     "Merck prescribing information", "FDA label (flumazenil)", "FDA label (naloxone)", "FDA label (sevoflurane)",
     "FDA label (desflurane)", "FDA label (isoflurane)", "gov.uk Drug Safety Update",
     "Fourth PONV consensus guidelines 2020", "Fourth PONV consensus guidelines 2020",
-    "Fourth PONV consensus guidelines 2020", "Fourth PONV consensus guidelines 2020",
+    "Fourth PONV consensus guidelines 2020", "Fourth PONV consensus guidelines 2020", "FDA label (glycopyrrolate)",
   ];
   assert.deepEqual(
     drugReferences.map((d) => drugPage({ drug: d }).labelCite),
@@ -627,7 +628,7 @@ test("U2.8c fix (D-86, reviewer): no drug page names two different sources by th
     for (const [name, of] of byName) assert.equal(of.length, 1, `${p.id}: "${name}" names ${of.join(" and ")}`);
     checked++;
   }
-  assert.equal(checked, 68);
+  assert.equal(checked, 69);
   // The pairs the reviewers found: each page's own label and a second label id its check names (an injection label).
   // Vasopressin's second id was the same DailyMed document and is gone (S-151).
   for (const [own, inj] of [

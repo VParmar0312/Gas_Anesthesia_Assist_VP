@@ -74,7 +74,7 @@ export function buildCheatSheets(crisisTitles: CrisisTitle[]): CheatSheet[] {
       "cheat-nmb-reversal",
       "Cheat sheet: neuromuscular blockers and reversal",
       ["paralytics", "rocuronium", "sugammadex", "neostigmine"],
-      (c) => c === "Neuromuscular blocker" || c === "Reversal",
+      (c) => c === "Neuromuscular blocker" || c.startsWith("Reversal"),
     ),
     drugSheet(
       "cheat-vasopressors",

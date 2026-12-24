@@ -110,12 +110,22 @@ const EXPECTED: Record<string, string> = {
   // V-D52z (24 Dec 2026): rx-albuterol-salbutamol and rx-ipratropium carry the GINA 2026 doses from 6 years up and say
   // which v1 doses GINA does not give; rx-meperidine-demerol's note names Ehrenwerth 2e ch 14 for 12.5–25 mg. A JSON diff
   // showed those three pages only, none added or removed (was 9d9907ea982d5c1f).
-  catalog: "796361e11c389a97",
-  drugs: "e36c7a7933e4a7eb",
-  drugDetails: "83ad42c39cfbcd70",
+  // S-196, S-672, S-673, S-675, S-679 (24 Dec 2026): a JSON diff showed the page drug-28 (glycopyrrolate) added; the
+  // summaries of infusion and drip; the row count and glycopyrrolate's row of the cheat sheet cheat-nmb-reversal;
+  // rx-morphine and rx-hydromorphone (their intrathecal doses are credited to the chapter's text); and one section more
+  // on each of rx-magnesium-sulfate, rx-albuterol-salbutamol and rx-ipratropium, whose GINA note also says M&M's 0.5 mg
+  // is for COPD; nothing else (was 796361e11c389a97).
+  catalog: "eafd2e1235882755",
+  // S-679: glycopyrrolate ("28") added, and drug-16 lists it as related; a JSON diff showed only those (was
+  // e36c7a7933e4a7eb).
+  drugs: "0cb8cb216f961f59",
+  // S-679: "28" added; a JSON diff showed only that (was 83ad42c39cfbcd70).
+  drugDetails: "b4afc69b6e6ddc2d",
   // L-10a (run 142): the crisis sheet's source list gained "mm7-ch51" (the hemorrhage page's new source); a JSON diff
   // of cheatSheets before and after shows that one added id and nothing else (before: 284eb4c2631b63d0).
-  cheatSheets: "aaf2c7ffd1ecdf30",
+  // S-679: cheat-nmb-reversal gained glycopyrrolate's row, its label's id and "8 drugs"; a JSON diff showed only those
+  // (was aaf2c7ffd1ecdf30).
+  cheatSheets: "55b160fe1b844063",
   caseSetups: "e3592f6c29230bd0",
   // V-D52g (run 142): the craniotomy checklist gained one difference ("Esmolol at intubation") and the total hip
   // checklist one ("Epidural bupivacaine strength"), each with an adopted view; JSON diffs of every checklist showed only
@@ -123,7 +133,8 @@ const EXPECTED: Record<string, string> = {
   // Y-05b batch 1 (run 146, D-91): nine setup-lap-chole items reworded to three lines at 393 px against Jaffe 6e 7.7
   // and Barash 9e ch 44 (Corrections rows); a dump of every checklist line before and after showed those nine texts and
   // nothing else, sources unchanged (was 398f923f787c5e7d).
-  checklists: "8abc72d7d37c9478",
+  // S-679: drug-28 added, with no checklist; a JSON diff showed only that (was 8abc72d7d37c9478).
+  checklists: "4956935d8331eae3",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",
 };

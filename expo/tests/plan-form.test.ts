@@ -58,6 +58,7 @@ test("drug chips are drug-library names only, grouped by the library's own categ
   assert.ok(chips("maintenance").includes("Sevoflurane"));
   assert.deepEqual(chips("emergence").sort(), [
     "Flumazenil",
+    "Glycopyrrolate",
     "Naloxone",
     "Neostigmine",
     "Sugammadex",

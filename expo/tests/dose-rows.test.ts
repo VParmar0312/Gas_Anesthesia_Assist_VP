@@ -189,8 +189,8 @@ const ROWS: Record<string, string[]> = {
   ],
 };
 
-test("S-361: over all 68 pages the rows joined with '; ' are the dose string; 38 pages, 84 rows", () => {
-  assert.equal(pages.length, 68);
+test("S-361: over all 69 pages the rows joined with '; ' are the dose string; 38 pages, 84 rows", () => {
+  assert.equal(pages.length, 69);
   for (const p of cut) assert.equal(p.rows!.join("; "), p.v1!.dose, p.id);
   assert.deepEqual(Object.fromEntries(cut.map((p) => [p.id, p.rows])), ROWS);
   assert.deepEqual(cut.map((p) => p.id).sort(), Object.keys(ROW_STARTS).sort(), "every table key is a page");
@@ -238,7 +238,7 @@ test("S-361: a page whose cut would part a dose from its limit, warning or condi
     whole.filter((p) => clauses(p.v1!.dose).length === 1).map((p) => p.id),
     ["drug-2", "drug-25", "rx-dobutamine", "rx-sodium-nitroprusside", "rx-idarucizumab-praxbind", "rx-metoclopramide"],
   );
-  assert.deepEqual(pages.filter((p) => !p.v1).map((p) => p.id), ["drug-27"]);
+  assert.deepEqual(pages.filter((p) => !p.v1).map((p) => p.id), ["drug-27", "drug-28"]);
 });
 
 test("S-361: every bold number is the one the whole line draws, and a line has one chip at most", () => {
@@ -249,8 +249,8 @@ test("S-361: every bold number is the one the whole line draws, and a line has o
     assert.deepEqual(p.rows!.flatMap(parts).flatMap(numbers), numbers(p.v1!.dose), p.id);
     if (!p.chip) continue;
     const at = chipLineIn(p.rows!, p.chip);
-    // Ipratropium's first dose with a unit is its nebulizer row; puffs are not a unit.
-    assert.equal(at, p.id === "rx-ipratropium" ? 1 : 0, p.id);
+    // The bronchodilators' first dose with a unit is the nebulizer row; a puff's strength is not a dose (S-671).
+    assert.equal(at, ["rx-ipratropium", "rx-albuterol-salbutamol"].includes(p.id) ? 1 : 0, p.id);
     // The chip is drawn from the row, or from its amount when stacked, so the span must be in both.
     assert.deepEqual(doseChipSpan(p.rows![at])?.chip, p.chip, p.id);
     assert.deepEqual(doseChipSpan(splitUse(p.rows![at]).amount)?.chip, p.chip, p.id);

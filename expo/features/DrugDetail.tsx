@@ -29,7 +29,7 @@ import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 import { DoseForWeight } from "./DoseForWeight";
 import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
-import { doseChipSpan, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
+import { doseChipSpan, keepPlain, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
 
 /**
  * U2.8c (S-080, W-14a): a body drawn as its lines (content/bodyLines.ts), each whole: never clamped (D-91) and never
@@ -79,7 +79,7 @@ function NoteTitle({ text }: { text: string }) {
       accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(text, room)}
       style={[style, { color: t.text }]}
     >
-      {openDoses(text, room)}
+      {keepPlain(openDoses(text, room), room)}
     </Text>
   );
 }
@@ -166,6 +166,76 @@ export default function DrugDetail(
       route={chip.route}
     />
   ) : null;
+  const doseIcon = categoryIcon(page.category, "pill");
+  const doses = (
+    <>
+      {/* U2.8c: the label's amount, unit and route as given (never computed) in a chip; words before the amount
+          ("approximately") stay plain text beside it, unchanged, in one line of text so both share a baseline (S-153: DoseLine). */}
+      {page.labelRows.map((d) => (
+        <View key={d.population} style={{ gap: 8 }}>
+          <Txt role="cardTitle">{d.text}</Txt>
+          <DoseLine
+            text={`${d.amount} ${d.unit} ${d.route}`}
+            noHero
+            chip={<NumberChip testID="dose-chip" value={d.value} unit={d.unit} route={d.route} />}
+          />
+          <Txt>{d.titration}</Txt>
+          {mode === "learn" && (
+            <Txt role="secondary" muted>
+              {d.formulation} · {d.indication} · Weight basis:{" "}
+              {d.weightBasis}. Label §{d.sourceSection}.
+            </Txt>
+          )}
+        </View>
+      ))}
+      {page.labelDose ? (
+        <Body
+          text={page.labelDose}
+          chip={page.chipOn === "label" && chip ? { of: chip, view: chipView } : undefined}
+        />
+      ) : null}
+      {/* D-86: the label or guideline text names the page's own recorded source. */}
+      <Cite line={page.labelCite} />
+      {v1 && (
+        <View style={{ gap: 8 }}>
+          {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. U2.8c: on a page
+              with any chip the chip is the one focal number, so the line draws no hero (its numbers stay numerals),
+              and a chip cut from this line is drawn in place of its span. S-361: a page in the ROW_STARTS table draws
+              the same words as one row per use, the chip in the row that holds it. */}
+          {page.rows ? (
+            <DoseRows
+              rows={page.rows}
+              noHero={page.labelRows.length > 0 || page.chipOn !== null}
+              chip={chipView}
+              chipRow={page.chipOn === "v1" && chip ? chipLineIn(page.rows, chip) : -1}
+            />
+          ) : (
+            <DoseLine
+              text={v1.dose}
+              noHero={page.labelRows.length > 0 || page.chipOn !== null}
+              chip={page.chipOn === "v1" ? chipView : undefined}
+            />
+          )}
+          {/* S-098: behind the doseForWeight flag (off): nothing is drawn unless it is on. */}
+          <DoseForWeight page={page} />
+          {v1.maxDose ? (
+            <View style={{ gap: 4 }}>
+              <Txt role="cardTitle">Maximum dose</Txt>
+              <Body text={v1.maxDose} />
+            </View>
+          ) : null}
+          {/* D-86: the source of this dose and its maximum, in a few words. */}
+          <Cite line={page.v1Cite} />
+        </View>
+      )}
+      {page.labelRows.length > 0 && (
+        <Txt role="secondary" muted>
+          Induction only. Maintenance, MAC and ICU sedation have separate
+          label instructions. No universal regimen or cap is supplied.
+        </Txt>
+      )}
+    </>
+  );
   return (
     <Screen
       title={page.name}
@@ -179,84 +249,18 @@ export default function DrugDetail(
       }
     >
       <FavoriteRefused id={id} />
-      <Panel
-        title="Dosing context"
-        subtitle={page.scope}
-        tone={tone}
-        icon={categoryIcon(page.category, "pill")}
-      >
-        {/* U2.8c: the label's amount, unit and route as given (never computed) in a chip; words before the amount
-            ("approximately") stay plain text beside it, unchanged. */}
-        {page.labelRows.map((d) => (
-          <View key={d.population} style={{ gap: 8 }}>
-            <Txt role="cardTitle">{d.text}</Txt>
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              {d.lead ? <Txt>{d.lead}</Txt> : null}
-              <NumberChip testID="dose-chip" value={d.value} unit={d.unit} route={d.route} />
-            </View>
-            <Txt>{d.titration}</Txt>
-            {mode === "learn" && (
-              <Txt role="secondary" muted>
-                {d.formulation} · {d.indication} · Weight basis:{" "}
-                {d.weightBasis}. Label §{d.sourceSection}.
-              </Txt>
-            )}
-          </View>
-        ))}
-        {page.labelDose ? (
-          <Body
-            text={page.labelDose}
-            chip={page.chipOn === "label" && chip ? { of: chip, view: chipView } : undefined}
-          />
-        ) : null}
-        {/* D-86: the label or guideline text names the page's own recorded source. */}
-        <Cite line={page.labelCite} />
-        {v1 && (
-          <View style={{ gap: 8 }}>
-            {/* U1.6b (rule 3): v1.dose verbatim as one flowing line; only its first number is the hero. U2.8c: on a page
-                with any chip the chip is the one focal number, so the line draws no hero (its numbers stay numerals),
-                and a chip cut from this line is drawn in place of its span. S-361: a page in the ROW_STARTS table draws
-                the same words as one row per use, the chip in the row that holds it. */}
-            {page.rows ? (
-              <DoseRows
-                rows={page.rows}
-                noHero={page.labelRows.length > 0 || page.chipOn !== null}
-                chip={chipView}
-                chipRow={page.chipOn === "v1" && chip ? chipLineIn(page.rows, chip) : -1}
-              />
-            ) : (
-              <DoseLine
-                text={v1.dose}
-                noHero={page.labelRows.length > 0 || page.chipOn !== null}
-                chip={page.chipOn === "v1" ? chipView : undefined}
-              />
-            )}
-            {/* S-098: behind the doseForWeight flag (off): nothing is drawn unless it is on. */}
-            <DoseForWeight page={page} />
-            {v1.maxDose ? (
-              <View style={{ gap: 4 }}>
-                <Txt role="cardTitle">Maximum dose</Txt>
-                <Body text={v1.maxDose} />
-              </View>
-            ) : null}
-            {/* D-86: the source of this dose and its maximum, in a few words. */}
-            <Cite line={page.v1Cite} />
-          </View>
-        )}
-        {page.labelRows.length > 0 && (
-          <Txt role="secondary" muted>
-            Induction only. Maintenance, MAC and ICU sedation have separate
-            label instructions. No universal regimen or cap is supplied.
-          </Txt>
-        )}
-      </Panel>
+      {/* S-153: a page with no context line has no band that names one: its dose is a row like the sections below. */}
+      {page.scope ? (
+        <Panel title="Dosing context" subtitle={page.scope} tone={tone} icon={doseIcon}>
+          {doses}
+        </Panel>
+      ) : (
+        <Sections>
+          <SectionRow title="Dose" tone={tone} icon={doseIcon}>
+            {doses}
+          </SectionRow>
+        </Sections>
+      )}
       {/* U2.3 (D-60): a standing caution, not an error or a crisis: the amber notice, no alert role. */}
       {drug.warning ? (
         <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>

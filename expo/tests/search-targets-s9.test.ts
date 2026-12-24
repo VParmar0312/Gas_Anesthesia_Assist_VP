@@ -274,12 +274,14 @@ test("S-430: the older Drug reference finds Toradol, Robinul and Tylenol, puts E
   assert.equal(facetSearch(catalog, "Toradol", "all")[0]?.id, "rx-ketorolac");
   assert.equal(facetSearch(catalog, "Tylenol", "all")[0]?.id, "rx-acetaminophen-iv-ofirmev");
 
+  const opened: string[] = [];
   const palette: any = new Proxy({}, { get: () => "#000" });
   const styles: any = new Proxy({}, { get: () => ({}) });
   const s = screen("app/appstore/references.tsx", await stores(t), {
     "features/V1Frame": { V1Title: "V1Title", V1Text: "Text" },
     "components/ui/legacyPalette": { useLegacyStyles: () => ({ Colors: palette, styles }) },
     "services/referenceSearch": DRAWN,
+    "expo-router": { router: { push: (href: string) => opened.push(href) } },
   });
   const search = (q: string) => {
     s.draw().find((n) => n.type === "TextInput")!.props.onChangeText(q);
@@ -289,8 +291,22 @@ test("S-430: the older Drug reference finds Toradol, Robinul and Tylenol, puts E
   assert.ok(n > 0);
   assert.ok(search("heparin").includes(`The Anticoag tab has ${n} for this search.`));
   assert.equal(search("propofol").some((x) => /Anticoag tab/.test(x)), false);
+  // S-679: a drug with a page in the Library and no card is listed first, with the cards that name it under it.
   assert.equal(names("Robinul").length, 1);
-  for (const typed of ["Robinul", "robinal"]) assert.ok(search(typed).includes("Robinul is glycopyrrolate. This card names it."), typed);
+  for (const typed of ["glycopyrrolate", "Glyco", "Robinul", "robinal"]) {
+    const shown = search(typed);
+    assert.ok(shown.includes("Glycopyrrolate"), typed);
+    assert.ok(shown.includes("Robinul. Doses and cautions are on its own page."), typed);
+    assert.ok(shown.some((x) => /^2 results?$/.test(x)), `${typed}: ${shown.slice(0, 12).join(" | ")}`);
+    assert.ok(shown.indexOf("Glycopyrrolate") < shown.indexOf("Neostigmine"), typed);
+  }
+  const link = () => s.draw().find((n) => n.props.testID === "drug-page");
+  link()!.props.onPress();
+  assert.deepEqual(opened, ["/library/drug-28"]);
+  assert.ok(search("Emend").includes("Aprepitant"));
+  assert.equal(search("Emend").some((x) => /No drug matches|^0 results/.test(x)), false);
+  search("propofol");
+  assert.equal(link(), undefined);
 });
 
 test("S-205: a calculator's long set of options is one list with a tick on the chosen row; a short set stays chips", async (t) => {
