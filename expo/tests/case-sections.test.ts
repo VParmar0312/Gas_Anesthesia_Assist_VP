@@ -466,6 +466,6 @@ test("S-004: the depth note says what is left out and that it stays on the case;
       path.join(__dirname, "../features/case/caseView.ts"),
       "utf8",
     ),
-    /checklistProgress\(c\.checklist\)/,
+    /checklistProgress\(c\.checklist, plannedAnesthesia\(c\)\)/,
   );
 });

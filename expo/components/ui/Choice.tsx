@@ -21,6 +21,7 @@ export function Choice({
   labelCap,
   titleCap,
   list = false,
+  onOpen,
 }: {
   label: string;
   options: readonly string[];
@@ -50,6 +51,8 @@ export function Choice({
   titleCap?: (rowWidth: number, fontSize: number) => number | undefined;
   /** S-205: a long set of options as one grouped list, a tick on the chosen row, instead of a stack of chips. */
   list?: boolean;
+  /** S-682: given, a list is folded to its chosen row, and a tap on that row calls this to show every option. */
+  onOpen?: () => void;
 }) {
   const glove = useGlove();
   const { width } = useWindowDimensions();
@@ -85,7 +88,17 @@ export function Choice({
       {list ? (
         <View onLayout={(e) => setRow(e.nativeEvent.layout.width)}>
           <RowGroup>
-            {options.map((option) => (
+            {onOpen ? (
+              <Row
+                key="change"
+                title={display(value)}
+                value="Change"
+                label={`${label}: ${display(value)}. Change`}
+                expanded={false}
+                titleMaxScale={labelCap?.(Math.max(0, (row || width - 40) - TICK_ROOM), typeScale.body.size)}
+                onPress={onOpen}
+              />
+            ) : options.map((option) => (
               <Row
                 key={option}
                 title={display(option)}

@@ -118,7 +118,7 @@ test("U2.4: a finished section folds after foldDelayMs (at once with Reduce Moti
   assert.doesNotMatch(page, /key=\{`\$\{g\.section\}-\$\{g\.section === firstOpen\}`\}/);
   assert.match(page, /open=\{isOpen\(g\.section\)\}/);
   assert.match(page, /onOpenChange=\{\(v\) => setOpen\(g\.section, v\)\}/);
-  assert.match(page, /sectionsCompleted\(seen\.list, c\.checklist, depth\)/);
+  assert.match(page, /sectionsCompleted\(seen\.list, c\.checklist, depth, plannedAnesthesia\(c\)\)/);
   assert.match(page, /const hold = reduced\s*\?\s*\[\]/);
   assert.match(page, /setTimeout\([\s\S]*?metrics\.motion\.foldDelayMs,\s*\);\s*return \(\) => clearTimeout\(timer\);/);
   assert.match(page, /if \(!fold\) return;\s*feel\("sectionComplete"\);/);

@@ -202,7 +202,7 @@ const antibioticAgents = [
  */
 export const viewAliases: Record<ListedView["tab"], string[]> = {
   fluids: ["4-2-1", "Maintenance rate", "NPO deficit"],
-  blood: ["Estimated blood volume", "Allowable blood loss", "Transfusion trigger"],
+  blood: ["Estimated blood volume", "EBV", "Allowable blood loss", "ABL", "Transfusion trigger"],
   local: localAnesthetics.map((la) => la.name),
   mac: [...VOLATILE_AGENTS.map((a) => a.name), "MAC-awake", "MAC-BAR"],
   ponv: ["Apfel"],

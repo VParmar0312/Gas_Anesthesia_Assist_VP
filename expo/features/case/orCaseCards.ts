@@ -5,7 +5,7 @@
  */
 import type { CaseStage } from "../../components/flow/model";
 import { dayWord } from "../../content/caseName";
-import { checklistProgress } from "../../content/caseSections";
+import { checklistProgress, plannedAnesthesia } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
 import type { displayStatus } from "../../content/caseNow";
 import { caseFacts, openCaseFacts } from "../today/todayView";
@@ -28,7 +28,7 @@ export interface OrCaseCard {
  * case's own page and Today still show it.
  */
 export function otherCaseCard(c: GasCase, today: string, cases: GasCase[] = [c]): OrCaseCard {
-  const { done, total } = checklistProgress(c.checklist);
+  const { done, total } = checklistProgress(c.checklist, plannedAnesthesia(c));
   return {
     title: c.draft.procedure ?? "Case",
     when: dayWord(c.draft.date, today),

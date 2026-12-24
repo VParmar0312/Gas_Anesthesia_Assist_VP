@@ -135,7 +135,7 @@ test("S-386: one wrong letter in the operation offers the checklist it meant, on
   const view = screen("features/case/DidYouMean.tsx", data);
   const draw = () => view.draw("DidYouMean", { c, save: async (f: (x: GasCase) => GasCase) => (c = f(c)), setNote: (s: string) => (said = s) });
   const title = "Did you mean cholecystectomy? Add its checklist";
-  assert.equal(draw()[0].props.title, title);
+  assert.ok(draw().some((n) => n.props.title === title));
   assert.equal(c.checklist.length, 0, "nothing is added until the tap");
   await press(draw(), title);
   assert.ok(c.checklist.length > 10);

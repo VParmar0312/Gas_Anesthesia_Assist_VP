@@ -189,9 +189,11 @@ export interface SectionGroup<T> {
   section: TodoSection;
   title: string;
   items: T[];
-  /** Items with a checkbox (`hasCheckbox`) and how many are ticked; the others are not counted. */
+  /** Items that count (`counts`) and how many are ticked; the others are not counted. */
   done: number;
   total: number;
+  /** S-681: steps not counted because their condition is not met. */
+  ifNeeded: number;
   /** The first unticked "do" item's text, shown on a collapsed section. */
   next?: string;
 }
@@ -199,6 +201,7 @@ export interface SectionGroup<T> {
 /** Items grouped into the fixed sections, in the fixed order; each keeps its place in the stored order. */
 export function groupBySection<T extends Placeable & { done: boolean }>(
   items: readonly T[],
+  anesthesia: readonly string[] = [],
 ): SectionGroup<T>[] {
   const by = new Map<TodoSection, T[]>();
   for (const i of items) {
@@ -207,15 +210,16 @@ export function groupBySection<T extends Placeable & { done: boolean }>(
   }
   return SECTION_ORDER.filter((s) => by.has(s)).map((s) => {
     const list = by.get(s)!;
-    const todo = list.filter((i) => hasCheckbox(i));
+    const todo = list.filter((i) => counts(i, anesthesia));
     return {
       section: s,
       title: SECTION_TITLE[s],
       items: list,
       done: todo.filter((i) => i.done).length,
       total: todo.length,
+      ifNeeded: list.filter((i) => hasCheckbox(i)).length - todo.length,
       // review of 684f1df: the same choice as Today's hero, a thing to do before a thing to know (S-045)
-      next: nextAction(list)?.text,
+      next: nextAction(list, anesthesia)?.text,
     };
   });
 }
@@ -237,9 +241,12 @@ export const plannedAnesthesia = (c: { draft: AcgmeCase }): readonly string[] =>
 /** The recorded anesthesia types say whether "If general anesthesia" holds; no other condition is recorded. */
 const heldBack = (item: Placeable, anesthesia: readonly string[]): boolean =>
   !!condition(item) && !(/^if general an/i.test(item.phase) && anesthesia.some((a) => a === "General"));
+/** S-681: a step to tick counts once its condition is met, or it is ticked: a man's list ends without "If pregnant". */
+const counts = (item: Placeable & { done: boolean }, anesthesia: readonly string[]): boolean =>
+  hasCheckbox(item) && (item.done || !heldBack(item, anesthesia));
 
 /**
- * Progress of a whole checklist: items to tick only. An item to keep in mind has no checkbox, so counting it would
+ * Progress of a whole checklist: the items that count. An item to keep in mind has no checkbox, so counting it would
  * leave every checklist unfinished. `next` is the first item still to tick
  * that no condition holds back (S-385).
  */
@@ -247,11 +254,11 @@ export function checklistProgress<T extends Placeable & { done: boolean }>(
   items: readonly T[],
   anesthesia: readonly string[] = [],
 ): { done: number; total: number; next?: T } {
-  const todo = items.filter((i) => hasCheckbox(i));
+  const todo = items.filter((i) => counts(i, anesthesia));
   return {
     done: todo.filter((i) => i.done).length,
     total: todo.length,
-    next: todo.find((i) => !i.done && !heldBack(i, anesthesia)),
+    next: todo.find((i) => !i.done),
   };
 }
 
@@ -263,7 +270,7 @@ export function nextAction<T extends Placeable & { done: boolean }>(
   items: readonly T[],
   anesthesia: readonly string[] = [],
 ): T | undefined {
-  const open = items.filter((i) => hasCheckbox(i) && !i.done && !heldBack(i, anesthesia));
+  const open = items.filter((i) => counts(i, anesthesia) && !i.done);
   return open.find((i) => kindFor(i) === "do") ?? open[0];
 }
 

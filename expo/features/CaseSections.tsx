@@ -62,6 +62,7 @@ import {
   deletedNote,
   depthNote,
   hasCheckbox,
+  plannedAnesthesia,
   SECTION_ORDER,
   tickedNote,
   type Depth,
@@ -183,7 +184,7 @@ export function CaseSections({
   const [seen, setSeen] = useState({ list: c.checklist, first: firstOpen });
   if (seen.list !== c.checklist || seen.first !== firstOpen) {
     // Adjusting state while rendering (React's pattern for a change in props): no frame is drawn with the old state.
-    const just = sectionsCompleted(seen.list, c.checklist, depth);
+    const just = sectionsCompleted(seen.list, c.checklist, depth, plannedAnesthesia(c));
     const wasOpen = (x: TodoSection) =>
       holding.includes(x) || (opened[x] ?? x === seen.first);
     setSeen({ list: c.checklist, first: firstOpen });
@@ -448,6 +449,7 @@ export function CaseSections({
             done={g.done}
             total={g.total}
             know={g.items.filter((i) => !hasCheckbox(i)).length}
+            ifNeeded={g.ifNeeded}
             next={g.next}
             // U2.4: finishing a section opens the next one at once; the finished one folds after foldDelayMs.
             open={isOpen(g.section)}

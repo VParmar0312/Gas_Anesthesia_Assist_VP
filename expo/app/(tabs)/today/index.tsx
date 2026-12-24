@@ -650,7 +650,10 @@ export default function Home() {
       <Private fallback={null}>
         <TodayDayLine />
       </Private>
-      <StoreHealth />
+      {/* S-502: it can name a case by its label. */}
+      <Private fallback={null}>
+        <StoreHealth />
+      </Private>
       <Private fallback={null}>
         <SiriInboxBanner />
       </Private>

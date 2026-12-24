@@ -22,7 +22,7 @@ const between = (s: string, from: string, to: string) => {
   return s.slice(a, b);
 };
 
-test("U2.6: Today's filing pill shows whenever a case is ready to file, in amber, never red or purple", () => {
+test("U2.6: Today's filing pill shows whenever a case is ready to file, in slate, never amber, red or purple", () => {
   const src = fileText("features/FilingReminder.tsx");
   const hook = between(src, "function useTodayReminder", "export function FilingStrip");
   assert.doesNotMatch(hook, /showOnToday/, "no Sunday or week-old gate on Today");
@@ -30,19 +30,19 @@ test("U2.6: Today's filing pill shows whenever a case is ready to file, in amber
   assert.doesNotMatch(src, /\bshowOnToday\b/, "the gate is not imported either");
   const pill = between(src, "export function FilingStrip", "export function WeeklyReminderOptIn");
   assert.match(pill, /borderRadius: 22,/, "U2.6b: radius.card, not the Crisis chip's pill (design-tokens allows 8, 12, 22, 999)");
-  assert.match(pill, /backgroundColor: t\.tones\.amber\.fill,/);
-  assert.doesNotMatch(pill, /borderWidth|borderColor|tones\.amber\.line/, "S-134: a fill and no border (04 §2.5)");
-  assert.doesNotMatch(pill, /danger|tones\.(red|rose|purple|violet)|t\.(danger|suggest)/i);
+  assert.match(pill, /backgroundColor: t\.tones\.slate\.fill,/);
+  assert.doesNotMatch(pill, /borderWidth|borderColor|tones\.slate\.line/, "S-134: a fill and no border (04 §2.5)");
+  assert.doesNotMatch(pill, /danger|tones\.(amber|red|rose|purple|violet)|t\.(danger|suggest|warning)|AlertCircle/i);
   assert.match(pill, /minHeight: 48,/, "still a full-size target");
   // U2.6 fix 2: the pill's words are its title alone ("1 case is ready to file"), then a chevron; no second "File".
   assert.doesNotMatch(pill.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<Txt[^>]*>\s*File\s*<\/Txt>/);
   assert.match(flat(pill), /<Txt bold>\{reminder\.title\}<\/Txt> <\/View> (\{\/\*.*?\*\/\} )?<ChevronRight /);
-  // U2.6b fix 1: a full-width row led by the caution icon (04 §2.1, iconMap "owed") in the amber ink, then the title.
+  // U2.6b fix 1: a full-width row led by its icon, then the title. S-141: ready to file is no hazard, so not the caution icon.
   assert.doesNotMatch(pill, /alignSelf: "flex-start"/, "the row spans the width");
   assert.doesNotMatch(pill, /maxWidth/);
-  assert.match(flat(pill), /<AlertCircle size=\{size\} color=\{t\.tones\.amber\.ink\}[^>]*\/> <View style=\{\{ flex: 1 \}\}> <Txt bold>\{reminder\.title\}<\/Txt>/);
-  assert.ok(pill.indexOf("<AlertCircle") < pill.indexOf("{reminder.title}"), "the icon comes first");
-  assert.match(src, /import \{ AlertCircle, ChevronRight \} from "\.\.\/components\/ui\/icons";/);
+  assert.match(flat(pill), /<ClipboardCheck size=\{size\} color=\{t\.tones\.slate\.ink\}[^>]*\/> <View style=\{\{ flex: 1 \}\}> <Txt bold>\{reminder\.title\}<\/Txt>/);
+  assert.ok(pill.indexOf("<ClipboardCheck") < pill.indexOf("{reminder.title}"), "the icon comes first");
+  assert.match(src, /import \{ ChevronRight, ClipboardCheck \} from "\.\.\/components\/ui\/icons";/);
   assert.doesNotMatch(pill, /<Icon /, "IconSize is 20 | 24 | 28; the strip's 18 goes through the Lucide icon itself");
   // U2.6b fix 2: both icons grow with the text as Icon.tsx scales a chip's mark, and sit on the title's first line.
   assert.match(pill, /const \{ fontScale \} = useWindowDimensions\(\);/);

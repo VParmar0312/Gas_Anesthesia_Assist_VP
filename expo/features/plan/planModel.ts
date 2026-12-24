@@ -64,7 +64,7 @@ function stageOf(day: PlanDay, done: number): CaseStage {
 export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
 export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c]): PlanCard {
-  const { done, total } = checklistProgress(c.checklist);
+  const { done, total } = checklistProgress(c.checklist, plannedAnesthesia(c));
   const action = nextAction(c.checklist, plannedAnesthesia(c));
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
   // S-244: a case marked "Not my case" keeps its preparation here, and its card says so.

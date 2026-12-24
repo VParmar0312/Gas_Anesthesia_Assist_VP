@@ -7,7 +7,8 @@ import { roles, typeScale, type Role } from "../../constants/theme";
 
 export type DeepDiveKind = "pearl" | "why" | "pitfall" | "differ";
 const kinds: Record<DeepDiveKind, { word: string; role: Role }> = {
-  pearl: { word: "Pearl", role: "action" },
+  // S-141: teal is the action, and a pearl is something to read, as Why is.
+  pearl: { word: "Pearl", role: "neutral" },
   why: { word: "Why", role: "neutral" },
   pitfall: { word: "Pitfall", role: "caution" },
   differ: { word: "Sources differ", role: "caution" },

@@ -13,7 +13,7 @@ import { Revealed } from "./Refused";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Choice, Notice, sentence, Txt, useTheme } from "../components/ui";
-import { AlertCircle, ChevronRight } from "../components/ui/icons";
+import { ChevronRight, ClipboardCheck } from "../components/ui/icons";
 import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
@@ -220,9 +220,9 @@ function useTodayReminder() {
 /**
  * S-006 (04 §6.1): Today's filing strip, only when cases are ready: the count and one action, no explanation (the
  * filing screen says how filing works). The whole strip is one button; its name is its visible text.
- * U2.6: a full-width row under the next case, in amber (waiting work), never red (crisis or destructive, D-60) or
- * purple (Suggested only). U2.6b: it leads with the caution icon (04 §2.1, iconMap "owed", exclamationmark.circle) so
- * it never reads as the Crisis chip, and its corners are a card's (radius.card), not a chip's.
+ * U2.6: a full-width row under the next case, never red (crisis or destructive, D-60) or purple (Suggested only).
+ * S-141: slate with a clipboard, not amber with the caution icon: cases ready to file are no hazard. Its corners are a
+ * card's (radius.card), not a chip's, so it never reads as the Crisis chip.
  * S-134: a fill and no border (04 §2.5), as a chip, a row and the clinical panel are drawn.
  */
 export function FilingStrip() {
@@ -248,12 +248,12 @@ export function FilingStrip() {
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderRadius: 22,
-        backgroundColor: t.tones.amber.fill,
+        backgroundColor: t.tones.slate.fill,
         opacity: pressed ? 0.75 : 1,
       })}
     >
       {/* Decorative: the title carries the meaning. */}
-      <AlertCircle size={size} color={t.tones.amber.ink} strokeWidth={2} style={{ marginTop: inset }} />
+      <ClipboardCheck size={size} color={t.tones.slate.ink} strokeWidth={2} style={{ marginTop: inset }} />
       <View style={{ flex: 1 }}>
         <Txt bold>{reminder.title}</Txt>
       </View>

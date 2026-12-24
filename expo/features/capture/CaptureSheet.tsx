@@ -99,6 +99,8 @@ import { prepareBoardCase } from "../../services/boardTransfer";
 import { describeFindings } from "../../utils/deidentify";
 import { IdentifierStrip } from "./IdentifierStrip";
 import CalendarAttending from "../CalendarAttending";
+import { NearOffer, useNearProcedure } from "../case/DidYouMean";
+import { withRightWords } from "../../content/nearProcedure";
 import { PlanPrefs } from "../attending/PlanPrefs";
 import {
   applyRowStaff,
@@ -350,6 +352,10 @@ function CapturePage() {
   const target = into ? workspace.find((c) => c.id === into)?.draft : undefined;
   const oneCase = shown && text.trim() && shown.kind !== "board" && !shown.several && !isSample(target) && !isSampleBuild(sample ?? held?.sample, text);
   const theirs = oneCase ? attending || shown.parsed.plan.attending || target?.attending : undefined;
+  // S-680: a misspelled operation is offered here too; the tap puts the word right in the field, and the text is read
+  // anew. Of a few words only: in a note the word may be history.
+  const oneTyped = shown?.kind === "detail" && !into && !shown.several && !shown.parsed.plan.procedure;
+  const near = useNearProcedure(oneTyped ? shown.parsed.clean : "", oneTyped ? shown.parsed.fields.ageBand : undefined);
   const change = (v: string) => {
     revision.current++;
     retain();
@@ -816,6 +822,7 @@ function CapturePage() {
             : "On-device identifier check"}
         </Txt>
       </View>
+      {near ? <NearOffer found={near} action={async () => change(withRightWords(text, near))} /> : null}
       {dictation ? <Txt>Keyboard dictation</Txt> : null}
       {!into ? <Choice label="When" {...choice} display={whenTitle} /> : null}
       {!into && otherOpen ? (sheet ? <Revealed>{day}</Revealed> : day) : null}

@@ -283,6 +283,8 @@ export interface Preferences {
   askPreferences?: "on" | "off";
   /** K-29a: the milestones a save has already named, each said once (content/acgme/milestones.ts). */
   milestones?: string[];
+  /** S-680: misspelled words whose "Did you mean ...?" the resident put away (features/case/DidYouMean.tsx). */
+  notMeant?: string[];
   favorites: string[];
   recents: string[];
   institution: string;
@@ -340,6 +342,8 @@ export const preferencesStore = new Store<Preferences>(
         typeof p.olderLogHidden === "boolean") &&
       (p.askPreferences === undefined || ["on", "off"].includes(p.askPreferences)) &&
       (p.milestones === undefined || (Array.isArray(p.milestones) && p.milestones.every((x) => typeof x === "string"))) &&
+      (p.notMeant === undefined ||
+        (Array.isArray(p.notMeant) && p.notMeant.every((x) => typeof x === "string"))) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

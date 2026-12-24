@@ -1,8 +1,38 @@
 import React, { useMemo } from "react";
-import { AsyncButton } from "../../components/ui";
+import { AsyncButton, Button } from "../../components/ui";
 import { checklistFor } from "../../content/caseChecklists";
 import { addChecklist, knownFacts, type GasCase } from "../../content/caseWorkspace";
-import { nearProcedure } from "../../content/nearProcedure";
+import { nearProcedure, type NearProcedure } from "../../content/nearProcedure";
+import { preferencesStore, usePreference } from "../../services/data";
+
+/** S-386, S-680: the likely procedure for a name one letter off, until the resident says it is not that one. */
+export function useNearProcedure(name: string, ageBand?: string): NearProcedure | undefined {
+  const declined = usePreference("notMeant");
+  return useMemo(() => (name ? nearProcedure(name, ageBand, declined) : undefined), [name, ageBand, declined]);
+}
+
+/** How many put-away words are kept, the newest first. */
+const KEPT = 50;
+
+/** The offer and the way to put it away, which holds for that spelling on every case. */
+export function NearOffer({ found, then, action }: { found: NearProcedure; then?: string; action: () => Promise<void> }) {
+  return (
+    <>
+      <AsyncButton subtle title={`Did you mean ${found.meant}?${then ? ` ${then}` : ""}`} action={action} />
+      <Button
+        plain
+        title="No, keep it as typed"
+        label={`No, not ${found.meant}. Keep it as typed`}
+        onPress={() =>
+          void preferencesStore.update((p) => ({
+            ...p,
+            notMeant: [...new Set([...found.typed, ...(p.notMeant ?? [])])].slice(0, KEPT),
+          }))
+        }
+      />
+    </>
+  );
+}
 
 /** S-386: a case whose name matched no setup by one letter: the likely procedure, and its checklist on a tap. */
 export function DidYouMean({
@@ -15,14 +45,13 @@ export function DidYouMean({
   setNote: (s: string) => void;
 }) {
   const none = !c.setupIds.length && !c.loggedAt && !c.filedAt;
-  const name = none ? (c.draft.procedure ?? "") : "";
   const { ageBand } = knownFacts(c.draft, c.asks);
-  const found = useMemo(() => (name ? nearProcedure(name, ageBand || undefined) : undefined), [name, ageBand]);
+  const found = useNearProcedure(none ? (c.draft.procedure ?? "") : "", ageBand || undefined);
   if (!found) return null;
   return (
-    <AsyncButton
-      subtle
-      title={`Did you mean ${found.meant}? Add its checklist`}
+    <NearOffer
+      found={found}
+      then="Add its checklist"
       action={async () => {
         let n = 0;
         await save((x) => {

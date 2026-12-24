@@ -1,8 +1,9 @@
 import type { Entry } from "../content/catalog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { listDate } from "../content/acgme/caseDate";
+import { academicYear } from "../content/acgme/pace";
 import { searchAliases } from "../content/searchAliases";
-import { dayTitle, monthTitle } from "../utils/dayTitle";
+import { dayTitle } from "../utils/dayTitle";
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -162,64 +163,75 @@ export function caseWords(c: AcgmeCase): string {
     .join(" ");
 }
 
-const MONTH =
-  "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
-const DAY_TYPED = new RegExp(`\\b(?:(sun|mon|tue|wed|thu|fri|sat) )?(\\d{1,2}) ${MONTH}\\b(?: (\\d{4})\\b)?`);
-const MONTH_TYPED = new RegExp(`\\b${MONTH} (\\d{4})\\b`);
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** S-678: a month in full or cut short, as it is typed: "december", "decem", "dec". "Dr. June" is a name. */
+const MONTH = `(?<!\\bdr\\.? ?)(?<month>${MONTHS.flatMap((m) => Array.from({ length: m.length - 2 }, (_, i) => m.slice(0, m.length - i))).join("|")})`;
+/** "OR 12", "room 20": the number is the room's, not a day or the start of a year. */
+const NOT_ROOM = "(?<!\\b(?:or|room) )";
+const DAY = `${NOT_ROOM}(?<day>0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?`;
+const WEEKDAY = "(?:(?<weekday>sun|mon|tue|wed|thu|fri|sat)(?:s|nes|rs|ur)?(?:day)?[ ,.-]+)?";
+/** A year at the end, whole or on the way there ("202"). */
+const THEN_YEAR = "(?:[ ,.-]+(?<year>20\\d{0,2}))?(?!\\d)";
+const DAY_MONTH = new RegExp(`\\b${WEEKDAY}${DAY}[ ,.-]+${MONTH}\\b${THEN_YEAR}`);
+const MONTH_DAY = new RegExp(`\\b${WEEKDAY}${MONTH}[ ,.-]+${DAY}\\b${THEN_YEAR}`);
+const MONTH_ALONE = new RegExp(`\\b${MONTH}\\b${THEN_YEAR}`);
 /** "2026-03", and each key on the way from there to "2026-03-12". */
 const ISO_TYPED = /\b(20[1-9]\d)[-/](0\d?|1[0-2]?|[2-9])(?:[-/](\d{0,2}))?(?!\d)/;
+/** "2025-2026", "2025-26" and the keys on the way there. */
+const TWO_YEARS = /\b(20[1-9]\d) ?[-–/] ?(\d{2,4})\b/;
 /** Not the year of a longer number ("2026 03"): taking it out would leave an 03 that any day or month matches. */
-const YEAR_TYPED = /\b20[1-9]\d\b(?!\W\d)/;
-const ASA_TYPED = /\basa ?([1-6])(e?)\b/i;
+const YEAR_TYPED = new RegExp(`\\b20[1-9]\\d\\b(?!\\W\\d)|${NOT_ROOM}\\b20[1-9]?$`);
+const ASA_TYPED = /\basa[ -]?(?:class |ps )?([1-6]|vi|iv|v|i{1,3})(e?)\b/i;
+
+/** `rest`: the search without the date. `sure`: only a date; a month alone or half a year may also be a word or a number. */
+type TypedDate = { on: (date: string) => boolean; found: string; rest: string; sure: boolean };
 
 /**
- * S-310: the day or month in a case search, and the words left without it. A full date (2026-12-19, 12/19/2026) or a day
- * as the app writes it ("Sat 19 Dec", "19 Dec 2026") matches only that day, in any year when none is typed; "Dec 2026"
- * matches that month, and so does "2026-03". S-396: a month may be written in full, and a year alone matches the cases
- * of that year.
+ * S-310: the day, month or year in a case search. A full date (2026-12-19, 12/19/2026) or a day ("Sat 19 Dec", "Dec 19",
+ * "December 19, 2026") matches only that day, in any year when none is typed; "Dec 2026" and "2026-03" match that month,
+ * "december" that month of any year, "2025" that year. S-678: "2025-2026" is the academic year ACGME counts, 1 July to
+ * 30 June, and a year half typed ("202") matches the years it can still become.
  */
-function typedDate(query: string): { on?: (date: string) => boolean; words: string } {
-  const q = query.toLowerCase().replace(/\s+/g, " ");
-  const without = (found: string) => q.replace(found, " ");
+function typedDate(q: string): TypedDate | undefined {
+  const read = (m: RegExpExecArray, on: TypedDate["on"], sure = true): TypedDate => ({
+    on, found: m[0], rest: `${q.slice(0, m.index)} ${q.slice(m.index + m[0].length)}`, sure,
+  });
   const full = /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/.exec(q);
   const date = listDate(full?.[0]);
-  if (full && date) return { on: (d) => d === date, words: without(full[0]) };
-  const day = DAY_TYPED.exec(q);
-  if (day) {
-    const [found, weekday, n, month, year] = day;
-    const shown = `${Number(n)} ${month.slice(0, 3)}`;
-    const on = (d: string) => {
-      const [w, ...rest] = dayTitle(d).toLowerCase().split(" ");
-      return rest.join(" ") === shown && (!weekday || w === weekday) && (!year || d.startsWith(year));
-    };
-    return { on, words: without(found) };
-  }
-  const month = MONTH_TYPED.exec(q);
-  if (month) {
-    const shown = `${month[1].slice(0, 3)} ${month[2]}`;
-    return { on: (d) => monthTitle(d.slice(0, 7)).toLowerCase() === shown, words: without(month[0]) };
+  if (full && date) return read(full, (d) => d === date);
+  const word = DAY_MONTH.exec(q) ?? MONTH_DAY.exec(q) ?? MONTH_ALONE.exec(q);
+  if (word?.groups) {
+    const { weekday, day, month, year } = word.groups;
+    const mm = String(MONTHS.findIndex((m) => m.startsWith(month)) + 1).padStart(2, "0");
+    const on = (d: string) =>
+      d.slice(5, 7) === mm &&
+      (!day || Number(d.slice(8)) === Number(day)) &&
+      (!year || d.startsWith(year)) &&
+      (!weekday || dayTitle(d).toLowerCase().startsWith(weekday));
+    return read(word, on, !!(day || year));
   }
   const iso = ISO_TYPED.exec(q);
   if (iso) {
-    const [found, y, m, day = ""] = iso;
+    const [, y, m, day = ""] = iso;
     const typed = (part: string, n: string) => part.startsWith(n) || part === n.padStart(2, "0");
-    const on = (d: string) => d.startsWith(y) && typed(d.slice(5, 7), m) && typed(d.slice(8), day);
-    return { on, words: without(found) };
+    return read(iso, (d) => d.startsWith(y) && typed(d.slice(5, 7), m) && typed(d.slice(8), day));
+  }
+  const years = TWO_YEARS.exec(q);
+  const next = years ? String(Number(years[1]) + 1) : "";
+  if (years && (next.startsWith(years[2]) || next.slice(2) === years[2])) {
+    const { start, end } = academicYear(`${next}-01-01`);
+    return read(years, (d) => d >= start && d <= end);
   }
   const year = YEAR_TYPED.exec(q);
-  if (year) return { on: (d) => d.startsWith(year[0]), words: without(year[0]) };
-  return { words: query };
+  return year ? read(year, (d) => d.startsWith(year[0]), year[0].length === 4) : undefined;
 }
 
-/** S-396: "asa 2" in a case search is the class the case was given ("asa 2e" the emergency ones), not a loose 2. */
-function typedAsa(query: string): { given?: (c: AcgmeCase) => boolean; words: string } {
-  const typed = ASA_TYPED.exec(query);
-  if (!typed) return { words: query };
-  const [found, n, e] = typed;
-  return {
-    given: (c) => c.kind !== "pain" && c.asa === Number(n) && (!e || c.emergency),
-    words: query.replace(found, " "),
-  };
+/** S-396, S-678: the ASA class a text names: "asa 2", "ASA III", "asa 2e". */
+function asaIn(text: string): { asa: number; e: boolean; found: string } | undefined {
+  const typed = ASA_TYPED.exec(text);
+  if (!typed) return undefined;
+  const roman = ["i", "ii", "iii", "iv", "v", "vi"].indexOf(typed[1].toLowerCase()) + 1;
+  return { asa: roman || Number(typed[1]), e: !!typed[2], found: typed[0] };
 }
 
 /**
@@ -233,23 +245,28 @@ export function searchCases<T>(
   read: (item: T) => { c: AcgmeCase; title: string; more?: string },
 ): T[] {
   if (!normalize(query)) return [];
-  const { on, words: undated } = typedDate(query);
-  const { given, words } = typedAsa(undated);
-  const q = normalize(words);
+  const typed = query.toLowerCase().replace(/\s+/g, " ").trim();
+  // The class first: "asa 2 dec" is a class and a month, not the 2nd of December.
+  const asa = asaIn(typed);
+  const rest = asa ? typed.replace(asa.found, " ").trim() : typed;
+  const date = typedDate(rest);
   return items
-    .filter((item) => (!on || on(read(item).c.date)) && (!given || given(read(item).c)))
     .map((item) => {
       const { c, title, more } = read(item);
-      return {
-        item,
-        date: c.date,
-        score: score(
-          q,
-          normalize(title),
-          [normalize(c.caseId)],
-          normalize(`${title} ${caseWords(c)} ${more ?? ""}`),
-        ),
-      };
+      const own = normalize(`${title} ${caseWords({ ...c, date: "" })} ${more ?? ""}`);
+      const match = (words: string, text: string) =>
+        score(normalize(words), normalize(title), [normalize(c.caseId)], text);
+      const dated = `${own} ${normalize(c.date)}`;
+      // The class the case was given, or one its own words name; the given ones come first.
+      const isClass = (x?: { asa: number; e: boolean }) => !asa || (x?.asa === asa.asa && (!asa.e || x.e));
+      const given = isClass(c.kind !== "pain" && c.asa ? { asa: c.asa, e: c.emergency } : undefined);
+      // S-678: typed as a date, it finds the cases of that date, and those whose own words hold it: a note with "2025",
+      // an operation that starts with "dec". What is surely a date lists its cases first; what may be a word lists the
+      // cases that hold the search as typed first.
+      const onDate = !date ? match(rest, dated) : date.on(c.date) ? match(date.rest, dated) : 0;
+      const inWords = date && ` ${own}`.includes(` ${normalize(date.found)}`) ? match(rest, own) : 0;
+      const found = Math.max(onDate && date?.sure ? onDate + 100 : onDate, inWords >= 60 && !date?.sure ? inWords + 100 : inWords);
+      return { item, date: c.date, score: found && (given ? found + 200 : isClass(asaIn(own)) ? found : 0) };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date))

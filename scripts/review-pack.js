@@ -6,7 +6,7 @@
  *
  * What it does, all offline and with synthetic data only (D-07):
  * 1. Seeds a phone the way a resident would: skips the first-run questions, starts one workspace case from the single
- *    detail "Lap chole" (/case/new), saves one Quick Log case (Labor epidural, synthetic site and attending), and adds
+ *    detail "Lap chole" (/case/new) and gives it a synthetic attending, saves one Quick Log case (Labor epidural, synthetic site and attending), and adds
  *    twelve synthetic v1 cases. The resulting localStorage is copied into every later browser context.
  * 2. Shoots every route at iPhone SE (375x667) and iPhone 15 Pro Max (430x932), light and dark, viewport only (the
  *    first screen a resident sees). Legacy v1 paths that only redirect are recorded, not shot.
@@ -218,7 +218,10 @@ const listen = (s) => new Promise((done) => s.listen(0, () => done(`http://local
       seed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith("gas:")).map((k) => [k, localStorage.getItem(k)])));
       seed["gas:cases:v1"] = JSON.stringify(syntheticV1Cases());
       Object.assign(seed, myListSeed());
-      logId = require("./case-storage").seed(seed).read("log")[0].caseId;
+      const stored = require("./case-storage").seed(seed);
+      logId = stored.read("log")[0].caseId;
+      // S-571: the case has an attending, so what a page draws only for a case with one is measured too.
+      stored.write("pages", stored.read("pages").map((c) => (c.id === caseId ? { ...c, draft: { ...c.draft, attending: "Attending A" } } : c)));
       await ctx.close();
     }
     console.log(`seeded case ${caseId}, log ${logId}, keys ${Object.keys(seed).length}`);

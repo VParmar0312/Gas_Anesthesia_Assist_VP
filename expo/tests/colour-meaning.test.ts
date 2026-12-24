@@ -8,6 +8,8 @@ import { labGroups } from "../content/labs";
 import { pediatricModules } from "../content/pediatric";
 import { preparationItems } from "../content/preparation";
 import { SECTION_STYLES } from "../content/sectionStyle";
+import { Disk } from "./helpers/iosStorage";
+import { appStores, nodes, screen, textIn } from "./helpers/screen";
 import { textOf } from "./helpers/source";
 
 /**
@@ -532,8 +534,6 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // De-identification review: the card, amber when words were hidden (Card draws the caution icon) and blue
     // otherwise; the hidden words' highlight.
     "features/DeidReview.tsx": { blueGreen: 1, amber: 2 },
-    // Filing reminder: the chip's amber fill and its AlertCircle, the caution icon itself.
-    "features/FilingReminder.tsx": { amber: 2 },
     // Calculator result (S-400): a value past its maximum ("132.857 %: over maximum"), beside CautionGlyph.
     "features/ToolPanel.tsx": { amber: 1 },
     // Match card: a field still to set (amber; Card draws the caution icon), the card ready (success) or not (amber),
@@ -880,7 +880,8 @@ test("U2.3c fix 7 (D-60): the v1 screens have no purple, orange or blue code; re
     "app/appstore/crisis/index.tsx": { emergency: 5 },
     // Airway: the three tier colour lists (Mallampati IV, HIGH RISK, High Risk OSA); every place a high tier is drawn
     // shows CautionIcon (the banner's AlertCircle, the grade row, the backup card, the STOP-BANG line and badge).
-    "app/appstore/airway.tsx": { bareWarning: 3 },
+    // S-141: and the abnormal answer of an examination row (its fill, line and words), after its CautionIcon.
+    "app/appstore/airway.tsx": { bareWarning: 6 },
     // Calculators: PONV levelColor; High draws AlertCircle beside "High Risk" (the test above).
     "app/appstore/calculators.tsx": { bareWarning: 1 },
     // References: the Contraindications title style, drawn after its AlertCircle.
@@ -900,6 +901,30 @@ test("U2.3c fix 7 (D-60): the v1 screens have no purple, orange or blue code; re
   assert.doesNotMatch(crisis + flat("app/appstore/crisis/[protocolId].tsx"), /resolveV1Color/);
   const airway = flat("app/appstore/airway.tsx");
   assert.ok(airway.includes("color={Colors.accent} />"), "Mallampati's selected segment is the accent");
+});
+
+test("S-141 (D-60): an abnormal airway answer is a caution with its icon; a pearl and Today's filing row are slate", async (t) => {
+  const { data } = appStores(t, new Disk());
+  // The v1 airway page: Short, Limited, Limited and Class III are marked, their normal answers are not.
+  const named: any = new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : undefined) });
+  const s = screen("app/appstore/airway.tsx", data, {
+    "components/ui/legacyPalette": { useLegacyStyles: (make: any) => ({ Colors: named, styles: make(named) }) },
+    "features/V1Frame": { V1Title: "V1Title", V1Text: "Text", useTitleOnScroll: () => ({}) },
+  });
+  const answers = ["Short (<6 cm)", "Limited (<3 cm)", "Limited", "Class III (cannot)", "Normal (>6 cm)", "Full ROM"];
+  const cautions = (title: string) => {
+    const at = s.draw().find((n) => n.type === "Pressable" && textIn(n) === title)!;
+    at.props.onPress();
+    const node = s.draw().find((n) => n.type === "Pressable" && textIn(n) === title)!;
+    const parts = nodes(node);
+    const colour = Object.assign({}, ...parts.find((n) => n.type === "Text")!.props.style.filter(Boolean)).color;
+    return [parts.some((n) => n.type === "AlertCircle"), colour];
+  };
+  assert.deepEqual(answers.map(cautions), [...Array(4).fill([true, "warning"]), ...Array(2).fill([false, "accent"])]);
+
+  const flat = (rel: string) => uncommented(fs.readFileSync(path.join(root, rel), "utf8")).replace(/\s+/g, " ");
+  assert.ok(flat("components/flow/DeepDive.tsx").includes('pearl: { word: "Pearl", role: "neutral" },'), "a pearl is not an action");
+  assert.doesNotMatch(flat("features/FilingReminder.tsx"), /amber|warning|AlertCircle/, "cases ready to file are no hazard");
 });
 
 /**

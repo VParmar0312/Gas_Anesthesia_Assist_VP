@@ -114,7 +114,7 @@ export function todayView({
     (f) => {
       const c = f.kind === "case" ? byId.get(f.id) : undefined;
       const progress = c
-        ? checklistProgress(c.checklist)
+        ? checklistProgress(c.checklist, plannedAnesthesia(c))
         : { done: 0, total: 0 };
       // toFinish titles read "date · procedure"; the card shows the date as "when" instead, as Today's title writes a
       // day (U3.8, S-084: never the raw YYYY-MM-DD).

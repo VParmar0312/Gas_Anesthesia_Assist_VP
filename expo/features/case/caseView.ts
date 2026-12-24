@@ -6,6 +6,7 @@ import {
   groupBySection,
   hasCheckbox,
   lineText,
+  plannedAnesthesia,
   type Depth,
 } from "../../content/caseSections";
 import { caseTools } from "../../content/caseTools";
@@ -44,7 +45,7 @@ export function caseView(
     })),
     depth,
   );
-  const sections = groupBySection(shown).map((g) => ({
+  const sections = groupBySection(shown, plannedAnesthesia(c)).map((g) => ({
     ...g,
     items: g.items.map((i) => ({ ...i, text: lineText(i) })),
   }));
@@ -67,7 +68,7 @@ export function caseView(
     tools: caseTools(c),
     /** S-004 (spec 05 §5 (b)): chips on the to-do items a tool serves, by item index (`k`). */
     itemTools: caseItemTools(c),
-    progress: checklistProgress(c.checklist),
+    progress: checklistProgress(c.checklist, plannedAnesthesia(c)),
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",
     /**
      * U2.7: one footer action at every stage. A logged case opens the case log instead, so it is never logged twice.

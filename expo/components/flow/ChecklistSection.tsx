@@ -22,6 +22,7 @@ export function ChecklistSection({
   total,
   next,
   know = 0,
+  ifNeeded = 0,
   sources,
   defaultOpen = false,
   open: controlled,
@@ -35,6 +36,8 @@ export function ChecklistSection({
   total: number;
   /** Items to keep in mind, which have no checkbox. A section of only these is drawn, with their count. */
   know?: number;
+  /** S-681: steps whose condition is not met ("If pregnant"): not counted, and named while the section is closed. */
+  ifNeeded?: number;
   /** The first unchecked item, shown while collapsed. */
   next?: string;
   sources?: string;
@@ -51,7 +54,7 @@ export function ChecklistSection({
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
-  if (!total && !know) return null;
+  if (!total && !know && !ifNeeded) return null;
   const complete = total > 0 && done >= total;
   const r = roles(t);
   const ink = complete ? r.success.ink : t.text;
@@ -116,7 +119,7 @@ export function ChecklistSection({
               fontVariant: ["tabular-nums"],
             }}
           >
-            {total ? `${done}/${total}` : `${know} to know`}
+            {total ? `${done}/${total}` : know ? `${know} to know` : ""}
           </Text>
         </View>
         {!open && !complete && next ? (
@@ -125,6 +128,10 @@ export function ChecklistSection({
             style={{ ...textRoles.secondary, color: t.muted }}
           >
             Next: {next}
+          </Text>
+        ) : !open && ifNeeded ? (
+          <Text style={{ ...textRoles.secondary, color: t.muted }}>
+            {ifNeeded === 1 ? "1 more if it applies" : `${ifNeeded} more if they apply`}
           </Text>
         ) : null}
         {open ? (

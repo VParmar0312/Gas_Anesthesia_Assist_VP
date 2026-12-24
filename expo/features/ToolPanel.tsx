@@ -13,6 +13,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type ComponentRef,
 } from "react";
 import {
@@ -70,6 +71,7 @@ import {
   CitationPanel,
   ScreenFooter,
   useRevealInScreen,
+  useScreenPlace,
   useRoleStyle,
   useTheme,
 } from "../components/ui";
@@ -81,6 +83,35 @@ import { ResultToNotes } from "./case/DoseToNotes";
 import { clearShared, firstOffered, share, shareLeft, typedNow, type Typed } from "../content/sharedValues";
 import { SharedValueChip, useSharedValues } from "./SharedValueChips";
 import type { HeldAnswers, useHeldAnswers } from "./useHeldAnswers";
+/**
+ * S-682: on the tool's page a long list folds to the option chosen, so the next input is near. The options above it go with
+ * the fold, so the page then goes to the set just answered. In a sheet every option stays: only a page has a place to go to.
+ */
+function ToolChoice({ fold, ...props }: ComponentProps<typeof Choice> & { fold: boolean }) {
+  const [open, setOpen] = useState(false);
+  const place = useScreenPlace();
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const picked = useRef(false);
+  useEffect(() => {
+    if (!picked.current) return;
+    picked.current = false;
+    place.toTop(box.current);
+  });
+  return (
+    <View ref={box}>
+      <Choice
+        {...props}
+        onChange={(v) => {
+          picked.current = fold;
+          setOpen(false);
+          props.onChange(v);
+        }}
+        onOpen={fold && props.value && !open ? () => setOpen(true) : undefined}
+      />
+    </View>
+  );
+}
+
 /** "Yes"/"No" read in a sentence; a class ("III") keeps its case. */
 const spoken = (v: string) => (/^(yes|no)$/i.test(v) ? v.toLowerCase() : v);
 
@@ -217,7 +248,8 @@ export function ToolPanel({
       ) : null}
       {tool.choices?.map((c) => (
         <React.Fragment key={c.id}>
-          <Choice
+          <ToolChoice
+            fold={pin && c.values.length > 6}
             label={c.label}
             value={values[c.id] ?? c.initial ?? ""}
             onChange={(v) => {

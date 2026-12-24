@@ -3,7 +3,7 @@
  * the cases planned for today and tomorrow with checklist progress, "To finish" with the owed fields named in words,
  * and how many cases were logged this week. Pure functions over the stores; no clinical content.
  */
-import { checklistProgress } from "./caseSections";
+import { checklistProgress, plannedAnesthesia } from "./caseSections";
 import { addDays, roomClock } from "./serviceDay";
 import { AcgmeCase, asGiven, caseProblems, FINISH, hasDoubt, withoutAnswers } from "./acgme/caseModel";
 import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
@@ -53,13 +53,10 @@ export function openNow(cases: GasCase[], today: string, now = roomClock()): Gas
 
 /** The open cases as Today lists them (openNow). */
 export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
-  return openNow(cases, today).map((c) => ({
-    id: c.id,
-    date: c.draft.date,
-    title: c.draft.procedure ?? "Case",
-    done: checklistProgress(c.checklist).done,
-    total: checklistProgress(c.checklist).total,
-  }));
+  return openNow(cases, today).map((c) => {
+    const { done, total } = checklistProgress(c.checklist, plannedAnesthesia(c));
+    return { id: c.id, date: c.draft.date, title: c.draft.procedure ?? "Case", done, total };
+  });
 }
 
 /**

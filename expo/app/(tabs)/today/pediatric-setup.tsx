@@ -230,128 +230,135 @@ function PediatricForm({
           </Txt>
         </Private>
       ) : null}
-      {caseWords ? <Notice caution>{caseWords}</Notice> : null}
+      {caseWords ? (
+        <Private fallback={null}>
+          <Notice caution>{caseWords}</Notice>
+        </Private>
+      ) : null}
       {stale && (
         <Notice caution>
           {`Session from another day. Start a new session before preparing for another case.${earlier ? " The saved age and weight are filled in only if you tap them." : ""}`}
         </Notice>
       )}
-      <Panel
-        title="Preparation context"
-        subtitle={
-          shownSavedAt
-            ? `Saved ${new Date(shownSavedAt).toLocaleString()}`
-            : child.kept
-              ? "Not saved since the case changed"
-              : "No saved measurements"
-        }
-        tone="slate"
-        icon="baby"
-      >
-        {earlier && !age && !weight && (
-          <>
-            <Chip
-              label={`${session.ageMonths} ${months}, ${session.weightKg} kg · ${when}`}
-              runs={<EarlierRuns age={session.ageMonths} months={months} weight={session.weightKg} when={when} />}
+      {/* S-502: an age and a weight are one child's; the sizing page above opens without them while Gas is locked. */}
+      <Private>
+        <Panel
+          title="Preparation context"
+          subtitle={
+            shownSavedAt
+              ? `Saved ${new Date(shownSavedAt).toLocaleString()}`
+              : child.kept
+                ? "Not saved since the case changed"
+                : "No saved measurements"
+          }
+          tone="slate"
+          icon="baby"
+        >
+          {earlier && !age && !weight && (
+            <>
+              <Chip
+                label={`${session.ageMonths} ${months}, ${session.weightKg} kg · ${when}`}
+                runs={<EarlierRuns age={session.ageMonths} months={months} weight={session.weightKg} when={when} />}
+                onPress={() => {
+                  change(setAge)(String(session.ageMonths));
+                  change(setWeight)(String(session.weightKg));
+                }}
+              />
+              <Txt muted size={13}>
+                Check against the chart
+              </Txt>
+            </>
+          )}
+          <Field
+            label="Age"
+            unit="completed months"
+            keyboard="decimal-pad"
+            value={age}
+            onChange={change(setAge)}
+          />
+          <Field
+            label="Confirmed measured weight"
+            unit="kg"
+            keyboard="decimal-pad"
+            value={weight}
+            onChange={change(setWeight)}
+          />
+          <Txt muted size={13}>
+            Zero months is valid. No patient identifiers. Values remain on this
+            device until the session is reset; those saved for a case stay with
+            that case. Verify before reuse.
+          </Txt>
+          {!dirty && !stale && data.savedAt && age !== "" && (
+            <Badge label={ageContext(Number(age))} />
+          )}
+        </Panel>
+        <Panel
+          title="Sizes and doses"
+          subtitle={`For ${age || "?"} months and ${weight || "?"} kg`}
+          tone="slate"
+          icon="baby"
+        >
+          <SizesAndDoses age={age} weight={weight} />
+        </Panel>
+        <Panel title="Preparation review" tone="slate" icon="check">
+          <Progress
+            label="Checks acknowledged"
+            value={checks.length}
+            total={pediatricChecks.length}
+          />
+          {pediatricChecks.map((label) => (
+            <Check
+              key={label}
+              label={label}
+              checked={checks.includes(label)}
+              disabled={stale}
               onPress={() => {
-                change(setAge)(String(session.ageMonths));
-                change(setWeight)(String(session.weightKg));
+                setTicks((v) => {
+                  const list = v.of === of ? v.list : [];
+                  return { of, list: list.includes(label) ? list.filter((x) => x !== label) : [...list, label] };
+                });
+                setDirty(true);
+                setSaved(false);
               }}
             />
-            <Txt muted size={13}>
-              Check against the chart
-            </Txt>
-          </>
-        )}
-        <Field
-          label="Age"
-          unit="completed months"
-          keyboard="decimal-pad"
-          value={age}
-          onChange={change(setAge)}
-        />
-        <Field
-          label="Confirmed measured weight"
-          unit="kg"
-          keyboard="decimal-pad"
-          value={weight}
-          onChange={change(setWeight)}
-        />
-        <Txt muted size={13}>
-          Zero months is valid. No patient identifiers. Values remain on this
-          device until the session is reset; those saved for a case stay with
-          that case. Verify before reuse.
-        </Txt>
-        {!dirty && !stale && data.savedAt && age !== "" && (
-          <Badge label={ageContext(Number(age))} />
-        )}
-      </Panel>
-      <Panel
-        title="Sizes and doses"
-        subtitle={`For ${age || "?"} months and ${weight || "?"} kg`}
-        tone="slate"
-        icon="baby"
-      >
-        <SizesAndDoses age={age} weight={weight} />
-      </Panel>
-      <Panel title="Preparation review" tone="slate" icon="check">
-        <Progress
-          label="Checks acknowledged"
-          value={checks.length}
-          total={pediatricChecks.length}
-        />
-        {pediatricChecks.map((label) => (
-          <Check
-            key={label}
-            label={label}
-            checked={checks.includes(label)}
-            disabled={stale}
-            onPress={() => {
-              setTicks((v) => {
-                const list = v.of === of ? v.list : [];
-                return { of, list: list.includes(label) ? list.filter((x) => x !== label) : [...list, label] };
-              });
-              setDirty(true);
-              setSaved(false);
+          ))}
+          <AsyncButton
+            title="Save preparation session"
+            action={async () => {
+              if (stale)
+                throw Error(
+                  "Start a new session before saving current preparation.",
+                );
+              const parsed = parsePediatricContext(age, weight),
+                at = new Date().toISOString(),
+                work = workspaceStore.snapshot();
+              // S-484: kept for each case still on this phone. A road that gives no numbers keeps those the case gave last,
+              // so a case corrected later is still seen to have changed.
+              const here = ([id]: [string, unknown]) => !work.loaded || !!work.error || work.data.some((c) => c.id === id);
+              await pediatricStore.update((v) => ({
+                ...v,
+                ...parsed,
+                savedAt: at,
+                checked: checks,
+                caseId,
+                ...(caseId && {
+                  cases: Object.fromEntries(
+                    Object.entries({ ...v.cases, [caseId]: { ...parsed, savedAt: at, link: child.link || (child.kept?.link ?? "") } }).filter(here),
+                  ),
+                }),
+              }));
+              setDirty(false);
+              setSaved(true);
             }}
           />
-        ))}
-        <AsyncButton
-          title="Save preparation session"
-          action={async () => {
-            if (stale)
-              throw Error(
-                "Start a new session before saving current preparation.",
-              );
-            const parsed = parsePediatricContext(age, weight),
-              at = new Date().toISOString(),
-              work = workspaceStore.snapshot();
-            // S-484: kept for each case still on this phone. A road that gives no numbers keeps those the case gave last,
-            // so a case corrected later is still seen to have changed.
-            const here = ([id]: [string, unknown]) => !work.loaded || !!work.error || work.data.some((c) => c.id === id);
-            await pediatricStore.update((v) => ({
-              ...v,
-              ...parsed,
-              savedAt: at,
-              checked: checks,
-              caseId,
-              ...(caseId && {
-                cases: Object.fromEntries(
-                  Object.entries({ ...v.cases, [caseId]: { ...parsed, savedAt: at, link: child.link || (child.kept?.link ?? "") } }).filter(here),
-                ),
-              }),
-            }));
-            setDirty(false);
-            setSaved(true);
-          }}
-        />
-        {dirty && (
-          <Txt muted>
-            Unsaved changes. Context edits clear prior checkmarks.
-          </Txt>
-        )}
-        {saved && <Txt>Preparation saved on this device.</Txt>}
-      </Panel>
+          {dirty && (
+            <Txt muted>
+              Unsaved changes. Context edits clear prior checkmarks.
+            </Txt>
+          )}
+          {saved && <Txt>Preparation saved on this device.</Txt>}
+        </Panel>
+      </Private>
       {pediatricModules.map((m) => (
         <Panel key={m.title} title={m.title} tone={m.tone} icon={m.icon}>
           <Txt>{m.text}</Txt>
@@ -370,37 +377,39 @@ function PediatricForm({
           onPress={() => router.push("/(tabs)/or/crisis")}
         />
       </Panel>
-      <Button
-        title="Start new pediatric session"
-        subtle
-        onPress={() => setReset(true)}
-      />
-      {/* S-484: the button may be at the foot of the screen, so the question is brought into view whole. */}
-      {reset && (
-        <Revealed say={startWords}>
-          <Notice caution>
-            <Txt>{startWords}</Txt>
-            <AsyncButton
-              title="Confirm new pediatric session"
-              action={async () => {
-                await pediatricStore.update((v) => ({ ...newPediatricSession(), ...(v.cases && { cases: v.cases }) }));
-                // S-472: a case's page keeps what its boxes show, a correction too; the link never fills them again.
-                setAge(fromCase ? age : "");
-                setWeight(fromCase ? weight : "");
-                setChecks([]);
-                setDirty(fromCase);
-                setSaved(false);
-                setReset(false);
-              }}
-            />
-            <Button
-              title="Keep pediatric session"
-              subtle
-              onPress={() => setReset(false)}
-            />
-          </Notice>
-        </Revealed>
-      )}
+      <Private fallback={null}>
+        <Button
+          title="Start new pediatric session"
+          subtle
+          onPress={() => setReset(true)}
+        />
+        {/* S-484: the button may be at the foot of the screen, so the question is brought into view whole. */}
+        {reset && (
+          <Revealed say={startWords}>
+            <Notice caution>
+              <Txt>{startWords}</Txt>
+              <AsyncButton
+                title="Confirm new pediatric session"
+                action={async () => {
+                  await pediatricStore.update((v) => ({ ...newPediatricSession(), ...(v.cases && { cases: v.cases }) }));
+                  // S-472: a case's page keeps what its boxes show, a correction too; the link never fills them again.
+                  setAge(fromCase ? age : "");
+                  setWeight(fromCase ? weight : "");
+                  setChecks([]);
+                  setDirty(fromCase);
+                  setSaved(false);
+                  setReset(false);
+                }}
+              />
+              <Button
+                title="Keep pediatric session"
+                subtle
+                onPress={() => setReset(false)}
+              />
+            </Notice>
+          </Revealed>
+        )}
+      </Private>
       {/* L-10a: the same sources as the Library entry (the v1 formulas and what they were checked against). */}
       <CitationPanel ids={PEDIATRIC_SOURCES} />
     </Screen>

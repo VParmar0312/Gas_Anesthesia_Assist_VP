@@ -95,23 +95,25 @@ function SegmentedControl({ options, selected, onChange, color }: {
   );
 }
 
+/** Every row of the physical examination has two answers, the normal one first. */
+const ABNORMAL = 1;
+
 function ToggleRow({ label, options, selected, onChange }: {
   label: string;
   options: string[];
   selected: number;
   onChange: (idx: number) => void;
-  abnormalIndex?: number;
 }) {
-  const { styles } = useLegacyStyles(makeStyles, CONTROLS);
+  const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   // S-320: at large text the options stack at full width, as Row does; side by side "Adequate" ran out of its box.
   const stacked = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
-  // U2.3c (S-133, D-60): an abnormal answer is drawn as any selected answer (the accent), as the v1 calculators' PCN
-  // allergy toggle is; its words say it is abnormal (abnormalIndex no longer changes the colour).
+  // S-141: an abnormal answer is a caution, so it is amber with the caution icon and stands out from the normal ones.
   return (
     <View style={styles.toggleRow}>
       <Text style={styles.toggleLabel}>{label}</Text>
       <View style={[styles.toggleOptions, stacked && styles.toggleOptionsStacked]}>
         {options.map((opt, idx) => {
+          const abnormal = idx === selected && idx === ABNORMAL;
           return (
             <Pressable
               key={opt}
@@ -120,17 +122,20 @@ function ToggleRow({ label, options, selected, onChange }: {
               aria-pressed={idx === selected}
               style={[
                 styles.toggleBtn,
-                !stacked && styles.toggleBtnShared,
+                stacked ? styles.toggleBtnStacked : styles.toggleBtnShared,
                 idx === selected && styles.toggleBtnActive,
+                abnormal && styles.toggleBtnAbnormal,
               ]}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 onChange(idx);
               }}
             >
+              {abnormal && <CautionIcon size={16} color={Colors.warning} />}
               <Text style={[
                 styles.toggleBtnText,
                 idx === selected && styles.toggleBtnTextActive,
+                abnormal && styles.toggleBtnTextAbnormal,
               ]}>
                 {opt}
               </Text>
@@ -487,8 +492,11 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   toggleOptions: { flexDirection: 'row', gap: 8 },
   toggleOptionsStacked: { flexDirection: 'column' },
   toggleBtnShared: { flex: 1 },
+  toggleBtnStacked: { paddingHorizontal: 8 },
   toggleBtn: {
     minHeight: 44,
+    flexDirection: 'row',
+    gap: 4,
     justifyContent: 'center',
     paddingVertical: 8,
     borderRadius: 8,
@@ -498,8 +506,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   toggleBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
-  toggleBtnText: { ...textRoles.label, color: Colors.textSecondary, textAlign: 'center' as const },
+  toggleBtnAbnormal: { backgroundColor: Colors.warningMuted, borderColor: Colors.warning },
+  toggleBtnText: { ...textRoles.label, color: Colors.textSecondary, textAlign: 'center' as const, flexShrink: 1 },
   toggleBtnTextActive: { color: Colors.accent },
+  toggleBtnTextAbnormal: { color: Colors.warning },
   rowDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
   backupCard: {
     backgroundColor: Colors.card,

@@ -20,12 +20,13 @@ export function sectionsCompleted(
   prev: readonly CaseItem[],
   next: readonly CaseItem[],
   depth: Depth,
+  anesthesia: readonly string[] = [],
 ): TodoSection[] {
   if (prev === next || prev.length !== next.length) return [];
   const before = new Map(
-    groupBySection(atDepth(prev, depth).shown).map((g) => [g.section, g]),
+    groupBySection(atDepth(prev, depth).shown, anesthesia).map((g) => [g.section, g]),
   );
-  return groupBySection(atDepth(next, depth).shown)
+  return groupBySection(atDepth(next, depth).shown, anesthesia)
     .filter((g) => {
       const b = before.get(g.section);
       return (
