@@ -93,6 +93,14 @@ epinephrine infusion (0.02–0.1 mcg/kg/min) and ketamine (0.5–1 mg/kg) are hi
 5–20 ng/kg/min; 10 mg every 3 min). (5) Some case setups pair neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg, less
 than the label's ratio (S-721).
 
+**GAS2-S9-10: titles at the largest text sizes** (case cards, crisis steps, panels, rows, OR → Tools; with GAS2-U16-1 and
+GAS2-S4-4 (2)). Built: (a) a title shrinks until its longest word is whole, never below the first accessibility size
+("Tonsillectomy" 42 px above 54 px text). Other choice: (b) full size, and long words break. If nothing is decided: (a).
+
+**GAS2-S9-11: two waits and limits on the case page and cards.** "Ticked ... Undo" comes 1.5 s after the last tick; taps
+1.6 to 2.2 s apart on one spot can still meet Undo. A press on a case card that slides more than 12 pt sideways does
+nothing, a gloved one too. Choices: keep both, or a longer wait and a wider limit. If nothing is decided: kept.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
