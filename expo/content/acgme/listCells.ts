@@ -182,6 +182,21 @@ export function notKept(field: "site" | "attending", written: string, own = fals
   return all;
 }
 
+const usable = new Map<string, boolean>();
+/**
+ * S-636: whether a site or attending from the log may start a new case, or shield a name in a note: not one that an older
+ * version kept with a patient's age, date or number in it. A hospital's name is the resident's own.
+ */
+export function mayReuse(field: "site" | "attending", value: string): boolean {
+  const key = `${field}:${value}`;
+  let is = usable.get(key);
+  if (is === undefined) {
+    if (usable.size > 2000) usable.clear();
+    usable.set(key, (is = !notKept(field, value, field === "site").length));
+  }
+  return is;
+}
+
 /** "2 names, 1 age": what was taken out of the list's cells. */
 export function describeRemoved(all: readonly Removed[]): string {
   const known = all.filter((f): f is { type: IdentifierType } => f.type !== "AGE");

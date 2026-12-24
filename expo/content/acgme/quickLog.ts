@@ -25,6 +25,7 @@ import {
   ProcedureCase,
   PainCase,
 } from "./caseModel";
+import { mayReuse } from "./listCells";
 import { acgmeWord, isReplaced, type Pair } from "./spelling";
 import { isSample, withoutSamples } from "../sample";
 import { yearOn } from "./graduation";
@@ -147,7 +148,7 @@ export function defaultsFrom(
   // U3.7: mostRecent skips the welcome sample, so its synthetic site and attending never prefill a real case.
   const last = mostRecent(cases);
   // S-382: a case logged with its site or attending still blank never hides the last one that had it.
-  const lastNamed = (key: "site" | "attending") => mostRecent(cases.filter((c) => c[key].trim()))?.[key];
+  const lastNamed = (key: "site" | "attending") => mostRecent(cases.filter((c) => c[key].trim() && mayReuse(key, c[key].trim())))?.[key];
   return {
     today,
     yearInProgram: yearOn(residency, today) ?? last?.yearInProgram ?? 1,
@@ -439,7 +440,7 @@ export const staffNames = (cases: AcgmeCase[], draft?: AcgmeCase) => [
   ...new Set(
     [...withoutSamples(cases).map((c) => c.attending), draft?.attending ?? ""]
       .map((n) => n.trim())
-      .filter(Boolean),
+      .filter((n) => n && mayReuse("attending", n)),
   ),
 ];
 
@@ -469,7 +470,7 @@ export const boardStaff = (cases: AcgmeCase[], pairs: readonly Pair[]) => [
   ...new Set([
     ...knownValues(cases, "attending", [], 50),
     ...pairs.filter((p) => p.field === "attending").map((p) => p.gas.trim()),
-  ]),
+  ].filter((n) => mayReuse("attending", n))),
 ];
 
 /**

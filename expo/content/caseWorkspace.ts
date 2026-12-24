@@ -19,6 +19,7 @@ import {
   withoutAnswers,
 } from "./acgme/caseModel";
 import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
+import { mayReuse } from "./acgme/listCells";
 import { isSample } from "./sample";
 import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
 import {
@@ -1390,7 +1391,7 @@ export function caseStaff(cases: GasCase[], prefs: AttendingPrefs[]): string[] {
     ...prefs.map((p) => p.name),
   ]) {
     const t = n.trim();
-    if (t && !seen.has(t.toLowerCase())) {
+    if (t && mayReuse("attending", t) && !seen.has(t.toLowerCase())) {
       seen.add(t.toLowerCase());
       out.push(t);
     }
