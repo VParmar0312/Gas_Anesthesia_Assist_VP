@@ -340,6 +340,8 @@ const OLD_BARE = "(?:9\\d|10\\d)";
 /** "94 female" and "female 94" look like a room, a weight or a vital beside the sex: isOldAge decides. */
 const OLD_SEX = new RegExp(`${OLD_BEFORE}${OLD_BARE}(?:[^\\S\\n]*|-)${SEX}\\b(?! hours?\\b)`, "gi");
 const SEX_THEN_OLD = new RegExp(`\\b${SEX} ${OLD_BARE}(?![\\w%/]|\\.\\d| ?[-–] ?\\d)`, "gi");
+/** "F 92" as a fact of its own (S-772). */
+const LETTER_THEN_OLD = new RegExp(`(?<![\\w/'’-])[MF] ${OLD_BARE}(?![\\w%/]|\\.\\d| ?[-–] ?\\d)`, "g");
 /** The weight in "45 yo female 100", not "asa 3 female 94". */
 const AGED = /(?<![\w./-]|\basa ?)\d{1,3} ?-?(?:yo|y\/o|y\.o\.|y|yrs?|years?|mos?|months?)?(?:[ -]old)?,? $/i;
 const RELATIVE = "son|daughter|wife|husband|spouse|sister|brother|mother|father|partner";
@@ -395,6 +397,7 @@ function isOldAge(text: string, start: number, end: number, sexFirst: boolean, a
   const after = /^[^\n;]*/.exec(far)![0];
   if (!(sexFirst ? endsAge(after) : startsAge(text, start, end, before))) return false;
   if (sexFirst && AGED.test(before.slice(-20))) return false;
+  if (/^[MF] /.test(text.slice(start)) && !factStarts(text, start, PERSON_BEFORE)) return false;
   const young = anyYounger();
   if ((young && (YOUNGER.test(before) || YOUNGER.test(after))) || YOUNGER_NEXT.test(far) || YOUNGER_BESIDE.test(far)) return false;
   const next = AGE_NEXT.exec(far);
@@ -413,6 +416,9 @@ const endsAge = (after: string) =>
 function startsAge(text: string, start: number, end: number, before: string): boolean {
   // "IR 101 male", "labor 101 female".
   if (/^1/.test(text.slice(start)) && /\b(?:cath|ir|ep|gi|endo|mri|ct|labor|l&d|[pn]?icu|pacu|preop|clinic|unit|floor|ward|suite) $/i.test(before)) return false;
+  // "PONV: 94 female", not "HR: 94 female" (S-740).
+  const label = /([a-z][a-z0-9&-]*)\s*:\s*$/i.exec(before)?.[1];
+  if (label && !VALUE.test(label) && !/^(?:rm|room|bed|unit|case|time|vitals?|ga|goal)$/i.test(label)) return true;
   // "94-female" is no room.
   if (/^\d+-/.test(text.slice(start, end)) || TITLED.test(before.slice(-40))) return true;
   // "Ada Okafor 94 female": a name may stand between.
@@ -432,6 +438,12 @@ const SHORT_AGE =
 /** A temperature cue just before a number: "T 99F", "Tmax 101 F", "febrile to 102F", "fever 103 F", "set to 104 F". */
 const TEMP_CUE =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
+
+/** S-772: "walks 100 m", "MAP goal 90 m", "101 F overnight" and "92 f/u" are no age. */
+export const isReading = (text: string, start: number, end: number): boolean =>
+  (/m$/i.test(text.slice(start, end)) && /\b(?:walk(?:s|ed|ing)?|runs?|ran|swims?|distance|goal|target)(?:\s+(?:about|only|up to|under|over|of|~))?\s*[:<>~]?\s*$/i.test(text.slice(Math.max(0, start - 28), start))) ||
+  (/^\d{2,3} ?F$/.test(text.slice(start, end)) && /^\s*(?:overnight(?! (?:obs|stay|adm))|last night|fever|temp)/i.test(text.slice(end, end + 20))) ||
+  /^\/(?:u|s|h|hr|min)\b/i.test(text.slice(end, end + 5));
 
 /** Six digits or more with no label, in groups or not. */
 const BARE_NUMBER = /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g;
@@ -506,6 +518,8 @@ const patterns: [IdentifierType, RegExp][] = [
   // dropped in findIdentifiers (TEMP_CUE).
   ["AGE>89", SHORT_AGE],
   ["AGE>89", OLD_YO],
+  // S-772: "ninety two year old", "one hundred and one yo".
+  ["AGE>89", new RegExp(`\\b(?:ninety(?:[ -](?:${DIGIT}))?|(?:one|a)[ -]hundred(?:[ -](?:and[ -])?(?:${DIGIT}))?)[ -](?:(?:years?|yrs?|y)[ -]old|y\\/?o)\\b`, "gi")],
   // L-19: a named hospital or clinic ("Springfield General Hospital", "St. Agnes Hospital", "Lakeview Health Clinic");
   // the town in its name is a place smaller than a state.
   [
@@ -1486,15 +1500,12 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
       }
       // "BP 3/4/1960 120 80 72", read again with its date gone: short numbers with spaces are values.
       if (re === BARE_NUMBER && /\[DATE\]\s$/.test(text.slice(Math.max(0, start - 7), start)) && !/\d{6}|-/.test(m[0])) continue;
-      if (
-        re === SHORT_AGE &&
-        TEMP_CUE.test(text.slice(Math.max(0, start - 16), start))
-      )
-        continue;
+      if (re === SHORT_AGE && (TEMP_CUE.test(text.slice(Math.max(0, start - 16), start)) || isReading(text, start, end))) continue;
       if (type === "NAME") {
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
         if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
+        if (/^temp(?:erature)?$/i.test(m[0])) continue;
         const bare = base.slice(start, end)
           .replace(CUE, "")
           .trim()
@@ -1553,9 +1564,9 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
     found.push({ type, text: text.slice(start, end), start, end });
   };
   const unsure: { re: RegExp; at: number; match: string }[] = [];
-  for (const re of [...datePatterns(text), ...(ageTaken ? [] : [OLD_SEX, SEX_THEN_OLD])])
+  for (const re of [...datePatterns(text), ...(ageTaken ? [] : [OLD_SEX, SEX_THEN_OLD, LETTER_THEN_OLD])])
     for (const m of text.matchAll(re)) {
-      if (re === OLD_SEX || re === SEX_THEN_OLD || doubtful(m[0])) unsure.push({ re, at: m.index, match: m[0] });
+      if (re === OLD_SEX || re === SEX_THEN_OLD || re === LETTER_THEN_OLD || doubtful(m[0])) unsure.push({ re, at: m.index, match: m[0] });
       else if (isDate(text, m.index, m[0], false)) joinDate(m.index, m.index + m[0].length);
     }
   if (unsure.length) {
@@ -1569,8 +1580,8 @@ function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Findin
     for (const f of found) if (f.type !== "NAME" && f.type !== "PLACE") blank(f.start, f.end);
     for (const { re, at, match } of unsure.sort((a, b) => a.at - b.at)) {
       const end = at + match.length;
-      if (re === OLD_SEX || re === SEX_THEN_OLD) {
-        if (found.some((f) => at < f.end && end > f.start) || !isOldAge(left, at, end, re === SEX_THEN_OLD, anyYounger)) continue;
+      if (re === OLD_SEX || re === SEX_THEN_OLD || re === LETTER_THEN_OLD) {
+        if (found.some((f) => at < f.end && end > f.start) || !isOldAge(left, at, end, re !== OLD_SEX, anyYounger)) continue;
         found.push({ type: "AGE>89", text: match, start: at, end });
       } else if (isDate(left, at, match, false)) joinDate(at, end);
       else continue;

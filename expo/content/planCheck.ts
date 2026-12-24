@@ -7,7 +7,7 @@ import { boardPatientNames, sexedAges } from "./acgme/board";
 import { mayBeSurname } from "./acgme/laterNames";
 import { ageOf } from "./acgme/maskNames";
 import { ageBandFromMonths } from "./acgme/migrate";
-import { describeFindings, type Finding, findIdentifiers, type IdentifierType } from "../utils/deidentify";
+import { describeFindings, type Finding, findIdentifiers, type IdentifierType, isReading } from "../utils/deidentify";
 
 /** What the check took out, one for each. */
 export type Taken = { type: IdentifierType | "ROOM" | "AGE" };
@@ -164,7 +164,8 @@ export function cleanText(text: string, staff: string[], band = ""): { text: str
     if (r.age) taken.push({ type: "AGE" });
     // "92 y" with no other word of age beside it, which the check below leaves.
     const age = band ? null : ageOf(r.text);
-    if (age && age.months >= 90 * 12) {
+    const at = age ? r.text.indexOf(age.text) : -1;
+    if (age && age.months >= 90 * 12 && !isReading(r.text, at, at + age.text.trimEnd().length)) {
       taken.push({ type: "AGE>89" });
       r.text = r.text.replace(age.text, "[AGE>89]");
     }
