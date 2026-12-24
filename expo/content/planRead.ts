@@ -26,8 +26,13 @@ export function planWords(c: GasCase): string | undefined {
   if (c.planRead === undefined) {
     // On a case that was there before it, the text is a note: "[NAME] 89 kg" alone does not say that the patient is a child.
     const note = c.typed || (c.history?.some(isPlan) && !/^(?:plan|dictation)$/.test(c.history[0].input));
-    if (!c.planText || !note) return c.planText && withoutMasked(c.planText);
-    return withMasked({ ...c, planText: undefined }, c.planText);
+    if (!c.planText) return undefined;
+    if (note) return withMasked({ ...c, planText: undefined }, c.planText);
+    // S-807: a case started from a pasted note is that note up to the part that gives the age; the rest is read as added to it.
+    const parts = c.planText.split(/\n{2,}/);
+    const k = parts.findIndex((_, i) => read(withoutMasked(parts.slice(0, i + 1).join("\n\n"))).age);
+    const [first, rest] = [parts.slice(0, k + 1), parts.slice(k + 1)].map((p) => p.join("\n\n"));
+    return k < 0 || !rest ? withoutMasked(c.planText) : withMasked({ ...c, planText: first, history: [] }, rest);
   }
   // A plan that an older Gas added since is in the text alone.
   const plans = c.history.filter((e) => isPlan(e) && !e.undone);
@@ -74,7 +79,7 @@ export function withNote(c: GasCase, clean: string, typed = clean, several = fal
   const noted = weightSaid(joint(said, stand, ""));
   if (!noted || (months(stand) >= 12 && parseFloat(kg(noted)!) < 6 && !ALONE.test(typed))) return written({ age: age ?? fits(ageSaid(line, words)), weight: has.weight });
   // The note's own age is not the patient's: only a weight said to be the one now can be.
-  const ages = ownAges(line, words);
+  const ages = ownAges(`${name} ${written({ age })}\n${clean}`, words);
   const its = ages.trim() ? ageSaid(ages.slice(-clean.length)) : ageSaid(clean, typed);
   const another = its && (age ? Math.abs(months(its) - months(age)) > 1 : !fits(its));
   return written({ age: age ?? fits(ageSaid(line, words)), weight: another && !weight?.startsWith("now") ? undefined : weight });

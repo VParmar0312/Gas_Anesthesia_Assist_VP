@@ -21,8 +21,9 @@ const NOW = new Date(0);
 const none = () => undefined;
 const id = (x: string) => x;
 
-/** The three ways a case starts: a pasted note, a few words typed on Start a case, a line of a board. */
-const START: Record<"pasted" | "typed" | "board", (text: string) => GasCase> = {
+/** The ways a case starts: a pasted note, a few words typed on Start a case, a line of a board, and one from before S-808, which
+ * kept the age band and no age. */
+const START: Record<"pasted" | "typed" | "board" | "older board", (text: string) => GasCase> = {
   pasted(text) {
     const { parsed } = readCapture(text, [], { kind: "note" });
     const p = plannedForLog(parsed, {}, CTX, CTX.today, new Set());
@@ -34,6 +35,10 @@ const START: Record<"pasted" | "typed" | "board", (text: string) => GasCase> = {
   },
   board(text) {
     return fromPlanned(planFromLines(readCapture(text, [], { kind: "board" }).rows, CTX.today, { yearInProgram: 1, site: "" })[0], NOW);
+  },
+  "older board"(text) {
+    const { typed, ...c } = START.board(text), kg = typed?.replace(/^.*?(?=[\d.]+ kg$)/, "");
+    return kg && / kg$/.test(kg) ? { ...c, typed: kg } : c;
   },
 };
 const starts = Object.entries(START);
@@ -74,8 +79,8 @@ test("S-760 (1): a note about a parent or a newborn gives the case neither weigh
     ["T&A 4yo 17 kg", "EGD 45M 82 kg\nTKA 70F 90 kg", 17, 48],
   ] as const)
     for (const [way, start] of starts)
-      // A board keeps its age band, never the age.
-      assert.deepEqual(said(add(start(first), note)), [kg, way === "board" ? undefined : months], `${way}: ${first} + ${note}`);
+      // An older board kept its age band, never the age.
+      assert.deepEqual(said(add(start(first), note)), [kg, way === "older board" ? undefined : months], `${way}: ${first} + ${note}`);
   const links = caseToolLinks(caseMeasures(add(START.pasted("TEF repair 2 day old"), "mom G2P1 82 kg, C/S yesterday")));
   assert.deepEqual(links.find((l) => l.toolId === "pediatric-setup")?.params, { age: "0" });
   // A case with no name yet, and a mother: she is not taken for the patient.
@@ -97,8 +102,8 @@ test("S-760 (1): on a woman's own operation, her parent or guardian gives her ne
         ]) {
           const got = said(add(page, note));
           assert.equal(got[0], kg, `${way}: ${first} ${kg} + ${note}`);
-          // A board knows a band alone, and a mother's age in the same band stays unsaid here.
-          if (way !== "board") assert.equal(got[1], months, `${way}: ${first} ${kg} + ${note}`);
+          // An older board knows a band alone, and a mother's age in the same band stays unsaid here.
+          if (way !== "older board") assert.equal(got[1], months, `${way}: ${first} ${kg} + ${note}`);
         }
       }
   // Of any other case too: a relative by marriage, one who is ill, and whose the mother is.
@@ -146,7 +151,7 @@ test("S-760 (1): of every case and every later note about somebody else, the cas
         for (const note of (op === "C/S" ? [...born, ...notes(66, ["dad", "sister", "her mom", "stepmom", "foster mom", "grandma Ruth", "parent", "guardian"])] : [...notes(op === "T&A" ? 82 : 66), ...(op === "lap chole" ? born : [])])) {
           pairs++;
           const got = said(noted(page, note));
-          const want = [kg, way === "board" ? undefined : months];
+          const want = [kg, way === "older board" ? undefined : months];
           if (JSON.stringify(got) !== JSON.stringify(want)) off.push(`${way}: ${op} ${fact} + ${note}: ${got}`);
         }
       }
@@ -204,7 +209,7 @@ test("S-760 (2), (8): a note that an older Gas added to a typed or a board case 
     ["T&A 4yo 17 kg", "NPO since midnight", 17, 48],
   ] as const)
     for (const [way, start] of starts.slice(1)) {
-      const page = addedThere(start(first), note), want = [kg, way === "board" ? undefined : months];
+      const page = addedThere(start(first), note), want = [kg, way === "older board" ? undefined : months];
       assert.equal(page.planRead, undefined);
       assert.deepEqual(said(page), want, `${way}: ${first} + ${note}`);
       assert.deepEqual(said(add(page, "NPO since midnight")), want, `${way}: ${first} + ${note} + NPO`);

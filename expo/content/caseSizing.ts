@@ -8,6 +8,7 @@
 import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
 import { clearAge } from "./acgme/board";
+import { ageBandFromMonths } from "./acgme/migrate";
 import { lineSays, planWords } from "./planRead";
 import { toolDefinitions, type ToolDefinition } from "./tools";
 // E-16: a weight field that asks for another basis never takes the measured weight (one rule, shared with U4.8).
@@ -48,6 +49,7 @@ export function caseMeasures(c: GasCase): CaseMeasures {
   // S-690: nor whose a number is once names are out of the plan ("foster mom 44F 89 kg"), so what was read before is taken.
   const read = planWords(c);
   // S-760: read also where an undo left no text.
+  const band = c.asks?.some((a) => a.field === "ageBand") ? undefined : c.draft?.ageBand;
   const texts = c.planText || !read ? caseTexts(c) : [read, ...caseTexts(c)];
   for (const t of texts) {
     // S-804, S-750: any other line or note is read with the case: "mom 31F 82 kg here" is not the child's.
@@ -61,7 +63,8 @@ export function caseMeasures(c: GasCase): CaseMeasures {
     }
     if (m.ageMonths === undefined) {
       const a = clearAge(own);
-      if (a) {
+      // S-808: the resident set another band than that of the age the case was started with: the age is not known.
+      if (a && !(t === c.typed && band && ageBandFromMonths(a.months) !== band)) {
         m.ageMonths = a.months;
         m.evidence.push(a.text.trim());
       }

@@ -81,6 +81,8 @@ export { patientCueBefore } from "./savedName";
 export type BoardLine = {
   label: string;
   ageBand?: AgeBand;
+  /** S-808: the words of the patient's age, under 90: a band alone cannot tell the patient from somebody else in it. */
+  age?: string;
   attending?: string;
   category?: ProcedureCategory;
   /** S-601: the line holds a "C/S" that may be a cesarean and no category was read, so the resident is asked. */
@@ -993,7 +995,8 @@ export function parseBoardLine(
   const removed = removePatientNames(own.replace(ROOM, " ").replace(TIME, " "), attendings);
   let rest = removed.rest;
   boardNames.push(...removed.names);
-  const age = removed.age && clearAge(...([line, whole].map((l) => l.replace(ROOM, " ").replace(TIME, " ")) as [string, string]));
+  const aged = [line, whole].map((l) => l.replace(ROOM, " ").replace(TIME, " ")) as [string, string];
+  const age = removed.age && clearAge(...aged);
   let attending: string | undefined = reading.attending && staff[reading.attending.i];
   // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
@@ -1065,7 +1068,7 @@ export function parseBoardLine(
   if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
   const category = categoryIn(categoryHints, named)?.[0];
   const stated = statedIn(withoutPast(categoryHints, cells));
-  const weight = findWeightKg(whole);
+  const weight = findWeightKg(whole), years = age ? ageSaid(...aged) : undefined;
   const anesthesia = withoutParts([
     ...new Set(
       anesthesiaHints
@@ -1083,6 +1086,7 @@ export function parseBoardLine(
   return {
     label,
     ageBand: age ? ageBandFromMonths(age.months) : undefined,
+    ...(years ? { age: years } : {}),
     attending,
     category,
     askCategory: !category && mayBeCesarean(line) ? true : undefined,
@@ -1225,7 +1229,7 @@ export type PlannedCase = {
   draft: AcgmeCase;
   loggedAt?: string;
   unconfirmed?: Unconfirmed[];
-  /** S-695: the weight of the board's line ("82 kg"), for the case page's calculators (GasCase.typed). */
+  /** S-695, S-808: the age and the weight of the board's line ("70F, 82 kg"), for the case page's calculators (GasCase.typed). */
   typed?: string;
 };
 
@@ -1286,7 +1290,10 @@ export function planFromLines(
     // ASA and an age band the line did not give are placeholders the form requires, never values to log (D-33a).
     const unconfirmed: Unconfirmed[] = l.ageBand ? ["asa"] : ["asa", "ageBand"];
     if (l.askCategory) unconfirmed.push("category");
-    return { draft, unconfirmed, ...(l.weight ? { typed: `${l.weight[0]} kg` } : {}) };
+    // The capture sheet may have taken the band back, or read another one.
+    const age = l.age && ageBandFromMonths(clearAge(l.age)?.months ?? -1) === l.ageBand && l.age;
+    const typed = [age, l.weight && `${l.weight[0]} kg`].filter(Boolean).join(", ");
+    return { draft, unconfirmed, ...(typed ? { typed } : {}) };
   });
 }
 
