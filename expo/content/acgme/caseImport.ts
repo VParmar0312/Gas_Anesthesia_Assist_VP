@@ -65,14 +65,27 @@ export type ImportColumn =
   | "ignored";
 
 /** S-565: a header with the attending's name. A surgeon, a resident or a nurse anesthetist is somebody else. */
-const attendingHeader = /attending|\bstaff\b|\bsupervis(?:or|ing|ed)\b|faculty|ana?esthesiologist|\bconsultant ana?esthetist\b/;
+const attendingHeader = /attending|\bstaff\b|\bstaffed by\b|\bsupervis(?:or|ing|ed)\b|faculty|ana?esthesiologist|\bconsultant ana?esthetist\b/;
 const somebodyElse = /\bnurs|resident|fellow|trainee|student|assistant|\bcrna\b/;
 /**
  * Said of the attending in place of the name: "Anesthesiologist notes", "Supervised" (yes or no), "Relief anesthesiologist". An
  * attending is kept as the list writes it, so a column that can hold any text never is one (D-07).
  */
 const notTheName =
-  /\b(?:notes?|comments?|remarks?|feedback|eval\w*|assess\w*|discuss\w*|instruct\w*|impressions?|plan|review\w*|approv\w*|attest\w*|teaching|rating|score|text|messages?|memo|summary|history|findings?|statement|narrative|reason|diagnos\w*|indications?|concerns?|recommend\w*|opinion|details?|descri\w*|sign(?:ature|ed|[ -]?off)|present|presence|relie\w*|second|supervised(?! by))\b/;
+  /\b(?:notes?|comments?|remarks?|feedback|eval\w*|assess\w*|discuss\w*|instruct\w*|impressions?|plan|review\w*|approv\w*|attest\w*|teaching(?! (?:attending|staff|faculty|ana?esth\w*))|rating|score|text|messages?|memo|summary|history|findings?|statement|narrative|reason|diagnos\w*|indications?|concerns?|recommend\w*|opinion|details?|descri\w*|sign(?:ature|ed|[ -]?off)|present|presence|relie\w*|second|supervised(?! by))\b/;
+const bracket = /\(.*?\)/g;
+/**
+ * The words a header may have beside the attending's own name. With any other ("Anesthesiologist preferences", "ICU attending",
+ * "Attending 2") the column can hold a note or somebody else's name, so it is not read (D-07).
+ */
+const nameWords =
+  /\b(?:attendings?|staff(?:ed)?|faculty|supervis(?:ors?|ing|ed)|sup|ana?esth(?:esia|esiology|esiologists?|etists?)?|anes|consultants?|providers?|physicians?|doctors?|dr|md|do|board certified|names?|my|the|main|primary|lead|teaching|responsible|assigned|case|by|on|in charge|of record|at (?:start|induction)|start(?= attending)|1st|first|1)\b|[^a-z0-9]|(?<=['’])s\b/g;
+const onlyTheName = (p: string) => !p.replace(nameWords, "");
+/** "Attending (MD)" and "Attending (or CRNA)", not "Attending (pearls)". */
+const plainBrackets = (x: string) => (x.match(bracket) ?? []).every((b) => onlyTheName(b.replace(/\b(?:or|and|crna|resident|last|first|s)\b/g, "")));
+/** A header that may be of the attending's name, whether or not Gas reads it: the last case's does not stand in for it. */
+const mayBeAttending = /attending|\bstaff|supervis|faculty|ana?esthesiologist|\bana?esthetist\b|ana?esth\w* (?:provider|physician|md)|\bmda\b|preceptor|teaching physician/;
+const mayName = (h: string) => mayBeAttending.test(h) && !somebodyElse.test(h) && !/surg/.test(h) && !notTheName.test(h);
 /** What a header tells about the case, the anesthetic or the attending in place of naming it: "Anesthesia start", "Case logged". */
 const aboutIt =
   /#(?!\s*\d)|\bcase\s*#|\b(?:start|stop|end|finish|times?|minutes|mins|hours|hrs|duration|length|units|days?|course|ids?|npi|no|num|numbers?|codes?|cpt|count|status|role|level|class|priority|urgency|difficulty|logged|entered|submitted|completed?|provider|team|resident|student|crna|nurse|ana?esthetist)\b/;
@@ -83,7 +96,6 @@ const otherTechnique = /\b(?:airway|intubation|surgical|blood|line|access)\b/;
 /** Where on the body, not where the case was. */
 const bodySite = /\b(?:surg\w*|operati\w*|procedure) sites?\b|\bsites? of (?!service|care)|\b(?:block|injection|incision|line|iv|access|puncture|needle|side)\b|\b(?:body|anatom\w*|injury|pain|tumou?r) (?:site|location)/;
 
-const bracket = /\(.*?\)/g;
 const time = /\b(?:start|stop|end|times?|minutes|hours)\b/;
 /**
  * Whether one part of a header names the field and is not `other`: "Procedure (CPT)", "Attending/CRNA" and
@@ -97,7 +109,7 @@ function namesIt(x: string, field: RegExp, other: (part: string) => boolean): bo
 }
 /** "Attending provider" and "Supervising anaesthetist" are the attending; "Anesthesia provider" can be anyone. */
 const notAttending = (p: string) =>
-  somebodyElse.test(p) || aboutIt.test(p.replace(/\bprovider\b|(?<=\b(?:attending|supervising|consultant) )ana?esthetist\b/g, ""));
+  !onlyTheName(p) || somebodyElse.test(p) || aboutIt.test(p.replace(/\b(?:at )?start\b/g, "").replace(/\bprovider\b|(?<=\b(?:attending|supervising|consultant) )ana?esthetist\b/g, ""));
 /** "Procedures completed" are operations; "Case completed" is a yes or a no. */
 const notOperation = (p: string) => aboutIt.test(/case/.test(p) ? p : p.replace(/\bcompleted\b/, ""));
 const technique = /anesth|anaesth|technique|type/;
@@ -120,7 +132,7 @@ export function classifyHeader(h: string): ImportColumn {
   if (/\bage\b|age band/.test(x)) return "age";
   if (/\b(date|dos)\b/.test(x)) return unless(anotherDay.test(x), "date");
   if (/\basa\b/.test(x)) return "asa";
-  if (attendingHeader.test(x)) return unless(/surg/.test(x) || notTheName.test(x) || !namesIt(x, attendingHeader, notAttending), "attending");
+  if (attendingHeader.test(x)) return unless(/surg/.test(x) || notTheName.test(x) || !plainBrackets(x) || !namesIt(x, attendingHeader, notAttending), "attending");
   // "Case type" is the kind of case ("Cardiac"), not the technique.
   if (/\b(case|procedure|surgery|operation) type\b|\btype of (case|procedure|surgery|operation)\b/.test(x)) return "category";
   if (technique.test(x)) return unless(!namesIt(x, technique, (p) => aboutIt.test(p) || otherTechnique.test(p)), "anesthesia");
@@ -128,6 +140,8 @@ export function classifyHeader(h: string): ImportColumn {
   // S-306: a case label is not a procedure ("Case ID", "Case No.", "Case #"); "Case notes" still is one, as before.
   if (/acgme/.test(x)) return unless(aboutIt.test(x), "category");
   if (place.test(x)) return unless(bodySite.test(x) || !namesIt(x, place, (p) => aboutIt.test(p)), "site");
+  // ACGME's own name for the year in program.
+  if (/\bcase year\b/.test(x)) return "year";
   if (operation.test(x)) return unless(!namesIt(x, operation, notOperation), "procedure");
   if (/(year|pgy|ca-?\d)/.test(x)) return "year";
   return "ignored";
@@ -136,15 +150,21 @@ export function classifyHeader(h: string): ImportColumn {
 /** One column for the attending and the surgeon: whose name it gives, Gas cannot tell. */
 const withSurgeon = /(?:attending|ana?esthesiologist).*(?:[/&,+]|\band\b).*surg|surg.*(?:[/&,+]|\band\b).*(?:attending|ana?esthesiologist)/;
 
+/** Another day, operation, technique or place than the case's own: read only when the list has no other column of the kind. */
+const another = "schedul|plan|request|order|propos|tentativ|estimat|expect|cancel|prior|previous|\\bpast\\b|\\bprev\\b|\\blast\\b|\\bnext\\b|original|initial|histor|\\bhx\\b|second|additional|backup|pre-?op|post-?op";
+const own = (rest: string) => new RegExp(`^(?!.*(?:${another}|${rest}))`);
 /** Which of several columns of one kind is read: one that the first of these fits, and so on. */
 const plainest: Partial<Record<ImportColumn, RegExp[]>> = {
   date: [
-    /\bactual\b/,
-    /^(?!.*(?:schedul|plan|request|order)).*(?:^date$|\bdos\b|\b(?:service|surgery|procedure|operation|case) date\b|\bdate of (?:service|surgery|procedure|operation|case)\b)/,
+    /^(?!.*(?:deliver|birth)).*\bactual\b/,
+    /^(?!.*(?:schedul|plan|request|order|propos|tentativ|estimat|expect|cancel|prior|previous|\bprev\b|\blast\b|\bnext\b|original|initial)).*(?:^date\W*(?:time)?$|^date\W*\([^)]*\)$|\bdos\b|\b(?:service|surgery|procedure|operation|case) date\b|\bdate of (?:service|surgery|procedure|operation|case)\b)/,
+    own("review|upload|bill|clinic|appointment|injur|deliver|birth"),
   ],
   // The anesthesiologist, not the surgeon; "Staff" can be anyone in the room.
   attending: [/^(?!.*\bstaff\b).*ana?esth|ana?esthesiologist|ana?esth.*attending|attending.*ana?esth/, /attending/, /^(?!.*\bstaff\b)/],
-  anesthesia: [/^(?!.*(?:comment|note|event|complication|plan))/],
+  anesthesia: [own("comment|note|event|complication|problem|consent|discuss|prefer|department|service|location|risk|\\b(?:block|regional|tube|position|rotation|pain|closure|monitoring)\\b"), /^(?!.*(?:comment|note|event|complication|plan))/],
+  procedure: [own("note|comment|complication|summary|rating|score|complexity|setting|year|performed by|side|lateral|special|department|service|cent(?:er|re)|airway|\\bline|learning|emergency")],
+  site: [own("referr|outside|home|transfer|discharge|recovery|hospital service|marked|verified|lesion|fracture|cancer|graft|donor|wound|catheter|epidural|insertion|cvc|pain|pharmacy|specimen")],
 };
 /** The column that is read of several of one kind: the plainest, or else the first. */
 export const readColumn = (columns: CaseList["columns"], as: ImportColumn): number => {
@@ -644,7 +664,7 @@ export function readCaseList(
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
   const columnOf = new Map(columns.map((c) => [c.as, readColumn(columns, c.as)]));
   /** The columns with somebody's name for the attending, read or not. */
-  const staffed = columns.flatMap((c, i) => (c.as === "attending" || withSurgeon.test(words(c.header)) ? [i] : []));
+  const staffed = columns.flatMap((c, i) => (c.as === "attending" || withSurgeon.test(words(c.header)) || mayName(words(c.header)) ? [i] : []));
   const trusted = trustedRows(body, columns);
   const dates = listDays(datesOf(body, trusted, columnOf.get("date") ?? -1), thisYear(defaults.today), order);
   const siteOf = siteReader(existing, pairs);
@@ -680,7 +700,7 @@ export function readCaseList(
     findings.push(...inSite);
     const attending = noMark(get("attending"));
     // The last case's attending never stands in for a name the list has, in the column that is read or in another.
-    const someone = staffed.some((i) => !!cells[i]?.trim());
+    const someone = staffed.some((i) => columns[i].as === "dropped" || !!cells[i]?.trim());
     const lost = lostOf({ site: get("site"), attending: get("attending") }, { site, attending });
     const draft: AcgmeCase = {
       caseId,

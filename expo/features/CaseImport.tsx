@@ -316,7 +316,7 @@ export default function CaseImport() {
               );
             const title = c.procedure ?? (fromGas ? cardTitle(c) : "No procedure");
             const its = similar.get(r);
-            const alike = r.skip ? "" : likeCase("Similar case", its?.is) || (same.includes(r) ? GONE : "");
+            const alike = r.skip ? "" : likeCase("Similar case", its && [its.is, ...its.could].find((l) => inLogNow.has(l))) || (same.includes(r) ? GONE : "");
             const mine = caseOfRow(r)?.is;
             const twin = mine && read.rows.find((x) => x !== r && (same.includes(x) || same.includes(r)) && caseOfRow(x)?.is === mine);
             const other = !r.skip || r.sameAs || !mine ? undefined : r.logged?.could.find((l) => l !== mine && !isRowOf.has(l) && looks(l) !== looks(mine));
@@ -357,7 +357,7 @@ export default function CaseImport() {
                 {/* S-434: said, never decided here: two patients may well have the same operation on one day. */}
                 {alike ? (
                   <>
-                    <WholeTxt less={CARD} muted size={13}>{its?.line ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
+                    <WholeTxt less={CARD} muted size={13}>{its?.line && alike !== CHANGED && alike !== GONE ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
                     {open ? null : (
                       <CardCheck
                         label="Same case: leave it out"
