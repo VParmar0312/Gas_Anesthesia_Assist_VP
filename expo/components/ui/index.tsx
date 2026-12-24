@@ -240,7 +240,9 @@ export function Screen({
         if (!node || !at) return;
         typed.leave();
         const bar = Math.max(0, headerHeight - at.frame.top);
-        const y = node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN;
+        // No further than a finger can scroll: iOS does not stop there by itself (scrollToOverflowEnabled below).
+        const most = at.content.height - at.frame.height + band.current.under;
+        const y = Math.min(node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN, most);
         at.scroll.scrollTo({ y: Math.max(0, y), animated: band.current.animated });
       },
       fits: (node, spare) => {
@@ -471,6 +473,8 @@ export function Screen({
             {...titleScroll}
             {...typed.props}
             onLayout={revealSoon}
+            // S-625: without it iOS stops a scroll where the content ends, behind the tab bar and the In room bar.
+            scrollToOverflowEnabled
             maintainVisibleContentPosition={steady ? { minIndexForVisible: 0 } : undefined}
             refreshControl={
               onRefresh ? (

@@ -715,6 +715,14 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
   web.lay(64, 554, -36);
   web.toTop(at(564, 300));
   assert.deepEqual(scrolled, [{ y: 592, animated: false }, { y: 592, animated: false }], "8 above it, from wherever the page is");
+  // S-625: React Native's own stop leaves out the tab bar and the In room bar, so it is off and the page has one.
+  assert.match(kit, /\n\s+scrollToOverflowEnabled\n/);
+  const low = draw(64, 139);
+  low.lay(64, 554);
+  low.toTop(at(1964, 90));
+  low.toTop(at(64, 40));
+  low.lay(64, 554, 2064);
+  assert.deepEqual(scrolled.splice(2), [{ y: 1585, animated: false }, { y: 0, animated: false }], "to the end and the bars, no further; the top is 0");
   // Without the 48 button and its 16 gap the node ends 64 higher.
   web.lay(64, 554);
   assert.equal(web.fits(at(582, 100), at(180, 48)), true);

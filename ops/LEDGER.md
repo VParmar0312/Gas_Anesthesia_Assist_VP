@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 426 | 627 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 427 | 628 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -895,6 +895,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-622 An identifier an older version kept as a site or attending is still offered as the default | todo |  | [D-59: 2.0 finish line] Severity 2 (D-07), end of S-592. Close test: with a logged case whose attending is "Jane Doe 67F MRN 123456" (synthetic), a row with a blank attending comes in empty and owed. |
 | S-623 Case titles in the Log list break inside a word at the largest text | todo |  | [D-59: 2.0 finish line] Severity 1, older; web export, 375 pt, text 3.571: Thyroidectomy, Mastectomy, Tonsillectomy. Close test: the word check on /log at 3.571 finds no broken word in a case title. |
 | S-624 The dose button on a crisis page breaks "epinephrine" at the largest text on the smallest iPhone | done | expo/features/DoseJump.tsx WORD_SCALE; tests/or-crisis-steps.test.ts; seen on the iPhone SE simulator at accessibility-extra-extra-extra-large, three pages | [D-59: 2.0 finish line] Severity 2, from S-352; seen by the lead on the iPhone SE simulator at the largest text, 23 Dec 2026: "Step 2: epinephrin" and "e" on the next line. Close test: anaphylaxis, last and mh show every word of the button whole. 23 Dec 2026, built, reviewed, mended. The button grows to 2.6 times and no further. The page title still breaks ("Perioperativ/e"), which is S-199 and waits for the owner. |
+| S-625 On iPhone what a tap answers with can stay behind the In room bar and the tab bar at the foot of a page | done | expo/components/ui/index.tsx scrollToOverflowEnabled, toTop; tests/or-crisis-steps.test.ts; iPhone SE simulator before and after | [D-59: 2.0 finish line] Severity 3, older; seen by the lead on the iPhone SE simulator, 23 Dec 2026: after Restore a Gas backup in Preferences the line "added 0, in your Trash 1" stood behind both bars. React Native stops scrollTo where the content ends and leaves out the insets iOS adds (RCTScrollViewComponentView.mm scrollTo). It hits every reveal low on a page in the tabs. Close test: the line stands above the bar on the simulator. 23 Dec 2026, built, reviewed, mended. Before: the line 139 points too low, behind the bars; after: whole, 8 points above the In room bar. Also seen: Back up Gas makes one dated file, the backup of a phone with a deleted case leaves it in Trash only. |
 
 ### Phase B. Baseline, design system and UI/UX
 
