@@ -170,7 +170,7 @@ const server = http
         // button, or back.
         while (flow.taps < 4 && !/crisis\/(mh|malignant-hyperthermia)$/.test(page.url())) {
           await page.getByLabel(TAB_OR).or(page.getByRole("button", { name: "Crisis", exact: true }))
-            .or(page.getByLabel("Go back")).or(page.getByLabel(CHIP)).filter({ visible: true }).first()
+            .or(page.getByLabel("Back", { exact: true })).or(page.getByLabel(CHIP)).filter({ visible: true }).first()
             .waitFor({ timeout: 8000 }).catch(() => {});
           const before = page.url();
           if (await seenMH()) {
@@ -192,7 +192,7 @@ const server = http
               .waitFor({ timeout: 3000 });
             continue;
           }
-          else await tap("Go back");
+          else await tap("Back", { exact: true }); // S-667: a v1 page draws the kit's Back.
           // A back or protocol tap changes the route.
           await page.waitForURL((u) => u.toString() !== before, { timeout: 3000 }).catch(() => {});
           await page.waitForTimeout(400);

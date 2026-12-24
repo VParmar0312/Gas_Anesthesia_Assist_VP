@@ -26,6 +26,7 @@ const KIT = [
   "components/ui/CitationPanel.tsx",
   "components/ui/styles.ts",
   "components/ui/AdaptiveSlider.tsx",
+  "components/ui/BarBack.tsx",
   "components/ui/CaseDateBanner.tsx",
   "components/ui/Chip.tsx",
   "components/ui/EmptyState.tsx",
@@ -35,6 +36,7 @@ const KIT = [
   "components/ui/PlanArt.tsx",
   "components/ui/PressableScale.tsx",
   "components/ui/Row.tsx",
+  "components/ui/ScrollView.tsx",
   "components/ui/Segmented.tsx",
   "components/ui/Skeleton.tsx",
   "components/ui/Symbol.ios.tsx",
@@ -44,6 +46,7 @@ const KIT = [
   "components/ui/icons.ts",
   "components/ui/legacyPalette.ts",
   "components/ui/navTheme.ts",
+  "components/ui/usePageWidth.ts",
   "components/ui/usePagedCount.ts",
   "components/ui/useReducedMotion.ts",
 ];

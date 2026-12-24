@@ -13,11 +13,11 @@ import React, {
 import {
   View,
   Text,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
 } from "react-native";
+import { ScrollView } from "./ScrollView";
 import { Pressable } from "../../features/Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -29,15 +29,15 @@ import {
 } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { BottomTabBarHeightContext } from "expo-router/tabs";
-import { ChevronLeft, MessageSquare, Settings } from "./icons";
+import { MessageSquare, Settings } from "./icons";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
+import { BarBack } from "./BarBack";
 import { Button } from "./Button";
-import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s } from "./styles";
+import { BAR_EDGE_INSET, s } from "./styles";
 import { PaletteContext, useTheme } from "./theme";
-import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
-import { typeScale } from "../../constants/theme";
+import { Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { useTitleOnScroll } from "../../features/V1Frame";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
 import { NumberFields } from "../../features/NumberFields";
@@ -68,6 +68,8 @@ export { Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
 export { BAR_EDGE_INSET } from "./styles";
+export { BarBack } from "./BarBack";
+export { usePageWidth } from "./usePageWidth";
 /**
  * W-09a: a footer pinned below the screen's scroll view. A child anywhere on the screen renders <ScreenFooter> with
  * the content; Screen draws it outside the ScrollView so it stays in view. Only one footer is shown (the last set).
@@ -328,31 +330,17 @@ export function Screen({
       gestureEnabled: !onBack,
       headerLeft: ownBack || webBack
         ? () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              {...BAR_CAP_MARK}
-              hitSlop={4}
-              onPress={() =>
-                onBack
-                  ? onBack()
-                  : (firstInStack && closeTabsCopy(navigation)) ||
-                    (router.canGoBack() ? router.back() : router.replace("/"))
-              }
-              style={({ pressed }) => ({
-                minWidth: 44,
-                minHeight: 44,
-                flexDirection: "row",
-                alignItems: "center",
-                paddingLeft: BAR_EDGE_INSET,
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <ChevronLeft color={t.accent} size={24} />
-              <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: typeScale.body.size }}>
-                Back
-              </Text>
-            </Pressable>
+            // The bar is drawn outside a page's own palette (S-216), so Back carries it, as the right-hand group does.
+            <PaletteContext.Provider value={t}>
+              <BarBack
+                onPress={() =>
+                  onBack
+                    ? onBack()
+                    : (firstInStack && closeTabsCopy(navigation)) ||
+                      (router.canGoBack() ? router.back() : router.replace("/"))
+                }
+              />
+            </PaletteContext.Provider>
           )
         : undefined,
       headerRight: hasRight ? () => <BarRight slot={slot} /> : undefined,
@@ -360,7 +348,7 @@ export function Screen({
       ...(bare ? { headerShown: false } : null),
     };
     navigation.setOptions(options);
-  }, [navigation, hasOnBack, back, firstInStack, router, slot, t.accent, bare, hasRight]);
+  }, [navigation, hasOnBack, back, firstInStack, router, slot, bare, hasRight, t]);
   // The web tab title and the iOS long-press Back menu name the screen.
   useLayoutEffect(() => {
     navigation.setOptions({ title });

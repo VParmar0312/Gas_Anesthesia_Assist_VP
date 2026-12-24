@@ -1,0 +1,17 @@
+/**
+ * S-668: where a page stands after its content changed size. Same width: where it was (an accordion that opens or closes
+ * leaves the scroll to iOS, as before). A new width, as when an iPhone Duo is opened or closed: the same part of the page
+ * in proportion, with something still on the screen. `view` is the height of the scroll view as last laid out. Read at the
+ * very end, the page may stand past its content by the room iOS adds for the tab bar and the home bar: it keeps that room.
+ * `steady` is a page whose first lines iOS holds in place itself: it is only kept from standing past its end.
+ */
+export function keptPlace(
+  before: { y: number; view: number; width: number; height: number },
+  now: { width: number; height: number },
+  steady = false,
+): number {
+  const { y, view, width, height } = before;
+  if (!width || !height || y <= 0 || Math.abs(now.width - width) < 1) return y;
+  const bars = height > view ? Math.max(0, y - (height - view)) : 0;
+  return Math.max(0, Math.min(steady ? y : bars ? Infinity : (y * now.height) / height, now.height - view + bars));
+}

@@ -1,6 +1,7 @@
 import { GuardedModal } from "../../features/AppLock";
 import React, { type PropsWithChildren, useState } from "react";
-import { Platform, ScrollView, View } from "react-native";
+import { Platform, View } from "react-native";
+import { ScrollView } from "./ScrollView";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Heading, useTheme } from "./index";
 import { useReducedMotion } from "./useReducedMotion";

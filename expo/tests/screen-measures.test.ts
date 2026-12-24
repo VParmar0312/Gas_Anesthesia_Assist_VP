@@ -121,7 +121,7 @@ test("s5-a (U5.2): a refused save shows its reason in the form, not in the pinne
 });
 
 test("s5-a (S-013): from AX1 the OR tab's Crisis chip has its row to itself, and a drug page's tools stack", () => {
-  assert.match(flat("app", "(tabs)", "or", "index.tsx"), /flexGrow: 1, flexBasis: crisisFirst\(fontScale\) \? "100%" : 140 \}\}>\{children\}/);
+  assert.match(flat("app", "(tabs)", "or", "index.tsx"), /<View style=\{crisisFirst\(fontScale\) \? \{ width: "100%" \} : \{ flexGrow: 1, flexBasis: 140 \}\}>\{children\}/);
   assert.match(flat("features", "Discovery.tsx"), /export function RelatedRow\(\{ entry \}: \{ entry: Entry \}\) \{ const \{ fontScale \} = useWindowDimensions\(\); return <EntryRow entry=\{entry\} lines=\{stackedRow\(fontScale\) \? TITLE_LINES : undefined\} \/>;/);
   for (const [n, ...file] of [[1, "features", "DrugDetail.tsx"], [1, "app", "library", "[id].tsx"], [2, "features", "case", "CaseReading.tsx"], [1, "app", "my-checklists", "index.tsx"]] as [number, ...string[]][])
     assert.equal(flat(...file).split("<RelatedRow key={e.id} entry={e} />").length - 1, n, file.join("/"));

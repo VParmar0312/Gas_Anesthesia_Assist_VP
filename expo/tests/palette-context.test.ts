@@ -82,7 +82,10 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   const kitScreen = path.join("components", "ui", "index.tsx");
   assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, path.join("app", "_layout.tsx")].sort());
   const kit = fileText(kitScreen);
-  assert.equal(kit.split("PaletteContext.Provider value=").length - 1, 1, "one provider in the kit, on the bar's group");
+  // S-667, table procedure (program §4.4): was 1. The bar's Back is drawn by the stack too, so it carries the same value.
+  assert.equal(kit.split("PaletteContext.Provider value={t}>").length - 1, 2, "the bar's Back and its right-hand group");
+  assert.equal(kit.split("PaletteContext.Provider value=").length - 1, 2, "no provider with another value");
+  assert.match(kit, /<PaletteContext\.Provider value=\{t\}>\s*<BarBack/);
   assert.match(kit, /const t = useTheme\(\),[\s\S]*const right = \(\s*<PaletteContext\.Provider value=\{t\}>/);
   const origin = fileText(orOrigin);
   assert.match(

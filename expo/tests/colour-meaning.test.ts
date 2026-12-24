@@ -943,8 +943,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (S-200 fix, rule 4): the crisis protocol page's open Sources group, each source's "Open authoritative
     // source" link (its text only, the header Back control's tint; no fill, no border).
     "components/ui/CitationPanel.tsx": 1,
-    // Controls: the back chevron, its title, and the hook's dependency list naming the same colour.
-    "components/ui/index.tsx": 3,
+    // Controls: the back chevron and its title (S-667: the bar's Back is its own file, shared with the v1 pages).
+    "components/ui/BarBack.tsx": 2,
     // Controls: the stack's back button tint; the navigation theme's primary (links, the selected tab).
     "components/ui/MotionStack.tsx": 1,
     "components/ui/navTheme.ts": 1,

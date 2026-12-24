@@ -45,7 +45,7 @@ test("S-182 fix: on the web the bar's capped Back and bar buttons carry their ca
     /export const BAR_CAP_MARK: \{ dataSet\?: \{ fscap: string \} \} = Platform\.OS === "web" \? \{ dataSet: \{ fscap: String\(BAR_TEXT_MAX_SCALE\) \} \} : \{\};/,
     "the web mark is the bar's own cap, and nothing on iOS",
   );
-  assert.match(flat(fileText("components/ui/index.tsx")), /accessibilityLabel="Back" \{\.\.\.BAR_CAP_MARK\}/, "the kit's Back");
+  assert.match(flat(fileText("components/ui/BarBack.tsx")), /accessibilityLabel="Back" \{\.\.\.BAR_CAP_MARK\}/, "the kit's Back");
   assert.match(
     flat(fileText("components/ui/Button.tsx")),
     /maxFontSizeMultiplier=\{bar \? BAR_TEXT_MAX_SCALE : undefined\} \{\.\.\.textCap\} \{\.\.\.\(bar \|\| capText \? BAR_CAP_MARK : null\)\}/,

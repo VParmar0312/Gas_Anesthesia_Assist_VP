@@ -388,7 +388,7 @@ test("S-248: the drawn sheet paints the strip under the home bar in its own colo
   assert.match(src, /const safe = useSafeAreaInsets\(\);/);
   assert.match(
     drawn,
-    /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: 0, right: 0, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: pinActions && footer \? theme\.surface : theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
+    /<SafeAreaView [^]*?\{safe\.bottom > 0 && \( <View pointerEvents="none" style=\{\{ position: "absolute", left: safe\.left, right: safe\.right, bottom: 0, height: safe\.bottom,[^]*?maxWidth: metrics\.contentWidth, backgroundColor: pinActions && footer \? theme\.surface : theme\.bg,[^]*?\)\} <KeyboardAvoidingView/,
     "behind the sheet, as tall as the inset, as wide as the sheet, in the footer's colour or the sheet's ground",
   );
 });

@@ -6,7 +6,8 @@
  * iOS and Android only: the web preview has no lock.
  */
 import React from "react";
-import { AppState, Modal, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { AppState, Modal, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ScrollView } from "../components/ui/ScrollView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIsFocused, useRouter, useSegments } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
@@ -199,9 +200,10 @@ function CoverFrame({
         flexGrow: 1,
         justifyContent: "center",
         gap: 12,
-        padding: 20,
         paddingTop: insets.top + 20,
         paddingBottom: insets.bottom + 20,
+        paddingLeft: insets.left + 20,
+        paddingRight: insets.right + 20,
       }}
       contentInsetAdjustmentBehavior="never"
     >

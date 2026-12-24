@@ -53,7 +53,7 @@ test("S-350: the doses marked in MH 3, LAST 3 to 5 and anaphylaxis 2 and 3", () 
 });
 
 test("S-350: a v1 step's dose too long for the words' column keeps its plain space; one that fits is held", () => {
-  // Beside the number box the column is the window less 112 pt and the box (30 pt, grown with the text).
+  // Beside the number box the column is the page (S-247: the window less its side insets) less 112 pt and the box (30 pt, grown with the text).
   const drawn = (text: string, width: number, scale: number) =>
     keepTogether(highlightParts(text), { line: width - 140, numberSize: 13, unitSize: 13, scale, column: width - 112 - 30 * scale })
       .map((p) => p.text).join("").replace(/\u2060/g, "");
@@ -66,7 +66,7 @@ test("S-350: a v1 step's dose too long for the words' column keeps its plain spa
   assert.match(drawn("Give 0.1–0.5 mcg/kg/min. Then", 320, 1.353), /0\.5 mcg/);
   assert.match(drawn("Give 0.1–0.5 mcg/kg/mL now", 320, 1.353), /0\.5\u00A0mcg/);
   const v1 = flat("app/appstore/crisis", "[protocolId].tsx");
-  assert.ok(v1.includes("column: width - STEP_SIDES - box }"));
+  assert.ok(v1.includes("column: usePageWidth() - STEP_SIDES - box }"));
   assert.ok(v1.includes("const STEP_SIDES = 112;"));
 });
 

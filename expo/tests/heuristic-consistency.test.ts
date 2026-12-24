@@ -51,14 +51,15 @@ test("stack screens: Back and Crisis share the stack's bar; a crisis protocol ha
   const bar = ui.slice(ui.indexOf("headerBackVisible"), ui.indexOf('accessibilityRole="header"'));
   assert.match(
     bar,
-    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*accessibilityLabel="Back"[\s\S]*onPress=\{\(\) =>\s*onBack\s*\? onBack\(\)\s*: \(firstInStack && closeTabsCopy\(navigation\)\) \|\|\s*\(router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
+    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*<BarBack\s*onPress=\{\(\) =>\s*onBack\s*\? onBack\(\)\s*: \(firstInStack && closeTabsCopy\(navigation\)\) \|\|\s*\(router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
   );
   // The fallback asks this stack alone: canGoBack() bubbles to the tabs and would hide Back on a screen opened first in
   // another tab's stack (Plan > Crisis to /or/crisis).
   assert.match(ui, /const ownBack = !!onBack \|\| \(back && firstInStack\);/);
   assert.match(ui, /stack\.routes\.findIndex\(\(r\) => r\.key === route\.key\) <= 0/);
   assert.doesNotMatch(ui, /navigation\.canGoBack\(\)/);
-  assert.equal((read("kit").match(/accessibilityLabel="Back"/g) ?? []).length, 1, "one Back button, in the bar");
+  assert.equal((read("kit").match(/accessibilityLabel="Back"/g) ?? []).length, 1, "one Back button, in the bar (BarBack)");
+  assert.match(read("components/ui/BarBack.tsx"), /accessibilityLabel="Back"[\s\S]*onPress=\{onPress\}/);
   // One Crisis button in one style (subtle rose, bar height) on tab roots and stack screens, as in the v1 stack's bar.
   assert.equal((read("kit").match(/title="Crisis"/g) ?? []).length, 1, "one Crisis button in the bar");
   assert.match(read("kit"), /title="Crisis"\s+subtle\s+danger\s+onPress=\{\(\) => router\.push\("\/\(tabs\)\/or\/crisis"\)\}\s+bar\s/);

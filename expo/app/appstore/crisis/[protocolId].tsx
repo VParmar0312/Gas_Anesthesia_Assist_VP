@@ -1,5 +1,6 @@
 import React, { type ComponentRef, useState, useMemo, useCallback, useRef } from 'react';
-import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { ScrollView } from '@/components/ui/ScrollView';
 import { Pressable } from '../../../features/Pressable';
 import { V1Text as Text } from '@/features/V1Frame';
 import { useLocalSearchParams, Stack } from 'expo-router';
@@ -11,7 +12,7 @@ import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
-import { CitationPanel, Notice, drawnUnit, useDoseRoom } from '@/components/ui';
+import { CitationPanel, Notice, drawnUnit, useDoseRoom, usePageWidth } from '@/components/ui';
 import { gridStacked } from '@/components/ui/clinical';
 import { highlightParts, keepTogether, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
@@ -32,12 +33,12 @@ export default function ProtocolDetailScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles);
   // S-448: past the text size where tiles stack, the number sits above its step, so the words get the card's width. The box
   // has one size, ticked or not, so a tick still moves no step.
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const large = gridStacked(fontScale);
   const box = STEP_NUMBER_BOX * Math.min(Math.max(fontScale, 1), STEP_NUMBER_MAX_SCALE);
   // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min". S-350: at the standard
   // sizes too, where it is too long for the words beside the number box.
-  const room = { ...useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize), column: width - STEP_SIDES - box };
+  const room = { ...useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize), column: usePageWidth() - STEP_SIDES - box };
   // S-612: the dantrolene weight, and its doses where they fit, stand above the keyboard; the first tap on a step ticks it.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const typed = useTypedInView(scroll);

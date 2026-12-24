@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, StyleSheet, Animated, Platform } from 'react-native';
+import { View, StyleSheet, Animated, Platform } from 'react-native';
+import { ScrollView } from '@/components/ui/ScrollView';
 import { Pressable } from '../../../features/Pressable';
 import { V1Text as Text } from '@/features/V1Frame';
 import { textRoles } from '@/constants/theme';

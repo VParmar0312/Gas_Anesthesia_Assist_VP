@@ -1,0 +1,35 @@
+import React from "react";
+import { Text } from "react-native";
+import { Pressable } from "../../features/Pressable";
+import { typeScale } from "../../constants/theme";
+import { ChevronLeft } from "./icons";
+import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE } from "./styles";
+import { useTheme } from "./theme";
+import { BAR_CAP_MARK } from "./Txt";
+
+/** The bar's Back where a stack draws none of its own: on the first screen of a stack, and on the web (Screen, index.tsx). */
+export function BarBack({ onPress }: { onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+      {...BAR_CAP_MARK}
+      hitSlop={4}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minWidth: 44,
+        minHeight: 44,
+        flexDirection: "row",
+        alignItems: "center",
+        paddingLeft: BAR_EDGE_INSET,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <ChevronLeft color={t.accent} size={24} />
+      <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: typeScale.body.size }}>
+        Back
+      </Text>
+    </Pressable>
+  );
+}

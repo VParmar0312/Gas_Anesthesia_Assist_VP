@@ -5,7 +5,8 @@
  * chipResult); otherwise the value it fills or the answer it lacks.
  */
 import React, { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { Text } from "react-native";
+import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { useCaseRouter } from "./case/usePageCase";
 import { useGlove, useTheme } from "../components/ui";

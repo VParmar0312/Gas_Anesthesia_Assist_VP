@@ -174,8 +174,8 @@ test("S-138 (4): both lock covers draw in one frame; the sheet's cover keeps its
   assert.ok(frame.length > 0, "CoverFrame comes before GuardedSheet");
   assert.match(
     frame,
-    /<ScrollView\s*style=\{\[\s*fill \? StyleSheet\.absoluteFill : \{ flex: 1 \},\s*\{ backgroundColor: t\.bg \},\s*\]\}\s*contentContainerStyle=\{\{\s*flexGrow: 1,\s*justifyContent: "center",\s*gap: 12,\s*padding: 20,/,
-    "S-513: it scrolls, for text larger than the screen",
+    /<ScrollView\s*style=\{\[\s*fill \? StyleSheet\.absoluteFill : \{ flex: 1 \},\s*\{ backgroundColor: t\.bg \},\s*\]\}\s*contentContainerStyle=\{\{\s*flexGrow: 1,\s*justifyContent: "center",\s*gap: 12,\s*paddingTop: insets\.top \+ 20,\s*paddingBottom: insets\.bottom \+ 20,\s*paddingLeft: insets\.left \+ 20,\s*paddingRight: insets\.right \+ 20,/,
+    "S-513: it scrolls, for text larger than the screen; S-247: clear of the side strip of an iPhone Duo",
   );
   // S-513: at the accessibility sizes the card is its title and Unlock, so crisis under it is in view.
   assert.match(host, /const large = useWindowDimensions\(\)\.fontScale >= ACCESSIBILITY_SCALE;[\s\S]*?\{large \? null : <Txt muted>/);
@@ -191,7 +191,7 @@ test("S-138 (4): both lock covers draw in one frame; the sheet's cover keeps its
   // The root cover: the same frame over the whole window, blank in the background.
   const root = host.slice(host.indexOf("export function AppLockCover("), host.indexOf("export function AppLockSettings("));
   assert.match(root, /return \(\s*<CoverFrame fill>\s*\{hidden \? null : \(\s*<>\s*<UnlockCard \/>/);
-  assert.equal((host.match(/padding: 20/g) ?? []).length, 1, "one frame, not two copies");
+  assert.equal((host.match(/paddingLeft: insets\.left \+ 20/g) ?? []).length, 1, "one frame, not two copies");
 });
 
 test("S-138 (2): the sheet still steps aside with dismissTo (accepted, with its reason written at leaveSheet)", () => {

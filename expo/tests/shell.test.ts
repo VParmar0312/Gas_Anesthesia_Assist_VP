@@ -112,9 +112,9 @@ test("U1.8 (MF3, SF8): one bar edge inset, and a bar Crisis button that keeps 44
   const styles = read("components", "ui", "styles.ts");
   assert.match(styles, /export const BAR_EDGE_INSET = Platform\.OS === "web" \? 12 : 0;/);
   const kit = read("components", "ui", "index.tsx");
-  assert.equal((kit.match(/BAR_EDGE_INSET/g) ?? []).length >= 3, true, "import, BarRight and Back");
+  assert.equal((kit.match(/BAR_EDGE_INSET/g) ?? []).length >= 3, true, "import, export and BarRight");
   assert.match(kit, /paddingRight: BAR_EDGE_INSET/);
-  assert.match(kit, /paddingLeft: BAR_EDGE_INSET/);
+  assert.match(read("components", "ui", "BarBack.tsx"), /paddingLeft: BAR_EDGE_INSET/);
   assert.match(read("app", "appstore", "_layout.tsx"), /paddingRight: BAR_EDGE_INSET/);
   const button = read("components", "ui", "Button.tsx");
   assert.match(button, /const glove = useGlove\(\) && !bar;/);
@@ -133,12 +133,12 @@ test("U1.8 fix (Y-11): the bar's text is capped so Crisis fits the 44 pt bar at 
     button,
     /bar && Platform\.OS === "ios"\s*\?\s*\{ accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title \}/,
   );
-  const kit = read("components", "ui", "index.tsx");
-  assert.match(kit, /import \{ BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE, s \} from "\.\/styles";/);
+  const back = read("components", "ui", "BarBack.tsx");
+  assert.match(back, /import \{ BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE \} from "\.\/styles";/);
   // U1.6 (S-013): the Back label takes the scale's body size (17 pt) instead of a raw number; still capped for the bar.
   assert.equal(typeScale.body.size, 17);
   assert.match(
-    kit,
+    back,
     /<Text maxFontSizeMultiplier=\{BAR_TEXT_MAX_SCALE\} style=\{\{ color: t\.accent, fontSize: typeScale\.body\.size \}\}>\s*Back\s*<\/Text>/,
   );
 });

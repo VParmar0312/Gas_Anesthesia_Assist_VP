@@ -12,11 +12,11 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
@@ -533,8 +533,8 @@ export function CaseEditorSheet({
             pointerEvents="none"
             style={{
               position: "absolute",
-              left: 0,
-              right: 0,
+              left: safe.left,
+              right: safe.right,
               bottom: 0,
               height: safe.bottom,
               alignItems: "center",

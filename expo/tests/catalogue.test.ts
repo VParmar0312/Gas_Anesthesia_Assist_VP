@@ -8,7 +8,8 @@ import { FEATURES } from "./helpers/source";
 const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 // Layout plumbing, hooks and helpers are not components to show on their own.
-const NOT_SHOWN = new Set(["Screen", "ScreenFooter", "Txt", "CitationPanel"]);
+// BarBack is the bar's Back, which Screen draws on this page too (S-667).
+const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "ScreenFooter", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
   const page = read("app/catalogue.tsx");

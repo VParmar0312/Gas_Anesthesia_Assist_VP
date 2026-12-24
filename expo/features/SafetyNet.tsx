@@ -114,7 +114,8 @@ function Fallback({
         gap: space.md,
         paddingTop: insets.top + space.lg,
         paddingBottom: insets.bottom + space.lg,
-        paddingHorizontal: space.lg,
+        paddingLeft: insets.left + space.lg,
+        paddingRight: insets.right + space.lg,
       }}
     >
       {rootCrisis ? (

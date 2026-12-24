@@ -24,7 +24,7 @@ test("S-195: MotionStack lets the web bar title shrink and keeps the right-hand 
 test("S-195: the v1.0.0 stack's bar (Crisis on the right) gets the same web-only fit", () => {
   const layout = flat(fileText("app/appstore/_layout.tsx"));
   assert.match(layout, /import \{ WEB_BAR_FIT \} from "\.\.\/\.\.\/components\/ui\/MotionStack";/);
-  assert.match(layout, /headerRight: crisis, \/\/ [^\n]*? \.\.\.\(Platform\.OS === "web" \? WEB_BAR_FIT : null\), \}\}/);
+  assert.match(layout, /headerRight: crisis, \/\/ [^\n]*? \.\.\.\(Platform\.OS === "web" \? WEB_BAR_FIT : null\), \}\)\}/);
 });
 
 test("S-195: the web header still reads the two container styles and still grows the right group from a zero basis", () => {

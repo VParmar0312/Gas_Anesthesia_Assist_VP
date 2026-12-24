@@ -6,7 +6,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { Panel } from "../../components/ui/clinical";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
-import { Appear, Card, CitationPanel, Heading, Notice, Row, RowGroup, Txt, useTheme } from "../../components/ui";
+import { Appear, Card, CitationPanel, Heading, Notice, Row, RowGroup, Txt, usePageWidth, useTheme } from "../../components/ui";
 import {
   academicYear,
   byStanding,
@@ -70,7 +70,8 @@ export function ProgressView({
   /** Opens a starter as a new case, on Cases. */
   onStarter: (id: string) => void;
 }) {
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const width = usePageWidth();
   const large = fontScale >= ACCESSIBILITY_SCALE;
   const today = useLocalDay();
   const { data, loaded, error } = useStore(caseStore);

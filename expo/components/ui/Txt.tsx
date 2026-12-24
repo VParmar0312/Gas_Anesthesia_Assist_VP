@@ -1,6 +1,7 @@
 import React from "react";
 import { Platform, Text, type TextProps, type TextStyle, useWindowDimensions } from "react-native";
 import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../constants/theme";
+import { usePageWidth } from "./usePageWidth";
 import { useTheme } from "./theme";
 import { BAR_TEXT_MAX_SCALE } from "./styles";
 import { hasPair, keepSigns, openDoses, spokenIfOpened, wholeUnit, type DoseRoom } from "../../utils/highlight";
@@ -50,12 +51,12 @@ export function useRoleProps(role: TextRole): TextProps {
 
 /**
  * s5-a (U5.1): the room a dose token has on this phone at this text size (utils/highlight.ts openTooLong). The narrowest
- * column that draws doses is a checklist row inside a panel: the window less 140 pt (screen and panel sides 72, the
+ * column that draws doses is a checklist row inside a panel: the page (usePageWidth) less 140 pt (screen and panel sides 72, the
  * check mark and its gap 68). `unitSize` is the unit's drawn size, the running text's 16 unless given.
  */
 export function useDoseRoom(numberSize: number, unitSize = 16): DoseRoom {
-  const { width, fontScale } = useWindowDimensions();
-  return { line: width - 140, numberSize, unitSize, scale: fontScale };
+  const { fontScale } = useWindowDimensions();
+  return { line: usePageWidth() - 140, numberSize, unitSize, scale: fontScale };
 }
 
 /** S-503: a dose's unit as drawn. The web never breaks after a slash, and its scripts read the text as written. */

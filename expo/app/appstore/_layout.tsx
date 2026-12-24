@@ -1,7 +1,8 @@
 import React from "react";
 import { Stack, useRouter } from "expo-router";
 import { Platform, View } from "react-native";
-import { BAR_EDGE_INSET, Button, useTheme } from "../../components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BAR_EDGE_INSET, BarBack, Button, useTheme } from "../../components/ui";
 import { OrOriginPalette } from "../../components/shell/OrOriginPalette";
 import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
@@ -25,6 +26,9 @@ function AppStoreStack() {
   // B-13: push and pop without sliding when Reduce Motion is on, as in every other stack.
   const reducedMotion = useReducedMotion();
   const router = useRouter();
+  // S-247: a v1 screen draws to both edges of the page. On an iPhone Duo the camera, the clock and Back stand in a strip
+  // down one side, over the page, so the stack keeps its screens clear of it; on every other iPhone both insets are 0.
+  const { left, right } = useSafeAreaInsets();
   // Y-04b: the same Crisis button as every Gas 2.0 stack screen, so a protocol stays 2 taps away from a v1 screen
   // however deep it was opened (IA §4). Navigation only: nothing on the v1 screens changes (D-12). S-041, D-74: it
   // opens the list of crisis scenarios, since the OR tab now has one Crisis chip instead of a chip per protocol.
@@ -44,19 +48,25 @@ function AppStoreStack() {
   );
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ navigation, route }) => ({
         headerShown: true,
+        // S-667: iOS draws Back only above another screen of the same stack, and this stack's first screen has none, so a
+        // crisis protocol opened from the crisis list had no way back but a swipe. Its first screen draws the kit's Back; on
+        // the web too, where a page opened by its address had none.
+        ...(navigation.getState().routes[0]?.key === route.key
+          ? { headerLeft: () => <BarBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> }
+          : null),
         animation: reducedMotion ? "none" : "default",
         headerBackTitle: "Back",
         headerStyle: { backgroundColor: t.chrome },
         headerTintColor: t.accent,
         // Y-13: the iOS headline size (17 pt); the web header defaulted to 18 px.
         headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
-        contentStyle: { backgroundColor: t.bg },
+        contentStyle: { backgroundColor: t.bg, paddingLeft: left, paddingRight: right },
         headerRight: crisis,
         // S-195: on the web a long title stops in an ellipsis before Crisis, as in every Gas 2.0 bar.
         ...(Platform.OS === "web" ? WEB_BAR_FIT : null),
-      }}
+      })}
     >
       {/* S-009 (04 §3): the four tool screens carry their title in the page (features/V1Frame.tsx); the bar shows
           it once scrolled. The crisis screens keep the bar title so no protocol moves down. */}

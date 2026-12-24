@@ -34,7 +34,8 @@ export default function TechniqueChips({
           return (
             <View
               key={a}
-              style={{ flexGrow: 1, flexBasis: "30%" }}
+              // S-247: a minimum, as React Native keeps the first percent basis when an iPhone Duo folds.
+              style={{ flexGrow: 1, flexBasis: 0, minWidth: "30%" }}
               accessibilityLabel={a}
             >
               <Button

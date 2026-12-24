@@ -18,13 +18,13 @@ import React, {
 import {
   AccessibilityInfo,
   Platform,
-  ScrollView,
   Text,
   View,
   useWindowDimensions,
   type TextInput,
   type TextStyle,
 } from "react-native";
+import { ScrollView } from "../components/ui/ScrollView";
 import { toolDefinitions, calculateTool } from "../content/tools";
 import {
   capUnder,

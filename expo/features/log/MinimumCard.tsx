@@ -1,9 +1,9 @@
 /** S-007, S-095, S-096: one minimum on Log's Progress. */
 import React, { memo } from "react";
 import { useRouter } from "expo-router";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 import { PanelRows, Progress } from "../../components/ui/clinical";
-import { Appear, Button, Card, Row, Txt } from "../../components/ui";
+import { Appear, Button, Card, Row, Txt, usePageWidth } from "../../components/ui";
 import { textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
 import { majorityShort, majorityWords, needWords, openCheck, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
@@ -85,7 +85,7 @@ export const MinimumCard = memo(function MinimumCard({
 /** S-095: the services that usually have these cases, and the starters and case setups that are logged as one. */
 function WhatFills({ row, templates, onStarter }: { row: ProgressRow; templates: readonly Template[]; onStarter: (id: string) => void }) {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const width = usePageWidth();
   const { services, starters, setups, counts } = guidanceFor(row.ruleId, templates, majorityShort(row));
   // The card's sides, and the chevron at its largest with its gap.
   const titleMaxScale = wordFitCap([...starters, ...setups].map((s) => s.title), width - CARD_SIDES - 52, textRoles.body.fontSize);

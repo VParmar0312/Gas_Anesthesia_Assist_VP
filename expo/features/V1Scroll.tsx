@@ -4,7 +4,8 @@
  * (D-12), nor on the web.
  */
 import React, { type ComponentRef, type PropsWithChildren, useContext, useRef } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewProps } from "react-native";
+import { KeyboardAvoidingView, Platform, type ScrollViewProps } from "react-native";
+import { ScrollView } from "../components/ui/ScrollView";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { NumberFields } from "./NumberFields";
 import { useTypedInView } from "./useFieldInView";

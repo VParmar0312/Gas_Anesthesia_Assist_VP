@@ -11,7 +11,8 @@
  * bar (S-041, D-74); the card sits in Today's list under the Crisis chip, and the sheet opens only on Set up.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { ScrollView } from "../../components/ui/ScrollView";
 import { Pressable } from "../Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Choice, Field, Notice, Txt, useGlove, useTheme } from "../../components/ui";

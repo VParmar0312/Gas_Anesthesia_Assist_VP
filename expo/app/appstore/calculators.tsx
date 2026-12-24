@@ -689,8 +689,10 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   tabBtn: {
     flexGrow: 1,
     flexShrink: 0,
-    flexBasis: '22%',
-    minWidth: 'auto',
+    // S-247: on the phone the 22% is a minimum, not a basis: React Native keeps the first percent basis it works out, so
+    // folding an iPhone Duo with this page open left the chips as wide as the open page's, one a row.
+    flexBasis: Platform.OS === 'web' ? '22%' : 0,
+    minWidth: Platform.OS === 'web' ? 'auto' : '22%',
     maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
