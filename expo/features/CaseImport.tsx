@@ -91,12 +91,14 @@ export default function CaseImport() {
   const toggle = (xs: ImportRow[], r: ImportRow) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]);
   const readNow = (text: string, order?: DateOrder, log = cases) => readCaseList(text, log, defaultsFrom(log, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs, order);
   const readList = (text: string, order?: DateOrder, again = "") => {
-    setRead({ ...readNow(text, order), log: cases, text, order, again });
+    const list = readNow(text, order);
+    setRead({ ...list, log: cases, text, order, again });
     setPasted("");
     tell(null);
     setAnyway([]);
     setSame([]);
     say("");
+    return list.rows;
   };
   const like = useMemo(() => likeCases(read?.rows ?? [], read?.log ?? []), [read]);
   const similar = useMemo(() => similarCases(read?.rows ?? [], read?.log ?? [], anyway, like), [read, anyway, like]);
@@ -363,7 +365,13 @@ export default function CaseImport() {
                 const since = (label: string) => !asRead.has(label) || changed(label);
                 const ask = read.log === cases ? [] : asksAgain(adding, read.rows, readNow(read.text, read.order, others).rows, others, since);
                 if (ask.length) {
-                  readList(read.text, read.order, notYet(ask));
+                  // What was said of the other rows still holds, while the case it was said of is as it was.
+                  const rows = readList(read.text, read.order, notYet(ask));
+                  const again = (r: ImportRow) => rows[read.rows.indexOf(r)];
+                  const another = anyway.filter((r) => !ask.includes(r)).map(again).filter((r) => r.skip === "duplicate");
+                  const next = similarCases(rows, cases, another);
+                  setAnyway(another);
+                  setSame(same.filter((r) => { const is = similar.get(r)?.is; return !!is && !since(is) && next.get(again(r))?.is === is; }).map(again));
                   return setTaps((n) => n + 1);
                 }
                 // The cases already here first: if one write fails, none is in Gas twice.

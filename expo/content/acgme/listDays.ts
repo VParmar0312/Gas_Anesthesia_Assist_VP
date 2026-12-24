@@ -84,7 +84,7 @@ const distinct = (all: readonly Reading[]) => [...new Set(all.map((r) => r.day))
 /**
  * The days of a column's cells: none for no date, one, or more when it cannot be told. An order counts only when it gives a
  * date for every cell in figures; a column with dates in two orders is not guessed. `asked`: the cells the question is about.
- * `because` (S-594): the date that shows the month is not first, when others could have been read another way.
+ * `because` (S-594): the date that shows the order is not the header's, or with none there not month first, when others could have been read another way.
  */
 export function listDays(
   cells: readonly string[],
@@ -102,7 +102,7 @@ export function listDays(
   const asked = read.map(({ all }) => orders.length > 1 && distinct(by(all, [orders[0]])).join() !== distinct(by(all, orders)).join());
   const first = read[asked.indexOf(true)];
   const [only] = orders;
-  const decided = could.length === 1 && only !== "month" && only !== stated && read.some(({ all }) => distinct(all).length > distinct(by(all, orders)).length);
+  const decided = could.length === 1 && only !== (stated ?? "month") && read.some(({ all }) => distinct(all).length > distinct(by(all, orders)).length);
   return {
     days: read.map(({ all }) => distinct(by(all, said ? [said] : orders))),
     asked,
@@ -110,6 +110,6 @@ export function listDays(
       written: first.written,
       days: orders.map((order) => ({ order, day: by(first.all, [order]).at(-1)!.day })),
     },
-    because: decided ? { order: only, written: read.find((r) => !fits(r, "month"))!.written } : undefined,
+    because: decided ? { order: only, written: read.find((r) => !fits(r, stated ?? "month"))!.written } : undefined,
   };
 }

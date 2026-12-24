@@ -628,22 +628,27 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
           assert.ok(x, `phone ${phone}: ${p.what} ${p.date} would be added twice with no notice\n${done.join("\n")}\n${text}`);
           adds.set(i + 2, x);
         });
+        // An answer given before Add asked again may still stand: the box is tapped only when it says something else.
+        const set = (label: string, spoken: string, on: boolean) => {
+          const box = s.checks(label).find((c) => c.spoken === spoken);
+          if (box && box.checked !== on) box.onPress();
+        };
         // First, for a tap here can name another case on a row, and its tick goes then.
         for (const spoken of maybe) {
           const x = free(at(spoken));
+          set("Another patient: add it", spoken, !!x);
           if (!x) continue;
-          s.checks("Another patient: add it").find((c) => c.spoken === spoken)!.onPress();
           adds.set(lineOf(spoken), x);
           saw("another patient");
         }
         const extra = new Set<number>();
         for (const spoken of same) {
           const x = free(at(spoken));
+          const out = !x && n(5) > 0;
+          set("Same case: leave it out", spoken, out);
           if (x) adds.set(lineOf(spoken), x);
-          else if (n(5) > 0) {
-            s.checks("Same case: leave it out").find((c) => c.spoken === spoken)!.onPress();
-            saw("left out");
-          } else {
+          else if (out) saw("left out");
+          else {
             extra.add(lineOf(spoken));
             adds.set(lineOf(spoken), at(spoken));
             saw("added after the notice");

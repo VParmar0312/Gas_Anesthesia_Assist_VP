@@ -79,10 +79,11 @@ const notTheName =
 const bracket = /\(.*?\)/g;
 /**
  * The words a header may have beside the attending's own name. With any other ("Anesthesiologist preferences", "ICU attending",
- * "Attending 2") the column can hold a note or somebody else's name, so it is not read (D-07).
+ * "Attending 2") the column can hold a note or somebody else's name, so it is not read (D-07). "Or" is a word only between two
+ * of its names: "Main OR Staff" are the people of the room.
  */
 const nameWords =
-  /\b(?:attendings?|staff(?:ed)?|faculty|supervis(?:ors?|ing|ed)|sup|ana?esth(?:esia|esiology|esiologists?|etists?)?|anes|consultants?|providers?|physicians?|doctors?|dr|md|do|board certified|names?|my|the|main|primary|lead|teaching|responsible|assigned|case|by|on|in charge|of record|(?<=\w )or(?= \w)|peri-?operative(?= ana?esthesia staff)|at (?:start|induction)|start(?= attending)|1st|first|1)\b|[^a-z0-9]|(?<=['’])s\b/g;
+  /\b(?:attendings?|staff(?:ed)?|faculty|supervis(?:ors?|ing|ed)|sup|ana?esth(?:esia|esiology|esiologists?|etists?)?|anes|consultants?|providers?|physicians?|doctors?|dr|md|do|board certified|names?|my|the|main|primary|lead|teaching|responsible|assigned|case|by|on|in charge|of record|(?<=\b(?:attending|staff|faculty|supervisor|ana?esthesiologist) )or(?= (?:attending|staff|faculty|supervisor|supervising|ana?esthesiologist)\b)|peri-?operative(?= ana?esthesia staff)|at (?:start|induction)|start(?= attending)|1st|first|1)\b|[^a-z0-9]|(?<=['’])s\b/g;
 const onlyTheName = (p: string) => !p.replace(nameWords, "");
 /** "Attending (MD)" and "Attending (or CRNA)", not "Attending (pearls)" or "Staff (OR)". */
 const plainBrackets = (x: string) => (x.match(bracket) ?? []).every((b) => onlyTheName(b.replace(/\b(?:(?:or|and) (?=\w)|(?:crna|resident|last|first|s)\b)/g, "")));

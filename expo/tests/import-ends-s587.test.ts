@@ -234,6 +234,38 @@ test("S-574: one case logged later is asked about also where the row had said it
   assert.deepEqual([logOf(data).length, /^Not added yet/.test(s.note())], [2, true]);
 });
 
+test("S-574: when Add asks about one row, what was said of the others still holds: none is doubled, none is left out without a word", async (t) => {
+  // Hernia repair is the case in the log; the EGD is another patient's; only the knee is asked about.
+  const data = await open(t, [here("G-22222", "Hernia repair", { asa: 4 }), here("G-33333", "EGD")]);
+  const s = importer(data);
+  await s.read(list(line("Hernia repair"), line("EGD"), line("Knee scope"), line("TKA")));
+  s.checks("Same case: leave it out")[0].onPress();
+  s.checks("Another patient: add it")[0].onPress();
+  s.question()!.onAnswer("No");
+  await addRows(data.caseRecords, [handLogged("G-44444", "Knee scope")]);
+  assert.equal(s.go()!.title, "Add 3: none on ACGME");
+  await s.go()!.action();
+  assert.match(s.note(), /^Not added yet: Knee scope/);
+  assert.match(s.cards()[1], /^Left out: Hernia repair/);
+  s.question()!.onAnswer("No");
+  assert.equal(s.go()!.title, "Add 2: none on ACGME");
+  await s.go()!.action();
+  assert.deepEqual(logOf(data).slice(3).map((c) => c.procedure), ["EGD", "TKA"]);
+});
+
+test("S-574: what was said of a row is asked again when the case it was said of has changed since", async (t) => {
+  const start = here("G-22222", "Hernia repair", { asa: 4 });
+  const data = await open(t, [start]);
+  const s = importer(data);
+  await s.read(list(line("Hernia repair"), line("Knee scope")));
+  s.checks("Same case: leave it out")[0].onPress();
+  s.question()!.onAnswer("No");
+  await confirmLogged(data.caseRecords, start, { ...start, asa: 3 } as AcgmeCase);
+  await addRows(data.caseRecords, [handLogged("G-44444", "Knee scope")]);
+  await s.go()!.action();
+  assert.deepEqual(s.checks("Same case: leave it out").map((c) => c.checked), [false]);
+});
+
 test("S-574: a case changed since into one like a row is asked about; a case that is like none of the rows, or one removed, is not", async (t) => {
   const start = [here("G-22222", "Lap chole"), here("G-33333", "EGD")];
   const go = async (change: (data: Data) => Promise<unknown>) => {
@@ -359,6 +391,7 @@ test("S-593 close test: a list with only OR Staff, Scrub Staff or Support Staff 
     assert.deepEqual([r.draft.attending, caseProblems(r.draft).includes("Attending")], ["", true], h);
     assert.equal(read(`Date,Procedure,${h},Attending\n2026-12-01,TKA,Nurse A,Dr. Sleep`).rows[0].draft.attending, "Dr. Sleep", h);
   }
+  for (const h of ["Main OR Staff", "My OR Staff", "Primary OR Staff", "Assigned OR Staff", "Lead OR Staff", "1st OR Staff", "Staff OR Main", "Main OR Attending"]) assert.equal(classifyHeader(h), "ignored", h);
   for (const h of ["Staff", "Anesthesia Staff", "Staff Anesthesiologist", "Attending or staff", "Faculty or staff", "Perioperative Anesthesia Staff", "Staff (anesthesia)"]) assert.equal(classifyHeader(h), "attending", h);
   const data = await open(t, [row("G-22222", "2026-11-02", { site: "VA", attending: "Attending Z" })]);
   const s = importer(data);
@@ -379,6 +412,13 @@ test("S-594 close test: one date shows the list is day first, and the screen say
     await s.read(other);
     assert.doesNotMatch(s.all(), /because of/, other);
   }
+});
+
+test("S-594: a date that shows another order than the header states is named, month first too", () => {
+  const because = (header: string, ...dates: string[]) => read([`${header},Procedure`, ...dates.map((d) => `${d},TKA`)].join("\n")).because;
+  assert.deepEqual(because("Date (DD/MM/YYYY)", "5/12/2026", "11/25/2026"), { order: "month", written: "11/25/2026" });
+  assert.deepEqual(because("Date (MM/DD/YYYY)", "5/12/2026", "25/11/2026"), { order: "day", written: "25/11/2026" });
+  assert.equal(because("Date (MM/DD/YYYY)", "5/12/2026", "11/25/2026"), undefined);
 });
 
 test("S-594 close test: the order that the header states is used, unless a date shows it is another", async (t) => {
