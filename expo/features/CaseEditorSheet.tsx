@@ -132,6 +132,7 @@ export function CaseEditorSheet({
   onBlocked,
   onLeave,
   staysFor,
+  onShown,
 }: PropsWithChildren<{
   title: string;
   actions?: React.ReactNode;
@@ -153,6 +154,8 @@ export function CaseEditorSheet({
   onLeave?: () => void;
   /** S-231: true for a link to this same page (another mode of it): the native sheet stays up and only switches. */
   staysFor?: (href: string) => boolean;
+  /** S-573, the drawn sheet: it is on the screen, again after the lock, so its first field can take the cursor. */
+  onShown?: () => void;
 }>) {
   const theme = useTheme();
   const safe = useSafeAreaInsets();
@@ -510,6 +513,7 @@ export function CaseEditorSheet({
       accessibilityLabel={title}
       animationType={reduced ? "none" : "slide"}
       onRequestClose={cancel}
+      onShow={onShown}
       supportedOrientations={["portrait", "landscape"]}
     >
       <NumberFields scroll={scrollRef}>

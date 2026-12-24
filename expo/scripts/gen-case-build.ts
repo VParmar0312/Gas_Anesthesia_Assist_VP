@@ -6,8 +6,10 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { caseSharedFiles } from "./caseBuildShared";
+import { caseSharedFiles, setupWordsFile } from "./caseBuildShared";
 
+// First, because the server's files hold a copy of it.
+writeFileSync(join(__dirname, "..", "utils", "setupWords.ts"), setupWordsFile());
 const root = join(__dirname, "..", "..", "supabase", "functions", "_shared");
 for (const [name, text] of Object.entries(caseSharedFiles(readFileSync)))
   writeFileSync(join(root, name), text);

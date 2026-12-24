@@ -142,6 +142,11 @@ wish). Choices: (a) it stays out; (b) try a new rule later on new test plans. De
 "Memorial Hospital", "Mayo Clinic" and similar out as places, as in any typed text. Choices: (a) the site is left empty and is set once
 by hand, unless that site is already in Gas; (b) a hospital name in a column headed site is kept. Default: (a), as built.
 
+**GAS2-S7-8: words beside a record number, phone or birth date (S-572).** Where: every note and typed field. Gas now takes a name
+there out ("MRN 1234567 J. Smith"). A single word it does not know goes too, so a rare trade name or eponym can be lost (about 8 of
+1,000 clinical words in lines that hold such a number; none in other text). Choices: (a) as built, hide it; (b) keep a lone unknown
+word, and with it a lone surname. Default: (a), because a missed name cannot be taken back.
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

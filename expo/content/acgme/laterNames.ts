@@ -59,7 +59,7 @@
  *   opening the line ("cabg, zorba quillen, cvc 66m").
  */
 import { caseSetupIndex } from "../caseSetupIndex";
-import { isClinical } from "../../utils/clinicalWords";
+import { clinicalShape, isClinical } from "../../utils/clinicalWords";
 import { type Finding, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
 import { caseForms, gasWords } from "../../utils/gasWords";
 import { givenNames, givenWords, surnameWords } from "../../utils/givenNames";
@@ -79,7 +79,7 @@ export const PARTICLE =
   /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|le|bin|ibn|al|el|ter|ten)$/;
 
 /** Surnames and first names that a setup or a device also carries ("Ross procedure", "Lewis" in "Ivor Lewis"). */
-const ALSO_A_NAME = new Set(
+export const ALSO_A_NAME = new Set(
   (
     "ahmed alfieri allen anderson april arnold art august bailey barnett barrett batista becker bianchi brady " +
     "brooke brooks burnett caldwell cantrell carroll chambers cohen collins conn craig crawford crile day " +
@@ -186,32 +186,8 @@ const NO_OTHER_CASE = new Set(
     "learning educated counseled counselled received staff husband wife spouse brother sister daughter nephew niece grandson granddaughter"
   ).split(" "),
 );
-/** Greek and Latin parts of operations, body parts and diseases ("ventriculopleural", "omphalitis"), checked against
- * 4,000 surnames and first names (22 Dec 2026): none of them holds one. */
-const ROOTS = new RegExp(
-  "^(?:costo|ilio|ileo|atrio|recto|sacro)[a-z]{4}|(?:" +
-    "amygdal|aneurysm|angio|aort|arteri|arthr|athero|axill|brachi|bronch|bursit|calcane|carcin|cardia|cardio|" +
-    "cephal|cerebr|cervic|cholang|cholec|choled|chondr|chorio|circumcis|cochle|colect|colpo|costoc|cranio|" +
-    "cricoid|cutane|cysti|cysto|dermat|dermoid|diaphragm|diverticul|duoden|dysplas|embol|enceph|endom|endosc|" +
-    "enter[oi]|epidid|epiphys|epithel|esophag|fibro|fistul|fract|gangli|gastr|gingiv|glosso|gnath|gravid|haemo|" +
-    "hemat|hemorr|hepat|hydra|hydro|hymen|hyper|hypo[cgkpst]|hyster|iatric|infarct|inguin|intestin|ischem|" +
-    "ischi|jejun|kerat|laparo|laryn|ligament|lingual|lith[oi]t|lithia|lumb[oa][rs]|lymph|mammar|mammo|mandib|" +
-    "marsup|mastoid|maxill|mediast|melanom|mening|menis|mesent|metast|metatars|mucos|myelo|myoma|myxo|necro|" +
-    "neonat|nephr|neuro|obstruct|occip|ocular|olecran|oment|omphal|oophor|ophthal|orbito|osseo|osteo|otomy|" +
-    "ovari|palatal|palato|pancrea|papill|parenchym|pariet|patell|pelvi|pericard|perine|periosteal|periton|" +
-    "phalang|pharm|pharyn|phleb|phren|physis|plasty|pleur|pneumo|popliteal|proctec|proctit|proctoc|proctop|" +
-    "proctos|prostat|prosthe|pseudo|pulmon|pyelo|rectal|recto|renal|retin|rhino|sacro|salping|sarcom|scapul|" +
-    "scler|scoli|septal|septic|sigmoid|spheno|spinal|splanch|splen|spondyl|stenos|sterno|stomal|sympath|" +
-    "syndesm|synov|syring|tarsal|tendin|tendo|testic|thalam|thorac|thromb|thymo|thyro|tonsil|trache|traumat|" +
-    "trochan|tubercul|tympan|ulcerat|umbilic|ureter|urethr|urolog|uterin|vagin|valvar|valvul|varic|vascul|" +
-    "ventric|vertebr|vesical|vesico|vesicul|vestib|vitre|vulv|zygom" +
-    ")",
-);
-/** The same for a word with a prefix on a word Gas knows ("redebride", "subpectoral"). */
+/** A prefix on a word Gas knows ("redebride", "subpectoral"). */
 const PREFIX = /^(?:intra|extra|peri|para|retro|supra|infra|sub|trans|inter|endo|hemi|micro|multi|pseudo|re)-?(?=[a-z]{6})/;
-/** Endings of diseases and drugs that clinicalWords.ts leaves out, because the older rules must not know them. */
-const MORE_SUFFIX =
-  /(?:itis|osis|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
 /** "Example procedure": an operation or a disease named after someone, not the patient. */
 const EPONYM_NOUN =
   /^\s+(?:procedure|operation|technique|maneuver|approach|blade|disease|syndrome|frame|table|retractor|stirrups|tongs|clamp|forceps|laryngoscope|headrest|traction|saw|brace|position|incision(?!\s+(?:and|&))|classification|score|sign)\b/i;
@@ -278,8 +254,7 @@ const inLists = (w: string) =>
   gasWords.has(w) ||
   isClinical(w) ||
   isProcedureWord(w) ||
-  MORE_SUFFIX.test(w) ||
-  (w.length > 5 && ROOTS.test(w)) ||
+  clinicalShape(w) ||
   setupWords().ids.has(w);
 /** One slip of the finger away from a clinical word ("cholecystectmy", "hernai"): a typed procedure, not a name. */
 function misspelt(w: string): boolean {

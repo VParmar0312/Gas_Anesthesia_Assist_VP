@@ -2,8 +2,9 @@
  * S-338: words that are not a person's name when the name rule after the age meets them (content/acgme/laterNames.ts):
  * words Gas's own pages use at least twice in lower case or in a page title or search word (counted 22 Dec 2026), and,
  * added by hand, the short forms, drugs, devices, rooms, staff titles, eponyms and history words residents write. The
- * setup names, clinicalWords.ts and procedureWords.ts are read beside it and are not repeated here. Only that rule reads
- * this list: the de-identifier and its server copy do not, so a word added here never lets a name past them. A word
+ * setup names, clinicalWords.ts and procedureWords.ts are read beside it and are not repeated here. In the de-identifier
+ * and its server copy only the rule for names beside an identifier (S-572) reads this list, and that rule only takes more
+ * out, so a word added here never lets a name past the others. A word
  * missing here can be taken for a name, so add the missing procedure, drug or device word rather than a rule. No common
  * surname belongs here unless it is also in laterNames.ts ALSO_A_NAME.
  */

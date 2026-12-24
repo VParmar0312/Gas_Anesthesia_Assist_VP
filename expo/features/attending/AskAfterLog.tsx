@@ -1,5 +1,5 @@
-import React, { useCallback, useSyncExternalStore } from "react";
-import { useWindowDimensions } from "react-native";
+import React, { type ComponentRef, useCallback, useRef, useSyncExternalStore } from "react";
+import { Platform, type TextInput, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { AsyncButton, Button, Field, Toast, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
@@ -23,6 +23,9 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
   const asked = ask?.caseId;
   // The attending as the logged case has it now: one corrected after it was logged is the one asked about.
   const row = useStore(acgmeCaseStore).data.find((c) => c.caseId === asked);
+  // S-573: on a phone a field that asks for the cursor before the sheet is up does not get it, so it asks once it is.
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const web = Platform.OS === "web";
   useFocusEffect(useCallback(() => (asked ? () => afterLog.leave(asked) : undefined), [asked]));
   if (!ask || (where && (where === "page") !== large)) return null;
   if (ask.said) return <Toast message={ask.said} />;
@@ -36,6 +39,7 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
         <CaseEditorSheet
           title="What they prefer"
           dirty={!!text.trim()}
+          onShown={web ? undefined : () => field.current?.focus()}
           onCancel={() => afterLog.change({ open: false, text: "" })}
           actions={
             <AsyncButton
@@ -53,7 +57,7 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
             />
           }
         >
-          <Field label={`Something ${attending} asks for`} value={text} onChange={(v) => afterLog.change({ text: v })} multiline autoFocus />
+          <Field label={`Something ${attending} asks for`} value={text} onChange={(v) => afterLog.change({ text: v })} multiline autoFocus={web} inputRef={field} />
           <Txt muted size={13}>{PREF_HINT}</Txt>
         </CaseEditorSheet>
       ) : null}

@@ -1,7 +1,7 @@
 /**
  * B08: words of procedures and body parts that Gas's own content uses (setup titles and aliases, search aliases,
- * checklists), so the board name rule does not take "cleft palate 8mo" for a patient's name. Only that rule reads them
- * (content/acgme/board.ts nameBeforeAge). They are kept out of clinicalWords.ts on purpose: the de-identifier and its
+ * checklists), so the board name rule does not take "cleft palate 8mo" for a patient's name. That rule
+ * (content/acgme/board.ts nameBeforeAge) and the one for names beside an identifier (S-572) read them. They are kept out of clinicalWords.ts on purpose: the de-identifier and its
  * server copy drop a whole name match that holds one clinical word, so there they would let "Jane Doe Sinus 45M" through.
  * No personal name belongs here.
  */

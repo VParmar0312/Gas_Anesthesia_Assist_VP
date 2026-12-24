@@ -33,3 +33,31 @@ export const isClinical = (w: string) => {
   const k = w.toLowerCase().replace(/\.$/, "");
   return CLINICAL.has(k) || CLINICAL_SUFFIX.test(k);
 };
+
+/** Greek and Latin parts of operations, body parts and diseases ("ventriculopleural", "omphalitis"), checked against
+ * 4,000 surnames and first names (22 Dec 2026): none of them holds one. */
+const ROOTS = new RegExp(
+  "^(?:costo|ilio|ileo|atrio|recto|sacro)[a-z]{4}|(?:" +
+    "amygdal|aneurysm|angio|aort|arteri|arthr|athero|axill|brachi|bronch|bursit|calcane|carcin|cardia|cardio|" +
+    "cephal|cerebr|cervic|cholang|cholec|choled|chondr|chorio|circumcis|cochle|colect|colpo|costoc|cranio|" +
+    "cricoid|cutane|cysti|cysto|dermat|dermoid|diaphragm|diverticul|duoden|dysplas|embol|enceph|endom|endosc|" +
+    "enter[oi]|epidid|epiphys|epithel|esophag|fibro|fistul|fract|gangli|gastr|gingiv|glosso|gnath|gravid|haemo|" +
+    "hemat|hemorr|hepat|hydra|hydro|hymen|hyper|hypo[cgkpst]|hyster|iatric|infarct|inguin|intestin|ischem|" +
+    "ischi|jejun|kerat|laparo|laryn|ligament|lingual|lith[oi]t|lithia|lumb[oa][rs]|lymph|mammar|mammo|mandib|" +
+    "marsup|mastoid|maxill|mediast|melanom|mening|menis|mesent|metast|metatars|mucos|myelo|myoma|myxo|necro|" +
+    "neonat|nephr|neuro|obstruct|occip|ocular|olecran|oment|omphal|oophor|ophthal|orbito|osseo|osteo|otomy|" +
+    "ovari|palatal|palato|pancrea|papill|parenchym|pariet|patell|pelvi|pericard|perine|periosteal|periton|" +
+    "phalang|pharm|pharyn|phleb|phren|physis|plasty|pleur|pneumo|popliteal|proctec|proctit|proctoc|proctop|" +
+    "proctos|prostat|prosthe|pseudo|pulmon|pyelo|rectal|recto|renal|retin|rhino|sacro|salping|sarcom|scapul|" +
+    "scler|scoli|septal|septic|sigmoid|spheno|spinal|splanch|splen|spondyl|stenos|sterno|stomal|sympath|" +
+    "syndesm|synov|syring|tarsal|tendin|tendo|testic|thalam|thorac|thromb|thymo|thyro|tonsil|trache|traumat|" +
+    "trochan|tubercul|tympan|ulcerat|umbilic|ureter|urethr|urolog|uterin|vagin|valvar|valvul|varic|vascul|" +
+    "ventric|vertebr|vesical|vesico|vesicul|vestib|vitre|vulv|zygom" +
+    ")",
+);
+/** Endings of diseases and drugs that isClinical leaves out, because the older rules must not know them. */
+const MORE_SUFFIX =
+  /(?:itis|osis|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
+/** A word with the parts or the ending of a clinical one. Read by the later rules only (S-338 in content/acgme/laterNames.ts,
+ * S-572 in utils/deidentify.ts). */
+export const clinicalShape = (w: string) => MORE_SUFFIX.test(w) || (w.length > 5 && ROOTS.test(w));

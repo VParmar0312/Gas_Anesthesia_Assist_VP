@@ -160,7 +160,7 @@ test("U7.3: on a page with its own message line, \"Saved\" takes the place of \"
 test("U7.3: at the largest text \"Saved\" stays on the page: the footer's message would cover the OR tab's Crisis chip", async (t) => {
   const a = await app(t, [mk("1")]);
   await a.log("1");
-  const large = { "react-native": { useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 3.571 }) }, "components/ui/Row": { ACCESSIBILITY_SCALE: 1.786 } };
+  const large = { "react-native": { Platform: { OS: "ios" }, useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 3.571 }) }, "components/ui/Row": { ACCESSIBILITY_SCALE: 1.786 } };
   const ask = screen("features/attending/AskAfterLog.tsx", a.data, { ...a.modules, ...large });
   const said: string[] = [];
   const draw = (where = "page") => ask.draw("AskAfterLog", { where, say: (m: string) => said.push(m) });

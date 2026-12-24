@@ -1,6 +1,7 @@
 /**
  * S-338: common first names, so the name rule after the age (content/acgme/laterNames.ts) can tell "62M Neil Stone
- * ureteroscopy", a full name, from "62M Example Stone removal", a surname and a case. Only that rule reads this file.
+ * ureteroscopy", a full name, from "62M Example Stone removal", a surname and a case. The rule for names beside
+ * an identifier (S-572, utils/deidentify.ts) reads it too.
  * The list is general; a first name that is not in it is still taken as an unknown word. One common name is
  * left out because tests/product-copy.test.ts (C-28) reads it as a vendor name.
  */

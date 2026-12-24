@@ -13,7 +13,12 @@
  * and as "Last, First" before an age ("Smith, John 45M") are found by a word-by-word pass after the patterns
  * (`extraNames`), measured on tests/fixtures/deid-l18.json written before the change.
  */
-import { isClinical } from "./clinicalWords.ts";
+import { clinicalShape, isClinical } from "./clinicalWords.ts";
+import { everydayWords } from "./everydayWords.ts";
+import { gasWords } from "./gasWords.ts";
+import { givenNames, givenWords, surnameWords } from "./givenNames.ts";
+import { isProcedureWord } from "./procedureWords.ts";
+import { setupWords } from "./setupWords.ts";
 
 export type IdentifierType =
   "NAME" | "ID" | "DATE" | "AGE>89" | "CONTACT" | "PLACE";
@@ -287,7 +292,8 @@ export const maskDates = (typed: string) =>
 /** S-500: a record number after its label, with "is", "-", "=", "#" or ":" between. A label that is also an everyday
  * word (chart, visit, record) needs "number" or "#" before a short number, a year or a time: "last visit 2019". */
 const ID_LINK = "(?:\\s*(?:numbers?\\b|num\\b|no\\b\\.?|id\\b|is\\b|was\\b|ends?\\b|ending\\b|in\\b|with\\b|[#:=–—-]))";
-const ID_VALUE = `(?=[A-Z]{0,4}-?\\d)(?:\\d{1,3}(?:[ -]\\d{2,4}${NO_UNIT}(?! ${SEX}))+|[A-Z0-9-]*\\d{3}[A-Z0-9-]*)${NO_UNIT}`;
+// S-572: a social security number is whole whatever follows it: "SSN 642-66-4583 G. Smith" is not in grams.
+const ID_VALUE = `(?:\\d{3}-\\d\\d-\\d{4}(?!\\w)|(?=[A-Z]{0,4}-?\\d)(?:\\d{1,3}(?:[ -]\\d{2,4}${NO_UNIT}(?! ${SEX}))+|[A-Z0-9-]*\\d{3}[A-Z0-9-]*)${NO_UNIT})`;
 const RECORD_NUMBERS = [
   `\\b(?:MRN?#|(?:MRN|SSN|FIN|CSN)(?![a-z])|(?:(?:medical |med |hospital )?rec(?:ord)?|chart|visit|account|acct|encounter|hosp(?:ital)?)(?:\\.?\\s*(?:numbers?|num|no|id)\\b\\.?|\\s*#)|(?:patient|pt)['’]?s? id\\b)${ID_LINK}{0,3}\\s*${ID_VALUE}`,
   // The label stays, as before: "chart [ID] reviewed".
@@ -533,15 +539,15 @@ const patterns: [IdentifierType, RegExp][] = [
       "g",
     ),
   ],
-  // L-19: initials before an age and sex ("J.S. 45M", "pt K.M., 62F") or after a title or "pt" ("Mr. T. 80M",
-  // "patient JS 45M"); "M.D." in a sentence stays.
+  // L-19: initials before an age and sex ("J.S. 45M", "pt K.M., 62F", "patient JS 45M"); "M.D." in a sentence stays.
+  // Those after a title or "pt" are in extraNames (CUED_INITIALS), with the surname after them.
   [
     "NAME",
     /\b(?:[A-Z]\.\s?){1,3}(?=,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o|years?[- ]old)\b)/g,
   ],
   [
     "NAME",
-    /(?<=\b(?:[Pp]t|[Pp]atient|[Nn]ame|Mr|Mrs|Ms|Miss|Mx|Dr)\.?\s*[:=-]?\s*)(?:(?:[A-Z]\.\s?){1,3}|[A-Z]{2,3}(?=,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o)\b))/g,
+    /(?<=\b(?:[Pp]t|[Pp]atient|[Nn]ame|Mr|Mrs|Ms|Miss|Mx|Dr)\.?\s*[:=-]?\s*)[A-Z]{2,3}(?=,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o)\b)/g,
   ],
   // L-19: the date words in any letter case ("DOS 3/4", "Surgery date 6/9").
   [
@@ -612,6 +618,9 @@ const WORD = /[A-Za-z][A-Za-z'’-]*/y;
 /** A title ("Mr.", "mrs", "MR.") takes an abbreviation point; "pt", "patient" and "name" take a colon or dash. */
 const CUE_ANY =
   /\b(?:(?<title>mr|mrs|ms|miss|mx|dr)\b(?:\.\s*|\s+)|(?<cue>patient name|patient|pt|name)\b(?:\s*[:=-]\s*|\s+))/gi;
+/** L-19: initials with their points after a title or "pt": "Mr. T. 80M", "pt. J. Smith", "Mr. - J.". */
+const CUED_INITIALS =
+  /(?=[A-Z]\.)(?<=\b(?:[Pp]t|[Pp]atient|[Nn]ame|Mr|Mrs|Ms|Miss|Mx|Dr)\.?\s*[:=-]?\s*)(?:[A-Z]\.\s?){1,3}/g;
 const AGE_SEX =
   /,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o|y\.o\.|years?[- ]old|-year-old)\b/g;
 
@@ -675,17 +684,270 @@ function wordsBackward(
   return { spans, comma };
 }
 
+/**
+ * S-572: a name beside a record number, phone, e-mail or labelled birth date ("MRN 1234567 J. Smith", "SMITH, JOHN / 555-
+ * 123-4567"), and the surname after an initial ("Mr. J. Smith"). Here one word can be a name with no other cue, so a word
+ * counts only when no list of Gas's knows it; a word that is also a surname ("Stone") or a first name ("Grace") counts
+ * beside another part of the name. Measured on invented lines, part of them in tests/fixtures/names-beside-s572.json.
+ */
+const NAME_PART =
+  /(?<![\p{L}\p{M}\d_])(?:[A-Za-z]\.|(?:Jr|Sr|St)\.|[A-Za-z](?:[A-Za-z'’-]*[A-Za-z])?(?![\p{L}\p{M}\d_₀-₉]))/giu;
+const NAME_PARTICLE = /^(?:de|da|del|della|di|du|dos|das|los|las|van|von|der|den|la|le|bin|ibn|al|el|ter|ten|st\.?)$/i;
+const NAME_SUFFIX = /^(?:jr\.?|sr\.?|i{2,3}|iv)$/i;
+/** Surnames that the lists hold as words, beside those of givenNames.ts. */
+const WORD_SURNAME = new Set(
+  (
+    "abbott barrett baxter becker bird bolt bond brady buck cash chamber champion church clay coach cotton court craft " +
+    "creek day diamond driver duke english field flower flowers fogarty fountain fowler french gate gay glass guest hope horn " +
+    "house journey kite lake land law leaf little loan long lord luck marble marine mark market master mayor mcbride " +
+    "mccoy merchant moon mount oak olive page park pepper pine pond pool pratt priest queen rain reader rich river " +
+    "royal salmon sand seal shell silver singer snow spring stokes storm strange street sweet sword temple trail usher " +
+    "valley walker washington weather west wheat white wild wind winter wonder young zimmer"
+  ).split(" "),
+);
+let known: Set<string> | undefined;
+/** A word one of Gas's lists holds, or with a clinical or, in lower case, an everyday ending. */
+const isKnown = (part: string): boolean => {
+  const w = part.toLowerCase().replace("’", "'");
+  known ??= new Set(
+    [NOT_NAME, everydayWords, gasWords, setupWords, surnameWords, WORD_SURNAME, givenWords, PLACE_STOP, LANGUAGES].flatMap((list) => [...list.keys()]),
+  );
+  return (
+    known.has(w) ||
+    isClinical(w) ||
+    isProcedureWord(w) ||
+    clinicalShape(w) ||
+    (part === w && !givenNames.has(w) && /[a-z]{4}(?:ing|ed|[^l]ly)$/.test(w))
+  );
+};
+/** A listed word with a plain ending ("refuses", "facilities"): a word when alone, a surname beside a first name ("Winters"). */
+function hasKnownStem(w: string): boolean {
+  const stem = /^([a-z]{3,}?)(?:i?es|s|i?ed|ing|ly)$/.exec(w)?.[1];
+  return !!stem && !givenNames.has(w) && !givenNames.has(stem) && [stem, `${stem}e`, `${stem}y`].some((x) => known?.has(x));
+}
+type NamePart = "initial" | "particle" | "suffix" | "name" | "maybe";
+function namePart(part: string): NamePart | undefined {
+  if (/^[A-Za-z]\.?$/.test(part)) return /^[aixIX]$/.test(part) ? undefined : "initial";
+  if (NAME_PARTICLE.test(part)) return "particle";
+  if (NAME_SUFFIX.test(part)) return "suffix";
+  const word = part.replace(/['’]s$/i, "");
+  const w = word.toLowerCase();
+  const caps = word === word.toUpperCase();
+  // A label of the next identifier, "B-Lynch", "T-tube", "DOACs", "CHF".
+  if (/^(?:dob|id|acct)$/.test(w) || TITLE.test(w) || /^[a-z]-/.test(w) || /^[A-Z]{2,}s$/.test(word) || !/[aeiouy]/i.test(word)) return undefined;
+  const long = word.split("-").filter((x) => x.length > 2);
+  if (isKnown(word) || (w.includes("-") && long.length > 0 && long.every(isKnown)))
+    return givenNames.has(w) || surnameWords.has(w) || WORD_SURNAME.has(w) ? "maybe" : undefined;
+  return (caps && w.length < 4 && !givenNames.has(w)) || hasKnownStem(w) ? "maybe" : "name";
+}
+/** What may stand between the name and the identifier, and a label there ("J. Smith cell 555-...", "J. Smith chart 4452"). */
+const TOUCHES = /^[\s,;:|/()[\].–—-]*$/;
+const LABEL = /(?:\b(?:cell|phone|tel|mobile|home|work|e-?mail|at|chart|record|visit|account|acct|encounter|id)\b[.:]?\s*){1,2}$/i;
+
+/** The words of a name, first name first, without accents, apostrophes, title or degree: "Peñaloza-Rowe, Ada MD" is "ada",
+ * "penaloza-rowe". "Do" is a degree only in capitals after a comma, or with points. */
+function nameWords(name: string): string[] {
+  const words = name
+    .replace(/(?:,\s*(?:[Mm]\.?\s?[Dd]|D\.?O|MBBS|P[Hh]\.?\s?D|CRNA|FACS)|\s(?:[Mm]\.[Dd]|D\.O|P[Hh]\.D))\.?(?!\p{L}).*$/u, "")
+    .replace(/^([^,]+),(.+)$/, "$2 $1")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+  const all: string[] = oneApostrophe(words).replace(/’s(?!\p{L})|’/gu, "").match(/[\p{L}\d]+(?:-[\p{L}\d]+)*/gu) ?? [];
+  while (all.length > 1 && /^(?:dr|doctor)$/.test(all[0])) all.shift();
+  while (all.length > 1 && /^(?:md|mbbs|phd|crna|facs)$/.test(all.at(-1)!)) all.pop();
+  return all;
+}
+/** The text as typed, and the kept staff names in words, read only when a name is found. */
+type Staff = { typed: string; names: () => string[][] };
+/** A kept staff name: its first name, its surname, both in either order, or an initial and the surname: with "Dr." before it,
+ * or where the initial is that of the staff name's own first name. "J. Okafor" is not "Ada Okafor". Several staff together
+ * ("Okafor, Ngo") stay too, but not a surname alone that is also a first name: "James, Thomas" may be the patient. */
+function isStaff([start, end]: Span, { typed, names }: Staff): boolean {
+  const parts = (words: string[]) => words.flatMap((w) => w.split("-"));
+  const run = parts(nameWords(typed.slice(start, end)));
+  const initials = run.filter((w) => w.length === 1);
+  const long = run.filter((w) => w.length > 1);
+  if (!long.length) return false;
+  const holds = (name: string) => name.split("-").every((w) => long.includes(w));
+  const doctor = /\b(?:dr|doctor)\.?\s*$/i.test(typed.slice(Math.max(0, start - 8), start));
+  const one = names().some((name) => {
+    if (!name.some(holds)) return false;
+    const all = parts(name);
+    if (!long.every((w) => all.includes(w))) return false;
+    if (name.length === 1) return holds(name[0]) && (!initials.length || doctor);
+    if (holds(name[0])) return holds(name.at(-1)!) || initials.every((i) => name.slice(1).some((w) => w[0] === i));
+    return holds(name.at(-1)!) && (!initials.length || initials[0] === name[0][0]);
+  });
+  if (one) return true;
+  const several = names().filter((name) => holds(name.at(-1)!) && (holds(name[0]) || !givenNames.has(name.at(-1)!)));
+  const all = parts(several.flat());
+  return several.length > 1 && long.every((w) => all.includes(w)) && initials.every((i) => several.some((name) => name[0][0] === i));
+}
+
+/** Operations, signs, diseases and devices named after someone, with the words that tell them from a patient with that
+ * surname: "Ross procedure", "Miller 2 easy", not "Ross TKA" or "Miller 2 level ACDF". */
+const EPONYM = new RegExp(
+  `^(?:${[
+    ["ross|norwood|konno|glenn|cox|david|warren", "procedure|operation"],
+    ["glenn|warren", "shunt"],
+    ["cox|barnes", "maze"],
+    ["horner|turner|hunter|williams|noonan|hurler|pfeiffer|conn", "syndrome"],
+    ["conn", "adenoma"],
+    ["lambert", "eaton"],
+    ["pierre", "robin"],
+    ["prader", "willi"],
+    ["smith", "(?:(?:and|&) )?nephew"],
+    ["graves|addison|wilson", "disease(?![ \\t]+of)"],
+    ["addison", "crisis"],
+    ["bell", "palsy"],
+    ["cantrell", "pentalogy"],
+    ["baker", "cyst"],
+    ["morton", "neuroma"],
+    ["berry", "aneurysms?"],
+    ["ewing", "sarcoma"],
+    ["mcdonald", "cerclage"],
+    ["jones|bennett", "fracture"],
+    ["weber", "[abc](?=[ \\t]*(?:$|[\\n,;.)]|ankle|fib|fracture|fx|distal|orif|left|right|[lr]\\b))"],
+    ["murphy|moses", "sign(?![ \\t]+out)"],
+    ["allen|lachman", "test"],
+    ["miller", "blade|[0-4](?=[ \\t]*(?:$|[\\n,;)]|\\.(?!\\d)|easy|grade|view|blade))"],
+    ["murphy", "eye"],
+    ["cook|hickman", "catheter(?![ \\t]+ablation)"],
+    ["swan", "ganz|catheter|floated"],
+    ["allen|jackson|wilson", "table|frame|stirrups"],
+    ["jackson", "pratt|rees"],
+    ["taylor", "spatial"],
+    ["hudson", "mask"],
+    ["kelly|allis|allen|babcock", "clamps?"],
+    ["simpson|elliot", "forceps"],
+    ["richardson|thompson", "retractors?"],
+    ["harrington", "rods?"],
+    ["graham", "patch"],
+    ["cooper", "ligament"],
+    ["edwards", "sapien"],
+    ["blake", "drains?"],
+    ["bard", "port"],
+    ["austin", "bunionectomy"],
+    ["moore|austin moore|thompson", "hemi"],
+    ["henry|thompson|gibson|watson[ -]jones", "approach"],
+  ]
+    .map(([name, after]) => `(?:${name.replace(" ", "[ \\t]+")})(?:['’]s?)?[ \\t]+(?:${after})`)
+    .join("|")})(?![\\w:])`,
+  "i",
+);
+/** A germ by the initial of its first word, and short forms written the same way: "Pt E. coli", "T. bili 3", "A. fib". */
+const NOT_INITIAL =
+  /^(?:e\.[ \t]?(?:coli|faecalis)|c\.[ \t]?(?:diff|difficile|albicans)|s\.[ \t]?(?:aureus|epidermidis|pneumoniae|pyogenes)|k\.[ \t]?pneumoniae|h\.[ \t]?pylori|p\.[ \t]?aeruginosa|[td]\.[ \t]?bili|a\.[ \t]?fib)(?!\w)/i;
+
+/** The name that starts at `at`, or with `back` ends there: up to three words with their initials, on one line. */
+function nameBeside(text: string, at: number, back: boolean, staff: Staff): Span | null {
+  const from = back ? Math.max(0, at - 90) : at;
+  const near = back ? text.slice(from, at).replace(LABEL, "") : text.slice(at, at + 90);
+  const parts = back ? [...near.matchAll(NAME_PART)].reverse() : near.matchAll(NAME_PART);
+  const run: { w: string; start: number; end: number; kind: NamePart }[] = [];
+  let edge = back ? near.length : 0;
+  let comma = false;
+  const words = () => run.filter((p) => p.kind === "name" || p.kind === "maybe");
+  for (const m of parts) {
+    const [start, end] = [m.index, m.index + m[0].length];
+    const gap = back ? near.slice(end, edge) : near.slice(edge, start);
+    if (!(run.length ? /^,?[ \t]*$/ : TOUCHES).test(gap)) break;
+    const kind = namePart(m[0]);
+    if (!kind) break;
+    const p = { w: m[0], start, end, kind };
+    if (run.length && gap.startsWith(",") && p.kind !== "suffix") {
+      if (comma || words().length > (back ? 2 : 1)) break;
+      comma = true;
+    }
+    if (p.kind === "name" || p.kind === "maybe") {
+      const [first] = words();
+      if (first && wordClass(first.w) !== wordClass(p.w)) break;
+      const count = words().length;
+      if (count === 3) break;
+      if (count > 1 && staff.names().length) {
+        const [surname] = nameWords(staff.typed.slice(from + start, from + end));
+        if (staff.names().some((name) => name.at(-1) === surname)) break;
+      }
+    }
+    run.push(p);
+    edge = back ? p.start : p.end;
+  }
+  if (back) run.reverse();
+  // A word Gas knows needs the rest of a name beside it: two of a word no list has, a listed first name and a capital, or
+  // an initial. "R Long finger" has a side, not an initial.
+  const isName = (all: typeof run): boolean => {
+    if (all.every((p) => p.kind === "name")) return true;
+    const capital = wordClass(all[0].w) === "upper";
+    if (all.length === 1) return capital && run.some((p) => p.kind === "initial" && !/^[LR]$/.test(p.w));
+    return [all.some((p) => p.kind === "name"), all.some((p) => givenNames.has(p.w.toLowerCase())), capital].filter(Boolean).length > 1;
+  };
+  // "Stone removal" after a whole name, "to" before a surname, "R TKA" after one, and a particle with no surname are not
+  // the name.
+  for (let was = -1; was !== run.length; ) {
+    was = run.length;
+    const outer = back ? run[0] : run.at(-1);
+    const last = run.at(-1);
+    const all = words();
+    if (outer?.kind === "maybe" && (all.length > 2 || (all.length > 1 && !isName(all)))) run.splice(run.indexOf(outer), 1);
+    else if (run[0]?.kind === "suffix") run.shift();
+    else if (last && ((last.kind === "particle" && !(all.length && /^[A-Z][a-z]/.test(last.w))) || (/^[A-Za-z]$/.test(last.w) && !comma))) run.pop();
+  }
+  if (!words().length || !isName(words())) return null;
+  const span: Span = [from + run[0].start, from + run.at(-1)!.end];
+  const typed = text.slice(span[0], span[1] + 30);
+  return EPONYM.test(typed) || NOT_INITIAL.test(typed) ? null : span;
+}
+
+/** A label before a number that is no person's: a device, a lot, a room. */
+const THING_NUMBER = /\b(?:lot|batch|serial|s\/?n|ref\.?|model|udi|plate|room|rm)(?:\s+(?:no\.?|number))?[\s:#]*$/i;
+/** True for a record number, phone, e-mail or labelled birth date: not a web address, a device, or spaced values. */
+function isPersonal(f: Finding, text: string): boolean {
+  if (f.type === "CONTACT") return !/^(?:https?:|www\.|(?:\d+\.){3}\d+$)/i.test(f.text);
+  if (f.type === "DATE") return /^(?:d\.? ?o\.? ?b|date of birth|birth|born)/i.test(f.text);
+  return f.type === "ID" && /[a-z]{2}|\d{5}|\d{3}-\d\d-|^[a-z]?-?\d{4}$/i.test(f.text) && !THING_NUMBER.test(text.slice(Math.max(0, f.start - 20), f.start));
+}
+const namesBeside = (text: string, found: Finding[], staff: Staff): Span[] =>
+  found
+    .filter((f) => isPersonal(f, text))
+    .flatMap((f) => [nameBeside(text, f.start, true, staff), nameBeside(text, f.end, false, staff)])
+    .filter((span) => span !== null)
+    .filter((span) => !isStaff(span, staff));
+
 /** L-18: names in capitals, in lower case after a cue, and as "Last, First" before an age and sex. */
-function extraNames(text: string, typed: string): Span[] {
+function extraNames(text: string, typed: string, staff: Staff): Span[] {
   const out: Span[] = [];
   const add = (spans: Span[]) => {
     if (spans.length) out.push([spans[0][0], spans[spans.length - 1][1]]);
   };
+  // S-572: the surname after them goes too, unless that is another identifier's text ("Mr. J. DOB 3/4/1960").
+  for (const { index: at, 0: initials } of text.matchAll(CUED_INITIALS)) {
+    if (NOT_INITIAL.test(text.slice(at, at + 20))) continue;
+    const alone: Span = [at, at + initials.trimEnd().length];
+    const whole = nameBeside(text, at, false, staff) ?? alone;
+    // "Pt A. Okafor" is a patient, whoever is on the staff.
+    const patient = /(?:pt|patient|name)\.?\s*[:=-]?\s*$/i.test(text.slice(Math.max(0, at - 14), at));
+    if (patient || !isStaff(whole, staff)) out.push(alone, whole);
+  }
   CUE_ANY.lastIndex = 0;
   for (let m = CUE_ANY.exec(text); m; m = CUE_ANY.exec(text)) {
-    const { spans } = wordsForward(text, m.index + m[0].length);
-    if (!spans.length) continue;
+    const at = m.index + m[0].length;
     const title = m.groups?.title;
+    // S-572: "Mr. J. Smith", "Pt: J Smith": the initials go with the surname after them, or alone ("Mr. T. 80M").
+    const [initials] = /^(?:(?:[A-Z]\.[ \t]?)+|[A-Z][ \t]+(?=[A-Za-z]))/.exec(text.slice(at, at + 12)) ?? [];
+    if (NOT_INITIAL.test(text.slice(at, at + 20))) continue;
+    if (initials) {
+      const alone: Span | null = initials.includes(".") ? [at, at + initials.trimEnd().length] : null;
+      const whole = nameBeside(text, at, false, staff);
+      // In capitals a title needs a surname in capitals, as below: "MS J. flare", "MR. J. OYELARAN".
+      const span = title && title === title.toUpperCase() ? (whole && !/[a-z]/.test(text.slice(...whole)) ? whole : null) : (whole ?? alone);
+      if (span) {
+        if (!isStaff(span, staff)) out.push(span);
+        continue;
+      }
+    }
+    const { spans } = wordsForward(text, at);
+    if (!spans.length) continue;
     const cue = m.groups?.cue?.toLowerCase();
     const words = spans.map(([a, b]) => text.slice(a, b));
     const lower = wordClass(words[0]) === "lower";
@@ -1115,9 +1377,11 @@ export function findIdentifiers(
     if (found.some((f) => f.start === start && f.end === end)) continue;
     found.push({ type: "PLACE", text: text.slice(start, end), start, end });
   }
+  let names: string[][] | undefined;
+  const staff: Staff = { typed, names: () => (names ??= keepNames.map(nameWords).filter((name) => name.length)) };
   // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
   // another kind of identifier.
-  for (const [s0, e0] of extraNames(text, typed)) {
+  for (const [s0, e0] of [...extraNames(text, typed, staff), ...namesBeside(text, found, staff)]) {
     let start = s0,
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
