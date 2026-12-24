@@ -148,7 +148,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     "react-native": names({
       AccessibilityInfo: { announceForAccessibility: (text: string) => void spoken.push(text) },
       AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
-      Keyboard: { dismiss() {}, metrics: () => undefined },
+      Keyboard: { dismiss() {}, addListener: () => ({ remove() {} }), metrics: () => undefined },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },
       StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
       useWindowDimensions: () => ({ width: 375, height: 667, fontScale: textSize.scale }),

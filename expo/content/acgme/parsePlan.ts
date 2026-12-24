@@ -462,8 +462,31 @@ function weightsOn(text: string): Weighed[] {
   return found;
 }
 
+/** Of the mother's operations, those that are no birth: there "mom" in a later note is the patient's own mother. */
+const NO_BIRTH = /\b(?:hysterectomy|d ?(?:&|\+|and) ?[ce]|b?tl|tubal|uterine artery emboli[sz]ation|mastitis|breast abscess)(?!\w)/gi;
+/** The family of a woman who gives birth herself: "her mom", not "mom" alone. */
+const HER_FAMILY = /\b(?:(?:(?:her|his|foster|adoptive|(?:pt|patient)['’]?s)[ \t]+)+(?:mom|mum|mother)|step-?(?:mom|mum|mother|dad|father)|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|foc)\b/gi;
+const IN_LAW = /\b(?:mom|mum|mother|dad|father)[- ]in[- ]law\b/gi;
+const HER_MOTHER = /\b(?:mom|mum|mother|maternal|moc)\b/gi;
+const STAFF = String.raw`(?:nurse|rn|crna|tech|scrub|circulator|surgeon|resident|anesthesiologist)`;
+const SIBLING = String.raw`(?:(?:his|her|the|(?:pt|patient)['’]?s|twin|older|younger|big|little)[ \t]+)*(?:sister|brother|sibling)`;
+const KG = String.raw`(?<![\d.])\d{1,3}(?:\.\d+)?[ \t]?(?:kg|kilos?|lbs?|pounds?)\b`;
+/** S-805, S-806: "nurse 70 kg", "70 kg nurse" and "66 kg twin sister", where nothing follows that makes it a plan ("80 kg, RN to bring consent"). */
+const BYSTANDER = new RegExp(String.raw`(?<!\b(?:an?|as|retired|former|icu|or|er|neonatal|works?)[ \t]+)\b${STAFF}[ \t:]+(?:(?:is|wt|weight|weighs)[ \t:]+)*${KG}|${KG}[ \t]+(?:${STAFF}|${SIBLING})(?=[ \t]*(?:[,.;)\n]|$|(?:at|in|here|present)\b))`, "gi");
+/**
+ * S-803: the first line of a woman's own operation, with her family called a sister, who never is the patient: "hysterectomy
+ * 52F, her mom is 66 kg", "C/S 31F, guardian 66 kg". Where it is no birth and her age stands first, "mother 78F 60 kg" too.
+ */
+function asideOf(text: string): string {
+  const own = over(text, BYSTANDER);
+  if (!MOTHER_OP.test(own) || !PARENT_WORD.test(own)) return own;
+  const family = own.replace(IN_LAW, "sister").replace(HER_FAMILY, "sister");
+  const mother = family.search(HER_MOTHER), grown = family.search(ADULT);
+  return grown >= 0 && grown < mother && !MOTHER_OP.test(family.replace(NO_BIRTH, " ")) ? family.replace(HER_MOTHER, "sister") : family;
+}
+
 function ownWeight(said: string): { kg: number; words: string; kind: Kind } | undefined {
-  const text = unnamed(said);
+  const text = unnamed(asideOf(said));
   if (UNKNOWN.test(text) || PAIR_TAIL.test(text)) return undefined;
   const found = weightsOn(text), theirs = couldBeTheirs(found);
   const kid = KID.test(text), whose = caseOf(text, theirs);
@@ -514,12 +537,6 @@ export function weightSaid(text: string): string | undefined {
   return w && `${w.kind === "now" ? "now " : ""}${w.kg} kg`;
 }
 
-/** Of the mother's operations, those that are no birth: there "mom" in a later note is the patient's own mother. */
-const NO_BIRTH = /\b(?:hysterectomy|d ?(?:&|\+|and) ?[ce]|b?tl|tubal|uterine artery emboli[sz]ation|mastitis|breast abscess)(?!\w)/gi;
-/** The family of a woman who gives birth herself: "her mom", not "mom" alone. */
-const HER_FAMILY = /\b(?:(?:(?:her|his|foster|adoptive|(?:pt|patient)['’]?s)[ \t]+)+(?:mom|mum|mother)|step-?(?:mom|mum|mother|dad|father)|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|foc)\b/gi;
-const IN_LAW = /\b(?:mom|mum|mother|dad|father)[- ]in[- ]law\b/gi;
-const HER_MOTHER = /\b(?:mom|mum|mother|maternal|moc)\b/gi;
 /**
  * S-760: a note for a case that has its operation already, so that each word of family is read for who it is. For another
  * operation than a mother's, hers is left out ("mom G2P1 82 kg, C/S yesterday"). On a mother's own, a parent's word is read as

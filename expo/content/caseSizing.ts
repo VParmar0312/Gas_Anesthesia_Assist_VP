@@ -8,7 +8,7 @@
 import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
 import { clearAge } from "./acgme/board";
-import { planWords } from "./planRead";
+import { lineSays, planWords } from "./planRead";
 import { toolDefinitions, type ToolDefinition } from "./tools";
 // E-16: a weight field that asks for another basis never takes the measured weight (one rule, shared with U4.8).
 import { OTHER_WEIGHT } from "./weightBasis";
@@ -50,7 +50,8 @@ export function caseMeasures(c: GasCase): CaseMeasures {
   // S-760: read also where an undo left no text.
   const texts = c.planText || !read ? caseTexts(c) : [read, ...caseTexts(c)];
   for (const t of texts) {
-    const own = t === c.planText ? (read ?? "") : ofPlan.has(t) ? "" : t;
+    // S-804, S-750: any other line or note is read with the case: "mom 31F 82 kg here" is not the child's.
+    const own = t === c.planText ? (read ?? "") : ofPlan.has(t) ? "" : t === read || t === c.typed ? t : findWeightKg(t) || clearAge(t) ? lineSays(c, t) : "";
     if (m.weightKg === undefined) {
       const w = findWeightKg(own);
       if (w) {

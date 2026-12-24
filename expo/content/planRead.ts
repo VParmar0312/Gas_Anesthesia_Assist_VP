@@ -77,6 +77,10 @@ export function withNote(c: GasCase, clean: string, typed = clean, several = fal
   return written({ age: age ?? fits(ageSaid(line, words)), weight: another && !weight?.startsWith("now") ? undefined : weight });
 }
 
+/** S-804, S-750: the age and weight one line of the page gives by itself, read as a note on this case: its own weight first. */
+export const lineSays = (c: GasCase, line: string) =>
+  withNote({ ...c, planText: undefined, typed: undefined, planRead: written({ age: pageSays(c).age }), history: [] }, line);
+
 /** planRead of one page made of two copies; undefined where neither has any. */
 export function ofBoth(a: GasCase, b: GasCase): string | undefined {
   if (a.planRead === undefined && b.planRead === undefined) return undefined;
