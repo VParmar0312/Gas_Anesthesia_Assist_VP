@@ -80,6 +80,8 @@ test("S-627, S-629: the words of the operation and of the diagnosis stay, on the
     ["Cerclage McDonald 14w", "Cerclage McDonald 14w"],
     ["ankle fracture 38f orif", "ankle fracture"],
     ["femoral hernia incarcerated 77f geta", "femoral hernia incarcerated"],
+    ["dequervains 45f mac", "dequervains"],
+    ["uterus didelphys 34f hysteroscopy", "didelphys"],
   ])
     for (const text of [label(title), readCapture(title, []).parsed.clean]) assert.ok(text.includes(words), `${title} -> ${text}`);
 });

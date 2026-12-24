@@ -88,12 +88,16 @@ const RULE_LEAD = new RegExp(
     String.raw`\blimit\b[^\d,;\n]{0,25}`,
     // "if under 50 kg", "for weight over 120 kg", "LMA 4 above 50 kg".
     String.raw`\b(?:if|when|unless|for|patients?|pts)\b[^\d,;\n]{0,25}\b(?:under|over)`,
-    String.raw`\b(?:above|below|(?:less|more|greater) than|at least)`,
+    String.raw`\b(?:above|below|(?:less|more|greater|heavier|lighter) than|at least)`,
+    // "standard 70 kg adult", "max dose for 70 kg adult", "dose cap at 70 kg", "minimum weight 40 kg for this device".
+    String.raw`\b(?:assum(?:e|es|ing)|standard|average|typical|max(?:imum)? dose (?:for|at)|cap(?:ped|s)? at|(?<!(?:weight|wt|now|went|gone|is|back)[ \t]+)up to(?!.*\bfrom\b)|min(?:imum)? (?:weight|wt)|(?:weight|wt) (?:over|under|above|below))(?:[ \t]+(?:an?|of|is))?`,
+    // "acetaminophen 1 g over 50 kg".
+    String.raw`\d ?(?:g|mg|mcg|units?)[ \t]+(?:over|under)`,
   ].map((x) => `(?:${x})[ \\t]*$`).join("|"),
   "i",
 );
 /** "for 120 kg or more", "when 120 kg or greater". */
-const RULE_TAIL = /^[ \t]*(?:or|and)[ \t]+(?:more|greater|over|above|less|under|below|heavier|lighter)\b/i;
+const RULE_TAIL = /^[ \t]*(?:or|and)[ \t]+(?:more|greater|over|above|less|under|below|heavier|lighter|up)\b/i;
 /** "50-70 kg", "80 to 85 kg": which of them it is, is not said. */
 const RANGE_LEAD = /\d(?:[-–]|[ \t]+to[ \t]+)$|\bbetween[ \t]+\d[\d.]*[ \t]+and[ \t]+$/i;
 const NOW_LEAD = leads(`(?:${NOW_WORDS})`);
@@ -141,6 +145,29 @@ const CHILD = /\b(?:\d|1[0-7])[ -]?(?:yo|y\/o|y\.o\.?|yrs?|years?|y) ?[mf]?(?!\w
 const OBSTETRIC = /\bg\d+ ?p\d|\b(?:c\/s|c-?section|cesarean|caesarean|pregnan\w*|gravid|labou?r|parturient|iup|postpartum|l&d|macrosomia)\b/i;
 /** S-651: a line that opens with a newborn is about the newborn, though it names a C-section or G2P1: those are the mother's. */
 const NEWBORN_FIRST = /^\W*(?:(?:ex-?)?(?:premie|preterm|premature|term|full-?term)[ -]+)?(?:neonat(?:e|al)|newborn|infant|DOL ?#?\d+|\d{1,3}[ -]?(?:d|days?|wks?|weeks?|mos?|months?)[ -]?(?:old|o)\b)(?!['’]s?\b)/i;
+/** S-651: where a line starts to speak of the mother: her words, the birth's, or an adult's age. */
+const MOTHER = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)|${OBSTETRIC.source}|${ADULT.source}|\b(?:placenta\w*|pph|ptl|btl|tubal)\b`, "i");
+const NEWBORN_WORD = /\b(?:newborn|neonat(?:e|al)|infant|pree?mie|DOL ?#?\d+)\b(?!['’]s?\b|[- ](?:size|team|resus\w*|expected|delivered|deliver[yi]\w*|demise|warmer))/i;
+/** These name a baby only with its weight beside them: "6 wk" may be a pregnancy's. */
+const SMALL_ONE = /\b(?:baby|bb|bg|preterm|\d\d ?-?weekers?|\d{1,3} ?-?(?:wks?|weeks?|mos?|months?|wo|do))\b/i;
+const NOT_BORN = /\b(?:EFW|f(?:o)?et(?:al|us)|expected|est(?:imated)?|twins|triplets|breech|vertex|transverse|LGA|SGA|IUGR|decels?|NRFHT|macrosomic|prior|previous|last)\b/i;
+/**
+ * S-651: true when the patient is the newborn wherever its word stands ("TEF repair newborn 3.1 kg, mom C/S 85 kg", "6 wk
+ * pyloric stenosis 4 kg, mom postpartum 80 kg"): it, and any weight under 20 kg with the operation, come before the mother.
+ */
+function aboutNewborn(text: string): boolean {
+  if (NEWBORN_FIRST.test(text)) return true;
+  const at = text.search(MOTHER);
+  const head = at < 0 ? text : text.slice(0, at);
+  if (NOT_BORN.test(head)) return false;
+  const kgs = [...head.matchAll(/(?<![\w/.])(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kilograms?|lbs?|pounds?)\b(?!\s*\/)/gi)].map((m) => Number(m[1]) * (/^k/i.test(m[2]) ? 1 : LB_TO_KG));
+  if (kgs.some((kg) => kg >= 20)) return false;
+  if (NEWBORN_WORD.test(head)) return true;
+  // "baby 3.4 kg, mom 85 kg" names no operation of the baby's.
+  const rest = head.replace(SMALL_ONE, " ").replace(/\b(?:girl|boy|weight|weighs|wt|is|and|with|at|kgs?|lbs?|old|now)\b/gi, " ");
+  return kgs.length > 0 && SMALL_ONE.test(head) && /[a-z]{2,}/i.test(rest);
+}
+
 /** Within this, two numbers are one weight written twice ("82 kg (180 lb)"). */
 const SAME = 0.08;
 /** S-485: in one unit they are two weights ("wt 86 kg (stated 80 kg)") unless rounding explains it. */
@@ -156,6 +183,8 @@ export function findWeightKg(text: string): [number, string] | undefined {
   type Kind = "now" | "plain" | "thing" | "parent" | "relative" | "newborn" | "unsure" | "weak" | "change" | "other";
   const found: { kg: number; metric: boolean; words: string; kind: Kind; bw?: boolean; donor?: boolean; its?: boolean }[] = [];
   let from = 0;
+  const newborn = aboutNewborn(text);
+  const hers = text.search(MOTHER);
   for (const m of text.matchAll(
     /(?<![\w/.])(\d{1,3}(?:\.\d{1,2})?)\s*(kg|kgs|kilograms?|lbs?|pounds?)\b(?!\s*\/(?!\s*(?:\d|[A-Z]BW\b|(?<=\s)[a-z]{4})))/gi,
   )) {
@@ -197,7 +226,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
     else if (PAIR_LEAD.test(before)) kind = "unsure";
     else if (/\brecipient(?:\W+is)?[\w ]*,[ \t]*$/i.test(before)) kind = "parent";
     else if (PARENT_LEAD.test(before)) kind = /recipient\W[^,;.\n]*$/i.test(before) && !/donor/i.test(text) ? "plain" : "parent";
-    else if (kg >= 20 && NEWBORN_FIRST.test(text) && PARENT_BY.test(before)) kind = "parent";
+    else if (kg >= 20 && newborn && (PARENT_BY.test(before) || (hers >= 0 && hers < m.index && NEWBORN_WORD.test(text.slice(0, hers))))) kind = "parent";
     else if (said(ACTUAL_TAIL)) kind = "now";
     else if (BASIS_LEAD.test(before) || PAST_TIME.test(after)) kind = "other";
     else if (THING_LEAD.test(before)) kind = "thing";
@@ -216,7 +245,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
   }
   const grown = text.search(ADULT), small = text.search(CHILD);
   const birth = /\b(?:born|delivered|uncomplicated|normal|s\/p|via)\b/i.test(text) && !/\bg\d+ ?p\d/i.test(text);
-  const ob = OBSTETRIC.test(text) && !NEWBORN_FIRST.test(text) && !(birth && small >= 0 && grown < 0);
+  const ob = OBSTETRIC.test(text) && !newborn && !(birth && small >= 0 && grown < 0);
   const adult = (ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small));
   // No adult weighs under 20 kg: what is left under that is a change, a load or a baby.
   if (adult) for (const f of found) if (f.kind === "thing" && f.kg >= 40) f.kind = "plain";
@@ -226,6 +255,8 @@ export function findWeightKg(text: string): [number, string] | undefined {
     const left = found.filter((f) => kinds.includes(f.kind));
     if (!left.length) continue;
     const { kg, words, kind, metric } = left[0];
+    // A donor's own operation: "dad 90 kg donating kidney to 20 kg son, donor nephrectomy" is not the child's.
+    if (/\bdonor (?:nephrectomy|hepatectomy|lobectomy)/i.test(text) && found.some((f) => f.kg > 2 * kg)) return undefined;
     // "newborn 3.2 kg, mom 80 kg" is the newborn's; "G2P1, baby 3.4 kg" is not the patient's; "baby 3.4 kg, mom 85 kg" says neither.
     // "BW 0.9 kg, last weight 23 kg": a plain number far under the patient's own earlier one is a birth weight or a change.
     if (kind === "plain" && left[0].bw && found.some((f) => f.kind === "weak")) return undefined;

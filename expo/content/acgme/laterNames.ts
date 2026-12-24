@@ -263,7 +263,8 @@ const TITLE_WORDS = new Set(
     "bicep blepharo bur chorda collarbone conjunctivo crossbite dacro detach endovein idh ivcf jpouch lasso onco plastibell nuchal ama " +
     "succenturiate velamentous funic vertex eclamptic preeclamptic nulliparous grandmultip vbacs surrogacy lapa colons malrot imperf " +
     "orchio circumc vur quint apld rima asif tems cavc rirs infix tagt laac mics vaaft sems gjet avgg hagl evds cvads hick avms sics " +
-    "odynophagia canaliculus colono voc acs spml drooling vitx pituit acous subocc tofr asds pemf"
+    "odynophagia canaliculus colono voc acs spml drooling vitx pituit acous subocc tofr asds pemf " +
+    "dequervain dequervains didelphys dogbite foetal"
   ).split(" "),
 );
 const inLists = (w: string) =>

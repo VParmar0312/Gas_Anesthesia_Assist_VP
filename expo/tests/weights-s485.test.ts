@@ -95,3 +95,54 @@ test("S-651: a line that opens with a newborn never gets the mother's weight, wh
   ];
   for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
 });
+
+test("S-651: a newborn's line is the newborn's wherever the word stands, and a mother's line stays hers", () => {
+  const lines: [string, number | undefined][] = [
+    ["baby boy 2.9 kg TEF, mom G2P1 85 kg", 2.9],
+    ["baby girl 3.1 kg gastroschisis, mother postpartum 82 kg", 3.1],
+    ["TEF repair newborn 3.1 kg, mom C/S 85 kg", 3.1],
+    ["PDA ligation 1.1 kg neonate, mom C-section 85 kg", 1.1],
+    ["0730 newborn 2.2 kg gastroschisis, mom C/S 77 kg", 2.2],
+    ["preemie 1.4 kg PDA ligation, mom C-section 80 kg", 1.4],
+    ["ex 26 wk 2.4 kg RIH, mom postpartum 71 kg", 2.4],
+    ["6 wk pyloric stenosis 4.0 kg, mom postpartum 80 kg", 4],
+    ["9 mo hernia 8.5 kg, mom postpartum 70 kg", 8.5],
+    ["newborn 3 kg TEF, G2P1 85 kg C/S", 3],
+    ["newborn TEF, G2P1 85 kg C/S", undefined],
+    ["newborn TEF\nmom C/S\n85 kg", undefined],
+    // The mother's still.
+    ["baby breech 3.4 kg, C/S mom 80 kg", 80],
+    ["32 wk IUGR baby 1.4 kg, C/S 71 kg", 71],
+    ["prior baby 9 lb, TOLAC 90 kg", 90],
+    ["38 wks labor epidural 88 kg baby 3.3 kg", 88],
+    ["6 wk postpartum lap chole 77 kg", 77],
+    ["postpartum BTL 82 kg, newborn 3.4 kg healthy", 82],
+    ["2 week old C/S wound infection 82 kg washout", 82],
+    ["2 wk nausea lost 5 kg, 34F pregnant 62 kg appy", 62],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
+
+test("S-652: more rules in words give no weight", () => {
+  for (const line of ["acetaminophen 1 g over 50 kg", "heparin for anyone heavier than 80 kg", "80 kg and up get 2 tabs"])
+    assert.equal(findWeightKg(line), undefined, line);
+  assert.equal(findWeightKg("acetaminophen 1 g over 50 kg, pt 62 kg")?.[0], 62);
+});
+
+test("S-652: a donor's own case and a number for anybody give no weight; the patient's own beside them stays", () => {
+  const lines: [string, number | undefined][] = [
+    ["dad 90 kg donating kidney to 20 kg son, donor nephrectomy", undefined],
+    ["living related donor hepatectomy, donor 68 kg, recipient child 12 kg", undefined],
+    ["34F lap donor nephrectomy 66 kg (145 lb)", 66],
+    ["7yo living donor kidney transplant 18 kg, donor (father) 90 kg", 18],
+    ["standard 70 kg adult", undefined],
+    ["max dose for 70 kg adult is 490 mg", undefined],
+    ["dose cap at 70 kg", undefined],
+    ["up to 100 kg", undefined],
+    ["minimum weight 40 kg for this device", undefined],
+    ["52M TKA 98 kg, cefazolin 3 g if weight over 120 kg", 98],
+    ["6 yo T&A standard GETA 21 kg", 21],
+    ["45F, average build, 70 kg", 70],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
