@@ -117,6 +117,17 @@ for example to correct a wrong date that stops Gas finding the entry. If nothing
 under the table ("Showing 1 to 10 of 240 entries"), and does the page show an academic year, a date range, a filter, tabs or a
 menu? If nothing is decided: Gas offers "Not on ACGME" for a deleted entry only when the list gives a total and shows none of those.
 
+**GAS2-S9-16: glycopyrrolate beside neostigmine** (content/caseSetupBodies.ts, 15 set-up pages). Jaffe 6e gives 0.01 mg/kg with
+neostigmine 0.07 mg/kg; the label ratio on Gas's glycopyrrolate page (0.2 mg for each 1 mg) would give 0.014 mg/kg. Choices: (a)
+keep each as its source says; (b) add the label ratio on those pages. For an attending. If nothing is decided: (a).
+
+**GAS2-S9-17: calculators at the largest text** (S-423). Several screens of caution stand before the first input (y 1920 to 3943 on
+an iPhone SE). Choices: (a) leave it; (b) at those sizes only, a button above the caution that goes to the first input; (c) the
+caution under the inputs, where the pinned result can be read first. If nothing is decided: (a).
+
+**GAS2-S4-4, measured again:** at the largest text the first crisis protocol starts at y 2010 on an iPhone SE, about three screens
+down, not one. The default (c), leave it, holds until you choose.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
