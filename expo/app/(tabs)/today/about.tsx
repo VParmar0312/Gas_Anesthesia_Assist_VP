@@ -560,6 +560,11 @@ function SettingsForm() {
           before sharing. Native export uses the system share sheet; choose a
           trusted destination.
         </Notice>
+        {/* S-395: said before a file is taken for a whole backup. */}
+        <Txt>
+          Each file below holds only a part. Your case templates, rotations and
+          case targets are only in Back up Gas.
+        </Txt>
         <AsyncButton
           subtle
           title="Export case backup (JSON)"

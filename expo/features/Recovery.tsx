@@ -170,13 +170,15 @@ export default function Recovery() {
                 }
               />
             )}
-            <Button
-              title={`Reset ${name}`}
-              subtle
-              onPress={() =>
-                ask(STORES, { label: `Reset ${name}`, action: reset(store), lock: Object.is(store, appLockStore) })
-              }
-            />
+            {store.notCopied ? null : (
+              <Button
+                title={`Reset ${name}`}
+                subtle
+                onPress={() =>
+                  ask(STORES, { label: `Reset ${name}`, action: reset(store), lock: Object.is(store, appLockStore) })
+                }
+              />
+            )}
           </React.Fragment>
         ))}
       {at === STORES ? answer : null}

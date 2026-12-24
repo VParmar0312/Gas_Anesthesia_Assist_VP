@@ -11,19 +11,38 @@ export type StoreState = {
   loaded: boolean;
   error: string | null;
   writeError?: string | null;
+  notCopied?: boolean;
 };
 
 export function storeProblems(states: StoreState[]): string[] {
-  return states.filter((s) => s.loaded && s.error).map((s) => s.name);
+  return states.filter((s) => s.loaded && s.error && !s.notCopied).map((s) => s.name);
 }
 
 export const listOf = (names: string[]) =>
   names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
+/**
+ * S-490: the phone refused the first copy of the cases of v1.0.0. They are shown from where that version keeps them, and
+ * the resident changed nothing, so this is not "your last change".
+ */
+export const NOT_COPIED =
+  "Gas could not save its own copy of your older cases on this phone. They are safe where they are. Free some storage on the phone, then open Gas again.";
+
+/** S-490: they could not be read either. There is no previous copy of them, and a reset would hide them for good. */
+export const OLDER_UNREAD =
+  "Gas could not read your older cases on this phone, so it changes nothing there. They are kept as they were. In Preferences & data, Storage recovery exports them.";
+/** Said by a full restore on such a phone, which adds the rest. */
+export const OLDER_NOT_ADDED = (n: number) =>
+  `Older log: ${n} not added, for Gas could not read the older cases on this phone. Keep the backup file: it holds ${n === 1 ? "it" : "them"}.`;
+
 /** Y-07b: stores whose last change the phone refused, but whose saved data reads normally. */
 export function storeWriteProblems(states: StoreState[]): string[] {
-  return states.filter((s) => s.loaded && !s.error && s.writeError).map((s) => s.name);
+  return states.filter((s) => s.loaded && !s.error && s.writeError && s.writeError !== NOT_COPIED).map((s) => s.name);
 }
+export const notCopiedText = (states: StoreState[]): string | null =>
+  states.some((s) => s.writeError === NOT_COPIED) ? NOT_COPIED : null;
+export const olderUnreadText = (states: StoreState[]): string | null =>
+  states.some((s) => s.loaded && s.error && s.notCopied) ? OLDER_UNREAD : null;
 
 export function storeWriteText(names: string[]): string | null {
   if (!names.length) return null;

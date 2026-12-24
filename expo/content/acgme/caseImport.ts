@@ -192,13 +192,14 @@ export const readColumn = (columns: CaseList["columns"], as: ImportColumn): numb
 
 /**
  * S-605: said of a place, an operation, a technique or an age that is another than the case's own. Such a column is not read
- * even when the list has no other. "Postop procedure" is the one that was done.
+ * even when the list has no other. "Postop procedure" is the one that was done. S-639: "last" and "history" are earlier ones.
  */
+const earlier = "\\bprev(?:ious)?\\b|\\bprior\\b|\\bpast\\b|\\blast\\b|\\bhistory\\b|\\bhx\\b";
 const notItsOwn: Partial<Record<ImportColumn, RegExp>> = {
   age: new RegExp(anotherAge),
-  site: /post-?\s?op|\breferr|\bprev(?:ious)?\b|\bprior\b|\bpast\b|fracture/,
-  procedure: /\bprev(?:ious)?\b|\bprior\b|\bpast\b/,
-  anesthesia: /\bprev(?:ious)?\b|\bprior\b|\bpast\b/,
+  site: new RegExp(`${earlier}|post-?\\s?op|\\bpacu\\b|\\brecovery\\b|\\bdischarge|\\btransfer|\\breferr|fracture`),
+  procedure: new RegExp(earlier),
+  anesthesia: new RegExp(earlier),
 };
 /** The columns with those that are not the case's own ignored, and the fields that are owed for it on every row. */
 function ownColumns(columns: CaseList["columns"]): { columns: CaseList["columns"]; owed: Set<ImportColumn> } {
@@ -469,17 +470,31 @@ function rowAge(columns: CaseList["columns"], cells: string[], at: number, unit?
   return bands.size === 1 ? [...bands][0] : undefined;
 }
 
-/** A header that a column of units can have without the word age: "Units", "Y/M", or none. */
-const mayBeUnit = /^\W*$|\bunits?\b|\buom\b|\b(?:y|yrs?|years?)\W+(?:m|mos?|months?)\b/;
+/** A header that a column of units can have without the word age: "Units", "Y/M", "Mo/Yr", "Measure", or none. */
+const mayBeUnit = /^\W*(?:measure|period)?\W*$|\bunits?\b|\buom\b|\b(?:y|yrs?|years?)\W+(?:m|mos?|months?)\b|\b(?:m|mos?|months?)\W+(?:y|yrs?|years?)\b/;
+/** S-638: apart from the age, a header with any other word is of another thing: "LOS units", "Units of blood". */
+const onlyUnit = (h: string) => !h.replace(/\b(?:units?|uom|of|measure|period|time|or|y|yrs?|years?|m|mos?|months?|w|wks?|weeks?|d|days?)\b|\W/g, "");
+/** S-638: a header that is as often of a shift or a metric; apart from the age also of a ward, or of anything when it is blank. */
+const weakUnit = (h: string, apart: boolean) => (apart ? /^\W*(?:measure|period|unit)?\W*$/ : /^\W*(?:measure|period)\W*$/).test(h);
+/** How long something took, which has units of its own: "LOS", "Hospital stay", "Case duration". */
+const howLong = /\blos\b|\bstay\b|\bduration\b|\blength\b/;
+/** Said of a number that months, weeks or days can be the units of, whatever else the column was taken for. */
+const counted = new RegExp(`${howLong.source}|\\btime\\b|\\bdays\\b`);
+const ofSomeAge = new RegExp(`\\bage\\b|${anotherAge}`);
+/** A clock, a day or a code of four figures or more is no number of months or days. */
+const noCount = (x: string) => /^\d{1,2}:\d\d|^\d{4,}$/.test(x) || isDate(x);
 /**
  * S-606: the columns with that of the ages' units named, by its header or by the units in it, and where it is. -1 when the ages
- * have a unit that Gas cannot tell: its column is dropped unread, or each cell is "Day", which can be a ward. `body`: the rows
+ * have a unit that Gas cannot tell: its column is dropped unread, or what is in it can be a ward or a shift. `body`: the rows
  * whose cells stand under their own headers.
+ * S-638: the units need not stand beside the age. Those right after a length of stay are its own, unless the age is next.
+ * `unsure`: the list has other numbers that they can be of.
  */
-function ageUnits(columns: CaseList["columns"], body: ListRow[]): { columns: CaseList["columns"]; unitAt?: number } {
+function ageUnits(columns: CaseList["columns"], body: ListRow[]): { columns: CaseList["columns"]; unitAt?: number; unsure?: boolean } {
   const cells = (at: number) => body.map((r) => (r.cells[at] ?? "").trim()).filter(Boolean);
+  const onlyUnits = (at: number) => cells(at).length > 0 && cells(at).every(unitOf);
   // One word not known beside "months" and "years" makes no other column of it; under no header "M" is a sex.
-  const hasUnits = (at: number) => cells(at).some((x) => x.length > 1 && unitOf(x)) || (/\w/.test(columns[at].header) && cells(at).length > 0 && cells(at).every(unitOf));
+  const hasUnits = (at: number) => cells(at).some((x) => x.length > 1 && unitOf(x)) || (/\w/.test(columns[at].header) && onlyUnits(at));
   const all = columns.map((c, i) => {
     // "Age type" with "Months" in it is no age, and "Age (unit)" with "8 mo" is.
     if (c.as === "age" && hasUnits(i)) return { ...c, as: "age unit" as const };
@@ -488,10 +503,36 @@ function ageUnits(columns: CaseList["columns"], body: ListRow[]): { columns: Cas
   const named = all.findIndex((c) => c.as === "age unit");
   if (named >= 0) return { columns: all, unitAt: named };
   const age = readColumn(all, "age");
-  const beside = age < 0 ? undefined : [age + 1, age - 1].find((at) => all[at] && all[at].as !== "dropped" && mayBeUnit.test(words(all[at].header)) && hasUnits(at));
-  if (beside !== undefined && cells(beside).some((x) => !/^day$/i.test(x)))
-    return { columns: all.map((c, i) => (i === beside ? { ...c, as: "age unit" } : c)), unitAt: beside };
-  const unread = beside !== undefined || all.some((c) => c.as === "dropped" && ageUnit.test(words(c.header)));
+  const near = [age + 1, age - 1];
+  const weak = (at: number) => weakUnit(words(all[at].header), !near.includes(at));
+  // "Months", "yrs": a word that is of no shift ("Days") and no ward ("M", "W").
+  const written = (at: number) => cells(at).some((x) => x.length > 1 && /[ymw]/.test(unitOf(x) ?? ""));
+  const isUnits = (at: number) => all[at].as !== "dropped" && mayBeUnit.test(words(all[at].header)) && hasUnits(at) && (!weak(at) || written(at) || onlyUnits(at));
+  const sure = (at: number) => (weak(at) ? written(at) && onlyUnits(at) : cells(at).some((x) => !/^day$/i.test(x) && unitOf(x)));
+  const numbers = (at: number) => {
+    const c = all[at];
+    if (!c || at === age || c.as === "date" || (c.as === "age" && ageOf(c.header) === ageOf(all[age].header))) return false;
+    const h = words(c.header);
+    if (c.as === "dropped") return counted.test(h) || ofSomeAge.test(h);
+    const named = c.as === "age" || counted.test(h);
+    // One of a kind that has another column to read is not read either: "Surgery interval" beside "Procedure".
+    return (named || c.as === "ignored" || readColumn(all, c.as) !== at) && cells(at).some((x) => (named || /^\W*\d/.test(x)) && !noCount(x));
+  };
+  /** Whether the units at `i` are those of a stay: not when the age is next. */
+  const ofStay = (i: number) => {
+    const at = i - 1;
+    return i !== age - 1 && at !== age && !!all[at] && all[at].as !== "dropped" && howLong.test(words(all[at].header)) && numbers(at);
+  };
+  const order = [...near, ...all.flatMap((c, i) => (near.includes(i) || !onlyUnit(words(c.header)) ? [] : [i]))];
+  const found = age < 0 ? [] : order.filter((i) => all[i] && isUnits(i) && !ofStay(i));
+  const at = found.find(sure);
+  if (at !== undefined)
+    return {
+      columns: all.map((c, i) => (i === at ? { ...c, as: "age unit" } : c)),
+      unitAt: at,
+      unsure: at === age - 1 ? numbers(at - 1) : at !== age + 1 && all.some((_, i) => numbers(i)),
+    };
+  const unread = found.length > 0 || all.some((c) => c.as === "dropped" && ageUnit.test(words(c.header)));
   return { columns: all, unitAt: unread ? -1 : undefined };
 }
 
@@ -859,7 +900,7 @@ export function readCaseList(
     return readGasExport(head, body, existing, defaults, random, trashed, residency, pairs, order);
   const { columns: own, owed } = ownColumns(head.map((h) => ({ header: h, as: classifyHeader(h) })));
   const aligned = trustedRows(body, own);
-  const { columns, unitAt } = ageUnits(own, body.filter((_, i) => aligned[i]));
+  const { columns, unitAt, unsure } = ageUnits(own, body.filter((_, i) => aligned[i]));
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
   const columnOf = new Map(columns.map((c) => [c.as, readColumn(columns, c.as)]));
   /** The columns with somebody's name for the attending, read or not. */
@@ -889,7 +930,9 @@ export function readCaseList(
     ) as 1 | 2 | 3 | 4;
     const caseId = uniqueCaseId(ids, random);
     ids.add(caseId);
-    const ageBand = rowAge(columns, cells, columnOf.get("age") ?? -1, unitAt === undefined ? undefined : (cells[unitAt] ?? ""));
+    const ageIn = (unit?: string) => rowAge(columns, cells, columnOf.get("age") ?? -1, unit);
+    const inUnit = ageIn(unitAt === undefined ? undefined : (cells[unitAt] ?? ""));
+    const ageBand = unsure && ageIn() !== inUnit ? undefined : inUnit;
     const missing = [
       ageBand ? "" : "age band",
       asa ? "" : "ASA",

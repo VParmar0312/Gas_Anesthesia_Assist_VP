@@ -7,12 +7,13 @@ import { isHeldWaiting, mayBeOffered } from "../content/acgme/filingStatus";
 import { uniqueCaseId } from "../content/acgme/caseModel";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
 import { type InboxItem, NOTE_LIMIT } from "../content/acgme/siriInbox";
+import { stillInTrash } from "../content/acgme/trash";
 import { givenCases, unsureCases } from "../content/caseWorkspace";
 import { withTrainingDepth } from "../content/onboarding";
 import { addRotations } from "../content/rotations";
 import { isSample, withoutSamples } from "../content/sample";
 import { localDate } from "../content/serviceDay";
-import { listOf, storageText } from "../content/storeHealth";
+import { listOf, OLDER_NOT_ADDED, storageText } from "../content/storeHealth";
 import { chooseUse } from "../content/useModes";
 import { fullBackupJson, mergeById, workspaceJson, type BackupFile, type BackupRest } from "../content/workspaceBackup";
 import {
@@ -85,7 +86,7 @@ function waitingOnBoard(board: PlannedCase[]): PlannedCase[] {
   const elsewhere = new Set([
     ...acgmeCaseStore.snapshot().data.map((c) => c.caseId),
     ...workspaceStore.snapshot().data.map((c) => c.draft.caseId),
-    ...trashStore.snapshot().data.map((t) => t.case.caseId),
+    ...stillInTrash(trashStore.snapshot().data, new Date()).map((t) => t.case.caseId),
   ]);
   return board.filter((p) => !p.loggedAt && !elsewhere.has(p.draft.caseId));
 }
@@ -170,7 +171,8 @@ export async function backUpGas(): Promise<string | null> {
 export async function beforeFullRestore(file: BackupFile): Promise<boolean> {
   const stores = [acgmeCaseStore, workspaceStore, trashStore, filingStore, ...OTHERS];
   await Promise.all(stores.map((s) => s.load()));
-  mustRead(...stores);
+  // S-490: nothing in Gas can mend v1.0.0's own cases, so they hold back only the older log (restoreRest).
+  mustRead(...stores.filter((s) => !(s as StoreView<unknown>).notCopied));
   const data = { ...preferencesStore.snapshot().data, ...file.rest?.settings };
   if (!preferencesStore.reads(JSON.stringify({ version: 1, data })))
     throw Error("The settings in this backup are damaged.");
@@ -246,7 +248,9 @@ export async function restoreRest({ parts, rest, exportedAt }: BackupFile, newPh
     await store.update((v) => more(v).merged);
     said.push(`${name}: added ${added}.`);
   };
-  await add("Older log", caseStore, (v) => mergeById(v, rest.olderCases, (c) => c.id));
+  if (caseStore.notCopied && caseStore.snapshot().error) {
+    if (rest.olderCases.length) said.push(OLDER_NOT_ADDED(rest.olderCases.length));
+  } else await add("Older log", caseStore, (v) => mergeById(v, rest.olderCases, (c) => c.id));
   await add("Case templates", templateStore, (v) => mergeById(v, rest.templates, (t) => t.id));
   await add("Rotations", rotationStore, (v) => {
     const merged = addRotations(v, rest.rotations);

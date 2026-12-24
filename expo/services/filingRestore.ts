@@ -6,7 +6,7 @@
 import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, pressedMark, wasPressed, type FilingState } from "../content/acgme/filingStatus";
-import type { Trashed } from "../content/acgme/trash";
+import { stillInTrash, type Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
 import { localDate } from "../content/serviceDay";
@@ -43,7 +43,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
   if (b.kind === "workspace" && s.workspace.snapshot().error)
     throw Error("Gas could not read your cases. Recover them below, then restore the backup.");
-  const rows = new Set([...s.log.snapshot().data, ...s.trash.snapshot().data.map((t) => t.case)].map((c) => c.caseId));
+  const rows = new Set([...s.log.snapshot().data, ...stillInTrash(s.trash.snapshot().data, now).map((t) => t.case)].map((c) => c.caseId));
   const logTo =
     b.kind === "workspace" && b.logTo !== undefined && rows.size
       ? b.cases.reduce((to, c) => (rows.has(c.draft.caseId) && (c.loggedAt ?? "") > to ? c.loggedAt! : to), b.logTo)
@@ -91,7 +91,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
  */
 export async function receiveGone({ filing, log, trash, workspace }: FilingStores, gone: States, now: Date): Promise<void> {
   if (!Object.keys(gone).length) return;
-  const cases = [...log.snapshot().data, ...trash.snapshot().data.map((t) => t.case)];
+  const cases = [...log.snapshot().data, ...stillInTrash(trash.snapshot().data, now).map((t) => t.case)];
   const here = new Set([...cases, ...workspace.snapshot().data.map((c) => c.draft)].map((c) => c.caseId));
   const plan = (states: States): States => {
     // S-655: of a case that is here, one held there tells only of the press.

@@ -6,7 +6,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
  * leaves the phone: these are local notifications, not push.
  */
 import React from "react";
-import { Platform, useWindowDimensions, View } from "react-native";
+import { AppState, Platform, useWindowDimensions, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { refusedText } from "./case/undoDelete";
 import { Revealed } from "./Refused";
@@ -53,7 +53,15 @@ if (native)
     handleNotification: async () => FOREGROUND_NOTICE,
   });
 
-async function reschedule(reminder: Reminder | null, weekly: boolean) {
+// S-099: one change at a time, so an "off" right after an "on" cancels what the "on" scheduled.
+let queue: Promise<void> = Promise.resolve();
+const inTurn = (change: () => Promise<void>) =>
+  (queue = queue.then(change).catch(() => undefined));
+
+const reschedule = (reminder: Reminder | null, weekly: boolean) =>
+  inTurn(() => setWeekly(reminder, weekly));
+
+async function setWeekly(reminder: Reminder | null, weekly: boolean) {
   if (!native) return;
   await Notifications.cancelScheduledNotificationAsync(ID).catch(
     () => undefined,
@@ -75,10 +83,21 @@ async function reschedule(reminder: Reminder | null, weekly: boolean) {
 
 const SHIFT_ID = "gas-shift-reminder";
 
-// S-099: one change at a time, so an "off" right after an "on" cancels what the "on" scheduled.
-let shiftQueue: Promise<void> = Promise.resolve();
 const rescheduleShift = (r: ShiftReminder | null) =>
-  (shiftQueue = shiftQueue.then(() => setShift(r)).catch(() => undefined));
+  inTurn(() => setShift(r));
+
+/**
+ * Notifications are allowed (again): iOS took no reminder while they were not, and the root hook sees no change to set
+ * one. The stored hour, not a draw's: another time may have been tapped while iOS answered.
+ */
+async function setShiftAgain() {
+  await workspaceStore.load();
+  const { shiftHour } = filingReminderStore.snapshot().data;
+  if (shiftHour)
+    await rescheduleShift(
+      shiftReminder(workspaceStore.snapshot().data, new Date(), shiftHour),
+    );
+}
 
 async function setShift(r: ShiftReminder | null) {
   if (!native) return;
@@ -142,7 +161,7 @@ export function useFilingReminder() {
   const key = reminder ? `${reminder.ready}:${reminder.firstCaseId}` : "none";
   React.useEffect(() => {
     if (!loaded || !statesLoaded || !settingLoaded || !roleLoaded) return;
-    void reschedule(reminder, setting.weekly).catch(() => undefined);
+    void reschedule(reminder, setting.weekly);
     // The key holds what the notification shows; rescheduling on every render would reset the trigger needlessly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, setting.weekly, loaded, statesLoaded, settingLoaded, roleLoaded]);
@@ -283,7 +302,32 @@ export function WeeklyReminderOptIn() {
 /** Preferences (D-15, S-099): the end-of-shift reminder to log the day's cases, on weekdays; off until turned on. */
 export function ShiftReminderSettings() {
   const { data: setting } = useStore(filingReminderStore);
-  const [note, setNote] = React.useState<string>();
+  const [answer, setNote] = React.useState<string>();
+  const [silent, setSilent] = React.useState(false);
+  /** The last tap on Off or On. */
+  const tapped = React.useRef("");
+  const hour = setting.shiftHour;
+  const on = !!hour;
+  // S-476: notifications can be turned off in the phone's Settings later. Read, never asked, when this opens and each time
+  // Gas is in front again.
+  React.useEffect(() => {
+    if (!native || !on) return;
+    let open = true;
+    const read = async () => {
+      const now = await Notifications.getPermissionsAsync().catch(() => null);
+      if (!open || !now) return;
+      setSilent(!now.granted);
+      if (now.granted) await setShiftAgain();
+    };
+    void read();
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") void read();
+    });
+    return () => {
+      open = false;
+      sub.remove();
+    };
+  }, [on]);
   if (!native)
     return (
       <Txt muted size={13}>
@@ -291,9 +335,15 @@ export function ShiftReminderSettings() {
         day&apos;s cases on weekdays, at a time you pick.
       </Txt>
     );
-  const hour = setting.shiftHour;
+  const note =
+    answer ??
+    (on && silent
+      ? "The reminder can't reach you. Allow notifications for Gas in the phone's Settings, then tap On again."
+      : undefined);
   const turn = async (v: string) => {
+    tapped.current = v;
     setNote(undefined);
+    setSilent(false);
     if (v === "off") {
       await filingReminderStore.update((s) => ({
         ...s,
@@ -304,23 +354,21 @@ export function ShiftReminderSettings() {
     const asked = await Notifications.requestPermissionsAsync().catch(
       () => null,
     );
+    // Off was tapped while iOS was still asking.
+    if (tapped.current !== "on") return;
+    setSilent(!asked?.granted);
     if (!asked?.granted) {
-      setNote(
-        `${hour ? "The reminder can't reach you." : "The reminder is still off."} Allow notifications for Gas in the phone's Settings, then tap On again.`,
-      );
+      if (!on)
+        setNote(
+          "The reminder is still off. Allow notifications for Gas in the phone's Settings, then tap On again.",
+        );
       return;
     }
     await filingReminderStore.update((s) => ({
       ...s,
       shiftHour: s.shiftHour ?? SHIFT_DEFAULT,
     }));
-    // Already on, and allowed again: iOS took no reminder meanwhile, and the root hook sees no change to set one.
-    // The stored hour, not this draw's: another time may have been tapped while iOS answered.
-    const kept = filingReminderStore.snapshot().data.shiftHour;
-    if (hour && kept)
-      await rescheduleShift(
-        shiftReminder(workspaceStore.snapshot().data, new Date(), kept),
-      );
+    if (on) await setShiftAgain();
   };
   const pickTime = (v: string) => {
     setNote(undefined);

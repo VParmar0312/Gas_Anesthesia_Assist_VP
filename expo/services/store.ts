@@ -1,3 +1,4 @@
+import { NOT_COPIED, OLDER_UNREAD } from "../content/storeHealth";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 export { RECOVERY_COPIES } from "./recoveryCopies";
 export interface KeyValue {
@@ -25,6 +26,8 @@ export const NOT_SAVED =
 export interface StoreView<T> {
   readonly key: string;
   recoveries: number;
+  /** S-490: data of an older version is not yet copied here: it is shown, or with an `error` could not be read. A reset would hide it for good, so none is offered. */
+  readonly notCopied?: boolean;
   snapshot(): Snapshot<T>;
   subscribe(listener: () => void): () => void;
   load(): Promise<void>;
@@ -51,6 +54,7 @@ export class Store<T> implements StoreView<T> {
   private loading?: Promise<void>;
   /** The saved data was read or replaced. A recovery that failed can leave an `error` on data that is sound. */
   valid = false;
+  notCopied = false;
   private copies: RecoveryCopies<T>;
   /**
    * S-181 (review fix): how many times the data was replaced by a recovery (startFresh, a reset, the C-08 erase, or
@@ -106,18 +110,21 @@ export class Store<T> implements StoreView<T> {
       try {
         const raw = await read();
         if (raw === null) {
+          // Until its copy is saved: also when the older data could not be read.
+          this.notCopied = !!this.migrate;
           const data = this.migrate ? await this.migrate() : this.initial;
           if (!this.validate(data))
             throw new Error(
               "Legacy data needs manual recovery. Original data has been preserved.",
             );
+          // Refused, it was still read: it is shown, and copied by the next change or launch.
           if (this.migrate)
-            await this.kv.setItem(
-              this.key,
-              JSON.stringify({ version: 1, data }),
-            );
+            await this.replace(this.text(data, null), null).catch(() => {
+              this.notCopied = JSON.stringify(data) !== JSON.stringify(this.initial);
+            });
           this.valid = true;
           this.publish(data);
+          if (this.notCopied) this.refuse(NOT_COPIED);
         } else {
           const parsed = JSON.parse(raw);
           if (parsed.version !== 1 || !this.validate(parsed.data))
@@ -148,6 +155,7 @@ export class Store<T> implements StoreView<T> {
   private async replace(text: string, held: string | null) {
     try {
       await this.kv.setItem(this.key, text);
+      this.notCopied = false;
     } catch (error) {
       try {
         if (held === null) await this.kv.multiRemove?.([this.key]);
@@ -173,7 +181,7 @@ export class Store<T> implements StoreView<T> {
     const run = this.queue.then(async () => {
       await this.load();
       if (!this.valid)
-        throw new Error("Storage is unavailable. Recover it before saving.");
+        throw new Error(this.notCopied ? OLDER_UNREAD : "Storage is unavailable. Recover it before saving.");
       const next = await change(this.current.data);
       if (!this.validate(next))
         throw new Error("Invalid data; nothing was saved.");
@@ -217,7 +225,12 @@ export class Store<T> implements StoreView<T> {
   };
   private holds = async (written: string) =>
     (await this.kv.getItem(this.key)) === written;
-  startFresh = () => this.recoverWith(this.initial);
+  startFresh = async () => {
+    // S-490: known once it has loaded, which can be after a Reset button was drawn. Erase uses `forget`.
+    await this.load();
+    if (this.notCopied) throw new Error(this.valid ? NOT_COPIED : OLDER_UNREAD);
+    await this.recoverWith(this.initial);
+  };
   raw = () => this.kv.getItem(this.key);
   previousRaw = () => this.kv.getItem(`${this.key}:previous`);
   recoverPrevious = (): Promise<void> => {
@@ -250,6 +263,7 @@ export class Store<T> implements StoreView<T> {
       await this.loading;
       this.loading = Promise.resolve();
       this.valid = true;
+      this.notCopied = false;
       this.recoveries++;
       this.publish(this.initial);
     });

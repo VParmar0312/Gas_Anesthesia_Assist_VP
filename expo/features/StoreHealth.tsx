@@ -8,20 +8,25 @@ import { useRouter } from "expo-router";
 import { Button, Notice, Txt } from "../components/ui";
 import { allStores, useCaseProblems } from "../services/data";
 import {
+  notCopiedText,
+  olderUnreadText,
   storageText,
   storeProblems,
   storeWriteProblems,
   storeWriteText,
 } from "../content/storeHealth";
 
-const states = () => allStores.map(({ name, store }) => ({ name, ...store.snapshot() }));
+const states = () => allStores.map(({ name, store }) => ({ name, notCopied: store.notCopied, ...store.snapshot() }));
 const read = () => storeProblems(states());
-const written = () => storeWriteProblems(states());
+const written = () => {
+  const all = states();
+  return [storeWriteText(storeWriteProblems(all)), notCopiedText(all)].filter(Boolean).join(" ");
+};
 
 export function StoreHealth() {
   const router = useRouter();
   const [names, setNames] = useState<string[]>(read);
-  const [unsaved, setUnsaved] = useState<string[]>(written);
+  const [unsaved, setUnsaved] = useState(written);
   useEffect(() => {
     const update = () => {
       setNames(read());
@@ -33,9 +38,9 @@ export function StoreHealth() {
     return () => offs.forEach((off) => off());
   }, []);
   const problems = useCaseProblems();
-  const text = storageText(names, problems);
+  const text = [storageText(names, problems), olderUnreadText(states())].filter(Boolean).join(" ");
   // With too many unreadable cases Gas saves nothing: `text` says so, and more space would not help.
-  const notSaved = problems.tooMany ? null : storeWriteText(unsaved);
+  const notSaved = problems.tooMany ? "" : unsaved;
   if (!text && !notSaved) return null;
   return (
     <>

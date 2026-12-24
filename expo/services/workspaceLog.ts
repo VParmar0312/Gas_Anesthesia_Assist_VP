@@ -7,7 +7,7 @@ import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/
 import { isByWord, isHeld, isSent, mayBeOffered, moreAdvanced, pressedMark } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
-import { NO_ENTRY, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
+import { NO_ENTRY, purgeTrash, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
 import { asUnfinished, confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
@@ -70,6 +70,12 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
     return { next: { ...lists, pages, log }, result: undefined };
   });
 
+/** S-481: the lists without the Trash entries past their 30 days, which only the Log tab removed: they hold no case back. */
+function withoutPast(lists: CasesNow, now: Date): CasesNow {
+  const trash = purgeTrash(lists.trash, now);
+  return trash.length === lists.trash.length ? lists : { ...lists, trash };
+}
+
 /**
  * S-456: adds log rows from a backup or a list, none over a row already here. One with a page here meets it
  * (oneSet.ts); one `sent` names is added as it is. S-541: its page is marked logged now too, so the case reads as sent
@@ -82,7 +88,8 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
  * S-585: `noted`: the rows are of a full backup, where each says itself what nobody has answered.
  */
 export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = [], noted = false) =>
-  cases.change((lists) => {
+  cases.change((stored) => {
+    const lists = withoutPast(stored, new Date());
     const here = new Set(lists.log.map((r) => r.caseId));
     const deleted = new Set(lists.trash.map((t) => t.case.caseId).filter((id) => !here.has(id)));
     const twin = (r: AcgmeCase, among: AcgmeCase[]) => (here.has(r.caseId) ? undefined : among.find((x) => sameOlder(x, r)));
@@ -162,8 +169,9 @@ function notLogged({ loggedAt: _, ...own }: GasCase, now: Date, added = WITHOUT_
  * logged from here, and the log's own backup marks it logged again. Without this it was To finish on Today and in no log.
  */
 export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => false) =>
-  cases.change((lists) => {
+  cases.change((stored) => {
     const now = new Date();
+    const lists = withoutPast(stored, now);
     const withoutEntry = (c: GasCase) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !lists.unreadable.has("log");
     const { merged, added, kept } = mergeById(lists.pages, pages, (c) => c.id);
     const met = merged.map((c) => {

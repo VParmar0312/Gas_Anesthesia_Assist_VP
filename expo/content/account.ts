@@ -106,7 +106,10 @@ export const DELETE_ACCOUNT = {
   stays:
     "Your cases, case log, checklists and settings are kept on this phone, not on the server, so they stay here unless you also choose to erase them below.",
   eraseChoice:
-    "Also erase everything Gas keeps on this phone: cases, case log, checklists, notes and settings",
+    "Also erase what Gas keeps on this phone: cases, case log, checklists, notes and settings",
+  /** S-501: the cookies of ACGME's page are the web view's. react-native-webview has no call that removes them. */
+  eraseLeaves:
+    "Not erased: your sign-in on ACGME's page, if you filed cases from Gas. To end it, sign out on that page first, or delete the Gas app from this phone.",
   confirm: "Delete account now",
   confirmErase: "Delete account and erase this phone's data",
   cancel: "Keep my account",
@@ -114,7 +117,7 @@ export const DELETE_ACCOUNT = {
   busy: "Deleting…",
   done: "Your account is deleted and this phone is signed out. Your cases stay on this phone.",
   doneErased:
-    "Your account is deleted, this phone is signed out and everything Gas kept on this phone is erased.",
+    "Your account is deleted, this phone is signed out of it, and your cases, case log, checklists, notes and settings are erased. If you filed cases from Gas, ACGME's page may still be signed in: delete the Gas app from this phone to end that.",
 } as const;
 
 /**

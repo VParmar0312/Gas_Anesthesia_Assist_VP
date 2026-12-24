@@ -164,6 +164,13 @@ export function purgeTrash(trash: Trashed[], now: Date): Trashed[] {
   });
 }
 
+/**
+ * S-481: what is still in Trash; the same list when that is all of it. An entry past its 30 days waits there until the Log
+ * tab is opened, and holds no backup or list back meanwhile.
+ */
+export const stillInTrash = (trash: Trashed[], now: Date) =>
+  trash.every((t) => daysLeft(t, now) > 0) ? trash : trash.filter((t) => daysLeft(t, now) > 0);
+
 export const daysLeft = (t: Trashed, now: Date) =>
   Math.max(
     0,

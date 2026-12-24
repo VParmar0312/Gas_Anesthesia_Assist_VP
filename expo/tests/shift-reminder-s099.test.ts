@@ -4,7 +4,7 @@
  */
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { nextReminderAt } from "../content/acgme/filingReminder";
+import * as filingReminderModule from "../content/acgme/filingReminder";
 import { checklistFor } from "../content/caseChecklists";
 import { startFromText, type GasCase } from "../content/caseWorkspace";
 import { nextShiftAt, SHIFT_HOURS, shiftReminder } from "../content/shiftReminder";
@@ -12,6 +12,7 @@ import { eraseGas } from "../services/account";
 import { appStores, screen, textIn } from "./helpers/screen";
 import { Disk } from "./helpers/iosStorage";
 
+const { nextReminderAt } = filingReminderModule;
 const FILE = "features/FilingReminder.tsx";
 const LABEL = "Remind me to log the day's cases";
 const mk = (text: string, date: string, id: string): GasCase =>
@@ -27,6 +28,7 @@ function phone(granted = true) {
     setNotificationHandler: () => {},
     SchedulableTriggerInputTypes: { DATE: "date" },
     requestPermissionsAsync: async () => (p.asked++, { granted: p.granted }),
+    getPermissionsAsync: async () => ({ granted: p.granted }),
     cancelScheduledNotificationAsync: async (id: string) => {
       await new Promise((r) => setImmediate(r));
       p.scheduled.delete(id);
@@ -220,4 +222,77 @@ test("S-099: Erase, and account deletion with the erase choice, cancels it, also
     await settle();
     assert.deepEqual([p.sent, p.scheduled.size, data.filingReminderStore.snapshot().data], [1, 0, { weekly: false }], `wait ${wait}`);
   }
+});
+
+/** The settings as React draws them: their effects run, `front` brings Gas to the front again. */
+async function shown(t: TestContext, granted: boolean, shiftHour?: 17 | 18) {
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.workspaceStore.update(() => [mk("lap chole", "2026-12-09", "a")]);
+  await data.filingReminderStore.update((x) => ({ ...x, shiftHour }));
+  const { p, module } = phone(granted);
+  const active = new Set<(state: string) => void>();
+  const AppState = { currentState: "active", addEventListener: (_: string, f: (state: string) => void) => (active.add(f), { remove: () => active.delete(f) }) };
+  const native = { AppState, Platform: { OS: "ios" }, useWindowDimensions: () => ({ width: 375, fontScale: 1 }) };
+  const s = screen(FILE, data, { "expo-notifications": module, "react-native": native }, () => {});
+  const tree = () => s.draw("ShiftReminderSettings");
+  const seen = async () => (tree(), await settle(), { on: tree().find((n) => n.props.label === LABEL)!.props.value, said: tree().find((n) => n.type === "Revealed")?.props.say });
+  return { data, p, module, seen, active, tap: (v: string) => tree().find((n) => n.props.label === LABEL)!.props.onChange(v), front: async () => (active.forEach((f) => f("active")), await seen()) };
+}
+const CANNOT = "The reminder can't reach you. Allow notifications for Gas in the phone's Settings, then tap On again.";
+
+test("S-476: notifications turned off in the phone's Settings are said when the block opens and when Gas is in front again, without asking", async (t) => {
+  const s = await shown(t, false, 18);
+  assert.deepEqual(await s.seen(), { on: "on", said: CANNOT });
+  s.p.granted = true;
+  assert.deepEqual(await s.front(), { on: "on", said: undefined });
+  assert.deepEqual([...s.p.scheduled.values()].map((n) => n.trigger.date.getHours()), [18], "allowed again, it is set again at its own time");
+  s.p.granted = false;
+  assert.equal((await s.front()).said, CANNOT);
+  assert.equal(s.p.asked, 0);
+  // Off: nothing to say, and nothing is watched.
+  s.tap("off");
+  await settle();
+  assert.deepEqual([await s.seen(), s.active.size], [{ on: "off", said: undefined }, 0]);
+  const off = await shown(t, false);
+  assert.deepEqual([await off.seen(), off.p.asked], [{ on: "off", said: undefined }, 0]);
+});
+
+test("S-476: an Off tapped while iOS is still asking about On is kept", async (t) => {
+  for (const hour of [undefined, 18] as const) {
+    const s = await shown(t, true, hour);
+    await s.seen();
+    let answer = () => {};
+    s.module.requestPermissionsAsync = () => new Promise((r) => (answer = () => r({ granted: true })));
+    s.tap("on");
+    s.tap("off");
+    await settle();
+    answer();
+    assert.equal((await s.seen()).on, "off", String(hour));
+  }
+});
+
+test("S-476: the Sunday reminder too: off right after on leaves nothing scheduled", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 9, 9) });
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  const { p, module } = phone();
+  const fx = effects();
+  const ready = { ready: 2, firstCaseId: "G-AAAA2", title: "2 cases ready to file", body: "" };
+  const s = screen(FILE, data, { react: fx.react, "expo-notifications": module, "content/acgme/filingReminder": { ...filingReminderModule, filingReminder: () => ready } });
+  const draw = () => (fx.again(), s.module.useFilingReminder());
+  const set = (weekly: boolean) => data.filingReminderStore.update((x) => ({ ...x, weekly }));
+  await set(true);
+  draw();
+  await settle();
+  assert.equal(p.scheduled.size, 1);
+  await set(false);
+  draw();
+  await settle();
+  await set(true);
+  draw();
+  await set(false);
+  draw();
+  await settle();
+  assert.equal(p.scheduled.size, 0);
 });

@@ -110,6 +110,7 @@ export default function AccountScreen() {
               checked={erase}
               onPress={() => setErase((v) => !v)}
             />
+            {erase ? <Txt>{DELETE_ACCOUNT.eraseLeaves}</Txt> : null}
             <AsyncButton
               title={
                 erase ? DELETE_ACCOUNT.confirmErase : DELETE_ACCOUNT.confirm

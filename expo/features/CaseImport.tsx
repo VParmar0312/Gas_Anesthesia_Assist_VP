@@ -41,6 +41,7 @@ import { readyToFile } from "../content/acgme/batch";
 import { asGiven, type AcgmeCase } from "../content/acgme/caseModel";
 import { describeRemoved } from "../content/acgme/listCells";
 import type { DateOrder } from "../content/acgme/listDays";
+import { stillInTrash } from "../content/acgme/trash";
 import { CHANGED, GONE, LEFT, notYet, nowHere, SKIPPED } from "../content/acgme/importLine";
 import { ANOTHER_LINE, answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
 import { optionLabelCap, wordFitCap } from "../content/toolLive";
@@ -66,7 +67,8 @@ function CardCheck(p: { label: string; spoken: string; checked: boolean; onPress
 
 export default function CaseImport() {
   const { data: cases } = useStore(acgmeCaseStore);
-  const { data: trash } = useStore(trashStore);
+  const { data: binned } = useStore(trashStore);
+  const trash = useMemo(() => stillInTrash(binned, new Date()), [binned]);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
