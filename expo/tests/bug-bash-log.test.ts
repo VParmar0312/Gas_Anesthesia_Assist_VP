@@ -421,13 +421,14 @@ test("S-263: a submitted or filed case keeps its log entry, and the page says so
 });
 
 // B44 (S-302)
-test("S-302: a logged case can be corrected until it is submitted, from its Logged row and its filing screen", () => {
+test("S-302, S-397: a logged case can be corrected until it is submitted and once it is read on ACGME's list, from its Logged row and its filing screen", () => {
   const c = mk("G-7K3Q9");
   const offers = (status?: FilingState["status"], acgme = true, quick = true) =>
     logLists.offersEdit(c, { status }, acgme, quick);
   assert.equal(offers(undefined), true);
   assert.equal(offers("ready"), true);
-  for (const s of ["submitted", "filed", "changed"] as const) assert.equal(offers(s), false, s);
+  for (const s of ["filed", "changed", "byWord"] as const) assert.equal(offers(s), true, s);
+  for (const s of ["submitted", "held"] as const) assert.equal(offers(s), false, s);
   assert.equal(logLists.offersEdit(c, null, true, true), false, "not while the filing record is unknown");
   assert.equal(logLists.offersEdit({ ...c, sample: true }, { status: undefined }, true, true), false);
   // The tap on the row is unchanged: it still opens the filing screen.

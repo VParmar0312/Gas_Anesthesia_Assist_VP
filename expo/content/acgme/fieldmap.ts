@@ -201,6 +201,20 @@ export function intendedValues(
 }
 
 /**
+ * S-496: the case with what the resident answered on ACGME's form in the fields where Gas has nothing (`answers`, by field
+ * id). A value Gas already has never changes, and a word that is not one of the form's own choices is not taken.
+ */
+export function withAnswers(c: AcgmeCase, answers: Record<string, string | string[]>, m: FieldMap = fieldMap): AcgmeCase {
+  return m.fields.reduce((now, f) => {
+    const answer = answers[f.id];
+    if (answer === undefined || f.from === null || apply(f, now) !== null) return now;
+    if (Array.isArray(f.options) && ![answer].flat().every((v) => (f.options as string[]).includes(v))) return now;
+    const next = { ...now, [f.from]: answer } as AcgmeCase;
+    return JSON.stringify(apply(f, next)) === JSON.stringify(answer) ? next : now;
+  }, c);
+}
+
+/**
  * Every value Gas can hold for a listed field, so a test can prove each maps to an option (ADR-001 §4). Program and
  * page lists are matched at fill time and are not enumerable here.
  */

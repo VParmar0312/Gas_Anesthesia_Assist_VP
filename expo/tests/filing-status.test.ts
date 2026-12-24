@@ -7,6 +7,7 @@ import {
   FilingState,
   findOnList,
   fingerprint,
+  foundAs,
   initialFiling,
   isFilingStates,
   nextFiling,
@@ -14,6 +15,7 @@ import {
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
 import { parseListMessage } from "../content/acgme/fillScript";
 import { AcgmeCase } from "../content/acgme/caseModel";
+import { row } from "./helpers/cases";
 
 const at = "2027-03-04T20:00:00.000Z";
 const draft: FilingState = { status: "draft" };
@@ -256,4 +258,19 @@ test("D-31b: a US date must agree and a malformed visible date never confirms a 
   assert.equal(lookup(" 3/4/2027 "), "M-2");
   assert.equal(lookup(), "M-2");
   assert.equal(lookup("3/4/2027", "  "), null);
+});
+
+test("S-495: what a found case is compared with is kept with the receipt, and a list's own spelling of a value says nothing", () => {
+  const c = row("G-AAAA2");
+  const intended = intendedValues(c);
+  const cells = (more: object) => ({ caseNumber: "M-9", cells: { "Case ID": c.caseId, ...more } });
+  assert.equal(foundAs(intended, cells({}), fieldMap), fingerprint(intended));
+  assert.equal(foundAs(intended, cells({ "Patient Age": "Adult", "Case Date": "03/04/2027", Site: "MOR" }), fieldMap), fingerprint(intended));
+  const other = foundAs(intended, cells({ "Patient Age": " ≥65 years " }), fieldMap);
+  assert.notEqual(other, fingerprint(intended));
+  const held: FilingState = { status: "held", heldAt: "t", from: "restore" };
+  const found = nextFiling(held, { type: "listRead", at: "2027-03-05T10:00:00.000Z", found: "M-9", mapVersion: 1, asFound: other });
+  assert.ok(found.status === "filed" && found.fingerprint === "imported" && found.asFound === other);
+  assert.ok(isFilingStates({ [c.caseId]: found }));
+  assert.ok(!isFilingStates({ [c.caseId]: { ...found, asFound: 5 } }));
 });

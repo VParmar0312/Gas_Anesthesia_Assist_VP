@@ -83,7 +83,8 @@ export const BoardAsksInline = React.createContext<"open" | "closed" | null>(
   null,
 );
 
-export function BoardAsks({ c }: { c: GasCase }) {
+/** `title`: for a case already on ACGME, where nothing is left to log. */
+export function BoardAsks({ c, title = "Before logging" }: { c: GasCase; title?: string }) {
   const inline = React.useContext(BoardAsksInline);
   const asks = (c.asks ?? []).filter((a) => a.board);
   if (!asks.length) return null;
@@ -99,7 +100,7 @@ export function BoardAsks({ c }: { c: GasCase }) {
   return (
     <>
       <BoardClassConfirmation c={c} />
-      <Details title={`Before logging\n${boardAskNames(c)}`}>
+      <Details title={`${title}\n${boardAskNames(c)}`}>
         {asks.map((a) => (
           <AskChoice key={a.field} c={c} a={a} />
         ))}

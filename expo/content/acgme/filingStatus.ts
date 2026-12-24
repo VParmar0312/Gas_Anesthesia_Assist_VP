@@ -40,6 +40,11 @@ export type FilingState =
       mapVersion: number;
       /** The form values as filed; a different fingerprint later means the Gas case changed since filing. */
       fingerprint: string;
+      /**
+       * S-495: for a held case found on the list ("imported" above, for Gas did not send it): the case's values then, with
+       * what the list itself showed in their place. A later edit, or a value that already differed, reads as changed.
+       */
+      asFound?: string;
     };
 
 export type FilingEvent =
@@ -62,7 +67,7 @@ export type FilingEvent =
   /** S-491: ACGME's filled form was left, or sent there, and Gas did not press Submit. */
   | { type: "leftForm"; at: string }
   /** A read of the resident's case list: the ACGME case number if this case is on it. */
-  | { type: "listRead"; at: string; found: string | null; mapVersion: number };
+  | { type: "listRead"; at: string; found: string | null; mapVersion: number; asFound?: string };
 
 /*
  * S-351: every question about a status is asked here, so a new state is settled in one place. Any other list of
@@ -118,12 +123,12 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
       if (s.status === "draft" || s.status === "ready")
         return { ...s, status: e.complete ? "ready" : "draft" };
       // A case imported from the ACGME list (D-28) records its values at the first complete save.
-      if (s.status === "filed" && s.fingerprint === "imported")
+      if (s.status === "filed" && s.fingerprint === "imported" && !s.asFound)
         return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
       if (s.status === "filed" || s.status === "changed")
         return {
           ...s,
-          status: e.fingerprint === s.fingerprint ? "filed" : "changed",
+          status: e.fingerprint === (s.asFound ?? s.fingerprint) ? "filed" : "changed",
         };
       // Editing while a submission waits for confirmation keeps it waiting; the list read decides.
       return s;
@@ -155,6 +160,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
           filedAt: e.at,
           mapVersion: e.mapVersion,
           fingerprint: "imported",
+          ...(e.asFound ? { asFound: e.asFound } : {}),
         };
       return s;
     case "saidNotOnAcgme":
@@ -204,6 +210,19 @@ export function fingerprint(intended: Intended[]): string {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return h.toString(16).padStart(8, "0");
+}
+
+/**
+ * S-495: the fingerprint of a case as Gas finds it on the list: its own values, and the list's wherever a cell holds one of
+ * the form's own choices. Words the form does not have say nothing (the list can write a value in another way).
+ */
+export function foundAs(intended: Intended[], row: ListRow, map: FieldMap): string {
+  const choice = (f: Intended) => {
+    const cell = row.cells[f.label]?.trim();
+    const { options } = map.fields.find((x) => x.id === f.id)!;
+    return (f.type === "select" || f.type === "radio") && cell && Array.isArray(options) && options.includes(cell);
+  };
+  return fingerprint(intended.map((f) => (choice(f) ? { ...f, value: row.cells[f.label].trim() } : f)));
 }
 
 /** Only distinct, valid dates can separate duplicate labels. A missing
@@ -267,6 +286,7 @@ export function isFilingStates(
         common &&
         typeof s.acgmeCaseNumber === "string" &&
         typeof s.filedAt === "string" &&
+        (s.asFound === undefined || typeof s.asFound === "string") &&
         (s.submittedAt === undefined || typeof s.submittedAt === "string")
       );
     return false;

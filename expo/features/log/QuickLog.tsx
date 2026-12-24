@@ -53,6 +53,7 @@ export function QuickLogProvider({
           teamOnCard={q.teamOnCard}
           wordsOpen={q.wordsOpen}
           failure={q.failure || (q.error ? "Gas could not read your case log, so this case cannot be saved." : "")}
+          onAcgme={q.onAcgme}
           set={q.set}
           onCancel={q.cancel}
           onSave={(later) => void q.write(() => q.save(later))}

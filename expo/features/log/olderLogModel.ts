@@ -36,6 +36,18 @@ export function olderLogOffer(
     : { text: null, action: `Bring ${cases} in`, dismiss: null };
 }
 
+/** S-323: v1.0.0's own words for a History chip, in what its card reads. A combined spinal-epidural is both. */
+const V1_WORDS: Record<string, RegExp> = {
+  general: /^general$/i,
+  sedation: /sedation/i,
+  spinal: /spinal|^cse$/i,
+  epidural: /epidural|^cse$/i,
+  block: /block/i,
+};
+/** Whether a History chip lists the record: by its techniques, else by the type and procedures v1.0.0 saved. */
+export const hasTechnique = (c: CaseRecord, chip: string): boolean =>
+  c.techniques.includes(chip) || [c.v1?.anesthesiaType, ...(c.v1?.procedures ?? [])].some((w) => !!w && !!V1_WORDS[chip]?.test(w));
+
 /**
  * S-258: the day and what was logged for a v1.0.0 record, in its own words, as one line; "" when the record has none.
  * The day has no year: the card's line above shows the month and year. A word is not said twice ("General" as both type

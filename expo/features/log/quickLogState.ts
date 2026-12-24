@@ -57,7 +57,7 @@ import { logNew } from "../../services/milestones";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
-import { isByWord, isHeld, isSent, mayBeOffered } from "../../content/acgme/filingStatus";
+import { isByWord, isHeld, isRead, mayBeOffered } from "../../content/acgme/filingStatus";
 import type { Trashed } from "../../content/acgme/trash";
 import { exclusive, receiptCases, receiptUndo, undoReceipt } from "./receiptModel";
 
@@ -133,8 +133,8 @@ export function useQuickLogState(acgme: boolean) {
       // A crisis round trip or a second shortcut must never replace edits.
       if (draft || writing.current || error) return;
       const wrong = cases.find((c) => c.caseId === edit && !c.sample);
-      // Never a case that was submitted, or may have been (ADR-001).
-      if (wrong && !filing.error && !isSent(filing.data[wrong.caseId])) {
+      // Never a case submitted and not yet read on ACGME's list (ADR-001). S-397: one read there changes in Gas only.
+      if (wrong && !filing.error && filing.data[wrong.caseId]?.status !== "submitted") {
         setSaved(null);
         setEditing(wrong);
         begin(given.find((c) => c.caseId === edit) ?? wrong);
@@ -351,6 +351,7 @@ export function useQuickLogState(acgme: boolean) {
     teamOnCard,
     /** S-523: the airway, line and monitor words can change: a new case, or a saved one that cannot be on ACGME. */
     wordsOpen: !editing || (filing.loaded && !filing.error && mayBeOffered(filing.data[editing.caseId])),
+    onAcgme: !!editing && isRead(filing.data[editing.caseId]),
     today,
     set,
     write,

@@ -14,7 +14,8 @@ import { View } from "react-native";
 import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
-import { acgmeCaseStore, caseRecords, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
+import { olderWords } from "../content/acgme/migrate";
+import { acgmeCaseStore, caseRecords, caseStore, filingStore, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import {
   CaseFilter,
   daysLeft,
@@ -40,6 +41,7 @@ import { useQuickLog } from "./log/QuickLog";
 export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const cases = useStore(acgmeCaseStore);
   const trash = useStore(trashStore);
+  const { data: older } = useStore(caseStore);
   const filing = useCurrentFilings();
   const router = useRouter();
   // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
@@ -208,6 +210,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                       {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
                     </Txt>
                   )}
+                  {olderWords(c, older).length ? (
+                    <Txt muted size={13}>{`Older log: ${olderWords(c, older).join(", ")}`}</Txt>
+                  ) : null}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                     {offersEdit(c, filingOf(c), acgme, !!quick) ? (
                       <Button

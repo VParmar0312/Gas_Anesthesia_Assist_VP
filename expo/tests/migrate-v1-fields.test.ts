@@ -7,13 +7,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
 import { matchCard } from "../content/acgme/matchCard";
-import { fromCaseRecord, unmigrated } from "../content/acgme/migrate";
+import { fromCaseRecord, olderWords, unmigrated } from "../content/acgme/migrate";
 import { type AcgmeCase, caseProblems, needsConfirming, type ProcedureCase } from "../content/acgme/caseModel";
 import { isAcgmeCases } from "../content/acgme/quickLog";
 import { acgmeCategories, anesthesiaTypes, proceduresList } from "../content/appstore/acgmeRequirements.v1";
 import { type CaseRecord, deriveRequirements, isCases, mergeCases, migrateCases } from "../content/cases";
 import { scene, SCENE_KEYS } from "../content/devScenes";
-import { loggedInV1 } from "../features/log/olderLogModel";
+import { hasTechnique, loggedInV1 } from "../features/log/olderLogModel";
+import * as caseLine from "../features/log/caseLine";
+import * as logListsModel from "../features/log/logListsModel";
+import * as olderLogModel from "../features/log/olderLogModel";
+import { confirmLogged } from "../services/workspaceLog";
+import { oldPhone } from "./helpers/cases";
+import { appStores, screen, textIn } from "./helpers/screen";
 import { fileText } from "./helpers/source";
 
 const TYPES = anesthesiaTypes;
@@ -284,4 +290,54 @@ test("S-258: bringing in never lowers a count, whatever type and procedure v1.0.
       const neuraxial = { Spinal: { spinal: 1 }, Epidural: { epidural: 1 }, CSE: { epidural: 1, spinal: 1 } }[anesthesiaType];
       assert.deepEqual(after, neuraxial ?? {}, `${anesthesiaType} + ${x}`);
     }
+});
+
+test("S-322: a case brought in with an arterial line still says so in the log after its details are saved, until it has lines of its own", async (t) => {
+  const records = migrateCases(JSON.stringify([v1({ procedures: ["Arterial Line", "LMA Placement", "TAP Block"] })]));
+  const c = fromCaseRecord(records[0]) as ProcedureCase;
+  const { data } = appStores(t, await oldPhone({ pages: [], log: [c], filing: {} }));
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.caseStore.update(() => records);
+  const list = screen("features/CaseList.tsx", data, {
+    "features/log/logListsModel": logListsModel,
+    "features/log/caseLine": caseLine,
+    "features/log/QuickLog": { useQuickLog: () => null },
+    "components/ui/usePagedCount": { usePagedCount: (_: string, n: number) => [n, () => {}] },
+  });
+  list.draw("default", {}).find((n) => n.props.title === "Logged (1)")!.props.onPress();
+  const said = () => list.draw("default", {}).filter((n) => n.type === "Txt").map(textIn).filter((x) => x.startsWith("Older log"));
+  const { reconcile: _, ...rest } = c;
+  await confirmLogged(data.caseRecords, data.acgmeCaseStore.snapshot().data[0], { ...rest, site: "Main OR", attending: "Attending A", anesthesia: ["General"] } as AcgmeCase);
+  const saved = () => data.acgmeCaseStore.snapshot().data[0] as ProcedureCase;
+  assert.deepEqual([saved().reconcile, caseProblems(saved())], [undefined, []], "saved whole");
+  assert.deepEqual(said(), ["Older log: Arterial Line, LMA Placement"]);
+  await data.acgmeCaseStore.update(() => [{ ...saved(), vascularAccess: ["Arterial line"] }]);
+  assert.deepEqual(said(), ["Older log: LMA Placement"]);
+  assert.deepEqual([olderWords({ ...saved(), legacyId: undefined }, records), olderWords(saved(), [])], [[], []]);
+});
+
+test("S-323: in the v1 dev scene the older log's Spinal chip lists the 2 spinals, and each other chip the cards that read so", async (t) => {
+  const records = migrateCases(scene("v1", "2026-12-22")[SCENE_KEYS.legacy]);
+  const { data } = appStores(t, await oldPhone({ pages: [], log: [], filing: {} }));
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.caseStore.update(() => records);
+  const list = screen("features/log/OlderHistory.tsx", data, {
+    "features/log/olderLogModel": olderLogModel,
+    "components/ui/usePagedCount": { usePagedCount: (_: string, n: number) => [n, () => {}] },
+  });
+  const draw = () => list.draw("OlderHistory");
+  draw().find((n) => n.props.title === `Older log (${records.length})`)!.props.onPress();
+  const listed = (chip: string) => {
+    draw().find((n) => n.props.label === "History filter")!.props.onChange(chip);
+    return draw().filter((n) => n.type === "Txt" && n.props.bold).map(textIn).sort();
+  };
+  assert.deepEqual(listed("spinal"), ["Cesarean delivery", "Total knee arthroplasty"]);
+  assert.deepEqual(listed("epidural"), ["Labor epidural"]);
+  assert.deepEqual(listed("block"), ["Shoulder arthroscopy"]);
+  assert.deepEqual(listed("sedation"), ["Cataract extraction"]);
+  assert.deepEqual(listed("general"), ["Craniotomy", "Lap chole", "Tonsillectomy"]);
+  assert.equal(listed("all").length, records.length);
+  const [cse] = migrateCases(JSON.stringify([v1({ anesthesiaType: "CSE", acgmeCategory: "General", procedures: ["Femoral Block"] })]));
+  assert.deepEqual(["general", "sedation", "spinal", "epidural", "block"].map((x) => hasTechnique(cse, x)), [false, false, true, true, true]);
+  assert.ok(hasTechnique({ ...cse, v1: undefined, techniques: ["general"] }, "general"));
 });

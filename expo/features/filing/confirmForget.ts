@@ -46,6 +46,14 @@ export const NEVER_ARRIVED = {
   plain: true,
 } as const;
 
+/** S-697: asked before a held case that ACGME's list showed once, and no longer shows, is let go. */
+export const GONE_FROM_LIST = {
+  title: "Was its entry deleted on ACGME?",
+  message: "Your list showed this case before. If it is still on any page of it, filing it again makes a second entry.",
+  button: "Not on ACGME",
+  plain: true,
+} as const;
+
 /** S-360. */
 export const FORGET_SPELLINGS = {
   title: "Forget remembered spellings?",

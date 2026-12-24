@@ -51,6 +51,7 @@ export function QuickLogSheet({
   dirty,
   teamOnCard,
   wordsOpen,
+  onAcgme,
   failure,
   set,
   onCancel,
@@ -69,6 +70,8 @@ export function QuickLogSheet({
   teamOnCard: boolean;
   /** S-523: false for a case that is, or may be, on ACGME: its airway, line and monitor words stay. */
   wordsOpen: boolean;
+  /** S-397: read on ACGME's list, so saving changes Gas's copy only. */
+  onAcgme: boolean;
   failure: string;
   set: (patch: Partial<AcgmeCase>) => void;
   onCancel: () => void;
@@ -124,6 +127,7 @@ export function QuickLogSheet({
         </>
       }
     >
+      {onAcgme ? <Txt>{"Changes Gas's copy, not your ACGME entry"}</Txt> : null}
       <Txt
         muted
         size={13}

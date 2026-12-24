@@ -111,8 +111,26 @@ const unseenBy = (f: Intended, v?: string | string[], off = false) =>
             : "Pick the right one there. If it is there already, pick another one first."
       }`;
 
+/** S-698: ACGME's page has the field switched off, so the form would be sent without its value. */
+const shutOff = (f: Intended, onPage: MatchRow["onPage"]) =>
+  onPage !== null && f.value !== null && !same(f.value, onPage)
+    ? {
+        why: `Gas: ${show(f.value)} · page: ${show(onPage)}. ACGME's page does not let this be changed.`,
+        next: "If ACGME's page is right, change it in Gas too. If another field there has to be set first, set it, then tap Read the page again.",
+      }
+    : {
+        why: `ACGME's page has this switched off, so ACGME would not get ${show(f.value ?? onPage)}.`,
+        next: "If another field there has to be set first, set it, then tap Read the page again.",
+      };
+
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
+
+/** S-496: what the resident set on ACGME's page in the fields Gas had no value for, by field id. Never the page's own value. */
+export const setThere = (card: MatchCard): Record<string, string | string[]> =>
+  Object.fromEntries(
+    card.rows.flatMap((r) => (r.status === "match" && r.intended === null && r.onPage !== null && r.by !== "page" ? [[r.id, r.onPage]] : [])),
+  );
 
 /** S-529: what a screen reader says when Gas has read the page by itself. */
 export function cardSaid(card: MatchCard): string {
@@ -132,6 +150,10 @@ export function matchCard(
       // Optional fields Gas leaves blank do not need the resident when the page does not show them.
       if (f.action !== "empty")
         rows.push({ ...base, status: "set", why: "Not found on the page" });
+      continue;
+    }
+    if (filled.shut?.includes(f.id)) {
+      rows.push({ ...base, status: "check", ...shutOff(f, onPage) });
       continue;
     }
     if (f.action === "fill") {

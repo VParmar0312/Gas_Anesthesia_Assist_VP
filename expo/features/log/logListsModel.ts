@@ -5,7 +5,7 @@
  * strings only: when, a title, up to four facts and what the case still owes or what is next.
  */
 import { caseProblems, FINISH, type AcgmeCase } from "../../content/acgme/caseModel";
-import { isByWord, isHeld, isSent, type FilingState } from "../../content/acgme/filingStatus";
+import { isByWord, isHeld, type FilingState } from "../../content/acgme/filingStatus";
 import { needsReview, notYetFileable, readyToFile, type Reviews } from "../../content/acgme/batch";
 import { BY_WORD, fileFromLine } from "../../content/acgme/filingScreen";
 import { localDate } from "../../content/serviceDay";
@@ -242,7 +242,9 @@ export function openTarget(
 
 /**
  * S-302: whether a Logged row offers Edit. A tap on a complete case opens its filing screen, so a wrong value needs its
- * own way in, until the case is submitted (ADR-001). Not while the filing record is unknown, and never the sample.
+ * own way in. S-397: so does one read on ACGME's list, where the edit changes Gas's copy only and the case reads Changed
+ * since filing. Not while its entry is still looked for (submitted, held) or the filing record is unknown, and never the
+ * sample.
  */
 export function offersEdit(
   c: AcgmeCase,
@@ -250,6 +252,6 @@ export function offersEdit(
   acgme: boolean,
   hasQuick: boolean,
 ): boolean {
-  if (!f || isSent(f)) return false;
+  if (!f || f.status === "submitted" || isHeld(f)) return false;
   return hasQuick && openTarget(c, f, acgme, hasQuick)?.to === "file";
 }

@@ -111,6 +111,18 @@ function fromV1(v1: V1Fields, recorded: AnesthesiaType[]) {
   return { anesthesia, ask };
 }
 
+/**
+ * S-322: the airway and lines that v1.0.0 saved for the older record of this case, in its words, while the case has none of
+ * that kind itself. Its details to check go with the first save; these are still said.
+ */
+export function olderWords(c: AcgmeCase, records: readonly CaseRecord[]): string[] {
+  if (!c.legacyId || c.kind !== "procedure") return [];
+  const procedures = records.find((r) => r.id === c.legacyId)?.v1?.procedures ?? [];
+  return [...new Set(procedures)].filter(
+    (p) => (v1Airway.has(p) && !c.airwayTechniques.length) || (v1Lines.has(p) && !c.vascularAccess.length),
+  );
+}
+
 /** What a case turned from an older record owes when that record has no day; its date is then the first of the month. */
 export const NO_DAY = "Case date (the older log kept only the month)";
 

@@ -1,6 +1,5 @@
 import React, { useContext, useState } from "react";
 import { Button, Choice, Field, Notice } from "../../components/ui";
-import { isSent } from "../../content/acgme/filingStatus";
 import { displayStatus } from "../../content/caseNow";
 import {
   answerAsk,
@@ -32,8 +31,9 @@ export function AskChoice({ c, a }: { c: GasCase; a: CaseAsk }) {
   const answer = (v: string, isOther: boolean) => {
     setFailed(false);
     if (inRoom) void markRoom(c.id);
-    // A submitted or confirmed entry is not changed: the page keeps its values, and its history the answer (S-356).
-    if (isSent({ status: displayStatus(c, filing[c.draft.caseId]?.status) })) {
+    // One submitted and not yet read on ACGME's list is not changed: its history keeps the answer (S-356). S-188: one read
+    // there takes it, in Gas only, as from the log sheet, and reads Changed since filing.
+    if (displayStatus(c, filing[c.draft.caseId]?.status) === "submitted") {
       void saveCase(c.id, (x) =>
         answerAsk(x, a.field, v, new Date(), isOther),
       ).catch(() => setFailed(true));

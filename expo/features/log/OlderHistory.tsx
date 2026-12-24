@@ -23,7 +23,7 @@ import { caseStore, useStore } from "../../services/data";
 import type { CaseRecord } from "../../content/cases";
 import { monthTitle } from "../../utils/dayTitle";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
-import { loggedInV1 } from "./olderLogModel";
+import { hasTechnique, loggedInV1 } from "./olderLogModel";
 
 /** How many history cases render at a time (B-38). */
 const HISTORY_PAGE = 50;
@@ -50,7 +50,7 @@ export function OlderHistory() {
             ? c.emergency
             : filter === "imported"
               ? c.legacy
-              : c.techniques.includes(filter)),
+              : hasTechnique(c, filter)),
       )
       .filter((c) =>
         `${c.month} ${monthTitle(c.month)} ${c.procedure} ${c.techniques.join(" ")} ${loggedInV1(c)}`

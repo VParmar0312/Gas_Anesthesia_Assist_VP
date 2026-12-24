@@ -29,6 +29,7 @@ import {
   type CaseAsk,
   type GasCase,
 } from "./caseWorkspace";
+import { pageHad } from "./oneSet";
 import { typedProblem } from "./typedFields";
 
 export type LogField =
@@ -189,10 +190,13 @@ export function logQuestions(
     const typed = !all;
     const written = field === "asa" && ask ? typedAsa(c) : undefined;
     let options: string[];
+    // S-539: what this page had before the log's blank took its place, first and marked Suggested.
+    const had = field === "attending" || field === "site" ? pageHad(c, field)?.trim() : undefined;
+    const before = had && !typedProblem(had) ? had : undefined;
     if (typed) {
       const history =
         field === "attending" ? context.attendings : context.sites;
-      options = uniq([...(ask?.options ?? []), ...(history ?? [])])
+      options = uniq([...(before ? [before] : []), ...(ask?.options ?? []), ...(history ?? [])])
         .filter((x) => x.length <= MAX_TYPED)
         .slice(0, MAX_SHOWN - 1);
     } else {
@@ -203,6 +207,7 @@ export function logQuestions(
     const wanted =
       context.suggested?.[field] ??
       (written ? String(written.asa) : undefined) ??
+      before ??
       (field === "site" ? context.sites?.[0]?.trim() : undefined);
     const suggested =
       wanted && (typed ? options.includes(wanted) : all.includes(wanted))

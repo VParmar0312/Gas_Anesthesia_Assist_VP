@@ -61,6 +61,17 @@ function said(k: string, page: Values): string {
   return `${WORDS[k]} ${words}${more}`;
 }
 
+/**
+ * S-539: the site or attending that the newest such line names, for a case that still asks for it: an offer, never a value.
+ * A name can hold a "; " itself, so what follows is part of it until another detail begins.
+ */
+export function pageHad(c: GasCase, k: "site" | "attending"): string | undefined {
+  const line = [...c.history].reverse().find((h) => h.added.startsWith(MATCHED))?.added.slice(MATCHED.length) ?? "";
+  const starts = (part: string) => Object.values(WORDS).some((w) => part.startsWith(`${w} `));
+  const parts = line.split("; ").reduce<string[]>((all, p) => (all.length && !starts(p) ? [...all.slice(0, -1), `${all.at(-1)}; ${p}`] : [...all, p]), []);
+  return parts.find((p) => p.startsWith(`${WORDS[k]} `))?.slice(WORDS[k].length + 1);
+}
+
 /** Nobody answered it on this page: what it holds there is Gas's own placeholder. */
 const never = (c: GasCase, k: string) =>
   neverGiven(c).includes(k === "ageBand" ? "Patient age band" : k === "asa" || k === "emergency" ? "ASA class" : "");

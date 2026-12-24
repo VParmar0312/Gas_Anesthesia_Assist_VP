@@ -117,7 +117,7 @@ export function CasePage({
   const [logging, setLogging] = useState(!!logNow && !c.loggedAt);
   // S-327: a log sheet that opens with the page waits until the page has arrived, or iOS drops it.
   const settled = usePageSettled(logging);
-  const { sent } = useLogStatus(c);
+  const { sent, status } = useLogStatus(c);
   const setMessage = say;
   const profile = logView(settings.role);
   const view = caseView(c, {
@@ -209,7 +209,7 @@ export function CasePage({
       </ScreenFooter>
       <AskAfterLog caseId={place === "or" ? undefined : c.draft.caseId} where="page" say={say} />
       <CaseTools tools={view.tools} caseId={c.id} />
-      {/* U3.3 third fix pass (states): no preparation nudge on a case that is already on ACGME. */}
+      {/* No preparation nudge on a case already on ACGME (U3.3): only what is still asked, once it is read there (S-188). */}
       {sent ? null : (
         <CasePrep
           c={c}
@@ -276,6 +276,7 @@ export function CasePage({
           }}
         />
       )}
+      {sent && status !== "submitted" && place !== "or" ? <BoardAsks c={c} title="Not answered yet" /> : null}
       <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
       {c.checklist.length ? null : (
         <Txt muted>
@@ -292,8 +293,7 @@ export function CasePage({
         </>
       ) : null}
       <CaseSuggestions c={c} />
-      {/* U3.3 third fix pass (hierarchy, density): one grouped list for the case's setup and the checklist's depth and
-          Save as mine (CaseSetupList). */}
+      {/* U3.3 (hierarchy, density): one grouped list for the case's setup, the checklist's depth and Save as mine. */}
       <CaseSetupList c={c} staff={staff} rest={view.rest} addRoom={addRoom} setNote={setNote} />
       {/* U3.3 fix (density): Add to this case and History and delete end the Log area's one grouped list. */}
       <FinishCase

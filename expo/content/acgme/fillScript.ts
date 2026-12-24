@@ -96,6 +96,8 @@ export type FillMessage =
       refused?: string[];
       /** S-658: the fields Gas does not fill that hold a value on the page and are switched off there. */
       off?: string[];
+      /** S-698: the fields whose value the form would leave out, or that cannot take Gas's, because they are switched off. */
+      shut?: string[];
     };
 
 const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -124,7 +126,7 @@ export function parseFillMessage(data: string): FillMessage | null {
         (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
       (m.unseen === undefined ||
         (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
-      [m.theirs, m.refused, m.off].every((v) => v === undefined || isLabels(v))
+      [m.theirs, m.refused, m.off, m.shut].every((v) => v === undefined || isLabels(v))
     )
       return m;
   } catch {
@@ -262,6 +264,18 @@ export const HELPERS = NAME + String.raw`
     });
     return names;
   };
+  // S-698: a form is sent without what is switched off in it. ACGME knows a value of its own there; one that Gas or the
+  // resident put there first would be lost. So would an option that is off in a list that is not.
+  var isOff = function (x) { return x.matches(":disabled"); };
+  var lost = function (f, el) {
+    var put = (window.__gasPut || {})[f.label], now = read(f, el);
+    if (now === null) return false;
+    if (Array.isArray(el)) return el.some(function (x) { return x.checked && isOff(x) && ((!!put && put[labelText(x)] === true) || !!own(x)); });
+    var option = f.type === "select" && el.options[el.selectedIndex];
+    if (!isOff(el)) return !!option && isOff(option);
+    var pick = option && ((window.__gasPicks || {})[f.label] || (window.__gasHandPicks || {})[f.label]);
+    return put === now || (!!pick && pick.value === option.value);
+  };
   // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
   // once is then known by its text and value; one listed twice counts only on the very option that was picked.
   // S-483: of boxes or buttons with one label, the one that is on counts only when the resident clicked it.
@@ -351,7 +365,9 @@ const SCRIPT =
   // S-494: the fields the resident answers here: a blank one that the page requires is too.
   var theirs = [], isTheirs = function (f) { return theirs.indexOf(f.id) >= 0; };
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
-  ordered.forEach(function (f) {
+  // S-698: what is switched off is left as it is, and gets a second turn after the rest: a later field can switch it on.
+  var again = [];
+  var fill = function (f) {
     var el = locate(f);
     found[f.id] = el;
     if (!el) { notFound.push(f.id); return; }
@@ -360,14 +376,22 @@ const SCRIPT =
     if (f.action !== "fill" && !only) return;
     var leave = only ? false : look || hand.indexOf(f.label) >= 0;
     var want = f.value === null ? [] : [].concat(f.value);
+    if ([].concat(el).some(isOff) && again.indexOf(f) < 0) again.push(f);
+    if (!Array.isArray(el) && isOff(el)) return;
     // A field that already holds its value is left alone: its change event can make the page reset another field.
-    if (f.type === "text" || f.type === "date") return leave || el.value === String(f.value) ? undefined : setValue(el, String(f.value));
+    if (f.type === "text" || f.type === "date") {
+      if (leave) return;
+      window.__gasPut[f.label] = String(f.value);
+      return el.value === String(f.value) ? undefined : setValue(el, String(f.value));
+    }
     if (f.type === "select") {
       var hits = [];
       for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) hits.push(k);
       if (!hits.length) { notOffered[f.id] = want; lacks[f.label] = want[0]; return; }
       if (hits.length > 1) { many[f.id] = hits; return; }
       if (leave) return;
+      if (isOff(el.options[hits[0]])) return;
+      window.__gasPut[f.label] = want[0];
       if (el.selectedIndex !== hits[0]) {
         el.selectedIndex = hits[0];
         fire(el);
@@ -383,6 +407,7 @@ const SCRIPT =
     // one the resident has ticked since: any other tick is theirs or the page's, and stays To check.
     var put = window.__gasPut[f.label] = window.__gasPut[f.label] || {};
     el.forEach(function (x, n) {
+      if (isOff(x)) return;
       var on = want.indexOf(labels[n]) >= 0;
       // S-483: Gas cannot tell two same labels apart, so it clicks neither.
       if (on && labels.indexOf(labels[n]) !== labels.lastIndexOf(labels[n])) return;
@@ -393,7 +418,9 @@ const SCRIPT =
         x.click();
       }
     });
-  });
+  };
+  ordered.forEach(fill);
+  again.slice().forEach(fill);
   // The selects only the resident can answer, last, once no other field can move them. Gas cannot tell two same names
   // apart: it clears the field once, then keeps only what the resident picks.
   payload.fields.forEach(function (f) {
@@ -467,10 +494,18 @@ const SCRIPT =
   });
   var off = payload.fields.filter(function (f) {
     var all = [].concat(found[f.id] || []);
-    return f.action !== "fill" && read(f, found[f.id]) !== null && all.every(function (x) { return x.matches(":disabled"); });
+    return f.action !== "fill" && read(f, found[f.id]) !== null && all.every(isOff) && !lost(f, found[f.id]);
+  }).map(function (f) { return f.id; });
+  var shut = payload.fields.filter(function (f) {
+    var el = found[f.id], want = [].concat(f.value);
+    if (!el || f.action !== "fill") return !!el && lost(f, el);
+    if (Array.isArray(el)) return lost(f, el) || (!!notOffered[f.id] && el.length > 0 && el.every(isOff)) ||
+      el.some(function (x) { return isOff(x) && x.checked !== want.indexOf(labelText(x)) >= 0; });
+    var its = f.type === "select" ? Array.prototype.filter.call(el.options, function (o) { return norm(o.textContent) === want[0]; }) : [];
+    return lost(f, el) || (isOff(el) && moved(f, el)) || (read(f, el) !== String(want[0]) && (isOff(el) || (its.length > 0 && its.every(isOff))));
   }).map(function (f) { return f.id; });
   var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, refused: refusals(part && part.form) });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, shut: shut, refused: refusals(part && part.form) });
 })`;
 
 /**
@@ -542,6 +577,8 @@ export type ListMessage =
       rows: ListRow[];
       tableFound: boolean;
       incomplete?: true;
+      /** S-697: the page itself says that these rows are all there are. */
+      whole?: true;
     };
 
 const LIST =
@@ -557,7 +594,7 @@ const LIST =
   if (listPaths.indexOf(location.pathname) < 0) return post({ type: "refused", reason: "path" });
   if (document.querySelector('input[type="password"]')) return post({ type: "refused", reason: "password-field" });
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
-  var tables = document.querySelectorAll("table");
+  var tables = document.querySelectorAll("table"), its = 0, saysNone = false;
   var result = { type: "list", mapVersion: mapVersion, rows: [], tableFound: false };
   for (var t = 0; t < tables.length; t++) {
     var heads = Array.prototype.map.call(tables[t].querySelectorAll("thead th, tr:first-child th"), function (h) {
@@ -569,12 +606,13 @@ const LIST =
       return name && heads.indexOf(name) !== heads.lastIndexOf(name);
     })) return post({ type: "list", mapVersion: mapVersion, rows: [], tableFound: true, incomplete: true });
     result.tableFound = true;
+    its = t;
     Array.prototype.forEach.call(tables[t].querySelectorAll("tbody tr"), function (tr) {
       var cells = Array.prototype.map.call(tr.querySelectorAll("td"), function (td) { return norm(td.textContent); });
       if (!cells.length) return;
       // S-494: "No data available in table" across a table with nothing else in it is an empty list; one still loading, one
       // a search has emptied, or any other words (an error, a choice to make first) are not.
-      if (cells.length === 1 && heads.length > 1 && tables[t].querySelectorAll("tbody tr").length === 1 && /^(?:there (?:are|is) |you have )?(?:currently )?(?:no|0) (?:data|cases?|records?|entries|rows|items)(?: (?:available|in (?:the |this )?(?:table|list)|found|shown|entered|logged|recorded|(?:have|has) been|were|yet|to (?:show|display|list|view)))*[.!]?$/i.test(cells[0])) return;
+      if (cells.length === 1 && heads.length > 1 && tables[t].querySelectorAll("tbody tr").length === 1 && /^(?:there (?:are|is) |you have )?(?:currently )?(?:no|0) (?:data|cases?|records?|entries|rows|items)(?: (?:available|in (?:the |this )?(?:table|list)|found|shown|entered|logged|recorded|(?:have|has) been|were|yet|to (?:show|display|list|view)))*[.!]?$/i.test(cells[0])) return void (saysNone = true);
       if (cells.length !== heads.length || tr.querySelector("td[colspan]:not([colspan='1']), td[rowspan]:not([rowspan='1'])")) {
         result.incomplete = true;
         return;
@@ -585,6 +623,39 @@ const LIST =
     });
   }
   if (result.incomplete) result.rows = [];
+  // S-697: every case of the list is here only when the page says so ("Showing 1 to 3 of 3 entries", or that there are
+  // none) and nothing outside the table's own rows can narrow it or says that it is narrowed: a filter, a tab, a menu, a
+  // date or a period, or a link to another part. In doubt it is not whole. No such words also say nothing.
+  if (result.tableFound && !result.incomplete) {
+    var body = document.body.cloneNode(true);
+    var all = function (q, at) { return Array.prototype.slice.call((at || body).querySelectorAll(q)); };
+    var drop = function (n) { n.remove(); }, table = all("table")[its];
+    all("tbody", table).forEach(drop);
+    var closed = all("[role=tab],[role=combobox],[role=listbox],[aria-selected],[aria-checked],[aria-pressed=true],[aria-haspopup]").length > 0;
+    all("thead", table).concat(all("script,style,select,input[type=hidden]")).forEach(drop);
+    closed = closed || all("a[href]").some(function (a) { return a.pathname === location.pathname && a.search; });
+    // Words that stand apart on the page stay apart, and those a button or a field carries count too.
+    all("*").forEach(function (n) {
+      n.append(" " + ["aria-label", "title", "placeholder", "value", "href"].map(function (k) { return n.getAttribute(k) || ""; }).join(" ") + " ");
+    });
+    var words = norm(body.textContent), counts = words.match(/\d[\d,]* ?(?:to|-|\u2013) ?\d[\d,]* of \d[\d,]*/g) || [];
+    var part = /\b(?:19|20)\d\d\b|\d{1,2}[\/.-]\d{1,2}[\/.-]\d\d|\b(?:[af]y ?\d\d|pgy|(?:years?|months?|weeks?|days?|quarters?|period|range|recent|current|past|archived?|filter\w*|(?:view|show|see|load) (?:all|more))\b)/i;
+    closed = closed || part.test(words.replace(/(?:(?:\u00a9|\(c\)|copyright) ?)+(?:19|20)\d\d(?: ?[-\u2013] ?(?:19|20)\d\d)?/gi, ""));
+    var full = counts.every(function (c) {
+      var n = c.replace(/,/g, "").match(/\d+/g).map(Number);
+      return n[0] <= 1 && n[1] === result.rows.length && n[2] === result.rows.length;
+    });
+    var open = all("input,select,textarea", document).every(function (x) {
+      if (x.type === "hidden") return !x.value || /^__|token|csrf/i.test(x.name);
+      if (/^(submit|button|reset|image)$/.test(x.type)) return true;
+      if (x.type === "checkbox" || x.type === "radio") return !x.checked && tables[its].contains(x);
+      if (x.tagName !== "SELECT") return !x.value;
+      // How many rows to show (10, 25, 50 or All) is not a filter, nor is one that stands at All; a year or a month is.
+      var chosen = x.options[x.selectedIndex];
+      return /^(all|any)( [a-z]+)?$/i.test(chosen ? norm(chosen.textContent) : "") || Array.prototype.every.call(x.options, function (o) { return /^(\d{0,2}[05]|all)$/i.test(norm(o.textContent)); });
+    });
+    if ((counts.length || saysNone) && full && open && !closed && !location.search && !/[=?]/.test(location.hash)) result.whole = true;
+  }
   post(result);
 })`;
 
@@ -628,7 +699,9 @@ export function parseListMessage(data: string): ListMessage | null {
         tableFound: m.tableFound,
         ...(m.incomplete || rows.length !== m.rows.length
           ? { incomplete: true as const }
-          : {}),
+          : m.whole === true
+            ? { whole: true as const }
+            : {}),
       };
     }
   } catch {

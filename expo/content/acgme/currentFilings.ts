@@ -18,7 +18,8 @@ export function currentFilings(log: AcgmeCase[], receipts: States): States {
     if (!isRead(receipt)) continue;
     const map = fieldMaps[receipt.mapVersion];
     // Imports and legacy receipts may have no comparable fingerprint.
-    if (!map || !/^[0-9a-f]{8}$/.test(receipt.fingerprint)) continue;
+    const was = receipt.asFound ?? receipt.fingerprint;
+    if (!map || !/^[0-9a-f]{8}$/.test(was)) continue;
     let hash = hashes.get(c);
     if (hash?.version !== map.version) {
       hash = {
@@ -27,7 +28,7 @@ export function currentFilings(log: AcgmeCase[], receipts: States): States {
       };
       hashes.set(c, hash);
     }
-    const status = hash.value === receipt.fingerprint ? "filed" : "changed";
+    const status = hash.value === was ? "filed" : "changed";
     if (status === receipt.status) continue;
     if (result === receipts) result = { ...receipts };
     result[c.caseId] = { ...receipt, status };

@@ -4,7 +4,10 @@ import { listDate } from "../content/acgme/caseDate";
 import { readyToFile, requiredReviews } from "../content/acgme/batch";
 import { withWord } from "../content/acgme/onAcgme";
 import { fingerprint, mayBeOffered, nextFiling, type FilingState } from "../content/acgme/filingStatus";
-import type { MatchCard } from "../content/acgme/matchCard";
+import type { AcgmeCase, ProcedureCase } from "../content/acgme/caseModel";
+import type { GasCase } from "../content/caseWorkspace";
+import { fieldMaps, intendedValues, withAnswers } from "../content/acgme/fieldmap";
+import { type MatchCard, setThere } from "../content/acgme/matchCard";
 import type { SubmitMessage } from "../content/acgme/submitGate";
 import { mustKnow, type Cases } from "./caseChange";
 import type { StoreView } from "./store";
@@ -15,6 +18,14 @@ export type Attempt = {
   receipt: Extract<FilingState, { status: "submitted" }>;
   previous?: FilingState;
 };
+
+/** The case page without a question that `row` answers and `was` did not. Its details follow the row (oneSet.ts). */
+function withoutAsks(c: GasCase, was: AcgmeCase, row: AcgmeCase): GasCase {
+  const { asks, ...rest } = c;
+  const value = (x: AcgmeCase, k: keyof ProcedureCase) => (x as Partial<ProcedureCase>)[k];
+  const open = (asks ?? []).filter((a) => value(row, a.field) === value(was, a.field));
+  return open.length === (asks ?? []).length ? c : open.length ? { ...rest, asks: open } : rest;
+}
 
 /** S-491: Gas pressed nothing, but the resident was told to submit on the page, or the filled form was gone. */
 const mayHaveSent = (reply: SubmitMessage | { type: "cancelledBeforeDispatch" }) =>
@@ -53,8 +64,11 @@ export async function recordTap(
   id: string,
   card: MatchCard,
   now: Date,
-  stillCurrent: () => boolean,
+  /** `row`: the case as this write left it (`keep`). */
+  stillCurrent: (row?: AcgmeCase) => boolean,
   dispatch: (attempt: Attempt) => void,
+  /** S-496: the case on screen. What the resident set for it on ACGME's page goes on it in the receipt's own write. */
+  keep?: { cases: Cases; row: AcgmeCase },
 ): Promise<"sent" | "stale" | "pending" | "unsaved" | "uncertain"> {
   const day = card.rows.find((r) => r.id === "caseDate")?.onPage;
   const caseDate = typeof day === "string" ? listDate(day) : null;
@@ -64,29 +78,42 @@ export async function recordTap(
     card.rows.find((r) => r.id === "caseId")?.onPage !== id
   )
     return "stale";
+  const row = keep && withAnswers(keep.row, setThere(card), fieldMaps[card.mapVersion]);
+  const answered = !!row && row !== keep.row;
   const receipt: Attempt["receipt"] = {
     status: "submitted",
     awaitingReply: true,
     submittedAt: now.toISOString(),
     caseDate,
     mapVersion: card.mapVersion,
-    fingerprint: fingerprint(card.reviewed),
+    fingerprint: fingerprint(answered ? intendedValues(row, fieldMaps[card.mapVersion]) : card.reviewed),
   };
   const attempt: Attempt = { id, receipt };
   try {
-    await store.update((states) => {
+    const tapped = (states: Record<string, FilingState>) => {
       const previous = states[id];
       if (!mayBeOffered(previous)) return states;
       attempt.previous = previous;
       return { ...states, [id]: receipt };
-    });
+    };
+    if (!answered) await store.update(tapped);
+    else
+      await keep.cases.change((lists) => {
+        mustKnow(lists, "filing", "log");
+        const filing = tapped(lists.filing);
+        // A case edited meanwhile stays as it is; `stillCurrent` then stops the press.
+        if (filing === lists.filing || !lists.log.includes(keep.row)) return { next: { ...lists, filing }, result: undefined };
+        const log = lists.log.map((r) => (r === keep.row ? row : r));
+        const pages = lists.pages.map((c) => (c.draft.caseId === id ? withoutAsks(c, keep.row, row) : c));
+        return { next: { ...lists, filing, log, pages }, result: undefined };
+      });
   } catch {
     // Never dispatch if even the fallback or primary write was refused.
     return "unsaved";
   }
   if (store.snapshot().data[id] !== receipt) return "pending";
   try {
-    if (!stillCurrent()) {
+    if (!stillCurrent(row)) {
       // The resident left the page, locked the phone or changed the log
       // during the write. We have not handed anything to the web view.
       await settleTap(store, attempt, { type: "cancelledBeforeDispatch" });

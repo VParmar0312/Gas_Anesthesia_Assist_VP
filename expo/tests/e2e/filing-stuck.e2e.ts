@@ -1,9 +1,12 @@
 /**
- * S-329, S-324, S-644, S-645, S-658, S-646: a case that could not be sent, or could be sent short, on the filing screen's own
- * code and the mock host. Each shows what opens Submit, and that nothing else does. Synthetic cases only.
+ * S-329, S-324, S-644, S-645, S-658, S-646, S-697, S-698: a case that could not be sent, or could be sent short, on the
+ * filing screen's own code and the mock host. Each shows what opens Submit, and that nothing else does. Synthetic cases only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { hostModeFor } from "../../content/acgme/devSite";
+import { fieldMap } from "../../content/acgme/fieldmap";
+import { buildListReadScript, parseListMessage } from "../../content/acgme/fillScript";
 import { KEEPS_CLOSING, LIST_DRAWN_MS, NO_ANSWER_MS, PAGE_CLOSED, STAYED_MS } from "../../content/acgme/filingFlow";
 import type { MatchRow } from "../../content/acgme/matchCard";
 import { heldBy, submitted } from "../helpers/cases";
@@ -530,3 +533,273 @@ for (const [name, state] of [["submitted", submitted], ["held", heldBy]] as cons
     await until("filed", () => p.status()?.status === "filed");
     assert.equal(p.mock.submits, 0);
   });
+
+/* S-697 */
+
+/** What a list that says how many cases it has writes under its table, as ACGME's own might. */
+const COUNT = (n: number, of = n) => `<div>Showing ${n ? 1 : 0} to ${n} of ${of} entries</div>`;
+
+for (const [name, state] of [["submitted", submitted], ["held", heldBy]] as const)
+  test(`S-697: the entry of a ${name} case is deleted on ACGME: Not on ACGME is offered again once a page that says it holds the whole list lacks it, and it asks`, async (t) => {
+    let under = "";
+    const p = await phone(t, [ID], { filing: { [ID]: state }, list: (h) => h.replace("</body>", `${under}</body>`) });
+    p.mock.entries.push({ caseNumber: "M-0008", values: { "Case ID": "G-ZZZZ9", "Case Date": DAY } }, { caseNumber: "M-0009", values: { "Case ID": ID, "Case Date": "2026-11-02" } });
+    const f = p.file(ID);
+    await f.mount();
+    await f.signIn();
+    await f.go(PATHS.list);
+    await until("seen", () => /could not (verify|match)/.test(f.said()));
+    p.mock.entries.pop();
+    f.leave();
+    const g = p.file(ID);
+    await g.mount();
+    // Each of these can be one page of more, or a list that something on it narrows.
+    for (const more of [
+      "",
+      COUNT(1, 2),
+      "<div>Showing 2 to 2 of 2 entries</div>",
+      COUNT(1).replace("entries", "entries (filtered from 2 total entries)"),
+      COUNT(1) + '<input value="2026">',
+      COUNT(1) + "<select><option>2026</option><option>2025</option></select>",
+      COUNT(1) + "<select><option>1</option><option>2</option></select>",
+      COUNT(1) + '<label><input type="checkbox" checked>This year</label>',
+      COUNT(1) + '<a href="?year=2025">2025</a><a href="?year=2026">2026</a>',
+    ]) {
+      under = more;
+      await g.go(PATHS.list);
+      await quiet();
+      assert.ok(!g.titles().includes("Not on ACGME"), more);
+    }
+    under = COUNT(1) + '<input type="search"><select><option>10</option><option>All</option></select>';
+    await g.go(PATHS.list);
+    await until("offered", () => g.titles().includes("Not on ACGME"));
+    assert.match(g.said(), new RegExp(`Your list showed ${ID} before and no longer does\\.`));
+    await g.press("Not on ACGME");
+    assert.deepEqual([p.asked.times, p.status()?.status], [1, name], "it asks");
+    // Seen once more on another page: not offered.
+    p.mock.entries.push({ caseNumber: "M-0009", values: { "Case ID": ID, "Case Date": "2026-11-02" } });
+    await g.go(PATHS.list);
+    await until("taken back", () => !g.titles().includes("Not on ACGME"));
+    p.mock.entries.pop();
+    under = "";
+    await g.go(PATHS.list);
+    await quiet();
+    assert.ok(!g.titles().includes("Not on ACGME"), "seen again, so a page that does not say it is all says nothing");
+    under = COUNT(1);
+    await g.go(PATHS.list);
+    await until("offered", () => g.titles().includes("Not on ACGME"));
+    p.asked.yes = true;
+    await g.press("Not on ACGME");
+    assert.deepEqual([p.asked.times, p.status()?.status, p.mock.submits], [2, "ready", 0]);
+  });
+
+for (const [name, state] of [["submitted", submitted], ["held", heldBy]] as const)
+  test(`S-697 (D-13): once the entry of a ${name} case is gone from the list, no later page and no second visit lets the case go without the question`, async (t) => {
+    let [under, rows] = [COUNT(1), ""];
+    const p = await phone(t, [ID], { filing: { [ID]: state }, list: (h) => h.replace("</tbody>", `${rows}</tbody>`).replace("</body>", `${under}</body>`) });
+    p.mock.entries.push({ caseNumber: "M-0008", values: { "Case ID": "G-ZZZZ9", "Case Date": DAY } }, { caseNumber: "M-0009", values: { "Case ID": ID, "Case Date": "2026-11-02" } });
+    let f = p.file(ID);
+    const visit = async (from: string) => {
+      if (from === "again") {
+        f.leave();
+        f = p.file(ID);
+        await f.mount();
+      }
+      await f.go(PATHS.list);
+      await quiet();
+    };
+    /** Not offered, or it asks. */
+    const asks = async (what: string) => {
+      const { times } = p.asked;
+      const offered = f.titles().includes("Not on ACGME");
+      if (offered) await f.press("Not on ACGME");
+      assert.deepEqual([p.asked.times - times, p.status()?.status], [offered ? 1 : 0, name], what);
+      return offered;
+    };
+    await f.mount();
+    await f.signIn();
+    await visit("here");
+    assert.equal(await asks("the list shows it"), false);
+    p.mock.entries.pop();
+    await visit("here");
+    assert.ok(await asks("gone"));
+    // A page Gas cannot read, then one that does not say it is all.
+    [under, rows] = ["", '<tr><td colspan="2">Loading</td></tr>'];
+    await visit("here");
+    await asks("a table Gas cannot read");
+    rows = "";
+    await visit("here");
+    await asks("a page of the list");
+    await visit("again");
+    assert.equal(await asks("opened again, on one page of the list"), false);
+    under = COUNT(1);
+    await visit("again");
+    assert.match(f.said(), new RegExp(`Your list showed ${ID} before and no longer does\\.`));
+    assert.ok(await asks("opened again, on the whole list"));
+    p.asked.yes = true;
+    await f.press("Not on ACGME");
+    assert.deepEqual([p.status()?.status, p.data.seenOnList.has(ID), p.mock.submits], ["ready", false, 0], "a later entry of it starts anew");
+  });
+
+test("S-697 (D-13): a list page that shows in any way that it is one part of the list is not the whole list, whatever its count says", async (t) => {
+  let more = "";
+  const p = await phone(t, [ID], { list: (h) => h.replace("</body>", `${COUNT(1)}${more}</body>`) });
+  p.mock.entries.push({ caseNumber: "M-0008", values: { "Case ID": "G-ZZZZ9", "Case Date": DAY } });
+  const f = p.file(ID);
+  await f.mount();
+  await f.signIn();
+  const mode = hostModeFor(true, p.mock.url);
+  assert.ok(mode.kind === "mock");
+  const script = buildListReadScript(fieldMap, mode.site);
+  const whole = async (words: string, hash = "") => {
+    more = words;
+    await f.page().goto("about:blank");
+    await f.page().goto(p.mock.url + PATHS.list + hash);
+    const m = parseListMessage(await f.page().evaluate(`(() => { var said; window.ReactNativeWebView = { postMessage: function (m) { said = m; } }; ${script} return said; })()`));
+    assert.ok(m?.type === "list" && m.rows.length === 1, words);
+    return m.whole === true;
+  };
+  for (const all of [
+    "",
+    "<footer>© 2026 Synthetic. Copyright © 2000-2026.</footer>",
+    `<nav><a href="${PATHS.list}" aria-current="page">Cases</a><a href="${PATHS.entry}?new=1">Add a case</a><a href="#">Sign out</a></nav>`,
+    '<a href="#">Previous</a><a href="#">1</a><a href="#">Next</a><button>Print</button>',
+    '<input type="hidden" name="__RequestVerificationToken" value="a2026b"><input type="hidden" name="q" value="">',
+    '<label>Search: <input type="search"></label><label>Show <select><option>10</option><option>All</option></select> entries</label>',
+    '<select><option value="">All years</option><option>2026</option></select>',
+  ])
+    assert.equal(await whole(all), true, all);
+  for (const part of [
+    '<a href="?year=2025">Earlier</a>',
+    "<h2>Academic year 2026-2027</h2>",
+    '<a href="#">2025</a><a href="#">2026</a>',
+    '<footer>© 2026</footer><a href="#">2025</a>',
+    '<div role="tablist"><button role="tab">Mine</button><button role="tab">Others</button></div>',
+    "<button>This year</button><button>Last year</button>",
+    '<button aria-haspopup="true">Main OR</button>',
+    '<div role="combobox">Main OR</div>',
+    "<p>Cases from 07/01/2026 to 06/30/2027</p>",
+    "<p>Cases from 7/1/26 to 6/30/27</p>",
+    "<p>AY26-27</p>",
+    '<input type="hidden" name="year" value="2026">',
+    '<input type="hidden" name="site" value="4">',
+    '<button aria-pressed="true">Main OR</button>',
+    "<button>Last 30 days</button>",
+    '<button aria-label="Academic year"></button>',
+    '<input type="button" value="Year: 2026">',
+    '<table><tr><td><a href="#">2025</a></td><td><a href="#">2026</a></td></tr></table>',
+    '<select><option value="">This year</option><option value="1">Last year</option></select>',
+    '<select><option value="">Current</option><option value="1">Graduated</option></select>',
+    '<label><input type="checkbox">With those of other programs</label>',
+    '<label><input type="radio" name="r">Mine</label>',
+    '<a href="#">Archived cases</a>',
+    "<button>Filters</button>",
+    '<a href="#">View all</a>',
+  ])
+    assert.equal(await whole(part), false, part);
+  assert.equal(await whole("", "#/list?from=1"), false, "an address that narrows it");
+});
+
+test("S-697: the deleted entry was the only one: a list that says it is empty offers Not on ACGME from the second read", async (t) => {
+  let page = "";
+  const p = await phone(t, [ID], { filing: { [ID]: submitted }, list: (h) => h.replace("</tbody>", `${page}</tbody>`) });
+  p.mock.entries.push({ caseNumber: "M-0009", values: { "Case ID": ID, "Case Date": "2026-11-02" } });
+  const f = p.file(ID);
+  await f.mount();
+  await f.signIn();
+  await f.go(PATHS.list);
+  await until("seen", () => /could not verify/.test(f.said()));
+  p.mock.entries.pop();
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const twice = async () => {
+    for (let i = 0; i < 2; i++) {
+      await f.go(PATHS.list);
+      await quiet();
+      t.mock.timers.tick(LIST_DRAWN_MS);
+    }
+  };
+  await twice();
+  assert.ok(!f.titles().includes("Not on ACGME"), "a table with nothing in it says nothing");
+  page = '<tr><td colspan="5">No data available in table</td></tr>';
+  await twice();
+  assert.ok(f.titles().includes("Not on ACGME"));
+  await f.press("Not on ACGME");
+  assert.deepEqual([p.asked.times, p.status()?.status], [1, "submitted"]);
+});
+
+/* S-698 */
+
+/** Switches off what `code` names, as ACGME's page is drawn. */
+const switchOff = (code: string) => then(`${code}.disabled = true;`);
+const SITE = `named("label", "Site").control`;
+const GET = (words: string) => `ACGME's page has this switched off, so ACGME would not get ${words}.`;
+const SET_FIRST = "If another field there has to be set first, set it, then tap Read the page again.";
+
+for (const [name, form, label, more, words] of [
+  ["list", switchOff(SITE), "Site", {}, "Main OR"],
+  ["list in a part of the form", then(`${SITE}.parentElement.outerHTML = "<fieldset disabled>" + ${SITE}.parentElement.outerHTML + "</fieldset>";`), "Site", {}, "Main OR"],
+  ["option", switchOff(`[].filter.call(${SITE}.options, function (o) { return o.textContent === "Main OR"; })[0]`), "Site", {}, "Main OR"],
+  ["date", switchOff(`named("label", "Case Date").control`), "Case Date", {}, DAY],
+  ["button", switchOff(BOX("Anticipated")), "Difficult airway", { difficultAirway: "Anticipated" }, "Anticipated"],
+  ["tick box", switchOff(BOX("Access A")), LINES, { vascularAccess: ["Access A", "Access B"] }, "Access A, Access B"],
+  ["group of tick boxes that lacks the word", switchOff(`named("legend", "${LINES}").parentElement`), LINES, LINE, "Arterial line"],
+] as const)
+  test(`S-698 (D-13): a ${name} that ACGME's page has switched off is left alone and To check, with the reason, and Submit stays shut`, async (t) => {
+    const p = await phone(t, [ID], { form });
+    await edit(p, more);
+    const f = await open(p);
+    const said = row(f, label);
+    const [, why] = says(f, label);
+    if (label === LINES && said?.onPage) assert.equal(why, `Gas: Access A, Access B · page: Access B. ACGME's page does not let this be changed.`);
+    else assert.deepEqual([said?.status, why, said?.next, said?.onPage], ["check", GET(words), SET_FIRST, null]);
+    assert.equal(f.card().card.toCheck, 1);
+    await shut(p, f);
+    await readCard(f);
+    await shut(p, f);
+  });
+
+test("S-698: a list that a later field switches on is filled, and sent", async (t) => {
+  const p = await phone(t, [ID], {
+    form: then(`${SITE}.disabled = true; named("label", "Attending").control.addEventListener("change", function () { ${SITE}.disabled = false; });`),
+  });
+  const f = await open(p);
+  assert.equal(f.card().card.ready, true);
+  void f.card().onSubmit();
+  await until("sent", () => p.mock.submits === 1);
+  assert.equal(p.mock.entries[0].values.Site, "Main OR");
+});
+
+test("S-698 (D-13): a field switched off after Gas or the resident set it is To check; after the card was read, it stops the press", async (t) => {
+  const p = await phone(t, [ID]);
+  await edit(p, { attending: "" });
+  const f = await open(p);
+  await f.pick("Attending", 2);
+  await f.ready();
+  for (const [label, words] of [["Site", "Main OR"], ["Case Date", DAY], ["Attending", "Attending B"]]) {
+    await js(f, `named("label", "${label}").control.disabled = true;`);
+    await f.card().onSubmit();
+    await until("stopped", () => /Gas pressed nothing: these fields changed after you checked them/.test(f.said()));
+    assert.deepEqual([p.mock.submits, p.status()], [0, undefined], label);
+    await f.press("Check the form again");
+    await until("a card", () => f.card());
+    assert.deepEqual(says(f, label), ["check", GET(words), false]);
+    await shut(p, f);
+    await js(f, `named("label", "${label}").control.disabled = false;`);
+    await readCard(f);
+    await f.ready();
+  }
+  void f.card().onSubmit();
+  await until("sent", () => p.mock.submits === 1);
+  assert.deepEqual([p.mock.entries[0].values.Site, p.mock.entries[0].values.Attending], ["Main OR", "Attending B"]);
+});
+
+test("S-698, S-658: ACGME's own value in a switched-off list is not lost: the same as Gas's it is a match, another is To check", async (t) => {
+  const p = await phone(t, [ID], { form: then(`${SITE}.selectedIndex = 1; ${SITE}.disabled = true;`) });
+  const f = await open(p);
+  assert.deepEqual([row(f, "Site")?.status, f.card().card.ready], ["match", true]);
+  await edit(p, { site: "Ambulatory" });
+  await f.press("Update form");
+  await until("a card", () => f.card());
+  assert.deepEqual(says(f, "Site"), ["check", "Gas: Ambulatory · page: Main OR. ACGME's page does not let this be changed.", false]);
+  await shut(p, f);
+});

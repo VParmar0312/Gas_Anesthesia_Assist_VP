@@ -53,7 +53,7 @@ const SUBMIT =
     var el = locate(f);
     // S-658: the page's own value was let stand only because the field was switched off.
     var on = f.off && [].concat(el || []).some(function (x) { return !x.matches(":disabled"); });
-    if (!same(read(f, el), f.value) || moved(f, el) || on) differs.push(f.id);
+    if (!same(read(f, el), f.value) || moved(f, el) || on || lost(f, el)) differs.push(f.id);
     var node = Array.isArray(el) ? el[0] : el;
     if (!form && node && node.form) form = node.form;
   });

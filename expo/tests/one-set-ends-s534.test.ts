@@ -14,8 +14,9 @@ import { draftMark, fieldMarks, type Trashed } from "../content/acgme/trash";
 import { displayStatus, toLogThroughToday } from "../content/caseNow";
 import { confirmAsks, openRequiredAsks, type GasCase } from "../content/caseWorkspace";
 import { countsTowardProgress, progressLog } from "../content/cases";
-import { removedFromLog } from "../content/logFlow";
-import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
+import { logStep, removedFromLog } from "../content/logFlow";
+import { answerLogQuestion, changeLogAnswer, logQuestions, savedFields, type LogField } from "../content/logQuestions";
+import { joinAll, MATCHED, pageHad } from "../content/oneSet";
 import { recordNumber, type CaseLists } from "../content/storedCase";
 import { toFinish } from "../content/todayCases";
 import { weeklyReview } from "../content/weeklyReview";
@@ -304,4 +305,30 @@ test("S-534: a plan pasted into a logged case that is not on ACGME still fills i
       assert.doesNotMatch(said, /not changed/);
       assert.equal(entry.category, "Cesarean section");
     }
+});
+
+test("S-539: a site or attending the page had, which the log's blank took the place of, is offered as one Suggested tap; nothing counts until it is tapped", async () => {
+  for (const [name, start] of PHONES) {
+    const empty = { ...row(ID), site: "", attending: "" } as AcgmeCase;
+    // As a Gas before S-356 left them: the page has both, its log row neither.
+    const a = await start(await phone({ pages: [{ ...page("p1", ID), draft: { ...row(ID), site: "East; Tower", attending: "Attending C" } as AcgmeCase }], log: [empty] }));
+    await a.cases.change((l) => ({ next: joinAll(l, NOW), result: undefined }));
+    const c = () => a.lists().pages[0];
+    assert.deepEqual([c().draft.site, c().draft.attending, progress(a.lists())], ["", "", 0], name);
+    assert.match(added(c(), 0).join(" | "), /matched to your case log; this page had .*site East; Tower/, name);
+    const context = { sites: ["Main OR"], attendings: ["Attending A"] };
+    const offered = () => logStep(c(), context, []).shown.map((q) => [q.field, q.suggested, q.options]);
+    for (const [field, value, other] of [["attending", "Attending C", "Attending A"], ["site", "East; Tower", "Main OR"]] as const) {
+      assert.deepEqual(offered(), [[field, value, [value, other]]], name);
+      assert.equal(progress(a.lists()), 0, "an offer counts nothing");
+      await editCaseFields(a.cases, "p1", (x) => answerLogQuestion(x, field, [value], later(1)), (was, now) => savedFields(field, was, now));
+      assert.equal(a.lists().log[0][field], value);
+    }
+    assert.deepEqual([offered(), progress(a.lists())], [[], 1], name);
+  }
+  // The newest line counts, one with neither offers neither, and a name that reads as a patient's is not offered.
+  const of = (...lines: string[]): GasCase => ({ ...page("p1", ID), draft: { ...row(ID), site: "" } as AcgmeCase, history: lines.map((x) => ({ at: NOW.toISOString(), input: "manual", added: x })) });
+  assert.equal(pageHad(of(`${MATCHED}site Old`, `${MATCHED}ASA 3; site New; note x`, "logged"), "site"), "New");
+  assert.deepEqual([pageHad(of(`${MATCHED}ASA 3`), "site"), pageHad(of("site Main OR"), "site"), pageHad(of(), "attending")], [undefined, undefined, undefined]);
+  assert.equal(logQuestions(of(`${MATCHED}site MRN 1234567`))[0].suggested, undefined);
 });

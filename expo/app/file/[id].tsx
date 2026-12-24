@@ -33,6 +33,7 @@ import {
   acgmeCaseStore,
   acgmeSiteStore,
   caseRecords,
+  caseStore,
   filledForms,
   filingStore,
   seenOnList,
@@ -43,6 +44,7 @@ import { caseProblems } from "../../content/acgme/caseModel";
 import { isSample } from "../../content/sample";
 import { pageOf } from "../../features/log/logListsModel";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
+import { olderWords } from "../../content/acgme/migrate";
 import {
   buildShowScript,
   canInjectFill,
@@ -143,7 +145,7 @@ import {
   fileTitle,
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
-import { browserConfirm, confirmForget, FORGET_SPELLINGS, NEVER_ARRIVED, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
+import { browserConfirm, confirmForget, FORGET_SPELLINGS, GONE_FROM_LIST, NEVER_ARRIVED, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
 import { cardMatches, cardSaid } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
 import type { WordField } from "../../content/acgme/caseWords";
@@ -217,6 +219,7 @@ function FilingSession({
   const [hostMode] = useState(acgmeHostMode);
   const reviews = useFilingReviews();
   const { data: work } = useStore(workspaceStore);
+  const { data: older } = useStore(caseStore);
   const tab = useRef<AcgmeTabHandle>(null);
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
   // next render is still matched.
@@ -392,6 +395,8 @@ function FilingSession({
     );
 
   const complete = caseProblems(c).length === 0;
+  // S-322
+  const byHand = olderWords(c, older);
   const state = states[c.caseId] ?? initialFiling(complete);
   const uncertain = state.status === "submitted" && state.awaitingReply;
   const savedFlow = startFlow(state, seenOnList.has(c.caseId));
@@ -479,7 +484,8 @@ function FilingSession({
         );
         return () => sub.remove();
       },
-      words,
+      // S-697: Gas has read the list, and the case was on it once.
+      words: flow.gone && words === NOT_ON_LIST ? GONE_FROM_LIST : words,
     });
   // S-238: the resident looked at the list themselves. The list read wins if it got there first (nextFiling). One tap once
   // Gas has read a page of the list without the case; before that a slip would offer a filed case again, so it asks.
@@ -502,6 +508,7 @@ function FilingSession({
       [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNeverArrived", complete }),
     }));
     router.replace("/log");
+    seenOnList.delete(c.caseId);
   };
   // S-351: no question first; the screen that follows has the way back. The flow starts over: a list page read before the
   // resident's word must not let "Not on ACGME after all" skip its question.
@@ -751,7 +758,7 @@ function FilingSession({
       id,
       flow.card,
       new Date(),
-      () => {
+      (row = c) => {
         // Storage can yield to navigation, a lock, a new page or an edit.
         const log = acgmeCaseStore.snapshot();
         const workspace = workspaceStore.snapshot();
@@ -763,7 +770,7 @@ function FilingSession({
           !log.error &&
           !pages.error &&
           pages.data === learned &&
-          log.data.find((row) => row.caseId === id) === c &&
+          log.data.find((x) => x.caseId === id) === row &&
           workspace.loaded &&
           !workspace.error &&
           !requiredReviews(workspace.data).has(id)
@@ -775,6 +782,7 @@ function FilingSession({
         setFlow(startFlow(attempt.receipt));
         tab.current?.inject(stampScript(script, nonce));
       },
+      { cases: caseRecords, row: c },
     );
     sending.current = false;
     setSubmitting(false);
@@ -986,6 +994,9 @@ function FilingSession({
       )}
       {flow.step === "open" && !complete ? (
         <Notice caution>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
+      ) : null}
+      {byHand.length && flow.step !== "submitted" && flow.step !== "filed" ? (
+        <Txt>{`Your older log has ${byHand.join(", ")}, and Gas does not fill it in. To send it, tap Edit this case and add it there, then set it by hand on ACGME's page.`}</Txt>
       ) : null}
       {flow.note === PAGE_CLOSED || flow.note === KEEPS_CLOSING ? <Revealed key={closes} say={flow.note}>{note}</Revealed> : note}
 

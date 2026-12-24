@@ -26,6 +26,7 @@ import {
   FilingEvent,
   findOnList,
   fingerprint,
+  foundAs,
   isBroughtAgain,
   isByWord,
   isHeld,
@@ -59,6 +60,8 @@ export type Flow = {
   seen?: true;
   /** S-238: Gas read a page of the list and this label was not on it. */
   missed?: true;
+  /** S-697: the list showed this label before, and a page that holds the whole list no longer does. */
+  gone?: true;
   /** S-494, S-644: a page of the list had no case on it at all: the path the resident named for it, or "" for the list Gas knows. */
   empty?: string;
   /** When that page was read, in ms: what one address shows a moment later says nothing new. */
@@ -243,14 +246,17 @@ export const LIST_DRAWN_MS = 5_000;
 /**
  * S-494, S-644: a list page with no case on it. One may still be filling (S-493), so only one read again LIST_DRAWN_MS or more
  * later can be the list of a resident with no case yet, and the case counts as missed. Only for a submitted case: letting
- * that go always asks, and a held one that was missed is let go in one tap.
+ * that go always asks, and a held one that was missed is let go in one tap. S-697: one whose label the list showed before is
+ * missed only when the page says that the list is empty (`whole`).
  */
-function noCaseShown(flow: Flow, now: Date): Partial<Flow> {
-  if (flow.step !== "submitted" || flow.held || flow.seen) return {};
+function noCaseShown(flow: Flow, now: Date, whole = false): Partial<Flow> {
+  if (flow.step !== "submitted" || (flow.seen ? !whole : flow.held)) return {};
   const empty = flow.learning?.path ?? "";
   const emptyAt = flow.empty === empty ? flow.emptyAt! : now.getTime();
-  return { empty, emptyAt, ...(now.getTime() - emptyAt >= LIST_DRAWN_MS ? { missed: true as const } : {}) };
+  return { empty, emptyAt, ...(now.getTime() - emptyAt < LIST_DRAWN_MS ? {} : flow.seen ? goneFrom(flow) : { missed: true as const }) };
 }
+/** S-697: its entry was taken off ACGME's list. "Not on ACGME" is offered again, and it asks, so a held case is not `missed`. */
+const goneFrom = (flow: Flow): Partial<Flow> => ({ seen: undefined, gone: true, missed: flow.held ? undefined : true });
 
 /** S-491: a list the resident opened while the case was not sent. Only its label there changes anything. */
 function onListSeen(ctx: FlowContext, flow: Flow, list: ListMessage, data: string) {
@@ -288,7 +294,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
   if (list && flow.looking) return onListSeen(ctx, flow, list, data);
   if (flow.step === "submitted") {
     const stay = (note: string) =>
-      out({ step: "submitted", caseDate: flow.caseDate, ...(flow.held ? { held: flow.held } : {}), ...(flow.again ? { again: flow.again } : {}), ...(flow.seen ? { seen: flow.seen } : {}), note });
+      out({ step: "submitted", caseDate: flow.caseDate, ...(flow.held ? { held: flow.held } : {}), ...(flow.again ? { again: flow.again } : {}), ...(flow.seen ? { seen: flow.seen } : {}), ...(flow.gone ? { gone: flow.gone } : {}), note });
     if (!list) return out(flow);
     if (list.type === "refused")
       return stay(
@@ -415,13 +421,14 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
       effects.push({ type: "learned", learned: l });
     }
     if (!list.rows.length)
-      return out({ ...flowNext, ...noCaseShown({ ...flow, learning: undefined }, ctx.now), note: NO_ROWS }, effects);
+      return out({ ...flowNext, ...noCaseShown({ ...flow, learning: undefined }, ctx.now, list.whole), note: NO_ROWS }, effects);
     const found = findOnList(
       ctx.c.caseId,
       flow.caseDate ?? ctx.c.date,
       list.rows,
       ctx.map,
     );
+    const at = found && flow.held && list.rows.find((row) => row.caseNumber.trim() === found);
     if (flow.step === "submitted" || flow.learning?.kind === "list")
       effects.push({
         type: "filing",
@@ -430,11 +437,13 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
           at: ctx.now.toISOString(),
           found,
           mapVersion: list.mapVersion,
+          ...(at ? { asFound: foundAs(ctx.intended, at, ctx.map) } : {}),
         },
       });
     const labelled = list.rows.some(
       (row) => row.cells[ctx.map.list.caseIdColumn] === ctx.c.caseId,
     );
+    const gone = !labelled && (flow.gone || (!!flow.seen && !!list.whole));
     flowNext = found
       ? {
           step: "filed",
@@ -443,8 +452,10 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         }
       : {
           ...flowNext,
-          ...(labelled ? { seen: true as const } : flow.again ? {} : { missed: true as const }),
-          note: labelled
+          ...(labelled ? { seen: true as const, gone: undefined } : gone ? goneFrom(flow) : flow.again ? {} : { missed: true as const }),
+          note: gone
+            ? `Your list showed ${ctx.c.caseId} before and no longer does.`
+            : labelled
             ? flow.held
               ? `Your list shows ${ctx.c.caseId}, but Gas could not match one entry by its date and case number. Compare it with this case on ACGME.`
               : `Gas could not verify a single entry for ${ctx.c.caseId}. Check the date and case number on ACGME. Do not submit again.`
