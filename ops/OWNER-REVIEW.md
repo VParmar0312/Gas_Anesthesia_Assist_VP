@@ -105,6 +105,10 @@ nothing, a gloved one too. Choices: keep both, or a longer wait and a wider limi
 Built: the log entry counts and the deleted copy goes, its different details named in the page's history. Other choice: the
 delete wins. If nothing is decided: the case stays in the log, where it can be deleted again.
 
+**GAS2-S9-13: the ASA class in the name of a case from the board** (content/acgme/board.ts). "Start a case" takes it out of
+the name; the board keeps it, because its "Confirm ASA 3" question reads it there. Choices: (a) keep it; (b) give the board's
+case its own field for the class it read. If nothing is decided: (a).
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
