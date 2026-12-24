@@ -549,7 +549,7 @@ test("U2.3c (D-60): untoned panels, folds, badges and bars are slate; a notice, 
   const clinical = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(clinical, /export function Badge\(\{ label, tone = "slate", icon, \}/);
   assert.match(clinical, /export function Panel\(\{ title, subtitle, tone = "slate", icon = "book",/);
-  assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", start, labelMaxScale, \}/);
+  assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", start, owed = 0, known = true, labelMaxScale, \}/);
   const appear = fs.readFileSync(path.join(root, "components/ui/Appear.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(appear, /export function Accordion\(\{ title, children, tone = "slate", icon: iconProp,/);
   assert.ok(appear.includes('const icon = iconProp ?? (tone === "amber" ? <CautionGlyph /> : undefined);'));

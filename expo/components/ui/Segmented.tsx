@@ -1,9 +1,11 @@
 import React, { useRef, useState } from "react";
 import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { metrics, textRoles } from "../../constants/theme";
+import { wordFitCap } from "../../content/toolLive";
 import { PressableScale } from "./PressableScale";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { useGlove, useTheme } from "./theme";
+import { capAt } from "./Txt";
 
 /**
  * U1.7 (B-15): a segmented control that switches between views of one screen. A tab list of tabs, each reporting
@@ -17,7 +19,12 @@ import { useGlove, useTheme } from "./theme";
  * 1.35, as Row stacks) or when a segment is measured on a lower line than the first, which also catches a long label
  * at a smaller size and the web, which always reports font scale 1. The measure starts again in a row when the window
  * width or the font scale changes; a stale measure can only stack the segments, never overlap them.
+ *
+ * S-547: a label grows only while its longest word fits the whole track with 8 pt on each side ("Progress" at the largest
+ * text, beside another control). One size for all the labels.
  */
+const TRACK_PAD = 4;
+const LABEL_PAD = 8;
 export function Segmented<T extends string>({
   label,
   options,
@@ -41,6 +48,9 @@ export function Segmented<T extends string>({
   // The top of each segment in the row layout, by position, for one layout key.
   const tops = useRef<{ key: string; ys: number[] }>({ key: "", ys: [] });
   const stacked = fontScale >= ACCESSIBILITY_SCALE || wrappedAt === layoutKey;
+  // The track's own width; until it is laid out, the window less the screen's 20 pt sides.
+  const [track, setTrack] = useState(0);
+  const cap = wordFitCap(options.map(display), track || Math.max(0, width - 40), textRoles.body.fontSize, 2 * (TRACK_PAD + LABEL_PAD));
   const measure = (i: number) => (e: LayoutChangeEvent) => {
     if (stacked) return;
     if (tops.current.key !== layoutKey) tops.current = { key: layoutKey, ys: [] };
@@ -53,11 +63,12 @@ export function Segmented<T extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
+      onLayout={(e) => setTrack(e.nativeEvent.layout.width)}
       style={{
         flexDirection: stacked ? "column" : "row",
         flexWrap: stacked ? "nowrap" : "wrap",
         gap: 4,
-        padding: 4,
+        padding: TRACK_PAD,
         borderRadius: metrics.radius.control,
         backgroundColor: t.raised,
       }}
@@ -77,7 +88,7 @@ export function Segmented<T extends string>({
               flexBasis: "auto",
               minHeight: glove ? metrics.gloveTarget : metrics.target,
               minWidth: metrics.target,
-              paddingHorizontal: 8,
+              paddingHorizontal: LABEL_PAD,
               borderRadius: metrics.radius.badge,
               alignItems: "center",
               justifyContent: "center",
@@ -85,6 +96,7 @@ export function Segmented<T extends string>({
             }}
           >
             <Text
+              {...capAt(cap)}
               style={{
                 ...textRoles.body,
                 color: on ? t.text : t.muted,

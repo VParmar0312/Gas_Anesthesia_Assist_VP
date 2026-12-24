@@ -1365,7 +1365,8 @@ test("U4.6 fix 8 (accessibility): the field being typed in is kept between the b
   const panel = read("features", "ToolPanel.tsx");
   assert.match(panel, /if \(!pin \|\| !focusedId\) return;\s+reveal\(inputs\.current\[focusedId\] \?\? null\);\s+return \(\) => reveal\(null\);/);
   assert.match(panel, /inputRef=\{\(node\) => \{\s+inputs\.current\[f\.id\] = node;\s+\}\}/);
-  assert.match(read("components", "ui", "Field.tsx"), /ref=\{inputRef\}/);
+  // S-530: the field keeps the input itself too, for Next (tests/progress-ends-s542.test.ts).
+  assert.match(read("components", "ui", "Field.tsx"), /useImperativeHandle\(inputRef, \(\) => input\.current!\);[\s\S]*ref=\{input\}/);
   const kit = read("components", "ui", "index.tsx");
   // The band: under the bar, above the footer; re-run when the keyboard, the scroll view or the footer changes.
   assert.match(kit, /const top = Math\.max\(sy, headerHeight\) \+ REVEAL_MARGIN;\s+const bottom = sy \+ sh - REVEAL_MARGIN;/);

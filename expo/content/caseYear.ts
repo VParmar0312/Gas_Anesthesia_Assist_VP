@@ -13,20 +13,25 @@ export type CaseYear = {
   cases: number;
   /** Older cases of this year that kept only their month. */
   monthOnly: number;
+  /** S-544: of `cases`, those the minimums leave out, as they lack a detail ACGME requires (countedCases). */
+  unfinished: number;
 };
 
 /**
  * Every case in Gas with its day, finished or not, but for the sample; an older record carried over is there once.
- * `known` is false for one that kept only its month, whose date is then that month's first day.
+ * `known` is false for one that kept only its month, whose date is then that month's first day. `counts`: toward the
+ * minimums.
  */
-export function caseDays(older: readonly CaseRecord[], log: readonly AcgmeCase[]): { date: string; known: boolean }[] {
+export function caseDays(older: readonly CaseRecord[], log: readonly AcgmeCase[]): { date: string; known: boolean; counts: boolean }[] {
+  const which = countedCases(older, log);
+  const counted = new Set(which.counted);
   return [
     ...log
       .filter((c) => !isSample(c))
-      .map((c) => ({ date: c.date, known: !c.reconcile?.some((n) => n.startsWith("Case date (the older log")) })),
-    ...countedCases(older, log).older.map((c) => {
+      .map((c) => ({ date: c.date, known: !c.reconcile?.some((n) => n.startsWith("Case date (the older log")), counts: counted.has(c) })),
+    ...which.older.map((c) => {
       const day = c.v1?.date?.startsWith(c.month) ? c.v1.date : undefined;
-      return { date: day ?? `${c.month}-01`, known: day !== undefined };
+      return { date: day ?? `${c.month}-01`, known: day !== undefined, counts: true };
     }),
   ];
 }
@@ -36,13 +41,17 @@ export function caseYear(older: readonly CaseRecord[], log: readonly AcgmeCase[]
   const { start, end } = academicYear(today);
   const byDay = new Map<string, number>();
   let monthOnly = 0;
-  for (const { date, known } of caseDays(older, log)) {
+  let unfinished = 0;
+  for (const { date, known, counts } of caseDays(older, log)) {
     if (date < start || date > end) continue;
-    if (known) byDay.set(date, (byDay.get(date) ?? 0) + 1);
-    else monthOnly++;
+    if (!known) monthOnly++;
+    else {
+      byDay.set(date, (byDay.get(date) ?? 0) + 1);
+      if (!counts) unfinished++;
+    }
   }
   const days = [...byDay].map(([date, n]) => ({ date, n })).sort((a, b) => a.date.localeCompare(b.date));
-  return { start, end, days, cases: days.reduce((sum, d) => sum + d.n, 0), monthOnly };
+  return { start, end, days, cases: days.reduce((sum, d) => sum + d.n, 0), monthOnly, unfinished };
 }
 
 const cases = (n: number) => `${n} ${n === 1 ? "case" : "cases"}`;
@@ -60,6 +69,10 @@ export const monthsOf = ({ start }: Pick<CaseYear, "start">): string[] =>
 /** "Jul 2026 to Jun 2027: 240 cases in Gas on 112 days." */
 export const yearWords = (y: CaseYear): string =>
   `${monthTitle(y.start.slice(0, 7))} to ${monthTitle(y.end.slice(0, 7))}: ${cases(y.cases)} in Gas on ${y.days.length} ${y.days.length === 1 ? "day" : "days"}.`;
+
+/** S-544: why the year can hold more cases than Progress counts. "" when it does not. */
+export const unfinishedLine = ({ unfinished: n }: Pick<CaseYear, "unfinished">): string =>
+  n ? `${n} ${n === 1 ? "is missing details, so it does" : "are missing details, so they do"} not count toward the minimums.` : "";
 
 /** The whole picture in words, for a screen reader: yearWords, then each month that has a case. */
 export function spokenYear(y: CaseYear): string {

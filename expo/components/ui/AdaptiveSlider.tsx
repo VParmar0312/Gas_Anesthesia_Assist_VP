@@ -7,7 +7,7 @@
  * use, so a screen swaps the component name and nothing else. The stepper reaches exactly the values the slider can
  * (utils/stepper.ts), is an "adjustable" control for VoiceOver, and repeats while held.
  */
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { type ComponentRef, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Platform,
   View,
@@ -187,6 +187,8 @@ function KeypadEntry(props: Props) {
   const { minimumValue: min, maximumValue: max, value, onValueChange } = props;
   const id = useId();
   const doneId = Platform.OS === "ios" ? `done-${id}` : undefined;
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const box = useRef<ComponentRef<typeof View>>(null);
   const [text, setText] = useState(String(value));
   const [error, setError] = useState("");
   // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same;
@@ -200,8 +202,9 @@ function KeypadEntry(props: Props) {
     );
   }
   return (
-    <View style={{ gap: 4, marginTop: 8 }}>
+    <View ref={box} style={{ gap: 4, marginTop: 8 }}>
       <TextInput
+        ref={input}
         accessibilityLabel={
           props.accessibilityLabel ?? `Value from ${min} to ${max}`
         }
@@ -228,7 +231,7 @@ function KeypadEntry(props: Props) {
           paddingHorizontal: 16,
         }}
       />
-      {doneId ? <KeyboardDone id={doneId} /> : null}
+      {doneId ? <KeyboardDone id={doneId} input={input} box={box} /> : null}
       {error ? (
         <Text
           accessibilityLiveRegion="polite"

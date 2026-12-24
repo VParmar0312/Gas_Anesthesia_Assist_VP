@@ -27,8 +27,9 @@ export type RequirementRow = {
 };
 /**
  * Where a minimum stands. S-354: "unsure" when the number is not behind, and ACGME's own number leaves open whether it is
- * met or on pace, or older cases that do not say whether they were open do. S-471: "majority short" when the number is
- * there and no majority was open. "not met" is all that can be said with no residency start.
+ * met or on pace, or older cases that do not say whether they were open do. S-471, S-542: "majority short" when the number is
+ * not behind and too few of the cases were open for ACGME's 20 (majorityShort). "not met" is all that can be said with no
+ * residency start.
  */
 export type Standing = "met" | "on pace" | "behind" | "unsure" | "majority short" | "not met";
 export type PaceRow = RequirementRow & {
@@ -76,21 +77,28 @@ export function paceStart(r: Residency): string {
 /** ACGME's own number: the majority is owed from there on, however high the resident's own target is (D-18). */
 const BRAIN_MINIMUM = rules.minimums.find((m) => m.id === "intracerebral")!.minimum;
 
-/** S-240: ACGME's number is reached, but no more than half of the cases were open, so the minimum is not met. */
-export const majorityShort = (r: Pick<RequirementRow, "minimum" | "completed" | "open">): boolean =>
-  r.open !== undefined && r.completed >= Math.min(r.minimum, BRAIN_MINIMUM) && r.open * 2 <= r.completed;
+/**
+ * S-240, S-542: no open majority, and 20 cases can no longer have one: 10 or more were not open. So it holds before the 20th
+ * case as well as after it. An older case that does not say whether it was open is counted as not open: see mayBeOpen.
+ */
+export const majorityShort = (r: Pick<RequirementRow, "completed" | "open">): boolean =>
+  r.open !== undefined && (r.completed - r.open) * 2 >= BRAIN_MINIMUM && r.open * 2 <= r.completed;
 
-/** Of a row that is majorityShort: older cases that do not say whether they were open could still make the majority. */
+/** Of a row that is majorityShort: were the older cases that do not say so all open, there would be enough. */
 const mayBeOpen = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): boolean =>
-  ((r.open ?? 0) + (r.unclassified ?? 0)) * 2 > r.completed;
+  !majorityShort({ completed: r.completed, open: (r.open ?? 0) + (r.unclassified ?? 0) });
+
+/** S-542: how many open cases in a row make a majority, for a row that is majorityShort; 0 for any other. It passes 20 too. */
+export const openOwed = (r: Pick<RequirementRow, "completed" | "open">): number =>
+  majorityShort(r) ? r.completed - 2 * r.open! + 1 : 0;
 
 /** S-240: with a number from ACGME, how many of these were open is not known. */
 export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
   r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
 
-/** S-240: "20 of 20, 8 open, 2 unclassified: a majority must be open", for a row that is majorityShort. */
-export const majorityWords = (r: Pick<RequirementRow, "minimum" | "completed" | "open" | "unclassified">): string =>
-  `${r.completed} of ${r.minimum}, ${r.open} open${r.unclassified ? `, ${r.unclassified} unclassified` : ""}: a majority must be open`;
+/** "8 open of 20, 2 unclassified; a majority needs up to 5 more open", for a row that is majorityShort. */
+export const majorityWords = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): string =>
+  `${r.open} open of ${r.completed}${r.unclassified ? `, ${r.unclassified} unclassified` : ""}; a majority needs ${r.unclassified ? "up to " : ""}${openOwed(r)} more open`;
 
 const isMet = (r: RequirementRow): boolean => r.completed >= r.minimum && !majorityShort(r) && !openNotKnown(r);
 
@@ -107,7 +115,7 @@ export function byStanding<T extends { status: Standing }>(rows: readonly T[]) {
 export const withoutPace = <T extends RequirementRow>(rows: readonly T[]): (T & { status: Standing })[] =>
   rows.map((r) => ({
     ...r,
-    status: isMet(r) ? "met" : majorityShort(r) ? (mayBeOpen(r) ? "unsure" : "majority short") : r.completed >= r.minimum ? "unsure" : "not met",
+    status: isMet(r) ? "met" : majorityShort(r) && !mayBeOpen(r) ? "majority short" : r.completed >= r.minimum ? "unsure" : "not met",
   }));
 
 /**
@@ -149,7 +157,8 @@ export function paceRows(
           : undated || openNotKnown(row)
             ? "unsure"
             : "on pace";
-    const remaining = Math.max(0, row.minimum - row.completed);
+    // S-542: with too few open, what the open majority still takes, if that is more.
+    const remaining = Math.max(0, row.minimum - row.completed, openOwed(row));
     return {
       ...row,
       pr,

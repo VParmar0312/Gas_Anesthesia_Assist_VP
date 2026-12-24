@@ -6,7 +6,7 @@ import { PanelRows, Progress } from "../../components/ui/clinical";
 import { Appear, Button, Card, Row, Txt } from "../../components/ui";
 import { textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
-import { majorityShort, majorityWords, openNotKnown, type PaceRow, type Standing } from "../../content/acgme/pace";
+import { majorityShort, majorityWords, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
 import type { Template } from "../../content/acgme/quickLog";
 import { rules } from "../../content/acgme/rules";
 import { startLine } from "../../content/acgme/startingTotals";
@@ -53,7 +53,7 @@ export const MinimumCard = memo(function MinimumCard({
 }) {
   return (
     <Card>
-      <Progress label={r.title} value={r.completed} total={r.minimum} start={r.fromAcgme?.count} labelMaxScale={titleScale} />
+      <Progress label={r.title} value={r.completed} total={r.minimum} start={r.fromAcgme?.count} owed={openOwed(r)} known={r.status !== "unsure"} labelMaxScale={titleScale} />
       {r.fromAcgme && <Txt size={13}>{startLine(r.fromAcgme, r.completed, today)}</Txt>}
       <Txt muted size={13}>
         {paceLine(r, yearCount)}
@@ -128,8 +128,8 @@ function paceLine(r: ProgressRow, yearCount: number): string {
   else if (r.status === "behind") parts.push(`Behind by ${r.behindBy} (expected ${r.expected} by today)`);
   else if (r.status === "unsure" && r.expected !== undefined)
     parts.push(`Expected ${r.undated ? "at least " : ""}${r.expected} by today`);
-  // S-471: behind the resident's own target, and short of the open majority as well.
-  if (r.status === "behind" && majorityShort(r)) parts.push(`${r.open} open: a majority must be open`);
+  // S-471: behind its number, and with too few open as well.
+  if (r.status === "behind" && majorityShort(r)) parts.push(majorityWords(r));
   if (openNotKnown(r)) parts.push("check on ACGME that more than half were open");
   if (r.undated && r.status !== "met") parts.push("no forecast: ACGME's number has no dates");
   if (r.expected !== undefined && r.status !== "met" && !short) {

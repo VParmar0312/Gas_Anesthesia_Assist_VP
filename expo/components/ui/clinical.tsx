@@ -369,7 +369,9 @@ export function Grid({ children }: PropsWithChildren) {
 }
 /**
  * A count against its total. S-096: `start` is the part of `value` that ACGME gave; it is drawn as an outline and the rest
- * solid, so the two read apart without colour. The track's end is `total`; a count above it fills the track.
+ * solid, so the two read apart without colour. The track's end is `total`; a count above it fills the track, but for one that
+ * is not enough yet (S-545): `owed` is how many more cases it takes, and the track goes on to there. `known` is false when it
+ * may be enough already.
  */
 export function Progress({
   label,
@@ -377,6 +379,8 @@ export function Progress({
   total,
   tone = "slate",
   start,
+  owed = 0,
+  known = true,
   labelMaxScale,
 }: {
   label: string;
@@ -384,25 +388,28 @@ export function Progress({
   total: number;
   tone?: Tone;
   start?: number;
+  owed?: number;
+  known?: boolean;
   /** The label's Dynamic Type cap, so that a long word stays whole (wordFitCap). */
   labelMaxScale?: number;
 }) {
   const t = useTheme();
-  const share = (n: number) => `${Math.max(0, Math.min(n / Math.max(total, value, 1), 1)) * 100}%` as const;
+  const end = Math.max(total, owed && value + owed);
+  const share = (n: number) => `${Math.max(0, Math.min(n / Math.max(end, value, 1), 1)) * 100}%` as const;
   const ink = t.tones[tone].ink;
-  const spoken = `${value} of ${total}${start === undefined ? "" : `, ${start} from ACGME`}`;
+  const spoken = `${value} of ${total}${start === undefined ? "" : `, ${start} from ACGME`}${owed ? (known ? ", not met" : ", not known") : ""}`;
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={Math.min(value, total)}
+      aria-valuemax={end}
+      aria-valuenow={Math.min(value, end)}
       aria-valuetext={spoken}
       accessibilityValue={{
         min: 0,
-        max: total,
-        now: Math.min(value, total),
+        max: end,
+        now: Math.min(value, end),
         text: spoken,
       }}
       style={{ gap: 8 }}

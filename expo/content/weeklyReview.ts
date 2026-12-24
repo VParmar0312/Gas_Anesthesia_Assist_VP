@@ -46,8 +46,10 @@ export interface WeeklyReview {
   behind: { title: string; behindBy: number; perMonth: number | null }[];
   /** S-305: minimums behind pace beyond those in `behind`. */
   behindMore: number;
-  /** S-471: an intracerebral count that reached its number without an open majority, in words. */
+  /** S-471, S-542: an intracerebral count that is not behind, but has too few open cases, in words. */
   majorityShort?: string;
+  /** S-542: the same words for one that is behind its number as well. */
+  behindOpen?: string;
   /** S-354: minimums whose pace cannot be told from ACGME's number (content/acgme/pace.ts). */
   unsure: number;
   upcoming: { id: string; date: string; title: string }[];
@@ -139,6 +141,7 @@ export function weeklyReview(
   const at = byStanding(pace ?? []);
   const behind = at.short.filter((p) => p.status === "behind");
   const split = [...at.short, ...at.unsure].find((p) => p.status !== "behind" && majorityShort(p));
+  const both = behind.find(majorityShort);
   return {
     week,
     logged: loggedInWeek(log, week),
@@ -161,6 +164,7 @@ export function weeklyReview(
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),
+    ...(both ? { behindOpen: `${both.title}: ${majorityWords(both)}.` } : {}),
     unsure: at.unsure.filter((p) => p !== split).length,
     upcoming: workspace
       .filter(

@@ -32,6 +32,7 @@ import {
 } from "../content/editorLayout";
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
+import { NumberFields } from "./NumberFields";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
@@ -172,6 +173,8 @@ export function CaseEditorSheet({
   // U3.3 third fix pass: the drawn sheet's title and box, for its first focus on the web (SheetFirstFocus).
   const titleRef = useRef<ComponentRef<typeof View>>(null);
   const sheetRef = useRef<ComponentRef<typeof View>>(null);
+  // S-530: the drawn sheet's scroll view; Next on the number pad brings the next field into it.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
   const allowLeave = usePreventRemove(
     blockSheetDismiss({ nativeSheet, guard, busy }),
@@ -509,6 +512,7 @@ export function CaseEditorSheet({
       onRequestClose={cancel}
       supportedOrientations={["portrait", "landscape"]}
     >
+      <NumberFields scroll={scrollRef}>
       <SafeAreaView
         style={{
           flex: 1,
@@ -586,6 +590,7 @@ export function CaseEditorSheet({
             >
               {!scrollHeader && !confirm && bar}
               <ScrollView
+                ref={scrollRef}
                 style={confirm ? { flexShrink: 1 } : { flex: 1 }}
                 tabIndex={Platform.OS === "web" ? 0 : undefined}
                 keyboardDismissMode={
@@ -661,6 +666,7 @@ export function CaseEditorSheet({
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
+      </NumberFields>
     </GuardedModal>
   );
 }

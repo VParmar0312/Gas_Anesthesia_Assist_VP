@@ -1,4 +1,4 @@
-import React, { useId, useState, type ComponentRef, type Ref } from "react";
+import React, { useId, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from "react";
 import { Platform, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { lineFor, metrics } from "../../constants/theme";
 import { KeyboardDone } from "../../features/KeyboardDone";
@@ -51,6 +51,9 @@ export function Field({
   const t = useTheme();
   const glove = useGlove();
   const [focused, setFocused] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const box = useRef<ComponentRef<typeof View>>(null);
+  useImperativeHandle(inputRef, () => input.current!);
   // S-526: a number pad has no Return key. iOS ties a bar to one field only, so each number field draws its own Done.
   const id = useId();
   const doneId = Platform.OS === "ios" && keyboard !== "default" ? `done-${id}` : undefined;
@@ -60,6 +63,7 @@ export function Field({
   const cap = labelCap?.(width || Math.max(0, windowWidth - 40), LABEL_SIZE);
   return (
     <View
+      ref={box}
       style={{ gap: 8 }}
       onLayout={labelCap ? (e) => setWidth(e.nativeEvent.layout.width) : undefined}
     >
@@ -82,7 +86,7 @@ export function Field({
         </Txt>
       )}
       <TextInput
-        ref={inputRef}
+        ref={input}
         accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
         value={value}
         onFocus={() => {
@@ -115,7 +119,7 @@ export function Field({
         ]}
         placeholderTextColor={t.muted}
       />
-      {doneId ? <KeyboardDone id={doneId} /> : null}
+      {doneId ? <KeyboardDone id={doneId} input={input} box={box} /> : null}
     </View>
   );
 }

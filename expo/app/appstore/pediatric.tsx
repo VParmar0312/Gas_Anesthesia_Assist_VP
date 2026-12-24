@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { type ComponentRef, useState, useMemo, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
+import { NumberFields } from '@/features/NumberFields';
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
@@ -48,6 +49,7 @@ function SectionHeader({ title }: { title: string }) {
 export default function PediatricSetupScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const titleScroll = useTitleOnScroll('Pediatric sizing and doses');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const large = gridStacked(useWindowDimensions().fontScale);
   const [age, setAge] = useState<number>(5);
   const [weight, setWeight] = useState<number>(20);
@@ -70,7 +72,8 @@ export default function PediatricSetupScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
+    <NumberFields scroll={scroll}>
+    <ScrollView ref={scroll} style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
       <V1Title title="Pediatric sizing and doses" />
       {/* Inputs. S-401: the slider gives whole years and half kilograms itself; a typed weight is used exactly, and a typed
           age that is not a whole number is refused in the field (`whole`), never rounded here. */}
@@ -274,6 +277,7 @@ export default function PediatricSetupScreen() {
 
       <View style={styles.bottomSpacer} />
     </ScrollView>
+    </NumberFields>
   );
 }
 

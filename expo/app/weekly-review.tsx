@@ -424,8 +424,9 @@ export default function WeeklyReviewScreen() {
                 {r.behindMore > 0 ? (
                   <Txt muted size={13}>{`${r.behindMore} more on the Log tab, under Progress`}</Txt>
                 ) : null}
-                {/* S-471: the number is there, so it is not behind; without an open majority it is not on pace either. */}
+                {/* S-471, S-542: the number is not behind, but with too few open cases it is not on pace either. */}
                 {r.majorityShort ? <Txt muted>{r.majorityShort}</Txt> : null}
+                {r.behindOpen ? <Txt muted>{r.behindOpen}</Txt> : null}
               </Lines>
             )}
           </Section>

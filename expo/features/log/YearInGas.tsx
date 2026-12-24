@@ -7,7 +7,7 @@ import React, { memo, useMemo, useRef, useState } from "react";
 import { Platform, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { Button, Card, Txt, useTheme } from "../../components/ui";
-import { type CaseYear, dayNear, dayWords, monthsOf, spokenYear, yearWords } from "../../content/caseYear";
+import { type CaseYear, dayNear, dayWords, monthsOf, spokenYear, unfinishedLine, yearWords } from "../../content/caseYear";
 import { monthTitle } from "../../utils/dayTitle";
 import { Pressable } from "../Pressable";
 
@@ -57,6 +57,7 @@ export const YearInGas = memo(function YearInGas({ year, today }: { year: CaseYe
   return (
     <Card>
       <Txt>{yearWords(year)}</Txt>
+      {year.unfinished ? <Txt muted size={13}>{unfinishedLine(year)}</Txt> : null}
       <Pressable
         accessible
         accessibilityRole="image"

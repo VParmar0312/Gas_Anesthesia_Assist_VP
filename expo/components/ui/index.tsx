@@ -40,6 +40,7 @@ import { BAR_CAP_MARK, Txt, useRoleProps, useRoleStyle } from "./Txt";
 import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
+import { NumberFields } from "../../features/NumberFields";
 import { useReducedMotion } from "./useReducedMotion";
 import { otherTabOpened, type TabsState } from "../../utils/tabsCopy";
 
@@ -456,6 +457,7 @@ export function Screen({
         <FooterContext.Provider value={setFooter}>
           <PlaceContext.Provider value={place}>
           <RevealContext.Provider value={reveal}>
+          <NumberFields scroll={scrollRef} top={headerHeight}>
           <ScrollView
             ref={scrollRef}
             keyboardDismissMode={Platform.OS === "web" ? "none" : "on-drag"}
@@ -494,6 +496,7 @@ export function Screen({
             {children}
             <View style={{ height: 24 }} />
           </ScrollView>
+          </NumberFields>
           </RevealContext.Provider>
           </PlaceContext.Provider>
         </FooterContext.Provider>

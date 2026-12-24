@@ -86,9 +86,30 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       slots[i] = slot;
     },
     useLayoutEffect: () => {},
-    useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
-    createContext: () => ({}),
-    useContext: () => undefined,
+    useSyncExternalStore: (join: (draw: () => void) => () => void, get: () => unknown) => {
+      if (effects) {
+        const i = keep(() => ({}));
+        const own = slots;
+        if (own[i].join !== join)
+          due.push(() => {
+            own[i].leave?.();
+            own[i] = { join, leave: join(() => {}) };
+          });
+      }
+      return get();
+    },
+    /** One value at a time: a provider's holds until the next one is drawn. */
+    createContext: (first: unknown) => {
+      const context = {
+        value: first,
+        Provider: ({ value, children }: { value: unknown; children: unknown }) => {
+          context.value = value;
+          return element("Provider", { value, children });
+        },
+      };
+      return context;
+    },
+    useContext: (context?: { value: unknown }) => context?.value,
     memo: (f: unknown) => f,
     forwardRef: (f: (props: object, ref: unknown) => unknown) => (props: object) => f(props, null),
   };
@@ -140,7 +161,11 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   const draw = (part = "default", props: object = {}) => {
     drawn = new Set();
     const tree = nodes(drawPart(module[part], props, part), drawPart, part);
-    for (const place of parts.keys()) if (place.startsWith(`${part}/`) && !drawn.has(place)) parts.delete(place);
+    for (const [place, held] of parts)
+      if (place.startsWith(`${part}/`) && !drawn.has(place)) {
+        for (const slot of held) slot?.leave?.();
+        parts.delete(place);
+      }
     for (const f of due.splice(0)) f();
     return tree;
   };

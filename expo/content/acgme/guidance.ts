@@ -34,7 +34,7 @@ export const SETUPS_SHOWN = 3;
 const STARTERS_SHOWN = 2;
 
 const open = (c: AcgmeCase) => c.kind === "procedure" && !!c.category?.startsWith("Intracerebral, open");
-/** `openOnly`: 20 intracerebral cases without an open majority, so only an open one helps (S-240). */
+/** `openOnly`: too few of the intracerebral cases were open (majorityShort), so only an open one helps (S-240, S-542). */
 const helps = (c: AcgmeCase, ruleId: string, openOnly: boolean) =>
   minimumsCountedBy(c).includes(ruleId) && (!openOnly || open(c));
 
