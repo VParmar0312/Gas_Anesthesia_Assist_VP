@@ -101,6 +101,10 @@ GAS2-S4-4 (2)). Built: (a) a title shrinks until its longest word is whole, neve
 1.6 to 2.2 s apart on one spot can still meet Undo. A press on a case card that slides more than 12 pt sideways does
 nothing, a gloved one too. Choices: keep both, or a longer wait and a wider limit. If nothing is decided: kept.
 
+**GAS2-S9-12: a damaged case that reads again and is both in the log and in Trash** (services/workspaceLog.ts, onePlace).
+Built: the log entry counts and the deleted copy goes, its different details named in the page's history. Other choice: the
+delete wins. If nothing is decided: the case stays in the log, where it can be deleted again.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
