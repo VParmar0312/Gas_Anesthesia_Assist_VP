@@ -35,7 +35,12 @@ typed text (S-498, S-500); a case submitted or left on ACGME's own page is held,
 (S-491 to S-493); with Gas locked, Preferences exports and restores nothing (S-499), and checklists, notes, dates and Library copies are covered (S-514, S-515), and the lock screen
 scrolls at the largest text (S-513). An import or older cases
 first ask what is completely logged on ACGME (S-353), and Progress can start from the totals ACGME shows (S-354, S-355).
-**In progress:** S-095 (6b), S-096 with S-471 and S-356 (7a). **Not started:** U7.3 (7b), U8.1 proof 2, U8.2. What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
+**Sessions 6b, 7a and 7b are done:** also Progress on one
+measure with ACGME's totals (S-096, S-471, S-356, S-542), the backup reminder and full backup (S-095), Submit all behind one
+tap that still names every case (S-360), a second bug bash and its fixes (S-520 to S-584), and four rounds of independent reads.
+**Session 8:** U8.2 (papers check) is done and gave S-548 to S-551; U8.3 fixes are done; U8.1 proof 2 (backups, refused writes,
+kills, the update from the TestFlight build's own storage) is done on the simulator and gave S-585 to S-598
+(`ops/guides/DEVICE-SMOKE.md`). What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
 older one, export a full backup; do not go back to an older build after it** (phone pack step 1a).
 
 **Lessons (sessions 6 and 7).** (1) A reader of free text needs three answers: right, wrong and "cannot tell". The first
@@ -50,7 +55,13 @@ moments (`scripts/kill-test.py`), not only at the end of a write. (8) Four round
 the lead's own late fixes to filing, the older-case hold and the de-identifier; a fix made after a review is new code. (9) "Same day"
 and "same id" are weak keys: residents correct days, and a second import gives a second label. Test a hold over two phones, a backup
 and a pasted CSV. (10) Test a name rule against the last pushed code on a few hundred lines, both ways: what it now leaves, what it now cuts. The repository's own
-tests passed a shorter rule that left "Surgery: dec 8 lap chole"; only the wider list showed it.
+tests passed a shorter rule that left "Surgery: dec 8 lap chole"; only the wider list showed it. (11) A saved name
+found as letters inside other words is the wrong rule for a short surname ("Lee" in "sleeve"); a surname that is also a word
+(Stone, Long, Burns) needs a title, or a cell of its own. Score it blind on lines the builder has not seen: the first rule got 99 of
+194 right, the read's mend 145. (12) A value ACGME's page chooses by itself is an answer nobody gave: hold the case and ask.
+(13) A refused write must leave what the resident typed on the screen and say so; test with storage that refuses, not only with
+storage that stops. (14) Run finished builders, reviewers and fixers of several units at once, and land each as its own commit; when
+two units touch the same file, land the larger one first and merge the other by hand.
 
 **After session 5: the four approved choices (22 Dec 2026; the owner: "Approve all four", D-121).** Done: a built-in starter
 asks for the ASA class and age (S-436); Ready to file shows three cards, then Show all (S-446); `case-build` with the newer
