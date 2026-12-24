@@ -21,7 +21,7 @@ import {
 import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
 import { mayReuse } from "./acgme/listCells";
 import { isSample } from "./sample";
-import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
+import { boardAge, clearAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
 import {
   IMPERATIVE,
   SECTION_ORDER,
@@ -33,7 +33,7 @@ import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import type { ParsedFields } from "./acgme/parseCaseText";
-import { ParsedPlan } from "./acgme/parsePlan";
+import { findWeightKg, ParsedPlan, relativesAge } from "./acgme/parsePlan";
 import {
   buildRecord,
   isBuildRecord,
@@ -392,6 +392,8 @@ export interface GasCase {
   draft: AcgmeCase;
   /** De-identified plan text, if any was pasted or dictated. */
   planText?: string;
+  /** S-641: the age and weight of the few words the case was started from ("4 yo, 17 kg"), for the calculators. */
+  typed?: string;
   /** W-07: the plan form (sections with chips and notes), de-identified. */
   planForm?: PlanForm;
   /** W-19 (D-55): the resident's own notes on the case, de-identified on the device before they are kept. */
@@ -595,6 +597,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         c.setupIds.every((s: unknown) => typeof s === "string") &&
         isAcgmeCases([c.draft]) &&
         (c.planText === undefined || typeof c.planText === "string") &&
+        (c.typed === undefined || typeof c.typed === "string") &&
         (c.planForm === undefined || isPlanForm(c.planForm)) &&
         (c.notes === undefined || typeof c.notes === "string") &&
         (c.suggestedTools === undefined ||
@@ -683,11 +686,20 @@ export function startFromText(
   checklistFor: (setupId: string) => CaseChecklist | undefined,
   setupTitle: (setupId: string) => string,
   matchSetups: (label: string, ageBand?: string) => string[],
+  /** The words as typed, when `text` had names taken out: "gastroschisis, mom 31F 82 kg" reads as a name and an adult. */
+  typedText = text,
 ): { case: GasCase; removed: number } | null {
   const line = parseBoardLine(text, attendings);
   if (!line) return null;
+  const weight = findWeightKg(typedText);
+  const read = line.ageBand ? clearAge(text) : null;
+  const age = read && !relativesAge(typedText, read.text.trim()) ? read : null;
+  // An age over 89 is an identifier: its band is enough.
+  const typed = [age && age.months < 90 * 12 && age.text.trim(), weight && `${weight[0]} kg`].filter(Boolean).join(", ");
+  // The case is named without the weight, which has its own place now.
+  const name = (weight && parseBoardLine(withoutWeight(text, weight[1]), attendings)?.label) || line.label;
   const [planned] = planFromLines(
-    [{ ...line, attending: line.attending ?? defaults.attending }],
+    [{ ...line, label: name, attending: line.attending ?? defaults.attending }],
     date,
     defaults,
   );
@@ -698,6 +710,7 @@ export function startFromText(
     `started from "${line.label}"`,
     now,
   );
+  if (typed) c = { ...c, typed };
   if (planned.unconfirmed?.length)
     c = { ...c, asks: confirmAsks(planned.unconfirmed) };
   for (const setupId of matchSetups(line.label, line.ageBand)) {
@@ -711,6 +724,20 @@ export function startFromText(
   };
 }
 
+/** "wt 81.6 kg (180 lb)" out of a line, given the "81.6 kg" that was read. */
+const withoutWeight = (line: string, words: string) =>
+  line.replace(new RegExp(String.raw`(?:\b(?:weight|wt|weigh(?:s|ing))\b[\s:.]*)?${words.replace(".", "\\.")}(?:\s*\d{1,2}\s*oz\b)?(?:\s*[(/]\s*[\d.]+\s*(?:kg|lbs?)\)?)?`), " ");
+
+/** S-641: a case's name without the ASA class, once the class is on the case; as it was when nothing else is in it. */
+function withoutAsa(name: string): string {
+  const rest = name
+    .replace(/\basa\s*(?:(?:ps|class|status|is)\s+|[:=]\s*)*(?:[1-6]|iv|vi?|i{1,3}|one|two|three|four|five|six)(?:\s*-?\s*e)?\b/i, " ")
+    .replace(/\s*[,;:-]\s*(?=[,;:-]|$)|^[\s,;:-]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return /[a-z](?: ?[&+] ?)?[a-z]/i.test(rest) ? rest : name;
+}
+
 /**
  * S-379: the facts read from the typed words, on a case started from them, so "Start the case" saves what "Just log it"
  * saves. The technique and category come from the same reading only: a word the text rules out is on neither.
@@ -720,7 +747,12 @@ export function withTyped(c: GasCase, fields: ParsedFields): GasCase {
   const { category: _, ...draft } = c.draft;
   return {
     ...c,
-    draft: { ...draft, anesthesia: [], ...fields },
+    draft: {
+      ...draft,
+      ...(fields.asa ? { procedure: withoutAsa(draft.procedure ?? "") } : {}),
+      anesthesia: [],
+      ...fields,
+    },
     asks: c.asks?.filter((a) => !(a.field in fields)),
   };
 }

@@ -239,6 +239,7 @@ export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
     ...stays,
     notes: bothTexts(stays.notes, goes.notes),
     planText: bothTexts(stays.planText, goes.planText),
+    typed: stays.typed ?? goes.typed,
     planForm: plan && had
       ? { ...applyPlanTemplate(plan, { ...had, id: "", name: "" }, now), notes: Object.fromEntries(sections.map((s) => [s, bothTexts(plan.notes[s], had.notes[s]) ?? ""])) }
       : (plan ?? had),

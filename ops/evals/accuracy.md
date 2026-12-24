@@ -106,10 +106,8 @@ Until 23 Dec 2026 this set was scored through the reader of pasted boards, which
 | first-detail-golden · asa | 24/24 | 86.2% | 95% | Meets |
 | first-detail-golden · emergency | 24/24 | 86.2% | 95% | Meets |
 | first-detail-golden · category | 24/24 | 86.2% | 95% | Meets |
-| first-detail-golden · setup | 23/24 | 79.8% | 90% | Meets |
+| first-detail-golden · setup | 24/24 | 86.2% | 90% | Meets |
 | first-detail-golden · attending | 24/24 | 86.2% | 95% | Meets |
-
-Zero-based fixture rows with mismatches include 12.
 
 ### first-detail-blind · rules-2026-12-23a
 

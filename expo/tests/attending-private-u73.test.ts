@@ -231,6 +231,27 @@ test("U7.3: an item for the welcome sample is for that case alone, so nothing is
   assert.deepEqual(data.attendingPrefsStore.snapshot().data, []);
 });
 
+test("S-654: words typed while an item is being saved stay in the box; the saved item leaves it", async (t) => {
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  let c = newCase("1", row("G-7K3Q1", TODAY), "name", "synthetic", now);
+  let saved = () => {};
+  const s = screen("features/case/AddToThisCase.tsx", data, { "expo-router": { useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({}) } });
+  const save = (f: (x: GasCase) => GasCase) => new Promise<void>((done) => (saved = () => { c = f(c); done(); }));
+  const box = () => s.draw("AddToThisCase", { c, staff: [], save, setNote: () => {} });
+  const field = () => box().find((n) => n.type === "Field")!.props;
+  field().onChange("Warm the room");
+  const slow = press(box(), "Add the item");
+  field().onChange("Second suction");
+  saved();
+  await slow;
+  assert.deepEqual([c.checklist.at(-1)!.text, field().value], ["Warm the room", "Second suction"]);
+  const quick = press(box(), "Add the item");
+  saved();
+  await quick;
+  assert.deepEqual([c.checklist.at(-1)!.text, field().value], ["Second suction", ""]);
+});
+
 test("U7.3: the switch in Preferences is on until it is turned off, and only its two words are read", async (t) => {
   const { data } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));

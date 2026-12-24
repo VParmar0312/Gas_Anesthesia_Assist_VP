@@ -19,7 +19,7 @@ import { ageOf, maskNames } from "../../content/acgme/maskNames";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
   childFromBand,
-  findProcedure,
+  noteProcedure,
   parsePlanText,
 } from "../../content/acgme/parsePlan";
 import { planTextFrom, splitPreChart } from "../../content/acgme/preChart";
@@ -135,7 +135,7 @@ export function readCapture(
   const chart = options.dictation ? splitPreChart(clean) : undefined;
   const note = chart ? planTextFrom(chart) : clean;
   // B11: the note rules read "adductor canal block" but not "ACB"; the words kept stay as typed.
-  const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff);
+  const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff, chart ? planTextFrom(splitPreChart(raw)) : raw);
   parsed.clean = deidentify(note, staff).clean;
   removed.push(...parsed.findings.map((f) => f.type));
   parsed.findings = [];
@@ -146,7 +146,7 @@ export function readCapture(
   if (!parsed.fields.ageBand && compact) {
     parsed.fields.ageBand = ageBandFromMonths(compact.months);
     parsed.evidence.ageBand = parsed.fields.ageBand;
-    const procedure = findProcedure(
+    const procedure = noteProcedure(
       parsed.clean,
       childFromBand(parsed.fields.ageBand),
     );

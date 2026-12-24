@@ -28,6 +28,7 @@ export function caseTexts(c: GasCase): string[] {
   const f = c.planForm;
   if (f) out.push(f.notes.patient ?? "", f.notes.history ?? "");
   if (c.planText) out.push(c.planText);
+  if (c.typed) out.push(c.typed);
   for (const i of c.checklist)
     if (i.from === "mine" || i.from === "plan") out.push(i.text);
   return out.filter((t) => t.trim());

@@ -150,7 +150,7 @@ export const EPIDURAL =
   /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi|caudal(?! (?:to|of|regression|displacement|migration|retraction|end|aspect|portion|half|third|direction|edge|border|pole|extension|shift|deviation|sept\w*|esi)\b)(?: (?:block|an(?:a)?esthe(?:sia|tic)|injection|catheter)s?)?)\b/gi;
 export const SPINAL = /\b(?:spinal|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
-  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|(?<!\b(?:h\/o|hx|hx of|history of|prior) difficult )intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|(?:mask|inhal\w*) induction|double[- ]lumen|dlt|bronchial blocker)\b/gi;
+  /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|(?<!\b(?:h\/o|hx|hx of|history of|prior) difficult )intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|(?<!\b(?:h\/o|hx|hx of|history of|prior|previous|had)(?: (?:an?|difficult))? )(?:mask|inhal\w*) induction|double[- ]lumen|dlt|bronchial blocker)\b/gi;
 /** S-454: "R IJ MAC" is the introducer, except in a line case with no general anesthetic ("permacath 60F R IJ MAC"), where
  * it is sedation. */
 const NOT_SEDATED = String.raw`\b(?:ga|geta|gett|general|ett|rsi|dlt|cabg|avr|mvr|bentall|cpb)\b`;
@@ -457,7 +457,7 @@ const LINE_NAME = String.raw`a-?lines?|lines?|cv[lc]|cordis|pac|swan|tee`;
 const LINE_WORD = /(?:^|\s)(?:a-?line|a line|art|cent|cv|cordis|triple|tlc|intro|pa|swan|tee|trans)/i;
 const [BEFORE, AFTER, BEFORE_LINE, AFTER_LINE] = [`${TECHNIQUE}|${LINE_NAME}`, TECHNIQUE].flatMap((own) => [
   // "no a-line or CVL" is both; an age or a class ends it ("ISB declined 60M GETA"), and so does a slash column.
-  new RegExp(String.raw`\b(?:${THING}|(?<!-)\d{1,3}\s*(?:yo|y\/o|y|yrs?|years?|mos?|wks?|[mf])|(?<=\b(?:not|longer)\s.*)(?:emergen\w*|stat|urgent|needed|required|indicated|started)(?!\s+or\b)|(?:${own})(?!\s+(?:or|and|nor|with|w\/?|plus|then|\/|\+|&)\s))(?![\w-])|(?<!\b(?:${TECHNIQUE}|${LINE_NAME})\s+)(?<=\s)\/\s`, "i"),
+  new RegExp(String.raw`\b(?:${THING}|(?<!-)\d{1,3}\s*(?:yo|y\/o|y|yrs?|years?|mos?|wks?|[mf])|(?<=\b(?:not|longer)\s.*)(?:emergen\w*|stat|urgent|needed|required|indicated|started|working)(?!\s+or\b)|(?:${own})(?!\s+(?:or|and|nor|with|w\/?|plus|then|\/|\+|&)\s))(?![\w-])|(?<!\b(?:${TECHNIQUE}|${LINE_NAME})\s+)(?<=\s)\/\s`, "i"),
   // "a-line in ICU if unstable" is the a-line.
   new RegExp(String.raw`(?<!\b(?:in|for|to|at|on|by|after|before|post|or|and)\s+)\b(?:${THING}|${own})(?![\w-])`, "i"),
 ]);
@@ -470,7 +470,7 @@ function reaches(word: RegExp, text: string, other: RegExp): boolean {
   return !word.source.startsWith("^") && reaches(word, text.slice(m.index + 1), other);
 }
 const NEG_AFTER = new RegExp(
-  String.raw`^\s*(?:(?:is|was|were|are)\s+)?(?:not\s+(?:needed|required|indicated|planned|necessary|placed|used|available|done)|cancell?ed|contraindicated|(?:declined|refused)(?!\s+(?:[a-z]+\s+){0,2}(?:spinal|epidural|cse|sab|neuraxial|regional|blocks?|tap|isb|acb|blood|transfusion|premed\w*|${LINE_NAME})\b)|unavailable|deferred)\b`,
+  String.raw`^\s*(?:(?:is|was|were|are)\s+)?(?:not\s+(?:needed|required|indicated|planned|necessary|placed|used|available|done|working)|last time|patchy|attempt(?:s|ed)?\s+(?:x\s?\d\s+)?(?:failed|aborted)|cancell?ed|contraindicated|(?:declined|refused)(?!\s+(?:[a-z]+\s+){0,2}(?:spinal|epidural|cse|sab|neuraxial|regional|blocks?|tap|isb|acb|blood|transfusion|premed\w*|${LINE_NAME})\b)|unavailable|deferred)\b`,
   "i",
 );
 /** "ISB refused spinal" may refuse either. */
@@ -545,13 +545,15 @@ export const HX = String.raw`(?<!\b(?:(?:bmi|ef) \d+%?|(?!(?:ga|geta|gett|genera
 /** The rest of a name before or after the matched word: "declined regional block", "h/o R femoral CVL", "adductor canal block". */
 const SITES = String.raw`(?:isb|acb|scb|fi|pop|interscalene|supraclav\w*|infraclav\w*|axillary|femoral|adductor|canal|fascia|iliaca|popliteal|sciatic|saphenous|ankle|peripheral|nerve|regional|plane|tap|peng|ipack|erector|spinae|esp|pecs|ql|right|left|[rl]|[rl]?ij|radial|brachial|subclavian)`;
 const [SITE, SITE_BLOCK] = [new RegExp(String.raw`(?:\b${SITES}\s+)+$`, "i"), new RegExp(String.raw`^(?:${SITES}\s+)+(?:blocks?|catheters?)(?:\s+blocks?)?\b`, "i")];
+/** S-461: right before the mention, the one that failed, was refused or was left for another ("failed spinal GETA"). */
+const GIVEN_UP = String.raw`(?:failed|attempted|unable to (?:get|place|do)|(?:instead|in lieu) of|rather than|against|threshold(?: for)?|eval(?:uat\w+)?(?: for)?|asked for|(?:downgraded|converted|changed) from)`;
 /** S-454: a past or open word right before the mention. */
-const PAST = new RegExp(String.raw`(?:\b(?:h\/o|s\/p|${HX}|hx of|history of|prior|prev(?:ious)?|if|unless|hold|(?<!\d )held|defer|vs\.?|versus)\s+(?:(?:an?|the)\s+)?|(?:^|\s)\?\s*|\+\s*\/\s*-\s*|±\s*)$`, "i");
+const PAST = new RegExp(String.raw`(?:\b(?:h\/o|s\/p|${HX}|hx of|history of|prior|prev(?:ious)?|if|unless|hold|(?<!\d )held|defer|vs\.?|versus|${GIVEN_UP})\s+(?:(?:an?|the)\s+)?|(?:^|\s)\?\s*|\+\s*\/\s*-\s*|±\s*)$`, "i");
 
 const SUPPLIES = String.raw`\s+(?:drugs?|meds?|airway|equipment|supplies|blood|labs?|contact)\b`;
 /** S-454: an emergency; `live` takes it back only for a word about the emergency itself. */
 const URGENT = new RegExp(
-  String.raw`(?<!\b(?:non|never|if|s\/p|(?:is|was)n['’]?t)[-/ ]+|(?:^|\s)\?\s*)\b(?:(?:urgent|stat)\/)?(?:emergenc(?:y|ies)|emergent|stat|crash(?! cart))\b(?!${SUPPLIES})`,
+  String.raw`(?<!\b(?:non|never|if|s\/p|(?:is|was)n['’]?t|labs?|abg|cbc|bmp|coags|t&s|cxr|ekg|ecg)[-/ ]+|(?:^|\s)\?\s*)\b(?:(?:urgent|stat)\/)?(?:emergenc(?:y|ies)|emergent|stat|crash(?! cart))\b(?!${SUPPLIES})`,
   "i",
 );
 
@@ -576,7 +578,7 @@ export function live(re: RegExp, text: string): RegExpExecArray | null {
  * and one joined to it ("s/p CABG/AVR"): "s/p EVAR CABG" is a CABG. "possible" or "cancelled" right before it does the
  * same. */
 const PAST_BEFORE =
-  /(?:\b(?:h\/o|(?<!\b(?:no|neg|negative|sig|significant|unknown|known|unremarkable|minimal|without|w\/o) )(?:hx|pmhx?|pshx?)|hx of|history of|s\/p|status post|prior|prev(?:ious)?|remote|known(?!\s+aaa)|after|following|post|(?<!(?:\d\s*|\b)(?:d|days?|weeks?|wks?|months?|mos?|years?|yrs?|y)[\s-]*)old)[\s:-]+(?:(?:an?|the|recent|remote|childhood|prior|previous|failed|o(?:n|ff)[- ]pump|open|lap|robotic|awake|emergent|emergency|stat|crash|urgent|elective|redo|repeat|left|right|bilat\w*|[lr][uml]?l?|\d+v?)\s+){0,2}(?:[\w-]+\/)*|\b(?:no|not|possibl[ey]|poss|maybe|was(?:\s+(?:planned|scheduled|for))*|(?<!\d )held|vs\.?|versus|send|(?<!\b(?:isb|acb|scb|tap|blocks?|spinal|epidural|a-?line|line|cv[lc]|cordis|neuraxial|regional|premed\w*|blood|products|tee|case)\s+)(?:cancell?ed|declined|refused))\s+(?:an?\s+)?|#(?:\s*x\s*\d)?\s*(?:[/&+]|and\b)\s*)$/i;
+  /(?:\b(?:h\/o|(?<!\b(?:no|neg|negative|sig|significant|unknown|known|unremarkable|minimal|without|w\/o) )(?:hx|pmhx?|pshx?)|hx of|history of|s\/p|status post|prior|prev(?:ious)?|remote|pod\s*#?\s*\d+|known(?!\s+aaa)|after|following|post|(?<!(?:\d\s*|\b)(?:d|days?|weeks?|wks?|months?|mos?|years?|yrs?|y)[\s-]*)old)[\s:-]+(?:(?:an?|the|recent|remote|childhood|prior|previous|failed|o(?:n|ff)[- ]pump|open|lap|robotic|awake|emergent|emergency|stat|crash|urgent|elective|redo|repeat|left|right|bilat\w*|[lr][uml]?l?|\d+v?)\s+){0,2}(?:[\w-]+\/)*|\b(?:no|not|possibl[ey]|poss|maybe|was(?:\s+(?:planned|scheduled|for))*|(?<!\d )held|vs\.?|versus|send|(?<!\b(?:isb|acb|scb|tap|blocks?|spinal|epidural|a-?line|line|cv[lc]|cordis|neuraxial|regional|premed\w*|blood|products|tee|case)\s+)(?:cancell?ed|declined|refused))\s+(?:an?\s+)?|#(?:\s*x\s*\d)?\s*(?:[/&+]|and\b)\s*)$/i;
 const PAST_AFTER =
   /^(?:\s*x\s*\d)?\s*[-,(]?\s*(?:(?:in\s+)?(?:\d{1,2}\/)?(?:19[5-9]\d|20[0-2]\d)\b(?!-\d)|'\d\d\b|pod\s*#?\d|in\s+\[ID\]|\[ID\]\s*(?:y\/o|yo?|yrs?|years?|mos?|[mf])\b|\d+\s*(?:y|yrs?|years?|mos?|mths?|months?|w|wks?|weeks?|d|days?)\s+(?:ago\b|prior\s*(?:$|[,;.)]))|(?:last(?!\s+case)|yesterday|(?:patient|pts?)(?![\s,]*(?:on\b|(?:w\/|with\b)(?!\s*(?:(?:an?|the|post-?op\w*|late|delayed)\s+)?(?:wound|infect\w*|retained|hematoma|dehisc\w*|ha?emorrhage|pph|pdph|bleed\w*|fever|sepsis|abscess|seroma|ileus|sbo|bowel)\b(?!.*\b(?:chorio\w*|previa|abruption|labou?r|fetal)\b))|has\b|is\b|ready\b|asa\b|ga\b|geta\b|spinal\b|g\d|[mf]\b|\d))|wound|scar|site|incision|infection|plate|flap|hematoma(?!\s+evac)|dehiscence|niche|defect|complication|leak|stricture)\b)/i;
 
@@ -725,7 +727,7 @@ export function parseCaseText(
 
   // ASA, with "E" or the word emergency for an emergency case.
   const asa = new RegExp(
-    `${ASA_START}\\basa\\s*(?:class\\s*)?(${Object.keys(ROMAN).reverse().join("|")}|[1-6]|${Object.keys(
+    `${ASA_START}\\basa\\s*(?:(?:class|ps|is)\\b\\s*|[:=]\\s*)*(${Object.keys(ROMAN).reverse().join("|")}|[1-6]|${Object.keys(
       UNITS,
     )
       .filter((w) => UNITS[w] >= 1 && UNITS[w] <= 6)

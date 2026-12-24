@@ -439,7 +439,7 @@ function CapturePage() {
     </Text>
   );
   // Text start, shared by the field and by My checklists (whose title names the case).
-  const fromText = (t: string, id: string) =>
+  const fromText = (t: string, id: string, typed = t) =>
     startFromText(
       t,
       date,
@@ -450,6 +450,7 @@ function CapturePage() {
       checklistFor,
       setupName,
       matchSetups,
+      typed,
     );
   const templates: Template[] = [...saved, ...starterTemplates];
   const capture = async (action: "build" | "log") => {
@@ -534,7 +535,7 @@ function CapturePage() {
       }
       // B03: text that may hold two patients never takes the few-words path, which reads one line as one case.
       if (r.kind === "detail" && !logNow && r.rows.length && !r.several) {
-        const detail = fromText(parsed.clean, id);
+        const detail = fromText(parsed.clean, id, text);
         if (detail) {
           const c = withTyped(detail.case, parsed.fields);
           c.draft.caseId = uniqueCaseId(taken());

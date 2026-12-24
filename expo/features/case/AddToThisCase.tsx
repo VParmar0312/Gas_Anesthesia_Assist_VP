@@ -80,7 +80,8 @@ export function AddToThisCase({
               (e: Error) => ` ${e.message}`,
             );
           }
-          setItem("");
+          // S-654: words typed while it saved are the next item.
+          setItem((now) => (now === item ? "" : now));
           setNote(
             `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
           );
