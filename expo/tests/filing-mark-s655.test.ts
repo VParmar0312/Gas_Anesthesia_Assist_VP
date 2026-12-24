@@ -152,3 +152,16 @@ test("S-655: with the record unreadable, Restore previous and a reset keep what 
     assert.ok(!loose(s), JSON.stringify([before, s]));
   }
 });
+
+test("S-655: a full backup of a phone where the case was held after a press, then deleted, tells this phone, where it is, of the press", async () => {
+  for (const mine of [undefined, { status: "ready" }, heldBy] as (FilingState | undefined)[]) {
+    const p = await phone(mine ? { [ID]: mine } : {});
+    await receiveGone(stores(p), { [ID]: heldPressed }, NOW);
+    assert.ok(wasPressed(of(p)) && !loose(of(p)), JSON.stringify([mine, of(p)]));
+    assert.equal(of(p).status, mine?.status ?? "ready", "and of nothing else");
+    // One held there but never pressed says nothing here.
+    const q = await phone(mine ? { [ID]: mine } : {});
+    await receiveGone(stores(q), { [ID]: heldBy }, NOW);
+    assert.deepEqual(of(q), mine);
+  }
+});

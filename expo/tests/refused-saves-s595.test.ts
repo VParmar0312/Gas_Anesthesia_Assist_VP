@@ -660,3 +660,30 @@ for (const drawn of [true, false])
     await settle();
     assert.deepEqual(p.lines().slice(0, 3), ["From the plan", "Suction", "Machine check twice"]);
   });
+
+test("S-653: a list edit made on a list drawn before its last save, and refused, is said not to be saved", async (t) => {
+  const p = await alsoUpdating(t);
+  p.edit("Suction", "Suction on");
+  p.tap("Save");
+  await once(() => p.lines()[0] === "Suction on");
+  p.edit("Suction on", "Suction tested");
+  p.tap("Save");
+  p.raw.refuse = () => p.lines()[0] === "Suction tested";
+  await settle();
+  p.raw.refuse = () => false;
+  assert.deepEqual([p.lines()[0], p.onList()[0]], ["Suction tested", "Suction on"]);
+  assert.doesNotMatch(p.words(), /Also updated/);
+  assert.match(p.words(), /“Heart room” was not saved; only this case changed\./);
+});
+
+test("S-653: a list that has no such line is not written, so its previous copy stays, and the page says so", async (t) => {
+  const p = await alsoUpdating(t);
+  await p.data.myChecklistStore.update((v) => v.map((l) => ({ ...l, phases: l.phases.map((x) => ({ ...x, items: x.items.filter((i) => i.text !== "Suction") })) })));
+  const was = await p.data.myChecklistStore.previousRaw();
+  p.edit("Suction", "Suction on");
+  p.tap("Save");
+  await settle();
+  assert.equal(p.lines()[0], "Suction on");
+  assert.equal(await p.data.myChecklistStore.previousRaw(), was);
+  assert.match(p.words(), /“Heart room” no longer has that line as it was; only this case changed\./);
+});

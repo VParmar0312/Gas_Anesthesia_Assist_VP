@@ -94,9 +94,11 @@ export async function receiveGone({ filing, log, trash, workspace }: FilingStore
   const cases = [...log.snapshot().data, ...trash.snapshot().data.map((t) => t.case)];
   const here = new Set([...cases, ...workspace.snapshot().data.map((c) => c.draft)].map((c) => c.caseId));
   const plan = (states: States): States => {
-    const more = Object.entries(gone).filter(
-      ([id, s]) => !mayBeOffered(s) && !(isHeld(s) && here.has(id)) && moreAdvanced(states[id], s) !== states[id],
-    );
+    // S-655: of a case that is here, one held there tells only of the press.
+    const more = Object.entries(gone)
+      .filter(([id, s]) => !mayBeOffered(s) && (!isHeld(s) || !here.has(id) || wasPressed(s)))
+      .map(([id, s]): [string, FilingState] => [id, isHeld(s) && here.has(id) ? { status: "ready", pressed: true } : s])
+      .filter(([id, s]) => moreAdvanced(states[id], s) !== states[id]);
     if (!more.length) return states;
     const news = more.some(([id]) => !states[id] && !here.has(id));
     const older = news ? cases.filter((c) => c.legacyId && mayBeOffered(states[c.caseId])) : [];

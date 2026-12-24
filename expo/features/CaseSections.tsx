@@ -325,18 +325,23 @@ export function CaseSections({
     }
     // On the lists as they are now: another line's edit may have reached them since this page was drawn.
     let also = r;
+    const again = (v: MyChecklist[]) => {
+      onto.current = { c: was, lists: v };
+      return (also = editOnto(was, c, edit, staff, now, v)).lists;
+    };
+    const stored = myChecklistStore.snapshot().data;
+    // A list that has no such line is not written: its previous copy keeps the last real change.
     const updated =
       (r.lists === lists && !r.listMissed) ||
-      (await saveLists((v) => {
-        onto.current = { c: was, lists: v };
-        return (also = editOnto(was, c, edit, staff, now, v)).lists;
-      }));
+      again(stored) === stored ||
+      (await saveLists(again));
+    const list = also.listUpdated ?? r.listUpdated;
     const parts = [
       r.removed.length
         ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
         : "",
-      r.listUpdated && !updated
-        ? listNotSaved(r.listUpdated)
+      list && !updated
+        ? listNotSaved(list)
         : also.listUpdated
           ? `Also updated “${also.listUpdated}”.`
           : "",

@@ -650,6 +650,26 @@ test("S-656: a required field that the page draws in another way (its own contro
   assert.deepEqual([p.status(), p.mock.submits], [undefined, 0]);
 });
 
+test("S-656: the same for a required field Gas does not know: the card names it, no press the page refuses, and once the page's own list sets it the case is sent", async (t) => {
+  const own = COMPLEXITY.replace(/<label>(.*?) <select /, '<label for="cx">$1</label><select id="cx" ').replace("</select></label>", '</select><button type="button" id="own">Choose</button>');
+  const p = await phone(t, [ID], {
+    form: (h) =>
+      then(`var x = document.getElementById("cx"); x.style.display = "none";
+        document.getElementById("own").addEventListener("click", function () { x.selectedIndex = 1; x.dispatchEvent(new Event("change", { bubbles: true })); });
+        document.forms[0].addEventListener("submit", function (e) { if (!x.value) e.preventDefault(); }, true);`)(also(own)(h).replace("<form ", "<form novalidate ")),
+  });
+  const f = await open(p);
+  assert.deepEqual(says(f, "Case complexity"), ["set", "ACGME's page needs this, and Gas does not fill it in.", false]);
+  await f.card().onSubmit();
+  await settle();
+  assert.deepEqual([p.status(), p.mock.submits], [undefined, 0]);
+  await f.page().locator("#own").click();
+  await readCard(f);
+  await f.ready();
+  void f.card().onSubmit();
+  await until("sent", () => p.mock.submits === 1);
+});
+
 test("S-494: the page refuses the press and ACGME's empty list says so in one row across the table: Not on ACGME is offered from the second read", async (t) => {
   let words = "No data available in table";
   const p = await phone(t, [ID], { filing: { [ID]: submitted }, list: (h) => h.replace(/<tbody>[^]*<\/tbody>/, `<tbody><tr><td colspan="5">${words}</td></tr></tbody>`) });
@@ -666,7 +686,7 @@ test("S-494: the page refuses the press and ACGME's empty list says so in one ro
   for (words of [`M-1 ${ID}`, "Loading...", "No matching records found", "Processing 0%", "Retrieving 0 of 12 cases", "No response from server", "No cases in the selected academic year", "No program selected"]) {
     // The empty list first, so that what is said next is of these words.
     const next = words;
-    words = "There are no cases.";
+    words = words === "Loading..." ? "No records were found." : "There are no cases.";
     await f.go(PATHS.list);
     await until("empty", () => f.said().includes("No cases are shown on this page yet."));
     words = next;
