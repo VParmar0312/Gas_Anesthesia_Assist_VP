@@ -41,7 +41,7 @@ import { readyToFile } from "../content/acgme/batch";
 import { asGiven, type AcgmeCase } from "../content/acgme/caseModel";
 import { describeRemoved } from "../content/acgme/listCells";
 import type { DateOrder } from "../content/acgme/listDays";
-import { CHANGED, GONE, notYet, SKIPPED } from "../content/acgme/importLine";
+import { CHANGED, GONE, LEFT, notYet, nowHere, SKIPPED } from "../content/acgme/importLine";
 import { ANOTHER_LINE, answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
 import { optionLabelCap, wordFitCap } from "../content/toolLive";
 import { logView } from "../content/onboarding";
@@ -70,7 +70,7 @@ export default function CaseImport() {
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
-  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; text: string; order?: DateOrder; again?: string; tried?: string[] }) | null>(null);
+  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; trash: typeof trash; text: string; order?: DateOrder; again?: string; tried?: string[] }) | null>(null);
   const [added, tell] = useAddedNote("added");
   const note = read?.again || added;
   /** S-582: the taps on Add that were answered: each answer is brought into view. */
@@ -90,9 +90,18 @@ export default function CaseImport() {
   };
   const toggle = (xs: ImportRow[], r: ImportRow) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]);
   const readNow = (text: string, order?: DateOrder, log = cases) => readCaseList(text, log, defaultsFrom(log, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs, order);
+  /** Without the rows of this list that a try to add them has saved: adding one of them again changes nothing. */
+  const others = useMemo(() => cases.filter((c) => !read?.tried?.includes(c.caseId)), [cases, read]);
+  /** S-607: the rows against the log and the Trash of now, for what is said of them. Which are added changes only by a tap. */
+  const now = useMemo(
+    () => (read && (read.log !== cases || read.trash !== trash) ? readNow(read.text, read.order, others).rows : read?.rows) ?? [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the rest of what readNow reads is as it was when the list was read
+    [read, cases, trash, others],
+  );
+  const likeNow = useMemo(() => likeCases(now, others), [now, others]);
   const readList = (text: string, order?: DateOrder, again = "") => {
     const list = readNow(text, order);
-    setRead({ ...list, log: cases, text, order, again });
+    setRead({ ...list, log: cases, trash, text, order, again });
     setPasted("");
     tell(null);
     setAnyway([]);
@@ -163,17 +172,31 @@ export default function CaseImport() {
   const left = leftLine(stays.map(why));
   // A guessed site or attending is drawn only where Gas would add it.
   const caseOf = (r: ImportRow) => (on.includes(r) || !adding.includes(r) ? asListed(r) : r.draft);
-  const likeCase = (says: string, label: string | undefined) => {
+  const named = (says: string, label: string | undefined) => {
     const c = inLogNow.get(label ?? "");
-    if (c && changed(c.caseId)) return CHANGED;
     return c ? `${says} already in your log: ${[c.procedure ?? cardTitle(c), facts(asGiven(c), today)].join(" · ")}` : "";
   };
+  const likeCase = (says: string, label: string | undefined) => (label && changed(label) ? CHANGED : named(says, label));
   /** The cases that a row of the list is taken for; how a case reads on a card. */
   const isRowOf = new Set(read?.rows.map((r) => caseOfRow(r)?.is));
   const looks = (label: string) => likeCase("", label);
+  /** Whether the log or the Trash holds the row's case now: of a row skipped for that when the list was read. */
+  const byId = (r: ImportRow) => {
+    if (r.skip !== "in log" && r.skip !== "in trash") return undefined;
+    const skip = now[read!.rows.indexOf(r)]?.skip;
+    return skip === "in log" || skip === "in trash" ? skip : "left";
+  };
+  const since = (label: string) => !asRead.has(label) || changed(label);
+  /** The rows to add that the log has come to hold a case like, which Add asks about first; and what is said of one. */
+  const asked = !read || now === read.rows ? [] : asksAgain(adding, read.rows, now, others, since, likeNow);
+  const nowLine = (r: ImportRow, alike: string) => {
+    const row = asked.includes(r) ? now[read!.rows.indexOf(r)] : undefined;
+    if (!row || (alike && !row.skip)) return "";
+    return nowHere(row.skip, row.logged ? named("Looks like a case", row.logged.is) : named("Similar case", likeNow.get(row)?.find((c) => since(c.label))?.label));
+  };
   // S-299: a case already here, by its Gas ID, is counted apart from the rows skipped for another reason.
-  const inLog = read ? read.rows.filter((r) => r.skip === "in log").length : 0;
-  const inTrash = read ? read.rows.filter((r) => r.skip === "in trash").length : 0;
+  const inLog = read ? read.rows.filter((r) => byId(r) === "in log").length : 0;
+  const inTrash = read ? read.rows.filter((r) => byId(r) === "in trash").length : 0;
   const undated = read ? read.rows.filter((r) => r.skip === "two days").length : 0;
   const unread = read ? read.rows.filter((r) => r.skip === "not read").length : 0;
   const skipped = read ? read.rows.length - adding.length - inLog - inTrash - undated - unread : 0;
@@ -247,7 +270,7 @@ export default function CaseImport() {
             {read.because ? <WholeTxt less={CARD} muted size={13}>{`Read as ${read.because.order} first, because of ${read.because.written}.`}</WholeTxt> : null}
           </Card>
           </AtTop>
-          {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => readList(read.text, order)} /> : null}
+          {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => (order === read.order ? undefined : readList(read.text, order))} /> : null}
           {asks && !open && adding.length + can.length ? (
             <OnAcgmeQuestion n={adding.length + can.length} here={can.length} doubt={doubtLine(adding.map(asListed))} answer={answer} onAnswer={say} />
           ) : null}
@@ -283,6 +306,8 @@ export default function CaseImport() {
             const title = c.procedure ?? (fromGas ? cardTitle(c) : "No procedure");
             const its = similar.get(r);
             const alike = r.skip ? "" : likeCase("Similar case", its && [its.is, ...its.could].find((l) => inLogNow.has(l))) || (same.includes(r) ? GONE : "");
+            const lineNow = nowLine(r, alike);
+            const here = byId(r);
             const mine = caseOfRow(r)?.is;
             const twin = mine && read.rows.find((x) => x !== r && (same.includes(x) || same.includes(r)) && caseOfRow(x)?.is === mine);
             const other = !r.skip || r.sameAs || !mine ? undefined : r.logged?.could.find((l) => l !== mine && !isRowOf.has(l) && looks(l) !== looks(mine));
@@ -290,7 +315,7 @@ export default function CaseImport() {
             return (
               <Card key={i} tone={adding.includes(r) ? "green" : undefined}>
                 <WholeTxt less={CARD} bold>
-                  {`${same.includes(r) ? "Left out: " : r.skip && !anyway.includes(r) ? SKIPPED[r.skip] : ""}${title}`}
+                  {`${same.includes(r) ? "Left out: " : r.skip && !anyway.includes(r) ? (here === "left" ? "Skipped: " : SKIPPED[here ?? r.skip]) : ""}${title}`}
                 </WholeTxt>
                 <WholeTxt less={CARD} muted size={13}>{facts(c, today, adding.includes(r))}</WholeTxt>
                 {owed.length ? <WholeTxt less={CARD} muted size={13}>{`To check: ${owed.join(", ")}.`}</WholeTxt> : null}
@@ -320,10 +345,12 @@ export default function CaseImport() {
                     )}
                   </>
                 ) : null}
+                {here === "left" ? <WholeTxt less={CARD} muted size={13}>{LEFT}</WholeTxt> : null}
+                {lineNow && !alike ? <WholeTxt less={CARD} muted size={13}>{lineNow}</WholeTxt> : null}
                 {/* S-434: said, never decided here: two patients may well have the same operation on one day. */}
                 {alike ? (
                   <>
-                    <WholeTxt less={CARD} muted size={13}>{its?.line && alike !== CHANGED && alike !== GONE ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
+                    <WholeTxt less={CARD} muted size={13}>{lineNow ? lineNow : its?.line && alike !== CHANGED && alike !== GONE ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
                     {open ? null : (
                       <CardCheck
                         label="Same case: leave it out"
@@ -359,17 +386,12 @@ export default function CaseImport() {
               title={go}
               disabled={asks && !!adding.length && !answer}
               action={async () => {
-                // Without the rows of this list that a try before this one saved: adding one of them again changes nothing.
-                const mine = new Set(read.tried);
-                const others = cases.filter((c) => !mine.has(c.caseId));
-                const since = (label: string) => !asRead.has(label) || changed(label);
-                const ask = read.log === cases ? [] : asksAgain(adding, read.rows, readNow(read.text, read.order, others).rows, others, since);
-                if (ask.length) {
+                if (asked.length) {
                   // What was said of the other rows still holds, while the case it was said of is as it was. A row that a try before
                   // this one saved is in the log now: left ticked it would be added a second time.
-                  const rows = readList(read.text, read.order, notYet(ask));
+                  const rows = readList(read.text, read.order, notYet(asked));
                   const again = (r: ImportRow) => rows[read.rows.indexOf(r)];
-                  const another = anyway.filter((r) => !ask.includes(r) && !inLogNow.has(r.draft.caseId)).map(again).filter((r) => r.skip === "duplicate");
+                  const another = anyway.filter((r) => !asked.includes(r) && !inLogNow.has(r.draft.caseId)).map(again).filter((r) => r.skip === "duplicate");
                   const next = similarCases(rows, cases, another);
                   setAnyway(another);
                   setSame(same.filter((r) => { const is = similar.get(r)?.is; return !!is && !since(is) && next.get(again(r))?.is === is; }).map(again));

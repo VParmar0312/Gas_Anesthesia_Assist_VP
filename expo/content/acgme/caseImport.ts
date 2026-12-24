@@ -39,6 +39,7 @@ import { csvColumns } from "./exportCases";
 import { notKept, type Removed } from "./listCells";
 import { type DateOrder, type DateQuestion, type DatesRead, isListDate, listDays, statedOrder } from "./listDays";
 import { clearAge, parseBoardLine } from "./board";
+import { MAX_AGE_YEARS } from "./parseCaseText";
 import { maskNames } from "./maskNames";
 import { painEntries } from "../logQuestions";
 
@@ -55,6 +56,8 @@ const numberedHeader =
 export type ImportColumn =
   | "date"
   | "age"
+  /** S-606: "months" beside an age of 8. */
+  | "age unit"
   | "procedure"
   | "anesthesia"
   | "asa"
@@ -100,6 +103,9 @@ const otherTechnique = /\b(?:airway|intubation|surgical|blood|line|access)\b/;
 /** Where on the body, not where the case was. */
 const bodySite = /\b(?:surg\w*|operati\w*|procedure) sites?\b|\bsites? of (?!service|care)|\b(?:block|injection|incision|line|iv|access|puncture|needle|side)\b|\b(?:body|anatom\w*|injury|pain|tumou?r) (?:site|location)/;
 
+/** S-606: the column that says what an age counts: "Age Units", "Unit of age". */
+const ageUnit = /\bage\W*(?:in |of )?(?:units?|uom)\b|\bunits? (?:of|for) (?:\w+ )?age\b/;
+
 const time = /\b(?:start|stop|end|times?|minutes|hours)\b/;
 /**
  * Whether one part of a header names the field and is not `other`: "Procedure (CPT)", "Attending/CRNA" and
@@ -132,6 +138,7 @@ export function classifyHeader(h: string): ImportColumn {
   const named = x.replace(/\b(procedure|surgery|operation|attending|staff|faculty|supervisor|anesthesiologist|site|hospital|facility) (?:name|of record)\b/, "$1");
   if (identifierHeader.test(named) || numberedHeader.test(x)) return "dropped";
   const unless = (not: boolean, as: ImportColumn) => (not ? "ignored" : as);
+  if (ageUnit.test(x)) return "age unit";
   // "Age at date of surgery" is no date.
   if (/\bage\b|age band/.test(x)) return "age";
   if (/\b(date|dos)\b/.test(x)) return unless(anotherDay.test(x), "date");
@@ -158,8 +165,11 @@ const withSurgeon = /(?:attending|ana?esthesiologist).*(?:[/&,+]|\band\b).*surg|
 /** Another day, operation, technique or place than the case's own: read only when the list has no other column of the kind. */
 const another = "schedul|plan|request|order|propos|tentativ|estimat|expect|cancel|prior|previous|\\bpast\\b|\\bprev\\b|\\blast\\b|\\bnext\\b|original|initial|histor|\\bhx\\b|second|additional|backup|pre-?op|post-?op";
 const own = (rest: string) => new RegExp(`^(?!.*(?:${another}|${rest}))`);
+/** S-606: the age of another person, of a pregnancy or a bone, or at a diagnosis. */
+const anotherAge = "matern|mother|patern|father|\\bparent|gest|fetal|bone|diagnos|onset|donor";
 /** Which of several columns of one kind is read: one that the first of these fits, and so on. */
 const plainest: Partial<Record<ImportColumn, RegExp[]>> = {
+  age: [new RegExp(`^(?!.*(?:${anotherAge}))`)],
   date: [
     /^(?!.*(?:deliver|birth)).*\bactual\b/,
     /^(?!.*(?:schedul|plan|request|order|propos|tentativ|estimat|expect|cancel|prior|previous|\bprev\b|\blast\b|\bnext\b|original|initial)).*(?:^date\W*(?:time)?$|^date\W*\([^)]*\)$|\bdos\b|\b(?:service|surgery|procedure|operation|case) date\b|\bdate of (?:service|surgery|procedure|operation|case)\b)/,
@@ -179,6 +189,29 @@ export const readColumn = (columns: CaseList["columns"], as: ImportColumn): numb
   }
   return -1;
 };
+
+/**
+ * S-605: said of a place, an operation, a technique or an age that is another than the case's own. Such a column is not read
+ * even when the list has no other. "Postop procedure" is the one that was done.
+ */
+const notItsOwn: Partial<Record<ImportColumn, RegExp>> = {
+  age: new RegExp(anotherAge),
+  site: /post-?\s?op|\breferr|\bprev(?:ious)?\b|\bprior\b|\bpast\b|fracture/,
+  procedure: /\bprev(?:ious)?\b|\bprior\b|\bpast\b/,
+  anesthesia: /\bprev(?:ious)?\b|\bprior\b|\bpast\b/,
+};
+/** The columns with those that are not the case's own ignored, and the fields that are owed for it on every row. */
+function ownColumns(columns: CaseList["columns"]): { columns: CaseList["columns"]; owed: Set<ImportColumn> } {
+  const own = columns.map((c) => ({ ...c }));
+  const owed = new Set<ImportColumn>();
+  for (const as of ["age", "site", "procedure", "anesthesia"] as const)
+    for (let at = readColumn(own, as); at >= 0 && notItsOwn[as]!.test(words(own[at].header)); at = readColumn(own, as)) {
+      own[at].as = "ignored";
+      owed.add(as);
+    }
+  for (const as of [...owed]) if (readColumn(own, as) >= 0) owed.delete(as);
+  return { columns: own, owed };
+}
 
 type ListRow = {
   /** The cells as written, not trimmed. */
@@ -368,16 +401,98 @@ export type ImportRow = {
  */
 export const asListed = (r: ImportRow): AcgmeCase => ({ ...r.draft, ...r.blank });
 
-/** S-565: a bare number is in years, or in the unit its header names; "Age (weeks)" is left to ask. The day of surgery is no unit. */
-function ageFrom(text: string, header = ""): AgeBand | undefined {
+type AgeUnit = "y" | "m" | "w" | "d";
+const UNIT = /^\W*(?:(y(?:(?:ea)?rs?|\W?o)?)|(m(?:o|th|nth|onth)?s?)|(w(?:(?:ee)?ks?)?)|(d(?:a?ys?)?))\b\W*(?:old\b\W*)?$/i;
+/** "Months", "mo.", "Year(s)", "yrs old". */
+function unitOf(cell: string): AgeUnit | undefined {
+  const at = UNIT.exec(cell.replace(/\(s\)/i, "s"))?.slice(1).findIndex(Boolean) ?? -1;
+  return (["y", "m", "w", "d"] as const)[at];
+}
+type AgePart = { n: number; unit?: AgeUnit };
+const SEX_ONLY = /^(?:[mf]|(?:fe)?male)$/i;
+/** "8", "8 F", "8 mo", "72yoF", "2 months 29 days"; undefined for a cell with anything else in it. One "m" alone is a sex. */
+function ageParts(text: string): AgePart[] | undefined {
+  const PART = /(\d{1,3})(?!\d)\s*([a-z][a-z/.]*(?:\(s\))?)?/gi;
+  const all = [...text.matchAll(PART)];
+  if (!all.length || text.replace(PART, "").replace(/\b(?:and|old|of age|[mf]|(?:fe)?male)\b|[\s,.]/gi, "")) return undefined;
+  const [[, only, sex = ""]] = all;
+  if (all.length === 1 && (!sex || SEX_ONLY.test(sex))) return [{ n: Number(only) }];
+  const parts = all.map(([, n, word = ""]) => ({ n: Number(n), unit: unitOf(word) ?? unitOf(word.replace(/[mf]$/i, "")) }));
+  return parts.every((p) => p.unit) ? parts : undefined;
+}
+/** None where it can be one of two: 13 weeks may be 3 months or not (89 to 92 days are), and 0 years is any age under 1. */
+function bandOf(parts: readonly AgePart[]): AgeBand | undefined {
+  const sum = (u: AgeUnit) => parts.reduce((all, p) => all + (p.unit === u ? p.n : 0), 0);
+  if (sum("y") > MAX_AGE_YEARS) return undefined;
+  const months = sum("y") * 12 + sum("m");
+  const days = sum("w") * 7 + sum("d");
+  const least = ageBandFromMonths(months + days / 30.66);
+  return least === ageBandFromMonths(months + (parts.every((p) => p.unit === "y") ? 11 : days / 29.6)) ? least : undefined;
+}
+
+/**
+ * S-565: a bare number is in years, or in the unit its header names; "Age (weeks)" is left to ask. The day of surgery is no unit.
+ * S-606: `unit` is the cell of the list's column of units. The age is then read only with a unit, its own ("8 mo") or that one,
+ * and only when these and the header's agree.
+ */
+function ageFrom(text: string, header = "", unit?: string): AgeBand | undefined {
   if ((ageBands as readonly string[]).includes(text)) return text as AgeBand;
-  if (/^\d{1,3}$/.test(text.trim())) {
-    const units = header.toLowerCase().match(/\b(?:y(?:ea)?rs?|m(?:o|th|nth|onth)s?|w(?:ee)?ks?|days?(?! of))\b|(?<=\()[ymwd](?=\))/g)?.map((u) => u[0]) ?? ["y"];
-    if (units.length > 1 || !/[ym]/.test(units[0])) return undefined;
-    return ageBandFromMonths(Number(text.trim()) * (units[0] === "y" ? 12 : 1));
+  const named = [...new Set(header.toLowerCase().match(/\b(?:y(?:ea)?rs?|m(?:o|th|nth|onth)s?|w(?:ee)?ks?|days?(?! of))\b|(?<=\()[ymwd](?=\))/g)?.map((u) => u[0] as AgeUnit))];
+  const parts = ageParts(text);
+  const [first] = parts ?? [];
+  if (unit !== undefined) {
+    const beside = unitOf(unit);
+    const said = [...(beside ? [beside] : []), ...(named.length === 1 ? named : [])];
+    if (!parts || (unit.trim() && !beside)) return undefined;
+    if (first.unit) return said.every((u) => parts.some((p) => p.unit === u)) ? bandOf(parts) : undefined;
+    return beside && said.every((u) => u === beside) ? bandOf([{ n: first.n, unit: beside }]) : undefined;
+  }
+  // 39 weeks can be how far a pregnancy is.
+  if (first?.unit) return parts!.some((p) => p.unit === "w" && p.n >= 12) ? undefined : bandOf(parts!);
+  if (/^\d{1,3}$/.test(text)) {
+    const [of = "y"] = named;
+    return named.length > 1 || of === "w" || of === "d" ? undefined : bandOf([{ n: first.n, unit: of }]);
   }
   const a = clearAge(text);
   return a ? ageBandFromMonths(a.months) : undefined;
+}
+
+/** "Age (years)" and "Age (months)" are one age in two columns; "Age" and "Maternal age" are not. */
+const ageOf = (h: string) => words(h).replace(/\b(?:in|y(?:ea)?rs?|m(?:o|th|nth|onth)s?|w(?:ee)?ks?|days?)\b|\([ymwd]\)|\W/g, "");
+/** S-606: the band that a row's cells of the case's own age give; none when they give two. `at`: the column with `unit` beside it. */
+function rowAge(columns: CaseList["columns"], cells: string[], at: number, unit?: string): AgeBand | undefined {
+  const own = columns.flatMap((c, i) => (c.as === "age" && ageOf(c.header) === ageOf(columns[at].header) ? [{ i, header: c.header, text: (cells[i] ?? "").trim() }] : []));
+  // "5" years and "2" months: two months left over change no band. "0" and "8" are 8 months, "5" and "60" one age twice.
+  const years = own.some((c) => /^0*[1-9]\d*$/.test(c.text) && /\by/.test(words(c.header)));
+  const said = own.filter((c) => !(years && /^(?:\d|1[01])$/.test(c.text) && /\bm/.test(words(c.header))));
+  const bands = new Set(said.flatMap((c) => ageFrom(c.text, c.header, c.i === at ? unit : undefined) ?? []));
+  return bands.size === 1 ? [...bands][0] : undefined;
+}
+
+/** A header that a column of units can have without the word age: "Units", "Y/M", or none. */
+const mayBeUnit = /^\W*$|\bunits?\b|\buom\b|\b(?:y|yrs?|years?)\W+(?:m|mos?|months?)\b/;
+/**
+ * S-606: the columns with that of the ages' units named, by its header or by the units in it, and where it is. -1 when the ages
+ * have a unit that Gas cannot tell: its column is dropped unread, or each cell is "Day", which can be a ward. `body`: the rows
+ * whose cells stand under their own headers.
+ */
+function ageUnits(columns: CaseList["columns"], body: ListRow[]): { columns: CaseList["columns"]; unitAt?: number } {
+  const cells = (at: number) => body.map((r) => (r.cells[at] ?? "").trim()).filter(Boolean);
+  // One word not known beside "months" and "years" makes no other column of it; under no header "M" is a sex.
+  const hasUnits = (at: number) => cells(at).some((x) => x.length > 1 && unitOf(x)) || (/\w/.test(columns[at].header) && cells(at).length > 0 && cells(at).every(unitOf));
+  const all = columns.map((c, i) => {
+    // "Age type" with "Months" in it is no age, and "Age (unit)" with "8 mo" is.
+    if (c.as === "age" && hasUnits(i)) return { ...c, as: "age unit" as const };
+    return c.as === "age unit" && !hasUnits(i) && cells(i).some((x) => /\d/.test(x)) ? { ...c, as: "age" as const } : c;
+  });
+  const named = all.findIndex((c) => c.as === "age unit");
+  if (named >= 0) return { columns: all, unitAt: named };
+  const age = readColumn(all, "age");
+  const beside = age < 0 ? undefined : [age + 1, age - 1].find((at) => all[at] && all[at].as !== "dropped" && mayBeUnit.test(words(all[at].header)) && hasUnits(at));
+  if (beside !== undefined && cells(beside).some((x) => !/^day$/i.test(x)))
+    return { columns: all.map((c, i) => (i === beside ? { ...c, as: "age unit" } : c)), unitAt: beside };
+  const unread = beside !== undefined || all.some((c) => c.as === "dropped" && ageUnit.test(words(c.header)));
+  return { columns: all, unitAt: unread ? -1 : undefined };
 }
 
 /** S-454: the one class a cell gives; "3-4", "2 or 3" and "3?" leave it open, so the row asks for it. */
@@ -660,8 +775,7 @@ export function similarOlder(
  * S-574: the rows about to be added that must be asked about first. `now` are the same rows read against the present log:
  * one that is skipped there and was not, or that is like a case logged or changed `since` the list was read.
  */
-export function asksAgain(adding: readonly ImportRow[], was: readonly ImportRow[], now: readonly ImportRow[], log: readonly AcgmeCase[], since: (label: string) => boolean): ImportRow[] {
-  const like = likeCases(now, log);
+export function asksAgain(adding: readonly ImportRow[], was: readonly ImportRow[], now: readonly ImportRow[], log: readonly AcgmeCase[], since: (label: string) => boolean, like = likeCases(now, log)): ImportRow[] {
   return adding.filter((r) => {
     const again = now[was.indexOf(r)];
     const could = [...(again.logged?.could ?? []), ...(like.get(again) ?? []).map((c) => c.label)];
@@ -713,7 +827,7 @@ const notRead = (line: number, { today: _, ...defaults }: Defaults): ImportRow =
 export function readCaseList(
   text: string,
   existing: AcgmeCase[],
-  defaults: Defaults,
+  lastCase: Defaults,
   random?: () => number,
   trashed: readonly string[] = [],
   /** S-239: a row with no year of its own takes the year its date falls in. */
@@ -730,9 +844,14 @@ export function readCaseList(
   const comma = listed.length > 0 && listed.every((r) => r.cells.length === wide && !r.cells[wide - 1].trim() && !r.loose && !r.open);
   const body = comma ? listed.map((r) => ({ ...r, cells: r.cells.slice(0, -1) })) : listed;
   const head = top.cells.map((h) => h.trim());
+  const cellOf = cellReader(existing, pairs);
+  // S-622: what an older version kept of a patient in the last case is not handed on.
+  const defaults: Defaults = { ...lastCase, site: cellOf("site", lastCase.site).kept, attending: cellOf("attending", lastCase.attending).kept };
   if (isGasHeader(head))
     return readGasExport(head, body, existing, defaults, random, trashed, residency, pairs, order);
-  const columns = head.map((h) => ({ header: h, as: classifyHeader(h) }));
+  const { columns: own, owed } = ownColumns(head.map((h) => ({ header: h, as: classifyHeader(h) })));
+  const aligned = trustedRows(body, own);
+  const { columns, unitAt } = ageUnits(own, body.filter((_, i) => aligned[i]));
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
   const columnOf = new Map(columns.map((c) => [c.as, readColumn(columns, c.as)]));
   /** The columns with somebody's name for the attending, read or not. */
@@ -740,7 +859,6 @@ export function readCaseList(
   const trusted = trustedRows(body, columns);
   const dateAt = columnOf.get("date") ?? -1;
   const dates = listDays(datesOf(body, trusted, dateAt), thisYear(defaults.today), order, statedOrder(head[dateAt] ?? ""));
-  const cellOf = cellReader(existing, pairs);
   const given: (Given | undefined)[] = [];
   const rows = body.map(({ cells, line }, at): ImportRow => {
     if (!trusted[at]) return notRead(line, defaults);
@@ -763,7 +881,7 @@ export function readCaseList(
     ) as 1 | 2 | 3 | 4;
     const caseId = uniqueCaseId(ids, random);
     ids.add(caseId);
-    const ageBand = ageFrom(get("age"), columns[columnOf.get("age") ?? -1]?.header);
+    const ageBand = rowAge(columns, cells, columnOf.get("age") ?? -1, unitAt === undefined ? undefined : (cells[unitAt] ?? ""));
     const missing = [
       ageBand ? "" : "age band",
       asa ? "" : "ASA",
@@ -776,8 +894,8 @@ export function readCaseList(
       date,
       yearInProgram: year,
       ageBand: ageBand ?? "12 to <65 years",
-      site: site || (lost.includes("site") ? "" : noMark(defaults.site)),
-      attending: attending || (someone ? "" : noMark(defaults.attending)),
+      site: site || (lost.includes("site") || owed.has("site") ? "" : defaults.site),
+      attending: attending || (someone ? "" : defaults.attending),
       kind: "procedure",
       asa: asa ?? 2,
       emergency: /[1-6]\s*E\b/i.test(get("asa")),
