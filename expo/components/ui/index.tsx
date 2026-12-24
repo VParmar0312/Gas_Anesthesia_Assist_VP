@@ -240,7 +240,8 @@ export function Screen({
         if (!node || !at) return;
         typed.leave();
         const bar = Math.max(0, headerHeight - at.frame.top);
-        // No further than a finger can scroll: iOS does not stop there by itself (scrollToOverflowEnabled below).
+        // No further than a finger can scroll: iOS does not stop there by itself (scrollToOverflowEnabled below). In the tabs,
+        // where iOS adds the bars' room at the foot; on a page of the root stack it does not, and nothing calls this there.
         const most = at.content.height - at.frame.height + band.current.under;
         const y = Math.min(node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN, most);
         at.scroll.scrollTo({ y: Math.max(0, y), animated: band.current.animated });

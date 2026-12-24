@@ -177,6 +177,12 @@ function entryToTrash(lists: CasesNow, page: GasCase, now: Date, sent: Sent): Ca
   return row ? rowToTrash(kept, row, now, sent).next : kept;
 }
 
+/** The rows of pages about to be replaced by `next`, with what those pages still asked (keepOwed); the pages stay. */
+export function owedOnRows(lists: CasesNow, next: readonly GasCase[], sent: Sent): CasesNow {
+  const stay = new Set(next.map((c) => c.id));
+  return lists.pages.filter((c) => !stay.has(c.id)).reduce((now, page) => keepOwed(now, page, sent), lists);
+}
+
 /** S-456: takes the page itself away; its open questions stay with its row (keepOwed). */
 export const removePage = (cases: Cases, id: string, sent: Sent): Promise<void> =>
   cases.change((lists) => ({ next: withoutPage(lists, id, sent), result: undefined }));

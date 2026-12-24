@@ -37,7 +37,7 @@ import {
 import { casesOver, changedParts, inStep, NotSaved, VALID, type Cases, type CasesNow, type Change } from "./caseChange";
 import { backToOld, moveCases, removeOldStores, saveOldMarker, type OldStores } from "./caseRecordsMigrate";
 import { readMany, type GasStorage } from "./gasStorage";
-import { markLogged } from "./logTrash";
+import { markLogged, owedOnRows } from "./logTrash";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
 import { finishLogged } from "./workspaceLog";
@@ -630,6 +630,15 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   recoverWith = (to: CaseLists[P] | ((current: CaseLists[P]) => CaseLists[P])) =>
     this.run(async () => {
       await this.load();
+      // A page takes its open questions with it, so its row first says what nobody has answered.
+      if (this.part === "pages" && !this.snapshot().error) {
+        const next = (typeof to === "function" ? to(this.snapshot().data) : to) as CaseLists["pages"];
+        if (this.validate(next))
+          await this.records.apply((now) => ({
+            next: owedOnRows(now, next, (id) => now.unreadable.has("filing") || isSent(now.filing[id]) || this.records.hides(id)),
+            result: undefined,
+          }));
+      }
       if (this.records.onOld) {
         await this.old.recoverWith(to);
         return this.records.rejoin();

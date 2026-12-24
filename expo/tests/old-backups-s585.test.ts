@@ -24,6 +24,7 @@ import { bin, byWord, filed, launch, later, NOW, oldPhone, page, row, submitted,
 import { Disk, IosStorage } from "./helpers/iosStorage";
 import { olderLog } from "./helpers/olderLog";
 import { appStores, press, screen, textIn } from "./helpers/screen";
+import { spot } from "../utils/tapGuard";
 
 const TODAY = "2026-12-22";
 const BAND = "12 to <65 years";
@@ -340,6 +341,18 @@ test("S-590: deleting a case whose page still asks keeps the class and age band 
     }
 });
 
+test("S-585: Reset cases takes the page away and not what it still asked: its log entry says it is owed", async (t) => {
+  for (const [name, start] of PHONES) {
+    at(t);
+    const p = typed(ID, ["asa", "ageBand"]);
+    const a = await start(await phone({ pages: [p], log: [p.draft] }));
+    await finishLogged(a.cases, NOW);
+    await a.pages.startFresh();
+    const l = a.lists();
+    assert.deepEqual([l.pages.length, l.log.length, counted(l), ready(l), finish(l)[1]], [0, 1, [], [], [ID]], name);
+  }
+});
+
 /* S-588 */
 const older = (id: string, procedure: string, more: Partial<CaseRecord> = {}): CaseRecord => ({
   id, month: "2025-03", ageMonths: 480, asa: 2, emergency: false, procedure, techniques: ["general"], credits: [], note: "", ...more,
@@ -479,4 +492,24 @@ test("S-588: of two like cases the copy a list gave is named first, and after An
     await s.tap("Leave 1 out");
     assert.deepEqual([a.lists().log.length, a.lists().log.find((c) => c.legacyId)?.caseId], [2, copy.caseId], "2 cases, none twice");
   }
+});
+
+test("S-588: the second tap of a bounce on Another patient does not answer for the next look-alike, which has just come under the finger", async (t) => {
+  at(t);
+  const other = row("G-THR22", "2025-03-20", { procedure: "Hernia repair" });
+  const { legacyId: _, ...copy } = fromCaseRecord(OLDER[0]);
+  const finished = { ...copy, date: "2025-03-11", site: "Main OR", attending: "Attending A", reconcile: undefined } as AcgmeCase;
+  const a = await open(t);
+  await a.data.caseStore.update(() => OLDER.slice(0, 1));
+  await a.data.acgmeCaseStore.update(() => [other, finished]);
+  const s = offer(a);
+  await s.tap("Bring 1 older case in");
+  s.question()!.onAnswer("No");
+  /** A touch as the app takes it: the root view shows it to `spot`, and a refused one presses nothing (features/Pressable.tsx). */
+  const touch = () => void (spot.down(180, 400) || s.answers("Another patient")[0].onPress());
+  touch();
+  touch();
+  assert.match(s.named()[0], /11 Mar 2025/);
+  assert.equal(s.go().disabled, true, "the case of 11 March is still asked about");
+  assert.equal(s.why(), "Answer Same case or Another patient above to go on: 1 left.");
 });

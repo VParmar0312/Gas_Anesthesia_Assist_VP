@@ -28,6 +28,7 @@ import type { CaseRecord } from "../../content/cases";
 import { logView } from "../../content/onboarding";
 import { localDate } from "../../content/serviceDay";
 import { monthTitle } from "../../utils/dayTitle";
+import { spot } from "../../utils/tapGuard";
 import { cardTitle, factsLine } from "./logListsModel";
 import { loggedInV1, olderLogOffer, type OlderLogPlace } from "./olderLogModel";
 import { OnAcgmeQuestion } from "./OnAcgmeQuestion";
@@ -95,9 +96,14 @@ export function OlderLog({
     const c = inLog.get(similar.get(r.id) ?? saidOf(r.id)?.like ?? "");
     return c ? [{ r, c }] : [];
   });
-  /** Of two older cases, one at most is the same as a case of the log: the other is then compared with the rest. */
-  const say = (id: string, like: string, is: boolean) =>
+  /**
+   * Of two older cases, one at most is the same as a case of the log: the other is then compared with the rest. After
+   * "Another patient" the next look-alike stands under the finger: the second tap of a bounce is no answer about it.
+   */
+  const say = (id: string, like: string, is: boolean) => {
+    if (!is) spot.changed();
     setTold((xs) => ({ ...Object.fromEntries(Object.entries(xs).filter(([, t]) => !is || t.like !== like)), [id]: { like, same: is, not: is ? [] : [...(xs[id]?.not ?? []), like] } }));
+  };
   const adding = offered.filter((r) => !saidOf(r.id)?.same);
   const count = adding.length;
   const on = saidOn(answer, adding.map((r) => r.id), picked);
