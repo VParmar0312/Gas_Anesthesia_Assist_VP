@@ -5,7 +5,7 @@
  */
 import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, type FilingState } from "../content/acgme/filingStatus";
+import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, pressedMark, type FilingState } from "../content/acgme/filingStatus";
 import type { Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
@@ -71,7 +71,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
       if (!sent && (mine || here.has(a.id) || a.notYet)) continue;
       const kept = moreAdvanced(
         mine,
-        sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from },
+        sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
       );
       if (kept === mine) continue;
       next[a.id] = kept;
@@ -131,7 +131,7 @@ async function allHeld(s: FilingStores, now: Date): Promise<States> {
   ];
   const was = s.filing.snapshot().data;
   return Object.fromEntries(
-    labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset" } as const)]),
+    labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset", ...pressedMark(was[id]) } as const)]),
   );
 }
 

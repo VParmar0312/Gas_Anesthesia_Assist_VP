@@ -14,11 +14,12 @@ import { FieldMap, Intended } from "./fieldmap";
 import { ListRow } from "./fillScript";
 
 export type FilingState =
-  /** `pressed` (S-494): Gas pressed Submit for it once, and the resident says it never arrived. Submit all stops at it. */
+  /** `pressed` (S-494): Gas pressed Submit for it once, and the resident says it never arrived. Submit all stops at it.
+   * The mark stays while the case is held or on ACGME by the resident's word, and after. */
   | { status: "draft" | "ready"; pressed?: true }
-  | { status: "held"; heldAt: string; from: "restore" | "reset" | "form" | "older" | "waiting" }
+  | { status: "held"; heldAt: string; from: "restore" | "reset" | "form" | "older" | "waiting"; pressed?: true }
   /** S-351: the resident says it is on ACGME; Gas has not read it there. Never offered for filing, never `filed`. */
-  | { status: "byWord"; saidAt: string }
+  | { status: "byWord"; saidAt: string; pressed?: true }
   | {
       status: "submitted";
       submittedAt: string;
@@ -99,6 +100,9 @@ export const sentAt = (s: FilingState): string | undefined =>
 /** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
 export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
 
+/** The mark `pressed`, for the state that follows. */
+export const pressedMark = (s: FilingState | undefined): { pressed?: true } => (wasPressed(s) ? { pressed: true } : {});
+
 /** No state yet, ready or missing a field: the only cases that may be offered for filing, once complete. */
 export const mayBeOffered = (s: Has): boolean =>
   !s?.status || s.status === "ready" || s.status === "draft";
@@ -153,13 +157,13 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
         };
       return s;
     case "saidNotOnAcgme":
-      return isHeld(s) || isByWord(s) ? initialFiling(e.complete) : s;
+      return isHeld(s) || isByWord(s) ? { ...initialFiling(e.complete), ...pressedMark(s) } as FilingState : s;
     case "saidNeverArrived":
       return s.status === "submitted" ? { status: e.complete ? "ready" : "draft", pressed: true } : s;
     case "saidOnAcgme":
-      return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at } : s;
+      return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at, ...pressedMark(s) } : s;
     case "leftForm":
-      return mayBeOffered(s) ? { status: "held", heldAt: e.at, from: "form" } : s;
+      return mayBeOffered(s) ? { status: "held", heldAt: e.at, from: "form", ...pressedMark(s) } : s;
   }
 }
 
@@ -239,7 +243,8 @@ export function isFilingStates(
   return Object.values(value as Record<string, unknown>).every((raw) => {
     const s = raw as Record<string, unknown>;
     if (!s || typeof s !== "object") return false;
-    if (s.status === "draft" || s.status === "ready") return s.pressed === undefined || s.pressed === true;
+    if (s.pressed !== undefined && s.pressed !== true) return false;
+    if (s.status === "draft" || s.status === "ready") return true;
     if (s.status === "held")
       return typeof s.heldAt === "string" && ["restore", "reset", "form", "older", "waiting"].includes(s.from as string);
     if (s.status === "byWord") return typeof s.saidAt === "string";

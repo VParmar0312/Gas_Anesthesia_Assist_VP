@@ -14,7 +14,8 @@ import { buildSubmitScript, confirmationFor, parseSubmitMessage } from "../conte
 import { confirmForget, NEVER_ARRIVED } from "../features/filing/confirmForget";
 import { settleTap, type Attempt } from "../services/filingAttempt";
 import { readBackMismatch } from "../utils/hapticRules";
-import { byWord, filed, heldBy, row, submitted } from "./helpers/cases";
+import { resetFilings } from "../services/filingRestore";
+import { byWord, filed, heldBy, launch, oldPhone, row, submitted } from "./helpers/cases";
 
 const c = row("G-7K3Q9");
 const ctx: FlowContext = {
@@ -78,6 +79,22 @@ test("S-494 (D-13): only a submitted case can be said never to have arrived; a l
   const arrived = applyFilingEvents(submitted, [{ type: "listRead", at: "t", found: "M-7", mapVersion: 1 }, said(true)]);
   assert.equal(arrived.status, "filed");
   assert.equal(readyToFile([c], { [c.caseId]: submitted }, undefined, "2026-12-22").length, 0);
+});
+
+test("S-494 (D-13): the mark of a press stays while the case is held or on ACGME by the resident's word, and after a reset", async () => {
+  const back = nextFiling(submitted, { type: "saidNeverArrived", complete: true });
+  const not = { type: "saidNotOnAcgme", complete: true } as const;
+  for (const e of [{ type: "leftForm", at: "t" }, { type: "saidOnAcgme", at: "t" }] as const) {
+    const state = nextFiling(back, e);
+    assert.ok(isFilingStates({ a: state }), e.type);
+    assert.deepEqual(nextFiling(state, not), back, e.type);
+  }
+  assert.deepEqual(nextFiling(heldBy, not), { status: "ready" });
+  assert.equal(isFilingStates({ a: { ...heldBy, pressed: "no" } }), false);
+  const on = await launch(await oldPhone({ log: [c], filing: { [c.caseId]: back } }));
+  await resetFilings({ filing: on.filing, log: on.log, workspace: on.pages, trash: on.trash });
+  const reset = on.filing.snapshot().data[c.caseId];
+  assert.deepEqual([reset.status, nextFiling(reset, not)], ["held", back]);
 });
 
 test("S-494: a submitted case is said to be missed only by a list page that was read whole and does not show its label", () => {

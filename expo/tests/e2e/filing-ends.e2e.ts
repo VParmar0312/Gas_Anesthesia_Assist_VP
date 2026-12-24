@@ -614,3 +614,77 @@ for (const state of [undefined, submitted])
     await f.die();
     assert.ok(f.said().includes(PAGE_CLOSED) && f.tab());
   });
+
+for (const [name, code, novalidate] of [
+  ["switched off", `x.disabled = true;`, false],
+  ["in a part that is switched off", `x.parentElement.outerHTML = "<fieldset disabled>" + x.parentElement.outerHTML + "</fieldset>";`, false],
+  ["not on screen, in a form its own script checks", `x.parentElement.hidden = true;`, true],
+] as const)
+  test(`S-494: a required field Gas leaves blank that is ${name} is asked of nobody, and the case is sent; once it is on, it is to set`, async (t) => {
+    const p = await phone(t, [ID], {
+      form: (h) => then(`var x = named("label", "Neuraxial site").control; x.required = true; ${code}`)(novalidate ? h.replace("<form ", "<form novalidate ") : h),
+    });
+    const f = await open(p);
+    assert.deepEqual([f.card().card.ready, row(f, "Neuraxial site")], [true, undefined]);
+    const turn = (off: boolean) =>
+      f.page().evaluate(`(() => { const x = [].filter.call(document.querySelectorAll("label"), (l) => l.textContent.trim() === "Neuraxial site")[0].control; x.disabled = ${off}; x.parentElement.hidden = false; const set = x.closest("fieldset"); if (set) set.disabled = ${off}; })()`);
+    await turn(false);
+    await readCard(f);
+    assert.deepEqual(says(f, "Neuraxial site"), ["set", "ACGME's page needs this, and Gas has no value for it", false]);
+    await turn(true);
+    await readCard(f);
+    void f.card().onSubmit();
+    await until("sent", () => p.mock.submits === 1);
+  });
+
+test("S-494: the page refuses the press and ACGME's empty list says so in one row across the table: Not on ACGME is offered from the second read", async (t) => {
+  let words = "No data available in table";
+  const p = await phone(t, [ID], { filing: { [ID]: submitted }, list: (h) => h.replace(/<tbody>[^]*<\/tbody>/, `<tbody><tr><td colspan="5">${words}</td></tr></tbody>`) });
+  const f = p.file(ID);
+  await f.mount();
+  await f.signIn();
+  await f.go(PATHS.list);
+  await until("read", () => f.said().includes("No cases are shown on this page yet."));
+  assert.ok(!f.titles().includes("Not on ACGME"));
+  await f.go(PATHS.list);
+  await until("offered", () => f.titles().includes("Not on ACGME"));
+  // One row that names a case, or a table still loading or emptied by a search, is one Gas cannot read.
+  f.said();
+  for (words of [`M-1 ${ID}`, "Loading...", "No matching records found"]) {
+    await f.go(PATHS.list);
+    await until(`not read: ${words}`, () => f.said().includes("Gas could not read one complete case table."));
+    assert.ok(!f.titles().includes("Not on ACGME"), words);
+  }
+  assert.equal(p.status()?.status, "submitted");
+});
+
+test("S-494 (D-13): a case said never to have arrived, whose form is then filled, left and said not to be there, is still sent only by its own Submit", async (t) => {
+  const p = await phone(t, [ID, SECOND], { filing: { [ID]: submitted } });
+  p.mock.entries.push({ caseNumber: "M-0009", values: { "Case ID": "G-ZZZZ9", "Case Date": DAY } });
+  p.asked.yes = true;
+  const f = p.file(ID);
+  await f.mount();
+  await f.signIn();
+  await f.go(PATHS.list);
+  await until("offered", () => f.titles().includes("Not on ACGME"));
+  await f.press("Not on ACGME");
+  f.leave();
+  const g = await open(p);
+  await g.go(PATHS.list);
+  await until("held", () => p.status()?.status === "held");
+  await g.press("Not on ACGME");
+  assert.deepEqual(p.status(), { status: "ready", pressed: true });
+  g.leave();
+  const h = await open(p, SECOND);
+  h.card().onSubmitAll();
+  h.said();
+  await until("the second is sent", () => p.mock.submits === 1);
+  await readList(p, h, SECOND);
+  await until("the first opens", () => (h.said(), p.replaced.length === 3));
+  const i = await open(p, ID, Object.fromEntries(new URL(p.replaced[2], p.mock.url).searchParams));
+  await i.ready();
+  i.said();
+  await settle();
+  assert.match(i.said(), new RegExp(`Submit all stopped at ${ID}: Gas filled its form earlier`));
+  assert.deepEqual([p.mock.submits, p.status()], [1, { status: "ready", pressed: true }]);
+});

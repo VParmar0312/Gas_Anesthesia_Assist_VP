@@ -215,11 +215,14 @@ export const HELPERS = NAME + String.raw`
         Array.prototype.filter.call(x.closest("fieldset").querySelectorAll("input"), function (y) { return labelText(y) === t.name; }).length === 1);
     })[0];
   };
+  // A form that leaves the check to the page's own script.
+  var lax = function (form) { return !!form && (form.noValidate || Array.prototype.some.call(form.elements, function (x) { return x.type === "submit" && x.formNoValidate; })); };
+  // S-494: the page requires this one as it stands: one that is off is asked of nobody, nor one off screen in such a form.
+  var needed = function (x) { return x.required && !x.matches(":disabled") && (!lax(x.form) || x.getClientRects().length > 0); };
   // S-494: the labels of the fields the form would refuse. It only looks: checkValidity() would tell the page. A form that
   // leaves the check to the page's own script (novalidate) is asked for blank required fields on screen, and no more.
   var refusals = function (form) {
-    var all = form ? Array.prototype.slice.call(form.elements) : [], names = [];
-    var off = !!form && (form.noValidate || all.some(function (x) { return x.type === "submit" && x.formNoValidate; }));
+    var all = form ? Array.prototype.slice.call(form.elements) : [], names = [], off = lax(form);
     all.forEach(function (x) {
       if (x.tagName === "FIELDSET" || !x.matches(":invalid") || (off && !(x.validity && x.validity.valueMissing && x.getClientRects().length))) return;
       var name = nameOf(x);
@@ -320,7 +323,7 @@ const SCRIPT =
     var el = locate(f);
     found[f.id] = el;
     if (!el) { notFound.push(f.id); return; }
-    if (f.action !== "fill" && (f.action !== "empty" || [].concat(el).some(function (x) { return x.required; }))) theirs.push(f.id);
+    if (f.action !== "fill" && (f.action !== "empty" || [].concat(el).some(needed))) theirs.push(f.id);
     var only = payload.only === f.id;
     if (f.action !== "fill" && !only) return;
     var leave = only ? false : look || hand.indexOf(f.label) >= 0;
@@ -532,6 +535,9 @@ const LIST =
     Array.prototype.forEach.call(tables[t].querySelectorAll("tbody tr"), function (tr) {
       var cells = Array.prototype.map.call(tr.querySelectorAll("td"), function (td) { return norm(td.textContent); });
       if (!cells.length) return;
+      // S-494: "No data available in table" across a table with nothing else in it is an empty list; one still loading, or
+      // one a search has emptied, is not.
+      if (cells.length === 1 && heads.length > 1 && tables[t].querySelectorAll("tbody tr").length === 1 && /\b(?:no|0|nothing|empty)\b/i.test(cells[0]) && !/match|filter|search|criteria|found for|load|wait|error|\bG-[2-9A-Z]{5}\b/i.test(cells[0])) return;
       if (cells.length !== heads.length || tr.querySelector("td[colspan]:not([colspan='1']), td[rowspan]:not([rowspan='1'])")) {
         result.incomplete = true;
         return;

@@ -4,7 +4,7 @@
  * hidden or after it was removed (§6.4). Storage: services/caseRecords.ts and services/caseRecordsMigrate.ts.
  */
 import type { AcgmeCase } from "./acgme/caseModel";
-import { isByWord, isFilingStates, isSent, moreAdvanced, type FilingState } from "./acgme/filingStatus";
+import { isByWord, isFilingStates, isSent, moreAdvanced, pressedMark, type FilingState } from "./acgme/filingStatus";
 import { isAcgmeCases } from "./acgme/quickLog";
 import { isTrash, type Trashed } from "./acgme/trash";
 import { isGasCases, type GasCase } from "./caseWorkspace";
@@ -401,7 +401,7 @@ const receiptsLeft = (u: Unread, labels: string[], now: Date) =>
     labels.map((l): [string, FilingState] => {
       const s = u.receipts[l];
       const sent = isSent(s) || isByWord(s);
-      return [l, sent ? s : { status: "held", heldAt: now.toISOString(), from: "restore" }];
+      return [l, sent ? s : { status: "held", heldAt: now.toISOString(), from: "restore", ...pressedMark(s) }];
     }),
   );
 /** Restore: the case as it was before its last change. */
