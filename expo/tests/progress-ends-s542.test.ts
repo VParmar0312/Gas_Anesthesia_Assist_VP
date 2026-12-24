@@ -381,6 +381,8 @@ test("S-530: on the totals sheet Next goes from each number to the one after it,
   assert.deepEqual(names.map((n) => titles(tree, n).join()), names.map((_, i) => (i < 14 ? "Next,Done" : "Done")));
   // The day above them is typed on the full keyboard, which has a Return key.
   assert.equal(tree.filter((n) => n.type === "InputAccessoryView").length, 15);
+  // S-648: React Native leaves the bar's empty holder over the field, so each is in a box that takes no touch.
+  assert.equal(tree.filter((n) => n.type === "View" && n.props.pointerEvents === "none" && n.props.children?.type === "InputAccessoryView").length, 15);
   assert.equal(barOf(tree, names[0])[0].hint, "Goes to the next number field.");
   names.slice(0, 14).forEach((name, i) => {
     phone.did.length = 0;

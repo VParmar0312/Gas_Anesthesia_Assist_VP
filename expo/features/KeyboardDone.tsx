@@ -10,29 +10,35 @@ import { type NumberField, useNextField } from "./NumberFields";
  * Android nothing is drawn. S-526: Field draws one for itself, because iOS shows a bar on the first field with its id only.
  * S-530: Next, beside it, goes to the page's next number field; the last has none. Both stop growing at twice the size, as
  * a sheet's footer buttons do, so the two stay on one line.
+ * S-648: the bar is drawn over the keyboard, but React Native leaves its empty holder in the page, right over the field, and
+ * the second time a field is drawn it is not hidden: the field then takes no touch. Touches pass through `HOLDER`.
  */
+const HOLDER = { position: "absolute", width: 0, height: 0 } as const;
+
 export function KeyboardDone({ id, input, box }: { id: string } & NumberField) {
   const t = useTheme();
   const next = useNextField({ input, box });
   if (Platform.OS !== "ios") return null;
   return (
-    <InputAccessoryView nativeID={id}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "flex-end",
-          gap: 8,
-          paddingHorizontal: 12,
-          paddingVertical: 4,
-          borderTopWidth: 1,
-          borderColor: t.line,
-          backgroundColor: t.surface,
-        }}
-      >
-        {next ? <Button title="Next" hint="Goes to the next number field." subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={next} /> : null}
-        <Button title="Done" subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={() => Keyboard.dismiss()} />
-      </View>
-    </InputAccessoryView>
+    <View pointerEvents="none" collapsable={false} style={HOLDER}>
+      <InputAccessoryView nativeID={id}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            gap: 8,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            borderTopWidth: 1,
+            borderColor: t.line,
+            backgroundColor: t.surface,
+          }}
+        >
+          {next ? <Button title="Next" hint="Goes to the next number field." subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={next} /> : null}
+          <Button title="Done" subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={() => Keyboard.dismiss()} />
+        </View>
+      </InputAccessoryView>
+    </View>
   );
 }
 

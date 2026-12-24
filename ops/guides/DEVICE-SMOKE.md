@@ -42,6 +42,10 @@ maestro test .maestro
 | 6 file | "ACGME host: mock" is read first; one case is submitted on the mock and reads Filed only after the list shows it |
 | 7 typed log | A typed line opens the log sheet by itself after "Log it" and is logged (S-327: iOS dropped the sheet) |
 
+**By hand with every release (S-648):** Tools, Pediatric sizing and doses; tap "Type a value", "Use slider", "Type a value"
+again, then the Weight box. The number pad comes up. No unit test can show this: React Native reuses the holder of the Done
+bar, and the second time it lay over the field and took its touches.
+
 Before flow 6, `curl -s http://127.0.0.1:8137/mock/state` gives the submit count; it must rise by exactly one.
 
 ## Results
