@@ -502,6 +502,10 @@ here comes in as not logged, unless it was sent (S-536). A pasted plan fills no 
 (S-534). Killed on the simulator with 81, 95 and 116 of 120 differing cases written (23 Dec 2026):
 no record half changed, no log entry or receipt changed, and the next launch did the rest. The storage shape is unchanged: an older build can read it.
 
+**S-552, S-553 (23 Dec 2026).** Restore in Recovery, a previous copy put back and Reset end with the same matching step, in the same
+job, so the next launch has nothing left to do; if the phone refuses it, the recovery stands and the launch does it. An edit on the
+page takes to the log entry only an ASA class or age band that the edit itself gave, never the page's own unanswered placeholder.
+
 ## 10. Queues and locking
 
 **S-347.** Each view keeps its own queue, taken in today's order: board, pages, log, Trash; filing alone. Below them

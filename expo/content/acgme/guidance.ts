@@ -5,9 +5,9 @@
  */
 import { caseSetupIndex } from "../caseSetupIndex";
 import { type GasCase, openRequiredAsks } from "../caseWorkspace";
-import { type Rotation, rotationOn, type Service, services } from "../rotations";
+import { guessService, type Rotation, rotationOn, type Service, services } from "../rotations";
 import { isSample } from "../sample";
-import { blocksFrom, type Shift } from "../schedule";
+import { blocksFrom, classify, type Shift } from "../schedule";
 import { addDays } from "../serviceDay";
 import { isOpen } from "../todayCases";
 import { dayTitleIn } from "../../utils/dayTitle";
@@ -90,13 +90,48 @@ export function plannedLine(ruleId: string, pages: readonly GasCase[], today: st
   return `Counts: ${n}${days.at(-1) === days[0] ? " " : ", the first "}${day}`;
 }
 
-/** The rotations Gas knows, for rotationOn: the calendar's where no own one overlaps (blocksFrom), then the resident's own. */
+/** About vacations, not one: "Vacation requests due", "Covering vacation", "No vacation", "Leave early". */
+const ABOUT_LEAVE =
+  /\b(blackout|requests?|deadline)\b|\b(no|cover(s|ing|age)?( for)?) (vacation|pto|leave)\b|\b(vacation|pto|leave) (\w+ )?(cover|coverage|relief|pool|due(?! to)|early)\b/i;
+/** A rotation away is work: it names its service, a site or a month. Any "Or..." or "Main..." reads as General OR, so that is no name. */
+const awayAtWork = (title: string) => /\baway (site|month)\b/i.test(title) || !["Other", "General OR"].includes(guessService(title));
+const namesTimeAway = ({ title }: Shift) =>
+  ["off", "other"].includes(classify(title).kind) &&
+  !ABOUT_LEAVE.test(title) &&
+  (/\b(vacation|pto|leave)\b/i.test(title) || (/\baway\b/i.test(title) && !awayAtWork(title)));
+
+/** An entry with no real end, 9999, is read this far: past the 400 days either side of today that a feed is kept for. */
+const LONGEST = 800;
+
+/**
+ * S-555: the calendar's vacations: two or more days in a row that it names as one. A single day off, a weekend and
+ * post-call are part of the rotation. A timed entry holds the days whose noon it covers.
+ */
+function vacationsFrom(shifts: readonly Shift[]): Rotation[] {
+  const days = new Set<string>();
+  for (const s of shifts.filter(namesTimeAway)) {
+    const last = [s.end.slice(0, 10), addDays(s.date, LONGEST)].sort()[0];
+    for (let day = s.date; day <= last; day = addDays(day, 1))
+      if (s.allDay || (`${s.date}T${s.start}` <= `${day}T12:00` && `${day}T12:00` < s.end)) days.add(day);
+  }
+  return [...days].flatMap((start) => {
+    if (days.has(addDays(start, -1)) || !days.has(addDays(start, 1))) return [];
+    let end = start;
+    while (days.has(addDays(end, 1))) end = addDays(end, 1);
+    return [{ id: `feed-away-${start}`, name: "Vacation", service: "Other", start, end }];
+  });
+}
+
+/**
+ * The rotations Gas knows, for rotationOn: the calendar's where no own one overlaps (blocksFrom), the resident's own, then
+ * the calendar's vacations, which fall inside either. A week of "Away" is no block (parseFeed reads one), so it hides none.
+ */
 export const knownRotations = (own: readonly Rotation[], shifts: readonly Shift[]): Rotation[] =>
-  [...blocksFrom(shifts, own), ...own];
+  [...blocksFrom(shifts.filter((s) => !namesTimeAway(s)), own), ...own, ...vacationsFrom(shifts)];
 
 /**
  * "On now: Cardiac, to Sun 3 Jan" or "Coming up: Cardiac, from Mon 4 Jan". "" when no known rotation usually has them.
- * The rotation of a day is rotationOn's, as everywhere: a vacation entered inside a block is a vacation.
+ * The rotation of a day is rotationOn's, as everywhere: a vacation inside a block is a vacation.
  */
 export function rotationLine(ruleId: string, known: readonly Rotation[], today: string): string {
   const on = (date: string) => {

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { textOf } from "./helpers/source";
 import { caseMonths, dayTitleIn, monthTitle, monthTitleIn, whenTitle } from "../utils/dayTitle";
+import { needWords } from "../content/acgme/pace";
 import { weeklyReview } from "../content/weeklyReview";
 import { readyToFile, requiredReviews } from "../content/acgme/batch";
 import { submitAllCount, submitAllQueue } from "../content/acgme/filingRun";
@@ -223,14 +224,17 @@ test("U3.8 fix (rule 3): the weekly review's counts sit at the end of their rows
 
 test("U3.8 fix (rule 3): a minimum behind pace reads as the counts above it, the count at the end in the numeral role", () => {
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
-  assert.match(review, /r\.behind\.map\(\(b\) => \( <BehindRow key=\{b\.title\} title=\{b\.title\} behindBy=\{b\.behindBy\} perMonth=\{b\.perMonth\} \/>/);
+  assert.match(review, /r\.behind\.map\(\(b\) => \( <BehindRow key=\{b\.title\} title=\{b\.title\} behindBy=\{b\.behindBy\} need=\{b\.need\} \/>/);
   // Fix (copy): each number is named on screen. The count carries its word, "behind", in the lighter text beside it, and
   // the pace reads "0.8 a month to finish", not a bare "0.8/month".
   assert.match(review, /<ChartValue>\{behindBy\}<\/ChartValue> <Txt muted size=\{13\}>behind<\/Txt>/);
-  assert.match(review, /<Txt muted size=\{13\}>\{`\$\{perMonth\} a month to finish`\}<\/Txt>/);
+  assert.match(review, /<Txt muted size=\{13\}>\{need\}<\/Txt>/);
+  const need = { id: "x", ruleId: "x", title: "x", minimum: 9, completed: 1, missing: 8 };
+  assert.equal(needWords({ ...need, perMonth: 0.8 }, "finish"), "0.8 a month to finish");
+  assert.equal(needWords({ ...need, perMonth: null }, "finish"), "8 more to finish", "S-558");
   assert.doesNotMatch(review, /\/month`/, "no unnamed per-month figure");
   // VoiceOver reads the row as one sentence: "Noncardiac thoracic, 3 behind, 0.8 a month to finish".
-  assert.match(review, /accessibilityLabel=\{`\$\{title\}, \$\{behindBy\} behind\$\{perMonth !== null \? `, \$\{perMonth\} a month to finish` : ""\}`\}/);
+  assert.match(review, /accessibilityLabel=\{`\$\{title\}, \$\{behindBy\} behind, \$\{need\}`\}/);
   assert.doesNotMatch(review, /`\$\{b\.title\}: \$\{b\.behindBy\} behind/, "no count inside a running sentence");
 });
 

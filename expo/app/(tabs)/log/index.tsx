@@ -29,10 +29,12 @@ export default function Cases() {
   const [target, setTarget] = useState<TargetDraft>(null);
   // S-007 (04 §6.4): the tab opens on Cases; Progress holds the minimums, deficits first. Board, rotations, the detailed
   // form, import and export sit behind ⋯ so the fold keeps the logging actions.
-  const [segment, setSegment] = useState<"cases" | "progress">("cases");
+  const [chosen, setSegment] = useState<"cases" | "progress">("cases");
   const [more, setMore] = useState(false);
   // B-18a: a student sees a personal log only (IA §6).
   const view = logView(prefs.role);
+  // S-557: also when the role changes while Progress is open.
+  const segment = view.acgme ? chosen : "cases";
   // S-095: the Quick Log on Cases takes the starter from the address, as it does from Today.
   const onStarter = useCallback((template: string) => {
     setSegment("cases");

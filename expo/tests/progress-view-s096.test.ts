@@ -206,11 +206,11 @@ test("S-096: the furthest behind are named, one whose ACGME number has no foreca
 });
 
 test("S-096: with an ACGME number the bar shows it apart, and a majority nobody can know is said to be not known", async (t) => {
-  const { data, progress } = await app(t, mixed());
-  await data.startingTotalsStore.update(() => startingTotals("2026-09-01", { intracerebral: 9, epidural: 4 }, new Date(2026, 8, 1, 18), null));
+  const { data, progress } = await app(t, [...mixed().slice(0, 45), ...brains(18, 10)]);
+  await data.startingTotalsStore.update(() => startingTotals("2026-09-01", { intracerebral: 18, epidural: 4 }, new Date(2026, 8, 1, 18), null));
   const tree = progress.folded();
   const bar = (label: string) => tree.find((x) => x.type === "Progress" && x.props.label === label)!.props;
-  assert.deepEqual([bar("Intracerebral procedures").value, bar("Intracerebral procedures").start], [27, 9]);
+  assert.deepEqual([bar("Intracerebral procedures").value, bar("Intracerebral procedures").start], [36, 18]);
   assert.deepEqual([bar("Epidural anesthesia").value, bar("Epidural anesthesia").start], [4, 4]);
   assert.equal(bar("Cardiac surgery").start, undefined);
   const said = words(tree);

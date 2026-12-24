@@ -20,9 +20,9 @@ export type RequirementRow = {
    * Of the cases in Gas only: ACGME's number has no dates.
    */
   early?: number;
-  /** S-240: intracerebral only: how many of `completed` were open. */
+  /** S-240: intracerebral only: how many of `completed` are known to be open. */
   open?: number;
-  /** Of those, how many older cases do not say whether they were open. */
+  /** How many of `completed` do not say whether they were open: older cases, and ACGME's own number (S-556). */
   unclassified?: number;
 };
 /**
@@ -41,6 +41,9 @@ export type PaceRow = RequirementRow & {
   behindBy: number;
   forecast: number | null;
   shortfall: number;
+  /** How many more it takes: up to the minimum, or to an open majority if that is more (S-542). 0 when met. */
+  missing: number;
+  /** `missing` a month; null with less than a month left (S-558). */
   perMonth: number | null;
 };
 
@@ -82,28 +85,43 @@ const BRAIN_MINIMUM = rules.minimums.find((m) => m.id === "intracerebral")!.mini
  */
 const OPEN_MAJORITY = Math.floor(BRAIN_MINIMUM / 2) + 1;
 
-/**
- * S-240, S-542: no open majority of 20 yet, and the next cases up to 20 cannot make one: 10 or more were not open. So it
- * holds before the 20th case as well as after it. An older case that does not say whether it was open is counted as not open: see mayBeOpen.
- */
-export const majorityShort = (r: Pick<RequirementRow, "completed" | "open">): boolean =>
-  r.open !== undefined && r.completed - r.open > BRAIN_MINIMUM - OPEN_MAJORITY && r.open < OPEN_MAJORITY;
+type Split = Pick<RequirementRow, "completed" | "open" | "unclassified" | "fromAcgme">;
+/** No open majority of 20 yet, and the next cases up to 20 cannot make one: 10 or more were not open. So before the 20th too (S-542). */
+const tooFew = (completed: number, open: number) => completed - open > BRAIN_MINIMUM - OPEN_MAJORITY && open < OPEN_MAJORITY;
+/** Were the cases that do not say so all open, there would be enough. */
+const mayBeOpen = (r: Split): boolean => !tooFew(r.completed, (r.open ?? 0) + (r.unclassified ?? 0));
 
-/** Of a row that is majorityShort: were the older cases that do not say so all open, there would be enough. */
-const mayBeOpen = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): boolean =>
-  !majorityShort({ completed: r.completed, open: (r.open ?? 0) + (r.unclassified ?? 0) });
+/**
+ * S-240, S-542: too few were open. An older case that does not say whether it was open is counted as not open: see
+ * mayBeOpen. S-556: with a number from ACGME only when it holds however many of that number were open.
+ */
+export const majorityShort = (r: Split): boolean =>
+  r.open !== undefined && tooFew(r.completed, r.open) && !(r.fromAcgme && mayBeOpen(r));
 
 /** S-542: how many more open cases make the majority of 20, for a row that is majorityShort; 0 for any other. It passes 20 too. */
-export const openOwed = (r: Pick<RequirementRow, "completed" | "open">): number =>
+export const openOwed = (r: Split): number =>
   majorityShort(r) ? OPEN_MAJORITY - r.open! : 0;
 
-/** S-240: with a number from ACGME, how many of these were open is not known. */
-export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
-  r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
+/** S-240, S-556: whether enough were open turns on how many of ACGME's own number were, which it does not say. */
+export const openNotKnown = (r: Pick<RequirementRow, "ruleId"> & Split): boolean =>
+  r.ruleId === "intracerebral" && !!r.fromAcgme && (r.open === undefined || (tooFew(r.completed, r.open) && mayBeOpen(r)));
 
 /** "8 open of 20, 2 unclassified; a majority of 20 needs up to 3 more open", for a row that is majorityShort. */
-export const majorityWords = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): string =>
+export const majorityWords = (r: Split): string =>
   `${r.open} open of ${r.completed}${r.unclassified ? `, ${r.unclassified} unclassified` : ""}; a majority of ${BRAIN_MINIMUM} needs ${r.unclassified ? "up to " : ""}${openOwed(r)} more open`;
+
+/** How many more a row that is not met takes. Where ACGME's number leaves the open majority open (openNotKnown), only up to the minimum. */
+const missingIn = (r: Split & Pick<RequirementRow, "minimum">): number => Math.max(0, r.minimum - r.completed, openOwed(r));
+
+/**
+ * "1.8 a month to finish", or "11 more to finish" with less than a month left (S-558); "" when nothing is missing. S-580:
+ * "up to" where fewer do if the cases that do not say so were open.
+ */
+export function needWords(r: RequirementRow & Partial<Pick<PaceRow, "missing" | "perMonth">>, to: string): string {
+  if (!r.missing) return "";
+  const least = missingIn({ ...r, open: r.open === undefined ? undefined : r.open + (r.unclassified ?? 0), unclassified: 0 });
+  return `${least < r.missing ? "up to " : ""}${r.perMonth ? `${r.perMonth} a month` : `${r.missing} more`} to ${to}`;
+}
 
 const isMet = (r: RequirementRow): boolean => r.completed >= r.minimum && !majorityShort(r) && !openNotKnown(r);
 
@@ -162,8 +180,7 @@ export function paceRows(
           : undated || openNotKnown(row)
             ? "unsure"
             : "on pace";
-    // S-542: with too few open, what the open majority still takes, if that is more.
-    const remaining = Math.max(0, row.minimum - row.completed, openOwed(row));
+    const missing = met ? 0 : missingIn(row);
     return {
       ...row,
       pr,
@@ -174,11 +191,8 @@ export function paceRows(
       forecast,
       shortfall:
         met || forecast === null ? 0 : Math.max(0, row.minimum - forecast),
-      perMonth: met
-        ? 0
-        : monthsLeft > 0
-          ? Math.ceil((remaining / monthsLeft) * 10) / 10
-          : null,
+      missing,
+      perMonth: met ? 0 : monthsLeft >= 1 ? Math.ceil((missing / monthsLeft) * 10) / 10 : null,
     };
   });
   const rank = (p: PaceRow) =>

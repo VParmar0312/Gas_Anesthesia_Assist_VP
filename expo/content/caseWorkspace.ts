@@ -225,6 +225,24 @@ export function rowComesBack(row: AcgmeCase, page: GasCase): AcgmeCase {
   return rowAsPage(row, { ...page, draft: { ...page.draft, ...own } as AcgmeCase });
 }
 
+/**
+ * S-553: rowAsPage after an edit of the page, `was` being the page before it. The row keeps its ASA class, with its
+ * Emergency, and its age band where the page still asks for them, and on a logged case where the edit did not touch them:
+ * there the entry counts (S-356, oneSet.ts).
+ */
+export function rowAsEdited(row: AcgmeCase, was: GasCase, page: GasCase, leaving = false): AcgmeCase {
+  const given = copyable(row) as Partial<ProcedureCase>;
+  const asks = (c: GasCase, f: Asked) => openRequiredAsks(c).includes(ASKED[f]);
+  const said = ({ draft: d }: GasCase, f: Asked) => (f === "asa" && d.kind === "procedure" ? `${d.asa} ${d.emergency}` : d.ageBand);
+  const keeps = (f: Asked) =>
+    asks(page, f) || (!!was.loggedAt && !!given[f] && !asks(was, f) && said(was, f) === said(page, f));
+  const own = {
+    ...(row.kind === "procedure" && keeps("asa") ? { asa: row.asa, emergency: row.emergency } : {}),
+    ...(keeps("ageBand") ? { ageBand: row.ageBand } : {}),
+  };
+  return rowAsPage(row, { ...page, draft: { ...page.draft, ...own } as AcgmeCase }, leaving);
+}
+
 /** S-356: rowAsPage where the page counts, also in what was taken off it: the row keeps only its notes and its older link. */
 export function rowFromPage(row: AcgmeCase, page: GasCase): AcgmeCase {
   const { reconcile, legacyId } = row;

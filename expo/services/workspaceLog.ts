@@ -1,7 +1,7 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
-import { ASKED, deriveStatus, pageAsRow, rowAsPage, type GasCase } from "../content/caseWorkspace";
+import { ASKED, deriveStatus, pageAsRow, rowAsEdited, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
@@ -126,7 +126,9 @@ function withPages(lists: CasesNow, pages: GasCase[], sent: Sent): CasesNow {
   const changed = pages.filter((c) => !lists.pages.includes(c) && !c.filedAt);
   const synced = (r: AcgmeCase) => {
     const page = sent(r.caseId) ? undefined : changed.find(isPageOf(r));
-    return page ? rowAsPage(r, page) : r;
+    if (!page) return r;
+    const was = lists.pages.find((c) => c.id === page.id);
+    return was ? rowAsEdited(r, was, page) : rowAsPage(r, page);
   };
   return { ...lists, pages, log: mapped(lists.log, synced) };
 }
@@ -261,7 +263,7 @@ export function finishLoggedOnce(cases: Cases, now: () => Date = () => new Date(
 
 /**
  * Only copy explicitly edited fields. A more recent unrelated log edit must survive. S-456: and what must never differ
- * (rowAsPage), to any row the case has: a refused Log case or a restored backup leaves one before the page is logged.
+ * (rowAsEdited), to any row the case has: a refused Log case or a restored backup leaves one before the page is logged.
  * The settled row of a logged page takes the edited fields only; so does the row of a logged case `sent` names (D-13).
  */
 export const editCaseFields = (
@@ -312,7 +314,7 @@ function withFields(
     const now = { ...r, ...Object.fromEntries(patch(r)) } as AcgmeCase;
     const edited = JSON.stringify(now) === JSON.stringify(r) ? r : now;
     const settled = sent(r.caseId) || (c.loggedAt && !r.reconcile?.length);
-    return settled && !parts ? answeredNote(edited, copied) : rowAsPage(edited, next, parts);
+    return settled && !parts ? answeredNote(edited, copied) : rowAsEdited(edited, c, next, parts);
   };
   if (c.loggedAt && !c.filedAt && next !== c) mustKnow(lists, "log");
   // S-351: the resident's word is about the case, so it goes with the new label; without it the case would read as ready.

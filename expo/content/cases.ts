@@ -312,6 +312,12 @@ function toFinishLine(n: ReturnType<typeof owedBy>): string {
   return `${one ? "1 saved case doesn't" : `${n.count} saved cases don't`} count yet: ${one ? "it needs" : "they need"} ${owed}. Finish ${one ? "it" : "them"} under To finish.`;
 }
 
+/** S-240, S-556: ACGME's number, if there is one, does not say how many were open. */
+function openOf(cases: Counted, fromAcgme = 0) {
+  const { open, unclassified } = intracerebralSplit(cases);
+  return { open, unclassified: unclassified + fromAcgme };
+}
+
 /** How many of these cases count toward one minimum. */
 function tally({ older, counted }: Counted) {
   // D-05: cases saved in the ACGME form's shape count through the rule set (minimumsCountedBy).
@@ -348,8 +354,8 @@ export function deriveRequirements(
       : undefined,
   });
   const every = count(which);
-  const beside = totals ? count(besideTotals(which, totals, filings)) : every;
-  const { open, unclassified } = intracerebralSplit(which);
+  const joined = totals ? besideTotals(which, totals, filings) : which;
+  const beside = totals ? count(joined) : every;
   return requirements.map(([id, title, minimum, ruleId]) => {
     const start = totals?.counts[ruleId];
     const { all, early } = start === undefined ? every : beside;
@@ -361,8 +367,7 @@ export function deriveRequirements(
       completed: (start ?? 0) + all(id, ruleId),
       ...(early ? { early: early(id, ruleId) } : {}),
       ...(totals && start !== undefined ? { fromAcgme: { count: start, asOf: totals.asOf } } : {}),
-      // S-240: ACGME's number does not say how many were open.
-      ...(id === "brain" && start === undefined ? { open, unclassified } : {}),
+      ...(id === "brain" ? openOf(start === undefined ? which : joined, start) : {}),
     };
   });
 }

@@ -47,6 +47,7 @@ const row = (
   behindBy,
   forecast: 20,
   shortfall: 20,
+  missing: 30,
   perMonth: 1.5,
 });
 
@@ -93,7 +94,7 @@ test("weekly review: this week against last, by day, ready to file, behind pace,
   );
   assert.deepEqual(r.toFinish[0].confirmations,["ASA class","Patient age band"]);
   assert.deepEqual(r.behind, [
-    { title: "Cesarean", behindBy: 4, perMonth: 1.5 },
+    { title: "Cesarean", behindBy: 4, need: "1.5 a month to finish" },
   ]);
   assert.deepEqual(
     r.upcoming.map((u) => u.id),

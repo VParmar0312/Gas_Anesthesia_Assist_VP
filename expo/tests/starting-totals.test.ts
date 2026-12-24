@@ -277,12 +277,12 @@ test("S-355: a CA-3 with an empty log is behind on all 15 rows, and on none once
   const expected = Object.fromEntries(before.map((r) => [r.ruleId, r.expected]));
   const after = pace(ca3, day(21), from(expected));
   assert.equal(after.filter((r) => r.status === "behind").length, 0);
-  // S-240: how many of ACGME's intracerebral cases were open is not known, so that row is never met or on pace.
+  // S-240: how many of ACGME's intracerebral cases were open is not known, so from ten on that row is not met or on pace.
   assert.deepEqual(after.filter((r) => r.status === "unsure").map((r) => r.ruleId), ["intracerebral"]);
   for (const n of [17, 20, 500]) {
     const brain = pace(ca3, day(21), from({ intracerebral: n })).find((r) => r.id === "brain")!;
     assert.equal(brain.status, "unsure", `${n}`);
-    assert.deepEqual([brain.open, brain.unclassified], [undefined, undefined]);
+    assert.deepEqual([brain.open, brain.unclassified], [0, n], "none is known to be open (S-556)");
   }
   assert.equal(pace(ca3, day(21), from({ intracerebral: 2 })).find((r) => r.id === "brain")!.status, "behind");
 });

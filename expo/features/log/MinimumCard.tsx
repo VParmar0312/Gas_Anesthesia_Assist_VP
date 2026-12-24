@@ -6,7 +6,7 @@ import { PanelRows, Progress } from "../../components/ui/clinical";
 import { Appear, Button, Card, Row, Txt } from "../../components/ui";
 import { textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
-import { majorityShort, majorityWords, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
+import { majorityShort, majorityWords, needWords, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
 import type { Template } from "../../content/acgme/quickLog";
 import { rules } from "../../content/acgme/rules";
 import { startLine } from "../../content/acgme/startingTotals";
@@ -134,7 +134,7 @@ function paceLine(r: ProgressRow, yearCount: number): string {
   if (r.undated && r.status !== "met") parts.push("no forecast: ACGME's number has no dates");
   if (r.expected !== undefined && r.status !== "met" && !short) {
     if (r.forecast !== null && r.forecast !== undefined) parts.push(`forecast ${r.forecast} at this rate`);
-    if (r.perMonth) parts.push(`${r.perMonth} a month to reach the minimum`);
+    if (r.missing) parts.push(needWords(r, "reach the minimum"));
   }
   parts.push(`${r.fromAcgme ? "in Gas " : ""}this year ${yearCount}`);
   parts.push(`ACGME PR ${pr}`);

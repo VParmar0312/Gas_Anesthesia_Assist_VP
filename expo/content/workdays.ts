@@ -14,7 +14,30 @@ export const WORKDAY_WINDOW = 14;
 /** A longer all-day entry (two weeks of "Night call") does not say which of its days were worked. */
 const WORKING_WEEK = 5;
 /** Titles the calendar's classifier reads as a call or an OR day, though they say there is no work or no patient. */
-const NO_CASES = /\bno call\b|\bjeopardy\b|\bphone call\b|\bmeeting\b|\bconference\b|\borientation\b|\blabou?r day\b/i;
+const NO_CASES =
+  /\bno call\b|\bjeopardy\b|\bphone call\b|\bmeeting\b|\bconference\b|\borientation\b|\blabou?r day\b|\blecture\b|\bdidactic|\bm&m\b|\bsimulation\b/i;
+
+/** The words of a call in house: the shift, who has it, and where. */
+const DUTY = new Set(
+  ("call night overnight float shift coverage duty team on in house first second third early late short long day evening weekday weekend " +
+    "ca pgy resident senior junior general or main hospital campus va ob obstetric obstetrics l&d labor labour delivery cardiac ct cvor heart " +
+    "cardiothoracic thoracic vascular neuro peds pediatric pediatrics paediatric regional acute pain aps icu sicu micu ccu critical care trauma " +
+    "transplant liver airway code endo anes anesthesia anesthesiology week h hr hrs hour hours " +
+    "a b c d and & to until am pm room pacu neurosurgery surgery obstetrical burn ortho spine lung kidney ecmo ep nora gen gor ambulatory outpatient").split(" "),
+);
+/** Words of a call that beside "night" alone are personal: "Sunday call", but "Friday night" and "Overnight stay". */
+const CALL_WORDS =
+  /\b((mon|tues?|wed(s|nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?|christmas|thanksgiving|swing|stay|fellow|attending|chief|primary|east|west|north|south|university|children['\u2019]?s?)\b/gi;
+/** Said so plainly that other words, such as a hospital's name, may stand beside it. */
+const DUTY_PHRASE = /\b(night|overnight|in-?house|ob|cardiac|ct|peds|neuro|trauma)[ -](call|float|shift)\b(?! (schedule|requests?|swaps?)\b)/i;
+/**
+ * S-559: "Date night" and "Call mom" are no call in house, though the calendar's classifier reads any "call" or "night" as
+ * one. A title without such a word had it beside a name, which is not kept, as a phone number is not (parseFeed).
+ */
+const namesDuty = (title: string): boolean =>
+  !/\b(call|night|overnight|24 ?h\w*)\b/i.test(title) ||
+  DUTY_PHRASE.test(title) ||
+  (/\bcall\b/i.test(title) ? title.replace(CALL_WORDS, " ") : title).toLowerCase().split(/[^a-z0-9&]+/).every((word) => !word || /\d/.test(word) || DUTY.has(word));
 
 /**
  * The shift that shows this day as worked in the OR: an OR day, or a call in house on the day it starts. A rotation
@@ -29,7 +52,7 @@ function workedOn(shifts: readonly Shift[], own: readonly Rotation[], date: stri
   return on.find((s) => {
     if (NO_CASES.test(s.title) || (s.allDay && s.end >= addDays(s.date, WORKING_WEEK))) return false;
     const service = mine && mine.service !== "Other" ? mine.service : s.service;
-    return service !== "Critical care" && (s.kind === "or" || s.kind === "callIn" || (s.kind === "clinic" && service === "Pain medicine"));
+    return service !== "Critical care" && (s.kind === "or" || (s.kind === "callIn" && namesDuty(s.title)) || (s.kind === "clinic" && service === "Pain medicine"));
   });
 }
 

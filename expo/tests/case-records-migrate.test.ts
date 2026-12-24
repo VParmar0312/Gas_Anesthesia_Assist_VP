@@ -10,6 +10,7 @@ import type { FilingState } from "../content/acgme/filingStatus";
 import { deriveRequirements } from "../content/cases";
 import { isSample } from "../content/sample";
 import { emptyLists, MARKER, previousKey, recordKey, recordNumber, type CaseLists } from "../content/storedCase";
+import { finishLogged } from "../services/workspaceLog";
 import { bin, byWord, DAY, filed, heldBy, later, launch, markerOf, NOW, oldPhone, oldTexts, OLD_KEYS, page, row, same, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
 
@@ -193,7 +194,13 @@ test("S-347: an old store that cannot be read stops the move; its writes stay bl
     await a.pages.update((v) => [...v, page("p9", "G-NEWWW", false)]);
     assert.equal(d.text(OLD_KEYS.trash), trash);
     await a.log.recoverPrevious();
-    await sound(d, { ...full, pages: [...full.pages, page("p9", "G-NEWWW", false)] });
+    assert.equal(same({ ...a.lists(), pages: full.pages }), same(full), "the match changes no entry, Trash or filing");
+    // S-552: the log that is back is matched with its pages at once, as a launch of a sound phone does.
+    const pages = [...full.pages, page("p9", "G-NEWWW", false)];
+    const b = await launch(await oldPhone({ ...full, pages }));
+    await finishLogged(b.cases, NOW);
+    assert.match(b.lists().pages[0].history.at(-1)!.added, /this page had date 1 Dec 2026$/);
+    await sound(d, b.lists());
   }
 });
 

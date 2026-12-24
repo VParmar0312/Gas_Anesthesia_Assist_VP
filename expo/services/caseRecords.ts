@@ -40,6 +40,7 @@ import { readMany, type GasStorage } from "./gasStorage";
 import { markLogged } from "./logTrash";
 import { RecoveryCopies, readsAs } from "./recoveryCopies";
 import { NOT_SAVED, Store, type KeyValue, type Read, type Snapshot, type StoreView } from "./store";
+import { finishLogged } from "./workspaceLog";
 
 const PARTS: { [P in Part]: { key: string; validate: (v: unknown) => v is CaseLists[P] } } = {
   /** W-02: case pages (one per case, from the first detail to filed; de-identified text only). */
@@ -358,6 +359,11 @@ export class CaseRecords implements Cases {
 
   // ---- Recovery (§7) ----
 
+  /**
+   * S-552: what a recovery brought back is matched as at launch (finishLogged), in the same job, so no edit comes between.
+   * The recovery is saved by then: a match the phone refuses is left for the next launch.
+   */
+  rejoin = (): Promise<void> => finishLogged({ load: this.load, change: (fn) => this.apply(fn) }, this.now()).catch(() => {});
   /** One copy of everything an action replaces or removes. The clock can stand still, so never the same key twice. */
   private copyAt = 0;
   private copyOf(kind: "recovery" | "removed", texts: Record<string, string | null>): [string, string][] {
@@ -438,6 +444,7 @@ export class CaseRecords implements Cases {
       this.unread = unread;
       await this.settleCopies().catch(() => {});
       this.publish();
+      await this.rejoin();
     });
   /** What the marker says after these cases are removed (§6.4). */
   private afterRemoving(numbers: readonly number[]): Marker {
@@ -621,7 +628,10 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   recoverWith = (to: CaseLists[P] | ((current: CaseLists[P]) => CaseLists[P])) =>
     this.run(async () => {
       await this.load();
-      if (this.records.onOld) return this.old.recoverWith(to);
+      if (this.records.onOld) {
+        await this.old.recoverWith(to);
+        return this.records.rejoin();
+      }
       this.records.mustRead();
       const next = typeof to === "function" ? to(this.current.data) : to;
       if (!this.validate(next)) throw new Error("Replacement data is invalid.");
@@ -635,8 +645,9 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   recoverPrevious = () =>
     this.run(async () => {
       await this.load();
-      if (this.records.onOld) return this.old.recoverPrevious();
-      throw new Error("No previous backup is available.");
+      if (!this.records.onOld) throw new Error("No previous backup is available.");
+      await this.old.recoverPrevious();
+      await this.records.rejoin();
     });
   forget = async () => {
     await this.records.forget();

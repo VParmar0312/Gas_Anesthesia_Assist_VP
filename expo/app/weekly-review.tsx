@@ -79,22 +79,22 @@ function CountRow({
 /**
  * U3.8 fix (rule 3, copy): a minimum behind pace. The minimum on the left; at the end of the row the cases it is behind
  * in the numeral role with its word, "behind", in the lighter secondary text, so the number never stands unnamed; under
- * the minimum, the cases a month that would finish it ("0.8 a month to finish"). One element for VoiceOver, read as the
- * sentence "Noncardiac thoracic, 3 behind, 0.8 a month to finish".
+ * the minimum, the cases a month that would finish it ("0.8 a month to finish"; in the last month, "3 more to finish").
+ * One element for VoiceOver, read as the sentence "Noncardiac thoracic, 3 behind, 0.8 a month to finish".
  */
 function BehindRow({
   title,
   behindBy,
-  perMonth,
+  need,
 }: {
   title: string;
   behindBy: number;
-  perMonth: number | null;
+  need: string;
 }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${title}, ${behindBy} behind${perMonth !== null ? `, ${perMonth} a month to finish` : ""}`}
+      accessibilityLabel={`${title}, ${behindBy} behind, ${need}`}
       style={{ gap: 2 }}
     >
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
@@ -106,9 +106,7 @@ function BehindRow({
           <Txt muted size={13}>behind</Txt>
         </View>
       </View>
-      {perMonth !== null ? (
-        <Txt muted size={13}>{`${perMonth} a month to finish`}</Txt>
-      ) : null}
+      <Txt muted size={13}>{need}</Txt>
     </View>
   );
 }
@@ -418,7 +416,7 @@ export default function WeeklyReviewScreen() {
                     key={b.title}
                     title={b.title}
                     behindBy={b.behindBy}
-                    perMonth={b.perMonth}
+                    need={b.need}
                   />
                 ))}
                 {r.behindMore > 0 ? (

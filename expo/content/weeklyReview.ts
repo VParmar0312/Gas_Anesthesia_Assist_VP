@@ -16,7 +16,7 @@ import {
   type Reviews,
 } from "./acgme/batch";
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
-import { byStanding, majorityShort, majorityWords, PaceRow } from "./acgme/pace";
+import { byStanding, majorityShort, majorityWords, needWords, PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
@@ -43,7 +43,8 @@ export interface WeeklyReview {
   /** Filed this week: found on the resident's ACGME list (filedAt) between Monday and Sunday. */
   filedThisWeek: number;
   notFiled: NotFiled;
-  behind: { title: string; behindBy: number; perMonth: number | null }[];
+  /** `need`: "1.5 a month to finish". */
+  behind: { title: string; behindBy: number; need: string }[];
   /** S-305: minimums behind pace beyond those in `behind`. */
   behindMore: number;
   /** S-471, S-542: an intracerebral count that is not behind, but has too few open cases, in words. */
@@ -160,7 +161,7 @@ export function weeklyReview(
     behind: behind.slice(0, BEHIND_SHOWN).map((p) => ({
       title: p.title,
       behindBy: p.behindBy,
-      perMonth: p.perMonth,
+      need: needWords(p, "finish"),
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),
