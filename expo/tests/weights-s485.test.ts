@@ -187,3 +187,28 @@ test("S-652: the words of a rule beside the patient's own weight do not take it 
   ];
   for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
 });
+
+test("S-651: a mother's own operation named before her baby's weight leaves the line hers; the newborn's operation still does not", () => {
+  const lines: [string, number | undefined][] = [
+    ["Perineal tear repair after 4 kg baby, 28F 70 kg, spinal", 70],
+    ["4th degree laceration repair, 3.9 kg baby, 28F 70 kg spinal", 70],
+    ["Delivered 3.8 kg baby, uterine atony, 33F 68 kg, GETA", 68],
+    ["Forceps delivery of 3.4 kg baby under spinal, 31F 72 kg", 72],
+    ["Hysterectomy for bleeding, infant 3.8 kg to NICU, 33F 68 kg", 68],
+    ["PDA ligation preemie 1.2 kg, mom 31F 77 kg", 1.2],
+    ["TEF repair newborn 3.1 kg, 31F G2P1 mom 77 kg", 3.1],
+    ["PDA ligation preemie 1.2 kg, 31F G2P1 77 kg", 1.2],
+    ["Hernia repair, ex 26 weeker 2.8 kg, born to 28F", 2.8],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
+
+test("S-652: a dose or volume for an average or a standard weight is nobody's", () => {
+  const lines: [string, number | undefined][] = [
+    ["tidal volume for an average 70 kg", undefined],
+    ["typical dose for standard 70 kg", undefined],
+    ["45M 82 kg. Doses for average 70 kg", 82],
+    ["45M TKA spinal standard 82 kg", 82],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});

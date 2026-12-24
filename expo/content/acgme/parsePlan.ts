@@ -100,6 +100,8 @@ const RULE_LEAD = new RegExp(
 const RULE_TAIL = /^[ \t]*(?:or|and)[ \t]+(?:more|greater|over|above|less|under|below|heavier|lighter)\b|^[ \t]*(?:or|and)[ \t]+up(?=[ \t]*(?:$|[,;:.)\n]|(?:gets?|gives?|needs?|takes?|use)\b))/i;
 /** "standard 70 kg adult", "average 70 kg man": anybody's. "TKA spinal standard 82 kg" is the patient's. */
 const ANYBODY_LEAD = /\b(?:standard|average|typical)[ \t]*(?:of[ \t]+)?$/i;
+/** "tidal volume for an average 70 kg", "dose for standard 70 kg": anybody's, whatever follows. */
+const ANYBODY = /\b(?:average|typical|(?:for|per)[ \t]+(?:an?[ \t]+|the[ \t]+)?standard)[ \t]*(?:of[ \t]+)?$/i;
 const ANYBODY_TAIL = /^[ \t]*(?:adults?|m[ae]n|wom[ae]n|males?|females?|persons?|patients?|pts?|dos(?:e|es|ing))\b/i;
 /** "up to 120 kg now", "up to 120 kg on admission": the patient's, not a rule. */
 const UP_TO_NOW = /^[ \t]*(?:now|today|currently|this morning|on admission)\b/i;
@@ -151,9 +153,11 @@ const OBSTETRIC = /\bg\d+ ?p\d|\b(?:c\/s|c-?section|cesarean|caesarean|pregnan\w
 /** S-651: a line that opens with a newborn is about the newborn, though it names a C-section or G2P1: those are the mother's. */
 const NEWBORN_FIRST = /^\W*(?:(?:ex-?)?(?:premie|preterm|premature|term|full-?term)[ -]+)?(?:neonat(?:e|al)|newborn|infant|DOL ?#?\d+|\d{1,3}[ -]?(?:d|days?|wks?|weeks?|mos?|months?)[ -]?(?:old|o)\b)(?!['’]s?\b)/i;
 /** S-651: where a line starts to speak of the mother: her words, the birth's, or an adult's age. */
-const MOTHER = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)|${OBSTETRIC.source}|${ADULT.source}|\b(?:placenta\w*|pph|ptl|btl|tubal|d&[ce]|poc)\b|\b(?:breast-?feeding|nursing|has)[ \t]+(?:(?:an?|her|the)[ \t]+)?(?:newborn|infant|baby)\b|\b(?:newborn|infant|baby)[ \t]+at[ \t]+home\b`, "i");
+const MOTHER = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)|${OBSTETRIC.source}|${ADULT.source}|\b(?:placenta\w*|pph|ptl|btl|tubal|d&[ce]|poc|lacerations?|perineal|atony|hysterectomy)\b|\b(?:breast-?feeding|nursing|has)[ \t]+(?:(?:an?|her|the)[ \t]+)?(?:newborn|infant|baby)\b|\b(?:newborn|infant|baby)[ \t]+at[ \t]+home\b`, "i");
+/** An adult's age said of a parent: "31F mom", "mother is 28F". */
+const MOTHERS_AGE = new RegExp(String.raw`${ADULT.source}[^;.\n]{0,20}(?<!\w)${PARENT}(?!\w)|(?<!\w)${PARENT}(?!\w)[^;.\n]{0,20}${ADULT.source}`, "i");
 /** What is said of any newborn at its birth: with nothing else said, no operation of the newborn's is named. */
-const BIRTH_WORDS = /\b(?:newborn|neonat(?:e|al)|infant|pree?mie|baby|girl|boy|bb|bg|recently|just|delivered|delivery|born|out|apgars?|nicu|nursery|bedside|healthy|well|crying|weight|weighs|wt|is|in|to|the|her|an?|and|with|at|kgs?|kilograms?|lbs?|pounds?|old|now|today|yesterday)\b/gi;
+const BIRTH_WORDS = /\b(?:newborn|neonat(?:e|al)|infant|pree?mie|baby|girl|boy|male|female|bb|bg|vigorous|viable|recently|just|delivered|delivery|born|out|apgars?|nicu|nursery|bedside|healthy|well|crying|weight|weighs|wt|is|in|to|the|her|an?|and|with|at|kgs?|kilograms?|lbs?|pounds?|old|now|today|yesterday)\b/gi;
 const namesOperation = (head: string) => /[a-z]{2,}/i.test(head.replace(BIRTH_WORDS, " ").replace(SMALL_ONE, " "));
 const NEWBORN_WORD = /\b(?:newborn|neonat(?:e|al)|infant|pree?mie|DOL ?#?\d+)\b(?!['’]s?\b|[- ](?:size|team|resus\w*|expected|delivered|deliver[yi]\w*|demise|warmer))/i;
 /** These name a baby only with its weight beside them: "6 wk" may be a pregnancy's. */
@@ -229,7 +233,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
     if (last && /^\s*[(/=]\s*$/.test(before) && Math.abs(kg - last.kg) <= Math.max(SAME * last.kg, 0.25)) kind = last.kind;
     else if ((CHANGE_TAIL.test(after) && !(kg > 20 && /^[ 	]*(?:of )?(?:skin |skeletal )?traction/i.test(after))) || CHANGE_LEAD.test(before)) kind = "change";
     // "110 kg > 95 kg": from one weight to another, not a rule.
-    else if ((RULE_LEAD.test(before) && !(last && /^[ \t]*>+[ \t]*$/.test(before)) && !(/\bup to[ \t]*$/i.test(before) && UP_TO_NOW.test(after))) || RULE_TAIL.test(after) || (ANYBODY_LEAD.test(before) && ANYBODY_TAIL.test(after))) kind = "change";
+    else if ((RULE_LEAD.test(before) && !(last && /^[ \t]*>+[ \t]*$/.test(before)) && !(/\bup to[ \t]*$/i.test(before) && UP_TO_NOW.test(after))) || RULE_TAIL.test(after) || ANYBODY.test(before) || (ANYBODY_LEAD.test(before) && ANYBODY_TAIL.test(after))) kind = "change";
     else if (RELATIVE_LEAD.test(before) || DONOR_IS.test(before) || (!ADULT.test(text) && (CHILD.test(text) || YOUNG.test(text)) && (DONOR_BY.test(before) || DONOR_AFTER.test(after) || (/\bdonor\b/i.test(text) && DONOR_KIN.test(after))))) kind = "relative";
     else if (PAIR_LEAD.test(before)) kind = "unsure";
     else if (/\brecipient(?:\W+is)?[\w ]*,[ \t]*$/i.test(before)) kind = "parent";
@@ -254,8 +258,8 @@ export function findWeightKg(text: string): [number, string] | undefined {
   const grown = text.search(ADULT), small = text.search(CHILD);
   const birth = /\b(?:born|delivered|uncomplicated|normal|s\/p|via)\b/i.test(text) && !/\bg\d+ ?p\d/i.test(text);
   const ob = OBSTETRIC.test(text) && !newborn && !(birth && small >= 0 && grown < 0);
-  // S-651: "PDA ligation preemie 1.2 kg, 31F mom 77 kg": the age is the mother's.
-  const adult = !newborn && ((ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small)));
+  // S-651: "PDA ligation preemie 1.2 kg, 31F mom 77 kg": the age is the mother's. "Tear repair after 4 kg baby, 28F 70 kg": the patient's.
+  const adult = !(newborn && (MOTHERS_AGE.test(text) || NEWBORN_WORD.test(text) || /\b(?:preterm|\d\d ?-?weekers?)\b/i.test(text))) && ((ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small)));
   // No adult weighs under 20 kg: what is left under that is a change, a load or a baby.
   if (adult) for (const f of found) if (f.kind === "thing" && f.kg >= 40) f.kind = "plain";
     else if (f.kg < 20 && f.kind !== "thing" && f.kind !== "newborn") f.kind = "change";

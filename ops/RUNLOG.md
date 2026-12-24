@@ -19,7 +19,7 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - Incidents, beside those below: a reviewer deleted a file named "a" in the shared scratch folder that it had not made (contents
   unknown); one reviewer's search printed ledger rows; four agents each ran one check outside the queue; one agent made and
   removed an empty /tmp/x. Nothing in the repository was touched by any of them.
-- Tests 2,767 -> 3,797; e2e -> 161. Gates scratch/ultracode/s6/gate/s8-reads (e0f0fbf4) and s8-close.
+- Tests 2,767 -> 3,800; e2e -> 161. Gates scratch/ultracode/s6/gate/s8-reads (e0f0fbf4), s8-close (cb13b71c) and s8-end (the last app commit), 13 of 13 each.
 
 ### UltraCode sessions 6 and 7, and a start on 8, one sitting • 22 to 23 Dec 2026 PST • Claude Opus on the Mac
 - D-122. Branch claude/ultracode-s6, aa3a9f9b to 6bac6ddd, 51 commits.

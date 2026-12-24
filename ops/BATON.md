@@ -15,9 +15,9 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode program, Claude Opus 5.6 on the Mac: sessions 6, 7 and 8, one sitting (D-122), closed |
 | Updated | 2026-12-24 UTC |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | the closing docs commit. App code: cb13b71c or the small mends after it (see RUNLOG, first entry) |
+| Last pushed commit | the closing docs commit. App code: the commit before it |
 | Last reviewed commit | 750681c9 by the session 6 lead; every app commit of sessions 6 to 8 was read by an independent agent |
-| Starting checks | 3,797 tests; e2e 161; the rest in HANDOFF section 3 |
+| Starting checks | 3,800 tests; e2e 161; the rest in HANDOFF section 3 |
 | Row in hand | None |
 | Next step | S-002 is the ledger's next row and needs an iPhone. Without one: S-247 (iPhone Duo pass, needs Xcode's app-resizability skill), then the severity 3 rows of this sitting: S-664, S-661, S-654, S-519, S-524. Session 9 of the program (release) waits for GAS2-PROD-2 and GAS2-L17-1 |
 | Uncommitted intentions | None. Not looked at on a simulator: S-353 with an older log, S-515, the held older case, S-524 (a value the page chose), VoiceOver, Reduce Motion, a phone with a home bar for S-611. Nothing was tried on the live ACGME form (S-459) |

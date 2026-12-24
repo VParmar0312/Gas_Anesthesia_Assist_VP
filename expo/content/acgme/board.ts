@@ -962,7 +962,7 @@ export function parseBoardLine(
     line.replace(ROOM, " ").replace(TIME, " "),
     attendings,
   );
-  const others = withoutOthers(removed.rest, spelled);
+  const others = withoutOthers(removed.rest, spelled, line);
   let rest = others.rest;
   const boardNames = [...removed.names, ...others.names.map((text): Finding => ({ type: "NAME", text, start: 0, end: text.length }))];
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));

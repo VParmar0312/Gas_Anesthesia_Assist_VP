@@ -180,6 +180,35 @@ test("S-631: with the patient and the attending of one surname on the line, the 
   }
 });
 
+test("S-631: a saved attending typed \"LAST, FIRST\" in the last column of a line that told its patient stays the attending; the first name goes", () => {
+  for (const [line, label] of [
+    ["0730 | SMITH, JOHN | 63M | TKA | GETA | MARSH, HELEN", "TKA GETA"],
+    ["0730 | Smith, John | 63M | TKA | GETA | Marsh, Helen", "TKA GETA"],
+    ["OR 3 0730 SMITH, JOHN 63M TKA GETA MARSH, HELEN", "TKA GETA"],
+    ["0730 | TKA | 63F | spinal | Marsh, Helen", "TKA spinal"],
+    ["MARSH, BRUCE | 63M | TKA | GETA | MARSH, HELEN", "TKA GETA"],
+    ["LEE, SUSAN | 45F | TKA | GETA | MARSH, HELEN", "TKA GETA"],
+  ]) {
+    assert.deepEqual([parseBoardLine(line, STAFF)?.label, parseBoardLine(line, STAFF)?.attending], [label, "Marsh"], line);
+    // In Title case the capture sheet takes a whole "Last, First" out before the readers see it, as before S-631.
+    if (line.includes("Marsh")) continue;
+    const read = readCapture(line, STAFF);
+    assert.deepEqual([read.rows[0]?.label, read.rows[0]?.attending, read.parsed.plan.attending], [label, "Marsh", "Marsh"], line);
+    assert.doesNotMatch(read.parsed.clean, /helen|john|susan|bruce/i, line);
+  }
+  for (const [line, name] of [
+    ["TKA 63F LEE, ROBERT", undefined],
+    ["CABG 67M LEE, ROBERT GETA Marsh", "Marsh"],
+    ["TKA 63F Marsh GETA LEE, ROBERT", "Marsh"],
+    ["TKA 63F GETA for Lee, Robert", undefined],
+    ["TKA 63F GETA patient Lee, Robert", undefined],
+  ] as const) {
+    const read = readCapture(line, STAFF);
+    assert.deepEqual([parseBoardLine(line, STAFF)?.attending, read.rows[0]?.attending], [name, name], line);
+    assert.doesNotMatch(`${read.parsed.clean} ${read.rows[0]?.label}`, /lee|robert/i, line);
+  }
+});
+
 test("S-631: a long line of rooms and times is read at once", () => {
   const start = performance.now();
   parsePlanText(`${"OR 2 ".repeat(40)}${"0730 | ".repeat(40)}Lee Lee Lee x`, STAFF);

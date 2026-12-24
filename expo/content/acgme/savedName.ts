@@ -36,21 +36,46 @@ function anothers(name: string, before: string, after: string, staff: string[]):
   const third = comma && /^,\s*(\p{L}[\p{L}’-]+)/u.exec(rest);
   if (DEGREE_AFTER.test(rest) || (third && given(third[1], ends(rest.slice(third[0].length))))) return null;
   const ended = ends(rest);
+  if (ownFirstName(name, before, after, staff)) return null;
   const theirs = comma
     ? given(next, ended) || (ended && PATIENT_HERE.test(before) && /^\p{Lu}{4,}$/u.test(next) && !isKnown(next) && !saved(next))
     : ended && PATIENT_HERE.test(before) && given(next, true);
   return theirs ? [0, all.length] : null;
 }
 
+/** An age and sex with a word after it: the patient has been told, and so has some of the case. */
+const TOLD = /\d[ \t]*(?:(?:y\/?o|yrs?|mo|wks?|[ymwd])[ \t]*)?[MF]\b.*\p{L}{3}/iu;
+/** The attending's own column, last on a line that has told its patient: "SMITH, JOHN | 63M | TKA | GETA | MARSH, HELEN".
+ * Gives the first name. Not with another saved name by itself on the line: "TKA 63F Marsh GETA LEE, ROBERT". */
+function ownFirstName(name: string, before: string, after: string, staff: string[]): string | null {
+  const first = /^,\s*(\p{L}[\p{L}’-]+)\s*(?:$|\n)/u.exec(after)?.[1];
+  const line = before.slice(before.lastIndexOf("\n") + 1);
+  if (!first || !givenNames.has(first.toLowerCase()) || isKnown(first) || !TOLD.test(line) || PATIENT_HERE.test(line) || CUED.test(line)) return null;
+  const other = staff.map((s) => oneApostrophe(s.trim())).filter((s) => s && s.toLowerCase() !== name.toLowerCase());
+  if (other.some((s) => s.toLowerCase() === first.toLowerCase() || [...line.matchAll(whole(s))].some((m) => !/^\s*,\s*\p{L}/u.test(line.slice(m.index + m[0].length))))) return null;
+  return first;
+}
+
 const CUED = new RegExp(`${PATIENT_CUE.source}|\\bname\\b[\\s:=-]*$`, "i");
-/** S-631: a board line without those whole names, cut before its attending is read: "Helen Marsh | CABG | Dr. Marsh". */
-export function withoutOthers(text: string, staff: string[]): { rest: string; names: string[] } {
+/** S-631: a board line without those whole names, cut before its attending is read: "Helen Marsh | CABG | Dr. Marsh".
+ * `typed`: the line with the age that `text` has lost. */
+export function withoutOthers(text: string, staff: string[], typed = text): { rest: string; names: string[] } {
   const names: string[] = [];
   let rest = text;
-  for (const name of staff.map((s) => oneApostrophe(s.trim())).filter(Boolean))
+  for (const name of staff.map((s) => oneApostrophe(s.trim())).filter(Boolean)) {
+    const full = oneApostrophe(typed);
+    const last = [...full.matchAll(whole(name))].at(-1);
+    const column = last ? ownFirstName(name, full.slice(0, last.index), full.slice(last.index + last[0].length), staff) : null;
     for (const m of [...oneApostrophe(rest).matchAll(whole(name))].reverse()) {
       const line = oneApostrophe(rest);
-      const more = anothers(name, line.slice(0, m.index), line.slice(m.index + m[0].length), staff);
+      const [before, after] = [line.slice(0, m.index), line.slice(m.index + m[0].length)];
+      if (column && after.replace(/^,\s*/, "").trim() === column) {
+        // The surname is the attending's; the first name goes, as it may still be a patient's.
+        names.push(column);
+        rest = rest.slice(0, m.index + m[0].length);
+        continue;
+      }
+      const more = anothers(name, before, after, staff);
       if (!more) continue;
       // With its "Mr." or "name:", as the de-identifier takes it.
       const from = CUED.exec(line.slice(0, m.index - more[0]))?.index ?? m.index - more[0];
@@ -58,6 +83,7 @@ export function withoutOthers(text: string, staff: string[]): { rest: string; na
       names.push(rest.slice(from, to));
       rest = `${rest.slice(0, from)} ${rest.slice(to)}`;
     }
+  }
   return { rest, names };
 }
 

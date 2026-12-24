@@ -628,7 +628,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 ## 3. Starting checks (expected 2026-12-24 UTC, after UltraCode sessions 6, 7 and 8)
 
 **Now** (gate `scratch/ultracode/s6/gate/s8-close/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
-in about 8 minutes on a quiet Mac): tests 3,797 of 3,797; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
+in about 8 minutes on a quiet Mac): tests 3,800 of 3,800; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
 enforced failures; date-text-check 0 raw dates. New scripts, each exit 0 on the web export: `s6-crisis-dose-check.js` (115), `s6-crisis-age-check.js`
 (70), `file-screen-check.js` (28), `dose-for-weight-check.js`, `not-my-case-check.js`, `s7-dose-jump-check.js` (228 ok), and `kill-test.py` on a simulator
 (`ops/guides/DEVICE-SMOKE.md`). On a loaded Mac the S-460 timing test (100 ms) can fail; run it alone before believing it. Known to
