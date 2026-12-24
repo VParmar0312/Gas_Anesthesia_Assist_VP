@@ -58,6 +58,7 @@ import {
   isRead,
   isSent,
   nextFiling,
+  wasPressed,
   type FilingEvent,
 } from "../../content/acgme/filingStatus";
 import {
@@ -70,9 +71,11 @@ import { acgmeHostMode, mockListUrl } from "../../content/acgme/devSite";
 import {
   Effect,
   Flow,
+  KEEPS_CLOSING,
   leaveForm,
   learnPage,
   lookScript,
+  MOST_CLOSES,
   onLook,
   onPageLoaded,
   onTabMessage,
@@ -136,7 +139,7 @@ import {
   fileTitle,
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
-import { browserConfirm, confirmForget, FORGET_SPELLINGS, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
+import { browserConfirm, confirmForget, FORGET_SPELLINGS, NEVER_ARRIVED, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
 import { cardMatches, cardSaid } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
 import type { WordField } from "../../content/acgme/caseWords";
@@ -220,8 +223,9 @@ function FilingSession({
   const looking = useRef<{ nonce: string; version: number } | null>(null);
   // S-491: the form was sent or left on ACGME's page while Gas saved the tap on Submit.
   const leftMeanwhile = useRef(false);
-  // S-491: this case's form was filled before, here or on an earlier screen, and left; Submit all stops at it.
-  const [leftBefore, setLeftBefore] = useState(() => filledForms.has(id));
+  // S-491: this case's form was filled before, here or on an earlier screen, and left; Submit all stops at it. S-494: and at
+  // one Gas pressed Submit for, which can still reach ACGME late, also after Gas was closed.
+  const [leftBefore, setLeftBefore] = useState(() => filledForms.has(id) || wasPressed(states[id]));
   const [session, setFlow] = useState<Flow>(() => startFlow(states[id]));
   const pending = useRef<FilingEvent[]>([]);
   const [unsaved, setUnsaved] = useState(false);
@@ -258,6 +262,9 @@ function FilingSession({
   const [tabKey, setTabKey] = useState(0);
   // S-246: how often ACGME's page closed; each time the sentence is scrolled into view and spoken again.
   const [closes, setCloses] = useState(0);
+  // S-475: the closes in a row with no page loaded between, and whether Gas now waits for a tap before it opens one more.
+  const inRow = useRef(0);
+  const [resting, setResting] = useState(false);
   // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen. The parameters count only
   // when they name the run held in memory (filingRun.ts holdRun), so a link alone never starts submitting.
   const [filingRun, setRunState] = useState<FilingRun>(() =>
@@ -468,6 +475,16 @@ function FilingSession({
     router.replace("/log");
     filledForms.delete(c.caseId);
   };
+  // S-494: Gas pressed Submit for this one, so it always asks. Submit all still stops at the case (`leftBefore`): only the
+  // resident's own tap on Submit sends it again.
+  const neverArrived = async () => {
+    if (!(await ask(NEVER_ARRIVED))) return;
+    await filingStore.update((s) => ({
+      ...s,
+      [c.caseId]: nextFiling(s[c.caseId] ?? state, { type: "saidNeverArrived", complete }),
+    }));
+    router.replace("/log");
+  };
   // S-351: no question first; the screen that follows has the way back. The flow starts over: a list page read before the
   // resident's word must not let "Not on ACGME after all" skip its question.
   const sayOn = async () => {
@@ -649,6 +666,13 @@ function FilingSession({
     setShowPage(true);
     openList();
     setCloses((n) => n + 1);
+    const rest = ++inRow.current >= MOST_CLOSES;
+    setResting(rest);
+    run(pageClosed(flow, rest ? KEEPS_CLOSING : PAGE_CLOSED));
+  };
+  const openAgain = () => {
+    inRow.current = 0;
+    setResting(false);
     run(pageClosed(flow));
   };
   const path = candidatePath(url, base);
@@ -845,7 +869,14 @@ function FilingSession({
       intro={intro}
     />
   );
+  const copyInstead =
+    flow.step !== "submitted" ? (
+      <Accordion title="Copy the values instead">
+        {copyList(`Copy each value into ACGME's case entry form for ${c.caseId}.`)}
+      </Accordion>
+    ) : null;
   const native = webViewAvailable() && hostMode.kind !== "off";
+  const pageHere = native && !resting;
   const note = flow.note ? <Notice caution>{flow.note}</Notice> : null;
 
   // S-351: on ACGME by the resident's word. Nothing to fill, copy or submit, so the ACGME tab never opens.
@@ -915,7 +946,7 @@ function FilingSession({
       {flow.step === "open" && !complete ? (
         <Notice caution>{`Still missing for ACGME: ${caseProblems(c).join(", ")}. Gas fills what it has; set the rest on ACGME's page.`}</Notice>
       ) : null}
-      {flow.note === PAGE_CLOSED ? <Revealed key={closes} say={PAGE_CLOSED}>{note}</Revealed> : note}
+      {flow.note === PAGE_CLOSED || flow.note === KEEPS_CLOSING ? <Revealed key={closes} say={flow.note}>{note}</Revealed> : note}
 
       {!native && flow.step === "submitted" && !flow.held && (
         <Notice caution>
@@ -929,7 +960,7 @@ function FilingSession({
         )
       ) : null}
 
-      {native && flow.step === "open" && !site.entryPaths.length ? (
+      {!resting && native && flow.step === "open" && !site.entryPaths.length ? (
         <Card tone="blue">
           <Txt bold>First time: show Gas the case entry form</Txt>
           <Txt size={15}>1. Sign in on ACGME&apos;s page below.</Txt>
@@ -945,7 +976,7 @@ function FilingSession({
           />
         </Card>
       ) : null}
-      {native && flow.step === "open" && site.entryPaths.length > 0 && !onEntry ? (
+      {pageHere && flow.step === "open" && site.entryPaths.length > 0 && !onEntry ? (
         <Txt muted size={13}>
           Open ACGME&apos;s case entry form below; Gas fills it when it loads.
         </Txt>
@@ -1039,7 +1070,7 @@ function FilingSession({
               {fileDay(c.date, today)}.
             </Txt>
           ) : null}
-          {native ? (
+          {pageHere ? (
             <Txt size={15}>
               {listUrl && !onList
                 ? `Sign in below if ACGME asks, then tap ${checkTitle} to open your case list. Gas marks the case filed when it finds it.`
@@ -1048,7 +1079,7 @@ function FilingSession({
                   : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
             </Txt>
           ) : null}
-          {!native ? null : !site.listPaths?.length ? (
+          {!pageHere ? null : !site.listPaths?.length ? (
             <Button
               title="This page is my case list"
               disabled={!path}
@@ -1066,6 +1097,17 @@ function FilingSession({
           )}
           {flow.held ? onAcgme : null}
           {flow.held && !flow.seen ? <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action={notOnAcgme} /> : null}
+          {!flow.held && flow.missed && !flow.seen ? (
+            <>
+              <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action={neverArrived} />
+              <Txt muted size={13}>
+                If it is on no page of your list, tap Not on ACGME.{" "}
+                {complete && !!reviews && !needsReview(c, reviews)
+                  ? "It goes back to Ready to file, and Gas sends it only when you tap Submit in Gas."
+                  : "It then stays under To finish."}
+              </Txt>
+            </>
+          ) : null}
           {flow.held && !flow.seen ? (
             <Txt muted size={13}>
               {complete && !!reviews && !needsReview(c, reviews) ? "Not on ACGME moves it to Ready to file." : "With Not on ACGME it stays under To finish."}
@@ -1114,7 +1156,13 @@ function FilingSession({
         </>
       ) : null}
 
-      {native && flow.step !== "filed" ? (
+      {native && flow.step !== "filed" && resting ? (
+        <>
+          <Button title="Open ACGME's page again" onPress={openAgain} />
+          {copyInstead}
+        </>
+      ) : null}
+      {pageHere && flow.step !== "filed" ? (
         <>
           <Button
             subtle
@@ -1139,6 +1187,7 @@ function FilingSession({
               }}
               onLoaded={(u) => {
                 generation.current++;
+                inRow.current = 0;
                 setUrl(u);
                 if (flow.step === "submitted") setPageLoaded(true);
                 const next = onPageLoaded(ctx, flow, u);
@@ -1151,13 +1200,7 @@ function FilingSession({
               fallback={null}
             />
           </ShownOnAsk>
-          {flow.step !== "submitted" && (
-            <Accordion title="Copy the values instead">
-              {copyList(
-                `Copy each value into ACGME's case entry form for ${c.caseId}.`,
-              )}
-            </Accordion>
-          )}
+          {copyInstead}
           {known.entryPath ? (
             <Button
               subtle

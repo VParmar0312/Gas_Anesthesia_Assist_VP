@@ -14,8 +14,8 @@ import { FieldMap, Intended } from "./fieldmap";
 import { ListRow } from "./fillScript";
 
 export type FilingState =
-  | { status: "draft" }
-  | { status: "ready" }
+  /** `pressed` (S-494): Gas pressed Submit for it once, and the resident says it never arrived. Submit all stops at it. */
+  | { status: "draft" | "ready"; pressed?: true }
   | { status: "held"; heldAt: string; from: "restore" | "reset" | "form" | "older" | "waiting" }
   /** S-351: the resident says it is on ACGME; Gas has not read it there. Never offered for filing, never `filed`. */
   | { status: "byWord"; saidAt: string }
@@ -54,6 +54,8 @@ export type FilingEvent =
     }
   /** S-238: the resident looked at their ACGME list and the case, held or on ACGME by their word, is not on it. */
   | { type: "saidNotOnAcgme"; complete: boolean }
+  /** S-494: the resident says a submitted case never reached ACGME: a read of their list did not show it. */
+  | { type: "saidNeverArrived"; complete: boolean }
   /** S-351: the resident says the case is on ACGME already. Only saidNotOnAcgme undoes it. */
   | { type: "saidOnAcgme"; at: string }
   /** S-491: ACGME's filled form was left, or sent there, and Gas did not press Submit. */
@@ -94,6 +96,9 @@ export const isByWord = (s: Has): boolean => s?.status === "byWord";
 export const sentAt = (s: FilingState): string | undefined =>
   "submittedAt" in s ? s.submittedAt : "saidAt" in s ? s.saidAt : undefined;
 
+/** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
+export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
+
 /** No state yet, ready or missing a field: the only cases that may be offered for filing, once complete. */
 export const mayBeOffered = (s: Has): boolean =>
   !s?.status || s.status === "ready" || s.status === "draft";
@@ -106,7 +111,7 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
   switch (e.type) {
     case "saved":
       if (s.status === "draft" || s.status === "ready")
-        return { status: e.complete ? "ready" : "draft" };
+        return { ...s, status: e.complete ? "ready" : "draft" };
       // A case imported from the ACGME list (D-28) records its values at the first complete save.
       if (s.status === "filed" && s.fingerprint === "imported")
         return e.complete ? { ...s, fingerprint: e.fingerprint } : s;
@@ -149,6 +154,8 @@ export function nextFiling(s: FilingState, e: FilingEvent): FilingState {
       return s;
     case "saidNotOnAcgme":
       return isHeld(s) || isByWord(s) ? initialFiling(e.complete) : s;
+    case "saidNeverArrived":
+      return s.status === "submitted" ? { status: e.complete ? "ready" : "draft", pressed: true } : s;
     case "saidOnAcgme":
       return isHeld(s) || mayBeOffered(s) ? { status: "byWord", saidAt: e.at } : s;
     case "leftForm":
@@ -232,7 +239,7 @@ export function isFilingStates(
   return Object.values(value as Record<string, unknown>).every((raw) => {
     const s = raw as Record<string, unknown>;
     if (!s || typeof s !== "object") return false;
-    if (s.status === "draft" || s.status === "ready") return true;
+    if (s.status === "draft" || s.status === "ready") return s.pressed === undefined || s.pressed === true;
     if (s.status === "held")
       return typeof s.heldAt === "string" && ["restore", "reset", "form", "older", "waiting"].includes(s.from as string);
     if (s.status === "byWord") return typeof s.saidAt === "string";

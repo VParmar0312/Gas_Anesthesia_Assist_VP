@@ -47,6 +47,10 @@ credential ever leaves ACGME's page.
 7. **Submit (D-13).** The resident reviews the match card in Gas and taps Submit in Gas (or "Submit all N" for a
    batch). Gas then presses ACGME's Submit in the background tab. The resident can open the tab at any time to see
    ACGME's page. Gas never submits a case the resident has not confirmed in Gas (tested: §10).
+   **S-494 (23 Dec 2026):** right before the press Gas asks the form whether it would refuse any field (it reads
+   `:invalid`; it never calls the page's own check). If so nothing is pressed, the note names the fields and the case
+   keeps the status it had. A value the page chose by itself, in a field Gas has no value for, is never a match: the
+   resident sets it (S-483). A press that reached a switched-off button holds the case, since the page may have sent it.
 8. **Confirm.** After the page changes, Gas reads the resident's case list (the ACGME list page the resident can see)
    and looks for the case by its Gas Case ID label and fields. Found → status `filed` with the ACGME case number and the
    time. Not found → status stays `submitted, not confirmed`; Gas says so and offers "Check again".
@@ -99,10 +103,10 @@ until the case is sent; Gas then unticks only boxes it ticked itself. A form sen
 | Status | Meaning | Set by |
 |---|---|---|
 | `draft` | Missing a required ACGME field | Gas |
-| `ready` | Complete; not yet opened on ACGME | Gas |
+| `ready` | Complete; not yet opened on ACGME. With `pressed` (S-494): it was pressed once and the resident said it never arrived; Submit all stops at it and only their own Submit sends it | Gas; the resident's word |
 | `held` | From a backup, or its filing status was reset: Gas cannot tell whether it is on ACGME. Never offered for filing | Restore or reset (S-238); left only by a list read or the resident's "Not on ACGME" |
 | `byWord` (S-351) | The resident said the case is on ACGME; Gas has not read it there. Never offered for filing, never shown as filed | The resident's "Already on ACGME", from no state, draft, ready or held. Only their "Not on ACGME after all" undoes it, after a question; Reset filing status makes it held |
-| `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list | Read-back |
+| `submitted, not confirmed` | Resident pressed Submit; not yet seen in the ACGME list. After a list read that did not show it (the second read, for an empty list) "Not on ACGME" is offered; it asks first, then the case is `ready` or `draft` with `pressed`. Never offered once a page showed the case's label (S-494) | The press; left by read-back or the resident's confirmed word |
 | `filed` | Seen in the resident's ACGME list, with ACGME case number and time | Read-back only |
 | `on ACGME, not in Gas` / `needs resolution` | From reconciliation (§6.1) | Read-back |
 

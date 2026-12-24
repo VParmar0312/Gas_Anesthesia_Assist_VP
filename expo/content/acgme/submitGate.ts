@@ -30,7 +30,8 @@ export const confirmationFor = (
 export type SubmitMessage =
   | { type: "refused"; reason: "host" | "path" | "password-field" }
   | { type: "submitClicked"; mapVersion: number }
-  | { type: "submitStopped"; differs: string[]; reason: "changed" | "button" };
+  /** S-494: "form": ACGME's form would refuse it; `differs` has the labels of the fields it still needs. */
+  | { type: "submitStopped"; differs: string[]; reason: "changed" | "button" | "form" };
 
 const SUBMIT =
   String.raw`
@@ -56,7 +57,11 @@ const SUBMIT =
   });
   if (differs.length) return post({ type: "submitStopped", differs: differs, reason: "changed" });
   var buttons = form ? form.querySelectorAll('button[type="submit"], input[type="submit"]') : [];
-  if (buttons.length !== 1) return post({ type: "submitStopped", differs: [], reason: "button" });
+  // S-494: a press the form refuses sends nothing, and would read as submitted. A button that is off can also mean that the
+  // page sent the form already, so it counts as none.
+  var refused = buttons.length === 1 ? refusals(buttons[0].form) : [];
+  if (refused.length) return post({ type: "submitStopped", differs: refused, reason: "form" });
+  if (buttons.length !== 1 || buttons[0].matches(":disabled")) return post({ type: "submitStopped", differs: [], reason: "button" });
   post({ type: "submitClicked", mapVersion: mapVersion });
   window.__gasTyped = false; // S-491: this press is Gas's own, not the resident's
   buttons[0].click();
@@ -107,7 +112,7 @@ export function parseSubmitMessage(data: string): SubmitMessage | null {
       m?.type === "submitStopped" &&
       Array.isArray(m.differs) &&
       m.differs.every((d: unknown) => typeof d === "string") &&
-      (m.reason === "changed" || m.reason === "button")
+      ["changed", "button", "form"].includes(m.reason)
     )
       return { type: "submitStopped", differs: m.differs, reason: m.reason };
   } catch {

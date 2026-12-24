@@ -38,6 +38,14 @@ export const NOT_ON_LIST = {
   plain: true,
 } as const;
 
+/** S-494: asked each time before a case Gas submitted is let go. */
+export const NEVER_ARRIVED = {
+  title: "Is it on no page of your ACGME list?",
+  message: "Gas pressed Submit for it, and ACGME can take a while to show a case. If it is there, filing it again makes a second entry.",
+  button: "Not on ACGME",
+  plain: true,
+} as const;
+
 /** S-360. */
 export const FORGET_SPELLINGS = {
   title: "Forget remembered spellings?",

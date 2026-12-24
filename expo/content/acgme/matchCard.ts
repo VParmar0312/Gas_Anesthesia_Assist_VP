@@ -3,7 +3,8 @@
  * with what it intended and sorts each field into one of three groups:
  *   match: the page holds exactly the intended value;
  *   set:   Gas had no value the form accepts (required and blank, an option the page does not offer or lists more than
- *          once, or the field was not found); the resident sets it on ACGME's page;
+ *          once, or the field was not found), or ACGME's form needs a field Gas does not fill (S-494); the resident sets it
+ *          on ACGME's page;
  *   check: the page holds something other than what Gas intended (including a value in a field Gas left empty).
  * A field in "set" that the resident then fills on ACGME's page counts as a match on the next read-back.
  * The resident can submit only when nothing is in "set" or "check" (D-39).
@@ -80,6 +81,21 @@ const nextFor = (f: Intended, unasked: boolean) =>
     ? `Tick ACGME's word for it on ACGME's page.${unasked ? " If it is already ticked there, untick it and tick it again." : ""} If that does not settle it, tap Change in Gas to change this word or take it off the case.`
     : `Pick ACGME's word for it on ACGME's page.${unasked ? " If the one there now is right, pick another one and then this one again." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
 
+/**
+ * S-483: a value in a field only the resident can answer that Gas did not see them choose. For boxes and buttons it still
+ * stands there; a list was cleared, unless Gas read the page by itself.
+ */
+const unseenBy = (f: Intended, v?: string | string[]) =>
+  v === undefined
+    ? ""
+    : `. ACGME's page had ${show(v)}, and Gas did not see you choose it. ${
+        f.type === "checkbox"
+          ? "If that is right, untick it and tick it again."
+          : f.type === "radio"
+            ? "If that is right, tap it there once."
+            : "Pick the right one there. If it is there already, pick another one first."
+      }`;
+
 const show = (v: string | string[] | null) =>
   v === null ? "blank" : Array.isArray(v) ? v.join(", ") : v;
 
@@ -109,12 +125,14 @@ export function matchCard(
       const offer = listed && spellingOffer(f, filled, listed);
       const way = offer ? { offer } : { next: nextFor(f, !listed && onPage !== null) };
       // Before the match: a page that puts one of the same names back by itself is not the resident's pick.
-      if (filled.twice?.includes(f.id))
+      if (filled.twice?.includes(f.id)) {
+        const open = asList(f.value).filter((w) => !asList(onPage).includes(w) && !missing?.includes(w));
         rows.push({
           ...base,
           status: "set",
-          why: `Listed more than once on the form: ${show(f.value)}. Pick the right one on ACGME's page.`,
+          why: `Listed more than once on the form: ${show(open.length ? open : f.value)}. Pick the right one on ACGME's page.`,
         });
+      }
       else if (same(f.value, onPage)) rows.push({ ...base, status: "match" });
       else if (missing?.length && onPage === null)
         rows.push({
@@ -132,14 +150,18 @@ export function matchCard(
             : `Gas: ${show(f.value)} · page: ${show(onPage)}`,
           ...(missing?.length ? way : {}),
         });
-    } else if (f.action === "resident") {
+    } else if (f.action === "resident" || filled.theirs?.includes(f.id)) {
       if (onPage === null)
         rows.push({
           ...base,
           status: "set",
-          why: f.unlisted.length
-            ? `Not an option on the form: ${f.unlisted.join(", ")}`
-            : "No value in Gas",
+          why: `${
+            f.unlisted.length
+              ? `Not an option on the form: ${f.unlisted.join(", ")}`
+              : f.action === "resident"
+                ? "No value in Gas"
+                : "ACGME's page needs this, and Gas has no value for it"
+          }${unseenBy(f, filled.unseen?.[f.id])}`,
         });
       // The resident set it on ACGME's page, which is what "to set" asks for.
       else
@@ -154,6 +176,23 @@ export function matchCard(
         status: "check",
         why: `Gas left it blank · page: ${show(onPage)}`,
       });
+    }
+  }
+  // S-494: what ACGME's form would refuse. A field Gas does not know is the resident's to set there.
+  for (const label of filled.refused ?? []) {
+    const row = rows.find((r) => r.label === label);
+    if (!row)
+      rows.push({
+        id: `page:${label}`,
+        label,
+        status: "set",
+        intended: null,
+        onPage: null,
+        why: "ACGME's page needs this, and Gas does not fill it in.",
+      });
+    else if (row.status === "match") {
+      row.status = "check";
+      row.why = `ACGME's page does not take ${show(row.onPage)}`;
     }
   }
   const count = (s: MatchStatus) => rows.filter((r) => r.status === s).length;

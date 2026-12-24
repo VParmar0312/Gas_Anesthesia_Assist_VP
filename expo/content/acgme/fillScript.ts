@@ -88,6 +88,12 @@ export type FillMessage =
        * the form has for the field. A value the page chose by itself is never here.
        */
       answered?: Record<string, string[]>;
+      /** The fields the resident answers on ACGME's page: those Gas has no value for, and any it leaves blank that the page requires (S-494). */
+      theirs?: string[];
+      /** S-483: what stands in one of those, or stood there before Gas cleared it, and was not seen to be the resident's choice. */
+      unseen?: Record<string, string | string[]>;
+      /** S-494: the labels of the fields that ACGME's form would refuse as they stand, Gas's own or not. */
+      refused?: string[];
     };
 
 const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -113,7 +119,10 @@ export function parseFillMessage(data: string): FillMessage | null {
       typeof m.notOffered === "object" &&
       (m.twice === undefined || Array.isArray(m.twice)) &&
       (m.answered === undefined ||
-        (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels)))
+        (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
+      (m.unseen === undefined ||
+        (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
+      [m.theirs, m.refused].every((v) => v === undefined || isLabels(v))
     )
       return m;
   } catch {
@@ -122,8 +131,22 @@ export function parseFillMessage(data: string): FillMessage | null {
   return null;
 }
 
+/** S-494: what the card calls a field of ACGME's form that Gas does not know: the words beside it. Radio buttons with no group name go together. */
+const NAME = String.raw`
+  var nameOf = function (x) {
+    var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+    var set = (x.type === "radio" || x.type === "checkbox") && x.closest("fieldset"), legend = set && set.querySelector("legend");
+    var words = function (y) {
+      var beside = (legend || (y.labels && y.labels[0]) || document.createElement("label")).cloneNode(true);
+      Array.prototype.forEach.call(beside.querySelectorAll("input,select,textarea"), function (n) { n.remove(); });
+      return norm(beside.textContent) || norm(y.getAttribute("aria-label"));
+    };
+    var all = x.type === "radio" && x.name && x.form && !legend ? [].filter.call(x.form.elements, function (y) { return y.type === "radio" && y.name === x.name; }) : [x];
+    return all.map(words).filter(Boolean).join(" / ") || "A field with no label";
+  };`;
+
 /** Shared by every injected script: post to Gas, normalize text, find a field by its label, read it back. */
-export const HELPERS = String.raw`
+export const HELPERS = NAME + String.raw`
   var post = function (m) {
     var s = JSON.stringify(m);
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
@@ -174,9 +197,44 @@ export const HELPERS = String.raw`
     }
     return el.value === "" ? null : el.value;
   };
+  // S-483: the boxes and buttons the resident clicked on, each with its group and words. A click made by a script, on a
+  // box or on its label, is not one.
+  var groupOf = function (x) { var set = x.closest("fieldset"), legend = set && set.querySelector("legend"); return legend ? norm(legend.textContent) : ""; };
+  var clicked = function (e) {
+    var el = e.target, group = groupOf(el), name = labelText(el);
+    window.__gasTicks = (window.__gasTicks || []).filter(function (t) {
+      return t.box !== el && !(t.group === group && (el.type === "radio" || (t.name === name && !t.box.isConnected)));
+    });
+    if (e.isTrusted && el.checked && group) window.__gasTicks.push({ box: el, group: group, name: name, asked: (window.__gasLacks || {})[group] });
+  };
+  // The resident's click that put this one on, or nothing. As a list (S-492), a group can be drawn anew: a box that took the
+  // place of theirs is known by its group and words, when the group has them once.
+  var own = function (x) {
+    return (window.__gasTicks || []).filter(function (t) {
+      return t.box === x || (!t.box.isConnected && t.group === groupOf(x) && t.name === labelText(x) &&
+        Array.prototype.filter.call(x.closest("fieldset").querySelectorAll("input"), function (y) { return labelText(y) === t.name; }).length === 1);
+    })[0];
+  };
+  // S-494: the labels of the fields the form would refuse. It only looks: checkValidity() would tell the page. A form that
+  // leaves the check to the page's own script (novalidate) is asked for blank required fields on screen, and no more.
+  var refusals = function (form) {
+    var all = form ? Array.prototype.slice.call(form.elements) : [], names = [];
+    var off = !!form && (form.noValidate || all.some(function (x) { return x.type === "submit" && x.formNoValidate; }));
+    all.forEach(function (x) {
+      if (x.tagName === "FIELDSET" || !x.matches(":invalid") || (off && !(x.validity && x.validity.valueMissing && x.getClientRects().length))) return;
+      var name = nameOf(x);
+      if (names.indexOf(name) < 0) names.push(name);
+    });
+    return names;
+  };
   // S-492: the list does not hold what the resident last picked in it. The page may have drawn it anew: a name listed
   // once is then known by its text and value; one listed twice counts only on the very option that was picked.
+  // S-483: of boxes or buttons with one label, the one that is on counts only when the resident clicked it.
   var moved = function (f, el) {
+    if (Array.isArray(el)) {
+      var names = el.map(labelText);
+      return el.some(function (x, n) { return x.checked && names.indexOf(names[n]) !== names.lastIndexOf(names[n]) && !own(x); });
+    }
     if (f.type !== "select" || !el) return false;
     var pick = (window.__gasPicks || {})[f.label], now = el.options[el.selectedIndex], name = now && norm(now.textContent);
     var twice = !!now && now.value !== "" && Array.prototype.filter.call(el.options, function (o) { return norm(o.textContent) === name; }).length > 1;
@@ -235,15 +293,10 @@ const SCRIPT =
   // S-360: "asked" is the word the form lacked when the resident chose; a choice made for another word is no answer to it.
   if (!window.__gasPicks) {
     window.__gasPicks = {};
-    window.__gasTicks = [];
+    window.__gasTicks = window.__gasTicks || [];
     window.__gasPut = {};
-    // The boxes the resident ticked. A click made by a script, on a box or on its label, is not one.
     document.addEventListener("click", function (e) {
-      var el = e.target, set = el.type === "checkbox" && el.closest("fieldset");
-      if (!set) return;
-      window.__gasTicks = window.__gasTicks.filter(function (t) { return t.box !== el; });
-      var legend = set.querySelector("legend");
-      if (e.isTrusted && el.checked && legend) window.__gasTicks.push({ box: el, asked: window.__gasLacks[norm(legend.textContent)] });
+      if (e.target.type === "radio" || e.target.type === "checkbox") clicked(e);
     }, true);
     document.addEventListener("change", function (e) {
       var el = e.target, o = e.isTrusted && el.tagName === "SELECT" && el.options[el.selectedIndex];
@@ -260,11 +313,14 @@ const SCRIPT =
   if (!window.__gasCleared || window.__gasCleared.caseId !== caseId) window.__gasCleared = { caseId: caseId, names: {} };
   var cleared = window.__gasCleared.names;
   var lacks = window.__gasLacks = {};
+  // S-494: the fields the resident answers here: a blank one that the page requires is too.
+  var theirs = [], isTheirs = function (f) { return theirs.indexOf(f.id) >= 0; };
   var ordered = payload.fields.slice().sort(function (a, b) { return (b.id === "body") - (a.id === "body"); });
   ordered.forEach(function (f) {
     var el = locate(f);
     found[f.id] = el;
     if (!el) { notFound.push(f.id); return; }
+    if (f.action !== "fill" && (f.action !== "empty" || [].concat(el).some(function (x) { return x.required; }))) theirs.push(f.id);
     var only = payload.only === f.id;
     if (f.action !== "fill" && !only) return;
     var leave = only ? false : look || hand.indexOf(f.label) >= 0;
@@ -293,7 +349,9 @@ const SCRIPT =
     var put = window.__gasPut[f.label] = window.__gasPut[f.label] || {};
     el.forEach(function (x, n) {
       var on = want.indexOf(labels[n]) >= 0;
-      if (only && !on && (put[labels[n]] !== true || window.__gasTicks.some(function (t) { return t.box === x; }))) return;
+      // S-483: Gas cannot tell two same labels apart, so it clicks neither.
+      if (on && labels.indexOf(labels[n]) !== labels.lastIndexOf(labels[n])) return;
+      if (only && !on && (put[labels[n]] !== true || own(x))) return;
       // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
       if (f.type === "radio" || missing.length ? on && !x.checked : on !== x.checked) {
         put[labels[n]] = on;
@@ -318,32 +376,47 @@ const SCRIPT =
       cleared[f.id] = f.value;
       twice.push(f.id);
     } else {
-      // One Gas leaves blank asks for no pick, so an old one there must not stop Submit.
-      if (f.action !== "resident" && f.action !== "fill") delete window.__gasPicks[f.label];
-      if (f.action !== "resident" || f.type !== "select" || !el) return;
+      // One Gas leaves blank asks for no pick, so an old one there must not stop Submit. One that still stands is kept: the
+      // page can begin to require the field.
+      if (!isTheirs(f) && f.action !== "fill" && moved(f, el)) delete window.__gasPicks[f.label];
+      if (!isTheirs(f) || f.type !== "select" || !el) return;
       // No pick yet: a name that stands here is the page's own, or one Gas filled before the case was changed.
       if (window.__gasPicks[f.label] && !moved(f, el)) return;
     }
     if (look) return;
-    if (read(f, el) !== null) {
+    var had = read(f, el);
+    if (had !== null) {
       el.selectedIndex = Array.prototype.findIndex.call(el.options, function (o) { return o.value === ""; });
       fire(el);
     }
     // Asked again until the resident picks: whatever the page puts here next is not their answer.
-    window.__gasPicks[f.label] = { value: "" };
+    window.__gasPicks[f.label] = { value: "", had: had };
   });
-  // In a reading of Gas's own, a box in a field only the resident can answer that they neither changed nor had on the card.
-  // Nobody tapped "Read the page again", so without this a tick of the page's would go out on a card that stayed ready.
+  // A box or button in a field only the resident can answer that they did not click: the page opened with it on (S-483), or
+  // put it on since. A reading of Gas's own takes what matched on the card, and misses one of theirs that is off. It clears
+  // no list, so one with no pick in it holds the page's own choice, in a field the page has just begun to require.
   var strange = function (f, el) {
-    return look && f.type === "checkbox" && el && el.some(function (x) {
-      var theirs = window.__gasTicks.some(function (t) { return t.box === x; });
-      return x.checked ? !theirs && (payload.shown[f.id] || []).indexOf(labelText(x)) < 0 : theirs;
+    if (f.type === "select") return !!el && !window.__gasPicks[f.label];
+    return Array.isArray(el) && el.some(function (x) {
+      return x.checked ? !own(x) && !(look && [].concat(payload.shown[f.id] || []).indexOf(labelText(x)) >= 0) : look && own(x);
     });
   };
-  var readBack = {};
+  var readBack = {}, unseen = {};
   payload.fields.forEach(function (f) {
+    var el = found[f.id], now = read(f, el);
     // A name the page put back after it was cleared is not the resident's pick.
-    readBack[f.id] = f.action !== "resident" || !(moved(f, found[f.id]) || strange(f, found[f.id])) ? read(f, found[f.id]) : null;
+    readBack[f.id] = isTheirs(f) && (moved(f, el) || strange(f, el)) ? null : now;
+    if (isTheirs(f) && readBack[f.id] === null) {
+      if (Array.isArray(el)) now = el.filter(function (x) { return x.checked && !own(x); }).map(labelText);
+      else if (now === null) now = (window.__gasPicks[f.label] || {}).had;
+      if (now && now.length) unseen[f.id] = now;
+    }
+    if (f.action !== "fill" || !Array.isArray(el)) return;
+    // S-483: one of Gas's words that the form has more than once, until the resident has clicked one of them.
+    var labels = el.map(labelText);
+    if (moved(f, el) || labels.some(function (l, n) {
+      return labels.indexOf(l) !== n && [].concat(f.value).indexOf(l) >= 0 && [].concat(now).indexOf(l) < 0;
+    })) twice.push(f.id);
   });
   var answered = {};
   payload.fields.forEach(function (f) {
@@ -353,16 +426,17 @@ const SCRIPT =
       if (pick && (pick.value === "" || pick.asked === asked) && !moved(f, el))
         answered[f.id] = Array.prototype.filter.call(el.options, function (o) { return o.value !== ""; }).map(function (o) { return norm(o.textContent); });
     } else if (el.every(function (x) {
-      return !x.checked || f.value.indexOf(labelText(x)) >= 0 || window.__gasTicks.some(function (t) { return t.box === x && t.asked === asked; });
+      return !x.checked || f.value.indexOf(labelText(x)) >= 0 || (own(x) || {}).asked === asked;
     })) answered[f.id] = el.map(labelText);
   });
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered });
+  var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, refused: refusals(part && part.form) });
 })`;
 
 /**
  * The script to inject for one case. Gas checks `canInjectFill` before injecting; the script checks the path and the
  * absence of a password field again on the page itself. `only` fills one field, by its id, or none (S-529: `null`); the
- * whole form is read all the same, for the same reply. `shown`, with `only`: what the card then says each field holds.
+ * whole form is read all the same, for the same reply. `shown`, with `only`: what the card then has as a match.
  */
 export function buildFillScript(
   map: FieldMap,
@@ -396,11 +470,16 @@ const SHOW =
   if (entryPaths.indexOf(location.pathname) < 0) return;
   if (document.querySelector('input[type="password"]')) return;
   var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
+` +
+  NAME +
+  String.raw`
   var hits = Array.prototype.slice.call(document.querySelectorAll("label, legend")).filter(function (n) {
     return norm(n.textContent) === label;
   });
-  if (!hits.length) return;
-  var target = hits[0].tagName === "LEGEND" ? hits[0].parentElement : (hits[0].control || hits[0]);
+  // S-494: or a field Gas does not know, by the name the card gives it.
+  var named = [].filter.call(document.querySelectorAll("input, select, textarea"), function (x) { return nameOf(x) === label; })[0];
+  if (!hits.length && !named) return;
+  var target = !hits.length ? named : hits[0].tagName === "LEGEND" ? hits[0].parentElement : (hits[0].control || hits[0]);
   target.scrollIntoView({ block: "center" });
   var before = target.style.outline;
   target.style.outline = "3px solid #d97706";
@@ -533,7 +612,7 @@ export type StructureMessage =
 
 const STRUCTURE =
   String.raw`
-(function (fields, entryPaths, mapVersion, where) {` +
+(function (fields, entryPaths, mapVersion, where, first) {` +
   HELPERS +
   GUARDS +
   String.raw`
@@ -563,10 +642,19 @@ const STRUCTURE =
     // theirs.
     window.__gasHand = [];
     window.__gasHandPicks = {};
+    // S-608: nothing listened before the resident showed Gas this form. What no longer stands as the page was sent, they
+    // may have changed.
+    var changed = function (x) {
+      if (x.tagName !== "SELECT") return x.type === "radio" || x.type === "checkbox" ? x.checked !== x.defaultChecked : x.value !== x.defaultValue;
+      var opens = [].filter.call(x.options, function (o) { return o.defaultSelected; })[0] || [].filter.call(x.options, function (o) { return !o.disabled; })[0];
+      return x.options[x.selectedIndex] !== opens;
+    };
+    if (first) fields.forEach(function (f) { if ([].concat(locate(f) || []).some(changed)) window.__gasHand.push(f.label); });
     ["input", "change", "click"].forEach(function (what) {
       document.addEventListener(what, function (e) {
         var box = e.target.type === "checkbox" || e.target.type === "radio";
         if (window.__gasPicks || !e.isTrusted || (what === "click") !== box) return;
+        if (box) clicked(e);
         fields.forEach(function (f) {
           if ([].concat(locate(f)).indexOf(e.target) < 0) return;
           window.__gasHand.push(f.label);
@@ -581,7 +669,9 @@ const STRUCTURE =
     var quiet, chose = function (e) {
       var el = e.target, box = el.type === "checkbox" || el.type === "radio";
       if (!e.isTrusted || (e.type === "click") !== box || !(box || el.tagName === "SELECT")) return;
-      if (!fields.some(function (f) { return [].concat(locate(f)).indexOf(el) >= 0; })) return;
+      // S-494: or in one that ACGME's form requires.
+      var asked = el.required || (el.type === "radio" && el.form && [].some.call(el.form.elements, function (x) { return x.type === "radio" && x.name === el.name && x.required; }));
+      if (!(asked && ofCase(el)) && !fields.some(function (f) { return [].concat(locate(f)).indexOf(el) >= 0; })) return;
       clearTimeout(quiet);
       quiet = setTimeout(function () { window.__gasTell({ type: "form", what: "chose" }); }, 400);
     };
@@ -615,10 +705,13 @@ const STRUCTURE =
   post({ type: "structure", mapVersion: mapVersion, fields: out, page: page });
 })`;
 
-/** D-27: the read-only structure check, run before any fill (ADR-001 §3.4, §5). Same guards as the fill. */
-export function buildStructureScript(map: FieldMap, site: FillSite): string {
+/**
+ * D-27: the read-only structure check, run before any fill (ADR-001 §3.4, §5). Same guards as the fill. `first`: the
+ * resident has just shown Gas this form (S-608).
+ */
+export function buildStructureScript(map: FieldMap, site: FillSite, first = false): string {
   const fields = map.fields.map(({ id, label, type }) => ({ id, label, type }));
-  return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)});\ntrue;`;
+  return `${STRUCTURE}(${JSON.stringify(fields)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)}, ${first});\ntrue;`;
 }
 
 /** Whether a script keeps listening to the page after its reply, on the same nonce. */

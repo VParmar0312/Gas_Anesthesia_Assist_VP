@@ -55,10 +55,14 @@ export type Flow = {
   held?: true;
   /** S-488: held under a label that ACGME may not know, so a list without it says nothing of the case. */
   again?: true;
-  /** S-238: the list just read shows this label, but not as one entry Gas can match; "Not on ACGME" is not offered. */
+  /** S-238: a list page shows this label, but not as one entry Gas can match; "Not on ACGME" is not offered. */
   seen?: true;
   /** S-238: Gas read a page of the list and this label was not on it. */
   missed?: true;
+  /** S-494: a page of the list had no case on it at all. */
+  empty?: true;
+  /** S-609: the one field the coming fill sets, and what the card says every field holds. */
+  only?: { id: string; shown: Record<string, string | string[] | null> };
   /** S-491: ACGME's form holds values, Gas's or typed there. If it is left now, Gas cannot know whether it was sent. */
   entered?: true;
   /** S-491: Gas is reading the list for a case it was not asked to look for. */
@@ -143,13 +147,16 @@ export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string): { flow:
 }
 
 export const PAGE_CLOSED = "ACGME's page closed while you were away. Sign in again.";
+export const KEEPS_CLOSING = "ACGME's page keeps closing, so Gas stopped opening it. Try again later.";
+/** S-475: Gas opens the page by itself until it has closed this often in a row with none loaded between. */
+export const MOST_CLOSES = 3;
 
 /** S-246: the system closed ACGME's page. A sent case stays on its list check; any other starts over. Nothing runs. */
-export function pageClosed(flow: Flow) {
+export function pageClosed(flow: Flow, note = PAGE_CLOSED) {
   return out(
     flow.step === "submitted"
-      ? { ...flow, learning: undefined, note: PAGE_CLOSED }
-      : { step: "open", note: PAGE_CLOSED },
+      ? { ...flow, learning: undefined, note }
+      : { step: "open", note },
   );
 }
 
@@ -163,7 +170,7 @@ export function learnPage(
   const trial = trialSite(path, kind, ctx.base);
   const script =
     kind === "entry"
-      ? buildStructureScript(ctx.map, trial)
+      ? buildStructureScript(ctx.map, trial, true)
       : buildListReadScript(ctx.map, trial);
   return out(
     {
@@ -195,17 +202,21 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
  * S-529: after the resident's pick or tick on the page. The page is only read, never filled: "Read the page again" puts
  * back whatever differs from the case, so doing that unasked would undo, unseen, what the resident changed on purpose.
  */
-const onCard = (card?: MatchCard) => Object.fromEntries((card?.rows ?? []).map((r) => [r.id, r.onPage]));
+const onCard = (card?: MatchCard) =>
+  Object.fromEntries((card?.rows ?? []).filter((r) => r.status === "match").map((r) => [r.id, r.onPage]));
 export const lookScript = (ctx: FlowContext, card: MatchCard) =>
   buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), null, onCard(card));
 
 /**
  * S-560: after a tap about one field, whose value is on the case by now. Only that field is filled, or none when the page
  * has it already, and the whole form is read. What the resident changed in any other stays, and the card says To check.
+ * S-609: the form is asked first what it has for that field, as ACGME's word for the new one may be remembered.
  */
 export function readAfter(ctx: FlowContext, flow: Flow, only: string | null) {
-  const script = buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), only, onCard(flow.card));
-  return out({ step: "checking", ...entered(flow) }, [{ type: "inject", script }]);
+  const again = readAgain(ctx, flow);
+  if (only !== null) return out({ ...again.flow, only: { id: only, shown: onCard(flow.card) } }, again.effects);
+  const script = buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), null, onCard(flow.card));
+  return out(again.flow, [{ type: "inject", script }]);
 }
 
 /** The filled form with the card that reading gives. All else stays, a note with a reason too. The same flow when nothing is new. */
@@ -233,13 +244,14 @@ function onListSeen(ctx: FlowContext, flow: Flow, list: ListMessage, data: strin
   return out(read.flow, [...held.effects, ...read.effects]);
 }
 
-/** Fills a form that was checked, or first puts the words it has on the case (S-360). */
-function fillWith(ctx: FlowContext, learned: LearnedSite, fields: Record<string, FieldShape>): Effect {
+/** Fills a form that was checked, or first puts the words it has on the case (S-360). `only`: that field alone (S-609). */
+function fillWith(ctx: FlowContext, learned: LearnedSite, fields: Record<string, FieldShape>, only?: Flow["only"]): Effect {
   const site = siteWith(learned, ctx.base);
-  const offers = rememberedOffers(ctx.pairs ?? [], ctx.intended, (id) => fields[id]?.options ?? []);
+  const asked = only ? ctx.intended.filter((f) => f.id === only.id) : ctx.intended;
+  const offers = rememberedOffers(ctx.pairs ?? [], asked, (id) => fields[id]?.options ?? []);
   return offers.length
     ? { type: "spell", offers, script: buildStructureScript(ctx.map, site) }
-    : { type: "inject", script: buildFillScript(ctx.map, ctx.intended, site) };
+    : { type: "inject", script: buildFillScript(ctx.map, ctx.intended, site, only?.id, only?.shown) };
 }
 
 /** A message from the ACGME tab. */
@@ -302,7 +314,8 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
     }
     const problems = structureProblems(ctx.map, ctx.c.kind, structure.fields);
     if (problems.length) return out({ step: "unhealthy", problems, ...kept });
-    return out({ step: "checking", ...kept }, [fillWith(ctx, ctx.learned, structure.fields)]);
+    const { only } = flow;
+    return out({ step: "checking", ...kept, ...(only ? { only } : {}) }, [fillWith(ctx, ctx.learned, structure.fields, only)]);
   }
 
   const fill = parseFillMessage(data);
@@ -324,7 +337,9 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         note:
           submit.reason === "button"
             ? "Gas could not find one Submit button on the form, so it pressed nothing. Submit on ACGME's page yourself, then open your case list."
-            : `Gas pressed nothing: these fields changed after you checked them: ${submit.differs.join(", ")}. Read it again.`,
+            : submit.reason === "form"
+              ? `Gas pressed nothing: ACGME's page still needs ${submit.differs.join(", ")}. Set it there, then tap Check the form again.`
+              : `Gas pressed nothing: these fields changed after you checked them: ${submit.differs.join(", ")}. Read it again.`,
       });
     if (
       flow.step !== "filled" ||
@@ -376,7 +391,12 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         });
       effects.push({ type: "learned", learned: l });
     }
-    if (!list.rows.length) return out({ ...flowNext, note: NO_ROWS }, effects);
+    if (!list.rows.length) {
+      // S-494: one empty table may still be filling (S-493); a second one can be the list of a resident with no case yet.
+      // Only for a submitted case: letting that go always asks, and a held one that was missed is let go in one tap.
+      const sent = flow.step === "submitted" && !flow.held && !flow.seen;
+      return out({ ...flowNext, ...(sent ? (flow.empty ? { missed: true as const } : { empty: true as const }) : {}), note: NO_ROWS }, effects);
+    }
     const found = findOnList(
       ctx.c.caseId,
       flow.caseDate ?? ctx.c.date,
@@ -404,7 +424,7 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         }
       : {
           ...flowNext,
-          ...(flow.held ? (labelled ? { seen: true as const } : flow.again ? {} : { missed: true as const }) : {}),
+          ...(labelled ? { seen: true as const } : flow.again ? {} : { missed: true as const }),
           note: labelled
             ? flow.held
               ? `Your list shows ${ctx.c.caseId}, but Gas could not match one entry by its date and case number. Compare it with this case on ACGME.`
