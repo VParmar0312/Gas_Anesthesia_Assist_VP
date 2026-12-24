@@ -6,6 +6,21 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### UltraCode sessions 6, 7 and 8, the close • 23 to 24 Dec 2026 UTC • Claude Opus 5.6 on the Mac
+- D-122. Same branch, claude/ultracode-s6. 174 rows closed since 750681c9, 204 added, 72 of those still open.
+- After the entry below: 7a and 7b finished (S-353 to S-356, S-360, S-095, S-096, S-471, U7.3 preferences by hand), a second bug bash
+  (S-520 to S-584), U8.2 (S-548 to S-551), U8.1 on the simulator: 3 kill tests, the 7 smoke flows walked by hand, the update from
+  the TestFlight build killed at four points, 58 of 58 cases (`ops/guides/DEVICE-SMOKE.md`).
+- U7.5 to U7.8 not built. S-099 open (no real notification seen). S-247 open (needs the app-resizability skill).
+- Found late and mended: S-648 (severity 4, calculators in the TestFlight build), S-651 (severity 4, a newborn's case took the
+  mother's weight), S-655 (a case pressed once could be pressed again by Submit all after a backup or a reset).
+- Independent reads: every app commit. The third and fourth reads still found faults in the lead's own repairs; each is in
+  S-651 to S-656.
+- Incidents, beside those below: a reviewer deleted a file named "a" in the shared scratch folder that it had not made (contents
+  unknown); one reviewer's search printed ledger rows; four agents each ran one check outside the queue; one agent made and
+  removed an empty /tmp/x. Nothing in the repository was touched by any of them.
+- Tests 2,767 -> 3,797; e2e -> 161. Gates scratch/ultracode/s6/gate/s8-reads (e0f0fbf4) and s8-close.
+
 ### UltraCode sessions 6 and 7, and a start on 8, one sitting • 22 to 23 Dec 2026 PST • Claude Opus on the Mac
 - D-122. Branch claude/ultracode-s6, aa3a9f9b to 6bac6ddd, 51 commits.
 - 6a done: S-237, S-238, S-344 to S-349 (one record per case, ADR-007). 6b: S-343, S-240, S-245, S-350, S-460 part 1, S-351,

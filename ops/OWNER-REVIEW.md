@@ -18,7 +18,7 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
-## Ranked list for the owner • after UltraCode sessions 6 and 7 (one sitting) • 23 December 2026
+## Ranked list for the owner • after UltraCode sessions 6, 7 and 8 (one sitting) • 24 December 2026 UTC
 
 This list replaces the one from the end of session 5. Most important first; each line names the item that holds the
 choices and the default.
@@ -30,17 +30,20 @@ choices and the default.
 | 3 | **Two letters to send** (S-362) | Read, fill in and send: ASRA and MHAUS, both ready | The answers can take weeks |
 | 4 | **GAS2-S5-12: two lines on the malignant hyperthermia page** (S-367) | Ask one attending: cold gastric and bladder lavage; the urine output target | Both lines stay as they are until then |
 | 5 | **GAS2-34: the email sign-in code** | Custom SMTP in Supabase, then one sign-in on the phone (C-06a) | Accounts, sync and AI suggestions for anyone but you |
-| 6 | **GAS2-S6-1 to S6-9: nine defaults from this sitting** | Skim; silence keeps each default | Nothing |
-| 7 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
-| 8 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
-| 9 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
-| 10 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
-| 11 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; the weight map of S-098, which stays off until then) | Ask one attending | S-152 and the dose for a typed weight |
-| 12 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Nothing; the defaults hold |
-| 13 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
-| 14 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
-| 15 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
-| 16 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
+| 6 | **GAS2-S8-1: the AI suggestions card** | Choose (a), (b) or (c) for its words | The App Store build: the card is inaccurate for the plan form |
+| 7 | **GAS2-S8-2: sign-in records after an account is deleted** | Look at Authentication, Audit Logs in Supabase and turn the database copy off | The privacy policy's promise |
+| 8 | **GAS2-S8-4: should the phone's own backup hold your cases** | Choose (a) no, as now, or (b) yes | Nothing; the default is (a) |
+| 9 | **GAS2-S6-1 to S6-8, S7-1 to S7-8, S8-3: defaults from this sitting** | Skim; silence keeps each default | Nothing |
+| 10 | **GAS2-S4-4: crisis screens at the largest text size** | Choose (a), (b) or (c) for the list, (a) or (b) for the title | S-192, S-199, and with them S-089 |
+| 11 | **GAS2-S4-2: how many digits a calculator shows** | Choose (a), (b) or (c) | S-194 |
+| 12 | **GAS2-PROD-2: set up gas-prod** | Say yes to (a) before session 9 and add the Anthropic key | The App Store build |
+| 13 | **A consenting resident for the first live filing** (D-31, D-73) | Name one, after V2 is complete | Filing is proved on the mock only until then |
+| 14 | **Other attending rulings** (TestFlight list items 388 to 390 and 417: babies under 1 year; GAS2-S2-14 the focal dose; GAS2-S5-6 the burn age cut-off; the weight map of S-098, which stays off until then) | Ask one attending | S-152 and the dose for a typed weight |
+| 15 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Nothing; the defaults hold |
+| 16 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
+| 17 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
+| 18 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 19 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
 ## From UltraCode session 6a (22 December 2026)
 
@@ -70,7 +73,7 @@ step 1. Default: (a), the approved place.
 **GAS2-S6-5: deploy the case builder again on gas-dev (S-498).** Where: `supabase/functions/case-build`. The app now takes
 out more dates of birth, record numbers and ages over 89 before it sends a plan. The server reads the text a second time
 with its own copy of the rules; that copy is regenerated in the repository but the running function (v13) still has the
-older one. The phone's reading comes first, so nothing more is sent than before. Choices: (a) a session deploys it on your
+older one. The names rules of S-572, S-627 to S-631 and S-640 wait for the same deploy. The phone's reading comes first, so nothing more is sent than before. Choices: (a) a session deploys it on your
 yes, as for v12 and v13; (b) leave it to the next deploy. Default: (b).
 
 **GAS2-S6-6: "dec 8" typed alone between commas (S-498).** Where: any typed plan or note. It can be 8 December or 8 mg of
@@ -90,9 +93,7 @@ Choices: (a) the approved words; (b) add a line that says so. Default: (a).
 today's date, and says to check them all. Saved without a change, cases finished since the old date add 0 until Gas files
 them (35 becomes 31). Choices: (a) as built, low and never double; (b) open it with blank fields. Default: (a).
 
-**GAS2-S6-9: a word the ACGME form has no box for (S-360).** Where: the match card, when filing. Site and attending can be
-edited in Gas; an airway, line or monitor word cannot (S-523), so the card says to submit on ACGME's own page. Choices: (a)
-as built until S-523; (b) add "Leave this out on ACGME". Default: (a).
+(GAS2-S6-9 is gone: since S-523 an airway, line or monitor word can be edited in Gas, so its question no longer arises.)
 
 **GAS2-S8-1: the AI suggestions card (S-549).** Where: the card that asks before a plan is sent for suggestions. It says the text goes
 "as you accepted it on the review screen". That is true for a pasted plan. The plan form cleans the text on Save, sends it, and then says

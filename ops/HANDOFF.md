@@ -38,9 +38,10 @@ first ask what is completely logged on ACGME (S-353), and Progress can start fro
 **Sessions 6b, 7a and 7b are done:** also Progress on one
 measure with ACGME's totals (S-096, S-471, S-356, S-542), the backup reminder and full backup (S-095), Submit all behind one
 tap that still names every case (S-360), a second bug bash and its fixes (S-520 to S-584), and four rounds of independent reads.
-**Session 8:** U8.2 (papers check) is done and gave S-548 to S-551; U8.3 fixes are done; U8.1 proof 2 (backups, refused writes,
-kills, the update from the TestFlight build's own storage) is done on the simulator and gave S-585 to S-598
-(`ops/guides/DEVICE-SMOKE.md`). What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
+**Session 8:** U8.2 (papers check) is done and gave S-548 to S-551; U8.3 fixes are done; U8.1 (backups, refused writes,
+kills, the update from the TestFlight build's own storage, the seven smoke flows by hand) is done on the simulator and gave S-585 to
+S-598, S-648 and S-650 to S-656 (`ops/guides/DEVICE-SMOKE.md`); names in typed notes and small-letter titles are S-627 to S-631 and
+S-640. Left of session 8: a real phone, VoiceOver and the live ACGME form. What is still open is in `ops/BATON.md`. **Before the next TestFlight build is installed over an
 older one, export a full backup; do not go back to an older build after it** (phone pack step 1a).
 
 **Lessons (sessions 6 and 7).** (1) A reader of free text needs three answers: right, wrong and "cannot tell". The first
@@ -624,10 +625,10 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-23, UltraCode sessions 6 and 7)
+## 3. Starting checks (expected 2026-12-24 UTC, after UltraCode sessions 6, 7 and 8)
 
-**Now** (69dce6ab, gate `scratch/ultracode/s6/gate/units-360/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
-in about 6 minutes on a quiet Mac): tests 3,311 of 3,311 (3,245 at 6bac6ddd); e2e 90 of 90 (70 before S-360); journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
+**Now** (gate `scratch/ultracode/s6/gate/s8-close/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
+in about 8 minutes on a quiet Mac): tests 3,797 of 3,797; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
 enforced failures; date-text-check 0 raw dates. New scripts, each exit 0 on the web export: `s6-crisis-dose-check.js` (115), `s6-crisis-age-check.js`
 (70), `file-screen-check.js` (28), `dose-for-weight-check.js`, `not-my-case-check.js`, `s7-dose-jump-check.js` (228 ok), and `kill-test.py` on a simulator
 (`ops/guides/DEVICE-SMOKE.md`). On a loaded Mac the S-460 timing test (100 ms) can fail; run it alone before believing it. Known to

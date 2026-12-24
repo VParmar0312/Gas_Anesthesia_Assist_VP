@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode program, Claude Opus 5.6 on the Mac, same sitting (D-122): the ends of sessions 6 and 7, then session 8 proofs |
-| Updated | 2026-12-24 00:45 UTC, same sitting (D-122) |
+| Held by | UltraCode program, Claude Opus 5.6 on the Mac: sessions 6, 7 and 8, one sitting (D-122), closed |
+| Updated | 2026-12-24 UTC |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this commit (docs only). App code: 4e05118b, 3,490 of 3,490 tests, tsc, lint and content 0. `main` = 94379551; the gate was last green (13 of 13) on 607a97bf (scratch/ultracode/s6/gate/s7-landed) |
-| Last reviewed commit | 750681c9 (app changes of 041809f3 and 750681c9 read by the session 6 lead, nothing to fix) |
-| Starting checks | 3,490 tests; the rest in HANDOFF section 3 |
-| Row in hand | Being built or reviewed in worktrees under scratch/ultracode/nx.noindex/wt: s7-560 (S-560, S-523, S-561), s7-565 (S-565 to S-569), s7-572 (S-572, S-573), s7-552 (S-552, S-553, S-555 to S-559, S-580), s7-581 (S-581, S-167). Independent reads of 8a9899b7, 607a97bf and 4e05118b, and the U8.1 proofs over backups and storage stops, are running. Nothing of these is on this branch yet |
-| Next step | Land each unit as its own commit after its mend is read by someone else and the full checks pass (S-572 also needs `npm run gen:case-build` and `npm run eval:deid`). Then S-578, S-582, S-583 (each waits for the unit that has its file), the simulator half of U8.1, the final gate, `main`, and the records |
-| Uncommitted intentions | None. Seen on the iPhone SE simulator today, mock host only: Next on the number pad, ACGME's spelling after a finger tick, Submit all stopping at a replaced word, an imported list marked as on ACGME, a plan pasted into a sent case, an attending's preference removed and brought back. Native looks still to do: S-353 on the older log, S-514, S-515, "Not my case" in the batch, the held older case |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md. The eight larger changes are approved (D-118, rows S-344 to S-362). GAS2-S5-7 to S5-10 are answered (D-119). Two letters wait for the owner; S5-13 to S5-16 are answered (D-121; S-460 is built in 6b); S5-6 is a small one |
+| Last pushed commit | the closing docs commit. App code: cb13b71c or the small mends after it (see RUNLOG, first entry) |
+| Last reviewed commit | 750681c9 by the session 6 lead; every app commit of sessions 6 to 8 was read by an independent agent |
+| Starting checks | 3,797 tests; e2e 161; the rest in HANDOFF section 3 |
+| Row in hand | None |
+| Next step | S-002 is the ledger's next row and needs an iPhone. Without one: S-247 (iPhone Duo pass, needs Xcode's app-resizability skill), then the severity 3 rows of this sitting: S-664, S-661, S-654, S-519, S-524. Session 9 of the program (release) waits for GAS2-PROD-2 and GAS2-L17-1 |
+| Uncommitted intentions | None. Not looked at on a simulator: S-353 with an older log, S-515, the held older case, S-524 (a value the page chose), VoiceOver, Reduce Motion, a phone with a home bar for S-611. Nothing was tried on the live ACGME form (S-459) |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
 ## Hand-over note
