@@ -14,7 +14,7 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - Tests 3,800 -> 3,811. Gate scratch/ultracode/s247/gate2, 13 of 13. Not seen on a real iPhone Duo.
 
 ### UltraCode sessions 9 and 10 • 24 Dec 2026 • Claude Opus 5.6 on the Mac
-- Same branch, claude/ultracode-s6, from 3d79914f. 83 rows closed, 94 added, 64 of those still open. Eleven units, each built in
+- Same branch, claude/ultracode-s6, from 3d79914f. 84 rows closed, 94 added, 63 of those still open. Eleven units, each built in
   a worktree, read by another agent, mended, landed and tested again here.
 - Large text on every tab; the ends of a case; filing corrections (S-495 to S-497, S-768); damaged records and restores; whose weight
   and age a line gives (S-690 to S-695, S-760, S-803 to S-806); identifiers in the plan form, own items and saved notes (S-700 to S-708,

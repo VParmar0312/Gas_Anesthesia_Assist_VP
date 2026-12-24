@@ -19,8 +19,8 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
-**UltraCode sessions 9 and 10 (24 Dec 2026, same branch).** 83 rows closed; what they are is in `ops/RUNLOG.md`. Left in part: S-760 (S-807,
-S-812), S-709, S-710 (S-786), S-791, S-723 (needs a look on the iPhone SE with the keyboard up), S-732 (waits on GAS2-S4-4), S-695, S-687,
+**UltraCode sessions 9 and 10 (24 Dec 2026, same branch).** 84 rows closed; what they are is in `ops/RUNLOG.md`. Left in part: S-760 (S-807,
+S-812), S-709, S-710 (S-786), S-791, S-732 (waits on GAS2-S4-4), S-695, S-687,
 S-665, S-654. **Before the next AI build is used,** the edge functions want a redeploy: `supabase/functions/_shared/deidentify.ts` changed, and a deployed
 function with the older rules can refuse text that Gas now allows (HTTP 422, `_shared/request.ts`). That is the owner's step.
 

@@ -20,7 +20,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Starting checks | 4,131 tests; the rest in HANDOFF section 3 |
 | Row in hand | None |
 | Next step | S-807 and S-808 (whose weight, older pages and board cases), then S-776 to S-781 (attending and names), S-795 (set-up pages at the largest text), S-797 (a refused restore on a sound list) |
-| Uncommitted intentions | None. To look at on a simulator: S-723 (iPhone SE, keyboard up), a note added to a case ("mom 31F 82 kg") and its undo, "1 case not counted", the open question on a filed case, S-726. Nothing was tried on the live ACGME form (S-459) |
+| Uncommitted intentions | None. To look at on a simulator: a note added to a case ("mom 31F 82 kg") and its undo, "1 case not counted", the open question on a filed case, S-726. Nothing was tried on the live ACGME form (S-459) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
