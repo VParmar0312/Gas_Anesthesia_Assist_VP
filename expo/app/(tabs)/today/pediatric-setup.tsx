@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { pediatricPrefill } from "../../../content/caseSizing";
+import { caseMeasures, caseToolLinks, pediatricPrefill } from "../../../content/caseSizing";
 import { assessmentEntries } from "../../../content/catalog";
 import {
   Screen,
@@ -411,15 +411,19 @@ export default function Pediatrics() {
   const params = useLocalSearchParams<{ age?: string; weight?: string; caseId?: string }>();
   const caseId = typeof params.caseId === "string" ? params.caseId : undefined;
   const today = useLocalDay();
-  const prefill = pediatricPrefill(params);
-  const fromCase = !!(caseId || prefill.age || prefill.weight);
-  return loaded ? (
+  const work = useStore(workspaceStore);
+  const linked = pediatricPrefill(params);
+  // S-634: a road that carries only the case (a setup page's row) shows the numbers the case page's own chip gives.
+  const bare = caseId && !linked.age && !linked.weight ? work.data.find((c) => c.id === caseId) : undefined;
+  const prefill = bare ? pediatricPrefill(caseToolLinks(caseMeasures(bare)).find((l) => l.toolId === "pediatric-setup")?.params ?? {}) : linked;
+  const fromCase = !!(caseId || linked.age || linked.weight);
+  return loaded && (!caseId || work.loaded) ? (
     <PediatricForm
       // A page left open past midnight starts over, unless a case opened it: that keeps its numbers and any correction.
       // Opened again from another case, with other case values or none, it starts over too: two children of four years have
       // the same link but for the case (S-484). A new session, started here or in another copy of
       // this page, starts over only a page no case opened (S-472).
-      key={fromCase ? `${caseId} ${prefill.age} ${prefill.weight}` : `${data.startedAt} ${today}`}
+      key={fromCase ? `${caseId} ${linked.age} ${linked.weight}` : `${data.startedAt} ${today}`}
       session={data}
       stale={localDate(new Date(data.startedAt)) !== today}
       prefill={prefill}

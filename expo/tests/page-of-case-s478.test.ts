@@ -266,6 +266,25 @@ test("S-484: saved again from a road that gives no numbers, a case corrected lat
   assert.match(changed.cautions.join(" "), /^From the case: age 48 months, weight 15 kg\..* Saved here before the case changed, .*weight 14 kg\./);
 });
 
+test("S-634: opened with only the case, the pediatric page shows what the case's own chip gives, and a later correction", async (t) => {
+  const data = await stores(t);
+  const says = (planText: string) => data.workspaceStore.update((all) => all.map((c) => (c.id === "a" ? { ...c, planText } : c)));
+  await says("4 yo 17 kg tonsillectomy");
+  const page = pediatric(data);
+  const seen = page.open({ caseId: "a" });
+  assert.deepEqual(seen.fields, ["48", "17"]);
+  assert.match(seen.cautions.join(" "), /^From the case: age 48 months, weight 17 kg\./);
+  seen.type(WEIGHT, "14");
+  await page.look().press(SAVE);
+  assert.deepEqual(page.open({ caseId: "a" }).fields, ["48", "14"]);
+  await says("4 yo 15 kg tonsillectomy");
+  const changed = page.open({ caseId: "a" });
+  assert.deepEqual(changed.fields, ["48", "15"]);
+  assert.match(changed.cautions.join(" "), /Saved here before the case changed, .*weight 14 kg\./);
+  await says("45F 82 kg TKA");
+  assert.deepEqual(page.open({ caseId: "a" }).fields, ["48", "14"], "an adult's weight is never a child's: what was saved for the case stays");
+});
+
 test("S-478: the pediatric page names its case, and says when the case is gone", async (t) => {
   const data = await stores(t);
   const page = pediatric(data);
