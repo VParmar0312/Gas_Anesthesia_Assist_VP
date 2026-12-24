@@ -157,6 +157,32 @@ test("U7.3: on a page with its own message line, \"Saved\" takes the place of \"
   assert.deepEqual(draw(), []);
 });
 
+test("U7.3: at the largest text \"Saved\" stays on the page: the footer's message would cover the OR tab's Crisis chip", async (t) => {
+  const a = await app(t, [mk("1")]);
+  await a.log("1");
+  const large = { "react-native": { useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 3.571 }) }, "components/ui/Row": { ACCESSIBILITY_SCALE: 1.786 } };
+  const ask = screen("features/attending/AskAfterLog.tsx", a.data, { ...a.modules, ...large });
+  const said: string[] = [];
+  const draw = (where = "page") => ask.draw("AskAfterLog", { where, say: (m: string) => said.push(m) });
+  assert.deepEqual(draw("footer"), []);
+  press(draw(), "Anything Attending A prefers?");
+  draw().find((n) => n.type === "Field")!.props.onChange("Art line first, MRN 12345678");
+  await press(draw(), "Save preference");
+  assert.deepEqual(said, [], "nothing for the footer");
+  assert.deepEqual(draw("footer"), []);
+  assert.deepEqual(draw().map((n) => [n.type, n.props.message]), [["Toast", "Saved to Attending A's preferences. Taken out on this phone: 1 record or ID number."]]);
+});
+
+test("U7.3: an attending corrected after the case was logged is the one asked about, and the note is kept under", async (t) => {
+  const a = await app(t, [mk("1")]);
+  await a.log("1");
+  await a.data.acgmeCaseStore.update((v) => v.map((c) => (c.caseId === G("1") ? { ...c, attending: "Attending C" } : c)));
+  press(a.line(G("1")), "Anything Attending C prefers?");
+  a.line(G("1")).find((n) => n.type === "Field")!.props.onChange("Art line first");
+  await press(a.line(G("1")), "Save preference");
+  assert.deepEqual(a.data.attendingPrefsStore.snapshot().data.map((x) => [x.name, x.items]), [["Attending C", ["Art line first"]]]);
+});
+
 test("U7.3: a field with text in it is not taken by the next logged case; an empty one is", async (t) => {
   const a = await app(t);
   const c = (id: string) => casePageOf(id, G(id)).draft;
