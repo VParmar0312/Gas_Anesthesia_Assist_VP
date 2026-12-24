@@ -167,7 +167,7 @@ test("U3.5 copy fix (rule 8): the older-log offer is two short sentences whose v
   assert.doesNotMatch(offer?.text ?? "", /;|Older log/);
   assert.doesNotMatch(offer?.text ?? "", /backup|this log|History/);
   // The row it names is the fold's own title.
-  assert.match(flat("features/log/OlderHistory.tsx"), /title=\{`Older log \(\$\{data\.length\}\)`\}/);
+  assert.match(flat("features/log/OlderHistory.tsx"), /title=\{loaded && !error \? `Older log \(\$\{data\.length\}\)` : "Older log"\}/);
 });
 
 test("U3.5 design fix (rules 2, 9): the older-log banner has no card of its own, so it reads as part of the empty list", () => {

@@ -72,9 +72,11 @@ export function StartingTotalsEntry() {
     <View style={{ gap: 8 }}>
       <RowGroup>
         <Row
-          title={saved ? "ACGME totals" : "Start from your ACGME totals"}
+          title={saved || error ? "ACGME totals" : "Start from your ACGME totals"}
           detail={
-            saved
+            error
+              ? "Could not be read."
+              : saved
               ? `From ${dateTitleIn(saved.asOf, today)}, typed by you. Update or clear them here.`
               : "Optional. For cases that are on ACGME and not in Gas."
           }

@@ -35,7 +35,7 @@ import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { CHECK_LIST } from "../content/acgme/filingScreen";
 import { localDate } from "../features/QuickLog";
 import { StoreHealth } from "../features/StoreHealth";
-import { NOT_COUNTED } from "../content/storeHealth";
+import { NOT_COUNTED, TARGETS_UNREAD } from "../content/storeHealth";
 import { WeeklyReminderOptIn } from "../features/FilingReminder";
 import { FinishChips } from "../features/review/FinishChips";
 import { submitAllCount } from "../content/acgme/filingRun";
@@ -418,6 +418,7 @@ export default function WeeklyReviewScreen() {
           <Section>
             <Heading>Behind pace</Heading>
             {residency && !unread.pace ? short : null}
+            {residency && !unread.pace && unread.targets ? <Txt muted size={13}>{TARGETS_UNREAD}</Txt> : null}
             {unread.pace ? (
               <Txt muted>{NOT_COUNTED}</Txt>
             ) : !paceLoaded ? (

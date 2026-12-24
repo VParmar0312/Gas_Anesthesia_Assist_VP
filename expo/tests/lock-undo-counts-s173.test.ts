@@ -118,7 +118,7 @@ test("S-174: Today's Repeat last draws Undo and undoes only through receiptUndo,
 test("S-176: Logged (n) on the Log tab waits for the case log and leaves the sample out", () => {
   const list = flat(fileText("features/CaseList.tsx"));
   assert.match(list, /import \{ isSample, withoutSamples \} from "\.\.\/content\/sample";/);
-  assert.match(list, /title=\{cases\.loaded \? `Logged \(\$\{withoutSamples\(cases\.data\)\.length\}\)` : "Logged"\}/);
+  assert.match(list, /title=\{cases\.loaded && !cases\.error \? `Logged \(\$\{withoutSamples\(cases\.data\)\.length\}\)` : "Logged"\}/);
   assert.doesNotMatch(list, /`Logged \(\$\{cases\.data\.length\}\)`/, "never the raw length, sample included");
 });
 

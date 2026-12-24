@@ -23,7 +23,7 @@ import { withoutSamples } from "../content/sample";
 import { notInFile } from "../content/storeHealth";
 
 export default function ExportCases() {
-  const { data: cases, loaded: logLoaded } = useStore(acgmeCaseStore);
+  const { data: cases, loaded: logLoaded, error } = useStore(acgmeCaseStore);
   const { exported, pagesLoaded } = useGivenLog();
   const loaded = logLoaded && pagesLoaded;
   const counting = useProgressLog();
@@ -44,7 +44,8 @@ export default function ExportCases() {
     <Accordion title="Export cases" tone="slate">
       <Txt muted size={13}>
         {/* U3.7 (S-083): the welcome sample is not exported, so it is not counted here. */}
-        {`${withoutSamples(cases).length} cases. Exports stay on this device until you share them; choose where they go.`}
+        {/* S-788: a log that could not be read has no count. */}
+        {`${error || !logLoaded ? "" : `${withoutSamples(cases).length} cases. `}Exports stay on this device until you share them; choose where they go.`}
       </Txt>
       <Check
         label="Include private labels, notes, tags and complications in the CSV"

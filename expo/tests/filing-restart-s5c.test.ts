@@ -173,7 +173,7 @@ test("S-253: the Log tab draws them unfolded beside Ready to file, for a residen
   );
   assert.match(list, /<WaitingList waiting=\{waiting\} onOpen=\{\(c\) => router\.push\(`\/file\/\$\{c\.caseId\}`\)\} \/>/);
   assert.ok(list.indexOf("<WaitingList") < list.indexOf("<ReadyList"));
-  assert.ok(list.indexOf("<ReadyList") < list.indexOf("title={cases.loaded ? `Logged ("), "above the fold row");
+  assert.ok(list.indexOf("<ReadyList") < list.indexOf("title={cases.loaded && !cases.error ? `Logged ("), "above the fold row");
 });
 
 /* S-252 */

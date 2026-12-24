@@ -65,6 +65,8 @@ export const notInFile = (unread: number, file = "file") =>
 export const NOT_COUNTED = "Cannot be counted";
 /** Said beside a count of the case log's own cases when the older log could not be read. */
 export const OLDER_NOT_COUNTED = "Older cases not counted";
+/** S-789: said where the resident's own targets would have been counted against. */
+export const TARGETS_UNREAD = "Your own targets could not be read, so these are ACGME's minimums.";
 /** S-739: said beside a count that leaves out `unread` cases; "" when it leaves out none. */
 export const notCounted = (unread: number) => (unread ? `${unread} case${unread === 1 ? "" : "s"} not counted` : "");
 

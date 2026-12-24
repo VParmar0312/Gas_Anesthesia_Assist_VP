@@ -245,11 +245,11 @@ test("U3.7 fix pass 3: Set up copies the stored site and attending in, so Done n
 test("U3.7: Today mounts the sheet, and the use question waits while it asks", () => {
   const today = flat("app", "(tabs)", "today", "index.tsx");
   assert.match(today, /const firstRunShowing = storesLoaded && showFirstRunSheet\(p, logged\.data\);/);
-  assert.match(today, /storesLoaded && showUseQuestion\(p, welcomeShowing\) && !firstRunShowing \? \( <UseQuestion \/> \) : null\}/);
+  assert.match(today, /storesLoaded && !error && showUseQuestion\(p, welcomeShowing\) && !firstRunShowing \? \( <UseQuestion \/> \) : null\}/);
   assert.equal((today.match(/<FirstRunSheet \/>/g) ?? []).length, 1);
   assert.ok(today.indexOf("<WelcomeDemo />") < today.indexOf("<FirstRunSheet />"));
   // One first-run card at a time: the Today training card waits while the first-run card asks.
-  assert.match(today, /\{loaded && showTrainingQuestion\(p\) && !firstRunShowing \? \( <TrainingQuestion \/> \) : null\}/);
+  assert.match(today, /\{loaded && !error && showTrainingQuestion\(p\) && !firstRunShowing \? \( <TrainingQuestion \/> \) : null\}/);
   assert.ok(today.indexOf("<FirstRunSheet />") < today.indexOf("<TrainingQuestion />"));
 });
 

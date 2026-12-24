@@ -692,14 +692,15 @@ export default function Home() {
       {todayCrisisSlot(fontScale, locked) === "tools" ? <TodayTools /> : null}
       {/* S-010 (03 §6 rule 1): on a clean phone, the product working comes first. */}
       <WelcomeDemo />
-      {storesLoaded && showUseQuestion(p, welcomeShowing) && !firstRunShowing ? (
+      {/* S-790: an answer that is saved and could not be read is not asked for again. */}
+      {storesLoaded && !error && showUseQuestion(p, welcomeShowing) && !firstRunShowing ? (
         <UseQuestion />
       ) : null}
       {/* U3.7 (S-083): after the sample's count line, one card offers the sheet that asks what the first real case
           needs; the Today training card waits behind it (one first-run card at a time). */}
       <FirstRunSheet />
       {/* S-173 (B-14b): it hides itself while locked. */}
-      {loaded && showTrainingQuestion(p) && !firstRunShowing ? (
+      {loaded && !error && showTrainingQuestion(p) && !firstRunShowing ? (
         <TrainingQuestion />
       ) : null}
       {todayOrder(p.use).map((section) =>

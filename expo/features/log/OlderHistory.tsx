@@ -77,7 +77,7 @@ export function OlderHistory() {
     <>
       <RowGroup>
         <Row
-          title={`Older log (${data.length})`}
+          title={loaded && !error ? `Older log (${data.length})` : "Older log"}
           expanded={open}
           hint={open ? "Hides the older log." : "Shows the cases kept in the older log."}
           onPress={() => setOpen((o) => !o)}

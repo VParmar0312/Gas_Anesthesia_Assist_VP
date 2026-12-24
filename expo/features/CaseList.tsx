@@ -28,6 +28,7 @@ import { newestFirst } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { Trashed } from "../content/acgme/trash";
 import { summary } from "./log/caseLine";
+import { useUnread } from "./log/useProgressLog";
 import { useLocalDay } from "../services/useServiceDay";
 import { dayTitleIn } from "../utils/dayTitle";
 import { CaseCard, SwipeRow } from "../components/flow";
@@ -43,6 +44,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   const trash = useStore(trashStore);
   const { data: older } = useStore(caseStore);
   const filing = useCurrentFilings();
+  const { short } = useUnread();
   const router = useRouter();
   // W-10 (D-49): every complete case not yet submitted or filed, oldest first.
   const reviews = useFilingReviews();
@@ -151,7 +153,8 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
             other count does; the sample's own row says it is never counted. */}
         <RowGroup>
           <Row
-            title={cases.loaded ? `Logged (${withoutSamples(cases.data).length})` : "Logged"}
+            title={cases.loaded && !cases.error ? `Logged (${withoutSamples(cases.data).length})` : "Logged"}
+            detail={short || undefined}
             expanded={open}
             hint={open ? "Hides the logged cases." : "Shows every logged case, newest first."}
             onPress={() => setOpen((o) => !o)}

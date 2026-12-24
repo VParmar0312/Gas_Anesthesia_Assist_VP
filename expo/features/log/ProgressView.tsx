@@ -30,7 +30,7 @@ import {
   notCountedLine,
   notCountedYet,
 } from "../../content/cases";
-import { NOT_COUNTED, OLDER_NOT_COUNTED } from "../../content/storeHealth";
+import { NOT_COUNTED, OLDER_NOT_COUNTED, TARGETS_UNREAD } from "../../content/storeHealth";
 import { wordFitCap } from "../../content/toolLive";
 import { workdaysLine, workdaysWithoutCase } from "../../content/workdays";
 import {
@@ -246,6 +246,7 @@ export function ProgressView({
         <Txt muted>{NOT_COUNTED}</Txt>
       ) : (
         <>
+          {unread.targets ? <Txt muted>{TARGETS_UNREAD}</Txt> : null}
           {!residency && (
             <Card>
               <Txt bold>Pace and forecast</Txt>

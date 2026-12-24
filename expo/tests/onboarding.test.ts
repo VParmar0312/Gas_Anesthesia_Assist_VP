@@ -83,7 +83,7 @@ test("Z-02e: one first-run card at a time, and the use question fits 375×667", 
   assert.equal(showUseQuestion({}, false), true);
   assert.equal(showUseQuestion({ use: "logger" }, false), false, "asked once");
   const today = read(whereIs("function UseQuestion", "today")[0]).replace(/\s+/g, " ");
-  assert.match(today, /storesLoaded && showUseQuestion\(p, welcomeShowing\)/);
+  assert.match(today, /storesLoaded && !error && showUseQuestion\(p, welcomeShowing\)/);
   assert.match(today, /welcomeShowing = storesLoaded && showWelcomeDemo\(p, \{ cases: workspace\.data\.length, logged: logged\.data\.length \+ cases\.data\.length, \}\)/,
     "the same test WelcomeDemo uses, so exactly one of the two shows");
   // Skip sits in the title row, not as a fifth full-width button under the choices.

@@ -1,11 +1,12 @@
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { milestone } from "../content/acgme/milestones";
 import { progressLog } from "../content/cases";
-import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, workspaceStore } from "./data";
+import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, targetStore, workspaceStore } from "./data";
 
-/** S-735: whether every list a minimum is counted from was read, down to the last case: only then is a count said after a save. */
+/** S-735: whether every list a minimum is counted from was read, down to the last case, and the
+ * resident's own targets (S-789): only then is a count said after a save. */
 export const countsRead = (): boolean =>
-  [acgmeCaseStore, caseStore, workspaceStore, filingStore, startingTotalsStore].map((s) => s.snapshot()).every((s) => s.loaded && !s.error) &&
+  [acgmeCaseStore, caseStore, workspaceStore, filingStore, startingTotalsStore, targetStore].map((s) => s.snapshot()).every((s) => s.loaded && !s.error) &&
   !caseRecords.problems().unread.length;
 
 /**
@@ -26,7 +27,7 @@ export function newMilestone(before: readonly AcgmeCase[], after: readonly Acgme
 let last: { caseId: string; line: string | null } | undefined;
 /** A Quick Log save: the write, then what it reached, which its receipt shows. */
 export async function logNew(rows: readonly AcgmeCase[], acgme: boolean): Promise<void> {
-  await Promise.all([caseStore.load(), startingTotalsStore.load()]);
+  await Promise.all([caseStore.load(), startingTotalsStore.load(), targetStore.load()]);
   const before = acgmeCaseStore.snapshot().data;
   await acgmeCaseStore.update((v) => [...v, ...rows]);
   last = { caseId: rows[rows.length - 1].caseId, line: acgme ? newMilestone(before) : null };

@@ -16,7 +16,7 @@ import { appStores, progressScreen, screen, textIn } from "./helpers/screen";
 const real = createRequire(__filename);
 const TODAY = "2026-12-24";
 const DAMAGED = "{not json";
-const LOG = MARKER, OLDER = "gas:cases:v1", TOTALS = "gas:starting-totals:v1", PREFS = "gas:preferences:v1";
+const LOG = MARKER, OLDER = "gas:cases:v1", TOTALS = "gas:starting-totals:v1", PREFS = "gas:preferences:v1", TARGETS = "gas:targets:v1";
 /** The second case damaged, with the copy before its last change sound: its label is known, so a case logged now is not held. */
 const KNOWN = [previousKey(2), recordKey(2)];
 type Data = ReturnType<typeof appStores>["data"];
@@ -24,9 +24,12 @@ type Tree = ReturnType<ReturnType<typeof screen>["draw"]>;
 const spinal = (n: number, date = "2026-12-22"): AcgmeCase => row(`G-7K3Q${n}`, date, { anesthesia: ["Spinal"] } as Partial<AcgmeCase>);
 const OLD = { id: "o1", month: "2026-11", ageMonths: 480, asa: 2, emergency: false, procedure: "Lap chole", techniques: ["spinal"], credits: [], note: "" };
 
+/** Whether the resident has a target of 60 spinals. */
+let own = false;
 /** One older case, ACGME's totals and a residency start. */
 async function fill(data: Data) {
   await data.caseStore.update(() => [OLD] as never);
+  if (own) await data.targetStore.update(() => ({ spinal: 60 }) as never);
   await data.startingTotalsStore.update(() => startingTotals("2026-11-30", { spinal: 5 }, new Date(2026, 10, 30, 18), null));
   await data.preferencesStore.update((p) => ({ ...p, residencyStart: "2024-07-01", residencyYears: "3" as const }));
 }
@@ -207,6 +210,79 @@ test("S-739: with one of two cases unreadable every count says that it is short,
   // A student has the week alone.
   await data.preferencesStore.update((p) => ({ ...p, role: "student" as const }));
   assert.deepEqual(cards(data).week, ["1 logged", "1 case not counted"]);
+});
+
+// ---- S-787 to S-791 ----
+
+const LIST = {
+  "features/log/logListsModel": real("../features/log/logListsModel"),
+  "features/log/caseLine": real("../features/log/caseLine"),
+  "features/log/olderLogModel": real("../features/log/olderLogModel"),
+  "features/log/QuickLog": { useQuickLog: () => null },
+  "components/ui/usePagedCount": { usePagedCount: (_: string, n: number) => [n, () => {}] },
+};
+
+test("S-787: with ACGME's totals saved and the filing status unreadable, no minimum is counted", async (t) => {
+  const data = await onOldStores(t, "filing");
+  const tree = progress(data);
+  assert.equal(tree.filter((n) => n.type === "Progress" || n.type === "PaceRing").length, 0);
+  assert.equal(under(tree, "Experience progress & requirements")[0], "Cannot be counted");
+  assert.deepEqual(cards(data).pace, ["Cannot be counted"]);
+  assert.deepEqual(under(weekly(data), "Behind pace"), ["Cannot be counted"]);
+  // Without the totals each case counts as it stands.
+  await data.startingTotalsStore.update(() => null);
+  assert.equal(progress(data).filter((n) => n.type === "Progress").length, 15);
+});
+
+test("S-788: the Log tab names a list that could not be read without a number, and says when one case is left out", async (t) => {
+  const titles = (data: Data) =>
+    [["features/CaseList.tsx", "Logged", "default"], ["features/log/OlderHistory.tsx", "Older log", "OlderHistory"]].map(([file, title, part]) => {
+      const n = screen(file, data, LIST).draw(part).find((x) => String(x.props.title ?? "").startsWith(title));
+      return [n?.props.title, n?.props.detail];
+    });
+  const exported = (data: Data) => words(screen("features/ExportCases.tsx", data).draw()).find((x) => /Exports stay/.test(x));
+  const well = await phone(t);
+  assert.deepEqual(titles(well), [["Logged (2)", undefined], ["Older log (1)", undefined]]);
+  assert.match(exported(well)!, /^2 cases\. Exports stay/);
+  assert.deepEqual(titles(await phone(t, LOG))[0], ["Logged", undefined]);
+  assert.match(exported(await phone(t, LOG))!, /^Exports stay/);
+  assert.deepEqual(titles(await phone(t, OLDER))[1], ["Older log", undefined]);
+  assert.deepEqual(titles(await phone(t, recordKey(2)))[0], ["Logged (1)", "1 case not counted"]);
+});
+
+test("S-789: with the resident's own targets unreadable the pages name the numbers as ACGME's minimums", async (t) => {
+  const on = async (...damaged: string[]) => {
+    own = true;
+    return phone(t, ...damaged).finally(() => (own = false));
+  };
+  const says = (tree: Tree) => words(tree).filter((x) => /own targets could not be read/.test(x)).length;
+  const well = await on();
+  assert.deepEqual([says(progress(well)), says(weekly(well))], [0, 0]);
+  const data = await on(TARGETS);
+  assert.ok(data.targetStore.snapshot().error);
+  assert.deepEqual([says(progress(data)), says(weekly(data))], [1, 1]);
+  const before = data.acgmeCaseStore.snapshot().data;
+  await data.acgmeCaseStore.update((v) => [...v, spinal(4)]);
+  const line = screen("features/log/useCountLine.ts", data, { "features/log/logView": real("../features/log/logView") }).module.useCountLine()(before, data.acgmeCaseStore.snapshot().data);
+  assert.equal(line, null, "8 of 40 would hide that the target is 60");
+});
+
+test("S-790, S-791: Today does not ask again what is saved, and unreadable totals are not offered as new", async (t) => {
+  const asks = (data: Data) => {
+    const tree = screen("app/(tabs)/today/index.tsx", data, {
+      "services/useServiceDay": { useLocalDay: () => TODAY },
+      "features/AppLock": { Private: ({ children }: { children: unknown }) => children, useLock: () => ({ locked: false }) },
+      "features/today/todayView": real("../features/today/todayView"),
+      "features/dev/crashProbe": { crashProbe: () => {} },
+    }).draw();
+    return tree.filter((n) => n.type === "Txt").map(textIn).includes("How will you use Gas?");
+  };
+  assert.ok(asks(await phone(t)), "asked once on a phone that has not answered");
+  assert.ok(!asks(await phone(t, PREFS)));
+  const row = (data: Data) => screen("features/log/StartingTotalsSheet.tsx", data).draw("StartingTotalsEntry").find((n) => n.type === "Row")!.props;
+  assert.match(row(await phone(t)).detail, /^From /);
+  const { title, detail, disabled } = row(await phone(t, TOTALS));
+  assert.deepEqual([title, detail, disabled], ["ACGME totals", "Could not be read.", true]);
 });
 
 // ---- The line after a save ----
