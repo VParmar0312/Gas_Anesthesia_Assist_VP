@@ -45,6 +45,27 @@ choices and the default.
 | 18 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
 | 19 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
+## From UltraCode session 9 (24 December 2026)
+
+**GAS2-S9-1: asthma doses from GINA 2026 (V-D52z; for an attending).** Where: Library, albuterol and ipratropium. Gas now shows GINA's
+emergency department schedule from 6 years up, which is written for asthma attacks, not for bronchospasm under anesthesia. Four
+points to confirm: (1) albuterol leads with the moderate dose (4–6 puffs) without the word "moderate"; (2) ipratropium leads with
+0.5 mg nebulized (M&M 7e ch 13) and shows GINA's 0.25 mg beside it; (3) its inhaler dose is now 4 puffs, where v1.0.0 said 2–4;
+(4) IV albuterol 0.25–0.5 mg stays on the page, marked as not in GINA or Stoelting. If nothing is decided, all four stay so.
+
+**GAS2-S9-2: lowest systolic pressure in children (S-403; for an attending).** Where: Pediatric sizing and doses, Vitals. Now 60 mmHg to
+28 days, 70 to 12 months, 70 + 2 × age to 10 years, 90 from 10 years. The source is a review that adapts the PALS table (Sinton 2022,
+Table 2); the AHA page could not be opened (error 403). If nothing is decided, the new limits stay with that source.
+
+**GAS2-S9-3: damaged data of v1.0.0 (S-490).** Where: Today and Storage recovery, only on a phone whose older cases cannot be read.
+Gas offers no Reset there, because it would hide those cases for good; the notice stays, and a full backup restores all but the
+older log. Choices: (a) keep it so; (b) offer Reset for damaged data, with words saying that the old data stays in the raw export.
+Default: (a).
+
+**GAS2-S9-4: three doses where two sources differ (for an attending).** Lidocaine IV during surgery: Barash 9e ch 55 gives a
+0.5–1.5 mg/kg bolus, ch 56 1.5–2 mg/kg; Gas shows 1–1.5. Acetaminophen IV under 2 years: the label's doses there are for fever, not
+pain; Gas does not say so. Magnesium reversal: see S-673. If nothing is decided, the shown values stay.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
