@@ -9,13 +9,12 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { savedName } from "./savedName";
+import { keptOn, onlySaved, savedName } from "./savedName";
 import {
   deidentify,
   findIdentifiers,
   Finding,
   NAME_WORD,
-  oneApostrophe,
   oneSpelling,
   plainLetters,
 } from "../../utils/deidentify";
@@ -673,12 +672,7 @@ export function nameBeforeAge(
   )
     return null;
   const text = before.slice(start, end);
-  if (
-    attendings.some(
-      (a) => a.trim() && oneApostrophe(text.toLowerCase()).includes(oneApostrophe(a.toLowerCase())),
-    )
-  )
-    return null;
+  if (onlySaved(text, attendings)) return null;
   if (lower && isCaseName(core.map((x) => x.w))) return null;
   return { start, end };
 }
@@ -885,7 +879,8 @@ export function parseBoardLine(
   inNote = false,
 ): BoardLine | null {
   const line = oneSpelling(typed);
-  const attendings = staff.map(oneSpelling);
+  const spelled = staff.map(oneSpelling);
+  const attendings = keptOn(line, spelled);
   const removed = removePatientNames(
     line.replace(ROOM, " ").replace(TIME, " "),
     attendings,
@@ -894,13 +889,13 @@ export function parseBoardLine(
   const boardNames = removed.names;
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
   let attending: string | undefined;
-  for (const [i, a] of attendings.entries()) {
-    const [m] = savedName(rest, a);
-    if (m) {
-      attending = staff[i];
-      rest = rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length);
-      break;
-    }
+  // With two saved names on the line, the one after a title or "attending", else the first saved.
+  const saved = spelled.flatMap((a, i) => savedName(rest, a).slice(0, 1).map((m) => ({ i, m })));
+  const cued = saved.find(({ m }) => /\b(?:attending|att|staff|dr)\b[.:]?\s*(?:dr\.?\s*)?$/i.test(rest.slice(0, m.index)));
+  const theirs = cued ?? saved[0];
+  if (theirs) {
+    attending = staff[theirs.i];
+    rest = rest.slice(0, theirs.m.index) + " " + rest.slice(theirs.m.index + theirs.m[0].length);
   }
   // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age

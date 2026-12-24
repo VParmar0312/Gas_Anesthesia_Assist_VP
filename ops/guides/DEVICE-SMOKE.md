@@ -102,3 +102,20 @@ Gas killed at a chosen or random number of storage files, one time in three kill
 entries and 40 pages, 15 with 1,000 and 300, 12 with 1,000 and 1,000. After reopening, each had every case, page and
 receipt once, nothing unreadable and the old stores unchanged. Delete, Restore, a batch and a restored backup are killed at
 every storage step in the tests (tests/case-change.test.ts, tests/case-records.test.ts), not on the simulator.
+
+## The update from the TestFlight build (U8.1), 23 Dec 2026
+
+iPhone SE simulator, iOS 26.2, development build. The code of the build on TestFlight (commit 543a38f) ran first and made its
+own stored data; then today's code opened on the same phone (`scratch/ultracode/s8/upgrade-kill.py`, synthetic cases).
+
+| What | Before | After the update |
+|---|---|---|
+| Log entries | 45 | 45, no field changed |
+| Case pages | 32 | 32, no field changed |
+| Filing receipts | 19 | 19 |
+| Cases in Trash | 6 | 6 |
+| Gas killed at four points of the move, then opened again | 58 records | 58, the same, 4 of 4 |
+
+The same proof with backup files instead of the update (a new phone, both files, either order, refused writes) runs in the
+tests (`expo/tests/old-backups-s585.test.ts`); it found S-585 to S-589 and S-595 to S-598. Not proven: a real phone, and a
+phone whose storage is really full. An older build must not be installed over a newer one: it does not read the new records.

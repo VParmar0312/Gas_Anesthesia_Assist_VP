@@ -278,6 +278,10 @@ test("S-572: a rhythm, blood type, germ or test after \"pt\" is no initial and s
     ["Pt B Lynch TKA", "Pt [NAME] TKA"],
     ["Pt A Posada", "Pt [NAME]"],
     ["Mr. V. Tach", "Mr. [NAME]"],
+    ["Mr. E Coli TKA", "Mr. [NAME] TKA"],
+    ["Mr. M Spike 62M TKA", "Mr. [NAME] 62M TKA"],
+    ["name: M Spike", "name: [NAME]"],
+    ["SEVERE MR, A FIB", "SEVERE MR, A FIB"],
   ])
     assert.equal(clean(text), want);
 });
@@ -301,6 +305,9 @@ test("S-572: a record number with no label goes before a date or a phone, and th
     ["Tellez 3344556 3/4/1960 TKA", "[NAME] [ID] [DATE] TKA"],
     ["3344556 1960-03-04 TKA", "[ID] [DATE] TKA"],
     ["Tellez 3344556 555-123-4567", "[NAME] [ID] [CONTACT]"],
+    ["Tellez 3344551 (555) 123-4567 TKA", "[NAME] [ID] [CONTACT] TKA"],
+    ["Tellez 3344551 555-123-4567", "[NAME] [ID] [CONTACT]"],
+    ["cell 1-555-123-4567", "cell [CONTACT]"],
     ["MRN 1234567 3344556", "[ID] [ID]"],
     ["BP 3/4/1960 120 80 72", "BP [DATE] 120 80 72"],
   ])

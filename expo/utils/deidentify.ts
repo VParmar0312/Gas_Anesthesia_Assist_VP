@@ -436,7 +436,8 @@ const patterns: [IdentifierType, RegExp][] = [
   ["CONTACT", /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g],
   ["CONTACT", /\bhttps?:\/\/\S+|\bwww\.\S+/gi],
   ["CONTACT", /\b(?:\d{1,3}\.){3}\d{1,3}\b/g],
-  ["CONTACT", /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g],
+  // The 1 before an area code stands by itself: it is no last digit of a record number ("3344551 (555) 123-4567").
+  ["CONTACT", /(?:(?<!\d)\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/g],
   // Dates (every element except a year alone)
   // L-19: month and year ("12/2026", "03/2025", "Dec 2024", "March 2026"); a year alone stays.
   // Not the tail of a full date ("06/02/1977" is matched whole below).
@@ -788,7 +789,7 @@ function isStaff([start, end]: Span, { typed, names }: Staff): boolean {
 
 /** Operations, signs, diseases and devices named after someone, with the words that tell them from a patient with that
  * surname: "Ross procedure", "Miller 2 easy", not "Ross TKA" or "Miller 2 level ACDF". */
-const EPONYM = new RegExp(
+export const EPONYM = new RegExp(
   `^(?:${[
     ["ross|norwood|konno|glenn|cox|david|warren", "procedure|operation"],
     ["glenn|warren", "shunt"],
@@ -854,6 +855,10 @@ const NOT_INITIAL =
  * point it is still an initial ("Pt V. Tach"). */
 const NO_INITIAL =
   /^(?:e[ \t](?:coli|faecalis|faecium|cloacae)|c[ \t](?:diff?|difficile|albicans|perfringens)|[ns][ \t](?:aureus|epidermidis|pneumo(?:niae)?|pyogenes|meningitidis)|k[ \t]pneumo(?:niae)?|h[ \t](?:pylori|flu|influenzae)|p[ \t](?:aerug(?:inosa)?|mirabilis|mitrale)|m[ \t](?:spike|chesti)|[td][ \t]bili|v[ \t](?:tach|fib)|a[ \t](?:fib|flutter)|[abo][ \t](?:pos|neg)|d[ \t]dimer|b[ \t](?:natriuretic|lynch(?=[ \t]+(?:sutures?|stitch)))|n[ \t]acetylcysteine)(?![\w'’-])/i;
+/** After "Mr." or "name:" it is a person: "Mr. E Coli". Not after "MR" or "MS" in capitals, a valve or a disease. */
+const TITLE_BEFORE = /\b(?:M(?:rs?|s|iss|x)|mrs|name)\b[.\s:=-]*$/;
+const noInitial = (text: string, at: number): boolean =>
+  NO_INITIAL.test(text.slice(at, at + 24)) && !TITLE_BEFORE.test(text.slice(Math.max(0, at - 12), at));
 /** Operations named after someone that have a word before the name: "Ivor Lewis", "bidirectional Glenn". */
 const EPONYM_BEFORE = /(?:\bivor[ \t]+(?=lewis\b)|\bbidirectional[ \t]+(?=glenn\b)|\bpentalogy of[ \t]+(?=cantrell\b)|\bcollett (?:and|&)[ \t]+(?=edwards\b)|\bmodified[ \t]+(?=dunn\b))/;
 
@@ -913,7 +918,7 @@ function nameBeside(text: string, at: number, back: boolean, staff: Staff): Span
   if (!words().length || !isName(words())) return null;
   const span: Span = [from + run[0].start, from + run.at(-1)!.end];
   const typed = text.slice(span[0], span[1] + 30);
-  if (EPONYM.test(typed) || NOT_INITIAL.test(typed) || NO_INITIAL.test(typed)) return null;
+  if (EPONYM.test(typed) || NOT_INITIAL.test(typed) || noInitial(text, span[0])) return null;
   const line = text.slice(Math.max(0, span[0] - 16), span[1]);
   return new RegExp(`(?:${EPONYM_BEFORE.source})[a-z]+$`, "i").test(line) ? null : span;
 }
@@ -955,7 +960,7 @@ function extraNames(text: string, typed: string, staff: Staff): Span[] {
     // S-572: "Mr. J. Smith", "Pt: J Smith": the initials go with the surname after them, or alone ("Mr. T. 80M").
     const [initials] = /^(?:(?:[A-Z]\.[ \t]?)+|[A-Z][ \t]+(?=[A-Za-z]))/.exec(text.slice(at, at + 12)) ?? [];
     if (NOT_INITIAL.test(text.slice(at, at + 20))) continue;
-    if (initials && !NO_INITIAL.test(text.slice(at, at + 24))) {
+    if (initials && !noInitial(text, at)) {
       const alone: Span | null = initials.includes(".") ? [at, at + initials.trimEnd().length] : null;
       const whole = nameBeside(text, at, false, staff);
       // In capitals a title needs a surname in capitals, as below: "MS J. flare", "MR. J. OYELARAN".
