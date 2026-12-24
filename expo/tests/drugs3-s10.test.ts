@@ -70,15 +70,18 @@ const JAFFE_PAIRS: Record<string, [section: string, filePage: string, neostigmin
   "setup-pediatric-laparoscopy": ["12.5", "file p 2669", "0.07", "glycopyrrolate 0.01"],
   "setup-orchiopexy": ["12.6", "file p 2730", "0.07", "atropine 0.02"],
 };
-const PAIR = /neostigmine (0\.\d+) mg\/kg (?:with|and) ((?:glycopyrrolate|atropine)(?: 0\.\d+)?)/g;
+const PAIR = /neostigmine (0\.\d+) mg\/kg( \(5 mg at most\))? (?:with|and) ((?:glycopyrrolate|atropine)(?: 0\.\d+)?)/g;
 
 test("S-721: every neostigmine dose on a set-up page is a pair its own source gives, and the source's record names it", () => {
-  const found = caseSetups.flatMap((s) => [...JSON.stringify(s).matchAll(PAIR)].map((m) => ({ s, neo: m[1], partner: m[2] })));
+  const found = caseSetups.flatMap((s) => [...JSON.stringify(s).matchAll(PAIR)].map((m) => ({ s, neo: m[1], most: m[2], partner: m[3] })));
   assert.deepEqual(found.map((f) => f.s.id).sort(), Object.keys(JAFFE_PAIRS).sort());
-  for (const { s, neo, partner } of found) {
+  for (const { s, neo, most, partner } of found) {
     const [section, , ...pair] = JAFFE_PAIRS[s.id];
     assert.deepEqual([neo, partner], pair, s.id);
-    assert.deepEqual(s.sources, [`jaffe6-${section}`], s.id);
+    // S-792: on the adult pages the label's maximum stands beside the dose, with the label among the sources.
+    const adult = /^8/.test(section);
+    assert.equal(!!most, adult, s.id);
+    assert.deepEqual(s.sources, [`jaffe6-${section}`, ...(adult ? ["label-bloxiverz"] : [])], s.id);
     const { scope } = sources[`jaffe6-${section}`];
     assert.ok(scope.includes(`neostigmine ${neo} mg/kg`) && scope.includes(`${partner} mg/kg`), `${s.id}: ${scope}`);
   }

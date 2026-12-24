@@ -117,7 +117,7 @@ const EXPECTED: Record<string, string> = {
   // is for COPD; nothing else (was 796361e11c389a97).
   // S-721 (24 Dec 2026): setup-cesarean names the glycopyrrolate dose its source gives with neostigmine 0.05 mg/kg, 0.01
   // mg/kg (Jaffe 6e, 8.3); a JSON diff showed that phrase on that page and nothing else (was eafd2e1235882755).
-  catalog: "ebcdba13b5c44fa7",
+  catalog: "eff7496ff3bc5df7",
   // S-679: glycopyrrolate ("28") added, and drug-16 lists it as related; a JSON diff showed only those (was
   // e36c7a7933e4a7eb).
   drugs: "0cb8cb216f961f59",
@@ -129,7 +129,7 @@ const EXPECTED: Record<string, string> = {
   // (was aaf2c7ffd1ecdf30).
   cheatSheets: "55b160fe1b844063",
   // S-721: the same phrase of setup-cesarean; a JSON diff showed only that (was e3592f6c29230bd0).
-  caseSetups: "a562ea3dbfd3ef36",
+  caseSetups: "37b3b9ca9e4209d2",
   // V-D52g (run 142): the craniotomy checklist gained one difference ("Esmolol at intubation") and the total hip
   // checklist one ("Epidural bupivacaine strength"), each with an adopted view; JSON diffs of every checklist showed only
   // those two additions (was 5cc6821f2512925e).
@@ -137,7 +137,7 @@ const EXPECTED: Record<string, string> = {
   // and Barash 9e ch 44 (Corrections rows); a dump of every checklist line before and after showed those nine texts and
   // nothing else, sources unchanged (was 398f923f787c5e7d).
   // S-679: drug-28 added, with no checklist; a JSON diff showed only that (was 8abc72d7d37c9478).
-  checklists: "4956935d8331eae3",
+  checklists: "1ddb8075c03f015d",
   blocks: "59caf8211dbe5618",
   blockDetails: "441cd316c33cd663",
 };

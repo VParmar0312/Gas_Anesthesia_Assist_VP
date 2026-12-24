@@ -4196,7 +4196,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     summary:
       "Ascites, effusions and big fluid shifts: full-stomach precautions with ascites, two large IVs, goal-directed fluid (third space up to 10–15 mL/kg/h), hypotension when ascites drains, blood loss often over 1 L; epidural or TAP and multimodal analgesia.",
     jaffeSection: "8.1",
-    sources: ["jaffe6-8.1"],
+    sources: ["jaffe6-8.1", "label-bloxiverz"],
     related: [
       "setup-ovarian-second-look",
       "setup-pelvic-exenteration",
@@ -4217,7 +4217,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     summary:
       "After 3–6 cycles of chemotherapy: check bleomycin lungs (FiO₂ at or below 39%), anthracycline heart, neuropathy, marrow and kidneys; steroid cover if needed; anesthesia as for primary cytoreduction.",
     jaffeSection: "8.1",
-    sources: ["jaffe6-8.1"],
+    sources: ["jaffe6-8.1", "label-bloxiverz"],
     related: ["setup-ovarian-cancer-staging", "setup-vascular-access-port"],
   },
   {
@@ -4311,7 +4311,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     summary:
       "Older, often obese, diabetic and hypertensive patients; laparoscopic or robotic in steep Trendelenburg with arms tucked (watch for argon subcutaneous emphysema of the face and neck); open cases with epidural or TAP; pelvic vessel injury can bleed heavily.",
     jaffeSection: "8.1",
-    sources: ["jaffe6-8.1"],
+    sources: ["jaffe6-8.1", "label-bloxiverz"],
     related: [
       "setup-robotic-gyn-oncology",
       "setup-radical-hysterectomy",
@@ -4331,7 +4331,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     summary:
       "Younger women with early cervical cancer: nodes first (frozen section may abort the case); open blood loss 500–1500 mL, laparoscopic 100–500 mL in steep Trendelenburg; epidural or TAP for open; bladder dysfunction is common after.",
     jaffeSection: "8.1",
-    sources: ["jaffe6-8.1"],
+    sources: ["jaffe6-8.1", "label-bloxiverz"],
     related: [
       "setup-pelvic-exenteration",
       "setup-uterine-cancer-staging",
@@ -4641,7 +4641,7 @@ export const caseSetupIndex: CaseSetupSummary[] = [
     summary:
       "Spinal is preferred (hyperbaric bupivacaine 11–12 mg + fentanyl + morphine 0.1–0.15 mg to T4) with phenylephrine infusion and left uterine displacement; extend a working epidural with 2% lidocaine-epinephrine-bicarbonate or 3% chloroprocaine; GA by rapid sequence only when needed, with a failed-intubation plan ready.",
     jaffeSection: "8.3",
-    sources: ["jaffe6-8.3"],
+    sources: ["jaffe6-8.3", "label-bloxiverz"],
     related: [
       "setup-postpartum-hemorrhage",
       "labor-epidural",

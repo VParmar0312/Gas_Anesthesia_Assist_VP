@@ -254,6 +254,7 @@ Every change to existing clinical wording, with its source (`ops/standards/CLINI
 | Source record jaffe6-12.3, scope | no reversal dose named | adds "reversal with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg" | Jaffe, Anesthesiologist's Manual of Surgical Procedures, 6th ed., 2020, section 12.3 (e-book file page 2421) | `91d92c0b` |
 | Source record jaffe6-12.5, scope | no reversal dose named | adds "reversal with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg and glycopyrrolate 0.01 mg/kg once the first twitch has returned" | Jaffe, Anesthesiologist's Manual of Surgical Procedures, 6th ed., 2020, section 12.5 (e-book file pages 2541 to 2669) | `91d92c0b` |
 | Source record jaffe6-12.6, scope | no reversal dose named | adds "reversal with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg or glycopyrrolate 0.01 mg/kg" | Jaffe, Anesthesiologist's Manual of Surgical Procedures, 6th ed., 2020, section 12.6 (e-book file page 2730) | `91d92c0b` |
+| Library → set-ups for ovarian cancer staging, ovarian second look, uterine cancer staging, radical hysterectomy and cesarean → After the case (`content/caseSetupBodies.ts`), with the label added to their sources | "neostigmine 0.07 mg/kg" (cesarean "0.05 mg/kg") | "neostigmine 0.07 mg/kg (5 mg at most)" (cesarean "0.05 mg/kg (5 mg at most)") | FDA label, Bloxiverz (neostigmine), SPL published 17 Jan 2024: maximum 0.07 mg/kg or 5 mg, whichever is less | the commit of S-792 |
 
 ## Phase tables
 

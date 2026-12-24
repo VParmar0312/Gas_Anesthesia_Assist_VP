@@ -3575,7 +3575,7 @@ export const caseSetupBodies: Record<string, CaseSetupBody> = {
     concerns:
       "Hypotension with ascites drainage, large third-space and blood losses, vascular injury during lymphadenectomy, hypothermia, coagulopathy, aspiration with ascites, chemotherapy toxicities.",
     postop:
-      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
+      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg (5 mg at most) with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
   },
   "setup-ovarian-second-look": {
     procedure:
@@ -3592,7 +3592,7 @@ export const caseSetupBodies: Record<string, CaseSetupBody> = {
     concerns:
       "Bleomycin lung injury with high FiO₂, anthracycline cardiomyopathy, prolonged block with cyclophosphamide or vincristine weakness, thrombocytopenia and neuraxial bleeding, adrenal suppression, hypothermia and bleeding.",
     postop:
-      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
+      "Extubate at the end unless unstable or still being resuscitated (borderline lungs: ABG on spontaneous breathing first); reverse with neostigmine 0.07 mg/kg (5 mg at most) with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; ICU for unstable patients. TAP block or wound infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural, IV ketamine or lidocaine. Dexamethasone and ondansetron. Early feeding, mobilization, Foley removal, VTE prophylaxis; chewing gum. Watch for bleeding, VTE, effusions and respiratory insufficiency.",
   },
   "setup-radical-vulvectomy": {
     procedure:
@@ -3677,7 +3677,7 @@ export const caseSetupBodies: Record<string, CaseSetupBody> = {
     concerns:
       "Steep Trendelenburg physiology, subcutaneous emphysema from argon, great vessel injury, ureteral injury, hypothermia, VTE, obesity-related airway and ventilation problems.",
     postop:
-      "Reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
+      "Reverse with neostigmine 0.07 mg/kg (5 mg at most) with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration. Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
   },
   "setup-radical-hysterectomy": {
     procedure:
@@ -3694,7 +3694,7 @@ export const caseSetupBodies: Record<string, CaseSetupBody> = {
     concerns:
       "Bleeding from pelvic vessels, ureteral and bladder injury, steep Trendelenburg effects, hypothermia, atelectasis, VTE.",
     postop:
-      "Reverse with neostigmine 0.07 mg/kg with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration (open). Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
+      "Reverse with neostigmine 0.07 mg/kg (5 mg at most) with glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg. TAP block or infiltration (open). Multimodal analgesia: acetaminophen 1000 mg every 6 h, gabapentin, ibuprofen 200–800 mg or celecoxib 200 mg every 12 h, oxycodone 5–10 mg or hydromorphone 0.2–0.5 mg IV for breakthrough, ± PCA, epidural or TAP block. Dexamethasone and ondansetron. Early feeding, mobilization and Foley removal; VTE prophylaxis; chewing gum.",
   },
   "setup-robotic-gyn-oncology": {
     procedure:
@@ -3932,7 +3932,7 @@ export const caseSetupBodies: Record<string, CaseSetupBody> = {
     concerns:
       "Hypotension after spinal, failed intubation and aspiration, hemorrhage and atony, high or inadequate block, local anesthetic toxicity, amniotic fluid embolism (collapse, hypoxemia, DIC: supportive care, PEEP, vasopressors, correct coagulopathy; CPB has been used), VTE.",
     postop:
-      "GA: extubate fully awake with normal strength; reverse with neostigmine 0.05 mg/kg and glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; hydromorphone 1–2 mg titrated; TAP block if consented. Neuraxial morphine (intrathecal 0.1–0.15 mg or epidural 3–4 mg): pruritus 70%, nausea 30% (nalbuphine 2.5–5 mg, naloxone 0.1–0.4 mg, metoclopramide 10 mg, ondansetron 4 mg); no routine sedatives or systemic opioids for 12 h; respiratory rate and consciousness hourly for 12 h then every 2 h for 12 h (more monitoring with OSA, super-morbid obesity or sedatives). Around-the-clock NSAIDs (ketorolac IV, then ibuprofen) and acetaminophen for 48–72 h; oxycodone for breakthrough; IV fentanyl 25–50 mcg or hydromorphone 0.2–0.4 mg or PCA if needed. DVT prophylaxis.",
+      "GA: extubate fully awake with normal strength; reverse with neostigmine 0.05 mg/kg (5 mg at most) and glycopyrrolate 0.01 mg/kg or sugammadex 2–4 mg/kg; hydromorphone 1–2 mg titrated; TAP block if consented. Neuraxial morphine (intrathecal 0.1–0.15 mg or epidural 3–4 mg): pruritus 70%, nausea 30% (nalbuphine 2.5–5 mg, naloxone 0.1–0.4 mg, metoclopramide 10 mg, ondansetron 4 mg); no routine sedatives or systemic opioids for 12 h; respiratory rate and consciousness hourly for 12 h then every 2 h for 12 h (more monitoring with OSA, super-morbid obesity or sedatives). Around-the-clock NSAIDs (ketorolac IV, then ibuprofen) and acetaminophen for 48–72 h; oxycodone for breakthrough; IV fentanyl 25–50 mcg or hydromorphone 0.2–0.4 mg or PCA if needed. DVT prophylaxis.",
   },
   "setup-postpartum-hemorrhage": {
     procedure:
