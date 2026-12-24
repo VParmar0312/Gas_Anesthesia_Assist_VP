@@ -126,6 +126,12 @@ own stored data; then today's code opened on the same phone (`scratch/ultracode/
 | Cases in Trash | 6 | 6 |
 | Gas killed at four points of the move, then opened again | 58 records | 58, the same, 4 of 4 |
 
+**Again on commit d5633444, 23 Dec 2026, evening:** killed after 1, 25, 60 and 60 new files; the old lists were whole each time, and
+the next launch had 58 of 58 cases, the same as this build's own undisturbed update (`upgrade-kill.py --fresh`, exit 0). Against the
+result saved in the afternoon two cases read otherwise, as they should since S-586: two cases the old build had put
+in Trash while their pages still said "logged" (its delete stopped half way) now have the delete finished: the page is kept and no
+longer says logged.
+
 The same proof with backup files instead of the update (a new phone, both files, either order, refused writes) runs in the
 tests (`expo/tests/old-backups-s585.test.ts`); it found S-585 to S-589 and S-595 to S-598. Not proven: a real phone, and a
 phone whose storage is really full. An older build must not be installed over a newer one: it does not read the new records.

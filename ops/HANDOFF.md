@@ -61,7 +61,12 @@ found as letters inside other words is the wrong rule for a short surname ("Lee"
 194 right, the read's mend 145. (12) A value ACGME's page chooses by itself is an answer nobody gave: hold the case and ask.
 (13) A refused write must leave what the resident typed on the screen and say so; test with storage that refuses, not only with
 storage that stops. (14) Run finished builders, reviewers and fixers of several units at once, and land each as its own commit; when
-two units touch the same file, land the larger one first and merge the other by hand.
+two units touch the same file, land the larger one first and merge the other by hand. (15) A claim in a commit message is a thing to
+test: "a newborn's case never takes the mother's weight" and "a case once sent is sent again only by its own Submit" were each
+true for the lines tried and false for the ones a reader made; seven more paths lost the mark. Walk every reachable state in a small
+model (`expo/tests/filing-mark-s655.test.ts`) instead of listing cases. (16) Keep each reviewer's line set and score every later rule on
+all of them (`scratch/ultracode/s8/score.ts`): a mend that helps one set can hurt another. (17) A saved "expected" file goes stale when
+the rules change: make the reference again from the build under test, then compare the two.
 
 **After session 5: the four approved choices (22 Dec 2026; the owner: "Approve all four", D-121).** Done: a built-in starter
 asks for the ASA class and age (S-436); Ready to file shows three cards, then Show all (S-446); `case-build` with the newer
