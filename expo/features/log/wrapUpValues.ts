@@ -1,6 +1,7 @@
 import { suggestedFields, type EnrichField, type GasCase } from "../../content/caseWorkspace";
 import { confirmRows, type ConfirmRow } from "../../content/logFlow";
-import type { ReopenField } from "../../content/logQuestions";
+import type { EntryField, ReopenField } from "../../content/logQuestions";
+import { isWordField, WORD_FIELDS } from "../../content/acgme/caseWords";
 import type { Residency } from "../../content/acgme/pace";
 
 /**
@@ -37,9 +38,9 @@ export type WrapValue = Omit<ConfirmRow, "field"> & { field: ReopenField | Enric
  */
 const EXTRA_FIELDS = [
   ["procedure", "Procedure"],
-  ["airwayTechniques", "Airway"],
-  ["vascularAccess", "Lines"],
-  ["monitoring", "Monitoring"],
+  ["airwayTechniques", WORD_FIELDS.airwayTechniques],
+  ["vascularAccess", WORD_FIELDS.vascularAccess],
+  ["monitoring", WORD_FIELDS.monitoring],
 ] as const;
 
 /**
@@ -71,22 +72,22 @@ function typedExtras(c: GasCase): WrapValue[] {
 
 /**
  * S-191 (D-51): a row of the case's own log sheet (features/LogFlow.tsx, LogConfirmCard). A confirmation row keeps its
- * `field` and reopens its question; an extra row has none, so ConfirmRow.field stays ReopenField and the card draws the
- * row display only (no chevron, no button): nothing in Gas edits a case's airway, lines or monitoring, and undo is in
- * the case's history (CaseSuggestions names it).
+ * `field` and reopens its question. S-523: so do airway, lines and monitoring while the case may be changed (`open`); on
+ * one that is, or may be, on ACGME they are display only, as the procedure always is (no chevron, no button).
  */
-export type LogSheetRow = Omit<ConfirmRow, "field"> & { field?: ReopenField };
+export type LogSheetRow = Omit<ConfirmRow, "field"> & { field?: EntryField };
 
 /**
  * S-191 (D-51): the log sheet's rows: each extra field that still holds a suggestion (suggestedExtras: the procedure,
  * airway, lines, monitoring), marked Suggested, then the confirmation rows unchanged, so the sheet's Log button never
  * logs one of them unseen. The extras come first so their Suggested marks are in the first view on the smallest phone
  * (SE), above the pinned Log button, not below the fold (fix pass, design review). The same rows the wrap-up adds
- * (S-189), without their `field`. What the resident typed for airway, lines and monitoring comes last (S-326).
+ * (S-189). What the resident typed for airway, lines and monitoring comes last (S-326).
  */
-export function logSheetRows(c: GasCase, residency?: Residency): LogSheetRow[] {
-  const extras = suggestedExtras(c).map(({ label, value, suggested }) => ({ label, value, suggested }));
-  const typed = typedExtras(c).map(({ label, value }) => ({ label, value }));
+export function logSheetRows(c: GasCase, residency?: Residency, open = false): LogSheetRow[] {
+  const its = (f: WrapValue["field"]) => (open && isWordField(f) ? { field: f } : {});
+  const extras = suggestedExtras(c).map(({ field, label, value, suggested }) => ({ ...its(field), label, value, suggested }));
+  const typed = typedExtras(c).map(({ field, label, value }) => ({ ...its(field), label, value }));
   return [...extras, ...confirmRows(c, residency), ...typed];
 }
 

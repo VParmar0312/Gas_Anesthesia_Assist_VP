@@ -176,7 +176,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     return tree;
   };
   /** The screen goes away: the clean-up of every effect. */
-  const close = () => [...parts.values()].flat().forEach((x) => typeof x?.undo === "function" && x.undo());
+  const close = () => [...parts.values()].flat().forEach((x) => [x?.undo, x?.leave].forEach((f) => typeof f === "function" && f()));
   return { module, draw, close, spoken };
 }
 type DrawPart = (part: (props: object) => unknown, props: object, place: string) => unknown;

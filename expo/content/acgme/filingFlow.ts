@@ -195,8 +195,18 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
  * S-529: after the resident's pick or tick on the page. The page is only read, never filled: "Read the page again" puts
  * back whatever differs from the case, so doing that unasked would undo, unseen, what the resident changed on purpose.
  */
+const onCard = (card?: MatchCard) => Object.fromEntries((card?.rows ?? []).map((r) => [r.id, r.onPage]));
 export const lookScript = (ctx: FlowContext, card: MatchCard) =>
-  buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), true, Object.fromEntries(card.rows.map((r) => [r.id, r.onPage])));
+  buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), null, onCard(card));
+
+/**
+ * S-560: after a tap about one field, whose value is on the case by now. Only that field is filled, or none when the page
+ * has it already, and the whole form is read. What the resident changed in any other stays, and the card says To check.
+ */
+export function readAfter(ctx: FlowContext, flow: Flow, only: string | null) {
+  const script = buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), only, onCard(flow.card));
+  return out({ step: "checking", ...entered(flow) }, [{ type: "inject", script }]);
+}
 
 /** The filled form with the card that reading gives. All else stays, a note with a reason too. The same flow when nothing is new. */
 export function onLook(ctx: FlowContext, flow: Flow, data: string): Flow {

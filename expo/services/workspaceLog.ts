@@ -2,6 +2,7 @@ import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import { markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
 import { ASKED, deriveStatus, pageAsRow, rowAsEdited, rowAsPage, type GasCase } from "../content/caseWorkspace";
+import { wordFields, wordsOf, withWords, type WordField } from "../content/acgme/caseWords";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
@@ -17,6 +18,7 @@ import { joinAll, meet } from "../content/oneSet";
 import type { CaseLists } from "../content/storedCase";
 import { isSample } from "../content/sample";
 import { remember, respell, type Offer, type Pair } from "../content/acgme/spelling";
+import { withoutSentWords } from "./respelled";
 import type { StoreView } from "./store";
 
 /** True for a case label that is, or may be, on ACGME (D-13). */
@@ -45,10 +47,21 @@ export const answerLogged = (cases: Cases, done: AcgmeCase, field: LogField, val
     return { next, result: undefined };
   });
 
-/** S-456: the confirm sheet's Save. A case that has a page takes the same values there. */
+/** What a screen says when a change was refused because the case is, or may be, on ACGME, or is not the one it showed. */
+export const NOT_CHANGED = "Gas did not change this case: it was edited meanwhile, or it may be on ACGME already.";
+
+/** S-358, S-523: false for a case that is, or may be, on ACGME (D-13), or while that is not known. */
+function mayChange(lists: CasesNow, caseId: string, sent: Sent = () => false): boolean {
+  mustKnow(lists, "filing", "pages");
+  return mayBeOffered(lists.filing[caseId]) && !sent(caseId) && !lists.pages.some((c) => c.draft.caseId === caseId && c.filedAt);
+}
+
+/** S-456: the confirm sheet's Save. A case that has a page takes the same values there. S-523: its words only as writeWords. */
 export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCase): Promise<void> =>
   cases.change((lists) => {
     const page = isPageOf(edited);
+    const words = (c: AcgmeCase) => JSON.stringify(wordFields.map((f) => wordsOf(c, f)));
+    if (words(original) !== words(edited) && !mayChange(lists, edited.caseId)) throw Error(NOT_CHANGED);
     const log = confirmDraft(lists.log, original, edited);
     const saved = log.find((r) => r.caseId === edited.caseId)!;
     const pages = lists.pages.some(page)
@@ -213,12 +226,12 @@ export const saveToLog = (
  * from the log is left alone, and one given a new label no longer matches its old row. Filing receipts are kept by label
  * and never touched. S-356: a case whose page and row differ from before is brought together here too (joinAll), each in
  * its own write; one that Gas was closed before is brought together at the next launch. So is one the phone refused, and
- * nothing is said then: the resident changed nothing.
+ * nothing is said then: the resident changed nothing. S-561: a case sent just before Gas closed drops its `respelled` here.
  */
 export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
   cases.change((lists) => {
     const marked = withMarks(lists, now);
-    const next = lists.unreadable.has("filing") ? marked : joinAll(marked, now);
+    const next = lists.unreadable.has("filing") ? marked : withoutSentWords(joinAll(marked, now));
     return { next, result: undefined, ...(marked === lists ? { quiet: true } : {}) };
   });
 
@@ -351,20 +364,30 @@ export const fixLoggedYears = (cases: Cases, residency: Residency, now: Date): P
  */
 export const writeSpellings = (cases: Cases, original: AcgmeCase, offers: Offer[], sent: Sent, now: Date): Promise<boolean> =>
   cases.change((lists) => {
-    mustKnow(lists, "filing", "pages");
     const page = isPageOf(original);
-    const open =
-      mayBeOffered(lists.filing[original.caseId]) &&
-      !sent(original.caseId) &&
-      !isSample(original) &&
-      lists.log.includes(original) &&
-      !lists.pages.some((c) => page(c) && c.filedAt);
-    if (!open) return { next: lists, result: false };
+    if (!mayChange(lists, original.caseId, sent) || isSample(original) || !lists.log.includes(original))
+      return { next: lists, result: false };
     const spelled = <T extends AcgmeCase>(c: T) => offers.reduce<T>(respell, c);
     const log = lists.log.map((r) => (r === original ? spelled(r) : r));
     const pages = lists.pages.some(page)
       ? lists.pages.map((c) => (page(c) ? { ...c, draft: spelled(c.draft), updatedAt: now.toISOString() } : c))
       : lists.pages;
+    return { next: { ...lists, log, pages }, result: true };
+  });
+
+/**
+ * S-523: the airway, line or monitor words the resident chose for a case, on its log row and its page together; none takes
+ * them off. Says whether it did: a case that is, or may be, on ACGME is refused, as above.
+ */
+export const writeWords = (cases: Cases, caseId: string, field: WordField, words: readonly string[], sent: Sent, now: Date): Promise<boolean> =>
+  cases.change((lists) => {
+    const its = (c: AcgmeCase) => c.caseId === caseId;
+    if (!mayChange(lists, caseId, sent) || !(lists.log.some(its) || lists.pages.some((c) => its(c.draft)))) return { next: lists, result: false };
+    const log = mapped(lists.log, (r) => (its(r) ? withWords(r, field, words) : r));
+    const pages = lists.pages.map((c) => {
+      const draft = its(c.draft) ? withWords(c.draft, field, words) : c.draft;
+      return draft === c.draft ? c : { ...c, draft, updatedAt: now.toISOString() };
+    });
     return { next: { ...lists, log, pages }, result: true };
   });
 

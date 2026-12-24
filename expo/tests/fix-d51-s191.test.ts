@@ -3,7 +3,7 @@
  * The case's own log sheet (features/LogFlow.tsx) shows, before its confirmation rows, each procedure, airway, lines or
  * monitoring value a case build filled as a suggestion, marked Suggested, so its Log button never logs one unseen and
  * the marks are in the first view on an iPhone SE (above the pinned Log button). The extra rows have no `field`:
- * LogConfirmCard draws them display only (no editor exists for them).
+ * LogConfirmCard draws them display only, unless the case may change (S-523, case-words-s523.test.ts).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -83,7 +83,7 @@ test("S-191: a suggested procedure gets its own marked row; a case with no sugge
 
 test("S-191: the log sheet's card draws logSheetRows, and a row without a field is never a button", () => {
   const flow = flat(fileText("features/LogFlow.tsx"));
-  assert.match(flow, /rows=\{logSheetRows\(c, homeResidency\(\)\)\}/);
+  assert.match(flow, /rows=\{logSheetRows\(c, homeResidency\(\), wordsOpen\)\}/);
   assert.doesNotMatch(flow, /rows=\{confirmRows\(c\)\}/, "the sheet no longer draws the confirmation rows alone");
   // LogConfirmCard: a row is a button only with both onEdit and its own field; the chevron follows the same field.
   const card = flat(fileText("components/flow/LogConfirmCard.tsx"));

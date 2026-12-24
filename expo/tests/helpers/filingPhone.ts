@@ -59,7 +59,10 @@ type Options = {
 export async function phone(t: TestContext, ids: string[], { direct = false, lost = "", lists = defaultLists, filing, form, list, disk, old }: Options = {}) {
   const mock = await startMockAcgme(0, fieldMap, lists, direct);
   const browser = await chromium.launch();
+  const drawnScreens: { close: () => void }[] = [];
   t.after(async () => {
+    // A screen still open would keep the app's clock, and this test process, running.
+    drawnScreens.forEach((s) => s.close());
     await browser.close();
     await mock.close();
   });
@@ -113,6 +116,7 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
       },
       true,
     );
+    drawnScreens.push(s);
     const drawn = (type: string) => s.draw().find((n) => n.type === type) as any;
     const tab = () => drawn("AcgmeTab");
     const card = () => drawn("MatchCardView")?.props;

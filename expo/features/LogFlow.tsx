@@ -17,12 +17,13 @@ import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
-import { editCaseFields, saveToLog } from "../services/workspaceLog";
+import { editCaseFields, NOT_CHANGED, saveToLog, writeWords } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
 import { useKnownNames } from "./log/useKnownNames";
 import { afterLog } from "../services/afterLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
+import { isWordField } from "../content/acgme/caseWords";
 import type { GasCase } from "../content/caseWorkspace";
 import {
   answerLogQuestion,
@@ -32,7 +33,7 @@ import {
   reopenQuestion,
   savedFields,
   type LogField,
-  type ReopenField,
+  type EntryField,
 } from "../content/logQuestions";
 import { canFileNow, notYetFileable, requiredReviews } from "../content/acgme/batch";
 import { fileDay } from "../content/acgme/filingScreen";
@@ -72,7 +73,7 @@ export function LogFlow({
   const [skipped, setSkipped] = useState<LogField[]>([]);
   const [failed, setFailed] = useState("");
   // U3.3: the field whose question a tapped row reopened; null shows the entry.
-  const [editing, setEditing] = useState<ReopenField | null>(null);
+  const [editing, setEditing] = useState<EntryField | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { fontScale } = useWindowDimensions();
@@ -87,6 +88,8 @@ export function LogFlow({
   // S-187: until the filings store has loaded without an error, a logged case may already be on ACGME; `sent` cannot
   // tell yet, so nothing below says it is ready to file.
   const known = filings.loaded && !filings.error;
+  // S-523: its airway, line and monitor words can change only while it is not, and cannot be, on ACGME.
+  const wordsOpen = known && !c.filedAt && mayBeOffered({ status: filingStatus });
   const context = useKnownNames(log);
   const [started] = useState(() => {
     const m = logStep(c, context, []).mode;
@@ -113,10 +116,16 @@ export function LogFlow({
     const to = (x: GasCase) => answerLogQuestion(x, field, values, at);
     void save(to, (before, after) => savedFields(field, before, after));
   };
-  const change = (field: ReopenField, values: string[]) => {
+  const change = (field: EntryField, values: string[]) => {
     feel("answerChosen");
     setEditing(null);
     const at = new Date();
+    if (isWordField(field)) {
+      setFailed("");
+      return void writeWords(caseRecords, caseId, field, values, maybeSent, at)
+        .then((done) => done || setFailed(NOT_CHANGED))
+        .catch(() => setFailed("Could not save this answer. Try again."));
+    }
     const to = (x: GasCase) => changeLogAnswer(x, field, values, at, homeResidency());
     void save(to, (before, after) => savedFields(field, before, after));
   };
@@ -309,9 +318,9 @@ export function LogFlow({
         <>
           <LogConfirmCard
             title={c.draft.procedure?.trim() || "This case"}
-            // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, display
-            // only (no editor exists for them), then the confirmation rows, so the Log button logs none unseen.
-            rows={logSheetRows(c, homeResidency())}
+            // S-191 (D-51): each airway, line, monitor or procedure still suggested, first and marked Suggested, then the
+            // confirmation rows, so the Log button logs none unseen.
+            rows={logSheetRows(c, homeResidency(), wordsOpen)}
             // S-177 fix (hierarchy): the list opens with the case's label; a label that is not a Gas label has its fault
             // under it and its fix as the row's own button, so both show together on the smallest phone, and the new
             // label shows in the same place once it is made.

@@ -78,6 +78,11 @@ restart too.
 In a reading of Gas's own, a ticked box that is neither the resident's own click nor already on the card is not read as theirs:
 the field is to set again and the card is not ready (independent read of S-529, 23 Dec 2026; the page is not trusted).
 
+S-560, S-523 (23 Dec 2026): a tap on the card about one field fills at most that field and reads the whole form; whatever the
+resident changed in another field stays and says To check. A change made on the page before Gas's first fill stays too, known by
+the field's label because the page can draw the field anew. Airway, line and monitor words can be changed or taken off on the card
+until the case is sent; Gas then unticks only boxes it ticked itself. A form sent on ACGME's page meanwhile gets no fill.
+
 ## 5. Health check (does ACGME's form still match the map?)
 
 - **No server-side check.** A Gas server visiting ACGME would be the vendor access the ACGME prohibits.

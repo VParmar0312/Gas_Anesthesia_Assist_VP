@@ -400,6 +400,12 @@ const MONITORING: Rule<string>[] = [
   ],
   [/\beeg\b/i, "EEG"],
 ];
+/** S-523: the words Gas writes for each, which are also the choices when the resident changes one. */
+export const GAS_WORDS = {
+  airwayTechniques: AIRWAY.map(([, word]) => word),
+  vascularAccess: ACCESS.map(([, word]) => word),
+  monitoring: MONITORING.map(([, word]) => word),
+};
 
 /**
  * E-06o: a mention the text rules out does not fill a field ("no a-line", "A-line not needed", "without an arterial

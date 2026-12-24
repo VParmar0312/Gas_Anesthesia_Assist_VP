@@ -3,7 +3,7 @@
  * and anesthesia type first as chips, the rest under Change details, and the count line by Save. The owner
  * (features/log/QuickLog.tsx) holds the draft and runs the save; this file draws the sheet.
  */
-import React from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 import { Accordion, Button, Check, Choice, Field, Notice, Txt } from "../../components/ui";
 import { StatusRow } from "../../components/flow";
@@ -18,6 +18,7 @@ import {
   procedureCategories,
   ProcedureCategory,
 } from "../../content/acgme/caseModel";
+import { WORD_FIELDS, wordChoices, wordFields, wordsOf } from "../../content/acgme/caseWords";
 import TechniqueChips from "../TechniqueChips";
 import CalendarAttending from "../CalendarAttending";
 import {
@@ -46,6 +47,7 @@ export function QuickLogSheet({
   busy,
   dirty,
   teamOnCard,
+  wordsOpen,
   failure,
   set,
   onCancel,
@@ -62,6 +64,8 @@ export function QuickLogSheet({
   dirty: boolean;
   /** First use: the owed site and attending sit on the card; once known they live under Change details. */
   teamOnCard: boolean;
+  /** S-523: false for a case that is, or may be, on ACGME: its airway, line and monitor words stay. */
+  wordsOpen: boolean;
   failure: string;
   set: (patch: Partial<AcgmeCase>) => void;
   onCancel: () => void;
@@ -69,6 +73,8 @@ export function QuickLogSheet({
   onSave: (later: boolean) => void;
 }) {
   const days = recentDays(today);
+  // S-523: a word taken off by a slip can still be ticked again.
+  const [opened] = useState(draft);
   // S-239: said here, before Save, in the log sheet's words.
   const yearSays = yearFault(draft, homeResidency());
   const names = useKnownNames(cases);
@@ -342,6 +348,26 @@ export function QuickLogSheet({
                 })
               }
             />
+            {(wordsOpen ? wordFields : []).map((field) => (
+              <React.Fragment key={field}>
+                <Txt bold>{WORD_FIELDS[field]}</Txt>
+                {wordChoices(field, [...wordsOf(opened, field), ...draft[field]]).map((w) => (
+                  <Check
+                    key={w}
+                    label={w}
+                    spoken={`${w}, ${WORD_FIELDS[field]}`}
+                    checked={draft[field].includes(w)}
+                    onPress={() =>
+                      set({
+                        [field]: draft[field].includes(w)
+                          ? draft[field].filter((x) => x !== w)
+                          : [...draft[field], w],
+                      })
+                    }
+                  />
+                ))}
+              </React.Fragment>
+            ))}
           </>
         )}
       </Accordion>

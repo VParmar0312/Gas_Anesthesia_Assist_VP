@@ -16,8 +16,8 @@ import { recordNumber } from "../content/storedCase";
 import { readBackup, workspaceJson } from "../content/workspaceBackup";
 import { deleteLogged, restoreLogged } from "../services/logTrash";
 import { forgetRespelled, sawRespelled } from "../services/respelled";
-import { addPages, addRows, confirmLogged, writeSpellings } from "../services/workspaceLog";
-import { launch, later, NOW, oldPhone, page, row, submitted, type Launch } from "./helpers/cases";
+import { addPages, addRows, confirmLogged, finishLogged, writeSpellings } from "../services/workspaceLog";
+import { byWord, filed, heldBy, launch, later, NOW, oldPhone, page, row, submitted, type Launch } from "./helpers/cases";
 import { type Disk, IosStorage } from "./helpers/iosStorage";
 
 const [ID, OTHER] = ["G-AAAAA", "G-BBBBB"];
@@ -74,6 +74,37 @@ for (const on of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
     await a.filing.update((s) => ({ ...s, [OTHER]: submitted }));
     await sawRespelled(a.cases, OTHER);
     assert.deepEqual([a.lists().log[1].respelled, a.lists().log[1].site, a.lists().filing[OTHER]], [undefined, "Main Operating Room", submitted]);
+  });
+
+  test(`S-561, ${on}: sent just before Gas closed, the case has no such word left after the next launch, which else writes nothing`, async () => {
+    for (const state of [submitted, filed()]) {
+      const a = await phone();
+      await put(a, OTHER);
+      await finishLogged(a.cases, later(1));
+      let sets = a.raw.sets.length;
+      await finishLogged(a.cases, later(1));
+      assert.equal(a.raw.sets.length, sets, "nothing sent, no write");
+      await a.filing.update((s) => ({ ...s, [ID]: state }));
+      const b = await PHONES[on](a.disk);
+      assert.deepEqual(marks(b), [MARK, MARK], "closed before any screen saw it sent");
+      await finishLogged(b.cases, later(1));
+      const [sent, other] = b.lists().log;
+      assert.deepEqual([marks(b), sent.site, other.respelled, b.lists().filing[ID]], [[undefined, undefined], "Main Operating Room", MARK, state]);
+      const c = await PHONES[on](b.disk);
+      assert.deepEqual(marks(c), [undefined, undefined]);
+      sets = c.raw.sets.length;
+      await finishLogged(c.cases, later(1));
+      assert.equal(c.raw.sets.length, sets, "cleared once, no write after");
+    }
+  });
+
+  test(`S-561, ${on}: one held or on ACGME by the resident's word keeps it at a launch`, async () => {
+    for (const state of [heldBy, byWord]) {
+      const a = await phone();
+      await a.filing.update((s) => ({ ...s, [ID]: state }));
+      await finishLogged(a.cases, later(1));
+      assert.deepEqual(marks(a), [MARK, MARK], state.status);
+    }
   });
 
   test(`S-522, ${on}: a deleted case takes it to Trash and back; seen or forgotten is no edit of the page`, async () => {

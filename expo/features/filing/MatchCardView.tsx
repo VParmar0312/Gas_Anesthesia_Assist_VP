@@ -4,9 +4,11 @@
  * Submit is offered only when every field matches (D-39); otherwise the resident fixes the page and reads it again.
  * U3.4: while the card is ready, Submit and Submit all (n) sit in the screen's pinned footer (ScreenFooter).
  */
-import React from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
-import { Accordion, AsyncButton, Button, Card, ScreenFooter, Txt } from "../../components/ui";
+import { Accordion, AsyncButton, Button, Card, Notice, ScreenFooter, Txt } from "../../components/ui";
+import { QuestionCard } from "../../components/flow";
+import { wordFieldOf, wordQuestion, type WordField } from "../../content/acgme/caseWords";
 import { MatchCard, MatchRow } from "../../content/acgme/matchCard";
 import { independence } from "../../content/acgme/independence";
 import { type Offer, type Replaced, replacedBy } from "../../content/acgme/spelling";
@@ -24,14 +26,24 @@ function Row({
   row,
   onShowMe,
   onSpelling,
+  onWords,
   taking,
 }: {
   row: MatchRow;
   onShowMe?: (row: MatchRow) => void;
   onSpelling?: (offer: Offer) => Promise<void>;
+  onWords?: OnWords;
   taking?: boolean;
 }) {
   const { offer } = row;
+  // S-523: a word the form has no box for is changed or taken off here.
+  const field = row.next && onWords ? wordFieldOf(row.id) : undefined;
+  const [changing, setChanging] = useState(false);
+  const [refused, setRefused] = useState("");
+  const change = (words: string[]) => {
+    setChanging(false);
+    onWords!(row.id, field!, words).catch((e: unknown) => setRefused(e instanceof Error ? e.message : "Could not save. Try again."));
+  };
   const heading =
     row.status === "set"
       ? `To set: ${row.label}`
@@ -59,12 +71,33 @@ function Row({
           <AsyncButton title="Use ACGME's spelling" label={`Use ACGME's spelling for ${row.label}`} disabled={taking} action={() => onSpelling(offer)} />
         </>
       ) : null}
+      {refused ? <Notice error>{refused}</Notice> : null}
+      {field && changing ? (
+        <>
+          <QuestionCard q={wordQuestion(field, [row.intended ?? []].flat())} onAnswer={change} />
+          <Button subtle title="Keep it as it is" onPress={() => setChanging(false)} />
+        </>
+      ) : field ? (
+        <Button
+          subtle
+          title="Change in Gas"
+          label={`Change in Gas: ${row.label}`}
+          disabled={taking}
+          onPress={() => {
+            setRefused("");
+            setChanging(true);
+          }}
+        />
+      ) : null}
       {row.status !== "match" && onShowMe ? (
         <Button subtle title="Show me" onPress={() => onShowMe(row)} />
       ) : null}
     </Card>
   );
 }
+
+/** S-523: the words chosen for the form field `row`, whose case field is `field`. */
+type OnWords = (row: string, field: WordField, words: string[]) => Promise<void>;
 
 export default function MatchCardView({
   card,
@@ -77,6 +110,7 @@ export default function MatchCardView({
   submitting = false,
   replaced = [],
   onSpelling,
+  onWords,
   taking = false,
 }: {
   card: MatchCard;
@@ -86,6 +120,7 @@ export default function MatchCardView({
   replaced?: Replaced[];
   /** The tap on "Use ACGME's spelling". */
   onSpelling?: (offer: Offer) => Promise<void>;
+  onWords?: OnWords;
   /** One such tap is being saved: the other offers wait, for each is refused once the case has changed. */
   taking?: boolean;
   onReadAgain: () => void;
@@ -121,7 +156,7 @@ export default function MatchCardView({
         </Card>
       ) : null}
       {open.map((r) => (
-        <Row key={r.id} row={r} onShowMe={onShowMe} onSpelling={onSpelling} taking={taking} />
+        <Row key={r.id} row={r} onShowMe={onShowMe} onSpelling={onSpelling} onWords={onWords} taking={taking} />
       ))}
       {matches.length ? (
         <Accordion title={`${matches.length} matching fields`} tone="green">

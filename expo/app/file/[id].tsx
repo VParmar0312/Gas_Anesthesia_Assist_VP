@@ -78,6 +78,7 @@ import {
   onTabMessage,
   PAGE_CLOSED,
   pageClosed,
+  readAfter,
   readAgain,
   startFlow,
 } from "../../content/acgme/filingFlow";
@@ -138,6 +139,7 @@ import { useLocalDay } from "../../services/useServiceDay";
 import { browserConfirm, confirmForget, FORGET_SPELLINGS, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
 import { cardMatches, cardSaid } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
+import type { WordField } from "../../content/acgme/caseWords";
 import MatchCardView from "../../features/filing/MatchCardView";
 import CopyFields from "../../features/filing/CopyFields";
 import { feel } from "../../services/haptics";
@@ -575,7 +577,10 @@ function FilingSession({
       // Gas's own Submit is heard here too; its receipt is already saved.
       if (submitted.current || isSent(filingStore.snapshot().data[id])) return;
       run(onTabMessage(ctx, flow, said!));
-      if (form.what === "sent") setPageLoaded(false); // ACGME's answer has not loaded yet
+      if (form.what === "sent") {
+        generation.current++; // S-523: a word still being saved fills nothing in the page that follows
+        setPageLoaded(false); // ACGME's answer has not loaded yet
+      }
       return;
     }
     const reply = parseSubmitMessage(r.data);
@@ -612,16 +617,20 @@ function FilingSession({
     }
   };
 
-  // S-360: the tap writes the case, then the form is filled and read again. The card is never edited into a match, and
-  // Submit waits for its own tap. A page or screen that changed during the write asks for itself.
-  const takeSpelling = async (offer: Offer) => {
+  // S-360: the tap writes the case, then the form is read again. The card is never edited into a match, and Submit waits
+  // for its own tap. A page or screen that changed during the write asks for itself. S-560: `only`: the one field to fill.
+  const writeThenRead = async (write: Promise<void>, only: string | null) => {
     const version = generation.current;
-    await spellings.take(c, offer);
-    if (generation.current !== version) return;
-    const again = readAgain(ctx, flow);
-    setFlow((now) => (now.step === "filled" ? again.flow : now));
+    await write;
+    const now = acgmeCaseStore.snapshot().data.find((x) => x.caseId === id);
+    if (generation.current !== version || !now) return;
+    const again = readAfter({ ...ctx, c: now, intended: intendedValues(now) }, flow, only);
+    setFlow((f) => (f.step === "filled" ? again.flow : f));
     for (const e of again.effects) if (e.type === "inject") inject(e.script);
   };
+  // The page has the word: the resident picked it there.
+  const takeSpelling = (offer: Offer) => writeThenRead(spellings.take(c, offer), null);
+  const changeWords = (row: string, field: WordField, words: string[]) => writeThenRead(spellings.change(c, field, words), row);
 
   // S-254: the resident's case list, or "" while Gas does not know it. A submitted case opens the tab there.
   const listUrl = mockListUrl(hostMode) ?? startUrl(known, "", base, "list");
@@ -983,6 +992,7 @@ function FilingSession({
             submitting={submitting}
             replaced={spellings.replaced}
             onSpelling={takeSpelling}
+            onWords={changeWords}
             taking={spellings.taking}
             onSubmit={submit}
             onSubmitAll={filingAll(filingRun) ? undefined : submitAll}

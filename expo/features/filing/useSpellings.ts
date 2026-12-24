@@ -4,11 +4,12 @@ import type { Intended } from "../../content/acgme/fieldmap";
 import { type Offer, replacedBy, stillReplaced } from "../../content/acgme/spelling";
 import { acgmeCaseStore, acgmeSpellingStore, caseRecords, maybeSent, trashStore, useStore, workspaceStore } from "../../services/data";
 import { forgetRespelled, hasGasWords, sawRespelled } from "../../services/respelled";
-import { takeSpelling, writeSpellings } from "../../services/workspaceLog";
+import { NOT_CHANGED, takeSpelling, writeSpellings, writeWords } from "../../services/workspaceLog";
+import type { WordField } from "../../content/acgme/caseWords";
 
 /**
- * S-360: ACGME's spellings on the filing screen of one case. Nothing here submits, or says what the page holds. `shown`: a
- * ready match card is in front of the resident now.
+ * S-360: ACGME's spellings on the filing screen of one case, and S-523 its words changed there. Nothing here submits, or
+ * says what the page holds. `shown`: a ready match card is in front of the resident now.
  */
 export function useSpellings(c: AcgmeCase | undefined, intended: Intended[], shown: boolean) {
   const { data: pairs } = useStore(acgmeSpellingStore);
@@ -50,8 +51,17 @@ export function useSpellings(c: AcgmeCase | undefined, intended: Intended[], sho
           notKept();
           throw e;
         });
-        if (done === "refused") throw Error("Gas did not change this case: it was edited meanwhile, or it may be on ACGME already.");
+        if (done === "refused") throw Error(NOT_CHANGED);
         if (offer.pair && done === "saved") notKept();
+      } finally {
+        setTaking(false);
+      }
+    },
+    /** S-523: the resident's airway, line or monitor words, chosen on the match card. */
+    change: async (seen: AcgmeCase, field: WordField, words: string[]) => {
+      setTaking(true);
+      try {
+        if (!(await writeWords(caseRecords, seen.caseId, field, words, maybeSent, new Date()))) throw Error(NOT_CHANGED);
       } finally {
         setTaking(false);
       }

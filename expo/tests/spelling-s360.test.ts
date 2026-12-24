@@ -181,12 +181,12 @@ test("S-360: an offer never makes a match, and only what the resident chose is o
   assert.deepEqual([byPage.ready, rowOf(byPage, "site").status, rowOf(byPage, "site").offer], [false, "check", undefined]);
   assert.match(rowOf(byPage, "site").next!, /^Pick ACGME's word for it .* pick another one and then this one again.* tap Edit this case and write it as ACGME does\.$/);
   const ticked = filledWith(c, { vascularAccess: ["Access A"] }, { vascularAccess: ["Arterial line"] });
-  assert.match(rowOf(ticked, "vascularAccess").next!, /^Tick .* untick it and tick it again.* this word cannot be edited in Gas\.$/);
+  assert.match(rowOf(ticked, "vascularAccess").next!, /^Tick .* untick it and tick it again.* tap Change in Gas to change this word or take it off the case\.$/);
   const two = filledWith(lined({ attending: "Dr Smith" }), { attending: "Smith, John" }, { attending: ["Dr Smith"] }, { attending: ["Smith, John", "Smith, Jane"] });
   assert.doesNotMatch(rowOf(two, "attending").next!, /again, /, "chosen by the resident: choosing again changes nothing");
   const blank = filledWith(c, { vascularAccess: null }, { vascularAccess: ["Arterial line"] }, { vascularAccess: ["Access A"] });
   assert.deepEqual([rowOf(blank, "vascularAccess").status, rowOf(blank, "vascularAccess").offer], ["set", undefined]);
-  assert.match(rowOf(blank, "vascularAccess").next!, /^Tick .* submit on ACGME's page yourself: this word cannot be edited in Gas\.$/);
+  assert.match(rowOf(blank, "vascularAccess").next!, /^Tick .* If that does not settle it, tap Change in Gas to change this word or take it off the case\.$/);
   const other = filledWith(c, { asa: "4" }, {});
   assert.deepEqual([rowOf(other, "asa").status, rowOf(other, "asa").next, rowOf(other, "site").next], ["check", undefined, undefined]);
 });

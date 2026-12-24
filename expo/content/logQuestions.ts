@@ -14,6 +14,7 @@ import {
   type PainEntry,
 } from "./acgme/caseModel";
 import { validCaseDate } from "./acgme/caseDate";
+import { isWordField, type WordField, wordQuestion, wordsOf } from "./acgme/caseWords";
 import { editDraft } from "./acgme/graduation";
 import type { Residency } from "./acgme/pace";
 import { boardAsa } from "./boardAsa";
@@ -312,6 +313,8 @@ export const readyToLog = (c: GasCase) =>
  * `suggestedPicked` for two or more chosen techniques.
  */
 export type ReopenField = LogField | "date" | "pain" | "lifeThreatening";
+/** S-523: and every field a tapped row of the entry can change. */
+export type EntryField = ReopenField | WordField;
 
 /** The answer that takes a category off a case (S-300), as the Log tab's sheet words it. */
 export const NO_CATEGORY = "No listed category";
@@ -346,7 +349,7 @@ export interface ReopenContext extends LogContext {
 }
 
 export interface ReopenQuestion extends Omit<LogQuestion, "field"> {
-  field: ReopenField;
+  field: EntryField;
   /** Words to show for an option whose value is not itself readable (a date). */
   labels?: Record<string, string>;
   /**
@@ -356,6 +359,8 @@ export interface ReopenQuestion extends Omit<LogQuestion, "field"> {
   picked?: string[];
   /** Chosen answers that are still a suggestion, each marked Suggested (a reopened list of two or more techniques). */
   suggestedPicked?: string[];
+  /** S-523: the answer can be none of them. */
+  mayBeEmpty?: true;
 }
 
 const shiftDay = (iso: string, n: number) => {
@@ -401,8 +406,8 @@ function shownValue(c: GasCase, field: ReopenField): string | undefined {
 }
 
 /** The fields a case's draft has: ASA, anesthesia type and category only on a procedure case, pain entry only on a pain case. */
-export function reopenApplies(c: GasCase, field: ReopenField): boolean {
-  if (field === "asa" || field === "category" || field === "anesthesia" || field === "lifeThreatening")
+export function reopenApplies(c: GasCase, field: EntryField): boolean {
+  if (field === "asa" || field === "category" || field === "anesthesia" || field === "lifeThreatening" || isWordField(field))
     return c.draft.kind === "procedure";
   if (field === "pain") return c.draft.kind === "pain";
   return true;
@@ -412,16 +417,20 @@ export function reopenApplies(c: GasCase, field: ReopenField): boolean {
  * S-300: the questions a tapped row opens. The Category row opens both optional fields that count toward a minimum, so
  * the entry has one row for them; every other row opens its own.
  */
-export const reopenFields = (field: ReopenField): ReopenField[] =>
+export const reopenFields = (field: EntryField): EntryField[] =>
   field === "category" ? ["category", "lifeThreatening"] : [field];
 
 /** The question a tapped confirmation row reopens; undefined for a field this case's draft does not have. */
 export function reopenQuestion(
   c: GasCase,
-  field: ReopenField,
+  field: EntryField,
   context: ReopenContext = {},
 ): ReopenQuestion | undefined {
   if (!reopenApplies(c, field)) return undefined;
+  if (isWordField(field)) {
+    const now = wordsOf(c.draft, field);
+    return { ...wordQuestion(field, now), ...(suggestedFields(c).includes(field) ? { suggestedPicked: [...now] } : {}) };
+  }
   // S-276: while the case still asks for its ASA class or age band the draft holds only the form's placeholder (B04,
   // caseWorkspace.ts knownFacts), so the card neither names it nor draws it as the chosen answer.
   const placeholder = (field === "asa" || field === "ageBand") && (c.asks ?? []).some((a) => a.field === field);
@@ -514,7 +523,7 @@ export function reopenQuestion(
 
 /** Why a typed answer to a reopened question may not be kept (QuestionCard's `problem`), or undefined when it may. */
 export function reopenProblem(
-  field: ReopenField,
+  field: EntryField,
   typed: string,
 ): string | undefined {
   if (field === "date")
@@ -528,7 +537,8 @@ export function reopenProblem(
  * U3.3: the resident changed a field from the confirmation card. The same checks as answerLogQuestion (only a value
  * the form accepts; a typed name the de-identifier passes, D-07; never coerced), but the field need not be open. A
  * question already on the case for that field closes. Returns the same case when nothing would change, so an
- * unchanged answer writes nothing (services/workspaceLog.ts editCaseFields).
+ * unchanged answer writes nothing (services/workspaceLog.ts editCaseFields). S-523: airway, line and monitor words have
+ * their own write there (writeWords).
  */
 export function changeLogAnswer(
   c: GasCase,

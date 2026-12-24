@@ -224,8 +224,10 @@ const SCRIPT =
     Object.getOwnPropertyDescriptor(proto, "value").set.call(el, v);
     fire(el);
   };
-  // S-529: with look the page is only read: no field is set, cleared or clicked.
-  var look = payload.look;
+  // S-529: with look the page is only read: no field is set, cleared or clicked. S-560: with only, all but one field.
+  var look = payload.look || !!payload.only;
+  // S-560: what the resident changed before Gas's first fill stays as they left it. By label: the page can draw it anew.
+  var hand = window.__gasPicks ? [] : window.__gasHand || [];
   var notFound = [], notOffered = {}, found = {}, twice = [], many = {};
   window.__gasTyped = true;
   // S-492: what the resident last picked in each select, by its label, kept here because the page can replace the
@@ -234,6 +236,7 @@ const SCRIPT =
   if (!window.__gasPicks) {
     window.__gasPicks = {};
     window.__gasTicks = [];
+    window.__gasPut = {};
     // The boxes the resident ticked. A click made by a script, on a box or on its label, is not one.
     document.addEventListener("click", function (e) {
       var el = e.target, set = el.type === "checkbox" && el.closest("fieldset");
@@ -262,16 +265,18 @@ const SCRIPT =
     var el = locate(f);
     found[f.id] = el;
     if (!el) { notFound.push(f.id); return; }
-    if (f.action !== "fill") return;
-    var want = Array.isArray(f.value) ? f.value : [f.value];
+    var only = payload.only === f.id;
+    if (f.action !== "fill" && !only) return;
+    var leave = only ? false : look || hand.indexOf(f.label) >= 0;
+    var want = f.value === null ? [] : [].concat(f.value);
     // A field that already holds its value is left alone: its change event can make the page reset another field.
-    if (f.type === "text" || f.type === "date") return look || el.value === String(f.value) ? undefined : setValue(el, String(f.value));
+    if (f.type === "text" || f.type === "date") return leave || el.value === String(f.value) ? undefined : setValue(el, String(f.value));
     if (f.type === "select") {
       var hits = [];
       for (var k = 0; k < el.options.length; k++) if (norm(el.options[k].textContent) === want[0]) hits.push(k);
       if (!hits.length) { notOffered[f.id] = want; lacks[f.label] = want[0]; return; }
       if (hits.length > 1) { many[f.id] = hits; return; }
-      if (look) return;
+      if (leave) return;
       if (el.selectedIndex !== hits[0]) {
         el.selectedIndex = hits[0];
         fire(el);
@@ -282,11 +287,18 @@ const SCRIPT =
     var labels = el.map(labelText);
     var missing = want.filter(function (w) { return labels.indexOf(w) < 0; });
     if (missing.length) { notOffered[f.id] = missing; lacks[f.label] = missing.join("\n"); }
-    if (look) return;
+    if (leave) return;
+    // S-560: the boxes Gas itself ticked, by their words. When a word is changed in Gas only these are unticked, and not
+    // one the resident has ticked since: any other tick is theirs or the page's, and stays To check.
+    var put = window.__gasPut[f.label] = window.__gasPut[f.label] || {};
     el.forEach(function (x, n) {
       var on = want.indexOf(labels[n]) >= 0;
+      if (only && !on && (put[labels[n]] !== true || window.__gasTicks.some(function (t) { return t.box === x; }))) return;
       // S-357: while the form lacks one of Gas's words, an extra tick may be the resident's answer to it: leave it.
-      if (f.type === "radio" || missing.length ? on && !x.checked : on !== x.checked) x.click();
+      if (f.type === "radio" || missing.length ? on && !x.checked : on !== x.checked) {
+        put[labels[n]] = on;
+        x.click();
+      }
     });
   });
   // The selects only the resident can answer, last, once no other field can move them. Gas cannot tell two same names
@@ -345,19 +357,20 @@ const SCRIPT =
 
 /**
  * The script to inject for one case. Gas checks `canInjectFill` before injecting; the script checks the path and the
- * absence of a password field again on the page itself. `look` (S-529) only reads the page, for the same reply; `shown`:
- * what the card then says each field holds.
+ * absence of a password field again on the page itself. `only` fills one field, by its id, or none (S-529: `null`); the
+ * whole form is read all the same, for the same reply. `shown`, with `only`: what the card then says each field holds.
  */
 export function buildFillScript(
   map: FieldMap,
   intended: Intended[],
   site: FillSite,
-  look = false,
+  only?: string | null,
   shown: Record<string, string | string[] | null> = {},
 ): string {
   const payload = {
     mapVersion: map.version,
-    look,
+    look: only === null,
+    only: only ?? undefined,
     shown,
     fields: intended.map(({ id, label, type, value, action }) => ({
       id,
@@ -542,6 +555,16 @@ const STRUCTURE =
     };
     document.addEventListener("input", typed, true);
     document.addEventListener("change", typed, true);
+    // S-560: the fields the resident changed, by label, for Gas's first fill (above) to leave. Of a box, only a click is
+    // theirs.
+    window.__gasHand = [];
+    ["input", "change", "click"].forEach(function (what) {
+      document.addEventListener(what, function (e) {
+        var box = e.target.type === "checkbox" || e.target.type === "radio";
+        if (window.__gasPicks || !e.isTrusted || (what === "click") !== box) return;
+        fields.forEach(function (f) { if ([].concat(locate(f)).indexOf(e.target) >= 0) window.__gasHand.push(f.label); });
+      }, true);
+    });
     document.addEventListener("submit", function (e) { sent(e.target); }, true);
     // S-529: tell Gas, once the page is quiet, that the resident picked or ticked in a field Gas reads. The change event
     // of a box counts as the resident's even when a script clicked it, so for a box the click is asked.

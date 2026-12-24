@@ -56,7 +56,7 @@ import { afterLog } from "../../services/afterLog";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
-import { isByWord, isHeld, isSent } from "../../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent, mayBeOffered } from "../../content/acgme/filingStatus";
 import type { Trashed } from "../../content/acgme/trash";
 import { exclusive, receiptCases, receiptUndo, undoReceipt } from "./receiptModel";
 
@@ -352,6 +352,8 @@ export function useQuickLogState(acgme: boolean) {
     editing,
     dirty,
     teamOnCard,
+    /** S-523: the airway, line and monitor words can change: a new case, or a saved one that cannot be on ACGME. */
+    wordsOpen: !editing || (filing.loaded && !filing.error && mayBeOffered(filing.data[editing.caseId])),
     today,
     set,
     write,

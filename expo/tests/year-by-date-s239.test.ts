@@ -123,7 +123,7 @@ test("S-239: the screens pass the residency to each path", () => {
   assert.match(flat("features/CaseImport.tsx"), /trash\.map\(\(t\) => t\.case\.caseId\), homeResidency\(\), pairs, order\)/);
   const flow = flat("features/LogFlow.tsx");
   assert.match(flow, /changeLogAnswer\(x, field, values, at, homeResidency\(\)\)/);
-  assert.match(flow, /logSheetRows\(c, homeResidency\(\)\)/);
+  assert.match(flow, /logSheetRows\(c, homeResidency\(\), wordsOpen\)/);
   assert.match(flat("features/log/QuickLogSheet.tsx"), /const yearSays = yearFault\(draft, homeResidency\(\)\);.*year \$\{draft\.yearInProgram\}`\}<\/Txt> \{yearSays \? <StatusRow title=\{yearSays\} \/> : null\} <Txt bold>/);
 });
 

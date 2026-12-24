@@ -783,6 +783,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/case/AskChoice.tsx": 1,
       "features/case/CaseNotes.tsx": 2,
       "features/case/DoseToNotes.tsx": 2,
+      // S-523: why a word changed on the match card was not saved.
+      "features/filing/MatchCardView.tsx": 1,
       "features/log/OlderLog.tsx": 1,
       "features/log/WrapUp.tsx": 1,
       "features/schedule/ConnectSchedule.tsx": 1,

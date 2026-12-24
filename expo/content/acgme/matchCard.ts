@@ -8,6 +8,7 @@
  * A field in "set" that the resident then fills on ACGME's page counts as a match on the next read-back.
  * The resident can submit only when nothing is in "set" or "check" (D-39).
  */
+import { wordFieldOf } from "./caseWords";
 import { Intended } from "./fieldmap";
 import { FillMessage } from "./fillScript";
 import { type Offer, spellingOffer } from "./spelling";
@@ -70,13 +71,13 @@ export function cardMatches(
 }
 
 /**
- * S-529: Gas reads the page by itself after a pick or a tick there. Airway, line and monitor words have no editor in Gas,
- * so there the way out is ACGME's own Submit (S-491 then holds the case). `unasked`: the page holds a value for the word
+ * S-529: Gas reads the page by itself after a pick or a tick there. S-523: an airway, line or monitor word is changed or
+ * taken off on the card itself, a site or attending where the case is edited. `unasked`: the page holds a value for the word
  * that the resident was not seen to choose.
  */
 const nextFor = (f: Intended, unasked: boolean) =>
-  Array.isArray(f.value)
-    ? `Tick ACGME's word for it on ACGME's page.${unasked ? " If it is already ticked there, untick it and tick it again." : ""} If that does not settle it, submit on ACGME's page yourself: this word cannot be edited in Gas.`
+  wordFieldOf(f.id)
+    ? `Tick ACGME's word for it on ACGME's page.${unasked ? " If it is already ticked there, untick it and tick it again." : ""} If that does not settle it, tap Change in Gas to change this word or take it off the case.`
     : `Pick ACGME's word for it on ACGME's page.${unasked ? " If the one there now is right, pick another one and then this one again." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
 
 const show = (v: string | string[] | null) =>

@@ -27,6 +27,8 @@ export interface Question {
    * marked, through `suggested` (one value) or `suggestedPicked` (D-51).
    */
   picked?: readonly string[];
+  /** S-523: Done with nothing chosen is an answer too: none of them. */
+  mayBeEmpty?: boolean;
   /** U3.3 fix (D-51): chosen answers that are still a suggestion; each is marked Suggested, as `suggested` is. */
   suggestedPicked?: readonly string[];
 }
@@ -253,7 +255,7 @@ export function QuestionCard({
       {q.multi ? (
         <Button
           title="Done"
-          disabled={!picked.length}
+          disabled={!picked.length && !q.mayBeEmpty}
           onPress={() => onAnswer(picked)}
         />
       ) : null}

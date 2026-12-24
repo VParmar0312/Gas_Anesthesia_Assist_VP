@@ -52,6 +52,7 @@ export function QuickLogProvider({
           busy={q.busy}
           dirty={q.dirty}
           teamOnCard={q.teamOnCard}
+          wordsOpen={q.wordsOpen}
           failure={q.error || q.failure}
           set={q.set}
           onCancel={q.cancel}
