@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 569 | 770 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 570 | 771 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -1055,6 +1055,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-765 A held case whose entry was deleted is said to be on another page of the list | todo |  | [D-59: 2.0 finish line] Severity 1, older wording. Close test: the sentence says the list showed it before, and nothing about now. |
 | S-766 The CSV export has none of the older app's day, type, category or procedures | todo |  | [D-59: 2.0 finish line] Severity 1. Close test: the row of a brought-in case with an arterial line says so. |
 | S-767 The To finish row does not offer the site or attending the case page had | todo |  | [D-59: 2.0 finish line] Severity 1; S-539 offers it in the log sheet. Close test: that site stands first among the row's chips. |
+| S-768 On a small iPhone the keyboard covers the field being typed in on ACGME's page | done | `24858d84`; tests/field-in-view-s581.test.ts "S-768"; seen on the iPhone SE simulator: field in view from the first letter; before, all of it under the keyboard | [D-59: 2.0 finish line] Severity 3, older, seen on the simulator (iPhone SE, iOS 26.2) at the mock's sign-in. Close test: from the first letter the field is in view. The tap itself can still leave the field just below the edge until the first letter. Same sitting: a case filed on the mock from Ready to file to Filed, 1 submit, 1 entry. |
 
 ### Phase B. Baseline, design system and UI/UX
 
