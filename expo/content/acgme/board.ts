@@ -74,7 +74,7 @@ import {
   newbornsOperation,
   wholePhrase,
 } from "./laterNames";
-import { findProcedure, findWeightKg, ownAges, weightSaid, withoutKin } from "./parsePlan";
+import { findProcedure, findWeightKg, firstLine, ownAges, weightSaid, withoutKin } from "./parsePlan";
 
 export { patientCueBefore } from "./savedName";
 
@@ -249,14 +249,31 @@ export function clearAge(
 export function measuresRead(line: string, typed: string, ageBand?: string): string {
   const age = ageSaid(line, typed);
   const own = age && ageBandFromMonths(clearAge(age)!.months) === ageBand;
-  return [own && age, weightSaid(typed)].filter(Boolean).join(", ");
+  return [own && age, weightSaid(patientsOwn(typed, age))].filter(Boolean).join(", ");
 }
+
+/** S-818: a first line without a donor's, the next patient's and a relative's weight. `age`: the patient's. */
+export const patientsOwn = (typed: string, age?: string) =>
+  firstLine(typed, (its) => !age || Math.abs((clearAge(its)?.months ?? -99) - clearAge(age)!.months) <= 12);
 
 /** The words of the patient's age, under 90, as they read again on their own: "14 wk" alone could be a pregnancy's. */
 export function ageSaid(line: string, typed = line): string | undefined {
   const age = clearAge(line, typed);
   if (!age || age.months >= 90 * 12) return undefined;
   return [age.text.trim(), `${age.text.trim()} old`].find((t) => clearAge(t)?.months === age.months);
+}
+
+/**
+ * S-808: a board line's age for the calculators, only where no other number on the line could be it. A bare "4 yrs", "16F" or "3 F" may
+ * be a duration, a tube or a room ("T&A 8M, snoring x 4 yrs", "3 | F | 66 | TKA"); the band alone is then kept, as before.
+ */
+function sureAge(line: string, whole: string): string | undefined {
+  const age = ageSaid(line, whole);
+  if (!age) return undefined;
+  const own = clearAge(age)!.months, at = line.indexOf(age);
+  if (/[mf]$/i.test(age) && at >= 0 && /^[\s|,]*(?:1[3-9]|[2-9]\d|1[01]\d)(?![\w./:-]|\s*(?:kg|lbs?|min|h|cm|mm|in|wks?|weeks?|w|mos?|months?|days?|d|g|%)(?![a-z]))/i.test(line.slice(at + age.length))) return undefined;
+  const others = [...ownAges(line, whole).matchAll(/(?<![\w./-])(\d{1,3})(?:[- ]?(?:y\.o\.?|y\/o|yoa|yo|(?:years?|yrs?|y)(?:[- ]?old)?)|\s?[MF])(?![a-z&/])/gi)];
+  return others.some((m) => Number(m[1]) <= 119 && Math.floor(own / 12) !== Number(m[1])) ? undefined : age;
 }
 
 /** S-341: words that make a later "15 M" metres or a count. */
@@ -1068,7 +1085,7 @@ export function parseBoardLine(
   if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
   const category = categoryIn(categoryHints, named)?.[0];
   const stated = statedIn(withoutPast(categoryHints, cells));
-  const weight = findWeightKg(whole), years = age ? ageSaid(...aged) : undefined;
+  const weight = findWeightKg(whole), years = age ? sureAge(...aged) : undefined;
   const anesthesia = withoutParts([
     ...new Set(
       anesthesiaHints

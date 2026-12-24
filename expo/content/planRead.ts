@@ -3,7 +3,7 @@
  * as typed and together with what the case already says, and the answer replaces the one before: alone, "mom 31F 82 kg" is a
  * patient. A blank is safer than somebody else's number.
  */
-import { ageSaid, clearAge, namedCase } from "./acgme/board";
+import { ageSaid, clearAge, namedCase, patientsOwn } from "./acgme/board";
 import type { AgeBand } from "./acgme/caseModel";
 import { ageBandFromMonths } from "./acgme/migrate";
 import { familyAside, ownAges, weightSaid, withoutMasked, withoutNamed, withoutNumbers } from "./acgme/parsePlan";
@@ -21,18 +21,27 @@ const STAND_IN: Record<AgeBand, string> = { "<3 months": "1 mo old", "3 months t
 
 const isPlan = (e: CaseEvent) => /^plan-\d/.test(e.source ?? "");
 
+/** The note that an older Gas started a case from, without what may be somebody else's. */
+const ownPart = (text: string) => { const own = withoutMasked(text); return patientsOwn(own, read(own).age); };
+
 /** The words that give the plan's age and weight. A page from before planRead has only the text without its names. */
 export function planWords(c: GasCase): string | undefined {
   if (c.planRead === undefined) {
     // On a case that was there before it, the text is a note: "[NAME] 89 kg" alone does not say that the patient is a child.
     const note = c.typed || (c.history?.some(isPlan) && !/^(?:plan|dictation)$/.test(c.history[0].input));
     if (!c.planText) return undefined;
-    if (note) return withMasked({ ...c, planText: undefined }, c.planText);
+    // A long run of spaces says nothing and is slow to read.
+    const text = c.planText.replace(/[ \t]{9,}/g, " ".repeat(8));
+    if (note) return withMasked({ ...c, planText: undefined }, text);
     // S-807: a case started from a pasted note is that note up to the part that gives the age; the rest is read as added to it.
-    const parts = c.planText.split(/\n{2,}/);
-    const k = parts.findIndex((_, i) => read(withoutMasked(parts.slice(0, i + 1).join("\n\n"))).age);
-    const [first, rest] = [parts.slice(0, k + 1), parts.slice(k + 1)].map((p) => p.join("\n\n"));
-    return k < 0 || !rest ? withoutMasked(c.planText) : withMasked({ ...c, planText: first, history: [] }, rest);
+    const parts = text.split(/\n{2,}/);
+    const k = parts.findIndex((p, i) => clearAge(p) && read(withoutMasked(parts.slice(0, i + 1).join("\n\n"))).age);
+    if (k < 0 || k === parts.length - 1) return ownPart(text);
+    // A weight that opens a part belongs to the part before it ("[NAME] 44F", "89 kg"). Without a digit a part says neither.
+    const rest: string[] = [];
+    for (const p of parts.slice(k + 1)) if (rest.length && /^\s*\d[\d.]* ?(?:kg|kilo|lb|pound)/i.test(p)) rest[rest.length - 1] += `\n\n${p}`; else rest.push(p);
+    const first = written(read(ownPart(parts.slice(0, k + 1).join("\n\n"))));
+    return rest.filter((p) => /\d/.test(p)).reduce((planRead, p) => withMasked({ ...c, planText: undefined, planRead, history: [] }, p), first);
   }
   // A plan that an older Gas added since is in the text alone.
   const plans = c.history.filter((e) => isPlan(e) && !e.undone);
@@ -44,6 +53,9 @@ export function planWords(c: GasCase): string | undefined {
 
 /** "wt 5.8 kg" and no more words: a small child's own (S-804). */
 const ALONE = /^\s*(?:(?:wt|weight|weighs|now|today)[ \t:]*)+\d[\d.]* ?kg\s*(?:now|today)?\s*$/i;
+
+/** "DM x 20 yrs", "smoker 40y": how long, not how old. */
+const HOW_LONG = /\b(?:x|for|smok\w*|quit)[ \t]*\d{1,2}[ -]?(?:yrs?|years?|y)\b(?![ -]?old)/gi;
 
 /** withNote for a note of an older Gas. "[NAME] small, 45 kg" may have been "foster mom small": no first weight for the case. */
 const withMasked = (c: GasCase, note: string) => withNote(c, pageSays(c).weight ? note : withoutNamed(note));
@@ -80,8 +92,11 @@ export function withNote(c: GasCase, clean: string, typed = clean, several = fal
   if (!noted || (months(stand) >= 12 && parseFloat(kg(noted)!) < 6 && !ALONE.test(typed))) return written({ age: age ?? fits(ageSaid(line, words)), weight: has.weight });
   // The note's own age is not the patient's: only a weight said to be the one now can be.
   const ages = ownAges(`${name} ${written({ age })}\n${clean}`, words);
-  const its = ages.trim() ? ageSaid(ages.slice(-clean.length)) : ageSaid(clean, typed);
-  const another = its && (age ? Math.abs(months(its) - months(age)) > 1 : !fits(its));
+  const long = (t: string) => t.replace(HOW_LONG, (m) => " ".repeat(m.length));
+  const its = ages.trim() ? ageSaid(long(ages.slice(-clean.length))) : ageSaid(long(clean), long(typed));
+  // "PE tubes 18 mo", then "1yo 11 kg": the same year.
+  const near = (a: string, b: string) => Math.abs(months(a) - months(b)) <= 1 || Math.floor(months(a) / 12) === Math.floor(months(b) / 12);
+  const another = its && (age ? !near(its, age) : !fits(its));
   return written({ age: age ?? fits(ageSaid(line, words)), weight: another && !weight?.startsWith("now") ? undefined : weight });
 }
 

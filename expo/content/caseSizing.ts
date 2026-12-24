@@ -63,8 +63,8 @@ export function caseMeasures(c: GasCase): CaseMeasures {
     }
     if (m.ageMonths === undefined) {
       const a = clearAge(own);
-      // S-808: the resident set another band than that of the age the case was started with: the age is not known.
-      if (a && !(t === c.typed && band && ageBandFromMonths(a.months) !== band)) {
+      // S-808: the resident set another band than that of the age read: the age is not known.
+      if (a && !((t === c.typed || (c.planRead !== undefined && own === read)) && band && ageBandFromMonths(a.months) !== band)) {
         m.ageMonths = a.months;
         m.evidence.push(a.text.trim());
       }
