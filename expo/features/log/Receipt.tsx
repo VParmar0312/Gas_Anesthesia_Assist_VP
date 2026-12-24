@@ -8,7 +8,7 @@ import { View } from "react-native";
 import { Txt } from "../../components/ui";
 import { Toast } from "../../components/ui/Toast";
 import { caseStore, filingStore, targetStore, useStore } from "../../services/data";
-import { reachedBy } from "../../services/milestones";
+import { countsRead, reachedBy } from "../../services/milestones";
 import { countsTowardProgress } from "../../content/cases";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { countMoves, joinsLater, movesLine } from "./logView";
@@ -71,7 +71,7 @@ export function Receipt({
     <View style={{ gap: 8 }}>
       {part ? null : message}
       {moves.length > 0 ? (
-        <Txt>{movesLine(moves, start)}</Txt>
+        countsRead() ? <Txt>{movesLine(moves, start)}</Txt> : null
       ) : acgme && waiting.length > 0 ? (
         <Txt muted>
           {waiting.length === 1

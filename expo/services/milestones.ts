@@ -1,7 +1,12 @@
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { milestone } from "../content/acgme/milestones";
 import { progressLog } from "../content/cases";
-import { acgmeCaseStore, caseStore, filingStore, preferencesStore, startingTotalsStore, workspaceStore } from "./data";
+import { acgmeCaseStore, caseRecords, caseStore, filingStore, preferencesStore, startingTotalsStore, workspaceStore } from "./data";
+
+/** S-735: whether every list a minimum is counted from was read, down to the last case: only then is a count said after a save. */
+export const countsRead = (): boolean =>
+  [acgmeCaseStore, caseStore, workspaceStore, filingStore, startingTotalsStore].map((s) => s.snapshot()).every((s) => s.loaded && !s.error) &&
+  !caseRecords.problems().unread.length;
 
 /**
  * K-29a: the line for the case or cases just logged, or null. Called once, after the save. What it says is kept, so an
@@ -9,7 +14,7 @@ import { acgmeCaseStore, caseStore, filingStore, preferencesStore, startingTotal
  */
 export function newMilestone(before: readonly AcgmeCase[], after: readonly AcgmeCase[] = acgmeCaseStore.snapshot().data): string | null {
   const [older, pages, filings, totals, prefs] = [caseStore.snapshot(), workspaceStore.snapshot(), filingStore.snapshot(), startingTotalsStore.snapshot(), preferencesStore.snapshot()];
-  if ([older, pages, filings, totals, prefs].some((s) => !s.loaded || s.error)) return null;
+  if (!countsRead() || !prefs.loaded || prefs.error) return null;
   const counting = (log: readonly AcgmeCase[]) => progressLog(log, pages, filings);
   const found = milestone(older.data, counting(before), counting(after), { totals: totals.data, filings: filings.data }, prefs.data.milestones);
   if (!found) return null;

@@ -36,10 +36,11 @@ import { deriveRequirements } from "../../../content/cases";
 import { paceRows, paceStart, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
+import { NOT_COUNTED } from "../../../content/storeHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { yearByDate } from "../../../content/acgme/graduation";
 import { useGivenLog } from "../../../features/log/useGivenLog";
-import { useProgressLog, useStart } from "../../../features/log/useProgressLog";
+import { useProgressLog, useStart, useUnread } from "../../../features/log/useProgressLog";
 import { feel } from "../../../services/haptics";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { localDate, summary } from "../../../features/QuickLog";
@@ -216,7 +217,6 @@ function useTodayCases() {
     error: workError,
   } = useStore(workspaceStore);
   const { data: filing, loaded: filingLoaded } = useStore(filingStore);
-  const filingError = useStoreSelect(filingStore, (s) => s.error);
   // U1.4 (S-074): the fields it reads, so recording a recent page does not re-render the cases.
   const role = usePreference("role");
   const today = useLocalDay();
@@ -250,7 +250,6 @@ function useTodayCases() {
     workLoaded,
     workError,
     filingLoaded,
-    filingError,
     acgme,
     view,
     card,
@@ -283,23 +282,20 @@ function TodayNext() {
   );
 }
 
-/** S-465: said by Pace and This week when what they count could not be read; the storage notice above says why. */
-const NOT_COUNTED = "Cannot be counted";
-
 /**
  * S-006, U2.6: the rest of the cases folded behind one row, the end-of-day batch log (D-55), then pace and this
  * week's bars, below the first screen.
  */
 function TodayMore() {
   const router = useRouter();
-  const { loaded, logError, filingLoaded, filingError, acgme, view, card } = useTodayCases();
+  const { loaded, filingLoaded, acgme, view, card } = useTodayCases();
   const counting = useProgressLog();
   const older = useStore(caseStore);
   const start = useStart();
-  const { loaded: totalsLoaded, error: totalsError } = useStore(startingTotalsStore);
-  // S-465: a list that could not be read is empty here, and its 0 is not a count.
-  const paceUnread = !!(logError || older.error || totalsError);
-  const weekUnread = !!(logError || (acgme && filingError));
+  const { loaded: totalsLoaded } = useStore(startingTotalsStore);
+  const filingError = useStoreSelect(filingStore, (s) => s.error);
+  const unread = useUnread();
+  const weekUnread = unread.log || (acgme && !!filingError);
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
   // residency start that is saved but not read yet.
   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
@@ -318,7 +314,7 @@ function TodayMore() {
     : null;
   // S-392: of ACGME's own numbers, so a higher target of the resident's does not take a minimum off the ring.
   const pace =
-    acgme && residency && !paceUnread
+    acgme && residency && !unread.pace
       ? paceSummary(
           paceRows(
             deriveRequirements(older.data, counting, paceStart(residency), start),
@@ -361,7 +357,7 @@ function TodayMore() {
             ) : null}
             {paceLoaded ? (
               <Txt muted size={13}>
-                {paceUnread ? NOT_COUNTED : pace ? paceWords(pace) : "Set your residency start"}
+                {unread.pace ? NOT_COUNTED : pace ? paceWords(pace) : "Set your residency start"}
               </Txt>
             ) : (
               <SizedSkeleton
@@ -371,6 +367,7 @@ function TodayMore() {
                 label="Loading pace"
               />
             )}
+            {pace && paceLoaded && unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
           </StatCard>
         ) : null}
         <StatCard
@@ -399,6 +396,7 @@ function TodayMore() {
               label="Loading this week"
             />
           )}
+          {!weekUnread && unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
         </StatCard>
       </View>
     </View>

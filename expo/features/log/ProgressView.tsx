@@ -30,6 +30,7 @@ import {
   notCountedLine,
   notCountedYet,
 } from "../../content/cases";
+import { NOT_COUNTED, OLDER_NOT_COUNTED } from "../../content/storeHealth";
 import { wordFitCap } from "../../content/toolLive";
 import { workdaysLine, workdaysWithoutCase } from "../../content/workdays";
 import {
@@ -51,7 +52,7 @@ import { PaceRing } from "../today/TodayCharts";
 import { ResidencyForm } from "../TrainingSetup";
 import { CARD_SIDES, MinimumCard, type TargetDraft } from "./MinimumCard";
 import { StartingTotalsEntry } from "./StartingTotalsSheet";
-import { useProgressLog, useStart } from "./useProgressLog";
+import { useProgressLog, useStart, useUnread } from "./useProgressLog";
 import { YearInGas } from "./YearInGas";
 
 const HEADING = "Experience progress & requirements";
@@ -72,17 +73,19 @@ export function ProgressView({
   const width = usePageWidth();
   const large = fontScale >= ACCESSIBILITY_SCALE;
   const today = useLocalDay();
-  const { data, loaded, error } = useStore(caseStore);
+  const { data, loaded } = useStore(caseStore);
   // S-343: with only the answers each case was given, so one that still owes a required answer is not counted yet.
   const acgmeCases = useProgressLog();
   // S-354: ACGME's own totals, if the resident typed them.
   const start = useStart();
   const { totals } = start;
-  const { loaded: totalsLoaded, error: totalsError } = useStore(startingTotalsStore);
-  const { loaded: logLoaded, error: logError } = useStore(acgmeCaseStore);
+  const { loaded: totalsLoaded } = useStore(startingTotalsStore);
+  const { loaded: logLoaded } = useStore(acgmeCaseStore);
+  const unread = useUnread();
   // D-18: the resident's own targets (never below the ACGME minimum) drive progress and pace.
   const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
-  const { residencyStart, residencyYears } = useStore(preferencesStore).data;
+  const { data: prefs, error: prefsError } = useStore(preferencesStore);
+  const { residencyStart, residencyYears } = prefs;
   // D-16: pace, forecast and this academic year's count for each minimum.
   const residency = useMemo<Residency | null>(
     () => (residencyStart ? { start: residencyStart, years: residencyYears === "4" ? 4 : 3 } : null),
@@ -105,8 +108,8 @@ export function ProgressView({
   // S-240: the header and the intracerebral line read the same cases as the bars.
   const which = useMemo(() => countedCases(data, acgmeCases), [data, acgmeCases]);
   const brain = useMemo(() => intracerebralSplit(which), [which]);
-  const recorded = loaded && !error && logLoaded && !logError ? which.older.length + which.counted.length : null;
-  const known = recorded !== null && targetsLoaded && totalsLoaded && !totalsError;
+  const recorded = loaded && logLoaded && !unread.logs ? which.older.length + which.counted.length : null;
+  const known = recorded !== null && targetsLoaded && totalsLoaded && !unread.minimums;
   const thisYear = useMemo(() => {
     const year = academicYear(today);
     return Object.fromEntries(
@@ -128,7 +131,7 @@ export function ProgressView({
     () => workdaysLine(workdaysWithoutCase(schedule, ownRotations, acgmeCases, today, data)),
     [schedule, ownRotations, acgmeCases, today, data],
   );
-  const gap = recorded === null ? "" : workdays;
+  const gap = recorded === null || unread.short ? "" : workdays;
   // S-059 / S-172 fix: the note on what Progress counts, folded behind one chevron row.
   const [countsOpen, setCountsOpen] = useState(false);
   const [metOpen, setMetOpen] = useState(false);
@@ -199,6 +202,7 @@ export function ProgressView({
             </View>
           </View>
         ) : null}
+        {unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
         {/* The deficits' names on the first screen; the rows below are in the same order. */}
         {known && residency && behind.length ? (
           <Txt size={13}>{`Furthest behind: ${behind.slice(0, 3).map((r) => r.title).join(", ")}.`}</Txt>
@@ -238,41 +242,62 @@ export function ProgressView({
       {notCountedLine(notCountedYet(acgmeCases)) !== "" && (
         <Notice caution>{notCountedLine(notCountedYet(acgmeCases))}</Notice>
       )}
-      {!residency && (
-        <Card>
-          <Txt bold>Pace and forecast</Txt>
-          <Txt muted>Set when your residency started to see whether each minimum is on pace.</Txt>
-          <ResidencyForm />
-        </Card>
+      {unread.minimums ? (
+        <Txt muted>{NOT_COUNTED}</Txt>
+      ) : (
+        <>
+          {!residency && (
+            <Card>
+              <Txt bold>Pace and forecast</Txt>
+              {/* S-738: a start that is saved and could not be read is not asked for again. */}
+              {prefsError ? (
+                <Txt muted>{NOT_COUNTED}</Txt>
+              ) : (
+                <>
+                  <Txt muted>Set when your residency started to see whether each minimum is on pace.</Txt>
+                  <ResidencyForm />
+                </>
+              )}
+            </Card>
+          )}
+          {residency && (
+            <Txt
+              muted
+              size={13}
+            >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first${residency.years === 4 ? " · Pace starts at CA-1" : ""}`}</Txt>
+          )}
+          {totals ? <BarKey /> : null}
+          {group(residency ? "Behind" : "Not met yet", behind)}
+          {group(ownTitle, own)}
+          {group("Not known", at.unsure)}
+          {group("On pace", at.onPace)}
+          {at.met.length ? (
+            <RowGroup>
+              <Row
+                title={`${at.met.length} met`}
+                expanded={metOpen}
+                hint={metOpen ? "Hides the minimums you have met." : "Shows the minimums you have met."}
+                onPress={() => setMetOpen((o) => !o)}
+              />
+            </RowGroup>
+          ) : null}
+          {metOpen ? at.met.map(card) : null}
+        </>
       )}
-      {residency && (
-        <Txt
-          muted
-          size={13}
-        >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first${residency.years === 4 ? " · Pace starts at CA-1" : ""}`}</Txt>
-      )}
-      {totals ? <BarKey /> : null}
-      {group(residency ? "Behind" : "Not met yet", behind)}
-      {group(ownTitle, own)}
-      {group("Not known", at.unsure)}
-      {group("On pace", at.onPace)}
-      {at.met.length ? (
-        <RowGroup>
-          <Row
-            title={`${at.met.length} met`}
-            expanded={metOpen}
-            hint={metOpen ? "Hides the minimums you have met." : "Shows the minimums you have met."}
-            onPress={() => setMetOpen((o) => !o)}
-          />
-        </RowGroup>
-      ) : null}
-      {metOpen ? at.met.map(card) : null}
       <Heading>Your year in Gas</Heading>
-      <YearInGas year={year} today={today} />
-      <Txt muted>
-        {`Open intracerebral procedures${totals?.counts.intracerebral === undefined ? "" : " in Gas"}: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
-        Confirm the majority-open requirement and any unclassified imported cases with your program.
-      </Txt>
+      {/* With the older log alone unreadable the case log's own days are shown; that it has none is not said. */}
+      {unread.log || (unread.older && !year.days.length) ? (
+        <Txt muted>{NOT_COUNTED}</Txt>
+      ) : (
+        <>
+          {unread.older ? <Txt muted size={13}>{OLDER_NOT_COUNTED}</Txt> : null}
+          <YearInGas year={year} today={today} />
+          <Txt muted>
+            {`Open intracerebral procedures${totals?.counts.intracerebral === undefined ? "" : " in Gas"}: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
+            Confirm the majority-open requirement and any unclassified imported cases with your program.
+          </Txt>
+        </>
+      )}
       <CitationPanel ids={["acgme"]} />
       <HowCasesCount />
     </>

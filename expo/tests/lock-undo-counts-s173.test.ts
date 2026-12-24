@@ -124,10 +124,10 @@ test("S-176: Logged (n) on the Log tab waits for the case log and leaves the sam
 
 test("S-176: the weekly review's bars wait for the case log with its counts", () => {
   const review = flat(fileText("app/weekly-review.tsx"));
-  assert.match(review, /\{logLoaded \? \( <> <Heading>[\s\S]*?r\.byDay\.map[\s\S]*?<\/> \) : \(/);
+  assert.match(review, / logLoaded \? \( <> <Heading>[\s\S]*?r\.byDay\.map[\s\S]*?<\/> \) : \(/);
   // The bars (their spoken label and their map) sit between the loaded branch's start and its end, not after the
   // skeleton.
-  const start = review.indexOf("{logLoaded ? ( <> <Heading>");
+  const start = review.indexOf(" logLoaded ? ( <> <Heading>");
   const end = review.indexOf("</> ) : (", start);
   const bars = review.indexOf("accessibilityLabel={r.byDay");
   assert.ok(start > 0 && bars > start && bars < end, "the bars are in the loaded branch");

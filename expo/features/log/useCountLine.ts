@@ -16,8 +16,8 @@ import {
 import { progressLog } from "../../content/cases";
 import { logView } from "../../content/onboarding";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
-import { newMilestone } from "../../services/milestones";
-import { countLine } from "./logView";
+import { countsRead, newMilestone } from "../../services/milestones";
+import { countLine, joinsLater, newEntries } from "./logView";
 
 export function useCountLine() {
   const { data: legacy } = useStore(caseStore);
@@ -34,6 +34,8 @@ export function useCountLine() {
         progressLog(log, workspaceStore.snapshot(), filingStore.snapshot());
       const start = { totals: startingTotalsStore.snapshot().data, filings: filingStore.snapshot().data };
       const line = countLine(legacy, counting(before), counting(after), targets, start);
+      // S-735: a count that is not whole is not said; that a case counts once it is filed is no count.
+      if (!countsRead()) return line === joinsLater(newEntries(before, after), start) ? line : null;
       return [newMilestone(before, after), line].filter(Boolean).join(". ") || null;
     },
     [acgme, legacy, targets],

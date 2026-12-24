@@ -61,6 +61,13 @@ export const notInFile = (unread: number, file = "file") =>
     ? `${unread} case${unread === 1 ? "" : "s"} could not be read and ${unread === 1 ? "is" : "are"} not in this ${file}.`
     : "";
 
+/** S-465, S-734, S-735: said for a number when a list behind it could not be read; the storage notice above says why. */
+export const NOT_COUNTED = "Cannot be counted";
+/** Said beside a count of the case log's own cases when the older log could not be read. */
+export const OLDER_NOT_COUNTED = "Older cases not counted";
+/** S-739: said beside a count that leaves out `unread` cases; "" when it leaves out none. */
+export const notCounted = (unread: number) => (unread ? `${unread} case${unread === 1 ? "" : "s"} not counted` : "");
+
 type Problems = { unread: readonly Unread[]; notComplete: number; tooMany: boolean; closed: boolean };
 /** The four lists over the case records, by their names in services/data.ts allStores. */
 const CASE_LISTS = ["case log", "cases", "deleted cases", "ACGME filing status"];

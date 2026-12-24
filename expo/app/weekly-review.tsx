@@ -27,7 +27,7 @@ import {
   workspaceStore,
 } from "../services/data";
 import { deriveRequirements } from "../content/cases";
-import { useProgressLog, useStart } from "../features/log/useProgressLog";
+import { useProgressLog, useStart, useUnread } from "../features/log/useProgressLog";
 import { logView } from "../content/onboarding";
 import { placedRows } from "../content/acgme/targets";
 import { paceStart, Residency } from "../content/acgme/pace";
@@ -35,6 +35,7 @@ import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { CHECK_LIST } from "../content/acgme/filingScreen";
 import { localDate } from "../features/QuickLog";
 import { StoreHealth } from "../features/StoreHealth";
+import { NOT_COUNTED } from "../content/storeHealth";
 import { WeeklyReminderOptIn } from "../features/FilingReminder";
 import { FinishChips } from "../features/review/FinishChips";
 import { submitAllCount } from "../content/acgme/filingRun";
@@ -73,6 +74,16 @@ function CountRow({
       </View>
       <ChartValue large={heading}>{n}</ChartValue>
     </View>
+  );
+}
+
+/** S-734: a card's title whose number could not be counted. */
+function NotCounted({ label }: { label: string }) {
+  return (
+    <>
+      <Heading>{label}</Heading>
+      <Txt muted>{NOT_COUNTED}</Txt>
+    </>
   );
 }
 
@@ -186,6 +197,10 @@ export default function WeeklyReviewScreen() {
     loaded: filingLoaded,
     error: filingError,
   } = useCurrentFilings();
+  const unread = useUnread();
+  /** S-739: under each count while some cases could not be read. */
+  const short = unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null;
+  const listsUnread = unread.log || !!workspaceError || !!filingError;
   const { acgme } = logView(prefs.role);
   const today = localDate();
   const residency: Residency | null = prefs.residencyStart
@@ -220,12 +235,15 @@ export default function WeeklyReviewScreen() {
     >
       <StoreHealth />
       <Section>
-        {logLoaded ? (
+        {unread.log ? (
+          <NotCounted label="Logged this week" />
+        ) : logLoaded ? (
           <>
             <Heading>{`${r.logged} logged this week`}</Heading>
             <Txt muted>
               {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
             </Txt>
+            {short}
             {/* S-176: the week's bars read the case log too, so they wait for it with the counts (no row of empty
                 days while it loads). */}
             {/* S-182: the row has no fixed height, so a day label grown by the phone's text size pushes the row down
@@ -278,9 +296,10 @@ export default function WeeklyReviewScreen() {
       </Section>
 
       {/* U3.8 fix: the counts below read the case log too, so the card waits for it as well (no false 0 / 0 / 0). */}
-      {acgme && finishLoaded && !workspaceError && !filingError ? (
+      {acgme && finishLoaded && !listsUnread ? (
         <Section>
           <CountRow heading label="Logged but not filed" n={r.notFiled.total} />
+          {short}
           <Lines>
             <CountRow label="Filed on ACGME this week" n={r.filedThisWeek} />
             <CountRow label="Ready to file" n={r.notFiled.ready} />
@@ -344,11 +363,14 @@ export default function WeeklyReviewScreen() {
           <Section>
             {!finishLoaded ? (
               <Skeleton widths={["50%", "80%"]} label="Loading cases to finish" />
+            ) : listsUnread ? (
+              <NotCounted label="To finish" />
             ) : (
               <CountRow heading label="To finish" n={r.toFinish.length} />
             )}
+            {finishLoaded && !listsUnread ? short : null}
             {!finishLoaded ? null : !r.toFinish.length ? (
-              <Txt muted>Nothing owed.</Txt>
+              listsUnread || short ? null : <Txt muted>Nothing owed.</Txt>
             ) : (
               // U3.8 fix (rule 2): a case to finish is a row of a grouped list (left-aligned, a chevron, a hairline
               // between rows), not a bordered button like Open the case log and Start a case.
@@ -395,7 +417,10 @@ export default function WeeklyReviewScreen() {
 
           <Section>
             <Heading>Behind pace</Heading>
-            {!paceLoaded ? (
+            {residency && !unread.pace ? short : null}
+            {unread.pace ? (
+              <Txt muted>{NOT_COUNTED}</Txt>
+            ) : !paceLoaded ? (
               <Skeleton widths={["80%"]} label="Loading your minimums" />
             ) : !residency ? (
               <Txt muted>
@@ -444,7 +469,7 @@ export default function WeeklyReviewScreen() {
             ))}
           </InCard>
         ) : workspaceLoaded && !workspaceError ? (
-          <Txt muted>No cases planned yet.</Txt>
+          short ?? <Txt muted>No cases planned yet.</Txt>
         ) : null}
         <Button
           subtle
