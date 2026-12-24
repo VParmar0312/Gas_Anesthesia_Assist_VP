@@ -272,6 +272,19 @@ export function stillOwing(row: AcgmeCase, page: GasCase): AcgmeCase {
   if (owed.every((f) => owedAsks(row).includes(f))) return row;
   return { ...row, reconcile: asUnfinished(withoutAnswers(row, owed.map((f) => ASKED[f]))).reconcile };
 }
+/**
+ * S-585: stillOwing for an entry of a Gas from before S-376, which put its own class and band in the log with no note that
+ * nobody gave them. Only the page, which still asks, tells. An entry with any other class or band was saved on the log's
+ * own sheet, both answers with it; one whose page tells in this Gas's words what it owed ("ASA class", where that Gas wrote
+ * "asa class") had a note, so without it, it was answered since. One saved on that sheet with the very values of the
+ * placeholder looks as if nobody answered, and is asked again (S-564): no value is lost, and the count errs low.
+ */
+export function asOwed(row: AcgmeCase, page: GasCase): AcgmeCase {
+  const never = neverGiven(page);
+  const silent = (["asa", "ageBand"] as const).every((f) => !never.includes(ASKED[f]) || isPlaceholder(row, f));
+  const noted = page.history.some((h) => h.added.startsWith("logged; still owed:") && h.added.includes(ASKED.asa));
+  return silent && !noted ? stillOwing(row, page) : row;
+}
 /** S-456: givenValues, with an answer that a Finish note asks again (a pasted plan disagreed) as the row still holds it. */
 function heldValues(row: AcgmeCase, was?: AcgmeCase): Record<string, unknown> {
   const notes = (row.reconcile ?? []).filter((n) => !n.startsWith(FINISH));

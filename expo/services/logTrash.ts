@@ -1,6 +1,6 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { deriveStatus, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
+import { ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
 import { meet } from "../content/oneSet";
 import {
   DELETED_FROM_LOG,
@@ -49,6 +49,31 @@ export function markLogged(c: GasCase, loggedAt: string | undefined, now: Date):
   return { ...next, status: deriveStatus(next) };
 }
 
+/** S-208, S-227: the entry with the page's draft as it is now, so Restore can tell an edit made after this delete. */
+const withPage = (t: Trashed, page: GasCase, cleared: boolean): Trashed => ({
+  ...t,
+  pageId: page.id,
+  pageMark: draftMark(page.draft),
+  pageFields: fieldMarks(page.draft),
+  ...(cleared ? { loggedAt: page.loggedAt } : {}),
+});
+
+/**
+ * S-586: finishes a delete that left the page marked logged with its row in Trash: a Gas before S-175 did, and so can one
+ * closed between two writes on the old stores. The page and the entry are then as deleteLogged leaves them.
+ */
+export function finishDeletes(lists: CasesNow, sent: Sent): CasesNow {
+  const inLog = new Set(lists.log.map((r) => r.caseId));
+  let { trash } = lists;
+  const pages = lists.pages.map((c) => {
+    const t = clears(c, sent) && !inLog.has(c.draft.caseId) && trash.find((x) => x.case.caseId === c.draft.caseId);
+    if (!t) return c;
+    trash = trash.map((x) => (x === t ? withPage(t, c, true) : x));
+    return markLogged(c, undefined, new Date(t.deletedAt));
+  });
+  return trash === lists.trash ? lists : { ...lists, pages, trash };
+}
+
 /**
  * D-14a. Moves the case from the log to Trash. A queued edit must never be discarded by a tap on an older rendering.
  * S-175: the case page's case for this row is marked not logged, so its page offers logging again; the trash entry keeps
@@ -68,16 +93,7 @@ function rowToTrash(lists: CasesNow, selected: AcgmeCase, now: Date, sent?: Sent
   const page = labelled.find((c) => clears(c, sent)) ?? labelled[0];
   const cleared = page && clears(page, sent);
   const { cases: log, trash } = moveToTrash(lists.log, lists.trash, selected.caseId, now);
-  // S-208, S-227: the page's draft as it is now, whatever its state, so Restore can tell an edit made after this delete.
-  const result: Trashed = page
-    ? {
-        ...trash[0],
-        pageId: page.id,
-        pageMark: draftMark(page.draft),
-        pageFields: fieldMarks(page.draft),
-        ...(cleared ? { loggedAt: page.loggedAt } : {}),
-      }
-    : trash[0];
+  const result = page ? withPage(trash[0], page, !!cleared) : trash[0];
   return {
     next: {
       ...lists,
@@ -104,11 +120,20 @@ const rowToo = (page: GasCase, rows: readonly AcgmeCase[], sent: Sent) =>
  * S-450: only the note. An open question can also be a pasted plan disagreeing with the resident's own answer, and that
  * answer stays on the row. S-456: with it go the answers given on the page since the row was deleted; the row of a case
  * sent to ACGME takes those only, and the note for a placeholder nobody answered: while the filing record cannot be
- * read, every case counts as sent. S-459: the entry keeps its own label, which may not be the page's any more.
+ * read, every case counts as sent. S-459: the entry keeps its own label, which may not be the page's any more. S-590: a
+ * class or age band nobody answered on the page is no answer of the page's, so the row keeps its own under the note.
  */
 function keepOwed(lists: CasesNow, page: GasCase, sent: Sent): CasesNow {
   const label = page.draft.caseId;
-  const last = (c: AcgmeCase) => (sent(label) ? stillOwing(c, page) : rowAsPage(c, page, true));
+  const never = neverGiven(page);
+  const last = (c: AcgmeCase) => {
+    if (sent(label)) return stillOwing(c, page);
+    const own = {
+      ...(never.includes(ASKED.asa) && c.kind === "procedure" ? { asa: c.asa, ...(c.emergency ? { emergency: true } : {}) } : {}),
+      ...(never.includes(ASKED.ageBand) ? { ageBand: c.ageBand } : {}),
+    };
+    return rowAsPage(c, { ...page, draft: { ...page.draft, ...own } as AcgmeCase }, true);
+  };
   const row = (c: AcgmeCase) => (c.caseId === label ? last(c) : c);
   const inLog = lists.log.find((c) => c.caseId === label);
   const entry = (t: Trashed) => {
@@ -212,7 +237,7 @@ export const restoreLogged = (cases: Cases, selected: Trashed, now: Date, sent: 
     const at = selected.loggedAt ?? now.toISOString();
     const back = (c: GasCase) => {
       if (c !== page) return c;
-      const met = older ? meet(c, selected.case, now, { sent: true }).page : c;
+      const met = older ? meet(c, selected.case, now, { sent: true, old: !selected.pageId && !sent(selected.case.caseId) }).page : c;
       return isOpen(met) ? markLogged(met, at, now) : met;
     };
     return {

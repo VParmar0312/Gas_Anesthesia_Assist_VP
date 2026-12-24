@@ -111,6 +111,9 @@ function fromV1(v1: V1Fields, recorded: AnesthesiaType[]) {
   return { anesthesia, ask };
 }
 
+/** What a case turned from an older record owes when that record has no day; its date is then the first of the month. */
+export const NO_DAY = "Case date (the older log kept only the month)";
+
 export function fromCaseRecord(
   r: CaseRecord,
   random?: () => number,
@@ -119,7 +122,7 @@ export function fromCaseRecord(
   // S-258: v1.0.0 saved the day; it holds unless the record was moved to another month since.
   const day = v1?.date?.startsWith(r.month) ? v1.date : undefined;
   const reconcile = [
-    ...(day ? [] : ["Case date (the older log kept only the month)"]),
+    ...(day ? [] : [NO_DAY]),
     "Site",
     "Attending",
     "Year in program",
@@ -255,6 +258,10 @@ export function heldAgain(brought: AcgmeCase[], { log, trash, pages, filing }: C
   const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
   return Object.fromEntries(brought.filter((c) => gone || days.some((d) => near(d, c.date))).map((c) => [c.caseId, held]));
 }
+
+/** S-588: the log with each older record that the resident says is a case there (its label) as that case's: it is not offered or counted again. */
+export const linkOlder = (log: readonly AcgmeCase[], same: ReadonlyMap<string, string>): AcgmeCase[] =>
+  log.map((c) => (same.has(c.caseId) && !c.legacyId ? { ...c, legacyId: same.get(c.caseId) } : c));
 
 /**
  * D-13: when an `arriving` row from a backup is or may be on ACGME, another copy of the same older case in the log or in

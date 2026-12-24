@@ -153,7 +153,8 @@ export type BackupFile = { parts: Backup[]; rest?: BackupRest; exportedAt?: stri
 /** S-097: reads any of the three backups. The whole file is checked before a part of it is given. */
 export function readBackupFile(text: string): BackupFile {
   const v = parsed(text);
-  if (v.format !== BACKUP_FORMAT) return { parts: [backupIn(v)] };
+  const exportedAt = typeof v.exportedAt === "string" ? v.exportedAt : undefined;
+  if (v.format !== BACKUP_FORMAT) return { parts: [backupIn(v)], exportedAt };
   if (v.version !== 1) throw Error("This backup was made by a newer Gas. Update Gas, then restore it.");
   const [log, plans] = [v.log, v.plans].map((p) => backupIn((p ?? {}) as Record<string, unknown>));
   if (log.kind !== "acgme" || plans.kind !== "workspace") throw Error("The cases in this backup are damaged.");
@@ -170,7 +171,7 @@ export function readBackupFile(text: string): BackupFile {
   return {
     parts: [log, plans],
     rest: { olderCases, templates, rotations, targets, startingTotals, board, siri, gone, settings: pickSettings(settings as Record<string, unknown>) },
-    exportedAt: typeof v.exportedAt === "string" ? v.exportedAt : undefined,
+    exportedAt,
   };
 }
 

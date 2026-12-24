@@ -4,7 +4,7 @@
  * are at that moment. After the load no case record is read from storage again (§7).
  */
 import { isSent } from "../content/acgme/filingStatus";
-import { LIVE_AGAIN, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
+import { LIVE_AGAIN, NO_ENTRY, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
 import { removedFromLog } from "../content/logFlow";
 import {
   afterRemoval,
@@ -262,7 +262,7 @@ export class CaseRecords implements Cases {
     if (this.onOld) return this.oldCases.change(fn);
     this.mustRead();
     const base = this.lists;
-    const now = { ...base, unreadable: NONE };
+    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete };
     const { next: asked, result, quiet } = fn(now);
     const next = inStep(now, asked, this.now(), this.hides);
     const parts = changedParts(base, next);
@@ -393,7 +393,7 @@ export class CaseRecords implements Cases {
     const out = new Map<number, StoredCase>();
     for (const [n, r] of after) {
       const page = r.page?.value;
-      const logged = page?.loggedAt || page?.history.some((h) => h.added === WITHOUT_ENTRY);
+      const logged = page?.loggedAt || page?.history.some((h) => h.added === WITHOUT_ENTRY || h.added === NO_ENTRY);
       if (page && logged && !removedFromLog(page) && !page.filedAt && freed.has(page.draft.caseId) && !isSent(filing[page.draft.caseId]))
         out.set(n, { ...r, page: { ...r.page!, value: markLogged(page, undefined, this.now()) } });
     }

@@ -42,14 +42,13 @@ import type { DateOrder, DateQuestion } from "../content/acgme/listDays";
 import { ANOTHER_LINE, answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
 import { optionLabelCap, wordFitCap } from "../content/toolLive";
 import { logView } from "../content/onboarding";
-import { knownFacts } from "../content/caseWorkspace";
 import { dateTitle, dayTitleIn } from "../utils/dayTitle";
 import { describeFindings } from "../utils/deidentify";
 import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
 import { useFilingReviews } from "./filing/useFilingReviews";
-import { cardTitle } from "./log/logListsModel";
+import { cardTitle, factsLine as facts } from "./log/logListsModel";
 import { OnAcgmeQuestion } from "./log/OnAcgmeQuestion";
 import { useAddedNote } from "./log/useAddedNote";
 import { BOX, CARD, useRoom, WholeTxt } from "./log/WholeTxt";
@@ -63,22 +62,6 @@ const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | "two d
 const PASTE = "Or paste the case list";
 const GONE = "It looked like a case that is no longer in your log.";
 const CHANGED = "It looked like a case that has changed since. To compare them again, discard this list and read it again.";
-
-/** One case on one line, its day in words (S-517). `owes`: it is said too when the attending or the site is still to set. */
-function facts(c: AcgmeCase, today: string, owes = true): string {
-  const { asa, ageBand } = knownFacts(c);
-  return [
-    c.date && dayTitleIn(c.date, today),
-    ageBand,
-    asa,
-    c.kind === "procedure" ? c.anesthesia.join(" + ") || "technique to set" : null,
-    c.kind === "procedure" ? c.category : null,
-    c.attending || (owes && "attending to set"),
-    c.site || (owes && "site to set"),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 /** A check in a card, its label whole at every text size. */
 function CardCheck(p: { label: string; spoken: string; checked: boolean; onPress: () => void }) {

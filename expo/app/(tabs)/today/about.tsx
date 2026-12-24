@@ -196,6 +196,8 @@ function SettingsForm() {
         <Notice caution>{leftOut.text}</Notice>
       </Revealed>
     ) : null;
+  /** S-589: when the newest log file read on this visit was made. */
+  const logTo = React.useRef("");
   /** Adds what this phone does not have from a backup file: every part of it is checked before the first is written. */
   const restoreBackup = async (text: string) => {
     const file = readBackupFile(text);
@@ -211,11 +213,12 @@ function SettingsForm() {
         // S-238: the receipts first, so no case is here before what is known of its filing.
         const held = await receiveFilings(
           { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore },
-          b,
+          file.rest ? b : { ...b, logTo: logTo.current },
           new Date(),
         );
         if (b.kind === "acgme") {
-          const r = await addRows(caseRecords, b.cases, maybeSent);
+          const r = await addRows(caseRecords, b.cases, maybeSent, [], !!file.rest);
+          if (file.exportedAt && file.exportedAt > logTo.current) logTo.current = file.exportedAt;
           toCheck += held;
           said.push(
             `Case log: added ${r.added}, already here ${r.kept}${r.inTrash ? `, in your Trash ${r.inTrash}` : ""}.`,

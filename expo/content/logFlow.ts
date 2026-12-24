@@ -9,7 +9,7 @@ import { caseProblems, inSentence, uniqueCaseId } from "./acgme/caseModel";
 import { BY_WORD, CHECK_LIST } from "./acgme/filingScreen";
 import { yearFault } from "./acgme/graduation";
 import type { Residency } from "./acgme/pace";
-import { DELETED_FROM_LOG, WITHOUT_ENTRY } from "./acgme/trash";
+import { DELETED_FROM_LOG, NO_ENTRY, WITHOUT_ENTRY } from "./acgme/trash";
 import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
   logMode,
@@ -281,10 +281,10 @@ export function byWordLine(c: GasCase): string {
 /**
  * S-175 fix (states): the case was logged, and its log row was deleted from the Log tab (its page's logged state was
  * cleared by deleteLogged). Logging it again or Restore sets loggedAt, which ends this. S-536: so does a backup of such a
- * case, once logged again, that came without its log entry: the last of the two lines counts.
+ * case, once logged again, that came without its log entry, or lost it (S-562): the last of these lines counts.
  */
 export function removedFromLog(c: GasCase): boolean {
-  const why = c.history.filter((h) => h.added === DELETED_FROM_LOG || h.added === WITHOUT_ENTRY).at(-1);
+  const why = c.history.filter((h) => [DELETED_FROM_LOG, WITHOUT_ENTRY, NO_ENTRY].includes(h.added)).at(-1);
   return !c.loggedAt && why?.added === DELETED_FROM_LOG;
 }
 

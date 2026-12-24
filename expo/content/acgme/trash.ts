@@ -29,6 +29,8 @@ export const DELETED_FROM_LOG = "deleted from the case log";
 export const RESTORED_TO_LOG = "restored to the case log";
 /** S-536: a logged case's page came from a backup, and its log entry did not: it reads not logged. */
 export const WITHOUT_ENTRY = "restored without its log entry";
+/** S-562: marked logged at an earlier launch, with its log entry nowhere on this phone: it reads not logged. */
+export const NO_ENTRY = "no longer in the case log";
 /** Restore's refusal when the same case is live already (S-488), here and in Recovery. */
 export const LIVE_AGAIN = "This case is in your case log or Trash again, so this copy was not restored.";
 /** S-488: two copies of one case of the older log. */

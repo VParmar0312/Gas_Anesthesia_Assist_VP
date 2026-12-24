@@ -513,7 +513,7 @@ test("S-456: an older backup never makes a page and its row disagree", async () 
   await answerOn(row4, p.id, "asa", "1");
   assert.deepEqual([facts(row4.log.snapshot().data[0])[0], offered(row4)], [1, 1]);
   const about = flat("app/(tabs)/today/about.tsx");
-  assert.match(about, /addRows\(caseRecords, b\.cases, maybeSent\)/);
+  assert.match(about, /addRows\(caseRecords, b\.cases, maybeSent, \[\], !!file\.rest\)/);
   assert.match(about, /addPages\(caseRecords, b\.cases, maybeSent\)/);
 });
 

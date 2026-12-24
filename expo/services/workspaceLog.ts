@@ -1,13 +1,13 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
-import { markLogged } from "./logTrash";
+import { finishDeletes, markLogged } from "./logTrash";
 import { logCases } from "../content/caseNow";
 import { ASKED, deriveStatus, pageAsRow, rowAsEdited, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import { wordFields, wordsOf, withWords, type WordField } from "../content/acgme/caseWords";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
-import { isByWord, isHeld, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
-import { sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
+import { NO_ENTRY, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
 import { asUnfinished, confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
@@ -79,8 +79,9 @@ export const confirmLogged = (cases: Cases, original: AcgmeCase, edited: AcgmeCa
  * the hold, of a copy here still to finish that has no page. One in Trash gives way to a copy that is finished or sent.
  * S-487: a page here that read Removed from log is logged again with its row.
  * S-353: `onAcgme` holds the labels the resident says are on ACGME; only a row added here takes their word.
+ * S-585: `noted`: the rows are of a full backup, where each says itself what nobody has answered.
  */
-export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = []) =>
+export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = [], noted = false) =>
   cases.change((lists) => {
     const here = new Set(lists.log.map((r) => r.caseId));
     const deleted = new Set(lists.trash.map((t) => t.case.caseId).filter((id) => !here.has(id)));
@@ -121,7 +122,7 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
     const met = lists.pages.map((c) => {
       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
       if (!row) return c;
-      const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]) });
+      const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]), old: !noted });
       fresh.set(row.caseId, both.row);
       return both.page;
     });
@@ -148,8 +149,8 @@ function withPages(lists: CasesNow, pages: GasCase[], sent: Sent): CasesNow {
 /** The same list when no row changes, so a list that cannot be read is not in the way of a change to another. */
 const mapped = (rows: AcgmeCase[], to: (r: AcgmeCase) => AcgmeCase) => (rows.some((r) => to(r) !== r) ? rows.map(to) : rows);
 
-function notLogged({ loggedAt: _, ...own }: GasCase, now: Date): GasCase {
-  const c = { ...own, history: [...own.history, { at: now.toISOString(), input: "manual" as const, added: WITHOUT_ENTRY }] };
+function notLogged({ loggedAt: _, ...own }: GasCase, now: Date, added = WITHOUT_ENTRY): GasCase {
+  const c = { ...own, history: [...own.history, { at: now.toISOString(), input: "manual" as const, added }] };
   return { ...c, status: deriveStatus(c) };
 }
 
@@ -168,10 +169,10 @@ export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => fals
     const met = merged.map((c) => {
       if (lists.pages.includes(c)) return c;
       const row = lists.log.find((r) => isPageOf(r)(c));
-      if (row) return meet(c, row, now, { sent: sent(row.caseId) }).page;
+      if (row) return meet(c, row, now, sent(row.caseId) ? { sent: true } : { old: true }).page;
       const gone = lists.trash.find((t) => t.pageId === c.id || isPageOf(t.case)(c));
       if (!gone) return withoutEntry(c) ? notLogged(c, now) : c;
-      const page = meet(c, gone.case, now, { sent: true }).page;
+      const page = meet(c, gone.case, now, { sent: true, old: !gone.pageId && !sent(gone.case.caseId) }).page;
       return page.filedAt || sent(page.draft.caseId) || removedFromLog(page) ? page : markLogged(page, undefined, now);
     });
     const fresh = (c: GasCase) => !lists.pages.includes(c);
@@ -226,14 +227,37 @@ export const saveToLog = (
  * from the log is left alone, and one given a new label no longer matches its old row. Filing receipts are kept by label
  * and never touched. S-356: a case whose page and row differ from before is brought together here too (joinAll), each in
  * its own write; one that Gas was closed before is brought together at the next launch. So is one the phone refused, and
- * nothing is said then: the resident changed nothing. S-561: a case sent just before Gas closed drops its `respelled` here.
+ * nothing is said then: the resident changed nothing. So is a page marked logged with no log entry (withEntries). S-561: a
+ * case sent just before Gas closed drops its `respelled` here.
  */
 export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
   cases.change((lists) => {
-    const marked = withMarks(lists, now);
+    const known = withEntries(lists, now);
+    const marked = withMarks(known, now);
     const next = lists.unreadable.has("filing") ? marked : withoutSentWords(joinAll(marked, now));
-    return { next, result: undefined, ...(marked === lists ? { quiet: true } : {}) };
+    return { next, result: undefined, ...(marked === known ? { quiet: true } : {}) };
   });
+
+/**
+ * S-586, S-562: a page an earlier Gas left marked logged with no log entry. With the entry in Trash its delete is finished.
+ * With none, a delete whose Trash entry is gone and a plans backup restored alone look the same: the page reads not
+ * logged, and as nothing says it was never sent, it is held once logged again (D-13). Only when every case was read.
+ */
+function withEntries(lists: CasesNow, now: Date): CasesNow {
+  if (!lists.whole) return lists;
+  const sent = (id: string) => isSent(lists.filing[id]);
+  const next = finishDeletes(lists, sent);
+  const labels = new Set(next.log.map((r) => r.caseId));
+  const alone = next.pages.filter((c) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !labels.has(c.draft.caseId));
+  if (!alone.length) return next;
+  const held = { status: "held", heldAt: now.toISOString(), from: "restore" } as const;
+  const unsure = alone.map((c) => c.draft.caseId).filter((id) => mayBeOffered(lists.filing[id]));
+  return {
+    ...next,
+    pages: next.pages.map((c) => (alone.includes(c) ? notLogged(c, now, NO_ENTRY) : c)),
+    filing: { ...next.filing, ...Object.fromEntries(unsure.map((id) => [id, held])) },
+  };
+}
 
 /** `back`: the pages whose row a backup brings back now; one of them that was removed from the log is marked too. */
 function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => boolean = () => false): CaseLists {

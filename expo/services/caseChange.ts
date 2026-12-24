@@ -11,8 +11,11 @@ import { keepOneSet } from "../content/oneSet";
 import { emptyLists, type CaseLists, type Part } from "../content/storedCase";
 import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
 
-/** Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. */
-export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part> };
+/**
+ * Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. `whole`: every
+ * case was read, so a case that is in no list is not on this phone.
+ */
+export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean };
 /** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
 export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
 export interface Cases {
@@ -73,11 +76,15 @@ export function casesOver(stores: { [P in Part]?: Store<CaseLists[P]> }, saveMan
   const parts = ORDER.filter((p) => stores[p]);
   const store = (p: Part) => stores[p] as unknown as Store<List>;
   const load = async () => void (await Promise.all(parts.map((p) => store(p).load())));
-  const now = (): CasesNow => ({
-    ...emptyLists(),
-    ...Object.fromEntries(parts.map((p) => [p, store(p).snapshot().data])),
-    unreadable: new Set(parts.filter((p) => !store(p).valid)),
-  });
+  const now = (): CasesNow => {
+    const unreadable = new Set(parts.filter((p) => !store(p).valid));
+    return {
+      ...emptyLists(),
+      ...Object.fromEntries(parts.map((p) => [p, store(p).snapshot().data])),
+      unreadable,
+      whole: !unreadable.size && parts.length === ORDER.length,
+    };
+  };
   /**
    * Lists whose text on the phone may not be the one on screen after a refusal: iOS saves a refused manifest entry with
    * the next manifest, and finds a new file only once a manifest names it (ADR-007 §1). The next change first writes them

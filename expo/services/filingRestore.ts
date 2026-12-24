@@ -24,7 +24,7 @@ export type FilingStores = {
 /** A case not logged yet, or its page: all that receiveFilings reads of it. */
 type Waiting = { draft: Pick<AcgmeCase, "caseId" | "date" | "sample">; loggedAt?: string };
 /** A backup's cases with their receipts. */
-type Arriving = Pick<Backup, "filings"> & ({ kind: "acgme"; cases: AcgmeCase[] } | { kind: "workspace"; cases: Waiting[]; from?: "waiting" });
+type Arriving = Pick<Backup, "filings"> & { logTo?: string } & ({ kind: "acgme"; cases: AcgmeCase[] } | { kind: "workspace"; cases: Waiting[]; from?: "waiting" });
 
 /** Not logged and dated after today: it cannot be on ACGME yet, so there is nothing to check. */
 const notYet = (page: Waiting, today: string) => !page.loggedAt && page.draft.date > today;
@@ -33,6 +33,9 @@ const notYet = (page: Waiting, today: string) => !page.loggedAt && page.draft.da
  * Before a backup's cases are added: gives each arriving case its receipt from the file, or holds it. Written first, so
  * a stop between this and the cases leaves states without cases, never a ready case. A case already on the phone changes
  * only when the file's receipt says more (moreAdvanced). Returns how many logged cases it leaves to check.
+ * S-589: with `logTo`, the day and time up to which a log file was read here ("" for none), a page logged by then whose
+ * entry is not here was deleted from the log before that file was made, so it is not counted: no log file has it. So is
+ * one logged no later than another page of its file whose entry is here.
  */
 export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): Promise<number> {
   await Promise.all([s.filing.load(), s.log.load(), s.workspace.load(), s.trash.load()]);
@@ -40,19 +43,23 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
     throw Error("Gas could not read the case log or its filing status. Recover it below, then restore the backup.");
   if (b.kind === "workspace" && s.workspace.snapshot().error)
     throw Error("Gas could not read your cases. Recover them below, then restore the backup.");
+  const rows = new Set([...s.log.snapshot().data, ...s.trash.snapshot().data.map((t) => t.case)].map((c) => c.caseId));
+  const logTo =
+    b.kind === "workspace" && b.logTo !== undefined && rows.size
+      ? b.cases.reduce((to, c) => (rows.has(c.draft.caseId) && (c.loggedAt ?? "") > to ? c.loggedAt! : to), b.logTo)
+      : "";
   const here = new Set([
-    ...s.log.snapshot().data.map((c) => c.caseId),
-    ...s.trash.snapshot().data.map((t) => t.case.caseId),
+    ...rows,
     // A log row can arrive for a page that is here: the page alone does not say whether the case was sent.
     ...(b.kind === "workspace" ? s.workspace.snapshot().data.map((c) => c.draft.caseId) : []),
   ]);
   const today = localDate(now);
   const arriving =
     b.kind === "acgme"
-      ? b.cases.filter((c) => !isSample(c)).map((c) => ({ id: c.caseId, logged: true, notYet: false }))
+      ? b.cases.filter((c) => !isSample(c)).map((c) => ({ id: c.caseId, logged: true, at: undefined, notYet: false }))
       : b.cases
           .filter((c) => !isSample(c.draft))
-          .map((c) => ({ id: c.draft.caseId, logged: !!c.loggedAt, notYet: notYet(c, today) }));
+          .map((c) => ({ id: c.draft.caseId, logged: !!c.loggedAt, at: c.loggedAt, notYet: notYet(c, today) }));
   const from = (b.kind === "workspace" && b.from) || "restore";
   const plan = (states: States): States => {
     const next = { ...states };
@@ -74,7 +81,7 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
   };
   if (plan(s.filing.snapshot().data) !== s.filing.snapshot().data) await s.filing.update(plan);
   const after = s.filing.snapshot().data;
-  return arriving.filter((a) => a.logged && !here.has(a.id) && isHeld(after[a.id])).length;
+  return arriving.filter((a) => a.logged && !(a.at && a.at <= logTo) && !here.has(a.id) && isHeld(after[a.id])).length;
 }
 
 /**

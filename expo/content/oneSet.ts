@@ -8,6 +8,7 @@ import { isSent } from "./acgme/filingStatus";
 import { asUnfinished } from "./acgme/quickLog";
 import {
   ASKED,
+  asOwed,
   confirmAsks,
   deriveStatus,
   FIELD_WORDS,
@@ -152,10 +153,12 @@ export const KEPT = "kept what this page had; the restored log entry had ";
  * class or age band given to both that differs is asked again (pageMeetsRow, rowAsPage). `sent`: the entry stays as it
  * is. `late`: the entry came to a page that was here and is not on ACGME. The page's class, band and year may be newer
  * than the file, so they count (S-239, S-456), and the history names what the entry had. The year goes with its date: when
- * the two dates differ, the entry's date and year both count.
+ * the two dates differ, the entry's date and year both count. `old`: a Gas that noted no open question may have made the
+ * entry, so a class or band the page still asks for is not answered by its placeholder (asOwed).
  */
-export function meet(page: GasCase, row: AcgmeCase, now: Date, how: { sent?: boolean; late?: boolean }): Required<Pair> {
-  const { sent = false, late = false } = how;
+export function meet(page: GasCase, entry: AcgmeCase, now: Date, how: { sent?: boolean; late?: boolean; old?: boolean }): Required<Pair> {
+  const { sent = false, late = false, old = false } = how;
+  const row = old ? asOwed(entry, page) : entry;
   const at = now.toISOString();
   const { yearInProgram, yearByHand } = page.draft;
   const { yearByHand: _, ...rest } = row;

@@ -27,7 +27,7 @@ import {
   ProcedureCategory,
   procedureCategories,
 } from "./caseModel";
-import { ageBandFromMonths } from "./migrate";
+import { ageBandFromMonths, NO_DAY } from "./migrate";
 import { yearOn } from "./graduation";
 import { localDate } from "../serviceDay";
 import type { Residency } from "./pace";
@@ -597,6 +597,21 @@ export function similarCases(
     named.add(is);
   }
   return similar;
+}
+
+/**
+ * S-588: for each case turned from an older record (fromCaseRecord), by that record's id, the label of a logged case that it
+ * may be too: a copy read back from a list does not say which record it came from. A record with no day is compared with
+ * every case of its month that has the same operation, for its copy may have been given its day since.
+ */
+export function similarOlder(older: readonly AcgmeCase[], log: readonly AcgmeCase[]): Map<string, string> {
+  const free = log.filter((c) => !c.legacyId);
+  const byMonth = free.map((c) => (c.procedure ? { ...c, date: `${c.date.slice(0, 7)}-01` } : c));
+  const rows = older.map((draft, i): ImportRow => ({ draft, findings: [], line: i + 1 }));
+  const noDay = (r: ImportRow) => !!r.draft.reconcile?.includes(NO_DAY);
+  const like = new Map([...likeCases(rows.filter((r) => !noDay(r)), free), ...likeCases(rows.filter(noDay), byMonth)]);
+  const nearestFirst = rows.filter((r) => like.has(r)).sort((a, b) => like.get(a)![0].off - like.get(b)![0].off);
+  return new Map([...similarCases(nearestFirst, free, [], like)].map(([r, c]) => [r.draft.legacyId!, c.is]));
 }
 
 /** `today`: a row dated after it says so (LATER); without it none does. */

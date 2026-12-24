@@ -47,6 +47,22 @@ export function cardFacts(c: AcgmeCase): string[] {
   return [...core.filter((f) => f && f !== title).slice(0, 3), c.caseId];
 }
 
+/** One case on one line, its day in words (S-517). `owes`: it is said too when the attending or the site is still to set. */
+export function factsLine(c: AcgmeCase, today: string, owes = true): string {
+  const { asa, ageBand } = knownFacts(c);
+  return [
+    c.date && dayTitleIn(c.date, today),
+    ageBand,
+    asa,
+    c.kind === "procedure" ? c.anesthesia.join(" + ") || "technique to set" : null,
+    c.kind === "procedure" ? c.category : null,
+    c.attending || (owes && "attending to set"),
+    c.site || (owes && "site to set"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** S-309: given `today`, the day carries its year when it is not this one. */
 function card(c: AcgmeCase, stage: CaseStage, next?: string, today?: string): CaseCardText {
   return {
