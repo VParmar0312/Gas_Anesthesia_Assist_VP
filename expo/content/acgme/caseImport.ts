@@ -147,7 +147,9 @@ export function classifyHeader(h: string): ImportColumn {
   // "Case type" is the kind of case ("Cardiac"), not the technique.
   if (/\b(case|procedure|surgery|operation) type\b|\btype of (case|procedure|surgery|operation)\b/.test(x)) return "category";
   // S-594: "Procedure (Type)" is the operation.
-  if (technique.test(x.replace(/\(\s*types?\s*\)/g, ""))) return unless(!namesIt(x, technique, (p) => aboutIt.test(p) || otherTechnique.test(p)), "anesthesia");
+  // S-688: "Anesthesia location" is where it was given.
+  const where = (p: string) => /\blocations?\b/.test(p) && !/techni|type/.test(p);
+  if (technique.test(x.replace(/\(\s*types?\s*\)/g, ""))) return unless(!namesIt(x, technique, (p) => aboutIt.test(p) || otherTechnique.test(p) || where(p)), "anesthesia");
   if (/category/.test(x)) return "category";
   // S-306: a case label is not a procedure ("Case ID", "Case No.", "Case #"); "Case notes" still is one, as before.
   if (/acgme/.test(x)) return unless(aboutIt.test(x), "category");
@@ -169,8 +171,13 @@ const another = `${anotherTime}|prior|schedul|plan|request|order|propos|tentativ
 const own = (rest: string) => new RegExp(`^(?!.*(?:${another}|${rest}))`);
 /** S-606: the age of another person, of a pregnancy or a bone, or at a diagnosis. */
 const anotherAge = "matern|mother|patern|father|\\bparent|gest|fetal|bone|diagnos|onset|donor";
+/** Not the place of somebody else, or of something on the body. */
+const plainSite = own("referr|outside|home|transfer|discharge|recovery|hospital service|marked|verified|lesion|fracture|cancer|graft|donor|wound|catheter|epidural|insertion|cvc|pain|pharmacy|specimen");
+/** Tells about the hospital in place of naming it: "Hospital city", "Site rotation" (a "Rotation site" names it). */
+const aboutPlace =
+  /\b(?:city|state|dep(?:t|artment)|setting|description|type|role|level|group|network|system|affiliation)\b|\b(?:site|hospital|facility|institution) (?:clinic(?:al)?|program|residency|rotation|training|practice|service|care|treatment|procedures?|surgery|surgical|operati(?:on|ve)|log|entry|room)\b/;
 /** Which of several columns of one kind is read: one that the first of these fits, and so on. */
-const plainest: Partial<Record<ImportColumn, RegExp[]>> = {
+const plainest: Partial<Record<ImportColumn, { test: (h: string) => boolean }[]>> = {
   age: [new RegExp(`^(?!.*(?:${anotherAge}))`)],
   date: [
     /^(?!.*(?:deliver|birth)).*\bactual\b/,
@@ -181,7 +188,8 @@ const plainest: Partial<Record<ImportColumn, RegExp[]>> = {
   attending: [/^(?!.*\bstaff\b).*ana?esth|ana?esthesiologist|ana?esth.*attending|attending.*ana?esth/, /attending/, /^(?!.*\bstaff\b)/],
   anesthesia: [own("comment|note|event|complication|problem|consent|discuss|prefer|department|service|location|risk|\\b(?:block|regional|tube|position|rotation|pain|closure|monitoring)\\b"), /^(?!.*(?:comment|note|event|complication|plan))/],
   procedure: [own("note|comment|complication|summary|rating|score|complexity|setting|year|performed by|side|lateral|special|department|service|cent(?:er|re)|airway|\\bline|learning|emergency")],
-  site: [own("referr|outside|home|transfer|discharge|recovery|hospital service|marked|verified|lesion|fracture|cancer|graft|donor|wound|catheter|epidural|insertion|cvc|pain|pharmacy|specimen")],
+  // S-689: the hospital's name before a location, which can be the room.
+  site: [{ test: (h) => plainSite.test(h) && itsOwn.site.test(apart(h)) && !mayBeRoom.test(h) && !aboutPlace.test(h) }, plainSite],
 };
 /** The column that is read of several of one kind: the plainest, or else the first. */
 export const readColumn = (columns: CaseList["columns"], as: ImportColumn): number => {
@@ -193,7 +201,7 @@ export const readColumn = (columns: CaseList["columns"], as: ImportColumn): numb
 };
 
 /** S-683: the words that a header of the case's own place or of the patient's own age may have. */
-const caseWords = "the|my|of|at|in|on|by|and|or|for|to|when|where|case|procedures?|surg(?:ery|ical)|operat(?:ion|ive|ing)|room|ana?esthe(?:sia|tic)|encounter|day|date|dos|time|names?|actual|main|primary|current|required|optional|if|known|free|text|acgme|epic|s|\\d+";
+const caseWords = "the|my|of|at|in|on|by|and|or|for|to|when|where|case|procedures?|surg(?:ery|ical)|operat(?:ion|ive|ing)|room|ana?esthe(?:sia|tic|tizing)|encounter|day|date|dos|time|names?|actual|main|primary|current|required|optional|if|known|free|text|acgme|epic|s|\\d+";
 const siteWords =
   "sites?|hospitals?|locations?|loc|facility|facilities|(?<!hospital )service|home|clinical|rotation|training|teaching|participating|affiliated?|practice|work|assigned|performed|performing|done|campus|cent(?:er|re)|clinic|medical|health|system|department|dept|city|state|code|abbrev(?:iation)?|abbr|short|full|description|type|role|level|scheduled|planned|requested|institution(?:al|s)?|affiliation|program|residency|accredited|visited|used|worked|which|what|select(?:ed|ion)?|choose|one|dropdown|place|setting|care|treat(?:ment|ing)|procedural|geographic|physical|host|our|log|entry|asc|surgicenter|group|network|branch|va|university|childrens?";
 const ageWords =
@@ -211,6 +219,7 @@ const thisTime = new RegExp(`^(?!.*(?:${anotherTime}))`);
 const itsOwn = { age: onlyWords(ageWords), site: onlyWords(siteWords), procedure: thisTime, anesthesia: thisTime };
 const anotherPlace = new RegExp(`${anotherTime}|pre-?\\s?op|post-?\\s?op|\\bpacu\\b|\\bicu\\b|\\bholding\\b|\\brecovery\\b|\\bdischarge|\\btransfer|\\breferr`);
 const mayBeRoom = /^(?!.*(?:site|hospital|facilit|institution)).*location/;
+const isRoom = (h: string) => mayBeRoom.test(h) && itsOwn.site.test(apart(h));
 /** The columns with those that are not the case's own ignored, and the fields that are owed for it on every row. */
 function ownColumns(columns: CaseList["columns"]): { columns: CaseList["columns"]; owed: Set<ImportColumn> } {
   const own = columns.map((c) => ({ ...c }));
@@ -224,6 +233,10 @@ function ownColumns(columns: CaseList["columns"]): { columns: CaseList["columns"
       unknown ||= as === "site" && !anotherPlace.test(words(own[at].header));
     }
   }
+  // S-688: a header of the case's own place that Gas does not read, for it can name the patient or a room.
+  const unreadPlace = (c: CaseList["columns"][number], h = words(c.header)) =>
+    (c.as === "dropped" || (c.as === "ignored" && !aboutIt.test(h) && !/\btype\b/.test(h))) && place.test(h) && !bodySite.test(h) && itsOwn.site.test(apart(h));
+  if (own.some((c) => unreadPlace(c))) owed.add("site");
   for (const as of [...owed]) if (readColumn(own, as) >= 0) owed.delete(as);
   return { columns: own, owed };
 }
@@ -955,13 +968,15 @@ export function readCaseList(
     ].filter(Boolean);
     // The last case's attending never stands in for a name the list has, in the column that is read or in another.
     const someone = staffed.some((i) => columns[i].as === "dropped" || !!cells[i]?.trim());
+    // S-689: with the hospital left empty, the list still says where the case was, and Gas cannot tell what it says.
+    const inRoom = columns.some((c, i) => c.as === "site" && i !== columnOf.get("site") && isRoom(words(c.header)) && !!cells[i]?.trim());
     const lost = lostOf({ site: get("site"), attending: get("attending") }, { site, attending });
     const draft: AcgmeCase = {
       caseId,
       date,
       yearInProgram: year,
       ageBand: ageBand ?? "12 to <65 years",
-      site: site || (lost.includes("site") || owed.has("site") ? "" : defaults.site),
+      site: site || (lost.includes("site") || owed.has("site") || inRoom ? "" : defaults.site),
       attending: attending || (someone ? "" : defaults.attending),
       kind: "procedure",
       asa: asa ?? 2,

@@ -1,4 +1,4 @@
-/** S-683: a column of another place, time or person is not the case's: its field is owed. Synthetic data only. */
+/** S-683, S-688, S-689: a column of another place, time or person is not the case's: its field is owed. Synthetic data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { asListed, readCaseList } from "../content/acgme/caseImport";
@@ -73,4 +73,36 @@ test("S-683 close test: a unit with nothing but days, and the weeks of a pregnan
   for (const x of ["39", "G39", "GA 39", "g38+2", "EGA39"])
     assert.deepEqual([...ages("Age,GA,Units", `30,${x},weeks`), ...ages("GA,Units,Age", `${x},weeks,30`), ...ages("Age,Sex,GA,Units", `30,F,${x},weeks`)], ["", "", ""], x);
   assert.deepEqual(ages("Age,GA,Units", "30,G39,years"), [ADULT]);
+});
+
+test("S-688 close test: a site column that Gas does not read, for it can name a patient or a room, leaves the site owed on every row", () => {
+  for (const h of ["Location name", "Name of hospital", "Anesthesia location", "Anesthetizing location", "Site code", "Hospital code", "Room/Location", "Location/Room"]) {
+    assert.deepEqual(read(h, "Main OR", "East").map((r) => r.site), ["", ""], h);
+    assert.equal(read(`${h},Hospital`, "3,Main OR")[0].site, "Main OR", h);
+    assert.equal(read(`Hospital,${h}`, "Main OR,3")[0].site, "Main OR", h);
+  }
+  // A patient's number, or something else on the body or about the place, says nothing of another site.
+  for (const h of ["Hospital number", "Hospital MRN", "Hospital account", "Room", "Surgical site", "Block site", "Site level", "Anesthesia type", "Patient name"])
+    assert.equal(read(h, "3")[0].site, "Last site", h);
+  const technique = (h: string) => (readCaseList(`Date,${h}\n2026-12-01,Spinal`, [], LAST).rows[0].draft as Procedure).anesthesia;
+  for (const h of ["Anesthesia", "Anesthesia type", "Type of anesthesia", "Anesthesia/Location", "Anesthesia technique by location"]) assert.deepEqual(technique(h), ["Spinal"], h);
+});
+
+test("S-689 close test: beside a hospital or a site, a location that can be the room is not the site, in either order", () => {
+  for (const place of ["Hospital", "Site", "Facility", "Hospital name", "Institution/Site"])
+    for (const room of ["Location", "OR location", "Service location"]) {
+      assert.equal(read(`${room},${place}`, "OR 5,Main OR")[0].site, "Main OR", `${room},${place}`);
+      assert.equal(read(`${place},${room}`, "Main OR,OR 5")[0].site, "Main OR", `${place},${room}`);
+      // The hospital left empty: the last case's does not stand in for what the list says.
+      assert.deepEqual([read(`${room},${place}`, "OR 5,")[0].site, read(`${place},${room}`, ",OR 5")[0].site], ["", ""], `${room} alone`);
+    }
+  // Another place, or a number, is no hospital of the case's: the location is still read.
+  for (const other of ["Hospital stay", "Outside hospital", "Referring hospital", "Hospital number", "Home hospital", "Surgical site"])
+    assert.equal(read(`Location,${other}`, "Main OR,3")[0].site, "Main OR", other);
+  // Nor is what a column tells about the hospital in place of naming it.
+  for (const [about, cell] of [["Hospital city", "Springfield"], ["Site city", "Springfield"], ["City of hospital", "Springfield"], ["Hospital state", "OH"], ["Hospital department", "Surgery"], ["Facility dept", "Surgery"], ["Site setting", "Inpatient"], ["Site description", "Inpatient"], ["Hospital group", "Example Health"], ["Hospital network", "Example Health"], ["Hospital system", "Example Health"], ["Hospital affiliation", "Example Health"], ["Site rotation", "Cardiac"], ["Facility service", "Cardiac"], ["Hospital program", "Anesthesiology"], ["Site residency", "Anesthesiology"], ["Hospital procedure", "TKA"], ["Facility surgery", "TKA"], ["Site log", "3"], ["Facility entry", "3"]])
+    for (const room of ["Location", "OR location"]) assert.equal(read(`${room},${about}`, `Main OR,${cell}`)[0].site, "Main OR", `${room},${about}`);
+  for (const names of ["Rotation site", "Program site", "Site of service", "Site of care", "Clinical site", "Surgery facility", "Hospital campus"])
+    assert.equal(read(`Location,${names}`, "OR 5,Main OR")[0].site, "Main OR", names);
+  assert.equal(read("Location", "OR 5")[0].site, "OR 5");
 });

@@ -206,6 +206,8 @@ function SettingsForm() {
     const newPhone = !!file.rest && (await beforeFullRestore(file));
     await filingStore.load();
     const said: string[] = [];
+    /** S-686: the cases of a full backup whose page is in it too, so their log entry says what is still owed. */
+    const told = new Set(file.rest ? file.parts.flatMap((p) => (p.kind === "workspace" ? p.cases.map((c) => c.draft.caseId) : [])) : []);
     let toCheck = 0;
     const toCheckLine = () => (toCheck ? [`${toCheck} to check on your ACGME list before filing.`] : []);
     try {
@@ -217,7 +219,7 @@ function SettingsForm() {
           new Date(),
         );
         if (b.kind === "acgme") {
-          const r = await addRows(caseRecords, b.cases, maybeSent, [], !!file.rest);
+          const r = await addRows(caseRecords, b.cases, maybeSent, [], told);
           if (file.exportedAt && file.exportedAt > logTo.current) logTo.current = file.exportedAt;
           toCheck += held;
           said.push(

@@ -218,6 +218,19 @@ export function keepOneSet(base: CaseLists, next: CaseLists, now: Date, hidden: 
 export const joinAll = (lists: CaseLists, now: Date): CaseLists =>
   eachPair(lists, (page, row) => matched(page, row, {}, { sent: wasSent(page, lists), at: now.toISOString() }));
 
+/** The details that `other` was given and `own` does not have, in words. */
+const saidOnly = (other: Values, own: Values) =>
+  Object.keys(WORDS)
+    .filter((k) => !blank(other[k]) && (!alike(own[k], other[k]) || (k === "asa" && !alike(own.emergency, other.emergency))))
+    .map((k) => said(k, other))
+    .join("; ");
+export const DELETED_COPY = "this case was in the log and in Trash; the copy in Trash had ";
+/** S-687: the page of `row`, whose other copy goes from Trash: its history names what only that one had. */
+export function withoutCopy(page: GasCase, row: AcgmeCase, copy: AcgmeCase, now: Date): GasCase {
+  const had = saidOnly(detailsOf(asGiven(copy)), detailsOf(asGiven(row)));
+  return had ? { ...page, history: [...page.history, { at: now.toISOString(), input: "manual", added: DELETED_COPY + had }] } : page;
+}
+
 export const TWICE = "this page was here twice; the other copy had ";
 /** Both texts: one that goes on from the other, or else the lines that only the second has after the first. */
 function bothTexts(a = "", b = ""): string | undefined {

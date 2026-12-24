@@ -173,8 +173,9 @@ export const emptyLists = (): CaseLists => ({ pages: [], log: [], trash: [], fil
 /**
  * The lists in their order; the rows are the objects in the records. `before`: a list in which nothing changed is
  * returned as the same array. `twice` (§6.3): a record whose log or Trash label is live in a lower one is left out.
+ * `both` (S-687): the labels in the log of one record and in the Trash of another.
  */
-export function listsOf(records: Records, before: CaseLists = emptyLists()): { lists: CaseLists; twice: number[] } {
+export function listsOf(records: Records, before: CaseLists = emptyLists()): { lists: CaseLists; twice: number[]; both: string[] } {
   const all = { pages: [], log: [], trash: [] } as Record<ListPart, (Placed<Item> & { n: number })[]>;
   const filing: Record<string, FilingState> = {};
   const seen = new Set<string>();
@@ -194,6 +195,8 @@ export function listsOf(records: Records, before: CaseLists = emptyLists()): { l
     const now = all[p].sort((a, b) => a.at - b.at || a.n - b.n).map((e) => e.value as T);
     return now.length === was.length && now.every((v, i) => v === was[i]) ? was : now;
   };
+  const inLog = new Map(all.log.map((e) => [labelIn("log", e.value), e.n]));
+  const both = all.trash.filter((e) => (inLog.get(labelIn("trash", e.value)) ?? e.n) !== e.n).map((e) => labelIn("trash", e.value));
   const labels = Object.keys(filing);
   const same = labels.length === Object.keys(before.filing).length && labels.every((l) => filing[l] === before.filing[l]);
   return {
@@ -204,6 +207,7 @@ export function listsOf(records: Records, before: CaseLists = emptyLists()): { l
       filing: same ? before.filing : filing,
     },
     twice,
+    both,
   };
 }
 

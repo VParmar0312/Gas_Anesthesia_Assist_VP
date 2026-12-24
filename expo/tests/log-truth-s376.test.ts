@@ -513,7 +513,9 @@ test("S-456: an older backup never makes a page and its row disagree", async () 
   await answerOn(row4, p.id, "asa", "1");
   assert.deepEqual([facts(row4.log.snapshot().data[0])[0], offered(row4)], [1, 1]);
   const about = flat("app/(tabs)/today/about.tsx");
-  assert.match(about, /addRows\(caseRecords, b\.cases, maybeSent, \[\], !!file\.rest\)/);
+  // S-686: only a full backup is believed, and only for the cases whose page is in it.
+  assert.match(about, /const told = new Set\(file\.rest \? file\.parts\.flatMap\(\(p\) => \(p\.kind === "workspace" \? p\.cases\.map\(\(c\) => c\.draft\.caseId\) : \[\]\)\) : \[\]\);/);
+  assert.match(about, /addRows\(caseRecords, b\.cases, maybeSent, \[\], told\)/);
   assert.match(about, /addPages\(caseRecords, b\.cases, maybeSent\)/);
 });
 

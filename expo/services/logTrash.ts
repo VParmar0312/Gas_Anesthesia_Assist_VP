@@ -88,7 +88,7 @@ export function finishDeletes(lists: CasesNow, sent: Sent): CasesNow {
 export const deleteLogged = (cases: Cases, selected: AcgmeCase, now: Date, sent?: Sent): Promise<Trashed | undefined> =>
   cases.change((lists) => rowToTrash(lists, selected, now, sent));
 
-function rowToTrash(lists: CasesNow, selected: AcgmeCase, now: Date, sent?: Sent): { next: CasesNow; result: Trashed | undefined } {
+export function rowToTrash(lists: CasesNow, selected: AcgmeCase, now: Date, sent?: Sent): { next: CasesNow; result: Trashed | undefined } {
   mustKnow(lists, "pages", "log");
   const current = lists.log.find((c) => c.caseId === selected.caseId);
   if (!current) return { next: lists, result: undefined };

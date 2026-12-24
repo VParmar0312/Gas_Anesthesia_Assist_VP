@@ -13,9 +13,9 @@ import { IN_MANIFEST, NOT_SAVED, type Store } from "./store";
 
 /**
  * Old stores only: `unreadable` names the lists that could not be read. A change to one of them is refused. `whole`: every
- * case was read, so a case that is in no list is not on this phone.
+ * case was read, so a case that is in no list is not on this phone. `both`: the case records only (listsOf).
  */
-export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean };
+export type CasesNow = CaseLists & { unreadable: ReadonlySet<Part>; whole: boolean; both?: readonly string[] };
 /** `trashLast`: only Restore sets it, for the order of the old stores. `quiet`: no screen says that it was refused. */
 export type Change<R> = { next: CaseLists; result: R; trashLast?: true; quiet?: true };
 export interface Cases {

@@ -20,6 +20,7 @@ import {
 } from "./acgme/caseModel";
 import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
 import { mayReuse } from "./acgme/listCells";
+import { RESTORED_TO_LOG } from "./acgme/trash";
 import { isSample } from "./sample";
 import { boardAge, clearAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
 import {
@@ -281,14 +282,14 @@ export function stillOwing(row: AcgmeCase, page: GasCase): AcgmeCase {
   if (owed.every((f) => owedAsks(row).includes(f))) return row;
   return { ...row, reconcile: asUnfinished(withoutAnswers(row, owed.map((f) => ASKED[f]))).reconcile };
 }
-/** The history lines that logged the case (caseNow.ts), oldest first. */
-export const timesLogged = (c: GasCase): CaseEvent[] => c.history.filter((h) => /^logged(;|$)/.test(h.added));
+/** The history lines that logged the case (caseNow.ts) or put its entry back in the log, oldest first. */
+export const timesLogged = (c: GasCase): CaseEvent[] => c.history.filter((h) => /^logged(;|$)/.test(h.added) || h.added === RESTORED_TO_LOG);
 /**
  * S-585: stillOwing for an entry of a Gas from before S-376, which put its own class and band in the log with no note that
  * nobody gave them. Only the page, which still asks, tells. An entry with any other class or band was saved on the log's
  * own sheet, both answers with it; one whose page tells in this Gas's words what it owed ("ASA class", where that Gas wrote
  * "asa class") had a note, so without it, it was answered since. S-614: only the first such line tells which Gas made the
- * entry, for the case can have been logged again here since. One saved on that sheet with the very values of the
+ * entry, for the case can have been logged again here since; S-685: a line that an entry was put back tells of none. One saved on that sheet with the very values of the
  * placeholder looks as if nobody answered, and is asked again (S-564): no value is lost, and the count errs low.
  */
 export function asOwed(row: AcgmeCase, page: GasCase): AcgmeCase {

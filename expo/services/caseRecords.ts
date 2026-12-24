@@ -97,6 +97,7 @@ export class CaseRecords implements Cases {
   /** §6.3: read well, but its log or Trash label is live in a lower record: named, and its receipts still count. */
   private repeated: Unread[] = [];
   private twice: number[] = [];
+  private both: string[] = [];
   private marker: Marker | null = null;
   private next = 1;
   private error: string | null = null;
@@ -262,7 +263,7 @@ export class CaseRecords implements Cases {
     if (this.onOld) return this.oldCases.change(fn);
     this.mustRead();
     const base = this.lists;
-    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete };
+    const now = { ...base, unreadable: NONE, whole: !this.unread.length && !this.twice.length && !this.notComplete, both: this.both };
     const { next: asked, result, quiet } = fn(now);
     const next = inStep(now, asked, this.now(), this.hides);
     const parts = changedParts(base, next);
@@ -338,9 +339,10 @@ export class CaseRecords implements Cases {
   }
   /** Replaces every list that changed, then tells the listeners. `written`: the lists whose last change was saved. */
   private publish(written: Part[] = [], hint: Partial<CaseLists> = {}) {
-    const { lists, twice } = this.error ? { lists: emptyLists(), twice: [] } : listsOf(this.cases, { ...this.lists, ...hint });
+    const { lists, twice, both } = this.error ? { lists: emptyLists(), twice: [], both: [] } : listsOf(this.cases, { ...this.lists, ...hint });
     this.lists = lists;
     this.twice = twice;
+    this.both = both;
     const shown: CaseProblems = {
       unread: [...this.unread, ...this.repeated.filter((u) => twice.includes(u.n))].sort((a, b) => a.n - b.n),
       notComplete: this.notComplete,

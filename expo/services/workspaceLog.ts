@@ -1,20 +1,20 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
-import { finishDeletes, markLogged } from "./logTrash";
+import { finishDeletes, markLogged, rowToTrash } from "./logTrash";
 import { logCases } from "../content/caseNow";
-import { ASKED, deriveStatus, pageAsRow, rowAsEdited, rowAsPage, timesLogged, type GasCase } from "../content/caseWorkspace";
+import { ASKED, deriveStatus, neverGiven, pageAsRow, rowAsEdited, rowAsPage, stillOwing, timesLogged, type GasCase } from "../content/caseWorkspace";
 import { wordFields, wordsOf, withWords, type WordField } from "../content/acgme/caseWords";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
 import { isByWord, isHeld, isSent, mayBeOffered, moreAdvanced, pressedMark } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
-import { NO_ENTRY, purgeTrash, sameOlder, WITHOUT_ENTRY, type Trashed } from "../content/acgme/trash";
+import { NO_ENTRY, purgeTrash, RESTORED_TO_LOG, sameOlder, WITHOUT_ENTRY, type Trashed } from "../content/acgme/trash";
 import { asUnfinished, confirmDraft } from "../content/acgme/quickLog";
 import { removedFromLog } from "../content/logFlow";
 import { fixYears } from "../content/acgme/graduation";
 import type { Residency } from "../content/acgme/pace";
 import { mergeById } from "../content/workspaceBackup";
 import { changeLogAnswer, savedFields, type LogField } from "../content/logQuestions";
-import { joinAll, meet, oneCopy } from "../content/oneSet";
+import { joinAll, meet, oneCopy, withoutCopy } from "../content/oneSet";
 import type { CaseLists } from "../content/storedCase";
 import { isSample } from "../content/sample";
 import { remember, respell, type Offer, type Pair } from "../content/acgme/spelling";
@@ -85,9 +85,10 @@ function withoutPast(lists: CasesNow, now: Date): CasesNow {
  * the hold, of a copy here still to finish that has no page. One in Trash gives way to a copy that is finished or sent.
  * S-487: a page here that read Removed from log is logged again with its row.
  * S-353: `onAcgme` holds the labels the resident says are on ACGME; only a row added here takes their word.
- * S-585: `noted`: the rows are of a full backup, where each says itself what nobody has answered.
+ * S-585, S-686: `told` names the rows that say themselves what nobody has answered: those of a full backup with their page
+ * in it. The phone it is of never knew more of any other than the log file it had it from.
  */
-export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = [], noted = false) =>
+export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => false, onAcgme: readonly string[] = [], told: ReadonlySet<string> = new Set()) =>
   cases.change((stored) => {
     const lists = withoutPast(stored, new Date());
     const here = new Set(lists.log.map((r) => r.caseId));
@@ -129,12 +130,12 @@ export const addRows = (cases: Cases, rows: AcgmeCase[], sent: Sent = () => fals
     const met = lists.pages.map((c) => {
       const row = c.filedAt ? undefined : fresh.get(c.draft.caseId);
       if (!row) return c;
-      const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]), old: !noted });
+      const both = meet(c, row, at, sent(row.caseId) ? { sent: true } : { late: mayBeOffered(filing[row.caseId]), old: !told.has(row.caseId) });
       fresh.set(row.caseId, both.row);
       return both.page;
     });
     const log = merged.map((r) => fresh.get(r.caseId) ?? r);
-    const back = (c: GasCase) => fresh.has(c.draft.caseId);
+    const back = (c: GasCase) => (fresh.has(c.draft.caseId) ? lists.pages.find((p) => p.id === c.id) : undefined);
     const next = met.some(back) ? withMarks({ ...lists, pages: met, log, filing }, new Date(), back) : { ...lists, log, filing };
     return { next, result: { added, kept: kept + twins.length, inTrash: rows.filter(binned).length } };
   });
@@ -188,7 +189,7 @@ export const addPages = (cases: Cases, pages: GasCase[], sent: Sent = () => fals
       if (!gone) return withoutEntry(c) ? notLogged(c, now) : c;
       return meetsTrash(c, gone, now, sent);
     });
-    const fresh = (c: GasCase) => !lists.pages.includes(c);
+    const fresh = (c: GasCase) => (lists.pages.includes(c) ? undefined : pages.find((p) => p.id === c.id));
     // A page whose row is here is marked logged now, not at the next launch, so a sent case reads as sent.
     return { next: withMarks(withPages(lists, met, sent), now, fresh), result: { added, kept } };
   });
@@ -241,11 +242,11 @@ export const saveToLog = (
  * and never touched. S-356: a case whose page and row differ from before is brought together here too (joinAll), each in
  * its own write; one that Gas was closed before is brought together at the next launch. So is one the phone refused, and
  * nothing is said then: the resident changed nothing. So is a page marked logged with no log entry (withEntries), and one
- * here twice (onePage). S-561: a case sent just before Gas closed drops its `respelled` here.
+ * here twice (onePage), and a case in two places (onePlace). S-561: a case sent just before Gas closed drops its `respelled` here.
  */
 export const finishLogged = (cases: Cases, now: Date): Promise<void> =>
   cases.change((lists) => {
-    const known = withEntries(onePage(lists, now), now);
+    const known = withEntries(onePlace(onePage(lists, now), now), now);
     const marked = withMarks(known, now);
     const next = lists.unreadable.has("filing") ? marked : withoutSentWords(joinAll(marked, now));
     return { next, result: undefined, ...(marked === known ? { quiet: true } : {}) };
@@ -264,6 +265,45 @@ function onePage(lists: CasesNow, now: Date): CasesNow {
     stays.set(c.id, !other ? c : wins ? oneCopy(c, other, now) : oneCopy(other, c, now));
   }
   return stays.size === lists.pages.length ? lists : { ...lists, pages: [...stays.values()] };
+}
+
+/**
+ * S-687: a case that came back from a file while its own record could not be read, and now reads again. In the log and in
+ * Trash (`both`), the log entry counts: the deleted copy goes, and the page says what else it had. With no page to say it, a
+ * copy that differs stays. A page Removed from log whose entry is in the log is logged again; of an ASA class or age band
+ * that the two say otherwise nothing tells which is right, so it is asked. Of two copies of one older case in the log one
+ * stays, the sent one or else a finished one, and the other goes to Trash; when that one may be on ACGME, the one that stays
+ * is held (D-13). Neither is touched when both were sent, nor while another case cannot be read, for its receipt may be there.
+ */
+function onePlace(lists: CasesNow, now: Date): CasesNow {
+  let next = lists;
+  for (const label of lists.both ?? []) {
+    const row = next.log.find((r) => r.caseId === label);
+    const copy = next.trash.find((t) => t.case.caseId === label);
+    if (!row || !copy) continue;
+    const page = next.pages.find(isPageOf(row));
+    if (!page && JSON.stringify(copy.case) !== JSON.stringify(row)) continue;
+    const pages = mapped(next.pages, (c) => (c === page ? withoutCopy(c, row, copy.case, now) : c));
+    next = { ...next, trash: next.trash.filter((t) => t !== copy), pages };
+  }
+  // The page can be as it was after the delete, and the entry come from the file. What the page still asks stays asked.
+  const sent = (id: string) => isSent(lists.filing[id]);
+  for (const c of lists.unreadable.has("trash") || lists.unreadable.has("filing") ? [] : next.pages.filter(removedFromLog)) {
+    const row = next.log.find((r) => isPageOf(r)(c));
+    if (!row || next.trash.some((t) => t.case.caseId === row.caseId)) continue;
+    const both = c.filedAt || sent(row.caseId) ? { page: c, row } : meet(c, stillOwing(row, c), now, {});
+    const page = markLogged(both.page, timesLogged(c)[0]?.at ?? now.toISOString(), now);
+    next = { ...next, pages: next.pages.map((x) => (x === c ? page : x)), log: mapped(next.log, (r) => (r === row ? both.row : r)) };
+  }
+  if (!lists.whole) return next;
+  const rank = (r: AcgmeCase) => (sent(r.caseId) ? 4 : 0) + (r.reconcile?.length ? 0 : 2) + (lists.pages.some(isPageOf(r)) ? 1 : 0);
+  // Of two that say as much, the first stays.
+  for (const r of lists.log.filter((c) => c.legacyId).reverse()) {
+    const stays = next.log.find((x) => x !== r && sameOlder(x, r) && rank(x) >= rank(r));
+    if (!stays || sent(r.caseId) || next.trash.some((t) => t.case.caseId === r.caseId)) continue;
+    next = { ...rowToTrash(next, r, now, sent).next, filing: holdTwins({ ...next, log: [stays], trash: [] }, [r], now) };
+  }
+  return next;
 }
 
 /**
@@ -296,10 +336,11 @@ function withEntries(lists: CasesNow, now: Date): CasesNow {
 }
 
 /**
- * `back`: the pages whose row a backup brings back now; one of them that was removed from the log is marked too. S-616:
- * each keeps the time it was logged.
+ * `back`: a page whose row a backup brings back now, as it was before it met that row; it is marked too when it was removed
+ * from the log. S-616: it keeps the time it was logged. S-685: one that no line says was logged, and that asked what nobody
+ * gave, reads restored to the log: "logged; still owed: ASA class" would say that this Gas made the entry (asOwed).
  */
-function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => boolean = () => false): CaseLists {
+function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => GasCase | undefined = () => undefined): CaseLists {
   const labels = new Set(lists.log.map((r) => r.caseId));
   const unmarked = lists.pages.filter(
     (c) => !c.loggedAt && !c.filedAt && (!removedFromLog(c) || back(c)) && labels.has(c.draft.caseId),
@@ -308,7 +349,11 @@ function withMarks(lists: CasesNow, now: Date, back: (c: GasCase) => boolean = (
   if (!unmarked.length) return lists;
   const pages = logCases(lists.pages, lists.log, unmarked.map((c) => c.id), now).cases.map((c, i) => {
     const was = lists.pages[i];
-    return c === was || !back(was) ? c : { ...c, loggedAt: timesLogged(was)[0]?.at ?? c.loggedAt };
+    const came = c === was ? undefined : back(was);
+    if (!came) return c;
+    const [first] = timesLogged(was);
+    if (first || !neverGiven(came).length) return { ...c, loggedAt: first?.at ?? c.loggedAt };
+    return { ...c, history: [...was.history, { at: now.toISOString(), input: "manual" as const, added: RESTORED_TO_LOG }] };
   });
   return { ...lists, pages };
 }
