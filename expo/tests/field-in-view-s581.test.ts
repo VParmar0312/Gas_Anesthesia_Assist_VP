@@ -4,6 +4,7 @@ import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, nodes, screen } from "./helpers/screen";
 import { fileText } from "./helpers/source";
 import * as reader from "../features/capture/readCapture";
+import { spot } from "../utils/tapGuard";
 
 /**
  * S-581 and S-167: what is being typed in, and the Day row a chip opens, stand between the bar and the keyboard. The
@@ -498,6 +499,14 @@ test("a pinned button stands right above the keyboard, not on the room of the ta
   assert.equal(p.under(), 131);
 });
 
+test("with a hardware keyboard only the Done bar comes up, and a pinned button stays clear of the tab bar that is still there", (t) => {
+  const p = page(t, { Dose: { top: 480, height: 50 } }, { bottom: 131 });
+  p.pin("Log a case");
+  // The bar (57 points) is below the page's foot, and the rest of the tab bar's room stays under the button.
+  p.keyboard(57);
+  assert.equal(p.under(), 131 - 57);
+});
+
 test("on iOS a box for long text does not scroll inside itself: it grows, and the page is what scrolls", (t) => {
   const box = (os: string, multiline: boolean) =>
     screen("components/ui/Field.tsx", appStores(t, new Disk()).data, { "react-native": phone(t, { os }).native })
@@ -540,4 +549,27 @@ test("S-578: Show me brings ACGME's page up from below the match card, each time
   const file = fileText("app/file/[id].tsx").replace(/\s+/g, " ");
   assert.match(file, /onShowMe=\{\(row\) => \{ setShowPage\(true\); setAsked\(asked \+ 1\);/);
   assert.match(file, /<ShownOnAsk ask=\{asked\}> <AcgmeTab /);
+});
+
+test("S-619: what was taken out comes into view with the keyboard down too", async (t) => {
+  const p = await captureSheet(t, { top: 520, height: 160 }, { read: true });
+  p.tree().find((n) => n.type === "Field")!.props.onChange("lap chole GETA 45 yo ASA 2, attending Dr. Quill");
+  p.draw().onContentSizeChange?.(335, 500);
+  p.flush();
+  assert.deepEqual(p.scrolls, []);
+  await p.tree().find((n) => n.props.title === "Start the case" || n.props.title === "Build case")!.props.action();
+  p.draw();
+  p.draw().onContentSizeChange?.(335, 900);
+  p.flush();
+  const { top, bottom } = p.row();
+  assert.ok(top >= 112 && bottom <= FOOT, `${top} to ${bottom}, the sheet's foot at ${FOOT}`);
+});
+
+test("S-578: the second tap of a bounce on Show me does nothing, as the page has moved under the finger", (t) => {
+  const s = screen("features/Refused.tsx", appStores(t, new Disk()).data, { "components/ui": { useRevealInScreen: () => () => {} } }, true);
+  s.draw("ShownOnAsk", { ask: 0, children: "page" });
+  assert.equal(spot.down(180, 400), false);
+  s.draw("ShownOnAsk", { ask: 1, children: "page" });
+  assert.equal(spot.down(180, 400), true);
+  assert.equal(spot.down(180, 500), false, "a tap anywhere else counts");
 });

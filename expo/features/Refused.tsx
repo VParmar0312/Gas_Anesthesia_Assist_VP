@@ -3,7 +3,10 @@ import { AccessibilityInfo, Platform, View } from "react-native";
 import { Notice, useRevealInScreen } from "../components/ui";
 import { spot } from "../utils/tapGuard";
 
-/** Brings a box into view each time `now` becomes something else that is not empty, then lets go of it. */
+/**
+ * Brings a box into view each time `now` becomes something else that is not empty, then lets go of it. The page moves under
+ * the finger, so the second tap of a bounce there does nothing.
+ */
 function useShown(now: unknown) {
   const reveal = useRevealInScreen();
   const box = useRef<ComponentRef<typeof View>>(null);
@@ -11,6 +14,7 @@ function useShown(now: unknown) {
     if (!now) return;
     reveal(box.current);
     const letGo = setTimeout(() => reveal(null), 500);
+    spot.changed();
     return () => {
       clearTimeout(letGo);
       reveal(null);
@@ -29,16 +33,12 @@ export function ShownOnAsk({ ask, children }: PropsWithChildren<{ ask: number }>
 
 /**
  * S-316, S-413: what a tap answered with (a dose, a reason), scrolled into view as it appears, as the button may be at the
- * edge of the screen. Then let go of, so a field tapped next is not scrolled away. The page moves under the finger, so
- * the second tap of a bounce there does nothing. `say` is spoken. Draws nothing without children. Give it a new `key` for
- * each answer.
+ * edge of the screen. Then let go of, so a field tapped next is not scrolled away. `say` is spoken. Draws nothing
+ * without children. Give it a new `key` for each answer.
  */
 export function Revealed({ say, children }: PropsWithChildren<{ say?: string }>) {
   const shown = !!children;
   const box = useShown(shown);
-  useEffect(() => {
-    if (shown) spot.changed();
-  }, [shown]);
   useEffect(() => {
     if (say && Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(say);
   }, [say]);

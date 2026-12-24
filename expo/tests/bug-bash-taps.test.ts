@@ -108,7 +108,7 @@ test("S-316: a refused Calculate is scrolled into view above the iOS tab bar, at
   const refused = fileText("features/Refused.tsx");
   assert.match(refused, /reveal\(box\.current\);\s+const letGo = setTimeout\(\(\) => reveal\(null\), 500\);/);
   const kit = fileText("components/ui/index.tsx");
-  assert.match(kit, /under: footer \|\| inJsTabs \|\| keyboard \? 0 : insets\.bottom,\s+animated: Platform\.OS === "ios" && !reduced,/);
+  assert.match(kit, /under: footer \|\| inJsTabs \? 0 : Math\.max\(0, insets\.bottom - keyboard\),\s+animated: Platform\.OS === "ios" && !reduced,/);
   assert.match(kit, /const sh = height - band\.current\.under;/);
   assert.match(kit, /scroll\.scrollTo\(\{ y: [^}]*, animated: band\.current\.animated \}\);/);
 });

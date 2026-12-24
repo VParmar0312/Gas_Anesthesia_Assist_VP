@@ -202,7 +202,7 @@ export function Screen({
   const band = useRef({ under: 0, animated: false });
   useLayoutEffect(() => {
     band.current = {
-      under: footer || inJsTabs || keyboard ? 0 : insets.bottom,
+      under: footer || inJsTabs ? 0 : Math.max(0, insets.bottom - keyboard),
       animated: Platform.OS === "ios" && !reduced,
     };
   });
@@ -519,9 +519,10 @@ export function Screen({
               backgroundColor: t.surface,
               paddingHorizontal: 20,
               paddingVertical: 8,
-              // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does, but not
-              // while the keyboard covers both: the button then stood 140 points above it on an iPhone SE.
-              paddingBottom: inJsTabs || keyboard ? 8 : Math.max(8, insets.bottom),
+              // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does, less
+              // what the keyboard covers of it: the button otherwise stood 131 points above it on an iPhone SE. With a
+              // hardware keyboard only the Done bar comes up, and part of the tab bar is still there.
+              paddingBottom: inJsTabs ? 8 : Math.max(8, insets.bottom - keyboard),
               gap: 8,
             }}
           >

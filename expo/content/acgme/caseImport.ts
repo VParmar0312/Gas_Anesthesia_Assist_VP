@@ -629,14 +629,29 @@ export function similarCases(
 /**
  * S-588: for each case turned from an older record (fromCaseRecord), by that record's id, the label of a logged case that it
  * may be too: a copy read back from a list does not say which record it came from. A record with no day is compared with
- * every case of its month that has the same operation, for its copy may have been given its day since.
+ * every case of its month that has the same operation, for its copy may have been given its day since. Of cases as near, a
+ * copy still as the list gave it comes first: the record's own day, and no site or attending, which no older record has. `not`: by that record's id, the cases the resident said are another patient's; the next is then named.
  */
-export function similarOlder(older: readonly AcgmeCase[], log: readonly AcgmeCase[]): Map<string, string> {
+export function similarOlder(
+  older: readonly AcgmeCase[],
+  log: readonly AcgmeCase[],
+  not: (id: string) => readonly string[] = () => [],
+): Map<string, string> {
   const free = log.filter((c) => !c.legacyId);
   const byMonth = free.map((c) => (c.procedure ? { ...c, date: `${c.date.slice(0, 7)}-01` } : c));
   const rows = older.map((draft, i): ImportRow => ({ draft, findings: [], line: i + 1 }));
   const noDay = (r: ImportRow) => !!r.draft.reconcile?.includes(NO_DAY);
-  const like = new Map([...likeCases(rows.filter((r) => !noDay(r)), free), ...likeCases(rows.filter(noDay), byMonth)]);
+  const stored = new Map(free.map((c) => [c.caseId, c]));
+  const since = (r: ImportRow, label: string) => {
+    const c = stored.get(label)!;
+    return Number(c.date !== r.draft.date) + Number(!!c.site.trim()) + Number(!!c.attending.trim());
+  };
+  const like = new Map(
+    [...likeCases(rows.filter((r) => !noDay(r)), free), ...likeCases(rows.filter(noDay), byMonth)].flatMap(([r, all]) => {
+      const left = all.filter((c) => !not(r.draft.legacyId!).includes(c.label));
+      return left.length ? [[r, left.sort((a, b) => a.off - b.off || since(r, a.label) - since(r, b.label))] as const] : [];
+    }),
+  );
   const nearestFirst = rows.filter((r) => like.has(r)).sort((a, b) => like.get(a)![0].off - like.get(b)![0].off);
   return new Map([...similarCases(nearestFirst, free, [], like)].map(([r, c]) => [r.draft.legacyId!, c.is]));
 }

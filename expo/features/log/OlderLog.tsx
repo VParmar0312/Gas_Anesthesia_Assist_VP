@@ -34,8 +34,8 @@ import { OnAcgmeQuestion } from "./OnAcgmeQuestion";
 import { useAddedNote } from "./useAddedNote";
 import { BOX, WholeTxt } from "./WholeTxt";
 
-/** S-588: the resident's word on an older case and the case of the log it was like. */
-type Told = { like: string; same: boolean };
+/** S-588: the resident's word on an older case and the case of the log it was like; `not`: each one said to be another patient's. */
+type Told = { like: string; same: boolean; not: readonly string[] };
 /** How many cases to choose from show at a time under Some. */
 const PAGE = 30;
 
@@ -85,18 +85,23 @@ export function OlderLog({
   const inLog = new Map(asking ? cases.data.map((c) => [c.caseId, c]) : []);
   const saidOf = (id: string) => (inLog.has(told[id]?.like) ? told[id] : undefined);
   const same = new Map(offered.flatMap((r) => (saidOf(r.id)?.same ? [[told[r.id].like, r.id]] : [])));
-  const similar = similarOlder(turned.filter((c) => !saidOf(c.legacyId!)), cases.data.filter((c) => !same.has(c.caseId)));
+  // After "Another patient" the next case it is like is asked about, till one is the same or none is left.
+  const similar = similarOlder(
+    turned.filter((c) => !saidOf(c.legacyId!)?.same),
+    cases.data.filter((c) => !same.has(c.caseId)),
+    (id) => told[id]?.not ?? [],
+  );
   const alike = offered.flatMap((r) => {
-    const c = inLog.get(saidOf(r.id)?.like ?? similar.get(r.id) ?? "");
+    const c = inLog.get(similar.get(r.id) ?? saidOf(r.id)?.like ?? "");
     return c ? [{ r, c }] : [];
   });
   /** Of two older cases, one at most is the same as a case of the log: the other is then compared with the rest. */
   const say = (id: string, like: string, is: boolean) =>
-    setTold((xs) => ({ ...Object.fromEntries(Object.entries(xs).filter(([, t]) => !is || t.like !== like)), [id]: { like, same: is } }));
+    setTold((xs) => ({ ...Object.fromEntries(Object.entries(xs).filter(([, t]) => !is || t.like !== like)), [id]: { like, same: is, not: is ? [] : [...(xs[id]?.not ?? []), like] } }));
   const adding = offered.filter((r) => !saidOf(r.id)?.same);
   const count = adding.length;
   const on = saidOn(answer, adding.map((r) => r.id), picked);
-  const unsaid = alike.filter(({ r }) => !saidOf(r.id)).length;
+  const unsaid = similar.size;
   const about = (r: CaseRecord) => [monthTitle(r.month), loggedInV1(r)].filter(Boolean).join(" · ");
   const leftOut = new Set(same.values());
   const bringIn = async () => {
@@ -150,7 +155,7 @@ export function OlderLog({
                     wrap
                     title={title}
                     label={`${title}: ${r.procedure}, ${about(r)}`}
-                    selected={saidOf(r.id)?.same === is}
+                    selected={!similar.has(r.id) && saidOf(r.id)?.same === is}
                     onPress={() => say(r.id, c.caseId, is)}
                   />
                 );

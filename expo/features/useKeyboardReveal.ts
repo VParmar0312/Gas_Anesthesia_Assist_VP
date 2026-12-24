@@ -37,7 +37,7 @@ const REVEAL_MARGIN = 12;
  * showing): no reveal; the area goes to its top at once, so the question shows from its first line, and when the
  * question goes (Keep editing) the area returns to where it was, within the content's new height.
  * S-167: `show` puts a node (the Day row a chip opens under the keyboard) in the focused field's place until it is called
- * with null, as Screen's reveal does; one too tall shows its top. It goes to the scroll view with the rest, which ignores it.
+ * with null, as Screen's reveal does, also while the keyboard is down (S-619); one too tall shows its top. It goes to the scroll view with the rest, which ignores it.
  */
 export function useKeyboardReveal({
   enabled,
@@ -89,7 +89,7 @@ export function useKeyboardReveal({
     }
     const input = shown.current ?? TextInput.State.currentlyFocusedInput();
     const inner = view.getInnerViewRef();
-    if (!input || !inner || keyboardTop.current === null) return;
+    if (!input || !inner || (keyboardTop.current === null && !shown.current)) return;
     // Fails (and does nothing) when the focused field is not inside this scroll area.
     input.measureLayout(
       inner,
@@ -208,10 +208,11 @@ export function useKeyboardReveal({
     onLayout: (e: LayoutChangeEvent) => {
       const { y, height } = e.nativeEvent.layout;
       area.current = { y, height };
-      if (keyboardTop.current !== null) schedule();
+      if (keyboardTop.current !== null || shown.current) schedule();
     },
     onContentSizeChange: (_w: number, h: number) => {
       contentHeight.current = h;
+      if (shown.current) schedule();
       // S-138 (7) review: typing that grows (or shrinks) the focused field keeps the line being typed in view. After
       // the discard question, the form's new height is known here, so the return to the saved offset runs from here.
       if (keyboardTop.current !== null || restore.current !== null) schedule(true);

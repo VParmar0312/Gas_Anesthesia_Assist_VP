@@ -682,7 +682,7 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
   const scrolled: object[] = [];
   const at = (top: number, height: number) => ({ getBoundingClientRect: () => ({ top, height, bottom: top + height }) });
   /** A page under a bar of height `bar`, with `under` of tab bar over its foot; `lay` puts the scroll view and the page's top. */
-  const draw = (bar: number, under: number) => {
+  const draw = (bar: number, under: number, keyboard = 0) => {
     const createContext = () => ({});
     const tree = screen("components/ui/index.tsx", {} as never, {
       react: {
@@ -699,6 +699,7 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
       },
       "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: under }) },
       "features/V1Frame": { useTitleOnScroll: () => ({}) },
+      "features/KeyboardDone": { useKeyboardHeight: () => keyboard },
       "components/ui/useReducedMotion": { useReducedMotion: () => true },
       "components/ui/styles": { s: { screen: { gap: 16 } }, BAR_EDGE_INSET: 0 },
     }).draw("Screen", { title: "MH", back: true });
@@ -723,6 +724,13 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
   low.toTop(at(64, 40));
   low.lay(64, 554, 2064);
   assert.deepEqual(scrolled.splice(2), [{ y: 1585, animated: false }, { y: 0, animated: false }], "to the end and the bars, no further; the top is 0");
+  // S-581: with a hardware keyboard only the Done bar comes up, and the rest of the tab bar is still there.
+  for (const [keyboard, y] of [[57, 1528], [300, 1446]]) {
+    const typing = draw(64, 139, keyboard);
+    typing.lay(64, 554);
+    typing.toTop(at(1964, 90));
+    assert.deepEqual(scrolled.splice(2), [{ y, animated: false }]);
+  }
   // Without the 48 button and its 16 gap the node ends 64 higher.
   web.lay(64, 554);
   assert.equal(web.fits(at(582, 100), at(180, 48)), true);

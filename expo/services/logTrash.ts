@@ -1,6 +1,6 @@
 import { mustKnow, type Cases, type CasesNow } from "./caseChange";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
+import { asOwed, ASKED, deriveStatus, neverGiven, rowAsPage, rowComesBack, stillOwing, type GasCase } from "../content/caseWorkspace";
 import { meet } from "../content/oneSet";
 import {
   DELETED_FROM_LOG,
@@ -49,9 +49,13 @@ export function markLogged(c: GasCase, loggedAt: string | undefined, now: Date):
   return { ...next, status: deriveStatus(next) };
 }
 
-/** S-208, S-227: the entry with the page's draft as it is now, so Restore can tell an edit made after this delete. */
+/**
+ * S-208, S-227: the entry with the page's draft as it is now, so Restore can tell an edit made after this delete. S-585: an
+ * entry of an older Gas that says nothing of a class or age band its page still asks for says so from now on.
+ */
 const withPage = (t: Trashed, page: GasCase, cleared: boolean): Trashed => ({
   ...t,
+  ...(cleared ? { case: asOwed(t.case, page) } : {}),
   pageId: page.id,
   pageMark: draftMark(page.draft),
   pageFields: fieldMarks(page.draft),

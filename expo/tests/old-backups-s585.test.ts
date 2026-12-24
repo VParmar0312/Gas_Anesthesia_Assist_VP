@@ -18,7 +18,7 @@ import { toFinish } from "../content/todayCases";
 import { weeklyReview } from "../content/weeklyReview";
 import { workspaceJson } from "../content/workspaceBackup";
 import * as logListsModel from "../features/log/logListsModel";
-import { deleteCase, restoreLogged } from "../services/logTrash";
+import { deleteCase, deleteLogged, restoreLogged } from "../services/logTrash";
 import { finishLogged, saveToLog } from "../services/workspaceLog";
 import { bin, byWord, filed, launch, later, NOW, oldPhone, page, row, submitted, type Launch } from "./helpers/cases";
 import { Disk, IosStorage } from "./helpers/iosStorage";
@@ -197,6 +197,22 @@ test("S-585: an entry that build left in Trash answers nothing either, for a pag
     await restoreLogged(x.data.caseRecords, x.lists().trash[0], later(1), x.data.maybeSent);
     const l = x.lists();
     assert.deepEqual([openRequiredAsks(l.pages[0]), counted(l), l.log.length, finish(l)[1]], [["ASA class", "Patient age band"], [], 1, ["G-BIN22"]]);
+  }
+});
+
+test("S-585: a case deleted before the update, or since, still asks when its page came back from the plans file and then its entry from Trash", async (t) => {
+  for (const since of [false, true]) {
+    at(t);
+    const p = typed("G-RST22", ["asa", "ageBand"]);
+    const a = await open(t, await phone({ pages: [p], log: since ? [p.draft] : [], trash: since ? [] : [bin("G-RST22")] }));
+    await finishLogged(a.data.caseRecords, NOW);
+    if (since) await deleteLogged(a.data.caseRecords, a.lists().log[0], NOW, a.data.maybeSent);
+    at(t, later(1));
+    await a.data.workspaceStore.recoverWith(() => []);
+    await a.choose(planFile([p]));
+    await restoreLogged(a.data.caseRecords, a.lists().trash[0], later(1), a.data.maybeSent);
+    const l = a.lists();
+    assert.deepEqual([openRequiredAsks(l.pages[0]), counted(l), ready(l), l.log.length], [["ASA class", "Patient age band"], [], [], 1], `deleted since: ${since}`);
   }
 });
 
@@ -439,4 +455,28 @@ test("S-588: the word on a case sent to ACGME stays, and a case answered Same ca
   assert.deepEqual([l.filing["G-FLD22"], l.log.length], [filed(), 3]);
   assert.deepEqual(l.log.slice(1).map((c) => l.filing[c.caseId].status), ["byWord", "byWord"]);
   assert.deepEqual(ready(l), []);
+});
+
+test("S-588: of two like cases the copy a list gave is named first, and after Another patient the next is asked about", async (t) => {
+  at(t);
+  const other = row("G-THR22", "2025-03-20", { procedure: "Hernia repair" });
+  const { legacyId: _, ...copy } = fromCaseRecord(OLDER[0]);
+  const finished = { ...copy, date: "2025-03-11", site: "Main OR", attending: "Attending A", reconcile: undefined } as AcgmeCase;
+  for (const [log, asked] of [[[other, copy], 1], [[copy, other], 1], [[other, finished], 2]] as [AcgmeCase[], number][]) {
+    const a = await open(t);
+    await a.data.caseStore.update(() => OLDER.slice(0, 1));
+    await a.data.acgmeCaseStore.update(() => log);
+    const s = offer(a);
+    await s.tap("Bring 1 older case in");
+    s.question()!.onAnswer("No");
+    if (asked === 2) {
+      assert.match(s.named()[0], /20 Mar 2025/);
+      s.answers("Another patient")[0].onPress();
+      assert.deepEqual([s.go().disabled, s.answers("Another patient")[0].selected], [true, false], "the other one is asked about too");
+      assert.match(s.named()[0], /11 Mar 2025/);
+    } else assert.match(s.named()[0], /1 Mar 2025/);
+    s.answers("Same case")[0].onPress();
+    await s.tap("Leave 1 out");
+    assert.deepEqual([a.lists().log.length, a.lists().log.find((c) => c.legacyId)?.caseId], [2, copy.caseId], "2 cases, none twice");
+  }
 });
