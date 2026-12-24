@@ -78,6 +78,12 @@ that, (b) one tap on the import card to say "this column is the site". If nothin
 on a case page. Should a drug page reached that way belong to the case you came from? If nothing is decided, its button keeps
 offering the current case by name.
 
+**GAS2-S9-8: a board line that ends in a whole name.** Where: pasting an OR board. "0730, 45 yo F, D&C, MAC, Okafor, Grace J",
+with an Okafor saved, names no attending; the last person may be the patient. Choices: (a) take the saved surname as the
+attending, as now; (b) leave the attending empty and ask whenever nothing on the line marks who is who. (b) removes most
+of the wrong attendings left in our made-up boards, and asks on some ordinary boards that end in the attending. If
+nothing is decided: (a) stays.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
