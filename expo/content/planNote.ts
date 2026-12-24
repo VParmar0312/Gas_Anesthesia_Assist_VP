@@ -3,10 +3,11 @@
  * (procedure, age band, ASA, anesthetic, airway, access, monitoring) and the plan form's sections (induction,
  * maintenance, emergence, pain, PONV, destination). Every line restates the resident's own entries; Gas adds no clinical
  * advice, and a line with nothing behind it is left out. The resident edits it before copying it anywhere. The case's
- * text is de-identified before it is kept (D-07), so the note holds no identifier unless the resident types one in.
+ * text is de-identified before it is kept (D-07), and cleanPlan reads it once more, as an older Gas let some names by.
  */
 import { knownFacts, suggestedFields, type GasCase } from "./caseWorkspace";
-import type { PlanSectionId } from "./planForm";
+import { cleanText, type Taken } from "./planCheck";
+import { cleanForm, type PlanSectionId } from "./planForm";
 
 const joinNonEmpty = (xs: (string | undefined | null | false)[], sep = "; ") =>
   xs
@@ -30,6 +31,28 @@ export function planSection(c: GasCase, id: PlanSectionId): { chips: string[]; l
 function section(c: GasCase, id: PlanSectionId): string {
   const { chips, lines } = planSection(c, id);
   return joinNonEmpty([chips.join(", "), ...lines]);
+}
+
+/** S-737: the case with the words its note is made of checked one by one, and what was taken out. The case itself stays. */
+export function cleanPlan(c: GasCase, staff: string[]): { c: GasCase; taken: Taken[] } {
+  const taken: Taken[] = [];
+  const clean = (words: string) => {
+    const r = cleanText(words, staff);
+    taken.push(...r.taken);
+    return r.text;
+  };
+  const form = c.planForm && cleanForm(c.planForm, staff);
+  if (form) taken.push(...form.removed);
+  return {
+    c: {
+      ...c,
+      draft: { ...c.draft, procedure: c.draft.procedure && clean(c.draft.procedure) },
+      planForm: form?.form,
+      // The note has these only where the case has no form.
+      checklist: form ? c.checklist : c.checklist.map((i) => (i.from === "plan" && !i.suggested ? { ...i, text: clean(i.text) } : i)),
+    },
+    taken,
+  };
 }
 
 export function planNote(c: GasCase): string {

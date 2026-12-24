@@ -1,10 +1,10 @@
 import * as Clipboard from "expo-clipboard";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button, Field, Heading, Notice, Txt } from "../../components/ui";
 import { staffNames } from "../../content/acgme/quickLog";
-import { cleanNote } from "../../content/attendingMessage";
 import { caseStaff, type GasCase } from "../../content/caseWorkspace";
-import { planNote } from "../../content/planNote";
+import { cleanNote, describeTaken } from "../../content/planCheck";
+import { cleanPlan, planNote } from "../../content/planNote";
 import { acgmeCaseStore, attendingPrefsStore, useStore, workspaceStore } from "../../services/data";
 
 /**
@@ -15,28 +15,34 @@ export function CasePlanNote({ c }: { c: GasCase }) {
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const built = planNote(c);
+  const staff = useMemo(() => [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)], [logged, c.draft, cases, prefs]);
+  // S-737: what the case keeps is checked before it is shown here, so an unedited note is as clean as an edited one.
+  const { built, left } = useMemo(() => {
+    const r = cleanPlan(c, staff);
+    return { built: planNote(r.c), left: describeTaken(r.taken) };
+  }, [c, staff]);
   // Until it is edited the note follows the case, so a suggestion confirmed meanwhile is in it.
   const [edited, setEdited] = useState<string>();
   const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState("");
+  const [lost, setLost] = useState("");
   if (!built) return null;
   const text = edited ?? built;
+  const note = lost || (left && `Taken out: ${left}. Read the note before you copy it.`);
   const edit = (next?: string) => {
     setEdited(next);
     setCopied(false);
-    setNote("");
+    setLost("");
   };
   /** S-702: an edit is checked first. What it lost is shown, and the next tap copies what is on the screen. */
   const copy = async () => {
     if (text !== built) {
-      const { text: clean, taken } = cleanNote(text, built, [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)]);
+      const { text: clean, taken } = cleanNote(text, built, staff);
       if (taken) {
         edit(clean);
-        return setNote(`Taken out: ${taken}. Read it again, then tap once more.`);
+        return setLost(`Taken out: ${taken}. Read it again, then tap once more.`);
       }
     }
-    setNote("");
+    setLost("");
     await Clipboard.setStringAsync(text).then(
       () => setCopied(true),
       () => setCopied(false),

@@ -33,6 +33,7 @@ import {
   addCustomChip,
   applyDrugSet,
   applyPlanTemplate,
+  cleanForm,
   dotMatches,
   dotQuery,
   emptyPlanForm,
@@ -47,7 +48,6 @@ import {
   saveDrugSet,
   savePlanTemplate,
   sectionChips,
-  setNote,
   stripDot,
   toggleChip,
 } from "../content/planForm";
@@ -65,7 +65,8 @@ import { parsePlanText } from "../content/acgme/parsePlan";
 import { canSend } from "../content/aiConsent";
 import { buildInBackground, setupTitleOf } from "../services/caseBuild";
 import AiAsk from "../features/AiAsk";
-import { describeFindings, Finding } from "../utils/deidentify";
+import { describeTaken, type Taken } from "../content/planCheck";
+import { deidentify } from "../utils/deidentify";
 import { dayTitleIn } from "../utils/dayTitle";
 import { localDate } from "../content/serviceDay";
 import {
@@ -162,8 +163,16 @@ export default function CasePlan() {
   const staff = [...staffNames(logged, c.draft), ...caseStaff(cases, prefs)];
   const saveCase = (g: (x: GasCase) => GasCase) =>
     workspaceStore.update((v) => v.map((x) => (x.id === c.id ? g(x) : x)));
-  const removedLine = (found: Finding[]) =>
-    found.length ? ` ${REMOVED_ON_PHONE}${describeFindings(found)}.` : "";
+  /** The form with the notes as they stand in the fields. A drug section shows no note, so it keeps the one it has. */
+  const withTyped = (g: PlanForm): PlanForm => ({
+    ...g,
+    notes: {
+      ...g.notes,
+      ...Object.fromEntries(PLAN_SECTIONS.flatMap((s) => (s.drugs ? [] : [[s.id, typed[s.id] ?? ""]]))),
+    },
+  });
+  const removedLine = (found: Taken[]) =>
+    found.length ? ` ${REMOVED_ON_PHONE}${describeTaken(found)}.` : "";
 
   const section = (s: PlanSection) => {
     const on = new Set((f.chips[s.id] ?? []).map((x) => x.toLowerCase()));
@@ -300,14 +309,7 @@ export default function CasePlan() {
 
   const save = async () => {
     const now = new Date();
-    let next = f;
-    const found: Finding[] = [];
-    for (const s of PLAN_SECTIONS) {
-      if (s.drugs) continue;
-      const r = setNote(next, s.id, typed[s.id] ?? "", staff, now);
-      next = r.form;
-      found.push(...r.removed);
-    }
+    const { form: next, removed: found } = cleanForm(withTyped(f), staff, now);
     let added = 0;
     let removed = 0;
     await saveCase((x) => {
@@ -319,11 +321,13 @@ export default function CasePlan() {
     // E-33g: a changed plan asks the case builder for suggestions in the background, as a pasted plan does (E-33e);
     // nothing is sent unless the resident allowed it (mayBuild), and an unchanged save sends nothing.
     const text = added || removed ? planFormBuildText(next) : null;
-    if (text)
+    // The server refuses a text with "Last, First" in it, and "Precedex, Toradol" on a line reads so (S-741).
+    const sent = text && deidentify(text, staff).clean;
+    if (sent)
       buildInBackground(
         c.id,
         "plan",
-        { clean: text, staff, parsed: parsePlanText(text, staff) },
+        { clean: sent, staff, parsed: parsePlanText(sent, staff) },
         setupTitleOf,
       );
     setForm(next);
@@ -464,7 +468,7 @@ export default function CasePlan() {
           title="Save the phrase"
           action={async () => {
             let ok = false;
-            let found: Finding[] = [];
+            let found: Taken[] = [];
             await phraseStore.update((all) => {
               const r = savePhrase(
                 all,
@@ -497,14 +501,8 @@ export default function CasePlan() {
         title="Save the template"
         action={async () => {
           const now = new Date();
-          // Notes are de-identified exactly as "Save the plan" does before the template keeps them.
-          const form = PLAN_SECTIONS.reduce(
-            (g, s) =>
-              s.drugs
-                ? g
-                : setNote(g, s.id, typed[s.id] ?? "", staff, now).form,
-            f,
-          );
+          // Checked exactly as "Save the plan" does before the template keeps it.
+          const { form, removed } = cleanForm(withTyped(f), staff, now);
           let ok = false;
           await planTemplateStore.update((all) => {
             const r = savePlanTemplate(
@@ -522,7 +520,7 @@ export default function CasePlan() {
             throw Error("Name the template and fill at least one section.");
           setTplName("");
           setMessage(
-            "Template saved without the patient and history sections. It is offered at the top of every plan.",
+            `Template saved without the patient and history sections. It is offered at the top of every plan.${removedLine(removed)}`,
           );
         }}
       />

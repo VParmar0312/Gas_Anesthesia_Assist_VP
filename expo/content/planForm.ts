@@ -6,12 +6,12 @@
  * section's chips as a drug set to reuse on the next case. Typing "." then a word in a note offers My checklists whose
  * title contains it (Capnolog's ".rsi").
  *
- * Every typed text passes the on-device de-identifier before it is kept (D-07). Pure functions; the case screen saves
+ * Every typed text passes the plan's identifier check before it is kept (D-07, content/planCheck.ts). Pure functions; the case screen saves
  * the form on the case (GasCase.planForm) and its lines become "Your plan" checklist items.
  */
 import { drugReferences } from "./drugs";
 import { MyChecklist } from "./myChecklists";
-import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 
 export type PlanSectionId =
   | "intro"
@@ -184,6 +184,17 @@ export function toggleChip(
   return { ...form, chips: { ...form.chips, [id]: next }, updatedAt: iso(now) };
 }
 
+/** A chip without its identifiers, not cut: a tag may have made it longer than MAX_CHIP. "" where nothing else is left of it. */
+function cleanChip(chip: string, staff: string[]): { chip: string; removed: Taken[] } {
+  const { text, taken } = cleanText(chip, staff);
+  const left = text.replace(/\[[A-Z>0-9]+\]/g, "");
+  return { chip: /[\p{L}\d]/u.test(left) ? text : "", removed: taken };
+}
+
+/** The form with the chip on; the form itself where it is empty or already on. */
+const withChip = (form: PlanForm, id: PlanSectionId, chip: string, now: Date) =>
+  !chip || (form.chips[id] ?? []).some((c) => c.toLowerCase() === chip.toLowerCase()) ? form : toggleChip(form, id, chip, now);
+
 /** A chip of the resident's own, de-identified and switched on. Empty or duplicate text changes nothing. */
 export function addCustomChip(
   form: PlanForm,
@@ -191,31 +202,47 @@ export function addCustomChip(
   text: string,
   staff: string[],
   now: Date,
-): { form: PlanForm; removed: Finding[] } {
-  const r = deidentify(text.trim().slice(0, MAX_CHIP), staff);
-  const chip = r.clean.trim();
-  const have = form.chips[id] ?? [];
-  if (!chip || have.some((c) => c.toLowerCase() === chip.toLowerCase()))
-    return { form, removed: r.findings };
-  return {
-    form: toggleChip(form, id, chip, now),
-    removed: r.findings,
-  };
+): { form: PlanForm; removed: Taken[] } {
+  const { chip, removed } = cleanChip(text.trim().slice(0, MAX_CHIP), staff);
+  return { form: withChip(form, id, chip, now), removed };
 }
 
-/** A section's note, de-identified on this phone before it is kept (D-07). */
+/** A section's note, de-identified on this phone before it is kept (D-07), whole: the notes of two copies of a case add up. */
 export function setNote(
   form: PlanForm,
   id: PlanSectionId,
   text: string,
   staff: string[],
   now: Date,
-): { form: PlanForm; removed: Finding[] } {
-  const r = deidentify(text.slice(0, MAX_NOTE), staff);
+): { form: PlanForm; removed: Taken[] } {
+  const r = cleanText(text, staff);
   const notes = { ...form.notes };
-  if (r.clean.trim()) notes[id] = r.clean.trim();
+  if (r.text) notes[id] = r.text;
   else delete notes[id];
-  return { form: { ...form, notes, updatedAt: iso(now) }, removed: r.findings };
+  return { form: { ...form, notes, updatedAt: iso(now) }, removed: r.taken };
+}
+
+/** S-737: the whole form through the same check, nothing cut. An older Gas, a template or a drug set may have put a name in
+ * it. Without `now` it keeps its own date, which in a damaged backup may be any words. */
+export function cleanForm(
+  form: PlanForm,
+  staff: string[],
+  now?: Date,
+): { form: PlanForm; removed: Taken[] } {
+  const removed: Taken[] = [];
+  const at = now ?? new Date();
+  let next: PlanForm = { ...form, chips: {} };
+  for (const id of SECTION_IDS) {
+    for (const old of form.chips[id] ?? []) {
+      const r = cleanChip(old, staff);
+      next = withChip(next, id, r.chip, at);
+      removed.push(...r.removed);
+    }
+    const r = setNote(next, id, form.notes[id] ?? "", staff, at);
+    next = r.form;
+    removed.push(...r.removed);
+  }
+  return { form: { ...next, updatedAt: now ? iso(now) : form.updatedAt }, removed };
 }
 
 /**
@@ -237,8 +264,8 @@ export function planFormLines(form: PlanForm): string[] {
 
 /**
  * E-33g: the saved form as plan text for the case builder, or null when it says too little to be worth a call (fewer
- * than two lines). Notes were de-identified by setNote when the form was saved; chips come from Gas's own lists. Whole
- * lines are kept up to `maxChars` (the server refuses a longer plan).
+ * than two lines). The form was checked when it was saved (cleanForm). Whole lines are kept up to
+ * `maxChars` (the server refuses a longer plan).
  */
 export function planFormBuildText(
   form: PlanForm,
@@ -285,8 +312,9 @@ export function saveDrugSet(
   id: string,
   now: Date,
 ): { all: DrugSet[]; saved: boolean } {
-  const n = deidentify(name.trim().slice(0, MAX_CHIP), staff).clean.trim();
-  if (!n || !chips.length) return { all, saved: false };
+  const n = cleanText(name.trim().slice(0, MAX_CHIP), staff).text;
+  const own = [...new Set(chips.map((c) => cleanChip(c, staff).chip))].filter(Boolean);
+  if (!n || !own.length) return { all, saved: false };
   const have = all.find(
     (s) => s.section === section && s.name.toLowerCase() === n.toLowerCase(),
   );
@@ -294,7 +322,7 @@ export function saveDrugSet(
     id: have?.id ?? id,
     name: have?.name ?? n,
     section,
-    chips: [...new Set(chips)].slice(0, MAX_CHIPS),
+    chips: own.slice(0, MAX_CHIPS),
     updatedAt: iso(now),
   };
   if (have) return { all: all.map((s) => (s === have ? set : s)), saved: true };
@@ -393,7 +421,7 @@ export function savePlanTemplate(
   id: string,
   now: Date,
 ): { all: PlanTemplate[]; saved: boolean } {
-  const n = deidentify(name.trim().slice(0, MAX_CHIP), staff).clean.trim();
+  const n = cleanText(name.trim().slice(0, MAX_CHIP), staff).text;
   const chips = withoutPatient(form.chips);
   const notes = withoutPatient(form.notes);
   const empty =
@@ -478,11 +506,10 @@ export function savePhrase(
   staff: string[],
   id: string,
   now: Date,
-): { all: Phrase[]; saved: boolean; removed: Finding[] } {
+): { all: Phrase[]; saved: boolean; removed: Taken[] } {
   const key = phraseKey(name);
-  const r = deidentify(text.trim().slice(0, MAX_NOTE), staff);
-  const clean = r.clean.trim();
-  if (!key || !clean) return { all, saved: false, removed: r.findings };
+  const { text: clean, taken: removed } = cleanText(text.trim().slice(0, MAX_NOTE), staff);
+  if (!key || !clean) return { all, saved: false, removed };
   const have = all.find((p) => p.key === key);
   const phrase: Phrase = {
     id: have?.id ?? id,
@@ -494,11 +521,11 @@ export function savePhrase(
     return {
       all: all.map((p) => (p === have ? phrase : p)),
       saved: true,
-      removed: r.findings,
+      removed,
     };
   if (all.length >= MAX_PHRASES)
-    return { all, saved: false, removed: r.findings };
-  return { all: [...all, phrase], saved: true, removed: r.findings };
+    return { all, saved: false, removed };
+  return { all: [...all, phrase], saved: true, removed };
 }
 
 /** Phrases whose name starts with the dot word, then those that contain it; at most six. */

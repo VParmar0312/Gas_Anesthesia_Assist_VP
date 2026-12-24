@@ -810,7 +810,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
   assert.equal(paste.match(/setAdded\(`\$\{STILL_NEEDED\}\$\{r\.problems\.join\(", "\)\}`\);/g)?.length, 2);
   const plan = flat("app/case-plan.tsx");
   assert.ok(plan.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'));
-  assert.ok(plan.includes("found.length ? ` ${REMOVED_ON_PHONE}${describeFindings(found)}.` : \"\";"));
+  assert.ok(plan.includes("found.length ? ` ${REMOVED_ON_PHONE}${describeTaken(found)}.` : \"\";"));
   const notes = flat("features/case/CaseNotes.tsx");
   assert.ok(notes.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'));
   assert.ok(notes.includes("removed ? `Saved. ${REMOVED_ON_PHONE}${removed}.` : \"Saved.\","));
