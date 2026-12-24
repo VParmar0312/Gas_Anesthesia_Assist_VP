@@ -244,7 +244,8 @@ test("S-095: a minimum not met opens what fills it: a setup opens its page and a
   press(tree, "Cardiac on bypass");
   assert.deepEqual(progress.opened, ["cardiac-cpb"]);
   tree.find((x) => x.type === "Row" && x.props.detail === "Case setup")!.props.onPress();
-  assert.deepEqual(pushed, [{ pathname: "/library/[id]", params: { id: "setup-cabg" } }]);
+  // S-546: the mitral page leads now that no name of it reads as chest surgery.
+  assert.deepEqual(pushed, [{ pathname: "/library/[id]", params: { id: "setup-mitral-valve" } }]);
   // No setup says a child's age, so the card says what counts instead.
   find("Find cases: Children under 3 years")!.props.onPress();
   const said = words(progress.folded());

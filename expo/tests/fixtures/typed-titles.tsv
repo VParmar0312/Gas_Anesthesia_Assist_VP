@@ -1,0 +1,172 @@
+# S-546 tuning set. Synthetic operation titles as a board or a resident writes them; no patients, no staff.
+# Written on 23 Dec 2026 before the title rules (parseCaseText.ts, board.ts) were opened, by the agent that then changed them;
+# it scored the old code once and then guided the mending.
+# Columns, tab separated: title | anesthetic | ACGME category | n = near miss.
+# Convention
+# 1. A label is what the title itself says. "-" = not stated: Gas leaves the field empty and asks.
+# 2. Anesthetic: G general, M MAC / sedation, S spinal, E epidural (a caudal too, ops/ACGME-RULES.md section 4), C combined
+#    spinal-epidural, B nerve block single shot, K nerve block with a catheter. An airway tube, LMA or DLT is G, as in plan-golden.json.
+#    A word that names anatomy, a diagnosis, an operation, a device or a past event is not an anesthetic, and neither is an
+#    injection that is itself the treatment of a pain (epidural steroid, blood patch, medial branch, stellate ganglion).
+# 3. Category (ACGME 2026 program requirements 4.4.c, quoted in ops/ACGME-RULES.md section 2):
+#    CPB cardiac on bypass: the title says so, or names an open operation inside the heart (valve, septum, root, transplant).
+#    OFF cardiac off bypass: the title says so. A CABG that says neither is "-" (first-detail-golden.json).
+#    CS cesarean; HCS only when the title says high risk. VD vaginal delivery, labor analgesia included; HVD the same.
+#    IN brain surgery through an open skull; IV the same for a brain vessel; IE inside a brain vessel.
+#    TH open or scope surgery on an organ in the chest that is not the heart. VO, VE major vessel, open or endovascular
+#    (carotid, aorta, abdominal and leg arteries); never vascular access, never a superficial vein.
+#    An approach (thoracotomy, sternotomy) or a device (clip, coil, pump, bypass) alone does not state a category.
+# 4. "-" where the cited source does not decide: catheter valves and septal devices, PDA, coarctation, pericardial window.
+R TKA, spinal + adductor canal block	SB	-
+L THA under spinal	S	-
+Rt shoulder scope RCR, interscalene block + GA	GB	-
+L carpal tunnel release, MAC	M	-
+ORIF R ankle, GA + popliteal catheter	GK	-
+TURP w/ SAB	S	-
+Repeat C/S, spinal	S	CS
+Primary CS for breech	-	CS
+rLTCS + BTL	-	CS
+C/S w/ CSE	C	CS
+Labor epidural	E	VD
+Labor CSE	C	VD
+Epidural for labor, IOL 39 wks	E	VD
+L hip pinning, FI block + spinal	SB	-
+AVF creation L arm, supraclav block + MAC	MB	-	n
+Whipple, thoracic epidural + GETA	GE	-
+Open AAA repair, GETA + epidural	GE	VO
+Bilat inguinal hernia repair, caudal + GA	GE	-
+Colonoscopy, MAC	M	-
+EGD/colon under conscious sedation	M	-
+Distal radius ORIF, infraclavicular block	B	-
+R bunionectomy, ankle block + sedation	MB	-
+DIEP flap, bilat TAP blocks, GA	GB	-
+VATS RUL lobectomy, paravertebral catheter, DLT	GK	TH
+L fem-pop bypass, spinal	S	VO
+Cysto, L ureteral stent, LMA	G	-
+T&A, GETA	G	-
+CABG x3 on pump	-	CPB
+OPCAB x2	-	OFF
+CABG x4	-	-
+Off pump CABG, LIMA-LAD	-	OFF
+AVR, bioprosthetic	-	CPB
+Redo MVR	-	CPB
+Bentall procedure	-	CPB
+VSD patch closure	-	CPB
+TOF complete repair	-	CPB
+Orthotopic heart transplant	-	CPB
+Tricuspid valve repair	-	CPB
+L VATS wedge resection	-	TH
+R thoracotomy, decortication	-	TH
+Robotic RLL lobectomy	-	TH
+Ivor Lewis esophagectomy	-	TH
+Mediastinoscopy w/ bx	-	TH
+L pneumonectomy	-	TH
+L crani for GBM resection	-	IN
+R decompressive hemicraniectomy	-	IN
+L crani, SDH evacuation	-	IN
+Clipping of R MCA aneurysm	-	IV
+Crani for AVM resection	-	IV
+ACOM aneurysm coiling	-	IE
+Mechanical thrombectomy, L MCA stroke	-	IE
+L CEA	-	VO
+EVAR	-	VE
+TEVAR	-	VE
+Aortobifem bypass	-	VO
+R femoral endarterectomy	-	VO
+SVD w/ epidural	E	VD
+Forceps delivery	-	VD
+STAT C/S, GA	G	CS
+Retrosig crani, vestibular schwannoma	-	IN
+Anterior spinal fusion T10-L3	-	-	n
+PSF T4-L1, posterior spinal instrumentation	-	-	n
+L4-5 lami for spinal stenosis	-	-	n
+Spinal cord stimulator trial	-	-	n
+Spinal cord tumor resection C4	-	-	n
+Tethered spinal cord release	-	-	n
+Evacuation of lumbar epidural hematoma	-	-	n
+Epidural abscess I&D T8	-	-	n
+R temporal crani for epidural hematoma	-	IN	n
+Thoracic epidural abscess, lami + washout	-	-	n
+L4-5 epidural steroid injection	-	-	n
+Epidural blood patch	-	-	n
+Bilat adductor tenotomy	-	-	n
+L hip adductor/psoas release	-	-	n
+Psoas abscess drainage	-	-	n
+R femoral nerve repair	-	-	n
+Sciatic nerve decompression	-	-	n
+Popliteal aneurysm bypass, L	-	VO	n
+Popliteal cyst excision	-	-	n
+R axillary node dissection	-	-	n
+Supraclavicular LN bx	-	-	n
+Brachial plexus exploration + nerve graft	-	-	n
+Intrathecal baclofen pump replacement	-	-	n
+LP w/ intrathecal chemo	-	-	n
+Pacemaker for complete heart block	-	-	n
+PPM, 3rd degree AV block	-	-	n
+En bloc sacrectomy	-	-	n
+Septoplasty, caudal deviation	-	-	n
+L ulnar nerve transposition	-	-	n
+L3-5 medial branch block	-	-	n
+Stellate ganglion block for CRPS	-	-	n
+Erector spinae flap closure of back wound	-	-	n
+TAPVR repair, neonate	-	CPB	n
+Genicular nerve RFA	-	-	n
+Serratus anterior free flap to scalp	-	-	n
+Spinal accessory nerve graft	-	-	n
+Ex lap, general surgery	-	-	n
+Gen surg add-on: lap chole	-	-	n
+VATS lung bx, MAC infection	-	TH	n
+R hip I&D, hx of spinal stenosis	-	-	n
+ACDF C5-7, cervical spinal stenosis	-	-	n
+Spinal osteotomy L3 (PSO)	-	-	n
+Sacral nerve stimulator, stage 1	-	-	n
+Ventral hernia, transversus abdominis release	-	-	n
+Rectus sheath hematoma evacuation	-	-	n
+Removal of retained epidural catheter	-	-	n
+PDA ligation	-	-	n
+PDA clipping, L thoracotomy	-	-	n
+Tubal ligation w/ Filshie clips	-	-	n
+LAA clip	-	-	n
+TAVR, transfemoral	-	-	n
+Transapical TAVR	-	-	n
+MitraClip	-	-	n
+Watchman LAAO	-	-	n
+Percutaneous PFO closure	-	-	n
+MICS mitral valve repair, R mini-thoracotomy	-	CPB	n
+Min invasive MVR via R thoracotomy	-	CPB	n
+Robotic mitral valve repair	-	CPB	n
+Coarctation repair, L thoracotomy	-	-	n
+Lap RNY gastric bypass	-	-	n
+Hepaticojejunostomy, biliary bypass	-	-	n
+STA-MCA bypass	-	IV	n
+R thyroid lobectomy	-	-	n
+Open L hepatic lobectomy	-	-	n
+Temporal lobectomy for epilepsy	-	IN	n
+T6-9 fusion via thoracotomy	-	-	n
+T12 corpectomy, L thoracotomy approach	-	-	n
+Epicardial lead placement, L mini-thoracotomy	-	-	n
+AICD generator change	-	-	n
+AVF thrombectomy, L arm	-	-	n
+AV graft revision	-	-	n
+R GSV ablation	-	-	n
+GDA coiling for GI bleed	-	-	n
+Cranioplasty	-	-	n
+Sagittal craniosynostosis repair	-	-	n
+TVH	-	-	n
+Vaginal hysterectomy + A&P repair	-	-	n
+Lumbar CSF leak repair	-	-	n
+C-spine fusion C3-6	-	-	n
+Colonoscopy, CS	-	-	n
+TAH, prior C/S x2	-	-	n
+Scar revision s/p C-section	-	-	n
+Posterior urethral valve ablation	-	-	n
+Balloon aortic valvuloplasty	-	-	n
+RLE angiogram, SFA stent	-	VE	n
+R and L heart cath	-	-	n
+Cardioversion w/ TEE	-	-	n
+Subxiphoid pericardial window	-	-	n
+Lap paraesophageal hernia repair	-	-	n
+First rib resection for thoracic outlet	-	-	n
+Pain pump removal	-	-	n
+Sternal wound debridement after CABG	-	-	n
+Sternal wire removal	-	-	n

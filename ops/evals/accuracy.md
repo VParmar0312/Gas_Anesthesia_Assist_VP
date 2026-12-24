@@ -19,7 +19,7 @@ The extraction target is 95% for ACGME fields and 90% for setup, height and weig
 
 The 95% lower bound is the Wilson score interval (z = 1.96). It assumes fresh lines, so on a tuned set it says how small the set is, not how the rules will do on new text. The result compares the count with the target, not the bound.
 
-Except for first-detail-blind, these synthetic examples have been used for tuning. File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.
+These synthetic examples have been used for tuning (first-detail-blind only after its one blind score). File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.
 
 ### plan-golden · rules-2026-12-23a
 
@@ -113,15 +113,13 @@ Zero-based fixture rows with mismatches include 12.
 
 ### first-detail-blind · rules-2026-12-23a
 
-Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. The writer already knew one planned rule (a mask or inhalational induction is General), and lines 47 and 48 test it: without that rule anesthesia is 77/80. Only the three fields below are labeled.
+Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. The writer already knew one planned rule (a mask or inhalational induction is General), and lines 47 and 48 test it: without that rule anesthesia is 77/80. That one blind score was 79/80 for anesthesia; the miss, line 54 (an epidural hematoma read as an epidural), was mended later the same day (S-546), so the counts below are no longer blind. Only the three fields below are labeled.
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
-| first-detail-blind · anesthesia | 79/80 | 93.3% | 95% | Meets |
+| first-detail-blind · anesthesia | 80/80 | 95.4% | 95% | Meets |
 | first-detail-blind · asa | 80/80 | 95.4% | 95% | Meets |
 | first-detail-blind · emergency | 80/80 | 95.4% | 95% | Meets |
-
-Zero-based fixture rows with mismatches include 54.
 
 ## Evidence still needed
 

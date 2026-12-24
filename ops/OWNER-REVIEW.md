@@ -126,6 +126,12 @@ built; (b) move "What these counts are, and are not" and "Start from your ACGME 
 a case logged in Gas, last 14 days." ICU, vacation, home call and post-call days are left out. Choices: (a) as built; (b) another
 period; (c) no line. Default: (a).
 
+**GAS2-S7-5: what category these titles have (S-546; for you or an attending).** Where: typing or pasting a case title, the board
+photo, the case list import. The ACGME requirements in `ops/ACGME-RULES.md` do not decide them, so Gas gives none and asks:
+TAVR, MitraClip, PDA closure, coarctation repair, pericardial window; "CABG + TAVR" on one line (was Cardiac with CPB on the
+board); lung transplant on bypass (was Cardiac with CPB); "Labor epidural, laceration repair" and "Labor epidural c/b PPH"
+(were Vaginal delivery on the board). Choices for each: a category, or keep asking. Default: Gas keeps asking.
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

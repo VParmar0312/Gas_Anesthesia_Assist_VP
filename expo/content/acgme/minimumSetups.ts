@@ -10,15 +10,20 @@ export const minimumSetups: Readonly<Record<string, readonly string[]>> = {
     "setup-cesarean"
   ],
   "cardiac": [
+    "setup-mitral-valve",
     "setup-cabg",
+    "setup-opcab",
     "setup-avr",
     "setup-port-access-cabg",
+    "setup-port-access-mitral",
     "setup-tricuspid-valve"
   ],
   "cardiac-cpb": [
+    "setup-mitral-valve",
     "setup-cabg",
     "setup-avr",
     "setup-port-access-cabg",
+    "setup-port-access-mitral",
     "setup-tricuspid-valve"
   ],
   "major-vessel": [
@@ -35,9 +40,9 @@ export const minimumSetups: Readonly<Record<string, readonly string[]>> = {
   ],
   "intracerebral": [
     "setup-aneurysm-clipping",
+    "setup-trauma-craniotomy",
     "setup-craniotomy-tumor",
     "setup-pediatric-avm",
-    "setup-trauma-craniotomy",
     "setup-neurointerventional",
     "setup-stroke-thrombectomy"
   ]
@@ -46,7 +51,7 @@ export const minimumSetups: Readonly<Record<string, readonly string[]>> = {
 /** S-240: those whose intracerebral case is an open one. */
 export const openBrainSetups: readonly string[] = [
   "setup-aneurysm-clipping",
+  "setup-trauma-craniotomy",
   "setup-craniotomy-tumor",
-  "setup-pediatric-avm",
-  "setup-trauma-craniotomy"
+  "setup-pediatric-avm"
 ];

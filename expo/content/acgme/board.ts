@@ -32,11 +32,18 @@ import {
 import { ageBandFromMonths } from "./migrate";
 import { caseSetupIndex } from "../caseSetupIndex";
 import {
+  categoryIn,
+  CESAREAN,
+  CRANI_FOR_VESSEL,
+  EPIDURAL,
   HX,
+  LABOR,
   live,
   MAC_TECHNIQUE,
   MAX_AGE_YEARS,
-  withoutEither,
+  OFF_PUMP,
+  SPINAL,
+  statedWords,
   withoutPast,
   type ParsedCase,
 } from "./parseCaseText";
@@ -284,7 +291,7 @@ export function mixesPatients(text: string): boolean {
     ages.add(spans[0].n);
     cuts.push(spans[0].end);
   }
-  const technique = (s: string) => anesthesiaHints.some(([re]) => re.test(s));
+  const technique = (s: string) => anesthesiaHints.some(([re]) => re.test(statedWords(s)));
   for (const { n, start, end } of spans) {
     if (ages.has(n)) continue;
     const from = Math.max(...cuts.filter((c) => c <= start));
@@ -323,11 +330,12 @@ const HIGH_RISK_CESAREAN = new RegExp(
 /** ACGME procedure categories the label suggests; the resident confirms. Order matters: the first match wins. */
 const categoryHints: [RegExp, ProcedureCategory][] = [
   [HIGH_RISK_CESAREAN, "High-risk cesarean section"],
-  [/\b(c[- ]?section|cesarean|csxn|c\/s|lstcs)\b/i, "Cesarean section"],
-  [/\b(labou?r epidural|vaginal delivery|nsvd|svd)\b/i, "Vaginal delivery"],
-  [/\b(off[- ]pump(?: cabg)?|opcab)\b/i, "Cardiac without CPB"],
+  [/\b(c[- ]?section|cesarean)\b/i, "Cesarean section"],
+  [CESAREAN, "Cesarean section"],
+  [LABOR, "Vaginal delivery"],
+  [new RegExp(String.raw`\b(${OFF_PUMP})\b`, "i"), "Cardiac without CPB"],
   [
-    /\b(cabg|avr|mvr|valve|aortic root|bentall|cpb|bypass graft|lvad|heart transplant)\b/i,
+    /\b(cabg|avr|mvr|valve|aortic root|bentall|cpb|bypass graft|lvad|heart transplant|mitral (?:repair|replacement|surgery)|minimally invasive mitral)\b/i,
     "Cardiac with CPB",
   ],
   [
@@ -343,11 +351,11 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
     "Intracerebral, endovascular",
   ],
   [
-    /\b(aneurysm clipping|avm resection|clipping)\b/i,
+    new RegExp(String.raw`\b(aneurysm clip\w*|avm resection|clipping|(?:ec-?ic|sta-?mca) bypass|${CRANI_FOR_VESSEL})\b`, "i"),
     "Intracerebral, open vascular",
   ],
   [
-    /\b(craniotomy|crani|tumou?r resection(?=.*brain)|evd|burr hole)\b/i,
+    /\b(craniotomy|crani|hemicraniectomy|decompressive craniectomy|tumou?r resection(?=.*brain)|evd|burr hole)\b/i,
     "Intracerebral, open nonvascular",
   ],
   [
@@ -355,17 +363,6 @@ const categoryHints: [RegExp, ProcedureCategory][] = [
     "Intrathoracic, non-cardiac",
   ],
 ];
-
-/** S-379: other operations the words above also name ("thyroid lobectomy", "AV graft thrombectomy", "Ahmed valve"). */
-const OTHER_OPERATION: Partial<Record<ProcedureCategory, RegExp>> = {
-  "Cardiac with CPB": /\b(?:ahmed|baerveldt|glaucoma|urethral|ureteral|venous) valve\b/gi,
-  "Intracerebral, endovascular":
-    /^(?!.*\b(?:stroke|cerebral|intracranial|m1|m2|mca|ica|acomm?|pcomm?|basilar|galen|sinus|dural|avm|aneurysm|neuro|brain)\b).*\b(?:(?<!\bcoiling\b.*\bon )dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi)\b.*$/i,
-  "Intrathoracic, non-cardiac":
-    /\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b/gi,
-};
-const boardCategory = (text: string) =>
-  categoryHints.find(([re, category]) => re.test(text.replace(OTHER_OPERATION[category] ?? "", " ")))?.[1];
 
 /**
  * W-03c: a block named with "catheter" after it ("adductor canal catheter", "ISB catheter") is a continuous block. The
@@ -375,18 +372,15 @@ const BLOCK_CATHETER =
   /\b(?:block|isb|acb|interscalene|supraclavicular|infraclavicular|adductor(?: canal)?|femoral(?: nerve)?|popliteal|sciatic|paravertebral|fascia iliaca|tap|esp)\s+(?:block\s+)?catheter\b/i;
 
 /**
- * S-030d: "spinal" and "popliteal" also name procedures ("posterior spinal fusion", "femoral-popliteal bypass"). The
- * spinal exclusions follow content/acgme/parseCaseText.ts SPINAL; a popliteal artery, aneurysm, bypass or entrapment
- * is vascular surgery, not a block.
+ * S-030d: "popliteal" also names procedures ("femoral-popliteal bypass"): a popliteal artery, aneurysm, bypass or
+ * entrapment is vascular surgery, not a block.
  */
-const SPINAL_TECHNIQUE =
-  /\bspinal\b(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))/i;
 const POPLITEAL_BLOCK =
   "(?<!fem(?:oral)?[- ])popliteal(?![- ](?:artery|aneurysm|bypass|entrapment))";
 
 /** S-379: "block" alone is a nerve block; not a heart's, or one that names another technique or a day's list. */
 const NERVE_BLOCK =
-  "(?<!\\b(?:heart|av|branch|bite|bier|beta|spinal|epidural|caudal|subarachnoid|celiac|celiac plexus|stellate|ganglion|sympathetic|or)[- ])block(?! time)";
+  "(?<!\\b(?:heart|av|branch|bite|bier|saddle|beta|spinal|epidural|caudal|subarachnoid|celiac|celiac plexus|stellate|ganglion|sympathetic|or)[- ])block(?! time)";
 
 /** B11: ACB is an adductor canal block (content/regional.ts); "ACB x3" counts grafts, an aortocoronary bypass. */
 export const ACB = /\bacb\b(?!\s*x\s*\d)/gi;
@@ -394,8 +388,8 @@ export const ACB = /\bacb\b(?!\s*x\s*\d)/gi;
 const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   // B02: closed at the end of the word, or "csection" reads as "cse".
   [/\b(c\.?s\.?e|combined spinal)(?![a-z])/i, "Combined spinal-epidural"],
-  [SPINAL_TECHNIQUE, "Spinal"],
-  [/\bepidural\b/i, "Epidural"],
+  [new RegExp(SPINAL.source, "i"), "Spinal"],
+  [new RegExp(EPIDURAL.source, "i"), "Epidural"],
   [
     /\b(catheter|continuous) (block|nerve (block|cath(eter)?))s?\b/i,
     "Peripheral nerve block, continuous",
@@ -403,13 +397,13 @@ const anesthesiaHints: [RegExp, AnesthesiaType][] = [
   [BLOCK_CATHETER, "Peripheral nerve block, continuous"],
   [
     new RegExp(
-      `\\b(${NERVE_BLOCK}|isb|${ACB.source}|interscalene|supraclavicular|adductor(?!s?[- ](?:release|tenotomy|transfer|tendon|longus|magnus|psoas))|femoral nerve|${POPLITEAL_BLOCK}|tap block|esp block)\\b`,
+      `\\b(${NERVE_BLOCK}|isb|${ACB.source}|interscalene|supraclavicular|adductor(?!s?[- ](?:release|tenotomy|transfer|tendon|longus|magnus|psoas))|femoral nerve|${POPLITEAL_BLOCK}|tap blocks?|esp blocks?)\\b`,
       "i",
     ),
     "Peripheral nerve block, single shot",
   ],
   [new RegExp(`\\b(${MAC_TECHNIQUE}|sedation)\\b`, "i"), "MAC / sedation"],
-  [/\b(ga|geta|general(?! surg)|ett|lma)\b/i, "General"],
+  [/\b(ga|geta|general(?! surg)|ett|lma|dlt)\b/i, "General"],
 ];
 
 /** S-379: what may stand before the case's own operation: a room, a time, an attending, the patient, an anesthetic, a
@@ -457,7 +451,7 @@ const SURE_TECHNIQUES: [RegExp, AnesthesiaType][] = [
 ];
 const SURE_CATEGORIES: [RegExp, ProcedureCategory][] = [
   [HIGH_RISK_CESAREAN, "High-risk cesarean section"],
-  [/\b(?:csxn|c\/s|lstcs)\b/i, "Cesarean section"],
+  [CESAREAN, "Cesarean section"],
   [
     /\b(?:bentall|coronary (?:artery )?bypass|aortic root (?:replacement|repair)|(?:tricuspid|heart|cardiac) valve (?:replacement|repair)|lvad (?:placement|implant\w*|insertion))\b/i,
     "Cardiac with CPB",
@@ -479,8 +473,12 @@ const SURE_CATEGORIES: [RegExp, ProcedureCategory][] = [
 const FAILED_BLOCK =
   /\bfailed (?:(?!then\b|and\b|so\b|now\b)[\w/-]+ ){0,2}(?:blocks?|isb)\b|\b(?:blocks?|isb)(?: catheter)?(?: x\s?\d)? (?:has |had |was )?(?:failed|unsuccessful|(?:did not|didn['’]?t|not) work\w*)\b/gi;
 
-/** S-454: `text` without a block that failed or two techniques joined by "or". */
-const statedIn = (text: string) => withoutEither(text).replace(FAILED_BLOCK, (m) => " ".repeat(m.length));
+/** S-454: `text` without a block that failed or words that state no technique. */
+const statedIn = (text: string) => statedWords(text).replace(FAILED_BLOCK, (m) => " ".repeat(m.length));
+
+/** One spinal-epidural is one technique, not a spinal and an epidural too. */
+const withoutParts = (types: AnesthesiaType[]) =>
+  types.filter((t) => !types.includes("Combined spinal-epidural") || !/^(?:Spinal|Epidural)$/.test(t));
 
 /**
  * S-379: what the board's short forms add to one typed case ("ISB", "csxn", "crani"), so "Start the case" and "Just
@@ -500,21 +498,17 @@ export function addBoardWords(
     if (hit) found.push([type, hit[0]]);
   }
   if (found.length) {
-    // One spinal-epidural is one technique.
-    const cse = found.some(([t]) => t.startsWith("Combined"));
-    p.fields.anesthesia = [...have, ...found.map(([t]) => t)].filter(
-      (t) => !(cse && /^(?:Spinal|Epidural)$/.test(t)),
-    );
+    p.fields.anesthesia = withoutParts([...have, ...found.map(([t]) => t)]);
     p.evidence.anesthesia = [p.evidence.anesthesia, ...found.map(([, w]) => w)]
       .filter(Boolean)
       .join(", ");
     p.missing = p.missing.filter((m) => m !== "Anesthesia type");
   }
-  if (/high-risk|vaginal/i.test(p.fields.category ?? "") || /\b(?:tavr|tavi|transcatheter)\b/i.test(p.clean)) return;
+  if (/high-risk|vaginal/i.test(p.fields.category ?? "")) return;
   const own = withoutPast([...categoryHints, ...SURE_CATEGORIES], p.clean);
   // The c/s that is this line's own operation wins over a heart or brain operation named after it.
   for (const [re, category] of p.fields.category ? SURE_CATEGORIES.slice(0, 2) : SURE_CATEGORIES) {
-    const hit = live(re, own);
+    const hit = categoryIn([[re, category]], own) && live(re, own);
     if (!hit || !ownOperation(own, hit.index, hit.index + hit[0].length)) continue;
     p.fields.category = category;
     p.evidence.category = hit[0];
@@ -870,7 +864,10 @@ export function parseBoardLine(
   const letters = later.length || line.includes("[NAME]")
     ? /[a-z]{2}|\b[a-z]\s?[&/]\s?[a-z]\b|\by90\b/i
     : /[a-z]{3}|\b[a-z]&[a-z]\b/i;
-  if (!letters.test(label.replace(/^(?:MD|DO|RN|NP|PA|pt)$/i, ""))) return null;
+  // S-546: "C/S" is a case in two letters, and "CS" where nothing else stands on the line (beside an age it may be initials;
+  // the case list puts an "x" first).
+  const alone = /\bc\/s\b/i.test(label) || /^\s*(?:x )?cs\s*$/i.test(typed);
+  if (!alone && !letters.test(label.replace(/^(?:MD|DO|RN|NP|PA|pt)$/i, ""))) return null;
   // B03: a line with two patients' facts gives none of them; the resident is asked.
   if (mixesPatients(line)) {
     let words = label;
@@ -880,9 +877,12 @@ export function parseBoardLine(
   }
   // S-454: read on the line as written, whose years the label has lost to the times ("bentall 2019, hernia").
   const own = withoutPast(categoryHints, line);
-  const category = boardCategory(own === line ? label : own);
+  let named = own === line ? label : own;
+  // S-546: "CS 67M" is a man's initials, and the label has lost his age: the short form counts where the whole line reads so.
+  if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
+  const category = categoryIn(categoryHints, named)?.[0];
   const stated = statedIn(withoutPast(categoryHints, cells));
-  const anesthesia = [
+  const anesthesia = withoutParts([
     ...new Set(
       anesthesiaHints
         .filter(([re, a]) =>
@@ -895,10 +895,7 @@ export function parseBoardLine(
         )
         .map(([, a]) => a),
     ),
-  ];
-  // A labor epidural is an epidural for a vaginal delivery.
-  if (category === "Vaginal delivery" && !anesthesia.includes("Epidural"))
-    anesthesia.push("Epidural");
+  ]);
   return {
     label,
     ageBand: age ? ageBandFromMonths(age.months) : undefined,

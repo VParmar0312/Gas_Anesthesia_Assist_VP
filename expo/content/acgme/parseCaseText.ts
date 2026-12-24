@@ -146,10 +146,9 @@ const CSE =
 // E-06g: a caudal ("caudal block", "GA with caudal") is logged as Epidural, the convention in ops/ACGME-RULES.md §4
 // (an epidural injection through the sacral hiatus, Morgan & Mikhail 7e ch 45; ACGME names no caudal entry). The
 // anatomical direction ("caudal to the incision", "caudally", "caudal regression") is not a technique.
-const EPIDURAL =
-  /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi|caudal(?! (?:to|of|regression|displacement|migration|retraction|end|aspect|portion|half|third|direction|edge|border|pole|extension|shift)\b)(?: (?:block|an(?:a)?esthe(?:sia|tic)|injection|catheter)s?)?)\b/gi;
-const SPINAL =
-  /\b(?:spinal(?![- ](?:fusion|cord|stenosis|decompression|surgery|instrumentation|tumou?r|injury))|sab|subarachnoid block|intrathecal)\b/gi;
+export const EPIDURAL =
+  /\b(?:(?:labou?r |lumbar |thoracic |caudal )?epidural|(?:labou?r|lab) epi|caudal(?! (?:to|of|regression|displacement|migration|retraction|end|aspect|portion|half|third|direction|edge|border|pole|extension|shift|deviation|sept\w*|esi)\b)(?: (?:block|an(?:a)?esthe(?:sia|tic)|injection|catheter)s?)?)\b/gi;
+export const SPINAL = /\b(?:spinal|sab|subarachnoid block|intrathecal)\b/gi;
 const GENERAL =
   /\b(?:general(?! surg)(?: an(?:a)?esthe(?:tic|sia))?|ga|geta|tiva|(?<!\b(?:h\/o|hx|hx of|history of|prior) difficult )intubat\w*|endotracheal|ett|lma|laryngeal mask|i-?gel|rapid[- ]sequence|rsi|(?:mask|inhal\w*) induction|double[- ]lumen|dlt|bronchial blocker)\b/gi;
 /** S-454: "R IJ MAC" is the introducer, except in a line case with no general anesthetic ("permacath 60F R IJ MAC"), where
@@ -169,8 +168,68 @@ const MAC = new RegExp(
 const BLOCK =
   /\b(?:interscalene|adductor canal|fascia iliaca|peng|ipack|erector spinae|esp blocks?|pecs|ql blocks?|tap blocks?|transversus abdominis(?: plane)?|rectus sheath|ankle blocks?|(?:peripheral )?nerve blocks?|regional blocks?|(?:supraclavicular|infraclavicular|axillary|femoral|saphenous|sciatic|popliteal|paravertebral|serratus|quadratus lumborum|cervical plexus)(?:(?:[\s,]+(?:and|or|\+|[a-z-]+)){0,3}?[\s,]+(?:blocks?|catheters?)\b))\b/gi;
 
+const LESION = String.raw`abscess(?:es)?|h(?:a)?ematomas?|infections?|empyema|phlegmon|metasta\w*|mets|tumou?rs?|mass(?:es)?|lesions?|cysts?|aneurysms?|\w*sarcomas?|\w*lipomas?|schwannomas?|neuromas?|injur(?:y|ies)`;
+const SURGERY = String.raw`fusion|decompression|surgery|instrumentation|release|reconstruction|osteotom(?:y|ies)|correction|arthrodesis|stabili[sz]ation`;
+const CUT = String.raw`release|repair|reconstruction|tenotom(?:y|ies)|transfer|transposition|lengthening|grafts?|decompression|neurolysis|neurectomy|exploration|excision|resection|biops(?:y|ies)|bx|dissection|laceration|entrapment|contractures?|palsy|flaps?|arter(?:y|ies)|veins?|lymph\w*|nodes?|lns?`;
+/**
+ * S-546: an anesthetic's word inside another name is no anesthetic: the anatomy or the surgery ("spinal release",
+ * "femoral nerve repair"), a diagnosis ("epidural hematoma", "MAC infection", "GA 32 wks"), a device ("intrathecal pump"),
+ * or an injection that is itself the treatment of a pain ("epidural steroid", "facet block").
+ */
+const NAMESAKE = new RegExp(
+  String.raw`\b(?:${[
+    String.raw`spinal[- ](?:(?:(?:anterior|posterior) )?(?:${SURGERY})|${LESION}|cord|column|canal|stenosis|deformit(?:y|ies)|accessory|nerves?|roots?|muscular|dysraphism|scoliosis|fractures?|avm|shock|headache|hardware|implants?|rods?|stimulator|drain)`,
+    String.raw`(?:spinal[- ])?epidural[- ](?:${LESION}|steroids?|injections?|(?:blood )?patch|lipomatosis|collection|bleed|adhesiolysis|electrodes?|grids?|leads?|catheter (?:tip |fragment )?(?:removal|fragment|remnant))`,
+    String.raw`(?:remov(?:al|e)|retained)(?: of)?(?: (?:an?|the|retained|broken))* epidural(?: catheter)?`,
+    String.raw`intrathecal (?:\w+ )?(?:pump|chemo\w*|methotrexate|mtx|drug delivery)`,
+    String.raw`(?:interscalene|(?:supra|infra)clavicular|axillary|adductors?|femoral|popliteal|sciatic|saphenous|paravertebral|serratus anterior|erector spinae|transversus abdominis|rectus sheath|quadratus lumborum)(?:[ /-]+(?:canal|nerve|muscles?|tendons?|sheath|longus|magnus|psoas|fossa|and))*[ -](?!(?<=\b(?:interscalene|canal)[ -])(?:repair|reconstruction))(?:${CUT}|${LESION})`,
+    String.raw`(?:medial branch|facet|stellate(?: ganglion)?|celiac(?: plexus)?|sympathetic|hypogastric(?: plexus)?|ganglion impar|splanchnic|trigeminal|(?:bi|tri)?fascicular) (?:nerve )?blocks?`,
+    String.raw`mac (?:infection|(?:lung |pulmonary )?disease)`,
+    String.raw`general (?:hospital|principles)`,
+    // A gestational age, in weeks; "GA 3 wk old" and "GA 38 wk PCA" are a general anesthetic.
+    String.raw`ga:? (?:2\d|3\d|4[0-2])(?: ?\+ ?\d| \d\/7)? ?(?:w|wks?|weeks?)(?![- ]?(?:old|pca|pma))`,
+    // A miscarriage.
+    String.raw`(?:missed|incomplete|inevitable|threatened|septic) sab|sab(?=[^.;\n]*\bd ?& ?[ce]\b)|d ?& ?[ce] (?:for )?sab`,
+  ].join("|")})\b`,
+  "gi",
+);
+/** S-546: "Labor epidural (epidural, CSE, DPE)" lists the choices after the name; the name is what is stated. */
+const CHOICES =
+  /(?<=\b(?:epidural|spinal|neuraxial|analgesia)\s*)\([^()]*\b(?:(?:epidural|spinal), ?cse|cse, ?(?:epidural|spinal|dpe))\b[^()]*\)/gi;
+
+/** A man's age ("67M"): no cesarean is his. */
+const MAN = String.raw`\b\d{1,3}(?: ?(?:yo?|y\/o|yrs?))? ?(?:m|male|man)\b`;
+const NOT_HIS = String.raw`(?!.*${MAN})(?<!${MAN}.*)`;
+const GIVEN = String.raw`(?:spinal|sab|epidural|cse|ga|geta)`;
+const TIMING = String.raw`(?:elective|scheduled|planned|stat|urgent|emergent|emergency|cat(?:egory)? ?[1-4])`;
+const AGAIN = String.raw`(?:repeat|rpt|primary|crash|classical|g\d+ ?p\d+)`;
+/** What may follow a bare "CS": an anesthetic, or why and how a cesarean is done. No two words may match the same text, or
+ * a long line takes forever. */
+const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#\d|\b(?:${GIVEN}|${TIMING}|${AGAIN}|labou?r|general|an(?:a)?esthe(?:sia|tic)|under|with|w(?=\/)|for|and|in|at|or|of|to|top|up|bolus\w*|duramorph|a-?lines?|p?ivs?|tap|blocks?|twins?|triplets|breech|btl|tubal(?: ligation)?|ftp|nrfht|arrest|descent|dilation|previa|accreta|(?:pre-?)?eclampsia|hellp|abruption|(?:cord )?prolapse|fetal (?:distress|brady\w*|intolerance)|decels|malpresentation|transverse|cpd|macrosomia|failed|iol|induction|tolac|iugr|(?:pre)?term|maternal request|ob|obstetrics?|g?htn|g?dm\d?|obes\w+|asthma|anemia|hx|asa ?\d|\d+ ?(?:wks?|weeks?|w(?!\/)|mg|mcg|ml)|\d{1,3}(?: ?(?:yo?|y\/o|yrs?))? ?f|\d+)\b)*`;
+
+/**
+ * S-546: a cesarean's short forms, for every reader. "C/S" is also a culture: not after an infection, a washing or a sample.
+ * "CS" is also conscious sedation, a cell saver, a C-spine and a pair of initials. It is read after "repeat" and the like;
+ * where it opens the line or follows "stat", only if nothing else but an anesthetic or an obstetric word follows, and
+ * beside an age only after such a word. "c/s x2" counts the past ones.
+ */
+const SHORT_CESAREAN = [
+  String.raw`csxn|[rp]?(?:ltcs|lstcs|lscs)`,
+  String.raw`(?:(?<=\b(?:repeat|rpt) )c\/s|c\/s(?!\s*(?:x\s*\d|pending|sent|neg|pos|(?:and|&|\+|,) ?gram))(?<!\b(?:(?:urine|blood|sputum|csf|fluid|send|sent|sent for) |(?:bal|uti|wound|abscess|empyema|septic|osteomyelitis|ulcer|gram stain|i ?(?:&|and) ?d|washout|debridement|drainage|aspirat\w*|swab|biops\w*|lp)\b.*)c\/s))${NOT_HIS}`,
+  String.raw`(?:${AGAIN} cs|${TIMING} cs(?=${ABOUT_CESAREAN}(?:$|\n|\. ))|(?<=^[\s|]*(?:x )?(?:${GIVEN}(?: top[- ]?up| bolus)? for )?)cs(?![\s|,(]*\d{1,3} ?(?:yo?|y\/o|yrs?|[mf])\b)(?=${ABOUT_CESAREAN}(?:$|\n)))(?!\s*(?:leak|fluid|spine|fusion|c\d|.*\b(?:colonoscop\w*|egd|ercp|endoscop\w*|bronch\w*)\b))${NOT_HIS}`,
+].join("|");
+const DELIVERY = String.raw`labou?r (?:epidural|epi|analgesia|cse|combined spinal)|lab epi|vaginal delivery|n?svd|vbac|(?:forceps|vacuum)(?:[- ]assisted)? delivery|in labou?r|for labou?r`;
+/** For the board reader, which adds its own words to them. */
+export const [CESAREAN, LABOR] = [SHORT_CESAREAN, DELIVERY].map((x) => new RegExp(String.raw`\b(?:${x})\b`, "i"));
+
 // E-06j: a delivery or cesarean named only as history ("PPH after vaginal delivery", "s/p cesarean") is not the case's
 // category; the obstetric rules skip a match preceded by after, following, s/p, status post or post.
+const ON_PUMP = String.raw`(?<!\bnot )\bon[- ](?:pump|cpb|bypass)`;
+const NOT_OFF_PUMP = String.raw`(?:${ON_PUMP}|\b(?:[amt]vr|valve (?:repair|replacement|surgery)|mitral (?:repair|replacement)|[av]sd (?:repair|closure)|maze|transplant|donors?|donation|procurement))\b`;
+/** S-546: a heart left beating is off bypass, unless the line says "on pump", names surgery inside the heart, or means a donor. */
+export const OFF_PUMP = String.raw`off[- ]pump(?: cabg)?|opcab|(?<!${NOT_OFF_PUMP}.*)beating[- ]heart(?!.*${NOT_OFF_PUMP})`;
+/** S-546: opened for a vessel lesion ("crani for ruptured MCA aneurysm"), not a plate after one, or a tumor near one. */
+export const CRANI_FOR_VESSEL = String.raw`crani(?:otomy|ectomy)? for (?:(?!(?:near|after|with|and|hx|prior|old|no)\b)[\w-]+ ){0,2}(?:avm|aneurysm)`;
 const CATEGORY: Rule<ProcedureCategory>[] = [
   [
     /\bhigh[- ]risk\s+(?:c[- ]?section|cesarean|caesarean)/i,
@@ -180,17 +239,21 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     /\b(?<!\b(?:after|following|s\/p|status post|post)\s+(?:(?:a|an|her|the|recent|prior|uncomplicated|spontaneous)\s+){0,2})(?:c[- ]?section|cesarean|caesarean)\b/i,
     "Cesarean section",
   ],
+  [CESAREAN, "Cesarean section"],
   [
     /\bhigh[- ]risk\s+(?:vaginal|labou?r|delivery)/i,
     "High-risk vaginal delivery",
   ],
   [
-    /\b(?<!\b(?:after|following|s\/p|status post|post)\s+(?:(?:a|an|her|the|recent|prior|uncomplicated|spontaneous)\s+){0,2})(?:labou?r epidural|labou?r epi|lab epi|labou?r analgesia|vaginal delivery|n?svd|in labou?r|for labou?r)\b/i,
+    new RegExp(
+      String.raw`\b(?<!\b(?:after|following|s\/p|status post|post)\s+(?:(?:a|an|her|the|recent|prior|uncomplicated|spontaneous)\s+){0,2})(?:${DELIVERY})\b`,
+      "i",
+    ),
     "Vaginal delivery",
   ],
-  [/\b(?:off[- ]pump(?: cabg)?|opcab)\b/i, "Cardiac without CPB"],
+  [new RegExp(String.raw`\b(?:${OFF_PUMP})\b`, "i"), "Cardiac without CPB"],
   [
-    /\b(?:cpb|cardiopulmonary bypass|on[- ]pump(?: cabg)?|cabg|avr|mvr|(?:aortic|mitral) valve (?:replacement|repair))\b/i,
+    /\b(?:cpb|cardiopulmonary bypass|on[- ]pump(?: cabg)?|cabg|avr|mvr|bentall|(?:aortic|mitral|tricuspid) valve (?:replacement|repair)|mitral (?:repair|replacement|surgery)|minimally invasive mitral)\b/i,
     "Cardiac with CPB",
   ],
   [
@@ -198,10 +261,10 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     "Intracerebral, endovascular",
   ],
   [
-    /\b(?:aneurysm clip\w*|clipping|avm resection)\b/i,
+    new RegExp(String.raw`\b(?:aneurysm clip\w*|clipping|avm resection|(?:ec-?ic|sta-?mca) bypass|${CRANI_FOR_VESSEL})\b`, "i"),
     "Intracerebral, open vascular",
   ],
-  [/\bcraniotomy\b/i, "Intracerebral, open nonvascular"],
+  [/\b(?:crani|craniotomy|hemicraniectomy|decompressive craniectomy)\b/i, "Intracerebral, open nonvascular"],
   [
     /\b(?:evar|tevar|endovascular (?:aortic|aneurysm) repair)\b/i,
     "Major vessel, endovascular",
@@ -211,10 +274,55 @@ const CATEGORY: Rule<ProcedureCategory>[] = [
     "Major vessel, open",
   ],
   [
-    /\b(?:thoracotomy|vats|thoracoscop\w*|pneumonectomy|lung (?:lobectomy|resection|wedge)|ivor lewis|mckeown|three-field esophagectomy)\b/i,
+    /\b(?:thoracotomy|vats|thoracoscop\w*|pneumonectomy|lung (?:lobectomy|resection|wedge)|ivor lewis|mckeown|three-field esophagectomy|(?:r[uml]l|l[ul]l) lobectomy)\b/i,
     "Intrathoracic, non-cardiac",
   ],
 ];
+
+/** S-546: valves and closures done through a catheter: the ACGME requirements name no category for them (ops/ACGME-RULES.md). */
+const BY_CATHETER = /\b(?:tavr|tavi|tmvr|teer|transcatheter|mitra-?clip|percutaneous (?:[\w-]+ ){0,2}valve|valve[- ]in[- ]valve)\b/i;
+/** Such a device that failed is why the valve is replaced now, not today's operation. */
+const DEVICE = String.raw`(?:tavr|tavi|tmvr|teer|mitra-?clip)`;
+const FAILED_DEVICE = new RegExp(
+  String.raw`\b(?:(?:failed|failing|degenerated|infected|thrombosed)|(?:explant\w*|removal)(?: of)?(?: the)?) ${DEVICE}\b|\b${DEVICE} (?:valve )?(?:explant\w*|removal|endocarditis|failure|failed|converted|aborted)\b`,
+  "gi",
+);
+/** A brain vessel. An aneurysm or AVM counts unless its place in the body is named. */
+const BRAIN = String.raw`stroke|cerebral|intracranial|m1|m2|mca|ica|acomm?|pcomm?|basilar|galen|sinus|dural|neuro|brain|ec-?ic|crani\w*|(?<!\b(?:splenic|hepatic|renal|gda|visceral|iliac|femoral|popliteal|pulmonary|aortic|uterine|pelvic|spinal|leg|arm|hand|foot|thigh)(?: artery| cord)? (?:pseudo)?)(?:avm|aneurysm)`;
+/** The heart, a great vessel or the spine: a chest opened for one of these is no "non-cardiac" chest surgery by itself. */
+const NOT_LUNG = String.raw`(?<!\b(?:h\/o|hx|hx of|history of|s\/p|prior|prev(?:ious)?|old|known) (?:\w+ ){0,2})(?:pda|(?:patent )?ductus|coarct\w*|coa repair|mitral(?! (?:regurg\w*|stenosis|prolapse|disease))|valve (?:repair|replacement|surgery)|cabg|[am]vr|maze|laa\w*|atrial appendage|asd|vsd|pericardi\w*|epicardial|(?:lv|icd|pacing|pacer|pacemaker) leads?|lvad|corpectomy|vertebrectomy|discectomy|fusion|tethering|(?<=\b(?:for|anterior|t\d+) (?:[\w-]+ )?)(?:scoliosis|spine)|(?:scoliosis|spine) (?:\w+ )?(?:tumou?r|mets|metasta\w*|biopsy|surgery|exposure|access|release|correction|repair|resection|decompression|stabili[sz]ation|instrumentation|reconstruction))`;
+const LUNG = String.raw`lungs?|lobectomy|wedge|pneumonectomy|segmentectomy|decortication|pleur\w*|empyema|bleb\w*|bull(?:a|ae|ectomy)|thym\w*|mediastin\w*|esophag\w*|sympathectomy|(?:ha?emo|pneumo|chylo)+thorax|thoracic duct|diaphragm\w* (?:plication|hernia)|rib (?:fixation|plating)`;
+/** S-379, S-546: other operations a category's words also name ("thyroid lobectomy", "AV graft thrombectomy", "Ahmed
+ * valve", "PDA clipping", "fusion via thoracotomy"), read a line at a time. */
+const OTHER_OPERATION: Partial<Record<ProcedureCategory, RegExp>> = {
+  // E-06l: a postpartum procedure (retained placenta, PPH, tubal ligation, uterine inversion, laceration repair) is
+  // its own case, not the delivery, even when the labor epidural is mentioned or reused: anywhere in the text.
+  "Vaginal delivery":
+    /^[^]*\b(?:retained (?:placenta|products)|postpartum|pph|tubal ligation|uterine inversion|lacerations? repair|repair of (?:a |the )?\w*\s*laceration)\b[^]*$/gi,
+  // A small chest incision does not say whether the bypass machine is used, and a lung transplant on it is no heart's.
+  "Cardiac with CPB":
+    /\b(?:ahmed|baerveldt|glaucoma|urethral|ureteral|venous) valve\b|\b(?<!\bon[- ]pump )(?:minimally invasive|small thoracotomy) (?:direct )?cabg\b(?!.*\bon[- ]pump\b)|^(?!.*\b(?:heart|cabg|valve)\b).*\blung transplant.*$/gim,
+  "Intracerebral, endovascular": new RegExp(
+    String.raw`^(?!.*\b(?:${BRAIN})\b).*\b(?:(?<!\bcoiling\b.*\bon )dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi|gda)\b.*$`,
+    "gim",
+  ),
+  "Intracerebral, open vascular": new RegExp(String.raw`^(?!.*\b(?:${BRAIN})\b).*$`, "gim"),
+  "Intrathoracic, non-cardiac": new RegExp(
+    String.raw`\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b|(?<!\b(?:upper|middle|lower|r[uml]l|l[ul]l|lung|robotic|sleeve) )\blobectomy\b(?=[^.;\n]*\b(?:thyroid|isthmusectomy|liver)\b)|^(?!.*\b(?:${LUNG})\b).*\b${NOT_LUNG}\b.*$`,
+    "gim",
+  ),
+};
+
+/** The category an operation's words state, and those words. Order matters: the first match wins. */
+export function categoryIn(rules: Rule<ProcedureCategory>[], text: string): [ProcedureCategory, string] | undefined {
+  if (BY_CATHETER.test(text.replace(FAILED_DEVICE, " "))) return undefined;
+  for (const [re, category] of rules) {
+    const other = OTHER_OPERATION[category];
+    const m = re.exec(other ? blank(text, other) : text);
+    if (m) return [category, m[0]];
+  }
+  return undefined;
+}
 
 const AIRWAY: Rule<string>[] = [
   [
@@ -403,7 +511,7 @@ const PAST_AFTER =
 /** `text` with "#" over each past operation that `rules` name, its date and the word that puts it in the past. */
 export function withoutPast(rules: Rule<unknown>[], text: string): string {
   let own = text;
-  const named = rules.map(([re]) => re.source).join("|");
+  const named = [...rules.map(([re]) => re.source), BY_CATHETER.source].join("|");
   // "CABG/AVR 2015": the date is both operations'.
   const past = new RegExp(`^(?:\\s*(?:[/&+]|and\\b)\\s*(?:${named}))?${PAST_AFTER.source.slice(1)}`, "i");
   for (const m of text.matchAll(new RegExp(named, "gi"))) {
@@ -412,21 +520,12 @@ export function withoutPast(rules: Rule<unknown>[], text: string): string {
     // "c/s pending" is a culture; a "Pending" column is not.
     const after = past.exec(own.slice(end)) ?? (/^c\/s$/i.test(m[0]) ? /^ pending\b/.exec(own.slice(end)) : null);
     if (!before && !after) continue;
-    const [from, to] = [before?.index ?? m.index, end + (after?.[0].length ?? 0)];
+    // "epidural vs c/s": the "vs" stays, for it leaves the epidural open too.
+    const from = before && !/^v/i.test(before[0]) ? before.index : m.index;
+    const to = end + (after?.[0].length ?? 0);
     own = own.slice(0, from) + "#".repeat(to - from) + own.slice(to);
   }
   return own;
-}
-
-function firstMatch<T>(
-  rules: Rule<T>[],
-  text: string,
-): [T, string] | undefined {
-  for (const [re, value] of rules) {
-    const m = re.exec(text);
-    if (m) return [value, m[0]];
-  }
-  return undefined;
 }
 
 /** S-454: "spinal vs GA" and "GA or ISB" are two readings, so neither is taken; one named again elsewhere is. The name
@@ -434,7 +533,7 @@ function firstMatch<T>(
 const EITHER = (() => {
   const kinds = [
     "(?:(?:rsi|ga|general) )?(?:ga|geta|gett|general(?: an(?:a)?esthesia)?|ett|lma|tiva|rsi)",
-    "(?:mac|sedation|local)",
+    "(?:mac|(?:deep )?sedation|local)",
     "(?:spinal|sab)",
     "(?:epidural|cse)",
     "(?:(?:[a-z]+ ){0,3}?blocks?|isb|acb|scb)",
@@ -442,7 +541,8 @@ const EITHER = (() => {
   const pairs = kinds.map((k) => `${k}\\s+(?:or|vs\\.?|versus)\\s+(?!${k}\\b)(?:(?:${kinds.join("|")})\\b|\\[name\\])`);
   return new RegExp(`\\b(?:${pairs.join("|")})`, "gi");
 })();
-export const withoutEither = (text: string) => blank(text, EITHER);
+/** `text` with "#" over the words that state no technique: another thing's name (S-546) and two joined by "or" (S-454). */
+export const statedWords = (text: string) => blank(blank(blank(text, CHOICES), NAMESAKE), EITHER);
 
 function allMatches(rules: Rule<string>[], text: string): [string[], string[]] {
   const values: string[] = [];
@@ -471,8 +571,8 @@ export function parseCaseText(
 
   // Anesthesia type. A combined spinal-epidural absorbs any separate "spinal" or "epidural" in the same description:
   // the resident is naming one technique, often correcting themselves ("an epidural … an epidural-spinal combination").
-  const own = withoutPast([...CATEGORY, [/\bbentall\b/i, "Cardiac with CPB"]], clean);
-  const stated = withoutEither(own);
+  const own = withoutPast(CATEGORY, clean);
+  const stated = statedWords(own);
   let rest = stated;
   const anesthesia: AnesthesiaType[] = [];
   const words: string[] = [];
@@ -580,30 +680,19 @@ export function parseCaseText(
   }
 
   // Procedure category; TAVR is left out on purpose (transcatheter, no single ACGME category here).
-  if (!/\b(?:tavr|tavi|transcatheter)\b/i.test(clean)) {
-    let cat = firstMatch(CATEGORY, own);
-    // E-06l: a postpartum procedure (retained placenta, PPH, tubal ligation, uterine inversion, laceration repair) is
-    // its own case, not the delivery, even when the labor epidural is mentioned or reused.
-    if (
-      cat?.[0] === "Vaginal delivery" &&
-      /\b(?:retained (?:placenta|products)|postpartum|pph|tubal ligation|uterine inversion|lacerations? repair|repair of (?:a |the )?\w*\s*laceration)\b/i.test(
-        clean,
-      )
-    )
-      cat = undefined;
-    if (cat) {
-      fields.category = cat[0];
-      evidence.category = cat[1];
-      // "High risk" said anywhere in an obstetric description ("vaginal delivery …, high risk, preeclampsia") makes it
-      // the high-risk category; "high risk of …" does not.
-      const highRisk = /\bhigh[- ]risk\b(?! of)/i.exec(clean);
-      if (highRisk && cat[0] === "Cesarean section") {
-        fields.category = "High-risk cesarean section";
-        evidence.category = `${cat[1]}, ${highRisk[0]}`;
-      } else if (highRisk && cat[0] === "Vaginal delivery") {
-        fields.category = "High-risk vaginal delivery";
-        evidence.category = `${cat[1]}, ${highRisk[0]}`;
-      }
+  const cat = categoryIn(CATEGORY, own);
+  if (cat) {
+    fields.category = cat[0];
+    evidence.category = cat[1];
+    // "High risk" said anywhere in an obstetric description ("vaginal delivery …, high risk, preeclampsia") makes it
+    // the high-risk category; "high risk of …" does not.
+    const highRisk = /\bhigh[- ]risk\b(?! of)/i.exec(clean);
+    if (highRisk && cat[0] === "Cesarean section") {
+      fields.category = "High-risk cesarean section";
+      evidence.category = `${cat[1]}, ${highRisk[0]}`;
+    } else if (highRisk && cat[0] === "Vaginal delivery") {
+      fields.category = "High-risk vaginal delivery";
+      evidence.category = `${cat[1]}, ${highRisk[0]}`;
     }
   }
 
