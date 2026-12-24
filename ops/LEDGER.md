@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 560 | 762 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 560 | 764 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -1047,6 +1047,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-757 A relative's illness with an age makes one patient's note look like two | todo |  | [D-59: 2.0 finish line] Severity 2, older; nothing is kept. "45M 88kg lap chole FHx father CAD 50 yo", "40F lap chole 70 kg, son 12 yo has URI". Close test: 88 kg and 70 kg on the case page. |
 | S-758 A baby's age beside its own weight and a parent's is asked though the line says it | todo |  | [D-59: 2.0 finish line] Severity 2, older. "hernia repair 2 mo old 5 kg, mom 66 kg". Close test: <3 months. |
 | S-759 Titles keep the ASA class, a weight or another person's words | todo |  | [D-59: 2.0 finish line] Severity 1 to 2, older. "ORIF ankle and washout with vac spinal asa 2 80 kg" in the log; "80 Kg 70M CABG" is "80 CABG"; "OR 5 1100 110 kg 45M sleeve" is "OR kg sleeve"; "TEF repair, mom 82 kg". Close test: the operation and technique alone. |
+| S-760 Whose weight and age, once a case is added to, undone, edited or from an older Gas | in progress | found on `da3079c4` | [D-59: 2.0 finish line] Severity 4, made or widened by f3c96187 (S-690, S-692), found by a fresh read of the merged code and run again by a second reader. Nine parts: (1) a second note about a parent gives the child the parent's weight; (2) a page without planRead gives the relative's; (3) a board line with two patients gives a foster parent's; (4) Undo of a plan keeps its weight; (5) Paste a plan joins two patients; (6) an edited plan line keeps the old weight; (7) a child passing 20 kg loses weight and age; (8) an older Gas and back; (9) a hidden number is kept. `main` does not move before (1) to (5) are mended. Close test: the inputs in tests, from a pasted, a typed and a board start. |
+| S-761 Six small faults of the merged screens | in progress | `e3786dec`; tests/merged-read-s761.test.ts (4 tests) | [D-59: 2.0 finish line] Severity 1 to 3, same read. "ICU-4" and a surname after "ASA 2," pass the plan note's check; "all 20 done" with a step open that may apply; Log today's cases counts a case being deleted; a calculator jumps back to an answered choice; "Ticked" is said over another page. Close test: tests/merged-read-s761.test.ts and the plan note's. Left: the two of the plan note's check, with S-737. |
 
 ### Phase B. Baseline, design system and UI/UX
 
