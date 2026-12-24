@@ -199,7 +199,7 @@ export function ProgressView({
         <Txt muted size={13}>
           {totals
             ? "A minimum you gave an ACGME total starts from it. The others count your cases in Gas."
-            : "Counts are Gas's own until ACGME reads them back."}
+            : "Counts are Gas's own, not ACGME's."}
         </Txt>
       </Panel>
       {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged.

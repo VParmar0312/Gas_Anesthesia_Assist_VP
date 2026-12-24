@@ -146,3 +146,44 @@ test("S-652: a donor's own case and a number for anybody give no weight; the pat
   ];
   for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
 });
+
+test("S-651: a newborn named beside its mother, with no operation of its own, leaves the line hers", () => {
+  const lines: [string, number | undefined][] = [
+    ["Newborn 3.2 kg delivered. 34F c-section 80 kg", 80],
+    ["Newborn 3.2 kg to NICU. 34F PPH D&C 80 kg", 80],
+    ["Newborn 3.4 kg, 34F PPD1 BTL 80 kg", 80],
+    ["Infant 3.4 kg at bedside, 34F PPD1 BTL 80 kg", 80],
+    ["Baby out 0312, 3.4 kg, Apgars 9/9. Mother C/S 80 kg", 80],
+    ["D&C for retained POC, newborn 3.4 kg, 34F 80 kg", 80],
+    ["Newborn in NICU. 34F PPD2 BTL 80 kg", 80],
+    ["Breastfeeding infant. 34F lap appy 80 kg", 80],
+    ["Lap chole, breastfeeding infant, 31F 77 kg", 77],
+    ["Lap chole, newborn at home, 31F 77 kg", 77],
+    // The newborn's operation is named: still the newborn's.
+    ["TEF repair newborn 3.1 kg, 34F mom C/S 85 kg", 3.1],
+    ["CDH repair infant 2.9 kg, mother G1P1 77 kg", 2.9],
+    ["PDA ligation preemie 1.2 kg, 31F mom 77 kg", 1.2],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
+
+test("S-652: the words of a rule beside the patient's own weight do not take it away", () => {
+  const lines: [string, number | undefined][] = [
+    ["6 yo T&A 20 kg and up to date on vaccines", 20],
+    ["45M lap chole 82 kg and up walking", 82],
+    ["45M TKA spinal standard 82 kg", 82],
+    ["45M sleeve, up to 180 kg now", 180],
+    ["45M sleeve, currently up to 120 kg", 120],
+    ["45M sleeve, weight has crept up to 120 kg", 120],
+    ["45M HF, up to 120 kg on admission", 120],
+    ["34F donor nephrectomy 58 kg, cefazolin 3 g if >120 kg", 58],
+    ["34F donor nephrectomy 60 kg, recipient 125 kg", 60],
+    ["7 yo kidney transplant 18 kg, donor nephrectomy in OR 4, donor 80 kg", 18],
+    // Still rules.
+    ["cefazolin 2 g up to 120 kg", undefined],
+    ["80 kg and up: 3 g", undefined],
+    ["average 70 kg man", undefined],
+    ["Doses assume 70 kg", undefined],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});

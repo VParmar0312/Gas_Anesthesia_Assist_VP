@@ -68,7 +68,7 @@ test("S-355: totals typed on Progress start its rows; Clear and Undo; Clear give
   await residency(app);
   await app.data.acgmeCaseStore.update(() => [spinal("G-22222", 18), spinal("G-33333", 10)]);
   const before = JSON.stringify(app.progress());
-  assert.match(before, /Counts are Gas's own until ACGME reads them back/);
+  assert.match(before, /Counts are Gas's own, not ACGME's/);
   assert.equal(app.draw().some((n) => n.type === "CaseEditorSheet"), false);
 
   app.openSheet();
