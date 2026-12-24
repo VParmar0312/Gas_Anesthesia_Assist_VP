@@ -50,7 +50,8 @@ test("upcoming: today's and tomorrow's cases that are not logged, today first, w
   assert.equal(u[1].done, 1);
   // S-004: the lap chole list has 24 items, 4 of them under "Watch for"; those have no checkbox and are not counted.
   // S-028: curation marks one more as something to know ("Usually home from PACU or within 24 h."), so 19 to tick.
-  // S-681 with S-704: "Acute cholecystitis: if septic, ..." holds only for some patients and counts once it is ticked: 18.
+  // S-681 with S-704: two hold only for some patients. "Severe heart or lung disease ...: agree with the surgeon if open is
+  // safer" is not counted; "Acute cholecystitis: if septic, ..." is, because it is the one ticked above: 18.
   assert.equal(u[1].total, 18);
 });
 
