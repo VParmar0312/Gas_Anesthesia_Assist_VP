@@ -47,6 +47,7 @@ const router = (params: object = {}) => {
 };
 const kit = {
   "features/AppLock": { Private: ({ children }: { children: unknown }) => children, useLock: () => ({ locked: false }) },
+  "features/case/CaseHistory": { caseDeletes: { subscribe: () => () => {}, snapshot: () => 0, isPending: () => false } },
 };
 /** The part of a page that writes to a case, opened by this link. */
 const part = (data: Data, params: object, file = "features/case/AddToCase.tsx") => {

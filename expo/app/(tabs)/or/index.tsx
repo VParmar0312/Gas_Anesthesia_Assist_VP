@@ -43,6 +43,7 @@ import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
 import { refusedText } from "../../../features/case/undoDelete";
 import {
   loggedCaseCard,
+  loggedLine,
   otherCaseCard,
 } from "../../../features/case/orCaseCards";
 import { AskAfterLog } from "../../../features/attending/AskAfterLog";
@@ -232,6 +233,8 @@ export default function OperatingRoom() {
           <CrisisChip />
         </RoomRow>
         {early ? <Txt muted>{meta}</Txt> : null}
+        {/* S-442: the next case takes the place of the one just logged, and the list of the day is far below it. */}
+        {doneToday.length ? <Txt muted size={15}>{loggedLine(doneToday, today)}</Txt> : null}
         {activeEvents}
         {earlierEvents}
         {error && <Notice error>{error}</Notice>}

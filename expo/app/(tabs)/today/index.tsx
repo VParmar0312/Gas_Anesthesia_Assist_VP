@@ -216,6 +216,7 @@ function useTodayCases() {
     error: workError,
   } = useStore(workspaceStore);
   const { data: filing, loaded: filingLoaded } = useStore(filingStore);
+  const filingError = useStoreSelect(filingStore, (s) => s.error);
   // U1.4 (S-074): the fields it reads, so recording a recent page does not re-render the cases.
   const role = usePreference("role");
   const today = useLocalDay();
@@ -249,6 +250,7 @@ function useTodayCases() {
     workLoaded,
     workError,
     filingLoaded,
+    filingError,
     acgme,
     view,
     card,
@@ -281,17 +283,23 @@ function TodayNext() {
   );
 }
 
+/** S-465: said by Pace and This week when what they count could not be read; the storage notice above says why. */
+const NOT_COUNTED = "Cannot be counted";
+
 /**
  * S-006, U2.6: the rest of the cases folded behind one row, the end-of-day batch log (D-55), then pace and this
  * week's bars, below the first screen.
  */
 function TodayMore() {
   const router = useRouter();
-  const { loaded, filingLoaded, acgme, view, card } = useTodayCases();
+  const { loaded, logError, filingLoaded, filingError, acgme, view, card } = useTodayCases();
   const counting = useProgressLog();
   const older = useStore(caseStore);
   const start = useStart();
-  const { loaded: totalsLoaded } = useStore(startingTotalsStore);
+  const { loaded: totalsLoaded, error: totalsError } = useStore(startingTotalsStore);
+  // S-465: a list that could not be read is empty here, and its 0 is not a count.
+  const paceUnread = !!(logError || older.error || totalsError);
+  const weekUnread = !!(logError || (acgme && filingError));
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
   // residency start that is saved but not read yet.
   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
@@ -310,7 +318,7 @@ function TodayMore() {
     : null;
   // S-392: of ACGME's own numbers, so a higher target of the resident's does not take a minimum off the ring.
   const pace =
-    acgme && residency
+    acgme && residency && !paceUnread
       ? paceSummary(
           paceRows(
             deriveRequirements(older.data, counting, paceStart(residency), start),
@@ -353,7 +361,7 @@ function TodayMore() {
             ) : null}
             {paceLoaded ? (
               <Txt muted size={13}>
-                {pace ? paceWords(pace) : "Set your residency start"}
+                {paceUnread ? NOT_COUNTED : pace ? paceWords(pace) : "Set your residency start"}
               </Txt>
             ) : (
               <SizedSkeleton
@@ -372,14 +380,18 @@ function TodayMore() {
           <Txt bold size={13}>
             This week
           </Txt>
-          <ChartRow>
-            <WeekBars days={view.week.days} />
-          </ChartRow>
+          {weekUnread ? null : (
+            <ChartRow>
+              <WeekBars days={view.week.days} />
+            </ChartRow>
+          )}
           {loaded && filingLoaded ? (
             <Txt muted size={13}>
-              {acgme
-                ? `${view.week.logged} logged · ${view.week.filed} filed`
-                : `${view.week.logged} logged`}
+              {weekUnread
+                ? NOT_COUNTED
+                : acgme
+                  ? `${view.week.logged} logged · ${view.week.filed} filed`
+                  : `${view.week.logged} logged`}
             </Txt>
           ) : (
             <SizedSkeleton

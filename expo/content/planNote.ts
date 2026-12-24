@@ -5,7 +5,7 @@
  * advice, and a line with nothing behind it is left out. The resident edits it before copying it anywhere. The case's
  * text is de-identified before it is kept (D-07), so the note holds no identifier unless the resident types one in.
  */
-import { knownFacts, type GasCase } from "./caseWorkspace";
+import { knownFacts, suggestedFields, type GasCase } from "./caseWorkspace";
 import type { PlanSectionId } from "./planForm";
 
 const joinNonEmpty = (xs: (string | undefined | null | false)[], sep = "; ") =>
@@ -35,17 +35,21 @@ function section(c: GasCase, id: PlanSectionId): string {
 export function planNote(c: GasCase): string {
   const d = c.draft;
   const p = d.kind === "procedure" ? d : undefined;
+  // S-701: a value still marked Suggested is not the resident's yet, and the copied note could not mark it.
+  const suggested = new Set<string>(suggestedFields(c));
+  const list = (field: "anesthesia" | "airwayTechniques" | "vascularAccess" | "monitoring", sep = ", ") =>
+    p && !suggested.has(field) ? p[field].join(sep) : "";
   // S-339: an ASA class or age band the case still asks for is a placeholder, so the note leaves it out, as the cards do.
   const { asa, ageBand } = knownFacts(d, c.asks);
   const out: [string, string][] = [
     [
       "Summary",
-      joinNonEmpty([d.procedure, ageBand, asa, section(c, "patient")]),
+      joinNonEmpty([!suggested.has("procedure") && d.procedure, ageBand, asa, section(c, "patient")]),
     ],
     [
       "Plan",
       joinNonEmpty([
-        p?.anesthesia.join(" + "),
+        list("anesthesia", " + "),
         section(c, "induction") && `induction: ${section(c, "induction")}`,
         section(c, "maintenance") &&
           `maintenance: ${section(c, "maintenance")}`,
@@ -54,7 +58,7 @@ export function planNote(c: GasCase): string {
     [
       "Airway",
       joinNonEmpty([
-        p?.airwayTechniques.join(", "),
+        list("airwayTechniques"),
         p && p.difficultAirway !== "None"
           ? `difficult airway ${p.difficultAirway.toLowerCase()}`
           : "",
@@ -62,7 +66,7 @@ export function planNote(c: GasCase): string {
     ],
     [
       "Lines and monitoring",
-      joinNonEmpty([p?.vascularAccess.join(", "), p?.monitoring.join(", ")]),
+      joinNonEmpty([list("vascularAccess"), list("monitoring")]),
     ],
     ["Analgesia", section(c, "pain")],
     ["PONV", section(c, "ponv")],

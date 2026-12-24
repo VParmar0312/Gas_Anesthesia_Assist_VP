@@ -8,7 +8,7 @@ import { ageBandFromMonths } from "./acgme/migrate";
 import { sectionFor, type TodoSection } from "./caseSections";
 import { knownFacts, PLAN_FORM_SOURCE, suggestedFields, type GasCase } from "./caseWorkspace";
 import { sentenceRedundant } from "./planFormFill";
-import type { PlanSectionId } from "./planForm";
+import { PLAN_SECTIONS, type PlanSectionId } from "./planForm";
 import { planSection } from "./planNote";
 import { isSample } from "./sample";
 import { deidentify, describeFindings } from "../utils/deidentify";
@@ -97,7 +97,7 @@ function withoutPlace(line: string, band: string): { text: string; room: boolean
   const [room, age] = [placeless !== line, text !== placeless];
   // A line that lost nothing stays as typed; a label left alone goes too.
   if (text !== line && text.trim() === label) text = "";
-  else if (room || age) text = text.replace(/ {2,}/g, " ").replace(/(?: *,)+(?= *,)/g, "").replace(/ +([,;.?])/g, "$1").replace(/^[\s,;:.]+|[\s,;:]+$/g, "");
+  else if (room || age) text = text.replace(/ {2,}/g, " ").replace(/(?: *,)+(?= *,)/g, "").replace(/ +([,;.?])/g, "$1").replace(/:[,;]+/g, ":").replace(/^[\s,;:.]+|[\s,;:]+$/g, "");
   return { text, room, age };
 }
 
@@ -125,6 +125,27 @@ export function cleanMessage(text: string, band: string, staff: string[]): { tex
   const { clean, findings } = first.findings.length ? deidentify(first.clean, staff) : first;
   const taken = [describeFindings([...names, ...first.findings, ...findings]), room && "the room", age && "the exact age"].filter(Boolean).join(", ");
   return { text: clean.trim(), taken };
+}
+
+/** The first of the letters (of Unicode's private area, not deidentify's own \uE000) that stand for the plan's words, one
+ * for each word, while an edited plan note is checked: what the check takes out moves no other word. */
+const OWN = 0xe100;
+
+/**
+ * S-702: an edited plan note through the same check before it is copied. The words Gas put in it and the plan form's own
+ * drugs stay: "Propofol, Rocuronium" reads as "Last, First". An age stays too, as in the case notes.
+ */
+export function cleanNote(text: string, built: string, staff: string[]): { text: string; taken: string } {
+  const own = [...built.split(/\n|: |; |, | \+ /), ...PLAN_SECTIONS.filter((s) => s.drugs).flatMap((s) => s.chips)]
+    .filter((w) => /\p{L}{2}/u.test(w))
+    .sort((a, b) => b.length - a.length);
+  const words = own.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // Not before a number: "ICU 4" is a room.
+  const hidden = text.replace(new RegExp(`(?<![\\p{L}\\d])(?:${words.join("|")})(?![\\p{L}\\d]|\\s*\\d)`, "gu"), (w) =>
+    String.fromCharCode(OWN + own.indexOf(w)),
+  );
+  const r = cleanMessage(hidden, "", staff);
+  return { text: r.text.replace(/[\uE100-\uF8FF]/g, (m) => own[m.charCodeAt(0) - OWN] ?? m), taken: r.taken };
 }
 
 /** The attending the case shows as settled: neither suggested nor still asked. Gas may have filled in the last one used. */

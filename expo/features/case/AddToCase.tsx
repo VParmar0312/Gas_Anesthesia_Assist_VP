@@ -15,6 +15,7 @@ import { partOfCaseChecklist } from "../../content/myChecklists";
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
 import { markRoom } from "./saveCase";
+import { useKeptCases } from "./useKeptCases";
 import { usePageCase } from "./usePageCase";
 import { InRoom } from "./usePageState";
 
@@ -61,13 +62,14 @@ function AddToCaseButton({
   const router = useRouter();
   const own = usePageCase();
   const caseId = given ?? own;
-  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { data: saved, loaded, error } = useStore(workspaceStore);
+  const cases = useKeptCases(saved);
   const today = useLocalDay();
   const [failed, setFailed] = useState(false);
   const c = caseForPage(cases, today, caseId);
   const inRoom = useContext(InRoom);
   // S-478: said, and no other case is offered in its place.
-  if (loaded && !error && caseId && !c)
+  if (loaded && !error && caseId && !saved.some((x) => x.id === caseId))
     return <Txt muted>The case this page was opened from is no longer on this phone.</Txt>;
   if (!loaded || error || !c) return null;
   const name = caseName(c, cases, today);
@@ -146,7 +148,8 @@ function AddPartButton({
   keys: string[];
   label: string;
 }) {
-  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { data: saved, loaded, error } = useStore(workspaceStore);
+  const cases = useKeptCases(saved);
   const today = useLocalDay();
   const [said, setSaid] = useState("");
   const c = caseForPage(cases, today, usePageCase());

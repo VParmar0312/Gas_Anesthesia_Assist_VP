@@ -21,6 +21,7 @@ import {
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
 import { markRoom } from "./saveCase";
+import { useKeptCases } from "./useKeptCases";
 import { usePageCase } from "./usePageCase";
 import { InRoom } from "./usePageState";
 
@@ -78,7 +79,8 @@ export function ResultToNotes({
  */
 function useLineToNotes(line: string | null, caseId?: string) {
   const router = useRouter();
-  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { data: saved, loaded, error } = useStore(workspaceStore);
+  const cases = useKeptCases(saved);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: logged } = useStore(acgmeCaseStore);
   const today = useLocalDay();

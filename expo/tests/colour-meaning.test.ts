@@ -679,6 +679,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/V1CrisisEvent.tsx: <Notice caution> <Txt bold> {earlier ? \"Earlier event, started\" : \"Closed",
       "features/V1CrisisEvent.tsx: <Notice caution> Clear saved progress and restart elapsed time for this p",
       "features/V1CrisisEvent.tsx: <Notice caution> End this event and clear its active progress? The previo",
+      // S-702: what the check took out of an edited plan note.
+      "features/case/CasePlanNote.tsx: <Notice caution> {note}",
       "features/case/CaseSuggestions.tsx: <Notice caution> {`Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(\",",
       "features/filing/CopyFields.tsx: <Notice caution> {intro ?? `ACGME's form has changed since Gas's field ma",
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",

@@ -159,6 +159,16 @@ export function ToolPanel({
     reveal(inputs.current[focusedId] ?? null);
     return () => reveal(null);
   }, [focusedId, pin, reveal]);
+  // S-251: the choice just answered too, as the answer can make the tray grow over it. A set of options taller than 40% of
+  // the window stays put: moving it could take the tapped one out of view.
+  const choices = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+  const { height } = useWindowDimensions();
+  const keepInView = (key: string) => {
+    if (!pin || !choices.current[key]) return;
+    reveal({
+      measureInWindow: (at) => choices.current[key]?.measureInWindow((x, y, w, h) => h <= height * 0.4 && at(x, y, w, h)),
+    });
+  };
   const live = useMemo(
     () => (tool && isLive(tool) ? liveOutcome(tool, values) : null),
     [tool, values],
@@ -184,6 +194,7 @@ export function ToolPanel({
   const change = (key: string, value: string) => {
     setEditing(null);
     setValues((v) => ({ ...(v ?? start), [key]: value }));
+    keepInView(key);
     setResults([]);
     setError("");
     setConfirmed(false);
@@ -248,22 +259,28 @@ export function ToolPanel({
       ) : null}
       {tool.choices?.map((c) => (
         <React.Fragment key={c.id}>
-          <ToolChoice
-            fold={pin && c.values.length > 6}
-            label={c.label}
-            value={values[c.id] ?? c.initial ?? ""}
-            onChange={(v) => {
-              change(c.id, v);
-              if (shareOn) share(tool, c.id, v);
+          <View
+            ref={(node) => {
+              choices.current[c.id] = node;
             }}
-            options={c.values}
-            list={c.values.length > 6}
-            // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
-            // between words, never inside one.
-            labelCap={(row, size) => optionLabelCap(c.values, row, size)}
-            // U4.6 fix 8: the choice's own label by the same rule.
-            titleCap={(row, size) => wordFitCap([c.label], row, size)}
-          />
+          >
+            <ToolChoice
+              fold={pin && c.values.length > 6}
+              label={c.label}
+              value={values[c.id] ?? c.initial ?? ""}
+              onChange={(v) => {
+                change(c.id, v);
+                if (shareOn) share(tool, c.id, v);
+              }}
+              options={c.values}
+              list={c.values.length > 6}
+              // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
+              // between words, never inside one.
+              labelCap={(row, size) => optionLabelCap(c.values, row, size)}
+              // U4.6 fix 8: the choice's own label by the same rule.
+              titleCap={(row, size) => wordFitCap([c.label], row, size)}
+            />
+          </View>
           <SharedValueChip
             on={shareOn}
             tool={tool}
@@ -352,6 +369,7 @@ export function ToolPanel({
           setResults([]);
           setError("");
           setConfirmed(false);
+          reveal(null);
           setEditing(null);
           // U4.8 (D-108): Reset also forgets every value kept for other tools.
           clearShared();

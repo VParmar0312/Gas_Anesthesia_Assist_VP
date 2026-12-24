@@ -40,6 +40,12 @@ export function otherCaseCard(c: GasCase, today: string, cases: GasCase[] = [c])
   };
 }
 
+/** S-442: the cases logged today in one line, the last one logged first (loggedToday). */
+export function loggedLine([last, ...rest]: GasCase[], today: string): string {
+  const day = last.draft.date === today ? "" : ` (${dayWord(last.draft.date, today).toLowerCase()})`;
+  return `Logged today: ${last.draft.procedure ?? "1 case"}${day}${rest.length ? ` and ${rest.length} more` : ""}`;
+}
+
 /**
  * A case logged today and not yet filed (loggedToday). `owed` names what the case still owes ACGME; when it owes
  * something the card says so on its caution line and carries no status word. Otherwise `word` (statusWord, or "Logged"

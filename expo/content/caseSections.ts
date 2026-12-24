@@ -238,9 +238,21 @@ export const lineText = (item: Placeable): string => {
 /** The anesthesia types a case is down as, for the two below. */
 export const plannedAnesthesia = (c: { draft: AcgmeCase }): readonly string[] =>
   c.draft.kind === "procedure" ? c.draft.anesthesia : [];
+/**
+ * S-704: a line of a checklist that holds only on a condition of its own: "If ..." at its start or right after its heading
+ * ("Acute cholecystitis: if septic, ..."), or a heading with one conditional step and nothing more ("Severe lung disease:
+ * agree with the surgeon if open is safer."). A line with another part, which may hold for everyone, is not one: "examine
+ * the back and check coagulation if indicated". Nor is "If negative, ...": that is the result a test is expected to have.
+ */
+const OPENS_IF = /^(?:[^:.;]*:\s*)?(if\b(?! negative\b).*)/i;
+const ONE_STEP_IF = /^[^:.;]*:(?:(?! and )[^,;.(])*\b(if\b[^,;.(]*)\.?$/i;
+const ownCondition = (item: Placeable): string | undefined =>
+  item.from === "setup" ? (OPENS_IF.exec(item.text) ?? ONE_STEP_IF.exec(item.text))?.[1] : undefined;
 /** The recorded anesthesia types say whether "If general anesthesia" holds; no other condition is recorded. */
-const heldBack = (item: Placeable, anesthesia: readonly string[]): boolean =>
-  !!condition(item) && !(/^if general an/i.test(item.phase) && anesthesia.some((a) => a === "General"));
+const heldBack = (item: Placeable, anesthesia: readonly string[]): boolean => {
+  const only = condition(item) ?? ownCondition(item);
+  return !!only && !(/^if general\b/i.test(only) && anesthesia.some((a) => a === "General"));
+};
 /** S-681: a step to tick counts once its condition is met, or it is ticked: a man's list ends without "If pregnant". */
 const counts = (item: Placeable & { done: boolean }, anesthesia: readonly string[]): boolean =>
   hasCheckbox(item) && (item.done || !heldBack(item, anesthesia));
