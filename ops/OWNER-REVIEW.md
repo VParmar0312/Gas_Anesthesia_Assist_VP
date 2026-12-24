@@ -109,6 +109,14 @@ delete wins. If nothing is decided: the case stays in the log, where it can be d
 the name; the board keeps it, because its "Confirm ASA 3" question reads it there. Choices: (a) keep it; (b) give the board's
 case its own field for the class it read. If nothing is decided: (a).
 
+**GAS2-S9-14: Edit on a held case with no case page** (features/log/logListsModel.ts offersEdit). The row S-397 took it away,
+as Gas is still looking for the entry. Choices: (a) no Edit; Already on ACGME on its filing screen brings it back; (b) keep Edit,
+for example to correct a wrong date that stops Gas finding the entry. If nothing is decided: (a).
+
+**GAS2-S9-15: how your real ACGME case list looks** (content/acgme/fillScript.ts). When you are next signed in: is there a total
+under the table ("Showing 1 to 10 of 240 entries"), and does the page show an academic year, a date range, a filter, tabs or a
+menu? If nothing is decided: Gas offers "Not on ACGME" for a deleted entry only when the list gives a total and shows none of those.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
