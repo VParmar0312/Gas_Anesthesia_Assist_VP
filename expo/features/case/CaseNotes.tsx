@@ -6,7 +6,7 @@ import { setCaseNotes } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
 import { storeWriteText } from "../../content/storeHealth";
 import { feel } from "../../services/haptics";
-import { describeFindings } from "../../utils/deidentify";
+import { describeTaken } from "../../content/planCheck";
 import {
   EARLIER_NOTES_NOT_SAVED,
   followSavedNotes,
@@ -86,7 +86,7 @@ export function CaseNotes({ c, staff }: { c: GasCase; staff: string[] }) {
             return x;
           }
           const r = setCaseNotes(x, typed, latest.current.staff, new Date());
-          if (r.removed.length) removed = describeFindings(r.removed);
+          if (r.removed.length) removed = describeTaken(r.removed);
           kept = r.case.notes ?? "";
           return r.case;
         });

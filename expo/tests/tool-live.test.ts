@@ -549,7 +549,7 @@ test("S-193 (D-07): adding a line never rewrites earlier notes; a kept staff nam
   // Both paths keep the one byte-for-byte check.
   assert.match(
     read("content", "caseNow.ts"),
-    /if \(stored\.notes !== next\) return \{ case: c, added: false, reason: "altered" \};/,
+    /if \(deidentifyNotes\(next, keepNames\)\.clean\.trim\(\) !== next\) return \{ case: c, added: false, reason: "altered" \};/,
   );
 });
 

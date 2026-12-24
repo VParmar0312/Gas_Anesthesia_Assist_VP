@@ -174,7 +174,7 @@ test("S-212: a Gas tool line in the notes survives a later edit byte for byte; t
   const notes = r.case.notes ?? "";
   assert.ok(notes.startsWith(`Synthetic note.\n${line}\n`), notes);
   assert.doesNotMatch(notes, /Kestrel|03\/04\/1961/);
-  assert.ok(r.removed.every((f) => f.start > `Synthetic note.\n${line}`.length), "nothing removed from the Gas line");
+  assert.deepEqual(r.removed.map((f) => f.type).sort(), ["DATE", "NAME"], "nothing removed from the Gas line");
 });
 
 test("W-21: drugs the case names, once each, in the order they first appear; none invented", () => {

@@ -42,7 +42,7 @@ import {
 } from "./ai/resultDetails";
 import type { MergedBuild } from "./ai/caseBuild";
 import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
-import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 import { isPlanForm, PlanForm, planFormLines } from "./planForm";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
@@ -971,15 +971,15 @@ export function addPersonalItem(
   text: string,
   keepNames: string[],
   now: Date,
-): { case: GasCase; added: boolean; removed: Finding[] } {
-  const r = deidentify(text.trim().slice(0, 300), keepNames);
+): { case: GasCase; added: boolean; removed: Taken[] } {
+  const r = cleanText(text.trim().slice(0, 300), keepNames);
   const added = addItems(c, [
-    { text: r.clean.trim(), from: "mine", phase: "My items", source: "mine" },
+    { text: r.text, from: "mine", phase: "My items", source: "mine" },
   ]);
   return {
     case: added.added ? { ...added.case, updatedAt: iso(now) } : c,
     added: added.added > 0,
-    removed: r.findings,
+    removed: r.taken,
   };
 }
 
@@ -1044,10 +1044,10 @@ export function editCaseItem(
   text: string,
   keepNames: string[],
   now: Date,
-): { case: GasCase; changed: boolean; removed: Finding[] } {
+): { case: GasCase; changed: boolean; removed: Taken[] } {
   const item = c.checklist[index];
-  const r = deidentify(text.trim().slice(0, 300), keepNames);
-  const clean = r.clean.trim();
+  const r = cleanText(text.trim().slice(0, 300), keepNames);
+  const clean = r.text;
   const key = clean.toLowerCase();
   if (
     !item ||
@@ -1056,7 +1056,7 @@ export function editCaseItem(
     clean === item.text ||
     c.checklist.some((x, k) => k !== index && x.text.toLowerCase() === key)
   )
-    return { case: c, changed: false, removed: r.findings };
+    return { case: c, changed: false, removed: r.taken };
   return {
     case: {
       ...c,
@@ -1066,7 +1066,7 @@ export function editCaseItem(
       updatedAt: iso(now),
     },
     changed: true,
-    removed: r.findings,
+    removed: r.taken,
   };
 }
 

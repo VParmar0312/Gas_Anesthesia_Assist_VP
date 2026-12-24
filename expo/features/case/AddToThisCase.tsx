@@ -15,7 +15,7 @@ import {
   useStore,
 } from "../../services/data";
 import { addPreference, prefProblem } from "../../services/attendingNotes";
-import { describeFindings } from "../../utils/deidentify";
+import { describeTaken } from "../../content/planCheck";
 import { AddFromLibrary } from "./AddFromLibrary";
 
 /**
@@ -70,7 +70,7 @@ export function AddToThisCase({
           let removed = "";
           await save((x) => {
             const r = addPersonalItem(x, item, staff, now);
-            if (r.removed.length) removed = describeFindings(r.removed);
+            if (r.removed.length) removed = describeTaken(r.removed);
             return r.case;
           });
           let pref = "";

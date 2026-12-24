@@ -21,6 +21,7 @@ import {
 import { searchEntries } from "../services/search";
 import { numberInput, typedNumber } from "../utils/calculations";
 import { deidentify, Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 import { gasToolLines } from "./toolLive";
 import { isSample } from "./sample";
 import { addDays, localDate } from "./serviceDay";
@@ -212,9 +213,10 @@ export const MAX_NOTES = 2000;
 function deidentifyNotes(
   text: string,
   keepNames: string[],
+  read: [number, number][] = [],
 ): { clean: string; findings: Finding[] } {
   const r = deidentify(text, keepNames);
-  const spans = gasToolLines(text);
+  const spans = [...gasToolLines(text), ...read];
   if (!spans.length) return r;
   const findings = r.findings.filter(
     (f) =>
@@ -230,14 +232,37 @@ function deidentifyNotes(
   return { clean, findings };
 }
 
+/** S-773: the lines the resident typed through the plan's fuller check ("John Zebra", "OR 7"); then the whole as above, where a
+ * name counts only across the join of a typed line and one of Gas's own. */
+function cleanNotes(text: string, keepNames: string[]): { clean: string; removed: Taken[] } {
+  const removed: Taken[] = [];
+  let [clean, at] = ["", 0];
+  const typed: [number, number][] = [];
+  for (const [start, end] of [...gasToolLines(text), [text.length, text.length] as const]) {
+    const part = text.slice(at, start);
+    const words = part.trim();
+    if (words) {
+      const r = cleanText(words, keepNames);
+      removed.push(...r.taken);
+      const from = clean.length;
+      clean += part.replace(words, () => r.text);
+      typed.push([from, clean.length]);
+    } else clean += part;
+    clean += text.slice(start, end);
+    at = end;
+  }
+  const r = deidentifyNotes(clean, keepNames, typed);
+  return { clean: r.clean, removed: [...removed, ...r.findings] };
+}
+
 /** W-19: the resident's notes on the case, de-identified on the device before they are kept (D-07). */
 export function setCaseNotes(
   c: GasCase,
   text: string,
   keepNames: string[],
   now: Date,
-): { case: GasCase; removed: Finding[] } {
-  const r = deidentifyNotes(text.slice(0, MAX_NOTES), keepNames);
+): { case: GasCase; removed: Taken[] } {
+  const r = cleanNotes(text.slice(0, MAX_NOTES), keepNames);
   const notes = r.clean.trim();
   return {
     case: {
@@ -245,7 +270,7 @@ export function setCaseNotes(
       notes: notes || undefined,
       updatedAt: now.toISOString(),
     },
-    removed: r.findings,
+    removed: r.removed,
   };
 }
 
@@ -287,7 +312,7 @@ export type AddLineReason = "already" | "full" | "missing" | "altered";
 
 /**
  * One line onto the case notes, once only, never past MAX_NOTES. The joined text goes through the same de-identifier
- * as typed notes (setCaseNotes, with keepNames as the notes field passes its staff names); it is kept only if the
+ * as typed notes once had (deidentifyNotes, with keepNames as the notes field passes its staff names); it is kept only if the
  * stored notes are exactly the old notes, a newline and the line, byte for byte. Otherwise the case is returned as it
  * was ("altered"): adding a line never rewrites what the resident already kept (S-193).
  */
@@ -300,9 +325,9 @@ export function addLineToNotes(
   if (lineOnNotes(c, line)) return { case: c, added: false, reason: "already" };
   const next = c.notes ? `${c.notes}\n${line}` : line;
   if (next.length > MAX_NOTES) return { case: c, added: false, reason: "full" };
-  const stored = setCaseNotes(c, next, keepNames, now).case;
-  if (stored.notes !== next) return { case: c, added: false, reason: "altered" };
-  return { case: stored, added: true };
+  // The shorter check: a room that an older Gas left in the notes is no reason to refuse Gas's own line.
+  if (deidentifyNotes(next, keepNames).clean.trim() !== next) return { case: c, added: false, reason: "altered" };
+  return { case: { ...c, notes: next, updatedAt: now.toISOString() }, added: true };
 }
 
 /**

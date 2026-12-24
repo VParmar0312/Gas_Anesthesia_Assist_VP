@@ -13,7 +13,7 @@ import {
   type GasCase,
 } from "./caseWorkspace";
 import { MAX_ITEMS, type MyChecklist, type MyPhase } from "./myChecklists";
-import { deidentify, type Finding } from "../utils/deidentify";
+import { cleanText, type Taken } from "./planCheck";
 
 /** The id of the resident's list an item came from, if any. */
 export const listIdOf = (i: CaseItem | undefined): string | undefined =>
@@ -196,7 +196,7 @@ export interface CaseEditResult {
   listUpdated?: string;
   /** The line came from a list set to "Also update", but the list no longer holds the same words. */
   listMissed?: string;
-  removed: Finding[];
+  removed: Taken[];
 }
 
 /**
@@ -210,14 +210,14 @@ export function applyCaseEdit(
   keepNames: string[],
   now: Date,
 ): CaseEditResult {
-  const same = (removed: Finding[] = []): CaseEditResult => ({
+  const same = (removed: Taken[] = []): CaseEditResult => ({
     case: c,
     lists,
     changed: false,
     removed,
   });
   let next: GasCase;
-  let removed: Finding[] = [];
+  let removed: Taken[] = [];
   let listId: string | undefined;
   let listOp: Parameters<typeof onList>[1] | undefined;
   if (edit.kind === "edit") {
@@ -241,9 +241,9 @@ export function applyCaseEdit(
     listOp = { kind: "remove", text: it.text, phase: it.phase };
   } else if (edit.kind === "add") {
     const at = c.checklist[edit.after];
-    const r = deidentify(edit.text.trim().slice(0, 300), keepNames);
-    const text = r.clean.trim();
-    removed = r.findings;
+    const r = cleanText(edit.text.trim().slice(0, 300), keepNames);
+    const text = r.text;
+    removed = r.taken;
     const key = text.toLowerCase();
     if (!at || !text || c.checklist.some((x) => x.text.toLowerCase() === key))
       return same(removed);

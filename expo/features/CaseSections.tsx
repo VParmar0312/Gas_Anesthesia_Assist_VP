@@ -76,7 +76,7 @@ import {
   type CaseItem,
   type GasCase,
 } from "../content/caseWorkspace";
-import { describeFindings } from "../utils/deidentify";
+import { describeTaken } from "../content/planCheck";
 import { lineGuard, spot } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
@@ -339,7 +339,7 @@ export function CaseSections({
     const list = also.listUpdated ?? r.listUpdated;
     const parts = [
       r.removed.length
-        ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
+        ? `Saved. Removed before saving: ${describeTaken(r.removed)}.`
         : "",
       list && !updated
         ? listNotSaved(list)
