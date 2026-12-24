@@ -60,6 +60,7 @@ export function Shortcuts({
     own.length > 0 ? (
       <ScrollView
         horizontal
+        keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         accessibilityLabel="Your templates"
         contentContainerStyle={chipRow}
@@ -80,6 +81,7 @@ export function Shortcuts({
   const starterRow = (
     <ScrollView
       horizontal
+      keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
       accessibilityLabel="Templates"
       contentContainerStyle={chipRow}

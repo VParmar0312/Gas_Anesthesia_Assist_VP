@@ -134,6 +134,7 @@ export function CaseTools({
       {sheet}
       <ScrollView
         horizontal
+        keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         accessibilityLabel="Tools for this case"
         contentContainerStyle={{ gap: 8, alignItems: "center" }}

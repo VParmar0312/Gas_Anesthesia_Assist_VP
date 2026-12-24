@@ -513,3 +513,20 @@ test("S-588: the second tap of a bounce on Another patient does not answer for t
   assert.equal(s.go().disabled, true, "the case of 11 March is still asked about");
   assert.equal(s.why(), "Answer Same case or Another patient above to go on: 1 left.");
 });
+
+test("S-588: Same case takes away the card of another older case like it, and the second tap of a bounce does not answer for the one that moved up", async (t) => {
+  at(t);
+  const a = await open(t);
+  await a.data.caseStore.update(() => [older("old-1", "Hernia repair"), older("old-2", "Hernia repair"), older("old-3", "Ear tubes")]);
+  await a.data.acgmeCaseStore.update(() => [row("G-ONE22", "2025-03-01", { procedure: "Hernia repair" }), row("G-TWR22", "2025-03-01", { procedure: "Ear tubes" })]);
+  const s = offer(a);
+  await s.tap("Bring 3 older cases in");
+  s.question()!.onAnswer("No");
+  /** The second card's place on the screen: each card is as tall as the next. */
+  const touch = () => void (spot.down(80, 600) || s.answers("Same case")[1].onPress());
+  touch();
+  assert.equal(s.named().length, 2, "the first card is gone, so the ear tubes are now under the finger");
+  touch();
+  assert.equal(s.why(), "Answer Same case or Another patient above to go on: 1 left.");
+  assert.deepEqual(s.answers("Same case").map((x) => x.selected), [true, false]);
+});

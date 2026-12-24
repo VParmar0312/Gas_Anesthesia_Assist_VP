@@ -1,7 +1,7 @@
 /**
  * S-612: the frame round the App Store v1 screens that are typed on. It ends at the keyboard, as a Gas 2.0 page does
  * (Screen, components/ui), so the field being typed in and the last line can be reached. Nothing on the screens changes
- * (D-12), nor on the web or Android.
+ * (D-12), nor on the web.
  */
 import React, { type ComponentRef, type PropsWithChildren, useContext, useRef } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewProps } from "react-native";
@@ -28,7 +28,7 @@ export function V1Scroll({ children, ...props }: ScrollViewProps) {
   return (
     <V1Page>
       <NumberFields scroll={scroll} top={bar}>
-        {/* S-647: the first tap on a chip or a button acts, with the keyboard up too. */}
+        {/* S-647: the first tap on a chip or a button acts, with the keyboard up too. A row of chips that scrolls by itself needs the same prop. */}
         <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" {...props} {...typed}>
           {children}
         </ScrollView>

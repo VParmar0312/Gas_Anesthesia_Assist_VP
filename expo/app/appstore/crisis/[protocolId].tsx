@@ -1,10 +1,12 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { type ComponentRef, useState, useMemo, useCallback, useRef } from 'react';
 import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../../features/Pressable';
 import { V1Text as Text } from '@/features/V1Frame';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { AlertCircle, CheckCircle2 } from '../../../components/ui/icons';
 import Slider from '@/components/ui/AdaptiveSlider';
+import { V1Page } from '@/features/V1Scroll';
+import { useTypedInView } from '@/features/useFieldInView';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
@@ -36,6 +38,9 @@ export default function ProtocolDetailScreen() {
   // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min". S-350: at the standard
   // sizes too, where it is too long for the words beside the number box.
   const room = { ...useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize), column: width - STEP_SIDES - box };
+  // S-612: the dantrolene weight, and its doses where they fit, stand above the keyboard; the first tap on a step ticks it.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const typed = useTypedInView(scroll);
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const protocol = crisisProtocols.find(p => p.id === protocolId);
 
@@ -74,10 +79,14 @@ export default function ProtocolDetailScreen() {
           headerStyle: { backgroundColor: Colors.background },
         }}
       />
+      <V1Page>
       <ScrollView
+        ref={scroll}
         style={styles.container}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        {...typed}
       >
         {/* U2.3c (S-133, D-60): a crisis protocol's header is the crisis colour, whatever v1's per-protocol colour was. */}
         <View style={[styles.headerBanner, { borderColor: Colors.emergency }]}>
@@ -200,6 +209,7 @@ export default function ProtocolDetailScreen() {
         <View style={styles.bottomSpacer} />
       </ScrollView>
       <V1StepsNotSaved startedAt={startedAt} />
+      </V1Page>
     </>
   );
 }

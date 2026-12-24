@@ -329,7 +329,7 @@ export default function CalculatorsScreen() {
         <Slider accessibilityLabel="Weight (kg)" style={styles.slider} minimumValue={5} maximumValue={200} step={1} value={weight} onValueChange={setWeight} minimumTrackTintColor={Colors.accent} maximumTrackTintColor={Colors.border} thumbTintColor={Colors.accent} />
       </View>
       <Text style={styles.subSectionTitle}>Select Agent</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
         {localAnesthetics.map((la, idx) => (
           <Pressable key={la.name} accessibilityRole="button" accessibilityState={{ selected: idx === selectedLA }} aria-pressed={idx === selectedLA} style={[styles.chip, idx === selectedLA && styles.chipActive]} onPress={() => setSelectedLA(idx)}>
             <Text style={[styles.chipText, idx === selectedLA && styles.chipTextActive]}>{la.name}</Text>
@@ -370,7 +370,7 @@ export default function CalculatorsScreen() {
   const renderMACCalc = () => (
     <View>
       <SectionHeader title="Volatile Agent" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
         {VOLATILE_AGENTS.map((a, idx) => (
           <Pressable key={a.name} accessibilityRole="button" accessibilityState={{ selected: idx === selectedAgent }} aria-pressed={idx === selectedAgent} style={[styles.chip, idx === selectedAgent && styles.chipActive]} onPress={() => setSelectedAgent(idx)}>
             <Text style={[styles.chipText, idx === selectedAgent && styles.chipTextActive]}>{a.name}</Text>
@@ -491,7 +491,7 @@ export default function CalculatorsScreen() {
     return (
       <View>
         <SectionHeader title="Select Drug" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
           {VASOACTIVE_DRUGS.map((d, idx) => (
             <Pressable
               key={d.name}
@@ -565,7 +565,7 @@ export default function CalculatorsScreen() {
     return (
       <View>
         <SectionHeader title="Procedure Type" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
           {ANTIBIOTIC_PROCEDURES.map((p, idx) => (
             <Pressable key={idx} accessibilityRole="button" accessibilityState={{ selected: idx === selectedProcedure }} aria-pressed={idx === selectedProcedure} style={[styles.chip, idx === selectedProcedure && styles.chipActive]} onPress={() => setSelectedProcedure(idx)}>
               <Text style={[styles.chipText, idx === selectedProcedure && styles.chipTextActive]}>{p.label}</Text>

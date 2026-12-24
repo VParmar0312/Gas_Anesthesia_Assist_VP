@@ -98,10 +98,11 @@ export function OlderLog({
   });
   /**
    * Of two older cases, one at most is the same as a case of the log: the other is then compared with the rest. After
-   * "Another patient" the next look-alike stands under the finger: the second tap of a bounce is no answer about it.
+   * "Another patient" the next look-alike stands under the finger, and after "Same case" the card of the other may go and
+   * the next one move up: the second tap of a bounce is no answer about it.
    */
   const say = (id: string, like: string, is: boolean) => {
-    if (!is) spot.changed();
+    spot.changed();
     setTold((xs) => ({ ...Object.fromEntries(Object.entries(xs).filter(([, t]) => !is || t.like !== like)), [id]: { like, same: is, not: is ? [] : [...(xs[id]?.not ?? []), like] } }));
   };
   const adding = offered.filter((r) => !saidOf(r.id)?.same);

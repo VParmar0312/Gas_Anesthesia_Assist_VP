@@ -329,10 +329,10 @@ const V1 = {
   "components/ui/legacyPalette": { useLegacyStyles: () => ({ Colors: new Proxy({}, { get: () => "#000" }), styles: new Proxy({}, { get: () => ({}) }) }) },
   "components/ui/clinical": { gridStacked: () => false },
 };
-async function v1Page(t: TestContext, name: string, options?: Options) {
+async function v1Page(t: TestContext, name: string, options?: Options, modules: object = {}) {
   const data = await stores(t);
   await data.preferencesStore.update((p) => ({ ...p, sliderEntry: "keypad" as const }));
-  return onPhone(t, data, PAGE, `app/appstore/${name}.tsx`, "default", {}, V1, options);
+  return onPhone(t, data, PAGE, `app/appstore/${name}.tsx`, "default", {}, { ...V1, ...modules }, options);
 }
 
 test("S-612: every typed value on the v1.0.0 calculators and the pediatric page comes up over the keyboard with its label, and Next too", async (t) => {
@@ -361,6 +361,16 @@ test("S-612: every typed value on the v1.0.0 calculators and the pediatric page 
   child.draw();
   child.next("Age (yr)")!();
   child.inView("Weight (kg)");
+});
+
+test("S-612: the dantrolene weight on the v1.0.0 malignant hyperthermia page comes up over the keyboard, wherever it was tapped", async (t) => {
+  const p = await v1Page(t, "crisis/[protocolId]", {}, {
+    "expo-router": { useLocalSearchParams: () => ({ protocolId: "malignant-hyperthermia" }), useRouter: () => ({ push: () => {} }), useNavigation: () => ({ setOptions: () => {} }), useFocusEffect: () => {}, Stack: { Screen: "StackScreen" } },
+    "features/V1CrisisEvent": { EarlierV1Event: "EarlierV1Event", V1CrisisEvent: "V1CrisisEvent", V1StepsNotSaved: "V1StepsNotSaved", useV1CrisisTicks: () => ({ ticked: [], toggle: () => {} }) },
+    "components/ui/clinical": { gridStacked: () => false },
+  });
+  assert.deepEqual(p.labels(), ["Patient Weight (kg)"]);
+  everyField(p);
 });
 
 test("S-612: a value that is refused shows why, above the keyboard", async (t) => {
@@ -423,8 +433,12 @@ test("S-611: a sheet scrolled away by the finger stays there until something is 
   p.inView(NOTE);
 });
 
-test("S-647: on the v1.0.0 pages the first tap on a chip or a result acts, with the keyboard up too", () => {
-  for (const file of ["features/V1Scroll.tsx", "app/appstore/references.tsx"])
-    for (const [open] of readFileSync(join(process.cwd(), file), "utf8").matchAll(/<ScrollView(?! horizontal)[^>]*>/g))
-      assert.match(open, /keyboardShouldPersistTaps="handled"/, file);
+test("S-647: on the v1.0.0 pages, and on a row that scrolls by itself, the first tap on a chip or a result acts, with the keyboard up too", () => {
+  // A row of chips is a scroll view of its own, and takes the first tap by itself.
+  const counts = { "features/V1Scroll.tsx": 1, "app/appstore/references.tsx": 1, "app/appstore/calculators.tsx": 4, "app/appstore/pediatric.tsx": 0, "app/appstore/crisis/[protocolId].tsx": 1, "features/CaseTools.tsx": 1, "features/Discovery.tsx": 1, "features/log/Shortcuts.tsx": 2 };
+  for (const [file, count] of Object.entries(counts)) {
+    const views = [...readFileSync(join(process.cwd(), file), "utf8").matchAll(/<ScrollView[^>]*>/g)];
+    assert.equal(views.length, count, file);
+    for (const [open] of views) assert.match(open, /keyboardShouldPersistTaps="handled"/, file);
+  }
 });

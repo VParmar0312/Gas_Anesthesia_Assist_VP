@@ -135,7 +135,7 @@ test("U3.5 design fix (rule 2): the shortcuts are one label; the templates are c
   assert.doesNotMatch(shortcuts, /<Txt[^>]*>\s*(Your templates|Templates)\s*<\/Txt>/);
   // Each set of templates is one horizontal row of chips on the page background (critic fix, rule 2: no chips inside
   // the rows' filled surface); only the last case and its copy count share a RowGroup.
-  assert.equal((shortcuts.match(/<ScrollView horizontal showsHorizontalScrollIndicator=\{false\}/g) ?? []).length, 2);
+  assert.equal((shortcuts.match(/<ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator=\{false\}/g) ?? []).length, 2);
   assert.doesNotMatch(shortcuts, /flexWrap: "wrap", gap: 8 \}\}> \{(own|orderedTemplates)\.map/);
   assert.match(shortcuts, /<\/RowGroup> \) : null\} \{\/\*[^*]*\*\/\} \{ownRow\} \{starterRow\}/);
   assert.equal((shortcuts.match(/<RowGroup>/g) ?? []).length, 1, "one filled surface, for the last case's rows");

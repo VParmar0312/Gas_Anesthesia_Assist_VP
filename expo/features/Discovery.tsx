@@ -579,6 +579,7 @@ function SearchPage() {
           </Txt>
           <ScrollView
             horizontal
+            keyboardShouldPersistTaps="handled"
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8 }}
           >
