@@ -42,7 +42,7 @@ import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
 import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
-import { FavoriteIcon } from "../../features/FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "../../features/FavoriteIcon";
 import { setupGlanceChips, type SetupGlance } from "../../content/setupGlance";
 import { NumberChip } from "../../components/flow/NumberChip";
 import { QuickLine } from "../../features/QuickLine";
@@ -168,6 +168,7 @@ export default function Detail() {
         </>
       }
     >
+      <FavoriteRefused id={entry.id} />
       {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. U2.8c fix 5
           (critic, Hierarchy 3): each value follows its field label ("Position  Supine"), so the row reads as a labelled
           fact and not as a second heading; blood loss already carries its basis. The row keeps the 4-pt top and bottom

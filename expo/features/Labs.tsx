@@ -4,7 +4,7 @@ import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
 import { AddToCase } from "./case/AddToCase";
-import { FavoriteIcon } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 export default function Labs() {
   const router = useCaseRouter();
   return (
@@ -13,6 +13,7 @@ export default function Labs() {
       back
       actions={<FavoriteIcon id="labs" />}
     >
+      <FavoriteRefused id="labs" />
       <Badge label="ADULT REFERENCE DRAFT" />
       <Notice caution>
         Source reconciliation is not independent clinical approval. Ranges are

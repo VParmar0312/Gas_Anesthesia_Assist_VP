@@ -135,11 +135,29 @@ export class Store<T> implements StoreView<T> {
       }
     })());
   /**
-   * The saved form. A text in a file of its own (`held`: what is saved now) stays there, made up with spaces, for iOS
+   * A text to save over `held`, what is saved now. One in a file of its own stays there, made up with spaces, for iOS
    * deletes the file of a text that gets short before it saves the text.
    */
-  private text = (data: T, held: string | null) =>
-    JSON.stringify({ version: 1, data }).padEnd(held !== null && held.length > IN_MANIFEST ? IN_MANIFEST + 1 : 0);
+  private over = (text: string, held: string | null) =>
+    text.padEnd(held !== null && held.length > IN_MANIFEST ? IN_MANIFEST + 1 : 0);
+  private text = (data: T, held: string | null) => this.over(JSON.stringify({ version: 1, data }), held);
+  /**
+   * S-597: saves `text` over `held`. Refused, `held` is put back: iOS keeps a refused short text in memory and would save
+   * it with the next key, after "not saved" was said (ADR-007 §1). In the writer queue, so no later change is undone.
+   */
+  private async replace(text: string, held: string | null) {
+    try {
+      await this.kv.setItem(this.key, text);
+    } catch (error) {
+      try {
+        if (held === null) await this.kv.multiRemove?.([this.key]);
+        else await this.kv.setItem(this.key, held);
+      } catch {
+        // Refused as well, but what iOS has in memory is now the old text.
+      }
+      throw error;
+    }
+  }
   /** After a refused write: the data on screen once more, with no previous copy. */
   rewrite = (): Promise<void> => {
     const run = this.queue.then(async () =>
@@ -161,7 +179,9 @@ export class Store<T> implements StoreView<T> {
         throw new Error("Invalid data; nothing was saved.");
       const previous = await this.kv.getItem(this.key);
       if (previous !== null) await this.write(`${this.key}:previous`, previous);
-      await this.write(this.key, this.text(next, previous));
+      await this.replace(this.text(next, previous), previous).catch(() => {
+        throw new Error(NOT_SAVED);
+      });
       this.publish(next);
     });
     this.queue = run.catch((error) =>
@@ -180,8 +200,8 @@ export class Store<T> implements StoreView<T> {
       if (!this.validate(next)) throw new Error("Replacement data is invalid.");
       const raw = await this.kv.getItem(this.key);
       const copies = raw !== null ? await this.copies.keep(raw) : [];
-      const written = JSON.stringify({ version: 1, data: next });
-      await this.kv.setItem(this.key, written);
+      const written = this.text(next, raw);
+      await this.replace(written, raw);
       this.valid = true;
       this.recoveries++;
       this.publish(next);
@@ -210,11 +230,12 @@ export class Store<T> implements StoreView<T> {
         throw new Error("Backup is invalid.");
       const damaged = await this.kv.getItem(this.key);
       const copies = damaged ? await this.copies.keep(damaged) : [];
-      await this.kv.setItem(this.key, raw);
+      const written = this.over(raw, damaged);
+      await this.replace(written, damaged);
       this.valid = true;
       this.recoveries++;
       this.publish(parsed.data);
-      await this.copies.removeOld(copies, damaged, () => this.holds(raw));
+      await this.copies.removeOld(copies, damaged, () => this.holds(written));
     });
     this.queue = run.catch((error) =>
       this.publish(

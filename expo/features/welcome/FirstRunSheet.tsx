@@ -11,10 +11,11 @@
  * bar (S-041, D-74); the card sits in Today's list under the Crisis chip, and the sheet opens only on Set up.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { Pressable } from "../Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Choice, Field, Notice, Txt, useGlove, useTheme } from "../../components/ui";
+import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { BAR_TEXT_MAX_SCALE } from "../../components/ui/styles";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 import { metrics, space, textRoles } from "../../constants/theme";
@@ -35,6 +36,7 @@ import {
 } from "../../content/onboarding";
 import { useLocalDay } from "../../services/useServiceDay";
 import { GuardedModal, useLock } from "../AppLock";
+import { refusedText } from "../case/undoDelete";
 import { NO_DATES, ResidencyForm } from "../TrainingSetup";
 
 /**
@@ -75,6 +77,13 @@ export function FirstRunSheet() {
   const dates = useState(NO_DATES);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
+  // S-596: at the accessibility text sizes the reason stands first in the scrolling form, which moves to it; in the
+  // pinned footer it covered the whole form and pushed Done off the screen.
+  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
+  const form = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (problem && large) form.current?.scrollTo({ y: 0, animated: false });
+  }, [problem, large]);
   const title = useRef<React.ComponentRef<typeof Text>>(null);
   useEffect(() => {
     // The modal's focus trap (a child, so its effect runs first) focuses the first control, Skip; move it to the title.
@@ -83,12 +92,17 @@ export function FirstRunSheet() {
   }, [open]);
   if (locked || !loaded || !log.loaded || !showFirstRunSheet(p, log.data)) return null;
 
+  // S-596: the sheet covers Today and its notice, so a write the phone refused is said here and the sheet stays.
+  const keep = (change: Parameters<typeof preferencesStore.update>[0]) => {
+    setProblem("");
+    void preferencesStore.update(change).catch((e) => setProblem(refusedText(e)));
+  };
   const years = length.startsWith("4") ? (4 as const) : (3 as const);
   const setYear = (label: string, programYears: 3 | 4) => {
     const n = (CA_YEARS.indexOf(label as (typeof CA_YEARS)[number]) + 1) as 1 | 2 | 3;
     if (!n) return;
     // The depth follows the training year, as the residency form's Save does (S-010).
-    void preferencesStore.update((v) =>
+    keep((v) =>
       withTrainingDepth(
         {
           ...v,
@@ -99,16 +113,16 @@ export function FirstRunSheet() {
       ),
     );
   };
+  const reason = problem ? <Notice error>{problem}</Notice> : null;
   // Leaving the sheet any way but Done keeps what was chosen and asks nothing again.
-  const skip = () =>
-    void preferencesStore.update((v) => ({ ...v, trainingAsked: true }));
+  const skip = () => keep((v) => ({ ...v, trainingAsked: true }));
   // Done keeps the site and attending under the log sheet's rules for typed names; one that looks like patient
   // information is refused with the reason, and the sheet stays open.
   const done = () => {
     const kept = { site: homeName(site), attending: homeName(p.role === "student" ? "" : attending) };
     const refused = kept.site.problem ?? kept.attending.problem;
     if (refused) return setProblem(refused);
-    void preferencesStore.update((v) => ({
+    keep((v) => ({
       ...v,
       homeSite: kept.site.value,
       homeAttending: kept.attending.value,
@@ -210,6 +224,7 @@ export function FirstRunSheet() {
             <View style={{ flex: 1 }} />
           </View>
           <ScrollView
+            ref={form}
             tabIndex={Platform.OS === "web" ? 0 : undefined}
             // Web only: the scroll area takes focus so the keyboard can scroll it; the browser's focus ring would draw
             // round the whole sheet. Chips, fields and buttons keep their own focus rings.
@@ -217,6 +232,7 @@ export function FirstRunSheet() {
             contentContainerStyle={{ padding: space.xl, gap: space.lg }}
             keyboardShouldPersistTaps="handled"
           >
+            {large ? reason : null}
             {/* U3.7 fix pass 2 (density): one line of intro and the three roles on one row, so the Year chips sit
                 fully above the Done bar at 375×667 and the default text size. Where to change it later is the last
                 line of the sheet. */}
@@ -228,7 +244,7 @@ export function FirstRunSheet() {
               options={["resident", "attending", "student"]}
               value={p.role}
               onChange={(role) =>
-                void preferencesStore.update((v) =>
+                keep((v) =>
                   withTrainingDepth({ ...v, role: role as typeof v.role }, today),
                 )
               }
@@ -310,7 +326,7 @@ export function FirstRunSheet() {
               backgroundColor: theme.surface,
             }}
           >
-            {problem ? <Notice error>{problem}</Notice> : null}
+            {large ? null : reason}
             <Button title="Done" onPress={done} />
           </View>
         </View>

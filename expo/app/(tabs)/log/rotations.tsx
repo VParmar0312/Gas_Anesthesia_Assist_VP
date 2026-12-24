@@ -8,7 +8,6 @@ import { View } from "react-native";
 import {
   Screen,
   Txt,
-  Button,
   Field,
   Choice,
   Notice,
@@ -38,6 +37,7 @@ import {
 } from "../../../content/rotations";
 import { localDate } from "../../../features/QuickLog";
 import { pickTextFile } from "../../../services/pickText";
+import { StoreHealth } from "../../../features/StoreHealth";
 import { ConnectSchedule } from "../../../features/schedule/ConnectSchedule";
 import { dayRangeIn, dayTitleIn } from "../../../utils/dayTitle";
 
@@ -55,7 +55,7 @@ const academicYearStart = (today: string) => {
 };
 
 export default function Rotations() {
-  const { data, loaded, error } = useStore(rotationStore);
+  const { data, loaded } = useStore(rotationStore);
   const schedule = useStore(scheduleStore);
   const deps = feedDeps();
   const today = localDate();
@@ -90,7 +90,7 @@ export default function Rotations() {
           : undefined
       }
     >
-      {error && <Notice error>{error}</Notice>}
+      <StoreHealth />
       {message ? <Notice>{message}</Notice> : null}
       <Txt bold>
         {current
@@ -105,14 +105,13 @@ export default function Rotations() {
         onChange={setYearStart}
       />
       {badDate(yearStart)}
-      <Button
+      <AsyncButton
         title="Add 13 blocks"
         disabled={!loaded || !validCaseDate(yearStart)}
-        onPress={() =>
-          void add(thirteenBlocks(yearStart)).then(() =>
-            setMessage("13 blocks added; set each block's service below."),
-          )
-        }
+        action={async () => {
+          await add(thirteenBlocks(yearStart));
+          setMessage("13 blocks added; set each block's service below.");
+        }}
       />
 
       <Heading>Connect your schedule</Heading>
@@ -145,11 +144,14 @@ export default function Rotations() {
         onChange={setIcs}
         multiline
       />
-      <Button
+      <AsyncButton
         title="Import"
         subtle
         disabled={!loaded || !ics.includes("BEGIN:VEVENT")}
-        onPress={() => void importIcs(ics).then(() => setIcs(""))}
+        action={async () => {
+          await importIcs(ics);
+          setIcs("");
+        }}
       />
 
       <Heading>Add one rotation</Heading>
@@ -161,7 +163,7 @@ export default function Rotations() {
       <Field label="Starts (YYYY-MM-DD)" value={start} onChange={setStart} />
       <Field label="Ends (YYYY-MM-DD)" value={end} onChange={setEnd} />
       {badDate(start, end)}
-      <Button
+      <AsyncButton
         title="Add rotation"
         subtle
         disabled={
@@ -171,8 +173,8 @@ export default function Rotations() {
           !validCaseDate(start) ||
           !validCaseDate(end)
         }
-        onPress={() =>
-          void add([
+        action={async () => {
+          await add([
             {
               id: `own-${Date.now()}`,
               name: name.trim(),
@@ -180,11 +182,10 @@ export default function Rotations() {
               start,
               end,
             },
-          ]).then(() => {
-            setName("");
-            setMessage("Rotation added.");
-          })
-        }
+          ]);
+          setName("");
+          setMessage("Rotation added.");
+        }}
       />
 
       <Heading>{`Schedule (${sorted.length})`}</Heading>
@@ -213,22 +214,27 @@ export default function Rotations() {
                       label="Service"
                       options={services}
                       value={r.service}
+                      // A refused choice is reported by StoreHealth (S-596).
                       onChange={(v) =>
-                        void rotationStore.update((list) =>
-                          list.map((x) =>
-                            x.id === r.id ? { ...x, service: v as Service } : x,
-                          ),
-                        )
+                        void rotationStore
+                          .update((list) =>
+                            list.map((x) =>
+                              x.id === r.id ? { ...x, service: v as Service } : x,
+                            ),
+                          )
+                          .catch(() => undefined)
                       }
                     />
-                    <Button
+                    <AsyncButton
                       title={`Remove ${r.name}`}
                       subtle
-                      onPress={() =>
-                        void rotationStore
-                          .update((list) => list.filter((x) => x.id !== r.id))
-                          .then(() => setChanging(""))
-                      }
+                      busyTitle="Removing…"
+                      action={async () => {
+                        await rotationStore.update((list) =>
+                          list.filter((x) => x.id !== r.id),
+                        );
+                        setChanging("");
+                      }}
                     />
                   </View>
                 </Appear>

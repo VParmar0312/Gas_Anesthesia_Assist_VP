@@ -123,7 +123,7 @@ test("S-409 to S-416: the wait ends when the time of day stands still", (t) => {
 
 test("S-412: deleting, moving, ticking, dismissing or accepting a line tells the guard", () => {
   const list = code("features/CaseSections.tsx");
-  assert.match(list, /spot\.changed\(\); if \(run\(\{ kind: "remove", index: k \}, ""\)\)/);
+  assert.match(list, /spot\.changed\(\); if \(\(await run\(\{ kind: "remove", index: k \}, ""\)\) === "saved"\)/);
   assert.match(list, /spot\.changed\(\); run\(\{ kind: "move", index: k, with: w \}, ""\);/);
   assert.match(list, /if \(ticked \|\| was\.some\(\(i\) => i\.suggested && !now\(i\)\?\.suggested\)\) spot\.changed\(\);/);
 });
@@ -184,8 +184,9 @@ test("S-414: Redo after undoing a removal takes the same lines off again", () =>
 });
 
 test("S-414, S-417: the case page's message carries its way back", () => {
-  assert.match(code("features/case/CaseHistory.tsx"), /say\(fontScale >= ACCESSIBILITY_SCALE \? "Undone\." : `Undone: \$\{c\.history\[k\]\.added\}\.`, \{ title: "Redo", onPress: \(\) => void save\(\(x\) => redoEvent\(x, c, k, new Date\(\)\)\), \}\)/);
-  assert.match(code("features/CaseSections.tsx"), /const ticked = view\.stage === "room" \? [^;]*: undefined;[\s\S]*say\([^;]*title: "Undo"/);
+  // S-595: each way back is handed to its own save too, so it is still offered when the phone refused it.
+  assert.match(code("features/case/CaseHistory.tsx"), /const redo: WayBack = \{ title: "Redo", onPress: \(\) => void save\(\(x\) => redoEvent\(x, c, k, new Date\(\)\), redo\), \}; say\(fontScale >= ACCESSIBILITY_SCALE \? "Undone\." : `Undone: \$\{c\.history\[k\]\.added\}\.`, redo\)/);
+  assert.match(code("features/CaseSections.tsx"), /const ticked = view\.stage === "room" \? [^;]*: undefined;[\s\S]*const undo: WayBack = \{ title: "Undo",[\s\S]*, undo\), \}; say\([^;]*, undo\);/);
   const page = code("features/case/CasePage.tsx");
   assert.match(page, /<CaseSay\.Provider value=\{say\}>/);
   assert.match(page, /<ScreenFooter> \{shown\.message \? <Toast \{\.\.\.shown\} \/> : null\}/);

@@ -1,10 +1,31 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable } from "./Pressable";
-import { useTheme } from "../components/ui";
+import { Notice, useTheme } from "../components/ui";
 import { Star } from "../components/ui/icons";
 import { preferencesStore, toggleFavorite, useStore } from "../services/data";
 import { feel } from "../services/haptics";
 import { useLock } from "./AppLock";
+import { refusedText } from "./case/undoDelete";
+
+// The star is drawn in the screen's bar, away from its page, so what it could not save is kept here for the page.
+let refused = { id: "", text: "" };
+const listeners = new Set<() => void>();
+const setRefused = (id: string, text: string) => {
+  refused = { id, text };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+const now = () => refused;
+
+/** S-596: first on every page with the star: the sentence for a star the phone refused to save. */
+export function FavoriteRefused({ id }: { id: string }) {
+  const last = useSyncExternalStore(subscribe, now, now);
+  useEffect(() => () => setRefused("", ""), [id]);
+  return last.id === id ? <Notice error appear>{last.text}</Notice> : null;
+}
 
 /**
  * S-008 (packet 008: "header icons for favourite and note, no full-width buttons"): a star in the page's top row.
@@ -27,11 +48,13 @@ export function FavoriteIcon({ id }: { id: string }) {
       hitSlop={4}
       onPress={async () => {
         setBusy(true);
+        setRefused("", "");
         try {
           await toggleFavorite(id);
           feel("draftSaved");
-        } catch {
+        } catch (e) {
           feel("saveFailed");
+          setRefused(id, refusedText(e));
         } finally {
           setBusy(false);
         }

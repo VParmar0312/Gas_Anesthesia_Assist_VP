@@ -21,7 +21,7 @@ import {
   AnticoagScenario,
 } from "../content/anticoagulation";
 import { AddToCase } from "./case/AddToCase";
-import { FavoriteIcon } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 export default function Anticoagulation() {
   const [scenario, setScenario] = useState({ ...emptyScenario }),
     [reviewed, setReviewed] = useState(false),
@@ -38,6 +38,7 @@ export default function Anticoagulation() {
       back
       actions={<FavoriteIcon id="anticoag" />}
     >
+      <FavoriteRefused id="anticoag" />
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" />
       <Notice caution>
         Guided source-review checklist. Choosing an agent shows its hold,

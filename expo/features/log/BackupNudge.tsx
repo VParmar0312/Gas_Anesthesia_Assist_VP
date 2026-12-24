@@ -33,7 +33,7 @@ export function BackupNudge() {
       <Txt>{line}</Txt>
       <Txt muted>{PHONE_BACKUP}</Txt>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        {/* A reason the button gives stands above it, no wider than the screen. */}
+        {/* A reason a button gives stands above it, no wider than the screen. */}
         <View style={{ gap: 8, maxWidth: "100%" }}>
           <AsyncButton
             subtle
@@ -42,12 +42,14 @@ export function BackupNudge() {
             action={async () => setLeft(await backUpGas())}
           />
         </View>
-        <AsyncButton
-          subtle
-          title="Not now"
-          label="Not now, back up later"
-          action={() => preferencesStore.update((p) => ({ ...p, backupNudgeHiddenAt: new Date().toISOString() }))}
-        />
+        <View style={{ gap: 8, maxWidth: "100%" }}>
+          <AsyncButton
+            subtle
+            title="Not now"
+            label="Not now, back up later"
+            action={() => preferencesStore.update((p) => ({ ...p, backupNudgeHiddenAt: new Date().toISOString() }))}
+          />
+        </View>
       </View>
     </View>
   );

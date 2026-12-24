@@ -5,7 +5,7 @@
  */
 import React from "react";
 import { View } from "react-native";
-import { Button, Card, Heading, Notice, Txt } from "../components/ui";
+import { AsyncButton, Card, Heading, Notice, Txt } from "../components/ui";
 import { aiConsentStore, useStore } from "../services/data";
 import {
   AI_FEATURES,
@@ -46,17 +46,17 @@ export default function AiConsent() {
                 <Txt size={15}>{`What is kept: ${f.kept}`}</Txt>
               </View>
               {on ? (
-                <Button
+                <AsyncButton
                   title="Stop sending"
                   subtle
-                  onPress={() =>
-                    void aiConsentStore.update((c) => withdraw(c, f.id))
+                  action={() =>
+                    aiConsentStore.update((c) => withdraw(c, f.id))
                   }
                 />
               ) : (
-                <Button
+                <AsyncButton
                   title="Allow"
-                  onPress={() => void aiConsentStore.update((c) => grant(c, f))}
+                  action={() => aiConsentStore.update((c) => grant(c, f))}
                 />
               )}
             </Card>

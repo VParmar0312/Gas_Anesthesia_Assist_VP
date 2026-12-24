@@ -17,6 +17,8 @@ import { addPreference, PREF_HINT, rewritePreference, takenOut } from "../../ser
 import { attendingPrefsStore } from "../../services/data";
 
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
+/** S-596: round a button in a row, so that the reason it gives when a save is refused is no wider than the screen. */
+const whole = { gap: 8, maxWidth: "100%" } as const;
 
 export default function AttendingCard() {
   const router = useRouter();
@@ -92,15 +94,19 @@ export default function AttendingCard() {
                     <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 12 }}>
                       <Field label="Preference" value={editing.text} onChange={(v) => setEditing({ item, text: v })} multiline />
                       <View style={row}>
-                        <AsyncButton
-                          title="Save change"
-                          action={async () => {
-                            const removed = await rewritePreference(name, item, editing.text);
-                            setEditing(null);
-                            setSaid({ message: `Changed.${takenOut(removed)}` });
-                          }}
-                        />
-                        <AsyncButton subtle danger title="Remove" label={`Remove: ${item}`} busyTitle="Removing…" action={() => remove(item)} />
+                        <View style={whole}>
+                          <AsyncButton
+                            title="Save change"
+                            action={async () => {
+                              const removed = await rewritePreference(name, item, editing.text);
+                              setEditing(null);
+                              setSaid({ message: `Changed.${takenOut(removed)}` });
+                            }}
+                          />
+                        </View>
+                        <View style={whole}>
+                          <AsyncButton subtle danger title="Remove" label={`Remove: ${item}`} busyTitle="Removing…" action={() => remove(item)} />
+                        </View>
                       </View>
                     </View>
                   ) : null}

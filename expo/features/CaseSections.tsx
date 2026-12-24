@@ -20,6 +20,7 @@ import { acgmeSpellingStore, myChecklistStore, preferencesStore, useStore } from
 import {
   alsoUpdateLabel,
   applyCaseEdit,
+  editOnto,
   listIdOf,
   ONLY_THIS_CASE,
   setAlsoUpdate,
@@ -77,7 +78,7 @@ import { lineGuard, spot } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
 import { useCaseRouter } from "./case/usePageCase";
-import { CaseSay } from "./case/usePageState";
+import { CaseSay, useKept, useRefused, type WayBack } from "./case/usePageState";
 import type { CaseTool } from "../content/caseTools";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { metrics } from "../constants/theme";
@@ -139,9 +140,12 @@ function itemChips(
     : undefined;
 }
 
+/** S-596: the case has the edit, and the phone refused it for the list the line came from. */
+const listNotSaved = (title: string) => `“${title}” was not saved; only this case changed.`;
+
 export function CaseSections({
   c,
-  save,
+  save: write,
   view,
   place = "page",
 }: {
@@ -152,6 +156,7 @@ export function CaseSections({
   place?: "page" | "or";
 }) {
   const large = place === "or";
+  const save = useKept(write);
   const router = useCaseRouter();
   const { open: openTool, sheet: toolSheet } = useToolOpener(c.id);
   const { data: prefs } = useStore(preferencesStore);
@@ -252,14 +257,15 @@ export function CaseSections({
     // S-412: what takes the place of a ticked, dismissed or accepted line is not tapped by a bounce, whatever it is.
     if (ticked || was.some((i) => i.suggested && !now(i)?.suggested)) spot.changed();
     if (!ticked) return;
-    say(fontScale >= ACCESSIBILITY_SCALE ? "Ticked." : tickedNote(ticked.text), {
+    const undo: WayBack = {
       title: "Undo",
       onPress: () =>
         void save((x) => {
           const k = x.checklist.findIndex((i) => i.done && i.text === ticked.text);
           return k < 0 ? x : toggleCaseItem(x, k, new Date());
-        }),
-    });
+        }, undo),
+    };
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Ticked." : tickedNote(ticked.text), undo);
   });
   const [said, setSaid] = useState("");
   const [adding, setAdding] = useState("");
@@ -271,44 +277,51 @@ export function CaseSections({
     setDraftText(c.checklist[k]?.text ?? "");
     setSaid("");
   };
+  const saveLists = (f: (v: MyChecklist[]) => MyChecklist[]) =>
+    myChecklistStore.update(f).then(
+      () => true,
+      () => false,
+    );
   /**
    * S-048: one edit on the case, and on the list the line came from when this case is set to "Also update" it.
-   * Returns false when nothing changed.
    */
-  const run = (edit: CaseEdit, nothing: string): boolean => {
+  const run = async (edit: CaseEdit, nothing: string): Promise<"saved" | "same" | "refused"> => {
     const now = new Date();
     const r = applyCaseEdit(c, lists, edit, staff, now);
     if (!r.changed) {
       setSaid(nothing);
-      return false;
+      return "same";
     }
+    if (!(await save((is) => editOnto(is, c, edit, staff, now)))) return "refused";
+    const updated =
+      r.lists === lists ||
+      (await saveLists((v) => v.map((l) => r.lists.find((x, k) => x !== lists[k] && x.id === l.id) ?? l)));
     const parts = [
       r.removed.length
         ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
         : "",
-      r.listUpdated ? `Also updated “${r.listUpdated}”.` : "",
+      r.listUpdated
+        ? updated
+          ? `Also updated “${r.listUpdated}”.`
+          : listNotSaved(r.listUpdated)
+        : "",
       r.listMissed
         ? `“${r.listMissed}” no longer has that line as it was; only this case changed.`
         : "",
     ];
     setSaid(parts.filter(Boolean).join(" "));
-    void save(() => r.case);
-    if (r.lists !== lists) {
-      const changed = r.lists.filter((l, k) => l !== lists[k]);
-      void myChecklistStore.update((v) =>
-        v.map((l) => changed.find((x) => x.id === l.id) ?? l),
-      );
-    }
-    return true;
+    return "saved";
   };
-  const saveEdit = (k: number) => {
+  // S-596: an edit the phone refused opens the editor again, with what was typed.
+  const saveEdit = async (k: number) => {
     setEditing(null);
-    run(
+    const done = await run(
       { kind: "edit", index: k, text: draftText },
       "Nothing changed: the text was empty, the same, or already on the list.",
     );
+    if (done === "refused") setEditing((open) => open ?? k);
   };
-  const remove = (k: number) => {
+  const remove = async (k: number) => {
     const item = c.checklist[k];
     const section = groups.find((g) => g.items.some((i) => i.k === k))?.section;
     if (!item || !section) return;
@@ -318,18 +331,17 @@ export function CaseSections({
       id && updatesList(c, id) ? lists.find((l) => l.id === id) : undefined;
     // S-412: the next line, its checkbox and its Delete move under the finger.
     spot.changed();
-    if (run({ kind: "remove", index: k }, ""))
+    if ((await run({ kind: "remove", index: k }, "")) === "saved")
       setDeletions((d) => [...d, { item, index: k, section, list }]);
   };
   /** S-048: a new line in place, after the last line drawn in the section. */
-  const addLine = (after: number) => {
-    if (
-      run(
-        { kind: "add", after, text: adding },
-        "Nothing added: the line was empty or already on the list.",
-      )
-    )
-      setAdding("");
+  const addLine = async (after: number) => {
+    const done = await run(
+      { kind: "add", after, text: adding },
+      "Nothing added: the line was empty or already on the list.",
+    );
+    // Words typed since stay.
+    if (done === "saved") setAdding((typed) => (typed === adding ? "" : typed));
   };
   const move = (k: number, w: number | undefined) => {
     if (w === undefined) return;
@@ -353,16 +365,14 @@ export function CaseSections({
       <Button
         subtle
         title="Undo delete"
-        onPress={() => {
-          const r = removed;
-          setDeletions((d) => d.slice(0, -1));
-          void save((x) => restoreCaseItem(x, r.item, r.index, new Date()));
+        onPress={async () => {
+          // S-595: refused, the Undo stays.
+          if (!(await save((x) => restoreCaseItem(x, removed.item, removed.index, new Date())))) return;
+          setDeletions((d) => d.filter((x) => x !== removed));
           // S-048: the list it was also taken out of gets its line back.
-          const prev = r.list;
-          if (prev)
-            void myChecklistStore.update((v) =>
-              v.map((l) => (l.id === prev.id ? prev : l)),
-            );
+          const prev = removed.list;
+          if (prev && !(await saveLists((v) => v.map((l) => (l.id === prev.id ? prev : l)))))
+            setSaid(listNotSaved(prev.title));
         }}
       />
     </View>
@@ -582,6 +592,7 @@ export function DepthRow({
 export function DepthChoice({ c, open }: { c: GasCase; open: boolean }) {
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
+  const refused = useRefused();
   if (!open || !c.checklist.length) return null;
   return (
     <Choice
@@ -595,7 +606,7 @@ export function DepthChoice({ c, open }: { c: GasCase; open: boolean }) {
           caseDepth: d as Depth,
           // S-010: a depth picked here is the resident's own; a later training answer leaves it alone.
           caseDepthFrom: undefined,
-        }))
+        })).catch(refused)
       }
     />
   );

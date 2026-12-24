@@ -8,6 +8,7 @@ import { useFilingReviews } from "./filing/useFilingReviews";
 import React from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { Pressable } from "./Pressable";
+import { refusedText } from "./case/undoDelete";
 import { Revealed } from "./Refused";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
@@ -271,7 +272,7 @@ export function WeeklyReminderOptIn() {
           subtle
           title="Remind me on Sundays"
           hint="A local reminder when cases are ready to file."
-          onPress={() => void turnOn()}
+          onPress={() => void turnOn().catch((e) => setNote(refusedText(e)))}
         />
       ) : null}
       {note ? <Notice>{note}</Notice> : null}
@@ -321,11 +322,14 @@ export function ShiftReminderSettings() {
         shiftReminder(workspaceStore.snapshot().data, new Date(), kept),
       );
   };
-  const pickTime = (v: string) =>
-    filingReminderStore.update((s) => ({
+  const pickTime = (v: string) => {
+    setNote(undefined);
+    return filingReminderStore.update((s) => ({
       ...s,
       shiftHour: SHIFT_HOURS.find((h) => shiftLabel(h) === v),
     }));
+  };
+  const refused = (e: unknown) => setNote(refusedText(e));
   return (
     <View style={{ gap: 12 }}>
       <Choice
@@ -333,14 +337,14 @@ export function ShiftReminderSettings() {
         display={sentence}
         options={["off", "on"]}
         value={hour ? "on" : "off"}
-        onChange={(v) => void turn(v)}
+        onChange={(v) => void turn(v).catch(refused)}
       />
       {hour ? (
         <Choice
           label="Reminder time"
           options={SHIFT_HOURS.map(shiftLabel)}
           value={shiftLabel(hour)}
-          onChange={(v) => void pickTime(v)}
+          onChange={(v) => void pickTime(v).catch(refused)}
         />
       ) : null}
       {note ? (

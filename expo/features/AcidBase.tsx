@@ -18,7 +18,7 @@ import {
 import { AddToCase } from "./case/AddToCase";
 import { ReadingToNotes } from "./case/DoseToNotes";
 import { abgNoteLine } from "../content/caseNow";
-import { FavoriteIcon } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 const fields = {
   gas: [
     ["ph", "Arterial pH", "pH units"],
@@ -71,6 +71,7 @@ export default function AcidBase() {
       back
       actions={<FavoriteIcon id="abg" />}
     >
+      <FavoriteRefused id="abg" />
       <Badge label="ADULT ARTERIAL SAMPLES" />
       <Notice caution>
         Confirm sample type, timing, units and clinical context. Input limits

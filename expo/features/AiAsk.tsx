@@ -7,7 +7,7 @@
 import React from "react";
 import { View } from "react-native";
 import { useSheetExit } from "./CaseEditorSheet";
-import { Button, Card, Txt } from "../components/ui";
+import { AsyncButton, Button, Card, Txt } from "../components/ui";
 import {
   AI_FEATURES,
   AiFeatureId,
@@ -39,9 +39,9 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
           <Txt size={15}>{`Where it goes: ${f.to}`}</Txt>
           <Txt size={15}>{`What is kept: ${f.kept}`}</Txt>
         </View>
-        <Button
+        <AsyncButton
           title="Allow suggestions"
-          onPress={() => void aiConsentStore.update((c) => grant(c, f))}
+          action={() => aiConsentStore.update((c) => grant(c, f))}
         />
         <Txt muted size={13}>
           You can stop this any time in Preferences.

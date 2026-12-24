@@ -188,7 +188,7 @@ export default function CaseChecklistView({
       <Private fallback={null}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {/* S-062: the favourite is the header star (features/FavoriteIcon.tsx), as on every Library page. */}
-        <View style={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, gap: 8, maxWidth: "100%" }}>
           {/* S-046a: packet 029 §1 names the copy "Make it mine" on Library setup pages. */}
           <AsyncButton
             title="Make it mine"

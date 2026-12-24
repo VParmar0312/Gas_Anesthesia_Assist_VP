@@ -9,7 +9,9 @@
 import { listsCases } from "../content/acgme/caseList";
 import { maskDates, maskUnknownWords } from "../content/acgme/maskNames";
 import { type OpenCapture, releaseAllCaptures } from "../content/captureHold";
+import type { GasCase } from "../content/caseWorkspace";
 import { localDate } from "../content/serviceDay";
+import { pack } from "../content/storedCase";
 import { isSampleBuild } from "../content/welcomeDemo";
 import { readCapture } from "../features/capture/readCapture";
 import { gasStorage } from "./data";
@@ -60,6 +62,40 @@ export function stillHolds(text: string, kept: string): boolean {
   return words.filter((w) => now.has(w)).length * 2 >= words.length;
 }
 
+/** What stands where something was taken out: "[NAME]", "[AGE>89]". */
+const TAKEN_OUT = /\[[^\]]*\]/g;
+/** The words of a text in small letters, without the marks of what was taken out. */
+const wordsOf = (text = "") => text.replace(TAKEN_OUT, " ").toLowerCase().match(/\w+/g) ?? [];
+/** The same in their order, with "|" for an empty line: a plan added to a case stands between two of them. */
+const inOrder = (text: string) => ["", ...(text.replace(/\n\s*\n/g, "|").toLowerCase().match(/\w+|\|/g) ?? []), ""].join(" ");
+/**
+ * S-598: the case is there and its note too, as Gas was closed, or the phone refused, before the note went. True when a
+ * case made since the note was kept holds its words. A case started from a few words says them in its first line of
+ * history, without the age and the hour, so there figures are left aside.
+ * A note to add to one case ("K 3.4") often has the words of the plan already there ("K 4.2, ASA 3"), so it counts as
+ * used only when a plan was added since and the note is one of the case's plans, whole.
+ */
+export function noteUsed(note: CaptureNote, into: string, cases: GasCase[]): boolean {
+  const words = wordsOf(note.text);
+  const inText = (text: string | undefined, wanted: string[]) => {
+    const held = new Set(wordsOf(text));
+    return wanted.length > 0 && wanted.every((w) => held.has(w));
+  };
+  const isPlanOf = (c: GasCase) => {
+    const plans = inOrder(`|${c.planText}|`);
+    return words.length > 0 && `|${note.text}|`.split(TAKEN_OUT).every((part) => plans.includes(inOrder(part)));
+  };
+  return cases.some((c) =>
+    into
+      ? c.id === into &&
+        // The source addPlanText gives; a tick, an undo or suggestions that arrive write other lines.
+        c.history.some((e) => /^plan-\d/.test(e.source ?? "") && Date.parse(e.at) >= note.at) &&
+        isPlanOf(c)
+      : Date.parse(c.createdAt) >= note.at &&
+        (inText(c.planText, words) || inText(c.history[0]?.added, words.filter((w) => !/^\d/.test(w)))),
+  );
+}
+
 const isDay = (v: unknown) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 function readNotes(raw: string): Notes {
   const { version, notes } = JSON.parse(raw);
@@ -80,14 +116,18 @@ export class CaptureNotes {
   private loading?: Promise<void>;
   /** The key may be in storage. */
   private stored = false;
+  /** S-598: the last write was refused, so storage does not hold what memory does; the next save writes again. */
+  private unsaved = false;
   private queue: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   /** The last draft cleaned: iOS says "inactive" and then "background", and reading a long note takes time. */
   private cleaned = { from: "", text: "" };
   constructor(private kv: NoteStorage) {}
 
+  /** A page that opens asks for the note once more when the first read failed. */
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
+    void this.load();
     return () => {
       this.listeners.delete(listener);
     };
@@ -99,13 +139,20 @@ export class CaptureNotes {
   };
   load = (): Promise<void> =>
     (this.loading ??= (async () => {
+      let raw: string | null;
       try {
-        const raw = await this.kv.getItem(CAPTURE_NOTE_KEY);
-        this.stored = raw !== null;
-        if (raw !== null) this.notes = new Map(Object.entries(readNotes(raw)));
+        raw = await this.kv.getItem(CAPTURE_NOTE_KEY);
       } catch {
-        // Damaged or unreadable: nothing is offered, and the next write replaces or removes it.
-        this.stored = true;
+        // S-597: not read, so not known to be damaged: it stays, and is read again when next asked for.
+        this.loading = undefined;
+        return;
+      }
+      this.stored = raw !== null;
+      try {
+        // A note kept in memory while storage could not be read is newer.
+        if (raw !== null) this.notes = new Map([...Object.entries(readNotes(raw)), ...this.notes]);
+      } catch {
+        // Damaged: nothing is offered, and the next write replaces or removes it.
       }
       this.loaded = true;
       this.listeners.forEach((f) => f());
@@ -115,16 +162,16 @@ export class CaptureNotes {
   /** Writes what memory holds when its turn comes, so an older write never lands after a newer change. */
   private write(): Promise<void> {
     const run = this.queue.then(async () => {
+      this.unsaved = true;
       if (this.notes.size) {
         this.stored = true;
-        await this.kv.setItem(
-          CAPTURE_NOTE_KEY,
-          JSON.stringify({ version: 1, notes: Object.fromEntries(this.notes) }),
-        );
+        // S-597: padded, so a long note that gets short stays in its file, which iOS replaces whole.
+        await this.kv.setItem(CAPTURE_NOTE_KEY, pack({ version: 1, notes: Object.fromEntries(this.notes) }));
       } else if (this.stored) {
         await this.kv.removeItem(CAPTURE_NOTE_KEY);
         this.stored = false;
       }
+      this.unsaved = false;
     });
     this.queue = run.catch(() => undefined);
     return run;
@@ -134,7 +181,7 @@ export class CaptureNotes {
     if (!this.loaded) await this.load();
     const changed = edit();
     if (changed) this.listeners.forEach((f) => f());
-    if (changed || (this.stored && !this.notes.size)) await this.write().catch(() => undefined);
+    if (changed || this.unsaved) await this.write().catch(() => undefined);
   }
 
   private clean(draft: OpenCapture, staff: string[]): string {

@@ -24,7 +24,7 @@ import { RelatedRow } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
 import { Highlighted } from "./CaseChecklist";
 import { EntryNoteCard, NoteIcon } from "./EntryNote";
-import { FavoriteIcon } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 import { DoseForWeight } from "./DoseForWeight";
 import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
@@ -173,6 +173,7 @@ export default function DrugDetail(
         </>
       }
     >
+      <FavoriteRefused id={id} />
       <Panel
         title="Dosing context"
         subtitle={page.scope}

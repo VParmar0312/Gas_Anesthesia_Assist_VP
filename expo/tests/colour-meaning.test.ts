@@ -739,10 +739,10 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // The rose error alert (accessibilityRole alert), counted per file.
     error: {
       "app/(tabs)/log/index.tsx": 1,
-      "app/(tabs)/log/rotations.tsx": 1,
       "app/(tabs)/or/block-checklist.tsx": 1,
       "app/(tabs)/or/crisis/[protocolId].tsx": 1,
-      "app/(tabs)/or/index.tsx": 2,
+      // S-596: the third is glove mode or OR-dim, a choice the phone could not save.
+      "app/(tabs)/or/index.tsx": 3,
       // U4.1 (S-085): a delete the phone refused, said on Plan where the case shows again (S-139).
       "app/(tabs)/plan/index.tsx": 1,
       // U3.7 fix pass (S-083): the second is Preferences' main site or usual attending refused as patient
@@ -763,6 +763,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/DoseForWeight.tsx": 1,
       // S-237: a Resume that the phone could not save.
       "features/EarlierEvent.tsx": 1,
+      // S-596: a favourite the phone could not save, said on the page under the star.
+      "features/FavoriteIcon.tsx": 1,
       "features/Feedback.tsx": 1,
       "features/LogFlow.tsx": 1,
       "features/log/QuickLog.tsx": 1,

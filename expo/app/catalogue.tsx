@@ -76,6 +76,7 @@ import { Pill, Stethoscope } from "../components/ui/icons";
 import { roleNames, roles, textRoles } from "../constants/theme";
 import { flagNames, flagSwitchesShown } from "../content/flags";
 import { setFlag, useFlags } from "../services/flags";
+import { StoreHealth } from "../features/StoreHealth";
 
 const tones: Tone[] = ["teal", "blue", "purple", "amber", "rose", "green", "slate"];
 const noop = () => {};
@@ -519,8 +520,9 @@ export default function Catalogue() {
       {flagSwitchesShown({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile }) && (
         <>
           <Heading>Flags</Heading>
+          <StoreHealth />
           {flagNames.map((n) => (
-            <Check key={n} label={n} checked={flags[n]} onPress={() => void setFlag(n, !flags[n])} />
+            <Check key={n} label={n} checked={flags[n]} onPress={() => void setFlag(n, !flags[n]).catch(() => undefined)} />
           ))}
         </>
       )}

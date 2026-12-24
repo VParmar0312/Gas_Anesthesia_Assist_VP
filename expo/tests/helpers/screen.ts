@@ -13,6 +13,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import ts from "typescript";
 import { IosStorage, type Disk } from "./iosStorage";
 
+/** The text size the screens are drawn at; a test that changes it puts 1 back. */
+export const textSize = { scale: 1 };
+
 type Node = { type: unknown; props: Record<string, any>; key?: unknown };
 const element = (type: unknown, props: object, key?: unknown) => ({ type, props, key });
 type Data = typeof import("../../services/data");
@@ -87,7 +90,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
   };
   const react = {
     Fragment: "Fragment",
-    Children: { toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
+    Children: { map: (x: unknown, f: any) => [x].flat(Infinity).map(f), toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
     useState: (v: unknown) => {
       const i = keep(() => (typeof v === "function" ? v() : v));
       const own = slots;
@@ -97,6 +100,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     useMemo: (f: () => unknown, deps: unknown[]) => (asReact ? memo(f, deps) : f()),
     useId: () => slots[keep(() => `:r${ids++}:`)],
     useCallback: (f: unknown, deps: unknown[]) => (asReact ? memo(() => f, deps) : f),
+    useDeferredValue: (v: unknown) => v,
     useEffectEvent: (f: unknown) => f,
     useEffect: (f: () => unknown, deps?: unknown[]) => {
       if (!effects) return;
@@ -144,9 +148,10 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     "react-native": names({
       AccessibilityInfo: { announceForAccessibility: (text: string) => void spoken.push(text) },
       AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
+      Keyboard: { dismiss() {}, metrics: () => undefined },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },
       StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
-      useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 1 }),
+      useWindowDimensions: () => ({ width: 375, height: 667, fontScale: textSize.scale }),
     }),
     "services/haptics": { feel: () => {} },
     "services/data": {
@@ -171,6 +176,8 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       const full = own ? (name.startsWith("@/") ? join(ROOT, name.slice(2)) : resolve(dirname(path), name)) : name;
       const id = own ? relative(ROOT, full) : name;
       const isDrawn = given[id] === DRAWN;
+      // A picture is a number, as in React Native.
+      if (id.startsWith("assets/")) return 0;
       if (id in given && !isDrawn) return given[id];
       if (!own || !isDrawn && /^(app|components|features)\//.test(id) && !/\/use[A-Z]\w+$/.test(id)) return names(KIT);
       const at = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map((x) => full + x).find((x) => /\.tsx?$/.test(x) && ts.sys.fileExists(x))!;
@@ -193,7 +200,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     for (const f of due.splice(0)) f();
     return tree;
   };
-  /** The screen goes away: the clean-up of every effect. */
+  /** The screen goes away: the clean-up of every effect, and no store is listened to. */
   const close = () => [...parts.values()].flat().forEach((x) => [x?.undo, x?.leave].forEach((f) => typeof f === "function" && f()));
   return { module, draw, close, spoken };
 }

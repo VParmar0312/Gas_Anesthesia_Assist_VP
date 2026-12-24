@@ -1,6 +1,10 @@
 /** U2.7: the case page's short-lived state, kept out of CasePage.tsx (400-line limit, U2.1). */
-import { createContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useWindowDimensions } from "react-native";
 import { useIsFocused, useNavigation } from "expo-router";
+import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
+import type { GasCase } from "../../content/caseWorkspace";
+import { feel } from "../../services/haptics";
 import { markRoom } from "./saveCase";
 import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 
@@ -8,9 +12,32 @@ import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 export const FEEDBACK_MS = 6000;
 
 /** One way back from what was just done, on the message that says it. */
-type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
+export type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
 /** S-414, S-417: how a part of the case page says what it did, with its way back. */
 export const CaseSay = createContext<(text: string, back?: WayBack) => void>(() => undefined);
+
+/** S-596: the page says that the phone refused a change. Short at the accessibility sizes, where the reason ran off the screen. */
+export function useRefused() {
+  const say = useContext(CaseSay);
+  const { fontScale } = useWindowDimensions();
+  return (e: unknown, back?: WayBack) => {
+    feel("saveFailed");
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Not saved. Try again." : refusedText(e), back);
+  };
+}
+
+/** S-596: a change no button of its own reports: true once the phone kept it, else the page says why, with `back` still offered. */
+export function useKept(write: (f: (x: GasCase) => GasCase) => Promise<unknown>) {
+  const refused = useRefused();
+  return (f: (x: GasCase) => GasCase, back?: WayBack) =>
+    write(f).then(
+      () => true,
+      (e) => {
+        refused(e, back);
+        return false;
+      },
+    );
+}
 
 /** S-241: true while the case page shows In room, for the parts that save by themselves. */
 export const InRoom = createContext(false);

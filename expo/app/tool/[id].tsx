@@ -4,7 +4,7 @@ import { toolDefinitions } from "../../content/tools";
 import { choicesFromParams, prefillFromParams } from "../../content/caseSizing";
 import { Screen, Txt } from "../../components/ui";
 import { OrOriginPalette, useBarPalette } from "../../components/shell/OrOriginPalette";
-import { FavoriteIcon } from "../../features/FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused } from "../../features/FavoriteIcon";
 import { SearchLibraryButton } from "../../features/SearchLibraryButton";
 import { ToolPanel } from "../../features/ToolPanel";
 import { crashProbe } from "../../features/dev/crashProbe";
@@ -42,6 +42,7 @@ function ToolPage() {
       // S-055, S-008: a saved tool shows in Today's favorites strip and Library's Favorites; the star sits in the header.
       actions={<FavoriteIcon id={tool.id} />}
     >
+      <FavoriteRefused id={tool.id} />
       <ToolPanel
         key={params.id}
         id={params.id}

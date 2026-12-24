@@ -437,11 +437,12 @@ export default function CasePlan() {
         {phrases.map((p) => (
           <React.Fragment key={p.id}>
             <Txt>{`.${p.key} — ${p.text}`}</Txt>
-            <Button
+            <AsyncButton
               subtle
               title={`Remove .${p.key}`}
-              onPress={() =>
-                void phraseStore.update((all) =>
+              busyTitle="Removing…"
+              action={() =>
+                phraseStore.update((all) =>
                   all.filter((x) => x.id !== p.id),
                 )
               }

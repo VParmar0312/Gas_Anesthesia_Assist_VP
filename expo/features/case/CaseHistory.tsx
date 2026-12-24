@@ -10,7 +10,7 @@ import { lockedNow } from "../AppLock";
 import { unsavedNotes } from "./CaseNotes";
 import { friendlyTime } from "./caseStatus";
 import { createUndoDelete } from "./undoDelete";
-import { CaseSay } from "./usePageState";
+import { CaseSay, useKept, type WayBack } from "./usePageState";
 
 /**
  * U2.7: the one pending-delete list, kept at module level so a delete started on the OR tab's case still commits (or is
@@ -40,7 +40,7 @@ caseDeletes.onFailed(() => feel("saveFailed"));
  */
 export function CaseHistory({
   c,
-  save,
+  save: write,
   onDeleted,
   mayGoBack,
 }: {
@@ -53,15 +53,17 @@ export function CaseHistory({
   // S-356: a sent case keeps its entry's details, so a step that filled some has nothing to take back.
   const undo = undoable(c).filter((k) => !c.history[k].fields?.length || !c.loggedAt || !maybeSent(c.draft.caseId));
   const say = useContext(CaseSay);
+  const save = useKept(write);
   const { fontScale } = useWindowDimensions();
   // S-414: an undo can take off a whole checklist, so it says so and can be taken back. At the accessibility sizes
   // without the setup's name, which would push Redo off the screen.
   const takeOff = async (k: number) => {
-    await save((x) => undoEvent(x, k, new Date()));
-    say(fontScale >= ACCESSIBILITY_SCALE ? "Undone." : `Undone: ${c.history[k].added}.`, {
+    if (!(await save((x) => undoEvent(x, k, new Date())))) return;
+    const redo: WayBack = {
       title: "Redo",
-      onPress: () => void save((x) => redoEvent(x, c, k, new Date())),
-    });
+      onPress: () => void save((x) => redoEvent(x, c, k, new Date()), redo),
+    };
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Undone." : `Undone: ${c.history[k].added}.`, redo);
   };
   const { data: log } = useStore(acgmeCaseStore);
   useStore(filingStore); // `maybeSent` reads it

@@ -40,6 +40,7 @@ import { useSeenAt } from "../../../features/useSeenAt";
 import { CasePage } from "../../../features/case/CasePage";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { caseSubtitle, statusWord } from "../../../features/case/caseStatus";
+import { refusedText } from "../../../features/case/undoDelete";
 import {
   loggedCaseCard,
   otherCaseCard,
@@ -362,6 +363,11 @@ function RoomRow({ children }: { children: React.ReactNode }) {
   const glove = usePreference("glove") === "on";
   const dim: OrDimSetting = usePreference("orDim") ?? "auto";
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState("");
+  const keep = (write: Promise<void>) => {
+    setFailed("");
+    write.catch((e) => setFailed(refusedText(e)));
+  };
   const { fontScale } = useWindowDimensions();
   // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
   const nativeShell = useNativeShellPossible();
@@ -407,10 +413,10 @@ function RoomRow({ children }: { children: React.ReactNode }) {
             value={glove ? "on" : "off"}
             display={sentence}
             onChange={(v) =>
-              void preferencesStore.update((x) => ({
+              keep(preferencesStore.update((x) => ({
                 ...x,
                 glove: v as (typeof GLOVE_SETTINGS)[number],
-              }))
+              })))
             }
           />
           <Choice
@@ -419,12 +425,13 @@ function RoomRow({ children }: { children: React.ReactNode }) {
             value={dim}
             display={sentence}
             onChange={(v) =>
-              void preferencesStore.update((x) => ({
+              keep(preferencesStore.update((x) => ({
                 ...x,
                 orDim: v as OrDimSetting,
-              }))
+              })))
             }
           />
+          {failed ? <Notice error appear>{failed}</Notice> : null}
           <Txt muted size={15}>
             Auto dims this tab whenever Gas is dark.
           </Txt>

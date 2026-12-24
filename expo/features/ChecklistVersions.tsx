@@ -33,6 +33,8 @@ import { describeFindings, type Finding } from "../utils/deidentify";
 /** U2.3c (D-60): a save that removed identifiers is a caution (amber, with its icon); the plain confirmation is slate. */
 const REMOVED_BEFORE_SAVING = "Removed before saving: ";
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
+/** S-596: round a button in a row, so that the reason it gives when a save is refused is no wider than the screen. */
+const whole = { gap: 8, maxWidth: "100%" } as const;
 const col = { flexGrow: 1, flexBasis: 140, gap: 2 } as const;
 const short = (t: string) => (t.length > 60 ? `${t.slice(0, 59)}…` : t);
 
@@ -45,8 +47,9 @@ export function GasUpdates({ list }: { list: MyChecklist }) {
   const current = list.from ? checklistFor(list.from) : undefined;
   const changes = setupChanges(list, current);
   if (!current || !changes.length) return null;
+  // A refused save is reported by the page's StoreHealth (S-596).
   const act = (ch: SetupChange, f: typeof takeChange | typeof keepMine) =>
-    void saveList(list.id, (l) => f(l, ch, current, new Date()));
+    void saveList(list.id, (l) => f(l, ch, current, new Date())).catch(() => undefined);
   return (
     <>
       <Button
@@ -189,48 +192,52 @@ export function ListVersions({ list }: { list: MyChecklist }) {
             phone.
           </Txt>
           <View style={row}>
-            <AsyncButton
-              title="Make version"
-              action={async () => {
-                const r = newVersion(
-                  lists,
-                  list,
-                  { attending: a, site: s },
-                  keep,
-                  `my-${Date.now()}`,
-                  new Date(),
-                );
-                if (!r.list)
-                  throw Error("Type an attending or a site for the version.");
-                const made = r.list;
-                await myChecklistStore.update((v) => [made, ...v]);
-                setAttending(null);
-                setSite(null);
-                said(r.removed, `Made “${made.title}”.`);
-                router.push(`/my-checklists/${made.id}`);
-              }}
-            />
-            {list.versionOf ? (
+            <View style={whole}>
               <AsyncButton
-                subtle
-                title="Save tags"
+                title="Make version"
                 action={async () => {
-                  let removed: Finding[] = [];
-                  await saveList(list.id, (l) => {
-                    const r = setTags(
-                      l,
-                      { attending: a, site: s },
-                      keep,
-                      new Date(),
-                    );
-                    removed = r.removed;
-                    return r.list;
-                  });
+                  const r = newVersion(
+                    lists,
+                    list,
+                    { attending: a, site: s },
+                    keep,
+                    `my-${Date.now()}`,
+                    new Date(),
+                  );
+                  if (!r.list)
+                    throw Error("Type an attending or a site for the version.");
+                  const made = r.list;
+                  await myChecklistStore.update((v) => [made, ...v]);
                   setAttending(null);
                   setSite(null);
-                  said(removed, "Tags saved.");
+                  said(r.removed, `Made “${made.title}”.`);
+                  router.push(`/my-checklists/${made.id}`);
                 }}
               />
+            </View>
+            {list.versionOf ? (
+              <View style={whole}>
+                <AsyncButton
+                  subtle
+                  title="Save tags"
+                  action={async () => {
+                    let removed: Finding[] = [];
+                    await saveList(list.id, (l) => {
+                      const r = setTags(
+                        l,
+                        { attending: a, site: s },
+                        keep,
+                        new Date(),
+                      );
+                      removed = r.removed;
+                      return r.list;
+                    });
+                    setAttending(null);
+                    setSite(null);
+                    said(removed, "Tags saved.");
+                  }}
+                />
+              </View>
             ) : null}
           </View>
         </>

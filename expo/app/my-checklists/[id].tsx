@@ -68,6 +68,8 @@ import { Private, useLock } from "../../features/AppLock";
 import { lockedTitle } from "../../content/checklistVersions";
 
 const row = { flexDirection: "row", flexWrap: "wrap", gap: 8 } as const;
+/** S-596: round a button in a row, so that the reason it gives when a save is refused is no wider than the screen. */
+const whole = { gap: 8, maxWidth: "100%" } as const;
 const removedNote = (removed: Finding[]) =>
   removed.length ? `Removed before saving: ${describeFindings(removed)}.` : "";
 const short = (t: string) => (t.length > 40 ? `${t.slice(0, 39)}…` : t);
@@ -129,17 +131,19 @@ const ItemRow = React.memo(function ItemRow({
             autoFocus
           />
           <View style={row}>
-            <AsyncButton
-              title="Save item"
-              action={async () => {
-                if (!editorText.trim())
-                  throw Error("An item needs words. To delete it, tap Remove.");
-                await saveTyped((l) =>
-                  editItem(l, pi, ii, editorText, new Date()),
-                );
-                setItem(null);
-              }}
-            />
+            <View style={whole}>
+              <AsyncButton
+                title="Save item"
+                action={async () => {
+                  if (!editorText.trim())
+                    throw Error("An item needs words. To delete it, tap Remove.");
+                  await saveTyped((l) =>
+                    editItem(l, pi, ii, editorText, new Date()),
+                  );
+                  setItem(null);
+                }}
+              />
+            </View>
             <Button
               subtle
               title="Cancel"
@@ -263,16 +267,18 @@ const PhaseBlock = React.memo(function PhaseBlock({
             autoFocus
           />
           <View style={row}>
-            <AsyncButton
-              title="Save phase name"
-              action={async () => {
-                if (!renaming.trim()) throw Error("Type a phase name first.");
-                await saveTyped((l) =>
-                  renamePhase(l, pi, renaming, new Date()),
-                );
-                setRenaming(null);
-              }}
-            />
+            <View style={whole}>
+              <AsyncButton
+                title="Save phase name"
+                action={async () => {
+                  if (!renaming.trim()) throw Error("Type a phase name first.");
+                  await saveTyped((l) =>
+                    renamePhase(l, pi, renaming, new Date()),
+                  );
+                  setRenaming(null);
+                }}
+              />
+            </View>
             <Button
               subtle
               title="Cancel"
@@ -427,27 +433,29 @@ export default function MyChecklistScreen() {
   const [deleted, setDeleted] = useState<DeletedList | null>(null);
   const [undo, setUndo] = useState<ListUndo | null>(null);
   // Stable across renders (they read the list from the store, not from this render), so memoised rows stay put.
-  const save = useCallback<Save>(
+  const write = useCallback<Save>(
     async (f) => {
-      setUndo(null);
       await myChecklistStore.update((v) =>
         v.map((l) => (l.id === id ? f(l) : l)),
       );
+      setUndo(null);
     },
     [id],
   );
+  /** A tick, a move or a fold: StoreHealth at the top of the page says when the phone refused it (S-596). */
+  const save = useCallback<Save>((f) => write(f).catch(() => undefined), [write]);
   /** Runs an edit that de-identifies typed text, then says what was removed (or clears the note). */
   const saveTyped = useCallback<SaveTyped>(
     async (f) => {
       let removed: Finding[] = [];
-      await save((l) => {
+      await write((l) => {
         const r = f(l);
         removed = r.removed;
         return r.list;
       });
       setNote(removedNote(removed));
     },
-    [save],
+    [write],
   );
   /** An edit that can lose work (Remove, Delete phase, Untick everything) offers Undo at the bottom of the screen. */
   const undoable = useCallback<Undoable>(
@@ -463,8 +471,8 @@ export default function MyChecklistScreen() {
           }),
         )
         .then(() => setUndo(u))
-        // A refused write is reported by StoreHealth (Y-07b); there is then nothing to undo.
-        .catch(() => setUndo(null));
+        // A refused write is reported by StoreHealth (Y-07b), and the Undo of the edit before it stays.
+        .catch(() => undefined);
     },
     [id],
   );
@@ -488,6 +496,7 @@ export default function MyChecklistScreen() {
           <StoreHealth />
         ) : deleted ? (
           <>
+            <StoreHealth />
             <Notice appear>
               {`Deleted “${titleOf(deleted.list)}”.` +
                 (() => {
@@ -502,10 +511,13 @@ export default function MyChecklistScreen() {
             <Button
               title="Undo delete"
               label={`Undo delete: ${titleOf(deleted.list)}`}
+              // S-595: a write the phone refuses is reported by StoreHealth, and the Undo stays.
               onPress={() => {
                 const d = deleted;
-                setDeleted(null);
-                void myChecklistStore.update((v) => restoreList(v, d));
+                void myChecklistStore.update((v) => restoreList(v, d)).then(
+                  () => setDeleted(null),
+                  () => undefined,
+                );
               }}
             />
             <Button
@@ -534,6 +546,7 @@ export default function MyChecklistScreen() {
       subtitle={[n ? `${d} of ${n} done` : "No items yet", locked ? "" : usageLine(listUsage(list.id, cases))].filter(Boolean).join(" · ")}
       back
     >
+      <StoreHealth />
       {note ? <Notice caution>{note}</Notice> : null}
       {source ? (
         <Button
@@ -720,7 +733,8 @@ export default function MyChecklistScreen() {
                           : "The list changed since, so it was not undone.",
                       ),
                     )
-                    .catch(() => undefined);
+                    // S-595: refused, the Undo comes back.
+                    .catch(() => setUndo(u));
                 }}
               />
             </View>

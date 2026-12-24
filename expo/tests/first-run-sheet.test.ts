@@ -212,7 +212,9 @@ test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts 
   assert.match(sheet, /useEffect\(\(\) => \{ \/\/ [^\n]*?if \(open && Platform\.OS === "web"\) \(title\.current as unknown as \{ focus\?: \(\) => void \} \| null\)\?\.focus\?\.\(\); \}, \[open\]\);/);
   assert.equal((sheet.match(/NO_FOCUS_RING/g) ?? []).length, 3, "defined once, used twice: the scroll area and the title");
   // Skip and Done both end it (trainingAsked); Done keeps the site and attending.
-  assert.match(sheet, /const skip = \(\) => void preferencesStore\.update\(\(v\) => \(\{ \.\.\.v, trainingAsked: true \}\)\);/);
+  // S-596: through `keep`, which says in the sheet when the phone refused the write.
+  assert.match(sheet, /const skip = \(\) => keep\(\(v\) => \(\{ \.\.\.v, trainingAsked: true \}\)\);/);
+  assert.match(sheet, /void preferencesStore\.update\(change\)\.catch\(\(e\) => setProblem\(refusedText\(e\)\)\);/);
   // The role writes the depth as the Today card does; the CA chip writes the residency start through caYearStart.
   assert.match(sheet, /withTrainingDepth\(\{ \.\.\.v, role: role as typeof v\.role \}, today\)/);
   // Fix pass 2 (density): one-word role chips ("Resident"), as Preferences' Home workspace reads, so the three fit one

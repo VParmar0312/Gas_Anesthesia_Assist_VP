@@ -292,3 +292,29 @@ export function applyCaseEdit(
     listUpdated: l.title,
   };
 }
+
+/**
+ * An edit aimed at a line of the case as it was drawn, made on the case as it is now: a line added, or a plan's lines that
+ * came, while the last save was still running stay. A line gone since is not edited; a new line then goes last.
+ */
+export function editOnto(now: GasCase, drawn: GasCase, edit: CaseEdit, keepNames: string[], at: Date): GasCase {
+  const here = (k: number) => {
+    const line = drawn.checklist[k];
+    const same = now.checklist.indexOf(line);
+    return same >= 0 ? same : now.checklist.findIndex((x) => x.text === line?.text && x.phase === line.phase);
+  };
+  /** After the lines added there since, so that they stay in the order they were typed. */
+  const after = (k: number) => {
+    const isNew = (x?: CaseItem) => !!x && !drawn.checklist.some((y) => y.text === x.text);
+    let at = here(k) < 0 ? now.checklist.length - 1 : here(k);
+    while (isNew(now.checklist[at + 1])) at++;
+    return at;
+  };
+  const aimed: CaseEdit =
+    edit.kind === "add"
+      ? { ...edit, after: after(edit.after) }
+      : edit.kind === "move"
+        ? { ...edit, index: here(edit.index), with: here(edit.with) }
+        : { ...edit, index: here(edit.index) };
+  return applyCaseEdit(now, [], aimed, keepNames, at).case;
+}

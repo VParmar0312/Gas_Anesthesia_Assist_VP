@@ -82,7 +82,7 @@ import {
   releaseCapture,
 } from "../../content/captureHold";
 import { timeWords } from "../../content/sharedValues";
-import { captureNote, type CaptureNote, stillHolds } from "../../services/captureNote";
+import { captureNote, type CaptureNote, noteUsed, stillHolds } from "../../services/captureNote";
 import * as Clipboard from "expo-clipboard";
 import AiAsk from "../AiAsk";
 import {
@@ -253,11 +253,13 @@ function CapturePage() {
   // render as the seed above. Never over a held draft, the sample or typing, however late storage answers.
   const [awaitsNote, setAwaitsNote] = useState(!held && sample !== "1");
   const [note, setNote] = useState<CaptureNote>();
-  const kept = useSyncExternalStore(
+  const stored = useSyncExternalStore(
     captureNote.subscribe,
     () => captureNote.get(into ?? ""),
     () => undefined,
   );
+  // S-598: not one that is a case already, which is known once the cases are read.
+  const kept = stored && workspaceStore.snapshot().loaded && !noteUsed(stored, into ?? "", workspace) ? stored : undefined;
   if (awaitsNote && kept) {
     setAwaitsNote(false);
     setNote(kept);

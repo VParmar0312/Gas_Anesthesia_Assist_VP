@@ -36,7 +36,8 @@ export function WelcomeDemo() {
     })
   )
     return null;
-  const seen = () => preferencesStore.update((v) => ({ ...v, demoSeen: true }));
+  // A refused write is reported by Today's StoreHealth.
+  const seen = () => void preferencesStore.update((v) => ({ ...v, demoSeen: true })).catch(() => undefined);
   return (
     <Card tone="slate">
       <Txt bold size={17}>
@@ -49,11 +50,11 @@ export function WelcomeDemo() {
       <Button
         title="Try the sample note"
         onPress={() => {
-          void seen();
+          seen();
           router.push({ pathname: "/capture", params: { sample: "1" } });
         }}
       />
-      <Button subtle title="Not now" onPress={() => void seen()} />
+      <Button subtle title="Not now" onPress={seen} />
     </Card>
   );
 }

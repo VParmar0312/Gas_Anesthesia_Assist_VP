@@ -52,6 +52,7 @@ import {
   Txt,
   Heading,
   useTheme,
+  AsyncButton,
   Button,
 } from "../components/ui";
 import {
@@ -450,13 +451,15 @@ function SearchPage() {
                 }}
               />
             ))}
-            <Button
-              title="Clear recent searches"
-              subtle
-              onPress={() => {
-                void searchStore.update(() => []).catch(() => {});
-              }}
-            />
+            {/* A reason the button gives stands above it, no wider than the screen. */}
+            <View style={{ gap: 8, maxWidth: "100%" }}>
+              <AsyncButton
+                title="Clear recent searches"
+                subtle
+                busyTitle="Clearing…"
+                action={() => searchStore.update(() => [])}
+              />
+            </View>
           </View>
         </>
       )}
