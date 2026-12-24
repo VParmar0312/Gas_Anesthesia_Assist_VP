@@ -142,6 +142,7 @@ test("S-807: on an older page a surgeon, a number before a name or a relative's 
   for (const [text, kg, months] of [
     ["70M TURP with Dr. Shah, spinal, 92 kg", 92, 840], ["58F lap chole. Seen by Dr. Patel in clinic, wt 84 kg", 84, 696], ["MP 3 Smith 70M TKA 92 kg", 92, 840], ["70M TKA 92 kg spinal L3-4 Dr. Okafor", 92, 840],
     ["58F lap chole\n\nmother died age 60 of MH\n\nwt 84 kg", 84, 696], ["8yo appy\n\nsib had MH at age 5\n\nwt 30 kg", 30, 96], ["6yo T&A\n\nstepmom 44F\n\n89 kg", undefined, 72],
+    ["Endo 2 Smith 55M EGD 102 kg", 102, 660],
   ] as const) assert.deepEqual(said(older(pasted(text))), [kg, months], text);
 });
 
@@ -158,6 +159,8 @@ test("S-808: a donor's numbers go with a relative, another age or a weight besid
     ["heart transplant 55M", "awaiting donor, 90 kg", 90], ["heart transplant 55M", "donor accepted, wt 90 kg", 90], ["ACL reconstruction 17M", "donor hamstring, 75 kg", 75],
     ["T&A 6yo", "brother 9yo going next, 30 kg", undefined], ["T&A 6yo", "sis 40 kg", undefined], ["scoliosis PSF 14F", "here w/ mom, 48 kg", 48],
     ["EGD 55M", "other pt no show, 70 kg", 70], ["EGD 55M", "next case ready, 60 kg", undefined], ["CABG 64M", "HTN 20 yrs, 95 kg", 95],
+    ["mastectomy 52F", "chemo then 6 wks XRT, 70 kg", 70], ["TKA 70M", "last case 2 yrs ago easy tube, 95 kg", 95], ["kidney transplant 45M", "living related donor, wt 82 kg", 82],
+    ["lung transplant 60F", "donor bronch ok, wt 58 kg", 58], ["PE tubes 18 mo old", "sick sib, 11 kg", 11], ["scoliosis PSF 14F", "w/ mom + dad, 48 kg", 48], ["cysto 63F", "add on after other case, 77 kg", 77],
   ] as const)
     for (const start of [board, typed, pasted]) assert.equal(said(add(start(first), note))[0], kg, `${first} + ${note}`);
   for (const line of ["DDKT, donor 24M", "TKA, next pt 58F", "T&A, brother 9yo done today", "9m F hernia", "18m PE tubes"]) assert.equal(said(board(line))[1], undefined, line);

@@ -579,7 +579,7 @@ function withoutKidsNote(note: string): string {
 const SIZE = String.raw`(?:(?:is|small(?:er)?|thin|petite|short|tall|big(?:ger)?|larger?|only|about|(?:ab|a|b|o)(?:[+-]|[ \t](?:pos|neg))?|wt|weight|weighs)[ \t,:]+)*`;
 /** S-808: in a later note, the weight right after a relative: "foster mom, 45 kg", "stepmom small, 45 kg"; not "mom at bedside, 17 kg". */
 const kgOf = (who: string) =>
-  new RegExp(String.raw`(?<=(?<!\w)(?<!\b(?:per|from|in|as|contact)[ \t]+)(?!recipient)(?:${who})(?!\w)[ \t,:=(]*(?:(?:is|small|thin|petite|short|tall|big|large|only|about|wt|weight|weighs)[ \t,:]+)*)${KG}(?![ \t]*(?:now|today)\b)`, "gi");
+  new RegExp(String.raw`(?<=(?<!\w)(?<!\b(?:per|from|in|as|contact|sick)[ \t]+)(?!recipient)(?:${who})(?!\w)[ \t,:=(]*(?:(?:is|small|thin|petite|short|tall|big|large|only|about|wt|weight|weighs)[ \t,:]+)*)${KG}(?![ \t]*(?:now|today)\b)`, "gi");
 const DAD = "(?:step-?)?(?:father|dad)";
 const [RELATIVES_KG, DADS_KG, PARENTS_KG] = [`(?!step|father|dad)${RELATIVE}`, DAD, `${DAD}|${PARENT}`].map(kgOf);
 
@@ -600,7 +600,9 @@ function theirPart(rest: string, back: string): string {
   return own < 0 ? rest : rest.slice(0, own);
 }
 type Hers = (age: string) => boolean;
-const foreign = (words: string, hers: Hers) => (words.match(ANY_OTHER_AGE) ?? []).some((age) => !hers(age));
+/** "6 wks XRT", "2 yrs ago": how long, not how old. */
+const SPAN = /\b\d{1,2}[ -]?(?:wks?|weeks?|mos?|months?|yrs?|years?|y)(?=[ \t]+(?:ago|of|later|prior|xrt|post)\b)/gi;
+const foreign = (words: string, hers: Hers) => (words.replace(SPAN, " ").match(ANY_OTHER_AGE) ?? []).some((age) => !hers(age));
 
 const NEXT = new RegExp(String.raw`\b(next|other|another|following|second|2nd|third|3rd|last)[ \t]+(pt|patient|case)\b${SAID}`, "gi");
 /** "TKA 70M; next 58F lap chole 84 kg", "f/b 58F". */
@@ -615,7 +617,7 @@ const withoutNext = (note: string, hers: Hers, firstLine: boolean) =>
     .replace(NEXT, (all: string, which: string, who: string, rest: string, at: number) => {
       const isCase = /^case$/i.test(who), other = foreign(theirPart(rest, "patient"), hers);
       const place = /^(?:second|2nd|third|3rd|last)$/i.test(which) && (isCase || /^[ \t]*(?:of|today)\b/i.test(rest));
-      if ((place && !other) || /\bof[ \t]+(?:the[ \t]+)?$/i.test(note.slice(0, at))) return all;
+      if ((place && !other) || /\b(?:of|after|before|between)[ \t]+(?:the[ \t]+)?$/i.test(note.slice(0, at))) return all;
       // A case may begin so: "next case 70M TKA 92 kg".
       const before = note.slice(0, at);
       if (firstLine && !other && !(new RegExp(ANY_OTHER_AGE.source, "i").test(before) && (beside(rest, false) || /[.;\n]\s*$/.test(before)))) return all;
@@ -625,10 +627,10 @@ const withoutNext = (note: string, hers: Hers, firstLine: boolean) =>
     .replace(NEXT_AGE, (all: string, rest: string) => (foreign(theirPart(rest, "patient"), hers) ? theirsOut(all, false, "patient") : all));
 
 /** What stands beside "donor" and is no person, or one not there yet: "donor kidney", "donor-site", "donor CMV neg", "donor OR time". */
-const DONORS_THING = /^[ \t:-]+(?:[LR][ \t]+)?(?:kidneys?|livers?|hearts?|lungs?|pancreas|organs?|sites?|grafts?|marrow|blood|milk|lobes?|bones?|tendons?|hamstring|skin|thigh|leg|arm|vein|fibula|eggs?|sperm|corneas?|tissue|cmv|ebv|hcv|hbv|hep [bc]|kdpi|or time|eta|after|pending|accepted|call|run|team|cross[ -]?clamp|ischemic|specific|allograft|not here|on site)\b/i;
+const DONORS_THING = /^[ \t:-]+(?:[LR][ \t]+)?(?:kidneys?|livers?|hearts?|lungs?|pancreas|organs?|sites?|grafts?|marrow|blood|milk|lobes?|bones?|tendons?|hamstring|skin|thigh|leg|arm|vein|fibula|eggs?|sperm|corneas?|tissue|cmv|ebv|hcv|hbv|hep [bc]|kdpi|or time|eta|after|pending|accepted|call|run|team|cross[ -]?clamp|ischemic|specific|allograft|not here|on site|neph\w*|side|bronch\w*|on pump)\b/i;
 /** Before "donor": the past, a donation, or nobody yet. */
 const NO_PERSON = /\b(?:s\/p|prior|previous|hx|history|regular|blood|plasma|sperm|egg|cadaver\w*|allograft)\b[^,;.\n]*$/i;
-const NOBODY_YET = /\b(?:deceased|awaiting|waiting (?:on|for)|no|matched|unrelated|kdpi \d+%?)[ \t]*$/i;
+const NOBODY_YET = /\b(?:deceased|awaiting|waiting (?:on|for)|no|matched|related|unrelated|kdpi \d+%?)[ \t]*$/i;
 const DONORS_OP = /\bdonor\b[^,;.\n]*(?:ectomy|procurement|harvest|donation|\bneph\b)/i;
 const TRANSPLANT = /\b(?:transplant\w*|tx|txp|[dl][dr]?[kl]t|lrkt|b?olt|bmt|h?sct)\b/i;
 /** "living donor kidney transplant 45M": the operation's name. */
@@ -662,7 +664,7 @@ function withoutTheirKg(operation: string, text: string, hers: Hers): string {
   if (MOTHER_OP.test(operation)) return over(note, DADS_KG);
   const teen = !hers("40 yo") && ["12 yo", "14 yo", "16 yo", "17 yo"].some(hers);
   return note.replace(PARENTS_KG, (m: string, at: number) =>
-    kgIn(m) < 35 || (teen && /(?:\b(?:with|by|for|no|consent)|\bw\/)[ \t]*[\w-]+[ \t,]*$/i.test(note.slice(0, at))) ? m : " ".repeat(m.length));
+    kgIn(m) < 35 || (teen && /(?:\b(?:with|by|for|no|consent)|\bw\/)[ \t]*(?:[\w-]+[ \t]*(?:[+&]|and)[ \t]*)?[\w-]+[ \t,]*$/i.test(note.slice(0, at))) ? m : " ".repeat(m.length));
 }
 /** The first age on a line, for a line of two. */
 export const firstAge = (text: string) => new RegExp(ANY_OTHER_AGE.source, "i").exec(text)?.[0];
@@ -702,7 +704,7 @@ const SMALL_AGES = new RegExp(SMALL_AGE, "gi");
 /** Words said of a person, or a name: "Ruth, wt", "small,"; not "spinal,", "GETA, ASA 3,". For a grown patient at least one. */
 const WHO_THEN = /^[\s,:(]*((?:(?:small|thin|petite|short|tall|big|large|obese|only|here|present|also|is|\p{Lu}\p{Ll}[\p{Ll}'’-]*)[\s,:(]+){0,2})(?:(?:wt|weight|weighs)[\s:]*)?$/u;
 const STAFF_BEFORE = /\b(?:dr|doctor|surgeon|attending|anesthesiologist|crna|ob|cards|cardiologist|pcp|per|by|d\/w|spoke with)\b[.\s:]*$/i;
-const CUT_AGE = new RegExp(String.raw`(?<![\w.:/#-]|\b(?:asa|ps|mp|mallampati|mac|or|rm|room|bed|bay|case|pod|grade|stage)[ #]*)\d{1,2} ?\[NAME\][ \t,(]*(?:${ADULT.source}|${SMALL_AGE})`, "i");
+const CUT_AGE = new RegExp(String.raw`(?<![\w.:/#-]|\b(?:asa|ps|mp|mallampati|mac|or|rm|room|bed|bay|case|pod|grade|stage|endo|cath|l&d|ir|mri|gi|ep|pacu)[ #]*)\d{1,2} ?\[NAME\][ \t,(]*(?:${ADULT.source}|${SMALL_AGE})`, "i");
 const maskedAge = (age: string) => new RegExp(String.raw`(\[NAME\][ \t,:(]*(?:is[ \t]+)?)${age}`, "gi");
 const [MASKED_AGE, MASKED_SMALL_AGE] = [ADULT.source, SMALL_AGE].map(maskedAge);
 const PATIENTS_AGE = [ADULT, KID, BABY_AGE, NEWBORN_WORD];
