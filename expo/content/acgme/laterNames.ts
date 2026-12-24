@@ -40,9 +40,10 @@
  *
  * Names still kept, as far as tests/names-after-age.test.ts shows (an open D-07 miss, not a closed form, and no list of
  * names is complete):
- * - one lower-case surname ("62M example lap chole", "example lap chole 62m"), unless it is a listed first name, has an
- *   accent, or has the shape "mcallister", "o'neill" or "de la cruz"; "TKA GETA garcía 62F" stays;
- * - one word in capitals of four letters or fewer ("62M DOE TKA");
+ * - one lower-case surname that a list holds, as "example" is ("62M example lap chole", "example lap chole 62m"), unless it
+ *   is a listed first name, has an accent, or has the shape "mcallister", "o'neill" or "de la cruz". Since S-627 one that no
+ *   list knows goes right after the age, and right before the age or the weeks of a pregnancy ("tka ormond 71m");
+ * - one word in capitals of four letters or fewer ("62M DOE TKA"; before the age, of three or fewer, "TKA DOE 62M");
  * - one capitalised word that follows no age and no "for" and does not open the line ("lap chole Example GETA");
  * - one with a possessive or before "procedure" ("62M Example's hernia"), with no first name and no accent, and a
  *   possessive that is also a word after a first name ("62F Jane Child's TKA");
@@ -60,7 +61,7 @@
  */
 import { caseSetupIndex } from "../caseSetupIndex";
 import { clinicalShape, isClinical } from "../../utils/clinicalWords";
-import { type Finding, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
+import { type Finding, isKnown, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
 import { caseForms, gasWords } from "../../utils/gasWords";
 import { givenNames, givenWords, surnameWords } from "../../utils/givenNames";
 import { isProcedureWord } from "../../utils/procedureWords";
@@ -165,7 +166,11 @@ const PHRASES =
   "abd hyst | abd mass | abd closure | abd pain | sig colectomy | sig resection | full beard | guillain barré | " +
   "sauvé kapandji | " +
   "becker dystrophy | hunt hess | stokes adams | stevens johnson | holt oram | wagner ulcer | freeman sheldon | " +
-  "graham patch | word catheter | lead revision | lead placement | mayo stand | rock wood | star ankle";
+  // S-627: a device or a body part that is a surname too, in its operation.
+  "tibial nail | tibia nail | gamma nail | femur nail | hip nail | humeral nail | humerus nail | retrograde nail | antegrade nail | " +
+  "trochanteric nail | heel cord | serial cast | leg cast | arm cast | body cast | halo brace | dental crown | dental bridge | " +
+  "mallet finger | mallet toe | buccal cheek | closed reduction pin | " +
+  "cerclage mcdonald | graham patch | word catheter | lead revision | lead placement | mayo stand | rock wood | star ankle";
 /** Clinical words that name no operation, so an eponym beside them is still the case ("62M Hill repair GETA"). */
 const NO_CASE = new Set(
   (
@@ -250,12 +255,26 @@ const plain = (w: string) =>
     .toLowerCase()
     .replace(/’/g, "'")
     .replace(/\.$|'s$/, "");
+/** S-627: short forms and words of a typed title that no other list holds. No surname or first name belongs here. */
+const TITLE_WORDS = new Set(
+  (
+    "srom iufd nrfht nrfhr nrfhts pree gdm gdma ghtn primip multip svd avd vavd favd pcs dcda mcda mcma postdates perimortem preg ega cga pma " +
+    "lsc ant pos neg id'd ohd sect aca acom acomm pcom pcomm sfa pdph ionm hemoclip retrosig ex prem prems preemies weeker weekers " +
+    "bicep blepharo bur chorda collarbone conjunctivo crossbite dacro detach endovein idh ivcf jpouch lasso onco plastibell nuchal ama " +
+    "succenturiate velamentous funic vertex eclamptic preeclamptic nulliparous grandmultip vbacs surrogacy lapa colons malrot imperf " +
+    "orchio circumc vur quint apld rima asif tems cavc rirs infix tagt laac mics vaaft sems gjet avgg hagl evds cvads hick avms sics " +
+    "odynophagia canaliculus colono voc acs spml drooling vitx pituit acous subocc tofr asds pemf"
+  ).split(" "),
+);
 const inLists = (w: string) =>
   gasWords.has(w) ||
+  TITLE_WORDS.has(w) ||
   isClinical(w) ||
   isProcedureWord(w) ||
   clinicalShape(w) ||
   setupWords().ids.has(w);
+/** S-629: a word one of the lists holds as it is typed: "Marchetto" is one letter from an operation's name, and a patient. */
+export const inListsAsTyped = (word: string) => inLists(plain(word));
 /** One slip of the finger away from a clinical word ("cholecystectmy", "hernai"): a typed procedure, not a name. */
 function misspelt(w: string): boolean {
   // No clinical word has more than 40 letters, and a long run of them is slow to read.
@@ -289,6 +308,21 @@ export const mayBeName = (word: string) =>
 /** S-346: the same lists for the kept note's mask (maskUnknownWords): a word Gas knows, and two words that stand side by
  * side in a setup's own text ("Ivor Lewis", "Ross procedure"), as inPhrase reads them. */
 export const knownWord = known;
+/** S-627: a word in none of Gas's lists, the everyday ones too. In a name's place it is the patient's surname, in small
+ * letters as well. One or two letters, or no vowel, is a short form. */
+export const unlisted = (word: string) => word.length > 2 && /[aeiouy]/i.test(plainLetters(word)) && !known(word) && !isKnown(word);
+/** S-627: a word right before the age or the weeks, in any letters, that is the patient's surname: unlisted, or a common
+ * surname that Gas knows from an operation ("tka johnson 71m"), but not in that operation ("ivor lewis 60m", "orif jones"). */
+export function surnameBeforeAge(word: string, before: string): boolean {
+  const last = /(\p{L}[\p{L}'’-]*)\s+$/u.exec(before)?.[1] ?? "";
+  if (last && (setupPhrase(last, word) || setupPhrase(word, last))) return false;
+  const w = plain(word);
+  // "Okonkwo STARR 62F" is a patient and her operation; "tka austin 62f" names another case.
+  if (isOperation(word) && !before.split(/[^\p{L}'’&-]+/u).some((x) => x && isCase(plain(x)))) return false;
+  if (unlisted(word)) return true;
+  if (w === "jones" && /\b(?:orif|fx|fracture|crpp|foot|toe|5th|met\w*)\b/i.test(before)) return false;
+  return w.length > 3 && ALSO_A_NAME.has(w) && !isKnown(w) && !isOperation(w);
+}
 /** S-599: a word that is, or can also be, a surname: before a pregnancy's weeks "Stone" is the patient and "Distress" is not. */
 export const mayBeSurname = (word: string) => mayBeName(word) || surnameWords.has(plain(word));
 export const setupPhrase = (a: string, b: string) =>
@@ -359,6 +393,7 @@ const OWN_NOUN = new RegExp(
       /van (?:ness|nes)(?=\s+rotationplasty\b)/,
       /van buren(?=\s+sounds\b)/,
       /von hippel[\s-]+lindau\b/,
+      /von willebrand(?:['’]s)?(?!\p{L})/u,
       /von (?:recklinghausen|gierke)(?=\s+(?:disease|neurofibroma\w*)\b)/,
       /del nido(?=\s+cardioplegia\b)/,
       /de bakey(?=\s+(?:clamp|type)\b)/,
@@ -771,7 +806,7 @@ function runFrom(text: string, words: Word[], i: number, placed: boolean): { fro
   // One capitalised word before "procedure", or with a possessive, names an operation or a disease.
   if (picked.length === 1) {
     const given = only.kind === "name" && only.w.length > 3 && givenNames.has(plain(only.w));
-    const shaped = given || NAME_SHAPE.test(only.w) || OPENS_NAME.test(words[i].w) || only.accent;
+    const shaped = given || NAME_SHAPE.test(only.w) || OPENS_NAME.test(words[i].w) || only.accent || unlisted(only.w);
     if (lower(only) && !scheduled && !((placed || led) && (only.kind === "name" || (SAINTS.test(words[i].w) && isGiven(only))) && shaped)) return null;
     if (inCaps(only.w) && only.w.length < 5 && !only.accent && !(placed && given) && !initialled && !scheduled && !led) return null;
     const after = text.slice(only.end);
@@ -810,11 +845,17 @@ function opensCase(rest: string, accent: boolean): boolean {
   return (known(next) || ALSO_A_NAME.has(plain(next))) && !NO_CASE.has(plain(next)) && (!LOWER.test(next) || !all.some((w) => SENTENCE.test(w) && !LINKS.test(w)));
 }
 
+/**
+ * S-599: how far a pregnancy is, as a board writes it, with what may stand before it: "38w5d", "38 5/7", "38+5", "39wks",
+ * "G2P1 38 wks 5 days", "EGA 39w0d". Only for the name beside it; a baby's "3w5d" has one there too.
+ */
+export const WEEKS_ALONG =
+  /(?<![\w./+-])(?:(?:e?ga|at|@|iup|g\d+(?: ?p\d+)?)[\s:,]*)*(?:\d{1,2}(?:\.\d)? ?(?:w|wks?|weeks?)(?:[ ,]*(?:and )?\d ?(?:d|days?|\/7))?|[1-4]\d(?:[ -]| ?\+ ?)[0-6]\/7|[1-4]\d ?\+ ?[0-6])(?![\w/])/i;
 const AGE =
   /(?<![\w./-])(?:\d{1,3}[\s-]*(?:(?:y\.o\.|y\/o|yoa?|yrs?|years?|y|mos?|months?|m\/o|wks?|weeks?|days?|d)(?:[MF]\b|(?![a-z]))(?:[\s-]*old\b)?|[|,]?\s*[MF]\b(?![&/]))|age\s*:?\s*\d{1,3}\b)|\[AGE>89\]/gi;
 /** What may stand between the age and the name: separators, the sex, the ASA class and a side ("62M L Example TKA"). */
 const AFTER_AGE =
-  /^(?:[\s|,;:.()\[\]–—-]|(?:[MFLR](?!['’])|male|female|man|woman|boy|girl|baby(?:\s+of)?|bb|bg|newborn|neonate|infant|twin(?:\s*[ab12])?|pt|patient|named?)(?![\p{L}\d])|asa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})?\s*e?(?!\p{L}))*/iu;
+  /^(?:[\s|,;:.()\[\]–—-]|(?:[MFLR](?!['’])|male|female|man|woman|boy|girl|baby(?:\s+of)?|bb|bg|newborn|neonate|infant|twin(?:\s*[ab12])?|pt|patient|named?|g\d+(?: ?p\d+)?)(?![\p{L}\d])|asa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})?\s*e?(?!\p{L}))*/iu;
 
 /**
  * The names this pass finds in one line. `masked` is the line with rooms, times and labelled identifiers blanked, each
@@ -833,7 +874,8 @@ export function laterNames(
   const starts = new Set<number>();
   // The sex and the ASA class are never the first word of a name ("62 yo M Jane Example" keeps its M).
   const between: [number, number][] = [];
-  for (const m of masked.matchAll(AGE)) {
+  // S-627: after a pregnancy's weeks too ("38w5d Ormond C/S").
+  for (const m of [...masked.matchAll(AGE), ...masked.matchAll(new RegExp(WEEKS_ALONG, "gi"))]) {
     const end = m.index + m[0].length;
     const start = end + AFTER_AGE.exec(masked.slice(end))![0].length;
     starts.add(start);
@@ -853,7 +895,7 @@ export function laterNames(
     // Two unknown lower-case words in a row, right before the age, or opening the line before its case.
     const rest = masked.slice(run.to);
     const beforeAge = (run.plainNames || run.led || run.count > 1) && new RegExp(`^(?:${AGE.source})`, "i").test(rest.replace(/^[\s,/|-]+/, ""));
-    const first = beforeAge || (opens && run.scheduled) || (opens && (run.upper || run.plainNames) && opensCase(rest, hasAccent(line.slice(run.from, run.to))));
+    const first = beforeAge || (opens && run.scheduled) || (opens && (run.upper || run.plainNames || run.count === 1) && opensCase(rest, hasAccent(line.slice(run.from, run.to))));
     // S-455: a word with an accent that no list knows, and "de la Cruz", are names wherever they stand.
     const accent = (run.plainNames || run.count === 1 || run.led) && /[^\x00-\x7f’]|^(?:de|del|van|von)\s/i.test(line.slice(run.from, run.to));
     if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1)) return;

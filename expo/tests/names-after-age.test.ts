@@ -209,7 +209,7 @@ test("S-338 review: an infant's name, a surname that is also a word, and a lone 
     ["62F Clara Colon Resection", "62F [NAME] Colon Resection"],
     ["62F Clara Knee Scope", "62F [NAME] Knee Scope"],
     ["62M Quillen Block, interscalene", "62M [NAME] Block, interscalene"],
-    ["62m lee shoulder scope", "62m lee shoulder scope"],
+    ["62m lee shoulder scope", "62m [NAME] shoulder scope"],
   ])
     assert.equal(readCapture(text, []).parsed.clean, clean);
 });
@@ -959,9 +959,11 @@ test("S-455: the attending's name is read whole, and names this pass still keeps
   }
   // An open miss of the header's list, not a rule to keep.
   for (const text of [
-    "TKA GETA garcía 62F", "FENN-62M-TKA", "stone, jane tka 62f", "62F Kit Whipple TKA", "62M Jones ORIF GETA",
+    "FENN-62M-TKA", "stone, jane tka 62f", "62F Kit Whipple TKA", "62M Jones ORIF GETA",
   ])
     assert.equal(readCapture(text, []).parsed.clean, text);
+  // S-627: this one stayed until then.
+  assert.equal(readCapture("TKA GETA garcía 62F", []).parsed.clean, "TKA GETA [NAME] 62F");
   assert.equal(readCapture("62F Jane R Cross TKA", []).parsed.clean, "62F [NAME] R Cross TKA");
   assert.equal(readCapture("62F Jane Child's TKA", []).parsed.clean, "62F [NAME] Child's TKA");
 });

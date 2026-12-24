@@ -716,5 +716,7 @@ const CASE_FORMS =
   "aug integra ascending arch tandem galen dandy janetta codman bernese reverse draf tubes mouth eps tos chamberlain ivor rib light filter transphenoidal";
 
 export const gasWords: ReadonlySet<string> = new Set(`${WORDS} ${EPONYMS} ${PROCEDURES} ${SHORT_FORMS}`.split(" "));
+/** S-629: operations, devices and signs that carry a surname. */
+export const eponyms: ReadonlySet<string> = new Set(EPONYMS.split(" "));
 /** The words that show another case on a line, though no setup lists them ("crani", "bronch", "ex lap", "fem pop"). */
 export const caseForms: ReadonlySet<string> = new Set(`${EPONYMS} ${PROCEDURES} ${SHORT_FORMS} ${CASE_FORMS}`.split(" "));

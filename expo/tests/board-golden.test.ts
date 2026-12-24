@@ -55,11 +55,8 @@ test("name shapes: Title Case, ALL CAPS pairs, initials, honorifics, mid-line, a
   assert.equal(span(" |  Ravi Tamsin | "), "Ravi Tamsin");
   assert.equal(span("Ravi Tamsin MRN 4482913 "), "Ravi Tamsin");
   assert.equal(span("jane doe "), "jane doe");
-  assert.equal(
-    span("Lap chole jane doe "),
-    null,
-    "lower case mid-line is not taken",
-  );
+  assert.equal(span("Lap chole jane doe "), "jane doe", "S-627: in lower case mid-line too, where no list knows the surname");
+  assert.equal(span("Lap chole hip pain "), null, "words Gas knows are not taken there");
   assert.equal(span("PCNL "), null, "one ALL CAPS word is not taken");
 });
 

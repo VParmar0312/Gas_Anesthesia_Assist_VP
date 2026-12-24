@@ -218,7 +218,7 @@ const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#(?:\d|(?!\d))|\[name\]|\b(?
  * beside an age only after such a word. "c/s x2" counts the past ones.
  */
 /** What makes a "C/S" hers: the pregnancy, the birth or the baby. */
-export const HERS = String.raw`\b(?:g\d+(?: ?p\d+)?|chorio\w*|tolac|vbac|nrfht|ftp|breech|footling|(?:transverse|oblique) lie|labou?r|twins?|triplets|previa|[aip][nc]?creta|percreta|abruption|(?:pre-?)?eclampsia|pre-?e|hellp|fet(?:al|us)|decels|macrosomia|cpd|iugr|iup|p?prom|srom|iol|btl|tubal|salpingectomy|hyst(?:erectomy)?|gdm|ghtn|maternal|mom|pregnan\w*|surrogate|ivf|post-?dates|gestation\w*|cord prolapse|uterine|delivery|viable|duramorph|\d\d ?w(?:ks?|eeks?)?(?: ?\d ?d?)?|\d\d ?\+ ?\d)\b`;
+export const HERS = String.raw`\b(?:g\d+(?: ?p\d+)?|chorio\w*|tolac|vbac|nrfht|non-?reassuring|cat(?:egory)? (?:ii|2|iii|3)|fht|ftp|breech|footling|(?:transverse|oblique) lie|labou?r|twins?|triplets|previa|[aip][nc]?creta|percreta|abruption|(?:pre-?)?eclampsia|pre-?e|hellp|fet(?:al|us)|decels|macrosomia|cpd|iugr|iup|p?prom|srom|iol|btl|tubal|salpingectomy|hyst(?:erectomy)?|gdm|ghtn|maternal|mom|pregnan\w*|surrogate|ivf|post-?dates|gestation\w*|cord prolapse|uterine|delivery|viable|duramorph|\d\d ?w(?:ks?|eeks?)?(?: ?\d ?d?)?|\d\d ?\+ ?\d)\b`;
 const NEURAXIAL = String.raw`\b(?:spinal(?! (?:stenosis|fusion|cord|decompression|instrumentation|stim\w*|drain))|sab|epidural(?! (?:steroids?|abscess|h(?:a)?ematoma|injections?|(?:blood )?patch))|cse)\b`;
 /** Another operation that is done under a spinal too, so the anesthetic does not make its "c/s" a birth. */
 const ELSEWHERE = String.raw`\b(?:hips?|knees?|femurs?|fem|ankles?|tibia|foot|feet|toes?|legs?|ribs?|fx|orif|t[hk][ar]|[ab]ka|tur(?:p|bt)|cysto\w*|hernias?)\b`;
@@ -242,9 +242,11 @@ export const NO_BIRTH = new RegExp(
   ].join("|")})\b`,
   "i",
 );
+/** S-630: "C/S x2 prior, now repeat, CSE": the count is of the past ones, and one more is done now. */
+const THEN_REPEAT = String.raw`(?: prior)?[\s,;-]+(?:(?:here for|now|today|for)[\s,]+)*(?:repeat|rpt)(?=[\s,;]*(?:$|\n|c\/s|now|today|under|${GIVEN}\b))`;
 /** "C/S" with no word beside it that makes it a culture, a neck or a consult. */
 const SLASH = [
-  String.raw`c\/s(?!\s*x\s*\d|${CULTURE_AFTER}|${NECK_CARE}|${CONSULT_AFTER})`,
+  String.raw`c\/s(?!\s*x\s*\d(?!${THEN_REPEAT})|${CULTURE_AFTER}|${NECK_CARE}|${CONSULT_AFTER})`,
   String.raw`(?<!\b(?:urine|blood|sputum|csf|fluid|tissue|culture|pus|bone|send|sent|sent for|${NECK_BEFORE}|${CONSULT_BEFORE}|(?:born|delivered) (?:via|by) )\s?c\/s)`,
   String.raw`(?<!\b(?<!\b(?:general|under|regional|neuraxial|spinal|epidural) )anesthesia c\/s(?!\s*[,;-]?\s*${GIVEN}\b))`,
 ].join("");
@@ -266,7 +268,7 @@ const SLASHED = [
 const SHORT_CESAREAN = [
   String.raw`csxn|[rp]?(?:ltcs|lstcs|lscs)`,
   SLASHED + NOT_HIS,
-  String.raw`(?:${AGAIN} cs|${TIMING} cs(?=${ABOUT_CESAREAN}(?:$|\n|\. ))|(?<=^[\s|]*(?:x )?(?:${GIVEN}(?: top[- ]?up| bolus)? for )?)cs(?![\s|,(]*\d{1,3} ?(?:yo?|y\/o|yrs?|[mf])\b)(?=${ABOUT_CESAREAN}(?:$|\n)))(?!\s*(?:leak|fluid|spine|fusion|c\d|.*\b(?:colonoscop\w*|egd|ercp|endoscop\w*|bronch\w*)\b))${NOT_HIS}`,
+  String.raw`(?:${AGAIN} cs|${TIMING} cs(?=${ABOUT_CESAREAN}(?:$|\n|\. ))|(?<=^[\s|]*(?:x |ob:? )?(?:${GIVEN}(?: top[- ]?up| bolus)? for )?)cs(?![\s|,(]*\d{1,3} ?(?:yo?|y\/o|yrs?|[mf])\b)(?=${ABOUT_CESAREAN}(?:$|\n)))(?!\s*(?:leak|fluid|spine|fusion|c\d|.*\b(?:colonoscop\w*|egd|ercp|endoscop\w*|bronch\w*)\b))${NOT_HIS}`,
 ].join("|");
 /**
  * S-601: a short form that may be a cesarean though nothing on the line shows one, so the resident is asked: a "C/S" as
@@ -576,7 +578,7 @@ export function live(re: RegExp, text: string): RegExpExecArray | null {
 const PAST_BEFORE =
   /(?:\b(?:h\/o|(?<!\b(?:no|neg|negative|sig|significant|unknown|known|unremarkable|minimal|without|w\/o) )(?:hx|pmhx?|pshx?)|hx of|history of|s\/p|status post|prior|prev(?:ious)?|remote|known(?!\s+aaa)|after|following|post|(?<!(?:\d\s*|\b)(?:d|days?|weeks?|wks?|months?|mos?|years?|yrs?|y)[\s-]*)old)[\s:-]+(?:(?:an?|the|recent|remote|childhood|prior|previous|failed|o(?:n|ff)[- ]pump|open|lap|robotic|awake|emergent|emergency|stat|crash|urgent|elective|redo|repeat|left|right|bilat\w*|[lr][uml]?l?|\d+v?)\s+){0,2}(?:[\w-]+\/)*|\b(?:no|not|possibl[ey]|poss|maybe|was(?:\s+(?:planned|scheduled|for))*|(?<!\d )held|vs\.?|versus|send|(?<!\b(?:isb|acb|scb|tap|blocks?|spinal|epidural|a-?line|line|cv[lc]|cordis|neuraxial|regional|premed\w*|blood|products|tee|case)\s+)(?:cancell?ed|declined|refused))\s+(?:an?\s+)?|#(?:\s*x\s*\d)?\s*(?:[/&+]|and\b)\s*)$/i;
 const PAST_AFTER =
-  /^(?:\s*x\s*\d)?\s*[-,(]?\s*(?:(?:in\s+)?(?:\d{1,2}\/)?(?:19[5-9]\d|20[0-2]\d)\b(?!-\d)|'\d\d\b|pod\s*#?\d|in\s+\[ID\]|\[ID\]\s*(?:y\/o|yo?|yrs?|years?|mos?|[mf])\b|\d+\s*(?:y|yrs?|years?|mos?|mths?|months?|w|wks?|weeks?|d|days?)\s+(?:ago\b|prior\s*(?:$|[,;.)]))|(?:last(?!\s+case)|yesterday|(?:patient|pts?)(?![\s,]*(?:on\b|with\b|has\b|is\b|ready\b|asa\b|ga\b|geta\b|spinal\b|g\d|[mf]\b|\d))|wound|scar|site|incision|infection|plate|flap|hematoma(?!\s+evac)|dehiscence|niche|defect|complication|leak|stricture)\b)/i;
+  /^(?:\s*x\s*\d)?\s*[-,(]?\s*(?:(?:in\s+)?(?:\d{1,2}\/)?(?:19[5-9]\d|20[0-2]\d)\b(?!-\d)|'\d\d\b|pod\s*#?\d|in\s+\[ID\]|\[ID\]\s*(?:y\/o|yo?|yrs?|years?|mos?|[mf])\b|\d+\s*(?:y|yrs?|years?|mos?|mths?|months?|w|wks?|weeks?|d|days?)\s+(?:ago\b|prior\s*(?:$|[,;.)]))|(?:last(?!\s+case)|yesterday|(?:patient|pts?)(?![\s,]*(?:on\b|(?:w\/|with\b)(?!\s*(?:(?:an?|the|post-?op\w*|late|delayed)\s+)?(?:wound|infect\w*|retained|hematoma|dehisc\w*|ha?emorrhage|pph|pdph|bleed\w*|fever|sepsis|abscess|seroma|ileus|sbo|bowel)\b(?!.*\b(?:chorio\w*|previa|abruption|labou?r|fetal)\b))|has\b|is\b|ready\b|asa\b|ga\b|geta\b|spinal\b|g\d|[mf]\b|\d))|wound|scar|site|incision|infection|plate|flap|hematoma(?!\s+evac)|dehiscence|niche|defect|complication|leak|stricture)\b)/i;
 
 /** `text` with "#" over each past operation that `rules` name, its date and the word that puts it in the past. */
 export function withoutPast(rules: Rule<unknown>[], text: string): string {

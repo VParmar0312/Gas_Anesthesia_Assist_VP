@@ -19,6 +19,9 @@ import {
   plainLetters,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
+import { everydayWords } from "../../utils/everydayWords";
+import { eponyms } from "../../utils/gasWords";
+import { givenNames } from "../../utils/givenNames";
 import { isProcedureWord } from "../../utils/procedureWords";
 import {
   AcgmeCase,
@@ -53,6 +56,7 @@ import {
 import {
   CAPS,
   INITIAL,
+  inListsAsTyped,
   isCase,
   laterNames,
   LOWER,
@@ -61,7 +65,9 @@ import {
   PARTICLE,
   setupPhrase,
   SUFFIX,
+  surnameBeforeAge,
   TITLE,
+  WEEKS_ALONG,
 } from "./laterNames";
 import { findProcedure } from "./parsePlan";
 
@@ -88,17 +94,24 @@ const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b
 const PREGNANCY =
   /\bga:? ?\d|\b(?:c\/s|c[- ]?section|cesarean|csxn|[rp]?(?:ltcs|lstcs|lscs)|labou?r|n?svd|vbac|tolac|cerclage|pregnan\w*|gestation\w*|iup|g\d+(?: ?p\d+)?|previa|accreta|pre-?eclampsia|breech|twins|fet(?:al|us|oscop\w*)|d ?& ?[ce]|ecv|ectopic|missed|molar|miscarriage|abortion|[st]ab|top|post-?(?:op|partum)\w*|s\/p|after|since)\b/i;
 const BORN = /\b(?:ex|former|born|pree?mie|preterm|premature|ex-?prem\w*|pca|pma|cga|post-?(?:concept|menst)\w*|corrected|newborn|neonate)\b/i;
-/** S-600: the words that make months a pregnancy's ("8 months pregnant", "IUP 8 mo", "G1P0 8 mo") or count from its birth, unless a baby's follow. */
-const MONTHS_PREGNANT = /\b(?:pregnan\w*|gravid\w*|iup|gestation\w*|post[- ]?partum|g\d+(?: ?p\d+)?)\b/i;
+/** S-600, S-628: the words that make months a pregnancy's ("8 months pregnant", "5 mo preg", "G1P0 8 mo") or count from the
+ * birth ("3 mo PP", "8 mo post C/S"), and the weaker ones, which a baby's line may hold too ("OB 8 mo", "8 mo C/S"). */
+const MONTHS_PREGNANT =
+  /\b(?:preg|pregnan\w*|gravid\w*|iup|ega|trimester|pp(?! tubes?)|post[- ]?partum|g\d+(?: ?p\d+)?|(?:post|after|since|s\/p|following|from)[- ](?:(?:an?|her|the|last|recent|repeat|stat) )*(?:c\/?s|c[- ]?sect\w*|cesarean|csxn|[rp]?ltcs|birth|delivery|n?svd|vaginal|vbac|labou?r))\b/i;
+const OF_A_BIRTH = new RegExp(String.raw`\b(?:gestation\w*|ob|fet(?:al(?! hydroneph)|us)|c\/s)\b|${CESAREAN.source}|${LABOR.source}`, "i");
+const OF_A_BABY = /\b(?:infant|baby|born|birth(?! plan)|newborn|pree?mie|premature(?! (?:labou?r|rupture|rom|contraction))|ex[- ]?(?:prem\w*|\d+))\b/i;
+/** The mother's pregnancy, the weeks a baby was born at and "since birth", beside the baby's own months. */
+const BABYS_OWN = /(?<!\d ?(?:mos?|months?) )\b(?:since|from) birth\b|\bmom(?:'s)?(?: is)? (?:pregnan\w*|gravid|g\d+(?: ?p\d+)?)|(?:\bborn\b|\[DATE\]).*?\bgestation\w*/gi;
 const gestational = (line: string, age: { text: string; at: number }) => {
   const [before, after] = [line.slice(0, age.at), line.slice(age.at + age.text.length)];
-  if (/\dmo|\smo|month/i.test(age.text))
-    return (
-      MONTHS_PREGNANT.test(line) &&
-      !/\bold$/i.test(age.text) &&
-      !/^\s*(?:[MF]|male|female|boy|girl|infant|baby)\b/i.test(after) &&
-      !/\b(?:infant|baby)\b/i.test(line)
-    );
+  if (/\dmo|\smo|month/i.test(age.text)) {
+    if (/\bold$/i.test(age.text) || /^\s*(?:M|male|boy|girl|infant|baby)\b/i.test(after) || /\b(?:infant|baby)\s*$/i.test(before)) return false;
+    // "7 mo gestation premature labor", "mom pregnant 8 mo": the months themselves are the pregnancy's.
+    if (/^\s*(?:pregnan\w*|preg|gravid\w*|gestation\w*|iup|ega)\b/i.test(after) || /\b(?:pregnan\w*|preg|gravid\w*|iup|g\d+(?: ?p\d+)?)[\s,:@-]*$/i.test(before)) return true;
+    const own = line.replace(BABYS_OWN, " ");
+    if (MONTHS_PREGNANT.test(own)) return true;
+    return OF_A_BIRTH.test(own) && !/^\s*(?:F|female)\b/i.test(after) && !OF_A_BABY.test(line);
+  }
   if (!/w(?:ee)?ks?/i.test(age.text)) return false;
   if (/\d ?\+ ?$/.test(before)) return true;
   if (/\bold$/i.test(age.text)) return false;
@@ -113,17 +126,11 @@ export function boardAge(line: string): { months: number; text: string } | null 
   return age && !gestational(line, age) ? { months: age.months, text: age.text } : null;
 }
 
-/**
- * S-599: how far a pregnancy is, as a board writes it, with what may stand before it: "38w5d", "38 5/7", "38+5", "39wks",
- * "G2P1 38 wks 5 days", "EGA 39w0d". Only for the name before it; a baby's "3w5d" has one there too.
- */
-const WEEKS_ALONG =
-  /(?<![\w./+-])(?:(?:e?ga|at|@|iup|g\d+(?: ?p\d+)?)[\s:,]*)*(?:\d{1,2}(?:\.\d)? ?(?:w|wks?|weeks?)(?:[ ,]*(?:and )?\d ?(?:d|days?|\/7))?|[1-4]\d(?:[ -]| ?\+ ?)[0-6]\/7|[1-4]\d ?\+ ?[0-6])(?![\w/])/i;
 /** A word of the birth itself ("RLTCS", "TOLAC", "Previa"): the name before the weeks ends there. */
 const BIRTH_WORD = new RegExp(`^(?:${PREGNANCY.source}|${CESAREAN.source}|${LABOR.source}|${HERS})$`, "i");
 
-/** S-599: the last word of a diagnosis Gas lists nowhere ("Fetal Demise 24w3d", "Von Willebrand 38w"): no name either. */
-const DIAGNOSIS_END = /\b(?:demise|willebrand|leiden|palsy|syndrome|disease|trait|sequence|rods|nuchal cord|pre[- ]e|long qt|guillain[- ]barr[eé]|parkinson[- ]white|marie[- ]tooth)$/i;
+/** S-599, S-629: the last word of a diagnosis Gas lists nowhere ("Fetal Demise 24w3d", "Von Willebrand 38w"): no name either. */
+const DIAGNOSIS_END = /\b(?:demise|von willebrand|factor (?:v|5|five) leiden|palsy|syndrome|disease|trait|sequence|rods|nuchal cord|pre[- ]e|long qt|guillain[- ]barr[eé]|parkinson[- ]white|marie[- ]tooth)(?:['’]s)?$/i;
 
 /** The words written as an age, a pregnancy's weeks too: a patient's name stands before either ("C/S Vos 39 wks", D-07). */
 export function ageWords(line: string): { months: number; text: string; at: number } | null {
@@ -579,6 +586,43 @@ const casePhrases = new Set([
 const isCaseName = (words: string[]) =>
   words.every(isProcedureWord) || casePhrases.has(words.join(" "));
 
+/** S-599: a short form in capitals that Gas knows ends a name ("RLTCS Ormond 34F"). */
+const endsRun = (w: string) => CAPS.test(w) && !isClinical(w) && !mayBeName(w) && !BIRTH_WORD.test(w);
+
+/** S-629: words of Gas's setups and lists that are names as well, though mayBeSurname does not hold them. */
+const NAME_TOO = new Set(
+  (
+    "large blue hands clamp plate cone joint blood burn cutter patch screws lobe legg shoulders nurse rector wax wisdom " +
+    "nail nails pin rod cheek cord brace cast bridge canal crown mallet button buttons lash falls fell gore still main fine " +
+    "broad comfort eagle lemon march noon spikes down parkinson paget pott colles syme magill leiden akin mumford quinton " +
+    "blakemore lichtenstein ganz bier codman fogarty frey salter stamm turco wada yount ober kirschner"
+  ).split(" "),
+);
+
+/** S-629: a word of a body part, a disease or an operation ("Wedge", "Distal") that is no surname. An everyday word
+ * ("With"), an eponym ("Slocum", "Paget") and a word like "Whiting" may be one. */
+const ofTheCase = (word: string) => {
+  const w = word.toLowerCase();
+  if (w.length < 3 || mayBeSurname(word) || NAME_TOO.has(w) || eponyms.has(w) || !inListsAsTyped(word)) return false;
+  return isProcedureWord(w) || !(everydayWords.has(w) || /(?<!iz)ing$/.test(w));
+};
+
+/**
+ * S-599, S-629: true when words before an age or a pregnancy's weeks are the case and no name: "Fetal Distress", the "Distal
+ * Radius" of "ORIF Distal Radius 45F", the "Stone" of "Kidney Stone", the "McDonald" of "Cerclage McDonald". "C/S Stone
+ * 39w0d" is a patient, and so is "Appendicitis Stone 19M": before an ordinary age each word has to be ofTheCase or stand
+ * beside the next in a setup's own text. `weeks` asks less.
+ */
+export function caseWords(words: string[], before: string, weeks = false): boolean {
+  const last = /(\p{L}[\p{L}'’&-]*)\s*$/u.exec(before)?.[1] ?? "";
+  if (words.length === 1 && last && setupPhrase(last, words[0])) return true;
+  if (DIAGNOSIS_END.test(before + words.join(" "))) return true;
+  if (words.some(mayBeName)) return false;
+  if (endsRun(last) && !DIAGNOSIS_END.test(before.trimEnd())) return true;
+  if (weeks) return words.length > 1 || !mayBeSurname(words[0]);
+  return words.every((w, i) => ofTheCase(w) || (i > 0 && setupPhrase(words[i - 1], w)) || (i + 1 < words.length && setupPhrase(w, words[i + 1])));
+}
+
 /**
  * D-32b: the patient's name on a board sits just before the age ("Jane Doe 81 yo", "DOE, JANE 81F",
  * "| Ravi Tamsin | 54 yo", "Lena Vos DOB 03/14/1997 29F", "TKA (Otto Fenn, 67 M)"). Walk back from the age over
@@ -590,8 +634,17 @@ const isCaseName = (words: string[]) =>
  * S-599: a short form in capitals that Gas knows ends the run too ("RLTCS Ormond 34F"). `weeks`: a pregnancy's weeks
  * follow, not an age. One surname in capitals goes there too ("C/S ORMOND 38w5d"), words that can be no surname stay
  * ("Fetal Distress 39 wks"), and a titled name is staff.
+ * S-627: a surname in small letters goes wherever the line has it before the age, where no list knows it (unlistedBefore).
  */
-export function nameBeforeAge(
+export function nameBeforeAge(before: string, attendings: string[], weeks = false): { start: number; end: number } | null {
+  const run = nameRun(before, attendings, weeks);
+  const last = unlistedBefore(before, attendings, weeks);
+  // "perforated ulcer hendrickson 66m": of a run in small letters, the words that can be no name stay.
+  const rest = run && last && last.start > run.start ? (before.slice(run.start, last.start).match(/[\p{L}'’&-]+/gu) ?? []) : [];
+  return rest.length && rest.every((w) => LOWER.test(w) && ofTheCase(w)) ? last : (run ?? last);
+}
+
+function nameRun(
   before: string,
   attendings: string[],
   weeks = false,
@@ -609,7 +662,8 @@ export function nameBeforeAge(
   const end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
   const words: { w: string; s: number }[] = [];
   let i = end;
-  let shortForm = false;
+  // S-627: "DOWN SYNDROME WALKER 14F": one word after a diagnosis is the patient, in capitals or small letters too.
+  let diagnosed = false;
   while (words.length < 4) {
     const m = /(\p{L}[\p{L}'’&-]*\.?)$/u.exec(mask.slice(0, i));
     if (!m) break;
@@ -618,12 +672,12 @@ export function nameBeforeAge(
     if (INITIAL.test(w) && /\d$|\bc\/$/i.test(mask.slice(0, i - w.length))) break;
     if (!LOWER.test(w) && BIRTH_WORD.test(w)) break;
     if (weeks && /^(?:dr|attending)\b/i.test(w)) return null;
-    if (weeks && DIAGNOSIS_END.test(mask.slice(0, i))) break;
+    diagnosed = DIAGNOSIS_END.test(mask.slice(0, i));
+    if (diagnosed) break;
     // A small-letter word before a name in capitals or Title case is the case's ("C/S twins Ormond 36w").
-    if (weeks && LOWER.test(w) && !PARTICLE.test(w) && words.length && words.every((x) => !LOWER.test(x.w))) break;
+    if (LOWER.test(w) && !PARTICLE.test(w) && words.length && words.every((x) => !LOWER.test(x.w))) break;
     // Not one that ends the run anyway ("TKA Burns 71M"): there a surname that is also a known word goes.
-    shortForm = !isClinical(w) && CAPS.test(w) && !mayBeName(w) && words.length > 0 && words.every((x) => !CAPS.test(x.w));
-    if (shortForm) break;
+    if (endsRun(w) && words.length && words.every((x) => !CAPS.test(x.w))) break;
     const particle =
       PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
     const suffix = SUFFIX.test(w) && words.length === 0;
@@ -654,16 +708,13 @@ export function nameBeforeAge(
   ).length;
   const caps = core.filter((x) => CAPS.test(x.w)).length;
   const named = core.filter((x) => !INITIAL.test(x.w)).length;
-  if ((weeks || shortForm) && !core.some((x) => mayBeName(x.w))) {
-    // "C/S Stone 39w0d" is a patient; the "Stone" of "URS Stone" and "Kidney Stone" is not.
-    const word = /(\p{L}+)\s*$/u.exec(mask.slice(0, start))?.[1] ?? "";
-    if (shortForm || core.length > 1 || !mayBeSurname(core[0].w) || setupPhrase(word, core[0].w)) return null;
-  }
-  if (lower && (lower !== core.length || core.length < 2 || !atLineStart))
+  if (caseWords(core.map((x) => x.w), mask.slice(0, start), weeks)) return null;
+  const surname = diagnosed && core.every(({ w }) => mayBeSurname(w) || !everydayWords.has(w.toLowerCase()) || NAME_TOO.has(w.toLowerCase()));
+  if (lower && !surname && (lower !== core.length || core.length < 2 || !atLineStart))
     return null;
   // ALL CAPS names come as a run of two or more ("DOE, JANE"); one CAPS word, or CAPS mixed with Title-case words,
   // is an abbreviation beside a procedure ("AV Fistula", "Cataract Extraction OS", D-32d).
-  if (caps && (caps !== named || (caps < 2 && !(weeks && core.some((x) => x.w.length > 4))))) return null;
+  if (caps && (caps !== named || (caps < 2 && !surname && !((weeks || diagnosed) && core.some((x) => x.w.length > 4))))) return null;
   // The name before it is already gone ("[NAME] MIS TLIF | 45F"), so capitals Gas knows are the case.
   if (
     caps &&
@@ -675,6 +726,32 @@ export function nameBeforeAge(
   if (onlySaved(text, attendings)) return null;
   if (lower && isCaseName(core.map((x) => x.w))) return null;
   return { start, end };
+}
+
+/**
+ * S-627: what nameRun leaves right before the age or the weeks: a surname in small letters ("c/s ormond 34F"), or one after
+ * a word of the case ("MCDA twins Lindqvist 34F"). The first name and the small words that stand with it go too. A word in
+ * capitals of three letters or fewer stays: it is a short form more often.
+ */
+function unlistedBefore(before: string, attendings: string[], weeks: boolean): { start: number; end: number } | null {
+  // "lap chole ormond asa 3 71m", "C/S Ormond G2P1 34F".
+  const end = before.replace(/(?:[\s|,;:()\[\]–—-]|\basa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})\s*e?(?![^\s|,;)])|\bg\d+(?: ?p\d+)?(?![^\s|,;)]))*$/i, "").length;
+  let start = end;
+  let found = false;
+  for (let i = end, n = 0; n < 4; n++) {
+    const w = /(?<![\p{L}\d/&'’-])\p{L}[\p{L}'’-]*$/u.exec(before.slice(0, i))?.[0];
+    if (!w || BIRTH_WORD.test(w) || DIAGNOSIS_END.test(before.slice(0, i))) break;
+    const name = !(CAPS.test(w) && w.length < 4) && surnameBeforeAge(w, before.slice(0, i - w.length));
+    if (!name && !(found && (PARTICLE.test(w) || givenNames.has(w.toLowerCase())))) break;
+    found ||= name;
+    start = i - w.length;
+    const gap = /(?:\s*,\s*|\s+)$/.exec(before.slice(0, start));
+    if (!gap) break;
+    i = gap.index;
+  }
+  if (!found || (weeks && /\b(?:dr\.?|attending:?)\s*$/i.test(before.slice(0, start)))) return null;
+  const staff = attendings.some((a) => savedName(before, a).some((m) => m.index < end && m.index + m[0].length > start));
+  return staff ? null : { start, end };
 }
 
 const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
@@ -945,14 +1022,16 @@ export function parseBoardLine(
     : /[a-z]{3}|\b[a-z]&[a-z]\b/i;
   // S-546: "C/S" is a case in two letters, and "CS" where nothing else stands on the line (beside an age it may be initials;
   // the case list puts an "x" first).
-  const alone = /\bc\/s\b/i.test(label) || /^\s*(?:x )?cs\s*$/i.test(typed);
+  const alone = /\bc\/s\b/i.test(label) || /^\s*(?:x |ob:? )?cs\s*$/i.test(typed);
   if (!alone && !letters.test(label.replace(/^(?:MD|DO|RN|NP|PA|pt)$/i, ""))) return null;
   // B03: a line with two patients' facts gives none of them; the resident is asked.
   if (mixesPatients(line)) {
     let words = label;
     for (let a = boardAge(words); a; a = boardAge(words))
       words = words.replace(a.text, " ").replace(/\s{2,}/g, " ");
-    return { label: words.trim(), attending, anesthesia: [], findings };
+    // S-630: nor a category, but a "C/S" on it is asked about ("C/S 32F spinal, donor 58F egg").
+    const askCategory = mayBeCesarean(line) || undefined;
+    return { label: words.trim(), attending, askCategory, anesthesia: [], findings };
   }
   // S-454: read on the line as written, whose years the label has lost to the times ("bentall 2019, hernia").
   const own = withoutPast(categoryHints, line);

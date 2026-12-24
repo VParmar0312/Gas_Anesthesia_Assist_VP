@@ -669,6 +669,14 @@ function factsOf(c: AcgmeCase) {
   return { label: c.caseId, kind: g.kind, op: unmarked(g.procedure ?? "").toLowerCase(), all: [...who, ...what].map((x) => x.trim().toLowerCase()) };
 }
 type Facts = ReturnType<typeof factsOf>;
+/** S-627, S-629: one operation as two versions of Gas read it, the age in it the same: a name went, or words of the case stay. */
+function readOtherwise(a: string, b: string): boolean {
+  if (!/\d/.test(a) || a.replace(/\D/g, "") !== b.replace(/\D/g, "")) return false;
+  const [short, long] = [a, b].map((x) => x.split(/[\s|]+/).filter(Boolean)).sort((x, y) => x.length - y.length);
+  let at = 0;
+  for (const w of long) if (w === short[at]) at++;
+  return at === short.length;
+}
 
 /**
  * In how many facts two cases of one day differ; undefined when they are not alike. Any detail of a case may have been
@@ -680,7 +688,7 @@ function farFrom(a: Facts, b: Facts): number | undefined {
   if (a.kind !== b.kind) return undefined;
   const known = a.all.map((x, i) => !!x && !!b.all[i]);
   const off = a.all.filter((x, i) => known[i] && x !== b.all[i]).length;
-  if (a.op && b.op) return a.op === b.op ? off : undefined;
+  if (a.op && b.op) return a.op === b.op || readOtherwise(a.op, b.op) ? off : undefined;
   const who = [0, 1, 2].filter((i) => known[i]);
   return off <= 2 && (!who.length || who.some((i) => a.all[i] === b.all[i])) ? off : undefined;
 }

@@ -2,7 +2,7 @@
  * What a typed line, a pasted note and an imported procedure cell keep of the text: every name and other identifier the
  * de-identifier, the board reader and the later-names rules find is masked. No I/O.
  */
-import { boardAge, boardPatientNames, namesAfterAge, parseBoardLine, sexedAges } from "./board";
+import { boardAge, boardPatientNames, caseWords, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
 import {
@@ -112,10 +112,20 @@ const partCase = (text: string) =>
         : all,
   );
 
+/** S-629: the de-identifier takes the last words of "ORIF Distal Radius 45F" for a name, and the server's copy of it does too.
+ * Where they are the case, a bar parts them from the age, as above. */
+function partTitle(raw: string, staff: string[]): string {
+  let text = raw;
+  for (const f of findIdentifiers(raw, staff).reverse())
+    if (f.type === "NAME" && /^\s+\d/.test(raw.slice(f.end)) && caseWords(f.text.split(/\s+/), raw.slice(0, f.start)))
+      text = `${text.slice(0, f.end)} |${text.slice(f.end)}`;
+  return text;
+}
+
 /** `raw` in one spelling (oneSpelling). S-455: the age hides a name joined to it ("Example-92F-TKA"), so a text with that
  * tag is read once more. */
 export function maskNames(raw: string, staff: string[]): string {
-  const once = maskInput(raw, staff);
+  const once = maskInput(partTitle(raw, staff), staff);
   return once.includes("[AGE>89]") ? maskInput(once, staff) : once;
 }
 
