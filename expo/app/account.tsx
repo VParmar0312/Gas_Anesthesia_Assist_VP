@@ -36,6 +36,7 @@ import {
   signOut,
   verifyCode,
 } from "../services/account";
+import { afterLog } from "../services/afterLog";
 import { captureNote } from "../services/captureNote";
 import { allStores, gasStorage, scheduleStore } from "../services/data";
 import { keychain, supabase } from "../services/supabase";
@@ -122,6 +123,7 @@ export default function AccountScreen() {
                     signOut: () => signOut(client),
                     erasePhone: async () => {
                       await scheduleStore.load();
+                      afterLog.forget();
                       const k = keychain();
                       await eraseGas(gasStorage, {
                         stores: [...allStores.map(({ store }) => store), captureNote],

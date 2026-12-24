@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { SAMPLE_NOTE, asSamplePlan, isSampleBuild } from "../../content/welcomeDemo";
+import { isSample } from "../../content/sample";
 import CaseDateBanner from "../../components/ui/CaseDateBanner";
 import { CaseEditorSheet, SheetRow } from "../../features/CaseEditorSheet";
 import { useIsFocused, useRouter, useLocalSearchParams } from "expo-router";
@@ -96,6 +97,7 @@ import { storageText, storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
 import { IdentifierStrip } from "./IdentifierStrip";
 import CalendarAttending from "../CalendarAttending";
+import { PlanPrefs } from "../attending/PlanPrefs";
 import {
   applyRowStaff,
   dropRowStaff,
@@ -338,6 +340,10 @@ function CapturePage() {
     [settled, staff, kind, dictation, into],
   );
   const shown = text === settled ? preview : undefined;
+  // F-09 (U7.3): whose saved preferences the review names: of one case only, and never the sample, nor what is added to it.
+  const target = into ? workspace.find((c) => c.id === into)?.draft : undefined;
+  const oneCase = shown && text.trim() && shown.kind !== "board" && !shown.several && !isSample(target) && !isSampleBuild(sample ?? held?.sample, text);
+  const theirs = oneCase ? attending || shown.parsed.plan.attending || target?.attending : undefined;
   const change = (v: string) => {
     revision.current++;
     retain();
@@ -925,6 +931,7 @@ function CapturePage() {
           keepChosen
         />
       ) : null}
+      <PlanPrefs name={theirs} />
       {text.trim() && !sheet ? primary : null}
       {/* U2.2b: More options is a disclosure row, and what it discloses opens in the same set, right under it, as
           rows that leave through the sheet (SheetRow). U3.2 (S-082): the set sits under the chips and the save

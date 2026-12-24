@@ -43,6 +43,7 @@ import {
   loggedCaseCard,
   otherCaseCard,
 } from "../../../features/case/orCaseCards";
+import { AskAfterLog } from "../../../features/attending/AskAfterLog";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { NotMineUndo } from "../../../features/log/NotMine";
 import { UnlockCard, useLock } from "../../../features/AppLock";
@@ -286,6 +287,9 @@ export default function OperatingRoom() {
       </RoomRow>
       {early ? <Txt muted>{meta}</Txt> : null}
       {locked ? null : <NotMineUndo pinned />}
+      {/* F-09 (U7.3): the case logged last here took its page's messages with it; above the day's list, so it is in view
+          however long that is. With a case left, its page has the line. */}
+      {locked ? null : <AskAfterLog />}
       <Button
         subtle
         title="Start a case (plan, checklist, log)"

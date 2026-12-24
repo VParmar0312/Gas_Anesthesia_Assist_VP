@@ -20,7 +20,7 @@ export const MAX_PREF_TEXT = 200;
 const key = (name: string) => name.trim().toLowerCase();
 
 /** The stored lists of one attending: the name's own spelling first, then the paired one (S-359). */
-function listsFor(all: AttendingPrefs[], name: string | undefined, pairs: readonly Pair[]): AttendingPrefs[] {
+export function listsFor(all: AttendingPrefs[], name: string | undefined, pairs: readonly Pair[]): AttendingPrefs[] {
   if (!name?.trim()) return [];
   const own = all.find((p) => key(p.name) === key(name));
   const other = all.filter((p) => key(p.name) !== key(name) && sameName(pairs, "attending", p.name, name));
@@ -47,7 +47,8 @@ export function prefsFor(
 
 /**
  * S-359: the stored lists not on the case yet, each under its own name. A list is on the case when an item came from it;
- * the other spelling's list then keeps only the items that neither the case nor the added list has.
+ * the other spelling's list then keeps only the items that neither the case nor the added list has. With every item on
+ * the case by another way (typed there as "Every Dr A case"), nothing is left to add.
  */
 export function prefsToAdd(
   all: AttendingPrefs[],
@@ -61,27 +62,37 @@ export function prefsToAdd(
     added.length ? [...checklist.map((i) => i.text), ...added.flatMap((p) => p.items)].map((t) => t.toLowerCase()) : [],
   );
   const fresh = (t: string) => !have.has(t.toLowerCase()) && !!have.add(t.toLowerCase());
+  const there = new Set(checklist.map((i) => i.text.toLowerCase()));
+  if (lists.every((p) => p.items.every((t) => there.has(t.toLowerCase())))) return [];
   return lists.map((p) => ({ ...p, items: p.items.filter(fresh) })).filter((p) => p.items.length);
 }
 
-/** Adds one preference for an attending (de-identified first). Duplicates and empty text add nothing. */
+/** Why a preference was not added: nothing left after the identifier check, on the list already, or the list is full. */
+export type NotAdded = "empty" | "have" | "full";
+
+/**
+ * Adds one preference for an attending (de-identified first). Duplicates, empty text and text with nothing left but what
+ * was taken out add nothing, and `why` says which. `pairs`: an item under the other spelling is on the list already.
+ */
 export function savePref(
   all: AttendingPrefs[],
   name: string,
   text: string,
   staff: string[],
   now: Date,
-): { all: AttendingPrefs[]; added: boolean; removed: Finding[] } {
+  pairs: readonly Pair[] = [],
+): { all: AttendingPrefs[]; added: boolean; removed: Finding[]; why?: NotAdded } {
   const r = deidentify(text.trim().slice(0, MAX_PREF_TEXT), [...staff, name]);
   const clean = r.clean.trim();
   const have = prefsFor(all, name);
-  if (
-    !name.trim() ||
-    !clean ||
-    have?.items.some((i) => i.toLowerCase() === clean.toLowerCase()) ||
-    (have?.items.length ?? 0) >= MAX_PREFS
-  )
-    return { all, added: false, removed: r.findings };
+  const why = !name.trim() || !hasWords(clean)
+    ? "empty"
+    : prefsFor(all, name, pairs)?.items.some((i) => i.toLowerCase() === clean.toLowerCase())
+      ? "have"
+      : (have?.items.length ?? 0) >= MAX_PREFS
+        ? "full"
+        : undefined;
+  if (why) return { all, added: false, removed: r.findings, why };
   const next: AttendingPrefs = {
     name: have?.name ?? name.trim(),
     items: [...(have?.items ?? []), clean],
@@ -93,6 +104,9 @@ export function savePref(
     removed: r.findings,
   };
 }
+
+/** False when only the marks of what was taken out are left ("[NAME] [DATE]"). */
+export const hasWords = (clean: string) => /[\p{L}\p{N}]/u.test(clean.replace(/\[[A-Z>\d]+\]/g, ""));
 
 export function removePref(
   all: AttendingPrefs[],

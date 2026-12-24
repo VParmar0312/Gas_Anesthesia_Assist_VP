@@ -13,6 +13,7 @@ import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { countMoves, joinsLater, movesLine } from "./logView";
 import { useProgressLog, useStart } from "./useProgressLog";
 import { summary } from "./caseLine";
+import { AskAfterLog } from "../attending/AskAfterLog";
 import { receiptAction, receiptLabel, receiptUndo } from "./receiptModel";
 
 export function Receipt({
@@ -68,6 +69,7 @@ export function Receipt({
       ) : acgme && later ? (
         <Txt muted>{`${later}.`}</Txt>
       ) : null}
+      {savedAll.length === 1 ? <AskAfterLog caseId={saved.caseId} /> : null}
     </View>
   );
 }

@@ -56,7 +56,8 @@ export function seenOn(
 /** The tab's name for a known tab root; any other route stays as its path; none gives Preferences itself. */
 export function feedbackScreen(from: string | undefined): string {
   if (!from) return "Preferences";
-  const path = from.replace(/\/\([^)]+\)/g, "").replace(/\/$/, "") || "/today";
+  // U7.3: an attending's page is named without its ID, which is made from their name; the report leaves the phone.
+  const path = from.replace(/\/\([^)]+\)/g, "").replace(/\/$/, "").replace(/^(\/attending)\/.*/, "$1") || "/today";
   return TABS[path] ?? path;
 }
 

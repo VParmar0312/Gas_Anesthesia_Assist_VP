@@ -64,6 +64,8 @@ const PRIVATE = new Set([
   "paste-plan",
   "new-case",
   "account",
+  // F-09 (U7.3): what each attending asks for, under their name.
+  "attending",
   // U1.2 (S-072): the development scene loader writes the case log; covered like the log itself.
   "dev",
 ]);

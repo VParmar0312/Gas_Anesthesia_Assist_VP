@@ -630,6 +630,13 @@ function SearchPage() {
               icon="airway"
               onPress={() => router.push("/airway-assessment")}
             />
+            {/* F-09 (U7.3): the row names no one, so it can stay on the public root; the page waits for the unlock. */}
+            <ShortcutRow
+              title="Attending preferences"
+              detail="What each attending asks for"
+              icon="person"
+              onPress={() => router.push("/attending")}
+            />
           </RowGroup>
         </>
       )}

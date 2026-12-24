@@ -21,6 +21,7 @@ import { editCaseFields, saveToLog } from "../services/workspaceLog";
 import { feel } from "../services/haptics";
 import { useCountLine, withCount } from "./log/useCountLine";
 import { useKnownNames } from "./log/useKnownNames";
+import { afterLog } from "../services/afterLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import type { GasCase } from "../content/caseWorkspace";
 import {
@@ -50,6 +51,7 @@ import {
   logStep,
   logTitle,
   relabel,
+  removedFromLog,
 } from "../content/logFlow";
 import { typedProblem } from "../content/typedFields";
 import { logSheetRows } from "./log/wrapUpValues";
@@ -179,6 +181,8 @@ export function LogFlow({
     // S-238, S-351: held, or on ACGME by the resident's word, so not ready to file.
     else onClose(withCount(loggedMessage(summary, acgme, true), line));
     if (go) router.push(`/file/${caseId}`);
+    // F-09 (U7.3): asked once, of a case logged for the first time, and not over the filing screen.
+    else if (!c.loggedAt && !removedFromLog(c)) afterLog.offer(c.draft);
   };
   const logAndFile = () => {
     setFailed("");

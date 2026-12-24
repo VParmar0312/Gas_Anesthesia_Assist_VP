@@ -403,7 +403,7 @@ test("U4.4 fix 2: the Library footer carries no review-status sentence (D-51)", 
   assert.doesNotMatch(discovery, /Review states/);
 });
 
-test("U4.4 fix 6 (rule 2): the other five Library shortcuts are one grouped list under More in Library, after the resident's own lists", () => {
+test("U4.4 fix 6 (rule 2): the other six Library shortcuts are one grouped list under More in Library, after the resident's own lists", () => {
   const grid = discovery.indexOf('title="Case setups"');
   const recent = discovery.indexOf("<Heading>Recently opened</Heading>");
   const more = discovery.indexOf("<Heading>More in Library</Heading>");
@@ -417,7 +417,7 @@ test("U4.4 fix 6 (rule 2): the other five Library shortcuts are one grouped list
   assert.match(block, /^<Heading>More in Library<\/Heading>\s*<RowGroup>/);
   assert.doesNotMatch(block, /<Tile\b|<Grid>/);
   const titles = [...block.matchAll(/<ShortcutRow\s+title="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(titles, ["Pharmacology", "Labs & ABG", "Anticoagulation", "Cheat sheets", "Airway"]);
+  assert.deepEqual(titles, ["Pharmacology", "Labs & ABG", "Anticoagulation", "Cheat sheets", "Airway", "Attending preferences"]);
   assert.match(block, /title="Pharmacology"[\s\S]*?onPress=\{\(\) => setKind\("drug"\)\}/, "the drug facet stays one tap from the root");
   // A row: icon, title, one line of detail below AX1, chevron; 44 pt at least, named by its visible text (no label).
   const row = discovery.slice(discovery.indexOf("function ShortcutRow("), discovery.indexOf("type SearchInput"));

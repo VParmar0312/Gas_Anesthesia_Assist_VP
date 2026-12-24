@@ -17,7 +17,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | C. Accounts, sync and backend | 25 | 51 | In progress; 1 blocked |
 | D. Case log and ACGME filing | 68 | 75 | In progress; 1 blocked |
 | E. Paste-to-plan | 57 | 72 | In progress; 2 blocked |
-| F. Shared attending knowledge base | 0 | 14 | Not started |
+| F. Shared attending knowledge base | 1 | 14 | In progress |
 | G. Calculators | 44 | 46 | In progress; 1 blocked |
 | H. Regional anesthesia atlas | 43 | 53 | In progress |
 | I. Program director side | 0 | 20 | Not started |
@@ -26,14 +26,14 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | N. Guideline watch and content updates | 0 | 14 | Not started |
 | V. Verification of v1 content against the textbooks | 129 | 137 | In progress |
 | R. Continuous improvement loop | 4 | 7 | In progress |
-| K. Further ideation (evaluate and rank) | 15 | 55 | In progress |
+| K. Further ideation (evaluate and rank) | 16 | 55 | In progress |
 | L. Hardening and release | 23 | 44 | In progress; 1 blocked |
 | W. Case workspace: one case from the first detail to filed | 45 | 49 | In progress |
 | Y. Design audit and overhaul | 40 | 53 | In progress |
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 384 | 572 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 384 | 574 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -840,6 +840,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-567 Import: after an ASA class is corrected in Gas, a list row can be taken for another logged case of that day and operation | todo |  | [D-59: 2.0 finish line] Severity 2; fix round of S-516 (2 in 200 dense generated phones). The mark can go on the wrong case, or one patient is there twice and another is missing. Close test: a hernia repair corrected from ASA 2 to 3 in the log, a list with ASA 2 and ASA 3: line 2 names the similar case before anything is tapped; 200 generated phones with corrections give 0 wrong marks. |
 | S-568 Import: clear dates such as 12/1/26, "Dec 1, 2026" and "2026-12-01 07:30" are skipped as "no date", and 5/12/2026 is always read as 12 May | todo |  | [D-59: 2.0 finish line] Severity 2, older; review of S-516. Close test: each clear form is read, and a form that can be two days is asked about or said to be unclear. |
 | S-569 Import: ends of the similar-case notice | todo |  | [D-59: 2.0 finish line] Severity 1; fix round of S-516, S-434. No notice for a list with no procedure column whose case had its age band, category or technique changed in Gas; and a notice with little reason for an unlabelled case that agrees only in day, age band, category and technique. Log cards also break "Esophagogastroduodenoscopy" and "robotic-" at the largest text (375 pt). Close test: the first is named, the second is not, no generated phone adds a case twice without a notice, and no word on the Log tab breaks inside itself. |
+| S-570 "What Dr A prefers" is about three screens down the case page, and its switch sits in a closed Preferences group that does not name it | todo |  | [D-59: 2.0 finish line] Severity 1; build of U7.3 (23 Dec 2026). Row at y 2066 at 375x667 on a 19-item case; question GAS2-S7-6. Close test: the row is reached from the attending's name near the top with no more controls above the fold, or the owner accepts its place; the settings group or search leads to the switch. |
+| S-571 surface-budget.js seeds a case with no attending, so a control that depends on one is never measured | todo |  | [D-59: 2.0 finish line] Severity 1; fix round of U7.3. Close test: the seeded case has a synthetic attending, and the numbers before and after are recorded (D-61: no budget raised). |
 
 ### Phase B. Baseline, design system and UI/UX
 
@@ -1166,8 +1168,8 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | F-06 Attending view and claim | todo |  | [D-59: Moved to 3.0-3] Verification method to choose (institution email code) |
 | F-07 Attending correct and hide | todo |  | [D-59: Moved to 3.0-3] |
 | F-08 Report, block and moderation queue | todo |  | [D-59: Moved to 3.0-3] App Store 1.2 user-generated content |
-| F-09 Surfaced when a plan names the attending | todo |  | [D-59: 2.0 finish line (D-95, was Moved to 2.x: the private Attending card, packet 015)] UltraCode U7.3. With E-15 |
-| F-09a Plans update attending profiles | todo |  | [D-59: 2.0 finish line (D-95, was Moved to 2.x: the private Attending card, packet 015)] UltraCode U7.3. D-18: preferences found in a plan are proposed as profile updates for the institution group; the resident confirms; PHI and tone checks apply |
+| F-09 Surfaced when a plan names the attending | done | app/attending/, features/attending/, services/{afterLog,attendingNotes}.ts; tests/attending-u73.test.ts, tests/after-log-u73.test.ts, tests/attending-private-u73.test.ts, tests/review-step-u73.test.ts (34) | [D-59: 2.0 finish line (D-95, was Moved to 2.x: the private Attending card, packet 015)] UltraCode U7.3. With E-15 [D-59: 2.0 finish line] UltraCode U7.3. A page per attending, one line after a case is logged, and the review step names how many are saved. Reviewed twice, then mended. Phone item 451 |
+| F-09a Plans update attending profiles | blocked |  | [D-59: 2.0 finish line (D-95, was Moved to 2.x: the private Attending card, packet 015)] UltraCode U7.3. **Built, measured and left out, 23 Dec 2026:** 25 found, 7 missed, 2 wrong in 30 plans that held no preference, on an independent blind set (bar: 1 in 20). Question GAS2-S7-6: leave it out, or try a new rule on a new blind set. D-18: preferences found in a plan are proposed as profile updates for the institution group; the resident confirms; PHI and tone checks apply |
 | F-10 Offline cache of the institution knowledge base | todo |  | [D-59: Moved to 3.0-3] |
 | F-11 Dictated notes on the device | todo |  | [D-59: Moved to 2.x: the private Attending card, packet 015] iOS Speech on-device |
 | F-12 Share templates and room lists with the program | todo |  | [D-59: Moved to 3.0-3] |
@@ -1826,7 +1828,7 @@ Guide: `ops/guides/MULTI-MODEL.md`.
 | K-22 Learner tie-in: three high-yield facts for the case from Gas's own pages (evaluate) | todo |  | [D-59: Moved to 3.0-2] D-19 (9 Dec 2026, 96th): Learner mode (W-13) shows the case's setup key points and one block or physiology page, all existing content, no model text |
 | K-23 Day wrap-up: one request for all of today's cases at end-of-day logging (evaluate) | todo |  | [D-59: 2.0 finish line: day wrap-up, packet 007] D-19 (9 Dec 2026, 98th, owner asked for Claude ideas): the de-identified case notes of the day in one case-builder call propose log corrections ("plan said LMA, notes say tube") and attending-preference updates; one call per day instead of per case; extends K-19 |
 | K-23a Rules wrap-up: wrap-up for any day, several questions answered in place | in progress | commits a346f7c (U3.6) and the S-178 to S-180 fix after 6b5ed3c; see those rows; npm run check 2,109 | [D-59: 2.0 finish line (D-95)] UltraCode U3.6. The rules half of K-23 (no model call): pick any day, answer the open questions of several cases in place. Close test: 5 cases over 3 days logged in 2 taps plus one per question (journey). Owner item GAS2-S3-5. Five passes; critic and reviewer pass. Follow-on: S-177. Reopened by the session 3 stranger review: S-178, S-179, S-180 (fix unit running); main held at 0cde2b2 until they land. Owner item GAS2-S3-5. Phone item 407 (hand-off to the case page and VoiceOver). Session 3 end (completeness critic): the close test's journey is met only as a unit-level tap count (tests/wrap-up.test.ts:165), not a browser journey, and the wrap-up was not seen on the simulator (the matrix's /log?wrap=1 shots never opened the sheet, S-183); S-178 to S-180 were fixed in 85b252c (main at the session end). Done when a review-journeys wrap-up step or a simulator check shows it. |
-| K-24 Attending digest at the top of the case (evaluate) | todo |  | [D-59: 2.0 finish line (D-95, was Moved to 2.x)] UltraCode U7.3. D-19 (98th): "What Dr A usually wants" in three lines from the saved preferences and past confirmed plans; rules first, Claude summary only when there are more than about 10 items; proposals never saved without a tap (F-09a) |
+| K-24 Attending digest at the top of the case (evaluate) | done | content/attendingCard.ts digest; tests/attending-u73.test.ts | [D-59: 2.0 finish line (D-95, was Moved to 2.x)] UltraCode U7.3. D-19 (98th): "What Dr A usually wants" in three lines from the saved preferences and past confirmed plans; rules first, Claude summary only when there are more than about 10 items; proposals never saved without a tap (F-09a) [D-59: 2.0 finish line] UltraCode U7.3. Three items on the attending's page: ticked on the most cases, then the newest; counted on the phone, no model |
 | K-25 Questions your attending may ask, answered from Gas's pages (evaluate) | todo |  | [D-59: Moved to 3.0-2] D-19 (98th): Learner and Planner modes: three likely teaching questions for the case, each answered only from Gas's own cited pages (grounded, E-32); golden set before release (D-09); a model-written version of K-22 |
 | K-26 Voice in the room: "tick antibiotics", "note: 2 of midazolam" (evaluate) | todo |  | [D-59: Moved to 3.0-1] D-19 (98th): on-device speech (W-08a) and the de-identifier, then a short intent parse that ticks checklist items or adds a case note; rules first, Claude only for what the rules miss; never a dose calculation |
 | K-27 Ask your case log in plain words (evaluate) | todo |  | [D-59: Moved to 3.0-2] D-19 (98th): "how many pediatric spinals with Dr A this year" becomes a filter that runs on the device; only the question (de-identified) goes to the model, never the log; answers count from rules.v1 |

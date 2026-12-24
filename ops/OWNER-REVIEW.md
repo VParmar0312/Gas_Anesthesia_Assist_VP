@@ -132,6 +132,12 @@ TAVR, MitraClip, PDA closure, coarctation repair, pericardial window; "CABG + TA
 board); lung transplant on bypass (was Cardiac with CPB); "Labor epidural, laceration repair" and "Labor epidural c/b PPH"
 (were Vaginal delivery on the board). Choices for each: a category, or keep asking. Default: Gas keeps asking.
 
+**GAS2-S7-6: attending preferences (U7.3).** Where: the case page row "What Dr A prefers", Library, More, and one line after you log a
+case. (1) The row is about three screens down the case page. Choices: (a) leave it; (b) move it up, one more control on a page
+that is over its budget. Default: (a). (2) Reading preferences out of a pasted plan (F-09a) was built, measured and left out: 25
+found, 7 missed, and 2 wrong in 30 plans that held none, against a bar of 1 in 20 ("Pt of Dr X wants spinal" was read as Dr X's
+wish). Choices: (a) it stays out; (b) try a new rule later on new test plans. Default: (a).
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

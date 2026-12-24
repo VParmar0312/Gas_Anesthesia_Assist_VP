@@ -277,6 +277,8 @@ export interface Preferences {
    * bad value cannot make Preferences unreadable; content/flags.ts resolveFlags drops anything not boolean on read.
    */
   flags?: unknown;
+  /** F-09 (U7.3): the line that asks for the attending's preferences after a case is logged. Absent means on. */
+  askPreferences?: "on" | "off";
   favorites: string[];
   recents: string[];
   institution: string;
@@ -332,6 +334,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.demoSeen === undefined || typeof p.demoSeen === "boolean") &&
       (p.olderLogHidden === undefined ||
         typeof p.olderLogHidden === "boolean") &&
+      (p.askPreferences === undefined || ["on", "off"].includes(p.askPreferences)) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

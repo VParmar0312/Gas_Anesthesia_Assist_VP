@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import { AsyncButton, Button, Choice, Field, Txt } from "../../components/ui";
-import { savePref } from "../../content/attendingPrefs";
 import {
   addMyChecklist,
   addPersonalItem,
@@ -9,12 +8,13 @@ import {
 } from "../../content/caseWorkspace";
 import { pickVersion, roots } from "../../content/checklistVersions";
 import { DICTATION_ENABLED } from "../../content/dictation";
+import { isSample } from "../../content/sample";
 import {
   acgmeSpellingStore,
-  attendingPrefsStore,
   myChecklistStore,
   useStore,
 } from "../../services/data";
+import { addPreference, prefProblem } from "../../services/attendingNotes";
 import { describeFindings } from "../../utils/deidentify";
 import { AddFromLibrary } from "./AddFromLibrary";
 
@@ -39,7 +39,8 @@ export function AddToThisCase({
   const [item, setItem] = useState("");
   const [alsoPref, setAlsoPref] = useState("Only this case");
   const [picking, setPicking] = useState(false);
-  const attending = c.draft.attending.trim();
+  // U7.3: the welcome sample's attending is made up; nothing is kept under it.
+  const attending = isSample(c.draft) ? "" : c.draft.attending.trim();
   return (
     <>
       <Button
@@ -62,6 +63,10 @@ export function AddToThisCase({
         action={async () => {
           if (!item.trim()) throw Error("Type an item first.");
           const now = new Date();
+          const forAll = !!attending && alsoPref !== "Only this case";
+          // U7.3: a note about the person is refused, with the reason, before anything is kept.
+          const problem = forAll && prefProblem(attending, item);
+          if (problem) throw Error(problem);
           let removed = "";
           await save((x) => {
             const r = addPersonalItem(x, item, staff, now);
@@ -69,12 +74,11 @@ export function AddToThisCase({
             return r.case;
           });
           let pref = "";
-          if (attending && alsoPref !== "Only this case") {
-            await attendingPrefsStore.update((all) => {
-              const r = savePref(all, attending, item, staff, now);
-              if (r.added) pref = ` Saved to ${attending}'s preferences.`;
-              return r.all;
-            });
+          if (forAll) {
+            pref = await addPreference(attending, item).then(
+              () => ` Saved to ${attending}'s preferences.`,
+              (e: Error) => ` ${e.message}`,
+            );
           }
           setItem("");
           setNote(

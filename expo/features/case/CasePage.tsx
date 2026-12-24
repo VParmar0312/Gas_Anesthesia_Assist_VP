@@ -7,11 +7,7 @@
  * D-55: the same body is the middle tab when a case is current (app/(tabs)/or/index.tsx), with the drugs and reading
  * the case names (W-21), notes (W-19) and "Case done · log it" with the owed fields asked in place (W-18).
  */
-import {
-  casePrep,
-  prepSummary,
-  type PrepId,
-} from "../../content/casePrep";
+import { casePrep, prepSummary, type PrepId } from "../../content/casePrep";
 import { View } from "react-native";
 import { Pressable } from "../Pressable";
 import { ChevronDown, ChevronUp } from "../../components/ui/icons";
@@ -55,6 +51,7 @@ import {
 } from "../../content/airwayPlan";
 import { CaseSections } from "../CaseSections";
 import { CaseTools } from "../CaseTools";
+import { AskAfterLog } from "../attending/AskAfterLog";
 import { caseView, prepLeftLine, type Stage } from "./caseView";
 import { logView } from "../../content/onboarding";
 import { AddToThisCase } from "./AddToThisCase";
@@ -192,6 +189,7 @@ export function CasePage({
       {/* S-280: it stays under the open log sheet, so on the web the button that opened the sheet is there for focus. */}
       <ScreenFooter>
         {shown.message ? <Toast {...shown} /> : null}
+        <AskAfterLog caseId={place === "or" ? undefined : c.draft.caseId} where="footer" say={say} />
         {/* S-244: the batch on the OR tab is under the case, and a screen has one footer. */}
         {place === "or" ? <NotMineUndo /> : null}
         {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
@@ -207,6 +205,7 @@ export function CasePage({
           }}
         />
       </ScreenFooter>
+      <AskAfterLog caseId={place === "or" ? undefined : c.draft.caseId} where="page" say={say} />
       <CaseTools tools={view.tools} caseId={c.id} />
       {/* U3.3 third fix pass (states): no preparation nudge on a case that is already on ACGME. */}
       {sent ? null : (

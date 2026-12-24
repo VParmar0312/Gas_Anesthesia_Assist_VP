@@ -352,6 +352,13 @@ function SettingsForm() {
             A new case starts with these until you log one with its own.
           </Txt>
         </Private>
+        <Choice
+          label="Ask for the attending's preferences after a case"
+          display={sentence}
+          options={["on", "off"]}
+          value={p.askPreferences ?? "on"}
+          onChange={(v) => update("askPreferences", v)}
+        />
         <Button
           title="Open case log (all roles)"
           subtle

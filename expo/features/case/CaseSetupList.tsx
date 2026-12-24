@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
 import { Button } from "../../components/ui";
+import { cardId, itemsOf } from "../../content/attendingCard";
 import type { GasCase } from "../../content/caseWorkspace";
+import { isSample } from "../../content/sample";
+import { acgmeSpellingStore, attendingPrefsStore, useStore } from "../../services/data";
 import { CaseNotes } from "./CaseNotes";
 import { CasePlanNote } from "./CasePlanNote";
 import {
@@ -23,6 +26,7 @@ import { SaveAsMine, SaveAsMineRow } from "./SaveAsMine";
  * U3.3 third fix pass (density): the checklist's own controls end the same list while the case has items: "Checklist
  * depth" (the depth on the right, what it leaves out as the subtitle) and "Save as mine", each opening under the list,
  * so the page's end is one list surface instead of two outlined buttons with a loose note between them.
+ * F-09 (U7.3): the attending's row opens the page of what they ask for, saved or not yet.
  */
 export function CaseSetupList({
   c,
@@ -41,6 +45,10 @@ export function CaseSetupList({
   const router = useRouter();
   const [depthOpen, setDepthOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const { data: prefs } = useStore(attendingPrefsStore);
+  const { data: pairs } = useStore(acgmeSpellingStore);
+  const attending = isSample(c.draft) ? "" : c.draft.attending.trim();
+  const theirs = itemsOf(prefs, attending, pairs).length;
   // The list row's form of the old AsyncButton: one save at a time, and a failed save is said in the page's message.
   const [addingRoom, setAddingRoom] = useState(false);
   const addRoomOnce = () => {
@@ -53,11 +61,18 @@ export function CaseSetupList({
   return (
     <>
       <ActionList
-        actions={
-          c.checklist.length
-            ? []
-            : [{ title: addingRoom ? "Adding…" : "Add the room setup", onPress: addRoomOnce }]
-        }
+        actions={[
+          ...(c.checklist.length ? [] : [{ title: addingRoom ? "Adding…" : "Add the room setup", onPress: addRoomOnce }]),
+          ...(attending
+            ? [
+                {
+                  title: `What ${attending} prefers`,
+                  detail: theirs ? `${theirs} saved` : "None saved yet",
+                  onPress: () => router.push(`/attending/${cardId(attending)}`),
+                },
+              ]
+            : []),
+        ]}
         folds={[
           {
             title: "Setup, tools and reading",

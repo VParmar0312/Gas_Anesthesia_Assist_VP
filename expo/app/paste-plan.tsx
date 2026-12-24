@@ -28,6 +28,8 @@ import {
 } from "../components/ui";
 import TechniqueChips from "../features/TechniqueChips";
 import CalendarAttending from "../features/CalendarAttending";
+import { isSample } from "../content/sample";
+import { PlanPrefs } from "../features/attending/PlanPrefs";
 import { useServiceDay } from "../services/useServiceDay";
 import { logDay } from "../content/serviceDay";
 import { dayTitleIn, whenTitle } from "../utils/dayTitle";
@@ -262,6 +264,7 @@ function DetailedPlan() {
                 >{`${label}: ${value}  ·  from “${evidence}”`}</Txt>
               ))}
           </Card>
+          {isSample(target?.draft) ? null : <PlanPrefs name={answers.attending || a?.attending?.value || target?.draft.attending} />}
           {target ? (
             <>
               <Heading>Add to this case</Heading>

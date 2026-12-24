@@ -52,6 +52,7 @@ import {
 } from "../../content/acgme/quickLog";
 import { localDate } from "./caseLine";
 import { useKnownNames } from "./useKnownNames";
+import { afterLog } from "../../services/afterLog";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
@@ -255,6 +256,7 @@ export function useQuickLogState(acgme: boolean) {
     await acgmeCaseStore.update((v) => [...v, cleaned]);
     feel("caseSaved");
     setSaved(cleaned);
+    afterLog.offer(cleaned);
     setDraft(null);
     setFailure("");
   };
@@ -283,6 +285,7 @@ export function useQuickLogState(acgme: boolean) {
       await acgmeCaseStore.update((v) => [...v, cleaned]);
       feel("caseSaved");
       setSaved(cleaned);
+      afterLog.offer(cleaned);
     });
   // S-007 F16: × N logs N copies of the last case at once; an incomplete copy opens the confirm card instead.
   const logTally = () =>
