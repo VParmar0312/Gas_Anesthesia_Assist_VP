@@ -74,7 +74,7 @@ import {
   newbornsOperation,
   wholePhrase,
 } from "./laterNames";
-import { findProcedure, findWeightKg, firstLine, ownAges, weightSaid, withoutKin } from "./parsePlan";
+import { findProcedure, findWeightKg, firstAge, firstLine, ownAges, weightSaid, withoutKin } from "./parsePlan";
 
 export { patientCueBefore } from "./savedName";
 
@@ -253,8 +253,10 @@ export function measuresRead(line: string, typed: string, ageBand?: string): str
 }
 
 /** S-818: a first line without a donor's, the next patient's and a relative's weight. `age`: the patient's. */
-export const patientsOwn = (typed: string, age?: string) =>
-  firstLine(typed, (its) => !age || Math.abs((clearAge(its)?.months ?? -99) - clearAge(age)!.months) <= 12);
+export function patientsOwn(typed: string, age = firstAge(typed)): string {
+  const own = age ? clearAge(age)?.months : undefined;
+  return firstLine(typed, (its) => own === undefined || Math.abs((clearAge(its)?.months ?? -99) - own) <= 12);
+}
 
 /** The words of the patient's age, under 90, as they read again on their own: "14 wk" alone could be a pregnancy's. */
 export function ageSaid(line: string, typed = line): string | undefined {
@@ -270,7 +272,10 @@ export function ageSaid(line: string, typed = line): string | undefined {
 function sureAge(line: string, whole: string): string | undefined {
   const age = ageSaid(line, whole);
   if (!age) return undefined;
-  const own = clearAge(age)!.months, at = line.indexOf(age);
+  const own = clearAge(age)!.months, at = line.indexOf(age), before = line.slice(0, Math.max(at, 0));
+  // "11m hernia" is months. "DDKT, donor 24M", "T&A, brother 9yo": somebody else's, unless the row begins so.
+  if (/\d ?m$/.test(age) && parseInt(age, 10) <= 36 || /\b\d{1,2} ?m\s+[MF]\b/.test(line)) return undefined;
+  if (/\b(?:donor|recipient|next|following|to follow|f\/b|sib\w*|bro(?:ther)?|sis(?:ter)?|son|daughter|mom|dad|mother|father|wife|husband)\b/i.test(before.split(/[,;\t|]/).at(-1)!) && !/^\s*(?:living\s+)?(?:donor|recipient|next|following)\b[^,;\t|]*$/i.test(before)) return undefined;
   if (/[mf]$/i.test(age) && at >= 0 && /^[\s|,]*(?:1[3-9]|[2-9]\d|1[01]\d)(?![\w./:-]|\s*(?:kg|lbs?|min|h|cm|mm|in|wks?|weeks?|w|mos?|months?|days?|d|g|%)(?![a-z]))/i.test(line.slice(at + age.length))) return undefined;
   const others = [...ownAges(line, whole).matchAll(/(?<![\w./-])(\d{1,3})(?:[- ]?(?:y\.o\.?|y\/o|yoa|yo|(?:years?|yrs?|y)(?:[- ]?old)?)|\s?[MF])(?![a-z&/])/gi)];
   return others.some((m) => Number(m[1]) <= 119 && Math.floor(own / 12) !== Number(m[1])) ? undefined : age;

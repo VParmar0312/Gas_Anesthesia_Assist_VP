@@ -151,3 +151,29 @@ test("S-818: somebody else's weight on the first line of a case is not the patie
   assert.equal(said(typed("living donor kidney transplant 45M 82 kg"))[0], 82);
   for (const start of [typed, pasted, board]) assert.deepEqual(said(add(start("lap appy"), "15F, sister 12 yo here, 58 kg")), [58, 180]);
 });
+
+test("S-808: a donor's numbers go with a relative, another age or a weight beside; one not there yet takes nothing away", () => {
+  for (const [first, note, kg] of [
+    ["kidney transplant 45M", "donor kidney from sister, 60 kg", undefined], ["liver transplant 9 mo old", "donor lobe from mom, 62 kg", undefined], ["kidney transplant 45M", "donor kidney from sister, pt 82 kg", 82],
+    ["heart transplant 55M", "awaiting donor, 90 kg", 90], ["heart transplant 55M", "donor accepted, wt 90 kg", 90], ["ACL reconstruction 17M", "donor hamstring, 75 kg", 75],
+    ["T&A 6yo", "brother 9yo going next, 30 kg", undefined], ["T&A 6yo", "sis 40 kg", undefined], ["scoliosis PSF 14F", "here w/ mom, 48 kg", 48],
+    ["EGD 55M", "other pt no show, 70 kg", 70], ["EGD 55M", "next case ready, 60 kg", undefined], ["CABG 64M", "HTN 20 yrs, 95 kg", 95],
+  ] as const)
+    for (const start of [board, typed, pasted]) assert.equal(said(add(start(first), note))[0], kg, `${first} + ${note}`);
+  for (const line of ["DDKT, donor 24M", "TKA, next pt 58F", "T&A, brother 9yo done today", "9m F hernia", "18m PE tubes"]) assert.equal(said(board(line))[1], undefined, line);
+});
+
+test("S-818: a first line about a donor, tomorrow's case or an adult with a child keeps the patient's weight", () => {
+  for (const [line, kg] of [
+    ["next case 70M TKA 92 kg", 92], ["25M fem nail, next case, 80 kg", 80], ["organ donor 24M 75 kg", 75], ["45M hernia, prior kidney donor, 82 kg", 82], ["OLT 58M, DCD donor, MELD 34, 95 kg", 95],
+    ["28F lap appy, son 3 mo, 70 kg", 70], ["PSF 14F w/ mom, 48 kg", 48], ["TKA 70M; next 58F lap chole 84 kg", undefined], ["6yo T&A, sis 40kg", undefined],
+  ] as const) for (const start of [typed, pasted]) assert.equal(said(start(line))[0], kg, line);
+  assert.deepEqual(said(typed("45F lap chole, T&A age 6, 82 kg")), [82, 540]);
+});
+
+test("S-807: a long line about other patients is read in time", () => {
+  const page = { ...older(pasted("TKA 70M")), planText: "donor 40F 60 kg, ".repeat(350) };
+  const from = process.cpuUsage();
+  caseMeasures(page);
+  assert.ok(process.cpuUsage(from).user < 1_500_000);
+});

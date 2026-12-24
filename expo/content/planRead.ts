@@ -55,7 +55,7 @@ export function planWords(c: GasCase): string | undefined {
 const ALONE = /^\s*(?:(?:wt|weight|weighs|now|today)[ \t:]*)+\d[\d.]* ?kg\s*(?:now|today)?\s*$/i;
 
 /** "DM x 20 yrs", "smoker 40y": how long, not how old. */
-const HOW_LONG = /\b(?:x|for|smok\w*|quit)[ \t]*\d{1,2}[ -]?(?:yrs?|years?|y)\b(?![ -]?old)/gi;
+const HOW_LONG = /\b(?:(?:x|for|smok\w*|quit|since|sober|htn|dm[12]?|hd|esrd|etoh|osa|asthma|icd|cva)[ \t]*\d{1,2}[ -]?(?:yrs?|years?|y)\b(?![ -]?old)|\d{1,2}[ -]?(?:yrs?|years?|y)[ \t]+(?:smok\w*|ago|prior)\b|(?:at|since)[ \t]+(?:age[ \t]+)?\d{1,2}[ -]?(?:yo|y\/o)\b)/gi;
 
 /** withNote for a note of an older Gas. "[NAME] small, 45 kg" may have been "foster mom small": no first weight for the case. */
 const withMasked = (c: GasCase, note: string) => withNote(c, pageSays(c).weight ? note : withoutNamed(note));

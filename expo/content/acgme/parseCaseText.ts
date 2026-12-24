@@ -129,8 +129,9 @@ const AGE_PATTERNS: [RegExp, (n: number) => number][] = [
   [/\b(\d{1,3})\s*(?:yo|y\/o|yoa)\b/i, (n) => n],
   // "90+ year old", "90 + yo": the age is at least the number given (E-06e).
   [/\b(\d{1,3})\s*\+\s*(?:years?|yrs?|y)?[- ]?(?:old|yo|y\/o)\b/i, (n) => n],
-  [/\b(?:aged?|age of)\s+(\d{1,3})\b/i, (n) => n],
 ];
+/** S-818: last, and not beside "45F": it may be of the past ("45F lap chole, T&A age 6"). */
+const AGED: (typeof AGE_PATTERNS)[number] = [/\b(?:aged?|age of)\s+(\d{1,3})\b/i, (n) => n];
 
 const ROMAN: Record<string, number> = {
   i: 1,
@@ -715,7 +716,7 @@ export function parseCaseText(
     fields.ageBand = "<3 months";
     evidence.ageBand = aged.match(/\b(?:newborn|neonate|neonatal)\b/i)![0];
   } else {
-    for (const [re, toYears] of AGE_PATTERNS) {
+    for (const [re, toYears] of /\b\d{1,3} ?[MF]\b/.test(aged) ? AGE_PATTERNS : [...AGE_PATTERNS, AGED]) {
       const m = re.exec(aged);
       const n = m ? wordsToNumber(m[1]) : undefined;
       if (m && n !== undefined && !Number.isNaN(n)) {
