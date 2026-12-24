@@ -100,8 +100,9 @@ export const sentAt = (s: FilingState): string | undefined =>
 /** S-494: ready again after a press that never arrived, as far as the resident can see: only their own tap sends it. */
 export const wasPressed = (s: FilingState | undefined): boolean => !!s && "pressed" in s && s.pressed === true;
 
-/** The mark `pressed`, for the state that follows. */
-export const pressedMark = (s: FilingState | undefined): { pressed?: true } => (wasPressed(s) ? { pressed: true } : {});
+/** The mark `pressed`, for the state that follows. A receipt that says when Gas pressed Submit is a press too. */
+export const pressedMark = (s: FilingState | undefined): { pressed?: true } =>
+  wasPressed(s) || (s && "submittedAt" in s && s.submittedAt) ? { pressed: true } : {};
 
 /** No state yet, ready or missing a field: the only cases that may be offered for filing, once complete. */
 export const mayBeOffered = (s: Has): boolean =>
@@ -180,9 +181,11 @@ const RANK: Record<FilingState["status"], number> = {
 /**
  * S-238: which of two records of one case to keep, the phone's or a backup's: the one that says more about ACGME. A tie
  * returns the phone's own object, because a Submit in progress compares it by identity (services/filingAttempt.ts).
+ * S-655: a press that either of them knows of is not forgotten.
  */
 export function moreAdvanced(phone: FilingState | undefined, backup: FilingState): FilingState {
-  return RANK[backup.status] > (phone ? RANK[phone.status] : -1) ? backup : phone!;
+  const kept = RANK[backup.status] > (phone ? RANK[phone.status] : -1) ? backup : phone!;
+  return isSent(kept) || wasPressed(kept) || !(wasPressed(phone) || wasPressed(backup)) ? kept : ({ ...kept, pressed: true } as FilingState);
 }
 
 /** A stable short fingerprint of the form values (FNV-1a over the sorted values); not a security hash. */

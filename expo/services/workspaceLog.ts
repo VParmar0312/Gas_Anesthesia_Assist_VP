@@ -4,7 +4,7 @@ import { logCases } from "../content/caseNow";
 import { ASKED, deriveStatus, pageAsRow, rowAsEdited, rowAsPage, type GasCase } from "../content/caseWorkspace";
 import { wordFields, wordsOf, withWords, type WordField } from "../content/acgme/caseWords";
 import { FINISH, notedFields, withoutAnswers, type AcgmeCase } from "../content/acgme/caseModel";
-import { isByWord, isHeld, isSent, mayBeOffered, moreAdvanced } from "../content/acgme/filingStatus";
+import { isByWord, isHeld, isSent, mayBeOffered, moreAdvanced, pressedMark } from "../content/acgme/filingStatus";
 import { holdTwins } from "../content/acgme/migrate";
 import { withWord } from "../content/acgme/onAcgme";
 import { NO_ENTRY, sameOlder, WITHOUT_ENTRY } from "../content/acgme/trash";
@@ -250,12 +250,12 @@ function withEntries(lists: CasesNow, now: Date): CasesNow {
   const labels = new Set(next.log.map((r) => r.caseId));
   const alone = next.pages.filter((c) => c.loggedAt && !c.filedAt && !sent(c.draft.caseId) && !labels.has(c.draft.caseId));
   if (!alone.length) return next;
-  const held = { status: "held", heldAt: now.toISOString(), from: "restore" } as const;
+  const held = (id: string) => ({ status: "held", heldAt: now.toISOString(), from: "restore", ...pressedMark(lists.filing[id]) }) as const;
   const unsure = alone.map((c) => c.draft.caseId).filter((id) => mayBeOffered(lists.filing[id]));
   return {
     ...next,
     pages: next.pages.map((c) => (alone.includes(c) ? notLogged(c, now, NO_ENTRY) : c)),
-    filing: { ...next.filing, ...Object.fromEntries(unsure.map((id) => [id, held])) },
+    filing: { ...next.filing, ...Object.fromEntries(unsure.map((id) => [id, held(id)])) },
   };
 }
 

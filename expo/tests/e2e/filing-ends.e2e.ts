@@ -637,6 +637,19 @@ for (const [name, code, novalidate] of [
     await until("sent", () => p.mock.submits === 1);
   });
 
+test("S-656: a required field that the page draws in another way (its own control is hidden, its label is not), in a form its own script checks, is still to set: no press the page refuses", async (t) => {
+  const p = await phone(t, [ID], {
+    form: (h) =>
+      then(`var x = named("label", "Neuraxial site").control; x.required = true; x.style.display = "none";
+        document.forms[0].addEventListener("submit", function (e) { if (!x.value) e.preventDefault(); }, true);`)(h.replace("<form ", "<form novalidate ")),
+  });
+  const f = await open(p);
+  assert.deepEqual(says(f, "Neuraxial site"), ["set", "ACGME's page needs this, and Gas has no value for it", false]);
+  await f.card().onSubmit();
+  await settle();
+  assert.deepEqual([p.status(), p.mock.submits], [undefined, 0]);
+});
+
 test("S-494: the page refuses the press and ACGME's empty list says so in one row across the table: Not on ACGME is offered from the second read", async (t) => {
   let words = "No data available in table";
   const p = await phone(t, [ID], { filing: { [ID]: submitted }, list: (h) => h.replace(/<tbody>[^]*<\/tbody>/, `<tbody><tr><td colspan="5">${words}</td></tr></tbody>`) });
@@ -650,7 +663,13 @@ test("S-494: the page refuses the press and ACGME's empty list says so in one ro
   await until("offered", () => f.titles().includes("Not on ACGME"));
   // One row that names a case, or a table still loading or emptied by a search, is one Gas cannot read.
   f.said();
-  for (words of [`M-1 ${ID}`, "Loading...", "No matching records found"]) {
+  for (words of [`M-1 ${ID}`, "Loading...", "No matching records found", "Processing 0%", "Retrieving 0 of 12 cases", "No response from server", "No cases in the selected academic year", "No program selected"]) {
+    // The empty list first, so that what is said next is of these words.
+    const next = words;
+    words = "There are no cases.";
+    await f.go(PATHS.list);
+    await until("empty", () => f.said().includes("No cases are shown on this page yet."));
+    words = next;
     await f.go(PATHS.list);
     await until(`not read: ${words}`, () => f.said().includes("Gas could not read one complete case table."));
     assert.ok(!f.titles().includes("Not on ACGME"), words);

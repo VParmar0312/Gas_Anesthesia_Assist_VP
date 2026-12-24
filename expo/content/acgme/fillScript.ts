@@ -218,7 +218,10 @@ export const HELPERS = NAME + String.raw`
   // A form that leaves the check to the page's own script.
   var lax = function (form) { return !!form && (form.noValidate || Array.prototype.some.call(form.elements, function (x) { return x.type === "submit" && x.formNoValidate; })); };
   // S-494: the page requires this one as it stands: one that is off is asked of nobody, nor one off screen in such a form.
-  var needed = function (x) { return x.required && !x.matches(":disabled") && (!lax(x.form) || x.getClientRects().length > 0); };
+  // One that is drawn by the page in another way has its label on screen.
+  var needed = function (x) {
+    return x.required && !x.matches(":disabled") && (!lax(x.form) || [x].concat(Array.prototype.slice.call(x.labels || [])).some(function (y) { return y.getClientRects().length > 0; }));
+  };
   // S-494: the labels of the fields the form would refuse. It only looks: checkValidity() would tell the page. A form that
   // leaves the check to the page's own script (novalidate) is asked for blank required fields on screen, and no more.
   var refusals = function (form) {
@@ -535,9 +538,9 @@ const LIST =
     Array.prototype.forEach.call(tables[t].querySelectorAll("tbody tr"), function (tr) {
       var cells = Array.prototype.map.call(tr.querySelectorAll("td"), function (td) { return norm(td.textContent); });
       if (!cells.length) return;
-      // S-494: "No data available in table" across a table with nothing else in it is an empty list; one still loading, or
-      // one a search has emptied, is not.
-      if (cells.length === 1 && heads.length > 1 && tables[t].querySelectorAll("tbody tr").length === 1 && /\b(?:no|0|nothing|empty)\b/i.test(cells[0]) && !/match|filter|search|criteria|found for|load|wait|error|\bG-[2-9A-Z]{5}\b/i.test(cells[0])) return;
+      // S-494: "No data available in table" across a table with nothing else in it is an empty list; one still loading, one
+      // a search has emptied, or any other words (an error, a choice to make first) are not.
+      if (cells.length === 1 && heads.length > 1 && tables[t].querySelectorAll("tbody tr").length === 1 && /^(?:there (?:are|is) |you have )?(?:currently )?(?:no|0) (?:data|cases?|records?|entries|rows|items)(?: (?:available|in (?:the |this )?(?:table|list)|found|shown|entered|logged|recorded|(?:have|has) been|yet|to (?:show|display|list|view)))*[.!]?$/i.test(cells[0])) return;
       if (cells.length !== heads.length || tr.querySelector("td[colspan]:not([colspan='1']), td[rowspan]:not([rowspan='1'])")) {
         result.incomplete = true;
         return;

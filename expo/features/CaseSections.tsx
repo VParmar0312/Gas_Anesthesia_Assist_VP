@@ -292,6 +292,8 @@ export function CaseSections({
       () => true,
       () => false,
     );
+  /** The case and the lists the last edit was made on: as they were stored when its turn came. */
+  const onto = useRef({ c, lists });
   /**
    * S-048: one edit on the case, and on the list the line came from when this case is set to "Also update" it.
    */
@@ -308,6 +310,7 @@ export function CaseSections({
     let took = false;
     const kept = await save((is) => {
       was = is;
+      onto.current = { c: is, lists };
       const on = editOnto(is, c, edit, staff, now);
       took = on.changed;
       return on.case;
@@ -323,7 +326,11 @@ export function CaseSections({
     // On the lists as they are now: another line's edit may have reached them since this page was drawn.
     let also = r;
     const updated =
-      r.lists === lists || (await saveLists((v) => (also = editOnto(was, c, edit, staff, now, v)).lists));
+      (r.lists === lists && !r.listMissed) ||
+      (await saveLists((v) => {
+        onto.current = { c: was, lists: v };
+        return (also = editOnto(was, c, edit, staff, now, v)).lists;
+      }));
     const parts = [
       r.removed.length
         ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
@@ -354,20 +361,26 @@ export function CaseSections({
       { kind: "edit", index: k, text: draftText },
       "Nothing changed: the text was empty, the same, or already on the list.",
     );
-    if (done === "refused") setEditing((open) => open ?? k);
+    // On its line, wherever that stands on the page as it is drawn by now.
+    const at = lineNow({ ...c, checklist: before.current }, c.checklist[k]);
+    if (done === "refused" && at >= 0) setEditing((open) => open ?? at);
   };
   const remove = async (k: number) => {
     const item = c.checklist[k];
     const section = groups.find((g) => g.items.some((i) => i.k === k))?.section;
     if (!item || !section) return;
     setEditing(null);
-    const id = listIdOf(item);
-    const list =
-      id && updatesList(c, id) ? lists.find((l) => l.id === id) : undefined;
     // S-412: the next line, its checkbox and its Delete move under the finger.
     spot.changed();
-    if ((await run({ kind: "remove", index: k }, "")) === "saved")
-      setDeletions((d) => [...d, { item, index: k, section, list }]);
+    if ((await run({ kind: "remove", index: k }, "")) === "saved") {
+      // The line, its place and its list as they were when its turn came, which can be after this page was drawn.
+      const on = onto.current;
+      const index = lineNow(on.c, item);
+      const was = on.c.checklist[index];
+      const id = listIdOf(was);
+      const list = id && updatesList(on.c, id) ? on.lists.find((l) => l.id === id) : undefined;
+      setDeletions((d) => [...d, { item: was, index, section, list }]);
+    }
   };
   /** S-048: a new line in place, after the last line drawn in the section. */
   const addLine = async (after: number) => {

@@ -7,7 +7,7 @@
  */
 import type { CaseRecord, V1Fields } from "../cases";
 import { deidentify, describeFindings } from "../../utils/deidentify";
-import { type FilingState, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered } from "./filingStatus";
+import { type FilingState, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, pressedMark } from "./filingStatus";
 import { type CaseLists, legacyIn, type Unread } from "../storedCase";
 import { sameOlder, type Trashed } from "./trash";
 import {
@@ -272,6 +272,6 @@ export function holdTwins({ log, trash, filing }: CaseLists, arriving: AcgmeCase
     (x) => mayBeOffered(filing[x.caseId]) && arriving.some((r) => r.caseId !== x.caseId && sameOlder(r, x) && !mayBeOffered(filing[r.caseId])),
   );
   if (!unsure.length) return filing;
-  const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
-  return { ...filing, ...Object.fromEntries(unsure.map((x) => [x.caseId, held])) };
+  const held = (x: AcgmeCase): FilingState => ({ status: "held", heldAt: now.toISOString(), from: "older", ...pressedMark(filing[x.caseId]) });
+  return { ...filing, ...Object.fromEntries(unsure.map((x) => [x.caseId, held(x)])) };
 }

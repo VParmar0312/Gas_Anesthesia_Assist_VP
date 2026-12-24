@@ -6,7 +6,7 @@
  * or edited file is refused whole. S-097: "gas-backup" is one file with both of these, whole, and what neither holds. All of it is de-identified text already (D-07); nothing here leaves the phone.
  */
 import { AcgmeCase } from "./acgme/caseModel";
-import { type FilingState, isBroughtAgain, isFilingStates, mayBeOffered } from "./acgme/filingStatus";
+import { type FilingState, isBroughtAgain, isFilingStates, mayBeOffered, wasPressed } from "./acgme/filingStatus";
 import { isAcgmeCases, isTemplates, type Template } from "./acgme/quickLog";
 import { isStartingTotals, type StartingTotals } from "./acgme/startingTotals";
 import { isTargets, type Targets } from "./acgme/targets";
@@ -61,7 +61,7 @@ export function workspaceJson(
 
 /**
  * S-238: either backup with the filing receipts of the cases in it, so a restored case is not taken for one never sent.
- * Ready and missing-a-field are left out: a restore holds a case with no receipt. A file with receipts is version 2,
+ * Ready and missing-a-field are left out, but for one pressed once (S-655): a restore holds a case with no receipt. A file with receipts is version 2,
  * which an earlier Gas refuses whole rather than restore without them.
  */
 export function withReceipts(json: string, states: Record<string, FilingState>): string {
@@ -70,7 +70,7 @@ export function withReceipts(json: string, states: Record<string, FilingState>):
   for (const c of file.cases) {
     const id = "draft" in c ? c.draft.caseId : c.caseId;
     const s = states[id];
-    if (!mayBeOffered(s)) filings[id] = s;
+    if (!mayBeOffered(s) || wasPressed(s)) filings[id] = s;
   }
   return Object.keys(filings).length ? JSON.stringify({ ...file, version: 2, filings }, null, 2) : json;
 }
@@ -132,7 +132,7 @@ const pickSettings = (from: Record<string, unknown>) =>
 export function fullBackupJson(log: string, plans: string, rest: Partial<BackupRest>, now: Date): string {
   const part = (json: string) => {
     const file = JSON.parse(json);
-    const sent = Object.entries((file.filings ?? {}) as Record<string, FilingState>).filter(([, s]) => s.status !== "held" || isBroughtAgain(s));
+    const sent = Object.entries((file.filings ?? {}) as Record<string, FilingState>).filter(([, s]) => s.status !== "held" || isBroughtAgain(s) || wasPressed(s));
     return { ...file, version: 2, filings: Object.fromEntries(sent) };
   };
   const pages = part(plans);

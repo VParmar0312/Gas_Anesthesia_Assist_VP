@@ -97,7 +97,7 @@ test("S-595: Undo of an edit on an own checklist, refused: it stays and works th
 });
 
 /** The case page's checklist, with the page's message kept as the page keeps it. */
-async function caseSections(t: TestContext) {
+async function caseSections(t: TestContext, effects?: () => void) {
   const a = await phone(t);
   const c = addMyChecklist(newCase("p1", row("G-7K3Q1", TODAY), "name", "synthetic", now), list, now).case;
   await a.data.workspaceStore.update(() => [c]);
@@ -111,7 +111,8 @@ async function caseSections(t: TestContext) {
     "expo-router": { useLocalSearchParams: () => ({}), useRouter: () => ({ push() {} }), useIsFocused: () => true },
     "features/caseMotion": real("../features/caseMotion"),
     "features/CaseTools": { useToolOpener: () => ({ open() {}, sheet: null }) },
-  });
+    ...(effects ? { "components/ui/useReducedMotion": { useReducedMotion: () => true } } : {}),
+  }, effects);
   CaseSay.Provider({ value: (text: string, back?: never) => void said.push({ text, back }), children: null });
   const { caseView } = real("../features/case/caseView") as typeof import("../features/case/caseView");
   const page = () => a.data.workspaceStore.snapshot().data[0];
@@ -204,8 +205,8 @@ test("S-642: an edit made while the last is still being saved keeps what that on
 });
 
 /** The case's checklist under "Also update Heart room", its section being edited. */
-async function alsoUpdating(t: TestContext) {
-  const p = await caseSections(t);
+async function alsoUpdating(t: TestContext, effects?: () => void) {
+  const p = await caseSections(t, effects);
   await p.data.myChecklistStore.update(() => [list]);
   await p.data.workspaceStore.update((v) => v.map((x) => setAlsoUpdate(x, "my-1", true, now)));
   p.draw().find((n) => n.type === "Button" && /^Edit list/.test(n.props.label ?? ""))!.props.onPress();
@@ -597,3 +598,65 @@ test("S-598: figures count where the case keeps them", () => {
   assert.equal(noteUsed(note, "", made("71F TKA spinal")), false);
   assert.equal(noteUsed({ ...note, text: "[NAME]" }, "", made("62M TKA spinal")), false, "no words of its own");
 });
+
+/** Waits only until `what` holds, not until everything is saved. */
+const once = async (what: () => boolean) => {
+  for (let i = 0; i < 400 && !what(); i++) await Promise.resolve();
+  assert.ok(what(), "it came to that");
+};
+
+test("S-653: Undo of a delete made while a line above was being saved puts the line, its tick and its list line back in their places", async (t) => {
+  const p = await alsoUpdating(t);
+  const all = p.lines();
+  void p.data.workspaceStore.update((v) => v.map((x) => ({ ...toggleCaseItem(x, 1, now), checklist: [{ ...x.checklist[0], text: "From the plan", source: "mine" }, ...toggleCaseItem(x, 1, now).checklist] })));
+  p.tap(`Delete “${all[1]}”`);
+  await settle();
+  assert.deepEqual(p.lines(), ["From the plan", all[0], ...all.slice(2)]);
+  p.tap("Undo delete");
+  await settle();
+  assert.deepEqual(p.lines(), ["From the plan", all[0], `${all[1]} x`, ...all.slice(2)]);
+  assert.deepEqual(p.onList(), all);
+});
+
+test("S-653: a line edited again, or deleted and given back, before its list was drawn anew keeps its list in step", async (t) => {
+  for (const second of ["edit", "delete"]) {
+    const p = await alsoUpdating(t);
+    const all = p.lines();
+    p.edit("Suction", "Suction on");
+    p.tap("Save");
+    await once(() => p.lines()[0] === "Suction on");
+    assert.equal(p.onList()[0], "Suction", "the list is not saved yet");
+    if (second === "edit") {
+      p.edit("Suction on", "Suction tested");
+      p.tap("Save");
+      await settle();
+      assert.deepEqual([p.lines()[0], p.onList()[0]], ["Suction tested", "Suction tested"]);
+      assert.match(p.words(), /Also updated “Heart room”\./);
+      continue;
+    }
+    p.tap("Delete “Suction on”");
+    await settle();
+    assert.deepEqual([p.lines(), p.onList()], [all.slice(1), all.slice(1)]);
+    p.tap("Undo delete");
+    await settle();
+    const want = ["Suction on", ...all.slice(1)];
+    assert.deepEqual([p.lines(), p.onList()], [want, want]);
+  }
+});
+
+for (const drawn of [true, false])
+  test(`S-653: an edit refused after a line came above it opens the editor on its own line${drawn ? "" : ", the page not drawn between"}`, async (t) => {
+    const p = await alsoUpdating(t, () => undefined);
+    void p.data.workspaceStore.update((v) => v.map((x) => ({ ...x, checklist: [{ ...x.checklist[0], text: "From the plan" }, ...x.checklist] })));
+    p.edit("Machine check", "Machine check twice");
+    p.tap("Save");
+    p.raw.refuse = () => p.lines().includes("From the plan");
+    await once(() => p.lines().includes("From the plan"));
+    if (drawn) p.draw();
+    await settle();
+    p.raw.refuse = () => false;
+    assert.match(p.words(), /Not saved: “Machine check twice”\./);
+    p.tap("Save");
+    await settle();
+    assert.deepEqual(p.lines().slice(0, 3), ["From the plan", "Suction", "Machine check twice"]);
+  });

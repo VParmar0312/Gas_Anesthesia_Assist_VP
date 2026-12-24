@@ -5,7 +5,7 @@
  */
 import type { StoreView } from "./store";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, pressedMark, type FilingState } from "../content/acgme/filingStatus";
+import { isBroughtAgain, isByWord, isHeld, isHeldWaiting, isSent, mayBeOffered, moreAdvanced, pressedMark, wasPressed, type FilingState } from "../content/acgme/filingStatus";
 import type { Trashed } from "../content/acgme/trash";
 import type { GasCase } from "../content/caseWorkspace";
 import { isSample } from "../content/sample";
@@ -68,10 +68,11 @@ export async function receiveFilings(s: FilingStores, b: Arriving, now: Date): P
       const mine = next[a.id];
       const receipt = b.filings[a.id];
       const sent = isSent(receipt) || isByWord(receipt);
-      if (!sent && (mine || here.has(a.id) || a.notYet)) continue;
+      if (!sent && !wasPressed(receipt) && (mine || here.has(a.id) || a.notYet)) continue;
       const kept = moreAdvanced(
         mine,
-        sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
+        // S-655: of a case that is here, a file that says it was not sent tells only of the press.
+        mine && !sent ? { status: "ready", pressed: true } : sent || isBroughtAgain(receipt) ? receipt : { status: "held", heldAt: now.toISOString(), from, ...pressedMark(receipt) },
       );
       if (kept === mine) continue;
       next[a.id] = kept;
@@ -99,8 +100,12 @@ export async function receiveGone({ filing, log, trash, workspace }: FilingStore
     if (!more.length) return states;
     const news = more.some(([id]) => !states[id] && !here.has(id));
     const older = news ? cases.filter((c) => c.legacyId && mayBeOffered(states[c.caseId])) : [];
-    const held: FilingState = { status: "held", heldAt: now.toISOString(), from: "older" };
-    return { ...states, ...Object.fromEntries(older.map((c) => [c.caseId, held])), ...Object.fromEntries(more) };
+    const held = (id: string): FilingState => ({ status: "held", heldAt: now.toISOString(), from: "older", ...pressedMark(states[id]) });
+    return {
+      ...states,
+      ...Object.fromEntries(older.map((c) => [c.caseId, held(c.caseId)])),
+      ...Object.fromEntries(more.map(([id, s]) => [id, moreAdvanced(states[id], s)])),
+    };
   };
   if (plan(filing.snapshot().data) !== filing.snapshot().data) await filing.update(plan);
 }
@@ -129,7 +134,7 @@ async function allHeld(s: FilingStores, now: Date): Promise<States> {
     ...pages.filter((c) => !isSample(c.draft) && !notYet(c, today)).map((c) => c.draft.caseId),
     ...Object.keys({ ...s.filing.snapshot().data, ...(await previousOf(s.filing)) }),
   ];
-  const was = s.filing.snapshot().data;
+  const was = { ...(s.filing.snapshot().error ? await previousOf(s.filing) : {}), ...s.filing.snapshot().data };
   return Object.fromEntries(
     labels.map((id) => [id, isBroughtAgain(was[id]) || isHeldWaiting(was[id]) ? was[id] : ({ status: "held", heldAt: now.toISOString(), from: "reset", ...pressedMark(was[id]) } as const)]),
   );
