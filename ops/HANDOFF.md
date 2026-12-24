@@ -19,6 +19,17 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
+**UltraCode sessions 9 and 10 (24 Dec 2026, same branch).** 83 rows closed; what they are is in `ops/RUNLOG.md`. Left in part: S-760 (S-807,
+S-812), S-709, S-710 (S-786), S-791, S-723 (needs a look on the iPhone SE with the keyboard up), S-732 (waits on GAS2-S4-4), S-695, S-687,
+S-665, S-654. **Before the next AI build is used,** the edge functions want a redeploy: `supabase/functions/_shared/deidentify.ts` changed, and a deployed
+function with the older rules can refuse text that Gas now allows (HTTP 422, `_shared/request.ts`). That is the owner's step.
+
+**Lessons (sessions 9 and 10).** (1) Read units together after they are merged, before the gate: each of two units passed its own review,
+and the fault stood between them (S-760). (2) A test that quotes a source line breaks on every honest change; assert what is drawn. (3) Run e2e after each
+landing: its stand-in for the phone broke unseen for ten commits. (4) The gate can run in its own worktree
+(`scratch/ultracode/s10/gate-wt.sh`), so work goes on in the main checkout. (5) The journeys time out on a loaded Mac; rerun them by group
+(`review-journeys.js <dist> --only logger`) before believing them.
+
 **UltraCode sessions 6 and 7, one sitting (Claude Opus 5.6 on the Mac, 22 to 23 Dec 2026 PST, D-122).** Branch
 `claude/ultracode-s6`. **Session 6a is done:** every case is one stored record with a backup of the version before it, an
 action on a case is one write, and the four old lists are views of it (S-343 to S-349, `ops/adr/`; results in ADR-007 §12 and
@@ -634,7 +645,10 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
-**Now** (gate `scratch/ultracode/s247/gate2/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
+**Now** (7ca4bc34, gate `scratch/ultracode/s10/gateC/summary.txt`, 13 of 13): tests 4,131 of 4,131; e2e 208 of 208; journeys 19 OK; flow-audit 44 of 44 budgeted;
+surface budget 0 enforced failures, also with `--ax5`; eval:deid 0 missed, 0 false positives. `crisis-large-text-check.js` exits 1 by design until GAS2-S4-4.
+
+**At 3d79914f** (gate `scratch/ultracode/s247/gate2/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
 in about 8 minutes on a quiet Mac): tests 3,811 of 3,811; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
 enforced failures; date-text-check 0 raw dates. New scripts, each exit 0 on the web export: `s6-crisis-dose-check.js` (115), `s6-crisis-age-check.js`
 (70), `file-screen-check.js` (28), `dose-for-weight-check.js`, `not-my-case-check.js`, `s7-dose-jump-check.js` (228 ok), and `kill-test.py` on a simulator

@@ -13,6 +13,22 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
   (mended); the second read of the weight and name mends found them still wrong in older word orders, so both rules are to be replaced.
 - Tests 3,800 -> 3,811. Gate scratch/ultracode/s247/gate2, 13 of 13. Not seen on a real iPhone Duo.
 
+### UltraCode sessions 9 and 10 • 24 Dec 2026 • Claude Opus 5.6 on the Mac
+- Same branch, claude/ultracode-s6, from 3d79914f. 83 rows closed, 94 added, 64 of those still open. Eleven units, each built in
+  a worktree, read by another agent, mended, landed and tested again here.
+- Large text on every tab; the ends of a case; filing corrections (S-495 to S-497, S-768); damaged records and restores; whose weight
+  and age a line gives (S-690 to S-695, S-760, S-803 to S-806); identifiers in the plan form, own items and saved notes (S-700 to S-708,
+  S-737, S-773, S-774, S-740, S-772); counts from lists that could not be read (S-734 to S-739, S-787 to S-790); drug pages and
+  reversal pairs (S-721 and others); crisis pages and refused writes (S-725 to S-733).
+- Clinical text changed: the cesarean set-up names glycopyrrolate 0.01 mg/kg, five adult set-ups the 5 mg maximum of neostigmine
+  (Corrections table).
+- Found late and mended: f3c96187 (this branch only, never on `main` or in a build) let a note about a parent change the case's
+  weight. A read of the merged units found it (S-760); a second look at the mend found the same in a case's first line (S-803) and in a
+  checklist line (S-804), and an independent read of that found it taking the patient's own weight away beside a nurse (7ca4bc34).
+- Incidents: one builder deleted the folder `keep` in the session's shared scratch folder (contents unknown); one agent left an empty
+  file and one ran checks outside the queue; a script that copied itself filled 5 GB and was removed. Nothing in the repository was touched.
+- Tests 3,811 -> 4,131; e2e 208. Gate scratch/ultracode/s10/gateC, 13 of 13 at 7ca4bc34. Not seen: a real iPhone, VoiceOver, the live ACGME form.
+
 ### UltraCode sessions 6, 7 and 8, the close • 23 to 24 Dec 2026 UTC • Claude Opus 5.6 on the Mac
 - D-122. Same branch, claude/ultracode-s6. 174 rows closed since 750681c9, 204 added, 72 of those still open.
 - After the entry below: 7a and 7b finished (S-353 to S-356, S-360, S-095, S-096, S-471, U7.3 preferences by hand), a second bug bash

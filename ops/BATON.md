@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac, in sessions 9 and 10 of UltraCode (owner, 23 Dec 2026: keep working for 8 hours, one session after another) |
+| Held by | Claude Opus 5.6 on the Mac; sessions 9 and 10 of UltraCode are closed |
 | Updated | 2026-12-24 UTC |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this docs commit. App code: e3786dec. `main` is at 3d79914f, gate 13 of 13; it must not move before S-760 (1) to (5) are mended and the gate is green |
-| Last reviewed commit | da3079c4, read by independent agents: nine weight faults (S-760) and six screen faults (S-761) |
-| Starting checks | 4,016 tests; the rest in HANDOFF section 3 |
-| Row in hand | Seven units in worktrees under scratch/ultracode/nx.noindex/wt (s10-joint, -record, -people, -drugs3, -crisis3, -formnames, -unread), briefs in scratch/ultracode/s10/args; not committed until each is landed |
-| Next step | Land each unit as its own commit, s10-joint (S-760) first; the full gate; then fast-forward `main` |
-| Uncommitted intentions | None. Not looked at on a simulator: S-353 with an older log, S-515, the held older case, S-524 (a value the page chose), VoiceOver, Reduce Motion, a phone with a home bar for S-611. Nothing was tried on the live ACGME form (S-459) |
+| Last pushed commit | this docs commit. App code: 7ca4bc34, gate 13 of 13; `main` was moved to it |
+| Last reviewed commit | 7ca4bc34. Read by independent agents: every unit; the first-line weight change 15c0538e by one more, which found a fault. Read by the lead only: its mend 7ca4bc34 (compared with the version before on 21,318 lines), S-740 and S-772, S-787 to S-793 |
+| Starting checks | 4,131 tests; the rest in HANDOFF section 3 |
+| Row in hand | None |
+| Next step | S-807 and S-808 (whose weight, older pages and board cases), then S-776 to S-781 (attending and names), S-795 (set-up pages at the largest text), S-797 (a refused restore on a sound list) |
+| Uncommitted intentions | None. To look at on a simulator: S-723 (iPhone SE, keyboard up), a note added to a case ("mom 31F 82 kg") and its undo, "1 case not counted", the open question on a filed case, S-726. Nothing was tried on the live ACGME form (S-459) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
 
