@@ -477,7 +477,8 @@ test("S-555: Progress draws it", async (t) => {
 test("S-559: only a title that names in-house duty is a workday without a case; a personal entry is not", () => {
   const n = (title: string) => {
     const shifts: Shift[] = feed([title, "2026-12-21T17:00", "2026-12-22T07:00"]);
-    assert.deepEqual([shifts.length, shifts[0].kind, classify(title).kind], [1, "callIn", "callIn"], title);
+    // S-602: a personal title is no call for the classifier either, or one the workday count knows for itself.
+    assert.deepEqual([shifts.length, shifts[0].kind], [1, classify(title).kind], title);
     const feeds = [{ id: "f", label: "Synthetic", host: "cal.example.test", connectedAt: "", updatedAt: "" }];
     return workdaysWithoutCase({ feeds, shifts } as Parameters<typeof workdaysWithoutCase>[0], [], [], TODAY);
   };
@@ -487,6 +488,30 @@ test("S-559: only a title that names in-house duty is a workday without a case; 
     assert.equal(n(title), 0, title);
   for (const title of ["Night call", "Call", "On call", "OB call", "OB Night Call", "Peds, In-House Call", "Weekend call", "Late call", "Night float", "Night float week 2", "Night shift", "24h call", "24 hr", "CA-2 call", "1st call", "Call 1", "Call - Main", "Main OR call", "L&D night", "Cardiac call (in house)", "Overnight", "Memorial night call",
     "Sunday call", "Saturday call", "Fri call", "Late call on Sunday", "Christmas call", "Call A", "Call B", "Team A call", "OB and OR call", "OB & Main call", "OB/PACU call", "Children's call", "Children’s call",
-    "Neurosurgery call", "Obstetrical call", "Swing call", "Fellow call", "Late stay call", "Call - Room 4", "OR call room 12", "Call 5p to 7a", "5 pm call", "Call until 11 pm", "East campus call", "Smith, OB Call", "OB call Smith"])
+    "Neurosurgery call", "Obstetrical call", "Swing call", "Fellow call", "Late stay call", "Call - Room 4", "OR call room 12", "Call 5p to 7a", "5 pm call", "Call until 11 pm", "East campus call", "Smith, OB Call", "OB call Smith"]) {
+    assert.equal(classify(title).kind, "callIn", title);
     assert.equal(n(title), 1, title);
+  }
+});
+
+test("S-591, S-602: home life in the calendar's words is no work, by itself or with its name taken out", () => {
+  const days = (title: string, at = ["2026-12-21T08:00", "2026-12-21T17:00"]) => {
+    const shifts: Shift[] = feed([title, at[0], at[1]]);
+    const feeds = [{ id: "f", label: "Synthetic", host: "cal.example.test", connectedAt: "", updatedAt: "" }];
+    return [workdaysWithoutCase({ feeds, shifts } as Parameters<typeof workdaysWithoutCase>[0], [], [], TODAY), shifts[0].title];
+  };
+  for (const title of ["Package delivery", "Escape room", "Dinner or movie", "Living room paint", "Call Mom", "Call Dentist", "Overnight Stay"])
+    assert.equal(days(title)[0], 0, title);
+  for (const title of ["Main OR", "main or", "Cardiac or thoracic", "Room 4", "Labor and delivery", "Smith or Jones OR 4"]) assert.equal(days(title)[0], 1, title);
+  assert.deepEqual(days("Call Smith"), [1, "Call"], "the name is not kept");
+});
+
+test("S-603, S-604: a long entry Gas does not know gives way to the rotation, words for leave are leave, and an ICU month is one", () => {
+  const cardiac: [string, string, string] = ["Cardiac", "2026-12-21", "2027-01-18"];
+  for (const title of ["Interview season", "Winter schedule"])
+    assert.equal(line([[title, "2026-12-14", "2026-12-28"], cardiac]), "On now: Cardiac, to Sun 17 Jan 2027", title);
+  for (const title of ["Vac", "LOA", "FMLA", "Out of office", "Honeymoon", "Time off"])
+    assert.equal(line([[title, "2026-12-21", "2026-12-28"], cardiac]), "Coming up: Cardiac, from Mon 28 Dec", title);
+  for (const title of ["PICU", "NICU", "CVICU", "Cardiac ICU", "ICU block 3"])
+    assert.equal(knownRotations([], feed([title, "2026-12-14", "2027-01-11"]))[0].service, "Critical care", title);
 });

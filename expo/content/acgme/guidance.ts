@@ -98,7 +98,7 @@ const awayAtWork = (title: string) => /\baway (site|month)\b/i.test(title) || ![
 const namesTimeAway = ({ title }: Shift) =>
   ["off", "other"].includes(classify(title).kind) &&
   !ABOUT_LEAVE.test(title) &&
-  (/\b(vacation|pto|leave)\b/i.test(title) || (/\baway\b/i.test(title) && !awayAtWork(title)));
+  (/\b(vac(ation)?|pto|leave|loa|fmla|out of (the )?office|honeymoon|time off)\b/i.test(title) || (/\baway\b/i.test(title) && !awayAtWork(title)));
 
 /** An entry with no real end, 9999, is read this far: past the 400 days either side of today that a feed is kept for. */
 const LONGEST = 800;

@@ -68,7 +68,7 @@ const KIND_RULES: [ShiftKind, RegExp][] = [
   ["postCall", /\bpost[\s-]?call\b|^pc$/i],
   [
     "off",
-    /\bvacation\b|\bpto\b|\boff\b(?!-)|\bholiday\b|\bsick\b|\bleave\b|\bcomp day\b|\bwellness day\b|\binterview day\b/i,
+    /\bvac(ation)?\b|\bpto\b|\boff\b(?!-)|\bloa\b|\bfmla\b|\bout of (the )?office\b|\bhoneymoon\b|\bholiday\b|\bsick\b|\bleave\b|\bcomp day\b|\bwellness day\b|\binterview day\b/i,
   ],
   ["callHome", /\bhome\b|\bback-?up\b|\bpager\b/i],
   [
@@ -92,8 +92,18 @@ const KIND_RULES: [ShiftKind, RegExp][] = [
 
 const NON_CLINICAL: ShiftKind[] = ["off", "postCall", "other"];
 
+/** S-591, S-602: home life in words the rules above know: "Call Mom", "Overnight Stay", "Escape room", "Package delivery". */
+const PERSONAL =
+  /\b(call|text|phone) (my |the )?(mom|mum|mother|dad|father|parents?|wife|husband|sister|brother|grand(ma|pa|mother|father)|dentist|doctor|bank|landlord|plumber|electrician|insurance|vet|daycare|(baby)?sitter|pharmacy)\b|\bovernight stay\b|\b(escape|living|dining|hotel|guest|laundry|dorm) room\b|\b(package|parcel|grocery|food|furniture|pizza|mattress|couch) delivery\b/i;
+/** "Dinner or movie": the small word between two words, neither of them of the hospital ("cardiac or thoracic", "main or day"). */
+const EITHER = /\b(\p{L}{3,}) or (\p{L}{3,})\b/gu;
+const AT_WORK =
+  /^(the|main|gen|general|cardiac|heart|thoracic|vascular|neuro|spine|ortho|peds|pediatric|trauma|robot|day|night|late|early|call|shift|room|coverage|team|block|week)$/i;
+
 /** The kind and service of one event title. The service reuses the rotation guesser (D-10) with three feed rules. */
-export function classify(title: string): { kind: ShiftKind; service: Service } {
+export function classify(typed: string): { kind: ShiftKind; service: Service } {
+  if (PERSONAL.test(typed)) return { kind: "other", service: "Other" };
+  const title = typed.replace(EITHER, (all, a: string, b: string) => (AT_WORK.test(a) || AT_WORK.test(b) ? all : `${a}, ${b}`));
   const kind = KIND_RULES.find(([, re]) => re.test(title))?.[0] ?? "other";
   return { kind, service: serviceFor(title, kind) };
 }
@@ -767,7 +777,8 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
         ? DAY
         : 0;
     // Classified from the raw title in memory (never stored); only the de-identified title is kept.
-    const { kind: titleKind, service } = classify(rawTitle);
+    const read = classify(rawTitle);
+    const titleKind = read.kind;
     // A run of a week or more of all-day "OR" or "other" is a rotation block, whatever its name.
     const kind =
       start.allDay &&
@@ -775,6 +786,8 @@ export function parseFeed(text: string, opts: ParseOptions): FeedResult {
       ["or", "other", "clinic"].includes(titleKind)
         ? "rotation"
         : titleKind;
+    // "PICU" or "Cardiac" alone over four weeks: its service is read once it is known to be a block.
+    const service = kind !== titleKind && titleKind === "other" && !PERSONAL.test(rawTitle) ? serviceFor(rawTitle, kind) : read.service;
     const shown = title.length >= 3 ? title : KIND_LABELS[kind];
     for (const w of occurrences(
       start.wall,
@@ -927,7 +940,10 @@ export function blocksFrom(
   }
   const overlaps = (a: Rotation, b: Rotation) =>
     a.start <= b.end && b.start <= a.end;
+  // S-603: a long entry Gas does not know ("Interview season") gives way to a block it does.
+  const unknown = (r: Rotation) => Number(r.service === "Other" && classify(r.name).kind !== "rotation");
   return out
+    .sort((a, b) => unknown(a) - unknown(b))
     .filter((r) => !handMade.some((h) => overlaps(h, r)))
     .filter((r, i, all) => !all.slice(0, i).some((o) => overlaps(o, r)))
     .sort((a, b) => a.start.localeCompare(b.start));

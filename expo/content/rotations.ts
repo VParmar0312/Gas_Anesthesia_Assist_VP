@@ -76,6 +76,8 @@ export function rotationOn(
 /** Best guess of the service from a rotation name; the resident can change it. */
 export function guessService(name: string): Service {
   const n = name.toLowerCase();
+  // An intensive care month is one whatever its patients: "Cardiac ICU", "PICU".
+  if (/\b(\w{0,3}icu|ccu|critical care)\b/.test(n)) return "Critical care";
   if (/\b(ob|l&d|labou?r|obstetric|ob anes|women)/.test(n)) return "Obstetric";
   if (/\b(cardiac|ct anes|cardiothoracic|heart|cvor)/.test(n)) return "Cardiac";
   if (/\b(peds|pediatric|paediatric|children)/.test(n)) return "Pediatric";
@@ -86,7 +88,6 @@ export function guessService(name: string): Service {
   if (/\b(thoracic|vascular)/.test(n)) return "Thoracic / vascular";
   if (/\b(pain clinic|chronic pain|pain medicine|pain)/.test(n))
     return "Pain medicine";
-  if (/\b(icu|sicu|micu|ccu|critical care)/.test(n)) return "Critical care";
   if (/\b(or|general|main|ambulatory|asc|gi|endo)/.test(n)) return "General OR";
   return "Other";
 }
