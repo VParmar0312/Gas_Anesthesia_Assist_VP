@@ -69,6 +69,16 @@ export function leadingDrugs(query: string): Set<string> {
   return new Set(ids.length > 1 ? ids : []);
 }
 
+/** S-570: "attending", "attending preferences", "Attending's prefs": every word begins one of these, small words aside. */
+const PREFERENCE_WORDS = ["attendings", "attending's", "attending’s", "preferences", "prefers", "prefs"];
+const BESIDE_THEM = new Set("my what dr doctor ask for setting settings switch".split(" "));
+
+/** S-570: the search asks for the attendings' preferences, which are a page of Gas and no reference. */
+export const asksForPreferences = (query: string): boolean => {
+  const words = query.toLowerCase().trim().split(/\s+/).filter((w) => !BESIDE_THEM.has(w));
+  return words.length > 0 && words.every((w) => w.length >= 4 && PREFERENCE_WORDS.some((p) => p.startsWith(w)));
+};
+
 /** U4.4 fix (hierarchy): how many of the resident's cases show before the rest are asked for (B-30). */
 export const CASES_SHOWN = 2;
 

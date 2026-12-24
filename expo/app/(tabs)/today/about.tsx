@@ -272,7 +272,7 @@ function SettingsForm() {
       {(error || failure) && <Notice error>{error || failure}</Notice>}
       {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
           About); no setting removed. */}
-      <Accordion title="You: role, use, reminders, notes, account" tone="slate">
+      <Accordion title="You: role, use, attending preferences, reminders, notes, account" tone="slate">
         <Choice
           label="Home workspace"
           display={sentence}

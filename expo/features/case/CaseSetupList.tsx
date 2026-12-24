@@ -13,6 +13,7 @@ import {
   CaseRiskScores,
   ProcedurePrimer,
 } from "./CaseReading";
+import { MessageAttending } from "../attending/MessageAttending";
 import { DepthChoice, DepthRow } from "../CaseSections";
 import { ActionList } from "./Details";
 import { SaveAsMine, SaveAsMineRow } from "./SaveAsMine";
@@ -98,6 +99,7 @@ export function CaseSetupList({
             title: "Plan and notes",
             content: (
               <>
+                <MessageAttending key={`message-${c.id}`} c={c} staff={staff} />
                 <CasePlanNote key={`plannote-${c.id}`} c={c} />
                 <CaseNotes key={`notes-${c.id}`} c={c} staff={staff} />
               </>

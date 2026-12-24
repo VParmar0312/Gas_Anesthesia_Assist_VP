@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { Txt } from "../../components/ui";
 import { Toast } from "../../components/ui/Toast";
 import { caseStore, filingStore, targetStore, useStore } from "../../services/data";
+import { reachedBy } from "../../services/milestones";
 import { countsTowardProgress } from "../../content/cases";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { countMoves, joinsLater, movesLine } from "./logView";
@@ -51,10 +52,11 @@ export function Receipt({
   // D-88: a case still owing a site or an attending does not count yet; say so rather than show nothing.
   const waiting = savedAll.filter((c) => !countsTowardProgress(c));
   const later = joinsLater(savedAll, start);
+  const reached = reachedBy(saved.caseId);
   return (
     <View style={{ gap: 8 }}>
       <Toast
-        message={`Saved ${savedLabel} · ${summary(saved)}`}
+        message={`Saved ${savedLabel} · ${summary(saved)}${reached ? `. ${reached}` : ""}`}
         onUndo={undo ? onUndo : undefined}
         action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}
       />

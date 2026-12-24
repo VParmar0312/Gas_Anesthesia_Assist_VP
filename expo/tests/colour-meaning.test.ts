@@ -704,6 +704,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // S-097: amber when the file made leaves something out.
       "features/ExportCases.tsx: <Notice caution={said.left}> {said.text}",
       "features/LogNotices.tsx: <Notice caution={said.left}> {said.text}",
+      "features/attending/MessageAttending.tsx: <Notice caution={note.lost}> {note.said}",
       "features/case/CaseNotes.tsx: <Notice caution={said.includes(REMOVED_ON_PHONE)}> {said}",
       "features/case/SaveAsMine.tsx: <Notice appear caution={saved.removed}> {saved.note}",
     ],

@@ -14,16 +14,22 @@ const joinNonEmpty = (xs: (string | undefined | null | false)[], sep = "; ") =>
     .map((x) => x.trim())
     .join(sep);
 
-/** A plan-form section as one phrase: its chips, then its typed lines. */
+/** What the resident put in a plan-form section: the chips they chose (form.chips), as planFormLines reads them, and
+ * their typed lines. */
+export function planSection(c: GasCase, id: PlanSectionId): { chips: string[]; lines: string[] } {
+  return {
+    chips: c.planForm?.chips[id] ?? [],
+    lines: (c.planForm?.notes[id] ?? "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length >= 2),
+  };
+}
+
+/** A section as one phrase: its chips, then its typed lines. */
 function section(c: GasCase, id: PlanSectionId): string {
-  const f = c.planForm;
-  if (!f) return "";
-  const lines = (f.notes[id] ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length >= 2);
-  // The chips the resident chose (form.chips), as planFormLines reads them, then their typed lines.
-  return joinNonEmpty([(f.chips[id] ?? []).join(", "), ...lines]);
+  const { chips, lines } = planSection(c, id);
+  return joinNonEmpty([chips.join(", "), ...lines]);
 }
 
 export function planNote(c: GasCase): string {

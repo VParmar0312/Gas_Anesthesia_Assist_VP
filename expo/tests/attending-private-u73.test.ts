@@ -15,7 +15,8 @@ import { staffNames } from "../content/acgme/quickLog";
 import { runCaseBuild } from "../content/ai/caseBuildCall";
 import { coverScreen, isPrivateRoute } from "../content/appLock";
 import { cardId } from "../content/attendingCard";
-import { addAttendingPrefs, caseStaff, newCase, type GasCase } from "../content/caseWorkspace";
+import { attendingMessage } from "../content/attendingMessage";
+import { addAttendingPrefs, addPersonalItem, caseStaff, newCase, type GasCase } from "../content/caseWorkspace";
 import { feedbackNote, feedbackUrl } from "../content/feedback";
 import { planNote } from "../content/planNote";
 import { shiftReminder } from "../content/shiftReminder";
@@ -50,6 +51,7 @@ test("U7.3: every place that can send something is known here; a new one must be
     "features/ExportCases.tsx", // the printed summary, driven with the files below
     "features/Feedback.tsx",
     "features/FilingReminder.tsx", // notices on this phone
+    "features/attending/MessageAttending.tsx", // copies or shares attendingMessage (tests/attending-message-k21.test.ts too)
     "features/case/CasePlanNote.tsx", // copies planNote
     "features/filing/AcgmeTab.tsx",
     "features/filing/CopyFields.tsx", // copies the form's fields, filingFields
@@ -120,6 +122,9 @@ test("U7.3: account, calendar, ACGME form, feedback and notices carry no prefere
   assert.match(sent.at(-1)!, /ready to file/);
   // Copied by hand from the case page.
   say(planNote(cases[0]));
+  // Copied or shared by hand, ordered by the preferences and without them.
+  say(attendingMessage(addPersonalItem(cases[1], "Epidural too?", [], now).case, PREF.items).text);
+  assert.match(sent.at(-1)!, /Hi Dr Quill, my plan/);
   assert.deepEqual(sent.filter((s) => s.includes(WORD)), []);
 });
 

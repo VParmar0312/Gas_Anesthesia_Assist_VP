@@ -1,0 +1,30 @@
+import type { AcgmeCase } from "../content/acgme/caseModel";
+import { milestone } from "../content/acgme/milestones";
+import { progressLog } from "../content/cases";
+import { acgmeCaseStore, caseStore, filingStore, preferencesStore, startingTotalsStore, workspaceStore } from "./data";
+
+/**
+ * K-29a: the line for the case or cases just logged, or null. Called once, after the save. What it says is kept, so an
+ * undo or a delete and the same case logged again do not say it twice. Counts that cannot all be read say nothing.
+ */
+export function newMilestone(before: readonly AcgmeCase[], after: readonly AcgmeCase[] = acgmeCaseStore.snapshot().data): string | null {
+  const [older, pages, filings, totals, prefs] = [caseStore.snapshot(), workspaceStore.snapshot(), filingStore.snapshot(), startingTotalsStore.snapshot(), preferencesStore.snapshot()];
+  if ([older, pages, filings, totals, prefs].some((s) => !s.loaded || s.error)) return null;
+  const counting = (log: readonly AcgmeCase[]) => progressLog(log, pages, filings);
+  const found = milestone(older.data, counting(before), counting(after), { totals: totals.data, filings: filings.data }, prefs.data.milestones);
+  if (!found) return null;
+  // The case is saved; a phone too full to keep this may only say the line again.
+  void preferencesStore.update((p) => ({ ...p, milestones: [...(p.milestones ?? []), ...found.ids] })).catch(() => {});
+  return found.line;
+}
+
+let last: { caseId: string; line: string | null } | undefined;
+/** A Quick Log save: the write, then what it reached, which its receipt shows. */
+export async function logNew(rows: readonly AcgmeCase[], acgme: boolean): Promise<void> {
+  await Promise.all([caseStore.load(), startingTotalsStore.load()]);
+  const before = acgmeCaseStore.snapshot().data;
+  await acgmeCaseStore.update((v) => [...v, ...rows]);
+  last = { caseId: rows[rows.length - 1].caseId, line: acgme ? newMilestone(before) : null };
+}
+/** The line for the case the receipt ends on, when that save has one. */
+export const reachedBy = (caseId: string): string | null => (last?.caseId === caseId ? last.line : null);

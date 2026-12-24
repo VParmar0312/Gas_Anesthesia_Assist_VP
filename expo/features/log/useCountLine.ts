@@ -16,6 +16,7 @@ import {
 import { progressLog } from "../../content/cases";
 import { logView } from "../../content/onboarding";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
+import { newMilestone } from "../../services/milestones";
 import { countLine } from "./logView";
 
 export function useCountLine() {
@@ -32,7 +33,8 @@ export function useCountLine() {
       const counting = (log: readonly AcgmeCase[]) =>
         progressLog(log, workspaceStore.snapshot(), filingStore.snapshot());
       const start = { totals: startingTotalsStore.snapshot().data, filings: filingStore.snapshot().data };
-      return countLine(legacy, counting(before), counting(after), targets, start);
+      const line = countLine(legacy, counting(before), counting(after), targets, start);
+      return [newMilestone(before, after), line].filter(Boolean).join(". ") || null;
     },
     [acgme, legacy, targets],
   );

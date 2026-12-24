@@ -281,6 +281,8 @@ export interface Preferences {
   flags?: unknown;
   /** F-09 (U7.3): the line that asks for the attending's preferences after a case is logged. Absent means on. */
   askPreferences?: "on" | "off";
+  /** K-29a: the milestones a save has already named, each said once (content/acgme/milestones.ts). */
+  milestones?: string[];
   favorites: string[];
   recents: string[];
   institution: string;
@@ -337,6 +339,7 @@ export const preferencesStore = new Store<Preferences>(
       (p.olderLogHidden === undefined ||
         typeof p.olderLogHidden === "boolean") &&
       (p.askPreferences === undefined || ["on", "off"].includes(p.askPreferences)) &&
+      (p.milestones === undefined || (Array.isArray(p.milestones) && p.milestones.every((x) => typeof x === "string"))) &&
       Array.isArray(p.favorites) &&
       p.favorites.every((x) => typeof x === "string") &&
       Array.isArray(p.recents) &&

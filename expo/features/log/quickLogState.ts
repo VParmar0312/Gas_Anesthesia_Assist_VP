@@ -53,6 +53,7 @@ import {
 import { localDate } from "./caseLine";
 import { useKnownNames } from "./useKnownNames";
 import { afterLog } from "../../services/afterLog";
+import { logNew } from "../../services/milestones";
 import { dayService } from "../../content/scheduleFeeds";
 import { useLocalDay } from "../../services/useServiceDay";
 import { finishPage, toFinishCases } from "./logListsModel";
@@ -253,7 +254,7 @@ export function useQuickLogState(acgme: boolean) {
       setFailure("");
       return;
     }
-    await acgmeCaseStore.update((v) => [...v, cleaned]);
+    await logNew([cleaned], acgme);
     feel("caseSaved");
     setSaved(cleaned);
     afterLog.offer(cleaned);
@@ -282,7 +283,7 @@ export function useQuickLogState(acgme: boolean) {
         return;
       }
       const cleaned = cleanPrivateFields(next, staffNames(cases, next)).case;
-      await acgmeCaseStore.update((v) => [...v, cleaned]);
+      await logNew([cleaned], acgme);
       feel("caseSaved");
       setSaved(cleaned);
       afterLog.offer(cleaned);
@@ -297,7 +298,7 @@ export function useQuickLogState(acgme: boolean) {
         if (last) begin(yearByDate(draftFromCase(last, localDate()), homeResidency()));
         return;
       }
-      await acgmeCaseStore.update((v) => [...v, ...out]);
+      await logNew(out, acgme);
       feel("caseSaved");
       setBatch(out);
       setSaved(out[out.length - 1]);

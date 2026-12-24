@@ -13,6 +13,7 @@ import { catalog, Entry } from "../content/catalog";
 import { categoryIcon, roleTone, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
 import {
+  asksForPreferences,
   CASES_PAGE,
   CASES_SHOWN,
   drugsSharing,
@@ -379,6 +380,7 @@ function SearchPage() {
       if (top.case.open) router.push(top.case.open);
       return;
     }
+    if (!top && asksForPreferences(query)) return router.push("/attending");
     if (!top?.entry) return;
     // S-217: a name more than one drug shares opens none of them, a short name ("neo") or a class word ("opioid"): the
     // field gives up focus on submit (the TextInput default), so the keyboard closes and the resident picks a row.
@@ -391,6 +393,7 @@ function SearchPage() {
   };
   // U4.4 (S-088): the Library root's own blocks (tiles, favourites, recents, More in Library) show with no facet.
   const root = kind === "all";
+  const asksPreferences = asksForPreferences(deferredQuery);
   // S-204: from AX1 (stackedRow) the root's four ways in are list rows instead of the 2x2 tiles.
   const { fontScale } = useWindowDimensions();
   const waysAsRows = stackedRow(fontScale);
@@ -715,13 +718,26 @@ function SearchPage() {
           onPress={showMore}
         />
       )}
+      {/* S-570: a search for the attendings' preferences ended on "No matching references". */}
+      {asksPreferences && (
+        <RowGroup>
+          <ShortcutRow
+            title="Attending preferences"
+            detail="What each attending asks for"
+            icon="person"
+            onPress={() => router.push("/attending")}
+          />
+        </RowGroup>
+      )}
       {!entries.length && (
         <>
-          <EmptyState
-            title="No matching references"
-            detail="Try a generic name or an abbreviation."
-            icon="book"
-          />
+          {asksPreferences ? null : (
+            <EmptyState
+              title="No matching references"
+              detail="Try a generic name or an abbreviation."
+              icon="book"
+            />
+          )}
           {/* U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too. */}
           <Button
             title={kind === "all" && category === "All classes" ? "Clear search" : "Clear search and filters"}

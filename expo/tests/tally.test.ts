@@ -159,7 +159,7 @@ test("U3.5: the Log tab's receipt passes Undo only while its cases are in the lo
   const receipt = read("features/log/Receipt.tsx");
   assert.match(receipt, /const filing = useStore\(filingStore\);/);
   assert.match(receipt, /const undo = receiptUndo\(savedAll, cases, filing\);/);
-  assert.match(receipt, /<Toast message=\{`Saved \$\{savedLabel\} · \$\{summary\(saved\)\}`\} onUndo=\{undo \? onUndo : undefined\}/);
+  assert.match(receipt, /<Toast message=\{`Saved \$\{savedLabel\} · \$\{summary\(saved\)\}\$\{reached \? `\. \$\{reached\}` : ""\}`\} onUndo=\{undo \? onUndo : undefined\}/);
   assert.doesNotMatch(receipt, /actionable/);
   const state = read("features/log/quickLogState.ts");
   assert.match(state, /await acgmeCaseStore\.update\(\(v\) => undoReceipt\(v, undone\)\);/);
