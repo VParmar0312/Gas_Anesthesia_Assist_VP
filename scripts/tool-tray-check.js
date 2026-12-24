@@ -29,7 +29,7 @@ const TOOLS = {
   "local-max": { taps: ["Product: Lidocaine, plain"], fields: [[/^Measured weight/, "100"], [/^Concentration/, "1"]] },
   ebv: { taps: ["Table 51–5 line: Adult woman · 65 mL/kg"], fields: [[/^Measured weight/, "62"]] },
   drip: {
-    taps: ["Drug (v1 presets): Norepinephrine", "Mix: v1 standard mix", "Input → output: mL/h → dose"],
+    taps: ["Drug: Norepinephrine", "Mix: Standard mix", "Input → output: mL/h → dose"],
     fields: [[/^Weight/, "80"], [/^Dose or pump rate/, "6"]],
   },
   "corrected-calcium": { taps: [], fields: [[/^Measured total calcium/, "8"], [/^Albumin/, "2.1"], [/^Reference/, "4"]] },

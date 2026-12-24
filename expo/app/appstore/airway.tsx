@@ -9,6 +9,9 @@ import * as Haptics from 'expo-haptics';
 import { airwayRiskV1, stopBangRiskV1 } from '@/utils/calculatorsV1';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { ACCESSIBILITY_SCALE } from '@/components/ui/Row';
+import { usePageWidth } from '@/components/ui/usePageWidth';
+import { capAt } from '@/components/ui/Txt';
+import { wordFitCap } from '@/content/toolLive';
 
 const STOP_BANG_QUESTIONS = [
   { label: 'S – Snoring', detail: 'Do you snore loudly (louder than talking or heard through closed doors)?' },
@@ -66,6 +69,18 @@ const LEMON_CRITERIA = [
     key: 'lemon_neck',
   },
 ];
+
+/** S-713: what a card's own title leaves of the page: page sides 40, card padding and border 35, the icon and its gap 24. */
+const CARD_TITLE_SIDES = 99;
+
+/** S-713: the title of a plan card, drawn in capitals; it grows no further than its longest word fits the card. */
+function CardTitle({ title, color }: { title: string; color: string }) {
+  const { styles } = useLegacyStyles(makeStyles);
+  const drawn = title.toUpperCase();
+  const spacing = Math.max(...drawn.split(' ').map((w) => w.length)) * 0.4;
+  const cap = wordFitCap([drawn], usePageWidth() - CARD_TITLE_SIDES, textRoles.label.fontSize, spacing * 2);
+  return <Text {...capAt(cap)} style={[styles.backupTitle, { color }]}>{title}</Text>;
+}
 
 function SegmentedControl({ options, selected, onChange, color }: {
   options: string[];
@@ -308,7 +323,7 @@ export default function AirwayAssessmentScreen() {
               {riskLevel.level === 'HIGH RISK'
                 ? <CautionIcon size={16} color={riskLevel.color} />
                 : <ShieldAlert size={16} color={riskLevel.color} />}
-              <Text style={[styles.backupTitle, { color: riskLevel.color }]}>{backupPlan.title}</Text>
+              <CardTitle title={backupPlan.title} color={riskLevel.color} />
             </View>
             {backupPlan.items.map((item, idx) => (
               <View key={idx} style={styles.backupItem}>
@@ -405,7 +420,7 @@ export default function AirwayAssessmentScreen() {
               {stopBangRisk.high
                 ? <CautionIcon size={16} color={stopBangRisk.color} />
                 : <AlertTriangle size={16} color={stopBangRisk.color} />}
-              <Text style={[styles.backupTitle, { color: stopBangRisk.color }]}>Clinical Implication</Text>
+              <CardTitle title="Clinical Implication" color={stopBangRisk.color} />
             </View>
             <Text style={styles.backupText}>{stopBangRisk.implication}</Text>
           </View>

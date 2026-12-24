@@ -68,7 +68,7 @@ test("a per-kg dose without weight is refused; doses are not limited (D-14)", ()
 test("tool: standard mix forward, own mix reverse, units follow the drug", () => {
   const forward = run({
     drug: "Norepinephrine",
-    mix: "v1 standard mix",
+    mix: "Standard mix",
     direction: "Dose → mL/h",
     weight: "70",
     amount: "0.1",
@@ -76,7 +76,7 @@ test("tool: standard mix forward, own mix reverse, units follow the drug", () =>
   assert.equal(forward["Pump rate"], "26.25 mL/h");
   assert.equal(forward["Mix"], "4 mg in 250 mL = 16 mcg/mL");
   assert.equal(forward["Total per minute"], "7 mcg/min");
-  assert.equal(forward["Typical range (v1)"], "0.01–0.5 mcg/kg/min");
+  assert.equal(forward["Typical range"], "0.01–0.5 mcg/kg/min");
 
   const reverse = run({
     drug: "Vasopressin",
@@ -91,7 +91,7 @@ test("tool: standard mix forward, own mix reverse, units follow the drug", () =>
 
   const nic = run({
     drug: "Nicardipine",
-    mix: "v1 standard mix",
+    mix: "Standard mix",
     direction: "Dose → mL/h",
     amount: "5",
   });
@@ -121,7 +121,7 @@ test("tool: own mix needs both numbers; per-kg drug needs weight; choices requir
     /amount and the bag volume/,
   );
   assert.throws(
-    () => run({ ...base, mix: "v1 standard mix", weight: "" }),
+    () => run({ ...base, mix: "Standard mix", weight: "" }),
     /Weight/,
   );
   assert.throws(() => run({ ...base }), /Select mix/);

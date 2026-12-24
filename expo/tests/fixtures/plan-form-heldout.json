@@ -1,5 +1,5 @@
 {
-  "about": "W-07 held-out set: written after the rules, answers first, measured once before any change. Same fields and conventions as plan-form.json.",
+  "about": "W-07 held-out set: written after the rules, answers first, measured once before any change. Same fields and conventions as plan-form.json. S-722 (24 Dec 2026): the answer to 'Neostigmine/glyco' gained Glycopyrrolate, because it was written when no rule read 'glyco'; it was changed after measuring, so this set is no longer blind for glycopyrrolate.",
   "cases": [
     { "text": "Induction w/ propofol 150, lido, fent 100, roc 50.\nMaint: sevo 1 MAC.\nEmergence: sugammadex 200.\nPain: hydromorphone, APAP.\nDispo: PACU -> floor",
       "want": { "induction": ["Propofol", "Fentanyl", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": ["Sugammadex"], "pain": [], "destination": ["PACU", "Floor"] } },
@@ -14,7 +14,7 @@
     { "text": "MAC: midaz 2 mg, propofol gtt 50 mcg/kg/min, fentanyl prn. Patient on home CPAP. Discharge same day.",
       "want": { "induction": ["Midazolam"], "maintenance": ["Propofol"], "emergence": [], "pain": [], "destination": ["Home same day"] } },
     { "text": "Avoid sux - burn patient. Roc 1.2 RSI. Des. Neostigmine/glyco. Step down unit post-op.",
-      "want": { "induction": ["Rocuronium"], "maintenance": ["Desflurane"], "emergence": ["Neostigmine"], "pain": [], "destination": ["Step-down"] } },
+      "want": { "induction": ["Rocuronium"], "maintenance": ["Desflurane"], "emergence": ["Neostigmine", "Glycopyrrolate"], "pain": [], "destination": ["Step-down"] } },
     { "text": "Remi infusion with propofol TIVA for neuromonitoring, no paralytic after intubation with cisatracurium? Actually no NMB. Pain: remi then fentanyl at end. Neuro ICU.",
       "want": { "induction": [], "maintenance": ["Remifentanil", "Propofol"], "emergence": [], "pain": ["Remifentanil", "Fentanyl"], "destination": ["ICU"] } },
     { "text": "Spinal; sedation with propofol. Ephedrine/phenylephrine for hypotension. PACU bypass, phase 2.",

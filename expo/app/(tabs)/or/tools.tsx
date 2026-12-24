@@ -14,7 +14,7 @@ import { TITLE_LINES, resultLines, stackedRow } from "../../../services/libraryS
 import { titleFitCap } from "../../../content/toolLive";
 import type { Entry } from "../../../content/catalog";
 import { textRoles } from "../../../constants/theme";
-import { calculatorViewHref, calculatorViewOf, toolGroups, toolSearch, toolSearchList } from "../../../content/toolGroups";
+import { calculatorViewHref, calculatorViewOf, drugPagesFor, toolGroups, toolSearch, toolSearchList } from "../../../content/toolGroups";
 
 /**
  * U4.7 (S-091): Tools, grouped by the question a resident is asking (content/toolGroups.ts), with a search over every
@@ -113,18 +113,29 @@ export default function Tools() {
     () => (searching ? toolSearch(deferredQuery) : []),
     [searching, deferredQuery],
   );
+  // S-719: a drug's name leads to its page.
+  const drugs = useMemo(
+    () => (searching ? drugPagesFor(deferredQuery, results.length > 0) : []),
+    [searching, results, deferredQuery],
+  );
+  const found = [
+    { rows: results, noun: "tool", icon: "calculator" as const },
+    { rows: drugs, noun: "drug page", icon: "pill" as const },
+  ].filter((f) => f.rows.length);
   return (
     <Screen title="Tools">
       <SearchField value={query} onChange={setQuery} placeholder="Search tools…" accessibilityLabel="Search tools" />
       {searching ? (
-        results.length ? (
-          <Panel title={`${results.length} tool${results.length === 1 ? "" : "s"}`} icon="calculator" tone="slate">
-            <PanelRows>
-              {results.map((e) => (
-                <ToolRow key={e.id} entry={e} />
-              ))}
-            </PanelRows>
-          </Panel>
+        found.length ? (
+          found.map(({ rows, noun, icon }) => (
+            <Panel key={noun} title={`${rows.length} ${noun}${rows.length === 1 ? "" : "s"}`} icon={icon} tone="slate">
+              <PanelRows>
+                {rows.map((e) => (
+                  <ToolRow key={e.id} entry={e} />
+                ))}
+              </PanelRows>
+            </Panel>
+          ))
         ) : (
           <EmptyState
             title="No matching tools"

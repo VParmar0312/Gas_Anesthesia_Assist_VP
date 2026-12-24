@@ -243,6 +243,15 @@ export function calculatorRowFor(entry: Entry, query: string): Entry {
   return view ? calculatorViewEntry(view) : entry;
 }
 
+/**
+ * S-719: the drug pages a search on the Tools screen leads to, since most drugs have no tool of their own: every one the
+ * words find when no tool does, and beside a tool ("norepinephrine") only one whose name starts with them.
+ */
+export function drugPagesFor(query: string, toolFound: boolean): Entry[] {
+  const typed = query.trim().toLowerCase();
+  return searchEntries(catalog, query, "drug").filter((e) => !toolFound || e.title.toLowerCase().startsWith(typed));
+}
+
 /** Every catalog tool entry, by id. */
 export const toolEntries = catalog.filter((e) => e.kind === "tool");
 

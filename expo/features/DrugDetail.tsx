@@ -1,5 +1,5 @@
 import React, { useState, type PropsWithChildren, type ReactNode } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import type { DrugReference } from "../content/drugs";
 import type { Drug } from "../content/appstore/types";
 import { categoryIcon, categoryTone, textRoles, type Tone } from "../constants/theme";
@@ -11,15 +11,18 @@ import {
   CitationPanel,
   Heading,
   useDoseRoom,
+  usePageWidth,
   useTheme,
 } from "../components/ui";
-import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { capAt, useRoleProps, useRoleStyle } from "../components/ui/Txt";
 import { Panel, PanelRows, SymbolGlyph, type SymbolName } from "../components/ui/clinical";
 import { NumberChip } from "../components/flow/NumberChip";
 import { preferencesStore, useStore } from "../services/data";
 import { AddToCase } from "./case/AddToCase";
 import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog, type Entry } from "../content/catalog";
+import { wordFitCap } from "../content/toolLive";
 import { RelatedRow } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
 import { CITE_KEY } from "../content/citeLabel";
@@ -107,10 +110,14 @@ function Sections({ children }: PropsWithChildren) {
   );
 }
 
+/** What a section title's column leaves of the page: the page's own sides (40) and the row's padding (32). */
+const TITLE_SIDES = 72;
+
 /**
  * One section of the surface: its glyph in its tone (slate; Contraindications amber with the caution icon, D-60) and
  * its title in the cardTitle role, read as a header; its lines and source line beneath. The glyph is hidden from
- * screen readers.
+ * screen readers. S-716: at the large text sizes the glyph stands above the title, as a Notice's does, and the title grows
+ * no further than its longest word fits ("Contraindications" ran out of the card).
  */
 function SectionRow({
   title,
@@ -120,14 +127,17 @@ function SectionRow({
 }: PropsWithChildren<{ title: string; tone: Tone; icon: SymbolName }>) {
   const t = useTheme(),
     titleStyle = useRoleStyle("cardTitle"),
-    titleProps = useRoleProps("cardTitle");
+    titleProps = useRoleProps("cardTitle"),
+    stacked = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE,
+    fits = wordFitCap([title], usePageWidth() - TITLE_SIDES, textRoles.cardTitle.fontSize),
+    capProps = stacked && fits ? capAt(Math.min(fits, titleProps.maxFontSizeMultiplier ?? fits)) : titleProps;
   return (
     <View style={{ padding: 16, gap: 12 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "flex-start" : "center", gap: 8 }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <SymbolGlyph icon={icon} tone={tone} />
         </View>
-        <Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, color: t.text, flex: 1 }}>
+        <Text accessibilityRole="header" {...capProps} style={{ ...titleStyle, color: t.text, ...(stacked ? null : { flex: 1 }) }}>
           {title}
         </Text>
       </View>

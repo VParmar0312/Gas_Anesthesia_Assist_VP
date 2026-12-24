@@ -415,7 +415,7 @@ const caseInputs: Record<string, Record<string, string>> = {
   "peds-fluids": { weight: "14", hours: "6" },
   drip: {
     drug: "Norepinephrine",
-    mix: "v1 standard mix",
+    mix: "Standard mix",
     direction: "mL/h → dose",
     weight: "70",
     amount: "7",
@@ -1061,7 +1061,7 @@ const infusionDose = {
 };
 const dripDose = {
   drug: "Norepinephrine",
-  mix: "v1 standard mix",
+  mix: "Standard mix",
   direction: "mL/h → dose",
   weight: "80",
   amount: "6",
@@ -1217,7 +1217,7 @@ test("U4.6 fix 7 (hierarchy, copy, native feel): Add result to notes is the shee
 
 test("U4.6 fix 8 (hierarchy): at AX5 no tray value, label or source line is drawn larger than the answer", () => {
   const AX5 = 3.571;
-  const drip = liveResults(tool("drip"), { drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose", weight: "80", amount: "6" })!;
+  const drip = liveResults(tool("drip"), { drug: "Norepinephrine", mix: "Standard mix", direction: "mL/h → dose", weight: "80", amount: "6" })!;
   const infusion = liveResults(tool("infusion"), { direction: "mL/h → dose", unit: "mcg/kg/min", concUnit: "mcg/mL", weight: "70", amount: "21", concentration: "16" })!;
   assert.equal(drip[0].value, "0.02 mcg/kg/min");
   assert.equal(infusion[0].value, "0.08 mcg/kg/min");
@@ -1252,7 +1252,7 @@ test("S-207: at AX5 every tray row fits the tray whole, and in a tool with an an
   const cases: [string, Record<string, string>][] = [
     ["local-max", { product: "Lidocaine, plain", weight: "100", percent: "1" }],
     ["ebv", { line: "Adult woman · 65 mL/kg", weight: "62" }],
-    ["drip", { drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose", weight: "80", amount: "6" }],
+    ["drip", { drug: "Norepinephrine", mix: "Standard mix", direction: "mL/h → dose", weight: "80", amount: "6" }],
     ["corrected-calcium", { ca: "8", albumin: "2.1", ref: "4" }],
     ["opioid-convert", { from: "Hydromorphone IV", to: "Oxycodone oral", dose: "50", reduction: "50" }],
   ];

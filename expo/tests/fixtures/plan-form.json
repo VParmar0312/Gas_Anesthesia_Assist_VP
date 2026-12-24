@@ -22,7 +22,7 @@
     { "text": "GA LMA, propofol induction. Avoid nitrous. Sevo. Analgesia: fentanyl, acetaminophen, block by surgeon. Phase 2 recovery, home.",
       "want": { "induction": ["Propofol"], "maintenance": ["Sevoflurane"], "emergence": [], "pain": ["Fentanyl"], "destination": ["Home same day"] } },
     { "text": "Awake fiberoptic with remi and topical; then propofol and roc. Sevo. Reverse neostigmine and glyco. Step-down bed after PACU.",
-      "want": { "induction": ["Remifentanil", "Propofol", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": ["Neostigmine"], "pain": [], "destination": ["Step-down", "PACU"] } },
+      "want": { "induction": ["Remifentanil", "Propofol", "Rocuronium"], "maintenance": ["Sevoflurane"], "emergence": ["Neostigmine", "Glycopyrrolate"], "pain": [], "destination": ["Step-down", "PACU"] } },
     { "text": "Epidural for labor converted: chloroprocaine via catheter. If GA: propofol, sux. PACU in L&D.",
       "want": { "induction": ["Propofol", "Succinylcholine"], "maintenance": [], "emergence": [], "pain": [], "destination": ["PACU"] } },
     { "text": "Induction: ketamine and roc. Maintenance: sevoflurane, epinephrine infusion. Pain: hydromorphone, ketamine infusion. Admit to MICU.",

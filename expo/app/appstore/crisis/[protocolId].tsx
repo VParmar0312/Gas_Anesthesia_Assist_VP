@@ -14,7 +14,7 @@ import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel, Notice, drawnUnit, useDoseRoom, usePageWidth } from '@/components/ui';
 import { gridStacked } from '@/components/ui/clinical';
-import { highlightParts, keepTogether, spokenIfOpened } from '@/utils/highlight';
+import { highlightParts, keepPlain, keepTogether, openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { EarlierEvent } from '@/features/EarlierEvent';
 import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent, V1StepsNotSaved } from '@/features/V1CrisisEvent';
@@ -26,6 +26,8 @@ const STEP_NUMBER_MAX_SCALE = 1.8;
 const STEP_NUMBER_BOX = 30;
 /** S-350: what a critical step's words leave beside its box: page 40, card 34, the box's gap 12, the alert icon 26. */
 const STEP_SIDES = 112;
+/** What the page and the card alone take: the page's sides (40), the card's padding (24) and its border (2). */
+const CARD_SIDES = 66;
 /** The dantrolene calculator's weight when the page opens. */
 const DANTROLENE_START_KG = 70;
 
@@ -39,6 +41,10 @@ export default function ProtocolDetailScreen() {
   // s5-a: at the largest text sizes an infusion dose breaks before its unit, never inside "min". S-350: at the standard
   // sizes too, where it is too long for the words beside the number box.
   const room = { ...useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize), column: usePageWidth() - STEP_SIDES - box };
+  // S-718: a step's own line, set larger, holds its doses to their units in the same way. At the large sizes it stands
+  // under the number box and has the card's full width.
+  const page = usePageWidth();
+  const actionRoom = { ...useDoseRoom(textRoles.cardTitle.fontSize, textRoles.cardTitle.fontSize), line: large ? page - CARD_SIDES : room.column };
   // S-612: the dantrolene weight, and its doses where they fit, stand above the keyboard; the first tap on a step ticks it.
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const typed = useTypedInView(scroll);
@@ -168,12 +174,15 @@ export default function ProtocolDetailScreen() {
                   </View>
                 </View>
                 <View style={[styles.stepContent, large && styles.sizedByWords]}>
-                  <Text style={[
-                    styles.stepAction,
-                    step.isCritical && styles.stepActionCritical,
-                    isDone && styles.stepActionDone,
-                  ]}>
-                    {step.action}
+                  <Text
+                    accessibilityLabel={Platform.OS === 'web' ? undefined : spokenIfOpened(step.action, actionRoom)}
+                    style={[
+                      styles.stepAction,
+                      step.isCritical && styles.stepActionCritical,
+                      isDone && styles.stepActionDone,
+                    ]}
+                  >
+                    {keepPlain(openDoses(step.action, actionRoom), actionRoom)}
                   </Text>
                   {step.detail && (
                     <Text

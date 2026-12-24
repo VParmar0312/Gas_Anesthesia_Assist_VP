@@ -739,7 +739,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-04",
     scope:
-      "Ascites and fluid shifts, goal-directed fluids, chemotherapy toxicities (bleomycin, anthracyclines, neuropathy, marrow suppression), stress-dose steroids, epidural and multimodal analgesia, preeclampsia and thyrotoxicosis with molar pregnancy, trophoblastic embolization, massive transfusion in exenteration, laser safety, anesthesia in pregnancy",
+      "Ascites and fluid shifts, goal-directed fluids, chemotherapy toxicities (bleomycin, anthracyclines, neuropathy, marrow suppression), stress-dose steroids, epidural and multimodal analgesia, preeclampsia and thyrotoxicosis with molar pregnancy, trophoblastic embolization, massive transfusion in exenteration, laser safety, anesthesia in pregnancy; reversal with neostigmine 0.07 mg/kg and glycopyrrolate 0.01 mg/kg, or sugammadex 2–4 mg/kg",
   },
 });
 
@@ -769,7 +769,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-05",
     scope:
-      "Physiology of pregnancy, aspiration prophylaxis, spinal, epidural and CSE dosing for cesarean delivery, vasopressors, GA with rapid sequence and failed intubation, preeclampsia and eclampsia, uterotonics, massive obstetric hemorrhage, neuraxial morphine monitoring",
+      "Physiology of pregnancy, aspiration prophylaxis, spinal, epidural and CSE dosing for cesarean delivery, vasopressors, GA with rapid sequence and failed intubation, preeclampsia and eclampsia, uterotonics, massive obstetric hemorrhage, neuraxial morphine monitoring; reversal with neostigmine 0.05 mg/kg and glycopyrrolate 0.01 mg/kg or atropine 0.02 mg/kg, or sugammadex 2–4 mg/kg",
   },
 });
 
@@ -1005,7 +1005,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-04",
     scope:
-      "URI and surgery timing, laryngospasm treatment, OSA and opioids, shared-airway techniques (spontaneous, jet, apneic, high-flow), laser fire, foreign bodies, obstructing neck masses, subglottic stenosis, weight-based pediatric doses",
+      "URI and surgery timing, laryngospasm treatment, OSA and opioids, shared-airway techniques (spontaneous, jet, apneic, high-flow), laser fire, foreign bodies, obstructing neck masses, subglottic stenosis, weight-based pediatric doses; reversal with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg",
   },
 });
 
@@ -1035,7 +1035,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-04",
     scope:
-      "Pediatric airway risk with neck and mediastinal masses, full-stomach induction, fistula ventilation, one-lung ventilation in infants, regional analgesia in children, weight-based pediatric doses",
+      "Pediatric airway risk with neck and mediastinal masses, full-stomach induction, fistula ventilation, one-lung ventilation in infants, regional analgesia in children, weight-based pediatric doses; reversal with sugammadex 2–4 mg/kg, or neostigmine 0.07 mg/kg and glycopyrrolate 0.01 mg/kg once the first twitch has returned",
   },
 });
 
@@ -1050,7 +1050,7 @@ Object.assign(sources, {
     url: "",
     checked: "2026-12-04",
     scope:
-      "Renal failure and anesthesia in children, caudal and penile blocks with test dosing, latex allergy, CAH steroid cover, dyes, pneumoperitoneum and robot docking in children, weight-based pediatric doses",
+      "Renal failure and anesthesia in children, caudal and penile blocks with test dosing, latex allergy, CAH steroid cover, dyes, pneumoperitoneum and robot docking in children, weight-based pediatric doses; reversal with neostigmine 0.07 mg/kg and atropine 0.02 mg/kg or glycopyrrolate 0.01 mg/kg",
   },
 });
 

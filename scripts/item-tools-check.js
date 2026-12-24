@@ -119,7 +119,7 @@ async function chipsOnItem(page, line) {
       // U4.6 review (D-07): a drip result whose long decimal the notes would read as an ID number ("0.0266667") is not
       // offered, and nothing is written to the case.
       const held = await storage.raw(page, "pages");
-      const q = new URLSearchParams({ caseId, weight: "70", drug: "Norepinephrine", mix: "v1 standard mix", direction: "mL/h → dose" });
+      const q = new URLSearchParams({ caseId, weight: "70", drug: "Norepinephrine", mix: "Standard mix", direction: "mL/h → dose" });
       await go(`/tool/drip?${q}`);
       await page.getByLabel(/^Dose or pump rate/).filter({ visible: true }).first().fill("7");
       await page.waitForTimeout(400);

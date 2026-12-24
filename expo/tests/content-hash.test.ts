@@ -115,7 +115,9 @@ const EXPECTED: Record<string, string> = {
   // rx-morphine and rx-hydromorphone (their intrathecal doses are credited to the chapter's text); and one section more
   // on each of rx-magnesium-sulfate, rx-albuterol-salbutamol and rx-ipratropium, whose GINA note also says M&M's 0.5 mg
   // is for COPD; nothing else (was 796361e11c389a97).
-  catalog: "eafd2e1235882755",
+  // S-721 (24 Dec 2026): setup-cesarean names the glycopyrrolate dose its source gives with neostigmine 0.05 mg/kg, 0.01
+  // mg/kg (Jaffe 6e, 8.3); a JSON diff showed that phrase on that page and nothing else (was eafd2e1235882755).
+  catalog: "ebcdba13b5c44fa7",
   // S-679: glycopyrrolate ("28") added, and drug-16 lists it as related; a JSON diff showed only those (was
   // e36c7a7933e4a7eb).
   drugs: "0cb8cb216f961f59",
@@ -126,7 +128,8 @@ const EXPECTED: Record<string, string> = {
   // S-679: cheat-nmb-reversal gained glycopyrrolate's row, its label's id and "8 drugs"; a JSON diff showed only those
   // (was aaf2c7ffd1ecdf30).
   cheatSheets: "55b160fe1b844063",
-  caseSetups: "e3592f6c29230bd0",
+  // S-721: the same phrase of setup-cesarean; a JSON diff showed only that (was e3592f6c29230bd0).
+  caseSetups: "a562ea3dbfd3ef36",
   // V-D52g (run 142): the craniotomy checklist gained one difference ("Esmolol at intubation") and the total hip
   // checklist one ("Epidural bupivacaine strength"), each with an adopted view; JSON diffs of every checklist showed only
   // those two additions (was 5cc6821f2512925e).

@@ -4,7 +4,7 @@ import { lineFor, roleCap, roleStyle, type TextRole, TypeSize } from "../../cons
 import { usePageWidth } from "./usePageWidth";
 import { useTheme } from "./theme";
 import { BAR_TEXT_MAX_SCALE } from "./styles";
-import { hasPair, keepSigns, openDoses, spokenIfOpened, wholeUnit, type DoseRoom } from "../../utils/highlight";
+import { hasPair, keepSigns, openDoses, openSpaces, spokenIfOpened, wholeUnit, type DoseRoom } from "../../utils/highlight";
 
 /**
  * U1.6 (S-013): a text role's Dynamic Type cap at the phone's font scale as Text props, for <Txt role> and for a raw
@@ -61,7 +61,7 @@ export function useDoseRoom(numberSize: number, unitSize = 16): DoseRoom {
 
 /** S-503: a dose's unit as drawn. The web never breaks after a slash, and its scripts read the text as written. */
 export const drawnUnit = (unit: string, value?: string, room?: DoseRoom) =>
-  Platform.OS === "web" ? unit : wholeUnit(unit, value, room);
+  openSpaces(Platform.OS === "web" ? unit : wholeUnit(unit, value, room));
 
 /** <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role. */
 function RoleTxt({

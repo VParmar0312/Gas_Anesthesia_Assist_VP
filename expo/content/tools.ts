@@ -335,7 +335,7 @@ export const toolDefinitions: ToolDefinition[] = [
     kind: "clinical",
     title: "Vasoactive drip builder",
     scope:
-      "Arithmetic on the v1 drip presets. Choose the drug, then either its v1 standard mix or your own bag (amount and volume). Doses are not limited; the v1 typical range is shown beside the result for reference. Verify the bag label, the prescribed dose and the pump independently.",
+      "Arithmetic on the standard drip mixes. Choose the drug, then either its standard mix or your own bag (amount and volume). Doses are not limited; the typical range is shown beside the result for reference. Verify the bag label, the prescribed dose and the pump independently.",
     formula:
       "Concentration = amount ÷ bag volume (mg mixes in mcg/mL, vasopressin in units/mL). Per minute = dose × weight (mcg/kg/min only) or dose (units/min) or dose × 1000 ÷ 60 (mg/hr → mcg/min). mL/h = per minute × 60 ÷ concentration. Reverse: dose = mL/h × concentration ÷ 60, undone the same way.",
     fields: [
@@ -382,10 +382,10 @@ export const toolDefinitions: ToolDefinition[] = [
     choices: [
       {
         id: "drug",
-        label: "Drug (v1 presets)",
+        label: "Drug",
         values: VASOACTIVE_DRUGS.map((d) => d.name),
       },
-      { id: "mix", label: "Mix", values: ["v1 standard mix", "My mix"] },
+      { id: "mix", label: "Mix", values: ["Standard mix", "My mix"] },
       {
         id: "direction",
         label: "Input → output",
@@ -430,7 +430,7 @@ export const toolDefinitions: ToolDefinition[] = [
               : fmt(perMinute, `${base}/min`),
         },
         {
-          label: "Typical range (v1)",
+          label: "Typical range",
           value: `${preset.range} ${preset.unit}`,
         },
       ];

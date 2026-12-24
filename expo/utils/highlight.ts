@@ -256,6 +256,26 @@ export function openRoute(value: string, unit: string, route: string, room: Dose
   return opened || all > room.line ? `\u200B${route}` : route;
 }
 
+/**
+ * S-720: a unit and its route as drawn: where a line may break between them, a plain space, not a no-break one before the
+ * mark. At a line's end a plain space takes no room; the other one did, and pushed "mg" off a line that holds "0.2–1 mg".
+ * The space between a number and its unit stays as it is, so a number still moves to the next line with its unit.
+ */
+export const openSpaces = (text: string) => text.replace(/(\S)\u00A0\u200B/g, "$1 ");
+
+/** S-372: a number whole, with what no line can part from it: its sign, its bracket or stop, or a range's dash. */
+const WHOLE_NUMBER = /(?:[≤≥<>~±≈] ?)?[([]?\d+(?:[.,]\d+)*[%°]?(?:[–-]|[)\].,;:]*)/g;
+
+/**
+ * S-372: at the largest text sizes, the text scale at which a line's longest number still fits ("1,000,000", "200,000" on
+ * the narrowest iPhone). No break can hold such a number, and cut in two it reads as another. Undefined when all fit.
+ */
+export function numberCap(text: string, room: DoseRoom): number | undefined {
+  if (room.scale < AX1) return undefined;
+  const widest = Math.max(0, ...[...text.matchAll(WHOLE_NUMBER)].map((m) => drawnWidth(m[0], room.numberSize, 1)));
+  return widest * room.scale > room.line ? Math.floor((room.line / widest) * 100) / 100 : undefined;
+}
+
 /** A highlighted part as drawn; a marked part also carries its number and its unit apart. */
 export type KeptPart = Part & { value?: string; unit?: string };
 
@@ -398,13 +418,17 @@ export function leadAndValue(amount: string): { lead: string; value: string } {
   return m ? { lead: m[1], value: m[2] } : { lead: "", value: amount };
 }
 
-/** S-674: a number and a short unit DOSE does not know: an age, a gestation or a count of puffs. */
-const SHORT_UNIT = /(\d) (?=(?:y|yr|wk|mo|puffs?)\b)/g;
+/**
+ * S-674, S-718: a number and a unit DOSE does not know: an age, a gestation, a count of puffs or compressions, cmH2O,
+ * mmHg. With what is written against each, so its width can be read.
+ */
+const OTHER_UNIT = /([^ ]*\d) ((?:y|yr|wk|mo|puffs?|compressions|cmH2O|mmHg)\b[^ \d]*)/g;
 
 /**
  * S-148: a weight, an age or a time in a drug page's running text never parts from its unit ("29 days", "15-min"), nor
  * does a range part at its dash (S-674: "≥ 6 y", "q20–30min"). Not at the largest text sizes, where they may not fit one
- * line.
+ * line. S-718: nor where a number and its unit are together too long for the room's line: held, "100–120
+ * compressions/min" was cut inside its unit. A unit too long for a line of its own may also break after its slash.
  */
 export const keepPlain = (text: string, room?: DoseRoom) =>
   room && room.scale >= AX1
@@ -412,7 +436,11 @@ export const keepPlain = (text: string, room?: DoseRoom) =>
     : text
         .replace(DOSE, (m) => unbreakable(m))
         .replace(PAIR, (m) => unbreakable(m))
-        .replace(SHORT_UNIT, "$1\u00A0")
+        .replace(OTHER_UNIT, (pair, number: string, unit: string) => {
+          const tooLong = (s: string) => !!room && drawnWidth(s, room.numberSize, room.scale) > room.line;
+          if (!tooLong(pair)) return `${number}\u00A0${unit}`;
+          return `${number} ${tooLong(unit) ? unit.replace(/\//g, "/\u200B") : unit}`;
+        })
         .replace(/(\d)-(?=(?:min|hour|day)\b)/g, "$1\u2060-\u2060");
 
 /**

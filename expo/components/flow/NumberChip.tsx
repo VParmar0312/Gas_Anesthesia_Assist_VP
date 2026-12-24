@@ -46,7 +46,8 @@ export function NumberChip({
   // s5-a: at the largest text sizes a chip too long for one line breaks before its unit and its route, and
   // after a slash of a unit too long for a line of its own, never inside "mcg", "kg" or "min".
   const room = useDoseRoom(textRoles.numeralLarge.fontSize);
-  const { value, unit } = openTooLong(amount, givenUnit ?? "", room);
+  // S-720: a chip with a unit stands on a drug page, whose lines are 68 pt wider than the checklist row room measures.
+  const { value, unit } = openTooLong(amount, givenUnit ?? "", { ...room, line: room.line + 68 });
   const route = openRoute(amount, givenUnit ?? "", givenRoute ?? "", room, unit !== (givenUnit ?? ""));
   const after = [unit, route].filter(Boolean).join("\u00A0");
   // A number range never breaks at its dash or its spaces (unbreakable); a worded value (a setup's "Modified dorsal

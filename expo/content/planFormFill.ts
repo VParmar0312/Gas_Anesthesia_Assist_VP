@@ -9,7 +9,7 @@
  *   clause: each drug takes the nearest section word before it, else the first one after it. A heading on its own line
  *   ("Induction:") places the bullet lines under it. Otherwise each drug goes by the library's own category: induction agents, sedatives and blockers to
  *   induction, volatiles, nitrous and pressors to maintenance, reversal agents to emergence; a drug written as an
- *   infusion or drip goes to maintenance; an opioid goes with the nearest other drug in its clause, or nowhere.
+ *   infusion or drip goes to maintenance; an opioid goes with the nearest other drug in its clause, or nowhere; glycopyrrolate the same, or as besideNeostigmine says (S-722).
  * - A negated mention ("no sux", "avoid nitrous", "fentanyl declined") fills nothing (the E-06o negation rule);
  *   "no paralytic" or "no NMB" rules out every blocker in its clause.
  */
@@ -17,7 +17,7 @@ import { drugReferences } from "./drugs";
 import { negated } from "./acgme/parseCaseText";
 import { MAX_CHIPS, PlanForm, PlanSectionId } from "./planForm";
 
-export const FILL_RULES_VERSION = "planform-2026-12-08";
+export const FILL_RULES_VERSION = "planform-2026-12-24";
 
 type DrugSection = "induction" | "maintenance" | "emergence" | "pain" | "ponv";
 
@@ -41,6 +41,7 @@ const SHORT: Record<string, string[]> = {
   Sugammadex: ["sugam"],
   Cisatracurium: ["cis", "cisatra"],
   Vasopressin: ["vaso"],
+  Glycopyrrolate: ["glyco"],
 };
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -114,7 +115,23 @@ export function fillFromPlanText(clean: string): FormFill {
   };
   // W-07b: a heading on its own line ("Induction:") carries to the bullet lines under it.
   let heading: DrugSection | undefined;
-  for (const c of clauses(clean)) {
+  const all = clauses(clean);
+  /** Where a clause first names a drug without ruling it out. */
+  const mention = (re: RegExp, c: { start: number; text: string }) =>
+    [...c.text.matchAll(re)].find((m) => !negated(clean, c.start + m.index, c.start + m.index + m[0].length));
+  const neostigmine = DRUGS.find((d) => d.name === "Neostigmine")!.re;
+  /**
+   * S-722: whether glycopyrrolate alone in clause n is a reversal's: neostigmine is named earlier, or in the next clause
+   * that names a drug if that has no section word. Otherwise, and where it is called premedication, it goes to induction.
+   */
+  const besideNeostigmine = (n: number) => {
+    const next = all.slice(n + 1).find((c) => DRUGS.some((d) => mention(d.re, c)));
+    return (
+      all.slice(0, n).some((c) => mention(neostigmine, c)) ||
+      (!!next && !!mention(neostigmine, next) && !SECTION_WORDS.some(([, re]) => re.test(next.text)))
+    );
+  };
+  for (const [n, c] of all.entries()) {
     const marks = SECTION_WORDS.flatMap(([s, re]) =>
       [...c.text.matchAll(new RegExp(re.source, "gi"))].map((m) => ({
         s,
@@ -141,18 +158,14 @@ export function fillFromPlanText(clean: string): FormFill {
       );
     for (const d of DRUGS) {
       if (noBlocker && /^Neuromuscular/.test(d.category)) continue;
-      d.re.lastIndex = 0;
-      for (const m of c.text.matchAll(d.re)) {
-        const at = c.start + m.index;
-        if (negated(clean, at, at + m[0].length)) continue;
+      const m = mention(d.re, c);
+      if (m)
         found.push({
           name: d.name,
           category: d.category,
           at: m.index,
           end: m.index + m[0].length,
         });
-        break;
-      }
     }
     found.sort((a, b) => a.at - b.at);
     const placed = found.map((f) => {
@@ -170,7 +183,9 @@ export function fillFromPlanText(clean: string): FormFill {
           .map((g, j) => ({ j, d: Math.abs(g.at - f.at) }))
           .filter(({ j }) => j !== k && placed[j])
           .sort((a, b) => a.d - b.d)[0];
-        s = near ? placed[near.j] : undefined;
+        if (near) s = placed[near.j];
+        else if (f.name === "Glycopyrrolate")
+          s = !/\bpre-?(?:med|treat|op)/i.test(c.text) && besideNeostigmine(n) ? "emergence" : "induction";
       }
       if (s) put(s, f.name);
     });

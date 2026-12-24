@@ -11,7 +11,7 @@ import { AsyncButton, Check, Heading, Txt, checkSide, drawnUnit, useDoseRoom, us
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
-import { highlightParts, keepPlain, keepTogether, spokenIfOpened } from "../utils/highlight";
+import { highlightParts, keepPlain, keepTogether, numberCap, spokenIfOpened } from "../utils/highlight";
 import {
   fromCaseChecklist,
   partOfCaseChecklist,
@@ -46,7 +46,7 @@ export function Highlighted({
   numberOfLines?: number;
   /**
    * U2.8c (S-080): marked numbers take the numeral text role (17/25, 600, tabular) in the text colour and their units the
-   * unit role (400, muted), as in DoseLine and NumberChip on drug pages. "amounts" (a drug page, S-148): only amounts of
+   * unit role (400, muted), as in DoseLine and NumberChip on drug pages (true: a 2.0 crisis step). "amounts" (a drug page, S-148): only amounts of
    * drug do; an age, a weight or a time is running text, still not parted from its unit (S-674, keepPlain). "dose":
    * the same in a pediatric dose, where an inhaled agent's percent is an amount too.
    */
@@ -99,11 +99,16 @@ export function Highlighted({
           {drawnUnit(p.unit ?? "", p.value, room)}
         </Text>
       ) : (
-        <Text key={i}>{typeof numeral === "string" ? keepPlain(p.text, room) : p.text}</Text>
+        // S-718: a crisis step (numeral) stands in a card, whose lines are 68 pt wider than the checklist row room measures.
+        <Text key={i}>
+          {numeral === true ? keepPlain(p.text, { ...room, line: room.line + 68 }) : typeof numeral === "string" ? keepPlain(p.text, room) : p.text}
+        </Text>
       ),
     );
   return (
     <Text
+      // S-372: smaller at the largest text sizes, only where a number would otherwise be cut in two.
+      {...capAt(numberCap(`${lead ?? ""}${text}`, room))}
       numberOfLines={numberOfLines}
       {...capAt(wordFitCap(numbers, column ?? 0, size))}
       style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}
