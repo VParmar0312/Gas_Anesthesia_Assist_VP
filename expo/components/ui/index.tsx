@@ -515,8 +515,9 @@ export function Screen({
               backgroundColor: t.surface,
               paddingHorizontal: 20,
               paddingVertical: 8,
-              // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does.
-              paddingBottom: inJsTabs ? 8 : Math.max(8, insets.bottom),
+              // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does, but not
+              // while the keyboard covers both: the button then stood 140 points above it on an iPhone SE.
+              paddingBottom: inJsTabs || keyboard ? 8 : Math.max(8, insets.bottom),
               gap: 8,
             }}
           >

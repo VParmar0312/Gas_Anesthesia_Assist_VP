@@ -147,7 +147,7 @@ test("U1.8: the pinned footer clears the home indicator only outside the JavaScr
   const kit = read("components", "ui", "index.tsx");
   assert.match(kit, /import \{ BottomTabBarHeightContext \} from "expo-router\/tabs";/);
   assert.match(kit, /const inJsTabs = useContext\(BottomTabBarHeightContext\) !== undefined;/);
-  assert.match(kit, /paddingBottom: inJsTabs \? 8 : Math\.max\(8, insets\.bottom\),/);
+  assert.match(kit, /paddingBottom: inJsTabs \|\| keyboard \? 8 : Math\.max\(8, insets\.bottom\),/);
   // The stack's bar draws under the status bar, so the page keeps only the side insets.
   assert.match(kit, /edges=\{\["left", "right"\]\}/);
 });

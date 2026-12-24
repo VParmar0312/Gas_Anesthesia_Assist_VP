@@ -109,6 +109,9 @@ export function Field({
         autoFocus={autoFocus}
         multiline={multiline}
         placeholder={placeholder}
+        // The box grows with its text, so on iOS it has nothing to scroll itself. When it could, a long paste stayed blank
+        // until the next key.
+        scrollEnabled={Platform.OS === "ios" && multiline ? false : undefined}
         style={[
           s.input,
           {

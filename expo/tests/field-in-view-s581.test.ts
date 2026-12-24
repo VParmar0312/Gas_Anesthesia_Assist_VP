@@ -82,13 +82,13 @@ function phone(t: TestContext, { os = "ios", reduced = false }: { os?: string; r
     },
   };
 }
-const common = (reduced = false) => ({
+const common = (reduced = false, bottom = 0) => ({
   "components/ui/useReducedMotion": { useReducedMotion: () => reduced },
-  "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 20, bottom: 0 }) },
+  "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 20, bottom }) },
 });
 
 /** A page of Fields at these places on it; `label`: how much of one is above its box. */
-function page(t: TestContext, places: Record<string, Place>, options: { os?: string; reduced?: boolean } = {}) {
+function page(t: TestContext, places: Record<string, Place>, options: { os?: string; reduced?: boolean; bottom?: number } = {}) {
   const p = phone(t, options);
   const { data } = appStores(t, new Disk());
   let tree: Tree = [];
@@ -104,7 +104,7 @@ function page(t: TestContext, places: Record<string, Place>, options: { os?: str
     }
   };
   const s = screen("components/ui/index.tsx", data, {
-    ...common(options.reduced), "react-native": p.native, "components/ui/Field": DRAWN, "features/KeyboardDone": DRAWN, "features/NumberFields": DRAWN,
+    ...common(options.reduced, options.bottom), "react-native": p.native, "components/ui/Field": DRAWN, "features/KeyboardDone": DRAWN, "features/NumberFields": DRAWN,
     "expo-router": { useNavigation: () => ({ getState: () => undefined, isFocused: () => true, setOptions: () => {} }), usePathname: () => "/x", useRoute: () => ({ key: "x" }), useRouter: () => ({}) },
     "expo-router/react-navigation": { HeaderHeightContext: { value: BAR } },
     "features/V1Frame": { useTitleOnScroll: () => ({}) },
@@ -116,6 +116,7 @@ function page(t: TestContext, places: Record<string, Place>, options: { os?: str
   };
   draw();
   const props = () => tree.find((n) => n.type === "ScrollView")!.props;
+  const footers = () => tree.find((n) => n.type === "Provider" && typeof n.props.value === "function")!.props.value;
   const settle = () => (p.flush(), p.scrolls.splice(0));
   const tell = (node: unknown) => s.module.RevealContext.value(node);
   return {
@@ -139,6 +140,9 @@ function page(t: TestContext, places: Record<string, Place>, options: { os?: str
       if (reaches) props().onFocus?.({ target: input });
       p.flush();
     },
+    /** A button pinned to the page's foot, and the space kept under it. */
+    pin: (node: unknown) => (footers()(node), draw()),
+    under: () => tree.find((n) => n.type === "View" && n.props.style?.borderTopWidth === 1)?.props.style.paddingBottom,
     touch: (name: string, y: number) => props().onTouchStart?.({ target: inputs.get(name), nativeEvent: { locationY: y } }),
     grow: (name: string, by: number) => {
       places[name].height += by;
@@ -478,4 +482,22 @@ test("S-167: the Day row a chip opens on Start a case comes up over the keyboard
   const r = await captureSheet(t, { top: 330, height: 180 });
   r.openDays();
   assert.deepEqual(r.scrolls, []);
+});
+
+test("a pinned button stands right above the keyboard, not on the room of the tab bar that the keyboard covers", (t) => {
+  const p = page(t, { List: { top: 480, height: 110 } }, { bottom: 131 });
+  p.pin("Log a case");
+  assert.equal(p.under(), 131);
+  p.keyboard(KEYBOARD);
+  assert.equal(p.under(), 8);
+  p.keyboard(0);
+  assert.equal(p.under(), 131);
+});
+
+test("on iOS a box for long text does not scroll inside itself: it grows, and the page is what scrolls", (t) => {
+  const box = (os: string, multiline: boolean) =>
+    screen("components/ui/Field.tsx", appStores(t, new Disk()).data, { "react-native": phone(t, { os }).native })
+      .draw("Field", { label: "List", value: "", multiline, onChange: () => {} })
+      .find((n) => n.props.onChangeText)!.props.scrollEnabled;
+  assert.deepEqual([box("ios", true), box("ios", false), box("web", true), box("android", true)], [false, undefined, undefined, undefined]);
 });
