@@ -33,7 +33,7 @@ refurbishment in `expo/` with every App Store v1.0.0 screen and monograph carrie
 | Z. Final comprehensive review (Claude Fable) | 8 | 9 | In progress |
 | P. Plugin-assisted audits (Claude Code plugins) | 7 | 16 | In progress; 1 blocked |
 | X. Multi-model workflow and 3.0 planning | 15 | 15 | Complete |
-| S. 2.0 finish line: the redesign in build packets (D-59) | 473 | 665 | In progress |
+| S. 2.0 finish line: the redesign in build packets (D-59) | 474 | 666 | In progress |
 
 **Next row:** Phase S, row "S-002 Flowline foundation: roles, tokens, flags, core components, surface budgets" (in progress)
 
@@ -933,6 +933,7 @@ now belong; `python3 scripts/finish_line.py` counts them.
 | S-660 A double tap on Same case answers for the older case that moved up under the finger | done | expo/features/log/OlderLog.tsx say; tests/old-backups-s585.test.ts | [D-59: 2.0 finish line] Severity 3, older, beside S-588; second read, 23 Dec 2026: the third case was left out of the log unseen. One double tap now answers one question. |
 | S-661 Surnames that still stay in a board label or a kept note | todo |  | [D-59: 2.0 finish line] Severity 3 (D-07), all older; build and review of S-627, 23 Dec 2026, synthetic. (1) A listed surname in small letters before an age, in the kept note too: "0730 lap chole pemberton 45F". (2) With the age written "45-year-old" or "age 45", or an initial or the sex between: "lap chole ormond 45-year-old f", "lap chole ormond j 45f". (3) After a diagnosis not in DIAGNOSIS_END on a board in capitals, a surname that is also a word: "SMALL BOWEL OBSTRUCTION WALKER 77F". (4) At the end of a title that starts with the age: "62M lap chole ormond". (5) A small-letter first name before a surname: "Lap chole jane Whitcombe 45F" leaves "jane". Close test: no label or kept note of these holds a part of the name, and "kidney stone 51m", "SMALL BOWEL OBSTRUCTION 77F" and "62M lap chole hip pain" keep every word. |
 | S-662 "2 mo old, mom 28F, pyloric stenosis RSI" gives the mother's age band on the board | todo |  | [D-59: 2.0 finish line] Severity 3, older; review of S-627, 23 Dec 2026. The note reader gives <3 months. Close test: the board gives <3 months or asks, and "28F 8 months pregnant ORIF ankle spinal" still gives 12 to <65 years. |
+| S-663 The card of a case said to Siri writes its day as 2026-12-21 | done | features/SiriInbox.tsx; scripts/date-text-check.js seeds a Siri case (6 raw dates on the old build, 0 now) | [D-59: 2.0 finish line] Severity 1; seen on the iPhone SE simulator after the update from the TestFlight data, 23 Dec 2026. It now reads "Mon 21 Dec", as everywhere else. |
 
 ### Phase B. Baseline, design system and UI/UX
 

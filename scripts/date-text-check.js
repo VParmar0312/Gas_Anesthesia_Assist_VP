@@ -219,6 +219,11 @@ async function logPass(browser, base) {
       { id: "syn-older-1", month: `${next - 2}-09`, ageMonths: 540, asa: 2, emergency: false, procedure: "Synthetic hernia repair", techniques: ["general"], credits: [], note: "" },
     ],
   });
+  // S-663: the card of a case said to Siri names the day it was said.
+  s["gas:siri-inbox:v1"] = JSON.stringify({
+    version: 1,
+    data: [{ id: "syn-siri-1", capturedAt: `${shift(-4)}T15:00:00.000Z`, capturedOn: shift(-4), clean: "45 year old lap chole general ASA 2", removed: "", fields: { anesthesia: ["General"], asa: 2 }, evidence: {}, missing: [] }],
+  });
   s["gas:rotations:v1"] = JSON.stringify({
     version: 1,
     data: [

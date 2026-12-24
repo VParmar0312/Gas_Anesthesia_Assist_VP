@@ -37,6 +37,7 @@ import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import TechniqueChips from "./TechniqueChips";
 import { localDate } from "./QuickLog";
 import { useCountLine, withCount } from "./log/useCountLine";
+import { dayTitleIn } from "../utils/dayTitle";
 
 const NO_CATEGORY = "No listed category";
 const ASA = ["1", "2", "3", "4", "5", "6"] as const;
@@ -109,7 +110,7 @@ function InboxCard({
   return (
     <Card>
       <Txt muted size={13}>
-        Said to Siri on {item.capturedOn}
+        Said to Siri on {dayTitleIn(item.capturedOn, localDate())}
       </Txt>
       <Txt>“{item.clean}”</Txt>
       {!!item.removed && (
