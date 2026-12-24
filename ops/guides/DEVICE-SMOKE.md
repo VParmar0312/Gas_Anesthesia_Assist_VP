@@ -54,6 +54,7 @@ Before flow 6, `curl -s http://127.0.0.1:8137/mock/state` gives the submit count
 |---|---|---|---|
 | 21 Dec 2026 | iPhone 17 Pro, iOS 26.2 simulator, development build | Each flow walked step by step with the simulator tool. Maestro is not installed on this Mac, so the YAML itself has not run | 6 of 6 reached their end state |
 | 21 Dec 2026 | The same | Flow 7 by hand from Log and from Today, before and after the S-327 fix. The YAML has not run | Before: no log sheet, 2 of 2. After: the sheet opened, 4 of 4 |
+| 23 Dec 2026 | iPhone SE, iOS 26.2 simulator, development build, commit d5633444 | Each flow by hand; Maestro is still not installed | 7 of 7 reached their end state. Flow 6: submits 4 to 5, Filed as M-0005 only after the list was read |
 
 S-014 stays open until the seven files have run with Maestro, and until flow 1 has run once on an iPad in compatibility mode.
 
@@ -100,6 +101,11 @@ exit 0. The script now expects a case on the records to be saved whole.
 | 1. A note is typed, not yet started | Nothing new: 1 case page, 139 log entries, 138 receipts | The same |
 | 2. On the first write after Log case | The case is in the log once (140) and its page is marked logged, in the same write | The same |
 | 3. As the mock received Submit | Saved as submitted; the mock has 1 submit | The same; still 1 submit |
+
+**Again on commit d5633444, 23 Dec 2026, evening, the same simulator.** All three exit 0, every line OK: 1. nothing new
+stored; 2. the case in the log once (139 to 140), its page marked logged in the same write; 3. saved as submitted, the mock's
+submits 4 to 5 and still 5 after reopening. The reopened case offered only Check again, left ACGME's entry form blank, and
+read Filed after the list was read.
 
 The move itself, on a simulator of its own (iPhone 17 Pro size): the old stores were laid down, the new build opened and
 Gas killed at a chosen or random number of storage files, one time in three killed twice. 42 kills in all: 15 with 139 log
