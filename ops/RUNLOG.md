@@ -14,12 +14,12 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 - U7.5 to U7.8 not built. S-099 open (no real notification seen). S-247 open (needs the app-resizability skill).
 - Found late and mended: S-648 (severity 4, calculators in the TestFlight build), S-651 (severity 4, a newborn's case took the
   mother's weight), S-655 (a case pressed once could be pressed again by Submit all after a backup or a reset).
-- Independent reads: every app commit. The third and fourth reads still found faults in the lead's own repairs; each is in
+- Independent reads: every app commit but the last, 3f18818c (two reviewers' mends, read by the lead only). The third and fourth reads still found faults in the lead's own repairs; each is in
   S-651 to S-656.
 - Incidents, beside those below: a reviewer deleted a file named "a" in the shared scratch folder that it had not made (contents
   unknown); one reviewer's search printed ledger rows; four agents each ran one check outside the queue; one agent made and
   removed an empty /tmp/x. Nothing in the repository was touched by any of them.
-- Tests 2,767 -> 3,800; e2e -> 161. Gates scratch/ultracode/s6/gate/s8-reads (e0f0fbf4), s8-close (cb13b71c) and s8-end (the last app commit), 13 of 13 each.
+- A new TestFlight build is wanted; expo-symbols and the dark splash (17 Dec) are native and not in the one on TestFlight (543a38f). Tests 2,767 -> 3,800; e2e -> 161. Gates scratch/ultracode/s6/gate/s8-reads (e0f0fbf4), s8-close (cb13b71c) and s8-end (the last app commit), 13 of 13 each.
 
 ### UltraCode sessions 6 and 7, and a start on 8, one sitting • 22 to 23 Dec 2026 PST • Claude Opus on the Mac
 - D-122. Branch claude/ultracode-s6, aa3a9f9b to 6bac6ddd, 51 commits.
