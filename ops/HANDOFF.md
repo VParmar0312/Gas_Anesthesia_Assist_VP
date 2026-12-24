@@ -69,6 +69,13 @@ model (`expo/tests/filing-mark-s655.test.ts`) instead of listing cases. (16) Kee
 all of them (`scratch/ultracode/s8/score.ts`): a mend that helps one set can hurt another. (17) A saved "expected" file goes stale when
 the rules change: make the reference again from the build under test, then compare the two.
 
+**iPhone Duo pass (S-247, 23 Dec 2026).** Done on the iPhone Duo simulator (iOS 27.1), not on a phone; S-667 and S-668 came from it. To look
+again: `simctl io <udid> screenshot --display=1` is the closed screen, `--display=3` the open one (landscape), and the hinge is moved with the
+simulator tool's `set_posture`. (18) A percent `flexBasis` keeps the width it was first given after a fold; a test forbids it: use `flexBasis: 0`
+with a percent `minWidth`. (19) iOS leaves the scroll offset alone when a page gets shorter, so use the kit's ScrollView (`components/ui/ScrollView.tsx`),
+never React Native's, for anything that scrolls down. (20) Fast Refresh can keep old styles: relaunch the app before judging a layout.
+(21) A mend proposed and scored by reviewers still needs a reader of its own: 3f18818c brought in two severity 4 faults (S-669, S-670).
+
 **After session 5: the four approved choices (22 Dec 2026; the owner: "Approve all four", D-121).** Done: a built-in starter
 asks for the ASA class and age (S-436); Ready to file shows three cards, then Show all (S-446); `case-build` with the newer
 name rules is on gas-dev, version 13, its downloaded source equal to the repository's, a signed-out request refused (401), no
@@ -625,10 +632,10 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-24 UTC, after UltraCode sessions 6, 7 and 8)
+## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
-**Now** (gate `scratch/ultracode/s6/gate/s8-close/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
-in about 8 minutes on a quiet Mac): tests 3,800 of 3,800; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
+**Now** (gate `scratch/ultracode/s247/gate2/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
+in about 8 minutes on a quiet Mac): tests 3,811 of 3,811; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0
 enforced failures; date-text-check 0 raw dates. New scripts, each exit 0 on the web export: `s6-crisis-dose-check.js` (115), `s6-crisis-age-check.js`
 (70), `file-screen-check.js` (28), `dose-for-weight-check.js`, `not-my-case-check.js`, `s7-dose-jump-check.js` (228 ok), and `kill-test.py` on a simulator
 (`ops/guides/DEVICE-SMOKE.md`). On a loaded Mac the S-460 timing test (100 ms) can fail; run it alone before believing it. Known to

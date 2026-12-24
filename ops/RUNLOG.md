@@ -6,6 +6,13 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### The iPhone Duo pass (S-247) • 23 Dec 2026 PST • Claude Opus 5.6 on the Mac
+- Branch claude/ultracode-s6, eee651e9 to 43b6f6cb. Closed S-247, S-667 and S-668; S-669 and S-670 opened (faults of 3f18818c, severity 4,
+  in no TestFlight build) and mended in part.
+- Six independent agents read the layout, Back and 3f18818c; two more read the mends. The second read of the scroll fix found two small gaps
+  (mended); the second read of the weight and name mends found them still wrong in older word orders, so both rules are to be replaced.
+- Tests 3,800 -> 3,811. Gate scratch/ultracode/s247/gate2, 13 of 13. Not seen on a real iPhone Duo.
+
 ### UltraCode sessions 6, 7 and 8, the close • 23 to 24 Dec 2026 UTC • Claude Opus 5.6 on the Mac
 - D-122. Same branch, claude/ultracode-s6. 174 rows closed since 750681c9, 204 added, 72 of those still open.
 - After the entry below: 7a and 7b finished (S-353 to S-356, S-360, S-095, S-096, S-471, U7.3 preferences by hand), a second bug bash
