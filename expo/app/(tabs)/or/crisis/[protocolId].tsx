@@ -21,6 +21,7 @@ import {
   useRoleStyle,
   useTheme,
 } from "../../../../components/ui";
+import { CloseMessage } from "../../../../components/ui/Toast";
 import { capAt } from "../../../../components/ui/Txt";
 import { titleFitCap } from "../../../../content/toolLive";
 import { AX1, textRoles, typeScale } from "../../../../constants/theme";
@@ -29,6 +30,7 @@ import { DoseJump } from "../../../../features/DoseJump";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
 import { Refused, Revealed } from "../../../../features/Refused";
 import { StepsNotSaved } from "../../../../features/StepsNotSaved";
+import { StoreUnread } from "../../../../features/StoreHealth";
 import { useSeenAt } from "../../../../features/useSeenAt";
 import { crises } from "../../../../content/crises";
 import { crisisEntries } from "../../../../content/catalog";
@@ -83,6 +85,8 @@ const aliases: Record<string, string> = {
  */
 const FOOTER_TIME_MAX_SCALE = 2.5;
 const FOOTER_CAVEAT_MAX_SCALE = 2;
+const FOOTER_REFUSED_MAX_SCALE = 1.4;
+const NOT_COPIED = "This device did not copy the summary.";
 function footerCap(scale: number): TextProps {
   if (Platform.OS !== "web") return { maxFontSizeMultiplier: scale };
   // dataSet is a react-native-web prop that the React Native types do not list.
@@ -108,6 +112,10 @@ function NumeralRow({ label, value, unit }: { label: string; value: number; unit
     </View>
   );
 }
+/** S-729: from AX1 a caution reaches into the page's margins, so its words have the page's whole column. */
+function Wide({ children }: PropsWithChildren) {
+  return useWindowDimensions().fontScale >= AX1 ? <View style={{ marginHorizontal: -12 }}>{children}</View> : children;
+}
 type StepProps = PropsWithChildren<{ title: string; subtitle?: string; heading?: Ref<ComponentRef<typeof Text>> }>;
 /**
  * U4.5 fix (rule 2): one protocol step as one surface: the crisis shield and the bold numbered title sit on the step's
@@ -124,7 +132,7 @@ function Step({ title, subtitle, heading, children }: StepProps) {
   const cap = stacked ? capAt(titleFitCap(title, column, textRoles.cardTitle.fontSize)) : null;
   const titleProps = { ...useRoleProps("cardTitle"), ref: heading, ...cap };
   return (
-    <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -8 } : null), gap: 12 }}>
+    <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -10 } : null), gap: 12 }}>
       <View style={stacked ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolGlyph icon="crisis" tone="rose" />
@@ -164,14 +172,14 @@ export default function Protocol() {
   const id = aliases[protocolId] ?? protocolId;
   const guide = crises.find((c) => c.id === id),
     entry = crisisEntries.find((c) => c.id === id);
-  const { data, loaded, error } = useStore(crisisStore),
+  const { data, loaded } = useStore(crisisStore),
     { data: p, loaded: prefsLoaded } = useStore(preferencesStore);
   const [now, setNow] = useState(() => Date.now()),
     [reset, setReset] = useState(false),
     [starting, setStarting] = useState(false),
     [ending, setEnding] = useState(false),
     // S-463: why each step's last tick was refused, by step, said under it until that step is saved: one that went when
-    // another step was tapped moved the page under the finger. "" is Copy summary's, said at the top.
+    // another step was tapped moved the page under the finger. "" is Copy summary's, said above it in the footer (S-730).
     [failure, setFailure] = useState<Readonly<Record<string, string>>>({}),
     [weight, setWeight] = useState(""),
     [form, setForm] = useState(""),
@@ -196,6 +204,7 @@ export default function Protocol() {
   // S-237: the earlier event a tick has just replaced, so taking that tick back brings it back (page memory only).
   const replaced = useRef<CrisisSession | undefined>(undefined);
   const t = useTheme();
+  const large = useWindowDimensions().fontScale >= AX1;
   // S-237: an event left for hours is not shown as this patient's: no ticks and no timer until Resume, and the weight,
   // the dose and an open question go with it.
   const saved = data.find((s) => s.protocol === id);
@@ -280,16 +289,23 @@ export default function Protocol() {
   // U4.5 (S-089): copies the ticked step titles with their clock times; reads memory and the session, writes nothing.
   const copySummary = () => {
     if (!session) return;
+    const refused = () => {
+      setCopied(false);
+      setFailure((f) => ({ ...f, "": NOT_COPIED }));
+      if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(NOT_COPIED);
+    };
     Clipboard.setStringAsync(
       crisisSummary(
         { title: entry.title, actions: guide.actions },
         session,
         tickTimes,
       ),
-    ).then(
-      () => setCopied(true),
-      () => setFailure((f) => ({ ...f, "": "This device did not copy the summary." })),
-    );
+    ).then((done) => {
+      // A browser that refuses answers false instead of failing.
+      if (!done) return refused();
+      setCopied(true);
+      setFailure((f) => ({ ...f, "": "" }));
+    }, refused);
   };
   const stepDone = (step: string) => {
     if (!session?.checked.includes(step)) return undefined;
@@ -388,11 +404,13 @@ export default function Protocol() {
           event={!!saved}
         />
       )}
-      <Notice caution>{guide.scope}</Notice>
+      <Wide>
+        <Notice caution>{guide.scope}</Notice>
+      </Wide>
       {p.emergencyContact && (
         <Txt bold>Local contact: {p.emergencyContact}</Txt>
       )}
-      {(error || failure[""]) && <Notice error>{error || failure[""]}</Notice>}
+      <StoreUnread store={crisisStore} />
       <Heading>Actions</Heading>
       {guide.actions.map((a, i) => (
         <View key={a.id} ref={a.id === firstDose?.step ? doseStep : undefined}>
@@ -422,7 +440,9 @@ export default function Protocol() {
         </View>
       ))}
       {guide.cautions.map((c) => (
-        <Notice key={c} caution>{c}</Notice>
+        <Wide key={c}>
+          <Notice caution>{c}</Notice>
+        </Wide>
       ))}
       <Card>
         {session ? (
@@ -552,6 +572,23 @@ export default function Protocol() {
         // U4.5 (S-089): pinned below the page, so the elapsed time stays in view while the steps scroll.
         <ScreenFooter>
           <StepsNotSaved style={{ marginBottom: 8 }} />
+          {/* S-730: the footer grows upward, so Copy summary stays under the finger; its words are capped as the caveat's.
+              From AX1 the sentence would cover the steps: two words, and a cross that gives the steps their room back. */}
+          {failure[""] ? (
+            <View style={{ marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <View style={{ flexGrow: 1, flexShrink: 1 }}>
+                <Notice error>
+                  <Text
+                    {...footerCap(large ? FOOTER_REFUSED_MAX_SCALE : FOOTER_CAVEAT_MAX_SCALE)}
+                    style={{ ...textRoles.secondary, color: t.text }}
+                  >
+                    {large ? "Not copied." : failure[""]}
+                  </Text>
+                </Notice>
+              </View>
+              {large ? <CloseMessage onPress={() => setFailure((f) => ({ ...f, "": "" }))} /> : null}
+            </View>
+          ) : null}
           {/* U4.5 fix (large text): the bar wraps. The timer column takes its own width (flexBasis auto), so when the
               time, its caveat and Copy summary no longer fit one row (from the larger text sizes on an SE) Copy summary
               moves under the timer instead of squeezing it; its label is capped at the bar's scale (capText), with the

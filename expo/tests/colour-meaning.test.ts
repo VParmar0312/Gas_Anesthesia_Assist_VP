@@ -638,8 +638,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/log/new-case.tsx: <Notice caution> {`Possible patient identifiers (${describeFindings(found",
       "app/(tabs)/or/crisis/[protocolId].tsx: <Notice caution> Clear saved progress and restart elapsed time for this p",
       "app/(tabs)/or/crisis/[protocolId].tsx: <Notice caution> End this event and clear its active progress? The previo",
+      "app/(tabs)/or/crisis/[protocolId].tsx: <Notice caution> {c}",
       "app/(tabs)/or/crisis/[protocolId].tsx: <Notice caution> {guide.scope}",
-      "app/(tabs)/or/crisis/[protocolId].tsx: <Notice key={c} caution> {c}",
       "app/(tabs)/or/crisis/index.tsx: <Notice caution> These summaries are checked against their sources. They ",
       "app/(tabs)/or/index.tsx: <Notice caution> These summaries are checked against their sources. They ",
       "app/(tabs)/today/about.tsx: <Notice caution> Exports may contain sensitive information entered by the",
@@ -742,17 +742,16 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     // The rose error alert (accessibilityRole alert), counted per file.
     error: {
       "app/(tabs)/or/block-checklist.tsx": 1,
-      // S-463: the second is a refused tick, said under its own step.
+      // S-463: one is a refused tick, said under its own step; S-730: the other a refused copy, above its button.
       "app/(tabs)/or/crisis/[protocolId].tsx": 2,
-      // S-596: the third is glove mode or OR-dim, a choice the phone could not save.
-      "app/(tabs)/or/index.tsx": 3,
+      // S-596: glove mode or OR-dim, a choice the phone could not save. S-728: a store that could not be read is
+      // features/StoreHealth.tsx's to say, on every page.
+      "app/(tabs)/or/index.tsx": 1,
       // U4.1 (S-085): a delete the phone refused, said on Plan where the case shows again (S-139).
       "app/(tabs)/plan/index.tsx": 1,
       // U3.7 fix pass (S-083): the second is Preferences' main site or usual attending refused as patient
       // information (content/onboarding.ts homeName: the log sheet's typedProblem, drawn as QuestionCard draws it).
       "app/(tabs)/today/about.tsx": 3,
-      "app/(tabs)/today/index.tsx": 1,
-      "app/(tabs)/today/pediatric-setup.tsx": 1,
       "app/(tabs)/today/preflight.tsx": 1,
       // S-318: a tick on a v1.0.0-only crisis page that the phone could not save.
       "app/appstore/crisis/[protocolId].tsx": 1,
@@ -761,7 +760,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/file/[id].tsx": 3,
       "features/AcidBase.tsx": 1,
       "features/Anticoagulation.tsx": 1,
-      "features/CaseList.tsx": 1,
       // S-098: a weight outside the field's range (flag doseForWeight, off).
       "features/DoseForWeight.tsx": 1,
       // S-237: a Resume that the phone could not save.
@@ -770,13 +768,13 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/FavoriteIcon.tsx": 1,
       "features/Feedback.tsx": 1,
       "features/LogFlow.tsx": 1,
-      // S-437: the second is, at large text, the reason over the lists; the footer says only "Not saved."
-      "features/log/QuickLog.tsx": 2,
+      // S-437: the second is, at large text, the reason over the lists; the footer says only what was refused
+      // (S-733: "Not deleted.").
+      "features/log/QuickLog.tsx": 3,
       "features/log/QuickLogSheet.tsx": 1,
       // s5-a (U5.2), S-316: why Save (the detailed form) or Calculate (malignant hyperthermia) was refused.
       "features/Refused.tsx": 1,
-      "features/SiriInbox.tsx": 1,
-      "features/StoreHealth.tsx": 2,
+      "features/StoreHealth.tsx": 3,
       "features/ToolPanel.tsx": 1,
       // U3.x (S-169): Today's training card refusing a main site that looks like patient information (content/onboarding.ts
       // homeName, the first-run sheet's rule and notice).
@@ -794,7 +792,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/filing/MatchCardView.tsx": 1,
       "features/log/OlderLog.tsx": 1,
       "features/log/WrapUp.tsx": 1,
-      "features/schedule/ConnectSchedule.tsx": 1,
       // U3.7 fix pass (S-083): the first-run sheet's Done refusing a site or attending that looks like patient
       // information.
       "features/welcome/FirstRunSheet.tsx": 1,

@@ -92,7 +92,8 @@ export function useQuickLogState(acgme: boolean) {
     filing.loaded &&
     !filing.error &&
     canFileNow(saved, filing.data, reviews);
-  const [failure, setFailure] = useState("");
+  const [failed, setFailed] = useState<{ reason: string; short?: string }>({ reason: "" }); // short (S-733): "Not deleted."
+  const setFailure = useCallback((reason: string, short?: string) => setFailed({ reason, short }), []);
   const today = useLocalDay();
   // S-376, S-377: everything here that shows or copies a case reads `given`; a write starts from the stored row.
   const { given, pages: work, pagesLoaded } = useGivenLog();
@@ -315,7 +316,7 @@ export function useQuickLogState(acgme: boolean) {
       } catch (e) {
         // Y-07a: an undo that could not be saved says so; the case stays logged.
         feel("saveFailed");
-        setFailure(e instanceof Error ? e.message : "Could not undo. Try again.");
+        setFailure(e instanceof Error ? e.message : "Could not undo. Try again.", "Not undone.");
       }
     });
   const cancel = () => {
@@ -341,7 +342,8 @@ export function useQuickLogState(acgme: boolean) {
     asLogged,
     loaded: loaded && pagesLoaded,
     error,
-    failure,
+    failure: failed.reason,
+    failureShort: failed.short,
     setFailure,
     note,
     busy,

@@ -11,7 +11,7 @@ import { usePagedCount } from "../components/ui/usePagedCount";
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { Appear, Button, Card, Choice, Notice, Row, RowGroup, Txt } from "../components/ui";
+import { Appear, Button, Card, Choice, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
 import { olderWords } from "../content/acgme/migrate";
@@ -62,14 +62,17 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
   // S-393: a refused change is said in the pinned footer with the delete's Undo (LogFooter), not at the top of the list.
   const setFailure = quick?.setFailure;
   const failed = useCallback(
-    (error: unknown) =>
+    (error: unknown, short?: string) =>
       setFailure?.(
         error instanceof Error
           ? error.message
           : "Unable to save the change. Try again.",
+        short,
       ),
     [setFailure],
   );
+  const notDeleted = (error: unknown) => failed(error, "Not deleted.");
+  const notRestored = (error: unknown) => failed(error, "Not restored.");
   const [show, setShow] = useState<CaseFilter>("All");
   const [open, setOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
@@ -82,7 +85,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       trash.loaded &&
       purgeTrash(trash.data, new Date()).length !== trash.data.length
     )
-      void trashStore.update((v) => purgeTrash(v, new Date())).catch(failed);
+      void trashStore.update((v) => purgeTrash(v, new Date())).catch((e) => failed(e));
   }, [trash.loaded, trash.data, failed]);
 
   // Y-11c: the quick log opens with this case copied to today (as Repeat last does for the newest case).
@@ -102,7 +105,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
         !!filing.error ||
         isSent(filing.data[id]),
     );
-    if (entry) quick?.showRemoved(entry, () => void restore(entry).catch(failed));
+    if (entry) quick?.showRemoved(entry, () => void restore(entry).catch(notRestored));
   };
   const restore = async (item: Trashed) => {
     setFailure?.("");
@@ -185,7 +188,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                 right={isSample(c) ? undefined : { label: "Repeat", onAction: () => repeat(c) }}
                 left={{
                   label: "Delete",
-                  onAction: () => void remove(c).catch(failed),
+                  onAction: () => void remove(c).catch(notDeleted),
                 }}
               >
                   {(() => {
@@ -235,7 +238,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                     <Button
                       title={`Delete ${c.caseId}`}
                       subtle
-                      onPress={() => void remove(c).catch(failed)}
+                      onPress={() => void remove(c).catch(notDeleted)}
                     />
                   </View>
               </View>
@@ -265,7 +268,6 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
           </RowGroup>
           {trashOpen ? (
             <Appear>
-              {trash.error && <Notice error>{trash.error}</Notice>}
               {trash.data.map((t) => (
                 <Card key={t.case.caseId}>
                   {/* S-388: named as its card was, so two deleted cases of one day are told apart. */}
@@ -276,7 +278,7 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
                     title={`Restore ${cardTitle(t.case)}`}
                     label={`Restore ${cardTitle(t.case)}, ${t.case.caseId}`}
                     subtle
-                    onPress={() => void restore(t).catch(failed)}
+                    onPress={() => void restore(t).catch(notRestored)}
                   />
                 </Card>
               ))}

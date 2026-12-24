@@ -6,17 +6,20 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Button, Notice, Txt } from "../components/ui";
-import { allStores, useCaseProblems } from "../services/data";
+import { allStores, useCaseProblems, useStore } from "../services/data";
+import type { StoreView } from "../services/store";
 import {
   notCopiedText,
+  OLDER_UNREAD,
   olderUnreadText,
   storageText,
+  storeProblemText,
   storeProblems,
   storeWriteProblems,
   storeWriteText,
 } from "../content/storeHealth";
 
-const states = () => allStores.map(({ name, store }) => ({ name, notCopied: store.notCopied, ...store.snapshot() }));
+const states = () => allStores.map(({ name, store }) => ({ name, notCopied: store.notCopied, sound: store.sound, ...store.snapshot() }));
 const read = () => storeProblems(states());
 const written = () => {
   const all = states();
@@ -53,6 +56,16 @@ export function StoreHealth() {
       ) : null}
     </>
   );
+}
+
+/**
+ * S-728: a page that keeps its work in one store says here that the store could not be read, by its name and with the way
+ * out, never by the store's own `error`, which can be the phone's words ("Unexpected token } in JSON at position 1").
+ */
+export function StoreUnread({ store }: { store: StoreView<unknown> }) {
+  const { loaded, error } = useStore(store);
+  const own = loaded && error && !store.sound ? allStores.find((s) => Object.is(s.store, store)) : undefined;
+  return own ? <Notice error>{own.store.notCopied ? OLDER_UNREAD : storeProblemText([own.name])}</Notice> : null;
 }
 
 /**

@@ -162,7 +162,7 @@ function crisisLines(id: string, scale: number, width = 375) {
     const tree = screen("app/appstore/crisis/[protocolId].tsx", data, {
       ...atWidth(width),
       "expo-router": kit({ useLocalSearchParams: () => ({ protocolId: id }) }),
-      "features/V1CrisisEvent": kit({ useV1CrisisTicks: () => ({ ticked: [], row: {}, toggle() {}, resume() {} }) }),
+      "features/V1CrisisEvent": kit({ useV1CrisisTicks: () => ({ failure: {}, forgetFailures() {}, ticked: [], row: {}, toggle() {}, resume() {} }) }),
     }).draw("default", {});
     return tree.filter((n) => n.type === "Text").map((n) => textIn(n));
   });

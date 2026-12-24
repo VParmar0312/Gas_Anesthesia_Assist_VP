@@ -296,7 +296,7 @@ test("U4.4 fix 4 (hierarchy): a Library list row's title takes three lines at mo
   // the whole title.
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
   assert.match(row, /alignItems: lines \? "flex-start" : "center",/, "top-aligned when cut; other screens unchanged");
-  assert.match(row, /<Txt size=\{17\} bold numberOfLines=\{lines && resultLines\(fontScale, false, lines\)\}>\s*\{entry\.title\}/);
+  assert.match(row, /<Txt size=\{17\} bold numberOfLines=\{lines && resultLines\(fontScale, false, lines\)\} maxScale=\{fit\(entry\.title, 17\)\}>\s*\{entry\.title\}/);
   assert.equal(TITLE_LINES, 3);
   assert.ok(TITLE_LINES > SUMMARY_LINES, "a case row's title may run longer than its detail");
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
@@ -315,7 +315,7 @@ test("U4.4 (lead decision, session 4): every row's summary is its catalog summar
   for (const e of catalog) assert.equal(rowSummary(e), e.summary, e.id);
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
   // The row draws that text in one Txt with no line limit (no clamp at any text size), and nothing else of the summary.
-  assert.match(row, /<Txt size=\{13\} muted>\s*\{rowSummary\(entry\)\}\s*<\/Txt>/);
+  assert.match(row, /<Txt size=\{13\} muted maxScale=\{fit\(rowSummary\(entry\), 13\)\}>\s*\{rowSummary\(entry\)\}\s*<\/Txt>/);
   assert.equal(row.match(/entry\.summary/g)?.length, 1, "the summary is read once, for the drug's class icon");
   assert.match(row, /categoryIcon\(entry\.summary, "pill"\)/);
   assert.doesNotMatch(discovery + fileText("services/librarySearch.ts"), /summaryPreview|previewChars|…`/, "no preview or cut left");
@@ -350,8 +350,8 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
   assert.equal(stackedRow(AX1 - 0.001), false);
   for (const scale of [AX1, 2.143, 3.571]) assert.equal(stackedRow(scale), true, `stacked at ${scale}`);
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
-  // Only Library's lists (they pass lines) stack; EntryRows elsewhere keep their layout.
-  assert.match(row, /const stacked = !!lines && stackedRow\(fontScale\);/);
+  // S-731, S-732: every EntryRow stacks, not only Library's: on the crisis list "Malignant" broke beside its icon.
+  assert.match(row, /const stacked = stackedRow\(fontScale\);/);
   assert.match(row, /\{stacked \? null : <IconBox icon=\{icon\} tone=\{tone\} \/>\}/);
   // U4.5 (S-089) hides the kind line on the crisis list (hideKind); the small icon stays.
   assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt size=\{12\} muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);

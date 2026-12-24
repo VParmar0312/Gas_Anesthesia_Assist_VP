@@ -45,6 +45,7 @@ import {
   entryNoteStore,
 } from "../services/data";
 import { noteText } from "../content/entryNotes";
+import { titleFitCap } from "../content/toolLive";
 import { dayTitleIn } from "../utils/dayTitle";
 import { localDate } from "../content/serviceDay";
 import {
@@ -56,6 +57,7 @@ import {
   useTheme,
   AsyncButton,
   Button,
+  usePageWidth,
 } from "../components/ui";
 import {
   IconBox,
@@ -122,7 +124,7 @@ export function EntryRow({
    * at the top beside the text instead of drifting to the middle of a tall row. Its summary is whole at every text size
    * (rowSummary; lead decision, session 4). U4.4 fix (large text): at AX1 and up the title is not cut (resultLines), so
    * long titles that share their first words stay told apart, and the row stacks (stackedRow): a small icon inline
-   * above the text, no chevron, so the text has the row's whole width.
+   * above the text, no chevron, so the text has the row's whole width. S-731: that holds for every row, cut or not.
    */
   lines?: number;
 }) {
@@ -134,7 +136,10 @@ export function EntryRow({
     tone: Tone = entry.kind === "crisis" ? roleTone.danger : "slate",
     icon: SymbolName =
       entry.kind === "drug" ? categoryIcon(entry.summary, "pill") : (icons[entry.kind] ?? "book");
-  const stacked = !!lines && stackedRow(fontScale);
+  const stacked = stackedRow(fontScale);
+  // S-731: a word too long even for that draws its line a little smaller. The page's sides take 40, its panel's 32 or its own 37.
+  const room = usePageWidth() - (flat ? 72 : 77);
+  const fit = (text: string, size: number) => (stacked ? titleFitCap(text, room, size) : undefined);
   return (
     <Pressable
       accessibilityRole="button"
@@ -180,10 +185,10 @@ export function EntryRow({
             </Txt>
           )
         )}
-        <Txt size={17} bold numberOfLines={lines && resultLines(fontScale, false, lines)}>
+        <Txt size={17} bold numberOfLines={lines && resultLines(fontScale, false, lines)} maxScale={fit(entry.title, 17)}>
           {entry.title}
         </Txt>
-        <Txt size={13} muted>
+        <Txt size={13} muted maxScale={fit(rowSummary(entry), 13)}>
           {rowSummary(entry)}
         </Txt>
       </View>

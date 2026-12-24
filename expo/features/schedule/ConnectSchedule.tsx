@@ -46,7 +46,6 @@ export function ConnectSchedule() {
         reads it on this phone; nothing is sent anywhere else, and event details
         and anything that looks like patient information are left out.
       </Txt>
-      {error && <Notice error>{error}</Notice>}
       {message ? <Notice>{message}</Notice> : null}
       <Field
         label="Calendar link (webcal:// or https://)"

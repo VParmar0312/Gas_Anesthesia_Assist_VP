@@ -20,6 +20,7 @@ import {
   Heading,
   Choice,
   CitationPanel,
+  usePageWidth,
 } from "../../components/ui";
 import {
   preferencesStore,
@@ -55,6 +56,9 @@ import { SearchLibraryButton } from "../../features/SearchLibraryButton";
 /** U2.8c fix 5: the field label before a glance value; blood loss names itself in its basis ("No blood loss"). */
 const GLANCE_LABEL: Partial<Record<keyof SetupGlance, string>> = { position: "Position", duration: "Duration" };
 
+/** S-727: what a panel leaves its text, so that a long number ("1,000,000") is drawn whole: the page's sides and the panel's take 72. */
+const usePanelColumn = () => usePageWidth() - 72;
+
 function BodyText({
   body,
   size = 16,
@@ -69,11 +73,12 @@ function BodyText({
 }) {
   const lines = bodyLines(body);
   const Line = quick ? QuickLine : Highlighted;
-  if (lines.length < 2) return <Line text={body} tone={tone} size={size} />;
+  const column = usePanelColumn();
+  if (lines.length < 2) return <Line text={body} tone={tone} size={size} column={column} />;
   return (
     <View style={{ gap: 8 }}>
       {lines.map((l, i) => (
-        <Line key={i} text={l} tone={tone} size={size} />
+        <Line key={i} text={l} tone={tone} size={size} column={column} />
       ))}
     </View>
   );
@@ -81,6 +86,7 @@ function BodyText({
 
 export default function Detail() {
   const { id: asked } = useLocalSearchParams<{ id: string }>();
+  const column = usePanelColumn();
   // M-06: the six September procedure cards now open their Jaffe setups.
   const id = procedureRedirects[asked] ?? asked;
   const entry = catalog.find((e) => e.id === id);
@@ -251,7 +257,7 @@ export default function Detail() {
                   tone={st.tone}
                   icon={st.icon}
                 >
-                  <Highlighted text={s.body} tone={st.tone} />
+                  <Highlighted text={s.body} tone={st.tone} column={column} />
                 </Panel>
               );
             })

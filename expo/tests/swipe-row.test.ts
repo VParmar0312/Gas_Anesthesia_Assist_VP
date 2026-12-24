@@ -68,7 +68,7 @@ test("Y-11c: a Log history row swipes to Repeat and Delete, and both are buttons
   assert.match(src, /label: "Repeat", onAction: \(\) => repeat\(c\)/);
   assert.match(
     src,
-    /label: "Delete",\s*onAction: \(\) => void remove\(c\)\.catch\(failed\)/,
+    /label: "Delete",\s*onAction: \(\) => void remove\(c\)\.catch\(notDeleted\)/,
   );
   assert.match(src, /title=\{`Repeat \$\{c\.caseId\}`\}/);
   assert.match(src, /title=\{`Delete \$\{c\.caseId\}`\}/);

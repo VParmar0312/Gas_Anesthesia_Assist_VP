@@ -6,9 +6,11 @@
 import React, { createContext, useCallback, useContext, useState, type PropsWithChildren } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { Button, Notice, ScreenFooter, Txt } from "../../components/ui";
+import { Button, Notice, ScreenFooter, Txt, usePageWidth } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
-import { Toast } from "../../components/ui/Toast";
+import { CloseMessage, Toast } from "../../components/ui/Toast";
+import { metrics, space, typeScale } from "../../constants/theme";
+import { CHIP_INSET, textWidthEstimate } from "../../content/toolLive";
 import { filingStore, useStore } from "../../services/data";
 import { receiptUndo } from "./receiptModel";
 import { QuickLogSheet } from "./QuickLogSheet";
@@ -63,19 +65,32 @@ export function QuickLogProvider({
   );
 }
 
+/** S-733: what the footer keeps at large text, and beside it the cross that puts it away. */
+function Closable({ onClose, children }: PropsWithChildren<{ onClose: () => void }>) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+      <View style={{ flex: 1 }}>{children}</View>
+      <CloseMessage onPress={onClose} />
+    </View>
+  );
+}
+
 /**
  * The save receipt and the deleted case's line, the newest first; each keeps its Undo until it is closed. `pinned` is
  * drawn above Log a case: the newest, until the resident leaves the tab. `page` is what is drawn over the lists, with what
  * the save counts toward (S-437). At the accessibility sizes a whole message would cover the screen, so it is drawn over
- * the lists and only its Undo pinned; of a refused change only that it was not saved: the reason waits over the lists, as
+ * the lists and only its Undo pinned; of a refused change only what was refused: the reason waits over the lists, as
  * going there would lose the resident's place. S-438: a log that could not be read is StoreHealth's to say; the footer
  * says what a tap did.
  */
 function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; page: React.ReactNode[] } {
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   const filing = useStore(filingStore);
+  // S-733: the largest text at which these few words stand on one line beside their cross, so the footer grows no taller.
+  const room = usePageWidth() - 40 - metrics.target - space.xs - CHIP_INSET;
+  const beside = (words: string) => room / textWidthEstimate(words, typeScale.body.size);
   if (!q || q.draft) return { pinned: null, page: [] };
-  const { saved, removed, note, failure } = q;
+  const { saved, removed, note, failure, failureShort: short = "Not saved." } = q;
   const receiptPart = (part?: "message" | "rest") =>
     saved ? (
       <Receipt
@@ -94,7 +109,9 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
   const receipt = saved && {
     of: saved,
     undo: receiptUndo(q.savedAll, q.cases, filing) && (
-      <Button subtle title="Undo save" onPress={() => void q.undo()} />
+      <Closable onClose={q.close.saved}>
+        <Button subtle title="Undo save" textMaxScale={beside("Undo save")} onPress={() => void q.undo()} />
+      </Closable>
     ),
     message: receiptPart("message"),
     rest: receiptPart("rest"),
@@ -110,7 +127,11 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
   );
   const deleted = removed && {
     of: removed.entry,
-    undo: <Button subtle title="Undo delete" onPress={removed.undo} />,
+    undo: (
+      <Closable onClose={q.close.removed}>
+        <Button subtle title="Undo delete" textMaxScale={beside("Undo delete")} onPress={removed.undo} />
+      </Closable>
+    ),
     message: deletedToast,
     rest: null,
     whole: deletedToast,
@@ -121,9 +142,17 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
     pinned: (
       <>
         {failure ? (
-          <Notice error appear>
-            {large ? "Not saved." : failure}
-          </Notice>
+          large ? (
+            <Closable onClose={() => q.setFailure("")}>
+              <Notice error appear>
+                <Txt maxScale={beside(short)}>{short}</Txt>
+              </Notice>
+            </Closable>
+          ) : (
+            <Notice error appear>
+              {failure}
+            </Notice>
+          )
         ) : null}
         {note ? <Toast key={note} message={note} onClose={q.close.note} /> : large ? newest?.undo : newest?.message}
       </>

@@ -28,6 +28,7 @@ import {
   Screen,
   Segmented,
   Skeleton,
+  CloseMessage,
   Toast,
   Txt,
   iconNames,
@@ -346,6 +347,7 @@ export default function Catalogue() {
       />
       <Toast message="Sample item removed." onUndo={noop} action={{ title: "View", onPress: noop }} />
       <Toast message="Sample item moved." onUndo={noop} />
+      <CloseMessage onPress={noop} />
       <Skeleton />
       <EmptyState
         title="No samples yet"

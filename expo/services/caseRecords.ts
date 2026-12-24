@@ -587,6 +587,9 @@ class CaseView<P extends Part> implements StoreView<CaseLists[P]> {
   get recoveries() {
     return this.own + this.old.recoveries;
   }
+  get sound() {
+    return this.records.onOld ? this.old.sound : !this.current.error;
+  }
   snapshot = () => (this.records.onOld ? this.old.snapshot() : this.current);
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);

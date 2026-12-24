@@ -253,12 +253,13 @@ test("S-463: a refused tick is said under its own step until that step is saved;
     "features/useSeenAt": { useSeenAt: () => Date.now() },
     "expo-clipboard": { setStringAsync: () => Promise.reject(new Error("no")) },
   });
-  /** What each step says, by its number; 0 is the notice at the top. */
+  /** What each step says, by its number; 0 is the footer (S-730). */
   const said = () => {
     const out: Record<number, string> = {};
     let step = 0;
     for (const n of page.draw()) {
       const own = /^(\d+)\. .*: Action acknowledged/.exec(n.props.spoken ?? "");
+      if (n.type === "ScreenFooter") step = 0;
       if (own) step = Number(own[1]);
       else if (n.type === "Notice" && n.props.error) out[step] = textIn(n);
     }

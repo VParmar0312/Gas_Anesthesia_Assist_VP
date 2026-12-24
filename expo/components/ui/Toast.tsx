@@ -10,6 +10,28 @@ import { useReducedMotion } from "./useReducedMotion";
 /** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
 export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
 
+/** The cross that puts a message away (S-437). */
+export function CloseMessage({ onPress }: { onPress: () => void }) {
+  const glove = useGlove();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel="Close this message"
+      // The second tap of a bounce would land on what was under the message.
+      onPress={() => (spot.changed(), onPress())}
+      style={{
+        minHeight: glove ? metrics.gloveTarget : metrics.target,
+        minWidth: metrics.target,
+        paddingHorizontal: 12,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon name="close" />
+    </PressableScale>
+  );
+}
+
 /**
  * U1.7 (B-15): a short message after an action, with Undo and at most one other action. One floating surface with
  * nothing boxed inside it: the actions are borderless teal text buttons (each at least 48 pt, 64 in glove mode) on the
@@ -51,7 +73,7 @@ export function Toast({
   useEffect(() => {
     if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
   }, [spoken]);
-  const textButton = (title: string, onPress: () => void, label?: string, icon?: React.ReactNode) => (
+  const textButton = (title: string, onPress: () => void, label?: string) => (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -65,7 +87,7 @@ export function Toast({
         justifyContent: "center",
       }}
     >
-      {icon ?? <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>}
+      <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
     </PressableScale>
   );
   return (
@@ -101,8 +123,7 @@ export function Toast({
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>
         {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
         {action ? textButton(action.title, action.onPress) : null}
-        {/* The second tap of a bounce would land on what was under the message. */}
-        {onClose ? textButton("Close", () => (spot.changed(), onClose()), "Close this message", <Icon name="close" />) : null}
+        {onClose ? <CloseMessage onPress={onClose} /> : null}
       </View>
     </Animated.View>
   );

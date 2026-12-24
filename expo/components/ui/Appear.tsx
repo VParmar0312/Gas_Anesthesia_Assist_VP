@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { metrics, space, Tone } from "../../constants/theme";
+import { AX1, metrics, space, Tone } from "../../constants/theme";
 import { Button } from "./Button";
 import { CautionGlyph } from "./Card";
 import { Icon } from "./Icon";
@@ -132,6 +132,8 @@ function NoticeBody({
             ? t.warning
             : t.tones.slate.ink,
         padding: 16,
+        // S-729: at the largest sizes the words need the width more than the sides do.
+        paddingHorizontal: fontScale >= AX1 ? 8 : 16,
         borderRadius: 12,
         gap: 8,
         backgroundColor: error

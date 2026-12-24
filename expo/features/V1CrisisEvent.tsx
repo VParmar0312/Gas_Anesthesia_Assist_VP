@@ -46,11 +46,15 @@ export function useV1CrisisTicks(protocol: string, forget: () => void) {
   const [own] = useState(pageStore);
   const store = saved ? crisisStore : own;
   const { data } = useStore(store);
-  const [failure, setFailure] = useState<{ step: string; reason: string } | null>(null);
+  // S-725: why each step's last tick was refused, by step, said until that step is saved, as on the 2.0 pages (S-463).
+  const [failure, setFailure] = useState<Readonly<Record<string, string>>>({});
   const stray = useRef<StrayTick>(null);
   const replaced = useRef<CrisisSession | undefined>(undefined);
   const event = data.find((s) => s.protocol === protocol);
-  const seenAt = useSeenAt(event, forget);
+  const seenAt = useSeenAt(event, () => {
+    setFailure({});
+    forget();
+  });
   const earlier = event && isEarlierEvent(event, seenAt) ? event : undefined;
   const session = earlier ? undefined : event;
   const [shown, setShown] = useState<CrisisSession>();
@@ -66,7 +70,10 @@ export function useV1CrisisTicks(protocol: string, forget: () => void) {
           else if (next.some((s) => s.protocol === protocol)) stray.current = null;
           return next;
         }))
-        .then(() => setFailure(null), (e: Error) => setFailure({ step, reason: e.message }));
+        .then(
+          () => setFailure((f) => ({ ...f, [step]: "" })),
+          (e: Error) => setFailure((f) => ({ ...f, [step]: e.message })),
+        );
     },
     [store, protocol, earlier],
   );
@@ -74,7 +81,7 @@ export function useV1CrisisTicks(protocol: string, forget: () => void) {
     stray.current = null;
     return store.update((v) => resumeEvent(v, earlier, Date.now()));
   });
-  return { ticked: session?.checked ?? [], startedAt: saved ? session?.startedAt : undefined, failure, toggle, row, resume };
+  return { ticked: session?.checked ?? [], startedAt: saved ? session?.startedAt : undefined, failure, forgetFailures: () => setFailure({}), toggle, row, resume };
 }
 
 /** S-347: for a saved event, under the scroll view: these pages have no footer. */
@@ -94,8 +101,9 @@ export function V1StepsNotSaved({ startedAt }: { startedAt?: number }) {
  * brings the old event back until the new one has begun. `startedAt`: the start of the event the page opened on, while
  * it is still the saved one. Only that event can be closed in one tap: once the new one has a tick, only End and Reset
  * under the steps, which ask first, clear it. The box then keeps its height, so no step moves under the finger.
+ * `onCleared`: what the page said about the ticks of the event that goes, goes with it.
  */
-export function EarlierV1Event({ protocol, startedAt }: { protocol: string; startedAt?: number }) {
+export function EarlierV1Event({ protocol, startedAt, onCleared }: { protocol: string; startedAt?: number; onCleared: () => void }) {
   const { data } = useStore(crisisStore);
   const [closed, setClosed] = useState<CrisisSession | null>(null);
   const [failure, setFailure] = useState("");
@@ -108,7 +116,10 @@ export function EarlierV1Event({ protocol, startedAt }: { protocol: string; star
   const startNew = () => {
     setClosed(now ?? null);
     crisisStore.update((v) => v.filter((s) => s.protocol !== protocol)).then(
-      () => setFailure(""),
+      () => {
+        onCleared();
+        setFailure("");
+      },
       (e: Error) => {
         setClosed(null);
         setFailure(e.message);
@@ -120,6 +131,7 @@ export function EarlierV1Event({ protocol, startedAt }: { protocol: string; star
     crisisStore.update((v) => (v.some((s) => s.protocol === protocol) ? v : [...v, closed])).then(
       () => {
         setClosed(null);
+        onCleared();
         setFailure("");
       },
       (e: Error) => setFailure(e.message),
@@ -152,8 +164,8 @@ export function EarlierV1Event({ protocol, startedAt }: { protocol: string; star
   );
 }
 
-/** End and Reset, each confirmed, as on the 2.0 protocol pages. */
-export function V1CrisisEvent({ protocol }: { protocol: string }) {
+/** End and Reset, each confirmed, as on the 2.0 protocol pages. `onCleared` as above. */
+export function V1CrisisEvent({ protocol, onCleared }: { protocol: string; onCleared: () => void }) {
   const [ask, setAsk] = useState<"end" | "reset" | null>(null);
   return (
     <View style={{ gap: 12, marginBottom: 16 }}>
@@ -164,7 +176,10 @@ export function V1CrisisEvent({ protocol }: { protocol: string }) {
           </Notice>
           <AsyncButton
             title="Confirm end event"
-            action={() => crisisStore.update((v) => v.filter((s) => s.protocol !== protocol))}
+            action={async () => {
+              await crisisStore.update((v) => v.filter((s) => s.protocol !== protocol));
+              onCleared();
+            }}
           />
           <Button title="Continue event" subtle onPress={() => setAsk(null)} />
         </>
@@ -178,6 +193,7 @@ export function V1CrisisEvent({ protocol }: { protocol: string }) {
                 ...v.filter((s) => s.protocol !== protocol),
                 { protocol, startedAt: Date.now(), checked: [] },
               ]);
+              onCleared();
               setAsk(null);
             }}
           />

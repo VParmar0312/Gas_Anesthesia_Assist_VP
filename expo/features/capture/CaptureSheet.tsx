@@ -766,7 +766,15 @@ function CapturePage() {
         placeholder="Try “lap chole”."
         value={text}
         onChange={change}
+        snug={sheet && !!near}
       />
+      {/* S-723: on a small phone the keyboard and the pinned buttons left the offer out of sight. It comes up over them as it
+          appears, in the place of the box's empty lines, so the words typed stay in view above it. */}
+      {near ? (
+        <Revealed>
+          <NearOffer found={near} action={async () => change(withRightWords(text, near))} />
+        </Revealed>
+      ) : null}
       {note && text.trim() ? (
         <Txt muted size={13}>
           {`Kept from ${timeWords(note.at)}.${/\[[A-Z>\d]+\]/.test(text) ? " Names, dates and words Gas does not know were taken out. Check it first." : ""}`}
@@ -822,7 +830,6 @@ function CapturePage() {
             : "On-device identifier check"}
         </Txt>
       </View>
-      {near ? <NearOffer found={near} action={async () => change(withRightWords(text, near))} /> : null}
       {dictation ? <Txt>Keyboard dictation</Txt> : null}
       {!into ? <Choice label="When" {...choice} display={whenTitle} /> : null}
       {!into && otherOpen ? (sheet ? <Revealed>{day}</Revealed> : day) : null}

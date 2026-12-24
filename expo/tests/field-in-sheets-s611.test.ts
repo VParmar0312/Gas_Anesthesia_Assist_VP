@@ -366,7 +366,7 @@ test("S-612: every typed value on the v1.0.0 calculators and the pediatric page 
 test("S-612: the dantrolene weight on the v1.0.0 malignant hyperthermia page comes up over the keyboard, wherever it was tapped", async (t) => {
   const p = await v1Page(t, "crisis/[protocolId]", {}, {
     "expo-router": { useLocalSearchParams: () => ({ protocolId: "malignant-hyperthermia" }), useRouter: () => ({ push: () => {} }), useNavigation: () => ({ setOptions: () => {} }), useFocusEffect: () => {}, Stack: { Screen: "StackScreen" } },
-    "features/V1CrisisEvent": { EarlierV1Event: "EarlierV1Event", V1CrisisEvent: "V1CrisisEvent", V1StepsNotSaved: "V1StepsNotSaved", useV1CrisisTicks: () => ({ ticked: [], toggle: () => {} }) },
+    "features/V1CrisisEvent": { EarlierV1Event: "EarlierV1Event", V1CrisisEvent: "V1CrisisEvent", V1StepsNotSaved: "V1StepsNotSaved", useV1CrisisTicks: () => ({ ticked: [], failure: {}, toggle: () => {} }) },
     "components/ui/clinical": { gridStacked: () => false },
   });
   assert.deepEqual(p.labels(), ["Patient Weight (kg)"]);

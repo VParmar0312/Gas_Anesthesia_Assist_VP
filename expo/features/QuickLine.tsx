@@ -19,10 +19,13 @@ export function QuickLine({
   text,
   tone,
   size = 16,
+  column,
 }: {
   text: string;
   tone: Tone;
   size?: TypeSize;
+  /** As in Highlighted. */
+  column?: number;
 }) {
   const t = useTheme();
   const [width, setWidth] = useState(0);
@@ -40,6 +43,7 @@ export function QuickLine({
         text={text}
         tone={tone}
         size={size}
+        column={column}
         numberOfLines={long && !open ? QUICK_LINES : undefined}
       />
       {needsMeasure ? (
@@ -58,7 +62,7 @@ export function QuickLine({
             })
           }
         >
-          <Highlighted text={text} tone={tone} size={size} />
+          <Highlighted text={text} tone={tone} size={size} column={column} />
         </View>
       ) : null}
       {long ? (

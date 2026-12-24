@@ -117,7 +117,7 @@ test("S-318: a v1.0.0 crisis page names an event it opened with above the steps,
   const page = fileText("app/appstore/crisis/[protocolId].tsx");
   assert.match(page, /const \[openedAt\] = useState\(Date\.now\);\s+const resumed = startedAt !== undefined && startedAt < openedAt;/);
   const steps = page.indexOf("protocol.steps.map(");
-  const above = page.indexOf("<EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} />");
+  const above = page.indexOf("<EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} onCleared={forgetFailures} />");
   const under = page.indexOf("{startedAt !== undefined && !resumed && <Text style={styles.started}>");
   assert.ok(above > 0 && above < steps && steps < under && under < page.indexOf("<V1CrisisEvent"));
   assert.equal(page.match(/style=\{styles\.started\}/g)?.length, 1);
@@ -129,7 +129,7 @@ test("S-318: a v1.0.0 crisis page names an event it opened with above the steps,
   assert.match(event, /disabled=\{begun\}\s+onPress=\{earlier \? startNew : undo\}/);
   assert.match(event, /v\.some\(\(s\) => s\.protocol === protocol\) \? v : \[\.\.\.v, closed\]\)\)\.then\(\s+\(\) => \{\s+setClosed\(null\);/);
   assert.match(page, /\{step\.isCritical && \(\s+<AlertCircle size=\{18\} color=\{isDone \? 'transparent' : Colors\.emergency\}/);
-  assert.match(page, /<\/Pressable>[\s\S]{0,120}\{failure\?\.step === step\.id && \(/, "a refused tick is said under its own step");
+  assert.match(page, /<\/Pressable>[\s\S]{0,120}\{failure\[step\.id\] \? \(/, "a refused tick is said under its own step");
 });
 
 test("S-280: on the web the control that opened the drawn sheet gets focus back, and Case done stays on the page for it", () => {

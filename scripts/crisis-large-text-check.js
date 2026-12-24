@@ -4,8 +4,8 @@
  *
  *   node scripts/crisis-large-text-check.js expo/dist [--port 0] [--check fold|sources|all] [--shot <dir>]
  *
- * fold (S-192): /or/crisis at 375 x 667 (an SE) with the text size emulated at 3.571 (AX5), as
- * scripts/dynamic-type-check.js does it (the scaling block below is a copy of that script's, which is not a module):
+ * fold (S-192): /or/crisis at 375 x 667 (an SE) at the largest text (AX5, 3.571), as scripts/screen-measures.js serves and
+ * grows it: the app is told its text size, so it draws its own layouts for it (S-732: before, it drew the default ones):
  * the safety sentence under the title reads word for word "Call for help. Use the locally adopted emergency pathway."
  * (D-74), and the first line of the first protocol row ("Malignant hyperthermia") ends above the fold: the top of the
  * tab bar, or the bottom of the window where no tab bar shows.
@@ -19,10 +19,10 @@
  * Exit 0: every check passed. Exit 1: a check failed. Exit 2: bad arguments, or a screen or control was not found.
  * Writes nothing to the app; uses the Playwright and Chromium the image provides.
  */
-const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
+const { AX5, serveExport, scaleText } = require("./screen-measures");
 const { chromium } = require("playwright");
 
 const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
@@ -36,77 +36,18 @@ const check = opt("check", "all");
 const shot = opt("shot", "");
 const SAFETY = "Call for help. Use the locally adopted emergency pathway.";
 const FIRST_ROW = "Malignant hyperthermia";
-const SCALE = 3.571;
-// From scripts/dynamic-type-check.js (expo/tests/text-roles.test.ts pins its values against the app).
-const none = Infinity;
-const AX1 = 1.786;
-const AX_DROP = {
-  screenTitle: { size: 17, line: 25, cap: none },
-  sectionTitle: { size: 17, line: 25, cap: none },
-};
-const AX_UNCAPPED = ["screenTitle","sectionTitle","cardTitle"];
-const BAR_TITLE = '[role="heading"][aria-level="1"]';
 if (!dist || !fs.existsSync(path.join(dist, "index.html")) || !["fold", "sources", "all"].includes(check)) {
   console.error("usage: node scripts/crisis-large-text-check.js expo/dist [--port <n>] [--check fold|sources|all] [--shot <dir>]");
   process.exit(2);
 }
 if (shot) fs.mkdirSync(shot, { recursive: true });
 
-const types = {
-  ".js": "application/javascript",
-  ".html": "text/html",
-  ".css": "text/css",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".ttf": "font/ttf",
-  ".json": "application/json",
-};
-const server = http.createServer((q, r) => {
-  let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
-  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
-    const h = f.endsWith("/") ? f + "index.html" : f + ".html";
-    f = fs.existsSync(h) ? h : path.join(dist, "index.html");
-  }
-  r.setHeader("content-type", types[path.extname(f)] || "application/octet-stream");
-  fs.createReadStream(f).pipe(r);
-});
-
-/** In the page: what iOS does at a text size (scripts/dynamic-type-check.js, the same rules). */
-function scaleText({ scale, AX1, AX_DROP, AX_UNCAPPED, BAR_TITLE }) {
-  const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  const plan = [];
-  for (const el of document.querySelectorAll("body *")) {
-    if (!own(el)) continue;
-    const s = getComputedStyle(el);
-    const marked = el.closest("[data-fsrole], [data-fscap]");
-    const role = marked?.getAttribute("data-fsrole") ?? null;
-    let cap = marked?.hasAttribute("data-fscap") ? Number(marked.getAttribute("data-fscap")) : Infinity;
-    if (scale >= AX1 && AX_UNCAPPED.includes(role)) cap = Infinity;
-    if (el.closest(BAR_TITLE)) cap = 1;
-    let size = parseFloat(s.fontSize);
-    let line = s.lineHeight;
-    const drop = scale >= AX1 && role ? AX_DROP[role] : undefined;
-    const dropped = !!drop && (el === marked || getComputedStyle(marked).fontSize === s.fontSize);
-    if (dropped) {
-      size = drop.size;
-      line = `${drop.line}px`;
-      cap = drop.cap;
-    }
-    plan.push({ el, size, line, factor: Math.min(scale, cap) });
-  }
-  for (const p of plan) {
-    p.el.style.fontSize = `${p.size * p.factor}px`;
-    if (p.line !== "normal") p.el.style.lineHeight = `${parseFloat(p.line) * p.factor}px`;
-  }
-  return plan.length;
-}
-
 async function foldCheck(browser, base) {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
   await page.goto(base + "/or/crisis", { waitUntil: "networkidle" });
   await waitForScreen(page, "/or/crisis");
   await page.waitForTimeout(400);
-  const scaled = await page.evaluate(scaleText, { scale: SCALE, AX1, AX_DROP, AX_UNCAPPED, BAR_TITLE });
+  await scaleText(page, AX5);
   await page.waitForTimeout(300);
   const r = await page.evaluate(({ SAFETY, FIRST_ROW }) => {
     const vis = (e) => e.checkVisibility() && e.getBoundingClientRect().height > 0;
@@ -128,7 +69,7 @@ async function foldCheck(browser, base) {
   }, { SAFETY, FIRST_ROW });
   if (shot) await page.screenshot({ path: path.join(shot, "crisis-list-3571.png") });
   await page.context().close();
-  console.log(`/or/crisis at 375x667, text scale ${SCALE}: ${scaled} text elements scaled`);
+  console.log(`/or/crisis at 375x667, text scale ${AX5}`);
   let code = 0;
   if (!r.firstLine) {
     console.log(`FAIL: no row reading "${FIRST_ROW}"`);
@@ -241,21 +182,27 @@ async function sourcesCheck(browser, base) {
   return code;
 }
 
-server.listen(PORT, async () => {
-  const base = `http://localhost:${server.address().port}`;
+/** Runs one check on the export served at a text size. */
+async function at(fontScale, run) {
+  const server = serveExport(dist, fontScale);
+  await new Promise((r) => server.listen(PORT, r));
   const browser = await chromium.launch();
-  let code = 0;
   try {
-    const codes = [];
-    if (check === "fold" || check === "all") codes.push(await foldCheck(browser, base));
-    if (check === "sources" || check === "all") codes.push(await sourcesCheck(browser, base));
-    code = codes.includes(2) ? 2 : Math.max(...codes);
-  } catch (e) {
-    console.error(e.message);
-    code = 2;
+    return await run(browser, `http://localhost:${server.address().port}`);
   } finally {
     await browser.close();
-    server.close();
+    await new Promise((r) => server.close(r));
   }
-  process.exit(code);
-});
+}
+
+(async () => {
+  try {
+    const codes = [];
+    if (check !== "sources") codes.push(await at(AX5, foldCheck));
+    if (check !== "fold") codes.push(await at(1, sourcesCheck));
+    process.exit(Math.max(...codes));
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
+  }
+})();

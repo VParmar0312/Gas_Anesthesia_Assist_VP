@@ -1,6 +1,7 @@
 import React, { useState, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
-import { lineFor, typeScale } from "../../constants/theme";
+import { AX1, lineFor, typeScale } from "../../constants/theme";
+import { CHIP_INSET, titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
 import { Row, RowGroup } from "./Row";
 import { s } from "./styles";
@@ -41,7 +42,8 @@ export function Choice({
   trailing?: ReactNode;
   /**
    * U4.6 fix 7 (typography): the largest text scale for the option labels, given the options row's width (pt) and the
-   * labels' font size (pt), so a label wraps only between words (the calculator's optionLabelCap). Unset: no cap.
+   * labels' font size (pt), so a label wraps only between words (the calculator's optionLabelCap). Unset: from AX1,
+   * the largest that keeps every word whole, never under AX1.
    */
   labelCap?: (rowWidth: number, fontSize: number) => number | undefined;
   /**
@@ -55,10 +57,13 @@ export function Choice({
   onOpen?: () => void;
 }) {
   const glove = useGlove();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   // The options row's measured width; until it is laid out, the window less the screen's 20 pt sides.
   const [row, setRow] = useState(0);
-  const cap = labelCap?.(
+  const large = fontScale >= AX1;
+  // S-731: with no rule of its own, from AX1 a set's labels are drawn as large as its longest word has room for, as titles are.
+  const fit = labelCap ?? ((room: number, size: number) => (large ? titleFitCap(options.map(display).join(" "), room - CHIP_INSET, size) : undefined));
+  const cap = fit(
     row || Math.max(0, width - 40),
     glove ? typeScale.body.size : typeScale.callout.size,
   );
@@ -114,7 +119,7 @@ export function Choice({
       ) : (
       <View
         style={s.wrap}
-        onLayout={labelCap || titleCap ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
+        onLayout={labelCap || titleCap || large ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
       >
         {options.map((option) => (
           <Button

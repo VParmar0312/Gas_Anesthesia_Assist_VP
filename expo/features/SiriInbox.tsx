@@ -180,7 +180,7 @@ function InboxCard({
 
 /** The queue itself, shown on the Log tab. */
 export default function SiriInbox() {
-  const { data, error } = useStore(siriInboxStore);
+  const { data } = useStore(siriInboxStore);
   const [said, setSaid] = useState("");
   // The "Logged …" notice belongs to the card that just went; a new Siri case clears it (stranger review, run 144).
   const ids = data.map((i) => i.id).join(",");
@@ -193,7 +193,6 @@ export default function SiriInbox() {
       setSaid("");
     setShownFor(ids);
   }
-  if (error) return <Notice error>{error}</Notice>;
   if (!data.length) return said ? <Notice appear>{said}</Notice> : null;
   return (
     <Panel

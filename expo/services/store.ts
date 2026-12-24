@@ -28,6 +28,8 @@ export interface StoreView<T> {
   recoveries: number;
   /** S-490: data of an older version is not yet copied here: it is shown, or with an `error` could not be read. A reset would hide it for good, so none is offered. */
   readonly notCopied?: boolean;
+  /** S-728: the saved data was read or replaced: an `error` is then why a recovery was refused, not that it is unreadable. */
+  readonly sound?: boolean;
   snapshot(): Snapshot<T>;
   subscribe(listener: () => void): () => void;
   load(): Promise<void>;
@@ -55,6 +57,9 @@ export class Store<T> implements StoreView<T> {
   /** The saved data was read or replaced. A recovery that failed can leave an `error` on data that is sound. */
   valid = false;
   notCopied = false;
+  get sound() {
+    return this.valid;
+  }
   private copies: RecoveryCopies<T>;
   /**
    * S-181 (review fix): how many times the data was replaced by a recovery (startFresh, a reset, the C-08 erase, or
@@ -238,9 +243,8 @@ export class Store<T> implements StoreView<T> {
       await this.load();
       const raw = await this.kv.getItem(`${this.key}:previous`);
       if (!raw) throw new Error("No previous backup is available.");
+      if (!this.reads(raw)) throw new Error("Backup is invalid.");
       const parsed = JSON.parse(raw);
-      if (parsed.version !== 1 || !this.validate(parsed.data))
-        throw new Error("Backup is invalid.");
       const damaged = await this.kv.getItem(this.key);
       const copies = damaged ? await this.copies.keep(damaged) : [];
       const written = this.over(raw, damaged);

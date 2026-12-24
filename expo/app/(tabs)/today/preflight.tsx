@@ -13,6 +13,7 @@ import {
   CitationPanel,
 } from "../../../components/ui";
 import { useCaseRouter } from "../../../features/case/usePageCase";
+import { StoreUnread } from "../../../features/StoreHealth";
 import { View } from "react-native";
 import {
   checklistStore,
@@ -89,7 +90,8 @@ export default function Preparation() {
       subtitle="Checks are kept with this preparation session until you start a new one."
       back
     >
-      {(error || failure) && <Notice error>{error || failure}</Notice>}
+      <StoreUnread store={checklistStore} />
+      {failure ? <Notice error>{failure}</Notice> : null}
       <Card>
         <Txt bold>Session started {stampTitle(s.startedAt)}</Txt>
         <Txt>

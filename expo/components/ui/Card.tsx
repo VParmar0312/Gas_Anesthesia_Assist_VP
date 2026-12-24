@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
-import { Tone } from "../../constants/theme";
+import { AX1, Tone } from "../../constants/theme";
 import { AlertCircle } from "./icons";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
@@ -25,6 +25,8 @@ export function Card({
     <View
       style={[
         s.card,
+        // S-729: as Notice.
+        fontScale >= AX1 && { paddingHorizontal: 8 },
         {
           backgroundColor: t.surface,
           borderColor: tone ? t.tones[tone].line : t.line,

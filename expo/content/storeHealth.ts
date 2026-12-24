@@ -12,10 +12,13 @@ export type StoreState = {
   error: string | null;
   writeError?: string | null;
   notCopied?: boolean;
+  /** S-728: the saved data was read, so `error` is only why a recovery was refused; the button that tried it says it. */
+  sound?: boolean;
 };
+const unread = (s: StoreState) => s.loaded && !!s.error && !s.sound;
 
 export function storeProblems(states: StoreState[]): string[] {
-  return states.filter((s) => s.loaded && s.error && !s.notCopied).map((s) => s.name);
+  return states.filter((s) => unread(s) && !s.notCopied).map((s) => s.name);
 }
 
 export const listOf = (names: string[]) =>
@@ -35,14 +38,19 @@ export const OLDER_UNREAD =
 export const OLDER_NOT_ADDED = (n: number) =>
   `Older log: ${n} not added, for Gas could not read the older cases on this phone. Keep the backup file: it holds ${n === 1 ? "it" : "them"}.`;
 
-/** Y-07b: stores whose last change the phone refused, but whose saved data reads normally. */
+/**
+ * Y-07b: stores whose last change the phone refused, but whose saved data reads normally. S-728: a list of cases keeps a
+ * refused recovery as both errors; that is no change of the resident's.
+ */
 export function storeWriteProblems(states: StoreState[]): string[] {
-  return states.filter((s) => s.loaded && !s.error && s.writeError && s.writeError !== NOT_COPIED).map((s) => s.name);
+  return states
+    .filter((s) => s.loaded && !unread(s) && s.writeError && s.writeError !== NOT_COPIED && s.writeError !== s.error)
+    .map((s) => s.name);
 }
 export const notCopiedText = (states: StoreState[]): string | null =>
   states.some((s) => s.writeError === NOT_COPIED) ? NOT_COPIED : null;
 export const olderUnreadText = (states: StoreState[]): string | null =>
-  states.some((s) => s.loaded && s.error && s.notCopied) ? OLDER_UNREAD : null;
+  states.some((s) => unread(s) && s.notCopied) ? OLDER_UNREAD : null;
 
 export function storeWriteText(names: string[]): string | null {
   if (!names.length) return null;

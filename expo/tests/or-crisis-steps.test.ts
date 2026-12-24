@@ -375,7 +375,7 @@ test("S-089 fix (footer at large text): the footer caps its own text, the time a
 test("S-089 fix (rule 2): each step is one surface: the shield and bold numbered title on the step's ground, a hairline, no tinted band", () => {
   assert.doesNotMatch(page, /<Panel\b/, "no Panel (its tone fills a header band over the white body)");
   const step = page.slice(page.indexOf("function Step("), page.indexOf("function SubHeading(")).replace(/\s+/g, " ");
-  assert.ok(step.includes('<View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -8 } : null), gap: 12 }}>'), "one fill");
+  assert.ok(step.includes('<View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -10 } : null), gap: 12 }}>'), "one fill");
   assert.doesNotMatch(step, /fill|borderWidth/, "no tint and no border");
   assert.ok(step.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"> <SymbolGlyph icon="crisis" tone="rose" /> </View>'));
   assert.ok(step.includes('<Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, fontWeight: "700", color: t.text }}> {title} </Text>'));
@@ -652,7 +652,7 @@ test("S-352: the button names the first step that gives a drug dose, on the thre
 
 test("S-352: the button sits after the badge and before the scope; a tap scrolls, moves VoiceOver and saves nothing", () => {
   const flatPage = page.replace(/\s+/g, " ");
-  assert.match(flatPage, /<Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" \/> \{firstDose && \( <DoseJump [^]*?\/> \)\} <Notice caution>\{guide\.scope\}<\/Notice>/);
+  assert.match(flatPage, /<Badge label="CRISIS REFERENCE · CALL FOR HELP" tone="rose" \/> \{firstDose && \( <DoseJump [^]*?\/> \)\} <Wide> <Notice caution>\{guide\.scope\}<\/Notice> <\/Wide>/);
   const jump = readFileSync(join(root, "features", "DoseJump.tsx"), "utf8");
   assert.doesNotMatch(jump, /services\/|Store|toggle|feel\(|haptics/);
 

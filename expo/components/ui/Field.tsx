@@ -13,6 +13,7 @@ export function Field({
   unit,
   keyboard = "default",
   multiline = false,
+  snug = false,
   autoFocus = false,
   onBlur,
   onFocus,
@@ -28,6 +29,8 @@ export function Field({
   unit?: string;
   keyboard?: "default" | "decimal-pad" | "number-pad";
   multiline?: boolean;
+  /** S-723: a multiline box as tall as its text, without its empty lines. */
+  snug?: boolean;
   autoFocus?: boolean;
   /** Z-02b: for a field that saves itself when focus leaves or Return is pressed. */
   onBlur?: () => void;
@@ -119,7 +122,7 @@ export function Field({
             borderColor: focused ? t.accent : t.line,
             borderWidth: focused ? 2 : 1,
             backgroundColor: t.surface,
-            minHeight: multiline ? 110 : glove ? metrics.gloveTarget : 50,
+            minHeight: multiline && !snug ? 110 : glove ? metrics.gloveTarget : 50,
           },
         ]}
         placeholderTextColor={t.muted}

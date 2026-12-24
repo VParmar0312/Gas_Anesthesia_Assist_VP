@@ -1184,7 +1184,7 @@ test("U4.6 fix 7 (typography): an option label grows only while its longest word
   // The panel passes the cap; Choice measures its row; Button writes the cap for iOS and for the web emulation.
   assert.match(read("features", "ToolPanel.tsx"), /labelCap=\{\(row, size\) => optionLabelCap\(c\.values, row, size\)\}/);
   const choice = read("components", "ui", "Choice.tsx");
-  assert.match(choice, /onLayout=\{labelCap \|\| titleCap \? \(e\) => setRow\(e\.nativeEvent\.layout\.width\) : undefined\}/);
+  assert.match(choice, /onLayout=\{labelCap \|\| titleCap \|\| large \? \(e\) => setRow\(e\.nativeEvent\.layout\.width\) : undefined\}/);
   assert.match(choice, /glove \? typeScale\.body\.size : typeScale\.callout\.size/);
   const button = read("components", "ui", "Button.tsx");
   assert.match(button, /maxFontSizeMultiplier: textMaxScale,\s+\.\.\.\(Platform\.OS === "web" \? \{ dataSet: \{ fscap: String\(textMaxScale\) \} \} : null\),/);

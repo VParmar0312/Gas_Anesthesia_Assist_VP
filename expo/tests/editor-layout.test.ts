@@ -139,7 +139,7 @@ test("U2.2 (Y-11b): Start a case passes the sheet to all three of its pages and 
   assert.match(src, /\{text\.trim\(\) && !sheet \? primary : null\}/);
   assert.match(
     src,
-    /<Field\s+label="Note or board"\s+multiline\s+autoFocus=\{!note\}\s+placeholder="Try “lap chole”\."\s+value=\{text\}\s+onChange=\{change\}\s*\/>/,
+    /<Field\s+label="Note or board"\s+multiline\s+autoFocus=\{!note\}\s+placeholder="Try “lap chole”\."\s+value=\{text\}\s+onChange=\{change\}\s+snug=\{sheet && !!near\}\s*\/>/,
   );
   assert.equal((src.match(/Try “lap chole”\./g) ?? []).length, 1);
   assert.doesNotMatch(src, /<Txt[^>]*>\s*Try “lap chole”/);

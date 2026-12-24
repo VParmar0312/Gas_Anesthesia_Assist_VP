@@ -23,6 +23,7 @@ import { Panel, Badge, Progress } from "../../../components/ui/clinical";
 import { pediatricStore, useStore, workspaceStore } from "../../../services/data";
 import { Revealed } from "../../../features/Refused";
 import { Private } from "../../../features/AppLock";
+import { StoreUnread } from "../../../features/StoreHealth";
 import { caseName } from "../../../content/caseName";
 import {
   parsePediatricContext,
@@ -163,7 +164,7 @@ function PediatricForm({
   caseId?: string;
 }) {
   const router = useRouter(),
-    { data, error } = useStore(pediatricStore),
+    { data } = useStore(pediatricStore),
     cases = useStore(workspaceStore),
     today = useLocalDay();
   const its = caseId ? cases.data.find((c) => c.id === caseId) : undefined;
@@ -221,7 +222,7 @@ function PediatricForm({
         title="Open pediatric sizing and doses"
         onPress={() => router.push("/appstore/pediatric")}
       />
-      {error && <Notice error>{error}</Notice>}
+      <StoreUnread store={pediatricStore} />
       {/* S-478: the page says which case its numbers belong to. */}
       {caseId && cases.loaded && !cases.error ? (
         <Private fallback={null}>

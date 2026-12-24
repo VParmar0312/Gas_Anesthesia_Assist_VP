@@ -50,6 +50,7 @@ import { AskAfterLog } from "../../../features/attending/AskAfterLog";
 import { LogTodayButton } from "../../../features/log/LogTodayButton";
 import { NotMineUndo } from "../../../features/log/NotMine";
 import { UnlockCard, useLock } from "../../../features/AppLock";
+import { StoreUnread } from "../../../features/StoreHealth";
 import { GLOVE_TAB_BAR_NOTICE, roomWords } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
 import { isEarlierEvent, startedTitle } from "../../../utils/crisisSteps";
@@ -77,7 +78,7 @@ export default function OperatingRoom() {
   const router = useRouter();
   const t = useTheme();
   const { data: p } = useStore(preferencesStore);
-  const { data: events, error } = useStore(crisisStore);
+  const { data: events } = useStore(crisisStore);
   const { data: cases } = useStore(workspaceStore);
   const { data: filing } = useCurrentFilings();
   const today = useLocalDay();
@@ -237,7 +238,7 @@ export default function OperatingRoom() {
         {doneToday.length ? <Txt muted size={15}>{loggedLine(doneToday, today)}</Txt> : null}
         {activeEvents}
         {earlierEvents}
-        {error && <Notice error>{error}</Notice>}
+        <StoreUnread store={crisisStore} />
         {/* U4.2 fix (S-108): no filled primary anywhere in the case on the OR tab, the board's class confirmation, an
             inline edit's Save and every fold included (components/ui/theme.tsx FilledButtons). */}
         <FilledButtons.Provider value={false}>
@@ -312,7 +313,7 @@ export default function OperatingRoom() {
         </FilledButtons.Provider>
       )}
       {loggedList}
-      {error && <Notice error>{error}</Notice>}
+      <StoreUnread store={crisisStore} />
       {p.emergencyContact && (
         <Txt bold>Local emergency contact: {p.emergencyContact}</Txt>
       )}

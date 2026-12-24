@@ -35,7 +35,7 @@ import {
 import { deriveRequirements } from "../../../content/cases";
 import { paceRows, paceStart, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
-import { StoreHealth } from "../../../features/StoreHealth";
+import { StoreHealth, StoreUnread } from "../../../features/StoreHealth";
 import { NOT_COUNTED } from "../../../content/storeHealth";
 import { mostRecent, quickRepeat } from "../../../content/acgme/quickLog";
 import { yearByDate } from "../../../content/acgme/graduation";
@@ -646,8 +646,9 @@ export default function Home() {
     trainingAsked: usePreference("trainingAsked"),
     residencyStart: usePreference("residencyStart"),
   };
-  const error = useStoreSelect(preferencesStore, (s) => s.error);
   const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
+  // Unreadable, not only a refused recovery (S-728).
+  const error = useStoreSelect(preferencesStore, (s) => !!s.error) && !preferencesStore.sound;
   const cases = useStore(caseStore);
   const workspace = useStore(workspaceStore);
   const logged = useStore(acgmeCaseStore);
@@ -714,7 +715,13 @@ export default function Home() {
       )}
       {/* S-055: the saved favorites stay at the foot, below the first screen. */}
       <TodayFavorites />
-      {(error || cases.error) && <Notice error>{error || cases.error}</Notice>}
+      {/* S-728: StoreHealth says it above, but not while Gas is locked. */}
+      {locked ? (
+        <>
+          <StoreUnread store={preferencesStore} />
+          <StoreUnread store={caseStore} />
+        </>
+      ) : null}
       <Button
         title="Preferences, backups & about"
         subtle

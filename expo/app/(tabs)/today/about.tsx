@@ -3,6 +3,7 @@ import { Revealed } from "../../../features/Refused";
 import AiConsent from "../../../features/AiConsent";
 import { AppLockSettings, Private } from "../../../features/AppLock";
 import { ShiftReminderSettings } from "../../../features/FilingReminder";
+import { StoreUnread } from "../../../features/StoreHealth";
 import React, { useState } from "react";
 import { View } from "react-native";
 import {
@@ -101,7 +102,7 @@ function SettingsForm() {
     /** S-010: "1" from the header Feedback item: the feedback row opens unfolded. */
     feedback?: string;
   }>();
-  const { data: p, loaded, error } = useStore(preferencesStore);
+  const { data: p, loaded } = useStore(preferencesStore);
   // U4.8 fix (a): shared tool values are cleared after this long away from Gas, the app lock's own timeout (its
   // setting, or the default), whether or not the lock is on (content/sharedValues.ts clearWhenAway).
   const { data: lock } = useStore(appLockStore);
@@ -271,7 +272,8 @@ function SettingsForm() {
   };
   return (
     <Screen title="Preferences & data" back onBack={backTo(from, router)}>
-      {(error || failure) && <Notice error>{error || failure}</Notice>}
+      <StoreUnread store={preferencesStore} />
+      {failure ? <Notice error>{failure}</Notice> : null}
       {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
           About); no setting removed. */}
       <Accordion title="You: role, use, attending preferences, reminders, notes, account" tone="slate">

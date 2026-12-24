@@ -64,7 +64,7 @@ export { PressableScale, PRESSED_OPACITY, type PressableScaleProps } from "./Pre
 export { Row, RowGroup } from "./Row";
 export { Chip } from "./Chip";
 export { Segmented } from "./Segmented";
-export { Toast, FLOATING_SHADOW } from "./Toast";
+export { CloseMessage, Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
 export { EmptyState } from "./EmptyState";
 export { BAR_EDGE_INSET } from "./styles";

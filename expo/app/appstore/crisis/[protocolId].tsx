@@ -53,7 +53,7 @@ export default function ProtocolDetailScreen() {
 
   const [dantroleneWeight, setDantroleneWeight] = useState<number>(DANTROLENE_START_KG);
   // S-318: a protocol with no 2.0 page keeps its ticks when the resident leaves it.
-  const { ticked, startedAt, failure, toggle, row, resume } = useV1CrisisTicks(protocolId, () => setDantroleneWeight(DANTROLENE_START_KG));
+  const { ticked, startedAt, failure, forgetFailures, toggle, row, resume } = useV1CrisisTicks(protocolId, () => setDantroleneWeight(DANTROLENE_START_KG));
   // An event already saved when the page opened is named above the steps, since it may be an earlier patient's; one
   // started here shows its start under them, so the first tick moves no step under the finger.
   const [openedAt] = useState(Date.now);
@@ -138,7 +138,7 @@ export default function ProtocolDetailScreen() {
 
         {row && <EarlierEvent event={row} onResume={resume} />}
         {/* S-237: gone while an earlier event waits for Resume, so it never names a third one it closed before. */}
-        {!resume && <EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} />}
+        {!resume && <EarlierV1Event protocol={protocol.id} startedAt={resumed ? startedAt : undefined} onCleared={forgetFailures} />}
 
         <Text style={styles.stepsHeader}>
           Steps ({ticked.length}/{protocol.steps.length})
@@ -201,17 +201,17 @@ export default function ProtocolDetailScreen() {
                 )}
               </Pressable>
               {/* Under the step it answers, so no step above the finger moves. */}
-              {failure?.step === step.id && (
+              {failure[step.id] ? (
                 <View style={styles.failure}>
-                  <Notice error>{failure.reason}</Notice>
+                  <Notice error>{failure[step.id]}</Notice>
                 </View>
-              )}
+              ) : null}
             </React.Fragment>
           );
         })}
 
         {startedAt !== undefined && !resumed && <Text style={styles.started}>Started {startedTitle(startedAt)}</Text>}
-        {startedAt !== undefined && <V1CrisisEvent protocol={protocol.id} />}
+        {startedAt !== undefined && <V1CrisisEvent protocol={protocol.id} onCleared={forgetFailures} />}
 
         {/* V-D52l: what these steps were checked against; collapsed, so the steps stay first. */}
         <CitationPanel ids={crisisV1Sources[protocol.id] ?? []} />
