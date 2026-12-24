@@ -76,29 +76,34 @@ export function paceStart(r: Residency): string {
 
 /** ACGME's own number: the majority is owed from there on, however high the resident's own target is (D-18). */
 const BRAIN_MINIMUM = rules.minimums.find((m) => m.id === "intracerebral")!.minimum;
+/**
+ * PR 4.4.c.6.a: "care for 20 patients, the majority of which must involve an open cranium". So 11 open ones, and the
+ * majority is of those 20: endovascular cases past them take nothing away.
+ */
+const OPEN_MAJORITY = Math.floor(BRAIN_MINIMUM / 2) + 1;
 
 /**
- * S-240, S-542: no open majority, and 20 cases can no longer have one: 10 or more were not open. So it holds before the 20th
- * case as well as after it. An older case that does not say whether it was open is counted as not open: see mayBeOpen.
+ * S-240, S-542: no open majority of 20 yet, and the next cases up to 20 cannot make one: 10 or more were not open. So it
+ * holds before the 20th case as well as after it. An older case that does not say whether it was open is counted as not open: see mayBeOpen.
  */
 export const majorityShort = (r: Pick<RequirementRow, "completed" | "open">): boolean =>
-  r.open !== undefined && (r.completed - r.open) * 2 >= BRAIN_MINIMUM && r.open * 2 <= r.completed;
+  r.open !== undefined && r.completed - r.open > BRAIN_MINIMUM - OPEN_MAJORITY && r.open < OPEN_MAJORITY;
 
 /** Of a row that is majorityShort: were the older cases that do not say so all open, there would be enough. */
 const mayBeOpen = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): boolean =>
   !majorityShort({ completed: r.completed, open: (r.open ?? 0) + (r.unclassified ?? 0) });
 
-/** S-542: how many open cases in a row make a majority, for a row that is majorityShort; 0 for any other. It passes 20 too. */
+/** S-542: how many more open cases make the majority of 20, for a row that is majorityShort; 0 for any other. It passes 20 too. */
 export const openOwed = (r: Pick<RequirementRow, "completed" | "open">): number =>
-  majorityShort(r) ? r.completed - 2 * r.open! + 1 : 0;
+  majorityShort(r) ? OPEN_MAJORITY - r.open! : 0;
 
 /** S-240: with a number from ACGME, how many of these were open is not known. */
 export const openNotKnown = (r: Pick<RequirementRow, "ruleId" | "fromAcgme">): boolean =>
   r.ruleId === "intracerebral" && r.fromAcgme !== undefined;
 
-/** "8 open of 20, 2 unclassified; a majority needs up to 5 more open", for a row that is majorityShort. */
+/** "8 open of 20, 2 unclassified; a majority of 20 needs up to 3 more open", for a row that is majorityShort. */
 export const majorityWords = (r: Pick<RequirementRow, "completed" | "open" | "unclassified">): string =>
-  `${r.open} open of ${r.completed}${r.unclassified ? `, ${r.unclassified} unclassified` : ""}; a majority needs ${r.unclassified ? "up to " : ""}${openOwed(r)} more open`;
+  `${r.open} open of ${r.completed}${r.unclassified ? `, ${r.unclassified} unclassified` : ""}; a majority of ${BRAIN_MINIMUM} needs ${r.unclassified ? "up to " : ""}${openOwed(r)} more open`;
 
 const isMet = (r: RequirementRow): boolean => r.completed >= r.minimum && !majorityShort(r) && !openNotKnown(r);
 

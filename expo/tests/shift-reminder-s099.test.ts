@@ -102,6 +102,8 @@ test("S-099: the words hold a count only and stay true however old the schedule 
   const r = shiftReminder([mk("lap chole with Dr. Example", "2026-12-08", "a"), mk("cesarean", "2026-12-09", "b")], new Date(2026, 11, 9, 9), 17)!;
   assert.equal(r.title, "2 cases to log");
   assert.equal(r.body, "Counted when Gas was last open. Tap to log them.");
+  const one = shiftReminder([mk("cesarean", "2026-12-09", "b")], new Date(2026, 11, 9, 9), 17)!;
+  assert.deepEqual([one.title, one.body], ["1 case to log", "Counted when Gas was last open. Tap to log it."]);
 });
 
 test("S-099: off until turned on; turning it on asks once and starts at 5 pm; a new time does not ask", async (t) => {

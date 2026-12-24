@@ -274,22 +274,22 @@ test("S-240: the intracerebral minimum is met only with 20 cases and more than h
 
   const log = [...brains(8, open), ...brains(12, endo, 8)];
   const p = await progress(t, { log, residency: res });
-  assert.match(p.pace("Intracerebral procedures"), /^8 open of 20; a majority needs 5 more open · this year 20 · ACGME PR /);
+  assert.match(p.pace("Intracerebral procedures"), /^8 open of 20; a majority of 20 needs 3 more open · this year 20 · ACGME PR /);
   assert.match(p.line("Open intracerebral procedures:")!, /^Open intracerebral procedures: 8 \/ 20\. /);
   t.mock.reset();
   // With no residency start there is no pace, and the words still show.
   const bare = await progress(t, { log });
-  assert.match(bare.pace("Intracerebral procedures"), /^8 open of 20; a majority needs 5 more open · this year 20/);
+  assert.match(bare.pace("Intracerebral procedures"), /^8 open of 20; a majority of 20 needs 3 more open · this year 20/);
 });
 
 test("S-240: the intracerebral row names the older cases that do not say open or closed", async (t) => {
   const many = Array.from({ length: 20 }, (_, i) => older(`o${i}`));
   const p = await progress(t, { older: many });
-  assert.match(p.pace("Intracerebral procedures"), /^0 open of 20, 20 unclassified; a majority needs up to 21 more open · this year /);
+  assert.match(p.pace("Intracerebral procedures"), /^0 open of 20, 20 unclassified; a majority of 20 needs up to 11 more open · this year /);
   assert.match(p.line("Open intracerebral procedures:")!, /^Open intracerebral procedures: 0 \/ 20, 20 unclassified\. /);
   t.mock.reset();
   const closed = await progress(t, { older: many.map((c) => ({ ...c, intracerebralOpen: false })) });
-  assert.match(closed.pace("Intracerebral procedures"), /^0 open of 20; a majority needs 21 more open · /);
+  assert.match(closed.pace("Intracerebral procedures"), /^0 open of 20; a majority of 20 needs 11 more open · /);
 });
 
 test("S-240: an older case with no open or closed value is unclassified, before and after it is carried over", async (t) => {

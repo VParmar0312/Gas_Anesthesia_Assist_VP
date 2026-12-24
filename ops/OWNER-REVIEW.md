@@ -115,8 +115,8 @@ attending. Where its page and its log entry differed, the log entry counts, and 
 only, so the case still asks. Choices: (a) as built; (b) offer that word as one Suggested tap. Default: (a) until S-539.
 
 **GAS2-S7-2: when intracerebral is behind (S-471, S-542).** Where: Progress, Today, Weekly review. ACGME asks for 20 with a majority
-open. Choices: (a) it is behind as soon as 20 can no longer be enough, that is with 10 or more that were not open; (b) only once 20 is
-reached. Default: (a), being built.
+open. Read as 11 open of those 20, so more endovascular cases never undo it. Choices: (a) it is behind as soon as 20 can no longer be
+enough, that is with 10 or more that were not open and fewer than 11 open; (b) only once 20 is reached. Default: (a), as built.
 
 **GAS2-S7-3: the first screen of Progress (S-096).** Where: Log, Progress, on a small iPhone. The minimums met, the three furthest
 behind and the workday line come first, so the first bar is below the screen edge (874 px against 691 before). Choices: (a) as

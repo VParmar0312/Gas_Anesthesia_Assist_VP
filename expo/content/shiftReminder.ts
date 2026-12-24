@@ -47,7 +47,7 @@ export function shiftReminder(
     at,
     count,
     title: count === 1 ? "1 case to log" : `${count} cases to log`,
-    body: "Counted when Gas was last open. Tap to log them.",
+    body: `Counted when Gas was last open. Tap to log ${count === 1 ? "it" : "them"}.`,
   };
 }
 

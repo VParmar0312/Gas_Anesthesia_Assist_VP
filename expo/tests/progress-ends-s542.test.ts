@@ -61,22 +61,22 @@ const card = (tree: Tree, title: string) => {
 const BRAIN = "Intracerebral procedures";
 const EVERY = "Every minimum is on pace or met.";
 
-test("S-542: for every split, too few are open exactly when 20 can no longer have an open majority, and the number owed is the least that makes one", () => {
+test("S-542: for every split, too few are open exactly when the cases up to the 20th cannot make 20 with an open majority, and the number owed is the least that does", () => {
   for (let completed = 0; completed <= 60; completed++)
     for (let open = 0; open <= completed; open++) {
       const r = { completed, open };
-      // The best that can still happen by the 20th case; from there on, what is there.
-      const more = Math.max(0, 20 - completed);
-      const lost = (open + more) * 2 <= completed + more;
+      // PR 4.4.c.6.a: "care for 20 patients, the majority of which must involve an open cranium": 20 of them with 11 open.
+      const enough = (o: number) => Math.min(o, 20) + Math.min(completed - open, 20) >= 20 && o > 10;
+      const lost = !enough(open + Math.max(0, 20 - completed));
       assert.equal(majorityShort(r), lost, `${open} of ${completed}`);
       let least = 0;
-      if (lost) while ((open + least) * 2 <= completed + least) least++;
+      if (lost) while (!enough(open + least)) least++;
       assert.equal(openOwed(r), least, `${open} of ${completed}`);
       if (!lost) continue;
-      assert.equal(majorityWords(r), `${open} open of ${completed}; a majority needs ${least} more open`);
+      assert.equal(majorityWords(r), `${open} open of ${completed}; a majority of 20 needs ${least} more open`);
       // With imports that do not say, it is the most it can take.
       for (let unclassified = 1; unclassified <= completed - open; unclassified++) {
-        assert.equal(majorityWords({ ...r, unclassified }), `${open} open of ${completed}, ${unclassified} unclassified; a majority needs up to ${least} more open`);
+        assert.equal(majorityWords({ ...r, unclassified }), `${open} open of ${completed}, ${unclassified} unclassified; a majority of 20 needs up to ${least} more open`);
         assert.ok(openOwed({ completed, open: open + unclassified }) <= least);
       }
     }
@@ -86,9 +86,9 @@ test("S-542: for every split, too few are open exactly when 20 can no longer hav
 
 test("S-542: 18 cases with none open are behind on Progress, Today and the weekly review, though 18 of 20 is on pace", async (t) => {
   for (const [n, open, short] of [
-    [18, 0, "0 open of 18; a majority needs 19 more open"],
-    [18, 5, "5 open of 18; a majority needs 9 more open"],
-    [18, 8, "8 open of 18; a majority needs 3 more open"],
+    [18, 0, "0 open of 18; a majority of 20 needs 11 more open"],
+    [18, 5, "5 open of 18; a majority of 20 needs 6 more open"],
+    [18, 8, "8 open of 18; a majority of 20 needs 3 more open"],
     [18, 9, null],
     [18, 18, null],
   ] as const) {
@@ -112,15 +112,15 @@ test("S-542: 18 cases with none open are behind on Progress, Today and the weekl
 test("S-542: a target of the resident's own changes neither the rule nor the number", async (t) => {
   const { data, progress } = await app(t, brains(22, 5));
   await data.targetStore.update(() => ({ intracerebral: 24 }));
-  assert.match(card(progress.folded(), BRAIN).lines[0], /^5 open of 22; a majority needs 13 more open · /);
-  // Behind its number too: both are said, and the rate is for the larger need: 13 open cases, not the 8 up to 30.
+  assert.match(card(progress.folded(), BRAIN).lines[0], /^5 open of 22; a majority of 20 needs 6 more open · /);
+  // Behind its number too: both are said, and the rate is for the larger need: the 8 up to 30, not the 6 open ones.
   for (const [target, need] of [
-    [30, 13],
+    [30, 8],
     [45, 23],
   ] as const) {
     await data.targetStore.update(() => ({ intracerebral: target }));
     const line = card(progress.folded(), BRAIN).lines[0];
-    assert.match(line, /^Behind by \d+ \(expected \d+ by today\) · 5 open of 22; a majority needs 13 more open · forecast \d+ at this rate · /);
+    assert.match(line, /^Behind by \d+ \(expected \d+ by today\) · 5 open of 22; a majority of 20 needs 6 more open · forecast \d+ at this rate · /);
     const [paced] = paceRows([{ id: "brain", ruleId: "intracerebral", title: BRAIN, minimum: target, completed: 22, open: 5 }], LAST_YEAR, TODAY);
     // From 23 Dec 2026 to 1 Jul 2027 is 190 days, 6.24 months.
     assert.equal(paced.perMonth, Math.ceil((need / (190 / 30.44)) * 10) / 10);
@@ -135,7 +135,7 @@ test("S-542: with a number from ACGME nothing is said of how many were open", as
   const { bar, lines } = card(progress.folded(), BRAIN);
   assert.deepEqual([bar.value, bar.start, bar.owed], [30, 18, 0]);
   assert.match(lines[1], /check on ACGME that more than half were open/);
-  assert.equal(words(progress.folded()).some((x) => /more open|a majority needs/.test(x)), false);
+  assert.equal(words(progress.folded()).some((x) => /more open|a majority of 20 needs/.test(x)), false);
   assert.ok(words(progress.folded()).includes("Not known · 1"));
   assert.ok(words(weekly(data)).some((x) => x.startsWith("No minimum is known to be behind.")));
 });
@@ -146,12 +146,12 @@ const unsaid = (n: number) =>
 
 test("S-542: older cases that do not say open or closed leave it not known on the three screens, for as long as they could be enough", async (t) => {
   for (const [open, closed, unclassified, known, line] of [
-    [8, 0, 12, false, "8 open of 20, 12 unclassified; a majority needs up to 5 more open"],
+    [8, 0, 12, false, "8 open of 20, 12 unclassified; a majority of 20 needs up to 3 more open"],
     // If the one was open only 9 were not, and 20 can still be enough.
-    [7, 9, 1, false, "7 open of 17, 1 unclassified; a majority needs up to 4 more open"],
-    [6, 4, 8, false, "6 open of 18, 8 unclassified; a majority needs up to 7 more open"],
-    [7, 10, 1, true, "7 open of 18, 1 unclassified; a majority needs up to 5 more open"],
-    [8, 10, 2, true, "8 open of 20, 2 unclassified; a majority needs up to 5 more open"],
+    [7, 9, 1, false, "7 open of 17, 1 unclassified; a majority of 20 needs up to 4 more open"],
+    [6, 4, 8, false, "6 open of 18, 8 unclassified; a majority of 20 needs up to 5 more open"],
+    [7, 10, 1, true, "7 open of 18, 1 unclassified; a majority of 20 needs up to 4 more open"],
+    [8, 10, 2, true, "8 open of 20, 2 unclassified; a majority of 20 needs up to 3 more open"],
   ] as const) {
     const n = open + closed + unclassified;
     const split = `${open}, ${closed}, ${unclassified}`;
@@ -179,8 +179,8 @@ test("S-542: older cases that do not say open or closed leave it not known on th
 
 test("S-542: the weekly review says how many open ones it takes when the number is behind too, once", async (t) => {
   for (const [n, open, target, line] of [
-    [10, 0, null, "0 open of 10; a majority needs 11 more open"],
-    [22, 5, 45, "5 open of 22; a majority needs 13 more open"],
+    [10, 0, null, "0 open of 10; a majority of 20 needs 11 more open"],
+    [22, 5, 45, "5 open of 22; a majority of 20 needs 6 more open"],
     // Behind its number only: 9 not open can still be enough.
     [9, 0, null, null],
     [12, 7, null, null],
@@ -203,7 +203,7 @@ test("S-542: generated rows: behind, short, not known, on pace and met each say 
         for (const minimum of [20, 30]) {
           const r: RequirementRow = { id: "brain", ruleId: "intracerebral", title: BRAIN, minimum, completed, open, unclassified };
           // Whether 20 cases, or those there are, can still have an open majority: with none of the unsaid open, and with all.
-          const can = (o: number) => (o + Math.max(0, 20 - completed)) * 2 > Math.max(20, completed);
+          const can = (o: number) => o + Math.max(0, 20 - completed) >= 11;
           const [least, most] = [can(open), can(open + unclassified)];
           for (const today of ["2024-08-01", "2025-12-01", TODAY, "2027-06-30", null]) {
             const [paced] = today ? paceRows([r], LAST_YEAR, today) : [];
@@ -222,10 +222,20 @@ test("S-542: generated rows: behind, short, not known, on pace and met each say 
   for (const status of ["met", "behind", "majority short", "on pace", "unsure", "not met"]) assert.ok(seen[status] > 100, `${status}: ${seen[status]}`);
 });
 
+test("S-542: 20 with 11 open stay met when endovascular cases follow, on Progress, Today and the weekly review", async (t) => {
+  for (const n of [20, 22, 40]) {
+    const { data, progress } = await app(t, brains(n, 11));
+    const said = words(progress.folded());
+    assert.ok(said.includes("15 of 15"), said.join("\n"));
+    assert.ok(words(weekly(data)).includes(EVERY));
+    assert.match(ring(data), /100%/);
+  }
+});
+
 test("S-545: the bar of a number without its open majority is not full, is said to be not met, and every other bar is as it was", async (t) => {
   const { data, progress } = await app(t, brains(25, 5));
   const props = card(progress.folded(), BRAIN).bar;
-  assert.deepEqual([props.value, props.total, props.owed], [25, 20, 16]);
+  assert.deepEqual([props.value, props.total, props.owed], [25, 20, 6]);
   const kit = screen("components/ui/clinical.tsx", data);
   const drawn = (p: object) => {
     const tree = kit.draw("Progress", { label: BRAIN, ...p });
@@ -233,15 +243,15 @@ test("S-545: the bar of a number without its open majority is not full, is said 
     return { bar, share: tree.filter((x) => x.type === "View" && typeof x.props.style?.width === "string").map((x) => parseFloat(x.props.style.width)) };
   };
   const { bar, share } = drawn(props);
-  assert.deepEqual(share.map(Math.round), [Math.round((25 / 41) * 100)]);
+  assert.deepEqual(share.map(Math.round), [Math.round((25 / 31) * 100)]);
   assert.equal(bar["aria-valuetext"], "25 of 20, not met");
-  assert.deepEqual([bar["aria-valuenow"], bar["aria-valuemax"], bar.accessibilityValue], [25, 41, { min: 0, max: 41, now: 25, text: "25 of 20, not met" }]);
-  // Not full at any split; full again when more than half were open.
+  assert.deepEqual([bar["aria-valuenow"], bar["aria-valuemax"], bar.accessibilityValue], [25, 31, { min: 0, max: 31, now: 25, text: "25 of 20, not met" }]);
+  // Not full at any split; full again with 11 open.
   for (let completed = 10; completed <= 60; completed++)
     for (let open = 0; open <= completed; open++) {
       const owed = openOwed({ completed, open });
       const full = drawn({ value: completed, total: 20, owed }).share[0] >= 100;
-      assert.equal(full, completed >= 20 && open * 2 > completed, `${open} of ${completed}`);
+      assert.equal(full, completed >= 20 && open >= 11, `${open} of ${completed}`);
     }
   // A target above what the majority takes is still the end of the track.
   assert.deepEqual(drawn({ value: 25, total: 50, owed: 16 }).share, [50]);

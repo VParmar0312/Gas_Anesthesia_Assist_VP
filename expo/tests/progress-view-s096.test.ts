@@ -67,7 +67,7 @@ test("S-471: 20 intracerebral cases without an open majority are not on pace or 
     assert.equal(said.includes("Behind · 1"), !met);
     const week = weekly(data);
     assert.equal(week.includes("Every minimum is on pace or met."), met, week.join("\n"));
-    assert.equal(week.some((x) => /^Intracerebral procedures: \d+ open of 20; a majority needs \d+ more open\.$/.test(x)), !met);
+    assert.equal(week.some((x) => /^Intracerebral procedures: \d+ open of 20; a majority of 20 needs \d+ more open\.$/.test(x)), !met);
     assert.match(ring(data), met ? /100%/ : /93%/);
     t.mock.reset();
   }
@@ -76,7 +76,7 @@ test("S-471: 20 intracerebral cases without an open majority are not on pace or 
 test("S-471: a target above 20 does not put the missing open majority off", async (t) => {
   const { data, progress } = await app(t, brains(25, 5));
   await data.startingTotalsStore.update(() => startingTotals("2026-09-01", others, new Date(2026, 8, 1, 18), null));
-  const words25 = "Intracerebral procedures: 5 open of 25; a majority needs 16 more open.";
+  const words25 = "Intracerebral procedures: 5 open of 25; a majority of 20 needs 6 more open.";
   assert.ok(weekly(data).includes(words25));
   // On pace for 30, behind for 45: a deficit on all three screens either way.
   for (const [target, week] of [
@@ -91,7 +91,7 @@ test("S-471: a target above 20 does not put the missing open majority off", asyn
     const shown = words(progress.folded());
     assert.ok(shown.includes("Behind · 1") && shown.includes("14 of 15"), shown.join("\n"));
     assert.equal(shown.some((x) => /^On pace/.test(x)), false);
-    assert.ok(shown.some((x) => /5 open of 25; a majority needs 16 more open/.test(x)), shown.join("\n"));
+    assert.ok(shown.some((x) => /5 open of 25; a majority of 20 needs 6 more open/.test(x)), shown.join("\n"));
   }
   // Enough open: the target is what is left.
   await data.acgmeCaseStore.update(() => brains(25, 13));
@@ -111,7 +111,7 @@ test("S-471: older cases that do not say open or closed leave the majority not k
     await data.startingTotalsStore.update(() => startingTotals("2026-09-01", others, new Date(2026, 8, 1, 18), null));
     await data.caseStore.update(() => imports(unsaid));
     const said = words(progress.folded());
-    const line = `${open} open of 20${unsaid ? `, ${unsaid} unclassified` : ""}; a majority needs ${unsaid ? "up to " : ""}${21 - 2 * open} more open`;
+    const line = `${open} open of 20${unsaid ? `, ${unsaid} unclassified` : ""}; a majority of 20 needs ${unsaid ? "up to " : ""}${11 - open} more open`;
     assert.ok(said.includes("14 of 15"), said.join("\n"));
     assert.deepEqual([said.includes("Behind · 1"), said.includes("Not known · 1")], [known, !known], `${open}, ${closed}, ${unsaid}`);
     assert.equal(said.some((x) => /^Furthest behind/.test(x)), known);
@@ -143,10 +143,10 @@ test("S-471: generated counts: each minimum stands in one place, met only with i
       const at = byStanding<(typeof rows)[number]>(rows);
       const all = [...at.short, ...at.unsure, ...at.onPace, ...at.met];
       assert.deepEqual(all.map((r) => r.id).sort(), requirements.map(([id]) => id).sort());
-      for (const r of at.met) assert.ok(r.completed >= r.minimum && !openNotKnown(r) && (r.open === undefined || r.open * 2 > r.completed), JSON.stringify(r));
+      for (const r of at.met) assert.ok(r.completed >= r.minimum && !openNotKnown(r) && (r.open === undefined || r.open >= 11), JSON.stringify(r));
       for (const r of [...at.met, ...at.onPace, ...at.unsure]) assert.ok(!majorityShort(r), JSON.stringify(r));
       const brain = rows.find((r) => r.id === "brain")!;
-      if (brain.open !== undefined && brain.completed >= 20 && brain.open * 2 <= brain.completed) assert.ok(at.short.includes(brain), JSON.stringify(brain));
+      if (brain.open !== undefined && brain.completed >= 20 && brain.open < 11) assert.ok(at.short.includes(brain), JSON.stringify(brain));
       if (brain.minimum > 20 && at.short.filter(majorityShort).length) raised++;
       shorts += at.short.filter(majorityShort).length;
     }
