@@ -106,8 +106,26 @@ function clauses(text: string): { start: number; text: string }[] {
   return out;
 }
 
+/** What says that the plan itself goes on: "Allergies: latex, induce with propofol". */
+const PLAN_AGAIN = String.raw`(?:use|using|so|then|but|plan|will|avoid|give|start|rsi|tiva|geta|ga|mac|spinal|induc\w*|maint\w*|emergence|revers\w*)\b`;
+const TO_COMMA = String.raw`(?:(?!\b${PLAN_AGAIN})[^,.;\n])*`;
+/**
+ * S-793: the words of an allergy or of a home medicine, which are no plan: "Allergic to propofol.", "Allergies: propofol, sux",
+ * "sux allergy", "Home meds: midazolam 1 mg po". After a colon the list goes on over its commas, to a new sentence or to the
+ * words of a plan; otherwise it ends at the comma.
+ */
+const NO_PLAN = new RegExp(
+  [
+    String.raw`\b(?:allerg(?:y|ies|ic)|anaphyla(?:xis|ctic)|intoleran(?:ce|t)|(?:home|outpatient|current)\s+(?:meds?|medications?|drugs?))\b[^:.;,\n]{0,12}:(?:${TO_COMMA},)*${TO_COMMA}`,
+    String.raw`\b(?:allerg(?:y|ies|ic)|anaphyla(?:xis|ctic)|intoleran(?:ce|t)|adverse reaction|takes|(?:home|outpatient)\s+(?:meds?|medications?))\b${TO_COMMA}`,
+    String.raw`\b[\w-]+\s+(?=(?:allergy|anaphylaxis|intolerance)\b)`,
+  ].join("|"),
+  "gi",
+);
+
 /** Chips the text supports; sections are filled in the order the drugs appear. */
-export function fillFromPlanText(clean: string): FormFill {
+export function fillFromPlanText(words: string): FormFill {
+  const clean = words.replace(NO_PLAN, (m) => " ".repeat(m.length));
   const chips: Partial<Record<PlanSectionId, string[]>> = {};
   const put = (s: PlanSectionId, chip: string) => {
     const have = (chips[s] ??= []);
