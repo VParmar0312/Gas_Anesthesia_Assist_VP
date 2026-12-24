@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac; sessions 9 and 10 of UltraCode are closed |
+| Held by | Claude Opus 5.6 on the Mac; S-807, S-808 and S-818 are closed |
 | Updated | 2026-12-24 UTC |
 | Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this docs commit. App code: 7ca4bc34, gate 13 of 13; `main` was moved to it |
-| Last reviewed commit | 7ca4bc34. Read by independent agents: every unit; the first-line weight change 15c0538e by one more, which found a fault. Read by the lead only: its mend 7ca4bc34 (compared with the version before on 21,318 lines), S-740 and S-772, S-787 to S-793 |
-| Starting checks | 4,131 tests; the rest in HANDOFF section 3 |
+| Last pushed commit | this docs commit. App code: f718a0eb, gate 13 of 13; `main` was moved to it |
+| Last reviewed commit | f718a0eb. Six independent reads of S-807, S-808 and S-818 (af4afe5d on). Read by the lead only: S-740 and S-772, S-787 to S-793 |
+| Starting checks | 4,143 tests; the rest in HANDOFF section 3 |
 | Row in hand | None |
-| Next step | S-807 and S-808 (whose weight, older pages and board cases), then S-776 to S-781 (attending and names), S-795 (set-up pages at the largest text), S-797 (a refused restore on a sound list) |
+| Next step | S-817 (a relative's name takes the "yo" of the age), S-819 and S-820 (ages and weights still read wrong), then S-776 to S-781 (attending and names), S-795 (set-up pages at the largest text), S-797 (a refused restore on a sound list) |
 | Uncommitted intentions | None. To look at on a simulator: a note added to a case ("mom 31F 82 kg") and its undo, "1 case not counted", the open question on a filed case, S-726. Nothing was tried on the live ACGME form (S-459) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |

@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### S-807, S-808 and S-818: whose weight and age • 24 Dec 2026 • Claude Opus 5.6 on the Mac
+- Branch claude/ultracode-s6, af4afe5d to f718a0eb. A relative's, a donor's or the next patient's numbers are left out on pages from an older Gas, on
+  board cases and on a case's first line. A board case has its age now, so its calculators fill as those of a typed case do.
+- Old code against new on 23,000 made-up pages: wrong weights 465 -> 50, right ones 2674 -> 3321 (board); wrong weights 645 -> 52, right ones 2285 -> 3311 (note added on an older Gas); wrong weights 894 -> 286, right ones 4229 -> 5288 (one pasted note).
+- Three rounds of independent readers. The first two found faults in versions that had passed every test, one of them gate 13 of 13; `main` was held until
+  they were mended. The last compared 519 ordinary inputs: a wrong number on 55 before, on 9 after, none of them new but an age one year off. New rows S-817, S-819, S-820 for older faults they found.
+- Not looked at on a simulator or a phone.
+
 ### The iPhone Duo pass (S-247) • 23 Dec 2026 PST • Claude Opus 5.6 on the Mac
 - Branch claude/ultracode-s6, eee651e9 to 43b6f6cb. Closed S-247, S-667 and S-668; S-669 and S-670 opened (faults of 3f18818c, severity 4,
   in no TestFlight build) and mended in part.

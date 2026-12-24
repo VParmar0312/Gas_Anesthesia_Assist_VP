@@ -19,8 +19,13 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
 
-**UltraCode sessions 9 and 10 (24 Dec 2026, same branch).** 84 rows closed; what they are is in `ops/RUNLOG.md`. Left in part: S-760 (S-807,
-S-812), S-709, S-710 (S-786), S-791, S-732 (waits on GAS2-S4-4), S-695, S-687,
+**After sessions 9 and 10 (24 Dec 2026, same branch).** S-807, S-808 and S-818 are done (f718a0eb): whose weight and age, on older pages, on board
+cases and on the first line. The rule since then (content/acgme/parsePlan.ts, `withoutOtherEnd`, `withoutNext`, `withoutKids`): a number is somebody
+else's only on their age, a relative, or a weight right beside them; on a transplant, a note about the donor counts too. Before changing it, run old
+against new on many lines: each of the first two versions passed every test and still had faults that only independent readers found.
+
+**UltraCode sessions 9 and 10 (24 Dec 2026, same branch).** 84 rows closed; what they are is in `ops/RUNLOG.md`. Left in part: S-760
+(S-812), S-709, S-710 (S-786), S-791, S-732 (waits on GAS2-S4-4), S-695, S-687,
 S-665, S-654. **Before the next AI build is used,** the edge functions want a redeploy: `supabase/functions/_shared/deidentify.ts` changed, and a deployed
 function with the older rules can refuse text that Gas now allows (HTTP 422, `_shared/request.ts`). That is the owner's step.
 
@@ -645,7 +650,7 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
-**Now** (7ca4bc34, gate `scratch/ultracode/s10/gateC/summary.txt`, 13 of 13): tests 4,131 of 4,131; e2e 208 of 208; journeys 19 OK; flow-audit 44 of 44 budgeted;
+**Now** (f718a0eb, gate `scratch/ultracode/s11/gate3/summary.txt`, 13 of 13): tests 4,143 of 4,143; e2e 208 of 208; journeys 19 OK; flow-audit 44 of 44 budgeted;
 surface budget 0 enforced failures, also with `--ax5`; eval:deid 0 missed, 0 false positives. `crisis-large-text-check.js` exits 1 by design until GAS2-S4-4.
 
 **At 3d79914f** (gate `scratch/ultracode/s247/gate2/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
