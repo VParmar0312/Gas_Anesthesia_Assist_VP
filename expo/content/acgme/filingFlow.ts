@@ -195,8 +195,8 @@ const refusedNote = (reason: "host" | "path" | "password-field") =>
  * S-529: after the resident's pick or tick on the page. The page is only read, never filled: "Read the page again" puts
  * back whatever differs from the case, so doing that unasked would undo, unseen, what the resident changed on purpose.
  */
-export const lookScript = (ctx: FlowContext) =>
-  buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), true);
+export const lookScript = (ctx: FlowContext, card: MatchCard) =>
+  buildFillScript(ctx.map, ctx.intended, siteWith(ctx.learned, ctx.base), true, Object.fromEntries(card.rows.map((r) => [r.id, r.onPage])));
 
 /** The filled form with the card that reading gives. All else stays, a note with a reason too. The same flow when nothing is new. */
 export function onLook(ctx: FlowContext, flow: Flow, data: string): Flow {

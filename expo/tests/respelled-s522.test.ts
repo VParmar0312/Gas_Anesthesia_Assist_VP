@@ -137,6 +137,24 @@ test("S-522: the same word put on twice is said once; anything malformed is refu
     assert.equal(isReplaced(bad) || isAcgmeCases([{ ...lined(), respelled: bad } as unknown as AcgmeCase]), false, JSON.stringify(bad));
 });
 
+test("S-522: one line for one ACGME word: an older note of it goes when the word is put on again, other words keep theirs", () => {
+  const [site, line] = MARK;
+  const again = (was: Replaced, gas: string) => respell({ ...lined(), site: gas, respelled: [was, line] }, { ...SITE, pair: { field: "site", gas, acgme: "Main Operating Room" } }).respelled;
+  // Forgotten, then edited back to Gas's word and learned again; and written another way before it was learned again.
+  assert.deepEqual(again({ ...site, gas: [] }, "Main OR"), [line, site]);
+  assert.deepEqual(again({ ...site, seen: true }, "OR main"), [line, { ...site, gas: ["OR main"] }]);
+});
+
+test("S-522: a phone that cannot save what was seen says nothing, and the case still says its words were not seen", async () => {
+  const a = await launch(await oldPhone({ pages: [page("p1", ID)], log: [lined()] }));
+  await put(a);
+  a.raw.refuse = () => true;
+  await assert.rejects(sawRespelled(a.cases, ID));
+  assert.deepEqual([marks(a), a.log.snapshot().writeError ?? null, a.pages.snapshot().writeError ?? null], [[MARK, MARK], null, null]);
+  await assert.rejects(forgetRespelled(a.cases));
+  assert.ok(a.log.snapshot().writeError, "Forget was asked for");
+});
+
 const intended = intendedValues(lined());
 const reading = (more: object = {}) => ({
   type: "filled" as const,

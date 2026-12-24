@@ -56,6 +56,8 @@ const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | undefi
 };
 
 const PASTE = "Or paste the case list";
+const GONE = "It looked like a case that is no longer in your log.";
+const CHANGED = "It looked like a case that has changed since. To compare them again, discard this list and read it again.";
 
 /** One case on one line, its day in words (S-517). `owes`: it is said too when the attending or the site is still to set. */
 function facts(c: AcgmeCase, today: string, owes = true): string {
@@ -134,6 +136,9 @@ export default function CaseImport() {
   const caseOfRow = (r: ImportRow) => (same.includes(r) ? similar.get(r) : anyway.includes(r) ? undefined : r.logged);
   const known = asks && filed.loaded && !filed.error && reviews;
   const inLogNow = new Map(cases.map((c) => [c.caseId, c]));
+  // The rows were compared with the log as it was: a case edited since may be none of them, so it takes no word from here.
+  const asRead = new Map((read?.log ?? []).map((c) => [c.caseId, JSON.stringify(c)]));
+  const changed = (label: string) => inLogNow.has(label) && JSON.stringify(inLogNow.get(label)) !== asRead.get(label);
   // Of rows said to be one case, the first stands for it. A case that left the log since the list was read is not asked about.
   const byLabel = new Map<string, ImportRow>();
   for (const r of (known && read?.rows) || []) {
@@ -143,20 +148,20 @@ export default function CaseImport() {
   const inGas = [...byLabel.values()];
   const together = (rows: readonly ImportRow[]) => certain(rows.map((row) => ({ row, logged: caseOfRow(row)! }))).map((x) => x.row);
   const ready = new Set(inGas.length && known ? readyToFile(cases, filed.data, known, today).map((c) => c.caseId) : []);
-  const can = together(inGas.filter((r) => ready.has(caseOfRow(r)!.is)));
+  const can = together(inGas.filter((r) => ready.has(caseOfRow(r)!.is) && !changed(caseOfRow(r)!.is)));
   // Under Some, one of two alike is not marked unless the other is too.
   const mark = together(saidOn(answer, can, picked));
   const stays = inGas.filter((r) => !can.includes(r) || (answer === "Some" && picked.includes(r) && !mark.includes(r)));
   const why = (r: ImportRow) =>
-    whyLeft(caseOfRow(r)!.could.flatMap((l) => (inLogNow.has(l) ? [{ c: inLogNow.get(l)!, state: filed.data[l], ready: ready.has(l) }] : [])), today);
+    whyLeft(caseOfRow(r)!.could.flatMap((l) => (inLogNow.has(l) ? [{ c: inLogNow.get(l)!, state: filed.data[l], ready: ready.has(l), changed: changed(l) }] : [])), today);
   const left = leftLine(stays.map(why));
   // A guessed site or attending is drawn only where Gas would add it.
   const caseOf = (r: ImportRow) => (on.includes(r) || !adding.includes(r) ? asListed(r) : r.draft);
   const likeCase = (says: string, label: string | undefined) => {
     const c = inLogNow.get(label ?? "");
+    if (c && changed(c.caseId)) return CHANGED;
     return c ? `${says} already in your log: ${[c.procedure ?? cardTitle(c), facts(asGiven(c), today)].join(" · ")}` : "";
   };
-  const GONE = "It looked like a case that is no longer in your log.";
   // S-299: a case already here, by its Gas ID, is counted apart from the rows skipped for another reason.
   const inLog = read ? read.rows.filter((r) => r.skip === "in log").length : 0;
   const inTrash = read ? read.rows.filter((r) => r.skip === "in trash").length : 0;

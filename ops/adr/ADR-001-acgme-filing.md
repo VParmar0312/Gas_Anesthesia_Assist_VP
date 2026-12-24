@@ -75,6 +75,8 @@ itself. It only reads. It never fills, because a fill would put back, unseen, wh
 the page again" still fills. The page can forge the message that starts it, so the message causes a reading and nothing else.
 What a word took the place of is kept on the case (`respelled`), written with the word, so Submit all stops there after a
 restart too.
+In a reading of Gas's own, a ticked box that is neither the resident's own click nor already on the card is not read as theirs:
+the field is to set again and the card is not ready (independent read of S-529, 23 Dec 2026; the page is not trusted).
 
 ## 5. Health check (does ACGME's form still match the map?)
 

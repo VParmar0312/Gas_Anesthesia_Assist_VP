@@ -512,7 +512,7 @@ function FilingSession({
     if (!canLook()) return;
     const nonce = newNonce();
     looking.current = { nonce, version: generation.current };
-    tab.current?.inject(stampScript(lookScript(ctx), nonce));
+    tab.current?.inject(stampScript(lookScript(ctx, flow.card!), nonce));
   };
   const hear = (data: string) => {
     const asked = looking.current;

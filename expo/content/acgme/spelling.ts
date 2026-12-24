@@ -182,7 +182,8 @@ export const withSpelling = <T extends AcgmeCase>(c: T, o: Offer): T => ({ ...c,
 /** S-522: the same, and the case says what the word took the place of. */
 export const respell = <T extends AcgmeCase>(c: T, o: Offer): T => {
   const now = replacedBy((c as unknown as Record<string, string | string[] | undefined>)[FIELDS[o.field]] ?? null, o);
-  const others = (c.respelled ?? []).filter((r) => r.field !== now.field || r.gas.join() !== now.gas.join());
+  // An older note of the same ACGME word is of an earlier edit, or its Gas word was forgotten: one line for one word.
+  const others = (c.respelled ?? []).filter((r) => r.field !== now.field || (r.gas.join() !== now.gas.join() && !r.acgme.every((w) => now.acgme.includes(w))));
   return { ...withSpelling(c, o), respelled: [...others, now] };
 };
 

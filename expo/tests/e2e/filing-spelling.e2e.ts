@@ -715,6 +715,34 @@ test("S-529: where Submit all stopped, a pick does not start it again, and its r
   assert.deepEqual([g.said().includes(reason), p.mock.submits, p.replaced.length], [true, 1, 1]);
 });
 
+for (const forged of [false, true])
+  test(`S-529: a box the page ticks where only the resident can answer does not stay on a ready card after a reading (${forged ? "the page asked for it" : "a pick elsewhere"})`, async (t) => {
+    const p = await other(t, [ID], {}, { ...OWN, anesthesia: [] });
+    const f = await open(p);
+    const onPage = () => [row(f, "anesthesiaType").onPage, f.card().card.ready];
+    await mouse(f, "General");
+    await until("ready", () => f.card().card.ready);
+    assert.deepEqual(onPage(), [["General"], true]);
+    const tick = `Array.from(document.querySelectorAll("label")).find((l) => l.textContent === "Spinal").querySelector("input").checked = true`;
+    await f.page().evaluate(tick);
+    if (forged) await f.page().evaluate(`window.__gasTell({ type: "form", what: "chose" })`);
+    else {
+      await f.pick("ASA", 3);
+      await heard(f, 2);
+      await quiet();
+      await f.pick("ASA", 2);
+    }
+    await heard(f, forged ? 2 : 3);
+    assert.deepEqual([...onPage(), p.mock.submits], [null, false, 0]);
+    // The resident takes it off, and the card is ready with their own answer.
+    await mouse(f, "Spinal");
+    await until("ready again", () => f.card().card.ready);
+    assert.deepEqual(onPage(), [["General"], true]);
+    void f.card().onSubmit();
+    await until("sent", () => p.mock.submits === 1);
+    assert.deepEqual(p.mock.entries[0].values["Anesthesia type"], ["General"]);
+  });
+
 /** Submit all from the first case, up to the screen it opens next. */
 const runOn = async (p: Phone, f: Tab, id: string, nextId: string) => {
   const [sent, opened] = [p.mock.submits, p.replaced.length];

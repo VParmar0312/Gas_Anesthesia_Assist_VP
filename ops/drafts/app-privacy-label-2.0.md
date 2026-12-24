@@ -62,5 +62,5 @@ answer "not collected" for it, only after zero data retention is confirmed in wr
 - No email hash is kept after deletion (D-71), so there is nothing to add for it.
 - Unlinked usage rows are deleted daily at 00:15 UTC where the database offers `pg_cron`. Check that the job
   `gas-purge-delinked-usage` exists on gas-prod.
-- A page per attending (U7.3) and Siri entries are not in this build. If either ever leaves the phone, this label
+- The page per attending (U7.3, in this build) sends nothing. Siri entries are not in this build. If either ever leaves the phone, this label
   changes.

@@ -474,6 +474,25 @@ test("S-516 review: a case that left the log after the list was read is not aske
   assert.equal(s.go()!.title, "Add 2: all on ACGME");
 });
 
+test("S-516 review: a case edited after the list was read takes no word from it, and is not said to look like the row", async (t) => {
+  const data = await open(t);
+  await logOf(data, [here("G-22222", 1, "Hernia repair"), here("G-33333", 2, "Knee scope")]);
+  const s = importer(data);
+  const text = list(line(1, "Hernia repair"), line(2, "Knee scope"));
+  await s.read(text);
+  s.question()!.onAnswer("Yes, all");
+  await data.acgmeCaseStore.update((l) => l.map((c) => (c.caseId === "G-22222" ? ({ ...c, procedure: "Lap chole", date: "2026-12-05" } as AcgmeCase) : c)));
+  assert.equal(s.go()!.title, "Mark 1 on ACGME", "the case not edited still can");
+  const hernia = s.cards()[1];
+  assert.match(hernia, /It looked like a case that has changed since\..*Stays as it is: changed since the list was read\./);
+  assert.doesNotMatch(hernia, /Lap chole/);
+  await s.go()!.action();
+  assert.deepEqual([now(data).ready, now(data).filing["G-33333"].status], [["G-22222"], "byWord"]);
+  // Read again, the row is a case of its own.
+  await s.read(text);
+  assert.equal(s.checks("Another patient: add it").length, 1);
+});
+
 test("S-516 review: two rows said to be one case say so, and a screen with nothing to tap says why", async (t) => {
   const data = await open(t);
   await logOf(data, [here("G-22222", 1, "Hernia repair", { asa: 3 })]);

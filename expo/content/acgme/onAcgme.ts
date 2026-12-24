@@ -49,11 +49,13 @@ const WHICH = "could be more than one case in your log";
 
 /**
  * S-516: why a row's case, in Gas already, stays as it is. It stands after "Stays as it is:" and after a count. `could`:
- * every case in the log that the row could be, `ready` when it is in Ready to file.
+ * every case in the log that the row could be, `ready` when it is in Ready to file, `changed` when it is no longer the
+ * case that the list was read against.
  */
-export function whyLeft(could: readonly { c: AcgmeCase; state?: FilingState; ready: boolean }[], today: string): string {
+export function whyLeft(could: readonly { c: AcgmeCase; state?: FilingState; ready: boolean; changed?: boolean }[], today: string): string {
   const why = new Set(
-    could.map(({ c, state, ready }) => {
+    could.map(({ c, state, ready, changed }) => {
+      if (changed) return "changed since the list was read";
       if (ready) return WHICH;
       if (isSent(state)) return "sent to ACGME";
       if (isByWord(state)) return "on ACGME by your word";

@@ -316,10 +316,18 @@ const SCRIPT =
     // Asked again until the resident picks: whatever the page puts here next is not their answer.
     window.__gasPicks[f.label] = { value: "" };
   });
+  // In a reading of Gas's own, a box in a field only the resident can answer that they neither changed nor had on the card.
+  // Nobody tapped "Read the page again", so without this a tick of the page's would go out on a card that stayed ready.
+  var strange = function (f, el) {
+    return look && f.type === "checkbox" && el && el.some(function (x) {
+      var theirs = window.__gasTicks.some(function (t) { return t.box === x; });
+      return x.checked ? !theirs && (payload.shown[f.id] || []).indexOf(labelText(x)) < 0 : theirs;
+    });
+  };
   var readBack = {};
   payload.fields.forEach(function (f) {
     // A name the page put back after it was cleared is not the resident's pick.
-    readBack[f.id] = f.action !== "resident" || !moved(f, found[f.id]) ? read(f, found[f.id]) : null;
+    readBack[f.id] = f.action !== "resident" || !(moved(f, found[f.id]) || strange(f, found[f.id])) ? read(f, found[f.id]) : null;
   });
   var answered = {};
   payload.fields.forEach(function (f) {
@@ -337,17 +345,20 @@ const SCRIPT =
 
 /**
  * The script to inject for one case. Gas checks `canInjectFill` before injecting; the script checks the path and the
- * absence of a password field again on the page itself. `look` (S-529) only reads the page, for the same reply.
+ * absence of a password field again on the page itself. `look` (S-529) only reads the page, for the same reply; `shown`:
+ * what the card then says each field holds.
  */
 export function buildFillScript(
   map: FieldMap,
   intended: Intended[],
   site: FillSite,
   look = false,
+  shown: Record<string, string | string[] | null> = {},
 ): string {
   const payload = {
     mapVersion: map.version,
     look,
+    shown,
     fields: intended.map(({ id, label, type, value, action }) => ({
       id,
       label,

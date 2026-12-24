@@ -8,7 +8,7 @@ import type { Replaced } from "../content/acgme/spelling";
 import type { Cases, CasesNow } from "./caseChange";
 
 /** Changes it on every copy of each case. A list in which nothing changes is not written. */
-const change = (cases: Cases, to: (all: Replaced[], caseId: string, lists: CasesNow) => Replaced[]): Promise<void> =>
+const change = (cases: Cases, to: (all: Replaced[], caseId: string, lists: CasesNow) => Replaced[], quiet?: true): Promise<void> =>
   cases.change((lists) => {
     const said = <T extends AcgmeCase>(c: T): T => {
       const { respelled: was, ...rest } = c;
@@ -23,13 +23,18 @@ const change = (cases: Cases, to: (all: Replaced[], caseId: string, lists: Cases
       return c === x[key] ? x : { ...x, [key]: c };
     };
     const next = { ...lists, log: each(lists.log, said), pages: each(lists.pages, within("draft")), trash: each(lists.trash, within("case")) };
-    return { next, result: undefined };
+    return { next, result: undefined, ...(quiet ? { quiet } : {}) };
   });
 
-/** The resident has had this case's words on the filing screen. One sent from there has no more use for them. */
+/**
+ * The resident has had this case's words on the filing screen. One sent from there has no more use for them. If the phone
+ * refuses it nothing is said, for the resident changed nothing: Submit all stops at the case once more.
+ */
 export const sawRespelled = (cases: Cases, id: string): Promise<void> =>
-  change(cases, (all, caseId, { filing }) =>
-    caseId !== id ? all : isSent(filing[id]) ? [] : all.map((r) => (r.seen ? r : { ...r, seen: true })),
+  change(
+    cases,
+    (all, caseId, { filing }) => (caseId !== id ? all : isSent(filing[id]) ? [] : all.map((r) => (r.seen ? r : { ...r, seen: true }))),
+    true,
   );
 
 /** "Forget remembered spellings": Gas's own words go. A case not seen yet still says so, or Submit all would send it. */
