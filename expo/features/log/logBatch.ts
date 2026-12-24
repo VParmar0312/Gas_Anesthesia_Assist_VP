@@ -1,4 +1,4 @@
-import { suggestedFields, type GasCase } from "../../content/caseWorkspace";
+import { asksCategory, suggestedFields, type GasCase } from "../../content/caseWorkspace";
 import { setAside } from "../../content/logFlow";
 import { wrapUpFinishHref, wrapUpOpen } from "./wrapUpModel";
 
@@ -13,10 +13,11 @@ import { wrapUpFinishHref, wrapUpOpen } from "./wrapUpModel";
  */
 
 /**
- * Whether the batch may log a case: it holds no value Gas suggested. Asked again under saveToLog's queue (`keep`).
+ * Whether the batch may log a case: it holds no value Gas suggested, and (S-601) Gas does not ask whether its "C/S" was a
+ * cesarean, which the check asks. Asked again under saveToLog's queue (`keep`).
  * S-209, S-244: never a case removed from the log or marked not theirs, so a list drawn before that cannot log it.
  */
-export const batchKeep = (c: GasCase): boolean => !suggestedFields(c).length && !setAside(c);
+export const batchKeep = (c: GasCase): boolean => !suggestedFields(c).length && !asksCategory(c) && !setAside(c);
 
 /** The group split in two: `log`, the cases the batch logs; `check`, the cases with a suggestion it leaves for a look. */
 export function batchSplit<T extends GasCase>(rows: readonly T[]): { log: T[]; check: T[] } {

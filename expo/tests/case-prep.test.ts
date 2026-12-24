@@ -135,6 +135,10 @@ test("E-30: open questions from the plan are counted and leave the list when ans
     line(c, "questions")!.text,
     "Questions from the plan: 1 to answer.",
   );
+  assert.equal(
+    line({ ...c, asks: [ask, { ...ask, field: "ageBand" }] }, "questions")!.text,
+    "Questions from the plan: 2 to answer.",
+  );
   const answered = answerAsk(c, "asa", "3", now);
   assert.equal(line(answered, "questions"), undefined);
 });

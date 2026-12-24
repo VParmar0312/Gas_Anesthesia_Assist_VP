@@ -106,7 +106,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pa
       id: "questions",
       label: "questions",
       done: false,
-      text: `Questions from the plan: ${plural(asks.length, "to answer")}.`,
+      text: `Questions from the plan: ${asks.length} to answer.`,
     });
   const scores = caseRiskScores(c);
   if (scores.length) {

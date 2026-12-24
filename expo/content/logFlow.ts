@@ -10,7 +10,7 @@ import { BY_WORD, CHECK_LIST } from "./acgme/filingScreen";
 import { yearFault } from "./acgme/graduation";
 import type { Residency } from "./acgme/pace";
 import { DELETED_FROM_LOG, NO_ENTRY, WITHOUT_ENTRY } from "./acgme/trash";
-import { deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
+import { asksCategory, deriveStatus, owed, suggestedFields, type GasCase } from "./caseWorkspace";
 import {
   logMode,
   logQuestions,
@@ -239,13 +239,16 @@ export const isLabelFault = (fault: string) => fault.startsWith("Case ID");
 /** S-177 fix (copy): what fixes the label, in sentence case; the fault itself is never lowercased into a list. */
 export const NEW_LABEL_STEP = "make a new Gas label (G- and five characters)";
 
+/** What the log sheet will ask: what is owed, and (S-601) the category where a "C/S" may be a cesarean. */
+const toAsk = (c: GasCase) => [...owed(c).filter((w) => !isLabelFault(w)), ...(asksCategory(c) ? ["Procedure category"] : [])];
+
 /**
  * S-177 fix (copy): the case page's line on what logging still needs. The questions the sheet will ask are listed in
  * lower case, as before; a label that is not a Gas label is said apart, as the step that fixes it, in its own case.
  * Empty when nothing is owed.
  */
 export function owedLine(c: GasCase): string {
-  const asks = inSentence(owed(c).filter((w) => !isLabelFault(w))).join(", ");
+  const asks = inSentence(toAsk(c)).join(", ");
   const label = labelFault(c);
   if (!c.loggedAt)
     return [
@@ -266,7 +269,7 @@ export function owedLine(c: GasCase): string {
  * checked before the label changes, and the check needs the case in the log.
  */
 export function heldLabelLine(c: GasCase): string {
-  const asks = inSentence(owed(c).filter((w) => !isLabelFault(w))).join(", ");
+  const asks = inSentence(toAsk(c)).join(", ");
   if (c.loggedAt)
     return `In your case log${asks ? `; ${asks} still owed` : ""}. ${CHECK_LIST}, then ${NEW_LABEL_STEP}.`;
   return `${asks ? `When you log it, Gas will ask for: ${asks}. ` : ""}Log it and check your ACGME list before you ${NEW_LABEL_STEP}.`;
@@ -274,7 +277,7 @@ export function heldLabelLine(c: GasCase): string {
 
 /** S-351: owedLine for a logged case that is on ACGME by the resident's word: what is owed finishes it, not files it. */
 export function byWordLine(c: GasCase): string {
-  const asks = inSentence(owed(c).filter((w) => !isLabelFault(w))).join(", ");
+  const asks = inSentence(toAsk(c)).join(", ");
   return `In your case log${asks ? `; ${asks} still owed` : ""}. ${BY_WORD}.${labelFault(c) ? ` To finish it, ${NEW_LABEL_STEP}.` : ""}`;
 }
 

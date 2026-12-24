@@ -310,6 +310,7 @@ export function WrapUp() {
                       key={o}
                       title={o}
                       subtle
+                      wrap
                       selected={values.includes(o)}
                       label={`${c.title}: ${q.question} ${o}`}
                       onPress={() => choose(c.id, q, o)}

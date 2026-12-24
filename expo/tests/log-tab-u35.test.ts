@@ -65,7 +65,7 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
 test("U3.5: the capture sheet in log mode is titled Log a case, logs as its filled action and builds as the secondary", () => {
   const src = source("capture").replace(/\s+/g, " ");
   assert.match(src, /const logMode = mode === "log";/);
-  assert.match(src, /title=\{logMode \? "Log a case" : "Start a case"\}/);
+  assert.match(src, /title=\{into \? "Add a pasted plan" : logMode \? "Log a case" : "Start a case"\}/);
   assert.match(
     src,
     /<AsyncButton title="Log it" disabled=\{busy\} action=\{\(\) => capture\("log"\)\} \/> <AsyncButton title=\{shown\?\.kind === "detail" \? "Start the case" : "Build case"\} subtle disabled=\{busy\} action=\{\(\) => capture\("build"\)\} \/>/,

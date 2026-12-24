@@ -55,7 +55,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
         <Button
           title={title}
           subtle
-          hint="Each has a value Gas suggested. Opens them so you see every value before it is logged."
+          hint="Each has a value Gas suggested or a question. Opens them so you see every value before it is logged."
           onPress={() => {
             setSaid("");
             router.push(where());

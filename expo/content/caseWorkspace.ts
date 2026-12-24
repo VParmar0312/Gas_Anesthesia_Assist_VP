@@ -20,7 +20,7 @@ import {
 } from "./acgme/caseModel";
 import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quickLog";
 import { isSample } from "./sample";
-import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase } from "./acgme/board";
+import { boardAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
 import {
   IMPERATIVE,
   SECTION_ORDER,
@@ -112,26 +112,34 @@ export type CaseAsk = {
 };
 const ASK_FIELDS = new Set<string>(["ageBand", "asa", "category", "attending"]);
 
-/** D-33a: one-tap questions for ASA or an age band that a board line did not give (every value the form accepts). */
-export function confirmAsks(
-  fields: readonly ("asa" | "ageBand")[] = [],
-): CaseAsk[] {
-  return fields.map((f) =>
-    f === "asa"
-      ? {
-          field: "asa",
-          question: "ASA class?",
-          options: ["1", "2", "3", "4", "5", "6"],
-          board: true,
-        }
-      : {
-          field: "ageBand",
-          question: "Patient age band?",
-          options: [...ageBands],
-          board: true,
-        },
-  );
+/** The answer that leaves a case with no category, or takes one off it (S-300), as the Log tab's sheet words it. */
+export const NO_CATEGORY = "No listed category";
+
+const ASKS: Record<Unconfirmed, { question: string; options: readonly string[] }> = {
+  asa: { question: "ASA class?", options: ["1", "2", "3", "4", "5", "6"] },
+  ageBand: { question: "Patient age band?", options: ageBands },
+  category: {
+    question: "Procedure category?",
+    options: ["Cesarean section", "High-risk cesarean section", NO_CATEGORY],
+  },
+};
+/**
+ * D-33a: one-tap questions for ASA or an age band that a board line did not give (every value the form accepts). S-601:
+ * and for the category where its "C/S" may be a cesarean, with "No listed category" as an answer.
+ */
+export function confirmAsks(fields: readonly Unconfirmed[] = []): CaseAsk[] {
+  return fields.map((f) => ({ field: f, ...ASKS[f], options: [...ASKS[f].options], board: true }));
 }
+
+/** S-601: the case without Gas's own category question: a logged case, or one given a category, is not asked. */
+export function withoutCategoryAsk(c: GasCase): GasCase {
+  const asks = c.asks?.filter((a) => !(a.board && a.field === "category"));
+  if (!asks || asks.length === c.asks!.length) return c;
+  const { asks: _, ...rest } = c;
+  return asks.length ? { ...rest, asks } : rest;
+}
+/** S-601: Gas's own category question is open: a case build neither fills the category nor asks for it again. */
+export const asksCategory = (c: GasCase) => !!c.asks?.some((a) => a.board && a.field === "category");
 
 /**
  * D-33a: an open question about ASA or the age band means the draft's value is not the resident's yet. S-024, S-456: ASA
@@ -304,7 +312,7 @@ export function pageAsRow(page: GasCase, row: AcgmeCase, was?: AcgmeCase): GasCa
   asks.push(...confirmAsks(owedAsks(row).filter((f) => !asks.some((a) => a.field === f))));
   if (asks.length) next.asks = asks;
   else if (page.asks) delete next.asks;
-  return { ...next, status: deriveStatus(next) };
+  return withoutCategoryAsk({ ...next, status: deriveStatus(next) });
 }
 
 /**
@@ -446,6 +454,7 @@ export function fromPlanned(p: PlannedCase, now: Date): GasCase {
   if (p.loggedAt) {
     c.loggedAt = p.loggedAt;
     c.status = "done";
+    return withoutCategoryAsk(c);
   }
   return c;
 }
@@ -1143,7 +1152,7 @@ export function enrichFromPlan(
   if (fields.length) {
     const words = fields.map((f) => FIELD_WORDS[f.field]).join(", ");
     next = event(
-      { ...c, draft: draft as unknown as AcgmeCase },
+      { ...(draft.category ? withoutCategoryAsk(c) : c), draft: draft as unknown as AcgmeCase },
       { input, added: `filled ${words} from the plan`, fields },
       now,
     );
@@ -1510,7 +1519,7 @@ export function applyCaseBuild(
     const fields: FieldChange[] = [];
     for (const k of BUILD_TO_DRAFT) {
       const f = m.fields[k];
-      if (!f || f.from !== from) continue;
+      if (!f || f.from !== from || (k === "category" && asksCategory(c))) continue;
       if (
         next.draft.kind !== "procedure" &&
         k !== "procedure" &&
@@ -1625,7 +1634,7 @@ export function withBuild(
       .map((t) => ({ toolId: t.toolId, why: t.why })),
   ];
   const asks: CaseAsk[] = r.questions
-    .filter((q) => ASK_FIELDS.has(q.field) && q.options.length >= 2)
+    .filter((q) => ASK_FIELDS.has(q.field) && q.options.length >= 2 && !(q.field === "category" && asksCategory(c)))
     .map((q) => ({
       field: q.field as CaseAsk["field"],
       question: q.question,
@@ -1676,14 +1685,16 @@ export function answerAsk(
   if (!ask || (!other && !ask.options.includes(value))) return c;
   const procedureOnly = field === "asa" || field === "category";
   if (procedureOnly && c.draft.kind !== "procedure") return c;
-  const v = field === "asa" ? Number(value) : value.trim();
+  // S-601: "No listed category" is an answer where the question offers it; the key stays, as S-300 keeps it.
+  const none = field === "category" && value === NO_CATEGORY && ask.options.includes(value);
+  const v = none ? undefined : field === "asa" ? Number(value) : value.trim();
   const valid =
     field === "ageBand"
       ? (ageBands as readonly string[]).includes(value)
       : field === "asa"
         ? [1, 2, 3, 4, 5, 6].includes(v as number)
         : field === "category"
-          ? (procedureCategories as readonly string[]).includes(value)
+          ? none || (procedureCategories as readonly string[]).includes(value)
           : typeof v === "string" && v.length > 0 && v.length <= 60;
   if (!valid) return c;
   const asks = (c.asks ?? []).filter((a) => a.field !== field);

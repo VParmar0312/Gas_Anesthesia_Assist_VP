@@ -37,11 +37,14 @@ import {
   CESAREAN,
   CRANI_FOR_VESSEL,
   EPIDURAL,
+  HERS,
   HX,
   LABOR,
   live,
   MAC_TECHNIQUE,
   MAX_AGE_YEARS,
+  MAY_BE_CESAREAN,
+  NO_BIRTH,
   OFF_PUMP,
   SPINAL,
   statedWords,
@@ -51,10 +54,13 @@ import {
 import {
   CAPS,
   INITIAL,
+  isCase,
   laterNames,
   LOWER,
   mayBeName,
+  mayBeSurname,
   PARTICLE,
+  setupPhrase,
   SUFFIX,
   TITLE,
 } from "./laterNames";
@@ -65,6 +71,8 @@ export type BoardLine = {
   ageBand?: AgeBand;
   attending?: string;
   category?: ProcedureCategory;
+  /** S-601: the line holds a "C/S" that may be a cesarean and no category was read, so the resident is asked. */
+  askCategory?: true;
   anesthesia: AnesthesiaType[];
   findings: Finding[];
 };
@@ -81,9 +89,18 @@ const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b
 const PREGNANCY =
   /\bga:? ?\d|\b(?:c\/s|c[- ]?section|cesarean|csxn|[rp]?(?:ltcs|lstcs|lscs)|labou?r|n?svd|vbac|tolac|cerclage|pregnan\w*|gestation\w*|iup|g\d+(?: ?p\d+)?|previa|accreta|pre-?eclampsia|breech|twins|fet(?:al|us|oscop\w*)|d ?& ?[ce]|ecv|ectopic|missed|molar|miscarriage|abortion|[st]ab|top|post-?(?:op|partum)\w*|s\/p|after|since)\b/i;
 const BORN = /\b(?:ex|former|born|pree?mie|preterm|premature|ex-?prem\w*|pca|pma|cga|post-?(?:concept|menst)\w*|corrected|newborn|neonate)\b/i;
+/** S-600: the words that make months a pregnancy's ("8 months pregnant", "IUP 8 mo", "G1P0 8 mo") or count from its birth, unless a baby's follow. */
+const MONTHS_PREGNANT = /\b(?:pregnan\w*|gravid\w*|iup|gestation\w*|post[- ]?partum|g\d+(?: ?p\d+)?)\b/i;
 const gestational = (line: string, age: { text: string; at: number }) => {
-  if (!/w(?:ee)?ks?/i.test(age.text)) return false;
   const [before, after] = [line.slice(0, age.at), line.slice(age.at + age.text.length)];
+  if (/\dmo|\smo|month/i.test(age.text))
+    return (
+      MONTHS_PREGNANT.test(line) &&
+      !/\bold$/i.test(age.text) &&
+      !/^\s*(?:[MF]|male|female|boy|girl|infant|baby)\b/i.test(after) &&
+      !/\b(?:infant|baby)\b/i.test(line)
+    );
+  if (!/w(?:ee)?ks?/i.test(age.text)) return false;
   if (/\d ?\+ ?$/.test(before)) return true;
   if (/\bold$/i.test(age.text)) return false;
   if (PREGNANCY.test(line) && !/\b(?:infant|baby)\b/i.test(line)) return true;
@@ -96,6 +113,18 @@ export function boardAge(line: string): { months: number; text: string } | null 
   const age = ageWords(line);
   return age && !gestational(line, age) ? { months: age.months, text: age.text } : null;
 }
+
+/**
+ * S-599: how far a pregnancy is, as a board writes it, with what may stand before it: "38w5d", "38 5/7", "38+5", "39wks",
+ * "G2P1 38 wks 5 days", "EGA 39w0d". Only for the name before it; a baby's "3w5d" has one there too.
+ */
+const WEEKS_ALONG =
+  /(?<![\w./+-])(?:(?:e?ga|at|@|iup|g\d+(?: ?p\d+)?)[\s:,]*)*(?:\d{1,2}(?:\.\d)? ?(?:w|wks?|weeks?)(?:[ ,]*(?:and )?\d ?(?:d|days?|\/7))?|[1-4]\d(?:[ -]| ?\+ ?)[0-6]\/7|[1-4]\d ?\+ ?[0-6])(?![\w/])/i;
+/** A word of the birth itself ("RLTCS", "TOLAC", "Previa"): the name before the weeks ends there. */
+const BIRTH_WORD = new RegExp(`^(?:${PREGNANCY.source}|${CESAREAN.source}|${LABOR.source}|${HERS})$`, "i");
+
+/** S-599: the last word of a diagnosis Gas lists nowhere ("Fetal Demise 24w3d", "Von Willebrand 38w"): no name either. */
+const DIAGNOSIS_END = /\b(?:demise|willebrand|leiden|palsy|syndrome|disease|trait|sequence|rods|nuchal cord|pre[- ]e|long qt|guillain[- ]barr[eé]|parkinson[- ]white|marie[- ]tooth)$/i;
 
 /** The words written as an age, a pregnancy's weeks too: a patient's name stands before either ("C/S Vos 39 wks", D-07). */
 export function ageWords(line: string): { months: number; text: string; at: number } | null {
@@ -559,10 +588,14 @@ const isCaseName = (words: string[]) =>
  * words and must open the line. Returns the span in `before`, or null.
  * B08: a lower-case run that is wholly a procedure ("cleft palate", "wisdom teeth"; isCaseName) stays. One other word
  * in it can be a surname ("smith cleft palate"), so such a run still goes whole.
+ * S-599: a short form in capitals that Gas knows ends the run too ("RLTCS Ormond 34F"). `weeks`: a pregnancy's weeks
+ * follow, not an age. One surname in capitals goes there too ("C/S ORMOND 38w5d"), words that can be no surname stay
+ * ("Fetal Distress 39 wks"), and a titled name is staff.
  */
 export function nameBeforeAge(
   before: string,
   attendings: string[],
+  weeks = false,
 ): { start: number; end: number } | null {
   // Labelled identifiers between the name and the age count as separators; positions are kept.
   let mask = before;
@@ -577,12 +610,21 @@ export function nameBeforeAge(
   const end = /[\s|,;:()\[\]–—-]*$/.exec(mask)!.index;
   const words: { w: string; s: number }[] = [];
   let i = end;
+  let shortForm = false;
   while (words.length < 4) {
     const m = /(\p{L}[\p{L}'’&-]*\.?)$/u.exec(mask.slice(0, i));
     if (!m) break;
     const w = m[1];
     // The E of "asa 4E", the F of "72F" and the S of "C/S" are no initial.
     if (INITIAL.test(w) && /\d$|\bc\/$/i.test(mask.slice(0, i - w.length))) break;
+    if (!LOWER.test(w) && BIRTH_WORD.test(w)) break;
+    if (weeks && /^(?:dr|attending)\b/i.test(w)) return null;
+    if (weeks && DIAGNOSIS_END.test(mask.slice(0, i))) break;
+    // A small-letter word before a name in capitals or Title case is the case's ("C/S twins Ormond 36w").
+    if (weeks && LOWER.test(w) && !PARTICLE.test(w) && words.length && words.every((x) => !LOWER.test(x.w))) break;
+    // Not one that ends the run anyway ("TKA Burns 71M"): there a surname that is also a known word goes.
+    shortForm = !isClinical(w) && CAPS.test(w) && !mayBeName(w) && words.length > 0 && words.every((x) => !CAPS.test(x.w));
+    if (shortForm) break;
     const particle =
       PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
     const suffix = SUFFIX.test(w) && words.length === 0;
@@ -613,11 +655,16 @@ export function nameBeforeAge(
   ).length;
   const caps = core.filter((x) => CAPS.test(x.w)).length;
   const named = core.filter((x) => !INITIAL.test(x.w)).length;
+  if ((weeks || shortForm) && !core.some((x) => mayBeName(x.w))) {
+    // "C/S Stone 39w0d" is a patient; the "Stone" of "URS Stone" and "Kidney Stone" is not.
+    const word = /(\p{L}+)\s*$/u.exec(mask.slice(0, start))?.[1] ?? "";
+    if (shortForm || core.length > 1 || !mayBeSurname(core[0].w) || setupPhrase(word, core[0].w)) return null;
+  }
   if (lower && (lower !== core.length || core.length < 2 || !atLineStart))
     return null;
   // ALL CAPS names come as a run of two or more ("DOE, JANE"); one CAPS word, or CAPS mixed with Title-case words,
   // is an abbreviation beside a procedure ("AV Fistula", "Cataract Extraction OS", D-32d).
-  if (caps && (caps !== named || caps < 2)) return null;
+  if (caps && (caps !== named || (caps < 2 && !(weeks && core.some((x) => x.w.length > 4))))) return null;
   // The name before it is already gone ("[NAME] MIS TLIF | 45F"), so capitals Gas knows are the case.
   if (
     caps &&
@@ -692,11 +739,11 @@ function removePatientNames(
   const boardNames: Finding[] = [];
   // S-455: read in plain letters, so "62 Márquez" is not 62 M; an age has none but plain letters itself.
   const age = ageWords(plainLetters(rest));
-  if (age) {
-    // The resident sees every removal in the review.
-    const at = rest.indexOf(age.text);
+  const own = age && !gestational(plainLetters(rest), age) ? age : null;
+  // The resident sees every removal in the review.
+  const takeName = (at: number, text: string, weeks: boolean) => {
     const before = rest.slice(0, at);
-    const n = nameBeforeAge(before, attendings);
+    const n = nameBeforeAge(before, attendings, weeks);
     if (n) {
       boardNames.push({
         type: "NAME",
@@ -706,14 +753,18 @@ function removePatientNames(
       });
       // S-455: "pt" goes with its name, or the de-identifier takes the case after the age for a second name. Before a
       // titled name it stays, so that name is not taken for staff.
-      const titled = /^[\s,;:|-]*(?:dr|att|staff|anesth)/i.test(rest.slice(at + age.text.length));
+      const titled = /^[\s,;:|-]*(?:dr|att|staff|anesth)/i.test(rest.slice(at + text.length));
       const cue = titled ? null : PATIENT_CUE.exec(before.slice(0, n.start));
       rest =
         before.slice(0, cue?.index ?? n.start) + " " + before.slice(n.end) + rest.slice(at);
     }
-    // The weeks of a pregnancy stay: without them the "GA" of "GA 32 wks" would read as a general anesthetic.
-    if (boardAge(plainLetters(line))) rest = rest.replace(age.text, " ");
-  }
+  };
+  if (age) takeName(rest.indexOf(age.text), age.text, !own);
+  // S-599: before the weeks of a pregnancy too, whether or not the line has an age.
+  const weeks = WEEKS_ALONG.exec(plainLetters(rest));
+  if (weeks && !(age && rest.indexOf(age.text) === weeks.index)) takeName(weeks.index, weeks[0], true);
+  // Those weeks stay: without them the "GA" of "GA 32 wks" would read as a general anesthetic.
+  if (own) rest = rest.replace(own.text, " ");
   // "Lastname, Firstname" opening a line is a name.
   const comma = COMMA_NAME.exec(plainLetters(rest));
   // S-455: the name as typed; the plain letters only show where it ends.
@@ -817,6 +868,15 @@ export function boardPatientNames(
       ].map((n) => n.text),
     ),
   ];
+}
+
+/** S-601: a "C/S" or "CS" that may be a cesarean: nothing shows a neck, a consult or a culture, and no other operation is named. */
+export function mayBeCesarean(line: string): boolean {
+  if (!/\bc\/?s\b/i.test(line)) return false;
+  // An earlier one ("after C/S", "C/S scar") is not this case.
+  const own = withoutPast([[/\bc\/?s\b/i, true], ...categoryHints], line.replace(ROOM, " ").replace(TIME, " "));
+  const other = (w: string) => !!w && !/^conver/i.test(w) && !BIRTH_WORD.test(w) && isCase(w.toLowerCase());
+  return MAY_BE_CESAREAN.test(own) && !NO_BIRTH.test(own) && !own.split(/[^\p{L}'’-]+/u).some(other);
 }
 
 export function parseBoardLine(
@@ -925,6 +985,7 @@ export function parseBoardLine(
     ageBand: age ? ageBandFromMonths(age.months) : undefined,
     attending,
     category,
+    askCategory: !category && mayBeCesarean(line) ? true : undefined,
     anesthesia,
     findings,
   };
@@ -1032,9 +1093,15 @@ export const unreadLine = (unread: readonly UnreadLine[]): string =>
 
 /**
  * D-33a (GAS2-28 (a)): fields the draft holds only as a placeholder because the board line did not give them. A planned
- * case with any of these is asked on its card and stays out of "Log all ready" until the resident answers.
+ * case with any of these is asked on its card and stays out of "Log all ready" until the resident answers. S-601: or a
+ * category, where a "C/S" may be a cesarean.
  */
-export type Unconfirmed = "asa" | "ageBand";
+export type Unconfirmed = "asa" | "ageBand" | "category";
+const UNCONFIRMED: Record<Unconfirmed, string> = {
+  asa: "ASA class",
+  ageBand: "Patient age band",
+  category: "Procedure category",
+};
 export type PlannedCase = {
   draft: AcgmeCase;
   loggedAt?: string;
@@ -1045,9 +1112,7 @@ export type PlannedCase = {
 export const unconfirmedLabels = (p: {
   unconfirmed?: Unconfirmed[];
 }): string[] =>
-  (p.unconfirmed ?? []).map((f) =>
-    f === "asa" ? "ASA class" : "Patient age band",
-  );
+  (p.unconfirmed ?? []).map((f) => UNCONFIRMED[f]);
 
 /** The planned case after the resident set some fields: those fields are confirmed. */
 export function confirmPlanned(
@@ -1099,6 +1164,7 @@ export function planFromLines(
     };
     // ASA and an age band the line did not give are placeholders the form requires, never values to log (D-33a).
     const unconfirmed: Unconfirmed[] = l.ageBand ? ["asa"] : ["asa", "ageBand"];
+    if (l.askCategory) unconfirmed.push("category");
     return { draft, unconfirmed };
   });
 }
@@ -1130,9 +1196,7 @@ export function isPlanned(value: unknown): value is PlannedCase[] {
         (p.loggedAt === undefined || typeof p.loggedAt === "string") &&
         (p.unconfirmed === undefined ||
           (Array.isArray(p.unconfirmed) &&
-            p.unconfirmed.every(
-              (f: unknown) => f === "asa" || f === "ageBand",
-            ))),
+            p.unconfirmed.every((f: unknown) => typeof f === "string" && Object.hasOwn(UNCONFIRMED, f)))),
     )
   );
 }

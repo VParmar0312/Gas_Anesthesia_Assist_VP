@@ -12,7 +12,7 @@ import {
   ProcedureCase,
   uniqueCaseId,
 } from "./caseModel";
-import { parseBoardLine, PlannedCase, Unconfirmed } from "./board";
+import { mayBeCesarean, parseBoardLine, PlannedCase, Unconfirmed } from "./board";
 import { isClinical } from "../../utils/clinicalWords";
 import { isProcedureWord } from "../../utils/procedureWords";
 import { ParsedPlan } from "./parsePlan";
@@ -50,6 +50,10 @@ function ownWords(p: ParsedPlan): string | undefined {
   }
   return undefined;
 }
+
+/** S-601: the category, where the text's "C/S" may be a cesarean and none was read. */
+const openCategory = (p: ParsedPlan): Unconfirmed[] =>
+  !p.fields.category && mayBeCesarean(p.clean) ? ["category"] : [];
 
 /** The draft both paths share. `v` holds the three required values, given or (for plannedForLog) placeholders. */
 function draftOf(
@@ -115,7 +119,9 @@ export function plannedFromPlan(
     asa: asa!,
   });
   const left = caseProblems(draft);
-  return left.length ? { problems: left } : { planned: { draft } };
+  if (left.length) return { problems: left };
+  const unconfirmed = openCategory(p);
+  return { planned: unconfirmed.length ? { draft, unconfirmed } : { draft } };
 }
 
 /**
@@ -144,5 +150,6 @@ export function plannedForLog(
   const unconfirmed: Unconfirmed[] = [];
   if (!asa) unconfirmed.push("asa");
   if (!ageBand) unconfirmed.push("ageBand");
+  unconfirmed.push(...openCategory(p));
   return unconfirmed.length ? { draft, unconfirmed } : { draft };
 }

@@ -62,7 +62,10 @@ import {
   AgeBand,
   ageBands,
   caseProblems,
+  procedureCategories,
+  ProcedureCategory,
 } from "../content/acgme/caseModel";
+import { confirmAsks, NO_CATEGORY } from "../content/caseWorkspace";
 import { StoreHealth } from "../features/StoreHealth";
 import { dayTitleIn, whenTitle } from "../utils/dayTitle";
 
@@ -76,6 +79,20 @@ async function logPlanned(items: PlannedCase[]) {
     localDate(now),
   );
   feel("caseSaved");
+}
+
+/** S-601: the category of a "C/S" that may be a cesarean, asked as the case page asks it: "Other" opens the rest. */
+function CategoryAsk({ answer }: { answer: (v: string) => void }) {
+  const [other, setOther] = useState(false);
+  const { options } = confirmAsks(["category"])[0];
+  return (
+    <Choice
+      label="Procedure category"
+      options={other ? [...new Set([...options, ...procedureCategories])] : [...options, "Other"]}
+      value=""
+      onChange={(v) => (v === "Other" ? setOther(true) : answer(v))}
+    />
+  );
 }
 
 export default function TonightsBoard() {
@@ -229,6 +246,13 @@ function BoardManager() {
             onChange={(v) => void update(c.caseId, { ageBand: v as AgeBand })}
           />
         ) : null}
+        {ask.has("category") ? (
+          <CategoryAsk
+            answer={(v) =>
+              void update(c.caseId, { category: v === NO_CATEGORY ? undefined : (v as ProcedureCategory) })
+            }
+          />
+        ) : null}
         {attendings.length && !c.attending ? (
           <Choice
             label="Attending"
@@ -366,7 +390,7 @@ function BoardManager() {
                 {[
                   l.ageBand ?? "age band to set",
                   l.attending ?? "attending to set",
-                  l.category,
+                  l.askCategory ? "category to set" : l.category,
                   l.anesthesia.join(" + "),
                 ]
                   .filter(Boolean)

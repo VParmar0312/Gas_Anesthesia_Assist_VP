@@ -736,7 +736,7 @@ function CapturePage() {
     );
   return (
     <CaseEditorSheet
-      title={logMode ? "Log a case" : "Start a case"}
+      title={into ? "Add a pasted plan" : logMode ? "Log a case" : "Start a case"}
       banner={<CaseDateBanner date={date} />}
       busy={busy}
       dirty={draftDirty}
@@ -861,7 +861,7 @@ function CapturePage() {
           {shown.rows.map((row, i) => (
             <Check
               key={i}
-              label={[row.label, row.ageBand, row.attending]
+              label={[row.label, row.ageBand, row.attending, row.askCategory && "category to set"]
                 .filter(Boolean)
                 .join(" · ")}
               checked={!skip.includes(i)}

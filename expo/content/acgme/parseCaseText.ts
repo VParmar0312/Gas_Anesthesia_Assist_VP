@@ -218,7 +218,7 @@ const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#(?:\d|(?!\d))|\[name\]|\b(?
  * beside an age only after such a word. "c/s x2" counts the past ones.
  */
 /** What makes a "C/S" hers: the pregnancy, the birth or the baby. */
-const HERS = String.raw`\b(?:g\d+(?: ?p\d+)?|chorio\w*|tolac|vbac|nrfht|ftp|breech|footling|(?:transverse|oblique) lie|labou?r|twins?|triplets|previa|[aip][nc]?creta|percreta|abruption|(?:pre-?)?eclampsia|pre-?e|hellp|fet(?:al|us)|decels|macrosomia|cpd|iugr|iup|p?prom|srom|iol|btl|tubal|salpingectomy|hyst(?:erectomy)?|gdm|ghtn|maternal|mom|pregnan\w*|surrogate|ivf|post-?dates|gestation\w*|cord prolapse|uterine|delivery|viable|duramorph|\d\d ?w(?:ks?|eeks?)?(?: ?\d ?d?)?|\d\d ?\+ ?\d)\b`;
+export const HERS = String.raw`\b(?:g\d+(?: ?p\d+)?|chorio\w*|tolac|vbac|nrfht|ftp|breech|footling|(?:transverse|oblique) lie|labou?r|twins?|triplets|previa|[aip][nc]?creta|percreta|abruption|(?:pre-?)?eclampsia|pre-?e|hellp|fet(?:al|us)|decels|macrosomia|cpd|iugr|iup|p?prom|srom|iol|btl|tubal|salpingectomy|hyst(?:erectomy)?|gdm|ghtn|maternal|mom|pregnan\w*|surrogate|ivf|post-?dates|gestation\w*|cord prolapse|uterine|delivery|viable|duramorph|\d\d ?w(?:ks?|eeks?)?(?: ?\d ?d?)?|\d\d ?\+ ?\d)\b`;
 const NEURAXIAL = String.raw`\b(?:spinal(?! (?:stenosis|fusion|cord|decompression|instrumentation|stim\w*|drain))|sab|epidural(?! (?:steroids?|abscess|h(?:a)?ematoma|injections?|(?:blood )?patch))|cse)\b`;
 /** Another operation that is done under a spinal too, so the anesthetic does not make its "c/s" a birth. */
 const ELSEWHERE = String.raw`\b(?:hips?|knees?|femurs?|fem|ankles?|tibia|foot|feet|toes?|legs?|ribs?|fx|orif|t[hk][ar]|[ab]ka|tur(?:p|bt)|cysto\w*|hernias?)\b`;
@@ -231,15 +231,30 @@ const CONSULT_BEFORE = String.raw`(?:${SERVICE}|pain|icu|medicine|surgery) `;
 const CONSULT_AFTER = String.raw`\s+(?:(?:to|placed|called) |${SERVICE}\s*(?:$|\n|[,;.:)]|for\b|re\b|pre-?op\b|consult)|for (?:an? )?(?:labou?r )?epidural\b)`;
 const CULTURE_AFTER = String.raw`\s*(?:pending|swab|sent|neg(?:ative)?(?! hx| hiv)|pos(?:itive)?(?! covid)|(?:and|&|\+|,) ?gram(?! neg| pos))\b`;
 const SAMPLED = String.raw`\b(?:bal|uti|wound|abscess|cellulitis|paronychia|empyema|septic|osteomyelitis|ulcer|gram stain|i ?(?:&|and) ?d|washout|debridement|drainage|aspirat\w*|swab|biops\w*|lp)\b`;
+/** S-601: words that make the line about a neck, a consult or a culture, wherever they stand. */
+export const NO_BIRTH = new RegExp(
+  String.raw`\b(?:${[
+    SAMPLED,
+    String.raw`neck|(?<!\b(?:hx|h\/o) )spine|c ?\d|[tl]\/s|cord|dis[ck]s?|spondy\w*|\w*myelopathy|radiculopathy|opll|hnp|halo|collar|precautions?|levels?|lateral|anterior|posterior|revision|unstable|dislocat\w*|subluxat\w*|fractures?|fx|injury|mvc|mva|trauma|mets|osteo\w*|mri|ct|films?|x-?rays?|neuromonitoring|ionm|sseps?`,
+    String.raw`${SERVICE}|gyn|urology|omfs|plastics?|podiatry|surg(?:ery)?|medicine|\w?s?icu|ed|ir|aps|pain|eval\w*|note|called|placed|from`,
+    String.raw`cultures?|fluid|csf|sent|pending|drawn|exudate|abx`,
+    String.raw`c\/s for|trach\w*|acdf|(?<!difficult )airway|(?<!a-)lines?|code|intubat\w*|branch|manip\w*`,
+  ].join("|")})\b`,
+  "i",
+);
+/** "C/S" with no word beside it that makes it a culture, a neck or a consult. */
+const SLASH = [
+  String.raw`c\/s(?!\s*x\s*\d|${CULTURE_AFTER}|${NECK_CARE}|${CONSULT_AFTER})`,
+  String.raw`(?<!\b(?:urine|blood|sputum|csf|fluid|tissue|culture|pus|bone|send|sent|sent for|${NECK_BEFORE}|${CONSULT_BEFORE}|(?:born|delivered) (?:via|by) )\s?c\/s)`,
+  String.raw`(?<!\b(?<!\b(?:general|under|regional|neuraxial|spinal|epidural) )anesthesia c\/s(?!\s*[,;-]?\s*${GIVEN}\b))`,
+].join("");
 /**
  * S-546: "C/S" is also a C-spine, a consult and a culture, and no list of those is ever whole. So it is a cesarean only
  * where the line shows one: a word of the birth, a neuraxial with no other operation beside it, "repeat" before it, or
  * nothing on the line but an anesthetic and an age. Anywhere else the category is left to the resident.
  */
 const SLASHED = [
-  String.raw`c\/s(?!\s*x\s*\d|${CULTURE_AFTER}|${NECK_CARE}|${CONSULT_AFTER})`,
-  String.raw`(?<!\b(?:urine|blood|sputum|csf|fluid|tissue|culture|pus|bone|send|sent|sent for|${NECK_BEFORE}|${CONSULT_BEFORE}|(?:born|delivered) (?:via|by) )\s?c\/s)`,
-  String.raw`(?<!\b(?<!\b(?:general|under|regional|neuraxial|spinal|epidural) )anesthesia c\/s(?!\s*[,;-]?\s*${GIVEN}\b))`,
+  SLASH,
   `(?:${[
     `(?=.*${HERS})`,
     `(?<=${HERS}.*)`,
@@ -253,6 +268,15 @@ const SHORT_CESAREAN = [
   SLASHED + NOT_HIS,
   String.raw`(?:${AGAIN} cs|${TIMING} cs(?=${ABOUT_CESAREAN}(?:$|\n|\. ))|(?<=^[\s|]*(?:x )?(?:${GIVEN}(?: top[- ]?up| bolus)? for )?)cs(?![\s|,(]*\d{1,3} ?(?:yo?|y\/o|yrs?|[mf])\b)(?=${ABOUT_CESAREAN}(?:$|\n)))(?!\s*(?:leak|fluid|spine|fusion|c\d|.*\b(?:colonoscop\w*|egd|ercp|endoscop\w*|bronch\w*)\b))${NOT_HIS}`,
 ].join("|");
+/**
+ * S-601: a short form that may be a cesarean though nothing on the line shows one, so the resident is asked: a "C/S" as
+ * above, and a "CS" that opens the line, follows "OB", "stat", "repeat" and the like, or stands on a line with a word of
+ * the birth. None on a man's line.
+ */
+export const MAY_BE_CESAREAN = new RegExp(
+  String.raw`\b(?:${SLASH}|(?=cs\b)(?:(?<=\b(?:ob|${AGAIN}|${TIMING}) )|(?<=^[\s\d:|,;.-]*)|(?=.*${HERS})|(?<=${HERS}.*))cs)\b${NOT_HIS}`,
+  "i",
+);
 const DELIVERY = String.raw`labou?r (?:epidural|epi|analgesia|cse|combined spinal)|lab epi|vaginal delivery|n?svd|vbac|(?:forceps|vacuum)(?:[- ]assisted)? delivery|in labou?r|for labou?r`;
 /** For the board reader, which adds its own words to them. */
 export const [CESAREAN, LABOR] = [SHORT_CESAREAN, DELIVERY].map((x) => new RegExp(String.raw`\b(?:${x})\b`, "i"));

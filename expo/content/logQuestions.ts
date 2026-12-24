@@ -23,6 +23,7 @@ import {
   answerAsk,
   askAllowed,
   deriveStatus,
+  NO_CATEGORY,
   owed,
   suggestedFields,
   type CaseAsk,
@@ -182,7 +183,9 @@ export function logQuestions(
   for (const field of LOG_ORDER) {
     if (!open.has(field)) continue;
     const ask = open.get(field);
-    const all = accepted(field);
+    const listed = accepted(field);
+    // S-601: "No listed category" is no value of the form; it is an answer where the case's own question offers it.
+    const all = ask?.options.includes(NO_CATEGORY) && listed ? [...listed, NO_CATEGORY] : listed;
     const typed = !all;
     const written = field === "asa" && ask ? typedAsa(c) : undefined;
     let options: string[];
@@ -316,8 +319,7 @@ export type ReopenField = LogField | "date" | "pain" | "lifeThreatening";
 /** S-523: and every field a tapped row of the entry can change. */
 export type EntryField = ReopenField | WordField;
 
-/** The answer that takes a category off a case (S-300), as the Log tab's sheet words it. */
-export const NO_CATEGORY = "No listed category";
+export { NO_CATEGORY };
 const lifeThreatening = ["None", "Trauma", "Non-trauma"];
 
 /**
@@ -510,7 +512,8 @@ export function reopenQuestion(
   if (value && !options.includes(value))
     options = [...options.slice(0, MAX_SHOWN - 1), value];
   // S-300: a category on the case can be taken off again; the answer stands last, after the listed ones.
-  const off = field === "category" && now ? [NO_CATEGORY] : [];
+  const asked = field === "category" && !!c.asks?.some((a) => a.field === field);
+  const off = field === "category" && (now || asked) ? [NO_CATEGORY] : [];
   const out = q({
     options: [...options, ...off],
     allowed: [...all, ...off],
@@ -574,7 +577,7 @@ export function changeLogAnswer(
     patch = { lifeThreatening: values[0] };
   } else if (field === "category" && values[0] === NO_CATEGORY) {
     // The key stays, so the log row is cleared with the page (editCaseFields copies the keys present).
-    if (d.kind === "procedure" && d.category) patch = { category: undefined };
+    if (d.kind === "procedure" && (d.category || c.asks?.some((a) => a.field === "category"))) patch = { category: undefined };
     else return c;
   } else {
     const all = accepted(field);

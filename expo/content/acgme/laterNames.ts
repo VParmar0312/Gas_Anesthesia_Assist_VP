@@ -289,6 +289,8 @@ export const mayBeName = (word: string) =>
 /** S-346: the same lists for the kept note's mask (maskUnknownWords): a word Gas knows, and two words that stand side by
  * side in a setup's own text ("Ivor Lewis", "Ross procedure"), as inPhrase reads them. */
 export const knownWord = known;
+/** S-599: a word that is, or can also be, a surname: before a pregnancy's weeks "Stone" is the patient and "Distress" is not. */
+export const mayBeSurname = (word: string) => mayBeName(word) || surnameWords.has(plain(word));
 export const setupPhrase = (a: string, b: string) =>
   setupWords().pairs.has(pair(plain(a).split("-").at(-1)!, plain(b).split("-")[0]));
 
@@ -459,7 +461,7 @@ function hasGiven(text: string, words: Word[], i: number): boolean {
 
 const isOperation = (w: string) => WHOLE_OPERATION.test(plain(w)) || RARE_SURNAME.test(plain(w));
 /** A word that shows a case by itself. */
-const isCase = (w: string) =>
+export const isCase = (w: string) =>
   !NO_CASE.has(w) && !NO_OTHER_CASE.has(w) && (isClinical(w) || isProcedureWord(w) || w.split("-").some((x) => caseForms.has(x) && !NO_CASE.has(x)));
 /** "T & A", "C/S", "D and C", and not "S/P" or "H/O". */
 const LETTERS_CASE = /(?<![\p{L}/])(?![HRS]\/[OP]|W\/O|N\/V)(?:\p{L}\s?&\s?\p{L}|\p{Lu}\s?\/\s?\p{Lu}|\p{Lu}\s+and\s+\p{Lu})(?![\p{L}/])/u;

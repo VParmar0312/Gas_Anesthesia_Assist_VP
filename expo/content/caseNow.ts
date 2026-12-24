@@ -16,6 +16,7 @@ import {
   deriveStatus,
   onCase,
   rowFromPage,
+  withoutCategoryAsk,
 } from "./caseWorkspace";
 import { searchEntries } from "../services/search";
 import { numberInput, typedNumber } from "../utils/calculations";
@@ -177,7 +178,7 @@ export function logCases(
         title: c.draft.procedure ?? "Case",
         owed: missing,
       });
-    const { notMine: _, ...own } = c; // S-244: logged from its own page, so it is the resident's
+    const { notMine: _, ...own } = withoutCategoryAsk(c); // S-244: logged from its own page, so it is the resident's
     return {
       ...own,
       draft: clean,
