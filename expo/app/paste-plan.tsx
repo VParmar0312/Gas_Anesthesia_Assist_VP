@@ -63,6 +63,8 @@ import {
   startFromPlan,
 } from "../content/caseWorkspace";
 import { caseName } from "../content/caseName";
+import { withNote } from "../content/planRead";
+import { holdsSeveral } from "../features/capture/readCapture";
 import { withCase } from "../content/routes";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
@@ -132,21 +134,26 @@ function DetailedPlan() {
   const [text, setText] = useState(typeof handed === "string" ? handed : "");
   const [reviewing, setReviewing] = useState(false);
   const [clean, setClean] = useState<string | null>(null);
+  // Review.typed: read for whose each number is, never kept.
+  const [typed, setTyped] = useState("");
   const [answers, setAnswers] = useState<PlanAnswers>({});
   const { today, date, choice, retain, reset } = useServiceDay();
   const [added, setAdded] = useState("");
   const { data: board } = useStore(boardStore);
   const { data: consents } = useStore(aiConsentStore);
   const sends = canSend(input, consents);
+  const several = useMemo(() => clean !== null && holdsSeveral(clean, typed, staff), [clean, staff, typed]);
   const parsed = useMemo(
     // S-479: read on the text as typed, where "Dr. Okafor" is not yet a bare [NAME].
     // S-690: whose an age or a weight is, too: "foster mom 44F" is a bare [NAME] 44F.
     () => {
       if (clean === null) return null;
-      const read = parsePlanText(clean, staff, text);
-      return { ...read, asked: namesAttending(text, staff), read: measuresRead(read.clean, text, read.fields.ageBand) };
+      const read = parsePlanText(clean, staff, typed);
+      // S-760: of two patients, neither's, as on the capture sheet.
+      const own = several ? "" : measuresRead(read.clean, typed, read.fields.ageBand);
+      return { ...read, plan: several ? { ...read.plan, weightKg: undefined } : read.plan, asked: namesAttending(text, staff), read: own };
     },
-    [clean, staff, text],
+    [clean, staff, text, typed, several],
   );
   const out = useMemo(
     () => (parsed ? devicePlanOutput(parsed) : null),
@@ -258,7 +265,10 @@ function DetailedPlan() {
         <DeidReview
           text={text}
           keepNames={staff}
-          onAccept={(c) => setClean(c)}
+          onAccept={(c, asTyped = text) => {
+            setClean(c);
+            setTyped(asTyped);
+          }}
         />
       )}
       {out && (
@@ -294,7 +304,7 @@ function DetailedPlan() {
                         if (c.id !== target.id) return c;
                         const r = enrichFromPlan(
                           c,
-                          parsed!,
+                          { ...parsed!, joint: withNote(c, parsed!.clean, typed, several) },
                           input,
                           new Date(),
                           checklistFor,

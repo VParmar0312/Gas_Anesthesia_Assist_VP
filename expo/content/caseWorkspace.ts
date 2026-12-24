@@ -44,6 +44,7 @@ import type { MergedBuild } from "./ai/caseBuild";
 import { type BuildOutcome, outcomeNote } from "./ai/caseBuildCall";
 import { cleanText, type Taken } from "./planCheck";
 import { isPlanForm, PlanForm, planFormLines } from "./planForm";
+import { saidOn, withLine, withNote, withoutPlan, withPlanAgain } from "./planRead";
 
 export type CaseStatus = "planned" | "prepared" | "done" | "ready" | "filed";
 export type InputKind =
@@ -102,6 +103,8 @@ export interface CaseEvent {
   undone?: boolean;
   /** W-07c: items this entry removed, with their places, so undo can put them back. */
   removedItems?: { index: number; item: CaseItem }[];
+  /** S-760: a plan's own text, and planRead before and after it, for undo and redo. Gone once undone. */
+  plan?: { text: string; before: string; after: string };
 }
 
 /** E-33e: one question the case builder left for the resident, answered by one tap. */
@@ -395,7 +398,8 @@ export interface GasCase {
   planText?: string;
   /** S-641: the age and weight of the few words the case was started from ("4 yo, 17 kg"), for the calculators. */
   typed?: string;
-  /** S-690: the same for the plan, read before names were taken out of it; "": it says neither. */
+  /** S-690: the same for the plan, read before names were taken out of it; "": it says neither. S-760: once a plan is added to
+   * a case it holds what `typed` said too, and that goes. */
   planRead?: string;
   /** W-07: the plan form (sections with chips and notes), de-identified. */
   planForm?: PlanForm;
@@ -661,6 +665,8 @@ export function isGasCases(v: unknown): v is GasCase[] {
             (h.source === undefined || typeof h.source === "string") &&
             (h.trigger === undefined || typeof h.trigger === "string") &&
             (h.fields === undefined || Array.isArray(h.fields)) &&
+            (h.plan === undefined ||
+              (!!h.plan && [h.plan.text, h.plan.before, h.plan.after].every((x) => typeof x === "string"))) &&
             (h.removedItems === undefined ||
               (Array.isArray(h.removedItems) &&
                 h.removedItems.every(
@@ -824,8 +830,8 @@ export function addPlanText(
   clean: string,
   input: "plan" | "dictation",
   now: Date,
-  /** ParsedPlan.read. */
-  read?: string,
+  /** What the case says of age and weight with this text: ParsedPlan.read of a new case, ParsedPlan.joint of any other. */
+  read = c.planText || c.typed || c.planRead ? withNote(c, clean) : undefined,
 ): { case: GasCase; added: number } {
   const source = `plan-${c.history.length}`;
   const r = addItems(
@@ -843,8 +849,10 @@ export function addPlanText(
     : clean.trim();
   // Supersede any queued text in the same saved change, even if this plan is local only.
   const enriched = { ...r.case, planText };
-  if (read !== undefined || c.planRead !== undefined)
-    enriched.planRead = [c.planRead ?? c.planText, read ?? clean].filter(Boolean).join("\n\n");
+  if (read !== undefined) {
+    enriched.planRead = read;
+    delete enriched.typed;
+  }
   delete enriched.buildPending;
   const what = input === "dictation" ? "dictated pre-chart" : "pasted plan";
   return {
@@ -856,6 +864,7 @@ export function addPlanText(
           ? `+${r.added} plan item${r.added === 1 ? "" : "s"} from the ${what}`
           : `${what} kept on the case`,
         source,
+        ...(read === undefined ? {} : { plan: { text: clean.trim(), before: saidOn(c), after: read } }),
       },
       now,
     ),
@@ -1057,9 +1066,12 @@ export function editCaseItem(
     c.checklist.some((x, k) => k !== index && x.text.toLowerCase() === key)
   )
     return { case: c, changed: false, removed: r.taken };
+  // S-760: the calculators read the plan before its lines, so a weight or an age put right here goes there too.
+  const planRead = item.from === "plan" ? withLine(c, item.text, text) : undefined;
   return {
     case: {
       ...c,
+      ...(planRead === undefined ? {} : { planRead }),
       checklist: c.checklist.map((x, k) =>
         k === index ? { ...x, text: clean, edited: true } : x,
       ),
@@ -1193,7 +1205,7 @@ export function enrichFromPlan(
     );
     added.push(`Filled ${words}`);
   }
-  const p = addPlanText(next, parsed.clean, input, now, parsed.read);
+  const p = addPlanText(next, parsed.clean, input, now, parsed.joint);
   next = p.case;
   if (p.added) added.push(`+${p.added} plan item${p.added === 1 ? "" : "s"}`);
   for (const id of parsed.plan.procedure?.setupIds ?? []) {
@@ -1286,13 +1298,14 @@ export function undoEvent(c: GasCase, index: number, now: Date): GasCase {
     ? c.checklist.filter((i) => i.source !== e.source || i.done)
     : c.checklist;
   const stillThere = (s: string) => checklist.some((i) => i.source === s);
+  const { plan: _, ...done } = e;
+  const off = withoutPlan({ ...c, draft: draft as unknown as AcgmeCase }, index);
   const next: GasCase = {
-    ...c,
-    draft: draft as unknown as AcgmeCase,
+    ...off,
     checklist,
     setupIds: c.setupIds.filter((s) => s !== e.source || stillThere(s)),
-    history: c.history.map((h, k) =>
-      k === index ? { ...h, undone: true } : h,
+    history: off.history.map((h, k) =>
+      k === index ? { ...done, undone: true } : h,
     ),
   };
   return {
@@ -1321,12 +1334,13 @@ export function redoEvent(c: GasCase, before: GasCase, index: number, now: Date)
   for (const { field } of e.fields ?? [])
     if (same(draft[field], undone[field])) draft[field] = was[field];
   const said = c.history.map((h) => h.added).lastIndexOf(`undid: ${e.added}`);
+  const again = withPlanAgain(c, e, before, after);
   const back: GasCase = {
-    ...c,
+    ...again,
     draft: draft as unknown as AcgmeCase,
     checklist,
     setupIds: [...new Set([...before.setupIds, ...c.setupIds])],
-    history: c.history
+    history: again.history
       .map((h, k) => (k === index ? e : h))
       .filter((_, k) => k !== said),
     updatedAt: iso(now),

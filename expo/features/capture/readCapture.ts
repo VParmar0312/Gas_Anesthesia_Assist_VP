@@ -22,6 +22,7 @@ import {
   childFromBand,
   noteProcedure,
   ownAges,
+  type ParsedPlan,
   parsePlanText,
   withoutKin,
 } from "../../content/acgme/parsePlan";
@@ -35,6 +36,8 @@ import {
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
 import { readPeople } from "../../content/acgme/savedName";
+import type { GasCase } from "../../content/caseWorkspace";
+import { withNote } from "../../content/planRead";
 
 export type CaptureKind = "board" | "note" | "detail";
 type Options = { kind?: CaptureKind; dictation?: boolean };
@@ -53,17 +56,58 @@ const titled = new RegExp(
 const numberedCases =
   /\b(?:1st|first)\s+case\b.*\b(?:2nd|second)\s+case\b|\bcase\s*#?1\b.*\bcase\s*#?2\b/is;
 
+const cut = (line: string) =>
+  line
+    .split(/;|(?:,|\band\b)?\s*\bthen\b/i)
+    .filter((p) => /\w/.test(p));
 /** B03: one typed line that holds two patients ("…; TURP 71M", "…, then TURP 71M"), cut only where every part names
  * its own case and one age, so no fact can land on the other patient. Otherwise the line stays whole. */
 function splitPatients(line: string): string[] {
   if (!mixesPatients(line)) return [line];
-  const parts = line
-    .split(/;|(?:,|\band\b)?\s*\bthen\b/i)
-    .filter((p) => /\w/.test(p));
+  const parts = cut(line);
   return parts.every((p) => ageOf(p) && !mixesPatients(p) && namedCase(p))
     ? parts
     : [line];
 }
+
+type Part = { line: string; index: number; said: string };
+/** Each line of the text without its names, a line of two patients in its parts, with the same words as typed. */
+function partsOf(clean: string, raw: string): Part[] {
+  const lines = raw.split(/\r?\n/);
+  return clean.split("\n").flatMap((line, index) => {
+    const parts = splitPatients(line);
+    if (parts.length === 1) return [{ line, index, said: lines[index] ?? line }];
+    // S-760: whose each number is, is read as typed here too. Where the typed line falls apart otherwise, nothing says what
+    // stood for a name, so the part has no weight.
+    const typed = cut(lines[index] ?? "");
+    return parts.map((part, i) => ({
+      line: part,
+      index,
+      said: typed.length === parts.length ? typed[i] : part.includes("[NAME]") ? part.replace(/\d[\d.]* ?(?:kg|kilo|lb|pound)\w*/gi, " ") : part,
+    }));
+  });
+}
+
+/** B03: more than one patient in the text: two ages, two ASA classes, or lines that name different cases. */
+function patientsIn(parts: Part[], clean: string, raw: string, staff: string[]) {
+  const written = parts.filter((p) => p.line.trim() && !isHeading(p.line));
+  const named = written.map((p) => namedCase(p.line));
+  // The typed text has to agree: there "Temp 99 F" is a temperature, which the tag [AGE>89] has lost.
+  const mixed = mixesPatients(clean) && mixesPatients(withoutKin(raw));
+  // One line with every fact, and another case word on its own line, is one patient's case: nothing there shows a second
+  // patient ("Total thyroidectomy 45F GETA asa 2", then "neck dissection").
+  const own = written.map((p) => !!ageOf(p.line) || /\basa\s*[1-6iv]/i.test(p.line));
+  const facts = written.filter(
+    (p, i) => own[i] || parseBoardLine(p.line, staff)?.anesthesia.length,
+  ).length;
+  const several =
+    mixed ||
+    numberedCases.test(clean) ||
+    (new Set(named.filter(Boolean)).size > 1 && facts !== 1);
+  return { written, named, mixed, own, several };
+}
+/** The same for Paste a plan, whose text the resident may have changed. */
+export const holdsSeveral = (clean: string, raw: string, staff: string[]) => patientsIn(partsOf(clean, raw), clean, raw, staff).several;
 
 export function readCapture(
   text: string,
@@ -80,9 +124,7 @@ export function readCapture(
   // B01: lines that look like a case and gave no row, named to the resident by line number and time only.
   const unread: UnreadLine[] = [];
   const cleanLines = clean.split("\n");
-  const parts = cleanLines.flatMap((line, index) =>
-    splitPatients(line).map((part) => ({ line: part, index })),
-  );
+  const parts = partsOf(clean, raw);
   // S-479, S-670: who the attending is, is read on the text as typed: the mask has made "Dr. Okafor" and a patient's cell alike [NAME].
   const said = readPeople(raw, staff);
   const attendingOn = (index: number) => {
@@ -91,11 +133,11 @@ export function readCapture(
   };
   let slots = 0;
   let columns = "";
-  for (const { line, index } of parts) {
+  for (const { line, index, said: asTyped } of parts) {
     if (isHeading(line)) columns = line;
-    // S-690: where the line is one patient's, whose each number is, is read on the words as typed.
     const whole = parts.filter((p) => p.index === index).length === 1;
-    const read = readBoard(line, staff, columns, whole ? lines[index] : undefined);
+    // S-690: whose each number is, is read on the words as typed.
+    const read = readBoard(line, staff, columns, asTyped);
     const [row] = read.lines;
     if (!row) {
       for (const u of read.unread) unread.push({ ...u, line: index + 1 });
@@ -103,9 +145,9 @@ export function readCapture(
       continue;
     }
     rowLines.push(index);
-    if (row.ageBand && !ageOf(whole ? lines[index] : line)) delete row.ageBand;
+    if (row.ageBand && !ageOf(asTyped)) delete row.ageBand;
     if (slot.test(line) || (row.ageBand && row.anesthesia.length)) slots++;
-    if (ownAges(line, whole ? lines[index] : line).includes("[AGE>89]") && !mixesPatients(line))
+    if (ownAges(line, asTyped).includes("[AGE>89]") && !mixesPatients(line))
       row.ageBand = ageBandFromMonths(90 * 12);
     if (whole) {
       const theirs = attendingOn(index);
@@ -116,21 +158,7 @@ export function readCapture(
     removed.push(...row.findings.map((f) => f.type));
     rows.push({ ...row, findings: [] });
   }
-  // B03: more than one patient in the text: two ages, two ASA classes, or lines that name different cases.
-  const written = parts.filter((p) => p.line.trim() && !isHeading(p.line));
-  const named = written.map((p) => namedCase(p.line));
-  // The typed text has to agree: there "Temp 99 F" is a temperature, which the tag [AGE>89] has lost.
-  const mixed = mixesPatients(clean) && mixesPatients(withoutKin(raw));
-  // One line with every fact, and another case word on its own line, is one patient's case: nothing there shows a second
-  // patient ("Total thyroidectomy 45F GETA asa 2", then "neck dissection").
-  const own = written.map((p) => !!ageOf(p.line) || /\basa\s*[1-6iv]/i.test(p.line));
-  const facts = written.filter(
-    (p, i) => own[i] || parseBoardLine(p.line, staff)?.anesthesia.length,
-  ).length;
-  const several =
-    mixed ||
-    numberedCases.test(clean) ||
-    (new Set(named.filter(Boolean)).size > 1 && facts !== 1);
+  const { written, named, mixed, own, several } = patientsIn(parts, clean, raw, staff);
   // The board reading is offered only where every line is one patient's own case.
   const separate =
     several &&
@@ -203,6 +231,15 @@ export function readCapture(
     removed,
     chart,
   };
+}
+
+/**
+ * S-760: `r.parsed` for the case that the text is added to: its age and weight are read with what the case says. Asked for the
+ * case as it is when it is saved; the text as typed is only read here.
+ */
+export function readOnto(c: GasCase, r: ReturnType<typeof readCapture>, text: string): ParsedPlan {
+  const raw = oneSpelling(text.trim());
+  return { ...r.parsed, joint: withNote(c, r.parsed.clean, r.chart ? planTextFrom(splitPreChart(raw)) : raw, r.several) };
 }
 
 /** S-460: what the review strip counts. A note counts the tags it shows: `removed` also holds what the board reader found

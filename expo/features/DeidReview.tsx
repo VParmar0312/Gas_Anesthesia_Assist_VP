@@ -1,7 +1,8 @@
 /**
  * E-04: review what de-identification hid before anything is kept or sent. Counts by type, the original with each
  * hidden span highlighted (tap to restore a word that is not an identifier, tap again to hide it), the clean text that
- * will be used, and a field to hide anything the check missed. Accept hands only the clean text to the caller.
+ * will be used, and a field to hide anything the check missed. Accept hands over the clean text, the one to keep, and
+ * Review.typed, which is only read.
  */
 import React, { useMemo, useState } from "react";
 import { Text, View } from "react-native";
@@ -18,7 +19,7 @@ export default function DeidReview({
 }: {
   text: string;
   keepNames: string[];
-  onAccept: (clean: string) => void;
+  onAccept: (clean: string, typed: string) => void;
 }) {
   const t = useTheme();
   const [choices, setChoices] = useState<ReviewChoices>(noChoices);
@@ -105,7 +106,7 @@ export default function DeidReview({
           setMissed("");
         }}
       />
-      <Button title="Use this text" onPress={() => onAccept(review.clean)} />
+      <Button title="Use this text" onPress={() => onAccept(review.clean, review.typed)} />
     </Card>
   );
 }

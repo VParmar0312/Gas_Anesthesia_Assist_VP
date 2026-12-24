@@ -29,6 +29,8 @@ export type ParsedPlan = ParsedCase & {
   asked?: boolean;
   /** S-690: the age and the weight in the words as typed ("4 yo, 17 kg"), "" for neither: for GasCase.planRead. */
   read?: string;
+  /** S-760: the same of the case this text is added to, read together with it (planRead.ts). */
+  joint?: string;
 };
 
 export const LB_TO_KG = 0.45359237;
@@ -76,7 +78,7 @@ const DONOR_LEAD = leads("donor");
 const SPOKEN = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven)teen)";
 /** A child or teenager, by age or word. */
 const KID = new RegExp(String.raw`(?<!ty[ -])\b${SPOKEN}[ -]years?[ -]old|\b(?:\d|1[0-7])[ -]?(?:yo|y\/o|y\.o\.?|yrs?|years?|y)(?:[ -]?old)? ?[mf]?(?!\w)(?![ \t]+(?:ago|after|post))|\b(?:\d|1[0-7])[mf]\b|\b(?:toddler|child|(?<!\b(?:baby|newborn|neonate|infant|preemie|twin) )(?:boy|girl))\b`, "i");
-const HIS = String.raw`(?:(?:his|her|the|foster|bio(?:logical)?|birth|adoptive|step)[ \t]+)*`;
+const HIS = String.raw`(?:(?:his|her|the|(?:pt|patient)['’]?s|legal|foster|bio(?:logical)?|birth|adoptive|step)[ \t]+)*`;
 /** A child's line: the number in a parent's words, up to the comma or the child's own age ("110 kg dad with 6 yo 22 kg"). */
 const STATES = "bedside|present|consent|says|states|reports";
 const THEIRS = new RegExp(
@@ -109,6 +111,8 @@ const CLOSES = new RegExp(String.raw`^[ \t]*(?:${AGE}[ \t]+)?${HIS}(?:${RELATIVE
 const EITHERS = new RegExp(String.raw`^[ \t]+${HIS}(?:${RELATIVE}|${PARENT})(?!\w)${ONLY_THERE}`, "i");
 /** "mom obese, 120 kg", "wife diabetic 82 kg", "mom with OSA, 120 kg". */
 const KIN_ILL = new RegExp(String.raw`${KIN}(?:${GROWN_AGE})?(?:obese|heavy|diabetic|smoker|(?:with|w\/|has)(?!\w)[^,;.\d\n]*)[ \t,(]*(?:(?:is|wt|weight|weighs)[ \t:]+)*$`, "i");
+/** S-760: of these a relative who is no parent is never the patient, whatever the line is about: "C/S, sister obese, 82 kg". */
+const RELATIVE_ILL = new RegExp(String.raw`${KIN.replace(`|${PARENT}`, "")}(?:${GROWN_AGE})?(?:obese|heavy|diabetic|smoker)[ \t,(]*(?:(?:is|wt|weight|weighs)[ \t:]+)*$`, "i");
 /** "wife Linda, 82 kg": the relative's name. */
 const KIN_NAME = new RegExp(String.raw`(?<!\w)((?:${RELATIVE}|${PARENT})[ \t]+)((?:\(?\p{L}[\p{L}'’-]+\)?[ \t]*){1,2})`, "giu");
 const unnamed = (text: string) =>
@@ -243,8 +247,8 @@ const ONLY_SAID =
 const EX_PREEMIE = /\b(?:ex|former)[- ]?(?:pree?m\w*|\d\d ?-?w\w*)/gi;
 /** Words that name no operation: people, a birth and why or how it went, the anesthetic, small words. Anything else left on a line may name one. */
 const NO_OPERATION =
-  /\b(?:failure to progress|arrest of \w+|nuchal cord|(?:delayed )?cord (?:gas(?:es)?|clamping)|skin[- ]to[- ]skin|pre-?eclampsia|pre-?e|eclampsia|hellp|nr?fht|nrfhr|ftp|cpd|fetal distress|decels?|abruption|previa|macrosomia|category|methergine|hemabate|pitocin|oxytocin|txa|ebl|qbl|npo|retained|products|ml|units?|given|fine|stable|doing|vtx|\d[\w.:/]*|g\d+ ?p\d+|kgs?|kilo\w*|lbs?|pounds?|oz|gms?|g|grams?|wks?|weeks?|weekers?|mos?|months?|days?|years?|old|yo|y\/o|[mfab]|male|female|wom[ae]n|m[ae]n|lady|do|d\/o|boy|girl|baby(?:boy|girl)?|bb|bg|nb|twins?|triplets?|newborn|neonat(?:e|al)|infant|child|toddler|pree?m(?:ie|ature)?|preterm|term|ex|dol|mom|mum|mother|maternal|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|moc|foc|wt|weigh\w*|vigorous|viable|healthy|well|crying|just|recently|born|deliver\w*|birth|out|apgars?|nicu|nursery|breech|vertex|transverse|iugr|sga|lga|bedside|home|here|present|anxious|worried|aware|consent\w*|signed|mh|susceptible|holding|with|and|for|after|s\/p|of|on|in|at|to|the|her|his|an?|is|now|today|yesterday|prior|previous|expected|est(?:imated)?|efw|pt|patient|repair|repeat|manual|removal|placement|actual|emergen\w*|urgent|stat|crash|primary|bleeding|asa|under|spinal|epidural|cse|geta?|ga|general|mac|lma|rsi|post-?partum|ppd\d*|pregnant|or|rm|room)(?!\w)/gi;
-const MOTHER_OPS = new RegExp(MOTHER_OP.source, "gi");
+  /\b(?:failure to progress|arrest of \w+|nuchal cord|(?:delayed )?cord (?:gas(?:es)?|clamping)|skin[- ]to[- ]skin|pre-?eclampsia|pre-?e|eclampsia|hellp|nr?fht|nrfhr|ftp|cpd|fetal distress|decels?|abruption|previa|macrosomia|category|methergine|hemabate|pitocin|oxytocin|txa|ebl|qbl|npo|retained|products|ml|units?|given|fine|stable|doing|vtx|\d[\w.:/]*|g\d+ ?p\d+|kgs?|kilo\w*|lbs?|pounds?|oz|gms?|g|grams?|wks?|weeks?|weekers?|mos?|months?|days?|years?|old|yo|y\/o|[mfab]|male|female|wom[ae]n|m[ae]n|lady|do|d\/o|boy|girl|baby(?:boy|girl)?|bb|bg|nb|twins?|triplets?|newborn|neonat(?:e|al)|infant|child|toddler|pree?m(?:ie|ature)?|preterm|term|ex|dol|(?:step-?)?(?:mom|mum|mother|dad|father)|maternal|parents?|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|moc|foc|wt|weigh\w*|vigorous|viable|healthy|well|crying|just|recently|born|deliver\w*|birth|out|apgars?|nicu|nursery|breech|vertex|transverse|iugr|sga|lga|bedside|home|here|present|anxious|worried|aware|consent\w*|signed|mh|susceptible|holding|with|and|for|after|s\/p|of|on|in|at|to|the|her|his|an?|is|now|today|yesterday|prior|previous|expected|est(?:imated)?|efw|pt|patient|repair|repeat|manual|removal|placement|actual|emergen\w*|urgent|stat|crash|primary|bleeding|asa|under|spinal|epidural|cse|geta?|ga|general|mac|lma|rsi|post-?partum|ppd\d*|pregnant|or|rm|room)(?!\w)/gi;
+const [MOTHER_OPS, MOTHER_STATES] = [MOTHER_OP, MOTHER_STATE].map((x) => new RegExp(x.source, "gi"));
 const CLAUSE = /[,;.\n]|\s[-/|]\s/;
 /** "T&A", "I+D", looked for before NO_OPERATION takes the single letter A. */
 const TWO_LETTERS = /\b(?:(?!l ?& ?d)[a-z] ?[&+] ?[a-z]|t and a)\b/i;
@@ -314,7 +318,13 @@ type Kind = "now" | "plain" | "thing" | "parent" | "relative" | "newborn" | "uns
 type Weighed = { kg: number; metric: boolean; words: string; kind: Kind; bw?: boolean; donor?: boolean; its?: boolean };
 /** Those that could be a patient's, and so tell a baby from a grown person. */
 const couldBeTheirs = (found: Weighed[]) => found.filter((f) => !["change", "other", "thing", "relative"].includes(f.kind));
-const caseOf = (text: string, theirs: Weighed[]) => whoseCase(text, theirs.some((f) => f.kg < 20), theirs.some((f) => f.kg >= 20));
+const ANOTHER = [PARENT_WORD, NEWBORN_WORD, BABY_WORD, ADULT];
+function caseOf(text: string, theirs: Weighed[]) {
+  const all = theirs.map((f) => f.kg), [least, most] = [Math.min(...all), Math.max(...all)];
+  // "4yo 17 kg, wt today 21 kg": a child who grew past 20 kg, not a baby and a grown person.
+  if (least < 20 && most >= 20 && most <= 1.5 * least && KID.test(text) && !ANOTHER.some((x) => x.test(text))) return undefined;
+  return whoseCase(text, least < 20, most >= 20);
+}
 
 const CHILD_YEARS = /\b(?:\d|1[01])[ -]?(?:yo|y\/o|y\.o\.?|yrs?|years?|y)(?:[ -]?old)? ?[mf]?(?!\w)|\b(?:\d|1[01])[mf]\b/gi;
 const CHILD_OLD = /\b(?:\d|1[0-7])[ -]?(?:yo|y\/o|(?:years?|yrs?)[ -]old)\b/i;
@@ -436,7 +446,7 @@ function weightsOn(text: string): Weighed[] {
     else if (kid && THEIRS.test(before)) kind = "relative";
     // "6 yo T&A, mom 31F, 82 kg", "6 yo T&A, 82 kg mom": so heavy, it is not the child's.
     else if (kid && kg >= 50 && (KIN_BY.test(before) || KIN_ILL.test(before) || KIN_AFTER.test(after))) kind = "relative";
-    else if (!kid && kg >= 20 && (RELATIVE_BY.test(before) || (adults && (KIN_BY.test(before) || KIN_ILL.test(before))))) kind = "relative";
+    else if (!kid && kg >= 20 && (RELATIVE_BY.test(before) || RELATIVE_ILL.test(before) || (adults && (KIN_BY.test(before) || KIN_ILL.test(before))))) kind = "relative";
     else if (!kid && kg >= 20 && (OPENS.test(before) || CLOSES.test(after) || (twoAges && OPENS_AGED.test(before))) && (RELATIVE_AFTER.test(after) || (adults && KIN_AFTER.test(after)))) kind = "relative";
     else if (adults && !kid && kg >= 20 && OPENS.test(before) && EITHERS.test(after)) kind = "unsure";
     else if (PAST_LEAD.test(before)) kind = "other";
@@ -502,6 +512,60 @@ export function findWeightKg(text: string): [number, string] | undefined {
 export function weightSaid(text: string): string | undefined {
   const w = ownWeight(text);
   return w && `${w.kind === "now" ? "now " : ""}${w.kg} kg`;
+}
+
+/** Of the mother's operations, those that are no birth: there "mom" in a later note is the patient's own mother. */
+const NO_BIRTH = /\b(?:hysterectomy|d ?(?:&|\+|and) ?[ce]|b?tl|tubal|uterine artery emboli[sz]ation|mastitis|breast abscess)(?!\w)/gi;
+/** The family of a woman who gives birth herself: "her mom", not "mom" alone. */
+const HER_FAMILY = /\b(?:(?:(?:her|his|foster|adoptive|(?:pt|patient)['’]?s)[ \t]+)+(?:mom|mum|mother)|step-?(?:mom|mum|mother|dad|father)|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|foc)\b/gi;
+const IN_LAW = /\b(?:mom|mum|mother|dad|father)[- ]in[- ]law\b/gi;
+const HER_MOTHER = /\b(?:mom|mum|mother|maternal|moc)\b/gi;
+/**
+ * S-760: a note for a case that has its operation already, so that each word of family is read for who it is. For another
+ * operation than a mother's, hers is left out ("mom G2P1 82 kg, C/S yesterday"). On a mother's own, a parent's word is read as
+ * the patient, so her family is called a sister, who never is ("hysterectomy 52F", then "her mom is 66 kg"). `hers`: an age
+ * could be the patient's.
+ */
+export function familyAside(operation: string, typed: string, hers: (age: string) => boolean): string {
+  const note = typed.replace(IN_LAW, "sister");
+  if (!operation || !PARENT_WORD.test(note)) return note;
+  if (!MOTHER_OP.test(operation)) return over(note, MOTHER_OPS, MOTHER_STATES);
+  const family = note.replace(HER_FAMILY, "sister");
+  const another = (family.match(KIN_AGES) ?? []).some((age) => !hers(age));
+  return another || !MOTHER_OP.test(operation.replace(NO_BIRTH, " ")) ? family.replace(HER_MOTHER, "sister") : family;
+}
+
+const MASKED_WEIGHT = /(?<![\d.])(\d{1,3}(?:\.\d+)?) ?(kg|kilo|lb|pound)\w*/gi;
+/** S-760: a text without each weight that follows a name on its line, unless it is said to be a weight or today's. */
+export const withoutNamed = (text: string) =>
+  text.replace(/(?<=\[NAME\][^\n]*)(?<!\b(?:wt|weight|weighs|now|today)[ \t:]*)(?<![\d.])\d{1,3}(?:\.\d+)? ?(?:kg|kilo|lb|pound)\w*(?![ \t]*(?:now|today)\b)/gi, (m) => " ".repeat(m.length));
+/** S-760: an operation's name as kept may hold the numbers of its line ("hernia repair 5 kg 2 mo old"), true of that day only. */
+export const withoutNumbers = (operation: string) => over(operation, MASKED_WEIGHT, GROWN_AGES, CHILD_YEARS, BABY_AGES).trim();
+const MASKED_AGE = new RegExp(String.raw`(\[NAME\][ \t,:(]*(?:is[ \t]+)?)${ADULT.source}`, "gi");
+const PATIENTS_AGE = [ADULT, KID, BABY_AGE, NEWBORN_WORD];
+/**
+ * S-760: a text that names were taken out of, where nothing else is left of it, without a weight that may be a relative's:
+ * "stepmom 89 kg" became "[NAME] 89 kg". The patient's own name stands before the patient's age.
+ */
+export function withoutMasked(text: string): string {
+  if (!text.includes("[NAME]")) return text;
+  const child = [KID, BABY_AGE, NEWBORN_WORD].some((x) => x.test(text));
+  const own = text.replace(MASKED_WEIGHT, (words, n: string, unit: string, at: number) => {
+    const line = text.slice(text.lastIndexOf("\n", at) + 1, at), name = line.lastIndexOf("[NAME]");
+    const between = name < 0 ? "" : line.slice(name + 6);
+    const gone = " ".repeat(words.length);
+    // "6yo T&A, [NAME] 44F, 89 kg", "45M TKA [NAME] 82 kg". In "45M TKA [NAME], 82 kg" the name is the surgeon's.
+    const beside = name >= 0 && (child ? /^[\s,:(]*$/ : /^[\s:(]*$/).test(between.replace(ADULT, "").replace(/\b(?:is|wt|weight|weighs)\b/gi, ""));
+    const aged = PATIENTS_AGE.some((x) => x.test(text.slice(0, at - between.length)));
+    if (beside && aged) return gone;
+    // So heavy, and beside a name without the child's own age, it is not the child's: "[NAME] obese 120 kg", "89 kg [NAME]".
+    const heavy = Number(n) * (/^[lp]/i.test(unit) ? LB_TO_KG : 1) >= 50;
+    const named = (name >= 0 && !KID.test(between)) || /^[ \t]*\[NAME\]/.test(text.slice(at + words.length));
+    return child && heavy && named ? gone : words;
+  });
+  // A grown person's age beside a name, after the child's own: "6yo T&A, [NAME] 44F".
+  return own.replace(MASKED_AGE, (words, name: string, at: number) =>
+    [KID, BABY_AGE, NEWBORN_WORD].some((x) => x.test(own.slice(own.lastIndexOf("\n", at) + 1, at))) ? name + " ".repeat(words.length - name.length) : words);
 }
 
 /** Height with a unit: "175 cm", "1.75 m", "5'10\"", "5 ft 10 in", "68 inches". */

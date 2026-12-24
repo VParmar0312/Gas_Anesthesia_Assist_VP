@@ -87,6 +87,7 @@ import * as Clipboard from "expo-clipboard";
 import AiAsk from "../AiAsk";
 import {
   readCapture,
+  readOnto,
   removedShown,
   attendingCandidates,
   type CaptureKind,
@@ -511,9 +512,10 @@ function CapturePage() {
             throw Error("The case is no longer in Plan.");
           return current.map((c) => {
             if (c.id !== into) return c;
+            const onto = readOnto(c, r, text);
             const local = attending
-              ? { ...parsed, plan: { ...parsed.plan, attending } }
-              : parsed;
+              ? { ...onto, plan: { ...onto.plan, attending } }
+              : onto;
             const result = enrichFromPlan(
               c,
               local,

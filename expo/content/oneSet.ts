@@ -20,6 +20,7 @@ import {
   type GasCase,
 } from "./caseWorkspace";
 import { applyPlanTemplate, type PlanForm } from "./planForm";
+import { ofBoth } from "./planRead";
 import type { CaseLists } from "./storedCase";
 import { dateTitle } from "../utils/dayTitle";
 
@@ -258,16 +259,15 @@ export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
   const differs = (k: string) => !alike(own[k], other[k]) || never(stays, k);
   const gone = Object.keys(WORDS).filter((k) => !blank(other[k]) && !never(goes, k) && (differs(k) || (k === "asa" && differs("emergency"))));
   const [plan, had] = [stays.planForm, goes.planForm];
+  const planRead = ofBoth(stays, goes);
   const sections = Object.keys({ ...plan?.notes, ...had?.notes }) as (keyof PlanForm["notes"])[];
   const next: GasCase = {
     ...stays,
     notes: bothTexts(stays.notes, goes.notes),
     planText: bothTexts(stays.planText, goes.planText),
-    typed: stays.typed ?? goes.typed,
-    // "" is an answer too: the plan says neither.
-    planRead: [stays, goes].some((c) => c.planRead !== undefined)
-      ? (bothTexts(stays.planRead ?? stays.planText, goes.planRead ?? goes.planText) ?? "")
-      : undefined,
+    // S-760: planRead, where there is one, has the typed words too.
+    typed: planRead === undefined ? (stays.typed ?? goes.typed) : undefined,
+    planRead,
     planForm: plan && had
       ? { ...applyPlanTemplate(plan, { ...had, id: "", name: "" }, now), notes: Object.fromEntries(sections.map((s) => [s, bothTexts(plan.notes[s], had.notes[s]) ?? ""])) }
       : (plan ?? had),

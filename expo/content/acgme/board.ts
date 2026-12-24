@@ -245,9 +245,16 @@ export function clearAge(
 /** S-641, S-690: the patient's age and weight for the case page's calculators ("4 yo, 17 kg"), read with the words as typed;
  * "" for neither. An age over 89 is an identifier, and an age of another band than the case's is somebody else's. */
 export function measuresRead(line: string, typed: string, ageBand?: string): string {
+  const age = ageSaid(line, typed);
+  const own = age && ageBandFromMonths(clearAge(age)!.months) === ageBand;
+  return [own && age, weightSaid(typed)].filter(Boolean).join(", ");
+}
+
+/** The words of the patient's age, under 90, as they read again on their own: "14 wk" alone could be a pregnancy's. */
+export function ageSaid(line: string, typed = line): string | undefined {
   const age = clearAge(line, typed);
-  const own = age && age.months < 90 * 12 && ageBandFromMonths(age.months) === ageBand;
-  return [own && age.text.trim(), weightSaid(typed)].filter(Boolean).join(", ");
+  if (!age || age.months >= 90 * 12) return undefined;
+  return [age.text.trim(), `${age.text.trim()} old`].find((t) => clearAge(t)?.months === age.months);
 }
 
 /** S-341: words that make a later "15 M" metres or a count. */

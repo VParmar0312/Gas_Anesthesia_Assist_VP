@@ -8,6 +8,7 @@
 import type { GasCase } from "./caseWorkspace";
 import { findHeightCm, findWeightKg } from "./acgme/parsePlan";
 import { clearAge } from "./acgme/board";
+import { planWords } from "./planRead";
 import { toolDefinitions, type ToolDefinition } from "./tools";
 // E-16: a weight field that asks for another basis never takes the measured weight (one rule, shared with U4.8).
 import { OTHER_WEIGHT } from "./weightBasis";
@@ -41,10 +42,15 @@ export function caseMeasures(c: GasCase): CaseMeasures {
   // S-477: the checklist holds the plan's own lines. One of them alone ("60 kg", its "IBW" on the line above) never gives
   // the weight that the whole plan left unclear. S-692: the plan itself is read, also when it is one line.
   const plan = ` ${words(c.planText ?? "")} `;
-  const ofPlan = new Set(c.checklist.filter((i) => i.from === "plan" && plan.includes(` ${words(i.text)}${i.text.endsWith("…") ? "" : " "}`)).map((i) => i.text));
-  for (const t of caseTexts(c)) {
-    // S-690: nor whose a number is once names are out of the plan ("foster mom 44F 89 kg"), so what was read before is taken.
-    const own = t === c.planText ? (c.planRead ?? t) : ofPlan.has(t) ? "" : t;
+  // S-760: nor does a ticked line of a plan that was undone.
+  const undone = new Set(c.history?.filter((e) => e.undone && e.source).map((e) => e.source));
+  const ofPlan = new Set(c.checklist.filter((i) => i.from === "plan" && ((undone.has(i.source) && !i.edited) || plan.includes(` ${words(i.text)}${i.text.endsWith("…") ? "" : " "}`))).map((i) => i.text));
+  // S-690: nor whose a number is once names are out of the plan ("foster mom 44F 89 kg"), so what was read before is taken.
+  const read = planWords(c);
+  // S-760: read also where an undo left no text.
+  const texts = c.planText || !read ? caseTexts(c) : [read, ...caseTexts(c)];
+  for (const t of texts) {
+    const own = t === c.planText ? (read ?? "") : ofPlan.has(t) ? "" : t;
     if (m.weightKg === undefined) {
       const w = findWeightKg(own);
       if (w) {

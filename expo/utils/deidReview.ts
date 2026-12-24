@@ -22,6 +22,11 @@ export type Segment =
 export type Review = {
   /** The text that may be kept or sent. */
   clean: string;
+  /**
+   * S-760: the original without the numbers the resident hid, only to tell whose age and weight each one left is; never
+   * kept. Other hidden words stay in it, for "mom" is what says that a weight is hers.
+   */
+  typed: string;
   /** Spans hidden in the clean text, in order. */
   hidden: Finding[];
   /** The original text cut into segments for highlighting. */
@@ -86,11 +91,15 @@ export function applyReview(
   }
   if (pos < text.length)
     segments.push({ kind: "plain", text: text.slice(pos) });
-  let clean = text;
-  for (const f of [...hidden].reverse())
-    clean = clean.slice(0, f.start) + `[${f.type}]` + clean.slice(f.end);
+  const without = (gone: Finding[]) => {
+    let rest = text;
+    for (const f of [...gone].reverse())
+      rest = rest.slice(0, f.start) + `[${f.type}]` + rest.slice(f.end);
+    return rest;
+  };
   return {
-    clean,
+    clean: without(hidden),
+    typed: without(hidden.filter((f) => "byResident" in f && /\d/.test(f.text))),
     hidden,
     segments,
     restoredCount: restoredSpans.length,
