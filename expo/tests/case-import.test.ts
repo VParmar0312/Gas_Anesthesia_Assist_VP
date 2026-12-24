@@ -54,6 +54,11 @@ test("rows become cases with no identifier, duplicates and undated rows are skip
     existing,
     { yearInProgram: 2, site: "Main OR", attending: "" },
     () => 0.42,
+    [],
+    undefined,
+    [],
+    // S-568: nothing in this list says what 01/11/2027 is, so the resident does.
+    "month",
   );
   assert.deepEqual(
     columns.map((c) => c.as),

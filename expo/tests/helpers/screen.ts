@@ -36,6 +36,14 @@ const KIT = {
   useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),
 };
 
+/** Each file once: a test may open hundreds of screens. */
+const compiled = new Map<string, string>();
+const compile = (path: string) =>
+  ts.transpileModule(readFileSync(path, "utf8"), {
+    fileName: path,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  }).outputText;
+
 /** For `modules`: another file's own parts, drawn with the screen instead of being names. */
 export const DRAWN = {};
 /** `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. */
@@ -139,10 +147,8 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     if (loaded.has(path)) return loaded.get(path);
     const exports = {};
     loaded.set(path, exports);
-    const js = ts.transpileModule(readFileSync(path, "utf8"), {
-      fileName: path,
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    if (!compiled.has(path)) compiled.set(path, compile(path));
+    const js = compiled.get(path)!;
     const need = (name: string) => {
       const own = /^(\.|@\/)/.test(name);
       const full = own ? (name.startsWith("@/") ? join(ROOT, name.slice(2)) : resolve(dirname(path), name)) : name;

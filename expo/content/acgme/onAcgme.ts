@@ -46,6 +46,8 @@ export function addedNote(
 
 /** S-516: a case can take the resident's word only when the list says which one it is (caseImport.ts certain). */
 const WHICH = "could be more than one case in your log";
+/** S-567: why a case switched on stays: a detail corrected in Gas can make another line look like a new case. */
+export const ANOTHER_LINE = "another line of the list may be this case";
 
 /**
  * S-516: why a row's case, in Gas already, stays as it is. It stands after "Stays as it is:" and after a count. `could`:

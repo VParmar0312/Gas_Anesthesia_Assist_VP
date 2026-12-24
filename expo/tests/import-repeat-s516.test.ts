@@ -311,7 +311,7 @@ test("S-434: the notice names a case of the same day and operation or shape, eac
   assert.deepEqual(read(list(line(1, "Hernia repair")), [{ ...other, sample: true } as AcgmeCase]), [[undefined, undefined]]);
   assert.deepEqual(read(list(line(2, "Hernia repair")), [other]), [[undefined, undefined]], "another day");
   assert.deepEqual(read(list(line(1, "Knee scope")), [other]), [[undefined, undefined]], "another operation");
-  assert.deepEqual(read(list(line(1, "Hernia repair"), line(1, "Hernia repair", 3)), [other]), [[undefined, undefined], ["duplicate", undefined]], "it is the second row");
+  assert.deepEqual(read(list(line(1, "Hernia repair"), line(1, "Hernia repair", 3)), [other]), [[undefined, "G-22222"], ["duplicate", undefined]], "S-567: it looks like the second row, and may be the first");
   const two = [other, here("G-33333", 1, "Hernia repair", { asa: 4 })];
   assert.deepEqual(read(list(line(1, "Hernia repair"), line(1, "Hernia repair", 1)), two).map(([, x]) => x), ["G-22222", "G-33333"]);
   // Gas's own list from another phone has other labels for the same cases.
@@ -407,18 +407,19 @@ test("S-434 review: a case freed by Another patient is named on the row it may b
   s.question()!.onAnswer("Some");
   const same = () => s.checks("Same case: leave it out");
   const another = () => s.checks("Another patient: add it")[0];
-  assert.equal(same().length, 0);
+  // S-567: named before anything is tapped, with the line that looks like it too.
+  assert.match(s.cards()[1], /Similar case already in your log: Hernia repair .*ASA 2.*\. Line 3 looks like it too\./);
   another().onPress();
   assert.match(s.cards()[1], /Similar case already in your log: Hernia repair/);
+  assert.doesNotMatch(s.cards()[1], /Line 3/);
   same()[0].onPress();
   s.checks("On ACGME")[0].onPress();
   assert.equal(s.go()!.title, "Add 1: not on ACGME · mark 1 already in Gas");
-  // Taken back: line 3 is that case again, so line 2 is to add, with no answer of its own.
+  // Taken back: line 2 is still that case by the resident's word, and line 3 says that it is left out as the same one.
   another().onPress();
-  assert.deepEqual([same().length, s.go()!.title], [0, "Add 1: not on ACGME"]);
+  assert.deepEqual([same()[0].checked, s.go()!.title], [true, "Mark 1 on ACGME"]);
+  assert.match(s.cards()[2], /Line 2 is left out as the same case too\./);
   another().onPress();
-  assert.equal(same()[0].checked, false);
-  same()[0].onPress();
   s.question()!.onAnswer("Yes, all");
   await s.go()!.action();
   const { log, ready, counted, filing } = now(data);
@@ -558,7 +559,10 @@ const PAIR = { field: "attending", gas: "Mike Jones", acgme: "Jones, Michael" } 
 test("S-516, generated phones: no case is in Gas twice unless added after the notice, Progress is never above the true count, and a word takes a case out of Ready to file", async (t) => {
   const seen: Record<string, number> = {};
   const saw = (what: string) => (seen[what] = (seen[what] ?? 0) + 1);
-  for (let phone = 1; phone <= 40; phone++) {
+  // S-567, S-569: on phones 41 to 240 the resident also corrects a detail of a case once, and has lists with no procedure column.
+  for (let phone = 1; phone <= 240; phone++) {
+    const corrects = phone > 40;
+    const right = new Set<string>();
     let seed = phone * 7919;
     const n = (max: number) => (seed = (seed * 48271) % 2147483647) % max;
     let data = await open(t);
@@ -593,12 +597,15 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
       const chosen = patients.filter(() => n(3) > 0);
       if (!chosen.length) return;
       const own = n(4) === 0;
+      const unnamed = !own && corrects && n(4) === 0;
       const before = now(data);
       const inLog = new Set(before.log.map((c) => who.get(c.caseId)!.n));
       const label = (p: Patient) => `G-P${phone % 9}${"ABCDEFGHJKLM"[p.n]}22`;
       const text = own
         ? acgmeCasesCsv(chosen.map((p) => row(label(p), p.date, { procedure: p.what, asa: p.asa, attending: p.who, site: p.site, ...(p.unsure ? { reconcile: [`${UNSURE}ASA class`] } : {}) } as never)), n(2) > 0)
-        : ["Date,Age,Procedure,Anesthesia,ASA,Site,Attending", ...chosen.map((p) => `${p.date},45,${p.what},General,${p.asa},${p.site},${p.who}`)].join("\n");
+        : unnamed
+          ? ["Date,Age,Anesthesia,ASA,Site,Attending", ...chosen.map((p) => `${p.date},45,General,${p.asa},${p.site},${p.who}`)].join("\n")
+          : ["Date,Age,Procedure,Anesthesia,ASA,Site,Attending", ...chosen.map((p) => `${p.date},45,${p.what},General,${p.asa},${p.site},${p.who}`)].join("\n");
       const s = importer(data);
       await s.read(text);
       const at = (spoken: string) => chosen[Number(/Line (\d+)/.exec(spoken)![1]) - 2];
@@ -619,6 +626,14 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
         assert.ok(x, `phone ${phone}: ${p.what} ${p.date} would be added twice with no notice\n${done.join("\n")}\n${text}`);
         adds.set(i + 2, x);
       });
+      // First, for a tap here can name another case on a row, and its tick goes then.
+      for (const spoken of maybe) {
+        const x = free(at(spoken));
+        if (!x) continue;
+        s.checks("Another patient: add it").find((c) => c.spoken === spoken)!.onPress();
+        adds.set(lineOf(spoken), x);
+        saw("another patient");
+      }
       const extra = new Set<number>();
       for (const spoken of same) {
         const x = free(at(spoken));
@@ -632,13 +647,6 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
           saw("added after the notice");
         }
       }
-      for (const spoken of maybe) {
-        const x = free(at(spoken));
-        if (!x) continue;
-        s.checks("Another patient: add it").find((c) => c.spoken === spoken)!.onPress();
-        adds.set(lineOf(spoken), x);
-        saw("another patient");
-      }
       if (!s.question()) return;
       const answer = ["Yes, all", "No", "Some"][n(3)];
       const one = s.question()!.n === 1 && answer === "Some" ? "Yes, all" : answer;
@@ -649,7 +657,7 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
           if (n(2)) c.onPress();
           else off.add(lineOf(c.spoken));
         }
-      done.push(`${own ? "own list" : "list"}, ${one}: ${s.go()?.title}`);
+      done.push(`${own ? "own list" : unnamed ? "list with no procedure" : "list"}, ${one}: ${s.go()?.title}`);
       if (!s.go()) return;
       await s.go()!.action();
       const after = now(data);
@@ -670,14 +678,30 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
         // The word goes on a patient of the list, and only when every row that is one like it here was switched on.
         const p = who.get(c.caseId)!;
         const why = `phone ${phone}: ${p.what} ${p.site} was marked\n${done.join("\n")}\n${text}\n${JSON.stringify(before.log.filter((x) => x.date === p.date))}`;
-        assert.ok(chosen.includes(p), why);
-        assert.ok(!chosen.some((x, i) => like(p).includes(x) && !adds.has(i + 2) && off.has(i + 2)), why);
+        // A row with the case's own Gas ID is that case, whichever of two alike it is: only its own switch counts.
+        const byId = own ? chosen.findIndex((x) => label(x) === c.caseId) : -1;
+        if (byId < 0) {
+          assert.ok(chosen.includes(p), why);
+          assert.ok(!chosen.some((x, i) => like(p).includes(x) && !adds.has(i + 2) && off.has(i + 2)), why);
+          assert.ok(![...adds].some(([l, x]) => x === p && off.has(l)), `added again and left off, ${why}`);
+        } else assert.ok(!off.has(byId + 2), `the resident left its own row off, ${why}`);
       }
     };
-    for (let step = 0; step < 9; step++) {
+    for (let step = 0; step < (corrects ? 7 : 9); step++) {
       const { log } = now(data);
-      const what = step ? n(7) : 0;
+      const what = step ? n(corrects ? 9 : 7) : 0;
       if (what <= 1) await importList();
+      else if (what > 6) {
+        for (const c of log.filter((x) => !right.has(x.caseId) && n(3) === 0)) {
+          if (c.kind !== "procedure") continue;
+          const to = [{ asa: 1 + (c.asa % 4) }, { asa: 1 + (c.asa % 4) }, { ageBand: "≥65 years" }, { anesthesia: ["MAC / sedation"] }, { category: "Vaginal delivery" }][n(5)];
+          await confirmLogged(data.caseRecords, c, { ...c, ...to, reconcile: undefined } as AcgmeCase);
+          right.add(c.caseId);
+          settled.add(c.caseId);
+          saw(Object.keys(to)[0]);
+        }
+        done.push("correct");
+      }
       else if (what === 2 || what === 3) {
         for (const c of log.filter((x) => x.reconcile?.length && n(3))) {
           await confirmLogged(data.caseRecords, c, { ...c, reconcile: undefined } as AcgmeCase);
@@ -717,5 +741,5 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
       for (const s of Object.values(is.filing)) assert.ok(s.status === "byWord" || s.status === "held" || s.status === "ready" || s.status === "draft", `${s.status}: nothing is ever filed from a list, ${why}`);
     }
   }
-  for (const what of ["marked", "left out", "added after the notice", "another patient", "spelled", "forgotten", "restored"]) assert.ok(seen[what] >= 5, `${what}: ${seen[what]}`);
+  for (const what of ["marked", "left out", "added after the notice", "another patient", "spelled", "forgotten", "restored", "asa", "ageBand", "anesthesia", "category"]) assert.ok(seen[what] >= 5, `${what}: ${seen[what]}`);
 });

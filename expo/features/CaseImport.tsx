@@ -3,6 +3,7 @@
  * identifier columns are dropped unread, every row is shown with what Gas would add, and nothing is written until
  * "Add N". Added cases go to "To confirm" so the resident checks each one. S-353: a resident first says which of them are
  * completely logged on ACGME. S-516: the same answer covers the cases of the list that are in Gas already and ready to file.
+ * S-568: when the dates can be read two ways the resident says which first, and the text stays in memory until Add or Discard.
  */
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -12,6 +13,7 @@ import {
   Button,
   Card,
   Check,
+  Choice,
   Field,
   Notice,
 } from "../components/ui";
@@ -22,7 +24,9 @@ import { sayListedOnAcgme } from "../services/filingAttempt";
 import {
   asListed,
   certain,
+  likeCases,
   readCaseList,
+  readColumn,
   similarCases,
   type CaseList,
   type ImportRow,
@@ -34,11 +38,12 @@ import {
 } from "../content/acgme/quickLog";
 import { readyToFile } from "../content/acgme/batch";
 import { asGiven, type AcgmeCase } from "../content/acgme/caseModel";
-import { answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
+import type { DateOrder, DateQuestion } from "../content/acgme/listDays";
+import { ANOTHER_LINE, answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
 import { optionLabelCap, wordFitCap } from "../content/toolLive";
 import { logView } from "../content/onboarding";
 import { knownFacts } from "../content/caseWorkspace";
-import { dayTitleIn } from "../utils/dayTitle";
+import { dateTitle, dayTitleIn } from "../utils/dayTitle";
 import { describeFindings } from "../utils/deidentify";
 import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
@@ -49,7 +54,7 @@ import { OnAcgmeQuestion } from "./log/OnAcgmeQuestion";
 import { useAddedNote } from "./log/useAddedNote";
 import { BOX, CARD, useRoom, WholeTxt } from "./log/WholeTxt";
 
-const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | undefined>, string> = {
+const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | "two days" | undefined>, string> = {
   "in log": "Already in your log: ",
   "in trash": "In your Trash: ",
   duplicate: "Skipped (duplicate): ",
@@ -63,7 +68,7 @@ const CHANGED = "It looked like a case that has changed since. To compare them a
 function facts(c: AcgmeCase, today: string, owes = true): string {
   const { asa, ageBand } = knownFacts(c);
   return [
-    c.date ? dayTitleIn(c.date, today) : "no date",
+    c.date && dayTitleIn(c.date, today),
     ageBand,
     asa,
     c.kind === "procedure" ? c.anesthesia.join(" + ") || "technique to set" : null,
@@ -80,13 +85,34 @@ function CardCheck(p: { label: string; spoken: string; checked: boolean; onPress
   return <Check flat {...p} labelNode={<WholeTxt less={CARD + BOX}>{p.label}</WholeTxt>} />;
 }
 
+/** S-568: one question for every date of the list, on one of them. */
+function DatesQuestion({ written, days, answer, onAnswer }: DateQuestion & { answer?: DateOrder; onAnswer: (order: DateOrder) => void }) {
+  const day = (order: string) => dateTitle(days.find((d) => d.order === order)!.day);
+  const options = days.map((d) => d.order);
+  const label = `Is ${written} ${options.map(day).join(" or ")}?`;
+  return (
+    <View style={{ gap: 8 }}>
+      <Choice
+        label={label}
+        options={options}
+        display={day}
+        value={answer ?? ""}
+        onChange={(o) => onAnswer(o as DateOrder)}
+        labelCap={(row, size) => optionLabelCap(options.map(day), row, size)}
+        titleCap={(row, size) => wordFitCap([label], row, size)}
+      />
+      <WholeTxt muted size={13}>Gas reads every date in the list the same way.</WholeTxt>
+    </View>
+  );
+}
+
 export default function CaseImport() {
   const { data: cases } = useStore(acgmeCaseStore);
   const { data: trash } = useStore(trashStore);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
-  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[] }) | null>(null);
+  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; text: string; order?: DateOrder }) | null>(null);
   const [note, tell] = useAddedNote("added");
   const filed = useStore(filingStore);
   const reviews = useFilingReviews();
@@ -102,16 +128,17 @@ export default function CaseImport() {
     setPicked([]);
   };
   const toggle = (xs: ImportRow[], r: ImportRow) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]);
-  const readList = (text: string) => {
-    const list = readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs);
-    setRead({ ...list, log: cases });
+  const readList = (text: string, order?: DateOrder) => {
+    const list = readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs, order);
+    setRead({ ...list, log: cases, text: list.question ? text : "", order });
     setPasted("");
     tell(null);
     setAnyway([]);
     setSame([]);
     say("");
   };
-  const similar = useMemo(() => similarCases(read?.rows ?? [], read?.log ?? [], anyway), [read, anyway]);
+  const like = useMemo(() => likeCases(read?.rows ?? [], read?.log ?? []), [read]);
+  const similar = useMemo(() => similarCases(read?.rows ?? [], read?.log ?? [], anyway, like), [read, anyway, like]);
   /** Changes whether a row is added; an answer given for it as it was goes. */
   const leaveOut = (r: ImportRow) => {
     setSame((xs) => toggle(xs, r));
@@ -123,7 +150,7 @@ export default function CaseImport() {
    */
   const addAnyway = (r: ImportRow) => {
     const now = toggle(anyway, r);
-    const next = similarCases(read?.rows ?? [], read?.log ?? [], now);
+    const next = similarCases(read?.rows ?? [], read?.log ?? [], now, like);
     const open = same.filter((x) => next.get(x)?.is !== similar.get(x)?.is);
     setAnyway(now);
     setSame((xs) => xs.filter((x) => !open.includes(x)));
@@ -134,26 +161,42 @@ export default function CaseImport() {
   const on = saidOn(answer, adding, picked);
   // S-516: the case in the log that a row is. The word can go on one in Ready to file that no other there is like.
   const caseOfRow = (r: ImportRow) => (same.includes(r) ? similar.get(r) : anyway.includes(r) ? undefined : r.logged);
-  const known = asks && filed.loaded && !filed.error && reviews;
+  /** The dates first: the answer reads the list again, and the rows of the other answers with it. */
+  const open = !!read?.question && !read.order;
+  const known = asks && !open && filed.loaded && !filed.error && reviews;
   const inLogNow = new Map(cases.map((c) => [c.caseId, c]));
   // The rows were compared with the log as it was: a case edited since may be none of them, so it takes no word from here.
   const asRead = new Map((read?.log ?? []).map((c) => [c.caseId, JSON.stringify(c)]));
   const changed = (label: string) => inLogNow.has(label) && JSON.stringify(inLogNow.get(label)) !== asRead.get(label);
-  // Of rows said to be one case, the first stands for it. A case that left the log since the list was read is not asked about.
+  // Of rows said to be one case, the one that the resident said is it stands for it, else the first. A case that left the
+  // log since the list was read is not asked about.
   const byLabel = new Map<string, ImportRow>();
-  for (const r of (known && read?.rows) || []) {
+  for (const r of known && read ? [...read.rows.filter((x) => same.includes(x)), ...read.rows] : []) {
     const label = caseOfRow(r)?.is;
     if (label && inLogNow.has(label) && !byLabel.has(label)) byLabel.set(label, r);
   }
-  const inGas = [...byLabel.values()];
-  const together = (rows: readonly ImportRow[]) => certain(rows.map((row) => ({ row, logged: caseOfRow(row)! }))).map((x) => x.row);
+  const standing = new Set(byLabel.values());
+  const inGas = read?.rows.filter((r) => standing.has(r)) ?? [];
+  const sureOf = (rows: readonly ImportRow[], others?: ReadonlySet<string>) =>
+    certain(rows.map((row) => ({ row, logged: caseOfRow(row)!, said: same.includes(row) })), others).map((x) => x.row);
   const ready = new Set(inGas.length && known ? readyToFile(cases, filed.data, known, today).map((c) => c.caseId) : []);
-  const can = together(inGas.filter((r) => ready.has(caseOfRow(r)!.is) && !changed(caseOfRow(r)!.is)));
-  // Under Some, one of two alike is not marked unless the other is too.
-  const mark = together(saidOn(answer, can, picked));
-  const stays = inGas.filter((r) => !can.includes(r) || (answer === "Some" && picked.includes(r) && !mark.includes(r)));
-  const why = (r: ImportRow) =>
-    whyLeft(caseOfRow(r)!.could.flatMap((l) => (inLogNow.has(l) ? [{ c: inLogNow.get(l)!, state: filed.data[l], ready: ready.has(l), changed: changed(l) }] : [])), today);
+  const isReady = (r: ImportRow) => ready.has(caseOfRow(r)!.is) && !changed(caseOfRow(r)!.is);
+  const sure = sureOf(inGas);
+  const can = sure.filter(isReady);
+  // Under Some, one of two alike is not marked unless the other is too, nor a case that a row not switched on may be (S-567).
+  const said = saidOn(answer, sure, picked);
+  const notSaid = answer === "Some" ? [...adding, ...inGas].filter((r) => !on.includes(r) && !said.includes(r)) : [];
+  const mark = sureOf(said, new Set(notSaid.flatMap((r) => like.get(r)?.map((c) => c.label) ?? []))).filter(isReady);
+  const held = can.filter((r) => said.includes(r) && !mark.includes(r));
+  const stays = inGas.filter((r) => !can.includes(r) || held.includes(r));
+  const alone = sureOf(said);
+  const why = (r: ImportRow) => {
+    if (held.includes(r) && alone.includes(r)) return ANOTHER_LINE;
+    const { is, could } = caseOfRow(r)!;
+    // Each case it could be is a row of its own: how its own stands is what counts.
+    const labels = sure.includes(r) && !held.includes(r) ? [is] : could;
+    return whyLeft(labels.flatMap((l) => (inLogNow.has(l) ? [{ c: inLogNow.get(l)!, state: filed.data[l], ready: ready.has(l), changed: changed(l) }] : [])), today);
+  };
   const left = leftLine(stays.map(why));
   // A guessed site or attending is drawn only where Gas would add it.
   const caseOf = (r: ImportRow) => (on.includes(r) || !adding.includes(r) ? asListed(r) : r.draft);
@@ -162,11 +205,15 @@ export default function CaseImport() {
     if (c && changed(c.caseId)) return CHANGED;
     return c ? `${says} already in your log: ${[c.procedure ?? cardTitle(c), facts(asGiven(c), today)].join(" · ")}` : "";
   };
+  /** The cases that a row of the list is taken for; how a case reads on a card. */
+  const isRowOf = new Set(read?.rows.map((r) => caseOfRow(r)?.is));
+  const looks = (label: string) => likeCase("", label);
   // S-299: a case already here, by its Gas ID, is counted apart from the rows skipped for another reason.
   const inLog = read ? read.rows.filter((r) => r.skip === "in log").length : 0;
   const inTrash = read ? read.rows.filter((r) => r.skip === "in trash").length : 0;
+  const undated = read ? read.rows.filter((r) => r.skip === "two days").length : 0;
   const unread = read ? read.rows.filter((r) => r.skip === "not read").length : 0;
-  const skipped = read ? read.rows.length - adding.length - inLog - inTrash - unread : 0;
+  const skipped = read ? read.rows.length - adding.length - inLog - inTrash - undated - unread : 0;
   const fromGas = read?.columns.some((c) => c.as === "gas");
   const dropped = read
     ? read.columns.filter((c) => c.as === "dropped").map((c) => c.header)
@@ -214,7 +261,8 @@ export default function CaseImport() {
                 `${adding.length} to add`,
                 inLog ? `${inLog} already in your log` : "",
                 inTrash ? `${inTrash} in your Trash` : "",
-                skipped || !(inLog || inTrash || unread) ? `${skipped} skipped` : "",
+                undated ? `${undated} with an unclear date` : "",
+                skipped || !(inLog || inTrash || undated || unread) ? `${skipped} skipped` : "",
                 unread ? `${unread} not read` : "",
               ]
                 .filter(Boolean)
@@ -228,12 +276,13 @@ export default function CaseImport() {
               {fromGas
                 ? "Read as a case list exported from Gas."
                 : `Read as: ${read.columns
-                    .filter((c) => c.as !== "dropped" && c.as !== "ignored")
+                    .filter((c, i) => c.as !== "dropped" && c.as !== "ignored" && i === readColumn(read.columns, c.as))
                     .map((c) => `${c.header} → ${c.as}`)
                     .join(", ")}`}
             </WholeTxt>
           </Card>
-          {asks && adding.length + can.length ? (
+          {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => readList(read.text, order)} /> : null}
+          {asks && !open && adding.length + can.length ? (
             <OnAcgmeQuestion n={adding.length + can.length} here={can.length} doubt={doubtLine(adding.map(asListed))} answer={answer} onAnswer={say} />
           ) : null}
           {left ? <WholeTxt muted size={13}>{left}</WholeTxt> : null}
@@ -253,12 +302,24 @@ export default function CaseImport() {
               return (
                 <Card key={i}>
                   <WholeTxt less={CARD} bold>{`Skipped (no date): line ${r.line}`}</WholeTxt>
-                  <WholeTxt less={CARD} muted size={13}>Give it a date in the list, or log the case yourself.</WholeTxt>
+                  <WholeTxt less={CARD} muted size={13}>Give it a date such as 1 Dec 2026 in the list, or log the case yourself.</WholeTxt>
+                </Card>
+              );
+            if (r.skip === "two days")
+              return (
+                <Card key={i}>
+                  <WholeTxt less={CARD} bold>{`Unclear date: line ${r.line}`}</WholeTxt>
+                  <WholeTxt less={CARD} muted size={13}>
+                    {`It can be ${r.days!.map((d) => dayTitleIn(d, today)).join(" or ")}. ${open ? "Answer the question above." : "Write the day as 1 Dec 2026 in the list, or log the case yourself."}`}
+                  </WholeTxt>
                 </Card>
               );
             const title = c.procedure ?? (fromGas ? cardTitle(c) : "No procedure");
-            const alike = r.skip ? "" : likeCase("Similar case", similar.get(r)?.is) || (same.includes(r) ? GONE : "");
-            const twin = same.includes(r) && same.find((x) => x !== r && similar.get(x)?.is === similar.get(r)?.is);
+            const its = similar.get(r);
+            const alike = r.skip ? "" : likeCase("Similar case", its?.is) || (same.includes(r) ? GONE : "");
+            const mine = caseOfRow(r)?.is;
+            const twin = mine && read.rows.find((x) => x !== r && (same.includes(x) || same.includes(r)) && caseOfRow(x)?.is === mine);
+            const other = !r.skip || r.sameAs || !mine ? undefined : r.logged?.could.find((l) => l !== mine && !isRowOf.has(l) && looks(l) !== looks(mine));
             const owed = adding.includes(r) ? doubts(c) : [];
             return (
               <Card key={i} tone={adding.includes(r) ? "green" : undefined}>
@@ -267,6 +328,11 @@ export default function CaseImport() {
                 </WholeTxt>
                 <WholeTxt less={CARD} muted size={13}>{facts(c, today, adding.includes(r))}</WholeTxt>
                 {owed.length ? <WholeTxt less={CARD} muted size={13}>{`To check: ${owed.join(", ")}.`}</WholeTxt> : null}
+                {adding.includes(r) && r.lost?.length ? (
+                  <WholeTxt less={CARD} muted size={13}>
+                    {`The list’s ${r.lost.join(" and ")} ${r.lost.length > 1 ? "were" : "was"} not kept: Gas takes out what could identify a patient, place names too. Set ${r.lost.length > 1 ? "them" : "it"} when you finish the case.`}
+                  </WholeTxt>
+                ) : null}
                 {/* S-390: a row that looks like another case may still be another patient. */}
                 {r.skip === "duplicate" ? (
                   <>
@@ -277,24 +343,29 @@ export default function CaseImport() {
                           : `Same as line ${r.sameAs} in the columns Gas reads.`
                         : likeCase("Looks like a case", r.logged?.is) || GONE}
                     </WholeTxt>
-                    <CardCheck
-                      label="Another patient: add it"
-                      spoken={`Another patient: add it. Line ${r.line}, ${title}`}
-                      checked={anyway.includes(r)}
-                      onPress={() => addAnyway(r)}
-                    />
+                    {other ? <WholeTxt less={CARD} muted size={13}>{likeCase("It could also be a case", other)}</WholeTxt> : null}
+                    {open ? null : (
+                      <CardCheck
+                        label="Another patient: add it"
+                        spoken={`Another patient: add it. Line ${r.line}, ${title}`}
+                        checked={anyway.includes(r)}
+                        onPress={() => addAnyway(r)}
+                      />
+                    )}
                   </>
                 ) : null}
                 {/* S-434: said, never decided here: two patients may well have the same operation on one day. */}
                 {alike ? (
                   <>
-                    <WholeTxt less={CARD} muted size={13}>{alike}</WholeTxt>
-                    <CardCheck
-                      label="Same case: leave it out"
-                      spoken={`Same case: leave it out. Line ${r.line}, ${title}`}
-                      checked={same.includes(r)}
-                      onPress={() => leaveOut(r)}
-                    />
+                    <WholeTxt less={CARD} muted size={13}>{its?.line ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
+                    {open ? null : (
+                      <CardCheck
+                        label="Same case: leave it out"
+                        spoken={`Same case: leave it out. Line ${r.line}, ${title}`}
+                        checked={same.includes(r)}
+                        onPress={() => leaveOut(r)}
+                      />
+                    )}
                   </>
                 ) : null}
                 {twin ? <WholeTxt less={CARD} muted size={13}>{`Line ${twin.line} is left out as the same case too.`}</WholeTxt> : null}
@@ -312,11 +383,12 @@ export default function CaseImport() {
               </Card>
             );
           })}
-          {asks && !answer && adding.length + can.length ? (
+          {open ? <WholeTxt muted size={13}>Answer the question about the dates to go on.</WholeTxt> : null}
+          {asks && !open && !answer && adding.length + can.length ? (
             <WholeTxt muted size={13}>{`Answer the question above to ${adding.length ? "add" : "mark"} them.`}</WholeTxt>
           ) : null}
           {asks && answer && can.length && !adding.length && !mark.length ? <WholeTxt muted size={13}>Nothing to add or to mark.</WholeTxt> : null}
-          {adding.length || mark.length ? (
+          {!open && (adding.length || mark.length) ? (
             <AsyncButton
               title={go}
               disabled={asks && !!adding.length && !answer}

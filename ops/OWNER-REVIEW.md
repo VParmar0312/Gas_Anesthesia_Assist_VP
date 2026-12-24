@@ -138,6 +138,10 @@ that is over its budget. Default: (a). (2) Reading preferences out of a pasted p
 found, 7 missed, and 2 wrong in 30 plans that held none, against a bar of 1 in 20 ("Pt of Dr X wants spinal" was read as Dr X's
 wish). Choices: (a) it stays out; (b) try a new rule later on new test plans. Default: (a).
 
+**GAS2-S7-7: hospital names in an imported list (S-566).** Where: Log, Import a case list, a column headed site. The name check takes
+"Memorial Hospital", "Mayo Clinic" and similar out as places, as in any typed text. Choices: (a) the site is left empty and is set once
+by hand, unless that site is already in Gas; (b) a hospital name in a column headed site is kept. Default: (a), as built.
+
 ## From the end of session 5 (22 December 2026)
 
 **[Answered, D-121] GAS2-S5-13: what the built-in starters may assume (S-436).** Where: Log, Shortcuts (Labor epidural, Cesarean, spinal

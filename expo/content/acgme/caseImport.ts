@@ -5,7 +5,9 @@
  *
  * Privacy (ADR-002): the pasted text is class P0 and is never stored. Columns whose header names an identifier (name,
  * MRN, DOB, account, phone, address and similar) are dropped whole, without reading their values. Every other text
- * cell goes through the on-device de-identifier, and an exact age becomes the ACGME band.
+ * cell goes through the on-device de-identifier, and an exact age becomes the ACGME band. A site the de-identifier takes
+ * out is left empty and owed, never filled from the last case (S-566). The screen holds the text in memory only while it
+ * asks which day the list's dates are (S-568), and lets it go with the list.
  */
 import { deidentify, type Finding, type IdentifierType, oneSpelling } from "../../utils/deidentify";
 import {
@@ -14,6 +16,7 @@ import {
   ageBands,
   AnesthesiaType,
   anesthesiaTypes,
+  asGiven,
   caseTags,
   complications,
   FINISH,
@@ -26,11 +29,12 @@ import {
 } from "./caseModel";
 import { ageBandFromMonths } from "./migrate";
 import { yearOn } from "./graduation";
+import { localDate } from "../serviceDay";
 import type { Residency } from "./pace";
 import { isSample, withoutSamples } from "../sample";
 import { type Pair, sameName } from "./spelling";
 import { csvColumns } from "./exportCases";
-import { listDate } from "./reconcile";
+import { type DateOrder, type DateQuestion, isListDate, listDays } from "./listDays";
 import { clearAge, parseBoardLine } from "./board";
 import { maskNames } from "./maskNames";
 import { painEntries } from "../logQuestions";
@@ -60,30 +64,96 @@ export type ImportColumn =
   | "dropped"
   | "ignored";
 
+/** S-565: a header with the attending's name. A surgeon, a resident or a nurse anesthetist is somebody else. */
+const attendingHeader = /attending|\bstaff\b|\bsupervis(?:or|ing|ed)\b|faculty|ana?esthesiologist|\bconsultant ana?esthetist\b/;
+const somebodyElse = /\bnurs|resident|fellow|trainee|student|assistant|\bcrna\b/;
+/**
+ * Said of the attending in place of the name: "Anesthesiologist notes", "Supervised" (yes or no), "Relief anesthesiologist". An
+ * attending is kept as the list writes it, so a column that can hold any text never is one (D-07).
+ */
+const notTheName =
+  /\b(?:notes?|comments?|remarks?|feedback|eval\w*|assess\w*|discuss\w*|instruct\w*|impressions?|plan|review\w*|approv\w*|attest\w*|teaching|rating|score|text|messages?|memo|summary|history|findings?|statement|narrative|reason|diagnos\w*|indications?|concerns?|recommend\w*|opinion|details?|descri\w*|sign(?:ature|ed|[ -]?off)|present|presence|relie\w*|second|supervised(?! by))\b/;
+/** What a header tells about the case, the anesthetic or the attending in place of naming it: "Anesthesia start", "Case logged". */
+const aboutIt =
+  /#(?!\s*\d)|\bcase\s*#|\b(?:start|stop|end|finish|times?|minutes|mins|hours|hrs|duration|length|units|days?|course|ids?|npi|no|num|numbers?|codes?|cpt|count|status|role|level|class|priority|urgency|difficulty|logged|entered|submitted|completed?|provider|team|resident|student|crna|nurse|ana?esthetist)\b/;
+/** A day that is not the day of the case. */
+const anotherDay =
+  /\b(?:added|logged|entered|entry|created|modified|updated|submitted|exported|filed|printed|report(?:ed)?|admission|admit(?:ted)?|discharged?|book(?:ed|ing)|ordered|referral|consent(?:ed)?|follow[ -]?up|due|signed|approv(?:al|ed)|stop|end)\b/;
+const otherTechnique = /\b(?:airway|intubation|surgical|blood|line|access)\b/;
+/** Where on the body, not where the case was. */
+const bodySite = /\b(?:surg\w*|operati\w*|procedure) sites?\b|\bsites? of (?!service|care)|\b(?:block|injection|incision|line|iv|access|puncture|needle|side)\b|\b(?:body|anatom\w*|injury|pain|tumou?r) (?:site|location)/;
+
+const bracket = /\(.*?\)/g;
+const time = /\b(?:start|stop|end|times?|minutes|hours)\b/;
+/**
+ * Whether one part of a header names the field and is not `other`: "Procedure (CPT)", "Attending/CRNA" and
+ * "Technique/Airway" do. "Procedure code", "Surgery/Procedure time" and "Case (#)" do not.
+ */
+function namesIt(x: string, field: RegExp, other: (part: string) => boolean): boolean {
+  if (x.match(bracket)?.some((b) => time.test(b) || /#(?!\s*\d)|\b(?:ids?|npi|no|num|numbers?)\b/.test(b))) return false;
+  const parts = x.replace(bracket, " ").split(/[/&,+;|]|\band\b/);
+  if (parts.some((p) => time.test(p) && /ana?esth|proced|surg|operat|case/.test(p))) return false;
+  return parts.some((p) => field.test(p) && !other(p));
+}
+/** "Attending provider" and "Supervising anaesthetist" are the attending; "Anesthesia provider" can be anyone. */
+const notAttending = (p: string) =>
+  somebodyElse.test(p) || aboutIt.test(p.replace(/\bprovider\b|(?<=\b(?:attending|supervising|consultant) )ana?esthetist\b/g, ""));
+/** "Procedures completed" are operations; "Case completed" is a yes or a no. */
+const notOperation = (p: string) => aboutIt.test(/case/.test(p) ? p : p.replace(/\bcompleted\b/, ""));
+const technique = /anesth|anaesth|technique|type/;
+const place = /site|hospital|location|facility/;
+const operation = /procedure|surgery|operation|case/;
+
+/** S-369: "CaseMRN" and "PatientName" read as two words, as "case_mrn" does. */
+const words = (h: string) => h.trim().replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/_/g, " ");
+
 /**
  * What each header becomes. Identifier headers are checked first, so "Patient age" is dropped, not read. S-299: an
- * underscore reads as a space, so "case_mrn" is dropped as "Case MRN" is; "procedure_name" is still the procedure.
+ * underscore reads as a space, so "case_mrn" is dropped as "Case MRN" is; "Procedure name" is still the procedure.
  */
 export function classifyHeader(h: string): ImportColumn {
-  // S-369: "CaseMRN" and "PatientName" read as two words, as "case_mrn" does.
-  const apart = h.trim().replace(/([a-z])([A-Z])/g, "$1_$2");
-  const x = apart.toLowerCase().replace(/_/g, " ");
-  const named = /_/.test(apart) ? x.replace(/\b(procedure|surgery|operation|attending|staff|site|hospital|facility) name\b/, "$1") : x;
+  const x = words(h);
+  const named = x.replace(/\b(procedure|surgery|operation|attending|staff|faculty|supervisor|anesthesiologist|site|hospital|facility) (?:name|of record)\b/, "$1");
   if (identifierHeader.test(named) || numberedHeader.test(x)) return "dropped";
-  if (/\b(date|dos)\b/.test(x)) return "date";
+  const unless = (not: boolean, as: ImportColumn) => (not ? "ignored" : as);
+  // "Age at date of surgery" is no date.
   if (/\bage\b|age band/.test(x)) return "age";
+  if (/\b(date|dos)\b/.test(x)) return unless(anotherDay.test(x), "date");
   if (/\basa\b/.test(x)) return "asa";
-  if (/(anesth|anaesth|technique|type)/.test(x)) return "anesthesia";
-  if (/(category|acgme)/.test(x)) return "category";
+  if (attendingHeader.test(x)) return unless(/surg/.test(x) || notTheName.test(x) || !namesIt(x, attendingHeader, notAttending), "attending");
+  // "Case type" is the kind of case ("Cardiac"), not the technique.
+  if (/\b(case|procedure|surgery|operation) type\b|\btype of (case|procedure|surgery|operation)\b/.test(x)) return "category";
+  if (technique.test(x)) return unless(!namesIt(x, technique, (p) => aboutIt.test(p) || otherTechnique.test(p)), "anesthesia");
+  if (/category/.test(x)) return "category";
   // S-306: a case label is not a procedure ("Case ID", "Case No.", "Case #"); "Case notes" still is one, as before.
-  if (/\bcase\s*(id\b|no\b|num\b|number\b|#)/.test(x)) return "ignored";
-  if (/(procedure|surgery|operation|case)/.test(x)) return "procedure";
-  if (/(attending|staff|supervisor|faculty|anesthesiologist)/.test(x))
-    return "attending";
-  if (/(site|hospital|location|facility)/.test(x)) return "site";
+  if (/acgme/.test(x)) return unless(aboutIt.test(x), "category");
+  if (place.test(x)) return unless(bodySite.test(x) || !namesIt(x, place, (p) => aboutIt.test(p)), "site");
+  if (operation.test(x)) return unless(!namesIt(x, operation, notOperation), "procedure");
   if (/(year|pgy|ca-?\d)/.test(x)) return "year";
   return "ignored";
 }
+
+/** One column for the attending and the surgeon: whose name it gives, Gas cannot tell. */
+const withSurgeon = /(?:attending|ana?esthesiologist).*(?:[/&,+]|\band\b).*surg|surg.*(?:[/&,+]|\band\b).*(?:attending|ana?esthesiologist)/;
+
+/** Which of several columns of one kind is read: one that the first of these fits, and so on. */
+const plainest: Partial<Record<ImportColumn, RegExp[]>> = {
+  date: [
+    /\bactual\b/,
+    /^(?!.*(?:schedul|plan|request|order)).*(?:^date$|\bdos\b|\b(?:service|surgery|procedure|operation|case) date\b|\bdate of (?:service|surgery|procedure|operation|case)\b)/,
+  ],
+  // The anesthesiologist, not the surgeon; "Staff" can be anyone in the room.
+  attending: [/^(?!.*\bstaff\b).*ana?esth|ana?esthesiologist|ana?esth.*attending|attending.*ana?esth/, /attending/, /^(?!.*\bstaff\b)/],
+  anesthesia: [/^(?!.*(?:comment|note|event|complication|plan))/],
+};
+/** The column that is read of several of one kind: the plainest, or else the first. */
+export const readColumn = (columns: CaseList["columns"], as: ImportColumn): number => {
+  for (const fits of [...(plainest[as] ?? []), /^/]) {
+    const at = columns.findIndex((c) => c.as === as && fits.test(words(c.header)));
+    if (at >= 0) return at;
+  }
+  return -1;
+};
 
 type ListRow = {
   /** The cells as written, not trimmed. */
@@ -127,13 +197,14 @@ function readRow(text: string, tab: boolean) {
 
 const GAS_ID = /^G-[2-9A-HJ-NP-Z]{5}$/;
 const isGasHeader = (head: string[]) => ["case_id", "date", "kind", "age_band"].every((h) => head.includes(h));
-const isDate = (cell: string | undefined) => !!listDate((cell ?? "").trim());
+const isDate = (cell: string | undefined) => isListDate(cell ?? "");
 
 /** A whole quoted cell: its closing quote stands before a comma, a line end or the end of the text. */
 const quotedCell = /"[^"]*(?:""[^"]*)*"(?=[^\S\n]*(?:,|\n|$))/y;
 
 /** Two cells or more, one of them a date: what is left of a row of its own, not a line of a note. */
-const datedLine = (l: string) => l.includes(",") && l.replace(/"/g, "").split(",").some(isDate);
+const datedLine = (l: string) =>
+  l.includes(",") && l.replace(/"/g, "").replace(/([a-z]\.? \d{1,2}(?:st|nd|rd|th)?), ?(?=\d{4}\b)/gi, "$1 ").split(",").some(isDate);
 
 const isRead = (as: ImportColumn) => as !== "dropped" && as !== "ignored";
 
@@ -235,8 +306,11 @@ function trustedRows(rows: ListRow[], columns: { as: ImportColumn }[]): boolean[
   });
 }
 
-/** A case in the log that a row is or may be, by label; `could` has every one it could be, that one included. */
-export type InLog = { is: string; could: readonly string[] };
+/**
+ * A case in the log that a row is or may be, by label; `could` has every one it could be, that one included. `line`: the row
+ * that the case was taken for first (similarCases).
+ */
+export type InLog = { is: string; could: readonly string[]; line?: number };
 
 export type ImportRow = {
   /** The case Gas would add; never stored until "Add N". */
@@ -246,11 +320,15 @@ export type ImportRow = {
    * Why the row will not be added, if it will not. S-299: "in log" is a case whose Gas ID is already in the log, "in
    * trash" one the resident deleted, which Restore puts back; "not read" is a row whose cells do not line up with the
    * header (trustedRows): its draft holds none of them. S-390: "duplicate" matches one case already in the log or,
-   * with `sameAs`, says what the earlier row on that line says; the resident can add either one anyway.
+   * with `sameAs`, says what the earlier row on that line says; the resident can add either one anyway. S-568: the date of
+   * a "two days" row can be either of `days`.
    */
-  skip?: "in log" | "in trash" | "duplicate" | "no date" | "not read";
+  skip?: "in log" | "in trash" | "duplicate" | "no date" | "two days" | "not read";
+  days?: string[];
   /** S-353: the site and attending the list did not give, left empty; the draft has the last case's there, a guess. */
   blank?: { site?: ""; attending?: "" };
+  /** S-566: what the list gave and Gas did not keep. The draft owes it; the last case's never stands in for it. */
+  lost?: ("site" | "attending")[];
   sameAs?: number;
   /** S-516: the case in the log that this row is taken for. */
   logged?: InLog;
@@ -264,10 +342,14 @@ export type ImportRow = {
  */
 export const asListed = (r: ImportRow): AcgmeCase => ({ ...r.draft, ...r.blank });
 
-function ageFrom(text: string): AgeBand | undefined {
+/** S-565: a bare number is in years, or in the unit its header names; "Age (weeks)" is left to ask. The day of surgery is no unit. */
+function ageFrom(text: string, header = ""): AgeBand | undefined {
   if ((ageBands as readonly string[]).includes(text)) return text as AgeBand;
-  if (/^\d{1,3}$/.test(text.trim()))
-    return ageBandFromMonths(Number(text.trim()) * 12);
+  if (/^\d{1,3}$/.test(text.trim())) {
+    const units = header.toLowerCase().match(/\b(?:y(?:ea)?rs?|m(?:o|th|nth|onth)s?|w(?:ee)?ks?|days?(?! of))\b|(?<=\()[ymwd](?=\))/g)?.map((u) => u[0]) ?? ["y"];
+    if (units.length > 1 || !/[ym]/.test(units[0])) return undefined;
+    return ageBandFromMonths(Number(text.trim()) * (units[0] === "y" ? 12 : 1));
+  }
   const a = clearAge(text);
   return a ? ageBandFromMonths(a.months) : undefined;
 }
@@ -291,6 +373,43 @@ function anesthesiaFrom(text: string): AnesthesiaType[] {
     ? exact
     : (parseBoardLine(`x ${text}`, [])?.anesthesia ?? []);
 }
+
+/** What the de-identifier leaves in the place of what it took out. */
+const MARK = /\[(?:NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/;
+/** The text without the marks, and without the comma or dash that stood beside one. */
+const unmarked = (s: string) =>
+  MARK.test(s)
+    ? s.replace(new RegExp(MARK, "g"), " ").replace(/\s{2,}/g, " ").replace(/^[\s,;:|/–-]+|[\s,;:|/–-]+$/g, "")
+    : s.trim();
+
+/**
+ * S-566: the list's site as it was written, when Gas takes nothing out of it or a case in the log has it already: then the
+ * resident typed it (D-07). In any other it is not kept, nor is a part of it.
+ */
+const siteReader = (existing: readonly AcgmeCase[], pairs: readonly Pair[]) => {
+  const own = [...new Set([...withoutSamples([...existing]).map((c) => c.site), ...pairs.flatMap((p) => (p.field === "site" ? [p.gas, p.acgme] : []))])];
+  return (cell: string, staff: string[]): { site: string; findings: Finding[] } => {
+    if (!cell || MARK.test(cell)) return { site: "", findings: [] };
+    const { findings } = deidentify(cell, staff);
+    return !findings.length || own.some((s) => sameName([], "site", s, cell)) ? { site: cell, findings: [] } : { site: "", findings };
+  };
+};
+/** S-566: a site or a name with a mark in it is nobody's. */
+const noMark = (cell: string) => (MARK.test(cell) ? "" : cell);
+/**
+ * An operation as the list wrote it, `masked` by either reader, less what was taken out: "TKA for [NAME]" leaves "TKA". It is
+ * read again until nothing more is found, for adding a case cleans it once more and would leave a mark in it.
+ */
+function labelFrom(masked: string, staff: string[]): string {
+  const less = (s: string) => unmarked(s.replace(/\s+(?:for|of|on|pt|patient)\s+(?=\[NAME\]\s*$)/i, " ")).slice(0, 120);
+  for (let label = less(masked); ; ) {
+    const { clean, findings } = deidentify(label, staff);
+    if (!findings.length) return label;
+    label = less(clean);
+  }
+}
+const lostOf = (gave: { site: string; attending: string }, kept: { site: string; attending: string }) =>
+  (["site", "attending"] as const).filter((k) => gave[k] && !kept[k]);
 
 /** Same date, kind, age band, category and techniques: maybe the same case (D-34: duplicates skipped). */
 const shape = (c: AcgmeCase) =>
@@ -367,10 +486,11 @@ function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[], pairs: readonl
 /**
  * S-516: of the rows that are cases in the log, those that can be no other case there: every case one could be is a row of
  * its own too. One of two alike cannot be marked, for the list does not say which. Ask it of the rows chosen, not of the
- * whole list: with one of two alike chosen, the case Gas took for it may be the other's.
+ * whole list: with one of two alike chosen, the case Gas took for it may be the other's. S-567: `others`, the cases that a
+ * row not chosen could be; one of these is certain only when the resident `said` that the row is it.
  */
-export function certain<T extends { logged: InLog }>(rows: readonly T[]): T[] {
-  for (let sure = [...rows]; ; ) {
+export function certain<T extends { logged: InLog; said?: boolean }>(rows: readonly T[], others: ReadonlySet<string> = new Set()): T[] {
+  for (let sure = rows.filter((r) => r.said || !others.has(r.logged.is)); ; ) {
     const is = new Set(sure.map((r) => r.logged.is));
     const next = sure.filter((r) => r.logged.could.every((l) => is.has(l)));
     if (next.length === sure.length) return sure;
@@ -378,38 +498,82 @@ export function certain<T extends { logged: InLog }>(rows: readonly T[]): T[] {
   }
 }
 
+/** What can be compared of two cases, each fact "" while it is not known. */
+function factsOf(c: AcgmeCase) {
+  const g = asGiven(c);
+  const p = g.kind === "procedure" ? g : undefined;
+  const who = [p?.asa ? `${p.asa}${p.emergency ? "E" : ""}` : "", g.attending, g.site];
+  const what = [g.ageBand, g.kind === "pain" ? g.pain : (g.category ?? ""), p ? [...p.anesthesia].sort().join("+") : ""];
+  return { label: c.caseId, kind: g.kind, op: unmarked(g.procedure ?? "").toLowerCase(), all: [...who, ...what].map((x) => x.trim().toLowerCase()) };
+}
+type Facts = ReturnType<typeof factsOf>;
+
 /**
- * S-434: for each row to add, a logged case that it may be too, though an ASA class, an age band or a name keeps them
- * apart: one of the same day and operation; with no operation on one of them (Gas's own list leaves it out unless asked),
- * of the same day, age band, category and techniques. The one that differs least, each case on one row first; `could` holds
- * the others that differ as little. The row is still added unless the resident leaves it out. A case another row is taken
- * for is not named, unless the resident said that row is `another` patient: then the case is free again.
+ * In how many facts two cases of one day differ; undefined when they are not alike. Any detail of a case may have been
+ * corrected in Gas (S-567), so of the same operation they are alike whatever else differs. S-569: with no operation on one of
+ * them (Gas's own list leaves it out unless asked), when two facts differ at most and one of ASA class, attending and site
+ * is the same or none of these is known.
  */
-export function similarCases(rows: readonly ImportRow[], log: readonly AcgmeCase[], another: readonly ImportRow[] = []): Map<ImportRow, InLog> {
-  const about = (c: AcgmeCase) => ({
-    label: c.caseId,
-    op: c.procedure?.trim().toLowerCase(),
-    rest: shape({ ...c, procedure: undefined }),
-    all: [shape(c), c.attending.trim().toLowerCase(), c.site.trim().toLowerCase(), ...(c.kind === "procedure" ? [c.asa, c.emergency] : [])],
-  });
-  const taken = new Set(rows.map((r) => (another.includes(r) ? undefined : r.logged?.is)));
-  const byDay = new Map<string, ReturnType<typeof about>[]>();
-  for (const c of log) if (!taken.has(c.caseId) && !isSample(c)) byDay.set(c.date, [...(byDay.get(c.date) ?? []), about(c)]);
+function farFrom(a: Facts, b: Facts): number | undefined {
+  if (a.kind !== b.kind) return undefined;
+  const known = a.all.map((x, i) => !!x && !!b.all[i]);
+  const off = a.all.filter((x, i) => known[i] && x !== b.all[i]).length;
+  if (a.op && b.op) return a.op === b.op ? off : undefined;
+  const who = [0, 1, 2].filter((i) => known[i]);
+  return off <= 2 && (!who.length || who.some((i) => a.all[i] === b.all[i])) ? off : undefined;
+}
+
+/** For each row that is or may become a case, every logged case it is like, the nearest first. The sample is nobody's case. */
+export function likeCases(rows: readonly ImportRow[], log: readonly AcgmeCase[]): Map<ImportRow, { label: string; off: number }[]> {
+  const days = new Set(rows.map((r) => r.draft.date));
+  const byDay = new Map<string, Facts[]>();
+  for (const c of log) if (days.has(c.date) && !isSample(c)) byDay.set(c.date, (byDay.get(c.date) ?? []).concat(factsOf(c)));
+  const like = new Map<ImportRow, { label: string; off: number }[]>();
+  const compared = new Map<string, { label: string; off: number }[]>();
+  for (const r of rows) {
+    const that = r.skip && r.skip !== "duplicate" ? undefined : byDay.get(r.draft.date);
+    if (!that) continue;
+    const mine = factsOf(asListed(r));
+    // Many rows of one day say the same: each is compared once.
+    const key = JSON.stringify([r.draft.date, mine.kind, mine.op, mine.all]);
+    const all =
+      compared.get(key) ??
+      that
+        .flatMap((c) => {
+          const off = farFrom(mine, c);
+          return off === undefined ? [] : [{ label: c.label, off }];
+        })
+        .sort((a, b) => a.off - b.off);
+    compared.set(key, all);
+    if (all.length) like.set(r, all);
+  }
+  return like;
+}
+
+/**
+ * S-434: for each row to add, a logged case that it may be too (likeCases): the one that differs least, each case on one row
+ * first. `could` holds every case it is like: the word of a row left out goes on the one named only when the others have rows
+ * of their own. The row is still added unless the resident leaves it out. A case that another row is taken for is named when
+ * there is no other (S-567: that row may be the one that is new); one whose row the resident said is `another` patient is
+ * free again.
+ */
+export function similarCases(
+  rows: readonly ImportRow[],
+  log: readonly AcgmeCase[],
+  another: readonly ImportRow[] = [],
+  like = likeCases(rows, log),
+): Map<ImportRow, InLog> {
+  const taken = new Map(rows.flatMap((r) => (r.logged && !another.includes(r) ? [[r.logged.is, r.line]] : [])));
   const named = new Set<string>();
   const similar = new Map<ImportRow, InLog>();
   for (const r of rows) {
-    const that = r.skip ? undefined : byDay.get(r.draft.date);
-    if (!that) continue;
-    // A site or an attending the list did not give is as far from every case.
-    const mine = about(asListed(r));
-    const alike = that
-      .filter((c) => (mine.op && c.op ? mine.op === c.op : mine.rest === c.rest))
-      .map((c) => ({ label: c.label, off: c.all.filter((x, i) => x !== mine.all[i]).length }));
-    const least = Math.min(...alike.map((c) => c.off));
-    const could = alike.filter((c) => c.off === least).map((c) => c.label);
-    if (!could.length) continue;
-    const is = could.find((l) => !named.has(l)) ?? could[0];
-    similar.set(r, { is, could });
+    const all = r.skip ? undefined : like.get(r);
+    if (!all) continue;
+    const free = all.filter((c) => !taken.has(c.label));
+    const near = free.length ? free : all;
+    const nearest = near.filter((c) => c.off === near[0].off).map((c) => c.label);
+    const is = nearest.find((l) => !named.has(l)) ?? nearest[0];
+    similar.set(r, { is, could: all.map((c) => c.label), line: taken.get(is) });
     named.add(is);
   }
   return similar;
@@ -417,7 +581,19 @@ export function similarCases(rows: readonly ImportRow[], log: readonly AcgmeCase
 
 /** `today`: a row dated after it says so (LATER); without it none does. */
 type Defaults = { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string; today?: string };
-export type CaseList = { columns: { header: string; as: ImportColumn }[]; rows: ImportRow[] };
+export type CaseList = {
+  columns: { header: string; as: ImportColumn }[];
+  rows: ImportRow[];
+  /** S-568: asked once for the whole list, while a row to add has a date that can be two days. It stays after the answer. */
+  question?: DateQuestion;
+};
+const thisYear = (today = localDate()) => Number(today.slice(0, 4));
+const datesOf = (body: ListRow[], trusted: boolean[], column: number) => body.map((r, i) => (trusted[i] ? (r.cells[column] ?? "") : ""));
+/** The question, unless every row it is about is a case of Gas's own that is here already. */
+const questionFor = ({ asked, question }: ReturnType<typeof listDays>, rows: readonly ImportRow[]) =>
+  rows.some((r, i) => asked[i] && r.skip !== "in log" && r.skip !== "in trash") ? question : undefined;
+/** What a row with no one day is skipped for. */
+const undated = (days: string[]) => (days.length ? { skip: "two days" as const, days } : { skip: "no date" as const });
 
 /** A row not read: nothing written in it is kept, not even for the screen, because Gas cannot tell which cell is which. */
 const notRead = (line: number, { today: _, ...defaults }: Defaults): ImportRow => ({
@@ -452,6 +628,8 @@ export function readCaseList(
   residency?: Residency,
   /** The remembered ACGME spellings. */
   pairs: readonly Pair[] = [],
+  /** S-568: the resident's answer to the question about the dates. */
+  order?: DateOrder,
 ): CaseList {
   const [top, ...listed] = listRows(text);
   if (!top) return { columns: [], rows: [] };
@@ -461,35 +639,27 @@ export function readCaseList(
   const body = comma ? listed.map((r) => ({ ...r, cells: r.cells.slice(0, -1) })) : listed;
   const head = top.cells.map((h) => h.trim());
   if (isGasHeader(head))
-    return readGasExport(head, body, existing, defaults, random, trashed, residency);
+    return readGasExport(head, body, existing, defaults, random, trashed, residency, pairs, order);
   const columns = head.map((h) => ({ header: h, as: classifyHeader(h) }));
   const ids = new Set([...existing.map((c) => c.caseId), ...trashed]);
+  const columnOf = new Map(columns.map((c) => [c.as, readColumn(columns, c.as)]));
+  /** The columns with somebody's name for the attending, read or not. */
+  const staffed = columns.flatMap((c, i) => (c.as === "attending" || withSurgeon.test(words(c.header)) ? [i] : []));
   const trusted = trustedRows(body, columns);
+  const dates = listDays(datesOf(body, trusted, columnOf.get("date") ?? -1), thisYear(defaults.today), order);
+  const siteOf = siteReader(existing, pairs);
   const given: (Given | undefined)[] = [];
   const rows = body.map(({ cells, line }, at): ImportRow => {
     if (!trusted[at]) return notRead(line, defaults);
-    const get = (k: ImportColumn) => {
-      const i = columns.findIndex((c) => c.as === k);
-      return i >= 0 ? (cells[i] ?? "").trim() : "";
-    };
+    const get = (as: ImportColumn) => (cells[columnOf.get(as) ?? -1] ?? "").trim();
     const findings: Finding[] = [];
     const staff = [defaults.attending, get("attending")].filter((x) => x);
-    const untagged = (s: string) => s.replace(/\[[A-Z>0-9]+\]/g, "").replace(/\s{2,}/g, " ").trim();
-    const clean = (s: string) => {
-      const r = deidentify(s, staff);
-      findings.push(...r.findings);
-      return untagged(r.clean);
-    };
+    const [date = "", ...orDays] = dates.days[at];
     // S-458: the procedure is read for names as a typed line is ("62F Jane Example TKA").
-    const cleanProcedure = (s: string) => {
-      const masked = maskNames(oneSpelling(s), staff);
-      for (const [text, type] of masked.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g))
-        findings.push({ type: type as IdentifierType, text, start: 0, end: 0 });
-      // "TKA for [NAME]" leaves "TKA", not "TKA for".
-      return untagged(masked.replace(/\s+(?:for|of|on|pt|patient)\s+(?=\[NAME\]\s*$)/i, " "));
-    };
-    const date = listDate(get("date").trim()) ?? "";
-    const procedure = cleanProcedure(get("procedure")).slice(0, 120);
+    const masked = maskNames(oneSpelling(get("procedure")), staff);
+    for (const [text] of masked.matchAll(new RegExp(MARK, "g")))
+      findings.push({ type: text.slice(1, -1) as IdentifierType, text, start: 0, end: 0 });
+    const procedure = labelFrom(masked, staff);
     const categoryText = get("category");
     const category =
       (procedureCategories as readonly string[]).find(
@@ -497,23 +667,28 @@ export function readCaseList(
       ) ?? parseBoardLine(`x ${procedure} ${categoryText}`, [])?.category;
     const asa = asaFrom(get("asa"));
     const year = Number(
-      /([1-4])/.exec(get("year"))?.[1] ?? yearOn(residency, date) ?? defaults.yearInProgram,
+      /(?<!\d)[1-4](?!\d)/.exec(get("year"))?.[0] ?? yearOn(residency, date) ?? defaults.yearInProgram,
     ) as 1 | 2 | 3 | 4;
     const caseId = uniqueCaseId(ids, random);
     ids.add(caseId);
+    const ageBand = ageFrom(get("age"), columns[columnOf.get("age") ?? -1]?.header);
     const missing = [
-      ageFrom(get("age")) ? "" : "age band",
+      ageBand ? "" : "age band",
       asa ? "" : "ASA",
     ].filter(Boolean);
-    const site = clean(get("site"));
-    const attending = get("attending").trim();
+    const { site, findings: inSite } = siteOf(get("site"), staff);
+    findings.push(...inSite);
+    const attending = noMark(get("attending"));
+    // The last case's attending never stands in for a name the list has, in the column that is read or in another.
+    const someone = staffed.some((i) => !!cells[i]?.trim());
+    const lost = lostOf({ site: get("site"), attending: get("attending") }, { site, attending });
     const draft: AcgmeCase = {
       caseId,
       date,
       yearInProgram: year,
-      ageBand: ageFrom(get("age")) ?? "12 to <65 years",
-      site: site || defaults.site,
-      attending: attending || defaults.attending,
+      ageBand: ageBand ?? "12 to <65 years",
+      site: site || (lost.includes("site") ? "" : noMark(defaults.site)),
+      attending: attending || (someone ? "" : noMark(defaults.attending)),
       kind: "procedure",
       asa: asa ?? 2,
       emergency: /[1-6]\s*E\b/i.test(get("asa")),
@@ -531,10 +706,10 @@ export function readCaseList(
         ...(defaults.today && date > defaults.today ? [LATER] : []),
       ],
     };
-    if (!date) return { draft, findings, skip: "no date", line };
+    if (!date || orDays.length) return { draft: { ...draft, date: "" }, findings, line, ...undated(dates.days[at]) };
     given[at] = { draft, asa: !!asa, attending, site };
     const blank = { ...(site ? {} : { site: "" as const }), ...(attending ? {} : { attending: "" as const }) };
-    return { draft, findings, line, blank };
+    return { draft, findings, line, blank, lost };
   });
   // S-390: cells are compared as written ("31" and "27" are one age band), in memory only. A dropped column is not looked
   // at, even here, and a note is no sign of another patient.
@@ -557,7 +732,10 @@ export function readCaseList(
     Object.assign(rows[at], { skip: "duplicate", logged });
     delete rows[at].sameAs;
   }
-  return { columns, rows };
+  // S-567: a detail corrected in Gas can make the row's own case look like another one, and another one like it.
+  const like = likeCases(rows.filter((r) => r.logged), existing);
+  for (const [r, all] of like) r.logged = { is: r.logged!.is, could: [...new Set([...r.logged!.could, ...all.map((c) => c.label)])] };
+  return { columns, rows, question: questionFor(dates, rows) };
 }
 
 /** What an added case still needs: the CSV holds no filing record, so a filed case must not be filed a second time. */
@@ -579,6 +757,8 @@ function readGasExport(
   random: (() => number) | undefined,
   trashed: readonly string[],
   residency: Residency | undefined,
+  pairs: readonly Pair[],
+  order: DateOrder | undefined,
 ): CaseList {
   const names = new Set(csvColumns(true));
   const columns = head.map((header) => {
@@ -598,6 +778,9 @@ function readGasExport(
     body,
     columns.map((c) => (c.header === "to_confirm" ? { as: "dropped" } : c)),
   );
+  // A spreadsheet that saved the file again may have written its dates its own way.
+  const dates = listDays(datesOf(body, trusted, head.indexOf("date")), thisYear(defaults.today), order);
+  const siteOf = siteReader(existing, pairs);
   const rows = body.map(({ cells, line }, at): ImportRow => {
     if (!trusted[at]) return notRead(line, defaults);
     // csvCell puts a ' before a cell a spreadsheet would run as a formula; it is not part of the value.
@@ -627,11 +810,15 @@ function readGasExport(
     // S-377: which of the two may never have been answered; only these two names are read, never the cell's own text.
     const noted = notedFields(list("to_confirm"), UNSURE);
     const unsure = ["ASA class", "Patient age band"].filter((f) => noted.includes(f));
-    const procedure = clean("private_label").slice(0, 120);
+    const procedure = labelFrom(clean("private_label"), [get("attending")]);
+    const { site, findings: inSite } = siteOf(get("site"), [get("attending")]);
+    findings.push(...inSite);
+    const attending = noMark(get("attending"));
     const note = clean("private_note").slice(0, 1000);
     const tags = known(caseTags, "tags");
     const problems = known(complications, "complications");
-    const date = listDate(get("date")) ?? "";
+    const days = dates.days[at];
+    const date = days.length === 1 ? days[0] : "";
     const later = (defaults.today && date > defaults.today) || list("to_confirm").includes(LATER);
     const header = {
       caseId,
@@ -639,8 +826,8 @@ function readGasExport(
       yearInProgram: ([1, 2, 3, 4].includes(year) ? year : (yearOn(residency, date) ?? defaults.yearInProgram)) as 1 | 2 | 3 | 4,
       ageBand: ageFrom(get("age_band")) ?? ("12 to <65 years" as const),
       // S-370: a blank one is still owed; filled from the last case it read as if it had been written.
-      site: clean("site"),
-      attending: get("attending"),
+      site,
+      attending,
       ...(procedure ? { procedure } : {}),
       ...(note ? { note } : {}),
       ...(tags.length ? { tags } : {}),
@@ -667,11 +854,12 @@ function readGasExport(
     return {
       draft,
       findings,
-      skip: !draft.date && (!here || sameAs) ? "no date" : here,
+      ...(!date && (!here || sameAs) ? undated(days) : { skip: here }),
+      lost: lostOf({ site: get("site"), attending: get("attending") }, draft),
       ...(sameAs ? { sameAs } : {}),
       ...(here === "in log" ? { logged: { is: label, could: [label] } } : {}),
       line,
     };
   });
-  return { columns, rows };
+  return { columns, rows, question: questionFor(dates, rows) };
 }
