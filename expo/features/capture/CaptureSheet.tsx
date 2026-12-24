@@ -67,6 +67,7 @@ import { logDay } from "../../content/serviceDay";
 import type { Href } from "expo-router";
 import { Keyboard, Platform, Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../Pressable";
+import { Revealed } from "../Refused";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";
@@ -271,6 +272,8 @@ function CapturePage() {
   const [otherOpen, setOtherOpen] = useState(false);
   const choice = captureWhen(today, date, pick, () => setOtherOpen(!otherOpen), otherOpen);
   const other = otherDays(today, date, pick, () => setOtherOpen(false));
+  // S-167: on the native sheet it comes into view above the keyboard.
+  const day = <Choice label="Day" {...other} display={whenTitle} />;
   const [starters, setStarters] = useState(false);
   // S-231: a link to this sheet while it is open switches its mode in place, during render as the seed above. The typed
   // text stays; the read-as starts as the new mode does, the day too unless the resident chose it, and what was open
@@ -809,9 +812,7 @@ function CapturePage() {
       </View>
       {dictation ? <Txt>Keyboard dictation</Txt> : null}
       {!into ? <Choice label="When" {...choice} display={whenTitle} /> : null}
-      {!into && otherOpen ? (
-        <Choice label="Day" {...other} display={whenTitle} />
-      ) : null}
+      {!into && otherOpen ? (sheet ? <Revealed>{day}</Revealed> : day) : null}
       {shown && text.trim() && !into && !dictation ? (
         <Choice
           label="Read as"

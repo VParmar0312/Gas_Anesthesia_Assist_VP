@@ -41,6 +41,7 @@ import { typeScale } from "../../constants/theme";
 import { useTitleOnScroll } from "../../features/V1Frame";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
 import { NumberFields } from "../../features/NumberFields";
+import { REVEAL_MARGIN, useFieldInView } from "../../features/useFieldInView";
 import { useReducedMotion } from "./useReducedMotion";
 import { otherTabOpened, type TabsState } from "../../utils/tabsCopy";
 
@@ -94,7 +95,8 @@ export function ScreenFooter({ children }: PropsWithChildren) {
 type Measurable = {
   measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => void;
 };
-const RevealContext = React.createContext<((node: Measurable | null) => void) | null>(null);
+/** S-167: the native sheet gives its own (features/useKeyboardReveal.ts). */
+export const RevealContext = React.createContext<((node: Measurable | null) => void) | null>(null);
 export const useRevealInScreen = (): ((node: Measurable | null) => void) =>
   useContext(RevealContext) ?? noReveal;
 const noReveal = () => undefined;
@@ -108,8 +110,6 @@ type Boxed = { getBoundingClientRect: () => { top: number; bottom: number; heigh
 type ScreenPlace = { toTop: (node: Boxed | null) => void; fits: (node: Boxed | null, spare: Boxed | null) => boolean };
 const PlaceContext = React.createContext<ScreenPlace>({ toTop: noReveal, fits: () => false });
 export const useScreenPlace = () => useContext(PlaceContext);
-/** The space kept between the revealed node and the band's edges. */
-const REVEAL_MARGIN = 8;
 /**
  * U1.8 (Y-11): the bar's right-hand controls. Screen hands this slot a fresh copy on every render, and the bar reads it
  * here, so `actions` (a new element on every render) never re-runs setOptions, which would re-render without end.
@@ -206,6 +206,7 @@ export function Screen({
       animated: Platform.OS === "ios" && !reduced,
     };
   });
+  const typed = useFieldInView({ scroll: scrollRef, top: headerHeight, band });
   const revealNow = useCallback(() => {
     const node = revealTarget.current;
     const scroll = scrollRef.current as (ComponentRef<typeof ScrollView> & Partial<Measurable>) | null;
@@ -237,6 +238,7 @@ export function Screen({
       toTop: (node) => {
         const at = boxes();
         if (!node || !at) return;
+        typed.leave();
         const bar = Math.max(0, headerHeight - at.frame.top);
         const y = node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN;
         at.scroll.scrollTo({ y: Math.max(0, y), animated: band.current.animated });
@@ -251,16 +253,19 @@ export function Screen({
         return box.bottom - gone <= at.frame.bottom - band.current.under;
       },
     };
-  }, [headerHeight]);
+  }, [headerHeight, typed]);
+  // S-581: a node set here goes before the field being typed in.
   const revealSoon = useCallback(() => {
     if (revealTarget.current) requestAnimationFrame(revealNow);
-  }, [revealNow]);
+    else typed.show();
+  }, [revealNow, typed]);
   const reveal = useCallback(
     (node: Measurable | null) => {
       revealTarget.current = node;
+      if (node) typed.leave();
       revealSoon();
     },
-    [revealSoon],
+    [revealSoon, typed],
   );
   useEffect(() => revealSoon(), [keyboard, revealSoon]);
   // U1.6 (S-013): the title takes the screenTitle role; at AX1 and up it drops to the cardTitle size, with no cap
@@ -464,6 +469,7 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
             {...titleScroll}
+            {...typed.props}
             onLayout={revealSoon}
             maintainVisibleContentPosition={steady ? { minIndexForVisible: 0 } : undefined}
             refreshControl={

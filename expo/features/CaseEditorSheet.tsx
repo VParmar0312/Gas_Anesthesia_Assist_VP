@@ -20,7 +20,7 @@ import {
 import { Pressable } from "./Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
-import { Button, Row, Txt, useGlove, useTheme } from "../components/ui";
+import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
@@ -491,7 +491,7 @@ export function CaseEditorSheet({
                     >
                       {title}
                     </Text>
-                    {children}
+                    <RevealContext.Provider value={reveal.show ?? null}>{children}</RevealContext.Provider>
                   </View>
                   {!pinned && footer}
                 </ScrollView>

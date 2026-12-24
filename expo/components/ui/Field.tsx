@@ -2,6 +2,7 @@ import React, { useId, useImperativeHandle, useRef, useState, type ComponentRef,
 import { Platform, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { lineFor, metrics } from "../../constants/theme";
 import { KeyboardDone } from "../../features/KeyboardDone";
+import { showTogether } from "../../features/useFieldInView";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -92,6 +93,7 @@ export function Field({
         onFocus={() => {
           setFocused(true);
           onFocus?.();
+          showTogether(input.current, box.current);
         }}
         onBlur={() => {
           setFocused(false);

@@ -46,8 +46,12 @@ const compile = (path: string) =>
 
 /** For `modules`: another file's own parts, drawn with the screen instead of being names. */
 export const DRAWN = {};
-/** `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. */
-export function screen(file: string, data: Data, modules: Record<string, object> = {}, effects = false) {
+/**
+ * `modules`: what a module gives instead, by its path from expo/. `effects`: run each due effect after a draw. A function
+ * is given the tree first, to put its refs in place as React does; then layout effects run too, an effect is cleaned up
+ * before it runs again, and useMemo and useCallback keep what they made.
+ */
+export function screen(file: string, data: Data, modules: Record<string, object> = {}, effects: boolean | ((tree: Node[]) => void) = false) {
   /** The state of each part drawn, by its place. */
   const parts = new Map<string, any[]>();
   let slots: any[] = [];
@@ -73,6 +77,12 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     if (!(i in slots)) slots[i] = first();
     return i;
   };
+  const asReact = typeof effects === "function";
+  const memo = (make: () => unknown, deps: unknown[]) => {
+    const i = keep(() => null);
+    if (!slots[i] || deps.some((d, j) => d !== slots[i].deps[j])) slots[i] = { deps, made: make() };
+    return slots[i].made;
+  };
   const react = {
     Fragment: "Fragment",
     Children: { toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
@@ -82,18 +92,23 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       return [own[i], (x: unknown) => void (own[i] = typeof x === "function" ? x(own[i]) : x)];
     },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
-    useMemo: (f: () => unknown) => f(),
+    useMemo: (f: () => unknown, deps: unknown[]) => (asReact ? memo(f, deps) : f()),
     useId: () => slots[keep(() => `:r${ids++}:`)],
-    useCallback: (f: unknown) => f,
+    useCallback: (f: unknown, deps: unknown[]) => (asReact ? memo(() => f, deps) : f),
     useEffectEvent: (f: unknown) => f,
     useEffect: (f: () => unknown, deps?: unknown[]) => {
       if (!effects) return;
       const i = keep(() => ({}));
       const slot: { deps?: unknown[]; undo?: unknown } = { deps, undo: slots[i].undo };
-      if (!deps || !slots[i].deps || deps.some((d, j) => d !== slots[i].deps[j])) due.push(() => (slot.undo = f()));
+      if (!deps || !slots[i].deps || deps.some((d, j) => d !== slots[i].deps[j])) due.push(() => {
+        if (asReact && typeof slot.undo === "function") slot.undo();
+        slot.undo = f();
+      });
       slots[i] = slot;
     },
-    useLayoutEffect: () => {},
+    useLayoutEffect: (f: () => unknown, deps?: unknown[]) => {
+      if (asReact) react.useEffect(f, deps);
+    },
     useSyncExternalStore: (join: (draw: () => void) => () => void, get: () => unknown) => {
       if (effects) {
         const i = keep(() => ({}));
@@ -172,6 +187,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
         for (const slot of held) slot?.leave?.();
         parts.delete(place);
       }
+    if (asReact) effects(tree);
     for (const f of due.splice(0)) f();
     return tree;
   };

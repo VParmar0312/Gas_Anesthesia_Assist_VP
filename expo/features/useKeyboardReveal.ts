@@ -7,6 +7,7 @@ import {
   Platform,
   type ScrollView,
   TextInput,
+  type View,
 } from "react-native";
 import {
   focusScrollY,
@@ -35,6 +36,8 @@ const REVEAL_MARGIN = 12;
  * middle of the reveal's own animated scroll never stand for where the area is going. `hold` (the discard question is
  * showing): no reveal; the area goes to its top at once, so the question shows from its first line, and when the
  * question goes (Keep editing) the area returns to where it was, within the content's new height.
+ * S-167: `show` puts a node (the Day row a chip opens under the keyboard) in the focused field's place until it is called
+ * with null, as Screen's reveal does; one too tall shows its top. It goes to the scroll view with the rest, which ignores it.
  */
 export function useKeyboardReveal({
   enabled,
@@ -59,6 +62,7 @@ export function useKeyboardReveal({
   const frame = useRef<number | null>(null);
   // The focused field's height when it was last measured, to tell typing (the field grows) from other changes.
   const last = useRef<{ input: unknown; height: number } | null>(null);
+  const shown = useRef<ComponentRef<typeof View> | null>(null);
   // Read inside callbacks that run after a render; kept current without re-subscribing.
   const latest = useRef({ reduced, sheetTop });
   useEffect(() => {
@@ -83,16 +87,19 @@ export function useKeyboardReveal({
         view.scrollTo({ y, animated: false });
       }
     }
-    const input = TextInput.State.currentlyFocusedInput();
+    const input = shown.current ?? TextInput.State.currentlyFocusedInput();
     const inner = view.getInnerViewRef();
     if (!input || !inner || keyboardTop.current === null) return;
     // Fails (and does nothing) when the focused field is not inside this scroll area.
     input.measureLayout(
       inner,
       (_x, fieldY, _w, fieldHeight) => {
+        const node = input === shown.current;
         const grownBy =
           last.current?.input === input ? fieldHeight - last.current.height : 0;
-        last.current = { input, height: fieldHeight };
+        // The content's new height, which bounds the scroll, may come after a node is set: it is judged again then.
+        if (node) typing = false;
+        else last.current = { input, height: fieldHeight };
         if (typing && grownBy === 0) return;
         const viewportHeight = keyboardViewport({
           top: latest.current.sheetTop + area.current.y,
@@ -101,7 +108,7 @@ export function useKeyboardReveal({
         });
         const y = focusScrollY({
           fieldY,
-          fieldHeight,
+          fieldHeight: node ? Math.min(fieldHeight, viewportHeight - 2 * REVEAL_MARGIN) : fieldHeight,
           // Where the reveal's own scroll is going while it runs, not a partway offset from its animation.
           scrollY: trackedScrollY(track.current),
           viewportHeight,
@@ -155,6 +162,14 @@ export function useKeyboardReveal({
     };
   }, [enabled, schedule]);
 
+  const show = useCallback(
+    (node: unknown) => {
+      shown.current = node as ComponentRef<typeof View> | null;
+      if (node) schedule();
+    },
+    [schedule],
+  );
+
   // S-138 (7) native check, last pass: the discard question opens at its first line, not at the typing offset. A layout
   // effect, so no reveal scheduled by the same commit's layout events runs while the question shows.
   useLayoutEffect(() => {
@@ -181,6 +196,7 @@ export function useKeyboardReveal({
     track.current = trackScroll(track.current, { kind: "user", y: e.nativeEvent.contentOffset.y });
   };
   return {
+    show,
     ref: scroll,
     scrollEventThrottle: 16,
     onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
