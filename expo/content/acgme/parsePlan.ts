@@ -12,7 +12,7 @@
  */
 import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { parseCaseText, ParsedCase } from "./parseCaseText";
-import { oneApostrophe } from "../../utils/deidentify";
+import { savedName } from "./savedName";
 
 export type PlanFields = {
   weightKg?: number;
@@ -375,12 +375,11 @@ export function findAttending(
   clean: string,
   keepNames: string[],
 ): [string, string] | undefined {
-  const text = oneApostrophe(clean);
   const found = keepNames
     .map((n) => n.trim())
     .filter(Boolean)
     .map((name) => {
-      const m = new RegExp(`\\b${escape(oneApostrophe(name))}\\b`, "i").exec(text);
+      const [m] = savedName(clean, name);
       if (!m) return undefined;
       const before = clean.slice(Math.max(0, m.index - 24), m.index);
       const cued =

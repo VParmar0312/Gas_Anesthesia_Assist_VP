@@ -709,7 +709,7 @@ const WORD_SURNAME = new Set(
 );
 let known: Set<string> | undefined;
 /** A word one of Gas's lists holds, or with a clinical or, in lower case, an everyday ending. */
-const isKnown = (part: string): boolean => {
+export const isKnown = (part: string): boolean => {
   const w = part.toLowerCase().replace("’", "'");
   known ??= new Set(
     [NOT_NAME, everydayWords, gasWords, setupWords, surnameWords, WORD_SURNAME, givenWords, PLACE_STOP, LANGUAGES].flatMap((list) => [...list.keys()]),

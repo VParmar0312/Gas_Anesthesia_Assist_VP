@@ -9,6 +9,7 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
+import { savedName } from "./savedName";
 import {
   deidentify,
   findIdentifiers,
@@ -833,11 +834,11 @@ export function parseBoardLine(
   const boardNames = removed.names;
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
   let attending: string | undefined;
-  for (const a of attendings) {
-    const at = oneApostrophe(rest.toLowerCase()).indexOf(oneApostrophe(a.toLowerCase()));
-    if (a.trim() && at >= 0) {
-      attending = staff[attendings.indexOf(a)];
-      rest = rest.slice(0, at) + " " + rest.slice(at + a.length);
+  for (const [i, a] of attendings.entries()) {
+    const [m] = savedName(rest, a);
+    if (m) {
+      attending = staff[i];
+      rest = rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length);
       break;
     }
   }
