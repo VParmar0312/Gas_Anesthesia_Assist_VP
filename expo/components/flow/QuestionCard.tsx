@@ -242,6 +242,7 @@ export function QuestionCard({
             onChange={setTyped}
             onBlur={commitTyped}
             onSubmit={commitTyped}
+            autoFocus={other}
           />
           {refused ? <Notice error>{refused}</Notice> : null}
           {text && !refused ? (

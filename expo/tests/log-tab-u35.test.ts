@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileText, source } from "./helpers/source";
+import { LIST_NOTE } from "../content/acgme/caseModel";
 import { draftFromTemplate, asUnfinished } from "../content/acgme/quickLog";
 import { answeredStarters as starterTemplates } from "./fixtures/starters";
 import type { AcgmeCase } from "../content/acgme/caseModel";
@@ -245,4 +246,16 @@ test("U3.5 review fix: Undo goes through the owner's write, so a second tap whil
   assert.match(undo, /^const undo = \(\) => void write\(async \(\) => \{ if \(!saved\) return;/);
   assert.match(undo, /if \(!receiptUndo\(undone, cases, filing\)\) return; try \{ await acgmeCaseStore\.update\(\(v\) => undoReceipt\(v, undone\)\);/);
   assert.equal((undo.match(/acgmeCaseStore\.update/g) ?? []).length, 1);
+});
+
+test("S-650, S-575: the lists stay while the confirm sheet is over them, Other takes the keyboard, and an imported case is not called an older one", () => {
+  const quick = flat("features/log/QuickLog.tsx");
+  assert.equal(quick.match(/if \(!q\) return null;/g)?.length, 2);
+  assert.match(quick, /if \(!q \|\| q\.draft\) return \{ pinned: null, page: \[\] \};/);
+  assert.match(flat("components/flow/QuestionCard.tsx"), /onSubmit=\{commitTyped\} autoFocus=\{other\} \/>/);
+  const say = flat("features/log/QuickLogSheet.tsx").match(/const from = \(notes: string\[\]\) => \((.*?)\); /)![1];
+  const from = new Function("notes", "LIST_NOTE", `return ${say}`) as (notes: string[], list: RegExp) => string;
+  assert.equal(from(["Imported from your case list: check the rest of the form"], LIST_NOTE), "Please check.");
+  assert.equal(from(["Planned from a pasted plan: check it matches what was done"], LIST_NOTE), "Please check.");
+  assert.equal(from(["Site was not kept"], LIST_NOTE), "From your older log. Please check:");
 });

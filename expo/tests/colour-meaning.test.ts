@@ -687,7 +687,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // S-096: Progress moved out of the Log tab's file; the same two notices.
       "features/log/ProgressView.tsx: <Notice caution> {`US ACGME minimum experiences, effective July 2026. Pro",
       "features/log/ProgressView.tsx: <Notice caution> {notCountedLine(notCountedYet(acgmeCases))}",
-      "features/log/QuickLogSheet.tsx: <Notice caution> {`From your older log. Please check: ${(draft.reconcile ",
+      "features/log/QuickLogSheet.tsx: <Notice caution> {`${from(draft.reconcile ?? [])} ${(draft.reconcile ?? [",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
     ],
     // A message the caller decides from its own words: amber with the icon for a stopped Submit all, a plan that

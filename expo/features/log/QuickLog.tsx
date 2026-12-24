@@ -140,12 +140,13 @@ export function LogFooter({ children }: PropsWithChildren) {
 
 /**
  * The top of the Log tab's lists: a message the footer does not hold, which keeps its Undo here, then To finish.
- * Outside QuickLogProvider it draws nothing.
+ * Outside QuickLogProvider it draws nothing. S-650: the lists stay while the confirm sheet is over them, so the page does
+ * not grow shorter and jump to its top.
  */
 export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
   const q = useContext(QuickLogContext);
   const { page } = useMessages(q, acgme);
-  if (!q || q.draft) return null;
+  if (!q) return null;
   return (
     <>
       {page}
@@ -166,7 +167,7 @@ export default function QuickLog({ acgme = true }: { acgme?: boolean }) {
  */
 export function QuickLogShortcuts() {
   const q = useQuickLog();
-  if (!q || q.draft) return null;
+  if (!q) return null;
   return (
     <View style={{ gap: 8 }}>
       <Txt bold>Shortcuts</Txt>

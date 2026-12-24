@@ -13,6 +13,7 @@ import {
   ageBands,
   AgeBand,
   FINISH,
+  LIST_NOTE,
   caseTags,
   complications,
   procedureCategories,
@@ -37,6 +38,8 @@ import { dayTitleIn } from "../../utils/dayTitle";
 
 /** S-376: not a "Finish: …" note, which says only what the status line by Save already says is blank. */
 const older = (note: string) => !note.startsWith(FINISH);
+/** S-575: a note of an imported list or a pasted plan says itself where the case came from. */
+const from = (notes: string[]) => (notes.some((n) => LIST_NOTE.test(n) || n.startsWith("Planned from ")) ? "Please check." : "From your older log. Please check:");
 
 export function QuickLogSheet({
   draft,
@@ -139,7 +142,7 @@ export function QuickLogSheet({
         choose={(a) => set({ attending: a })}
       />
       {(draft.reconcile ?? []).some(older) && (
-        <Notice caution>{`From your older log. Please check: ${(draft.reconcile ?? []).filter(older).join("; ")}. Saving confirms these.`}</Notice>
+        <Notice caution>{`${from(draft.reconcile ?? [])} ${(draft.reconcile ?? []).filter(older).join("; ")}. Saving confirms these.`}</Notice>
       )}
       {draft.procedure ? (
         <Txt muted>{`Private label: ${draft.procedure}`}</Txt>
