@@ -15,6 +15,9 @@ export const CaseSay = createContext<(text: string, back?: WayBack) => void>(() 
 /** S-241: true while the case page shows In room, for the parts that save by themselves. */
 export const InRoom = createContext(false);
 
+/** S-478: the case a case page shows, for the links on it (usePageCase.ts). */
+export const ShownCase = createContext<string | undefined>(undefined);
+
 /** S-241: a page opened on In room (Today's card, OR's Other cases). The OR tab only being shown is not work on it. */
 export function useOpenedInRoom(id: string, opened: boolean) {
   useEffect(() => {

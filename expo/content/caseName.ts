@@ -28,6 +28,9 @@ function ordinal(n: number): string {
   return `${n}${(!teen && ["", "st", "nd", "rd"][n % 10]) || "th"}`;
 }
 
+/** Why a case is not open (isOpen). */
+const closedWord = (c: GasCase) => (c.loggedAt || c.filedAt ? "Logged" : isNotMine(c) ? "Not my case" : "Removed from log");
+
 /**
  * What separates the case from the other open cases with its name and day: the ASA class when each has one and all
  * differ ("ASA 3"), else its place among them, the one entered first being the 1st ("2nd of 2"); cases entered together
@@ -38,7 +41,7 @@ export function caseDiff(c: GasCase, cases: readonly GasCase[]): string {
     .filter((x) => x.id === c.id || (isOpen(x) && x.draft.date === c.draft.date && sameName(x, c)))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   if (alike.length < 2) return "";
-  if (!isOpen(c)) return c.loggedAt || c.filedAt ? "Logged" : isNotMine(c) ? "Not my case" : "Removed from log";
+  if (!isOpen(c)) return closedWord(c);
   const asa = alike.map((x) => knownFacts(x.draft, x.asks).asa);
   if (asa.every(Boolean) && new Set(asa).size === asa.length) return whole(knownFacts(c.draft, c.asks).asa);
   return whole(`${ordinal(alike.findIndex((x) => x.id === c.id) + 1)} of ${alike.length}`);
@@ -56,9 +59,12 @@ export function caseMarks(c: GasCase, cases: readonly GasCase[], today: string):
   return [date === today ? "" : dayWord(date, today), caseDiff(c, cases)].filter(Boolean);
 }
 
-/** "Lap chole", "Lap chole · Tomorrow", "Lap chole · Yesterday · 2nd of 2". */
+/**
+ * "Lap chole", "Lap chole · Tomorrow", "Lap chole · Yesterday · 2nd of 2". S-478: a case that is not open always says so
+ * ("Lap chole · Logged"), so a button never writes to one unsaid.
+ */
 export const caseName = (c: GasCase, cases: GasCase[], today: string): string =>
-  [nameOf(c), ...caseMarks(c, cases, today)].join(" · ");
+  [...new Set([nameOf(c), ...caseMarks(c, cases, today), ...(isOpen(c) ? [] : [closedWord(c)])])].join(" · ");
 
 /** The name under a heading that gives the day: it says its own day only when an open case of another day has the name. */
 export function caseTitle(c: GasCase, cases: readonly GasCase[], today: string): string {

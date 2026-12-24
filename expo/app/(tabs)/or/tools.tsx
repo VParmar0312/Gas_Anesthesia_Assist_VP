@@ -1,12 +1,13 @@
 import React, { useDeferredValue, useMemo, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../../features/Pressable";
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { Screen, Txt, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
 import { ChevronRight } from "../../../components/ui/icons";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import { useLock } from "../../../features/AppLock";
+import { useCaseRouter } from "../../../features/case/usePageCase";
 import { recordRecent } from "../../../services/data";
 import { resultLines } from "../../../services/librarySearch";
 import type { Entry } from "../../../content/catalog";
@@ -71,7 +72,7 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
 
 /** A catalog tool, a calculator view (opening the v1 calculators at that view) or the crisis protocols row. */
 function ToolRow({ entry }: { entry: Entry }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { locked } = useLock();
   const view = calculatorViewOf(entry.id);
   if (entry.id === "gas-crisis") return <EntryRow entry={{ ...entry, kind: "crisis" }} flat />;

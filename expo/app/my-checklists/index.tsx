@@ -6,7 +6,7 @@
  * cases, New checklist and Import wait for the unlock.
  */
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "../../features/case/usePageCase";
 import {
   AsyncButton,
   Button,
@@ -45,7 +45,7 @@ const REMOVED = "Removed: ";
 const count = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
 
 export default function MyChecklists() {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { locked } = useLock();
   const { data: lists, loaded, error } = useStore(myChecklistStore);
   const { data: p } = useStore(preferencesStore);

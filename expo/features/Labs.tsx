@@ -1,12 +1,12 @@
 import React from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./case/usePageCase";
 import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
 import { Panel, Badge } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
 import { AddToCase } from "./case/AddToCase";
 import { FavoriteIcon } from "./FavoriteIcon";
 export default function Labs() {
-  const router = useRouter();
+  const router = useCaseRouter();
   return (
     <Screen
       title="Labs & interpretation"

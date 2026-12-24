@@ -218,7 +218,7 @@ test("U7.3: on the OR tab the line is with the next case, above its own button; 
   };
   const body = screen("features/case/CasePage.tsx", a.data, {
     ...a.modules,
-    "features/case/usePageState": { useFeedback: () => ({ shown: {}, say: () => {}, hush: () => {} }), useOpenedInRoom: () => {}, usePendingDelete: () => ({}), CaseSay: { Provider: "Provider" }, InRoom: { Provider: "Provider" } },
+    "features/case/usePageState": { useFeedback: () => ({ shown: {}, say: () => {}, hush: () => {} }), useOpenedInRoom: () => {}, usePendingDelete: () => ({}), CaseSay: { Provider: "Provider" }, InRoom: { Provider: "Provider" }, ShownCase: { Provider: "Provider" } },
     "features/case/caseView": real("../features/case/caseView"),
     "features/case/FinishCase": { useLogStatus: () => ({ sent: false }) },
     "features/case/usePageSettled": { usePageSettled: (x: boolean) => x },

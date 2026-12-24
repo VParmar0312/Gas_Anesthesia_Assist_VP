@@ -64,7 +64,7 @@ import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { SampleRow } from "./SampleRow";
 import { markRoom, saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
-import { CaseSay, InRoom, useFeedback, useOpenedInRoom, usePendingDelete } from "./usePageState";
+import { CaseSay, InRoom, ShownCase, useFeedback, useOpenedInRoom, usePendingDelete } from "./usePageState";
 import { usePageSettled } from "./usePageSettled";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
@@ -173,6 +173,7 @@ export function CasePage({
     );
   return (
     <InRoom.Provider value={inRoom}>
+    <ShownCase.Provider value={c.id}>
     <CaseSay.Provider value={say}>
       {view.header.length ? (
         <Txt muted size={15}>
@@ -319,6 +320,7 @@ export function CasePage({
         ]}
       />
     </CaseSay.Provider>
+    </ShownCase.Provider>
     </InRoom.Provider>
   );
 }

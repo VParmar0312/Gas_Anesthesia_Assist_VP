@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./usePageCase";
 import { Button, Txt } from "../../components/ui";
 import { caseSetupIndex as caseSetups } from "../../content/caseSetupIndex";
 import { caseCalculatorLinks } from "../../content/casePrep";
@@ -16,7 +16,7 @@ import { Details } from "./Details";
  * still to ask. Nothing is scored here; the tool screen scores once every question is answered.
  */
 export function CaseRiskScores({ c }: { c: GasCase }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const scores = caseRiskScores(c);
   if (!scores.length) return null;
   return (
@@ -55,7 +55,7 @@ export function CaseRiskScores({ c }: { c: GasCase }) {
 
 /** W-06: calculators that take this case's weight or height, opened with them filled in. */
 export function CaseCalculators({ c }: { c: GasCase }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   // W-06, E-16: weight, height, sex, creatinine, hemoglobin and hematocrit from the case (content/casePrep.ts).
   const { links, evidence } = caseCalculatorLinks(c);
   return (

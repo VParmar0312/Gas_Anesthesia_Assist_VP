@@ -33,6 +33,8 @@ const KIT = {
   useTheme: () => anything,
   useRoleStyle: () => ({}),
   useRoleProps: () => ({}),
+  /** Opened by a link without values. */
+  useLocalSearchParams: () => ({}),
   useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),
 };
 

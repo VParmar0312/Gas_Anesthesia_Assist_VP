@@ -6,7 +6,7 @@
  */
 import React, { useState } from "react";
 import { Platform, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./case/usePageCase";
 import { AsyncButton, Check, Heading, Txt, drawnUnit, useDoseRoom, useTheme } from "../components/ui";
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
@@ -163,7 +163,7 @@ export default function CaseChecklistView({
   title: string;
   mode: "quick" | "learn";
 }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { locked } = useLock();
   const [done, setDone] = useState<string[]>([]);
   const total = list.phases.reduce((n, ph) => n + ph.items.length, 0);

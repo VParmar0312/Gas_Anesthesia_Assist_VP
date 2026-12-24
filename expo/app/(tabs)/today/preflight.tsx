@@ -12,7 +12,7 @@ import {
   Button,
   CitationPanel,
 } from "../../../components/ui";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "../../../features/case/usePageCase";
 import { View } from "react-native";
 import {
   checklistStore,
@@ -56,7 +56,7 @@ export default function Preparation() {
     [reset, setReset] = useState(false),
     [typeLabel, setTypeLabel] = useState(GENERAL),
     [mode, setMode] = useState<CheckoutMode>("daily");
-  const router = useRouter();
+  const router = useCaseRouter();
   const room = caseTypeRooms.find((r) => r.label === typeLabel);
   const typeItems = room ? caseTypeItems(room.id) : [];
   const stale =

@@ -4,7 +4,7 @@
  */
 import React, { useState } from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./case/usePageCase";
 import { AsyncButton, Button, Field, Heading, Notice, Txt } from "../components/ui";
 import { Private } from "./AppLock";
 import { checklistFor } from "../content/caseChecklists";
@@ -121,7 +121,7 @@ export function GasUpdates({ list }: { list: MyChecklist }) {
 
 /** Versions of a list for one attending or one site; a case with that attending or site offers its version first. */
 export function ListVersions({ list }: { list: MyChecklist }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { data: lists } = useStore(myChecklistStore);
   const { data: cases } = useStore(workspaceStore);
   const { data: prefs } = useStore(attendingPrefsStore);

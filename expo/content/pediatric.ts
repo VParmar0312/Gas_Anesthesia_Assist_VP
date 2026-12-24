@@ -1,4 +1,11 @@
 import { numberInput } from "../utils/calculations";
+/** S-484: the numbers saved on one case's page. `link`: the age and weight the case itself gave then ("48 17", "48 ?"), or "". */
+export interface SavedForCase {
+  ageMonths: number;
+  weightKg: number;
+  savedAt: string;
+  link: string;
+}
 export interface PediatricSession {
   startedAt: string;
   savedAt: string | null;
@@ -7,6 +14,8 @@ export interface PediatricSession {
   checked: string[];
   /** The case whose page saved it (Gas's own id), so its ticks never show on another case with the same numbers. */
   caseId?: string;
+  /** S-484: the last save of each case's page, by the case's id. A new session keeps them. */
+  cases?: Record<string, SavedForCase>;
 }
 export const pediatricChecks = [
   "Confirm completed-month age, gestational history where relevant, and measured weight",
@@ -23,27 +32,25 @@ export const newPediatricSession = (): PediatricSession => ({
   weightKg: null,
   checked: [],
 });
+const isTime = (t: unknown) => typeof t === "string" && Number.isFinite(Date.parse(t));
+const isAge = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 216;
+const isWeight = (n: unknown) => Number.isFinite(n) && (n as number) >= 0.1 && (n as number) <= 200;
+const isSavedForCase = (x: SavedForCase) =>
+  !!x && isAge(x.ageMonths) && isWeight(x.weightKg) && isTime(x.savedAt) && typeof x.link === "string";
 export function isPediatricSession(value: unknown): value is PediatricSession {
   const s = value as PediatricSession;
   return (
     !!s &&
-    typeof s.startedAt === "string" &&
-    Number.isFinite(Date.parse(s.startedAt)) &&
-    (s.savedAt === null ||
-      (typeof s.savedAt === "string" &&
-        Number.isFinite(Date.parse(s.savedAt)))) &&
-    (s.ageMonths === null ||
-      (Number.isInteger(s.ageMonths) &&
-        s.ageMonths >= 0 &&
-        s.ageMonths <= 216)) &&
-    (s.weightKg === null ||
-      (Number.isFinite(s.weightKg) &&
-        s.weightKg >= 0.1 &&
-        s.weightKg <= 200)) &&
+    isTime(s.startedAt) &&
+    (s.savedAt === null || isTime(s.savedAt)) &&
+    (s.ageMonths === null || isAge(s.ageMonths)) &&
+    (s.weightKg === null || isWeight(s.weightKg)) &&
     ((s.ageMonths === null && s.weightKg === null && s.savedAt === null) ||
       (s.ageMonths !== null && s.weightKg !== null && s.savedAt !== null)) &&
     Array.isArray(s.checked) &&
     (s.caseId === undefined || typeof s.caseId === "string") &&
+    (s.cases === undefined ||
+      (!!s.cases && typeof s.cases === "object" && Object.values(s.cases).every(isSavedForCase))) &&
     s.checked.every((id) => pediatricChecks.includes(id)) &&
     new Set(s.checked).size === s.checked.length
   );
@@ -56,6 +63,46 @@ export function parsePediatricContext(age: string, weight: string) {
     ageMonths,
     weightKg: numberInput(weight, "Measured weight (kg)", 0.1, 200),
   };
+}
+/**
+ * S-484: what one case's page shows. The numbers saved there come back in place of the case's own, unless the case itself
+ * gives other numbers than it did then: those are newer. `kept`: what was saved, shown or not.
+ */
+export function childOfCase(
+  session: PediatricSession,
+  caseId: string | undefined,
+  own: { age?: string; weight?: string },
+): { age?: string; weight?: string; link: string; kept?: SavedForCase; saved?: SavedForCase } {
+  const kept = caseId ? session.cases?.[caseId] : undefined;
+  const link = own.age || own.weight ? `${own.age ?? "?"} ${own.weight ?? "?"}` : "";
+  const saved = kept && (!link || !kept.link || kept.link === link) ? kept : undefined;
+  return {
+    age: saved ? String(saved.ageMonths) : own.age,
+    weight: saved ? String(saved.weightKg) : own.weight,
+    link,
+    kept,
+    saved,
+  };
+}
+const measures = (age?: string, weight?: string) =>
+  [age && `age ${age} month${age === "1" ? "" : "s"}`, weight && `weight ${weight} kg`].filter(Boolean).join(", ");
+/** S-484: where a case's page has its numbers from, and what was saved for the case. Empty: the case gave none. */
+export function childWords(
+  { kept, saved }: Pick<ReturnType<typeof childOfCase>, "kept" | "saved">,
+  own: { age?: string; weight?: string },
+  when: (at: number) => string,
+): string {
+  const was = kept ? when(Date.parse(kept.savedAt)) : "";
+  if (saved) {
+    const other = measures(
+      Number(own.age) === saved.ageMonths ? undefined : own.age,
+      Number(own.weight) === saved.weightKg ? undefined : own.weight,
+    );
+    return `Saved for this case, ${was}: ${measures(String(saved.ageMonths), String(saved.weightKg))}.${other ? ` The case itself says ${other}.` : ""} Check them against the chart.`;
+  }
+  const from = measures(own.age, own.weight);
+  if (!from) return "";
+  return `From the case: ${from}. Check them against the chart; they are kept only when you save.${kept ? ` Saved here before the case changed, ${was}: ${measures(String(kept.ageMonths), String(kept.weightKg))}.` : ""}`;
 }
 export function ageContext(months: number | null) {
   if (months === null) return "Age not entered";

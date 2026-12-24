@@ -4,7 +4,7 @@
  * site). Ticks stay on the case; text is de-identified again on the phone (D-07).
  */
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./usePageCase";
 import { AsyncButton, Button, Field, Notice, Row } from "../../components/ui";
 import { checklistFor } from "../../content/caseChecklists";
 import {
@@ -54,7 +54,7 @@ export function SaveAsMine({
   open: boolean;
   setOpen: (v: boolean) => void;
 }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { data: lists, loaded } = useStore(myChecklistStore);
   const [name, setName] = useState<string | null>(null);
   const [saved, setSaved] = useState<{

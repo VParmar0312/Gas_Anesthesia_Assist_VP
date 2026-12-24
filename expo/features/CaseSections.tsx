@@ -34,7 +34,7 @@ import {
   TodoItem,
   ToolChip,
 } from "../components/flow";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused } from "expo-router";
 import { catalog } from "../content/catalog";
 import { entryRoute } from "./Discovery";
 import {
@@ -76,6 +76,7 @@ import { describeFindings } from "../utils/deidentify";
 import { lineGuard, spot } from "../utils/tapGuard";
 import { Highlighted } from "./CaseChecklist";
 import { useToolOpener } from "./CaseTools";
+import { useCaseRouter } from "./case/usePageCase";
 import { CaseSay } from "./case/usePageState";
 import type { CaseTool } from "../content/caseTools";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
@@ -151,7 +152,7 @@ export function CaseSections({
   place?: "page" | "or";
 }) {
   const large = place === "or";
-  const router = useRouter();
+  const router = useCaseRouter();
   const { open: openTool, sheet: toolSheet } = useToolOpener(c.id);
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";

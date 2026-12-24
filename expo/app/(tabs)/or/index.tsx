@@ -24,6 +24,7 @@ import { metrics, type OrDimSetting } from "../../../constants/theme";
 import { crisisEntries } from "../../../content/catalog";
 import { v1CrisisHref, v1OnlyCrisisEntries } from "../../../content/crisisList";
 import { logView } from "../../../content/onboarding";
+import { withCase } from "../../../content/routes";
 import {
   displayStatus,
   currentCase,
@@ -193,7 +194,7 @@ export default function OperatingRoom() {
           icon="layers"
           tone="slate"
           plain
-          onPress={() => router.push("/(tabs)/or/tools")}
+          onPress={() => router.push(withCase("/(tabs)/or/tools", current?.id))}
         />
       </Grid>
     </>

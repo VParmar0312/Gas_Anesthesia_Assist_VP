@@ -63,6 +63,7 @@ import {
   startFromPlan,
 } from "../content/caseWorkspace";
 import { caseName } from "../content/caseName";
+import { withCase } from "../content/routes";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
@@ -457,7 +458,7 @@ function DetailedPlan() {
                 key={id}
                 subtle
                 title={`Open the setup: ${s.title}`}
-                onPress={() => router.push(`/library/${id}`)}
+                onPress={() => router.push(withCase(`/library/${id}`, target?.id))}
               />
             ) : null;
           })}

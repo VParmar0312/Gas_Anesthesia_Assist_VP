@@ -205,7 +205,7 @@ test("U7.3: an item kept for every case is refused for its words before it is on
   let c = newCase("1", row("G-7K3Q1", TODAY, { attending: WHO }), "name", "synthetic", now);
   const had = c.checklist.length;
   let note = "";
-  const s = screen("features/case/AddToThisCase.tsx", data, { "expo-router": { useRouter: () => ({ push: () => {} }) } });
+  const s = screen("features/case/AddToThisCase.tsx", data, { "expo-router": { useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({}) } });
   const draw = () => s.draw("AddToThisCase", { c, staff: [WHO], save: async (f: (x: GasCase) => GasCase) => (c = f(c)), setNote: (x: string) => (note = x) });
   const type = (text: string) => draw().find((n) => n.type === "Field")!.props.onChange(text);
   type("He is so rude, warm the room");
@@ -222,7 +222,7 @@ test("U7.3: an item for the welcome sample is for that case alone, so nothing is
   const { data } = appStores(t, new Disk());
   await Promise.all(data.allStores.map(({ store }) => store.load()));
   let c = newCase("1", row("G-7K3Q1", TODAY, { attending: "Sample attending", sample: true }), "name", "synthetic", now);
-  const s = screen("features/case/AddToThisCase.tsx", data, { "expo-router": { useRouter: () => ({ push: () => {} }) } });
+  const s = screen("features/case/AddToThisCase.tsx", data, { "expo-router": { useRouter: () => ({ push: () => {} }), useLocalSearchParams: () => ({}) } });
   const draw = () => s.draw("AddToThisCase", { c, staff: [], save: async (f: (x: GasCase) => GasCase) => (c = f(c)), setNote: () => {} });
   draw().find((n) => n.type === "Field")!.props.onChange("Warm the room");
   draw().find((n) => n.type === "Choice")?.props.onChange("Every Sample attending case");

@@ -21,11 +21,13 @@ import {
 import { feel } from "../../services/haptics";
 import { Private } from "../AppLock";
 import { markRoom } from "./saveCase";
+import { usePageCase } from "./usePageCase";
 import { InRoom } from "./usePageState";
 
 /**
  * S-054 (owner feedback run 137): on a drug page, while today's case is open, one tap copies the page's dose line into
- * the case notes, word for word. Nothing is added without the tap (D-51); once there, the button opens the case.
+ * the case notes, word for word. Nothing is added without the tap (D-51); once there, the button opens the case. S-478:
+ * the case is the one the page was opened from, if any.
  */
 export function DoseToNotes({
   drug,
@@ -70,7 +72,7 @@ export function ResultToNotes({
 
 /**
  * The case (the one named, else the open case), whether the line is already in its notes, and the tap that adds it
- * (once; never past the cap). A named case is the page the resident came from, so it offers no "open" (null).
+ * (once; never past the cap).
  * S-193: the de-identifier keeps the same staff names the case page's notes field keeps (CasePage `staff`), and the
  * line is written only if every earlier character of the notes stays as it was; otherwise nothing is written.
  */
@@ -118,14 +120,14 @@ function useLineToNotes(line: string | null, caseId?: string) {
   return {
     name: caseName(c, cases, today),
     on: lineOnNotes(c, line),
-    open: caseId ? null : () => router.push(`/case/${c.id}`),
+    open: () => router.push(`/case/${c.id}`),
     add,
     said,
   };
 }
 
 function DoseButton({ drug }: { drug: { name: string; dose: string } }) {
-  const n = useLineToNotes(doseNoteLine(drug));
+  const n = useLineToNotes(doseNoteLine(drug), usePageCase());
   if (!n) return null;
   const { name } = n;
   if (n.on)
@@ -133,7 +135,7 @@ function DoseButton({ drug }: { drug: { name: string; dose: string } }) {
       <Button
         subtle
         title={`Dose in case notes · open ${name}`}
-        onPress={n.open ?? (() => undefined)}
+        onPress={n.open}
       />
     );
   return (
@@ -150,7 +152,7 @@ function DoseButton({ drug }: { drug: { name: string; dose: string } }) {
 }
 
 function ReadingButton({ line }: { line: string | null }) {
-  const n = useLineToNotes(line);
+  const n = useLineToNotes(line, usePageCase());
   if (!n) return null;
   const { name } = n;
   return (
@@ -177,7 +179,8 @@ function ResultButton({ line, caseId }: { line: string | null; caseId: string })
   const { name } = n;
   return (
     <LineButton
-      n={n}
+      // The case is the page the resident came from, so once the line is there it offers no "open".
+      n={{ ...n, open: null }}
       onTitle="Result in case notes"
       title={`Add result to notes · ${name}`}
       hint="Copies the inputs, the result and its source names into this case's notes."
@@ -195,7 +198,7 @@ function LineButton({
   hint,
   focal = false,
 }: {
-  n: NonNullable<ReturnType<typeof useLineToNotes>>;
+  n: Omit<NonNullable<ReturnType<typeof useLineToNotes>>, "open"> & { open: (() => void) | null };
   onTitle: string;
   title: string;
   hint: string;

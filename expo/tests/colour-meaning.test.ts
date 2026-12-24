@@ -647,9 +647,10 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/today/about.tsx: <Notice caution> {leftOut.text}",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> Incomplete assessment — no score displayed.",
       "app/(tabs)/today/airway-assessment.tsx: <Notice caution> No combined difficult-airway score is calculated. An ind",
-      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> <Txt> {fromCase ? \"Start a new session with the age and ",
-      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> {`From the case: ${[prefill.age && `age ${prefill.age} m",
+      // S-484: the question for a new session, and where a case's numbers come from (childWords).
+      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> <Txt>{startWords}</Txt> <AsyncButton title=\"Confirm new ",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> {`Session from another day. Start a new session before p",
+      "app/(tabs)/today/pediatric-setup.tsx: <Notice caution> {caseWords}",
       "app/(tabs)/today/preflight.tsx: <Notice caution> <Txt> Clear all checkmarks and start a new session? Cust",
       "app/(tabs)/today/preflight.tsx: <Notice caution> Previous-day session. Start a new session before using t",
       "app/catalogue.tsx: <Notice caution icon={<SymbolGlyph icon=\"caution\" tone=\"amber\" />}> A standing caution: the amber notice with the caution ic",

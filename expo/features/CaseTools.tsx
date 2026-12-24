@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { Pressable } from "./Pressable";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./case/usePageCase";
 import { useGlove, useTheme } from "../components/ui";
 import { ChevronRight } from "../components/ui/icons";
 import { ToolChip } from "../components/flow";
@@ -34,7 +34,7 @@ export function useToolOpener(caseId?: string): {
   open: (t: CaseTool) => void;
   sheet: React.ReactNode;
 } {
-  const router = useRouter();
+  const router = useCaseRouter();
   const [inPlace, setInPlace] = useState<CaseTool | null>(null);
   const held = useHeldAnswers();
   const open = (t: CaseTool) => {
@@ -125,7 +125,7 @@ export function CaseTools({
   /** U4.6 (S-090): the case the tools open from, so a result can go into its notes. */
   caseId?: string;
 }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { open, sheet } = useToolOpener(caseId);
   const { row, more } = tools;
   if (!row.length) return null;

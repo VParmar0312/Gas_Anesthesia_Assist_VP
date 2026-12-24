@@ -69,3 +69,13 @@ export function headerRightShown(o: {
     (o.crisis && headerCrisisOnRoot(o.path))
   );
 }
+
+/** S-478: a link with the case its page was opened from, so the next page's case buttons stay with that case. */
+export function withCase<H extends string | { params?: object }>(href: H, caseId: string | undefined): H {
+  if (!caseId) return href;
+  return (
+    typeof href === "string"
+      ? `${href}${href.includes("?") ? "&" : "?"}caseId=${encodeURIComponent(caseId)}`
+      : { ...(href as object), params: { ...href.params, caseId } }
+  ) as H;
+}

@@ -3,6 +3,7 @@
 // tool on it, the button turns into "On the case", and the case page's Open chip returns to the tool. Also a drug page,
 // a dose line and the ABG worksheet's typed values into the notes, setup checklists in part, and the case page's own
 // Library search. U4.6 fix 9: a tool opened from a case that is not the current one links to that case.
+// S-478: a drug page opened from it too.
 // Usage: node scripts/add-to-case-check.js expo/dist (exits 1 on a failure)
 const { chromium } = require("../expo/node_modules/playwright");
 const offlinePage = require("./offline-page");
@@ -136,6 +137,19 @@ const storage = require("./case-storage");
     const all = await storage.read(page, "pages");
     const where = [firstId, secondId].map((id) => all.find((c) => c.id === id).checklist.filter((i) => i.source === "library:ebv").length);
     out.push(["the link lands on the first case, not the current one", where[0] === 1 && where[1] === 0]);
+    // S-478: by taps from the first case's page to All tools, then a drug page of it: the buttons stay with it.
+    await go(caseUrl); await page.waitForTimeout(1200);
+    await btn(/^All tools/).first().click(); await page.waitForTimeout(1000);
+    out.push(["All tools keeps the first case", new URL(page.url()).searchParams.get("caseId") === firstId]);
+    await go("/library/drug-3?caseId=" + firstId); await page.waitForTimeout(1200);
+    const mineOnly = btn(/^Add to case · /);
+    out.push(["drug page from the first case: the button names it", (await mineOnly.count()) === 1 && /Lap chole/i.test(await mineOnly.first().innerText())]);
+    if (await mineOnly.count()) await mineOnly.first().click();
+    await btn(/^Dose to case notes · Lap chole/i).first().click().catch(() => {});
+    await page.waitForTimeout(800);
+    const both = await storage.read(page, "pages");
+    const drugOn = [firstId, secondId].map((id) => both.find((c) => c.id === id).checklist.filter((i) => i.source === "library:drug-3").length);
+    out.push(["the drug lands on the first case, not the current one", drugOn[0] === 1 && drugOn[1] === 0 && !both.find((c) => c.id === secondId).notes]);
     // S-242: a second lap chole today. The button for the current one and the one for the first case (?caseId=) read apart.
     await go("/case/new");
     await page.getByRole("button", { name: "When: Today", exact: true }).click();

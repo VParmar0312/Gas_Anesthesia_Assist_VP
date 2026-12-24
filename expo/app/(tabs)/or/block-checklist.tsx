@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "../../../features/case/usePageCase";
 import {
   Screen,
   Txt,
@@ -28,7 +28,7 @@ import { exportText } from "../../../services/export";
  * field for patient details (D-07).
  */
 export default function BlockChecklist() {
-  const router = useRouter();
+  const router = useCaseRouter();
   const [checked, setChecked] = useState<string[]>([]);
   const [block, setBlock] = useState(""),
     [side, setSide] = useState(""),

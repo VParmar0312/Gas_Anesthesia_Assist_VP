@@ -1,6 +1,7 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
+import { useCaseRouter } from "./case/usePageCase";
 import { usePagedCount } from "../components/ui/usePagedCount";
 import { View, ScrollView, TextInput, Platform, useWindowDimensions, type TextStyle } from "react-native";
 import { Pressable } from "./Pressable";
@@ -113,7 +114,7 @@ export function EntryRow({
 }) {
   const { locked } = useLock();
   const { fontScale } = useWindowDimensions();
-  const router = useRouter(),
+  const router = useCaseRouter(),
     t = useTheme(),
     // U2.3 (S-077, D-60): rose only for a crisis protocol; every other row is slate and told apart by its icon.
     tone: Tone = entry.kind === "crisis" ? roleTone.danger : "slate",

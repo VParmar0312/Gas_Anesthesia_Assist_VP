@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./usePageCase";
 import { Button } from "../../components/ui";
 import { cardId, itemsOf } from "../../content/attendingCard";
 import type { GasCase } from "../../content/caseWorkspace";
@@ -42,7 +42,7 @@ export function CaseSetupList({
   addRoom: () => Promise<void>;
   setNote: (s: string) => void;
 }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const [depthOpen, setDepthOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const { data: prefs } = useStore(attendingPrefsStore);

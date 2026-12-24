@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useCaseRouter } from "./usePageCase";
 import { AsyncButton, Button, Choice, Field, Txt } from "../../components/ui";
 import {
   addMyChecklist,
@@ -33,7 +33,7 @@ export function AddToThisCase({
   staff: string[];
   setNote: (s: string) => void;
 }) {
-  const router = useRouter();
+  const router = useCaseRouter();
   const { data: lists } = useStore(myChecklistStore);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [item, setItem] = useState("");

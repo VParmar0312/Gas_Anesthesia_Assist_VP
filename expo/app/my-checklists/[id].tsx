@@ -11,7 +11,8 @@
  */
 import React, { useCallback, useState } from "react";
 import { View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useCaseRouter } from "../../features/case/usePageCase";
 import {
   AsyncButton,
   Button,
@@ -409,7 +410,7 @@ export default function MyChecklistScreen() {
     /** D-83: what the de-identifier removed while the list was made on My checklists (categories only). */
     note?: string;
   }>();
-  const router = useRouter();
+  const router = useCaseRouter();
   const { data: lists, loaded, error } = useStore(myChecklistStore);
   const { data: cases } = useStore(workspaceStore);
   const { locked } = useLock();

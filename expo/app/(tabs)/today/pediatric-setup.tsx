@@ -20,10 +20,15 @@ import { NBSP, whenWords } from "../../../content/sharedValues";
 import { localDate } from "../../../content/serviceDay";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { Panel, Badge, Progress } from "../../../components/ui/clinical";
-import { pediatricStore, useStore } from "../../../services/data";
+import { pediatricStore, useStore, workspaceStore } from "../../../services/data";
+import { Revealed } from "../../../features/Refused";
+import { Private } from "../../../features/AppLock";
+import { caseName } from "../../../content/caseName";
 import {
   parsePediatricContext,
   ageContext,
+  childOfCase,
+  childWords,
   pediatricChecks,
   pediatricModules,
   newPediatricSession,
@@ -158,23 +163,29 @@ function PediatricForm({
   caseId?: string;
 }) {
   const router = useRouter(),
-    { data, error } = useStore(pediatricStore);
-  const fromCase = !!(prefill.age || prefill.weight);
+    { data, error } = useStore(pediatricStore),
+    cases = useStore(workspaceStore),
+    today = useLocalDay();
+  const its = caseId ? cases.data.find((c) => c.id === caseId) : undefined;
+  const fromCase = !!(caseId || prefill.age || prefill.weight);
+  // S-484: what was saved for this case comes back, a corrected weight too.
+  const child = childOfCase(session, caseId, prefill);
+  const caseWords = childWords(child, prefill, whenWords);
   // S-473: the session's own numbers fill a page no case opened: beside a case's age they may be another child's.
   const own = (n: number | null) => (stale || fromCase ? "" : String(n ?? ""));
   // The day's ticks show on a case's page only when that case saved them, with both its numbers (S-484).
   const sameChild =
     !fromCase ||
-    (session.caseId === caseId && Number(prefill.age) === session.ageMonths && Number(prefill.weight) === session.weightKg);
+    (session.caseId === caseId && Number(child.age) === session.ageMonths && Number(child.weight) === session.weightKg);
   // Only what was typed is state, so a new day never puts another value over it.
   const [typedAge, setAge] = useState<string>(),
     [typedWeight, setWeight] = useState<string>(),
-    [ticks, setTicks] = useState({ of: `${session.startedAt} ${prefill.age ?? own(session.ageMonths)} ${prefill.weight ?? own(session.weightKg)}`, list: sameChild ? session.checked : [] }),
+    [ticks, setTicks] = useState({ of: `${session.startedAt} ${child.age ?? own(session.ageMonths)} ${child.weight ?? own(session.weightKg)}`, list: sameChild ? session.checked : [] }),
     [reset, setReset] = useState(false),
-    [dirty, setDirty] = useState(fromCase),
+    [dirty, setDirty] = useState(!!child.link && !child.saved),
     [saved, setSaved] = useState(false);
-  const age = typedAge ?? prefill.age ?? own(session.ageMonths),
-    weight = typedWeight ?? prefill.weight ?? own(session.weightKg),
+  const age = typedAge ?? child.age ?? own(session.ageMonths),
+    weight = typedWeight ?? child.weight ?? own(session.weightKg),
     of = `${session.startedAt} ${age} ${weight}`,
     checks = stale || ticks.of !== of ? [] : ticks.list;
   // Ticks belong to one session: one started in another copy of this page shows none of them here.
@@ -190,6 +201,11 @@ function PediatricForm({
   const earlier = stale && !fromCase && savedAt !== null;
   const months = session.ageMonths === 1 ? "month" : "months",
     when = earlier ? `saved ${whenWords(Date.parse(savedAt))}` : "";
+  // S-484: on a case's page, when this case was saved; the session may be another child's.
+  const shownSavedAt = caseId ? child.saved?.savedAt : savedAt;
+  const startWords = fromCase
+    ? "Start a new session with the age and weight above? Checkmarks are cleared."
+    : "Clear saved age, weight and checkmarks for a new session?";
   return (
     <Screen
       title="Pediatric preparation"
@@ -206,11 +222,15 @@ function PediatricForm({
         onPress={() => router.push("/appstore/pediatric")}
       />
       {error && <Notice error>{error}</Notice>}
-      {fromCase && (
-        <Notice caution>
-          {`From the case: ${[prefill.age && `age ${prefill.age} months`, prefill.weight && `weight ${prefill.weight} kg`].filter(Boolean).join(", ")}. Check them against the chart; they are kept only when you save.`}
-        </Notice>
-      )}
+      {/* S-478: the page says which case its numbers belong to. */}
+      {caseId && cases.loaded && !cases.error ? (
+        <Private fallback={null}>
+          <Txt muted>
+            {its ? `Opened from ${caseName(its, cases.data, today)}.` : "The case this page was opened from is no longer on this phone."}
+          </Txt>
+        </Private>
+      ) : null}
+      {caseWords ? <Notice caution>{caseWords}</Notice> : null}
       {stale && (
         <Notice caution>
           {`Session from another day. Start a new session before preparing for another case.${earlier ? " The saved age and weight are filled in only if you tap them." : ""}`}
@@ -219,9 +239,11 @@ function PediatricForm({
       <Panel
         title="Preparation context"
         subtitle={
-          session.savedAt
-            ? `Saved ${new Date(session.savedAt).toLocaleString()}`
-            : "No saved measurements"
+          shownSavedAt
+            ? `Saved ${new Date(shownSavedAt).toLocaleString()}`
+            : child.kept
+              ? "Not saved since the case changed"
+              : "No saved measurements"
         }
         tone="slate"
         icon="baby"
@@ -257,10 +279,11 @@ function PediatricForm({
         />
         <Txt muted size={13}>
           Zero months is valid. No patient identifiers. Values remain on this
-          device until the session is reset; verify before reuse.
+          device until the session is reset; those saved for a case stay with
+          that case. Verify before reuse.
         </Txt>
-        {!dirty && !stale && data.savedAt && (
-          <Badge label={ageContext(data.ageMonths)} />
+        {!dirty && !stale && data.savedAt && age !== "" && (
+          <Badge label={ageContext(Number(age))} />
         )}
       </Panel>
       <Panel
@@ -300,13 +323,23 @@ function PediatricForm({
               throw Error(
                 "Start a new session before saving current preparation.",
               );
-            const parsed = parsePediatricContext(age, weight);
+            const parsed = parsePediatricContext(age, weight),
+              at = new Date().toISOString(),
+              work = workspaceStore.snapshot();
+            // S-484: kept for each case still on this phone. A road that gives no numbers keeps those the case gave last,
+            // so a case corrected later is still seen to have changed.
+            const here = ([id]: [string, unknown]) => !work.loaded || !!work.error || work.data.some((c) => c.id === id);
             await pediatricStore.update((v) => ({
               ...v,
               ...parsed,
-              savedAt: new Date().toISOString(),
+              savedAt: at,
               checked: checks,
-              caseId: fromCase ? caseId : undefined,
+              caseId,
+              ...(caseId && {
+                cases: Object.fromEntries(
+                  Object.entries({ ...v.cases, [caseId]: { ...parsed, savedAt: at, link: child.link || (child.kept?.link ?? "") } }).filter(here),
+                ),
+              }),
             }));
             setDirty(false);
             setSaved(true);
@@ -342,32 +375,31 @@ function PediatricForm({
         subtle
         onPress={() => setReset(true)}
       />
+      {/* S-484: the button may be at the foot of the screen, so the question is brought into view whole. */}
       {reset && (
-        <Notice caution>
-          <Txt>
-            {fromCase
-              ? "Start a new session with the age and weight above? Checkmarks are cleared."
-              : "Clear saved age, weight and checkmarks for a new session?"}
-          </Txt>
-          <AsyncButton
-            title="Confirm new pediatric session"
-            action={async () => {
-              await pediatricStore.update(() => newPediatricSession());
-              // S-472: a case's page keeps what its boxes show, a correction too; the link never fills them again.
-              setAge(fromCase ? age : "");
-              setWeight(fromCase ? weight : "");
-              setChecks([]);
-              setDirty(fromCase);
-              setSaved(false);
-              setReset(false);
-            }}
-          />
-          <Button
-            title="Keep pediatric session"
-            subtle
-            onPress={() => setReset(false)}
-          />
-        </Notice>
+        <Revealed say={startWords}>
+          <Notice caution>
+            <Txt>{startWords}</Txt>
+            <AsyncButton
+              title="Confirm new pediatric session"
+              action={async () => {
+                await pediatricStore.update((v) => ({ ...newPediatricSession(), ...(v.cases && { cases: v.cases }) }));
+                // S-472: a case's page keeps what its boxes show, a correction too; the link never fills them again.
+                setAge(fromCase ? age : "");
+                setWeight(fromCase ? weight : "");
+                setChecks([]);
+                setDirty(fromCase);
+                setSaved(false);
+                setReset(false);
+              }}
+            />
+            <Button
+              title="Keep pediatric session"
+              subtle
+              onPress={() => setReset(false)}
+            />
+          </Notice>
+        </Revealed>
       )}
       {/* L-10a: the same sources as the Library entry (the v1 formulas and what they were checked against). */}
       <CitationPanel ids={PEDIATRIC_SOURCES} />
@@ -380,7 +412,7 @@ export default function Pediatrics() {
   const caseId = typeof params.caseId === "string" ? params.caseId : undefined;
   const today = useLocalDay();
   const prefill = pediatricPrefill(params);
-  const fromCase = !!(prefill.age || prefill.weight);
+  const fromCase = !!(caseId || prefill.age || prefill.weight);
   return loaded ? (
     <PediatricForm
       // A page left open past midnight starts over, unless a case opened it: that keeps its numbers and any correction.
