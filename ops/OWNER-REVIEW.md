@@ -66,6 +66,18 @@ Default: (a).
 0.5–1.5 mg/kg bolus, ch 56 1.5–2 mg/kg; Gas shows 1–1.5. Acetaminophen IV under 2 years: the label's doses there are for fever, not
 pain; Gas does not say so. Magnesium reversal: see S-673. If nothing is decided, the shown values stay.
 
+**GAS2-S9-5: a mark in Gas's log file (S-564).** Where: Today, About, Back up. Restoring a newer log file beside an older
+plans file asks the ASA class or age band again for some cases. A mark in the file that says its rows name what is still owed
+would end that. Choices: (a) keep asking, (b) add the mark. If nothing is decided: (a); no value is lost.
+
+**GAS2-S9-6: a site column Gas does not recognise (S-683).** Where: Log, Import a list. A column headed "Mercy hospital" or
+with a hospital's initials is left for the resident to set on each case, since it could be another place. Choices: (a) keep
+that, (b) one tap on the import card to say "this column is the site". If nothing is decided: (a).
+
+**GAS2-S9-7: a drug page opened through the header while on a case (S-654).** Where: the Crisis button and Search the library
+on a case page. Should a drug page reached that way belong to the case you came from? If nothing is decided, its button keeps
+offering the current case by name.
+
 ## From UltraCode session 6a (22 December 2026)
 
 Each is built with the default named; silence keeps it.
