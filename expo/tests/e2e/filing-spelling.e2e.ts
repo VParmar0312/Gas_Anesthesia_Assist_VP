@@ -1067,6 +1067,52 @@ for (const [name, form] of [["", undefined], [", in lists the page then draws an
     assert.deepEqual([await ticked(g), g.card().card.ready, p.mock.submits], [["Access A"], true, 0], "the resident unticks it");
   });
 
+for (const [name, attending, attendings, n] of [
+  ["Gas has no value for", "", otherLists.attendings, 2],
+  ["with a name listed twice", "A, Attending", ["A, Attending", "A, Attending", "B, Attending"], 2],
+] as const)
+  test(`S-560: a pick made before the first fill stays in a list ${name}, unless the page changed it since`, async (t) => {
+    const p = await other(t, [ID, SECOND, THIRD], { lists: { ...otherLists, attendings: [...attendings] } }, { attending: "B, Attending" });
+    const f = await open(p);
+    await byHand(f, () => f.pick("Site", 1));
+    await take(f, "site");
+    await p.data.acgmeCaseStore.update((l) => l.map((c) => (c.caseId === ID ? c : { ...c, attending })));
+    for (const id of [SECOND, THIRD]) {
+      const go = held(p);
+      const g = p.file(id);
+      await g.mount();
+      g.loaded();
+      await until("the words are being saved", () => go.asked());
+      const chosen = () => g.page().getByLabel("Attending", { exact: true }).evaluate((s: HTMLSelectElement) => s.selectedIndex);
+      await g.pick("Attending", n);
+      if (id === THIRD) await g.page().getByLabel("Attending", { exact: true }).evaluate((s: HTMLSelectElement) => void (s.selectedIndex = 1));
+      go();
+      await until("a card", () => g.card());
+      assert.deepEqual([await chosen(), row(g, "attending").status, g.card().card.ready], id === SECOND ? [n, "match", true] : [0, "set", false]);
+      if (id === SECOND) await readAgain(g);
+      assert.deepEqual([await chosen(), p.mock.submits], [id === SECOND ? n : 0, 0]);
+    }
+  });
+
+/** Ticks a box as ACGME's page would by itself. */
+const pageTicks = (f: Tab, word: string) => f.page().evaluate(`Array.from(document.querySelectorAll("label")).find((l) => l.textContent === "${word}").querySelector("input").checked = true`);
+for (const [name, tap] of [
+  ["a spelling is taken", (f: Tab) => take(f, "site")],
+  ["a word is changed", (f: Tab) => words(f, "monitoring", [], "monitoring")],
+] as const)
+  test(`S-529, S-560: when ${name}, a box the page ticked where only the resident can answer is not read as theirs; their own is, also once drawn anew`, async (t) => {
+    const p = await other(t, [ID], {}, { ...OWN, site: "Main OR", anesthesia: [] });
+    const f = await open(p);
+    await byHand(f, () => mouse(f, "General"));
+    await byHand(f, () => f.pick("Site", 1));
+    await f.page().evaluate(`(() => { const a = document.querySelector("input[type=checkbox]").closest("fieldset"), b = a.cloneNode(true); b.querySelector("input").checked = true; a.replaceWith(b); })()`);
+    await tap(f);
+    assert.deepEqual(row(f, "anesthesiaType").onPage, ["General"]);
+    await pageTicks(f, "Spinal");
+    await words(f, "monitoring", [], "monitoring");
+    assert.deepEqual([row(f, "anesthesiaType").onPage, f.card().card.ready, p.mock.submits], [null, false, 0]);
+  });
+
 test("S-560: a box ticked after the first fill stays too when the page has drawn it anew", async (t) => {
   const p = await other(t, [ID], { form: (h) => h.replace("</body>", SITE_REDRAWS) }, { ...VIDEO, vascularAccess: [], attending: "A, Attending" });
   const f = await open(p);

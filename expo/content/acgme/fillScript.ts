@@ -227,7 +227,7 @@ const SCRIPT =
   // S-529: with look the page is only read: no field is set, cleared or clicked. S-560: with only, all but one field.
   var look = payload.look || !!payload.only;
   // S-560: what the resident changed before Gas's first fill stays as they left it. By label: the page can draw it anew.
-  var hand = window.__gasPicks ? [] : window.__gasHand || [];
+  var hand = window.__gasPicks ? [] : window.__gasHand || [], handPicks = window.__gasPicks ? {} : window.__gasHandPicks || {};
   var notFound = [], notOffered = {}, found = {}, twice = [], many = {};
   window.__gasTyped = true;
   // S-492: what the resident last picked in each select, by its label, kept here because the page can replace the
@@ -304,11 +304,15 @@ const SCRIPT =
   // The selects only the resident can answer, last, once no other field can move them. Gas cannot tell two same names
   // apart: it clears the field once, then keeps only what the resident picks.
   payload.fields.forEach(function (f) {
-    var el = found[f.id], hits = many[f.id], pick = window.__gasPicks[f.label];
+    var el = found[f.id], hits = many[f.id], first = !lacks[f.label] && (hits || f.action !== "fill") && handPicks[f.label];
+    // S-560: a pick made before the first fill is the resident's answer here too, while it stands.
+    if (first) window.__gasPicks[f.label] = first;
+    var pick = window.__gasPicks[f.label];
     if (f.type === "select" && lacks[f.label]) {
       // S-360: picked for a word Gas no longer has here.
       if (!pick || pick.value === "" || pick.asked === lacks[f.label]) return;
     } else if (hits) {
+      if (first && !moved(f, el)) cleared[f.id] = f.value;
       if (cleared[f.id] === f.value && !moved(f, el) && hits.indexOf(el.selectedIndex) >= 0) return;
       if (look) return twice.push(f.id);
       cleared[f.id] = f.value;
@@ -558,11 +562,17 @@ const STRUCTURE =
     // S-560: the fields the resident changed, by label, for Gas's first fill (above) to leave. Of a box, only a click is
     // theirs.
     window.__gasHand = [];
+    window.__gasHandPicks = {};
     ["input", "change", "click"].forEach(function (what) {
       document.addEventListener(what, function (e) {
         var box = e.target.type === "checkbox" || e.target.type === "radio";
         if (window.__gasPicks || !e.isTrusted || (what === "click") !== box) return;
-        fields.forEach(function (f) { if ([].concat(locate(f)).indexOf(e.target) >= 0) window.__gasHand.push(f.label); });
+        fields.forEach(function (f) {
+          if ([].concat(locate(f)).indexOf(e.target) < 0) return;
+          window.__gasHand.push(f.label);
+          var o = f.type === "select" && e.target.options[e.target.selectedIndex];
+          if (o) window.__gasHandPicks[f.label] = { option: o, value: o.value, name: norm(o.textContent) };
+        });
       }, true);
     });
     document.addEventListener("submit", function (e) { sent(e.target); }, true);
