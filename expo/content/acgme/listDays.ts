@@ -102,6 +102,8 @@ export function listDays(
   const asked = read.map(({ all }) => orders.length > 1 && distinct(by(all, [orders[0]])).join() !== distinct(by(all, orders)).join());
   const first = read[asked.indexOf(true)];
   const [only] = orders;
+  // The date that has no other order; with none, one that the usual order does not fit.
+  const shows = read.find(({ all }) => all.length > 0 && all.every((r) => r.order === only)) ?? read.find((r) => !fits(r, stated ?? "month"));
   const decided = could.length === 1 && only !== (stated ?? "month") && read.some(({ all }) => distinct(all).length > distinct(by(all, orders)).length);
   return {
     days: read.map(({ all }) => distinct(by(all, said ? [said] : orders))),
@@ -110,6 +112,6 @@ export function listDays(
       written: first.written,
       days: orders.map((order) => ({ order, day: by(first.all, [order]).at(-1)!.day })),
     },
-    because: decided ? { order: only, written: read.find((r) => !fits(r, stated ?? "month"))!.written } : undefined,
+    because: decided ? { order: only, written: shows!.written } : undefined,
   };
 }

@@ -3,6 +3,7 @@
  */
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { asksAgain, classifyHeader, likeCases, readCaseList, similarCases } from "../content/acgme/caseImport";
 import { type AcgmeCase, asGiven, caseProblems } from "../content/acgme/caseModel";
 import { acgmeCasesCsv } from "../content/acgme/exportCases";
@@ -253,6 +254,31 @@ test("S-574: when Add asks about one row, what was said of the others still hold
   assert.deepEqual(logOf(data).slice(3).map((c) => c.procedure), ["EGD", "TKA"]);
 });
 
+test("S-574: a list saved in part, then Add asks: a row said to be another patient's that the first try saved is not added again", async (t) => {
+  const data = await open(t, [here("G-33333", "EGD")]);
+  const s = importer(data);
+  // Rows are saved in groups of 100 (services/caseRecords.ts): the EGD with the first, the knee not yet.
+  await s.read(list(line("EGD"), ...Array.from({ length: 99 }, (_, i) => line(`Synthetic case ${i}`)), line("Knee scope"), line("TKA")));
+  s.checks("Another patient: add it")[0].onPress();
+  s.question()!.onAnswer("No");
+  const save = AsyncStorage.multiSet;
+  let done = 0;
+  const refused = t.mock.method(AsyncStorage, "multiSet", async (pairs: [string, string][]) => {
+    if (done++ === 1) throw new Error("full");
+    return save(pairs);
+  });
+  await assert.rejects(() => s.go()!.action(), /100 of 102 cases saved/);
+  refused.mock.restore();
+  await addRows(data.caseRecords, [handLogged("G-44444", "Knee scope")]);
+  await s.go()!.action();
+  assert.match(s.note(), /^Not added yet: Knee scope/);
+  s.question()!.onAnswer("No");
+  assert.equal(s.go()!.title, "Add 1: not on ACGME");
+  await s.go()!.action();
+  const n = (what: string) => logOf(data).filter((c) => c.procedure === what).length;
+  assert.deepEqual([n("EGD"), n("Knee scope"), n("TKA"), logOf(data).length], [2, 1, 1, 103]);
+});
+
 test("S-574: what was said of a row is asked again when the case it was said of has changed since", async (t) => {
   const start = here("G-22222", "Hernia repair", { asa: 4 });
   const data = await open(t, [start]);
@@ -419,6 +445,9 @@ test("S-594: a date that shows another order than the header states is named, mo
   assert.deepEqual(because("Date (DD/MM/YYYY)", "5/12/2026", "11/25/2026"), { order: "month", written: "11/25/2026" });
   assert.deepEqual(because("Date (MM/DD/YYYY)", "5/12/2026", "25/11/2026"), { order: "day", written: "25/11/2026" });
   assert.equal(because("Date (MM/DD/YYYY)", "5/12/2026", "11/25/2026"), undefined);
+  // "5/12/2026" shows neither: the date named is the one that can be read in one order only.
+  assert.deepEqual(because("Date (YYYY-MM-DD)", "5/12/2026", "11/25/2026"), { order: "month", written: "11/25/2026" });
+  assert.deepEqual(because("Date (YYYY-MM-DD)", "5/12/2026", "25/11/2026"), { order: "day", written: "25/11/2026" });
 });
 
 test("S-594 close test: the order that the header states is used, unless a date shows it is another", async (t) => {

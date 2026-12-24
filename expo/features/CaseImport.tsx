@@ -365,10 +365,11 @@ export default function CaseImport() {
                 const since = (label: string) => !asRead.has(label) || changed(label);
                 const ask = read.log === cases ? [] : asksAgain(adding, read.rows, readNow(read.text, read.order, others).rows, others, since);
                 if (ask.length) {
-                  // What was said of the other rows still holds, while the case it was said of is as it was.
+                  // What was said of the other rows still holds, while the case it was said of is as it was. A row that a try before
+                  // this one saved is in the log now: left ticked it would be added a second time.
                   const rows = readList(read.text, read.order, notYet(ask));
                   const again = (r: ImportRow) => rows[read.rows.indexOf(r)];
-                  const another = anyway.filter((r) => !ask.includes(r)).map(again).filter((r) => r.skip === "duplicate");
+                  const another = anyway.filter((r) => !ask.includes(r) && !inLogNow.has(r.draft.caseId)).map(again).filter((r) => r.skip === "duplicate");
                   const next = similarCases(rows, cases, another);
                   setAnyway(another);
                   setSame(same.filter((r) => { const is = similar.get(r)?.is; return !!is && !since(is) && next.get(again(r))?.is === is; }).map(again));
