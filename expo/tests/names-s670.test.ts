@@ -64,8 +64,8 @@ test("S-670: 178 lines written before the change: no patient is the attending, n
   assert.equal(set.lines.length, 178);
   const { wrong, leaks, lost } = score(set.lines);
   assert.deepEqual([wrong, leaks], [[], []]);
-  // Both were lost before too: an operation named after someone, and three plain words, that open a line right before an age.
-  assert.deepEqual(lost, ["Norwood 5 day old GETA", "long arm cast 6M"]);
+  // "Norwood 5 day old GETA" and "long arm cast 6M" were lost until S-709.
+  assert.deepEqual(lost, []);
 });
 
 test("S-670: a second set of 58, written after the change: the old code had 8 attendings wrong and 2 names left, the first run of the new one 4 and none", () => {

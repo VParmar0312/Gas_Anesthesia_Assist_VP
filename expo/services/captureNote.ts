@@ -31,13 +31,14 @@ type NoteStorage = {
 
 /**
  * Long runs of spaces are slow to read (S-460), so they go before anything reads the text. Every line break becomes "\n"
- * first: a paste can bring others (U+2028, a lone \r), and the lines tell a board from a note.
+ * first: a paste can bring others (U+2028, a lone \r), and the lines tell a board from a note. Two spaces or a tab part the
+ * columns of a pasted row, so one gap of that kind stays until the names are out (S-708).
  */
 const squeeze = (text: string) =>
   text
     .replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n")
-    .replace(/[^\S\n]+/g, " ")
-    .replace(/ ?\n ?/g, "\n")
+    .replace(/[^\S\n]{2,}|\t/g, (gap) => (gap.includes("\t") ? "\t" : "  "))
+    .replace(/[^\S\n]*\n[^\S\n]*/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
@@ -49,7 +50,7 @@ export function noteToKeep(draft: OpenCapture, staff: string[]): string {
     // No forced kind: an "add to this case" page reads everything as a note, a pasted board too.
     const r = readCapture(maskDates(text), staff);
     if (r.kind === "board" || r.several || listsCases(text, !!r.parsed.fields.ageBand)) return "";
-    return maskUnknownWords(r.parsed.clean, staff);
+    return maskUnknownWords(r.parsed.clean, staff).replace(/ {2,}|\t/g, " ");
   } catch {
     return "";
   }

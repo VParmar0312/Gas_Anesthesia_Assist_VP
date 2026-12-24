@@ -19,7 +19,7 @@ const CLINICAL = new Set(
     "fistula av burr hole port vac change repeat cataract fusion stent shunt catheter line pump implant device " +
     "generator lead scope nissen os od ou " +
     // E-03e: clinical words with an inner capital, now that inner capitals count in name words.
-    "crcl glidescope mcgrath airtraq c-mac shirodkar " +
+    "crcl glidescope mcgrath airtraq c-mac shirodkar bougie lapchole lapappy " +
     // L-18: abbreviations residents type in capitals, now that capital words can be names ("Ed" and "Or" left out).
     "asa osa cpap bipap bmi pacu icu rn crna npo dlt foi geta gett iv hx htn dm cad chf copd ckd esrd afib ef ekg " +
     "ecg cxr ct mri tee cvc prbc ffp ponv gerd nkda dnr " +
@@ -56,9 +56,10 @@ const ROOTS = new RegExp(
     "ventric|vertebr|vesical|vesico|vesicul|vestib|vitre|vulv|zygom" +
     ")",
 );
-/** Endings of diseases and drugs that isClinical leaves out, because the older rules must not know them. */
+/** Endings of diseases and drugs that isClinical leaves out, because the older rules must not know them. Not every
+ * "-emic" and "-penic": Demic, Jeremic and Stepenic are surnames. */
 const MORE_SUFFIX =
-  /(?:itis|osis|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
+  /(?:itis|osis|(?:cyto|tro|uko|steo|rco|pho)penic|phasic|phagic|phonic|^(?:an|ur|vir|tox|acid|isch|lip)emic|[a-z]{3}(?:an|ur|ch|c|x|ol|al|atr|er|id|th|uk|ot|ss|in|on|os)emic|febrile|[a-z]{4}(?:cele|gram|graft)|[a-z]{3}plasia|[a-z]{4}[^r]eal|[a-z]{4}ular|emia|uria|pathy|algia|plegia|megaly|ectasis|lithiasis|stomy|tomy|scopic|ectomized|[a-z]{4}oma|olol|pril|sartan|statin|azole|cillin|mycin|floxacin|gliptin|gliflozin|glutide|parin|xaban|curium|caine|fentanil|zepam|zolam|[a-z]{3}mab|tinib|triptan|setron|dipine|ator)s?$/;
 /** A word with the parts or the ending of a clinical one. Read by the later rules only (S-338 in content/acgme/laterNames.ts,
  * S-572 in utils/deidentify.ts). */
 export const clinicalShape = (w: string) => MORE_SUFFIX.test(w) || (w.length > 5 && ROOTS.test(w));

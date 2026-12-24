@@ -168,7 +168,7 @@ const PHRASES =
   "becker dystrophy | hunt hess | stokes adams | stevens johnson | holt oram | wagner ulcer | freeman sheldon | " +
   // S-627: a device or a body part that is a surname too, in its operation.
   "tibial nail | tibia nail | gamma nail | femur nail | hip nail | humeral nail | humerus nail | retrograde nail | antegrade nail | " +
-  "trochanteric nail | heel cord | serial cast | leg cast | arm cast | body cast | halo brace | dental crown | dental bridge | " +
+  "trochanteric nail | heel cord | serial cast | leg cast | arm cast | long arm | short arm | long leg | short leg | body cast | halo brace | dental crown | dental bridge | " +
   "mallet finger | mallet toe | buccal cheek | closed reduction pin | " +
   "cerclage mcdonald | graham patch | word catheter | lead revision | lead placement | mayo stand | rock wood | star ankle";
 /** Clinical words that name no operation, so an eponym beside them is still the case ("62M Hill repair GETA"). */
@@ -266,7 +266,11 @@ const TITLE_WORDS = new Set(
     "succenturiate velamentous funic vertex eclamptic preeclamptic nulliparous grandmultip vbacs surrogacy lapa colons malrot imperf " +
     "orchio circumc vur quint apld rima asif tems cavc rirs infix tagt laac mics vaaft sems gjet avgg hagl evds cvads hick avms sics " +
     "odynophagia canaliculus colono voc acs spml drooling vitx pituit acous subocc tofr asds pemf " +
-    "dequervain dequervains didelphys dogbite foetal"
+    "dequervain dequervains didelphys dogbite foetal " +
+    // S-709: how the patient is and what stands with it.
+    "delirious hoarse messy parkinsonian tricky squeezable paretic ataxic apraxic lethargic somnolent underweight diaphoretic wheezy croupy runny " +
+    "stridorous parous syncopal anosmic aneuploid toothless vaper vegan veneers piercing piercings tattoos braids wig contactlenses hearingaid " +
+    "hearingaids shortstay daycase rheum midwife"
   ).split(" "),
 );
 const inLists = (w: string) =>
@@ -278,6 +282,16 @@ const inLists = (w: string) =>
   setupWords().ids.has(w);
 /** S-629: a word one of the lists holds as it is typed: "Marchetto" is one letter from an operation's name, and a patient. */
 export const inListsAsTyped = (word: string) => inLists(plain(word));
+/** S-710: the operation in a text. One line asks this of the same words many times over, so up to
+ * 300 pieces of the last lines are held in memory, and never written anywhere. */
+const operations = new Map<string, ReturnType<typeof findProcedure>>();
+function procedureIn(text: string): ReturnType<typeof findProcedure> {
+  if (!operations.has(text)) {
+    if (operations.size > 300) operations.clear();
+    operations.set(text, findProcedure(text));
+  }
+  return operations.get(text);
+}
 /** One slip of the finger away from a clinical word ("cholecystectmy", "hernai"): a typed procedure, not a name. */
 function misspelt(w: string): boolean {
   // No clinical word has more than 40 letters, and a long run of them is slow to read.
@@ -329,6 +343,15 @@ export function surnameBeforeAge(word: string, before: string): boolean {
 }
 /** S-599: a word that is, or can also be, a surname: before a pregnancy's weeks "Stone" is the patient and "Distress" is not. */
 export const mayBeSurname = (word: string) => mayBeName(word) || surnameWords.has(plain(word));
+/** S-709: three words or more, each beside the next in a phrase Gas knows: "long arm cast". */
+export const wholePhrase = (words: string[]): boolean => words.length > 2 && words.every((w, i) => !i || setupPhrase(words[i - 1], w));
+/** The attending: "with Dr. Novak", "staff". A saved one's name is gone from the text by then. */
+const WITH_DOCTOR = /(?:(?:[Ww]ith|w\/) *)?(?:\b(?:[Dd]r|[Ss]taff|[Aa]ttending)\b[.:]* ?)+(?:\p{Lu}\p{Ll}[\p{L}'’-]*)?/gu;
+/** The sex, the weight and the anesthetic, and nothing else. */
+const NO_MORE = /^\W*(?:old\W+)?(?:(?:[mf]|male|female|geta|gett|ga|general|\d+(?:\.\d+)?\s*kg)(?![\p{L}\d])\W*)*$/iu;
+/** S-709: "Norwood 5 day old GETA" is the operation of a newborn, where the line says no more: `before` and `after` the age. */
+export const newbornsOperation = (before: string, age: string, after: string): boolean =>
+  /^\W*norwood\W*$/i.test(before) && /\d\s*-?\s*(?:d|days?|do|w|wks?|weeks?)\b/i.test(age) && NO_MORE.test(after.replace(WITH_DOCTOR, " "));
 export const setupPhrase = (a: string, b: string) =>
   setupWords().pairs.has(pair(plain(a).split("-").at(-1)!, plain(b).split("-")[0]));
 
@@ -550,7 +573,7 @@ function namesTheCase(text: string, words: Word[], i: number, besideName: boolea
   if (w === "jones" && own !== undefined && !hasGiven(text, words, i) && (!/^\s*\p{L}/u.test(own) || ANESTHETIC.test(own) || /^\s*(?:asa|for|pt|with|w\/)\s*/i.test(own))) return true;
   // After an age, "Okonkwo Strayer" is a patient and an operation, where no first name says that it is one person.
   const whole = WHOLE_OPERATION.test(w) || (RARE_SURNAME.test(w) && !hasGiven(text, words, i) && new RegExp(AGE.source, "i").test(text));
-  const other = findProcedure(
+  const other = procedureIn(
     text.slice(0, words[i].start) + " " + text.slice(words[i].end),
   )?.setupIds.filter((id) => !STEP.has(id));
   const named = i > 0 && givenNames.has(plain(words[i - 1].w)) && hasGiven(text, words, i);
@@ -571,7 +594,7 @@ function namesTheCase(text: string, words: Word[], i: number, besideName: boolea
 function startsCase(after: string): boolean {
   const next = /^\s*[,:-]?\s+(\p{L}[\p{L}&'’-]*)/u.exec(after)?.[1] ?? "";
   if (next.length === 1 && LETTERS_CASE.exec(after.trimStart())?.index === 0) return true;
-  return !!next && (isClinical(next) || isProcedureWord(next) || caseForms.has(plain(next)) || !!findProcedure(next)?.setupIds.length);
+  return !!next && (isClinical(next) || isProcedureWord(next) || caseForms.has(plain(next)) || !!procedureIn(next)?.setupIds.length);
 }
 
 /** A surname that is also a word, before a case that has no use for the word: "62M Lukas Burns lap chole". Only words that
@@ -585,7 +608,7 @@ function besideOwnCase(text: string, words: Word[], j: number): boolean {
   if (!PLAIN_SURNAME.test(w) || inPhrase(words, j) || SURGERY.test(after)) return false;
   const ends = !/[\p{L}\d]/u.test(after);
   if (!ends && !startsCase(after)) return false;
-  const ids = findProcedure(ends ? before : after)?.setupIds ?? [];
+  const ids = procedureIn(ends ? before : after)?.setupIds ?? [];
   return ids.length > 0 && !ids.some((id) => setupWords().ids.get(w)?.has(id));
 }
 
@@ -644,7 +667,7 @@ const NAMED_OPERATION = /^(?:whipple|nissen|bentall|heller|kocher|fontan|kasai|l
 function besideAnotherCase(text: string, words: Word[], j: number): boolean {
   const rest = text.slice(0, words[j].start) + " | " + text.slice(words[j].end);
   const own = setupWords().ids.get(plain(words[j].w));
-  const ids = findProcedure(rest)?.setupIds.filter((id) => !STEP.has(id)) ?? [];
+  const ids = procedureIn(rest)?.setupIds.filter((id) => !STEP.has(id)) ?? [];
   return ids.length ? !ids.some((id) => own?.has(id)) : words.some((x, i) => i !== j && isCase(plain(x.w)) && !NAMED_OPERATION.test(plain(x.w)));
 }
 /** S-455: what may stand between two words of one name: spaces, and up to two middle initials ("John A. Stone"). A bare L
@@ -720,12 +743,14 @@ function capsEndRun(words: Word[], j: number, picked: Word[], comma: boolean, wh
  * patient's ("62M GRAY Incarc hernia", "31F York Rpt C/S"). */
 const SCHEDULED = /^[\s,]+(?:rpt|sched|emerg|elec|urg|incarc|recur|hdwr|hware|abd)(?!\p{L})/iu;
 
-/** The operation, and no more than its anesthetic after it: "tka", "tka GETA", not "thyroidectomy goiter". */
+/** What ends a part of a line: a mark, or who the case is with. */
+const ENDS_PART = /^\s*(?:$|[|;,])|^\s+(?:with|w\/)\s/i;
+/** The operation, and no more than its anesthetic or its body part after it: "tka", "tka GETA", "orif ankle", not "thyroidectomy goiter". */
 function afterCase(text: string): boolean {
-  const { text: operation } = findProcedure(text) ?? {};
+  const { text: operation } = procedureIn(text) ?? {};
   if (!operation) return false;
   const rest = text.slice(text.toLowerCase().lastIndexOf(operation.toLowerCase()) + operation.length);
-  return !rest.trim() || (/^\s+\S+\s*$/.test(rest) && ANESTHETIC.test(rest));
+  return !rest.trim() || (/^\s+\S+\s*$/.test(rest) && (ANESTHETIC.test(rest) || isProcedureWord(rest.trim()) || isClinical(rest.trim())));
 }
 
 /** The run of name words that starts at word `i`, or null. `placed`: right after the age or "for", or opening the line,
@@ -852,7 +877,7 @@ function opensCase(rest: string, accent: boolean): boolean {
   const [next] = all;
   if (!next || SENTENCE.test(next)) return false;
   if (all[1] && setupWords().pairs.has(pair(plain(next), plain(all[1])))) return true;
-  if (startsCase(` ${body}`) || findProcedure(body)?.setupIds.length) return true;
+  if (startsCase(` ${body}`) || procedureIn(body)?.setupIds.length) return true;
   // A case no setup lists: a short form in capitals, or words that Gas knows, none of them a sentence's.
   if (/^[DEX]$/i.test(next)) return /^\s*lap$/i.test(all[1] ?? "");
   return (known(next) || ALSO_A_NAME.has(plain(next))) && !NO_CASE.has(plain(next)) && (!LOWER.test(next) || !all.some((w) => SENTENCE.test(w) && !LINKS.test(w)));
@@ -900,7 +925,7 @@ export function laterNames(
   words.forEach((x, i) => {
     if (x.start < done || between.some(([a, b]) => x.start >= a && x.start < b)) return;
     const opens = !/[\p{L}\d]/u.test(masked.slice(0, x.start));
-    const run = runFrom(masked, words, i, starts.has(x.start) || opens || (unlisted(x.w) && /^\s*(?:$|[|;])/.test(masked.slice(x.end))));
+    const run = runFrom(masked, words, i, starts.has(x.start) || opens || (unlisted(x.w) && ENDS_PART.test(masked.slice(x.end))));
     if (!run) return;
     const alone =
       (inNote || run.count > 1) &&
@@ -913,7 +938,7 @@ export function laterNames(
     const accent = (run.plainNames || run.count === 1 || run.led) && /[^\x00-\x7f’]|^(?:de|del|van|von)\s/i.test(line.slice(run.from, run.to));
     // S-661: "71F tka ormond": on a line the age opens, a word no list knows that ends its part after a case.
     const [age] = between;
-    const last = () => run.count === 1 && !!age && !/[\p{L}\d]/u.test(masked.slice(0, age[0])) && /^\s*(?:$|[|;])/.test(rest) && unlisted(x.w) && afterCase(masked.slice(age[1], x.start));
+    const last = () => run.count === 1 && !!age && !/[\p{L}\d]/u.test(masked.slice(0, age[0])) && ENDS_PART.test(rest) && unlisted(x.w) && afterCase(masked.slice(age[1], x.start));
     if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1) && !last()) return;
     // S-664: "Mason Likar leads", "Christian Weber disease", "break for Alice Kim".
     if ((run.count > 1 && NAMED_AFTER.test(rest)) || NOT_A_PATIENT.test(masked.slice(run.from, run.from + 40).replace(/[ \t-]+/g, " "))) return;

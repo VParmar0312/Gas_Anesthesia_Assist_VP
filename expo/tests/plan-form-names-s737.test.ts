@@ -164,7 +164,7 @@ test("S-737: a blade, a frame, a dose or a length of stay stays in what the form
   // A name in the same place goes, and so does a room beside a letter.
   for (const [words, clean] of [
     ["Prone, Jackson", "[NAME]"], ["Toradol, Zebra", "[NAME]"], ["Propofol, Zebra 2", "[NAME] 2"], ["Propofol, Miller 62M", "[NAME] 62M"], ["Propofol, Miller 2 yo", "[NAME] 2 yo"], ["Zebra, Miller 2", "[NAME] 2"], ["Zofran, Zebra chair 4", "[NAME] chair 4"],
-    ["Toradol, Zebra stay overnight", "[NAME] stay overnight"], ["Propofol, Miller 2; Toradol, Zebra", "Propofol, Miller 2; [NAME]"],
+    ["Toradol, Zebra stay overnight", "[NAME] stay overnight"], ["Propofol, Miller 2; Toradol, Zebra", "Propofol, Miller 2; Toradol, [NAME]"],
     ["TAP, OR 7 L knee", "TAP, L knee"], ["TAP, OR 7 PO midaz", "TAP, PO midaz"], ["TAP, OR 7G", "TAP"], ["TAP, ICU 12G", "TAP"], ["TAP, ICU 4L", "TAP"], ["TAP, ICU #7 L", "TAP, L"], ["Versed 2 mg OR 4L TKA", "Versed 2 mg TKA"], ["62M OR 7", "62M"], ["Versed 2 mg OR 7", "Versed 2 mg"], ["MAC 3 OR 12", "MAC 3"],
     ["Anxious patient\nZebra", "Anxious [NAME]"],
   ])

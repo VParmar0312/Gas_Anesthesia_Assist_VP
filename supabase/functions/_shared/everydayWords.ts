@@ -15,13 +15,13 @@ const EVERYDAY =
   "arrived arrow arthroscopy artist assemble assessment assign associate attend attitude attn attorney attract " +
   "audience audiologist audiology audit auditorium aunt author authorize authorized autoclave autopsy awaiting award " +
   "awful backorder bacteriology bad badge baggage bake balcony balloon barcode barely bargain basement basin bath " +
-  "bathroom bathtub baxter beautiful beauty bedding bedpan bedrest bedroom bedtime bee beef beeper beer believe " +
+  "bathroom bathtub baxter beautiful beauty bedding bedpan bedrest bedroom bedtime bee beef beeper beer began believe " +
   "belong bereavement besides bet beverage bible biktarvy billing bin bioethics biohazard biomed biotronik bird " +
   "birthday birthing bit bitter blame bleach bless blister bloodwork boat bold bolt bomb bond bonus booked booking " +
   "bored borrow boss boston bother bottle bought bouncer boyfriend br bracelet bracket brand brave bread breeze " +
   "brick briefing bring bringing brochure broker bronchoscope brostroem broth brought brush bubblegum bucket budget " +
   "buffer bug bulletin burden bus business busy butter butterfly buy buzzer cab cabin cabinet cadd cafe cafeteria " +
-  "cake calendar calibrate calibration callback called caller calling calorie can't candle cannot capable captain " +
+  "cake calendar calibrate calibration callback called caller calling calorie came can't candle cannot capable captain " +
   "cardiovascular career caregiver careless cargo carpool carton cartridge cash cashier casual catering celebrate " +
   "cemetery centre century ceremony cerner certainly certified ch chairman chalk challenging champion chaperone " +
   "chaplain chaplaincy charger charging charity charming charts chat cheap checkup cheerful cheeseburger chew " +
@@ -77,7 +77,7 @@ const EVERYDAY =
   "investigate invite invoice irrigation irritated isn't isolyte isotope issued it's itch itchy itinerary jail jam " +
   "janitor janitorial january jar jealous jeans jewel jog joke journal journey joystick july jump jumper junior jury " +
   "justice keen kettle keyboard keypad kids kienboeck kin kindergarten kindly kinesiology kingdom kiosk kiss kitchen " +
-  "kite kitten kleihauer kneel knit knob knock knot knowledge kombucha laboratories laceration ladder lake lamictal " +
+  "kite kitten kleihauer kneel knew knit knob knock knot knowledge kombucha laboratories laceration ladder lake lamictal " +
   "lamp land landlord language lanyard laparoscope laptop laryngectomy laryngitis laser latch latest laugh laughter " +
   "launch laundry lavatory law lawn lawyer lazy leadership leaf learned leash leather leftover legible leisure lend " +
   "lenses lesson let's leveler liability liaison liberty librarian lice license licensed lifeguard lightheaded " +

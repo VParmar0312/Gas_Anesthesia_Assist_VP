@@ -13,6 +13,7 @@ import {
   ProcedureCategory,
   uniqueCaseId,
 } from "./caseModel";
+import { cleanKept } from "./maskNames";
 import { parseCaseText, ParsedCase, ParsedFields } from "./parseCaseText";
 import { Context } from "./quickLog";
 
@@ -67,13 +68,14 @@ export function toInboxItems(
   for (const e of entries) {
     if (seen.has(e.id) || !e.text.trim()) continue;
     seen.add(e.id);
-    const p = parseCaseText(e.text, keepNames);
+    const { clean, findings } = cleanKept(e.text, keepNames);
+    const p = parseCaseText(clean, keepNames);
     items.push({
       id: e.id,
       capturedAt: e.capturedAt,
       capturedOn: e.capturedOn,
-      clean: p.clean.trim(),
-      removed: p.findings.length ? describeFindings(p.findings) : "",
+      clean: clean.trim(),
+      removed: findings.length ? describeFindings(findings) : "",
       fields: p.fields,
       evidence: p.evidence,
       missing: p.missing,

@@ -9,11 +9,12 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { DIAGNOSIS_END, keptOf, notStaff, onlySaved, PATIENT_CUE, patientCueBefore, readPeople, type Reading, savedName } from "./savedName";
+import { DIAGNOSIS_END, identifiersIn, keptOf, notStaff, notThisAttending, onlySaved, PATIENT_CUE, patientCueBefore, readPeople, type Reading, savedName } from "./savedName";
 import {
   deidentify,
   findIdentifiers,
   Finding,
+  isDrug,
   isKnown,
   NAME_WORD,
   oneSpelling,
@@ -23,6 +24,7 @@ import { isClinical } from "../../utils/clinicalWords";
 import { everydayWords } from "../../utils/everydayWords";
 import { eponyms } from "../../utils/gasWords";
 import { givenNames } from "../../utils/givenNames";
+import { keepLast } from "../../utils/keepLast";
 import { isProcedureWord } from "../../utils/procedureWords";
 import {
   AcgmeCase,
@@ -69,6 +71,8 @@ import {
   surnameBeforeAge,
   TITLE,
   WEEKS_ALONG,
+  newbornsOperation,
+  wholePhrase,
 } from "./laterNames";
 import { findProcedure, findWeightKg, ownAges, weightSaid, withoutKin } from "./parsePlan";
 
@@ -634,6 +638,7 @@ export function caseWords(words: string[], before: string, weeks = false): boole
   const last = /(\p{L}[\p{L}'’&-]*)\s*$/u.exec(before)?.[1] ?? "";
   if (words.length === 1 && last && setupPhrase(last, words[0])) return true;
   if (DIAGNOSIS_END.test(before + words.join(" ")) || (ILLNESS_END.test(words.join(" ")) && !words.some(mayBeSurname))) return true;
+  if (wholePhrase(words) && words.some(ofTheCase)) return true;
   if (words.some(mayBeName)) return false;
   if (endsRun(last) && !endsDiagnosis(before.trimEnd())) return true;
   if (weeks) return words.length > 1 || !mayBeSurname(words[0]);
@@ -779,8 +784,6 @@ function unlistedBefore(before: string, attendings: string[], weeks: boolean): {
   return staff ? null : { start, end: end + (/^,?\s+[^mf\W\d]\.?(?=[\s|,;)]|$)/i.exec(before.slice(end))?.[0].length ?? 0) };
 }
 
-/** "Surgeon: Dr. Novak", "resident Dr. Novak". */
-const SURGEON_BEFORE = /\b(?:surgeon|surg|resident|fellow|crna)\b[\s:.,-]*$/i;
 const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
 /** W-03b: "Dr. Okafor", "Dr Ada Okafor", "attending: Okafor"; the name is one or two name words. S-034b: "Attending Dr.
  * Okafor" and "Attending: Dr Okafor" take the title with the cue, so the name is "Okafor", never "Dr". */
@@ -801,7 +804,7 @@ function removePatientNames(
   // The resident sees every removal in the review.
   const takeName = (at: number, text: string, weeks: boolean) => {
     const before = rest.slice(0, at);
-    const n = nameBeforeAge(before, attendings, weeks);
+    const n = newbornsOperation(before, text, rest.slice(at + text.length)) ? null : nameBeforeAge(before, attendings, weeks);
     if (n) {
       boardNames.push({
         type: "NAME",
@@ -822,13 +825,13 @@ function removePatientNames(
   const weeks = WEEKS_ALONG.exec(plainLetters(rest));
   if (weeks && !(age && rest.indexOf(age.text) === weeks.index)) takeName(weeks.index, weeks[0], true);
   // Those weeks stay: without them the "GA" of "GA 32 wks" would read as a general anesthetic.
-  // "Priya is a 42-year-old": the de-identifier knows the name by the age after it.
-  if (own && !(/old\s*[mf]?$/i.test(own.text) && /\b(?:is|was)\s+an?\s*$/i.test(rest.slice(0, rest.indexOf(own.text))))) rest = rest.replace(own.text, " ");
+  // "Priya is a 42 yo F": the de-identifier knows the name by the age after it.
+  if (own && !/\b(?:is|was)(?:\s+an?)?\s*$/i.test(rest.slice(0, rest.indexOf(own.text)))) rest = rest.replace(own.text, " ");
   // "Lastname, Firstname" opening a line is a name.
   const comma = COMMA_NAME.exec(plainLetters(rest));
   // S-455: the name as typed; the plain letters only show where it ends.
   const name = comma ? rest.slice(comma[0].length - comma[1].length, comma[0].length) : "";
-  if (name && !name.split(/,\s*/).some(isClinical)) {
+  if (name && !name.split(/,\s*/).some(isClinical) && !name.split(/,\s*/).every(isDrug)) {
     boardNames.push({
       type: "NAME",
       text: name,
@@ -874,14 +877,11 @@ function removeMoreNames(
 
 /** S-338: the names after the age, after "for", in a row or alone, found in the line as written, so the spans are the
  * line's own. Rooms, times and labelled identifiers are blanked, not cut. */
-export function namesAfterAge(
-  line: string,
-  attendings: string[],
-  inNote = false,
-): Finding[] {
+export const namesAfterAge = (line: string, attendings: string[], inNote = false): Finding[] => lastAfterAge(line, attendings, inNote);
+const lastAfterAge = keepLast((line: string, attendings: string[], inNote: boolean): Finding[] => {
   const blank = (x: string) => " ".repeat(x.length);
   let masked = line;
-  for (const f of findIdentifiers(line, attendings))
+  for (const f of identifiersIn(line, attendings))
     // S-455: "asa 3 Zoe St Clair" is no street, and "TKA in Ellis, Louis" no town.
     if (f.type !== "NAME" && f.type !== "AGE>89" && !(f.type === "PLACE" && (/\bSt\.?$/.test(f.text) || /^(?:,\s*|\s+(?:\p{Lu}\.?\s+|ben\s+)?)\p{Lu}[\p{Ll}'’]/u.test(line.slice(f.end)))))
       masked =
@@ -889,7 +889,7 @@ export function namesAfterAge(
   // S-455: with "10 0730" blanked as a number, "OR     45M" is no room, and the age has to stay.
   masked = masked.replace(ROOM, (m) => (/\s{4}/.test(m) ? m : blank(m))).replace(TIME, blank);
   return laterNames(line, masked, attendings, inNote);
-}
+});
 
 /** S-455: the small words inside a surname ("de la Cruz", "St. Clair"). They go with the name, never alone: "LA CLOT". */
 const SMALL = /^(?:de|da|del|della|di|du|dos|das|van|von|der|den|la|los|las|le|bin|ibn|al|el|ter|ten|des|mc|st|ste|ó)$/i;
@@ -998,7 +998,7 @@ export function parseBoardLine(
     // "Dr. Okafor Lap chole": a clinical word after the surname is the case, not the name.
     const words = t ? rest.slice(0, t.index + t[0].length).slice(-t[1].length).split(/\s+/) : [];
     while (words.length && isClinical(words[words.length - 1])) words.pop();
-    if (t && words.length && !patientCueBefore(rest.slice(0, t.index)) && !SURGEON_BEFORE.test(rest.slice(0, t.index))) {
+    if (t && words.length && !patientCueBefore(rest.slice(0, t.index)) && !notThisAttending(rest.slice(0, t.index + t[0].length - t[1].length), rest.slice(t.index + t[0].length))) {
       const name = words.join(" ");
       attending = name;
       // The name is the match's last group, so it starts where the group starts (not at an earlier "Dr").

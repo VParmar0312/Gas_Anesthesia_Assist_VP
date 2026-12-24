@@ -18,7 +18,7 @@ import { gasWords } from "./gasWords";
 import { givenNames, givenWords, surnameWords } from "./givenNames";
 import { namedPlace } from "./namedPlaces";
 import { isProcedureWord } from "./procedureWords";
-import { setupWords } from "./setupWords";
+import { drugWords, setupWords } from "./setupWords";
 
 export type IdentifierType =
   "NAME" | "ID" | "DATE" | "AGE>89" | "CONTACT" | "PLACE";
@@ -89,6 +89,26 @@ const NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,2}`;
 const NW = NAME_WORD;
 /** Titles are handled by the cue rule above; a shape rule must not start on one. */
 const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr)\\b)";
+/** "Priya is a 42 yo", "Kim is 45F": whoever this stands after is the patient. */
+const IS_AGED = /^\s+(?:is|was)\s+(?:an?\s+\d{1,3}[- ](?:years?|yrs?|months?|mos?|weeks?|wks?|days?)[- ]old|(?:an?\s+)?\d{1,3}[- ]?(?:yo|y\/o|y\.o))(?:[MFmf]\b|\b)/;
+/** The same words are said of a thing: "Foley is 16 F", "Headache is 3 days old". */
+const MAY_BE_AGED = /^\s+(?:is|was)\s+(?:an?\s+)?(\d{1,3})[- ]?(?:(?:years?|yrs?|months?|mos?|weeks?|wks?|days?)[- ]old|[MFmf])\b/;
+/** Names of catheters and drains, which are left out of Gas's words because each is a surname too. No list says that they
+ * are things, and none is over 36 French. */
+const CATHETER = /^(?:swan|blake|cook|hickman|shiley|argyle)$/i;
+/** A word of the case or of every day, "Foley" and "Stone" among them; not "Lee". */
+const isThing = (w: string) =>
+  CATHETER.test(w) || (isKnown(w) && !((surnameWords.has(w) || WORD_SURNAME.has(w)) && ![NOT_NAME, everydayWords, gasWords, setupWords].some((list) => list.has(w)) && !isClinical(w) && !isProcedureWord(w)));
+/** Whether `name` is a person of whom `after` gives the age. A thing is one only where it is a surname too and the number is
+ * too large for a size: "Stone is 45F". */
+export function isAged(name: string, after: string): boolean {
+  if (IS_AGED.test(after)) return true;
+  const size = MAY_BE_AGED.exec(after)?.[1];
+  if (!size) return false;
+  const words = name.toLowerCase().split(/[\s,.]+/).filter(Boolean);
+  const last = words.at(-1) ?? "";
+  return words.some((w) => !isThing(w)) || (Number(size) > 36 && (CATHETER.test(last) || surnameWords.has(last) || WORD_SURNAME.has(last)));
+}
 const PERSON_CUES =
   "[Ww]ith|[Bb]y|[Ii]s|[Ss]aw|[Ss]ee|[Ss]een|[Cc]alled|[Cc]all|[Vv]isited|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Mm]other|[Ff]ather|[Ss]ister|[Bb]rother|[Pp]artner|[Ff]riend";
 const DATE_CUES =
@@ -414,6 +434,12 @@ const TEMP_CUE =
 
 /** Six digits or more with no label, in groups or not. */
 const BARE_NUMBER = /(?<!\b1:)\b\d(?:[\s-]?\d){5,}\b/g;
+/** "Priya is a 45-year-old", "Kayleigh D'Angelo is a 34 yo": a name (up to three words, E-03e) before an age description
+ * (isAged; pronouns and "Next is a 42 yo F" excluded). */
+const AGED_NAME = new RegExp(
+  `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who|Here|There|Next|Case|First|Second|Last|Baby|Infant|Newborn|Mother|Mom|Temp|Temperature|Age)\\b)${NW}(?:\\s+${NW}){0,2}(?=\\s+(?:is|was)\\s+(?:an?\\s+)?\\d{1,3}[- ]?[a-zA-Z])`,
+  "g",
+);
 const patterns: [IdentifierType, RegExp][] = [
   // Labelled identifiers and dates of birth. V-D52u (run 144): the cue must end its word, or the case-insensitive "DOB"
   // swallows any word that starts with it ("dobutamine" came back as a date of birth) and "born" swallows "borne".
@@ -531,15 +557,7 @@ const patterns: [IdentifierType, RegExp][] = [
       "g",
     ),
   ],
-  // "Priya is a 45-year-old", "Kayleigh D'Angelo is a 34-year-old": a name (up to three words, E-03e) before an age
-  // description (pronouns excluded).
-  [
-    "NAME",
-    new RegExp(
-      `\\b(?!(?:She|He|They|It|This|That|Patient|Pt|Who)\\b)${NW}(?:\\s+${NW}){0,2}(?=\\s+(?:is|was)\\s+an?\\s+\\d{1,3}[- ](?:years?|months?|weeks?|days?)[- ]old)`,
-      "g",
-    ),
-  ],
+  ["NAME", AGED_NAME],
   // "Mateusz Zielinski (DOB …": a name right before a labelled identifier.
   [
     "NAME",
@@ -1018,8 +1036,10 @@ const namesBeside = (text: string, found: Finding[], staff: Staff): Span[] =>
 /** L-18: names in capitals, in lower case after a cue, and as "Last, First" before an age and sex. */
 function extraNames(text: string, typed: string, staff: Staff): Span[] {
   const out: Span[] = [];
-  const add = (spans: Span[]) => {
-    if (spans.length) out.push([spans[0][0], spans[spans.length - 1][1]]);
+  const add = (spans: Span[], titled = false) => {
+    const drugs = drugsAmong(text, spans, titled);
+    const kept = spans.filter((_, i) => !drugs[i]);
+    if (kept.length) out.push([kept[0][0], kept[kept.length - 1][1]]);
   };
   // S-572: the surname after them goes too, unless that is another identifier's text ("Mr. J. DOB 3/4/1960").
   for (const { index: at, 0: initials } of text.matchAll(CUED_INITIALS)) {
@@ -1075,11 +1095,11 @@ function extraNames(text: string, typed: string, staff: Staff): Span[] {
           /^,?\s+\d{1,3}\s?(?:[MFmf]|yo|y\/o)\b/.test(after);
         if (!opens && !ends) continue;
       }
-      add(spans);
+      add(spans, true);
       continue;
     }
     if (!lower) {
-      add(spans);
+      add(spans, cue?.endsWith("name"));
       continue;
     }
     // Lower case after "pt", "patient" or "name": two words at least ("pt anxious" is not a name).
@@ -1334,7 +1354,33 @@ function extraPlaces(text: string): Span[] {
 }
 
 const CUE =
-  /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\.?\s*[:=-]?\s*/i;
+  /^(?:Mr|Mrs|Ms|Miss|Mx|Dr|patient name|patient|pt|name)\b\.?\s*[:=-]?\s*/i;
+
+/** Words of a drug's name or class that may be a surname, so they are the drug's only right after another of its words:
+ * "Tranexamic Acid", not "Mrs. Blocker" or "Helen Patch, Propofol". The Library writes both kinds alike. */
+export const DRUG_CLASS = /^(?:blocker|patch|gas|acid)$/i;
+export const isDrug = (w: string) => drugWords.has(w.toLowerCase()) && !DRUG_CLASS.test(w);
+/** Which words of a possible name are a drug's. `titled`: the first follows "Mr." or "name:" and is a person's in any case. */
+const drugsAmong = (text: string, words: Span[], titled: boolean): boolean[] =>
+  words.map(([start, end], i) => {
+    if (titled && !i) return false;
+    const w = text.slice(start, end);
+    return isDrug(w) || (DRUG_CLASS.test(w) && i > 0 && isDrug(text.slice(...words[i - 1])) && !text.slice(words[i - 1][1], start).trim());
+  });
+const NAMES_PERSON = /^(?:Mr|Mrs|Ms|Miss|Mx|patient name|name)\b/i;
+/** S-700: "with Remifentanil" and "Fentanyl, Rocuronium" are no person. The drugs are cut off either end, so "with Maria
+ * Fentanyl" still loses Maria. */
+function withoutDrugs(m: RegExpExecArray): RegExpExecArray | null {
+  const cue = CUE.exec(m[0])?.[0].length ?? 0;
+  const words = [...m[0].slice(cue).matchAll(/[^\s,]+/g)].map((w) => ({ w: w[0], start: cue + w.index, end: cue + w.index + w[0].length }));
+  const drugs = drugsAmong(m[0], words.map((x): Span => [x.start, x.end]), NAMES_PERSON.test(m[0]));
+  const kept = words.filter((_, i) => !drugs[i]);
+  if (kept.length === words.length) return m;
+  if (!kept.some((x) => namePart(x.w))) return null;
+  // The cue goes with the name, as before.
+  const [start, end] = [cue && kept[0] === words[0] ? 0 : kept[0].start, kept.at(-1)!.end];
+  return Object.assign([m[0].slice(start, end)] as unknown as RegExpExecArray, { index: m.index + start });
+}
 
 /** A staff name (whole, its surname or its first name) that the matched words start with, followed by more words. */
 function keptPrefix(bare: string, keep: string[]): string | undefined {
@@ -1351,12 +1397,43 @@ function keptPrefix(bare: string, keep: string[]): string | undefined {
  * Every identifier found, in text order, with overlaps removed. `keepNames` are staff names the resident entered
  * (attendings, surgeons): staff are not patients, and Phase F needs them (ADR-002 §4). `ageTaken`: the caller took the
  * patient's age out of the text, so a number left beside the sex is none.
+ * S-703: the text is read again with its tags in place until nothing more is found, so a later check of the cleaned text
+ * finds nothing new: a date hides the town in "from Boston 12/3/26" and the name in "Mr. Hollis Dec 4".
  */
 export function findIdentifiers(
   typed: string,
   keepNames: string[] = [],
   ageTaken = false,
 ): Finding[] {
+  let found = findOnce(typed, keepNames, ageTaken);
+  for (let more = found; more.length; ) {
+    const tagged = found.map((f) => ({ f, start: 0, end: 0 }));
+    let clean = "";
+    let at = 0;
+    for (const t of tagged) {
+      clean += typed.slice(at, t.f.start);
+      t.start = clean.length;
+      clean += `[${t.f.type}]`;
+      t.end = clean.length;
+      at = t.f.end;
+    }
+    clean += typed.slice(at);
+    more = findOnce(clean, keepNames, ageTaken).filter((n) => !tagged.some((t) => t.start <= n.start && n.end <= t.end));
+    if (!more.length) break;
+    // Its place in the typed text. One that takes in a tag takes in what the tag stands for.
+    const place = (pos: number) => pos + tagged.filter((t) => t.end <= pos).reduce((n, { f, start, end }) => n + (f.end - f.start) - (end - start), 0);
+    for (const n of more) {
+      const over = tagged.filter((t) => t.start < n.end && t.end > n.start);
+      const start = Math.min(place(n.start), ...over.map((t) => t.f.start));
+      const end = Math.max(over.length && over.at(-1)!.end >= n.end ? 0 : place(n.end), ...over.map((t) => t.f.end));
+      found = [...found.filter((f) => !over.some((t) => t.f === f)), { type: n.type, start, end, text: typed.slice(start, end) }];
+    }
+    found.sort((a, b) => a.start - b.start);
+  }
+  return found;
+}
+
+function findOnce(typed: string, keepNames: string[], ageTaken: boolean): Finding[] {
   // S-460: long runs of white space are slow to read, so they are read short and each finding gets its own place back.
   const cuts: { at: number; by: number }[] = [];
   let by = 0;
@@ -1367,7 +1444,7 @@ export function findIdentifiers(
   });
   if (cuts.length) {
     const before = (test: (at: number) => boolean) => cuts.findLast((c) => test(c.at))?.by ?? 0;
-    return findIdentifiers(short, keepNames, ageTaken).map((f) => {
+    return findOnce(short, keepNames, ageTaken).map((f) => {
       const start = f.start + before((at) => at <= f.start);
       const end = f.end + before((at) => at < f.end);
       return { ...f, start, end, text: typed.slice(start, end) };
@@ -1383,11 +1460,14 @@ export function findIdentifiers(
     .filter(Boolean);
   // "Ms. Lee, RN" is staff.
   const isPatient = (start: number, end: number) =>
-    patientBefore(text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)) && !DEGREE_AFTER.test(text.slice(end, end + 24));
+    isAged(text.slice(start, end), text.slice(end, end + 24)) || (patientBefore(text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)) && !DEGREE_AFTER.test(text.slice(end, end + 24)));
   const found: Finding[] = [];
   for (const [type, re] of patterns) {
     re.lastIndex = 0;
     for (let m = re.exec(text); m; m = re.exec(text)) {
+      const whole = m[0].length;
+      if (re === AGED_NAME && !isAged(m[0], text.slice(m.index + whole, m.index + whole + 24))) continue;
+      if (type === "NAME" && !(m = withoutDrugs(m))) continue;
       const start = m.index;
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) {
@@ -1403,6 +1483,8 @@ export function findIdentifiers(
           }
         continue;
       }
+      // "BP 3/4/1960 120 80 72", read again with its date gone: short numbers with spaces are values.
+      if (re === BARE_NUMBER && /\[DATE\]\s$/.test(text.slice(Math.max(0, start - 7), start)) && !/\d{6}|-/.test(m[0])) continue;
       if (
         re === SHORT_AGE &&
         TEMP_CUE.test(text.slice(Math.max(0, start - 16), start))
@@ -1418,13 +1500,14 @@ export function findIdentifiers(
           .toLowerCase()
           .replace(/['’]s$/, "");
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
-        // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
+        // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith". Beside a drug a first name alone is no staff:
+        // "Priya, Propofol" goes, as before S-700.
         const patient = isPatient(start + (CUE.exec(m[0])?.[0].length ?? 0), end);
         if (
           !patient &&
           keep.some(
             (k) =>
-              k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
+              k === bare || (k.startsWith(`${bare} `) && m![0].length === whole) || k.endsWith(` ${bare}`),
           )
         )
           continue;

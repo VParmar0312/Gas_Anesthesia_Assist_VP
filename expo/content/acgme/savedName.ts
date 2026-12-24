@@ -3,8 +3,9 @@
  * person's cell, its neighbours or its column heading say of the person, then who the attending is. Every reader of a line
  * asks here, so no two of them can take one name for two people.
  */
-import { baseLetters, DEGREE_AFTER, EPONYM, type Finding, findIdentifiers, isKnown, patientBefore, plainLetters, STAFF_DUTY, staffName, WORD_SURNAME } from "../../utils/deidentify";
+import { baseLetters, DEGREE_AFTER, EPONYM, type Finding, findIdentifiers, isAged, isKnown, patientBefore, plainLetters, STAFF_DUTY, staffName, WORD_SURNAME } from "../../utils/deidentify";
 import { givenNames, surnameWords } from "../../utils/givenNames";
+import { keepLast } from "../../utils/keepLast";
 import { isClinical } from "../../utils/clinicalWords";
 import { isProcedureWord } from "../../utils/procedureWords";
 import { unlisted } from "./laterNames";
@@ -18,10 +19,27 @@ const whole = (name: string) =>
 
 /** What the word before a person says of them. Whoever stands beside the patient, or works on another team, is no attending. */
 const ATTENDING = String.raw`dr|doctor|attg|attn|att|attending|staff|anes|anesth\w*|anaesth\w*|supervis\w*|md|with|w\/`;
-const TEAM = String.raw`surgeons?|surg|crna|srna|caa|aa|residents?|fellow|nurse|rn|np|pa|scrub|circulator|student|intern|tech|consult\w*|assist\w*|pcp`;
+const CREW = String.raw`surgeons?|surg|crna|srna|caa|aa|residents?|fellow|nurse|rn|np|pa|scrub|circulator|student|intern|tech|consult\w*|assist\w*|pcp|hospitalist|(?!ana?esth)\p{L}+ologists?`;
+/** S-705: another service, only with a colon after it: "Cardiology: Dr. Walsh", not "0730 Urology Dr. Walsh". */
+const SERVICE = String.raw`(?!ana?esth)\p{L}+ology|cards?|pulm|ent|gi|ep|ir|icu|renal|neuro|onc|surgery|primary(?: care)?`;
+/** S-705: a doctor of another day or another place: "Previous attending Dr. Walsh", "Referred by Dr. Walsh", "follows with". */
+const ELSEWHERE = String.raw`previous|prior|former|outside|outgoing|referring|per|sees|follow(?:s|ed)?(?:[ -]?up)?|f\/u|(?:referred|seen|followed|cleared|evaluated|recommended|requested|ordered)\s+by`;
+const TEAM = `${CREW}|(?:${SERVICE})(?=\\s*:)|${ELSEWHERE}`;
 const PATIENT =
-  "patients?|pt|name|mother|father|mom|dad|parents?|guardian|wife|husband|spouse|partner|son|daughter|sister|brother|sibling|family|contact|mr|mrs|ms|miss|mx|" +
-  "mrn|dob|fin|csn|ssn|acct|account|baby(?: of)?";
+  "patients?|pt|name|(?:mother|father|mom|dad|parents?|guardian|wife|husband|spouse|partner|son|daughter|sister|brother|sibling|family|baby)(?: of)?|contact|mr|mrs|ms|miss|mx|" +
+  "mrn|dob|fin|csn|ssn|acct|account";
+/** S-705: the same said after the name: "Kim (surgeon)", "Dr. Walsh, surgeon", "Dr. Walsh is her cardiologist". A service only
+ * in brackets: "Marsh, GI | EGD" is this case's. */
+const TEAM_AFTER = new RegExp(`^\\s*(?:\\(\\s*(?:${CREW}|${SERVICE})|(?:[,–—-]\\s*|is\\s+)(?:(?:the|her|his|their)\\s+)?(?:${CREW}))(?=\\s*(?:[),.;|\\t\\n]|$))`, "iu");
+/** The service alone, before a name or in brackets after it, or "Lee, consult". */
+const SERVICE_BEFORE = new RegExp(`(?<!\\p{L})(?:${SERVICE})\\s*:\\W*$`, "iu");
+const SERVICE_AFTER = new RegExp(`^(?:\\s*\\(\\s*(?:${SERVICE})\\s*\\)|,\\s*consult(?!\\p{L}))`, "iu");
+const CREW_BEFORE = new RegExp(`(?<!\\p{L})(?:${CREW})\\W*$`, "iu");
+const DOCTOR_BEFORE = /(?<!\p{L})(?:dr|doctor|prof|attg|attn|att|attending|staff)\W*$/iu;
+/** S-705: who saw the patient or planned the case may be its attending, so the resident is asked: "plan per Dr. Lee". */
+const SEEN_BY = String.raw`(?<!\p{L})(?:per|(?:seen|cleared|evaluated|recommended|requested|ordered)\s+by)\s+(?:the\s+)?`;
+const MAY_BE_HIS = new RegExp(`${SEEN_BY}(?:(?:attending|staff|dr|doctor)\\W+)*$`, "iu");
+const SEEN_BY_DOCTOR = new RegExp(`${SEEN_BY}(?:(?:attending|staff|dr|doctor)(?!\\p{L})\\W*)+(?:\\p{L}{2}|\\[NAME)`, "iu");
 const LABEL = new RegExp(`(?<![\\p{L}\\p{N}’-])(?:(${PATIENT})|(${TEAM})|(${ATTENDING}))(?:(?<=\\/)|(?![\\p{L}\\p{N}]))([\\s.:=,/()–—-]*)$`, "iu");
 /** A cell that is a label by itself, and says it of the next one: "Emergency contact | LEE, SUSAN". */
 const LABEL_CELL = new RegExp(`^(?:(?:${PATIENT}|${TEAM}|${ATTENDING}|emergency|legal|next of kin)(?!\\p{L})[\\s.:=/-]*)+$`, "iu");
@@ -30,21 +48,29 @@ type Role = "patient" | "team" | "attending";
 /** The labels right before a person, read back to the first word that is none: "Surgeon: Dr. Lee" is the surgeon. */
 function roleBefore(cell: string, after: string, whole: boolean): Role | undefined {
   let role: Role | undefined;
+  let sure = false;
   for (let rest = cell.slice(-60); ; ) {
     const m = LABEL.exec(rest);
     if (!m) return role;
+    // "pt with Dr. Lee": the patient is with him. "pt w/ Lee 45F" may be the patient.
+    if (/^(?:pt|patient|name)$/i.test(m[1] ?? "") && /^(?:with|w\/)\s*(?:dr|doctor)\b/i.test(cell.slice(-60).slice(m.index + m[0].length))) return role;
     if (/^(?:pt|patient)$/i.test(m[1] ?? "")) return patientBefore(rest, after) || (role && !/\bwith\s+(?:the\s+)?\w+\W*$/i.test(rest)) ? "patient" : role;
     // "consent by mom, Lee to start".
     if (m[1]) return role || whole || !m[4].includes(",") ? "patient" : undefined;
+    // "Kim, surgeon. Attending: Lee": those are two people.
+    if (m[2] && sure && (/[),]/.test(m[4]) || (m[4][0] === "." && m[2].length > 4))) return role;
     if (m[2]) role = "team";
     role ??= "attending";
+    sure ||= rank(rest) === 0;
     rest = rest.slice(0, m.index);
   }
 }
+/** S-705: whether a name with a title, saved or not, is on another team or beside the patient. */
+export const notThisAttending = (before: string, after: string): boolean => /team|patient/.test(roleBefore(`${before} Dr. `, "", true) ?? "") || (TEAM_AFTER.test(after) && rank(before) !== 0);
 /** "Attending" is surer than "Dr.", and that than "with". */
-const rank = (cell: string) => (/(?<!\p{L})(?:att|attg|attn|attending|staff|an(?:a?)es\w*|supervis\w*)\W*(?:dr\W*)?$/iu.test(cell) ? 0 : /(?:\bwith|w\/)\s*$/i.test(cell) ? 2 : 1);
+const rank = (cell: string) => (/(?<!\p{L})(?:att|attg|attn|attending|staff|an(?:a?)es\w*|supervis\w*(?:\s+by)?)\W*(?:dr\W*)?$/iu.test(cell) ? 0 : /(?:\bwith|w\/)\s*$/i.test(cell) ? 2 : 1);
 const headingRole = (cell: string): Role | undefined =>
-  new RegExp(`(?<!\\p{L})(?:${TEAM})(?!\\p{L})`, "iu").test(cell) ? "team"
+  new RegExp(`(?<!\\p{L})(?:${CREW})(?!\\p{L})`, "iu").test(cell) ? "team"
   : /\b(?:patient|pt|name|mrn)\b/i.test(cell) ? "patient"
   : /\b(?:attendings?|att|staff|anes|anesth\w*|anaesth\w*|supervis\w*)\b/i.test(cell) ? "attending"
   : undefined;
@@ -61,6 +87,21 @@ function cellsOf(line: string, mark: RegExp): Cell[] {
     start = m.index + m[0].length;
   }
   return cells;
+}
+
+/** S-707: the column of `heading` that stands over `start`, where the line has as many cells. A row with slashes has slashes too. */
+function columnOf(line: string, heading: string, start: number): string | undefined {
+  const mark = cellsOf(heading, MARK).length > 2 ? MARK : SOFT_MARK;
+  const [columns, cells] = [cellsOf(heading, mark), cellsOf(line, mark)];
+  return columns.length > 2 && columns.length === cells.length ? columns[cells.findLastIndex((c) => c.start <= start)].text : undefined;
+}
+/** S-707: a row of column names: three short cells or more with no number, one that says who stands under it and one that
+ * every board has. */
+const BOARD_COLUMN = /^\W*(?:(?:start )?time|start|room|or|age|sex|asa|mrn|dob|case|procedures?|proc|operation|surgery)\W*$/i;
+function isColumns(line: string): boolean {
+  if (/[\d[]/.test(line)) return false;
+  const cells = cellsOf(line, SOFT_MARK).map((c) => c.text);
+  return cells.length > 2 && cells.some((c) => BOARD_COLUMN.test(c)) && cells.some(headingRole) && cells.every((c) => c.split(/\s+/).length < 4 && (headingRole(c) || !isPersonCell(c)));
 }
 
 /** The patient's age and sex or a record number, with the class and weight after it: whoever stands beside one is the patient. */
@@ -107,6 +148,18 @@ export type Reading = { people: Person[]; attending?: Person; asked: boolean };
 type Found = Person & { role?: Role; rank: number; own: boolean };
 
 const plainName = (name: string) => staffName(name).replace(/(?:,\s*(?:m\.?d|d\.?o|mbbs|frca|facs)|\s+(?:m\.d|d\.o|md|mbbs|frca|facs))\.?(?!\p{L}).*$/u, "").trim();
+/** Somebody whose name is none of the saved ones, and may not stay. */
+const stranger = (start: number, end: number): Person => ({ i: -1, start, end, from: start, to: end, first: start, last: end, is: "gone" });
+/** S-708: "tanaka, g", "holt-reyes ross", "walsh, yevgenia j": a surname with an initial or a first name that fill a cell, in small
+ * letters too. */
+const CELL_NAME = /^\s*(\p{L}[\p{L}’-]+)(,\s*|\s+(?:\p{L}\.?\s+)?)(\p{L}[\p{L}’-]*)\.?(?:\s+\p{L}\.?)?\s*$/u;
+function patientsCell(text: string): boolean {
+  const [, a, gap, b] = CELL_NAME.exec(text) ?? [];
+  if (!a) return false;
+  if (b.length < 2) return gap.includes(",") && surnameLike(a);
+  return surnameLike(a) && surnameLike(b) && [a, b].some((w) => givenNames.has(w.toLowerCase())) && [a, b].some(nameWord);
+}
+const PATIENT_COLUMN = /^\W*(?:(?:patient|pt)(?:['’]?s)?(?:\s+name)?|name|last,?\s+first)\W*$/i;
 /** S-479: "Okafor" of the saved "Ada Okafor" or "Okafor, Ada MD". Not of two people saved as one. */
 const surnameOf = (name: string) => {
   const plain = plainName(name);
@@ -140,7 +193,7 @@ function firstName(line: string, start: number, end: number, cell: string, saved
   const after = line.slice(end + suffix);
   const ends = (text: string) => /^\s*(?:$|[|·\t\n;])|^ {2}|^\s+[/–—-]\s/.test(text) || new RegExp(`^[\\s,]*(?:${FACT.source})`, "iu").test(text);
   // Nothing of the case stands between the person and the start of the cell, a label, "for", or the age.
-  const bound = (text: string) => NOTHING.test(text) || OPENS.test(text) || FOR.test(text) || /\[[A-Z>0-9]+\]\W*$/.test(text) || AGE_BEFORE.test(text);
+  const bound = (text: string) => NOTHING.test(text) || /(?:;|\s[/–—-])\s+$/.test(text) || OPENS.test(text) || FOR.test(text) || /\[[A-Z>0-9]+\]\W*$/.test(text) || AGE_BEFORE.test(text);
   const starts = LABEL.test(cell) || bound(cell);
   // "Mark" and "May" are words too, so with one of those the name has to end its cell.
   const given = (w: string, ended: boolean) => givenNames.has(w.toLowerCase()) && (ended || !isKnown(w)) && !saved(w);
@@ -167,9 +220,11 @@ function firstName(line: string, start: number, end: number, cell: string, saved
   if (led && !listing && beside(first, from, after)) return [led.length, suffix, true];
   const [initials] = /(?<![\p{L}\p{N}’.-])(?:\p{Lu}\.\s*){1,2}$/u.exec(cell) ?? [];
   if (initials && !NOTHING.test(initials)) return [initials.length, suffix];
-  // "Ross, D | TKA", "Marsh H |".
-  const [initial] = /^(?:,\s*|\s+)\p{Lu}\.?(?![\p{L}\p{N}’.&/-])/u.exec(after) ?? [];
-  if (initial && starts && ends(after.slice(initial.length))) return [0, suffix + initial.length];
+  // "Ross, D | TKA", "Marsh H |", "marsh, m / 45f".
+  const [initial] = /^(?:,\s*\p{L}|\s+\p{Lu})\.?(?![\p{L}\p{N}’.&/-])/u.exec(after) ?? [];
+  // "with Lee, a 45F" is no initial, and "Lee, a 45F" is the patient.
+  const article = /^,\s+a$/.test(initial ?? "") && /^\s+\d/.test(after.slice(initial?.length)) && roleBefore(cell, "", true) === "attending";
+  if (initial && !article && starts && ends(after.slice(initial.length))) return [0, suffix + initial.length];
   const [all, comma, next] = /^(?:(,) *| )(\p{L}[\p{L}’-]+)/u.exec(after) ?? [];
   if (!all) return [0, suffix];
   const words = after.slice(all.length - next.length);
@@ -205,9 +260,9 @@ function standsAlone(line: string, start: number, end: number, name: string): bo
 
 /** Every person on the line with a saved surname, and what is said of each. */
 function findPeople(line: string, staff: string[], heading: string): { found: Found[]; asked: boolean; cells: Cell[] } {
-  const words = new Set(staff.flatMap((s) => bare(s).toLowerCase().split(/[\s,]+/)));
+  // The first name of one attending may be a patient's: "PRIYA MARSH", with Marsh and Priya Raman saved.
+  const words = new Set(staff.flatMap((s) => (surnameOf(s) || bare(s)).toLowerCase().split(/[\s,]+/)));
   const cells = cellsOf(line, MARK);
-  const columns = cellsOf(heading, MARK);
   const found: Found[] = [];
   let asked = false;
   const at = (start: number) => cells.findLastIndex((c) => c.start <= start);
@@ -233,16 +288,26 @@ function findPeople(line: string, staff: string[], heading: string): { found: Fo
     const after = line.slice(end + on);
     const led = cell.slice(0, cell.length - back);
     const duty = STAFF_DUTY.test(led);
-    const own = NOTHING.test(led) && /^\s*(?:$|[|·\t;])|^ {2}/.test(after);
+    const column = heading && columnOf(line, heading, start);
+    const own = column ? /(?:^|[|·\t;]| {2}|\s[/–—-])\s*$/.test(led) && /^\s*(?:$|[|·\t;])|^ {2}|^\s+[/–—-]\s/.test(after) : NOTHING.test(led) && /^\s*(?:$|[|·\t;])|^ {2}/.test(after);
     let role = roleBefore(led, after, back + on > 0);
     const degree = DEGREE_AFTER.exec(after)?.[0];
-    if (!role && (degree || /^\s*\(\s*(?:att|attending|staff)\b/i.test(after))) role = degree && !/M\.?B?B?\.?D|D\.?O|MBBS/i.test(degree) ? "team" : "attending";
-    if (/^\s*\(\s*(?:pt|patient)\b/i.test(after)) role = "patient";
     // The name may be saved with its title: "Dr Quill".
     const saysDr = /^(?:dr|prof)\b/i.test(line.slice(start, end));
+    if (!role && (degree || /^\s*\(\s*(?:att|attending|staff)\b/i.test(after))) role = degree && !/M\.?B?B?\.?D|D\.?O|MBBS/i.test(degree) ? "team" : "attending";
+    if (/^\s*\(\s*(?:pt|patient)\b/i.test(after) || isAged(line.slice(start - back, end + on), after)) role = "patient";
+    // "attending: Lee (cards)" says what he is before it says where he works.
+    else if (role !== "patient" && TEAM_AFTER.test(after) && rank(led) !== 0) role = "team";
+    if (role === "team" && !degree && !saysDr && !DOCTOR_BEFORE.test(led)) {
+      // "ENT: Lee 45F", "Lee (GI) | EGD", "Requested by Lee 45F": a service, or who asked for the case, beside a bare surname.
+      const [service] = SERVICE_AFTER.exec(after) ?? [""];
+      const aged = AGE_NEXT.test(after.slice(service.length));
+      if (SERVICE_BEFORE.test(led) || (service && (aged || OPENS.test(line.slice(0, start - back)))) || (aged && !service && !CREW_BEFORE.test(led) && !TEAM_AFTER.test(after))) role = "patient";
+    }
+    if (role === "team" && MAY_BE_HIS.test(led)) asked = true;
     if (!role && (tagged || saysDr)) role = "attending";
     if (!role && n > 0 && LABEL_CELL.test(cells[n - 1].text) && NOTHING.test(led)) role = roleBefore(`${cells[n - 1].text} `, after, true);
-    if (!role && columns.length > 2 && columns.length === cells.length) role = headingRole(columns[n].text);
+    if (!role && column) role = headingRole(column);
     if (!role && DIAGNOSIS_END.test(line.slice(0, start - back).replace(/[\s|]+$/, "")) && AGE_NEXT.test(after)) role = "patient";
     if (other && role === "attending") {
       asked = true;
@@ -321,32 +386,45 @@ export function patientCueBefore(before: string): boolean {
   return PATIENT_CUE.test(rest);
 }
 
-/** Another person the line calls the attending: "Staff: Novak", "Novak, M.D.", "with [NAME]". Gives how sure that is. */
-const SAID = new RegExp(`(?<![\\p{L}\\p{N}’-])(?:${ATTENDING})(?:(?<=\\/)|(?![\\p{L}\\p{N}]))[\\s.:=–—-]*(?=(\\p{Lu}[\\p{L}’-]+|\\[NAME\\]))`, "giu");
+/** Another person the line calls the attending: "Staff: Novak", "staff: novak", "Novak, M.D.", "with [NAME]". Gives how sure that
+ * is, and puts among the people the names that no title rule knows (S-708). */
+const SAID = new RegExp(`(?<![\\p{L}\\p{N}’-])(?:${ATTENDING})(?:(?<=\\/)|(?![\\p{L}\\p{N}]))[\\s.:=–—-]*(?=(\\p{L}[\\p{L}’-]+|\\[NAME\\]))`, "giu");
 const DOCTOR = /(?<![\p{L}’-])(\p{Lu}[\p{L}’-]+|\[NAME\]),?\s+(?:M\.?\s?D|D\.?\s?O)\b(?!\s+\p{L})/gu;
 const BEFORE_FACT = new RegExp(`^(?:\\[NAME\\]|[\\p{L}’-]+(?:\\s+[\\p{L}’-]+)?),?\\s+(?:${FACT.source})`, "iu");
-function anotherSaid(line: string, cells: Cell[], found: Found[], heading: string): number {
+function anotherSaid(line: string, cells: Cell[], found: Found[], heading: string, unsaved: Person[]): number {
   const free = (at: number) => !found.some((p) => at >= p.from && at < p.to);
   // After "Dr." a name may be a word too: "Dr. Stone", "dr long", not "dr to see".
-  const person = (w: string, titled = false) => w === "[NAME]" || (titled ? surnameLike(w) || (/^\p{Lu}\p{Ll}/u.test(w) && !ofCase(w)) : /^\p{Lu}/u.test(w) && nameWord(w));
+  const person = (w: string, titled = false, labelled = false) => w === "[NAME]" || (titled ? surnameLike(w) || (/^\p{Lu}\p{Ll}/u.test(w) && !ofCase(w)) : (labelled || /^\p{Lu}/u.test(w)) && nameWord(w));
   const team = (at: number) => roleBefore(line.slice(cells.findLast((c) => c.start <= at)?.start ?? 0, at), "", true) !== "attending";
   // "pt name is Dr. Smith", "Dr. Smith 54M" are the patient.
   const patient = (from: number, at: number) => patientCueBefore(line.slice(0, from)) || BEFORE_FACT.test(line.slice(at));
-  const ranks = [...line.matchAll(SAID)].filter((m) => person(m[1], /^(?:dr|doctor)/i.test(m[0])) && free(m.index + m[0].length) && !team(m.index + m[0].length) && !patient(m.index, m.index + m[0].length)).map((m) => rank(line.slice(0, m.index + m[0].length)));
-  if ([...line.matchAll(DOCTOR)].some((m) => person(m[1]) && free(m.index) && !roleBefore(line.slice(0, m.index), "", true))) ranks.push(1);
-  const columns = cellsOf(heading, MARK);
-  if (columns.length > 2 && columns.length === cells.length && cells.some((c, n) => headingRole(columns[n].text) === "attending" && isPersonCell(c.text) && free(c.start))) ranks.push(0);
+  const said = [...line.matchAll(SAID)].filter((m) => person(m[1], /^(?:dr|doctor)/i.test(m[0]), m[0].includes(":")) && free(m.index + m[0].length) && !team(m.index + m[0].length) && !patient(m.index, m.index + m[0].length));
+  const doctors = [...line.matchAll(DOCTOR)].filter((m) => person(m[1]) && free(m.index) && !roleBefore(line.slice(0, m.index), "", true));
+  const ranks = said.map((m) => rank(line.slice(0, m.index + m[0].length)));
+  if (doctors.length) ranks.push(1);
+  // "Dr. Novak" and "attending: Novak" are left to the rules for a title, which offer him as the attending.
+  for (const m of [...said.filter((x) => !/^(?:dr|doctor|attending|with|w\/)/i.test(x[0])).map((x) => ({ at: x.index + x[0].length, name: x[1] })), ...doctors.map((x) => ({ at: x.index, name: x[1] }))])
+    if (m.name !== "[NAME]") unsaved.push(stranger(m.at, m.at + m.name.length));
+  if (heading && cellsOf(line, SOFT_MARK).some((c) => isPersonCell(c.text) && free(c.start) && headingRole(columnOf(line, heading, c.start) ?? "") === "attending")) ranks.push(0);
   return Math.min(3, ...ranks);
 }
 
 function readLine(typed: string, staff: string[], heading: string): Reading {
   const line = bare(typed);
-  const { found, asked: unsettled, cells } = findPeople(line, staff, heading);
-  const other = anotherSaid(line, cells, found, heading);
+  const { found, asked, cells } = findPeople(line, staff, heading);
+  const unsettled = asked || SEEN_BY_DOCTOR.test(line);
+  const unsaved: Person[] = [];
+  const other = anotherSaid(line, cells, found, heading, unsaved);
+  const parts = cellsOf(line, SOFT_MARK);
+  for (const [n, c] of parts.entries()) {
+    if (parts.length < 2 || found.some((p) => p.start < c.end && p.end > c.start)) continue;
+    const column = PATIENT_COLUMN.test(columnOf(line, heading, c.start) ?? "") && /\p{L}{2}/u.test(c.text) && !/[\d[]/.test(c.text);
+    if (column || (patientsCell(c.text) && !LABEL_CELL.test(parts[n - 1]?.text ?? ""))) unsaved.push(stranger(c.start, c.end));
+  }
   let candidates: Found[] = [];
   const read = (attending?: Found): Reading => {
     for (const p of found) if (attending && p.is === "kept" && p.i === attending.i && p.role !== "patient" && p.role !== "team") p.is = "attending";
-    return { people: found, attending, asked: !attending && (unsettled || other < 3 || candidates.length > 1) };
+    return { people: [...found, ...unsaved].sort((a, b) => a.from - b.from), attending, asked: !attending && (unsettled || other < 3 || candidates.length > 1) };
   };
   if (!found.length) return read();
   const full = (p: Found) => p.to > p.end || p.from < p.start;
@@ -380,7 +458,7 @@ function readLine(typed: string, staff: string[], heading: string): Reading {
     if (p) theirs.add(p);
     named ||= stranger || !!p;
   }
-  const soft = cells.length > 1 ? cells : cellsOf(line, SOFT_MARK);
+  const soft = cells.length > 1 ? cells : parts;
   const strangers = soft.filter((c) => isPersonCell(c.text) && !found.some((p) => p.start >= c.start && p.start < c.end));
   const opener = !named && strangers.find((c) => OPENS.test(line.slice(0, c.start)));
   if (!named && !opener) for (const p of loose) if (OPENS.test(line.slice(0, p.from))) theirs.add(p);
@@ -418,16 +496,17 @@ function readLine(typed: string, staff: string[], heading: string): Reading {
 }
 
 /** Who the people with a saved surname are, line by line, each at its place in `text`. `heading`: the row of column names
- * above it, or the function that knows one in the text itself. */
-export function readPeople(text: string, staff: string[], heading: string | ((line: string) => boolean) = ""): Reading {
+ * above it, where the text itself has none. */
+export const readPeople = (text: string, staff: string[], heading = ""): Reading => lastPeople(text, staff, heading);
+const lastPeople = keepLast((text: string, staff: string[], heading: string): Reading => {
   const all: Reading = { people: [], asked: false };
-  let columns = typeof heading === "string" ? bare(heading) : "";
+  let columns = bare(heading);
   let offset = 0;
   let surest = 9;
   for (const line of text.split("\n")) {
-    if (typeof heading !== "string" && heading(line)) columns = bare(line);
+    const { people, attending, asked } = readLine(line, staff, columns);
+    if (!people.length && isColumns(line)) columns = bare(line);
     else {
-      const { people, attending, asked } = readLine(line, staff, columns);
       const move = (p: Person) => {
         for (const k of ["start", "end", "from", "to", "first", "last"] as const) p[k] += offset;
       };
@@ -440,11 +519,13 @@ export function readPeople(text: string, staff: string[], heading: string | ((li
     offset += line.length + 1;
   }
   return all;
-}
+});
+/** The de-identifier's findings, which the readers here ask for again and again on one line. */
+export const identifiersIn = keepLast((text: string, staff: string[]): Finding[] => findIdentifiers(text, staff));
 
 /** S-479: whether the text names an attending at all; where Gas cannot tell which, the resident is asked. */
-export const namesAttending = (text: string, staff: string[], heading?: (line: string) => boolean): boolean => {
-  const { attending, asked } = readPeople(text, staff, heading);
+export const namesAttending = (text: string, staff: string[]): boolean => {
+  const { attending, asked } = readPeople(text, staff);
   return asked || !!attending;
 };
 
@@ -485,7 +566,7 @@ export function joinNames(text: string, found: Finding[], people: Person[]): Fin
 
 /** S-664: the de-identifier's reading and this one, for a text that is kept or sent. */
 export function cleanText(text: string, staff: string[]): { clean: string; findings: Finding[] } {
-  const findings = joinNames(text, findIdentifiers(text, staff), readPeople(text, staff).people);
+  const findings = joinNames(text, identifiersIn(text, staff), readPeople(text, staff).people);
   let clean = text;
   for (const f of [...findings].reverse()) clean = `${clean.slice(0, f.start)}[${f.type}]${clean.slice(f.end)}`;
   return { clean, findings };

@@ -1,5 +1,5 @@
-import { Finding } from "../../utils/deidentify";
-import { cleanText } from "./savedName";
+import type { IdentifierType } from "../../utils/deidentify";
+import { cleanKept } from "./maskNames";
 /**
  * D-05 two-tap entry, D-07 starter templates, D-08 "same as last case". Pure logic; the screen is
  * features/QuickLog.tsx. Tap 1 picks a source (last case or template) and builds a draft; tap 2 saves it after the
@@ -423,13 +423,13 @@ export const placeholders = (c: AcgmeCase) => ({
 export function cleanPrivateFields(
   c: AcgmeCase,
   keepNames: string[] = [],
-): { case: AcgmeCase; findings: Finding[] } {
-  const findings: Finding[] = [];
+): { case: AcgmeCase; findings: { type: IdentifierType }[] } {
+  const findings: { type: IdentifierType }[] = [];
   const out = { ...c } as AcgmeCase;
   for (const key of ["procedure", "note"] as const) {
     const value = c[key];
     if (!value) continue;
-    const r = cleanText(value, keepNames);
+    const r = cleanKept(value, keepNames);
     findings.push(...r.findings);
     out[key] = r.clean;
   }

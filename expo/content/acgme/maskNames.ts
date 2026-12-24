@@ -2,14 +2,17 @@
  * What a typed line, a pasted note and an imported procedure cell keep of the text: every name and other identifier the
  * de-identifier, the board reader and the later-names rules find is masked. No I/O.
  */
-import { boardAge, boardPatientNames, caseWords, endsDiagnosis, isHeading, namesAfterAge, parseBoardLine, sexedAges } from "./board";
-import { knownWord, mayBeName, setupPhrase } from "./laterNames";
+import { boardAge, boardPatientNames, caseWords, endsDiagnosis, namesAfterAge, parseBoardLine, sexedAges } from "./board";
+import { isCase, knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
-import { joinNames, readPeople } from "./savedName";
+import { identifiersIn, joinNames, readPeople } from "./savedName";
+import { givenNames, surnameWords } from "../../utils/givenNames";
 import {
   deidentify,
   DIGIT,
-  findIdentifiers,
+  type IdentifierType,
+  DRUG_CLASS,
+  isKnown,
   oneApostrophe,
   oneSpelling,
   ORDINAL,
@@ -19,6 +22,10 @@ import {
 } from "../../utils/deidentify";
 
 export { maskDates } from "../../utils/deidentify";
+
+/** The kinds of what was taken out of a text, one for each tag in it. */
+export const tagsIn = (clean: string): IdentifierType[] =>
+  Array.from(clean.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g), (m) => m[1] as IdentifierType);
 
 const temperature =
   /\b(?:t|tmax|tcurrent|temp|temperature|febrile|fever|afebrile|to|of|at)\s*:?\s*$/i;
@@ -30,14 +37,39 @@ export function ageOf(line: string) {
   return age;
 }
 
+/** S-707: whether a case, an age or the end of a cell follows: "dr. lee petrakis tka", not "Dr. Lee likes ketamine 20 mg". */
+const opensCase = (after: string): boolean => {
+  const next = after.split(/[|\t,;.]|\s[/–—-]\s|\sfor\s/)[0];
+  if (!next.trim() || SMALL_ANESTHETIC.test(next) || AN_AGE.test(next)) return true;
+  // Up to a number: "ketamine 4 before induction" is no case.
+  const words = next.split(/\d/)[0];
+  return !!findProcedure(words) || words.split(/[^\p{L}'’&-]+/u).some((w) => w && isCase(w.toLowerCase()));
+};
+const SMALL_ANESTHETIC = /^\s+(?:geta|gett|ga|mac|lma|general|spinal|epidural|cse)\b/;
+const AN_AGE = /(?<![\w.])\d{1,3}\s*-?\s*(?:y|y\/?o|y\.o\.?|years?|yrs?|[mf]|male|female|mos?|months?|wks?|weeks?|days?|do)(?![a-z])/i;
+
+/** Whether a small-letter word that stands after the attending is no name: a word Gas knows, or what he does ("likes"). */
+const isNoName = (w: string, after: string): boolean =>
+  /^\p{Ll}+$/u.test(w) &&
+  (!mayBeName(w) || (!givenNames.has(w) && !surnameWords.has(w) && (isKnown(w) || (/[^s]s$/.test(w) && !opensCase(after)))));
+
 // Board findings can be relative to a line with room and time already stripped.
 // As in firstDetailBuildText, mask those spans before the note reader splits a name.
 function maskInput(raw: string, staff: string[]) {
-  const spans = findIdentifiers(raw, staff);
-  const { people } = readPeople(raw, staff, isHeading);
+  const spans = [...identifiersIn(raw, staff)];
+  const { people } = readPeople(raw, staff);
   let offset = 0;
   const lines = raw.split("\n");
   for (const line of lines) {
+    // The board reader takes "Lee" out of "Dr. Lee asked for 15 mg", and "asked" is then the word after "Dr.". So is "ex" in
+    // "Dr. Lee  Novak, P  21M  ex lap", with the patient and the age gone too.
+    const saidOf = (at: number, word: string) => {
+      const words = [...word.matchAll(/\S+/g)];
+      const rest = line.slice(at + word.length);
+      if (!words.every((m) => isNoName(m[0], line.slice(at + m.index + m[0].length)))) return false;
+      if (!words.some((m) => mayBeName(m[0])) && setupPhrase(words.at(-1)![0], /^\s+(\p{L}+)/u.exec(rest)?.[1] ?? "")) return true;
+      return people.some((p) => p.is === "attending" && p.to <= offset + at && !raw.slice(p.to, offset + at).trim());
+    };
     // B01: a line that is only a name and an age is no case, so its name comes from the name rule itself. A setup's own
     // name taken for a person's ("acoustic neuroma 45M") is kept.
     const names =
@@ -61,7 +93,7 @@ function maskInput(raw: string, staff: string[]) {
         at >= 0;
         at = line.indexOf(word, at + word.length)
       )
-        if (f.type !== "NAME" || !inWord(at)) spans.push({
+        if (f.type !== "NAME" || !(inWord(at) || saidOf(at, word))) spans.push({
           ...f,
           start: offset + at,
           end: offset + at + word.length,
@@ -110,8 +142,10 @@ const partCase = (text: string) =>
  * Where they are the case, a bar parts them from the age, as above. */
 function partTitle(raw: string, staff: string[]): string {
   let text = raw;
-  for (const f of findIdentifiers(raw, staff).reverse()) {
-    if (f.type !== "NAME" || !/^\s+\d/.test(raw.slice(f.end))) continue;
+  for (const f of [...identifiersIn(raw, staff)].reverse()) {
+    if (f.type !== "NAME" || !/^[^\S\n]+\d/.test(raw.slice(f.end))) continue;
+    // S-700: "EGD Blocker 59F" is the patient, "Bronchial Blocker 45M" is not.
+    if (DRUG_CLASS.test(f.text)) continue;
     // S-661: of "RECTAL CANCER WALKER 61F" only the last word is the patient.
     const diagnosis = [...f.text.matchAll(/\s+/g)].map((m) => f.start + m.index).findLast((at) => endsDiagnosis(raw.slice(0, at)));
     const at = caseWords(f.text.split(/\s+/), raw.slice(0, f.start)) ? f.end : diagnosis;
@@ -125,6 +159,25 @@ function partTitle(raw: string, staff: string[]): string {
 export function maskNames(raw: string, staff: string[]): string {
   const once = maskInput(partTitle(raw, staff), staff);
   return once.includes("[AGE>89]") ? maskInput(once, staff) : once;
+}
+
+/**
+ * S-707: a text that is kept, read by every rule above, and what was taken out of it by its kind. With nothing taken out it
+ * stays as it was typed.
+ */
+export function cleanKept(typed: string, staff: string[]): { clean: string; findings: { type: IdentifierType }[] } {
+  const raw = oneSpelling(typed);
+  const clean = maskNames(raw, staff);
+  const letters = (t: string) => t.replace(/[\s|]/g, "");
+  if (letters(clean) === letters(raw)) return { clean: typed, findings: [] };
+  // A tag that was there already is no finding.
+  const before = tagsIn(raw);
+  const findings = tagsIn(clean).filter((type) => {
+    const at = before.indexOf(type);
+    if (at >= 0) before.splice(at, 1);
+    return at < 0;
+  });
+  return { clean, findings: (findings.length ? findings : ["NAME" as const]).map((type) => ({ type })) };
 }
 
 /** Numbers in words, which Gas's lists leave out: without them a spoken age is lost ("Eighteen month old"). "Ninety" and
@@ -206,6 +259,8 @@ export function maskUnknownWords(raw: string, staff: string[]): string {
     // One Chinese or Korean character is a whole surname.
     if (w[0] === "[" || (w.length < 2 && !/[\p{Script=Han}\p{Script=Hangul}]/u.test(w))) return false;
     if (isNumber(w) || (digit && BESIDE_DIGIT.has(w.toLowerCase()))) return false;
+    // "3 day old", not the patient Day.
+    if (w === "day" && /\d[\s-]$/.test(clean.slice(0, start))) return false;
     if (held.some((h) => start < h.index + h[0].length && end > h.index)) return false;
     // "Ward-TKA": each part is a word Gas knows, but one is a listed name. Not "x-ray" and "post-op".
     const parts = /^(?:\p{L}|post)-/iu.test(w) ? [] : w.split("-");

@@ -707,9 +707,8 @@ const isOpenTitle = (id: string) =>
 export function findAttending(
   clean: string,
   keepNames: string[],
-  heading?: (line: string) => boolean,
 ): [string, string] | undefined {
-  const { attending } = readPeople(clean, keepNames, heading);
+  const { attending } = readPeople(clean, keepNames);
   if (!attending) return undefined;
   const before = clean.slice(Math.max(0, attending.from - 24), attending.from);
   return [keepNames[attending.i].trim(), `${before.match(/\S+\s*$/)?.[0] ?? ""}${clean.slice(attending.from, attending.to)}`.trim()];

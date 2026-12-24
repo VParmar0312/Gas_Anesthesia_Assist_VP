@@ -131,7 +131,7 @@ test("S-346: what the mask costs over the golden notes", () => {
       assert.equal(noteToKeep(draft(kept), staff), kept, "cleaning a kept note again changes nothing");
     }
   }
-  assert.deepEqual({ notes, lost, changed }, { notes: 227, lost: 18, changed: 1 });
+  assert.deepEqual({ notes, lost, changed }, { notes: 227, lost: 17, changed: 1 });
 });
 
 test("S-346: the mask keeps staff, ages, setup names and short forms, and takes the rest", () => {

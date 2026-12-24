@@ -16,7 +16,7 @@ import {
   type BoardLine,
   type UnreadLine,
 } from "../../content/acgme/board";
-import { ageOf, maskNames } from "../../content/acgme/maskNames";
+import { ageOf, maskNames, tagsIn } from "../../content/acgme/maskNames";
 import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
   childFromBand,
@@ -73,10 +73,7 @@ export function readCapture(
   const raw = oneSpelling(text.trim());
   const lines = raw.split(/\r?\n/);
   const clean = maskNames(raw, staff);
-  const removed = Array.from(
-    clean.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g),
-    (m) => m[1] as IdentifierType,
-  );
+  const removed = tagsIn(clean);
   const rows: BoardLine[] = [];
   // S-034: the de-identified line each row came from, by index, so a staff choice can be tied to one row.
   const rowLines: number[] = [];
@@ -87,7 +84,7 @@ export function readCapture(
     splitPatients(line).map((part) => ({ line: part, index })),
   );
   // S-479, S-670: who the attending is, is read on the text as typed: the mask has made "Dr. Okafor" and a patient's cell alike [NAME].
-  const said = readPeople(raw, staff, isHeading);
+  const said = readPeople(raw, staff);
   const attendingOn = (index: number) => {
     const from = lines.slice(0, index).reduce((n, l) => n + l.length + 1, 0);
     return said.people.find((p) => p.is === "attending" && p.start >= from && p.start < from + lines[index].length);
@@ -211,7 +208,7 @@ export function readCapture(
 /** S-460: what the review strip counts. A note counts the tags it shows: `removed` also holds what the board reader found
  * on the same lines, which the note may still have. */
 export function removedShown(r: ReturnType<typeof readCapture>, board: boolean): IdentifierType[] {
-  const tags = Array.from(r.parsed.clean.matchAll(/\[(NAME|ID|DATE|PLACE|AGE>89|CONTACT)\]/g), (m) => m[1] as IdentifierType);
+  const tags = tagsIn(r.parsed.clean);
   return board || !tags.length ? r.removed : tags;
 }
 
