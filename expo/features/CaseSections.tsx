@@ -21,6 +21,8 @@ import {
   alsoUpdateLabel,
   applyCaseEdit,
   editOnto,
+  lineBack,
+  lineNow,
   listIdOf,
   ONLY_THIS_CASE,
   setAlsoUpdate,
@@ -140,6 +142,8 @@ function itemChips(
     : undefined;
 }
 
+/** S-642: the line had other words, or was gone, by the time this edit's turn came. */
+const LINE_CHANGED = "Not changed: this line had changed by then. Look at it and try again.";
 /** S-596: the case has the edit, and the phone refused it for the list the line came from. */
 const listNotSaved = (title: string) => `“${title}” was not saved; only this case changed.`;
 
@@ -175,6 +179,7 @@ export function CaseSections({
   const [fold, setFold] = useState<{ hold: TodoSection[]; n: number } | null>(
     null,
   );
+  const [editing, setEditing] = useState<number | null>(null);
   const [seen, setSeen] = useState({ list: c.checklist, first: firstOpen });
   if (seen.list !== c.checklist || seen.first !== firstOpen) {
     // Adjusting state while rendering (React's pattern for a change in props): no frame is drawn with the old state.
@@ -182,6 +187,12 @@ export function CaseSections({
     const wasOpen = (x: TodoSection) =>
       holding.includes(x) || (opened[x] ?? x === seen.first);
     setSeen({ list: c.checklist, first: firstOpen });
+    // The open editor stays with its line when lines come or go above it; one given other words in its place is still that line.
+    if (editing !== null && seen.list !== c.checklist) {
+      const k = lineNow(c, seen.list[editing]);
+      if (k >= 0) setEditing(k);
+      else if (c.checklist.length !== seen.list.length) setEditing(null);
+    }
     setOpened((o) => {
       const next = { ...o };
       if (seen.first !== firstOpen) {
@@ -223,7 +234,6 @@ export function CaseSections({
   // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
   // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
   const [editingList, setEditingList] = useState<string | null>(null);
-  const [editing, setEditing] = useState<number | null>(null);
   const [draftText, setDraftText] = useState("");
   // S-317: every deleted line, the last one last; Undo gives them back in that order, so each index still fits.
   const [deletions, setDeletions] = useState<
@@ -285,32 +295,57 @@ export function CaseSections({
   /**
    * S-048: one edit on the case, and on the list the line came from when this case is set to "Also update" it.
    */
-  const run = async (edit: CaseEdit, nothing: string): Promise<"saved" | "same" | "refused"> => {
+  const runNow = async (edit: CaseEdit, nothing: string): Promise<"saved" | "same" | "refused"> => {
     const now = new Date();
     const r = applyCaseEdit(c, lists, edit, staff, now);
     if (!r.changed) {
       setSaid(nothing);
       return "same";
     }
-    if (!(await save((is) => editOnto(is, c, edit, staff, now)))) return "refused";
+    // The words stay on the page when no field is left that holds them.
+    const typed = "text" in edit ? ` “${edit.text.trim()}”` : "";
+    let was = c;
+    let took = false;
+    const kept = await save((is) => {
+      was = is;
+      const on = editOnto(is, c, edit, staff, now);
+      took = on.changed;
+      return on.case;
+    });
+    if (!kept) {
+      if (typed) setSaid(`Not saved:${typed}.`);
+      return "refused";
+    }
+    if (!took && edit.kind !== "add") {
+      setSaid(typed ? `${LINE_CHANGED} You typed${typed}.` : LINE_CHANGED);
+      return "same";
+    }
+    // On the lists as they are now: another line's edit may have reached them since this page was drawn.
+    let also = r;
     const updated =
-      r.lists === lists ||
-      (await saveLists((v) => v.map((l) => r.lists.find((x, k) => x !== lists[k] && x.id === l.id) ?? l)));
+      r.lists === lists || (await saveLists((v) => (also = editOnto(was, c, edit, staff, now, v)).lists));
     const parts = [
       r.removed.length
         ? `Saved. Removed before saving: ${describeFindings(r.removed)}.`
         : "",
-      r.listUpdated
-        ? updated
-          ? `Also updated “${r.listUpdated}”.`
-          : listNotSaved(r.listUpdated)
-        : "",
-      r.listMissed
-        ? `“${r.listMissed}” no longer has that line as it was; only this case changed.`
+      r.listUpdated && !updated
+        ? listNotSaved(r.listUpdated)
+        : also.listUpdated
+          ? `Also updated “${also.listUpdated}”.`
+          : "",
+      updated && also.listMissed
+        ? `“${also.listMissed}” no longer has that line as it was; only this case changed.`
         : "",
     ];
     setSaid(parts.filter(Boolean).join(" "));
     return "saved";
+  };
+  // One after the other, so that what is said is of the last edit, its list too.
+  const turn = useRef<Promise<unknown>>(Promise.resolve());
+  const run = (edit: CaseEdit, nothing: string) => {
+    const mine = turn.current.then(() => runNow(edit, nothing));
+    turn.current = mine.catch(() => undefined);
+    return mine;
   };
   // S-596: an edit the phone refused opens the editor again, with what was typed.
   const saveEdit = async (k: number) => {
@@ -371,7 +406,8 @@ export function CaseSections({
           setDeletions((d) => d.filter((x) => x !== removed));
           // S-048: the list it was also taken out of gets its line back.
           const prev = removed.list;
-          if (prev && !(await saveLists((v) => v.map((l) => (l.id === prev.id ? prev : l)))))
+          const { text, phase } = removed.item;
+          if (prev && !(await saveLists((v) => v.map((l) => (l.id === prev.id ? lineBack(l, prev, text, phase, new Date()) : l)))))
             setSaid(listNotSaved(prev.title));
         }}
       />

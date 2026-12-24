@@ -54,3 +54,44 @@ test("S-485: a donor's weight is never a child's, and a rule's or a bed's number
     ["weight limit of the bed 300 kg, 66F 180 kg TKA", 180],
   ] as const) assert.equal(findWeightKg(line)?.[0], kg, line);
 });
+
+test("S-485: a rule in words, a range and another's weight are not the patient's; a donor named in the operation leaves the child's", () => {
+  for (const [line, kg] of [
+    // Rules.
+    ["if under 50 kg give cefazolin 1 g, 45F TKA", undefined], ["45F 82 kg TKA, cefazolin 1 g if under 50 kg", 82],
+    ["cefazolin 3 g if over 120 kg, 45F TKA", undefined], ["cefazolin 3 g for 120 kg or more, 45F TKA", undefined],
+    ["cefazolin 2 g (3 g if at least 120 kg), 45F 82 kg TKA", 82], ["use size 4 LMA above 50 kg, 45F 62 kg", 62],
+    // From one weight to another, and a range.
+    ["110 kg > 95 kg after sleeve, 45F panniculectomy", undefined], ["45F 80-85 kg", undefined], ["LMA 4 for 50 to 70 kg, 45F knee scope", undefined],
+    ["ASA 3 - 82 kg", 82],
+    // The donor's, whoever the line is about.
+    ["recipient 82 kg, donor (father) 90 kg", undefined], ["donor is dad, 90 kg, recipient 82 kg", undefined], ["45M kidney tx 82 kg, donor (father) 90 kg", 82],
+    // The child's own operation.
+    ["5 yo living donor kidney transplant 18 kg", 18], ["pediatric deceased donor kidney transplant 18 kg", 18], ["8 mo living donor liver transplant 7 kg", 7],
+    ["6 yo burn, skin graft, donor site left thigh, 21 kg", 21], ["6 yo burn 21 kg with donor site back", 21],
+    ["5 yo living donor kidney transplant, dad 90 kg", undefined], ["5 yo living donor kidney transplant, 90 kg dad", undefined],
+    ["5 yo living donor kidney transplant, uncle, 90 kg", undefined], ["5 yo living donor kidney transplant from dad, 90 kg", undefined],
+    // Who said it, and operations that are called a lift.
+    ["70M hip fx, weight from wife: 82 kg", 82], ["per wife 82 kg, 70M hip fx", 82], ["72F Brazilian butt lift 90 kg", 90],
+    ["78 kg, not to lift more than 5 kg", 78], ["now down to 70 kg goal 45M 82 kg", undefined],
+  ] as const) assert.equal(findWeightKg(line)?.[0], kg, line);
+});
+
+test("S-651: a line that opens with a newborn never gets the mother's weight, whatever it says of the birth", () => {
+  const lines: [string, number | undefined][] = [
+    ["neonate TEF 3.1 kg, mom G2P1 85 kg", 3.1],
+    ["2 day old 2.6 kg TEF, C-section delivery, mom 85 kg", 2.6],
+    ["newborn 3.1 kg myelomeningocele, maternal weight 85 kg, C/S", 3.1],
+    ["newborn gastroschisis 2.3 kg, mother 70 kg postpartum", 2.3],
+    ["neonatal gastroschisis 2.2 kg, mom C/S 78 kg", 2.2],
+    ["infant 5 kg inguinal hernia, mom 61 kg breastfeeding postpartum", 5],
+    ["1 day old CDH repair 2.9 kg, mom 33F G3P2 85 kg", 2.9],
+    ["newborn TEF, mom 85 kg C/S", undefined],
+    // About the mother still.
+    ["twins 2.1 kg and 2.4 kg, mom 80 kg for C-section", 80],
+    ["G2P1 mom 85 kg baby 3.4 kg", 85],
+    ["32F G2P1 repeat C/S 88 kg, newborn 3.4 kg", 88],
+    ["C-section, neonate expected 3 kg, mom 95 kg", 95],
+  ];
+  for (const [line, kg] of lines) assert.equal(findWeightKg(line)?.[0], kg, line);
+});

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import type { OpenCapture } from "../content/captureHold";
 import { addMyChecklist, enrichFromPlan, newCase, startFromText, toggleCaseItem, withBuild, type GasCase } from "../content/caseWorkspace";
+import { setAlsoUpdate } from "../content/caseListEdits";
 import { newChecklist } from "../content/myChecklists";
 import { startingTotals } from "../content/acgme/startingTotals";
 import { CAPTURE_NOTE_KEY, CaptureNotes, noteUsed } from "../services/captureNote";
@@ -200,6 +201,88 @@ test("S-642: an edit made while the last is still being saved keeps what that on
   assert.ok(now.includes("From the plan") && !now.includes("Suction"), now.join(" | "));
   assert.equal(now.indexOf("Second pump"), now.indexOf("Blood in room") + 1, "in the order they were typed");
   assert.equal(now.length, all.length + 2);
+});
+
+/** The case's checklist under "Also update Heart room", its section being edited. */
+async function alsoUpdating(t: TestContext) {
+  const p = await caseSections(t);
+  await p.data.myChecklistStore.update(() => [list]);
+  await p.data.workspaceStore.update((v) => v.map((x) => setAlsoUpdate(x, "my-1", true, now)));
+  p.draw().find((n) => n.type === "Button" && /^Edit list/.test(n.props.label ?? ""))!.props.onPress();
+  const tap = (label: string) => p.draw().find((n) => n.props.label === label || (!n.props.label && n.props.title === label))!.props.onPress();
+  return {
+    ...p,
+    tap,
+    onList: () => p.data.myChecklistStore.snapshot().data[0].phases.flatMap((x) => x.items.map((i) => i.text)),
+    add: (text: string) => {
+      p.draw().find((n) => n.type === "Field" && /^Add to/.test(n.props.label))!.props.onChange(text);
+      tap("Add line: " + p.draw().find((n) => n.type === "Field" && /^Add to/.test(n.props.label))!.props.label.slice(7));
+    },
+    edit: (line: string, text: string) => {
+      tap(`Edit “${line}”`);
+      p.draw().find((n) => n.type === "Field" && n.props.label === "Item text")!.props.onChange(text);
+    },
+    words: () => p.draw().map(textIn).join(" | "),
+  };
+}
+
+test("S-642: with Also update, two lines added while the first is being saved are both on the list, in their order", async (t) => {
+  const p = await alsoUpdating(t);
+  p.add("Blood in room");
+  p.add("Second pump");
+  await settle();
+  assert.deepEqual(p.onList(), p.lines());
+  assert.deepEqual(p.onList().slice(-2), ["Blood in room", "Second pump"]);
+});
+
+test("S-642: the same line edited or deleted again before the first edit is saved: never said to be done, and the words are shown", async (t) => {
+  const p = await alsoUpdating(t);
+  p.edit("Suction", "Suction on");
+  p.tap("Save");
+  p.edit("Suction", "Suction on and tested");
+  p.tap("Save");
+  await settle();
+  assert.deepEqual([p.lines()[0], p.onList()[0]], ["Suction on", "Suction on"]);
+  assert.match(p.words(), /Not changed: this line had changed by then\..* You typed “Suction on and tested”\./);
+  assert.doesNotMatch(p.words(), /Also updated/);
+  p.edit("Suction on", "Suction checked");
+  p.tap("Save");
+  p.tap("Delete “Suction on”");
+  await settle();
+  assert.deepEqual([p.lines()[0], p.onList()[0]], ["Suction checked", "Suction checked"]);
+  assert.ok(!has(p.draw(), "Undo delete"), "it was not deleted");
+});
+
+test("S-596: words of a refused edit or new line are shown when their field is gone", async (t) => {
+  const p = await alsoUpdating(t);
+  refuseAll(p.raw, true);
+  p.edit("Suction", "Suction on");
+  p.tap("Save");
+  p.tap("Edit “Machine check”");
+  await settle();
+  assert.match(p.words(), /Not saved: “Suction on”\./);
+  p.tap("Cancel");
+  p.add("Blood in room");
+  p.draw().find((n) => n.type === "Button" && n.props.title === "Done editing")!.props.onPress();
+  await settle();
+  assert.match(p.words(), /Not saved: “Blood in room”\./);
+});
+
+test("S-317: Undo delete keeps what the list was given since, and an open editor stays with its line", async (t) => {
+  const p = await alsoUpdating(t);
+  const all = p.lines();
+  p.tap("Delete “Suction”");
+  await settle();
+  p.add("Blood in room");
+  await settle();
+  p.edit("Machine check", "Machine check twice");
+  p.tap("Undo delete");
+  await settle();
+  p.draw();
+  p.tap("Save");
+  await settle();
+  const want = [all[0], "Machine check twice", ...all.slice(2), "Blood in room"];
+  assert.deepEqual([p.lines(), p.onList()], [want, want]);
 });
 
 test("S-596: at the accessibility text sizes the case page says it in few words", async (t) => {

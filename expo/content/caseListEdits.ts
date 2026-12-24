@@ -293,16 +293,34 @@ export function applyCaseEdit(
   };
 }
 
+/** Where a line drawn before stands on the case as it is now; -1 when it is gone or has other words. */
+export function lineNow(now: GasCase, line: CaseItem | undefined): number {
+  const same = line ? now.checklist.indexOf(line) : -1;
+  return same >= 0 ? same : now.checklist.findIndex((x) => x.text === line?.text && x.phase === line.phase);
+}
+
+/**
+ * Undo of a delete that also took the line out of a list: the line goes back after the one it followed in the list as it
+ * `was`, and what the list was given since stays.
+ */
+export function lineBack(l: MyChecklist, was: MyChecklist, text: string, phase: string, now: Date): MyChecklist {
+  const from = find(was, text, phase);
+  if (!from || find(l, text)) return l;
+  const { items, ...head } = was.phases[from.p];
+  const p = l.phases.findIndex((ph) => ph.phase === head.phase);
+  if (p < 0) return withPhases(l, [...l.phases.slice(0, from.p), { ...head, items: [items[from.i]] }, ...l.phases.slice(from.p)], now);
+  const before = items.slice(0, from.i).map((x) => x.text);
+  const at = l.phases[p].items.reduce((n, x, i) => (before.includes(x.text) ? i + 1 : n), 0);
+  return withPhases(l, l.phases.map((ph, k) => (k === p ? { ...ph, items: [...ph.items.slice(0, at), items[from.i], ...ph.items.slice(at)] } : ph)), now);
+}
+
 /**
  * An edit aimed at a line of the case as it was drawn, made on the case as it is now: a line added, or a plan's lines that
- * came, while the last save was still running stay. A line gone since is not edited; a new line then goes last.
+ * came, while the last save was still running stay. A line gone since is not edited (`changed` is false); a new line then
+ * goes last. `lists`: the resident's lists as they are now, for the same edit on the list the line came from.
  */
-export function editOnto(now: GasCase, drawn: GasCase, edit: CaseEdit, keepNames: string[], at: Date): GasCase {
-  const here = (k: number) => {
-    const line = drawn.checklist[k];
-    const same = now.checklist.indexOf(line);
-    return same >= 0 ? same : now.checklist.findIndex((x) => x.text === line?.text && x.phase === line.phase);
-  };
+export function editOnto(now: GasCase, drawn: GasCase, edit: CaseEdit, keepNames: string[], at: Date, lists: MyChecklist[] = []): CaseEditResult {
+  const here = (k: number) => lineNow(now, drawn.checklist[k]);
   /** After the lines added there since, so that they stay in the order they were typed. */
   const after = (k: number) => {
     const isNew = (x?: CaseItem) => !!x && !drawn.checklist.some((y) => y.text === x.text);
@@ -316,5 +334,5 @@ export function editOnto(now: GasCase, drawn: GasCase, edit: CaseEdit, keepNames
       : edit.kind === "move"
         ? { ...edit, index: here(edit.index), with: here(edit.with) }
         : { ...edit, index: here(edit.index) };
-  return applyCaseEdit(now, [], aimed, keepNames, at).case;
+  return applyCaseEdit(now, lists, aimed, keepNames, at);
 }

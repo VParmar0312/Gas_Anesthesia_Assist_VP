@@ -35,7 +35,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const OF_BABY = String.raw`EFW|f(?:o)?etal|f(?:o)?etus|born|birth ?(?:weight|wt)?`;
 const BASIS = String.raw`(?:IBW|LBW|LBM|ABW|PBW|FFM|EDW|adj(?:usted|\.)?|adjBW|ideal|lean|predicted|fat[- ]?free|dry|dosing|goal|target|pre[- ]?preg(?:nancy|nant)?|pregravid|(?<!(?:living|related|unrelated|kidney|liver|LRD) )donor|${OF_BABY})`;
 const EARLIER = String.raw`(?:last(?=[ \t]+(?:documented|recorded|charted|listed|known)\b)|records?(?=[ \t]+(?:list|show|say|weight|wt)s?\b)|previous(?:ly)?|prev|prior|former(?:ly)?|usual(?:ly)?|highest|peak|max(?:imum)?|(?<!(?:years?|yrs?|y\/?o?|months?|mos?|weeks?|wks?|days?)\.?[ \t-]+)old(?=[ \t]+(?:weight|wt))|initial|original|starting|historical|booking|non-?pregnant|scaling|used to(?: be| weigh)?|was(?! weighed))`;
-const CHANGED = String.raw`(?:lost|losing|gain(?:ed)?|(?<!(?:fall|fell|face|take|taken|knock|knocked)[ -])down|(?:weight|wt) (?:loss|gain)|traction|(?<!(?:face|neck|brow|breast|arm|thigh|body)[ -])lift(?:s|ing)?|carr(?:y|ies|ying)|limit|capacity|rated|UF)`;
+const CHANGED = String.raw`(?:lost|losing|gain(?:ed)?|(?<!(?:fall|fell|face|take|taken|knock|knocked)[ -])down|(?:weight|wt) (?:loss|gain)|traction|lifts|lifting|(?<=\b(?:to|not|can|cannot|can['’]t|may|no|never)[ \t]+)lift|carr(?:y|ies|ying)|limit|(?<!(?:functional|exercise|vital|lung) )capacity|rated|UF)`;
 const THING = String.raw`(?:tumou?r|mass|fibroids?|uterus|uterine|placenta(?:l)?|spleen|splenic|cyst|specimen|graft|pannus|lipoma)(?:['’]s)?`;
 /** S-485: an organ's weight where it stands before the number; after it ("71 kg liver resection") it is the operation. */
 const ORGAN = String.raw`(?:${THING}|(?:liver|kidney|ascites)(?:['’]s)?)`;
@@ -44,6 +44,8 @@ const RELATIVE = String.raw`(?:father|dad|sister|brother|sibling|wife|husband|sp
 /** Someone else on the line, unless the line is about them: a child's mother, a mother's newborn. */
 const PARENT = String.raw`(?:mom|mother|maternal|parent|recipient)(?:['’]s)?`;
 const NEWBORN = String.raw`(?:baby|newborn|neonate|infant|twin(?: [ab])?)(?:['’]s)?`;
+/** S-651: "mom G2P1 85 kg", "mother postpartum 72 kg", in a line about a newborn. */
+const PARENT_BY = new RegExp(String.raw`(?<!\w)${PARENT}(?!\w)[^;\n]*$`, "i");
 /** The only words that may stand between one of these and its number, on one line. */
 const link = (more = "") =>
   String.raw`(?:[ \t:=~≈<>(-]|\b(?:wt|approx|est|calc)\.|\b(?:from|body|weight|wt|bw|is|was|of|at|a|total|about|approx(?:imately)?|around|over|up|to|est(?:imated)?|calc(?:ulated)?|weigh(?:s|ing|ed)?${more})\b)*(?:\d+(?:\.\d+)?[ \t]*[-–][ \t]*)?`;
@@ -52,7 +54,7 @@ const leads = (words: string, more?: string) => new RegExp(String.raw`(?<!\w)${w
 const BASIS_LEAD = leads(BASIS, "|mass|now|currently|current|today|measured");
 const THING_LEAD = leads(ORGAN, "|now|currently|current|today|measured");
 const PARENT_LEAD = leads(PARENT, `|${NOW_WORDS}`);
-const RELATIVE_LEAD = leads(RELATIVE, `|donat(?:es|ed|ing)|donor|kidney|liver|${NOW_WORDS}`);
+const RELATIVE_LEAD = leads(String.raw`(?<!\b(?:per|(?:weight|wt) from)[ \t]+)${RELATIVE}`, `|donat(?:es|ed|ing)|donor|kidney|liver|${NOW_WORDS}`);
 const NEWBORN_LEAD = leads(NEWBORN, `|${NOW_WORDS}`);
 const PAST_LEAD = leads(`(?:${EARLIER}|${CHANGED})`, "|documented|recorded|charted|listed|known|reported|noted|as|lists?|shows?|says?|more|than|for");
 /** S-485: "88 kg last year", "84 kg in clinic 6 months ago". */
@@ -61,16 +63,39 @@ const PAST_TIME = /^[ \t]*\(?(?:(?:in|at|per)[ \t]+(?:the[ \t]+)?(?:clinic|offic
 const PAIR_LEAD = leads(`(?:${BASIS}(?: (?:body )?(?:weight|wt))?[ \\t]*(?:vs\\.?|versus|/|and|&)[ \\t]*(?:${NOW_WORDS})|(?:${NOW_WORDS})(?: (?:body )?(?:weight|wt))?[ \\t]*(?:vs\\.?|versus|/|and|&)[ \\t]*${BASIS})`);
 /** S-485: "now down to 90 kg" is the weight now; "wants to get down to 90 kg" and ", down to 90 kg by summer" are not. */
 const DOWN_TO = /\bdown to[ \t]*(?:about[ \t]+|~)?$/i;
+/** "now down to 70 kg goal". */
+const AIM_AFTER = /^[ \t]*(?:goal|target)\b/i;
 const FROM_NUMBER = /^[ \t]*from[ \t]+(?:about[ \t]+|~)?\d/i;
 /** An aim, or someone else's or another kind of weight, earlier in the sentence. */
 const NOT_MINE = new RegExp(String.raw`(?<!\w)(?:${BASIS}|${ORGAN}|${RELATIVE}|${PARENT}|${NEWBORN}|traction|limit|plan(?:s|ned)?|aim(?:s|ing)?|hop(?:es?|ing)|wants?)(?!\w)(?:(?![;\n]|\.\s)[^])*$`, "i");
 const DONOR_LEAD = leads("donor");
 /** S-485: a child's transplant line that names a donor: the number in the donor's words is not the child's. */
-const DONOR_BY = /\bdon(?:ors?|at(?:es|ed|ing))\b[^;\n]*$/i;
-const DONOR_AFTER = /^[^\d,;\n]*\bdonor\b/i;
+const DONOR_BY = new RegExp(
+  // "living donor kidney transplant 18 kg", "donor site thigh, 21 kg" name the child's own operation, unless a relative follows.
+  String.raw`\bdon(?:ors?(?![ \t]+(?:sites?|(?:[a-z]+[ \t]+){0,3}(?:transplant\w*|tx|txp))\b(?![^;\n]*\b(?:${RELATIVE}|${PARENT})(?!\w)))|at(?:es|ed|ing))\b[^;\n]*$`,
+  "i",
+);
+/** "living donor kidney transplant, 90 kg dad". */
+const DONOR_KIN = new RegExp(String.raw`^[ \t]*(?:${RELATIVE}|${PARENT})(?!\w)`, "i");
+const DONOR_AFTER = /^[^\d,;\n]*\bdonor\b(?![ \t]+sites?\b)/i;
+/** "donor (father) 90 kg", "donor is dad, 90 kg": the donor's, whoever the line is about. */
+const DONOR_IS = new RegExp(String.raw`\bdonor\b[^\d;\n]{0,20}(?<!\w)(?:${RELATIVE}|${PARENT})\)?[ \t,:]*$`, "i");
 const YOUNG = /\b(?:pediatric|peds|paeds|paediatric)\b/i;
 /** S-485: "cefazolin 3 g if >120 kg", "weight limit of the bed 300 kg": a rule or a load, nobody's weight. */
-const RULE_LEAD = /(?:(?<![-=])[<>≥≤]=?|\blimit\b[^\d,;\n]{0,25})[ \t]*$/i;
+const RULE_LEAD = new RegExp(
+  [
+    String.raw`(?<![-=])[<>≥≤]=?`,
+    String.raw`\blimit\b[^\d,;\n]{0,25}`,
+    // "if under 50 kg", "for weight over 120 kg", "LMA 4 above 50 kg".
+    String.raw`\b(?:if|when|unless|for|patients?|pts)\b[^\d,;\n]{0,25}\b(?:under|over)`,
+    String.raw`\b(?:above|below|(?:less|more|greater) than|at least)`,
+  ].map((x) => `(?:${x})[ \\t]*$`).join("|"),
+  "i",
+);
+/** "for 120 kg or more", "when 120 kg or greater". */
+const RULE_TAIL = /^[ \t]*(?:or|and)[ \t]+(?:more|greater|over|above|less|under|below|heavier|lighter)\b/i;
+/** "50-70 kg", "80 to 85 kg": which of them it is, is not said. */
+const RANGE_LEAD = /\d(?:[-–]|[ \t]+to[ \t]+)$|\bbetween[ \t]+\d[\d.]*[ \t]+and[ \t]+$/i;
 const NOW_LEAD = leads(`(?:${NOW_WORDS})`);
 const WEAK_LEAD = leads("(?:admission|admit|pre-?op|last(?=[ \\t]+(?:weight|wt)))");
 /** A change beside the patient's weight: "3 kg over dry weight", "2 kg off", "up 4 kg", "30 lb weight loss". */
@@ -114,6 +139,8 @@ function labelled(text: string, from: number, at: number): string {
 }
 const CHILD = /\b(?:\d|1[0-7])[ -]?(?:yo|y\/o|y\.o\.?|yrs?|years?|y) ?[mf]?(?!\w)|\b\d{1,3}[ -]?(?:mo|mos|months?|wks?|weeks?|days?)[ -]?(?:old)?\b|\b(?:neonate|newborn|infant|toddler|child|boy|girl)\b/i;
 const OBSTETRIC = /\bg\d+ ?p\d|\b(?:c\/s|c-?section|cesarean|caesarean|pregnan\w*|gravid|labou?r|parturient|iup|postpartum|l&d|macrosomia)\b/i;
+/** S-651: a line that opens with a newborn is about the newborn, though it names a C-section or G2P1: those are the mother's. */
+const NEWBORN_FIRST = /^\W*(?:(?:ex-?)?(?:premie|preterm|premature|term|full-?term)[ -]+)?(?:neonat(?:e|al)|newborn|infant|DOL ?#?\d+|\d{1,3}[ -]?(?:d|days?|wks?|weeks?|mos?|months?)[ -]?(?:old|o)\b)(?!['’]s?\b)/i;
 /** Within this, two numbers are one weight written twice ("82 kg (180 lb)"). */
 const SAME = 0.08;
 /** S-485: in one unit they are two weights ("wt 86 kg (stated 80 kg)") unless rounding explains it. */
@@ -155,7 +182,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
     const to = tail && !own ? null : DOWN_TO.exec(before);
     if (to) {
       const lead = before.slice(0, to.index);
-      const aim = NOT_MINE.test(text.slice(0, m.index));
+      const aim = NOT_MINE.test(text.slice(0, m.index)) || AIM_AFTER.test(after);
       // "120 kg down to 90 kg", "120 kg today down to 90 kg": reached or hoped for.
       const follows = !!last && /^[ \t)]*(?:today[ \t]+)?$/i.test(lead);
       if (/\b(?:now|currently|today)[ \t]+$/i.test(lead) && !follows) down = aim ? "unsure" : "now";
@@ -164,11 +191,13 @@ export function findWeightKg(text: string): [number, string] | undefined {
     }
     if (last && /^\s*[(/=]\s*$/.test(before) && Math.abs(kg - last.kg) <= Math.max(SAME * last.kg, 0.25)) kind = last.kind;
     else if ((CHANGE_TAIL.test(after) && !(kg > 20 && /^[ 	]*(?:of )?(?:skin |skeletal )?traction/i.test(after))) || CHANGE_LEAD.test(before)) kind = "change";
-    else if (RULE_LEAD.test(before)) kind = "change";
-    else if (RELATIVE_LEAD.test(before) || (!ADULT.test(text) && (CHILD.test(text) || YOUNG.test(text)) && (DONOR_BY.test(before) || DONOR_AFTER.test(after)))) kind = "relative";
+    // "110 kg > 95 kg": from one weight to another, not a rule.
+    else if ((RULE_LEAD.test(before) && !(last && /^[ \t]*>+[ \t]*$/.test(before))) || RULE_TAIL.test(after)) kind = "change";
+    else if (RELATIVE_LEAD.test(before) || DONOR_IS.test(before) || (!ADULT.test(text) && (CHILD.test(text) || YOUNG.test(text)) && (DONOR_BY.test(before) || DONOR_AFTER.test(after) || (/\bdonor\b/i.test(text) && DONOR_KIN.test(after))))) kind = "relative";
     else if (PAIR_LEAD.test(before)) kind = "unsure";
     else if (/\brecipient(?:\W+is)?[\w ]*,[ \t]*$/i.test(before)) kind = "parent";
     else if (PARENT_LEAD.test(before)) kind = /recipient\W[^,;.\n]*$/i.test(before) && !/donor/i.test(text) ? "plain" : "parent";
+    else if (kg >= 20 && NEWBORN_FIRST.test(text) && PARENT_BY.test(before)) kind = "parent";
     else if (said(ACTUAL_TAIL)) kind = "now";
     else if (BASIS_LEAD.test(before) || PAST_TIME.test(after)) kind = "other";
     else if (THING_LEAD.test(before)) kind = "thing";
@@ -176,6 +205,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
     else if (NOW_LEAD.test(before) || said(NOW_TAIL)) kind = "now";
     else if (down) kind = down;
     else if (PAST_LEAD.test(before)) kind = "other";
+    else if (RANGE_LEAD.test(before)) kind = "unsure";
     else if (WEAK_LEAD.test(before)) kind = "weak";
     else if (WEIGHT_LEAD.test(before)) kind = "plain";
     else if (tail && !own) kind = "other";
@@ -186,7 +216,7 @@ export function findWeightKg(text: string): [number, string] | undefined {
   }
   const grown = text.search(ADULT), small = text.search(CHILD);
   const birth = /\b(?:born|delivered|uncomplicated|normal|s\/p|via)\b/i.test(text) && !/\bg\d+ ?p\d/i.test(text);
-  const ob = OBSTETRIC.test(text) && !(birth && small >= 0 && grown < 0);
+  const ob = OBSTETRIC.test(text) && !NEWBORN_FIRST.test(text) && !(birth && small >= 0 && grown < 0);
   const adult = (ob && !(small >= 0 && grown < 0 && !/\bg\d+ ?p\d/i.test(text) && /\b(?:\d|1[0-7]) ?(?:yo|y)/i.test(text))) || (grown >= 0 && (small < 0 || grown < small));
   // No adult weighs under 20 kg: what is left under that is a change, a load or a baby.
   if (adult) for (const f of found) if (f.kind === "thing" && f.kg >= 40) f.kind = "plain";
