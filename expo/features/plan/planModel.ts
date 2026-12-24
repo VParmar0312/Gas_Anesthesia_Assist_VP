@@ -12,7 +12,7 @@
  */
 import type { CaseStage } from "../../components/flow/model";
 import { caseDiff } from "../../content/caseName";
-import { checklistProgress, nextAction } from "../../content/caseSections";
+import { checklistProgress, nextAction, plannedAnesthesia } from "../../content/caseSections";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isNotMine, removedFromLog } from "../../content/logFlow";
 import { isSample } from "../../content/sample";
@@ -65,7 +65,7 @@ export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
 export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c]): PlanCard {
   const { done, total } = checklistProgress(c.checklist);
-  const action = nextAction(c.checklist);
+  const action = nextAction(c.checklist, plannedAnesthesia(c));
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
   // S-244: a case marked "Not my case" keeps its preparation here, and its card says so.
   const stands = removedFromLog(c) ? "Removed from your log" : isNotMine(c) ? NOT_MY_CASE : undefined;

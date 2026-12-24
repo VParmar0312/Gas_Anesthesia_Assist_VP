@@ -4599,3 +4599,26 @@ sources["lit-jsa-mh2025"] = {
     "Sets no upper limit for dantrolene: repeat until ETCO2, temperature and rigidity improve; notes that Western guidelines go above 10 mg/kg while it remains effective, and that the Japanese label stops at 7 mg/kg (S-364)",
   short: "JSA 2025",
 };
+
+sources["lit-sinton2022"] = {
+  id: "lit-sinton2022",
+  title:
+    "Sinton JW, Cooper DS, Wiley S. Down syndrome and the autonomic nervous system, an educational review for the anesthesiologist. Paediatr Anaesth 2022;32(5):609–616. PMID 35156260",
+  version: "Review, open access (PMC9355312); Table 2, adapted from the Pediatric Advanced Life Support guidelines; read 24 Dec 2026",
+  url: "https://doi.org/10.1111/pan.14416",
+  checked: "2026-12-24",
+  scope:
+    "Hypotension in children, systolic pressure: below 60 mmHg at 0–28 days (full-term), below 70 at 1–12 months, below 70 + 2 × age in years at 1–10 years, below 90 from 10 years (S-403)",
+  short: "PALS limits, Sinton 2022",
+};
+
+// S-430: brand names for the drug searches (content/searchAliases.ts); DailyMed lists no label under them.
+sources["fda-toradol"] = {
+  id: "fda-toradol",
+  title: "Drugs@FDA • TORADOL (ketorolac tromethamine) injection, NDA 019698",
+  version: "FDA approval record (Roche Palo Alto; discontinued); read 24 Dec 2026",
+  url: "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019698",
+  checked: "2026-12-24",
+  scope: "Toradol is a brand of ketorolac tromethamine; this record is the injection (S-430)",
+  short: "Drugs@FDA (Toradol)",
+};

@@ -130,8 +130,8 @@ export interface ToolField {
   /** S-406: true when the other inputs make this one unnecessary; it is then neither asked for nor checked. */
   notNeeded?: (v: Record<string, string>) => boolean;
 }
-/** `over` (S-400): the value is past a maximum. Its words say so; the page adds the caution colour and icon. */
-export type ResultRow = { label: string; value: string; over?: boolean };
+/** `over` (S-400): past a maximum; the page adds the caution colour and icon. `short` (S-429): the tray's few words for it. */
+export type ResultRow = { label: string; value: string; over?: boolean; short?: string };
 export interface ToolDefinition {
   id: string;
   /**
@@ -1467,6 +1467,7 @@ export const toolDefinitions: ToolDefinition[] = [
           value: r.above34
             ? "Above 34: lower risk of cardiac complications"
             : "34 or below: not reassuring; continue the cardiac risk assessment",
+          short: r.above34 ? "Above 34: lower risk" : "34 or below: not reassuring",
         },
         { label: "Activity level", value: r.mets },
       ];
@@ -1583,6 +1584,7 @@ export const toolDefinitions: ToolDefinition[] = [
         {
           label: "Risk",
           value: `${r.level}: respiratory failure in ${r.incidence}`,
+          short: `${r.level}: ${r.incidence}`,
         },
       ];
     },
@@ -1633,6 +1635,7 @@ export const toolDefinitions: ToolDefinition[] = [
           value: male
             ? "7.5–8 mm (Barash 9e); 7.5–9.0 mm (M&M 7e)"
             : "7–7.5 mm (Barash 9e); 7.0–7.5 mm (M&M 7e)",
+          short: male ? "7.5–8 mm; up to 9 mm (M&M 7e)" : "7–7.5 mm",
         },
         { label: "Cuff", value: "At least 2 cm past the vocal cords" },
         { label: "Cut length", value: "24 cm (M&M 7e)" },
@@ -1851,6 +1854,7 @@ export const toolDefinitions: ToolDefinition[] = [
           value: r.maskHigh
             ? "High likelihood (2 or more factors)"
             : "Under 2 factors",
+          short: r.maskHigh ? "High likelihood" : "Under 2 factors",
         },
         {
           label: "Findings that make videolaryngoscopy harder",

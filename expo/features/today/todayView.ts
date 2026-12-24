@@ -6,7 +6,7 @@
  * as the case already holds it.
  */
 import type { CaseStage } from "../../components/flow/model";
-import { checklistProgress, nextAction } from "../../content/caseSections";
+import { checklistProgress, nextAction, plannedAnesthesia } from "../../content/caseSections";
 import { caseDiff, caseMarks, dayWord, sameName } from "../../content/caseName";
 import { knownFacts, type CaseAsk, type GasCase } from "../../content/caseWorkspace";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
@@ -95,7 +95,7 @@ export function todayView({
   const next: TodayCase[] = upcoming(work, today).map((u, i, all) => {
     const c = byId.get(u.id)!;
     const twin = i > 0 && all.some((x) => x !== u && sameName(byId.get(x.id)!, c));
-    const action = nextAction(c.checklist);
+    const action = nextAction(c.checklist, plannedAnesthesia(c));
     return {
       key: `case-${u.id}`,
       title: u.title,

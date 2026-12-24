@@ -2,6 +2,7 @@ import React, { useState, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { lineFor, typeScale } from "../../constants/theme";
 import { Button } from "./Button";
+import { Row, RowGroup } from "./Row";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
@@ -19,6 +20,7 @@ export function Choice({
   trailing,
   labelCap,
   titleCap,
+  list = false,
 }: {
   label: string;
   options: readonly string[];
@@ -46,6 +48,8 @@ export function Choice({
    * its words at the largest sizes. Unset: no cap.
    */
   titleCap?: (rowWidth: number, fontSize: number) => number | undefined;
+  /** S-205: a long set of options as one grouped list, a tick on the chosen row, instead of a stack of chips. */
+  list?: boolean;
 }) {
   const glove = useGlove();
   const { width } = useWindowDimensions();
@@ -78,6 +82,23 @@ export function Choice({
       ) : (
         <Txt bold>{label}</Txt>
       )}
+      {list ? (
+        <View onLayout={(e) => setRow(e.nativeEvent.layout.width)}>
+          <RowGroup>
+            {options.map((option) => (
+              <Row
+                key={option}
+                title={display(option)}
+                label={`${label}: ${display(option)}`}
+                selected={value === option}
+                // The tick at its largest and the gap before it take their room from the words.
+                titleMaxScale={labelCap?.(Math.max(0, (row || width - 40) - TICK_ROOM), typeScale.body.size)}
+                onPress={() => onChange(option)}
+              />
+            ))}
+          </RowGroup>
+        </View>
+      ) : (
       <View
         style={s.wrap}
         onLayout={labelCap || titleCap ? (e) => setRow(e.nativeEvent.layout.width) : undefined}
@@ -97,9 +118,12 @@ export function Choice({
         ))}
         {trailing}
       </View>
+      )}
     </View>
   );
 }
 
 /** The choice's own label: Txt bold's default (16 pt, callout). */
 const TITLE_SIZE = 16;
+/** A row's tick at twice its 20 pt size, and the 12 pt gap before it. */
+const TICK_ROOM = 52;

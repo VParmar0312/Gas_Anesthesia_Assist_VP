@@ -11,8 +11,8 @@
  *
  * An abbreviation with two drug meanings has one row per drug, each with its own source; both then lead the results and
  * the keyboard's Search key opens neither (S-217, services/librarySearch.ts leadingDrugs and drugsSharing). A brand the
- * label search did not find (Toradol, Adenocard, Primacor, Nitropress, Robinul on 2026-12-21) and a short form no Gas
- * line defines (NTG, SNP) have no row.
+ * label search did not find (Adenocard, Primacor, Nitropress on 2026-12-21) and a short form no Gas line defines (NTG,
+ * SNP) have no row; Toradol's is from its FDA approval record (S-430).
  */
 export type SearchAlias = { alias: string; ids: string[]; source: string };
 
@@ -30,6 +30,7 @@ export const searchAliases: SearchAlias[] = [
   { alias: "Transderm Scop", ids: ["rx-scopolamine-patch"], source: "expo/content/sources.ts:4324" },
   { alias: "Dilaudid", ids: ["rx-hydromorphone"], source: "expo/content/sources.ts:4359" },
   { alias: "Alfenta", ids: ["rx-alfentanil"], source: "expo/content/sources.ts:4370" },
+  { alias: "Toradol", ids: ["rx-ketorolac"], source: "expo/content/sources.ts:4618" },
   // Abbreviation in the drug's own name in Gas (read only; the v1.0.0 file is never edited).
   { alias: "TXA", ids: ["rx-tranexamic-acid-txa"], source: "expo/content/drugChecks.ts:1625" },
   // Short forms residents write, from the plan-form reader's table (content/planFormFill.ts SHORT).
@@ -106,6 +107,12 @@ export const searchAliases: SearchAlias[] = [
     alias: "Precedex",
     ids: ["rx-dexmedetomidine"],
     source: "DailyMed setid 92b7ddaa-e45a-4b64-a802-bb5df8771dd6 rev 2026-06-18",
+  },
+  {
+    // TYLENOL EXTRA STRENGTH (ACETAMINOPHEN) SOLUTION [KENVUE BRANDS LLC]; read 2026-12-24
+    alias: "Tylenol",
+    ids: ["rx-acetaminophen-iv-ofirmev"],
+    source: "DailyMed setid 5c4d238e-09a1-dd93-e063-6294a90a80a9 rev 2026-12-14",
   },
   {
     // CARDENE IV (NICARDIPINE HYDROCHLORIDE) INJECTION, SOLUTION [BAXTER HEALTHCARE CORPORATION]

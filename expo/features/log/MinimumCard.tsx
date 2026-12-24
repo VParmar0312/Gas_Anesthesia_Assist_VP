@@ -6,15 +6,14 @@ import { PanelRows, Progress } from "../../components/ui/clinical";
 import { Appear, Button, Card, Row, Txt, usePageWidth } from "../../components/ui";
 import { textRoles } from "../../constants/theme";
 import { guidanceFor, servicesLine } from "../../content/acgme/guidance";
-import { majorityShort, majorityWords, needWords, openCheck, openNotKnown, openOwed, type PaceRow, type Standing } from "../../content/acgme/pace";
+import { majorityShort, majorityWords, needWords, openCheck, openNotKnown, openOwed } from "../../content/acgme/pace";
 import type { Template } from "../../content/acgme/quickLog";
 import { rules } from "../../content/acgme/rules";
 import { startLine } from "../../content/acgme/startingTotals";
-import type { TargetedRow } from "../../content/acgme/targets";
+import type { PlacedRow } from "../../content/acgme/targets";
 import { wordFitCap } from "../../content/toolLive";
 import TargetControl from "../TargetControl";
 
-export type ProgressRow = TargetedRow & Partial<Omit<PaceRow, "status">> & { status: Standing };
 /** The target being typed: the minimum it is for, and the text. */
 export type TargetDraft = { ruleId: string; input: string } | null;
 /** What the screen's and a card's sides take of the width. */
@@ -36,7 +35,7 @@ export const MinimumCard = memo(function MinimumCard({
   onOpen,
   onStarter,
 }: {
-  row: ProgressRow;
+  row: PlacedRow;
   yearCount: number;
   today: string;
   titleScale: number | undefined;
@@ -83,7 +82,7 @@ export const MinimumCard = memo(function MinimumCard({
 });
 
 /** S-095: the services that usually have these cases, and the starters and case setups that are logged as one. */
-function WhatFills({ row, templates, onStarter }: { row: ProgressRow; templates: readonly Template[]; onStarter: (id: string) => void }) {
+function WhatFills({ row, templates, onStarter }: { row: PlacedRow; templates: readonly Template[]; onStarter: (id: string) => void }) {
   const router = useRouter();
   const width = usePageWidth();
   const { services, starters, setups, counts } = guidanceFor(row.ruleId, templates, majorityShort(row));
@@ -118,14 +117,14 @@ function WhatFills({ row, templates, onStarter }: { row: ProgressRow; templates:
 }
 
 /** One line under each progress bar: pace when the residency dates are set, and always this year and the PR section. */
-function paceLine(r: ProgressRow, yearCount: number): string {
+function paceLine(r: PlacedRow, yearCount: number): string {
   const pr = r.pr || rules.minimums.find((m) => m.id === r.ruleId)?.pr || "";
   const parts: string[] = [];
   const short = majorityShort(r) && r.status !== "behind";
   if (short) parts.push(majorityWords(r));
   else if (r.status === "met") parts.push("Met");
   else if (r.status === "on pace") parts.push(`On pace (expected ${r.expected} by today)`);
-  else if (r.status === "behind") parts.push(`Behind by ${r.behindBy} (expected ${r.expected} by today)`);
+  else if (r.status === "behind") parts.push(`Behind ${r.edited ? "your target " : ""}by ${r.behindBy} (expected ${r.expected} by today)`);
   else if (r.status === "unsure" && r.expected !== undefined)
     parts.push(`Expected ${r.undated ? "at least " : ""}${r.expected} by today`);
   // S-471: behind its number, and with too few open as well.
@@ -134,7 +133,7 @@ function paceLine(r: ProgressRow, yearCount: number): string {
   if (r.undated && r.status !== "met") parts.push("no forecast: ACGME's number has no dates");
   if (r.expected !== undefined && r.status !== "met" && !short) {
     if (r.forecast !== null && r.forecast !== undefined) parts.push(`forecast ${r.forecast} at this rate`);
-    if (r.missing) parts.push(needWords(r, "reach the minimum"));
+    if (r.missing) parts.push(needWords(r, r.edited ? "reach your target" : "reach the minimum"));
   }
   parts.push(`${r.fromAcgme ? "in Gas " : ""}this year ${yearCount}`);
   parts.push(`ACGME PR ${pr}`);

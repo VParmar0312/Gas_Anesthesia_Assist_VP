@@ -40,6 +40,7 @@ export function Row({
   hint,
   disabled = false,
   expanded,
+  selected,
   numeral = false,
   titleMaxScale,
 }: {
@@ -68,6 +69,8 @@ export function Row({
    * when open, and the row reports its expanded state.
    */
   expanded?: boolean;
+  /** S-205: one option of a set, whether it is the chosen one: a trailing tick on that row, and no chevron on any. */
+  selected?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -103,7 +106,8 @@ export function Row({
         {value && stacked ? valueText : null}
       </View>
       {value && !stacked ? valueText : null}
-      {onPress && chevron !== false ? (
+      {selected ? <Icon name="tick" color={t.text} scale={fontScale} /> : null}
+      {onPress && chevron !== false && selected === undefined ? (
         <Icon
           name={expanded === undefined ? "chevron-right" : expanded ? "chevron-up" : "chevron-down"}
           color={t.muted}
@@ -119,8 +123,11 @@ export function Row({
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={
-        disabled || expanded !== undefined ? { disabled, ...(expanded !== undefined ? { expanded } : null) } : undefined
+        disabled || expanded !== undefined || selected !== undefined
+          ? { disabled, ...(expanded !== undefined ? { expanded } : null), ...(selected !== undefined ? { selected } : null) }
+          : undefined
       }
+      aria-pressed={selected}
       aria-expanded={expanded}
       disabled={disabled}
       onPress={onPress}

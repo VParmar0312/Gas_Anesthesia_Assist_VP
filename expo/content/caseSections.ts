@@ -9,6 +9,7 @@
  * the item came from, its phase and its words. tests/case-sections.test.ts measures the derivation against a
  * hand-labelled sample (tests/fixtures/todo-labels.json).
  */
+import type { AcgmeCase } from "./acgme/caseModel";
 import { ROOM_SOURCE } from "./caseRoom";
 
 export type TodoSection =
@@ -220,17 +221,37 @@ export function groupBySection<T extends Placeable & { done: boolean }>(
 }
 
 /**
+ * S-385: a list may head a phase with a condition ("If she is pregnant"). The case page has no phase headings, so the
+ * line itself says it, and such a line is never the next step, unless the condition is a general anesthetic and the case
+ * is down as one.
+ */
+const condition = (item: Placeable): string | undefined =>
+  /^if\b/i.test(item.phase) ? item.phase.replace(/^if she is /i, "If ") : undefined;
+export const lineText = (item: Placeable): string => {
+  const only = condition(item);
+  return only ? `${only}: ${item.text}` : item.text;
+};
+/** The anesthesia types a case is down as, for the two below. */
+export const plannedAnesthesia = (c: { draft: AcgmeCase }): readonly string[] =>
+  c.draft.kind === "procedure" ? c.draft.anesthesia : [];
+/** The recorded anesthesia types say whether "If general anesthesia" holds; no other condition is recorded. */
+const heldBack = (item: Placeable, anesthesia: readonly string[]): boolean =>
+  !!condition(item) && !(/^if general an/i.test(item.phase) && anesthesia.some((a) => a === "General"));
+
+/**
  * Progress of a whole checklist: items to tick only. An item to keep in mind has no checkbox, so counting it would
- * leave every checklist unfinished. `next` is the first item still to tick.
+ * leave every checklist unfinished. `next` is the first item still to tick
+ * that no condition holds back (S-385).
  */
 export function checklistProgress<T extends Placeable & { done: boolean }>(
   items: readonly T[],
+  anesthesia: readonly string[] = [],
 ): { done: number; total: number; next?: T } {
   const todo = items.filter((i) => hasCheckbox(i));
   return {
     done: todo.filter((i) => i.done).length,
     total: todo.length,
-    next: todo.find((i) => !i.done),
+    next: todo.find((i) => !i.done && !heldBack(i, anesthesia)),
   };
 }
 
@@ -240,8 +261,9 @@ export function checklistProgress<T extends Placeable & { done: boolean }>(
  */
 export function nextAction<T extends Placeable & { done: boolean }>(
   items: readonly T[],
+  anesthesia: readonly string[] = [],
 ): T | undefined {
-  const open = items.filter((i) => hasCheckbox(i) && !i.done);
+  const open = items.filter((i) => hasCheckbox(i) && !i.done && !heldBack(i, anesthesia));
   return open.find((i) => kindFor(i) === "do") ?? open[0];
 }
 

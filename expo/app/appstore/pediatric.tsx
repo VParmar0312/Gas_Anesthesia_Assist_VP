@@ -7,7 +7,7 @@ import { V1Scroll } from '@/features/V1Scroll';
 import Slider from '@/components/ui/AdaptiveSlider';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
-import { pediatricV1 } from '@/utils/pediatricV1';
+import { minSystolic, pediatricV1 } from '@/utils/pediatricV1';
 import { doseText } from '@/utils/calculations';
 import { airwayRowLabel, infantAirwayBand, OUTSIDE_BAND } from '@/content/pediatricAirway';
 import { VITAL_SIGNS } from '@/content/appstore/pediatricVitals.v1';
@@ -63,6 +63,8 @@ export default function PediatricSetupScreen() {
   const vitalSigns = useMemo(() => {
     return VITAL_SIGNS.find(v => age >= v.minAge && age < v.maxAge) ?? VITAL_SIGNS[VITAL_SIGNS.length - 1];
   }, [age]);
+
+  const minSbp = minSystolic(age);
 
   const sectionTabs = [
     { key: 'airway' as const, label: 'Airway' },
@@ -250,10 +252,11 @@ export default function PediatricSetupScreen() {
 
           <SectionHeader title="Blood Pressure — Min Acceptable" />
           <View style={styles.infoCard}>
-            <InfoRow label="Min SBP (5th percentile)" value={`${70 + (2 * age)} mmHg`} />
+            {minSbp.rows.map((r) => <InfoRow key={r.label} label={r.label} value={`${r.mmHg} mmHg`} />)}
             <View style={styles.infoDivider} />
-            <InfoRow label="Formula" value="70 + (2 × Age in years)" />
+            <InfoRow label="Rule" value={minSbp.rule} />
           </View>
+          <CitationPanel ids={['lit-sinton2022']} />
 
           <SectionHeader title="All Age Groups" />
           {VITAL_SIGNS.map((v, idx) => (

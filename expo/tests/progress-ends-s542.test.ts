@@ -120,11 +120,12 @@ test("S-542: a target of the resident's own changes neither the rule nor the num
   ] as const) {
     await data.targetStore.update(() => ({ intracerebral: target }));
     const line = card(progress.folded(), BRAIN).lines[0];
-    assert.match(line, /^Behind by \d+ \(expected \d+ by today\) · 5 open of 22; a majority of 20 needs 6 more open · forecast \d+ at this rate · /);
+    assert.match(line, /^Behind your target by \d+ \(expected \d+ by today\) · 5 open of 22; a majority of 20 needs 6 more open · forecast \d+ at this rate · /);
     const [paced] = paceRows([{ id: "brain", ruleId: "intracerebral", title: BRAIN, minimum: target, completed: 22, open: 5 }], LAST_YEAR, TODAY);
     // From 23 Dec 2026 to 1 Jul 2027 is 190 days, 6.24 months.
     assert.equal(paced.perMonth, Math.ceil((need / (190 / 30.44)) * 10) / 10);
-    assert.ok(line.includes(` · ${paced.perMonth} a month to reach the minimum · `), line);
+    // S-392: the number is the resident's own, and the line says so.
+    assert.ok(line.includes(` · ${paced.perMonth} a month to reach your target · `), line);
     assert.ok(words(weekly(data)).some((x) => x.includes(`${paced.perMonth} a month`)), words(weekly(data)).join("\n"));
   }
 });

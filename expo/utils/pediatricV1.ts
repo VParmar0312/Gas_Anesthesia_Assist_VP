@@ -107,6 +107,24 @@ export function pediatricV1(age: number, weight: number): PediatricV1 {
 }
 
 /**
+ * S-403: the lowest acceptable systolic pressure for an age, from the PALS table (source lit-sinton2022). v1 used
+ * 70 + 2 × age at every age: too high for a newborn, and above 90 mmHg from 11 years. The age slider has one step for
+ * the whole first year, so a baby gets both of its lines.
+ */
+export function minSystolic(age: number): { rows: { label: string; mmHg: number }[]; rule: string } {
+  if (age < 1)
+    return {
+      rows: [
+        { label: "Min SBP, full-term neonate to 28 days", mmHg: 60 },
+        { label: "Min SBP, 1–12 months", mmHg: 70 },
+      ],
+      rule: "A fixed value under 1 year",
+    };
+  if (age < 10) return { rows: [{ label: "Min SBP", mmHg: 70 + 2 * age }], rule: "70 + (2 × age in years), 1–10 years" };
+  return { rows: [{ label: "Min SBP", mmHg: 90 }], rule: "90 mmHg from 10 years" };
+}
+
+/**
  * The formula behind each output, shown beside the value (D-14). Written from the code above; the epinephrine and
  * later-shock limits are from the 2025 AHA/AAP PALS cardiac arrest algorithm (source aha2025-pals). They are shown as
  * text only: the arithmetic has no cap (D-14), so the reader applies the 1 mg and 10 J/kg limits.

@@ -16,7 +16,8 @@ import {
   type Reviews,
 } from "./acgme/batch";
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
-import { byStanding, majorityShort, majorityWords, needWords, openCheck, openNotKnown, PaceRow } from "./acgme/pace";
+import { byStanding, majorityShort, majorityWords, needWords, openCheck, openNotKnown, type PaceRow } from "./acgme/pace";
+import type { PlacedRow } from "./acgme/targets";
 import { GasCase } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
@@ -43,7 +44,7 @@ export interface WeeklyReview {
   /** Filed this week: found on the resident's ACGME list (filedAt) between Monday and Sunday. */
   filedThisWeek: number;
   notFiled: NotFiled;
-  /** `need`: "1.5 a month to finish". */
+  /** `need`: "1.5 a month to finish", and first "Your target 60" where that is the resident's own number (S-392). */
   behind: { title: string; behindBy: number; need: string }[];
   /** S-305: minimums behind pace beyond those in `behind`. */
   behindMore: number;
@@ -123,7 +124,7 @@ const BEHIND_SHOWN = 5;
 export function weeklyReview(
   log: AcgmeCase[],
   workspace: GasCase[],
-  pace: PaceRow[] | null,
+  pace: (PaceRow & Partial<Pick<PlacedRow, "edited" | "ownOnly">>)[] | null,
   today: string,
   filing: Record<string, FilingState> = {},
 ): WeeklyReview {
@@ -140,7 +141,8 @@ export function weeklyReview(
   const reviews = requiredReviews(workspace);
   const ready = readyToFile(log, filing, reviews, today);
   const at = byStanding(pace ?? []);
-  const behind = at.short.filter((p) => p.status === "behind");
+  // S-392: ACGME's minimums first, then the rows short of the resident's own higher target alone.
+  const behind = at.short.filter((p) => p.status === "behind").sort((a, b) => Number(!!a.ownOnly) - Number(!!b.ownOnly));
   const split = [...at.short, ...at.unsure].find((p) => p.status !== "behind" && majorityShort(p));
   const both = behind.find((p) => majorityShort(p) || openNotKnown(p));
   return {
@@ -161,7 +163,7 @@ export function weeklyReview(
     behind: behind.slice(0, BEHIND_SHOWN).map((p) => ({
       title: p.title,
       behindBy: p.behindBy,
-      need: needWords(p, "finish"),
+      need: `${p.edited ? `Your target ${p.minimum} · ` : ""}${needWords(p, "finish")}`,
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),

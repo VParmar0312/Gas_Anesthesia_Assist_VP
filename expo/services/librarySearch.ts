@@ -5,6 +5,7 @@
  */
 import type { Entry } from "../content/catalog";
 import { pageType } from "../content/sectionState";
+import { calculatorRowFor } from "../content/toolGroups";
 import { drugsWithAlias, searchEntries, shortNameIds } from "./search";
 import { AX1, AX3 } from "../constants/theme";
 
@@ -29,9 +30,9 @@ export function facetSearch(
   category: string = ALL_CLASSES,
   notes: Record<string, string> = {},
 ): Entry[] {
-  return searchEntries(entries, query, kind === "block" ? "all" : kind, notes).filter((e) =>
-    inFacet(e, kind, category),
-  );
+  return searchEntries(entries, query, kind === "block" ? "all" : kind, notes)
+    .filter((e) => inFacet(e, kind, category))
+    .map((e) => calculatorRowFor(e, query));
 }
 
 /** The row at the top of Library's results: the best reference, else (no reference matches) the first of the resident's cases. */

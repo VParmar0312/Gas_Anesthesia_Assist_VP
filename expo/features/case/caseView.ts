@@ -5,6 +5,7 @@ import {
   checklistProgress,
   groupBySection,
   hasCheckbox,
+  lineText,
   type Depth,
 } from "../../content/caseSections";
 import { caseTools } from "../../content/caseTools";
@@ -43,7 +44,10 @@ export function caseView(
     })),
     depth,
   );
-  const sections = groupBySection(shown);
+  const sections = groupBySection(shown).map((g) => ({
+    ...g,
+    items: g.items.map((i) => ({ ...i, text: lineText(i) })),
+  }));
   // Hide completed actions only. Retain the total and the progress in the header.
   const groups =
     stage === "room"

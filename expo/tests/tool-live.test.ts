@@ -700,7 +700,8 @@ test("U4.6 review (safety): local-max and opioid-convert show no hero; their fir
 });
 
 test("U4.6 fix (hierarchy): the tray leads with the answer row: local-max's lower of the two, opioid-convert's dose after the reduction", () => {
-  assert.deepEqual(ANSWER_ROW, { "local-max": 2, "opioid-convert": 3, "block-plan": 0 });
+  // S-429: the airway assessment's answer is how often intubation is difficult, the row after the score.
+  assert.deepEqual(ANSWER_ROW, { "local-max": 2, "opioid-convert": 3, "block-plan": 0, "airway-assessment": 1 });
   for (const id of Object.keys(ANSWER_ROW)) assert.ok(!HERO_TOOLS.includes(id), `${id}: an answer-row tool has no hero`);
   // Lidocaine plain, 100 kg, 1%: the maximum is the absolute cap, 300 mg; "By weight" (450 mg) is the higher figure.
   const lm = liveResults(tool("local-max"), { product: "Lidocaine, plain", weight: "100", percent: "1" })!;

@@ -139,7 +139,9 @@ test("U3.8: every count or empty line that could read as a false zero waits for 
   const today = read("app/(tabs)/today/index.tsx").replace(/\s+/g, " ");
   assert.match(today, /const \{ data: filing, loaded: filingLoaded \} = useStore\(filingStore\);/);
   assert.match(today, /\{loaded && filingLoaded \? \(/);
-  assert.match(today, /const paceLoaded = prefsLoaded && older\.loaded && targetsLoaded && totalsLoaded && loaded;/);
+  assert.match(today, /const paceLoaded = prefsLoaded && older\.loaded && totalsLoaded && loaded;/);
+  // S-392: Today's ring no longer reads the resident's own targets, so it does not wait for them.
+  assert.doesNotMatch(today, /targetStore|applyTargets/);
   // The pace ring and its percent wait too: with the case log still loading, pace reads 0% (fix, seen on a capture).
   assert.match(today, /\{pace\?\.total && paceLoaded \? \( <ChartRow> <PaceRing percent=\{pace\.percent\} \/>/);
 });

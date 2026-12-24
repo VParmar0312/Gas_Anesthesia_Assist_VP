@@ -65,7 +65,18 @@ import {
   Tile,
   PanelRows,
 } from "../components/ui/clinical";
-import { appstoreRoutes } from "../content/appstore/library";
+import { appstoreRoutes as screenRoutes } from "../content/appstore/library";
+import { calculatorViewEntry, calculatorViewHref, calculatorViewOf, listedViews, viewId } from "../content/toolGroups";
+/** Each App Store screen's address and, S-232, each calculator view's own (?tab=). */
+const appstoreRoutes: Record<string, string> = {
+  ...screenRoutes,
+  ...Object.fromEntries(listedViews.map((v) => [viewId(v.tab), calculatorViewHref(v.tab)])),
+};
+/** A recently opened row: a catalog entry or a calculator view. */
+const recentEntry = (id: string): Entry | undefined => {
+  const view = calculatorViewOf(id);
+  return view ? calculatorViewEntry(view) : catalog.find((e) => e.id === id);
+};
 export function entryRoute(entry: Entry): Href {
   if (appstoreRoutes[entry.id]) return appstoreRoutes[entry.id] as Href;
   if (entry.id === "airway") return "/(tabs)/today/airway-assessment";
@@ -386,7 +397,7 @@ function SearchPage() {
   const favorites = todayFavorites(p.favorites, catalog, p.favorites.length).shown;
   const recents = p.recents
     .slice(0, 4)
-    .map((id) => catalog.find((e) => e.id === id))
+    .map(recentEntry)
     .filter((e) => !!e);
   // U4.4 fix (hierarchy): with case rows showing, the best reference (or the drugs of one short name,
   // "neo", S-217) stands alone above them and the rest follow.

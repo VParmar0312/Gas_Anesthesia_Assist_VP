@@ -232,6 +232,17 @@ export const calculatorViewEntry = (view: ListedView): Entry => ({
 /** The listed calculator view a row id stands for, or undefined for a catalog id. */
 export const calculatorViewOf = (id: string) => listedViews.find((v) => viewId(v.tab) === id);
 
+/**
+ * S-232: Library's row for the Clinical calculators is the view the words name ("MAC", "drip", "cefazolin"), so it opens
+ * that view and not Weight. Only a view's tab name and the words it shows count; no match leaves the row as it is.
+ */
+const viewsByName = listedViews.map((v) => ({ ...calculatorViewEntry(v), title: v.title, summary: "" }));
+export function calculatorRowFor(entry: Entry, query: string): Entry {
+  const named = entry.id === CALCULATORS_ID && query.trim() ? searchEntries(viewsByName, query, "tool")[0] : undefined;
+  const view = named && calculatorViewOf(named.id);
+  return view ? calculatorViewEntry(view) : entry;
+}
+
 /** Every catalog tool entry, by id. */
 export const toolEntries = catalog.filter((e) => e.kind === "tool");
 

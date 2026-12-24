@@ -4,7 +4,7 @@
  * is never hidden. A target below the ACGME minimum is refused: the ACGME number is the floor.
  */
 import { rules } from "./rules";
-import { RequirementRow } from "./pace";
+import { byStanding, paceRows, type PaceRow, type RequirementRow, type Residency, type Standing, withoutPace } from "./pace";
 
 export type Targets = Record<string, number>;
 export type TargetedRow<T extends RequirementRow = RequirementRow> = T & {
@@ -38,6 +38,30 @@ export function applyTargets<T extends RequirementRow>(
     const t = targets[r.ruleId];
     const edited = Number.isInteger(t) && t > floor && t <= MAX_TARGET;
     return { ...r, minimum: edited ? t : floor, acgmeMinimum: floor, edited };
+  });
+}
+
+/** A minimum as the screens show it: against the resident's own target if there is one, and against ACGME's number. */
+export type PlacedRow<T = Partial<Omit<PaceRow, "status">> & { status: Standing }> = TargetedRow &
+  T & {
+    atMinimum: Standing;
+    /** S-392: short of the resident's own higher target alone; ACGME's minimum is met, on pace or not known. */
+    ownOnly: boolean;
+  };
+
+/** S-392: where each row stands. A minimum is behind only against ACGME's number, never against a higher target. */
+export function placedRows(rows: RequirementRow[], targets: Targets, residency: Residency, today: string): PlacedRow<PaceRow>[];
+export function placedRows(rows: RequirementRow[], targets: Targets, residency: Residency | null, today: string): PlacedRow[];
+export function placedRows(rows: RequirementRow[], targets: Targets, residency: Residency | null, today: string): PlacedRow[] {
+  const place = (t: Targets) => {
+    const counted = applyTargets(rows, t);
+    return residency ? (paceRows(counted, residency, today) as (TargetedRow & PaceRow)[]) : withoutPace(counted);
+  };
+  const minimums = new Map(place({}).map((r) => [r.ruleId, r.status]));
+  const short = (status: Standing) => byStanding([{ status }]).short.length > 0;
+  return place(targets).map((r) => {
+    const atMinimum = minimums.get(r.ruleId)!;
+    return { ...r, atMinimum, ownOnly: short(r.status) && !short(atMinimum) };
   });
 }
 

@@ -13,7 +13,7 @@ import { checkedDrugs as allDrugs, drugCheckFor } from '@/content/drugChecks';
 import { doseCiteLine } from '@/content/citeLabel';
 import { anticoagulantTable as anticoagulants, asra5Citation } from '@/content/anticoagulants';
 import { Drug } from '@/content/appstore/types';
-import { searchReferenceAnticoagulants, searchReferenceDrugs } from '@/services/referenceSearch';
+import { searchReferenceAnticoagulants, searchReferenceDrugs, unlistedBrand } from '@/services/referenceSearch';
 
 type RefTab = 'drugs' | 'anticoag' | 'labs';
 
@@ -335,6 +335,8 @@ export default function ReferencesScreen() {
   const filteredDrugs = useMemo(() => searchReferenceDrugs(allDrugs, search), [search]);
   const filteredAnticoag = useMemo(() => searchReferenceAnticoagulants(anticoagulants, search), [search]);
 
+  const brand = unlistedBrand(search);
+
   const groupedDrugs = useMemo(() => {
     if (search.trim()) return null; // flat list when searching
     return groupByCategory(filteredDrugs);
@@ -405,6 +407,15 @@ export default function ReferencesScreen() {
             {search.trim() ? (
               <>
                 <Text style={styles.resultCount}>{filteredDrugs.length} result{filteredDrugs.length !== 1 ? 's' : ''}</Text>
+                {brand && (
+                  <Text style={styles.drugNotes}>
+                    {`${brand.brand} is ${brand.generic}. ${filteredDrugs.length === 1 ? 'This card names' : 'These cards name'} it.`}
+                  </Text>
+                )}
+                {/* S-430: a drug found here must not hide the hold times in the other tab ("heparin" finds protamine). */}
+                {filteredDrugs.length > 0 && filteredAnticoag.length > 0 && (
+                  <Text style={styles.drugNotes}>{`The Anticoag tab has ${filteredAnticoag.length} for this search.`}</Text>
+                )}
                 {filteredDrugs.length === 0 && (
                   <Text style={styles.drugNotes}>
                     {filteredAnticoag.length > 0

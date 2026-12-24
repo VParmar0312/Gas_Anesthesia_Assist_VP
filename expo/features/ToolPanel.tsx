@@ -225,6 +225,7 @@ export function ToolPanel({
               if (shareOn) share(tool, c.id, v);
             }}
             options={c.values}
+            list={c.values.length > 6}
             // U4.6 fix 7 (typography): the label grows only while its longest word still fits the chip, so it wraps
             // between words, never inside one.
             labelCap={(row, size) => optionLabelCap(c.values, row, size)}

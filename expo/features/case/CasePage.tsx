@@ -60,6 +60,7 @@ import { caseDeletes, CaseHistory } from "./CaseHistory";
 import { CaseSetupList } from "./CaseSetupList";
 import { CaseSuggestions } from "./CaseSuggestions";
 import { NotMineUndo } from "../log/NotMine";
+import { DidYouMean } from "./DidYouMean";
 import { FiledStatus, FinishCase, useLogStatus } from "./FinishCase";
 import { SampleRow } from "./SampleRow";
 import { markRoom, saveCase } from "./saveCase";
@@ -282,6 +283,7 @@ export function CasePage({
           case setup in the library.
         </Txt>
       )}
+      <DidYouMean c={c} save={save} setNote={setNote} />
       <CaseSections c={c} save={save} view={view} place={place} />
       {place === "or" ? (
         <>
@@ -328,12 +330,10 @@ export function CasePage({
 /**
  * E-30 (D-22): what is ready and what is left before the case, one line per part, from what is on the case now. Each
  * line says "Done" or "To do" in words, not by colour alone (B-10).
- */
-/**
+ *
  * S-004 step 3: the top of the case page is one line naming what is left; the full lines, and the buttons that
  * add the room set-up, airway plan and attending preferences, open under it.
- */
-/**
+ *
  * U2.7: on the case page the board's "Before logging" questions join this line (one control above the fold, not two):
  * the line names them first and opens onto them, then the preparation lines. The OR tab keeps its own BoardAsks below
  * the checklist and passes no asks here.

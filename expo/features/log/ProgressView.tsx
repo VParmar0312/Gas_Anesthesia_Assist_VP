@@ -12,17 +12,15 @@ import {
   byStanding,
   elapsed,
   majorityShort,
-  paceRows,
   paceStart,
   type Residency,
   residencyLastDay,
-  withoutPace,
 } from "../../content/acgme/pace";
 import { knownRotations, plannedLine, rotationLine } from "../../content/acgme/guidance";
 import { independence } from "../../content/acgme/independence";
 import { starterTemplates } from "../../content/acgme/quickLog";
 import { joinsLine } from "../../content/acgme/startingTotals";
-import { applyTargets } from "../../content/acgme/targets";
+import { type PlacedRow, placedRows } from "../../content/acgme/targets";
 import { caseYear } from "../../content/caseYear";
 import {
   countedCases,
@@ -51,7 +49,7 @@ import { dateTitle } from "../../utils/dayTitle";
 import HowCasesCount from "../HowCasesCount";
 import { PaceRing } from "../today/TodayCharts";
 import { ResidencyForm } from "../TrainingSetup";
-import { CARD_SIDES, MinimumCard, type ProgressRow, type TargetDraft } from "./MinimumCard";
+import { CARD_SIDES, MinimumCard, type TargetDraft } from "./MinimumCard";
 import { StartingTotalsEntry } from "./StartingTotalsSheet";
 import { useProgressLog, useStart } from "./useProgressLog";
 import { YearInGas } from "./YearInGas";
@@ -90,11 +88,20 @@ export function ProgressView({
     () => (residencyStart ? { start: residencyStart, years: residencyYears === "4" ? 4 : 3 } : null),
     [residencyStart, residencyYears],
   );
-  const rows = useMemo<ProgressRow[]>(() => {
-    const counted = applyTargets(deriveRequirements(data, acgmeCases, residency ? paceStart(residency) : undefined, start), targets);
-    return residency ? (paceRows(counted, residency, today) as ProgressRow[]) : withoutPace(counted);
-  }, [data, acgmeCases, start, targets, residency, today]);
+  const rows = useMemo(
+    () => placedRows(deriveRequirements(data, acgmeCases, residency ? paceStart(residency) : undefined, start), targets, residency, today),
+    [data, acgmeCases, start, targets, residency, today],
+  );
+  // S-392: the panel counts ACGME's minimums; a row short of the resident's own target alone has a group of its own.
+  const minimums = useMemo(() => byStanding(rows.map((r) => ({ status: r.atMinimum }))), [rows]);
   const at = useMemo(() => byStanding(rows), [rows]);
+  const behind = at.short.filter((r) => !r.ownOnly);
+  const own = at.short.filter((r) => r.ownOnly);
+  // Behind is a word for pace: with no residency start the target is only not reached yet.
+  const ownTitle = residency ? "Behind your own target" : "Not at your own target yet";
+  // A met minimum with a higher target stands in a group below that the minimums' own counts leave out.
+  const metOf = (of: PlacedRow[]) => of.filter((r) => r.atMinimum === "met").length;
+  const [ownOnPace, ownUnsure] = [metOf(at.onPace), metOf(at.unsure)];
   // S-240: the header and the intracerebral line read the same cases as the bars.
   const which = useMemo(() => countedCases(data, acgmeCases), [data, acgmeCases]);
   const brain = useMemo(() => intracerebralSplit(which), [which]);
@@ -128,7 +135,7 @@ export function ProgressView({
   const [opened, setOpened] = useState<string | null>(null);
   const onOpen = useCallback((id: string) => setOpened((was) => (was === id ? null : id)), []);
   const joining = joiningCases(acgmeCases, start).length;
-  const card = (r: ProgressRow) => (
+  const card = (r: PlacedRow) => (
     <MinimumCard
       key={r.id}
       row={r}
@@ -147,7 +154,7 @@ export function ProgressView({
       onStarter={onStarter}
     />
   );
-  const group = (title: string, of: ProgressRow[]) =>
+  const group = (title: string, of: PlacedRow[]) =>
     of.length ? (
       <>
         <View accessibilityRole="header">
@@ -156,7 +163,6 @@ export function ProgressView({
         {of.map(card)}
       </>
     ) : null;
-  const edited = rows.filter((r) => r.edited).length;
   return (
     <>
       <Panel
@@ -172,18 +178,20 @@ export function ProgressView({
       >
         {known ? (
           <View style={large ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <PaceRing percent={(at.met.length / rows.length) * 100} />
+            <PaceRing percent={(minimums.met.length / rows.length) * 100} />
             <View style={{ flex: large ? undefined : 1, gap: 2 }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 8 }}>
-                <Txt role="numeral">{`${at.met.length} of ${rows.length}`}</Txt>
+                <Txt role="numeral">{`${minimums.met.length} of ${rows.length}`}</Txt>
                 <Txt>minimums met</Txt>
               </View>
               <Txt muted size={13}>
                 {[
-                  at.short.length && `${at.short.length} ${residency ? "behind" : "not met yet"}`,
-                  at.onPace.length && `${at.onPace.length} on pace`,
-                  at.unsure.length && `${at.unsure.length} not known`,
-                  edited && `${edited} measured against your own target`,
+                  minimums.short.length && `${minimums.short.length} ${residency ? "behind" : "not met yet"}`,
+                  minimums.onPace.length && `${minimums.onPace.length} on pace`,
+                  minimums.unsure.length && `${minimums.unsure.length} not known`,
+                  own.length && `${own.length} ${ownTitle.toLowerCase()}`,
+                  ownOnPace && `${ownOnPace} on pace for your own target`,
+                  ownUnsure && `${ownUnsure} not known for your own target`,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -192,8 +200,8 @@ export function ProgressView({
           </View>
         ) : null}
         {/* The deficits' names on the first screen; the rows below are in the same order. */}
-        {known && residency && at.short.length ? (
-          <Txt size={13}>{`Furthest behind: ${at.short.slice(0, 3).map((r) => r.title).join(", ")}.`}</Txt>
+        {known && residency && behind.length ? (
+          <Txt size={13}>{`Furthest behind: ${behind.slice(0, 3).map((r) => r.title).join(", ")}.`}</Txt>
         ) : null}
         {/* K-36a: only with a connected calendar. */}
         {gap ? <Txt size={13}>{gap}</Txt> : null}
@@ -244,7 +252,8 @@ export function ProgressView({
         >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first${residency.years === 4 ? " · Pace starts at CA-1" : ""}`}</Txt>
       )}
       {totals ? <BarKey /> : null}
-      {group(residency ? "Behind" : "Not met yet", at.short)}
+      {group(residency ? "Behind" : "Not met yet", behind)}
+      {group(ownTitle, own)}
       {group("Not known", at.unsure)}
       {group("On pace", at.onPace)}
       {at.met.length ? (

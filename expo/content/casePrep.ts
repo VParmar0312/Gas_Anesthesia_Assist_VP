@@ -5,7 +5,7 @@
  * is added or guessed here; each line points at the section below it that does the work.
  */
 import type { Pair } from "./acgme/spelling";
-import { checklistProgress } from "./caseSections";
+import { checklistProgress, plannedAnesthesia } from "./caseSections";
 import type { AttendingPrefs } from "./attendingPrefs";
 import { prefsFor, prefsToAdd } from "./attendingPrefs";
 import { caseRiskScores, caseToolExtras } from "./caseRisk";
@@ -67,7 +67,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pair[] = []): PrepLine[] {
   const out: PrepLine[] = [];
   // S-004: items to keep in mind have no checkbox and are not counted (content/caseSections.ts).
-  const { done, total: n, next } = checklistProgress(c.checklist);
+  const { done, total: n, next } = checklistProgress(c.checklist, plannedAnesthesia(c));
   out.push({
     id: "checklist",
     label: "checklist",
@@ -76,7 +76,7 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pa
       ? "Checklist: nothing yet. Add a plan, a checklist of yours or the room setup."
       : done === n
         ? `Checklist: all ${n} done.`
-        : `Checklist: ${done} of ${n} done. Next: ${next!.text}`,
+        : `Checklist: ${done} of ${n} done.${next ? ` Next: ${next.text}` : ""}`,
   });
   const room = c.checklist.filter((i) => i.source === ROOM_SOURCE);
   out.push({

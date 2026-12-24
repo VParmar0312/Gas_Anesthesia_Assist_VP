@@ -30,22 +30,31 @@ function drugNames(d: Drug): string[] {
   ].flatMap(wordsOf);
 }
 
-/** The drugs a search finds: those it names first, then the rest, each in the table's own order. */
-export function searchReferenceDrugs(drugs: Drug[], query: string): Drug[] {
+/**
+ * S-430: a brand whose drug has no card of its own, by its generic name: Robinul is glycopyrrolate (Drugs@FDA, NDA
+ * 017558, read 24 Dec 2026), which neostigmine's card names. The screen says which name was searched.
+ */
+const UNLISTED_BRANDS = [{ brand: "Robinul", generic: "glycopyrrolate" }];
+export const unlistedBrand = (query: string) => {
   const q = query.toLowerCase().trim();
+  return UNLISTED_BRANDS.find((b) => isName(q, [b.brand.toLowerCase()]));
+};
+
+/** The drugs a search finds: those it names first, then those whose name starts so, then the rest, each in table order. */
+export function searchReferenceDrugs(drugs: Drug[], query: string): Drug[] {
+  const q = unlistedBrand(query)?.generic ?? query.toLowerCase().trim();
   if (!q) return drugs;
   const named: Drug[] = [];
+  const starts: Drug[] = [];
   const rest: Drug[] = [];
   for (const d of drugs) {
     const names = drugNames(d);
     if (isName(q, names)) named.push(d);
-    else if (
-      startsName(q, names) ||
-      [d.name, d.category, d.notes, d.mechanism ?? ""].some((text) => text.toLowerCase().includes(q))
-    )
+    else if (startsName(q, names)) starts.push(d);
+    else if ([d.name, d.category, d.notes, d.mechanism ?? ""].some((text) => text.toLowerCase().includes(q)))
       rest.push(d);
   }
-  return [...named, ...rest];
+  return [...named, ...starts, ...rest];
 }
 
 /** The rows of the anticoagulant table a search finds, in the table's order. */

@@ -25,14 +25,12 @@ import {
   homeResidency,
   preferencesStore,
   startingTotalsStore,
-  targetStore,
   usePreference,
   useStore,
   useStoreSelect,
   workspaceStore,
 } from "../../../services/data";
 import { deriveRequirements } from "../../../content/cases";
-import { applyTargets } from "../../../content/acgme/targets";
 import { paceRows, paceStart, type Residency } from "../../../content/acgme/pace";
 import { SiriInboxBanner } from "../../../features/SiriInbox";
 import { StoreHealth } from "../../../features/StoreHealth";
@@ -291,11 +289,10 @@ function TodayMore() {
   const older = useStore(caseStore);
   const start = useStart();
   const { loaded: totalsLoaded } = useStore(startingTotalsStore);
-  const { data: targets, loaded: targetsLoaded } = useStore(targetStore);
   // U3.8 (S-084): the stat lines wait for the stores they read, so they never show a false zero or ask for a
   // residency start that is saved but not read yet.
   const prefsLoaded = useStoreSelect(preferencesStore, (s) => s.loaded);
-  const paceLoaded = prefsLoaded && older.loaded && targetsLoaded && totalsLoaded && loaded;
+  const paceLoaded = prefsLoaded && older.loaded && totalsLoaded && loaded;
   const prefs = {
     residencyStart: usePreference("residencyStart"),
     residencyYears: usePreference("residencyYears"),
@@ -308,11 +305,12 @@ function TodayMore() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
+  // S-392: of ACGME's own numbers, so a higher target of the resident's does not take a minimum off the ring.
   const pace =
     acgme && residency
       ? paceSummary(
           paceRows(
-            applyTargets(deriveRequirements(older.data, counting, paceStart(residency), start), targets),
+            deriveRequirements(older.data, counting, paceStart(residency), start),
             residency,
             today,
           ),

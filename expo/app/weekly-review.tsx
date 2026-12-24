@@ -29,8 +29,8 @@ import {
 import { deriveRequirements } from "../content/cases";
 import { useProgressLog, useStart } from "../features/log/useProgressLog";
 import { logView } from "../content/onboarding";
-import { applyTargets } from "../content/acgme/targets";
-import { paceRows, paceStart, Residency } from "../content/acgme/pace";
+import { placedRows } from "../content/acgme/targets";
+import { paceStart, Residency } from "../content/acgme/pace";
 import { changedSinceFiling, weeklyReview } from "../content/weeklyReview";
 import { CHECK_LIST } from "../content/acgme/filingScreen";
 import { localDate } from "../features/QuickLog";
@@ -194,11 +194,10 @@ export default function WeeklyReviewScreen() {
         years: prefs.residencyYears === "4" ? 4 : 3,
       }
     : null;
-  const requirements = applyTargets(deriveRequirements(legacy, counting, residency ? paceStart(residency) : undefined, start), targets);
   const r = weeklyReview(
     log,
     workspace,
-    residency ? paceRows(requirements, residency, today) : null,
+    residency ? placedRows(deriveRequirements(legacy, counting, paceStart(residency), start), targets, residency, today) : null,
     today,
     filing,
   );
@@ -395,7 +394,7 @@ export default function WeeklyReviewScreen() {
           </Section>
 
           <Section>
-            <Heading>Minimums behind pace</Heading>
+            <Heading>Behind pace</Heading>
             {!paceLoaded ? (
               <Skeleton widths={["80%"]} label="Loading your minimums" />
             ) : !residency ? (

@@ -267,13 +267,14 @@ export function heroShape(value: string): boolean {
  *   equivalents and the calculated equianalgesic dose (Barash 9e: give less than the calculated dose when rotating).
  * - block-plan 0 (S-400): the total comes first; listed so that at accessibility sizes each agent's own share is drawn
  *   smaller than the total (trayRowShare).
- * No tool listed here is a HERO_TOOLS tool. A tool not listed has its answer first (row 0), except periscope, dasi,
- * adult-ett and airway-assessment, whose tray shows only a part of it (S-429).
+ * - airway-assessment 1 (S-429): how often intubation is difficult at that score, after the score itself.
+ * No tool listed here is a HERO_TOOLS tool. A tool not listed has its answer first (row 0).
  */
 export const ANSWER_ROW: Readonly<Record<string, number>> = {
   "local-max": 2,
   "opioid-convert": 3,
   "block-plan": 0,
+  "airway-assessment": 1,
 };
 
 /** Tools whose rows are findings side by side: a short one alone in the tray would look like the whole answer, so when
@@ -293,14 +294,17 @@ export const RESULT_BELOW = "The result is below, under the inputs.";
  * that is long pins nothing, so a step is never pinned in its place. Every other row is shown inline in its original
  * order. Given the hero's measured room (`heroRoom`, pt) and the font scale it is drawn at (`heroScale`), a value whose
  * number and unit do not fit one line (heroFits) is the lead, not the hero.
+ * S-429: a row with `short` words is a part of the answer: the tray pins those words before any other short row, and the
+ * whole row stays inline.
  */
 export function splitResult(
-  rows: ToolRow[],
+  given: ToolRow[],
   toolId: string,
   fontScale = 1,
   heroRoom = 0,
   heroScale = fontScale,
 ): { hero: ToolRow | null; lead: ToolRow | null; pinned: ToolRow[]; inline: ToolRow[] } {
+  const rows = given.map((r) => (r.short ? { ...r, value: r.short } : r));
   if (FINDINGS.includes(toolId) && rows.some((r) => r.value.length > LONG_RESULT))
     return { hero: null, lead: null, pinned: [], inline: rows };
   const at = ANSWER_ROW[toolId] ?? 0;
@@ -336,14 +340,14 @@ export function splitResult(
               !after.includes(r) &&
               r.value.length <= LONG_RESULT,
           ),
-        ];
+        ].sort((a, b) => Number(!!b.short) - Number(!!a.short));
   const pinned = [
     ...(lead ? [lead] : []),
     ...(fontScale >= AX1
       ? others.filter((r) => r !== hero)
       : others.filter((r) => r !== hero).slice(0, 1)),
   ];
-  const inline = rows.filter((r) => r !== hero && !pinned.includes(r));
+  const inline = given.filter((r) => r !== hero && !pinned.includes(r));
   return { hero, lead, pinned, inline };
 }
 
