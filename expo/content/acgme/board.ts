@@ -72,17 +72,32 @@ export type BoardLine = {
 const NOT_ASA = String.raw`(?!(?<=\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?(?:[1-6]e?(?:,|[\s,(]*(?:or|vs\.?|versus|to|and|&|~|->|maybe|possibly|likely|prob(?:ably)?)\s*))?)[1-6](?!\d))`;
 const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])`;
 
-/** S-546: "GA 32 wks" and "C/S 39 wks" tell how far a pregnancy is, not how old the patient is. */
+/**
+ * S-546: "C/S 39 wks", "GA 32 wks" and "ectopic 7 wks" tell how far a pregnancy is, "28 wk preemie" when a baby was born
+ * and "6 wks postop" a time since. Weeks are the patient's age only where the line says so, or below 12 with no such word
+ * beside them; elsewhere the resident is asked.
+ */
 const PREGNANCY =
-  /\bga:? ?\d|\b(?:c\/s|c[- ]?section|cesarean|csxn|[rp]?(?:ltcs|lstcs|lscs)|labou?r|n?svd|vbac|tolac|cerclage|pregnan\w*|gestation\w*|iup|g\d+ ?p\d+|previa|accreta|pre-?eclampsia|breech|twins|fet(?:al|us|oscop\w*)|d ?& ?e|ecv)\b/i;
-const gestational = (line: string, at: number, weeks: number) =>
-  /\d ?\+ ?$/.test(line.slice(0, at)) ||
-  (weeks >= 12 && weeks <= 42 && PREGNANCY.test(line) && !/\b(?:old|pca|pma|infant|baby|neonate|newborn|pree?mie|post-?concept\w*|corrected)\b/i.test(line));
+  /\bga:? ?\d|\b(?:c\/s|c[- ]?section|cesarean|csxn|[rp]?(?:ltcs|lstcs|lscs)|labou?r|n?svd|vbac|tolac|cerclage|pregnan\w*|gestation\w*|iup|g\d+(?: ?p\d+)?|previa|accreta|pre-?eclampsia|breech|twins|fet(?:al|us|oscop\w*)|d ?& ?[ce]|ecv|ectopic|missed|molar|miscarriage|abortion|[st]ab|top|post-?(?:op|partum)\w*|s\/p|after|since)\b/i;
+const BORN = /\b(?:ex|former|born|pree?mie|preterm|premature|ex-?prem\w*|pca|pma|cga|post-?(?:concept|menst)\w*|corrected|newborn|neonate)\b/i;
+const gestational = (line: string, age: { text: string; at: number }) => {
+  if (!/w(?:ee)?ks?/i.test(age.text)) return false;
+  const [before, after] = [line.slice(0, age.at), line.slice(age.at + age.text.length)];
+  if (/\d ?\+ ?$/.test(before)) return true;
+  if (/\bold$/i.test(age.text)) return false;
+  if (PREGNANCY.test(line) && !/\b(?:infant|baby)\b/i.test(line)) return true;
+  if (parseInt(age.text, 10) < 12) return /^\s*(?:pca|pma)\b/i.test(after);
+  return BORN.test(line) || !(/^\s*(?:[MF]|male|female|boy|girl|infant|baby)\b/i.test(after) || /\b(?:infant|baby)\b/i.test(line));
+};
 
 /** Age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
-export function boardAge(
-  line: string,
-): { months: number; text: string } | null {
+export function boardAge(line: string): { months: number; text: string } | null {
+  const age = ageWords(line);
+  return age && !gestational(line, age) ? { months: age.months, text: age.text } : null;
+}
+
+/** The words written as an age, a pregnancy's weeks too: a patient's name stands before either ("C/S Vos 39 wks", D-07). */
+export function ageWords(line: string): { months: number; text: string; at: number } | null {
   const pre = String.raw`(?<![\w./-])(\d{1,3})\s*`;
   const forms: [RegExp, (n: number) => number][] = [
     [
@@ -110,10 +125,9 @@ export function boardAge(
     // S-454: "2y ago" is when something was done.
     const hit = new RegExp(`${re.source}(?!\\s+ago\\b)`, re.flags).exec(line);
     if (!hit) continue;
-    if (/w(?:ee)?ks?/i.test(hit[0]) && gestational(line, hit.index, Number(hit[1]))) continue;
     const months = toMonths(Number(hit[1]));
     if (months > MAX_AGE_YEARS * 12) continue;
-    return { months, text: hit[0] };
+    return { months, text: hit[0], at: hit.index };
   }
   return null;
 }
@@ -566,8 +580,8 @@ export function nameBeforeAge(
     const m = /(\p{L}[\p{L}'’&-]*\.?)$/u.exec(mask.slice(0, i));
     if (!m) break;
     const w = m[1];
-    // The E of "asa 4E" and the F of "72F" are no initial.
-    if (INITIAL.test(w) && /\d$/.test(mask.slice(0, i - w.length))) break;
+    // The E of "asa 4E", the F of "72F" and the S of "C/S" are no initial.
+    if (INITIAL.test(w) && /\d$|\bc\/$/i.test(mask.slice(0, i - w.length))) break;
     const particle =
       PARTICLE.test(w) && words.length > 0 && TITLE.test(words[0].w);
     const suffix = SUFFIX.test(w) && words.length === 0;
@@ -672,11 +686,11 @@ export function patientCueBefore(before: string): boolean {
 function removePatientNames(
   line: string,
   attendings: string[],
-): { rest: string; names: Finding[]; age: ReturnType<typeof boardAge> } {
+): { rest: string; names: Finding[]; age: ReturnType<typeof ageWords> } {
   let rest = line;
   const boardNames: Finding[] = [];
   // S-455: read in plain letters, so "62 Márquez" is not 62 M; an age has none but plain letters itself.
-  const age = boardAge(plainLetters(rest));
+  const age = ageWords(plainLetters(rest));
   if (age) {
     // The resident sees every removal in the review.
     const at = rest.indexOf(age.text);
@@ -696,7 +710,8 @@ function removePatientNames(
       rest =
         before.slice(0, cue?.index ?? n.start) + " " + before.slice(n.end) + rest.slice(at);
     }
-    rest = rest.replace(age.text, " ");
+    // The weeks of a pregnancy stay: without them the "GA" of "GA 32 wks" would read as a general anesthetic.
+    if (boardAge(plainLetters(line))) rest = rest.replace(age.text, " ");
   }
   // "Lastname, Firstname" opening a line is a name.
   const comma = COMMA_NAME.exec(plainLetters(rest));

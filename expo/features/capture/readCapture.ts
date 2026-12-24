@@ -3,6 +3,7 @@
 import {
   ACB,
   addBoardWords,
+  boardAge,
   boardPatientNames,
   clearAge,
   isHeading,
@@ -140,7 +141,8 @@ export function readCapture(
   parsed.findings = [];
   // Preserve the existing note parser's spoken ages and pediatric setup matching.
   // Use the board reader only for its additional compact forms, e.g. 45M.
-  const compact = ageOf(parsed.clean) && clearAge(parsed.clean, raw);
+  // S-546: the words that make weeks a pregnancy's may have gone with a name, so the text as typed has to agree.
+  const compact = ageOf(parsed.clean) && boardAge(plainLetters(raw)) && clearAge(parsed.clean, raw);
   if (!parsed.fields.ageBand && compact) {
     parsed.fields.ageBand = ageBandFromMonths(compact.months);
     parsed.evidence.ageBand = parsed.fields.ageBand;

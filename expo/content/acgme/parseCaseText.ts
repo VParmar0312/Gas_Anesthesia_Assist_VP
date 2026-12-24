@@ -199,16 +199,17 @@ const CHOICES =
 
 /** A man's age ("67M"): no cesarean is his. */
 const YEARS = String.raw`(?:[ -]?(?:yo?|y\/o|y\.o\.|yrs?|years?)(?:[ -]old)?)`;
-const MAN = String.raw`\b(?:\d{1,3}${YEARS}?[ -]?(?:m|male|man|gentleman)|(?:m|male|man)[ ,]{0,2}[1-9]\d(?![ .]?(?:\d|w|wks?|weeks?|g|kg|lbs?|cm)\b))\b`;
-/** Nor a woman's past 55, nor a small girl's. */
-const NOT_HERS = String.raw`(?<![\d.])(?:(?:5[6-9]|[6-9]\d|1[01]\d)${YEARS}?|\d${YEARS}) ?(?:f|female|woman)\b`;
+/** Not the man beside her ("partner 34M"), a length ("1.6 m", "60 M/s") or a birth time ("male, 12:30"). */
+const MAN = String.raw`(?<![\d.])\b(?<!\b(?:husband|partner|spouse|fob|father|dad)(?: of baby)?[ ,:]+)(?:\d{1,3}${YEARS}?[ -]?(?:m(?!\/)|male|man|gentleman)|(?:m|male|man)[ ,]{0,2}[1-9]\d(?![ .:]?\d|[ .]?(?:w|wks?|weeks?|g|kg|lbs?|cm)\b))\b`;
+/** Nor a woman's past 55, nor a small girl's, nor those years with no sex beside them. */
+const NOT_HERS = String.raw`(?<![\d.])(?<!\b(?:mother|grandma|donor|husband|partner|fob|father)[ ,:]+)(?:(?:5[6-9]|[6-9]\d|1[01]\d|\d|1[01])${YEARS}? ?(?:f|female|woman|girl)|(?:6[5-9]|[7-9]\d|1[01]\d|\d|1[01])${YEARS}|(?:f|female|woman|lady|girl)[ ,]{0,2}(?:5[6-9]|[6-9]\d)(?![ .:]?\d|[ .]?(?:w|wks?|weeks?|g|kg|lbs?|cm)\b))\b`;
 const NOT_HIS = String.raw`(?!.*(?:${MAN}|${NOT_HERS}))(?<!(?:${MAN}|${NOT_HERS}).*)`;
 const GIVEN = String.raw`(?:spinal|sab|epidural|cse|ga|geta)`;
 const TIMING = String.raw`(?:elective|scheduled|planned|stat|urgent|emergent|emergency|cat(?:egory)? ?[1-4])`;
 const AGAIN = String.raw`(?:repeat|rpt|primary|crash|classical|g\d+ ?p\d+)`;
 /** What may follow a bare "CS": an anesthetic, or why and how a cesarean is done. No two words may match the same text, or
  * a long line takes forever. */
-const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#\d|\b(?:${GIVEN}|${TIMING}|${AGAIN}|labou?r|general|an(?:a)?esthe(?:sia|tic)|under|with|w(?=\/)|for|and|in|at|or|of|to|top|up|bolus\w*|duramorph|a-?lines?|p?ivs?|tap|blocks?|twins?|triplets|breech|btl|tubal(?: ligation)?|ftp|nrfht|arrest|descent|dilation|previa|accreta|(?:pre-?)?eclampsia|hellp|abruption|(?:cord )?prolapse|fetal (?:distress|brady\w*|intolerance)|decels|malpresentation|transverse|cpd|macrosomia|failed|iol|induction|tolac|iugr|(?:pre)?term|maternal request|ob|obstetrics?|g?htn|g?dm\d?|obes\w+|asthma|anemia|hx|asa ?\d|\d+ ?(?:wks?|weeks?|w(?!\/)|mg|mcg|ml)|\d{1,3}(?: ?(?:yo?|y\/o|yrs?))? ?f|\d+)\b)*`;
+const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#(?:\d|(?!\d))|\[name\]|\b(?:dr\.? [\w'’-]+|${GIVEN}|${TIMING}|${AGAIN}|labou?r|general|an(?:a)?esthe(?:sia|tic)|under|with|w(?=\/)|for|and|in|at|or|of|to|top|up|bolus\w*|duramorph|a-?lines?|p?ivs?|tap|blocks?|twins?|triplets|breech|btl|tubal(?: ligation)?|ftp|nrfht|arrest|descent|dilation|previa|accreta|(?:pre-?)?eclampsia|hellp|abruption|(?:cord )?prolapse|fetal (?:distress|brady\w*|intolerance)|decels|malpresentation|transverse|cpd|macrosomia|failed|iol|induction|tolac|iugr|(?:pre)?term|maternal request|ob|obstetrics?|g?htn|g?dm\d?|obes\w+|asthma|anemia|hx|asa ?\d(?: ?e)?|npo|hyst(?:erectomy)?|uterine|rupture|ett|lma|rsi|bmi|rm|room|\d+ ?(?:wks?|weeks?|w(?!\/)|mg|mcg|ml|yo|y\/o|yrs?)|\d{1,3}(?: ?(?:yo?|y\/o|yrs?))? ?f|\d+)\b)*`;
 
 /**
  * S-546: a cesarean's short forms, for every reader. "C/S" is also a culture: not after an infection, a washing or a sample.
@@ -216,17 +217,40 @@ const ABOUT_CESAREAN = String.raw`(?:[\s,;|+/&().-]|#\d|\b(?:${GIVEN}|${TIMING}|
  * where it opens the line or follows "stat", only if nothing else but an anesthetic or an obstetric word follows, and
  * beside an age only after such a word. "c/s x2" counts the past ones.
  */
-/** "C/S" is a C-spine beside one of these, and a consult after or before a service ("cards c/s", "c/s neuro"). */
-const NECK_AFTER = String.raw`[\s,:;(-]*(?:(?:post(?:erior)?|ant(?:erior)?) )?(?:fusion|acdf|decompression|stenosis|lami(?:nectomy|noplasty|notomy)?|foraminotomy|corpectomy|myelopathy|radiculopathy|spondyl\w*|spine|kyphosis|scoliosis correction|disc\w*|esi|epidural (?:steroid|abscess|h(?:a)?ematoma)|halo|instability|t\/s|l\/s|c[1-7])\b|\s+(?:(?:is |was )?(?:not |un)?clear\w*|collar|precautions?|immobili\w*|injur\w*(?! to)|fx|fractures?|films?|x-?rays?|mri|ct|and (?:brain|head|spine)|hardware|traction|tumou?r|sarcoma)\b`;
+/** What makes a "C/S" hers: the pregnancy, the birth or the baby. */
+const HERS = String.raw`\b(?:g\d+(?: ?p\d+)?|chorio\w*|tolac|vbac|nrfht|ftp|breech|footling|(?:transverse|oblique) lie|labou?r|twins?|triplets|previa|[aip][nc]?creta|percreta|abruption|(?:pre-?)?eclampsia|pre-?e|hellp|fet(?:al|us)|decels|macrosomia|cpd|iugr|iup|p?prom|srom|iol|btl|tubal|salpingectomy|hyst(?:erectomy)?|gdm|ghtn|maternal|mom|pregnan\w*|surrogate|ivf|post-?dates|gestation\w*|cord prolapse|uterine|delivery|viable|duramorph|\d\d ?w(?:ks?|eeks?)?(?: ?\d ?d?)?|\d\d ?\+ ?\d)\b`;
+const NEURAXIAL = String.raw`\b(?:spinal(?! (?:stenosis|fusion|cord|decompression|instrumentation|stim\w*|drain))|sab|epidural(?! (?:steroids?|abscess|h(?:a)?ematoma|injections?|(?:blood )?patch))|cse)\b`;
+/** Another operation that is done under a spinal too, so the anesthetic does not make its "c/s" a birth. */
+const ELSEWHERE = String.raw`\b(?:hips?|knees?|femurs?|fem|ankles?|tibia|foot|feet|toes?|legs?|ribs?|fx|orif|t[hk][ar]|[ab]ka|tur(?:p|bt)|cysto\w*|hernias?)\b`;
+/** The neck looked after, another part of the spine beside it, or a service that was asked ("cards c/s", "c/s neuro:"). */
+const NECK_CARE = String.raw`\s+(?:(?:is |was )?(?:not |un)?clear(?:ed|ance)?\b(?! (?:liquids?|fluids?))|collar|precautions?|immobili\w*|injury|films?|x-?rays?|mri|ct(?! dis\w*)|and (?:brain|head|spine))\b|\s*\/?\s*[tl]\/s\b`;
+const NECK_OPERATION = String.raw`[\s,:;(-]*(?:(?:post(?:erior)?|ant(?:erior)?|a\/p) )?(?:fusion|acdf|psi?f|pcd?f|decompression|lami\w*|foraminotomy|corpectomy|disc\w*|spine|hardware|c[1-7]|wound|scar|of|i ?& ?d)\b`;
 const NECK_BEFORE = String.raw`(?:(?:mri|ct|x-?rays?|films?|acdf|posterior|anterior|ant|spine)(?: of)?[\s,]+(?:(?:brain|head|spine),? (?:and |& )?)?)`;
-const SERVICE = String.raw`(?:neuro\w*|nsgy|cards?|cardiology|pulm\w*|renal|nephro\w*|gi|ent|ortho\w*|psych\w*|endo\w*|heme|hematology|rheum\w*|vascular|onc|id|palliative)`;
-const CONSULT_BEFORE = String.raw`(?:${SERVICE}|pain|icu|medicine|surgery|(?<!\b(?:general|under|regional|neuraxial|spinal|epidural) )anesthesia) `;
-const CULTURE_AFTER = String.raw`\s*(?:pending|swab|sent|neg|pos|(?:and|&|\+|,) ?gram\b(?! neg| pos))`;
-/** A sign of a pregnancy, after which an infection or a sample on the line is hers: "septic chorio, C/S". */
-const PREGNANT = String.raw`\b(?:g\d+ ?p\d+|chorio\w*|tolac|nrfht|breech|labou?r|twins|previa|accreta|abruption|pre-?eclampsia|fetal|\d\d ?w(?:ks?|eeks?)?)\b`;
+const SERVICE = String.raw`(?:neuro(?:surgery|surg|logy)?|nsgy|cards?|cardiology|pulm|pulmonology|renal|nephro\w*|gi|ent|ortho|psych|endo|endocrine|heme|hematology|rheum\w*|vascular|onc|id|palliative)`;
+const CONSULT_BEFORE = String.raw`(?:${SERVICE}|pain|icu|medicine|surgery) `;
+const CONSULT_AFTER = String.raw`\s+(?:(?:to|placed|called) |${SERVICE}\s*(?:$|\n|[,;.:)]|for\b|re\b|pre-?op\b|consult)|for (?:an? )?(?:labou?r )?epidural\b)`;
+const CULTURE_AFTER = String.raw`\s*(?:pending|swab|sent|neg(?:ative)?(?! hx| hiv)|pos(?:itive)?(?! covid)|(?:and|&|\+|,) ?gram(?! neg| pos))\b`;
+const SAMPLED = String.raw`\b(?:bal|uti|wound|abscess|cellulitis|paronychia|empyema|septic|osteomyelitis|ulcer|gram stain|i ?(?:&|and) ?d|washout|debridement|drainage|aspirat\w*|swab|biops\w*|lp)\b`;
+/**
+ * S-546: "C/S" is also a C-spine, a consult and a culture, and no list of those is ever whole. So it is a cesarean only
+ * where the line shows one: a word of the birth, a neuraxial with no other operation beside it, "repeat" before it, or
+ * nothing on the line but an anesthetic and an age. Anywhere else the category is left to the resident.
+ */
+const SLASHED = [
+  String.raw`c\/s(?!\s*x\s*\d|${CULTURE_AFTER}|${NECK_CARE}|${CONSULT_AFTER})`,
+  String.raw`(?<!\b(?:urine|blood|sputum|csf|fluid|tissue|culture|pus|bone|send|sent|sent for|${NECK_BEFORE}|${CONSULT_BEFORE}|(?:born|delivered) (?:via|by) )\s?c\/s)`,
+  String.raw`(?<!\b(?<!\b(?:general|under|regional|neuraxial|spinal|epidural) )anesthesia c\/s(?!\s*[,;-]?\s*${GIVEN}\b))`,
+  `(?:${[
+    `(?=.*${HERS})`,
+    `(?<=${HERS}.*)`,
+    String.raw`(?:(?=.*${NEURAXIAL})|(?<=${NEURAXIAL}.*))(?!.*${ELSEWHERE})(?<!${ELSEWHERE}.*)(?:(?<=\b(?:${AGAIN}|${TIMING}) c\/s)|(?<!(?<!\b(?:hx|hx of|h\/o|history of|s\/p|prior|prev(?:ious)?|recent|recurrent) (?:[\w-]+ ){0,2})${SAMPLED}.*c\/s))`,
+    String.raw`(?<=\b(?:repeat|rpt|primary|classical) c\/s)(?!${NECK_OPERATION})`,
+    String.raw`(?<=^(?:[\s,;:|.#-]|\[name\]|\b(?:dr\.? [\w'’-]+|${GIVEN}|${TIMING}|${AGAIN}|x|general|regional|neuraxial|an(?:a)?esthe(?:sia|tic)|under|for|declined|refused|not|npo|asa ?\d(?: ?e)?|possibly|ob|obstetrics?|l ?& ?d|ldor?\d*|or|rm|room|(?:1st|2nd|3rd|first|second) case|\d{1,3}(?:${YEARS}? ?f|${YEARS})|\d+)\b)*c\/s)(?=${ABOUT_CESAREAN}(?:$|\n|\. ))`,
+  ].join("|")})`,
+].join("");
 const SHORT_CESAREAN = [
   String.raw`csxn|[rp]?(?:ltcs|lstcs|lscs)`,
-  String.raw`(?:(?<=\b(?:${AGAIN}|${TIMING}) )c\/s(?!${CULTURE_AFTER})|c\/s(?!\s*x\s*\d|${CULTURE_AFTER})(?<!\b(?:urine|blood|sputum|csf|fluid|tissue|culture|pus|bone|send|sent|sent for) c\/s)(?:(?<=${PREGNANT}.*)|(?=.*${PREGNANT})|(?<!(?<!\b(?:hx|hx of|h\/o|history of|s\/p|prior|prev(?:ious)?|recent|recurrent) (?:[\w-]+ ){0,2})\b(?:bal|uti|wound|abscess|cellulitis|paronychia|empyema|septic|osteomyelitis|ulcer|gram stain|i ?(?:&|and) ?d|washout|debridement|drainage|aspirat\w*|swab|biops\w*|lp)\b.*c\/s)))(?!${NECK_AFTER}|\s+${SERVICE}\b)(?<!\b(?:${NECK_BEFORE}|${CONSULT_BEFORE}|born (?:via|by) )c\/s)${NOT_HIS}`,
+  SLASHED + NOT_HIS,
   String.raw`(?:${AGAIN} cs|${TIMING} cs(?=${ABOUT_CESAREAN}(?:$|\n|\. ))|(?<=^[\s|]*(?:x )?(?:${GIVEN}(?: top[- ]?up| bolus)? for )?)cs(?![\s|,(]*\d{1,3} ?(?:yo?|y\/o|yrs?|[mf])\b)(?=${ABOUT_CESAREAN}(?:$|\n)))(?!\s*(?:leak|fluid|spine|fusion|c\d|.*\b(?:colonoscop\w*|egd|ercp|endoscop\w*|bronch\w*)\b))${NOT_HIS}`,
 ].join("|");
 const DELIVERY = String.raw`labou?r (?:epidural|epi|analgesia|cse|combined spinal)|lab epi|vaginal delivery|n?svd|vbac|(?:forceps|vacuum)(?:[- ]assisted)? delivery|in labou?r|for labou?r`;
@@ -299,7 +323,7 @@ const FAILED_DEVICE = new RegExp(
   "gi",
 );
 /** A brain vessel. An aneurysm or AVM counts unless its place in the body is named. */
-const BRAIN = String.raw`stroke|cerebral|intracranial|m1|m2|mca|ica|[ap]-?comm?a?|[ap]ica|aca|sca|vertebral artery|sah|subarachnoid h\w*|hunt|unruptured|basilar|galen|sinus|dural|neuro|brain|ec-?ic|crani\w*|(?<!\b(?:splenic|hepatic|renal|gda|visceral|iliac|femoral|popliteal|pulmonary|aortic|uterine|pelvic|spinal|leg|arm|hand|foot|thigh)(?: artery| cord)? (?:pseudo)?)(?:avm|aneurysm)`;
+const BRAIN = String.raw`stroke|cerebral|intracranial|m1|m2|mca|ica|[ap]-?comm?a?|[ap]ica|aca|sca|vertebral artery|sah|subarachnoid h\w*|hunt|basilar|galen|sinus|dural|neuro|brain|ec-?ic|crani\w*|(?<!\b(?:splenic|hepatic|renal|gda|visceral|iliac|femoral|popliteal|pulmonary|aortic|uterine|pelvic|spinal|leg|arm|hand|foot|thigh)(?: artery| cord)? (?:pseudo)?)(?:avm|aneurysm)`;
 /** The heart, a great vessel or the spine: a chest opened for one of these is no "non-cardiac" chest surgery by itself. */
 const NOT_LUNG = String.raw`(?<!\b(?:h\/o|hx|hx of|history of|s\/p|prior|prev(?:ious)?|old|known) (?:\w+ ){0,2})(?:pda|(?:patent )?ductus|coarct\w*|coa repair|mitral(?! (?:regurg\w*|stenosis|prolapse|disease))|valve (?:repair|replacement|surgery)|cabg|[am]vr|maze|laa\w*|atrial appendage|asd|vsd|pericardi\w*|epicardial|(?:lv|icd|pacing|pacer|pacemaker) leads?|lvad|corpectomy|vertebrectomy|discectomy|fusion|tethering|(?<=\b(?:for|anterior|t\d+) (?:[\w-]+ )?)(?:scoliosis|spine)|(?:scoliosis|spine) (?:\w+ )?(?:tumou?r|mets|metasta\w*|biopsy|surgery|exposure|access|release|correction|repair|resection|decompression|stabili[sz]ation|instrumentation|reconstruction))`;
 const LUNG = String.raw`lungs?|lobectomy|wedge|pneumonectomy|segmentectomy|decort\w*|pleur\w*|empyema|bleb\w*|bull(?:a|ae|ectomy)|thym\w*|mediastin\w*|esophag\w*|sympathectomy|(?:ha?emo|pneumo|chylo)+thorax|thoracic duct|diaphragm\w* (?:plication|hernia)|rib (?:fixation|plating)`;
@@ -317,7 +341,10 @@ const OTHER_OPERATION: Partial<Record<ProcedureCategory, RegExp>> = {
     String.raw`^(?!.*\b(?:${BRAIN})\b).*\b(?:(?<!\bcoiling\b.*\bon )dialysis|graft|fistula|avf|avg|venous|dvt|pulmonary|pe|ilio\w*|iliac|femoral|popliteal|arterial|leg|arm|limb|uterine|fibroids?|prostat\w*|splenic|hepatic|liver|renal|portal|pelvic|genicular|troph\w*|varic\w*|gi|gda)\b.*$`,
     "gim",
   ),
-  "Intracerebral, open vascular": new RegExp(String.raw`^(?!.*\b(?:${BRAIN})\b).*$`, "gim"),
+  "Intracerebral, open vascular": new RegExp(
+    String.raw`^(?!.*\b(?:${BRAIN})\b).*$|\b(?:btl|tubal|fallopian|pda|ductus|vas|sphenopalatine|cystic (?:duct|artery)|splenic|hepatic|renal)(?: artery)?(?: aneurysm)? clip\w*`,
+    "gim",
+  ),
   "Intrathoracic, non-cardiac": new RegExp(
     String.raw`\b(?:(?:hemi)?thyroid|liver|hepatic|temporal|frontal|occipital|gastric|ovarian|toe\w*)\s(?:left |right )?(?:lobectomy|wedge resection)\b|(?<!\b(?:upper|middle|lower|r[uml]l|l[ul]l|lung|robotic|sleeve) )\blobectomy\b(?=[^.;\n]*\b(?:thyroid|isthmusectomy|liver)\b)|^(?!.*\b(?:${LUNG})\b).*\b${NOT_LUNG}\b.*$`,
     "gim",

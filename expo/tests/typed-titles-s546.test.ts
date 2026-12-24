@@ -267,3 +267,40 @@ test("S-546: weeks of a pregnancy are no anesthetic and no patient's age", () =>
   assert.equal(parseBoardLine("Pyloromyotomy 5 wk GETA", [])?.ageBand, "<3 months");
   assert.equal(parseBoardLine("Hernia 20 wks old GETA", [])?.ageBand, "3 months to <3 years");
 });
+
+test("S-546: a mother's name before the weeks of her pregnancy is removed, as before an age (D-07)", () => {
+  // Invented names.
+  for (const title of ["C/S Ormond 39 wks spinal", "0730 C/S, Quillon, 38 weeks, spinal", "Labor epidural Tikva Ormond 39 wks", "Cerclage Fenwick 14 wks spinal", "Lap appy Ormond 24 wks pregnant GETA"]) {
+    const kept = [parseBoardLine(title, [])?.label, readCapture(title, []).parsed.clean, ...readCapture(title, []).rows.map((r) => r.label)].join(" | ");
+    assert.doesNotMatch(kept, /Ormond|Quillon|Tikva|Fenwick/, title);
+  }
+  assert.equal(parseBoardLine("C/S Ormond 39 wks spinal", [])?.category, CS);
+});
+
+test("S-546: C/S is a cesarean only where the line shows one; anywhere else the category is left open", () => {
+  for (const title of [
+    "C/S PSIF, GETA", "C/S A/P fusion, GETA", "Laminectomy C/S, GETA", "C/S trach, GETA", "C/S neck dissection, GETA", "C/S I&D epidural abscess, GETA",
+    "Trauma c/s, ex lap GETA", "Lap chole GETA, c/s called", "C/S 9 yo, GETA", "C/S F 72, GETA", "C/S 72 yo, GETA", "26F MVC C/S, GETA", "C/S surgery GETA",
+  ])
+    gives(title, ["General"]);
+  for (const title of [
+    "C/S renal failure pt, spinal", "C/S psych hx, spinal", "C/S cards following, spinal", "OB anesthesia C/S, spinal", "C/S positive COVID, spinal",
+    "C/S for breech 1.60 m, spinal", "C/S spinal, male, 12:30",
+  ])
+    gives(title, ["Spinal"], CS);
+  for (const title of ["0730 C/S 30F GETA", "C/S Dr. Patel 30F GETA", "C/S under GA, 33F", "Repeat C/S pulm HTN, GETA"]) gives(title, ["General"], CS);
+});
+
+test("S-546: weeks since an event, of a lost pregnancy or at a baby's birth are no age, so the resident is asked", () => {
+  for (const title of ["D&C 9 wks, MAC", "Ectopic 7 wks, GETA", "6 wks postop, knee MUA, MAC", "PDA ligation 25 wk preemie, GETA", "Labor epidural, IOL 39 wks", "PPROM 30 wks, epidural"]) {
+    assert.equal(parseBoardLine(title, [])?.ageBand, undefined, title);
+    assert.equal(readCapture(title, []).parsed.fields.ageBand, undefined, title);
+  }
+  assert.equal(parseBoardLine("8 wk M hernia, spinal", [])?.ageBand, "<3 months");
+  assert.equal(parseBoardLine("20 wk infant cranio, GETA", [])?.ageBand, "3 months to <3 years");
+  assert.equal(parseBoardLine("16 week old VSD repair, GETA", [])?.ageBand, "3 months to <3 years");
+});
+
+test("S-546: a clip on a tube or a duct is no brain vessel's, whatever the patient had before", () => {
+  for (const title of ["Hx SAH, tubal clipping, GETA", "Renal artery aneurysm clipping, GETA", "Unruptured renal aneurysm clipping, GETA"]) gives(title, ["General"]);
+});
