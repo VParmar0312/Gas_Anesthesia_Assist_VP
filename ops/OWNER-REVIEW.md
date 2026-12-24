@@ -125,6 +125,9 @@ keep each as its source says; (b) add the label ratio on those pages. For an att
 an iPhone SE). Choices: (a) leave it; (b) at those sizes only, a button above the caution that goes to the first input; (c) the
 caution under the inputs, where the pinned result can be read first. If nothing is decided: (a).
 
+**GAS2-S9-18: a plan line with the weight is removed from the checklist** (content/planRead.ts). Choices: (a) the calculators keep
+that weight, as taking a line off a list does not say the number is wrong; (b) they forget it. If nothing is decided: (a).
+
 **GAS2-S4-4, measured again:** at the largest text the first crisis protocol starts at y 2010 on an iPhone SE, about three screens
 down, not one. The default (c), leave it, holds until you choose.
 
