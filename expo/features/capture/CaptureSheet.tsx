@@ -96,6 +96,7 @@ import { plannedForLog } from "../../content/acgme/planToCase";
 import { isHeading, planFromLines, unreadLine } from "../../content/acgme/board";
 import { storageText, storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
+import { describeFindings } from "../../utils/deidentify";
 import { IdentifierStrip } from "./IdentifierStrip";
 import CalendarAttending from "../CalendarAttending";
 import { PlanPrefs } from "../attending/PlanPrefs";
@@ -879,45 +880,48 @@ function CapturePage() {
           {`This may be more than one case, so Gas fills in no age, ASA class or technique from it.${into ? "" : " For separate cases, put each on its own line and read it as Board."}`}
         </Txt>
       ) : null}
+      {/* S-619: the first tap on Log it or Start the case asks for a look at this, so it comes up over the keyboard. */}
       {pending && shown && shown.removed.length ? (
-        <IdentifierStrip
-          removed={removedShown(shown, isBoard)}
-          clean={
-            isBoard
-              ? shown.rows.map((x) => x.label).join("\n")
-              : shown.parsed.clean
-          }
-          candidates={isBoard ? [] : attendingCandidates(text, staff)}
-          attending={attending}
-          choose={setAttending}
-          rows={
-            isBoard
-              ? shown.rows.flatMap((row, i) =>
-                  skip.includes(i) || !rowNames[i]?.length
-                    ? []
-                    : [
-                        {
-                          row: i,
-                          label: row.label,
-                          names: rowNames[i],
-                          chosen: rowStaffFor(
-                            rowStaff,
-                            i,
-                            shown.rows,
-                            rowNames,
-                            skip,
-                          ),
-                        },
-                      ],
-                )
-              : []
-          }
-          chooseRow={(i, name) =>
-            setRowStaff((cs) =>
-              toggleRowStaff(cs, i, name, shown.rows[i]?.label ?? ""),
-            )
-          }
-        />
+        <Revealed say={`Removed before saving: ${describeFindings(removedShown(shown, isBoard).map((type) => ({ type })))}. Check what is left.`}>
+          <IdentifierStrip
+            removed={removedShown(shown, isBoard)}
+            clean={
+              isBoard
+                ? shown.rows.map((x) => x.label).join("\n")
+                : shown.parsed.clean
+            }
+            candidates={isBoard ? [] : attendingCandidates(text, staff)}
+            attending={attending}
+            choose={setAttending}
+            rows={
+              isBoard
+                ? shown.rows.flatMap((row, i) =>
+                    skip.includes(i) || !rowNames[i]?.length
+                      ? []
+                      : [
+                          {
+                            row: i,
+                            label: row.label,
+                            names: rowNames[i],
+                            chosen: rowStaffFor(
+                              rowStaff,
+                              i,
+                              shown.rows,
+                              rowNames,
+                              skip,
+                            ),
+                          },
+                        ],
+                  )
+                : []
+            }
+            chooseRow={(i, name) =>
+              setRowStaff((cs) =>
+                toggleRowStaff(cs, i, name, shown.rows[i]?.label ?? ""),
+              )
+            }
+          />
+        </Revealed>
       ) : null}
       {/* K-35a, D-79: the calendar's attending for the case's day (an already-logged name only) as a tap, never filled;
           not on a board (each row keeps its own attending), and only once the note is read and names none (no flicker). */}

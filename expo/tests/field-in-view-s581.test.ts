@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, DRAWN, nodes, screen } from "./helpers/screen";
+import * as reader from "../features/capture/readCapture";
 
 /**
  * S-581 and S-167: what is being typed in, and the Day row a chip opens, stand between the bar and the keyboard. The
@@ -20,6 +21,7 @@ function phone(t: TestContext, { os = "ios", reduced = false }: { os?: string; r
   const view = { offset: 0, top: 0, foot: FOOT };
   const listeners: [string, (e: object) => void][] = [];
   const frames: (() => void)[] = [];
+  const spoken: string[] = [];
   const g = globalThis as { requestAnimationFrame?: unknown; cancelAnimationFrame?: unknown };
   const was = [g.requestAnimationFrame, g.cancelAnimationFrame];
   t.after(() => void ([g.requestAnimationFrame, g.cancelAnimationFrame] = was));
@@ -66,11 +68,12 @@ function phone(t: TestContext, { os = "ios", reduced = false }: { os?: string; r
           return { remove: () => void listeners.splice(listeners.indexOf(entry), 1) };
         },
       },
-      AccessibilityInfo: { announceForAccessibility: () => {}, isReduceMotionEnabled: async () => reduced, addEventListener: () => ({ remove: () => {} }) },
+      AccessibilityInfo: { announceForAccessibility: (words: string) => void spoken.push(words), isReduceMotionEnabled: async () => reduced, addEventListener: () => ({ remove: () => {} }) },
     } as Record<string, unknown>,
     { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k) },
   );
   return {
+    spoken,
     scrolls, view, scroll, content, node, inPage, native, flush,
     focus: (input: unknown) => void (focused = input),
     /** iOS says it will show, and is there; the page's foot goes up with it. */
@@ -415,7 +418,7 @@ test("S-581: under Reduce Motion the page moves at once; the web and Android do 
 });
 
 /** Start a case as the native sheet: its top at 40, its bar to 112. The Day row is `day` down its content. */
-async function captureSheet(t: TestContext, day: Place, options: { os?: string; reduced?: boolean } = {}) {
+async function captureSheet(t: TestContext, day: Place, options: { os?: string; reduced?: boolean; read?: boolean } = {}) {
   const p = phone(t, options);
   Object.assign(p.view, { top: 112, foot: FOOT });
   const { data } = appStores(t, new Disk());
@@ -426,11 +429,11 @@ async function captureSheet(t: TestContext, day: Place, options: { os?: string; 
     "expo-router": { useIsFocused: () => true, useLocalSearchParams: () => ({}), usePreventRemove: () => () => {}, useNavigation: () => ({ setOptions: () => {} }), useRouter: () => ({ canGoBack: () => true }) },
     "services/useServiceDay": { useServiceDay: () => ({ today: "2026-12-23", date: "2026-12-24", retain: () => {}, pick: () => {} }) },
     "services/captureNote": { captureNote: { get: () => undefined, subscribe: () => () => {}, forget: async () => {} }, stillHolds: () => true },
-    "features/capture/readCapture": { readCapture: () => undefined },
+    "features/capture/readCapture": options.read ? reader : { readCapture: () => undefined },
   }, (tree) => {
     const area = tree.find((n) => n.type === "ScrollView")!;
     if (area.props.ref) area.props.ref.current = p.scroll;
-    const row = tree.find((n) => n.type === "View" && n.props.ref && n.props.children?.props?.label === "Day");
+    const row = tree.find((n) => n.type === "View" && n.props.ref && (n.props.children?.props?.label === "Day" || n.props.children?.type === "IdentifierStrip"));
     if (row) row.props.ref.current ??= p.inPage(day);
   });
   let tree: Tree = [];
@@ -444,7 +447,7 @@ async function captureSheet(t: TestContext, day: Place, options: { os?: string; 
   draw();
   draw();
   return {
-    ...p, draw,
+    ...p, draw, tree: () => tree,
     type: () => {
       p.focus(note);
       p.setKeyboard(KEYBOARD);
@@ -500,4 +503,19 @@ test("on iOS a box for long text does not scroll inside itself: it grows, and th
       .draw("Field", { label: "List", value: "", multiline, onChange: () => {} })
       .find((n) => n.props.onChangeText)!.props.scrollEnabled;
   assert.deepEqual([box("ios", true), box("ios", false), box("web", true), box("android", true)], [false, undefined, undefined, undefined]);
+});
+
+test("S-619: a case with a name taken out asks for a look, and what to look at comes up over the keyboard and is spoken", async (t) => {
+  const p = await captureSheet(t, { top: 520, height: 160 }, { read: true });
+  p.tree().find((n) => n.type === "Field")!.props.onChange("lap chole GETA 45 yo ASA 2, attending Dr. Quill");
+  p.draw();
+  p.type();
+  await p.tree().find((n) => n.props.title === "Start the case" || n.props.title === "Build case")!.props.action();
+  p.draw();
+  p.draw().onContentSizeChange?.(335, 900);
+  p.flush();
+  assert.ok(p.tree().some((n) => n.props.title === "Looks right"));
+  const { top, bottom } = p.row();
+  assert.ok(top >= 112 && bottom <= FOOT - KEYBOARD, `${top} to ${bottom}`);
+  assert.equal(p.spoken.at(-1), "Removed before saving: 1 name. Check what is left.");
 });
