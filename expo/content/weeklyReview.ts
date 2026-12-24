@@ -16,7 +16,7 @@ import {
   type Reviews,
 } from "./acgme/batch";
 import { FilingState, isByWord, isHeld, isRead } from "./acgme/filingStatus";
-import { byStanding, majorityShort, majorityWords, needWords, PaceRow } from "./acgme/pace";
+import { byStanding, majorityShort, majorityWords, needWords, openCheck, openNotKnown, PaceRow } from "./acgme/pace";
 import { GasCase } from "./caseWorkspace";
 import { setAside } from "./logFlow";
 import { toFinish, ToFinish } from "./todayCases";
@@ -49,7 +49,7 @@ export interface WeeklyReview {
   behindMore: number;
   /** S-471, S-542: an intracerebral count that is not behind, but has too few open cases, in words. */
   majorityShort?: string;
-  /** S-542: the same words for one that is behind its number as well. */
+  /** S-542: the same words for one that is behind its number as well, or (S-604) what to look up on ACGME, as Progress says. */
   behindOpen?: string;
   /** S-354: minimums whose pace cannot be told from ACGME's number (content/acgme/pace.ts). */
   unsure: number;
@@ -142,7 +142,7 @@ export function weeklyReview(
   const at = byStanding(pace ?? []);
   const behind = at.short.filter((p) => p.status === "behind");
   const split = [...at.short, ...at.unsure].find((p) => p.status !== "behind" && majorityShort(p));
-  const both = behind.find(majorityShort);
+  const both = behind.find((p) => majorityShort(p) || openNotKnown(p));
   return {
     week,
     logged: loggedInWeek(log, week),
@@ -165,7 +165,7 @@ export function weeklyReview(
     })),
     behindMore: Math.max(0, behind.length - BEHIND_SHOWN),
     ...(split ? { majorityShort: `${split.title}: ${majorityWords(split)}.` } : {}),
-    ...(both ? { behindOpen: `${both.title}: ${majorityWords(both)}.` } : {}),
+    ...(both ? { behindOpen: `${both.title}: ${openNotKnown(both) ? openCheck : majorityWords(both)}.` } : {}),
     unsure: at.unsure.filter((p) => p !== split).length,
     upcoming: workspace
       .filter(

@@ -345,3 +345,11 @@ test("S-096: the year is one image with one sentence, and two full-size buttons 
   assert.ok(words(draw()).some((x) => /in Gas only, not your ACGME log/.test(x)));
   assert.match(words(screen("features/log/YearInGas.tsx", data).draw("YearInGas", { year: caseYear([], [], TODAY), today: TODAY })).join(), /^No case in Gas this academic year yet\.$/);
 });
+
+test("S-604: an intracerebral count from ACGME that is behind says on the weekly review, as on Progress, to check how many were open", async (t) => {
+  const check = "check on ACGME how many were open: a majority of 20 is 11";
+  const { data, progress } = await app(t, []);
+  await data.startingTotalsStore.update(() => startingTotals("2026-09-01", { ...others, intracerebral: 14 }, new Date(2026, 8, 1, 18), null));
+  assert.ok(progress.folded().some((x) => JSON.stringify(x.props).includes(check)), words(progress.folded()).join("\n"));
+  assert.ok(weekly(data).includes(`Intracerebral procedures: ${check}.`), weekly(data).join("\n"));
+});
