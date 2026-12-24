@@ -4,7 +4,7 @@ import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { type LucideIcon } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
-import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
 import { TurnChevron } from "./SectionMotion";
@@ -52,6 +52,7 @@ export function ChecklistSection({
   // S-275: at large text the count sits under the title, as Row stacks; beside it the two were drawn over each other.
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const bare = fontScale >= AX1;
   const [own, setOwn] = useState(defaultOpen);
   const open = controlled ?? own;
   if (!total && !know && !ifNeeded) return null;
@@ -64,12 +65,14 @@ export function ChecklistSection({
         flexDirection: "row",
         gap: 12,
         padding: 12,
+        // S-424: from AX1 no rail, whose progress the count says in words, and the words take the page's whole column.
+        ...(bare ? { paddingHorizontal: 8, marginHorizontal: -8 } : null),
         borderRadius: 22,
         // U3.3 third fix pass (density, 04 §2.5 rule 2): a fill and no border, never both.
         backgroundColor: t.surface,
       }}
     >
-      <Rail done={done} total={total} role={complete ? "success" : "action"} />
+      {bare ? null : <Rail done={done} total={total} role={complete ? "success" : "action"} />}
       <View style={{ flex: 1, gap: 4 }}>
         {/* Progress is included in the spoken button label. The fraction is a visual duplicate. */}
         <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
@@ -124,7 +127,8 @@ export function ChecklistSection({
         </View>
         {!open && !complete && next ? (
           <Text
-            numberOfLines={1}
+            // S-421: whole at large text, as on a case card: one line held "Next: Cefazol…", and could cut a dose.
+            numberOfLines={stacked ? undefined : 1}
             style={{ ...textRoles.secondary, color: t.muted }}
           >
             Next: {next}

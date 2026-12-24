@@ -144,7 +144,8 @@ test("U4.7: /or/tools is its own grouped screen: no type chips, no tiles, flat r
   assert.doesNotMatch(src, /<Choice\b|<Tile\b|<Grid\b|<Discovery\b|<Button\b/);
   assert.match(src, /toolSearch\(deferredQuery\)/);
   // Only the crisis row keeps EntryRow (its CRISIS eyebrow and crisis tone); every other row has no kind eyebrow.
-  assert.match(src, /if \(entry\.id === "gas-crisis"\) return <EntryRow entry=\{\{ \.\.\.entry, kind: "crisis" \}\} flat \/>;/);
+  // S-424: from AX1 it stacks as the rows around it do.
+  assert.match(src, /if \(entry\.id === "gas-crisis"\) return <EntryRow entry=\{\{ \.\.\.entry, kind: "crisis" \}\} flat lines=\{stackedRow\(fontScale\) \? TITLE_LINES : undefined\} \/>;/);
   assert.equal(src.match(/<EntryRow\b/g)?.length, 1);
   assert.doesNotMatch(src, /toUpperCase\(\)/, "no TOOL eyebrow");
   // The summary is held to two lines, and to none from AX1 (S-279, as the Library's rows).

@@ -1,11 +1,13 @@
 import React from "react";
 import { useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import { metrics } from "../../constants/theme";
-import { Icon } from "./Icon";
+import { AX1, metrics } from "../../constants/theme";
+import { Icon, scaledIconSize } from "./Icon";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
+/** The width the mark and its gap take beside the words: none from AX1, where the mark stands above them (S-424). */
+export const checkSide = (fontScale: number) => (fontScale >= AX1 ? 0 : scaledIconSize(24, fontScale) + s.check.gap);
 export function Check({
   label,
   spoken,
@@ -41,6 +43,7 @@ export function Check({
   const glove = useGlove();
   // The mark was a Text glyph that grew with the text size; the Icon grows with it too (1x to 2x), as in Row and Chip.
   const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= AX1;
   const ink = checked ? t.accent : t.muted;
   return (
     <Pressable
@@ -55,6 +58,8 @@ export function Check({
         s.check,
         flat && s.checkFlat,
         glove && { minHeight: metrics.gloveTarget },
+        // S-424: from AX1 the mark, as large as it is by then, stands above the words, which take the whole width.
+        stacked && { flexDirection: "column", alignItems: "flex-start" },
         !flat && {
           borderColor: checked ? t.accent : t.line,
           backgroundColor: t.surface,
@@ -69,7 +74,7 @@ export function Check({
       ) : (
         <Icon name={checked ? "square-check" : "square"} size={24} color={ink} scale={fontScale} />
       )}
-      <View style={{ flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
+      <View style={stacked ? { alignSelf: "stretch" } : { flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
     </Pressable>
   );
 }

@@ -1,11 +1,13 @@
-import React from "react";
-import { Text, View, useWindowDimensions } from "react-native";
-import { PressableScale, useRoleProps, useTheme } from "../ui";
+import React, { useRef } from "react";
+import { type GestureResponderEvent, Text, View, useWindowDimensions } from "react-native";
+import { PressableScale, usePageWidth, useRoleProps, useTheme } from "../ui";
+import { capAt } from "../ui/Txt";
 import { AlertCircle } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
-import { owedLine, stageRole, type CaseStage } from "./model";
+import { titleFitCap } from "../../content/toolLive";
+import { owedLine, stageRole, wantsSwipe, type CaseStage } from "./model";
 
 /** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
 const COUNT_UNDER_SCALE = 1.6;
@@ -67,24 +69,41 @@ export function CaseCard({
   // U1.6 (S-013): the title takes the cardTitle role (17/25, 600; no cap at AX1 and up, GAS2-U16-1 (a)). The hero card
   // keeps title2 22/28 below AX1 and drops to the cardTitle size at AX1 and up, as screen and section titles do.
   const { fontScale } = useWindowDimensions();
-  if (fontScale >= ACCESSIBILITY_SCALE) wrap = true;
+  // S-421: what a case needs wraps there too: "Needs: anes…" named nothing.
+  const large = fontScale >= ACCESSIBILITY_SCALE;
+  if (large) wrap = true;
   const cardTitle = roleStyle("cardTitle", fontScale);
   const titleStyle =
     hero && fontScale < AX1
       ? { ...cardTitle, fontSize: typeScale.title2.size, lineHeight: typeScale.title2.line }
       : cardTitle;
-  const titleProps = useRoleProps("cardTitle");
+  // S-623: from AX1, where a title grows without limit, one with a word longer than the card is drawn a little smaller:
+  // "Tonsillectomy" broke inside itself. The page's sides, the card's own and its border take 58.
+  const room = usePageWidth() - 58;
+  const roleTitle = useRoleProps("cardTitle");
+  const titleProps = fontScale >= AX1 ? { ...roleTitle, ...capAt(titleFitCap(title, room, cardTitle.fontSize)) } : roleTitle;
   // S-120 (U1.6c): from font scale 1.6 (AX1 and up) the done/total count sits under the title instead of beside it, so
   // the title keeps the card's width and no word of it breaks mid-word. React Native web reports font scale 1, so the
   // header row also wraps: the title column keeps at least two thirds of the row, and a count too wide for the rest
   // (very large text) drops under the title there too.
   const countUnder = fontScale >= COUNT_UNDER_SCALE;
+  // S-462: a sideways swipe that begins and ends on the card is not a tap. Where a card can be swiped, SwipeRow takes it.
+  const from = useRef<{ x: number; y: number }>(undefined);
+  const press = (e: GestureResponderEvent) => {
+    const at = from.current;
+    from.current = undefined;
+    const { pageX, pageY } = e.nativeEvent;
+    // A key press has no place on the screen, so it is never a swipe.
+    if (at && Number.isFinite(pageX - at.x) && wantsSwipe(pageX - at.x, pageY - at.y, { left: true, right: true })) return;
+    onPress();
+  };
   return (
     <PressableScale
       accessibilityRole="button"
       // S-043 (WCAG 2.5.3, label in name): the card's name is its visible text, in the order it is drawn, so a Voice
       // Control user can say what they see. caseCardLabel's reordered summary failed axe on Today's hero (S-006).
-      onPress={onPress}
+      onPressIn={(e) => (from.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })}
+      onPress={press}
       // U1.7: the card dims and shrinks slightly while pressed (04 §2.7 press token).
       scale
       style={{
@@ -154,7 +173,7 @@ export function CaseCard({
         {needs ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <AlertCircle size={15} color={r.caution.ink} strokeWidth={2} />
-            <Text numberOfLines={nameAll ? undefined : 1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
+            <Text numberOfLines={nameAll || large ? undefined : 1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
               {needs}
             </Text>
           </View>

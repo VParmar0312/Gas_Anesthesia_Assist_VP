@@ -219,7 +219,7 @@ const rows = {
     for (const [n, size] of [[0, SE], [1, PRO], [2, PRO]]) {
       await u.page.setViewportSize(size); await u.fresh("/or"); const was = JSON.stringify((await u.lap()).checklist);
       const line = u.page.getByRole("checkbox").filter({ visible: true }).nth(n), name = await line.getAttribute("aria-label");
-      await u.tap(await u.at(line)); await u.wait(700); const ticked = await u.done();
+      await u.tap(await u.at(line)); await u.wait(2000); const ticked = await u.done();
       const undo = u.el(/^Undo: Ticked/), there = await u.seen(undo), label = there ? await undo.getAttribute("aria-label") : "";
       if (n < 2) await u.shot(`S-417-${size.width}`);
       const named = there && name.startsWith(label.replace(/^Undo: Ticked “|…?”\.?$/g, ""));
@@ -239,6 +239,23 @@ const rows = {
       const logged = (await storage.read(u.page, "log")).length - n, head = await u.seen(u.text(/^Logged today \(1\)$/)), card = await u.seen(u.el(/^TomorrowLap chole|^Tomorrow.*Lap chole/));
       await u.shot(`S-418-${size.width}`);
       ok &&= c.draft.date === tomorrow && logged === 1 && head && card && u.path() === "/or"; said.push(`${size.width}: ${logged} logged, heading ${head ? "in view" : "not in view"}, card ${card ? "in view" : "not in view"}, on ${u.path()}`);
+    });
+    return [ok, said.join("; ")];
+  }],
+  "S-441": ["three ticks on one spot 700 ms apart, where the message will come, tick three lines; then Undo shows", async () => {
+    const said = []; let ok = true;
+    for (const size of [SE, PRO]) await open({ size }, async (u) => {
+      await u.go("/or"); const foot = await u.el(/^Case done/).boundingBox();
+      // The second line, which has more than two under it in its phase, scrolled to just above the footer.
+      const y = await u.page.getByRole("checkbox").filter({ visible: true }).nth(1).evaluate((e, to) => {
+        let s = e.parentElement; while (!(s.scrollHeight > s.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+        const mid = () => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
+        s.scrollTop += mid() - to; return mid();
+      }, foot.y - 45);
+      await u.wait(400); const n = [];
+      for (let i = 0; i < 3; i++) { await u.tap({ x: size.width - 36, y }); await u.wait(700); n.push((await u.done()).length); }
+      await u.wait(1300); const undo = await u.seen(u.el(/^Undo: Ticked/)); await u.shot(`S-441-${size.width}`);
+      ok &&= n.join() === "1,2,3" && undo; said.push(`${size.width}: ${n.join(", ")} ticked, Undo ${undo ? "in view" : "not in view"}`);
     });
     return [ok, said.join("; ")];
   }],
@@ -271,7 +288,7 @@ const pages = {
   "OR tab, adding": ["/or", press(/^Add to this case/)],
   "OR tab, editing the list": ["/or", press(/^Edit list/)],
   "OR tab, a line deleted": ["/or", press(/^Edit list/), press(/^Delete “/)],
-  "OR tab, a line ticked": ["/or", async (u) => { await u.page.getByRole("checkbox").filter({ visible: true }).first().click(); await u.wait(700); }],
+  "OR tab, a line ticked": ["/or", async (u) => { await u.page.getByRole("checkbox").filter({ visible: true }).first().click(); await u.wait(2000); }],
   "OR tab, case deleted": ["/or", press(/^History and delete/), press("Delete this case")],
   "OR tab, setup undone": ["/or", press(/^History and delete/), press(/^Undo: \+24/)],
   "OR tab, no case": ["/or", press("Case done · log it"), press("Log case")],

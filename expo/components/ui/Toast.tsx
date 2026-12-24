@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Platform, Text, View } from "react-native";
 import { metrics, textRoles } from "../../constants/theme";
+import { spot } from "../../utils/tapGuard";
+import { Icon } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
@@ -21,12 +23,15 @@ export function Toast({
   spoken = message,
   onUndo,
   action,
+  onClose,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
   spoken?: string;
   onUndo?: () => void;
   action?: { title: string; onPress: () => void };
+  /** S-437: a message pinned over a list can be put away. */
+  onClose?: () => void;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -46,7 +51,7 @@ export function Toast({
   useEffect(() => {
     if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
   }, [spoken]);
-  const textButton = (title: string, onPress: () => void, label?: string) => (
+  const textButton = (title: string, onPress: () => void, label?: string, icon?: React.ReactNode) => (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -60,7 +65,7 @@ export function Toast({
         justifyContent: "center",
       }}
     >
-      <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
+      {icon ?? <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>}
     </PressableScale>
   );
   return (
@@ -82,8 +87,9 @@ export function Toast({
       }}
     >
       {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what
-          two actions left over, 82 pt on a 402 pt screen, while the web wrapped. */}
-      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", paddingVertical: 8 }}>
+          two actions left over, 82 pt on a 402 pt screen, while the web wrapped. With a cross, half: on a
+          320 pt phone Undo and the cross then stay beside the words, not in a row of their own under them. */}
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", ...(onClose ? { minWidth: "50%" } : null), paddingVertical: 8 }}>
         <Text
           accessibilityLabel={Platform.OS === "web" || spoken === message ? undefined : spoken}
           style={{ ...textRoles.body, color: t.text }}
@@ -95,6 +101,8 @@ export function Toast({
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 1, maxWidth: "100%", marginLeft: "auto" }}>
         {onUndo ? textButton("Undo", onUndo, `Undo: ${message}`) : null}
         {action ? textButton(action.title, action.onPress) : null}
+        {/* The second tap of a bounce would land on what was under the message. */}
+        {onClose ? textButton("Close", () => (spot.changed(), onClose()), "Close this message", <Icon name="close" />) : null}
       </View>
     </Animated.View>
   );

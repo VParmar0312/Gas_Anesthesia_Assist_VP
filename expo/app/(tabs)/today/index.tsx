@@ -15,8 +15,10 @@ import {
   Row,
   RowGroup,
   Skeleton,
+  usePageWidth,
   useTheme,
 } from "../../../components/ui";
+import { typeScale } from "../../../constants/theme";
 import { CaseCard } from "../../../components/flow";
 import {
   acgmeCaseStore,
@@ -76,6 +78,7 @@ import {
   type TodayCase,
 } from "../../../features/today/todayView";
 import { catalog } from "../../../content/catalog";
+import { CHIP_INSET, wordFitCap } from "../../../content/toolLive";
 import { entryRoute } from "../../../features/Discovery";
 import { DICTATION_ENABLED } from "../../../content/dictation";
 import { useCountLine, withCount } from "../../../features/log/useCountLine";
@@ -390,11 +393,18 @@ function TodayMore() {
   );
 }
 
+/** S-121: the largest text a full-width button's title takes with every word whole ("Preferences," is wider than it). */
+const useWholeWords = () => {
+  const width = usePageWidth() - 40;
+  return (title: string) => wordFitCap([title], width, typeScale.body.size, CHIP_INSET);
+};
+
 /**
  * W-09: Repeat last, under the next case (S-006 keeps it on Today below the cases: tap to check the copy, press and
  * hold to log it at once).
  */
 function RepeatLast() {
+  const wholeWords = useWholeWords();
   const router = useRouter();
   const { data: log } = useStore(acgmeCaseStore);
   // S-376: Repeat last copies, and names, only the answers the last case was given; the open questions are on its page.
@@ -469,6 +479,7 @@ function RepeatLast() {
           subtle
           title={repeat.title}
           label={repeat.label}
+          textMaxScale={wholeWords(repeat.title)}
           hint="Tap to check the copy before saving; press and hold to log it now."
           onPress={() =>
             router.push({
@@ -612,6 +623,7 @@ function SearchBar() {
 export default function Home() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("today-home");
+  const wholeWords = useWholeWords();
   const router = useRouter();
   // S-145: at the accessibility text sizes the unlocked chip moves under the capture bar (TodayNext); while locked it
   // keeps its row here, outside the lock (B-14). One chip either way (D-74, content/crisisOrder.ts).
@@ -695,6 +707,7 @@ export default function Home() {
       <Button
         title="Preferences, backups & about"
         subtle
+        textMaxScale={wholeWords("Preferences,")}
         onPress={() => router.push("/about")}
       />
     </Screen>

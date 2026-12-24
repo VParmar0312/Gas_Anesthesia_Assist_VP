@@ -186,7 +186,7 @@ test("S-414: Redo after undoing a removal takes the same lines off again", () =>
 test("S-414, S-417: the case page's message carries its way back", () => {
   // S-595: each way back is handed to its own save too, so it is still offered when the phone refused it.
   assert.match(code("features/case/CaseHistory.tsx"), /const redo: WayBack = \{ title: "Redo", onPress: \(\) => void save\(\(x\) => redoEvent\(x, c, k, new Date\(\)\), redo\), \}; say\(fontScale >= ACCESSIBILITY_SCALE \? "Undone\." : `Undone: \$\{c\.history\[k\]\.added\}\.`, redo\)/);
-  assert.match(code("features/CaseSections.tsx"), /const ticked = view\.stage === "room" \? [^;]*: undefined;[\s\S]*const undo: WayBack = \{ title: "Undo",[\s\S]*, undo\), \}; say\([^;]*, undo\);/);
+  assert.match(code("features/CaseSections.tsx"), /const ticked = view\.stage === "room" \? [^;]*: undefined;[\s\S]*const undo: WayBack = \{ title: "Undo",[\s\S]*, undo\), \}; say\([^;]*, undo, true\);/);
   const page = code("features/case/CasePage.tsx");
   assert.match(page, /<CaseSay\.Provider value=\{say\}>/);
   assert.match(page, /<ScreenFooter> \{shown\.message \? <Toast \{\.\.\.shown\} \/> : null\}/);

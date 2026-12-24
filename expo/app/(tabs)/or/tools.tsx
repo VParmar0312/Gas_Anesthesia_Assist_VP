@@ -2,15 +2,18 @@ import React, { useDeferredValue, useMemo, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../../features/Pressable";
 import type { Href } from "expo-router";
-import { Screen, Txt, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
+import { Screen, Txt, usePageWidth, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
+import { capAt } from "../../../components/ui/Txt";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
 import { ChevronRight } from "../../../components/ui/icons";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import { useLock } from "../../../features/AppLock";
 import { useCaseRouter } from "../../../features/case/usePageCase";
 import { recordRecent } from "../../../services/data";
-import { resultLines } from "../../../services/librarySearch";
+import { TITLE_LINES, resultLines, stackedRow } from "../../../services/librarySearch";
+import { titleFitCap } from "../../../content/toolLive";
 import type { Entry } from "../../../content/catalog";
+import { textRoles } from "../../../constants/theme";
 import { calculatorViewHref, calculatorViewOf, toolGroups, toolSearch, toolSearchList } from "../../../content/toolGroups";
 
 /**
@@ -37,13 +40,22 @@ const byId = new Map(toolSearchList.map((e) => [e.id, e]));
  * One tool row: EntryRow's flat row without its kind eyebrow (every row on this screen is a tool) and with the summary
  * held to two lines, so more tools show above the fold; whole at AX1 and up (resultLines, as Library's rows, S-279). The crisis row keeps EntryRow (its eyebrow and crisis tone).
  * U4.7 fix 4: no icon box per row; the group's panel header carries the icon, and the title gets the row's width.
+ * S-257: at AX1 and up it has no chevron, as Library's rows, and a row with a word longer than the panel is drawn a little
+ * smaller, so that "assessment" is not cut.
  */
 function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
   // The secondary role (footnote 13/19, 400) is the size EntryRow's summary uses; raw Text for numberOfLines.
   const summaryStyle = useRoleStyle("secondary"),
-    summaryProps = useRoleProps("secondary");
+    summaryRole = useRoleProps("secondary");
+  // The page's sides and the panel's take 72.
+  const room = usePageWidth() - 72;
+  const stacked = stackedRow(fontScale);
+  const summaryProps = {
+    ...summaryRole,
+    ...(stacked ? capAt(titleFitCap(entry.summary, room, textRoles.secondary.fontSize)) : null),
+  };
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,14 +70,14 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
       })}
     >
       <View style={{ flex: 1, gap: 4 }}>
-        <Txt size={17} bold>
+        <Txt size={17} bold maxScale={stacked ? titleFitCap(entry.title, room, 17) : undefined}>
           {entry.title}
         </Txt>
         <Text numberOfLines={resultLines(fontScale, false, 2)} {...summaryProps} style={{ ...summaryStyle, color: t.muted }}>
           {entry.summary}
         </Text>
       </View>
-      <ChevronRight size={18} color={t.tones.slate.ink} />
+      {stacked ? null : <ChevronRight size={18} color={t.tones.slate.ink} />}
     </Pressable>
   );
 }
@@ -74,8 +86,10 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
 function ToolRow({ entry }: { entry: Entry }) {
   const router = useCaseRouter();
   const { locked } = useLock();
+  const { fontScale } = useWindowDimensions();
   const view = calculatorViewOf(entry.id);
-  if (entry.id === "gas-crisis") return <EntryRow entry={{ ...entry, kind: "crisis" }} flat />;
+  if (entry.id === "gas-crisis")
+    return <EntryRow entry={{ ...entry, kind: "crisis" }} flat lines={stackedRow(fontScale) ? TITLE_LINES : undefined} />;
   if (view) return <ToolListRow entry={entry} onPress={() => router.push(calculatorViewHref(view.tab) as Href)} />;
   return (
     <ToolListRow

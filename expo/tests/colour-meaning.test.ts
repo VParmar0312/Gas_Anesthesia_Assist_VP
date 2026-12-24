@@ -739,9 +739,9 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     ],
     // The rose error alert (accessibilityRole alert), counted per file.
     error: {
-      "app/(tabs)/log/index.tsx": 1,
       "app/(tabs)/or/block-checklist.tsx": 1,
-      "app/(tabs)/or/crisis/[protocolId].tsx": 1,
+      // S-463: the second is a refused tick, said under its own step.
+      "app/(tabs)/or/crisis/[protocolId].tsx": 2,
       // S-596: the third is glove mode or OR-dim, a choice the phone could not save.
       "app/(tabs)/or/index.tsx": 3,
       // U4.1 (S-085): a delete the phone refused, said on Plan where the case shows again (S-139).
@@ -768,7 +768,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/FavoriteIcon.tsx": 1,
       "features/Feedback.tsx": 1,
       "features/LogFlow.tsx": 1,
-      "features/log/QuickLog.tsx": 1,
+      // S-437: the second is, at large text, the reason over the lists; the footer says only "Not saved."
+      "features/log/QuickLog.tsx": 2,
       "features/log/QuickLogSheet.tsx": 1,
       // s5-a (U5.2), S-316: why Save (the detailed form) or Calculate (malignant hyperthermia) was refused.
       "features/Refused.tsx": 1,

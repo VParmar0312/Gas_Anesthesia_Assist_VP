@@ -37,7 +37,8 @@ export function EarlierEvent({
   const cap = footer ? FOOTER_CAP : null;
   const secondary = { ...textRoles.secondary, color: t.muted };
   const row = (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+    // Close together where Resume goes under the words, at large text: in the footer that room is the steps'.
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 4 }}>
       <View style={{ flexGrow: 1, flexShrink: 1 }}>
         <Text {...cap} style={{ ...textRoles.body, color: t.muted }}>
           Earlier event
@@ -45,7 +46,9 @@ export function EarlierEvent({
         <Text {...cap} style={secondary}>
           {started}
         </Text>
-        {footer ? null : <Text style={secondary}>Its ticks are not shown.</Text>}
+        <Text {...cap} style={secondary}>
+          Its ticks are not shown.
+        </Text>
       </View>
       <View
         style={!onResume && { opacity: 0 }}

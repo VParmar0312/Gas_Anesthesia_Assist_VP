@@ -39,7 +39,9 @@ test("S-641: pounds, grams and a second unit leave the name too, and read back a
 test("S-641: an age over 89 is kept nowhere on the case", () => {
   for (const text of ["92 yo hip fx 50 kg spinal", "92F hip fx 50 kg GETA"]) {
     const c = started(text);
-    assert.doesNotMatch(JSON.stringify(c), /92/, text);
+    // The case number is drawn at random and held "92" in 25 of 4,000 cases (G-RPQ92), so it is read by its form alone.
+    assert.match(c.draft.caseId, /^G-[0-9A-Z]{5}$/, text);
+    assert.doesNotMatch(JSON.stringify({ ...c, draft: { ...c.draft, caseId: "" } }), /92/, text);
     assert.deepEqual([caseMeasures(c).ageMonths, caseMeasures(c).weightKg], [undefined, 50], text);
   }
   // The function alone, given the words as typed.

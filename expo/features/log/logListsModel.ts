@@ -47,13 +47,13 @@ export function cardFacts(c: AcgmeCase): string[] {
   return [...core.filter((f) => f && f !== title).slice(0, 3), c.caseId];
 }
 
-/** One case on one line, its day in words (S-517). `owes`: it is said too when the age band, the attending or the site is still to set. */
+/** One case on one line, its day in words (S-517). `owes`: what is still to set is said too, the ASA class as well (S-462). */
 export function factsLine(c: AcgmeCase, today: string, owes = true): string {
   const { asa, ageBand } = knownFacts(c);
   return [
     c.date && dayTitleIn(c.date, today),
     ageBand || (owes && "age band to set"),
-    asa,
+    asa || (owes && c.kind === "procedure" && "ASA class to set"),
     c.kind === "procedure" ? c.anesthesia.join(" + ") || "technique to set" : null,
     c.kind === "procedure" ? c.category : null,
     c.attending || (owes && "attending to set"),

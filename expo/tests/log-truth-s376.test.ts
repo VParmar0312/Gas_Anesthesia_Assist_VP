@@ -304,9 +304,9 @@ test("S-393: the Log tab's messages and their Undo are pinned above Log a case; 
   assert.match(flat("app/(tabs)/log/index.tsx"), /<LogFooter>/);
   const q = flat("features/log/QuickLog.tsx");
   assert.match(q, /<ScreenFooter> \{pinned\} \{children\} <\/ScreenFooter>/);
-  assert.match(q, /\{note \? <Toast key=\{note\} message=\{note\} \/> : large \? newest\?\.undo : newest\?\.whole\}/);
+  assert.match(q, /\{note \? <Toast key=\{note\} message=\{note\} onClose=\{q\.close\.note\} \/> : large \? newest\?\.undo : newest\?\.message\}/);
   // A message the footer does not hold keeps its Undo over the lists.
-  assert.match(q, /\.\.\.all\.filter\(\(m\) => large \|\| m !== newest\)\.map\(\(m\) => m\.whole\)/);
+  assert.match(q, /\.\.\.all\.map\(\(m\) => \(large \|\| m !== newest \? m\.whole : m\.rest\)\)/);
   // The delete's line and its Undo are no longer at the top of the list, screens above the row.
   assert.doesNotMatch(flat("features/CaseList.tsx"), /title="Undo"/);
 });

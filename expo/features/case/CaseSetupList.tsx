@@ -25,7 +25,7 @@ import { SaveAsMine, SaveAsMineRow } from "./SaveAsMine";
  * same room setup the preparation line adds), then the folds "Setup, tools and reading" and "Plan and notes" (each
  * keeps a draft once opened, as Details did). The case's tools keep their own row at the top of the page (D-75).
  * U3.3 third fix pass (density): the checklist's own controls end the same list while the case has items: "Checklist
- * depth" (the depth on the right, what it leaves out as the subtitle) and "Save as mine", each opening under the list,
+ * depth" (the depth on the right, what it leaves out as the subtitle) and "Save as mine", each opening under its row,
  * so the page's end is one list surface instead of two outlined buttons with a loose note between them.
  * F-09 (U7.3): the attending's row opens the page of what they ask for, saved or not yet.
  */
@@ -106,26 +106,23 @@ export function CaseSetupList({
             ),
           },
         ]}
-      >
-        {c.checklist.length
-          ? [
-              <DepthRow
-                key="depth"
-                c={c}
-                rest={rest}
-                open={depthOpen}
-                onToggle={() => setDepthOpen(!depthOpen)}
-              />,
-              <SaveAsMineRow
-                key="save"
-                c={c}
-                open={saveOpen}
-                onToggle={() => setSaveOpen(!saveOpen)}
-              />,
-            ]
-          : null}
-      </ActionList>
-      <DepthChoice c={c} open={depthOpen} />
+        rows={
+          c.checklist.length
+            ? [
+                {
+                  row: (
+                    <DepthRow key="depth" c={c} rest={rest} open={depthOpen} onToggle={() => setDepthOpen(!depthOpen)} />
+                  ),
+                  under: depthOpen ? <DepthChoice key="depth-choice" c={c} /> : null,
+                },
+                {
+                  row: <SaveAsMineRow key="save" c={c} open={saveOpen} onToggle={() => setSaveOpen(!saveOpen)} />,
+                },
+              ]
+            : []
+        }
+      />
+      {/* Under the last row, open or not: it keeps the name typed and the line after a save. */}
       <SaveAsMine c={c} staff={staff} open={saveOpen} setOpen={setSaveOpen} />
     </>
   );

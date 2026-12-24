@@ -375,7 +375,7 @@ test("S-089 fix (footer at large text): the footer caps its own text, the time a
 test("S-089 fix (rule 2): each step is one surface: the shield and bold numbered title on the step's ground, a hairline, no tinted band", () => {
   assert.doesNotMatch(page, /<Panel\b/, "no Panel (its tone fills a header band over the white body)");
   const step = page.slice(page.indexOf("function Step("), page.indexOf("function SubHeading(")).replace(/\s+/g, " ");
-  assert.ok(step.includes('<View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, gap: 12 }}>'), "one fill");
+  assert.ok(step.includes('<View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -8 } : null), gap: 12 }}>'), "one fill");
   assert.doesNotMatch(step, /fill|borderWidth/, "no tint and no border");
   assert.ok(step.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"> <SymbolGlyph icon="crisis" tone="rose" /> </View>'));
   assert.ok(step.includes('<Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, fontWeight: "700", color: t.text }}> {title} </Text>'));
@@ -576,7 +576,8 @@ async function pageToggle() {
     replaced: { current: undefined },
     setStrayTick: () => {},
     setTickedAt: () => {},
-    setFailure: (m: string) => assert.fail(m),
+    // A saved tick only takes its own step's reason away.
+    setFailure: (f: (was: object) => object) => assert.deepEqual(Object.values(f({})).filter(Boolean), []),
     setEnding: (v: boolean) => void (asked.ending = v),
     setReset: (v: boolean) => void (asked.reset = v),
   };

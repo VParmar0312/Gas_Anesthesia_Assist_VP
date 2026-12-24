@@ -23,7 +23,7 @@ const AX5_SIZES = { se: { w: 375, h: 667 }, promax: { w: 440, h: 956 } };
 const REACH_SIZES = { "390x844": { w: 390, h: 844 }, "440x956": { w: 440, h: 956 } };
 // The screens --ax5 measures: rx-esmolol and setup-asd-repair hold infusion doses in mcg/kg/min, the longest common dose
 // unit, wider than a line on its own (a drug page's title and a case checklist's rows). ENFORCED_AX5 are the ones that need an action whole above the fold (04 §8, item 4).
-const AX5_SCREENS = ["/today", "/plan", "/log", "/library", "/or", "/case/{id}", "/library/drug-1", "/library/rx-esmolol", "/library/setup-asd-repair", "/library/rx-gabapentin", "/appstore/crisis/bronchospasm-severe", "/tool/apfel"];
+const AX5_SCREENS = ["/today", "/plan", "/log", "/library", "/or", "/or/tools", "/case/{id}", "/library/drug-1", "/library/rx-esmolol", "/library/setup-asd-repair", "/library/rx-gabapentin", "/appstore/crisis/bronchospasm-severe", "/tool/apfel"];
 const ENFORCED_AX5 = new Set(["/today", "/plan", "/log", "/library", "/case/{id}"]);
 // Measured for their doses: a chip with a route, and a v1.0.0 crisis step with an infusion rate. Esmolol's class line, "Antihypertensive", is one word wider than an iPhone's whole text column at AX5
 // and body text has no cap (the lead's decision, s5-a), so a word broken in its first view is printed, not failed.

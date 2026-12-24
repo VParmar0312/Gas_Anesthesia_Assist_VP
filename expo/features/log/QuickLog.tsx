@@ -10,7 +10,6 @@ import { Button, Notice, ScreenFooter, Txt } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { Toast } from "../../components/ui/Toast";
 import { filingStore, useStore } from "../../services/data";
-import { Refused } from "../Refused";
 import { receiptUndo } from "./receiptModel";
 import { QuickLogSheet } from "./QuickLogSheet";
 import { Receipt } from "./Receipt";
@@ -53,7 +52,7 @@ export function QuickLogProvider({
           dirty={q.dirty}
           teamOnCard={q.teamOnCard}
           wordsOpen={q.wordsOpen}
-          failure={q.error || q.failure}
+          failure={q.failure || (q.error ? "Gas could not read your case log, so this case cannot be saved." : "")}
           set={q.set}
           onCancel={q.cancel}
           onSave={(later) => void q.write(() => q.save(later))}
@@ -64,24 +63,23 @@ export function QuickLogProvider({
 }
 
 /**
- * The save receipt and the deleted case's line, the newest first; each keeps its Undo as long as it stands. `pinned` is
- * drawn above Log a case: the newest, until the resident leaves the tab. `page` is what is drawn over the lists. At the
- * accessibility sizes a whole message would cover the screen, so it is drawn over the lists and only its Undo pinned.
+ * The save receipt and the deleted case's line, the newest first; each keeps its Undo until it is closed. `pinned` is
+ * drawn above Log a case: the newest, until the resident leaves the tab. `page` is what is drawn over the lists, with what
+ * the save counts toward (S-437). At the accessibility sizes a whole message would cover the screen, so it is drawn over
+ * the lists and only its Undo pinned; of a refused change only that it was not saved: the reason waits over the lists, as
+ * going there would lose the resident's place. S-438: a log that could not be read is StoreHealth's to say; the footer
+ * says what a tap did.
  */
 function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; page: React.ReactNode[] } {
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   const filing = useStore(filingStore);
   if (!q || q.draft) return { pinned: null, page: [] };
-  const { saved, removed, note } = q;
-  const failed = q.error || q.failure;
-  const receipt = saved && {
-    of: saved,
-    undo: receiptUndo(q.savedAll, q.cases, filing) && (
-      <Button subtle title="Undo save" onPress={() => void q.undo()} />
-    ),
-    whole: (
+  const { saved, removed, note, failure } = q;
+  const receiptPart = (part?: "message" | "rest") =>
+    saved ? (
       <Receipt
         key="saved"
+        part={part}
         saved={saved}
         savedAll={q.savedAll}
         cases={q.cases}
@@ -89,36 +87,53 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
         canFile={q.canFile}
         onFile={() => q.openFiling(saved.caseId)}
         onUndo={() => void q.undo()}
+        onClose={q.close.saved}
       />
+    ) : null;
+  const receipt = saved && {
+    of: saved,
+    undo: receiptUndo(q.savedAll, q.cases, filing) && (
+      <Button subtle title="Undo save" onPress={() => void q.undo()} />
     ),
+    message: receiptPart("message"),
+    rest: receiptPart("rest"),
+    whole: receiptPart(),
   };
+  const deletedToast = removed && (
+    <Toast
+      key={removed.entry.case.caseId}
+      message={`Moved ${cardTitle(removed.entry.case)} (${removed.entry.case.caseId}) to the trash (kept 30 days).`}
+      onUndo={removed.undo}
+      onClose={q.close.removed}
+    />
+  );
   const deleted = removed && {
     of: removed.entry,
     undo: <Button subtle title="Undo delete" onPress={removed.undo} />,
-    whole: (
-      <Toast
-        key="removed"
-        message={`Moved ${cardTitle(removed.entry.case)} (${removed.entry.case.caseId}) to the trash (kept 30 days).`}
-        onUndo={removed.undo}
-      />
-    ),
+    message: deletedToast,
+    rest: null,
+    whole: deletedToast,
   };
   const all = (removed?.over === saved ? [deleted, receipt] : [receipt, deleted]).filter((m) => !!m);
   const newest = !note && all[0] && all[0].of !== q.settled ? all[0] : null;
   return {
     pinned: (
       <>
-        {failed && !large ? (
+        {failure ? (
           <Notice error appear>
-            {failed}
+            {large ? "Not saved." : failure}
           </Notice>
         ) : null}
-        {note ? <Toast key={note} message={note} /> : large ? newest?.undo : newest?.whole}
+        {note ? <Toast key={note} message={note} onClose={q.close.note} /> : large ? newest?.undo : newest?.message}
       </>
     ),
     page: [
-      failed && large ? <Refused key={failed} reason={failed} /> : null,
-      ...all.filter((m) => large || m !== newest).map((m) => m.whole),
+      failure && large ? (
+        <Notice key="failure" error>
+          {failure}
+        </Notice>
+      ) : null,
+      ...all.map((m) => (large || m !== newest ? m.whole : m.rest)),
     ],
   };
 }

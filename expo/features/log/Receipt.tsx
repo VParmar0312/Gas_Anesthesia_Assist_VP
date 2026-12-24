@@ -25,6 +25,8 @@ export function Receipt({
   canFile,
   onFile,
   onUndo,
+  onClose,
+  part,
 }: {
   saved: AcgmeCase;
   savedAll: AcgmeCase[];
@@ -34,6 +36,9 @@ export function Receipt({
   canFile: boolean;
   onFile: () => void;
   onUndo: () => void;
+  onClose?: () => void;
+  /** S-437: the message alone, pinned above Log a case, or what goes with it, drawn over the lists; without it, both. */
+  part?: "message" | "rest";
 }) {
   const older = useStore(caseStore);
   const targets = useStore(targetStore).data;
@@ -53,13 +58,18 @@ export function Receipt({
   const waiting = savedAll.filter((c) => !countsTowardProgress(c));
   const later = joinsLater(savedAll, start);
   const reached = reachedBy(saved.caseId);
+  const message = (
+    <Toast
+      message={`Saved ${savedLabel} · ${summary(saved)}${reached ? `. ${reached}` : ""}`}
+      onUndo={undo ? onUndo : undefined}
+      action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}
+      onClose={onClose}
+    />
+  );
+  if (part === "message") return message;
   return (
     <View style={{ gap: 8 }}>
-      <Toast
-        message={`Saved ${savedLabel} · ${summary(saved)}${reached ? `. ${reached}` : ""}`}
-        onUndo={undo ? onUndo : undefined}
-        action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}
-      />
+      {part ? null : message}
       {moves.length > 0 ? (
         <Txt>{movesLine(moves, start)}</Txt>
       ) : acgme && waiting.length > 0 ? (

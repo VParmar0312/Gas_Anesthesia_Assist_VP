@@ -4,7 +4,7 @@
  * name to screen readers.
  */
 import React from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { Button, Txt } from "../components/ui";
 import { AnesthesiaType, anesthesiaTypes } from "../content/acgme/caseModel";
 
@@ -25,6 +25,9 @@ export default function TechniqueChips({
   value: AnesthesiaType[];
   onChange: (next: AnesthesiaType[]) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  // S-419: equal thirds only where "Epidural" fits one; else as many to a row as fit whole ("Ge / ne / ral" was cut).
+  const thirds = width / fontScale >= 360;
   return (
     <View style={{ gap: 8 }}>
       <Txt size={13}>Technique</Txt>
@@ -35,13 +38,14 @@ export default function TechniqueChips({
             <View
               key={a}
               // S-247: a minimum, as React Native keeps the first percent basis when an iPhone Duo folds.
-              style={{ flexGrow: 1, flexBasis: 0, minWidth: "30%" }}
-              accessibilityLabel={a}
+              style={{ flexGrow: 1, flexBasis: thirds ? 0 : "auto", minWidth: "30%", maxWidth: "100%" }}
             >
               <Button
                 subtle
                 selected={on}
                 title={shortLabel[a]}
+                // The words drawn first, so Voice Control finds the button, then the full name.
+                label={`Technique: ${[...new Set([shortLabel[a], a])].join(", ")}`}
                 onPress={() =>
                   onChange(on ? value.filter((x) => x !== a) : [...value, a])
                 }

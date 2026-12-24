@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
-import { Screen, Card, Button, Notice, Segmented } from "../../../components/ui";
+import { Screen, Card, Button, Segmented } from "../../../components/ui";
 import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import QuickLog, {
   LogFooter,
@@ -41,9 +41,9 @@ export default function Cases() {
     router.setParams({ template });
   }, [router]);
   return (
-    <Screen title={view.title} subtitle={view.subtitle}>
+    // S-437: a refused change adds a notice at the top; the row whose Delete was tapped stays where it is.
+    <Screen title={view.title} subtitle={view.subtitle} steady>
       <StoreHealth />
-      {error && <Notice error>{error}</Notice>}
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
         {/* U1.6b (rule 6): Cases and Progress are one segmented control (one track, a selected thumb), not two
             buttons that look like every other control. */}

@@ -17,6 +17,7 @@ import {
   overEarlier,
   resumeEvent,
   STRAY_TICK_WINDOW_MS,
+  tickKey,
   ticksOf,
   tickStep,
 } from "../utils/crisisSteps";
@@ -57,9 +58,15 @@ test("S-237: the weight and dose on a page go when its event turned earlier, or 
 
 test("S-237: a tick time from before the event began is an earlier event's: not on the step, not in the summary", () => {
   const session: CrisisSession = { protocol: "mh", startedAt: NOW, checked: ["1", "2", "3"] };
-  const tickedAt = new Map([["1", NOW - 6.5 * H], ["2", NOW], ["3", NOW + 60_000]]);
-  assert.deepEqual([...ticksOf(session, tickedAt)], [["2", NOW], ["3", NOW + 60_000]]);
-  assert.deepEqual([...ticksOf({ ...left(7), resumedAt: NOW }, tickedAt).keys()], ["1", "2", "3"], "Resume keeps its own times");
+  const was = left(7);
+  const tickedAt = new Map([
+    [tickKey(was.startedAt, "1"), NOW - 6.5 * H],
+    [tickKey(NOW, "2"), NOW],
+    // S-463: the phone's clock was set back an hour while the event ran; the tick keeps its time.
+    [tickKey(NOW, "3"), NOW - H],
+  ]);
+  assert.deepEqual([...ticksOf(session, tickedAt)], [["2", NOW], ["3", NOW - H]]);
+  assert.deepEqual([...ticksOf({ ...was, resumedAt: NOW }, tickedAt).keys()], ["1"], "Resume keeps its own times");
   assert.equal(ticksOf(undefined, tickedAt).size, 0);
   const guide = { title: "MH", actions: [{ id: "1", title: "One" }, { id: "2", title: "Two" }] };
   assert.match(crisisSummary(guide, session, ticksOf(session, tickedAt)), /\n1\. One, ticked \(time not kept\)\n2\. Two, ticked \d/);
@@ -105,7 +112,8 @@ async function open(where: keyof typeof files, saved: CrisisSession[]) {
     const env = {
       ...memory, earlier, loaded: true, id: "mh", protocol: "mh", crisisStore: store, store, tickStep, dropStrayTick, overEarlier,
       setTickedAt: none, setEnding: none, setReset: none, useCallback: (f: unknown) => f, Date: { now: () => clock.now },
-      setFailure: (m: unknown) => assert.ok(m === null, String(m)),
+      // A saved tick sets no reason: null on the v1.0.0 pages, on the 2.0 page its own step's taken away.
+      setFailure: (m: null | ((was: object) => object)) => assert.deepEqual(Object.values(m?.({}) ?? {}).filter(Boolean), []),
     };
     return new Function(...Object.keys(env), `${js}\nreturn toggle;`)(...Object.values(env)) as (step: string) => void;
   };

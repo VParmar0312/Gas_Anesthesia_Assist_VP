@@ -554,6 +554,16 @@ export function wordFitCap(
 }
 
 /**
+ * S-623: the cap of a title at accessibility sizes, where titles grow without limit (GAS2-U16-1 (a)): what keeps its
+ * longest word whole, but never less than the first of those sizes. "Esophagogastroduodenoscopy" was drawn at the default
+ * size above text three times as large; a word too long even so breaks.
+ */
+export function titleFitCap(title: string, width: number, fontSize: number): number | undefined {
+  const cap = wordFitCap([title], width, fontSize);
+  return cap && Math.max(AX1, cap);
+}
+
+/**
  * U4.6 fix 8 (copy): the unit a calculator field's label shows. fieldUnit, with a placeholder resolved to the unit the
  * resident chose: "see direction" (or the direction's input word "Dose") becomes the dose unit chosen, or mL/h for mL/h
  * → dose; "see concentration unit" becomes the concentration unit chosen. A placeholder nothing resolves yet is ""

@@ -11,10 +11,16 @@ import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
 /** How long a short message after an action stays above the footer. */
 export const FEEDBACK_MS = 6000;
 
+/**
+ * S-441: a message drawn over a list being ticked down waits until no line has been ticked for this long. It takes the
+ * place of the lowest lines, so at once its Undo came under the finger and the next tap there took the tick back.
+ */
+export const TICKING_MS = 1500;
+
 /** One way back from what was just done, on the message that says it. */
 export type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
-/** S-414, S-417: how a part of the case page says what it did, with its way back. */
-export const CaseSay = createContext<(text: string, back?: WayBack) => void>(() => undefined);
+/** S-414, S-417: how a part of the case page says what it did, with its way back. `ticking`: after TICKING_MS. */
+export const CaseSay = createContext<(text: string, back?: WayBack, ticking?: boolean) => void>(() => undefined);
 
 /** S-596: the page says that the phone refused a change. Short at the accessibility sizes, where the reason ran off the screen. */
 export function useRefused() {
@@ -66,7 +72,12 @@ export function useFeedback() {
     );
     return () => clearTimeout(t);
   }, [feedback]);
-  const hush = () => setFeedback((f) => (f.text ? { ...f, text: "" } : f));
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(waiting.current), []);
+  const hush = () => {
+    clearTimeout(waiting.current);
+    setFeedback((f) => (f.text ? { ...f, text: "" } : f));
+  };
   const back = feedback.back;
   const press = () => {
     hush();
@@ -80,7 +91,13 @@ export function useFeedback() {
       onUndo: back?.title === "Undo" ? press : undefined,
       action: back?.title === "Redo" ? { title: back.title, onPress: press } : undefined,
     },
-    say: (text: string, back?: WayBack) => setFeedback((f) => ({ text, back, n: f.n + 1 })),
+    say: (text: string, back?: WayBack, ticking = false) => {
+      clearTimeout(waiting.current);
+      const show = () => setFeedback((f) => ({ text, back, n: f.n + 1 }));
+      // With a message already there the footer is as tall as it gets, so the next one takes its place at once.
+      if (ticking && !feedback.text) waiting.current = setTimeout(show, TICKING_MS);
+      else show();
+    },
     hush,
   };
 }

@@ -647,7 +647,9 @@ test("U3.3 fix (density): the Log area's actions are one grouped list of rows, n
   assert.equal((finish.match(/<ActionList\b/g) ?? []).length, 1, "one list, the same in every state of the Log area");
   const details = fs.readFileSync(path.join(__dirname, "..", "features", "case", "Details.tsx"), "utf8");
   const list = details.slice(details.indexOf("export function ActionList("));
-  assert.match(list, /<RowGroup>[\s\S]*<Row key=\{a\.title\} title=\{a\.title\} detail=\{a\.detail\} onPress=\{a\.onPress\} \/>[\s\S]*<Row\s+key=\{f\.title\}\s+title=\{f\.title\}\s+expanded=\{!!opened\[f\.title\]\}/);
+  assert.match(list, /<Row key=\{a\.title\} title=\{a\.title\} detail=\{a\.detail\} onPress=\{a\.onPress\} \/>[\s\S]*<Row\s+key=\{f\.title\}\s+title=\{f\.title\}\s+expanded=\{!!opened\[f\.title\]\}/);
+  // S-420: the rows share one surface, which parts only at an open row (tests/large-text-s9r.test.ts draws it).
+  assert.match(list, /<RowGroup key=\{`rows-\$\{n\+\+\}`\}>\{surface\}<\/RowGroup>/);
   // A fold stays mounted once opened, as Details keeps a draft.
   assert.match(list, /f\.title in opened \?[\s\S]*display: opened\[f\.title\] \? "flex" : "none"/);
   const page = fs.readFileSync(path.join(__dirname, "..", "features", "case", "CasePage.tsx"), "utf8");
@@ -829,15 +831,15 @@ test("U3.3 third fix pass (density): Checklist depth and Save as mine are rows o
   // Save as mine: a Row, not an outlined button.
   assert.doesNotMatch(save, /<Button\s+subtle\s+title="Save as mine"/);
   assert.match(save, /<Row\s+title="Save as mine"\s+label="Save as mine: this case's checklist"\s+expanded=\{open\}/);
-  // Both end the setup list's one surface (ActionList children), while the case has items; what they open follows it.
-  const group = list.slice(list.indexOf("<ActionList"), list.indexOf("</ActionList>"));
+  // Both end the setup list's one surface (ActionList rows), while the case has items; each opens under its own row (S-420).
+  const group = list.slice(list.indexOf("<ActionList"), list.indexOf("<SaveAsMine c="));
   const foldsEnd = group.lastIndexOf('title: "Plan and notes"');
   const depthAt = group.indexOf("<DepthRow");
   const saveAt = group.indexOf("<SaveAsMineRow");
   assert.ok(foldsEnd > 0 && depthAt > foldsEnd && saveAt > depthAt, "after the folds, depth then Save as mine");
-  assert.match(group, /\{c\.checklist\.length\s*\?\s*\[\s*<DepthRow/);
+  assert.match(group, /rows=\{\s*c\.checklist\.length\s*\?\s*\[\s*\{\s*row: \(\s*<DepthRow/);
   const details = read3("features", "case", "Details.tsx");
-  assert.match(details, /\)\)\}\s*\{children\}\s*<\/RowGroup>/, "caller rows inside the same RowGroup");
+  assert.match(details, /\.\.\.folds\.map\([\s\S]*\.\.\.rows,\s*\];/, "caller rows end the same list, after the folds");
   // The checklist section card: fill only (04 §2.5), and its Edit list is a text button, not a box in the card.
   const section = read3("components", "flow", "ChecklistSection.tsx");
   const box = section.slice(section.indexOf("  return (\n    <View"), section.indexOf("<Rail "));

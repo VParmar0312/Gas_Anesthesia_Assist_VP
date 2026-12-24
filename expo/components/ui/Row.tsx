@@ -1,10 +1,12 @@
 import React from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { metrics, textRoles } from "../../constants/theme";
+import { AX1, metrics, textRoles } from "../../constants/theme";
+import { titleFitCap } from "../../content/toolLive";
 import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { capAt } from "./Txt";
+import { usePageWidth } from "./usePageWidth";
 
 /**
  * The font scale from which a row stacks. React Native reports 1.353 for the largest standard size (xxxLarge) and
@@ -76,6 +78,10 @@ export function Row({
   const glove = useGlove();
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const opens = !!onPress && chevron !== false && selected === undefined;
+  // S-121: from AX1 no word of the title breaks ("preparatio / n"): what the page's sides, the row's own and the chevron or tick leave.
+  const room = usePageWidth() - 40 - 2 * ROW_PADDING - (opens || selected ? scaledIconSize(ROW_ICON, fontScale) + ROW_GAP : 0);
+  const titleCap = titleMaxScale ?? (fontScale >= AX1 ? titleFitCap(title, room, textRoles.body.fontSize) : undefined);
   const style = {
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -99,7 +105,7 @@ export function Row({
       {icon && !stacked ? iconMark : null}
       <View style={{ flex: 1, gap: 2 }}>
         {icon && stacked ? iconMark : null}
-        <Text {...capAt(titleMaxScale)} style={{ ...textRoles.body, color: t.text }}>
+        <Text {...capAt(titleCap)} style={{ ...textRoles.body, color: t.text }}>
           {title}
         </Text>
         {detail ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{detail}</Text> : null}
@@ -107,7 +113,7 @@ export function Row({
       </View>
       {value && !stacked ? valueText : null}
       {selected ? <Icon name="tick" color={t.text} scale={fontScale} /> : null}
-      {onPress && chevron !== false && selected === undefined ? (
+      {opens ? (
         <Icon
           name={expanded === undefined ? "chevron-right" : expanded ? "chevron-up" : "chevron-down"}
           color={t.muted}

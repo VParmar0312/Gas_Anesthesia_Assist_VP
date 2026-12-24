@@ -54,7 +54,7 @@ export { Heading } from "./Heading";
 export { Button } from "./Button";
 export { Field } from "./Field";
 export { Choice, sentence } from "./Choice";
-export { Check } from "./Check";
+export { Check, checkSide } from "./Check";
 export { Appear, Notice, Accordion, AsyncButton } from "./Appear";
 export { Result } from "./Result";
 export { CitationPanel } from "./CitationPanel";

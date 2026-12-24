@@ -41,7 +41,9 @@ import {
 } from "./icons";
 import { useTheme, Txt, Appear } from ".";
 import { capAt, roleProps, useRoleProps, useRoleStyle } from "./Txt";
-import { lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
+import { usePageWidth } from "./usePageWidth";
+import { titleFitCap } from "../../content/toolLive";
+import { AX1, lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
 import { Icon } from "./Icon";
 export const symbols = {
@@ -189,13 +191,20 @@ export function Panel({
   // U1.6 (S-013): the cardTitle role (17/25, 600); no cap at AX1 and up (GAS2-U16-1 (a)).
   const titleStyle = useRoleStyle("cardTitle");
   const titleProps = useRoleProps("cardTitle");
+  // S-257: from AX1 the icon stands above the title, as Row's does, so "Breathing" keeps the panel's width.
+  // A word still too long for it draws the title a little smaller; the page's sides and the panel's take 72.
+  const stacked = useWindowDimensions().fontScale >= AX1;
+  const room = usePageWidth() - 72 - (collapsible ? 32 : 0);
+  const titleCap = stacked ? capAt(titleFitCap(title, room, textRoles.cardTitle.fontSize)) : null;
   const head = (
     <>
-      <IconBox icon={icon} tone={tone} small />
+      {stacked ? null : <IconBox icon={icon} tone={tone} small />}
       <View style={{ flex: 1, gap: 4 }}>
+        {stacked ? <IconBox icon={icon} tone={tone} small /> : null}
         <Text
           accessibilityRole={collapsible ? undefined : "header"}
           {...titleProps}
+          {...titleCap}
           style={{
             ...titleStyle,
             color: t.text,

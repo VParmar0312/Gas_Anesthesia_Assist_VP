@@ -1,9 +1,9 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
-import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
 
@@ -48,6 +48,8 @@ export function TodoItem({
 }>) {
   const t = useTheme();
   const glove = useGlove();
+  // S-424: from AX1 the box and the buttons stand above and below the words, which take the whole width.
+  const stacked = useWindowDimensions().fontScale >= AX1;
   const [open, setOpen] = useState(false);
   const r = roles(t);
   const c = r[provenance[from].role];
@@ -59,7 +61,7 @@ export function TodoItem({
   // S-331: a line that already ends in a full stop gets no second one.
   const spoken = `${text.replace(/\.\s*$/, "")}. ${provenance[from].spoken}.`;
   const body = (
-    <View style={{ flex: 1, gap: 4, paddingVertical: 8 }}>
+    <View style={{ ...(stacked ? { alignSelf: "stretch" } : { flex: 1 }), gap: 4, paddingVertical: 8 }}>
       {rich ? (
         rich
       ) : (
@@ -68,15 +70,20 @@ export function TodoItem({
       <ProvenanceTag from={from} detail={detail} />
     </View>
   );
+  const line: ViewStyle = stacked
+    ? { width: "100%", alignItems: "flex-start", paddingTop: 8, minHeight: min }
+    : { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min };
   const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <View
-        accessible={false}
-        style={{ width: 4, borderRadius: 999, backgroundColor: suggested ? c.ink : c.line, alignSelf: "stretch" }}
-      />
+      {stacked ? null : (
+        <View
+          accessible={false}
+          style={{ width: 4, borderRadius: 999, backgroundColor: suggested ? c.ink : c.line, alignSelf: "stretch" }}
+        />
+      )}
       <View style={{ flex: 1, gap: 4 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={stacked ? { flexDirection: "row", flexWrap: "wrap", gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 8 }}>
           {kind === "do" && !suggested ? (
             <Pressable
               accessibilityRole="checkbox"
@@ -87,14 +94,7 @@ export function TodoItem({
               onLongPress={onLongPress}
               delayLongPress={onLongPress ? 500 : undefined}
               accessibilityHint={onLongPress ? "Hold to edit" : undefined}
-              style={({ pressed }) => ({
-                flex: 1,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                minHeight: min,
-                opacity: pressed ? 0.75 : 1,
-              })}
+              style={({ pressed }) => ({ ...line, opacity: pressed ? 0.75 : 1 })}
             >
               <View
                 style={{
@@ -116,7 +116,7 @@ export function TodoItem({
             <View
               accessible
               accessibilityLabel={spoken}
-              style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min }}
+              style={line}
             >
               {kind === "know" ? (
                 <View style={{ width: 28, alignItems: "center" }}>

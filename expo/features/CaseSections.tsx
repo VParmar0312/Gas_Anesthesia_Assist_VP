@@ -276,7 +276,7 @@ export function CaseSections({
           return k < 0 ? x : toggleCaseItem(x, k, new Date());
         }, undo),
     };
-    say(fontScale >= ACCESSIBILITY_SCALE ? "Ticked." : tickedNote(ticked.text), undo);
+    say(fontScale >= ACCESSIBILITY_SCALE ? "Ticked." : tickedNote(ticked.text), undo, true);
   });
   const [said, setSaid] = useState("");
   const [adding, setAdding] = useState("");
@@ -616,7 +616,7 @@ export function CaseSections({
 /**
  * U3.3 third fix pass (density): "Checklist depth" is a row of the case page's setup list (CaseSetupList) instead of an
  * outlined button with a loose note under it: the depth on the right, what it leaves out under the title, and the
- * choice under the list while the row is open. Drawn only when the case has items, as before. The list owns `open`.
+ * choice under the row while it is open. Drawn only when the case has items, as before. The list owns `open`.
  */
 export function DepthRow({
   c,
@@ -644,12 +644,12 @@ export function DepthRow({
   );
 }
 
-/** The depth choice under the setup list while its row is open. */
-export function DepthChoice({ c, open }: { c: GasCase; open: boolean }) {
+/** The depth choice, under its row while that is open. */
+export function DepthChoice({ c }: { c: GasCase }) {
   const { data: prefs } = useStore(preferencesStore);
   const depth = prefs.caseDepth ?? "full";
   const refused = useRefused();
-  if (!open || !c.checklist.length) return null;
+  if (!c.checklist.length) return null;
   return (
     <Choice
       label="Checklist depth"

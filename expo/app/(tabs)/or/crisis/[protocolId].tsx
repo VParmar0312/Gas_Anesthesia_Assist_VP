@@ -1,6 +1,6 @@
 import { Badge, SymbolGlyph } from "../../../../components/ui/clinical";
 import React, { useEffect, useRef, useState, type ComponentRef, type PropsWithChildren, type Ref } from "react";
-import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, type TextProps, View } from "react-native";
+import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, type TextProps, View, useWindowDimensions } from "react-native";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
@@ -16,11 +16,14 @@ import {
   CitationPanel,
   AsyncButton,
   ScreenFooter,
+  usePageWidth,
   useRoleProps,
   useRoleStyle,
   useTheme,
 } from "../../../../components/ui";
-import { textRoles, typeScale } from "../../../../constants/theme";
+import { capAt } from "../../../../components/ui/Txt";
+import { titleFitCap } from "../../../../content/toolLive";
+import { AX1, textRoles, typeScale } from "../../../../constants/theme";
 import { Highlighted } from "../../../../features/CaseChecklist";
 import { DoseJump } from "../../../../features/DoseJump";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
@@ -48,6 +51,7 @@ import {
   overEarlier,
   resumeEvent,
   startedTitle,
+  tickKey,
   ticksOf,
   tickStep,
   type StrayTick,
@@ -113,14 +117,19 @@ type StepProps = PropsWithChildren<{ title: string; subtitle?: string; heading?:
 function Step({ title, subtitle, heading, children }: StepProps) {
   const t = useTheme();
   const titleStyle = useRoleStyle("cardTitle");
-  const titleProps = { ...useRoleProps("cardTitle"), ref: heading };
+  // S-424: from AX1 the shield stands above the title, and the words take the page's whole column. A title with a word
+  // still too long for that is drawn a little smaller.
+  const stacked = useWindowDimensions().fontScale >= AX1;
+  const column = usePageWidth() - 40;
+  const cap = stacked ? capAt(titleFitCap(title, column, textRoles.cardTitle.fontSize)) : null;
+  const titleProps = { ...useRoleProps("cardTitle"), ref: heading, ...cap };
   return (
-    <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, gap: 12 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <View style={{ borderRadius: 22, backgroundColor: t.surface, padding: 16, ...(stacked ? { paddingHorizontal: 8, marginHorizontal: -8 } : null), gap: 12 }}>
+      <View style={stacked ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolGlyph icon="crisis" tone="rose" />
         </View>
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flex: stacked ? undefined : 1, gap: 4 }}>
           <Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, fontWeight: "700", color: t.text }}>
             {title}
           </Text>
@@ -161,7 +170,9 @@ export default function Protocol() {
     [reset, setReset] = useState(false),
     [starting, setStarting] = useState(false),
     [ending, setEnding] = useState(false),
-    [failure, setFailure] = useState(""),
+    // S-463: why each step's last tick was refused, by step, said under it until that step is saved: one that went when
+    // another step was tapped moved the page under the finger. "" is Copy summary's, said at the top.
+    [failure, setFailure] = useState<Readonly<Record<string, string>>>({}),
     [weight, setWeight] = useState(""),
     [form, setForm] = useState(""),
     [confirmed, setConfirmed] = useState(false),
@@ -193,6 +204,7 @@ export default function Protocol() {
     setForm("");
     setConfirmed(false);
     setDose(null);
+    setFailure({});
     setStarting(false);
     setEnding(false);
     setReset(false);
@@ -233,8 +245,8 @@ export default function Protocol() {
   // U4.5 (S-089): a step ticks without Start; the first tick starts the event and its clock (tickStep).
   const toggle = (step: string) => {
     if (!loaded)
-      return setFailure("Storage still loading. Actions remain available above.");
-    const tick = { at: null as number | null, dropped: false };
+      return setFailure((f) => ({ ...f, [step]: "Storage still loading. Try again in a moment." }));
+    const tick = { at: null as number | null, event: 0, dropped: false };
     void crisisStore
       .update(overEarlier(id, earlier, replaced, (v) => {
         const at = Date.now();
@@ -243,12 +255,14 @@ export default function Protocol() {
           : at;
         const next = dropStrayTick(tickStep(v, id, step, at), id, step, strayTick.current, at);
         tick.dropped = !next.some((s) => s.protocol === id);
+        tick.event = [...next, ...v].find((s) => s.protocol === id)!.startedAt;
         if (!v.some((s) => s.protocol === id)) strayTick.current = { step, at };
         // A dropped event keeps it, so an untick whose save failed can be tried again; the next tick writes over it.
         else if (!tick.dropped) strayTick.current = null;
         return next;
       }))
       .then(() => {
+        setFailure((f) => ({ ...f, [step]: "" }));
         // S-229: the event is gone, so a question about it must not wait for the next one.
         if (tick.dropped) {
           setEnding(false);
@@ -256,12 +270,12 @@ export default function Protocol() {
         }
         setTickedAt((m) => {
           const next = new Map(m);
-          if (tick.at === null) next.delete(step);
-          else next.set(step, tick.at);
+          if (tick.at === null) next.delete(tickKey(tick.event, step));
+          else next.set(tickKey(tick.event, step), tick.at);
           return next;
         });
       })
-      .catch((e) => setFailure(e.message));
+      .catch((e) => setFailure((f) => ({ ...f, [step]: e.message })));
   };
   // U4.5 (S-089): copies the ticked step titles with their clock times; reads memory and the session, writes nothing.
   const copySummary = () => {
@@ -274,7 +288,7 @@ export default function Protocol() {
       ),
     ).then(
       () => setCopied(true),
-      () => setFailure("This device did not copy the summary."),
+      () => setFailure((f) => ({ ...f, "": "This device did not copy the summary." })),
     );
   };
   const stepDone = (step: string) => {
@@ -378,7 +392,7 @@ export default function Protocol() {
       {p.emergencyContact && (
         <Txt bold>Local contact: {p.emergencyContact}</Txt>
       )}
-      {(error || failure) && <Notice error>{error || failure}</Notice>}
+      {(error || failure[""]) && <Notice error>{error || failure[""]}</Notice>}
       <Heading>Actions</Heading>
       {guide.actions.map((a, i) => (
         <View key={a.id} ref={a.id === firstDose?.step ? doseStep : undefined}>
@@ -400,6 +414,8 @@ export default function Protocol() {
               checked={!!session?.checked.includes(a.id)}
               onPress={() => toggle(a.id)}
             />
+            {/* S-463: under the tick it answers, so neither that step nor one above it moves. */}
+            {failure[a.id] && <Notice error>{failure[a.id]}</Notice>}
             {/* U4.5 (S-089): the dantrolene helper sits under its own step, all three gates kept. */}
             {id === "mh" && a.id === "3" && dantroleneHelper}
           </Step>
@@ -443,6 +459,7 @@ export default function Protocol() {
                     setForm("");
                     setConfirmed(false);
                     setDose(null);
+                    setFailure({});
                   }}
                 />
                 <Button
@@ -491,7 +508,7 @@ export default function Protocol() {
                     setForm("");
                     setConfirmed(false);
                     setDose(null);
-                    setFailure("");
+                    setFailure({});
                     setStarting(false);
                   }}
                 />
@@ -524,7 +541,7 @@ export default function Protocol() {
                 setForm("");
                 setConfirmed(false);
                 setDose(null);
-                setFailure("");
+                setFailure({});
               }}
             />
             <Button title="Keep event" subtle onPress={() => setReset(false)} />

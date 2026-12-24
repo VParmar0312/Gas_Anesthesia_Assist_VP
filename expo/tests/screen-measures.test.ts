@@ -44,7 +44,7 @@ test("s5-a: --ax5 measures its twelve screens at iPhone SE and Pro Max; five of 
   assert.deepEqual(m.AX5_SIZES, { se: { w: 375, h: 667 }, promax: { w: 440, h: 956 } });
   assert.equal(m.AX5, 3.571);
   for (const r of ["/today", "/plan", "/log", "/library", "/case/{id}"]) assert.ok(m.ENFORCED_AX5.has(r) && m.AX5_SCREENS.includes(r), r);
-  for (const r of ["/or", "/library/drug-1", "/library/rx-esmolol", "/library/setup-asd-repair", "/library/rx-gabapentin", "/appstore/crisis/bronchospasm-severe", "/tool/apfel"]) assert.ok(m.AX5_SCREENS.includes(r), r);
+  for (const r of ["/or", "/or/tools", "/library/drug-1", "/library/rx-esmolol", "/library/setup-asd-repair", "/library/rx-gabapentin", "/appstore/crisis/bronchospasm-severe", "/tool/apfel"]) assert.ok(m.AX5_SCREENS.includes(r), r);
 });
 
 test("s5-a: --ax5 fails a missing or cut main action, a word broken in view and a dose unit broken anywhere", () => {

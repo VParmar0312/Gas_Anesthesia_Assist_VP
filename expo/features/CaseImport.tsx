@@ -6,8 +6,8 @@
  * S-568: when the dates can be read two ways the resident says which first. S-574: a row that by the time of Add looks like a
  * case logged since is asked about first. For both the text stays in memory until Add or Discard.
  */
-import React, { useMemo, useState } from "react";
-import { View } from "react-native";
+import React, { type ComponentRef, useMemo, useRef, useState } from "react";
+import { type TextInput, View } from "react-native";
 import {
   Accordion,
   AsyncButton,
@@ -51,6 +51,7 @@ import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
 import { useFilingReviews } from "./filing/useFilingReviews";
+import { showTogether } from "./useFieldInView";
 import { cardTitle, factsLine as facts } from "./log/logListsModel";
 import { AtTop } from "./log/AtTop";
 import { DatesQuestion } from "./log/DatesQuestion";
@@ -71,6 +72,8 @@ export default function CaseImport() {
   const trash = useMemo(() => stillInTrash(binned, new Date()), [binned]);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const paste = useRef<ComponentRef<typeof View>>(null);
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
   const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; trash: typeof trash; text: string; order?: DateOrder; again?: string; tried?: string[] }) | null>(null);
   const [added, tell] = useAddedNote("added");
@@ -236,8 +239,12 @@ export default function CaseImport() {
               if (f) readList(f.text);
             }}
           />
+          <View ref={paste} style={{ gap: 12 }}>
           <Field
             label={PASTE}
+            inputRef={field}
+            // S-462: Read the list comes into view with the field, not behind the bar above the keyboard.
+            onFocus={() => showTogether(field.current?.parentElement ?? null, paste.current)}
             labelCap={(width, size) => wordFitCap([PASTE], width, size)}
             value={pasted}
             onChange={setPasted}
@@ -248,6 +255,7 @@ export default function CaseImport() {
             disabled={!pasted.trim()}
             onPress={() => readList(pasted)}
           />
+          </View>
         </Card>
       ) : (
         <View style={{ gap: 12 }}>

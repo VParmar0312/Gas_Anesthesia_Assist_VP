@@ -88,11 +88,20 @@ export const isPastEvent = (
 ): boolean =>
   (was && eventSince(was)) !== (now && eventSince(now)) || (!!now && isEarlierEvent(now, at) && !isEarlierEvent(now, seenAt));
 
-/** S-237: the tick times that belong to `session`: one from before its start was an earlier event's. */
+/**
+ * S-237, S-463: a tick's time is kept under its event's start and its step, so an earlier event's is never shown as this
+ * one's. By the event, not by which time is later: the phone's clock can be set back while an event runs.
+ */
+export const tickKey = (startedAt: number, stepId: string) => `${startedAt} ${stepId}`;
+
+/** S-237: the tick times that belong to `session`, by step. */
 export const ticksOf = (
   session: CrisisSession | undefined,
   tickedAt: ReadonlyMap<string, number>,
-): ReadonlyMap<string, number> => new Map([...tickedAt].filter(([, at]) => !!session && at >= session.startedAt));
+): ReadonlyMap<string, number> => {
+  const own = session ? tickKey(session.startedAt, "") : "";
+  return new Map([...tickedAt].filter(([key]) => session && key.startsWith(own)).map(([key, at]) => [key.slice(own.length), at]));
+};
 
 /** The stored event is still the one the page showed: not one started or resumed since. */
 const isShown = (s: CrisisSession, shown: CrisisSession | undefined) =>

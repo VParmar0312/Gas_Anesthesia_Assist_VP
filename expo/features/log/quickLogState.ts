@@ -229,14 +229,16 @@ export function useQuickLogState(acgme: boolean) {
         setBusy(false);
       }
     });
+  const logOne = async (c: AcgmeCase) => {
+    await logNew([c], acgme);
+    feel("caseSaved");
+    setSaved(c);
+    afterLog.offer(c);
+  };
   const save = async (later = false) => {
     if (!draft || (later ? editing || canSave(draft) : !canSave(draft))) return;
     // D-12: identifiers in the private label or note are replaced before anything is stored.
-    const draftIn = draft;
-    const cleaned = cleanPrivateFields(
-      draftIn,
-      staffNames(cases, draftIn),
-    ).case;
+    const cleaned = cleanPrivateFields(draft, staffNames(cases, draft)).case;
     if (later) {
       await acgmeCaseStore.update((v) => [...v, asUnfinished(cleaned)]);
       feel("draftSaved");
@@ -254,10 +256,7 @@ export function useQuickLogState(acgme: boolean) {
       setFailure("");
       return;
     }
-    await logNew([cleaned], acgme);
-    feel("caseSaved");
-    setSaved(cleaned);
-    afterLog.offer(cleaned);
+    await logOne(cleaned);
     setDraft(null);
     setFailure("");
   };
@@ -283,10 +282,7 @@ export function useQuickLogState(acgme: boolean) {
         return;
       }
       const cleaned = cleanPrivateFields(next, staffNames(cases, next)).case;
-      await logNew([cleaned], acgme);
-      feel("caseSaved");
-      setSaved(cleaned);
-      afterLog.offer(cleaned);
+      await logOne(cleaned);
     });
   // S-007 F16: × N logs N copies of the last case at once; an incomplete copy opens the confirm card instead.
   const logTally = () =>
@@ -336,8 +332,8 @@ export function useQuickLogState(acgme: boolean) {
     setEditing(cases.find((x) => x.caseId === c.caseId) ?? c);
     begin(asLogged(c));
   };
-  // S-393: the case just moved to the Trash, its Undo, and the receipt it came after (`over`), so the newer one shows.
-  const [removed, setRemoved] = useState<{ entry: Trashed; undo: () => void; over: AcgmeCase | null }>();
+  // S-393, S-437: the cases just moved to the Trash, each with the receipt it came after (`over`). The last still there shows.
+  const [removed, setRemoved] = useState<{ entry: Trashed; undo: () => void; over: AcgmeCase | null }[]>([]);
   const trash = useStore(trashStore).data;
   return {
     acgme,
@@ -364,8 +360,9 @@ export function useQuickLogState(acgme: boolean) {
     saved: currentReceipt ? saved : null,
     savedAll,
     canFile,
-    removed: removed && trash.includes(removed.entry) ? removed : null,
-    showRemoved: (entry: Trashed, undo: () => void) => setRemoved({ entry, undo, over: saved }),
+    removed: removed.findLast((r) => trash.includes(r.entry)) ?? null,
+    showRemoved: (entry: Trashed, undo: () => void) => setRemoved((v) => [...v, { entry, undo, over: saved }]),
+    close: { saved: () => setSaved(null), removed: () => setRemoved([]), note: () => setNote("") },
     undo,
     toConfirm,
     finishContext,

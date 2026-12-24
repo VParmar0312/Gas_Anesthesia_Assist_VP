@@ -5,9 +5,9 @@
  * Ticks last only while the page is open; "Make it mine" (packet 029 §1, S-046a) makes an editable, saved copy.
  */
 import React, { useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { useCaseRouter } from "./case/usePageCase";
-import { AsyncButton, Check, Heading, Txt, drawnUnit, useDoseRoom, useTheme } from "../components/ui";
+import { AsyncButton, Check, Heading, Txt, checkSide, drawnUnit, useDoseRoom, usePageWidth, useTheme } from "../components/ui";
 import { Panel, symbols } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
@@ -16,6 +16,8 @@ import {
   fromCaseChecklist,
   partOfCaseChecklist,
 } from "../content/myChecklists";
+import { wordFitCap } from "../content/toolLive";
+import { capAt } from "../components/ui/Txt";
 import { AddPartToCase } from "./case/AddToCase";
 import { Private, useLock } from "./AppLock";
 import { myChecklistStore } from "../services/data";
@@ -35,6 +37,7 @@ export function Highlighted({
   lead,
   before,
   accessibilityLabel: line,
+  column,
 }: {
   text: string;
   tone: Tone;
@@ -60,9 +63,13 @@ export function Highlighted({
    * leaves out of a Text's label. Not set on the web, which reads the chip's text in place.
    */
   accessibilityLabel?: string;
+  /** S-474: the width the text has, where the page knows it, so that a dose too long for it breaks before its unit. */
+  column?: number;
 }) {
   const t = useTheme();
-  const room = useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size);
+  const room = { ...useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size), column };
+  // A number too long for the width even alone ("1,000,000" on a 320 pt phone) draws the text a little smaller.
+  const numbers = (column && text.match(/\d(?:[\d.,]*\d)?%?/g)) || [];
   const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room) ?? `${lead ?? ""}${text}`;
   const draw = (s: string) =>
     keepTogether(highlightParts(s, numeral === "dose"), room).map((p, i) =>
@@ -98,6 +105,7 @@ export function Highlighted({
   return (
     <Text
       numberOfLines={numberOfLines}
+      {...capAt(wordFitCap(numbers, column ?? 0, size))}
       style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}
       accessibilityLabel={Platform.OS === "web" ? undefined : accessibilityLabel}
     >
@@ -177,6 +185,8 @@ export default function CaseChecklistView({
   const toggle = (k: string) =>
     setDone((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
   const deep = mode === "learn";
+  // The page's sides and the panel's take 72; the box and its gap stand beside the words.
+  const column = usePageWidth() - 72 - checkSide(useWindowDimensions().fontScale);
   return (
     <>
       <Heading>{`Case checklist (${done.length}/${total})`}</Heading>
@@ -253,7 +263,7 @@ export default function CaseChecklistView({
                   <Check
                     flat
                     label={it.text}
-                    labelNode={<Highlighted text={it.text} tone={st.tone} />}
+                    labelNode={<Highlighted text={it.text} tone={st.tone} column={column} />}
                     checked={done.includes(k)}
                     onPress={() => toggle(k)}
                   />

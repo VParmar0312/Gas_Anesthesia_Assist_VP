@@ -32,6 +32,8 @@
  * Exit 0: no word split, no cut heading and the heading >= 16 * scale px. Exit 1: a word split, a cut heading or a
  * heading below body size. Exit 2: bad arguments or the heading was not found. Writes nothing to the app; uses the Playwright and Chromium the
  * image provides.
+ * --app-scale also gives the app the text size (screen-measures.js serveExport), so the page is laid out as the phone lays
+ * it out at that size: buttons one under the other, no rails beside a title. Without it the layout is the default size's.
  * S-182: --scheme light|dark sets the page's colour scheme. --shot <png> saves a screenshot after the text is scaled.
  * Overlap mode, --below <regex> --chart <regex>: after scaling, the bottom of the element whose own text matches
  * --below is compared with the smallest top of any visible descendant of the element whose aria-label matches --chart
@@ -102,7 +104,7 @@ if (
   (overlap && !(below && chart))
 ) {
   console.error(
-    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar] [--chips]',
+    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar] [--chips] [--app-scale]',
   );
   process.exit(2);
 }
@@ -116,7 +118,8 @@ const types = {
   ".ttf": "font/ttf",
   ".json": "application/json",
 };
-const server = http.createServer((q, r) => {
+// --app-scale: with the app told the text size as well, so it takes the layouts it has for it.
+const server = args.includes("--app-scale") ? require("./screen-measures").serveExport(dist, scale) : http.createServer((q, r) => {
   let f = path.join(dist, decodeURIComponent(q.url.split("?")[0]));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
     const h = f.endsWith("/") ? f + "index.html" : f + ".html";
