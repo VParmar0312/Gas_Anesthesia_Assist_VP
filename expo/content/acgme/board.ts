@@ -9,7 +9,7 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { keptOn, onlySaved, savedName } from "./savedName";
+import { keptOn, onlySaved, savedName, withoutOthers } from "./savedName";
 import {
   deidentify,
   findIdentifiers,
@@ -750,7 +750,7 @@ function unlistedBefore(before: string, attendings: string[], weeks: boolean): {
     i = gap.index;
   }
   if (!found || (weeks && /\b(?:dr\.?|attending:?)\s*$/i.test(before.slice(0, start)))) return null;
-  const staff = attendings.some((a) => savedName(before, a).some((m) => m.index < end && m.index + m[0].length > start));
+  const staff = attendings.some((a) => savedName(before, a, attendings).some((m) => m.index < end && m.index + m[0].length > start));
   return staff ? null : { start, end };
 }
 
@@ -962,12 +962,13 @@ export function parseBoardLine(
     line.replace(ROOM, " ").replace(TIME, " "),
     attendings,
   );
-  let rest = removed.rest;
-  const boardNames = removed.names;
+  const others = withoutOthers(removed.rest, spelled);
+  let rest = others.rest;
+  const boardNames = [...removed.names, ...others.names.map((text): Finding => ({ type: "NAME", text, start: 0, end: text.length }))];
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
   let attending: string | undefined;
   // With two saved names on the line, the one after a title or "attending", else the first saved.
-  const saved = spelled.flatMap((a, i) => savedName(rest, a).slice(0, 1).map((m) => ({ i, m })));
+  const saved = spelled.flatMap((a, i) => savedName(rest, a, spelled).slice(0, 1).map((m) => ({ i, m })));
   const cued = saved.find(({ m }) => /\b(?:attending|att|staff|dr)\b[.:]?\s*(?:dr\.?\s*)?$/i.test(rest.slice(0, m.index)));
   const theirs = cued ?? saved[0];
   if (theirs) {

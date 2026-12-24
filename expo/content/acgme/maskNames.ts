@@ -5,6 +5,7 @@
 import { boardAge, boardPatientNames, caseWords, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
+import { savedName } from "./savedName";
 import {
   deidentify,
   DIGIT,
@@ -13,6 +14,7 @@ import {
   oneApostrophe,
   oneSpelling,
   ORDINAL,
+  patientBefore,
   plainLetters,
   TEENS,
   TENS,
@@ -55,12 +57,15 @@ function maskInput(raw: string, staff: string[]) {
       const inWord = (at: number) =>
         /^\p{L}{2}$/u.test(line.slice(at - 1, at + 1)) ||
         /^\p{L}{2}$/u.test(line.slice(at + word.length - 1, at + word.length + 1));
+      // S-631: in "PATIENT LEE FOR TKA, ATTENDING LEE" the second Lee is the saved attending, not the patient's name again.
+      const patientToo = f.type === "NAME" && [...line.matchAll(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))].some((m) => patientBefore(line.slice(0, m.index), line.slice(m.index + word.length)));
+      const attending = new Set(patientToo ? staff.flatMap((name) => savedName(line, name, staff).map((m) => m.index)) : []);
       for (
         let at = line.indexOf(word);
         at >= 0;
         at = line.indexOf(word, at + word.length)
       )
-        if (f.type !== "NAME" || !inWord(at)) spans.push({
+        if (f.type !== "NAME" || !(inWord(at) || attending.has(at))) spans.push({
           ...f,
           start: offset + at,
           end: offset + at + word.length,

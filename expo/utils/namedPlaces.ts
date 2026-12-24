@@ -1,10 +1,10 @@
 /**
  * S-592: hospitals that go by a person's whole name, or by two words that read as a surname and a given name ("Loma Linda").
- * One that is not here is left owed until the resident has it in Gas (listCells.ts). Lower case, no points. Written from general knowledge, not from a
+ * One that is not here is left owed until the resident has it in Gas (content/acgme/listCells.ts). Lower case, no points. Written from general knowledge, not from a
  * source, so it is not whole. No I/O.
  */
 const NAMED_FOR = new RegExp(
-  "^(?:abigail wexner|albert einstein|alfred (?:i )?dupont|alice peck day|anna jaques|anne arundel|arnold palmer|audie murphy|bascom palmer|ben taub|beth israel|carl vinson|carson tahoe|clara maass|" +
+  "^(?:abigail wexner|albert einstein|alfred (?:i )?dupont|alice peck day|ann arbor|anna jaques|anne arundel|arnold palmer|audie murphy|bascom palmer|ben taub|beth israel|carl vinson|carson tahoe|clara maass|" +
     "clement zablocki|dana farber|dell seton|fiona stanley|fox chase|george washington|helen (?:devos|hayes|keller)|henry ford|jefferson abington|jennie (?:edmundson|stuart)|jesse brown|joe dimaggio|" +
     "john c lincoln|john muir|john peter smith|john radcliffe|jules stein|kelsey seybold|louis stokes|lyndon (?:b |baines )?johnson|lucile packard|martha jefferson|martin luther king|" +
     "mary (?:birch|bridge|free bed|greeley|hitchcock|imogene bassett|immaculate|lanning|washington)|michael (?:debakey|garron)|milton hershey|monroe carell|morgan stanley|moses cone|" +

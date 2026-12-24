@@ -481,7 +481,7 @@ export function findAttending(
     .map((n) => n.trim())
     .filter(Boolean)
     .map((name) => {
-      const [m] = savedName(clean, name);
+      const [m] = savedName(clean, name, keepNames);
       if (!m) return undefined;
       const before = clean.slice(Math.max(0, m.index - 24), m.index);
       const cued =

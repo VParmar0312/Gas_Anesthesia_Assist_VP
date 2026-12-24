@@ -59,7 +59,7 @@ export function caseSharedFiles(
     schema: caseBuildSchema,
   };
   // The de-identifier and the word lists it reads. The server's imports name the file.
-  const copies = ["deidentify", "clinicalWords", "everydayWords", "gasWords", "givenNames", "procedureWords", "setupWords"].map((name) => [
+  const copies = ["deidentify", "clinicalWords", "everydayWords", "gasWords", "givenNames", "namedPlaces", "procedureWords", "setupWords"].map((name) => [
     `${name}.ts`,
     HEADER + read(join(utils, `${name}.ts`), "utf8").replace(/from "\.\/(\w+)"/g, 'from "./$1.ts"'),
   ]);

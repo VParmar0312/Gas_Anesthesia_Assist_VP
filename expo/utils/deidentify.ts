@@ -5,8 +5,8 @@
  * cannot be taken back. Measured on a golden set in E-03 before any network feature ships (D-09).
  *
  * Not covered here, by design: photos and biometrics (text only), and free-text names without a cue word (no title,
- * "patient", "name:") or a shape (an age and sex after it, a "Last, First" row); the native NLTagger person-name pass
- * (ADR-002 §4) adds those on device later.
+ * "patient", "name:"; "for" only before a listed first name and a surname, S-640) or a shape (an age and sex after it, a
+ * "Last, First" row); the native NLTagger person-name pass (ADR-002 §4) adds those on device later.
  *
  * L-18 (P-07, high): names typed in capitals ("JOHN SMITH 45M"), in lower case after a cue ("pt john smith, 45 yo")
  * and as "Last, First" before an age ("Smith, John 45M") are found by a word-by-word pass after the patterns
@@ -16,6 +16,7 @@ import { clinicalShape, isClinical } from "./clinicalWords";
 import { everydayWords } from "./everydayWords";
 import { gasWords } from "./gasWords";
 import { givenNames, givenWords, surnameWords } from "./givenNames";
+import { namedPlace } from "./namedPlaces";
 import { isProcedureWord } from "./procedureWords";
 import { setupWords } from "./setupWords";
 
@@ -842,6 +843,9 @@ export const EPONYM = new RegExp(
     ["kelly", "plication"],
     ["johnson", "maneuver"],
     ["pena", "procedure"],
+    ["ray", "amputations?"],
+    ["nancy", "nail(?:s|ing)?"],
+    ["von", "langenbeck"],
     ["henry|thompson|gibson|watson[ -]jones", "approach"],
   ]
     .map(([name, after]) => `(?:${name.replace(" ", "[ \\t]+")})(?:['’]s?)?[ \\t]+(?:${after})`)
@@ -921,6 +925,69 @@ function nameBeside(text: string, at: number, back: boolean, staff: Staff): Span
   if (EPONYM.test(typed) || NOT_INITIAL.test(typed) || noInitial(text, span[0])) return null;
   const line = text.slice(Math.max(0, span[0] - 16), span[1]);
   return new RegExp(`(?:${EPONYM_BEFORE.source})[a-z]+$`, "i").test(line) ? null : span;
+}
+
+/** S-626, S-631: the name after one of these is the patient's, also when it is a saved attending's ("patient Lee for TKA"). */
+export const PATIENT_CUE = /\b(?:pt|patient|mr|mrs|ms|miss|mx)\b[\s:.,=-]*(?:name\b[\s:=-]*)?$/i;
+/** Not where "patient" ends its own clause: "talked to patient. Lee to place it", "discussed with patient: Lee agrees";
+ * "seen with patient - Lee for TKA" is still the patient. */
+const CLAUSE_ENDED = /(?:\p{L}[ \t]+patient[ \t]*\.|\bwith[ \t]+(?:the[ \t]+)?(?:pt|patient)[ \t]*[:–—-])\s*$/iu;
+export const patientBefore = (before: string, after: string): boolean =>
+  PATIENT_CUE.test(before) && (!CLAUSE_ENDED.test(before) || /^[ \t]+for\b/i.test(after));
+/** S-640: after these words a first name and a surname are the patient's with no age beside them ("TKA for Maria Gomez",
+ * "re Gomez, Maria"). Whom someone covers, relieves or takes a call for is staff. */
+const NAME_AFTER = /(?<![\p{L}\p{N}’'-])(?:for|on|of|re|about)(?:[ \t]*:)?[ \t]+(?=\p{L})/giu;
+const STAFF_DUTY = /\b(?:cover(?:s|ed|ing|age)?|relie(?:f|ves?|ved|ving)|calls?|swap(?:s|ped|ping)?|shifts?|breaks?|lunch|pag(?:e[sd]?|ing)|sub(?:s|bing)?|(?:fill|stand)(?:s|ing)? in)[ \t]+for:?[ \t]+$/i;
+/** "Maria Gomez, CRNA", not "Maria Gomez, RN Kim to help"; "DO" and "PA" only where the phrase ends or a small word follows: "GOMEZ, DO NOT WAKE". */
+export const DEGREE_AFTER = /^,?[ \t]*\(?(?:(?:M\.?D|C?RNA|SRNA|RN|NP|md|c?rna|srna|rn|np)\b(?!-|[ \t]+\p{Lu}\p{Ll})|(?:M\.?D\.?,?[ \t]*Ph\.?D|PA-C|AA-C|APRN|DNP|MBBS)\b|(?:D\.?O|PA)\.?(?=[ \t]*(?:$|[\n,;:)]|(?:to|at|will|wants|asks)\b)))/u;
+/** Signs, operations, dyes and makers that read as a first name and a surname. */
+const NOT_A_PATIENT = new RegExp(
+  "^(?:austin (?:flint|moore (?:hemi(?:arthroplasty)?|prosthes[ie]s|stem))|bernard soulier|mason allen (?:sutures?|stitch(?:es)?|repair)|lance adams (?:myoclonus|syndrome)|roy camille (?:plates?|screws?)|marcus gunn|rose bengal|frank starling|charles bonnet|tommy john|lou gehrig|kirby bauer|russell (?:viper|silver)|dawn phenomenon|" +
+    "morgan mikhail|marshall marchetti|lloyd davies|joel cohen (?:incision|technique)|denis browne? (?:pouch|splint)|ross konno|glenn kawashima|eden lange|" +
+    "watson jones|palmer point|ellis van creveld|carl zeiss|henry schein|marie strumpell|hans rudolph (?:valve|mask)|martin gruber anastomos[ie]s)\\b",
+  "i",
+);
+/** What such a name belongs to: "Grant Hopkins syndrome", "Ruth Paul Tower". */
+const NAMED_NOUN =
+  /^[ \t]+(?:(?:syndrome|murmur|pupil|technique|maneuver|classification|criteria|blade|clamp|retractor|forceps|stirrups|equation|curve)\b|(?:Pavilion|Tower|Building|Campus|Wing|Cent(?:er|re)|Children[’']?s|Memorial|University)\b)/;
+function namesAfterWord(text: string, staff: Staff): Span[] {
+  const out: Span[] = [];
+  for (const m of text.matchAll(NAME_AFTER)) {
+    const at = m.index + m[0].length;
+    // Most of these words open no name, so a first name is looked for before the slower reading.
+    if (!staff.typed.slice(at, at + 60).split(/[^\p{L}'’-]+/u, 5).some(isGiven)) continue;
+    const span = nameBeside(text, at, false, staff);
+    if (!span || span[0] !== at) continue;
+    // "for Maria Gomez EVAR": a short form after a name in small letters.
+    if (/\p{Ll}/u.test(text[at + 1])) span[1] -= /[ \t]+\p{Lu}{2,}$/u.exec(text.slice(...span))?.[0].length ?? 0;
+    const after = text.slice(span[1], span[1] + 24);
+    if (DEGREE_AFTER.test(after) || NAMED_NOUN.test(after) || NOT_A_PATIENT.test(text.slice(at, at + 40).replace(/[ \t-]+/g, " "))) continue;
+    const before = text.slice(Math.max(0, m.index - 24), m.index);
+    // "transfer for Henry Ford" is a hospital, "TKA for Henry Ford" a patient.
+    if (namedPlace(text.slice(...span).toLowerCase().split(/[ \t]+/)) && !procedureWord(lastWord(before.trimEnd()))) continue;
+    if (STAFF_DUTY.test(before + m[0]) || isStaff(span, staff)) continue;
+    if (isWholeName(text.slice(...span), staff.typed.slice(...span), after)) out.push(span);
+  }
+  return out;
+}
+/** A listed first name, also with its accents: "María". */
+const isGiven = (w: string): boolean =>
+  givenNames.has(w.toLowerCase()) || (/[^\x00-\x7f]/.test(w) && givenNames.has(w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()));
+/** A listed first name and a surname, in either order. `typed`: the same letters with their accents. */
+function isWholeName(name: string, typed: string, after: string): boolean {
+  const parts = [...name.matchAll(NAME_PART)].filter((m) => /^(?:name|maybe)$/.test(namePart(m[0]) ?? ""));
+  if (parts.length < 2) return false;
+  const [first, last] = name.includes(",") ? [parts[1], parts[0]] : [parts[0], parts.at(-1)!];
+  const [given, surname] = [first[0], last[0]];
+  if (!isGiven(typed.slice(first.index, first.index + given.length))) return false;
+  const kind = namePart(surname);
+  // "Will", "June" and "Art" are words too, so the surname has to be none.
+  if (kind === "name") return true;
+  if (isKnown(given)) return false;
+  // "for Jane Burns GETA" is a name in Title case, and "for jane young geta" in any; "FOR JANE TO FOLLOW" is none.
+  const w = surname.toLowerCase();
+  if (/^\p{Lu}\p{Ll}/u.test(surname) || givenNames.has(w) || /^[ \t]*(?:$|[\n,;:.|()/])/.test(after)) return true;
+  return !surnameWords.has(w) && procedureWord(/^[ \t]+([a-z][a-z0-9&-]*)/i.exec(after)?.[1]);
 }
 
 /** A label before a number that is no person's: a device, a lot, a room. */
@@ -1293,6 +1360,9 @@ export function findIdentifiers(
     .map((n) => oneApostrophe(plainLetters(n.trim()).toLowerCase()))
     .filter(Boolean)
     .flatMap((n) => [n, n.replace(/’/g, "'")]);
+  // "Ms. Lee, RN" is staff.
+  const isPatient = (start: number, end: number) =>
+    patientBefore(text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)) && !DEGREE_AFTER.test(text.slice(end, end + 24));
   const found: Finding[] = [];
   for (const [type, re] of patterns) {
     re.lastIndex = 0;
@@ -1300,6 +1370,10 @@ export function findIdentifiers(
       const start = m.index;
       const end = start + m[0].length;
       if (found.some((f) => start < f.end && end > f.start)) {
+        // S-631: "Mr. Lee, Art |": the first name of the surname found after a title goes with it, also one that is a word.
+        const first = type === "NAME" && /,\s+(\p{L}+)$/u.exec(m[0])?.[1];
+        const surname = first && givenNames.has(first.toLowerCase()) && found.find((f) => f.type === "NAME" && start < f.end && end > f.end);
+        if (surname) surname.end = end;
         // "3344556 3/4/1960" reads on into the date, already found: the record number before it goes by itself.
         if (re === BARE_NUMBER)
           for (const run of m[0].matchAll(/(?<!\d)\d{6,}(?!\d)/g)) {
@@ -1324,7 +1398,9 @@ export function findIdentifiers(
           .replace(/['’]s$/, "");
         // Kept only on whole words of a staff name: the full name, its first name(s) or its surname ("Dr Okafor" or
         // "Dr Ada" for "Ada Okafor"); "Jon" never matches "Jonathan Smith".
+        const patient = isPatient(start + (CUE.exec(m[0])?.[0].length ?? 0), end);
         if (
+          !patient &&
           keep.some(
             (k) =>
               k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
@@ -1338,7 +1414,7 @@ export function findIdentifiers(
           /\b(?:dr|doctor)\.?\s*$/i.test(
             text.slice(Math.max(0, start - 8), start),
           );
-        const prefix = titled ? keptPrefix(bare, keep) : undefined;
+        const prefix = titled && !patient ? keptPrefix(bare, keep) : undefined;
         if (prefix) {
           const at = m[0].toLowerCase().indexOf(prefix, m[0].search(/\S/));
           const restStart = start + at + prefix.length;
@@ -1413,7 +1489,7 @@ export function findIdentifiers(
   const staff: Staff = { typed, names: () => (names ??= keepNames.map(nameWords).filter((name) => name.length)) };
   // L-18: join each extra name with any NAME finding it overlaps ("John" grows to "Smith, John"); never across
   // another kind of identifier.
-  for (const [s0, e0] of [...extraNames(text, typed, staff), ...namesBeside(text, found, staff)]) {
+  for (const [s0, e0] of [...extraNames(text, typed, staff), ...namesBeside(text, found, staff), ...namesAfterWord(text, staff)]) {
     let start = s0,
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
@@ -1424,6 +1500,7 @@ export function findIdentifiers(
       .toLowerCase()
       .replace(/['’]s$/, "");
     if (
+      !isPatient(start, end) &&
       keep.some(
         (k) => k === bare || k.startsWith(`${bare} `) || k.endsWith(` ${bare}`),
       )

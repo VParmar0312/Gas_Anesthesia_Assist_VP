@@ -7,9 +7,9 @@
  */
 import { describeFindings, type Finding, findIdentifiers, type IdentifierType, plainLetters } from "../../utils/deidentify";
 import { givenNames } from "../../utils/givenNames";
+import { namedPlace, placeWord } from "../../utils/namedPlaces";
 import { boardAge } from "./board";
 import { INITIAL, mayBeName, SUFFIX } from "./laterNames";
-import { namedPlace, placeWord } from "./namedPlaces";
 
 /** One thing taken out of a cell, by its kind: never the text. */
 export type Removed = { type: IdentifierType | "AGE" };

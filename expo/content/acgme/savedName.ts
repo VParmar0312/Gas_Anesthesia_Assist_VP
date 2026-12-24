@@ -1,4 +1,5 @@
-import { EPONYM, isKnown, oneApostrophe } from "../../utils/deidentify";
+import { DEGREE_AFTER, EPONYM, isKnown, oneApostrophe, PATIENT_CUE, patientBefore } from "../../utils/deidentify";
+import { givenNames } from "../../utils/givenNames";
 
 /** Surnames that are words on an OR line and in none of Gas's lists: "ICG green angiography", "visual fields", "Black male". */
 const ALSO_WORD = /^(?:black|brown|gr[ae]y|green|rose|hill|fields|banks|grant|marks|graves|swan|lance|waters)$/i;
@@ -6,21 +7,76 @@ const ALSO_WORD = /^(?:black|brown|gr[ae]y|green|rose|hill|fields|banks|grant|ma
 const whole = (name: string) =>
   new RegExp(`(?<![\\p{L}\\p{N}]|\\p{L}[’-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:’s)?(?![\\p{L}\\p{N}]|[’-]\\p{L})`, "giu");
 
+const TITLED = /\b(?:dr|att|attending|staff|anesth\w*)\b[.:]?\s*$/i;
+/** Operations and diseases Gas lists by a surname alone that is hardly a first name. */
+const ALONE = /^(?:conn|graves|norwood)(?![\p{L}’-])/iu;
+/** S-631: where a patient stands: opening the line, also after its room and time, or after "for". */
+const OPENS = String.raw`(?:(?:^|\n)(?:[\s|]*(?:(?:or|rm|room|suite)\s*(?:#\s*)?\d+|\d{1,2}:?\d\d)(?![\p{L}\d]))*[\s|]*|\b(?:for|on|of|re|about):?\s+)`;
+const PATIENT_HERE = new RegExp(`${OPENS}$`, "iu");
+const FIRST_NAME = new RegExp(`${OPENS}(\\p{L}[\\p{L}’-]+)\\s+(?:\\p{L}\\.?\\s+)?$`, "iu");
+/** The words beside a saved surname make it another person's whole name: "LEE, BRUCE" in any cell, and where a patient stands
+ * "Bruce Lee", "LEE BRUCE |" and "LEE, QUILLON |". `staff`: "Lee, Kim" are two attendings when both are saved. Gives how many
+ * letters before and after the surname are that name's too. */
+function anothers(name: string, before: string, after: string, staff: string[]): [number, number] | null {
+  // "Bruce Lee, MD" is the attending's own whole name.
+  if (/\s/.test(name) || TITLED.test(before) || DEGREE_AFTER.test(after) || /(?:\bwith|w\/)\s*$/i.test(before)) return null;
+  const ends = (text: string) => /^\s*(?:$|[|·\t\n])|^ {2}/.test(text);
+  const saved = (word: string) => staff.some((s) => oneApostrophe(s).toLowerCase().split(/\s+/).includes(word.toLowerCase()));
+  // "Mark" and "May" are words too, so with one of those the name has to end its cell.
+  const given = (word: string, ended: boolean) => givenNames.has(word.toLowerCase()) && (ended || !isKnown(word)) && !saved(word);
+  const first = FIRST_NAME.exec(before)?.[1];
+  if (first && given(first, ends(after))) return [before.length - before.lastIndexOf(first), 0];
+  const [all, comma, next] = /^(,?)\s*(\p{L}[\p{L}’-]+)/u.exec(after) ?? [];
+  if (!all || !next) return null;
+  const rest = after.slice(all.length);
+  // "LEE, GRAHAM PATCH": the attending, then the operation.
+  const words = after.slice(all.length - next.length);
+  if (EPONYM.test(words) || ALONE.test(words)) return null;
+  // "Marsh, Lewis, Grace |": the attending, then the patient.
+  const third = comma && /^,\s*(\p{L}[\p{L}’-]+)/u.exec(rest);
+  if (DEGREE_AFTER.test(rest) || (third && given(third[1], ends(rest.slice(third[0].length))))) return null;
+  const ended = ends(rest);
+  const theirs = comma
+    ? given(next, ended) || (ended && PATIENT_HERE.test(before) && /^\p{Lu}{4,}$/u.test(next) && !isKnown(next) && !saved(next))
+    : ended && PATIENT_HERE.test(before) && given(next, true);
+  return theirs ? [0, all.length] : null;
+}
+
+const CUED = new RegExp(`${PATIENT_CUE.source}|\\bname\\b[\\s:=-]*$`, "i");
+/** S-631: a board line without those whole names, cut before its attending is read: "Helen Marsh | CABG | Dr. Marsh". */
+export function withoutOthers(text: string, staff: string[]): { rest: string; names: string[] } {
+  const names: string[] = [];
+  let rest = text;
+  for (const name of staff.map((s) => oneApostrophe(s.trim())).filter(Boolean))
+    for (const m of [...oneApostrophe(rest).matchAll(whole(name))].reverse()) {
+      const line = oneApostrophe(rest);
+      const more = anothers(name, line.slice(0, m.index), line.slice(m.index + m[0].length), staff);
+      if (!more) continue;
+      // With its "Mr." or "name:", as the de-identifier takes it.
+      const from = CUED.exec(line.slice(0, m.index - more[0]))?.index ?? m.index - more[0];
+      const to = m.index + m[0].length + more[1];
+      names.push(rest.slice(from, to));
+      rest = `${rest.slice(0, from)} ${rest.slice(to)}`;
+    }
+  return { rest, names };
+}
+
 /**
  * S-626: where a saved attending's name stands by itself in a typed line or note. Never a part of a word or of a longer
  * name: with Lee saved, "gastric sleeve" is no case of Lee's, and Dr. Leeds and Dr. Lee-Park are other people. A name
  * that is a word too ("Stone", "Long") needs a title or "with" before it, a capital at the end of its cell, or a cell
- * of its own, also in capitals: "kidney stone removal", "long arm cast", but "TKA | BURNS | spinal".
+ * of its own, also in capitals: "kidney stone removal", "long arm cast", but "TKA | BURNS | spinal". `staff`: all saved names.
  */
-export function savedName(text: string, saved: string): RegExpExecArray[] {
+export function savedName(text: string, saved: string, staff: string[]): RegExpExecArray[] {
   const name = oneApostrophe(saved.trim());
   if (!name) return [];
   const line = oneApostrophe(text);
   return [...line.matchAll(whole(name))].filter((m) => {
     const before = line.slice(0, m.index);
     const after = line.slice(m.index + m[0].length);
-    if (/\b(?:pt|patient|mr|mrs|ms|miss|mx)\b[\s:.,=-]*(?:name\b[\s:=-]*)?$/i.test(before)) return false;
-    if (/\b(?:dr|att|attending|staff|anesth\w*)\b[.:]?\s*$/i.test(before)) return true;
+    if (patientBefore(before, after)) return false;
+    if (TITLED.test(before)) return true;
+    if (anothers(name, before, after, staff)) return false;
     // "Miller 2", "Graves disease", "Hill-Sachs".
     if (EPONYM.test(line.slice(m.index, m.index + 40))) return false;
     if (!isKnown(name) && !ALSO_WORD.test(name)) return true;
@@ -38,7 +94,7 @@ export function savedName(text: string, saved: string): RegExpExecArray[] {
  * line may hold a patient with that surname ("Emma Stone 45F lap chole"), who is taken out as if it were not saved.
  */
 export const keptOn = (text: string, saved: string[]): string[] =>
-  saved.filter((name) => savedName(text, name).length > 0 || !whole(oneApostrophe(name.trim())).test(oneApostrophe(text)));
+  saved.filter((name) => savedName(text, name, saved).length > 0 || !whole(oneApostrophe(name.trim())).test(oneApostrophe(text)));
 
 /** True when saved names are all the words of `run`: "Lee", "Dr. Lee", not "Bruce Lee", nor "Handley" with An saved. */
 export function onlySaved(run: string, saved: string[]): boolean {
