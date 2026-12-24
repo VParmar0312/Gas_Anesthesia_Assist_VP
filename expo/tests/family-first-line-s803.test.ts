@@ -51,8 +51,28 @@ test("S-804, S-750: a checklist line or a patient note about a parent gives the 
     assert.deepEqual(says(line(start("T&A 4yo"), "wt 17 kg", from)), [17, 48]);
     assert.deepEqual(says(line(start("T&A 4yo 17 kg"), "mom 31F 82 kg here", from)), [17, 48]);
   }
+  assert.deepEqual(says(line(start("hernia 14 mo"), "wt 5.8 kg", "mine")), [5.8, 14]);
   const form = (patient: string) => ({ ...start(""), planForm: { notes: { patient }, chips: {} } }) as unknown as GasCase;
   assert.equal(says(form("6yo T&A, [NAME] 44F 89 kg"))[0], undefined);
   assert.deepEqual(says(form("6yo T&A 20 kg, foster mom 44F 89 kg")), [20, 72]);
   assert.deepEqual(says(form("82 kg, 60 yo")), [82, 720]);
+});
+
+test("S-805, S-806: a nurse or a relative who is only there takes nothing away, and never gives the next number on the line", () => {
+  for (const [s, kg] of [
+    ["C/S 31F 82 kg RN at bedside, mom 60 kg", 82], ["C/S 31F 82 kg brother here, mom weighs 60 kg", 82], ["TKA 70M 84 kg nurse at bedside, preop weight 75 kg", 84],
+    ["TKA 70M per RN 84 kg, admission wt 90 kg", 84], ["hip fx 82F SNF resident 60 kg, preop weight 65 kg", 60], ["T&A 4yo 22 kg nurse at bedside, tumor 5 kg", 22],
+    ["TKA 58M 84 kg sister at bedside", 84], ["appy 34F 70 kg sister here", 70], ["nursing home resident 70 kg appy 82F", 70], ["T&A 4yo per RN 22 kg", 22],
+    ["appy 34F, 70 kg nurse at bedside, preop weight 75 kg", 70], ["T&A 4yo 17 kg, 66 kg sister at bedside", 17], ["34F nurse 70 kg appy", 70], ["appy 28M surgery resident 70 kg", 70], ["hysterectomy 47F, lives with parents, 70 kg", 70], ["C/S 31F first-time parent 82 kg", 82], ["TL 38F new mom 70 kg", 70],
+  ] as const)
+    assert.deepEqual([s, weightSaid(s)], [s, `${kg} kg`]);
+  for (const s of ["TKA 70M 84 kg nurse at bedside, doula 60 kg", "T&A 4yo 22 kg nurse at bedside, FOB 90 kg", "appy 34F, 70 kg sister here, FOB 90 kg"]) assert.doesNotMatch(weightSaid(s) ?? "", /60|90/, s);
+  for (const s of ["C/S 31F, FOB 90 kg", "C/S 31F, doula 66 kg"]) assert.equal(weightSaid(s), undefined, s);
+});
+
+test("S-805: a long plan is read in a moment", () => {
+  const long = "Nurse to bring consent, 84 kg patient, ketamine 1 mg/kg then roc 50 mg and sister at bedside. ".repeat(60);
+  const from = process.cpuUsage().user;
+  weightSaid(long);
+  assert.ok((process.cpuUsage().user - from) / 1000 < 400);
 });

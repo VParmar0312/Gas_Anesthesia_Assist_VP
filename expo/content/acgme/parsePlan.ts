@@ -465,22 +465,35 @@ function weightsOn(text: string): Weighed[] {
 /** Of the mother's operations, those that are no birth: there "mom" in a later note is the patient's own mother. */
 const NO_BIRTH = /\b(?:hysterectomy|d ?(?:&|\+|and) ?[ce]|b?tl|tubal|uterine artery emboli[sz]ation|mastitis|breast abscess)(?!\w)/gi;
 /** The family of a woman who gives birth herself: "her mom", not "mom" alone. */
-const HER_FAMILY = /\b(?:(?:(?:her|his|foster|adoptive|(?:pt|patient)['’]?s)[ \t]+)+(?:mom|mum|mother)|step-?(?:mom|mum|mother|dad|father)|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|foc)\b/gi;
+const HER_FAMILY = /\b(?:(?:(?:her|his|foster|adoptive|(?:pt|patient)['’]?s)[ \t]+)+(?:mom|mum|mother)|step-?(?:mom|mum|mother|dad|father)|parents?|dad|father|nana|aunt|uncle|grand(?:mother|father|ma|pa)|guardian|fo[cb])\b/gi;
 const IN_LAW = /\b(?:mom|mum|mother|dad|father)[- ]in[- ]law\b/gi;
 const HER_MOTHER = /\b(?:mom|mum|mother|maternal|moc)\b/gi;
-const STAFF = String.raw`(?:nurse|rn|crna|tech|scrub|circulator|surgeon|resident|anesthesiologist)`;
+const STAFF = String.raw`(?:nurse|rn|crna|tech|scrub|circulator|doula|midwife|surgeon|resident|anesthesiologist)`;
 const SIBLING = String.raw`(?:(?:his|her|the|(?:pt|patient)['’]?s|twin|older|younger|big|little)[ \t]+)*(?:sister|brother|sibling)`;
 const KG = String.raw`(?<![\d.])\d{1,3}(?:\.\d+)?[ \t]?(?:kg|kilos?|lbs?|pounds?)\b`;
-/** S-805, S-806: "nurse 70 kg", "70 kg nurse" and "66 kg twin sister", where nothing follows that makes it a plan ("80 kg, RN to bring consent"). */
-const BYSTANDER = new RegExp(String.raw`(?<!\b(?:an?|as|retired|former|icu|or|er|neonatal|works?)[ \t]+)\b${STAFF}[ \t:]+(?:(?:is|wt|weight|weighs)[ \t:]+)*${KG}|${KG}[ \t]+(?:${STAFF}|${SIBLING})(?=[ \t]*(?:[,.;)\n]|$|(?:at|in|here|present)\b))`, "gi");
+/**
+ * S-805, S-806: a bystander's weight: "nurse 70 kg", and after a comma "70 kg nurse". Not "84 kg nurse at bedside", where the
+ * nurse is only there, "per RN 22 kg", "SNF resident 60 kg" or a patient who is a nurse ("34F nurse 70 kg").
+ */
+const BYSTANDER = new RegExp(String.raw`(?<=\S\s{0,3})(?<!\b(?:an?|as|retired|former|works?|per|by|from|home|snf|nh|alf|ltc|living|care|facility)[ \t]+)(?<!\b${AGE}[ \t]+(?:[a-z&]+[ \t]+)?)\b${STAFF}[ \t]+(?:(?:is|wt|weight|weighs)[ \t:]+)*${KG}|(?<=[,;.][ \t]*)${KG}[ \t]+(?:${STAFF}|${SIBLING})(?=[ \t]*(?:[,.;)\n]|$|(?:at|in|here|present)\b))`, "gi");
+/** Without a comma it may be either's, so it goes only where no other weight stands: taken out, the next number would be read. */
+const ONLY_THEIRS = new RegExp(String.raw`${KG}[ \t]+(?:${STAFF}|${SIBLING})(?=[ \t]*(?:[,.;)\n]|$))|(?<=\n[ \t]*)${KG}[ \t]+(?:${STAFF}|${SIBLING})(?=[ \t]*(?:at|in|here|present)\b)`, "gi");
+/** "lives with parents", "31F first-time parent", "38F new mom": the patient. */
+const OWN_PARENT = new RegExp(String.raw`\b(?:lives with|single|first[- ]time)[ \t]+(?:(?:his|her)[ \t]+)?parents?\b|(?<=\b${AGE}[ \t]+(?:(?:new|post-?partum)[ \t]+)?)(?:mom|mum|mother)\b`, "gi");
 /**
  * S-803: the first line of a woman's own operation, with her family called a sister, who never is the patient: "hysterectomy
  * 52F, her mom is 66 kg", "C/S 31F, guardian 66 kg". Where it is no birth and her age stands first, "mother 78F 60 kg" too.
  */
 function asideOf(text: string): string {
-  const own = over(text, BYSTANDER);
-  if (!MOTHER_OP.test(own) || !PARENT_WORD.test(own)) return own;
-  const family = own.replace(IN_LAW, "sister").replace(HER_FAMILY, "sister");
+  // After a comma it is theirs where the patient's stands before it, or where it is the only one: "34F, 70 kg nurse at bedside,
+  // preop weight 75 kg" has hers first.
+  const some = text.replace(BYSTANDER, (m, ...at) => {
+    const from = at.find((x) => typeof x === "number") as number;
+    return /^\d/.test(m) && weightsOn(text).length > 1 && !weightsOn(text.slice(0, from)).length ? m : " ".repeat(m.length);
+  });
+  const own = weightsOn(some).length === 1 ? over(some, ONLY_THEIRS) : some;
+  if (!MOTHER_OP.test(own) || !(PARENT_WORD.test(own) || /\bfo[cb]\b/i.test(own))) return own;
+  const family = own.replace(OWN_PARENT, " ").replace(IN_LAW, "sister").replace(HER_FAMILY, "sister");
   const mother = family.search(HER_MOTHER), grown = family.search(ADULT);
   return grown >= 0 && grown < mother && !MOTHER_OP.test(family.replace(NO_BIRTH, " ")) ? family.replace(HER_MOTHER, "sister") : family;
 }

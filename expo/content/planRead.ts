@@ -37,6 +37,9 @@ export function planWords(c: GasCase): string | undefined {
   return at < 0 ? "" : withMasked({ ...c, history: [] }, c.planText!.slice(at + last.plan!.text.length));
 }
 
+/** "wt 5.8 kg" and no more words: a small child's own (S-804). */
+const ALONE = /^\s*(?:(?:wt|weight|weighs|now|today)[ \t:]*)+\d[\d.]* ?kg\s*(?:now|today)?\s*$/i;
+
 /** withNote for a note of an older Gas. "[NAME] small, 45 kg" may have been "foster mom small": no first weight for the case. */
 const withMasked = (c: GasCase, note: string) => withNote(c, pageSays(c).weight ? note : withoutNamed(note));
 
@@ -69,7 +72,7 @@ export function withNote(c: GasCase, clean: string, typed = clean, several = fal
   // A note that gives the patient no weight ("mom 31F 82 kg", "2 g if >80 kg") takes none away. Nobody a year old weighs
   // under 6 kg: "newborn 3.2 kg to NICU".
   const noted = weightSaid(joint(said, stand, ""));
-  if (!noted || (months(stand) >= 12 && parseFloat(kg(noted)!) < 6)) return written({ age: age ?? fits(ageSaid(line, words)), weight: has.weight });
+  if (!noted || (months(stand) >= 12 && parseFloat(kg(noted)!) < 6 && !ALONE.test(typed))) return written({ age: age ?? fits(ageSaid(line, words)), weight: has.weight });
   // The note's own age is not the patient's: only a weight said to be the one now can be.
   const ages = ownAges(line, words);
   const its = ages.trim() ? ageSaid(ages.slice(-clean.length)) : ageSaid(clean, typed);
