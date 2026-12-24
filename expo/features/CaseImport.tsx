@@ -3,7 +3,8 @@
  * identifier columns are dropped unread, every row is shown with what Gas would add, and nothing is written until
  * "Add N". Added cases go to "To confirm" so the resident checks each one. S-353: a resident first says which of them are
  * completely logged on ACGME. S-516: the same answer covers the cases of the list that are in Gas already and ready to file.
- * S-568: when the dates can be read two ways the resident says which first, and the text stays in memory until Add or Discard.
+ * S-568: when the dates can be read two ways the resident says which first. S-574: a row that by the time of Add looks like a
+ * case logged since is asked about first. For both the text stays in memory until Add or Discard.
  */
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -13,7 +14,6 @@ import {
   Button,
   Card,
   Check,
-  Choice,
   Field,
   Notice,
 } from "../components/ui";
@@ -22,6 +22,7 @@ import { acgmeCaseStore, acgmeSpellingStore, caseRecords, filingStore, homeResid
 import { addRows } from "../services/workspaceLog";
 import { sayListedOnAcgme } from "../services/filingAttempt";
 import {
+  asksAgain,
   asListed,
   certain,
   likeCases,
@@ -38,55 +39,29 @@ import {
 } from "../content/acgme/quickLog";
 import { readyToFile } from "../content/acgme/batch";
 import { asGiven, type AcgmeCase } from "../content/acgme/caseModel";
-import type { DateOrder, DateQuestion } from "../content/acgme/listDays";
+import { describeRemoved } from "../content/acgme/listCells";
+import type { DateOrder } from "../content/acgme/listDays";
+import { CHANGED, GONE, notYet, SKIPPED } from "../content/acgme/importLine";
 import { ANOTHER_LINE, answeredTitle, doubtLine, doubts, leftLine, markedNote, saidOn, whyLeft, type Answer } from "../content/acgme/onAcgme";
 import { optionLabelCap, wordFitCap } from "../content/toolLive";
 import { logView } from "../content/onboarding";
-import { dateTitle, dayTitleIn } from "../utils/dayTitle";
-import { describeFindings } from "../utils/deidentify";
+import { dayTitleIn } from "../utils/dayTitle";
 import { pickTextFile } from "../services/pickText";
 import { feel } from "../services/haptics";
 import { localDate } from "./QuickLog";
 import { useFilingReviews } from "./filing/useFilingReviews";
 import { cardTitle, factsLine as facts } from "./log/logListsModel";
+import { AtTop } from "./log/AtTop";
+import { DatesQuestion } from "./log/DatesQuestion";
 import { OnAcgmeQuestion } from "./log/OnAcgmeQuestion";
 import { useAddedNote } from "./log/useAddedNote";
 import { BOX, CARD, useRoom, WholeTxt } from "./log/WholeTxt";
 
-const SKIPPED: Record<Exclude<ImportRow["skip"], "not read" | "no date" | "two days" | undefined>, string> = {
-  "in log": "Already in your log: ",
-  "in trash": "In your Trash: ",
-  duplicate: "Skipped (duplicate): ",
-};
-
 const PASTE = "Or paste the case list";
-const GONE = "It looked like a case that is no longer in your log.";
-const CHANGED = "It looked like a case that has changed since. To compare them again, discard this list and read it again.";
 
 /** A check in a card, its label whole at every text size. */
 function CardCheck(p: { label: string; spoken: string; checked: boolean; onPress: () => void }) {
   return <Check flat {...p} labelNode={<WholeTxt less={CARD + BOX}>{p.label}</WholeTxt>} />;
-}
-
-/** S-568: one question for every date of the list, on one of them. */
-function DatesQuestion({ written, days, answer, onAnswer }: DateQuestion & { answer?: DateOrder; onAnswer: (order: DateOrder) => void }) {
-  const day = (order: string) => dateTitle(days.find((d) => d.order === order)!.day);
-  const options = days.map((d) => d.order);
-  const label = `Is ${written} ${options.map(day).join(" or ")}?`;
-  return (
-    <View style={{ gap: 8 }}>
-      <Choice
-        label={label}
-        options={options}
-        display={day}
-        value={answer ?? ""}
-        onChange={(o) => onAnswer(o as DateOrder)}
-        labelCap={(row, size) => optionLabelCap(options.map(day), row, size)}
-        titleCap={(row, size) => wordFitCap([label], row, size)}
-      />
-      <WholeTxt muted size={13}>Gas reads every date in the list the same way.</WholeTxt>
-    </View>
-  );
 }
 
 export default function CaseImport() {
@@ -95,8 +70,11 @@ export default function CaseImport() {
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [pasted, setPasted] = useState("");
   // With the log it was read against, so that the rows and the cases named on them change only by a tap here.
-  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; text: string; order?: DateOrder }) | null>(null);
-  const [note, tell] = useAddedNote("added");
+  const [read, setRead] = useState<(CaseList & { log: AcgmeCase[]; text: string; order?: DateOrder; again?: string; tried?: string[] }) | null>(null);
+  const [added, tell] = useAddedNote("added");
+  const note = read?.again || added;
+  /** S-582: the taps on Add that were answered: each answer is brought into view. */
+  const [taps, setTaps] = useState(0);
   const filed = useStore(filingStore);
   const reviews = useFilingReviews();
   const [anyway, setAnyway] = useState<ImportRow[]>([]);
@@ -111,9 +89,9 @@ export default function CaseImport() {
     setPicked([]);
   };
   const toggle = (xs: ImportRow[], r: ImportRow) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]);
-  const readList = (text: string, order?: DateOrder) => {
-    const list = readCaseList(text, cases, defaultsFrom(cases, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs, order);
-    setRead({ ...list, log: cases, text: list.question ? text : "", order });
+  const readNow = (text: string, order?: DateOrder, log = cases) => readCaseList(text, log, defaultsFrom(log, localDate()), undefined, trash.map((t) => t.case.caseId), homeResidency(), pairs, order);
+  const readList = (text: string, order?: DateOrder, again = "") => {
+    setRead({ ...readNow(text, order), log: cases, text, order, again });
     setPasted("");
     tell(null);
     setAnyway([]);
@@ -197,6 +175,14 @@ export default function CaseImport() {
   const undated = read ? read.rows.filter((r) => r.skip === "two days").length : 0;
   const unread = read ? read.rows.filter((r) => r.skip === "not read").length : 0;
   const skipped = read ? read.rows.length - adding.length - inLog - inTrash - undated - unread : 0;
+  const counts = [
+    `${adding.length} to add`,
+    inLog ? `${inLog} already in your log` : "",
+    inTrash ? `${inTrash} in your Trash` : "",
+    undated ? `${undated} with an unclear date` : "",
+    skipped || !(inLog || inTrash || undated || unread) ? `${skipped} skipped` : "",
+    unread ? `${unread} not read` : "",
+  ].filter(Boolean).join(" · ");
   const fromGas = read?.columns.some((c) => c.as === "gas");
   const dropped = read
     ? read.columns.filter((c) => c.as === "dropped").map((c) => c.header)
@@ -210,7 +196,7 @@ export default function CaseImport() {
     <Accordion title="Import a case list">
       {/* S-517: at the largest text sizes no word on this screen breaks inside itself. */}
       <FooterTextScale.Provider value={optionLabelCap([go, "Choose", "Discard"], inCard)}>
-      {note ? <Notice>{note}</Notice> : null}
+      {note ? <AtTop key={taps} say={note} below={12}><Notice><WholeTxt less={CARD}>{note}</WholeTxt></Notice></AtTop> : null}
       {!read ? (
         <Card>
           <WholeTxt less={CARD} muted size={13}>
@@ -238,22 +224,15 @@ export default function CaseImport() {
         </Card>
       ) : (
         <View style={{ gap: 12 }}>
+          {/* S-618: a pasted list was read far down the page, at the end of what was pasted. */}
+          <AtTop say={counts}>
           <Card tone={dropped.length || findings.length || unread ? "amber" : "blue"}>
             <WholeTxt less={CARD} bold>
-              {[
-                `${adding.length} to add`,
-                inLog ? `${inLog} already in your log` : "",
-                inTrash ? `${inTrash} in your Trash` : "",
-                undated ? `${undated} with an unclear date` : "",
-                skipped || !(inLog || inTrash || undated || unread) ? `${skipped} skipped` : "",
-                unread ? `${unread} not read` : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              {counts}
             </WholeTxt>
             {dropped.length ? <WholeTxt less={CARD} size={13}>{`Columns dropped unread: ${dropped.join(", ")}`}</WholeTxt> : null}
             {findings.length ? (
-              <WholeTxt less={CARD} size={13}>{`Removed from other cells: ${describeFindings(findings)}`}</WholeTxt>
+              <WholeTxt less={CARD} size={13}>{`Removed from other cells: ${describeRemoved(findings)}`}</WholeTxt>
             ) : null}
             <WholeTxt less={CARD} muted size={13}>
               {fromGas
@@ -263,7 +242,9 @@ export default function CaseImport() {
                     .map((c) => `${c.header} → ${c.as}`)
                     .join(", ")}`}
             </WholeTxt>
+            {read.because ? <WholeTxt less={CARD} muted size={13}>{`Read as ${read.because.order} first, because of ${read.because.written}.`}</WholeTxt> : null}
           </Card>
+          </AtTop>
           {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => readList(read.text, order)} /> : null}
           {asks && !open && adding.length + can.length ? (
             <OnAcgmeQuestion n={adding.length + can.length} here={can.length} doubt={doubtLine(adding.map(asListed))} answer={answer} onAnswer={say} />
@@ -376,15 +357,26 @@ export default function CaseImport() {
               title={go}
               disabled={asks && !!adding.length && !answer}
               action={async () => {
+                // Without the rows of this list that a try before this one saved: adding one of them again changes nothing.
+                const mine = new Set(read.tried);
+                const others = cases.filter((c) => !mine.has(c.caseId));
+                const since = (label: string) => !asRead.has(label) || changed(label);
+                const ask = read.log === cases ? [] : asksAgain(adding, read.rows, readNow(read.text, read.order, others).rows, others, since);
+                if (ask.length) {
+                  readList(read.text, read.order, notYet(ask));
+                  return setTaps((n) => n + 1);
+                }
                 // The cases already here first: if one write fails, none is in Gas twice.
                 const marked = mark.length ? await sayListedOnAcgme(caseRecords, mark.map((r) => caseOfRow(r)!.is), new Date(), today) : [];
                 const clean = adding.map((r) => cleanPrivateFields(caseOf(r), staffNames(cases, r.draft)).case);
+                setRead({ ...read, tried: [...(read.tried ?? []), ...clean.map((c) => c.caseId)] });
                 await filingStore.load();
                 const said = on.map((r) => r.draft.caseId);
                 await addRows(caseRecords, clean, maybeSent, said);
                 feel("caseImported");
                 setRead(null);
                 tell({ ids: clean.map((c) => c.caseId), said, also: [markedNote(marked.length), answer === "No" ? "" : left].filter(Boolean).join(" ") });
+                setTaps((n) => n + 1);
               }}
             />
           ) : null}

@@ -150,7 +150,7 @@ test("S-299: a case in the Trash is not added again by an import, so it can stil
     caseImport.readCaseList(other, [], defaults, () => 0.42, taken).rows[0].draft.caseId;
   assert.notEqual(label([label([])]), label([]));
   const screen = flat("features/CaseImport.tsx");
-  assert.match(screen, /readCaseList\( ?text, cases, defaultsFrom\(cases, localDate\(\)\), undefined, trash\.map\(\(t\) => t\.case\.caseId\), homeResidency\(\), pairs, order\)/);
+  assert.match(screen, /log = cases\) => readCaseList\( ?text, log, defaultsFrom\(log, localDate\(\)\), undefined, trash\.map\(\(t\) => t\.case\.caseId\), homeResidency\(\), pairs, order\)/);
   assert.match(screen, /in your Trash/);
 });
 

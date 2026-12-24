@@ -1,0 +1,53 @@
+{
+  "about": "S-592: 100 synthetic cells of a pasted list's attending and site columns, written on 23 Dec 2026 before the rule and scored once. Every name and number is made up.",
+  "convention": "keep = the cell stays as written; refuse = it is left empty and owed. Refuse, in both columns: a record, account or visit number; an age (with or without the sex, in figures); a date; a phone or pager number or an email; a word that says it is the patient. Refuse, in Site only: a person's name with nothing else, a given name and a surname in either order, an initial and a surname, or a title and a surname. Keep, in Attending: any clinician's name in any spelling, with its titles, role or room. Keep, in Site: a hospital, campus, ward, city or room by its short name. Cells with the word Hospital, Clinic or Medical Center, which the de-identifier already takes out (S-566), are not in the set.",
+  "site": {
+    "refuse": [
+      "John Smith", "Jane Doe", "Smith, John", "DOE, JANE", "MARIA LOPEZ", "robert chen", "Emily R. Carter", "J. Whitfield", "Whitfield, J", "Mrs. Abernathy",
+      "Michael O'Rourke", "Aisha Khan", "Thomas Mc Bride", "Priya Raman", "William Baker Jr", "MRN 4482013", "Acct 99120345", "Main OR MRN 5521876", "67F", "Parkland 54 yo male",
+      "Jane Doe 67F", "M 71", "DOB 3/14/1961", "12/02/2026", "214-555-0143", "Main (555) 010-2233", "pt John Smith", "Susan Miller 3/4/58"
+    ],
+    "keep": [
+      "Main", "Main OR", "North", "North Campus", "Parkland", "VA", "Children's", "UT Southwestern", "Clements", "Zale",
+      "St. Paul", "St. Mary's", "Mount Sinai", "Methodist", "Presbyterian Dallas", "Baylor", "Cedars", "Ben Taub", "Henry Ford", "Outpatient Surgery",
+      "OB / L&D", "ASC", "OR 12", "Cath lab", "Endo suite 3", "Tower 2", "5 West", "Jackson Memorial", "Lincoln Park", "Community East"
+    ]
+  },
+  "attending": {
+    "refuse": [
+      "Jane Doe 67F MRN 123456", "John Smith 45M", "MRN 7781203", "Dr. Okafor MRN 2210987", "Okafor 72 yo", "72 y/o female", "Smith DOB 1/2/1950", "Dr. Lee 555-014-2299", "Lee, pager 214-555-0172", "amy.lee@example.org",
+      "12/14/2026", "Dr. Patel 12/14/2026", "Patient: Mary Jones", "Doe, Jane 8/9/1949", "FIN 300298811", "81M hip fracture", "Garcia, acct# 5567120", "Gomez 6 month old", "CSN 440098123", "Pt Harold Finch", "M 64", "Lin 3 wk old"
+    ],
+    "keep": [
+      "Dr. Okafor", "Okafor", "Ada Okafor", "Okafor, Ada", "Okafor, Ada MD", "A. Okafor", "OKAFOR, ADA", "ada okafor", "Ana García-López", "O'Brien",
+      "Dr. May", "April June", "Dr. March", "J. August", "Van der Berg", "Smith (cardiac)", "Lee / Patel", "Smith, John A., M.D., Ph.D.", "Attending B", "Dr. Young"
+    ]
+  },
+  "second": {
+    "about": "110 more cells, by the same convention, written on 23 Dec 2026 after the first review and before the rule was mended: ages joined to their unit or sex, names with the surname first or beside a room, hospitals that go by a person's name, and rooms by a letter. Scored once: 2 wrong, both refused (Pod 2M, Mother Frances) and none kept that should not be. Pod 2M was mended after that; Mother Frances is still refused, for the de-identifier reads a name after a relative.",
+    "site": {
+      "refuse": [
+        "Carter Denise", "NGUYEN LINDA", "patel rohan", "Okoro Samuel", "Kim Susan A", "Ramirez Carlos J.", "Fischer Anna", "WALKER JAMES", "Brooks Tina", "Hughes Peter",
+        "OR 7 Laura Bennett", "Laura Bennett OR 7", "Bed 12 Marcus Reid", "Marcus Reid 2", "Rm 5: Diane Foster", "PACU 3 - Kevin Marsh", "Kevin Marsh / Main", "Main / Kevin Marsh", "Theo Marsh (Main)", "Main (Theo Marsh)",
+        "Helen Marsh, OR 4", "Main, Helen Marsh", "#3 Helen Marsh", "Marsh Helen 14", "Marsh, Helen OR 2", "58-year-old", "58 year-old man", "Main 58yoF", "Parkland 7-month-old", "58 YOM",
+        "58y/oF", "9-day-old girl", "North 58-yo", "58 lady", "Main 33 y.o. f", "OR 2 58F", "Tower 58M", "Floor 3 M 58", "Bay 4 Rita Cole", "Cole Rita bay 4"
+      ],
+      "keep": [
+        "Audie L. Murphy VA", "Malcom Randall VA", "John D. Dingell VA", "Ralph H. Johnson VA", "Clement J. Zablocki VA", "Alta Bates", "Loma Linda", "Moses Cone", "Arnold Palmer", "Helen DeVos",
+        "Monroe Carell", "Alfred duPont", "Albert Einstein", "Emory Clifton", "Kaiser Vallejo", "Banner Gilbert", "OR 6F", "Floor M3", "Pod 2M", "Unit F4",
+        "Level 5", "Bldg 7 OR 2", "Memorial Hermann", "Duke Raleigh", "Legacy Emanuel", "Mother Frances", "Queen Elizabeth", "Prince Charles", "Sinai Grace", "Royal Prince Alfred",
+        "4 East", "Main 3", "Zale 2", "Mary Washington 3", "Grace 5", "Northwestern Prentice", "Barnes 12", "Tower 3 North", "OR 1 - Main", "Main (OR 5)"
+      ]
+    },
+    "attending": {
+      "refuse": [
+        "Rita Cole 58yoF", "Cole 58-year-old woman", "Cole 58YOM", "Patel 6-month-old", "Lee pt 58yoM", "Rita Cole 58 lady", "Cole 2-day-old", "Okafor 58-yo F", "Cole, 58 y/o F", "Cole fifty-eight year old",
+        "Cole 58y", "Cole/58F", "Cole 58yowm", "Cole 58 yr M", "Cole female 58"
+      ],
+      "keep": [
+        "Dr. Yo", "Dr. Man", "Dr. Boy", "Lady Smith", "Dr. Goodman", "Okafor 2", "Dr. Manning", "Dr. Young-Old", "Yost", "M. Day",
+        "Dr. Weeks", "Dr. Yearwood", "F. Moon", "Okafor (room 3)", "Cole Rita"
+      ]
+    }
+  }
+}

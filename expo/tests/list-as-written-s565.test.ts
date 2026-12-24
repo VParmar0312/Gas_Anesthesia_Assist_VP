@@ -13,7 +13,7 @@ import { countedCases, progressLog } from "../content/cases";
 import * as logListsModel from "../features/log/logListsModel";
 import { row } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, press, screen, textIn } from "./helpers/screen";
+import { appStores, DRAWN, press, screen, textIn } from "./helpers/screen";
 
 const DAY = "2026-12-23";
 type Data = ReturnType<typeof appStores>["data"];
@@ -28,7 +28,7 @@ async function open(t: TestContext, log: AcgmeCase[] = [], disk = new Disk()) {
   return data;
 }
 function importer(data: Data) {
-  const s = screen("features/CaseImport.tsx", data, { "features/QuickLog": { localDate: () => DAY }, "features/log/logListsModel": logListsModel });
+  const s = screen("features/CaseImport.tsx", data, { "features/QuickLog": { localDate: () => DAY }, "features/log/logListsModel": logListsModel, "features/log/DatesQuestion": DRAWN });
   const draw = () => s.draw();
   const part = (type: string) => draw().find((n) => n.type === type)?.props;
   return {

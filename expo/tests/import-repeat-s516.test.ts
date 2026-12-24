@@ -15,7 +15,7 @@ import { countedCases, countsTowardProgress, notCountedLine, notCountedYet, prog
 import { toFinish } from "../content/todayCases";
 import * as logListsModel from "../features/log/logListsModel";
 import * as filingAttempt from "../services/filingAttempt";
-import { confirmLogged, takeSpelling } from "../services/workspaceLog";
+import { addRows, confirmLogged, takeSpelling } from "../services/workspaceLog";
 import { byWord, filed, heldBy, page, row, submitted } from "./helpers/cases";
 import { Disk } from "./helpers/iosStorage";
 import { appStores, press, screen, textIn } from "./helpers/screen";
@@ -598,8 +598,6 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
       if (!chosen.length) return;
       const own = n(4) === 0;
       const unnamed = !own && corrects && n(4) === 0;
-      const before = now(data);
-      const inLog = new Set(before.log.map((c) => who.get(c.caseId)!.n));
       const label = (p: Patient) => `G-P${phone % 9}${"ABCDEFGHJKLM"[p.n]}22`;
       const text = own
         ? acgmeCasesCsv(chosen.map((p) => row(label(p), p.date, { procedure: p.what, asa: p.asa, attending: p.who, site: p.site, ...(p.unsure ? { reconcile: [`${UNSURE}ASA class`] } : {}) } as never)), n(2) > 0)
@@ -609,57 +607,88 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
       const s = importer(data);
       await s.read(text);
       const at = (spoken: string) => chosen[Number(/Line (\d+)/.exec(spoken)![1]) - 2];
+      const lineOf = (spoken: string) => Number(/Line (\d+)/.exec(spoken)![1]);
       // The resident knows the patients. Two alike in every column stand for each other.
       const like = (p: Patient) => patients.filter((x) => x.date === p.date && x.what === p.what && x.asa === p.asa && x.who === p.who && x.site === p.site);
-      const missing = new Map(chosen.map((p) => [like(p)[0].n, like(p).filter((x) => chosen.includes(x) && !inLog.has(x.n))]));
-      const adds = new Map<number, Patient>();
-      const free = (p: Patient) => missing.get(like(p)[0].n)!.shift();
-      const same = s.checks("Same case: leave it out").map((c) => c.spoken as string);
-      const maybe = s.checks("Another patient: add it").map((c) => c.spoken as string);
-      const lineOf = (spoken: string) => Number(/Line (\d+)/.exec(spoken)![1]);
-      const flagged = new Set([...same, ...maybe].map(lineOf));
-      const by = new Set(own ? chosen.flatMap((p, i) => (before.log.some((c) => c.caseId === label(p)) ? [i + 2] : [])) : []);
-      // A row with no notice at all is added: it must be a patient who is not in the log.
-      chosen.forEach((p, i) => {
-        if (flagged.has(i + 2) || by.has(i + 2)) return;
-        const x = free(p);
-        assert.ok(x, `phone ${phone}: ${p.what} ${p.date} would be added twice with no notice\n${done.join("\n")}\n${text}`);
-        adds.set(i + 2, x);
-      });
-      // First, for a tap here can name another case on a row, and its tick goes then.
-      for (const spoken of maybe) {
-        const x = free(at(spoken));
-        if (!x) continue;
-        s.checks("Another patient: add it").find((c) => c.spoken === spoken)!.onPress();
-        adds.set(lineOf(spoken), x);
-        saw("another patient");
-      }
-      const extra = new Set<number>();
-      for (const spoken of same) {
-        const x = free(at(spoken));
-        if (x) adds.set(lineOf(spoken), x);
-        else if (n(5) > 0) {
-          s.checks("Same case: leave it out").find((c) => c.spoken === spoken)!.onPress();
-          saw("left out");
-        } else {
-          extra.add(lineOf(spoken));
-          adds.set(lineOf(spoken), at(spoken));
-          saw("added after the notice");
+      /** The resident answers every row of the list on the screen, against the log as it is. */
+      const answerList = () => {
+        const before = now(data);
+        const inLog = new Set(before.log.map((c) => who.get(c.caseId)!.n));
+        const missing = new Map(chosen.map((p) => [like(p)[0].n, like(p).filter((x) => chosen.includes(x) && !inLog.has(x.n))]));
+        const adds = new Map<number, Patient>();
+        const free = (p: Patient) => missing.get(like(p)[0].n)!.shift();
+        const same = s.checks("Same case: leave it out").map((c) => c.spoken as string);
+        const maybe = s.checks("Another patient: add it").map((c) => c.spoken as string);
+        const flagged = new Set([...same, ...maybe].map(lineOf));
+        const by = new Set(own ? chosen.flatMap((p, i) => (before.log.some((c) => c.caseId === label(p)) ? [i + 2] : [])) : []);
+        // A row with no notice at all is added: it must be a patient who is not in the log.
+        chosen.forEach((p, i) => {
+          if (flagged.has(i + 2) || by.has(i + 2)) return;
+          const x = free(p);
+          assert.ok(x, `phone ${phone}: ${p.what} ${p.date} would be added twice with no notice\n${done.join("\n")}\n${text}`);
+          adds.set(i + 2, x);
+        });
+        // First, for a tap here can name another case on a row, and its tick goes then.
+        for (const spoken of maybe) {
+          const x = free(at(spoken));
+          if (!x) continue;
+          s.checks("Another patient: add it").find((c) => c.spoken === spoken)!.onPress();
+          adds.set(lineOf(spoken), x);
+          saw("another patient");
         }
-      }
-      if (!s.question()) return;
-      const answer = ["Yes, all", "No", "Some"][n(3)];
-      const one = s.question()!.n === 1 && answer === "Some" ? "Yes, all" : answer;
-      s.question()!.onAnswer(one);
-      const off = new Set<number>();
-      if (one === "Some")
-        for (const c of s.checks("On ACGME")) {
-          if (n(2)) c.onPress();
-          else off.add(lineOf(c.spoken));
+        const extra = new Set<number>();
+        for (const spoken of same) {
+          const x = free(at(spoken));
+          if (x) adds.set(lineOf(spoken), x);
+          else if (n(5) > 0) {
+            s.checks("Same case: leave it out").find((c) => c.spoken === spoken)!.onPress();
+            saw("left out");
+          } else {
+            extra.add(lineOf(spoken));
+            adds.set(lineOf(spoken), at(spoken));
+            saw("added after the notice");
+          }
         }
-      done.push(`${own ? "own list" : unnamed ? "list with no procedure" : "list"}, ${one}: ${s.go()?.title}`);
+        if (!s.question()) return undefined;
+        const answer = ["Yes, all", "No", "Some"][n(3)];
+        const one = s.question()!.n === 1 && answer === "Some" ? "Yes, all" : answer;
+        s.question()!.onAnswer(one);
+        const off = new Set<number>();
+        if (one === "Some")
+          for (const c of s.checks("On ACGME")) {
+            if (n(2)) c.onPress();
+            else off.add(lineOf(c.spoken));
+          }
+        done.push(`${own ? "own list" : unnamed ? "list with no procedure" : "list"}, ${one}: ${s.go()?.title}`);
+        return { adds, extra, off };
+      };
+      let answered = answerList();
+      // S-574: a patient of the list who is not in the log yet is logged by hand while the list is open.
+      const here = new Set(now(data).log.map((c) => who.get(c.caseId)!.n));
+      const byHand = corrects && n(3) === 0 ? chosen.find((p) => !here.has(p.n)) : undefined;
+      if (byHand && answered) {
+        const id = `G-H${"ABCDEFGHJKLM"[byHand.n]}${"23456789"[done.length % 8]}${"ABCDEFGH"[phone % 8]}2`;
+        if (now(data).log.some((c) => c.caseId === id)) return;
+        // As the resident gives it: the ASA class can be another one than the list's.
+        const asa = n(3) ? byHand.asa : 1 + (byHand.asa % 4);
+        await addRows(data.caseRecords, [row(id, byHand.date, { procedure: byHand.what, asa, attending: byHand.who, site: byHand.site } as never)]);
+        who.set(id, byHand);
+        settled.add(id);
+        done.push(`${byHand.what} ${byHand.date} logged by hand`);
+        saw("logged while the list was open");
+      }
+      let before = now(data);
       if (!s.go()) return;
       await s.go()!.action();
+      if (/^Not added yet/.test(s.note())) {
+        assert.deepEqual(now(data), before, `phone ${phone}: nothing is written before the new answers`);
+        saw("asked again");
+        answered = answerList();
+        before = now(data);
+        if (!s.go()) return;
+        await s.go()!.action();
+      }
+      const { adds, extra, off } = answered!;
       const after = now(data);
       const fresh = after.log.filter((c) => !before.log.some((b) => b.caseId === c.caseId));
       const lines = [...adds.keys()].sort((a, b) => a - b);
@@ -741,5 +770,5 @@ test("S-516, generated phones: no case is in Gas twice unless added after the no
       for (const s of Object.values(is.filing)) assert.ok(s.status === "byWord" || s.status === "held" || s.status === "ready" || s.status === "draft", `${s.status}: nothing is ever filed from a list, ${why}`);
     }
   }
-  for (const what of ["marked", "left out", "added after the notice", "another patient", "spelled", "forgotten", "restored", "asa", "ageBand", "anesthesia", "category"]) assert.ok(seen[what] >= 5, `${what}: ${seen[what]}`);
+  for (const what of ["marked", "left out", "added after the notice", "another patient", "logged while the list was open", "asked again", "spelled", "forgotten", "restored", "asa", "ageBand", "anesthesia", "category"]) assert.ok(seen[what] >= 5, `${what}: ${seen[what]}`);
 });

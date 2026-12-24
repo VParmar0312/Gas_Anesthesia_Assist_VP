@@ -22,8 +22,8 @@ const YEAR_MONTH = new RegExp(`^(\\d{4})${GAP}*${MONTH}${GAP}*(\\d{1,2})$`, "i")
 
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const WEEKDAY = /^(sun|mon|tue|wed|thu|fri|sat)(?:day|s|sday|nesday|rs?|rsday|urday)?\.?,?\s+/i;
-/** A time after the date, and the zone it is in. */
-const TIME = /(?:T|,?\s+(?:at\s+)?)(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?|(?:[01]\d|2[0-3])[0-5]\d)\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2})?$/i;
+/** A time after the date, and the zone it is in. S-594: Oracle writes "01-DEC-26 07.30.00.000000 AM". */
+const TIME = /(?:T|,?\s+(?:at\s+)?)(\d{1,2}[:.]\d{2}(?:[:.]\d{2}(?:\.\d+)?)?(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?|(?:[01]\d|2[0-3])[0-5]\d)\s*(Z|UTC|GMT|[+-]\d{2}:?\d{2})?$/i;
 
 /** `thisYear`: a year of two figures is ten years back at most and one ahead; without it any will do. */
 function inFigures(text: string, thisYear?: number): Reading[] {
@@ -69,25 +69,40 @@ export const isListDate = (cell: string): boolean => readings(cell).all.length >
 /** The one question for the whole list, on one of its dates. */
 export type DateQuestion = { written: string; days: { order: DateOrder; day: string }[] };
 
+/** S-594: the order that a header names: "Date (MM/DD/YYYY)", "Date (day/month/year)". */
+export function statedOrder(header: string): DateOrder | undefined {
+  const [M, D, Y] = ["(?:m{1,3}|month)", "(?:d{1,2}|day)", "(?:y{4}|y{1,2}|year)"];
+  const says = (...parts: string[]) => new RegExp(`(?<![a-z])${parts.join("[\\s/._-]*")}(?![a-z])`, "i").test(header);
+  return says(M, D, Y) ? "month" : says(D, M, Y) ? "day" : says(Y, M, D) ? "year" : undefined;
+}
+
+/** Which part every date was read with first, and the date that shows it. */
+export type DatesRead = { order: DateOrder; written: string };
+
 const distinct = (all: readonly Reading[]) => [...new Set(all.map((r) => r.day))];
 
 /**
  * The days of a column's cells: none for no date, one, or more when it cannot be told. An order counts only when it gives a
  * date for every cell in figures; a column with dates in two orders is not guessed. `asked`: the cells the question is about.
+ * `because` (S-594): the date that shows the month is not first, when others could have been read another way.
  */
 export function listDays(
   cells: readonly string[],
   thisYear: number,
   said?: DateOrder,
-): { days: string[][]; asked: boolean[]; question?: DateQuestion } {
+  /** What the header says (statedOrder). */
+  stated?: DateOrder,
+): { days: string[][]; asked: boolean[]; question?: DateQuestion; because?: DatesRead } {
   const read = cells.map((c) => readings(c, thisYear));
-  const orders = (["month", "day", "year"] as const).filter((o) =>
-    read.every(({ all }) => !all.some((r) => r.order) || all.some((r) => r.order === o)),
-  );
+  const fits = ({ all }: { all: Reading[] }, o: DateOrder) => !all.some((r) => r.order) || all.some((r) => r.order === o);
+  const could = (["month", "day", "year"] as const).filter((o) => read.every((r) => fits(r, o)));
+  const orders = stated && could.includes(stated) ? [stated] : could;
   const by = (all: readonly Reading[], open: readonly DateOrder[]) =>
     open.length ? all.filter((r) => !r.order || open.includes(r.order)) : all;
   const asked = read.map(({ all }) => orders.length > 1 && distinct(by(all, [orders[0]])).join() !== distinct(by(all, orders)).join());
   const first = read[asked.indexOf(true)];
+  const [only] = orders;
+  const decided = could.length === 1 && only !== "month" && only !== stated && read.some(({ all }) => distinct(all).length > distinct(by(all, orders)).length);
   return {
     days: read.map(({ all }) => distinct(by(all, said ? [said] : orders))),
     asked,
@@ -95,5 +110,6 @@ export function listDays(
       written: first.written,
       days: orders.map((order) => ({ order, day: by(first.all, [order]).at(-1)!.day })),
     },
+    because: decided ? { order: only, written: read.find((r) => !fits(r, "month"))!.written } : undefined,
   };
 }

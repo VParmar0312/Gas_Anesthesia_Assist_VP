@@ -722,7 +722,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/my-checklists/[id].tsx: <Notice appear> <View style={{ flexDirection: \"row\", alignItems: \"center",
       "app/my-checklists/[id].tsx: <Notice appear> {`Deleted “${titleOf(deleted.list)}”.` + (() => { const ",
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
-      "features/CaseImport.tsx: <Notice> {note}",
+      "features/CaseImport.tsx: <Notice> <WholeTxt less={CARD}>{note}</WholeTxt>",
       "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",
       "features/FilingReminder.tsx: <Notice> {note}",
       "features/Recovery.tsx: <Notice> {message}",
