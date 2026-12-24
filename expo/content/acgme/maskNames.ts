@@ -2,19 +2,17 @@
  * What a typed line, a pasted note and an imported procedure cell keep of the text: every name and other identifier the
  * de-identifier, the board reader and the later-names rules find is masked. No I/O.
  */
-import { boardAge, boardPatientNames, caseWords, namesAfterAge, parseBoardLine, sexedAges } from "./board";
+import { boardAge, boardPatientNames, caseWords, endsDiagnosis, isHeading, namesAfterAge, parseBoardLine, sexedAges } from "./board";
 import { knownWord, mayBeName, setupPhrase } from "./laterNames";
 import { findProcedure } from "./parsePlan";
-import { savedName } from "./savedName";
+import { joinNames, readPeople } from "./savedName";
 import {
   deidentify,
   DIGIT,
   findIdentifiers,
-  type Finding,
   oneApostrophe,
   oneSpelling,
   ORDINAL,
-  patientBefore,
   plainLetters,
   TEENS,
   TENS,
@@ -36,6 +34,7 @@ export function ageOf(line: string) {
 // As in firstDetailBuildText, mask those spans before the note reader splits a name.
 function maskInput(raw: string, staff: string[]) {
   const spans = findIdentifiers(raw, staff);
+  const { people } = readPeople(raw, staff, isHeading);
   let offset = 0;
   const lines = raw.split("\n");
   for (const line of lines) {
@@ -57,15 +56,12 @@ function maskInput(raw: string, staff: string[]) {
       const inWord = (at: number) =>
         /^\p{L}{2}$/u.test(line.slice(at - 1, at + 1)) ||
         /^\p{L}{2}$/u.test(line.slice(at + word.length - 1, at + word.length + 1));
-      // S-631: in "PATIENT LEE FOR TKA, ATTENDING LEE" the second Lee is the saved attending, not the patient's name again.
-      const patientToo = f.type === "NAME" && [...line.matchAll(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))].some((m) => patientBefore(line.slice(0, m.index), line.slice(m.index + word.length)));
-      const attending = new Set(patientToo ? staff.flatMap((name) => savedName(line, name, staff).map((m) => m.index)) : []);
       for (
         let at = line.indexOf(word);
         at >= 0;
         at = line.indexOf(word, at + word.length)
       )
-        if (f.type !== "NAME" || !(inWord(at) || attending.has(at))) spans.push({
+        if (f.type !== "NAME" || !inWord(at)) spans.push({
           ...f,
           start: offset + at,
           end: offset + at + word.length,
@@ -90,14 +86,7 @@ function maskInput(raw: string, staff: string[]) {
         });
     offset += line.length + 1;
   }
-  // Use the union. Masking a fragment first can otherwise expose the rest of a
-  // longer finding from the other reader. Neither wording nor offsets are kept.
-  const merged: Finding[] = [];
-  for (const f of spans.sort((a, b) => a.start - b.start)) {
-    const prev = merged.at(-1);
-    if (!prev || prev.end <= f.start) merged.push(f);
-    else prev.end = Math.max(prev.end, f.end);
-  }
+  const merged = joinNames(raw, spans, people);
   let masked = raw;
   for (const f of merged.reverse())
     masked =
@@ -121,9 +110,13 @@ const partCase = (text: string) =>
  * Where they are the case, a bar parts them from the age, as above. */
 function partTitle(raw: string, staff: string[]): string {
   let text = raw;
-  for (const f of findIdentifiers(raw, staff).reverse())
-    if (f.type === "NAME" && /^\s+\d/.test(raw.slice(f.end)) && caseWords(f.text.split(/\s+/), raw.slice(0, f.start)))
-      text = `${text.slice(0, f.end)} |${text.slice(f.end)}`;
+  for (const f of findIdentifiers(raw, staff).reverse()) {
+    if (f.type !== "NAME" || !/^\s+\d/.test(raw.slice(f.end))) continue;
+    // S-661: of "RECTAL CANCER WALKER 61F" only the last word is the patient.
+    const diagnosis = [...f.text.matchAll(/\s+/g)].map((m) => f.start + m.index).findLast((at) => endsDiagnosis(raw.slice(0, at)));
+    const at = caseWords(f.text.split(/\s+/), raw.slice(0, f.start)) ? f.end : diagnosis;
+    if (at) text = `${text.slice(0, at)} |${text.slice(at)}`;
+  }
   return text;
 }
 

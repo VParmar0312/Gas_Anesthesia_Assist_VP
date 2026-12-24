@@ -21,7 +21,7 @@ The 95% lower bound is the Wilson score interval (z = 1.96). It assumes fresh li
 
 These synthetic examples have been used for tuning (first-detail-blind only after its one blind score). File names containing heldout reflect the original split. They do not constitute independent validation. Do not pool sets to hide a miss.
 
-### plan-golden · rules-2026-12-23a
+### plan-golden · rules-2026-12-24a
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
@@ -37,7 +37,7 @@ These synthetic examples have been used for tuning (first-detail-blind only afte
 
 Zero-based fixture rows with mismatches include 19.
 
-### plan-heldout · rules-2026-12-23a
+### plan-heldout · rules-2026-12-24a
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
@@ -51,7 +51,7 @@ Zero-based fixture rows with mismatches include 19.
 | plan-heldout · setup | 24/24 | 86.2% | 90% | Meets |
 | plan-heldout · attending | 24/24 | 86.2% | 95% | Meets |
 
-### plan-heldout2 · rules-2026-12-23a
+### plan-heldout2 · rules-2026-12-24a
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
@@ -65,7 +65,7 @@ Zero-based fixture rows with mismatches include 19.
 | plan-heldout2 · setup | 24/24 | 86.2% | 90% | Meets |
 | plan-heldout2 · attending | 24/24 | 86.2% | 95% | Meets |
 
-### plan-heldout3 · rules-2026-12-23a
+### plan-heldout3 · rules-2026-12-24a
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
@@ -79,7 +79,7 @@ Zero-based fixture rows with mismatches include 19.
 | plan-heldout3 · setup | 24/24 | 86.2% | 90% | Meets |
 | plan-heldout3 · attending | 24/24 | 86.2% | 95% | Meets |
 
-### plan-heldout4 · rules-2026-12-23a
+### plan-heldout4 · rules-2026-12-24a
 
 | Check | Correct | 95% lower bound | Target | Result |
 |---|---:|---:|---:|---|
@@ -93,7 +93,7 @@ Zero-based fixture rows with mismatches include 19.
 | plan-heldout4 · setup | 24/24 | 86.2% | 90% | Meets |
 | plan-heldout4 · attending | 24/24 | 86.2% | 95% | Meets |
 
-### first-detail-golden · rules-2026-12-23a
+### first-detail-golden · rules-2026-12-24a
 
 Start a case does not extract height or weight on this path. Omit those fields. Resident confirmation of ASA and emergency status receives no automatic credit.
 
@@ -109,7 +109,7 @@ Until 23 Dec 2026 this set was scored through the reader of pasted boards, which
 | first-detail-golden · setup | 24/24 | 86.2% | 90% | Meets |
 | first-detail-golden · attending | 24/24 | 86.2% | 95% | Meets |
 
-### first-detail-blind · rules-2026-12-23a
+### first-detail-blind · rules-2026-12-24a
 
 Written and hashed before the rules changed, then scored once on 23 Dec 2026 after they were frozen. The agent that changed the rules also wrote these lines, so an independent writer has not checked them. The writer already knew one planned rule (a mask or inhalational induction is General), and lines 47 and 48 test it: without that rule anesthesia is 77/80. That one blind score was 79/80 for anesthesia; the miss, line 54 (an epidural hematoma read as an epidural), was mended later the same day (S-546), so the counts below are no longer blind. Only the three fields below are labeled.
 

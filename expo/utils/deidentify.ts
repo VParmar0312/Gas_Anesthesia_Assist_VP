@@ -63,6 +63,12 @@ export function plainLetters(text: string): string {
 const OTHER_APOSTROPHE = /[\u02bb\u02bc\u2018\u2032`´](?<=\p{L}\p{M}*.)(?=\p{L})/gu;
 /** S-460: every kind of apostrophe as one, letter for letter, to compare a typed name with a saved staff name. */
 export const oneApostrophe = (text: string): string => text.replace(OTHER_APOSTROPHE, "’").replace(/'/g, "’");
+/** Each letter without its accent, letter for letter: "Muñoz" is typed "Munoz" too, and "Müller" is no "Meller" (S-480). */
+export const baseLetters = (text: string): string =>
+  oneApostrophe(text).replace(/[^\x00-\x7f’]/g, (c) => ({ ø: "o", Ø: "O", ł: "l", Ł: "L", đ: "d", Đ: "D" })[c] ?? c.normalize("NFD")[0]);
+/** A saved staff name as it is looked for in a text: "Dr Lee x5521" is Lee (S-665). */
+export const staffName = (name: string): string =>
+  baseLetters(name.trim()).toLowerCase().replace(/^(?:dr|prof)\b\.?\s*(?=\p{L})/u, "").replace(/(?<=\p{L}{2}),?\s+(?:x|ext|pager|pgr|phone|cell)\b\W*\d.*$|(?<=\p{L}{2}),?\s+x?\d{3,}$/u, "");
 /** S-455: typed text with each accent on its letter, whichever keyboard wrote it, and one kind of apostrophe and hyphen
  * inside a word. The readers call it first, so a name has one spelling in all of them. S-460: a long run of blanks,
  * which is slow to read, becomes two spaces (the board reads those as a column gap) or one tab. */
@@ -601,6 +607,7 @@ const NOT_NAME = new Set(
     "htn dm dm1 dm2 t1dm t2dm ckd esrd osa gerd cad afib pe dvt mi cva tia ards aki icu pacu or er ed bmi mg mcg ml " +
     "kg cm ns lr prbc ffp plt cryo inr ptt hgb hct bmp cbc abg vbg map sbp dbp hr rr gcs glp sglt2 ace arb ssri nsaid " +
     "pca tap esp ql peng ipack ra us hiv hcv hbv mrsa vre covid uri pna uti sepsis nsr stemi nstemi cabg pmh psh " +
+    "mom mum dad mother father parent parents preemie preemies newborn " +
     "dnr dni full code ssi sob cp lbp ivf ngt foley art-line a-line nerve opioid opioids"
   ).split(" "),
 );
@@ -698,7 +705,7 @@ const NAME_PART =
 const NAME_PARTICLE = /^(?:de|da|del|della|di|du|dos|das|los|las|van|von|der|den|la|le|bin|ibn|al|el|ter|ten|st\.?)$/i;
 const NAME_SUFFIX = /^(?:jr\.?|sr\.?|i{2,3}|iv)$/i;
 /** Surnames that the lists hold as words, beside those of givenNames.ts. */
-const WORD_SURNAME = new Set(
+export const WORD_SURNAME = new Set(
   (
     "abbott barrett baxter becker bird bolt bond brady buck cash chamber champion church clay coach cotton court craft " +
     "creek day diamond driver duke english field flower flowers fogarty fountain fowler french gate gay glass guest hope horn " +
@@ -937,11 +944,11 @@ export const patientBefore = (before: string, after: string): boolean =>
 /** S-640: after these words a first name and a surname are the patient's with no age beside them ("TKA for Maria Gomez",
  * "re Gomez, Maria"). Whom someone covers, relieves or takes a call for is staff. */
 const NAME_AFTER = /(?<![\p{L}\p{N}’'-])(?:for|on|of|re|about)(?:[ \t]*:)?[ \t]+(?=\p{L})/giu;
-const STAFF_DUTY = /\b(?:cover(?:s|ed|ing|age)?|relie(?:f|ves?|ved|ving)|calls?|swap(?:s|ped|ping)?|shifts?|breaks?|lunch|pag(?:e[sd]?|ing)|sub(?:s|bing)?|(?:fill|stand)(?:s|ing)? in)[ \t]+for:?[ \t]+$/i;
+export const STAFF_DUTY = /\b(?:cover(?:s|ed|ing|age)?|relie(?:f|ves?|ved|ving)|calls?|swap(?:s|ped|ping)?|shifts?|breaks?|lunch|pag(?:e[sd]?|ing)|sub(?:s|bing)?|(?:fill|stand)(?:s|ing)? in)[ \t]+for:?[ \t]+$/i;
 /** "Maria Gomez, CRNA", not "Maria Gomez, RN Kim to help"; "DO" and "PA" only where the phrase ends or a small word follows: "GOMEZ, DO NOT WAKE". */
 export const DEGREE_AFTER = /^,?[ \t]*\(?(?:(?:M\.?D|C?RNA|SRNA|RN|NP|md|c?rna|srna|rn|np)\b(?!-|[ \t]+\p{Lu}\p{Ll})|(?:M\.?D\.?,?[ \t]*Ph\.?D|PA-C|AA-C|APRN|DNP|MBBS)\b|(?:D\.?O|PA)\.?(?=[ \t]*(?:$|[\n,;:)]|(?:to|at|will|wants|asks)\b)))/u;
 /** Signs, operations, dyes and makers that read as a first name and a surname. */
-const NOT_A_PATIENT = new RegExp(
+export const NOT_A_PATIENT = new RegExp(
   "^(?:austin (?:flint|moore (?:hemi(?:arthroplasty)?|prosthes[ie]s|stem))|bernard soulier|mason allen (?:sutures?|stitch(?:es)?|repair)|lance adams (?:myoclonus|syndrome)|roy camille (?:plates?|screws?)|marcus gunn|rose bengal|frank starling|charles bonnet|tommy john|lou gehrig|kirby bauer|russell (?:viper|silver)|dawn phenomenon|" +
     "morgan mikhail|marshall marchetti|lloyd davies|joel cohen (?:incision|technique)|denis browne? (?:pouch|splint)|ross konno|glenn kawashima|eden lange|" +
     "watson jones|palmer point|ellis van creveld|carl zeiss|henry schein|marie strumpell|hans rudolph (?:valve|mask)|martin gruber anastomos[ie]s)\\b",
@@ -949,13 +956,14 @@ const NOT_A_PATIENT = new RegExp(
 );
 /** What such a name belongs to: "Grant Hopkins syndrome", "Ruth Paul Tower". */
 const NAMED_NOUN =
-  /^[ \t]+(?:(?:syndrome|murmur|pupil|technique|maneuver|classification|criteria|blade|clamp|retractor|forceps|stirrups|equation|curve)\b|(?:Pavilion|Tower|Building|Campus|Wing|Cent(?:er|re)|Children[’']?s|Memorial|University)\b)/;
+  /^[ \t]+(?:(?:syndrome|disease|leads|sign|murmur|pupil|technique|maneuver|classification|criteria|blade|clamp|retractor|forceps|stirrups|equation|curve)\b|(?:Pavilion|Tower|Building|Campus|Wing|Cent(?:er|re)|Children[’']?s|Memorial|University)\b)/;
+const NO_NAME = /^(?:the|an?|left|right|this|that|two|three|review|her|his|my)[ \t]/i;
 function namesAfterWord(text: string, staff: Staff): Span[] {
   const out: Span[] = [];
   for (const m of text.matchAll(NAME_AFTER)) {
     const at = m.index + m[0].length;
     // Most of these words open no name, so a first name is looked for before the slower reading.
-    if (!staff.typed.slice(at, at + 60).split(/[^\p{L}'’-]+/u, 5).some(isGiven)) continue;
+    if (NO_NAME.test(text.slice(at, at + 8)) || !staff.typed.slice(at, at + 60).split(/[^\p{L}'’-]+/u, 5).some(isGiven)) continue;
     const span = nameBeside(text, at, false, staff);
     if (!span || span[0] !== at) continue;
     // "for Maria Gomez EVAR": a short form after a name in small letters.
@@ -970,9 +978,11 @@ function namesAfterWord(text: string, staff: Staff): Span[] {
   }
   return out;
 }
-/** A listed first name, also with its accents: "María". */
+/** A listed first name, also with its accents: "María"; and two of one or two short words with a hyphen: "Jean-Luc", "Min-Jun". */
 const isGiven = (w: string): boolean =>
-  givenNames.has(w.toLowerCase()) || (/[^\x00-\x7f]/.test(w) && givenNames.has(w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()));
+  givenNames.has(w.toLowerCase()) ||
+  (/[^\x00-\x7f]/.test(w) && givenNames.has(w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())) ||
+  (w.includes("-") && /^\p{L}{2,}-\p{L}{2,}$/u.test(w) && ((w.length < 11 && !isKnown(w)) || w.split("-").some((x) => givenNames.has(x.toLowerCase()))));
 /** A listed first name and a surname, in either order. `typed`: the same letters with their accents. */
 function isWholeName(name: string, typed: string, after: string): boolean {
   const parts = [...name.matchAll(NAME_PART)].filter((m) => /^(?:name|maybe)$/.test(namePart(m[0]) ?? ""));
@@ -1042,6 +1052,9 @@ function extraNames(text: string, typed: string, staff: Staff): Span[] {
     const cue = m.groups?.cue?.toLowerCase();
     const words = spans.map(([a, b]) => text.slice(a, b));
     const lower = wordClass(words[0]) === "lower";
+    // S-664: "Patient Okafor, Will for TKA": a first name that is a word too, where nothing of a sentence follows.
+    const first = spans.length === 1 && !lower && /^,\s+(\p{Lu}\p{L}+)(?=\s*(?:$|[|\n,;/\d]|for\b))/u.exec(text.slice(spans[0][1]));
+    if (first && givenNames.has(first[1].toLowerCase())) spans.push([spans[0][1] + 1, spans[0][1] + first[0].length]);
     if (title) {
       // "MS: keep the rate slow", "MR guidance": in capitals a title is a valve lesion or a scan unless the name after
       // it is in capitals too ("MR. OYELARAN").
@@ -1120,6 +1133,7 @@ const PERSON_VERB =
   /^\s+(?:presents|presented|here|has|had|reports|reported|needs|states|stated|will|would like|denies|denied|arrived|arrives|takes|took|wants|underwent|refuses|refused|prefers|agrees|agreed|requests|requested|consented|endorses|endorsed|complains|uses)\b/;
 const PERSON_STATE =
   /^\s+(?:is|was)\s+(?:the patient|a patient|scheduled|seen|admitted|transferred|intubated|extubated|NPO|npo|allergic|pregnant|diabetic|anxious|consented|sedated|post-?op|s\/p|status post|in preop|in pre-op|ready|here|on (?:the )?(?:schedule|list|board)|a \d|an \d|\d{1,3}[- ]?(?:yo|y\/o|years?))\b/;
+const FOR_CASE = /^\s+for\s+(?!(?:(?:a|the|my)\s+)?(?:breaks?|lunch|relief|calls?|cover(?:age)?|questions?)\b)/i;
 function proseNames(text: string): Span[] {
   const out: Span[] = [];
   const re = new RegExp(`${NW}(?:[ \\t]+${NW}){1,2}`, "g");
@@ -1131,6 +1145,11 @@ function proseNames(text: string): Span[] {
     if (!words.every(nameCandidate)) continue;
     const after = text.slice(m.index + m[0].length);
     const cue = CASE_CUE.test(before);
+    // S-664: "Maria Gomez for TKA", not "Grant Hopkins for lunch".
+    if (PROSE_START.test(before) && FOR_CASE.test(after) && isGiven(words[0]) && !isKnown(words.at(-1)!) && !NOT_A_PATIENT.test(m[0])) {
+      out.push([m.index, m.index + m[0].length]);
+      continue;
+    }
     if (!cue && !PROSE_START.test(before)) continue;
     if (!cue && !PERSON_VERB.test(after) && !PERSON_STATE.test(after)) continue;
     out.push([m.index, m.index + m[0].length]);
@@ -1355,11 +1374,13 @@ export function findIdentifiers(
     });
   }
   const text = plainLetters(typed);
-  // Both apostrophes, so the saved "O'Brien" keeps a typed "O’Brien".
+  // S-480: compared letter by letter without the accents, so "Dr. Munoz" is the saved "Muñoz", and "Meller" is not "Müller".
+  const base = baseLetters(typed);
   const keep = keepNames
-    .map((n) => oneApostrophe(plainLetters(n.trim()).toLowerCase()))
-    .filter(Boolean)
-    .flatMap((n) => [n, n.replace(/’/g, "'")]);
+    .map(staffName)
+    // "Dr. Okafor" is the saved "Okafor, Ada" too.
+    .flatMap((n) => [n, n.replace(/^([^,]+),\s*(.+)$/, "$2 $1")])
+    .filter(Boolean);
   // "Ms. Lee, RN" is staff.
   const isPatient = (start: number, end: number) =>
     patientBefore(text.slice(Math.max(0, start - 40), start), text.slice(end, end + 24)) && !DEGREE_AFTER.test(text.slice(end, end + 24));
@@ -1391,7 +1412,7 @@ export function findIdentifiers(
         // D-32c: a shape-rule match (no title or cue word) that holds a clinical word is a procedure, not a name
         // ("Hernia Repair, Bilateral 55 yo").
         if (!CUE.test(m[0]) && m[0].split(/[\s,]+/).some(isClinical)) continue;
-        const bare = m[0]
+        const bare = base.slice(start, end)
           .replace(CUE, "")
           .trim()
           .toLowerCase()
@@ -1416,7 +1437,7 @@ export function findIdentifiers(
           );
         const prefix = titled && !patient ? keptPrefix(bare, keep) : undefined;
         if (prefix) {
-          const at = m[0].toLowerCase().indexOf(prefix, m[0].search(/\S/));
+          const at = base.slice(start, end).toLowerCase().indexOf(prefix, m[0].search(/\S/));
           const restStart = start + at + prefix.length;
           const rest = text.slice(restStart, end);
           const lead = rest.length - rest.trimStart().length;
@@ -1475,7 +1496,7 @@ export function findIdentifiers(
   // L-19a: places with no address; never over another finding, never a kept staff name ("Okafor, MD").
   for (const [start, end] of extraPlaces(text)) {
     if (found.some((f) => start < f.end && end > f.start)) continue;
-    const bare = text.slice(start, end).trim().toLowerCase();
+    const bare = base.slice(start, end).trim().toLowerCase();
     if (
       keep.some(
         (k) => k === bare || k.endsWith(` ${bare}`) || k.startsWith(`${bare} `),
@@ -1494,7 +1515,7 @@ export function findIdentifiers(
       end = e0;
     if (found.some((f) => f.type !== "NAME" && start < f.end && end > f.start))
       continue;
-    const bare = text
+    const bare = base
       .slice(start, end)
       .trim()
       .toLowerCase()
@@ -1513,7 +1534,7 @@ export function findIdentifiers(
     const prefix = titled ? keptPrefix(bare, keep) : undefined;
     if (prefix) {
       const span = text.slice(start, end);
-      const at = span.toLowerCase().indexOf(prefix);
+      const at = base.slice(start, end).toLowerCase().indexOf(prefix);
       const rest = span.slice(at + prefix.length);
       start += at + prefix.length + (rest.length - rest.trimStart().length);
       if (start >= end) continue;

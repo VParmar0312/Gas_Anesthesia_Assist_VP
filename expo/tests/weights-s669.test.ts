@@ -61,10 +61,10 @@ test("S-669: a line about one person gives that person's weight, whatever words 
   ] as const) assert.equal(read(text), kg, text);
 });
 
-test("S-669: a note whose \"newborn, mom\" is taken out as a name still gives the newborn's weight", () => {
+test("S-669, S-694: \"newborn, mom\" is nobody's name in a note, which gives the newborn's weight", () => {
   for (const [text, kg] of [["TEF repair 3 kg newborn, mom 31F 82 kg", 3], ["PDA ligation 900 g preemie, mom 31F 82 kg", 0.9], ["Hernia repair newborn, mom 31F 82 kg", undefined]] as const) {
     const { parsed } = readCapture(text, ["Lee"]);
-    assert.match(parsed.clean, /\[NAME\]/, text);
+    assert.equal(parsed.clean, text);
     assert.equal(parsed.plan.weightKg, kg, text);
   }
 });

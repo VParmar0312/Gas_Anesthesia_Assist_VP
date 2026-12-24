@@ -61,7 +61,7 @@
  */
 import { caseSetupIndex } from "../caseSetupIndex";
 import { clinicalShape, isClinical } from "../../utils/clinicalWords";
-import { type Finding, isKnown, oneApostrophe, oneSpelling, plainLetters } from "../../utils/deidentify";
+import { baseLetters, type Finding, isKnown, NOT_A_PATIENT, oneSpelling, plainLetters, STAFF_DUTY } from "../../utils/deidentify";
 import { caseForms, gasWords } from "../../utils/gasWords";
 import { givenNames, givenWords, surnameWords } from "../../utils/givenNames";
 import { isProcedureWord } from "../../utils/procedureWords";
@@ -196,6 +196,8 @@ const PREFIX = /^(?:intra|extra|peri|para|retro|supra|infra|sub|trans|inter|endo
 /** "Example procedure": an operation or a disease named after someone, not the patient. */
 const EPONYM_NOUN =
   /^\s+(?:procedure|operation|technique|maneuver|approach|blade|disease|syndrome|frame|table|retractor|stirrups|tongs|clamp|forceps|laryngoscope|headrest|traction|saw|brace|position|incision(?!\s+(?:and|&))|classification|score|sign)\b/i;
+/** The same after two words, where "procedure" may follow a patient. */
+const NAMED_AFTER = /^\s+(?:disease|syndrome|leads|sign|classification|criteria)\b/i;
 /** "Violet Pavilion", "Green Room": a place, when one word stands before it. */
 const PLACE =
   /^\s+(?:pavilion|tower|room|building|bldg|wing|campus|hospital|memorial|cent(?:er|re)|clinic|institute|annex)\b/i;
@@ -322,7 +324,8 @@ export function surnameBeforeAge(word: string, before: string): boolean {
   if (isOperation(word) && !before.split(/[^\p{L}'’&-]+/u).some((x) => x && isCase(plain(x)))) return false;
   if (unlisted(word)) return true;
   if (w === "jones" && /\b(?:orif|fx|fracture|crpp|foot|toe|5th|met\w*)\b/i.test(before)) return false;
-  return w.length > 3 && ALSO_A_NAME.has(w) && !isKnown(w) && !isOperation(w);
+  // Beside another case "Pemberton" is a patient too (S-661).
+  return w.length > 3 && (isOperation(w) || (ALSO_A_NAME.has(w) && !isKnown(w)));
 }
 /** S-599: a word that is, or can also be, a surname: before a pregnancy's weeks "Stone" is the patient and "Distress" is not. */
 export const mayBeSurname = (word: string) => mayBeName(word) || surnameWords.has(plain(word));
@@ -408,10 +411,11 @@ const OWN_NOUN = new RegExp(
 );
 
 function wordsOf(text: string, line: string, staff: string[]): Word[] {
+  // S-480: the saved "Muñoz" is a typed "Munoz" too.
+  const base = baseLetters(line).toLowerCase();
   const kept = staff.flatMap((name) => {
-    // S-455: `text` is in plain letters, so the staff name has to be too.
-    const n = oneApostrophe(plainLetters(oneSpelling(name.trim())).toLowerCase());
-    return n ? [...oneApostrophe(text.toLowerCase()).matchAll(new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu"))] : [];
+    const n = baseLetters(oneSpelling(name.trim())).toLowerCase();
+    return n ? [...base.matchAll(new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu"))] : [];
   });
   // S-455: "Jane St. John's hernia" is no place, and "Jane Prim C/S" no primary section.
   kept.push(...[...line.matchAll(SAINT), ...line.matchAll(OWN_NOUN)].filter((m) => {
@@ -716,6 +720,14 @@ function capsEndRun(words: Word[], j: number, picked: Word[], comma: boolean, wh
  * patient's ("62M GRAY Incarc hernia", "31F York Rpt C/S"). */
 const SCHEDULED = /^[\s,]+(?:rpt|sched|emerg|elec|urg|incarc|recur|hdwr|hware|abd)(?!\p{L})/iu;
 
+/** The operation, and no more than its anesthetic after it: "tka", "tka GETA", not "thyroidectomy goiter". */
+function afterCase(text: string): boolean {
+  const { text: operation } = findProcedure(text) ?? {};
+  if (!operation) return false;
+  const rest = text.slice(text.toLowerCase().lastIndexOf(operation.toLowerCase()) + operation.length);
+  return !rest.trim() || (/^\s+\S+\s*$/.test(rest) && ANESTHETIC.test(rest));
+}
+
 /** The run of name words that starts at word `i`, or null. `placed`: right after the age or "for", or opening the line,
  * where one lower-case word may be a name by its shape. */
 function runFrom(text: string, words: Word[], i: number, placed: boolean): { from: number; to: number; count: number; upper: boolean; sure: boolean; plainNames: boolean; led: boolean; scheduled: boolean } | null {
@@ -888,7 +900,7 @@ export function laterNames(
   words.forEach((x, i) => {
     if (x.start < done || between.some(([a, b]) => x.start >= a && x.start < b)) return;
     const opens = !/[\p{L}\d]/u.test(masked.slice(0, x.start));
-    const run = runFrom(masked, words, i, starts.has(x.start) || opens);
+    const run = runFrom(masked, words, i, starts.has(x.start) || opens || (unlisted(x.w) && /^\s*(?:$|[|;])/.test(masked.slice(x.end))));
     if (!run) return;
     const alone =
       (inNote || run.count > 1) &&
@@ -899,7 +911,13 @@ export function laterNames(
     const first = beforeAge || (opens && run.scheduled) || (opens && (run.upper || run.plainNames || run.count === 1) && opensCase(rest, hasAccent(line.slice(run.from, run.to))));
     // S-455: a word with an accent that no list knows, and "de la Cruz", are names wherever they stand.
     const accent = (run.plainNames || run.count === 1 || run.led) && /[^\x00-\x7f’]|^(?:de|del|van|von)\s/i.test(line.slice(run.from, run.to));
-    if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1)) return;
+    // S-661: "71F tka ormond": on a line the age opens, a word no list knows that ends its part after a case.
+    const [age] = between;
+    const last = () => run.count === 1 && !!age && !/[\p{L}\d]/u.test(masked.slice(0, age[0])) && /^\s*(?:$|[|;])/.test(rest) && unlisted(x.w) && afterCase(masked.slice(age[1], x.start));
+    if (!starts.has(x.start) && !alone && !first && !run.sure && !accent && !(run.upper && run.count > 1) && !last()) return;
+    // S-664: "Mason Likar leads", "Christian Weber disease", "break for Alice Kim".
+    if ((run.count > 1 && NAMED_AFTER.test(rest)) || NOT_A_PATIENT.test(masked.slice(run.from, run.from + 40).replace(/[ \t-]+/g, " "))) return;
+    if (STAFF_DUTY.test(masked.slice(0, run.from))) return;
     done = run.to;
     // "Dr. Ada Example" is staff; the older rules read titled names.
     if (/\b(?:dr\.?|attending:?)\s+$/i.test(masked.slice(0, run.from))) return;

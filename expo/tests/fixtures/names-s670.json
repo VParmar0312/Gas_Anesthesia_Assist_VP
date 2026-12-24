@@ -1,0 +1,2516 @@
+{
+ "note": "S-661, S-664, S-670: invented lines, written with their expected answers before the change. Every person is invented.",
+ "staff": [
+  "Lee",
+  "Kim",
+  "Marsh",
+  "Ada Okafor",
+  "Stone",
+  "José Ibarra",
+  "Quill"
+ ],
+ "lines": [
+  {
+   "text": "0715 | DUARTE, INES | 52F | lap chole | GETA | MARSH, OWEN",
+   "attending": "Marsh",
+   "gone": [
+    "DUARTE",
+    "INES",
+    "OWEN"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "0715\tDUARTE, INES\t52F\tlap chole\tGETA\tMARSH, OWEN",
+   "attending": "Marsh",
+   "gone": [
+    "DUARTE",
+    "INES",
+    "OWEN"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "0715  DUARTE, INES  52F  lap chole  GETA  MARSH, OWEN",
+   "attending": "Marsh",
+   "gone": [
+    "DUARTE",
+    "INES",
+    "OWEN"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "DUARTE, INES 52F lap chole GETA MARSH, OWEN",
+   "attending": "Marsh",
+   "gone": [
+    "DUARTE",
+    "INES",
+    "OWEN"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F; lap chole; GETA; KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F / lap chole / GETA / KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F - lap chole - GETA - KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "MRN 4455667 | 52F | hysterectomy | GETA | KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "4455667",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy",
+    "GETA"
+   ]
+  },
+  {
+   "text": "MRN 4455667\t52F\thysterectomy\tGETA\tKIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "4455667",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | Surgeon: Dr. Falk | GETA | KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Attending: Kim, Alice",
+   "attending": "Kim",
+   "gone": [
+    "Alice"
+   ],
+   "stay": [
+    "hysterectomy",
+    "GETA"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | anesthesiologist KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Dr. Kim, Alice",
+   "attending": "Kim",
+   "gone": [
+    "Alice"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | KIM, ALICE, MD",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Staff: Falk | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Att: Falk | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Attending = Falk | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | with Falk | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Falk, M.D. | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | MARSH, OWEN | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "OWEN",
+    "KIM",
+    "ALICE",
+    "MARSH"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "9F | tonsillectomy | GETA | guardian | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "tonsillectomy"
+   ]
+  },
+  {
+   "text": "9F | tonsillectomy | GETA | Emergency contact | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "tonsillectomy"
+   ]
+  },
+  {
+   "text": "9F | tonsillectomy | GETA | circulator KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "tonsillectomy"
+   ]
+  },
+  {
+   "text": "Room | Age | Procedure | Anes | Patient\n4 | 52F | hysterectomy | GETA | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "Room | Age | Procedure | Anes | Attending\n4 | 52F | hysterectomy | GETA | KIM, ALICE",
+   "attending": "Kim",
+   "gone": [
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "Room | Patient | Procedure | Attending\n4 | KIM | hysterectomy | MARSH",
+   "attending": "Marsh",
+   "gone": [
+    "KIM"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "Room | Attending | Procedure | Patient\n4 | KIM | hysterectomy | MARSH",
+   "attending": "Kim",
+   "gone": [
+    "MARSH"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | KIM, ALICE | hysterectomy | GETA",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "KIM, ALICE | hysterectomy | GETA | Marsh",
+   "attending": "Marsh",
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "hysterectomy | GETA | KIM, ALICE | 52F",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "hysterectomy | GETA | Marsh | KIM, ALICE | 52F",
+   "attending": "Marsh",
+   "gone": [
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "KIM, ALICE | 52F | hysterectomy | GETA | KIM, PETER",
+   "attending": "Kim",
+   "gone": [
+    "ALICE",
+    "PETER"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | ACCT 5566778 | KIM, ALICE",
+   "attending": null,
+   "gone": [
+    "5566778",
+    "KIM",
+    "ALICE"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "Alice Kim 52F hysterectomy GETA Marsh",
+   "attending": "Marsh",
+   "gone": [
+    "Alice",
+    "Kim"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F hysterectomy GETA husband KIM, PETER",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "PETER"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F hysterectomy, resident Falk, attending Kim",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F hysterectomy GETA Dr. Alice Kim",
+   "attending": "Kim",
+   "gone": [
+    "Alice"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | spinal | Kim",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "hysterectomy",
+    "spinal"
+   ]
+  },
+  {
+   "text": "LEE, SEUNG-HO / TURP / SPINAL",
+   "attending": null,
+   "gone": [
+    "LEE",
+    "SEUNG-HO"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "Quill, Vern | TURP | spinal",
+   "attending": null,
+   "gone": [
+    "Quill",
+    "Vern"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "Marsh, B | TURP | 71M | spinal",
+   "attending": null,
+   "gone": [
+    "Marsh"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "52F | hysterectomy | GETA | Quill, Vern",
+   "attending": "Quill",
+   "gone": [
+    "Vern"
+   ],
+   "stay": [
+    "hysterectomy"
+   ]
+  },
+  {
+   "text": "71M TURP spinal with Dr. Ibarra",
+   "attending": "José Ibarra",
+   "gone": [],
+   "stay": [
+    "TURP",
+    "spinal"
+   ]
+  },
+  {
+   "text": "71M TURP spinal with Dr. Jose Ibarra",
+   "attending": "José Ibarra",
+   "gone": [],
+   "stay": [
+    "TURP",
+    "spinal"
+   ]
+  },
+  {
+   "text": "71M TURP spinal attending Okafor",
+   "attending": "Ada Okafor",
+   "gone": [],
+   "stay": [
+    "TURP",
+    "spinal"
+   ]
+  },
+  {
+   "text": "71M | TURP | spinal | Dr. OKAFOR",
+   "attending": "Ada Okafor",
+   "gone": [],
+   "stay": [
+    "TURP",
+    "spinal"
+   ]
+  },
+  {
+   "text": "0730 hernia repair winterbourne 45F",
+   "attending": null,
+   "gone": [
+    "winterbourne"
+   ],
+   "stay": [
+    "hernia",
+    "repair"
+   ]
+  },
+  {
+   "text": "tka lindgren 67m spinal",
+   "attending": null,
+   "gone": [
+    "lindgren"
+   ],
+   "stay": [
+    "tka",
+    "spinal"
+   ]
+  },
+  {
+   "text": "lap chole halloran 45-year-old f",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "lap chole halloran age 45",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "lap chole halloran p 45f",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "lap chole halloran f 45",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "Lap chole Halloran 45-year-old male",
+   "attending": null,
+   "gone": [
+    "Halloran"
+   ],
+   "stay": [
+    "Lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "ACUTE CHOLECYSTITIS HUNTER 52F",
+   "attending": null,
+   "gone": [
+    "HUNTER"
+   ],
+   "stay": [
+    "ACUTE",
+    "CHOLECYSTITIS"
+   ]
+  },
+  {
+   "text": "SMALL BOWEL OBSTRUCTION BUTLER 77M EX LAP",
+   "attending": null,
+   "gone": [
+    "BUTLER"
+   ],
+   "stay": [
+    "SMALL",
+    "BOWEL",
+    "OBSTRUCTION",
+    "EX",
+    "LAP"
+   ]
+  },
+  {
+   "text": "RECTAL CANCER MILLS 61F LAR",
+   "attending": null,
+   "gone": [
+    "MILLS"
+   ],
+   "stay": [
+    "RECTAL",
+    "CANCER",
+    "LAR"
+   ]
+  },
+  {
+   "text": "71F tka halloran",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "tka"
+   ]
+  },
+  {
+   "text": "58M robotic prostatectomy lindgren",
+   "attending": null,
+   "gone": [
+    "lindgren"
+   ],
+   "stay": [
+    "robotic",
+    "prostatectomy"
+   ]
+  },
+  {
+   "text": "Lap chole marta Halloran 45F",
+   "attending": null,
+   "gone": [
+    "marta",
+    "Halloran"
+   ],
+   "stay": [
+    "Lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "TKA william Lindgren 67M spinal",
+   "attending": null,
+   "gone": [
+    "william",
+    "Lindgren"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "c/s halloran 39w2d spinal",
+   "attending": null,
+   "gone": [
+    "halloran"
+   ],
+   "stay": [
+    "c/s",
+    "spinal"
+   ]
+  },
+  {
+   "text": "Teresa Halloran for TKA, spinal",
+   "attending": null,
+   "gone": [
+    "Teresa",
+    "Halloran"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "Peter Lindgren: needs a-line, CABG tomorrow",
+   "attending": null,
+   "gone": [
+    "Peter",
+    "Lindgren"
+   ],
+   "stay": [
+    "a-line",
+    "CABG"
+   ]
+  },
+  {
+   "text": "TKA for Anne-Marie Halloran",
+   "attending": null,
+   "gone": [
+    "Anne-Marie",
+    "Halloran"
+   ],
+   "stay": [
+    "TKA"
+   ]
+  },
+  {
+   "text": "EGD for Omar El-Sayed, MAC",
+   "attending": null,
+   "gone": [
+    "Omar",
+    "El-Sayed"
+   ],
+   "stay": [
+    "EGD",
+    "MAC"
+   ]
+  },
+  {
+   "text": "labs of Jean-Luc Moreau back",
+   "attending": null,
+   "gone": [
+    "Jean-Luc",
+    "Moreau"
+   ],
+   "stay": [
+    "labs",
+    "back"
+   ]
+  },
+  {
+   "text": "Patient Halloran, Will for TKA",
+   "attending": null,
+   "gone": [
+    "Halloran",
+    "Will"
+   ],
+   "stay": [
+    "TKA"
+   ]
+  },
+  {
+   "text": "Pt Lindgren, Grace: spinal ok",
+   "attending": null,
+   "gone": [
+    "Lindgren",
+    "Grace"
+   ],
+   "stay": [
+    "spinal"
+   ]
+  },
+  {
+   "text": "patient Marsh, Art for TURP",
+   "attending": null,
+   "gone": [
+    "Marsh",
+    "Art"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "KIM, PETER / TURP / SPINAL",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "PETER"
+   ],
+   "stay": [
+    "TURP",
+    "SPINAL"
+   ]
+  },
+  {
+   "text": "TURP for Kim, Peter",
+   "attending": null,
+   "gone": [
+    "Kim",
+    "Peter"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "Alice Kim for hysterectomy, GETA",
+   "attending": null,
+   "gone": [
+    "Alice",
+    "Kim"
+   ],
+   "stay": [
+    "hysterectomy",
+    "GETA"
+   ]
+  },
+  {
+   "text": "Mrs. Halloran wants a spinal",
+   "attending": null,
+   "gone": [
+    "Halloran"
+   ],
+   "stay": [
+    "wants",
+    "spinal"
+   ]
+  },
+  {
+   "text": "consent from Mr. Lindgren done, TURP",
+   "attending": null,
+   "gone": [
+    "Lindgren"
+   ],
+   "stay": [
+    "consent",
+    "TURP"
+   ]
+  },
+  {
+   "text": "newborn, mom has fever, C/S GETA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "newborn",
+    "mom",
+    "fever"
+   ]
+  },
+  {
+   "text": "spoke to daughter Teresa Halloran, hip ORIF",
+   "attending": null,
+   "gone": [
+    "Teresa",
+    "Halloran"
+   ],
+   "stay": [
+    "hip",
+    "ORIF"
+   ]
+  },
+  {
+   "text": "TKA, pt name Teresa Halloran",
+   "attending": null,
+   "gone": [
+    "Teresa",
+    "Halloran"
+   ],
+   "stay": [
+    "TKA"
+   ]
+  },
+  {
+   "text": "Halloran, Teresa 67F TKA spinal",
+   "attending": null,
+   "gone": [
+    "Halloran",
+    "Teresa"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "HALLORAN, TERESA 67F TKA SPINAL",
+   "attending": null,
+   "gone": [
+    "HALLORAN",
+    "TERESA"
+   ],
+   "stay": [
+    "TKA",
+    "SPINAL"
+   ]
+  },
+  {
+   "text": "67F Halloran TKA spinal",
+   "attending": null,
+   "gone": [
+    "Halloran"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "OR 6 0900 Lindgren 71M TURP",
+   "attending": null,
+   "gone": [
+    "Lindgren"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "break for Alice Kim at 10",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "break",
+    "Alice",
+    "Kim"
+   ]
+  },
+  {
+   "text": "TURP 71M Dr. Falk",
+   "attending": "Falk",
+   "gone": [],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "STONE, WALTER | 71M | TURP | spinal",
+   "attending": null,
+   "gone": [
+    "STONE",
+    "WALTER"
+   ],
+   "stay": [
+    "TURP"
+   ]
+  },
+  {
+   "text": "Walter Stone 71M ureteroscopy GETA",
+   "attending": null,
+   "gone": [
+    "Walter"
+   ],
+   "stay": [
+    "ureteroscopy"
+   ]
+  },
+  {
+   "text": "71M | ureteroscopy | GETA | Stone",
+   "attending": "Stone",
+   "gone": [],
+   "stay": [
+    "ureteroscopy"
+   ]
+  },
+  {
+   "text": "52F lap chole GETA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA"
+   ]
+  },
+  {
+   "text": "0730 kidney stone 51m",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "kidney",
+    "stone"
+   ]
+  },
+  {
+   "text": "SMALL BOWEL OBSTRUCTION 77F",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "SMALL",
+    "BOWEL",
+    "OBSTRUCTION"
+   ]
+  },
+  {
+   "text": "62M lap chole hip pain",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole",
+    "hip",
+    "pain"
+   ]
+  },
+  {
+   "text": "52F preemie, dad at bedside, PDA ligation",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "preemie",
+    "dad",
+    "bedside",
+    "PDA",
+    "ligation"
+   ]
+  },
+  {
+   "text": "newborn, mom febrile, TEF repair 3 kg",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "newborn",
+    "mom",
+    "febrile",
+    "TEF",
+    "repair"
+   ]
+  },
+  {
+   "text": "preemie, mom 31F, PDA ligation",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "preemie",
+    "mom",
+    "PDA",
+    "ligation"
+   ]
+  },
+  {
+   "text": "infant, parents consented, pyloromyotomy",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "infant",
+    "parents",
+    "consented",
+    "pyloromyotomy"
+   ]
+  },
+  {
+   "text": "kidney stone left 51m cysto",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "kidney",
+    "stone",
+    "left",
+    "cysto"
+   ]
+  },
+  {
+   "text": "ACUTE CHOLECYSTITIS 52F LAP CHOLE",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ACUTE",
+    "CHOLECYSTITIS",
+    "LAP",
+    "CHOLE"
+   ]
+  },
+  {
+   "text": "RECTAL CANCER 61F LAR",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "RECTAL",
+    "CANCER",
+    "LAR"
+   ]
+  },
+  {
+   "text": "femoral neck fracture 88f hemi",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "femoral",
+    "neck",
+    "fracture",
+    "hemi"
+   ]
+  },
+  {
+   "text": "Perforated ulcer 66m ex lap",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Perforated",
+    "ulcer",
+    "lap"
+   ]
+  },
+  {
+   "text": "incarcerated umbilical hernia 45-year-old f",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "incarcerated",
+    "umbilical",
+    "hernia"
+   ]
+  },
+  {
+   "text": "severe aortic stenosis age 81 TAVR",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "severe",
+    "aortic",
+    "stenosis",
+    "age",
+    "TAVR"
+   ]
+  },
+  {
+   "text": "total knee arthroplasty 67-year-old male",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "total",
+    "knee",
+    "arthroplasty",
+    "male"
+   ]
+  },
+  {
+   "text": "right knee pain 45F scope",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "right",
+    "knee",
+    "pain",
+    "scope"
+   ]
+  },
+  {
+   "text": "62M ex lap bowel ischemia",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "bowel",
+    "ischemia"
+   ]
+  },
+  {
+   "text": "71F hip fracture dementia",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "hip",
+    "fracture",
+    "dementia"
+   ]
+  },
+  {
+   "text": "34F ectopic pregnancy laparoscopy",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ectopic",
+    "pregnancy",
+    "laparoscopy"
+   ]
+  },
+  {
+   "text": "58M robotic prostatectomy bleeding",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "robotic",
+    "prostatectomy",
+    "bleeding"
+   ]
+  },
+  {
+   "text": "67F TKA morbid obesity",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TKA",
+    "morbid",
+    "obesity"
+   ]
+  },
+  {
+   "text": "45F thyroidectomy goiter hoarse",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "thyroidectomy",
+    "goiter",
+    "hoarse"
+   ]
+  },
+  {
+   "text": "9M tonsillectomy snoring",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "tonsillectomy",
+    "snoring"
+   ]
+  },
+  {
+   "text": "LAP CHOLE CONVERTED TO OPEN 52F",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "LAP",
+    "CHOLE",
+    "CONVERTED",
+    "OPEN"
+   ]
+  },
+  {
+   "text": "RIGHT HIP FRACTURE 88F HEMIARTHROPLASTY",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "RIGHT",
+    "HIP",
+    "FRACTURE",
+    "HEMIARTHROPLASTY"
+   ]
+  },
+  {
+   "text": "BILATERAL INGUINAL HERNIA 61M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "BILATERAL",
+    "INGUINAL",
+    "HERNIA"
+   ]
+  },
+  {
+   "text": "LEFT BREAST MASS 47F LUMPECTOMY",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "LEFT",
+    "BREAST",
+    "MASS",
+    "LUMPECTOMY"
+   ]
+  },
+  {
+   "text": "TIBIAL PLATEAU FRACTURE 34M ORIF",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TIBIAL",
+    "PLATEAU",
+    "FRACTURE",
+    "ORIF"
+   ]
+  },
+  {
+   "text": "Marie-Strumpell spine, awake fiberoptic",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "spine",
+    "awake",
+    "fiberoptic"
+   ]
+  },
+  {
+   "text": "Mason Likar leads placed for stress test",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Mason",
+    "Likar",
+    "leads",
+    "placed",
+    "for",
+    "stress",
+    "test"
+   ]
+  },
+  {
+   "text": "history of Christian Weber disease",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "history",
+    "Christian",
+    "Weber",
+    "disease"
+   ]
+  },
+  {
+   "text": "for Marie-Strumpell spine",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "for",
+    "spine"
+   ]
+  },
+  {
+   "text": "patient Okafor, will need GETA",
+   "attending": null,
+   "gone": [
+    "Okafor"
+   ],
+   "stay": [
+    "will",
+    "need",
+    "GETA"
+   ]
+  },
+  {
+   "text": "Patient seen, will need arterial line",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Patient",
+    "seen",
+    "will",
+    "need",
+    "arterial",
+    "line"
+   ]
+  },
+  {
+   "text": "Pierre Robin sequence 3 mo mandibular distraction",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Pierre",
+    "Robin",
+    "sequence",
+    "mandibular",
+    "distraction"
+   ]
+  },
+  {
+   "text": "Ivor Lewis esophagectomy 66M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Ivor",
+    "Lewis",
+    "esophagectomy"
+   ]
+  },
+  {
+   "text": "Grant for research meeting at noon",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Grant",
+    "for",
+    "research",
+    "meeting",
+    "noon"
+   ]
+  },
+  {
+   "text": "Will need type and screen for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Will",
+    "need",
+    "type",
+    "and",
+    "screen",
+    "for",
+    "TKA"
+   ]
+  },
+  {
+   "text": "May need fiberoptic for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "May",
+    "need",
+    "fiberoptic",
+    "for",
+    "TKA"
+   ]
+  },
+  {
+   "text": "Mark site before block for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Mark",
+    "site",
+    "before",
+    "block",
+    "for",
+    "TKA"
+   ]
+  },
+  {
+   "text": "Dawn phenomenon, check glucose",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Dawn",
+    "phenomenon",
+    "check",
+    "glucose"
+   ]
+  },
+  {
+   "text": "Art line for CABG, central line",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Art",
+    "line",
+    "for",
+    "CABG",
+    "central",
+    "line"
+   ]
+  },
+  {
+   "text": "Chase labs for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Chase",
+    "labs",
+    "for",
+    "TKA"
+   ]
+  },
+  {
+   "text": "Hope for early extubation",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Hope",
+    "for",
+    "early",
+    "extubation"
+   ]
+  },
+  {
+   "text": "Case for TKA cancelled",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Case",
+    "for",
+    "TKA",
+    "cancelled"
+   ]
+  },
+  {
+   "text": "Faith based refusal of blood products",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Faith",
+    "based",
+    "refusal",
+    "blood",
+    "products"
+   ]
+  },
+  {
+   "text": "Sterile Drape for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Sterile",
+    "Drape",
+    "for",
+    "TKA"
+   ]
+  },
+  {
+   "text": "Lap chole for gallstones",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Lap",
+    "chole",
+    "for",
+    "gallstones"
+   ]
+  },
+  {
+   "text": "Epidural for labor, 39 wks",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Epidural",
+    "for",
+    "labor",
+    "wks"
+   ]
+  },
+  {
+   "text": "Bed for ICU after CABG",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Bed",
+    "for",
+    "ICU",
+    "after",
+    "CABG"
+   ]
+  },
+  {
+   "text": "Ross procedure 12M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Ross",
+    "procedure"
+   ]
+  },
+  {
+   "text": "Norwood 5 day old GETA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Norwood",
+    "day",
+    "old",
+    "GETA"
+   ]
+  },
+  {
+   "text": "McDonald cerclage 14w spinal",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "McDonald",
+    "cerclage",
+    "spinal"
+   ]
+  },
+  {
+   "text": "Whipple 66M GETA epidural",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Whipple",
+    "GETA",
+    "epidural"
+   ]
+  },
+  {
+   "text": "gastric sleeve 45F GETA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "gastric",
+    "sleeve",
+    "GETA"
+   ]
+  },
+  {
+   "text": "femoral popliteal bypass 71M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "femoral",
+    "popliteal",
+    "bypass"
+   ]
+  },
+  {
+   "text": "Carpal tunnel release, bier block",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Carpal",
+    "tunnel",
+    "release",
+    "bier",
+    "block"
+   ]
+  },
+  {
+   "text": "radial head fracture 30F ORIF",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "radial",
+    "head",
+    "fracture",
+    "ORIF"
+   ]
+  },
+  {
+   "text": "long arm cast 6M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "long",
+    "arm",
+    "cast"
+   ]
+  },
+  {
+   "text": "stone extraction 51M ureteroscopy",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "stone",
+    "extraction",
+    "ureteroscopy"
+   ]
+  },
+  {
+   "text": "Hx of smoking, COPD, home O2",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "smoking",
+    "COPD",
+    "home"
+   ]
+  },
+  {
+   "text": "allergies: latex, penicillin",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "latex",
+    "penicillin"
+   ]
+  },
+  {
+   "text": "meds: metoprolol, lisinopril, aspirin",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "metoprolol",
+    "lisinopril",
+    "aspirin"
+   ]
+  },
+  {
+   "text": "Difficult airway, grade 3 view, bougie",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Difficult",
+    "airway",
+    "grade",
+    "view",
+    "bougie"
+   ]
+  },
+  {
+   "text": "Plan GETA, a-line, two PIVs",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Plan",
+    "GETA",
+    "two",
+    "PIVs"
+   ]
+  },
+  {
+   "text": "Propofol 150 mg, roc 50, fentanyl 100",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Propofol",
+    "roc",
+    "fentanyl"
+   ]
+  },
+  {
+   "text": "Extubated awake, to PACU",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Extubated",
+    "awake",
+    "PACU"
+   ]
+  },
+  {
+   "text": "Baby warmer on, neonatal team ready",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Baby",
+    "warmer",
+    "neonatal",
+    "team",
+    "ready"
+   ]
+  },
+  {
+   "text": "twins, dad in room, C/S spinal",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "twins",
+    "dad",
+    "room",
+    "spinal"
+   ]
+  },
+  {
+   "text": "toddler, mom anxious, midazolam po",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "toddler",
+    "mom",
+    "anxious",
+    "midazolam"
+   ]
+  },
+  {
+   "text": "neonate, grandmother consented, hernia",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "neonate",
+    "grandmother",
+    "consented",
+    "hernia"
+   ]
+  },
+  {
+   "text": "teen, father present, ACL",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "teen",
+    "father",
+    "present",
+    "ACL"
+   ]
+  },
+  {
+   "text": "C/S breech 38w5d",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "breech"
+   ]
+  },
+  {
+   "text": "MCDA twins 34F C/S CSE",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "MCDA",
+    "twins",
+    "CSE"
+   ]
+  },
+  {
+   "text": "Down syndrome 5F dental rehab",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Down",
+    "syndrome",
+    "dental",
+    "rehab"
+   ]
+  },
+  {
+   "text": "Factor V Leiden 34F C/S spinal",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Factor",
+    "Leiden",
+    "spinal"
+   ]
+  },
+  {
+   "text": "Tethered cord 4F GETA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Tethered",
+    "cord",
+    "GETA"
+   ]
+  },
+  {
+   "text": "ENDOSCOPIC SINUS SURGERY 44M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ENDOSCOPIC",
+    "SINUS",
+    "SURGERY"
+   ]
+  },
+  {
+   "text": "DIAGNOSTIC LAPAROSCOPY 29F PELVIC PAIN",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "DIAGNOSTIC",
+    "LAPAROSCOPY",
+    "PELVIC",
+    "PAIN"
+   ]
+  },
+  {
+   "text": "OPEN REDUCTION INTERNAL FIXATION ANKLE 38F",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "OPEN",
+    "REDUCTION",
+    "INTERNAL",
+    "FIXATION",
+    "ANKLE"
+   ]
+  },
+  {
+   "text": "PERFORATED APPENDICITIS 19M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "PERFORATED",
+    "APPENDICITIS"
+   ]
+  },
+  {
+   "text": "62M lap chole asa 2",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole",
+    "asa"
+   ]
+  },
+  {
+   "text": "71M TURP spinal bph",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TURP",
+    "spinal",
+    "bph"
+   ]
+  },
+  {
+   "text": "52F lap chole GETA, Kim",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole",
+    "GETA",
+    "Kim"
+   ]
+  },
+  {
+   "text": "TKA spinal, relief Kim at 3",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "TKA",
+    "spinal",
+    "relief",
+    "Kim"
+   ]
+  },
+  {
+   "text": "Marsh | TKA | GETA",
+   "attending": "Marsh",
+   "gone": [],
+   "stay": [
+    "Marsh",
+    "TKA",
+    "GETA"
+   ]
+  },
+  {
+   "text": "LEE, GRAHAM PATCH / GETA",
+   "attending": "Lee",
+   "gone": [],
+   "stay": [
+    "LEE",
+    "GRAHAM",
+    "PATCH",
+    "GETA"
+   ]
+  },
+  {
+   "text": "LEE, RUSSELL TRACTION GETA",
+   "attending": "Lee",
+   "gone": [],
+   "stay": [
+    "LEE",
+    "RUSSELL",
+    "TRACTION",
+    "GETA"
+   ]
+  },
+  {
+   "text": "MARSH, MITCHELL OSTEOTOMY",
+   "attending": "Marsh",
+   "gone": [],
+   "stay": [
+    "MARSH",
+    "MITCHELL",
+    "OSTEOTOMY"
+   ]
+  },
+  {
+   "text": "OR 3 0730 TKA spinal Dr. Kim",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "TKA",
+    "spinal",
+    "Kim"
+   ]
+  },
+  {
+   "text": "CABG, attending Marsh, TEE",
+   "attending": "Marsh",
+   "gone": [],
+   "stay": [
+    "CABG",
+    "attending",
+    "Marsh",
+    "TEE"
+   ]
+  }
+ ],
+ "second": [
+  {
+   "text": "58F | R TKA | spinal | KIM, ESTHER | CRNA Lee",
+   "attending": "Kim",
+   "gone": [
+    "ESTHER"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "KIM, ESTHER | 58F | R TKA | spinal",
+   "attending": null,
+   "gone": [
+    "KIM",
+    "ESTHER"
+   ],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "OR 9 1100 QUILL, MARTIN 71M CABG GETA",
+   "attending": null,
+   "gone": [
+    "QUILL",
+    "MARTIN"
+   ],
+   "stay": [
+    "CABG",
+    "GETA"
+   ]
+  },
+  {
+   "text": "wife Kim at bedside, 71M CABG GETA with Dr. Marsh",
+   "attending": "Marsh",
+   "gone": [],
+   "stay": [
+    "CABG",
+    "GETA"
+   ]
+  },
+  {
+   "text": "71M CABG GETA, wife Susan Kim, Dr. Marsh",
+   "attending": "Marsh",
+   "gone": [
+    "Susan"
+   ],
+   "stay": [
+    "CABG",
+    "GETA"
+   ]
+  },
+  {
+   "text": "71M CABG; GETA; MARSH, OWEN",
+   "attending": "Marsh",
+   "gone": [
+    "OWEN"
+   ],
+   "stay": [
+    "CABG",
+    "GETA"
+   ]
+  },
+  {
+   "text": "Attending Kim | 71M | CABG",
+   "attending": "Kim",
+   "gone": [],
+   "stay": [
+    "CABG"
+   ]
+  },
+  {
+   "text": "surgeon Marsh, 71M CABG, anes Lee",
+   "attending": "Lee",
+   "gone": [],
+   "stay": [
+    "CABG"
+   ]
+  },
+  {
+   "text": "LEE, HANNAH 34F C/S spinal",
+   "attending": null,
+   "gone": [
+    "LEE",
+    "HANNAH"
+   ],
+   "stay": [
+    "spinal"
+   ]
+  },
+  {
+   "text": "34F C/S spinal LEE",
+   "attending": "Lee",
+   "gone": [],
+   "stay": [
+    "spinal"
+   ]
+  },
+  {
+   "text": "perforated appendicitis moreland 23f lap appy",
+   "attending": null,
+   "gone": [
+    "moreland"
+   ],
+   "stay": [
+    "perforated",
+    "appendicitis",
+    "lap",
+    "appy"
+   ]
+  },
+  {
+   "text": "TORSION TESTIS BAXTER 14M SCROTAL EXPLORATION",
+   "attending": null,
+   "gone": [
+    "BAXTER"
+   ],
+   "stay": [
+    "SCROTAL",
+    "EXPLORATION"
+   ]
+  },
+  {
+   "text": "orif ankle tremblay 33-year-old m",
+   "attending": null,
+   "gone": [
+    "tremblay"
+   ],
+   "stay": [
+    "orif",
+    "ankle"
+   ]
+  },
+  {
+   "text": "shoulder scope age 52 vandermolen",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "shoulder",
+    "scope"
+   ]
+  },
+  {
+   "text": "66F mastectomy brightwell",
+   "attending": null,
+   "gone": [
+    "brightwell"
+   ],
+   "stay": [
+    "mastectomy"
+   ]
+  },
+  {
+   "text": "19M lap appy",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "appy"
+   ]
+  },
+  {
+   "text": "66F mastectomy with SLNB",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "mastectomy",
+    "SLNB"
+   ]
+  },
+  {
+   "text": "44M knee scope meniscectomy",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "knee",
+    "scope",
+    "meniscectomy"
+   ]
+  },
+  {
+   "text": "82F hip hemi cemented",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "hip",
+    "hemi",
+    "cemented"
+   ]
+  },
+  {
+   "text": "55M robotic nephrectomy supine",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "robotic",
+    "nephrectomy",
+    "supine"
+   ]
+  },
+  {
+   "text": "37F lap chole gangrenous",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole",
+    "gangrenous"
+   ]
+  },
+  {
+   "text": "70F tka bmi 41 osa",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "tka",
+    "bmi",
+    "osa"
+   ]
+  },
+  {
+   "text": "29F D&C retained products",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "retained",
+    "products"
+   ]
+  },
+  {
+   "text": "51M ACDF C5-6 plated",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ACDF",
+    "plated"
+   ]
+  },
+  {
+   "text": "63M EVAR endoleak",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "EVAR",
+    "endoleak"
+   ]
+  },
+  {
+   "text": "8 mo hypospadias caudal",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "hypospadias",
+    "caudal"
+   ]
+  },
+  {
+   "text": "45F thyroidectomy nims tube",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "thyroidectomy",
+    "tube"
+   ]
+  },
+  {
+   "text": "31F ectopic ruptured",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ectopic",
+    "ruptured"
+   ]
+  },
+  {
+   "text": "62M TURP bipolar",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TURP",
+    "bipolar"
+   ]
+  },
+  {
+   "text": "48F lap hyst morcellation",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "hyst"
+   ]
+  },
+  {
+   "text": "77M CEA shunted",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "CEA",
+    "shunted"
+   ]
+  },
+  {
+   "text": "50M lap chole choledocho",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "59F TKA cementless",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TKA",
+    "cementless"
+   ]
+  },
+  {
+   "text": "68M cysto clot evac",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "cysto",
+    "clot",
+    "evac"
+   ]
+  },
+  {
+   "text": "41F septoplasty turbs",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "septoplasty",
+    "turbs"
+   ]
+  },
+  {
+   "text": "COLON CANCER 66M LAR",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "COLON",
+    "CANCER",
+    "LAR"
+   ]
+  },
+  {
+   "text": "PERITONEAL CARCINOMATOSIS 58F HIPEC",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "PERITONEAL",
+    "CARCINOMATOSIS",
+    "HIPEC"
+   ]
+  },
+  {
+   "text": "OVARIAN TORSION 22F LAP",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "OVARIAN",
+    "TORSION"
+   ]
+  },
+  {
+   "text": "AORTIC STENOSIS 80M TAVR MAC",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "AORTIC",
+    "STENOSIS",
+    "TAVR"
+   ]
+  },
+  {
+   "text": "ulcer perforation repair 70M",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "ulcer",
+    "perforation",
+    "repair"
+   ]
+  },
+  {
+   "text": "Call me for TKA questions",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Call",
+    "questions"
+   ]
+  },
+  {
+   "text": "Spinal for TKA, block after",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Spinal",
+    "TKA",
+    "block"
+   ]
+  },
+  {
+   "text": "Room Seven for TKA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TKA"
+   ]
+  },
+  {
+   "text": "Total Knee for OA",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "Total",
+    "Knee"
+   ]
+  },
+  {
+   "text": "Priya Raman for lap chole at 0730",
+   "attending": null,
+   "gone": [
+    "Priya",
+    "Raman"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "Consent signed, Hugo Bennett for ORIF",
+   "attending": null,
+   "gone": [
+    "Hugo"
+   ],
+   "stay": [
+    "Consent",
+    "ORIF"
+   ]
+  },
+  {
+   "text": "newborn, dad to consent, TEF repair",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "newborn",
+    "dad",
+    "TEF"
+   ]
+  },
+  {
+   "text": "mom, 29F, epidural",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "mom",
+    "epidural"
+   ]
+  },
+  {
+   "text": "CABG GETA LEE / KIM",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "CABG",
+    "GETA"
+   ]
+  },
+  {
+   "text": "TKA with Dr. Kim and Dr. Lee",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TKA"
+   ]
+  },
+  {
+   "text": "Dr. Quill 55F lap chole",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "Quill 55F lap chole",
+   "attending": "Quill",
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "Stone, Amelia | 30F | ureteroscopy | LMA | Lee",
+   "attending": "Lee",
+   "gone": [
+    "Amelia"
+   ],
+   "stay": [
+    "ureteroscopy",
+    "LMA"
+   ]
+  },
+  {
+   "text": "30F | kidney stone | ureteroscopy | LMA | Lee",
+   "attending": "Lee",
+   "gone": [],
+   "stay": [
+    "kidney",
+    "stone",
+    "ureteroscopy"
+   ]
+  },
+  {
+   "text": "30F | lap chole | LMA | father KIM, JOON | Lee",
+   "attending": "Lee",
+   "gone": [
+    "KIM",
+    "JOON"
+   ],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "Marsh/Lee | TKA | 63F | spinal",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "TKA",
+    "spinal"
+   ]
+  },
+  {
+   "text": "55F lap chole Dr Okafor",
+   "attending": "Ada Okafor",
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  },
+  {
+   "text": "55F lap chole, Dr. Ben Okafor",
+   "attending": null,
+   "gone": [],
+   "stay": [
+    "lap",
+    "chole"
+   ]
+  }
+ ]
+}

@@ -92,7 +92,7 @@ import {
   type CaptureKind,
 } from "./readCapture";
 import { canSend, withdraw } from "../../content/aiConsent";
-import { plannedForLog } from "../../content/acgme/planToCase";
+import { plannedForLog, usualAttending } from "../../content/acgme/planToCase";
 import { isHeading, planFromLines, unreadLine } from "../../content/acgme/board";
 import { storageText, storeProblemText } from "../../content/storeHealth";
 import { prepareBoardCase } from "../../services/boardTransfer";
@@ -540,6 +540,8 @@ function CapturePage() {
           const c = withTyped(detail.case, parsed.fields);
           c.draft.caseId = uniqueCaseId(taken());
           if (attending) c.draft.attending = attending;
+          // S-479: never the usual one where the text names somebody Gas cannot tell.
+          else if (c.draft.attending === d.attending) c.draft.attending = parsed.plan.attending ?? usualAttending(parsed, d.attending);
           c.status = deriveStatus(c);
           await keep(c);
           const send = firstDetailBuildText(parsed.clean, staff);

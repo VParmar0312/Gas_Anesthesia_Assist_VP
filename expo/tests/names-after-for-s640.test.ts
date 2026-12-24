@@ -157,11 +157,12 @@ test("S-631: a whole name with a saved surname in it is another person's: out of
     ["LEE | LAP CHOLE | GETA", "Lee"],
     ["Marsh, GI | EGD", "Marsh"],
     ["lee, spinal, TKA", "Lee"],
-    ["TKA, Lee, Kim, spinal", "Lee"],
     ["marsh, tka", "Marsh"],
     ["marsh, in-patient", "Marsh"],
   ])
     assert.deepEqual([parseBoardLine(line, STAFF)?.attending, parsePlanText(line, STAFF).plan.attending], [name, name], line);
+  // S-670: both are saved, or Kim Lee is the patient: asked, where Lee was taken.
+  assert.deepEqual([parseBoardLine("TKA, Lee, Kim, spinal", STAFF)?.attending, parsePlanText("TKA, Lee, Kim, spinal", STAFF).plan.attending], ["", undefined]);
 });
 
 test("S-631: with the patient and the attending of one surname on the line, the patient goes and the attending stays", () => {

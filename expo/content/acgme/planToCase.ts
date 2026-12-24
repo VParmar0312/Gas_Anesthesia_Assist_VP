@@ -55,6 +55,9 @@ function ownWords(p: ParsedPlan): string | undefined {
 const openCategory = (p: ParsedPlan): Unconfirmed[] =>
   !p.fields.category && mayBeCesarean(p.clean) ? ["category"] : [];
 
+/** S-479: the usual attending, for a text that names none. One Gas cannot tell ("Dr. Okafor", not saved) is asked. */
+export const usualAttending = (p: Pick<ParsedPlan, "asked">, usual: string): string => (p.asked ? "" : usual);
+
 /** The draft both paths share. `v` holds the three required values, given or (for plannedForLog) placeholders. */
 function draftOf(
   p: ParsedPlan,
@@ -75,7 +78,7 @@ function draftOf(
     date,
     yearInProgram: ctx.yearInProgram,
     site: answers.site?.trim() || ctx.site,
-    attending: p.plan.attending ?? (answers.attending?.trim() || ctx.attending),
+    attending: p.plan.attending ?? (answers.attending?.trim() || usualAttending(p, ctx.attending)),
     ageBand: v.ageBand,
     asa: v.asa,
     emergency: p.fields.emergency ?? false,

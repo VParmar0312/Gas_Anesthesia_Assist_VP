@@ -14,7 +14,8 @@
  * one (matchAttending, in memory), the shift keeps that attending in the resident's own logged spelling; the feed's
  * spelling is never kept, and a name that matches no logged attending is removed as before.
  */
-import { deidentify, type Finding } from "../utils/deidentify";
+import { deidentify, type Finding, isKnown, WORD_SURNAME } from "../utils/deidentify";
+import { givenNames, surnameWords } from "../utils/givenNames";
 import { guessService, type Rotation, type Service } from "./rotations";
 
 export const shiftKinds = [
@@ -624,12 +625,27 @@ export function matchAttending(
       const at = runAt(raw, w);
       if (at < 0) continue;
       const before = raw[at - 1]?.w;
-      if (w.length === 1 && before !== "dr" && before !== "doctor") continue;
+      if (w.length === 1 && ((before !== "dr" && before !== "doctor") || nameGoesOn(text, w[0]))) continue;
       if (!best || w.length > best.n) best = { name: name.trim(), n: w.length };
     }
   }
-  return best?.name;
+  if (best) return best.name;
+  // S-479: "Dr. Stone" is the logged "Mark Stone" when no other logged name has that surname.
+  const same = logged.filter((name) => {
+    const surname = nameForms(name).at(-1)!.at(-1);
+    const at = surname ? runAt(raw, [surname]) : -1;
+    return at > 0 && /^(?:dr|doctor)$/.test(raw[at - 1].w) && !nameGoesOn(text, surname!);
+  });
+  return same.length === 1 ? same[0].trim() : undefined;
 }
+
+/** S-632: "Dr. Lee Park" is not the logged "Lee": after the surname and a space stands another name, and no word of a
+ * calendar or a hospital ("Dr. Lee Tower"), nor its short form ("Dr. Lee MGH"). */
+const nameGoesOn = (text: string, surname: string) => {
+  const next = new RegExp(`(?<![a-z0-9])${surname}\\s+([A-Z][a-z]+)(?![a-z])`, "i").exec(text.normalize("NFD").replace(/\p{M}/gu, ""))?.[1] ?? "";
+  const w = next.toLowerCase();
+  return /^[A-Z][a-z]+$/.test(next) && !/^(?:day|call|main|west|hill|dr|tower|endo|mount)$/.test(w) && (givenNames.has(w) || surnameWords.has(w) || WORD_SURNAME.has(w) || !isKnown(w));
+};
 
 export type ParseOptions = {
   source: string;

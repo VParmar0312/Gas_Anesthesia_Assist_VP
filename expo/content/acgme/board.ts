@@ -9,11 +9,12 @@
  *
  * Planned cases live in their own store and count toward nothing until they are logged.
  */
-import { keptOn, onlySaved, savedName, withoutOthers } from "./savedName";
+import { DIAGNOSIS_END, keptOf, notStaff, onlySaved, PATIENT_CUE, patientCueBefore, readPeople, type Reading, savedName } from "./savedName";
 import {
   deidentify,
   findIdentifiers,
   Finding,
+  isKnown,
   NAME_WORD,
   oneSpelling,
   plainLetters,
@@ -71,6 +72,8 @@ import {
 } from "./laterNames";
 import { findProcedure } from "./parsePlan";
 
+export { patientCueBefore } from "./savedName";
+
 export type BoardLine = {
   label: string;
   ageBand?: AgeBand;
@@ -120,17 +123,25 @@ const gestational = (line: string, age: { text: string; at: number }) => {
   return BORN.test(line) || !(/^\s*(?:[MF]|male|female|boy|girl|infant|baby)\b/i.test(after) || /\b(?:infant|baby)\b/i.test(line));
 };
 
+/** S-662: "2 mo old, mom 28F" gives the baby's age. A parent's is blanked where the line has another. */
+const PARENTS_AGE = /\b(?:mom|mum|mother|dad|father|parent)(?:['’]s)?(?: is| age)?[\s,:(]*\d{1,3}\s*-?\s*(?:y\/?o|yrs?|years?|y)?\s*(?:old\b)?\s*[MF]?(?![\p{L}\d/])/giu;
+const withoutParent = (line: string) => {
+  const own = line.replace(PARENTS_AGE, (m) => " ".repeat(m.length));
+  return own !== line && ageWords(own) ? own : line;
+};
+
 /** Age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
 export function boardAge(line: string): { months: number; text: string } | null {
-  const age = ageWords(line);
+  const age = ageWords(withoutParent(line));
   return age && !gestational(line, age) ? { months: age.months, text: age.text } : null;
 }
 
 /** A word of the birth itself ("RLTCS", "TOLAC", "Previa"): the name before the weeks ends there. */
 const BIRTH_WORD = new RegExp(`^(?:${PREGNANCY.source}|${CESAREAN.source}|${LABOR.source}|${HERS})$`, "i");
 
-/** S-599, S-629: the last word of a diagnosis Gas lists nowhere ("Fetal Demise 24w3d", "Von Willebrand 38w"): no name either. */
-const DIAGNOSIS_END = /\b(?:demise|von willebrand|factor (?:v|5|five) leiden|palsy|syndrome|disease|trait|sequence|rods|nuchal cord|pre[- ]e|long qt|guillain[- ]barr[eé]|parkinson[- ]white|marie[- ]tooth)(?:['’]s)?$/i;
+/** S-661: any other illness by its last word: the surname after it is the patient's ("BOWEL OBSTRUCTION WALKER 77F"). */
+const ILLNESS_END = /(?:\p{L}{3}(?:itis|osis|oma|emia)|\b(?:cancer|obstruction|perforation|torsion|abscess))$/iu;
+export const endsDiagnosis = (text: string) => DIAGNOSIS_END.test(text) || ILLNESS_END.test(text);
 
 /** The words written as an age, a pregnancy's weeks too: a patient's name stands before either ("C/S Vos 39 wks", D-07). */
 export function ageWords(line: string): { months: number; text: string; at: number } | null {
@@ -139,7 +150,7 @@ export function ageWords(line: string): { months: number; text: string; at: numb
     [
       new RegExp(
         pre +
-          String.raw`(?:y\.o\.|y\/o|yo|yrs?|years?|y)(?![a-z])(?:\s*old)?(?:\s*[MF]\b)?`,
+          String.raw`(?:-\s?)?(?:y\.o\.|y\/o|y-o|yo|yrs?|years?|y)(?![a-z])(?:[\s-]*old)?(?:\s*[MF]\b)?`,
         "i",
       ),
       (n) => n * 12,
@@ -156,6 +167,8 @@ export function ageWords(line: string): { months: number; text: string; at: numb
       (n) => Math.floor((n * 7) / 30.44),
     ],
     [new RegExp(pre + String.raw`(?:d|days?)\b\s*old`, "i"), () => 0],
+    // S-661: "age 45", "Age: 45".
+    [/\bage[d:]?\s*(\d{1,3})(?![\w./-]|\s*(?:to|kg|min)\b)/i, (n) => n * 12],
   ];
   for (const [re, toMonths] of forms) {
     // S-454: "2y ago" is when something was done.
@@ -616,9 +629,9 @@ const ofTheCase = (word: string) => {
 export function caseWords(words: string[], before: string, weeks = false): boolean {
   const last = /(\p{L}[\p{L}'’&-]*)\s*$/u.exec(before)?.[1] ?? "";
   if (words.length === 1 && last && setupPhrase(last, words[0])) return true;
-  if (DIAGNOSIS_END.test(before + words.join(" "))) return true;
+  if (DIAGNOSIS_END.test(before + words.join(" ")) || (ILLNESS_END.test(words.join(" ")) && !words.some(mayBeSurname))) return true;
   if (words.some(mayBeName)) return false;
-  if (endsRun(last) && !DIAGNOSIS_END.test(before.trimEnd())) return true;
+  if (endsRun(last) && !endsDiagnosis(before.trimEnd())) return true;
   if (weeks) return words.length > 1 || !mayBeSurname(words[0]);
   return words.every((w, i) => ofTheCase(w) || (i > 0 && setupPhrase(words[i - 1], w)) || (i + 1 < words.length && setupPhrase(w, words[i + 1])));
 }
@@ -641,9 +654,13 @@ export function nameBeforeAge(before: string, attendings: string[], weeks = fals
   const last = unlistedBefore(before, attendings, weeks);
   // "perforated ulcer hendrickson 66m": of a run in small letters, the words that can be no name stay.
   const rest = run && last && last.start > run.start ? (before.slice(run.start, last.start).match(/[\p{L}'’&-]+/gu) ?? []) : [];
-  return rest.length && rest.every((w) => LOWER.test(w) && ofTheCase(w)) ? last : (run ?? last);
+  const name = rest.length && rest.every((w) => LOWER.test(w) && ofTheCase(w)) ? last : (run ?? last);
+  // S-661: "Lap chole jane Whitcombe 45F".
+  const first = name && /(?<![\p{L}\d'’-])(\p{Ll}[\p{L}'’-]+)\s+$/u.exec(before.slice(0, name.start));
+  return first && givenNames.has(first[1]) && !isKnown(first[1]) ? { start: first.index, end: name.end } : name;
 }
 
+const FAMILY = /^(?:newborn|pree?mie|infant|mom|mum|mother|dad|father|parents?)$/i;
 function nameRun(
   before: string,
   attendings: string[],
@@ -670,9 +687,10 @@ function nameRun(
     const w = m[1];
     // The E of "asa 4E", the F of "72F" and the S of "C/S" are no initial.
     if (INITIAL.test(w) && /\d$|\bc\/$/i.test(mask.slice(0, i - w.length))) break;
-    if (!LOWER.test(w) && BIRTH_WORD.test(w)) break;
+    // "preemie, mom 31F" (S-670).
+    if ((!LOWER.test(w) && BIRTH_WORD.test(w)) || FAMILY.test(w)) break;
     if (weeks && /^(?:dr|attending)\b/i.test(w)) return null;
-    diagnosed = DIAGNOSIS_END.test(mask.slice(0, i));
+    diagnosed = DIAGNOSIS_END.test(mask.slice(0, i)) || (words.length > 0 && ILLNESS_END.test(mask.slice(0, i)));
     if (diagnosed) break;
     // A small-letter word before a name in capitals or Title case is the case's ("C/S twins Ormond 36w").
     if (LOWER.test(w) && !PARTICLE.test(w) && words.length && words.every((x) => !LOWER.test(x.w))) break;
@@ -697,6 +715,8 @@ function nameRun(
     }
     i = gap.index;
   }
+  // Also with a bar between: "DOWN SYNDROME | WALKER 14F".
+  if (words.length) diagnosed ||= endsDiagnosis(mask.slice(0, words[0].s).replace(/\s*\|\s*$/, ""));
   // A run never starts on a particle ("lap chole de Vries" keeps "de" out of the name check below).
   while (words.length && PARTICLE.test(words[0].w)) words.shift();
   const core = words.filter((x) => !SUFFIX.test(x.w) || x !== words.at(-1));
@@ -734,8 +754,8 @@ function nameRun(
  * capitals of three letters or fewer stays: it is a short form more often.
  */
 function unlistedBefore(before: string, attendings: string[], weeks: boolean): { start: number; end: number } | null {
-  // "lap chole ormond asa 3 71m", "C/S Ormond G2P1 34F".
-  const end = before.replace(/(?:[\s|,;:()\[\]–—-]|\basa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})\s*e?(?![^\s|,;)])|\bg\d+(?: ?p\d+)?(?![^\s|,;)]))*$/i, "").length;
+  // "lap chole ormond asa 3 71m", "C/S Ormond G2P1 34F", "lap chole ormond j 45f" (S-661).
+  const end = before.replace(/(?:[\s|,;:()\[\]–—-]|(?<=\p{L}{3},? )[a-z]\.?(?=[\s|,;)]|$)|\basa\s*(?:class\s*)?(?:[1-6]|iv|vi?|i{1,3})\s*e?(?![^\s|,;)])|\bg\d+(?: ?p\d+)?(?![^\s|,;)]))*$/iu, "").length;
   let start = end;
   let found = false;
   for (let i = end, n = 0; n < 4; n++) {
@@ -750,56 +770,19 @@ function unlistedBefore(before: string, attendings: string[], weeks: boolean): {
     i = gap.index;
   }
   if (!found || (weeks && /\b(?:dr\.?|attending:?)\s*$/i.test(before.slice(0, start)))) return null;
-  const staff = attendings.some((a) => savedName(before, a, attendings).some((m) => m.index < end && m.index + m[0].length > start));
-  return staff ? null : { start, end };
+  const staff = attendings.some((a) => savedName(before, a, attendings).some((p) => p.start < end && p.end > start));
+  // The initial after the surname goes with it; an "f" or "m" there may be the sex.
+  return staff ? null : { start, end: end + (/^,?\s+[^mf\W\d]\.?(?=[\s|,;)]|$)/i.exec(before.slice(end))?.[0].length ?? 0) };
 }
 
+/** "Surgeon: Dr. Novak", "resident Dr. Novak". */
+const SURGEON_BEFORE = /\b(?:surgeon|surg|resident|fellow|crna)\b[\s:.,-]*$/i;
 const COMMA_NAME = new RegExp(`^\\s*(${NAME_WORD},\\s*${NAME_WORD})\\b`);
 /** W-03b: "Dr. Okafor", "Dr Ada Okafor", "attending: Okafor"; the name is one or two name words. S-034b: "Attending Dr.
  * Okafor" and "Attending: Dr Okafor" take the title with the cue, so the name is "Okafor", never "Dr". */
 const STAFF_TITLE = new RegExp(
   `\\b(?:(?:[Aa]ttending:?\\s+)?Dr\\.?|[Aa]ttending:?)\\s+(${NAME_WORD}(?:\\s+${NAME_WORD})?)\\b`,
 );
-/** S-034e: the separators allowed after a cue word, on the safe side: spaces and any punctuation a board puts there
- * ("Pt, attending", "pt (Att)", "pt / Att:", "pt Att.:"). */
-const CUE_SEP = String.raw`[\s,;:=/().-]*`;
-const PATIENT_CUE = new RegExp(
-  String.raw`\b(?:patient|pt|name)${CUE_SEP}$`,
-  "i",
-);
-/** S-034d: words that may sit between a patient cue and a titled name: staff words ("pt Att: Dr. Example", "patient:
- * Anesthesiologist Dr. Example") and a linking verb ("Patient is Dr. Example", "pt name is Dr Example"). */
-const BETWEEN_CUE_AND_TITLE = new RegExp(
-  String.raw`\b(?:attending|att|anesthesia|anesthesiologist|staff|is|was|named|called)${CUE_SEP}$`,
-  "i",
-);
-/** S-034e: only the text this close to the title is searched for a cue, so a long prefix costs linear time. */
-const CUE_WINDOW = 200;
-
-/** S-034a: true when the text right before a titled name is a patient cue ("pt", "patient:", "name ="). Shared by the
- * board reader and the single-case review strip, so both read "pt Dr. Example" as the patient. S-034d: the cue is seen
- * through any staff words or linking verb between it and the title ("pt Staff: Dr. Example", "Patient is Dr. Example"),
- * so neither reader takes such a name as the attending (D-07). S-034e: any punctuation may separate the words
- * ("Pt, attending Dr. Example", "pt (Att) Dr. Example"), and only the last CUE_WINDOW characters are read (a word cut
- * at the window's start is dropped, so "accept" never reads as "pt"). */
-export function patientCueBefore(before: string): boolean {
-  let rest = plainLetters(before);
-  if (rest.length > CUE_WINDOW) {
-    const cutInWord = /\w/.test(rest[rest.length - CUE_WINDOW - 1]);
-    rest = rest.slice(-CUE_WINDOW);
-    if (cutInWord) rest = rest.replace(/^\w+/, "");
-  }
-  for (
-    let m = BETWEEN_CUE_AND_TITLE.exec(rest);
-    m;
-    m = BETWEEN_CUE_AND_TITLE.exec(rest)
-  ) {
-    if (PATIENT_CUE.test(rest)) return true;
-    rest = rest.slice(0, m.index);
-  }
-  return PATIENT_CUE.test(rest);
-}
-
 /** The names the board reader removes as the patient's before it looks for staff: a name right before an age and sex
  * ("Dr. Example 45M"), and "Lastname, Firstname" opening the line. Returns the line with them removed. */
 function removePatientNames(
@@ -835,7 +818,8 @@ function removePatientNames(
   const weeks = WEEKS_ALONG.exec(plainLetters(rest));
   if (weeks && !(age && rest.indexOf(age.text) === weeks.index)) takeName(weeks.index, weeks[0], true);
   // Those weeks stay: without them the "GA" of "GA 32 wks" would read as a general anesthetic.
-  if (own) rest = rest.replace(own.text, " ");
+  // "Priya is a 42-year-old": the de-identifier knows the name by the age after it.
+  if (own && !(/old\s*[mf]?$/i.test(own.text) && /\b(?:is|was)\s+an?\s*$/i.test(rest.slice(0, rest.indexOf(own.text))))) rest = rest.replace(own.text, " ");
   // "Lastname, Firstname" opening a line is a name.
   const comma = COMMA_NAME.exec(plainLetters(rest));
   // S-455: the name as typed; the plain letters only show where it ends.
@@ -858,9 +842,18 @@ function removeMoreNames(
   text: string,
   attendings: string[],
 ): { rest: string; names: Finding[] } {
-  const ages = sexedAges(plainLetters(text));
+  const plain = plainLetters(text);
+  const ages = sexedAges(plain);
   const names: Finding[] = [];
   let rest = text;
+  // S-661: "lap chole ormond f 45": the sex first, only for a surname no list knows.
+  for (const m of [...plain.matchAll(/(?<![^\s|,])[mf]\s?\d{1,3}(?=\s*(?:$|[|,;]))/gi)].reverse()) {
+    const n = unlistedBefore(text.slice(0, m.index), attendings, false);
+    if (!n) continue;
+    names.push({ type: "NAME", text: text.slice(n.start, n.end), ...n });
+    rest = rest.slice(0, n.start) + " " + rest.slice(n.end);
+  }
+  if (names.length) return { rest, names };
   for (const s of [...ages].reverse()) {
     const from = Math.max(
       0,
@@ -929,7 +922,7 @@ export function boardPatientNames(
 ): string[] {
   const line = oneSpelling(typed);
   const attendings = staff.map(oneSpelling);
-  const text = line.replace(ROOM, " ").replace(TIME, " ");
+  const text = withoutPeople(line, readPeople(line, attendings)).rest.replace(ROOM, " ").replace(TIME, " ");
   return [
     ...new Set(
       [
@@ -950,40 +943,55 @@ export function mayBeCesarean(line: string): boolean {
   return MAY_BE_CESAREAN.test(own) && !NO_BIRTH.test(own) && !own.split(/[^\p{L}'’-]+/u).some(other);
 }
 
+/** "Mr." or "name:" before a patient's whole name, which goes with it. */
+const NAME_CUE = /(?:\b(?:pt|patient|mr|mrs|ms|miss|mx)\b[\s:.,=-]*(?:name\b[\s:=-]*)?|\bname\b[\s:=-]*)$/i;
+
+/** S-670: a line without the attending and without each patient who has a saved surname, letter for letter, so that nothing
+ * else moves; and the names among those words. */
+function withoutPeople(line: string, reading: Reading): { rest: string; names: Finding[] } {
+  const names: Finding[] = [];
+  let rest = line;
+  for (const p of reading.people) {
+    if (p.is === "kept" || (p.is === "attending" && p !== reading.attending)) continue;
+    const whole = p.to > p.end || p.from < p.start;
+    const cue = p.is === "gone" && NAME_CUE.exec(line.slice(0, p.from));
+    // "pt Lee" is the de-identifier's own to take, unless Lee is the attending as well.
+    if (cue && !whole && !reading.people.some((x) => x.i === p.i && x.is !== "gone")) continue;
+    const from = whole && cue ? cue.index : p.from;
+    rest = rest.slice(0, from) + " ".repeat(p.to - from) + rest.slice(p.to);
+    for (const s of p.is === "gone" ? [{ start: from, end: p.to }] : notStaff([p])) names.push({ type: "NAME", text: line.slice(s.start, s.end), ...s });
+  }
+  return { rest, names };
+}
+
+/** `heading`: the board's row of column names, where it has one. */
 export function parseBoardLine(
   typed: string,
   staff: string[],
   inNote = false,
+  heading = "",
 ): BoardLine | null {
   const line = oneSpelling(typed);
   const spelled = staff.map(oneSpelling);
-  const attendings = keptOn(line, spelled);
-  const removed = removePatientNames(
-    line.replace(ROOM, " ").replace(TIME, " "),
-    attendings,
-  );
-  const others = withoutOthers(removed.rest, spelled, line);
-  let rest = others.rest;
-  const boardNames = [...removed.names, ...others.names.map((text): Finding => ({ type: "NAME", text, start: 0, end: text.length }))];
+  const reading = readPeople(line, spelled, heading);
+  const attendings = keptOf(reading, line, spelled);
+  const { rest: own, names: boardNames } = withoutPeople(line, reading);
+  const removed = removePatientNames(own.replace(ROOM, " ").replace(TIME, " "), attendings);
+  let rest = removed.rest;
+  boardNames.push(...removed.names);
   const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
-  let attending: string | undefined;
-  // With two saved names on the line, the one after a title or "attending", else the first saved.
-  const saved = spelled.flatMap((a, i) => savedName(rest, a, spelled).slice(0, 1).map((m) => ({ i, m })));
-  const cued = saved.find(({ m }) => /\b(?:attending|att|staff|dr)\b[.:]?\s*(?:dr\.?\s*)?$/i.test(rest.slice(0, m.index)));
-  const theirs = cued ?? saved[0];
-  if (theirs) {
-    attending = staff[theirs.i];
-    rest = rest.slice(0, theirs.m.index) + " " + rest.slice(theirs.m.index + theirs.m[0].length);
-  }
+  let attending: string | undefined = reading.attending && staff[reading.attending.i];
   // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
   // and sex, or in "Lastname, Firstname" form, was already removed above as the patient's.
   if (!attending) {
-    const t = STAFF_TITLE.exec(plainLetters(rest));
+    // With "Dr. Kim and Dr. Lee", both saved, neither is taken.
+    const titled = STAFF_TITLE.exec(plainLetters(rest));
+    const t = titled && reading.people.some((p) => p.is === "kept" && titled[0].endsWith(plainLetters(line.slice(p.start, p.end)))) ? null : titled;
     // "Dr. Okafor Lap chole": a clinical word after the surname is the case, not the name.
     const words = t ? rest.slice(0, t.index + t[0].length).slice(-t[1].length).split(/\s+/) : [];
     while (words.length && isClinical(words[words.length - 1])) words.pop();
-    if (t && words.length && !patientCueBefore(rest.slice(0, t.index))) {
+    if (t && words.length && !patientCueBefore(rest.slice(0, t.index)) && !SURGEON_BEFORE.test(rest.slice(0, t.index))) {
       const name = words.join(" ");
       attending = name;
       // The name is the match's last group, so it starts where the group starts (not at an earlier "Dr").
@@ -991,6 +999,8 @@ export function parseBoardLine(
       rest = rest.slice(0, t.index) + " " + rest.slice(end);
     }
   }
+  // S-479: the line names an attending who may be two of the saved ones, or none: he is asked, never the usual one.
+  if (!attending && reading.asked) attending = "";
   const { clean: first, findings: found } = deidentify(rest, attendings, !!removed.age);
   const { rest: kept, names: more } = removeMoreNames(first, attendings);
   const { rest: clean, names: later } = removeLaterNames(line, kept, attendings, inNote);
@@ -1008,7 +1018,7 @@ export function parseBoardLine(
   // S-454: the label joins the cells; the techniques are read cell by cell ("No | General").
   const [label, cells] = [" ", "; "].map((gap) => clean
     .replace(/\[[A-Z>0-9]+\]/g, " ")
-    .replace(/\b(dr\.?|with|w\/|for)\s*$/i, " ")
+    .replace(/(?:\b(?:dr\.?|with|w\/|for)\s*)+$/i, " ")
     .replace(/\s*[|·\t]\s*| {2,}/g, gap)
     .replace(/\(\s*[,;:-]?\s*\)/g, " ")
     .replace(/\s*[,;:-]\s*(?=[,;:-]|$)/g, " ")
@@ -1035,8 +1045,8 @@ export function parseBoardLine(
     return { label: words.trim(), attending, askCategory, anesthesia: [], findings };
   }
   // S-454: read on the line as written, whose years the label has lost to the times ("bentall 2019, hernia").
-  const own = withoutPast(categoryHints, line);
-  let named = own === line ? label : own;
+  const ofNow = withoutPast(categoryHints, line);
+  let named = ofNow === line ? label : ofNow;
   // S-546: "CS 67M" is a man's initials, and the label has lost his age: the short form counts where the whole line reads so.
   if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
   const category = categoryIn(categoryHints, named)?.[0];
@@ -1132,16 +1142,20 @@ export type UnreadLine = { line: number; time?: string };
 export function readBoard(
   text: string,
   attendings: string[],
+  /** The row of column names above `text`, where it is read a line at a time. */
+  above = "",
 ): { lines: BoardLine[]; unread: UnreadLine[] } {
   const lines: BoardLine[] = [];
   const unread: UnreadLine[] = [];
   // S-338: a name alone on one line of several is no case ("Example" under "62M lap chole").
   const inNote = /\S.*\n\s*\S/.test(text);
+  let columns = above;
   for (const [i, l] of text.split(/\r?\n/).entries()) {
     if (!l.trim()) continue;
     const heading = isHeading(l);
+    if (heading) columns = l;
     if (heading && !l.includes("[NAME]")) continue;
-    const row = parseBoardLine(l, attendings, inNote);
+    const row = parseBoardLine(l, attendings, inNote, columns);
     if (row && !heading) {
       lines.push(row);
       continue;

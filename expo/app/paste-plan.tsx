@@ -67,6 +67,7 @@ import { withCase } from "../content/routes";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
 import { parsePlanText } from "../content/acgme/parsePlan";
+import { namesAttending } from "../content/acgme/savedName";
 import { devicePlanOutput } from "../content/acgme/planOutput";
 import { caseSetupIndex as caseSetups } from "../content/caseSetupIndex";
 import { buildInBackground } from "../services/caseBuild";
@@ -137,8 +138,9 @@ function DetailedPlan() {
   const { data: consents } = useStore(aiConsentStore);
   const sends = canSend(input, consents);
   const parsed = useMemo(
-    () => (clean === null ? null : parsePlanText(clean, staff)),
-    [clean, staff],
+    // S-479: read on the text as typed, where "Dr. Okafor" is not yet a bare [NAME].
+    () => (clean === null ? null : { ...parsePlanText(clean, staff), asked: namesAttending(text, staff) }),
+    [clean, staff, text],
   );
   const out = useMemo(
     () => (parsed ? devicePlanOutput(parsed) : null),
@@ -380,7 +382,7 @@ function DetailedPlan() {
                 />
               )}
               {!out.acgme.attending &&
-                !defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).attending && (
+                (parsed!.asked || !defaultsFrom(cases, today, homeSite(), calendarSite(cases, today), homeAttending(), homeResidency()).attending) && (
                   <Field
                     label="Attending (as the ACGME form spells it)"
                     value={answers.attending ?? ""}

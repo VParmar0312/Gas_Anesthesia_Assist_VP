@@ -389,7 +389,7 @@ function BoardManager() {
               <Txt muted size={13}>
                 {[
                   l.ageBand ?? "age band to set",
-                  l.attending ?? "attending to set",
+                  l.attending || "attending to set",
                   l.askCategory ? "category to set" : l.category,
                   l.anesthesia.join(" + "),
                 ]

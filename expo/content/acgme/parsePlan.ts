@@ -12,7 +12,7 @@
  */
 import { caseSetupIndex as caseSetups } from "../caseSetupIndex";
 import { parseCaseText, ParsedCase } from "./parseCaseText";
-import { savedName } from "./savedName";
+import { namesAttending, readPeople } from "./savedName";
 
 export type PlanFields = {
   weightKg?: number;
@@ -24,6 +24,8 @@ export type PlanFields = {
 export type ParsedPlan = ParsedCase & {
   plan: PlanFields;
   planEvidence: Partial<Record<keyof PlanFields, string>>;
+  /** S-479: the text as typed names an attending, so where `plan` has none he is asked, never the usual one. */
+  asked?: boolean;
 };
 
 export const LB_TO_KG = 0.45359237;
@@ -575,32 +577,16 @@ export function noteProcedure(text: string, child?: boolean): ReturnType<typeof 
 const isOpenTitle = (id: string) =>
   /^open\b/i.test(caseSetups.find((x) => x.id === id)?.title ?? "");
 
-/** The attending: one of the resident's own staff names that appears in the text, preferring one after a cue word. S-460:
- * whichever apostrophe either was typed with, as the de-identifier keeps it; the name comes back as saved. */
+/** The attending among the resident's own staff names, as saved, and the words that name him (S-460, S-670). */
 export function findAttending(
   clean: string,
   keepNames: string[],
+  heading?: (line: string) => boolean,
 ): [string, string] | undefined {
-  const found = keepNames
-    .map((n) => n.trim())
-    .filter(Boolean)
-    .map((name) => {
-      const [m] = savedName(clean, name, keepNames);
-      if (!m) return undefined;
-      const before = clean.slice(Math.max(0, m.index - 24), m.index);
-      const cued =
-        /\b(?:attending|staff|supervis\w*|with|dr\.?)\s*:?\s*(?:dr\.?\s*)?$/i.test(
-          before,
-        );
-      return {
-        name,
-        cued,
-        words: `${before.match(/\S+\s*$/)?.[0] ?? ""}${clean.slice(m.index, m.index + m[0].length)}`.trim(),
-      };
-    })
-    .filter((x): x is { name: string; cued: boolean; words: string } => !!x);
-  const pick = found.find((f) => f.cued) ?? found[0];
-  return pick ? [pick.name, pick.words] : undefined;
+  const { attending } = readPeople(clean, keepNames, heading);
+  if (!attending) return undefined;
+  const before = clean.slice(Math.max(0, attending.from - 24), attending.from);
+  return [keepNames[attending.i].trim(), `${before.match(/\S+\s*$/)?.[0] ?? ""}${clean.slice(attending.from, attending.to)}`.trim()];
 }
 
 export function parsePlanText(
@@ -627,5 +613,5 @@ export function parsePlanText(
   }
   const attending = findAttending(parsed.clean, keepNames);
   if (attending) [plan.attending, planEvidence.attending] = attending;
-  return { ...parsed, plan, planEvidence };
+  return { ...parsed, plan, planEvidence, asked: namesAttending(text, keepNames) };
 }

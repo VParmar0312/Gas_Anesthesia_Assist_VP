@@ -12,7 +12,8 @@
  * Airway, vascular-access and monitoring labels are Gas's own until the ACGME field map supplies the form's option
  * lists (caseModel.ts, D-20).
  */
-import { deidentify, Finding } from "../../utils/deidentify";
+import { Finding } from "../../utils/deidentify";
+import { cleanText } from "./savedName";
 import {
   AgeBand,
   AnesthesiaType,
@@ -639,7 +640,7 @@ export function parseCaseText(
   text: string,
   keepNames: string[] = [],
 ): ParsedCase {
-  const { clean, findings } = deidentify(text, keepNames);
+  const { clean, findings } = cleanText(text, keepNames);
   const fields: ParsedFields = {};
   const evidence: ParsedCase["evidence"] = {};
 

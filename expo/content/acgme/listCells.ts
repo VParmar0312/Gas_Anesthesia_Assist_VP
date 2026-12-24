@@ -42,6 +42,9 @@ const SURNAME = /^(?:day|hill|park|woods)$/;
 const CITY = /^(?:austin|charlotte|chester|dallas|denver|florence|houston|jackson|lincoln|madison|orlando|paris|phoenix|savannah|troy|tyler)$/;
 /** What stands between two things in a cell: a number with "#" or not, a bracket, a slash, a dash with a space beside it. */
 const BETWEEN = /#?\d+(?:st|nd|rd|th|\p{L})?(?!\p{L})|#?\d+|[/()[\]:;|@]|\s[-–—]|[-–—]\s/u;
+/** Where an operation is done, and what has a letter for its name: "Tower B Harkness". */
+const ROOMS = /^(?:ors?|pacu|[psn]?icu|lab|suite|room|rm|endo|cath|ir|ep|gi)$/;
+const LETTERED = /^(?:tower|building|bldg|wing|pod|floor|fl|level|unit|ward|suite|rooms?|rm|block|bay|pavilion|trauma|campus)$/;
 const plain = (w: string) => w.toLowerCase().replace(/’/g, "'").replace(/\.$/, "");
 const isPlace = (w: string) => PLACE.test(plain(w));
 /**
@@ -93,6 +96,12 @@ function nameInPlace(all: string[]): boolean {
   // "MGH J. Whitlock"; "Univ. of N. Carolina" is a place, and in "Tower B Harkness" the letter can be the tower's.
   const initialed = (w: string, i: number) => /^\p{Lu}\.$/u.test(w) && !/[NSEW]/.test(w) && surname(words[i + 1]) && mayBeName(words[i + 1]);
   if (words.some((w, i) => (i > 0 || cut) && (beside(w, i) || initialed(w, i)))) return true;
+  // S-637: right after a room, which no place's name follows, also "Main OR Kowalczyk", "PACU Austin Hill"; and "MGH J Whitlock".
+  const last = words.at(-1)!;
+  const [room, city] = [words.at(-2) ?? "", words.at(-3) ?? ""];
+  if (ROOMS.test(plain(room)) && /^\p{Lu}\p{L}{4}/u.test(last) && other(last) && mayBeName(last)) return true;
+  if (ROOMS.test(plain(city)) && CITY.test(plain(room)) && isGiven(room) && SURNAME.test(plain(last))) return true;
+  if (words.some((w, i) => i > 0 && /^[B-MO-RT-VX-Z]$/.test(w) && !LETTERED.test(plain(words[i - 1])) && other(words[i + 1]) && mayBeName(words[i + 1]))) return true;
   const from = words.findIndex((w) => !here(w));
   const [name, initial, ...more] = from < 0 ? [] : words.slice(from);
   if (!name || more.length || plain(name).length < 3 || CITY.test(plain(name))) return false;
@@ -120,22 +129,26 @@ function hasAge(cell: string): boolean {
   return !!boardAge(words) || AGE.test(apart) || SAID_AGE.test(words);
 }
 
-/** S-620: a newborn that the cell is about, in either column. In the attending's "BB Smith" alone can be a clinician's initials. */
+/** S-620: a newborn that the cell is about, in either column. "BB Tran" is one in the attending's too (S-637), "Dr. BB King" not. */
 function hasNewborn(field: "site" | "attending", cell: string): boolean {
   const place = (w = "") => isPlace(w) || FOR_NEWBORNS.test(w);
   return (
     [...cell.matchAll(NEWBORN)].some((m) => !m[1] || !place(m[1])) ||
-    [...cell.matchAll(BABY_BOY)].some((m) => !place(m[1]) && (field === "site" || /\p{L}{2}\W*$/u.test(cell.slice(0, m.index).replace(/\bdr\.?\s*$/i, ""))))
+    [...cell.matchAll(BABY_BOY)].some((m) => !place(m[1]) && (field === "site" || !/^\W*(?:dr|prof)\.?\s*$/i.test(cell.slice(0, m.index))))
   );
 }
 
 /** A clinician by the title before the name or the degree after it. */
 const CLINICIAN = /^\W*(?:dr|prof)\b|\b(?:md|do|mbbs|frca|crna|caa|rn|np|pa)\b/i;
 const COVERS = /\b(?:cover\w*|relie\w*|sub\w*|fill\w*|stand\w*|in)\s*$/i;
+const SECOND = /(\(|(?<!\p{L})\p{Ll}{2,}\s)\s*(\p{Lu}[\p{L}'’-]+),?\s+(\p{Lu}[\p{L}'’-]+)/gu;
+const TOGETHER = /^(?:with|and|or|plus|then|to|from|by|until|dr|cover\w*|reliev\w*|supervis\w*|teach\w*|resident|fellow|student|staff|attending|also|per|van|von|de|del|la|der)\s/;
 /** S-620: after the attending a second person that the cell says is the patient: "for John Smith", "Mr. Smith", "female". */
 function saysPatient(cell: string): boolean {
   const after = (re: RegExp) => [...cell.matchAll(re)].filter((m) => /\p{L}/u.test(cell.slice(0, m.index))).map((m) => ({ before: cell.slice(0, m.index), name: m[1].split(/[,;/|()]/)[0].trim(), of: m[0] }));
   if (after(/(?<!\p{L})(?:mr|mrs|ms|miss)\b\.?\s*(\p{L}.*)/giu).some(({ name }) => !CLINICIAN.test(name))) return true;
+  // S-637: a whole name in brackets, or after a word that brings in no second clinician: "Okafor doing Maria Gomez".
+  if ([...cell.matchAll(SECOND)].some((m) => /\p{L}/u.test(cell.slice(0, m.index)) && !TOGETHER.test(m[1]) && isName([m[2], m[3]]) && [m[2], m[3]].every(mayBeName) && !CLINICIAN.test(cell.slice(m.index)))) return true;
   if (/\p{L}.*\b(?:fe)?male\b(?!\s+ward)/iu.test(cell.replace(/^\W*dr\.?\s+\p{L}+/iu, ""))) return true;
   return after(/\b(?:for|re|regarding|about|on)\b[:.]?\s+(\p{L}.*)/giu).some(({ before, name, of }) => {
     const [first, second] = name.split(/\s+/);
@@ -192,7 +205,9 @@ export function mayReuse(field: "site" | "attending", value: string): boolean {
   let is = usable.get(key);
   if (is === undefined) {
     if (usable.size > 2000) usable.clear();
-    usable.set(key, (is = !notKept(field, value, field === "site").length));
+    // S-665: a pager is the attending's own number, and "Hospital 5F" a floor.
+    const own = field === "attending" ? value.replace(EXTENSION, " ") : value.replace(/(?<=\b(?:hospital|center|centre|clinic) )1?\dF$/i, "");
+    usable.set(key, (is = !notKept(field, own, field === "site").length));
   }
   return is;
 }

@@ -31,6 +31,7 @@ import {
   plainLetters,
 } from "../../utils/deidentify";
 import { isClinical } from "../../utils/clinicalWords";
+import { readPeople } from "../../content/acgme/savedName";
 
 export type CaptureKind = "board" | "note" | "detail";
 type Options = { kind?: CaptureKind; dictation?: boolean };
@@ -82,9 +83,17 @@ export function readCapture(
   const parts = cleanLines.flatMap((line, index) =>
     splitPatients(line).map((part) => ({ line: part, index })),
   );
+  // S-479, S-670: who the attending is, is read on the text as typed: the mask has made "Dr. Okafor" and a patient's cell alike [NAME].
+  const said = readPeople(raw, staff, isHeading);
+  const attendingOn = (index: number) => {
+    const from = lines.slice(0, index).reduce((n, l) => n + l.length + 1, 0);
+    return said.people.find((p) => p.is === "attending" && p.start >= from && p.start < from + lines[index].length);
+  };
   let slots = 0;
+  let columns = "";
   for (const { line, index } of parts) {
-    const read = readBoard(line, staff);
+    if (isHeading(line)) columns = line;
+    const read = readBoard(line, staff, columns);
     const [row] = read.lines;
     if (!row) {
       for (const u of read.unread) unread.push({ ...u, line: index + 1 });
@@ -96,6 +105,11 @@ export function readCapture(
     if (slot.test(line) || (row.ageBand && row.anesthesia.length)) slots++;
     if (line.includes("[AGE>89]") && !mixesPatients(line))
       row.ageBand = ageBandFromMonths(90 * 12);
+    if (read.lines.length && parts.filter((p) => p.index === index).length === 1) {
+      const theirs = attendingOn(index);
+      if (theirs) row.attending = staff[theirs.i];
+      else if (row.attending && staff.includes(row.attending)) row.attending = "";
+    }
     // A finding includes its original text, so it must never leave the reader.
     removed.push(...row.findings.map((f) => f.type));
     rows.push({ ...row, findings: [] });
@@ -137,6 +151,10 @@ export function readCapture(
   // B11: the note rules read "adductor canal block" but not "ACB"; the words kept stay as typed.
   const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff, chart ? planTextFrom(splitPreChart(raw)) : raw);
   parsed.clean = deidentify(note, staff).clean;
+  parsed.asked = said.asked || !!said.attending;
+  parsed.plan.attending = said.attending && staff[said.attending.i].trim();
+  if (!said.attending) delete parsed.planEvidence.attending;
+  else parsed.planEvidence.attending ??= parsed.plan.attending;
   removed.push(...parsed.findings.map((f) => f.type));
   parsed.findings = [];
   // Preserve the existing note parser's spoken ages and pediatric setup matching.
