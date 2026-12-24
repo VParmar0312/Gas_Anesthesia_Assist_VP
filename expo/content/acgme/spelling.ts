@@ -158,6 +158,25 @@ export const stillReplaced = (all: readonly Replaced[], intended: readonly Inten
 export const acgmeWord = (pairs: readonly Pair[], field: SpellingField, name: string) =>
   pairs.find((p) => p.field === field && same(p.gas, name))?.acgme ?? name;
 
+/**
+ * S-516: false when a second logged name could be this word of the pair too: a calendar's "Dr Jones" is then nobody's for
+ * certain (as in clear). A site is only ever its whole name.
+ */
+const itsOwn = (p: Pair, w: string, names: readonly string[]) =>
+  p.field !== "attending" || !names.some((n) => !same(n, p.gas) && !same(n, p.acgme) && couldBe(w, n));
+
+/** S-516: the logged `names`, and the other word of each that is one of a pair, so that a calendar finds a name by either. */
+export const withBothWords = (pairs: readonly Pair[], field: SpellingField, names: readonly string[]): string[] => [
+  ...names,
+  ...pairs
+    .filter((p) => p.field === field && names.some((n) => same(n, p.gas) || same(n, p.acgme)))
+    .flatMap((p) => [p.gas, p.acgme].filter((w) => !names.some((n) => same(n, w)) && itsOwn(p, w, names))),
+];
+
+/** S-516: a word found so, as ACGME spells it. */
+export const calendarWord = (pairs: readonly Pair[], field: SpellingField, names: readonly string[], found: string): string =>
+  acgmeWord(pairs.filter((p) => itsOwn(p, p.gas, names)), field, found);
+
 export const withSpelling = <T extends AcgmeCase>(c: T, o: Offer): T => ({ ...c, [FIELDS[o.field]]: o.value });
 
 /** S-522: the same, and the case says what the word took the place of. */

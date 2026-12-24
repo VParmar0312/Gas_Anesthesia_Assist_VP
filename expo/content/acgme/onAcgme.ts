@@ -2,8 +2,8 @@
  * S-353 (D-118, D-119): before cases from a list or from the older log are added, the resident says which of them are
  * completely logged on ACGME already. Those are on ACGME by their word (S-351): never offered for filing, never `filed`.
  */
-import type { AcgmeCase } from "./caseModel";
-import { type FilingState, initialFiling, isByWord, isSent, nextFiling } from "./filingStatus";
+import { type AcgmeCase, asGiven, caseProblems, inSentence, LATER, notedFields, UNSURE } from "./caseModel";
+import { type FilingState, initialFiling, isByWord, isHeld, isSent, nextFiling } from "./filingStatus";
 import { rowOwes } from "../todayCases";
 
 export const ANSWERS = ["Yes, all", "No", "Some"] as const;
@@ -42,6 +42,61 @@ export function addedNote(
   const before = had ? ` Gas already had ${had} marked as sent to ACGME or on it.` : "";
   const who = owing === n ? (n === 1 ? "It is" : "All are") : `${owing} ${owing === 1 ? "is" : "are"}`;
   return `${n} ${done}${word}.${before}${owing ? ` ${who} under To finish.` : ""}`;
+}
+
+/** S-516: a case can take the resident's word only when the list says which one it is (caseImport.ts certain). */
+const WHICH = "could be more than one case in your log";
+
+/**
+ * S-516: why a row's case, in Gas already, stays as it is. It stands after "Stays as it is:" and after a count. `could`:
+ * every case in the log that the row could be, `ready` when it is in Ready to file.
+ */
+export function whyLeft(could: readonly { c: AcgmeCase; state?: FilingState; ready: boolean }[], today: string): string {
+  const why = new Set(
+    could.map(({ c, state, ready }) => {
+      if (ready) return WHICH;
+      if (isSent(state)) return "sent to ACGME";
+      if (isByWord(state)) return "on ACGME by your word";
+      if (isHeld(state)) return "to look for on your ACGME list";
+      return c.date > today && !c.reconcile?.length ? "dated after today" : "under To finish";
+    }),
+  );
+  return why.size === 1 ? [...why][0] : WHICH;
+}
+
+/** "3 in Gas stay as they are: 2 under To finish, 1 sent to ACGME.", or "…: sent to ACGME." Empty when there are none. */
+export function leftLine(why: readonly string[]): string {
+  if (!why.length) return "";
+  const kinds = [...new Set(why)];
+  const each = kinds.length === 1 ? kinds[0] : kinds.map((w) => `${why.filter((x) => x === w).length} ${w}`).join(", ");
+  return `${why.length} in Gas ${why.length === 1 ? "stays as it is" : "stay as they are"}: ${each}.`;
+}
+
+/** S-516: after the tap: the cases already in Gas that are on ACGME by the resident's word now, and how to undo one. */
+export const markedNote = (n: number): string =>
+  n ? `${n} in Gas ${n === 1 ? "is" : "are"} on ACGME by your word now. To undo, open the case under Logged.` : "";
+
+/** S-518: what an added case still has to have confirmed, whatever the answer: "ASA class", "date after today". */
+export const doubts = (c: AcgmeCase): string[] => [
+  ...inSentence(notedFields(c.reconcile, UNSURE)),
+  ...(c.reconcile?.includes(LATER) ? ["date after today"] : []),
+];
+
+/**
+ * S-518: how many of the cases to add stay to finish even if all of them are on ACGME, in the question's words: the number
+ * the note after the tap gives (addedNote). `rows` as the list gave them (asListed). Empty when none does.
+ */
+export function doubtLine(rows: readonly AcgmeCase[]): string {
+  const owing = rows.filter((c) => rowOwes(c, { status: "byWord" }));
+  const n = owing.length;
+  if (!n) return "";
+  const all = owing.flatMap(doubts);
+  const why = [
+    owing.some((c) => caseProblems(asGiven(c)).length) ? "a detail Gas did not find in the list" : "",
+    all.some((d) => d !== "date after today") ? "an ASA class or age band that may never have been given" : "",
+    all.includes("date after today") ? "a date after today" : "",
+  ].filter(Boolean);
+  return `${n} to add ${n === 1 ? "stays" : "stay"} under To finish and ${n === 1 ? "adds" : "add"} 0 until you confirm ${n === 1 ? "it" : "them"}, even if you answer Yes: ${why.join(", or ")}.`;
 }
 
 /** The filing records with the resident's word on these cases; a case sent to ACGME or read there keeps its own. */

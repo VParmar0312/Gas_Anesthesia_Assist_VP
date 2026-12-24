@@ -16,7 +16,7 @@ import { InboxItem, isInbox } from "../content/acgme/siriInbox";
 import { AiConsent, isAiConsents } from "../content/aiConsent";
 import { isSent } from "../content/acgme/filingStatus";
 import { isLearnedSite, LearnedSite } from "../content/acgme/learnedSite";
-import { isPairs, type Pair } from "../content/acgme/spelling";
+import { calendarWord, isPairs, type Pair, withBothWords } from "../content/acgme/spelling";
 import { DEFAULT_LOCK, isLockSetting, LockSetting } from "../content/appLock";
 import {
   isReminderSetting,
@@ -538,13 +538,17 @@ export function homeResidency(): Residency | undefined {
   return { start: p.residencyStart, years: p.residencyYears === "4" ? 4 : 3 };
 }
 
-/** K-35: the connected calendar's site for a case on this date, when it matches a site already logged; else "". */
+/**
+ * K-35: the connected calendar's site for a case on this date, when it matches a site already logged; else "". S-516: a
+ * site that took ACGME's spelling is still found under the calendar's word while the two are remembered, and given in ACGME's.
+ */
 export function calendarSite(cases: AcgmeCase[], date: string): string {
   // U3.7: never the welcome sample's synthetic site.
   const sites = [
     ...new Set(withoutSamples(cases).map((c) => c.site).filter(Boolean)),
   ];
-  return daySite(scheduleStore.snapshot().data.shifts, date, sites) ?? "";
+  const { data: pairs } = acgmeSpellingStore.snapshot();
+  return calendarWord(pairs, "site", sites, daySite(scheduleStore.snapshot().data.shifts, date, withBothWords(pairs, "site", sites)) ?? "");
 }
 
 /** K-35, D-79: every attending in the case log, in its logged spelling (one per spelling ignoring case). */
@@ -559,11 +563,16 @@ export function loggedAttendings(cases: AcgmeCase[]): string[] {
 
 /**
  * K-35, D-79: attendings the connected calendar names for this date that the resident has already logged, in the
- * logged spelling. Suggestions only: no draft is ever filled from them.
+ * logged spelling. Suggestions only: no draft is ever filled from them. S-516: ACGME's spelling, as in calendarSite.
  */
 export function calendarAttendings(cases: AcgmeCase[], date: string): string[] {
-  return dayAttendings(scheduleStore.snapshot().data.shifts, date, loggedAttendings(cases));
+  const { data: pairs } = acgmeSpellingStore.snapshot();
+  const logged = loggedAttendings(cases);
+  const named = dayAttendings(scheduleStore.snapshot().data.shifts, date, withBothWords(pairs, "attending", logged));
+  return [...new Set(named.map((n) => calendarWord(pairs, "attending", logged, n)))];
 }
+// The calendar's words are read with the remembered spellings, so a screen that has the one has the other.
+scheduleStore.subscribe(() => void acgmeSpellingStore.load());
 
 /**
  * U3.7 (S-083): take the welcome sample out of the case log and the cases (its case page). "Dismiss sample" calls it,

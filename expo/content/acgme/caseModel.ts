@@ -145,6 +145,18 @@ export const FINISH = "Finish: ";
 /** S-377: exported while the case pages could not be read: these stored values may be answers or placeholders. */
 export const UNSURE = "May not have been answered: ";
 
+/** S-518: added from a list on a day before its own, so it cannot have been on ACGME then. */
+export const LATER = "Dated after the day it was added: check the date";
+
+/** S-518: a note that says a stored answer may be nobody's. */
+export const isDoubt = (note: string): boolean => note === LATER || note.startsWith(UNSURE);
+/**
+ * S-518: a case from a list with such a note is to finish and adds 0, also on ACGME by word. In a backup made while the
+ * pages could not be read, most cases of the log carry UNSURE; those keep counting (S-343).
+ */
+export const hasDoubt = (c: AcgmeCase): boolean =>
+  !!c.reconcile?.some((n) => n === LATER || (isDoubt(n) && c.reconcile!.some((x) => x.startsWith("Imported from"))));
+
 /** The fields a case's notes name after `prefix`: "Finish: Site, ASA class" gives Site and ASA class. */
 export const notedFields = (notes: readonly string[] = [], prefix: string): string[] =>
   notes.filter((n) => n.startsWith(prefix)).flatMap((n) => n.slice(prefix.length).split(", "));

@@ -82,8 +82,8 @@ Default: (a).
 older cases. (1) A case from the older log has no site or attending: after "Yes, all" it is under To finish and counts in
 Progress too, because D-88 lets older cases count and D-119 says an unfinished case adds 0. Choices: (a) it keeps counting;
 (b) it adds 0 until finished. Default: (a). (2) A Gas list whose ASA class or age band may never have been given counts with
-ASA 2 and the adult band. Choices: (a) as built; (b) it stays under To finish and adds 0. Default: (b), row S-518, not built
-yet. (3) A case that is on ACGME but incomplete has no right answer: after No, Gas offers to file it once you confirm it.
+ASA 2 and the adult band. Choices: (a) as built; (b) it stays under To finish and adds 0. Default: (b), built 23 Dec 2026
+(S-518); a date after today adds 0 too until you confirm it. (3) A case that is on ACGME but incomplete has no right answer: after No, Gas offers to file it once you confirm it.
 Choices: (a) the approved words; (b) add a line that says so. Default: (a).
 
 **GAS2-S6-8: opening the ACGME totals again (S-355).** Where: Log, Progress, ACGME totals. The sheet opens with your saved numbers and

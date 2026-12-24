@@ -87,11 +87,11 @@ function RoleTxt({
  * S-340: a plain line with a ratio or a range ("2026;51:1233–1261" in a source line), which at the largest text sizes
  * opens only at its colon or dash (openDoses). On the phone it is spoken as written. Only such a line reads the font scale.
  */
-function PairTxt({ text, size, style, numberOfLines }: { text: string; size: number; style: TextStyle; numberOfLines?: number }) {
+function PairTxt({ text, size, style, ...more }: { text: string; size: number; style: TextStyle } & Omit<TextProps, "style">) {
   const room = useDoseRoom(size, size);
   return (
     <Text
-      numberOfLines={numberOfLines}
+      {...more}
       style={style}
       accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(text, room)}
     >
@@ -107,6 +107,7 @@ export function Txt({
   bold = false,
   role,
   numberOfLines,
+  maxScale,
 }: {
   children: React.ReactNode;
   muted?: boolean;
@@ -123,6 +124,8 @@ export function Txt({
    * below AX1; the row's spoken name and its page keep the whole text. A reference's summary is never cut.
    */
   numberOfLines?: number;
+  /** S-517: a Dynamic Type cap, so that a line breaks only between words (content/toolLive.ts wordFitCap). Not with `role`. */
+  maxScale?: number;
 }) {
   const t = useTheme();
   const color = muted ? t.muted : t.text;
@@ -136,10 +139,13 @@ export function Txt({
       </RoleTxt>
     );
   const style: TextStyle = { color, fontSize: size, lineHeight: lineFor(size), fontWeight: bold ? "700" : "400" };
+  const cap: Pick<TextProps, "maxFontSizeMultiplier"> | null = maxScale
+    ? { maxFontSizeMultiplier: maxScale, ...(Platform.OS === "web" ? { dataSet: { fscap: String(maxScale) } } : null) }
+    : null;
   if (typeof given === "string" && hasPair(given))
-    return <PairTxt text={given} size={size} style={style} numberOfLines={numberOfLines} />;
+    return <PairTxt text={given} size={size} style={style} numberOfLines={numberOfLines} {...cap} />;
   return (
-    <Text numberOfLines={numberOfLines} style={style}>
+    <Text numberOfLines={numberOfLines} {...cap} style={style}>
       {children}
     </Text>
   );

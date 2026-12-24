@@ -17,6 +17,7 @@ import {
   caseTags,
   complications,
   FINISH,
+  LATER,
   notedFields,
   uniqueCaseId,
   UNSURE,
@@ -26,6 +27,7 @@ import {
 import { ageBandFromMonths } from "./migrate";
 import { yearOn } from "./graduation";
 import type { Residency } from "./pace";
+import { isSample, withoutSamples } from "../sample";
 import { type Pair, sameName } from "./spelling";
 import { csvColumns } from "./exportCases";
 import { listDate } from "./reconcile";
@@ -233,6 +235,9 @@ function trustedRows(rows: ListRow[], columns: { as: ImportColumn }[]): boolean[
   });
 }
 
+/** A case in the log that a row is or may be, by label; `could` has every one it could be, that one included. */
+export type InLog = { is: string; could: readonly string[] };
+
 export type ImportRow = {
   /** The case Gas would add; never stored until "Add N". */
   draft: AcgmeCase;
@@ -247,6 +252,8 @@ export type ImportRow = {
   /** S-353: the site and attending the list did not give, left empty; the draft has the last case's there, a guess. */
   blank?: { site?: ""; attending?: "" };
   sameAs?: number;
+  /** S-516: the case in the log that this row is taken for. */
+  logged?: InLog;
   /** The line of the text the row starts on, from 1. */
   line: number;
 };
@@ -302,11 +309,10 @@ function sameStaff(a: string, b: string): boolean {
 }
 
 /** S-390: what a row wrote. A cell left empty is unknown, so it never tells two patients apart. */
-type Given = { draft: AcgmeCase; asa: boolean; attending: string; repeats?: boolean };
+type Given = { draft: AcgmeCase; asa: boolean; attending: string; site: string; repeats?: boolean };
 
-/** The row can be this logged case: the same shape, and no ASA class or attending that says it is another patient. */
+/** The row can be this logged case of the same shape: no ASA class or attending that says it is another patient. */
 function canBe({ draft, asa, attending }: Given, logged: AcgmeCase, pairs: readonly Pair[]): boolean {
-  if (shape(draft) !== shape(logged)) return false;
   if (asa && draft.kind === "procedure" && logged.kind === "procedure" && (draft.asa !== logged.asa || draft.emergency !== logged.emergency))
     return false;
   // S-360: the logged case can have taken ACGME's spelling since, so the row is held against both words of a pair: "Dr. Mike
@@ -322,38 +328,99 @@ function canBe({ draft, asa, attending }: Given, logged: AcgmeCase, pairs: reado
  * S-390: the rows that are cases already in the log, each logged case standing for one row only: three epidurals on one
  * day are three rows, and one in the log holds back one of them. Rows that say more are paired first and repeats of an
  * earlier row last, and a pair is moved when that lets another row pair too, so a list read twice adds nothing the
- * second time.
+ * second time. A site is no proof (two lists can name one place in two ways), but of alike cases a row takes the one at
+ * its own site first.
  */
-function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[], pairs: readonly Pair[]): Set<number> {
+function rowsInLog(rows: (Given | undefined)[], log: AcgmeCase[], pairs: readonly Pair[]): Map<number, InLog> {
   const byShape = new Map<string, number[]>();
   log.forEach((c, i) => {
     const same = byShape.get(shape(c));
     if (same) same.push(i);
     else byShape.set(shape(c), [i]);
   });
+  const here = (r: Given, c: number) => !!r.site && sameName(pairs, "site", r.site, log[c].site);
+  const could = rows.map((r) => {
+    const all = r ? (byShape.get(shape(r.draft)) ?? []).filter((c) => canBe(r, log[c], pairs)) : [];
+    return r ? [...all.filter((c) => here(r, c)), ...all.filter((c) => !here(r, c))] : all;
+  });
   const taken = new Map<number, number>();
-  const pair = (row: number, tried: Set<number>): boolean =>
-    (byShape.get(shape(rows[row]!.draft)) ?? []).some((c) => {
-      if (tried.has(c) || !canBe(rows[row]!, log[c], pairs)) return false;
+  const pair = (row: number, tried: Set<number>): boolean => {
+    const free = could[row].find((c) => !taken.has(c));
+    if (free !== undefined) return !!taken.set(free, row);
+    return could[row].some((c) => {
+      if (tried.has(c)) return false;
       tried.add(c);
-      const other = taken.get(c);
-      if (other !== undefined && !pair(other, tried)) return false;
+      if (!pair(taken.get(c)!, tried)) return false;
       taken.set(c, row);
       return true;
     });
-  const says = (r: Given) => (r.repeats ? 0 : 1) * 3 + Number(r.asa) + Number(!!r.attending);
+  };
+  const says = (r: Given, i: number) =>
+    (r.repeats ? 0 : 1) * 3 + Number(r.asa) + Number(!!r.attending) + (could[i].length && here(r, could[i][0]) ? 0.5 : 0);
   rows
-    .flatMap((r, i) => (r ? [{ i, n: says(r) }] : []))
+    .flatMap((r, i) => (r ? [{ i, n: says(r, i) }] : []))
     .sort((a, b) => b.n - a.n)
     .forEach(({ i }) => pair(i, new Set()));
-  return new Set(taken.values());
+  return new Map([...taken].map(([c, row]) => [row, { is: log[c].caseId, could: could[row].map((x) => log[x].caseId) }]));
 }
 
-type Defaults = { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string };
+/**
+ * S-516: of the rows that are cases in the log, those that can be no other case there: every case one could be is a row of
+ * its own too. One of two alike cannot be marked, for the list does not say which. Ask it of the rows chosen, not of the
+ * whole list: with one of two alike chosen, the case Gas took for it may be the other's.
+ */
+export function certain<T extends { logged: InLog }>(rows: readonly T[]): T[] {
+  for (let sure = [...rows]; ; ) {
+    const is = new Set(sure.map((r) => r.logged.is));
+    const next = sure.filter((r) => r.logged.could.every((l) => is.has(l)));
+    if (next.length === sure.length) return sure;
+    sure = next;
+  }
+}
+
+/**
+ * S-434: for each row to add, a logged case that it may be too, though an ASA class, an age band or a name keeps them
+ * apart: one of the same day and operation; with no operation on one of them (Gas's own list leaves it out unless asked),
+ * of the same day, age band, category and techniques. The one that differs least, each case on one row first; `could` holds
+ * the others that differ as little. The row is still added unless the resident leaves it out. A case another row is taken
+ * for is not named, unless the resident said that row is `another` patient: then the case is free again.
+ */
+export function similarCases(rows: readonly ImportRow[], log: readonly AcgmeCase[], another: readonly ImportRow[] = []): Map<ImportRow, InLog> {
+  const about = (c: AcgmeCase) => ({
+    label: c.caseId,
+    op: c.procedure?.trim().toLowerCase(),
+    rest: shape({ ...c, procedure: undefined }),
+    all: [shape(c), c.attending.trim().toLowerCase(), c.site.trim().toLowerCase(), ...(c.kind === "procedure" ? [c.asa, c.emergency] : [])],
+  });
+  const taken = new Set(rows.map((r) => (another.includes(r) ? undefined : r.logged?.is)));
+  const byDay = new Map<string, ReturnType<typeof about>[]>();
+  for (const c of log) if (!taken.has(c.caseId) && !isSample(c)) byDay.set(c.date, [...(byDay.get(c.date) ?? []), about(c)]);
+  const named = new Set<string>();
+  const similar = new Map<ImportRow, InLog>();
+  for (const r of rows) {
+    const that = r.skip ? undefined : byDay.get(r.draft.date);
+    if (!that) continue;
+    // A site or an attending the list did not give is as far from every case.
+    const mine = about(asListed(r));
+    const alike = that
+      .filter((c) => (mine.op && c.op ? mine.op === c.op : mine.rest === c.rest))
+      .map((c) => ({ label: c.label, off: c.all.filter((x, i) => x !== mine.all[i]).length }));
+    const least = Math.min(...alike.map((c) => c.off));
+    const could = alike.filter((c) => c.off === least).map((c) => c.label);
+    if (!could.length) continue;
+    const is = could.find((l) => !named.has(l)) ?? could[0];
+    similar.set(r, { is, could });
+    named.add(is);
+  }
+  return similar;
+}
+
+/** `today`: a row dated after it says so (LATER); without it none does. */
+type Defaults = { yearInProgram: 1 | 2 | 3 | 4; site: string; attending: string; today?: string };
 export type CaseList = { columns: { header: string; as: ImportColumn }[]; rows: ImportRow[] };
 
 /** A row not read: nothing written in it is kept, not even for the screen, because Gas cannot tell which cell is which. */
-const notRead = (line: number, defaults: Defaults): ImportRow => ({
+const notRead = (line: number, { today: _, ...defaults }: Defaults): ImportRow => ({
   draft: {
     kind: "procedure",
     caseId: "",
@@ -461,10 +528,11 @@ export function readCaseList(
       reconcile: [
         // S-376: asGiven reads this note, so it names the age band and the ASA class only when the list gave neither.
         `Imported from your case list: ${missing.length ? `confirm ${missing.join(", ")} and the rest` : "check the rest of the form"}`,
+        ...(defaults.today && date > defaults.today ? [LATER] : []),
       ],
     };
     if (!date) return { draft, findings, skip: "no date", line };
-    given[at] = { draft, asa: !!asa, attending };
+    given[at] = { draft, asa: !!asa, attending, site };
     const blank = { ...(site ? {} : { site: "" as const }), ...(attending ? {} : { attending: "" as const }) };
     return { draft, findings, line, blank };
   });
@@ -484,8 +552,9 @@ export function readCaseList(
       g.repeats = true;
     } else seen.set(key, row.line);
   });
-  for (const at of rowsInLog(given, existing, pairs)) {
-    rows[at].skip = "duplicate";
+  // The welcome sample is nobody's case, so no row is it.
+  for (const [at, logged] of rowsInLog(given, withoutSamples(existing), pairs)) {
+    Object.assign(rows[at], { skip: "duplicate", logged });
     delete rows[at].sameAs;
   }
   return { columns, rows };
@@ -563,6 +632,7 @@ function readGasExport(
     const tags = known(caseTags, "tags");
     const problems = known(complications, "complications");
     const date = listDate(get("date")) ?? "";
+    const later = (defaults.today && date > defaults.today) || list("to_confirm").includes(LATER);
     const header = {
       caseId,
       date,
@@ -576,7 +646,7 @@ function readGasExport(
       ...(tags.length ? { tags } : {}),
       ...(problems.length ? { complications: problems } : {}),
       // S-376: a blank ASA class or age band is still owed, so the copy keeps the note that says so.
-      reconcile: [GAS_IMPORTED, ...(get("to_confirm") ? [GAS_UNCONFIRMED] : []), ...(blank.length ? [FINISH + blank.join(", ")] : []), ...(unsure.length ? [UNSURE + unsure.join(", ")] : [])],
+      reconcile: [GAS_IMPORTED, ...(get("to_confirm") ? [GAS_UNCONFIRMED] : []), ...(blank.length ? [FINISH + blank.join(", ")] : []), ...(unsure.length ? [UNSURE + unsure.join(", ")] : []), ...(later ? [LATER] : [])],
     };
     const draft: AcgmeCase =
       get("kind") === "pain"
@@ -599,6 +669,7 @@ function readGasExport(
       findings,
       skip: !draft.date && (!here || sameAs) ? "no date" : here,
       ...(sameAs ? { sameAs } : {}),
+      ...(here === "in log" ? { logged: { is: label, could: [label] } } : {}),
       line,
     };
   });

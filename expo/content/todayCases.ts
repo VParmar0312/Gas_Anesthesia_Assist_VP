@@ -5,7 +5,7 @@
  */
 import { checklistProgress } from "./caseSections";
 import { addDays, roomClock } from "./serviceDay";
-import { AcgmeCase, asGiven, caseProblems, FINISH, withoutAnswers } from "./acgme/caseModel";
+import { AcgmeCase, asGiven, caseProblems, FINISH, hasDoubt, withoutAnswers } from "./acgme/caseModel";
 import { type FilingState, isByWord, isSent } from "./acgme/filingStatus";
 import { deriveStatus, GasCase, openRequiredAsks, owed } from "./caseWorkspace";
 import { setAside } from "./logFlow";
@@ -65,9 +65,10 @@ export function upcoming(cases: GasCase[], today: string): UpcomingCase[] {
 /**
  * What keeps a log row in To finish: a field the form needs, or a note to confirm. S-353 (D-119): once the resident says
  * the case is completely logged on ACGME a note alone does not, so such a case is to finish or it counts, never both.
+ * S-518: a note that doubts an answer (hasDoubt) does, until the resident confirms it.
  */
 export const rowOwes = (c: AcgmeCase, state?: { status?: string }): boolean =>
-  caseProblems(asGiven(c)).length > 0 || (!!c.reconcile?.length && !isByWord(state));
+  caseProblems(asGiven(c)).length > 0 || (!!c.reconcile?.length && (!isByWord(state) || hasDoubt(c)));
 
 /**
  * "To finish": case records logged with fields still owed, and case-log drafts saved to finish later (their reconcile

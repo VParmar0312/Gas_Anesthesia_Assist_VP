@@ -8,7 +8,7 @@ import React from "react";
 import { Button } from "../components/ui";
 import { calendarOffers } from "../content/scheduleFeeds";
 import type { AcgmeCase } from "../content/acgme/caseModel";
-import { calendarAttendings, scheduleStore, useStore } from "../services/data";
+import { acgmeSpellingStore, calendarAttendings, scheduleStore, useStore } from "../services/data";
 
 export default function CalendarAttending({
   cases,
@@ -23,8 +23,9 @@ export default function CalendarAttending({
   choose: (attending: string) => void;
   keepChosen?: boolean;
 }) {
-  // Re-render when a feed is connected, refreshed or removed. Spoken labels start with the visible words (WCAG 2.5.3).
+  // Re-render when a feed is connected, refreshed or removed, or a spelling is remembered or forgotten. Spoken labels start with the visible words (WCAG 2.5.3).
   useStore(scheduleStore);
+  useStore(acgmeSpellingStore);
   return (
     <>
       {calendarOffers(calendarAttendings(cases, date), current, keepChosen).map((o) => (

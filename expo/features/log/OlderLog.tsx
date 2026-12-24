@@ -26,6 +26,7 @@ import { monthTitle } from "../../utils/dayTitle";
 import { loggedInV1, olderLogOffer, type OlderLogPlace } from "./olderLogModel";
 import { OnAcgmeQuestion } from "./OnAcgmeQuestion";
 import { useAddedNote } from "./useAddedNote";
+import { BOX, WholeTxt } from "./WholeTxt";
 
 /** How many cases to choose from show at a time under Some. */
 const PAGE = 30;
@@ -111,8 +112,8 @@ export function OlderLog({
                   spoken={`${r.procedure}, ${about}: completely logged on ACGME`}
                   labelNode={
                     <View>
-                      <Txt>{r.procedure}</Txt>
-                      <Txt muted size={13}>{about}</Txt>
+                      <WholeTxt less={BOX}>{r.procedure}</WholeTxt>
+                      <WholeTxt less={BOX} muted size={13}>{about}</WholeTxt>
                     </View>
                   }
                   checked={on.includes(r.id)}

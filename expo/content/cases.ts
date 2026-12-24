@@ -1,7 +1,7 @@
 import { validCaseDate } from "./acgme/caseDate";
 import type { RequirementRow } from "./acgme/pace";
 import { rules } from "./acgme/rules";
-import { AcgmeCase, asGiven, caseProblems, FINISH, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
+import { AcgmeCase, asGiven, caseProblems, FINISH, hasDoubt, isDoubt, LIST_NOTE, minimumsCountedBy } from "./acgme/caseModel";
 import { type FilingState, isSent } from "./acgme/filingStatus";
 import { addsToTotals, joinsWhenFiled, type Start } from "./acgme/startingTotals";
 import { type GasCase, givenCases } from "./caseWorkspace";
@@ -162,12 +162,13 @@ export function caseCredits(c: CaseRecord): Set<string> {
  * log (legacyId) keeps counting as its old record did, because that case may already be on ACGME and migrating it must
  * not lower a count.
  * S-343: an ASA class or age band nobody gave is owed too. The case's own notes say so here; the questions open on its
- * page are blanked in the list the caller passes (progressLog).
+ * page are blanked in the list the caller passes (progressLog). S-518: so is one that may never have been given, and a
+ * date that was still to come when the case was added.
  */
 export const countsTowardProgress = (c: AcgmeCase): boolean =>
   // U3.7 (S-083): the welcome sample never counts, however complete it is.
   !isSample(c) && (Boolean(c.legacyId) || isFinished(c));
-const isFinished = (c: AcgmeCase): boolean => caseProblems(asGiven(c)).length === 0;
+const isFinished = (c: AcgmeCase): boolean => caseProblems(asGiven(c)).length === 0 && !hasDoubt(c);
 
 type Read<T> = { data: T; loaded: boolean; error: string | null };
 /**
@@ -191,7 +192,7 @@ export function progressLog(
   const paged = new Set(pages.data.filter((p) => p.loggedAt && !p.filedAt).map((p) => p.draft.caseId));
   return log.map((c, i) =>
     isSent(filings.data[c.caseId])
-      ? { ...c, sent: paged.has(c.caseId) ? "page" : "row", reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n)) }
+      ? { ...c, sent: paged.has(c.caseId) ? "page" : "row", reconcile: c.reconcile?.filter((n) => !n.startsWith(FINISH) && !LIST_NOTE.test(n) && !isDoubt(n)) }
       : c.legacyId
         ? c
         : given[i],
@@ -275,9 +276,9 @@ function owedBy(cases: readonly AcgmeCase[]) {
     count: waiting.length,
     site: owes("Site"),
     attending: owes("Attending"),
-    /** Cases that owe something other than a site or an attending (ASA, anesthesia type, date, …). */
-    other: waiting.filter((c) =>
-      caseProblems(c).some((p) => p !== "Site" && p !== "Attending"),
+    /** Cases that owe something other than a site or an attending (ASA, anesthesia type, date, …), a doubt included. */
+    other: waiting.filter(
+      (c) => hasDoubt(c) || caseProblems(c).some((p) => p !== "Site" && p !== "Attending"),
     ).length,
   };
 }

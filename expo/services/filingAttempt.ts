@@ -1,6 +1,8 @@
 /** D-31f. A tap is durable before the web view can act on it. A restart
  * always resumes at list confirmation, even if the page reply was lost. */
 import { listDate } from "../content/acgme/caseDate";
+import { readyToFile, requiredReviews } from "../content/acgme/batch";
+import { withWord } from "../content/acgme/onAcgme";
 import { fingerprint, mayBeOffered, nextFiling, type FilingState } from "../content/acgme/filingStatus";
 import type { MatchCard } from "../content/acgme/matchCard";
 import type { SubmitMessage } from "../content/acgme/submitGate";
@@ -105,4 +107,15 @@ export const sayOnAcgme = (cases: Cases, id: string, now: Date): Promise<void> =
     const was = lists.filing[id] ?? { status: "ready" };
     const said = nextFiling(was, { type: "saidOnAcgme", at: now.toISOString() });
     return { next: said === was ? lists : { ...lists, filing: { ...lists.filing, [id]: said } }, result: undefined };
+  });
+
+/**
+ * S-516: the same word for cases that a list repeats, in one write. Only those in Ready to file as stored now take it;
+ * their labels come back.
+ */
+export const sayListedOnAcgme = (cases: Cases, ids: readonly string[], now: Date, today: string): Promise<string[]> =>
+  cases.change((lists) => {
+    mustKnow(lists, "filing", "pages", "log");
+    const said = readyToFile(lists.log, lists.filing, requiredReviews(lists.pages), today).map((c) => c.caseId).filter((id) => ids.includes(id));
+    return { next: said.length ? { ...lists, filing: withWord(lists.filing, said, now) } : lists, result: said };
   });

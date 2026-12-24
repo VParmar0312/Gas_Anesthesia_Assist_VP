@@ -427,26 +427,29 @@ test("S-353 (D-13): the note puts in the resident's mouth only what this answer 
   }
 });
 
-test("S-353: the question says it is not about the cases already in Gas, which can still be offered for filing", async (t) => {
+test("S-353, S-516: the question says which cases already in Gas it is about too, and No leaves them for filing", async (t) => {
   const { data } = await open(t);
   const words = (s: ReturnType<typeof importer>) => screen("features/log/OnAcgmeQuestion.tsx", data).draw("OnAcgmeQuestion", s.question()!).map(textIn).join(" ");
-  const about = /This is only about/;
+  const about = /already in Gas/;
   await data.acgmeCaseStore.update(() => [row("G-MNEE2", "2026-12-01", { procedure: "Hernia repair", site: "Main OR", attending: "Attending B" })]);
   const s = importer(data);
   await s.read([HEAD, line(1, "Hernia repair"), line(2, "Lap chole"), line(2, "Lap chole")].join("\n"));
-  assert.match(words(s), /This is only about the 1 to add\. 1 already in Gas stays as it is, and Gas still offers to file it if it is ready\./);
-  s.question()!.onAnswer("Yes, all");
-  // Added as another patient it is one of those the question is about; the repeated line is never one already in Gas.
+  assert.match(words(s), /This is about the 1 to add and 1 already in Gas, under Ready to file\. No leaves it there\./);
+  // Added as another patient it is one of those to add; the repeated line is never one already in Gas.
   s.another()[0].onPress();
   assert.doesNotMatch(words(s), about);
   s.another()[0].onPress();
+  s.question()!.onAnswer("No");
   await s.add()!.action();
-  assert.deepEqual([counts(data).ready, counts(data).byWord], [1, 1], "the case that was here is as it was");
+  assert.deepEqual([counts(data).ready, counts(data).byWord], [1, 0], "the case that was here is as it was");
   // Gas's own list: one in the log, one in Trash, one new.
   await data.trashStore.update(() => [{ case: row("G-TRSH2", "2026-12-03"), deletedAt: NOW.toISOString() }]);
   await s.read(acgmeCasesCsv([row("G-MNEE2", "2026-12-01"), row("G-TRSH2", "2026-12-03"), row("G-NEWW2", "2026-12-04")]));
-  assert.match(words(s), /only about the 1 to add\. 2 already in Gas stay as they are, and Gas still offers to file any that are ready\./);
-  await press(s.draw(), "Discard");
+  assert.match(words(s), /about the 1 to add and 1 already in Gas, under Ready to file\./);
+  s.question()!.onAnswer("Yes, all");
+  await s.add()!.action();
+  assert.deepEqual([counts(data).ready, counts(data).byWord], [0, 2], "Yes is about both; the one in Trash is no part of it");
+  assert.equal(data.filingStore.snapshot().data["G-TRSH2"], undefined);
   await s.read(FIVE.split("\n").filter((x) => !/Hernia|chole/.test(x)).join("\n"));
   assert.doesNotMatch(words(s), about);
 });

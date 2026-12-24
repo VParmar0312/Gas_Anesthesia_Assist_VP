@@ -3,8 +3,8 @@ import { useFocusEffect } from "expo-router";
 import { addedNote } from "../../content/acgme/onAcgme";
 import { acgmeCaseStore, filingStore, useStore } from "../../services/data";
 
-/** The labels just added, and those among them the resident said are on ACGME. */
-type Added = { ids: readonly string[]; said: readonly string[] };
+/** The labels just added, those among them the resident said are on ACGME, and (S-516) what was done to cases already here. */
+type Added = { ids: readonly string[]; said: readonly string[]; also?: string };
 
 /**
  * S-353: what was done with the cases just added, `done` being "added" or "brought in". The confirm sheet opens on the
@@ -16,5 +16,6 @@ export function useAddedNote(done: string): [string, (added: Added | null) => vo
   const [added, setAdded] = useState<Added | null>(null);
   useFocusEffect(useCallback(() => () => setAdded(null), []));
   const rows = added ? log.filter((c) => added.ids.includes(c.caseId)) : [];
-  return [added && rows.length ? addedNote(rows, filing, added.said, done) : "", setAdded];
+  const note = added && rows.length ? addedNote(rows, filing, added.said, done) : "";
+  return [[note, added?.also].filter(Boolean).join(/\.$/.test(note) ? " " : ". "), setAdded];
 }
