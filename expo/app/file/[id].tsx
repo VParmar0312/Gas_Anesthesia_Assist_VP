@@ -146,6 +146,7 @@ import {
 } from "../../content/acgme/filingScreen";
 import { useLocalDay } from "../../services/useServiceDay";
 import { browserConfirm, confirmForget, FORGET_SPELLINGS, GONE_FROM_LIST, NEVER_ARRIVED, NOT_ON_LIST, type ConfirmForgetDeps } from "../../features/filing/confirmForget";
+import { useTypingThere } from "../../features/filing/useTypingThere";
 import { cardMatches, cardSaid } from "../../content/acgme/matchCard";
 import type { Offer } from "../../content/acgme/spelling";
 import type { WordField } from "../../content/acgme/caseWords";
@@ -263,6 +264,7 @@ function FilingSession({
   const [showPage, setShowPage] = useState(true);
   // S-578: the taps on "Show me"; each brings ACGME's page up from below the match card.
   const [asked, setAsked] = useState(0);
+  const typing = useTypingThere();
   // S-254: a page finished loading since this case was submitted, so leaving it cannot cut a submission off.
   const [pageLoaded, setPageLoaded] = useState(false);
   // A new key opens the ACGME tab afresh at its start address; the sign-in lives in the shared cookie store.
@@ -1220,7 +1222,7 @@ function FilingSession({
             expanded={showPage}
             onPress={() => setShowPage(!showPage)}
           />
-          <ShownOnAsk ask={asked}>
+          <ShownOnAsk ask={asked + typing.times}>
             <AcgmeTab
               key={tabKey}
               ref={tab}
@@ -1230,7 +1232,7 @@ function FilingSession({
               }
               mode={hostMode}
               visible={showPage}
-              height={560}
+              height={Math.min(560, typing.room ?? 560)}
               onUrl={(u) => {
                 if (u !== url) generation.current++;
                 setUrl(u);

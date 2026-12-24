@@ -469,7 +469,24 @@ test("S-578: Show me brings ACGME's page up from below the match card, each time
   assert.deepEqual(show(2).slice(-2), ["ACGME's page", null], "again at the next tap");
   const file = fileText("app/file/[id].tsx").replace(/\s+/g, " ");
   assert.match(file, /onShowMe=\{\(row\) => \{ setShowPage\(true\); setAsked\(asked \+ 1\);/);
-  assert.match(file, /<ShownOnAsk ask=\{asked\}> <AcgmeTab /);
+  assert.match(file, /<ShownOnAsk ask=\{asked \+ typing\.times\}> <AcgmeTab /);
+});
+
+test("S-768: the keyboard for a field on ACGME's page brings that page up, once each time, and leaves it the room that is left; Gas's own field does not", (t) => {
+  const p = phone(t);
+  const s = screen("features/filing/useTypingThere.ts", appStores(t, new Disk()).data, { "react-native": p.native }, true);
+  let there: object = {};
+  s.module.probe = () => void (there = s.module.useTypingThere());
+  const after = (height: number) => (p.setKeyboard(height), s.draw("probe"), there);
+  s.draw("probe");
+  // No bar here; 72 is the pinned button's.
+  assert.deepEqual(after(KEYBOARD), { times: 1, room: FOOT - KEYBOARD - 72 });
+  assert.deepEqual(after(KEYBOARD + 40), { times: 1, room: FOOT - KEYBOARD - 112 }, "a row of suggestions over the keys");
+  assert.deepEqual(after(0), { times: 1, room: undefined });
+  assert.deepEqual(after(500), { times: 2, room: 160 }, "never without room for a field");
+  after(0);
+  p.focus({ name: "Gas's own field" });
+  assert.deepEqual(after(KEYBOARD), { times: 2, room: undefined });
 });
 
 test("S-619: what was taken out comes into view with the keyboard down too", async (t) => {
