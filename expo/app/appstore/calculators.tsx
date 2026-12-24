@@ -1,9 +1,9 @@
-import React, { type ComponentRef, useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
-import { NumberFields } from '@/features/NumberFields';
+import { V1Scroll } from '@/features/V1Scroll';
 import Slider from '@/components/ui/AdaptiveSlider';
 import { AlertCircle, Scale, Droplets, Heart, Syringe, Wind, Activity, FlaskConical, Pill } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
@@ -94,7 +94,6 @@ function SectionHeader({ title }: { title: string }) {
 export default function CalculatorsScreen() {
   const { Colors, styles } = useLegacyStyles(makeStyles, CONTROLS);
   const titleScroll = useTitleOnScroll('Clinical calculators');
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   // U4.7 (S-091): a link may name the view to open first (?tab=drip, from Tools); a missing or unknown value opens Weight.
   const [activeTab, setActiveTab] = useState<CalcTab>(initialCalcTab(tab));
@@ -652,8 +651,7 @@ export default function CalculatorsScreen() {
   ];
 
   return (
-    <NumberFields scroll={scroll}>
-    <ScrollView ref={scroll} style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
+    <V1Scroll style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} {...titleScroll}>
       <V1Title title="Clinical calculators" />
       {/* S-128: one wrapping row. Eight equal chips sit 4 x 2 at the default text size; at larger text a chip is as
           wide as its label and the row wraps, instead of the label splitting or running over its neighbour. */}
@@ -673,8 +671,7 @@ export default function CalculatorsScreen() {
       {activeTab === 'abx' && renderABX()}
 
       <View style={styles.bottomSpacer} />
-    </ScrollView>
-    </NumberFields>
+    </V1Scroll>
   );
 }
 

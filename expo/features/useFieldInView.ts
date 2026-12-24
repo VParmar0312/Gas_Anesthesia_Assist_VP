@@ -1,5 +1,6 @@
-import { type ComponentRef, type RefObject, useMemo, useRef } from "react";
+import { type ComponentRef, type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import { type GestureResponderEvent, PixelRatio, Platform, type ScrollView, TextInput } from "react-native";
+import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { typeScale } from "../constants/theme";
 
 /** The space kept between what is brought into view and the edges of what can be seen of the page. */
@@ -12,14 +13,22 @@ type Node = { getBoundingClientRect: () => Span & { height: number }; parentElem
 const MODAL = "RN:ModalHostView";
 
 const around = new WeakMap<object, object>();
-/** For a field that draws its label: `box` holds both, and is what comes into view. */
+/** For a field that draws its label: `box` holds both, and is what comes into view. A box may stand in a larger one. */
 export const showTogether = (input: object | null, box: object | null) => void (input && box && around.set(input, box));
 
 /**
  * `caret`: about how far down the field the line typed on is, where the finger or the typing has told; React Native does
- * not say. `left`: the page has gone elsewhere since, so only typing brings it back.
+ * not say. `whole`: how tall the field was with all that goes with it. `left`: the page has gone elsewhere since, so only
+ * typing brings it back.
  */
-type Typed = { input: Node; height: number; caret?: number; left: boolean };
+type Typed = { input: Node; height: number; whole: number; caret?: number; left: boolean };
+
+/** The field and what goes with it, the largest first. */
+const boxesOf = (input: Node) => {
+  const boxes = [input.getBoundingClientRect()];
+  for (let box = around.get(input); box; box = around.get(box)) boxes.unshift((box as Node).getBoundingClientRect());
+  return boxes;
+};
 
 /**
  * S-581: on iOS a field of the page's own that takes focus is scrolled between the bar (`top`) and the keyboard, with its
@@ -42,11 +51,15 @@ export function useFieldInView({ scroll, top, band }: {
     const show = (typing: boolean) => {
       const at = field.current, view = scroll.current, content = page();
       if (!at || !view || !content || focused() !== at.input) return;
-      const input = at.input.getBoundingClientRect();
+      const boxes = boxesOf(at.input);
+      const whole = boxes[0], input = boxes[boxes.length - 1];
       const line = typeScale.body.line * PixelRatio.getFontScale();
       // Less than half a line is the focused field's thicker border, not typing.
       const grown = Math.abs(input.height - at.height) > line / 2;
-      if (typing ? !grown : at.left) return;
+      // A number that is refused says why under its field.
+      const taller = whole.height - at.whole > line / 2;
+      if (typing) at.whole = whole.height;
+      if (typing ? !grown && !taller : at.left) return;
       at.left = false;
       const frame = (view as unknown as Node).getBoundingClientRect();
       const head = Math.max(frame.top, top) + REVEAL_MARGIN;
@@ -62,9 +75,8 @@ export function useFieldInView({ scroll, top, band }: {
       const typed = { top: Math.max(input.top, caret - line), bottom: Math.min(input.bottom, caret + line) };
       // Too tall: from its first line where that and the line typed on both fit, unless that line is in view already.
       const stay = grown || (at.caret !== undefined && typed.top >= head && typed.bottom <= foot);
-      const whole = (around.get(at.input) as Node | undefined)?.getBoundingClientRect() ?? input;
       const span: Span =
-        [whole, input].find((box) => box.height <= room) ??
+        boxes.find((box) => box.height <= room) ??
         (!stay && typed.bottom - input.top <= room ? { top: input.top, bottom: input.top + room } : typed);
       let by = Math.max(0, span.bottom - foot);
       if (span.top - by < head) by = span.top - head;
@@ -89,7 +101,7 @@ export function useFieldInView({ scroll, top, band }: {
           if (!input) return;
           const caret = touch.current?.on === input ? touch.current.y : undefined;
           touch.current = null;
-          field.current = { input, height: input.getBoundingClientRect().height, caret, left: false };
+          field.current = { input, height: input.getBoundingClientRect().height, whole: boxesOf(input)[0].height, caret, left: false };
           soon(false);
         },
         onTouchStart: (e: GestureResponderEvent) => {
@@ -107,4 +119,20 @@ export function useFieldInView({ scroll, top, band }: {
       } : null,
     };
   }, [scroll, top, band]);
+}
+
+/**
+ * S-611, S-612: the same for a scroll view that nothing is drawn over, as in the sheets Gas draws and on the v1.0.0 pages:
+ * its frame ends at the keyboard or at the button pinned there. Its props go on the scroll view; none on the web or Android.
+ */
+export function useTypedInView(scroll: RefObject<ComponentRef<typeof ScrollView> | null>, top = 0) {
+  const reduced = useReducedMotion();
+  const band = useRef({ under: 0, animated: false });
+  useLayoutEffect(() => {
+    band.current.animated = !reduced;
+  }, [reduced]);
+  const typed = useFieldInView({ scroll, top, band });
+  // As the keyboard comes up iOS still has the scroll view near its full height, and would stop the scroll short of the last
+  // fields (S-625 is the same prop on a Screen). No blank is left: a field and its margin end before the page does.
+  return typed.props && { ...typed.props, onLayout: typed.show, scrollToOverflowEnabled: true };
 }

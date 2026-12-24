@@ -11,7 +11,7 @@
  * bar (S-041, D-74); the card sits in Today's list under the Crisis chip, and the sheet opens only on Set up.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { Pressable } from "../Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Choice, Field, Notice, Txt, useGlove, useTheme } from "../../components/ui";
@@ -38,6 +38,7 @@ import { useLocalDay } from "../../services/useServiceDay";
 import { GuardedModal, useLock } from "../AppLock";
 import { refusedText } from "../case/undoDelete";
 import { NO_DATES, ResidencyForm } from "../TrainingSetup";
+import { useTypedInView } from "../useFieldInView";
 
 /**
  * Web only: no browser focus ring round the focusable scroll area (the whole sheet) or the title, which takes the
@@ -80,11 +81,16 @@ export function FirstRunSheet() {
   // S-596: at the accessibility text sizes the reason stands first in the scrolling form, which moves to it; in the
   // pinned footer it covered the whole form and pushed Done off the screen.
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
-  const form = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
-    if (problem && large) form.current?.scrollTo({ y: 0, animated: false });
+    if (problem && large) scroll.current?.scrollTo({ y: 0, animated: false });
   }, [problem, large]);
   const title = useRef<React.ComponentRef<typeof Text>>(null);
+  // S-611: the field being typed in and Done stand above the keyboard, whose place is told in the window; the sheet starts
+  // below the window's top and ends at its foot.
+  const typed = useTypedInView(scroll);
+  const { height } = useWindowDimensions();
+  const [sheetHeight, setSheetHeight] = useState(0);
   useEffect(() => {
     // The modal's focus trap (a child, so its effect runs first) focuses the first control, Skip; move it to the title.
     if (open && Platform.OS === "web")
@@ -166,8 +172,11 @@ export function FirstRunSheet() {
         style={{ flex: 1, backgroundColor: theme.bg }}
         accessibilityViewIsModal
         onAccessibilityEscape={close}
+        onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
       >
-        <View
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={sheetHeight ? Math.max(0, height - sheetHeight) : 0}
           style={{
             flex: 1,
             width: "100%",
@@ -224,7 +233,8 @@ export function FirstRunSheet() {
             <View style={{ flex: 1 }} />
           </View>
           <ScrollView
-            ref={form}
+            ref={scroll}
+            {...typed}
             tabIndex={Platform.OS === "web" ? 0 : undefined}
             // Web only: the scroll area takes focus so the keyboard can scroll it; the browser's focus ring would draw
             // round the whole sheet. Chips, fields and buttons keep their own focus rings.
@@ -329,7 +339,7 @@ export function FirstRunSheet() {
             {large ? null : reason}
             <Button title="Done" onPress={done} />
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </GuardedModal>
   );

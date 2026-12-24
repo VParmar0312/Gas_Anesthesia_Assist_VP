@@ -3,6 +3,7 @@ import { View, ScrollView, TextInput, StyleSheet, Platform } from 'react-native'
 import { Pressable } from '../../features/Pressable';
 import { textRoles } from '@/constants/theme';
 import { V1Title, V1Text as Text } from '@/features/V1Frame';
+import { V1Page } from '@/features/V1Scroll';
 import { Search, ChevronDown, ChevronUp, Clock, Pill, AlertCircle, AlertTriangle, Zap, Info, Activity } from '../../components/ui/icons';
 import * as Haptics from 'expo-haptics';
 import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
@@ -339,6 +340,7 @@ export default function ReferencesScreen() {
   }, [filteredDrugs, search]);
 
   return (
+    <V1Page>
     <View style={styles.container}>
       {/* S-009: the search stays fixed at the top, so the title sits above it (04 §3). */}
       <View style={styles.titleWrap}>
@@ -396,7 +398,7 @@ export default function ReferencesScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {activeTab === 'drugs' && (
           <>
             {search.trim() ? (
@@ -480,6 +482,7 @@ export default function ReferencesScreen() {
         <View style={styles.bottomSpacer} />
       </ScrollView>
     </View>
+    </V1Page>
   );
 }
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { Disk } from "./helpers/iosStorage";
+import { BAR, common, FOOT, KEYBOARD, LABEL, phone, type Place } from "./helpers/keyboardPhone";
 import { appStores, DRAWN, nodes, screen } from "./helpers/screen";
 import { fileText } from "./helpers/source";
 import * as reader from "../features/capture/readCapture";
@@ -8,90 +9,10 @@ import { spot } from "../utils/tapGuard";
 
 /**
  * S-581 and S-167: what is being typed in, and the Day row a chip opens, stand between the bar and the keyboard. The
- * phone here is an iPhone SE in points: 375 x 667, a bar of 64 drawn over the page. It has the window boxes, focus and
- * keyboard events React Native gives a page; what iOS itself does with them only a phone shows. Synthetic data only.
+ * phone here is an iPhone SE in points: 375 x 667, a bar of 64 drawn over the page (helpers/keyboardPhone.ts). Synthetic
+ * data only.
  */
 type Tree = ReturnType<typeof nodes>;
-type Place = { top: number; height: number; label?: number };
-const BAR = 64;
-const FOOT = 667;
-const KEYBOARD = 260;
-const LABEL = 28;
-
-function phone(t: TestContext, { os = "ios", reduced = false }: { os?: string; reduced?: boolean } = {}) {
-  const scrolls: { y: number; animated: boolean }[] = [];
-  const view = { offset: 0, top: 0, foot: FOOT };
-  const listeners: [string, (e: object) => void][] = [];
-  const frames: (() => void)[] = [];
-  const spoken: string[] = [];
-  const g = globalThis as { requestAnimationFrame?: unknown; cancelAnimationFrame?: unknown };
-  const was = [g.requestAnimationFrame, g.cancelAnimationFrame];
-  t.after(() => void ([g.requestAnimationFrame, g.cancelAnimationFrame] = was));
-  g.requestAnimationFrame = (f: () => void) => frames.push(f);
-  g.cancelAnimationFrame = (n: number) => void (frames[n - 1] = () => {});
-  const flush = () => {
-    for (const f of frames) f();
-    frames.length = 0;
-  };
-  let focused: any = null;
-  let keyboard = 0;
-  const node = (at: () => { top: number; height: number }, parentElement: unknown, tagName = "RN:View", more = {}): any => ({
-    parentElement,
-    tagName,
-    getBoundingClientRect: () => ({ top: at().top, bottom: at().top + at().height, height: at().height }),
-    measureInWindow: (f: (...box: number[]) => void) => f(0, at().top, 335, at().height),
-    measureLayout: (_: unknown, f: (...box: number[]) => void) => f(0, at().top - view.top + view.offset, 335, at().height),
-    ...more,
-  });
-  const scroll: any = node(() => ({ top: view.top, height: view.foot - view.top }), null, "RN:ScrollView", {
-    getInnerViewRef: () => content,
-    scrollTo: (to: { y: number; animated: boolean }) => {
-      scrolls.push(to);
-      view.offset = to.y;
-    },
-  });
-  const content: any = node(() => ({ top: view.top - view.offset, height: 3000 }), scroll);
-  /** On the page, `top` from its start. */
-  const inPage = (place: Place, parent: unknown = content) => node(() => ({ top: view.top - view.offset + place.top, height: place.height }), parent);
-  const native = new Proxy(
-    {
-      AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
-      Platform: { OS: os, select: (o: any) => o[os] ?? o.default },
-      PixelRatio: { getFontScale: () => 1 },
-      StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
-      TextInput: { State: { currentlyFocusedInput: () => focused }, toString: () => "TextInput" },
-      useWindowDimensions: () => ({ width: 375, height: FOOT, fontScale: 1 }),
-      Keyboard: {
-        metrics: () => (keyboard ? { screenY: FOOT - keyboard, height: keyboard } : undefined),
-        dismiss: () => {},
-        addListener: (name: string, f: (e: object) => void) => {
-          const entry: (typeof listeners)[number] = [name, f];
-          listeners.push(entry);
-          return { remove: () => void listeners.splice(listeners.indexOf(entry), 1) };
-        },
-      },
-      AccessibilityInfo: { announceForAccessibility: (words: string) => void spoken.push(words), isReduceMotionEnabled: async () => reduced, addEventListener: () => ({ remove: () => {} }) },
-    } as Record<string, unknown>,
-    { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k) },
-  );
-  return {
-    spoken,
-    scrolls, view, scroll, content, node, inPage, native, flush,
-    focus: (input: unknown) => void (focused = input),
-    /** iOS says it will show, and is there; the page's foot goes up with it. */
-    setKeyboard: (height: number) => {
-      keyboard = height;
-      view.foot = FOOT - height;
-      const e = { endCoordinates: { height, screenY: FOOT - height } };
-      for (const [name, f] of [...listeners]) if (height ? /WillShow|DidShow|DidChangeFrame/.test(name) : /Hide/.test(name)) f(e);
-    },
-  };
-}
-const common = (reduced = false, bottom = 0) => ({
-  "components/ui/useReducedMotion": { useReducedMotion: () => reduced },
-  "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 20, bottom }) },
-});
-
 /** A page of Fields at these places on it; `label`: how much of one is above its box. */
 function page(t: TestContext, places: Record<string, Place>, options: { os?: string; reduced?: boolean; bottom?: number } = {}) {
   const p = phone(t, options);

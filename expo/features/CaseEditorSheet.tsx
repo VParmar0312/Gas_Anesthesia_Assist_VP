@@ -33,6 +33,7 @@ import {
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { NumberFields } from "./NumberFields";
+import { useTypedInView } from "./useFieldInView";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
 import { useSheetGesture } from "./useSheetGesture";
@@ -178,6 +179,8 @@ export function CaseEditorSheet({
   const sheetRef = useRef<ComponentRef<typeof View>>(null);
   // S-530: the drawn sheet's scroll view; Next on the number pad brings the next field into it.
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  // S-611: and the field being typed in stands above the keyboard, as on a page (the native sheet has `reveal`, below).
+  const typed = useTypedInView(scrollRef);
   // U2.2: always called; false on the drawn sheet, so the web never gets a beforeunload prompt from it.
   const allowLeave = usePreventRemove(
     blockSheetDismiss({ nativeSheet, guard, busy }),
@@ -595,6 +598,7 @@ export function CaseEditorSheet({
               {!scrollHeader && !confirm && bar}
               <ScrollView
                 ref={scrollRef}
+                {...typed}
                 style={confirm ? { flexShrink: 1 } : { flex: 1 }}
                 tabIndex={Platform.OS === "web" ? 0 : undefined}
                 keyboardDismissMode={

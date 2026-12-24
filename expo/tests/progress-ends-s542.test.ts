@@ -345,7 +345,7 @@ function phonePage(keyboard: number) {
   );
   return { did, place, lay, native };
 }
-const FIELDS = { "components/ui/Field": DRAWN, "components/ui/AdaptiveSlider": DRAWN, "features/KeyboardDone": DRAWN, "features/NumberFields": DRAWN };
+const FIELDS = { "components/ui/Field": DRAWN, "components/ui/AdaptiveSlider": DRAWN, "features/KeyboardDone": DRAWN, "features/NumberFields": DRAWN, "features/V1Scroll": DRAWN };
 const PHONE = {
   "components/ui/useReducedMotion": { useReducedMotion: () => false },
   "react-native-safe-area-context": { SafeAreaView: "SafeAreaView", useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },

@@ -20,6 +20,7 @@ import {
 import { Pressable } from "../../features/Pressable";
 import { useAtOnce } from "../../features/useAtOnce";
 import { KeyboardDone } from "../../features/KeyboardDone";
+import { showTogether } from "../../features/useFieldInView";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
@@ -212,6 +213,11 @@ function KeypadEntry(props: Props) {
         keyboardType="decimal-pad"
         inputAccessoryViewID={doneId}
         inputMode="decimal"
+        onFocus={() => {
+          showTogether(input.current, box.current);
+          // The label is the screen's, in the box it draws around the slider.
+          showTogether(box.current, box.current?.parentElement?.parentElement ?? null);
+        }}
         onChangeText={(next) => {
           setText(next);
           const parsed = parseEntry(next, min, max, props.whole);
