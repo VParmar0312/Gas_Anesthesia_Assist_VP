@@ -128,6 +128,8 @@ export const aiConsentStore = new Store<AiConsent[]>(
 export const filingStore = caseRecords.view("filing");
 /** S-491: cases whose ACGME form was filled since Gas opened. Submit all never sends one that was filled before and left. */
 export const filledForms = new Set<string>();
+/** S-646: cases whose label was on a page of the resident's ACGME list since Gas opened: "Not on ACGME" is not offered for them. */
+export const seenOnList = new Set<string>();
 /**
  * S-263: while the filing record is unknown every case counts as sent to ACGME, so its log entry stays as it is; so does
  * the label of a case that could not be read.

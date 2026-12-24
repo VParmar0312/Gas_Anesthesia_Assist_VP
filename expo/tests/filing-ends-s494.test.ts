@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readyToFile } from "../content/acgme/batch";
 import { fieldMap, intendedValues } from "../content/acgme/fieldmap";
-import { KEEPS_CLOSING, learnPage, onTabMessage, pageClosed, readAfter, readAgain, startFlow, type Flow, type FlowContext } from "../content/acgme/filingFlow";
+import { KEEPS_CLOSING, learnPage, LIST_DRAWN_MS, onTabMessage, pageClosed, readAfter, readAgain, startFlow, type Flow, type FlowContext } from "../content/acgme/filingFlow";
 import { applyFilingEvents, isFilingStates, nextFiling, wasPressed, type FilingState } from "../content/acgme/filingStatus";
 import { parseFillMessage } from "../content/acgme/fillScript";
 import { matchCard } from "../content/acgme/matchCard";
@@ -115,7 +115,11 @@ test("S-494: a submitted case is said to be missed only by a list page that was 
 });
 
 test("S-494, S-493: an empty list read twice says that a submitted case was missed; it says nothing of a held one, nor of one whose label was seen", () => {
-  const reads = (state: FilingState, ...pages: string[]) => pages.reduce((flow, data) => onTabMessage(ctx, flow, data).flow, startFlow(state));
+  const at = (ms: number) => ({ ...ctx, now: new Date(ctx.now.getTime() + ms) });
+  const reads = (state: FilingState, ...pages: string[]) => pages.reduce((flow, data, i) => onTabMessage(at(i * LIST_DRAWN_MS), flow, data).flow, startFlow(state));
+  // A script may still be drawing the list: read again sooner, it says nothing, and what counts is the time since the first read.
+  const [first, soon] = [0, LIST_DRAWN_MS - 1].reduce<Flow[]>((all, ms) => [...all, onTabMessage(at(ms), all.at(-1) ?? startFlow(submitted), listOf()).flow], []);
+  assert.deepEqual([first.missed, soon.missed, onTabMessage(at(LIST_DRAWN_MS), soon, listOf()).flow.missed], [undefined, undefined, true]);
   const none = "No cases are shown on this page yet. Wait a moment, then check again.";
   assert.deepEqual([reads(submitted, listOf()).missed, reads(submitted, listOf(), listOf()).missed, reads(submitted, listOf(), listOf()).note], [undefined, true, none]);
   assert.equal(reads(heldBy, listOf(), listOf(), listOf()).missed, undefined);

@@ -94,6 +94,8 @@ export type FillMessage =
       unseen?: Record<string, string | string[]>;
       /** S-494: the labels of the fields that ACGME's form would refuse as they stand, Gas's own or not. */
       refused?: string[];
+      /** S-658: the fields Gas does not fill that hold a value on the page and are switched off there. */
+      off?: string[];
     };
 
 const isLabels = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -122,7 +124,7 @@ export function parseFillMessage(data: string): FillMessage | null {
         (!!m.answered && typeof m.answered === "object" && Object.values(m.answered).every(isLabels))) &&
       (m.unseen === undefined ||
         (!!m.unseen && typeof m.unseen === "object" && Object.values(m.unseen).every((v) => typeof v === "string" || isLabels(v)))) &&
-      [m.theirs, m.refused].every((v) => v === undefined || isLabels(v))
+      [m.theirs, m.refused, m.off].every((v) => v === undefined || isLabels(v))
     )
       return m;
   } catch {
@@ -131,11 +133,17 @@ export function parseFillMessage(data: string): FillMessage | null {
   return null;
 }
 
-/** S-494: what the card calls a field of ACGME's form that Gas does not know: the words beside it. Radio buttons with no group name go together. */
+/**
+ * S-494: what the card calls a field of ACGME's form that Gas does not know: the words beside it. A group has the name of its
+ * set; so has a lone box or button, unless the set holds other fields too (S-658). Radio buttons with no group name go together.
+ */
 const NAME = String.raw`
   var nameOf = function (x) {
     var norm = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
-    var set = (x.type === "radio" || x.type === "checkbox") && x.closest("fieldset"), legend = set && set.querySelector("legend");
+    var set = (x.type === "radio" || x.type === "checkbox") && x.closest("fieldset");
+    var kin = set && [].filter.call(set.elements, function (y) { return y.type === x.type && y.name === x.name; }).length > 1;
+    var whole = set && (kin || set.matches('[aria-required="true"]') || [].every.call(set.elements, function (y) { return y.type === x.type || y.type === "hidden"; }));
+    var legend = whole && set.querySelector("legend");
     var words = function (y) {
       var beside = (legend || (y.labels && y.labels[0]) || document.createElement("label")).cloneNode(true);
       Array.prototype.forEach.call(beside.querySelectorAll("input,select,textarea"), function (n) { n.remove(); });
@@ -220,13 +228,35 @@ export const HELPERS = NAME + String.raw`
   // S-494: the page requires this one as it stands: one that is off is asked of nobody, nor one off screen in such a form.
   // One that is drawn by the page in another way has its label on screen (S-656).
   var shown = function (x) { return [x].concat(Array.prototype.slice.call(x.labels || [])).some(function (y) { return y.getClientRects().length > 0; }); };
-  var needed = function (x) { return x.required && !x.matches(":disabled") && (!lax(x.form) || shown(x)); };
+  var needed = function (x) { return !x.matches(":disabled") && (x.required && (!lax(x.form) || shown(x)) || marked(x) && drawn(x)); };
+  // S-645: a form that its own script checks can mark a required field another way: ARIA's mark, on the field or around a
+  // group, or .NET's, which .NET puts on every single tick box, required or not.
+  var isBox = function (x) { return x.type === "radio" || x.type === "checkbox"; }, ARIA = '[aria-required="true"]';
+  var marked = function (x) {
+    return x.type !== "hidden" && !x.readOnly && (!!(isBox(x) ? x.closest(ARIA) : x.matches(ARIA)) || (x.type !== "checkbox" && x.hasAttribute("data-val-required")));
+  };
+  // Such a mark counts only where the resident can answer: on the field itself, or on the words of a box or button.
+  var drawn = function (x) {
+    return [x].concat(isBox(x) ? Array.prototype.slice.call(x.labels || []) : []).some(function (y) {
+      return getComputedStyle(y).visibility === "visible" && Array.prototype.some.call(y.getClientRects(), function (r) { return r.width > 0 && r.height > 0; });
+    });
+  };
+  // The buttons or boxes that one answer is for, or the field itself.
+  var mates = function (x) {
+    var set = isBox(x) && x.closest(ARIA);
+    if (set && set !== x) return Array.prototype.slice.call(set.querySelectorAll('input[type="' + x.type + '"]'));
+    return isBox(x) && x.name && x.form ? Array.prototype.filter.call(x.form.elements, function (y) { return y.type === x.type && y.name === x.name; }) : [x];
+  };
+  var blank = function (x) { return isBox(x) ? !mates(x).some(function (y) { return y.checked; }) : norm(x.value) === ""; };
   // S-494: the labels of the fields the form would refuse. It only looks: checkValidity() would tell the page. A form that
-  // leaves the check to the page's own script (novalidate) is asked for blank required fields on screen, and no more.
+  // leaves the check to the page's own script (novalidate) is asked for blank required fields on screen, and no more; so is
+  // any form for the marks of S-645.
   var refusals = function (form) {
     var all = form ? Array.prototype.slice.call(form.elements) : [], names = [], off = lax(form);
     all.forEach(function (x) {
-      if (x.tagName === "FIELDSET" || !x.matches(":invalid") || (off && !(x.validity && x.validity.valueMissing && shown(x)))) return;
+      if (x.tagName === "FIELDSET") return;
+      var refuses = x.matches(":invalid") && (!off || (x.validity && x.validity.valueMissing && shown(x)));
+      if (!refuses && !(marked(x) && needed(x) && blank(x))) return;
       var name = nameOf(x);
       if (names.indexOf(name) < 0) names.push(name);
     });
@@ -388,7 +418,8 @@ const SCRIPT =
       // No pick yet: a name that stands here is the page's own, or one Gas filled before the case was changed.
       if (window.__gasPicks[f.label] && !moved(f, el)) return;
     }
-    if (look) return;
+    // S-658: nobody could pick again in a list that is switched off.
+    if (look || el.matches(":disabled")) return;
     var had = read(f, el);
     if (had !== null) {
       el.selectedIndex = Array.prototype.findIndex.call(el.options, function (o) { return o.value === ""; });
@@ -434,8 +465,12 @@ const SCRIPT =
       return !x.checked || f.value.indexOf(labelText(x)) >= 0 || (own(x) || {}).asked === asked;
     })) answered[f.id] = el.map(labelText);
   });
+  var off = payload.fields.filter(function (f) {
+    var all = [].concat(found[f.id] || []);
+    return f.action !== "fill" && read(f, found[f.id]) !== null && all.every(function (x) { return x.matches(":disabled"); });
+  }).map(function (f) { return f.id; });
   var part = payload.fields.map(function (f) { return [].concat(found[f.id] || [])[0]; }).filter(function (x) { return x && x.form; })[0];
-  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, refused: refusals(part && part.form) });
+  post({ type: "filled", mapVersion: payload.mapVersion, readBack: readBack, notFound: notFound, notOffered: notOffered, twice: twice, answered: answered, theirs: theirs, unseen: unseen, off: off, refused: refusals(part && part.form) });
 })`;
 
 /**
@@ -675,16 +710,17 @@ const STRUCTURE =
     // S-529: tell Gas, once the page is quiet, that the resident picked or ticked in a field Gas reads. The change event
     // of a box counts as the resident's even when a script clicked it, so for a box the click is asked.
     var quiet, chose = function (e) {
-      var el = e.target, box = el.type === "checkbox" || el.type === "radio";
-      if (!e.isTrusted || (e.type === "click") !== box || !(box || el.tagName === "SELECT")) return;
-      // S-494: or in one that ACGME's form requires.
-      var asked = el.required || (el.type === "radio" && el.form && [].some.call(el.form.elements, function (x) { return x.type === "radio" && x.name === el.name && x.required; }));
-      if (!(asked && ofCase(el)) && !fields.some(function (f) { return [].concat(locate(f)).indexOf(el) >= 0; })) return;
+      var el = e.target, what = isBox(el) ? "click" : el.tagName === "SELECT" ? "change" : "input";
+      if (!e.isTrusted || e.type !== what) return;
+      // S-494: or in one that ACGME's form requires. S-658: only there is typing heard too.
+      var asked = mates(el).some(function (x) { return x.required || marked(x); });
+      if (!(asked && ofCase(el)) && (what === "input" || !fields.some(function (f) { return [].concat(locate(f)).indexOf(el) >= 0; }))) return;
       clearTimeout(quiet);
       quiet = setTimeout(function () { window.__gasTell({ type: "form", what: "chose" }); }, 400);
     };
     document.addEventListener("change", chose, true);
     document.addEventListener("click", chose, true);
+    document.addEventListener("input", chose, true);
     // A form that a script sends fires no submit event.
     var send = HTMLFormElement.prototype.submit;
     HTMLFormElement.prototype.submit = function () { sent(this); return send.call(this); };

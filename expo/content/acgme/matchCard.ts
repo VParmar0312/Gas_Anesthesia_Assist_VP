@@ -6,7 +6,8 @@
  *          once, or the field was not found), or ACGME's form needs a field Gas does not fill (S-494); the resident sets it
  *          on ACGME's page;
  *   check: the page holds something other than what Gas intended (including a value in a field Gas left empty).
- * A field in "set" that the resident then fills on ACGME's page counts as a match on the next read-back.
+ * A field in "set" that the resident then fills on ACGME's page counts as a match on the next read-back. S-329: so does an
+ * airway, line or monitor word the form lacks once the resident has ticked a box there for it, and only their own tick.
  * The resident can submit only when nothing is in "set" or "check" (D-39).
  */
 import { wordFieldOf } from "./caseWords";
@@ -22,10 +23,15 @@ export type MatchRow = {
   intended: string | string[] | null;
   onPage: string | string[] | null;
   why?: string;
-  /** S-360: ACGME's word the resident chose for one of Gas's that the form lacks. The row matches only once it is taken. */
+  /** S-360: ACGME's word the resident chose for one of Gas's that the form lacks. A site or attending matches only once it is taken. */
   offer?: Offer;
   /** What to do about such a word while there is nothing to take. */
   next?: string;
+  /**
+   * A match that Gas did not make, so the card always shows it: a box the resident ticked for a word the form lacks (S-329),
+   * or a value of the page's own in a field that is switched off there (S-658).
+   */
+  by?: "resident" | "page";
 };
 export type MatchCard = {
   /** In-memory snapshot, including optional fields omitted from the visible rows. */
@@ -81,14 +87,23 @@ const nextFor = (f: Intended, unasked: boolean) =>
     ? `Tick ACGME's word for it on ACGME's page.${unasked ? " If it is already ticked there, untick it and tick it again." : ""} If that does not settle it, tap Change in Gas to change this word or take it off the case.`
     : `Pick ACGME's word for it on ACGME's page.${unasked ? " If the one there now is right, pick another one and then this one again." : ""} If that does not settle it, tap Edit this case and write it as ACGME does.`;
 
+/** S-329: the boxes the resident ticked for a word the form lacks. `onPage` has no tick of anyone else's (`answered`). */
+function tickedFor(f: Intended, onPage: MatchRow["onPage"], missing: string[]): string[] {
+  const offered = asList(f.value).filter((w) => !missing.includes(w));
+  const there = asList(onPage);
+  return offered.every((w) => there.includes(w)) ? there.filter((w) => !offered.includes(w)) : [];
+}
+
 /**
  * S-483: a value in a field only the resident can answer that Gas did not see them choose. For boxes and buttons it still
- * stands there; a list was cleared, unless Gas read the page by itself.
+ * stands there; a list was cleared, unless Gas read the page by itself. S-658: one that is switched off is left as it is.
  */
-const unseenBy = (f: Intended, v?: string | string[]) =>
+const unseenBy = (f: Intended, v?: string | string[], off = false) =>
   v === undefined
     ? ""
-    : `. ACGME's page had ${show(v)}, and Gas did not see you choose it. ${
+    : off
+      ? `. ACGME's page has ${show(v)} and does not let you change it. If that is right, tap Edit this case and enter it there.`
+      : `. ACGME's page had ${show(v)}, and Gas did not see you choose it. ${
         f.type === "checkbox"
           ? "If that is right, untick it and tick it again."
           : f.type === "radio"
@@ -124,6 +139,7 @@ export function matchCard(
       const listed = filled.answered?.[f.id];
       const offer = listed && spellingOffer(f, filled, listed);
       const way = offer ? { offer } : { next: nextFor(f, !listed && onPage !== null) };
+      const ticked = missing?.length && listed && wordFieldOf(f.id) ? tickedFor(f, onPage, missing) : [];
       // Before the match: a page that puts one of the same names back by itself is not the resident's pick.
       if (filled.twice?.includes(f.id)) {
         const open = asList(f.value).filter((w) => !asList(onPage).includes(w) && !missing?.includes(w));
@@ -134,6 +150,14 @@ export function matchCard(
         });
       }
       else if (same(f.value, onPage)) rows.push({ ...base, status: "match" });
+      else if (ticked.length)
+        rows.push({
+          ...base,
+          status: "match",
+          by: "resident",
+          why: `Not offered on the form: ${missing.join(", ")}. You ticked ${ticked.join(", ")} there instead.`,
+          ...(offer ? { offer } : {}),
+        });
       else if (missing?.length && onPage === null)
         rows.push({
           ...base,
@@ -161,7 +185,7 @@ export function matchCard(
               : f.action === "resident"
                 ? "No value in Gas"
                 : "ACGME's page needs this, and Gas has no value for it"
-          }${unseenBy(f, filled.unseen?.[f.id])}`,
+          }${unseenBy(f, filled.unseen?.[f.id], filled.off?.includes(f.id))}`,
         });
       // The resident set it on ACGME's page, which is what "to set" asks for.
       else
@@ -170,6 +194,8 @@ export function matchCard(
           status: "match",
           why: `Set on ACGME's page: ${show(onPage)}`,
         });
+    } else if (onPage !== null && filled.off?.includes(f.id)) {
+      rows.push({ ...base, status: "match", by: "page", why: `Gas left it blank. ACGME's page has ${show(onPage)} and does not let you change it.` });
     } else if (onPage !== null) {
       rows.push({
         ...base,

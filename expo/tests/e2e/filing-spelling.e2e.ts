@@ -76,15 +76,17 @@ const readList = async (p: Phone, f: Tab, id: string) => {
   await until("filed", () => p.status(id)?.status === "filed");
 };
 
-test("S-360: site, attending and a line word differ: Submit is shut until each is chosen there and taken here; then one Submit, filed from the list", async (t) => {
+test("S-360: site, attending and a line word differ: Submit is shut until each name is chosen there and taken here; then one Submit, filed from the list", async (t) => {
   const p = await other(t, [ID]);
   const f = await open(p);
   assert.deepEqual([f.card().card.ready, offers(f)], [false, []], "nothing chosen, nothing offered");
   await answer(f);
   assert.deepEqual([f.card().card.ready, offers(f).sort()], [false, ["attending", "site", "vascularAccess"]], "chosen on the page alone is no match");
   for (const [i, id] of ["site", "attending", "vascularAccess"].entries()) {
-    assert.equal(f.card().card.ready, false);
-    assert.equal(row(f, id).status, "check");
+    // S-329: the resident's own tick settles the line word; its spelling can still be taken.
+    const line = id === "vascularAccess";
+    assert.equal(f.card().card.ready, line);
+    assert.equal(row(f, id).status, line ? "match" : "check");
     await take(f, id);
     assert.equal(row(f, id).status, "match");
     assert.equal(pairs(p).length, i + 1);

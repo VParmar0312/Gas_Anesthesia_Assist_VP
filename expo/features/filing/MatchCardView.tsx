@@ -19,7 +19,7 @@ const show = (v: string | string[] | null) =>
 /** S-360: what the one tap does, with both words. */
 function offered(row: MatchRow, offer: Offer) {
   const { gas, acgme } = replacedBy(row.intended, offer);
-  return `This case will say ${acgme.join(", ")}, not ${gas.join(", ")}.${offer.pair ? " Gas will do the same on your next cases." : ""}`;
+  return `${row.status === "match" ? "Optional: this" : "This"} case will say ${acgme.join(", ")}, not ${gas.join(", ")}.${offer.pair ? " Gas will do the same on your next cases." : ""}`;
 }
 
 function Row({
@@ -132,7 +132,9 @@ export default function MatchCardView({
   submitting?: boolean;
 }) {
   const open = card.rows.filter((r) => r.status !== "match");
-  const matches = card.rows.filter((r) => r.status === "match");
+  // S-329, S-658: a match that Gas did not make is never folded away.
+  const told = card.rows.filter((r) => r.status === "match" && r.by);
+  const matches = card.rows.filter((r) => r.status === "match" && !r.by);
   return (
     <View style={{ gap: 8 }} accessibilityLabel={`Match card for ${caseId}`}>
       <Card tone={card.ready ? "green" : "amber"}>
@@ -141,7 +143,7 @@ export default function MatchCardView({
         </Txt>
         <Txt muted size={13}>
           {card.ready
-            ? `${caseId}: every field on ACGME's page reads back as Gas filled it.`
+            ? `${caseId}: every field on ACGME's page reads back as Gas filled it${told.length ? ", except what is shown below" : ""}.`
             : `${caseId}: set or check the fields below on ACGME's page. Gas sees what you pick or tick there. After any other change, tap Read the page again.`}
         </Txt>
       </Card>
@@ -155,7 +157,7 @@ export default function MatchCardView({
           ))}
         </Card>
       ) : null}
-      {open.map((r) => (
+      {[...open, ...told].map((r) => (
         <Row key={r.id} row={r} onShowMe={onShowMe} onSpelling={onSpelling} onWords={onWords} taking={taking} />
       ))}
       {matches.length ? (

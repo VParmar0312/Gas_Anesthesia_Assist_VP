@@ -35,6 +35,7 @@ import {
   caseRecords,
   filledForms,
   filingStore,
+  seenOnList,
   workspaceStore,
   useStore,
 } from "../../services/data";
@@ -47,6 +48,7 @@ import {
   canInjectFill,
   liveSite,
   parseFormMessage,
+  parseListMessage,
   staysOn,
 } from "../../content/acgme/fillScript";
 import {
@@ -76,6 +78,7 @@ import {
   learnPage,
   lookScript,
   MOST_CLOSES,
+  NO_ANSWER_MS,
   onLook,
   onPageLoaded,
   onTabMessage,
@@ -84,6 +87,7 @@ import {
   readAfter,
   readAgain,
   startFlow,
+  STAYED_MS,
 } from "../../content/acgme/filingFlow";
 import {
   buildSubmitScript,
@@ -226,7 +230,7 @@ function FilingSession({
   // S-491: this case's form was filled before, here or on an earlier screen, and left; Submit all stops at it. S-494: and at
   // one Gas pressed Submit for, which can still reach ACGME late, also after Gas was closed.
   const [leftBefore, setLeftBefore] = useState(() => filledForms.has(id) || wasPressed(states[id]));
-  const [session, setFlow] = useState<Flow>(() => startFlow(states[id]));
+  const [session, setFlow] = useState<Flow>(() => startFlow(states[id], seenOnList.has(id)));
   const pending = useRef<FilingEvent[]>([]);
   const [unsaved, setUnsaved] = useState(false);
   const [siteError, setSiteError] = useState(false);
@@ -262,9 +266,22 @@ function FilingSession({
   const [tabKey, setTabKey] = useState(0);
   // S-246: how often ACGME's page closed; each time the sentence is scrolled into view and spoken again.
   const [closes, setCloses] = useState(0);
-  // S-475: the closes in a row with no page loaded between, and whether Gas now waits for a tap before it opens one more.
+  // S-475: the closes in a row, when the page that is open first loaded (S-646), and whether Gas now waits for a tap before
+  // it opens one more.
   const inRow = useRef(0);
+  const loadedAt = useRef(0);
   const [resting, setResting] = useState(false);
+  // S-658: with no page loaded, the case list can be opened once a load would have ended by itself.
+  const noAnswer = session.step === "submitted" && !pageLoaded;
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  React.useEffect(() => {
+    clearTimeout(answerTimer.current);
+    if (noAnswer) answerTimer.current = setTimeout(() => setPageLoaded(true), NO_ANSWER_MS);
+    return () => clearTimeout(answerTimer.current);
+  }, [noAnswer, tabKey]);
+  // S-324: the case list as Gas last read it, and whether the next reading was asked for by a tap.
+  const lastList = useRef("");
+  const checking = useRef(false);
   // S-058, D-72: Submit one by one, or Submit all carried from the previous case's screen. The parameters count only
   // when they name the run held in memory (filingRun.ts holdRun), so a link alone never starts submitting.
   const [filingRun, setRunState] = useState<FilingRun>(() =>
@@ -377,7 +394,7 @@ function FilingSession({
   const complete = caseProblems(c).length === 0;
   const state = states[c.caseId] ?? initialFiling(complete);
   const uncertain = state.status === "submitted" && state.awaitingReply;
-  const savedFlow = startFlow(state);
+  const savedFlow = startFlow(state, seenOnList.has(c.caseId));
   const flow =
     savedFlow.step === "filed" ||
     (savedFlow.step === "submitted" &&
@@ -474,6 +491,7 @@ function FilingSession({
     }));
     router.replace("/log");
     filledForms.delete(c.caseId);
+    seenOnList.delete(c.caseId);
   };
   // S-494: Gas pressed Submit for this one, so it always asks. Submit all still stops at the case (`leftBefore`): only the
   // resident's own tap on Submit sends it again.
@@ -604,7 +622,18 @@ function FilingSession({
     }
     const reply = parseSubmitMessage(r.data);
     if (reply && reply.type !== "refused") return;
-    run(onTabMessage(ctx, flow, r.data));
+    if (parseListMessage(r.data)?.type === "list") {
+      // S-324: a tap on a page that shows what it showed before: the list is opened afresh, which reads it.
+      const same = checking.current && lastList.current === r.data;
+      checking.current = false;
+      lastList.current = r.data;
+      if (same && pageLoaded && listUrl) {
+        setUrl("");
+        return openList();
+      }
+    }
+    // The time of this message, not of the last drawing: two empty lists count by the time between them.
+    run(onTabMessage({ ...ctx, now: new Date() }, flow, r.data));
   };
 
   const run = ({ flow: next, effects }: { flow: Flow; effects: Effect[] }) => {
@@ -620,6 +649,7 @@ function FilingSession({
     if (flow.step !== "submitted" && next.held) setPageLoaded(true);
     // S-529: a reading still under way is of a form that is gone, or that is read anew.
     if (next.step !== "filled") looking.current = null;
+    if (next.seen) seenOnList.add(c.caseId);
     if (next.entered && !flow.entered) {
       if (filledForms.has(c.caseId)) setLeftBefore(true);
       filledForms.add(c.caseId);
@@ -657,6 +687,10 @@ function FilingSession({
     setPageLoaded(false);
     setTabKey((k) => k + 1);
   };
+  const checkList = () => {
+    checking.current = true;
+    run(onPageLoaded(ctx, flow, url));
+  };
   // S-246: a new tab at the start address, never a reload, so a form is not sent twice. It is shown, to sign in on.
   const onClosed = () => {
     generation.current++;
@@ -666,7 +700,10 @@ function FilingSession({
     setShowPage(true);
     openList();
     setCloses((n) => n + 1);
-    const rest = ++inRow.current >= MOST_CLOSES;
+    const stayed = !!loadedAt.current && new Date().getTime() - loadedAt.current >= STAYED_MS;
+    loadedAt.current = 0;
+    inRow.current = stayed ? 1 : inRow.current + 1;
+    const rest = inRow.current >= MOST_CLOSES;
     setResting(rest);
     run(pageClosed(flow, rest ? KEEPS_CLOSING : PAGE_CLOSED));
   };
@@ -840,6 +877,10 @@ function FilingSession({
     const respelled = filingRun.mode === "all" && filingRun.batch.at > 0 && spellings.replaced.some((r) => !r.seen);
     const unseen = respelled && flow.step === "filled" && flow.card?.ready && stallSignal(filingRun, c.caseId, "replaced");
     if (unseen) return { key: "stall|replaced", signal: unseen };
+    // S-658: nor what the page put there.
+    const added = filingRun.mode === "all" && filingRun.batch.at > 0 && flow.step === "filled" && flow.card?.ready && flow.card.rows.some((r) => r.by);
+    const byPage = added && stallSignal(filingRun, c.caseId, "byPage");
+    if (byPage) return { key: "stall|byPage", signal: byPage };
     if (flow.step === "filled" && flow.card && !submitting)
       return flow.card.ready &&
         cardMatches(flow.card, intended, fieldMap.version)
@@ -1073,7 +1114,7 @@ function FilingSession({
           {pageHere ? (
             <Txt size={15}>
               {listUrl && !onList
-                ? `Sign in below if ACGME asks, then tap ${checkTitle} to open your case list. Gas marks the case filed when it finds it.`
+                ? `${pageLoaded ? "" : "ACGME's page can take up to a minute to answer. "}Sign in below if ACGME asks, then tap ${checkTitle} to open your case list. Gas marks the case filed when it finds it.`
                 : site.listPaths?.length
                   ? `Open ${flow.missed ? "the next page of your" : "your ACGME case"} list below. Gas reads it and marks the case filed when it finds it.`
                   : "Open the page that lists your ACGME cases, then tap the button so Gas can confirm the case is there."}
@@ -1090,9 +1131,7 @@ function FilingSession({
               title={checkTitle}
               hint={onList ? undefined : "Opens your ACGME case list below."}
               disabled={!onList && !(listUrl && pageLoaded)}
-              onPress={() =>
-                onList ? run(onPageLoaded(ctx, flow, url)) : openList()
-              }
+              onPress={() => (onList ? checkList() : openList())}
             />
           )}
           {flow.held ? onAcgme : null}
@@ -1187,7 +1226,8 @@ function FilingSession({
               }}
               onLoaded={(u) => {
                 generation.current++;
-                inRow.current = 0;
+                loadedAt.current ||= new Date().getTime();
+                checking.current = false;
                 setUrl(u);
                 if (flow.step === "submitted") setPageLoaded(true);
                 const next = onPageLoaded(ctx, flow, u);

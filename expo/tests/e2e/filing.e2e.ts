@@ -346,12 +346,12 @@ const attendingSelect = (page: Page) =>
 const attendingIndex = (page: Page) =>
   attendingSelect(page).evaluate((s) => (s as HTMLSelectElement).selectedIndex);
 
-test("S-357: with a word the form lacks, reading again keeps the resident's tick and never opens Submit", async () => {
+test("S-357: with a word the form lacks, reading again keeps the resident's tick, and only that tick opens Submit (S-329)", async () => {
   const c = lineCase(["Arterial line", "Access B"]);
   const { page, messages } = await signedInPage();
   const before = mock.submits;
   await readCard(page, messages, c);
-  await page.getByLabel("Access A").check();
+  await page.getByLabel("Access A").evaluate((x) => (x as HTMLInputElement).click());
   const { card, row } = await readCard(page, messages, c);
   assert.equal(await page.getByLabel("Access A").isChecked(), true);
   assert.equal(await page.getByLabel("Access B").isChecked(), true);
@@ -373,6 +373,10 @@ test("S-357: with a word the form lacks, reading again keeps the resident's tick
     ),
     null,
   );
+  await page.getByLabel("Access A").uncheck();
+  await page.getByLabel("Access A").check();
+  const own = await readCard(page, messages, c);
+  assert.deepEqual([own.card.ready, own.row("vascularAccess")?.by, own.row("vascularAccess")?.why], [true, "resident", "Not offered on the form: Arterial line. You ticked Access A there instead."]);
   assert.equal(mock.submits, before);
   await page.close();
 });

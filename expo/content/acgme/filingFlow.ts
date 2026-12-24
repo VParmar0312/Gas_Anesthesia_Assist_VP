@@ -59,8 +59,10 @@ export type Flow = {
   seen?: true;
   /** S-238: Gas read a page of the list and this label was not on it. */
   missed?: true;
-  /** S-494: a page of the list had no case on it at all. */
-  empty?: true;
+  /** S-494, S-644: a page of the list had no case on it at all: the path the resident named for it, or "" for the list Gas knows. */
+  empty?: string;
+  /** When that page was read, in ms: what one address shows a moment later says nothing new. */
+  emptyAt?: number;
   /** S-609: the one field the coming fill sets, and what the card says every field holds. */
   only?: { id: string; shown: Record<string, string | string[] | null> };
   /** S-491: ACGME's form holds values, Gas's or typed there. If it is left now, Gas cannot know whether it was sent. */
@@ -94,11 +96,12 @@ export type FlowContext = {
   pairs?: Pair[];
 };
 
-/** Never offer a fresh form for an existing submission, even on a cold start. */
-export function startFlow(state?: FilingState): Flow {
+/** Never offer a fresh form for an existing submission, even on a cold start. `seen`: a list page showed its label before (S-646). */
+export function startFlow(state?: FilingState, seen = false): Flow {
+  const shown = seen ? { seen: true as const } : {};
   if (state?.status === "submitted")
-    return { step: "submitted", caseDate: state.caseDate };
-  if (isHeld(state) || isByWord(state)) return { step: "submitted", held: true, ...(isBroughtAgain(state) ? { again: true as const } : {}) };
+    return { step: "submitted", caseDate: state.caseDate, ...shown };
+  if (isHeld(state) || isByWord(state)) return { step: "submitted", held: true, ...shown, ...(isBroughtAgain(state) ? { again: true as const } : {}) };
   if (isRead(state))
     return { step: "filed", acgmeCaseNumber: state.acgmeCaseNumber };
   return { step: "open" };
@@ -148,8 +151,11 @@ export function onPageLoaded(ctx: FlowContext, flow: Flow, url: string): { flow:
 
 export const PAGE_CLOSED = "ACGME's page closed while you were away. Sign in again.";
 export const KEEPS_CLOSING = "ACGME's page keeps closing, so Gas stopped opening it. Try again later.";
-/** S-475: Gas opens the page by itself until it has closed this often in a row with none loaded between. */
+/** S-475: Gas opens the page by itself until it has closed this often in a row. S-646: one that stayed for a minute ends the row. */
 export const MOST_CLOSES = 3;
+export const STAYED_MS = 60_000;
+/** S-658: a page that refuses Gas's press loads nothing. A minute is iOS's own default for a request with no answer; not measured on a phone. */
+export const NO_ANSWER_MS = 60_000;
 
 /** S-246: the system closed ACGME's page. A sent case stays on its list check; any other starts over. Nothing runs. */
 export function pageClosed(flow: Flow, note = PAGE_CLOSED) {
@@ -232,6 +238,20 @@ const NOT_BY_LABEL =
   "This page does not show it under its new Gas label. Look for its date and procedure on every page before you tap Not on ACGME.";
 const NO_ROWS = "No cases are shown on this page yet. Wait a moment, then check again.";
 
+/** A list that a script draws can come this long after its page, in ms. Judged, not measured on ACGME's own page. */
+export const LIST_DRAWN_MS = 5_000;
+/**
+ * S-494, S-644: a list page with no case on it. One may still be filling (S-493), so only one read again LIST_DRAWN_MS or more
+ * later can be the list of a resident with no case yet, and the case counts as missed. Only for a submitted case: letting
+ * that go always asks, and a held one that was missed is let go in one tap.
+ */
+function noCaseShown(flow: Flow, now: Date): Partial<Flow> {
+  if (flow.step !== "submitted" || flow.held || flow.seen) return {};
+  const empty = flow.learning?.path ?? "";
+  const emptyAt = flow.empty === empty ? flow.emptyAt! : now.getTime();
+  return { empty, emptyAt, ...(now.getTime() - emptyAt >= LIST_DRAWN_MS ? { missed: true as const } : {}) };
+}
+
 /** S-491: a list the resident opened while the case was not sent. Only its label there changes anything. */
 function onListSeen(ctx: FlowContext, flow: Flow, list: ListMessage, data: string) {
   const shown =
@@ -283,8 +303,11 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
           ? "Gas could not read one complete case table. Look for the case on your ACGME list yourself."
           : "Gas could not read one complete case table. Check your ACGME list before continuing. Do not submit again.",
       );
-    if (!list.tableFound)
-      return stay("No case table found. Open your ACGME case list and try again.");
+    // S-644: ACGME may draw no table for an empty list. This path is the one the resident named as their list.
+    if (!list.tableFound) {
+      const { flow: next } = stay("No case table found. Open your ACGME case list and try again.");
+      return out({ ...next, ...noCaseShown(flow, ctx.now) });
+    }
   } else if (list?.type === "list") return out(flow);
 
   const structure = parseStructureMessage(data);
@@ -391,12 +414,8 @@ export function onTabMessage(ctx: FlowContext, flow: Flow, data: string): { flow
         });
       effects.push({ type: "learned", learned: l });
     }
-    if (!list.rows.length) {
-      // S-494: one empty table may still be filling (S-493); a second one can be the list of a resident with no case yet.
-      // Only for a submitted case: letting that go always asks, and a held one that was missed is let go in one tap.
-      const sent = flow.step === "submitted" && !flow.held && !flow.seen;
-      return out({ ...flowNext, ...(sent ? (flow.empty ? { missed: true as const } : { empty: true as const }) : {}), note: NO_ROWS }, effects);
-    }
+    if (!list.rows.length)
+      return out({ ...flowNext, ...noCaseShown({ ...flow, learning: undefined }, ctx.now), note: NO_ROWS }, effects);
     const found = findOnList(
       ctx.c.caseId,
       flow.caseDate ?? ctx.c.date,

@@ -118,7 +118,10 @@ test("S-254: a submitted case starts on the list; Check again opens it from anot
   assert.match(src, /const checkTitle = flow\.held && !flow\.missed && !flow\.seen \? "Check my ACGME list" : "Check again";/);
   assert.equal(src.match(/"Check again"/g)?.length, 1);
   assert.match(src, /title=\{checkTitle\} [^>]*?disabled=\{!onList && !\(listUrl && pageLoaded\)\}/);
-  assert.match(src, /onPress=\{\(\) => onList \? run\(onPageLoaded\(ctx, flow, url\)\) : openList\(\) \}/);
+  assert.match(src, /onPress=\{\(\) => \(onList \? checkList\(\) : openList\(\)\)\}/);
+  // S-324: on the list itself the tap reads the page, and opens it afresh only when it shows what it showed before.
+  assert.match(src, /const checkList = \(\) => \{ checking\.current = true; run\(onPageLoaded\(ctx, flow, url\)\); \};/);
+  assert.match(src, /if \(same && pageLoaded && listUrl\) \{ setUrl\(""\); return openList\(\); \}/);
   assert.match(src, /setPageLoaded\(false\); setTapped\(true\);/, "a new Submit waits for its own page");
   assert.match(src, /if \(flow\.step === "submitted"\) setPageLoaded\(true\);/);
   // Opening the list is a page load only: it injects nothing and records nothing.

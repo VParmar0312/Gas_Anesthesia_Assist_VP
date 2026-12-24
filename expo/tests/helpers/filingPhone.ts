@@ -13,7 +13,7 @@ import { defaultLists, startMockAcgme } from "../mock-acgme/server";
 import { PATHS, type ProgramLists } from "../mock-acgme/pages";
 import { row } from "./cases";
 import { Disk, IosStorage } from "./iosStorage";
-import { appStores, press, screen, textIn } from "./screen";
+import { appStores, button, press, screen, textIn } from "./screen";
 
 /** The day of every case here. */
 export const DAY = "2026-12-20";
@@ -151,6 +151,7 @@ export async function phone(t: TestContext, ids: string[], { direct = false, los
       page: () => page,
       titles: () => s.draw().map((n) => n.props.title).filter(Boolean) as string[],
       press: (title: string) => press(s.draw(), title),
+      off: (title: string) => !!button(s.draw(), title).disabled,
       signIn: async () => {
         assert.ok(page.url().endsWith(PATHS.signIn), page.url());
         loaded();

@@ -6,7 +6,7 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { fieldMap, intendedValues } from "../../content/acgme/fieldmap";
-import { KEEPS_CLOSING, learnPage, onTabMessage, PAGE_CLOSED, readAgain, startFlow, type Effect, type Flow, type FlowContext } from "../../content/acgme/filingFlow";
+import { KEEPS_CLOSING, learnPage, LIST_DRAWN_MS, onTabMessage, PAGE_CLOSED, readAgain, startFlow, STAYED_MS, type Effect, type Flow, type FlowContext } from "../../content/acgme/filingFlow";
 import type { MatchRow } from "../../content/acgme/matchCard";
 import { row as caseRow, submitted } from "../helpers/cases";
 import { DAY, phone, pickByKeys, until } from "../helpers/filingPhone";
@@ -472,9 +472,11 @@ test("S-494: the page refuses the press and the resident's ACGME list is empty: 
   const f = await open(p);
   await f.card().onSubmit();
   await until("submitted", () => p.status()?.status === "submitted" && !("awaitingReply" in p.status()!));
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   await f.go(PATHS.list);
   await until("read", () => f.said().includes("No cases are shown on this page yet. Wait a moment, then check again."));
   assert.ok(!f.titles().includes("Not on ACGME"), "one empty table may still be filling");
+  t.mock.timers.tick(LIST_DRAWN_MS);
   await f.go(PATHS.list);
   await until("offered", () => f.titles().includes("Not on ACGME"));
   await f.press("Not on ACGME");
@@ -586,10 +588,11 @@ test("S-609: a word changed on the card takes its remembered ACGME spelling, and
 });
 
 for (const state of [undefined, submitted])
-  test(`S-475: ${state ? "a submitted" : "an unsent"} case: after three closes in a row with no page loaded Gas opens no more, and a tap starts afresh`, async (t) => {
+  test(`S-475: ${state ? "a submitted" : "an unsent"} case: after three closes in a row Gas opens no more, and a tap starts afresh`, async (t) => {
     const p = await phone(t, [ID], state ? { filing: { [ID]: state } } : {});
     const f = p.file(ID);
     await f.mount();
+    t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
     f.loaded();
     for (const n of [1, 2]) {
       await f.die();
@@ -610,7 +613,8 @@ for (const state of [undefined, submitted])
     await f.mount();
     await f.die();
     await f.mount();
-    f.loaded(); // this one loads, so the next close is the first again
+    f.loaded(); // this one loads and stays, so the next close is the first again
+    t.mock.timers.tick(STAYED_MS);
     await f.die();
     assert.ok(f.said().includes(PAGE_CLOSED) && f.tab());
   });
@@ -676,9 +680,11 @@ test("S-494: the page refuses the press and ACGME's empty list says so in one ro
   const f = p.file(ID);
   await f.mount();
   await f.signIn();
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   await f.go(PATHS.list);
   await until("read", () => f.said().includes("No cases are shown on this page yet."));
   assert.ok(!f.titles().includes("Not on ACGME"));
+  t.mock.timers.tick(LIST_DRAWN_MS);
   await f.go(PATHS.list);
   await until("offered", () => f.titles().includes("Not on ACGME"));
   // One row that names a case, or a table still loading or emptied by a search, is one Gas cannot read.

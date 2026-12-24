@@ -51,7 +51,9 @@ const SUBMIT =
   var differs = [], form = null;
   expected.forEach(function (f) {
     var el = locate(f);
-    if (!same(read(f, el), f.value) || moved(f, el)) differs.push(f.id);
+    // S-658: the page's own value was let stand only because the field was switched off.
+    var on = f.off && [].concat(el || []).some(function (x) { return !x.matches(":disabled"); });
+    if (!same(read(f, el), f.value) || moved(f, el) || on) differs.push(f.id);
     var node = Array.isArray(el) ? el[0] : el;
     if (!form && node && node.form) form = node.form;
   });
@@ -86,12 +88,13 @@ export function buildSubmitScript(
   if (confirmation.caseId !== caseId) return null;
   if (confirmation.fingerprint !== fingerprint(intended)) return null;
   if (confirmation.summary !== card.summary) return null;
-  const seen = new Map(card.rows.map((r) => [r.id, r.onPage]));
+  const seen = new Map(card.rows.map((r) => [r.id, r]));
   const expected = intended.map(({ id, label, type }) => ({
     id,
     label,
     type,
-    value: seen.get(id) ?? null,
+    value: seen.get(id)?.onPage ?? null,
+    ...(seen.get(id)?.by === "page" ? { off: true } : {}),
   }));
   return `${SUBMIT}(${JSON.stringify(expected)}, ${JSON.stringify(site.entryPaths)}, ${map.version}, ${whereArg(site)});\ntrue;`;
 }
