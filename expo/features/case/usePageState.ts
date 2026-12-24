@@ -61,8 +61,9 @@ export function useOpenedInRoom(id: string, opened: boolean) {
 /**
  * What an action did ("Added 12 room setup items…"), shown in a Toast above the footer button so it is in view
  * wherever the page is scrolled. `hush` clears it (the next stage or footer tap); it also clears after FEEDBACK_MS.
+ * `focused`: false while another page is in front.
  */
-export function useFeedback() {
+export function useFeedback(focused = true) {
   const [feedback, setFeedback] = useState<{ text: string; back?: WayBack; n: number }>({ text: "", n: 0 });
   useEffect(() => {
     if (!feedback.text) return;
@@ -73,9 +74,18 @@ export function useFeedback() {
     return () => clearTimeout(t);
   }, [feedback]);
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(waiting.current), []);
-  const hush = () => {
+  // S-761: what `ticking` holds back is not said while another page is in front; it waits for the way back.
+  const held = useRef<() => void>(undefined);
+  useEffect(() => {
+    if (focused && held.current) waiting.current = setTimeout(held.current, TICKING_MS);
+    return () => clearTimeout(waiting.current);
+  }, [focused]);
+  const drop = () => {
     clearTimeout(waiting.current);
+    held.current = undefined;
+  };
+  const hush = () => {
+    drop();
     setFeedback((f) => (f.text ? { ...f, text: "" } : f));
   };
   const back = feedback.back;
@@ -92,11 +102,15 @@ export function useFeedback() {
       action: back?.title === "Redo" ? { title: back.title, onPress: press } : undefined,
     },
     say: (text: string, back?: WayBack, ticking = false) => {
-      clearTimeout(waiting.current);
-      const show = () => setFeedback((f) => ({ text, back, n: f.n + 1 }));
+      drop();
+      const show = () => {
+        held.current = undefined;
+        setFeedback((f) => ({ text, back, n: f.n + 1 }));
+      };
       // With a message already there the footer is as tall as it gets, so the next one takes its place at once.
-      if (ticking && !feedback.text) waiting.current = setTimeout(show, TICKING_MS);
-      else show();
+      if (!ticking || feedback.text) return show();
+      held.current = show;
+      waiting.current = setTimeout(show, TICKING_MS);
     },
     hush,
   };

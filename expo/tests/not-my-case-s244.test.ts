@@ -309,7 +309,10 @@ test("S-244: the batch lists the cases its one tap logs, three at first, each wi
   const asked = { ...mk("p5", "Craniotomy"), asks: confirmAsks(["asa"]) };
   const pages = [mk("p1", "Lap chole"), mk("p2", "TKA"), mk("p3", "TKA"), mk("p4", "Hernia repair", early), asked, suggested];
   const { data, all, parts, stored } = await app(t, pages);
-  const today = screen("features/log/LogTodayButton.tsx", data, all);
+  const today = screen("features/log/LogTodayButton.tsx", data, {
+    ...all,
+    "features/case/CaseHistory": { caseDeletes: { subscribe: () => () => {}, snapshot: () => 0, isPending: () => false } },
+  });
   const batch = () => today.draw("LogTodayButton");
   const listed = batch().filter((n) => n.type === "BatchTitles").map((n) => ids(n.props.rows));
   assert.deepEqual(listed, [["p1", "p2", "p3", "p5"], ["p4"]]);

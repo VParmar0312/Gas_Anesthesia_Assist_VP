@@ -237,7 +237,8 @@ test("S-185: saveToLog with the batch's ids and keep never logs a suggested case
 test("S-185: LogTodayButton logs only the split's ids, with its keep, and opens the check when nothing is loggable", () => {
   const src = flat(fileText("features/log/LogTodayButton.tsx"));
   assert.match(src, /const split = batchSplit\(rows\);/);
-  assert.match(src, /saveToLog\( caseRecords, split\.log\.map\(\(c\) => c\.id\), new Date\(\), incomplete \? "finish-later" : "ready", batchKeep, maybeSent, \)/);
+  assert.match(src, /saveToLog\( caseRecords, split\.log\.map\(\(c\) => c\.id\), new Date\(\), incomplete \? "finish-later" : "ready", keep, maybeSent, \)/);
+  assert.match(src, /const keep = \(c: GasCase\) => batchKeep\(c\) && !caseDeletes\.isPending\(c\.id\);/);
   assert.equal((src.match(/saveToLog\(/g) ?? []).length, 1, "one save, the split's");
   assert.doesNotMatch(src, /rows\.map\(\(c\) => c\.id\)/, "never every row of the group");
   assert.match(src, /if \(!split\.log\.length\) return \( <Button title=\{title\} subtle [\s\S]*?router\.push\(where\(\)\)/);

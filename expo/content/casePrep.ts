@@ -67,7 +67,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pair[] = []): PrepLine[] {
   const out: PrepLine[] = [];
   // S-004: items to keep in mind have no checkbox and are not counted (content/caseSections.ts).
-  const { done, total: n, next } = checklistProgress(c.checklist, plannedAnesthesia(c));
+  const { done, total: n, ifNeeded, next } = checklistProgress(c.checklist, plannedAnesthesia(c));
   out.push({
     id: "checklist",
     label: "checklist",
@@ -75,7 +75,8 @@ export function casePrep(c: GasCase, prefs: AttendingPrefs[], pairs: readonly Pa
     text: !n
       ? "Checklist: nothing yet. Add a plan, a checklist of yours or the room setup."
       : done === n
-        ? `Checklist: all ${n} done.`
+        ? // S-761: "all done" alone would hide a step such as "If not already intubated, ...".
+          `Checklist: all ${n} done${ifNeeded ? `, ${ifNeeded} more if ${ifNeeded === 1 ? "it applies" : "they apply"}` : ""}.`
         : `Checklist: ${done} of ${n} done.${next ? ` Next: ${next.text}` : ""}`,
   });
   const room = c.checklist.filter((i) => i.source === ROOM_SOURCE);

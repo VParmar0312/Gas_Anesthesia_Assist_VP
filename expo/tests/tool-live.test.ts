@@ -1364,7 +1364,7 @@ test("U4.6 fix 8 (copy): a field label names the unit chosen, with one parenthet
 
 test("U4.6 fix 8 (accessibility): the field being typed in is kept between the bar and the tray; the web reads the keyboard", () => {
   const panel = read("features", "ToolPanel.tsx");
-  assert.match(panel, /if \(!pin \|\| !focusedId\) return;\s+reveal\(inputs\.current\[focusedId\] \?\? null\);\s+return \(\) => reveal\(null\);/);
+  assert.match(panel, /if \(!pin \|\| !focusedId\) return;\s+clearTimeout\(letGo\.current\);\s+reveal\(inputs\.current\[focusedId\] \?\? null\);\s+return \(\) => reveal\(null\);/);
   assert.match(panel, /inputRef=\{\(node\) => \{\s+inputs\.current\[f\.id\] = node;\s+\}\}/);
   // S-530: the field keeps the input itself too, for Next (tests/progress-ends-s542.test.ts).
   assert.match(read("components", "ui", "Field.tsx"), /useImperativeHandle\(inputRef, \(\) => input\.current!\);[\s\S]*ref=\{input\}/);

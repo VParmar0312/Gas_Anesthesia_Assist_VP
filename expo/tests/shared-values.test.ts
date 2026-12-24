@@ -533,7 +533,7 @@ test("S-225: a chip's tap or a choice ends editing, so the blur after it shares 
   const panel = read("features", "ToolPanel.tsx").replace(/\s+/g, " ");
   // Every change ends editing (a chip's fill is change itself, pinned above); only a keystroke starts it again.
   assert.match(panel, /const change = \(key: string, value: string\) => \{ setEditing\(null\);/);
-  assert.match(panel, /onChange=\{\(v\) => \{ change\(f\.id, v\); setEditing\(\{ id: f\.id, \.\.\.typedNow\(\) \}\);/);
+  assert.match(panel, /onChange=\{\(v\) => \{ change\(f\.id, v\); [^]*?setEditing\(\{ id: f\.id, \.\.\.typedNow\(\) \}\);/);
   assert.equal((panel.match(/setEditing\(\{/g) ?? []).length, 1);
 });
 

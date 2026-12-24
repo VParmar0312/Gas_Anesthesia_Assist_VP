@@ -260,16 +260,17 @@ const counts = (item: Placeable & { done: boolean }, anesthesia: readonly string
 /**
  * Progress of a whole checklist: the items that count. An item to keep in mind has no checkbox, so counting it would
  * leave every checklist unfinished. `next` is the first item still to tick
- * that no condition holds back (S-385).
+ * that no condition holds back (S-385). `ifNeeded`: the unticked ones that count only if they apply.
  */
 export function checklistProgress<T extends Placeable & { done: boolean }>(
   items: readonly T[],
   anesthesia: readonly string[] = [],
-): { done: number; total: number; next?: T } {
+): { done: number; total: number; ifNeeded: number; next?: T } {
   const todo = items.filter((i) => counts(i, anesthesia));
   return {
     done: todo.filter((i) => i.done).length,
     total: todo.length,
+    ifNeeded: items.filter(hasCheckbox).length - todo.length,
     next: todo.find((i) => !i.done),
   };
 }

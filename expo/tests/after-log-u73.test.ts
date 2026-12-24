@@ -96,7 +96,10 @@ test("U7.3: no question for the sample, without an attending, when it is off, ov
 
 test("U7.3: a batch never asks: Log today's cases, and Repeat last × N; one Quick Log save does", async (t) => {
   const a = await app(t, [mk("1"), mk("2")]);
-  const batch = screen("features/log/LogTodayButton.tsx", a.data, a.modules);
+  const batch = screen("features/log/LogTodayButton.tsx", a.data, {
+    ...a.modules,
+    "features/case/CaseHistory": { caseDeletes: { subscribe: () => () => {}, snapshot: () => 0, isPending: () => false } },
+  });
   await batch.draw("LogTodayButton").find((n) => n.type === "AsyncButton")!.props.action();
   assert.equal(a.stored().filter((c) => c.loggedAt).length, 2);
   assert.equal(a.after.snapshot(), null);
@@ -218,6 +221,7 @@ test("U7.3: on the OR tab the line is with the next case, above its own button; 
   };
   const body = screen("features/case/CasePage.tsx", a.data, {
     ...a.modules,
+    "expo-router": { ...a.modules["expo-router"], useIsFocused: () => true },
     "features/case/usePageState": { useFeedback: () => ({ shown: {}, say: () => {}, hush: () => {} }), useOpenedInRoom: () => {}, usePendingDelete: () => ({}), CaseSay: { Provider: "Provider" }, InRoom: { Provider: "Provider" }, ShownCase: { Provider: "Provider" } },
     "features/case/caseView": real("../features/case/caseView"),
     "features/case/FinishCase": { useLogStatus: () => ({ sent: false }) },

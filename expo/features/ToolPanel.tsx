@@ -154,8 +154,13 @@ export function ToolPanel({
   // sits above the keyboard (Screen's reveal), as the keyboard comes up and as the tray grows.
   const inputs = useRef<Record<string, ComponentRef<typeof TextInput> | null>>({});
   const reveal = useRevealInScreen();
+  // S-761: a choice just answered (keepInView) is let go soon after, or a later change of the tray or the keyboard would
+  // scroll the page back to it.
+  const letGo = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(letGo.current), []);
   useEffect(() => {
     if (!pin || !focusedId) return;
+    clearTimeout(letGo.current);
     reveal(inputs.current[focusedId] ?? null);
     return () => reveal(null);
   }, [focusedId, pin, reveal]);
@@ -165,6 +170,8 @@ export function ToolPanel({
   const { height } = useWindowDimensions();
   const keepInView = (key: string) => {
     if (!pin || !choices.current[key]) return;
+    clearTimeout(letGo.current);
+    letGo.current = setTimeout(() => reveal(null), 500);
     reveal({
       measureInWindow: (at) => choices.current[key]?.measureInWindow((x, y, w, h) => h <= height * 0.4 && at(x, y, w, h)),
     });
@@ -310,6 +317,11 @@ export function ToolPanel({
               value={values[f.id] ?? ""}
               onChange={(v) => {
                 change(f.id, v);
+                // S-761: a choice answered meanwhile took the field's place as what stays in view.
+                if (pin && focusedId === f.id) {
+                  clearTimeout(letGo.current);
+                  reveal(inputs.current[f.id] ?? null);
+                }
                 setEditing({ id: f.id, ...typedNow() });
                 // U4.8 fix (backspace): what the field held before, so a deletion's fragment is never kept.
                 if (shareOn) share(tool, f.id, v, Date.now(), values[f.id] ?? "");
@@ -369,6 +381,7 @@ export function ToolPanel({
           setResults([]);
           setError("");
           setConfirmed(false);
+          clearTimeout(letGo.current);
           reveal(null);
           setEditing(null);
           // U4.8 (D-108): Reset also forgets every value kept for other tools.

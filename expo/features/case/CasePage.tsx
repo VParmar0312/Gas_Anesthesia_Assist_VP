@@ -17,7 +17,7 @@ import {
   ROOM_SOURCE,
 } from "../../content/caseRoom";
 import React, { useState } from "react";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import {
   AsyncButton,
   ScreenFooter,
@@ -101,7 +101,7 @@ export function CasePage({
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const { shown, say, hush } = useFeedback();
+  const { shown, say, hush } = useFeedback(useIsFocused());
   const setNote = say;
   // U2.7: a pending delete (Undo window) shows only the Undo toast (CaseHistory, undoDelete.ts).
   const { deleting, deleted, mayGoBack } = usePendingDelete(

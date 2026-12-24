@@ -18,6 +18,8 @@ import { feel } from "../../services/haptics";
 import { saveToLog } from "../../services/workspaceLog";
 import { useLocalDay } from "../../services/useServiceDay";
 import { BatchTitles } from "./NotMine";
+import { caseDeletes } from "../case/CaseHistory";
+import { useKeptCases } from "../case/useKeptCases";
 import { useCountLine, withCount } from "./useCountLine";
 import { batchCheckHref, batchKeep, batchParts, batchSaid, batchSplit, batchTitle } from "./logBatch";
 
@@ -41,7 +43,9 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
   const countLine = useCountLine();
   const [said, setSaid] = useState("");
   const today = useLocalDay();
-  const groups = logGroups(cases, today);
+  // S-761: a case being deleted is not one of today's cases while its Undo runs.
+  const groups = logGroups(useKeptCases(cases), today);
+  const keep = (c: GasCase) => batchKeep(c) && !caseDeletes.isPending(c.id);
   const logButton = (rows: GasCase[], group: "today" | "earlier") => {
     const split = batchSplit(rows);
     const acgme = logView(prefs.role).acgme;
@@ -74,13 +78,14 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
             split.log.map((c) => c.id),
             new Date(),
             incomplete ? "finish-later" : "ready",
-            batchKeep,
+            keep,
             maybeSent,
           );
           // A case given a suggestion since this render is left out by `keep`: it is one more to check.
           // S-244: one marked "Not my case" since then is not.
           const toCheck = rows.filter(
             (c) =>
+              !caseDeletes.isPending(c.id) &&
               (!batchKeep(c) || result.left.includes(c.id)) && !result.cases.some((x) => x.id === c.id && isNotMine(x)),
           );
           if (result.logged) feel("caseSaved");
