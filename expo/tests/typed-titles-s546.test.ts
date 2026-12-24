@@ -12,6 +12,7 @@ import { toInboxItems } from "../content/acgme/siriInbox";
 import { startFromText } from "../content/caseWorkspace";
 import { caseNamed } from "../scripts/minimumSetups";
 import { fileText } from "./helpers/source";
+import { readCapture } from "../features/capture/readCapture";
 import { readers, score, titles } from "./typedTitles";
 
 const ctx = { today: "2026-12-23", yearInProgram: 1 as const, site: "", attending: "" };
@@ -225,4 +226,44 @@ test("S-546: the held-out set of 105 titles, written and hashed before the rules
     board: { anesthesia: 102, category: 94, guesses: 1 },
     "typed line": { anesthesia: 103, category: 93, guesses: 1 },
   });
+});
+
+test("S-546: C/S is no cesarean where it is a C-spine, a consult, or beside an age no mother has", () => {
+  for (const title of [
+    "C/S fusion C5-6, GETA", "Posterior C/S fusion C3-T1, GETA", "ACDF, c/s myelopathy, GETA", "MRI C/S T/S L/S, GETA", "ORIF femur, c/s not cleared, GETA",
+    "Facial fx ORIF, c/s precautions, GETA", "Trauma ex lap, C/S collar, GETA", "C/S disc replacement, GETA", "Cardiology c/s, lap chole GETA",
+    "Hip ORIF, cards c/s, GETA", "81F C/S, GETA", "67 year old male C/S, GETA", "M67 C/S, GETA", "67yo gentleman, C/S, GETA",
+  ])
+    gives(title, ["General"]);
+  for (const note of ["55F R hip fx ORIF\nPMH HTN, CAD\nCards c/s: low risk, proceed\nPlan GETA", "48F MVC, femur IMN\nC/S not cleared, collar on\nPlan GETA"])
+    assert.equal(readers.note(note)?.category, undefined, note);
+});
+
+test("S-546: a cesarean stays one beside a past infection or sample, a spine history or a consult of its own", () => {
+  for (const title of [
+    "Hx UTI, C/S, spinal", "Prior wound infection, C/S, spinal", "Hx breast biopsy, C/S, spinal", "Septic chorio, C/S, spinal", "Abscess drained, urgent C/S, spinal",
+    "C/S, scoliosis s/p fusion, spinal", "C/S, prior ACDF, spinal", "C/S spinal, cardiology aware", "C/S spinal, MRI c/s normal", "General surgery standby, C/S, spinal",
+  ])
+    gives(title, ["Spinal"], CS);
+  gives("General anesthesia C/S", ["General"], CS);
+});
+
+test("S-546: a past obstetric problem does not take the delivery, nor a planned TAVR the carotid, nor a short artery name the aneurysm", () => {
+  for (const title of ["Hx PPH, labor epidural", "Prior postpartum depression, labor epidural", "G3P2 hx retained placenta, labor epidural"]) gives(title, ["Epidural"], VD);
+  gives("PPH, labor epidural", ["Epidural"]);
+  gives("CEA, TAVR next month, GETA", ["General"], "Major vessel, open");
+  for (const title of ["AComA clipping, GETA", "PICA clipping, GETA", "SAH clipping, GETA", "A-comm clipping, GETA"]) gives(title, ["General"], "Intracerebral, open vascular");
+  gives("PDA clipping, GETA", ["General"]);
+});
+
+test("S-546: weeks of a pregnancy are no anesthetic and no patient's age", () => {
+  for (const title of ["C/S GA 32 wks, spinal", "C/S GA 28+3 weeks, spinal", "C/S 39 wks, spinal"]) {
+    gives(title, ["Spinal"], CS);
+    assert.equal(parseBoardLine(title, [])?.ageBand, undefined, title);
+    assert.equal(readCapture(title, []).parsed.fields.ageBand, undefined, title);
+  }
+  gives("Lap appy, GA 24 wks", []);
+  assert.equal(parseBoardLine("32F C/S 39 wks, spinal", [])?.ageBand, "12 to <65 years");
+  assert.equal(parseBoardLine("Pyloromyotomy 5 wk GETA", [])?.ageBand, "<3 months");
+  assert.equal(parseBoardLine("Hernia 20 wks old GETA", [])?.ageBand, "3 months to <3 years");
 });

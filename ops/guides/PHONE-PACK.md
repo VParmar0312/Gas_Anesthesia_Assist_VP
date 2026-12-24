@@ -34,6 +34,26 @@ down what failed, and carry on.
 
 Only after the owner redeploys case-build with a tiny daily ceiling, and not needed for this build: item 197.
 
+## Part 1b. What sessions 6 and 7 changed (about 40 minutes, no ACGME account)
+
+Do these after Part 1, on the same phone. Invented cases only. If time is short, do steps 15 to 19: they touch how cases
+are kept and counted.
+
+| Step | Do | Passes when | Closes |
+|---|---|---|---|
+| 15 | Before updating, write down four numbers: cases in the log, Ready to file, filed, and one minimum on Progress. Update, open Gas, compare | The four are the same. Progress may count fewer only where a case still lacks a detail, and then a line says so | Items 420, 444; S-349, S-356 |
+| 16 | Open a logged case that is not filed, change its anesthesia on the case page, look at its row in Log; change it back in Log | Each change shows in the other place at once | Item 444; S-356 |
+| 17 | Delete a case, restore both backup files, then Trash → Restore | The case is in one place at a time | Item 430; S-487 to S-489 |
+| 18 | Lock on. Cancel Face ID and look at Preferences → Data, My checklists and an attending's page | Only Unlock shows; no name, note or export button | Items 435, 436, 434; S-499, S-514 |
+| 19 | Import one small CSV of cases; answer which are on ACGME. Import it again with one row more | The second time only the new row is offered; none said to be on ACGME is ever offered for filing | Items 437, 441, 450; S-353, S-516, S-531 |
+| 20 | Log → Progress: the top, two minimums' Find cases, Your year in Gas. Then ACGME totals, going down with Next | Furthest behind first; Next reaches the last field; the numbers saved are the ones shown | Items 438, 445, 446, 452; S-095, S-096, S-354, S-530 |
+| 21 | Start a case with a half-typed note, leave Gas until iOS closes it or swipe it away, come back the same day | The note is back with "Kept from" and the time | Item 422; S-346 |
+| 22 | Wrap up with three cases, one a colleague's: Not my case on that one | It leaves OR, Today and Log all, is not deleted, and Undo brings it back | Item 432; S-244 |
+| 23 | Paste "62F wt 110 kg IBW 60 kg", then "62F 110 kg IBW 60 kg"; open Body size from each | The first fills 110 kg, the second fills nothing | Item 424; S-477 |
+| 24 | Log one case, tap "Anything … prefers?", type half a note, lock, unlock, save. Then open the attending from the case page, remove it, Undo | The half note survives the lock; Undo brings the saved one back | Item 451; U7.3 |
+| 25 | OR → Crisis → anaphylaxis: tap the button under the red badge. Come back to a ticked protocol more than 6 hours later | The first dose stands under the bar, nothing is ticked and no timer starts; later there are no old ticks, and one row offers to resume | Items 421, 427; S-352, S-237 |
+| 26 | Leave a case In room overnight; open OR, Today and a drug page after midnight | All three name the same case, with Yesterday beside it | Item 429; S-241 |
+
 ## Part 2. With a consenting resident (about 20 minutes, D-31)
 
 The resident signs in themselves, on their own phone or yours. Gas never sees the password. Submit only if their program
@@ -46,4 +66,6 @@ allows a test entry.
 | 3 | If a test entry is allowed: Submit | The case is on ACGME's own list, and Gas then reads it as Filed, not before. Delete the test entry on ACGME afterwards | Walk-through check 4; S-058 |
 | 4 | File a second case | No teaching step this time | Item 178 |
 | 5 | Close Gas from the app switcher, open it, file again | Write down whether ACGME asked for the sign-in, and whether the keyboard offered the saved password | Item 188; W-11 |
+| 5a | On a case whose site or attending ACGME writes in another way: pick ACGME's word on its page and touch nothing in Gas | The card offers "Use ACGME's spelling" by itself; one tap, and the next case with that name is filled by it | Items 439, 448; S-360, S-529 |
+| 5b | Only if test entries are allowed: on one case tap ACGME's own Submit instead of Gas's | Gas says "Check your ACGME list first", does not offer the case again, and marks it Filed once the list shows it | Item 433; S-491 |
 | 6 | Send the notes | The field map is corrected from them | Walk-through check 5; D-31 |

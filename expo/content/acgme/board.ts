@@ -72,6 +72,13 @@ export type BoardLine = {
 const NOT_ASA = String.raw`(?!(?<=\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?(?:[1-6]e?(?:,|[\s,(]*(?:or|vs\.?|versus|to|and|&|~|->|maybe|possibly|likely|prob(?:ably)?)\s*))?)[1-6](?!\d))`;
 const SEXED = NOT_ASA + String.raw`(?<![\w./'-])(\d{1,3})\s*(?:[|,]\s*)?[MFmf]\b(?![&/])`;
 
+/** S-546: "GA 32 wks" and "C/S 39 wks" tell how far a pregnancy is, not how old the patient is. */
+const PREGNANCY =
+  /\bga:? ?\d|\b(?:c\/s|c[- ]?section|cesarean|csxn|[rp]?(?:ltcs|lstcs|lscs)|labou?r|n?svd|vbac|tolac|cerclage|pregnan\w*|gestation\w*|iup|g\d+ ?p\d+|previa|accreta|pre-?eclampsia|breech|twins|fet(?:al|us|oscop\w*)|d ?& ?e|ecv)\b/i;
+const gestational = (line: string, at: number, weeks: number) =>
+  /\d ?\+ ?$/.test(line.slice(0, at)) ||
+  (weeks >= 12 && weeks <= 42 && PREGNANCY.test(line) && !/\b(?:old|pca|pma|infant|baby|neonate|newborn|pree?mie|post-?concept\w*|corrected)\b/i.test(line));
+
 /** Age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
 export function boardAge(
   line: string,
@@ -103,6 +110,7 @@ export function boardAge(
     // S-454: "2y ago" is when something was done.
     const hit = new RegExp(`${re.source}(?!\\s+ago\\b)`, re.flags).exec(line);
     if (!hit) continue;
+    if (/w(?:ee)?ks?/i.test(hit[0]) && gestational(line, hit.index, Number(hit[1]))) continue;
     const months = toMonths(Number(hit[1]));
     if (months > MAX_AGE_YEARS * 12) continue;
     return { months, text: hit[0] };
