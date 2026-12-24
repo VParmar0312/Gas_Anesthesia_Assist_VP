@@ -6,6 +6,7 @@ import {
   boardAge,
   boardPatientNames,
   clearAge,
+  measuresRead,
   isHeading,
   mixesPatients,
   namedCase,
@@ -20,7 +21,9 @@ import { ageBandFromMonths } from "../../content/acgme/migrate";
 import {
   childFromBand,
   noteProcedure,
+  ownAges,
   parsePlanText,
+  withoutKin,
 } from "../../content/acgme/parsePlan";
 import { planTextFrom, splitPreChart } from "../../content/acgme/preChart";
 import {
@@ -93,7 +96,9 @@ export function readCapture(
   let columns = "";
   for (const { line, index } of parts) {
     if (isHeading(line)) columns = line;
-    const read = readBoard(line, staff, columns);
+    // S-690: where the line is one patient's, whose each number is, is read on the words as typed.
+    const whole = parts.filter((p) => p.index === index).length === 1;
+    const read = readBoard(line, staff, columns, whole ? lines[index] : undefined);
     const [row] = read.lines;
     if (!row) {
       for (const u of read.unread) unread.push({ ...u, line: index + 1 });
@@ -101,11 +106,11 @@ export function readCapture(
       continue;
     }
     rowLines.push(index);
-    if (row.ageBand && !ageOf(line)) delete row.ageBand;
+    if (row.ageBand && !ageOf(whole ? lines[index] : line)) delete row.ageBand;
     if (slot.test(line) || (row.ageBand && row.anesthesia.length)) slots++;
-    if (line.includes("[AGE>89]") && !mixesPatients(line))
+    if (ownAges(line, whole ? lines[index] : line).includes("[AGE>89]") && !mixesPatients(line))
       row.ageBand = ageBandFromMonths(90 * 12);
-    if (read.lines.length && parts.filter((p) => p.index === index).length === 1) {
+    if (whole) {
       const theirs = attendingOn(index);
       if (theirs) row.attending = staff[theirs.i];
       else if (row.attending && staff.includes(row.attending)) row.attending = "";
@@ -118,7 +123,7 @@ export function readCapture(
   const written = parts.filter((p) => p.line.trim() && !isHeading(p.line));
   const named = written.map((p) => namedCase(p.line));
   // The typed text has to agree: there "Temp 99 F" is a temperature, which the tag [AGE>89] has lost.
-  const mixed = mixesPatients(clean) && mixesPatients(raw);
+  const mixed = mixesPatients(clean) && mixesPatients(withoutKin(raw));
   // One line with every fact, and another case word on its own line, is one patient's case: nothing there shows a second
   // patient ("Total thyroidectomy 45F GETA asa 2", then "neck dissection").
   const own = written.map((p) => !!ageOf(p.line) || /\basa\s*[1-6iv]/i.test(p.line));
@@ -149,7 +154,8 @@ export function readCapture(
   const chart = options.dictation ? splitPreChart(clean) : undefined;
   const note = chart ? planTextFrom(chart) : clean;
   // B11: the note rules read "adductor canal block" but not "ACB"; the words kept stay as typed.
-  const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff, chart ? planTextFrom(splitPreChart(raw)) : raw);
+  const typed = chart ? planTextFrom(splitPreChart(raw)) : raw;
+  const parsed = parsePlanText(note.replace(ACB, "adductor canal block"), staff, typed);
   parsed.clean = deidentify(note, staff).clean;
   parsed.asked = said.asked || !!said.attending;
   parsed.plan.attending = said.attending && staff[said.attending.i].trim();
@@ -187,6 +193,8 @@ export function readCapture(
     addBoardWords(parsed);
   if (kind === "detail" && rows[0] && parsed.fields.ageBand)
     rows[0].ageBand = parsed.fields.ageBand;
+  // Of two patients, neither's.
+  parsed.read = several ? "" : measuresRead(parsed.clean, typed, parsed.fields.ageBand);
   return {
     kind,
     rows,

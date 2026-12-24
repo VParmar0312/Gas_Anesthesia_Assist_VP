@@ -70,7 +70,7 @@ import {
   TITLE,
   WEEKS_ALONG,
 } from "./laterNames";
-import { findProcedure } from "./parsePlan";
+import { findProcedure, findWeightKg, ownAges, weightSaid, withoutKin } from "./parsePlan";
 
 export { patientCueBefore } from "./savedName";
 
@@ -83,6 +83,8 @@ export type BoardLine = {
   askCategory?: true;
   anesthesia: AnesthesiaType[];
   findings: Finding[];
+  /** S-695: the patient's weight in kg, and the words of the line that give it. */
+  weight?: [number, string];
 };
 
 /** S-454: in "asa 3 F 70" and "asa 3 or 4 F 70" the number before the F is the ASA class. */
@@ -123,16 +125,9 @@ const gestational = (line: string, age: { text: string; at: number }) => {
   return BORN.test(line) || !(/^\s*(?:[MF]|male|female|boy|girl|infant|baby)\b/i.test(after) || /\b(?:infant|baby)\b/i.test(line));
 };
 
-/** S-662: "2 mo old, mom 28F" gives the baby's age. A parent's is blanked where the line has another. */
-const PARENTS_AGE = /\b(?:mom|mum|mother|dad|father|parent)(?:['’]s)?(?: is| age)?[\s,:(]*\d{1,3}\s*-?\s*(?:y\/?o|yrs?|years?|y)?\s*(?:old\b)?\s*[MF]?(?![\p{L}\d/])/giu;
-const withoutParent = (line: string) => {
-  const own = line.replace(PARENTS_AGE, (m) => " ".repeat(m.length));
-  return own !== line && ageWords(own) ? own : line;
-};
-
-/** Age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
-export function boardAge(line: string): { months: number; text: string } | null {
-  const age = ageWords(withoutParent(line));
+/** The patient's age written on a board: "72M", "72 yo F", "72y", "6 mo", "3 wk", "2 d". Returns months and the matched text. */
+export function boardAge(line: string, typed = line): { months: number; text: string } | null {
+  const age = ageWords(ownAges(line, typed));
   return age && !gestational(line, age) ? { months: age.months, text: age.text } : null;
 }
 
@@ -208,12 +203,12 @@ export function clearAge(
   line: string,
   typed = line,
 ): ReturnType<typeof boardAge> {
-  const age = boardAge(line);
+  const age = boardAge(line, typed);
   if (!age || !/\d\s*(?:yrs?|years?|y)$/i.test(age.text)) return age;
   const band = ageBandFromMonths(age.months);
   const after = (s: { index: number; text: string }) =>
     line.slice(s.index + s.text.length);
-  const others = sexedAges(line).filter(
+  const others = sexedAges(ownAges(line, typed)).filter(
     (s) =>
       ageBandFromMonths(s.months) !== band &&
       !NOT_AGE_BEFORE.test(line.slice(0, s.index)) &&
@@ -241,6 +236,14 @@ export function clearAge(
       (surely && !ownCase(line, first.index + first.text.length, age.text)))
     ? { months: first.months, text: first.text }
     : null;
+}
+
+/** S-641, S-690: the patient's age and weight for the case page's calculators ("4 yo, 17 kg"), read with the words as typed;
+ * "" for neither. An age over 89 is an identifier, and an age of another band than the case's is somebody else's. */
+export function measuresRead(line: string, typed: string, ageBand?: string): string {
+  const age = clearAge(line, typed);
+  const own = age && age.months < 90 * 12 && ageBandFromMonths(age.months) === ageBand;
+  return [own && age.text.trim(), weightSaid(typed)].filter(Boolean).join(", ");
 }
 
 /** S-341: words that make a later "15 M" metres or a count. */
@@ -389,8 +392,9 @@ export function mixesPatients(text: string): boolean {
 /** S-454: the lower-case "or 4" of "asa 3 or 4" is no room. */
 const ROOM =
   /\b(?:OR|[Rr][Mm]|[Rr]oom|ROOM|[Ss]uite|SUITE|(?<!\b[Aa][Ss][Aa]\s*(?:[Cc]lass\s*)?[1-6][Ee]?\s+)[Oo]r)\s*#?\s*\d{1,3}[A-Za-z]?\b/g;
+/** S-695: not the "110 kg" of a weight, nor "900 g"; "0900 G tube" is one. */
 const TIME =
-  /\b(?:[01]?\d|2[0-3]):?[0-5]\d\s*(?:(?:am|pm|a|p)(?!\p{L}))?\b|\b(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b/giu;
+  /\b(?:[01]?\d|2[0-3]):?[0-5]\d(?!\s*(?:[Kk][Gg]s?|[Kk]ilo(?:gram)?s?|[Ll][Bb]s?|[Pp]ounds?|(?<!\b0\d*\s*)g(?:ms?|rams?)?)\b(?![-/ ]?(?:J[- ]?)?(?:tubes?|button|poem)\b))\s*(?:(?:[AaPp][Mm]?)(?!\p{L}))?\b|\b(?:1[0-2]|0?[1-9])\s*[AaPp][Mm]\b/gu;
 
 /** S-454: "hx preeclampsia c/s" is not a high-risk one. */
 const HIGH_RISK_CESAREAN = new RegExp(
@@ -964,14 +968,17 @@ function withoutPeople(line: string, reading: Reading): { rest: string; names: F
   return { rest, names };
 }
 
-/** `heading`: the board's row of column names, where it has one. */
+/** `heading`: the board's row of column names, where it has one. `said`: the words before names were taken out of `typed`;
+ * they say whose each age and weight is (S-690). */
 export function parseBoardLine(
   typed: string,
   staff: string[],
   inNote = false,
   heading = "",
+  said = typed,
 ): BoardLine | null {
   const line = oneSpelling(typed);
+  const whole = oneSpelling(said);
   const spelled = staff.map(oneSpelling);
   const reading = readPeople(line, spelled, heading);
   const attendings = keptOf(reading, line, spelled);
@@ -979,7 +986,7 @@ export function parseBoardLine(
   const removed = removePatientNames(own.replace(ROOM, " ").replace(TIME, " "), attendings);
   let rest = removed.rest;
   boardNames.push(...removed.names);
-  const age = removed.age && clearAge(line.replace(ROOM, " ").replace(TIME, " "));
+  const age = removed.age && clearAge(...([line, whole].map((l) => l.replace(ROOM, " ").replace(TIME, " ")) as [string, string]));
   let attending: string | undefined = reading.attending && staff[reading.attending.i];
   // W-03b: a titled name ("Dr. Okafor", "attending Ada Okafor") is staff, not a patient (ADR-002 §4): it becomes the
   // attending. Not when a patient cue comes right before it ("patient Dr. Smith"); a titled name right before an age
@@ -1036,7 +1043,7 @@ export function parseBoardLine(
   const alone = /\bc\/s\b/i.test(label) || /^\s*(?:x |ob:? )?cs\s*$/i.test(typed);
   if (!alone && !letters.test(label.replace(/^(?:MD|DO|RN|NP|PA|pt)$/i, ""))) return null;
   // B03: a line with two patients' facts gives none of them; the resident is asked.
-  if (mixesPatients(line)) {
+  if (mixesPatients(line) && mixesPatients(withoutKin(whole))) {
     let words = label;
     for (let a = boardAge(words); a; a = boardAge(words))
       words = words.replace(a.text, " ").replace(/\s{2,}/g, " ");
@@ -1051,6 +1058,7 @@ export function parseBoardLine(
   if (!CESAREAN.test(line.replace(ROOM, " ").replace(TIME, " "))) named = named.replace(/\bc(?:\/s|s)\b/gi, " ");
   const category = categoryIn(categoryHints, named)?.[0];
   const stated = statedIn(withoutPast(categoryHints, cells));
+  const weight = findWeightKg(whole);
   const anesthesia = withoutParts([
     ...new Set(
       anesthesiaHints
@@ -1073,7 +1081,20 @@ export function parseBoardLine(
     askCategory: !category && mayBeCesarean(line) ? true : undefined,
     anesthesia,
     findings,
+    ...(weight ? { weight } : {}),
   };
+}
+
+/** A case's name without "wt 81.6 kg (180 lb)", given the "81.6 kg" that was read; as it was when nothing else is in it. */
+function withoutWeight(name: string, words: string): string {
+  const rest = name
+    .replace(new RegExp(String.raw`(?:\b(?:weight|wt|weigh(?:s|ing))\b[\s:.]*)?(?<![\d.])${words.replace(".", "\\.").replace(/\s+/g, "\\s*")}(?:\s*\d{1,2}\s*oz\b)?(?:\s*[(/]\s*[\d.]+\s*(?:kg|lbs?)\)?)?`), " ")
+    .replace(/\(\s*[,;:-]?\s*\)/g, " ")
+    .replace(/\s*[,;:-]\s*(?=[,;:-]|$)|^[\s,;:-]+/g, " ")
+    .replace(/\s+(?=,)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return /[a-z](?: ?[&+/] ?)?[a-z]/i.test(rest) ? rest : name;
 }
 
 /** S-378: the words of a board's column headings, and of the line that names its day or room. */
@@ -1144,6 +1165,8 @@ export function readBoard(
   attendings: string[],
   /** The row of column names above `text`, where it is read a line at a time. */
   above = "",
+  /** The words of `text`, one line, before names were taken out of it. */
+  said?: string,
 ): { lines: BoardLine[]; unread: UnreadLine[] } {
   const lines: BoardLine[] = [];
   const unread: UnreadLine[] = [];
@@ -1155,7 +1178,7 @@ export function readBoard(
     const heading = isHeading(l);
     if (heading) columns = l;
     if (heading && !l.includes("[NAME]")) continue;
-    const row = parseBoardLine(l, attendings, inNote, columns);
+    const row = parseBoardLine(l, attendings, inNote, columns, said);
     if (row && !heading) {
       lines.push(row);
       continue;
@@ -1195,6 +1218,8 @@ export type PlannedCase = {
   draft: AcgmeCase;
   loggedAt?: string;
   unconfirmed?: Unconfirmed[];
+  /** S-695: the weight of the board's line ("82 kg"), for the case page's calculators (GasCase.typed). */
+  typed?: string;
 };
 
 /** The unconfirmed fields in the words the case card uses for what is still to set. */
@@ -1246,7 +1271,7 @@ export function planFromLines(
       airwayTechniques: [],
       vascularAccess: [],
       monitoring: [],
-      procedure: l.label,
+      procedure: l.weight ? withoutWeight(l.label, l.weight[1]) : l.label,
       reconcile: [
         `Planned from tonight's board: confirm ASA${l.ageBand ? "" : ", age band"}${l.anesthesia.length ? "" : ", anesthesia type"} and the rest after the case`,
       ],
@@ -1254,7 +1279,7 @@ export function planFromLines(
     // ASA and an age band the line did not give are placeholders the form requires, never values to log (D-33a).
     const unconfirmed: Unconfirmed[] = l.ageBand ? ["asa"] : ["asa", "ageBand"];
     if (l.askCategory) unconfirmed.push("category");
-    return { draft, unconfirmed };
+    return { draft, unconfirmed, ...(l.weight ? { typed: `${l.weight[0]} kg` } : {}) };
   });
 }
 
@@ -1283,6 +1308,7 @@ export function isPlanned(value: unknown): value is PlannedCase[] {
         typeof p.draft.caseId === "string" &&
         typeof p.draft.date === "string" &&
         (p.loggedAt === undefined || typeof p.loggedAt === "string") &&
+        (p.typed === undefined || typeof p.typed === "string") &&
         (p.unconfirmed === undefined ||
           (Array.isArray(p.unconfirmed) &&
             p.unconfirmed.every((f: unknown) => typeof f === "string" && Object.hasOwn(UNCONFIRMED, f)))),

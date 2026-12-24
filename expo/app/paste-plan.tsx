@@ -66,6 +66,7 @@ import { caseName } from "../content/caseName";
 import { withCase } from "../content/routes";
 import { checklistFor } from "../content/caseChecklists";
 import { defaultsFrom, staffNames } from "../content/acgme/quickLog";
+import { measuresRead } from "../content/acgme/board";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { namesAttending } from "../content/acgme/savedName";
 import { devicePlanOutput } from "../content/acgme/planOutput";
@@ -139,7 +140,12 @@ function DetailedPlan() {
   const sends = canSend(input, consents);
   const parsed = useMemo(
     // S-479: read on the text as typed, where "Dr. Okafor" is not yet a bare [NAME].
-    () => (clean === null ? null : { ...parsePlanText(clean, staff), asked: namesAttending(text, staff) }),
+    // S-690: whose an age or a weight is, too: "foster mom 44F" is a bare [NAME] 44F.
+    () => {
+      if (clean === null) return null;
+      const read = parsePlanText(clean, staff, text);
+      return { ...read, asked: namesAttending(text, staff), read: measuresRead(read.clean, text, read.fields.ageBand) };
+    },
     [clean, staff, text],
   );
   const out = useMemo(

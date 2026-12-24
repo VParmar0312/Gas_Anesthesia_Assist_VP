@@ -39,19 +39,21 @@ const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9.]+|\.(?!\d)/g, " 
 export function caseMeasures(c: GasCase): CaseMeasures {
   const m: CaseMeasures = { evidence: [] };
   // S-477: the checklist holds the plan's own lines. One of them alone ("60 kg", its "IBW" on the line above) never gives
-  // the weight that the whole plan left unclear.
+  // the weight that the whole plan left unclear. S-692: the plan itself is read, also when it is one line.
   const plan = ` ${words(c.planText ?? "")} `;
   const ofPlan = new Set(c.checklist.filter((i) => i.from === "plan" && plan.includes(` ${words(i.text)}${i.text.endsWith("…") ? "" : " "}`)).map((i) => i.text));
   for (const t of caseTexts(c)) {
-    if (m.weightKg === undefined && !ofPlan.has(t)) {
-      const w = findWeightKg(t);
+    // S-690: nor whose a number is once names are out of the plan ("foster mom 44F 89 kg"), so what was read before is taken.
+    const own = t === c.planText ? (c.planRead ?? t) : ofPlan.has(t) ? "" : t;
+    if (m.weightKg === undefined) {
+      const w = findWeightKg(own);
       if (w) {
         m.weightKg = w[0];
         m.evidence.push(w[1]);
       }
     }
     if (m.ageMonths === undefined) {
-      const a = clearAge(t);
+      const a = clearAge(own);
       if (a) {
         m.ageMonths = a.months;
         m.evidence.push(a.text.trim());

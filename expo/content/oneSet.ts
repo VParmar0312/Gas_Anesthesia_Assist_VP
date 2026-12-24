@@ -253,6 +253,10 @@ export function oneCopy(stays: GasCase, goes: GasCase, now: Date): GasCase {
     notes: bothTexts(stays.notes, goes.notes),
     planText: bothTexts(stays.planText, goes.planText),
     typed: stays.typed ?? goes.typed,
+    // "" is an answer too: the plan says neither.
+    planRead: [stays, goes].some((c) => c.planRead !== undefined)
+      ? (bothTexts(stays.planRead ?? stays.planText, goes.planRead ?? goes.planText) ?? "")
+      : undefined,
     planForm: plan && had
       ? { ...applyPlanTemplate(plan, { ...had, id: "", name: "" }, now), notes: Object.fromEntries(sections.map((s) => [s, bothTexts(plan.notes[s], had.notes[s]) ?? ""])) }
       : (plan ?? had),

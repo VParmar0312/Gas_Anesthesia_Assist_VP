@@ -22,7 +22,7 @@ import { asUnfinished, copyable, isAcgmeCases, placeholders } from "./acgme/quic
 import { mayReuse } from "./acgme/listCells";
 import { RESTORED_TO_LOG } from "./acgme/trash";
 import { isSample } from "./sample";
-import { boardAge, clearAge, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
+import { boardAge, measuresRead, namedCase, parseBoardLine, planFromLines, PlannedCase, Unconfirmed } from "./acgme/board";
 import {
   IMPERATIVE,
   SECTION_ORDER,
@@ -34,7 +34,7 @@ import { CaseChecklist } from "./caseChecklists";
 import { MyChecklist } from "./myChecklists";
 import { AttendingPrefs } from "./attendingPrefs";
 import type { ParsedFields } from "./acgme/parseCaseText";
-import { findWeightKg, ParsedPlan, relativesAge } from "./acgme/parsePlan";
+import type { ParsedPlan } from "./acgme/parsePlan";
 import {
   buildRecord,
   isBuildRecord,
@@ -395,6 +395,8 @@ export interface GasCase {
   planText?: string;
   /** S-641: the age and weight of the few words the case was started from ("4 yo, 17 kg"), for the calculators. */
   typed?: string;
+  /** S-690: the same for the plan, read before names were taken out of it; "": it says neither. */
+  planRead?: string;
   /** W-07: the plan form (sections with chips and notes), de-identified. */
   planForm?: PlanForm;
   /** W-19 (D-55): the resident's own notes on the case, de-identified on the device before they are kept. */
@@ -458,6 +460,7 @@ export function fromPlanned(p: PlannedCase, now: Date): GasCase {
     now,
   );
   if (p.unconfirmed?.length) c.asks = confirmAsks(p.unconfirmed);
+  if (p.typed) c.typed = p.typed;
   if (p.loggedAt) {
     c.loggedAt = p.loggedAt;
     c.status = "done";
@@ -599,6 +602,7 @@ export function isGasCases(v: unknown): v is GasCase[] {
         isAcgmeCases([c.draft]) &&
         (c.planText === undefined || typeof c.planText === "string") &&
         (c.typed === undefined || typeof c.typed === "string") &&
+        (c.planRead === undefined || typeof c.planRead === "string") &&
         (c.planForm === undefined || isPlanForm(c.planForm)) &&
         (c.notes === undefined || typeof c.notes === "string") &&
         (c.suggestedTools === undefined ||
@@ -690,17 +694,11 @@ export function startFromText(
   /** The words as typed, when `text` had names taken out: "gastroschisis, mom 31F 82 kg" reads as a name and an adult. */
   typedText = text,
 ): { case: GasCase; removed: number } | null {
-  const line = parseBoardLine(text, attendings);
+  const line = parseBoardLine(text, attendings, false, "", typedText);
   if (!line) return null;
-  const weight = findWeightKg(typedText);
-  const read = line.ageBand ? clearAge(text) : null;
-  const age = read && !relativesAge(typedText, read.text.trim()) ? read : null;
-  // An age over 89 is an identifier: its band is enough.
-  const typed = [age && age.months < 90 * 12 && age.text.trim(), weight && `${weight[0]} kg`].filter(Boolean).join(", ");
-  // The case is named without the weight, which has its own place now.
-  const name = (weight && parseBoardLine(withoutWeight(text, weight[1]), attendings)?.label) || line.label;
+  const typed = measuresRead(text, typedText, line.ageBand);
   const [planned] = planFromLines(
-    [{ ...line, label: name, attending: line.attending ?? defaults.attending }],
+    [{ ...line, attending: line.attending ?? defaults.attending }],
     date,
     defaults,
   );
@@ -724,10 +722,6 @@ export function startFromText(
     removed: line.findings.length,
   };
 }
-
-/** "wt 81.6 kg (180 lb)" out of a line, given the "81.6 kg" that was read. */
-const withoutWeight = (line: string, words: string) =>
-  line.replace(new RegExp(String.raw`(?:\b(?:weight|wt|weigh(?:s|ing))\b[\s:.]*)?${words.replace(".", "\\.")}(?:\s*\d{1,2}\s*oz\b)?(?:\s*[(/]\s*[\d.]+\s*(?:kg|lbs?)\)?)?`), " ");
 
 /** S-641: a case's name without the ASA class, once the class is on the case; as it was when nothing else is in it. */
 function withoutAsa(name: string): string {
@@ -830,6 +824,8 @@ export function addPlanText(
   clean: string,
   input: "plan" | "dictation",
   now: Date,
+  /** ParsedPlan.read. */
+  read?: string,
 ): { case: GasCase; added: number } {
   const source = `plan-${c.history.length}`;
   const r = addItems(
@@ -847,6 +843,8 @@ export function addPlanText(
     : clean.trim();
   // Supersede any queued text in the same saved change, even if this plan is local only.
   const enriched = { ...r.case, planText };
+  if (read !== undefined || c.planRead !== undefined)
+    enriched.planRead = [c.planRead ?? c.planText, read ?? clean].filter(Boolean).join("\n\n");
   delete enriched.buildPending;
   const what = input === "dictation" ? "dictated pre-chart" : "pasted plan";
   return {
@@ -1195,7 +1193,7 @@ export function enrichFromPlan(
     );
     added.push(`Filled ${words}`);
   }
-  const p = addPlanText(next, parsed.clean, input, now);
+  const p = addPlanText(next, parsed.clean, input, now, parsed.read);
   next = p.case;
   if (p.added) added.push(`+${p.added} plan item${p.added === 1 ? "" : "s"}`);
   for (const id of parsed.plan.procedure?.setupIds ?? []) {
@@ -1368,7 +1366,7 @@ export function startFromPlan(
     `started from a ${input === "dictation" ? "dictated pre-chart" : "pasted plan"}`,
     now,
   );
-  c = addPlanText(c, parsed.clean, input, now).case;
+  c = addPlanText(c, parsed.clean, input, now, parsed.read).case;
   for (const s of parsed.plan.procedure?.setupIds ?? []) {
     const list = checklistFor(s);
     if (list)

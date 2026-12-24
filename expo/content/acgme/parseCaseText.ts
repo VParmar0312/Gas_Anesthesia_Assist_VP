@@ -13,6 +13,7 @@
  * lists (caseModel.ts, D-20).
  */
 import { Finding } from "../../utils/deidentify";
+import { ownAges } from "./parsePlan";
 import { cleanText } from "./savedName";
 import {
   AgeBand,
@@ -544,7 +545,7 @@ const ASA_END = String.raw`(?!${ASA_OPEN}|\d|[./]\d|\s*(?:mg|d(?!&|\/t)|days?(?!
  * operation. */
 export const HX = String.raw`(?<!\b(?:(?:bmi|ef) \d+%?|(?!(?:ga|geta|gett|general|ett|lma|mac|sedation|spinal|epidural|cse|t[hks]a|scope|repair|orif|fx)\b)[a-z][\w-]*)\s)hx`;
 /** The rest of a name before or after the matched word: "declined regional block", "h/o R femoral CVL", "adductor canal block". */
-const SITES = String.raw`(?:isb|acb|scb|fi|pop|interscalene|supraclav\w*|infraclav\w*|axillary|femoral|adductor|canal|fascia|iliaca|popliteal|sciatic|saphenous|ankle|peripheral|nerve|regional|plane|tap|peng|ipack|erector|spinae|esp|pecs|ql|right|left|[rl]|[rl]?ij|radial|brachial|subclavian)`;
+const SITES = String.raw`(?:isb|acb|scb|fi|pop|interscalene|supraclav\w*|infraclav\w*|axillary|femoral|adductor|canal|fascia|iliaca|popliteal|sciatic|saphenous|ankle|peripheral|nerve|regional|plane|tap|peng|ipack|erector|spinae|esp|pecs|ql|pacu|pre-?op|post-?op|right|left|[rl]|[rl]?ij|radial|brachial|subclavian)`;
 const [SITE, SITE_BLOCK] = [new RegExp(String.raw`(?:\b${SITES}\s+)+$`, "i"), new RegExp(String.raw`^(?:${SITES}\s+)+(?:blocks?|catheters?)(?:\s+blocks?)?\b`, "i")];
 /** S-461: right before the mention, the one that failed, was refused or was left for another ("failed spinal GETA"). */
 const GIVEN_UP = String.raw`(?:failed|attempted|unable to (?:get|place|do)|(?:instead|in lieu) of|rather than|against|threshold(?: for)?|eval(?:uat\w+)?(?: for)?|asked for|(?:downgraded|converted|changed) from)`;
@@ -639,6 +640,7 @@ const blank = (text: string, re: RegExp) =>
 export function parseCaseText(
   text: string,
   keepNames: string[] = [],
+  typed = text,
 ): ParsedCase {
   const { clean, findings } = cleanText(text, keepNames);
   const fields: ParsedFields = {};
@@ -699,21 +701,22 @@ export function parseCaseText(
   // Age band. An age over 89 has already become "[AGE>89]" (Safe Harbor), which is still ≥65.
   // Review (run 139): an age of 121 to 149 is de-identified as over 89 before it is read, so the finding's own number is
   // checked against the same limit; past it, no band.
+  const aged = ownAges(clean, typed);
   const over89 = findings.filter((f) => f.type === "AGE>89");
   const tooOld = over89.some((f) =>
     implausibleAge(Number(f.text.match(/\d{2,3}/)?.[0] ?? 0)),
   );
   if (tooOld) {
     // No age band.
-  } else if (/\[AGE>89\]/.test(clean)) {
+  } else if (/\[AGE>89\]/.test(aged)) {
     fields.ageBand = "≥65 years";
     evidence.ageBand = "age over 89";
-  } else if (/\b(?:newborn|neonate|neonatal)\b/i.test(clean)) {
+  } else if (/\b(?:newborn|neonate|neonatal)\b/i.test(aged)) {
     fields.ageBand = "<3 months";
-    evidence.ageBand = clean.match(/\b(?:newborn|neonate|neonatal)\b/i)![0];
+    evidence.ageBand = aged.match(/\b(?:newborn|neonate|neonatal)\b/i)![0];
   } else {
     for (const [re, toYears] of AGE_PATTERNS) {
-      const m = re.exec(clean);
+      const m = re.exec(aged);
       const n = m ? wordsToNumber(m[1]) : undefined;
       if (m && n !== undefined && !Number.isNaN(n)) {
         // S-063: an age past MAX_AGE_YEARS is a typo or not a patient; no band is guessed, the same way an ASA of 7 or
