@@ -10,8 +10,8 @@ session, or a different model, needs to continue with no chat history. Structure
 
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
-program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. The next session is
-**C0b (spikes)**. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes) is done (25 Dec
+2026); the next session is **C1**, on the owner's answers to GAS2-C0B-1 and GAS2-C0B-2 or their defaults. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -19,6 +19,25 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C0b, spikes (24 to 25 Dec 2026; branch `claude/craft-c0b`, then `main`).** Nothing in the app changed:
+C0b measured. The candidate native stack (Expo 58.1.5, expo-router 58.1.2, `@expo/ui`, `expo-image`, `expo-widgets`,
+`expo-app-intents`, Reanimated 4.7.1 with Worklets 0.13.3, keyboard-controller 1.22.7, the local module `gas-system`)
+was built once in a throwaway worktree (`ops/spikes/c0b/STACK-PLAN.md`, `STACK-B1.md`) and thirteen spikes ran on it on
+three simulators (iOS 26.2 twice, iOS 27.2 once), each result read by a second agent told to refute it. Every spike has
+its row T-S1 to T-S13 done and a record `ops/spikes/c0b/<id>.md` whose first paragraph is the reading the row records.
+Go: S10 (recap image), S12 (launch readout; Swift needed). Go with conditions: S6 (tabular digits), S1 (engine switch
+as planned, the phone decides), S2 (native Crisis bar item), S3 sheets (native form sheets, rules in S-836), S4b (menus
+on private rows), S5 (glass in light appearance only), S7 (widgets and Live Activity; no case titles in a widget in
+2.0), S8 (share-in, off until a Release build lands from a killed app: S-837), S9 (local module), S11 (App Intents).
+No-go: S13 (`VirtualList`: lists keep paging, S-831, owner question GAS2-C0B-1), S4 (card zoom: the system push
+stays), the keyboard library inside sheets (C3.6 keeps `useKeyboardReveal`). Also done: the dark palette
+(`ops/design/FLOWLINE-2.md`, 588 pairs, 0 contrast failures), the native baseline at HEAD (312 pictures on the Mac,
+index `ops/spikes/c0b/BASELINE-INDEX.md`), a papercut list (S-833) and the C0a end-review fixes (S-827). **Not done by
+anyone: every iOS 18 step (no runtime on the Mac), every phone check, and any Release-build check of sheets, share-in
+cold start or the zoom.** The worktrees and the candidate apps are deleted; `STACK-PLAN.md` sections 1 to 5 rebuild
+them. Finding rows S-829 to S-846. Code worth keeping from the worktrees is in
+`ops/spikes/c0b/code/` (a patch, the local module, the engine config) and the protocols in `ops/spikes/c0b/protocols/`.
 
 **Craft session C0a, ground (24 Dec 2026 PST; branch `claude/craft-c0a`, then `main`).** The owner approved the craft
 program (D-123). All seven steps are done; no screen changed and no spike ran. (1) The plan and its 33 review reports
@@ -674,6 +693,14 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
+**At the C0b end** (gate `scratch/ultracode/c0b/gate/end/summary.txt`, run on 9733d112 plus documentation edits, GREEN
+13 of 13, `bash scripts/gate.sh . <out dir>`, about 12 minutes with a simulator running): tests 4,163 of 4,163; e2e
+208 of 208; journeys 19 OK, 0 stopped; `python3 -B scripts/test_testflight.py` 28 OK (one test added after the gate ran); `python3
+scripts/ledger.py check` 0; `python3 scripts/finish_line.py`: 411 open 2.0 rows, 25 in 2.1. C0b changed no file under `expo/`. The three
+simulators hold the development client built at HEAD (7c557530's native side); `expo/ios` in the checkout was
+regenerated at HEAD and is git-ignored. Not run in C0b: the browser scripts outside the gate. CI "Verify app" is still
+red on `main` (S-826).
+
 **At the C0a end** (gate `scratch/ultracode/c0a/gate/end2/summary.txt`, run on b7bc13dd plus the session-end edits before they were committed, 13 of 13, run with `bash scripts/gate.sh . <out dir>`, about 8 minutes):
 tests 4,163 of 4,163; e2e 208 of 208; journeys 19 OK, 0 stopped; `python3 -B scripts/test_testflight.py` 26 OK;
 `NODE_PATH="$PWD/expo/node_modules" node scripts/offline-crisis-check.js expo/dist` PASS (13 protocols, 2 taps each, slowest 2,469 ms);
@@ -1221,9 +1248,10 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 - 2026-12-25 (craft C0b): build the native candidate once in one worktree (prebuild, pods, Debug and Release apps) and
   put spike JavaScript in a second worktree served by Metro; a spike that needs no new native code then costs no
   build. The three Release apps of S1 are one binary with three bundles, so they compare bundles, not binaries.
-- 2026-12-25 (craft C0b): a Debug development client cannot show a cold-start deep link: it opens its launcher, and
-  the launch link leaves a "Page not found" screen at the bottom of the stack. Anything about arrival from a killed
-  app (share-in, quick actions on a Release path) needs a Release build.
+- 2026-12-25 (craft C0b): on a Debug development client the launch link leaves a "Page not found" screen at the
+  bottom of the stack, and a share from a killed app did not land on its route (one try each on iOS 26.2 and 27.2;
+  cause not isolated: the client's launcher, or the app's cold-start routing). Quick actions and App Intents did
+  arrive from a cold start there, because they are read after mount. A Release build decides the share-in case.
 - 2026-12-25 (craft C0b): a spike protocol's pass numbers are proposals until the lead accepts them, and the record
   must say which was applied. Two checkers caught a no-go resting on an unaccepted number and a "applied as written"
   that was true for a different strategy than the one chosen. Every result here was read by a second agent told to

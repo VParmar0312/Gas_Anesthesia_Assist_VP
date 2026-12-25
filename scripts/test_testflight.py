@@ -161,6 +161,7 @@ case "${0##*/}" in
   npx) test -f eas.json
     echo "with profile=${EAS_BUILD_PROFILE-unset} engine=${GAS_MOTION_ENGINE-unset} mock=${EXPO_PUBLIC_ACGME_MOCK_ORIGIN-unset} variant=${APP_VARIANT-unset} url=${EXPO_PUBLIC_SUPABASE_URL-unset} probe=${EXPO_PUBLIC_GAS_CRASH_PROBE-unset} dotenv=${EXPO_NO_DOTENV-unset} hash=${EAS_BUILD_GIT_COMMIT_HASH-unset}" >> "$CALLS"
     if [ -n "${EXPORT_WRITES-}" ] && [ "$1 $2" = "expo export" ]; then echo changed >> eas.json; fi
+    if [ -n "${MOCK_CHECK_WRITES-}" ] && [ "$1 $2" = "tsx scripts/release-mock-check.ts" ]; then echo late > "$4/written-during-the-check.txt"; fi
     if [ -n "${EXPORT_COMMITS-}" ] && [ "$1 $2" = "expo export" ]; then git -c user.name=Test -c user.email=test@example.invalid commit -q --allow-empty -m "a commit made while the checks ran"; fi
     if [ "$1 $2" = "expo export" ]; then
       out=
@@ -343,6 +344,14 @@ esac
         self.assertIn("moved to another commit", result.stderr)
         self.assertNotIn("eas update", result.stdout)
         self.assertFalse((self.out_dir() / "export").exists())
+
+    def test_update_stops_when_the_export_changes_while_it_is_checked(self):
+        # S-827: a file written into the export after its digest was taken means the checks did not see these bytes.
+        result = self.update(MOCK_CHECK_WRITES="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("The export changed while it was being checked", result.stderr)
+        self.assertNotIn("eas update", result.stdout)
+        self.assertFalse((self.out_dir() / "checked.json").exists())
 
     def test_update_stops_when_the_offline_crisis_check_fails(self):
         result = self.update(CRISIS_FAILS="1")

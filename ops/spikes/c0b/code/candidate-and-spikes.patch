@@ -1,0 +1,2510 @@
+diff --git a/expo/app-intents/AppIntentsSetup.swift b/expo/app-intents/AppIntentsSetup.swift
+new file mode 100644
+index 00000000..1405bb09
+--- /dev/null
++++ b/expo/app-intents/AppIntentsSetup.swift
+@@ -0,0 +1,19 @@
++internal import ExpoAppIntents
++internal import ExpoModulesCore
++
++/// Registered Expo inline module that wires app-target App Intents code to expo-app-intents.
++/// Do not change the name of this class.
++final class AppIntentsSetup: Module {
++  public func definition() -> ExpoModulesCore.ModuleDefinition {
++    Name("AppIntentsSetup")
++
++    OnCreate {
++      Task {
++        await AppIntentDispatcher.shared.setShortcutsRefreshHandler {
++          AppShortcuts.updateAppShortcutParameters()
++        }
++        AppShortcuts.updateAppShortcutParameters()
++      }
++    }
++  }
++}
+diff --git a/expo/app-intents/AppShortcuts.swift b/expo/app-intents/AppShortcuts.swift
+new file mode 100644
+index 00000000..84554d6f
+--- /dev/null
++++ b/expo/app-intents/AppShortcuts.swift
+@@ -0,0 +1,14 @@
++import AppIntents
++
++struct AppShortcuts: AppShortcutsProvider {
++  static var appShortcuts: [AppShortcut] {
++    AppShortcut(
++      intent: OpenSpikeIntent(),
++      phrases: [
++        "Open the spike in \(.applicationName)"
++      ],
++      shortTitle: "Open spike",
++      systemImageName: "hammer"
++    )
++  }
++}
+diff --git a/expo/app-intents/OpenSpikeIntent.swift b/expo/app-intents/OpenSpikeIntent.swift
+new file mode 100644
+index 00000000..24444bc8
+--- /dev/null
++++ b/expo/app-intents/OpenSpikeIntent.swift
+@@ -0,0 +1,17 @@
++import AppIntents
++internal import ExpoAppIntents
++
++/// Spike S11: open Gas and hand JavaScript an invocation that names a route and a synthetic entity id.
++struct OpenSpikeIntent: AppIntent {
++  static let title: LocalizedStringResource = "Open spike"
++  static let openAppWhenRun: Bool = true
++
++  @MainActor
++  func perform() async throws -> some IntentResult {
++    await AppIntentDispatcher.shared.dispatch(
++      name: "openRoute",
++      params: ["route": "spike/s11", "entity": "synthetic-1"]
++    )
++    return .result()
++  }
++}
+diff --git a/expo/app.config.ts b/expo/app.config.ts
+index 62e3e97a..bd5344e5 100644
+--- a/expo/app.config.ts
++++ b/expo/app.config.ts
+@@ -9,7 +9,9 @@
+  */
+ import { execSync } from "node:child_process";
+ import type { ConfigContext, ExpoConfig } from "expo/config";
+-import { withEntitlementsPlist, withInfoPlist } from "expo/config-plugins";
++import fs from "node:fs";
++import path from "node:path";
++import { withDangerousMod, withEntitlementsPlist, withInfoPlist, withXcodeProject } from "expo/config-plugins";
+ 
+ /**
+  * L-07a: what the release build's Info.plist and entitlements should not carry. A local prebuild (run 141, again in run
+@@ -118,8 +120,119 @@ export function buildProfile(): string {
+   );
+ }
+ 
++// ---------------------------------------------------------------- SPIKE S8 (throwaway, never merged)
++// expo-sharing 58.0.25: app.plugin.js re-exports plugin/build/withShareExtension, whose plugin is its `default`.
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const sharingPlugin = require("expo-sharing/app.plugin.js");
++const withSharing: (config: ExpoConfig, props: unknown) => ExpoConfig = sharingPlugin.default ?? sharingPlugin;
++
++const SHARE_TARGET = "expo-sharing-extension"; // plugin/src/withShareExtension.ts:14
++
++/** The function put into the extension: text goes to a complete-protection file, never into UserDefaults. */
++const GAS_TEXT_PAYLOAD = `
++  // SPIKE S8 (Gas): shared text is written to a complete-protection file in the App Group. The defaults entry made
++  // from this payload holds the file's address only. Mode "stock" keeps the package's own path, for comparison.
++  private func gasTextPayload(_ text: String) -> SharePayload? {
++    let mode = UserDefaults(suiteName: appGroupId)?.string(forKey: "gas.spike.s8.mode") ?? "file"
++    if mode == "stock" {
++      return SharePayload(type: .text, value: text, mimeType: "text/plain", metadata: nil)
++    }
++    guard let data = text.data(using: .utf8),
++      let destinationURL = try? ShareIntoFileStore(appGroupId: appGroupId)?.makeDestination(fileName: "gas-share-in.txt") else {
++      return nil
++    }
++    do {
++      try data.write(to: destinationURL, options: .completeFileProtection)
++    } catch {
++      try? FileManager.default.removeItem(at: destinationURL.deletingLastPathComponent())
++      return nil
++    }
++    return SharePayload(
++      type: .file,
++      value: destinationURL.absoluteString,
++      mimeType: "text/plain",
++      metadata: ShareMetadata(originalName: "gas-share-in.txt", size: data.count)
++    )
++  }
++`;
++
++/**
++ * Patches the template expo-sharing has just copied into ios/expo-sharing-extension. Registered BEFORE the sharing
++ * plugin: the mod added last runs first and then calls the one added before it
++ * (@expo/config-plugins build/plugins/withMod.js, withBaseMod and withMod), so this runs after the copy.
++ */
++const withShareInPatch = (config: ExpoConfig): ExpoConfig =>
++  withDangerousMod(config, [
++    "ios",
++    (c) => {
++      const dir = path.join(c.modRequest.platformProjectRoot, SHARE_TARGET);
++      const swiftPath = path.join(dir, "ShareIntoViewController.swift");
++      let swift = fs.readFileSync(swiftPath, "utf8");
++      const textPayload =
++        /let payload = SharePayload\(\s*type: \.text,\s*value: text,\s*mimeType: "text\/plain",\s*metadata: nil\s*\)\s*continuation\.resume\(returning: payload\)/;
++      const marker = "  // MARK: - File Management";
++      if (!textPayload.test(swift) || !swift.includes(marker))
++        throw new Error("S8: expo-sharing's ShareIntoViewController.swift no longer matches the patch anchors.");
++      swift = swift.replace(textPayload, "continuation.resume(returning: self.gasTextPayload(text))");
++      swift = swift.replace(marker, `${GAS_TEXT_PAYLOAD}\n${marker}`);
++      fs.writeFileSync(swiftPath, swift);
++      // The share sheet shows this name; the template's is the target name.
++      const plistPath = path.join(dir, "Info.plist");
++      const plist = fs.readFileSync(plistPath, "utf8");
++      const named = plist.replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, "$1Gas$2");
++      if (named === plist) throw new Error("S8: CFBundleDisplayName not found in the extension's Info.plist.");
++      fs.writeFileSync(plistPath, named);
++      return c;
++    },
++  ]);
++
++/**
++ * Xcode 27 refuses a file reference that sits in two groups; expo-sharing 58.0.25 and expo-widgets 58.0.35 can both
++ * put "Info.plist" in theirs (expo/expo issue 52987). Ported from the fix on expo's main branch
++ * (packages/expo-sharing/plugin/src/ios/xcode/addPbxGroup.ts, copyFileReferencesFromOtherGroups). Registered first,
++ * so it runs after every other Xcode-project mod. Harmless when nothing is shared.
++ */
++const withUniqueGroupFileRefs = (config: ExpoConfig): ExpoConfig =>
++  withXcodeProject(config, (c) => {
++    const project = c.modResults;
++    // eslint-disable-next-line @typescript-eslint/no-explicit-any
++    const objects = project.hash.project.objects as Record<string, Record<string, any>>;
++    const groups = objects.PBXGroup ?? {};
++    const refs = objects.PBXFileReference ?? {};
++    const seen = new Set<string>();
++    for (const group of Object.values(groups)) {
++      if (typeof group !== "object" || !Array.isArray(group.children)) continue;
++      for (const child of group.children as { value: string }[]) {
++        if (!refs[child.value]) continue; // a sub-group
++        if (!seen.has(child.value)) {
++          seen.add(child.value);
++          continue;
++        }
++        const uuid = project.generateUuid();
++        refs[uuid] = { ...refs[child.value] };
++        const comment = refs[`${child.value}_comment`];
++        if (comment) refs[`${uuid}_comment`] = comment;
++        child.value = uuid;
++      }
++    }
++    return c;
++  });
++
++/** The share extension, text only, seeing ONE scheme while the app keeps both (expo/expo issue 53496). */
++const withShareIn = (config: ExpoConfig): ExpoConfig => {
++  const all = config.scheme;
++  const first = Array.isArray(all) ? all[0] : all;
++  const patched = withShareInPatch(config);
++  const shared = withSharing(
++    { ...patched, scheme: first },
++    { ios: { enabled: true, activationRule: { supportsText: true } } },
++  );
++  return { ...shared, scheme: all };
++};
++// ---------------------------------------------------------------- end SPIKE S8
++
+ export default ({ config }: ConfigContext): ExpoConfig =>
+-  withReleaseTrim({
++  withShareIn(withUniqueGroupFileRefs(withReleaseTrim({
+     ...config,
+     // The EAS profile alone decides: a local build has none (its "development" below is a label for About this build).
+     updates: updatesFor(process.env.EAS_BUILD_PROFILE ?? "", config.updates),
+@@ -143,4 +256,4 @@ export default ({ config }: ConfigContext): ExpoConfig =>
+       // has no EAS profile; it is a tester build, so it reports "development". Store builds never set APP_VARIANT.
+       buildProfile: buildProfile(),
+     },
+-  } as ExpoConfig);
++  } as ExpoConfig)));
+diff --git a/expo/app.json b/expo/app.json
+index 26a33c86..b88567dd 100644
+--- a/expo/app.json
++++ b/expo/app.json
+@@ -21,7 +21,38 @@
+       "bundleIdentifier": "app.rork.anesthassist-medical-suite",
+       "buildNumber": "1",
+       "infoPlist": {
+-        "ITSAppUsesNonExemptEncryption": false
++        "ITSAppUsesNonExemptEncryption": false,
++        "UIApplicationShortcutItems": [
++          {
++            "UIApplicationShortcutItemType": "gas.quick.start-case",
++            "UIApplicationShortcutItemTitle": "Start a case",
++            "UIApplicationShortcutItemIconSymbolName": "plus.circle"
++          },
++          {
++            "UIApplicationShortcutItemType": "gas.quick.crisis",
++            "UIApplicationShortcutItemTitle": "Crisis",
++            "UIApplicationShortcutItemIconSymbolName": "exclamationmark.triangle"
++          },
++          {
++            "UIApplicationShortcutItemType": "gas.quick.to-finish",
++            "UIApplicationShortcutItemTitle": "To finish",
++            "UIApplicationShortcutItemIconSymbolName": "checklist"
++          },
++          {
++            "UIApplicationShortcutItemType": "gas.quick.search",
++            "UIApplicationShortcutItemTitle": "Search",
++            "UIApplicationShortcutItemIconSymbolName": "magnifyingglass"
++          }
++        ],
++        "CFBundleDocumentTypes": [
++          {
++            "CFBundleTypeName": "Plain text",
++            "LSHandlerRank": "Alternate",
++            "LSItemContentTypes": [
++              "public.plain-text"
++            ]
++          }
++        ]
+       }
+     },
+     "android": {
+@@ -61,10 +92,57 @@
+             "backgroundColor": "#0C1220"
+           }
+         }
++      ],
++      [
++        "expo-widgets",
++        {
++          "enablePushNotifications": false,
++          "frequentUpdates": false,
++          "widgets": [
++            {
++              "name": "GasSpikeWidget",
++              "displayName": "Gas spike",
++              "description": "Spike S7. Synthetic counts.",
++              "ios": {
++                "supportedFamilies": [
++                  "systemSmall",
++                  "systemMedium",
++                  "accessoryCircular",
++                  "accessoryRectangular",
++                  "accessoryInline"
++                ],
++                "initialLayout": "widgets/GasSpikeWidget.tsx"
++              }
++            },
++            {
++              "name": "GasSpikePlain",
++              "displayName": "Gas spike (no first layout)",
++              "description": "Spike S7. Shows the tile before Gas has run.",
++              "ios": {
++                "supportedFamilies": [
++                  "systemSmall"
++                ]
++              }
++            }
++          ]
++        }
++      ],
++      "expo-app-intents",
++      [
++        "expo-speech-recognition",
++        {
++          "microphonePermission": "Gas uses the microphone when you dictate a case note. Audio is not kept.",
++          "speechRecognitionPermission": "Gas turns what you dictate into text on this iPhone."
++        }
+       ]
+     ],
+     "experiments": {
+-      "typedRoutes": true
++      "typedRoutes": true,
++      "inlineModules": {
++        "watchedDirectories": [
++          "app-intents"
++        ]
++      }
+     },
+     "extra": {
+       "router": {},
+diff --git a/expo/app/(tabs)/library/spike-s2.tsx b/expo/app/(tabs)/library/spike-s2.tsx
+new file mode 100644
+index 00000000..3c344bfa
+--- /dev/null
++++ b/expo/app/(tabs)/library/spike-s2.tsx
+@@ -0,0 +1,2 @@
++import S2Bars from "../../../features/spike/S2Bars";
++export default function SpikeS2Library() { return <S2Bars where="library tab" />; }
+diff --git a/expo/app/(tabs)/library/spike-s4.tsx b/expo/app/(tabs)/library/spike-s4.tsx
+new file mode 100644
+index 00000000..fbbe7a7a
+--- /dev/null
++++ b/expo/app/(tabs)/library/spike-s4.tsx
+@@ -0,0 +1,2 @@
++import S4List from "../../../features/spike/S4List";
++export default function SpikeS4Library() { return <S4List where="library tab" />; }
+diff --git a/expo/app/(tabs)/log/spike-s4b.tsx b/expo/app/(tabs)/log/spike-s4b.tsx
+new file mode 100644
+index 00000000..108660f5
+--- /dev/null
++++ b/expo/app/(tabs)/log/spike-s4b.tsx
+@@ -0,0 +1,2 @@
++import S4bRows from "../../../features/spike/S4bRows";
++export default function SpikeS4bLog() { return <S4bRows where="private route /log/spike-s4b" />; }
+diff --git a/expo/app/(tabs)/or/spike-s2.tsx b/expo/app/(tabs)/or/spike-s2.tsx
+new file mode 100644
+index 00000000..3ca33bf3
+--- /dev/null
++++ b/expo/app/(tabs)/or/spike-s2.tsx
+@@ -0,0 +1,2 @@
++import S2Bars from "../../../features/spike/S2Bars";
++export default function SpikeS2Or() { return <S2Bars where="or tab" />; }
+diff --git a/expo/app/(tabs)/today/index.tsx b/expo/app/(tabs)/today/index.tsx
+index 938b9885..83fe4dee 100644
+--- a/expo/app/(tabs)/today/index.tsx
++++ b/expo/app/(tabs)/today/index.tsx
+@@ -91,6 +91,7 @@ import {
+   WeekBars,
+ } from "../../../features/today/TodayCharts";
+ import { dayTitle } from "../../../utils/dayTitle";
++import { markTodayFirstLayout } from "../../../spike/launch";
+ 
+ /**
+  * S-006 (04 §6.1): the capture bar is Today's one primary action. It opens the Capture sheet (S-003), the only way a
+@@ -631,6 +632,9 @@ function SearchBar() {
+  * the foot.
+  */
+ export default function Home() {
++  React.useLayoutEffect(() => {
++    markTodayFirstLayout();
++  }, []);
+   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
+   crashProbe("today-home");
+   const wholeWords = useWholeWords();
+diff --git a/expo/app/_layout.tsx b/expo/app/_layout.tsx
+index a2ceac68..c2141dfc 100644
+--- a/expo/app/_layout.tsx
++++ b/expo/app/_layout.tsx
+@@ -30,6 +30,11 @@ import { chunkedStore } from "../services/supabaseCore";
+ import { finishLoggedOnce } from "../services/workspaceLog";
+ import { holdSplash } from "../services/splash";
+ import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
++// SPIKE C0b (throwaway): S1 probe and S3 keyboard root, both resolved by metro.config.js.
++import Probe from "gas-spike-probe";
++import SpikeRoot from "gas-spike-engine/root";
++import { useS11Intents } from "../features/spike/s11Intents";
++import { useSpikeQuickAction } from "../features/dev/spikeQuickAction";
+ 
+ // U2.5 (S-079): the native splash (dark in dark mode, app.json) stays up until preferences have loaded, so the first
+ // frame is drawn in the resident's own appearance; the timer hides it if the read hangs (services/splash.ts).
+@@ -51,16 +56,37 @@ const hideSplash = holdSplash(() => SplashScreen.hide());
+  * so the keyboard leaves room for the form. Fixed at launch: one element, so MotionStack's memo holds. The page covers
+  * itself while locked or in the background (GuardedSheet, B-14b), since a native sheet sits above AppLockCover.
+  */
+-const SHEET_SCREENS = nativeSheetOn(Platform.OS, NATIVE_SHEET) ? (
+-  <Stack.Screen
+-    name="capture"
+-    options={{
+-      presentation: "formSheet",
+-      sheetGrabberVisible: true,
+-      sheetAllowedDetents: [1],
+-    }}
+-  />
+-) : null;
++const SHEET_SCREENS = nativeSheetOn(Platform.OS, NATIVE_SHEET)
++  ? [
++      <Stack.Screen
++        key="capture"
++        name="capture"
++        options={{ presentation: "formSheet", sheetGrabberVisible: true, sheetAllowedDetents: [1] }}
++      />,
++      // SPIKE S3 (sheets part), throwaway: two detents, opening at the lower one.
++      <Stack.Screen
++        key="spike/s3-sheet"
++        name="spike/s3-sheet"
++        options={{
++          presentation: "formSheet",
++          sheetGrabberVisible: true,
++          sheetAllowedDetents: [0.5, 1],
++          sheetInitialDetentIndex: 0,
++        }}
++      />,
++      // SPIKE S3 (keyboard part), throwaway.
++      <Stack.Screen
++        key="spike/s3kc"
++        name="spike/s3kc"
++        options={{
++          presentation: "formSheet",
++          sheetGrabberVisible: true,
++          sheetAllowedDetents: [0.5, 1],
++          sheetInitialDetentIndex: 0,
++        }}
++      />,
++    ]
++  : null;
+ /**
+  * U1.4 (S-074): the palette is worked out once here and handed down by context; kit components read it instead of each
+  * subscribing to the preferences store. Layout itself calls useTheme, so it renders inside the provider.
+@@ -83,10 +109,12 @@ function Layout() {
+   );
+   // B-29k: waiting Siri cases are imported (de-identified, parsed) when Gas opens or returns to the foreground.
+   useSiriImport();
++  useS11Intents(); // SPIKE S11, throwaway
+   // S-346: a cleaned copy of a typed Start a case note is kept for the day when Gas goes to the background.
+   useCaptureNote();
+   // W-10 (D-49): one Sunday reminder when cases wait to be filed; tapping it opens File all ready.
+   useFilingReminder();
++  useSpikeQuickAction(); // SPIKE S9, throwaway
+   // B-14, L-20: Face ID before the resident's own record; reference and crisis stay open.
+   useAppLock();
+   const covered = useScreenCover();
+@@ -117,10 +145,13 @@ function Layout() {
+         >
+           {/* U2.5 (S-079): a screen that throws shows the fallback (Crisis, recovery); the lock cover stays outside. */}
+           <SafetyNet root>
+-            <MotionStack>{SHEET_SCREENS}</MotionStack>
++            <SpikeRoot>
++              <MotionStack>{SHEET_SCREENS}</MotionStack>
++            </SpikeRoot>
+           </SafetyNet>
+         </View>
+         <AppLockCover />
++        <Probe />
+       </ThemeProvider>
+     </GestureHandlerRootView>
+   );
+diff --git a/expo/app/expo-sharing.tsx b/expo/app/expo-sharing.tsx
+new file mode 100644
+index 00000000..911b9d03
+--- /dev/null
++++ b/expo/app/expo-sharing.tsx
+@@ -0,0 +1,7 @@
++/** SPIKE S8 (throwaway): the share extension opens <scheme>://expo-sharing; send it to the spike page. */
++import React from "react";
++import { Redirect } from "expo-router";
++
++export default function ExpoSharingArrival() {
++  return <Redirect href={"/spike/s8?arrived=1" as never} />;
++}
+diff --git a/expo/app/spike/index.tsx b/expo/app/spike/index.tsx
+new file mode 100644
+index 00000000..9b37e714
+--- /dev/null
++++ b/expo/app/spike/index.tsx
+@@ -0,0 +1,46 @@
++/** SPIKE index (C0b, throwaway). Plain links to every spike route; a route this tree lacks shows the unmatched screen. */
++import React from "react";
++import { Pressable, ScrollView, Text } from "react-native";
++import { useRouter, type Href } from "expo-router";
++
++const LINKS: [string, string][] = [
++  ["S1 engine probe", "/spike/s1"],
++  ["S1 mount cycles (30)", "/spike/s1?cycles=30"],
++  ["S2 bars: root stack", "/spike/s2?bg=none&edge=soft&crisis=own"],
++  ["S2 bars: Library tab", "/library/spike-s2?bg=none&edge=soft&crisis=own"],
++  ["S2 bars: OR tab", "/or/spike-s2?bg=none&edge=soft&crisis=own"],
++  ["S3 sheet: the page under it", "/spike/s3"],
++  ["S3 keyboard: sticky footer", "/spike/s3kc?footer=sticky"],
++  ["S3 keyboard: handler footer", "/spike/s3kc?footer=handler"],
++  ["S4 zoom: root stack", "/spike/s4?zoom=1&card=plain"],
++  ["S4 push control", "/spike/s4?zoom=0&card=plain"],
++  ["S4 zoom: Library tab", "/library/spike-s4?zoom=1&card=plain"],
++  ["S4b menu: public route", "/spike/s4b"],
++  ["S4b menu: private route (Log)", "/log/spike-s4b"],
++  ["S5 glass toast (worktree A)", "/spike/s5?mode=glass&scheme=app"],
++  ["S6 numerals (worktree A)", "/spike/s6"],
++  ["S7 widgets and Live Activity", "/spike/s7"],
++  ["S8 share-in", "/spike/s8"],
++  ["S9 gas-system", "/spike/s9"],
++  ["S10 recap image (worktree A)", "/spike/s10"],
++  ["S11 app intents", "/spike/s11"],
++  ["S12 launch readout", "/spike/s12"],
++  ["S13 lists: FlatList, cases (worktree A)", "/spike/s13?list=flat&data=cases"],
++];
++
++export default function SpikeIndex() {
++  const router = useRouter();
++  return (
++    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: "#FFFFFF" }} contentContainerStyle={{ padding: 16, gap: 4 }}>
++      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700" }}>
++        C0b spikes (throwaway build, synthetic data)
++      </Text>
++      <Text testID="spike-bundle" style={{ fontSize: 13 }}>{`bundle label: ${process.env.EXPO_PUBLIC_SPIKE_BUNDLE ?? "unset"}`}</Text>
++      {LINKS.map(([title, href]) => (
++        <Pressable key={href} accessibilityRole="button" onPress={() => router.push(href as Href)} style={{ minHeight: 48, justifyContent: "center" }}>
++          <Text style={{ fontSize: 17, color: "#006D66" }}>{title}</Text>
++        </Pressable>
++      ))}
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s1.tsx b/expo/app/spike/s1.tsx
+new file mode 100644
+index 00000000..1ce1cbb0
+--- /dev/null
++++ b/expo/app/spike/s1.tsx
+@@ -0,0 +1,34 @@
++import React from "react";
++import { ScrollView, Text, View } from "react-native";
++import { useLocalSearchParams } from "expo-router";
++import { Cycle, facts } from "gas-spike-probe";
++
++export default function SpikeS1() {
++  const { cycles } = useLocalSearchParams<{ cycles?: string }>();
++  const wanted = Math.max(0, Math.min(200, Number(cycles ?? "0") || 0));
++  const [done, setDone] = React.useState(0);
++  const [shown, setShown] = React.useState(true);
++  // Mount and unmount the gesture box `wanted` times, 300 ms a half-cycle, then leave it mounted.
++  React.useEffect(() => {
++    if (done >= wanted) return;
++    const timer = setTimeout(() => {
++      setShown((s) => {
++        if (!s) setDone((d) => d + 1);
++        return !s;
++      });
++    }, 300);
++    return () => clearTimeout(timer);
++  }, [done, shown, wanted]);
++  return (
++    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: "#fff" }}>
++      <View style={{ padding: 16, gap: 12 }}>
++        <Text style={{ fontSize: 20, fontWeight: "700" }}>S1 engine probe</Text>
++        <Text testID="s1-facts" selectable style={{ fontFamily: "Menlo", fontSize: 12 }}>
++          {JSON.stringify({ ...facts(), label: process.env.EXPO_PUBLIC_SPIKE_BUNDLE ?? "unset" }, null, 1)}
++        </Text>
++        <Text testID="s1-cycles">{`cycles ${done} of ${wanted}`}</Text>
++        <View style={{ height: 80 }}>{shown ? <Cycle /> : null}</View>
++      </View>
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s11.tsx b/expo/app/spike/s11.tsx
+new file mode 100644
+index 00000000..af59b3a7
+--- /dev/null
++++ b/expo/app/spike/s11.tsx
+@@ -0,0 +1,46 @@
++import React from "react";
++import { Pressable, ScrollView, Text } from "react-native";
++import { getPendingInvocationsAsync } from "expo-app-intents";
++import { s11Available, s11Seen } from "../../features/spike/s11Intents";
++
++export default function SpikeS11() {
++  const [, redraw] = React.useReducer((n: number) => n + 1, 0);
++  const [queue, setQueue] = React.useState("not read");
++  React.useEffect(() => {
++    const id = setInterval(redraw, 500);
++    return () => clearInterval(id);
++  }, []);
++  return (
++    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 72 }}>
++      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "700" }}>
++        Spike S11
++      </Text>
++      <Text testID="s11-available">{"available: " + String(s11Available())}</Text>
++      <Text testID="s11-count">{"invocations seen: " + s11Seen.length}</Text>
++      {s11Seen.map((s) => (
++        <Text key={s.invocation.id} selectable style={{ fontSize: 12, marginTop: 8 }}>
++          {JSON.stringify(
++            { ...s, ageMsWhenSeen: Math.round(s.seenAt - s.invocation.createdAt) },
++            null,
++            1,
++          )}
++        </Text>
++      ))}
++      <Pressable
++        accessibilityRole="button"
++        style={{ minHeight: 48, justifyContent: "center" }}
++        onPress={() =>
++          getPendingInvocationsAsync().then(
++            (p) => setQueue(JSON.stringify(p)),
++            (e) => setQueue("FAILED " + String(e)),
++          )
++        }
++      >
++        <Text style={{ fontSize: 17 }}>Read the queue now</Text>
++      </Pressable>
++      <Text testID="s11-queue" selectable style={{ fontSize: 12 }}>
++        {queue}
++      </Text>
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s12.tsx b/expo/app/spike/s12.tsx
+new file mode 100644
+index 00000000..9731079e
+--- /dev/null
++++ b/expo/app/spike/s12.tsx
+@@ -0,0 +1,78 @@
++import React from "react";
++import { Pressable, ScrollView, Text, View } from "react-native";
++import { clearLaunches, hasNative, median, readLaunches, type Launch } from "../../spike/launch";
++
++const row = (l: Launch) =>
++  [
++    l.at.slice(11, 19),
++    l.bundle,
++    `proc ${l.processToLayoutMs ?? "-"}`,
++    `react ${l.reactToLayoutMs ?? "-"}`,
++    `bundle ${l.bundleToLayoutMs ?? "-"}`,
++    `+frame ${l.frameAfterMs ?? "-"}`,
++    `fp5 ${l.footprintMB5s ?? "-"}`,
++    `fp60 ${l.footprintMB60s ?? "-"}`,
++    `heap5 ${l.jsHeapMB5s ?? "-"}`,
++    `heap60 ${l.jsHeapMB60s ?? "-"}`,
++  ].join(" | ");
++
++export default function SpikeS12() {
++  const [launches, setLaunches] = React.useState<Launch[]>([]);
++  const load = React.useCallback(() => {
++    void readLaunches().then(setLaunches);
++  }, []);
++  React.useEffect(load, [load]);
++  const last = launches.slice(0, 10);
++  const summary = {
++    native: hasNative,
++    n: last.length,
++    processToLayoutMs: median(last.map((l) => l.processToLayoutMs)),
++    reactToLayoutMs: median(last.map((l) => l.reactToLayoutMs)),
++    bundleToLayoutMs: median(last.map((l) => l.bundleToLayoutMs)),
++    gapMs: median(
++      last.map((l) =>
++        l.processToLayoutMs !== null && l.reactToLayoutMs !== null ? l.processToLayoutMs - l.reactToLayoutMs : null,
++      ),
++    ),
++    gapRangeMs: (() => {
++      const gaps = last
++        .map((l) =>
++          l.processToLayoutMs !== null && l.reactToLayoutMs !== null ? l.processToLayoutMs - l.reactToLayoutMs : null,
++        )
++        .filter((g): g is number => g !== null);
++      return gaps.length ? Math.max(...gaps) - Math.min(...gaps) : null;
++    })(),
++    footprintMB5s: median(last.map((l) => l.footprintMB5s)),
++    footprintMB60s: median(last.map((l) => l.footprintMB60s)),
++    jsHeapMB5s: median(last.map((l) => l.jsHeapMB5s)),
++    jsHeapMB60s: median(last.map((l) => l.jsHeapMB60s)),
++  };
++  return (
++    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: "#fff" }}>
++      <View style={{ padding: 16, gap: 12 }}>
++        <Text style={{ fontSize: 20, fontWeight: "700" }}>S12 launch readout</Text>
++        <Text testID="s12-summary" selectable style={{ fontFamily: "Menlo", fontSize: 12 }}>
++          {JSON.stringify(summary, null, 1)}
++        </Text>
++        <View style={{ flexDirection: "row", gap: 12 }}>
++          <Pressable testID="s12-reload" accessibilityRole="button" onPress={load} style={{ padding: 12, backgroundColor: "#e5e7eb" }}>
++            <Text>Read again</Text>
++          </Pressable>
++          <Pressable
++            testID="s12-clear"
++            accessibilityRole="button"
++            onPress={() => void clearLaunches().then(load)}
++            style={{ padding: 12, backgroundColor: "#e5e7eb" }}
++          >
++            <Text>Clear</Text>
++          </Pressable>
++        </View>
++        {last.map((l) => (
++          <Text key={l.at} selectable style={{ fontFamily: "Menlo", fontSize: 10 }}>
++            {row(l)}
++          </Text>
++        ))}
++      </View>
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s2.tsx b/expo/app/spike/s2.tsx
+new file mode 100644
+index 00000000..c9b7ddb7
+--- /dev/null
++++ b/expo/app/spike/s2.tsx
+@@ -0,0 +1,2 @@
++import S2Bars from "../../features/spike/S2Bars";
++export default function SpikeS2() { return <S2Bars where="root stack" />; }
+diff --git a/expo/app/spike/s3-landing.tsx b/expo/app/spike/s3-landing.tsx
+new file mode 100644
+index 00000000..eef20499
+--- /dev/null
++++ b/expo/app/spike/s3-landing.tsx
+@@ -0,0 +1,23 @@
++import React, { useLayoutEffect, useState } from "react";
++import { Text, View } from "react-native";
++import { Stack, useLocalSearchParams } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { s3 } from "../../features/spike/s3clock";
++
++export default function SpikeS3Landing() {
++  const t = useTheme();
++  const [ms, setMs] = useState(0);
++  const { hdr } = useLocalSearchParams<{ hdr?: string }>(); // S3 run change: ?hdr=0 leaves the header options out
++  useLayoutEffect(() => {
++    const d = Math.round(performance.now() - s3.tappedAt);
++    console.log(`[S3] landing laid out via ${s3.how} after ${d} ms`);
++    setMs(d);
++  }, []);
++  return (
++    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: t.bg }}>
++      {hdr === "0" ? null : <Stack.Screen options={{ headerShown: true, headerTitle: "Landed" }} />}
++      <Text style={{ ...textRoles.body, color: t.text }}>{`LANDED via ${s3.how} · ${ms} ms`}</Text>
++    </View>
++  );
++}
+diff --git a/expo/app/spike/s3-sheet.tsx b/expo/app/spike/s3-sheet.tsx
+new file mode 100644
+index 00000000..0cc27c38
+--- /dev/null
++++ b/expo/app/spike/s3-sheet.tsx
+@@ -0,0 +1,119 @@
++import React, { useEffect, useState } from "react";
++import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput } from "react-native";
++import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter, type Href } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { GuardedSheet } from "../../features/AppLock";
++import { s3 } from "../../features/spike/s3clock";
++
++const LANDING = "/spike/s3-landing";
++
++export default function SpikeS3Sheet() {
++  const t = useTheme();
++  const router = useRouter();
++  const navigation = useNavigation();
++  // S3 run change: ?first=A|B|B2|C|D draws that link row first, so it can be tapped at the half detent on a small phone.
++  // "A0" is Link A to the landing page WITHOUT its <Stack.Screen options={{ headerShown }}>: with it, the push from a
++  // form sheet ends in "Maximum update depth exceeded" (S3 finding, se/5_A_half_redbox.png).
++  const { first: firstRaw } = useLocalSearchParams<{ first?: string }>();
++  const noHeader = firstRaw === "A0";
++  const first = noHeader ? "A" : firstRaw;
++  const [text, setText] = useState("");
++  const [detent, setDetent] = useState("not reported yet");
++  const dirty = text.length > 0;
++
++  // The discard guard, as CaseEditorSheet.tsx:185-192 does it. `allowLeave` lets one leave through.
++  const allowLeave = usePreventRemove(dirty, ({ data, repeat }) => {
++    console.log(`[S3] removal blocked: ${data.action.type}`);
++    Keyboard.dismiss();
++    Alert.alert("Discard this draft?", undefined, [
++      { text: "Keep editing", style: "cancel" },
++      { text: "Discard", style: "destructive", onPress: () => (setText(""), repeat()) },
++    ]);
++  });
++
++  useEffect(
++    () =>
++      // The event is in NativeStackNavigationEventMap (native-stack/types.d.ts:37); useNavigation is untyped here.
++      (navigation as any).addListener("sheetDetentChange", (e: { data: { index: number; stable: boolean } }) => {
++        console.log(`[S3] detent ${e.data.index} stable=${e.data.stable}`);
++        setDetent(String(e.data.index));
++      }),
++    [navigation],
++  );
++
++  const go = (how: string, run: () => void) => {
++    s3.tappedAt = performance.now();
++    s3.how = how;
++    console.log(`[S3] link tapped: ${how}`);
++    run();
++  };
++  const row = (title: string, onPress: () => void) => (
++    <Pressable
++      key={title}
++      accessibilityRole="button"
++      onPress={onPress}
++      style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 16, borderRadius: 12, backgroundColor: t.raised }}
++    >
++      <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
++    </Pressable>
++  );
++
++  const linkRows: Record<string, React.ReactElement> = {
++        /* A: a plain push. Expected from CaseEditorSheet.tsx:223-225: the page opens UNDER the sheet. */
++        A: row("Link A: push", () => go("push", () => router.push((noHeader ? `${LANDING}?hdr=0` : LANDING) as Href))),
++        /* B: dismissTo a page that is NOT in the stack. Corrected: router.d.ts:57-59 says it then replaces the
++            current screen, so the sheet is replaced by the landing page and Back returns to the under-page. */
++        B: row("Link B: dismissTo (target not in the stack)", () => go("dismissTo", () => (allowLeave(), router.dismissTo(LANDING as Href)))),
++        /* B2: today's way in the app (AppLock.tsx:232-235, CaseEditorSheet.tsx:237-240): the target is inside the
++            tabs, which are under everything, so dismissTo pops back to them. No LANDED line: judge by eye and Back. */
++        B2: row("Link B2: dismissTo the Library tab", () => go("dismissTo-tabs", () => (allowLeave(), router.dismissTo("/(tabs)/library" as Href)))),
++        /* C: close only the sheet, then the page under it pushes when it is focused again. */
++        C: row("Link C: dismiss, then push on focus", () =>
++          go("dismiss+focus", () => {
++            s3.pending = LANDING;
++            allowLeave();
++            router.dismiss();
++          }),
++        ),
++        /* D: close only the sheet and push in the same handler: react-native-screens#5245 and expo/expo#51740
++            report a second presentation lost while a sheet is still closing. */
++        D: row("Link D: dismiss and push at once", () =>
++          go("dismiss+push", () => {
++            allowLeave();
++            router.dismiss();
++            router.push(LANDING as Href);
++          }),
++        ),
++  };
++
++  return (
++    <GuardedSheet onLeave={allowLeave}>
++      <ScrollView
++        keyboardShouldPersistTaps="handled"
++        style={{ flex: 1, backgroundColor: t.bg }}
++        contentContainerStyle={{ padding: 16, gap: 12 }}
++      >
++        {first ? linkRows[first] ?? null : null}
++        <Text style={{ ...textRoles.body, color: t.text }}>
++          {`S3 sheet. Detent index: ${detent}. Draft: ${dirty ? "dirty" : "clean"}.`}
++        </Text>
++        <Text style={{ ...textRoles.body, color: t.text }}>SPIKE-PRIVATE-DRAFT 7Q4 (must never show in the app switcher)</Text>
++        <TextInput
++          accessibilityLabel="Draft"
++          value={text}
++          onChangeText={setText}
++          placeholder="Type to make the draft dirty"
++          placeholderTextColor={t.muted}
++          style={{ ...textRoles.body, color: t.text, minHeight: 48, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: t.line }}
++        />
++        {(["A", "B", "B2", "C", "D"] as const).map((id) => (id === first ? null : linkRows[id]))}
++        {row("Cancel (goes through the guard)", () => router.dismiss())}
++        {Array.from({ length: 24 }, (_, i) => (
++          <Text key={i} style={{ ...textRoles.body, color: t.muted }}>{`Sheet row ${i + 1}`}</Text>
++        ))}
++        <Text style={{ ...textRoles.body, color: t.text }}>SHEET LAST ROW</Text>
++      </ScrollView>
++    </GuardedSheet>
++  );
++}
+diff --git a/expo/app/spike/s3.tsx b/expo/app/spike/s3.tsx
+new file mode 100644
+index 00000000..5b43f6c1
+--- /dev/null
++++ b/expo/app/spike/s3.tsx
+@@ -0,0 +1,39 @@
++import React, { useCallback } from "react";
++import { Pressable, ScrollView, Text } from "react-native";
++import { Stack, useFocusEffect, useLocalSearchParams, useRouter, type Href } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { s3 } from "../../features/spike/s3clock";
++
++export default function SpikeS3() {
++  const t = useTheme();
++  const router = useRouter();
++  // S3 run change: ?first= is handed on to the sheet (see s3-sheet.tsx).
++  const { first } = useLocalSearchParams<{ first?: string }>();
++  // Strategy "focus": the sheet dismissed itself and left a link; open it when this page is in front again.
++  useFocusEffect(
++    useCallback(() => {
++      if (!s3.pending) return;
++      const href = s3.pending;
++      s3.pending = "";
++      console.log(`[S3] under-page focused ${Math.round(performance.now() - s3.tappedAt)} ms after the tap`);
++      router.push(href as Href);
++    }, [router]),
++  );
++  return (
++    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingTop: 80 }}>
++      <Stack.Screen options={{ headerShown: false }} />
++      <Text style={{ ...textRoles.body, color: t.text }}>S3 under-page. Synthetic.</Text>
++      <Pressable
++        accessibilityRole="button"
++        onPress={() => router.push((first ? `/spike/s3-sheet?first=${first}` : "/spike/s3-sheet") as Href)}
++        style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 16, borderRadius: 12, backgroundColor: t.accent }}
++      >
++        <Text style={{ ...textRoles.body, fontWeight: "600", color: t.onAccent }}>Open the sheet</Text>
++      </Pressable>
++      {Array.from({ length: 20 }, (_, i) => (
++        <Text key={i} style={{ ...textRoles.body, color: t.muted }}>{`Under-page row ${i + 1}`}</Text>
++      ))}
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s3kc.tsx b/expo/app/spike/s3kc.tsx
+new file mode 100644
+index 00000000..b1392893
+--- /dev/null
++++ b/expo/app/spike/s3kc.tsx
+@@ -0,0 +1 @@
++export { default } from "gas-spike-engine/s3kc";
+diff --git a/expo/app/spike/s4-detail.tsx b/expo/app/spike/s4-detail.tsx
+new file mode 100644
+index 00000000..21ebadf8
+--- /dev/null
++++ b/expo/app/spike/s4-detail.tsx
+@@ -0,0 +1,58 @@
++import React, { useEffect, useLayoutEffect, useState } from "react";
++import { Pressable, ScrollView, Text, View } from "react-native";
++import { Link, Stack, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { SwipeRow } from "../../components/flow";
++import { s4 } from "../../features/spike/s4clock";
++
++const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
++
++export default function SpikeS4Detail() {
++  const t = useTheme();
++  const router = useRouter();
++  const navigation = useNavigation();
++  const q = useLocalSearchParams();
++  const header = one(q.header) !== "0";
++  const [line, setLine] = useState("");
++  useLayoutEffect(() => {
++    console.log(`[S4] detail laid out via ${s4.how} after ${Math.round(performance.now() - s4.pressedAt)} ms`);
++  }, []);
++  useEffect(
++    () =>
++      // native-stack/types.d.ts:18: fires when the open (closing false) or the close (closing true) ends.
++      (navigation as any).addListener("transitionEnd", (e: { data: { closing: boolean } }) => {
++        if (e.data.closing) return;
++        const ms = Math.round(performance.now() - s4.pressedAt);
++        console.log(`[S4] transition ended via ${s4.how} after ${ms} ms`);
++        setLine(`${s4.how}: transition ended after ${ms} ms`);
++      }),
++    [navigation],
++  );
++  return (
++    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingTop: header ? 16 : 72 }}>
++      {/* header=1 is the real case: the kit turns the native bar on for every page (components/ui/index.tsx:323). */}
++      <Stack.Screen options={{ headerShown: header, headerTitle: "", headerBackButtonDisplayMode: "minimal" }} />
++      <Link.AppleZoomTarget>
++        <View collapsable={false} style={{ minHeight: 96, padding: 16, borderRadius: 22, backgroundColor: t.surface, justifyContent: "center" }}>
++          <Text style={{ ...textRoles.body, fontWeight: "600", color: t.text }}>{`Synthetic case ${one(q.n) ?? "?"}`}</Text>
++          <Text style={{ ...textRoles.body, color: t.muted }}>{line || "waiting for the transition to end"}</Text>
++        </View>
++      </Link.AppleZoomTarget>
++      <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ minHeight: 48, justifyContent: "center" }}>
++        <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>Back (button twin of the gesture)</Text>
++      </Pressable>
++      {Array.from({ length: 12 }, (_, i) => (
++        <SwipeRow
++          key={i}
++          left={{ label: "Delete", onAction: () => console.log(`[S4] detail swipe left ${i + 1}`) }}
++          right={{ label: "Done", onAction: () => console.log(`[S4] detail swipe right ${i + 1}`) }}
++        >
++          <View style={{ minHeight: 56, padding: 16, borderRadius: 12, backgroundColor: t.raised, justifyContent: "center" }}>
++            <Text style={{ ...textRoles.body, color: t.text }}>{`Synthetic checklist row ${i + 1}: swipe me`}</Text>
++          </View>
++        </SwipeRow>
++      ))}
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s4.tsx b/expo/app/spike/s4.tsx
+new file mode 100644
+index 00000000..d269f67e
+--- /dev/null
++++ b/expo/app/spike/s4.tsx
+@@ -0,0 +1,2 @@
++import S4List from "../../features/spike/S4List";
++export default function SpikeS4() { return <S4List where="root stack" />; }
+diff --git a/expo/app/spike/s4b.tsx b/expo/app/spike/s4b.tsx
+new file mode 100644
+index 00000000..40716c8f
+--- /dev/null
++++ b/expo/app/spike/s4b.tsx
+@@ -0,0 +1,2 @@
++import S4bRows from "../../features/spike/S4bRows";
++export default function SpikeS4b() { return <S4bRows where="public route /spike/s4b" />; }
+diff --git a/expo/app/spike/s7.tsx b/expo/app/spike/s7.tsx
+new file mode 100644
+index 00000000..bf6d003a
+--- /dev/null
++++ b/expo/app/spike/s7.tsx
+@@ -0,0 +1,87 @@
++import React from "react";
++import { Pressable, ScrollView, Text, View } from "react-native";
++import { useLocalSearchParams } from "expo-router";
++import { loadS7 } from "../../features/spike/s7Surfaces";
++import type { S7ActivityProps, S7WidgetProps } from "../../features/spike/s7Types";
++
++const TITLE = "Synthetic case A (not a patient)";
++
++function Row({ label, onPress }: { label: string; onPress: () => void }) {
++  return (
++    <Pressable
++      accessibilityRole="button"
++      onPress={onPress}
++      style={{ minHeight: 48, justifyContent: "center", borderBottomWidth: 1, borderColor: "#8884" }}
++    >
++      <Text style={{ fontSize: 17 }}>{label}</Text>
++    </Pressable>
++  );
++}
++
++export default function SpikeS7() {
++  const { from } = useLocalSearchParams<{ from?: string }>();
++  const [log, setLog] = React.useState<string[]>([]);
++  const [redact, setRedact] = React.useState(false);
++  const surfaces = React.useMemo(() => {
++    try {
++      return loadS7();
++    } catch (e) {
++      return { error: String(e) } as const;
++    }
++  }, []);
++  const say = (line: string) => setLog((l) => [new Date().toISOString().slice(11, 23) + " " + line, ...l]);
++  const run = (name: string, fn: () => unknown) => {
++    try {
++      const out = fn();
++      if (out instanceof Promise) out.then((v) => say(name + ": " + JSON.stringify(v)), (e) => say(name + " FAILED " + e));
++      else say(name + ": " + JSON.stringify(out ?? "ok"));
++    } catch (e) {
++      say(name + " FAILED " + String(e));
++    }
++  };
++  const s = surfaces && !("error" in surfaces) ? surfaces : null;
++  const props = (n: number): S7WidgetProps => ({ toFinish: n, readyToFile: 1, title: TITLE, forceRedact: redact });
++  const activity = (done: number): S7ActivityProps => ({ startedAt: Date.now() - 65_000, done, total: 9, title: TITLE, forceRedact: redact });
++  return (
++    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 72 }}>
++      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "700" }}>
++        Spike S7
++      </Text>
++      <Text testID="s7-available">
++        {"available: " + String(!!s) + (surfaces && "error" in surfaces ? " (" + surfaces.error + ")" : "")}
++      </Text>
++      <Text testID="s7-from">{"opened from: " + (from ?? "none")}</Text>
++      {s ? (
++        <View>
++          <Row label={"Force redaction: " + (redact ? "on" : "off")} onPress={() => setRedact((r) => !r)} />
++          <Row label="Write snapshot (2 to finish)" onPress={() => run("snapshot", () => s.writeSnapshot(props(2)))} />
++          <Row
++            label="Write timeline (now, +5 min, +10 min)"
++            onPress={() =>
++              run("timeline", () =>
++                s.writeTimeline([0, 5, 10].map((m, i) => ({ date: new Date(Date.now() + m * 60_000), props: props(3 - i) }))),
++              )
++            }
++          />
++          <Row label="Read timeline" onPress={() => run("read", () => s.readTimeline())} />
++          <Row label="Update plain widget" onPress={() => run("plain", () => s.bumpPlain(Date.now() % 100))} />
++          <Row
++            label="Start Live Activity"
++            onPress={() =>
++              run("start", () =>
++                s.startActivity(activity(4), "gas-anesthesia://spike/s7?from=activity", new Date(Date.now() + 120_000)),
++              )
++            }
++          />
++          <Row label="Update Live Activity (6 of 9)" onPress={() => run("update", () => s.updateActivities(activity(6)))} />
++          <Row label="End Live Activity" onPress={() => run("end", () => s.endActivities())} />
++        </View>
++      ) : null}
++      {log.map((line) => (
++        <Text key={line} selectable style={{ fontSize: 12, marginTop: 6 }}>
++          {line}
++        </Text>
++      ))}
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s8.tsx b/expo/app/spike/s8.tsx
+new file mode 100644
+index 00000000..18cdb27f
+--- /dev/null
++++ b/expo/app/spike/s8.tsx
+@@ -0,0 +1,98 @@
++/** SPIKE S8 (throwaway): shares a synthetic probe out, then shows where a shared-in text rests and takes it once. */
++import React, { useCallback, useState } from "react";
++import { Platform, Pressable, ScrollView, Share, Text } from "react-native";
++import { requireOptionalNativeModule } from "expo";
++import { File } from "expo-file-system";
++import { useLocalSearchParams } from "expo-router";
++import { gasSystem } from "../../features/dev/spikeQuickAction";
++
++// Corrected: built at run time so the token is not a literal in the bundle (the dev client caches the bundle's text
++// in the data container, which the Mac-side spy searches).
++const TOKEN = ["GASPROBE", "S8", "7Q4ZKX"].join("-");
++const PROBE = `${TOKEN} synthetic note: 64M lap chole, GA, Dr Patel`;
++
++type SharingApi = typeof import("expo-sharing");
++// Optional-module lookup before the import that would throw on a binary without it (rules-block rule 18).
++const Sharing: SharingApi | null =
++  Platform.OS === "ios" && requireOptionalNativeModule("ExpoSharing") != null
++    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
++      (require("expo-sharing") as SharingApi)
++    : null;
++
++function Btn({ id, title, onPress }: { id: string; title: string; onPress: () => void }) {
++  return (
++    <Pressable accessibilityRole="button" testID={id} onPress={onPress} style={{ minHeight: 48, justifyContent: "center", backgroundColor: "#006D66", paddingHorizontal: 16, borderRadius: 12 }}>
++      <Text style={{ color: "#FFFFFF", fontWeight: "600" }}>{title}</Text>
++    </Pressable>
++  );
++}
++
++export default function SpikeS8() {
++  const params = useLocalSearchParams<Record<string, string>>();
++  const [out, setOut] = useState("idle");
++  const show = (label: string, value: unknown) => {
++    console.log(`[S8] ${label}`, JSON.stringify(value));
++    setOut(`${label}\n${JSON.stringify(value, null, 2)}`);
++  };
++
++  /** What is waiting, without the text: kinds, lengths and whether the probe token is in the defaults entry. */
++  const state = useCallback(() => {
++    const payloads = Sharing ? Sharing.getSharedPayloads() : [];
++    return {
++      payloads: payloads.map((p) => ({
++        shareType: p.shareType,
++        mimeType: p.mimeType,
++        valueLength: p.value.length,
++        valueHoldsProbe: p.value.includes(TOKEN),
++        valueIsFileAddress: p.value.startsWith("file:"),
++      })),
++      group: gasSystem ? gasSystem.shareInState(TOKEN) : "no GasSystem module",
++    };
++  }, []);
++
++  const take = useCallback(async () => {
++    if (!Sharing) return show("take", "no ExpoSharing module");
++    const texts: { via: string; matchesProbe: boolean; length: number }[] = [];
++    for (const p of Sharing.getSharedPayloads()) {
++      if (p.shareType === "text") {
++        texts.push({ via: "UserDefaults (stock)", matchesProbe: p.value === PROBE, length: p.value.length });
++      } else if (p.shareType === "file" && p.value.startsWith("file:")) {
++        try {
++          const file = new File(p.value);
++          const text = await file.text();
++          if (file.exists) file.delete();
++          texts.push({ via: "expo-file-system", matchesProbe: text === PROBE, length: text.length });
++        } catch (e) {
++          const fallback = gasSystem ? gasSystem.shareInTake() : [];
++          texts.push({
++            via: `gas-system fallback after: ${e instanceof Error ? e.message : String(e)}`,
++            matchesProbe: fallback[0] === PROBE,
++            length: fallback[0]?.length ?? 0,
++          });
++        }
++      }
++    }
++    Sharing.clearSharedPayloads();
++    show("take", { texts, after: state() });
++  }, [state]);
++
++  return (
++    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: "#FFFFFF" }} contentContainerStyle={{ padding: 16, gap: 12 }}>
++      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700" }}>
++        Spike S8: share-in
++      </Text>
++      <Text testID="s8-modules">
++        ExpoSharing {Sharing ? "present" : "absent"} · GasSystem {gasSystem ? "present" : "absent"} · arrived by the extension: {params.arrived ?? "no"}
++      </Text>
++      <Btn id="s8-mode-file" title="Mode: file (patched)" onPress={() => show("mode", gasSystem?.shareInSetMode("file"))} />
++      <Btn id="s8-mode-stock" title="Mode: stock (UserDefaults)" onPress={() => show("mode", gasSystem?.shareInSetMode("stock"))} />
++      <Btn id="s8-share-out" title="Share the probe out" onPress={() => void Share.share({ message: PROBE })} />
++      <Btn id="s8-state" title="State (no read)" onPress={() => show("state", state())} />
++      <Btn id="s8-take" title="Take (read, delete, clear)" onPress={() => void take()} />
++      <Btn id="s8-clear" title="Clear only (the launch step)" onPress={() => (Sharing?.clearSharedPayloads(), show("clear", state()))} />
++      <Text testID="s8-out" selectable style={{ fontFamily: "Menlo", fontSize: 12 }}>
++        {out}
++      </Text>
++    </ScrollView>
++  );
++}
+diff --git a/expo/app/spike/s9.tsx b/expo/app/spike/s9.tsx
+new file mode 100644
+index 00000000..19da399d
+--- /dev/null
++++ b/expo/app/spike/s9.tsx
+@@ -0,0 +1,78 @@
++/** SPIKE S9 (throwaway): shows the quick action that opened Gas, and runs the board recognition with a file spy. */
++import React, { useCallback, useState } from "react";
++import { Pressable, ScrollView, Text } from "react-native";
++import { useLocalSearchParams } from "expo-router";
++import { gasSystem } from "../../features/dev/spikeQuickAction";
++import { readBoard } from "../../content/acgme/board";
++
++const IMAGE = /\.(png|jpe?g|heic|heif|tiff?|gif|bmp|webp|pdf)$/i;
++// Corrected: joined at run time, so no board line is a literal in the bundle (the dev client caches the bundle's
++// text in the data container, which the Mac-side spy searches for "Mara Quill").
++const EXPECTED = [
++  ["OR 3 0730", "Jane", "Doe", "81 yo M TKA spinal Dr Patel"],
++  ["Doe,", "Jane", "81F lap chole GA"],
++  ["0800", "Mara", "Quill", "45 yo F lap appy"],
++  ["Room 2:", "Otto", "Fenn", "67yo M right THA spinal Okafor"],
++].map((parts) => parts.join(" "));
++const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
++
++export default function SpikeS9() {
++  const params = useLocalSearchParams<Record<string, string>>();
++  const [out, setOut] = useState("idle");
++
++  const run = useCallback(async () => {
++    if (!gasSystem) return setOut("NO MODULE: this binary has no GasSystem");
++    setOut("running");
++    try {
++      const before = new Map(gasSystem.sandboxFiles().map((f) => [f.path, f]));
++      const result = await gasSystem.recognizeBundledBoard("board-01");
++      const after = gasSystem.sandboxFiles();
++      const changed = after.filter((f) => {
++        const was = before.get(f.path);
++        return !was || was.size !== f.size || was.modifiedMs !== f.modifiedMs;
++      });
++      const text = result.lines.map((l) => l.text).join("\n");
++      const matched = EXPECTED.filter((e) => result.lines.some((l) => squash(l.text) === squash(e))).length;
++      const board = readBoard(text, ["Patel", "Okafor", "Lindqvist"]);
++      const report = {
++        spike: "S9b",
++        ms: Math.round(result.ms),
++        bundle: result.bundle,
++        imagePixels: result.imagePixels,
++        linesRecognised: result.lines.length,
++        expectedLinesMatchedExactly: `${matched} of ${EXPECTED.length}`,
++        lines: result.lines.map((l) => ({ text: l.text, confidence: Number(l.confidence.toFixed(2)) })),
++        boardLinesRead: board.lines.length,
++        boardLinesUnread: board.unread.length,
++        filesChanged: changed.map((f) => f.path),
++        imageFilesChanged: changed.filter((f) => IMAGE.test(f.path)).map((f) => f.path),
++        quickLog: gasSystem.quickActionLog(),
++      };
++      console.log("[S9b]", JSON.stringify(report));
++      setOut(JSON.stringify(report, null, 2));
++    } catch (e) {
++      const message = e instanceof Error ? e.message : String(e);
++      console.log("[S9b] ERROR", message);
++      setOut(`ERROR ${message}`);
++    }
++  }, []);
++
++  return (
++    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: "#FFFFFF" }} contentContainerStyle={{ padding: 16, gap: 12 }}>
++      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700" }}>
++        Spike S9: gas-system
++      </Text>
++      <Text testID="s9-module">module: {gasSystem ? "present" : "absent"}</Text>
++      <Text testID="s9-quick" selectable>
++        quick action: {params.quick ?? "none"} · how {params.how ?? "-"} · ms after launch {params.msAfterLaunch ?? "-"} · state{" "}
++        {params.applicationState ?? "-"} · action to take {params.msFromActionToTake ?? "-"} ms · since JS start {params.msSinceJsStart ?? "-"} ms
++      </Text>
++      <Pressable accessibilityRole="button" testID="s9-run" onPress={() => void run()} style={{ minHeight: 48, justifyContent: "center", backgroundColor: "#006D66", paddingHorizontal: 16, borderRadius: 12 }}>
++        <Text style={{ color: "#FFFFFF", fontWeight: "600" }}>Run board recognition</Text>
++      </Pressable>
++      <Text testID="s9-out" selectable style={{ fontFamily: "Menlo", fontSize: 12 }}>
++        {out}
++      </Text>
++    </ScrollView>
++  );
++}
+diff --git a/expo/features/dev/spikeQuickAction.ts b/expo/features/dev/spikeQuickAction.ts
+new file mode 100644
+index 00000000..ac5d3016
+--- /dev/null
++++ b/expo/features/dev/spikeQuickAction.ts
+@@ -0,0 +1,66 @@
++/** SPIKE S9 (throwaway): takes a waiting Home Screen quick action at the root and opens the spike page with it. */
++import { useEffect } from "react";
++import { AppState, Platform } from "react-native";
++import { requireOptionalNativeModule } from "expo";
++import { useRootNavigationState, useRouter } from "expo-router";
++
++type Taken = { pending: boolean; type?: string; atMs?: number; msAfterLaunch?: number; applicationState?: number };
++export type GasSystem = {
++  takeQuickAction(): Taken;
++  quickActionLog(): { history: Taken[]; launchOptionHadShortcut: boolean; hasPending: boolean };
++  recognizeBundledBoard(name: string): Promise<{
++    lines: { text: string; confidence: number; x: number; y: number; width: number; height: number }[];
++    ms: number;
++    imagePixels: { width: number; height: number };
++    bundle: string;
++  }>;
++  sandboxFiles(): { path: string; size: number; modifiedMs: number }[];
++  // SPIKE S8 (protocol-S8.md 2.3)
++  shareInSetMode(mode: "file" | "stock"): boolean;
++  shareInState(probe: string): {
++    groupId: string;
++    mode?: string;
++    defaultsHasPayload?: boolean;
++    defaultsBytes?: number;
++    defaultsHoldsProbe?: boolean;
++    files?: { path: string; size: number; protection: string; holdsProbe: boolean }[];
++  };
++  shareInTake(): string[];
++  addListener(event: "onQuickAction", listener: (e: { type: string }) => void): { remove(): void };
++};
++
++export const gasSystem: GasSystem | null =
++  Platform.OS === "ios" ? requireOptionalNativeModule<GasSystem>("GasSystem") : null;
++
++const jsStartedAt = Date.now();
++
++export function useSpikeQuickAction() {
++  const router = useRouter();
++  const ready = useRootNavigationState()?.key != null;
++  useEffect(() => {
++    if (!gasSystem || !ready) return;
++    const take = (how: string) => {
++      const taken = gasSystem.takeQuickAction();
++      if (!taken.pending || !taken.type) return;
++      const q = new URLSearchParams({
++        quick: taken.type,
++        how,
++        msAfterLaunch: String(Math.round(taken.msAfterLaunch ?? -1)),
++        applicationState: String(taken.applicationState ?? -1),
++        msFromActionToTake: String(Math.round(Date.now() - (taken.atMs ?? Date.now()))),
++        msSinceJsStart: String(Date.now() - jsStartedAt),
++      });
++      console.log("[S9a]", q.toString());
++      router.push(`/spike/s9?${q.toString()}` as never);
++    };
++    take("mount");
++    const sub = gasSystem.addListener("onQuickAction", () => take("event"));
++    const state = AppState.addEventListener("change", (s) => {
++      if (s === "active") take("active");
++    });
++    return () => {
++      sub.remove();
++      state.remove();
++    };
++  }, [router, ready]);
++}
+diff --git a/expo/features/spike/S2Bars.tsx b/expo/features/spike/S2Bars.tsx
+new file mode 100644
+index 00000000..184631e0
+--- /dev/null
++++ b/expo/features/spike/S2Bars.tsx
+@@ -0,0 +1,117 @@
++/**
++ * SPIKE S2, throwaway. One scrolling page whose bar is set by the link's query:
++ *   bg=none|solid      no header background (system bar) or today's solid one
++ *   edge=automatic|soft|hard|hidden   scrollEdgeEffects for top and bottom
++ *   crisis=own|shared|prominent|custom   how Crisis is drawn in the bar
++ *   title=short|long   a bar title, to see whether an item is dropped when the title is long
++ *   dim=1              draw with the OR-dim palette (for routes outside the OR tab)
++ * Synthetic text only.
++ */
++import React, { useState } from "react";
++import { Pressable, ScrollView, Text, View } from "react-native";
++import { Stack, useLocalSearchParams, useRouter } from "expo-router";
++import { orDim, textRoles } from "../../constants/theme";
++import { PaletteContext, useTheme } from "../../components/ui/theme";
++
++type Edge = "automatic" | "soft" | "hard" | "hidden";
++const EDGES: readonly Edge[] = ["automatic", "soft", "hard", "hidden"];
++const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
++
++export default function S2Bars({ where }: { where: string }) {
++  const q = useLocalSearchParams();
++  const app = useTheme();
++  const p = one(q.dim) === "1" ? orDim : app;
++  const router = useRouter();
++  const [taps, setTaps] = useState<string[]>([]);
++  const tap = (what: string) => {
++    console.log(`[S2] tap ${what}`);
++    setTaps((t) => [...t, what].slice(-4));
++  };
++  const solid = one(q.bg) === "solid";
++  const edge = EDGES.find((e) => e === one(q.edge)) ?? "soft";
++  const crisis = one(q.crisis) ?? "own";
++  const long = one(q.title) === "long";
++
++  const crisisButton = (
++    <Stack.Toolbar.Button
++      key="crisis"
++      accessibilityLabel="Crisis protocols"
++      onPress={() => {
++        tap("crisis");
++        router.navigate("/or/crisis");
++      }}
++      // own: its own background, the word, 17/600, danger ink, no fill (plan 3.3).
++      separateBackground={crisis !== "shared"}
++      variant={crisis === "prominent" ? "prominent" : "plain"}
++      tintColor={p.danger}
++      style={{ fontSize: 17, fontWeight: "600" }}
++    >
++      Crisis
++    </Stack.Toolbar.Button>
++  );
++  const items = [
++    <Stack.Toolbar.Button key="note" icon="note.text" accessibilityLabel="Note" onPress={() => tap("note")} />,
++    <Stack.Toolbar.Button key="star" icon="star" accessibilityLabel="Favourite" onPress={() => tap("star")} />,
++    ...(crisis === "custom" ? [] : [crisisButton]),
++  ];
++
++  return (
++    <PaletteContext.Provider value={p}>
++      <Stack.Screen
++        options={{
++          headerShown: true,
++          headerTitle: long ? "Synthetic long page title for the bar" : "",
++          headerTintColor: p.accent,
++          headerBackButtonDisplayMode: "minimal",
++          headerShadowVisible: false,
++          // {} replaces MotionStack's headerStyle (MotionStack.tsx:35), so backgroundColor is null and the
++          // system bar is used (useHeaderConfigProps.js:174).
++          headerStyle: solid ? { backgroundColor: p.chrome } : {},
++          contentStyle: { backgroundColor: p.bg },
++          scrollEdgeEffects: { top: edge, bottom: edge },
++          // crisis=custom is today's way: one React view, which iOS 26 wraps in glass (the pill in a pill).
++          headerRight:
++            crisis === "custom"
++              ? () => (
++                  <Pressable
++                    accessibilityRole="button"
++                    onPress={() => tap("crisis-custom")}
++                    style={{ paddingHorizontal: 12, minHeight: 36, justifyContent: "center", borderRadius: 18, backgroundColor: p.danger }}
++                  >
++                    <Text style={{ ...textRoles.body, fontWeight: "600", color: "#FFFFFF" }}>Crisis</Text>
++                  </Pressable>
++                )
++              : undefined,
++        }}
++      />
++      {crisis === "custom" ? null : <Stack.Toolbar placement="right">{items}</Stack.Toolbar>}
++      {/* The ScrollView must be the screen's first native child, or the edge effect has nothing to attach to
++          (native-stack/types.d.ts:782). No wrapper View around it. */}
++      <ScrollView
++        contentInsetAdjustmentBehavior="automatic"
++        style={{ flex: 1, backgroundColor: p.bg }}
++        contentContainerStyle={{ padding: 16, gap: 12 }}
++      >
++        <Text style={{ ...textRoles.body, color: p.text }}>
++          {`S2 ${where} · bg=${solid ? "solid" : "none"} · edge=${edge} · crisis=${crisis} · taps: ${taps.join(", ") || "none"}`}
++        </Text>
++        {Array.from({ length: 40 }, (_, i) => (
++          <View
++            key={i}
++            style={{
++              padding: 14,
++              borderRadius: 12,
++              // Every fifth row is a strong block, the worst case to read a bar item over.
++              backgroundColor: i % 5 === 4 ? p.accent : p.surface,
++            }}
++          >
++            <Text style={{ ...textRoles.body, color: i % 5 === 4 ? p.bg : p.text }}>
++              {`Synthetic row ${i + 1}: lorem ipsum dolor sit amet 0123456789`}
++            </Text>
++          </View>
++        ))}
++        <Text style={{ ...textRoles.body, color: p.text }}>LAST ROW: must be readable above the tab bar at rest</Text>
++      </ScrollView>
++    </PaletteContext.Provider>
++  );
++}
+diff --git a/expo/features/spike/S4List.tsx b/expo/features/spike/S4List.tsx
+new file mode 100644
+index 00000000..7bf8cf06
+--- /dev/null
++++ b/expo/features/spike/S4List.tsx
+@@ -0,0 +1,75 @@
++import React, { useState } from "react";
++import { Pressable, ScrollView, Text } from "react-native";
++import { Link, Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { useReducedMotion } from "../../components/ui/useReducedMotion";
++import { CaseCard, SwipeRow } from "../../components/flow";
++import { s4 } from "../../features/spike/s4clock";
++
++const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
++const TITLES = ["Synthetic case A", "Synthetic case B", "Synthetic case C", "Synthetic case D", "Synthetic case E", "Synthetic case F", "Synthetic case G", "Synthetic case H"];
++
++export default function S4List({ where }: { where: string }) {
++  const t = useTheme();
++  const router = useRouter();
++  const q = useLocalSearchParams();
++  const reduced = useReducedMotion();
++  const [swipes, setSwipes] = useState<string[]>([]);
++  const wantZoom = one(q.zoom) !== "0";
++  const zoom = wantZoom && !(one(q.rm) === "respect" && reduced);
++  const real = one(q.card) === "real";
++  const toCase = one(q.to) === "case";
++  const header = one(q.header) ?? "1";
++  const swiped = (what: string) => {
++    console.log(`[S4] swipe ${what}`);
++    setSwipes((s) => [...s, what].slice(-3));
++  };
++
++  return (
++    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingTop: 72 }}>
++      <Stack.Screen options={{ headerShown: false }} />
++      <Text style={{ ...textRoles.body, color: t.text }}>
++        {`S4 list · ${where} · zoom=${zoom ? 1 : 0} · reduceMotion=${reduced} · swipes: ${swipes.join(", ") || "none"}`}
++      </Text>
++      {TITLES.map((title, i) => {
++        const href = (toCase ? "/case/case-demo-lap-chole" : `/spike/s4-detail?n=${i + 1}&header=${header}`) as Href;
++        const mark = () => {
++          s4.pressedAt = performance.now();
++          s4.how = zoom ? "zoom" : "push";
++        };
++        const body = real ? (
++          // The real card (CaseCard.tsx:19). Link's Slot gives it onPress; the one written here is replaced.
++          <CaseCard title={title} when="07:30" facts={["Synthetic", "GA", "ETT"]} done={3} total={19} stage="preparing" onPress={() => {}} />
++        ) : (
++          <Pressable
++            accessibilityRole="button"
++            onPressIn={mark}
++            style={{ minHeight: 96, padding: 16, borderRadius: 22, backgroundColor: t.surface, justifyContent: "center" }}
++          >
++            <Text style={{ ...textRoles.body, fontWeight: "600", color: t.text }}>{title}</Text>
++            <Text style={{ ...textRoles.body, color: t.muted }}>3 / 19 · synthetic</Text>
++          </Pressable>
++        );
++        return (
++          <SwipeRow
++            key={title}
++            radius={22}
++            left={{ label: "Delete", onAction: () => swiped(`left ${i + 1}`) }}
++            right={{ label: "Edit", onAction: () => swiped(`right ${i + 1}`) }}
++          >
++            {zoom ? (
++              <Link href={href} asChild>
++                <Link.AppleZoom>{body}</Link.AppleZoom>
++              </Link>
++            ) : (
++              // The control: the same body, opened the way the app opens pages today.
++              // Corrected: onPressIn already marked the time; marking again here timed the push from finger-up.
++              React.cloneElement(body, { onPress: () => router.push(href) })
++            )}
++          </SwipeRow>
++        );
++      })}
++    </ScrollView>
++  );
++}
+diff --git a/expo/features/spike/S4bRows.tsx b/expo/features/spike/S4bRows.tsx
+new file mode 100644
+index 00000000..503750f5
+--- /dev/null
++++ b/expo/features/spike/S4bRows.tsx
+@@ -0,0 +1,52 @@
++/**
++ * SPIKE S4b, throwaway. Rows with a press-and-hold menu. The label is synthetic and easy to find in a screenshot.
++ * unmount=1: the rows are taken out of the tree while Gas is in the background or locked (the GuardedModal
++ * idea, AppLock.tsx:172-177), to see whether that also takes the lifted row and its menu off the screen.
++ * preview=1: adds Link.Preview, the larger lifted surface (the plan allows previews on public Library pages only).
++ */
++import React from "react";
++import { Pressable, ScrollView, Text, View } from "react-native";
++import { Link, Stack, useLocalSearchParams, type Href } from "expo-router";
++import { textRoles } from "../../constants/theme";
++import { useTheme } from "../../components/ui/theme";
++import { useLock } from "../AppLock";
++
++export const S4B_LABEL = "SPIKE-PRIVATE-LABEL 7Q4";
++const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
++
++export default function S4bRows({ where }: { where: string }) {
++  const t = useTheme();
++  const q = useLocalSearchParams();
++  const { locked, hidden } = useLock();
++  const unmount = one(q.unmount) === "1" && (locked || hidden);
++  const preview = one(q.preview) === "1";
++  const said = (what: string) => console.log(`[S4b] ${what}`);
++  return (
++    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 12, paddingTop: 72 }}>
++      <Stack.Screen options={{ headerShown: false }} />
++      <Text style={{ ...textRoles.body, color: t.text }}>{`S4b ${where} · locked=${locked} hidden=${hidden} unmount=${one(q.unmount) ?? "0"}`}</Text>
++      {unmount
++        ? null
++        : [1, 2, 3, 4].map((n) => (
++            <Link key={n} href={`/spike/s4-detail?n=${n}` as Href} asChild>
++              <Link.Trigger>
++                <Pressable
++                  accessibilityRole="button"
++                  style={{ minHeight: 72, padding: 16, borderRadius: 22, backgroundColor: t.surface, justifyContent: "center" }}
++                >
++                  <Text style={{ ...textRoles.body, fontWeight: "600", color: t.text }}>{`${S4B_LABEL} row ${n}`}</Text>
++                  <Text style={{ ...textRoles.body, color: t.muted }}>Press and hold for the menu</Text>
++                </Pressable>
++              </Link.Trigger>
++              {preview ? <Link.Preview /> : null}
++              <Link.Menu title={`Menu title ${n}`}>
++                <Link.MenuAction title="Open" icon="arrow.up.right" onPress={() => said(`open ${n}`)} />
++                <Link.MenuAction title="Edit" icon="pencil" onPress={() => said(`edit ${n}`)} />
++                <Link.MenuAction title="Delete" icon="trash" destructive onPress={() => said(`delete ${n}`)} />
++              </Link.Menu>
++            </Link>
++          ))}
++      <View style={{ height: 400 }} />
++    </ScrollView>
++  );
++}
+diff --git a/expo/features/spike/s11Intents.ts b/expo/features/spike/s11Intents.ts
+new file mode 100644
+index 00000000..17f4a662
+--- /dev/null
++++ b/expo/features/spike/s11Intents.ts
+@@ -0,0 +1,38 @@
++import { useRouter } from "expo-router";
++import {
++  getPendingInvocationsAsync,
++  isAvailable,
++  removePendingInvocationAsync,
++  useAppIntents,
++  type AppIntentInvocation,
++} from "expo-app-intents";
++
++export type S11Seen = {
++  /** "pending": found in the queue when JavaScript started. "live": arrived while JavaScript was running. */
++  phase: "pending" | "live";
++  seenAt: number;
++  invocation: AppIntentInvocation;
++  leftInQueue: number;
++};
++
++/** Module state on purpose: the spike page reads what the root handler saw before the page existed. */
++export const s11Seen: S11Seen[] = [];
++export const s11Available = isAvailable;
++
++export function useS11Intents(): void {
++  const router = useRouter();
++  useAppIntents(async (pending, newIntent) => {
++    const list = newIntent ? [newIntent] : pending;
++    for (const invocation of list) {
++      if (s11Seen.some((s) => s.invocation.id === invocation.id)) continue;
++      const entry: S11Seen = { phase: newIntent ? "live" : "pending", seenAt: Date.now(), invocation, leftInQueue: -1 };
++      s11Seen.push(entry);
++      // Open only. An invocation never changes data.
++      if (invocation.name === "openRoute" && invocation.params.route === "spike/s11") {
++        router.push("/spike/s11" as never);
++      }
++      await removePendingInvocationAsync(invocation.id);
++      entry.leftInQueue = (await getPendingInvocationsAsync()).length;
++    }
++  });
++}
+diff --git a/expo/features/spike/s3clock.ts b/expo/features/spike/s3clock.ts
+new file mode 100644
+index 00000000..22c2bac9
+--- /dev/null
++++ b/expo/features/spike/s3clock.ts
+@@ -0,0 +1,2 @@
++/** SPIKE S3, throwaway: when the link was tapped, and a link the page under the sheet should open. */
++export const s3 = { tappedAt: 0, how: "", pending: "" };
+diff --git a/expo/features/spike/s4clock.ts b/expo/features/spike/s4clock.ts
+new file mode 100644
+index 00000000..c6fb66cc
+--- /dev/null
++++ b/expo/features/spike/s4clock.ts
+@@ -0,0 +1,2 @@
++/** SPIKE S4, throwaway: when a card was pressed, and how the open was made. */
++export const s4 = { pressedAt: 0, how: "" };
+diff --git a/expo/features/spike/s7Surfaces.ios.ts b/expo/features/spike/s7Surfaces.ios.ts
+new file mode 100644
+index 00000000..662c9229
+--- /dev/null
++++ b/expo/features/spike/s7Surfaces.ios.ts
+@@ -0,0 +1,33 @@
++import { requireOptionalNativeModule } from "expo";
++import type { S7Surfaces } from "./s7Types";
++
++export function loadS7(): S7Surfaces | null {
++  if (!requireOptionalNativeModule("ExpoWidgets")) return null;
++  /* eslint-disable @typescript-eslint/no-require-imports */
++  const widget = (require("../../widgets/GasSpikeWidget") as typeof import("../../widgets/GasSpikeWidget")).default;
++  const plain = (require("../../widgets/GasSpikePlain") as typeof import("../../widgets/GasSpikePlain")).default;
++  const activity = (require("../../widgets/GasSpikeActivity") as typeof import("../../widgets/GasSpikeActivity"))
++    .default;
++  /* eslint-enable @typescript-eslint/no-require-imports */
++  return {
++    writeSnapshot: (props) => widget.updateSnapshot(props),
++    writeTimeline: (entries) => widget.updateTimeline(entries),
++    readTimeline: () => widget.getTimeline(),
++    bumpPlain: (n) => plain.updateSnapshot({ n }),
++    startActivity: (props, url, staleDate) => {
++      const t0 = performance.now();
++      const instance = activity.start(props, url, staleDate);
++      return { ms: Math.round(performance.now() - t0), id: instance.getId() };
++    },
++    updateActivities: async (props) => {
++      const all = activity.getInstances();
++      await Promise.all(all.map((a) => a.update(props)));
++      return all.length;
++    },
++    endActivities: async () => {
++      const all = activity.getInstances();
++      await Promise.all(all.map((a) => a.end("immediate")));
++      return all.length;
++    },
++  };
++}
+diff --git a/expo/features/spike/s7Surfaces.ts b/expo/features/spike/s7Surfaces.ts
+new file mode 100644
+index 00000000..8c55443b
+--- /dev/null
++++ b/expo/features/spike/s7Surfaces.ts
+@@ -0,0 +1,5 @@
++import type { S7Surfaces } from "./s7Types";
++
++export function loadS7(): S7Surfaces | null {
++  return null;
++}
+diff --git a/expo/features/spike/s7Types.ts b/expo/features/spike/s7Types.ts
+new file mode 100644
+index 00000000..f6a782cf
+--- /dev/null
++++ b/expo/features/spike/s7Types.ts
+@@ -0,0 +1,14 @@
++export type S7WidgetProps = { toFinish: number; readyToFile: number; title: string; forceRedact: boolean };
++export type S7ActivityProps = { startedAt: number; done: number; total: number; title: string; forceRedact: boolean };
++export type S7Entry = { date: Date; props: S7WidgetProps };
++
++export type S7Surfaces = {
++  writeSnapshot(props: S7WidgetProps): void;
++  writeTimeline(entries: S7Entry[]): void;
++  readTimeline(): Promise<S7Entry[]>;
++  bumpPlain(n: number): void;
++  /** Returns how long the synchronous start() held the JavaScript thread, and the activity id. */
++  startActivity(props: S7ActivityProps, url: string, staleDate?: Date): { ms: number; id: string };
++  updateActivities(props: S7ActivityProps): Promise<number>;
++  endActivities(): Promise<number>;
++};
+diff --git a/expo/metro.config.js b/expo/metro.config.js
+index 6681295e..7d8408ad 100644
+--- a/expo/metro.config.js
++++ b/expo/metro.config.js
+@@ -1,22 +1,48 @@
++// C0b worktree B (throwaway, never merged): expo/metro.config.js for the candidate stack.
++// It is HEAD's file (B-06i) with spike S1's rules added. With no variable set it behaves exactly as HEAD's:
++// engine legacy, probe "today", gesture-handler's optional requires answered by the throwing stand-in.
+ const path = require('path');
+ const { getDefaultConfig } = require('expo/metro-config');
+ 
+ const config = getDefaultConfig(__dirname);
+ 
+-// B-06i: since SDK 56, expo-router installs react-native-reanimated and react-native-worklets, and gesture-handler then
+-// loads both at start-up through optional requires (reanimatedWrapper.ts, ReanimatedNativeDetector.tsx, each in a
+-// try/catch). Gas uses no Reanimated-driven gesture, so requests for either package made from inside gesture-handler
+-// resolve to shims/notInstalled.js, which throws, and gesture-handler takes its own "not installed" path (an empty
+-// module would look installed and crash). Any other importer still gets the real package. Measured in ops/LEDGER.md
+-// B-06i; tests/metro-reanimated.test.ts.
+ const GESTURE_HANDLER = `${path.sep}node_modules${path.sep}react-native-gesture-handler${path.sep}`;
+ const OPTIONAL = /^react-native-(reanimated|worklets)(\/|$)/;
+ const NOT_INSTALLED = path.join(__dirname, 'shims', 'notInstalled.js');
++
++// Spike S1: the engine is chosen at bundle time. legacy (the default) keeps B-06i's rule exactly;
++// reanimated lets gesture-handler load the real Reanimated and Worklets.
++const ENGINE = process.env.GAS_MOTION_ENGINE === 'reanimated' ? 'reanimated' : 'legacy';
++// Spike S1: which probe file the root layout imports: today | legacy | reanimated.
++const PROBE = ['today', 'legacy', 'reanimated'].includes(process.env.GAS_SPIKE_BUNDLE)
++  ? process.env.GAS_SPIKE_BUNDLE
++  : 'today';
++if (PROBE === 'reanimated' && ENGINE !== 'reanimated')
++  throw new Error('spike S1: GAS_SPIKE_BUNDLE=reanimated needs GAS_MOTION_ENGINE=reanimated');
++const PROBE_FILE = path.join(__dirname, 'spike', `probe.${PROBE}.tsx`);
++// Spike files that exist once per engine: "gas-spike-engine/<name>" resolves to spike/<name>.<engine>.tsx, so a
++// legacy bundle never holds a file that imports Reanimated or keyboard-controller (s3kc, root).
++const ENGINE_FILE = /^gas-spike-engine\/([a-z0-9-]+)$/;
++// @expo/ui loads react-native-worklets by its own optional require (build/State/optionalWorklets.js, in a try/catch
++// at module scope), which B-06i's rule does not answer. GAS_LEGACY_STUB_EXPO_UI=1 makes the legacy rule answer it
++// too, so S1 can measure `legacy` both ways. Off by default.
++const EXPO_UI = `${path.sep}node_modules${path.sep}@expo${path.sep}ui${path.sep}`;
++const STUB_EXPO_UI = process.env.GAS_LEGACY_STUB_EXPO_UI === '1';
++
+ const upstream = config.resolver.resolveRequest;
+ config.resolver.resolveRequest = (context, moduleName, platform) => {
+-  if (OPTIONAL.test(moduleName) && context.originModulePath.includes(GESTURE_HANDLER))
++  const engineFile = ENGINE_FILE.exec(moduleName);
++  if (engineFile)
++    return { type: 'sourceFile', filePath: path.join(__dirname, 'spike', `${engineFile[1]}.${ENGINE}.tsx`) };
++  if (moduleName === 'gas-spike-probe') return { type: 'sourceFile', filePath: PROBE_FILE };
++  if (ENGINE === 'legacy' && OPTIONAL.test(moduleName) && context.originModulePath.includes(GESTURE_HANDLER))
++    return { type: 'sourceFile', filePath: NOT_INSTALLED };
++  if (ENGINE === 'legacy' && STUB_EXPO_UI && OPTIONAL.test(moduleName) && context.originModulePath.includes(EXPO_UI))
+     return { type: 'sourceFile', filePath: NOT_INSTALLED };
+   return (upstream ?? context.resolveRequest)(context, moduleName, platform);
+ };
++console.log(
++  `metro: GAS_MOTION_ENGINE=${ENGINE} GAS_SPIKE_BUNDLE=${PROBE} GAS_LEGACY_STUB_EXPO_UI=${STUB_EXPO_UI ? 1 : 0}`,
++);
+ 
+ module.exports = config;
+diff --git a/expo/modules/gas-system/expo-module.config.json b/expo/modules/gas-system/expo-module.config.json
+new file mode 100644
+index 00000000..1489232f
+--- /dev/null
++++ b/expo/modules/gas-system/expo-module.config.json
+@@ -0,0 +1,7 @@
++{
++  "platforms": ["apple"],
++  "apple": {
++    "modules": ["GasSystemModule"],
++    "appDelegateSubscribers": ["GasSystemAppDelegateSubscriber"]
++  }
++}
+diff --git a/expo/package.json b/expo/package.json
+index f5c30fa0..8e5673e4 100644
+--- a/expo/package.json
++++ b/expo/package.json
+@@ -31,40 +31,52 @@
+     "sim:metro": "env EXPO_PUBLIC_ACGME_MOCK_ORIGIN=http://127.0.0.1:8137 APP_VARIANT=development EAS_BUILD_PROFILE=development sh -c 'tsx scripts/mock-acgme-serve.ts & pid=$!; trap \"kill $pid 2>/dev/null\" EXIT; trap \"exit 130\" INT TERM; sleep 2; kill -0 $pid 2>/dev/null || { echo \"sim:metro: the mock ACGME server is not running (see the line above), so Metro was not started.\" >&2; exit 1; }; expo start --dev-client --clear'"
+   },
+   "dependencies": {
++    "@expo/ui": "~58.2.1",
+     "@expo/vector-icons": "^15.0.3",
+     "@react-native-async-storage/async-storage": "2.2.0",
+     "@react-native-community/slider": "5.2.1",
+     "@supabase/supabase-js": "2.120.0",
+-    "expo": "~58.1.2",
++    "expo": "~58.1.5",
++    "expo-app-intents": "0.5.24",
+     "expo-clipboard": "~58.0.4",
+     "expo-constants": "~58.0.16",
+-    "expo-dev-client": "~58.0.22",
++    "expo-dev-client": "~58.0.23",
+     "expo-document-picker": "~58.0.5",
+     "expo-file-system": "~58.0.17",
+     "expo-font": "~58.0.12",
++    "expo-glass-effect": "~58.0.6",
+     "expo-haptics": "~58.0.8",
+-    "expo-linking": "~58.0.17",
++    "expo-image": "~58.0.19",
++    "expo-keep-awake": "~58.0.4",
++    "expo-linking": "~58.0.18",
+     "expo-local-authentication": "~58.0.3",
+-    "expo-notifications": "~58.1.11",
++    "expo-notifications": "~58.1.12",
+     "expo-print": "~58.0.9",
+-    "expo-router": "~58.0.35",
++    "expo-router": "~58.1.2",
+     "expo-secure-store": "~58.0.4",
+-    "expo-splash-screen": "~58.0.15",
++    "expo-sharing": "~58.0.25",
++    "expo-speech-recognition": "58.2.0",
++    "expo-splash-screen": "~58.0.16",
+     "expo-status-bar": "~58.0.6",
++    "expo-store-review": "~58.0.3",
+     "expo-symbols": "~58.0.5",
+     "expo-system-ui": "~58.0.7",
+     "expo-updates": "~58.0.25",
++    "expo-widgets": "58.0.35",
+     "lucide-react-native": "0.544.0",
+     "react": "19.3.0",
+     "react-dom": "19.3.0",
+     "react-native": "0.88.2",
+     "react-native-gesture-handler": "~3.3.0",
++    "react-native-keyboard-controller": "1.22.7",
++    "react-native-reanimated": "4.7.1",
+     "react-native-safe-area-context": "~5.11.1",
+     "react-native-screens": "~4.31.0",
+     "react-native-svg": "15.16.0",
+     "react-native-url-polyfill": "4.0.0",
+     "react-native-web": "~0.21.4",
+-    "react-native-webview": "14.0.1"
++    "react-native-webview": "14.0.1",
++    "react-native-worklets": "0.13.3"
+   },
+   "devDependencies": {
+     "@babel/core": "^7.25.2",
+@@ -84,6 +96,6 @@
+     "postcss": "8.5.28",
+     "eslint-plugin-react-hooks": "7.1.1",
+     "react-native-reanimated": "4.7.1",
+-    "react-native-worklets": "0.13.0"
++    "react-native-worklets": "0.13.3"
+   }
+ }
+diff --git a/expo/scripts/spike-s9-board.js b/expo/scripts/spike-s9-board.js
+new file mode 100644
+index 00000000..cbafe59e
+--- /dev/null
++++ b/expo/scripts/spike-s9-board.js
+@@ -0,0 +1,24 @@
++// expo/scripts/spike-s9-board.js  (throwaway)
++const path = require("node:path");
++const { chromium } = require("playwright"); // devDependency 1.63.0, used the same way in scripts/screenshots.js:25, 173
++const LINES = [
++  "OR 3 0730 Jane Doe 81 yo M TKA spinal Dr Patel",
++  "Doe, Jane 81F lap chole GA",
++  "0800 Mara Quill 45 yo F lap appy",
++  "Room 2: Otto Fenn 67yo M right THA spinal Okafor",
++];
++(async () => {
++  const browser = await chromium.launch();
++  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
++  await page.setContent(
++    `<body style="margin:0;background:#fff;font:600 44px -apple-system,Helvetica,Arial,sans-serif;color:#111">
++      <div style="padding:60px;line-height:2.2">
++        <div style="font-size:56px">SYNTHETIC BOARD (not real patients)</div>
++        ${LINES.map((l) => `<div>${l}</div>`).join("")}
++      </div></body>`,
++  );
++  const out = path.join(__dirname, "..", "modules", "gas-system", "ios", "spike", "board-01.png");
++  await page.screenshot({ path: out });
++  await browser.close();
++  console.log("wrote", out);
++})();
+diff --git a/expo/spike/launch.ts b/expo/spike/launch.ts
+new file mode 100644
+index 00000000..d6fe094a
+--- /dev/null
++++ b/expo/spike/launch.ts
+@@ -0,0 +1,113 @@
++import AsyncStorage from "@react-native-async-storage/async-storage";
++import { requireOptionalNativeModule } from "expo";
++import { Platform } from "react-native";
++
++type GasSystem = { processStartMs(): number; memoryFootprintBytes(): number };
++type Startup = {
++  startTime?: number | null;
++  initializeRuntimeStart?: number | null;
++  executeJavaScriptBundleEntryPointStart?: number | null;
++  endTime?: number | null;
++};
++type Perf = {
++  now(): number;
++  rnStartupTiming?: Startup;
++  memory?: { usedJSHeapSize?: number | null; totalJSHeapSize?: number | null };
++};
++
++export type Launch = {
++  at: string;
++  bundle: string;
++  /** Swift: process start to Today's first layout, ms. null without the module. */
++  processToLayoutMs: number | null;
++  /** React Native only: React instance start to Today's first layout, ms. */
++  reactToLayoutMs: number | null;
++  /** React Native only: bundle entry to Today's first layout, ms. */
++  bundleToLayoutMs: number | null;
++  /** performance.now() at first layout (its origin is recorded, not assumed). */
++  perfNowMs: number;
++  /** One frame later, same three clocks, to see how far layout is from the first frame. */
++  frameAfterMs: number | null;
++  footprintMB5s: number | null;
++  footprintMB60s: number | null;
++  jsHeapMB5s: number | null;
++  jsHeapMB60s: number | null;
++};
++
++const KEY = "spike:s12:launches";
++const native = Platform.OS === "ios" ? requireOptionalNativeModule<GasSystem>("GasSystem") : null;
++const perf = globalThis.performance as unknown as Perf;
++const mb = (bytes: number | null | undefined) =>
++  typeof bytes === "number" && bytes >= 0 ? Math.round((bytes / 1048576) * 10) / 10 : null;
++let marked = false;
++
++/** Called once from Today's first layout effect. Later calls do nothing. */
++export function markTodayFirstLayout(): void {
++  if (marked) return;
++  marked = true;
++  const perfNow = perf.now();
++  const wallNow = Date.now();
++  const startup = perf.rnStartupTiming ?? {};
++  const processStart = native ? native.processStartMs() : -1;
++  const launch: Launch = {
++    at: new Date(wallNow).toISOString(),
++    bundle: process.env.EXPO_PUBLIC_SPIKE_BUNDLE ?? "unset",
++    processToLayoutMs: processStart > 0 ? Math.round(wallNow - processStart) : null,
++    reactToLayoutMs: typeof startup.startTime === "number" ? Math.round(perfNow - startup.startTime) : null,
++    bundleToLayoutMs:
++      typeof startup.executeJavaScriptBundleEntryPointStart === "number"
++        ? Math.round(perfNow - startup.executeJavaScriptBundleEntryPointStart)
++        : null,
++    perfNowMs: Math.round(perfNow),
++    frameAfterMs: null,
++    footprintMB5s: null,
++    footprintMB60s: null,
++    jsHeapMB5s: null,
++    jsHeapMB60s: null,
++  };
++  requestAnimationFrame(() => {
++    launch.frameAfterMs = Math.round(perf.now() - perfNow);
++  });
++  const sample = (which: "5s" | "60s") => {
++    const footprint = native ? mb(native.memoryFootprintBytes()) : null;
++    const heap = mb(perf.memory?.usedJSHeapSize);
++    if (which === "5s") {
++      launch.footprintMB5s = footprint;
++      launch.jsHeapMB5s = heap;
++    } else {
++      launch.footprintMB60s = footprint;
++      launch.jsHeapMB60s = heap;
++    }
++    void save(launch);
++  };
++  setTimeout(() => sample("5s"), 5000);
++  setTimeout(() => sample("60s"), 60000);
++}
++
++async function save(launch: Launch): Promise<void> {
++  const all = await readLaunches();
++  const rest = all.filter((l) => l.at !== launch.at);
++  await AsyncStorage.setItem(KEY, JSON.stringify([launch, ...rest].slice(0, 40)));
++}
++
++export async function readLaunches(): Promise<Launch[]> {
++  try {
++    const text = await AsyncStorage.getItem(KEY);
++    return text ? (JSON.parse(text) as Launch[]) : [];
++  } catch {
++    return [];
++  }
++}
++
++export async function clearLaunches(): Promise<void> {
++  await AsyncStorage.removeItem(KEY);
++}
++
++export function median(values: (number | null)[]): number | null {
++  const sorted = values.filter((v): v is number => typeof v === "number").sort((a, b) => a - b);
++  if (!sorted.length) return null;
++  const mid = Math.floor(sorted.length / 2);
++  return sorted.length % 2 ? sorted[mid] : Math.round(((sorted[mid - 1] + sorted[mid]) / 2) * 10) / 10;
++}
++
++export const hasNative = native !== null;
+diff --git a/expo/spike/probe.legacy.tsx b/expo/spike/probe.legacy.tsx
+new file mode 100644
+index 00000000..0a0bc969
+--- /dev/null
++++ b/expo/spike/probe.legacy.tsx
+@@ -0,0 +1,23 @@
++import React from "react";
++import { Platform, View } from "react-native";
++import { Image } from "expo-image";
++
++export const probeName = "legacy" as const;
++// Metro's inline requires would otherwise leave a package unevaluated until first use: touch each at module scope.
++void Image;
++let ui = "not asked (not iOS)";
++if (Platform.OS === "ios") {
++  // eslint-disable-next-line @typescript-eslint/no-require-imports
++  ui = typeof (require("@expo/ui/swift-ui") as typeof import("@expo/ui/swift-ui")).Host;
++}
++export const facts = (): Record<string, string> => ({ probe: probeName, expoImage: typeof Image, expoUiHost: ui });
++export function Cycle() {
++  return <View style={{ width: 80, height: 80, backgroundColor: "#cbd5e1" }} />;
++}
++export default function Probe() {
++  return (
++    <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}>
++      <Image source={require("../assets/images/icon.png")} style={{ width: 1, height: 1 }} />
++    </View>
++  );
++}
+diff --git a/expo/spike/probe.reanimated.tsx b/expo/spike/probe.reanimated.tsx
+new file mode 100644
+index 00000000..47e16c35
+--- /dev/null
++++ b/expo/spike/probe.reanimated.tsx
+@@ -0,0 +1,60 @@
++import React from "react";
++import { Platform, View } from "react-native";
++import { Image } from "expo-image";
++import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
++import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
++import { KeyboardProvider } from "react-native-keyboard-controller";
++import { scheduleOnRN } from "react-native-worklets";
++
++export const probeName = "reanimated" as const;
++void Image;
++void KeyboardProvider;
++let ui = "not asked (not iOS)";
++if (Platform.OS === "ios") {
++  // eslint-disable-next-line @typescript-eslint/no-require-imports
++  ui = typeof (require("@expo/ui/swift-ui") as typeof import("@expo/ui/swift-ui")).Host;
++}
++export const facts = (): Record<string, string> => ({
++  probe: probeName,
++  expoImage: typeof Image,
++  expoUiHost: ui,
++  reanimatedView: typeof Animated.View,
++  keyboardProvider: typeof KeyboardProvider,
++  scheduleOnRN: typeof scheduleOnRN,
++});
++
++/** A box that follows the finger on the UI thread and calls back to React on release (the shape of a swipe row). */
++export function Cycle() {
++  const x = useSharedValue(0);
++  const [drops, setDrops] = React.useState(0);
++  const pan = usePanGesture({
++    activeOffsetX: [-12, 12],
++    onUpdate: (e) => {
++      x.value = e.translationX;
++    },
++    onDeactivate: () => {
++      x.value = withSpring(0);
++      scheduleOnRN(setDrops, drops + 1);
++    },
++  });
++  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
++  return (
++    <GestureDetector gesture={pan}>
++      <Animated.View testID={`s1-box-${drops}`} style={[{ width: 80, height: 80, backgroundColor: "#0f766e" }, style]} />
++    </GestureDetector>
++  );
++}
++
++export default function Probe() {
++  const x = useSharedValue(0);
++  React.useEffect(() => {
++    x.value = withTiming(1, { duration: 160 });
++  }, [x]);
++  const style = useAnimatedStyle(() => ({ opacity: x.value * 0 }));
++  return (
++    <View pointerEvents="none" style={{ position: "absolute", width: 1, height: 1 }}>
++      <Animated.View style={[{ width: 1, height: 1 }, style]} />
++      <Image source={require("../assets/images/icon.png")} style={{ width: 1, height: 1 }} />
++    </View>
++  );
++}
+diff --git a/expo/spike/probe.today.tsx b/expo/spike/probe.today.tsx
+new file mode 100644
+index 00000000..0eb608fb
+--- /dev/null
++++ b/expo/spike/probe.today.tsx
+@@ -0,0 +1,11 @@
++import React from "react";
++import { View } from "react-native";
++
++export const probeName = "today" as const;
++export const facts = (): Record<string, string> => ({ probe: probeName });
++export function Cycle() {
++  return <View style={{ width: 80, height: 80, backgroundColor: "#cbd5e1" }} />;
++}
++export default function Probe() {
++  return null;
++}
+diff --git a/expo/spike/root.legacy.tsx b/expo/spike/root.legacy.tsx
+new file mode 100644
+index 00000000..242a9166
+--- /dev/null
++++ b/expo/spike/root.legacy.tsx
+@@ -0,0 +1,6 @@
++import React from "react";
++
++export const rootHasKeyboardProvider = false;
++export default function SpikeRoot({ children }: { children: React.ReactNode }) {
++  return <>{children}</>;
++}
+diff --git a/expo/spike/root.reanimated.tsx b/expo/spike/root.reanimated.tsx
+new file mode 100644
+index 00000000..66d5dc00
+--- /dev/null
++++ b/expo/spike/root.reanimated.tsx
+@@ -0,0 +1,10 @@
++import React from "react";
++import { KeyboardProvider } from "react-native-keyboard-controller";
++
++// off (default): no provider at the root. nopreload: <KeyboardProvider preload={false}>. preload: the library's default.
++const MODE = process.env.EXPO_PUBLIC_SPIKE_KC ?? "off";
++export const rootHasKeyboardProvider = MODE === "nopreload" || MODE === "preload";
++export default function SpikeRoot({ children }: { children: React.ReactNode }) {
++  if (!rootHasKeyboardProvider) return <>{children}</>;
++  return <KeyboardProvider preload={MODE === "preload"}>{children}</KeyboardProvider>;
++}
+diff --git a/expo/spike/s3kc.legacy.tsx b/expo/spike/s3kc.legacy.tsx
+new file mode 100644
+index 00000000..05f3e1f3
+--- /dev/null
++++ b/expo/spike/s3kc.legacy.tsx
+@@ -0,0 +1,10 @@
++import React from "react";
++import { Text, View } from "react-native";
++
++export default function SpikeS3Keyboard() {
++  return (
++    <View style={{ flex: 1, padding: 24, backgroundColor: "#fff" }}>
++      <Text>S3 keyboard part needs the reanimated bundle (GAS_MOTION_ENGINE=reanimated).</Text>
++    </View>
++  );
++}
+diff --git a/expo/spike/s3kc.reanimated.tsx b/expo/spike/s3kc.reanimated.tsx
+new file mode 100644
+index 00000000..03cbb28b
+--- /dev/null
++++ b/expo/spike/s3kc.reanimated.tsx
+@@ -0,0 +1,153 @@
++import React from "react";
++import { Pressable, Switch, Text, TextInput, View } from "react-native";
++import { useLocalSearchParams, useRouter } from "expo-router";
++import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
++import {
++  KeyboardAwareScrollView,
++  KeyboardProvider,
++  KeyboardStickyView,
++  useKeyboardHandler,
++} from "react-native-keyboard-controller";
++import { useSafeAreaInsets } from "react-native-safe-area-context";
++import { scheduleOnRN } from "react-native-worklets";
++import { GuardedSheet } from "../features/AppLock";
++import { rootHasKeyboardProvider } from "./root.reanimated";
++
++type Seen = { event: string; height: number; duration: number; at: number };
++
++const FIELDS: { id: string; label: string; numeric?: boolean; multiline?: boolean }[] = [
++  { id: "f1", label: "Field 1 (top)" },
++  { id: "f2", label: "Field 2" },
++  { id: "f3", label: "Field 3 (number)", numeric: true },
++  { id: "f4", label: "Field 4 (grows)", multiline: true },
++  { id: "f5", label: "Field 5" },
++  { id: "f6", label: "Field 6" },
++  { id: "f7", label: "Field 7 (number)", numeric: true },
++  { id: "f8", label: "Field 8 (last)" },
++];
++
++function Form({
++  footer,
++  insetsFix,
++  bottomOffset,
++  readout,
++}: {
++  footer: "sticky" | "handler";
++  insetsFix: boolean;
++  bottomOffset: number;
++  readout: boolean;
++}) {
++  const router = useRouter();
++  const safe = useSafeAreaInsets();
++  const [values, setValues] = React.useState<Record<string, string>>({});
++  const [stateOnFocus, setStateOnFocus] = React.useState(false);
++  const [focused, setFocused] = React.useState("");
++  const [seen, setSeen] = React.useState<Seen[]>([]);
++  const lift = useSharedValue(0);
++  const note = React.useCallback((s: Seen) => setSeen((all) => [s, ...all].slice(0, 6)), []);
++
++  useKeyboardHandler(
++    {
++      onStart: (e) => {
++        "worklet";
++        scheduleOnRN(note, { event: "start", height: Math.round(e.height), duration: e.duration, at: Date.now() });
++      },
++      onMove: (e) => {
++        "worklet";
++        lift.value = e.height;
++      },
++      onEnd: (e) => {
++        "worklet";
++        lift.value = e.height;
++        scheduleOnRN(note, { event: "end", height: Math.round(e.height), duration: e.duration, at: Date.now() });
++      },
++    },
++    [note],
++  );
++  const handlerStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, lift.value - safe.bottom) }] }));
++
++  const save = (
++    <View style={{ padding: 12, backgroundColor: "#0f766e" }}>
++      <Text testID="s3kc-save" style={{ color: "#fff", fontSize: 17, fontWeight: "600", textAlign: "center" }}>
++        Save (pinned footer)
++      </Text>
++    </View>
++  );
++
++  return (
++    <View style={{ flex: 1, backgroundColor: "#fff" }}>
++      {/* The bar stays above the scroll area, as in the capture sheet: Cancel left, Crisis right. It must never move. */}
++      <View
++        testID="s3kc-bar"
++        style={{ flexDirection: "row", justifyContent: "space-between", padding: 12, borderBottomWidth: 1, borderColor: "#e5e7eb" }}
++      >
++        <Pressable accessibilityRole="button" onPress={() => router.back()}>
++          <Text style={{ fontSize: 17 }}>Cancel</Text>
++        </Pressable>
++        <Text style={{ fontSize: 17, fontWeight: "600" }}>Crisis</Text>
++      </View>
++      <KeyboardAwareScrollView
++        testID="s3kc-scroll"
++        style={{ flex: 1 }}
++        bottomOffset={bottomOffset}
++        keyboardShouldPersistTaps="handled"
++        contentInsetAdjustmentBehavior="never"
++        automaticallyAdjustContentInsets={insetsFix ? false : undefined}
++        contentContainerStyle={{ padding: 16, gap: 12 }}
++      >
++        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
++          <Switch testID="s3kc-state-on-focus" value={stateOnFocus} onValueChange={setStateOnFocus} />
++          <Text>Set React state on focus (#1761)</Text>
++        </View>
++        {readout ? (
++          <Text testID="s3kc-readout" selectable style={{ fontFamily: "Menlo", fontSize: 10 }}>
++            {JSON.stringify({ footer, insetsFix, bottomOffset, focused, seen })}
++          </Text>
++        ) : null}
++        {FIELDS.map((f) => (
++          <View key={f.id} style={{ gap: 4 }}>
++            <Text style={{ fontSize: 15 }}>{f.label}</Text>
++            <TextInput
++              testID={`s3kc-${f.id}`}
++              value={values[f.id] ?? ""}
++              onChangeText={(text) => setValues((v) => ({ ...v, [f.id]: text }))}
++              onFocus={() => {
++                if (stateOnFocus) setFocused(f.id);
++              }}
++              keyboardType={f.numeric ? "numeric" : "default"}
++              multiline={f.multiline}
++              style={{ borderWidth: 1, borderColor: "#94a3b8", borderRadius: 8, padding: 12, fontSize: 17, minHeight: 48 }}
++            />
++          </View>
++        ))}
++      </KeyboardAwareScrollView>
++      {footer === "sticky" ? (
++        <KeyboardStickyView offset={{ closed: 0, opened: safe.bottom }}>{save}</KeyboardStickyView>
++      ) : (
++        <Animated.View style={handlerStyle}>{save}</Animated.View>
++      )}
++      <View style={{ height: safe.bottom, backgroundColor: "#fff" }} />
++    </View>
++  );
++}
++
++export default function SpikeS3Keyboard() {
++  const p = useLocalSearchParams<{ footer?: string; preload?: string; insets?: string; bo?: string; ro?: string }>();
++  // S3K run: ?bo=<points> sets the scroll view's bottomOffset (default 12, the protocol's value).
++  // S3K run: ?ro=0 leaves the readout out, so the content above the fields does not grow after a focus.
++  const bo = Number(p.bo);
++  const form = (
++    <Form
++      footer={p.footer === "handler" ? "handler" : "sticky"}
++      insetsFix={p.insets !== "0"}
++      bottomOffset={Number.isFinite(bo) && p.bo ? bo : 12}
++      readout={p.ro !== "0"}
++    />
++  );
++  // Corrected: when the bundle has a provider at the root (K12, section 3.7) the route mounts none, or two would nest.
++  return (
++    <GuardedSheet>
++      {rootHasKeyboardProvider ? form : <KeyboardProvider preload={p.preload === "1"}>{form}</KeyboardProvider>}
++    </GuardedSheet>
++  );
++}
+diff --git a/expo/types/spike.d.ts b/expo/types/spike.d.ts
+new file mode 100644
+index 00000000..6297ac9b
+--- /dev/null
++++ b/expo/types/spike.d.ts
+@@ -0,0 +1,20 @@
++declare module "gas-spike-probe" {
++  const Probe: () => React.ReactElement | null;
++  export default Probe;
++  export const probeName: "today" | "legacy" | "reanimated";
++  /** What this bundle holds, as short words for the S1 screen. */
++  export function facts(): Record<string, string>;
++  /** A small component that is mounted and unmounted in a loop by the S1 screen (memory check). */
++  export function Cycle(): React.ReactElement | null;
++}
++declare module "gas-spike-engine/s3kc" {
++  const Screen: () => React.ReactElement | null;
++  export default Screen;
++}
++declare module "gas-spike-engine/root" {
++  /** Wraps the root stack. A pass-through under `legacy`; the keyboard provider under `reanimated` (K12). */
++  const SpikeRoot: (props: { children: React.ReactNode }) => React.ReactElement;
++  export default SpikeRoot;
++  /** True when this bundle already has a provider at the root, so the route must not mount a second one. */
++  export const rootHasKeyboardProvider: boolean;
++}
+diff --git a/expo/widgets/GasSpikeActivity.tsx b/expo/widgets/GasSpikeActivity.tsx
+new file mode 100644
+index 00000000..17fb2599
+--- /dev/null
++++ b/expo/widgets/GasSpikeActivity.tsx
+@@ -0,0 +1,47 @@
++import { Link, Text, VStack } from "@expo/ui/swift-ui";
++import { font, monospacedDigit, padding, privacySensitive, redacted } from "@expo/ui/swift-ui/modifiers";
++import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
++
++export type GasSpikeActivityProps = {
++  /** Milliseconds since 1970. Props travel as JSON, so not a Date. */
++  startedAt: number;
++  done: number;
++  total: number;
++  /** Synthetic. Marked privacy-sensitive in the layout. */
++  title: string;
++  /** Added by the integrator: true puts redacted("privacy") on the banner's root, as the widget does. */
++  forceRedact: boolean;
++};
++
++const GasSpikeActivity = (props: GasSpikeActivityProps, environment: LiveActivityEnvironment) => {
++  "widget";
++  const range = { lower: new Date(props.startedAt), upper: new Date(props.startedAt + 8 * 60 * 60 * 1000) };
++  const progress = props.done + " of " + props.total;
++  return {
++    banner: (
++      <VStack modifiers={[padding({ all: 12 }), ...(props.forceRedact ? [redacted("privacy")] : [])]}>
++        <Text modifiers={[font({ weight: "bold" })]}>Case in room</Text>
++        <Text timerInterval={range} countsDown={false} modifiers={[monospacedDigit()]} />
++        <Text modifiers={[monospacedDigit()]}>{progress}</Text>
++        <Text modifiers={[privacySensitive()]}>{props.title}</Text>
++        <Link label="Case done, log it" destination="gas-anesthesia://spike/s7?from=activity-link" />
++        <Text modifiers={[font({ size: 11 })]}>
++          {"stale " + String(environment.isStale) + ", scheme " + environment.colorScheme}
++        </Text>
++      </VStack>
++    ),
++    compactLeading: <Text>Gas</Text>,
++    compactTrailing: <Text timerInterval={range} countsDown={false} modifiers={[monospacedDigit()]} />,
++    minimal: <Text modifiers={[monospacedDigit()]}>{String(props.done)}</Text>,
++    expandedLeading: <Text>In room</Text>,
++    expandedTrailing: <Text timerInterval={range} countsDown={false} modifiers={[monospacedDigit()]} />,
++    expandedBottom: (
++      <VStack>
++        <Text modifiers={[monospacedDigit()]}>{progress}</Text>
++        <Link label="Case done, log it" destination="gas-anesthesia://spike/s7?from=island-link" />
++      </VStack>
++    ),
++  };
++};
++
++export default createLiveActivity<GasSpikeActivityProps>("GasSpikeActivity", GasSpikeActivity);
+diff --git a/expo/widgets/GasSpikePlain.tsx b/expo/widgets/GasSpikePlain.tsx
+new file mode 100644
+index 00000000..b08ab2ad
+--- /dev/null
++++ b/expo/widgets/GasSpikePlain.tsx
+@@ -0,0 +1,15 @@
++import { Text, VStack } from "@expo/ui/swift-ui";
++import { containerBackground } from "@expo/ui/swift-ui/modifiers";
++import { createWidget } from "expo-widgets";
++import { PlatformColor } from "react-native";
++
++const GasSpikePlain = (props: { n: number }) => {
++  "widget";
++  return (
++    <VStack modifiers={[containerBackground(PlatformColor("systemBackground"), "widget")]}>
++      <Text>{"Plain " + props.n}</Text>
++    </VStack>
++  );
++};
++
++export default createWidget<{ n: number }>("GasSpikePlain", GasSpikePlain, { n: 0 });
+diff --git a/expo/widgets/GasSpikeWidget.tsx b/expo/widgets/GasSpikeWidget.tsx
+new file mode 100644
+index 00000000..d4048f4b
+--- /dev/null
++++ b/expo/widgets/GasSpikeWidget.tsx
+@@ -0,0 +1,56 @@
++import { Text, VStack } from "@expo/ui/swift-ui";
++import {
++  containerBackground,
++  font,
++  monospacedDigit,
++  privacySensitive,
++  redacted,
++  widgetURL,
++} from "@expo/ui/swift-ui/modifiers";
++import { createWidget, type WidgetEnvironment } from "expo-widgets";
++import { PlatformColor } from "react-native";
++
++export type GasSpikeWidgetProps = {
++  toFinish: number;
++  readyToFile: number;
++  /** Synthetic. Marked privacy-sensitive in the layout. */
++  title: string;
++  /** true puts redacted("privacy") on the root, to show the mark works without a locked phone. */
++  forceRedact: boolean;
++};
++
++const GasSpikeWidget = (props: GasSpikeWidgetProps, environment: WidgetEnvironment) => {
++  "widget";
++  const counts = props.toFinish + " to finish, " + props.readyToFile + " to file";
++  const family = environment.widgetFamily;
++  const small =
++    family === "accessoryCircular" || family === "accessoryRectangular" || family === "accessoryInline";
++  const root = [
++    containerBackground(PlatformColor("systemBackground"), "widget"),
++    widgetURL("gas-anesthesia://spike/s7?from=widget"),
++    ...(props.forceRedact ? [redacted("privacy")] : []),
++  ];
++  if (small) {
++    return (
++      <VStack modifiers={root}>
++        <Text modifiers={[monospacedDigit()]}>{counts}</Text>
++      </VStack>
++    );
++  }
++  return (
++    <VStack modifiers={root}>
++      <Text modifiers={[font({ weight: "bold", size: 15 }), monospacedDigit()]}>{counts}</Text>
++      <Text modifiers={[privacySensitive()]}>{props.title}</Text>
++      <Text modifiers={[font({ size: 11 })]}>
++        {"mode " + environment.widgetRenderingMode + ", dim " + String(environment.isLuminanceReduced)}
++      </Text>
++    </VStack>
++  );
++};
++
++export default createWidget<GasSpikeWidgetProps>("GasSpikeWidget", GasSpikeWidget, {
++  toFinish: 0,
++  readyToFile: 0,
++  title: "",
++  forceRedact: false,
++});

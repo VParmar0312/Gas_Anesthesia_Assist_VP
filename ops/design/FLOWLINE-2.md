@@ -18,7 +18,7 @@ Glove mode is a size setting, not a colour scheme, so the four schemes are light
 contrast.
 
 **How it was made and checked.** `ops/design/tools/flowline2-palette.mjs` (Node, standard library; run from the
-repository root; it reads `expo/constants/theme.ts`, never writes it, and stops if the theme no longer holds the
+repository root; it reads `expo/constants/theme.ts`, never writes it, and exits 2 (after printing FAIL and still writing its table) if the theme no longer holds the
 "from" values, which is the case once C1.1 has applied the table). A second agent wrote its own conversion and
 recomputed every token and the pairs near a threshold: no hex differed by more than 1 in a channel and no ratio by
 more than 0.02. Its two points are about coverage, not values:
@@ -388,10 +388,10 @@ does not name them. Hero against the new dark grounds: page 1.58, surface 1.34, 
 
 1. Light `floating`: the plan gives the dark value only. Used `#FFFFFF` (the surface colour; a light sheet is lifted by its shadow). Default: keep.
 2. Tokens in the other schemes are derived, not planned: OR-dim `floating` = its `raised` `#16191C`, `separator` = its `line` `#3A3A36`, `controlLine` `#6F6454` (the lowest L at its muted ink's hue and chroma that gives 3:1 on every OR-dim ground, lowest 3.05); increased contrast takes its `line` (the standard muted ink) for both, which is what 3.2 means by "the 1-pt line returns". Default: as listed.
-3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (table in section 4). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
-4. Light increased-contrast inks all get slightly darker because `raised` is darker (ten values, section 4). They are computed, not stored, so this needs no edit, but any screenshot baseline of that scheme moves.
+3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (table in 1.4). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
+4. Light increased-contrast inks all get slightly darker because `raised` is darker (ten values, 1.4). They are computed, not stored, so this needs no edit, but any screenshot baseline of that scheme moves.
 5. Dark `hero` `#183B4B` and `chrome` `#152034` are off the new ramp (chroma 0.049 and 0.042 against 0.02) and the plan does not name them. Hero is 1.15:1 against dark raised and 1.05:1 against floating, so a borderless panel is only distinct on the page (1.58:1) and the surface (1.34:1). Default: left unchanged.
-6. Tone fills were not re-tuned. With no hairline, dark rose, purple and slate fills are 1.00 to 1.02:1 on dark raised, and every light fill is 1.01 to 1.03:1 on the light page (table in section 5). Default: no change here; a filled chip keeps its tone `line` or sits on `surface` only.
+6. Tone fills were not re-tuned. With no hairline, dark rose, purple and slate fills are 1.00 to 1.02:1 on dark raised, and every light fill is 1.01 to 1.03:1 on the light page (table in 1.5). Default: no change here; a filled chip keeps its tone `line` or sits on `surface` only.
 7. Today's `line` is under 3:1 as a control outline in every scheme (light 1.25 to 1.54, dark 1.49 to 2.48, OR-dim 1.54 to 1.78). That is the state before this work, not a regression; Field, Check and Chip reach 3:1 only when they move to `controlLine`.
 8. Separator lightness (light L 0.86, dark L 0.40) is this unit's choice at the ramp's hue and chroma; the plan fixes no value. Light `#CAD1DF` is one step from today's `line` `#C8D1DF`; reusing `line` there would save a token.
 9. In increased-contrast OR-dim, `heroMuted` `#9A8F7E` on `hero` is 5.55:1: above 4.5:1, under 7:1. `increasedContrast()` does not raise `heroMuted` or `onHero`; this is today's behaviour and no test covers it. Default: left; worth a ledger row.

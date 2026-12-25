@@ -892,3 +892,22 @@ contrast after these three commits. Next: S-004 stage switch and remembered dism
   Ledger 1,329 / 1,783 to 1,336 / 1,930 (corrected in C0b, S-827; first written 1,335 / 1,933). Open 2.0 rows 287 (286 counted; S-779 was hidden) to 408 at the session end with Phase T (first written 410).
 - Not done: nothing on a phone or a simulator; the browser scripts outside the gate; CI is red on main (S-826).
 - Next: Build 0 by the owner; craft session C0b.
+
+## Craft session C0b, spikes (24 to 25 Dec 2026, Claude on the Mac, branch claude/craft-c0b)
+
+- Commits: 7c557530 (C0a end-review fixes, S-827), 43263c6d (dark palette, T-C0b.hex), ea7efe7a (candidate stack built;
+  S5, S6, S10), d57b3efc (S13; papercut list), 4c074cb2 (S7), efabcf39 (S2, S11), 9733d112 (S1, S3, S4, S8, S12),
+  fc15ef4c (S9, baseline, owner list), then the session end.
+- Agents: about 60 in six workflows and a few single agents: protocol writers and checkers, two stack builders, three
+  baseline readers, one runner and one independent checker per spike (18 agents for the nine candidate-build spikes),
+  three end reviewers with their verifiers. The lead built the native candidate, owned git, `ops/`, the simulators and
+  Metro, and wrote every ledger row.
+- Numbers: tests 4,163 at the start and the end; gate 13 of 13 both times; helper tests 26 to 28. Ledger 1,336 / 1,930
+  to the totals in the session-end commit; Phase T 7 to 23 of 139 done; open 2.0 rows 408 to 411 (18 finding rows added, S-829 to S-846).
+- Verdicts: 2 go (S10, S12), 10 go with conditions (S3 and S4 are split), 3 no-go parts (lists, card zoom, keyboard
+  library). The end review (three readers, each finding checked by a second) gave 43 findings; 1 refuted, the rest
+  fixed in the session-end commit or turned into rows S-840 to S-846 and owner questions GAS2-C0B-3 to GAS2-C0B-6.
+- Not done: every iOS 18 step (no runtime), every phone check, Release-build checks of sheets, share-in cold start and
+  the zoom; the browser scripts outside the gate. CI is red on main (S-826).
+- Next: the owner's Build 0 and his answers to GAS2-C0B-1 and GAS2-C0B-2; craft session C1.
+

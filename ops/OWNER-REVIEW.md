@@ -28,9 +28,10 @@ checker's notes). Nothing here is built into the app yet: C0b only measured.
 |---|---|---|---|
 | 1 | **GAS2-C0B-1: lists after spike S13** (S-831) | Choose (a), (b) or (c) below | The briefs of C1.1, C6.1 and C8.1 |
 | 2 | **GAS2-C0B-2: which baseline the engine's 1.2 MB limit means** (T-S1) | Choose (a) or (b) below | Whether C3.1 may ship the `reanimated` engine at all |
-| 3 | **Install one iOS 18 simulator runtime** ("Gas 18"; Xcode, Settings, Components) | Still not on this Mac | Every iOS 18 step of all thirteen spikes is open: none was run |
-| 4 | **Phone checks the spikes leave to you** (none is ever marked done by a session) | Listed under "Phone checks from C0b" below; most wait for Build A | The conditions on S1, S4b, S5, S7, S8 |
-| 5 | **Reanimated 4.7.2 and Worklets 0.13.4** (newer patches, off Expo's exact pins; `ops/spikes/c0b/STACK-PLAN.md` item 8) | Say at C1.0 if you want them; the spikes measured Expo's pins, 4.7.1 and 0.13.3 | Nothing: the default is Expo's pins |
+| 3 | **GAS2-C0B-3 to GAS2-C0B-6: four smaller choices** | Each has a default below; say nothing to take the defaults | C3.7 (toast), K1 (switcher cover), C1.0 (TypeScript), C3.1 (Worklets under `legacy`) |
+| 4 | **Install one iOS 18 simulator runtime** ("Gas 18"; Xcode, Settings, Components) | Still not on this Mac | Every iOS 18 step of all thirteen spikes is open: none was run (S-840 lists the order once it is installed) |
+| 5 | **Phone checks the spikes leave to you** (none is ever marked done by a session) | Listed under "Phone checks from C0b" below; most wait for Build A | The conditions on S1, S2, S3, S4b, S5, S6, S7, S8 |
+| 6 | **Reanimated 4.7.2 and Worklets 0.13.4, and `expo-image`'s `disableLibdav1d`** (drops the AV1 decoder; saving not measured) (newer patches, off Expo's exact pins; `ops/spikes/c0b/STACK-PLAN.md` item 8) | Say at C1.0 if you want them; the spikes measured Expo's pins, 4.7.1 and 0.13.3, with the decoder left in | Nothing: the defaults are Expo's pins and the option not set (S-843) |
 
 **GAS2-C0B-1: lists after spike S13.** Where: plan units C1.1 (the `VirtualList` pair), C6.1 (logbook), C8.1; the
 plan file is fixed by D-123, so a change to it is yours. What was measured (`ops/spikes/c0b/S13.md`): neither
@@ -43,37 +44,88 @@ without sticky headers, the month header drawn apart: also needs a second spike.
 decided: (a); C1.1 builds no list pair and adds no package.
 
 **GAS2-C0B-2: which baseline the engine's 1.2 MB limit means.** Where: plan section 3.4 and unit C3.1; spike S1
-(`ops/spikes/c0b/S1.md`). The `reanimated` bundle is 925,000 bytes larger than the `legacy` bundle in the export
-(1,082,986 embedded in the app): inside 1,200,000 either way. Against the bundle the app ships today it is 1,180,304
-larger in the export (19,696 bytes to spare) and 1,396,876 larger embedded (196,876 over). Choices: (a) the limit is
-measured against `legacy`, the bundle Build A ships by default (how the spike protocol reads it): the engine passes on
-bytes and your phone decides on launch time; (b) the limit is measured against today's app: the engine is over on the
-embedded bundle and stays off unless something else is cut. Recommended: (a), because `legacy` already carries
-`@expo/ui` and `expo-image`, which the plan adds whatever the engine. If nothing is decided: (a), and C3.1 ships with
-`legacy` as the code default, as planned.
+(`ops/spikes/c0b/S1.md`). Three baselines were measured, iOS bytecode in the export, `reanimated` minus each:
+- `legacy` (the candidate with `@expo/ui` and `expo-image`, the bundle Build A ships by default): +925,000 bytes
+  (+1,082,986 embedded in the app). Inside 1,200,000.
+- the spike's label `today` (the candidate tree with no new import; not the app at HEAD): +1,180,304 (19,696 to
+  spare); embedded +1,396,876 (196,876 over).
+- the app at HEAD: +1,206,752, which is 6,752 over (embedded against HEAD was not built).
+The measured `reanimated` bundle includes the keyboard library (about 150,000 bytes of source), which spike S3 now
+keeps out of Build A, so the engine as it would ship is smaller than these figures; that bundle was not measured.
+Choices: (a) the limit is measured against `legacy` (how the spike protocol reads it): the engine passes on bytes and
+your phone decides on launch time; (b) the limit is measured against the app at HEAD: the engine is over on the export
+as measured and C3.1 measures again without the keyboard library before anything ships. Recommended: (a), because
+`legacy` already carries `@expo/ui` and `expo-image`, which the plan adds whatever the engine. If nothing is decided:
+(a), and C3.1 ships with `legacy` as the code default, as planned.
 
-**What the spikes decided (no choice needed; say so if you disagree).** Go: S6 (tabular digits), S10 (the recap image),
-S12 (the launch readout, with a few lines of Swift). Go with conditions: S1 (the engine switch as planned), S2 (the
-native Crisis bar item; the React twin stays for glove mode), S3 sheets (native form sheets with two detents), S4b
-(menus on private rows, only with the rows unmounted while hidden or locked), S5 (glass in light appearance only), S7
-(widgets and the Live Activity; case titles are not shown in a widget in 2.0), S8 (share-in, switched off until a
-Release build lands from a killed app), S11 (App Intents). No-go: S13 (`VirtualList`), S4 (the zoom from a card to its
-case page: the system push stays), and the keyboard library inside sheets (S3: C3.6 keeps today's keyboard handling).
-S9 (the local module) passed on iOS 26.2; its iOS 27.2 run is recorded in the row T-S9.
+**GAS2-C0B-3: the Undo toast on glass (S5, unit C3.7).** Glass passed in light appearance on a 3:1 bar that the spike's
+own protocol proposed. The word Undo (16 pt, weight 600: normal-size text) over the app's teal and rose rows reads
+3.15 to 3.82:1 on glass against 6.21:1 on today's opaque toast; at the 4.5:1 the program asks of normal text, glass is
+a no-go. In dark it is 1.72 to 3.03:1 and stays opaque either way. Choices: (a) the toast stays opaque in both
+appearances and only its movement changes; (b) glass in light appearance, accepting 3:1 for Undo. Recommended: (a). If
+nothing is decided: (a).
 
-**Phone checks from C0b** (simulators cannot show these; each is in its spike record under "open"):
-- S1: ten launches per engine as updates of one commit on Build A, alternating engines; this decides the engine.
+**GAS2-C0B-4: the app switcher when the app lock is off (S-834).** With the lock off, an open sheet is readable in the
+app-switcher card: the spike sheet 2 of 2 times and the shipped Start a case sheet once (Gas SE simulator, iOS 26.2).
+The note being typed there has not been de-identified yet. This is how the app behaves today, not something new.
+Choices: (a) the cover comes up in the switcher for sheets that hold typed text, whatever the lock setting; (b) leave
+it: the lock is the user's choice. Recommended: (a). If nothing is decided: nothing changes in the app, and K1 puts the
+question again with a picture taken at HEAD.
+
+**GAS2-C0B-5: TypeScript and `npx expo install --check` (S-843).** After the candidate install the check still exits 1
+because Expo 58.1.5 wants `typescript` and `@types/react` at ~6.0.3; C1.0's close test says the check is clean.
+Choices: (a) a recorded waiver for those two packages in C1.0; (b) move TypeScript a major version in C1.0. Recommended:
+(a); the move is its own row. If nothing is decided: (a).
+
+**GAS2-C0B-6: Worklets under the `legacy` engine (S-844 point 5).** Plan section 3.4 says that under `legacy` the
+Worklets package resolves to the stub. Through `@expo/ui` the `legacy` bundle holds 52 real Worklets files (about
+177,000 bytes of source; `legacy-stub` is 116,564 bytes of bytecode smaller). Choices: (a) leave `@expo/ui`'s require
+unanswered, as measured (the default bundle of the spikes); (b) answer it with the stub too. Recommended: (a) until
+C3.1 shows `@expo/ui` works with the stub. If nothing is decided: (a), with a bundle test that pins whichever holds.
+
+**What the spikes decided (no choice needed; say so if you disagree).** Go: S10 (the recap image), S12 (the launch
+readout, with a few lines of Swift). Go with conditions: S1 (the engine switch as planned), S2 (the native Crisis bar
+item; the React twin stays for glove mode), S3 sheets (native form sheets with two detents), S4b, S5 (glass in light
+appearance only, and see GAS2-C0B-3), S6 (tabular digits; rounded dose numerals only once the line-break code knows
+each face's digit width, S-830), S7 (widgets and the Live Activity), S8 (share-in, switched off until a Release build
+lands from a killed app), S9 (the local module: quick actions and text recognition; passed on iOS 26.2 and 27.2), S11
+(App Intents). No-go: S13 (`VirtualList`), S4 (the zoom from a card to its case page: the system push stays), and the
+keyboard library inside sheets (S3: C3.6 keeps today's keyboard handling). Four things in these that differ from what
+the plan expected:
+- **S2 and plan section 3.3 (bars).** The plan has the soft scroll-edge effect replace opaque bands, with no text
+  legible behind a bar at rest. On iOS 26.2 with the soft edge, row text is partly readable behind the tab bar at rest
+  and the top effect is not dependable inside tabs. C2.5 uses the hard edge or the page's own inset at the bottom on
+  iOS 26.
+- **S4b (menus on private rows).** The plain check failed: the menu's label is readable in the app-switcher card and
+  above the lock cover. The go rests on unmounting those rows while the app is hidden or locked, shown once per state
+  on a simulator. Until your phone check passes, private rows get no menu (swipe and a "more" button instead).
+- **S7 (case titles in a widget).** Whether a marked title is hidden on a locked phone was not tested (the passcode
+  step was skipped on the shared simulator). Titles are left out of 2.0 for a stronger reason that was measured: text
+  put in a widget's timeline rests in clear in the App Group and stays after the widget is removed.
+- **S8 (share-in) carries a patch.** The `expo-sharing` package as shipped keeps the shared text in a preferences file
+  and fails the rule, so share-in needs a patch to an experimental Expo template, carried in `app.config.ts`. The stack
+  plan marks that cost as yours to accept. If nothing is decided: the patch is carried and share-in ships only when its
+  gates (S-837) are met; say so if you would rather leave share-in out of 2.0.
+
+**Phone checks from C0b** (simulators cannot show these; each is in its spike record under "open"; this list is the
+part that gates a decision):
+- S1: ten launches per engine as updates of one commit on Build A, alternating engines, all in one lock state (with
+  the app lock on, the readout times the locked Today card); this decides the engine. Not measurable on a simulator:
+  what the added native libraries cost against today's binary.
 - S5: look at light-appearance glass on a phone on iOS 27.
+- S6: rounded numerals beside system-face units, at the Build A pause.
 - S2: the Crisis bar item's touch height (the accessibility frame reads 36 pt, the capsule 43 to 44 pt).
 - S4b: the app-switcher card with a menu open on a private row, and that the rows are gone before the snapshot.
 - S7: the widget and Live Activity on a locked phone, StandBy, Always-On; the App Group registered by EAS on your
   interactive build.
-- S8: the shared-text file reports complete protection; a share made while the phone is locked fails closed or waits.
+- S8: the shared-text file reports complete protection; a share made while the phone is locked fails closed or waits;
+  whether the phone's log redacts what the share sheet writes (S-841).
+- S10: the share-sheet preview of the recap image.
+- S11: the phrase by voice, the Action Button, Spotlight with Gas closed, a locked phone.
 - S3: detent feel, real keyboard height, Face ID over a sheet, VoiceOver focus.
 
-Carried into the next builds without a choice: the share-in patch to `expo-sharing` (the package as shipped keeps the
-shared text in a preferences file and fails the rule); the speech-recognition usage strings are C12's; with the app
-lock off the app switcher shows an open sheet (S-834, decided in C3.6).
+Carried into the next builds without a choice: the speech-recognition usage strings are C12's (the throwaway build
+used placeholder sentences; nothing ships).
 
 ## Ranked list for the owner • after craft session C0a • 24 December 2026 (25 Dec UTC)
 
