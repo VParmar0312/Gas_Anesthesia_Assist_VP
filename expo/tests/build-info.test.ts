@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildLabel } from "../utils/buildInfo";
+import { source } from "./helpers/source";
 
 test("the About line shows version, short commit and profile", () => {
   assert.equal(
@@ -33,10 +34,7 @@ test("app.config.ts only adds to app.json (bundle ID and everything else come th
 });
 
 test("the About screen shows the build line", () => {
-  const s = readFileSync(
-    join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"),
-    "utf8",
-  );
+  const s = source("preferences");
   assert.match(s, /buildLabel\(\s*Constants\.expoConfig\?\.version/);
 });
 
@@ -105,7 +103,7 @@ test("D-80 review: a build not on gas-prod says so in its build line; production
     "Version 2.0.0 · commit not recorded · preview build · other server",
   );
   // Both places that show the build line pass the build's Supabase URL.
-  const about = readFileSync(join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"), "utf8");
+  const about = source("preferences");
   assert.match(about, /buildProfile,\s*process\.env\.EXPO_PUBLIC_SUPABASE_URL \?\? "",\s*\)/);
   const feedback = readFileSync(join(__dirname, "..", "features", "Feedback.tsx"), "utf8");
   assert.match(feedback, /supabaseUrl: process\.env\.EXPO_PUBLIC_SUPABASE_URL \?\? ""/);

@@ -31,7 +31,7 @@ test("the endorsement check covers app source, app.json and the web pages", () =
 test("About shows the judgment reminder", () => {
   assert.match(judgmentReminder, /your own judgment/);
   assert.match(judgmentReminder, /policy/);
-  assert.match(read("app/(tabs)/today/about.tsx"), /\{judgmentReminder\}/);
+  assert.match(read("preferences"), /\{judgmentReminder\}/);
 });
 
 test("AI-made fields, checklist items and tools carry the Suggested marker (D-51)", () => {

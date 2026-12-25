@@ -28,6 +28,7 @@ import {
   Screen,
   Segmented,
   Skeleton,
+  StaticScope,
   CloseMessage,
   Toast,
   Txt,
@@ -349,6 +350,13 @@ export default function Catalogue() {
       <Toast message="Sample item moved." onUndo={noop} />
       <CloseMessage onPress={noop} />
       <Skeleton />
+      {/* C1.1 (design rule 12): the same row and message inside a StaticScope: an immediate press, nothing animated. */}
+      <StaticScope>
+        <RowGroup>
+          <Row title="A row in a static scope" onPress={noop} />
+        </RowGroup>
+        <Toast message="Sample message in a static scope." onUndo={noop} />
+      </StaticScope>
       <EmptyState
         title="No samples yet"
         detail="An empty state may offer one action."

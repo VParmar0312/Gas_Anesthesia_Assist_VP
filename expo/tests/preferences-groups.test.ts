@@ -1,13 +1,9 @@
 // S-057 (owner, run 137): Preferences in five folds, in IA order, with every setting kept.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { source } from "./helpers/source";
 
-const src = readFileSync(
-  join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"),
-  "utf8",
-);
+const src = source("preferences");
 
 test("S-057: the five groups appear in the order You, Appearance, Privacy & suggestions, Data, About", () => {
   const order = [

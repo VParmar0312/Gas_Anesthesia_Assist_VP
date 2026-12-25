@@ -1,0 +1,152 @@
+/**
+ * C1.1 (T-C1.1, craft design rule 11): the one list of native surfaces Build A carries, and the one question a
+ * component asks before it draws one. Each surface has a build switch (off until the unit that turns it on has
+ * passed its simulator check), the lowest iOS it is drawn on, the name its native module registers under (read from
+ * the installed package, cited per entry) and the settings under which the React twin is drawn instead.
+ *
+ * Like content/shell.ts this file imports nothing: the caller hands over Platform.OS, the iOS version, the
+ * optional-module lookup and the settings, so the table is tested without a phone (tests/native-registry.test.ts).
+ */
+
+/** Build switches. Every one is off in C1.1: no screen draws a native surface from this list yet. */
+export const NATIVE_GLASS: boolean = false; // C3.7 (spike S5)
+export const NATIVE_KEEP_AWAKE: boolean = false; // C5.4
+export const NATIVE_BAR_ITEMS: boolean = false; // C2.5 (spike S2)
+export const NATIVE_PREVIEW_LINK: boolean = false; // C3.5 (spike S4: never on a private row)
+export const NATIVE_DATE_FIELD: boolean = false; // S-202
+export const NATIVE_IMAGE_EFFECTS: boolean = false; // C2.1
+export const NATIVE_SHARING: boolean = false; // C10 (PDF export, recap image)
+export const NATIVE_STORE_REVIEW: boolean = false; // S-101
+export const NATIVE_GAS_SYSTEM: boolean = false; // C3.1 (launch readout)
+
+/**
+ * A setting under which the React twin is drawn although the surface could be.
+ * dark: the app is not in its light appearance. orDimOnLight: OR-dim is drawn while the app's own appearance is light.
+ * staticScope: inside a StaticScope (crisis routes, design rule 12).
+ */
+export type NativeFallback =
+  | "dark"
+  | "reduceTransparency"
+  | "increasedContrast"
+  | "orDim"
+  | "orDimOnLight"
+  | "glove"
+  | "reduceMotion"
+  | "staticScope";
+
+export type NativeEntry = {
+  /** The build switch. */
+  on: boolean;
+  /** The lowest iOS major version the surface is drawn on; 0 is every iOS the binary runs on. */
+  minIOS: number;
+  /** The name the native module registers under; a binary made before it was linked answers null for it. */
+  module: string;
+  /** The twin is drawn under any of these. */
+  fallsBack: readonly NativeFallback[];
+};
+
+export const NATIVE = {
+  // node_modules/expo-glass-effect/src/GlassView.ios.tsx:9. Liquid Glass is iOS 26. Spike S5: light appearance only;
+  // the opaque twin in dark, OR-dim, Reduce Transparency, increased contrast and glove mode.
+  glass: {
+    on: NATIVE_GLASS,
+    minIOS: 26,
+    module: "ExpoGlassEffect",
+    fallsBack: ["dark", "orDim", "reduceTransparency", "increasedContrast", "glove"],
+  },
+  // node_modules/expo-keep-awake/src/ExpoKeepAwake.ts:2.
+  keepAwake: { on: NATIVE_KEEP_AWAKE, minIOS: 0, module: "ExpoKeepAwake", fallsBack: [] },
+  // expo-router's Stack.Toolbar: node_modules/expo-router/build/toolbar/native.ios.js:37. The bar with no background is
+  // iOS 26. Spike S2: the React twin stays for glove mode, OR-dim on a light system and Reduce Transparency.
+  barItems: {
+    on: NATIVE_BAR_ITEMS,
+    minIOS: 26,
+    module: "ExpoRouterToolbarModule",
+    fallsBack: ["glove", "orDimOnLight", "reduceTransparency"],
+  },
+  // expo-router's Link.Preview and Link.Menu: node_modules/expo-router/build/link/preview/native.js:70.
+  previewLink: { on: NATIVE_PREVIEW_LINK, minIOS: 0, module: "ExpoRouterNativeLinkPreview", fallsBack: [] },
+  // @expo/ui's SwiftUI date picker: node_modules/@expo/ui/src/swift-ui/DatePicker/index.tsx:69.
+  dateField: { on: NATIVE_DATE_FIELD, minIOS: 0, module: "ExpoUI", fallsBack: [] },
+  // expo-image's SF Symbol effects: node_modules/expo-image/src/ImageModule.ts:5; Image.types.ts:351 (iOS 17).
+  // Craft program §4: off in a StaticScope and under Reduce Motion.
+  imageEffects: {
+    on: NATIVE_IMAGE_EFFECTS,
+    minIOS: 17,
+    module: "ExpoImage",
+    fallsBack: ["reduceMotion", "staticScope"],
+  },
+  // node_modules/expo-sharing/src/SharingNativeModule.ts:13.
+  sharing: { on: NATIVE_SHARING, minIOS: 0, module: "ExpoSharing", fallsBack: [] },
+  // node_modules/expo-store-review/src/ExpoStoreReview.native.ts:2.
+  storeReview: { on: NATIVE_STORE_REVIEW, minIOS: 0, module: "ExpoStoreReview", fallsBack: [] },
+  // The local module: modules/gas-system/ios/GasSystemModule.swift:9 (processStartMs, memoryFootprintBytes).
+  gasSystem: { on: NATIVE_GAS_SYSTEM, minIOS: 0, module: "GasSystem", fallsBack: [] },
+} satisfies Record<string, NativeEntry>;
+
+export type NativeFeature = keyof typeof NATIVE;
+export const nativeFeatures = Object.keys(NATIVE) as NativeFeature[];
+
+export type NativeEnv = {
+  /** Platform.OS */
+  os: string;
+  /** The iOS major version (26 for "26.2"); see iosMajor. */
+  iosVersion: number;
+  /** The optional-module lookup: true when this binary has a native module of that name. */
+  has: (module: string) => boolean;
+  /** The appearance the app is drawn in, OR-dim aside. */
+  scheme?: "light" | "dark";
+  /** iOS Reduce Transparency. */
+  reduceTransparency?: boolean;
+  /** Increased contrast is drawn. */
+  increasedContrast?: boolean;
+  /** The OR-dim palette is drawn here. */
+  orDim?: boolean;
+  /** Glove mode. */
+  glove?: boolean;
+  /** iOS Reduce Motion. */
+  reduceMotion?: boolean;
+  /** Inside a StaticScope. */
+  staticScope?: boolean;
+};
+
+/**
+ * True when the setting is known to be clear. A setting the caller did not give counts as set: an entry that falls
+ * back on it draws its twin rather than guess.
+ */
+function clear(fallback: NativeFallback, env: NativeEnv): boolean {
+  switch (fallback) {
+    case "dark":
+      return env.scheme === "light";
+    case "orDimOnLight":
+      return env.orDim === false || (env.orDim === true && env.scheme === "dark");
+    default:
+      return env[fallback] === false;
+  }
+}
+
+/**
+ * The native surface is drawn: iOS, the build switch on, the iOS version at or above the entry's minimum, the native
+ * module in this binary, and none of the entry's fall-back settings set. Otherwise the twin is drawn. `registry` is
+ * the table above; a test hands in its own.
+ */
+export function nativeOn(
+  feature: NativeFeature,
+  env: NativeEnv,
+  registry: Record<NativeFeature, NativeEntry> = NATIVE,
+): boolean {
+  const entry = registry[feature];
+  return (
+    env.os === "ios" &&
+    entry.on &&
+    env.iosVersion >= entry.minIOS &&
+    env.has(entry.module) &&
+    entry.fallsBack.every((f) => clear(f, env))
+  );
+}
+
+/** Platform.Version on iOS ("26.2", or a number) as its major version; 0 when it cannot be read. */
+export function iosMajor(version: string | number | undefined): number {
+  const major = Math.floor(typeof version === "number" ? version : parseFloat(String(version)));
+  return Number.isFinite(major) && major > 0 ? major : 0;
+}

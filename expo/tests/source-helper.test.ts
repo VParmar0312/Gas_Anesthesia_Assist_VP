@@ -39,6 +39,7 @@ const KIT = [
   "components/ui/ScrollView.tsx",
   "components/ui/Segmented.tsx",
   "components/ui/Skeleton.tsx",
+  "components/ui/StaticScope.tsx",
   "components/ui/Symbol.ios.tsx",
   "components/ui/Symbol.tsx",
   "components/ui/Toast.tsx",
@@ -76,16 +77,18 @@ const QUICKLOG = [
   "features/log/caseLine.ts",
 ];
 const LOG = ["app/(tabs)/log/index.tsx", "features/log/ProgressView.tsx", "features/log/MinimumCard.tsx", "features/log/OlderHistory.tsx"];
+// C1.1 (T-C1.1): Preferences is the route file, first, and the restore hook moved out of it.
+const PREFERENCES = ["app/(tabs)/today/about.tsx", "features/preferences/useRestoreBackup.ts"];
 const readAll = (files: string[]) => files.map((f) => readFileSync(join(expo, f), "utf8")).join("\n");
 
-test("U1.1: every feature but the kit, the case page, the Quick Log and the Log tab is one file, and source() is byte-identical to the readFileSync it replaces", () => {
+test("U1.1: every feature but the kit, the case page, the Quick Log, the Log tab and Preferences is one file, and source() is byte-identical to the readFileSync it replaces", () => {
   assert.equal(ROOT, expo);
   const names = Object.keys(FEATURES) as Feature[];
-  assert.deepEqual(names, ["kit", "today", "case", "capture", "quicklog", "log", "plan", "or", "discovery", "drug", "entry", "filing"]);
+  assert.deepEqual(names, ["kit", "today", "case", "capture", "quicklog", "log", "plan", "or", "discovery", "drug", "entry", "filing", "preferences"]);
   for (const f of names) {
     assert.deepEqual(
       FEATURES[f],
-      f === "kit" ? KIT : f === "case" ? CASE : f === "quicklog" ? QUICKLOG : f === "log" ? LOG : [FEATURES[f][0]],
+      f === "kit" ? KIT : f === "case" ? CASE : f === "quicklog" ? QUICKLOG : f === "log" ? LOG : f === "preferences" ? PREFERENCES : [FEATURES[f][0]],
       f,
     );
     assert.equal(source(f), readAll(FEATURES[f]), f);

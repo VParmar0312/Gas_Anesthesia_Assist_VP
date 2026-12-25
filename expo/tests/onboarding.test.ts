@@ -75,7 +75,7 @@ test("B-18a: the student role is a valid saved preference and is offered in the 
   assert.equal(valid({ ...base, role: "student" }), true);
   assert.equal(valid({ ...base, role: "fellow" }), false);
   assert.match(read("features/TrainingSetup.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
-  assert.match(read("app/(tabs)/today/about.tsx"), /options=\{\["resident", "attending", "student"\]\}/);
+  assert.match(read("preferences"), /options=\{\["resident", "attending", "student"\]\}/);
 });
 
 test("Z-02e: one first-run card at a time, and the use question fits 375×667", () => {

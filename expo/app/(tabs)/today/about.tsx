@@ -36,27 +36,17 @@ import {
   drugSetStore,
   planTemplateStore,
   phraseStore,
-  acgmeCaseStore,
   filingStore,
   homeResidency,
-  maybeSent,
-  trashStore,
 } from "../../../services/data";
-import {
-  mergeById,
-  mergePrefs,
-  readBackupFile,
-  workspaceJson,
-} from "../../../content/workspaceBackup";
+import { workspaceJson } from "../../../content/workspaceBackup";
 import { casesCsv, mergeCases } from "../../../content/cases";
 import { rawExport } from "../../../services/caseRecords";
-import type { StoreView } from "../../../services/store";
 import { exportText } from "../../../services/export";
-import { addPages, addRows } from "../../../services/workspaceLog";
-import { backupWithFilings, receiveFilings } from "../../../services/filingRestore";
-import { caseText, notInFile } from "../../../content/storeHealth";
+import { backupWithFilings } from "../../../services/filingRestore";
+import { notInFile } from "../../../content/storeHealth";
 import { lastBackupLine, PHONE_BACKUP } from "../../../content/backupNudge";
-import { BACKUP_NOTE, backUpGas, beforeFullRestore, mustReadCases, restoreRest } from "../../../services/backup";
+import { BACKUP_NOTE, backUpGas, mustReadCases } from "../../../services/backup";
 import { pickTextFile } from "../../../services/pickText";
 import { contentVersion } from "../../../content/sources";
 import Constants from "expo-constants";
@@ -77,6 +67,7 @@ import { GLOVE_TAB_BAR_NOTICE } from "../../../content/shell";
 import { useNativeShellPossible } from "../../../services/shell";
 import { crashProbe } from "../../../features/dev/crashProbe";
 import { clearShared } from "../../../content/sharedValues";
+import { useRestoreBackup } from "../../../features/preferences/useRestoreBackup";
 /** S-049: Back from Preferences returns to the tab whose header opened it (content/routes.ts prefsBackTarget). */
 function backTo(
   from: string | undefined,
@@ -197,79 +188,17 @@ function SettingsForm() {
         <Notice caution>{leftOut.text}</Notice>
       </Revealed>
     ) : null;
-  /** S-589: when the newest log file read on this visit was made. */
-  const logTo = React.useRef("");
-  /** Adds what this phone does not have from a backup file: every part of it is checked before the first is written. */
-  const restoreBackup = async (text: string) => {
-    const file = readBackupFile(text);
-    const problems = caseRecords.problems();
-    if (problems.closed || problems.tooMany) throw Error(caseText(problems)!);
-    const newPhone = !!file.rest && (await beforeFullRestore(file));
-    await filingStore.load();
-    const said: string[] = [];
-    /** S-686: the cases of a full backup whose page is in it too, so their log entry says what is still owed. */
-    const told = new Set(file.rest ? file.parts.flatMap((p) => (p.kind === "workspace" ? p.cases.map((c) => c.draft.caseId) : [])) : []);
-    let toCheck = 0;
-    const toCheckLine = () => (toCheck ? [`${toCheck} to check on your ACGME list before filing.`] : []);
-    try {
-      for (const b of file.parts) {
-        // S-238: the receipts first, so no case is here before what is known of its filing.
-        const held = await receiveFilings(
-          { filing: filingStore, log: acgmeCaseStore, workspace: workspaceStore, trash: trashStore },
-          file.rest ? b : { ...b, logTo: logTo.current },
-          new Date(),
-        );
-        if (b.kind === "acgme") {
-          const r = await addRows(caseRecords, b.cases, maybeSent, [], told);
-          if (file.exportedAt && file.exportedAt > logTo.current) logTo.current = file.exportedAt;
-          toCheck += held;
-          said.push(
-            `Case log: added ${r.added}, already here ${r.kept}${r.inTrash ? `, in your Trash ${r.inTrash}` : ""}.`,
-          );
-          continue;
-        }
-        const c = await addPages(caseRecords, b.cases, maybeSent);
-        if (file.rest) toCheck += held;
-        said.push(`Cases: added ${c.added}, already here ${c.kept}.`);
-        const add = async <T,>(name: string, store: StoreView<T>, merge: (v: T) => { merged: T; added: number; kept: number }) => {
-          let r = { added: 0, kept: 0 };
-          await store.update((v) => {
-            const m = merge(v);
-            r = m;
-            return m.merged;
-          });
-          if (r.added || r.kept) said.push(`${name}: added ${r.added}, already here ${r.kept}.`);
-        };
-        await add("Checklists", myChecklistStore, (v) => mergeById(v, b.checklists, (x) => x.id));
-        let prefs = 0;
-        await attendingPrefsStore.update((v) => {
-          const m = mergePrefs(v, b.prefs);
-          prefs = m.added;
-          return m.merged;
-        });
-        if (prefs) said.push(`Attending preferences: added ${prefs}.`);
-        await add("Drug sets", drugSetStore, (v) => mergeById(v, b.drugSets, (x) => x.id));
-        await add("Plan templates", planTemplateStore, (v) => mergeById(v, b.planTemplates, (x) => x.id));
-        await add("Phrases", phraseStore, (v) => mergeById(v, b.phrases, (x) => x.id));
-        await add("Notes", entryNoteStore, (v) => mergeById(v, b.entryNotes, (x) => x.entryId));
-        // A plans backup brings the pages of logged cases, not their log entries: nothing to check until those are here.
-        if (held && !file.rest) said.push(`${held} logged before: restore your case log backup too.`);
-      }
-      await restoreRest(file, newPhone, said);
-    } catch (e) {
-      // The phone can refuse a write part way: what went in before it is said too.
-      throw Error([...said, ...toCheckLine(), (e as Error).message].join(" "));
-    }
-    said.push(...toCheckLine());
-    // The fields here are drafts: an empty one takes what was restored, or leaving it would save it empty again.
-    const now = preferencesStore.snapshot().data;
-    if (!homeSite && now.homeSite) setHomeSite(now.homeSite);
-    if (!homeAttending && now.homeAttending) setHomeAttending(now.homeAttending);
-    setInstitution((v) => v || now.institution);
-    setContact((v) => v || now.emergencyContact);
-    setConcentrations((v) => v || now.concentrations);
-    setMessage(said.join(" "));
-  };
+  // C1.1: the restore itself is features/preferences/useRestoreBackup.ts.
+  const restoreBackup = useRestoreBackup({
+    homeSite,
+    homeAttending,
+    setHomeSite,
+    setHomeAttending,
+    setInstitution,
+    setContact,
+    setConcentrations,
+    setMessage,
+  });
   return (
     <Screen title="Preferences & data" back onBack={backTo(from, router)}>
       <StoreUnread store={preferencesStore} />

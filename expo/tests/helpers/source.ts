@@ -40,6 +40,7 @@ export const FEATURES = {
     "components/ui/ScrollView.tsx",
     "components/ui/Segmented.tsx",
     "components/ui/Skeleton.tsx",
+    "components/ui/StaticScope.tsx",
     "components/ui/Symbol.ios.tsx",
     "components/ui/Symbol.tsx",
     "components/ui/Toast.tsx",
@@ -91,6 +92,9 @@ export const FEATURES = {
   drug: ["features/DrugDetail.tsx"],
   entry: ["app/library/[id].tsx"],
   filing: ["app/file/[id].tsx"],
+  // C1.1 (T-C1.1): Preferences. The route file comes first: it holds every fold, the form's drafts and the imports the
+  // tests slice and order. The restore moved out as a hook; unit C10.1 adds its sub-screens here.
+  preferences: ["app/(tabs)/today/about.tsx", "features/preferences/useRestoreBackup.ts"],
 } satisfies Record<string, string[]>;
 
 export type Feature = keyof typeof FEATURES;

@@ -27,9 +27,9 @@ import { minimumsCountedBy, type AcgmeCase, type PainCase, type ProcedureCase } 
 import type { FilingState } from "../content/acgme/filingStatus";
 import type { PaceRow } from "../content/acgme/pace";
 import { isGasCases, newCase, type GasCase } from "../content/caseWorkspace";
-import { fileText } from "./helpers/source";
+import { textOf } from "./helpers/source";
 
-const flat = (p: string) => fileText(p).replace(/\s+/g, " ");
+const flat = (p: string) => textOf(p).replace(/\s+/g, " ");
 const now = new Date("2026-12-21T18:00:00Z");
 const base: ProcedureCase = {
   kind: "procedure",
@@ -488,7 +488,7 @@ test("S-300: the log sheet opens category and life-threatening pathology, with o
 
 // B43 (S-301)
 test("S-301: Preferences changes the residency start and length with the existing form, filled in from what is saved", () => {
-  const prefs = flat("app/(tabs)/today/about.tsx");
+  const prefs = flat("preferences");
   assert.match(prefs, /<ResidencyForm saved=\{residency\}/);
   assert.match(prefs, /"Change residency dates"/);
   const form = flat("features/TrainingSetup.tsx");

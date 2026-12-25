@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileText } from "./helpers/source";
+import { textOf } from "./helpers/source";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { canFileNow, readyToFile } from "../content/acgme/batch";
 import { acgmeCasesJson } from "../content/acgme/exportCases";
@@ -42,7 +42,7 @@ import { deleteLogged, restoreLogged } from "../services/logTrash";
 import { addPages, addRows, finishLogged, saveToLog } from "../services/workspaceLog";
 
 type States = Record<string, FilingState>;
-const flat = (rel: string) => fileText(rel).replace(/\s+/g, " ");
+const flat = (rel: string) => textOf(rel).replace(/\s+/g, " ");
 const now = new Date("2026-12-22T12:00:00Z");
 const today = "2026-12-22";
 const noReviews = new Map<string, string>();
@@ -229,7 +229,7 @@ test("S-238: a stop between the receipts and the cases never leaves a ready case
   const broken: FilingStores = { ...r, filing: new Store<States>({ getItem: async (k) => r.disk.get(k) ?? null, setItem: async () => {} }, "filing", {}, isFilingStates) };
   await assert.rejects(receiveFilings(broken, readBackup(acgmeCasesJson(rows, now)), now), /filing status/);
   // About calls it before either write.
-  const about = flat("app/(tabs)/today/about.tsx");
+  const about = flat("preferences");
   const at = about.indexOf("await receiveFilings(");
   assert.ok(at > about.indexOf("await filingStore.load();"));
   assert.ok(at < about.indexOf("await addRows(") && at < about.indexOf("await addPages("));
@@ -467,9 +467,9 @@ test("S-238: receipts in the backups: only for cases in the file, none for ready
   assert.equal(made.json, log);
   assert.match(made.left, /filing status could not be read, so it is not in this backup/);
   // S-097 (table procedure, program §4.4): the case log and plans parts of the full backup are made in one place.
-  for (const [f, n] of [["services/backup.ts", 2], ["app/(tabs)/today/about.tsx", 1]] as const)
+  for (const [f, n] of [["services/backup.ts", 2], ["preferences", 1]] as const)
     assert.equal(flat(f).match(/await backupWithFilings\( filingStore, (acgmeCasesJson|workspaceJson)\(/g)?.length, n, f);
-  for (const f of ["features/ExportCases.tsx", "features/LogNotices.tsx", "features/log/BackupNudge.tsx", "app/(tabs)/today/about.tsx"])
+  for (const f of ["features/ExportCases.tsx", "features/LogNotices.tsx", "features/log/BackupNudge.tsx", "preferences"])
     assert.match(flat(f), /\bleft\b.*\bleft\b/, `${f} says it`);
 });
 

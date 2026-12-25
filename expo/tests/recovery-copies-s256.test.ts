@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { RECOVERY_COPIES, Store, type KeyValue } from "../services/store";
 import { erasePhoneData } from "../services/account";
 import { isGasKey } from "../content/account";
-import { fileText } from "./helpers/source";
+import { source } from "./helpers/source";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const valid = (v: unknown): v is number[] => Array.isArray(v) && v.every(Number.isFinite);
@@ -307,7 +307,7 @@ test("S-256: Erase removes every copy, and the raw export holds the kept ones", 
   assert.equal(kept.length, 4, "the newest three and the only one that reads");
   // The raw export takes every key that starts with "gas:" (Settings), so each kept copy is in it.
   assert.match(
-    fileText("app/(tabs)/today/about.tsx"),
+    source("preferences"),
     /title="Export raw recovery data"\s+action=\{async \(\) => \{\s+const keys = \(await gasStorage\.getAllKeys\(\)\)\.filter\(\s+\(k\) =>\s+k\.startsWith\("gas:"\) \|\|/,
   );
   assert.ok(kept.every((k) => k.startsWith("gas:") && isGasKey(k)));

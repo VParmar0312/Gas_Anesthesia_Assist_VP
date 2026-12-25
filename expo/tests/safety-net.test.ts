@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileText } from "./helpers/source";
+import { fileText, source } from "./helpers/source";
 import {
   CLEAR,
   FALLBACK_TEXT,
@@ -98,7 +98,7 @@ test("U2.5: the boundary catches with getDerivedStateFromError, logs in developm
 
 test("U2.5: storage recovery is the Preferences page that holds the recovery accordion", () => {
   assert.equal(RECOVERY, "/(tabs)/today/about");
-  const about = fileText("app/(tabs)/today/about.tsx");
+  const about = source("preferences");
   assert.match(about, /<Accordion title="Storage recovery">/);
   assert.match(about, /<Recovery \/>/);
 });

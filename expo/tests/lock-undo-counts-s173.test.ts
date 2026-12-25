@@ -57,7 +57,7 @@ test("S-173: Today's training card, which fills its Main site field from the sto
 });
 
 test("S-173: Preferences' main site, usual attending, their refusals and the line under them are hidden while locked", () => {
-  const prefs = flat(fileText("app/(tabs)/today/about.tsx"));
+  const prefs = flat(source("preferences"));
   assert.match(prefs, /import \{ AppLockSettings, Private \} from "\.\.\/\.\.\/\.\.\/features\/AppLock";/);
   const you = prefs.slice(prefs.indexOf('<Accordion title="You:'), prefs.indexOf('<Accordion title="Appearance:'));
   assert.match(

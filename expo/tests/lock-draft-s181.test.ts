@@ -11,7 +11,7 @@ import { DEFAULT_LOCK } from "../content/appLock";
 import { homeDraftsToSave, homeName, markTyped, type HomeKey, type HomeTyped } from "../content/onboarding";
 import { LockSession } from "../services/lockSession";
 import { Store, type KeyValue } from "../services/store";
-import { fileText } from "./helpers/source";
+import { fileText, source } from "./helpers/source";
 
 const flat = (s: string) => s.replace(/\s+/g, " ");
 
@@ -227,7 +227,7 @@ test("S-181: useSaveBeforeLock flushes once on the rising edge of locked || hidd
 });
 
 test("S-181: Preferences saves only typed drafts before the lock, from SettingsForm, with the fields still inside <Private>", () => {
-  const about = fileText("app/(tabs)/today/about.tsx");
+  const about = source("preferences");
   const prefs = flat(about);
   // The S-173 import stays as pinned; the hook comes from its own file.
   assert.match(prefs, /import \{ AppLockSettings, Private \} from "\.\.\/\.\.\/\.\.\/features\/AppLock";/);

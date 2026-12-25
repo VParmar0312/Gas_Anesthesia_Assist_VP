@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { useStaticScope } from "./StaticScope";
 
 /** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
 export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
@@ -58,8 +59,12 @@ export function Toast({
   const t = useTheme();
   const glove = useGlove();
   const reduced = useReducedMotion();
+  // C1.1 (design rule 12): inside a StaticScope the message is a plain view, there at once.
+  const still = useStaticScope();
+  const Box = (still ? View : Animated.View) as typeof Animated.View;
   const [opacity] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
+    if (still) return;
     if (reduced) {
       opacity.setValue(1);
       return;
@@ -69,7 +74,7 @@ export function Toast({
       duration: metrics.motion.settleMs,
       useNativeDriver: Platform.OS !== "web",
     }).start();
-  }, [opacity, reduced]);
+  }, [opacity, reduced, still]);
   useEffect(() => {
     if (Platform.OS !== "web") AccessibilityInfo.announceForAccessibility(spoken);
   }, [spoken]);
@@ -91,11 +96,11 @@ export function Toast({
     </PressableScale>
   );
   return (
-    <Animated.View
+    <Box
       accessibilityLiveRegion="polite"
       aria-live="polite"
       style={{
-        opacity,
+        opacity: still ? 1 : opacity,
         flexDirection: "row",
         flexWrap: "wrap",
         alignItems: "center",
@@ -125,6 +130,6 @@ export function Toast({
         {action ? textButton(action.title, action.onPress) : null}
         {onClose ? <CloseMessage onPress={onClose} /> : null}
       </View>
-    </Animated.View>
+    </Box>
   );
 }

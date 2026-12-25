@@ -66,6 +66,8 @@ export { Chip } from "./Chip";
 export { Segmented } from "./Segmented";
 export { CloseMessage, Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
+// C1.1 (design rule 12): what moves; the default installs no engine.
+export { StaticScope, useStaticScope } from "./StaticScope";
 export { EmptyState } from "./EmptyState";
 export { BAR_EDGE_INSET } from "./styles";
 export { BarBack } from "./BarBack";

@@ -56,7 +56,7 @@ test("S-010: where it runs, the screen name and an unknown commit", () => {
 });
 
 test("S-010: Preferences has the feedback row", () => {
-  assert.match(read("app", "(tabs)", "today", "about.tsx"), /<Feedback from=\{from\} \/>/);
+  assert.match(textOf("preferences"), /<Feedback from=\{from\} \/>/);
 });
 
 test("S-010: the header Feedback item shows on development, preview and testflight builds only, never on web or production", () => {
@@ -73,11 +73,11 @@ test("S-010: the header item opens Preferences with the feedback row unfolded an
   const flat = (...p: string[]) => textOf(join(...p)).replace(/\s+/g, " ");
   const screen = flat("kit");
   assert.match(screen, /accessibilityLabel="Feedback"[^]*?params: \{ from: pathname, feedback: "1" \}/);
-  assert.match(flat("app", "(tabs)", "today", "about.tsx"), /defaultOpen=\{feedback === "1"\}/);
+  assert.match(flat("preferences"), /defaultOpen=\{feedback === "1"\}/);
 });
 
 test("S-010: Preferences offers Account only on a build that can sign in (packet 010: hide /account while sign-in is unavailable)", () => {
-  const src = readFileSync(join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"), "utf8").replace(/\s+/g, " ");
+  const src = textOf("preferences").replace(/\s+/g, " ");
   assert.match(src, /const account = useAccount\(\);/);
   assert.match(src, /\{account\.available \? \( <> <Heading>Account<\/Heading> <Button subtle title="Account \(optional\): sign in with an email code" onPress=\{\(\) => router\.push\("\/account"\)\} \/> <\/> \) : null\}/);
   // The only other way in (AiAsk) already says sign-in is unavailable instead of linking.

@@ -44,7 +44,7 @@ test("S-010: the training card and the case page's depth choice write it that wa
   assert.match(card, /withTrainingDepth\( ?\{ \.\.\.v, role: role as typeof v\.role \}, today,? ?\)/);
   assert.match(read("features", "CaseSections.tsx"), /caseDepth: d as Depth,\s*\/\/[^\n]*\n\s*caseDepthFrom: undefined,/);
   // Review finding: the role in Preferences moves it too.
-  assert.match(read("app", "(tabs)", "today", "about.tsx").replace(/\s+/g, " "), /withTrainingDepth\(\{ \.\.\.x, role: v as typeof x\.role \}, today\)/);
+  assert.match(read("preferences").replace(/\s+/g, " "), /withTrainingDepth\(\{ \.\.\.x, role: v as typeof x\.role \}, today\)/);
   assert.match(read("services", "data.ts"), /p\.caseDepthFrom === undefined \|\| p\.caseDepthFrom === "training"/);
 });
 

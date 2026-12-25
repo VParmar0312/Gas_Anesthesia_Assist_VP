@@ -18,6 +18,22 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## From craft session C1 (surface and type) • 25 December 2026
+
+**GAS2-C1-1: review-status wording on Library pages (rows T-C1.R, S-849).** Where: Labs, drug pages, the
+Anticoagulation page. Removed in C1 round 1, each a deletion with nothing put in its place: the badge "ADULT REFERENCE
+DRAFT" and the sentence "Source reconciliation is not independent clinical approval." (Labs), the line end "Source
+reconciliation only." (drug pages, In-depth), and the sentence "Guided source-review checklist." that opened the
+Anticoagulation page's amber notice (the rest of that notice is word for word as before). Two things are yours:
+1. The Anticoagulation sentence: the plan counts it among the four, but one review report said removing it needs you.
+   Choices: (a) it stays removed; (b) put it back until C8.7. If nothing is decided: (a).
+2. Five wordings that read like work in progress and need new words rather than a deletion: the button "Summarize
+   scenario for source review" and "This build does not infer absent drug effect..." (Anticoagulation), "Other ranges
+   await exact assay reconciliation." (a lab range line, clinical content), the section title "Review limits" on drug
+   topic pages, and "this build does not promise zero transmission or PHI compliance" (Preferences). Choices for each:
+   (a) leave it; (b) give the sentence you want. If nothing is decided: all five stay as they are until C8.7 and
+   C10.3 rebuild those screens, where any new sentence is shown to you first.
+
 ## Ranked list for the owner • after craft session C0b (spikes) • 25 December 2026
 
 This list goes above the C0a list, which follows it unchanged and still holds (Build 0, GAS2-C0A-1, Maestro and the

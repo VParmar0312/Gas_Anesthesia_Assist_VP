@@ -4,10 +4,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { homeDraftsToSave, markTyped } from "../content/onboarding";
-import { fileText } from "./helpers/source";
+import { source } from "./helpers/source";
 
 test("S-219: after a recovery both fields take what is stored, their marks and refusal clear, and nothing else does this", () => {
-  const prefs = fileText("app/(tabs)/today/about.tsx").replace(/\s+/g, " ");
+  const prefs = source("preferences").replace(/\s+/g, " ");
   const form = prefs.slice(prefs.indexOf("function SettingsForm()"), prefs.indexOf("export default function Settings()"));
   // Through the fields' own setters, then the marks those setters made are dropped. The recovery count alone runs it:
   // an ordinary write (another preference, a save) leaves the text being typed.

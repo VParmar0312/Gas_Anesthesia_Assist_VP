@@ -2,7 +2,7 @@
 // always be finished or undone. Synthetic cases only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileText } from "./helpers/source";
+import { textOf } from "./helpers/source";
 import * as ws from "../content/caseWorkspace";
 import * as model from "../content/acgme/caseModel";
 import * as quick from "../content/acgme/quickLog";
@@ -34,7 +34,7 @@ import { Store } from "../services/store";
 
 const now = new Date("2026-12-22T12:00:00Z");
 const DAY = "2026-12-22";
-const flat = (p: string) => fileText(p).replace(/\s+/g, " ");
+const flat = (p: string) => textOf(p).replace(/\s+/g, " ");
 
 /** A one-line case as Just log it makes it: the text names no ASA class and no age. */
 function typed(text: string, id = "case-1"): GasCase {
@@ -512,7 +512,7 @@ test("S-456: an older backup never makes a page and its row disagree", async () 
   assert.deepEqual([offered(page4), offered(row4)], [0, 0], "neither is filed until the resident answers once");
   await answerOn(row4, p.id, "asa", "1");
   assert.deepEqual([facts(row4.log.snapshot().data[0])[0], offered(row4)], [1, 1]);
-  const about = flat("app/(tabs)/today/about.tsx");
+  const about = flat("preferences");
   // S-686: only a full backup is believed, and only for the cases whose page is in it.
   assert.match(about, /const told = new Set\(file\.rest \? file\.parts\.flatMap\(\(p\) => \(p\.kind === "workspace" \? p\.cases\.map\(\(c\) => c\.draft\.caseId\) : \[\]\)\) : \[\]\);/);
   assert.match(about, /addRows\(caseRecords, b\.cases, maybeSent, \[\], told\)/);
@@ -578,7 +578,7 @@ test("S-456: a sent case's row comes back from a backup as it was filed, and its
   assert.deepEqual([facts(back.draft), ws.owed(back)], [facts(filed), []]);
   assert.ok(back.loggedAt, "marked logged now, so the page knows it was sent");
   assert.match(flat("features/CaseImport.tsx"), /await filingStore\.load\(\); const said = on\.map\(\(r\) => r\.draft\.caseId\); await addRows\(caseRecords, clean, maybeSent, said\)/);
-  assert.match(flat("app/(tabs)/today/about.tsx"), /await filingStore\.load\(\);/);
+  assert.match(flat("preferences"), /await filingStore\.load\(\);/);
 });
 
 test("S-456: an older plans backup never replaces the answer kept in Trash", async () => {

@@ -41,7 +41,7 @@ test("Y-08: lower-case stored options read in sentence case on screen, never uni
   const ui = source("kit");
   assert.match(ui, /title=\{display\(option\)\}/);
   assert.match(ui, /label=\{`\$\{label\}: \$\{display\(option\)\}`\}/, "the spoken name starts with the visible words");
-  const about = readFileSync(join(root, "app/(tabs)/today/about.tsx"), "utf8");
+  const about = source("preferences");
   for (const label of ["Appearance", "Contrast", "Glove mode", "Slider input", "Haptics", "Home workspace"])
     assert.match(about, new RegExp(`label="${label}"\\s*display=\\{sentence\\}`), label);
   assert.match(source("discovery"), /label="Browse by type"\s*display=\{sentence\}/);

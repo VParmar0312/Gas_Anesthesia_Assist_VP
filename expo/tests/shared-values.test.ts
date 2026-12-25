@@ -30,6 +30,7 @@ import { erasePhoneData } from "../services/account";
 import { Store } from "../services/store";
 import { LockSession } from "../services/lockSession";
 import { DEFAULT_LOCK, type LockSetting } from "../content/appLock";
+import { source } from "./helpers/source";
 
 const root = join(__dirname, "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
@@ -72,7 +73,7 @@ test("U4.8: off by default; the stored choice is the only thing Preferences keep
   const calls = (panel.match(/\bshare(?:Left)?\(tool,/g) ?? []).length;
   assert.equal(calls, 3);
   assert.equal((panel.match(/if \(shareOn(?: && editing\?\.id === f\.id)?\) share(?:Left)?\(tool,/g) ?? []).length, calls, "every call gated on the setting");
-  const about = read("app", "(tabs)", "today", "about.tsx").replace(/\s+/g, " ");
+  const about = source("preferences").replace(/\s+/g, " ");
   // D-108 (ops/DECISIONS.md) names the setting; the label is the owner's wording.
   assert.match(about, /label="Offer these values in other tools" display=\{sentence\} options=\{\["on", "off"\]\} value=\{p\.shareToolValues \?\? "off"\}/);
   // Fix (native feel): On | Off, the order Haptics uses, so two binary choices on one screen never read opposite ways.
@@ -670,7 +671,7 @@ test("U4.8 fix (typography): the chip's number is the numeral role, its unit lig
 });
 
 test("U4.8 fix (density): the Preferences helper is short; the full rule lives in Privacy", () => {
-  const about = read("app", "(tabs)", "today", "about.tsx").replace(/\s+/g, " ");
+  const about = source("preferences").replace(/\s+/g, " ");
   const at = about.indexOf('label="Offer these values in other tools"');
   const helper = about.slice(at).match(/<Txt muted size=\{13\}> ([^<]*)<\/Txt>/)?.[1].trim() ?? "";
   assert.ok(helper.split(" ").length <= 20, `helper is ${helper.split(" ").length} words`);

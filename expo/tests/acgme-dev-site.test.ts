@@ -22,7 +22,7 @@ import {
 import { canInjectFill, liveSite } from "../content/acgme/fillScript";
 import { siteWith } from "../content/acgme/learnedSite";
 import { PATHS } from "./mock-acgme/pages";
-import { fileText } from "./helpers/source";
+import { fileText, source } from "./helpers/source";
 
 const MOCK = "http://127.0.0.1:8137";
 
@@ -96,7 +96,7 @@ test("About reads 'ACGME host: live' in a release build, names the off mode in a
   assert.equal(hostLabel({ kind: "off" }), "ACGME host: none (development build)");
   assert.equal(hostLabel(hostModeFor(false, MOCK)), "ACGME host: live");
   assert.equal(hostLabel(hostModeFor(true, MOCK)), `ACGME host: mock ${MOCK}`);
-  const about = fileText("app/(tabs)/today/about.tsx");
+  const about = source("preferences");
   assert.match(about, /<Txt>\{hostLabel\(acgmeHostMode\(\)\)\}<\/Txt>/);
   // Right after the build line, which keeps its own pinned call.
   assert.match(about, /buildProfile,\s*process\.env\.EXPO_PUBLIC_SUPABASE_URL \?\? "",\s*\)\}\s*<\/Txt>\s*<Txt>\{hostLabel\(acgmeHostMode\(\)\)\}<\/Txt>/);

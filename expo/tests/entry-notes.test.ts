@@ -80,7 +80,7 @@ test("B-31: Library search finds an entry by the words of the resident's own not
 
 test("B-31: the note card is on every Library page, and its store is in the backup and the store list", () => {
   assert.match(read("entry"), /<EntryNoteCard key=\{`note-\$\{entry\.id\}`\} entryId=\{entry\.id\} \/>/);
-  const about = read("app/(tabs)/today/about.tsx");
+  const about = read("preferences");
   assert.match(about, /entryNoteStore\.snapshot\(\)\.data/);
   assert.match(about, /mergeById\(v, b\.entryNotes, \(x\) => x\.entryId\)/);
   assert.match(read("services/data.ts"), /\{ name: "notes on references", store: entryNoteStore \}/);

@@ -20,6 +20,7 @@ import { expectedYear } from "../content/acgme/graduation";
 import { defaultsFrom } from "../content/acgme/quickLog";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { allStores } from "../services/data";
+import { source } from "./helpers/source";
 
 const read = (...p: string[]) => readFileSync(join(__dirname, "..", ...p), "utf8");
 const flat = (...p: string[]) => read(...p).replace(/\s+/g, " ");
@@ -131,7 +132,7 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.match(sheet, /homeSite: kept\.site\.value, homeAttending: kept\.attending\.value, trainingAsked: true,/);
   // Preferences, You: both fields, saved on leaving the field or Return, through the same rules (review fix: the
   // sheet's "Change them later in Preferences" is true).
-  const prefs = flat("app", "(tabs)", "today", "about.tsx");
+  const prefs = source("preferences").replace(/\s+/g, " ");
   const you = prefs.slice(prefs.indexOf('<Accordion title="You:'), prefs.indexOf('<Accordion title="Appearance:'));
   assert.match(you, /<Field label="Main site" value=\{homeSite\} onChange=\{setHomeSite\} onBlur=\{\(\) => saveHome\("homeSite", homeSite\)\} onSubmit=\{\(\) => saveHome\("homeSite", homeSite\)\}/);
   assert.match(you, /<Field label="Usual attending" value=\{homeAttending\} onChange=\{setHomeAttending\} onBlur=\{\(\) => saveHome\("homeAttending", homeAttending\)\} onSubmit=\{\(\) => saveHome\("homeAttending", homeAttending\)\}/);

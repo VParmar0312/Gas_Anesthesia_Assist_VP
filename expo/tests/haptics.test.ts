@@ -59,7 +59,7 @@ test("every place that adds or changes a logged case confirms it with a haptic",
 });
 
 test("Preferences has a Haptics switch and the stored value is validated", () => {
-  assert.match(src("app/(tabs)/today/about.tsx"), /label="Haptics"/);
+  assert.match(src("preferences"), /label="Haptics"/);
   assert.match(src("services/data.ts"), /p\.haptics === undefined \|\| \["on", "off"\]\.includes\(p\.haptics\)/);
 });
 

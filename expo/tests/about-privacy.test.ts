@@ -7,11 +7,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { source } from "./helpers/source";
 
-const about = readFileSync(
-  join(__dirname, "..", "app", "(tabs)", "today", "about.tsx"),
-  "utf8",
-).replace(/\s+/g, " ");
+const about = source("preferences").replace(/\s+/g, " ");
 
 test("C-19a: the About privacy text names the calendar link and the ACGME tab, not only source links", () => {
   assert.doesNotMatch(

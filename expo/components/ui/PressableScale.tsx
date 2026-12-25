@@ -10,6 +10,7 @@ import {
 import { Pressable } from "../../features/Pressable";
 import { metrics } from "../../constants/theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { useStaticScope } from "./StaticScope";
 import { useLeaveGuard } from "../../features/useLeaveGuard";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -51,6 +52,20 @@ export function PressableScale({ style, scale = false, onPressIn, onPressOut, ..
     outputRange: [restOpacity, restOpacity * PRESSED_OPACITY],
   });
   const shrink = pressed.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_SCALE] });
+  // C1.1 (design rule 12): inside a StaticScope no animated component is mounted; the press is an immediate opacity.
+  const still = useStaticScope();
+  if (still)
+    return (
+      <Pressable
+        {...rest}
+        onPressIn={(e: GestureResponderEvent) => {
+          mayLeave();
+          onPressIn?.(e);
+        }}
+        onPressOut={onPressOut}
+        style={({ pressed: down }) => [style, { opacity: down ? restOpacity * PRESSED_OPACITY : restOpacity }]}
+      />
+    );
   return (
     <AnimatedPressable
       {...rest}
