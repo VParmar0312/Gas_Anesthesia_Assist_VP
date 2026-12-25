@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -268,7 +269,7 @@ esac
         checked = json.loads((out / "checked.json").read_text())
         self.assertEqual((checked["commit"], checked["engine"], checked["runtimeVersion"], checked["channel"]),
                          (head, "legacy", runtime, "testflight"))
-        self.assertRegex(checked["bundleSha256"], "^[0-9a-f]{64}$")
+        self.assertRegex(checked["exportSha256"], "^[0-9a-f]{64}$")
         # It never runs eas: it prints one command for the owner, which publishes that export and bundles nothing.
         self.assertIn("Nothing was published.", result.stdout)
         command = result.stdout.strip().splitlines()[-1]
@@ -307,6 +308,16 @@ esac
         bundle.write_bytes(kept + b" one more byte")
         self.assertEqual(self.publish(command)[:2], (1, []))
         bundle.write_bytes(kept)
+        self.assertEqual(self.publish(command)[0], 0)
+        # Any other file of the export changed (the list of what to upload), or a file added: refused too.
+        meta = out / "export" / "metadata.json"
+        text = meta.read_text()
+        meta.write_text(text + " ")
+        self.assertEqual(self.publish(command)[:2], (1, []))
+        meta.write_text(text)
+        (out / "export" / "extra.bin").write_bytes(b"x")
+        self.assertEqual(self.publish(command)[:2], (1, []))
+        (out / "export" / "extra.bin").unlink()
         self.assertEqual(self.publish(command)[0], 0)
         # Another commit: refused.
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-q", "--allow-empty", "-m", "moved")
@@ -407,13 +418,14 @@ class GateTest(unittest.TestCase):
             stub.write_text("""#!/bin/sh
 case "${0##*/} $*" in
   "$FAIL_STEP") echo "stub: failed"; exit 1 ;;
-  "$SLOW_STEP") sleep 5 ;;
+  "$SLOW_STEP") sh -c "sleep 4; echo late > '$LATE_MARK'" ;;
 esac
 case "$*" in *review-journeys*) if [ -n "${STOPS-}" ]; then echo "STOP at step 3"; fi ;; esac
 exit 0
 """)
             stub.chmod(0o755)
-        self.env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAIL_STEP": "", "SLOW_STEP": ""}
+        self.env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAIL_STEP": "", "SLOW_STEP": "",
+                    "LATE_MARK": str(home / "late-mark")}
 
     def gate(self, *args, **variables):
         return subprocess.run(["bash", str(tf.ROOT / "scripts/gate.sh"), *args], text=True, capture_output=True,
@@ -442,6 +454,9 @@ exit 0
         self.assertEqual(result.returncode, 1)
         self.assertRegex(result.stdout, r"lint rc=(?!0 )\d+ ")
         self.assertIn("RED 12 of 13", result.stdout)
+        # The step's children stop with it: nothing the slow step would have written later appears.
+        time.sleep(5)
+        self.assertFalse((self.out.parent / "late-mark").exists())
 
     def test_wrong_arguments_and_a_second_gate_on_one_folder_are_refused(self):
         self.assertEqual(self.gate().returncode, 2)

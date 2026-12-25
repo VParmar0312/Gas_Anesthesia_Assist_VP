@@ -8,9 +8,10 @@ session, or a different model, needs to continue with no chat history. Structure
 
 ## 1. Prompt to paste into the next session
 
-**From 17 Dec 2026 the run plan is the UltraCode program (D-100): `ops/prompts/ULTRACODE-PROGRAM.md`.** The prompt to
-paste is in its §12 "Run it" (session 1, then one prompt for sessions 2 to 9). `ops/BATON.md` names the session and
-round to resume. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+**From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
+§5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. The next session is
+**C0b (spikes)**. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -18,6 +19,29 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C0a, ground (24 Dec 2026 PST; branch `claude/craft-c0a`, then `main`).** The owner approved the craft
+program (D-123). All seven steps are done; no screen changed and no spike ran. (1) The plan and its 33 review reports
+are committed (98821d24). (2) Ledger Phase T: 139 rows, one per step, spike and unit, with the plan's own close tests
+(cd2604bc). (3) The owner's `expo-updates` change is kept and made safe (b9b29d5d): runtime string `2.0.0-n0` set by
+hand, updates on only for a build EAS makes with the testflight or development profile, `scripts/testflight.py
+update` (prints one command, publishes nothing), `scripts/gate.sh`, `scripts/offline-crisis-check.js`; the rule is in
+`ops/guides/TESTFLIGHT-LOOP.md` step 5, threat rows T5 and T14. (4) Decisions D-124 to D-147; program §4 and §5 edited;
+`scripts/screenshots.js --text default,largest` (488de8fe). (5) The 287 rows that were open in 2.0 each have one place
+and a severity (b7bc13dd; `ops/release/FINISH-LINE-MAP.md`): 24 moved to 2.1, none at severity 3 or 4. (6) 27 old
+worktrees removed after a backup (`scratch/ultracode/c0a/backup/`, on the Mac only). (7) Maestro is not installed.
+New rows: S-821 to S-826, L-33, L-34. Three readers at the session end found 13 more points in the records and scripts; they are fixed in the session-end commit, which nobody has read again. **No build holds the update module yet: nothing about updates was tried on a
+phone.** The owner makes Build 0 from `main`; nothing is ever published for it.
+
+**Lessons (C0a).** (1) Have new tooling read by reviewers who run it on the real thing before the commit: the update
+helper passed its own 18 tests and could not have printed a command, because its mock check failed on every real
+bytecode export; its guard did not tie the command to the checked bytes; the offline crisis script passed with every
+protocol page broken (it counted words that the screen underneath supplied). (2) A stand-in test proves text, not
+behaviour: run the printed command against a stand-in tool. (3) A raw bar character in a ledger cell hides the row from
+`finish_line.py` without a word (S-779, severity 3, was missing from the count). (4) A browser script must tap at a
+person's pace: Gas ignores a second tap that follows a first within a moment. (5) CI on `main` has been red since
+before this session (S-826): the Mac gate was the only gate. (6) Workflow agents may leave a file in the checkout (one
+wrote a file named "-" in the root): rule 31, and look at `git status` before every `git add`.
 
 **After sessions 9 and 10 (24 Dec 2026, same branch).** S-807, S-808 and S-818 are done (f718a0eb): whose weight and age, on older pages, on board
 cases and on the first line. The rule since then (content/acgme/parsePlan.ts, `withoutOtherEnd`, `withoutNext`, `withoutKids`): a number is somebody
@@ -650,8 +674,15 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
-**Now** (f718a0eb, gate `scratch/ultracode/s11/gate3/summary.txt`, 13 of 13): tests 4,143 of 4,143; e2e 208 of 208; journeys 19 OK; flow-audit 44 of 44 budgeted;
-surface budget 0 enforced failures, also with `--ax5`; eval:deid 0 missed, 0 false positives. `crisis-large-text-check.js` exits 1 by design until GAS2-S4-4.
+**Now** (craft C0a end, gate `scratch/ultracode/c0a/gate/end2/summary.txt`, 13 of 13, run with `bash scripts/gate.sh . <out dir>`, about 8 minutes):
+tests 4,163 of 4,163; e2e 208 of 208; journeys 19 OK, 0 stopped; `python3 -B scripts/test_testflight.py` 26 OK;
+`NODE_PATH="$PWD/expo/node_modules" node scripts/offline-crisis-check.js expo/dist` PASS (13 protocols, 2 taps each, slowest 2,469 ms);
+`python3 scripts/ledger.py check` 0; `python3 scripts/finish_line.py` 0 (410 open 2.0 rows, 25 in 2.1). `npx tsx --test tests/updates-config.test.ts`
+spawns `expo config` six times (about 4 s). Not run in C0a: the other browser scripts of this section and the native matrix (no screen changed;
+C0b takes the native baseline). `crisis-large-text-check.js` exits 1 until C9.3 builds D-137. CI "Verify app" is red on `main` (S-826).
+
+**At f718a0eb** (gate `scratch/ultracode/s11/gate3/summary.txt`, 13 of 13): tests 4,143 of 4,143; e2e 208 of 208; journeys 19 OK; flow-audit 44 of 44 budgeted;
+surface budget 0 enforced failures, also with `--ax5`; eval:deid 0 missed, 0 false positives.
 
 **At 3d79914f** (gate `scratch/ultracode/s247/gate2/summary.txt`, 13 of 13; `zsh scratch/ultracode/logs/gate-s6.sh <dir>` runs it
 in about 8 minutes on a quiet Mac): tests 3,811 of 3,811; e2e 161 of 161; journeys 19 OK; flow-audit 44 of 44 budgeted; surface budget 0

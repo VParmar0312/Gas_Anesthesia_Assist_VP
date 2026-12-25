@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0a |
+| Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac; session c0a is done |
 | Updated | 2026-12-25 UTC (the owner's 24 Dec) |
-| Branch | claude/craft-c0a, cut from origin/main at 9226b725 |
-| Last pushed commit | this commit: the triage and the finish-line map (C0a step 5). Before it 488de8fe (step 4) |
-| Last reviewed commit | f718a0eb for app code before this session. Step 3 was read by four independent reviewers before its commit (config, helper and gate, offline crisis proof, the written rule) |
-| Starting checks | On the Mac with the owner's uncommitted `expo-updates` installed: 4,143 tests, e2e 208, journeys 19 OK, `ledger.py check` 0, `test_testflight.py` 12 OK |
-| Row in hand | T-C0a.6: old worktrees removed after the backup, local `main` fast-forwarded, `scripts/gate.sh` run |
-| Next step | Craft session c0a, resume at step 6. Pushed: steps 1 to 5. Step 6: the backup is in `scratch/ultracode/c0a/backup/` (one bundle of 67 `wt/*` branches, 26 patches); remove the worktrees, fast-forward local `main`, run `scripts/gate.sh`. Then 7 (Maestro: not installed on this Mac) and the session end |
-| Uncommitted intentions | None in the tree. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 removes the worktrees |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; Build 0 from `main` after this session |
+| Branch | claude/craft-c0a, cut from origin/main at 9226b725; `main` was fast-forwarded to its tip at the session end |
+| Last pushed commit | this commit: the session end of c0a. Steps: 98821d24, cd2604bc, b9b29d5d, 488de8fe, b7bc13dd |
+| Last reviewed commit | b7bc13dd: two stranger readers and a completeness critic read 9226b725..b7bc13dd; their 13 findings are fixed in this commit, which no second reader has read |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 26 OK; offline crisis check PASS; the rest in HANDOFF section 3. CI is red on main (S-826) |
+| Row in hand | None |
+| Next step | The owner makes Build 0 from `main` (runtime `2.0.0-n0`; publish nothing to it). Then craft session c0b (spikes): the owner stays for the first prebuild and installs one iOS 18 simulator runtime. Build 0 findings go to K1's first round |
+| Uncommitted intentions | None. The stash stays (D-101). The triage working files and the worktree backup are in `scratch/ultracode/c0a/` on the Mac only |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md: Build 0, GAS2-C0A-1 (the Expo sign-in on the Mac), Maestro |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note

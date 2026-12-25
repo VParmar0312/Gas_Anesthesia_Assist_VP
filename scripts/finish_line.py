@@ -4,7 +4,7 @@
 Every open row outside Phase S carries a tag at the start of its Notes cell, written by the intake of 13 Dec 2026:
 [D-59: 2.0 finish line…], [D-59: Moved to 2.x…], [D-59: Moved to 3.0-1…], [D-59: Cut…], [D-59: Later…].
 Rows in Phase S and Phase T are the finish line's own (2.0) unless their tag says "Moved to …". A cell must hold no bar
-character: a row with one is skipped here without a word (S-779 was, until 24 Dec 2026). Prints the counts and the open
+character: an open row with one stops this script with its name (S-779 was skipped without a word until 24 Dec 2026). Prints the counts and the open
 2.0 rows; exits 1 if an open row has no tag.
 
   python3 scripts/finish_line.py [--list]
@@ -31,6 +31,9 @@ def rows(text):
             continue
         cells = [c.strip() for c in line.strip()[1:-1].split("|")]
         if len(cells) != len(header):
+            # A bar character inside a cell. A done row is past counting; an open one must not vanish from the count.
+            if len(cells) > 1 and cells[1] in OPEN:
+                sys.exit(f"An open row holds a bar character in a cell, so it cannot be counted: {cells[0][:70]}")
             continue
         row = dict(zip(header, cells))
         if row.get("Status") in OPEN:

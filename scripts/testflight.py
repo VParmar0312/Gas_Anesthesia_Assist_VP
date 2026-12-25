@@ -117,6 +117,18 @@ def assert_engine(export, engine):
     print(f"Engine in the export: {engine} (read from {len(bundles)} bundle)", flush=True)
 
 
+# One line per file of an export ("<sha256>  ./<path>", paths in byte order), hashed again: the same string from the
+# shell (in the printed command) and from Python (export_digest), so the command can prove the export is unchanged.
+EXPORT_DIGEST_SH = 'find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -d" " -f1'
+
+
+def export_digest(export):
+    files = sorted(("./" + p.relative_to(export).as_posix() for p in export.rglob("*") if p.is_file()),
+                   key=lambda s: s.encode())
+    listing = "".join(f"{hashlib.sha256((export / f).read_bytes()).hexdigest()}  {f}\n" for f in files)
+    return hashlib.sha256(listing.encode()).hexdigest()
+
+
 def update_runtime(engine):
     """What must hold before anything is installed, gated or exported. Returns the runtime string."""
     branch = run("git", "branch", "--show-current", capture=True).strip()
@@ -173,18 +185,18 @@ def update(commit, engine):
                  "Nothing was published. Run update again.")
     export = out / "export"
     unchecked.rename(export)
-    bundles = bundles_of(export)
-    digest = hashlib.sha256(b"".join(b.read_bytes() for b in bundles)).hexdigest()
+    digest = export_digest(export)
     (out / "checked.json").write_text(json.dumps(
         {"commit": head, "engine": engine, "runtimeVersion": runtime, "channel": CHANNEL,
-         "environment": ENVIRONMENT, "bundleSha256": digest}, indent=2) + "\n")
+         "environment": ENVIRONMENT, "exportSha256": digest}, indent=2) + "\n")
     # `eas update` reads the app config again when it publishes (the runtime string, the build profile and the commit
     # in the update come from that moment) and it does not refuse a changed tree. So the command first checks that
-    # the commit, the tree and the bundle's bytes are the ones checked here, and gives the config the same variables.
+    # the commit, the tree and every file of the export are the ones checked here, and gives the config the same
+    # variables.
     guard = " && ".join([
         f'[ "$(git rev-parse HEAD)" = {head} ]',
         '[ -z "$(git status --porcelain --untracked-files=all)" ]',
-        f'[ "$(cat {" ".join(shlex.quote(str(b)) for b in bundles)} | shasum -a 256 | cut -d" " -f1)" = {digest} ]',
+        f'[ "$(cd {shlex.quote(str(export))} && {EXPORT_DIGEST_SH})" = {digest} ]',
     ]) + ' || { echo "The checkout or the export changed since the checks. Run update again."; exit 1; }'
     publish = " ".join(
         ["env"] + [f"-u {name}" for name in sorted(LEFT_OUT - set(variables)) + [MOCK_VARIABLE]] +
@@ -195,7 +207,7 @@ def update(commit, engine):
     print("\n".join([
         "",
         f"Checked: gate GREEN 13 of 13, crisis pages offline, no mock origin, engine {engine}. Export: {export}",
-        f"Commit {commit} · runtime {runtime} · channel {CHANNEL} · bundle sha256 {digest[:16]}",
+        f"Commit {commit} · runtime {runtime} · channel {CHANNEL} · export sha256 {digest[:16]}",
         "",
         "Nothing was published. Only you publish (ops/guides/TESTFLIGHT-LOOP.md, \"Updates\"). Before you do:",
         f"- the build on your phone has runtime {runtime} (ops/BATON.md names each build's runtime string; a build with",

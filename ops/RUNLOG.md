@@ -880,3 +880,15 @@ contrast after these three commits. Next: S-004 stage switch and remembered dism
 - Ledger: 846 / 1188 (811 / 1152 at the start).
 - Paused by the owner (app restart, new model next). Left: S-207 (partial work in scratch/ultracode/wt/s4-t1, unreviewed),
   the END checks and native matrix (scripts in scratch/ultracode/logs, not run), HANDOFF §3. Next: session 5 (D-116).
+
+## Craft session C0a, ground (24 Dec 2026 PST, Claude on the Mac, branch claude/craft-c0a)
+
+- The owner approved `ops/prompts/CRAFT-PROGRAM.md` (D-123). Seven steps, each its own commit: 98821d24 (plan, 33
+  reports, D-123), cd2604bc (Phase T, 139 rows; left-out ideas; retags), b9b29d5d (the update change made safe),
+  488de8fe (D-124 to D-147; program §4 and §5; `--text`), b7bc13dd (triage and finish-line map), then the session end.
+- Agents: 7 report readers and 1 scout; 16 triage readers and checkers, 1 table critic, 3 scouts; 4 reviewers of step 3
+  before its commit; 3 at the session end. No builder: the lead wrote every change.
+- Numbers: tests 4,143 to 4,163; e2e 208; journeys 19 OK; helper tests 12 to 26; gate 13 of 13 on `scripts/gate.sh`.
+  Ledger 1,329 / 1,783 to 1,335 / 1,933. Open 2.0 rows 287 (286 counted; S-779 was hidden) to 410 with Phase T.
+- Not done: nothing on a phone or a simulator; the browser scripts outside the gate; CI is red on main (S-826).
+- Next: Build 0 by the owner; craft session C0b.

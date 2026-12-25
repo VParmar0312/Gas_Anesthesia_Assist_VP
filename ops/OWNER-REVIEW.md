@@ -18,6 +18,33 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Ranked list for the owner • after craft session C0a • 24 December 2026 (25 Dec UTC)
+
+This list replaces the one from 24 December UTC (sessions 6 to 8), which follows it unchanged. Most important first.
+
+| Rank | Item | What you do | What it holds up |
+|---|---|---|---|
+| 1 | **Build 0 and the ten-minute look** | Export a full backup on the phone first. Then `python3 scripts/testflight.py build` from `main` (`ops/guides/TESTFLIGHT-LOOP.md` steps 1 to 4). Look for ten minutes; run phone checks 461 and 463 (`ops/TESTFLIGHT-REVIEW.md`). Publish no update to this build | The first build of the native shell and of the update module on a phone. Findings go to K1's first round |
+| 2 | **GAS2-C0A-1: the Expo sign-in on this Mac** (S-825) | Choose: (a) `eas logout` after each build and each publish; (b) a deny rule for `eas update` in the coding tool's settings; (c) leave it to the rule (default) | Until updates are signed, any process on the Mac can publish JavaScript to tester builds |
+| 3 | **Install Maestro** | `brew install maestro` (not on this Mac on 24 Dec) | The smoke flows of C7 and C13 |
+| 4 | **GAS2-HQ-2: the textbook folder in Drive** (S-103) | As before: Restricted access, then decide about the IDs in this repository | Privacy and copyright; nothing in the build |
+| 5 | **Two letters to send** (S-362) | ASRA and MHAUS, both ready | The answers can take weeks |
+| 6 | **Redeploy `case-build` to gas-dev** | When convenient: `_shared/deidentify.ts` changed in sessions 9 and 10 | A deployed function with older rules can refuse text Gas now allows |
+| 7 | **The icon art** (D-64) | Generate the candidates from `ops/design/icon/PROMPTS.md` and pick | Unit C10.4 |
+| 8 | **Skim the 2.1 list** | `ops/release/FINISH-LINE-MAP.md`, "Moved to 2.1": 24 rows (and L-33, the Expo SDK 59 upgrade, written there from the start). Say an id to pull it back | Nothing |
+| 9 | **Nine rows a checker read as more severe than their own rating** | Same file, "Read as more severe by a checker". If you read the four typed-text ones as severity 4, they join K1's gate | Nothing: all sit in K1 or K2 |
+| 10 | **C0b: stay for the first prebuild; install one iOS 18 simulator runtime** ("Gas 18") | At the start of the next session | Spikes S2, S7 and the version-gated twins |
+
+Answered with the craft program (D-123) and moved to `ops/DECISIONS.md`: GAS2-S4-4 (crisis screens at the largest text:
+D-137). Asked at the Build A pause, each with its default in the plan's §9: the pause list, and with it S-823 (should Gas
+take an update only when no case is in the room).
+
+**GAS2-C0A-1: the Expo sign-in on this Mac (S-825).** Where: `eas login` keeps a session on the Mac; coding sessions
+run here with a shell; updates are unsigned until you decide at the Build A pause. Choices: (a) `eas logout` after each
+build and each publish, signing in again for the next; (b) a deny rule for `eas update` in the coding tool's settings
+(you set it; a session must not change its own permissions); (c) leave it to rule 25 of the rules block. If nothing is
+decided: (c). Nothing is published for Build 0 either way.
+
 ## Ranked list for the owner • after UltraCode sessions 6, 7 and 8 (one sitting) • 24 December 2026 UTC
 
 This list replaces the one from the end of session 5. Most important first; each line names the item that holds the

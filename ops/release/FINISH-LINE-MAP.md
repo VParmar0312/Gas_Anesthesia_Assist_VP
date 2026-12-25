@@ -1,37 +1,37 @@
 # Finish-line map: every open 2.0 row and where it gets done
 
-**Regenerated in craft session C0a, 24 Dec 2026 (step 5 of `ops/prompts/CRAFT-PROGRAM.md`, D-123 and D-143), at commit 488de8fe plus the step 5 edits.** It replaces the map of 18 Dec 2026 (UltraCode session 1). C15.4 regenerates it again.
+**Regenerated in craft session C0a, 24 Dec 2026 (step 5 of `ops/prompts/CRAFT-PROGRAM.md`, D-123 and D-143), at commit b7bc13dd plus the step 5 edits.** It replaces the map of 18 Dec 2026 (UltraCode session 1). C15.4 regenerates it again.
 
-What this is: one line for every ledger row that was open and placed in 2.0 before this session (287 rows: `finish_line.py` printed 286, because row S-779 held real bar characters and was skipped), plus the 12 rows this session added or pulled into 2.0, each with exactly one place. The rows of Phase T (the craft program's own units) are their own place and are not listed again: the ledger holds them in session order.
+What this is: one line for every ledger row that was open and placed in 2.0 before this session (287 rows: `finish_line.py` printed 286, because row S-779 held real bar characters and was skipped), plus the 13 rows this session added or pulled into 2.0, each with exactly one place. The rows of Phase T (the craft program's own units) are their own place and are not listed again: the ledger holds them in session order.
 
 How it was made: eight read-only agents each read 36 rows whole (a frozen copy of the ledger, by line number) against the plan's unit tables and gave each row a severity where it had none and one place; a second agent per batch tried to prove each placement or severity wrong (24 changes proposed); the lead merged them. Where the plan itself names a row, the plan's unit wins. A severity the row states is kept; where a checker read a stated severity as too low, the row keeps its own and says so (listed below). The record of the merge is in `scratch/ultracode/c0a/work/` on the owner's Mac (not in the repository).
 
 Severity scale: 4 = a wrong clinical number, a lost or duplicated case, or privacy (an identifier kept, shown or sent); 3 = blocks a task or misleads; 2 = confusing or slow; 1 = polish. A feature, check or release step is rated by what happens if 2.0 ships without it.
 
-Places: **unit** (a craft unit, K1 and K2 and the proof and launch sessions included; the unit's `T-` row in the ledger names the rows the triage placed with it) · **owner** (an account, a decision still open, a letter, App Store Connect, gas-prod) · **phone list** (the build work is done; a check on a real iPhone is left) · **resident** (the supervised live filing, after C7) · **attending** (the final attending review, D-93) · **2.1** (severity 1 or 2 and no unit touches it; it left 2.0 with this triage).
+Places: **unit** (a craft unit, K1 and K2 and the proof and launch sessions included; the unit's `T-` row in the ledger names the rows the triage placed with it as their first place; a row's own `[Place: …]` tag also lists, after the word also, other units that do part, and those units' rows do not repeat it) · **owner** (an account, a decision still open, a letter, App Store Connect, gas-prod) · **phone list** (the build work is done; a check on a real iPhone is left) · **resident** (the supervised live filing, after C7) · **attending** (the final attending review, D-93) · **2.1** (severity 1 or 2 and no unit touches it; it left 2.0 with this triage).
 
 ## Counts
 
 | Place | Rows |
 |---|---|
-| a craft unit | 214 |
+| a craft unit | 215 |
 | owner | 36 |
 | phone list | 12 |
 | resident | 4 |
 | attending | 9 |
 | moved to 2.1 | 24 |
-| Total | 299 |
+| Total | 300 |
 
 | Severity | Rows | Of them moved to 2.1 |
 |---|---|---|
 | 4 | 11 | 0 |
 | 3 | 66 | 0 |
-| 2 | 143 | 6 |
+| 2 | 144 | 6 |
 | 1 | 79 | 18 |
 
-Rows per session (units of that session): K1 47, C1 5, C2 12, C3 16, K2 20, C4 9, C5 12, C6 11, C7 10, C8 8, C9 17, C10 16, C11 4, C12 4, C13 15, C14 1, C15 7.
+Rows per session (units of that session): K1 48, C1 5, C2 12, C3 16, K2 20, C4 9, C5 12, C6 11, C7 10, C8 8, C9 17, C10 16, C11 4, C12 4, C13 15, C14 1, C15 7.
 
-Rows with no place: 0. Rows that block App Store submission: 96. Phase T rows: 139, of them open: 134.
+Rows with no place: 0. Rows that block App Store submission: 96. Phase T rows: 139, of them open: 132.
 
 ## Every severity 4 and 3 row and its place
 
@@ -166,7 +166,7 @@ Severity 1 or 2, and no unit touches them (D-143). Each row's tag in the ledger 
 
 ## Pulled into 2.0 in this session
 
-K-01, K-03, W-08a and F-11 (the plan names them) and K-28 and Y-11e (found by the triage: a unit builds exactly what the row describes) were retagged from 2.x or 3.0 (D-144). Rows of which a unit builds only part keep their tag and carry a note: K-30, K-44, B-29c, B-29f, E-06a, I-08, P-05. New rows: S-821, S-822, S-823, S-824, S-825, L-34, and L-33 (Expo SDK 59, tagged 2.1 from the start).
+K-01, K-03, W-08a and F-11 (the plan names them) and K-28 and Y-11e (found by the triage: a unit builds exactly what the row describes) were retagged from 2.x or 3.0 (D-144). Rows of which a unit builds only part keep their tag and carry a note: K-30, K-44, B-29c, B-29f, E-06a, I-08, P-05. New rows: S-821 to S-826 and L-34; and L-33 (Expo SDK 59), which was written into 2.1 from the start, so `finish_line.py` counts 25 rows in 2.1: the 24 below and L-33.
 
 ## Rows
 
@@ -465,6 +465,7 @@ K-01, K-03, W-08a and F-11 (the plan names them) and K-28 and Y-11e (found by th
 | S-824 | todo | 2 (C0a) | unit C3.1 | no | From the C0a step 3 review. C3.1 already adds the update id and engine name to About this build. |
 | S-825 | todo | 3 (C0a) | owner | no | GAS2-C0A-1: eas logout after each build or publish, a deny rule for eas update, or leave it to the rule (default). |
 | L-34 | todo | 3 (C0a) | unit C15.4 | yes | C15.4 writes the check (TESTFLIGHT-REVIEW item 463) into the release steps; the owner runs it on the submitted build. |
+| S-826 | todo | 2 (C0a) | unit K1.R | no | Seen in C0a: red on main since before this session; the cause is a time-zone assumption in two tests plus one timing test. The Mac gate has been the only gate. |
 | K-01 | todo | 2 (C0a) | unit C11.1 | no | Retagged into 2.0 (D-144): the short list's F19; the plan names it. |
 | K-03 | todo | 2 (C0a) | unit C11.2 | no | Retagged into 2.0 (D-144): the short list's F19; the plan names it. |
 | W-08a | todo | 2 (C0a) | unit C12.2 | no | Retagged into 2.0 (D-144): the short list's F21; the plan names it. |

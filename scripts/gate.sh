@@ -11,8 +11,8 @@
 #
 # Prints the summary and exits 0 only on "GREEN 13 of 13" with no stopped journey. A step that runs longer than
 # GATE_STEP_SECONDS (default 1800) is stopped and counts as failed. Two gates can run on one Mac only in two checkouts
-# (each rewrites its own expo/dist); give the second GATE_PORT_BASE (default 8311; the a11y and date steps listen on it
-# plus 2 and 4, the other browser steps serve the export without a port).
+# (each rewrites its own expo/dist); give the second GATE_PORT_BASE (default 8311: the browser steps are given it and
+# the four ports after it).
 set -u
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then echo "usage: scripts/gate.sh <checkout> <out dir> [engine]" >&2; exit 2; fi
 R=$(cd "$1" 2>/dev/null && pwd) || { echo "gate: no such checkout: $1" >&2; exit 2; }
@@ -35,7 +35,8 @@ rm -f "$L/summary.txt"
 step() { # step <name> <command...>: run it under a time limit, keep its log, record its exit code and seconds
   local n=$1; shift
   local s; s=$(date +%s)
-  perl -e 'alarm shift; exec @ARGV or exit 127' "$T" "$@" > "$L/$n.log" 2>&1
+  # In its own process group, so that at the limit the step's children (node, Metro, a browser) stop with it.
+  perl -e '$t = shift; $p = fork; if (!$p) { setpgrp(0, 0); exec @ARGV or exit 127 } $SIG{ALRM} = sub { kill "TERM", -$p; sleep 2; kill "KILL", -$p }; alarm $t; waitpid $p, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$T" "$@" > "$L/$n.log" 2>&1
   local rc=$?
   echo "$n rc=$rc $(( $(date +%s) - s ))s" >> "$L/summary.txt"
   return $rc

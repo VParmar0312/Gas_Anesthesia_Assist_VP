@@ -119,6 +119,7 @@ async function settle(page, choose) {
       await go("/");
       await page.waitForURL((u) => new URL(u).pathname === "/today", { timeout: 15000 });
       await waitForScreen(page, "/today");
+      const openedOn = pathOf(page);
       const c = chip(page);
       await c.waitFor({ timeout: 10000 });
       const box = await c.boundingBox();
@@ -130,7 +131,7 @@ async function settle(page, choose) {
       const rows = [];
       for (const [title] of PROTOCOLS) rows.push(await page.getByRole("button", { name: new RegExp(`^${escape(title)}`) }).filter({ visible: true }).count());
       const listed = rows.filter((n) => n === 1).length;
-      console.log(`first launch ever: Gas opens on ${pathOf(page) === "/or/crisis" ? "Today" : "?"}; the Crisis chip is ${onFirstScreen ? "on the first screen, above the tab bar" : "NOT on the first screen"}; 1 tap opens the list; ${listed} of ${PROTOCOLS.length} protocols listed once; errors ${errors.length + consoleErrors.length}`);
+      console.log(`first launch ever: Gas opens on ${openedOn}; the Crisis chip is ${onFirstScreen ? "on the first screen, above the tab bar" : "NOT on the first screen"}; 1 tap opens the list; ${listed} of ${PROTOCOLS.length} protocols listed once; errors ${errors.length + consoleErrors.length}`);
       if (!onFirstScreen) failures.push("first launch: the Crisis chip is not whole above the tab bar (375x667)");
       if (listed !== PROTOCOLS.length) failures.push(`first launch: ${listed} of ${PROTOCOLS.length} protocols are listed once on the crisis list`);
       if (errors.length || consoleErrors.length) failures.push(`first launch: ${errors[0] || consoleErrors[0]}`);

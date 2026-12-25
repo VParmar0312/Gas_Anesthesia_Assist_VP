@@ -193,7 +193,8 @@ the key. Sessions 1 to 11 ran on the text as it stood at commit 9226b725.
 
 ### 4.2 Session start (lead)
 1. **Read:** `AGENTS.md` whole; `ops/BATON.md` whole; `ops/DECISIONS.md` whole; in `ops/HANDOFF.md` the newest block of
-   §2 and §3 "Starting checks" only; this program's §4 and §5; (craft) the craft program's §1 to §5, §8, §9 and the
+   §2 and §3 "Starting checks" only (changed by craft session C0a from "lines 1 to 415": the owner's session prompts
+   say not to read the handoff whole, and the newest state is its first block); this program's §4 and §5; (craft) the craft program's §1 to §5, §8, §9 and the
    section for the session BATON names. Never open `ops/LEDGER.md`, `ops/OWNER-REVIEW.md` or
    `ops/TESTFLIGHT-REVIEW.md` whole: use `python3 scripts/ledger.py summary`, `python3 scripts/finish_line.py --list`
    and `grep -n '^| <id> '`. This is how AGENTS.md Part 2 §1 step 1 is met here.
@@ -397,7 +398,10 @@ build exists, both stay false and their rows stay in progress.
 **Evidence.** Before and after numbers and the commit go into the ledger row. `ledger.py done` only when the close
 test is met. **Close-test marks (craft):** S = checked by the session on the web export or simulator; P = phone list;
 O = owner; A = attending. A P, O or A check is never marked done by a session (rule 16). The simulator has no
-auto-lock, camera, microphone path worth trusting, or haptics: those are P.
+auto-lock, camera, microphone path worth trusting, or haptics: those are P. **Closing an older row (craft):** an id is
+closed by the last unit that names it; earlier units write "part: <what>" in its Notes; the lead reads each row with
+`grep -n '^| <id> '` and appends the row's own close test to the unit's. A row that is already done is never reopened:
+the unit's `T-` row cites it. A row's `[Place: …]` tag (C0a triage) names its unit first and other units after "also".
 
 ### 4.6 Native loop (lead only)
 - **Build** (background command; a foreground call stops at 10 minutes): `export LANG=en_US.UTF-8; cd expo &&
@@ -505,7 +509,9 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
 19. (Craft design rule 12.) Kit components never import expo/components/motion. The root layout installs the engine
     through a MotionProvider; crisis routes (app/(tabs)/or/crisis/**, app/appstore/crisis/**) mount a StaticScope that
     installs none, so the static branch (immediate opacity press, no worklet, no glass, no symbol effect) is the
-    default code path of Button, Check, Row, Symbol and Toast.
+    default code path of Button, Check, Row, Symbol and Toast. A module-graph test on the reanimated export walks
+    every import reachable from those routes and fails on Reanimated, expo-glass-effect, @expo/ui, expo-image effects
+    or the provider's engine file; a render test asserts no animated component mounts under StaticScope.
 20. (Craft design rule 13.) One sheet primitive, one toast (pinned, with an exit), one skeleton per shape, one empty
     state per list.
 21. (Craft design rule 14.) A chart has a headline sentence and one of five forms: ring (Today's pace only), bars,
@@ -515,7 +521,8 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
 24. Clinical display contract (craft program §3.5), for every clinical screen: (1) a dose sentence becomes a table
     only through doseRows (rows rejoin to the verbatim string; a v1 line keeps its written word order); every other
     graphic is a second drawing of a string that stays where it is; each drawn dose maps to exactly one visible
-    source line equal to today's. (2) A graphic is drawn from a hand-checked parse table with a test (every drawn
+    source line equal to today's; one foot only when every row's source is the same string (test over all pages).
+    (2) A graphic is drawn from a hand-checked parse table with a test (every drawn
     number equals the number in its source string); a string that does not parse draws nothing; no zone, band or
     colour ramp the source does not define; a ceiling is never the hero; slate marks; never red outside crisis.
     (3) Graphics are hidden from VoiceOver and the words are read; at accessibility text sizes graphics are not
