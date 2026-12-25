@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0a |
 | Updated | 2026-12-25 UTC (the owner's 24 Dec) |
 | Branch | claude/craft-c0a, cut from origin/main at 9226b725 |
-| Last pushed commit | this commit: the plan, its 33 review reports and D-123 (C0a step 1). App code is still f718a0eb |
+| Last pushed commit | this commit: Phase T (139 rows), the left-out ideas in the plan inbox, retags (C0a step 2). Before it 98821d24 (step 1). App code is still f718a0eb |
 | Last reviewed commit | f718a0eb (unchanged; this session has changed no app code yet) |
 | Starting checks | On the Mac with the owner's uncommitted `expo-updates` installed: 4,143 tests, e2e 208, journeys 19 OK, `ledger.py check` 0, `test_testflight.py` 12 OK |
-| Row in hand | C0a step 2: the Phase T table (136 rows), the left-out ideas to `ops/v3/PLAN-INBOX/`, retags by id |
-| Next step | Craft session c0a, resume at step 2. Pushed: step 1. Then step 3 (the update change made safe), 4 (decisions from D-124, program §4 and §5, `--text`), 5 (triage of the open 2.0 rows), 6 (worktrees, `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
+| Row in hand | T-C0a.3: the update change made safe (`expo-updates` kept, runtime `2.0.0-n0`, updates off in the store profile, `scripts/testflight.py update`, the offline crisis script) |
+| Next step | Craft session c0a, resume at step 3. Pushed: steps 1 and 2. Then 4 (decisions from D-124, program §4 and §5, `--text`), 5 (triage of the 287 open 2.0 rows that existed before Phase T; agents' results are in `scratch/ultracode/c0a/work/`), 6 (worktrees, `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
 | Uncommitted intentions | `expo/app.json`, `expo/package.json` and `expo/package-lock.json` hold the owner's `expo-updates` change; step 3 commits it made safe (D-123, plan §1). Never stash it, never `git add -A` before step 3. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 backs up and removes the worktrees |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; Build 0 from `main` after this session |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
