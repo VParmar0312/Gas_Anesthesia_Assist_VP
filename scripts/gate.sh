@@ -1,0 +1,63 @@
+#!/bin/bash
+# Round gate (ops/prompts/ULTRACODE-PROGRAM.md §4.5; craft program §5 item 9). Thirteen steps, each with its own log and
+# exit code; steps that do not depend on each other run together.
+#
+#   scripts/gate.sh <checkout> <out dir> [engine]
+#
+#   <checkout>  the repository root to gate (this checkout: "." ; a worktree: its path). expo/node_modules must be installed.
+#   <out dir>   where the logs, summary.txt and the iOS export go (a scratch folder; created if absent). One gate per
+#               out dir at a time: a second one is refused.
+#   [engine]    optional motion engine, exported as GAS_MOTION_ENGINE to every step (legacy or reanimated, craft program §3.4).
+#
+# Prints the summary and exits 0 only on "GREEN 13 of 13" with no stopped journey. A step that runs longer than
+# GATE_STEP_SECONDS (default 1800) is stopped and counts as failed. Two gates can run on one Mac only in two checkouts
+# (each rewrites its own expo/dist); give the second GATE_PORT_BASE (default 8311; the a11y and date steps listen on it
+# plus 2 and 4, the other browser steps serve the export without a port).
+set -u
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then echo "usage: scripts/gate.sh <checkout> <out dir> [engine]" >&2; exit 2; fi
+R=$(cd "$1" 2>/dev/null && pwd) || { echo "gate: no such checkout: $1" >&2; exit 2; }
+[ -f "$R/expo/package.json" ] || { echo "gate: $R is not a Gas checkout (no expo/package.json)" >&2; exit 2; }
+[ -d "$R/expo/node_modules" ] || { echo "gate: $R/expo/node_modules is missing; run npm ci in expo/ first" >&2; exit 2; }
+case "${3:-}" in
+  "") ;;
+  legacy|reanimated) export GAS_MOTION_ENGINE="$3" ;;
+  *) echo "gate: engine must be legacy or reanimated (got $3)" >&2; exit 2 ;;
+esac
+mkdir -p "$2" && L=$(cd "$2" && pwd) || { echo "gate: cannot make the out dir: $2" >&2; exit 2; }
+mkdir "$L/.running" 2>/dev/null || { echo "gate: another gate is writing to $L (remove $L/.running if none is)" >&2; exit 2; }
+trap 'rmdir "$L/.running" 2>/dev/null' EXIT
+P=${GATE_PORT_BASE:-8311}
+T=${GATE_STEP_SECONDS:-1800}
+STEPS="typecheck lint test content e2e web ios journeys flow a11y budget overnight datetext"
+export NODE_PATH="$R/expo/node_modules"
+export LANG=${LANG:-en_US.UTF-8}
+rm -f "$L/summary.txt"
+step() { # step <name> <command...>: run it under a time limit, keep its log, record its exit code and seconds
+  local n=$1; shift
+  local s; s=$(date +%s)
+  perl -e 'alarm shift; exec @ARGV or exit 127' "$T" "$@" > "$L/$n.log" 2>&1
+  local rc=$?
+  echo "$n rc=$rc $(( $(date +%s) - s ))s" >> "$L/summary.txt"
+  return $rc
+}
+cd "$R/expo" || exit 2
+step typecheck npm run typecheck & step lint npm run lint & step test npm test & step content npm run content:check & wait
+step e2e npm run test:e2e & step web npx expo export --platform web & step ios npx expo export --platform ios --output-dir "$L/dist-ios" & wait
+cd "$R" || exit 2
+D=expo/dist
+step journeys node scripts/review-journeys.js $D --port "$P" & step flow node scripts/flow-audit.js $D --port $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
+step budget node scripts/surface-budget.js $D & step overnight env TZ=America/New_York node scripts/overnight-audit.js $D --port $((P + 3)) & step datetext node scripts/date-text-check.js $D --port $((P + 4)) & wait
+# A step is green only when the summary holds exactly one line for it and that line says rc=0.
+GREEN=0
+for n in $STEPS; do
+  if [ "$(grep -c "^$n rc=" "$L/summary.txt")" = 1 ] && grep -q "^$n rc=0 " "$L/summary.txt"; then GREEN=$((GREEN + 1)); fi
+done
+STOPS=$(grep -c STOP "$L/journeys.log" 2>/dev/null); STOPS=${STOPS:-0}
+{
+  echo "STOP lines: $STOPS"
+  echo "engine: ${GAS_MOTION_ENGINE:-not set}"
+  echo "commit: $(git -C "$R" rev-parse --short HEAD 2>/dev/null)$([ -z "$(git -C "$R" status --porcelain 2>/dev/null)" ] || echo ' (with uncommitted changes)')"
+} >> "$L/summary.txt"
+if [ "$GREEN" = 13 ] && [ "$STOPS" = 0 ]; then echo "GREEN 13 of 13" >> "$L/summary.txt"; cat "$L/summary.txt"; exit 0; fi
+if [ "$GREEN" = 13 ]; then echo "RED: 13 steps green, but $STOPS journey STOP lines" >> "$L/summary.txt"; else echo "RED $GREEN of 13" >> "$L/summary.txt"; fi
+cat "$L/summary.txt"; exit 1

@@ -15,16 +15,26 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0a |
 | Updated | 2026-12-25 UTC (the owner's 24 Dec) |
 | Branch | claude/craft-c0a, cut from origin/main at 9226b725 |
-| Last pushed commit | this commit: Phase T (139 rows), the left-out ideas in the plan inbox, retags (C0a step 2). Before it 98821d24 (step 1). App code is still f718a0eb |
-| Last reviewed commit | f718a0eb (unchanged; this session has changed no app code yet) |
+| Last pushed commit | this commit: the update change made safe (C0a step 3). Before it cd2604bc (step 2), 98821d24 (step 1) |
+| Last reviewed commit | f718a0eb for app code before this session. Step 3 was read by four independent reviewers before its commit (config, helper and gate, offline crisis proof, the written rule) |
 | Starting checks | On the Mac with the owner's uncommitted `expo-updates` installed: 4,143 tests, e2e 208, journeys 19 OK, `ledger.py check` 0, `test_testflight.py` 12 OK |
-| Row in hand | T-C0a.3: the update change made safe (`expo-updates` kept, runtime `2.0.0-n0`, updates off in the store profile, `scripts/testflight.py update`, the offline crisis script) |
-| Next step | Craft session c0a, resume at step 3. Pushed: steps 1 and 2. Then 4 (decisions from D-124, program §4 and §5, `--text`), 5 (triage of the 287 open 2.0 rows that existed before Phase T; agents' results are in `scratch/ultracode/c0a/work/`), 6 (worktrees, `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
-| Uncommitted intentions | `expo/app.json`, `expo/package.json` and `expo/package-lock.json` hold the owner's `expo-updates` change; step 3 commits it made safe (D-123, plan §1). Never stash it, never `git add -A` before step 3. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 backs up and removes the worktrees |
+| Row in hand | T-C0a.4: decisions D-124 to D-147, program §4 and §5, the rules block, `--text` on `scripts/screenshots.js` |
+| Next step | Craft session c0a, resume at step 4. Pushed: steps 1 to 3. Then 5 (triage of the 287 rows; merged results in `scratch/ultracode/c0a/work/triage_final.json`, applied by `apply_triage.py` and `make_map.py` there), 6 (worktrees: backup made in `scratch/ultracode/c0a/backup/`; remove them, fast-forward local `main`, run `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
+| Uncommitted intentions | Step 4's files are edited and not yet committed: `ops/DECISIONS.md` (D-124 to D-147), `ops/prompts/ULTRACODE-PROGRAM.md`, `scripts/screenshots.js`. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 removes the worktrees |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; Build 0 from `main` after this session |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note
+
+- Craft C0a (24 Dec 2026): **builds and their runtime strings.** No build holds `expo-updates` yet. Build 0 (the owner
+  makes it from `main` after C0a) will be runtime `2.0.0-n0`; nothing is ever published for it. C1.0 raises the string
+  for Build A. The rule: `expo/tests/runtime-version.test.ts` (append an entry, never edit one).
+- Craft C0a: an update is prepared only with `python3 scripts/testflight.py update` on `main`; no session runs an
+  `eas update` command (rules block item 25). The gate is `scripts/gate.sh <checkout> <out dir> [engine]`; one gate
+  per out dir. `scripts/offline-crisis-check.js expo/dist` taps at a person's pace: Gas ignores a second tap that
+  follows a first within a moment.
+- Craft C0a: updates are on only when `EAS_BUILD_PROFILE` is `testflight` or `development` (an EAS build). A build or
+  export made on the Mac has them off, the development variant included.
 
 - Run 144 (Claude): a v1 drug value is corrected in `content/drugChecks.ts` (`corrections`, plus `doseSources` and the
   drug's name in the expected list of `tests/drug-checks.test.ts`), never in `content/appstore/drugs.v1.ts`, which the

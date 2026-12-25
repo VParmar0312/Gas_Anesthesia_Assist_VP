@@ -74,18 +74,42 @@ function tokenAround(text: string, i: number, len: number): string {
   return text.slice(a, b);
 }
 
-export function classifyPort(text: string, i: number): PortOccurrence["kind"] {
+export function classifyPort(text: string, i: number, known: readonly string[] = []): PortOccurrence["kind"] {
   const token = tokenAround(text, i, 4);
   if (token.length >= 32 && /^[0-9a-f]+$/i.test(token)) return "content hash";
+  // Hermes bytecode packs its strings with no separator, so an asset's hash sits fused between other strings there and
+  // is no longer a token of its own. It is still that hash when the export's own asset list names it and the whole
+  // hash lies over these digits.
+  for (const hash of known)
+    for (let k = hash.indexOf("8137"); k >= 0; k = hash.indexOf("8137", k + 1))
+      if (i - k >= 0 && text.startsWith(hash, i - k)) return "content hash";
   if (token.length > 4 && /^[0-9]+$/.test(token)) return "longer number";
   return "unexplained";
 }
 
-function occurrencesIn(text: string, where: string): PortOccurrence[] {
+function occurrencesIn(text: string, where: string, known: readonly string[]): PortOccurrence[] {
   const out: PortOccurrence[] = [];
   for (let i = text.indexOf("8137"); i >= 0; i = text.indexOf("8137", i + 1))
-    out.push({ where, context: JSON.stringify(text.slice(Math.max(0, i - 30), i + 34)), kind: classifyPort(text, i) });
+    out.push({ where, context: JSON.stringify(text.slice(Math.max(0, i - 30), i + 34)), kind: classifyPort(text, i, known) });
   return out;
+}
+
+/** The content hashes an export names as its own asset files (metadata.json: fileMetadata.<platform>.assets[].path). */
+export function assetHashes(dir: string): string[] {
+  try {
+    const meta = JSON.parse(readFileSync(join(dir, "metadata.json"), "utf8")) as {
+      fileMetadata?: Record<string, { assets?: { path?: string }[] }>;
+    };
+    const out = new Set<string>();
+    for (const platform of Object.values(meta.fileMetadata ?? {}))
+      for (const asset of platform.assets ?? []) {
+        const name = (asset.path ?? "").split("/").pop() ?? "";
+        if (/^[0-9a-f]{32,}$/i.test(name)) out.add(name);
+      }
+    return [...out];
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -94,9 +118,10 @@ function occurrencesIn(text: string, where: string): PortOccurrence[] {
  */
 export function portOccurrences(dir: string): PortOccurrence[] {
   const out: PortOccurrence[] = [];
+  const known = assetHashes(dir);
   for (const file of filesUnder(dir)) {
     const rel = relative(dir, file);
-    out.push(...occurrencesIn(rel, `${rel} (name)`), ...occurrencesIn(readFileSync(file, "latin1"), rel));
+    out.push(...occurrencesIn(rel, `${rel} (name)`, known), ...occurrencesIn(readFileSync(file, "latin1"), rel, known));
   }
   return out;
 }
@@ -122,30 +147,51 @@ export function runReleaseMockCheck(log: (line: string) => void = console.log): 
       log(`Mock ACGME origin in release bundle: FAIL (the export exited ${r.status ?? r.signal})`);
       return 1;
     }
-    const files = filesUnder(out);
-    const js = files.filter((f) => f.endsWith(".js") || f.endsWith(".hbc"));
-    if (!js.length) {
-      log("Mock ACGME origin in release bundle: FAIL (the export holds no bundle)");
-      return 1;
-    }
-    const raw = portOccurrences(out);
-    log(`Searched ${files.length} files (${js.length} bundle). Raw "8137" occurrences: ${raw.length}`);
-    for (const o of raw) log(`  ${o.kind}: ${o.where}: ${o.context}`);
-    const hits = mockOriginHits(out);
-    const unexplained = raw.filter((o) => o.kind === "unexplained");
-    if (hits.length || unexplained.length) {
-      log(`Mock ACGME origin in release bundle: FAIL (${hits.length} hits, ${unexplained.length} unexplained "8137")`);
-      for (const h of hits) log(`  hit: ${h}`);
-      return 1;
-    }
-    log(
-      `Mock ACGME origin in release bundle: PASS (no 127.0.0.1:8137, no localhost:8137, no 8137 as a number; ` +
-        `all ${raw.length} raw "8137" sit inside a content hash or a longer number, shown above)`,
-    );
-    return 0;
+    return checkExport(out, log);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
 }
 
-if (require.main === module) process.exitCode = runReleaseMockCheck();
+/**
+ * The search itself, over an export that already exists: `npm run release:mock-check -- --dir <export>` (craft program
+ * C0a step 3). scripts/testflight.py update runs it on the very export it then offers for publishing, so the check and
+ * the published bundle are the same files. An ASCII string is stored as plain bytes in Hermes bytecode too, so the
+ * search holds for a .hbc bundle; the full check above (variable set, no bytecode) stays the proof that a release
+ * build folds the mock branch away.
+ */
+export function checkExport(dir: string, log: (line: string) => void = console.log): number {
+  const files = filesUnder(dir);
+  const js = files.filter((f) => f.endsWith(".js") || f.endsWith(".hbc"));
+  if (!js.length) {
+    log("Mock ACGME origin in release bundle: FAIL (the export holds no bundle)");
+    return 1;
+  }
+  const raw = portOccurrences(dir);
+  log(`Searched ${files.length} files (${js.length} bundle). Raw "8137" occurrences: ${raw.length}`);
+  for (const o of raw) log(`  ${o.kind}: ${o.where}: ${o.context}`);
+  const hits = mockOriginHits(dir);
+  const unexplained = raw.filter((o) => o.kind === "unexplained");
+  if (hits.length || unexplained.length) {
+    log(`Mock ACGME origin in release bundle: FAIL (${hits.length} hits, ${unexplained.length} unexplained "8137")`);
+    for (const h of hits) log(`  hit: ${h}`);
+    return 1;
+  }
+  log(
+    `Mock ACGME origin in release bundle: PASS (no 127.0.0.1:8137, no localhost:8137, no 8137 as a number; ` +
+      `all ${raw.length} raw "8137" sit inside a content hash or a longer number, shown above)`,
+  );
+  return 0;
+}
+
+if (require.main === module) {
+  // No argument: the full check. "--dir <export>": the search over that export. Anything else is refused, so a
+  // mistyped option can never print PASS about a different export.
+  const args = process.argv.slice(2);
+  if (args.length === 0) process.exitCode = runReleaseMockCheck();
+  else if (args.length === 2 && args[0] === "--dir" && args[1]) process.exitCode = checkExport(resolve(args[1]));
+  else {
+    console.error("usage: tsx scripts/release-mock-check.ts [--dir <an existing export>]");
+    process.exitCode = 2;
+  }
+}

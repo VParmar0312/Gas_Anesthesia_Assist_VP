@@ -87,9 +87,42 @@ export const DEV_CLIENT_PLUGIN: [string, Record<string, unknown>] = [
   },
 ];
 
+/**
+ * Craft program C0a step 3 (D-123: the owner's "Keep it, made safe"): over-the-air updates exist on tester builds only.
+ * app.json holds the update address once; this function keeps it, switched on, for a build EAS makes with the
+ * testflight or development profile, and for everything else (production, preview, simulator, a build or export made
+ * on a laptop with no EAS profile, the local development variant included) switches updates off and takes the address
+ * out, so that binary has no update server to ask (Expo.plist: EXUpdatesEnabled false, no EXUpdatesURL) and starts from
+ * the bundle built into it. A launch does not wait for an update check (fallbackToCacheTimeout 0 in app.json), and a
+ * downloaded update is used at the next cold start: Gas's own code never reloads it. The rule for publishing is in
+ * ops/guides/TESTFLIGHT-LOOP.md ("Updates: the rule"); tests/updates-config.test.ts pins all of this, down to what
+ * prebuild writes into Expo.plist.
+ */
+export const UPDATE_PROFILES: readonly string[] = ["testflight", "development"];
+
+export function updatesFor(
+  profile: string,
+  updates: ExpoConfig["updates"],
+): NonNullable<ExpoConfig["updates"]> {
+  if (UPDATE_PROFILES.includes(profile)) return { ...updates, enabled: true };
+  const rest = { ...updates };
+  delete rest.url;
+  return { ...rest, enabled: false };
+}
+
+/** The profile a build reports (S-111, S-113): the EAS profile, or "development" for a local development variant. */
+export function buildProfile(): string {
+  return (
+    process.env.EAS_BUILD_PROFILE ??
+    (process.env.APP_VARIANT === "development" ? "development" : "")
+  );
+}
+
 export default ({ config }: ConfigContext): ExpoConfig =>
   withReleaseTrim({
     ...config,
+    // The EAS profile alone decides: a local build has none (its "development" below is a label for About this build).
+    updates: updatesFor(process.env.EAS_BUILD_PROFILE ?? "", config.updates),
     ...(process.env.APP_VARIANT === "development"
       ? {
           name: "Gas (dev)",
@@ -108,8 +141,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       buildCommit: commit(),
       // S-111: a local development-variant dev client (npx expo run:ios or expo start with APP_VARIANT=development)
       // has no EAS profile; it is a tester build, so it reports "development". Store builds never set APP_VARIANT.
-      buildProfile:
-        process.env.EAS_BUILD_PROFILE ??
-        (process.env.APP_VARIANT === "development" ? "development" : ""),
+      buildProfile: buildProfile(),
     },
   } as ExpoConfig);

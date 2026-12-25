@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { mockOriginHits, portOccurrences } from "../scripts/release-mock-check";
+import { assetHashes, checkExport, mockOriginHits, portOccurrences } from "../scripts/release-mock-check";
 import { fileText, ROOT } from "./helpers/source";
 
 const NAME = "EXPO_PUBLIC_ACGME_MOCK_ORIGIN";
@@ -155,6 +155,52 @@ test("portOccurrences shows every raw 8137 with its context and kind; only a con
   const script = fileText("scripts/release-mock-check.ts");
   assert.match(script, /for \(const o of raw\) log\(`  \$\{o\.kind\}: \$\{o\.where\}: \$\{o\.context\}`\);/, "every raw 8137 is printed");
   assert.match(script, /if \(hits\.length \|\| unexplained\.length\) \{/, "an unexplained 8137 fails the run");
+});
+
+test("checkExport (--dir) reads a Hermes bytecode export: an asset hash fused between strings passes, the port never does", () => {
+  // Craft program C0a step 3: scripts/testflight.py update runs this search on the very export it offers for
+  // publishing. Bytecode has no separators, so an asset hash that holds 8137 is fused with its neighbours there
+  // (seen on the real export: "…darkslatebluevenodda28125b8bb81370fbe5a94b5759731wduqc…").
+  const HASH = "dda28125b8bb81370fbe5a94b5759731";
+  const plant = (bytecode: string, assets: string[]) => {
+    const dir = mkdtempSync(join(tmpdir(), "gas-hbc-"));
+    mkdirSync(join(dir, "_expo/static/js/ios"), { recursive: true });
+    mkdirSync(join(dir, "assets"));
+    for (const a of assets) writeFileSync(join(dir, "assets", a), "jpg");
+    writeFileSync(
+      join(dir, "metadata.json"),
+      JSON.stringify({ version: 0, bundler: "metro", fileMetadata: { ios: { bundle: "_expo/static/js/ios/entry.hbc", assets: assets.map((a) => ({ path: `assets/${a}`, ext: "jpg" })) } } }),
+    );
+    writeFileSync(join(dir, "_expo/static/js/ios/entry.hbc"), bytecode, "latin1");
+    return dir;
+  };
+  const lines: string[] = [];
+  const run = (dir: string) => {
+    lines.length = 0;
+    try {
+      return checkExport(dir, (l) => lines.push(l));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  // The export's own asset, fused between letters and digits: explained, PASS.
+  assert.equal(run(plant(`\u0000\u0001edarkslatebluevenod${HASH}wduqc9\u0002`, [HASH])), 0, lines.join("\n"));
+  assert.ok(lines.some((l) => /content hash: _expo\/static\/js\/ios\/entry\.hbc/.test(l)), "the occurrence is shown with its kind");
+  // The same digits when the export names no such asset: unexplained, FAIL.
+  assert.equal(run(plant(`edarkslatebluevenod${HASH}wduqc9`, [])), 1);
+  assert.ok(lines.some((l) => /1 unexplained "8137"/.test(l)));
+  // Only part of the hash over the digits (the neighbour differs): still unexplained.
+  assert.equal(run(plant(`venod${HASH.slice(0, 20)}Xfbe5a94b5759731wduqc`, [HASH])), 1);
+  // The mock origin fused between letters: a hit, FAIL, also beside a real asset hash.
+  assert.equal(run(plant(`abchttp://127.0.0.1:8137xyz${HASH}`, [HASH])), 1);
+  assert.ok(lines.some((l) => /hit: .*127\.0\.0\.1:8137/.test(l)));
+  // The bare port fused between letters: no pattern hit, but it is an unexplained 8137, FAIL.
+  assert.equal(run(plant("portis8137here", [HASH])), 1);
+  // An export with no bundle is a failure, never a pass.
+  const empty = mkdtempSync(join(tmpdir(), "gas-hbc-"));
+  assert.equal(run(empty), 1);
+  // assetHashes reads only hash-named assets from metadata.json and survives a missing file.
+  assert.deepEqual(assetHashes(join(tmpdir(), "gas-no-such-export")), []);
 });
 
 test("npm run release:check runs the release export check as its own step and keeps both exit codes", () => {

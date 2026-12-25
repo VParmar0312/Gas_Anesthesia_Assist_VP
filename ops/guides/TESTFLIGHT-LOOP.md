@@ -50,7 +50,9 @@ python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" build
 ```
 
 This installs the locked dependencies, runs checks and verifies the checkout again before EAS. It uploads to TestFlight, without submitting
-for public review. Step 2 alone updates server behavior. New app screens need this build.
+for public review. Step 2 alone updates server behavior. A change to the app itself reaches a phone through this
+build or, for JavaScript-only work on a build you already have, through an update you publish (step 5). Anything
+native, and any new surface outside the app, needs this build.
 Testflight-profile builds are never submitted for App Store review: they use gas-dev, and Preferences → About Gas
 shows "testflight build · gas-dev" on them. Only a production-profile build, which uses gas-prod, goes to App Store
 review.
@@ -58,6 +60,77 @@ review.
 **4. Install and verify** — after Apple processes the upload, update Gas in TestFlight. Check the commit in
 Today → Preferences → build information. With a synthetic plan, verify local suggestions offline and, after
 sign-in and consent, the server-backed flow online. Check the case, tools, checklist, log and filing queue.
+
+**5. Between builds: an update over the air (JavaScript only)**
+
+Run block 1 first: it puts this folder on the newest `main` and stops on local changes. Then:
+
+```bash
+python3 "$HOME/Developer/Gas-TestFlight/scripts/testflight.py" update
+```
+
+It works from `main` only and refuses a checkout with changes. It runs the whole gate (`scripts/gate.sh`, 13 steps)
+and the offline crisis check, exports the bundle with the testflight profile's variables and nothing else from your
+shell, checks that same export (no mock ACGME origin; the motion engine asked for: `legacy`, or from craft unit C3.1
+`--engine reanimated`) and prints one command. **It publishes nothing.** The printed command publishes exactly that
+export, with no second bundling, to the `testflight` channel, and refuses if the commit, the checkout or the
+bundle's bytes changed since the checks.
+
+To take the update on the phone: force-quit Gas, open it, leave it open about a minute on Wi-Fi, force-quit it, open
+it again. About this build then shows the update's commit. (How the module downloads and applies an update is read
+from its code; it is first tried on a phone at `ops/TESTFLIGHT-REVIEW.md` item 462.)
+
+**Updates: the rule** (craft program, session C0a step 3; D-128 and D-142):
+
+- **Only you publish.** No session runs an `eas update` command; a session prepares the export and says what it
+  holds. Never type an `eas update` command yourself: run only the one the helper prints. It carries
+  `EAS_BUILD_PROFILE=testflight`; without that, `eas update` and `eas update:roll-back-to-embedded` stop with a
+  configuration error and advise adding `updates.url` by hand. Never follow that advice: the address is kept out of
+  every build but the tester builds on purpose.
+- **The `testflight` channel only.** A build EAS makes with the `testflight` or `development` profile can receive
+  updates. Every other build has updates switched off and holds no update address: the `production` profile, a
+  preview, a simulator build, and anything built on the Mac (`expo/app.config.ts`;
+  `expo/tests/updates-config.test.ts` reads the Expo.plist that prebuild writes).
+- **A testflight build is signed for the store too,** and sits in the same App Store Connect record as a production
+  build. Nothing in the binary stops it being chosen for review. Before Submit for Review, check the chosen build
+  (`ops/TESTFLIGHT-REVIEW.md` item 463): About this build reads "production build", and its Expo.plist has updates
+  off.
+- **What may go out:** a whole session's JavaScript, when that session made no native change (no package, `app.json`,
+  `app.config.ts`, `eas.json` build profile or local-module change), its END gate is green and the runtime string is
+  unchanged.
+- **The runtime string** (`runtimeVersion` in `expo/app.json`, now `2.0.0-n0`) is set by hand. The lead raises the
+  number in the same commit as any native change, and a build loads only updates that carry its own string.
+  `expo/tests/runtime-version.test.ts` fails when what a build is made of changes without it, and when a recorded
+  entry is edited. An `npm audit fix` moves installed packages, so it raises the string and needs a new build before
+  the next update. `ops/BATON.md` names each build's runtime string. Nothing is published for a string no build of
+  yours has.
+- **Never a new surface outside the app** over the air (a widget, a Live Activity, a shortcut, a quick action, a
+  document or share type): those arrive with a build.
+- **When an update is taken.** Gas's own code never reloads it, and a launch does not wait for the update check, so
+  an update is taken only when Gas starts cold. iOS can end Gas in the background during a case; the next opening
+  then runs an update that was downloaded earlier (ledger row S-823). So publish when no case is in the room on a
+  tester's phone, and do not force-quit Gas mid-case to take one.
+- **Unsigned until you decide.** Code signing for updates needs a paid Expo plan and is asked at the Build A pause.
+  Until then these can change the JavaScript on testers' phones: whoever can sign in to the Expo account, any
+  process on this Mac while `eas login` is in force (a coding session can run the command; only this rule stops
+  it), an access token made for the account, and a network whose certificate the phone trusts. Keep two-factor
+  sign-in on; `eas logout` after a build or a publish closes the second door (ledger row S-825).
+- **An update that adds a stored field is never rolled back,** only fixed forward: an older bundle may not read the
+  newer data. A broken update is fixed on `main` and published again with this step. Once an update has drawn its
+  first screen the module does not return to the built-in bundle by itself; that comes back with a reinstall of the
+  build.
+- **The store channel is closed.** If a later decision opens it, it takes fixes, copy, layout and sourced corrections
+  only (App Review Guideline 2.5.2; Apple Developer Program License Agreement 3.3.1(B)).
+- **The EAS environment.** The command names `production`, the environment a testflight build itself uses.
+  Variables stored on EAS for it replace the ones in the command when the config is read, so once, before the first
+  update, run `eas env:list production` in `expo/`: it must show no `APP_VARIANT`, `EAS_BUILD_PROFILE`,
+  `EAS_BUILD_GIT_COMMIT_HASH` or `EXPO_PUBLIC_` name.
+- **What a tester build sends when it checks,** at each cold start, to Expo's update server: the runtime string, the
+  platform, the channel, a random installation id made by Expo's client module (kept on the phone and in its
+  backup), the ids of the bundles it holds and of any that failed to start, headers the server asked it to send
+  back, and after a fatal error near start-up up to 1,024 characters of that error's text. Like any request it shows
+  Expo the phone's IP address, iOS version and language. Downloads of an update's files carry the same id. No case
+  field is sent on purpose; an error's text could quote one, which is ledger row S-821, open, placed in K1 round 1.
 
 ### Existing checkout stopped with “Local changes found”
 
@@ -106,7 +179,8 @@ accepted the first one.
 
 # Testing Gas between sessions, and sending feedback
 
-**For:** the owner. **Updated:** 12 Dec 2026. For a release build follow steps 1–4 above (X-11).
+**For:** the owner. **Updated:** 24 Dec 2026 (step 5 and the update rule, craft session C0a); before that 12 Dec 2026.
+For a release build follow steps 1–4 above (X-11).
 Earlier: 6 Dec 2026 (68th run). **Rows:** B-03e–B-03h, R-04, M-09.
 
 There are three ways to see the newest work, from fastest to most realistic. Use the fast ones often and TestFlight
@@ -270,11 +344,13 @@ This is what `scripts/testflight.py build` runs. The `production` profile points
 
 EAS numbers the build, builds it in the cloud and uploads it to Apple (15–30 min). Apple emails you when it has been
 processed (10–30 min more). Then: TestFlight app → Gas → Update. Check **Today → Preferences, backups & about → About
-this build**: it shows `Version 2.0.0 · commit 037c362 · production build`, matching the final message.
+this build**: it shows `Version 2.0.0 · commit 037c362 · testflight build · gas-dev`, matching the final message
+(a build made with the `production` profile reads "production build").
 
 When to do it: about every 1–2 weeks; when a final message says "TestFlight build recommended"; before showing the
-app to an attending; and at least every 90 days (TestFlight builds expire). Never send a JavaScript-only update
-(`eas update`) to an old build.
+app to an attending; and at least every 90 days (TestFlight builds expire). Never type an `eas update` command
+yourself: run only the one that `python3 scripts/testflight.py update` prints, under the rule in step 5 above. A build made before 24 Dec 2026 (the last was commit 543a38f, 11 Dec) has no update module in it and cannot
+receive one; neither can a build whose runtime string differs.
 
 ---
 
@@ -325,3 +401,5 @@ The form asks for:
 | "Gas (dev)" opens but shows an error screen | Make sure `npx expo start --dev-client` is running and the phone is on the same Wi-Fi |
 | The build never appears in TestFlight | App Store Connect → TestFlight: Apple may be asking the export-compliance question, or still processing |
 | About this build says "commit not recorded" | The build is older than commit `d54655f`; rebuild from `main` |
+| An update broke Gas on a tester's phone | Fix it on `main`, run step 5 again and publish. The built-in bundle comes back only with a reinstall of the build from TestFlight |
+| `eas update` stops with "Cannot automatically write to dynamic config" | It was typed without the helper's variables. Change nothing in `app.json` or `app.config.ts`; run step 5 and use the printed command |
