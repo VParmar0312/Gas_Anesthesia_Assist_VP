@@ -674,10 +674,10 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
-**Now** (craft C0a end, gate `scratch/ultracode/c0a/gate/end2/summary.txt`, 13 of 13, run with `bash scripts/gate.sh . <out dir>`, about 8 minutes):
+**At the C0a end** (gate `scratch/ultracode/c0a/gate/end2/summary.txt`, run on b7bc13dd plus the session-end edits before they were committed, 13 of 13, run with `bash scripts/gate.sh . <out dir>`, about 8 minutes):
 tests 4,163 of 4,163; e2e 208 of 208; journeys 19 OK, 0 stopped; `python3 -B scripts/test_testflight.py` 26 OK;
 `NODE_PATH="$PWD/expo/node_modules" node scripts/offline-crisis-check.js expo/dist` PASS (13 protocols, 2 taps each, slowest 2,469 ms);
-`python3 scripts/ledger.py check` 0; `python3 scripts/finish_line.py` 0 (410 open 2.0 rows, 25 in 2.1). `npx tsx --test tests/updates-config.test.ts`
+`python3 scripts/ledger.py check` 0; `python3 scripts/finish_line.py` 0 (408 open 2.0 rows, 25 in 2.1; the 410 written here at the C0a end was wrong, S-827). `npx tsx --test tests/updates-config.test.ts`
 spawns `expo config` six times (about 4 s). Not run in C0a: the other browser scripts of this section and the native matrix (no screen changed;
 C0b takes the native baseline). `crisis-large-text-check.js` exits 1 until C9.3 builds D-137. CI "Verify app" is red on `main` (S-826).
 

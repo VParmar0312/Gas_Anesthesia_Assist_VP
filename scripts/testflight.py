@@ -175,6 +175,7 @@ def update(commit, engine):
     unchecked = out / "export.unchecked"
     run("npx", "expo", "export", "--output-dir", str(unchecked), "--dump-assetmap", "--platform", "ios", "--clear",
         cwd=ROOT / "expo", env=env)
+    before = export_digest(unchecked)
     # 4. That same export holds no mock ACGME origin (S-165, threat-model row T21).
     run("npx", "tsx", "scripts/release-mock-check.ts", "--dir", str(unchecked), cwd=ROOT / "expo", env=env)
     # 5. And it was built with the engine asked for.
@@ -186,6 +187,9 @@ def update(commit, engine):
     export = out / "export"
     unchecked.rename(export)
     digest = export_digest(export)
+    if digest != before:
+        sys.exit("The export changed while it was being checked, so the checks were not made on these bytes. "
+                 "Nothing was published. Run update again.")
     (out / "checked.json").write_text(json.dumps(
         {"commit": head, "engine": engine, "runtimeVersion": runtime, "channel": CHANNEL,
          "environment": ENVIRONMENT, "exportSha256": digest}, indent=2) + "\n")
@@ -200,7 +204,7 @@ def update(commit, engine):
     ]) + ' || { echo "The checkout or the export changed since the checks. Run update again."; exit 1; }'
     publish = " ".join(
         ["env"] + [f"-u {name}" for name in sorted(LEFT_OUT - set(variables)) + [MOCK_VARIABLE]] +
-        [f"{k}={shlex.quote(v)}" for k, v in sorted(variables.items())] +
+        ["EXPO_NO_DOTENV=1"] + [f"{k}={shlex.quote(v)}" for k, v in sorted(variables.items())] +
         ["eas", "update", "--channel", CHANNEL, "--environment", ENVIRONMENT, "--platform", "ios", "--skip-bundler",
          "--input-dir", shlex.quote(str(export)), "--message", shlex.quote(f"{commit} {engine} runtime {runtime}")])
     command = f"(cd {shlex.quote(str(ROOT / 'expo'))} && {guard}; {publish})"

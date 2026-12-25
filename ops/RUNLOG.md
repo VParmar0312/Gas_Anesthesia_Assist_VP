@@ -889,6 +889,6 @@ contrast after these three commits. Next: S-004 stage switch and remembered dism
 - Agents: 7 report readers and 1 scout; 16 triage readers and checkers, 1 table critic, 3 scouts; 4 reviewers of step 3
   before its commit; 3 at the session end. No builder: the lead wrote every change.
 - Numbers: tests 4,143 to 4,163; e2e 208; journeys 19 OK; helper tests 12 to 26; gate 13 of 13 on `scripts/gate.sh`.
-  Ledger 1,329 / 1,783 to 1,335 / 1,933. Open 2.0 rows 287 (286 counted; S-779 was hidden) to 410 with Phase T.
+  Ledger 1,329 / 1,783 to 1,336 / 1,930 (corrected in C0b, S-827; first written 1,335 / 1,933). Open 2.0 rows 287 (286 counted; S-779 was hidden) to 408 at the session end with Phase T (first written 410).
 - Not done: nothing on a phone or a simulator; the browser scripts outside the gate; CI is red on main (S-826).
 - Next: Build 0 by the owner; craft session C0b.

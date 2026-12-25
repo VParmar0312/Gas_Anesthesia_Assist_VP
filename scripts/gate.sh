@@ -35,8 +35,10 @@ rm -f "$L/summary.txt"
 step() { # step <name> <command...>: run it under a time limit, keep its log, record its exit code and seconds
   local n=$1; shift
   local s; s=$(date +%s)
-  # In its own process group, so that at the limit the step's children (node, Metro, a browser) stop with it.
-  perl -e '$t = shift; $p = fork; if (!$p) { setpgrp(0, 0); exec @ARGV or exit 127 } $SIG{ALRM} = sub { kill "TERM", -$p; sleep 2; kill "KILL", -$p }; alarm $t; waitpid $p, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$T" "$@" > "$L/$n.log" 2>&1
+  # In its own process group, so that at the limit the children in the step's process group (node, Metro) stop with
+  # it; a child that left the group (Playwright starts its browser detached) has 10 s to be closed by its parent.
+  # A step stopped at the limit is rc=124 whatever its own exit code says (a process that handles TERM can exit 0).
+  perl -e '$t = shift; $p = fork; if (!$p) { setpgrp(0, 0); exec @ARGV or exit 127 } $SIG{ALRM} = sub { $late = 1; kill "TERM", -$p; sleep 10; kill "KILL", -$p }; alarm $t; waitpid $p, 0; exit($late ? 124 : ($? & 127 ? 128 + ($? & 127) : $? >> 8))' "$T" "$@" > "$L/$n.log" 2>&1
   local rc=$?
   echo "$n rc=$rc $(( $(date +%s) - s ))s" >> "$L/summary.txt"
   return $rc

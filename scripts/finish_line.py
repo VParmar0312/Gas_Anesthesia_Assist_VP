@@ -32,7 +32,7 @@ def rows(text):
         cells = [c.strip() for c in line.strip()[1:-1].split("|")]
         if len(cells) != len(header):
             # A bar character inside a cell. A done row is past counting; an open one must not vanish from the count.
-            if len(cells) > 1 and cells[1] in OPEN:
+            if OPEN & set(cells):  # any cell: a bar in the Item cell moves the status along
                 sys.exit(f"An open row holds a bar character in a cell, so it cannot be counted: {cells[0][:70]}")
             continue
         row = dict(zip(header, cells))

@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac; session c0a is done |
-| Updated | 2026-12-25 UTC (the owner's 24 Dec) |
-| Branch | claude/craft-c0a, cut from origin/main at 9226b725; `main` was fast-forwarded to its tip at the session end |
-| Last pushed commit | this commit: the session end of c0a. Steps: 98821d24, cd2604bc, b9b29d5d, 488de8fe, b7bc13dd |
-| Last reviewed commit | b7bc13dd: two stranger readers and a completeness critic read 9226b725..b7bc13dd; their 13 findings are fixed in this commit, which no second reader has read |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 26 OK; offline crisis check PASS; the rest in HANDOFF section 3. CI is red on main (S-826) |
-| Row in hand | None |
-| Next step | The owner makes Build 0 from `main` (runtime `2.0.0-n0`; publish nothing to it). Then craft session c0b (spikes): the owner stays for the first prebuild and installs one iOS 18 simulator runtime. Build 0 findings go to K1's first round |
-| Uncommitted intentions | None. The stash stays (D-101). The triage working files and the worktree backup are in `scratch/ultracode/c0a/` on the Mac only |
+| Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0b (spikes), in progress |
+| Updated | 2026-12-25 UTC (the owner's 24 Dec, evening) |
+| Branch | claude/craft-c0b, cut from main at 88ffa40e |
+| Last pushed commit | this commit: the C0a end review's fixes (S-827), first commit of c0b |
+| Last reviewed commit | 88ffa40e: a stranger reader read 2de3187d and 88ffa40e at the start of c0b (8 findings; fixed in this commit as S-827, one left as row S-828) |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 88ffa40e (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 27 OK; `finish_line.py` 409 open 2.0 rows; the rest in HANDOFF section 3. CI is red on main (S-826) |
+| Row in hand | T-C0b.base (native baseline at HEAD: 252 pictures taken in `scratch/ultracode/c0b/native/baseline`, the tap-only states and the index not yet), then T-C0b.0 and the spikes |
+| Next step | Craft session c0b, in progress. Done: start checks, the dev client rebuilt at HEAD (prebuild 28 s, build 184 s), the scripted baseline matrix, the prep workflow (pins re-read, 13 spike protocols and `STACK-PLAN.md` under `scratch/ultracode/c0b/prep/`, the dark palette table under `scratch/ultracode/c0b/hex/`). Not done: every spike (rows T-S1 to T-S13), worktree B, the palette table in `ops/design/FLOWLINE-2.md`. No iOS 18 simulator runtime is installed: every iOS 18 step stays open. The owner still makes Build 0 from `main` (his phone only: S-821) |
+| Uncommitted intentions | None in the repository. `expo/ios` was regenerated at HEAD (git-ignored). The stash stays (D-101) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md: Build 0, GAS2-C0A-1 (the Expo sign-in on the Mac), Maestro |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

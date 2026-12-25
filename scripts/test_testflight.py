@@ -144,7 +144,7 @@ case "${0##*/}" in
     echo '{}' > supabase/.temp/linked-project.json
     ;;
   npm|eas) test -f eas.json
-    if [ "${0##*/} ${1-}" = "eas update" ]; then echo "eas saw profile=${EAS_BUILD_PROFILE-unset} variant=${APP_VARIANT-unset} mock=${EXPO_PUBLIC_ACGME_MOCK_ORIGIN-unset} hash=${EAS_BUILD_GIT_COMMIT_HASH-unset}" >> "$CALLS"; fi
+    if [ "${0##*/} ${1-}" = "eas update" ]; then echo "eas saw profile=${EAS_BUILD_PROFILE-unset} variant=${APP_VARIANT-unset} mock=${EXPO_PUBLIC_ACGME_MOCK_ORIGIN-unset} dotenv=${EXPO_NO_DOTENV-unset} hash=${EAS_BUILD_GIT_COMMIT_HASH-unset}" >> "$CALLS"; fi
     if [ "$*" = "${NPM_FAILS-}" ]; then echo "stub: FAIL"; exit 1; fi
     if [ "$*" = ci ]; then mkdir -p node_modules; echo '{}' > node_modules/.package-lock.json; fi
     ;;
@@ -295,7 +295,7 @@ esac
         code, lines, _ = self.publish(command)
         self.assertEqual(code, 0)
         self.assertEqual(len([c for c in lines if c.startswith("eas update ")]), 1)
-        self.assertIn("eas saw profile=testflight variant=unset mock=unset hash=unset", lines)
+        self.assertIn("eas saw profile=testflight variant=unset mock=unset dotenv=1 hash=unset", lines)
         # A new file in the checkout: refused, eas not run.
         (self.root / "expo/new.ts").write_text("x")
         code, lines, said = self.publish(command)
@@ -419,12 +419,13 @@ class GateTest(unittest.TestCase):
 case "${0##*/} $*" in
   "$FAIL_STEP") echo "stub: failed"; exit 1 ;;
   "$SLOW_STEP") sh -c "sleep 4; echo late > '$LATE_MARK'" ;;
+  "$TRAP_STEP") trap 'exit 0' TERM; sleep 30 & wait ;;
 esac
 case "$*" in *review-journeys*) if [ -n "${STOPS-}" ]; then echo "STOP at step 3"; fi ;; esac
 exit 0
 """)
             stub.chmod(0o755)
-        self.env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAIL_STEP": "", "SLOW_STEP": "",
+        self.env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"], "FAIL_STEP": "", "SLOW_STEP": "", "TRAP_STEP": "",
                     "LATE_MARK": str(home / "late-mark")}
 
     def gate(self, *args, **variables):
@@ -457,6 +458,12 @@ exit 0
         # The step's children stop with it: nothing the slow step would have written later appears.
         time.sleep(5)
         self.assertFalse((self.out.parent / "late-mark").exists())
+
+    def test_a_step_that_exits_0_when_stopped_at_the_limit_still_fails(self):
+        result = self.gate(str(self.checkout), str(self.out), TRAP_STEP="npm run lint", GATE_STEP_SECONDS="1")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("lint rc=124 ", result.stdout)
+        self.assertIn("RED 12 of 13", result.stdout)
 
     def test_wrong_arguments_and_a_second_gate_on_one_folder_are_refused(self):
         self.assertEqual(self.gate().returncode, 2)
