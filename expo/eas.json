@@ -8,6 +8,7 @@
       "node": "22.23.5",
       "env": {
         "EXPO_NO_TELEMETRY": "1",
+        "GAS_MOTION_ENGINE": "legacy",
         "EXPO_PUBLIC_SUPABASE_URL": "https://ahcrfvhhxblbvpfqkjov.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_OP3Hxp1RywIpC-gygWsyaA_BrwOfSjW"
       }

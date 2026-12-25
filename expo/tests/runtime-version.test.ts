@@ -36,6 +36,12 @@ export const RUNTIMES: { runtime: string; inputs: string; since: string }[] = [
     inputs: "cae5eba5b051ae7cd8fa22c5d5bdc0d896b65ef5fe90327e222c0294ea97c73c",
     since: "craft C0a step 3, 24 Dec 2026: expo-updates added; the first build with it is Build 0",
   },
+  {
+    runtime: "2.0.0-n1",
+    inputs: "262d9e5246f6e450c8a076bb1fb294fee48a3073a160f05bd7d298d9c8bae7e2",
+    since:
+      "craft C1.0, 25 Dec 2026: Build A's native set (Expo 58.1.5 pins, @expo/ui, expo-image, expo-glass-effect, expo-keep-awake, expo-sharing, expo-store-review, Reanimated 4.7.1 and Worklets 0.13.3 as direct dependencies, the local module gas-system, splash colours, GAS_MOTION_ENGINE in eas.json)",
+  },
 ];
 
 /** app.json keys that never reach the native project or the update protocol. Everything else is fingerprinted. */

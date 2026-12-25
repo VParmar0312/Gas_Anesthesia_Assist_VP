@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c1 (started 25 Dec 2026 18:07 UTC on the owner's word: Start and complete session C1) |
-| Updated | 2026-12-25 UTC, C1 round 1 applied |
+| Updated | 2026-12-25 UTC, C1.0 committed |
 | Branch | claude/craft-c1 (from main ad6bcd67) |
-| Last pushed commit | this commit: C1.R (review-status wording off Library pages, 4 -> 0; S-833 papercuts placed; S-847). Before it: ad6bcd67 (C0b session end) |
+| Last pushed commit | this commit: C1.0 (native set A, runtime 2.0.0-n1, gas-system). Before it: 31ea7544 (C1.R), ad6bcd67 (C0b end) |
 | Last reviewed commit | fc15ef4c plus the session-end edits before they were committed: three stranger readers at the C0b end (commits, records against the ledger, completeness), each finding checked by a second reader: 43 findings, 1 refuted, the rest fixed in this commit or made rows S-840 to S-846. The session-end commit itself has not been read by a second reader |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 9733d112 plus documentation edits (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 28 OK; `finish_line.py` 411 open 2.0 rows; the rest in HANDOFF section 3. CI is red on main (S-826) |
-| Row in hand | T-C1.0 (native set A, lead alone): packages installed, gas-system module made, runtime string raised to 2.0.0-n1, prebuild done, simulator build running; all of it uncommitted in the working tree |
-| Next step | Craft session c1, resume at round 2 (C1.0). Pushed: round 1 (not yet gated: the round gate runs with C1.0, D-107). Then R3 C1.1, R4 C1.2 then C1.3, R5 C1.4. Scout briefs for all five builder units: scratch/ultracode/c1/scout/<unit>.json (on this Mac). K1 has not run: its rows, S-821 among them, are still todo |
-| Uncommitted intentions | C1.0 in the working tree: expo/package.json, package-lock.json, app.json (splash colours, runtime 2.0.0-n1), eas.json (GAS_MOTION_ENGINE legacy), expo/modules/gas-system/, tests/runtime-version.test.ts (entry n1). If the session is cut here: run the gate, then commit them as C1.0 or git checkout them and rm -r expo/modules |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 on C1.R plus C1.0 (scratch/ultracode/c1/gate/r2: tests 4,165, e2e 208, journeys 19 OK); e2e can fail once under load (filing-stuck, a navigation race) and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
+| Row in hand | T-C1.0: committed; left: the native matrix on the new binary and the whole-diff read before main moves |
+| Next step | Craft session c1, resume at round 3 (C1.1). Pushed: rounds 1 and 2 (gated together, green; main not yet moved: the whole-diff read and the native matrix come first). Then R4 C1.2 then C1.3, R5 C1.4. Scout briefs: scratch/ultracode/c1/scout/<unit>.json. The simulators hold the C1.0 development client (runtime 2.0.0-n1); expo/ios is regenerated (git-ignored). K1 has not run: its rows, S-821 among them, are still todo |
+| Uncommitted intentions | None |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md: the C0b list (GAS2-C0B-1 lists, GAS2-C0B-2 the 1.2 MB baseline, GAS2-C0B-3 to 6, the iOS 18 runtime, phone checks), then the C0a list (Build 0, GAS2-C0A-1, Maestro) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
