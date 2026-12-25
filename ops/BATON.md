@@ -15,12 +15,12 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0b (spikes), in progress |
 | Updated | 2026-12-25 UTC (the owner's 24 Dec, evening) |
 | Branch | claude/craft-c0b, cut from main at 88ffa40e |
-| Last pushed commit | this commit: the C0a end review's fixes (S-827), first commit of c0b |
+| Last pushed commit | this commit: T-C0b.hex done (the palette table in `ops/design/FLOWLINE-2.md`). Before it: 7c557530 (S-827) |
 | Last reviewed commit | 88ffa40e: a stranger reader read 2de3187d and 88ffa40e at the start of c0b (8 findings; fixed in this commit as S-827, one left as row S-828) |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 88ffa40e (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 27 OK; `finish_line.py` 409 open 2.0 rows; the rest in HANDOFF section 3. CI is red on main (S-826) |
-| Row in hand | T-C0b.base (native baseline at HEAD: 252 pictures taken in `scratch/ultracode/c0b/native/baseline`, the tap-only states and the index not yet), then T-C0b.0 and the spikes |
-| Next step | Craft session c0b, in progress. Done: start checks, the dev client rebuilt at HEAD (prebuild 28 s, build 184 s), the scripted baseline matrix, the prep workflow (pins re-read, 13 spike protocols and `STACK-PLAN.md` under `scratch/ultracode/c0b/prep/`, the dark palette table under `scratch/ultracode/c0b/hex/`). Not done: every spike (rows T-S1 to T-S13), worktree B, the palette table in `ops/design/FLOWLINE-2.md`. No iOS 18 simulator runtime is installed: every iOS 18 step stays open. The owner still makes Build 0 from `main` (his phone only: S-821) |
-| Uncommitted intentions | None in the repository. `expo/ios` was regenerated at HEAD (git-ignored). The stash stays (D-101) |
+| Row in hand | T-C0b.base (252 scripted pictures in `scratch/ultracode/c0b/native/baseline`; tap-only states and the look-through running), T-C0b.0 and the worktree A spikes (S1 bytes and web, S5, S6, S10, S13) running in workflow `c0b-spikes-a` |
+| Next step | Craft session c0b, in progress. Done: start checks, the dev client rebuilt at HEAD, the scripted baseline, the prep workflow (`scratch/ultracode/c0b/prep/`: 13 protocols, `STACK-PLAN.md`), T-C0b.hex. Running: worktree A spikes and worktree B to its stack state B1 (`scratch/ultracode/wt/c0b-A`, `c0b-B`, branches `wt/c0b-A`, `wt/c0b-B`, never merged). Then the lead: one prebuild and Debug build of B, the Release bundles for S1 and S12, the B spikes two devices at a time (`STACK-PLAN.md` 5.6), results into rows T-S1 to T-S13. No iOS 18 simulator runtime is installed: every iOS 18 step stays open. The owner still makes Build 0 from `main` (his phone only: S-821) |
+| Uncommitted intentions | None in the repository. Two throwaway worktrees under `scratch/ultracode/wt/` (removed at the session end). `expo/ios` was regenerated at HEAD (git-ignored). The stash stays (D-101) |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md: Build 0, GAS2-C0A-1 (the Expo sign-in on the Mac), Maestro |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
