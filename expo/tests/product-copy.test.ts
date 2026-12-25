@@ -58,6 +58,41 @@ test("no review-status or owner-question text appears in product source", () => 
 });
 
 /**
+ * C1.R (S-833, D-51): review-status wording that the line scan above cannot see, because a sentence in JSX may wrap
+ * over two lines (features/DrugDetail.tsx did). Each string literal and JSX text is read whole, with its white space
+ * collapsed. The trailing \b keeps the plural in a code comment or a longer word out; comments are not scanned at all.
+ */
+const reviewWording = /reference draft|source reconciliation\b|source-review checklist/i;
+
+function reviewWordingHits(file: string): { line: number; text: string }[] {
+  return copyStrings(file)
+    .map((s) => ({ line: s.line, text: s.text.replace(/\s+/g, " ").trim() }))
+    .filter((s) => reviewWording.test(s.text));
+}
+
+test("C1.R: no reference-draft, source-reconciliation or source-review-checklist wording in product strings", () => {
+  const hits: string[] = [];
+  let scanned = 0;
+  for (const dir of dirs) {
+    for (const file of files(join(root, dir))) {
+      scanned += copyStrings(file).length;
+      for (const { line, text } of reviewWordingHits(file))
+        hits.push(`${relative(root, file).split("\\").join("/")}:${line}: ${text.slice(0, 120)}`);
+    }
+  }
+  assert.ok(scanned > 1000, `scanned ${scanned} strings`);
+  assert.deepEqual(hits, []);
+});
+
+test("C1.R: the scanner finds the wording across a line break and ignores a comment and the plural", () => {
+  const probe = join(__dirname, "fixtures", "c1r-probe.tsx");
+  assert.deepEqual(
+    reviewWordingHits(probe).map((s) => s.text),
+    ["ADULT REFERENCE DRAFT", "checked. Source reconciliation only.", "Guided source-review checklist."],
+  );
+});
+
+/**
  * C-28 (D-51): the AI works in the background. Model and vendor names appear only where the rules require disclosure:
  * the per-feature consent text (content/aiConsent.ts, shown by features/AiConsent.tsx and features/AiAsk.tsx), the
  * E-23 details sheet (features/ResultDetails.tsx, which prints the model id the server returned) and the privacy policy

@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody: craft session C0b (spikes) ended on 25 Dec 2026 and is merged to `main`. The next holder runs craft session C1 (`ops/prompts/CRAFT-PROGRAM.md` section 13 prompt) |
-| Updated | 2026-12-25 UTC, C0b session end |
-| Branch | main (fast-forwarded from claude/craft-c0b at the session end) |
-| Last pushed commit | this commit: the C0b session end (end-review fixes, rows S-840 to S-846, owner questions GAS2-C0B-3 to 6, spike code and protocols kept under `ops/spikes/c0b/`, one new test in `scripts/test_testflight.py`). Before it: fc15ef4c (T-S9, T-C0b.base), 9733d112 (T-S1, T-S3, T-S4, T-S8, T-S12), efabcf39 (T-S2, T-S11), 4c074cb2 (T-S7), d57b3efc (T-S13), ea7efe7a (T-C0b.0, T-S5, T-S6, T-S10), 43263c6d (T-C0b.hex), 7c557530 (S-827) |
+| Held by | UltraCode craft program, Claude on the Mac, session c1 (started 25 Dec 2026 18:07 UTC on the owner's word: Start and complete session C1) |
+| Updated | 2026-12-25 UTC, C1 round 1 applied |
+| Branch | claude/craft-c1 (from main ad6bcd67) |
+| Last pushed commit | this commit: C1.R (review-status wording off Library pages, 4 -> 0; S-833 papercuts placed; S-847). Before it: ad6bcd67 (C0b session end) |
 | Last reviewed commit | fc15ef4c plus the session-end edits before they were committed: three stranger readers at the C0b end (commits, records against the ledger, completeness), each finding checked by a second reader: 43 findings, 1 refuted, the rest fixed in this commit or made rows S-840 to S-846. The session-end commit itself has not been read by a second reader |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 9733d112 plus documentation edits (4,163 tests, e2e 208, journeys 19 OK); `python3 -B scripts/test_testflight.py` 28 OK; `finish_line.py` 411 open 2.0 rows; the rest in HANDOFF section 3. CI is red on main (S-826) |
-| Row in hand | None. C0b closed T-C0b.0, T-C0b.hex, T-C0b.base and T-S1 to T-S13 |
-| Next step | Craft session C1. Before its builders start, read: `ops/OWNER-REVIEW.md` top section (GAS2-C0B-1 to GAS2-C0B-6, each with a default), S-843 (Build A's install list), S-831 (lists), S-844 (launch readout). Spike verdicts: go S10, S12; go with conditions S1, S2, S3 sheets, S4b, S5, S6, S7, S8, S9, S11; no-go S13 (`VirtualList`), S4 (card zoom), the keyboard library in sheets. Records `ops/spikes/c0b/<id>.md`; protocols `ops/spikes/c0b/protocols/`; code kept from the deleted worktrees `ops/spikes/c0b/code/` (reference only). **Native baseline at HEAD: `scratch/ultracode/c0b/native/baseline/` (312 pictures, on this Mac only), index `ops/spikes/c0b/BASELINE-INDEX.md`, recipe `ops/spikes/c0b/native-matrix-c0b.sh` and `BASELINE-TAPS.md`.** No iOS 18 simulator runtime is installed: every iOS 18 step is open (S-840). The owner still makes Build 0 from `main` (his phone only: S-821) |
-| Uncommitted intentions | None. The three C0b worktrees and the candidate apps are deleted; the simulators hold the HEAD development client; `expo/ios` was regenerated at HEAD (git-ignored). The stash stays (D-101) |
+| Row in hand | T-C1.0 (native set A, lead alone): packages installed, gas-system module made, runtime string raised to 2.0.0-n1, prebuild done, simulator build running; all of it uncommitted in the working tree |
+| Next step | Craft session c1, resume at round 2 (C1.0). Pushed: round 1 (not yet gated: the round gate runs with C1.0, D-107). Then R3 C1.1, R4 C1.2 then C1.3, R5 C1.4. Scout briefs for all five builder units: scratch/ultracode/c1/scout/<unit>.json (on this Mac). K1 has not run: its rows, S-821 among them, are still todo |
+| Uncommitted intentions | C1.0 in the working tree: expo/package.json, package-lock.json, app.json (splash colours, runtime 2.0.0-n1), eas.json (GAS_MOTION_ENGINE legacy), expo/modules/gas-system/, tests/runtime-version.test.ts (entry n1). If the session is cut here: run the gate, then commit them as C1.0 or git checkout them and rm -r expo/modules |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md: the C0b list (GAS2-C0B-1 lists, GAS2-C0B-2 the 1.2 MB baseline, GAS2-C0B-3 to 6, the iOS 18 runtime, phone checks), then the C0a list (Build 0, GAS2-C0A-1, Maestro) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { useCaseRouter } from "./case/usePageCase";
 import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
-import { Panel, Badge } from "../components/ui/clinical";
+import { Panel } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
 import { AddToCase } from "./case/AddToCase";
 import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
@@ -14,11 +14,10 @@ export default function Labs() {
       actions={<FavoriteIcon id="labs" />}
     >
       <FavoriteRefused id="labs" />
-      <Badge label="ADULT REFERENCE DRAFT" />
       <Notice caution>
-        Source reconciliation is not independent clinical approval. Ranges are
-        laboratory-specific examples, not treatment thresholds. Use the actual
-        laboratory report and local escalation pathway for urgent results.
+        Ranges are laboratory-specific examples, not treatment thresholds. Use
+        the actual laboratory report and local escalation pathway for urgent
+        results.
       </Notice>
       <Panel
         title="ABG, one step at a time"

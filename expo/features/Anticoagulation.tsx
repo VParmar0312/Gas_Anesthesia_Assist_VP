@@ -41,9 +41,8 @@ export default function Anticoagulation() {
       <FavoriteRefused id="anticoag" />
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" />
       <Notice caution>
-        Guided source-review checklist. Choosing an agent shows its hold,
-        restart and lab check from the anticoagulation table. This screen
-        cannot clear a block or a restart.
+        Choosing an agent shows its hold, restart and lab check from the
+        anticoagulation table. This screen cannot clear a block or a restart.
       </Notice>
       <Panel title="1 / Medication & dose context" icon="pill" tone="slate">
         <Choice

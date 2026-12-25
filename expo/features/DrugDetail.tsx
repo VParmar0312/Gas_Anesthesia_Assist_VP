@@ -319,8 +319,7 @@ export default function DrugDetail(
               {mode === "learn" && s.fact && (
                 <Txt role="secondary" muted>
                   {s.fact.formulation} · {s.fact.route} · {s.fact.context}. Label §
-                  {s.fact.sourceSection}; checked {s.fact.checked}. Source
-                  reconciliation only.
+                  {s.fact.sourceSection}; checked {s.fact.checked}.
                 </Txt>
               )}
             </SectionRow>
