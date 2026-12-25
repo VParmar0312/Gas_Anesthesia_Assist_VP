@@ -12,17 +12,17 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude Opus 5.6 on the Mac; S-807, S-808 and S-818 are closed |
-| Updated | 2026-12-24 UTC |
-| Branch | claude/ultracode-s6, cut from main at 750681c9 |
-| Last pushed commit | this docs commit. App code: f718a0eb, gate 13 of 13; `main` was moved to it |
-| Last reviewed commit | f718a0eb. Six independent reads of S-807, S-808 and S-818 (af4afe5d on). Read by the lead only: S-740 and S-772, S-787 to S-793 |
-| Starting checks | 4,143 tests; the rest in HANDOFF section 3 |
-| Row in hand | None |
-| Next step | S-817 (a relative's name takes the "yo" of the age), S-819 and S-820 (ages and weights still read wrong), then S-776 to S-781 (attending and names), S-795 (set-up pages at the largest text), S-797 (a refused restore on a sound list) |
-| Uncommitted intentions | None. To look at on a simulator: a note added to a case ("mom 31F 82 kg") and its undo, "1 case not counted", the open question on a filed case, S-726. Nothing was tried on the live ACGME form (S-459) |
-| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md |
-| Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row |
+| Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0a |
+| Updated | 2026-12-25 UTC (the owner's 24 Dec) |
+| Branch | claude/craft-c0a, cut from origin/main at 9226b725 |
+| Last pushed commit | this commit: the plan, its 33 review reports and D-123 (C0a step 1). App code is still f718a0eb |
+| Last reviewed commit | f718a0eb (unchanged; this session has changed no app code yet) |
+| Starting checks | On the Mac with the owner's uncommitted `expo-updates` installed: 4,143 tests, e2e 208, journeys 19 OK, `ledger.py check` 0, `test_testflight.py` 12 OK |
+| Row in hand | C0a step 2: the Phase T table (136 rows), the left-out ideas to `ops/v3/PLAN-INBOX/`, retags by id |
+| Next step | Craft session c0a, resume at step 2. Pushed: step 1. Then step 3 (the update change made safe), 4 (decisions from D-124, program §4 and §5, `--text`), 5 (triage of the open 2.0 rows), 6 (worktrees, `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
+| Uncommitted intentions | `expo/app.json`, `expo/package.json` and `expo/package-lock.json` hold the owner's `expo-updates` change; step 3 commits it made safe (D-123, plan §1). Never stash it, never `git add -A` before step 3. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 backs up and removes the worktrees |
+| Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; Build 0 from `main` after this session |
+| Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note
 
