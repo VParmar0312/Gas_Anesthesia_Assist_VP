@@ -3,7 +3,7 @@
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/screenshots.js expo/dist --out <dir> [--routes /today,/log] [--sizes se,15,promax]
- *        [--schemes light,dark] [--scale 2] [--json report.json] [--scene demo|v1]
+ *        [--schemes light,dark] [--scale 2] [--json report.json] [--scene demo|v1] [--text default,largest]
  *
  * Sizes (CSS points = iOS points): iPhone SE (3rd gen) 375x667, iPhone 15 393x852, iPhone 15 Pro Max 430x932.
  * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
@@ -11,12 +11,17 @@
  * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, and words
  * wider than their box (they wrap mid-word).
  * --scene (U1.2, S-072) seeds a whole synthetic scene (expo/content/devScenes.ts) instead of the twelve-case log.
+ * --text (craft program C0a): "default", "largest" or both. "largest" is the largest accessibility text (AX5, 3.571),
+ * emulated as scripts/screen-measures.js does for --ax5: the app is told the size, so it takes its own large-text
+ * layouts, and each text is then grown as iOS grows it (capped texts to their cap). Those shots end in __largest.png.
+ * It is an emulation: line breaks on a phone can differ, and the lead's native check is the proof.
  * Uses the Playwright and Chromium the cloud image provides. Output belongs in a scratch directory, not the repo.
  */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
+const { AX5, serveExport, scaleText } = require("./screen-measures");
 const { chromium } = require("playwright");
 
 const PORT = require("./port-arg")(8099); // --port <n>, 0 = any free port
@@ -28,7 +33,7 @@ const opt = (name, dflt) => {
 };
 const out = opt("out", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>] [--scene demo|v1]");
+  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>] [--scene demo|v1] [--text default,largest]");
   process.exit(2);
 }
 
@@ -71,6 +76,8 @@ const scale = Number(opt("scale", "2"));
 const jsonOut = opt("json", null);
 const sceneName = opt("scene", null);
 if (sceneName && !["demo", "v1"].includes(sceneName)) throw Error(`unknown scene ${sceneName}; use demo or v1`);
+const texts = opt("text", "default").split(",");
+for (const text of texts) if (!["default", "largest"].includes(text)) throw Error(`unknown text size ${text}; use default or largest`);
 
 /** Twelve synthetic cases in the stored shape (content/cases.ts isCases); no patient data. */
 function syntheticCases() {
@@ -160,6 +167,9 @@ const settle = (page) =>
 
 server.listen(PORT, async () => {
   fs.mkdirSync(out, { recursive: true });
+  // --text largest: a second server hands the app the largest text size (any free port).
+  const large = texts.includes("largest") ? serveExport(dist, AX5) : null;
+  if (large) await new Promise((r) => large.listen(0, r));
   const browser = await chromium.launch();
   // Storage keys and values set once per browser context, before the app starts.
   const seed = sceneName
@@ -167,8 +177,9 @@ server.listen(PORT, async () => {
     : { "gas:cases:v1": JSON.stringify(syntheticCases()) };
   const shots = [];
   try {
-    for (const scheme of schemes) {
+    for (const text of texts) for (const scheme of schemes) {
       for (const size of sizes) {
+        const port = (text === "largest" ? large : server).address().port;
         const ctx = await browser.newContext({
           viewport: { width: size.width, height: size.height },
           deviceScaleFactor: scale,
@@ -186,18 +197,19 @@ server.listen(PORT, async () => {
           const errors = [];
           const onError = (e) => errors.push(e.message);
           page.on("pageerror", onError);
-          await page.goto(`http://localhost:${server.address().port}${route}`, { waitUntil: "networkidle" });
+          await page.goto(`http://localhost:${port}${route}`, { waitUntil: "networkidle" });
           await waitForScreen(page, route);
+          if (text === "largest") await scaleText(page, AX5);
           await settle(page);
-          const file = `${slug(route)}__${size.key}__${scheme}.png`;
+          const file = `${slug(route)}__${size.key}__${scheme}${text === "largest" ? "__largest" : ""}.png`;
           await page.screenshot({ path: path.join(out, file) });
           const found = await layoutFindings(page);
           page.off("pageerror", onError);
-          const shot = { route, size: size.key, scheme, file, pageErrors: errors.length, ...found };
+          const shot = { route, size: size.key, scheme, text, file, pageErrors: errors.length, ...found };
           shots.push(shot);
           const flag = errors.length || found.overflowX || found.cut.length || found.broken.length ? "  <- check" : "";
           const words = found.broken.map((b) => b.word).join(", ");
-          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length}${flag}${words ? ` (${words})` : ""}`);
+          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)}${texts.length > 1 || text === "largest" ? ` ${text.padEnd(7)}` : ""} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length}${flag}${words ? ` (${words})` : ""}`);
         }
         await ctx.close();
       }
@@ -205,12 +217,13 @@ server.listen(PORT, async () => {
   } finally {
     await browser.close();
     server.close();
+    if (large) large.close();
   }
   const rows = routes
     .map((route) => {
       const cells = shots
         .filter((s) => s.route === route)
-        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.pageErrors || s.overflowX || s.cut.length || s.broken.length ? " ⚠" : ""}</figcaption></figure>`)
+        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.text === "largest" ? " largest text" : ""}${s.pageErrors || s.overflowX || s.cut.length || s.broken.length ? " ⚠" : ""}</figcaption></figure>`)
         .join("");
       return `<h2>${route}</h2><div class="row">${cells}</div>`;
     })

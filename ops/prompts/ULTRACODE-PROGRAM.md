@@ -173,31 +173,44 @@ text-only loading, a control that looks like every other control.
 
 ## 4. How every session runs
 
+**Since 24 Dec 2026 the sessions that run on §4 and §5 are the craft program's** (`ops/prompts/CRAFT-PROGRAM.md`, D-123):
+keys `c0a`, `c0b`, `k1`, `c1` to `c15`, `k2`. Session C0a edited both sections as that plan's §5 asks; each changed
+point is marked "(craft)". A session's **key** is its name in lower case; where an older line says "session <N>", read
+the key. Sessions 1 to 11 ran on the text as it stood at commit 9226b725.
+
 ### 4.1 Terms and roles
 - **SCRATCH** is `/Users/viren/Developer/Gas-TestFlight/scratch/ultracode/` (git-ignored, never under `expo/`, kept
-  between sessions): `baseline/web`, `baseline/native` (session 1, never overwritten), `s<N>/shots/<unit>`,
-  `s<N>/native/<round>`, `s<N>/patch`, `s<N>/gate`, `wt/<unit>`, `logs/`. No textbook text goes there.
+  between sessions): `baseline/web`, `baseline/native` (session 1, never overwritten), `<key>/shots/<unit>`,
+  `<key>/native/<round>`, `<key>/patch`, `<key>/gate`, `wt/<unit>`, `logs/` (craft: `<key>` is the session's key; earlier
+  sessions used a folder per session number). No textbook text goes there.
 - **Lead** (the main Opus loop) owns git, every file under `ops/`, `expo/package*.json`, `app.json`, `app.config.ts`,
   `eas.json`, `supabase/**`, the pinned tests (content hash, curated labels, de-identification pin), `expo/ios`, the
   simulators, Metro and the fixed audit ports. It applies patches, runs gates and commits. It writes no feature code
   beyond conflict fixes and Step 0.
 - **Scouts** (read-only), **builders** (one unit, one worktree), **design critics** and **adversarial reviewers**
-  (fresh context, read-only), a **completeness critic** at session end.
+  (fresh context, read-only), a **completeness critic** at session end. For units marked ◆ in the craft program:
+  three **design-variant** agents and a judge (§4.3).
 
 ### 4.2 Session start (lead)
-1. **Read:** `AGENTS.md` whole; `ops/BATON.md` whole; `ops/DECISIONS.md` whole; `ops/HANDOFF.md` lines 1 to 415 only;
-   this program's §4, §5 and the session's section. Never open `ops/LEDGER.md`, `ops/OWNER-REVIEW.md` or
+1. **Read:** `AGENTS.md` whole; `ops/BATON.md` whole; `ops/DECISIONS.md` whole; in `ops/HANDOFF.md` the newest block of
+   §2 and §3 "Starting checks" only; this program's §4 and §5; (craft) the craft program's §1 to §5, §8, §9 and the
+   section for the session BATON names. Never open `ops/LEDGER.md`, `ops/OWNER-REVIEW.md` or
    `ops/TESTFLIGHT-REVIEW.md` whole: use `python3 scripts/ledger.py summary`, `python3 scripts/finish_line.py --list`
    and `grep -n '^| <id> '`. This is how AGENTS.md Part 2 §1 step 1 is met here.
-2. **Recover** (§4.7) if the last session was cut off. Otherwise fetch and branch `claude/ultracode-s<N>` from `main`.
+2. **Recover** (§4.7) if the last session was cut off. Otherwise fetch and branch `claude/craft-<key>` from `main`
+   (craft).
 3. **START checks:** `cd expo && npm ci && npm run check && npm run test:e2e && npx expo export --platform web`; from
    the root `NODE_PATH="$PWD/expo/node_modules" node scripts/review-journeys.js expo/dist`,
    `python3 scripts/ledger.py check`, `python3 -B scripts/test_testflight.py`. Compare with BATON. Skipped on this
    Mac and recorded as skipped: `pg-migration-check.py` (no PostgreSQL) and `eval:ai` (a live call). A number that
    differs only because of the Mac is recorded as the Mac value; a failing test stops the session.
 4. **Owner input first:** list open `feedback` issues (R-04, every session); notes and answers since the last session
-   become rows and decisions (D-19). Severity 3 and 4 findings from a sitting are fixed first.
-5. **Cap:** no session starts more than 8 units. Rows exist before any builder starts (Step 0.6 wrote them all).
+   become rows and decisions (D-19). Severity 3 and 4 findings from a sitting are fixed first. **Round 1 of every
+   session (craft):** the owner's notes, any severity 3 or 4 row found since, and the last session's papercut list
+   (ten small imperfections found by one read-only agent on the last native matrix, each under 30 minutes) as one unit.
+5. **Cap (craft):** a session starts at most 8 units, counting the one round-1 unit (fixes and papercuts together).
+   Each session table has a "Rounds" line; units that share a file run in the order given, one worktree at a time.
+   Rows exist before any builder starts: ledger Phase T holds one `T-<unit>` row per unit, with its close test.
 6. Print the ledger summary and one line naming the session and round.
 
 **Facts for the first hour.**
@@ -218,7 +231,8 @@ export const meta = {
   description: 'Scout, build, critique and review up to three Gas units in worktrees; returns one patch per unit',
   phases: [{ title: 'Scout' }, { title: 'Build' }, { title: 'Critique' }, { title: 'Review' }],
 }
-// args: { rules, scratch, session, units: [{ key, row, spec, close, ui }] }   rules = the §5 block, verbatim
+// args: { rules, scratch, session, units: [{ key, row, spec, close, ui }] }   rules = the §5 block, verbatim;
+//       session = the session's key, for example 'c4' (craft)
 const { rules, scratch, session, units } = args
 const ROOT = '/Users/viren/Developer/Gas-TestFlight'
 const SCOUT = { type: 'object', required: ['brief', 'files', 'countRule', 'baseline'], properties: {
@@ -244,7 +258,7 @@ const build = (u, key, fixes) => agent(
   `on every call: use absolute paths under $W for every read, edit and command.\n` +
   (fixes ? `Apply these fixes, then re-run your checks: ${JSON.stringify(fixes)}\n` : '') +
   `Patch: cd "$W" && git add -A && git diff --cached --binary --full-index HEAD > ` +
-  `${scratch}/s${session}/patch/${key}.patch (staging is not a commit). Return the patch path, its file list, ` +
+  `${scratch}/${session}/patch/${key}.patch (staging is not a commit). Return the patch path, its file list, ` +
   `before and after numbers, each check with its exit code, the screenshot folder ('' if none), and any pinned ` +
   `assertion you changed as a table (§4.4). To stop for a question: patch '' and the question with a safe default.`,
   { label: `build:${key}`, phase: 'Build', schema: BUILD })
@@ -260,6 +274,8 @@ const review = (u, b) => agent(RO +
   `folded tool row or dose line; a weakened or deleted assertion (the builder's pinned table: ${b.pinned || 'none'}); ` +
   `a native modal or sheet the lock cover does not hide (B-14b); an accessibility or budget regression; a ` +
   `native-only API with no web fallback; a react-native-reanimated import; review-status or model names in copy; ` +
+  `a private value stored or shown outside its guard; a crisis pin that is green while its sentence is not on ` +
+  `screen; raw text at rest before de-identification; ` +
   `a claim the evidence does not show. Close test: ${u.close}. pass only if nothing must change.`,
   { label: `review:${u.key}`, phase: 'Review', schema: VERDICT })
 async function unit(u) {
@@ -291,13 +307,26 @@ return { built: built.filter(Boolean), held: held.map(u => u.key) }
 The unit tables below give each unit's spec and close test. The scout's file list and measured baseline replace the
 table's where they differ, and go into the ledger row. Other workflow shapes: a read-only spike (one agent, a memo),
 a bug bash (finders by persona, loop until two dry rounds, batch verify), a stranger review, a completeness critic.
+The reviewer's Reanimated line above changes only in the commit of craft unit C3.1.
+
+**Design variants (craft; units marked ◆ in the craft program).** After Scout and before Build, three agents that
+write only under the session's scratch (hierarchy-first, density-first, motion-first) each get the rules block, the
+scout's brief and pinned tests, the unit's row, the named report sections and `ops/design/FLOWLINE-2.md`, and deliver
+a static mock: one throwaway HTML file in the session's scratch, rendered to PNG at SE and Pro, light and dark,
+synthetic data. One judge scores the PNGs with the §3 rubric and the unit's budget numbers and returns a merged brief
+(at most 40 lines) that follows the scout's brief in the builder's prompt. Schema: `{ pick, brief, rejected: [reason] }`.
+
+**Two critics (craft).** In the round the critic scores the builder's web shots (SE and Pro Max, light and dark,
+default and largest text: `scripts/screenshots.js --text default,largest`). After apply and gate, the lead's native
+check (§4.5) is scored by a second critic.
 
 ### 4.4 Builder rules (the lead adds these to every brief)
 - Never run `npm install`, `npm ci`, `npm audit fix`, prettier on existing files, pods, `expo run:ios` or
   `expo prebuild`. Run `npx tsc --noEmit`, the tests for your area, your own `npx expo export --platform web`, and
   your unit's check script.
 - **Screenshots**, from your worktree root: `NODE_PATH="$PWD/expo/node_modules" node scripts/screenshots.js expo/dist
-  --port 0 --routes <unit routes> --sizes se,promax --schemes light,dark --out <SCRATCH>/s<N>/shots/<unit>/<before|after>`.
+  --port 0 --routes <unit routes> --sizes se,promax --schemes light,dark --text default,largest
+  --out <SCRATCH>/<key>/shots/<unit>/<before|after>`.
   Take `before` from an export made before your first edit. (`--port` arrives in Step 0.4.)
 - **A test that pins source text and breaks because a file moved** is fixed through `tests/helpers/source.ts` (U1.1):
   same regex, same count, only the file argument changes.
@@ -306,8 +335,11 @@ a bug bash (finders by persona, loop until two dry rounds, batch verify), a stra
   three controls still titled Prep, In room, Log). Otherwise return a table: file:line, old assertion, new assertion,
   invariant still guarded. The new assertion must fail on the old code and be at least as specific. Scripts under
   `scripts/` that the gate runs count as tests. Removing an assertion with no replacement is an owner question.
-  **Never rewritten:** the D-74 crisis tests, D-13 read-back, D-88, D-12 parity, the content hash, the
-  de-identification pins, the app-lock modal guard.
+  **Never rewritten:** the D-74 crisis tests (`crisis-chip.test.ts`), D-13 read-back, D-88, D-12 parity, the content
+  hash, the de-identification pins, the app-lock modal guard and (craft) `crisis-page-pins.test.ts`. Where a unit moves
+  a pinned thing to an iOS twin, it adds source tests over the twin beside the old ones (craft).
+- **Specs (craft).** The scout pastes the named report sections (`ops/audits/2026-12-24-craft-review/<name>.md`) into
+  the builder's brief with the verification rows for them, and lists every test that pins the unit's files.
 - Stop and return a question rather than guess when the unit needs a new dependency, an `app.json` change, a clinical
   wording change, or a choice that is the owner's.
 
@@ -328,9 +360,13 @@ exactly the files the builder returned; read every changed assertion; `cd expo &
 tree holds nothing else), rebuild that unit once in a fresh worktree keyed `<key>-fix1` from the current HEAD; a
 second failure is `blocked`.
 
-**ROUND gate (after the round's commits, each command chained on its exit code, browser scripts one at a time):**
+**ROUND gate (craft): `scripts/gate.sh <checkout> <out dir> [engine]`** runs the 13 steps and exits 0 only on "GREEN 13
+of 13" (typecheck, lint, test, content, e2e, web export, iOS export, journeys, flow-audit, a11y-audit,
+surface-budget, overnight-audit, date-text-check). From C3 it runs with both engines and adds a motion check that
+samples one mid-state per named motion without reduced motion; from C8 it adds `content:format`. The steps, and the
+checks a round adds by what it touches (after the round's commits; browser scripts one at a time):
 - `expo/`: `npm run check` · `npm run test:e2e` · `npx expo export --platform web` ·
-  `npx expo export --platform ios --output-dir <SCRATCH>/s<N>/gate/dist-ios` (CI bundles every platform).
+  `npx expo export --platform ios --output-dir <out dir>/dist-ios` (CI bundles every platform).
 - root, each with the `NODE_PATH` prefix: `review-journeys.js expo/dist` (19 OK and no "STOP" in the output; 17 before session 3) ·
   `surface-budget.js expo/dist` (0 enforced failures) · `flow-audit.js expo/dist` (29 of 29; 26 before session 3) ·
   `a11y-audit.js expo/dist` (axe 0, small targets 0) · `case-stage-audit.js` for screen changes ·
@@ -340,20 +376,28 @@ second failure is `blocked`.
 
 **Green:** fast-forward `main` (D-33) and push. **Red:** `git revert` the offending commit (never reset a pushed
 commit, never force-push), send the failure output to one fix builder (`<key>-fix<n>`), gate again. A unit that fails
-twice stays reverted and is `blocked`. A blocked unit does not stop the session unless it is U1.1, U1.4 or U1.8.
+twice stays reverted and is `blocked`. A blocked unit does not stop the session unless it is C1.0, C1.1, C3.1 or C11.0
+(craft).
 
-**Native check (lead; after the gate, before `main` moves, whenever a unit in the round has a simulator close test
-or changes what a screen shows).** Reload the dev build; capture the touched screens on iPhone 17 Pro (light,
-default text) and the small device (dark, largest text) into `<SCRATCH>/s<N>/native/<round>`; run each simulator
-close test. Pass means: no red error screen, no blank screen, the primary and Crisis visible and clear of the home
-indicator, every close-test step done. One design critic scores those PNGs with §3. A failure goes to one fix
+**Whole-diff read (craft).** After the last apply of a round and before `main` moves, one read-only reviewer reads
+the round's whole diff; every edit the lead made after a unit's last review is in it.
+
+**Native check (lead; after the gate, before `main` moves; craft: mandatory for every unit that changes a screen).**
+Reload the dev build; capture the touched screens on iPhone 17 Pro (light, default text) and the small device (dark,
+largest text) into `<SCRATCH>/<key>/native/<round>`, plus OR-dim for OR-reachable screens, glove mode where the unit
+names it, and the iOS 18 device for a unit that names an iOS version; run each simulator close test. The native matrix
+also holds Progress, Preferences, the filing screen, the log sheet, a block page, a setup page and a calculator with a
+result, with the app unlocked. Pass means: no red error screen, no blank screen, the primary and Crisis visible and clear of the home
+indicator, every close-test step done. One design critic, the second of the round (craft), scores those PNGs with §3. A failure goes to one fix
 builder with the PNG paths; apply, gate and check again, once. Still failing: the web part stays, the native path
 ships switched off (`NATIVE_SHELL` or `NATIVE_SHEET` false in `content/shell.ts`), and the row stays in progress
 with the failure text. A native constant is set true only in the commit whose native check passed. If no native
 build exists, both stay false and their rows stay in progress.
 
 **Evidence.** Before and after numbers and the commit go into the ledger row. `ledger.py done` only when the close
-test is met.
+test is met. **Close-test marks (craft):** S = checked by the session on the web export or simulator; P = phone list;
+O = owner; A = attending. A P, O or A check is never marked done by a session (rule 16). The simulator has no
+auto-lock, camera, microphone path worth trusting, or haptics: those are P.
 
 ### 4.6 Native loop (lead only)
 - **Build** (background command; a foreground call stops at 10 minutes): `export LANG=en_US.UTF-8; cd expo &&
@@ -384,16 +428,17 @@ test is met.
 ### 4.7 Boundaries, BATON and recovery
 - **At every round boundary:** gate green, pushed, `main` fast-forwarded, BATON updated, nothing uncommitted.
 - **Stop at the next boundary, do §4.8 and end,** when any holds: the session's wave is done; your context has been
-  compacted once; five hours have passed since the time saved in `<SCRATCH>/s<N>/start`; two gates went red; only
-  owner, phone, clinician or live-service work remains; U1.1, U1.4 or U1.8 is blocked. Never start the next session's
+  compacted once; five hours have passed since the time saved in `<SCRATCH>/<key>/start`; two gates went red; only
+  owner, phone, clinician or live-service work remains; C1.0, C1.1, C3.1 or C11.0 is blocked (craft). Never start the next session's
   wave.
-- **BATON wording.** Held by: "UltraCode program, Claude Opus on the Mac, session <N>". Row in hand: the unit being
-  applied, or None. Next step: "Program session <N>, resume at round <R> (<units>). Pushed: rounds 1 to <R-1>.
-  Blocked: <units or none>", or "Program session <N+1>", or "Paused for the owner, then session 3". Uncommitted
+- **BATON wording (craft).** Held by: "UltraCode craft program, Claude on the Mac, session <key>". Row in hand: the
+  unit being applied, or None. Next step: "Craft session <key>, resume at round <R> (<units>). Pushed: rounds 1 to
+  <R-1>. Blocked: <units or none>", or "Craft session <next key>", or, at the end of C3, "Craft session k2 (runs during
+  the pause; the pause list stays open). Then paused for the owner, then c4". Uncommitted
   intentions: patch files not yet applied, with their paths. Session 1's first commit notes that Y-05b batch 2 is on
   the overflow list, not the next step.
 - **Recovery, before branching.** If `git status --porcelain` is not empty (in session 1: beyond `expo/app.json` and
-  the program file), or a `claude/ultracode-s*` branch is ahead of `origin/main`, or `git worktree list` shows more
+  the program file), or a `claude/craft-*` branch is ahead of `origin/main` (craft), or `git worktree list` shows more
   than one tree, the last session was cut off. Check out that branch. If BATON names an applied patch and
   `npm run check` is green, commit it as that unit; otherwise `git stash push -u -m 'ultracode recovery'` and name it
   in BATON. Gate the tip: green, push and fast-forward; red, revert the newest commits until green and set their rows
@@ -402,12 +447,17 @@ test is met.
 ### 4.8 Session end
 AGENTS.md Part 2 §3 in full, plus:
 - **END checks**, once, one at a time: every browser script in `ops/HANDOFF.md` §3; the native matrix retaken and
-  compared with the baseline.
+  compared with the baseline (craft: the C0b baseline); one read-only agent writes the papercut list for the next
+  session's round 1 from that matrix (craft).
 - A stranger review of the session's commits (findings become rows), then BATON's "Last reviewed commit" set to the
   hash it read; a completeness critic.
 - Worktrees: `git worktree remove --force` each folder under `<SCRATCH>/wt`, `git worktree prune`,
   `git branch -D` each `wt/*`; `git worktree list` shows one line.
 - Checkout `main`; `python3 scripts/testflight.py check` exits 0.
+- **Phone looks (craft; C4 to C10, which make no native change).** After each END gate the lead prepares, and the
+  owner publishes, one update to Build A (`python3 scripts/testflight.py update`); the final message names three
+  screens for a ten-minute look. A new surface outside the app never ships over the air. An update that adds a stored
+  field is never rolled back, only fixed forward.
 - Final message per AGENTS.md §3 step 7, with the before and after design numbers and build advice (D-45).
 
 ## 5. The rules block (pass it verbatim to every agent)
@@ -424,10 +474,12 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
 3. No live model call. No Supabase deploy, migration, Auth or email change. Nothing touches gas-prod.
    Never load apps.acgme.org from automation; a simulator files only against the mock host.
 4. Never change the bundle ID. Never edit expo/content/appstore/*.v1.ts.
-5. No new dependency and no app.json change except those the program lists as approved. Otherwise return a
-   question with a safe default.
+5. No new dependency and no app.json change except by the lead in C0a step 3, C1.0 and C11.0 from the craft
+   program's §4 (C0b installs only in throwaway worktrees). Otherwise return a question with a safe default.
 6. Never import react-native-reanimated (metro.config.js stubs it; the screen goes blank). Use RN Animated,
-   LayoutAnimation with useReducedMotion, and components/flow/SwipeRow.tsx.
+   LayoutAnimation with useReducedMotion, and components/flow/SwipeRow.tsx. (This rule holds until the commit of
+   craft unit C3.1, which replaces it with: import Reanimated, Worklets, gesture-handler hooks and
+   keyboard-controller only inside expo/components/motion/.)
 7. Native shell, native sheets and SF Symbols switch on only when Platform.OS === "ios", each with a web fallback:
    the automated gate runs on the web export.
 8. Never raise a surface budget or change its counting (D-61). ENFORCED only grows (D-77).
@@ -447,7 +499,56 @@ Gas 2.0, app in expo/. You are a subagent of the lead with one brief, not a sess
 16. Checks a simulator cannot do (VoiceOver, haptic feel, Face ID hardware, a real inbox, TestFlight) go on the
     owner's phone list and are never marked done.
 17. No pull request, no force-push, never rewrite main. Only the lead commits.
+18. (Craft design rule 11.) A native surface has a web twin, a named switch in content/native.ts, an optional-module
+    lookup before any import that would throw on an older binary, and, if it can show private text, the lock cover
+    (B-14b).
+19. (Craft design rule 12.) Kit components never import expo/components/motion. The root layout installs the engine
+    through a MotionProvider; crisis routes (app/(tabs)/or/crisis/**, app/appstore/crisis/**) mount a StaticScope that
+    installs none, so the static branch (immediate opacity press, no worklet, no glass, no symbol effect) is the
+    default code path of Button, Check, Row, Symbol and Toast.
+20. (Craft design rule 13.) One sheet primitive, one toast (pinned, with an exit), one skeleton per shape, one empty
+    state per list.
+21. (Craft design rule 14.) A chart has a headline sentence and one of five forms: ring (Today's pace only), bars,
+    bullet bar with a pace tick, sparkline, year grid.
+22. (Craft design rule 15.) Every gesture has a button. Nothing important is long-press only.
+23. (Craft design rule 16.) Words about progress never punish: "3 short of pace", never a streak, never red.
+24. Clinical display contract (craft program §3.5), for every clinical screen: (1) a dose sentence becomes a table
+    only through doseRows (rows rejoin to the verbatim string; a v1 line keeps its written word order); every other
+    graphic is a second drawing of a string that stays where it is; each drawn dose maps to exactly one visible
+    source line equal to today's. (2) A graphic is drawn from a hand-checked parse table with a test (every drawn
+    number equals the number in its source string); a string that does not parse draws nothing; no zone, band or
+    colour ramp the source does not define; a ceiling is never the hero; slate marks; never red outside crisis.
+    (3) Graphics are hidden from VoiceOver and the words are read; at accessibility text sizes graphics are not
+    drawn. (4) Nothing clinical moves behind a tap or fold on a drug page, a tool or the Anticoagulation page;
+    v1.0.0 strings are verbatim (D-12); a changed order of clinical statements is a correction and out of scope.
+    (5) A format fix found by npm run content:format is a Corrections row, never a rewrite.
+25. Over-the-air updates (ops/guides/TESTFLIGHT-LOOP.md, "Updates: the rule"; D-142): only the owner publishes.
+    Never run eas update, and never change runtimeVersion, expo/app.config.ts or the update settings: the lead
+    raises the runtime string in the same commit as any native change (tests/runtime-version.test.ts). Never call
+    reloadAsync, fetchUpdateAsync or checkForUpdateAsync. No new surface outside the app ships over the air.
+26. Scratch copies: several agents work at the same time. Make a NEW folder with mktemp -d under
+    scratch/ultracode/nx.noindex/rev/ (from the repository root; Spotlight does not index it) and work only there.
+    Never write in, copy over or delete a scratch folder you did not make. For packages use
+    cp -Rc <worktree>/expo/node_modules <your copy>/expo/node_modules, never ln -s: a second ln -s onto a link writes
+    inside the checkout it points to. Never rm -rf or cp through a link.
+27. Speed, without fewer checks. Typecheck, eslint and the test suite do not depend on each other: start them
+    together in one call, each to its own log, each exit code printed. While editing, run only the test files you
+    touch; run the full set once before you hand over. At most one heavy set (full tests, web export, browser) per
+    agent at a time. Never drop, sample or shorten an existing check to save time.
+28. Every heavy command (the full test suite, tsc or eslint over the project, a web export, any browser or e2e
+    script) goes through the queue: zsh scratch/ultracode/heavy.sh '<command line>' (two run at a time on this Mac).
+    Give it a long timeout or run it in the background. Single test files need no queue.
+29. Stop only the processes you started, by their id. Never pkill by a pattern another agent's process could match.
+30. Disk is short. Make at most two copies of the packages, delete each copy's node_modules as soon as you are done
+    with it, and end every process and browser you started. Under 8 GiB free (df -h /System/Volumes/Data): make no
+    new copy and say so.
+31. Write nothing in the repository's own folders unless your brief makes you a builder in a worktree: no test
+    output, no scratch file, no file named by a shell mistake (C0a found a stray file named "-" in the root).
 ```
+
+Items 18 to 25 were added by craft session C0a (D-123); items 26 to 31 are the working rules sessions 6 to 10 kept
+only in `scratch/ultracode/rules.txt`, brought into this file so that the scratch copy can be made again from it:
+`awk '/^## 5\./{s=1} /^## 6\./{s=0} s&&/^```text$/{f=1;next} s&&/^```$/{f=0} s&&f' ops/prompts/ULTRACODE-PROGRAM.md > scratch/ultracode/rules.txt`.
 
 ## 6. Session 1: preflight and foundation I
 
