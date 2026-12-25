@@ -3,7 +3,9 @@
 
 Every open row outside Phase S carries a tag at the start of its Notes cell, written by the intake of 13 Dec 2026:
 [D-59: 2.0 finish line…], [D-59: Moved to 2.x…], [D-59: Moved to 3.0-1…], [D-59: Cut…], [D-59: Later…].
-Rows in Phase S are the finish line's own. Prints the counts and the open 2.0 rows; exits 1 if an open row has no tag.
+Rows in Phase S and Phase T are the finish line's own (2.0) unless their tag says "Moved to …". A cell must hold no bar
+character: a row with one is skipped here without a word (S-779 was, until 24 Dec 2026). Prints the counts and the open
+2.0 rows; exits 1 if an open row has no tag.
 
   python3 scripts/finish_line.py [--list]
 """
@@ -36,9 +38,10 @@ def rows(text):
 
 
 def place(phase, row):
-    if phase == "S":
-        return "2.0"
     m = re.match(r"\[D-59: ([^\]:]+)", row.get("Notes", ""))
+    # Phase S and Phase T are the finish line's own: 2.0 unless a row says it was moved (the C0a triage, D-143).
+    if phase in ("S", "T") and not (m and m.group(1).startswith("Moved to ")):
+        return "2.0"
     if not m:
         return None
     word = m.group(1)
@@ -59,7 +62,7 @@ def main():
         counts[where] = counts.get(where, 0) + 1
         if where == "2.0":
             two.append(f"  {row['Status']:<11} {row['Item'][:80]}")
-    order = ["2.0", "2.x", "3.0-1", "3.0-2", "3.0-3", "3.0-4", "later", "cut"]
+    order = ["2.0", "2.1", "2.x", "3.0-1", "3.0-2", "3.0-3", "3.0-4", "later", "cut"]
     print("Open ledger rows by placement (D-59)")
     for k in order + sorted(set(counts) - set(order)):
         if k in counts:

@@ -15,11 +15,11 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Held by | UltraCode craft program (`ops/prompts/CRAFT-PROGRAM.md`, D-123), Claude on the Mac, session c0a |
 | Updated | 2026-12-25 UTC (the owner's 24 Dec) |
 | Branch | claude/craft-c0a, cut from origin/main at 9226b725 |
-| Last pushed commit | this commit: decisions D-124 to D-147, program §4 and §5, `--text` (C0a step 4). Before it b9b29d5d (step 3) |
+| Last pushed commit | this commit: the triage and the finish-line map (C0a step 5). Before it 488de8fe (step 4) |
 | Last reviewed commit | f718a0eb for app code before this session. Step 3 was read by four independent reviewers before its commit (config, helper and gate, offline crisis proof, the written rule) |
 | Starting checks | On the Mac with the owner's uncommitted `expo-updates` installed: 4,143 tests, e2e 208, journeys 19 OK, `ledger.py check` 0, `test_testflight.py` 12 OK |
-| Row in hand | T-C0a.5: the triage of the 287 open 2.0 rows and the finish-line map |
-| Next step | Craft session c0a, resume at step 5. Pushed: steps 1 to 4. Step 5: `python3 scratch/ultracode/c0a/work/apply_triage.py`, then `make_map.py` there (merged results in `triage_final.json`); `scripts/finish_line.py` must read a `Moved to` tag on a Phase S row. Then 6 (worktrees: backup made in `scratch/ultracode/c0a/backup/`; remove them, fast-forward local `main`, run `scripts/gate.sh`), 7 (Maestro: not installed on this Mac) |
+| Row in hand | T-C0a.6: old worktrees removed after the backup, local `main` fast-forwarded, `scripts/gate.sh` run |
+| Next step | Craft session c0a, resume at step 6. Pushed: steps 1 to 5. Step 6: the backup is in `scratch/ultracode/c0a/backup/` (one bundle of 67 `wt/*` branches, 26 patches); remove the worktrees, fast-forward local `main`, run `scripts/gate.sh`. Then 7 (Maestro: not installed on this Mac) and the session end |
 | Uncommitted intentions | None in the tree. 28 old worktrees and one stash (equal to HEAD, D-101) are expected; step 6 removes the worktrees |
 | Owner items waiting | Ranked list at the top of ops/OWNER-REVIEW.md; Build 0 from `main` after this session |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
