@@ -1,6 +1,7 @@
 import React, {
   PropsWithChildren,
   ReactNode,
+  useContext,
   useEffect,
   useState,
 } from "react";
@@ -12,12 +13,13 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { AX1, metrics, space, Tone } from "../../constants/theme";
+import { AX1, metrics, radius, space, Tone } from "../../constants/theme";
 import { Button } from "./Button";
-import { CautionGlyph } from "./Card";
+import { CautionGlyph, OnSurface } from "./Card";
 import { Icon } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
+import { useStaticScope } from "./StaticScope";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 import { useReducedMotion } from "./useReducedMotion";
@@ -168,6 +170,46 @@ function NoticeBody({
     </View>
   );
 }
+/**
+ * C1.2 (T-C1.2): the fold's one chevron, which turns 0 to 180 degrees as the fold opens (the technique of the case
+ * sections' TurnChevron: RN Animated, expandMs). With Reduce Motion, and inside a StaticScope (design rule 12: no
+ * animated component is mounted there), it is drawn already turned.
+ */
+function FoldChevron({ open, color, scale }: { open: boolean; color: string; scale: number }) {
+  const reduced = useReducedMotion();
+  const still = useStaticScope();
+  const [turn] = useState(() => new Animated.Value(open ? 1 : 0));
+  useEffect(() => {
+    if (reduced || still) {
+      turn.setValue(open ? 1 : 0);
+      return;
+    }
+    Animated.timing(turn, {
+      toValue: open ? 1 : 0,
+      duration: metrics.motion.expandMs,
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
+  }, [open, reduced, still, turn]);
+  const chevron = <Icon name="chevron-down" color={color} scale={scale} />;
+  if (still)
+    return (
+      <View accessible={false} style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+        {chevron}
+      </View>
+    );
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
+  return (
+    <Animated.View accessible={false} style={{ transform: [{ rotate }] }}>
+      {chevron}
+    </Animated.View>
+  );
+}
+/**
+ * A fold. C1.2 (T-C1.2, FLOWLINE-2 §1): the header is a container, so it is a fill with no line in light and dark (the
+ * surface colour; `raised` and the nested radius inside a Card or a Panel), and the palette's containerEdge puts the
+ * 1 pt line back in increased contrast and OR-dim. It draws the title and one trailing chevron that turns, in the
+ * tone's ink; no "+" or minus sign. The spoken name is the title; the expanded state says open or closed.
+ */
 export function Accordion({
   title,
   children,
@@ -202,11 +244,11 @@ export function Accordion({
   // the icon and drops under it (flexWrap) only when it would not fit on the line, so no word is split to make room.
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
-  const label = (
-    <Txt bold>
-      {open ? "−" : "+"} {title}
-    </Txt>
-  );
+  const nested = useContext(OnSurface);
+  // At accessibility text sizes the chevron drops under the title, at the trailing edge, so the title keeps the
+  // header's whole width (beside it, "preferences," broke inside itself at the largest size on a Pro Max).
+  const under = fontScale >= AX1;
+  const label = <Txt bold>{title}</Txt>;
   if (disclosure)
     return (
       <View style={{ gap: 8 }}>
@@ -241,13 +283,20 @@ export function Accordion({
         style={({ pressed }) => [
           s.button,
           {
-            borderWidth: 1,
-            borderColor: t.tones[tone].line,
-            backgroundColor: t.tones[tone].fill,
+            flexDirection: under ? "column" : "row",
+            alignItems: under ? "stretch" : "center",
+            gap: 8,
+            // Concentric corners: 22 on the page; inside a Card or Panel (inset 16) 22 minus the inset, snapped to 8.
+            borderRadius: nested ? radius.badge : radius.card,
+            borderCurve: "continuous",
+            borderWidth: t.containerEdge,
+            borderColor: t.line,
+            backgroundColor: nested ? t.raised : t.surface,
             opacity: pressed ? 0.75 : 1,
           },
         ]}
       >
+       <View style={under ? null : { flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>
         {icon ? (
           <View
             style={{
@@ -269,6 +318,15 @@ export function Accordion({
         ) : (
           label
         )}
+       </View>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={under ? { alignSelf: "flex-end" } : null}
+        >
+          <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} />
+        </View>
       </Pressable>
       {open && <Appear gap={space.md}>{children}</Appear>}
     </View>

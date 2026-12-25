@@ -14,7 +14,8 @@ export const s = StyleSheet.create({
     padding: 16,
     gap: 12,
     borderRadius: metrics.radius.card,
-    borderWidth: 1,
+    // C1.2: a container is a fill. Its line (the palette's containerEdge, 0 in light and dark) is drawn by Card.
+    borderCurve: "continuous",
   },
   button: {
     minHeight: 48,

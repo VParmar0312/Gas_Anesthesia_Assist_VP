@@ -35,7 +35,11 @@ test("rule 2: a case setup's tools are rows in their panel, not cards inside it"
   assert.match(section, /<PanelRows> \{tools\.map\(\(e\) => \( <EntryRow key=\{e\.id\} entry=\{e\} flat \/> \)\)\} <\/PanelRows>/);
   // The flat row draws no border and no radius of its own; the boxed row elsewhere is unchanged.
   const discovery = read("features/Discovery.tsx");
-  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: 1,/);
+  // C1.2 (T-C1.2), table procedure: was `: { borderWidth: 1,` (followed by a 4 pt tone bar). The boxed row is a fill:
+  // its line is the palette's edge (0 in light and dark) and it draws no leading bar. The flat row is as it was.
+  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.tones\[tone\]\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,/);
+  const boxed = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
+  assert.doesNotMatch(boxed, /borderLeftWidth|borderWidth: \d/);
   // PanelRows: a hairline between rows and no fill or border of its own.
   const panel = read("components/ui/clinical.tsx");
   const rows = panel.slice(panel.indexOf("export function PanelRows"), panel.indexOf("export function Tile"));

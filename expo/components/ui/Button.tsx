@@ -123,7 +123,7 @@ export function Button({
           : t.surface
       : danger
         ? t.danger
-        : t.accent;
+        : t.accentFill;
   // S-236: the iOS bar draws only the middle 36 pt of its 44 pt items, which cut off this button's outline at the top
   // and bottom. The button keeps its 44 pt target; its face is drawn inside it, whole, with the bar capsule's round ends.
   const inset = bar && !plain && Platform.OS === "ios";
@@ -212,7 +212,7 @@ export function Button({
               : t.text
             : danger
               ? t.bg
-              : t.onAccent,
+              : t.onAccentFill,
           fontSize: glove ? typeScale.body.size : typeScale.callout.size,
           fontWeight: "600",
           // U4.6 fix 7 (typography): a chip's label of several words is left-aligned, so when it wraps its lines break

@@ -210,7 +210,7 @@ test("U1.6b rule 2: the last case and its copies are rows of one surface; a pane
   assert.match(row, /<PressableScale accessibilityRole="button"/);
   const panel = flat("components", "ui", "clinical.tsx");
   const box = panel.slice(panel.indexOf("// U1.6b (rule 2, 04 §2.5)"));
-  assert.match(box, /^\/\/ U1\.6b[^<]*<View style=\{\{ borderRadius: 22, backgroundColor: t\.surface, overflow: "hidden", \}\} >/);
+  assert.match(box, /^\/\/ U1\.6b[^<]*<View style=\{\{ borderRadius: 22, borderCurve: "continuous", backgroundColor: t\.surface, overflow: "hidden", borderWidth: t\.containerEdge, borderColor: t\.line, \}\} >/);
 });
 
 test("U1.6b rule 8: a day is written as Today writes it, on Plan and on the case date banner", () => {

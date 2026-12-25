@@ -1,0 +1,304 @@
+/**
+ * C1.2 (T-C1.2, ops/design/FLOWLINE-2.md §1; settles S-829): the surface model.
+ *
+ * A container is a fill; a control may have a line; never both on one element. The 1 pt container line returns only
+ * in increased contrast and OR-dim, through the palette's containerEdge. This file holds:
+ *   (a) the token table by exact hex, in six palettes (light, dark, OR-dim and increased contrast of each);
+ *   (b) the count of containers that draw a border and a fill outside those two schemes: 0;
+ *   (c) the count of glyph fold markers in components/ui: 0;
+ *   (d) the six points of ledger S-829, one decision and one assertion each.
+ * Source reads and palette arithmetic only; no data.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileText, ROOT } from "./helpers/source";
+import { contrastRatio, increasedContrast, orDim, palettes, type Palette } from "../constants/theme";
+
+const BASE: [string, Palette][] = [
+  ["light", palettes.light],
+  ["dark", palettes.dark],
+  ["orDim", orDim],
+];
+const SIX: [string, Palette][] = BASE.flatMap(([name, p]) => [
+  [name, p],
+  [`increased ${name}`, increasedContrast(p)],
+]);
+const fills = (p: Palette) => Object.values(p.tones).map((t) => t.fill);
+const lowest = (inks: string[], grounds: string[]) =>
+  Math.min(...inks.flatMap((i) => grounds.map((g) => contrastRatio(i, g))));
+const flat = (s: string) => s.replace(/\s+/g, " ");
+
+// ---------- (a) the token table ----------
+
+test("C1.2: the surface tokens are FLOWLINE-2's table, hex by hex, in six palettes", () => {
+  const row = (p: Palette) => [p.bg, p.surface, p.raised, p.floating, p.separator, p.controlLine, p.accentFill, p.onAccentFill, p.containerEdge];
+  const table = Object.fromEntries(SIX.map(([name, p]) => [name, row(p)]));
+  assert.deepEqual(table, {
+    light: ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#CAD1DF", "#7D8390", "#006D66", "#FFFFFF", 0],
+    "increased light": ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#526078", "#526078", "#005550", "#FFFFFF", 1],
+    dark: ["#0D121B", "#1C222B", "#282E38", "#353B45", "#424853", "#808693", "#3CC4AE", "#04211E", 0],
+    "increased dark": ["#0D121B", "#1C222B", "#282E38", "#353B45", "#AFBFD7", "#AFBFD7", "#3CC4AE", "#04211E", 1],
+    orDim: ["#050607", "#0E1012", "#16191C", "#16191C", "#3A3A36", "#6F6454", "#5DB8A8", "#04110F", 1],
+    "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1],
+  });
+  // What the new ramp leaves alone in dark: the line, the chrome, the hero and every ink and tone.
+  assert.deepEqual(
+    [palettes.dark.line, palettes.dark.chrome, palettes.dark.hero, palettes.dark.text, palettes.dark.muted, palettes.dark.accent, palettes.dark.onAccent],
+    ["#435570", "#152034", "#183B4B", "#F1F5FF", "#AFBFD7", "#77DFCB", "#092B29"],
+  );
+  // Light: the filled primary is the accent itself (scripts/review-pack.js counts primaries by rgb(0, 109, 102)).
+  assert.equal(palettes.light.accentFill, palettes.light.accent);
+  assert.equal(palettes.light.onAccentFill, palettes.light.onAccent);
+});
+
+test("C1.2: in dark, lighter means nearer; every layer is a step up from the one below", () => {
+  const lum = (hex: string) => contrastRatio(hex, "#000000");
+  const d = palettes.dark;
+  assert.ok(lum(d.bg) < lum(d.surface) && lum(d.surface) < lum(d.raised) && lum(d.raised) < lum(d.floating));
+  for (const [below, above] of [[d.bg, d.surface], [d.surface, d.raised], [d.raised, d.floating]])
+    assert.ok(contrastRatio(below, above) >= 1.15, `${below} to ${above}: ${contrastRatio(below, above).toFixed(2)}`);
+  // The dark page is the colour of app.json's dark splash (set in unit C1.0).
+  assert.equal(d.bg, "#0D121B");
+});
+
+test("C1.2: the new tokens pass the contrast suite in six palettes", () => {
+  for (const [name, p] of SIX) {
+    const increased = name.startsWith("increased");
+    // The filled primary's label on its fill: 4.5:1, and 7:1 with increased contrast.
+    const label = contrastRatio(p.onAccentFill, p.accentFill);
+    assert.ok(label >= (increased ? 7 : 4.5), `${name}: onAccentFill on accentFill ${label.toFixed(2)}`);
+    // The filled primary as a shape on every layer it can sit on: 3:1 (WCAG 1.4.11).
+    const shape = lowest([p.accentFill], [p.bg, p.surface, p.raised, p.floating, p.chrome]);
+    assert.ok(shape >= 3, `${name}: accentFill as a shape ${shape.toFixed(2)}`);
+    // Text inks on the new top layer.
+    const inks = [p.text, p.muted, p.accent, p.danger, p.warning, ...Object.values(p.tones).map((t) => t.ink)];
+    const onFloating = lowest(inks, [p.floating]);
+    assert.ok(onFloating >= 4.5, `${name}: a text ink on floating ${onFloating.toFixed(2)}`);
+  }
+  // The two light changes keep every text ink at 5.04:1 or better (FLOWLINE-2 §1.2).
+  const l = palettes.light;
+  const light = lowest([l.text, l.muted, l.accent, l.danger, l.warning, ...Object.values(l.tones).map((t) => t.ink)], [l.bg, l.raised]);
+  assert.ok(light >= 5.03 && light < 5.05, `light lowest on page and raised: ${light.toFixed(2)}`);
+});
+
+// ---------- (b) a container with both a border and a fill ----------
+
+const SOURCE = /\.tsx?$/;
+function under(dir: string): string[] {
+  return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? under(`${dir}/${e.name}`) : SOURCE.test(e.name) ? [`${dir}/${e.name}`] : [],
+  );
+}
+/** The 2.0 app's own drawing code: every route but the v1.0.0 screens (D-12), the components and the features. */
+const DRAWN = () => [...under("app"), ...under("components"), ...under("features")].filter((f) => !f.startsWith("app/appstore/"));
+/** A container's corner: the card radius, by number, by token or through the kit's card style. */
+const CONTAINER_RADIUS = /borderRadius: 22\b|radius\.card\b|\b(s|kit)\.card\b/;
+/** A border width that draws no line in light and dark: none, or the palette's edge. */
+const NO_LINE = /^(0|t\.containerEdge|plain \? 0 : t\.containerEdge)$/;
+/** A side's width that is allowed, by file and exact text, each with its reason. */
+const ALLOWED: Record<string, string> = {
+  // A toned Card keeps its 4 pt leading bar in the tone's line colour: the cue that tells a blue, green or slate card
+  // apart. Unit C2.3 decides it together with Notice's bar (craft program §3.2, "no leading bar").
+  "components/ui/Card.tsx": "borderLeftWidth: tone ? 4 : t.containerEdge,",
+};
+/** Every border width within 9 lines of a container corner and a fill, as "file:line: text". */
+function borderedContainers(files: string[], read: (f: string) => string = fileText): string[] {
+  const out: string[] = [];
+  for (const f of files) {
+    const lines = read(f).split("\n");
+    lines.forEach((line, i) => {
+      if (/^\s*(\/\/|\*)/.test(line)) return;
+      // Every width on the line, not only the first: a side's width can follow the palette's edge on one line.
+      for (const m of line.matchAll(/\bborder(Left|Right|Top|Bottom|Start|End)?Width:\s*([^,}]+(?:\?[^,}]+:[^,}]+)?)/g)) {
+        if (NO_LINE.test(m[2].trim())) continue;
+        if (ALLOWED[f] === line.trim()) continue;
+        const near = lines.slice(Math.max(0, i - 9), i + 10).join("\n");
+        if (CONTAINER_RADIUS.test(near) && /backgroundColor:/.test(near)) out.push(`${f}:${i + 1}: ${line.trim()}`);
+      }
+    });
+  }
+  return out;
+}
+
+test("C1.2: a container with both a border and a fill outside increased contrast and OR-dim: 0", () => {
+  assert.deepEqual(borderedContainers(DRAWN()), []);
+  // The kit's card style holds no width of its own, and the six containers draw the palette's edge.
+  assert.doesNotMatch(fileText("components/ui/styles.ts").split("  button:")[0], /borderWidth/);
+  const edge = (file: string, text: string) => assert.ok(flat(fileText(file)).includes(text), `${file}: ${text}`);
+  edge("components/ui/Card.tsx", "borderColor: tone ? t.tones[tone].line : t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,");
+  edge("components/flow/CaseCard.tsx", "...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),");
+  edge("components/ui/clinical.tsx", "borderWidth: plain ? 0 : t.containerEdge, borderColor: c.line,");
+  edge("components/ui/Appear.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: nested ? t.raised : t.surface,");
+  // Panel: the same edge on its outer box, so the line returns on it too in increased contrast and OR-dim.
+  edge("components/ui/clinical.tsx", 'backgroundColor: t.surface, overflow: "hidden", borderWidth: t.containerEdge, borderColor: t.line, }}');
+  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.tones[tone].line,");
+  edge("app/(tabs)/today/index.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: t.surface,");
+  edge("features/FilingReminder.tsx", "backgroundColor: t.surface, borderWidth: t.containerEdge, borderColor: t.line, opacity: pressed ? 0.75 : 1,");
+  // The kit Accordion's header is a container on the button style (radius from s.button, so the count above does not
+  // see it): every width it draws is the palette's edge. Its quiet disclosure row draws none.
+  const appear = flat(fileText("components/ui/Appear.tsx"));
+  const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
+  assert.deepEqual([...accordion.matchAll(/border\w*Width: ([^,}]+)/g)].map((m) => m[1].trim()), ["t.containerEdge"]);
+  // The dark toast is the top layer: the floating fill, and a line only with the palette's edge.
+  edge("components/ui/Toast.tsx", "backgroundColor: t.floating, ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),");
+  // The edge is 0 in light and dark and 1 where the line returns.
+  assert.deepEqual(SIX.map(([, p]) => p.containerEdge), [0, 1, 0, 1, 1, 1]);
+});
+
+test("C1.2: the count finds a bordered container, and leaves a control's line and a width of 0 alone", () => {
+  const made: Record<string, string> = {
+    // The six shapes this unit removed, as they were written.
+    "card.ts": "card: {\n  padding: 16,\n  borderRadius: metrics.radius.card,\n  borderWidth: 1,\n},\nx: { backgroundColor: t.surface }",
+    "caseCard.tsx": "borderRadius: 22,\n...(grouped ? null : { borderWidth: 1, borderColor: t.line }),\nbackgroundColor: t.surface,",
+    "tile.tsx": "borderRadius: 22,\ngap: 8,\nborderWidth: plain ? 0 : 1,\nborderColor: c.line,\nbackgroundColor: pressed ? c.fill : t.surface,",
+    "row.tsx": "borderWidth: 1,\nborderLeftWidth: 4,\nborderColor: t.tones[tone].line,\nbackgroundColor: t.surface,\nborderRadius: 22,",
+    "bar.tsx": "style={[s.card, { backgroundColor: t.surface, borderLeftWidth: tone ? 4 : 1 }]}",
+    // One line holding the palette's edge and then a side's width (the shape of Card's leading bar, written inline).
+    "inline.tsx": "<View style={{ borderRadius: 22, borderWidth: t.containerEdge, borderLeftWidth: 4, backgroundColor: t.surface }} />",
+    // Not containers: a control's line (radius 12 or a capsule), a width of 0, the palette's edge, a comment.
+    "field.tsx": "borderRadius: 12,\nborderWidth: focused ? 2 : 1,\nbackgroundColor: t.surface,",
+    "chip.tsx": "borderRadius: 999,\nborderWidth: 1,\nbackgroundColor: t.surface,",
+    "review.tsx": "<View style={[kit.card, { backgroundColor: t.surface, borderWidth: 0 }]}>",
+    "edge.tsx": "borderRadius: 22,\nborderWidth: t.containerEdge,\nbackgroundColor: t.surface,",
+    "note.tsx": "borderRadius: 22,\n// borderWidth: 1 was here\nbackgroundColor: t.surface,",
+  };
+  const found = borderedContainers(Object.keys(made), (f) => made[f]).map((line) => line.split(":")[0]);
+  assert.deepEqual([...new Set(found)], ["card.ts", "caseCard.tsx", "tile.tsx", "row.tsx", "bar.tsx", "inline.tsx"]);
+  assert.equal(found.filter((f) => f === "row.tsx").length, 2, "the line and the leading bar are both counted");
+  assert.equal(found.filter((f) => f === "inline.tsx").length, 1, "the side's width after the edge is counted, the edge is not");
+});
+
+// ---------- (c) glyph fold markers ----------
+
+test("C1.2: glyph fold markers in components/ui: 0; the Accordion draws its title and a chevron that turns", () => {
+  const sign = /\{open \? "[−–-]" : "\+"\}|\{open \? "\+" : "[−–-]"\}|"(☑|☐)"|direction > 0 \? "\+" : "−"|open \? "▾" : "▸"|open \? "▼" : "▶"/;
+  const kit = under("components/ui");
+  assert.ok(kit.length >= 30, `kit files read: ${kit.length}`);
+  assert.deepEqual(kit.filter((f) => sign.test(fileText(f))), []);
+  assert.match('{open ? "−" : "+"} {title}', sign, "the pattern finds the sign the Accordion drew");
+  const appear = flat(fileText("components/ui/Appear.tsx"));
+  const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
+  assert.ok(accordion.includes("const label = <Txt bold>{title}</Txt>;"), "the title alone");
+  assert.ok(accordion.includes("<FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} />"), "a trailing chevron in the tone's ink");
+  // The chevron turns on React Native's own Animated over expandMs; with Reduce Motion, and inside a StaticScope
+  // (design rule 12), it is drawn already turned and nothing animated is mounted there.
+  const chevron = appear.slice(appear.indexOf("function FoldChevron"), appear.indexOf("export function Accordion"));
+  assert.match(chevron, /if \(reduced \|\| still\) \{ turn\.setValue\(open \? 1 : 0\); return; \}/);
+  assert.match(chevron, /duration: metrics\.motion\.expandMs,/);
+  assert.match(chevron, /outputRange: \["0deg", "180deg"\]/);
+  assert.match(chevron, /if \(still\) return \( <View accessible=\{false\} style=\{\{ transform: \[\{ rotate: open \? "180deg" : "0deg" \}\] \}\}>/);
+  assert.doesNotMatch(fileText("components/ui/Appear.tsx"), /react-native-reanimated|components\/motion/);
+});
+
+// ---------- (d) S-829, six points ----------
+
+test("S-829 (1): floating is a ground of increased contrast; every increased ink is 7:1 on it too", () => {
+  for (const [name, base] of BASE) {
+    const p = increasedContrast(base);
+    const inks = [p.text, p.muted, p.accent, p.danger, p.warning, ...Object.values(p.tones).map((t) => t.ink)];
+    const low = lowest(inks, [p.bg, p.surface, p.raised, p.floating, p.chrome, ...fills(p)]);
+    assert.ok(low >= 7, `increased ${name}: ${low.toFixed(2)}`);
+  }
+  // The four dark inks that moved when floating became a ground, and the light ones that moved with the darker raised.
+  const d = increasedContrast(palettes.dark);
+  assert.deepEqual([d.danger, d.tones.blue.ink, d.tones.purple.ink, d.tones.rose.ink], ["#FFBAC6", "#B3CDFF", "#DDC0FF", "#FFBAC7"]);
+  const l = increasedContrast(palettes.light);
+  assert.deepEqual(
+    [l.accent, l.danger, l.warning, l.tones.blue.ink, l.tones.purple.ink, l.tones.green.ink, l.tones.slate.ink],
+    ["#005550", "#8E2136", "#6B4200", "#214895", "#623788", "#27542C", "#404B5D"],
+  );
+  // Without floating among the grounds a dark ink falls under 7:1 on it: the base danger is one.
+  assert.ok(contrastRatio(palettes.dark.danger, palettes.dark.floating) < 7);
+});
+
+test("S-829 (2): onHero and heroMuted are 7:1 on hero in the three increased palettes", () => {
+  for (const [name, base] of BASE) {
+    const p = increasedContrast(base);
+    for (const k of ["onHero", "heroMuted"] as const)
+      assert.ok(contrastRatio(p[k], p.hero) >= 7, `increased ${name}: ${k} ${contrastRatio(p[k], p.hero).toFixed(2)}`);
+  }
+  // Light and dark already passed, so they are as they were; only OR-dim's moves (5.55:1 before).
+  assert.equal(increasedContrast(palettes.light).heroMuted, palettes.light.heroMuted);
+  assert.equal(increasedContrast(palettes.dark).heroMuted, palettes.dark.heroMuted);
+  assert.ok(contrastRatio(orDim.heroMuted, orDim.hero) < 7);
+  assert.equal(increasedContrast(orDim).heroMuted, "#ACA395");
+});
+
+test("S-829 (3): tone fills are not re-tuned; a container's ground is the surface or raised, never a tone fill alone", () => {
+  // The tone fills as they were before this unit.
+  assert.deepEqual(fills(palettes.light), ["#E2F4F0", "#E9F0FF", "#F2EAFC", "#FFF3DC", "#FDEBF0", "#EAF5E8", "#ECEFF4"]);
+  assert.deepEqual(fills(palettes.dark), ["#193A3C", "#1D3155", "#332648", "#3B3020", "#402532", "#243925", "#252E3D"]);
+  const grounds = (file: string, from: string, to: string) => {
+    const src = flat(fileText(file));
+    const part = src.slice(src.indexOf(from), to ? src.indexOf(to, src.indexOf(from)) : undefined);
+    assert.ok(part.length > 100, `${file}: ${from}`);
+    return [...part.matchAll(/backgroundColor: ([^,}]+(?:\?[^,}]+:[^,}]+)?)/g)].map((m) => m[1].trim());
+  };
+  // Card and CaseCard: the surface. Tile: the surface, the tone fill only while pressed. Accordion: the surface, or
+  // raised inside a Card or Panel; its quiet disclosure row draws no ground at all.
+  assert.deepEqual(grounds("components/ui/Card.tsx", "export function Card(", "export function CautionGlyph"), ["t.surface"]);
+  assert.deepEqual(grounds("components/flow/CaseCard.tsx", "<PressableScale", "<Rail"), ["t.surface"]);
+  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Tile(", "export function Grid("), ["pressed ? c.fill : t.surface"]);
+  assert.deepEqual(grounds("components/ui/Appear.tsx", "export function Accordion", "export function AsyncButton"), ["nested ? t.raised : t.surface"]);
+  // Panel: the surface, its head on raised (a light slate head was 1.02:1 on the page); the tone stays on the icon.
+  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Panel(", "export function PanelRows"), ["t.raised", "t.surface"]);
+  const panel = flat(fileText("components/ui/clinical.tsx"));
+  const panelSrc = panel.slice(panel.indexOf("export function Panel("), panel.indexOf("export function PanelRows"));
+  assert.doesNotMatch(panelSrc, /\.fill\b/);
+  // The head's icon draws no square of its own (a tone fill on raised is a mismatched chip: light #ECEFF4 on #E2E8F1);
+  // it keeps its 36 pt slot and the tone's ink, so the title does not move.
+  assert.deepEqual([...panelSrc.matchAll(/<IconBox [^>]*\/>/g)].map((m) => m[0]), Array(2).fill("<IconBox icon={icon} tone={tone} small bare />"));
+  const iconBox = panel.slice(panel.indexOf("export function IconBox("), panel.indexOf("export function SymbolGlyph("));
+  assert.ok(iconBox.includes("width: small ? 36 : 46, height: small ? 36 : 46, borderRadius: small ? 8 : 12, ...(bare ? null : { backgroundColor: c.fill }),"));
+  assert.ok(iconBox.includes("<Icon size={small ? 19 : 23} color={c.ink} strokeWidth={1.8} />"));
+  // Today's filing strip: the surface (a light slate fill was 1.02:1 on the new page); slate stays on its clipboard.
+  assert.deepEqual(grounds("features/FilingReminder.tsx", "export function FilingStrip(", "function useSilent("), ["t.surface"]);
+  assert.ok(contrastRatio(palettes.light.raised, palettes.light.bg) > 1.08 && contrastRatio(palettes.light.raised, palettes.light.surface) > 1.2);
+  // A token on a tone fill keeps its tone line: it is not a container (features/CaseChecklist.tsx, the kit Chip).
+  assert.ok(flat(fileText("features/CaseChecklist.tsx")).includes("borderRadius: 999, borderWidth: 1, borderColor: t.tones[s.tone].line, backgroundColor: t.tones[s.tone].fill,"));
+  // Why the header could not stay a tone fill with no line: a light tone fill is 1.1:1 or less on the page.
+  const l = palettes.light;
+  assert.ok(Math.max(...fills(l).map((f) => contrastRatio(f, l.bg))) < 1.1);
+  assert.ok(contrastRatio(l.surface, l.bg) > Math.max(...fills(l).map((f) => contrastRatio(f, l.bg))));
+});
+
+test("S-829 (4): dark hero stays #183B4B; the instrument panel sits on the page or a surface, never raised or floating", () => {
+  const d = palettes.dark;
+  assert.equal(d.hero, "#183B4B");
+  const step = (ground: string) => Number(contrastRatio(d.hero, ground).toFixed(2));
+  // The two floors the panel may stand on, and the two it may not (the placement guard lands with InstrumentPanel,
+  // unit C2.7).
+  assert.deepEqual([step(d.bg), step(d.surface)], [1.58, 1.34]);
+  assert.ok(step(d.raised) < 1.2 && step(d.floating) < 1.1, `raised ${step(d.raised)}, floating ${step(d.floating)}`);
+});
+
+test("S-829 (5): controlLine is 3:1 on every ground and tone fill in six palettes", () => {
+  const lows: Record<string, number> = {};
+  for (const [name, p] of SIX) {
+    const low = lowest([p.controlLine], [p.bg, p.surface, p.raised, p.floating, p.chrome, ...fills(p)]);
+    assert.ok(low >= 3, `${name}: ${low.toFixed(2)}`);
+    lows[name] = Number(low.toFixed(2));
+  }
+  assert.deepEqual([lows.light, lows.dark, lows.orDim], [3.09, 3.09, 3.05]);
+  // Today's line is not a control's edge: under 3:1 on its own surface in every base scheme. Field, Check and Chip
+  // move to controlLine in unit C2.2 (their three pins change there).
+  for (const [name, p] of BASE) assert.ok(contrastRatio(p.line, p.surface) < 3, name);
+});
+
+test("S-829 (6): text and muted on every tone fill, and the filled danger button's label, pass in six palettes", () => {
+  const lows: Record<string, number> = {};
+  for (const [name, p] of SIX) {
+    const low = lowest([p.text, p.muted], fills(p));
+    assert.ok(low >= (name.startsWith("increased") ? 7 : 4.5), `${name}: text or muted on a tone fill ${low.toFixed(2)}`);
+    lows[name] = Number(low.toFixed(2));
+    // The filled danger button: Button.tsx draws its label in the page colour; onAccent is measured with it.
+    for (const ink of [p.bg, p.onAccent]) {
+      const label = contrastRatio(ink, p.danger);
+      assert.ok(label >= 4.5, `${name}: ${ink} on danger ${label.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual([lows.light, lows.dark, lows.orDim], [5.43, 6.58, 5.55]);
+  assert.ok(flat(fileText("components/ui/Button.tsx")).includes(": danger ? t.bg : t.onAccentFill,"));
+});

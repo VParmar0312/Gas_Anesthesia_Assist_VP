@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c1 (started 25 Dec 2026 18:07 UTC on the owner's word: Start and complete session C1) |
-| Updated | 2026-12-25 UTC, round 3 gated, main moved |
+| Updated | 2026-12-25 UTC, C1.2 committed (not yet gated) |
 | Branch | claude/craft-c1 (from main ad6bcd67) |
-| Last pushed commit | this commit (ledger and baton only). Before it: 474a95e2 (C1.1), f634e04e, d972ae28, 2a606705, 2e34cbde (C1.0), 31ea7544 (C1.R) |
+| Last pushed commit | this commit: C1.2 (surface model). Before it: 7b8f7810 (main; rounds 1 to 3) |
 | Last reviewed commit | f634e04e: an independent read of ad6bcd67..f634e04e (C1.R and C1.0) found no code fault and two record faults, fixed in this commit (GAS2-C1-1 written, S-849). C1.1 was reviewed three times as a patch |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 474a95e2 (scratch/ultracode/c1/gate/r3: tests 4,187, e2e 208, journeys 19 OK); e2e can fail once under load (filing-stuck, a navigation race) and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C1.2 (surface model): builder, critic and reviewer running in scratch/ultracode/wt/c1-2; nothing applied |
-| Next step | Craft session c1, resume at round 4 (C1.2 then C1.3, both edit theme.ts), then R5 C1.4. Pushed and on main: rounds 1 to 3. Scout briefs: scratch/ultracode/c1/scout/<unit>.json. The simulators hold the C1.0 development client (runtime 2.0.0-n1). K1 has not run: its rows, S-821 among them, are still todo |
-| Uncommitted intentions | None in the checkout. A C1.2 patch may be at scratch/ultracode/c1/patch/c1-2.patch (not applied, not reviewed to the end) |
+| Row in hand | T-C1.2 in progress: applied and pushed on the session branch, two critic points open (plain Tiles get no line back in increased contrast and OR-dim; tone lines too faint as the returned edge), given to C1.3 as its first step; round 4 gate and native check not run |
+| Next step | Craft session c1, resume at round 4: C1.3 (type and rhythm, with the two open C1.2 points first; brief scratch/ultracode/c1/scout/c1-3.json and c1-2-critic-open.json), then the round 4 gate and native check, then R5 C1.4. On main: rounds 1 to 3 (7b8f7810). The simulators hold the C1.0 development client. K1 has not run |
+| Uncommitted intentions | None in the checkout |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md: GAS2-C1-1 (review-status wording), then the C0b list (GAS2-C0B-1 to 6 on their defaults so far, the iOS 18 runtime, phone checks), then the C0a list (Build 0, GAS2-C0A-1, Maestro) |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

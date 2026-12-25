@@ -396,7 +396,13 @@ test("U2.3 fix 2: Accordion and Notice draw their icon before the text, hidden f
   assert.match(accordion, /icon\?: ReactNode;/);
   assert.ok(accordion.includes(`{icon ? ( <View style={{ flexDirection: stacked ? "column" : "row", flexWrap: stacked ? "nowrap" : "wrap", alignItems: stacked ? "flex-start" : "center", gap: 8, }} > ${hidden}`));
   assert.ok(accordion.includes("<View style={{ flexGrow: 1, flexShrink: 1 }}>{label}</View>"), "the title follows the icon");
-  assert.ok(accordion.includes('{open ? "−" : "+"} {title}'), "the spoken name stays the sign and the title");
+  // C1.2 (T-C1.2), table procedure: was `accordion.includes('{open ? "−" : "+"} {title}')`, "the spoken name stays the
+  // sign and the title". The name is now the title alone; open or closed is the expanded state; the chevron that shows
+  // it is hidden from screen readers, as the icon is.
+  assert.ok(accordion.includes("const label = <Txt bold>{title}</Txt>;"), "the spoken name is the title alone");
+  assert.doesNotMatch(accordion, /\{open \? "[^"]*" : "[^"]*"\} \{title\}|"[+−]"/, "no sign before the title");
+  assert.equal(accordion.match(/accessibilityState=\{\{ expanded: open \}\} aria-expanded=\{open\}/g)?.length, 2, "both headers say open or closed");
+  assert.ok(accordion.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={under ? { alignSelf: "flex-end" } : null} > <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} /> </View>'), "the chevron is hidden from screen readers");
   const notice = src.slice(src.indexOf("function NoticeBody"), src.indexOf("export function Accordion"));
   assert.ok(notice.includes(hidden));
   // From the largest standard text size the icon stacks above the words, as Row's does (no word split to make room).
@@ -949,10 +955,24 @@ function accentCounts(): Record<string, number> {
 }
 
 test("U2.3c final fix (D-60): the accent colours controls only, never a value", () => {
+  // C1.2: the filled primary is the one accentFill in the app's own code; its label is the one onAccentFill.
+  const fills: Record<string, number> = {};
+  for (const d of dirs)
+    for (const f of walk(path.join(root, d))) {
+      const rel = path.relative(root, f).split(path.sep).join("/");
+      if (excluded(rel)) continue;
+      const n = (uncommented(fs.readFileSync(f, "utf8")).match(/\bt\.(accentFill|onAccentFill)\b/g) ?? []).length;
+      if (n) fills[rel] = n;
+    }
+  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "app/catalogue.tsx": 2 });
+  const button = uncommented(fs.readFileSync(path.join(root, "components/ui/Button.tsx"), "utf8")).replace(/\s+/g, " ");
+  assert.match(button, /: danger \? t\.danger : t\.accentFill;/);
+  assert.match(button, /: danger \? t\.bg : t\.onAccentFill,/);
   assert.deepEqual(accentCounts(), {
-    // Controls: the primary button's fill, its selected outline, the plain (text) button's text (U3.3 fix), and the
-    // web focus ring's colour, the focused field's colour (U3.3 fix, native feel).
-    "components/ui/Button.tsx": 4,
+    // Controls: the button's selected outline, the plain (text) button's text (U3.3 fix), and the web focus ring's
+    // colour, the focused field's colour (U3.3 fix, native feel). C1.2 (T-C1.2), table procedure: was 4; the filled
+    // primary's ground is now t.accentFill with an onAccentFill label (pinned below), the same hex in light.
+    "components/ui/Button.tsx": 3,
     // Controls: the selected checkbox's line and tick.
     "components/ui/Check.tsx": 2,
     // Control: the focused field's ring.

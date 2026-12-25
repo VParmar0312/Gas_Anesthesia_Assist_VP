@@ -249,7 +249,11 @@ test("U4.1 fix: Plan's case cards wrap their facts and next lines instead of cut
 test("U4.1 fix: Plan's case cards have a fill and no border, as the Get ready list beside them; other screens keep theirs", () => {
   const card = fileText("components/flow/CaseCard.tsx").replace(/\s+/g, " ");
   // Program rule 2: a border or a fill, never both. The border goes only where `grouped` is set.
-  assert.match(card, /borderRadius: 22, \.\.\.\(grouped \? null : \{ borderWidth: 1, borderColor: t\.line \}\), backgroundColor: t\.surface,/);
+  // C1.2 (T-C1.2), table procedure: was `{ borderWidth: 1, borderColor: t.line }`. Every case card is now a fill in
+  // light and dark; the line is the palette's edge (0 there, 1 in increased contrast and OR-dim) and a grouped card
+  // still never draws one.
+  assert.match(card, /borderRadius: 22, \.\.\.\(grouped \? null : \{ borderWidth: t\.containerEdge, borderColor: t\.line \}\), backgroundColor: t\.surface,/);
+  assert.doesNotMatch(card, /borderWidth: \d/);
   assert.doesNotMatch(card, /borderRadius: 22, borderWidth: 1,/);
   const plan = fileText("app/(tabs)/plan/index.tsx").replace(/\s+/g, " ");
   assert.match(plan, / wrap grouped onPress=/);

@@ -112,8 +112,10 @@ export function CaseCard({
         padding: hero ? 16 : 12,
         // s5-a (S-013): narrower sides from AX1, for the same reason as the rail below: room for a long word.
         ...(countUnder ? { paddingHorizontal: 8 } : null),
+        // C1.2: a fill and no line in light and dark; the line returns with the palette's edge (increased contrast, OR-dim).
+        borderCurve: "continuous",
         borderRadius: 22,
-        ...(grouped ? null : { borderWidth: 1, borderColor: t.line }),
+        ...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),
         backgroundColor: t.surface,
         minHeight: 48,
       }}

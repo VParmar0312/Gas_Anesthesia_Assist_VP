@@ -109,17 +109,30 @@ export const metrics = {
    */
   motion: { pressMs: 90, settleMs: 160, expandMs: 200, fillMs: 240, staggerMs: 60, foldDelayMs: 600 },
 };
+/**
+ * C1.2 (T-C1.2, ops/design/FLOWLINE-2.md §1): the surface model. A container (Card, CaseCard, Tile, the Accordion
+ * header, a boxed row) is a fill and draws no line in light and dark; it draws `borderWidth: containerEdge`, which is 0
+ * there and 1 in OR-dim and in increased contrast, where the line returns. In dark, lighter means nearer: bg, surface,
+ * raised, floating. `separator` is the hairline between rows inside one fill; `controlLine` is a control's outline, at
+ * least 3:1 on every ground (controls move to it in unit C2.2); `accentFill` with `onAccentFill` is the filled primary.
+ */
 export const palettes = {
   light: {
     dark: false,
-    bg: "#F3F5FA",
+    bg: "#EEF1F6",
     surface: "#FFFFFF",
-    raised: "#EAF0F8",
+    raised: "#E2E8F1",
+    floating: "#FFFFFF",
     text: "#18253E",
     muted: "#526078",
     line: "#C8D1DF",
+    separator: "#CAD1DF",
+    controlLine: "#7D8390",
+    containerEdge: 0,
     accent: "#006D66",
     onAccent: "#FFFFFF",
+    accentFill: "#006D66",
+    onAccentFill: "#FFFFFF",
     danger: "#B22943",
     warning: "#825000",
     chrome: "#F9FBFF",
@@ -138,14 +151,20 @@ export const palettes = {
   },
   dark: {
     dark: true,
-    bg: "#0C1220",
-    surface: "#172134",
-    raised: "#202E46",
+    bg: "#0D121B",
+    surface: "#1C222B",
+    raised: "#282E38",
+    floating: "#353B45",
     text: "#F1F5FF",
     muted: "#AFBFD7",
     line: "#435570",
+    separator: "#424853",
+    controlLine: "#808693",
+    containerEdge: 0,
     accent: "#77DFCB",
     onAccent: "#092B29",
+    accentFill: "#3CC4AE",
+    onAccentFill: "#04211E",
     danger: "#FF9FB0",
     warning: "#F4CD81",
     chrome: "#152034",
@@ -207,6 +226,9 @@ export const evidenceLevels: Record<
 // black (light scheme) or white (dark scheme) in 2% steps until it reaches 7:1 (WCAG 2.2 AAA, 1.4.6) against every
 // surface it can sit on: the page, cards, raised surfaces, the chrome and every tone fill. Lines take the muted colour
 // and muted text takes the body colour, as before. Pure and cached per palette.
+// C1.2 (S-829): `floating` is a ground too (1); heroMuted is raised to 7:1 on hero, which only moves OR-dim (2); the
+// container line returns (containerEdge 1); separator and controlLine take the base muted colour, as line does; the
+// filled primary follows the strengthened accent where the scheme's accentFill is its accent (light, OR-dim).
 export type Palette = (typeof palettes)["light"];
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgbHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
@@ -235,7 +257,7 @@ const increasedCache = new Map<Palette, Palette>();
 export function increasedContrast(p: Palette): Palette {
   const hit = increasedCache.get(p);
   if (hit) return hit;
-  const grounds = [p.bg, p.surface, p.raised, p.chrome, ...Object.values(p.tones).map((t) => t.fill)];
+  const grounds = [p.bg, p.surface, p.raised, p.floating, p.chrome, ...Object.values(p.tones).map((t) => t.fill)];
   const up = (ink: string) => strengthen(ink, grounds, p.dark);
   const tones = Object.fromEntries(
     Object.entries(p.tones).map(([k, t]) => [k, { ...t, ink: up(t.ink) }]),
@@ -243,8 +265,13 @@ export function increasedContrast(p: Palette): Palette {
   const out: Palette = {
     ...p,
     line: p.muted,
+    separator: p.muted,
+    controlLine: p.muted,
+    containerEdge: 1,
     muted: p.text,
     accent: up(p.accent),
+    accentFill: p.accentFill === p.accent ? up(p.accent) : p.accentFill,
+    heroMuted: strengthen(p.heroMuted, [p.hero], luminance(p.hero) < luminance(p.heroMuted)),
     danger: up(p.danger),
     warning: up(p.warning),
     tones,
@@ -286,11 +313,17 @@ export const orDim: Palette = {
   bg: "#050607",
   surface: "#0E1012",
   raised: "#16191C",
+  floating: "#16191C",
   text: "#CDBFA8",
   muted: "#9A8F7E",
   line: "#3A3A36",
+  separator: "#3A3A36",
+  controlLine: "#6F6454",
+  containerEdge: 1,
   accent: "#5DB8A8",
   onAccent: "#04110F",
+  accentFill: "#5DB8A8",
+  onAccentFill: "#04110F",
   danger: "#E58A97",
   warning: "#D3A24E",
   chrome: "#0E1012",

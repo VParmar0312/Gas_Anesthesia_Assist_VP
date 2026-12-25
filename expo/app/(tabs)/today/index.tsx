@@ -193,7 +193,9 @@ function StatCard({
         gap: 4,
         padding: 12,
         borderRadius: 22,
-        borderWidth: 1,
+        borderCurve: "continuous",
+        // C1.2: a fill; the line returns with the palette's edge (increased contrast).
+        borderWidth: t.containerEdge,
         borderColor: t.line,
         backgroundColor: t.surface,
         opacity: pressed ? 0.75 : 1,

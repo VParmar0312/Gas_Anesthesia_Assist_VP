@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, ReactNode } from "react";
+import React, { createContext, PropsWithChildren, ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { AX1, Tone } from "../../constants/theme";
 import { AlertCircle } from "./icons";
@@ -6,6 +6,15 @@ import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
 import { useTheme } from "./theme";
 /**
+ * C1.2 (T-C1.2): true for whatever is drawn inside a surface container (a Card, a Panel's body). A fill nested there
+ * takes `raised` and the nested radius, so it still reads against the surface under it (the Accordion header).
+ */
+export const OnSurface = createContext(false);
+/**
+ * C1.2 (T-C1.2, FLOWLINE-2 §1): a container is a fill. The card draws no line in light and dark; the palette's
+ * containerEdge puts the 1 pt line back in increased contrast and OR-dim. The tone's 4 pt leading bar stays until unit
+ * C2.3 decides it with Notice.
+ *
  * A surface card; `tone` draws a 4 pt bar in the tone's line colour on the leading edge. U2.3c (S-077, D-60): `icon`
  * draws that icon (a SymbolGlyph) before the content, hidden from screen readers (the text carries the meaning). An
  * amber card is a caution and always shows the caution icon, so colour is never the only signal: with no icon given it
@@ -30,10 +39,12 @@ export function Card({
         {
           backgroundColor: t.surface,
           borderColor: tone ? t.tones[tone].line : t.line,
-          borderLeftWidth: tone ? 4 : 1,
+          borderWidth: t.containerEdge,
+          borderLeftWidth: tone ? 4 : t.containerEdge,
         },
       ]}
     >
+     <OnSurface.Provider value>
       {glyph ? (
         <View
           style={{
@@ -54,6 +65,7 @@ export function Card({
       ) : (
         children
       )}
+     </OnSurface.Provider>
     </View>
   );
 }

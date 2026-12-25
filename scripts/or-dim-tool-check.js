@@ -141,7 +141,7 @@ server.listen(0, async () => {
           check(new URL(page.url()).pathname === "/or/tools", `${label}: Back returns to ${new URL(page.url()).pathname}`);
         } else {
           light ??= look;
-          check(look.ground === "rgb(243, 245, 250)" && JSON.stringify(look) === JSON.stringify(light), `${label}: the app's own palette`);
+          check(look.ground === "rgb(238, 241, 246)" && JSON.stringify(look) === JSON.stringify(light), `${label}: the app's own palette`);
         }
         await ctx.close();
         if (!shots) continue;

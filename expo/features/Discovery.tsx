@@ -150,15 +150,17 @@ export function EntryRow({
         if (!locked) void recordRecent(entry.id).catch(() => {});
         router.push(entryRoute(entry));
       }}
+      // C1.2: the boxed row is a fill and no line in light and dark (the 4 pt tone bar went with the line: the row's icon
+      // carries the tone); the line returns with the palette's edge (increased contrast, OR-dim).
       style={({ pressed }) => ({
         ...(flat
           ? { paddingVertical: 12, minHeight: 64, opacity: pressed ? 0.75 : 1 }
           : {
-              borderWidth: 1,
-              borderLeftWidth: 4,
+              borderWidth: t.containerEdge,
               borderColor: t.tones[tone].line,
               backgroundColor: pressed ? t.tones[tone].fill : t.surface,
               borderRadius: 22,
+              borderCurve: "continuous",
               padding: 16,
               minHeight: 82,
             }),

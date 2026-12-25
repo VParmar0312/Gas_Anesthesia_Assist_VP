@@ -30,6 +30,7 @@ import {
   Skeleton,
   StaticScope,
   CloseMessage,
+  FLOATING_SHADOW,
   Toast,
   Txt,
   iconNames,
@@ -128,13 +129,14 @@ export default function Catalogue() {
         ))}
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {(["bg", "surface", "raised", "chrome", "accent", "danger", "warning", "hero"] as const).map((k) => (
+        {(["bg", "surface", "raised", "floating", "chrome", "separator", "controlLine", "accent", "accentFill", "danger", "warning", "hero"] as const).map((k) => (
           <View
             key={k}
             accessible
             accessibilityLabel={`Colour ${k}`}
             style={{
-              width: 72,
+              // C1.2: 96 wide (was 72), so "controlLine" and "accentFill" fit on one line.
+              width: 96,
               height: 48,
               borderRadius: radius.control,
               borderWidth: 1,
@@ -150,6 +152,73 @@ export default function Catalogue() {
           </View>
         ))}
       </View>
+
+      {/* C1.2 (T-C1.2, FLOWLINE-2 §1): the surface model in the scheme this page is drawn in. Each layer is a fill; the
+          container line is the palette's containerEdge (0 in light and dark, 1 in increased contrast and OR-dim). */}
+      <Heading>Surfaces</Heading>
+      <Txt size={13} muted>
+        Page, surface, raised and floating, each a fill. Container line: {t.containerEdge} pt in this scheme.
+      </Txt>
+      <Card>
+        <Txt>Surface: a card on the page</Txt>
+        <View
+          style={{
+            padding: 12,
+            gap: 8,
+            borderRadius: radius.badge,
+            borderCurve: "continuous",
+            backgroundColor: t.raised,
+          }}
+        >
+          <Txt>Raised: a fill nested in a surface</Txt>
+          <View style={{ height: 1, backgroundColor: t.separator }} />
+          <Txt size={13} muted>
+            Separator: the hairline above this line
+          </Txt>
+        </View>
+        <View
+          style={{
+            padding: 12,
+            borderRadius: radius.control,
+            borderCurve: "continuous",
+            backgroundColor: t.floating,
+            boxShadow: FLOATING_SHADOW,
+          }}
+        >
+          <Txt>Floating: the top layer (sheets, menus, toasts)</Txt>
+        </View>
+        <View
+          style={{
+            minHeight: 48,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            borderRadius: radius.control,
+            borderWidth: 1,
+            borderColor: t.controlLine,
+          }}
+        >
+          <Txt muted>Control line: the outline of a control</Txt>
+        </View>
+        <View
+          style={{
+            minHeight: 48,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            borderRadius: radius.control,
+            backgroundColor: t.accentFill,
+          }}
+        >
+          <Text style={{ color: t.onAccentFill, fontSize: typeScale.callout.size, lineHeight: typeScale.callout.line, fontWeight: "600" }}>
+            Accent fill with its label colour
+          </Text>
+        </View>
+        <Accordion title="A fold inside a card">
+          <Txt>The header takes the raised fill and the nested corner.</Txt>
+        </Accordion>
+      </Card>
+      <Accordion title="A fold on the page">
+        <Txt>The header takes the surface fill and the container corner.</Txt>
+      </Accordion>
 
       <Heading>Corners</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>

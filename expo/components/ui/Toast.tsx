@@ -109,8 +109,10 @@ export function Toast({
         paddingLeft: 16,
         paddingRight: 4,
         borderRadius: metrics.radius.control,
-        backgroundColor: t.surface,
-        ...(t.dark ? { borderWidth: 1, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
+        // C1.2: the top layer. In dark, lighter means nearer (floating), so the toast needs no line; the line returns
+        // with the palette's edge (OR-dim, increased contrast).
+        backgroundColor: t.floating,
+        ...(t.dark ? { borderWidth: t.containerEdge, borderColor: t.line } : { boxShadow: FLOATING_SHADOW }),
       }}
     >
       {/* The message keeps 60% of the width or the actions go under it. From a basis of "auto" the phone gave it what

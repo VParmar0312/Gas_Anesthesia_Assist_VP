@@ -46,6 +46,7 @@ import { titleFitCap } from "../../content/toolLive";
 import { AX1, lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
 import { Icon } from "./Icon";
+import { OnSurface } from "./Card";
 export const symbols = {
   activity: Activity,
   baby: Baby,
@@ -119,10 +120,13 @@ export function IconBox({
   icon,
   tone,
   small = false,
+  bare = false,
 }: {
   icon: SymbolName;
   tone: Tone;
   small?: boolean;
+  /** C1.2: no square behind the icon; it keeps its slot and its tone's ink (a Panel's head, which sits on raised). */
+  bare?: boolean;
 }) {
   const c = useTheme().tones[tone],
     Icon: LucideIcon = symbols[icon];
@@ -134,7 +138,7 @@ export function IconBox({
         width: small ? 36 : 46,
         height: small ? 36 : 46,
         borderRadius: small ? 8 : 12,
-        backgroundColor: c.fill,
+        ...(bare ? null : { backgroundColor: c.fill }),
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -180,8 +184,7 @@ export function Panel({
   open?: boolean;
   onToggle?: (open: boolean) => void;
 }>) {
-  const t = useTheme(),
-    c = t.tones[tone];
+  const t = useTheme();
   // A panel that stops being collapsible (Quick → In-depth) is always open, whatever it was before.
   const [ownOpen, setOwnOpen] = useState(false);
   const opened = openProp ?? ownOpen;
@@ -198,9 +201,9 @@ export function Panel({
   const titleCap = stacked ? capAt(titleFitCap(title, room, textRoles.cardTitle.fontSize)) : null;
   const head = (
     <>
-      {stacked ? null : <IconBox icon={icon} tone={tone} small />}
+      {stacked ? null : <IconBox icon={icon} tone={tone} small bare />}
       <View style={{ flex: 1, gap: 4 }}>
-        {stacked ? <IconBox icon={icon} tone={tone} small /> : null}
+        {stacked ? <IconBox icon={icon} tone={tone} small bare /> : null}
         <Text
           accessibilityRole={collapsible ? undefined : "header"}
           {...titleProps}
@@ -229,20 +232,28 @@ export function Panel({
       {collapsible && <Chevron size={20} color={t.muted} />}
     </>
   );
+  // C1.2: what the panel holds sits on its surface, so a fill nested there (a fold's header) takes `raised`.
+  const body = <OnSurface.Provider value>{children}</OnSurface.Provider>;
   const headStyle = {
     flexDirection: "row" as const,
     gap: 12,
     alignItems: "center" as const,
-    backgroundColor: c.fill,
+    // C1.2 (S-829 point 3): the head stands on `raised`, which reads on the page and on the body in every scheme; a
+    // light tone fill is within 1.1:1 of the page. The tone stays on the icon.
+    backgroundColor: t.raised,
     padding: 16,
   };
   return (
-    // U1.6b (rule 2, 04 §2.5): a panel is a fill (the surface, its header in the tone's tint) and no border, never both.
+    // U1.6b (rule 2, 04 §2.5): a panel is a fill (the surface, its header on raised) and no border, never both. C1.2:
+    // the line returns with the palette's edge (increased contrast, OR-dim), as on Card.
     <View
       style={{
         borderRadius: 22,
+        borderCurve: "continuous",
         backgroundColor: t.surface,
         overflow: "hidden",
+        borderWidth: t.containerEdge,
+        borderColor: t.line,
       }}
     >
       {collapsible ? (
@@ -264,10 +275,10 @@ export function Panel({
       {open &&
         (collapsible ? (
           <Appear>
-            <View style={{ padding: 16, gap: 12 }}>{children}</View>
+            <View style={{ padding: 16, gap: 12 }}>{body}</View>
           </Appear>
         ) : (
-          <View style={{ padding: 16, gap: 12 }}>{children}</View>
+          <View style={{ padding: 16, gap: 12 }}>{body}</View>
         ))}
     </View>
   );
@@ -331,8 +342,11 @@ export function Tile({
         // B-22: 14 (was 17) gave the title 6 pt more on an iPhone SE; Y-09 puts it on the 4 pt grid at 12.
         padding: 12,
         borderRadius: 22,
+        borderCurve: "continuous",
         gap: 8,
-        borderWidth: plain ? 0 : 1,
+        // C1.2: a fill and no line in light and dark; the line returns with the palette's edge (increased contrast,
+        // OR-dim). A plain tile never draws one.
+        borderWidth: plain ? 0 : t.containerEdge,
         borderColor: c.line,
         backgroundColor: pressed ? c.fill : t.surface,
         minHeight: plain ? 44 : 153,

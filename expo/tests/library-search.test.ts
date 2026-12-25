@@ -432,7 +432,10 @@ test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border an
   const kit = fileText("components/ui/clinical.tsx");
   const tile = kit.slice(kit.indexOf("export function Tile("), kit.indexOf("export function Grid("));
   assert.match(tile, /plain = false,/, "opt-in");
-  assert.match(tile, /borderWidth: plain \? 0 : 1,/);
+  // C1.2 (T-C1.2), table procedure: was `borderWidth: plain ? 0 : 1,`. A plain tile still draws no line in any scheme;
+  // the other tiles draw the palette's edge (0 in light and dark, 1 in increased contrast and OR-dim).
+  assert.match(tile, /borderWidth: plain \? 0 : t\.containerEdge,/);
+  assert.doesNotMatch(tile, /borderWidth: (plain \? 0 : )?[1-9]/);
   assert.match(tile, /minHeight: plain \? 44 : 153,/, "44 pt target, no fixed tile height");
   // Every Tile on the root (the four ways in; the five shortcuts are list rows, U4.4 fix 6) is plain. S-221: the root's
   // grid is the only one left in this file.

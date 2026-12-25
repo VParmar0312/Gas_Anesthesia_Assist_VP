@@ -223,7 +223,7 @@ function useTodayReminder() {
  * U2.6: a full-width row under the next case, never red (crisis or destructive, D-60) or purple (Suggested only).
  * S-141: slate with a clipboard, not amber with the caution icon: cases ready to file are no hazard. Its corners are a
  * card's (radius.card), not a chip's, so it never reads as the Crisis chip.
- * S-134: a fill and no border (04 §2.5), as a chip, a row and the clinical panel are drawn.
+ * S-134: a fill and no border (04 §2.5). C1.2: the fill is the surface, as a Card's; slate stays on the clipboard.
  */
 export function FilingStrip() {
   const router = useRouter();
@@ -248,7 +248,11 @@ export function FilingStrip() {
         paddingVertical: 12,
         paddingHorizontal: 16,
         borderRadius: 22,
-        backgroundColor: t.tones.slate.fill,
+        // C1.2 (S-829 point 3): a container's ground is the surface, never a tone fill alone (a light slate fill is
+        // 1.02:1 on the page). The line returns with the palette's edge (increased contrast, OR-dim).
+        backgroundColor: t.surface,
+        borderWidth: t.containerEdge,
+        borderColor: t.line,
         opacity: pressed ? 0.75 : 1,
       })}
     >

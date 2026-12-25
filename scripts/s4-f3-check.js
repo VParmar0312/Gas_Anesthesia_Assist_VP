@@ -9,7 +9,7 @@
  * 2. S-215: on /or with no case, with the fold open, one control leads to the full crisis list besides the Crisis chip
  *    (named /crisis protocols|\(13\)|\(7\)|crisis cards/i); the fold lists the 13 protocols; the text "(7)" is absent.
  * 3. S-216: with OR-dim on (light scheme), /appstore/crisis/high-spinal opened from /or draws the OR-dim ground
- *    (orDim.bg #050607); opened from a direct link it draws the app's own light ground (#F3F5FA).
+ *    (orDim.bg #050607); opened from a direct link it draws the app's own light ground (#EEF1F6).
  *    S-215 fix: the fold's control is a quiet disclosure row (no +/− sign, no border, no fill, a chevron), and its open
  *    rows carry no CRISIS kind line.
  * --shots <dir>: SE and Pro Max, light and dark, of /or (no case; fold open at its title and scrolled to its last row)
@@ -188,7 +188,7 @@ server.listen(0, async () => {
         }
         return "none";
       });
-    const DIM = "rgb(5, 6, 7)", LIGHT = "rgb(243, 245, 250)";
+    const DIM = "rgb(5, 6, 7)", LIGHT = "rgb(238, 241, 246)";
     for (const [from, via, want] of [
       ["/or", "fold", DIM],
       ["a direct link", "direct", LIGHT],

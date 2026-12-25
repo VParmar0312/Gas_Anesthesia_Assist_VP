@@ -83,10 +83,16 @@ test("U1.7: each primitive is shown on the catalogue", () => {
     assert.doesNotMatch(read(`components/ui/${f}.tsx`), /from "\."|from "\.\/clinical"/, f);
 });
 
-test("U1.7: glyph controls draw an Icon (check box and stepper); the Accordion sign stays for scripts/shift-audit.js", () => {
+// C1.2 (T-C1.2), table procedure: was `assert.deepEqual(left, ["components/ui/Appear.tsx"])` ("the Accordion sign stays
+// for scripts/shift-audit.js"). The Accordion now draws its title and one chevron that turns, so no kit file holds a
+// glyph sign; the scripts that open a fold match its title with an optional sign.
+test("U1.7: glyph controls draw an Icon (check box and stepper); C1.2: the Accordion draws a chevron, so no kit file holds a glyph sign", () => {
   const glyph = /"(☑|☐)"|\$\{direction > 0 \? "\+" : "−"\}|\{open \? "−" : "\+"\}/;
   const left = KIT.filter((f) => glyph.test(read(f)));
-  assert.deepEqual(left, ["components/ui/Appear.tsx"]);
+  assert.deepEqual(left, []);
+  const fold = read("components/ui/Appear.tsx");
+  assert.match(fold, /<FoldChevron open=\{open\} color=\{t\.tones\[tone\]\.ink\} scale=\{fontScale\} \/>/);
+  assert.match(fold, /const chevron = <Icon name="chevron-down" color=\{color\} scale=\{scale\} \/>;/);
   assert.match(read("components/ui/Check.tsx"), /<Icon name=\{checked \? "square-check" : "square"\}/);
   assert.match(read("components/ui/AdaptiveSlider.tsx"), /<Icon name=\{direction > 0 \? "plus" : "minus"\}/);
   assert.match(read("components/ui/AdaptiveSlider.tsx"), /\{step\}/, "the stepper keeps its step size");
