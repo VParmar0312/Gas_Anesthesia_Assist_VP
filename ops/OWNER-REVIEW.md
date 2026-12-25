@@ -18,6 +18,63 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## Ranked list for the owner • after craft session C0b (spikes) • 25 December 2026
+
+This list goes above the C0a list, which follows it unchanged and still holds (Build 0, GAS2-C0A-1, Maestro and the
+rest). Spike records: `ops/spikes/c0b/<id>.md` (the lead's reading first, then the result, then an independent
+checker's notes). Nothing here is built into the app yet: C0b only measured.
+
+| Rank | Item | What you do | What it holds up |
+|---|---|---|---|
+| 1 | **GAS2-C0B-1: lists after spike S13** (S-831) | Choose (a), (b) or (c) below | The briefs of C1.1, C6.1 and C8.1 |
+| 2 | **GAS2-C0B-2: which baseline the engine's 1.2 MB limit means** (T-S1) | Choose (a) or (b) below | Whether C3.1 may ship the `reanimated` engine at all |
+| 3 | **Install one iOS 18 simulator runtime** ("Gas 18"; Xcode, Settings, Components) | Still not on this Mac | Every iOS 18 step of all thirteen spikes is open: none was run |
+| 4 | **Phone checks the spikes leave to you** (none is ever marked done by a session) | Listed under "Phone checks from C0b" below; most wait for Build A | The conditions on S1, S4b, S5, S7, S8 |
+| 5 | **Reanimated 4.7.2 and Worklets 0.13.4** (newer patches, off Expo's exact pins; `ops/spikes/c0b/STACK-PLAN.md` item 8) | Say at C1.0 if you want them; the spikes measured Expo's pins, 4.7.1 and 0.13.3 | Nothing: the default is Expo's pins |
+
+**GAS2-C0B-1: lists after spike S13.** Where: plan units C1.1 (the `VirtualList` pair), C6.1 (logbook), C8.1; the
+plan file is fixed by D-123, so a change to it is yours. What was measured (`ops/spikes/c0b/S13.md`): neither
+`@shopify/flash-list` nor the core `FlatList` met the plan's rule of at most 40 mounted rows with pinned month headers
+on React Native 0.88.2; `FlatList` with sticky headers mounted up to 509 of 1,000 rows and lost its pinned header after
+a data change (12 of 12 pictures). Choices: (a) no `VirtualList` in 2.0: the logbook and the other long lists keep
+today's paging, with month sections drawn by the page; (b) FlashList on iOS only, with a cap on its recycle pool and a
+guard for the pinned header, and paging on the web: needs a second spike before a builder starts; (c) core `FlatList`
+without sticky headers, the month header drawn apart: also needs a second spike. Recommended: (a). If nothing is
+decided: (a); C1.1 builds no list pair and adds no package.
+
+**GAS2-C0B-2: which baseline the engine's 1.2 MB limit means.** Where: plan section 3.4 and unit C3.1; spike S1
+(`ops/spikes/c0b/S1.md`). The `reanimated` bundle is 925,000 bytes larger than the `legacy` bundle in the export
+(1,082,986 embedded in the app): inside 1,200,000 either way. Against the bundle the app ships today it is 1,180,304
+larger in the export (19,696 bytes to spare) and 1,396,876 larger embedded (196,876 over). Choices: (a) the limit is
+measured against `legacy`, the bundle Build A ships by default (how the spike protocol reads it): the engine passes on
+bytes and your phone decides on launch time; (b) the limit is measured against today's app: the engine is over on the
+embedded bundle and stays off unless something else is cut. Recommended: (a), because `legacy` already carries
+`@expo/ui` and `expo-image`, which the plan adds whatever the engine. If nothing is decided: (a), and C3.1 ships with
+`legacy` as the code default, as planned.
+
+**What the spikes decided (no choice needed; say so if you disagree).** Go: S6 (tabular digits), S10 (the recap image),
+S12 (the launch readout, with a few lines of Swift). Go with conditions: S1 (the engine switch as planned), S2 (the
+native Crisis bar item; the React twin stays for glove mode), S3 sheets (native form sheets with two detents), S4b
+(menus on private rows, only with the rows unmounted while hidden or locked), S5 (glass in light appearance only), S7
+(widgets and the Live Activity; case titles are not shown in a widget in 2.0), S8 (share-in, switched off until a
+Release build lands from a killed app), S11 (App Intents). No-go: S13 (`VirtualList`), S4 (the zoom from a card to its
+case page: the system push stays), and the keyboard library inside sheets (S3: C3.6 keeps today's keyboard handling).
+S9 (the local module) passed on iOS 26.2; its iOS 27.2 run is recorded in the row T-S9.
+
+**Phone checks from C0b** (simulators cannot show these; each is in its spike record under "open"):
+- S1: ten launches per engine as updates of one commit on Build A, alternating engines; this decides the engine.
+- S5: look at light-appearance glass on a phone on iOS 27.
+- S2: the Crisis bar item's touch height (the accessibility frame reads 36 pt, the capsule 43 to 44 pt).
+- S4b: the app-switcher card with a menu open on a private row, and that the rows are gone before the snapshot.
+- S7: the widget and Live Activity on a locked phone, StandBy, Always-On; the App Group registered by EAS on your
+  interactive build.
+- S8: the shared-text file reports complete protection; a share made while the phone is locked fails closed or waits.
+- S3: detent feel, real keyboard height, Face ID over a sheet, VoiceOver focus.
+
+Carried into the next builds without a choice: the share-in patch to `expo-sharing` (the package as shipped keeps the
+shared text in a preferences file and fails the rule); the speech-recognition usage strings are C12's; with the app
+lock off the app switcher shows an open sheet (S-834, decided in C3.6).
+
 ## Ranked list for the owner • after craft session C0a • 24 December 2026 (25 Dec UTC)
 
 This list replaces the one from 24 December UTC (sessions 6 to 8), which follows it unchanged. Most important first.

@@ -1208,6 +1208,30 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
   drugs to have no current US label at all (pancuronium returns nothing).
 - 2026-12-16 (run 144): a subagent's label read is a report, not a record. Three of the six opioids were re-read in the
   main tree before any edit; the other three became rows V-D52v and V-D52w, marked unverified, rather than content.
+- 2026-12-25 (craft C0b): `npx expo prebuild` runs its own `pod install`, which fails with "Unicode Normalization not
+  appropriate for ASCII-8BIT" when the shell has no locale. Run `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install`
+  in `expo/ios` afterwards and export `LANG` for every `xcodebuild` call.
+- 2026-12-25 (craft C0b): `npx expo install <packages>` exits 1 in this project because it cannot write plugins into
+  the dynamic `app.config.ts`; the packages are installed all the same. Read `package.json`, not the exit code.
+- 2026-12-25 (craft C0b): Metro started with `CI=1` serves its cache and never rebuilds after a file edit. A Metro
+  that agents edit against is started without it.
+- 2026-12-25 (craft C0b): one Mac with 16 GB runs two simulators well and three badly. A lock folder per device
+  (`mkdir` as the lock, at most two held) kept eleven agents from driving one device at once; a Metro log shared by two
+  spikes cannot say which device wrote a line, so each agent copies its own line range as it goes.
+- 2026-12-25 (craft C0b): build the native candidate once in one worktree (prebuild, pods, Debug and Release apps) and
+  put spike JavaScript in a second worktree served by Metro; a spike that needs no new native code then costs no
+  build. The three Release apps of S1 are one binary with three bundles, so they compare bundles, not binaries.
+- 2026-12-25 (craft C0b): a Debug development client cannot show a cold-start deep link: it opens its launcher, and
+  the launch link leaves a "Page not found" screen at the bottom of the stack. Anything about arrival from a killed
+  app (share-in, quick actions on a Release path) needs a Release build.
+- 2026-12-25 (craft C0b): a spike protocol's pass numbers are proposals until the lead accepts them, and the record
+  must say which was applied. Two checkers caught a no-go resting on an unaccepted number and a "applied as written"
+  that was true for a different strategy than the one chosen. Every result here was read by a second agent told to
+  refute it; six of the nine candidate-build results (S2, S3 sheets, S4, S7, S8, S11) did not hold as written and
+  were recorded in the checker's corrected form.
+- 2026-12-25 (craft C0b): look at the simulator before a lock or app-switcher check. Gas SE had the app lock off, which
+  would have made every switcher result on it meaningless; and Face ID enrolment set after the app launches brings up
+  the system passcode prompt instead of a match.
 
 ## 7. Open questions
 
