@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Nobody. Craft session C1 ended 26 Dec 2026 (Claude on the Mac); the next session picks up here |
-| Updated | 2026-12-26 UTC, craft session C1 END |
-| Branch | main (claude/craft-c1 is merged by fast-forward) |
-| Last pushed commit | this commit (C1 session end). Before it: 43f06b2f, 6cb5dc20 (C1.4) |
+| Held by | UltraCode craft program, Claude on the Mac, session c2 (started 26 Dec 2026 07:10 UTC on the owner's word: continue to the next item as C1 finishes) |
+| Updated | 2026-12-26 UTC, craft session C2, round 1 building |
+| Branch | claude/craft-c2 (from main 225aa60c) |
+| Last pushed commit | this commit (session start). Before it: 225aa60c (C1 end) |
 | Last reviewed commit | 6cb5dc20: an independent read of 805e65ee..6cb5dc20 (C1.3 and C1.4) found no clinical, privacy or test fault and five small findings (S-861); a completeness check of the session is S-862 |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 6cb5dc20 (tests 4,231, e2e 208). END browser scripts: ops/HANDOFF.md §3 "At the C1 end"; s7-dose-jump-check exits 1 and line-audit reports 2,292 not found, both stale scripts (S-864). `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | None. C1.R to C1.4 are done |
-| Next step | Craft session C2 (kit and chrome): round 1 is T-C2.R with S-852, S-855, S-860 to S-864 and ops/audits/papercuts-c1-end.md. Or K1 (typed text and privacy), which must close before Build A |
-| Uncommitted intentions | None in the checkout |
+| Row in hand | T-C2.R in two worktrees (checks half c2-ra, papercuts half c2-rb); read-only scouts for C2.1 to C2.7 |
+| Next step | Craft session c2, resume at round 1 (T-C2.R). Pushed: none. Blocked: none. K1 (typed text and privacy) still has to close before Build A |
+| Uncommitted intentions | Patches, when built: scratch/ultracode/c2/patch/c2-ra.patch and c2-rb.patch (on the Mac) |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md, "From craft session C1": ranked list, GAS2-C1-1 to GAS2-C1-8; then the C0b list |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
