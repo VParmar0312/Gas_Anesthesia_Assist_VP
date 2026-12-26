@@ -484,12 +484,30 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   const without = capped.filter((f) => !VIEWER.test(code(f))).sort();
   assert.deepEqual(without, Object.keys(WITHOUT).sort());
   for (const reason of Object.values(WITHOUT)) assert.ok(reason.length > 20);
+  // C2.R review: a button's own cap is a prop, which the walk above cannot see. Each <Button textMaxScale> names what the
+  // viewer shows (largeTitle), or its cap is a word fit: already as large as its longest word has room for.
+  const FIT: Record<string, string[]> = {
+    "app/(tabs)/today/index.tsx": ["wholeWords(repeat.title)", 'wholeWords("Preferences,")'],
+    "components/ui/Choice.tsx": ["cap"],
+    "features/DoseJump.tsx": ["WORD_SCALE"],
+    "features/log/QuickLog.tsx": ['beside("Undo save")', 'beside("Undo delete")'],
+  };
+  const buttons = Object.fromEntries(
+    Object.entries(read).flatMap(([f, src]) => {
+      const caps = [...src.matchAll(/\btextMaxScale=\{((?:[^{}]|\{[^{}]*\})*)\}\s*(largeTitle=)?/g)];
+      return caps.length ? [[f, caps] as const] : [];
+    }),
+  );
+  assert.deepEqual(Object.keys(buttons).sort(), [...Object.keys(FIT), "app/(tabs)/log/index.tsx", "features/KeyboardDone.tsx"].sort());
+  for (const [f, caps] of Object.entries(buttons)) assert.deepEqual(caps.filter((m) => !m[2]).map((m) => m[1]), FIT[f] ?? [], `${f}: a cap with no viewer`);
+  assert.match(read["app/(tabs)/log/index.tsx"], /title="⋯"[^>]*? largeTitle="More"/, "a word, not the mark");
   // The sites, by file: how many times each writes the viewer (a new capped text in one of them must add its own).
   const count = (f: string) => code(f).split(/largeContent\(|accessibilityShowsLargeContentViewer/).length - 1;
   const want: Record<string, number> = {
     "app/catalogue.tsx": 1,
     "components/ui/BarBack.tsx": 1,
-    "components/ui/Button.tsx": 2,
+    // C2.R review, table procedure: was 2. The third is largeTitle (a button with its own fixed cap).
+    "components/ui/Button.tsx": 3,
     "components/ui/Choice.tsx": 1,
     "components/ui/Field.tsx": 1,
     "components/ui/Segmented.tsx": 1,

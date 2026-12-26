@@ -37,6 +37,7 @@ export function Button({
   focal = false,
   wrap = false,
   textMaxScale: ownMaxScale,
+  largeTitle,
 }: {
   title: string;
   onPress: () => void;
@@ -89,6 +90,11 @@ export function Button({
    * on the web, as BAR_CAP_MARK writes it), set by a choice whose labels must wrap only between words.
    */
   textMaxScale?: number;
+  /**
+   * C2.R review: what the Large Content Viewer shows for a button whose `textMaxScale` is a fixed cap, not a word fit (a
+   * word fit is already as large as its room). A word even where the title is a mark: "More" for "⋯".
+   */
+  largeTitle?: string;
 }) {
   const t = useTheme();
   const glove = useGlove() && !bar;
@@ -158,6 +164,9 @@ export function Button({
         : {})}
       {...(capText && Platform.OS === "ios"
         ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title }
+        : {})}
+      {...(largeTitle && Platform.OS === "ios"
+        ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: largeTitle }
         : {})}
       style={({ pressed }) => [
         s.button,

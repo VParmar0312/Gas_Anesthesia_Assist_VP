@@ -66,6 +66,7 @@ export default function Cases() {
           subtle
           // C2.R (S-863 item 15): the dots are a mark, not words: they stay the size of the bar's own text.
           textMaxScale={BAR_TEXT_MAX_SCALE}
+          largeTitle="More"
           expanded={more}
           onPress={() => setMore((m) => !m)}
         />

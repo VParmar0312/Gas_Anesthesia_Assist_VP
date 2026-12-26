@@ -34,8 +34,8 @@ export function KeyboardDone({ id, input, box }: { id: string } & NumberField) {
             backgroundColor: t.surface,
           }}
         >
-          {next ? <Button title="Next" hint="Goes to the next number field." subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={next} /> : null}
-          <Button title="Done" subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} onPress={() => Keyboard.dismiss()} />
+          {next ? <Button title="Next" hint="Goes to the next number field." subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} largeTitle="Next" onPress={next} /> : null}
+          <Button title="Done" subtle textMaxScale={FOOTER_TEXT_MAX_SCALE} largeTitle="Done" onPress={() => Keyboard.dismiss()} />
         </View>
       </InputAccessoryView>
     </View>
