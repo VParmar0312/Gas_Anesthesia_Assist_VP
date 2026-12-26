@@ -3,7 +3,7 @@ import { Platform, Text, TextInput, View, useWindowDimensions } from "react-nati
 import { lineFor, metrics } from "../../constants/theme";
 import { KeyboardDone } from "../../features/KeyboardDone";
 import { showTogether } from "../../features/useFieldInView";
-import { caret, webCaret } from "./useSearchWell";
+import { caret, noWebRing, webCaret } from "./useSearchWell";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { largeContent, Txt } from "./Txt";
@@ -124,6 +124,7 @@ export function Field({
           {
             color: t.text,
             ...webCaret(t),
+            ...noWebRing,
             // C2.2: a control's line at rest (3:1 on its ground in every scheme). The focused edge's second point comes out
             // of the padding, so focus moves nothing.
             borderColor: focused ? t.accent : t.controlLine,

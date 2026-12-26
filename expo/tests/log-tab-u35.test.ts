@@ -31,7 +31,7 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
   };
   const order = ["<Segmented", 'title="⋯"', 'title="Log a case"', "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<BackupNudge />", "<QuickLogShortcuts />", "<OlderHistory />"];
   for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
-  // Every other button the Cases view draws is secondary: no Button or AsyncButton without subtle or danger, in every
+  // Every other button the Cases view draws is secondary: no Button or AsyncButton without subtle, plain (C2.2) or danger, in every
   // component the Cases view places (the notices, the Siri queue's cards, the day wrap-up, the lists, the receipt, the
   // shortcuts, the older log). SiriInbox.tsx is read from its queue card on: its banner is Today's, not the Log tab's.
   const placed = ["<LogNotices />", "<SiriInbox />", "<WrapUp />", "<QuickLog acgme={view.acgme} />", "<CaseList acgme={view.acgme} />", '<OlderLog place="banner" />', "<BackupNudge />", "<QuickLogShortcuts />", "<OlderHistory />"];
@@ -57,7 +57,7 @@ test("U3.5: Log a case is the Log tab's one filled button and opens the capture 
       assert.match(src, /<CaseEditorSheet title="Wrap up" [^<]*? actions=\{footer\} >/, "the footer is the sheet's actions");
     }
     for (const tag of tags.filter((t) => !(f === "features/log/WrapUp.tsx" && sheetPrimary.test(t))))
-      assert.match(tag, /\b(subtle|danger)\b/, `${f}: ${tag.slice(0, 80)}`);
+      assert.match(tag, /\b(subtle|danger|plain)\b/, `${f}: ${tag.slice(0, 80)}`);
   }
   assert.ok(siri.indexOf("function InboxCard(") > siri.indexOf("export function SiriInboxBanner("), "the banner comes before the queue card");
   assert.doesNotMatch(flat("features/log/Receipt.tsx"), /<Button\b/, "the receipt's actions are the toast's text buttons");

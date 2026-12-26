@@ -15,6 +15,8 @@ import {
   useTheme,
 } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { useBoldText } from "../components/ui/useBoldText";
+import { PAGE_SIDES, useFactLines } from "../components/ui/useFactLines";
 import { capAt, useRoleProps, useRoleStyle } from "../components/ui/Txt";
 import { useMeasuredRoom } from "../components/ui/useMeasuredRoom";
 import { Panel, PanelRows, SymbolGlyph, type SymbolName } from "../components/ui/clinical";
@@ -33,6 +35,7 @@ import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
 import { DoseForWeight } from "./DoseForWeight";
 import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
+import { lineShare, slashLines, textWidth } from "../utils/factLines";
 import { doseChipSpan, keepPlain, openDoses, spokenIfOpened, type DoseChip } from "../utils/highlight";
 
 /**
@@ -151,6 +154,19 @@ function SectionRow({
 }
 
 /**
+ * C2.P (papercuts-c2r 12): the line under the title, broken only between two facts or before a slash (utils/factLines.ts),
+ * for the page's room and the drawn size as useFactLines has them.
+ */
+function useSubtitleLines(): (line: string) => string {
+  const { fontScale } = useWindowDimensions();
+  const factLines = useFactLines();
+  const room = usePageWidth() - PAGE_SIDES;
+  const size = textRoles.body.fontSize * fontScale;
+  const share = useBoldText() ? 1 : lineShare(size);
+  return (line) => factLines(slashLines(line, room, (text) => textWidth(text, size) * share));
+}
+
+/**
  * U2.8c (S-080): one layout for every drug page. A refurbished page (drug-N) and a v1.0.0 monograph page (rx-…, routed
  * here by app/library/[id].tsx with its own monograph) are drawn from features/drugPage.ts: the dose first, its caution,
  * the actions on it, then every section open.
@@ -162,6 +178,7 @@ export default function DrugDetail(
     // W-13: follow the saved depth (loaded after the first render) until the reader picks a view.
     [picked, setMode] = useState<"quick" | "learn">(),
     mode = picked ?? p.mode;
+  const subtitleLines = useSubtitleLines();
   const page = drugPage(props),
     { id, v1, chip } = page,
     // S-054: what Add dose to notes copies, word for word; its warning is the standing caution.
@@ -254,7 +271,6 @@ export default function DrugDetail(
   return (
     <Screen
       title={page.name}
-      subtitle={page.subtitle}
       back
       actions={
         <>
@@ -263,6 +279,13 @@ export default function DrugDetail(
         </>
       }
     >
+      {/* C2.P (papercuts-c2r 12): the line under the title, drawn where Screen draws a subtitle, with no dot or slash left at
+          a line's end. Drawn so only; the phone speaks the page's own words. */}
+      {page.subtitle ? (
+        <View accessible={Platform.OS !== "web"} accessibilityLabel={Platform.OS === "web" ? undefined : page.subtitle}>
+          <Txt muted>{subtitleLines(page.subtitle)}</Txt>
+        </View>
+      ) : null}
       <FavoriteRefused id={id} />
       {/* S-153: a page with no context line has no band that names one: its dose is a row like the sections below. */}
       {page.scope ? (

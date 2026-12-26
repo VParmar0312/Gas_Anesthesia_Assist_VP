@@ -390,7 +390,7 @@ test("S-829 (5): controlLine is 3:1 on every ground and tone fill in six palette
   }
   assert.deepEqual([lows.light, lows.dark, lows.orDim], [3.09, 3.09, 3.05]);
   // Today's line is not a control's edge: under 3:1 on its own surface in every base scheme. Field, Check and Chip
-  // move to controlLine in unit C2.2 (their three pins change there).
+  // take controlLine since unit C2.2 (tests/controls-c22.test.ts).
   for (const [name, p] of BASE) assert.ok(contrastRatio(p.line, p.surface) < 3, name);
 });
 

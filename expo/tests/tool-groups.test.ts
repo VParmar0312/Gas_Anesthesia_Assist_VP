@@ -249,7 +249,8 @@ test("U4.7 fix 4: SearchField shows keyboard focus on its box, drops the web inp
   assert.match(well, /paddingHorizontal: WELL_SIDE \+ 1 - edge,/);
   // Web only: no outline on the bare input.
   assert.match(src, /style=\{well\.input\}/);
-  assert.match(well, /\.\.\.\(Platform\.OS === "web" \? \(\{ outlineStyle: "none", outlineWidth: 0 \} as unknown as TextStyle\) : \{\}\),/);
+  assert.match(well, /export const noWebRing = \(Platform\.OS === "web" \? \{ outlineStyle: "none", outlineWidth: 0 \} : \{\}\) as unknown as TextStyle;/);
+  assert.match(well, /\.\.\.noWebRing,/);
 });
 
 test("U4.7 fix 5: each calculator view's row title names its result and reads apart from its catalog sibling", () => {

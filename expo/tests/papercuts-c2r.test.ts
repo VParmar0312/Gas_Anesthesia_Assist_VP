@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { factLines, keepCount, liftFact, lineShare, textWidth } from "../utils/factLines";
-import { rowFill, space } from "../constants/theme";
+import { rowFill, space, textRoles } from "../constants/theme";
 import { pasteBoxInset, pasteButtonBox } from "../utils/pasteButton";
 
 const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
@@ -71,7 +71,14 @@ test("S-863 items 7, 15, 19, 20 and S-860 item 8: small breaks and marks", () =>
 
 test("S-863 item 9: the four ways into the Library keep the same number of subtitle lines", () => {
   const src = read("features/Discovery.tsx");
-  assert.equal(src.match(/ {16}plain\n {16}subtitleLines=\{tileLines\}\n/g)?.length, 4);
+  // C2.P (papercuts-c2r 20), table procedure: was `subtitleLines={tileLines}` on each, which kept an empty line under three of
+  // them for the one subtitle that took two. Each is now one line on the narrowest phone: two tiles in 335 pt, 12
+  // between them, 16 inside each side.
+  const tiles = src.slice(src.indexOf("<Grid>"), src.indexOf("</Grid>"));
+  const subtitles = [...tiles.matchAll(/ {16}subtitle="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(subtitles.length, 4);
+  for (const s of subtitles) assert.ok(textWidth(s, textRoles.secondary.fontSize) <= (335 - 12) / 2 - 32, s);
+  assert.doesNotMatch(src, /subtitleLines|tileLines/);
   assert.match(flat("components/ui/clinical.tsx"), /minHeight: subtitleLines \* textRoles\.secondary\.lineHeight \* fontScale/);
 });
 

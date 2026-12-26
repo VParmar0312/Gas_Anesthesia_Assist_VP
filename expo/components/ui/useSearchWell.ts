@@ -1,4 +1,4 @@
-import { Platform, type TextInputProps, type TextStyle, type ViewStyle } from "react-native";
+import { Platform, type TextInputProps, type TextStyle, useWindowDimensions, type ViewStyle } from "react-native";
 import { AX1, metrics, radius, typeScale } from "../../constants/theme";
 import { TITLE_EM, TITLE_ROOM_SHARE } from "../../content/toolLive";
 import { capAt, largeContent } from "./Txt";
@@ -7,7 +7,7 @@ import { useGlove, useTheme } from "./theme";
 type Palette = ReturnType<typeof useTheme>;
 
 /**
- * C2.2 (T-C2.2, S-855 item 3): one caret for every field Gas 2.0 draws, in the action colour, as the focused edge is. On
+ * C2.2 (T-C2.2): one caret for every field Gas 2.0 draws, in the action colour, as the focused edge is. On
  * iOS `selectionColor` colours the caret, the handles and the selection; `cursorColor` is Android's.
  */
 export const caret = (t: Palette): Pick<TextInputProps, "selectionColor" | "cursorColor"> => ({
@@ -17,6 +17,9 @@ export const caret = (t: Palette): Pick<TextInputProps, "selectionColor" | "curs
 /** The same caret on the web, where it is a style; the browser's own focus ring, where a field keeps it, takes the colour too. */
 export const webCaret = (t: Palette): TextStyle =>
   (Platform.OS === "web" ? { caretColor: t.accent, outlineColor: t.accent } : {}) as TextStyle;
+
+/** For a field that draws its own focused edge: not the browser's ring as well (S-855 item 6). React Native's types do not list "none". */
+export const noWebRing = (Platform.OS === "web" ? { outlineStyle: "none", outlineWidth: 0 } : {}) as unknown as TextStyle;
 
 /** The well's inner side and the gap after its glass, in points. */
 const WELL_SIDE = 16;
@@ -32,6 +35,7 @@ const wellHeight = (glove: boolean) => (glove ? metrics.gloveTarget : 56);
 export function useSearchWell(focused = false) {
   const t = useTheme();
   const glove = useGlove();
+  const { fontScale } = useWindowDimensions();
   const edge = focused ? 2 : 1;
   return {
     box: {
@@ -47,13 +51,13 @@ export function useSearchWell(focused = false) {
     input: {
       flex: 1,
       minWidth: 0,
-      minHeight: wellHeight(glove) - 2 * edge,
+      // As tall as one typed line, which has no cap, so the first letter does not push the page down at the largest text.
+      minHeight: Math.max(wellHeight(glove), Math.ceil(typeScale.body.line * fontScale) + 2) - 2 * edge,
       fontSize: typeScale.body.size,
       color: t.text,
       paddingVertical: 0,
       ...webCaret(t),
-      // Web only: the box shows the focus, not the browser's ring round the bare input. React Native's types do not list "none".
-      ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as unknown as TextStyle) : {}),
+      ...noWebRing,
     } satisfies TextStyle,
     height: wellHeight(glove),
   };

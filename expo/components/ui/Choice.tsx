@@ -57,7 +57,7 @@ export function Choice({
   list?: boolean;
   /** S-682: given, a list is folded to its chosen row, and a tap on that row calls this to show every option. */
   onOpen?: () => void;
-  /** C2.2 (S-855 item 1): two short answers as one two-segment control beside the label, with an unanswered state. */
+  /** C2.2: two short answers as one two-segment control beside the label, with an unanswered state. */
   answers?: boolean;
 }) {
   const glove = useGlove();

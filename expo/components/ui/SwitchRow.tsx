@@ -6,7 +6,7 @@ import { ACCESSIBILITY_SCALE } from "./Row";
 import { useGlove, useTheme } from "./theme";
 
 /**
- * C2.2 (T-C2.2, S-855 item 1): a setting that is on or off, as a row of a grouped list. Moved here from the log entry's
+ * C2.2 (T-C2.2): a setting that is on or off, as a row of a grouped list. Moved here from the log entry's
  * Emergency row (U3.3), which draws it. The whole row is the switch (one 48 pt target, 64 in glove mode, read as
  * "Emergency, switch, on"); on iOS the knob is the system switch, elsewhere a drawn track and knob. Teal is the "on" colour
  * (D-60: teal is the action; red is kept for crisis and destructive); off, the track takes a control's line colour (3:1).

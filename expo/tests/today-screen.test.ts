@@ -75,7 +75,8 @@ test("U2.6: the hero opens a case in the room on the room stage, and every other
 
 test("U2.6 (D-82): the capture bar says paste or type, and nothing on it offers dictation", () => {
   const bar = between(today(), "function CaptureBar", "/** One of the two small cards");
-  assert.match(bar, /<Txt bold>Paste or type a case<\/Txt>/);
+  // C2.P (S-855 item 4), table procedure: was `<Txt bold>`; the same words, capped from AX1 so they keep to two lines.
+  assert.match(bar, /<Txt bold maxScale=\{fontScale >= AX1 \? twoLines : undefined\}>Paste or type a case<\/Txt>/);
   assert.doesNotMatch(bar, /Paste, type or say/);
   // The only "say" or "dictate" left is the hint behind DICTATION_ENABLED, off in 2.0.
   const shown = bar.replace(/\/\/[^\n]*/g, "").replace(/DICTATION_ENABLED\s*\?\s*"[^"]*"/, "");

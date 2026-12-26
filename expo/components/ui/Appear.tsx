@@ -351,6 +351,7 @@ export function AsyncButton({
   action,
   danger = false,
   subtle = false,
+  plain = false,
   disabled = false,
   busyTitle = "Saving…",
   onError,
@@ -361,6 +362,8 @@ export function AsyncButton({
   action: () => Promise<void>;
   danger?: boolean;
   subtle?: boolean;
+  /** C2.2: a dismissal beside the action it dismisses. */
+  plain?: boolean;
   disabled?: boolean;
   /** C-08a: what the button says while the action runs; "Saving…" unless the action is not a save. */
   busyTitle?: string;
@@ -386,6 +389,7 @@ export function AsyncButton({
         label={busy ? undefined : label}
         danger={danger}
         subtle={subtle}
+        plain={plain}
         disabled={busy || disabled}
         onPress={() => {
           setBusy(true);

@@ -16,7 +16,7 @@ const SEGMENT = 44;
 const LABEL_PAD = 8;
 
 /**
- * C2.2 (T-C2.2, S-855 item 1): Choice's two-segment variant, for a question with two short answers ("Yes", "No") that may
+ * C2.2 (T-C2.2): Choice's two-segment variant, for a question with two short answers ("Yes", "No") that may
  * also have none. A radio group, not a switch: with nothing chosen no thumb is drawn and the group says "Unanswered", so a
  * question nobody answered never looks like "No". Tapping the chosen answer takes it back. The label stands at the left and
  * the control at the right of one row; from the first accessibility size the control goes under the label, full width.

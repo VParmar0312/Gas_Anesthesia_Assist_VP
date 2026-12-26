@@ -200,7 +200,11 @@ test("U3.2 fix: Paste is the field's borderless accessory, above the day; only t
     /\{Platform\.OS === "ios" \? \(\s*<Icon name="paste" size=\{16\} color=\{color\} scale=\{fontScale\} \/>\s*\) : null\}/,
   );
   assert.match(fileText("components/ui/Icon.tsx"), /\n  paste: \{ sf: "doc\.on\.clipboard", /);
-  assert.match(text, /<Text style=\{\{ color, fontSize: typeScale\.callout\.size, fontWeight: "600" \}\}>\{title\}<\/Text>/);
+  // C2.P (papercuts-c2r 13), table procedure: was callout 600 in both states. On, it is that still; off, the caption's type.
+  assert.match(
+    text,
+    /<Text style=\{\{ \.\.\.\(disabled \? textRoles\.secondary : \{ fontSize: typeScale\.callout\.size, fontWeight: "600" \}\), color \}\}>\{title\}<\/Text>/,
+  );
   // Its failed read still says why, above the row, and is felt (AsyncButton's path).
   assert.match(text, /feel\("saveFailed"\);\s*onError\(/);
   assert.match(sheet, /\{pasteError \? \(\s*<Notice error appear>\s*\{pasteError\}\s*<\/Notice>\s*\) : null\}/);

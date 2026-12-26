@@ -13,7 +13,7 @@ import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 
 import { View, useWindowDimensions } from "react-native";
 import { Pressable } from "./Pressable";
 import type { CaseView } from "./case/caseView";
-import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
+import { Button, Choice, Field, Notice, Row, Txt, useGlove, useTheme } from "../components/ui";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { acgmeSpellingStore, myChecklistStore, preferencesStore, useStore } from "../services/data";
@@ -69,7 +69,7 @@ import { useCaseRouter } from "./case/usePageCase";
 import { CaseSay, useKept, useRefused, type WayBack } from "./case/usePageState";
 import type { CaseTool } from "../content/caseTools";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
-import { metrics } from "../constants/theme";
+import { metrics, space } from "../constants/theme";
 import { feel } from "../services/haptics";
 import {
   clearJustCaptured,
@@ -146,6 +146,7 @@ export function CaseSections({
   place?: "page" | "or";
 }) {
   const large = place === "or";
+  const glove = useGlove();
   const save = useKept(write);
   const router = useCaseRouter();
   const { open: openTool, sheet: toolSheet } = useToolOpener(c.id);
@@ -442,20 +443,24 @@ export function CaseSections({
             large={large}
           >
             {/* U3.3 third fix pass (density): a text button, so no bordered box sits inside the section's card. */}
-            <Button
-              plain
-              title={editingList === g.section ? "Done editing" : "Edit list"}
-              label={
-                editingList === g.section
-                  ? `Done editing: ${g.title}`
-                  : `Edit list: ${g.title}`
-              }
-              onPress={() => {
-                setEditing(null);
-                setAdding("");
-                setEditingList(editingList === g.section ? null : g.section);
-              }}
-            />
+            {/* C2.P (papercuts-c2r 6): at the edge the words under it start at: the button's own padding and line stand outside
+                it. The space round it is its 48 pt target's, which keeps 44 clear of the first item (all 64 in glove mode). */}
+            <View style={{ alignSelf: "flex-start", marginLeft: -(space.lg + 1), marginTop: -space.xs, marginBottom: glove ? -space.xs : -space.sm }}>
+              <Button
+                plain
+                title={editingList === g.section ? "Done editing" : "Edit list"}
+                label={
+                  editingList === g.section
+                    ? `Done editing: ${g.title}`
+                    : `Edit list: ${g.title}`
+                }
+                onPress={() => {
+                  setEditing(null);
+                  setAdding("");
+                  setEditingList(editingList === g.section ? null : g.section);
+                }}
+              />
+            </View>
             {editingList === g.section
               ? listsIn(g.items).map((l) => (
                   <Choice

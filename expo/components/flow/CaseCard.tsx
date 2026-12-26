@@ -9,8 +9,8 @@ import { Icon } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
-import { titleFitCap } from "../../content/toolLive";
-import { liftFact } from "../../utils/factLines";
+import { textWidthEstimate, titleFitCap } from "../../content/toolLive";
+import { liftFact, textWidth } from "../../utils/factLines";
 import { owedLine, stageRole, wantsSwipe, type CaseStage } from "./model";
 
 /** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
@@ -89,13 +89,25 @@ export function CaseCard({
       ? { ...cardTitle, fontSize: typeScale.title2.size, lineHeight: typeScale.title2.line }
       : cardTitle;
   // S-623: from AX1, where a title grows without limit, one with a word longer than the card is drawn a little smaller:
-  // "Tonsillectomy" broke inside itself. The page's sides, the card's own and its border take 58.
-  const room = usePageWidth() - 58;
+  // "Tonsillectomy" broke inside itself. The page's sides, the card's own and its border stand beside it.
+  const page = usePageWidth() - PAGE_SIDES - 2;
+  const countUnder = fontScale >= COUNT_UNDER_SCALE;
+  const step = needs || compact ? needs : next;
+  // C2.P (papercuts-c2r 17): there the card keeps the page's 16 pt sides, and gives them up for 8 only where a word drawn
+  // in it would not fit between them (a title is judged by the estimate its cap uses, so it is never smaller for this).
+  const fits = (text: string | undefined, size: number, widthOf = textWidth) =>
+    (text ?? "").split(/\s+/).every((word) => widthOf(word, size) * fontScale <= page - 32);
+  const wideSides =
+    fits(title, cardTitle.fontSize, textWidthEstimate) &&
+    [mark, ...(compact ? [] : facts)].every((text) => fits(text, typeScale.subhead.size)) &&
+    [compact ? undefined : when, step].every((text) => fits(text, textRoles.secondary.fontSize));
+  const side = countUnder ? (wideSides ? 16 : 8) : hero ? 16 : 12;
+  const room = page - 2 * side;
   // C2.R: a wrapped facts line breaks between two facts, with no dot at either end. The page's sides, the card's own, the
-  // rail and its gap stand beside it (from AX1 the card's 8 pt sides alone). The hero's facts wrap too: one line cut the
+  // rail and its gap stand beside it (from AX1 the card's sides alone). The hero's facts wrap too: one line cut the
   // attending inside the word (S-852 item 6).
   const wraps = wrap || hero;
-  const beside = PAGE_SIDES + (fontScale >= COUNT_UNDER_SCALE ? 16 : 2 * (hero ? 16 : 12) + 4 + 12);
+  const beside = PAGE_SIDES + 2 * side + (countUnder ? 0 : 4 + 12);
   const factLines = useFactLines(beside, typeScale.subhead.size);
   const whenLines = useFactLines(beside, textRoles.secondary.fontSize);
   const allFacts = facts.slice(0, 4);
@@ -109,8 +121,8 @@ export function CaseCard({
   // S-120 (U1.6c): from font scale 1.6 (AX1 and up) the done/total count sits under the title instead of beside it, so
   // the title keeps the card's width and no word of it breaks mid-word. React Native web reports font scale 1, so the
   // header row also wraps: the title column keeps at least two thirds of the row, and a count too wide for the rest
-  // (very large text) drops under the title there too.
-  const countUnder = fontScale >= COUNT_UNDER_SCALE;
+  // (very large text) drops under the title there too. C2.P: under the title it follows the facts, in words, so the
+  // number never stands alone with nothing to say what it counts.
   // S-462: a sideways swipe that begins and ends on the card is not a tap. Where a card can be swiped, SwipeRow takes it.
   const from = useRef<{ x: number; y: number }>(undefined);
   const press = (e: GestureResponderEvent) => {
@@ -133,9 +145,9 @@ export function CaseCard({
       style={{
         flexDirection: "row",
         gap: 12,
-        padding: hero ? 16 : 12,
-        // s5-a (S-013): narrower sides from AX1, for the same reason as the rail below: room for a long word.
-        ...(countUnder ? { paddingHorizontal: 8 } : null),
+        paddingVertical: hero ? 16 : 12,
+        // s5-a (S-013): narrower sides from AX1 where a long word needs the room, as the rail below gives up its own.
+        paddingHorizontal: side,
         // C1.2: a fill and no line in light and dark; the line returns with the palette's edge (increased contrast, OR-dim).
         borderCurve: "continuous",
         borderRadius: 22,
@@ -170,7 +182,7 @@ export function CaseCard({
               {title}
             </Text>
           </View>
-          {total ? (
+          {total && !countUnder ? (
             <Text
               style={{
                 color: t.muted,
@@ -197,6 +209,7 @@ export function CaseCard({
             {wraps ? factLines(factLine) : factLine}
           </Text>
         ) : null}
+        {total && countUnder ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{`${done} of ${total} done`}</Text> : null}
         {needs ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             <Icon name="caution" size={16} color={r.caution.ink} />
@@ -210,8 +223,9 @@ export function CaseCard({
           // U4.1: on Plan the whole next line shows, as its facts do.
           <Text style={{ ...textRoles.secondary, color: t.muted }}>Next: {next}</Text>
         ) : next && !compact ? (
-          // S-045: two lines, so an item that opens with its condition still shows the action after the colon.
-          <Text numberOfLines={2} style={{ ...textRoles.secondary, color: t.muted }}>
+          // S-045: two lines, so an item that opens with its condition still shows the action after the colon. C2.P
+          // (papercuts-c2r 3): three on the hero, whose step was cut in mid-phrase on an iPhone SE and Pro.
+          <Text numberOfLines={hero ? 3 : 2} style={{ ...textRoles.secondary, color: t.muted }}>
             Next: {next}
           </Text>
         ) : null}

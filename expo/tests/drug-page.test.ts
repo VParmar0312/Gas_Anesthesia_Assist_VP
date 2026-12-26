@@ -587,7 +587,13 @@ test("U2.8c: the dose comes first, then its caution, then Add to case; the bar c
   assert.ok(at.every((n) => n > 0), JSON.stringify(at));
   assert.deepEqual([...at].sort((a, b) => a - b), at);
   // The category is in the subtitle line, not a badge row.
-  assert.match(flat, /subtitle=\{page\.subtitle\}/);
+  // C2.P (papercuts-c2r 12), table procedure: was Screen's `subtitle={page.subtitle}`. The same words in the same style, first
+  // under the title, broken only between facts or before a slash; the phone speaks page.subtitle itself.
+  assert.match(
+    flat,
+    /\{page\.subtitle \? \( <View accessible=\{Platform\.OS !== "web"\} accessibilityLabel=\{Platform\.OS === "web" \? undefined : page\.subtitle\}> <Txt muted>\{subtitleLines\(page\.subtitle\)\}<\/Txt> <\/View> \) : null\} <FavoriteRefused id=\{id\} \/>/,
+  );
+  assert.match(flat, /const size = textRoles\.body\.fontSize \* fontScale; const share = useBoldText\(\) \? 1 : lineShare\(size\); return \(line\) => factLines\(slashLines\(line, room, \(text\) => textWidth\(text, size\) \* share\)\);/);
   assert.match(textOf("features/drugPage.ts").replace(/\s+/g, " "), /subtitle: \[\.\.\.ref\.aliases, ref\.category\]\.join\(" · "\),/);
 });
 

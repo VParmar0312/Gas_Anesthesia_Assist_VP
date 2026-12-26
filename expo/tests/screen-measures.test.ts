@@ -132,7 +132,9 @@ test("s5-a (S-013): from AX1 the OR tab's Crisis chip has its row to itself, and
 test("s5-a (S-013): from AX1 a case card draws no rail beside its title, so a long one-word title keeps the card's width", () => {
   const card = flat("components", "flow", "CaseCard.tsx");
   assert.match(card, /\{countUnder \? null : \( <Rail done=\{done\} total=\{total\} /);
-  assert.match(card, /padding: hero \? 16 : 12, \/\/ [^{]*\.\.\.\(countUnder \? \{ paddingHorizontal: 8 \} : null\),/);
+  // C2.P (papercuts-c2r 17), table procedure: was 8 at every such size; it is 8 only where a word would not fit between 16s.
+  assert.match(card, /paddingVertical: hero \? 16 : 12, \/\/ [^{]*paddingHorizontal: side,/);
+  assert.match(card, /const side = countUnder \? \(wideSides \? 16 : 8\) : hero \? 16 : 12;/);
 });
 
 test("s5-a: --ax5 reads Log with a long one-word title first in Ready to file; the seed the budgets use is unchanged", () => {

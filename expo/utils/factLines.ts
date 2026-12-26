@@ -43,6 +43,20 @@ export function factLines(line: string, room: number, widthOf: (text: string) =>
 /** What stands between two facts on one line. */
 const FACT_DOT = " · ";
 
+/**
+ * C2.P (papercuts-c2r 12): a slash between two words ("Induction / sedation") never ends a line. It stays with the word after
+ * it where the two fit the room; where they do not, the line ends before it and the slash is left out, as the dot between two
+ * facts is, so the word has the whole line and is not broken for the slash's sake. Display only, before factLines.
+ *
+ * @example
+ * slashLines("Induction / sedation", 100, (s) => s.length * 8); // "Induction /\u00a0sedation"
+ * slashLines("Induction / sedation", 70, (s) => s.length * 8); // "Induction\nsedation"
+ */
+export const slashLines = (line: string, room: number, widthOf: (text: string) => number): string =>
+  room > 0
+    ? line.replace(/ \/ (\S+)/g, (_, word: string) => (widthOf(`/ ${word}`) <= room ? ` /\u00a0${word}` : `\n${word}`))
+    : line;
+
 /** A count in brackets keeps the word before it: "Ready to file (1)" never leaves "(1)" alone on a line. */
 export const keepCount = (title: string): string => title.replace(/ (?=\([^()\s]*\)$)/, "\u00a0");
 

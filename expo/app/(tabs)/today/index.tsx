@@ -18,7 +18,9 @@ import {
 } from "../../../components/ui";
 import { useCapsule } from "../../../components/ui/useCapsule";
 import { useSearchWell } from "../../../components/ui/useSearchWell";
-import { typeScale } from "../../../constants/theme";
+import { AX1, typeScale } from "../../../constants/theme";
+import { scaledIconSize } from "../../../components/ui/Icon";
+import { textWidth } from "../../../utils/factLines";
 import { CaseCard } from "../../../components/flow";
 import {
   acgmeCaseStore,
@@ -94,12 +96,18 @@ import { dayTitle } from "../../../utils/dayTitle";
 
 /**
  * S-006 (04 §6.1): the capture bar is Today's one primary action. It opens the Capture sheet (S-003), the only way a
- * case is started. It looks like a field, not a filled button, so it reads as "type here".
+ * case is started. It looks like a field, not a filled button, so it reads as "type here": the accent's line and no
+ * fill, so the page shows through (C2.P, S-855 item 4: a line and a fill together said it twice).
  */
 function CaptureBar() {
   const router = useRouter();
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
+  // C2.P (S-855 item 4): at the largest text the words took three lines on an iPhone SE. They are drawn at the size that puts
+  // them on two, "Paste or" over "type a case": the longer has the bar's width less its sides, its line, the icon
+  // and the gap.
+  const room = usePageWidth() - 40 - 2 * (16 + 1.5) - scaledIconSize(20, fontScale) - 12;
+  const twoLines = Math.max(AX1, Math.floor((room / textWidth("type a case", typeScale.callout.size)) * 100) / 100);
   return (
     <Pressable
       accessibilityRole="button"
@@ -119,13 +127,13 @@ function CaptureBar() {
         borderWidth: 1.5,
         borderColor: t.accent,
         borderRadius: 12,
-        backgroundColor: t.surface,
+        backgroundColor: t.bg,
         opacity: pressed ? 0.7 : 1,
       })}
     >
       <Icon name="notebook" color={t.accent} weight="medium" scale={fontScale} />
       <View style={{ flex: 1 }}>
-        <Txt bold>Paste or type a case</Txt>
+        <Txt bold maxScale={fontScale >= AX1 ? twoLines : undefined}>Paste or type a case</Txt>
       </View>
     </Pressable>
   );

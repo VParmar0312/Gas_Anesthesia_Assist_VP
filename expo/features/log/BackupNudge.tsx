@@ -48,7 +48,8 @@ export function BackupNudge() {
         </View>
         <View style={{ gap: 8, maxWidth: "100%" }}>
           <AsyncButton
-            subtle
+            // C2.2: the tint made the dismissal look equal to the action beside it.
+            plain
             title="Not now"
             label="Not now, back up later"
             action={() => preferencesStore.update((p) => ({ ...p, backupNudgeHiddenAt: new Date().toISOString() }))}

@@ -115,7 +115,7 @@ import { DICTATION_ENABLED } from "../../content/dictation";
 import { whenTitle } from "../../utils/dayTitle";
 import { captureWhen, otherDays, seedDay, startOption, switchDay } from "../../content/captureWhen";
 import { capturePage, staysOnCapture } from "../../content/sheetOpener";
-import { pasteBoxInset, pasteButtonBox } from "../../utils/pasteButton";
+import { pasteBoxInset, pasteButtonBox, pasteIconStart } from "../../utils/pasteButton";
 
 /**
  * U3.2 fix (S-082): Paste is the note field's accessory, not a chip: a borderless text button in the accent colour,
@@ -127,12 +127,15 @@ import { pasteBoxInset, pasteButtonBox } from "../../utils/pasteButton";
 function PasteText({
   title,
   color: ink,
+  start,
   disabled,
   action,
   onError,
 }: {
   title: string;
   color: string;
+  /** C2.P (S-866 item 12): where the iPhone's own Paste drew its icon, in from the column, so it does not move as it goes off. */
+  start: number;
   disabled: boolean;
   action: () => Promise<void>;
   onError: (message: string) => void;
@@ -168,13 +171,15 @@ function PasteText({
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
+        marginLeft: start,
         opacity: busy ? 0.5 : pressed ? 0.6 : 1,
       })}
     >
       {Platform.OS === "ios" ? (
         <Icon name="paste" size={16} color={color} scale={fontScale} />
       ) : null}
-      <Text style={{ color, fontSize: typeScale.callout.size, fontWeight: "600" }}>{title}</Text>
+      {/* C2.P (papercuts-c2r 13): off, it is a caption like the one beside it; large and heavy it read as a heading. */}
+      <Text style={{ ...(disabled ? textRoles.secondary : { fontSize: typeScale.callout.size, fontWeight: "600" }), color }}>{title}</Text>
     </Pressable>
   );
 }
@@ -830,6 +835,7 @@ function CapturePage() {
               paste(clip, before);
             }}
             onError={setPasteError}
+            start={Platform.OS === "ios" && Clipboard.isPasteButtonAvailable ? pasteIconStart(fontScale, pasteBox, space.lg) : 0}
           />
         )}
         <Txt muted role="secondary">

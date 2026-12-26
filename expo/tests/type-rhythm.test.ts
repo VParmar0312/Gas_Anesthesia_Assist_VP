@@ -534,7 +534,8 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "components/ui/clinical.tsx": 2,
     "components/flow/EvidenceBadge.tsx": 1,
     "components/shell/NativeShellTabs.ios.tsx": 1,
-    "features/CaseEditorSheet.tsx": 1,
+    // C2.P (papercuts-c2r 14), table procedure: was 1. The second is the sheet's title where it is drawn on one line.
+    "features/CaseEditorSheet.tsx": 2,
     "features/EarlierEvent.tsx": 1,
     "features/StepsNotSaved.tsx": 1,
     "features/ToolPanel.tsx": 3,

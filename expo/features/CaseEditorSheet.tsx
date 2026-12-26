@@ -21,11 +21,11 @@ import { Pressable } from "./Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
-import { largeContent } from "../components/ui/Txt";
+import { capAt, largeContent } from "../components/ui/Txt";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
-import { metrics, radius, space, typeScale } from "../constants/theme";
+import { AX1, metrics, radius, space, typeScale } from "../constants/theme";
 import {
   blockSheetDismiss,
   editorLayout,
@@ -34,6 +34,7 @@ import {
 import { registerSheetLeave } from "../content/sheetOpener";
 import { GuardedModal, GuardedSheet } from "./AppLock";
 import { NumberFields } from "./NumberFields";
+import { textWidth } from "../utils/factLines";
 import { useTypedInView } from "./useFieldInView";
 import { useKeyboardReveal } from "./useKeyboardReveal";
 import { useSettled } from "./useSettled";
@@ -260,6 +261,14 @@ export function CaseEditorSheet({
         : undefined,
     [nativeSheet],
   );
+  // C2.P (papercuts-c2r 14): at the largest text "Start a case" took two lines, which pushed the first field under the
+  // keyboard, so the sheet opened scrolled past them. A title is drawn on one line where that leaves it at least as large as
+  // the words under it.
+  const titleRoom = Math.min(size.width, metrics.contentWidth) - 2 * space.lg;
+  const oneLine = Math.floor((titleRoom / textWidth(title, typeScale.title2.size)) * 100) / 100;
+  const fitted =
+    fontScale >= AX1 && oneLine < fontScale && oneLine * typeScale.title2.size >= fontScale * typeScale.callout.size;
+  const titleFit = fitted ? { ...capAt(oneLine), ...largeContent(title) } : null;
   const cancel = () => {
     if (busy) return;
     Keyboard.dismiss();
@@ -323,6 +332,8 @@ export function CaseEditorSheet({
               flexShrink: 1,
               justifyContent: "center",
               paddingHorizontal: space.xs,
+              // C2.P (papercuts-c2r 15): its own side stands outside the column, so its word starts where the title does.
+              marginLeft: -space.xs,
               opacity: busy ? 0.5 : pressed ? 0.6 : 1,
             })}
           >
@@ -342,13 +353,17 @@ export function CaseEditorSheet({
           // U3.3 fix (native feel): on the drawn sheet too, Cancel is a text button in the action colour (no border),
           // so it never reads as a selected chip; the kit's 48 pt target is kept. The drawn sheet is on every platform,
           // iOS included: the log sheet, Quick Log, case tools and Suggestions open it (no nativeSheet).
-          <Button
-            title={confirm ? "Keep editing" : closeLabel}
-            plain
-            capText
-            disabled={busy}
-            onPress={cancel}
-          />
+          // C2.P (papercuts-c2r 15): the button's own side and line stand outside the column, so its word starts where the
+          // title does. The margin is this control's, never the row's: one that wraps under it starts on the column.
+          <View style={{ marginLeft: -(space.lg + 1) }}>
+            <Button
+              title={confirm ? "Keep editing" : closeLabel}
+              plain
+              capText
+              disabled={busy}
+              onPress={cancel}
+            />
+          </View>
         )}
         {confirm ? (
           <Button
@@ -494,6 +509,7 @@ export function CaseEditorSheet({
                   >
                     <Text
                       accessibilityRole="header"
+                      {...titleFit}
                       style={{
                         fontSize: typeScale.title2.size,
                         lineHeight: typeScale.title2.line,
@@ -643,6 +659,7 @@ export function CaseEditorSheet({
                   >
                     <Text
                       accessibilityRole="header"
+                      {...titleFit}
                       style={{
                         fontSize: typeScale.title2.size,
                         lineHeight: typeScale.title2.line,

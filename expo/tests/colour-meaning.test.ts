@@ -984,7 +984,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     }
   // C2.2 (T-C2.2), table procedure: was Button and the catalogue alone. A switch that is on is the
   // same filled control: its track, the knob on it, and the system switch's track on the iPhone.
-  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2 });
+  // C2.P (S-853), table procedure: also the weekly review. Its bar for a day with cases is a
+  // filled mark, so it takes the filled primary's teal (its File button's), not the text's.
+  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2, "app/weekly-review.tsx": 1 });
   const button = uncommented(fs.readFileSync(path.join(root, "components/ui/Button.tsx"), "utf8")).replace(/\s+/g, " ");
   assert.match(button, /: danger \? t\.danger : t\.accentFill;/);
   assert.match(button, /: danger \? t\.bg : t\.onAccentFill,/);
@@ -1046,13 +1048,12 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "features/BlockImages.tsx": 1,
     // Catalogue: the Corners sample's outline (a sample of the radius tokens, not a meaning).
     "app/catalogue.tsx": 1,
-    // Not a control, listed for the owner (U2.3c final fix): the week's bar chart (a day with cases), Today's charts
-    // (the line and a logged day's bar) and the case date banner's illustration (one window lit). Data marks and an
+    // Not a control, listed for the owner (U2.3c final fix): Today's charts (the line and a logged day's bar)
+    // and the case date banner's illustration (one window lit). Data marks and an
     // illustration in the app's colour, not a value written in teal.
     // C2.4 (T-C2.4): two illustrations more, the empty states' drawings and Gas's mark (its float). Neither holds a value.
     "components/ui/spots.tsx": 1,
     "components/ui/GasMark.tsx": 1,
-    "app/weekly-review.tsx": 1,
     "features/today/TodayCharts.tsx": 2,
     "components/ui/CaseDateBanner.tsx": 1,
     // v1 screens: sliders and selected tabs, chips, toggles and checkboxes (the line-by-line check below).

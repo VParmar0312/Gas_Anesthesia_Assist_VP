@@ -50,6 +50,16 @@ const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 /** S-190: what VoiceOver reads for each bar: the full day name (the drawn letter alone reads "M", "T", "T"). */
 const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+/** C2.P (papercuts-c2r 18): the space the kit's Heading keeps above itself, which one that is first in its card gives back. */
+const HEADING_TOP = 12;
+function CardHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: -HEADING_TOP }}>
+      <Heading>{children}</Heading>
+    </View>
+  );
+}
+
 /**
  * U3.8 fix (rule 3, numbers are the heroes): a count beside its words, the words on the left and the number at the
  * end of the row in tabular numerals, so the counts line up down the card. A heading row (`heading`) is the card's
@@ -70,7 +80,7 @@ function CountRow({
       accessible
       accessibilityRole={heading ? "header" : undefined}
       accessibilityLabel={`${label}: ${n}`}
-      style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}
+      style={{ flexDirection: "row", alignItems: "baseline", gap: 12, marginTop: heading ? -HEADING_TOP : 0 }}
     >
       <View style={{ flex: 1 }}>
         {heading ? <Heading>{label}</Heading> : <Txt>{label}</Txt>}
@@ -84,7 +94,7 @@ function CountRow({
 function NotCounted({ label }: { label: string }) {
   return (
     <>
-      <Heading>{label}</Heading>
+      <CardHeading>{label}</CardHeading>
       <Txt muted>{NOT_COUNTED}</Txt>
     </>
   );
@@ -251,7 +261,7 @@ export default function WeeklyReviewScreen() {
           <NotCounted label="Logged this week" />
         ) : logLoaded ? (
           <>
-            <Heading>{`${r.logged} logged this week`}</Heading>
+            <CardHeading>{`${r.logged} logged this week`}</CardHeading>
             <Txt muted>
               {`${r.lastWeek} last week${diff ? `\u00a0(${diff > 0 ? "+" : ""}${diff})` : ""}`}
             </Txt>
@@ -291,7 +301,8 @@ export default function WeeklyReviewScreen() {
                         width: "70%",
                         height: Math.max(2, (d.n / most) * 44),
                         borderRadius: 8,
-                        backgroundColor: d.n ? t.accent : t.line,
+                        // C2.P (S-853): a filled mark takes the filled primary's teal, as the File button under it does.
+                        backgroundColor: d.n ? t.accentFill : t.line,
                       }}
                     />
                   </View>
@@ -428,7 +439,7 @@ export default function WeeklyReviewScreen() {
           </Section>
 
           <Section>
-            <Heading>Behind pace</Heading>
+            <CardHeading>Behind pace</CardHeading>
             {residency && !unread.pace ? short : null}
             {residency && !unread.pace && unread.targets ? <Txt muted role="secondary">{TARGETS_UNREAD}</Txt> : null}
             {unread.pace ? (
@@ -469,7 +480,7 @@ export default function WeeklyReviewScreen() {
       )}
 
       <Section>
-        <Heading>Next seven days</Heading>
+        <CardHeading>Next seven days</CardHeading>
         {r.upcoming.length ? (
           // U3.8 fix (rule 2): a planned case is a grouped list row, as To finish's are; Start a case stays a button.
           <InCard>

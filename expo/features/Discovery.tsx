@@ -9,7 +9,6 @@ import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { Icon } from "../components/ui/Icon";
 import { caret, placeholderProps, useSearchWell } from "../components/ui/useSearchWell";
-import { textWidth } from "../utils/factLines";
 import { OnSurface } from "../components/ui/Card";
 import { catalog, Entry } from "../content/catalog";
 import { categoryIcon, nestedRadius, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";
@@ -411,9 +410,6 @@ function SearchPage() {
   // S-204: from AX1 (stackedRow) the root's four ways in are list rows instead of the 2x2 tiles.
   const { fontScale } = useWindowDimensions();
   const waysAsRows = stackedRow(fontScale);
-  // C2.R (S-863 item 9): on a narrow phone the longest subtitle of the four tiles wraps, so all four keep two lines and the
-  // two rows are one height. A tile's text has half the page (its sides 40, the gap 12) less the tile's own sides (24).
-  const tileLines = textWidth("Step-by-step protocols", textRoles.secondary.fontSize * fontScale) > (usePageWidth() - 52) / 2 - 24 ? 2 : 1;
   const favorites = todayFavorites(p.favorites, catalog, p.favorites.length).shown;
   const recents = p.recents
     .slice(0, 4)
@@ -518,7 +514,6 @@ function SearchPage() {
                 tone="slate"
                 icon="check"
                 plain
-                subtitleLines={tileLines}
                 onPress={() => setKind("procedure")}
               />
               <Tile
@@ -527,7 +522,6 @@ function SearchPage() {
                 tone="slate"
                 icon="drugs"
                 plain
-                subtitleLines={tileLines}
                 onPress={() => setKind("block")}
               />
               <Tile
@@ -536,16 +530,15 @@ function SearchPage() {
                 tone="slate"
                 icon="calculator"
                 plain
-                subtitleLines={tileLines}
                 onPress={() => setKind("tool")}
               />
               <Tile
                 title="Crisis"
-                subtitle="Step-by-step protocols"
+                // C2.P (papercuts-c2r 20): one line on an iPhone SE, as the other three, so no tile keeps an empty one.
+                subtitle="Step by step"
                 tone="rose"
                 icon="crisis"
                 plain
-                subtitleLines={tileLines}
                 onPress={() => router.push("/(tabs)/or/crisis")}
               />
             </Grid>
@@ -556,7 +549,7 @@ function SearchPage() {
             <RowGroup>
               <WayRow
                 title="Crisis"
-                detail="Step-by-step protocols"
+                detail="Step by step"
                 tone="rose"
                 icon="crisis"
                 onPress={() => router.push("/(tabs)/or/crisis")}

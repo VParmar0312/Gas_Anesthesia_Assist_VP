@@ -13,11 +13,15 @@
 export function pasteButtonBox(fontScale: number, minHeight: number, available: number) {
   const scale = Number.isFinite(fontScale) ? Math.max(1, fontScale) : 1;
   const height = Math.ceil(Math.max(minHeight, 44 * scale));
-  const width = Math.ceil(104 * scale);
+  const width = Math.ceil(MEASURED_WIDTH * scale);
   return width <= available
     ? { width, height, displayMode: "iconAndLabel" as const }
     : { width: height, height, displayMode: "iconOnly" as const };
 }
+
+/** The box at the default text size, and the share of it the icon and word take there (measured, below). */
+const MEASURED_WIDTH = 104;
+const DRAWN_SHARE = 60.3 / MEASURED_WIDTH;
 
 /**
  * C2.R (S-863 item 6): how far the system paste button's box moves out to the left, so its icon stands on, or nearer to, the
@@ -34,5 +38,24 @@ export function pasteBoxInset(
   { width, displayMode }: Pick<ReturnType<typeof pasteButtonBox>, "width" | "displayMode">,
   side: number,
 ): number {
-  return displayMode === "iconAndLabel" ? Math.min((width * (1 - 60.3 / 104)) / 2, side) : 0;
+  return displayMode === "iconAndLabel" ? Math.min((width * (1 - DRAWN_SHARE)) / 2, side) : 0;
+}
+
+/**
+ * C2.P (S-866 item 12): how far in from the column the system button's icon stands once its box has moved out by
+ * pasteBoxInset. Gas's own Paste, drawn in its place once there is a note, starts there too, so the icon does not jump to the
+ * left. Only at the text size that was measured, the default: at any other, smaller ones too (their box is the same 104 pt),
+ * the place is not known, and Gas's own starts at the column.
+ *
+ * @example
+ * pasteIconStart(1, { width: 104, displayMode: "iconAndLabel" }, 16); // 5.85
+ * pasteIconStart(0.823, { width: 104, displayMode: "iconAndLabel" }, 16); // 0
+ */
+export function pasteIconStart(
+  fontScale: number,
+  box: Pick<ReturnType<typeof pasteButtonBox>, "width" | "displayMode">,
+  side: number,
+): number {
+  if (box.displayMode !== "iconAndLabel" || fontScale !== 1) return 0;
+  return (box.width * (1 - DRAWN_SHARE)) / 2 - pasteBoxInset(box, side);
 }

@@ -166,7 +166,7 @@ test("focus draws the 2-pt action line and moves nothing, in a field and a searc
   }
 });
 
-test("every field Gas 2.0 draws has the one teal caret (S-855 item 3)", async () => {
+test("every field Gas 2.0 draws has the one teal caret (T-C2.2)", async () => {
   for (const os of ["ios", "web"] as const) {
     const input = (await kit({ os, palette: palettes.dark }).draw("components/ui/Field", "Field", { label: "Weight", value: "", onChange: noop })).find((n) => n.type === "TextInput")!;
     assert.deepEqual([input.props.selectionColor, input.props.cursorColor], [palettes.dark.accent, palettes.dark.accent]);
@@ -343,7 +343,7 @@ test("glove mode: a button that acts is at least as wide as it is tall; an optio
   assert.match(flat("components/ui/Button.tsx"), /glove && !option && !danger && !onCrisis && \{ minWidth: metrics\.gloveTarget \}/);
 });
 
-test("S-855 item 1: a switch row is one switch with its caption read after its label", async () => {
+test("T-C2.2: a switch row is one switch with its caption read after its label", async () => {
   let to: boolean | undefined;
   const props = { label: "Glove mode", caption: "Larger buttons.", on: true, onChange: (on: boolean) => void (to = on) };
   for (const [name, palette] of SIX) {
@@ -360,7 +360,7 @@ test("S-855 item 1: a switch row is one switch with its caption read after its l
   assert.ok((await kit().draw("components/ui/SwitchRow", "SwitchRow", props)).some((n) => n.type === "Switch"), "the system switch on the iPhone");
 });
 
-test("S-855 item 1: a two-segment answer says it is unanswered, shows no thumb until it is, and can be taken back", async () => {
+test("T-C2.2: a two-segment answer says it is unanswered, shows no thumb until it is, and can be taken back", async () => {
   const given: string[] = [];
   const draw = (value: string) =>
     kit().draw("components/ui/Choice", "Choice", { label: "Any bleeding history", answers: true, options: ["No", "Yes"], value, onChange: (v: string) => void given.push(v) });

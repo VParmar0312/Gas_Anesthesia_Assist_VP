@@ -3,9 +3,12 @@ import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { Icon } from "../ui/Icon";
-import { AX1, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
+import { AX1, lineFor, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
+
+/** The tick box, and the column the eye of a "know" item stands in. */
+const MARK = 28;
 
 /**
  * One line of the case to-do (04 §5.3). "do" items have a checkbox; "know" items (things to watch for) do not.
@@ -49,7 +52,8 @@ export function TodoItem({
   const t = useTheme();
   const glove = useGlove();
   // S-424: from AX1 the box and the buttons stand above and below the words, which take the whole width.
-  const stacked = useWindowDimensions().fontScale >= AX1;
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= AX1;
   const [open, setOpen] = useState(false);
   const r = roles(t);
   const c = r[provenance[from].role];
@@ -60,8 +64,16 @@ export function TodoItem({
     : textRoles.body;
   // S-331: a line that already ends in a full stop gets no second one.
   const spoken = `${text.replace(/\.\s*$/, "")}. ${provenance[from].spoken}.`;
+  // C2.P (papercuts-c2r 7): the box, the eye and the buttons stand on the first line of the words, not the middle of the
+  // item. `middle` is where that line's middle is; a button taller than the space above it starts at the row's top.
+  const buttons = suggested || !!children;
+  const half = ((rich ? lineFor(large ? typeScale.body.size : typeScale.callout.size) : textRole.lineHeight) * fontScale) / 2;
+  const top = buttons && !stacked ? Math.max(8, min / 2 - half) : 8;
+  const middle = top + half;
+  const markTop = stacked ? 0 : middle - MARK / 2;
+  const buttonTop = stacked ? 0 : middle - min / 2;
   const body = (
-    <View style={{ ...(stacked ? { alignSelf: "stretch" } : rowFill), gap: 4, paddingVertical: 8 }}>
+    <View style={{ ...(stacked ? { alignSelf: "stretch" } : rowFill), gap: 4, paddingTop: top, paddingBottom: 8 }}>
       {rich ? (
         rich
       ) : (
@@ -72,7 +84,7 @@ export function TodoItem({
   );
   const line: ViewStyle = stacked
     ? { width: "100%", alignItems: "flex-start", paddingTop: 8, minHeight: min }
-    : { ...rowFill, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min };
+    : { ...rowFill, flexDirection: "row", alignItems: "flex-start", gap: 12, minHeight: min };
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
       {stacked ? null : (
@@ -82,7 +94,7 @@ export function TodoItem({
         />
       )}
       <View style={{ flex: 1, gap: 4 }}>
-        <View style={stacked ? { flexDirection: "row", flexWrap: "wrap", gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={stacked ? { flexDirection: "row", flexWrap: "wrap", gap: 8 } : { flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
           {kind === "do" && !suggested ? (
             <Pressable
               accessibilityRole="checkbox"
@@ -97,8 +109,9 @@ export function TodoItem({
             >
               <View
                 style={{
-                  width: 28,
-                  height: 28,
+                  width: MARK,
+                  height: MARK,
+                  marginTop: markTop,
                   borderRadius: 8,
                   borderWidth: 2,
                   borderColor: checked ? r.action.ink : t.muted,
@@ -118,7 +131,7 @@ export function TodoItem({
               style={line}
             >
               {kind === "know" ? (
-                <View style={{ width: 28, alignItems: "center" }}>
+                <View style={stacked ? { width: MARK, alignItems: "center" } : { width: MARK, height: MARK, marginTop: markTop, alignItems: "center", justifyContent: "center" }}>
                   <Icon name="watch" color={t.muted} />
                 </View>
               ) : null}
@@ -134,6 +147,7 @@ export function TodoItem({
                 style={({ pressed }) => ({
                   width: min,
                   height: min,
+                  marginTop: buttonTop,
                   borderRadius: 12,
                   borderWidth: 1,
                   borderColor: t.controlLine,
@@ -151,6 +165,7 @@ export function TodoItem({
                 style={({ pressed }) => ({
                   width: min,
                   height: min,
+                  marginTop: buttonTop,
                   borderRadius: 12,
                   borderWidth: 1,
                   borderColor: t.controlLine,
@@ -172,6 +187,7 @@ export function TodoItem({
               style={({ pressed }) => ({
                 width: min,
                 height: min,
+                marginTop: buttonTop,
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: pressed ? 0.75 : 1,

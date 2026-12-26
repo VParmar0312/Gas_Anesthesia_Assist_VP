@@ -400,13 +400,16 @@ test("U4.4 fix (native feel): the search field shows focus on its rounded border
   assert.match(field, /<View style=\{well\.box\}>/);
   assert.match(field, /style=\{well\.input\}/);
   const well = fileText("components/ui/useSearchWell.ts");
-  assert.match(well, /Platform\.OS === "web" \? \(\{ outlineStyle: "none", outlineWidth: 0 \} as unknown as TextStyle\) : \{\}/, "the inner input's outline is removed on the web only");
+  assert.match(well, /export const noWebRing = \(Platform\.OS === "web" \? \{ outlineStyle: "none", outlineWidth: 0 \} : \{\}\) as unknown as TextStyle;/, "the inner input's outline is removed on the web only");
+  assert.match(well, /input: \{[^}]*\.\.\.noWebRing,/s);
+  // S-855 item 6: the note field drew the browser's ring outside its own 2-pt focus edge.
+  assert.match(fileText("components/ui/Field.tsx"), /\.\.\.noWebRing,/);
   assert.match(field, /onFocus=\{\(\) => setFocused\(true\)\}\s+onBlur=\{\(\) => setFocused\(false\)\}/);
   assert.match(well, /const edge = focused \? 2 : 1;/);
   assert.match(well, /borderColor: focused \? t\.accent : t\.controlLine,\s+borderWidth: edge,\s+borderRadius: radius\.pill,/, "the visible focus indicator");
   // The wider border takes its pixel from the padding and the input's height, so nothing moves on focus.
   assert.match(well, /paddingHorizontal: WELL_SIDE \+ 1 - edge,/);
-  assert.match(well, /minHeight: wellHeight\(glove\) - 2 \* edge,/);
+  assert.match(well, /minHeight: Math\.max\(wellHeight\(glove\), Math\.ceil\(typeScale\.body\.line \* fontScale\) \+ 2\) - 2 \* edge,/);
 });
 
 test("U4.4 fix: the no-results hint names nothing that is hidden while typing", () => {
@@ -480,7 +483,8 @@ test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border an
   }
   assert.equal(discovery.match(/<Grid>/g)?.length, 1);
   // Crisis is told apart by its rose icon box and chevron (the tone), not by a border.
-  assert.match(root('title="Crisis"'), /title="Crisis"\s+subtitle="Step-by-step protocols"\s+tone="rose"\s+icon="crisis"\s+plain/);
+  // C2.P (papercuts-c2r 20), table procedure: was "Step-by-step protocols", two lines on an iPhone SE.
+  assert.match(root('title="Crisis"'), /title="Crisis"\s+\/\/[^\n]*\s+subtitle="Step by step"\s+tone="rose"\s+icon="crisis"\s+plain/);
 });
 
 test("U4.4 fix 4: the facet note widens the search to every type", () => {

@@ -165,7 +165,7 @@ test("S-044: both Today stat cards open with a title in the same 13-pt bold styl
   );
 });
 
-test("S-045: the hero's Next line is the first thing to do, not a profile of the patient, and has two lines", async () => {
+test("S-045: the hero's Next line is the first thing to do, not a profile of the patient, and has three lines", async () => {
   const { kindFor } = await import("../content/caseSections");
   // Cataract surgery's first line describes the usual patient (know); the hero skips to the first item to do.
   const c = mk("cataract extraction with lens implant", "2026-12-08", "k");
@@ -185,7 +185,8 @@ test("S-045: the hero's Next line is the first thing to do, not a profile of the
   // Lap chole's first line is an action after its condition; the card gives it two lines so the action shows.
   const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
   // U1.6 (S-013): the line takes the secondary role (13/19) instead of a raw size; still two lines for Next.
-  assert.match(card, /numberOfLines=\{2\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}> Next: \{next\}/);
+  // C2.P (papercuts-c2r 3), table procedure: was two on every card; three on the hero, two in the list.
+  assert.match(card, /numberOfLines=\{hero \? 3 : 2\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}> Next: \{next\}/);
 });
 
 test("S-120 (U1.6c): at large text the case card's done/total count sits under the title, never squeezing it", () => {

@@ -363,6 +363,8 @@ function NotMineWhileDeleting({ id }: { id: string }) {
   return caseDeletes.isPending(id) ? <NotMineUndo pinned /> : null;
 }
 
+/** The Crisis chip's least height: a control that starts this far down the row stands under it. */
+const CHIP_LEAST = 48;
 /** U4.2 (S-086): the room control's settings, in the order the open panel lists them. */
 const DIM_SETTINGS: readonly OrDimSetting[] = ["auto", "on", "off"];
 const GLOVE_SETTINGS = ["off", "on"] as const;
@@ -387,6 +389,9 @@ function RoomRow({ children }: { children: React.ReactNode }) {
   // U1.8: the native tab bar keeps its size until Gas reopens; the JavaScript bar resizes at once.
   const nativeShell = useNativeShellPossible();
   const words = roomWords(glove, dim);
+  // C2.P (papercuts-c2r 19): on a line of its own under the chip the control starts at the page's edge, as the words above and
+  // under it do. It is moved, not made narrower, so the row's break, and the chip beside it, stay as they are.
+  const [under, setUnder] = useState(false);
   return (
     <View style={{ gap: 8 }}>
       <View
@@ -408,7 +413,9 @@ function RoomRow({ children }: { children: React.ReactNode }) {
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           onPress={() => setOpen(!open)}
+          onLayout={(e) => setUnder(e.nativeEvent.layout.y >= CHIP_LEAST)}
           style={{
+            left: under ? -4 : 0,
             minHeight: glove ? metrics.gloveTarget : 44,
             flexDirection: "row",
             alignItems: "center",
