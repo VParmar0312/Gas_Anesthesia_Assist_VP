@@ -134,7 +134,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
           setDraft(null);
         }}
       />
-      <Button title="Cancel" subtle onPress={() => setDraft(null)} />
+      <Button title="Cancel" plain onPress={() => setDraft(null)} />
     </Card>
   );
 }

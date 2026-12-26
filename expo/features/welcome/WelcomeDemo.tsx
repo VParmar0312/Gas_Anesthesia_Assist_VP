@@ -54,7 +54,7 @@ export function WelcomeDemo() {
           router.push({ pathname: "/capture", params: { sample: "1" } });
         }}
       />
-      <Button subtle title="Not now" onPress={seen} />
+      <Button plain title="Not now" onPress={seen} />
     </Card>
   );
 }

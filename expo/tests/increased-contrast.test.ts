@@ -10,7 +10,7 @@ test("Y-06a: increased contrast inks reach 7:1 on every surface, in both schemes
   for (const k of ["light", "dark"] as const) {
     const base = palettes[k];
     const p = increasedContrast(base);
-    const grounds = [p.bg, p.surface, p.raised, p.chrome, ...Object.values(p.tones).map((t) => t.fill)];
+    const grounds = [p.bg, p.surface, p.raised, p.chrome, p.secondaryFill, ...Object.values(p.tones).map((t) => t.fill)];
     const inks = { accent: p.accent, danger: p.danger, warning: p.warning, text: p.text, muted: p.muted };
     for (const [name, t] of Object.entries(p.tones)) Object.assign(inks, { [`tone ${name}`]: t.ink });
     for (const [name, ink] of Object.entries(inks))

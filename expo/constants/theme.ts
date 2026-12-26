@@ -337,6 +337,8 @@ export function increasedContrast(p: Palette): Palette {
     accent: up(p.accent),
     accentFill: p.accentFill === p.accent ? up(p.accent) : p.accentFill,
     secondaryFill: p.tones.teal.fill,
+    // C2.2: the chosen segment's words reach 7:1 too: its thumb moves towards the track until they do (OR-dim's was 6.3).
+    thumb: strengthen(p.thumb, [p.text], !p.dark),
     heroMuted: strengthen(p.heroMuted, [p.hero], luminance(p.hero) < luminance(p.heroMuted)),
     danger: up(p.danger),
     warning: up(p.warning),

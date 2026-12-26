@@ -148,7 +148,7 @@ const ItemRow = React.memo(function ItemRow({
               />
             </View>
             <Button
-              subtle
+              plain
               title="Cancel"
               label="Cancel editing this item"
               onPress={() => setItem(null)}
@@ -283,7 +283,7 @@ const PhaseBlock = React.memo(function PhaseBlock({
               />
             </View>
             <Button
-              subtle
+              plain
               title="Cancel"
               label="Cancel renaming this phase"
               onPress={() => setRenaming(null)}

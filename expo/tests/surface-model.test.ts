@@ -41,7 +41,8 @@ test("C1.2: the surface tokens are FLOWLINE-2's table, hex by hex, in six palett
     dark: ["#0D121B", "#1C222B", "#282E38", "#353B45", "#424853", "#808693", "#3CC4AE", "#04211E", 0, "#1E4648", "#424853"],
     "increased dark": ["#0D121B", "#1C222B", "#282E38", "#353B45", "#AFBFD7", "#AFBFD7", "#3CC4AE", "#04211E", 1, "#193A3C", "#424853"],
     orDim: ["#050607", "#0E1012", "#16191C", "#16191C", "#3A3A36", "#6F6454", "#5DB8A8", "#04110F", 1, "#16191C", "#3A3A36"],
-    "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1, "#16191C", "#3A3A36"],
+    // C2.2 (round 3 read), table procedure: the thumb was #3A3A36, on which the chosen word was 6.32:1, not 7:1.
+    "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1, "#16191C", "#333330"],
   });
   // What the new ramp leaves alone in dark: the line, the chrome, the hero and every ink and tone.
   assert.deepEqual(

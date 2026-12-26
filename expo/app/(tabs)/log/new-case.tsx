@@ -217,7 +217,7 @@ function Form({ existing }: { existing?: CaseRecord }) {
               toLog();
             }}
           />
-          <Button title="Not now" subtle onPress={toLog} />
+          <Button title="Not now" plain onPress={toLog} />
         </ScreenFooter>
       </Screen>
     );

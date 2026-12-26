@@ -85,7 +85,7 @@ export function WeekBars({
               width={slot}
               height={h}
               rx={2}
-              fill={d.logged ? t.accent : t.line}
+              fill={d.logged ? t.accentFill : t.line}
             />
           );
         })}

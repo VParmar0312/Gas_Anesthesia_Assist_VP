@@ -24,6 +24,9 @@ test("S-860 item 2: a line of facts breaks between facts, with no dot at either 
     }
   }
   assert.equal(factLines("Same as last case", 40, eight), "Same as last case", "one fact breaks at its own spaces");
+  // A fact broken before its slash (slashLines) still stands beside the fact before it where its first line fits.
+  assert.equal(factLines("Diprivan · Induction\n/ sedation", 168, eight), "Diprivan · Induction\n/ sedation");
+  assert.equal(factLines("Diprivan · Induction\n/ sedation · IV", 120, eight), "Diprivan\nInduction\n/ sedation · IV");
 });
 
 test("S-863 item 16: a heading's count keeps the word before it, at large text only", () => {

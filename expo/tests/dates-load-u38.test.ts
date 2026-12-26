@@ -286,9 +286,10 @@ test("U3.8 fix (rule 9): loading blocks keep the loaded order and shape", () => 
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
   // While the counts load, the not-filed card shows its rows, the File button's slot, then Open the case log, in one
   // card above To finish, as the loaded card orders them (not a bare case-log button above a skeleton).
+  // C2.2 (round 3 read), table procedure: Open the case log was `subtle`; a link under the filled button is text only.
   assert.match(
     review,
-    /\) : acgme && !finishLoaded && !workspaceError && !filingError \? \( .*?<Section> <Skeleton widths=\{\["70%", "90%", "90%"\]\} label="Loading what is not filed" \/> <Skeleton widths=\{\["100%"\]\} height=\{48\} label="Loading the File button" \/> <Button subtle title="Open the case log"/,
+    /\) : acgme && !finishLoaded && !workspaceError && !filingError \? \( .*?<Section> <Skeleton widths=\{\["70%", "90%", "90%"\]\} label="Loading what is not filed" \/> <Skeleton widths=\{\["100%"\]\} height=\{48\} label="Loading the File button" \/> <Button plain title="Open the case log"/,
   );
   const loadingCard = review.indexOf('label="Loading what is not filed"');
   const toFinish = review.indexOf('label="Loading cases to finish"');

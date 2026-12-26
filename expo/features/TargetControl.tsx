@@ -86,7 +86,7 @@ export default function TargetControl({
           }}
         />
       ) : null}
-      <Button subtle title="Cancel" onPress={onDone} />
+      <Button plain title="Cancel" onPress={onDone} />
     </View>
   );
 }

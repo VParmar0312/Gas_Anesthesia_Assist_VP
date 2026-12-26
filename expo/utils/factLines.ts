@@ -31,11 +31,14 @@ export const lineShare = (drawn: number): number => (drawn < 15 ? 0.98 : 0.95);
 export function factLines(line: string, room: number, widthOf: (text: string) => number): string {
   const facts = line.split(FACT_DOT);
   if (facts.length < 2 || !(room > 0)) return line;
-  const lines = [facts[0]];
+  // A fact that slashLines broke is measured line by line: its first line may stand beside the fact before it.
+  const lines = facts[0].split("\n");
   for (const fact of facts.slice(1)) {
-    const joined = lines[lines.length - 1] + FACT_DOT + fact;
+    const [first, ...rest] = fact.split("\n");
+    const joined = lines[lines.length - 1] + FACT_DOT + first;
     if (widthOf(joined) <= room) lines[lines.length - 1] = joined;
-    else lines.push(fact);
+    else lines.push(first);
+    lines.push(...rest);
   }
   return lines.join("\n");
 }

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
-import { Screen, Card, Button, Segmented, NumeralFace } from "../../../components/ui";
+import { Screen, Card, Button, Row, RowGroup, Segmented, NumeralFace } from "../../../components/ui";
 import { BAR_TEXT_MAX_SCALE } from "../../../components/ui/styles";
 import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import QuickLog, {
@@ -72,32 +72,24 @@ export default function Cases() {
         />
       </View>
       {more && (
-        <Card>
-          <Button
-            title="Tonight's board"
-            subtle
-            onPress={() => router.push("/board")}
-          />
-          <Button
-            title="Rotation schedule"
-            subtle
-            onPress={() => router.push("/(tabs)/log/rotations")}
-          />
-          <Button
-            title="Log a case (detailed form)"
-            subtle
-            disabled={!loaded || !!error}
-            onPress={() => router.push("/(tabs)/log/new-case")}
-          />
-          <Button
-            title="Export, import & backups"
-            subtle
-            onPress={() => router.push("/about")}
-          />
-          <OlderLog place="menu" />
-          <ExportCases />
-          <CaseImport />
-        </Card>
+        <>
+          {/* C2.2 (round 3 read): four places to go are rows of one group; as tinted buttons they were four teal bars. */}
+          <RowGroup>
+            <Row title="Tonight's board" onPress={() => router.push("/board")} />
+            <Row title="Rotation schedule" onPress={() => router.push("/(tabs)/log/rotations")} />
+            <Row
+              title="Log a case (detailed form)"
+              disabled={!loaded || !!error}
+              onPress={() => router.push("/(tabs)/log/new-case")}
+            />
+            <Row title="Export, import & backups" onPress={() => router.push("/about")} />
+          </RowGroup>
+          <Card>
+            <OlderLog place="menu" />
+            <ExportCases />
+            <CaseImport />
+          </Card>
+        </>
       )}
       {segment === "cases" && (
         // U3.5 (S-007): Log a case is the tab's one filled button; the lists follow (To finish, Ready to file, then

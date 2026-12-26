@@ -535,7 +535,7 @@ export function CaseSections({
                       <View style={{ flexDirection: "row", gap: 8 }}>
                         <Button title="Save" onPress={() => saveEdit(it.k)} />
                         <Button
-                          subtle
+                          plain
                           title="Cancel"
                           onPress={() => setEditing(null)}
                         />

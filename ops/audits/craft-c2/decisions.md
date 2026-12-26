@@ -68,6 +68,9 @@
 - Papercuts 3, 6, 7, 11, 12, 13, 14, 15, 17, 18, 19 and 20 of `ops/audits/papercuts-c2r.md`; S-855 items 4 and 6; S-866 items 1, 5
   and 12; S-853's two teals on `weekly-review.tsx`. One that cannot be done without a kit file goes back with the reason.
 - No clinical word changes. On the drug page only the line breaks change (papercut 12). Crisis keeps its place on OR.
+  One addition, made after the round 3 read: where "/ word" does not fit one line at the largest text (Epinephrine's
+  "resuscitation", Glycopyrrolate's "anticholinergic") the slash is left out at the line's end, as the dot between two facts
+  is; with it the word would break in two. No word goes, and VoiceOver reads the line as written.
 - 14: do not scroll on the first focus when the field is already in view above the keyboard; the field-in-view and
   keyboard-reveal tests keep their arithmetic.
 

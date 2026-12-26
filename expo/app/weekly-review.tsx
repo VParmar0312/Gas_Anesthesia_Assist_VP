@@ -356,7 +356,7 @@ export default function WeeklyReviewScreen() {
             />
           ) : null}
           <Button
-            subtle
+            plain
             title="Open the case log"
             onPress={() => router.push("/(tabs)/log")}
           />
@@ -368,14 +368,14 @@ export default function WeeklyReviewScreen() {
           <Skeleton widths={["70%", "90%", "90%"]} label="Loading what is not filed" />
           <Skeleton widths={["100%"]} height={48} label="Loading the File button" />
           <Button
-            subtle
+            plain
             title="Open the case log"
             onPress={() => router.push("/(tabs)/log")}
           />
         </Section>
       ) : (
         <Button
-          subtle
+          plain
           title="Open the case log"
           onPress={() => router.push("/(tabs)/log")}
         />

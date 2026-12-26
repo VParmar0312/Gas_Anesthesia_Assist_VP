@@ -297,7 +297,8 @@ test("S-391: the detailed form says before Save where the case goes, and after i
   assert.match(form, /if \(existing\) return toLog\(\);.{0,140}navigation\.setOptions\(\{ headerTitle: "" \}\); setSaved\(record\);/);
   assert.match(form, /title="Bring it into your log"/);
   assert.match(form, /unmigrated\(\[saved\], v\)\.map\(\(r\) => fromCaseRecord\(r\)\)/);
-  assert.match(form, /<Button title="Not now" subtle onPress=\{toLog\} \/>/);
+  // C2.2 (round 3 read), table procedure: was `subtle`; the tint made the dismissal look equal to the action above it.
+  assert.match(form, /<Button title="Not now" plain onPress=\{toLog\} \/>/);
 });
 
 test("S-393: the Log tab's messages and their Undo are pinned above Log a case; at large text the Undo alone is", () => {

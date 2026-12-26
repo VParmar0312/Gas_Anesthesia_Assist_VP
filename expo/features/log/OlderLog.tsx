@@ -201,7 +201,7 @@ export function OlderLog({
             disabled={(asks && !!count && !answer) || !!unsaid}
             onPress={() => void bringIn()}
           />
-          <Button subtle title="Cancel" onPress={() => ask(false)} />
+          <Button plain title="Cancel" onPress={() => ask(false)} />
         </View>
       </View>
     );

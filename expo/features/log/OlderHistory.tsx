@@ -203,7 +203,7 @@ const HistoryCard = memo(function HistoryCard({
             danger
             action={() => onDelete(c)}
           />
-          <Button title="Cancel" subtle onPress={() => onAsk("")} />
+          <Button title="Cancel" plain onPress={() => onAsk("")} />
         </>
       )}
     </Card>

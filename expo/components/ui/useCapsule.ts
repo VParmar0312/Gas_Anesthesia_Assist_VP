@@ -11,15 +11,19 @@ import { radius } from "../../constants/theme";
  * round end beside a square one would look like two kinds of control. `line` is one line of the label as drawn (its line
  * height times its text scale), `floor` the control's minimum height and `padding` what stands above and under the label.
  * The corner changes neither measure, so it cannot loop. `guess` is the first frame, before anything is measured.
+ *
+ * The heights are kept, not the answer: when the text size changes on an open screen the phone may lay the text out before
+ * the app hears the new size, and an answer worked out with the old `line` would then stay until the screen is left.
  */
 export function useCapsule({ line, floor, padding, guess = false }: { line: number; floor: number; padding: number; guess?: boolean }) {
-  const [tallText, setTallText] = useState(guess);
-  const [tallBox, setTallBox] = useState(false);
+  const [text, setText] = useState<number>();
+  const [box, setBox] = useState(0);
   // Half way between one line and two.
   const most = 1.5 * line;
+  const tall = (text === undefined ? guess : text > most) || box > Math.max(floor, most + padding) + 1;
   return {
-    corner: tallText || tallBox ? radius.control : radius.pill,
-    onText: (e: LayoutChangeEvent) => setTallText(e.nativeEvent.layout.height > most),
-    onBox: (e: LayoutChangeEvent) => setTallBox(e.nativeEvent.layout.height > Math.max(floor, most + padding) + 1),
+    corner: tall ? radius.control : radius.pill,
+    onText: (e: LayoutChangeEvent) => setText(e.nativeEvent.layout.height),
+    onBox: (e: LayoutChangeEvent) => setBox(e.nativeEvent.layout.height),
   };
 }

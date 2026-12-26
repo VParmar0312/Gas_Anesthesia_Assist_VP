@@ -986,7 +986,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
   // same filled control: its track, the knob on it, and the system switch's track on the iPhone.
   // C2.P (S-853), table procedure: also the weekly review. Its bar for a day with cases is a
   // filled mark, so it takes the filled primary's teal (its File button's), not the text's.
-  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2, "app/weekly-review.tsx": 1 });
+  // C2.2 (round 3 read), table procedure: also Today's bars of the same week, so one week has one teal in dark.
+  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2, "app/weekly-review.tsx": 1, "features/today/TodayCharts.tsx": 1 });
   const button = uncommented(fs.readFileSync(path.join(root, "components/ui/Button.tsx"), "utf8")).replace(/\s+/g, " ");
   assert.match(button, /: danger \? t\.danger : t\.accentFill;/);
   assert.match(button, /: danger \? t\.bg : t\.onAccentFill,/);
@@ -1054,7 +1055,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // C2.4 (T-C2.4): two illustrations more, the empty states' drawings and Gas's mark (its float). Neither holds a value.
     "components/ui/spots.tsx": 1,
     "components/ui/GasMark.tsx": 1,
-    "features/today/TodayCharts.tsx": 2,
+    // C2.2 (round 3 read), table procedure: was 2; the week's bars take the filled mark's teal (above), the ring keeps this.
+    "features/today/TodayCharts.tsx": 1,
     "components/ui/CaseDateBanner.tsx": 1,
     // v1 screens: sliders and selected tabs, chips, toggles and checkboxes (the line-by-line check below).
     "app/appstore/calculators.tsx": 42,

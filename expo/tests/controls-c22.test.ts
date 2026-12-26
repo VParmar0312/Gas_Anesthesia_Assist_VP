@@ -21,7 +21,7 @@ const flat = (p: string) => file(p).replace(/\s+/g, " ");
 type On = { os?: "ios" | "web"; palette?: Palette; scale?: number; glove?: boolean; docked?: number; sheet?: number; given?: Record<string, unknown> };
 /** A kit part, drawn and drawn again after `act` (a layout, a focus), its state kept. */
 function kit(on: On = {}) {
-  const { os = "ios", palette = palettes.light, scale = 1, glove = false } = on;
+  const { os = "ios", palette = palettes.light, glove = false } = on;
   const given: Record<string, any> = {
     "services/data": { usePreference: (k: string) => (k === "glove" ? glove : "standard"), useStoreSelect: () => glove, preferencesStore: {} },
     "services/haptics": { feel: () => {} },
@@ -33,7 +33,7 @@ function kit(on: On = {}) {
   const bin = nativeBinary({ os, present: ["SymbolModule"], given });
   const rn = bin.importPackage("react-native") as Record<string, unknown>;
   given["react-native"] = new Proxy(rn, {
-    get: (o, k) => (k === "useWindowDimensions" ? () => ({ width: 375, height: 667, fontScale: scale }) : k === "TextInput" ? "TextInput" : o[k as string]),
+    get: (o, k) => (k === "useWindowDimensions" ? () => ({ width: 375, height: 667, fontScale: on.scale ?? 1 }) : k === "TextInput" ? "TextInput" : o[k as string]),
   });
   // The helper's React has no handle to give; nothing here asks for one.
   const react = bin.importPackage("react") as Record<string, unknown>;
@@ -69,8 +69,8 @@ test("S-853: the chosen segment is a thumb lighter than its track in all six pal
     const ratio = contrastRatio(on.backgroundColor, track);
     assert.ok(ratio >= (name.endsWith("light") ? 1.2 : 1.3), `${name}: thumb on track ${ratio.toFixed(2)}`);
     assert.equal(off.backgroundColor, "transparent");
-    // The words on the thumb, chosen (text), and off it (muted), 4.5:1.
-    assert.ok(contrastRatio(palette.text, on.backgroundColor) >= 4.5 && contrastRatio(palette.muted, track) >= 4.5, name);
+    // The words on the thumb, chosen (text), and off it (muted), 4.5:1; with increased contrast the chosen word 7:1.
+    assert.ok(contrastRatio(palette.text, on.backgroundColor) >= (name.startsWith("increased") ? 7 : 4.5) && contrastRatio(palette.muted, track) >= 4.5, name);
     // Where shapes have edges the thumb's is a control's line; both segments keep one box, so choosing moves nothing.
     assert.equal(on.borderColor, palette.controlLine);
     assert.deepEqual([on.borderWidth, off.borderWidth], [palette.containerEdge, palette.containerEdge]);
@@ -255,6 +255,62 @@ test("a capsule while its label is one line, a corner of 12 once it wraps, at th
   layout(tree.find((n) => n.type === "Text"), { height: 19 });
   layout(byRole(tree, "button")[0], { height: 66 });
   assert.equal(styleOf(byRole(await k.draw("components/ui/Button", "Button", props), "button")[0]).borderRadius, radius.control);
+});
+
+test("the corner follows a text-size change on an open screen, whether the phone lays the text out before or after it tells the app", async () => {
+  for (const [from, to, before, after] of [[1, AX5, 1, 1], [1, AX5, 1, 2], [AX5, 1, 2, 1], [AX5, 1, 2, 2], [1, 1.786, 1, 1]] as const)
+    for (const layoutFirst of [true, false]) {
+      const on: On = { scale: from };
+      const k = kit(on);
+      const draw = () => k.draw("components/ui/Button", "Button", { title: "Log", subtle: true, onPress: noop });
+      const at = async (scale: number, lines: number) => {
+        const tree = await draw();
+        layout(tree.find((n) => n.type === "Text"), { height: 16 * 1.2 * scale * lines });
+        layout(byRole(tree, "button")[0], { height: Math.max(48, 16 * 1.2 * scale * lines + 26) });
+      };
+      await at(from, before);
+      if (layoutFirst) await at(to, after);
+      on.scale = to;
+      if (!layoutFirst) await at(to, after);
+      const drawn = styleOf(byRole(await draw(), "button")[0]).borderRadius;
+      assert.equal(drawn, after === 1 ? radius.pill : radius.control, `${from} to ${to}, ${after} line(s), layout ${layoutFirst ? "first" : "after"}`);
+    }
+});
+
+test("S-108: where no button is filled (the OR tab's case) a second action is an outline in the text colour, so the focal one leads", async () => {
+  for (const [name, palette] of SIX) {
+    const k = kit({ palette });
+    const { FilledButtons } = k.bin.load("components/ui/theme");
+    const { PaletteContext } = k.bin.load("components/ui/theme");
+    const { Button } = k.bin.load("components/ui/Button");
+    const look = async (props: object) => {
+      const tree = await k.bin.render(
+        k.bin.h(PaletteContext.Provider, { value: palette }, k.bin.h(FilledButtons.Provider, { value: false }, k.bin.h(Button, { title: "Go", onPress: noop, ...props }))),
+      );
+      const s = styleOf(byRole(tree, "button")[0]);
+      return [s.backgroundColor, s.borderColor, styleOf(tree.find((n) => n.type === "Text")).color];
+    };
+    for (const props of [{}, { subtle: true }]) assert.deepEqual(await look(props), [palette.surface, palette.controlLine, palette.text], name);
+    assert.deepEqual(await look({ subtle: true, focal: true }), [palette.surface, palette.accent, palette.accent], name);
+    assert.deepEqual(await look({ danger: true, subtle: true }), [palette.tones.rose.fill, palette.tones.rose.line, palette.tones.rose.ink], name);
+  }
+  assert.match(flat("app/(tabs)/or/index.tsx"), /<FilledButtons\.Provider value=\{false\}> <Button subtle title="Start another case"/);
+});
+
+test("the Log tab's menu opens as rows of one group, and a dismissal beside a primary is text only", () => {
+  const log = flat("app/(tabs)/log/index.tsx");
+  assert.match(
+    log,
+    /<RowGroup> <Row title="Tonight's board" onPress=\{\(\) => router\.push\("\/board"\)\} \/> <Row title="Rotation schedule" onPress=\{\(\) => router\.push\("\/\(tabs\)\/log\/rotations"\)\} \/> <Row title="Log a case \(detailed form\)" disabled=\{!loaded \|\| !!error\} onPress=\{\(\) => router\.push\("\/\(tabs\)\/log\/new-case"\)\} \/> <Row title="Export, import & backups" onPress=\{\(\) => router\.push\("\/about"\)\} \/> <\/RowGroup>/,
+  );
+  for (const p of [
+    "app/(tabs)/log/new-case.tsx", "app/my-checklists/[id].tsx", "features/Recovery.tsx", "features/TargetControl.tsx", "features/CaseSections.tsx",
+    "features/EntryNote.tsx", "features/welcome/WelcomeDemo.tsx", "features/log/OlderLog.tsx", "features/log/OlderHistory.tsx",
+  ]) {
+    const buttons = flat(p).match(/<Button [^>]*title="(?:Cancel|Not now)"[^>]*>/g) ?? [];
+    assert.ok(buttons.length, p);
+    for (const b of buttons) assert.match(b, /\bplain\b/, `${p}: ${b}`);
+  }
 });
 
 test("the native sheet's filled Crisis keeps its size and look: corner 12, 48 pt, the danger fill; a subtle red button is a capsule", async () => {

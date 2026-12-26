@@ -293,8 +293,8 @@ export default function Catalogue() {
         <Button title="Tinted" subtle onPress={noop} />
         <Button title="Focal" subtle focal onPress={noop} />
         <Button title="Text only" plain onPress={noop} />
-        <Button title="Option" subtle selected={false} onPress={noop} />
-        <Button title="Chosen option" subtle selected onPress={noop} />
+        <Button title="Option" subtle wrap selected={false} onPress={noop} />
+        <Button title="Chosen option" subtle wrap selected onPress={noop} />
         <Button title="Unavailable" subtle disabled onPress={noop} />
       </View>
       <Button title="A filled label long enough that it wraps onto a second line at every size" onPress={noop} />

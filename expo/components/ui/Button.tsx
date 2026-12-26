@@ -144,6 +144,9 @@ export function Button({
   // C2.2: an option of a set (it says whether it is chosen) stays an outline until it is, so it never looks like the tinted
   // secondary button, which acts.
   const option = selected !== undefined;
+  // S-108: where no button is filled, a second action is not tinted either, or it would outweigh the focal one, which is an
+  // outline there: it takes the surface, a control's line and the text colour.
+  const outlined = option || !filled;
   // C2.2: the filled primary, 4 pt taller than every other button. Not a red one (the native sheet's Crisis keeps its size),
   // not in a bar, and not on a crisis screen, where no control changes size.
   const primary = !subtle && !plain && !danger && !bar && !onCrisis;
@@ -157,7 +160,7 @@ export function Button({
       : subtle
       ? danger
         ? t.tones.rose.line
-        : option || t.containerEdge
+        : outlined || t.containerEdge
           ? t.controlLine
           : "transparent"
       : "transparent";
@@ -168,7 +171,7 @@ export function Button({
         ? t.tones.teal.fill
         : danger
           ? t.tones.rose.fill
-          : option || ring
+          : outlined || ring
             ? t.surface
             : t.secondaryFill
       : danger
@@ -289,7 +292,7 @@ export function Button({
             : subtle
             ? danger && !selected
               ? t.tones.rose.ink
-              : option
+              : outlined
                 ? t.text
                 : t.tones.teal.ink
             : danger

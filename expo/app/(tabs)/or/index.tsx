@@ -280,11 +280,9 @@ export default function OperatingRoom() {
           <LogTodayButton min={2} />
         </FilledButtons.Provider>
         {loggedList}
-        <Button
-          subtle
-          title="Start another case"
-          onPress={() => router.push("/case/new")}
-        />
+        <FilledButtons.Provider value={false}>
+          <Button subtle title="Start another case" onPress={() => router.push("/case/new")} />
+        </FilledButtons.Provider>
         {tools}
       </Screen>
     );

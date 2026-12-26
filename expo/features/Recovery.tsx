@@ -74,7 +74,7 @@ export default function Recovery() {
               setPending(null);
             }}
           />
-          <Button title="Cancel" subtle onPress={() => setPending(null)} />
+          <Button title="Cancel" plain onPress={() => setPending(null)} />
         </>
       )}
       {message && <Notice>{message}</Notice>}
