@@ -225,7 +225,10 @@ test("U1.6b rule 6: Log's Cases and Progress are one segmented control, not two 
 
 test("U1.6b rule 2: the last case and its copies are rows of one surface; a panel is a fill without a border", () => {
   const quick = source("quicklog").replace(/\s+/g, " ");
-  assert.match(quick, /<RowGroup> <Row title=\{ tally > 1/);
+  // C2.R (S-863 item 10), table procedure: was `<Row title={ tally > 1`; the same choice of words is named first, so the
+  // row can break it between facts and still be spoken as one line.
+  assert.match(quick, /const lastTitle = last \? named\(tally > 1 \? `Log \$\{tally\} like last case` : "Same as last case", last\) : "";/);
+  assert.match(quick, /<RowGroup> <Row title=\{factLines\(lastTitle\)\} label=\{lastTitle\}/);
   // Touch (round 2): the copy count is a value cell, a trailing value and a chevron that opens the choice in place.
   assert.match(
     quick,

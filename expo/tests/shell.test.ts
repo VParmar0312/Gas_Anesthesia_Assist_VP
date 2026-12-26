@@ -148,7 +148,13 @@ test("U1.8: the pinned footer clears the home indicator only outside the JavaScr
   const kit = read("components", "ui", "index.tsx");
   assert.match(kit, /import \{ BottomTabBarHeightContext \} from "expo-router\/tabs";/);
   assert.match(kit, /const inJsTabs = useContext\(BottomTabBarHeightContext\) !== undefined;/);
-  assert.match(kit, /paddingBottom: inJsTabs \? 8 : Math\.max\(8, insets\.bottom - keyboard\),/);
+  // C2.R (S-863 item 1), table procedure: was `Math.max(8, insets.bottom - keyboard)`. The native tab bar floats over the
+  // foot of the page and the safe area ends at its top, so the button stood on the bar: 8 pt go under it there only.
+  assert.match(kit, /const overBar = useContext\(NativeTabBar\) \? 8 : 0;/);
+  assert.match(kit, /paddingBottom: inJsTabs \? 8 : Math\.max\(8, insets\.bottom \+ overBar - keyboard\),/);
+  const native = read("components", "shell", "NativeShellTabs.ios.tsx");
+  assert.match(native, /<NativeTabBar\.Provider value>\s*<NativeTabs\b[\s\S]*<\/NativeTabs>\s*<\/NativeTabBar\.Provider>/);
+  assert.match(read("components", "ui", "NativeTabBar.ts"), /export const NativeTabBar = createContext\(false\);/);
   // The stack's bar draws under the status bar, so the page keeps only the side insets.
   assert.match(kit, /edges=\{\["left", "right"\]\}/);
 });

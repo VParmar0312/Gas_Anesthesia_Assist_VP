@@ -17,17 +17,20 @@ export function EmptyState({
   detail,
   icon = "book",
   action,
+  tuck = 0,
 }: {
   title: string;
   detail: string;
   icon?: IconName;
   /** The one action an empty state may offer (04 §5.11). */
   action?: { title: string; onPress: () => void };
+  /** C2.R: how much of the space under it (pt) the section below takes back, where that section keeps a wide gap of its own. */
+  tuck?: number;
 }) {
   const t = useTheme();
   const c = roles(t).neutral;
   return (
-    <View style={{ paddingVertical: 20, gap: 8, alignItems: "flex-start" }}>
+    <View style={{ paddingVertical: 20, marginBottom: -tuck, gap: 8, alignItems: "flex-start" }}>
       <View
         style={{
           width: 46,

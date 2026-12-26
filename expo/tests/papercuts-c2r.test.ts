@@ -1,0 +1,120 @@
+/** C2.R (S-863, S-860, S-855, S-852): the papercuts left after craft session C1, one test each. Synthetic text only. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import test from "node:test";
+import { factLines, keepCount, liftFact } from "../utils/factLines";
+import { space } from "../constants/theme";
+import { pasteBoxInset, pasteButtonBox } from "../utils/pasteButton";
+
+const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
+const flat = (path: string) => read(path).replace(/\s+/g, " ");
+const eight = (s: string) => s.length * 8;
+
+test("S-860 item 2: a line of facts breaks between facts, with no dot at either end and no fact lost, moved or split", () => {
+  const line = "General · ASA 2 · 12 to <65 years · Attending B";
+  assert.equal(factLines(line, 400, eight), line, "a line that fits is as given");
+  assert.equal(factLines(line, 0, eight), line, "an unmeasured room changes nothing");
+  for (let room = 8; room < 420; room += 8) {
+    const lines = factLines(line, room, eight).split("\n");
+    assert.deepEqual(lines.flatMap((l) => l.split(" · ")), line.split(" · "), `${room}: the same facts in the same order`);
+    for (const l of lines) {
+      assert.doesNotMatch(l, /^\s*·|·\s*$/, `${room}: no dot at a line's end`);
+      assert.ok(eight(l) <= room || !l.includes(" · "), `${room}: a line of two facts fits`);
+    }
+  }
+  assert.equal(factLines("Same as last case", 40, eight), "Same as last case", "one fact breaks at its own spaces");
+});
+
+test("S-863 item 16: a heading's count keeps the word before it, at large text only", () => {
+  assert.equal(keepCount("Ready to file (1)"), "Ready to file\u00a0(1)");
+  assert.equal(keepCount("Ready to file"), "Ready to file");
+  assert.match(flat("components/ui/useFactLines.ts"), /fontScale >= ACCESSIBILITY_SCALE \? keepCount\(title\) : title/);
+  assert.equal(read("features/log/LogLists.tsx").match(/<Txt bold>\{keepCount\(`[^`]*\)`\)\}<\/Txt>/g)?.length, 4);
+  assert.ok(read("app/weekly-review.tsx").includes("last week${diff ? `\\u00a0("));
+});
+
+test("S-863 item 2: on the OR tab the case's facts follow the line under its title, and the case page there does not repeat them", () => {
+  const or = flat("app/(tabs)/or/index.tsx");
+  assert.match(or, /\{early \? null : facts\} <RoomRow> <CrisisChip \/> <\/RoomRow> \{early \? <Txt muted>\{meta\}<\/Txt> : null\} \{early \? facts : null\}/);
+  assert.match(or, /const facts = <FactLine facts=\{caseHeader\(current\)\} \/>;/);
+  assert.match(flat("features/case/CasePage.tsx"), /\{place === "or" \? null : <FactLine facts=\{view\.header\} \/>\}/);
+});
+
+test("S-863 item 5: an older log with no case has no row, unless it is open, holds an Undo or cannot be read", () => {
+  const src = flat("features/log/OlderHistory.tsx");
+  assert.match(src, /if \(!data\.length && !error && !open && !deleted\) return null;/);
+  // Bringing older cases in never went through this row: OlderLog.tsx asks for it, and the Log tab's more button lists it.
+  assert.doesNotMatch(src, /<OlderLog|importOlder/);
+  assert.match(read("features/log/OlderLog.tsx"), /export (default )?function/);
+});
+
+test("S-863 item 6: the iPhone paste button's icon moves towards the column's edge, and its box never leaves the window", () => {
+  assert.equal(pasteBoxInset(pasteButtonBox(1, 44, 343), space.lg), 16, "the sheet's side padding, no further");
+  assert.ok(Math.abs(pasteBoxInset(pasteButtonBox(1, 44, 343), 40) - 21.85) < 0.01, "with room, half of 104 less the 60.3 pt drawn");
+  assert.equal(pasteBoxInset({ width: 64, displayMode: "iconOnly" }, space.lg), 0, "the icon alone was not measured");
+});
+
+test("S-852 item 2: Paste with a note in the box is off and muted, not a faded accent", () => {
+  const src = flat("features/capture/CaptureSheet.tsx");
+  assert.match(src, /const color = disabled \? muted : ink;/);
+  assert.match(src, /opacity: busy \? 0\.5 : pressed \? 0\.6 : 1,/);
+  assert.match(src, /const off = disabled \|\| busy;/, "it is still off");
+});
+
+test("S-863 items 7, 15, 19, 20 and S-860 item 8: small breaks and marks", () => {
+  assert.ok(read("app/(tabs)/today/about.tsx").includes('title={"Feedback: what you saw, with the build filled\\u00a0in"}'));
+  assert.match(flat("app/(tabs)/log/index.tsx"), /title="⋯"[^>]*? textMaxScale=\{BAR_TEXT_MAX_SCALE\}/);
+  assert.match(flat("app/(tabs)/today/index.tsx"), /\{paceLoaded && !pace && !unread\.pace \? \( <ChartRow> <PaceRing percent=\{0\} \/> <\/ChartRow> \) : null\}/);
+  assert.ok(read("content/useModes.ts").includes("what is owed\\u00a0first"));
+});
+
+test("S-863 item 9: the four ways into the Library keep the same number of subtitle lines", () => {
+  const src = read("features/Discovery.tsx");
+  assert.equal(src.match(/ {16}plain\n {16}subtitleLines=\{tileLines\}\n/g)?.length, 4);
+  assert.match(flat("components/ui/clinical.tsx"), /minHeight: subtitleLines \* textRoles\.secondary\.lineHeight \* fontScale/);
+});
+
+test("S-863 item 21: ASA and its class are joined where the words are drawn, not in the content", () => {
+  assert.ok(read("features/DrugDetail.tsx").includes('d.text.replace(/\\bASA (?=[IV]+\\b)/g, "ASA\\u00a0")'));
+  assert.doesNotMatch(read("content/drugDetails.ts"), /ASA\u00a0|ASA\\u00a0/);
+});
+
+test("S-860 items 1 and 3, S-855 items 8 and 10: Plan's empty page, the type list, web Back and the swatches", () => {
+  assert.match(flat("app/(tabs)/plan/index.tsx"), /const EMPTY_TUCK = SECTION_GAP \+ 8;/);
+  assert.match(flat("app/(tabs)/plan/index.tsx"), /<EmptyState [^>]*?tuck=\{EMPTY_TUCK\}/);
+  const page = flat("app/catalogue.tsx");
+  assert.match(page, /\(Object\.keys\(textRoles\) as TextRole\[\]\)\.map\(\(k\) => \( <Txt key=\{k\} role=\{k\}>/);
+  assert.match(page, /width: fontScale >= AX1 \? "100%" : 96, minHeight: 48,/);
+  assert.match(flat("components/ui/BarBack.tsx"), /paddingRight: BAR_EDGE_INSET,/);
+});
+
+test("C2.R critic: where the hero's facts do not fit one line, the attending stands beside the day and no fact is lost", () => {
+  const facts = ["General", "ASA 2", "12 to <65 years", "Attending B"];
+  const lift = (room: number, whenRoom = room, list = facts, who: string | undefined = "Attending B") =>
+    liftFact(list, who, "Tomorrow", (l) => factLines(l, room, eight), (l) => factLines(l, whenRoom, eight));
+  assert.equal(lift(400), undefined, "they fit: the card stays as it is");
+  assert.deepEqual(lift(280), { when: "Tomorrow · Attending B", line: "General · ASA 2 · 12 to <65 years" });
+  assert.equal(lift(280, 100), undefined, "no room beside the day");
+  assert.equal(lift(280, 280, facts.slice(0, 3)), undefined, "a fact the card does not list is not added");
+  assert.equal(lift(280, 280, facts, ""), undefined, "no attending");
+  const card = flat("components/flow/CaseCard.tsx");
+  assert.match(card, /const split = hero && !large \? liftFact\(allFacts, attending, when, factLines, whenLines\) : undefined;/);
+  assert.match(card, /\{when && !compact \? <Text style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}>\{eyebrow\}<\/Text> : null\}/);
+});
+
+test("C2.R critic: two subtitle lines in a Library tile are paid for by the gap above them", () => {
+  assert.match(flat("components/ui/clinical.tsx"), /marginTop: subtitleLines > 1 \? -8 : 0 \}\}/);
+});
+
+test("C2.R critic: Preferences' six folds share one text size at the accessibility sizes", () => {
+  const src = read("app/(tabs)/today/about.tsx");
+  const list = src.slice(src.indexOf("const FOLDS = ["), src.indexOf("];", src.indexOf("const FOLDS = [")));
+  const named = [...list.matchAll(/^ {2}"(.*)",$/gm)].map((m) => m[1]);
+  // The page's own folds are the ones six spaces in; the folds inside them are a level below and keep their own size.
+  const drawn = [...src.matchAll(/^ {6}<Accordion\s([^>]*)>/gm)].map((m) => m[1]);
+  assert.equal(drawn.length, 6);
+  assert.deepEqual(drawn.map((p) => /title=\{?"([^"]*)"/.exec(p)?.[1]), named, "the list is the page's own titles, in order");
+  for (const p of drawn) assert.match(p, /peers=\{FOLDS\}/);
+  assert.ok(flat("components/ui/Appear.tsx").includes('titleFitCap((peers ?? [title]).join(" "), room, textRoles.body.fontSize)'));
+});

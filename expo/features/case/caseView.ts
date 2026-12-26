@@ -11,7 +11,7 @@ import {
 } from "../../content/caseSections";
 import { caseTools } from "../../content/caseTools";
 import { caseItemTools } from "../../content/itemTools";
-import { knownFacts, owed, type GasCase } from "../../content/caseWorkspace";
+import { caseHeader, owed, type GasCase } from "../../content/caseWorkspace";
 
 export type Stage = "prep" | "room" | "log";
 export function caseView(
@@ -25,13 +25,7 @@ export function caseView(
 ) {
   const questions = owed(c);
   const finish = !!c.loggedAt && !c.filedAt && !sent && questions.length > 0;
-  const d = c.draft;
-  const { asa, ageBand } = knownFacts(d, c.asks);
-  const header = [
-    d.kind === "procedure" ? d.anesthesia.join(" + ") : "",
-    asa,
-    ageBand,
-  ].filter(Boolean);
+  const header = caseHeader(c);
   // Keep original indices across section ordering, filtering and view changes.
   const { shown, rest } = atDepth(
     c.checklist.map((it, k) => ({

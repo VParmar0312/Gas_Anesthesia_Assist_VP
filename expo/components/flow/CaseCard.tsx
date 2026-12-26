@@ -4,11 +4,13 @@ import { PressableScale, usePageWidth, useRoleProps, useTheme } from "../ui";
 import { capAt } from "../ui/Txt";
 import { useNumeralFace } from "../ui/NumeralFace";
 import { useLeading } from "../ui/useLeading";
+import { PAGE_SIDES, useFactLines } from "../ui/useFactLines";
 import { AlertCircle } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { titleFitCap } from "../../content/toolLive";
+import { liftFact } from "../../utils/factLines";
 import { owedLine, stageRole, wantsSwipe, type CaseStage } from "./model";
 
 /** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
@@ -23,6 +25,7 @@ export function CaseCard({
   mark,
   when,
   facts = [],
+  attending,
   done,
   total,
   stage,
@@ -40,6 +43,8 @@ export function CaseCard({
   mark?: string;
   when?: string;
   facts?: readonly string[];
+  /** C2.R: the one of `facts` the hero draws beside `when` where all of them do not fit one line. */
+  attending?: string;
   done: number;
   total: number;
   stage: CaseStage;
@@ -86,6 +91,19 @@ export function CaseCard({
   // S-623: from AX1, where a title grows without limit, one with a word longer than the card is drawn a little smaller:
   // "Tonsillectomy" broke inside itself. The page's sides, the card's own and its border take 58.
   const room = usePageWidth() - 58;
+  // C2.R: a wrapped facts line breaks between two facts, with no dot at either end. The page's sides, the card's own, the
+  // rail and its gap stand beside it (from AX1 the card's 8 pt sides alone). The hero's facts wrap too: one line cut the
+  // attending inside the word (S-852 item 6).
+  const wraps = wrap || hero;
+  const beside = PAGE_SIDES + (fontScale >= COUNT_UNDER_SCALE ? 16 : 2 * (hero ? 16 : 12) + 4 + 12);
+  const factLines = useFactLines(beside, typeScale.subhead.size);
+  const whenLines = useFactLines(beside, textRoles.secondary.fontSize);
+  const allFacts = facts.slice(0, 4);
+  // Below the large text sizes the hero keeps its facts on one line: where they do not fit, the attending stands beside
+  // the day above the title, which has the room (a second line pushed Today's tiles under the tab bar on an iPhone SE).
+  const split = hero && !large ? liftFact(allFacts, attending, when, factLines, whenLines) : undefined;
+  const eyebrow = split?.when ?? when;
+  const factLine = split?.line ?? allFacts.join(" · ");
   const roleTitle = useRoleProps("cardTitle");
   const titleProps = fontScale >= AX1 ? { ...roleTitle, ...capAt(titleFitCap(title, room, cardTitle.fontSize)) } : roleTitle;
   // S-120 (U1.6c): from font scale 1.6 (AX1 and up) the done/total count sits under the title instead of beside it, so
@@ -137,7 +155,7 @@ export function CaseCard({
         {/* U2.6b fix 3: the eyebrow ("Tomorrow") has its own full-width line above the title and count, so at the
             largest text sizes no word of it is narrower than its column ("Tomorro / w" at AX5 on a 375-point phone). */}
         <View>
-        {when && !compact ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{when}</Text> : null}
+        {when && !compact ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{eyebrow}</Text> : null}
         <View
           style={
             countUnder
@@ -173,10 +191,10 @@ export function CaseCard({
         ) : null}
         {facts.length && !compact ? (
           <Text
-            numberOfLines={wrap ? undefined : 1}
+            numberOfLines={wraps ? undefined : 1}
             style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: glanceLine }}
           >
-            {facts.slice(0, 4).join(" · ")}
+            {wraps ? factLines(factLine) : factLine}
           </Text>
         ) : null}
         {needs ? (

@@ -450,9 +450,10 @@ const checks = {
   })],
   "S-278": ["at AX5 the case cards on Today and Log show every fact", () => open({ ax: true }, async (u) => {
     const said = []; let ok = true;
-    for (const route of ["/today", "/log"]) {
+    // Each demo card's own anesthesia, first on its facts line; at AX5 the line breaks between facts (C2.R), so either follows.
+    for (const [route, first] of [["/today", "General"], ["/log", "Epidural"]]) {
       await u.go(route);
-      const r = await u.drawn("^General · "); ok &&= !!r && !r.cut; said.push(`${route}: ${r ? (r.cut ? "cut" : "whole") : "no facts line"}`);
+      const r = await u.drawn(`^${first}(?: · |\\n)`); ok &&= !!r && !r.cut; said.push(`${route}: ${r ? (r.cut ? "cut" : "whole") : "no facts line"}`);
     }
     return [ok, said.join("; ")];
   })],

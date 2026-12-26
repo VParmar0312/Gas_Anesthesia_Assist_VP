@@ -17,7 +17,7 @@ export const USE_MODES: UseModeInfo[] = [
   {
     id: "logger",
     label: "Log cases fast",
-    firsts: "Log a case, Repeat last and what is owed first",
+    firsts: "Log a case, Repeat last and what is owed\u00a0first",
     depth: "quick",
   },
   {

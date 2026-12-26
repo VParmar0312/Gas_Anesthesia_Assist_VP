@@ -293,7 +293,8 @@ export function CaseEditorSheet({
       {confirm && !nativeSheet && question}
       {/* S-138 (7): on the native sheet the bar is one row (Cancel and Crisis never stack at the largest text size);
           its text is capped like the stack's bar (BAR_TEXT_MAX_SCALE), Cancel shrinks first, and Crisis and Discard
-          keep the kit's 48 pt target (the glove target in glove mode). The drawn sheet wraps as before. */}
+          keep the kit's 48 pt target (the glove target in glove mode). The drawn sheet may still wrap; since C2.R its text
+          has the same cap (S-863 item 13: Close and Crisis stacked over the top third of an iPhone SE). */}
       <View
         style={{
           flexDirection: "row",
@@ -344,13 +345,14 @@ export function CaseEditorSheet({
           <Button
             title={confirm ? "Keep editing" : closeLabel}
             plain
+            capText
             disabled={busy}
             onPress={cancel}
           />
         )}
         {confirm ? (
           <Button
-            capText={nativeSheet}
+            capText
             title="Discard"
             danger
             subtle
@@ -370,12 +372,13 @@ export function CaseEditorSheet({
             title={expanded ? "Shrink" : "Expand"}
             hint="Changes the height of the editor"
             plain
+            capText
             expanded={expanded}
             onPress={() => setExpanded(!expanded)}
           />
         ) : null}
         <Button
-          capText={nativeSheet}
+          capText
           title="Crisis"
           danger
           onPress={() => {

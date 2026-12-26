@@ -399,10 +399,14 @@ test("U2.3 fix 2: Accordion and Notice draw their icon before the text, hidden f
   // C1.2 (T-C1.2), table procedure: was `accordion.includes('{open ? "−" : "+"} {title}')`, "the spoken name stays the
   // sign and the title". The name is now the title alone; open or closed is the expanded state; the chevron that shows
   // it is hidden from screen readers, as the icon is.
-  assert.ok(accordion.includes("const label = <Txt bold>{title}</Txt>;"), "the spoken name is the title alone");
+  // C2.R (S-863 item 17), table procedure: was `<Txt bold>{title}</Txt>`; a cap from AX1 up keeps a long word whole.
+  assert.ok(accordion.includes("const label = <Txt bold maxScale={cap}>{title}</Txt>;"), "the spoken name is the title alone");
   assert.doesNotMatch(accordion, /\{open \? "[^"]*" : "[^"]*"\} \{title\}|"[+−]"/, "no sign before the title");
   assert.equal(accordion.match(/accessibilityState=\{\{ expanded: open \}\} aria-expanded=\{open\}/g)?.length, 2, "both headers say open or closed");
-  assert.ok(accordion.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={under ? { alignSelf: "flex-end" } : null} > <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} /> </View>'), "the chevron is hidden from screen readers");
+  // C2.R (S-863 item 17), table procedure: was `style={under ? { alignSelf: "flex-end" } : null}` (the chevron on a line of
+  // its own from AX1). It stays in the title's row, level with the first line.
+  assert.ok(accordion.includes('flexDirection: "row", alignItems: large ? "flex-start" : "center",'), "the chevron is in the title's row at every size");
+  assert.ok(accordion.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={large && !icon ? { marginTop: Math.max(0, (firstLine - scaledIconSize(20, fontScale)) / 2) } : null} > <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} /> </View>'), "the chevron is hidden from screen readers");
   const notice = src.slice(src.indexOf("function NoticeBody"), src.indexOf("export function Accordion"));
   assert.ok(notice.includes(hidden));
   // From the largest standard text size the icon stacks above the words, as Row's does (no word split to make room).

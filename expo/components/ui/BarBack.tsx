@@ -25,6 +25,8 @@ export function BarBack({ onPress }: { onPress: () => void }) {
         flexDirection: "row",
         alignItems: "center",
         paddingLeft: BAR_EDGE_INSET,
+        // C2.R (S-855 item 8): the web bar draws the page's title right after Back; without it they read "Back Components".
+        paddingRight: BAR_EDGE_INSET,
         opacity: pressed ? 0.6 : 1,
       })}
     >

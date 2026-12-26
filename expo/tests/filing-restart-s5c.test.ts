@@ -157,7 +157,8 @@ test("S-253: Confirm on ACGME holds submitted cases only, oldest first, and neve
 
 test("S-253: the Log tab draws them unfolded beside Ready to file, for a resident, once the receipts are known", () => {
   assert.equal(WAITING, "Confirm on ACGME");
-  assert.match(flat("features/log/LogLists.tsx"), /<Txt bold>\{`\$\{WAITING\} \(\$\{waiting\.length\}\)`\}<\/Txt>/);
+  // C2.R (S-863 item 16), table procedure: was the string alone; at large text its count keeps the word before it.
+  assert.match(flat("features/log/LogLists.tsx"), /<Txt bold>\{keepCount\(`\$\{WAITING\} \(\$\{waiting\.length\}\)`\)\}<\/Txt>/);
   // The whole facts line shows and the case ID that ends it stays on one line (word joiners around its hyphen).
   const plain = loggedCard(complete, "submitted", false, true);
   // The heading says what to do; the card says the case was sent, so it is not entered twice.

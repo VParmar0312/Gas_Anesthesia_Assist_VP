@@ -245,7 +245,9 @@ test("U2.6b fix 3: the case card's eyebrow has its own full-width line, and the 
   // The eyebrow sits above the title-and-count row, not inside the title column beside the count.
   assert.doesNotMatch(card, /<View style=\{\{ flex: 1 \}\}> \{when/);
   // (No style named, so the pin also holds once U1.6c's count-under-title column style joins the row.)
-  assert.match(card, /<View> \{when && !compact \? <Text [^>]*>\{when\}<\/Text> : null\} <View style=/);
+  // C2.R (design critic), table procedure: was `{when}`; the same line, which on the hero may also name the attending.
+  assert.match(card, /const eyebrow = split\?\.when \?\? when;/);
+  assert.match(card, /<View> \{when && !compact \? <Text [^>]*>\{eyebrow\}<\/Text> : null\} <View style=/);
   // The title column keeps at least two thirds of the row; a count too wide for the rest wraps under the title.
   assert.match(card, /flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4/);
   assert.match(card, /\{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" \}/);

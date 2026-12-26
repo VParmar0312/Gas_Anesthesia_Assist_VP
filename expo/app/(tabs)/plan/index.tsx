@@ -61,6 +61,12 @@ const SECTION_GAP = 32;
  */
 const GET_READY_GAP = 2 * SECTION_GAP;
 
+/**
+ * C2.R (S-860 item 1): with nothing planned there is no plan card to hold Get ready away from, and 100 pt stood empty above
+ * it while its last row was under the tab bar on an iPhone Pro Max. 40 pt of it goes back; 60 is left.
+ */
+const EMPTY_TUCK = SECTION_GAP + 8;
+
 function GroupHeader({ children, gap = SECTION_GAP }: { children: string; gap?: number }) {
   const t = useTheme();
   return (
@@ -211,6 +217,7 @@ function Preparations() {
         <EmptyState
           icon="calendar"
           title="Nothing planned yet"
+          tuck={EMPTY_TUCK}
           detail="Cases you plan show here by day, with their checklists."
           action={{
             title: "Paste tonight's board",

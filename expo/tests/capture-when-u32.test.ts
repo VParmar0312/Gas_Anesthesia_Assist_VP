@@ -10,7 +10,8 @@ import { plannedForLog } from "../content/acgme/planToCase";
 import { startFromText } from "../content/caseWorkspace";
 import { readCapture } from "../features/capture/readCapture";
 import { whenTitle } from "../utils/dayTitle";
-import { pasteButtonBox } from "../utils/pasteButton";
+import { space } from "../constants/theme";
+import { pasteBoxInset, pasteButtonBox } from "../utils/pasteButton";
 import { fileText } from "./helpers/source";
 
 const TODAY = "2026-12-19";
@@ -309,7 +310,10 @@ test("U3.2 fix: the drawn Paste is a named button of at least 44 x 44 pt; the iP
     /const pasteBox = pasteButtonBox\(fontScale, glove \? metrics\.gloveTarget : 44, windowWidth - 2 \* space\.lg\);/,
   );
   assert.match(sheet, /displayMode=\{pasteBox\.displayMode\}/);
-  assert.match(sheet, /style=\{\{ width: pasteBox\.width, height: pasteBox\.height \}\}/);
+  // C2.R (S-863 item 6), table procedure: was the width and height alone; the box also moves out towards the window's edge,
+  // so the icon stands nearer the column's edge, and never past it: the side given is the sheet's own padding.
+  assert.match(sheet, /style=\{\{ width: pasteBox\.width, height: pasteBox\.height, marginLeft: -pasteBoxInset\(pasteBox, space\.lg\) \}\}/);
+  assert.match(fileText("features/CaseEditorSheet.tsx"), /style=\{\{\s*padding: space\.lg,\s*gap: space\.md,\s*display: confirm/);
   assert.doesNotMatch(sheet, /width: 104/);
   // Default text: the old box, word and icon.
   assert.deepEqual(pasteButtonBox(1, 44, 343), { width: 104, height: 44, displayMode: "iconAndLabel" });
@@ -323,12 +327,15 @@ test("U3.2 fix: the drawn Paste is a named button of at least 44 x 44 pt; the iP
   // The largest sizes on a narrow phone: the icon alone, in a square, so nothing is cut.
   const narrow = pasteButtonBox(3.2, 44, 288);
   assert.deepEqual(narrow, { width: 141, height: 141, displayMode: "iconOnly" });
-  for (let scale = 0.8; scale <= 3.5; scale += 0.05) {
-    for (const available of [288, 343, 398]) {
+  for (let scale = 0.8; scale <= 3.6; scale += 0.05) {
+    for (const available of [288, 343, 370, 398, 408]) {
       const box = pasteButtonBox(scale, 44, available);
       assert.ok(box.height >= 44 && box.width >= 44);
       assert.ok(box.width >= Math.ceil(104 * Math.max(1, scale)) || box.displayMode === "iconOnly");
       assert.ok(box.width <= available || box.width === box.height);
+      // C2.R: the control is the whole box, so its left edge stays inside the window (0 pt or more).
+      const inset = pasteBoxInset(box, space.lg);
+      assert.ok(inset >= 0 && inset <= space.lg, `inset ${inset} at ${scale} in ${available}`);
     }
   }
 });

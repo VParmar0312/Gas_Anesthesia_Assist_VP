@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { Button, Txt } from "../../components/ui";
+import { useKeepCount } from "../../components/ui/useFactLines";
 import { CaseCard } from "../../components/flow";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import { useLocalDay } from "../../services/useServiceDay";
@@ -67,11 +68,12 @@ export function ToFinishList({
   /** Completes a case that owed one field, where it stands. */
   onFinish: (c: AcgmeCase, field: LogField, value: string) => void;
 }) {
+  const keepCount = useKeepCount();
   const today = useLocalDay();
   if (!cases.length) return null;
   return (
     <View style={{ gap: 8 }}>
-      <Txt bold>{`To finish (${cases.length})`}</Txt>
+      <Txt bold>{keepCount(`To finish (${cases.length})`)}</Txt>
       {cases.slice(0, LIST_SHOWN).map((c) => {
         const row = isToFinish(c) ? finishRow(c, context) : null;
         return (
@@ -145,10 +147,11 @@ export function WaitingList({
   waiting: AcgmeCase[];
   onOpen: (c: AcgmeCase) => void;
 }) {
+  const keepCount = useKeepCount();
   if (!waiting.length) return null;
   return (
     <View style={{ gap: 8 }}>
-      <Txt bold>{`${WAITING} (${waiting.length})`}</Txt>
+      <Txt bold>{keepCount(`${WAITING} (${waiting.length})`)}</Txt>
       <CardList
         cases={waiting}
         card={waitingCard}
@@ -161,6 +164,7 @@ export function WaitingList({
 
 /** S-238: cases that may already be on ACGME, one tap each to the list check. Three until Show all, as Ready to file. */
 export function HeldList({ held, onOpen }: { held: AcgmeCase[]; onOpen: (c: AcgmeCase) => void }) {
+  const keepCount = useKeepCount();
   const today = useLocalDay();
   const [all, setAll] = useState(false);
   const more = held.length > READY_SHOWN;
@@ -169,7 +173,7 @@ export function HeldList({ held, onOpen }: { held: AcgmeCase[]; onOpen: (c: Acgm
   const most = held.length > READY_MOST ? `Show ${READY_MOST} of ${held.length}` : `Show all ${held.length}`;
   return (
     <View style={{ gap: 8 }}>
-      <Txt bold>{`${CHECK_LIST} (${held.length})`}</Txt>
+      <Txt bold>{keepCount(`${CHECK_LIST} (${held.length})`)}</Txt>
       <CardList
         cases={all || !more ? held : held.slice(0, READY_SHOWN)}
         shown={READY_MOST}
@@ -201,6 +205,7 @@ export function ReadyList({
   /** Opens the first ready case; the filing screen walks the rest (D-26). */
   onFileAll: () => void;
 }) {
+  const keepCount = useKeepCount();
   const today = useLocalDay();
   const [all, setAll] = useState(false);
   const more = ready.length > READY_SHOWN;
@@ -210,7 +215,7 @@ export function ReadyList({
   const most = ready.length > READY_MOST ? `Show ${READY_MOST} of ${ready.length}` : `Show all ${ready.length}`;
   return (
     <View style={{ gap: 8 }}>
-      <Txt bold>{`${READY_TO_FILE} (${ready.length})`}</Txt>
+      <Txt bold>{keepCount(`${READY_TO_FILE} (${ready.length})`)}</Txt>
       <CardList
         cases={all || !more ? ready : ready.slice(0, READY_SHOWN)}
         shown={READY_MOST}

@@ -169,7 +169,8 @@ test("U2.2 fix: in the native sheet Cancel is a plain bar button; the Crisis chi
   // The drawn sheet's Cancel is a kit text button (U3.3 fix, native feel: `plain`, no fill and no border).
   assert.match(
     close,
-    /\) : \(\s*(?:\/\/[^\n]*\s*)*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+plain\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*\)\}/,
+    // C2.R (S-863 item 13), table procedure: was `plain disabled`; its text has the bar's cap.
+    /\) : \(\s*(?:\/\/[^\n]*\s*)*<Button\s+title=\{confirm \? "Keep editing" : closeLabel\}\s+plain\s+capText\s+disabled=\{busy\}\s+onPress=\{cancel\}\s*\/>\s*\)\}/,
   );
 });
 

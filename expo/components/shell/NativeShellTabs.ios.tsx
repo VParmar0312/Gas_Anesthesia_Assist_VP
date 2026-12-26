@@ -11,6 +11,7 @@ import { Text, type ColorValue } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
 import { largeContent } from "../ui/Txt";
+import { NativeTabBar } from "../ui/NativeTabBar";
 import { textRoles } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
@@ -82,6 +83,8 @@ export default function NativeShellTabs() {
   const room = shown ? title : undefined;
   const router = useRouter();
   return (
+    // C2.R: the pages know that this bar floats over their foot (Screen's pinned footer).
+    <NativeTabBar.Provider value>
     <NativeTabs
       tintColor={t.accent}
       iconColor={{ default: t.muted, selected: t.accent }}
@@ -145,5 +148,6 @@ export default function NativeShellTabs() {
         <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
+    </NativeTabBar.Provider>
   );
 }

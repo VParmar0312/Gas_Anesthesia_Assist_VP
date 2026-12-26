@@ -805,7 +805,8 @@ test("U3.3 third fix pass (hierarchy, states): a case on ACGME shows its status 
   const page = read3("features", "case", "CasePage.tsx");
   const finish = read3("features", "case", "FinishCase.tsx");
   // The status row sits after the header lines and before the stage control, once, and not in the Log area.
-  const header = page.indexOf('{view.header.join(" · ")}');
+  // C2.R (S-863 item 2), table procedure: was `{view.header.join(" · ")}`; the same line, now drawn by FactLine.
+  const header = page.indexOf('<FactLine facts={view.header} />');
   const status = page.indexOf("<FiledStatus c={c} />");
   const stage = page.indexOf('{place === "or" ? null : stageRow}');
   assert.ok(header > 0 && status > header && stage > status, "header, status row, stage control");

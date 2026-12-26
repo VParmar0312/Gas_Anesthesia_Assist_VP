@@ -181,9 +181,10 @@ test("S-170 (guard; not reproduced): the OR tab's meta line takes the case's fil
   assert.equal(current?.id, c.id, "a logged or filed case is never the OR tab's current case");
   assert.match(caseSubtitle(current!, "filed"), /· Planned/, "an open case keeps its preparation word even with a stray filing record");
   const or = readFileSync("app/(tabs)/or/index.tsx", "utf8").replace(/\s+/g, " ");
+  // C2.R (S-860 item 2), table procedure: was `const meta = [ ... ].join(" · ");`; the same line, broken between facts.
   assert.match(
     or,
-    /const meta = \[ dayWord\(current\.draft\.date, today\), casePlace\(current, cases\), \.\.\.caseSubtitle\( current, filing\[current\.draft\.caseId\]\?\.status, logView\(p\.role\)\.acgme, \) \.split\(" · "\) \.slice\(1\), \] \.filter\(Boolean\) \.join\(" · "\);/,
+    /const meta = factLines\(\[ dayWord\(current\.draft\.date, today\), casePlace\(current, cases\), \.\.\.caseSubtitle\( current, filing\[current\.draft\.caseId\]\?\.status, logView\(p\.role\)\.acgme, \) \.split\(" · "\) \.slice\(1\), \] \.filter\(Boolean\) \.join\(" · "\)\);/,
   );
   assert.doesNotMatch(or, /caseSubtitle\(current\)/);
 });

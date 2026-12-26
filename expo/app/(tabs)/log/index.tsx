@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
 import { Screen, Card, Button, Segmented, NumeralFace } from "../../../components/ui";
+import { BAR_TEXT_MAX_SCALE } from "../../../components/ui/styles";
 import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import QuickLog, {
   LogFooter,
@@ -63,6 +64,8 @@ export default function Cases() {
           title="⋯"
           label="More: board, rotations, detailed form, import, export and older cases"
           subtle
+          // C2.R (S-863 item 15): the dots are a mark, not words: they stay the size of the bar's own text.
+          textMaxScale={BAR_TEXT_MAX_SCALE}
           expanded={more}
           onPress={() => setMore((m) => !m)}
         />

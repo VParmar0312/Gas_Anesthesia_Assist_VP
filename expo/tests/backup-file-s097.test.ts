@@ -623,12 +623,13 @@ test("S-097: the line backs up or goes away; it is not drawn while the case log 
   await a.data.acgmeCaseStore.update(() => [row("G-AAAA1", "2026-10-01")]);
   const nudge = () => screen("features/log/BackupNudge.tsx", a.data, a.modules);
   const texts = (s: ReturnType<typeof nudge>) => s.draw("BackupNudge").filter((n) => n.type === "Txt").map(textIn);
-  assert.deepEqual(texts(nudge()), ["1 case and no full backup made on this phone yet.", PHONE_BACKUP]);
+  // C2.R (S-863 item 14), table procedure: was the two lines alone; they are now one paragraph under the heading "Backup".
+  assert.deepEqual(texts(nudge()), ["Backup", `1 case and no full backup made on this phone yet. ${PHONE_BACKUP}`]);
   await press(nudge().draw("BackupNudge"), "Not now");
   assert.deepEqual(texts(nudge()), []);
   at(t, later(31));
   const s = screen("features/log/BackupNudge.tsx", a.data, { ...a.modules, "services/useServiceDay": { useLocalDay: () => "2027-01-22" } });
-  assert.deepEqual(texts(s), ["1 case and no full backup made on this phone yet.", PHONE_BACKUP]);
+  assert.deepEqual(texts(s), ["Backup", `1 case and no full backup made on this phone yet. ${PHONE_BACKUP}`]);
   await press(s.draw("BackupNudge"), "Back up Gas");
   assert.ok(a.files["gas-backup.json"].includes("G-AAAA1"));
   assert.deepEqual(texts(s), [`Backup exported. ${BACKUP_NOTE}`]);

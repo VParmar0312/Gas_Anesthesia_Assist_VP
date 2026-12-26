@@ -13,15 +13,18 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { AX1, metrics, radius, space, Tone } from "../../constants/theme";
+import { AX1, metrics, radius, space, textRoles, Tone } from "../../constants/theme";
+import { titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
 import { CautionGlyph, OnSurface } from "./Card";
-import { Icon } from "./Icon";
+import { Icon, scaledIconSize } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
 import { useStaticScope } from "./StaticScope";
 import { useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
+import { PAGE_SIDES } from "./useFactLines";
+import { usePageWidth } from "./usePageWidth";
 import { useReducedMotion } from "./useReducedMotion";
 /**
  * Y-12 (ops/design/MOTION-HAPTICS.md): content that appears after a tap (a saved or failed notice, an opened accordion)
@@ -217,6 +220,7 @@ export function Accordion({
   icon: iconProp,
   defaultOpen = false,
   disclosure = false,
+  peers,
 }: PropsWithChildren<{
   title: string;
   tone?: Tone;
@@ -233,6 +237,11 @@ export function Accordion({
    * 64 in glove mode. Opt-in: every other fold keeps the boxed control.
    */
   disclosure?: boolean;
+  /**
+   * C2.R: the titles of the folds listed with this one, itself included. At the accessibility sizes they share one text
+   * size, the one the longest word of all of them needs, so no title in the list reads as a lower heading.
+   */
+  peers?: readonly string[];
 }>) {
   const [open, setOpen] = useState(defaultOpen);
   const glove = useGlove();
@@ -245,10 +254,14 @@ export function Accordion({
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const nested = useContext(OnSurface);
-  // At accessibility text sizes the chevron drops under the title, at the trailing edge, so the title keeps the
-  // header's whole width (beside it, "preferences," broke inside itself at the largest size on a Pro Max).
-  const under = fontScale >= AX1;
-  const label = <Txt bold>{title}</Txt>;
+  // C2.R (S-863 item 17): the chevron stays in the title's row at every text size, level with its first line. At the
+  // accessibility sizes, where it dropped to a line of its own, a title whose longest word is wider than the room beside
+  // it is drawn a little smaller, so "preferences," is not split.
+  const large = fontScale >= AX1;
+  const room = usePageWidth() - PAGE_SIDES - 2 * 16 - (nested ? 2 * 16 : 0) - scaledIconSize(20, fontScale) - 8;
+  const cap = large ? titleFitCap((peers ?? [title]).join(" "), room, textRoles.body.fontSize) : undefined;
+  const label = <Txt bold maxScale={cap}>{title}</Txt>;
+  const firstLine = textRoles.body.lineHeight * Math.min(fontScale, cap ?? fontScale);
   if (disclosure)
     return (
       <View style={{ gap: 8 }}>
@@ -283,8 +296,8 @@ export function Accordion({
         style={({ pressed }) => [
           s.button,
           {
-            flexDirection: under ? "column" : "row",
-            alignItems: under ? "stretch" : "center",
+            flexDirection: "row",
+            alignItems: large ? "flex-start" : "center",
             gap: 8,
             // Concentric corners: 22 on the page; inside a Card or Panel (inset 16) 22 minus the inset, snapped to 8.
             borderRadius: nested ? radius.badge : radius.card,
@@ -296,7 +309,7 @@ export function Accordion({
           },
         ]}
       >
-       <View style={under ? null : { flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>
+       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}>
         {icon ? (
           <View
             style={{
@@ -323,7 +336,7 @@ export function Accordion({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           aria-hidden
-          style={under ? { alignSelf: "flex-end" } : null}
+          style={large && !icon ? { marginTop: Math.max(0, (firstLine - scaledIconSize(20, fontScale)) / 2) } : null}
         >
           <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} />
         </View>

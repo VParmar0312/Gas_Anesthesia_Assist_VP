@@ -9,9 +9,10 @@ import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight, Search } from "../components/ui/icons";
 import { Icon } from "../components/ui/Icon";
+import { textWidth } from "../components/ui/useFactLines";
 import { OnSurface } from "../components/ui/Card";
 import { catalog, Entry } from "../content/catalog";
-import { categoryIcon, radius, roleTone, typeScale, type Tone } from "../constants/theme";
+import { categoryIcon, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
 import {
   asksForPreferences,
@@ -201,7 +202,8 @@ export function EntryRow({
       </View>
       {stacked ? null : (
         <View style={{ alignSelf: "center" }}>
-          <ChevronRight size={18} color={t.tones[tone].ink} />
+          {/* C2.R (S-863 item 3): the kit's chevron. A crisis row keeps its own until the crisis screens' unit (C9). */}
+          {tone === "slate" ? <Icon name="chevron-right" color={t.muted} /> : <ChevronRight size={18} color={t.tones[tone].ink} />}
         </View>
       )}
     </Pressable>
@@ -268,7 +270,7 @@ function CaseHit({
       </View>
       {stacked ? null : (
         <View style={{ alignSelf: "center" }}>
-          <ChevronRight size={18} color={t.tones[tone].ink} />
+          <Icon name="chevron-right" color={t.muted} />
         </View>
       )}
     </Pressable>
@@ -409,6 +411,9 @@ function SearchPage() {
   // S-204: from AX1 (stackedRow) the root's four ways in are list rows instead of the 2x2 tiles.
   const { fontScale } = useWindowDimensions();
   const waysAsRows = stackedRow(fontScale);
+  // C2.R (S-863 item 9): on a narrow phone the longest subtitle of the four tiles wraps, so all four keep two lines and the
+  // two rows are one height. A tile's text has half the page (its sides 40, the gap 12) less the tile's own sides (24).
+  const tileLines = textWidth("Step-by-step protocols", textRoles.secondary.fontSize * fontScale) > (usePageWidth() - 52) / 2 - 24 ? 2 : 1;
   const favorites = todayFavorites(p.favorites, catalog, p.favorites.length).shown;
   const recents = p.recents
     .slice(0, 4)
@@ -504,6 +509,7 @@ function SearchPage() {
                 tone="slate"
                 icon="check"
                 plain
+                subtitleLines={tileLines}
                 onPress={() => setKind("procedure")}
               />
               <Tile
@@ -512,6 +518,7 @@ function SearchPage() {
                 tone="slate"
                 icon="syringe"
                 plain
+                subtitleLines={tileLines}
                 onPress={() => setKind("block")}
               />
               <Tile
@@ -520,6 +527,7 @@ function SearchPage() {
                 tone="slate"
                 icon="calculator"
                 plain
+                subtitleLines={tileLines}
                 onPress={() => setKind("tool")}
               />
               <Tile
@@ -528,6 +536,7 @@ function SearchPage() {
                 tone="rose"
                 icon="crisis"
                 plain
+                subtitleLines={tileLines}
                 onPress={() => router.push("/(tabs)/or/crisis")}
               />
             </Grid>
@@ -781,7 +790,9 @@ function RowGroup({ children }: { children: React.ReactNode }) {
   const plain = stackedRow(fontScale);
   return (
     <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16 }}>
-      <PanelRows>{children}</PanelRows>
+      {/* C2.R (S-863 item 3): the hairline as the kit's RowGroup draws it: from the row's text (its icon box, 46, and the gap,
+          12) to the surface's edge (its 16 pt side). */}
+      <PanelRows inset={plain ? 0 : 58} bleed={plain ? 0 : 16}>{children}</PanelRows>
     </View>
   );
 }
@@ -876,7 +887,7 @@ function ShowAllRow({ title, onPress }: { title: string; onPress: () => void }) 
       <View style={{ flex: 1 }}>
         <Txt size={17}>{title}</Txt>
       </View>
-      <ChevronRight size={18} color={t.tones.slate.ink} />
+      <Icon name="chevron-right" color={t.muted} />
     </Pressable>
   );
 }
@@ -922,7 +933,7 @@ function ShortcutRow({
           {detail}
         </Txt>
       </View>
-      {stacked ? null : <ChevronRight size={18} color={t.tones.slate.ink} />}
+      {stacked ? null : <Icon name="chevron-right" color={t.muted} />}
     </Pressable>
   );
 }

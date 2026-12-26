@@ -67,6 +67,7 @@ import { markRoom, saveCase } from "./saveCase";
 import { DELETED_MESSAGE } from "./undoDelete";
 import { CaseSay, InRoom, ShownCase, useFeedback, useOpenedInRoom, usePendingDelete } from "./usePageState";
 import { usePageSettled } from "./usePageSettled";
+import { FactLine } from "../../components/ui/FactLine";
 
 /** U2.7: the stage control's words; the values stay prep, room and log. */
 const STAGE_TITLE: Record<Stage, string> = {
@@ -176,11 +177,8 @@ export function CasePage({
     <InRoom.Provider value={inRoom}>
     <ShownCase.Provider value={c.id}>
     <CaseSay.Provider value={say}>
-      {view.header.length ? (
-        <Txt muted role="body">
-          {view.header.join(" · ")}
-        </Txt>
-      ) : null}
+      {/* C2.R: the OR tab draws this line itself, under its title and above the Crisis row (app/(tabs)/or/index.tsx). */}
+      {place === "or" ? null : <FactLine facts={view.header} />}
       {/* U3.7 (S-083): a sample case says so once, under its title, with Dismiss in the same row. */}
       <SampleRow c={c} />
       {/* U2.7: the case is still being built; its suggestions arrive later (D-51: no vendor or model name). */}

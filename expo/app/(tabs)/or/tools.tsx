@@ -5,7 +5,7 @@ import type { Href } from "expo-router";
 import { Screen, Txt, usePageWidth, useRoleProps, useRoleStyle, useTheme } from "../../../components/ui";
 import { capAt } from "../../../components/ui/Txt";
 import { EmptyState, Panel, PanelRows, SearchField, type SymbolName } from "../../../components/ui/clinical";
-import { ChevronRight } from "../../../components/ui/icons";
+import { Icon } from "../../../components/ui/Icon";
 import { EntryRow, entryRoute } from "../../../features/Discovery";
 import { useLock } from "../../../features/AppLock";
 import { useCaseRouter } from "../../../features/case/usePageCase";
@@ -32,6 +32,9 @@ const groupIcons: Record<string, SymbolName> = {
   Pediatric: "baby",
   "Room and crisis": "check",
 };
+
+/** A panel's side padding: the hairline between two rows runs over it to the panel's edge, as the kit's RowGroup draws it. */
+const PANEL_SIDE = 16;
 
 /** Every row a group may name: catalog tools and calculator views. */
 const byId = new Map(toolSearchList.map((e) => [e.id, e]));
@@ -77,7 +80,7 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
           {entry.summary}
         </Text>
       </View>
-      {stacked ? null : <ChevronRight size={18} color={t.tones.slate.ink} />}
+      {stacked ? null : <Icon name="chevron-right" color={t.muted} />}
     </Pressable>
   );
 }
@@ -129,7 +132,7 @@ export default function Tools() {
         found.length ? (
           found.map(({ rows, noun, icon }) => (
             <Panel key={noun} title={`${rows.length} ${noun}${rows.length === 1 ? "" : "s"}`} icon={icon} tone="slate">
-              <PanelRows>
+              <PanelRows bleed={PANEL_SIDE}>
                 {rows.map((e) => (
                   <ToolRow key={e.id} entry={e} />
                 ))}
@@ -147,7 +150,7 @@ export default function Tools() {
       ) : (
         toolGroups.map((group) => (
           <Panel key={group.title} title={group.title} icon={groupIcons[group.title] ?? "calculator"} tone="slate">
-            <PanelRows>
+            <PanelRows bleed={PANEL_SIDE}>
               {group.ids.flatMap((id) => {
                 const entry = byId.get(id);
                 return entry ? [<ToolRow key={id} entry={entry} />] : [];

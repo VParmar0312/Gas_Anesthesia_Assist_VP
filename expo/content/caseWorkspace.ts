@@ -176,6 +176,12 @@ export function knownFacts(
   };
 }
 
+/** The case's anesthesia, ASA class and age band as known: the facts line under its title, on its page and the OR tab. */
+export function caseHeader(c: Pick<GasCase, "draft" | "asks">): string[] {
+  const { asa, ageBand } = knownFacts(c.draft, c.asks);
+  return [c.draft.kind === "procedure" ? c.draft.anesthesia.join(" + ") : "", asa, ageBand].filter(Boolean);
+}
+
 /**
  * S-376: the log's cases with only the answers they were given. A case's open questions are on its page, or in its own
  * note once it has none; without this its placeholder ASA class and age band read, export and copy as if given. `pages`

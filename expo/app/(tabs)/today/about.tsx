@@ -85,6 +85,16 @@ function refusedLine(key: "homeSite" | "homeAttending", reason: string): string 
   return `${field} not saved: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`;
 }
 
+/** C2.R: the page's own folds, so all six titles are one size at the largest text (Accordion `peers`). */
+const FOLDS = [
+  "You: role, use, attending preferences, reminders, notes, account",
+  "Appearance: theme, contrast, glove mode, haptics",
+  "Privacy & suggestions: app lock, AI, what leaves the phone",
+  "Data: export, backup, import, recovery",
+  "Feedback: what you saw, with the build filled\u00a0in",
+  "About Gas: version and image credits",
+];
+
 function SettingsForm() {
   const account = useAccount();
   const router = useRouter();
@@ -205,7 +215,7 @@ function SettingsForm() {
       {failure ? <Notice error>{failure}</Notice> : null}
       {/* S-057 (owner, run 137): five groups that open on tap (03 §IA: You · Appearance · Privacy & suggestions · Data ·
           About); no setting removed. */}
-      <Accordion title="You: role, use, attending preferences, reminders, notes, account" tone="slate">
+      <Accordion title="You: role, use, attending preferences, reminders, notes, account" tone="slate" peers={FOLDS}>
         <Choice
           label="Home workspace"
           display={sentence}
@@ -359,7 +369,7 @@ function SettingsForm() {
           </>
         ) : null}
       </Accordion>
-      <Accordion title="Appearance: theme, contrast, glove mode, haptics" tone="slate">
+      <Accordion title="Appearance: theme, contrast, glove mode, haptics" tone="slate" peers={FOLDS}>
         <Choice
           label="Appearance"
           display={sentence}
@@ -435,6 +445,7 @@ function SettingsForm() {
       <Accordion
         title="Privacy & suggestions: app lock, AI, what leaves the phone"
         tone="slate"
+        peers={FOLDS}
       >
         <AppLockSettings />
         <AiConsent />
@@ -469,7 +480,7 @@ function SettingsForm() {
           off), and when Gas closes. An age of 90 or more is never offered.
         </Txt>
       </Accordion>
-      <Accordion title="Data: export, backup, import, recovery" tone="slate">
+      <Accordion title="Data: export, backup, import, recovery" tone="slate" peers={FOLDS}>
         {/* S-499: every button here gives out, adds or replaces the resident's records, so none is drawn while locked. */}
         <Private>
         {/* S-097: one file with everything; each file below holds a part. */}
@@ -678,13 +689,14 @@ function SettingsForm() {
         </Private>
       </Accordion>
       <Accordion
-        title="Feedback: what you saw, with the build filled in"
+        title={"Feedback: what you saw, with the build filled\u00a0in"}
         tone="slate"
+        peers={FOLDS}
         defaultOpen={feedback === "1"}
       >
         <Feedback from={from} />
       </Accordion>
-      <Accordion title="About Gas: version and image credits" tone="slate">
+      <Accordion title="About Gas: version and image credits" tone="slate" peers={FOLDS}>
         <Heading>About Gas</Heading>
         <Txt>Gas Anesthesia • {contentVersion}</Txt>
         <Txt>

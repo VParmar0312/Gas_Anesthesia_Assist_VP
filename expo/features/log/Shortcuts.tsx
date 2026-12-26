@@ -5,8 +5,10 @@
  * one at once.
  */
 import React, { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { Accordion, Button, Row, RowGroup, Txt } from "../../components/ui";
+import { PAGE_SIDES, useFactLines } from "../../components/ui/useFactLines";
+import { scaledIconSize } from "../../components/ui/Icon";
 import type { AcgmeCase } from "../../content/acgme/caseModel";
 import type { Template } from "../../content/acgme/quickLog";
 import { TALLY_CAP } from "./tally";
@@ -52,6 +54,11 @@ export function Shortcuts({
   saveLastTemplate: () => void;
 }) {
   const [copiesOpen, setCopiesOpen] = useState(false);
+  // C2.R (S-863 item 10): what the row copies breaks between two facts; it is spoken as one line. Beside it stand the row's
+  // sides (32), its chevron and their gap (12).
+  const { fontScale } = useWindowDimensions();
+  const factLines = useFactLines(PAGE_SIDES + 44 + scaledIconSize(20, fontScale));
+  const lastTitle = last ? named(tally > 1 ? `Log ${tally} like last case` : "Same as last case", last) : "";
   // U3.5 design fix (rule 2): the templates are one horizontal row of chips each on the page background, not a wall of
   // wrapped pills under a second label. The resident's own templates
   // are their own row above the starters, so no label is needed to tell them apart. Playwright and VoiceOver reach a
@@ -122,11 +129,8 @@ export function Shortcuts({
         // two boxes; the template chip rows follow on the page background.
         <RowGroup>
           <Row
-            title={
-              tally > 1
-                ? named(`Log ${tally} like last case`, last)
-                : named("Same as last case", last)
-            }
+            title={factLines(lastTitle)}
+            label={lastTitle}
             hint={
               tally > 1
                 ? `Logs ${tally} copies of the last case now; Undo removes all of them.`

@@ -18,3 +18,21 @@ export function pasteButtonBox(fontScale: number, minHeight: number, available: 
     ? { width, height, displayMode: "iconAndLabel" as const }
     : { width: height, height, displayMode: "iconOnly" as const };
 }
+
+/**
+ * C2.R (S-863 item 6): how far the system paste button's box moves out to the left, so its icon stands on, or nearer to, the
+ * column's edge. The control centres its icon and word in the box and gives no way to align them. They take 60.3 pt of the
+ * 104 pt box at the default text size (measured on the iPhone Pro and Pro Max simulators); no other size was measured, so
+ * the share is only a guess there. The whole box is the control, for a finger and for VoiceOver, so it never moves further
+ * than `side`, the space between the column and the window's edge. That cap decides at every text size today: 16 of the
+ * 21.8 pt. The icon alone was not measured, so its square stays where it is.
+ *
+ * @example
+ * pasteBoxInset({ width: 104, displayMode: "iconAndLabel" }, 16); // 16
+ */
+export function pasteBoxInset(
+  { width, displayMode }: Pick<ReturnType<typeof pasteButtonBox>, "width" | "displayMode">,
+  side: number,
+): number {
+  return displayMode === "iconAndLabel" ? Math.min((width * (1 - 60.3 / 104)) / 2, side) : 0;
+}

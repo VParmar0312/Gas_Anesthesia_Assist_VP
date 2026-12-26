@@ -275,7 +275,8 @@ test("C1.2: glyph fold markers in components/ui: 0; the Accordion draws its titl
   assert.match('{open ? "−" : "+"} {title}', sign, "the pattern finds the sign the Accordion drew");
   const appear = flat(fileText("components/ui/Appear.tsx"));
   const accordion = appear.slice(appear.indexOf("export function Accordion"), appear.indexOf("export function AsyncButton"));
-  assert.ok(accordion.includes("const label = <Txt bold>{title}</Txt>;"), "the title alone");
+  // C2.R (S-863 item 17), table procedure: was `<Txt bold>{title}</Txt>`; the title alone, capped from AX1 up.
+  assert.ok(accordion.includes("const label = <Txt bold maxScale={cap}>{title}</Txt>;"), "the title alone");
   assert.ok(accordion.includes("<FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} />"), "a trailing chevron in the tone's ink");
   // The chevron turns on React Native's own Animated over expandMs; with Reduce Motion, and inside a StaticScope
   // (design rule 12), it is drawn already turned and nothing animated is mounted there.

@@ -149,7 +149,10 @@ test("U4.2: a case logged today says what it owes on the caution line, or its st
   assert.ok(checklistProgress(c.checklist).total > 0, "the synthetic case has a checklist, so the count is dropped on purpose");
   // Its facts line wraps there instead of being cut, through U4.1's wrap (CaseCard unchanged; one line elsewhere).
   const card = fileText("components/flow/CaseCard.tsx");
-  assert.match(card, /<Text\s+numberOfLines=\{wrap \? undefined : 1\}\s+style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size/);
+  // C2.R (S-852 item 6, S-863 item 10), table procedure: was `wrap ? undefined : 1` and the joined facts; the hero wraps
+  // too, and a wrapped line breaks between facts. A plain row still keeps one line.
+  assert.match(card, /const wraps = wrap \|\| hero;/);
+  assert.match(card, /<Text\s+numberOfLines=\{wraps \? undefined : 1\}\s+style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size/);
   // A logged card has no next line, so wrap changes only its facts.
   for (const card of [owes, ready]) assert.equal(card.next, undefined);
 });

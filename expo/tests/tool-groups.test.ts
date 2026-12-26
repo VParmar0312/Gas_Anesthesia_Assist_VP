@@ -155,7 +155,9 @@ test("U4.7: /or/tools is its own grouped screen: no type chips, no tiles, flat r
   assert.match(src, /<Screen title="Tools">/);
   assert.match(src, /action=\{\{ title: "Clear search", onPress: \(\) => setQuery\(""\) \}\}/);
   assert.match(src, /toolGroups\.map\(\(group\) => \( <Panel key=\{group\.title\}/);
-  assert.equal(src.match(/<PanelRows>/g)?.length, 2, "group rows and search results both sit in PanelRows");
+  // C2.R (S-863 item 3), table procedure: was `<PanelRows>`; the hairline runs to the panel's edge, as the kit's RowGroup.
+  assert.match(src, /const PANEL_SIDE = 16;/);
+  assert.equal(src.match(/<PanelRows bleed=\{PANEL_SIDE\}>/g)?.length, 2, "group rows and search results both sit in PanelRows");
   // The calculator view row matches EntryRow's flat row: no border, no fill, 64 pt tall.
   assert.match(src, /paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1,/);
   assert.doesNotMatch(src, /borderWidth|backgroundColor/);

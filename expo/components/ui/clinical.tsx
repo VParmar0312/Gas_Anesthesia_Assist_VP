@@ -286,9 +286,11 @@ export function Panel({
 }
 /**
  * Rows inside a Panel (rule 2, no card inside a card): the panel is the one surface, so its rows draw no box of their
- * own; a hairline in the line colour sits between them, from the panel's text edge.
+ * own; a hairline in the line colour sits between them, from the panel's text edge. C2.R (S-863 item 3): `inset` starts it
+ * at the row's text (past its icon) and `bleed` runs it over the panel's side padding to the panel's edge, as the kit's
+ * RowGroup draws its own.
  */
-export function PanelRows({ children }: PropsWithChildren) {
+export function PanelRows({ children, inset = 0, bleed = 0 }: PropsWithChildren<{ inset?: number; bleed?: number }>) {
   const t = useTheme();
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
@@ -298,7 +300,7 @@ export function PanelRows({ children }: PropsWithChildren) {
           {i > 0 ? (
             <View
               accessible={false}
-              style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line }}
+              style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line, marginLeft: inset, marginRight: -bleed }}
             />
           ) : null}
           {row}
@@ -314,6 +316,7 @@ export function Tile({
   tone,
   onPress,
   plain = false,
+  subtitleLines = 1,
 }: {
   title: string;
   subtitle: string;
@@ -325,6 +328,11 @@ export function Tile({
    * and chevron. Since C1.3 every tile is a fill with the palette's edge, so `plain` governs only the height.
    */
   plain?: boolean;
+  /**
+   * C2.R (S-863 item 9): the lines the subtitle keeps room for, so tiles whose subtitles wrap unevenly are one height. With
+   * more than one, the subtitle stands right under its title: the gap between them pays for the added line.
+   */
+  subtitleLines?: number;
 }) {
   const t = useTheme(),
     c = t.tones[tone];
@@ -367,9 +375,11 @@ export function Tile({
       <Txt bold size={tileTitleSize(title)}>
         {title}
       </Txt>
-      <Txt muted role="secondary">
-        {subtitle}
-      </Txt>
+      <View style={{ minHeight: subtitleLines * textRoles.secondary.lineHeight * fontScale, marginTop: subtitleLines > 1 ? -8 : 0 }}>
+        <Txt muted role="secondary">
+          {subtitle}
+        </Txt>
+      </View>
     </Pressable>
   );
 }

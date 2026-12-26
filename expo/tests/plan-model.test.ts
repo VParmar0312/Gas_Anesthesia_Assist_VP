@@ -245,7 +245,14 @@ test("U4.1 fix: Plan's case cards wrap their facts and next lines instead of cut
   assert.match(card, /\) : next && !compact && wrap \? \( \/\/ [^<]* <Text style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}>Next: \{next\}<\/Text> \) : next && !compact \? \(/);
   // C1.3 (T-C1.3), table procedure: the line height was `lineHeight: typeScale\.subhead\.line`. The facts line takes the
   // iOS leading below the first accessibility size (15/20) and the reading leading (15/22) from AX1 up (useLeading).
-  assert.match(card, /<Text numberOfLines=\{wrap \? undefined : 1\} style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size, lineHeight: glanceLine \}\} > \{facts\.slice\(0, 4\)\.join\(" · "\)\}/);
+  // C2.R (S-852 item 6, S-863 item 10), table procedure: was `wrap ? undefined : 1` and the joined facts; the hero wraps
+  // too, and a wrapped line breaks between facts. A plain row still keeps one line.
+  assert.match(card, /const wraps = wrap \|\| hero;/);
+  // The hero alone may move the attending beside the day (liftFact, papercuts-c2r.test.ts); every other card joins all four.
+  assert.match(card, /const allFacts = facts\.slice\(0, 4\);/);
+  assert.match(card, /const split = hero && !large \? liftFact\(/);
+  assert.match(card, /const factLine = split\?\.line \?\? allFacts\.join\(" · "\);/);
+  assert.match(card, /<Text numberOfLines=\{wraps \? undefined : 1\} style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size, lineHeight: glanceLine \}\} > \{wraps \? factLines\(factLine\) : factLine\}/);
   assert.match(card, /const glanceLine = useLeading\(typeScale\.subhead\.size\);/);
 });
 

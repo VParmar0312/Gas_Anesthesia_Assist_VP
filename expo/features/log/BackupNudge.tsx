@@ -30,8 +30,12 @@ export function BackupNudge() {
   if (!line) return null;
   return (
     <View style={{ gap: 8 }}>
-      <Txt>{line}</Txt>
-      <Txt muted>{PHONE_BACKUP}</Txt>
+      {/* C2.R (S-863 item 14): a heading as the lists beside it have, and one paragraph in one ink: the two sentences read as
+          stray text. One paragraph and the empty list's 4 pt gap pay for the heading on an iPhone SE. */}
+      <View style={{ gap: 4 }}>
+        <Txt bold>Backup</Txt>
+        <Txt muted>{`${line} ${PHONE_BACKUP}`}</Txt>
+      </View>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {/* A reason a button gives stands above it, no wider than the screen. */}
         <View style={{ gap: 8, maxWidth: "100%" }}>

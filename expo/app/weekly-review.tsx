@@ -43,6 +43,7 @@ import { submitAllCount } from "../content/acgme/filingRun";
 import { dayTitleIn } from "../utils/dayTitle";
 import { ChartValue } from "../features/today/TodayCharts";
 import { s as kit } from "../components/ui/styles";
+import { usePieceFit } from "../components/ui/useFactLines";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 /** S-190: what VoiceOver reads for each bar: the full day name (the drawn letter alone reads "M", "T", "T"). */
@@ -225,7 +226,11 @@ export default function WeeklyReviewScreen() {
   // button only opens it; the resident starts Submit all there).
   const fileCount = r.firstReady ? submitAllCount(r.firstReady, r.readyIds) : 0;
   // U3.8 (rule 8): a day as Today's title writes it, with the year only outside this one.
-  const day = (d: string) => dayTitleIn(d, today);
+  // C2.R (S-863 item 19): a day is one piece on its line ("Mon 21 Dec"), as in dayRangeIn.
+  const day = (d: string) => dayTitleIn(d, today).replace(/ /g, "\u00a0");
+  // "to" keeps to the second day, so it is never alone on a line; at the largest text the line is a little smaller for it.
+  const weekLine = `Week of ${day(r.week.start)} to\u00a0${day(r.week.end)}`;
+  const weekFit = usePieceFit(weekLine);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
   return (
@@ -233,7 +238,8 @@ export default function WeeklyReviewScreen() {
     <NumeralFace>
     <Screen
       title="Weekly review"
-      subtitle={`Week of ${day(r.week.start)} to ${day(r.week.end)}`}
+      subtitle={weekLine}
+      subtitleMaxScale={weekFit}
       back
     >
       <StoreHealth />
@@ -244,7 +250,7 @@ export default function WeeklyReviewScreen() {
           <>
             <Heading>{`${r.logged} logged this week`}</Heading>
             <Txt muted>
-              {`${r.lastWeek} last week${diff ? ` (${diff > 0 ? "+" : ""}${diff})` : ""}`}
+              {`${r.lastWeek} last week${diff ? `\u00a0(${diff > 0 ? "+" : ""}${diff})` : ""}`}
             </Txt>
             {short}
             {/* S-176: the week's bars read the case log too, so they wait for it with the counts (no row of empty

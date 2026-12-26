@@ -234,6 +234,7 @@ function useTodayCases() {
       mark={c.mark}
       when={c.when}
       facts={c.facts}
+      attending={c.attending}
       done={c.done}
       total={c.total}
       stage={c.stage}
@@ -356,6 +357,12 @@ function TodayMore() {
               <ChartRow>
                 <PaceRing percent={pace.percent} />
                 <ChartValue large>{`${pace.percent}%`}</ChartValue>
+              </ChartRow>
+            ) : null}
+            {/* C2.R (S-863 item 20): with no residency start the ring is drawn empty, with no number, as the week's bars are. */}
+            {paceLoaded && !pace && !unread.pace ? (
+              <ChartRow>
+                <PaceRing percent={0} />
               </ChartRow>
             ) : null}
             {paceLoaded ? (

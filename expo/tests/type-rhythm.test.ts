@@ -293,7 +293,8 @@ test("C1.3: a row's title and value, a chip's label and a case card's glance lin
   assert.ok(chip.includes("const oneLine = Math.max(target, labelLine + 2 * padV);"), "one line is measured at the leading drawn");
   const card = flat("components/flow/CaseCard.tsx");
   assert.ok(card.includes("const glanceLine = useLeading(typeScale.subhead.size);"));
-  assert.ok(card.includes('numberOfLines={wrap ? undefined : 1} style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: glanceLine }}'));
+  // C2.R (S-852 item 6), table procedure: was `wrap ? undefined : 1`; the hero's facts wrap too.
+  assert.ok(card.includes('numberOfLines={wraps ? undefined : 1} style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: glanceLine }}'));
   // Running text is untouched: Txt reads no tight leading.
   assert.doesNotMatch(fileText("components/ui/Txt.tsx"), /useLeading|leading\(/);
   // A crisis page draws none of the three, itself or through the kit parts it uses, so its leading is as it was.

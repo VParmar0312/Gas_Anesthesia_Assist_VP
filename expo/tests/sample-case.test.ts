@@ -335,7 +335,8 @@ test("U3.7 review: the sample says what it is once, in one row under the title, 
   assert.ok(!SAMPLE_LOGGED.includes("never counted, never filed"));
   const page = read("features", "case", "CasePage.tsx").replace(/\s+/g, " ");
   // The row sits right under the title's meta line, before the stage control and the tools.
-  const header = page.indexOf('{view.header.join(" · ")}');
+  // C2.R (S-863 item 2), table procedure: was `{view.header.join(" · ")}`; the same line, now drawn by FactLine.
+  const header = page.indexOf('<FactLine facts={view.header} />');
   const row = page.indexOf("<SampleRow c={c} />");
   assert.ok(header > 0 && row > header && row < page.indexOf("{place === \"or\" ? null : stageRow}"), "row under the title");
   assert.match(page, /import \{ SampleRow \} from "\.\/SampleRow";/);

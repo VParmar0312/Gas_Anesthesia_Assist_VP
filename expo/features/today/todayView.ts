@@ -26,6 +26,8 @@ export interface TodayCase {
   mark?: string;
   when: string;
   facts: string[];
+  /** C2.R: the attending as the facts write it, so the hero card can draw it beside the day (CaseCard). */
+  attending?: string;
   done: number;
   total: number;
   stage: CaseStage;
@@ -102,6 +104,7 @@ export function todayView({
       mark: twin ? caseMarks(c, work, today).join(" · ") : undefined,
       when: dayWord(u.date, today),
       facts: openCaseFacts(c, work),
+      attending: c.draft.attending.trim(),
       done: u.done,
       total: u.total,
       stage: u.date <= today ? "room" : u.done ? "preparing" : "planned",
@@ -124,6 +127,7 @@ export function todayView({
         title: rest.join(" · ") || f.title,
         when: date === today ? "Today" : dayTitleIn(date, today),
         facts: c ? caseFacts(c.draft, c.asks) : [],
+        attending: c?.draft.attending.trim(),
         done: progress.done,
         total: progress.total,
         stage: "toFinish",

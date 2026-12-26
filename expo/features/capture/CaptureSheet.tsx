@@ -115,7 +115,7 @@ import { DICTATION_ENABLED } from "../../content/dictation";
 import { whenTitle } from "../../utils/dayTitle";
 import { captureWhen, otherDays, seedDay, startOption, switchDay } from "../../content/captureWhen";
 import { capturePage, staysOnCapture } from "../../content/sheetOpener";
-import { pasteButtonBox } from "../../utils/pasteButton";
+import { pasteBoxInset, pasteButtonBox } from "../../utils/pasteButton";
 
 /**
  * U3.2 fix (S-082): Paste is the note field's accessory, not a chip: a borderless text button in the accent colour,
@@ -126,7 +126,7 @@ import { pasteButtonBox } from "../../utils/pasteButton";
  */
 function PasteText({
   title,
-  color,
+  color: ink,
   disabled,
   action,
   onError,
@@ -140,6 +140,9 @@ function PasteText({
   const glove = useGlove();
   const [busy, setBusy] = useState(false);
   const off = disabled || busy;
+  // C2.R (S-852 item 2): with a note in the box Paste is off and quiet, in the caption's ink, not a washed-out accent.
+  const muted = useTheme().muted;
+  const color = disabled ? muted : ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -164,7 +167,7 @@ function PasteText({
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
-        opacity: off ? 0.5 : pressed ? 0.6 : 1,
+        opacity: busy ? 0.5 : pressed ? 0.6 : 1,
       })}
     >
       {Platform.OS === "ios" ? (
@@ -809,7 +812,7 @@ function CapturePage() {
             // Borderless: the sheet's own ground behind accent text, so it reads as the field's text button.
             backgroundColor={theme.bg}
             foregroundColor={pasteInk}
-            style={{ width: pasteBox.width, height: pasteBox.height }}
+            style={{ width: pasteBox.width, height: pasteBox.height, marginLeft: -pasteBoxInset(pasteBox, space.lg) }}
             onPress={(data) => {
               if (data.type === "text") paste(data.text);
             }}

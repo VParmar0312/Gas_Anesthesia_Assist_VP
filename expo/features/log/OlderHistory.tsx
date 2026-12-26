@@ -73,6 +73,10 @@ export function OlderHistory() {
     setDeleted(c);
     setPending("");
   }, []);
+  // C2.R (S-863 item 5): an older log with no case has no row: "Older log (0)" opened onto nothing. Bringing older cases in is
+  // not here (OlderLog.tsx's banner and its entry behind the more button, and Import), so nothing is lost with it. It stays
+  // while it is open or holds an Undo, and when the log cannot be read.
+  if (!data.length && !error && !open && !deleted) return null;
   return (
     <>
       <RowGroup>

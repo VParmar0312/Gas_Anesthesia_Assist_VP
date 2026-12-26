@@ -19,6 +19,8 @@ import {
   useTheme,
 } from "../../../components/ui";
 import { FilledButtons } from "../../../components/ui/theme";
+import { FactLine } from "../../../components/ui/FactLine";
+import { useFactLines } from "../../../components/ui/useFactLines";
 import { CaseCard } from "../../../components/flow/CaseCard";
 import { metrics, type OrDimSetting } from "../../../constants/theme";
 import { crisisEntries } from "../../../content/catalog";
@@ -31,7 +33,7 @@ import {
   loggedToday,
 } from "../../../content/caseNow";
 import { casePlace, dayWord } from "../../../content/caseName";
-import { owed } from "../../../content/caseWorkspace";
+import { caseHeader, owed } from "../../../content/caseWorkspace";
 import { EntryRow } from "../../../features/Discovery";
 import { CrisisChip } from "../../../features/CrisisChip";
 import { crisisFirst } from "../../../content/crisisOrder";
@@ -207,10 +209,12 @@ export default function OperatingRoom() {
   // subtitle follows it; below AX1 Screen draws the subtitle as before (the same <Txt muted> above the chip).
   const early = crisisFirst(fontScale);
 
+  // C2.R: the two facts lines break between facts, as on the case page.
+  const factLines = useFactLines();
   if (current) {
     // S-170: the meta line reads the case's filing status as the case page does (caseSubtitle with the status), and
     // is built from its parts, so it never ends in "Today · ".
-    const meta = [
+    const meta = factLines([
       dayWord(current.draft.date, today),
       casePlace(current, cases),
       ...caseSubtitle(
@@ -222,7 +226,10 @@ export default function OperatingRoom() {
         .slice(1),
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(" · "));
+    // C2.R (S-863 item 2): the case's own facts, right after that line as on the case page; the Crisis row follows both, and
+    // still leads them at the accessibility sizes (S-145).
+    const facts = <FactLine facts={caseHeader(current)} />;
     return (
       // S-418: keyed, so when the case is logged or another takes its place the tab starts at its top.
       <Screen
@@ -230,10 +237,12 @@ export default function OperatingRoom() {
         title={current.draft.procedure ?? "Your case"}
         subtitle={early ? undefined : meta}
       >
+        {early ? null : facts}
         <RoomRow>
           <CrisisChip />
         </RoomRow>
         {early ? <Txt muted>{meta}</Txt> : null}
+        {early ? facts : null}
         {/* S-442: the next case takes the place of the one just logged, and the list of the day is far below it. */}
         {doneToday.length ? <Txt muted role="body">{loggedLine(doneToday, today)}</Txt> : null}
         {activeEvents}
@@ -361,8 +370,9 @@ const GLOVE_SETTINGS = ["off", "on"] as const;
 /**
  * U4.2 (S-086): the Crisis chip's row, in both views. The chip leads it (D-74); the room control sits beside it: one
  * pressable, plain muted text with no box, that opens glove mode and OR-dim in place under the row. Its closed words
- * say what each is set to (roomWords). It costs no height of its own, so the case's facts follow the chip. From AX
- * sizes it wraps under the chip. 44 pt target, 64 in glove mode.
+ * say what each is set to (roomWords). It costs no height of its own. The case's facts are drawn above this row, under the
+ * title (C2.R, S-863 item 2); from AX1 they follow it (S-145) and the control wraps under the chip. 44 pt target, 64 in
+ * glove mode.
  */
 function RoomRow({ children }: { children: React.ReactNode }) {
   const glove = usePreference("glove") === "on";

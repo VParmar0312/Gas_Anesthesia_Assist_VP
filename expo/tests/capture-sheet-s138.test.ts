@@ -111,7 +111,7 @@ test("S-138 (7): on the native sheet Cancel and Crisis stay on one row, their te
   assert.match(read("components", "ui", "styles.ts"), /^export const BAR_TEXT_MAX_SCALE = 1\.3;$/m);
   const editor = read("features", "CaseEditorSheet.tsx");
   assert.match(editor, /import \{ BAR_TEXT_MAX_SCALE \} from "\.\.\/components\/ui\/styles";/);
-  // One row on the native sheet; the drawn sheet wraps as before.
+  // One row on the native sheet; the drawn sheet may still wrap.
   assert.match(editor, /flexWrap: nativeSheet \? "nowrap" : "wrap",/);
   // Cancel: the body size the stack's Back uses (17 pt, typeScale.body), capped, one line; it is the control that
   // shrinks (and truncates) in the row, so Crisis is never pushed past the sheet's edge.
@@ -128,8 +128,11 @@ test("S-138 (7): on the native sheet Cancel and Crisis stay on one row, their te
   assert.doesNotMatch(nativeClose, /textRoles\./);
   // Crisis and Discard cap their text only (capText), not the bar layout: they keep the kit's 48 pt target and grow
   // to the glove target in glove mode, level with Cancel; neither is a bar button and neither may shrink.
-  assert.match(editor, /<Button\s+capText=\{nativeSheet\}\s+title="Crisis"\s+danger\s+onPress=/);
-  assert.match(editor, /<Button\s+capText=\{nativeSheet\}\s+title="Discard"\s+danger\s+subtle/);
+  // C2.R (S-863 item 13), table procedure: was `capText={nativeSheet}` on both; the drawn sheet caps them too (at the
+  // largest text its bar was four stacked rows on an iPhone SE), so the cap no longer depends on the sheet.
+  assert.match(editor, /<Button\s+capText\s+title="Crisis"\s+danger\s+onPress=/);
+  assert.match(editor, /<Button\s+capText\s+title="Discard"\s+danger\s+subtle/);
+  assert.doesNotMatch(editor, /capText=\{/);
   const bar = editor.slice(editor.indexOf('flexWrap: nativeSheet ? "nowrap" : "wrap",'), editor.indexOf("</View>\n    </View>\n  );"));
   assert.ok(bar.length > 0, "the bar is found");
   assert.doesNotMatch(bar, /\bbar=/);

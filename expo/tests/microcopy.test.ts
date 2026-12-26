@@ -65,6 +65,7 @@ test("U3.5: the filing queue is called Ready to file everywhere a screen says it
   assert.deepEqual(hits, []);
   // The Log tab's list title is the one name, from one constant.
   const lists = readFileSync(join(root, "features/log/LogLists.tsx"), "utf8");
-  assert.match(lists, /<Txt bold>\{`\$\{READY_TO_FILE\} \(\$\{ready\.length\}\)`\}<\/Txt>/);
+  // C2.R (S-863 item 16), table procedure: was the string alone; at large text its count keeps the word before it.
+  assert.match(lists, /<Txt bold>\{keepCount\(`\$\{READY_TO_FILE\} \(\$\{ready\.length\}\)`\)\}<\/Txt>/);
   assert.match(readFileSync(join(root, "features/log/logListsModel.ts"), "utf8"), /export const READY_TO_FILE = "Ready to file";/);
 });

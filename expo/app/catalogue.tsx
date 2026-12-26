@@ -5,7 +5,7 @@
  * The audits (a11y, screenshots, states) visit it. Sample text is neutral: no clinical values.
  */
 import React, { useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import Constants from "expo-constants";
 import {
   Accordion,
@@ -56,11 +56,12 @@ import {
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
 import { CautionGlyph } from "../components/ui/Card";
 import { Rise } from "../components/ui/Appear";
+import { FactLine } from "../components/ui/FactLine";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
 import { largeContent } from "../components/ui/Txt";
-import { radius, stack, typeScale, type Tone, type TypeStyle } from "../constants/theme";
+import { AX1, radius, stack, typeScale, type TextRole, type Tone } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { catalog } from "../content/catalog";
 import {
@@ -89,6 +90,7 @@ const noop = () => {};
 
 export default function Catalogue() {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const flags = useFlags();
   const [editor,setEditor] = useState(false);
   const [sample,setSample] = useState("");
@@ -115,13 +117,11 @@ export default function Catalogue() {
     >
       <Heading>Type scale</Heading>
       <Card>
-        {(Object.keys(typeScale) as TypeStyle[]).map((k) => (
-          <Text
-            key={k}
-            style={{ color: t.text, fontSize: typeScale[k].size, lineHeight: typeScale[k].line }}
-          >
-            {k} {typeScale[k].size}/{typeScale[k].line}
-          </Text>
+        {/* C2.R (S-860 item 3): the roles, each drawn as itself: size/line and weight. */}
+        {(Object.keys(textRoles) as TextRole[]).map((k) => (
+          <Txt key={k} role={k}>
+            {`${k} ${textRoles[k].fontSize}/${textRoles[k].lineHeight} ${textRoles[k].fontWeight}`}
+          </Txt>
         ))}
       </Card>
 
@@ -138,9 +138,10 @@ export default function Catalogue() {
             accessible
             accessibilityLabel={`Colour ${k}`}
             style={{
-              // C1.2: 96 wide (was 72), so "controlLine" and "accentFill" fit on one line.
-              width: 96,
-              height: 48,
+              // C1.2: 96 wide (was 72), so "controlLine" and "accentFill" fit on one line. C2.R (S-855 item 10): at the
+              // accessibility sizes each swatch takes the row and grows with its name, which covered the row above it.
+              width: fontScale >= AX1 ? "100%" : 96,
+              minHeight: 48,
               borderRadius: radius.control,
               borderWidth: 1,
               borderColor: t.line,
@@ -343,6 +344,7 @@ export default function Catalogue() {
         </View>
       </View>
       <EmptyState title="Nothing here yet" detail="An empty state says what will appear and how to add it." />
+      <FactLine facts={["First fact", "Second fact", "A third, longer fact", "The last fact"]} />
       <Button
         title={shown ? "Hide the tap answers" : "Show the tap answers"}
         subtle

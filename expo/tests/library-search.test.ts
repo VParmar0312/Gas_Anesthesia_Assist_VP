@@ -255,7 +255,8 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   assert.match(row, /<EntryRow\s+entry=\{entry\}\s+flat\s+lines=\{TITLE_LINES\}\s+onOpen=\{\(\) => \{\s*if \(!locked\) void recordSearch\(query\)/);
   // RowGroup: one surface, a fill and no border, PanelRows drawing the hairlines.
   const rowGroup = discovery.slice(discovery.indexOf("function RowGroup("), discovery.indexOf("function RowList("));
-  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*<PanelRows>\{children\}<\/PanelRows>/);
+  // C2.R (S-863 item 3), table procedure: was `<PanelRows>`; the hairline runs from the row's text to the surface's edge.
+  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<PanelRows inset=\{plain \? 0 : 58\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>/);
   // U4.4 fix 4 (large text): from AX1 a plain list, so the group's inset never breaks a word that fits the screen.
   assert.match(rowGroup, /const plain = stackedRow\(fontScale\);/);
   assert.doesNotMatch(rowGroup, /borderWidth|borderColor/);
@@ -363,12 +364,14 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
   // U4.5 (S-089) hides the kind line on the crisis list (hideKind); the small icon stays.
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{12\}`; the 12 pt tag is the label role now (12/17, 600, capped at 2.0x).
   assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt role="label" muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
-  assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<ChevronRight/);
+  // C2.R (S-863 item 3), table procedure: was `<ChevronRight` for every kind; the kit's chevron, but a crisis row keeps its own.
+  assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*(?:\{\/\*[^\n]*\s*)?\{tone === "slate" \? <Icon name="chevron-right" color=\{t\.muted\} \/> : <ChevronRight size=\{18\} color=\{t\.tones\[tone\]\.ink\} \/>\}/);
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   assert.match(hit, /const stacked = stackedRow\(fontScale\);/);
   assert.match(hit, /\{stacked \? null : <IconBox icon="notebook" tone=\{tone\} \/>\}/);
   assert.match(hit, /\{stacked \? <IconBox icon="notebook" tone=\{tone\} small \/> : null\}/);
-  assert.match(hit, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<ChevronRight/);
+  // C2.R (S-863 item 3), table procedure: was `<ChevronRight`; the kit's chevron.
+  assert.match(hit, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<Icon name="chevron-right" color=\{t\.muted\} \/>/);
   // The tile grids go to one column above 1.4 (Grid), so a tile's title has the screen's width before AX1.
   const kit = fileText("components/ui/clinical.tsx");
   const grid = kit.slice(kit.indexOf("export function Grid("), kit.indexOf("export function Progress("));
@@ -434,7 +437,8 @@ test("U4.4 fix 6 (rule 2): the other six Library shortcuts are one grouped list 
   assert.match(row, /<IconBox icon=\{icon\} tone="slate" \/>/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold / size=\{13\}`; the same 17/25 at 600, now through the cardTitle role; the same 13/19 text, now through the secondary role.
   assert.match(row, /<Txt role="cardTitle">\s*\{title\}\s*<\/Txt>\s*<Txt role="secondary" muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
-  assert.match(row, /\{stacked \? null : <ChevronRight size=\{18\} color=\{t\.tones\.slate\.ink\} \/>\}/);
+  // C2.R (S-863 item 3), table procedure: was `<ChevronRight size={18} color={t.tones.slate.ink} />`; the kit's chevron.
+  assert.match(row, /\{stacked \? null : <Icon name="chevron-right" color=\{t\.muted\} \/>\}/);
 });
 
 test("U4.4 fix 4 (rule 2): the Library root's tiles are a fill with no border and as tall as their content; other grids keep theirs", () => {

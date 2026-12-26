@@ -88,12 +88,16 @@ test("U3.8: a to-finish case on Today names its day as Today writes it, with the
 
 test("U3.8: the weekly review, board and plan review write days as Today does", () => {
   const review = read("app/weekly-review.tsx").replace(/\s+/g, " ");
-  assert.match(review, /subtitle=\{`Week of \$\{day\(r\.week\.start\)\} to \$\{day\(r\.week\.end\)\}`\}/);
+  // C2.R (design critic on S-863 item 19), table procedure: was the same string written in `subtitle=`; "to" is now joined to
+  // the second day and the line has its own cap from AX1.
+  assert.match(review, /const weekLine = `Week of \$\{day\(r\.week\.start\)\} to\\u00a0\$\{day\(r\.week\.end\)\}`;/);
+  assert.match(review, /subtitle=\{weekLine\} subtitleMaxScale=\{weekFit\}/);
   assert.match(review, /title=\{`\$\{day\(u\.date\)\} · \$\{u\.title\}`\}/);
   // To finish titles come from content/todayCases.ts as "date · title"; the screen splits them, as todayView does.
   assert.match(review, /const \[date, \.\.\.rest\] = t\.title\.split\(" · "\);/);
   assert.match(review, /title=\{\[day\(date\), rest\.join\(" · "\)\] \.filter\(Boolean\) \.join\(" · "\)\}/);
-  assert.match(review, /const day = \(d: string\) => dayTitleIn\(d, today\);/);
+  // C2.R (S-863 item 19), table procedure: was `dayTitleIn(d, today);`; the same words, drawn as one piece.
+  assert.match(review, /const day = \(d: string\) => dayTitleIn\(d, today\)\.replace\(\/ \/g, "\\u00a0"\);/);
   const board = read("app/board.tsx").replace(/\s+/g, " ");
   assert.match(board, /case\$\{lines\.length === 1 \? "" : "s"\} for \$\{dayTitleIn\(date, today\)\}`/);
   assert.match(board, /setNote\(`\$\{plans\.length\} planned for \$\{dayTitleIn\(date, today\)\}`\)/);

@@ -187,7 +187,8 @@ export default function DrugDetail(
           ("approximately") stay plain text beside it, unchanged, in one line of text so both share a baseline (S-153: DoseLine). */}
       {page.labelRows.map((d) => (
         <View key={d.population} style={{ gap: 8 }}>
-          <Txt role="cardTitle">{d.text}</Txt>
+          {/* C2.R (S-863 item 21): the words are the label's; "ASA" and its class are only drawn as one piece. */}
+          <Txt role="cardTitle">{d.text.replace(/\bASA (?=[IV]+\b)/g, "ASA\u00a0")}</Txt>
           <DoseLine
             text={`${d.amount} ${d.unit} ${d.route}`}
             noHero

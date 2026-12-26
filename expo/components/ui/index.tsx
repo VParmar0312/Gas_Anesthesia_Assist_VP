@@ -34,6 +34,7 @@ import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
 import { BarBack } from "./BarBack";
+import { NativeTabBar } from "./NativeTabBar";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
 import { PaletteContext, useTheme } from "./theme";
@@ -165,6 +166,7 @@ function closeTabsCopy(navigation: Nav): boolean {
 export function Screen({
   title,
   subtitle,
+  subtitleMaxScale,
   children,
   back = false,
   crisis = true,
@@ -175,6 +177,8 @@ export function Screen({
 }: {
   title: string;
   subtitle?: string;
+  /** C2.R: the line's own text-size cap, where a part of it that must stay whole (a date) would not fit the page. */
+  subtitleMaxScale?: number;
   children: React.ReactNode;
   back?: boolean;
   /** Y-03: false on a crisis protocol itself, where a Crisis button would only lead away from it. */
@@ -201,6 +205,8 @@ export function Screen({
   // Inside the JavaScript tab bar the bar itself clears the home indicator; elsewhere (the root stack, the native tabs,
   // whose own safe area includes their floating bar) the pinned footer does.
   const inJsTabs = useContext(BottomTabBarHeightContext) !== undefined;
+  // C2.R: over the native tab bar the pinned button keeps the 8 pt under it that it has above it (it stood on the bar).
+  const overBar = useContext(NativeTabBar) ? 8 : 0;
   const [footer, setFooter] = useState<React.ReactNode>(null);
   // U4.6 fix 8: the keyboard's height (web: the visual viewport it covers), and the node kept in view while it is up.
   const keyboard = useKeyboardHeight();
@@ -502,7 +508,7 @@ export function Screen({
             >
               {title}
             </Text>
-            {subtitle && <Txt muted>{subtitle}</Txt>}
+            {subtitle && <Txt muted maxScale={subtitleMaxScale}>{subtitle}</Txt>}
             {children}
             <View style={{ height: 24 }} />
           </ScrollView>
@@ -522,7 +528,7 @@ export function Screen({
               // U1.8: inside the JavaScript tabs the tab bar clears the home indicator; elsewhere the footer does, less
               // what the keyboard covers of it: the button otherwise stood 131 points above it on an iPhone SE. With a
               // hardware keyboard only the Done bar comes up, and part of the tab bar is still there.
-              paddingBottom: inJsTabs ? 8 : Math.max(8, insets.bottom - keyboard),
+              paddingBottom: inJsTabs ? 8 : Math.max(8, insets.bottom + overBar - keyboard),
               gap: 8,
             }}
           >
