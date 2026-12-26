@@ -48,13 +48,25 @@ const FACT_DOT = " · ";
  * it where the two fit the room; where they do not, the line ends before it and the slash is left out, as the dot between two
  * facts is, so the word has the whole line and is not broken for the slash's sake. Display only, before factLines.
  *
+ * The break is put in here where the fact is wider than the line: the iPhone ends a line after a slash even with a no-break
+ * space behind it (seen on the SE simulator at the largest text; browsers do not).
+ *
  * @example
- * slashLines("Induction / sedation", 100, (s) => s.length * 8); // "Induction /\u00a0sedation"
+ * slashLines("Induction / sedation", 200, (s) => s.length * 8); // "Induction /\u00a0sedation"
+ * slashLines("Induction / sedation", 100, (s) => s.length * 8); // "Induction\n/\u00a0sedation"
  * slashLines("Induction / sedation", 70, (s) => s.length * 8); // "Induction\nsedation"
  */
 export const slashLines = (line: string, room: number, widthOf: (text: string) => number): string =>
   room > 0
-    ? line.replace(/ \/ (\S+)/g, (_, word: string) => (widthOf(`/ ${word}`) <= room ? ` /\u00a0${word}` : `\n${word}`))
+    ? line
+        .split(FACT_DOT)
+        .map((fact) => {
+          const whole = widthOf(fact) <= room;
+          return fact.replace(/ \/ (\S+)/g, (_, word: string) =>
+            whole ? ` /\u00a0${word}` : widthOf(`/ ${word}`) <= room ? `\n/\u00a0${word}` : `\n${word}`,
+          );
+        })
+        .join(FACT_DOT)
     : line;
 
 /** A count in brackets keeps the word before it: "Ready to file (1)" never leaves "(1)" alone on a line. */

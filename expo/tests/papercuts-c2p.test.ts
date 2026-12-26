@@ -125,6 +125,8 @@ test("papercut 12: a drug page's line under the title breaks between two facts o
           for (const l of drawn.split("\n")) {
             assert.doesNotMatch(l, /^\s*·|[·/]\s*$/, `${name}: ${l}`);
             assert.doesNotMatch(l, /\/ /, `${name}: a line could end after the slash`);
+            // The iPhone breaks after "/" even before a no-break space: a line with a slash in it must fit whole.
+            if (/\S.*\//.test(l)) assert.ok(width(l) <= room, `${name}: "${l}" could end after its slash on the iPhone`);
             for (const piece of l.split(" "))
               if (width(piece.replace(/^\/\u00a0/, "")) <= room) assert.ok(width(piece) <= room, `${name}: "${piece}" is wider than the page and its word is not`);
           }

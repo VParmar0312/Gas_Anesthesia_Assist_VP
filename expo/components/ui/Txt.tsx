@@ -38,10 +38,10 @@ export const BAR_CAP_MARK: { dataSet?: { fscap: string } } =
   Platform.OS === "web" ? { dataSet: { fscap: String(BAR_TEXT_MAX_SCALE) } } : {};
 
 /** S-521: a text's own Dynamic Type cap: maxFontSizeMultiplier for iOS, data-fscap for the web's text-size emulation. */
-export const capAt = (scale: number | undefined): TextProps =>
+export const capAt = (scale: number | undefined): Pick<TextProps, "maxFontSizeMultiplier"> =>
   scale === undefined
     ? {}
-    : ({ maxFontSizeMultiplier: scale, ...(Platform.OS === "web" ? { dataSet: { fscap: String(scale) } } : null) } as TextProps);
+    : ({ maxFontSizeMultiplier: scale, ...(Platform.OS === "web" ? { dataSet: { fscap: String(scale) } } : null) } as object);
 
 /**
  * C1.3 (craft program §7, C1.3 "Large Content Viewer on every capped text"): a text with a fixed Dynamic Type cap is
