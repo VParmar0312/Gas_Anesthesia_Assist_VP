@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { roleProps, useTheme } from "../ui";
 import { largeContent } from "../ui/Txt";
-import { AlertCircle } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { evidenceLevels, roles, textRoles, type EvidenceLevel } from "../../constants/theme";
 
 /**
@@ -48,7 +48,7 @@ export function EvidenceBadge({
       {/* U2.3c (D-60): "Sources differ" is a caution, so its amber word follows the caution icon. */}
       {differ ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-          <AlertCircle size={14} color={c.ink} strokeWidth={2} />
+          <Icon name="caution" size={16} color={c.ink} />
         </View>
       ) : null}
       {!differ && e.bars ? (

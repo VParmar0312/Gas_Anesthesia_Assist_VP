@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
-import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { AX1, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
@@ -73,7 +73,6 @@ export function TodoItem({
   const line: ViewStyle = stacked
     ? { width: "100%", alignItems: "flex-start", paddingTop: 8, minHeight: min }
     : { ...rowFill, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min };
-  const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
       {stacked ? null : (
@@ -108,7 +107,7 @@ export function TodoItem({
                   justifyContent: "center",
                 }}
               >
-                {checked ? <CheckMark size={18} color={t.onAccent} strokeWidth={3} /> : null}
+                {checked ? <Icon name="tick" size={16} color={t.onAccent} weight="semibold" /> : null}
               </View>
               {body}
             </Pressable>
@@ -120,7 +119,7 @@ export function TodoItem({
             >
               {kind === "know" ? (
                 <View style={{ width: 28, alignItems: "center" }}>
-                  <Eye size={20} color={t.muted} strokeWidth={2} />
+                  <Icon name="watch" color={t.muted} />
                 </View>
               ) : null}
               {body}
@@ -143,7 +142,7 @@ export function TodoItem({
                   opacity: pressed ? 0.75 : 1,
                 })}
               >
-                <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
+                <Icon name="tick" color={r.action.ink} weight="semibold" />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -160,7 +159,7 @@ export function TodoItem({
                   opacity: pressed ? 0.75 : 1,
                 })}
               >
-                <XMark size={20} color={t.muted} strokeWidth={2.5} />
+                <Icon name="close" color={t.muted} weight="semibold" />
               </Pressable>
             </>
           ) : children ? (
@@ -178,7 +177,7 @@ export function TodoItem({
                 opacity: pressed ? 0.75 : 1,
               })}
             >
-              <Chevron size={18} color={t.muted} strokeWidth={2} />
+              <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
             </Pressable>
           ) : null}
         </View>

@@ -32,7 +32,7 @@ import {
   sectionOpen,
   setSectionOpen,
 } from "../../content/sectionState";
-import { EntryRow, RelatedRow } from "../../features/Discovery";
+import { EntryRow, RelatedRow, RelatedRows } from "../../features/Discovery";
 import BlockImages from "../../features/BlockImages";
 import { imagesForBlock } from "../../content/blockImages";
 import { blocksForSetup } from "../../content/setupBlocks";
@@ -191,7 +191,7 @@ export default function Detail() {
         </View>
       ) : null}
       {points && (
-        <Panel title="Key points" tone="slate" icon="quote">
+        <Panel title="Key points" tone="slate" icon="note">
           <BodyText
             body={points.map((l) => `• ${asPoint(l)}`).join("\n")}
             tone="slate"
@@ -207,7 +207,7 @@ export default function Detail() {
       {images && <BlockImages set={images} />}
       {viewAt === "top" && viewChoice}
       {sheet && (
-        <Panel title="At a glance" tone="slate" icon="eye">
+        <Panel title="At a glance" tone="slate" icon="watch">
           {sheet.rows.map((r) => (
             <React.Fragment key={r.label}>
               <Txt bold role="body">
@@ -225,7 +225,7 @@ export default function Detail() {
           tone="slate"
           icon="calculator"
         >
-          <PanelRows>
+          <PanelRows bleed={16}>
             {tools.map((e) => (
               <EntryRow key={e.id} entry={e} flat />
             ))}
@@ -299,7 +299,7 @@ export default function Detail() {
         <Panel
           title={`Blocks for this surgery: ${blocks.category}`}
           tone="slate"
-          icon="syringe"
+          icon="drugs"
         >
           {blocks.options.map((o) => {
             const block = catalog.find((e) => e.id === o.blockId);
@@ -317,12 +317,14 @@ export default function Detail() {
         </Panel>
       )}
       <Heading>Related resources</Heading>
-      {entry.related
-        .map((id) => catalog.find((e) => e.id === id))
-        .filter((e) => !!e)
-        .map((e) => (
-          <RelatedRow key={e.id} entry={e} />
-        ))}
+      <RelatedRows>
+        {entry.related
+          .map((id) => catalog.find((e) => e.id === id))
+          .filter((e) => !!e)
+          .map((e) => (
+            <RelatedRow key={e.id} entry={e} />
+          ))}
+      </RelatedRows>
       <CitationPanel ids={entry.sources} />
     </Screen>
   );

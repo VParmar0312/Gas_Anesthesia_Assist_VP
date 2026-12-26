@@ -92,7 +92,8 @@ test("U2.3 (D-60 FR4): checklist sections are slate and told apart by icon; only
     } else assert.equal(s.tone, "slate", s.kind);
   assert.equal(new Set(styles.map((s) => s.icon)).size, styles.length, "each section has its own icon");
   const legend = fs.readFileSync(path.join(root, "features/CaseChecklist.tsx"), "utf8");
-  assert.match(legend, /const Icon = symbols\[s\.icon\];/, "each legend chip draws its section's icon");
+  // C2.1 (T-C2.1), table procedure: was `const Icon = symbols[s.icon];`; the one icon map, in the section's tone.
+  assert.match(legend, /<Icon name=\{s\.icon\} size=\{16\} color=\{t\.tones\[s\.tone\]\.ink\} \/>/, "each legend chip draws its section's icon");
 });
 
 test("U2.3: a drug's standing caution is the amber notice with the caution icon, not the error alert", () => {
@@ -182,8 +183,9 @@ test("U2.3b (D-60): every drug section but Contraindications is slate, and each 
 test("U2.3b (D-60): the favourite star is not amber, since amber means caution", () => {
   const star = fs.readFileSync(path.join(root, "features/FavoriteIcon.tsx"), "utf8");
   assert.doesNotMatch(star, /t\.warning|"amber"|tones\.amber/);
-  assert.match(star, /color=\{on \? t\.accent : t\.muted\}/);
-  assert.match(star, /fill=\{on \? t\.accent : "transparent"\}/);
+  // C2.1 (T-C2.1), table procedure: was `fill={on ? t.accent : "transparent"}` on Lucide's Star; "starred" is the filled star.
+  assert.match(star, /<Icon name=\{on \? "starred" : "star"\} size=\{24\} color=\{on \? t\.accent : t\.muted\} \/>/);
+  assert.match(fs.readFileSync(path.join(root, "components/ui/Icon.tsx"), "utf8"), /fill=\{name === "starred" \? ink : "none"\}/);
 });
 
 test("U2.3b (D-60): every category tile in Discovery is slate and told apart by its icon; only the Crisis tile is rose", () => {
@@ -415,17 +417,20 @@ test("U2.3 fix 2: Accordion and Notice draw their icon before the text, hidden f
   assert.match(src, /import \{ ACCESSIBILITY_SCALE \} from "\.\/Row";/);
   const glyph = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8");
   assert.match(glyph, /export function SymbolGlyph\(\{ icon, tone \}: \{ icon: SymbolName; tone: Tone \}\)/);
-  assert.match(glyph, /Icon: LucideIcon = symbols\[icon\]/, "the same glyphs as the panels");
+  // C2.1 (T-C2.1), table procedure: was `Icon: LucideIcon = symbols[icon]`; the panels and SymbolGlyph both draw the kit's Icon.
+  assert.match(glyph, /return <Icon name=\{icon\} color=\{c\.ink\} scale=\{fontScale\} \/>;/, "the same glyphs as the panels");
 });
 
 test("U2.3: every category is slate and keeps an icon from the symbol set", () => {
   for (const c of ["Vasopressor", "Opioid", "Reversal", "Induction / sedation", "Inhaled"])
     assert.equal(categoryTone(c), "slate", c);
-  const src = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8");
-  const block = src.match(/export const symbols = \{([\s\S]*?)\};/);
-  assert.ok(block, "clinical.tsx exports symbols");
-  const keys = new Set([...block[1].matchAll(/^\s*([a-z]+):/gm)].map((m) => m[1]));
-  assert.ok(keys.has("caution"), "symbols has caution");
+  // C2.1 (T-C2.1), table procedure: was clinical.tsx's `symbols`; the kit has one icon map, Icon.tsx's.
+  const src = fs.readFileSync(path.join(root, "components/ui/Icon.tsx"), "utf8");
+  const block = src.match(/export const iconMap = \{([\s\S]*?)\} satisfies/);
+  assert.ok(block, "Icon.tsx exports iconMap");
+  const keys = new Set([...block[1].matchAll(/^\s*([a-z]+): \{ sf:/gm)].map((m) => m[1]));
+  assert.ok(keys.has("caution"), "the map has caution");
+  assert.doesNotMatch(fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8"), /const symbols\b/, "no second map");
   const categories = new Set([
     ...drugReferences.map((d) => d.category),
     "Vasopressor",
@@ -465,8 +470,9 @@ const tintPatterns = {
   blueGreen: /["'](blue|green)["']|tones\.(blue|green)\b|tones\[["'](blue|green)["']\]/g,
   teal: /["']teal["']|tones\.teal\b|tones\[["']teal["']\]/g,
   amber: /["']amber["']|tones\.amber\b|tones\[["']amber["']\]|\bt\.warning\b/g,
-  // The caution role by name: a quoted "caution" that is not an icon's name, or a .caution property.
-  caution: /(?<!icon(?:=|: ))["']caution["']|\.caution\b/g,
+  // The caution role by name: a quoted "caution" that is not an icon's name, or a .caution property. C2.1: the icon's name
+  // is also written <Icon name="caution"; that exact form is the icon itself, never the role.
+  caution: /(?<!icon(?:=|: )|<Icon name=)["']caution["']|\.caution\b/g,
 };
 const uncommented = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const withCaution = (src: string, at: number) =>
@@ -514,7 +520,9 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // field's "Not set" with the AlertCircle before it (ink and icon), and (U3.3 review fix) the StatusRow component's
     // ink when the row is not done (`done ? r.success.ink : r.caution.ink`), which colours both its AlertCircle and its
     // title ("Changed since filing"); StatusRow draws AlertCircle whenever it is not done (log-flow.test.ts).
-    "components/flow/LogConfirmCard.tsx": { caution: 6 },
+    // C2.1 (T-C2.1), table procedure: was 6; the two more are the icon's own name, chosen in `<Icon name={… ? "done" :
+    // "caution"}` for the line helper and for StatusRow.
+    "components/flow/LogConfirmCard.tsx": { caution: 8 },
     // Flow model: stageRole's "to finish" stage, whose card shows the owed line with the caution icon (CaseCard).
     "components/flow/model.ts": { caution: 1 },
     // Section styles: "caution" is an icon name in the SectionIcon type (Watch for's icon), not a role.
@@ -536,6 +544,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "components/ui/Button.tsx": { teal: 1 },
     // Card: amber draws the caution icon; CautionGlyph (in Card.tsx): the caution icon's amber ink.
     "components/ui/Card.tsx": { amber: 2 },
+    // Icon (C2.1, T-C2.1, table procedure: new here): the caution icon's own name, which is always drawn as a status mark.
+    "components/ui/Icon.tsx": { caution: 1 },
     // PlanArt: an illustration (a monitor's traces and the machine's trim), not a colour code.
     "components/ui/PlanArt.tsx": { amber: 1, teal: 2 },
     // Case import: the summary card, amber when columns or identifiers were dropped (Card draws the caution icon) and
@@ -568,8 +578,10 @@ test("U2.3c (D-60): untoned panels, folds, badges and bars are slate; a notice, 
   const card = fs.readFileSync(path.join(root, "components/ui/Card.tsx"), "utf8").replace(/\s+/g, " ");
   assert.ok(card.includes('const glyph = icon ?? (tone === "amber" ? <CautionGlyph /> : undefined);'));
   const glyph = fs.readFileSync(path.join(root, "components/ui/Card.tsx"), "utf8");
-  assert.match(glyph, /<AlertCircle size=\{size\} color=\{t\.tones\.amber\.ink\}/, "symbols.caution is AlertCircle");
-  assert.match(clinical, /caution: AlertCircle,/);
+  // C2.1 (T-C2.1), table procedure: was `<AlertCircle size={size} color={t.tones.amber.ink}` and `caution: AlertCircle,` in
+  // clinical.tsx's own map; the one map's caution is that circle, on the iPhone too (S-130).
+  assert.match(glyph, /<Icon name="caution" color=\{t\.tones\.amber\.ink\} scale=\{fontScale\} \/>/, "CautionGlyph is the map's caution");
+  assert.match(fs.readFileSync(path.join(root, "components/ui/Icon.tsx"), "utf8"), /\n  caution: \{ sf: "exclamationmark\.circle", lucide: AlertCircle \},/);
 });
 
 test("U2.3c (S-133, D-12): the v1 calculators keep their values and words; sliders are the accent and a high risk is a caution", () => {
@@ -845,21 +857,22 @@ test("U2.3c fix 7 (D-60): amber reached through the caution role always draws th
   assert.ok(dive.includes('pitfall: { word: "Pitfall", role: "caution" },'), "Pitfall is the caution role");
   assert.ok(dive.includes('differ: { word: "Sources differ", role: "caution" },'), "Sources differ is the caution role");
   assert.ok(
-    dive.includes(`{k.role === "caution" ? ( <View ${hidden}> <AlertCircle size={18} color={c.ink} strokeWidth={2} /> </View> ) : null} <View style={{ flex: 1 }}>`),
+    // C2.1 (T-C2.1), table procedure: was `<AlertCircle size={18} ...>`, here and below; the map's caution, hidden by Icon.
+    dive.includes(`{k.role === "caution" ? ( <View ${hidden}> <Icon name="caution" color={c.ink} weight="medium" /> </View> ) : null} <View style={{ flex: 1 }}>`),
     "the caution icon comes before a pitfall's or a disagreement's word",
   );
   // Evidence badge: "Sources differ" draws the caution icon in place of the bars.
   const badge = flat("components/flow/EvidenceBadge.tsx");
   assert.ok(badge.includes("const c = differ ? roles(t).caution : t.tones[e.tone];"), "Sources differ takes the caution role");
-  assert.ok(badge.includes(`{differ ? ( <View ${hidden}> <AlertCircle size={14} color={c.ink} strokeWidth={2} /> </View> ) : null}`), "Sources differ draws the caution icon");
+  assert.ok(badge.includes(`{differ ? ( <View ${hidden}> <Icon name="caution" size={16} color={c.ink} /> </View> ) : null}`), "Sources differ draws the caution icon");
   // Log confirm card: an owed field's "Not set" follows the caution icon, as the needs and fault lines do.
   const confirm = flat("components/flow/LogConfirmCard.tsx");
-  assert.ok(confirm.includes('const Icon = role === "success" ? CheckCircle2 : AlertCircle;'), "the needs and fault lines draw AlertCircle");
-  assert.ok(confirm.includes("{row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}"), "Not set follows the caution icon");
+  assert.ok(confirm.includes('<Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" status />'), "the needs and fault lines draw the caution icon");
+  assert.ok(confirm.includes('{row.missing ? <Icon name="caution" size={16} color={r.caution.ink} /> : null}'), "Not set follows the caution icon");
   // Case card: the rail is amber only while the owed line, with its AlertCircle, shows.
   const card = flat("components/flow/CaseCard.tsx");
   assert.ok(card.includes('role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]}'), "the rail is amber only with the owed line");
-  assert.ok(card.includes("{needs ? ( <View style={{ flexDirection: \"row\", alignItems: \"center\", gap: 4 }}> <AlertCircle size={15} color={r.caution.ink} strokeWidth={2} />"), "the owed line draws AlertCircle");
+  assert.ok(card.includes("{needs ? ( <View style={{ flexDirection: \"row\", alignItems: \"center\", gap: 4 }}> <Icon name=\"caution\" size={16} color={r.caution.ink} />"), "the owed line draws the caution icon");
 });
 
 /**
@@ -1006,8 +1019,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "app/_layout.tsx": 1,
     // Controls: Today's "Paste or type a case" button, its outline and icon.
     "app/(tabs)/today/index.tsx": 2,
-    // Controls: the favourite star when on (pinned above), the note button when a note exists.
-    "features/FavoriteIcon.tsx": 2,
+    // Controls: the favourite star when on (pinned above), the note button when a note exists. C2.1 (T-C2.1), table
+    // procedure: was 2 (the line and the fill); the filled star takes the one colour.
+    "features/FavoriteIcon.tsx": 1,
     "features/EntryNote.tsx": 1,
     // Control: the sheet's close link ("Close" or "Keep editing").
     "features/CaseEditorSheet.tsx": 1,

@@ -8,6 +8,7 @@ export { default as Activity } from "lucide-react-native/dist/esm/icons/activity
 export { default as AlertCircle } from "lucide-react-native/dist/esm/icons/circle-alert";
 export { default as AlertTriangle } from "lucide-react-native/dist/esm/icons/triangle-alert";
 export { default as Baby } from "lucide-react-native/dist/esm/icons/baby";
+export { default as BedDouble } from "lucide-react-native/dist/esm/icons/bed-double";
 export { default as BookOpen } from "lucide-react-native/dist/esm/icons/book-open";
 export { default as Calculator } from "lucide-react-native/dist/esm/icons/calculator";
 export { default as CalendarDays } from "lucide-react-native/dist/esm/icons/calendar-days";
@@ -17,6 +18,7 @@ export { default as ChevronRight } from "lucide-react-native/dist/esm/icons/chev
 export { default as ChevronUp } from "lucide-react-native/dist/esm/icons/chevron-up";
 export { default as ClipboardCheck } from "lucide-react-native/dist/esm/icons/clipboard-check";
 export { default as ClipboardList } from "lucide-react-native/dist/esm/icons/clipboard-list";
+export { default as ClipboardPaste } from "lucide-react-native/dist/esm/icons/clipboard-paste";
 export { default as Clock } from "lucide-react-native/dist/esm/icons/clock";
 export { default as Droplets } from "lucide-react-native/dist/esm/icons/droplets";
 export { default as Flame } from "lucide-react-native/dist/esm/icons/flame";

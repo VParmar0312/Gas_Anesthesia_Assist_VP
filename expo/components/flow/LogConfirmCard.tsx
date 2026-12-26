@@ -4,7 +4,7 @@ import { Pressable } from "../../features/Pressable";
 import { Button, PressableScale, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
-import { AlertCircle, CheckCircle2, ChevronRight } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { radius, roles, rowFill, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
@@ -67,13 +67,12 @@ export function LogConfirmCard<F extends string = string>({
   const { fontScale } = useWindowDimensions();
   const large = fontScale >= ACCESSIBILITY_SCALE;
   const line = (role: "success" | "caution", text: string) => {
-    const Icon = role === "success" ? CheckCircle2 : AlertCircle;
     return (
       <View
         key={text}
         style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
       >
-        <Icon size={18} color={r[role].ink} strokeWidth={2} />
+        <Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" status />
         <Text
           style={{
             flex: 1,
@@ -152,7 +151,7 @@ export function LogConfirmCard<F extends string = string>({
               {row.label}
             </Text>
             {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
-            {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
+            {row.missing ? <Icon name="caution" size={16} color={r.caution.ink} /> : null}
             {stack ? (
               <View style={{ ...(large ? { alignSelf: "stretch" } : rowFill), gap: 4 }}>
                 {value}
@@ -186,7 +185,7 @@ export function LogConfirmCard<F extends string = string>({
             }}
           >
             {large ? <View style={{ flex: 1, alignItems: "flex-start", gap: 4 }}>{parts}</View> : parts}
-            {field ? <ChevronRight size={18} color={t.muted} strokeWidth={2} /> : null}
+            {field ? <Icon name="chevron-right" color={t.muted} /> : null}
           </View>
           );
           if (!field || !onEdit) return body;
@@ -292,11 +291,10 @@ export function StatusRow({
   const t = useTheme();
   const r = roles(t);
   const ink = done ? r.success.ink : r.caution.ink;
-  const Icon = done ? CheckCircle2 : AlertCircle;
   return (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Icon size={18} color={ink} strokeWidth={2} />
+        <Icon name={done ? "done" : "caution"} color={ink} weight="medium" status />
         <Text
           style={{
             flex: 1,

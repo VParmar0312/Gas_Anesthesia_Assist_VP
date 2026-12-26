@@ -72,7 +72,7 @@ export const sections: {
     title: "Pregnancy, lactation & organ function",
     tone: "slate",
     // U2.3b (D-60): the folds are told apart by icon, not colour, so each has its own; pearls keep the book.
-    icon: "person",
+    icon: "you",
   },
   { id: "pearls", title: "Clinical pearls", tone: "slate", icon: "book" },
 ];

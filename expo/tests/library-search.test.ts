@@ -197,7 +197,9 @@ test("S-204: from AX1 the four ways in are one grouped list of rows, Crisis firs
   const row = discovery.slice(discovery.indexOf("function WayRow("), discovery.indexOf("/** U4.4 (S-088): one reference in the results"));
   assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold`; the same 17/25 at 600, now through the cardTitle role.
-  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*<Txt role="cardTitle">\s*\{title\}\s*<\/Txt>/);
+  // C2.1 (T-C2.1), table procedure: was `<IconBox icon={icon} tone={tone} small />` and an uncapped title; a slate row's icon has no
+  // square (RowMark, tests/icon-family.test.ts), and the title stands a step under the page's (S-855 item 7).
+  assert.match(row, /<RowMark icon=\{icon\} tone=\{tone\} squareScale=\{fontScale\} \/>\s*<Txt role="cardTitle" maxScale=\{useWayCap\(title\)\}>\s*\{title\}\s*<\/Txt>/);
   assert.match(row, /const detailLines = wayDetailLines\(fontScale\);/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
   assert.match(row, /\{detailLines \? \(\s*<Txt role="secondary" muted numberOfLines=\{detailLines\}>\s*\{detail\}\s*<\/Txt>\s*\) : null\}/);
@@ -256,7 +258,11 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   // RowGroup: one surface, a fill and no border, PanelRows drawing the hairlines.
   const rowGroup = discovery.slice(discovery.indexOf("function RowGroup("), discovery.indexOf("function RowList("));
   // C2.R (S-863 item 3), table procedure: was `<PanelRows>`; the hairline runs from the row's text to the surface's edge.
-  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<PanelRows inset=\{plain \? 0 : 58\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>/);
+  // C2.1 (T-C2.1), table procedure: the inset was 58 (a 46 pt square and the 12 pt gap); the icon's slot is ROW_SLOT, 28.
+  // Where a row of the list is a crisis protocol, which keeps its 46 pt square, the slot of every row in it is 46.
+  assert.match(discovery, /\nconst ROW_SLOT = 28;\nconst CRISIS_SLOT = 46;\n/);
+  assert.match(rowGroup, /const slot = rowSlot\(children\);/);
+  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<RowSlot\.Provider value=\{slot\}>\s*<PanelRows inset=\{plain \? 0 : slot \+ 12\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>\s*<\/RowSlot\.Provider>/);
   // U4.4 fix 4 (large text): from AX1 a plain list, so the group's inset never breaks a word that fits the screen.
   assert.match(rowGroup, /const plain = stackedRow\(fontScale\);/);
   assert.doesNotMatch(rowGroup, /borderWidth|borderColor/);
@@ -360,16 +366,18 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
   // S-731, S-732: every EntryRow stacks, not only Library's: on the crisis list "Malignant" broke beside its icon.
   assert.match(row, /const stacked = stackedRow\(fontScale\);/);
-  assert.match(row, /\{stacked \? null : <IconBox icon=\{icon\} tone=\{tone\} \/>\}/);
+  // C2.1 (T-C2.1), table procedure: RowMark, here and below, was IconBox (a square of 46, or 36 when stacked).
+  assert.match(row, /\{stacked \? null : <RowMark icon=\{icon\} tone=\{tone\} line=\{lines \? textRoles\[hideKind \? "cardTitle" : "label"\]\.lineHeight : undefined\} \/>\}/);
   // U4.5 (S-089) hides the kind line on the crisis list (hideKind); the small icon stays.
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{12\}`; the 12 pt tag is the label role now (12/17, 600, capped at 2.0x).
-  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt role="label" muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
+  assert.match(row, /<RowMark icon=\{icon\} tone=\{tone\} \/>\s*\{!hideKind && \(\s*<Txt role="label" muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
   // C2.R (S-863 item 3), table procedure: was `<ChevronRight` for every kind; the kit's chevron, but a crisis row keeps its own.
-  assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*(?:\{\/\*[^\n]*\s*)?\{tone === "slate" \? <Icon name="chevron-right" color=\{t\.muted\} \/> : <ChevronRight size=\{18\} color=\{t\.tones\[tone\]\.ink\} \/>\}/);
+  // C2.1 (T-C2.1), table procedure: a crisis row's was `<ChevronRight size={18} ...>`; the same chevron, still in rose.
+  assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*(?:\{\/\*[^\n]*\s*)?<Icon name="chevron-right" color=\{tone === "slate" \? t\.muted : t\.tones\[tone\]\.ink\} \/>/);
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   assert.match(hit, /const stacked = stackedRow\(fontScale\);/);
-  assert.match(hit, /\{stacked \? null : <IconBox icon="notebook" tone=\{tone\} \/>\}/);
-  assert.match(hit, /\{stacked \? <IconBox icon="notebook" tone=\{tone\} small \/> : null\}/);
+  assert.match(hit, /\{stacked \? null : <RowMark icon="notebook" tone=\{tone\} line=\{textRoles\.cardTitle\.lineHeight\} \/>\}/);
+  assert.match(hit, /\{stacked \? <RowMark icon="notebook" tone=\{tone\} \/> : null\}/);
   // C2.R (S-863 item 3), table procedure: was `<ChevronRight`; the kit's chevron.
   assert.match(hit, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<Icon name="chevron-right" color=\{t\.muted\} \/>/);
   // The tile grids go to one column above 1.4 (Grid), so a tile's title has the screen's width before AX1.
@@ -434,9 +442,10 @@ test("U4.4 fix 6 (rule 2): the other six Library shortcuts are one grouped list 
   const row = discovery.slice(discovery.indexOf("function ShortcutRow("), discovery.indexOf("type SearchInput"));
   assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
   assert.doesNotMatch(row, /accessibilityLabel|borderWidth|backgroundColor/);
-  assert.match(row, /<IconBox icon=\{icon\} tone="slate" \/>/);
+  // C2.1 (T-C2.1), table procedure: was `<IconBox icon={icon} tone="slate" />` and an uncapped title (S-855 item 7).
+  assert.match(row, /\{stacked \? null : <RowMark icon=\{icon\} tone="slate" \/>\}/);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold / size=\{13\}`; the same 17/25 at 600, now through the cardTitle role; the same 13/19 text, now through the secondary role.
-  assert.match(row, /<Txt role="cardTitle">\s*\{title\}\s*<\/Txt>\s*<Txt role="secondary" muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
+  assert.match(row, /<Txt role="cardTitle" maxScale=\{useWayCap\(title\)\}>\s*\{title\}\s*<\/Txt>\s*<Txt role="secondary" muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
   // C2.R (S-863 item 3), table procedure: was `<ChevronRight size={18} color={t.tones.slate.ink} />`; the kit's chevron.
   assert.match(row, /\{stacked \? null : <Icon name="chevron-right" color=\{t\.muted\} \/>\}/);
 });
@@ -477,10 +486,12 @@ test("U4.4 fix 4: the facet note widens the search to every type", () => {
 
 test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, the Log tab's, not a case setup's clipboard", () => {
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
-  assert.match(hit, /<IconBox icon="notebook" tone=\{tone\} \/>/);
+  // C2.1 (T-C2.1), table procedure: was clinical.tsx's `notebook: NotebookPen` and the tab bar's own `<NotebookPen`; one name for both.
+  assert.match(hit, /<RowMark icon="notebook" tone=\{tone\} \/>/);
   assert.match(hit, /tone = "slate" as const/);
-  assert.match(fileText("components/ui/clinical.tsx"), /notebook: NotebookPen,/);
-  assert.match(fileText("app/(tabs)/_layout.tsx"), /<NotebookPen color=\{color\} size=\{size\} \/>/, "the Log tab's glyph");
+  assert.match(fileText("components/ui/Icon.tsx"), /\n  notebook: \{ sf: "square\.and\.pencil", lucide: NotebookPen \},/);
+  assert.match(fileText("app/(tabs)/_layout.tsx"), /<Icon name="notebook" size=\{24\} color=\{color\} \/>/, "the Log tab's glyph");
+  assert.match(fileText("components/shell/NativeShellTabs.ios.tsx"), /<NativeTabs\.Trigger\.Icon sf="square\.and\.pencil" \/>/, "and the iPhone's tab bar");
 });
 
 test("U4.4 fix 4: the Library root has no subtitle; the search field is the first thing under the title", () => {

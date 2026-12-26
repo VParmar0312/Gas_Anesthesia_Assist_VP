@@ -71,7 +71,7 @@ import { Revealed } from "../Refused";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
 import { largeContent, roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";
-import { SystemSymbol } from "../../components/ui/Symbol";
+import { Icon } from "../../components/ui/Icon";
 import { NATIVE_SHEET, nativeSheetOn } from "../../content/shell";
 import {
   draftToHold,
@@ -138,6 +138,7 @@ function PasteText({
   onError: (message: string) => void;
 }) {
   const glove = useGlove();
+  const { fontScale } = useWindowDimensions();
   const [busy, setBusy] = useState(false);
   const off = disabled || busy;
   // C2.R (S-852 item 2): with a note in the box Paste is off and quiet, in the caption's ink, not a washed-out accent.
@@ -171,7 +172,7 @@ function PasteText({
       })}
     >
       {Platform.OS === "ios" ? (
-        <SystemSymbol name="doc.on.clipboard" size={17} color={color} fallback={<></>} />
+        <Icon name="paste" size={16} color={color} scale={fontScale} />
       ) : null}
       <Text style={{ color, fontSize: typeScale.callout.size, fontWeight: "600" }}>{title}</Text>
     </Pressable>

@@ -637,7 +637,8 @@ test("U3.3 fix (hierarchy): the case page's Log area opens with the log sheet's 
   assert.match(card, /\{status \? <StatusRow \{\.\.\.status\} \/> : null\}/, "the log sheet draws the same row");
   const row = card.slice(card.indexOf("export function StatusRow("));
   assert.match(row, /const ink = done \? r\.success\.ink : r\.caution\.ink;/, "amber unless filed (D-60: never red or purple)");
-  assert.match(row, /const Icon = done \? CheckCircle2 : AlertCircle;/, "the caution icon with the caution colour");
+  // C2.1 (T-C2.1), table procedure: was `const Icon = done ? CheckCircle2 : AlertCircle;`; the same two through the icon map.
+  assert.match(row, /<Icon name=\{done \? "done" : "caution"\} color=\{ink\} weight="medium" status \/>/, "the caution icon with the caution colour");
   assert.doesNotMatch(row, /danger|rose|purple|violet/);
 });
 

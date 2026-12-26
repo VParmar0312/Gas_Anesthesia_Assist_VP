@@ -117,7 +117,8 @@ test("S-420: what a fold opens stands right under its own row, before the rows t
 test("S-424, S-257, S-474: from AX1 the shield, the tick and the panel's icon stand above the words, not beside them", () => {
   const step = flatText("app/(tabs)/or/crisis/[protocolId].tsx");
   assert.match(step, /<View style=\{stacked \? \{ gap: 8 \} : \{ flexDirection: "row", alignItems: "center", gap: 12 \}\}>/);
-  assert.match(flatText("components/ui/clinical.tsx"), /const stacked = useWindowDimensions\(\)\.fontScale >= AX1;/);
+  // C2.1 (T-C2.1), table procedure: was `const stacked = useWindowDimensions().fontScale >= AX1;`; the head's icon also reads the scale.
+  assert.match(flatText("components/ui/clinical.tsx"), /const \{ fontScale \} = useWindowDimensions\(\); const stacked = fontScale >= AX1;[^]*?\{stacked \? <Icon name=\{icon\} color=\{t\.tones\[tone\]\.ink\} scale=\{fontScale\} \/> : null\}/);
   assert.match(flatText("components/flow/TodoItem.tsx"), /const stacked = [^;]*>= AX1;/);
   assert.match(flatText("components/ui/Check.tsx"), /stacked && \{ flexDirection: "column", alignItems: "flex-start" \}/);
   // The dose's room is the column that is there, so "min" is not cut at 1.353 on a 320 pt phone.

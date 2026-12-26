@@ -26,7 +26,7 @@ const groupIcons: Record<string, SymbolName> = {
   "Breathing and gases": "activity",
   "Fluids and blood": "drop",
   "Drugs and doses": "pill",
-  "Regional and neuraxial": "syringe",
+  "Regional and neuraxial": "drugs",
   "Risk scores": "progress",
   "Labs and physiology": "lab",
   Pediatric: "baby",

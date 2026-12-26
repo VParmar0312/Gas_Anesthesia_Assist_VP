@@ -48,7 +48,8 @@ test("S-249: a wrapped source line shrinks beside its ⓘ, so the button stays i
   assert.match(
     row,
     // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
-    /<View style=\{\{ flexShrink: 1, minWidth: 0, maxWidth: "100%" \}\}>\s*<Txt muted role="secondary">\s*\{short\}\s*<\/Txt>\s*<\/View>\s*<Info [^>]*style=\{\{ flexShrink: 0 \}\}/,
+    // C2.1 (T-C2.1), table procedure: was `<Info ... style={{ flexShrink: 0 }}`; the kit's Icon, in a box that may not shrink.
+    /<View style=\{\{ flexShrink: 1, minWidth: 0, maxWidth: "100%" \}\}>\s*<Txt muted role="secondary">\s*\{short\}\s*<\/Txt>\s*<\/View>\s*<View style=\{\{ flexShrink: 0 \}\}>\s*<Icon name="info"/,
   );
   // The whole line is the button, at least 44 pt tall.
   assert.match(row, /minHeight: 44,/);
@@ -63,5 +64,6 @@ test("S-249: at accessibility text sizes ⓘ moves under the source line and gro
   assert.match(line, /const stacked = fontScale >= ACCESSIBILITY_SCALE;/);
   // Below the accessibility sizes: the row, centred, with the 16 pt icon.
   assert.match(row, /flexDirection: stacked \? "column" : "row",\s*alignItems: stacked \? "flex-start" : "center",/);
-  assert.match(row, /<Info size=\{stacked \? scaledIconSize\(16, fontScale\) : 16\}/);
+  // C2.1 (T-C2.1), table procedure: was `<Info size={stacked ? scaledIconSize(16, fontScale) : 16}`; Icon scales its own 16.
+  assert.match(row, /<Icon name="info" size=\{16\} color=\{t\.muted\} scale=\{stacked \? fontScale : 1\} \/>/);
 });

@@ -29,7 +29,7 @@ import {
 } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { BottomTabBarHeightContext } from "expo-router/tabs";
-import { MessageSquare, Settings } from "./icons";
+import { Icon } from "./Icon";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
@@ -402,7 +402,7 @@ export function Screen({
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <MessageSquare color={t.muted} size={22} />
+            <Icon name="feedback" size={24} />
           </Pressable>
         )}
       {/* S-049 (owner, run 136): one way into Preferences from every tab root, top right. U2.6: not on Today, whose
@@ -426,7 +426,7 @@ export function Screen({
             opacity: pressed ? 0.6 : 1,
           })}
         >
-          <Settings color={t.muted} size={22} />
+          <Icon name="settings" size={24} />
         </Pressable>
       )}
       {/* S-041 (D-74): Plan, Log, the gear-header screens and every stack screen carry the Crisis button, so a

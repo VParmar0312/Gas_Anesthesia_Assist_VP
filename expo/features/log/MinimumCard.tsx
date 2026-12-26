@@ -95,7 +95,7 @@ function WhatFills({ row, templates, onStarter }: { row: PlacedRow; templates: r
         {counts.length ? <Txt muted role="secondary">{`What counts: ${counts.join("; ")}.`}</Txt> : null}
         {starters.length || setups.length ? (
           <View style={{ marginHorizontal: -16 }}>
-            <PanelRows>
+            <PanelRows inset={16}>
               {starters.map((s) => (
                 <Row key={s.id} title={s.title} titleMaxScale={titleMaxScale} detail="Starts a case to log" onPress={() => onStarter(s.id)} />
               ))}

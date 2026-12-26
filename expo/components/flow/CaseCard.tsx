@@ -5,7 +5,7 @@ import { capAt } from "../ui/Txt";
 import { useNumeralFace } from "../ui/NumeralFace";
 import { useLeading } from "../ui/useLeading";
 import { PAGE_SIDES, useFactLines } from "../ui/useFactLines";
-import { AlertCircle } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
@@ -199,7 +199,7 @@ export function CaseCard({
         ) : null}
         {needs ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <AlertCircle size={15} color={r.caution.ink} strokeWidth={2} />
+            <Icon name="caution" size={16} color={r.caution.ink} />
             <Text numberOfLines={nameAll || large ? undefined : 1} style={{ flex: 1, ...textRoles.secondary, color: r.caution.ink, fontWeight: "600" }}>
               {needs}
             </Text>

@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Text, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useTheme } from "../ui";
-import { AlertCircle, ChevronDown, ChevronUp } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { roles, typeScale, type Role } from "../../constants/theme";
 
 export type DeepDiveKind = "pearl" | "why" | "pitfall" | "differ";
@@ -27,7 +27,6 @@ export function DeepDive({
   const t = useTheme();
   const k = kinds[kind];
   const c = roles(t)[k.role];
-  const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View style={{ gap: 8 }}>
       <Pressable
@@ -48,7 +47,7 @@ export function DeepDive({
             caution icon; colour is never the only signal. */}
         {k.role === "caution" ? (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-            <AlertCircle size={18} color={c.ink} strokeWidth={2} />
+            <Icon name="caution" color={c.ink} weight="medium" />
           </View>
         ) : null}
         <View style={{ flex: 1 }}>
@@ -57,7 +56,7 @@ export function DeepDive({
             {takeaway}
           </Text>
         </View>
-        <Chevron size={18} color={t.muted} strokeWidth={2} />
+        <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
       </Pressable>
       {open ? (
         <Appear>

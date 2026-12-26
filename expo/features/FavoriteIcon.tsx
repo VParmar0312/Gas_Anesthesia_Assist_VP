@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable } from "./Pressable";
 import { Notice, useTheme } from "../components/ui";
-import { Star } from "../components/ui/icons";
+import { Icon } from "../components/ui/Icon";
 import { preferencesStore, toggleFavorite, useStore } from "../services/data";
 import { feel } from "../services/haptics";
 import { useLock } from "./AppLock";
@@ -67,13 +67,8 @@ export function FavoriteIcon({ id }: { id: string }) {
         opacity: pressed || busy ? 0.6 : 1,
       })}
     >
-      <Star
-        size={22}
-        // U2.3b (D-60): amber means caution, so a saved page's star is the accent colour, not amber.
-        color={on ? t.accent : t.muted}
-        fill={on ? t.accent : "transparent"}
-        strokeWidth={2}
-      />
+      {/* U2.3b (D-60): amber means caution, so a saved page's star is the accent colour, not amber. It is filled, too. */}
+      <Icon name={on ? "starred" : "star"} size={24} color={on ? t.accent : t.muted} />
     </Pressable>
   );
 }

@@ -113,9 +113,12 @@ test("U1.7: the check-box mark and the stepper sign grow with the text size, as 
 test("U1.7: Icon is decorative, and only the iPhone file loads expo-symbols", () => {
   const icon = read("components/ui/Icon.tsx");
   assert.match(icon, /accessibilityElementsHidden\s+importantForAccessibility="no-hide-descendants"\s+aria-hidden/);
-  assert.match(icon, /Platform\.OS === "ios" \? <SystemSymbol/);
-  assert.match(icon, /strokeWidth=\{2\}/);
-  assert.match(icon, /export type IconSize = 20 \| 24 \| 28;/);
+  // C2.1 (T-C2.1), table procedure: the stroke was 2 at every size and IconSize was 20 | 24 | 28. The stroke follows the weight,
+  // and a chevron on the web keeps 2; 16 joins the sizes (tests/icon-family.test.ts draws each).
+  assert.match(icon, /Platform\.OS === "ios" \? \(\s*<SystemSymbol/);
+  assert.match(icon, /strokeWidth=\{chevron \? 2 : STROKE\[drawn\]\}/);
+  assert.match(icon, /const STROKE: Record<IconWeight, number> = \{ regular: 1\.75, medium: 2, semibold: 2\.5 \};/);
+  assert.match(icon, /export type IconSize = 16 \| 20 \| 24 \| 28;/);
   // A value import of expo-symbols on the web pulls symbols.json and the Material Symbols font into the bundle.
   const walk = (dir: string): string[] =>
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
@@ -148,5 +151,11 @@ test("U1.7: every SF Symbol in Icon's map exists on iOS 16.4 (SF Symbols 4.2 or 
   assert.ok(release.size > 5000, `read the SF Symbols catalogue (${release.size})`);
   const late = names.filter((n) => !(release.get(n)! <= 4.2));
   assert.deepEqual(late, [], "missing from the catalogue or newer than iOS 16.4");
+  // C2.1: and every SF name the iPhone's own tab bar asks for.
+  const tabs = [...read("components/shell/NativeShellTabs.ios.tsx").matchAll(/\bsf=(?:"[^"]+"|\{\{[^}]*\}\})/g)].flatMap((m) =>
+    [...m[0].matchAll(/"([^"]+)"/g)].map((n) => n[1]),
+  );
+  assert.equal(tabs.length, 8, "the five tabs, three with a selected twin");
+  assert.deepEqual(tabs.filter((n) => !(release.get(n)! <= 4.2)), [], "a tab's symbol is missing or newer than iOS 16.4");
   assert.equal(new Set(names).size, names.length, "one SF Symbol per meaning");
 });

@@ -4,7 +4,7 @@ import { Notice, Screen, useTheme } from "../../../../components/ui";
 import { PanelRows } from "../../../../components/ui/clinical";
 import { catalog, crisisEntries } from "../../../../content/catalog";
 import { v1CrisisHref, v1OnlyCrisisEntries } from "../../../../content/crisisList";
-import { EntryRow } from "../../../../features/Discovery";
+import { EntryRow, RelatedRows } from "../../../../features/Discovery";
 import { crashProbe } from "../../../../features/dev/crashProbe";
 
 /** S-009: the App Store crisis set (13 protocols with dose helpers) as one row in the crisis list. */
@@ -57,11 +57,14 @@ export default function CrisisList() {
           ))}
         </PanelRows>
       </View>
-      <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: t.surface, paddingHorizontal: 16, overflow: "hidden" }}>
-        {appstoreCrisis && (
-          <EntryRow entry={{ ...appstoreCrisis, ...appstoreCrisisRow }} flat hideKind />
-        )}
-      </View>
+      {/* C2.1: `crisis`: this row's text starts where the 13 above start theirs. */}
+      <RelatedRows crisis>
+        <View style={{ marginTop: 12, borderRadius: 22, backgroundColor: t.surface, paddingHorizontal: 16, overflow: "hidden" }}>
+          {appstoreCrisis && (
+            <EntryRow entry={{ ...appstoreCrisis, ...appstoreCrisisRow }} flat hideKind />
+          )}
+        </View>
+      </RelatedRows>
     </Screen>
   );
 }

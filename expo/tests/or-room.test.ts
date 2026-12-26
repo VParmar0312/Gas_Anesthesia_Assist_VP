@@ -200,7 +200,8 @@ test("U4.2 fix pass 2: the JavaScript tab bar takes OR-dim while any screen of t
   // ground, line and tints; every other tab keeps screenOptions.
   const or = layout.slice(layout.indexOf('name="or"'), layout.indexOf('name="log"'));
   assert.match(or, /\.\.\.\(room\s*\?\s*\{\s*tabBarActiveTintColor: dim\.accent,\s*tabBarInactiveTintColor: dim\.muted,\s*tabBarStyle: \{ \.\.\.tabBarStyle, backgroundColor: dim\.chrome, borderTopColor: dim\.line \}/);
-  assert.match(or, /<HeartPulse color=\{room \? dim\.danger : t\.danger\}/);
+  // C2.1 (T-C2.1), table procedure: was `<HeartPulse color=`; the same heart through the icon map.
+  assert.match(or, /<Icon name="heart" size=\{24\} color=\{room \? dim\.danger : t\.danger\} \/>/);
   assert.match(layout, /screenOptions=\{\{\s*headerShown: false,\s*tabBarActiveTintColor: t\.accent,\s*tabBarInactiveTintColor: t\.muted,\s*tabBarStyle,/);
 });
 

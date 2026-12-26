@@ -3,14 +3,10 @@ import { View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../../features/Pressable";
 import { useRouter } from "expo-router";
 import {
-  Search,
-  ChevronRight,
-  NotebookPen,
-} from "../../../components/ui/icons";
-import {
   Screen,
   Txt,
   Button,
+  Icon,
   Notice,
   Row,
   RowGroup,
@@ -100,6 +96,7 @@ import { dayTitle } from "../../../utils/dayTitle";
 function CaptureBar() {
   const router = useRouter();
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -123,7 +120,7 @@ function CaptureBar() {
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <NotebookPen color={t.accent} size={22} />
+      <Icon name="notebook" color={t.accent} weight="medium" scale={fontScale} />
       <View style={{ flex: 1 }}>
         <Txt bold>Paste or type a case</Txt>
       </View>
@@ -606,6 +603,7 @@ function UseQuestion() {
 function SearchBar() {
   const router = useRouter();
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       accessibilityRole="button"
@@ -624,11 +622,11 @@ function SearchBar() {
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <Search color={t.muted} size={22} />
+      <Icon name="search" scale={fontScale} />
       <View style={{ flex: 1 }}>
         <Txt muted>Search drugs, tools, labs…</Txt>
       </View>
-      <ChevronRight size={18} color={t.muted} />
+      <Icon name="chevron-right" color={t.muted} />
     </Pressable>
   );
 }

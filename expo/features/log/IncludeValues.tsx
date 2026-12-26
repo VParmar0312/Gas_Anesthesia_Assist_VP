@@ -14,23 +14,22 @@
 import React from "react";
 import { Text, useWindowDimensions, View } from "react-native";
 import { Row, Txt, useTheme } from "../../components/ui";
-import { scaledIconSize } from "../../components/ui/Icon";
+import { Icon, scaledIconSize } from "../../components/ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
-import { Sparkles } from "../../components/ui/icons";
 import { provenance, provenanceText } from "../../components/flow/model";
 import { roles, typeScale } from "../../constants/theme";
 import { wrapUpExtra, wrapUpValuesSpoken, wrapUpValueText, type WrapValue } from "./wrapUpValues";
 
 /**
- * The Suggested mark at the value text's size: the sparkle within the cap height, the word on the same 19 pt line
+ * The Suggested mark at the value text's size: the sparkle within the line, the word on the same 19 pt line
  * (footnote 13/19, the size and leading the secondary role draws).
  */
 function SuggestedMark({ fontScale }: { fontScale: number }) {
   const ink = roles(useTheme())[provenance.suggested.role].ink;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginLeft: 4 }}>
-      {/* Lucide draws within about 20 of its 24 units: a 10 pt box gives an 8 pt sparkle, under 13 pt text's 9 pt caps. */}
-      <Sparkles size={scaledIconSize(10, fontScale)} color={ink} strokeWidth={2} />
+      {/* C2.1: the smallest of the four icon sizes; its 16 pt box fits the 19 pt line, so the line's step is unchanged. */}
+      <Icon name="suggested" size={16} color={ink} scale={fontScale} />
       <Text style={{ color: ink, fontSize: typeScale.footnote.size, lineHeight: typeScale.footnote.line, fontWeight: "400" }}>{provenanceText("suggested")}</Text>
     </View>
   );

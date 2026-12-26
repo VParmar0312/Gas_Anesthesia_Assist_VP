@@ -13,7 +13,7 @@ import {
   Txt,
   useTheme,
 } from "../components/ui";
-import { NotebookPen } from "../components/ui/icons";
+import { Icon } from "../components/ui/Icon";
 import {
   acgmeCaseStore,
   attendingPrefsStore,
@@ -67,11 +67,7 @@ export function NoteIcon({ entryId }: { entryId: string }) {
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <NotebookPen
-        size={22}
-        color={has ? t.accent : t.muted}
-        strokeWidth={2}
-      />
+      <Icon name="notebook" size={24} color={has ? t.accent : t.muted} />
     </Pressable>
   );
 }

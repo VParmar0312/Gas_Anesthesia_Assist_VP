@@ -8,7 +8,7 @@ import { caseRiskScores } from "../../content/caseRisk";
 import type { GasCase } from "../../content/caseWorkspace";
 import { catalog } from "../../content/catalog";
 import { procedurePrimer } from "../../content/setupEntries";
-import { RelatedRow } from "../Discovery";
+import { RelatedRow, RelatedRows } from "../Discovery";
 import { Details } from "./Details";
 
 /**
@@ -152,9 +152,11 @@ export function CaseDrugsAndReading({ c }: { c: GasCase }) {
       ) : null}
       {reading.length ? (
         <Details title={`Blocks, tools and reading (${reading.length})`}>
-          {reading.map((e) => (
-            <RelatedRow key={e.id} entry={e} />
-          ))}
+          <RelatedRows>
+            {reading.map((e) => (
+              <RelatedRow key={e.id} entry={e} />
+            ))}
+          </RelatedRows>
         </Details>
       ) : null}
     </>

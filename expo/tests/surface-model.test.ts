@@ -350,10 +350,16 @@ test("S-829 (3): tone fills are not re-tuned; a container's ground is the surfac
   assert.doesNotMatch(panelSrc, /\.fill\b/);
   // The head's icon draws no square of its own (a tone fill on raised is a mismatched chip: light #ECEFF4 on #E2E8F1);
   // it keeps its 36 pt slot and the tone's ink, so the title does not move.
-  assert.deepEqual([...panelSrc.matchAll(/<IconBox [^>]*\/>/g)].map((m) => m[0]), Array(2).fill("<IconBox icon={icon} tone={tone} small bare />"));
+  // C2.1 (T-C2.1), table procedure: was the same box twice. Stacked, the head's icon is bare at the title's leading edge and grows
+  // with it (papercuts-c2r 10), so the 36 pt slot is the row's alone.
+  assert.deepEqual([...panelSrc.matchAll(/<IconBox [^>]*\/>/g)].map((m) => m[0]), ["<IconBox icon={icon} tone={tone} small bare />"]);
   const iconBox = panel.slice(panel.indexOf("export function IconBox("), panel.indexOf("export function SymbolGlyph("));
-  assert.ok(iconBox.includes("width: small ? 36 : 46, height: small ? 36 : 46, borderRadius: small ? 8 : 12, ...(bare ? null : { backgroundColor: c.fill }),"));
-  assert.ok(iconBox.includes("<Icon size={small ? 19 : 23} color={c.ink} strokeWidth={1.8} />"));
+  // C2.1 (T-C2.1), table procedure: was `width: small ? 36 : 46, height: small ? 36 : 46,` and a 19 or 23 pt Lucide icon. The
+  // box is as wide as it is tall, and grows with the text only where its caller asks (a Tile, Library's Crisis row).
+  assert.ok(iconBox.includes("side = small ? 16 + scaledIconSize(20, scale) : scaledIconSize(46, scale);"), "36 and 46 at the default text");
+  assert.ok(iconBox.includes("scale = 1, }"));
+  assert.ok(iconBox.includes("width: side, height: side, borderRadius: small ? 8 : 12, ...(bare ? null : { backgroundColor: c.fill }),"));
+  assert.ok(iconBox.includes('<Icon name={icon} size={small ? 20 : 24} color={c.ink} scale={scale} />'));
   // Today's filing strip: the surface (a light slate fill was 1.02:1 on the new page); slate stays on its clipboard.
   assert.deepEqual(grounds("features/FilingReminder.tsx", "export function FilingStrip(", "function useSilent("), ["t.surface"]);
   assert.ok(contrastRatio(palettes.light.raised, palettes.light.bg) > 1.08 && contrastRatio(palettes.light.raised, palettes.light.surface) > 1.2);

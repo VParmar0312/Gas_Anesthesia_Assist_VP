@@ -8,76 +8,16 @@ import {
   Platform,
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import {
-  Activity,
-  AlertCircle,
-  Baby,
-  BookMarked,
-  BookOpen,
-  Calculator,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  ClipboardCheck,
-  ClipboardList,
-  Clock,
-  Droplets,
-  Eye,
-  FlaskConical,
-  HeartPulse,
-  Layers,
-  NotebookPen,
-  Pill,
-  Search,
-  ShieldAlert,
-  Stethoscope,
-  Syringe,
-  TextQuote,
-  TrendingUp,
-  User,
-  Zap,
-  LucideIcon,
-} from "./icons";
 import { useTheme, Txt, Appear } from ".";
 import { capAt, largeContent, roleProps, useRoleProps, useRoleStyle } from "./Txt";
 import { usePageWidth } from "./usePageWidth";
 import { titleFitCap } from "../../content/toolLive";
 import { AX1, lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
 import { tileTitleSize } from "../../utils/textFit";
-import { Icon } from "./Icon";
+import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { OnSurface } from "./Card";
-export const symbols = {
-  activity: Activity,
-  baby: Baby,
-  book: BookOpen,
-  calculator: Calculator,
-  check: ClipboardCheck,
-  clock: Clock,
-  drop: Droplets,
-  lab: FlaskConical,
-  heart: HeartPulse,
-  layers: Layers,
-  pill: Pill,
-  crisis: ShieldAlert,
-  caution: AlertCircle,
-  airway: Stethoscope,
-  progress: TrendingUp,
-  mechanism: Zap,
-  done: CheckCircle2,
-  // U2.3: checklist sections are told apart by icon, not colour; "Your plan" and "Attending asks" need their own.
-  list: ClipboardList,
-  person: User,
-  // U2.3b: "What the textbooks say" on a drug page; its own glyph so no two folds share one.
-  textbook: BookMarked,
-  // U2.3c: the library page's Key points, At a glance and Blocks panels, slate now, each with its own glyph.
-  quote: TextQuote,
-  eye: Eye,
-  syringe: Syringe,
-  // U4.4 (S-088): the resident's own case in Library's results, the Log tab's glyph (not a case setup's clipboard).
-  notebook: NotebookPen,
-};
-export type SymbolName = keyof typeof symbols;
+/** C2.1 (S-130): the kit has one icon map (Icon.tsx); a clinical part names its glyph from it. */
+export type SymbolName = IconName;
 // U2.3c (S-077, D-60): Badge, Panel and Progress default to slate. Teal is the action, blue and green are status (info,
 // success) and amber is a caution with its icon, so a label, section or bar with no meaning of its own is slate.
 export function Badge({
@@ -91,7 +31,7 @@ export function Badge({
   icon?: SymbolName;
 }) {
   const c = useTheme().tones[tone];
-  const Icon: LucideIcon | undefined = icon ? symbols[icon] : undefined;
+  const { fontScale } = useWindowDimensions();
   return (
     <View
       style={{
@@ -105,11 +45,7 @@ export function Badge({
         backgroundColor: c.fill,
       }}
     >
-      {Icon ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-          <Icon size={14} color={c.ink} strokeWidth={2} />
-        </View>
-      ) : null}
+      {icon ? <Icon name={icon} size={16} color={c.ink} scale={fontScale} /> : null}
       {/* C1.3: the label's cap (x2): the word is shown large on a long press with Larger Text on. */}
       <Text {...roleProps("label")} {...largeContent(label)} style={{ ...textRoles.label, color: c.ink, flexShrink: 1 }}>
         {label}
@@ -122,29 +58,35 @@ export function IconBox({
   tone,
   small = false,
   bare = false,
+  scale = 1,
 }: {
   icon: SymbolName;
   tone: Tone;
   small?: boolean;
   /** C1.2: no square behind the icon; it keeps its slot and its tone's ink (a Panel's head, which sits on raised). */
   bare?: boolean;
+  /**
+   * C2.1: the font scale, for a box beside text that grows: the icon grows with it, 1x to 2x. A Tile's box grows in step; the
+   * small one keeps its 8 pt margin, so on an iPhone SE the row under Library's Crisis still shows at the largest text.
+   */
+  scale?: number;
 }) {
   const c = useTheme().tones[tone],
-    Icon: LucideIcon = symbols[icon];
+    side = small ? 16 + scaledIconSize(20, scale) : scaledIconSize(46, scale);
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{
-        width: small ? 36 : 46,
-        height: small ? 36 : 46,
+        width: side,
+        height: side,
         borderRadius: small ? 8 : 12,
         ...(bare ? null : { backgroundColor: c.fill }),
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Icon size={small ? 19 : 23} color={c.ink} strokeWidth={1.8} />
+      <Icon name={icon} size={small ? 20 : 24} color={c.ink} scale={scale} />
     </View>
   );
 }
@@ -155,10 +97,8 @@ export function IconBox({
  */
 export function SymbolGlyph({ icon, tone }: { icon: SymbolName; tone: Tone }) {
   const c = useTheme().tones[tone],
-    { fontScale } = useWindowDimensions(),
-    Icon: LucideIcon = symbols[icon],
-    size = Math.round(20 * Math.min(2, Math.max(1, fontScale)));
-  return <Icon size={size} color={c.ink} strokeWidth={1.8} />;
+    { fontScale } = useWindowDimensions();
+  return <Icon name={icon} color={c.ink} scale={fontScale} />;
 }
 export function Panel({
   title,
@@ -191,20 +131,21 @@ export function Panel({
   const opened = openProp ?? ownOpen;
   const setOpen = (o: boolean) => (onToggle ? onToggle(o) : setOwnOpen(o));
   const open = !collapsible || opened;
-  const Chevron = open ? ChevronUp : ChevronDown;
   // U1.6 (S-013): the cardTitle role (17/25, 600); no cap at AX1 and up (GAS2-U16-1 (a)).
   const titleStyle = useRoleStyle("cardTitle");
   const titleProps = useRoleProps("cardTitle");
   // S-257: from AX1 the icon stands above the title, as Row's does, so "Breathing" keeps the panel's width.
   // A word still too long for it draws the title a little smaller; the page's sides and the panel's take 72.
-  const stacked = useWindowDimensions().fontScale >= AX1;
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= AX1;
   const room = usePageWidth() - 72 - (collapsible ? 32 : 0);
   const titleCap = stacked ? capAt(titleFitCap(title, room, textRoles.cardTitle.fontSize)) : null;
   const head = (
     <>
       {stacked ? null : <IconBox icon={icon} tone={tone} small bare />}
       <View style={{ flex: 1, gap: 4 }}>
-        {stacked ? <IconBox icon={icon} tone={tone} small bare /> : null}
+        {/* C2.1 (papercuts-c2r 10): stacked, the glyph grows with the title and shares its leading edge. */}
+        {stacked ? <Icon name={icon} color={t.tones[tone].ink} scale={fontScale} /> : null}
         <Text
           accessibilityRole={collapsible ? undefined : "header"}
           {...titleProps}
@@ -230,7 +171,7 @@ export function Panel({
           </Text>
         ) : null}
       </View>
-      {collapsible && <Chevron size={20} color={t.muted} />}
+      {collapsible && <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />}
     </>
   );
   // C1.2: what the panel holds sits on its surface, so a fill nested there (a fold's header) takes `raised`.
@@ -370,8 +311,9 @@ export function Tile({
           alignItems: "center",
         }}
       >
-        <IconBox icon={icon} tone={tone} />
-        <ChevronRight size={17} color={c.ink} />
+        <IconBox icon={icon} tone={tone} scale={fontScale} />
+        {/* C2.1 (papercuts-c2r 5): the one chevron, muted; the crisis tile keeps its rose. */}
+        <Icon name="chevron-right" color={tone === "slate" ? t.muted : c.ink} />
       </View>
       <Txt bold size={tileTitleSize(title)}>
         {title}
@@ -498,6 +440,7 @@ export function SearchField({
   accessibilityLabel?: string;
 }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   // U4.7 fix 4: keyboard focus shows on the box (a 2 pt accent border), not as the browser's ring round the bare input.
   // The padding and the input's height give back the extra point on each side, so focus moves nothing.
   const [focused, setFocused] = useState(false);
@@ -515,7 +458,7 @@ export function SearchField({
         paddingHorizontal: focused ? 15 : 16,
       }}
     >
-      <Search color={t.muted} size={22} />
+      <Icon name="search" scale={fontScale} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
         ref={inputRef}

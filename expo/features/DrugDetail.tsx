@@ -24,7 +24,7 @@ import { AddToCase } from "./case/AddToCase";
 import { DoseToNotes } from "./case/DoseToNotes";
 import { catalog, type Entry } from "../content/catalog";
 import { wordFitCap } from "../content/toolLive";
-import { RelatedRow } from "./Discovery";
+import { RelatedRow, RelatedRows } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
 import { CITE_KEY } from "../content/citeLabel";
 import { Highlighted } from "./CaseChecklist";
@@ -109,7 +109,7 @@ function Sections({ children }: PropsWithChildren) {
   const t = useTheme();
   return (
     <View style={{ borderRadius: 22, backgroundColor: t.surface, overflow: "hidden" }}>
-      <PanelRows>{children}</PanelRows>
+      <PanelRows inset={16}>{children}</PanelRows>
     </View>
   );
 }
@@ -348,17 +348,19 @@ export default function DrugDetail(
       )}
       <DoseToNotes drug={drug} />
       {page.related.length > 0 && <Heading>Related references</Heading>}
-      {page.related
-        .map((r) => catalog.find((e) => e.id === r))
-        .filter((e) => !!e)
-        .map((e) => (
-          <RelatedRow key={e.id} entry={e} />
-        ))}
+      <RelatedRows>
+        {page.related
+          .map((r) => catalog.find((e) => e.id === r))
+          .filter((e) => !!e)
+          .map((e) => (
+            <RelatedRow key={e.id} entry={e} />
+          ))}
+      </RelatedRows>
       {/* S-149: what the two line openings mean, only where the second one is used. */}
       {comparesDose ? <Cite line={CITE_KEY} /> : null}
       <CitationPanel
         ids={page.sources}
-        icon={<SymbolGlyph icon="list" tone="slate" />}
+        icon={<SymbolGlyph icon="plan" tone="slate" />}
       />
     </Screen>
   );

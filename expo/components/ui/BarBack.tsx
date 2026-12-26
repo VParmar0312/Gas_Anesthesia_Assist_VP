@@ -2,7 +2,7 @@ import React from "react";
 import { Text } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { typeScale } from "../../constants/theme";
-import { ChevronLeft } from "./icons";
+import { Icon } from "./Icon";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE } from "./styles";
 import { useTheme } from "./theme";
 import { BAR_CAP_MARK, largeContent } from "./Txt";
@@ -30,7 +30,7 @@ export function BarBack({ onPress }: { onPress: () => void }) {
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <ChevronLeft color={t.accent} size={24} />
+      <Icon name="chevron-left" size={24} color={t.accent} />
       <Text maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE} style={{ color: t.accent, fontSize: typeScale.body.size }}>
         Back
       </Text>

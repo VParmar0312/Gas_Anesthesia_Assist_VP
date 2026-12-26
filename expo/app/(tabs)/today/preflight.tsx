@@ -129,7 +129,7 @@ export default function Preparation() {
             tone={groupItems[0].tone}
             icon={groupIcon[group] ?? "book"}
           >
-            <PanelRows>
+            <PanelRows bleed={16}>
               {groupItems.map(({ id, label }) => (
                 <Check
                   key={id}
@@ -198,7 +198,7 @@ export default function Preparation() {
             )}
           </>
         )}
-        <PanelRows>
+        <PanelRows bleed={16}>
           {checkout.map((i) => (
             <View key={i.id} style={{ paddingBottom: 8 }}>
               <Check
@@ -223,13 +223,13 @@ export default function Preparation() {
         onChange={setTypeLabel}
       />
       {room && (
-        <Panel title={`${room.label} room`} tone="slate" icon="list">
+        <Panel title={`${room.label} room`} tone="slate" icon="plan">
           {roomGroups.map((group) => {
             const groupItems = typeItems.filter((i) => i.group === group);
             return groupItems.length ? (
               <React.Fragment key={group}>
                 <Txt bold>{group}</Txt>
-                <PanelRows>
+                <PanelRows bleed={16}>
                   {groupItems.map(({ id, label }) => (
                     <Check
                       key={id}
@@ -264,8 +264,8 @@ export default function Preparation() {
         </Panel>
       )}
       {!!s.custom.length && (
-        <Panel title="Your local checks" tone="slate" icon="person">
-          <PanelRows>
+        <Panel title="Your local checks" tone="slate" icon="you">
+          <PanelRows bleed={16}>
             {s.custom.map((label, i) => (
               <Check
                 key={i}

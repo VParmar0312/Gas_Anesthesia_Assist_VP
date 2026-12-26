@@ -1,4 +1,4 @@
-import React, { useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { useCaseRouter } from "./case/usePageCase";
@@ -7,7 +7,6 @@ import { View, TextInput, Platform, useWindowDimensions, type TextStyle } from "
 import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
-import { ChevronRight, Search } from "../components/ui/icons";
 import { Icon } from "../components/ui/Icon";
 import { textWidth } from "../utils/factLines";
 import { OnSurface } from "../components/ui/Card";
@@ -174,11 +173,11 @@ export function EntryRow({
         gap: 12,
       })}
     >
-      {stacked ? null : <IconBox icon={icon} tone={tone} />}
+      {stacked ? null : <RowMark icon={icon} tone={tone} line={lines ? textRoles[hideKind ? "cardTitle" : "label"].lineHeight : undefined} />}
       <View style={{ flex: 1, gap: 4 }}>
         {stacked ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <IconBox icon={icon} tone={tone} small />
+            <RowMark icon={icon} tone={tone} />
             {!hideKind && (
               <Txt role="label" muted>
                 {entry.kind.toUpperCase()}
@@ -202,8 +201,8 @@ export function EntryRow({
       </View>
       {stacked ? null : (
         <View style={{ alignSelf: "center" }}>
-          {/* C2.R (S-863 item 3): the kit's chevron. A crisis row keeps its own until the crisis screens' unit (C9). */}
-          {tone === "slate" ? <Icon name="chevron-right" color={t.muted} /> : <ChevronRight size={18} color={t.tones[tone].ink} />}
+          {/* C2.1: the kit's one chevron, muted; a crisis row keeps its rose. */}
+          <Icon name="chevron-right" color={tone === "slate" ? t.muted : t.tones[tone].ink} />
         </View>
       )}
     </Pressable>
@@ -257,9 +256,9 @@ function CaseHit({
       })}
     >
       {/* U4.4 (S-088, D-60): slate like every row, told apart by the Log tab's glyph, not a case setup's clipboard. */}
-      {stacked ? null : <IconBox icon="notebook" tone={tone} />}
+      {stacked ? null : <RowMark icon="notebook" tone={tone} line={textRoles.cardTitle.lineHeight} />}
       <View style={{ flex: 1, gap: 4 }}>
-        {stacked ? <IconBox icon="notebook" tone={tone} small /> : null}
+        {stacked ? <RowMark icon="notebook" tone={tone} /> : null}
         <Txt role="cardTitle" numberOfLines={titleLines}>
           {title}
         </Txt>
@@ -516,7 +515,7 @@ function SearchPage() {
                 title="Nerve blocks"
                 subtitle="Volumes, images"
                 tone="slate"
-                icon="syringe"
+                icon="drugs"
                 plain
                 subtitleLines={tileLines}
                 onPress={() => setKind("block")}
@@ -563,7 +562,7 @@ function SearchPage() {
                 title="Nerve blocks"
                 detail="Volumes, images"
                 tone="slate"
-                icon="syringe"
+                icon="drugs"
                 onPress={() => setKind("block")}
               />
               <WayRow
@@ -675,7 +674,7 @@ function SearchPage() {
             <ShortcutRow
               title="Attending preferences"
               detail="What each attending asks for"
-              icon="person"
+              icon="you"
               onPress={() => router.push("/attending")}
             />
           </RowGroup>
@@ -745,7 +744,7 @@ function SearchPage() {
           <ShortcutRow
             title="Attending preferences"
             detail="What each attending asks for"
-            icon="person"
+            icon="you"
             onPress={() => router.push("/attending")}
           />
         </RowGroup>
@@ -788,13 +787,65 @@ function RowGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
   const plain = stackedRow(fontScale);
+  const slot = rowSlot(children);
   return (
     <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16 }}>
-      {/* C2.R (S-863 item 3): the hairline as the kit's RowGroup draws it: from the row's text (its icon box, 46, and the gap,
-          12) to the surface's edge (its 16 pt side). */}
-      <PanelRows inset={plain ? 0 : 58} bleed={plain ? 0 : 16}>{children}</PanelRows>
+      {/* C2.R (S-863 item 3): the hairline as the kit's RowGroup draws it: from the text of the group's rows (their icons'
+          one slot and the gap, 12) to the surface's edge (its 16 pt side). */}
+      <RowSlot.Provider value={slot}>
+        <PanelRows inset={plain ? 0 : slot + 12} bleed={plain ? 0 : 16}>{children}</PanelRows>
+      </RowSlot.Provider>
     </View>
   );
+}
+/** C2.1: the slot a row's icon stands in below AX1; a crisis row's square (IconBox) is wider. */
+const ROW_SLOT = 28;
+const CRISIS_SLOT = 46;
+const RowSlot = createContext(ROW_SLOT);
+/** One slot for a list's rows: the crisis square's width where one of them is a crisis protocol (`entry`), else the icon's. */
+function rowSlot(rows: React.ReactNode): number {
+  const crisis = React.Children.toArray(rows).some((row) => (row as { props?: { entry?: Entry } }).props?.entry?.kind === "crisis");
+  return crisis ? CRISIS_SLOT : ROW_SLOT;
+}
+/**
+ * C2.1: a page's own list of rows, so the text of every row starts at one edge, a crisis protocol's too. `crisis`: the rows
+ * stand under a list of crisis protocols (the crisis list's last row), so they take that list's slot.
+ */
+export function RelatedRows({ children, crisis = false }: { children: React.ReactNode; crisis?: boolean }) {
+  return <RowSlot.Provider value={crisis ? CRISIS_SLOT : rowSlot(children)}>{children}</RowSlot.Provider>;
+}
+/**
+ * C2.1 (S-853, S-860 item 5): a list row's leading icon: no square behind it, the muted ink, 20 pt in its list's
+ * slot (28 pt; 46 in a list that holds a crisis row, so every row's text starts at one edge); `line`
+ * is the leading of the row's first line, for a row whose icon stands beside that line, not in its middle. From AX1 (the
+ * row is stacked) it is bare, as large as the text asks (1x to 2x), and shares the text's leading edge (papercuts-c2r 9).
+ * A crisis row keeps its rose square until the crisis screens' unit (C9). `squareScale` grows that square with the text,
+ * for the one crisis row that stands in a list of bare icons (WayRow), so its icon is not the smallest there.
+ */
+function RowMark({ icon, tone, line, squareScale }: { icon: SymbolName; tone: Tone; line?: number; squareScale?: number }) {
+  const { fontScale } = useWindowDimensions();
+  const slot = useContext(RowSlot);
+  const stacked = stackedRow(fontScale);
+  if (tone !== "slate") return <IconBox icon={icon} tone={tone} small={stacked} scale={squareScale} />;
+  const mark = <Icon name={icon} scale={fontScale} />;
+  if (stacked) return mark;
+  return (
+    <View style={{ width: slot, height: line && line * fontScale, alignItems: "center", justifyContent: "center" }}>
+      {mark}
+    </View>
+  );
+}
+/**
+ * C2.1 (S-855 item 7): at the accessibility sizes the page's title drops to the card title's size, so a way in was as large
+ * as "Library" above it. Its label is drawn a step under it there (15 against 17, still over its 13 pt detail), and
+ * smaller only where its longest word would not fit the page; Txt shows a capped label in the Large Content Viewer.
+ */
+function useWayCap(title: string): number | undefined {
+  const { fontScale } = useWindowDimensions();
+  const room = usePageWidth() - 40;
+  if (!stackedRow(fontScale)) return undefined;
+  const { fontSize } = textRoles.cardTitle;
+  return Math.min((fontScale * typeScale.subhead.size) / fontSize, titleFitCap(title, room, fontSize) ?? fontScale);
 }
 /** U4.4 (S-088): favourites and recently opened, each a grouped list like the results. */
 function RowList({ entries, keyPrefix }: { entries: Entry[]; keyPrefix: string }) {
@@ -839,8 +890,8 @@ function WayRow({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      <IconBox icon={icon} tone={tone} small />
-      <Txt role="cardTitle">
+      <RowMark icon={icon} tone={tone} squareScale={fontScale} />
+      <Txt role="cardTitle" maxScale={useWayCap(title)}>
         {title}
       </Txt>
       {detailLines ? (
@@ -923,10 +974,10 @@ function ShortcutRow({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      {stacked ? null : <IconBox icon={icon} tone="slate" />}
+      {stacked ? null : <RowMark icon={icon} tone="slate" />}
       <View style={{ flex: 1, gap: 4 }}>
-        {stacked ? <IconBox icon={icon} tone="slate" small /> : null}
-        <Txt role="cardTitle">
+        {stacked ? <RowMark icon={icon} tone="slate" /> : null}
+        <Txt role="cardTitle" maxScale={useWayCap(title)}>
           {title}
         </Txt>
         <Txt role="secondary" muted numberOfLines={resultLines(fontScale, false, 1)}>
@@ -965,6 +1016,7 @@ function LibrarySearchField({
   inputRef: React.RefObject<SearchInput | null>;
 }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
   return (
     <View
@@ -979,7 +1031,7 @@ function LibrarySearchField({
         paddingHorizontal: focused ? 15 : 16,
       }}
     >
-      <Search color={t.muted} size={22} />
+      <Icon name="search" scale={fontScale} />
       <TextInput
         ref={inputRef}
         accessibilityLabel="Search names, aliases or topics"

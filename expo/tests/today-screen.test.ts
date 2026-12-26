@@ -40,20 +40,22 @@ test("U2.6: Today's filing pill shows whenever a case is ready to file, in slate
   assert.match(pill, /minHeight: 48,/, "still a full-size target");
   // U2.6 fix 2: the pill's words are its title alone ("1 case is ready to file"), then a chevron; no second "File".
   assert.doesNotMatch(pill.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<Txt[^>]*>\s*File\s*<\/Txt>/);
-  assert.match(flat(pill), /<Txt bold>\{reminder\.title\}<\/Txt> <\/View> (\{\/\*.*?\*\/\} )?<ChevronRight /);
+  assert.match(flat(pill), /<Txt bold>\{reminder\.title\}<\/Txt> <\/View> (\{\/\*.*?\*\/\} )?<View style=\{\{ marginTop: inset \}\}> <Icon name="chevron-right" color=\{t\.muted\} scale=\{fontScale\} \/> <\/View>/);
   // U2.6b fix 1: a full-width row led by its icon, then the title. S-141: ready to file is no hazard, so not the caution icon.
   assert.doesNotMatch(pill, /alignSelf: "flex-start"/, "the row spans the width");
   assert.doesNotMatch(pill, /maxWidth/);
-  assert.match(flat(pill), /<ClipboardCheck size=\{size\} color=\{t\.tones\.slate\.ink\}[^>]*\/> <View style=\{\{ flex: 1 \}\}> <Txt bold>\{reminder\.title\}<\/Txt>/);
-  assert.ok(pill.indexOf("<ClipboardCheck") < pill.indexOf("{reminder.title}"), "the icon comes first");
-  assert.match(src, /import \{ ChevronRight, ClipboardCheck \} from "\.\.\/components\/ui\/icons";/);
-  assert.doesNotMatch(pill, /<Icon /, "IconSize is 20 | 24 | 28; the strip's 18 goes through the Lucide icon itself");
+  // C2.1 (T-C2.1), table procedure: the strip's two icons were Lucide's own at 18 (ClipboardCheck, and ChevronRight in the text's
+  // ink); they are the kit's Icon at 20, the chevron muted, grown and placed as before.
+  assert.match(flat(pill), /<View style=\{\{ marginTop: inset \}\}> <Icon name="check" color=\{t\.tones\.slate\.ink\} scale=\{fontScale\} \/> <\/View> <View style=\{\{ flex: 1 \}\}> <Txt bold>\{reminder\.title\}<\/Txt>/);
+  assert.ok(pill.indexOf('<Icon name="check"') < pill.indexOf("{reminder.title}"), "the icon comes first");
+  assert.match(src, /import \{ Icon, scaledIconSize \} from "\.\.\/components\/ui\/Icon";/);
+  assert.doesNotMatch(src, /components\/ui\/icons"/, "no Lucide icon of its own");
   // U2.6b fix 2: both icons grow with the text as Icon.tsx scales a chip's mark, and sit on the title's first line.
   assert.match(pill, /const \{ fontScale \} = useWindowDimensions\(\);/);
-  assert.match(pill, /const size = Math\.round\(18 \* Math\.min\(2, Math\.max\(1, fontScale\)\)\);/);
+  assert.match(pill, /const size = scaledIconSize\(20, fontScale\);/);
   assert.match(pill, /const inset = Math\.max\(0, \(lineFor\(16\) \* fontScale - size\) \/ 2\);/);
   assert.match(pill, /alignItems: "flex-start",/);
-  assert.equal(flat(pill).split("size={size}").length - 1, 2, "both icons take the scaled size");
+  assert.deepEqual([...flat(pill).matchAll(/<Icon [^>]*>/g)].map((m) => / scale=\{fontScale\}/.test(m[0])), [true, true], "both icons take the scaled size");
   assert.equal(flat(pill).split("style={{ marginTop: inset }}").length - 1, 2, "both icons sit on the first line");
   assert.doesNotMatch(pill, /size=\{18\}/);
   // Where it sits: under the next case, inside the first private section.

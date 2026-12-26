@@ -1,7 +1,7 @@
 import React, { createContext, PropsWithChildren, ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { AX1, radius, rowFill, Tone } from "../../constants/theme";
-import { AlertCircle } from "./icons";
+import { Icon } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
 import { useTheme } from "./theme";
@@ -104,7 +104,7 @@ function ToneBar({ color, edge }: { color: string; edge: number }) {
   );
 }
 /**
- * U2.3c (S-077, D-60): the caution icon (symbols.caution, AlertCircle) in amber ink, for a Notice, an amber fold or an
+ * U2.3c (S-077, D-60): the caution icon (Icon's `caution`, S-130) in amber ink, for a Notice, an amber fold or an
  * amber card that is given no icon. It lives here, not in clinical.tsx, so Card and Appear need not import clinical.tsx
  * (which imports the ui index, and so them). It grows with the text size between 1x and 2x, as SymbolGlyph does; the
  * caller hides it from screen readers.
@@ -112,6 +112,5 @@ function ToneBar({ color, edge }: { color: string; edge: number }) {
 export function CautionGlyph() {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
-  const size = Math.round(20 * Math.min(2, Math.max(1, fontScale)));
-  return <AlertCircle size={size} color={t.tones.amber.ink} strokeWidth={1.8} />;
+  return <Icon name="caution" color={t.tones.amber.ink} scale={fontScale} />;
 }

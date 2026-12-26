@@ -950,7 +950,9 @@ test("S-179: a case that owes nothing shows the values the Log files, each sugge
   // only (400, 600, 700; tests/font-weights.test.ts), so the mark is regular (400): still under a label's semibold, so
   // the value it marks stays the hero.
   assert.match(row, /const ink = roles\(useTheme\(\)\)\[provenance\.suggested\.role\]\.ink;/);
-  assert.match(row, /<Sparkles size=\{scaledIconSize\(10, fontScale\)\} color=\{ink\} strokeWidth=\{2\} \/> <Text style=\{\{ color: ink, fontSize: typeScale\.footnote\.size, lineHeight: typeScale\.footnote\.line, fontWeight: "400" \}\}>\{provenanceText\("suggested"\)\}<\/Text>/);
+  // C2.1 (T-C2.1), table procedure: was `<Sparkles size={scaledIconSize(10, fontScale)}`; the smallest icon size, 16, still inside
+  // the 19 pt line, so a line with a suggestion is no taller than one without.
+  assert.match(row, /<Icon name="suggested" size=\{16\} color=\{ink\} scale=\{fontScale\} \/> <Text style=\{\{ color: ink, fontSize: typeScale\.footnote\.size, lineHeight: typeScale\.footnote\.line, fontWeight: "400" \}\}>\{provenanceText\("suggested"\)\}<\/Text>/);
   assert.doesNotMatch(row, /minHeight|rowGap|\bgap: (?!4,)|<ProvenanceTag\b/);
   assert.doesNotMatch(src, /<ProvenanceTag\b|<SuggestedMark\b/, "the mark is drawn by IncludeValues, never on a question");
 });

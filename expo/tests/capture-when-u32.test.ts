@@ -195,8 +195,11 @@ test("U3.2 fix: Paste is the field's borderless accessory, above the day; only t
   assert.match(text, /minHeight: glove \? metrics\.gloveTarget : 44,\s*minWidth: 44,/);
   assert.match(
     text,
-    /\{Platform\.OS === "ios" \? \(\s*<SystemSymbol name="doc\.on\.clipboard" size=\{17\} color=\{color\} fallback=\{<><\/>\} \/>\s*\) : null\}/,
+    // C2.1 (T-C2.1), table procedure: was SystemSymbol "doc.on.clipboard" at 17 with an empty fallback; the same symbol
+    // through the kit's Icon, growing with the word beside it.
+    /\{Platform\.OS === "ios" \? \(\s*<Icon name="paste" size=\{16\} color=\{color\} scale=\{fontScale\} \/>\s*\) : null\}/,
   );
+  assert.match(fileText("components/ui/Icon.tsx"), /\n  paste: \{ sf: "doc\.on\.clipboard", /);
   assert.match(text, /<Text style=\{\{ color, fontSize: typeScale\.callout\.size, fontWeight: "600" \}\}>\{title\}<\/Text>/);
   // Its failed read still says why, above the row, and is felt (AsyncButton's path).
   assert.match(text, /feel\("saveFailed"\);\s*onError\(/);

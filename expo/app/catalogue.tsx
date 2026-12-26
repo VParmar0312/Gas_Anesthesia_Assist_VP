@@ -50,8 +50,6 @@ import {
   SearchField,
   SymbolGlyph,
   Tile,
-  symbols,
-  type SymbolName,
 } from "../components/ui/clinical";
 import { CaseEditorSheet } from "../features/CaseEditorSheet";
 import { CautionGlyph } from "../components/ui/Card";
@@ -79,7 +77,6 @@ import {
   ToolChip,
   provenanceNames,
 } from "../components/flow";
-import { Pill, Stethoscope } from "../components/ui/icons";
 import { roleNames, roles, textRoles } from "../constants/theme";
 import { flagNames, flagSwitchesShown } from "../content/flags";
 import { setFlag, useFlags } from "../services/flags";
@@ -409,7 +406,7 @@ export default function Catalogue() {
 
       <Heading>Primitives</Heading>
       <Txt muted role="secondary">
-        Icons by meaning: SF Symbols on the iPhone, the Lucide set here. Sizes 20, 24 and 28.
+        Icons by meaning: SF Symbols on the iPhone, the Lucide set here. Sizes 16, 20, 24 and 28.
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         {iconNames.map((n) => (
@@ -417,10 +414,12 @@ export default function Catalogue() {
         ))}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <Icon name="book" size={16} />
         <Icon name="book" size={20} />
         <Icon name="book" size={24} />
         <Icon name="book" size={28} />
-        <SystemSymbol name="pills" size={20} color={t.muted} fallback={<Pill size={20} color={t.muted} />} />
+        <Icon name="done" size={24} color={t.text} status />
+        <SystemSymbol name="pills" size={20} color={t.muted} fallback={<Icon name="pill" />} />
       </View>
       <PressableScale
         accessibilityRole="button"
@@ -520,7 +519,7 @@ export default function Catalogue() {
       <Heading>Flowline: case to-do</Heading>
       <ChecklistSection
         title="Sample section"
-        icon={Pill}
+        icon="pill"
         done={doneCount}
         total={3}
         next="Second sample item"
@@ -555,7 +554,7 @@ export default function Catalogue() {
         )}
         <TodoItem text="Something to watch for, not to tick" from="attending" kind="know" />
       </ChecklistSection>
-      <ChecklistSection title="Collapsed section" icon={Stethoscope} done={1} total={4} next="The next unchecked item shows here" />
+      <ChecklistSection title="Collapsed section" icon="airway" done={1} total={4} next="The next unchecked item shows here" />
       <ChecklistSection title="Complete section" done={2} total={2} />
       <ChecklistSection title="Empty section is not drawn" done={0} total={0} />
 
@@ -631,7 +630,7 @@ export default function Catalogue() {
       <Progress label="Complete" value={5} total={5} />
       <Result label="Result" value="3 of 5" detail="A result card's detail line." />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {(Object.keys(symbols) as SymbolName[]).map((icon, i) => (
+        {iconNames.map((icon, i) => (
           <IconBox key={icon} icon={icon} tone={tones[i % tones.length]} small />
         ))}
       </View>

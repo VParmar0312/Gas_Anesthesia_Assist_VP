@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
-import { CheckMark } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { useNumeralFace } from "../ui/NumeralFace";
 import { metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
@@ -173,7 +173,7 @@ export function QuestionCard({
                 {isSuggested(v) ? <ProvenanceTag from="suggested" /> : null}
               </View>
               {on ? (
-                <CheckMark size={20} color={r.action.ink} strokeWidth={2.5} />
+                <Icon name="tick" color={r.action.ink} weight="semibold" />
               ) : null}
             </Pressable>
           );

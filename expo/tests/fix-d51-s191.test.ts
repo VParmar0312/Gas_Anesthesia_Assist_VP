@@ -89,6 +89,7 @@ test("S-191: the log sheet's card draws logSheetRows, and a row without a field 
   const card = flat(fileText("components/flow/LogConfirmCard.tsx"));
   assert.match(card, /const field = onEdit \? row\.field : undefined;/);
   assert.match(card, /if \(!field \|\| !onEdit\) return body;/);
-  assert.match(card, /\{field \? <ChevronRight /);
+  // C2.1 (T-C2.1), table procedure: was `{field ? <ChevronRight `; the kit's one chevron.
+  assert.match(card, /\{field \? <Icon name="chevron-right" color=\{t\.muted\} \/> : null\}/);
   assert.match(card, /\{row\.suggested \? <ProvenanceTag from="suggested" \/> : null\}/);
 });

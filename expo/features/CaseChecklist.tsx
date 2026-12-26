@@ -7,8 +7,8 @@
 import React, { useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { useCaseRouter } from "./case/usePageCase";
-import { AsyncButton, Check, Heading, Txt, checkSide, drawnUnit, useDoseRoom, usePageWidth, useTheme } from "../components/ui";
-import { Panel, symbols } from "../components/ui/clinical";
+import { AsyncButton, Check, Heading, Icon, Txt, checkSide, drawnUnit, useDoseRoom, usePageWidth, useTheme } from "../components/ui";
+import { Panel } from "../components/ui/clinical";
 import { CaseChecklist, citeList } from "../content/caseChecklists";
 import { sectionStyle } from "../content/sectionStyle";
 import { highlightParts, keepPlain, keepTogether, numberCap, spokenIfOpened } from "../utils/highlight";
@@ -143,7 +143,6 @@ export function Legend({ titles }: { titles: string[] }) {
     >
       {seen.map((s) => {
         // U2.3 (D-60 FR4): the chip draws its section's icon, so the key is read by icon and tag, not colour.
-        const Icon = symbols[s.icon];
         return (
           <View
             key={s.kind}
@@ -159,12 +158,7 @@ export function Legend({ titles }: { titles: string[] }) {
               paddingVertical: 4,
             }}
           >
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            >
-              <Icon size={14} color={t.tones[s.tone].ink} strokeWidth={1.8} />
-            </View>
+            <Icon name={s.icon} size={16} color={t.tones[s.tone].ink} />
             <Text
               style={{
                 color: t.tones[s.tone].ink,

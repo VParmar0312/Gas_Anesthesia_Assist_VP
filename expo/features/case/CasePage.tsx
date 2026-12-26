@@ -10,7 +10,7 @@
 import { casePrep, prepSummary, type PrepId } from "../../content/casePrep";
 import { View } from "react-native";
 import { Pressable } from "../Pressable";
-import { ChevronDown, ChevronUp } from "../../components/ui/icons";
+import { Icon } from "../../components/ui/Icon";
 import {
   caseRoomChecklist,
   caseRoomTypes,
@@ -353,7 +353,6 @@ function CasePrep({
   const [open, setOpen] = useState(false);
   const lines = casePrep(c, prefs, pairs);
   const left = lines.filter((l) => !l.done).length;
-  const Chevron = open ? ChevronUp : ChevronDown;
   const askNames = asks ? boardAskNames(c) : "";
   return (
     <>
@@ -376,7 +375,7 @@ function CasePrep({
           </Txt>
           {open ? <Txt role="body">{prepSummary(lines)}</Txt> : null}
         </View>
-        <Chevron size={18} color={t.muted} strokeWidth={2} />
+        <Icon name={open ? "chevron-up" : "chevron-down"} color={t.muted} />
       </Pressable>
       {askNames ? (
         <BoardAsksInline.Provider value={open ? "open" : "closed"}>

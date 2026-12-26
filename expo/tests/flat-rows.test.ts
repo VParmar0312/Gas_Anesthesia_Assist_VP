@@ -26,14 +26,16 @@ test("rule 2: Room preparation's checks are rows in their panel, not boxes insid
   const checks = prep.match(/<Check\b/g)?.length ?? 0;
   assert.equal(checks, 4, "the group, checkout, case-type and local checks");
   assert.equal(prep.match(/<Check (?:key=\{[^}]*\} )?flat\b/g)?.length, checks, "every check is a flat row");
-  assert.equal(prep.match(/<PanelRows>/g)?.length, checks, "each set of rows sits in PanelRows");
+  // C2.1 (T-C2.1), table procedure: was `<PanelRows>`; the hairline runs to the panel's edge, as RowGroup's (S-863 item 3).
+  assert.equal(prep.match(/<PanelRows bleed=\{16\}>/g)?.length, checks, "each set of rows sits in PanelRows");
 });
 
 test("rule 2: a case setup's tools are rows in their panel, not cards inside it", () => {
   const page = read("app/library/[id].tsx");
   const at = page.indexOf('title="Calculators and tools for this case"');
   const section = page.slice(at, page.indexOf("</Panel>", at));
-  assert.match(section, /<PanelRows> \{tools\.map\(\(e\) => \( <EntryRow key=\{e\.id\} entry=\{e\} flat \/> \)\)\} <\/PanelRows>/);
+  // C2.1 (T-C2.1), table procedure: was `<PanelRows>`; the hairline runs to the panel's edge, as RowGroup's (S-863 item 3).
+  assert.match(section, /<PanelRows bleed=\{16\}> \{tools\.map\(\(e\) => \( <EntryRow key=\{e\.id\} entry=\{e\} flat \/> \)\)\} <\/PanelRows>/);
   // The flat row draws no border and no radius of its own; the boxed row elsewhere is unchanged.
   const discovery = read("features/Discovery.tsx");
   // C1.2 (T-C1.2), table procedure: was `: { borderWidth: 1,` (followed by a 4 pt tone bar). The boxed row is a fill:

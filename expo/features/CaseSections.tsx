@@ -14,7 +14,7 @@ import { View, useWindowDimensions } from "react-native";
 import { Pressable } from "./Pressable";
 import type { CaseView } from "./case/caseView";
 import { Button, Choice, Field, Notice, Row, Txt, useTheme } from "../components/ui";
-import { scaledIconSize } from "../components/ui/Icon";
+import { Icon, type IconName } from "../components/ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { acgmeSpellingStore, myChecklistStore, preferencesStore, useStore } from "../services/data";
 import {
@@ -40,21 +40,6 @@ import {
 import { useIsFocused } from "expo-router";
 import { catalog } from "../content/catalog";
 import { entryRoute } from "./Discovery";
-import {
-  Activity,
-  CheckCircle2,
-  Info,
-  ClipboardList,
-  HeartPulse,
-  Layers,
-  NotebookPen,
-  ShieldAlert,
-  Syringe,
-  User,
-  Wind,
-  Zap,
-  type LucideIcon,
-} from "../components/ui/icons";
 import { basisParts, itemBasis } from "../content/caseBasis";
 import {
   DEPTH_LABEL,
@@ -92,18 +77,18 @@ import {
   sectionsCompleted,
 } from "./caseMotion";
 
-const ICON: Record<TodoSection, LucideIcon> = {
-  preop: ClipboardList,
-  room: Layers,
-  airway: Wind,
-  drugs: Syringe,
-  lines: Activity,
-  blocks: Zap,
-  conduct: HeartPulse,
-  attending: User,
-  watch: ShieldAlert,
-  postop: CheckCircle2,
-  other: NotebookPen,
+const ICON: Record<TodoSection, IconName> = {
+  preop: "plan",
+  room: "layers",
+  airway: "airway",
+  drugs: "drugs",
+  lines: "activity",
+  blocks: "mechanism",
+  conduct: "heart",
+  attending: "you",
+  watch: "crisis",
+  postop: "postop",
+  other: "notebook",
 };
 
 /** S-054: an item added from a Library, drug or tool page opens that page from the case in one tap. */
@@ -705,7 +690,9 @@ function BasisLine({ basis }: { basis: string }) {
             {short}
           </Txt>
         </View>
-        <Info size={stacked ? scaledIconSize(16, fontScale) : 16} color={t.muted} strokeWidth={2} style={{ flexShrink: 0 }} />
+        <View style={{ flexShrink: 0 }}>
+          <Icon name="info" size={16} color={t.muted} scale={stacked ? fontScale : 1} />
+        </View>
       </Pressable>
       {open ? (
         <Txt muted role="secondary">

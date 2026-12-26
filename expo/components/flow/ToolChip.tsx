@@ -2,7 +2,7 @@ import React from "react";
 import { Text } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { useGlove, useTheme } from "../ui";
-import { BookOpen, Calculator, ChevronRight } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { provenance } from "./model";
 
@@ -76,11 +76,7 @@ export function ToolChip({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      {opens === "page" ? (
-        <BookOpen size={15} color={c.ink} strokeWidth={2} />
-      ) : (
-        <Calculator size={15} color={c.ink} strokeWidth={2} />
-      )}
+      <Icon name={opens === "page" ? "book" : "calculator"} size={16} color={c.ink} />
       <Text
         style={{
           color: t.text,
@@ -96,7 +92,7 @@ export function ToolChip({
           · {tail}
         </Text>
       ) : null}
-      <ChevronRight size={15} color={t.muted} strokeWidth={2} />
+      <Icon name="chevron-right" color={t.muted} />
     </Pressable>
   );
 }

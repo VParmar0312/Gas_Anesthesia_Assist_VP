@@ -28,9 +28,9 @@ export interface SectionStyle {
     | "activity"
     | "layers"
     | "caution"
-    | "done"
-    | "list"
-    | "person"
+    | "postop"
+    | "plan"
+    | "you"
     | "check";
   tag: string;
 }
@@ -63,13 +63,13 @@ export const SECTION_STYLES: Record<SectionKind, SectionStyle> = {
     tag: "Positioning",
   },
   watch: { kind: "watch", tone: "amber", icon: "caution", tag: "Watch for" },
-  after: { kind: "after", tone: "slate", icon: "done", tag: "After the case" },
+  after: { kind: "after", tone: "slate", icon: "postop", tag: "After the case" },
   // W-05: the case's own phases, named by where the items came from.
-  plan: { kind: "plan", tone: "slate", icon: "list", tag: "Your plan" },
+  plan: { kind: "plan", tone: "slate", icon: "plan", tag: "Your plan" },
   attending: {
     kind: "attending",
     tone: "slate",
-    icon: "person",
+    icon: "you",
     tag: "Attending asks",
   },
   mine: { kind: "mine", tone: "slate", icon: "check", tag: "Yours" },

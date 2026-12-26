@@ -8,14 +8,7 @@ import { chooseShell, NATIVE_SHELL, type Shell } from "../../content/shell";
 import { useClassicShell, useNativeShellPossible } from "../../services/shell";
 import { preferencesStore, useStoreSelect } from "../../services/data";
 import { useOrChrome } from "../../components/shell/orChrome";
-import {
-  CalendarDays,
-  ClipboardList,
-  HeartPulse,
-  NotebookPen,
-  BookOpen,
-} from "../../components/ui/icons";
-import { useGlove, useTheme } from "../../components/ui";
+import { Icon, useGlove, useTheme } from "../../components/ui";
 import { crashProbe } from "../../features/dev/crashProbe";
 
 /**
@@ -70,18 +63,14 @@ export default function Layout() {
         name="today"
         options={{
           title: "Today",
-          tabBarIcon: ({ color, size }) => (
-            <CalendarDays color={color} size={size} />
-          ),
+          tabBarIcon: ({ color }) => <Icon name="calendar" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="plan"
         options={{
           title: "Plan",
-          tabBarIcon: ({ color, size }) => (
-            <ClipboardList color={color} size={size} />
-          ),
+          tabBarIcon: ({ color }) => <Icon name="plan" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -89,7 +78,7 @@ export default function Layout() {
         options={{
           title: "OR",
           tabBarAccessibilityLabel: "OR: your case now, crisis protocols and tools",
-          tabBarIcon: ({ size }) => <HeartPulse color={room ? dim.danger : t.danger} size={size} />,
+          tabBarIcon: () => <Icon name="heart" size={24} color={room ? dim.danger : t.danger} />,
           // U4.2 fix (S-086): the bar reads the focused tab's options, so these apply only while OR is in front.
           ...(room
             ? {
@@ -104,18 +93,14 @@ export default function Layout() {
         name="log"
         options={{
           title: "Log",
-          tabBarIcon: ({ color, size }) => (
-            <NotebookPen color={color} size={size} />
-          ),
+          tabBarIcon: ({ color }) => <Icon name="notebook" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="library"
         options={{
           title: "Library",
-          tabBarIcon: ({ color, size }) => (
-            <BookOpen color={color} size={size} />
-          ),
+          tabBarIcon: ({ color }) => <Icon name="book" size={24} color={color} />,
         }}
       />
     </Tabs>

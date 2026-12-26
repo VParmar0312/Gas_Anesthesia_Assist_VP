@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Animated, Platform, type ViewStyle } from "react-native";
-import { ChevronDown } from "../ui/icons";
+import { Icon } from "../ui/Icon";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { metrics } from "../../constants/theme";
 import { assembleDelay } from "../../features/caseMotion";
@@ -13,7 +13,7 @@ import { assembleDelay } from "../../features/caseMotion";
 const native = Platform.OS !== "web";
 
 /** One chevron that turns 0 → 180 degrees as its section opens, instead of swapping an up and a down glyph. */
-export function TurnChevron({ open, size, color }: { open: boolean; size: number; color: string }) {
+export function TurnChevron({ open, color }: { open: boolean; color: string }) {
   const reduced = useReducedMotion();
   const [turn] = useState(() => new Animated.Value(open ? 1 : 0));
   useEffect(() => {
@@ -30,7 +30,7 @@ export function TurnChevron({ open, size, color }: { open: boolean; size: number
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
   return (
     <Animated.View accessible={false} style={{ transform: [{ rotate }] }}>
-      <ChevronDown size={size} color={color} strokeWidth={2} />
+      <Icon name="chevron-down" color={color} />
     </Animated.View>
   );
 }

@@ -10,7 +10,7 @@ import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { useCaseRouter } from "./case/usePageCase";
 import { useGlove, useTheme } from "../components/ui";
-import { ChevronRight } from "../components/ui/icons";
+import { Icon } from "../components/ui/Icon";
 import { ToolChip } from "../components/flow";
 import { metrics, roles, typeScale } from "../constants/theme";
 import { catalog } from "../content/catalog";
@@ -113,7 +113,7 @@ function AllToolsChip({ title, onPress }: { title: string; onPress: () => void }
       >
         {title}
       </Text>
-      <ChevronRight size={15} color={t.muted} strokeWidth={2} />
+      <Icon name="chevron-right" color={t.muted} />
     </Pressable>
   );
 }

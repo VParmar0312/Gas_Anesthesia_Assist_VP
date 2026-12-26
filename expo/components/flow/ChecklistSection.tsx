@@ -2,7 +2,7 @@ import React, { PropsWithChildren, useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
-import { type LucideIcon } from "../ui/icons";
+import { Icon, type IconName } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { useNumeralFace } from "../ui/NumeralFace";
 import { useDoseRoom } from "../ui/Txt";
@@ -21,7 +21,7 @@ import { TurnChevron } from "./SectionMotion";
  */
 export function ChecklistSection({
   title,
-  icon: Icon,
+  icon,
   done,
   total,
   next,
@@ -35,7 +35,7 @@ export function ChecklistSection({
   children,
 }: PropsWithChildren<{
   title: string;
-  icon?: LucideIcon;
+  icon?: IconName;
   done: number;
   total: number;
   /** Items to keep in mind, which have no checkbox. A section of only these is drawn, with their count. */
@@ -103,7 +103,7 @@ export function ChecklistSection({
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
             >
-              {Icon ? <Icon size={18} color={ink} strokeWidth={2} /> : null}
+              {icon ? <Icon name={icon} color={ink} weight="medium" /> : null}
               <Text
                 style={{
                   flex: 1,
@@ -115,7 +115,7 @@ export function ChecklistSection({
               >
                 {title}
               </Text>
-              <TurnChevron open={open} size={18} color={t.muted} />
+              <TurnChevron open={open} color={t.muted} />
             </View>
           </Pressable>
           <Text

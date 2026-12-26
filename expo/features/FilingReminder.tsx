@@ -13,7 +13,7 @@ import { Revealed } from "./Refused";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { Button, Choice, Notice, sentence, Txt, useTheme } from "../components/ui";
-import { ChevronRight, ClipboardCheck } from "../components/ui/icons";
+import { Icon, scaledIconSize } from "../components/ui/Icon";
 import { lineFor } from "../constants/theme";
 import { logView } from "../content/onboarding";
 import { FOREGROUND_NOTICE } from "../content/foregroundNotice";
@@ -231,9 +231,9 @@ export function FilingStrip() {
   const { fontScale } = useWindowDimensions();
   const reminder = useTodayReminder();
   if (!reminder) return null;
-  // U2.6b: both icons grow with the text, between 1x and 2x as Icon.tsx scales a chip's mark, and sit centred on the
+  // U2.6b: both icons grow with the text, between 1x and 2x (Icon's scale), and sit centred on the
   // title's first line (callout leading scaled the same way), so a two-line title at the largest sizes keeps them up top.
-  const size = Math.round(18 * Math.min(2, Math.max(1, fontScale)));
+  const size = scaledIconSize(20, fontScale);
   const inset = Math.max(0, (lineFor(16) * fontScale - size) / 2);
   return (
     <Pressable
@@ -257,12 +257,16 @@ export function FilingStrip() {
       })}
     >
       {/* Decorative: the title carries the meaning. */}
-      <ClipboardCheck size={size} color={t.tones.slate.ink} strokeWidth={2} style={{ marginTop: inset }} />
+      <View style={{ marginTop: inset }}>
+        <Icon name="check" color={t.tones.slate.ink} scale={fontScale} />
+      </View>
       <View style={{ flex: 1 }}>
         <Txt bold>{reminder.title}</Txt>
       </View>
       {/* U2.6 fix: the title already says "ready to file"; the chevron alone marks it as a way in. */}
-      <ChevronRight size={size} color={t.text} style={{ marginTop: inset }} />
+      <View style={{ marginTop: inset }}>
+        <Icon name="chevron-right" color={t.muted} scale={fontScale} />
+      </View>
     </Pressable>
   );
 }
