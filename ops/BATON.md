@@ -13,15 +13,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c1 (started 25 Dec 2026 18:07 UTC on the owner's word: Start and complete session C1) |
-| Updated | 2026-12-26 UTC, C1.3 committed (not yet gated) |
+| Updated | 2026-12-26 UTC, round 4 gate green at 604b52bf |
 | Branch | claude/craft-c1 (from main ad6bcd67) |
-| Last pushed commit | this commit: C1.3 (type and rhythm, with the two C1.2 points). Before it: ad41b6d2; main is 7b8f7810 (rounds 1 to 3) |
+| Last pushed commit | this commit (records after the round 4 gate). Before it: 604b52bf (C1.3); main is fast-forwarded to this commit |
 | Last reviewed commit | f634e04e: an independent read of ad6bcd67..f634e04e (C1.R and C1.0) found no code fault and two record faults, fixed in this commit (GAS2-C1-1 written, S-849). C1.1 was reviewed three times as a patch |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 474a95e2 (scratch/ultracode/c1/gate/r3: tests 4,187, e2e 208, journeys 19 OK); e2e can fail once under load (filing-stuck, a navigation race) and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C1.3 in progress: applied and pushed on the session branch after seven review rounds; round 4 gate and native check not run. T-C1.2 closes with it (its two critic points are in this commit) |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 604b52bf (scratch/ultracode/c1/gate/r4b: tests 4,222, e2e 208); e2e can fail once under load and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
+| Row in hand | T-C1.3 in progress: gated green, native check running (scratch/ultracode/c1/native/r4-c13). T-C1.4 building in scratch/ultracode/wt/c1-4 (with S-854 and the lock-card bar as its step 0) |
 | Next step | Craft session c1, round 4: gate at this commit, native check on the simulators, mark T-C1.2, T-C1.3, S-123, S-131, S-135, S-830 done on a green gate, fix S-854 and the lock-card bar, fast-forward main; then R5 C1.4 (brief scratch/ultracode/c1/scout/c1-4.json). K1 has not run |
 | Uncommitted intentions | None in the checkout |
-| Owner items waiting | Top of ops/OWNER-REVIEW.md: GAS2-C1-1 (review-status wording), then the C0b list (GAS2-C0B-1 to 6 on their defaults so far, the iOS 18 runtime, phone checks), then the C0a list (Build 0, GAS2-C0A-1, Maestro) |
+| Owner items waiting | Top of ops/OWNER-REVIEW.md: GAS2-C1-1 to GAS2-C1-5 (review-status wording, long titles at the largest text, three highlighted doses, 1 Jan, bold on crisis pages), then the C0b list, then the C0a list |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note

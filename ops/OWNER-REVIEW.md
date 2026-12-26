@@ -34,6 +34,32 @@ Anticoagulation page's amber notice (the rest of that notice is word for word as
    (a) leave it; (b) give the sentence you want. If nothing is decided: all five stay as they are until C8.7 and
    C10.3 rebuild those screens, where any new sentence is shown to you first.
 
+**GAS2-C1-2: a long screen title at the largest text sizes (rows S-131, S-857; tied to GAS2-U16-1).** Where: every
+screen title, at accessibility text sizes only. Built in C1.3: a title whose longest word cannot fit the page is drawn
+smaller so the word stays whole, never under 30 pt. On an iPhone SE at the largest size that is 404 of 665 Library
+titles; the lap chole setup title is 39 px above 57 px text. Choices: (a) whole word, smaller title (built); (b) full
+size and let a long word split, as before. If nothing is decided: (a). Look at it on a phone with and without Bold
+Text: the letter widths were measured in a browser on the Mac, not on a phone.
+
+**GAS2-C1-3: which number is highlighted on three drug lines (row S-123). For you or an attending.** No dose text
+changed; only which number is drawn large and which is the page's chip.
+1. Gabapentin ("no more than 300 mg PO ... (100–300 mg over 65 years)"): before, 300 mg was the highlighted dose. Now
+   no number is highlighted and the page has no chip, because both amounts are limits. Choices: (a) none (built);
+   (b) highlight 100–300 mg.
+2. Albuterol: the chip is "4–6 puffs" (the inhaler row), was "2.5 mg" (the nebulizer row). Ipratropium's adult inhaler
+   row has no strength in brackets, so its chip is still the nebulizer's "0.5 mg": the two sibling pages differ.
+   Choices: (a) keep as built; (b) the first mg dose is always the chip.
+If nothing is decided: (a) for both.
+
+**GAS2-C1-4: "1 Jan" for "1 January" (row S-135).** Where: the note shown when suggestions are paused for the month.
+It now reads "Suggestions paused for this month; they resume 1 Jan. Everything on the phone still works." because the
+app has one date formatter. Choices: (a) keep; (b) the long month back in this sentence. If nothing is decided: (a).
+
+**GAS2-C1-5: bold text on crisis pages (row T-C1.3).** Everywhere else the app's bold went from weight 700 to 600. On
+crisis pages it stays 700, and crisis dose lines break exactly as before at every text size, because no C1 unit may
+change a crisis page. Choices: (a) crisis keeps 700 until the crisis units (C9) decide under their own picture tests
+(built); (b) crisis takes 600 with the rest in C9. If nothing is decided: (a).
+
 ## Ranked list for the owner • after craft session C0b (spikes) • 25 December 2026
 
 This list goes above the C0a list, which follows it unchanged and still holds (Build 0, GAS2-C0A-1, Maestro and the
