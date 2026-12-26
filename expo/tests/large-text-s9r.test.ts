@@ -34,7 +34,7 @@ const at = <T,>(scale: number, f: () => T): T => {
 };
 const cap = (scale: number | undefined) => ({ cap: scale });
 const colours: any = new Proxy({}, { get: (_, k) => (typeof k === "string" ? colours : undefined) });
-const UI = { usePageWidth: () => PAGE, useTheme: () => colours, useRoleProps: () => ({}), PressableScale: "PressableScale" };
+const UI = { usePageWidth: () => PAGE, useTheme: () => colours, useGlove: () => false, useRoleProps: () => ({}), PressableScale: "PressableScale" };
 const TXT = { capAt: cap };
 
 const card = (t: TestContext) => screen("components/flow/CaseCard.tsx", app(t), {

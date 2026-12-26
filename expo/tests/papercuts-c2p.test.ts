@@ -37,17 +37,27 @@ const CASE = {
   title: "Lap chole", when: "Tomorrow", facts: ["General", "ASA 2", "Attending B"], stage: "prep", done: 0, total: 17, onPress() {},
   next: "CBC; type and screen for recurrent or chronic disease (adhesions, bleeding when acutely inflamed)",
 };
-const card = (t: TestContext, scale: number, props: object, page = 375) =>
+const card = (t: TestContext, scale: number, props: object, page = 375, glove = false) =>
   at(scale, () =>
     screen("components/flow/CaseCard.tsx", app(t), {
-      "components/ui": kit(page), "components/ui/Txt": { capAt: () => ({}) }, "components/flow/model": flowModel,
+      "components/ui": { ...kit(page), useGlove: () => glove }, "components/ui/Txt": { capAt: () => ({}) }, "components/flow/model": flowModel,
       "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 }, "components/ui/usePageWidth": { usePageWidth: () => page },
     }).draw("CaseCard", { ...CASE, ...props }),
   );
 
-test("papercut 3: the hero's next step has a third line; a card in a list keeps two", (t) => {
-  const lines = (size?: string) => text(card(t, 1, { size }), /^Next: /)[0].props.numberOfLines;
-  assert.deepEqual([lines("hero"), lines()], [3, 2]);
+test("papercut 3: the hero's next step has a third line where it leaves Today's Crisis chip whole; a card in a list keeps two", (t) => {
+  const lines = (scale: number, glove: boolean, size?: string) => text(card(t, scale, { size }, 375, glove), /^Next: /)[0].props.numberOfLines;
+  const at = (height: number) => {
+    textSize.height = height;
+    try {
+      return [lines(1, false, "hero"), lines(1, true, "hero"), lines(1.118, false, "hero"), lines(1.235, false, "hero"), lines(1, false)];
+    } finally {
+      textSize.height = 667;
+    }
+  };
+  // An iPhone SE: glove mode or larger text put the chip under the tab bar with a third line (seen on its simulator).
+  assert.deepEqual(at(667), [3, 2, 2, 2, 2]);
+  assert.deepEqual(at(874), [3, 3, 3, 3, 2], "an iPhone 17 Pro has the room");
 });
 
 test("papercut 17: at large text the count is said in words, once, after the facts; the sides are the page's unless a word needs them", (t) => {

@@ -186,7 +186,9 @@ test("S-045: the hero's Next line is the first thing to do, not a profile of the
   const card = readFileSync(join(__dirname, "../components/flow/CaseCard.tsx"), "utf8").replace(/\s+/g, " ");
   // U1.6 (S-013): the line takes the secondary role (13/19) instead of a raw size; still two lines for Next.
   // C2.P (papercuts-c2r 3), table procedure: was two on every card; three on the hero, two in the list.
-  assert.match(card, /numberOfLines=\{hero \? 3 : 2\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}> Next: \{next\}/);
+  // Round 3 of C2, table procedure: three on the hero only where Crisis stays whole (papercuts-c2p.test.ts, papercut 3).
+  assert.match(card, /const nextLines = hero && \(height >= TALL_WINDOW \|\| \(fontScale <= 1 && !glove\)\) \? 3 : 2;/);
+  assert.match(card, /numberOfLines=\{nextLines\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}> Next: \{next\}/);
 });
 
 test("S-120 (U1.6c): at large text the case card's done/total count sits under the title, never squeezing it", () => {

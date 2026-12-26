@@ -14,7 +14,8 @@ import ts from "typescript";
 import { IosStorage, type Disk } from "./iosStorage";
 
 /** The text size the screens are drawn at; a test that changes it puts 1 back. */
-export const textSize = { scale: 1 };
+/** The window a test draws in: its text size, and its height (an iPhone SE unless it says otherwise). */
+export const textSize = { scale: 1, height: 667 };
 
 type Node = { type: unknown; props: Record<string, any>; key?: unknown };
 const element = (type: unknown, props: object, key?: unknown) => ({ type, props, key });
@@ -156,7 +157,7 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       Keyboard: { dismiss() {}, addListener: () => ({ remove() {} }), metrics: () => undefined },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },
       StyleSheet: { create: (x: unknown) => x, hairlineWidth: 1 },
-      useWindowDimensions: () => ({ width: 375, height: 667, fontScale: textSize.scale }),
+      useWindowDimensions: () => ({ width: 375, height: textSize.height, fontScale: textSize.scale }),
     }),
     "services/haptics": { feel: () => {} },
     "services/data": {

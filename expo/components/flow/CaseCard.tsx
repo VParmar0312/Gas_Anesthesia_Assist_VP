@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { type GestureResponderEvent, Text, View, useWindowDimensions } from "react-native";
-import { PressableScale, usePageWidth, useRoleProps, useTheme } from "../ui";
+import { PressableScale, useGlove, usePageWidth, useRoleProps, useTheme } from "../ui";
 import { capAt } from "../ui/Txt";
 import { useNumeralFace } from "../ui/NumeralFace";
 import { useLeading } from "../ui/useLeading";
@@ -15,6 +15,13 @@ import { owedLine, stageRole, wantsSwipe, type CaseStage } from "./model";
 
 /** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
 const COUNT_UNDER_SCALE = 1.6;
+
+/**
+ * C2.P (round 3, seen on the SE simulator): under this window height (an iPhone SE is 667 pt) the hero's third line of Next
+ * pushed Today's Crisis chip 14 pt under the tab bar in glove mode, and as far at 1.24x text. There it has the third line
+ * only at the default size without glove mode, where the chip is whole.
+ */
+const TALL_WINDOW = 700;
 
 /**
  * One case, at a glance (04 §5.1): when, title, up to four facts, progress, and one line saying what it needs or
@@ -79,7 +86,9 @@ export function CaseCard({
   const hero = size === "hero";
   // U1.6 (S-013): the title takes the cardTitle role (17/25, 600; no cap at AX1 and up, GAS2-U16-1 (a)). The hero card
   // keeps title2 22/28 below AX1 and drops to the cardTitle size at AX1 and up, as screen and section titles do.
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, height } = useWindowDimensions();
+  const glove = useGlove();
+  const nextLines = hero && (height >= TALL_WINDOW || (fontScale <= 1 && !glove)) ? 3 : 2;
   // S-421: what a case needs wraps there too: "Needs: anes…" named nothing.
   const large = fontScale >= ACCESSIBILITY_SCALE;
   if (large) wrap = true;
@@ -224,8 +233,8 @@ export function CaseCard({
           <Text style={{ ...textRoles.secondary, color: t.muted }}>Next: {next}</Text>
         ) : next && !compact ? (
           // S-045: two lines, so an item that opens with its condition still shows the action after the colon. C2.P
-          // (papercuts-c2r 3): three on the hero, whose step was cut in mid-phrase on an iPhone SE and Pro.
-          <Text numberOfLines={hero ? 3 : 2} style={{ ...textRoles.secondary, color: t.muted }}>
+          // (papercuts-c2r 3): three on the hero, whose step was cut in mid-phrase on an iPhone SE and Pro, where it fits.
+          <Text numberOfLines={nextLines} style={{ ...textRoles.secondary, color: t.muted }}>
             Next: {next}
           </Text>
         ) : null}
