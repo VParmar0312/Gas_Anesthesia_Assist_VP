@@ -26,6 +26,8 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
+// S-858: a failing assert.ok with no message is reported at once, not after minutes.
+import "./assertGuard.cjs";
 
 const ROOT = resolve(__dirname, "../..");
 const real = createRequire(__filename);

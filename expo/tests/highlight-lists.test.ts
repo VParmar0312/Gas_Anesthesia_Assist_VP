@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { doseChipSpan, doseLineParts, doseLineRuns, highlightParts, keepTogether } from "../utils/highlight";
 import { checkedDrugs } from "../content/drugChecks";
 import { allDrugs } from "../content/appstore/drugs.v1";
@@ -87,6 +88,51 @@ test("S-123: a range after a written ceiling is a limit, never the hero or the c
   assert.match(gabapentin, /^Periop premedication: no more than 300 mg PO in most opioid-naive patients \(100–300 mg over 65 years\)/);
   assert.deepEqual(kinds(gabapentin), ["300:numeral", "100–300:numeral"]);
   assert.equal(doseChipSpan(gabapentin), null);
+});
+
+test("S-861: every amount of a list that a written ceiling opens is a limit, not only the first; anything that ends the list ends the limit", () => {
+  // The line the review named (content/electrolyteDisorders.ts): the second ceiling was the hero and the chip.
+  const potassium = "up to 8 mEq/h peripherally, 10–20 mEq/h centrally with ECG";
+  assert.deepEqual(kinds(potassium), ["8:numeral", "10–20:numeral"]);
+  assert.equal(doseChipSpan(potassium), null);
+  for (const list of [
+    "max 2 mg IV, 4 mg IM or 6 mg PO",
+    "no more than 1 mg/kg in children, and 50 mg in adults",
+    "Maximum 4 mg (2 mg over 65 years), 8 mg with monitoring",
+    "0.5 mL, up to 2 mL/h, 4 mL/h or 6 mL/h",
+    "up to 2, 4 or 8 mg",
+    "max. 10 mg/day, 20 mg/day in severe pain",
+    "up to 4 puffs, 2.5 mg nebulized",
+  ]) {
+    // Only an amount before the ceiling can be the dose.
+    const first = list.startsWith("0.5 mL") ? ["0.5"] : [];
+    assert.deepEqual(doseLineParts(list).filter((p) => p.kind === "hero").map((p) => p.text), first, list);
+    assert.equal(doseChipSpan(list)?.chip.value, first[0], list);
+    assert.equal(doseLineParts(list).map((p) => p.text).join(""), list);
+  }
+  // The list has ended: the next amount is the dose, as it was.
+  for (const [text, dose] of [
+    ["up to 8 mEq/h peripherally; 10–20 mEq/h centrally", "10–20"],
+    ["up to 2 mg IV, then 0.5 mg every 5 min", "0.5"],
+    ["up to 2 mg IV, usual 0.5 mg", "0.5"],
+    ["max 2 mg. 0.5 mg IV", "0.5"],
+    ["max 4 mg: 1 mg IV", "1"],
+    ["(max 4 mg, 6 mg IM) 1 mg IV", "1"],
+    ["max 4 mg IV\n1 mg, 2 mg", "1"],
+    // A ceiling that is no amount of drug: a count, a weight, a time.
+    ["repeat up to 3 times, 2 mg IV", "2"],
+    ["up to 50 kg, 2 mg IV", "2"],
+    ["over up to 10 min, 5 mg IV", "5"],
+  ])
+    assert.deepEqual([kinds(text).filter((k) => k.endsWith(":hero")), doseChipSpan(text)?.chip.value], [[`${dose}:hero`], dose], text);
+  // One dose string of a drug page holds such a list today (neostigmine's label maximum), after its dose: the dose is
+  // still the hero, so the rule changes no page.
+  const listed = /\b(?:no more than|max(?:imum)?\.?|up to)\s+[\d.,–-]+\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)\b[^;:()\n]*?(?:,| and| or) \d[\d.,–-]*\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)\b/i;
+  assert.match(potassium, listed);
+  assert.deepEqual(
+    everyDoseLine().filter((t) => listed.test(t)).map((t) => [kinds(t).find((k) => k.endsWith(":hero")), t.slice(t.lastIndexOf("("))]),
+    [["0.015–0.03:hero", "(label maximum 0.07 mg/kg or 5 mg, whichever is less)"]],
+  );
 });
 
 test("S-123: a count of puffs, tablets or drops with its strength in brackets is the dose; the strength is not", () => {

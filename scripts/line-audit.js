@@ -5,7 +5,13 @@
  * Run from the repo root after `npx expo export --platform web`:
  *   node scripts/line-audit.js expo/dist blocks.json out.json [page ...]
  * Prints the distribution of lines per block and the blocks over 2 lines; writes every measurement to out.json.
- * Closed sections are opened before measuring (S-032); blocks still not found are listed (first 20).
+ * Closed sections are opened before measuring (S-032). A block and a drawn text are compared as words: runs of spaces
+ * are one space, and the marks the app draws so a line breaks well (U+2060 between a range's numbers, U+200B, neither of
+ * them a space) are left out of both (S-864: with them in, 2,235 of 13,588 blocks on the screen read as not found).
+ * Every block still not found is listed, with where its words are:
+ *   inside      the block is part of one longer drawn text (a drug's "Brand · Category" line);
+ *   in pieces   the page draws it as several texts, one after another (a dose sentence as one row per use);
+ *   not drawn   its words are not on the page in that order: read the page.
  * Measuring only; nothing in the app changes.
  */
 const http = require("http"),
@@ -16,7 +22,8 @@ const { chromium } = require("playwright");
 const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
 const [dist, blocksFile, outFile, ...only] = process.argv.slice(2);
 const blocks = JSON.parse(fs.readFileSync(blocksFile, "utf8"));
-const norm = (s) => s.replace(/\s+/g, " ").trim();
+/** A text as words: U+2060 and U+200B left out, runs of spaces (no-break ones too) one space. */
+const norm = (s) => s.replace(/[\u2060\u200B]/g, "").replace(/\s+/g, " ").trim();
 const pages = [...new Set(blocks.map((b) => b.page))].filter(
   (p) => !only.length || only.includes(p),
 );
@@ -93,14 +100,19 @@ const srv = http
       });
       const byText = new Map();
       for (const s of seen) {
-        const k = s.text.replace(/\s+/g, " ").trim();
+        const k = norm(s.text);
         if (!byText.has(k)) byText.set(k, s.lines);
       }
-      for (const bl of blocks.filter((x) => x.page === page))
-        rows.push({
-          ...bl,
-          lines: byText.has(norm(bl.text)) ? byText.get(norm(bl.text)) : null,
-        });
+      // The page's drawn texts one after another, spaces, bullets and semicolons left out: a row, a chip or a bullet starts
+      // a new text, and a dose sentence is cut into rows at its semicolons (expo/features/doseRows.ts), which are not drawn.
+      const bare = (t) => norm(t).replace(/[\s•;]+/g, "");
+      const whole = seen.map((s) => bare(s.text)).join("");
+      for (const bl of blocks.filter((x) => x.page === page)) {
+        const key = norm(bl.text);
+        const lines = byText.has(key) ? byText.get(key) : null;
+        const where = lines !== null ? undefined : [...byText.keys()].some((k) => k.includes(key)) ? "inside" : whole.includes(bare(bl.text)) ? "in pieces" : "not drawn";
+        rows.push({ ...bl, lines, ...(where ? { where } : null) });
+      }
       if (n % 50 === 49) console.error(`${n + 1}/${pages.length} pages`);
     }
     await b.close();
@@ -120,8 +132,11 @@ const srv = http
     );
     console.log(`  closed sections opened before measuring: ${opened.clicks} (${opened.failed} could not be clicked, ${opened.navigated} left the page and were undone)`);
     const missing = rows.filter((r) => r.lines === null);
-    for (const r of missing.slice(0, 20))
-      console.log(`  not found: ${r.page} · ${r.kind} · ${r.label} · ${norm(r.text).slice(0, 60)}`);
+    const tally = {};
+    for (const r of missing) tally[r.where] = (tally[r.where] || 0) + 1;
+    if (missing.length) console.log(`  not found, by where the words are: ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+    for (const r of missing)
+      console.log(`  not found: ${r.page} · ${r.kind} · ${r.label} · ${r.where} · ${norm(r.text).slice(0, 60)}`);
     const over = found.filter((r) => r.lines > 2);
     const kinds = {};
     for (const r of over) kinds[r.kind] = (kinds[r.kind] || 0) + 1;

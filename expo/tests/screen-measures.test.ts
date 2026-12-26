@@ -11,6 +11,7 @@ import { drugReferences } from "../content/drugs";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { readyToFile } from "../content/acgme/batch";
 import { curatedChecklists } from "../content/caseChecklists";
+import "./helpers/assertGuard.cjs";
 import { charEm, DIGIT_EM, doseLineRuns, drawnWidth, highlightParts, keepTogether, MARK_EM, openDoses, openRoute, openTooLong, spokenIfOpened } from "../utils/highlight";
 
 type Control = { name: string; role: string; footer: boolean; whole: boolean; filled: boolean; disabled: boolean; top: number; bottom: number; centre: number };

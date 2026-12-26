@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { caseSetups, SETUP_SECTIONS } from "../content/caseSetups";
 import { catalog, procedureRedirects } from "../content/catalog";
 import { sources } from "../content/sources";

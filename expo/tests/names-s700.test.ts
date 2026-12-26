@@ -5,6 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { readBoard } from "../content/acgme/board";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { parsePlanText } from "../content/acgme/parsePlan";

@@ -1,6 +1,7 @@
 /** S-004: where a to-do item sits on the case page (content/caseSections.ts). Synthetic cases only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import fs from "node:fs";
 import path from "node:path";
 import {

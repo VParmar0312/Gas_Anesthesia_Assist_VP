@@ -4,6 +4,7 @@
  */
 import { afterEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { readFileSync } from "node:fs";
 import type { ProcedureCase } from "../content/acgme/caseModel";
 import { DELETED_FROM_LOG } from "../content/acgme/trash";

@@ -186,8 +186,9 @@ function RoleTxt({
 
 /**
  * S-340: a plain line with a ratio or a range ("2026;51:1233–1261" in a source line), which at the largest text sizes
- * opens only at its colon or dash (openDoses). On the phone it is spoken as written. Only such a line reads the font scale.
- * C1.3: its width is read back at those sizes, so a number leaves its unit only when the two are too long for its own
+ * opens only at its colon or dash (openDoses). On the phone it is spoken as written. C1.3: a line with a number and its
+ * unit ("Cefazolin 2 g IV") is drawn here too, off a crisis screen. Of the plain lines only these read the font scale.
+ * Their width is read back at those sizes, so a number leaves its unit only when the two are too long for its own
  * column. S-830: the line is measured in the weight it is drawn in (numbers, ratios, ranges and units alike).
  * `still` (a crisis screen): the room is the page's, in the weights it had before this unit, and no width is read.
  */
@@ -249,7 +250,8 @@ export function Txt({
   const color = muted ? t.muted : t.text;
   // S-335: a line never ends in "≥" with its number on the next one; the words are unchanged.
   const children = typeof given === "string" ? keepSigns(given) : given;
-  // Only a role reads the font scale, so the many plain <Txt> nodes take no window subscription.
+  // A role reads the font scale, and so does a line with a ratio, a range or a dose (PairTxt, below); every other plain
+  // <Txt> takes no window subscription.
   if (role)
     return (
       <RoleTxt
@@ -269,12 +271,13 @@ export function Txt({
   const cap: Pick<TextProps, "maxFontSizeMultiplier"> | null = maxScale
     ? { maxFontSizeMultiplier: maxScale, ...(Platform.OS === "web" ? { dataSet: { fscap: String(maxScale) } } : null) }
     : null;
-  // C1.3: a line with its own cap is read through the Large Content Viewer (a line with a pair or a dose keeps its own label).
+  // C1.3: a line with its own cap is read through the Large Content Viewer, titled as written. S-861: so is one with a
+  // ratio, a range or a dose, which PairTxt draws (on the phone it keeps its own spoken label beside the viewer's title).
   const viewer = maxScale && typeof given === "string" ? largeContent(given) : null;
   // C1.3: so does a line with a number and its unit ("Cefazolin 2 g IV"), held together at the largest text sizes.
   // Not on a crisis screen: there only a line with a ratio or a range takes this path, as before this unit.
   if (typeof given === "string" && (hasPair(given) || (!crisis && hasDose(given))))
-    return <PairTxt text={given} size={size} style={style} weight={weight} still={crisis} numberOfLines={numberOfLines} {...cap} />;
+    return <PairTxt text={given} size={size} style={style} weight={weight} still={crisis} numberOfLines={numberOfLines} {...cap} {...viewer} />;
   return (
     <Text numberOfLines={numberOfLines} {...cap} {...viewer} style={style}>
       {children}

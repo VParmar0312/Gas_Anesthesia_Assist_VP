@@ -7,9 +7,11 @@
  *   (c) the kit's `bold` is 600; on a crisis screen it stays the 700 it was (constants/theme.ts boldWeight).
  *
  * The walk is the unit's count rule: every `fontWeight` written in the four folders, ternaries included, in each of
- * the four ways a weight can be written: `fontWeight: x`, a quoted key (`"fontWeight": x`), a JSX prop
- * (`<SvgText fontWeight="500">`) and a shorthand property (`{ fontWeight }`, whose value the walk cannot read, so it
- * is always off the set). Source text only.
+ * the four ways a weight can be written: `fontWeight: x`, a quoted key (`"fontWeight": x`, S-858: `["fontWeight"]: x`
+ * too), a JSX prop (`<SvgText fontWeight="500">`) and a shorthand property (`{ fontWeight }`, whose value the walk cannot
+ * read, so it is always off the set; S-858: also as the last property of an object over several lines with no comma
+ * after it). S-858: the name as a string that is no key where it stands (`const key = "fontWeight"`) is off the set too:
+ * the weight it writes is somewhere the walk cannot follow. Source text only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -40,12 +42,15 @@ const SHORTHAND = "(shorthand)";
  * The ways a weight is written, each with its value in group 1 (none for a shorthand): a property (`fontWeight: x`,
  * with or without a space before the colon), a quoted key (`"fontWeight": x`), a JSX prop (`fontWeight="500"`,
  * `fontWeight={x}`) and a shorthand property. A read (`textRoles.numeral.fontWeight`, `style.fontWeight`) is no site.
+ * S-858: a quoted key may stand in brackets (a computed key), a shorthand may end its line, and the bare name as a string
+ * is a site with no value to read.
  */
 const WRITTEN = [
   /(?<![.\w'"])fontWeight\s*:\s*([^,}\n]*)/g,
-  /['"]fontWeight['"]\s*:\s*([^,}\n]*)/g,
+  /['"`]fontWeight['"`]\s*\]?\s*:\s*([^,}\n]*)/g,
+  /['"`]fontWeight['"`](?!\s*\]?\s*:)/g,
   /(?<![.\w'"])fontWeight\s*=\s*\{?\s*([^}\n>]*?)\s*\}?(?=[\s/>]|$)/g,
-  /(?<![.\w'"])fontWeight(?=\s*[,}])/g,
+  /(?<![.\w'"`])fontWeight(?=\s*(?:[,}]|\/\/|\/\*|$))/g,
 ];
 /** Every `fontWeight` written in the files: its written value and the quoted weights in it (two for a ternary). */
 function weightSites(files: string[], read: (f: string) => string = fileText): Site[] {
@@ -167,14 +172,20 @@ test("C1.3: the walk finds an off-set weight however it is written", () => {
     "prop-braces.tsx": '<SvgText fontWeight={"800"}>',
     "prop-variable.tsx": "<SvgText fontWeight={weight} />",
     "spaced.tsx": 'fontWeight : "500",',
+    // S-858 (2): a computed key, a shorthand last in its object with no comma, and the name kept in a constant.
+    "computed.tsx": 'style={{ ["fontWeight"]: "500" }}',
+    "computed-template.tsx": "style={{ [`fontWeight`]: 900 }}",
+    "shorthand-last.tsx": "const style = {\n  fontSize: 13,\n  fontWeight\n};",
+    "shorthand-noted.tsx": "const style = {\n  fontWeight // heavy\n};",
+    "key.tsx": 'const key = "fontWeight";\nconst style = { [key]: "500" };',
     "fine.tsx": 'fontWeight: on ? "600" : "400",\nfontWeight: "700",\nfontWeight: "600" as const };\nfontWeight: textRoles.numeral.fontWeight,\n// fontWeight: "500" was here',
     // The same three ways with a weight of the set are sites and are in it; a read of a weight is no site.
-    "fine-ways.tsx": '<SvgText fontWeight="600">\n<SvgText fontWeight={"700"} />\nstyle={{ "fontWeight": "400" }}\nconst w = style.fontWeight;\nconst { fontSize } = textRoles.numeral;',
+    "fine-ways.tsx": '<SvgText fontWeight="600">\n<SvgText fontWeight={"700"} />\nstyle={{ "fontWeight": "400" }}\nconst w = style.fontWeight;\nconst { fontSize } = textRoles.numeral;\nstyle={{ ["fontWeight"]: "600" }}',
   };
   const sites = weightSites(Object.keys(made), (f) => made[f]);
   assert.deepEqual(
     [...new Set(sites.filter(offSet).map((s) => s.file))],
-    ["medium.tsx", "number.tsx", "word.tsx", "ternary.tsx", "variable.tsx", "shorthand.tsx", "shorthand-first.tsx", "quoted.tsx", "quoted-single.tsx", "prop.tsx", "prop-braces.tsx", "prop-variable.tsx", "spaced.tsx"],
+    ["medium.tsx", "number.tsx", "word.tsx", "ternary.tsx", "variable.tsx", "shorthand.tsx", "shorthand-first.tsx", "quoted.tsx", "quoted-single.tsx", "prop.tsx", "prop-braces.tsx", "prop-variable.tsx", "spaced.tsx", "computed.tsx", "computed-template.tsx", "shorthand-last.tsx", "shorthand-noted.tsx", "key.tsx"],
   );
   // Each made-up line is read once, with the value it writes (a shorthand has none to read).
   const read = (file: string) => sites.filter((s) => s.file === file).map((s) => s.value);
@@ -187,8 +198,11 @@ test("C1.3: the walk finds an off-set weight however it is written", () => {
   assert.deepEqual(read("prop-braces.tsx"), ['"800"']);
   assert.deepEqual(read("prop-variable.tsx"), ["weight"]);
   assert.deepEqual(read("spaced.tsx"), ['"500"']);
+  assert.deepEqual(read("computed.tsx"), ['"500"']);
+  assert.deepEqual(read("computed-template.tsx"), ["900"]);
+  for (const file of ["shorthand-last.tsx", "shorthand-noted.tsx", "key.tsx"]) assert.deepEqual(read(file), [SHORTHAND], file);
   assert.equal(sites.filter((s) => s.file === "fine.tsx").length, 4);
-  assert.deepEqual(read("fine-ways.tsx"), ['"600"', '"700"', '"400"']);
+  assert.deepEqual(read("fine-ways.tsx"), ['"600"', '"700"', '"400"', '"600"']);
   assert.deepEqual(sites.filter((s) => s.file === "fine-ways.tsx").filter(offSet), []);
   // The one off-set weight this unit removed (the Suggested mark, features/log/IncludeValues.tsx) is found as it was.
   const was = weightSites(["was.tsx"], () => 'lineHeight: typeScale.footnote.line, fontWeight: "500" }}>');

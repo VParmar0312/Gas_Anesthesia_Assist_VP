@@ -1,6 +1,7 @@
 /** W-02: the case record (synthetic data only). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import {
   addChecklist,
   deriveStatus,

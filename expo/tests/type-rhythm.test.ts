@@ -6,9 +6,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+import ts from "typescript";
 import { fileText, ROOT } from "./helpers/source";
-import { AX1, leading, lineFor, numeralFace, roleCap, roleCaps, roleStyle, space, stack, textRoles, typeScale, type TypeSize } from "../constants/theme";
+import { AX1, leading, lineFor, numeralFace, roleCap, roleCaps, roleStyle, space, stack, textRoles, typeScale, type TextRole, type TypeSize } from "../constants/theme";
 import { screenTitleFitCap, TITLE_EM, TITLE_ROOM_SHARE, titleFitCap } from "../content/toolLive";
 import { drawnWidth, EARLIER_EM, hasDose, hasPair, highlightParts, keepPlain, keepTogether, MARK_EM, openDoses, openTooLong, type DoseRoom } from "../utils/highlight";
 import { widestRead } from "../components/ui/useMeasuredRoom";
@@ -158,9 +160,26 @@ test("S-131 (C1.3): from AX1 a screen title is capped where its longest word sti
   for (const title of ["Components", "Flumazenil"]) assert.equal(screenTitleFitCap(title, se, 17, true, -0.7), titleFitCap(title, se, 17));
   // The check that measures it: a heading under body size passes only when its widest word would not fit there.
   const script = fileText("../scripts/dynamic-type-check.js");
-  assert.ok(script.includes("const TITLE_FIT_SHARE = 0.91;"));
+  // S-858 (5), table procedure: was `const TITLE_FIT_SHARE = 0.91;` and `const held = scale >= AX1 && atBody >
+  // result.room * TITLE_FIT_SHARE && result.px + 0.01 >= AX_TITLE_FLOOR;`. The rule is a function now, run here.
   assert.ok(script.includes("const AX_TITLE_FLOOR = AX_DROP.screenTitle.size * AX1;"));
-  assert.ok(script.includes("const held = scale >= AX1 && atBody > result.room * TITLE_FIT_SHARE && result.px + 0.01 >= AX_TITLE_FLOOR;"));
+  assert.doesNotMatch(script, /TITLE_FIT_SHARE|0\.91;/);
+  assert.ok(script.includes("titleHold({ px: result.px, wide: widest.wide, room: result.room, body, scale, ax1: AX1, floor: AX_TITLE_FLOOR });"));
+  assert.ok(script.includes('if (hold !== "none")'), "only a held title passes");
+  const { titleHold, TITLE_ROOM_SHARE: share } = createRequire(__filename)("../../scripts/screen-measures.js");
+  assert.equal(share, TITLE_ROOM_SHARE, "the script's share is the app's");
+  const on = (atBody: number, more: object = {}) => {
+    const px = 50;
+    return titleHold({ px, wide: (atBody * px) / (16 * largest), room: se, body: 16 * largest, scale: largest, ax1: AX1, floor: 17 * AX1, ...more }).hold;
+  };
+  // "Components" fits its room at body size (332.6 px in 335): it is the app's margin that holds it, and the check says
+  // so. A word wider than the room is held; a word with the margin to spare (0.91 of the room let 305 px pass) is not.
+  assert.equal(on(332.6), "margin");
+  assert.equal(on(344), "wide");
+  assert.equal(on(310), "none");
+  assert.equal(on(313), "none");
+  assert.equal(on(344, { scale: 1.353 }), "none", "below AX1 nothing is held");
+  assert.equal(on(344, { floor: 51 }), "none", "nor under the floor");
   // The room is never the heading's own box (a heading in a row hugs its text, so any word would pass): the larger of
   // its parent's content width and the page less its sides.
   assert.ok(script.includes("return Math.round(Math.max(inner, window.innerWidth - 40));"));
@@ -224,6 +243,11 @@ test("C1.3: the unit-wrap check runs inside the gate's budget step, fails on a m
   assert.match(check, /const NEAR = 0\.12;/);
   assert.ok(check.includes("misses: starts.filter((d) => d.needs <= d.column * (1 - NEAR)),"));
   assert.ok(check.includes("exempt: starts.filter((d) => d.needs > d.column + 0.5),"));
+  // S-861 (1): the column is the width the text's parent gives it, read with the text made long, never the text's own
+  // box: one that hugs a split "2" / "g" was narrower than the dose, so the fault was filed as exempt.
+  assert.ok(check.includes("const room = Math.max(own, Math.min(inner(root), inner(root.parentElement)));"));
+  assert.match(check, /filler\.textContent = " wide"\.repeat\(200\);\s+root\.append\(filler\);\s+const room = [^;]+;\s+filler\.remove\(\);/, "the words come out again at once");
+  assert.doesNotMatch(check, /const column = root\.getBoundingClientRect\(\);/);
   assert.ok(check.includes('process.exit(total("misses") || unmeasured || !read ? 1 : 0);'), "a miss, an unread screen or no dose read at all fails");
   assert.ok(check.includes("const REPORT_ONLY = /^\\/(or|appstore)\\/crisis\\//;"));
   assert.ok(check.includes("serveExport(dist, AX5)") && check.includes("await scaleText(page, AX5);"), "the largest text, as screen-measures emulates it");
@@ -388,6 +412,41 @@ test("C1.3: a crisis room draws four crisis doses exactly as the code before thi
 /** A file's code without its comments, for a count of the props it writes. */
 const code = (file: string) => fileText(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
+/** A text's cap written as itself, or a label's. */
+const CAP = /maxFontSizeMultiplier|roleProps\("label"\)/;
+/** The top-level functions and constants a source exports, each with its own text. */
+function exported(file: string, src: string): { name: string; text: string }[] {
+  return ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX).statements.flatMap((n) => {
+    if (!ts.canHaveModifiers(n) || !ts.getModifiers(n)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return [];
+    if (ts.isFunctionDeclaration(n) && n.name) return [{ name: n.name.text, text: n.getText() }];
+    return ts.isVariableStatement(n) ? n.declarationList.declarations.map((d) => ({ name: d.name.getText(), text: d.getText() })) : [];
+  });
+}
+/**
+ * S-858 (3): the helpers that write a cap for whoever calls them: every exported function (a component is walked where it
+ * is) whose code writes maxFontSizeMultiplier or calls such a helper. Found in the source, so a new one is walked too.
+ */
+function capHelpers(read: Record<string, string>): string[] {
+  const all = Object.entries(read).flatMap(([f, src]) => exported(f, src)).filter(({ name }) => !/^[A-Z][A-Za-z0-9]*[a-z]/.test(name));
+  const found = new Set<string>();
+  for (let n = -1; n !== found.size; ) {
+    n = found.size;
+    for (const { name, text } of all)
+      if (/maxFontSizeMultiplier/.test(text) || [...found].some((h) => h !== name && new RegExp(`\\b${h}\\(`).test(text))) found.add(name);
+  }
+  return [...found].sort();
+}
+/** The files that write a fixed cap, as themselves or through a helper; a role with no cap at the largest size is none. */
+function cappedFiles(read: Record<string, string>): string[] {
+  const helpers = capHelpers(read);
+  const uncapped = (args: string) => {
+    const role = /^"(\w+)"/.exec(args)?.[1];
+    return !!role && role in textRoles && roleCap(role as TextRole, 3.571) === undefined;
+  };
+  const calls = (src: string) => helpers.some((h) => [...src.matchAll(new RegExp(`(?<!function )\\b${h}\\(([^)]*)`, "g"))].some((m) => !uncapped(m[1])));
+  return Object.keys(read).filter((f) => CAP.test(read[f]) || calls(read[f]));
+}
+
 test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Large Content Viewer, or is listed with the reason", () => {
   const txt = flat("components/ui/Txt.tsx");
   assert.ok(txt.includes('Platform.OS === "ios" ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: title } : {};'), "iOS only, the text as the title");
@@ -399,14 +458,28 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   assert.ok(txt.includes("<PairTxt {...capProps} {...own} {...pairViewer} text={text}"));
   assert.ok(txt.includes("<Text numberOfLines={numberOfLines} {...cap} {...viewer} style={style}>"));
   const VIEWER = /largeContent\(|accessibilityShowsLargeContentViewer/;
-  const CAP = /maxFontSizeMultiplier|roleProps\("label"\)/;
   // The capped sites with no viewer, each with its reason. Anything else that writes a cap must have the viewer.
   const WITHOUT: Record<string, string> = {
     "app/(tabs)/or/crisis/[protocolId].tsx": "a crisis page: no file under the crisis routes is edited in this unit (the step number and the timer's caveat keep their caps as written)",
     "app/appstore/crisis/[protocolId].tsx": "a v1 crisis page: its file is not edited (the step number in its circle, also read as part of the step)",
     "features/DrugDetail.tsx": "a title's word-fit cap from AX1 (titleFitCap): drawn as large as its longest word has room for, never under the first accessibility size",
+    // S-858 (3), table procedure: the walk read two literals and saw only the three files above. These write their cap
+    // through a helper (capAt, useTitleFit): each cap is a fit, so the text is already drawn as large as it can be.
+    "app/(tabs)/or/tools.tsx": "a tool row's title and summary: the word fit (titleFitCap), never under the first accessibility size",
+    "app/appstore/airway.tsx": "a v1 plan card's title: the word fit (wordFitCap)",
+    "components/flow/CaseCard.tsx": "a case card's title: the word fit from AX1 (titleFitCap)",
+    "components/ui/Heading.tsx": "a section title's `maxScale`, which its one caller sets to the word fit (Progress, wordFitCap)",
+    "components/ui/Row.tsx": "a row's title: the word fit from AX1 (titleFitCap), or the caller's word fit for a list (wordFitCap)",
+    "components/ui/index.tsx": "the screen title: the word fit from AX1 (useTitleFit), never under the first accessibility size",
+    "features/CaseChecklist.tsx": "a checklist line: smaller only where a number would be cut in two (numberCap, wordFitCap)",
+    "features/V1Frame.tsx": "a v1 screen's title: the word fit from AX1 (useTitleFit)",
   };
-  const capped = ["app", "components", "features"].flatMap(under).filter((f) => CAP.test(code(f)));
+  const read = Object.fromEntries(["app", "components", "features"].flatMap(under).map((f) => [f, code(f)]));
+  assert.deepEqual(capHelpers(read), ["capAt", "roleProps", "useRoleProps", "useTitleFit"], "the helpers that write a cap");
+  const capped = cappedFiles(read);
+  // The one caller of Heading's cap is the word fit its reason names.
+  assert.deepEqual(Object.keys(read).filter((f) => /<Heading\b[^>]*\bmaxScale=/.test(read[f])), ["features/log/ProgressView.tsx"]);
+  assert.match(read["features/log/ProgressView.tsx"], /<Heading maxScale=\{wordFitCap\(/);
   const without = capped.filter((f) => !VIEWER.test(code(f))).sort();
   assert.deepEqual(without, Object.keys(WITHOUT).sort());
   for (const reason of Object.values(WITHOUT)) assert.ok(reason.length > 20);
@@ -452,4 +525,22 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   assert.ok(flat("components/ui/clinical.tsx").includes('<Text {...roleProps("label")} {...largeContent(label)} style={{ ...textRoles.label, color: c.ink, flexShrink: 1 }}>'));
   assert.ok(flat("components/flow/EvidenceBadge.tsx").includes('<Text {...roleProps("label")} {...largeContent(word)} style={{ ...textRoles.label, color: c.ink }}>'));
   assert.ok(flat("components/ui/Segmented.tsx").includes("{...(cap === undefined ? null : largeContent(display(o)))}"));
+});
+
+test("S-858: a cap written through a helper is walked, in a file with no cap of its own", () => {
+  const made = {
+    "kit.tsx": 'export const capAt = (n: number) => ({ maxFontSizeMultiplier: n });\nexport function useFit(w: string) {\n  return capAt(w.length);\n}',
+    "roles.tsx": 'export function useRoleProps(role: TextRole) {\n  return { maxFontSizeMultiplier: roleCap(role) };\n}',
+    "direct.tsx": "<Text {...capAt(1.3)}>Words</Text>",
+    "second.tsx": "const fit = useFit(title);\nreturn <Text {...fit}>{title}</Text>;",
+    "label.tsx": 'const p = useRoleProps("label");',
+    // Not capped: a role with none at the largest size, a helper's name in another word, no helper at all.
+    "body.tsx": 'const p = useRoleProps("body");\nconst q = useRoleProps("cardTitle");',
+    "other.tsx": "recapAt(3); const capAtlas = 1;",
+    "plain.tsx": "<Text>Words</Text>",
+  };
+  assert.deepEqual(capHelpers(made), ["capAt", "useFit", "useRoleProps"]);
+  assert.deepEqual(cappedFiles(made), ["kit.tsx", "roles.tsx", "direct.tsx", "second.tsx", "label.tsx"]);
+  // By the two literals alone, as the guard read before, the three screens were not seen.
+  assert.deepEqual(Object.entries(made).filter(([, src]) => CAP.test(src)).map(([f]) => f), ["kit.tsx", "roles.tsx"]);
 });

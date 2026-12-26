@@ -7,6 +7,8 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+// S-858: a failing assert.ok with no message is reported at once, not after minutes.
+import "./assertGuard.cjs";
 
 export const FEATURES = {
   // U1.4 (S-074): the kit is one file per component; index.tsx keeps the screen frame and re-exports the rest.

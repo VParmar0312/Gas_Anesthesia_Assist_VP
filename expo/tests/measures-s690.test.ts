@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import type { ProcedureCase } from "../content/acgme/caseModel";
 import { ageBandFromMonths } from "../content/acgme/migrate";
 import { isPlanned, parseBoardLine, planFromLines } from "../content/acgme/board";

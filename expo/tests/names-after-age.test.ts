@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { namesAfterAge, parseBoardLine, readBoard, type BoardLine } from "../content/acgme/board";
 import { caseSetupIndex } from "../content/caseSetupIndex";
 import { procedureCategories } from "../content/acgme/caseModel";

@@ -409,4 +409,25 @@ function ax5Table(rows) {
   ].join("\n");
 }
 
-module.exports = { LONG_WORD, longWordSeed, AX5, AX5_SIZES, REACH_SIZES, AX5_SCREENS, ENFORCED_AX5, DOSES_AX5, ACTIONS, TYPED, serveExport, scaleText, readScreen, REFUSED_ROUTE, readRefusedSave, refusedSaveRow, primaryOf, inBottomThird, reachRows, reachTable, ax5Rows, ax5Table, NUMBER_SIZES, NUMBER_SCREENS, inDepthSeed, numberRows };
+/**
+ * S-858 (5): whether a screen title drawn under body size is held there by its longest word. From AX1 the app draws a
+ * title no larger than the size at which its longest word fills TITLE_ROOM_SHARE of its room (expo/content/toolLive.ts
+ * screenTitleFitCap), by a glyph table that read up to TITLE_TABLE_OVER px wider than a browser over the 665 catalogue
+ * titles. `wide` is that word's width as drawn at `px`; `room` is what the title has; `body` is the body text's size.
+ *   wide    at body size the word is wider than the room: it would split.
+ *   margin  at body size it fits the room, by less than the margin the app keeps for a phone's own font. The title is
+ *           smaller for that margin, not because the word cannot fit, and the check says so ("Components" is 332.6 px
+ *           in 335 px on an iPhone SE).
+ *   none    it fits at body size with the margin to spare, or the scale is under AX1, or the title is under the floor:
+ *           nothing holds it down, so it is a fault.
+ */
+const TITLE_ROOM_SHARE = 0.95;
+const TITLE_TABLE_OVER = 4;
+function titleHold({ px, wide, room, body, scale, ax1, floor }) {
+  const atBody = (wide * body) / px;
+  const least = room * TITLE_ROOM_SHARE - TITLE_TABLE_OVER;
+  const allowed = scale >= ax1 && px + 0.01 >= floor;
+  return { atBody, least, hold: !allowed || atBody <= least ? "none" : atBody > room ? "wide" : "margin" };
+}
+
+module.exports = { titleHold, TITLE_ROOM_SHARE, LONG_WORD, longWordSeed, AX5, AX5_SIZES, REACH_SIZES, AX5_SCREENS, ENFORCED_AX5, DOSES_AX5, ACTIONS, TYPED, serveExport, scaleText, readScreen, REFUSED_ROUTE, readRefusedSave, refusedSaveRow, primaryOf, inBottomThird, reachRows, reachTable, ax5Rows, ax5Table, NUMBER_SIZES, NUMBER_SCREENS, inDepthSeed, numberRows };

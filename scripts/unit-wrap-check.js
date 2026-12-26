@@ -17,6 +17,8 @@
  *           line too short for it is cut inside its unit, "mcg/kg/mi" / "n", which is the worse fault), and fonts
  *           differ between this browser and a phone by a few percent. Listed with its measure, never failed.
  *
+ * The text column is the width the text's parent gives it (S-861), not the text's own box, which hugs its longest line.
+ *
  * "Measured" is the browser's own boxes (Range.getClientRects), not the app's estimate, so the check does not repeat
  * the app's arithmetic. A dose is measured with what no line can part from it: a bracket before it, a comma or a
  * bracket after it. It reads every text on the page, whichever component drew it, so it needs no mark in the app.
@@ -120,9 +122,20 @@ function readDoses() {
       return rects;
     };
     const width = (rects) => rects.reduce((sum, r) => sum + (r.right - r.left), 0);
-    const column = root.getBoundingClientRect();
-    const pad = getComputedStyle(root);
-    const room = column.width - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+    const inner = (el) => {
+      const pad = getComputedStyle(el);
+      return el.getBoundingClientRect().width - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+    };
+    // The column is what the text's parent gives it, not the text's own box: a text that hugs its content (a row's child)
+    // is only as wide as its longest line, so a short dose split as "2" / "g" always read as wider than its column and
+    // was exempt (S-861). It is measured, not worked out: a long run of words is added to the text for this one read, so
+    // the text takes all the width its parent has beside whatever else stands there, and is taken out again at once.
+    const own = inner(root);
+    const filler = document.createElement("span");
+    filler.textContent = " wide".repeat(200);
+    root.append(filler);
+    const room = Math.max(own, Math.min(inner(root), inner(root.parentElement)));
+    filler.remove();
     TOKEN.lastIndex = 0;
     for (let m = TOKEN.exec(text); m; m = TOKEN.exec(text)) {
       const numberEnd = m.index + m[1].length;

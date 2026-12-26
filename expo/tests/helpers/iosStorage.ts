@@ -4,6 +4,8 @@
  * step, or fail to read a key. Synthetic data only.
  */
 import type { RawStorage } from "../../services/gasStorage";
+// S-858: a failing assert.ok with no message is reported at once, not after minutes.
+import "./assertGuard.cjs";
 
 export class Disk {
   manifest: Record<string, string | null> = {};

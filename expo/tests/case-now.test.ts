@@ -4,6 +4,7 @@ import { filingReminder } from "../content/acgme/filingReminder";
 import { weeklyReview } from "../content/weeklyReview";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import {
   caseDrugs,
   caseReading,

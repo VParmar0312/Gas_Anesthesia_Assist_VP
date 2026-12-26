@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { parsePlanText } from "../content/acgme/parsePlan";
 import { planFromLines, parseBoard } from "../content/acgme/board";
 import {

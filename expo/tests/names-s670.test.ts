@@ -4,6 +4,7 @@
  * and 10 lost a word of the case.
  */
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";

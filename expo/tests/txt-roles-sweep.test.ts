@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { textRoles } from "../constants/theme";
 import { fileText, ROOT } from "./helpers/source";
 
@@ -164,4 +165,71 @@ test("C1.4: the scan fails on a made-up file with a raw size, however the tag is
   assert.notDeepEqual([...new Set([...rawSizes(FILES()), ...found])].sort(), Object.keys(ALLOWED).sort());
   // And the sizes this unit took out are counted as they were written (the scout's rule found 270 at 604b52bf).
   assert.equal(rawSizes(["was.tsx"], () => '<Txt size={15} muted>\n  A\n</Txt>\n<Txt bold size={13}>\n  Pace\n</Txt>\n<Txt role="body" muted>\n  A\n</Txt>').length, 2);
+});
+
+/**
+ * S-860 (11): the ways a size reaches Txt that the tag scan above cannot read. Each is a site, as "file: what":
+ *   - Txt or WholeTxt under another name (`import { Txt as T }`, `const T = Txt`, `export { Txt as Words }`), as a member
+ *     (`<Kit.Txt>`, `Kit["Txt"]`) or as a value (`createElement(Txt, { size: 13 })`, `memo(Txt)`): any use of the name
+ *     that is not a tag, an import or export under its own name, or its own definition;
+ *   - a spread on the tag (`<Txt {...more}>`): what it holds is written elsewhere, a wrapper that hands its props on
+ *     included. (A wrapper that hands on `size` by name writes `<Txt size={size}>`, which the tag scan counts.)
+ */
+function unreadSizes(files: string[], read: (f: string) => string = fileText): string[] {
+  const names = ["Txt", "WholeTxt"];
+  const flatText = (n: ts.Node) => n.getText().replace(/\s+/g, " ").slice(0, 120);
+  return files.flatMap((f) => {
+    const src = read(f);
+    if (!/Txt\b/.test(src)) return [];
+    const out: string[] = [];
+    const visit = (n: ts.Node): void => {
+      if (ts.isStringLiteralLike(n) && names.includes(n.text) && ts.isElementAccessExpression(n.parent)) out.push(`${f}: ${flatText(n.parent)}`);
+      if (ts.isIdentifier(n) && names.includes(n.text)) {
+        const p = n.parent;
+        const tag = (ts.isJsxOpeningLikeElement(p) || ts.isJsxClosingElement(p)) && p.tagName === n;
+        const sameName = (ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) && !p.propertyName;
+        const defined = ts.isFunctionDeclaration(p) && p.name === n;
+        if (!tag && !sameName && !defined) out.push(`${f}: ${flatText(ts.isJsxOpeningLikeElement(p.parent) || ts.isJsxClosingElement(p.parent) ? p : p.parent)}`);
+        if (tag && ts.isJsxOpeningLikeElement(p))
+          for (const a of p.attributes.properties) if (ts.isJsxSpreadAttribute(a)) out.push(`${f}: <${n.text} ${flatText(a)}>`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+    return out;
+  });
+}
+
+test("S-860: no size reaches Txt by another name, a call or a spread, outside the named list", () => {
+  /** The spreads that stay, with the reason. */
+  const SPREADS: Record<string, string> = {
+    "features/log/WholeTxt.tsx: <Txt {...more}>": "WholeTxt hands its own props on; its type has no size (checked below and in the C1.4 test)",
+  };
+  assert.deepEqual(unreadSizes(FILES()).sort(), Object.keys(SPREADS).sort());
+  assert.ok(Object.values(SPREADS).every((why) => why.length > 20));
+  // The spread is the rest of a props type that names no size, so tsc refuses one from a caller.
+  const whole = fileText("features/log/WholeTxt.tsx").replace(/\s+/g, " ");
+  assert.match(whole, /\.\.\.more \}: \{[^}]*\}/, "the props type is written in place");
+  assert.doesNotMatch(whole, /ComponentProps|\bsize\b\??:/);
+});
+
+test("S-860: the wider scan finds each way in a made-up file, and nothing in a plain one", () => {
+  const made: Record<string, string> = {
+    "alias.tsx": 'import { Txt as T } from "../components/ui";\nconst a = <T size={13}>Words</T>;',
+    "renamed.tsx": 'import { Txt } from "../components/ui";\nconst Small = Txt;\nconst a = <Small size={13}>Words</Small>;',
+    "exported.tsx": 'export { Txt as Words } from "../components/ui";',
+    "member.tsx": 'import * as Kit from "../components/ui";\nconst a = <Kit.Txt size={13}>Words</Kit.Txt>;',
+    "bracket.tsx": 'import * as Kit from "../components/ui";\nconst Small = Kit["Txt"];',
+    "call.tsx": 'import { Txt } from "../components/ui";\nconst a = createElement(Txt, { size: 13 }, "Words");',
+    "wrapped.tsx": 'import { Txt } from "../components/ui";\nexport const Quiet = memo(Txt);',
+    "spread.tsx": 'import { Txt } from "../components/ui";\nconst a = <Txt {...{ size: 13 }}>Words</Txt>;',
+    "forward.tsx": 'import { Txt } from "../components/ui";\nexport function Small(props: Props) {\n  return <Txt muted {...props} />;\n}',
+    "whole.tsx": 'import { WholeTxt } from "./WholeTxt";\nconst a = <WholeTxt {...line} />;',
+    // None of these: a tag, an import and an export under its own name, a word that only holds the name, a comment.
+    "plain.tsx": 'import { Txt, View } from "../components/ui";\nexport { Txt } from "../components/ui";\nconst a = <Txt role="secondary">Txt and Words</Txt>;\n// createElement(Txt)\nconst TxtField = 1;',
+  };
+  const found = unreadSizes(Object.keys(made), (f) => made[f]);
+  assert.deepEqual([...new Set(found.map((hit) => hit.split(":")[0]))], Object.keys(made).filter((f) => f !== "plain.tsx"));
+  // The tag scan reads none of them: each hid its size from it.
+  assert.deepEqual(rawSizes(Object.keys(made), (f) => made[f]), []);
 });

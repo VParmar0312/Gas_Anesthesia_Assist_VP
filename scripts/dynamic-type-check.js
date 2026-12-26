@@ -59,18 +59,20 @@
  * (components/ui/Txt.tsx useTitleFit, screenTitleFitCap in expo/content/toolLive.ts; the S-623 precedent for a case
  * card's title: "a title may be smaller than the text under it, never under 1.786 times its own size"), so "Components"
  * on an iPhone SE is one line where it drew "Component / s". The heading check passes a heading below body size only
- * when all three hold, each measured here: the scale is AX1 or more; its widest word, drawn at body size in the
- * heading's own font and letter spacing, is wider than TITLE_FIT_SHARE of the heading's room (the larger of its parent's content width and the page less
- * its 20 px sides; never its own box, which hugs the text of a heading in a row) (at body size it would
- * split, or leave no margin); and it is no smaller than AX_TITLE_FLOOR px (the cardTitle size times AX1). It prints
- * "held to its longest word" with the numbers. A heading below body size whose words fit at body size fails, as before.
- * TITLE_FIT_SHARE is 0.91: the app lets a word fill 0.95 of the page by its glyph table (TITLE_ROOM_SHARE), and over the
- * 665 catalogue titles that table read up to 4 points wider than this script measures.
+ * when all three hold, each measured here: the scale is AX1 or more; it is no smaller than AX_TITLE_FLOOR px (the
+ * cardTitle size times AX1); and its widest word, drawn at body size in the heading's own font and letter spacing, does
+ * not fit the heading's room with the app's margin (the room is the larger of its parent's content width and the page
+ * less its 20 px sides; never its own box, which hugs the text of a heading in a row). S-858: the rule is
+ * scripts/screen-measures.js titleHold, the app's own share of the room (0.95) less the 4 px its glyph table reads wide;
+ * it was a flat 0.91 of the room, and it called a word that fits "held". The line printed says which it is: the word is
+ * wider than the room ("held to its longest word"), or it fits by less than the margin the app keeps for a phone's own
+ * font ("held for the app's margin"). A heading below body size whose words fit at body size with that margin fails.
  */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
+const { titleHold, TITLE_ROOM_SHARE } = require("./screen-measures");
 const { chromium } = require("playwright");
 
 const PORT = require("./port-arg")(8097); // --port <n>, 0 = any free port
@@ -108,8 +110,6 @@ const AX_DROP = {
 const AX_UNCAPPED = ["screenTitle","sectionTitle","cardTitle"];
 // S-131: the smallest a title held to its longest word may be drawn (titleFitCap's floor: the cardTitle size at AX1).
 const AX_TITLE_FLOOR = AX_DROP.screenTitle.size * AX1;
-// S-131: the share of its box a title's widest word may fill at body size before the title may be drawn smaller.
-const TITLE_FIT_SHARE = 0.91;
 if (
   !dist ||
   !fs.existsSync(path.join(dist, "index.html")) ||
@@ -502,20 +502,21 @@ server.listen(PORT, async () => {
       if (result.px + 0.01 < body) {
         // S-131: below body size only for a title whose widest word would split at body size, and never under the floor.
         const widest = result.words.reduce((a, w) => (w.wide > a.wide ? w : a));
-        const atBody = (widest.wide * body) / result.px;
-        const held = scale >= AX1 && atBody > result.room * TITLE_FIT_SHARE && result.px + 0.01 >= AX_TITLE_FLOOR;
-        if (held)
+        const { atBody, least, hold } = titleHold({ px: result.px, wide: widest.wide, room: result.room, body, scale, ax1: AX1, floor: AX_TITLE_FLOOR });
+        const words = `"${widest.word}" is ${atBody.toFixed(1)} px wide at body size, `;
+        const room = `its room ${result.room} px (box ${result.width} px)`;
+        if (hold !== "none")
           console.log(
-            `OK: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale), held to its longest word: ` +
-              `"${widest.word}" is ${atBody.toFixed(1)} px wide at body size, over ${TITLE_FIT_SHARE} of its room ${result.room} px (box ${result.width} px); ` +
+            `OK: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale), ` +
+              (hold === "wide"
+                ? `held to its longest word: ${words}wider than ${room}; `
+                : `held for the app's margin: ${words}and fits ${room} by ${(result.room - atBody).toFixed(1)} px, less than the margin the app keeps (${TITLE_ROOM_SHARE} of the room, up to ${least.toFixed(1)} px measured here); `) +
               `not under the floor ${AX_TITLE_FLOOR.toFixed(2)}px (17 * ${AX1})`,
           );
         else {
           console.log(
             `FAIL: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale)` +
-              (scale >= AX1
-                ? `; its widest word "${widest.word}" is ${atBody.toFixed(1)} px at body size with room ${result.room} px (box ${result.width} px; it fits when under ${TITLE_FIT_SHARE} of the room), floor ${AX_TITLE_FLOOR.toFixed(2)}px`
-                : ""),
+              (scale >= AX1 ? `; ${words}${room}; it fits there up to ${least.toFixed(1)} px; floor ${AX_TITLE_FLOOR.toFixed(2)}px` : ""),
           );
           code = 1;
         }

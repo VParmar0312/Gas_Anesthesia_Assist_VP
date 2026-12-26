@@ -9,8 +9,10 @@
  * smaller sizes always), it never comes or goes between two painted frames, and a tick of step 1 does not add, remove or
  * move it. A double tap puts the step's heading and detail in view, ticks nothing and writes nothing to the crisis store.
  * It is wholly on the first screen and at least 48 px high. The four other pages have no button. At the largest text (AX5,
- * 375x667) the button is not cut and a tap puts the top of the step's title under the bar; there the button can start low
- * on the first screen and a title can be taller than the screen, both printed. Synthetic storage only; Reduce Motion on. Not the phone: no status bar, no
+ * 375x667) the button is not cut and a tap puts the step's header row under the bar: from AX1 the crisis shield stands on
+ * a line of its own above the title (S-424), so the row's top, not the title's, is what the tap lands (S-864), and the
+ * title starts right under the shield; there the button can start low on the first screen and a title can be taller than
+ * the screen, both printed. Synthetic storage only; Reduce Motion on. Not the phone: no status bar, no
  * home indicator, no VoiceOver, and the web never animates this scroll.
  * Exit 0: every check passed. Exit 1: one failed. Exit 2: bad arguments.
  */
@@ -49,14 +51,19 @@ function start([state, id]) {
   };
   requestAnimationFrame(look);
 }
-/** Where step `n` is: its heading, its detail's end, the scroll view it is in; and the ticks and writes so far. */
+/**
+ * Where step `n` is: its header row (the shield and the title), its heading, its detail's end, the scroll view it is in;
+ * and the ticks and writes so far. `shield` is the bottom of the shield where it stands above the title, else null.
+ */
 function read(n) {
   const heading = (n) => [...document.querySelectorAll("[role=heading],h1,h2,h3")].find((e) => e.checkVisibility() && e.textContent.startsWith(`${n}. `));
-  const h = heading(n), step = h.parentElement.parentElement.parentElement;
+  const h = heading(n), row = h.parentElement.parentElement, step = row.parentElement;
   let view = step;
   while (!/auto|scroll/.test(getComputedStyle(view).overflowY)) view = view.parentElement;
   const v = view.getBoundingClientRect(), r = h.getBoundingClientRect();
+  const s = row.firstElementChild.getBoundingClientRect();
   return {
+    row: row.getBoundingClientRect().top, shield: s.height > 0 && s.bottom <= r.top ? s.bottom : null, line: parseFloat(getComputedStyle(h).lineHeight),
     top: r.top, titleEnd: r.bottom, detailEnd: step.children[2].getBoundingClientRect().bottom, from: v.top, to: v.bottom,
     one: heading(1).getBoundingClientRect().top,
     ticks: document.querySelectorAll("[role=checkbox][aria-checked=true]").length, writes: window.writes,
@@ -126,7 +133,11 @@ async function main() {
     check(!cut && box.x >= 0 && box.x + box.width <= SIZES[0][0], `AX5 ${id}: button ${Math.round(box.width)}x${Math.round(box.height)} at ${Math.round(box.y)}, cut ${cut}`);
     await twice();
     const now = await page.evaluate(read, Number(name[5]));
-    check(now.top >= now.from && now.top <= now.from + 40, `AX5 ${id}: the title is at ${Math.round(now.top)} to ${Math.round(now.titleEnd)}, in ${now.from} to ${now.to}`);
+    // The step is where the tap puts it: its header row's top is under the bar, at most 40 px down (the card's own
+    // padding and the tap's margin). The title follows the shield at once, and its first line is on the screen.
+    const at = `the header row is at ${Math.round(now.row)}, the shield ends at ${now.shield === null ? "no line of its own" : Math.round(now.shield)}, the title is at ${Math.round(now.top)} to ${Math.round(now.titleEnd)}, in ${now.from} to ${now.to}`;
+    check(now.row >= now.from && now.row <= now.from + 40, `AX5 ${id}: ${at}`);
+    check(now.shield !== null && now.top - now.shield <= 12 && now.top + now.line <= now.to, `AX5 ${id}: the title starts ${now.shield === null ? "beside the shield" : `${Math.round(now.top - now.shield)} px under the shield`} and its first line ends at ${Math.round(now.top + now.line)}`);
     await ctx.close();
   }
   await browser.close();

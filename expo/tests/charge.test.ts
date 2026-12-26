@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { callCost, PRICES } from "../content/ai/pricing";

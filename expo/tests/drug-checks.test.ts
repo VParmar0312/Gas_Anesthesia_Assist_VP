@@ -1,6 +1,7 @@
 /** Phase V (V-drug induction and sedation agents): checks against M&M 7e ch 9 and Barash 9e ch 19. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { allDrugs } from "../content/appstore/drugs.v1";
 import {
   checkedDrug,

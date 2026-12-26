@@ -4,6 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import { isPlanned, parseBoardLine, planFromLines } from "../content/acgme/board";
 import { plannedForLog } from "../content/acgme/planToCase";
 import { caseMeasures } from "../content/caseSizing";

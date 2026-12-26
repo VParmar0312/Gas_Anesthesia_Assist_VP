@@ -103,9 +103,37 @@ const COUNTED = new RegExp(
  * chip. A line that is a ceiling and its band draws no hero and no chip; every amount stays a numeral where it is.
  */
 const CEILING_BRACKET_BEFORE = /\b(?:no more than|max(?:imum)?\.?|up to)\s[^()]*\([^()]*$/i;
+/** S-861: a written ceiling and what follows it, from the last one in the text ("up to 8 mEq/h peripherally, "). */
+const LAST_CEILING = /^.*\b(?:no more than|max(?:imum)?\.?|up to)\s+/is;
+/** S-861: text ending where the next amount of a list would stand: after a comma, "and" or "or" and nothing else. */
+const LIST_JOINT = /(?:,\s+(?:(?:and|or)\s+)?|\s(?:and|or)\s+)$/;
+/**
+ * S-861: a ceiling's list starts with an amount of drug: numbers that share a dose unit, or that share one still to come
+ * ("2, 4 or " before "8 mg"), or a count of puffs, tablets or drops.
+ */
+const AMOUNT_AT_START = new RegExp(
+  `^${RANGE}(?:(?:,? (?:and|or) |, )${RANGE})*(?:\\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?!\\w)| (?:puffs?|tablets?|drops?)\\b|${LIST_JOINT.source})`,
+);
+/**
+ * S-861: whether a range is a later amount of a list that a written ceiling opened: in "up to 8 mEq/h peripherally,
+ * 10–20 mEq/h centrally" the ceiling governs both, so neither is the dose. The list runs while each part, from comma to
+ * comma, starts with an amount, and the range follows a comma, "and" or "or" directly. A semicolon, a colon, a line's or
+ * a sentence's end, a closed bracket or another word first ("then 1 mg", "usual 0.5 mg") ends it, and so does a ceiling
+ * that is no amount of drug ("up to 3 times, 2 mg", "up to 50 kg, 2 mg").
+ */
+function inCeilingList(before: string): boolean {
+  const opened = LAST_CEILING.exec(before)?.[0].length;
+  if (!opened || !LIST_JOINT.test(before)) return false;
+  const list = before.slice(opened).replace(/\s?\([^()]*\)/g, "");
+  if (/[;:()\n]|\.\s/.test(list) || !AMOUNT_AT_START.test(list)) return false;
+  return list
+    .replace(LIST_JOINT, "")
+    .split(/,\s+(?:(?:and|or)\s+)?/)
+    .every((part) => /^\d/.test(part));
+}
 /** Whether the text before a range makes it a limit or a threshold rather than a dose. */
 const isLimit = (before: string) =>
-  COMPARISON_BEFORE.test(before) || WRITTEN_CEILING_BEFORE.test(before) || CEILING_BRACKET_BEFORE.test(before);
+  COMPARISON_BEFORE.test(before) || WRITTEN_CEILING_BEFORE.test(before) || CEILING_BRACKET_BEFORE.test(before) || inCeilingList(before);
 
 /**
  * U1.6b (rule 3): a dose string drawn as type, kept as one flowing line. The hero is the first number range that is a
@@ -486,9 +514,9 @@ export type DoseChip = { value: string; unit: string; route: string };
  * draw as the hero: followed by a dose unit, not after a comparison sign or a written ceiling, S-123), the whole unit, and
  * the route when it is right after the unit, each cut from the text as written (never computed, never reworded). The
  * page draws the chip in place of that span, inside the line (doseChipSpan), so every word around it, a second dose, a
- * second route, a word before the amount ("approximately", "no more than") or a unit that goes on ("per 100 units
- * heparin"), still shows where the text has it. Null when the line has no dose: an inhaled agent's MAC percentage is not
- * a dose (GAS2-S2-7), so its line has no chip.
+ * second route, a word before the amount ("approximately") or a unit that goes on ("per 100 units heparin"), still shows
+ * where the text has it. Null when the line has no dose: a line whose only amounts are ceilings ("no more than 300 mg",
+ * S-123, S-861) has none, and an inhaled agent's MAC percentage is not a dose (GAS2-S2-7).
  */
 export function doseChip(text: string): DoseChip | null {
   return doseChipSpan(text)?.chip ?? null;
@@ -520,7 +548,8 @@ export function doseChipSpan(text: string): ChipSpan | null {
     if (range) {
       const unit = FULL_DOSE_UNIT.exec(text.slice(offset + range[0].length));
       const before = text.slice(0, offset);
-      // C1.3 (S-123): a written ceiling ("no more than", "max", "up to") is skipped, as a sign's is.
+      // C1.3 (S-123): a written ceiling ("no more than", "max", "up to") is skipped, as a sign's is, and so is every
+      // later amount of the list it opened (S-861).
       if (unit && !isLimit(before)) {
         const end = offset + range[0].length + unit[0].length;
         const route = ROUTE_NEXT.exec(text.slice(end));

@@ -1,6 +1,7 @@
 // S-007, F09: the day wrap-up (packet 007). Synthetic cases only (D-07).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/assertGuard.cjs";
 import type { AcgmeCase, ProcedureCase } from "../content/acgme/caseModel";
 import { newCase, type GasCase } from "../content/caseWorkspace";
 import { logCases } from "../content/caseNow";

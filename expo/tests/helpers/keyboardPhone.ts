@@ -5,6 +5,8 @@
  * the keyboard (S-581, S-611, S-612).
  */
 import type { TestContext } from "node:test";
+// S-858: a failing assert.ok with no message is reported at once, not after minutes.
+import "./assertGuard.cjs";
 
 export type Place = { top: number; height: number; label?: number };
 export const BAR = 64;

@@ -17,6 +17,9 @@
 # C1.3 (T-C1.3): the budget step runs two checks, one after the other, and is green only when both exit 0:
 # scripts/surface-budget.js (the surface budgets) and scripts/unit-wrap-check.js (no line starts with a unit at the
 # largest text; it takes any free port). Both write to budget.log. The gate still counts thirteen steps.
+#
+# S-858: the test step loads expo/tests/helpers/assertGuard.cjs before every test process, so a failing assert.ok with
+# no message is printed at once in every file (without it Node can spend minutes at 99% CPU and print nothing).
 set -u
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then echo "usage: scripts/gate.sh <checkout> <out dir> [engine]" >&2; exit 2; fi
 R=$(cd "$1" 2>/dev/null && pwd) || { echo "gate: no such checkout: $1" >&2; exit 2; }
@@ -48,7 +51,9 @@ step() { # step <name> <command...>: run it under a time limit, keep its log, re
   return $rc
 }
 cd "$R/expo" || exit 2
-step typecheck npm run typecheck & step lint npm run lint & step test npm test & step content npm run content:check & wait
+GUARD="$R/expo/tests/helpers/assertGuard.cjs"
+GUARDED="${NODE_OPTIONS:-}"; [ -f "$GUARD" ] && GUARDED="$GUARDED --require \"$GUARD\""
+step typecheck npm run typecheck & step lint npm run lint & step test env NODE_OPTIONS="$GUARDED" npm test & step content npm run content:check & wait
 step e2e npm run test:e2e & step web npx expo export --platform web & step ios npx expo export --platform ios --output-dir "$L/dist-ios" & wait
 cd "$R" || exit 2
 D=expo/dist
