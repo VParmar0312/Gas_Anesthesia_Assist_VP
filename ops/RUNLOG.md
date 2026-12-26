@@ -911,3 +911,20 @@ contrast after these three commits. Next: S-004 stage switch and remembered dism
   the zoom; the browser scripts outside the gate. CI is red on main (S-826).
 - Next: the owner's Build 0 and his answers to GAS2-C0B-1 and GAS2-C0B-2; craft session C1.
 
+## Craft session C1, surface and type (25 to 26 Dec 2026, Claude on the Mac, branch claude/craft-c1)
+
+- Units: C1.R 31ea7544; C1.0 2e34cbde, 2a606705, d972ae28, f634e04e; C1.1 474a95e2; C1.2 805e65ee; C1.3 604b52bf;
+  C1.4 6cb5dc20. Each built in a worktree by a builder agent from a scout brief, read by a design critic and an
+  adversarial reviewer in a loop, applied and gated by the lead, then read on three simulators by another agent.
+- Numbers: tests 4,163 at the start, 4,231 at the end; gate 13 of 13 at each round end (e2e 208). Raw sizes on Txt
+  270 to 7 (allow-listed). Font weights in use 5 to 3. Tab-root budgets unchanged through C1.3 and C1.4. Ledger
+  1,336 / 1,930 at the start to the totals in the session-end commit; Phase T 23 to 29 of 139; finding rows S-847 to
+  S-864.
+- Reviews: C1.3 took 3 critic rounds, 7 review rounds and a closing fix-and-verify; C1.4 passed its critic at once
+  and its review on the second round. Stranger reviews of ad6bcd67..f634e04e and 805e65ee..6cb5dc20 found no
+  clinical, privacy or test fault (S-849, S-861). A completeness critic found three plan clauses met in part (S-862).
+- END checks: all browser scripts of HANDOFF §3 run; two stale scripts found and diagnosed (S-864). Native matrix
+  against the C0b baseline: the expected C1 differences on every screen, crisis and v1 screens 0 px on two devices.
+- Not done: any phone check; K1; Large Content Viewer, Bold Text widths and increased contrast in dark on a device.
+- Next: craft session C2 (kit and chrome), round 1 from T-C2.R with S-852, S-860 to S-864; or K1 first.
+

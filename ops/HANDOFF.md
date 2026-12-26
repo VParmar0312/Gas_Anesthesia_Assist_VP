@@ -10,8 +10,8 @@ session, or a different model, needs to continue with no chat history. Structure
 
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
-program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes) is done (25 Dec
-2026); the next session is **C1**, on the owner's answers to GAS2-C0B-1 and GAS2-C0B-2 or their defaults. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes) and C1 (surface and type) are done (26 Dec
+2026); the next session is **C2** (kit and chrome), or **K1** (typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -19,6 +19,32 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C1, surface and type (25 to 26 Dec 2026; branch `claude/craft-c1`, then `main`).** All six units are
+done on a green gate, each read on three simulators (iOS 26.2 twice, iOS 27.2 once); nothing was seen on a phone.
+- **C1.R** (31ea7544): four review-status wordings deleted from Labs, drug pages and Anticoagulation; five more need
+  new words (S-849, GAS2-C1-1).
+- **C1.0** (2e34cbde to f634e04e; do not build or bisect from 2e34cbde or 2a606705): native set A installed (Expo
+  58.1.5 packages, `expo/modules/gas-system/`), runtime string `2.0.0-n1`. The three simulators hold a development
+  client of this native side (bundle `app.rork.anesthassist-medical-suite.dev`). `expo install --check` is not clean
+  (waiver in the T-C1.0 row).
+- **C1.1** (474a95e2): the native registry `expo/content/native.ts`, every entry off, with `expo/components/native/*`
+  pairs. VirtualList not adopted (C0b no-go).
+- **C1.2** (805e65ee): surfaces are fills, not borders; new page colour and dark ramp; lines only in OR-dim and
+  increased contrast (`containerEdge`).
+- **C1.3** (604b52bf): weights 400, 600, 700; roles `groupLabel` and `unit`; `Section`; rounded numerals on Today,
+  Plan, Log, the case page and weekly review; a screen title's longest word stays whole at large sizes; the Large
+  Content Viewer on capped text; dose lines measured so a unit does not start a line (`scripts/unit-wrap-check.js`,
+  in the gate's budget step). Crisis rooms are left exactly as they were (0 of 92,070 cells differ).
+- **C1.4** (6cb5dc20): every `Txt` in app, features and components takes a role; 7 raw sizes stay on the allow-list
+  of `expo/tests/txt-roles-sweep.test.ts`, which fails on a new one. 15 pt sentences became 16 pt. A boxed row inside
+  a Panel is raised; a toned Card's bar is a straight strip.
+What C1 did not do: anything on a phone; the system text-size ramp per role (set on no role, reason in `theme.ts`);
+concentric nested radii beyond two sites; a refusal test of an old runtime string on a real build. Open rows from the
+session: S-847 to S-864. The design record is `ops/design/FLOWLINE-2.md` sections 2 to 7 and `ops/design/TOKENS.md`;
+its 1.3 and 1.4 contrast tables predate C1.2 (S-862 item 6). The papercut list for C2 round 1 is
+`ops/audits/papercuts-c1-end.md` (S-863). K1 has not run (S-821, severity 4, is open). No clinical wording changed;
+three drug pages show a different highlighted number (GAS2-C1-3).
 
 **Craft session C0b, spikes (24 to 25 Dec 2026; branch `claude/craft-c0b`, then `main`).** Nothing in the app changed:
 C0b measured. The candidate native stack (Expo 58.1.5, expo-router 58.1.2, `@expo/ui`, `expo-image`, `expo-widgets`,
@@ -693,6 +719,24 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
 
+**At the C1 end** (gate `scratch/ultracode/c1/gate/r5/summary.txt`, GREEN 13 of 13 at 6cb5dc20, `bash scripts/gate.sh . <out dir>`):
+tests 4,231 of 4,231; e2e 208 of 208; journeys 19 OK, 0 stopped; flow-audit 44 of 44; surface budget 0 enforced
+failures (6 within, 8 over), also `--ax5`; unit-wrap-check exit 0 (32 screens, 278 doses, 0 misses, 5 near, 95 exempt);
+`python3 -B scripts/test_testflight.py` 28 OK; `python3 scripts/ledger.py check` 0. END browser scripts
+(`scratch/ultracode/c1/end/summary.txt`, own export, one at a time on a busy Mac): all exit 0 with the numbers below
+except these. **Exit 1, known:** `crisis-large-text-check.js` default and `--check fold`; `dynamic-type-check.js
+--words all` on /or/crisis/mh (30 of 261 words split), /catalogue (13 of 763) and /library/setup-lap-chole (24 of 504).
+**Exit 1, stale script, not the app (S-864):** `s7-dose-jump-check.js` 225 ok, 3 FAIL at AX5. **Exit 0 with a number
+that needs the script fixed (S-864):** `line-audit.js` 2,292 of 13,588 not found (U+2060 in drawn ranges). Counts
+that moved up with no failure: item-tools 40/40, checklists 47/47, add-to-case 34/34, second-tap 11 of 11, file-screen
+28/28, readability 665 pages and 13,588 blocks, contrast 3,520 text elements with minimum 5.16 standard and 7.07
+increased, quick-lines 74 drug lines kept whole and 5 not found, style-inventory 8 sizes and 3 weights (600, 400, 700),
+eval:plans rules-2026-12-24a 51/52 and 52/52, eval:deid 252/252 with 0 false positives, safety-net 28/28. Perf on a
+loaded Mac, record only: Today 639 ms, Log 593/1068/1083, Plan 567. Native matrix: 63 pictures plus 42 extra in
+`scratch/ultracode/c1/native/end/`, reading in `end-critic.md` beside it. For Metro with the development client set
+`APP_VARIANT=development EAS_BUILD_PROFILE=development`; on the Pro Max tap Unlock before the biometric match. CI
+"Verify app" is still red on `main` (S-826). Not run: pg-migration-check, kill-test.py, any phone check.
+
 **At the C0b end** (gate `scratch/ultracode/c0b/gate/end/summary.txt`, run on 9733d112 plus documentation edits, GREEN
 13 of 13, `bash scripts/gate.sh . <out dir>`, about 12 minutes with a simulator running): tests 4,163 of 4,163; e2e
 208 of 208; journeys 19 OK, 0 stopped; `python3 -B scripts/test_testflight.py` 28 OK (one test added after the gate ran); `python3
@@ -1260,6 +1304,15 @@ Run 121 • [Audit and screenshots](audits/2026-12-12-run121.md). Run the Mac he
 - 2026-12-25 (craft C0b): look at the simulator before a lock or app-switcher check. Gas SE had the app lock off, which
   would have made every switcher result on it meaningless; and Face ID enrolment set after the app launches brings up
   the system passcode prompt instead of a match.
+- 2026-12-26 (craft C1): a unit that changes how text is drawn needs its close test written as what may differ,
+  not "screenshots differ only in leading". C1.4's shots differed in weight, size and two shapes, all intended; the
+  ledger says so in those words because a reviewer asked.
+- 2026-12-26 (craft C1): run every browser script of §3 at each END, not only the gate. Two had gone stale days
+  earlier (S-864) and nobody had run them; a failing script that nobody runs reads as a pass.
+- 2026-12-26 (craft C1): a builder's "nothing changes" is a claim to test. C1.3 failed review five times on untrue
+  record statements, never on behaviour; C1.4's brief forbade the phrase unless checked and passed on its second read.
+- 2026-12-26 (craft C1): when a unit's review loop runs out, a second small workflow (fix, then an independent verify)
+  closes it faster than restarting the unit.
 
 ## 7. Open questions
 

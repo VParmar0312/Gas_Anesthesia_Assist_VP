@@ -20,6 +20,12 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 ## From craft session C1 (surface and type) • 25 December 2026
 
+**Ranked, after the C1 end (26 Dec 2026).** Nothing here blocks craft session C2. 1. K1 (typed text and privacy) has
+not run and must close before Build A; S-821 (severity 4) is open. 2. GAS2-C1-3, the highlighted number on three drug
+pages: for you or an attending. 3. GAS2-C1-1, review-status wording. 4. GAS2-C1-6 and GAS2-C1-7, text sizes.
+5. GAS2-C1-2, GAS2-C1-4, GAS2-C1-5: built on their defaults. 6. GAS2-C1-8: the look list for Build A. The C0b
+questions GAS2-C0B-1 to GAS2-C0B-6 were taken on their written defaults.
+
 **GAS2-C1-1: review-status wording on Library pages (rows T-C1.R, S-849).** Where: Labs, drug pages, the
 Anticoagulation page. Removed in C1 round 1, each a deletion with nothing put in its place: the badge "ADULT REFERENCE
 DRAFT" and the sentence "Source reconciliation is not independent clinical approval." (Labs), the line end "Source
@@ -59,6 +65,36 @@ app has one date formatter. Choices: (a) keep; (b) the long month back in this s
 crisis pages it stays 700, and crisis dose lines break exactly as before at every text size, because no C1 unit may
 change a crisis page. Choices: (a) crisis keeps 700 until the crisis units (C9) decide under their own picture tests
 (built); (b) crisis takes 600 with the rest in C9. If nothing is decided: (a).
+
+**GAS2-C1-6: ordinary sentences are 16 pt, were 15 pt (row T-C1.4).** Where: 67 lines across Today, Plan, the case
+page, sheets and Library. The role sweep gave every text a named role, and the plan's body role is 16 pt on a 23 pt
+line. Tab-root budgets did not move and no measured line gained a line at 375 pt; on the Pro Max the empty Plan
+sentence now wraps to two lines and the last "Get ready" row sits behind the tab bar until scrolled (S-860 item 1).
+Choices: (a) keep 16 pt and fix the Plan spacing in C2 round 1 (built); (b) name screens that go back to 15 pt.
+If nothing is decided: (a).
+
+**GAS2-C1-7: seven texts keep a hand-set size (rows T-C1.4, S-860 item 6, S-862 item 3).** The plan's close test
+says none. Kept, each with a reason in `expo/tests/txt-roles-sweep.test.ts`: two on the 2.0 crisis page (no C1 unit
+edits a crisis page; C9 decides), the 11 pt picture credit twice (13 pt wraps under 3 of 4 pictures), the acid-base
+result line (22 pt bold; it shows words as often as numbers), one 17 pt row title and one computed tile title. Also
+not built from the plan: the system text-size ramp per role (it scales 3.118x where React Native scales 3.571x, so
+nothing uses it). Choices: (a) accept and let C2 and C9 settle each; (b) say which must take a role now. If nothing is
+decided: (a).
+
+**GAS2-C1-8: what to look at in Build A that no simulator or browser could show (rows S-851, S-853, S-857, S-859).**
+Not questions; a list for your ten-minute look once Build A exists.
+1. At an accessibility text size, long-press a small capped label (a tool tray label such as "First 24 h", a Library
+   kind tag): the large-text bubble should appear. Never seen on any device.
+2. Rounded numerals on Today, Plan, Log, the case page and weekly review; weekly review's headline count is still the
+   system face.
+3. A long title with Bold Text on (GAS2-C1-2).
+4. A drug page at the largest text: a dose line should not flicker or re-wrap as it settles.
+5. Toned panels (amber, rose) lost their tinted heads in C1.2 and read as plain panels with a coloured icon. Say if
+   the tint should come back.
+6. The home indicator: drawn on a fresh launch, missing after opening a link on the Pro and Pro Max simulators.
+7. Gas's own Contrast preference draws lines on tiles and panels; the system's Increase Contrast setting is not read.
+   Say if it should be.
+8. The lock card and the "See Gas build a case" card: the coloured bar is now a straight strip.
 
 ## Ranked list for the owner • after craft session C0b (spikes) • 25 December 2026
 
