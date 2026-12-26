@@ -418,7 +418,7 @@ export default function Catalogue() {
         <Icon name="book" size={20} />
         <Icon name="book" size={24} />
         <Icon name="book" size={28} />
-        <Icon name="done" size={24} color={t.text} status />
+        <Icon name="done" size={24} color={t.text} />
         <SystemSymbol name="pills" size={20} color={t.muted} fallback={<Icon name="pill" />} />
       </View>
       <PressableScale

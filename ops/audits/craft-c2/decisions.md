@@ -48,3 +48,34 @@
   others. It imports no Lucide (`ui/icons`): C2.1's new test forbids that outside `Icon.tsx`. It leaves `Icon.tsx`,
   `Symbol*`, `icons.ts` and the `symbols` map to C2.1.
 - **The lead writes in ops/:** the PlanArt, GasMark and spot rows of `IMAGE-POLICY.md`, and `MOTION-HAPTICS.md` section 4.
+
+## Added before round 3 (26 Dec 2026; the scouts read e72a30b8, before rounds 1 and 2: find every line by its quoted text)
+- **All three units:** `rowFill`, never `flex: 1`, on a child whose flex changes with the text size; capped text names itself
+  in the Large Content Viewer; icons only through `Icon` (`tests/icon-family.test.ts`: sizes 16, 20, 24, 28; one chevron). The
+  name `owed` and clinical.tsx's `symbols` are gone (C2.1).
+- **Order:** C2.2 (kit) and C2.P (screen papercuts) at the same time; C2.3 after both are merged.
+
+### C2.2 (kit only)
+- Also takes: S-855 items 1 and 3, S-860 item 4 and the button half of item 2, S-862 items 1 and 7 (controls), S-866 items 7
+  and 18 (the native sheet's footer cap gains the Large Content Viewer and the guard sees it), papercuts 1 and 4.
+- The brief's risk 1: option (b), one new token `secondaryFill`, for buttons only. Risk 8: no tick on a chosen chip.
+- The filled Crisis on the native sheet keeps its size and look. No Crisis control changes place, size or words.
+- The search glyph now grows with the text, so the placeholder has about 20 pt less: cap the placeholder to its room.
+- Leaves to C2.P: `CaseSections.tsx`, `CaptureSheet.tsx`, `CaseEditorSheet.tsx` (except the footer cap's context), `or/index.tsx`,
+  `CaseCard.tsx`, `FactLine.tsx`, `weekly-review.tsx`, and the row layout of `TodoItem.tsx` (C2.2 changes only its line colour).
+
+### C2.P (screen papercuts, no kit change)
+- Papercuts 3, 6, 7, 11, 12, 13, 14, 15, 17, 18, 19 and 20 of `ops/audits/papercuts-c2r.md`; S-855 items 4 and 6; S-866 items 1, 5
+  and 12; S-853's two teals on `weekly-review.tsx`. One that cannot be done without a kit file goes back with the reason.
+- No clinical word changes. On the drug page only the line breaks change (papercut 12). Crisis keeps its place on OR.
+- 14: do not scroll on the first focus when the field is already in view above the keyboard; the field-in-view and
+  keyboard-reveal tests keep their arithmetic.
+
+### C2.3 (after both)
+- Also takes: papercut 16 (S-866 item 6: a Panel whose body is `PanelRows` has no extra space above its first row), S-859 item 1,
+  S-860 item 14, S-862 item 7 (separators), S-144.
+- An error notice draws its own mark, not the caution circle: a new name `error` (`exclamationmark.octagon`, Lucide's octagon
+  alert) in rose, so an error and a caution differ by shape too (OR-dim gives both one fill).
+- Toned Cards: the bar leaves slate only (the brief's step 6). Crisis routes keep today's notice, bar included, through the
+  context of step 3.
+- S-134 stays open for C4.2.

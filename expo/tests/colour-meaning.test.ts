@@ -544,8 +544,6 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "components/ui/Button.tsx": { teal: 1 },
     // Card: amber draws the caution icon; CautionGlyph (in Card.tsx): the caution icon's amber ink.
     "components/ui/Card.tsx": { amber: 2 },
-    // Icon (C2.1, T-C2.1, table procedure: new here): the caution icon's own name, which is always drawn as a status mark.
-    "components/ui/Icon.tsx": { caution: 1 },
     // PlanArt: an illustration (a monitor's traces and the machine's trim), not a colour code.
     "components/ui/PlanArt.tsx": { amber: 1, teal: 2 },
     // Case import: the summary card, amber when columns or identifiers were dropped (Card draws the caution icon) and
@@ -867,7 +865,7 @@ test("U2.3c fix 7 (D-60): amber reached through the caution role always draws th
   assert.ok(badge.includes(`{differ ? ( <View ${hidden}> <Icon name="caution" size={16} color={c.ink} /> </View> ) : null}`), "Sources differ draws the caution icon");
   // Log confirm card: an owed field's "Not set" follows the caution icon, as the needs and fault lines do.
   const confirm = flat("components/flow/LogConfirmCard.tsx");
-  assert.ok(confirm.includes('<Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" status />'), "the needs and fault lines draw the caution icon");
+  assert.ok(confirm.includes('<Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" />'), "the needs and fault lines draw the caution icon");
   assert.ok(confirm.includes('{row.missing ? <Icon name="caution" size={16} color={r.caution.ink} /> : null}'), "Not set follows the caution icon");
   // Case card: the rail is amber only while the owed line, with its AlertCircle, shows.
   const card = flat("components/flow/CaseCard.tsx");

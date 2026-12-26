@@ -49,7 +49,6 @@ import {
   Zap,
   type LucideIcon,
 } from "./icons";
-import { useStaticScope } from "./StaticScope";
 import { SystemSymbol, type SymbolEffect } from "./Symbol";
 import { useTheme } from "./theme";
 
@@ -136,7 +135,8 @@ export function scaledIconSize(base: number, scale: number): number {
 
 /**
  * A decorative icon: hidden from VoiceOver and the web's accessibility tree, because the control or text beside it
- * carries the meaning (04 §8 rule 3).
+ * carries the meaning (04 §8 rule 3). Always one flat colour: a hierarchical symbol drew the caution's ring at half
+ * strength, 2.23:1 on its notice (iPhone 17 Pro, 26 Dec 2026), where a mark needs 3:1.
  */
 export function Icon({
   name,
@@ -144,7 +144,6 @@ export function Icon({
   color,
   scale = 1,
   weight,
-  status = name === "caution",
   effect,
 }: {
   name: IconName;
@@ -158,17 +157,10 @@ export function Icon({
   scale?: number;
   /** Defaults to medium at 16, regular above it; a chevron is always semibold. */
   weight?: IconWeight;
-  /**
-   * C2.1: the glyph states a status (a caution, a done mark), so the iPhone draws it hierarchical: the second layer
-   * fainter, from the one colour. It is drawn flat where that would cost contrast (increased contrast and OR-dim, the
-   * palettes whose container line returns) and inside a StaticScope. A caution is always one.
-   */
-  status?: boolean;
   /** C2.1: a symbol effect, iPhone only (Symbol.ios.tsx). No screen passes one before craft unit C3. */
   effect?: SymbolEffect;
 }) {
   const t = useTheme();
-  const still = useStaticScope();
   const ink = color ?? t.muted;
   const size = scaledIconSize(base, scale);
   const { sf, lucide: Lucide } = iconMap[name];
@@ -195,7 +187,6 @@ export function Icon({
           size={chevron ? Math.round(size * CHEVRON_SHARE) : size}
           color={ink}
           weight={drawn}
-          type={status && !still && t.containerEdge === 0 ? "hierarchical" : "monochrome"}
           effect={effect}
           fallback={fallback}
         />

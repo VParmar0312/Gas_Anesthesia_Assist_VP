@@ -103,26 +103,24 @@ test("S-130: a caution is one mark in both kits: the map's circle, and no second
   ];
   for (const [file, name, props] of parts) {
     const phone = symbol(await draw(props, { part: [file, name] }));
-    assert.deepEqual([phone?.name, phone?.type, phone?.tintColor], ["exclamationmark.circle", "hierarchical", palettes.light.tones.amber.ink], name);
+    assert.deepEqual([phone?.name, phone?.type, phone?.tintColor], ["exclamationmark.circle", "monochrome", palettes.light.tones.amber.ink], name);
     assert.equal(mark(await draw(props, { part: [file, name], os: "web" }))?.type, "Lucide.AlertCircle", name);
   }
 });
 
-test("C2.1: a status mark is hierarchical, and flat where that costs contrast or on a static screen; any other icon is flat", async () => {
-  const type = async (props: Props, on = {}) => symbol(await draw(props, on))?.type;
-  assert.equal(await type({ name: "caution" }), "hierarchical");
-  assert.equal(await type({ name: "caution" }, { palette: palettes.dark }), "hierarchical");
-  for (const [what, on] of [
-    ["increased contrast, light", { palette: increasedContrast(palettes.light) }],
-    ["increased contrast, dark", { palette: increasedContrast(palettes.dark) }],
-    ["OR-dim", { palette: orDim }],
-    ["OR-dim, increased", { palette: increasedContrast(orDim) }],
-    ["StaticScope", { still: true }],
+test("C2.1: every icon is one flat colour in every palette: a hierarchical caution drew its ring at 2.23:1, under the 3:1 a mark needs", async () => {
+  for (const [what, palette] of [
+    ["light", palettes.light],
+    ["dark", palettes.dark],
+    ["increased contrast, light", increasedContrast(palettes.light)],
+    ["increased contrast, dark", increasedContrast(palettes.dark)],
+    ["OR-dim", orDim],
+    ["OR-dim, increased", increasedContrast(orDim)],
   ] as const)
-    assert.equal(await type({ name: "caution" }, on), "monochrome", what);
-  assert.equal(await type({ name: "done", status: true }), "hierarchical");
-  assert.equal(await type({ name: "done" }), "monochrome", "a tick in a control");
-  assert.equal(await type({ name: "book" }), "monochrome");
+    for (const name of ["caution", "done", "book"]) {
+      const s = symbol(await draw({ name, color: palette.tones.amber.ink }, { palette }))!;
+      assert.deepEqual([s.type, s.tintColor], ["monochrome", palette.tones.amber.ink], `${name}, ${what}`);
+    }
 });
 
 test("C2.1: four sizes, a weight that follows the text, and one chevron everywhere", async () => {

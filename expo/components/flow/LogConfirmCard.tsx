@@ -72,7 +72,7 @@ export function LogConfirmCard<F extends string = string>({
         key={text}
         style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
       >
-        <Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" status />
+        <Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" />
         <Text
           style={{
             flex: 1,
@@ -294,7 +294,7 @@ export function StatusRow({
   return (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Icon name={done ? "done" : "caution"} color={ink} weight="medium" status />
+        <Icon name={done ? "done" : "caution"} color={ink} weight="medium" />
         <Text
           style={{
             flex: 1,

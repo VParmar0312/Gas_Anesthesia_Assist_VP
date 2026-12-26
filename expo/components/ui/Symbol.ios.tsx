@@ -8,22 +8,22 @@ import { useReducedMotion } from "./useReducedMotion";
 
 /**
  * U1.7 (B-15, D-97): the SF Symbol on the iPhone, in the one given colour. A build made before expo-symbols was added
- * has no SymbolModule: the Lucide fallback is drawn instead of an empty native view. C2.1: the weight and the rendering
- * (monochrome or hierarchical) are Icon's to choose. Crisis routes reach this file, so it never imports expo-image or a
- * native pair (design rule 12, tests/static-scope.test.ts).
+ * has no SymbolModule: the Lucide fallback is drawn instead of an empty native view. C2.1: the weight is
+ * Icon's to choose. Crisis routes reach this file, so it never imports expo-image or a native pair (design rule 12,
+ * tests/static-scope.test.ts).
  */
 const native = requireOptionalNativeModule("SymbolModule") != null;
 
 type GlyphProps = Omit<SystemSymbolProps, "effect"> & Pick<SymbolViewProps, "animationSpec">;
 
-function Glyph({ name, size, color, weight = "regular", type = "monochrome", fallback, ...motion }: GlyphProps) {
+function Glyph({ name, size, color, weight = "regular", fallback, ...motion }: GlyphProps) {
   return (
     <SymbolView
       name={name as Extract<SymbolViewProps["name"], string>}
       size={size}
       tintColor={color}
       weight={weight}
-      type={type}
+      type="monochrome"
       fallback={fallback}
       {...motion}
     />

@@ -14,7 +14,6 @@ export type SystemSymbolProps = {
   size: number;
   color: ColorValue;
   weight?: "regular" | "medium" | "semibold";
-  type?: "monochrome" | "hierarchical";
   /** Plays when the symbol mounts and after each change of its props; never with Reduce Motion or in a StaticScope. */
   effect?: SymbolEffect;
   /** The Lucide icon, drawn wherever the SF Symbol cannot be. */
