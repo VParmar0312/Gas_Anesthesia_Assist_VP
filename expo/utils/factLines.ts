@@ -1,3 +1,22 @@
+import { textWidthEstimate, TITLE_EM } from "../content/toolLive";
+
+/** The middle dot and a space, in ems: neither is in TITLE_EM, and the wide estimate of a dot is three times its width. */
+const NARROW_EM = 0.3;
+/** The drawn width (pt) of a short line at `size` pt: that of the 700 weight, so one drawn at 400 has a few points to spare. */
+export const textWidth = (text: string, size: number): number =>
+  [...text].reduce(
+    (w, ch) => w + (/[·\s]/.test(ch) ? NARROW_EM * size : ch in TITLE_EM ? TITLE_EM[ch] * size : textWidthEstimate(ch, size)),
+    0,
+  );
+
+/**
+ * What a line of facts at weight 400 fills of textWidth's 700, by its drawn size (Chromium on macOS, canvas measureText).
+ * From 15 px: 1,057 of 1,080 lines of four facts fill no more than 0.95 at 15 px and the rest 0.3% more, all less at 16 px
+ * and up. The glyphs are spaced wider below that: "Mon 28 Dec · Dr. Montgomery" fills 0.98 at 13 px.
+ * Without it "General · ASA 2 · 12 to <65 years · Attending B" (317 pt) took two lines in the 322 pt of an iPhone 17 Pro.
+ */
+export const lineShare = (drawn: number): number => (drawn < 15 ? 0.98 : 0.95);
+
 /**
  * C2.R (S-860 item 2, S-863 item 10): a line of short facts ("General · ASA 2 · 12 to <65 years · Attending B") broken
  * for the room it is drawn in. A fact stays whole: where the next one does not fit, the line ends there and the middle dot

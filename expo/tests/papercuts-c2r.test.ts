@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { factLines, keepCount, liftFact } from "../utils/factLines";
+import { factLines, keepCount, liftFact, lineShare, textWidth } from "../utils/factLines";
 import { rowFill, space } from "../constants/theme";
 import { pasteBoxInset, pasteButtonBox } from "../utils/pasteButton";
 
@@ -129,7 +129,8 @@ test("a row that stacks at large text comes back in shape when the text size cha
     );
   const SCALE = String.raw`\b(?:!?(?:stacked|large|countUnder|stackRows|thirds|axTray)|(?:gridStacked|crisisFirst)\([^)]*\)|\w*[sS]cale\s*[<>]=?\s*[\w.]+)`;
   const swaps = [
-    new RegExp(String.raw`flex(?:Basis)?:\s*${SCALE}\s*\?`, "g"),
+    new RegExp(String.raw`flex(?:Basis)?:[^,{}?]*${SCALE}\s*\?`, "g"),
+    new RegExp(String.raw`${SCALE}\s*(?:\?|&&)\s*\{[^{}]*\bflex(?:Basis)?:`, "g"),
     new RegExp(String.raw`${SCALE}\s*\?[^:;?]*(?::\s*[^:;?{}]*)*:\s*\{[^{}]*\bflex(?:Basis)?:`, "g"),
     new RegExp(String.raw`${SCALE}\s*\?\s*(?:null|undefined|\{[^{}]*\})\s*:\s*\{[^{}]*\bflex(?:Basis)?:`, "g"),
   ];
@@ -138,6 +139,19 @@ test("a row that stacks at large text comes back in shape when the text size cha
     return swaps.flatMap((r) => [...src.matchAll(r)].map((m) => `${f}: ${m[0]}`));
   });
   assert.deepEqual([...new Set(found)], [], "use rowFill (constants/theme.ts)");
+  // The forms a new row might be written in, each caught.
+  for (const form of [
+    "flex: stacked ? undefined : 1",
+    "flex: stack || large ? undefined : 1",
+    "stacked ? { gap: 8 } : { flex: 1 }",
+    "!stacked ? { flex: 1 } : undefined",
+    "fontScale < AX1 ? { flex: 1 } : null",
+    "...(!stacked && { flex: 1 })",
+    "[!large && { gap: 4, flex: 1 }]",
+    'flexBasis: gridStacked(fontScale) ? "auto" : 145',
+  ])
+    assert.ok(swaps.some((r) => form.match(r)), form);
+  assert.ok(!swaps.some((r) => "stacked ? null : rowFill".match(r)));
   // The v1 screens name their styles: each one drawn beside something at the usual sizes and stacked at the large ones.
   for (const [f, names] of [
     ["app/appstore/airway.tsx", ["toggleBtnShared"]],
@@ -147,4 +161,13 @@ test("a row that stacks at large text comes back in shape when the text size cha
   ] as const)
     for (const n of names) assert.match(flat(f), new RegExp(String.raw`\b${n}: (?:rowFill,|\{ \.\.\.rowFill,)`), `${f}: ${n}`);
   assert.match(flat("app/appstore/crisis/[protocolId].tsx"), /sizedByWords: \{ flexGrow: 0, flexShrink: 0, width: 'auto' as const, \}/);
+});
+
+test("a line of facts is measured at the weight and size it is drawn", () => {
+  assert.deepEqual([lineShare(13), lineShare(14.9), lineShare(15), lineShare(57)], [0.98, 0.98, 0.95, 0.95]);
+  // iPhone 17 Pro, Plan's card: 322 pt of room, 317 pt drawn, 337 by the 700 weight.
+  const line = "General · ASA 2 · 12 to <65 years · Attending B";
+  assert.equal(factLines(line, 322, (text) => textWidth(text, 15) * lineShare(15)), line);
+  assert.notEqual(factLines(line, 322, (text) => textWidth(text, 15)), line, "as wide as the 700 weight it took two");
+  assert.match(flat("components/ui/useFactLines.ts"), /const share = useBoldText\(\) \? 1 : lineShare\(size \* fontScale\);/);
 });

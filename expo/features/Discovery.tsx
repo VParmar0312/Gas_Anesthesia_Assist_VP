@@ -9,7 +9,7 @@ import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight, Search } from "../components/ui/icons";
 import { Icon } from "../components/ui/Icon";
-import { textWidth } from "../components/ui/useFactLines";
+import { textWidth } from "../utils/factLines";
 import { OnSurface } from "../components/ui/Card";
 import { catalog, Entry } from "../content/catalog";
 import { categoryIcon, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";

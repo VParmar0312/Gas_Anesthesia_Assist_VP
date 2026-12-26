@@ -129,7 +129,7 @@ export function LogConfirmCard<F extends string = string>({
           const value = (
             <Text
               style={{
-                flex: stack || large ? undefined : 1,
+                ...(stack || large ? null : rowFill),
                 color: row.missing ? r.caution.ink : t.text,
                 fontSize: typeScale.callout.size,
                 lineHeight: typeScale.callout.line,
