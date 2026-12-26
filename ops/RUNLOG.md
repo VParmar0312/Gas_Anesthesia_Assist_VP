@@ -928,3 +928,18 @@ contrast after these three commits. Next: S-004 stage switch and remembered dism
 - Not done: any phone check; K1; Large Content Viewer, Bold Text widths and increased contrast in dark on a device.
 - Next: craft session C2 (kit and chrome), round 1 from T-C2.R with S-852, S-860 to S-864; or K1 first.
 
+
+## Craft session C2, round 1 of 5 (26 Dec 2026, Claude on the Mac, branch claude/craft-c2)
+
+- Unit T-C2.R only: 70c6f18a (checks half), 4cd0c916 (papercuts half), c887d131, 943b2c48, f0b75bcb, 7cfe1650. Two builders in
+  worktrees, each with a critic or an adversarial reviewer; seven scouts read rounds 2 to 5 ahead
+  (`ops/audits/craft-c2/`). Then a whole-diff reader, a native critic and a completeness critic, all read-only.
+- What the readers caught that the builders and the lead had not: joined dates that split inside a word at the largest text
+  (c887d131), a capped "⋯" with no Large Content Viewer (943b2c48), and words off the screen after a text-size change
+  with Gas open (f0b75bcb; older than the round, on the v1 crisis page too).
+- Numbers: tests 4,231 at the start, 4,257 at the end; gate 13 of 13; e2e 208. Pages that keep their shape after a text-size
+  change with Gas open: 6 of 15 before, 21 of 22 after (iPhone 17 Pro). Ledger 1,367 / 1,968 to 1,372 / 1,973; five rows done
+  (S-858, S-861, S-863, S-864, T-C2.R), five added (S-865 to S-869).
+- Not done: rounds 2 to 5; any phone check; native pictures of the empty states (no empty scene in the development
+  build, S-866 item 17); K1.
+- Next: craft session C2, round 2 (T-C2.1 icons, T-C2.4 state kit); or K1 first.

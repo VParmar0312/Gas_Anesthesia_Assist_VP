@@ -1,0 +1,37 @@
+# Lead's decisions for C2 units (written before the builders start; they win over the scout briefs)
+
+## C2.1 Icons
+- Tile (Library root, OR) keeps its square in this unit; rows lose theirs. Rose crisis rows keep it (C9). Owner item, default as built.
+- caution = the circle glyph (S-130). Never `done` for an unfinished section. Hierarchical rendering off in increased contrast, OR-dim, StaticScope.
+- `effect` prop through expo-symbols only; never expo-image in Symbol.ios.tsx; no screen uses it before C3.
+- One 20-pt chevron slot everywhere (papercut 18). S-860 item 5 closes with the squares.
+- Not here: tab-bar fill pairs, OR tab heart (C2.5); EmptyState's square (C2.4).
+
+## C2.4 State kit
+- One `tube` constant in constants/theme.ts, outside metrics.motion; GasMark reads it now, Rail in C2.7.
+- No "Send a report" on the crash screen (D-07). The crash screen imports nothing that can fail; Crisis first.
+- An Undo toast never outlives its pending delete. Errors never time out and have a close control.
+- Wrap up keeps its exception. The 400 ms minimum applies to the 8 replaced screens only; Today's first mount after launch draws its skeleton at once (C2.6 needs it).
+- S-112 closes only with the text-over-text check and a picture of the Grid at the largest text.
+
+## C2.2 Controls
+- Work in the kit, not at call sites. Capsule falls back to radius 12 when its label wraps. Docked primary capped at 1.35 through a context from Screen's footer.
+- `thumb` token: dark and OR-dim lighter than the track, >= 1.3. `controlLine` on fields; teal caret.
+- Secondary: a button-only tint token that is visible on the light page; unselected Choice stays outlined. Search well keeps a controlLine edge (WCAG 1.4.11 wins over the borderless well).
+- Two-segment Choice and SwitchRow are opt-in; adopted later (C9.1, C9.2, C10.1). Crisis restyle inside Button only.
+
+## C2.3 Notice and Panel
+- S-144 first. Two tone changes only (LogNotices, ProgressView on Log); every unclear one stays amber. Crisis pages pixel-identical, bar included.
+- Error notices take a rose glyph. Toned Card bar dropped on slate cards only. S-859 item 2 (system Increase Contrast) moves to C2.5.
+- setup-lap-chole is at 6 of 6 controls: pay back any height won.
+
+## C2.5 Native bars
+- (a) OR-dim always keeps the React bar. (b) Crisis pages and v1 references keep the solid bar. (c) OR tab icon as an SF Symbol; look list. (d) dark chrome to the neutral ramp by the table procedure.
+- "Gas 18" cannot run (no runtime): that part of the close test stays open in S-840. Registry entry on only if the native check passes on 26.2 and 27.2.
+
+## C2.6 Splash
+- The scout's white-frame rule accepted, with the light control. No fade under Reduce Motion or on a crisis cold start. Icon square stays (owner item, default leave).
+
+## C2.7 Signatures
+- Plan 3.1 wins over the audit. No float at 0 of 0. Panel mark colour is mint on the light hero. One panel per screen: on an empty Plan only.
+- FlowBar counts from the same source as the heading. Item rail stays (C5.1). S-857 items 1 to 7 to C12.2.

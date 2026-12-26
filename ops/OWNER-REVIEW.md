@@ -18,6 +18,28 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## From craft session C2, round 1 (fixes and papercuts) • 26 December 2026
+
+**What waits for you, from this and all earlier lists, is one ranked ledger row, S-865:** things to do, to decide, for an
+attending, and to skim. The lists below hold the choices and defaults. Nothing below blocks the next session (C2 rounds 2 to 5).
+
+**GAS2-C2-1: the icon squares on the big tiles (rows T-C2.1, S-855 item 9).** Where: the four large tiles on Library
+and the tiles on OR. The plan takes the grey square off list rows; it does not say what happens to the tiles, where the
+square is most of the drawing. Choices: (a) tiles keep the square, rows lose it; (b) it goes everywhere. If nothing is
+decided: (a), in C2.1 (round 2).
+
+**GAS2-C2-2: the navy icon square on the launch screen (row T-C2.6).** Where: the launch screen, light and dark. C2.6
+changes the ground behind it to the page colours and adds the fade. Choices: (a) keep the square until the new icon art
+is ready; (b) a drawn mark with no square now. If nothing is decided: (a), in C2.6 (round 5).
+
+**Settled, for GAS2-C1-3 below:** two notes from C1 seemed to disagree about ipratropium. Both are right: the page's
+highlighted dose is the adult nebulizer's 0.5 mg; "4 puffs" is the pediatric line in the data, which the page does not
+draw as its highlighted dose. The choice under GAS2-C1-3 is unchanged.
+
+**Seen for the first time, for GAS2-C1-8 item 1 below:** the large-text bubble works. On an iPhone SE simulator (iOS
+26.2) at the largest text, holding "⋯" on the Log tab shows "More". The tool-tray label and a Library tag have still
+not been tried.
+
 ## From craft session C1 (surface and type) • 25 December 2026
 
 **Ranked, after the C1 end (26 Dec 2026).** Nothing here blocks craft session C2. 1. K1 (typed text and privacy) has

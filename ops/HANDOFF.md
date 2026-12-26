@@ -10,8 +10,9 @@ session, or a different model, needs to continue with no chat history. Structure
 
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
-program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes) and C1 (surface and type) are done (26 Dec
-2026); the next session is **C2** (kit and chrome), or **K1** (typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and round 1 of
+C2 (kit and chrome) are done (26 Dec 2026); the next session resumes **C2 at round 2** (T-C2.1, T-C2.4), or runs **K1**
+(typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -19,6 +20,27 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C2, round 1 of 5: fixes and papercuts (26 Dec 2026; branch `claude/craft-c2`, then `main`).** Rounds 2 to
+5 (T-C2.1 to T-C2.7) have not started. The session stopped after round 1 because its context had been compacted
+(program §4.7). Every unit of rounds 2 to 5 already has a scout brief, `ops/audits/craft-c2/c2-1.md` to `c2-7.md`, and the
+lead's decisions on their open points, `ops/audits/craft-c2/decisions.md`: read those before starting a builder.
+- **Checks (70c6f18a):** `s7-dose-jump-check.js` and `line-audit.js` measure the page again (S-864); a source-text test
+  that fails with a very long value reports at once instead of hanging (`expo/tests/helpers/assertGuard.cjs`, loaded by
+  the gate's test step only, S-868 item 7); a dose after a ceiling in one list is not highlighted.
+- **Papercuts (4cd0c916, c887d131, 943b2c48):** a line of facts breaks between facts (`FactLine`, `useFactLines`,
+  `utils/factLines.ts`); one chevron slot on lists; the empty Log fold is gone; "⋯" and the keyboard's Next and Done
+  name themselves in the Large Content Viewer ("⋯" seen working on the SE simulator, the other two in code only). 4cd0c916's message says the weekly
+  review's rows keep the plain date; that change is in c887d131.
+- **Text size changed while Gas is open (f0b75bcb):** older than this round and found on the simulators. React Native
+  keeps the first flex basis it works out, so a row that stacks at large text came back with its words on one line,
+  off the screen: the v1 crisis steps, caution notices, checklist items, calculator warnings, check rows. Rule from
+  now on: **a child whose flex changes with the text size takes `rowFill` (`constants/theme.ts`), never `flex: 1` or a
+  `flexBasis`**; a test holds it (S-868 item 10 says what it does not see). The commit message says 3 of 15 pages matched a fresh one before the fix; measured the
+  same way as after, it was 6 of 15. After: 21 of 22 on the Pro, 14 of 15 on the SE, 6 of 8 on the Pro Max, where only
+  the system Back capsule differs (S-866 item 20); weekly review moves 1 pt.
+No clinical wording, dose or source changed. What is left is on S-852, S-855, S-859, S-860, S-862 and S-866 to S-869; the next
+papercut list is `ops/audits/papercuts-c2r.md`; what waits for the owner is listed in S-865.
 
 **Craft session C1, surface and type (25 to 26 Dec 2026; branch `claude/craft-c1`, then `main`).** All six units are
 done on a green gate, each read on three simulators (iOS 26.2 twice, iOS 27.2 once); nothing was seen on a phone.
@@ -718,6 +740,24 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
+
+**At the end of C2 round 1** (gate `scratch/ultracode/c2/gate/r1e/summary.txt`, GREEN 13 of 13 at 7cfe1650, about 13 minutes;
+"with uncommitted changes" there is `ops/` only): tests 4,257 of 4,257; e2e 208 of 208; journeys 19 OK, 0 stopped; surface
+budget 0 enforced failures (Today 12 controls and 57 words, Plan 9/34, OR 14/32, Log 15/55, Library 11/27); `python3 -B
+scripts/test_testflight.py` 28 OK; `python3 scripts/ledger.py check` 0; `python3 scripts/finish_line.py`: 415 open 2.0
+rows, 25 in 2.1. END browser scripts, all of them on the export of 943b2c48 (`scratch/ultracode/c2/end`),
+and 40 layout, crisis, offline and tap runs again on 7cfe1650 (`scratch/ultracode/c2/end3/rc.txt`): the same results. Pictures of
+the two exports: 86 of 88 identical to the pixel; the two of preflight differ by the start time printed on them.
+**Exit 1, known, unchanged:** `crisis-large-text-check.js` default and `--check fold`; `dynamic-type-check.js --words all` on
+/or/crisis/mh (30 of 261), /catalogue (6 of 787, was 13 of 763) and /library/setup-lap-chole (24 of 504). **Fixed since C1
+(S-864):** `s7-dose-jump-check.js` exit 0, 231 ok; `line-audit.js` 57 of 13,588 not found, each explained: 28 drug summaries
+drawn inside a longer line ("Brand · Category"), 23 drawn in pieces (21 dose blocks split into a row for each use, and
+two caution blocks of drug-28), 6 drawn in other words (drug-1, anticoag, labs, abg: S-867; no caution or number is missing).
+unit-wrap-check: 32 screens, 278 doses, 0 misses, 5 near, 95 exempt. Perf on a loaded Mac, record only: Today 557 ms, Log
+586/1064/749, Plan 559. Native: 144 pictures of three simulators at 943b2c48 in `scratch/ultracode/c2/native/r1/`, and the
+text-size pairs in `sw-after/`, `sw-se/`, `sw-pm/` beside it (`switch.sh`, `diff.py`). Pro Max: start the simulated Face ID match
+in a loop before Unlock is tapped; one late match brings the passcode sheet, which proves nothing. CI "Verify app" is still
+red on `main` (S-826). Not run: pg-migration-check, kill-test.py, any phone check.
 
 **At the C1 end** (gate `scratch/ultracode/c1/gate/r5/summary.txt`, GREEN 13 of 13 at 6cb5dc20, `bash scripts/gate.sh . <out dir>`):
 tests 4,231 of 4,231; e2e 208 of 208; journeys 19 OK, 0 stopped; flow-audit 44 of 44; surface budget 0 enforced

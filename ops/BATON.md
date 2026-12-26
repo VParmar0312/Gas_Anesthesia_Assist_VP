@@ -12,16 +12,16 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c2 (started 26 Dec 2026 07:10 UTC on the owner's word: continue to the next item as C1 finishes) |
-| Updated | 2026-12-26 UTC, craft session C2, round 1 building |
-| Branch | claude/craft-c2 (from main 225aa60c) |
-| Last pushed commit | this commit (session start). Before it: 225aa60c (C1 end) |
-| Last reviewed commit | 6cb5dc20: an independent read of 805e65ee..6cb5dc20 (C1.3 and C1.4) found no clinical, privacy or test fault and five small findings (S-861); a completeness check of the session is S-862 |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 6cb5dc20 (tests 4,231, e2e 208). END browser scripts: ops/HANDOFF.md §3 "At the C1 end"; s7-dose-jump-check exits 1 and line-audit reports 2,292 not found, both stale scripts (S-864). `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C2.R: both halves applied; round 1 gate, whole-diff read and native look next |
-| Next step | Craft session c2, resume at round 1 (T-C2.R). Pushed: none. Blocked: none. K1 (typed text and privacy) still has to close before Build A |
+| Held by | No one. Free for the next session (craft session C2, round 2, or K1) |
+| Updated | 2026-12-26 UTC, craft session C2, end of round 1 |
+| Branch | main (claude/craft-c2 fast-forwarded into it) |
+| Last pushed commit | the C2 round 1 end commit; the last code commit is 7cfe1650 |
+| Last reviewed commit | f0b75bcb: independent reads of e72a30b8..c887d131 and of 943b2c48 with f0b75bcb found no clinical, privacy or test fault; what they found is fixed (943b2c48, 7cfe1650) or on S-866 and S-868. 7cfe1650 was read by the lead only |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 7cfe1650 (tests 4,257, e2e 208). END browser scripts: ops/HANDOFF.md section 3, "At the end of C2 round 1"; five known exit-1 runs, none new. `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
+| Row in hand | None. T-C2.R is done; T-C2.1 to T-C2.7 are untouched |
+| Next step | Craft session c2, resume at round 2 (T-C2.1, T-C2.4). Pushed: round 1. Blocked: none. Read ops/audits/craft-c2/decisions.md and the unit briefs beside it first; every papercut has its unit in ops/audits/papercuts-c2r.md. K1 (typed text and privacy) still has to close before Build A |
 | Uncommitted intentions | None |
-| Owner items waiting | Top of ops/OWNER-REVIEW.md, "From craft session C1": ranked list, GAS2-C1-1 to GAS2-C1-8; then the C0b list |
+| Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
 ## Hand-over note
