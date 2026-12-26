@@ -35,3 +35,16 @@
 ## C2.7 Signatures
 - Plan 3.1 wins over the audit. No float at 0 of 0. Panel mark colour is mint on the light hero. One panel per screen: on an empty Plan only.
 - FlowBar counts from the same source as the heading. Item rail stays (C5.1). S-857 items 1 to 7 to C12.2.
+
+## Added at the start of round 2 (26 Dec 2026; the scout line numbers predate round 1)
+- **Both units:** a child whose flex changes with the text size takes `rowFill` (`constants/theme.ts`), never `flex: 1`
+  or a flex basis (`tests/papercuts-c2r.test.ts` guards it); every new capped text names itself in the Large Content Viewer.
+- **C2.1 also takes:** papercuts 5, 9 and 10 of `ops/audits/papercuts-c2r.md`; S-855 item 7 (tile labels on Library as
+  large as the screen title at the largest text); the rest of S-863 item 3 (Today's search chevron, `PanelRows` on
+  preflight, `MinimumCard`, `DrugDetail`). At the largest text a stacked Library row draws its glyph bare, scaled with
+  its label, on the same edge as the label. `DrugDetail` stays a clinical page: the glyph changes, no word does.
+- **C2.4 also takes:** S-863 item 4 (Plan's pale icon square); the one-word last line of Plan's empty sentence (S-866 item
+  3); an `empty` scene for the development build (S-866 item 17, `content/devScenes.ts`), development only like the
+  others. It imports no Lucide (`ui/icons`): C2.1's new test forbids that outside `Icon.tsx`. It leaves `Icon.tsx`,
+  `Symbol*`, `icons.ts` and the `symbols` map to C2.1.
+- **The lead writes in ops/:** the PlanArt, GasMark and spot rows of `IMAGE-POLICY.md`, and `MOTION-HAPTICS.md` section 4.
