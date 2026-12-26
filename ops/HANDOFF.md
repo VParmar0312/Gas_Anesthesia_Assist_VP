@@ -11,7 +11,7 @@ session, or a different model, needs to continue with no chat history. Structure
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
 program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and rounds 1
-and 2 of C2 (kit and chrome) are done (26 Dec 2026), round 3 (T-C2.2, T-C2.3) is in hand; after it a session resumes
+to 3 of C2 (kit and chrome) are done (26 Dec 2026); a session now resumes
 **C2 at round 4** (T-C2.5), or runs **K1**
 (typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
@@ -21,6 +21,27 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C2, round 3 of 5: controls, screen papercuts, notices and panels (26 Dec 2026; same branch and session, on
+the owner's word).**
+- **Controls (T-C2.2: 6f3ce8fe, 5768330b, 6b5b6ffb, 8895d5e3):** a button, chip or search field on one line is a capsule at every text size
+  (`components/ui/useCapsule.ts` keeps the measured heights and works the corner out as it draws, so it follows a text-size
+  change); the chosen segment is a thumb lighter than its track in dark; every control's edge is 3:1; a docked button is one
+  line. Four weights: filled (one on a screen), tint (`secondaryFill`), outline (an option not chosen), text (Cancel, Not now).
+  Inside the OR tab's case nothing is filled: only the `focal` button carries teal, a second one is an outline in the text
+  colour (S-108).
+- **Screens (c3d4f99f):** twelve items of `ops/audits/papercuts-c2r.md`. The next case on Today has a third line for its next step; on an SE
+  above the default size and in glove mode it keeps two, or the Crisis chip under it is covered (010eae80, seen on the simulator).
+- **Notices and panels (T-C2.3: 52420a63):** a note is grey, a caution amber, an error rose with an octagon; no leading bar on a
+  notice or a slate card, no header band. Crisis routes keep their look until C9 through `CrisisLook` (`components/ui/Card.tsx`). All 140 notices are in
+  `ops/audits/craft-c2/notice-tones.md`; `scripts/notice-count.js <dist> --out f` and `--against f` count the amber ones. An error
+  in a pinned area of capped height passes `glyph`, as `ToolPanel` does.
+- Left on S-871 (screens, checks) and S-872 (six older messages that say a failure or a check in grey).
+**Lessons.** (1) Two whole-merge reads found faults that each unit's own reviewer had passed (corners after a text-size change,
+four tinted bars in Log's menu, teal on OR): read the merge, not the units. (2) A line added to a card on Today is paid for by
+what stands under it: look at the SE in glove mode and at 1.24x. (3) The tests draw in an SE window;
+`textSize.height` in `tests/helpers/screen.ts` draws a taller phone.
+No clinical wording, dose or source changed; at the largest text two drug subtitles leave out a slash at the end of a line.
 
 **Craft session C2, round 2 of 5: icons and state kit (26 Dec 2026; same branch and session, on the owner's word).**
 - **Icons (T-C2.1: 5ae90114, e213297b):** every icon goes through `Icon` (sizes 16, 20, 24, 28; one flat colour; SF Symbols
@@ -755,6 +776,14 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
+
+**At the end of C2 round 3** (gate `scratch/ultracode/c2/gate/r3b/summary.txt`, GREEN 13 of 13 at 010eae80): tests 4,346 of
+4,346; typecheck and lint 0; surface budget 0 enforced failures, unchanged numbers (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27). END browser scripts on the export of
+8895d5e3 (`scratch/ultracode/c2/end-r3/rc.txt`, `rc2.txt`): STILL RUNNING when this was committed; so far the known exit-1 runs and no other.
+New: `capsule-check.js` sees 141 capsules, 0 on two lines, 4 docked buttons, 0 on two lines, 0 of 3 placeholders cut; `notice-count.js` says the same amber notices, words and order on every route of the exports of rounds 2 and 3 (run it with `NODE_PATH=expo/node_modules`). Native:
+`scratch/ultracode/c2/native/r3f` (SE and Pro 16 routes, Pro Max 12; light and dark, default and largest text), glove mode on the SE by hand.
+**Pro Max unlock:** set the simulated enrolment again just before (`notifyutil -s` then `-p com.apple.BiometricKit.enrollmentChanged`),
+start the match loop, then tap Unlock; if the passcode sheet comes, close it and repeat.
 
 **At the end of C2 round 2** (gate `scratch/ultracode/c2/gate/r2b/summary.txt`, GREEN 13 of 13 at a6cc88c8): tests 4,298 of
 4,298 (also after the small-window fix that came later, with typecheck and lint 0; the gate was not run again on it, round 3's

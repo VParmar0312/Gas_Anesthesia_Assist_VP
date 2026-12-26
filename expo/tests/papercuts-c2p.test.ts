@@ -57,7 +57,7 @@ test("papercut 3: the hero's next step has a third line where it leaves Today's 
   };
   // An iPhone SE: glove mode or larger text put the chip under the tab bar with a third line (seen on its simulator).
   assert.deepEqual(at(667), [3, 2, 2, 2, 2]);
-  assert.deepEqual(at(874), [3, 3, 3, 3, 2], "an iPhone 17 Pro has the room");
+  for (const height of [812, 874]) assert.deepEqual(at(height), [3, 3, 3, 3, 2], `a phone ${height} pt tall has the room`);
 });
 
 test("papercut 17: at large text the count is said in words, once, after the facts; the sides are the page's unless a word needs them", (t) => {

@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c2 (round 3, on the owner's word of 26 Dec 2026) |
-| Updated | 2026-12-26 UTC, craft session C2, round 2 closed; round 3 in hand |
+| Held by | No one: round 3 of craft session C2 is closed (UltraCode craft program, Claude on the Mac) |
+| Updated | 2026-12-26 UTC, craft session C2, round 3 closed |
 | Branch | claude/craft-c2 |
-| Last pushed commit | the round 2 records commit this file is in; `main` is fast-forwarded to it |
-| Last reviewed commit | a6cc88c8 (whole-diff read of 165ce71f..2e0cc8dd and a second read of a6cc88c8). The small-window message fix in this commit was measured in the browser and is read with round 3 |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at a6cc88c8 (tests 4,298). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
-| Row in hand | T-C2.3 (Notice and Panel), being built in scratch/ultracode/wt/c2-3 on top of the merged T-C2.2 and C2.P |
-| Next step | Commit T-C2.2 and C2.P (merged and tested on local branch wt/r3), then T-C2.3 when its reviewer has passed it, then the round 3 checks and records. After round 3: C2 round 4 (T-C2.5), or K1, which must close before Build A |
-| Uncommitted intentions | Local branch wt/r3 (T-C2.2, C2.P, two lead fixes; 4,330 tests pass); patches scratch/ultracode/c2/patch/c2-2.patch and c2-p.patch |
+| Last pushed commit | the round 3 records commit this file is in; `main` is fast-forwarded to it |
+| Last reviewed commit | 010eae80 (two reads of the merged round 3, 69bdb78c..8895d5e3, and one of 010eae80). The records commit changes one code comment and one test after it |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 010eae80 (tests 4,346). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
+| Row in hand | None. T-C2.2, T-C2.3 and S-144 are done; what they left is S-871 and S-872 |
+| Next step | C2 round 4 (T-C2.5, native bars; brief ops/audits/craft-c2/c2-5.md, then decisions.md), or K1 (typed text and privacy), which must close before Build A |
+| Uncommitted intentions | None. No worktree or local branch is left from this session |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

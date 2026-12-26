@@ -71,6 +71,8 @@
   One addition, made after the round 3 read: where "/ word" does not fit one line at the largest text (Epinephrine's
   "resuscitation", Glycopyrrolate's "anticholinergic") the slash is left out at the line's end, as the dot between two facts
   is; with it the word would break in two. No word goes, and VoiceOver reads the line as written.
+- 3, after the native check: on a window under 700 pt high (an SE) the Next line keeps two lines above the default size and in
+  glove mode; a third put the foot of Today's Crisis chip under the tab bar.
 - 14: do not scroll on the first focus when the field is already in view above the keyboard; the field-in-view and
   keyboard-reveal tests keep their arithmetic.
 

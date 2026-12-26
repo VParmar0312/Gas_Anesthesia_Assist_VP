@@ -6,6 +6,15 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Craft C2, round 3: controls, papercuts, notices and panels • 26 Dec 2026 • Claude Opus 5.6 on the Mac
+- Branch claude/craft-c2, 6f3ce8fe to the round's records commit. T-C2.2, T-C2.3 and S-144 closed; S-871 and S-872 opened.
+- Three builders in worktrees, a design critic and an adversarial reviewer for each, then two independent reads of the merged
+  tree with a skeptic on every finding, and a reader of the last fix and these records. The first read found two must-fixes, the second none; four smaller faults of the first
+  fix were mended. The simulators showed one more: the new third line on Today's case card put the foot of Crisis under
+  the tab bar on an SE in glove mode (010eae80).
+- Amber notices 109 on 144 clinical routes before and after; crisis pages 32 of 32 pictures identical to the byte.
+- Tests 4,298 -> 4,346. Gate 13 of 13. Pictures on three simulators. Nothing on a phone.
+
 ### Craft C2, round 2: icons and state kit • 26 Dec 2026 • Claude Opus 5.6 on the Mac
 - Branch claude/craft-c2, 5ae90114 to the round's records commit. T-C2.1, T-C2.4, S-130 and S-112 closed; S-870 opened.
 - Two builders in worktrees, a design critic and an adversarial reviewer for each, then a reader of the whole diff, who found one

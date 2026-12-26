@@ -18,8 +18,8 @@ const COUNT_UNDER_SCALE = 1.6;
 
 /**
  * C2.P (round 3, seen on the SE simulator): under this window height (an iPhone SE is 667 pt) the hero's third line of Next
- * pushed Today's Crisis chip 14 pt under the tab bar in glove mode, and as far at 1.24x text. There it has the third line
- * only at the default size without glove mode, where the chip is whole.
+ * put the foot of Today's Crisis chip under the tab bar in glove mode (14 pt) and hid more of it at 1.24x text. There it has
+ * the third line only at the default size without glove mode, where the chip is whole. (From 1.35x `wrap` writes it whole.)
  */
 const TALL_WINDOW = 700;
 
