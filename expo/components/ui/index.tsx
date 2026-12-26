@@ -70,6 +70,9 @@ export { Chip } from "./Chip";
 export { Segmented } from "./Segmented";
 export { CloseMessage, Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
+export { ScreenSkeleton } from "./ScreenSkeleton";
+export { GasMark } from "./GasMark";
+export { Spot, spotNames } from "./spots";
 // C1.1 (design rule 12): what moves; the default installs no engine.
 export { StaticScope, useStaticScope } from "./StaticScope";
 export { EmptyState } from "./EmptyState";

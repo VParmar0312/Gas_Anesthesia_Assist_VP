@@ -1,9 +1,17 @@
 import React from "react";
 import { View, type DimensionValue } from "react-native";
-import { metrics } from "../../constants/theme";
+import { metrics, type Palette } from "../../constants/theme";
 import { useTheme } from "./theme";
 
 const DEFAULT_WIDTHS: readonly DimensionValue[] = ["100%", "80%", "60%"];
+
+/** One bar: a line of text, or (taller) a control. ScreenSkeleton draws its shapes with it. */
+export const bar = (t: Palette, width: DimensionValue, height = 16) => ({
+  width,
+  height,
+  borderRadius: height > 16 ? metrics.radius.control : metrics.radius.badge,
+  backgroundColor: t.raised,
+});
 
 /**
  * U1.7 (B-15, 04 §5.11): the shape of content that is still loading, as plain bars on the raised colour. Nothing
@@ -27,15 +35,7 @@ export function Skeleton({
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ gap: 8 }}>
       {widths.map((width, i) => (
-        <View
-          key={i}
-          style={{
-            width,
-            height,
-            borderRadius: height > 16 ? metrics.radius.control : metrics.radius.badge,
-            backgroundColor: t.raised,
-          }}
-        />
+        <View key={i} style={bar(t, width, height)} />
       ))}
     </View>
   );

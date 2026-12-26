@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { AsyncButton, Button, Field, Txt } from "../../components/ui";
+import { AsyncButton, Button, EmptyState, Field, Txt } from "../../components/ui";
 import { catalog } from "../../content/catalog";
 import { libraryPicks } from "../../content/caseNow";
 import { addLibraryRef, type GasCase } from "../../content/caseWorkspace";
@@ -64,10 +64,7 @@ export function AddFromLibrary({
             ),
           )}
           {query.trim().length >= 2 && !picks.length ? (
-            <Txt
-              muted
-              role="secondary"
-            >{`Nothing in the Library matches “${query.trim()}”.`}</Txt>
+            <EmptyState section>{`Nothing in the Library matches “${query.trim()}”.`}</EmptyState>
           ) : null}
         </>
       ) : null}

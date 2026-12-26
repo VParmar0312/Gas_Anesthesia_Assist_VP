@@ -17,7 +17,9 @@ import {
   Notice,
   Accordion,
   Button,
+  ScreenSkeleton,
 } from "../../../components/ui";
+import { useLoadingHold } from "../../../components/ui/useLoadingHold";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { prefsBackTarget } from "../../../content/routes";
 import { acgmeHostMode, hostLabel } from "../../../content/acgme/devSite";
@@ -745,12 +747,12 @@ function SettingsForm() {
 export default function Settings() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("today-about");
-  const { loaded } = useStore(preferencesStore);
+  const loaded = useLoadingHold(useStore(preferencesStore).loaded);
   return loaded ? (
     <SettingsForm />
   ) : (
-    <Screen title="Loading preferences" back>
-      <Txt>Checking local storage…</Txt>
+    <Screen title="Preferences & data" back>
+      <ScreenSkeleton shape="rows" label="Loading your preferences" />
     </Screen>
   );
 }

@@ -90,7 +90,8 @@ const rawSizes = (files: string[], read: (f: string) => string = fileText): stri
 const ALLOWED: Record<string, string> = {
   "app/(tabs)/or/crisis/[protocolId].tsx: <Txt size={13} muted>": "no C1 unit edits a crisis page; C9",
   "app/(tabs)/or/crisis/[protocolId].tsx: <Txt size={12} muted>": "no C1 unit edits a crisis page; C9",
-  "components/ui/clinical.tsx: <Txt bold size={tileTitleSize(title)}>":
+  // C2.4 (T-C2.4, S-112), table procedure: was without `maxScale`; the same computed size, now capped in one column.
+  "components/ui/clinical.tsx: <Txt bold size={tileTitleSize(title)} maxScale={fit}>":
     "a computed size: a Tile's title is 17 pt, or 16 pt when its longest word would not fit the tile (tileTitleSize); no role is two sizes",
   "features/AcidBase.tsx: <Txt size={22} bold>":
     "a calculator's result line, words as often as numbers (\"Acidemia\", \"PaCO₂ 40 mmHg · HCO₃⁻ 24 mmol/L\"): numeralLarge would set tabular figures and change the digits a result is drawn with; a tool's result is decided in the tools unit",

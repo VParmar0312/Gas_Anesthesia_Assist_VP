@@ -22,7 +22,10 @@ import {
   Screen,
   ScreenFooter,
   Txt,
+  EmptyState,
+  ScreenSkeleton,
 } from "../../components/ui";
+import { useLoadingHold } from "../../components/ui/useLoadingHold";
 import { Panel } from "../../components/ui/clinical";
 import { sectionStyle } from "../../content/sectionStyle";
 import {
@@ -418,6 +421,7 @@ export default function MyChecklistScreen() {
   }>();
   const router = useCaseRouter();
   const { data: lists, loaded, error } = useStore(myChecklistStore);
+  const ready = useLoadingHold(loaded);
   const { data: cases } = useStore(workspaceStore);
   const { locked } = useLock();
   const [edit, setEditing] = useState(false);
@@ -489,7 +493,7 @@ export default function MyChecklistScreen() {
   );
   const titleOf = (l: MyChecklist) => (locked ? lockedTitle(lists, l) : l.title);
   const list = lists.find((l) => l.id === id);
-  if (!list)
+  if (!list || !ready)
     return (
       <Screen title="Checklist" back>
         {error ? (
@@ -526,10 +530,10 @@ export default function MyChecklistScreen() {
               onPress={() => router.replace("/my-checklists")}
             />
           </>
+        ) : ready ? (
+          <Txt>This checklist is no longer saved.</Txt>
         ) : (
-          <Txt>
-            {loaded ? "This checklist is no longer saved." : "Loading…"}
-          </Txt>
+          <ScreenSkeleton shape="rows" label="Loading your checklist" />
         )}
       </Screen>
     );
@@ -602,13 +606,13 @@ export default function MyChecklistScreen() {
       ) : null}
       {list.phases.length === 0 ? (
         <>
-          <Txt muted>
+          <EmptyState section>
             {locked
               ? "This list is empty."
               : editing
               ? "This list is empty. Add the first item, or add a phase below."
               : "This list is empty. Add the first item; add phases with Edit list."}
-          </Txt>
+          </EmptyState>
           {locked ? null : <AddField
             pi={0}
             phase="Checklist"

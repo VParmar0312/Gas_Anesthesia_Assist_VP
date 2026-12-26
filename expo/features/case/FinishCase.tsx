@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useWindowDimensions } from "react-native";
 import { Heading, Txt } from "../../components/ui";
 import { StatusRow } from "../../components/flow";
 import { displayStatus } from "../../content/caseNow";
@@ -33,6 +34,7 @@ import { useCurrentFilings } from "../filing/useCurrentFilings";
 import { LogFlow } from "../LogFlow";
 import { CASE_STATUS } from "./caseStatus";
 import { ActionList, type Fold } from "./Details";
+import { refusalAt, type Say } from "./usePageState";
 
 /**
  * U3.3 third fix pass (hierarchy, states): the case's filing state as the case page reads it. A case on ACGME
@@ -89,7 +91,7 @@ export function FinishCase({
   c: GasCase;
   open: boolean;
   setOpen: (v: boolean) => void;
-  setMessage: (s: string) => void;
+  setMessage: Say;
   /** The case page's folds that end the Log area's list. */
   folds?: readonly Fold[];
 }) {
@@ -115,6 +117,7 @@ export function FinishCase({
     : undefined;
   const inTrash = !!entry;
   const [restoring, setRestoring] = useState(false);
+  const { fontScale } = useWindowDimensions();
   const restore = entry
     ? {
         title: RESTORE_FROM_TRASH,
@@ -127,7 +130,7 @@ export function FinishCase({
           setRestoring(true);
           restoreLogged(caseRecords, entry, new Date(), maybeSent)
             .then(() => setMessage(RESTORED_MESSAGE))
-            .catch((e: unknown) => setMessage(e instanceof Error ? e.message : String(e)))
+            .catch((e: unknown) => setMessage(refusalAt(fontScale, e), undefined, false, true))
             .finally(() => setRestoring(false));
         },
       }
@@ -143,7 +146,8 @@ export function FinishCase({
       acgme={acgme}
       onClose={(message) => {
         setOpen(false);
-        if (message) setMessage(sample ? sampleLoggedMessage(message) : message);
+        // C2.4 (S-127 item 3): what the case still needs stays until it is closed.
+        if (message) setMessage(sample ? sampleLoggedMessage(message) : message, undefined, false, message.includes("Still needs:"));
       }}
     />
   ) : null;

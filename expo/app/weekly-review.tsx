@@ -17,6 +17,7 @@ import {
   Txt,
   useTheme,
   NumeralFace,
+  EmptyState,
 } from "../components/ui";
 import {
   acgmeCaseStore,
@@ -381,7 +382,7 @@ export default function WeeklyReviewScreen() {
             )}
             {finishLoaded && !listsUnread ? short : null}
             {!finishLoaded ? null : !r.toFinish.length ? (
-              listsUnread || short ? null : <Txt muted>Nothing owed.</Txt>
+              listsUnread || short ? null : <EmptyState section>Nothing owed.</EmptyState>
             ) : (
               // U3.8 fix (rule 2): a case to finish is a row of a grouped list (left-aligned, a chevron, a hairline
               // between rows), not a bordered button like Open the case log and Start a case.
@@ -481,7 +482,7 @@ export default function WeeklyReviewScreen() {
             ))}
           </InCard>
         ) : workspaceLoaded && !workspaceError ? (
-          short ?? <Txt muted>No cases planned yet.</Txt>
+          short ?? <EmptyState section>No cases planned yet.</EmptyState>
         ) : null}
         <Button
           subtle

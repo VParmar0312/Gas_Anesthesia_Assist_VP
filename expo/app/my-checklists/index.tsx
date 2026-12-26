@@ -15,8 +15,8 @@ import {
   Notice,
   Screen,
   Txt,
+  EmptyState,
 } from "../../components/ui";
-import { EmptyState } from "../../components/ui/clinical";
 import { catalog } from "../../content/catalog";
 import { checklistFor } from "../../content/caseChecklists";
 import {
@@ -156,13 +156,13 @@ export default function MyChecklists() {
         })
       ) : loaded && !error ? (
         <EmptyState
+          spot="clipboard"
           title="No lists yet"
           detail={
             locked
               ? "Unlock Gas to add one."
               : "Tap “New checklist”, open any case setup and tap “Make it mine”, or paste a list below."
           }
-          icon="check"
         />
       ) : null}
       <Private fallback={null}>
@@ -170,9 +170,7 @@ export default function MyChecklists() {
       {favorites.length ? (
         favorites.map((e) => <RelatedRow key={e.id} entry={e} />)
       ) : (
-        <Txt muted role="secondary">
-          Tap the star at the top of a case setup to keep it here.
-        </Txt>
+        <EmptyState section>Tap the star at the top of a case setup to keep it here.</EmptyState>
       )}
       </Private>
       <Private>

@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c2 (round 2, on the owner's word of 26 Dec 2026 to go on in the same session) |
-| Updated | 2026-12-26 UTC, craft session C2, round 2: T-C2.1 committed; round 3 (T-C2.2, then T-C2.3) follows on the owner's word |
+| Updated | 2026-12-26 UTC, craft session C2, end of round 2: T-C2.1 and T-C2.4 committed; T-C2.2 and the screen fixes (C2.P) are being built in worktrees |
 | Branch | claude/craft-c2 |
-| Last pushed commit | 165ce71f (the C2 round 1 end) and this start commit; the last code commit is 7cfe1650 |
+| Last pushed commit | the T-C2.4 commit this file is in; `main` is still at 165ce71f (the C2 round 1 end) |
 | Last reviewed commit | f0b75bcb: independent reads of e72a30b8..c887d131 and of 943b2c48 with f0b75bcb found no clinical, privacy or test fault; what they found is fixed (943b2c48, 7cfe1650) or on S-866 and S-868. 7cfe1650 was read by the lead only |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 7cfe1650 (tests 4,257, e2e 208). END browser scripts: ops/HANDOFF.md section 3, "At the end of C2 round 1"; five known exit-1 runs, none new. `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C2.1 (icons) is committed, its gate and simulator pictures still owed with the round; T-C2.4 (state kit) is in fixes after review in scratch/ultracode/wt/c2-4 |
-| Next step | Apply c2-4.patch on top of T-C2.1 (Tile in components/ui/clinical.tsx overlaps: keep both sides), then the round 2 gate, browser and simulator checks, records, main. Then round 3: T-C2.2, then T-C2.3, from the briefs in ops/audits/craft-c2. K1 (typed text and privacy) still has to close before Build A |
-| Uncommitted intentions | Patch file, when its builder has finished: scratch/ultracode/c2/patch/c2-4.patch |
+| Row in hand | The round 2 checks: gate, END browser scripts, a whole-diff review and simulator pictures over T-C2.1 and T-C2.4 |
+| Next step | When the round 2 checks pass: records, then fast-forward main. Then apply c2-2.patch and c2-p.patch, build T-C2.3 (brief ops/audits/craft-c2/c2-3.md, choices in decisions.md), and close round 3 the same way. K1 (typed text and privacy) still has to close before Build A |
+| Uncommitted intentions | Patch files, when their builders have finished: scratch/ultracode/c2/patch/c2-2.patch and c2-p.patch (worktrees scratch/ultracode/wt/c2-2 and c2-p, from fc31e788) |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

@@ -1,5 +1,5 @@
 /**
- * U1.2 (S-072): the development-only scene loader behind gas-anesthesia://dev/seed?scene=demo (or scene=v1). It waits
+ * U1.2 (S-072): the development-only scene loader behind gas-anesthesia://dev/seed?scene=demo (or scene=v1, scene=empty). It waits
  * until the app lock is open (the cover hides this screen until then), writes the scene through each store so the
  * stores already loaded see it at once, then opens Today. Never imported statically: app/dev/seed.tsx requires it inside
  * its `__DEV__` branch, so a production bundle holds neither this screen nor the scene builder.

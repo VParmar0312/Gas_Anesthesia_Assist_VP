@@ -81,6 +81,23 @@ export const imageCredits: ImageCredit[] = blockImageFiles.map((f) => ({
   usedIn: `/library/${f.blockId}`,
 }));
 
+/**
+ * C2.4 (H-02): the drawings made in code, which are no image files: each is Gas's own, drawn for Gas from plain shapes.
+ * `name` is the export, or the spot's name. tests/state-kit.test.ts fails for one with no line here.
+ */
+export const drawnArt = (
+  [
+    ["PlanArt", "components/ui/PlanArt.tsx"],
+    ["GasMark", "components/ui/GasMark.tsx"],
+    ["clipboard", "components/ui/spots.tsx"],
+    ["logbook", "components/ui/spots.tsx"],
+    ["star", "components/ui/spots.tsx"],
+    ["person", "components/ui/spots.tsx"],
+    ["magnifier", "components/ui/spots.tsx"],
+    ["tray", "components/ui/spots.tsx"],
+  ] as const
+).map(([name, file]) => ({ name, file, licence: "Original (Gas)" as const satisfies Licence }));
+
 /** TASL attribution line: title, author, source, licence, changes. */
 export function attribution(c: ImageCredit) {
   if (c.licence === "Original (Gas)")

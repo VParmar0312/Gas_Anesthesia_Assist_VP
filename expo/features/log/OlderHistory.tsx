@@ -17,6 +17,7 @@ import {
   RowGroup,
   sentence,
   Txt,
+  EmptyState,
 } from "../../components/ui";
 import { usePagedCount } from "../../components/ui/usePagedCount";
 import { caseStore, useStore } from "../../services/data";
@@ -127,11 +128,11 @@ export function OlderHistory() {
             </Card>
           )}
           {loaded && !error && !filtered.length && (
-            <Txt muted>
+            <EmptyState section>
               {data.length
                 ? "No matching cases."
                 : "No cases recorded yet. Add your first case to begin."}
-            </Txt>
+            </EmptyState>
           )}
           {filtered.slice(0, shown).map((c) => (
             <HistoryCard

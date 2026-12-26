@@ -29,7 +29,11 @@ import {
   Screen,
   Section,
   Segmented,
+  ScreenSkeleton,
   Skeleton,
+  Spot,
+  spotNames,
+  GasMark,
   StaticScope,
   CloseMessage,
   FLOATING_SHADOW,
@@ -470,6 +474,37 @@ export default function Catalogue() {
         detail="An empty state may offer one action."
         action={{ title: "Add a sample", onPress: noop }}
       />
+
+      <Heading>States</Heading>
+      <Txt muted role="secondary">
+        Loading: the shape of what is coming, under the screen&apos;s own title.
+      </Txt>
+      <ScreenSkeleton shape="rows" label="Loading sample rows" now />
+      <ScreenSkeleton shape="card" label="Loading a sample card" now />
+      <ScreenSkeleton shape="form" label="Loading a sample form" now />
+      <Txt muted role="secondary">
+        Empty: one drawing on a whole page, words alone in a section.
+      </Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+        {spotNames.map((n) => (
+          <Spot key={n} name={n} />
+        ))}
+        <GasMark size={96} />
+      </View>
+      <EmptyState spot="clipboard" title="Empty page" detail="What will appear here, and how to add it." action={{ title: "Add one", onPress: noop }} />
+      <EmptyState section title="Empty section">
+        What will appear here.
+      </EmptyState>
+      <Txt muted role="secondary">
+        A page that failed: Gas&apos;s mark, then what to do.
+      </Txt>
+      <EmptyState title="Sample failure" detail="What happened, and what to try." action={{ title: "Try the sample again", onPress: noop, primary: true }} />
+      <Txt muted role="secondary">
+        A message with Undo stays 6 seconds, one without 3; one that stays has a cross.
+      </Txt>
+      <Toast message="Sample saved." />
+      <Toast message="Sample not saved. Try again." onClose={noop} />
+      <Toast message="Another sample removed." onUndo={noop} onClose={noop} />
 
       <Heading>Flowline: roles</Heading>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

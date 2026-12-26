@@ -39,7 +39,8 @@ const validate = (key: string) => {
 test("same scene and day give the same bytes; another day moves the dates", () => {
   for (const name of SCENES) {
     assert.deepEqual(scene(name, "2026-12-17"), scene(name, "2026-12-17"), name);
-    assert.notDeepEqual(scene(name, "2026-12-17"), scene(name, "2026-12-18"), name);
+    // C2.4 (T-C2.4), table procedure: was every scene. The empty scene holds no case, so nothing in it has a day to move.
+    if (name !== "empty") assert.notDeepEqual(scene(name, "2026-12-17"), scene(name, "2026-12-18"), name);
   }
   assert.throws(() => scene("demo", "17/12/2026"));
 });
@@ -103,6 +104,19 @@ test("demo: every case is complete, all but one filed unchanged, two minimums be
     assert.equal(view.hero?.title, "Lap chole");
     assert.equal(view.hero?.when, "Tomorrow");
     assert.equal(view.more.length, 0, "nothing to finish");
+  }
+});
+
+test("empty (C2.4): the demo resident, first run answered, with nothing planned, logged or filed", () => {
+  for (const today of DAYS) {
+    const s = scene("empty", today);
+    const demo = scene("demo", today);
+    assert.deepEqual(Object.keys(s).sort(), Object.keys(demo).sort(), "the same stores as the demo, so none keeps its cases");
+    for (const key of Object.keys(s)) assert.ok(validate(key)(data(s, key)), `${today} ${key}`);
+    assert.equal(s[SCENE_KEYS.preferences], demo[SCENE_KEYS.preferences]);
+    assert.deepEqual([data(s, SCENE_KEYS.cases), data(s, SCENE_KEYS.workspace), data(s, SCENE_KEYS.filing)], [[], [], {}]);
+    const view = todayView({ work: [], log: [], filing: {}, today, acgme: true });
+    assert.equal(view.hero, undefined, "Today draws its empty line");
   }
 });
 

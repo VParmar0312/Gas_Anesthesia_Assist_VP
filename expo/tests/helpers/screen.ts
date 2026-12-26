@@ -146,7 +146,12 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     react: names({ ...react, default: react }),
     "react/jsx-runtime": { jsx: element, jsxs: element, Fragment: "Fragment" },
     "react-native": names({
-      AccessibilityInfo: { announceForAccessibility: (text: string) => void spoken.push(text) },
+      AccessibilityInfo: {
+        announceForAccessibility: (text: string) => void spoken.push(text),
+        // C2.4: no VoiceOver (components/ui/useScreenReader.ts).
+        isScreenReaderEnabled: async () => false,
+        addEventListener: () => ({ remove: () => {} }),
+      },
       AppState: { currentState: "active", addEventListener: () => ({ remove: () => {} }) },
       Keyboard: { dismiss() {}, addListener: () => ({ remove() {} }), metrics: () => undefined },
       Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default },

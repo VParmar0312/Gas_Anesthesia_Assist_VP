@@ -119,6 +119,8 @@ export function createUndoDelete({
     },
     /** True from Delete until the write is done: the page shows only the Undo toast. */
     isPending: (id: string) => pending.has(id),
+    /** C2.4: the cases still inside the Undo window, the last deleted at the end. */
+    waiting: () => [...pending].flatMap(([id, e]) => (e.state === "waiting" ? [id] : [])),
     /** True only inside the Undo window. */
     isWaiting: (id: string) => pending.get(id)?.state === "waiting",
     subscribe(listener: () => void) {

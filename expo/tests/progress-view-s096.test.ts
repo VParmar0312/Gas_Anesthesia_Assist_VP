@@ -20,7 +20,8 @@ import { appStores, press, progressScreen, screen, textIn } from "./helpers/scre
 const TODAY = "2026-12-23";
 const LAST_YEAR: Residency = { start: "2024-07-01", years: 3 };
 type Tree = ReturnType<ReturnType<typeof progressScreen>["draw"]>;
-const words = (tree: Tree) => tree.filter((x) => x.type === "Txt" || x.type === "Notice").map((x) => textIn(x).replace(/\s+/g, " ").trim());
+// C2.4 (T-C2.4): the empty year's sentence is an EmptyState now; it was a Txt.
+const words = (tree: Tree) => tree.filter((x) => x.type === "Txt" || x.type === "Notice" || x.type === "EmptyState").map((x) => textIn(x).replace(/\s+/g, " ").trim());
 const bars = (tree: Tree) => tree.filter((x) => x.type === "Progress").map((x) => x.props.label as string);
 
 /** Enough of everything but intracerebral, as ACGME's own numbers, so only the intracerebral cases decide. */

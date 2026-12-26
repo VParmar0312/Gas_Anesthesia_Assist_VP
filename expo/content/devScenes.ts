@@ -12,6 +12,7 @@
  *   past 12 months: 137 on 17 Dec 2026, from 94 on 1 July to 186 on 30 June, because the count follows the date so
  *   that pace keeps the same shape all year. Every case is filed after read-back except the newest, which is ready to
  *   file; exactly two minimums are behind pace; a lap chole is planned for tomorrow with its setup checklist.
+ * - empty (C2.4): the same resident with first run answered and nothing planned, logged or filed, for the empty states.
  * - v1: only the v1.0.0 case log under its old key, so the app's own migration runs (content/cases.ts migrateCases).
  */
 import {
@@ -32,7 +33,7 @@ import { checklistFor } from "./caseChecklists";
 import { addChecklist, deriveStatus, type GasCase, newCase } from "./caseWorkspace";
 import { addDays } from "./serviceDay";
 
-export const SCENES = ["demo", "v1"] as const;
+export const SCENES = ["demo", "v1", "empty"] as const;
 export type SceneName = (typeof SCENES)[number];
 export const isSceneName = (v: unknown): v is SceneName => (SCENES as readonly unknown[]).includes(v);
 
@@ -279,12 +280,10 @@ function demoWorkspace(today: string, taken: Set<string>, random: () => number):
   return [{ ...c, status: deriveStatus(c) }];
 }
 
-function demo(today: string): Record<string, string> {
-  const random = seeded(0x5eed2);
+/** The demo resident's preferences, first run answered. */
+function demoPreferences(today: string) {
   const residency = demoResidency(today);
-  const log = demoCases(today, random);
-  const taken = new Set(log.map((c) => c.caseId));
-  const preferences = {
+  return {
     theme: "system",
     role: "resident",
     mode: "quick",
@@ -300,13 +299,27 @@ function demo(today: string): Record<string, string> {
     emergencyContact: "",
     concentrations: "",
   };
+}
+
+function demo(today: string): Record<string, string> {
+  const random = seeded(0x5eed2);
+  const log = demoCases(today, random);
+  const taken = new Set(log.map((c) => c.caseId));
   return {
-    [SCENE_KEYS.preferences]: envelope(preferences),
+    [SCENE_KEYS.preferences]: envelope(demoPreferences(today)),
     [SCENE_KEYS.cases]: envelope(log),
     [SCENE_KEYS.filing]: envelope(demoFiling(log, today)),
     [SCENE_KEYS.workspace]: envelope(demoWorkspace(today, taken, random)),
   };
 }
+
+/** C2.4: the demo resident on the first day: no case, no filing, nothing planned. */
+const empty = (today: string): Record<string, string> => ({
+  [SCENE_KEYS.preferences]: envelope(demoPreferences(today)),
+  [SCENE_KEYS.cases]: envelope([]),
+  [SCENE_KEYS.filing]: envelope({}),
+  [SCENE_KEYS.workspace]: envelope([]),
+});
 
 /** The v1.0.0 log (content/appstore/types.ts CaseLog), as that app saved it: a bare array under its own key. */
 function v1(today: string): Record<string, string> {
@@ -339,5 +352,5 @@ function v1(today: string): Record<string, string> {
 /** The storage keys and values for a scene, for this local day (YYYY-MM-DD). Same input, same output. */
 export function scene(name: SceneName, today: string): Record<string, string> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw Error(`today must be YYYY-MM-DD, not ${today}`);
-  return name === "demo" ? demo(today) : v1(today);
+  return name === "demo" ? demo(today) : name === "empty" ? empty(today) : v1(today);
 }

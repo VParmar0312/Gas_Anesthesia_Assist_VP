@@ -14,7 +14,9 @@ import {
   Chip,
   CitationPanel,
   useTheme,
+  ScreenSkeleton,
 } from "../../../components/ui";
+import { useLoadingHold } from "../../../components/ui/useLoadingHold";
 import { textRoles } from "../../../constants/theme";
 import { NBSP, whenWords } from "../../../content/sharedValues";
 import { localDate } from "../../../content/serviceDay";
@@ -427,7 +429,8 @@ export default function Pediatrics() {
   const bare = caseId && !linked.age && !linked.weight ? work.data.find((c) => c.id === caseId) : undefined;
   const prefill = bare ? pediatricPrefill(caseToolLinks(caseMeasures(bare)).find((l) => l.toolId === "pediatric-setup")?.params ?? {}) : linked;
   const fromCase = !!(caseId || linked.age || linked.weight);
-  return loaded && (!caseId || work.loaded) ? (
+  const ready = useLoadingHold(loaded && (!caseId || work.loaded));
+  return ready ? (
     <PediatricForm
       // A page left open past midnight starts over, unless a case opened it: that keeps its numbers and any correction.
       // Opened again from another case, with other case values or none, it starts over too: two children of four years have
@@ -441,7 +444,7 @@ export default function Pediatrics() {
     />
   ) : (
     <Screen title="Pediatric preparation" back>
-      <Txt>Loading local preparation session…</Txt>
+      <ScreenSkeleton shape="form" label="Loading your preparation session" />
     </Screen>
   );
 }

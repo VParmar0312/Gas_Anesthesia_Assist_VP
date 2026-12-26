@@ -11,6 +11,7 @@ import {
   Row,
   RowGroup,
   Screen,
+  ScreenFooter,
   Skeleton,
   Toast,
   useRoleProps,
@@ -19,6 +20,7 @@ import {
   NumeralFace,
 } from "../../../components/ui";
 import { CaseCard, SwipeRow } from "../../../components/flow";
+import { ACCESSIBILITY_SCALE } from "../../../components/ui/Row";
 import PlanArt from "../../../components/ui/PlanArt";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
 import { caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../../services/data";
@@ -77,12 +79,42 @@ function GroupHeader({ children, gap = SECTION_GAP }: { children: string; gap?: 
 }
 
 /**
- * U4.1 (S-085): the toast where a removed plan was, with the verb the screen uses. The case goes as the case page's
+ * U4.1 (S-085): the toast after a removed plan, with the verb the screen uses. The case goes as the case page's
  * Delete does (features/case/undoDelete.ts): nothing is written until the Undo window ends. U4.1 fix: it names which
  * plan by its day ("Plan for Tue 22 Dec removed."), never by procedure, attending or note text (B-14b, as CasePage's
  * toast).
  */
 const removedMessage = (when: string) => `Plan for ${when} removed.`;
+
+/**
+ * C2.4: what was removed, pinned above the tab bar as every message with Undo is, for as long as its delete waits
+ * (caseDeletes.waiting): the Undo never outlives it. At the largest text one short line stands for all that wait, and its
+ * Undo brings them all back; each is still named to VoiceOver.
+ */
+function RemovedPlans({ waiting }: { waiting: PlanSection["waiting"] }) {
+  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
+  const gone = caseDeletes.waiting().flatMap((id) => waiting.filter((w) => w.id === id));
+  const said = (w: (typeof gone)[number]) => (w.removable ? removedMessage(w.when) : DELETED_MESSAGE);
+  const short = (of: typeof gone) => {
+    if (of.length === 1) return of[0].removable ? "Plan removed." : DELETED_MESSAGE;
+    return of.every((w) => w.removable) ? `${of.length} plans removed.` : `${of.length} cases deleted.`;
+  };
+  const lines = large && gone.length ? [gone] : gone.map((w) => [w]);
+  return (
+    <ScreenFooter>
+      {lines.length
+        ? lines.map((of) => (
+            <Toast
+              key={large ? "all" : of[0].id}
+              message={large ? short(of) : said(of[0])}
+              spoken={[...of.map(said), ...(of.length > 1 ? ["Undo brings them all back."] : [])].join(" ")}
+              onUndo={() => of.forEach((w) => caseDeletes.undo(w.id))}
+            />
+          ))
+        : null}
+    </ScreenFooter>
+  );
+}
 
 /** U4.1: whether each plan shows its Remove row (Edit plans, at the foot of the screen, turns it on). */
 const EditingContext = React.createContext(false);
@@ -93,7 +125,7 @@ const CARD_TEXT_INSET = 12 + 4 + 12;
 /**
  * U4.1 (S-085): one day's planned cases, three at a time. Each is the shared case card (the Log tab's since U3.5);
  * swiping left removes it with Undo, and in Edit each card also has a Remove row (B-10: every swipe has a tap path
- * on the same screen). A case whose removal waits out the Undo window shows as the toast instead.
+ * on the same screen). A case whose removal waits out the Undo window is not drawn; RemovedPlans says so.
  *
  * U4.1 fix: a logged or filed case (the Logged day) is a card with no swipe and no Remove: it is not a plan, and its
  * delete stays on the case page's History fold. If the case page deleted one, its toast keeps that page's words.
@@ -104,7 +136,7 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
   const today = useLocalDay();
   const editing = useContext(EditingContext);
   const [shown, more] = usePagedCount(today + section.day, 3);
-  const { cards, waiting } = section;
+  const { cards } = section;
   return (
     <View style={{ gap: 8 }}>
       <GroupHeader>{section.day}</GroupHeader>
@@ -160,13 +192,6 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
           </SwipeRow>
         );
       })}
-      {waiting.map((w) => (
-        <Toast
-          key={w.id}
-          message={w.removable ? removedMessage(w.when) : DELETED_MESSAGE}
-          onUndo={() => caseDeletes.undo(w.id)}
-        />
-      ))}
       {cards.length > shown && (
         <Button subtle title={`Show more plans (${shown} of ${cards.length} shown)`} onPress={more} />
       )}
@@ -184,11 +209,13 @@ function Preparations() {
   const today = useLocalDay();
   // Re-read the pending deletes whenever one starts, is undone or is written.
   const version = useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
-  const sections = useMemo(
+  const planned = useMemo(
     () => planSections(cases, today, caseDeletes.isPending),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` changes whenever isPending's answer does.
     [cases, today, version],
   );
+  // C2.4: a day whose only plan waits out its Undo has no heading over nothing.
+  const sections = planned.filter((s) => s.cards.length);
   const [failure, setFailure] = useState("");
   // S-139: a delete the phone refused brings the case back; say why here, where it shows again.
   useEffect(() => caseDeletes.onFailed((_id, e) => setFailure(refusedText(e))), []);
@@ -215,7 +242,7 @@ function Preparations() {
           a whole list at once (Start a case, above, plans one). */}
       {sections.length === 0 ? (
         <EmptyState
-          icon="calendar"
+          spot="clipboard"
           title="Nothing planned yet"
           tuck={EMPTY_TUCK}
           detail="Cases you plan show here by day, with their checklists."
@@ -228,6 +255,7 @@ function Preparations() {
       {sections.map((s) => (
         <PlanDay key={s.day} section={s} remove={remove} />
       ))}
+      <RemovedPlans waiting={planned.flatMap((s) => s.waiting)} />
     </>
   );
 }

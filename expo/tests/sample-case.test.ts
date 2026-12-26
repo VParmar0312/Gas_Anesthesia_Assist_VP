@@ -354,7 +354,8 @@ test("U3.7 review: the sample says what it is once, in one row under the title, 
   const flatBody = body.replace(/\s+/g, " ");
   assert.match(flatBody, /const sample = isSample\(c\.draft\);/);
   assert.match(flatBody, /\{!acgme \|\| sample \? "In your case log\." : missing\.length/);
-  assert.match(flatBody, /if \(message\) setMessage\(sample \? sampleLoggedMessage\(message\) : message\);/);
+  // C2.4 (T-C2.4), table procedure: was `setMessage(sample ? … : message)`; what a case still needs now also stays.
+  assert.match(flatBody, /if \(message\) setMessage\(sample \? sampleLoggedMessage\(message\) : message, undefined, false, message\.includes\("Still needs:"\)\);/);
   assert.doesNotMatch(body, /Dismiss sample|never counts toward your minimums|never goes to ACGME|export function SampleRow/);
   // The welcome card promises what the unit does, not "Delete it afterwards": the sample never counts, and Dismiss or
   // a real case removes it.

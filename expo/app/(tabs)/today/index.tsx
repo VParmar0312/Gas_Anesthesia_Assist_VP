@@ -14,6 +14,7 @@ import {
   usePageWidth,
   useTheme,
   NumeralFace,
+  EmptyState,
 } from "../../../components/ui";
 import { typeScale } from "../../../constants/theme";
 import { CaseCard } from "../../../components/flow";
@@ -276,7 +277,7 @@ function TodayNext() {
       ) : view.hero ? (
         card(view.hero, "hero")
       ) : workLoaded && !workError && !logError ? (
-        <Txt muted>No case yet. Paste tomorrow&apos;s note above.</Txt>
+        <EmptyState section>No case yet. Paste tomorrow&apos;s note above.</EmptyState>
       ) : null}
       <FilingStrip />
     </View>

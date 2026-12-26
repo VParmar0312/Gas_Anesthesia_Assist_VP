@@ -4,8 +4,7 @@
  */
 import React from "react";
 import { useRouter } from "expo-router";
-import { Choice, Row, RowGroup, Screen, sentence, Txt } from "../../components/ui";
-import { EmptyState } from "../../components/ui/clinical";
+import { Choice, EmptyState, Row, RowGroup, Screen, sentence, Txt } from "../../components/ui";
 import { cardId, itemsOf } from "../../content/attendingCard";
 import { usePeople } from "../../features/attending/usePeople";
 import { StoreHealth } from "../../features/StoreHealth";
@@ -37,7 +36,7 @@ export default function Attendings() {
           </RowGroup>
         </>
       ) : loaded ? (
-        <EmptyState title="No attendings yet" detail="An attending shows here once a case of yours has their name." icon="you" />
+        <EmptyState spot="person" title="No attendings yet" detail="An attending shows here once a case of yours has their name." />
       ) : null}
       {/* S-570: the same switch as in Preferences, where a search for these ends. */}
       <Choice

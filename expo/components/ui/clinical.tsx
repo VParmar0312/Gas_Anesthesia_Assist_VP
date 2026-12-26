@@ -280,6 +280,9 @@ export function Tile({
   // U4.4 fix 4 (large text): in a Grid that has gone to one column (gridStacked) a basis of 145 would set the tile's
   // height, not its width, and the larger text would run out of the tile; there the tile is as tall as its content.
   const { fontScale } = useWindowDimensions();
+  // C2.4 (S-112): in one column the title's longest word fits the tile (the page less its two 20 pt sides and the tile's 12s).
+  const word = titleFitCap(title, usePageWidth() - 64, tileTitleSize(title));
+  const fit = gridStacked(fontScale) && word && word < fontScale ? word : undefined;
   return (
     <Pressable
       accessibilityRole="button"
@@ -315,7 +318,7 @@ export function Tile({
         {/* C2.1 (papercuts-c2r 5): the one chevron, muted; the crisis tile keeps its rose. */}
         <Icon name="chevron-right" color={tone === "slate" ? t.muted : c.ink} />
       </View>
-      <Txt bold size={tileTitleSize(title)}>
+      <Txt bold size={tileTitleSize(title)} maxScale={fit}>
         {title}
       </Txt>
       <View style={{ minHeight: subtitleLines * textRoles.secondary.lineHeight * fontScale, marginTop: subtitleLines > 1 ? -8 : 0 }}>
@@ -336,7 +339,8 @@ export function Grid({ children }: PropsWithChildren) {
     <View
       style={{
         flexDirection: gridStacked(fontScale) ? "column" : "row",
-        flexWrap: "wrap",
+        // C2.4 (S-112): a column that wraps is as wide as its longest word, so a tile ran past the edge of a small phone.
+        flexWrap: gridStacked(fontScale) ? "nowrap" : "wrap",
         gap: 12,
       }}
     >

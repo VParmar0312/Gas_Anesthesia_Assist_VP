@@ -17,7 +17,10 @@ export function usePeople() {
       prefs,
       pairs,
       cases,
+      /** The lists were read: only then does an empty one say so. */
       loaded: loaded && !error,
+      /** Gas has its answer, also when that is that they could not be read (StoreHealth says it). */
+      answered: loaded,
       people: people(every, pairs),
       find: (id: string) => every.find((n) => cardId(n) === id)?.trim(),
     };

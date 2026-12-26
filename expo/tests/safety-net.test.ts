@@ -280,7 +280,9 @@ test("S-116: the fallback names another tab only where a tab bar is on screen", 
   assert.doesNotMatch(FALLBACK_TEXT_ROOT, /exception|stack|component|render|boundary|review|claude|openai|gemini/i);
   const fallback = net.slice(net.indexOf("function Fallback("), net.indexOf("export function SafetyNet"));
   assert.match(fallback, /const text = fallbackText\(tabBarGone\(tabLayer, segments\)\);/);
-  assert.match(fallback, /<Txt>\{text\}<\/Txt>/);
+  // C2.4 (T-C2.4), table procedure: was `<Txt>{text}</Txt>`; the same text, once, muted and in the middle.
+  assert.equal(fallback.match(/\{text\}/g)?.length, 1);
+  assert.match(fallback, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.muted,[^>]*\}\}>\s*\{text\}\s*<\/Text>/);
   assert.doesNotMatch(net, /\bFALLBACK_TEXT\b/, "the fallback never draws the tab wording unasked");
   // The browser check reads the same two texts.
   const check = readFileSync(join(__dirname, "..", "..", "scripts", "safety-net-check.js"), "utf8");

@@ -102,7 +102,7 @@ export function CasePage({
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: pairs } = useStore(acgmeSpellingStore);
   const { data: logged } = useStore(acgmeCaseStore);
-  const { shown, say, hush } = useFeedback(useIsFocused());
+  const { shown, say, hush } = useFeedback(useIsFocused(), place === "or");
   const setNote = say;
   // U2.7: a pending delete (Undo window) shows only the Undo toast (CaseHistory, undoDelete.ts).
   const { deleting, deleted, mayGoBack } = usePendingDelete(
@@ -190,8 +190,8 @@ export function CasePage({
       <ScreenFooter>
         {shown.message ? <Toast {...shown} /> : null}
         <AskAfterLog caseId={place === "or" ? undefined : c.draft.caseId} where="footer" say={say} />
-        {/* S-244: the batch on the OR tab is under the case, and a screen has one footer. */}
-        {place === "or" ? <NotMineUndo /> : null}
+        {/* S-244: the batch on the OR tab is under the case, and a screen has one footer. D-74: one message, the newest. */}
+        {place === "or" && !shown.message ? <NotMineUndo or /> : null}
         {/* U4.2 fix (S-108): in the OR tab the log bar is drawn subtle, as is every button of the case there (the OR
             tab draws CasePage under FilledButtons false). Fix pass 7 (hierarchy): it stays the tab's one focal
             action, drawn with the action colour's label and hairline (focal); the case's other buttons stay neutral. */}

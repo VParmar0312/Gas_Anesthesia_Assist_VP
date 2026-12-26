@@ -1047,6 +1047,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Not a control, listed for the owner (U2.3c final fix): the week's bar chart (a day with cases), Today's charts
     // (the line and a logged day's bar) and the case date banner's illustration (one window lit). Data marks and an
     // illustration in the app's colour, not a value written in teal.
+    // C2.4 (T-C2.4): two illustrations more, the empty states' drawings and Gas's mark (its float). Neither holds a value.
+    "components/ui/spots.tsx": 1,
+    "components/ui/GasMark.tsx": 1,
     "app/weekly-review.tsx": 1,
     "features/today/TodayCharts.tsx": 2,
     "components/ui/CaseDateBanner.tsx": 1,

@@ -17,6 +17,8 @@ export function useAccount(): {
     let live = true;
     void currentEmail(client).then(
       (email) => live && setState({ loaded: true, email }),
+      // C2.4: a session that cannot be read must not leave the page on its loading shape for good.
+      () => live && setState((s) => ({ ...s, loaded: true })),
     );
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (live) setState({ loaded: true, email: session?.user.email ?? null });

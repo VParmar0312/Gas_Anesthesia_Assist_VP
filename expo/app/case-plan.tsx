@@ -17,6 +17,7 @@ import {
   Screen,
   Txt,
 } from "../components/ui";
+import { useLoadingHold } from "../components/ui/useLoadingHold";
 import {
   acgmeCaseStore,
   acgmeSpellingStore,
@@ -96,6 +97,7 @@ export default function CasePlan() {
   const { id, fill } = useLocalSearchParams<{ id: string; fill?: string }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
+  const ready = useLoadingHold(loaded);
   const { data: logged } = useStore(acgmeCaseStore);
   const { data: prefs } = useStore(attendingPrefsStore);
   const { data: pairs } = useStore(acgmeSpellingStore);
@@ -127,13 +129,13 @@ export default function CasePlan() {
     setForm(r.form);
     setMessage(fillNote(r.added));
   }, [fill, c]);
-  if (!c)
+  if (!c || !ready)
     return (
       <Screen title="Plan" back>
         {error ? (
           <StoreHealth />
         ) : (
-          <CaseNotHere loaded={loaded} />
+          <CaseNotHere loaded={ready} />
         )}
       </Screen>
     );

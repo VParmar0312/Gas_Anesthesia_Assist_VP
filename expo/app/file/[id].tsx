@@ -27,7 +27,9 @@ import {
   RowGroup,
   Screen,
   Txt,
+  ScreenSkeleton,
 } from "../../components/ui";
+import { useLoadingHold } from "../../components/ui/useLoadingHold";
 import { SymbolGlyph } from "../../components/ui/clinical";
 import {
   acgmeCaseStore,
@@ -186,16 +188,19 @@ export default function FileCase() {
   }>();
   const filing = useStore(filingStore);
   const site = useStore(acgmeSiteStore);
+  const cases = useStore(acgmeCaseStore);
+  // The session below starts once all three are read, so it never opens on a case that is only not there yet.
+  const ready = useLoadingHold(filing.loaded && site.loaded && cases.loaded);
   if (filing.error || site.error)
     return (
       <Screen title="File to ACGME" back>
         <StoreHealth />
       </Screen>
     );
-  if (!filing.loaded || !site.loaded)
+  if (!ready)
     return (
       <Screen title="File to ACGME" back>
-        <Txt>Loading…</Txt>
+        <ScreenSkeleton shape="card" label="Loading the filing record" />
       </Screen>
     );
   return <FilingSession key={id} id={id} all={all} at={at} token={run} />;
@@ -219,7 +224,7 @@ function FilingSession({
   // U3.1 (S-081): live in a release build; the local mock, or off (copy fields only), in a development build.
   const [hostMode] = useState(acgmeHostMode);
   const reviews = useFilingReviews();
-  const { data: work } = useStore(workspaceStore);
+  const { data: work, error: workError } = useStore(workspaceStore);
   const { data: older } = useStore(caseStore);
   const tab = useRef<AcgmeTabHandle>(null);
   // L-22: nonces handed to injected scripts that have not replied yet. Kept in a ref so a reply arriving before the
@@ -425,8 +430,9 @@ function FilingSession({
   if (flow.step !== "submitted" && flow.step !== "filed") {
     if (!reviews)
       return (
-        <Screen title="Checking preparation" back>
+        <Screen title="File to ACGME" back>
           <StoreHealth />
+          {workError ? null : <ScreenSkeleton shape="card" label="Checking your preparation" />}
         </Screen>
       );
     if (preparation)

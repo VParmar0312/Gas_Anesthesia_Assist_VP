@@ -18,6 +18,7 @@ import {
   Screen,
   Skeleton,
   Txt,
+  EmptyState,
 } from "../components/ui";
 import {
   acgmeCaseStore,
@@ -434,7 +435,7 @@ function BoardManager() {
         <Skeleton widths={["40%"]} label="Loading your board" />
       )}
       {boardLoaded && !boardError && !current.length && !earlier.length ? (
-        <Txt muted>Nothing planned. Paste a board above.</Txt>
+        <EmptyState section>Nothing planned. Paste a board above.</EmptyState>
       ) : null}
       {writeError && (
         <Notice error>

@@ -211,7 +211,7 @@ export function useQuickLogState(acgme: boolean) {
           notYetFileable(done, day) ? fileFromLine(done.date, day) : undefined,
         ),
       );
-      if (isByWord(filing.data[c.caseId]) || (isHeld(filing.data[c.caseId]) && !notYetFileable(done, day))) setNote(finishedNote(c.caseId, value, isByWord(filing.data[c.caseId]) ? BY_WORD : CHECK_LIST));
+      if (isByWord(filing.data[c.caseId]) || (isHeld(filing.data[c.caseId]) && !notYetFileable(done, day))) setNote(finishedNote(c.caseId, value, isByWord(filing.data[c.caseId]) ? BY_WORD : CHECK_LIST), undefined, false, true);
     });
   // A second press can arrive before React paints the disabled button.
   const [busy, setBusy] = useState(false);

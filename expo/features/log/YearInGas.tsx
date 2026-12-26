@@ -6,7 +6,7 @@
 import React, { memo, useMemo, useRef, useState } from "react";
 import { Platform, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { Button, Card, Txt, useTheme } from "../../components/ui";
+import { Button, Card, EmptyState, Txt, useTheme } from "../../components/ui";
 import { type CaseYear, dayNear, dayWords, monthsOf, spokenYear, unfinishedLine, yearWords } from "../../content/caseYear";
 import { monthTitle } from "../../utils/dayTitle";
 import { Pressable } from "../Pressable";
@@ -49,9 +49,9 @@ export const YearInGas = memo(function YearInGas({ year, today }: { year: CaseYe
   if (!year.days.length)
     return (
       <Card>
-        <Txt muted>
+        <EmptyState section>
           {year.monthOnly ? "The cases in Gas this academic year have only a month, so no day is shown." : "No case in Gas this academic year yet."}
-        </Txt>
+        </EmptyState>
       </Card>
     );
   return (

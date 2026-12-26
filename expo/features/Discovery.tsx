@@ -437,6 +437,15 @@ function SearchPage() {
       <Badge label="OFFLINE COLLECTION" />
     </View>
   ) : null;
+  // U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too.
+  const clear = {
+    title: kind === "all" && category === "All classes" ? "Clear search" : "Clear search and filters",
+    onPress: () => {
+      setQuery("");
+      setKind("all");
+      setCategory("All classes");
+    },
+  };
   return (
     // U4.4 (S-088): the Library root opens on its search field, with no line above it.
     <Screen title="Library">
@@ -749,26 +758,15 @@ function SearchPage() {
           />
         </RowGroup>
       )}
-      {!entries.length && (
-        <>
-          {asksPreferences ? null : (
-            <EmptyState
-              title="No matching references"
-              detail="Try a generic name or an abbreviation."
-              icon="book"
-            />
-          )}
-          {/* U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too. */}
-          <Button
-            title={kind === "all" && category === "All classes" ? "Clear search" : "Clear search and filters"}
-            subtle
-            onPress={() => {
-              setQuery("");
-              setKind("all");
-              setCategory("All classes");
-            }}
-          />
-        </>
+      {entries.length ? null : asksPreferences ? (
+        <Button subtle {...clear} />
+      ) : (
+        <EmptyState
+          spot="magnifier"
+          title="No matching references"
+          detail="Try a generic name or an abbreviation."
+          action={clear}
+        />
       )}
       {!!query && count}
       <Txt muted role="secondary">

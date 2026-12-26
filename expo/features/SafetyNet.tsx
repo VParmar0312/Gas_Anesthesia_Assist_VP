@@ -19,11 +19,13 @@
  * features/safetyNetModel.ts so node tests can run it.
  */
 import React, { type ErrorInfo, type PropsWithChildren } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { usePathname, useRouter, useSegments } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Heading, Txt, useTheme } from "../components/ui";
-import { space } from "../constants/theme";
+import { GasMark } from "../components/ui/GasMark";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
+import { space, textRoles } from "../constants/theme";
 import { CrisisChip } from "./CrisisChip";
 import { Private } from "./AppLock";
 import Recovery from "./Recovery";
@@ -84,6 +86,20 @@ class Boundary extends React.Component<BoundaryProps, NetState> {
   }
 }
 
+/** C2.4: a drawing that fails is left out; it never takes the words and the ways out with it. */
+class Quiet extends React.Component<PropsWithChildren, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** C2.4: Crisis first, at the top; then, in the middle, Gas's mark, what happened, Try again and storage recovery. */
 function Fallback({
   message,
   onRetry,
@@ -98,6 +114,7 @@ function Fallback({
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   // S-116: read here, not passed down, so the fallback knows which screen failed. Recovery is drawn in place when
   // its own screen is the one that cannot open; "open another tab" is said only where a tab bar is on screen.
   const pathname = usePathname();
@@ -110,7 +127,6 @@ function Fallback({
       style={{ flex: 1, backgroundColor: t.bg }}
       contentContainerStyle={{
         flexGrow: 1,
-        justifyContent: "center",
         gap: space.md,
         paddingTop: insets.top + space.lg,
         paddingBottom: insets.bottom + space.lg,
@@ -130,21 +146,32 @@ function Fallback({
       ) : (
         <CrisisChip />
       )}
-      <Heading>{FALLBACK_TITLE}</Heading>
-      <Txt>{text}</Txt>
-      {detail ? (
-        <Txt muted role="secondary">
-          {detail}
-        </Txt>
-      ) : null}
-      <Button title={TRY_AGAIN} onPress={onRetry} />
-      {recoveryHere ? (
-        <Private>
-          <Recovery />
-        </Private>
-      ) : (
-        <Button title={OPEN_RECOVERY} subtle onPress={() => router.push(RECOVERY)} />
-      )}
+      <View style={{ flexGrow: 1, justifyContent: "center", gap: space.md }}>
+        <View style={{ alignItems: large ? "stretch" : "center", gap: space.sm }}>
+          {large ? null : (
+            <Quiet>
+              <GasMark />
+            </Quiet>
+          )}
+          <Heading>{FALLBACK_TITLE}</Heading>
+          <Text style={{ ...textRoles.body, color: t.muted, textAlign: large ? "left" : "center", maxWidth: large ? undefined : 320 }}>
+            {text}
+          </Text>
+          {detail ? (
+            <Txt muted role="secondary">
+              {detail}
+            </Txt>
+          ) : null}
+        </View>
+        <Button title={TRY_AGAIN} onPress={onRetry} />
+        {recoveryHere ? (
+          <Private>
+            <Recovery />
+          </Private>
+        ) : (
+          <Button title={OPEN_RECOVERY} subtle onPress={() => router.push(RECOVERY)} />
+        )}
+      </View>
     </ScrollView>
   );
 }

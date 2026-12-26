@@ -7,6 +7,7 @@ import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
 import { useStaticScope } from "./StaticScope";
+import { capAt, largeContent } from "./Txt";
 
 /** 04 §2.5: the one shadow in the app, for floating things; dark schemes use a lighter 1-pt border instead. */
 export const FLOATING_SHADOW = "0px 8px 24px rgba(12, 18, 32, 0.12)";
@@ -47,6 +48,7 @@ export function Toast({
   onUndo,
   action,
   onClose,
+  maxScale,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
@@ -55,6 +57,8 @@ export function Toast({
   action?: { title: string; onPress: () => void };
   /** S-437: a message pinned over a list can be put away. */
   onClose?: () => void;
+  /** C2.4: the cap of its words, where at the phone's own size they would cover the Crisis row (utils/toastFit.ts). */
+  maxScale?: number;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -82,6 +86,7 @@ export function Toast({
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
+      {...(maxScale ? largeContent(title) : null)}
       onPress={onPress}
       style={{
         minHeight: glove ? metrics.gloveTarget : metrics.target,
@@ -92,7 +97,7 @@ export function Toast({
         justifyContent: "center",
       }}
     >
-      <Text style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
+      <Text {...capAt(maxScale)} style={{ ...textRoles.body, fontWeight: "600", color: t.accent }}>{title}</Text>
     </PressableScale>
   );
   return (
@@ -120,6 +125,8 @@ export function Toast({
           320 pt phone Undo and the cross then stay beside the words, not in a row of their own under them. */}
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "60%", ...(onClose ? { minWidth: "50%" } : null), paddingVertical: 8 }}>
         <Text
+          {...capAt(maxScale)}
+          {...(maxScale ? largeContent(spoken) : null)}
           accessibilityLabel={Platform.OS === "web" || spoken === message ? undefined : spoken}
           style={{ ...textRoles.body, color: t.text }}
         >

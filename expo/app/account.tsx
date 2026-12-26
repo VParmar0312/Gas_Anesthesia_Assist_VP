@@ -20,7 +20,9 @@ import {
   Notice,
   Screen,
   Txt,
+  ScreenSkeleton,
 } from "../components/ui";
+import { useLoadingHold } from "../components/ui/useLoadingHold";
 import {
   cleanCode,
   DELETE_ACCOUNT,
@@ -47,6 +49,7 @@ import { useAccount } from "../features/useAccount";
 export default function AccountScreen() {
   const client = supabase();
   const account = useAccount();
+  const ready = useLoadingHold(account.loaded);
   const [step, setStep] = useState<SignInStep>({ step: "email" });
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -67,6 +70,13 @@ export default function AccountScreen() {
           Sign-in is not available in this version. Everything on this phone
           works without an account.
         </Txt>
+      </Screen>
+    );
+
+  if (!ready)
+    return (
+      <Screen title="Account" subtitle="Optional. Everything on this phone works without it." back>
+        <ScreenSkeleton shape="form" label="Checking this phone for your account" />
       </Screen>
     );
 
@@ -173,7 +183,6 @@ export default function AccountScreen() {
       subtitle="Optional. Everything on this phone works without it."
       back
     >
-      {!account.loaded ? <Txt muted>Checking this phone…</Txt> : null}
       {said ? <Notice>{said}</Notice> : null}
       {step.step === "email" ? (
         <>

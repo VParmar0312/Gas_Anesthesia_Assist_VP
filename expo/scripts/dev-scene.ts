@@ -9,7 +9,7 @@ import { localDate } from "../content/serviceDay";
 
 const [name, today = localDate()] = process.argv.slice(2);
 if (!isSceneName(name)) {
-  console.error("usage: tsx expo/scripts/dev-scene.ts demo|v1 [YYYY-MM-DD]");
+  console.error("usage: tsx expo/scripts/dev-scene.ts demo|v1|empty [YYYY-MM-DD]");
   process.exit(2);
 }
 process.stdout.write(JSON.stringify(scene(name, today)));

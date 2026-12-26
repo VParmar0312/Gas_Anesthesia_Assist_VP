@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { Button, Notice, Txt } from "../components/ui";
+import { Button, Notice, ScreenSkeleton, Txt } from "../components/ui";
 import { allStores, useCaseProblems, useStore } from "../services/data";
 import type { StoreView } from "../services/store";
 import {
@@ -70,10 +70,10 @@ export function StoreUnread({ store }: { store: StoreView<unknown> }) {
 
 /**
  * S-347: a screen opened for a case that is in no list: gone, or one that could not be read. `label`: the case's, when the
- * screen knows it.
+ * screen knows it. C2.4: until its store has loaded, the shape of a case; the screen passes `loaded` through useLoadingHold.
  */
 export function CaseNotHere({ loaded, label }: { loaded: boolean; label?: string }) {
   const { unread } = useCaseProblems();
   if (unread.some((u) => !label || !u.labels || u.labels.includes(label))) return <StoreHealth />;
-  return <Txt>{loaded ? "This case is no longer saved." : "Loading…"}</Txt>;
+  return loaded ? <Txt>This case is no longer saved.</Txt> : <ScreenSkeleton shape="card" label="Loading the case" />;
 }

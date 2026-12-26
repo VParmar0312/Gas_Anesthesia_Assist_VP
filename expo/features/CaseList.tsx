@@ -11,7 +11,7 @@ import { usePagedCount } from "../components/ui/usePagedCount";
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { Appear, Button, Card, Choice, Row, RowGroup, Txt } from "../components/ui";
+import { Appear, Button, Card, Choice, EmptyState, Row, RowGroup, Txt } from "../components/ui";
 import { useRouter } from "expo-router";
 import { caseTags } from "../content/acgme/caseModel";
 import { olderWords } from "../content/acgme/migrate";
@@ -144,10 +144,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
       {/* U3.5 design fix (rule 9): with nothing logged the list is open and says what will appear; no chevron that
           opens nothing and no second action (Log a case above is the one). */}
       {empty ? (
-        <View style={{ gap: 4 }}>
-          <Txt bold>Logged</Txt>
-          <Txt muted>Cases you log appear here, newest first.</Txt>
-        </View>
+        <EmptyState section title="Logged">
+          Cases you log appear here, newest first.
+        </EmptyState>
       ) : (
       // U1.6c: one row of the kit (a chevron that turns when open) instead of a filled, bordered +/− accordion.
       // U3.5: the third list is Logged (To finish, Ready to file, Logged).
@@ -172,9 +171,9 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
               onChange={(v) => setShow(v as CaseFilter)}
             />
             {cases.loaded && !cases.error && newest.length === 0 && (
-              <Txt muted>
+              <EmptyState section>
                 {show === "All" ? "No cases yet." : "No cases with this tag."}
-              </Txt>
+              </EmptyState>
             )}
             {newest.slice(0, shown).map(asLogged).map((c) => (
               // Y-11c: swipe right repeats the case, swipe left moves it to the trash with Undo; both are

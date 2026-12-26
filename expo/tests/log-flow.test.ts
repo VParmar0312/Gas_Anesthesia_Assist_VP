@@ -712,7 +712,8 @@ test("U3.3 third fix pass (hierarchy): the room setup, Setup, tools and reading,
   assert.match(group.slice(notesAt), /<CasePlanNote key=\{`plannote-\$\{c\.id\}`\} c=\{c\} \/>\s*<CaseNotes key=\{`notes-\$\{c\.id\}`\} c=\{c\} staff=\{staff\} \/>/);
   // One save at a time; a failed save is said, as the AsyncButton did.
   assert.match(list, /if \(addingRoom\) return;/);
-  assert.match(list, /\.catch\(\(\) => setNote\("Could not add the room setup\. Try again\."\)\)/);
+  // C2.4 (T-C2.4), table procedure: was `setNote("…Try again.")`; the failure now also stays until it is closed.
+  assert.match(list, /\.catch\(\(\) => setNote\("Could not add the room setup\. Try again\.", undefined, false, true\)\)/);
   // D-75: the case's tools keep their own row near the top, before the checklist, never inside a fold.
   assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") >= 0);
   assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") < page.indexOf("<Heading>{`Checklist"));

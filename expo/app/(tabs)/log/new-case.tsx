@@ -16,7 +16,9 @@ import {
   PressableScale,
   useGlove,
   useTheme,
+  ScreenSkeleton,
 } from "../../../components/ui";
+import { useLoadingHold } from "../../../components/ui/useLoadingHold";
 import { View, useWindowDimensions } from "react-native";
 import { metrics } from "../../../constants/theme";
 import { acgmeCaseStore, caseStore, homeResidency, preferencesStore, useStore } from "../../../services/data";
@@ -405,10 +407,11 @@ function Form({ existing }: { existing?: CaseRecord }) {
 export default function NewCase() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { data, loaded, error } = useStore(caseStore);
-  if (!loaded)
+  const ready = useLoadingHold(loaded);
+  if (!ready)
     return (
-      <Screen title="Loading case log" back>
-        <Txt>Please wait.</Txt>
+      <Screen title={id ? "Edit case" : "Log a case"} back>
+        <ScreenSkeleton shape="form" label="Loading your older log" />
       </Screen>
     );
   if (error)

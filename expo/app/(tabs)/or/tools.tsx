@@ -141,9 +141,9 @@ export default function Tools() {
           ))
         ) : (
           <EmptyState
+            spot="magnifier"
             title="No matching tools"
             detail="Try a drug, a score or a measurement, or an abbreviation."
-            icon="calculator"
             action={{ title: "Clear search", onPress: () => setQuery("") }}
           />
         )

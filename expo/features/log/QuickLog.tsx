@@ -21,7 +21,11 @@ import { cardTitle } from "./logListsModel";
 import { useQuickLogState } from "./quickLogState";
 
 type QuickLogApi = ReturnType<typeof useQuickLogState>;
-/** `settled`: the message that was newest when the tab was last left; it is no longer pinned (S-393). */
+/**
+ * `settled`: the message that was newest when the tab was last left, or when a note took its place in the footer; it is no
+ * longer pinned (S-393). C2.4: so no row of the lists moves by itself: a message leaves the footer only on a tap or with
+ * the tab, and one that a note sent over the lists stays there when the note's time is over.
+ */
 type Api = QuickLogApi & { settled: object | null };
 const QuickLogContext = createContext<Api | null>(null);
 
@@ -39,6 +43,7 @@ export function QuickLogProvider({
   const newest = q.removed && (!q.saved || q.removed.over === q.saved) ? q.removed.entry : q.saved;
   const [settled, setSettled] = useState<object | null>(null);
   useFocusEffect(useCallback(() => () => setSettled(newest), [newest]));
+  if (q.note && settled !== newest) setSettled(newest);
   return (
     <QuickLogContext.Provider value={{ ...q, settled }}>
       {children}

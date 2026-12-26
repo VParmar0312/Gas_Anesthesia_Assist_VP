@@ -2,7 +2,7 @@
  * S-244: "Not my case" on each case of the wrap-up and of the batch, its Undo, the titles the batch logs, and the ACGME
  * rule for a case two residents did.
  */
-import React from "react";
+import React, { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useIsFocused } from "expo-router";
 import { Button, RowGroup, ScreenFooter, Toast, Txt } from "../../components/ui";
@@ -11,9 +11,12 @@ import { usePagedCount } from "../../components/ui/usePagedCount";
 import { rules } from "../../content/acgme/rules";
 import { caseDiff, caseName } from "../../content/caseName";
 import type { GasCase } from "../../content/caseWorkspace";
-import { bringBack, takeOut, useNotMine } from "./useNotMine";
+import { useToastFit } from "../useToastFit";
+import { useToastStays } from "../useToastLife";
+import { bringBack, closeNotMine, leaveSoon, takeOut, useNotMine } from "./useNotMine";
 
 export function NotMineButton({ id, name, disabled, onDone }: { id: string; name: string; disabled?: boolean; onDone?: () => void }) {
+  const stays = useToastStays();
   return (
     <View style={{ alignItems: "flex-start", maxWidth: "100%" }}>
       <Button
@@ -23,7 +26,7 @@ export function NotMineButton({ id, name, disabled, onDone }: { id: string; name
         disabled={disabled}
         label={`Not my case: ${name}`}
         hint="Takes it off the cases to log. Its preparation stays in Plan."
-        onPress={() => void takeOut(id).then((done) => done && onDone?.())}
+        onPress={() => void takeOut(id, stays).then((done) => done && onDone?.())}
       />
     </View>
   );
@@ -33,23 +36,32 @@ export function NotMineButton({ id, name, disabled, onDone }: { id: string; name
  * Undo, on the tab in front only, so it is said once. It names no case (B-14b), nor reads as said of the case on screen.
  * It belongs in a footer, so it is in view wherever in the list the tap was. `pinned`: it is the screen's whole footer.
  * At the accessibility sizes it is one short line, a refusal included, or it would cover the screen and the footer's
- * button; VoiceOver still says it whole.
+ * button; VoiceOver still says it whole. `or`: in the footer of the case on the OR tab, where the text size alone does not
+ * keep it, it is one message at every size and leaves the Crisis row whole, as the case page's own there (D-74,
+ * features/useToastFit.ts); that page draws the newer of its own message and this one, never both (usePageState.ts).
  */
-export function NotMineUndo({ pinned }: { pinned?: boolean }) {
+export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boolean }) {
   const { ids, failed } = useNotMine();
   const inFront = useIsFocused();
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
-  if (!inFront || !(failed || ids.length)) return null;
+  const kept = useToastStays();
+  const stays = useToastStays(or);
+  useEffect(() => {
+    if (inFront && kept && !stays) leaveSoon();
+  }, [inFront, kept, stays, ids]);
   const [said, more] =
     ids.length > 1 ? [`${ids.length} cases taken off.`, "Undo brings back the last one."] : ["1 case taken off.", "Its preparation stays in Plan."];
-  const undo = ids.length ? () => void bringBack() : undefined;
   const whole = `${said} ${more}`;
-  const toasts = large ? (
-    <Toast key={ids.at(-1)} message={failed ? "Not saved. Try again." : said} spoken={failed || whole} onUndo={undo} />
+  const line = large ? (failed ? "Not saved. Try again." : said) : failed || whole;
+  const fit = useToastFit(line, ids.length ? "Undo" : undefined, !!failed || stays, or);
+  if (!inFront || !(failed || ids.length)) return null;
+  const undo = ids.length ? () => void bringBack(stays) : undefined;
+  const toasts = large || or ? (
+    <Toast key={ids.at(-1)} message={line} spoken={failed || whole} onUndo={undo} onClose={failed || stays ? () => closeNotMine("both") : undefined} maxScale={fit} />
   ) : (
     <>
-      {failed ? <Toast message={failed} /> : null}
-      {undo ? <Toast key={ids.at(-1)} message={whole} onUndo={undo} /> : null}
+      {failed ? <Toast message={failed} onClose={() => closeNotMine("failed")} /> : null}
+      {undo ? <Toast key={ids.at(-1)} message={whole} onUndo={undo} onClose={stays ? () => closeNotMine("undo") : undefined} /> : null}
     </>
   );
   return pinned ? <ScreenFooter>{toasts}</ScreenFooter> : toasts;

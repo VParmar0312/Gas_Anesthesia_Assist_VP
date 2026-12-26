@@ -17,6 +17,7 @@ import { MessageAttending } from "../attending/MessageAttending";
 import { DepthChoice, DepthRow } from "../CaseSections";
 import { ActionList } from "./Details";
 import { SaveAsMine, SaveAsMineRow } from "./SaveAsMine";
+import type { Say } from "./usePageState";
 
 /**
  * U3.3 third fix pass (hierarchy): the case page's setup as one grouped list with hairline rows, as the Log area's list
@@ -41,7 +42,7 @@ export function CaseSetupList({
   /** The items the checklist depth leaves out (caseView's `rest`). */
   rest: readonly unknown[];
   addRoom: () => Promise<void>;
-  setNote: (s: string) => void;
+  setNote: Say;
 }) {
   const router = useCaseRouter();
   const [depthOpen, setDepthOpen] = useState(false);
@@ -56,7 +57,7 @@ export function CaseSetupList({
     if (addingRoom) return;
     setAddingRoom(true);
     addRoom()
-      .catch(() => setNote("Could not add the room setup. Try again."))
+      .catch(() => setNote("Could not add the room setup. Try again.", undefined, false, true))
       .finally(() => setAddingRoom(false));
   };
   return (

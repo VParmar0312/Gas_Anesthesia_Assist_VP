@@ -3,13 +3,16 @@
  *
  * Run from the repo root after `cd expo && npx expo export --platform web`:
  *   node scripts/screenshots.js expo/dist --out <dir> [--routes /today,/log] [--sizes se,15,promax]
- *        [--schemes light,dark] [--scale 2] [--json report.json] [--scene demo|v1] [--text default,largest]
+ *        [--schemes light,dark] [--scale 2] [--json report.json] [--scene demo|v1|empty] [--text default,largest]
+ *        [--at "Grid"]
  *
  * Sizes (CSS points = iOS points): iPhone SE (3rd gen) 375x667, iPhone 15 393x852, iPhone 15 Pro Max 430x932.
  * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
  * Alongside the PNGs it writes index.html (a contact sheet) and prints, per shot, the findings B-22 reviews:
- * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, and words
- * wider than their box (they wrap mid-word).
+ * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, words
+ * wider than their box (they wrap mid-word) and text drawn over text (C2.4, S-112: scripts/text-overlap.js).
+ * --at "Grid" (C2.4) scrolls the first element with exactly that text to the top of its page before the shot; the file's
+ * name says so.
  * --scene (U1.2, S-072) seeds a whole synthetic scene (expo/content/devScenes.ts) instead of the twelve-case log.
  * --text (craft program C0a): "default", "largest" or both. "largest" is the largest accessibility text (AX5, 3.571),
  * emulated as scripts/screen-measures.js does for --ax5: the app is told the size, so it takes its own large-text
@@ -22,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const waitForScreen = require("./wait-for-screen");
 const { AX5, serveExport, scaleText } = require("./screen-measures");
+const { textOverlaps } = require("./text-overlap");
 const { chromium } = require("playwright");
 
 const PORT = require("./port-arg")(8099); // --port <n>, 0 = any free port
@@ -33,7 +37,7 @@ const opt = (name, dflt) => {
 };
 const out = opt("out", null);
 if (!dist || !out || !fs.existsSync(path.join(dist, "index.html"))) {
-  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>] [--scene demo|v1] [--text default,largest]");
+  console.error("usage: node scripts/screenshots.js expo/dist --out <dir> [--routes /a,/b] [--sizes se,15,promax] [--schemes light,dark] [--scale 2] [--json out.json] [--port <n>] [--scene demo|v1|empty] [--text default,largest] [--at \"<a text on the page>\"]");
   process.exit(2);
 }
 
@@ -75,7 +79,8 @@ const schemes = opt("schemes", "light,dark").split(",");
 const scale = Number(opt("scale", "2"));
 const jsonOut = opt("json", null);
 const sceneName = opt("scene", null);
-if (sceneName && !["demo", "v1"].includes(sceneName)) throw Error(`unknown scene ${sceneName}; use demo or v1`);
+if (sceneName && !["demo", "v1", "empty"].includes(sceneName)) throw Error(`unknown scene ${sceneName}; use demo, v1 or empty`);
+const at = opt("at", null);
 const texts = opt("text", "default").split(",");
 for (const text of texts) if (!["default", "largest"].includes(text)) throw Error(`unknown text size ${text}; use default or largest`);
 
@@ -200,16 +205,24 @@ server.listen(PORT, async () => {
           await page.goto(`http://localhost:${port}${route}`, { waitUntil: "networkidle" });
           await waitForScreen(page, route);
           if (text === "largest") await scaleText(page, AX5);
+          if (at) await page.getByText(at, { exact: true }).filter({ visible: true }).first().evaluate((el) => {
+            el.scrollIntoView({ block: "start" });
+            // The page moves up and down only, as on the phone, and stops with the text clear of the bar.
+            for (let a = el.parentElement; a; a = a.parentElement) {
+              a.scrollLeft = 0;
+              if (/auto|scroll/.test(getComputedStyle(a).overflowY)) a.scrollTop -= 96;
+            }
+          });
           await settle(page);
-          const file = `${slug(route)}__${size.key}__${scheme}${text === "largest" ? "__largest" : ""}.png`;
+          const file = `${slug(route)}${at ? `__at-${slug(at)}` : ""}__${size.key}__${scheme}${text === "largest" ? "__largest" : ""}.png`;
           await page.screenshot({ path: path.join(out, file) });
-          const found = await layoutFindings(page);
+          const found = { ...(await layoutFindings(page)), overlap: await textOverlaps(page) };
           page.off("pageerror", onError);
           const shot = { route, size: size.key, scheme, text, file, pageErrors: errors.length, ...found };
           shots.push(shot);
-          const flag = errors.length || found.overflowX || found.cut.length || found.broken.length ? "  <- check" : "";
+          const flag = errors.length || found.overflowX || found.cut.length || found.broken.length || found.overlap.length ? "  <- check" : "";
           const words = found.broken.map((b) => b.word).join(", ");
-          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)}${texts.length > 1 || text === "largest" ? ` ${text.padEnd(7)}` : ""} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length}${flag}${words ? ` (${words})` : ""}`);
+          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)}${texts.length > 1 || text === "largest" ? ` ${text.padEnd(7)}` : ""} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length} overlap ${found.overlap.length}${flag}${words ? ` (${words})` : ""}${found.overlap.map((o) => ` ["${o.a}" over "${o.b}", ${o.w} x ${o.h} px]`).join("")}`);
         }
         await ctx.close();
       }
@@ -223,7 +236,7 @@ server.listen(PORT, async () => {
     .map((route) => {
       const cells = shots
         .filter((s) => s.route === route)
-        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.text === "largest" ? " largest text" : ""}${s.pageErrors || s.overflowX || s.cut.length || s.broken.length ? " ⚠" : ""}</figcaption></figure>`)
+        .map((s) => `<figure><img src="${s.file}" loading="lazy" width="${SIZES[s.size].width / 2}"><figcaption>${s.size} ${s.scheme}${s.text === "largest" ? " largest text" : ""}${s.pageErrors || s.overflowX || s.cut.length || s.broken.length || s.overlap.length ? " ⚠" : ""}</figcaption></figure>`)
         .join("");
       return `<h2>${route}</h2><div class="row">${cells}</div>`;
     })
@@ -238,6 +251,7 @@ server.listen(PORT, async () => {
     overflowX: shots.filter((s) => s.overflowX).length,
     withCut: shots.filter((s) => s.cut.length).length,
     withBrokenWord: shots.filter((s) => s.broken.length).length,
+    withTextOverText: shots.filter((s) => s.overlap.length).length,
   };
   console.log("TOTAL", JSON.stringify(totals));
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ totals, shots }, null, 2));

@@ -98,7 +98,7 @@ const modules = (params: object, data: Data) => ({
   },
   "features/useAccount": { useAccount: () => ({ loaded: true, available: false }) },
   "components/ui": stub({
-    useTheme: () => colours, useRoleStyle: () => ({}), useRoleProps: () => ({}), roleProps: () => ({}), iconNames: [], iconMap: {},
+    useTheme: () => colours, useRoleStyle: () => ({}), useRoleProps: () => ({}), roleProps: () => ({}), iconNames: [], spotNames: [], iconMap: {},
     useDoseRoom: (numberSize: number, unitSize = 16) => ({ line: 235, numberSize, unitSize, scale: 1 }),
     useRevealInScreen: () => none, useScreenPlace: () => ({ toTop: none, fits: () => true }),
   }),

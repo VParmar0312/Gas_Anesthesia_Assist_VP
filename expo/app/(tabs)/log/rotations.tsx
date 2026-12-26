@@ -16,6 +16,7 @@ import {
   Appear,
   Row,
   RowGroup,
+  EmptyState,
 } from "../../../components/ui";
 import {
   rotationStore,
@@ -55,7 +56,7 @@ const academicYearStart = (today: string) => {
 };
 
 export default function Rotations() {
-  const { data, loaded } = useStore(rotationStore);
+  const { data, loaded, error } = useStore(rotationStore);
   const schedule = useStore(scheduleStore);
   const deps = feedDeps();
   const today = localDate();
@@ -188,7 +189,8 @@ export default function Rotations() {
         }}
       />
 
-      <Heading>{`Schedule (${sorted.length})`}</Heading>
+      <Heading>{loaded && !error ? `Schedule (${sorted.length})` : "Schedule"}</Heading>
+      {loaded && !error && !sorted.length ? <EmptyState section>The rotations you add show here.</EmptyState> : null}
       {/* S-172 fix (density): each block is one row with its dates and service; Change service opens the service
           choice and Remove for that block only. */}
       {sorted.length > 0 && (

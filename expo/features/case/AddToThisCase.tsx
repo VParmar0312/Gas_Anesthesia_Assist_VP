@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useCaseRouter } from "./usePageCase";
-import { AsyncButton, Button, Choice, Field, Txt } from "../../components/ui";
+import { AsyncButton, Button, Choice, EmptyState, Field } from "../../components/ui";
 import {
   addMyChecklist,
   addPersonalItem,
@@ -17,6 +17,7 @@ import {
 import { addPreference, prefProblem } from "../../services/attendingNotes";
 import { describeTaken } from "../../content/planCheck";
 import { AddFromLibrary } from "./AddFromLibrary";
+import type { Say } from "./usePageState";
 
 /**
  * U2.1 (S-076): the case page's "Add to this case" fold: the plan form, an item of the resident's own, a pasted plan,
@@ -31,7 +32,7 @@ export function AddToThisCase({
   c: GasCase;
   save: (f: (x: GasCase) => GasCase) => Promise<unknown>;
   staff: string[];
-  setNote: (s: string) => void;
+  setNote: Say;
 }) {
   const router = useCaseRouter();
   const { data: lists } = useStore(myChecklistStore);
@@ -74,16 +75,20 @@ export function AddToThisCase({
             return r.case;
           });
           let pref = "";
+          let refused = false;
           if (forAll) {
             pref = await addPreference(attending, item).then(
               () => ` Saved to ${attending}'s preferences.`,
-              (e: Error) => ` ${e.message}`,
+              (e: Error) => ((refused = true), ` ${e.message}`),
             );
           }
           // S-654: words typed while it saved are the next item.
           setItem((now) => (now === item ? "" : now));
           setNote(
             `Added.${pref}${removed ? ` Removed on this phone: ${removed}.` : ""}`,
+            undefined,
+            false,
+            !!removed || refused,
           );
         }}
       />
@@ -115,9 +120,7 @@ export function AddToThisCase({
       />
       {picking && !lists.length ? (
         <>
-          <Txt muted role="body">
-            No checklists of your own yet.
-          </Txt>
+          <EmptyState section>No checklists of your own yet.</EmptyState>
           <Button
             subtle
             title="Open My checklists"

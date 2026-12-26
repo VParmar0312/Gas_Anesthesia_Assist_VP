@@ -7,12 +7,14 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { AsyncButton, Button, Field, Heading, Row, RowGroup, Screen, ScreenFooter, Toast, Txt } from "../../components/ui";
+import { AsyncButton, Button, EmptyState, Field, Heading, Row, RowGroup, Screen, ScreenFooter, ScreenSkeleton, Toast, Txt } from "../../components/ui";
+import { useLoadingHold } from "../../components/ui/useLoadingHold";
 import { cardId, digest, itemsOf, putBack, renameList, takeOut, type Gone } from "../../content/attendingCard";
 import { MAX_PREFS } from "../../content/attendingPrefs";
 import { homeName } from "../../content/onboarding";
 import { usePeople } from "../../features/attending/usePeople";
 import { StoreHealth } from "../../features/StoreHealth";
+import { useToastLife } from "../../features/useToastLife";
 import { addPreference, PREF_HINT, rewritePreference, takenOut } from "../../services/attendingNotes";
 import { attendingPrefsStore } from "../../services/data";
 
@@ -23,7 +25,8 @@ const whole = { gap: 8, maxWidth: "100%" } as const;
 export default function AttendingCard() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { prefs, pairs, cases, loaded, find } = usePeople();
+  const { prefs, pairs, cases, loaded, answered, find } = usePeople();
+  const ready = useLoadingHold(answered);
   // The name once found: removing the last item can take the only place that knows it, and Undo still needs it. Neither
   // outlives Erase or a restore (services/store.ts `recoveries`).
   const { recoveries } = attendingPrefsStore;
@@ -34,13 +37,15 @@ export default function AttendingCard() {
   const [text, setText] = useState("");
   const [editing, setEditing] = useState<{ item: string; text: string } | null>(null);
   const [rename, setRename] = useState<string | null>(null);
-  const [said, setSaid] = useState<{ message: string; gone?: Gone[]; recoveries?: number } | null>(null);
-  if (!name)
+  const [said, setSaid] = useState<{ message: string; gone?: Gone[]; recoveries?: number; stays?: boolean } | null>(null);
+  const stays = useToastLife(said, { undo: !!said?.gone, stays: said?.stays }, () => setSaid(null));
+  if (!name || !ready)
     return (
       <Screen title="Attending preferences" back>
         <StoreHealth />
-        <Txt>{loaded ? "This list is no longer here." : "Loading…"}</Txt>
-        {loaded ? <Button subtle title="All attendings" onPress={() => router.replace("/attending")} /> : null}
+        {ready ? null : <ScreenSkeleton shape="rows" label="Loading preferences" />}
+        {ready && loaded ? <Txt>This list is no longer here.</Txt> : null}
+        {ready ? <Button subtle title="All attendings" onPress={() => router.replace("/attending")} /> : null}
       </Screen>
     );
   const items = itemsOf(prefs, name, pairs);
@@ -55,10 +60,10 @@ export default function AttendingCard() {
     setEditing(null);
     setSaid({ message: "Removed.", gone, recoveries: attendingPrefsStore.recoveries });
   };
-  // A write the phone refuses is reported by StoreHealth, and the Undo stays.
+  // A write the phone refuses is reported by StoreHealth, and the Undo stays until it is closed.
   const undo = async (gone: Gone[]) => {
     if (attendingPrefsStore.recoveries === recoveries)
-      await attendingPrefsStore.update((all) => putBack(all, gone, new Date())).then(() => setSaid(null), () => undefined);
+      await attendingPrefsStore.update((all) => putBack(all, gone, new Date())).then(() => setSaid(null), () => setSaid((s) => s && { ...s, stays: true }));
   };
   return (
     <Screen title="Attending preferences" back>
@@ -78,7 +83,7 @@ export default function AttendingCard() {
         action={async () => {
           const removed = await addPreference(name, text);
           setText("");
-          setSaid({ message: `Saved.${takenOut(removed)}` });
+          setSaid({ message: `Saved.${takenOut(removed)}`, stays: removed.length > 0 });
         }}
       />
       {items.length ? (
@@ -100,7 +105,7 @@ export default function AttendingCard() {
                             action={async () => {
                               const removed = await rewritePreference(name, item, editing.text);
                               setEditing(null);
-                              setSaid({ message: `Changed.${takenOut(removed)}` });
+                              setSaid({ message: `Changed.${takenOut(removed)}`, stays: removed.length > 0 });
                             }}
                           />
                         </View>
@@ -141,12 +146,12 @@ export default function AttendingCard() {
             </>
           ) : null}
         </>
-      ) : (
-        <Txt muted>Nothing saved yet.</Txt>
-      )}
+      ) : loaded ? (
+        <EmptyState section>Nothing saved yet.</EmptyState>
+      ) : null}
       {said ? (
         <ScreenFooter>
-          <Toast message={said.message} onUndo={said.gone && said.recoveries === recoveries ? () => undo(said.gone!) : undefined} />
+          <Toast message={said.message} onUndo={said.gone && said.recoveries === recoveries ? () => undo(said.gone!) : undefined} onClose={stays ? () => setSaid(null) : undefined} />
         </ScreenFooter>
       ) : null}
     </Screen>

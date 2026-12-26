@@ -5,11 +5,12 @@ import { useIsFocused, useNavigation } from "expo-router";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import type { GasCase } from "../../content/caseWorkspace";
 import { feel } from "../../services/haptics";
+import { NOT_SAVED } from "../../services/store";
+import { useToastFit } from "../useToastFit";
+import { useToastLife } from "../useToastLife";
+import { closeNotMine, nextSaid, useNotMine } from "../log/useNotMine";
 import { markRoom } from "./saveCase";
 import { createLeaveGuard, refusedText, type UndoDelete } from "./undoDelete";
-
-/** How long a short message after an action stays above the footer. */
-export const FEEDBACK_MS = 6000;
 
 /**
  * S-441: a message drawn over a list being ticked down waits until no line has been ticked for this long. It takes the
@@ -19,8 +20,18 @@ export const TICKING_MS = 1500;
 
 /** One way back from what was just done, on the message that says it. */
 export type WayBack = { title: "Undo" | "Redo"; onPress: () => void };
-/** S-414, S-417: how a part of the case page says what it did, with its way back. `ticking`: after TICKING_MS. */
-export const CaseSay = createContext<(text: string, back?: WayBack, ticking?: boolean) => void>(() => undefined);
+/**
+ * S-414, S-417: how a part of the case page says what it did, with its way back. `ticking`: after TICKING_MS. `stays` (C2.4,
+ * S-127 item 3): a refusal, or a message with something to read or do, which stays until it is closed.
+ */
+export type Say = (text: string, back?: WayBack, ticking?: boolean, stays?: boolean) => void;
+export const CaseSay = createContext<Say>(() => undefined);
+
+const NOT_SAVED_SHORT = "Not saved. Try again.";
+/** C2.4 (D-74): the store's own long sentence, short at the accessibility sizes as below; any other reason is said whole. */
+export const refusalAt = (fontScale: number, e: unknown) =>
+  fontScale >= ACCESSIBILITY_SCALE && refusedText(e) === NOT_SAVED ? NOT_SAVED_SHORT : refusedText(e);
+const saysNotSaved = (text: string) => text === NOT_SAVED || text === NOT_SAVED_SHORT;
 
 /** S-596: the page says that the phone refused a change. Short at the accessibility sizes, where the reason ran off the screen. */
 export function useRefused() {
@@ -28,7 +39,7 @@ export function useRefused() {
   const { fontScale } = useWindowDimensions();
   return (e: unknown, back?: WayBack) => {
     feel("saveFailed");
-    say(fontScale >= ACCESSIBILITY_SCALE ? "Not saved. Try again." : refusedText(e), back);
+    say(fontScale >= ACCESSIBILITY_SCALE ? NOT_SAVED_SHORT : refusedText(e), back, false, true);
   };
 }
 
@@ -60,19 +71,22 @@ export function useOpenedInRoom(id: string, opened: boolean) {
 
 /**
  * What an action did ("Added 12 room setup items…"), shown in a Toast above the footer button so it is in view
- * wherever the page is scrolled. `hush` clears it (the next stage or footer tap); it also clears after FEEDBACK_MS.
- * `focused`: false while another page is in front.
+ * wherever the page is scrolled. `hush` clears it (the next stage or footer tap); it also clears when its time is over
+ * (C2.4, utils/toastLife.ts), unless it stays, and then it has a cross.
+ * `focused`: false while another page is in front. `or`: the case on the OR tab, whose footer stays clear of the Crisis row
+ * (D-74): the text size alone keeps no message there, and one that stays is no higher than fits (utils/toastFit.ts). That
+ * footer also says what "Not my case" did (NotMineUndo) and shows one message, the newest: `shown.message` is empty while
+ * the other is newer, and is there again once that one is gone. Two that say "not saved" are one: the older goes for good.
  */
-export function useFeedback(focused = true) {
-  const [feedback, setFeedback] = useState<{ text: string; back?: WayBack; n: number }>({ text: "", n: 0 });
-  useEffect(() => {
-    if (!feedback.text) return;
-    const t = setTimeout(
-      () => setFeedback((f) => (f.n === feedback.n ? { ...f, text: "" } : f)),
-      FEEDBACK_MS,
-    );
-    return () => clearTimeout(t);
-  }, [feedback]);
+export function useFeedback(focused = true, or = false) {
+  const [feedback, setFeedback] = useState<{ text: string; back?: WayBack; stays?: boolean; n: number }>({ text: "", n: 0 });
+  const stays = useToastLife(feedback.text ? feedback : null, { undo: !!feedback.back, stays: feedback.stays, or }, () =>
+    setFeedback((f) => (f.n === feedback.n ? { ...f, text: "" } : f)),
+  );
+  const maxScale = useToastFit(feedback.text, feedback.back?.title, stays, or);
+  const marks = useNotMine();
+  const newer = or && marks.at > feedback.n && !!(marks.failed || marks.ids.length);
+  const said = or && marks.refusedAt > feedback.n && saysNotSaved(feedback.text);
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
   // S-761: what `ticking` holds back is not said while another page is in front; it waits for the way back.
   const held = useRef<() => void>(undefined);
@@ -97,15 +111,18 @@ export function useFeedback(focused = true) {
     text: feedback.text,
     /** The Toast's props. */
     shown: {
-      message: feedback.text,
+      message: newer || said ? "" : feedback.text,
       onUndo: back?.title === "Undo" ? press : undefined,
       action: back?.title === "Redo" ? { title: back.title, onPress: press } : undefined,
+      onClose: stays ? hush : undefined,
+      maxScale,
     },
-    say: (text: string, back?: WayBack, ticking = false) => {
+    say: (text: string, back?: WayBack, ticking = false, stays = false) => {
       drop();
       const show = () => {
         held.current = undefined;
-        setFeedback((f) => ({ text, back, n: f.n + 1 }));
+        if (or && saysNotSaved(text)) closeNotMine("failed");
+        setFeedback({ text, back, stays, n: nextSaid() });
       };
       // With a message already there the footer is as tall as it gets, so the next one takes its place at once.
       if (!ticking || feedback.text) return show();
@@ -130,22 +147,23 @@ export function usePendingDelete(
   deletes: UndoDelete,
   id: string,
   onDeleted?: () => void,
-  onFailed?: (message: string) => void,
+  onFailed?: Say,
 ) {
   useSyncExternalStore(deletes.subscribe, deletes.snapshot, deletes.snapshot);
   const focused = useIsFocused();
   const navigation = useNavigation();
   const [guard] = useState(createLeaveGuard);
   const deleting = deletes.isPending(id);
-  const latest = useRef({ id, onDeleted, onFailed, focused });
+  const { fontScale } = useWindowDimensions();
+  const latest = useRef({ id, onDeleted, onFailed, focused, fontScale });
   useEffect(() => {
-    latest.current = { id, onDeleted, onFailed, focused };
+    latest.current = { id, onDeleted, onFailed, focused, fontScale };
   });
   useEffect(
     () =>
       deletes.onFailed((failedId, e) => {
         if (failedId === latest.current.id)
-          latest.current.onFailed?.(refusedText(e));
+          latest.current.onFailed?.(refusalAt(latest.current.fontScale, e), undefined, false, true);
       }),
     [deletes],
   );

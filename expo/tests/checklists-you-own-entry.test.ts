@@ -54,8 +54,8 @@ test("S-046a case page: Use one of mine shows even with no list, and then opens 
   );
   assert.match(
     page,
-    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
-    /\{picking && !lists\.length \? \( <> <Txt muted role="body"> No checklists of your own yet\. <\/Txt> <Button subtle title="Open My checklists" onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/>/,
+    // C2.4 (T-C2.4), table procedure: was `<Txt muted role="body">`; the same words are the empty state's section form now.
+    /\{picking && !lists\.length \? \( <> <EmptyState section>No checklists of your own yet\.<\/EmptyState> <Button subtle title="Open My checklists" onPress=\{\(\) => router\.push\("\/my-checklists"\)\} \/>/,
   );
   // With lists, each one is offered once, in the version that fits this case (S-047).
   assert.match(page, /\{picking && \/\/[^\n]*roots\(lists\)\.map/);

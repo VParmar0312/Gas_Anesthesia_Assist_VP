@@ -148,7 +148,8 @@ test("U3.5 design fix (rule 9): an empty Logged list is open and says what will 
   const list = flat("features/CaseList.tsx");
   assert.match(list, /const empty = cases\.loaded && !cases\.error && cases\.data\.length === 0;/);
   const branch = list.slice(list.indexOf("{empty ? ("), list.indexOf(") : ( // U1.6c"));
-  assert.match(branch, /^\{empty \? \( <View style=\{\{ gap: 4 \}\}> <Txt bold>Logged<\/Txt> <Txt muted>Cases you log appear here, newest first\.<\/Txt> <\/View> $/);
+  // C2.4 (T-C2.4), table procedure: was a View with a bold and a muted Txt; the empty state's section form draws both.
+  assert.match(branch, /^\{empty \? \( <EmptyState section title="Logged"> Cases you log appear here, newest first\. <\/EmptyState> $/);
   assert.doesNotMatch(branch, /<Row\b|<Button\b|expanded=/);
   // The overflow lines of the two lists above point at the same list name.
   const lists = flat("features/log/LogLists.tsx");

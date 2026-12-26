@@ -513,13 +513,17 @@ test("U4.4 fix 3: the root's blocks show only with no facet chosen, all through 
 });
 
 test("U4.4 fix 6 (copy): with no results the button names what it clears, and no '0 references' line shows", () => {
-  const empty = discovery.slice(discovery.indexOf("{!entries.length && ("), discovery.indexOf("{!!query && count}"));
+  // C2.4 (T-C2.4), table procedure: was a Button after the empty state, `title={kind === …}`. The same title and the same
+  // clearing are one `clear` now: the empty state's own action, or the button alone where the search is for preferences.
+  const clear = discovery.slice(discovery.indexOf("const clear = {"), discovery.indexOf("return (", discovery.indexOf("const clear = {")));
   assert.match(
-    empty,
-    /title=\{kind === "all" && category === "All classes" \? "Clear search" : "Clear search and filters"\}/,
+    clear,
+    /title: kind === "all" && category === "All classes" \? "Clear search" : "Clear search and filters",/,
     "'Clear search' with no facet or class set; 'and filters' only when one is",
   );
-  assert.match(empty, /setQuery\(""\);\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
+  const empty = discovery.slice(discovery.indexOf("{entries.length ? null : asksPreferences ? ("), discovery.indexOf("{!!query && count}"));
+  assert.match(empty, /^\{entries\.length \? null : asksPreferences \? \(\s*<Button subtle \{\.\.\.clear\} \/>\s*\) : \(\s*<EmptyState[^>]*action=\{clear\}\s*\/>\s*\)\}/);
+  assert.match(clear, /setQuery\(""\);\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
   // The count row is drawn only when there is an entry; both places it shows read the same element.
   assert.match(discovery, /const count = entries\.length \? \(\s*<View/);
   assert.match(discovery, /<Badge label="OFFLINE COLLECTION" \/>\s*<\/View>\s*\) : null;/);

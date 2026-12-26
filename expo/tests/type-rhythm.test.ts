@@ -511,6 +511,8 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "components/ui/Choice.tsx": 1,
     "components/ui/Field.tsx": 1,
     "components/ui/Segmented.tsx": 1,
+    // C2.4 (T-C2.4), new: the message and each of its actions, capped in the OR tab's footer (utils/toastFit.ts).
+    "components/ui/Toast.tsx": 2,
     // C1.4 (T-C1.4), table procedure: was 4. The fifth is a role's line with its own cap (<Txt role maxScale>, ownViewer);
     // the sixth is a role's capped line with a number and its unit (pairViewer), which had the role's viewer before C1.4.
     "components/ui/Txt.tsx": 6,

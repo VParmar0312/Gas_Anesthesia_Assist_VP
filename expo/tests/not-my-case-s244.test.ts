@@ -297,8 +297,9 @@ test("S-244: Undo is in the screen's pinned footer on Today and on OR, once, and
   assert.match(sheet, /\{pinActions \? toast : null\}\s*<FooterTextScale\.Provider/);
   assert.match(sheet, /<\/ScrollView>\s*\{pinActions && footer\}\s*\{!pinActions && !confirm && toast \?/);
   const page = source("features/case/CasePage.tsx");
-  assert.deepEqual(drawn("features/case/CasePage.tsx"), ["<NotMineUndo />"]);
-  assert.match(page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>")), /\{place === "or" \? <NotMineUndo \/> : null\}/);
+  // C2.4 (T-C2.4, D-74), table procedure: was `<NotMineUndo />`, twice. `or` keeps it off the Crisis row at the largest text.
+  assert.deepEqual(drawn("features/case/CasePage.tsx"), ["<NotMineUndo or />"]);
+  assert.match(page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>")), /\{place === "or" && !shown\.message \? <NotMineUndo or \/> : null\}/);
 });
 
 test("S-244: the batch lists the cases its one tap logs, three at first, each with the action", async (t) => {

@@ -6,6 +6,7 @@ import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, NumeralFace } from "../../components/ui";
+import { useLoadingHold } from "../../components/ui/useLoadingHold";
 import { useFactLines } from "../../components/ui/useFactLines";
 import { casePlace } from "../../content/caseName";
 import { logView } from "../../content/onboarding";
@@ -26,19 +27,20 @@ export default function CaseScreen() {
   }>();
   const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
+  const ready = useLoadingHold(loaded);
   const filings = useCurrentFilings();
   const filing = filings.data;
   const { data: prefs } = useStore(preferencesStore);
   // C2.R: the line breaks between facts, never at a dot.
   const facts = useFactLines();
   const c = cases.find((x) => x.id === id);
-  if (!c)
+  if (!c || !ready)
     return (
       <Screen title="Case" back>
         {error ? (
           <StoreHealth />
         ) : (
-          <CaseNotHere loaded={loaded} />
+          <CaseNotHere loaded={ready} />
         )}
       </Screen>
     );

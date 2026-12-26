@@ -428,9 +428,11 @@ test("S-139: the case page shows the sentence for its own case, and the haptic i
   // Module level (column 0), not inside the component, so two mounted pages do not play it twice.
   assert.match(history, /\n\}\);\n(?:\/\/[^\n]*\n)*caseDeletes\.onFailed\(\(\) => feel\("saveFailed"\)\);\n/);
   const hook = fileText("features/case/usePageState.ts");
+  // C2.4 (T-C2.4), table procedure: was `onFailed?.(refusedText(e))`; the refusal now also stays until it is closed, and
+  // the store's own long sentence is short at the accessibility sizes (tests/state-kit.test.ts), as useRefused has it.
   assert.match(
     hook,
-    /deletes\.onFailed\(\(failedId, e\) => \{\s*if \(failedId === latest\.current\.id\)\s*latest\.current\.onFailed\?\.\(refusedText\(e\)\);\s*\}\),\s*\[deletes\],/,
+    /deletes\.onFailed\(\(failedId, e\) => \{\s*if \(failedId === latest\.current\.id\)\s*latest\.current\.onFailed\?\.\(refusalAt\(latest\.current\.fontScale, e\), undefined, false, true\);\s*\}\),\s*\[deletes\],/,
   );
   assert.match(
     fileText("features/case/CasePage.tsx"),

@@ -8,7 +8,7 @@
  * Used by scripts/review-pack.js (and so scripts/surface-budget.js), and by scripts/a11y-audit.js and
  * scripts/contrast-audit.js when SEED_LISTS=1 is set.
  *
- * U1.2 (S-072): sceneSeed("demo" | "v1") returns a whole synthetic scene (expo/content/devScenes.ts) the same way, for
+ * U1.2 (S-072): sceneSeed("demo" | "v1" | "empty") returns a whole synthetic scene (expo/content/devScenes.ts) the same way, for
  * scripts/screenshots.js --scene. It runs expo/scripts/dev-scene.ts with the app's own tsx, only when called.
  */
 const MY_LIST_ID = "my-audit-1";

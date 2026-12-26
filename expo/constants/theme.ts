@@ -153,6 +153,12 @@ export const metrics = {
   motion: { pressMs: 90, settleMs: 160, expandMs: 200, fillMs: 240, staggerMs: 60, foldDelayMs: 600 },
 };
 /**
+ * C2.4 (craft program §3.1 item 1): the flow tube, one geometry for every how-far-along object, in points: the track's
+ * width and radius, the float (a disc) with its ring in the ground's colour, and the "expected by today" tick. GasMark
+ * is drawn from it; the rail and FlowBar take it in C2.7.
+ */
+export const tube = { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2, height: 14 } } as const;
+/**
  * C1.2 (T-C1.2, ops/design/FLOWLINE-2.md §1): the surface model. A container (Card, CaseCard, Tile, the Accordion
  * header, a boxed row) is a fill and draws no line in light and dark; it draws `borderWidth: containerEdge`, which is 0
  * there and 1 in OR-dim and in increased contrast, where the line returns. In dark, lighter means nearer: bg, surface,
