@@ -21,6 +21,7 @@ import {
   useRoleStyle,
   useTheme,
 } from "../../../../components/ui";
+import { CrisisLook } from "../../../../components/ui/Card";
 import { CloseMessage } from "../../../../components/ui/Toast";
 import { capAt } from "../../../../components/ui/Txt";
 import { titleFitCap } from "../../../../content/toolLive";
@@ -168,6 +169,14 @@ function SubHeading({ children }: { children: string }) {
   );
 }
 export default function Protocol() {
+  // C2.3: the notices of a crisis page keep their look until the crisis screens' unit (C9).
+  return (
+    <CrisisLook.Provider value>
+      <ProtocolPage />
+    </CrisisLook.Provider>
+  );
+}
+function ProtocolPage() {
   const { protocolId } = useLocalSearchParams<{ protocolId: string }>();
   const id = aliases[protocolId] ?? protocolId;
   const guide = crises.find((c) => c.id === id),

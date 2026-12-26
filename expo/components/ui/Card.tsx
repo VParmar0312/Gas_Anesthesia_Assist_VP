@@ -1,4 +1,4 @@
-import React, { createContext, PropsWithChildren, ReactNode } from "react";
+import React, { createContext, PropsWithChildren, ReactNode, useContext } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { AX1, radius, rowFill, Tone } from "../../constants/theme";
 import { Icon } from "./Icon";
@@ -11,11 +11,16 @@ import { useTheme } from "./theme";
  */
 export const OnSurface = createContext(false);
 /**
+ * C2.3 (T-C2.3): true on a crisis route (the list, a protocol, a v1.0.0 protocol). There a Notice and a slate Card keep the
+ * look they had before C2.3, their leading bar included, until the crisis screens' own unit (C9).
+ */
+export const CrisisLook = createContext(false);
+/**
  * C1.2 (T-C1.2, FLOWLINE-2 §1): a container is a fill. The card draws no line in light and dark; the palette's
- * containerEdge puts the 1 pt line back in increased contrast and OR-dim. The tone's 4 pt leading bar stays until unit
- * C2.3 decides it with Notice.
+ * containerEdge puts the 1 pt line back in increased contrast and OR-dim.
  *
- * A surface card; `tone` draws a 4 pt bar in the tone's line colour on the leading edge. C1.4: the bar is a straight
+ * A surface card; `tone` draws a 4 pt bar in the tone's line colour on the leading edge. C2.3: a slate card draws none,
+ * since slate says nothing (D-60); green, blue, amber and rose keep it. C1.4: the bar is a straight
  * strip (ToneBar) clipped to the card's corner, not a left border: a 4 pt border on a radius-22 corner tapered to a
  * crescent. The content starts 20 pt from the card's leading edge, as it did (12 pt at accessibility sizes). Where the
  * palette draws the edge (increased contrast, OR-dim) the strip sits inside that 1 pt line and is 3 pt wide. U2.3c (S-077, D-60): `icon`
@@ -33,6 +38,8 @@ export function Card({
   const glyph = icon ?? (tone === "amber" ? <CautionGlyph /> : undefined);
   // From the largest standard text size the icon sits above the content, as Notice's does.
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  const crisis = useContext(CrisisLook);
+  const bar = tone && (tone !== "slate" || crisis) ? tone : undefined;
   return (
     <View
       style={[
@@ -42,15 +49,15 @@ export function Card({
         {
           backgroundColor: t.surface,
           // C1.3 (C1.2's open point): the returned edge is always the palette's line (a tone's line is 1.5:1 in increased
-          // contrast); only the 4 pt leading bar keeps the tone's line.
+          // contrast); only the leading strip (ToneBar) takes the tone's line.
           borderColor: t.line,
           borderWidth: t.containerEdge,
         },
         // C1.4: the room the leading bar takes, so the content's inset is the one the 4 pt border gave.
-        tone ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,
+        bar ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,
       ]}
     >
-     {tone ? <ToneBar color={t.tones[tone].line} edge={t.containerEdge} /> : null}
+     {bar ? <ToneBar color={t.tones[bar].line} edge={t.containerEdge} /> : null}
      <OnSurface.Provider value>
       {glyph ? (
         <View

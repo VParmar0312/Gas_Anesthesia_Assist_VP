@@ -705,7 +705,7 @@ export default function MyChecklistScreen() {
       </Private>
       {undo ? (
         <ScreenFooter>
-          <Notice appear>
+          <Notice appear glyph={false}>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
             >

@@ -75,8 +75,11 @@ export function ChecklistSection({
         // S-424: from AX1 no rail, whose progress the count says in words, and the words take the page's whole column.
         ...(bare ? { paddingHorizontal: 8, marginHorizontal: -8 } : null),
         borderRadius: 22,
-        // U3.3 third fix pass (density, 04 §2.5 rule 2): a fill and no border, never both.
+        // U3.3 third fix pass (density, 04 §2.5 rule 2): a fill and no border, never both. C2.3 (S-859): the palette's edge
+        // in increased contrast and OR-dim, as on Card and Panel.
         backgroundColor: t.surface,
+        borderWidth: t.containerEdge,
+        borderColor: t.line,
       }}
     >
       {bare ? null : <Rail done={done} total={total} role={complete ? "success" : "action"} />}

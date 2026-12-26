@@ -114,7 +114,8 @@ test("C2.R critic: where the hero's facts do not fit one line, the attending sta
 });
 
 test("C2.R critic: two subtitle lines in a Library tile are paid for by the gap above them", () => {
-  assert.match(flat("components/ui/clinical.tsx"), /marginTop: subtitleLines > 1 \? -8 : 0 \}\}/);
+  // C2.3 (T-C2.3), table procedure: was `-8 : 0`; a one-line subtitle stands 4 pt under its title, not 8.
+  assert.match(flat("components/ui/clinical.tsx"), /marginTop: subtitleLines > 1 \? -8 : -4 \}\}/);
 });
 
 test("C2.R critic: Preferences' six folds share one text size at the accessibility sizes", () => {

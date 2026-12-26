@@ -368,11 +368,12 @@ export default function Catalogue() {
       <Txt>Value {slider}</Txt>
 
       <Heading>Messages</Heading>
-      <Notice>A notice: something to know before going on.</Notice>
+      <Notice>A note: scope or context, or what a tap did.</Notice>
       <Notice error>An error notice: what went wrong and what to do next.</Notice>
       <Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}>
         A standing caution: the amber notice with the caution icon.
       </Notice>
+      <Notice glyph={false}>A note with no mark: it holds a control in a pinned footer.</Notice>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <CautionGlyph />
         <View style={{ flex: 1 }}>
@@ -380,6 +381,9 @@ export default function Catalogue() {
         </View>
       </View>
       <EmptyState title="Nothing here yet" detail="An empty state says what will appear and how to add it." />
+      <Txt muted role="secondary">
+        A case’s facts, 4 pt under the line they follow, broken only between facts.
+      </Txt>
       <FactLine facts={["First fact", "Second fact", "A third, longer fact", "The last fact"]} />
       <Button
         title={shown ? "Hide the tap answers" : "Show the tap answers"}
@@ -423,7 +427,10 @@ export default function Catalogue() {
         <Txt>A plain card.</Txt>
       </Card>
       <Card tone="slate">
-        <Txt>A card with a section tone.</Txt>
+        <Txt>A slate card: no bar, since slate says nothing.</Txt>
+      </Card>
+      <Card tone="green">
+        <Txt>A card with a status: its bar takes the tone.</Txt>
       </Card>
       <Panel title="Panel" subtitle="With an icon, a tone and a subtitle" tone="slate" icon="book">
         <Txt>Panel content.</Txt>
@@ -431,6 +438,18 @@ export default function Catalogue() {
           <Check flat label="A row in the panel" checked={checked} onPress={() => setChecked(!checked)} />
           <Check flat label="Rows share the panel's surface, a hairline between them" checked={false} onPress={noop} />
         </PanelRows>
+      </Panel>
+      <Panel title="A panel of rows" tone="slate" icon="calculator">
+        <PanelRows>
+          <Check flat label="The first row stands right under the title" checked={checked} onPress={() => setChecked(!checked)} />
+          <Check flat label="The last one ends the panel" checked={false} onPress={noop} />
+        </PanelRows>
+      </Panel>
+      <Panel title="A caution" tone="amber" icon="caution">
+        <Txt>An amber panel names what to check first, with the caution icon.</Txt>
+      </Panel>
+      <Panel title="A crisis section" tone="rose" icon="crisis">
+        <Txt>A rose panel is a crisis section and nothing else.</Txt>
       </Panel>
       <Accordion title="Accordion">
         <Txt>Hidden until opened.</Txt>

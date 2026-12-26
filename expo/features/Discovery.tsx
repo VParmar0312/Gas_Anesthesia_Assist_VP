@@ -771,7 +771,8 @@ function SearchPage() {
   );
 }
 /**
- * U4.4 (S-088): one grouped list: flat rows on one surface with a hairline between them (rule 2: a fill, no border).
+ * U4.4 (S-088): one grouped list: flat rows on one surface with a hairline between them (rule 2: a fill, no border; C2.3,
+ * S-859: the palette's edge in increased contrast and OR-dim, as on Card and Panel).
  * U4.4 fix 4 (large text): from AX1 the group drops its fill and side padding (a plain list, the hairlines kept), so a
  * row's text has the screen's whole text column and a word that fits the screen is never broken by the group's inset.
  */
@@ -781,7 +782,7 @@ function RowGroup({ children }: { children: React.ReactNode }) {
   const plain = stackedRow(fontScale);
   const slot = rowSlot(children);
   return (
-    <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16 }}>
+    <View style={plain ? undefined : { backgroundColor: t.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t.containerEdge, borderColor: t.line }}>
       {/* C2.R (S-863 item 3): the hairline as the kit's RowGroup draws it: from the text of the group's rows (their icons'
           one slot and the gap, 12) to the surface's edge (its 16 pt side). */}
       <RowSlot.Provider value={slot}>

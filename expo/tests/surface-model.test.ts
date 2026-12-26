@@ -136,7 +136,12 @@ test("C1.2: a container with both a border and a fill outside increased contrast
   // C1.4 (T-C1.4), table procedure: Card's edge was `borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line :
   // t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,`. The card draws the palette's edge
   // on all four sides and no side of its own; the tone's bar is the ToneBar strip.
-  edge("components/ui/Card.tsx", "only the 4 pt leading bar keeps the tone's line. borderColor: t.line, borderWidth: t.containerEdge, },");
+  // C2.3 (S-860 item 14), table procedure: the text held the words of a comment on the 4 pt bar. It is the code alone now, with
+  // the line that says which tones draw a bar: not slate, off a crisis route.
+  assert.match(
+    flat(fileText("components/ui/Card.tsx").replace(/^\s*\/\/.*$/gm, "")),
+    /const bar = tone && \(tone !== "slate" \|\| crisis\) \? tone : undefined;.*?\{ backgroundColor: t\.surface, borderColor: t\.line, borderWidth: t\.containerEdge, \}, bar \? \{ paddingLeft:/,
+  );
   assert.doesNotMatch(fileText("components/ui/Card.tsx").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n"), /border(Left|Right|Top|Bottom|Start|End)(Width|Color)/);
   edge("components/flow/CaseCard.tsx", "...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),");
   edge("components/ui/clinical.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? c.fill : t.surface, minHeight: plain ? 44 : 153,");
@@ -262,7 +267,8 @@ test("C1.4: a toned Card's leading bar is a straight strip clipped to the card's
   const own = card.slice(card.indexOf("export function Card("), card.indexOf("const TONE_BAR"));
   assert.doesNotMatch(own, /overflow/);
   // The inset: edge + padding = 20 pt (12 at accessibility sizes), what the 4 pt border and the 16 (8) pt padding gave.
-  assert.ok(own.includes("tone ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,"));
+  // C2.3 (T-C2.3), table procedure: was `tone ?`; a card that draws no bar (slate) keeps no room for one.
+  assert.ok(own.includes("bar ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,"));
   for (const e of [0, 1]) for (const pad of [16, 8]) assert.equal(e + (pad + 4 - e), 4 + pad);
 });
 
@@ -340,26 +346,32 @@ test("S-829 (3): tone fills are not re-tuned; a container's ground is the surfac
   // border's was), which is not a container's ground.
   assert.deepEqual(grounds("components/ui/Card.tsx", "export function Card(", "const TONE_BAR"), ["t.surface"]);
   assert.deepEqual(grounds("components/ui/Card.tsx", "function ToneBar(", "export function CautionGlyph"), ["color"]);
-  assert.ok(flat(fileText("components/ui/Card.tsx")).includes("{tone ? <ToneBar color={t.tones[tone].line} edge={t.containerEdge} /> : null}"));
+  // C2.3 (T-C2.3), table procedure: was `{tone ? <ToneBar color={t.tones[tone].line}`; the bar leaves slate, which says nothing.
+  assert.ok(flat(fileText("components/ui/Card.tsx")).includes("{bar ? <ToneBar color={t.tones[bar].line} edge={t.containerEdge} /> : null}"));
   assert.deepEqual(grounds("components/flow/CaseCard.tsx", "<PressableScale", "<Rail"), ["t.surface"]);
   assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Tile(", "export function Grid("), ["pressed ? c.fill : t.surface"]);
   assert.deepEqual(grounds("components/ui/Appear.tsx", "export function Accordion", "export function AsyncButton"), ["nested ? t.raised : t.surface"]);
-  // Panel: the surface, its head on raised (a light slate head was 1.02:1 on the page); the tone stays on the icon.
-  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Panel(", "export function PanelRows"), ["t.raised", "t.surface"]);
+  // Panel: the surface; the tone stays on the icon.
+  // C2.3 (T-C2.3), table procedure: was ["t.raised", "t.surface"]; the head has no band of its own, so the panel is one ground.
+  assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Panel(", "export function PanelRows"), ["t.surface"]);
   const panel = flat(fileText("components/ui/clinical.tsx"));
   const panelSrc = panel.slice(panel.indexOf("export function Panel("), panel.indexOf("export function PanelRows"));
   assert.doesNotMatch(panelSrc, /\.fill\b/);
-  // The head's icon draws no square of its own (a tone fill on raised is a mismatched chip: light #ECEFF4 on #E2E8F1);
-  // it keeps its 36 pt slot and the tone's ink, so the title does not move.
+  // The head's icon draws no square of its own.
   // C2.1 (T-C2.1), table procedure: was the same box twice. Stacked, the head's icon is bare at the title's leading edge and grows
   // with it (papercuts-c2r 10), so the 36 pt slot is the row's alone.
-  assert.deepEqual([...panelSrc.matchAll(/<IconBox [^>]*\/>/g)].map((m) => m[0]), ["<IconBox icon={icon} tone={tone} small bare />"]);
+  // C2.3 (T-C2.3), table procedure: was one `<IconBox icon={icon} tone={tone} small bare />`; there is no slot either. The mark is
+  // inline, on the title's first line: the text's ink for slate, else the tone's, so an amber or rose panel shows its tone.
+  assert.deepEqual([...panelSrc.matchAll(/<IconBox\b/g)].length, 0);
+  assert.ok(panelSrc.includes('const mark = <Icon name={icon} color={tone === "slate" ? t.text : t.tones[tone].ink} scale={fontScale} />;'));
+  assert.ok(panelSrc.includes("{stacked ? null : <View style={firstLine}>{mark}</View>}"));
   const iconBox = panel.slice(panel.indexOf("export function IconBox("), panel.indexOf("export function SymbolGlyph("));
   // C2.1 (T-C2.1), table procedure: was `width: small ? 36 : 46, height: small ? 36 : 46,` and a 19 or 23 pt Lucide icon. The
   // box is as wide as it is tall, and grows with the text only where its caller asks (a Tile, Library's Crisis row).
   assert.ok(iconBox.includes("side = small ? 16 + scaledIconSize(20, scale) : scaledIconSize(46, scale);"), "36 and 46 at the default text");
   assert.ok(iconBox.includes("scale = 1, }"));
-  assert.ok(iconBox.includes("width: side, height: side, borderRadius: small ? 8 : 12, ...(bare ? null : { backgroundColor: c.fill }),"));
+  // C2.3 (T-C2.3), table procedure: the fill was `...(bare ? null : { backgroundColor: c.fill })`; only the Panel's head was bare.
+  assert.ok(iconBox.includes("width: side, height: side, borderRadius: small ? 8 : 12, backgroundColor: c.fill,"));
   assert.ok(iconBox.includes('<Icon name={icon} size={small ? 20 : 24} color={c.ink} scale={scale} />'));
   // Today's filing strip: the surface (a light slate fill was 1.02:1 on the new page); slate stays on its clipboard.
   assert.deepEqual(grounds("features/FilingReminder.tsx", "export function FilingStrip(", "function useSilent("), ["t.surface"]);

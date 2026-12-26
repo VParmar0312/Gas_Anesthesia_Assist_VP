@@ -218,7 +218,7 @@ export function ProgressView({
       </Panel>
       {/* S-059 (owner feedback run 137): the standing notice folds behind one line; its words are unchanged.
           S-172 fix (native feel): the line is the chevron row Logged and Older log use (a fill, no +/− glyph);
-          the notice inside keeps its caution icon. */}
+          the notice inside is a note (C2.3): what the counts cover is scope, not something to check first. */}
       <View style={{ gap: 8 }}>
         <RowGroup>
           <Row
@@ -230,7 +230,7 @@ export function ProgressView({
         </RowGroup>
         {countsOpen ? (
           <Appear>
-            <Notice caution>
+            <Notice>
               {`US ACGME minimum experiences, effective July 2026. Program verification is required. This is not the official ACGME log or a competency score. ${independence} No “600 total cases” requirement is asserted. Intracerebral experience must also meet the majority-open condition; months of ICU training are tracked by your program.`}
             </Notice>
           </Appear>

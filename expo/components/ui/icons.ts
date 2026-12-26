@@ -54,5 +54,7 @@ export { default as Minus } from "lucide-react-native/dist/esm/icons/minus";
 export { default as Plus } from "lucide-react-native/dist/esm/icons/plus";
 export { default as Square } from "lucide-react-native/dist/esm/icons/square";
 export { default as SquareCheck } from "lucide-react-native/dist/esm/icons/square-check";
+// C2.3: the error notice's mark, a shape of its own beside the caution's circle.
+export { default as OctagonAlert } from "lucide-react-native/dist/esm/icons/octagon-alert";
 // U3.6 fix pass: the empty selection circle (Check `round`) on the web.
 export { default as Circle } from "lucide-react-native/dist/esm/icons/circle";

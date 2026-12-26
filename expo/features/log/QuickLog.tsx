@@ -151,7 +151,7 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
         {failure ? (
           large ? (
             <Closable onClose={() => q.setFailure("")}>
-              <Notice error appear>
+              <Notice error appear glyph={false}>
                 <Txt maxScale={beside(short)}>{short}</Txt>
               </Notice>
             </Closable>

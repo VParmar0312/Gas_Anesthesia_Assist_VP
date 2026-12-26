@@ -154,7 +154,8 @@ test("U1.6: Txt and the kit titles carry the role's style and cap", () => {
   assert.match(heading, /const style = useRoleStyle\("sectionTitle"\); const capProps = useRoleProps\("sectionTitle"\);/);
   assert.match(heading, /accessibilityRole="header" \{\.\.\.capProps\} style=\{\{ \.\.\.style,/);
   const panel = flat("components", "ui", "clinical.tsx");
-  assert.match(panel, /const titleStyle = useRoleStyle\("cardTitle"\); const titleProps = useRoleProps\("cardTitle"\);/);
+  // C2.3 (T-C2.3), table procedure: was the cardTitle role; with no band a panel's title is a section's, 20 over 26.
+  assert.match(panel, /const titleStyle = useRoleStyle\("sectionTitle"\); const titleProps = useRoleProps\("sectionTitle"\);/);
   // S-257: from AX1 a title with a word wider than the panel is drawn a little smaller.
   assert.match(panel, /\{\.\.\.titleProps\} \{\.\.\.titleCap\} style=\{\{ \.\.\.titleStyle, color: t\.text, \}\} ?> \{title\}/);
   assert.match(panel, /numberOfLines=\{1\} style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\} ?> \{glance\}/);

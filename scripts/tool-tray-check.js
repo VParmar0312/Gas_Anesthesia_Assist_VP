@@ -12,11 +12,15 @@
  *           what lies under the strip counts as covered, so a row must scroll wholly clear of it;
  *   scroll  a wheel over the rows, and a wheel and a finger's drag that start on the "More below" line, move the tray; it
  *           stays there and keeps its height.
+ * And the refused value's message (C2.3; --tools error runs it alone), on /tool/percent at 320x568 and 375x667, keyboard down
+ * and up, whatever --scale is:
+ *   error   at 1x its mark is beside the words; at 1.353, 2 and 3.571 no mark stands above them: the words start at the
+ *           notice's own padding under the tray's top, as they did before errors had a mark.
  */
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
-const { serveExport } = require("./screen-measures");
+const { serveExport, scaleText } = require("./screen-measures");
 const PORT = require("./port-arg")(0);
 const args = process.argv.slice(2);
 const opt = (name, dflt) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : dflt);
@@ -216,6 +220,52 @@ async function checkTray(page, touch, tag, equals) {
   checkCue(tag, last);
 }
 
+/** A notice's padding, and the palette's edge where it has one (components/ui/Appear.tsx). */
+const WORDS_START = 16 + 1;
+const ERROR_SIZES = [[320, 568], [375, 667]];
+async function checkError(browser, dist) {
+  for (const scale of [1, 1.353, 2, 3.571]) {
+    const server = serveExport(dist, scale);
+    await new Promise((r) => server.listen(0, r));
+    try {
+      for (const [width, height] of ERROR_SIZES) {
+        const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+        await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+        await page.goto(`http://localhost:${server.address().port}/tool/percent`, { waitUntil: "networkidle" });
+        const field = page.getByLabel(/^Concentration/).first();
+        await field.fill("500");
+        await field.blur();
+        await page.getByRole("alert").first().waitFor();
+        if (scale !== 1) await scaleText(page, scale, true);
+        for (const state of ["keyboard down", "keyboard up"]) {
+          if (state === "keyboard up") await page.setViewportSize({ width, height: height - 260 });
+          await page.waitForTimeout(500);
+          const m = await page.evaluate(() => {
+            const alert = document.querySelector('[role="alert"]');
+            let tray = alert.parentElement;
+            while (tray && !(/auto|scroll/.test(getComputedStyle(tray).overflowY) && getComputedStyle(tray).maxHeight !== "none")) tray = tray.parentElement;
+            if (!tray) return null;
+            tray.scrollTop = 0;
+            const words = [...alert.querySelectorAll('[dir="auto"]')].find((el) => el.innerText.trim());
+            const [t, w, mark] = [tray, words, alert.querySelector("svg")].map((el) => el?.getBoundingClientRect());
+            const cue = [...document.querySelectorAll("body *")].find((e) => e.childElementCount === 0 && e.textContent === "More below" && e.checkVisibility());
+            const line = parseFloat(getComputedStyle(words).lineHeight);
+            const end = cue ? cue.parentElement.getBoundingClientRect().top : t.bottom;
+            return { text: words.innerText, start: w.top - t.top, lines: Math.round(w.height / line), seen: Math.min(Math.round(w.height / line), Math.floor((end - w.top + 1) / line)), tray: t.height, mark: mark ? (mark.right <= w.left ? "beside" : "above") : "none" };
+          });
+          const tag = `error percent ${width}x${height} at ${scale}x ${state}`;
+          if (!m) { say(false, `${tag}: no tray`); continue; }
+          say(m.start <= WORDS_START && m.mark === (scale === 1 ? "beside" : "none"), `${tag}: "${m.text}" starts ${m.start.toFixed(0)} pt down the ${m.tray.toFixed(0)} pt tray, mark ${m.mark}, ${m.seen} of ${m.lines} lines in view`);
+          if (shots) await page.screenshot({ path: path.join(shots, `error-${width}-${scale}-${state.replace(" ", "-")}.png`) });
+        }
+        await page.close();
+      }
+    } finally {
+      server.close();
+    }
+  }
+}
+
 (async () => {
   const dist = args[0];
   if (!dist || !fs.existsSync(path.join(dist, "index.html"))) {
@@ -250,6 +300,7 @@ async function checkTray(page, touch, tag, equals) {
         }
         await page.close();
       }
+    if (!only || only.includes("error")) await checkError(browser, dist);
   } catch (e) {
     say(false, `stopped: ${e.stack}`);
   }

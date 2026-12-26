@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { categoryIcon, categoryTone } from "../constants/theme";
 import { drugReferences } from "../content/drugs";
 import { labGroups } from "../content/labs";
@@ -55,13 +56,15 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     // Pediatric setup: the Crisis preparation panel.
     "app/(tabs)/today/pediatric-setup.tsx": 1,
     // Catalogue: the swatch row that draws every tone (Tone list), one purple and one rose.
-    "app/catalogue.tsx": 2,
+    // C2.3 (T-C2.3), table procedure: was 2; the sample of a rose panel, a crisis section.
+    "app/catalogue.tsx": 3,
     // SwipeRow: the destructive swipe action (type and default).
     "components/flow/SwipeRow.tsx": 2,
     // Button: the danger (destructive) variant's fill, line, ink and solid fill (t.danger).
     "components/ui/Button.tsx": 4,
-    // Appear: the error alert's fill and bar (t.danger). Owner question (U2.3): kept rose by default.
-    "components/ui/Appear.tsx": 2,
+    // Appear: the error alert's fill, its bar on a crisis page (t.danger) and its mark. Owner question (U2.3): kept rose by
+    // default. C2.3 (T-C2.3), table procedure: was 2; the third is the octagon that tells an error from a caution by shape.
+    "components/ui/Appear.tsx": 3,
     // Read-back mismatch on the filing match card. Owner question (U2.3): kept rose by default; amber would merge it
     // with the "set" state.
     "features/filing/MatchCardView.tsx": 1,
@@ -99,7 +102,7 @@ test("U2.3 (D-60 FR4): checklist sections are slate and told apart by icon; only
 test("U2.3: a drug's standing caution is the amber notice with the caution icon, not the error alert", () => {
   const src = fs.readFileSync(path.join(root, "features/DrugDetail.tsx"), "utf8").replace(/\s+/g, " ");
   // U2.3c final fix: a notice is amber only when its caller passes caution, so the drug's warning says so.
-  assert.ok(src.includes('<Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}> {drug.warning} </Notice>'));
+  assert.ok(src.includes('<Notice caution icon={<SymbolGlyph icon="caution" tone="amber" />}> {drug.warning} </Notice>'), "the drug's warning is the amber notice with the caution icon");
   assert.doesNotMatch(src, /<Notice error[^>]*>\s*\{drug\.warning\}/);
 });
 
@@ -121,13 +124,13 @@ test("U2.3 fix 2 (D-60): on a drug page amber means caution only, and every ambe
   assert.equal(sections.length, 11, "every section parsed");
   for (const s of sections) if (s.tone === "amber") assert.equal(s.icon, "caution", s.id);
   assert.deepEqual(sections.filter((s) => s.tone === "amber").map((s) => s.id), ["contraindications"]);
-  assert.ok(!sections.some((s) => s.tone === "purple" || s.tone === "rose"));
+  assert.ok(!sections.some((s) => s.tone === "purple" || s.tone === "rose"), "no drug section is purple or rose");
   // U2.8c (S-080, rule 14): every section is open, drawing its section's icon and tone, on drug-N and rx pages,
   // Mechanism included (U2.8c fix: one fold style; the page's only fold is Sources): no Accordion, no collapsible panel,
   // no glance, and no fold flag in the page's data (features/drugPage.ts). U2.8c fix (critic, density): each section
   // is a row of one surface (SectionRow), which draws its glyph in its tone, so an amber section shows the caution icon;
   // Dosing context is the page's one Panel.
-  assert.ok(src.includes("<SectionRow key={s.key} title={s.title} tone={s.tone} icon={s.icon}>"));
+  assert.ok(src.includes("<SectionRow key={s.key} title={s.title} tone={s.tone} icon={s.icon}>"), "a section row takes its section's tone and icon");
   assert.ok(src.includes("<SymbolGlyph icon={icon} tone={tone} />"), "a section row draws its own glyph in its tone");
   assert.equal(src.match(/<Panel\b/g)?.length, 1, "Dosing context");
   assert.doesNotMatch(src, /<Accordion\b|\bcollapsible\b|\bglance=/);
@@ -376,7 +379,7 @@ test("U2.3b fix 4 (D-60): on the converted screens every panel, fold and tile is
   assert.ok(map, "preflight names an icon per group");
   const groupIcons = Object.fromEntries([...map[1].matchAll(/"([^"]+)": "(\w+)"/g)].map((m) => [m[1], m[2]]));
   assert.deepEqual(Object.keys(groupIcons).sort(), [...new Set(preparationItems.map((i) => i.group))].sort());
-  assert.ok(prep.includes("icon={groupIcon[group] ?? \"book\"}"));
+  assert.ok(prep.includes("icon={groupIcon[group] ?? \"book\"}"), "a preparation group with no icon of its own draws the book");
   const prepIcons = [
     ...Object.values(groupIcons),
     ...openingTags("app/(tabs)/today/preflight.tsx", ["Panel"])
@@ -396,7 +399,7 @@ test("U2.3 fix 2: Accordion and Notice draw their icon before the text, hidden f
   const hidden = '<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden > {icon} </View>';
   const accordion = src.slice(src.indexOf("export function Accordion"), src.indexOf("export function AsyncButton"));
   assert.match(accordion, /icon\?: ReactNode;/);
-  assert.ok(accordion.includes(`{icon ? ( <View style={{ flexDirection: stacked ? "column" : "row", flexWrap: stacked ? "nowrap" : "wrap", alignItems: stacked ? "flex-start" : "center", gap: 8, }} > ${hidden}`));
+  assert.ok(accordion.includes(`{icon ? ( <View style={{ flexDirection: stacked ? "column" : "row", flexWrap: stacked ? "nowrap" : "wrap", alignItems: stacked ? "flex-start" : "center", gap: 8, }} > ${hidden}`), "the fold's icon stands before its title, hidden from screen readers");
   assert.ok(accordion.includes("<View style={{ flexGrow: 1, flexShrink: 1 }}>{label}</View>"), "the title follows the icon");
   // C1.2 (T-C1.2), table procedure: was `accordion.includes('{open ? "−" : "+"} {title}')`, "the spoken name stays the
   // sign and the title". The name is now the title alone; open or closed is the expanded state; the chevron that shows
@@ -410,10 +413,10 @@ test("U2.3 fix 2: Accordion and Notice draw their icon before the text, hidden f
   assert.ok(accordion.includes('flexDirection: "row", alignItems: large ? "flex-start" : "center",'), "the chevron is in the title's row at every size");
   assert.ok(accordion.includes('<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={large && !icon ? { marginTop: Math.max(0, (firstLine - scaledIconSize(20, fontScale)) / 2) } : null} > <FoldChevron open={open} color={t.tones[tone].ink} scale={fontScale} /> </View>'), "the chevron is hidden from screen readers");
   const notice = src.slice(src.indexOf("function NoticeBody"), src.indexOf("export function Accordion"));
-  assert.ok(notice.includes(hidden));
+  assert.ok(notice.includes(hidden), "the notice's icon is hidden from screen readers");
   // From the largest standard text size the icon stacks above the words, as Row's does (no word split to make room).
   for (const part of [accordion, notice])
-    assert.ok(part.includes("const stacked = fontScale >= ACCESSIBILITY_SCALE;"));
+    assert.ok(part.includes("const stacked = fontScale >= ACCESSIBILITY_SCALE;"), "the icon stacks above the words from the largest standard text size");
   assert.match(src, /import \{ ACCESSIBILITY_SCALE \} from "\.\/Row";/);
   const glyph = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8");
   assert.match(glyph, /export function SymbolGlyph\(\{ icon, tone \}: \{ icon: SymbolName; tone: Tone \}\)/);
@@ -509,7 +512,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "constants/theme.ts": { blueGreen: 5, amber: 3, teal: 4, caution: 1 },
     // Catalogue: the swatch row that draws every tone (the Tone list); caution: the sample rail in the caution role,
     // shown beside the other roles' rails as a sample of the Rail component.
-    "app/catalogue.tsx": { blueGreen: 2, amber: 1, teal: 1, caution: 1 },
+    // C2.3 (T-C2.3), table procedure: blueGreen was 2; the sample of a card with a status, whose bar stays.
+    "app/catalogue.tsx": { blueGreen: 3, amber: 1, teal: 1, caution: 1 },
     // Case card: the owed line ("Needs: ...") in the caution role after its AlertCircle (ink and icon), and the rail,
     // amber only while that line shows (stageRole's "caution", else slate).
     "components/flow/CaseCard.tsx": { caution: 3 },
@@ -538,7 +542,7 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     "app/file/[id].tsx": { blueGreen: 3, amber: 1 },
     // SwipeRow: the swipe action's tone (the action, teal; type and default).
     "components/flow/SwipeRow.tsx": { teal: 2 },
-    // Notice: its amber fill and bar, used only when the caller passes caution, which always draws the caution icon
+    // Notice: its amber fill and, on a crisis page, its bar, used only when the caller passes caution, which always draws the caution icon
     // (every notice is listed by kind in the notice test below); Accordion: amber draws the caution icon.
     "components/ui/Appear.tsx": { amber: 3 },
     // Button: the selected option's fill, and (C2.2) the label of the tinted secondary button: both are controls.
@@ -573,11 +577,13 @@ test("U2.3c (D-60): untoned panels, folds, badges and bars are slate; a notice, 
   assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", start, owed = 0, known = true, labelMaxScale, \}/);
   const appear = fs.readFileSync(path.join(root, "components/ui/Appear.tsx"), "utf8").replace(/\s+/g, " ");
   assert.match(appear, /export function Accordion\(\{ title, children, tone = "slate", icon: iconProp,/);
-  assert.ok(appear.includes('const icon = iconProp ?? (tone === "amber" ? <CautionGlyph /> : undefined);'));
+  assert.ok(appear.includes('const icon = iconProp ?? (tone === "amber" ? <CautionGlyph /> : undefined);'), "an amber fold with no icon given draws the caution icon");
   assert.ok(appear.includes("const amber = !error && caution;"), "a notice is amber only as a caution");
-  assert.ok(appear.includes("const icon = iconProp ?? (amber ? <CautionGlyph /> : undefined);"), "every amber notice");
+  // C2.3 (T-C2.3), table procedure: was `(amber ? <CautionGlyph /> : undefined)`, here and in the notice test below; a note
+  // and an error have a mark of their own now (`own`), and amber still draws the caution mark and nothing else.
+  assert.ok(appear.includes("const icon = iconProp ?? (amber ? <CautionGlyph /> : own);"), "every amber notice");
   const card = fs.readFileSync(path.join(root, "components/ui/Card.tsx"), "utf8").replace(/\s+/g, " ");
-  assert.ok(card.includes('const glyph = icon ?? (tone === "amber" ? <CautionGlyph /> : undefined);'));
+  assert.ok(card.includes('const glyph = icon ?? (tone === "amber" ? <CautionGlyph /> : undefined);'), "an amber card with no icon given draws the caution icon");
   const glyph = fs.readFileSync(path.join(root, "components/ui/Card.tsx"), "utf8");
   // C2.1 (T-C2.1), table procedure: was `<AlertCircle size={size} color={t.tones.amber.ink}` and `caution: AlertCircle,` in
   // clinical.tsx's own map; the one map's caution is that circle, on the iPhone too (S-130).
@@ -592,9 +598,10 @@ test("U2.3c (S-133, D-12): the v1 calculators keep their values and words; slide
     src.includes(
       "const levelColor = result.level === 'Low' ? Colors.success : result.level === 'Moderate' ? Colors.textPrimary : Colors.warning;",
     ),
+    "a high PONV risk is a caution, a low one success, a moderate one plain",
   );
-  assert.ok(src.includes("{ponvCalcs.level === 'High' && ( <View accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\" aria-hidden> <AlertCircle size={18} color={Colors.warning} strokeWidth={2} />"));
-  assert.ok(src.includes("<AlertCircle size={16} color={Colors.warning} strokeWidth={2} /> </View> <Text style={[styles.formulaTitle, { color: Colors.warning, marginBottom: 0, flexShrink: 1 }]}>Weight-based alert: ≥120 kg</Text>"));
+  assert.ok(src.includes("{ponvCalcs.level === 'High' && ( <View accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\" aria-hidden> <AlertCircle size={18} color={Colors.warning} strokeWidth={2} />"), "High Risk draws the caution icon beside it");
+  assert.ok(src.includes("<AlertCircle size={16} color={Colors.warning} strokeWidth={2} /> </View> <Text style={[styles.formulaTitle, { color: Colors.warning, marginBottom: 0, flexShrink: 1 }]}>Weight-based alert: ≥120 kg</Text>"), "the weight alert draws the caution icon before its title");
 });
 
 /**
@@ -645,13 +652,27 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
   const body = src.slice(src.indexOf("function NoticeBody"), src.indexOf("export function Accordion"));
   // No default turns a notice amber: the caller says when its words are a caution.
   assert.ok(notice.includes("caution = false,"), "a notice is slate unless its caller passes caution");
-  assert.ok(notice.includes("<NoticeBody error={error} caution={caution} icon={icon}>"));
-  // The caution icon is drawn only behind amber, and amber's fill and bar only for a caution; otherwise slate.
-  assert.ok(body.includes("const amber = !error && caution;"));
+  // C2.3 (T-C2.3), table procedure: was without `glyph`, which leaves out a note's or an error's own mark, never a caution's.
+  assert.ok(notice.includes("<NoticeBody error={error} caution={caution} icon={icon} glyph={glyph}>"), "the notice hands its kind to its body");
+  // The caution icon is drawn only behind amber, and amber's fill only for a caution; otherwise a note.
+  assert.ok(body.includes("const amber = !error && caution;"), "amber is a caution that is not an error");
   assert.equal(body.match(/<CautionGlyph \/>/g)?.length, 1, "one caution icon, behind amber");
-  assert.ok(body.includes("const icon = iconProp ?? (amber ? <CautionGlyph /> : undefined);"));
-  assert.ok(body.includes("borderLeftColor: error ? t.danger : amber ? t.warning : t.tones.slate.ink,"));
-  assert.ok(body.includes("backgroundColor: error ? t.tones.rose.fill : amber ? t.tones.amber.fill : t.tones.slate.fill,"));
+  assert.ok(body.includes("const icon = iconProp ?? (amber ? <CautionGlyph /> : own);"), "an amber notice with no icon given draws the caution icon");
+  // C2.3 (T-C2.3), table procedure: was `borderLeftColor: error ? … ,` on every notice and `… : t.tones.slate.fill,`. The bar
+  // is drawn on a crisis route only (CrisisLook), in the same three colours; elsewhere the palette's edge. A note's fill is raised.
+  assert.ok(
+    body.includes("...(crisis ? { borderLeftWidth: 3, borderLeftColor: error ? t.danger : amber ? t.warning : t.tones.slate.ink } : { borderWidth: t.containerEdge, borderColor: t.line }),"),
+    "the bar is amber only for a caution, and only on a crisis route",
+  );
+  assert.ok(
+    body.includes("backgroundColor: error ? t.tones.rose.fill : amber ? t.tones.amber.fill : crisis ? t.tones.slate.fill : t.raised,"),
+    "the fill is rose for an error, amber for a caution, raised for a note",
+  );
+  // An error's mark is not the caution's: they differ by shape where OR-dim gives both one fill.
+  assert.ok(
+    body.includes('crisis || !glyph ? undefined : ( <Icon name={error ? "error" : "info"} color={error ? t.tones.rose.ink : t.muted} scale={fontScale} /> );'),
+    "a note draws the info mark, an error the octagon",
+  );
   assert.deepEqual(noticeKinds(), {
     // Amber with the caution icon: a tool's or a page's limits, identifiers found or removed, a detail still needed
     // or owed, a step that clears saved work, a value to check against the chart, a filing that needs a look.
@@ -689,7 +710,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/DrugDetail.tsx: <Notice caution icon={<SymbolGlyph icon=\"caution\" tone=\"amber\" />}> {drug.warning}",
       "features/EntryNote.tsx: <Notice caution> {`Possible patient identifiers (${describeTaken(check.fi",
       "features/Labs.tsx: <Notice caution> Ranges are laboratory-specific examples, not treatment t",
-      "features/LogNotices.tsx: <Notice caution> { \"These notes are from your own dates; ACGME is the sys",
       "features/Recovery.tsx: <Notice caution> An older version of Gas saved cases on this phone, and t",
       "features/Recovery.tsx: <Notice caution> Gas could not move your cases to its new storage yet. Th",
       "features/Recovery.tsx: <Notice caution> {caseText(problems)}",
@@ -709,8 +729,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/filing/ReconcileView.tsx: <Notice caution> No cases were found on the ACGME list page.",
       "features/log/BackupNudge.tsx: <Notice caution> {left}",
       "features/log/OlderHistory.tsx: <Notice caution> Legacy record needs reconciliation before credits are as",
-      // S-096: Progress moved out of the Log tab's file; the same two notices.
-      "features/log/ProgressView.tsx: <Notice caution> {`US ACGME minimum experiences, effective July 2026. Pro",
+      // S-096: Progress moved out of the Log tab's file. C2.3 (T-C2.3), table procedure: its other notice, and LogNotices'
+      // "These notes are from your own dates", left this list for the notes below: scope on Log, not a caution.
       "features/log/ProgressView.tsx: <Notice caution> {notCountedLine(notCountedYet(acgmeCases))}",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`${from(draft.reconcile ?? [])} ${(draft.reconcile ?? [",
       "features/log/QuickLogSheet.tsx: <Notice caution> {`Possible patient identifiers in the private label or n",
@@ -745,13 +765,15 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/account.tsx: <Notice> {said}",
       "app/board.tsx: <Notice> {note}",
       "app/catalogue.tsx: <Notice appear> A notice that answers a tap fades in over 160 ms (not wi",
-      "app/catalogue.tsx: <Notice> A notice: something to know before going on.",
-      "app/my-checklists/[id].tsx: <Notice appear> <View style={{ flexDirection: \"row\", alignItems: \"center",
+      "app/catalogue.tsx: <Notice glyph={false}> A note with no mark: it holds a control in a pinned foot",
+      "app/catalogue.tsx: <Notice> A note: scope or context, or what a tap did.",
+      "app/my-checklists/[id].tsx: <Notice appear glyph={false}> <View style={{ flexDirection: \"row\", alignItems: \"center",
       "app/my-checklists/[id].tsx: <Notice appear> {`Deleted “${titleOf(deleted.list)}”.` + (() => { const ",
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
       "features/CaseImport.tsx: <Notice> <WholeTxt less={CARD}>{note}</WholeTxt>",
       "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",
       "features/FilingReminder.tsx: <Notice> {note}",
+      "features/LogNotices.tsx: <Notice> { \"These notes are from your own dates; ACGME is the sys",
       "features/Recovery.tsx: <Notice> {message}",
       "features/SiriInbox.tsx: <Notice appear> {said}",
       "features/SiriInbox.tsx: <Notice appear> {said}",
@@ -759,6 +781,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/case/AddToCase.tsx: <Notice> {said}",
       "features/log/LogTodayButton.tsx: <Notice appear> {said}",
       "features/log/OlderLog.tsx: <Notice> {done}",
+      "features/log/ProgressView.tsx: <Notice> {`US ACGME minimum experiences, effective July 2026. Pro",
       "features/log/WrapUp.tsx: <Notice appear> {said}",
       "features/schedule/ConnectSchedule.tsx: <Notice> {message}",
     ],
@@ -798,6 +821,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // s5-a (U5.2), S-316: why Save (the detailed form) or Calculate (malignant hyperthermia) was refused.
       "features/Refused.tsx": 1,
       "features/StoreHealth.tsx": 3,
+      // C2.3: in the pinned tray it leaves its mark out from ACCESSIBILITY_SCALE (glyph; notice-panel-c23.test.ts).
       "features/ToolPanel.tsx": 1,
       // U3.x (S-169): Today's training card refusing a main site that looks like patient information (content/onboarding.ts
       // homeName, the first-run sheet's rule and notice).
@@ -823,23 +847,23 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
   });
   // The words each `when` notice is decided by are the words its own file writes into the message.
   const flat = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8").replace(/\s+/g, " ");
-  assert.ok(flat("app/file/[id].tsx").includes('const STOPPED = "Submit all stopped";'));
+  assert.ok(flat("app/file/[id].tsx").includes('const STOPPED = "Submit all stopped";'), "a stopped Submit all is known by these words");
   assert.ok(flat("content/acgme/filingRun.ts").includes("`Submit all finished: ${filedOf(batch)}.`"), "the one report that is not a stop");
   const paste = flat("app/paste-plan.tsx");
-  assert.ok(paste.includes('const STILL_NEEDED = "Still needed: ";'));
+  assert.ok(paste.includes('const STILL_NEEDED = "Still needed: ";'), "an owed detail is known by these words");
   assert.equal(paste.match(/setAdded\(`\$\{STILL_NEEDED\}\$\{r\.problems\.join\(", "\)\}`\);/g)?.length, 2);
   const plan = flat("app/case-plan.tsx");
-  assert.ok(plan.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'));
-  assert.ok(plan.includes("found.length ? ` ${REMOVED_ON_PHONE}${describeTaken(found)}.` : \"\";"));
+  assert.ok(plan.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'), "words removed from a case plan are known by these words");
+  assert.ok(plan.includes("found.length ? ` ${REMOVED_ON_PHONE}${describeTaken(found)}.` : \"\";"), "a case plan's saved line names what was removed");
   const notes = flat("features/case/CaseNotes.tsx");
-  assert.ok(notes.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'));
-  assert.ok(notes.includes("removed ? `Saved. ${REMOVED_ON_PHONE}${removed}.` : \"Saved.\","));
+  assert.ok(notes.includes('const REMOVED_ON_PHONE = "Removed on this phone: ";'), "words removed from a note are known by these words");
+  assert.ok(notes.includes("removed ? `Saved. ${REMOVED_ON_PHONE}${removed}.` : \"Saved.\","), "a note's saved line names what was removed");
   const lists = flat("app/my-checklists/index.tsx");
-  assert.ok(lists.includes('const REMOVED = "Removed: ";'));
-  assert.ok(lists.includes("? ` ${REMOVED}${describeTaken(removed)}.`"));
+  assert.ok(lists.includes('const REMOVED = "Removed: ";'), "words removed from a checklist are known by these words");
+  assert.ok(lists.includes("? ` ${REMOVED}${describeTaken(removed)}.`"), "the checklist's line names what was removed");
   const versions = flat("features/ChecklistVersions.tsx");
-  assert.ok(versions.includes('const REMOVED_BEFORE_SAVING = "Removed before saving: ";'));
-  assert.ok(versions.includes("? `${what} ${REMOVED_BEFORE_SAVING}${describeTaken(removed)}.`"));
+  assert.ok(versions.includes('const REMOVED_BEFORE_SAVING = "Removed before saving: ";'), "words removed from a version are known by these words");
+  assert.ok(versions.includes("? `${what} ${REMOVED_BEFORE_SAVING}${describeTaken(removed)}.`"), "the version's line names what was removed");
   const save = fs.readFileSync(path.join(root, "features/case/SaveAsMine.tsx"), "utf8");
   assert.match(save, /removed: removed\.length > 0,/, "caution only when identifiers were removed");
 });
@@ -1070,8 +1094,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
   const result = fs.readFileSync(path.join(root, "components/ui/Result.tsx"), "utf8").replace(/\s+/g, " ");
   assert.ok(result.includes("color: t.text, // U1.6"), "the result number is plain text");
   const calc = fs.readFileSync(path.join(root, "app/appstore/calculators.tsx"), "utf8").replace(/\s+/g, " ");
-  assert.ok(calc.includes("concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },"));
-  assert.ok(calc.includes("abxValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },"));
+  assert.ok(calc.includes("concValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },"), "the concentration is plain text");
+  assert.ok(calc.includes("abxValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },"), "the antibiotic dose is plain text");
   assert.ok(calc.includes("<Text style={styles.abxValue}>{hasPCNAllergy ? proc.altPCN : `${proc.dose}"), "the dose is plain like the timing");
   // v1, line by line: a slider's track or thumb, or a style named for a selected control (…Active), else listed.
   const other: string[] = [];
@@ -1113,4 +1137,21 @@ test("U2.3c final fix (D-60): hex colours only in the palettes and the listed pl
     // listed for the owner, U2.3c final fix).
     "content/acgme/fillScript.ts": ["#D97706"],
   });
+});
+
+test("S-144: every assert.ok in this file says what failed", () => {
+  // With no message, Node builds one by parsing this long file again, which once held a run for minutes (S-858).
+  const own = ts.createSourceFile(__filename, fs.readFileSync(__filename, "utf8"), ts.ScriptTarget.Latest, true);
+  const bare: number[] = [];
+  let all = 0;
+  const visit = (n: ts.Node): void => {
+    if (ts.isCallExpression(n) && /^assert(\.ok)?$/.test(n.expression.getText())) {
+      all++;
+      if (n.arguments.length < 2) bare.push(own.getLineAndCharacterOfPosition(n.getStart()).line + 1);
+    }
+    n.forEachChild(visit);
+  };
+  visit(own);
+  assert.ok(all > 60, `${all} calls read`);
+  assert.deepEqual(bare, [], "lines with no message");
 });

@@ -1,6 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { Notice, Screen, useTheme } from "../../../../components/ui";
+import { CrisisLook } from "../../../../components/ui/Card";
 import { PanelRows } from "../../../../components/ui/clinical";
 import { catalog, crisisEntries } from "../../../../content/catalog";
 import { v1CrisisHref, v1OnlyCrisisEntries } from "../../../../content/crisisList";
@@ -35,6 +36,14 @@ const appstoreCrisisRow = {
 export default function CrisisList() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
   crashProbe("or-crisis");
+  // C2.3: the list's notice keeps its look until the crisis screens' unit (C9).
+  return (
+    <CrisisLook.Provider value>
+      <CrisisListPage />
+    </CrisisLook.Provider>
+  );
+}
+function CrisisListPage() {
   const t = useTheme();
   return (
     <Screen

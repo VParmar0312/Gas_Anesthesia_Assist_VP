@@ -262,10 +262,12 @@ test("U4.4 fix: the results are grouped lists of flat rows, the same as Favorite
   // Where a row of the list is a crisis protocol, which keeps its 46 pt square, the slot of every row in it is 46.
   assert.match(discovery, /\nconst ROW_SLOT = 28;\nconst CRISIS_SLOT = 46;\n/);
   assert.match(rowGroup, /const slot = rowSlot\(children\);/);
-  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16 \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<RowSlot\.Provider value=\{slot\}>\s*<PanelRows inset=\{plain \? 0 : slot \+ 12\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>\s*<\/RowSlot\.Provider>/);
+  // C2.3 (S-859 item 1), table procedure: was a fill alone; the palette's edge (0 in light and dark) returns in increased contrast.
+  assert.match(rowGroup, /<View style=\{plain \? undefined : \{ backgroundColor: t\.surface, borderRadius: 22, paddingHorizontal: 16, borderWidth: t\.containerEdge, borderColor: t\.line \}\}>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<RowSlot\.Provider value=\{slot\}>\s*<PanelRows inset=\{plain \? 0 : slot \+ 12\} bleed=\{plain \? 0 : 16\}>\{children\}<\/PanelRows>\s*<\/RowSlot\.Provider>/);
   // U4.4 fix 4 (large text): from AX1 a plain list, so the group's inset never breaks a word that fits the screen.
   assert.match(rowGroup, /const plain = stackedRow\(fontScale\);/);
-  assert.doesNotMatch(rowGroup, /borderWidth|borderColor/);
+  // C2.3 (S-859 item 1), table procedure: was no borderWidth or borderColor at all; the one line is the palette's edge.
+  assert.deepEqual([...rowGroup.matchAll(/border\w*(?:Width|Color): [^, ]+/g)].map((x) => x[0]), ["borderWidth: t.containerEdge", "borderColor: t.line"]);
   // A case row and the Show all row are flat too: no border, no stripe, no fill of their own; 44 pt at least.
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   assert.doesNotMatch(hit, /borderWidth|borderLeftWidth|borderRadius|backgroundColor/);

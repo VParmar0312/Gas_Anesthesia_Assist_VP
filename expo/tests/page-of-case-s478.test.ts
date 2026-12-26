@@ -111,6 +111,23 @@ test("S-478: a case deleted meanwhile is said, and no other case is offered or w
   assert.deepEqual(titles(notes.draw("DoseToNotes", { drug: { name: "Fentanyl", dose: "1 mcg/kg" } })), []);
 });
 
+test("C2.3: what follows Add to case stands 12 pt further down exactly when that draws something", async (t) => {
+  const data = await stores(t);
+  const agree = (params: object, drawn: boolean, what: string, locked = false) => {
+    const lock = { "features/AppLock": { useLock: () => ({ locked }), Private: ({ children }: { children: unknown }) => (locked ? null : children) } };
+    const page = screen("features/case/AddToCase.tsx", data, { ...kit, "expo-router": router(params)["expo-router"], ...lock });
+    assert.equal(page.draw("AddToCase", { entry: drug }).some((n) => n.type === "Button" || n.type === "Txt"), drawn, `${what}: Add to case`);
+    assert.equal(page.draw("AfterAddToCase")[0].props.style.marginTop, drawn ? 12 : 0, `${what}: the space`);
+  };
+  agree({}, true, "a case open today");
+  agree({}, false, "locked", true);
+  agree({ caseId: "a" }, true, "opened from a case");
+  await data.workspaceStore.update((all) => all.filter((c) => c.id !== "a"));
+  agree({ caseId: "a" }, true, "opened from a case that is gone");
+  await data.workspaceStore.update(() => []);
+  agree({}, false, "no case");
+});
+
 test("S-478: a case logged meanwhile says so on each button that would write to it", async (t) => {
   const data = await stores(t);
   await data.workspaceStore.update((all) => all.map((c) => (c.id === "a" ? { ...c, loggedAt: new Date().toISOString() } : c)));

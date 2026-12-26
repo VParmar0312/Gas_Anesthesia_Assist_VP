@@ -1,7 +1,7 @@
 import Labs from "../../features/Labs";
 import AcidBase from "../../features/AcidBase";
 import DrugDetail from "../../features/DrugDetail";
-import { AddToCase } from "../../features/case/AddToCase";
+import { AddToCase, AfterAddToCase } from "../../features/case/AddToCase";
 import { drugReferences } from "../../content/drugs";
 import { checkedDrugs } from "../../content/drugChecks";
 import { Panel, PanelRows } from "../../components/ui/clinical";
@@ -177,13 +177,14 @@ export default function Detail() {
       <FavoriteRefused id={entry.id} />
       {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. U2.8c fix 5
           (critic, Hierarchy 3): each value follows its field label ("Position  Supine"), so the row reads as a labelled
-          fact and not as a second heading; blood loss already carries its basis. The row keeps the 4-pt top and bottom
-          padding of the boxed chip it replaced (HEAD: 23-pt line, 4-pt padding, 1-pt border), so the page under it
-          sits where it did: within 2 pt of HEAD on every setup page. */}
+          fact and not as a second heading; blood loss already carries its basis. C2.3: the row had
+          the 4-pt padding of the boxed chip it replaced; with no band on the tools panel, the facts, the action when a
+          case is open, the tools and the View choice stand 28 pt apart (12 and the page's own 16), which takes the band's
+          room: with a case open the choice starts 2 pt under the fold of an iPhone SE (D-77, surface-budget). */}
       {glance.length ? (
         <View
           accessibilityLabel="At a glance"
-          style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 4 }}
+          style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 12 }}
         >
           {glance.map((c) => (
             <NumberChip key={c.field} label={GLANCE_LABEL[c.field]} value={c.value} basis={c.basis} />
@@ -220,19 +221,21 @@ export default function Detail() {
       )}
       {viewAt === "sheet" && viewChoice}
       {checklist && tools.length ? (
-        <Panel
-          title="Calculators and tools for this case"
-          tone="slate"
-          icon="calculator"
-        >
-          <PanelRows bleed={16}>
-            {tools.map((e) => (
-              <EntryRow key={e.id} entry={e} flat />
-            ))}
-          </PanelRows>
-        </Panel>
+        <AfterAddToCase>
+          <Panel
+            title="Calculators and tools for this case"
+            tone="slate"
+            icon="calculator"
+          >
+            <PanelRows bleed={16}>
+              {tools.map((e) => (
+                <EntryRow key={e.id} entry={e} flat />
+              ))}
+            </PanelRows>
+          </Panel>
+        </AfterAddToCase>
       ) : null}
-      {viewAt === "tools" && viewChoice}
+      {viewAt === "tools" && <View style={{ marginTop: 12 }}>{viewChoice}</View>}
       {checklist ? (
         <CaseChecklistView
           key={id}

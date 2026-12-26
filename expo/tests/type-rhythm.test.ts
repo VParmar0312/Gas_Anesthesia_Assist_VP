@@ -350,7 +350,10 @@ test("C1.3: what reaches a crisis page through the kit is the title fit, the vie
   // 3. The edge: a Card's returned edge is the palette's line.
   // C1.4 (T-C1.4), table procedure: was `borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line : t.line,`. The
   // tone's bar is a strip now (ToneBar), so the card's edge is the palette's line on every side and no side has its own.
-  assert.ok(flat("components/ui/Card.tsx").includes("only the 4 pt leading bar keeps the tone's line. borderColor: t.line, borderWidth: t.containerEdge, },"));
+  // C2.3 (S-860 item 14), table procedure: was the words of a comment before the two lines; it is the code, and the bar a crisis
+  // page's slate card keeps (CrisisLook).
+  assert.ok(flat("components/ui/Card.tsx").includes("borderColor: t.line, borderWidth: t.containerEdge, }, // C1.4: the room the leading bar takes"));
+  assert.ok(flat("components/ui/Card.tsx").includes('const bar = tone && (tone !== "slate" || crisis) ? tone : undefined;'));
   assert.doesNotMatch(flat("components/ui/Card.tsx"), /borderLeftColor:|borderLeftWidth:/);
   // Not the plain line's dose path: the dantrolene diluent line and a Notice's text are plain <Txt> strings with a
   // number and a unit and no ratio, so on a crisis screen they are a plain Text, as written, at every text size.

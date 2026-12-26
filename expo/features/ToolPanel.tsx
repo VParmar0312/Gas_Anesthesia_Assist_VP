@@ -76,6 +76,7 @@ import {
   useTheme,
 } from "../components/ui";
 import { CautionGlyph } from "../components/ui/Card";
+import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { largeContent } from "../components/ui/Txt";
 import { useKeyboardHeight } from "./KeyboardDone";
 import { AX1, roleCaps, typeScale } from "../constants/theme";
@@ -804,6 +805,9 @@ function ToolResults({
       </Txt>
     )
   ) : null;
+  // C2.3: in the tray, whose height is capped, an error's mark is left out from the size at which it takes a line of its
+  // own above the words: that line pushed the allowed range out of the tray.
+  const marked = !(pin && fontScale >= ACCESSIBILITY_SCALE);
   // U4.6 fix 7 (states): in the tray at accessibility sizes the prompt takes the label role's cap, as a row's label
   // does, so it is at most two lines and never clipped.
   const status = (
@@ -817,7 +821,11 @@ function ToolResults({
           <Txt muted>{partial}</Txt>
         )
       ) : null}
-      {error && <Notice error>{error}</Notice>}
+      {error && (
+        <Notice error glyph={marked}>
+          {error}
+        </Notice>
+      )}
     </>
   );
   if (!pin) {

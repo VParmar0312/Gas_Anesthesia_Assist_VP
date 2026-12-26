@@ -132,7 +132,7 @@ export default function LogNotices() {
         </Card>
       )}
       {mismatched.length === 0 && !prompt ? null : (
-        <Notice caution>
+        <Notice>
           {
             "These notes are from your own dates; ACGME is the system of record."
           }

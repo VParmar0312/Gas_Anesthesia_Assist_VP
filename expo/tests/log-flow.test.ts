@@ -856,7 +856,9 @@ test("U3.3 third fix pass (density): Checklist depth and Save as mine are rows o
   const section = read3("components", "flow", "ChecklistSection.tsx");
   const box = section.slice(section.indexOf("  return (\n    <View"), section.indexOf("<Rail "));
   assert.match(box, /backgroundColor: t\.surface/);
-  assert.doesNotMatch(box, /borderWidth|borderColor/);
+  // C2.3 (S-859 item 1), table procedure: was no borderWidth or borderColor at all; the one line is the palette's edge, 0 in
+  // light and dark, so the card is still a fill and no border there.
+  assert.deepEqual([...box.matchAll(/border\w*(?:Width|Color): [^,]+/g)].map((m) => m[0]), ["borderWidth: t.containerEdge", "borderColor: t.line"]);
   assert.match(sections, /<Button\s+plain\s+title=\{editingList === g\.section \? "Done editing" : "Edit list"\}/);
 });
 

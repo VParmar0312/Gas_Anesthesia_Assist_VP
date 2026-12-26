@@ -84,9 +84,11 @@ export type BinaryOptions = {
   version?: string;
   /** What a module gives instead: by its path from expo/ without the extension, or by its package name. */
   given?: Record<string, unknown>;
+  /** The phone's text size (Dynamic Type), 1 at the default. */
+  fontScale?: number;
 };
 
-export function nativeBinary({ present, os = "ios", version = "26.2", given = {} }: BinaryOptions) {
+export function nativeBinary({ present, os = "ios", version = "26.2", given = {}, fontScale = 1 }: BinaryOptions) {
   const has = (name: string) => present.includes(name);
   /** Every call made on a native module, as "Module.method". */
   const calls: string[] = [];
@@ -176,6 +178,9 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
     // A context of a package that is only a name here holds nothing.
     useContext: (context?: Context) => (context?.stack ? context.stack[context.stack.length - 1] : undefined),
     memo: (f: unknown) => f,
+    // C2.3: a Panel reads its first and last part.
+    Children: { toArray: (x: unknown) => [x].flat(Infinity).filter((c) => c != null && typeof c !== "boolean") },
+    isValidElement: isEl,
     // A package may declare a class component (expo-image's Image); none is drawn here.
     Component: class {},
     PureComponent: class {},
@@ -206,7 +211,7 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
       announceForAccessibility() {},
     },
     I18nManager: { isRTL: false, getConstants: () => ({ isRTL: false }) },
-    useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 1 }),
+    useWindowDimensions: () => ({ width: 375, height: 667, fontScale }),
     useColorScheme: () => "light",
     // The style of a pressable may be a function of its press state: it is asked, as React Native asks it.
     Pressable: function Pressable({ style, children, ...rest }: Record<string, any>) {

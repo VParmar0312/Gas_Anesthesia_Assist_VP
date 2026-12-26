@@ -1,4 +1,5 @@
 import React, { useContext, useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Button, Notice, Txt } from "../../components/ui";
 import { useStore, workspaceStore } from "../../services/data";
@@ -13,7 +14,7 @@ import {
 import type { CaseChecklist } from "../../content/caseChecklists";
 import { partOfCaseChecklist } from "../../content/myChecklists";
 import { feel } from "../../services/haptics";
-import { Private } from "../AppLock";
+import { Private, useLock } from "../AppLock";
 import { markRoom } from "./saveCase";
 import { useKeptCases } from "./useKeptCases";
 import { usePageCase } from "./usePageCase";
@@ -116,6 +117,21 @@ function AddToCaseButton({
       ) : null}
     </>
   );
+}
+
+/**
+ * C2.3: what follows AddToCase on a page. When that draws anything (its button, or that the page's case is gone), this
+ * stands 12 pt further down than the page's own gap; else it adds none, and what is over it brings its own.
+ */
+export function AfterAddToCase({ children }: React.PropsWithChildren) {
+  const { locked } = useLock();
+  const caseId = usePageCase();
+  const { data: saved, loaded, error } = useStore(workspaceStore);
+  const cases = useKeptCases(saved);
+  const today = useLocalDay();
+  const gone = !!caseId && !saved.some((x) => x.id === caseId);
+  const drawn = !locked && loaded && !error && (gone || !!caseForPage(cases, today, caseId));
+  return <View style={{ marginTop: drawn ? 12 : 0 }}>{children}</View>;
 }
 
 /**

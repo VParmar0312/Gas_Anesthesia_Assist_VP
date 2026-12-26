@@ -166,7 +166,7 @@ function Lines({ children }: { children: React.ReactNode }) {
               style={{
                 height: StyleSheet.hairlineWidth,
                 marginRight: -16,
-                backgroundColor: t.line,
+                backgroundColor: t.separator,
               }}
             />
           ) : null}

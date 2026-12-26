@@ -16,7 +16,7 @@ import { feel } from "../../services/haptics";
 import { AX1, metrics, nestedRadius, radius, rowFill, space, textRoles, Tone } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
-import { CautionGlyph, OnSurface } from "./Card";
+import { CautionGlyph, CrisisLook, OnSurface } from "./Card";
 import { Icon, scaledIconSize } from "./Icon";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
@@ -78,12 +78,19 @@ export function Rise({ children }: PropsWithChildren) {
     </Animated.View>
   );
 }
+/**
+ * A short message in the page. C2.3 (T-C2.3): three tones, told apart by fill and mark, with no leading bar: a note (scope,
+ * context, a confirmation) on `raised` with a muted info mark; a caution on amber with the caution mark; an error on rose
+ * with the octagon. The palette's edge returns in increased contrast and OR-dim, where the three fills are one. Under
+ * CrisisLook it is drawn as it was before C2.3.
+ */
 export function Notice({
   children,
   error = false,
   appear = false,
   caution = false,
   icon,
+  glyph = true,
 }: PropsWithChildren<{
   error?: boolean;
   /** Y-12: the notice answers a tap (saved, undone, failed); it fades in. Notices present when a screen opens do not. */
@@ -91,15 +98,20 @@ export function Notice({
   /**
    * U2.3c (S-077, D-60): amber with the caution icon, only when the caller says the text is a caution (a limit of the
    * tool, identifiers removed before saving, a detail still needed, a step that clears saved work). Every other notice
-   * (a confirmation such as "Saved." or "Signed in.", or information) is slate with no icon. The caller decides;
-   * tests/colour-meaning.test.ts lists every notice with its kind.
+   * (a confirmation such as "Saved." or "Signed in.", or information) is a note. The caller decides;
+   * tests/colour-meaning.test.ts lists every notice with its kind, ops/audits/craft-c2/notice-tones.md with its tone.
    */
   caution?: boolean;
   /** U2.3 (S-077, D-60): an icon before the text, hidden from screen readers; a standing caution passes the caution icon. */
   icon?: ReactNode;
+  /**
+   * C2.3: false leaves out a note's or an error's mark in a pinned footer, where the notice holds a control, repeats one on
+   * the page or has a capped height, and the mark's own line at large text would cost it room. A caution always has its mark.
+   */
+  glyph?: boolean;
 }>) {
   const body = (
-    <NoticeBody error={error} caution={caution} icon={icon}>
+    <NoticeBody error={error} caution={caution} icon={icon} glyph={glyph}>
       {children}
     </NoticeBody>
   );
@@ -110,15 +122,21 @@ function NoticeBody({
   error,
   caution,
   icon: iconProp,
-}: PropsWithChildren<{ error: boolean; caution: boolean; icon?: ReactNode }>) {
+  glyph,
+}: PropsWithChildren<{ error: boolean; caution: boolean; icon?: ReactNode; glyph: boolean }>) {
   const t = useTheme();
-  // U2.3c (S-077, D-60): an amber notice is a caution, so it always shows the caution icon (colour is never the only
-  // signal); a caller may pass another icon. A confirmation (caution false) is slate with no icon: amber would call a
-  // saved or logged case a caution. The error alert keeps its own (rose) look.
-  const amber = !error && caution;
-  const icon = iconProp ?? (amber ? <CautionGlyph /> : undefined);
-  // From the largest standard text size the icon sits above the text, as Row's does, so the text keeps the full width.
   const { fontScale } = useWindowDimensions();
+  const crisis = useContext(CrisisLook);
+  // U2.3c (S-077, D-60): an amber notice is a caution, so it always shows the caution icon (colour is never the only
+  // signal). A confirmation (caution false) is a note: amber would call a saved or logged case a caution. C2.3: a note
+  // and an error have marks of their own, since OR-dim gives the three tones one fill.
+  const amber = !error && caution;
+  const own =
+    crisis || !glyph ? undefined : (
+      <Icon name={error ? "error" : "info"} color={error ? t.tones.rose.ink : t.muted} scale={fontScale} />
+    );
+  const icon = iconProp ?? (amber ? <CautionGlyph /> : own);
+  // From the largest standard text size the icon sits above the text, as Row's does, so the text keeps the full width.
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
   const text =
     typeof children === "string" || typeof children === "number" ? (
@@ -130,12 +148,9 @@ function NoticeBody({
     <View
       accessibilityRole={error ? "alert" : undefined}
       style={{
-        borderLeftWidth: 3,
-        borderLeftColor: error
-          ? t.danger
-          : amber
-            ? t.warning
-            : t.tones.slate.ink,
+        ...(crisis
+          ? { borderLeftWidth: 3, borderLeftColor: error ? t.danger : amber ? t.warning : t.tones.slate.ink }
+          : { borderWidth: t.containerEdge, borderColor: t.line }),
         padding: 16,
         // S-729: at the largest sizes the words need the width more than the sides do.
         paddingHorizontal: fontScale >= AX1 ? 8 : 16,
@@ -145,7 +160,9 @@ function NoticeBody({
           ? t.tones.rose.fill
           : amber
             ? t.tones.amber.fill
-            : t.tones.slate.fill,
+            : crisis
+              ? t.tones.slate.fill
+              : t.raised,
       }}
     >
       {icon ? (

@@ -346,7 +346,8 @@ test("U3.8 fix (native feel): the weekly review's sections are one fill with no 
   assert.equal((review.match(/<Section>/g) ?? []).length, 6, "this week, not filed, its loading block, to finish, minimums, next seven days");
   // Lines puts a hairline between drawn lines (none before the first, none for a line that is not drawn).
   assert.match(review, /const lines = React\.Children\.toArray\(children\);/);
-  assert.match(review, /\{i > 0 \? \( <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginRight: -16, backgroundColor: t\.line, \}\} \/> \) : null\}/);
+  // C2.3 (S-862 item 7), table procedure: was `t\.line`; the hairline between rows in one fill is the separator token.
+  assert.match(review, /\{i > 0 \? \( <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginRight: -16, backgroundColor: t\.separator, \}\} \/> \) : null\}/);
   // The not-filed counts (S-163's waiting line among them) and the minimums behind pace are Lines.
   assert.match(review, /<Lines> <CountRow label="Filed on ACGME this week" n=\{r\.filedThisWeek\} \/> <CountRow label="Ready to file"/);
   assert.match(review, /\(dated after today\)`\}<\/Txt> \) : null\} \{changed \? \( <View style=\{\{ gap: 2 \}\}> <CountRow label="Changed in Gas after filing" n=\{changed\} \/>/);

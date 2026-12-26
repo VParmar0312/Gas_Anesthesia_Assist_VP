@@ -31,6 +31,7 @@ import {
   MessageSquare,
   Minus,
   NotebookPen,
+  OctagonAlert,
   Pill,
   Plus,
   Search,
@@ -62,7 +63,8 @@ type SFName = Extract<SymbolViewProps["name"], string>;
  *
  * C2.1 (T-C2.1): the one map. clinical.tsx's `symbols` is folded in, so a name has one picture in every kit part, and
  * no file but this one draws a Lucide icon outside the v1 screens (tests/icon-family.test.ts). S-130: `caution` is the
- * circle (04 §2.1, "needs attention before proceeding; a field owed").
+ * circle (04 §2.1, "needs attention before proceeding; a field owed"). C2.3: `error` is an octagon, so an error and a
+ * caution differ by shape where OR-dim gives both one fill.
  */
 export const iconMap = {
   activity: { sf: "waveform.path.ecg", lucide: Activity },
@@ -93,6 +95,7 @@ export const iconMap = {
   suggested: { sf: "sparkles", lucide: Sparkles },
   you: { sf: "person", lucide: User },
   caution: { sf: "exclamationmark.circle", lucide: AlertCircle },
+  error: { sf: "exclamationmark.octagon", lucide: OctagonAlert },
   info: { sf: "info.circle", lucide: Info },
   calendar: { sf: "calendar", lucide: CalendarDays },
   search: { sf: "magnifyingglass", lucide: Search },

@@ -13,6 +13,7 @@ import { useLegacyStyles, LegacyColors } from '@/components/ui/legacyPalette';
 import { crisisProtocols } from '@/content/appstore/crisisProtocols.v1';
 import { dantroleneV1 } from '@/utils/calculatorsV1';
 import { CitationPanel, Notice, drawnUnit, useDoseRoom, usePageWidth } from '@/components/ui';
+import { CrisisLook } from '@/components/ui/Card';
 import { gridStacked } from '@/components/ui/clinical';
 import { highlightParts, keepPlain, keepTogether, openDoses, spokenIfOpened } from '@/utils/highlight';
 import { crisisV1Sources } from '@/content/crisisV1Sources';
@@ -79,7 +80,7 @@ export default function ProtocolDetailScreen() {
   const isMH = protocol.id === 'malignant-hyperthermia';
 
   return (
-    <>
+    <CrisisLook.Provider value>
       <Stack.Screen
         options={{
           title: protocol.title,
@@ -220,7 +221,7 @@ export default function ProtocolDetailScreen() {
       </ScrollView>
       <V1StepsNotSaved startedAt={startedAt} />
       </V1Page>
-    </>
+    </CrisisLook.Provider>
   );
 }
 
