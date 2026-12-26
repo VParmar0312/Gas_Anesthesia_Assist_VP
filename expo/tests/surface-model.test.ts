@@ -33,15 +33,15 @@ const flat = (s: string) => s.replace(/\s+/g, " ");
 // ---------- (a) the token table ----------
 
 test("C1.2: the surface tokens are FLOWLINE-2's table, hex by hex, in six palettes", () => {
-  const row = (p: Palette) => [p.bg, p.surface, p.raised, p.floating, p.separator, p.controlLine, p.accentFill, p.onAccentFill, p.containerEdge];
+  const row = (p: Palette) => [p.bg, p.surface, p.raised, p.floating, p.separator, p.controlLine, p.accentFill, p.onAccentFill, p.containerEdge, p.secondaryFill, p.thumb];
   const table = Object.fromEntries(SIX.map(([name, p]) => [name, row(p)]));
   assert.deepEqual(table, {
-    light: ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#CAD1DF", "#7D8390", "#006D66", "#FFFFFF", 0],
-    "increased light": ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#526078", "#526078", "#005550", "#FFFFFF", 1],
-    dark: ["#0D121B", "#1C222B", "#282E38", "#353B45", "#424853", "#808693", "#3CC4AE", "#04211E", 0],
-    "increased dark": ["#0D121B", "#1C222B", "#282E38", "#353B45", "#AFBFD7", "#AFBFD7", "#3CC4AE", "#04211E", 1],
-    orDim: ["#050607", "#0E1012", "#16191C", "#16191C", "#3A3A36", "#6F6454", "#5DB8A8", "#04110F", 1],
-    "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1],
+    light: ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#CAD1DF", "#7D8390", "#006D66", "#FFFFFF", 0, "#C6E5DE", "#FFFFFF"],
+    "increased light": ["#EEF1F6", "#FFFFFF", "#E2E8F1", "#FFFFFF", "#526078", "#526078", "#005550", "#FFFFFF", 1, "#E2F4F0", "#FFFFFF"],
+    dark: ["#0D121B", "#1C222B", "#282E38", "#353B45", "#424853", "#808693", "#3CC4AE", "#04211E", 0, "#1E4648", "#424853"],
+    "increased dark": ["#0D121B", "#1C222B", "#282E38", "#353B45", "#AFBFD7", "#AFBFD7", "#3CC4AE", "#04211E", 1, "#193A3C", "#424853"],
+    orDim: ["#050607", "#0E1012", "#16191C", "#16191C", "#3A3A36", "#6F6454", "#5DB8A8", "#04110F", 1, "#16191C", "#3A3A36"],
+    "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1, "#16191C", "#3A3A36"],
   });
   // What the new ramp leaves alone in dark: the line, the chrome, the hero and every ink and tone.
   assert.deepEqual(
@@ -229,7 +229,7 @@ test("S-854: a boxed row inside a Card or a Panel is a step up: raised, the nest
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
   // The row reads the context Card and Panel provide; no call site passes anything.
   assert.ok(row.includes("const nested = useContext(OnSurface);"));
-  assert.ok(row.includes("backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface, borderRadius: nested ? radius.badge : radius.card,"));
+  assert.ok(row.includes("backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface, borderRadius: nested ? nestedRadius(16) : radius.card,"));
   assert.match(fileText("features/Discovery.tsx"), /import \{ OnSurface \} from "\.\.\/components\/ui\/Card";/);
   // Both containers provide it around what they hold.
   assert.ok(flat(fileText("components/ui/Card.tsx")).includes("<OnSurface.Provider value>"));
@@ -242,7 +242,7 @@ test("S-854: a boxed row inside a Card or a Panel is a step up: raised, the nest
   assert.deepEqual(BASE.map(([, p]) => Number(contrastRatio(p.raised, p.surface).toFixed(2))), [1.23, 1.17, 1.08]);
   assert.deepEqual(BASE.map(([, p]) => p.containerEdge), [0, 0, 1]);
   // The nested corner is the Accordion header's: 22 less the container's 16 pt inset, snapped to 8.
-  assert.ok(flat(fileText("components/ui/Appear.tsx")).includes("borderRadius: nested ? radius.badge : radius.card,"));
+  assert.ok(flat(fileText("components/ui/Appear.tsx")).includes("borderRadius: nested ? nestedRadius(16) : radius.card,"));
 });
 
 test("C1.4: a toned Card's leading bar is a straight strip clipped to the card's corner, and the content's inset is the same", () => {

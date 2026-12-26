@@ -139,7 +139,7 @@ test("S-474: a number wider than a checklist's words' width draws its line small
 
 test("S-121: Today's full-width buttons keep each word whole", () => {
   const today = flatText("app/(tabs)/today/index.tsx");
-  assert.match(today, /title="Preferences, backups & about" subtle textMaxScale=\{wholeWords\("Preferences,"\)\}/);
+  assert.match(today, /title="Preferences, backups & about" plain textMaxScale=\{wholeWords\("Preferences,"\)\}/);
   assert.match(today, /title=\{repeat\.title\} label=\{repeat\.label\} textMaxScale=\{wholeWords\(repeat\.title\)\}/);
   // The hook runs on every draw: called after RepeatLast's early return it blanked Today's lower half.
   assert.match(today, /function RepeatLast\(\) \{ const wholeWords = useWholeWords\(\);/);

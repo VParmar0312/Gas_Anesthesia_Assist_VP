@@ -139,10 +139,18 @@ export type NumeralFaceName = keyof typeof numeralFace;
 /** Y-09: four corner radii (badge, control, card, pill) instead of the sixteen Y-02 counted. */
 export const radius = { badge: 8, control: 12, card: 22, pill: 999 } as const;
 export const radiusSteps: readonly number[] = Object.values(radius);
+/**
+ * C2.2 (S-862 item 1, craft program §3.2 "Radius"): the corner of a shape nested in a container, concentric with it: the
+ * container's corner (22) less the inset between the two, snapped to the nearer of the control's 12 and the badge's 8.
+ */
+export const nestedRadius = (inset: number, outer: number = radius.card): number =>
+  outer - inset >= (radius.control + radius.badge) / 2 ? radius.control : radius.badge;
 export const metrics = {
   space,
   radius,
   target: 48,
+  /** C2.2 (craft program §3.2 "Pills"): the filled primary, in points; every other control starts at `target`. */
+  primaryTarget: 52,
   /** Glove mode (B-28): every primary control at least this tall, in points. */
   gloveTarget: 64,
   contentWidth: 960,
@@ -163,7 +171,11 @@ export const tube = { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2,
  * header, a boxed row) is a fill and draws no line in light and dark; it draws `borderWidth: containerEdge`, which is 0
  * there and 1 in OR-dim and in increased contrast, where the line returns. In dark, lighter means nearer: bg, surface,
  * raised, floating. `separator` is the hairline between rows inside one fill; `controlLine` is a control's outline, at
- * least 3:1 on every ground (controls move to it in unit C2.2); `accentFill` with `onAccentFill` is the filled primary.
+ * least 3:1 on every ground; `accentFill` with `onAccentFill` is the filled primary.
+ * C2.2 (T-C2.2): `secondaryFill` is the tint of a secondary button and of nothing else (label: the teal tone's ink). It is
+ * a step darker than the teal tone's fill, which is 1.01:1 on the light page; a scheme with an edge (OR-dim, increased
+ * contrast) keeps its plain teal fill and draws a controlLine round it. `thumb` is the chosen segment on its `raised`
+ * track, lighter than the track in every scheme (dark 1.48:1, OR-dim 1.54:1).
  */
 export const palettes = {
   light: {
@@ -182,6 +194,8 @@ export const palettes = {
     onAccent: "#FFFFFF",
     accentFill: "#006D66",
     onAccentFill: "#FFFFFF",
+    secondaryFill: "#C6E5DE",
+    thumb: "#FFFFFF",
     danger: "#B22943",
     warning: "#825000",
     chrome: "#F9FBFF",
@@ -214,6 +228,8 @@ export const palettes = {
     onAccent: "#092B29",
     accentFill: "#3CC4AE",
     onAccentFill: "#04211E",
+    secondaryFill: "#1E4648",
+    thumb: "#424853",
     danger: "#FF9FB0",
     warning: "#F4CD81",
     chrome: "#152034",
@@ -320,6 +336,7 @@ export function increasedContrast(p: Palette): Palette {
     muted: p.text,
     accent: up(p.accent),
     accentFill: p.accentFill === p.accent ? up(p.accent) : p.accentFill,
+    secondaryFill: p.tones.teal.fill,
     heroMuted: strengthen(p.heroMuted, [p.hero], luminance(p.hero) < luminance(p.heroMuted)),
     danger: up(p.danger),
     warning: up(p.warning),
@@ -373,6 +390,8 @@ export const orDim: Palette = {
   onAccent: "#04110F",
   accentFill: "#5DB8A8",
   onAccentFill: "#04110F",
+  secondaryFill: "#16191C",
+  thumb: "#3A3A36",
   danger: "#E58A97",
   warning: "#D3A24E",
   chrome: "#0E1012",

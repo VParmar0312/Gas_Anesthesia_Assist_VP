@@ -505,7 +505,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // Theme: the Tone type (teal, blue, amber, green); evidenceLevels (Guideline teal, Strong green, Moderate amber:
     // tests/tokens.test.ts needs four distinct tones, owner question U2.3c); roleTone (action teal, caution amber,
     // info blue, success green). caution: the Role type's "caution".
-    "constants/theme.ts": { blueGreen: 5, amber: 3, teal: 3, caution: 1 },
+    // C2.2 (T-C2.2), table procedure: teal was 3; the fourth is secondaryFill, the action's tint, in increased contrast.
+    "constants/theme.ts": { blueGreen: 5, amber: 3, teal: 4, caution: 1 },
     // Catalogue: the swatch row that draws every tone (the Tone list); caution: the sample rail in the caution role,
     // shown beside the other roles' rails as a sample of the Rail component.
     "app/catalogue.tsx": { blueGreen: 2, amber: 1, teal: 1, caution: 1 },
@@ -540,8 +541,9 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // Notice: its amber fill and bar, used only when the caller passes caution, which always draws the caution icon
     // (every notice is listed by kind in the notice test below); Accordion: amber draws the caution icon.
     "components/ui/Appear.tsx": { amber: 3 },
-    // Button: the primary (action) fill.
-    "components/ui/Button.tsx": { teal: 1 },
+    // Button: the selected option's fill, and (C2.2) the label of the tinted secondary button: both are controls.
+    // C2.2 (T-C2.2), table procedure: was 1.
+    "components/ui/Button.tsx": { teal: 2 },
     // Card: amber draws the caution icon; CautionGlyph (in Card.tsx): the caution icon's amber ink.
     "components/ui/Card.tsx": { amber: 2 },
     // PlanArt: an illustration (a monitor's traces and the machine's trim), not a colour code.
@@ -565,7 +567,8 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
 
 test("U2.3c (D-60): untoned panels, folds, badges and bars are slate; a notice, an amber fold and an amber card show the caution icon", () => {
   const clinical = fs.readFileSync(path.join(root, "components/ui/clinical.tsx"), "utf8").replace(/\s+/g, " ");
-  assert.match(clinical, /export function Badge\(\{ label, tone = "slate", icon, \}/);
+  // C2.2 (T-C2.2), table procedure: was `icon, \}`; the new `ground` moves a token onto the page, never its tone.
+  assert.match(clinical, /export function Badge\(\{ label, tone = "slate", icon, ground = "tone", \}/);
   assert.match(clinical, /export function Panel\(\{ title, subtitle, tone = "slate", icon = "book",/);
   assert.match(clinical, /export function Progress\(\{ label, value, total, tone = "slate", start, owed = 0, known = true, labelMaxScale, \}/);
   const appear = fs.readFileSync(path.join(root, "components/ui/Appear.tsx"), "utf8").replace(/\s+/g, " ");
@@ -844,7 +847,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
 test("U2.3c fix 7 (D-60): amber reached through the caution role always draws the caution icon; a missing input is not a caution", () => {
   const flat = (rel: string) => uncommented(fs.readFileSync(path.join(root, rel), "utf8")).replace(/\s+/g, " ");
   const hidden = 'accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden';
-  // A tool chip that still needs an input (the case page's tool row, an item's chips) keeps the action's outline like
+  // A tool chip that still needs an input (the case page's tool row, an item's chips) keeps the action's colour like
   // its siblings and says "add weight" in its secondary words: a missing input is not a hazard (U2.3c final fix).
   const chip = flat("components/flow/ToolChip.tsx");
   assert.ok(chip.includes('const c = roles(t)[suggested ? "suggested" : "action"];'), "a chip that needs an input keeps the action");
@@ -979,7 +982,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
       const n = (uncommented(fs.readFileSync(f, "utf8")).match(/\bt\.(accentFill|onAccentFill)\b/g) ?? []).length;
       if (n) fills[rel] = n;
     }
-  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "app/catalogue.tsx": 2 });
+  // C2.2 (T-C2.2), table procedure: was Button and the catalogue alone. A switch that is on is the
+  // same filled control: its track, the knob on it, and the system switch's track on the iPhone.
+  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2 });
   const button = uncommented(fs.readFileSync(path.join(root, "components/ui/Button.tsx"), "utf8")).replace(/\s+/g, " ");
   assert.match(button, /: danger \? t\.danger : t\.accentFill;/);
   assert.match(button, /: danger \? t\.bg : t\.onAccentFill,/);
@@ -992,11 +997,9 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     "components/ui/Check.tsx": 2,
     // Control: the focused field's ring.
     "components/ui/Field.tsx": 1,
-    // Control (U4.4 fix, native feel): Library's focused search field's ring, as Field's (the web's square outline
-    // removed).
-    "features/Discovery.tsx": 1,
-    // Control: the focused search field's border (SearchField; U4.7 fix 4, keyboard focus shown on the box).
-    "components/ui/clinical.tsx": 1,
+    // Control: the focused search field's border (Library's, U4.4, and SearchField, U4.7 fix 4), and the caret and
+    // the web focus ring of every field. C2.2 (T-C2.2), table procedure: was Discovery 1 and clinical 1, one border each; both take the one search well.
+    "components/ui/useSearchWell.ts": 5,
     // Controls: the "Type a value" / "Use slider" link and the slider's thumb.
     "components/ui/AdaptiveSlider.tsx": 2,
     // Control: the toast's action (Undo).
@@ -1029,9 +1032,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // Control (U3.4, S-058): the filing copy list's borderless Copy text button on each value row (its word only; the
     // value itself is plain text).
     "features/filing/CopyFields.tsx": 1,
-    // Control: the log entry's Emergency switch when on (U3.3 fix): the iPhone system switch's track and the drawn
-    // switch's track on the web.
-    "components/flow/LogConfirmCard.tsx": 2,
+    // C2.2 (T-C2.2), table procedure: LogConfirmCard was 2, the Emergency switch's track; the switch moved to SwitchRow and
+    // its track is accentFill, the filled control's own token (counted above).
     // Control (U3.7 review fix, S-083): the sample case row's trailing Dismiss text button (its word only; the row's
     // words and icon are slate).
     "features/case/SampleRow.tsx": 1,

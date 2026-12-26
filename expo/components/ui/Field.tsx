@@ -3,6 +3,7 @@ import { Platform, Text, TextInput, View, useWindowDimensions } from "react-nati
 import { lineFor, metrics } from "../../constants/theme";
 import { KeyboardDone } from "../../features/KeyboardDone";
 import { showTogether } from "../../features/useFieldInView";
+import { caret, webCaret } from "./useSearchWell";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
 import { largeContent, Txt } from "./Txt";
@@ -92,6 +93,7 @@ export function Field({
         </Txt>
       )}
       <TextInput
+        {...caret(t)}
         ref={input}
         accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
         value={value}
@@ -121,8 +123,12 @@ export function Field({
           s.input,
           {
             color: t.text,
-            borderColor: focused ? t.accent : t.line,
+            ...webCaret(t),
+            // C2.2: a control's line at rest (3:1 on its ground in every scheme). The focused edge's second point comes out
+            // of the padding, so focus moves nothing.
+            borderColor: focused ? t.accent : t.controlLine,
             borderWidth: focused ? 2 : 1,
+            padding: focused ? FIELD_PAD - 1 : FIELD_PAD,
             backgroundColor: t.surface,
             minHeight: multiline && !snug ? 110 : glove ? metrics.gloveTarget : 50,
           },
@@ -133,6 +139,9 @@ export function Field({
     </View>
   );
 }
+
+/** The box's inner side, as styles.ts writes it for the unfocused box. */
+const FIELD_PAD = 16;
 
 /** The label's size: Txt bold's default (16 pt, callout). */
 const LABEL_SIZE = 16;

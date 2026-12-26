@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { AX1, metrics, radius, rowFill, space, textRoles, Tone } from "../../constants/theme";
+import { AX1, metrics, nestedRadius, radius, rowFill, space, textRoles, Tone } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
 import { CautionGlyph, OnSurface } from "./Card";
@@ -300,7 +300,7 @@ export function Accordion({
             alignItems: large ? "flex-start" : "center",
             gap: 8,
             // Concentric corners: 22 on the page; inside a Card or Panel (inset 16) 22 minus the inset, snapped to 8.
-            borderRadius: nested ? radius.badge : radius.card,
+            borderRadius: nested ? nestedRadius(16) : radius.card,
             borderCurve: "continuous",
             borderWidth: t.containerEdge,
             borderColor: t.line,

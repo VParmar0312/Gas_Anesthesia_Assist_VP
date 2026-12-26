@@ -289,8 +289,10 @@ test("C1.3: a row's title and value, a chip's label and a case card's glance lin
   assert.ok(row.includes("{detail ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{detail}</Text> : null}"), "the detail keeps its own leading");
   const chip = flat("components/ui/Chip.tsx");
   assert.ok(chip.includes("const labelLine = useLeading(textRoles.body.fontSize);"));
-  assert.ok(chip.includes('<Text style={{ ...textRoles.body, lineHeight: labelLine, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>'));
-  assert.ok(chip.includes("const oneLine = Math.max(target, labelLine + 2 * padV);"), "one line is measured at the leading drawn");
+  // C2.2 (T-C2.2), table procedure: was `<Text style=`; the label measures its own lines (useCapsule).
+  assert.ok(chip.includes('<Text onLayout={onText} style={{ ...textRoles.body, lineHeight: labelLine, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>'));
+  // C2.2 (T-C2.2), table procedure: was `const oneLine = Math.max(target, labelLine + 2 * padV);`, one line at the default text size.
+  assert.ok(chip.includes("useCapsule({ line: labelLine * fontScale, floor: target, padding: 2 * padV });"), "one line is measured at the leading drawn");
   const card = flat("components/flow/CaseCard.tsx");
   assert.ok(card.includes("const glanceLine = useLeading(typeScale.subhead.size);"));
   // C2.R (S-852 item 6), table procedure: was `wrap ? undefined : 1`; the hero's facts wrap too.
@@ -474,9 +476,12 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "components/ui/index.tsx": "the screen title: the word fit from AX1 (useTitleFit), never under the first accessibility size",
     "features/CaseChecklist.tsx": "a checklist line: smaller only where a number would be cut in two (numberCap, wordFitCap)",
     "features/V1Frame.tsx": "a v1 screen's title: the word fit from AX1 (useTitleFit)",
+    // C2.2 (T-C2.2), table procedure: new. The cap and its viewer are both in the helper (placeholderProps, asserted below).
+    "features/Discovery.tsx": "Library's empty search field: its helper (placeholderProps) writes the viewer with the cap",
   };
   const read = Object.fromEntries(["app", "components", "features"].flatMap(under).map((f) => [f, code(f)]));
-  assert.deepEqual(capHelpers(read), ["capAt", "roleProps", "useRoleProps", "useTitleFit"], "the helpers that write a cap");
+  // C2.2 (T-C2.2), table procedure: was the four without placeholderProps (an empty search field's words).
+  assert.deepEqual(capHelpers(read), ["capAt", "placeholderProps", "roleProps", "useRoleProps", "useTitleFit"], "the helpers that write a cap");
   const capped = cappedFiles(read);
   // The one caller of Heading's cap is the word fit its reason names.
   assert.deepEqual(Object.keys(read).filter((f) => /<Heading\b[^>]*\bmaxScale=/.test(read[f])), ["features/log/ProgressView.tsx"]);
@@ -500,6 +505,13 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   );
   assert.deepEqual(Object.keys(buttons).sort(), [...Object.keys(FIT), "app/(tabs)/log/index.tsx", "features/KeyboardDone.tsx"].sort());
   for (const [f, caps] of Object.entries(buttons)) assert.deepEqual(caps.filter((m) => !m[2]).map((m) => m[1]), FIT[f] ?? [], `${f}: a cap with no viewer`);
+  // C2.2 (S-866 item 18): a pinned footer's cap reaches a button through a context, which neither walk above sees. The
+  // screens that set one are these, and Button names itself in the viewer whenever that cap is what holds its label down.
+  const providers = Object.keys(read).filter((f) => /<(FooterTextScale|DockedTextScale)\.Provider/.test(read[f])).sort();
+  assert.deepEqual(providers, ["components/ui/index.tsx", "features/CaseEditorSheet.tsx", "features/CaseImport.tsx"]);
+  assert.ok(flat("components/ui/Button.tsx").includes("const pinnedMaxScale = dockedMaxScale ?? footerMaxScale;"));
+  assert.ok(flat("components/ui/Button.tsx").includes("{...(pinnedMaxScale !== undefined && pinnedMaxScale < fontScale ? largeContent(largeTitle ?? title) : {})}"));
+  assert.ok(flat("components/ui/useSearchWell.ts").includes("{ ...capAt(cap), ...(fontScale >= AX1 ? largeContent(words) : {}) }"));
   assert.match(read["app/(tabs)/log/index.tsx"], /title="⋯"[^>]*? largeTitle="More"/, "a word, not the mark");
   // The sites, by file: how many times each writes the viewer (a new capped text in one of them must add its own).
   const count = (f: string) => code(f).split(/largeContent\(|accessibilityShowsLargeContentViewer/).length - 1;
@@ -507,7 +519,10 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "app/catalogue.tsx": 1,
     "components/ui/BarBack.tsx": 1,
     // C2.R review, table procedure: was 2. The third is largeTitle (a button with its own fixed cap).
-    "components/ui/Button.tsx": 3,
+    // C2.2 (T-C2.2), table procedure: was 3. The fourth is a label held down by its pinned footer's cap.
+    "components/ui/Button.tsx": 4,
+    "components/ui/Answers.tsx": 1,
+    "components/ui/useSearchWell.ts": 1,
     "components/ui/Choice.tsx": 1,
     "components/ui/Field.tsx": 1,
     "components/ui/Segmented.tsx": 1,

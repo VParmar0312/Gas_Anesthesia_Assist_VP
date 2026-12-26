@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import React from "react";
+import { Text, View, useWindowDimensions } from "react-native";
 import { metrics, roles, textRoles } from "../../constants/theme";
 import { Icon, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
+import { useCapsule } from "./useCapsule";
 import { useLeading } from "./useLeading";
 
 /**
@@ -17,9 +18,8 @@ import { useLeading } from "./useLeading";
  * a chip's target (48 pt, 64 in glove mode), so its label lines up with theirs. The box, not the fill, starts at the
  * row's leading edge: a chip's own alignSelf overrides the parent's alignItems, so a parent could not centre it.
  *
- * Large text: once the chip grows past its one-line height (the label wraps, or Dynamic Type makes one line taller),
- * the corners drop from the pill radius to the control radius (12), equal to the side padding, so the outline never
- * crosses the text. The leading mark grows with the font scale (Icon `scale`, 1x to 2x) so it stays legible.
+ * Large text: once the label wraps, the corners drop from the pill radius to the control radius (12), equal to the side
+ * padding, so the outline never crosses the text (C2.2: one line stays a pill at every text size, useCapsule). The leading mark grows with the font scale (Icon `scale`, 1x to 2x) so it stays legible.
  */
 export function Chip({
   label,
@@ -48,11 +48,8 @@ export function Chip({
   const padV = 4;
   // C1.3: the label takes the iOS leading below AX1 (16/21); from AX1 up it keeps the reading leading.
   const labelLine = useLeading(textRoles.body.fontSize);
-  // The height of one line at the default text size; taller than that, a full pill radius would cut into the text.
   const target = onPress ? (glove ? metrics.gloveTarget : metrics.target) : 0;
-  const oneLine = Math.max(target, labelLine + 2 * padV);
-  const [tall, setTall] = useState(false);
-  const onLayout = (e: LayoutChangeEvent) => setTall(e.nativeEvent.layout.height > oneLine + 1);
+  const { corner, onBox: onLayout, onText } = useCapsule({ line: labelLine * fontScale, floor: target, padding: 2 * padV });
   const style = {
     alignSelf: "flex-start" as const,
     maxWidth: "100%" as const,
@@ -61,7 +58,7 @@ export function Chip({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: padV,
-    borderRadius: tall ? metrics.radius.control : metrics.radius.pill,
+    borderRadius: corner,
   };
   const ink = on ? c.action.ink : onPress ? t.text : c.neutral.ink;
   const body = (
@@ -71,7 +68,7 @@ export function Chip({
       ) : icon ? (
         <Icon name={icon} color={t.muted} scale={fontScale} />
       ) : null}
-      <Text style={{ ...textRoles.body, lineHeight: labelLine, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{runs ?? label}</Text>
+      <Text onLayout={onText} style={{ ...textRoles.body, lineHeight: labelLine, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{runs ?? label}</Text>
     </>
   );
   if (!onPress)
@@ -103,7 +100,7 @@ export function Chip({
           minHeight: target,
           minWidth: metrics.target,
           borderWidth: 1,
-          borderColor: on ? "transparent" : t.line,
+          borderColor: on ? "transparent" : t.controlLine,
           backgroundColor: on ? c.action.fill : "transparent",
         },
       ]}

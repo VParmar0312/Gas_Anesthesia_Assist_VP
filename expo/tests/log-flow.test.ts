@@ -525,9 +525,13 @@ test("U3.3 fix (native feel): the entry is an inset grouped list, fill only, wit
   assert.doesNotMatch(card, /borderBottomWidth/, "no separator under the last row");
   assert.equal(
     (card.match(/borderTopWidth: StyleSheet\.hairlineWidth/g) ?? []).length,
-    2,
-    "a hairline above each field row and above the Emergency row",
+    1,
+    "a hairline above each field row",
   );
+  // C2.2 (T-C2.2), table procedure: was a count of 2 in this file; the Emergency row's hairline moved with the row into SwitchRow.
+  assert.match(card, /<SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator \/>/);
+  const row = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "SwitchRow.tsx"), "utf8");
+  assert.match(row, /separator && \{ borderTopWidth: StyleSheet\.hairlineWidth, borderColor: t\.separator \}/, "and above the Emergency row");
 });
 
 test("U3.3 fix (native feel): Emergency is the grouped list's last row, a switch, not a drawn checkbox in its own box", () => {
@@ -539,7 +543,9 @@ test("U3.3 fix (native feel): Emergency is the grouped list's last row, a switch
   const rowsAt = card.indexOf("{rows.map(");
   const emergencyAt = card.indexOf("{emergency ? <EmergencyRow {...emergency} /> : null}");
   assert.ok(rowsAt > 0 && emergencyAt > rowsAt, "after every field row");
-  const row = card.slice(card.indexOf("function EmergencyRow"));
+  // C2.2 (T-C2.2), table procedure: `row` was cut from this card; the row is the kit's SwitchRow now, held to the same lines.
+  assert.match(card.slice(card.indexOf("function EmergencyRow")), /return <SwitchRow label="Emergency" on=\{on\} onChange=\{onChange\} separator \/>;/);
+  const row = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "SwitchRow.tsx"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(row, /accessibilityRole="switch"/);
   assert.match(row, /accessibilityState=\{\{ checked: on \}\}/);
   assert.match(row, /onPress=\{\(\) => onChange\(!on\)\}/);
@@ -727,7 +733,8 @@ test("U3.3 fix (native feel): on the web a button's focus ring is the theme's fo
   const button = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "Button.tsx"), "utf8");
   assert.match(button, /Platform\.OS === "web" && \{ outlineColor: t\.accent \},/);
   const field = fs.readFileSync(path.join(__dirname, "..", "components", "ui", "Field.tsx"), "utf8");
-  assert.match(field, /borderColor: focused \? t\.accent : t\.line/, "the same colour as the focused field's ring");
+  // C2.2 (T-C2.2), table procedure: at rest it was `t\.line` (1.5:1); a field's edge is a control's line (3:1).
+  assert.match(field, /borderColor: focused \? t\.accent : t\.controlLine/, "the same colour as the focused field's ring");
 });
 
 // U3.3 fix (D-51, rule 10): a value still suggested keeps its Suggested mark when its row reopens the question.

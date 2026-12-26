@@ -68,7 +68,7 @@ test("U4.4: the reference count moves below the results while the field has text
   const rows = discovery.indexOf(RESULTS);
   assert.ok(rows > 0 && discovery.indexOf("{!query && count}") < rows, "empty field: count above the list");
   assert.ok(discovery.indexOf("{!!query && count}") > rows, "with text: count after the results");
-  assert.equal(discovery.match(/<Badge label="OFFLINE COLLECTION" \/>/g)?.length, 1, "drawn once, placed twice");
+  assert.equal(discovery.match(/<Badge label="OFFLINE COLLECTION" ground="page" \/>/g)?.length, 1, "drawn once, placed twice");
 });
 
 // U4.4 fix 6: Library's own field (features/Discovery.tsx), so the kit's SearchField, which U4.7 edits, is left alone.
@@ -394,13 +394,19 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
 
 test("U4.4 fix (native feel): the search field shows focus on its rounded border, not the browser's square outline", () => {
   const field = libraryField();
-  assert.match(discovery, /const NO_WEB_OUTLINE = \{ outlineStyle: "none" \} as unknown as TextStyle;/);
-  assert.match(field, /Platform\.OS === "web" && NO_WEB_OUTLINE,/, "the inner input's outline is removed on the web only");
+  // C2.2 (T-C2.2), table procedure: the outline, border, corner and padding below were written in this field (`borderWidth: focused ? 2 : 1`,
+  // `t.line`, 12, `15 : 16`, `54 : 56`); they are the search well both fields take now, drawn in tests/controls-c22.test.ts.
+  assert.match(field, /const well = useSearchWell\(focused\);/);
+  assert.match(field, /<View style=\{well\.box\}>/);
+  assert.match(field, /style=\{well\.input\}/);
+  const well = fileText("components/ui/useSearchWell.ts");
+  assert.match(well, /Platform\.OS === "web" \? \(\{ outlineStyle: "none", outlineWidth: 0 \} as unknown as TextStyle\) : \{\}/, "the inner input's outline is removed on the web only");
   assert.match(field, /onFocus=\{\(\) => setFocused\(true\)\}\s+onBlur=\{\(\) => setFocused\(false\)\}/);
-  assert.match(field, /borderWidth: focused \? 2 : 1,\s+borderColor: focused \? t\.accent : t\.line,\s+borderRadius: 12,/, "the visible focus indicator");
+  assert.match(well, /const edge = focused \? 2 : 1;/);
+  assert.match(well, /borderColor: focused \? t\.accent : t\.controlLine,\s+borderWidth: edge,\s+borderRadius: radius\.pill,/, "the visible focus indicator");
   // The wider border takes its pixel from the padding and the input's height, so nothing moves on focus.
-  assert.match(field, /paddingHorizontal: focused \? 15 : 16,/);
-  assert.match(field, /minHeight: focused \? 54 : 56,/);
+  assert.match(well, /paddingHorizontal: WELL_SIDE \+ 1 - edge,/);
+  assert.match(well, /minHeight: wellHeight\(glove\) - 2 \* edge,/);
 });
 
 test("U4.4 fix: the no-results hint names nothing that is hidden while typing", () => {
@@ -526,5 +532,5 @@ test("U4.4 fix 6 (copy): with no results the button names what it clears, and no
   assert.match(clear, /setQuery\(""\);\s*setKind\("all"\);\s*setCategory\("All classes"\);/);
   // The count row is drawn only when there is an entry; both places it shows read the same element.
   assert.match(discovery, /const count = entries\.length \? \(\s*<View/);
-  assert.match(discovery, /<Badge label="OFFLINE COLLECTION" \/>\s*<\/View>\s*\) : null;/);
+  assert.match(discovery, /<Badge label="OFFLINE COLLECTION" ground="page" \/>\s*<\/View>\s*\) : null;/);
 });

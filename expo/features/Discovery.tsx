@@ -3,15 +3,16 @@ import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { useCaseRouter } from "./case/usePageCase";
 import { usePagedCount } from "../components/ui/usePagedCount";
-import { View, TextInput, Platform, useWindowDimensions, type TextStyle } from "react-native";
+import { View, TextInput, useWindowDimensions } from "react-native";
 import { ScrollView } from "../components/ui/ScrollView";
 import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { Icon } from "../components/ui/Icon";
+import { caret, placeholderProps, useSearchWell } from "../components/ui/useSearchWell";
 import { textWidth } from "../utils/factLines";
 import { OnSurface } from "../components/ui/Card";
 import { catalog, Entry } from "../content/catalog";
-import { categoryIcon, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";
+import { categoryIcon, nestedRadius, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
 import {
   asksForPreferences,
@@ -163,7 +164,7 @@ export function EntryRow({
               borderWidth: t.containerEdge,
               borderColor: t.line,
               backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface,
-              borderRadius: nested ? radius.badge : radius.card,
+              borderRadius: nested ? nestedRadius(16) : radius.card,
               borderCurve: "continuous",
               padding: 16,
               minHeight: 82,
@@ -434,7 +435,7 @@ function SearchPage() {
       <Txt
         muted
       >{`${entries.length} reference${entries.length === 1 ? "" : "s"}`}</Txt>
-      <Badge label="OFFLINE COLLECTION" />
+      <Badge label="OFFLINE COLLECTION" ground="page" />
     </View>
   ) : null;
   // U4.4 fix 6 (copy): the button names what it clears: the text alone, or the text and the facet or class too.
@@ -988,11 +989,9 @@ function ShortcutRow({
 }
 /** The Library field's input, for the screen that focuses it (U4.4: Library opened from Today's search bar). */
 type SearchInput = React.ComponentRef<typeof TextInput>;
-/** react-native-web passes outline styles through to the DOM; the native style types do not list them. */
-const NO_WEB_OUTLINE = { outlineStyle: "none" } as unknown as TextStyle;
 /**
  * U4.4 (S-088): Library's search field. It looks like the kit's SearchField (components/ui/clinical.tsx), which U4.4
- * leaves alone, and adds the keyboard's Search key (onSubmit), a ref the screen focuses (inputRef), and a clear button
+ * leaves alone (C2.2: both take the shared search well, components/ui/useSearchWell.ts), and adds the keyboard's Search key (onSubmit), a ref the screen focuses (inputRef), and a clear button
  * shown only while there is text. U4.4 fix (native feel): focus shows on the rounded field, as Field's does: a 2 px
  * accent (teal) border at the field's radius. On the web the browser's square outline on the inner input is removed
  * (it ran into the icon and the corners), so this border is the visible focus indicator there too. The extra pixel
@@ -1016,22 +1015,16 @@ function LibrarySearchField({
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
+  const [room, setRoom] = useState(0);
+  const well = useSearchWell(focused);
   return (
-    <View
-      style={{
-        backgroundColor: t.surface,
-        borderWidth: focused ? 2 : 1,
-        borderColor: focused ? t.accent : t.line,
-        borderRadius: 12,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        paddingHorizontal: focused ? 15 : 16,
-      }}
-    >
+    <View style={well.box}>
       <Icon name="search" scale={fontScale} />
       <TextInput
         ref={inputRef}
+        {...caret(t)}
+        {...placeholderProps(placeholder, value, room, fontScale)}
+        onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
         accessibilityLabel="Search names, aliases or topics"
         placeholder={placeholder}
         placeholderTextColor={t.muted}
@@ -1043,17 +1036,7 @@ function LibrarySearchField({
         onBlur={() => setFocused(false)}
         autoCorrect={false}
         autoCapitalize="none"
-        style={[
-          {
-            flex: 1,
-            minWidth: 0,
-            minHeight: focused ? 54 : 56,
-            fontSize: typeScale.body.size,
-            color: t.text,
-            paddingVertical: 16,
-          },
-          Platform.OS === "web" && NO_WEB_OUTLINE,
-        ]}
+        style={well.input}
       />
       {/* U4.4 (S-088): clears the text and keeps the field focused; shown only while there is text. */}
       {value ? (

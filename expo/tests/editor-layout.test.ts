@@ -403,7 +403,11 @@ test("S-156: the native sheet's footer buttons stop growing at twice the size, s
     /<FooterTextScale\.Provider value=\{nativeSheet \? FOOTER_TEXT_MAX_SCALE : undefined\}> \{actions\} <\/FooterTextScale\.Provider>/,
   );
   const button = fileText("components/ui/Button.tsx").replace(/\s+/g, " ");
-  assert.match(button, /const textMaxScale = ownMaxScale \?\? footerMaxScale;/);
+  // C2.2 (T-C2.2), table procedure: was `const textMaxScale = ownMaxScale \?\? footerMaxScale;`. A button's own cap still
+  // wins over the sheet's; without one the sheet's cap holds, and a longest word that needs a smaller size lowers it.
+  assert.match(button, /const pinnedMaxScale = dockedMaxScale \?\? footerMaxScale;/);
+  assert.match(button, /const caps = \[ownMaxScale \?\? wordFit, ownMaxScale === undefined \? pinnedMaxScale : dockedMaxScale\]\.filter\(\(n\) => n !== undefined\);/);
+  assert.match(button, /const textMaxScale = caps\.length \? Math\.min\(\.\.\.caps\) : undefined;/);
   assert.match(button, /FOOTER_TEXT_MAX_SCALE = 2;/);
 });
 

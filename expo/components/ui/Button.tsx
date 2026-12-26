@@ -1,10 +1,13 @@
 import React, { useContext, useState } from "react";
-import { Platform, Text, type TextProps, View } from "react-native";
+import { Platform, Text, type TextProps, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import { metrics, radius, typeScale } from "../../constants/theme";
+import { AX1, metrics, radius, typeScale } from "../../constants/theme";
+import { textWidthEstimate, titleFitCap } from "../../content/toolLive";
 import { BAR_TEXT_MAX_SCALE, s } from "./styles";
 import { FilledButtons, useGlove, useTheme } from "./theme";
-import { BAR_CAP_MARK } from "./Txt";
+import { BAR_CAP_MARK, largeContent, useOnCrisisScreen } from "./Txt";
+import { useCapsule } from "./useCapsule";
+import { usePageWidth } from "./usePageWidth";
 import { tapGuard } from "../../utils/tapGuard";
 import { useLeaveGuard } from "../../features/useLeaveGuard";
 
@@ -17,6 +20,20 @@ const BAR_FACE_INSET = 3;
  */
 export const FooterTextScale = React.createContext<number | undefined>(undefined);
 export const FOOTER_TEXT_MAX_SCALE = 2;
+
+/**
+ * C2.2 (T-C2.2, craft program §3.2): the largest text scale of the buttons in a screen's pinned footer, set by Screen
+ * (components/ui/index.tsx) round what ScreenFooter hands it. The docked button is always one line: "Case done · log it"
+ * took two at the largest text, and the footer with the tab bar stood over a third of an iPhone SE.
+ */
+export const DockedTextScale = React.createContext<number | undefined>(undefined);
+export const DOCKED_TEXT_MAX_SCALE = 1.35;
+
+/** The sides of a full-width button in a card: the page's 20 pt, the card's 16 pt, then its own padding and border. */
+const PAGE_AND_CARD = 2 * 20 + 2 * 16;
+const BUTTON_INSET = 2 * 16 + 2 * 1;
+/** One line of a label with no line height of its own, in ems (SF about 1.19). */
+const LINE_EM = 1.2;
 
 export function Button({
   title,
@@ -99,7 +116,23 @@ export function Button({
   const t = useTheme();
   const glove = useGlove() && !bar;
   const footerMaxScale = useContext(FooterTextScale);
-  const textMaxScale = ownMaxScale ?? footerMaxScale;
+  const dockedMaxScale = useContext(DockedTextScale);
+  const onCrisis = useOnCrisisScreen();
+  const { fontScale } = useWindowDimensions();
+  const page = usePageWidth();
+  const [width, setWidth] = useState(0);
+  const size = glove ? typeScale.body.size : typeScale.callout.size;
+  // C2.2: a pinned footer's cap: 1.35x on a screen (it wins there), 2x in the native sheet.
+  const pinnedMaxScale = dockedMaxScale ?? footerMaxScale;
+  // C2.2: from AX1 a label's longest word stays whole ("everywhere", "Disconnect"), as a choice's does. The room is a
+  // card's on this page; a `fill` button is as wide as its share of a row, whatever its words, so there it is measured.
+  // A Crisis or destructive button, and every button on a crisis screen, keeps the size it had (C9 owns those pages).
+  const wordFit =
+    fontScale >= AX1 && !danger && !onCrisis
+      ? titleFitCap(title, (fill && width ? width : page - PAGE_AND_CARD) - BUTTON_INSET, size)
+      : undefined;
+  const caps = [ownMaxScale ?? wordFit, ownMaxScale === undefined ? pinnedMaxScale : dockedMaxScale].filter((n) => n !== undefined);
+  const textMaxScale = caps.length ? Math.min(...caps) : undefined;
   // U4.2 fix (S-108): under FilledButtons false (the OR tab's case) a would-be filled primary draws as subtle; plain and
   // danger buttons keep their own look. Every nested component of the case (board questions, inline edits, folds) is
   // covered by the one provider, so none can bring a filled teal button back onto the OR tab.
@@ -108,8 +141,15 @@ export function Button({
   const [mayTap] = useState(tapGuard);
   const pressIn = useLeaveGuard();
   const ring = focal && subtle && !danger && !plain && !selected;
+  // C2.2: an option of a set (it says whether it is chosen) stays an outline until it is, so it never looks like the tinted
+  // secondary button, which acts.
+  const option = selected !== undefined;
+  // C2.2: the filled primary, 4 pt taller than every other button. Not a red one (the native sheet's Crisis keeps its size),
+  // not in a bar, and not on a crisis screen, where no control changes size.
+  const primary = !subtle && !plain && !danger && !bar && !onCrisis;
   // The button's line: the action colour when selected or focal (D-60: teal is the action, a control), none on a plain
-  // or filled button, the rose line on a subtle danger one. The focal label takes the same colour as its hairline.
+  // or filled button, the rose line on a subtle danger one. The focal label takes the same colour as its hairline. C2.2: an
+  // option's line is a control's (3:1); a secondary button is its tint alone, and takes the line where the edges return.
   const line = selected || ring
     ? t.accent
     : plain
@@ -117,7 +157,9 @@ export function Button({
       : subtle
       ? danger
         ? t.tones.rose.line
-        : t.line
+        : option || t.containerEdge
+          ? t.controlLine
+          : "transparent"
       : "transparent";
   const ground = plain
     ? "transparent"
@@ -126,7 +168,9 @@ export function Button({
         ? t.tones.teal.fill
         : danger
           ? t.tones.rose.fill
-          : t.surface
+          : option || ring
+            ? t.surface
+            : t.secondaryFill
       : danger
         ? t.danger
         : t.accentFill;
@@ -137,6 +181,19 @@ export function Button({
   const textCap: Pick<TextProps, "maxFontSizeMultiplier"> = capText
     ? { maxFontSizeMultiplier: BAR_TEXT_MAX_SCALE }
     : {};
+  // C2.2: a capsule while the label is one line, a 12 pt corner once it wraps.
+  const scale = Math.min(fontScale, bar || capText ? BAR_TEXT_MAX_SCALE : (textMaxScale ?? fontScale));
+  const edge = selected ? 2 : 1;
+  const padV = glove ? 16 : bar ? 8 : 12;
+  const capsule = useCapsule({
+    line: LINE_EM * size * scale,
+    floor: glove ? metrics.gloveTarget : metrics.primaryTarget,
+    padding: 2 * (padV + 1),
+    guess: textWidthEstimate(title, size * scale) > page - PAGE_AND_CARD + 2 * 16 - BUTTON_INSET,
+  });
+  // C2.2 (lead's decision): the native sheet's filled Crisis, the one filled red button with capText, keeps its look: the
+  // control's 12 pt corner at its 48 pt, not a capsule.
+  const corner = capText && danger && !subtle ? radius.control : capsule.corner;
   const wordCap =
     textMaxScale && !bar && !capText
       ? {
@@ -168,12 +225,22 @@ export function Button({
       {...(largeTitle && Platform.OS === "ios"
         ? { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: largeTitle }
         : {})}
+      // C2.2: so is a label held down by its pinned footer (a screen's, or the native sheet's).
+      {...(pinnedMaxScale !== undefined && pinnedMaxScale < fontScale ? largeContent(largeTitle ?? title) : {})}
+      onLayout={(e) => {
+        capsule.onBox(e);
+        if (fill) setWidth(e.nativeEvent.layout.width);
+      }}
       style={({ pressed }) => [
         s.button,
+        primary && { minHeight: metrics.primaryTarget },
         fill && { flexGrow: 1 },
         wrap && { maxWidth: "100%" },
         bar && { minHeight: 44, minWidth: 44, paddingVertical: 8, paddingHorizontal: 12 },
         glove && { minHeight: metrics.gloveTarget, paddingVertical: 16 },
+        // C2.2: a capsule taller than it is wide is an egg (Log's "⋯", 50 by 64), so a button that acts is at least as wide
+        // as it is tall. Not an option (ASA 1 to 6 share a row), nor a red button or one on a crisis screen.
+        glove && !option && !danger && !onCrisis && { minWidth: metrics.gloveTarget },
         // U3.3 fix (native feel): on the web the browser's own focus ring (a blue the palette does not have, drawn round
         // the first button of a sheet as it opens) is drawn in the theme's focus colour, the accent the focused field's
         // ring uses (Field.tsx). Only the colour changes: the ring still shows wherever the browser shows focus.
@@ -184,8 +251,11 @@ export function Button({
           // every other chip.
           backgroundColor: inset ? "transparent" : ground,
           borderColor: inset ? "transparent" : line,
-          borderWidth: selected ? 2 : 1,
+          borderWidth: edge,
+          borderRadius: corner,
         },
+        // C2.2: the chosen option's second point of line comes out of its padding, so choosing moves nothing.
+        selected && { paddingVertical: padV - 1, paddingHorizontal: 16 - 1 },
       ]}
     >
       {inset && (
@@ -205,6 +275,7 @@ export function Button({
         />
       )}
       <Text
+        onLayout={capsule.onText}
         maxFontSizeMultiplier={bar ? BAR_TEXT_MAX_SCALE : undefined}
         {...textCap}
         {...(bar || capText ? BAR_CAP_MARK : null)}
@@ -218,11 +289,13 @@ export function Button({
             : subtle
             ? danger && !selected
               ? t.tones.rose.ink
-              : t.text
+              : option
+                ? t.text
+                : t.tones.teal.ink
             : danger
               ? t.bg
               : t.onAccentFill,
-          fontSize: glove ? typeScale.body.size : typeScale.callout.size,
+          fontSize: size,
           fontWeight: "600",
           // U4.6 fix 7 (typography): a chip's label of several words is left-aligned, so when it wraps its lines break
           // between words and start at one edge. One word (an ASA class) stays centred in its 48 pt chip.

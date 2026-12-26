@@ -146,7 +146,7 @@ export function QuestionCard({
                 paddingVertical: 8,
                 borderRadius: 12,
                 borderWidth: on ? 2 : 1,
-                borderColor: on ? r.action.ink : t.line,
+                borderColor: on ? r.action.ink : t.controlLine,
                 backgroundColor: on ? r.action.fill : t.surface,
                 opacity: pressed ? 0.75 : 1,
               })}
@@ -193,7 +193,7 @@ export function QuestionCard({
                   paddingHorizontal: 12,
                   borderRadius: 12,
                   borderWidth: 1,
-                  borderColor: t.line,
+                  borderColor: t.controlLine,
                   backgroundColor: t.surface,
                   opacity: pressed ? 0.75 : 1,
                 })}
@@ -228,7 +228,7 @@ export function QuestionCard({
               paddingHorizontal: 16,
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: t.line,
+              borderColor: t.controlLine,
               backgroundColor: t.surface,
               opacity: pressed ? 0.75 : 1,
             })}

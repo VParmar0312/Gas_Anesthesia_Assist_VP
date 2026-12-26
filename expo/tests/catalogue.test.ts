@@ -8,8 +8,9 @@ import { FEATURES } from "./helpers/source";
 const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 // Layout plumbing, hooks and helpers are not components to show on their own.
-// BarBack is the bar's Back, which Screen draws on this page too (S-667).
-const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "ScreenFooter", "Txt", "CitationPanel"]);
+// BarBack is the bar's Back, which Screen draws on this page too (S-667). Answers is Choice's `answers` variant (C2.2),
+// asserted below in the two states it has that no other control has.
+const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "Answers", "ScreenFooter", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
   const page = read("app/catalogue.tsx");
@@ -25,6 +26,8 @@ test("every exported UI component appears in the catalogue", () => {
   assert.deepEqual(missing, []);
   assert.match(page, /<AdaptiveSlider[\s>]/);
   assert.match(page, /<EntryRow[\s>]/);
+  assert.match(page, /<Choice label="Question not answered" answers /);
+  assert.match(page, /<Choice label="Question answered" answers /);
 });
 
 test("the catalogue shows each component's states", () => {

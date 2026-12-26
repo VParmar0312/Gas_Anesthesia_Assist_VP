@@ -26,6 +26,7 @@ const KIT = [
   "components/ui/CitationPanel.tsx",
   "components/ui/styles.ts",
   "components/ui/AdaptiveSlider.tsx",
+  "components/ui/Answers.tsx",
   "components/ui/BarBack.tsx",
   "components/ui/CaseDateBanner.tsx",
   "components/ui/Chip.tsx",
@@ -46,6 +47,7 @@ const KIT = [
   "components/ui/Segmented.tsx",
   "components/ui/Skeleton.tsx",
   "components/ui/StaticScope.tsx",
+  "components/ui/SwitchRow.tsx",
   "components/ui/Symbol.ios.tsx",
   "components/ui/Symbol.tsx",
   "components/ui/Toast.tsx",
@@ -55,6 +57,7 @@ const KIT = [
   "components/ui/navTheme.ts",
   "components/ui/spots.tsx",
   "components/ui/useBoldText.ts",
+  "components/ui/useCapsule.ts",
   "components/ui/useFactLines.ts",
   "components/ui/useLeading.ts",
   "components/ui/useLoadingHold.ts",
@@ -63,6 +66,7 @@ const KIT = [
   "components/ui/usePagedCount.ts",
   "components/ui/useReducedMotion.ts",
   "components/ui/useScreenReader.ts",
+  "components/ui/useSearchWell.ts",
 ];
 const CASE = [
   "features/case/CasePage.tsx",

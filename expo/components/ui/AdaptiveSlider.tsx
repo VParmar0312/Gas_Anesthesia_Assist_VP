@@ -24,6 +24,7 @@ import { showTogether } from "../../features/useFieldInView";
 import Slider from "@react-native-community/slider";
 import { useGlove, useTheme } from ".";
 import { Icon } from "./Icon";
+import { caret, webCaret } from "./useSearchWell";
 import { metrics, textRoles, typeScale } from "../../constants/theme";
 import { parseEntry, stepValue } from "../../utils/stepper";
 import { preferencesStore, useStore } from "../../services/data";
@@ -205,6 +206,7 @@ function KeypadEntry(props: Props) {
   return (
     <View ref={box} style={{ gap: 4, marginTop: 8 }}>
       <TextInput
+        {...caret(t)}
         ref={input}
         accessibilityLabel={
           props.accessibilityLabel ?? `Value from ${min} to ${max}`
@@ -230,11 +232,12 @@ function KeypadEntry(props: Props) {
           minHeight: metrics.target,
           borderRadius: 12,
           borderWidth: error ? 2 : 1,
-          borderColor: error ? t.danger : t.line,
+          borderColor: error ? t.danger : t.controlLine,
           backgroundColor: t.surface,
           color: t.text,
           fontSize: typeScale.body.size,
           paddingHorizontal: 16,
+          ...webCaret(t),
         }}
       />
       {doneId ? <KeyboardDone id={doneId} input={input} box={box} /> : null}

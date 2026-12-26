@@ -35,6 +35,7 @@ import {
   spotNames,
   GasMark,
   StaticScope,
+  SwitchRow,
   CloseMessage,
   FLOATING_SHADOW,
   Toast,
@@ -108,6 +109,9 @@ export default function Catalogue() {
   const [chipOn, setChipOn] = useState(true);
   const [segment, setSegment] = useState("first");
   const [held, setHeld] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [answered, setAnswered] = useState("Yes");
+  const [switched, setSwitched] = useState(true);
   const tick = (i: number) => setTicks((x) => x.map((v, j) => (j === i ? !v : v)));
   const doneCount = ticks.filter(Boolean).length;
   return (
@@ -279,6 +283,37 @@ export default function Catalogue() {
           </View>
         ))}
       </View>
+
+      <Heading>Controls</Heading>
+      <Txt muted role="secondary">
+        A capsule acts, a filled one is the page&apos;s one primary. An outline is a choice not made. A corner of 12 is a label on two
+        lines.
+      </Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <Button title="Tinted" subtle onPress={noop} />
+        <Button title="Focal" subtle focal onPress={noop} />
+        <Button title="Text only" plain onPress={noop} />
+        <Button title="Option" subtle selected={false} onPress={noop} />
+        <Button title="Chosen option" subtle selected onPress={noop} />
+        <Button title="Unavailable" subtle disabled onPress={noop} />
+      </View>
+      <Button title="A filled label long enough that it wraps onto a second line at every size" onPress={noop} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {([["Track", t.raised], ["Thumb", t.thumb], ["Tint", t.secondaryFill]] as const).map(([name, fill]) => (
+          <View
+            key={name}
+            style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.control, borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: fill }}
+          >
+            <Txt>{name}</Txt>
+          </View>
+        ))}
+      </View>
+      <Card>
+        <Choice label="Question not answered" answers options={["No", "Yes"]} value={answer} onChange={setAnswer} />
+        <Choice label="Question answered" answers options={["No", "Yes"]} value={answered} onChange={setAnswered} />
+        <SwitchRow label="Setting" on={switched} onChange={setSwitched} />
+        <SwitchRow label="Setting with a caption" caption="What being on does." on={!switched} onChange={(on) => setSwitched(!on)} separator />
+      </Card>
 
       <Heading>Buttons</Heading>
       <Button title="Primary" onPress={noop} />

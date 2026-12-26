@@ -35,7 +35,7 @@ import { feedbackInHeader } from "../../content/feedback";
 import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
 import { BarBack } from "./BarBack";
 import { NativeTabBar } from "./NativeTabBar";
-import { Button } from "./Button";
+import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
 import { PaletteContext, useTheme } from "./theme";
 import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
@@ -68,6 +68,7 @@ export { PressableScale, PRESSED_OPACITY, type PressableScaleProps } from "./Pre
 export { Row, RowGroup } from "./Row";
 export { Chip } from "./Chip";
 export { Segmented } from "./Segmented";
+export { SwitchRow } from "./SwitchRow";
 export { CloseMessage, Toast, FLOATING_SHADOW } from "./Toast";
 export { Skeleton } from "./Skeleton";
 export { ScreenSkeleton } from "./ScreenSkeleton";
@@ -535,7 +536,8 @@ export function Screen({
               gap: 8,
             }}
           >
-            {footer}
+            {/* C2.2: the docked button is one line at every text size. */}
+            <DockedTextScale.Provider value={DOCKED_TEXT_MAX_SCALE}>{footer}</DockedTextScale.Provider>
           </View>
         ) : null}
       </KeyboardAvoidingView>

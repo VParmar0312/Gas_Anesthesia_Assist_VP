@@ -172,7 +172,7 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
                 <>
                   <View
                     accessible={false}
-                    style={{ height: StyleSheet.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t.line }}
+                    style={{ height: StyleSheet.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t.separator }}
                   />
                   <Pressable
                     accessibilityRole="button"

@@ -1,11 +1,10 @@
 import React from "react";
-import { Platform, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
-import { Pressable } from "../../features/Pressable";
-import { Button, PressableScale, useTheme } from "../ui";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Button, PressableScale, SwitchRow, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { Icon } from "../ui/Icon";
-import { radius, roles, rowFill, typeScale } from "../../constants/theme";
+import { roles, rowFill, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
 /** A row of the entry's grouped list. */
@@ -181,7 +180,7 @@ export function LogConfirmCard<F extends string = string>({
               minHeight: 48,
               paddingVertical: 8,
               borderTopWidth: StyleSheet.hairlineWidth,
-              borderColor: t.line,
+              borderColor: t.separator,
             }}
           >
             {large ? <View style={{ flex: 1, alignItems: "flex-start", gap: 4 }}>{parts}</View> : parts}
@@ -207,69 +206,11 @@ export function LogConfirmCard<F extends string = string>({
 }
 
 /**
- * U3.3 fix (native feel): the Emergency row of the grouped list. The whole row is the switch (one 48 pt target, read as
- * "Emergency, switch, on"); on iOS the knob is the system switch, elsewhere a drawn track and knob. Teal is the "on"
- * colour (D-60: teal is the action; red is kept for crisis and destructive).
+ * U3.3 fix (native feel): the Emergency row of the grouped list, the whole row a switch (C2.2: the kit's SwitchRow, which
+ * was this row), under the same hairline as the rows above it.
  */
 function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  const t = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const large = fontScale >= ACCESSIBILITY_SCALE;
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel="Emergency"
-      accessibilityState={{ checked: on }}
-      aria-checked={on}
-      onPress={() => onChange(!on)}
-      style={({ pressed }) => ({
-        flexDirection: large ? "column" : "row",
-        alignItems: large ? "flex-start" : "center",
-        gap: 12,
-        minHeight: 48,
-        paddingVertical: 8,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderColor: t.line,
-        opacity: pressed ? 0.75 : 1,
-      })}
-    >
-      <Text
-        style={{
-          ...(large ? null : rowFill),
-          color: t.text,
-          fontSize: typeScale.callout.size,
-          lineHeight: typeScale.callout.line,
-          fontWeight: "600",
-        }}
-      >
-        Emergency
-      </Text>
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        aria-hidden
-      >
-        {Platform.OS === "ios" ? (
-          <Switch value={on} trackColor={{ true: t.accent, false: t.line }} />
-        ) : (
-          <View
-            style={{
-              width: 44,
-              height: 26,
-              borderRadius: radius.pill,
-              padding: 2,
-              justifyContent: "center",
-              alignItems: on ? "flex-end" : "flex-start",
-              backgroundColor: on ? t.accent : t.line,
-            }}
-          >
-            <View style={{ width: 22, height: 22, borderRadius: radius.pill, backgroundColor: t.onHero }} />
-          </View>
-        )}
-      </View>
-    </Pressable>
-  );
+  return <SwitchRow label="Emergency" on={on} onChange={onChange} separator />;
 }
 
 /**

@@ -2,6 +2,7 @@ import React, { useState, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { AX1, lineFor, typeScale } from "../../constants/theme";
 import { CHIP_INSET, titleFitCap } from "../../content/toolLive";
+import { Answers } from "./Answers";
 import { Button } from "./Button";
 import { Row, RowGroup } from "./Row";
 import { s } from "./styles";
@@ -23,6 +24,7 @@ export function Choice({
   titleCap,
   list = false,
   onOpen,
+  answers = false,
 }: {
   label: string;
   options: readonly string[];
@@ -55,6 +57,8 @@ export function Choice({
   list?: boolean;
   /** S-682: given, a list is folded to its chosen row, and a tap on that row calls this to show every option. */
   onOpen?: () => void;
+  /** C2.2 (S-855 item 1): two short answers as one two-segment control beside the label, with an unanswered state. */
+  answers?: boolean;
 }) {
   const glove = useGlove();
   const { width, fontScale } = useWindowDimensions();
@@ -69,6 +73,7 @@ export function Choice({
   );
   const t = useTheme();
   const own = titleCap?.(row || Math.max(0, width - 40), TITLE_SIZE);
+  if (answers) return <Answers label={label} options={options} value={value} onChange={onChange} display={display} />;
   return (
     <View style={{ gap: 8 }}>
       {titleCap ? (

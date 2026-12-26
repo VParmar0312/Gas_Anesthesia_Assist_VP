@@ -183,7 +183,7 @@ export function RowGroup({ children }: { children: React.ReactNode }) {
               style={{
                 height: StyleSheet.hairlineWidth,
                 marginLeft: separatorInset(rows[i - 1], fontScale),
-                backgroundColor: t.line,
+                backgroundColor: t.separator,
               }}
             />
           ) : null}

@@ -210,9 +210,10 @@ test("U4.1 fix: one verb, Remove; Edit plans is not a row of the Get ready list;
   // U4.1 polish (native feel): in Edit the tap path is a Remove row of the card's own surface, under a hairline and in
   // the destructive colour (D-60), not an outlined button hung under the card. It still names the plan and its day and
   // calls the same remove(c) as the swipe.
+  // C2.2 (T-C2.2), table procedure: the hairline was `t\.line`; inside a fill it is the separator token.
   assert.match(
     plan,
-    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.line \}\} \/> <Pressable accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\} onPress=\{\(\) => remove\(c\)\} style=\{\(\{ pressed \}\) => \(\{ minHeight: metrics\.target,[^}]*\}\)\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/Pressable> <\/> \) : null\} <\/View> <\/SwipeRow>/,
+    /<View style=\{\{ backgroundColor: t\.surface, borderRadius: 22, overflow: "hidden" \}\}> \{card\} \{editing \? \( <> <View accessible=\{false\} style=\{\{ height: StyleSheet\.hairlineWidth, marginLeft: CARD_TEXT_INSET, backgroundColor: t\.separator \}\} \/> <Pressable accessibilityRole="button" accessibilityLabel=\{`Remove \$\{c\.title\}, \$\{c\.when\}\$\{c\.mark \? `, \$\{c\.mark\}` : ""\}`\} onPress=\{\(\) => remove\(c\)\} style=\{\(\{ pressed \}\) => \(\{ minHeight: metrics\.target,[^}]*\}\)\} > <Text style=\{\{ \.\.\.textRoles\.body, color: t\.danger \}\}>Remove<\/Text> <\/Pressable> <\/> \) : null\} <\/View> <\/SwipeRow>/,
   );
   assert.doesNotMatch(plan, /<Button subtle title="Remove"/, "no outlined Remove button under the card");
   assert.match(plan, /const removedMessage = \(when: string\) => `Plan for \$\{when\} removed\.`;/);

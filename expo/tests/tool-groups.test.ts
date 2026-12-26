@@ -239,10 +239,17 @@ test("U4.7 fix 4: SearchField shows keyboard focus on its box, drops the web inp
   assert.match(src, /<TextInput accessibilityLabel=\{accessibilityLabel\}/);
   // Focus: tracked on the input, drawn as a 2 pt accent border on the box, the extra point given back.
   assert.match(src, /onFocus=\{\(\) => setFocused\(true\)\} onBlur=\{\(\) => setFocused\(false\)\}/);
-  assert.match(src, /borderWidth: focused \? 2 : 1, borderColor: focused \? t\.accent : t\.line,/);
-  assert.match(src, /paddingHorizontal: focused \? 15 : 16,/);
+  // C2.2 (T-C2.2), table procedure: the border, padding and outline were written here (`borderWidth: focused ? 2 : 1`, `t.line`, `15 : 16`);
+  // they are the search well both fields take now, drawn in tests/controls-c22.test.ts.
+  assert.match(src, /const well = useSearchWell\(focused\);/);
+  assert.match(src, /<View style=\{well\.box\}>/);
+  const well = fileText("components/ui/useSearchWell.ts").replace(/\s+/g, " ");
+  assert.match(well, /const edge = focused \? 2 : 1;/);
+  assert.match(well, /borderColor: focused \? t\.accent : t\.controlLine, borderWidth: edge,/);
+  assert.match(well, /paddingHorizontal: WELL_SIDE \+ 1 - edge,/);
   // Web only: no outline on the bare input.
-  assert.match(src, /\.\.\.\(Platform\.OS === "web" \? \(\{ outlineStyle: "none", outlineWidth: 0 \} as unknown as object\) : \{\}\),/);
+  assert.match(src, /style=\{well\.input\}/);
+  assert.match(well, /\.\.\.\(Platform\.OS === "web" \? \(\{ outlineStyle: "none", outlineWidth: 0 \} as unknown as TextStyle\) : \{\}\),/);
 });
 
 test("U4.7 fix 5: each calculator view's row title names its result and reads apart from its catalog sibling", () => {

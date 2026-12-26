@@ -16,6 +16,8 @@ import {
   NumeralFace,
   EmptyState,
 } from "../../../components/ui";
+import { useCapsule } from "../../../components/ui/useCapsule";
+import { useSearchWell } from "../../../components/ui/useSearchWell";
 import { typeScale } from "../../../constants/theme";
 import { CaseCard } from "../../../components/flow";
 import {
@@ -605,26 +607,26 @@ function SearchBar() {
   const router = useRouter();
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
+  // C2.2: the same well as Library's field, which it opens; a 12 pt corner once its words wrap.
+  const well = useSearchWell();
+  const capsule = useCapsule({ line: typeScale.callout.line * fontScale, floor: well.height, padding: 2 * 16 + 2 });
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint="Search the whole library"
+      onLayout={capsule.onBox}
       // U4.4 (S-088): Library puts the cursor in its search field, so the next thing typed is the search.
       onPress={() => router.push({ pathname: "/(tabs)/library", params: { focus: "1" } })}
       style={({ pressed }) => ({
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        borderWidth: 1,
-        borderColor: t.line,
-        borderRadius: 12,
-        padding: 16,
-        backgroundColor: t.surface,
+        ...well.box,
+        minHeight: well.height,
+        borderRadius: capsule.corner,
+        paddingVertical: 16,
         opacity: pressed ? 0.7 : 1,
       })}
     >
       <Icon name="search" scale={fontScale} />
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }} onLayout={capsule.onText}>
         <Txt muted>Search drugs, tools, labs…</Txt>
       </View>
       <Icon name="chevron-right" color={t.muted} />
@@ -732,9 +734,10 @@ export default function Home() {
           <StoreUnread store={caseStore} />
         </>
       ) : null}
+      {/* C2.2 (design critic): a settings link, not an action: no fill, so it is not a second teal bar under Repeat last. */}
       <Button
         title="Preferences, backups & about"
-        subtle
+        plain
         textMaxScale={wholeWords("Preferences,")}
         onPress={() => router.push("/about")}
       />

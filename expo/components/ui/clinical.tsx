@@ -5,10 +5,10 @@ import {
   TextInput,
   StyleSheet,
   useWindowDimensions,
-  Platform,
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { useTheme, Txt, Appear } from ".";
+import { caret, placeholderProps, useSearchWell } from "./useSearchWell";
 import { capAt, largeContent, roleProps, useRoleProps, useRoleStyle } from "./Txt";
 import { usePageWidth } from "./usePageWidth";
 import { titleFitCap } from "../../content/toolLive";
@@ -24,13 +24,17 @@ export function Badge({
   label,
   tone = "slate",
   icon,
+  ground = "tone",
 }: {
   label: string;
   tone?: Tone;
+  /** C2.2: on the bare page ("page") the tone's own fill is 1.0:1 in light, so the token takes the surface instead. */
+  ground?: "tone" | "page";
   /** U2.3c (D-60): a glyph before the label, hidden from screen readers; an amber badge is a caution and passes "caution". */
   icon?: SymbolName;
 }) {
-  const c = useTheme().tones[tone];
+  const t = useTheme();
+  const c = t.tones[tone];
   const { fontScale } = useWindowDimensions();
   return (
     <View
@@ -42,7 +46,7 @@ export function Badge({
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
-        backgroundColor: c.fill,
+        backgroundColor: ground === "page" ? t.surface : c.fill,
       }}
     >
       {icon ? <Icon name={icon} size={16} color={c.ink} scale={fontScale} /> : null}
@@ -241,7 +245,7 @@ export function PanelRows({ children, inset = 0, bleed = 0 }: PropsWithChildren<
           {i > 0 ? (
             <View
               accessible={false}
-              style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.line, marginLeft: inset, marginRight: -bleed }}
+              style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.separator, marginLeft: inset, marginRight: -bleed }}
             />
           ) : null}
           {row}
@@ -446,25 +450,20 @@ export function SearchField({
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
   // U4.7 fix 4: keyboard focus shows on the box (a 2 pt accent border), not as the browser's ring round the bare input.
-  // The padding and the input's height give back the extra point on each side, so focus moves nothing.
+  // The padding and the input's height give back the extra point on each side, so focus moves nothing. C2.2: the look is
+  // the shared search well (useSearchWell), and the empty field's words are drawn as large as its room takes on one line.
   const [focused, setFocused] = useState(false);
+  const [room, setRoom] = useState(0);
+  const well = useSearchWell(focused);
   const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   return (
-    <View
-      style={{
-        backgroundColor: t.surface,
-        borderWidth: focused ? 2 : 1,
-        borderColor: focused ? t.accent : t.line,
-        borderRadius: 12,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        paddingHorizontal: focused ? 15 : 16,
-      }}
-    >
+    <View style={well.box}>
       <Icon name="search" scale={fontScale} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
+        {...caret(t)}
+        {...placeholderProps(placeholder, value, room, fontScale)}
+        onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
         ref={inputRef}
         returnKeyType="search"
         placeholder={placeholder}
@@ -475,16 +474,7 @@ export function SearchField({
         onBlur={() => setFocused(false)}
         autoCorrect={false}
         autoCapitalize="none"
-        style={{
-          flex: 1,
-          minWidth: 0,
-          minHeight: focused ? 54 : 56,
-          fontSize: typeScale.body.size,
-          color: t.text,
-          paddingVertical: focused ? 15 : 16,
-          // Web only: React Native's types list only solid, dotted and dashed; react-native-web passes "none" to CSS.
-          ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as unknown as object) : {}),
-        }}
+        style={well.input}
       />
       {/* U4.7 critic (native feel): clears the text and keeps the field focused, shown only while there is text, on iOS
           and the web alike (clearButtonMode is iOS-only); a 44 pt target, as Library's field (U4.4). */}

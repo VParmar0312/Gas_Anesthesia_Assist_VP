@@ -61,7 +61,7 @@ export function Check({
         // S-424: from AX1 the mark, as large as it is by then, stands above the words, which take the whole width.
         stacked && { flexDirection: "column", alignItems: "flex-start" },
         !flat && {
-          borderColor: checked ? t.accent : t.line,
+          borderColor: checked ? t.accent : t.controlLine,
           backgroundColor: t.surface,
         },
         // U1.7: press state only. A disabled row keeps its full-contrast look (Room preparation disables every item in
