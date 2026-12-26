@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useGlove, useTheme } from "../../components/ui";
 import { Icon } from "../../components/ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
-import { metrics, space, textRoles } from "../../constants/theme";
+import { metrics, rowFill, space, textRoles } from "../../constants/theme";
 import type { GasCase } from "../../content/caseWorkspace";
 import { isSample, SAMPLE_ROW } from "../../content/sample";
 import { removeSamples } from "../../services/data";
@@ -39,7 +39,7 @@ export function SampleRow({ c }: { c: GasCase }) {
         borderRadius: metrics.radius.control,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: stacked ? undefined : 1 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, ...(stacked ? null : rowFill) }}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <Icon name="info" color={slate.ink} scale={fontScale} />
         </View>

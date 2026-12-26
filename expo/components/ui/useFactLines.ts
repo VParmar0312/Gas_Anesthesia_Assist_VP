@@ -19,13 +19,21 @@ export const textWidth = (text: string, size: number): number =>
   );
 
 /**
+ * What a line of three or more facts at weight 400 fills of textWidth's 700, at 15 to 57 px (Chromium on macOS, canvas
+ * measureText, 1,080 lines): 1,057 fill no more than this at 15 px and the rest 0.3% more; all fill less at 16 px and up.
+ * Without it "General · ASA 2 · 12 to <65 years · Attending B" (317 pt) took two lines in the 322 pt of an iPhone 17 Pro.
+ */
+const LINE_SHARE = 0.95;
+
+/**
  * C2.R: breaks a line of facts between two facts (utils/factLines.ts) for text of `size` pt drawn `inset` pt narrower than
  * the page: a body line on the page itself unless told.
  */
 export function useFactLines(inset: number = PAGE_SIDES, size: number = textRoles.body.fontSize): (line: string) => string {
   const { fontScale } = useWindowDimensions();
   const room = usePageWidth() - inset;
-  return (line) => factLines(line, room, (text) => textWidth(text, size * fontScale));
+  const share = useBoldText() ? 1 : LINE_SHARE;
+  return (line) => factLines(line, room, (text) => textWidth(text, size * fontScale) * share);
 }
 
 /** C2.R (S-863 item 16): at the large text sizes a heading's count keeps the word before it. */

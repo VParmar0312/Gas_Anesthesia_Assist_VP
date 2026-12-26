@@ -346,7 +346,8 @@ export function Tile({
       onPress={onPress}
       style={({ pressed }) => ({
         flexGrow: 1,
-        flexBasis: gridStacked(fontScale) ? "auto" : 145,
+        // C2.R: a width, not a basis, for the reason rowFill gives (constants/theme.ts).
+        width: gridStacked(fontScale) ? undefined : 145,
         minWidth: 140,
         // B-22: 14 (was 17) gave the title 6 pt more on an iPhone SE; Y-09 puts it on the 4 pt grid at 12.
         padding: 12,

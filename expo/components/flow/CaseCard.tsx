@@ -7,7 +7,7 @@ import { useLeading } from "../ui/useLeading";
 import { PAGE_SIDES, useFactLines } from "../ui/useFactLines";
 import { AlertCircle } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
-import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
+import { AX1, roles, roleStyle, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { titleFitCap } from "../../content/toolLive";
 import { liftFact } from "../../utils/factLines";
@@ -164,7 +164,7 @@ export function CaseCard({
           }
         >
           <View
-            style={countUnder ? { alignSelf: "stretch" } : { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" }}
+            style={countUnder ? { alignSelf: "stretch" } : { ...rowFill, minWidth: "66%" }}
           >
             <Text numberOfLines={compact ? 1 : 2} {...titleProps} style={{ ...titleStyle, color: t.text }}>
               {title}

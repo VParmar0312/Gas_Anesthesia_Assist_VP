@@ -3,7 +3,7 @@ import { Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { CheckMark, ChevronDown, ChevronUp, Eye, XMark } from "../ui/icons";
-import { AX1, metrics, roles, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { provenance, type Provenance } from "./model";
 
@@ -61,7 +61,7 @@ export function TodoItem({
   // S-331: a line that already ends in a full stop gets no second one.
   const spoken = `${text.replace(/\.\s*$/, "")}. ${provenance[from].spoken}.`;
   const body = (
-    <View style={{ ...(stacked ? { alignSelf: "stretch" } : { flex: 1 }), gap: 4, paddingVertical: 8 }}>
+    <View style={{ ...(stacked ? { alignSelf: "stretch" } : rowFill), gap: 4, paddingVertical: 8 }}>
       {rich ? (
         rich
       ) : (
@@ -72,7 +72,7 @@ export function TodoItem({
   );
   const line: ViewStyle = stacked
     ? { width: "100%", alignItems: "flex-start", paddingTop: 8, minHeight: min }
-    : { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min };
+    : { ...rowFill, flexDirection: "row", alignItems: "center", gap: 12, minHeight: min };
   const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>

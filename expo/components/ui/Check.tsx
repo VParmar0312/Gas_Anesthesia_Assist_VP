@@ -1,7 +1,7 @@
 import React from "react";
 import { useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import { AX1, metrics } from "../../constants/theme";
+import { AX1, metrics, rowFill } from "../../constants/theme";
 import { Icon, scaledIconSize } from "./Icon";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
@@ -74,7 +74,7 @@ export function Check({
       ) : (
         <Icon name={checked ? "square-check" : "square"} size={24} color={ink} scale={fontScale} />
       )}
-      <View style={stacked ? { alignSelf: "stretch" } : { flex: 1 }}>{labelNode ?? <Txt>{label}</Txt>}</View>
+      <View style={stacked ? { alignSelf: "stretch" } : rowFill}>{labelNode ?? <Txt>{label}</Txt>}</View>
     </Pressable>
   );
 }

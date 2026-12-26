@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../features/Pressable';
-import { textRoles } from '@/constants/theme';
+import { rowFill, textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
 import { V1Scroll } from '@/features/V1Scroll';
 import Slider from '@/components/ui/AdaptiveSlider';
@@ -691,7 +691,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     flexShrink: 0,
     // S-247: on the phone the 22% is a minimum, not a basis: React Native keeps the first percent basis it works out, so
     // folding an iPhone Duo with this page open left the chips as wide as the open page's, one a row.
-    flexBasis: Platform.OS === 'web' ? '22%' : 0,
+    flexBasis: Platform.OS === 'web' ? '22%' : 'auto',
+    width: Platform.OS === 'web' ? 'auto' : 0,
     minWidth: Platform.OS === 'web' ? 'auto' : '22%',
     maxWidth: '100%',
     flexDirection: 'row',
@@ -705,7 +706,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     borderColor: Colors.border,
   },
   // Native, text larger than the default: the chip takes its label's width, at least a quarter-row cell.
-  tabBtnGrown: { flexBasis: 'auto', minWidth: '22%' },
+  tabBtnGrown: { flexBasis: 'auto', width: 'auto', minWidth: '22%' },
   // Native, accessibility text sizes (the threshold Row and Segmented use): two chips a row.
   tabBtnLarge: { minWidth: '48%' },
   tabBtnActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
@@ -742,7 +743,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   // S-457: at a large text size each choice has its own line, so no word breaks inside. A column, not a wrapping row of
   // full-width buttons: the phone sizes those for the narrow width first and draws the next block over them.
-  half: { flex: 1 },
+  half: rowFill,
   stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
   genderBtnActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   genderText: { ...textRoles.cardTitle, color: Colors.textSecondary },

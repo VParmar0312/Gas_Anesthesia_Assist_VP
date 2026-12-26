@@ -197,6 +197,6 @@ test("S-120 (U1.6c): at large text the case card's done/total count sits under t
   // The web reports font scale 1: the row wraps, and the title column keeps two thirds of it, so a count too wide
   // for the rest drops under the title instead of narrowing the title.
   assert.match(card, /: \{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4 \}/);
-  assert.match(card, /\{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" \}/);
+  assert.match(card, /\{ \.\.\.rowFill, minWidth: "66%" \}/);
   assert.doesNotMatch(card, /<View style=\{\{ flex: 1 \}\}> \{when/);
 });

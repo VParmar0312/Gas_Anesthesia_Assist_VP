@@ -1385,7 +1385,7 @@ test("U4.6 fix 8 (accessibility): the field being typed in is kept between the b
   assert.match(kb, /setH\(vv\.scale === 1 && covered > 120 \? Math\.round\(covered\) : 0\);/);
   // The stacked caution callout's words take the notice's width (they ran past its fill at AX5 on a Pro Max).
   const appear = read("components", "ui", "Appear.tsx");
-  assert.match(appear, /<View style=\{stacked \? \{ gap: 8, alignSelf: "stretch" \} : \{ flex: 1, gap: 8 \}\}>\{text\}<\/View>/);
+  assert.match(appear, /<View style=\{stacked \? \{ gap: 8, alignSelf: "stretch" \} : \{ \.\.\.rowFill, gap: 8 \}\}>\{text\}<\/View>/);
 });
 
 // U4.6 fix 9 (review of fix 8). Fails on the fix 8 code: caseForPage did not exist, AddToCaseButton took

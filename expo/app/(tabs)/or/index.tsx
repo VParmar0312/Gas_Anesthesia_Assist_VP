@@ -398,9 +398,9 @@ function RoomRow({ children }: { children: React.ReactNode }) {
         }}
       >
         {/* s5-a (U5.1): from AX1 the chip has the whole row; beside "Display" on a Pro Max it broke as "Crisi / s". */}
-        {/* S-247: the whole row is a width, not a flexBasis of "100%": React Native keeps the first basis it works out, so on
-            an iPhone Duo the chip stayed as wide as the window and ran past the page. */}
-        <View style={crisisFirst(fontScale) ? { width: "100%" } : { flexGrow: 1, flexBasis: 140 }}>{children}</View>
+        {/* S-247: both are widths, not a flexBasis: React Native keeps the first basis it works out, so on an iPhone Duo the
+            chip stayed as wide as the window, and after the largest text it kept the whole row (C2.R). */}
+        <View style={crisisFirst(fontScale) ? { width: "100%" } : { flexGrow: 1, width: 140 }}>{children}</View>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={words.replace(" · ", ", ")}

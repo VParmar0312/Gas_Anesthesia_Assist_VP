@@ -5,7 +5,7 @@ import { Button, PressableScale, useTheme } from "../ui";
 import { Rise } from "../ui/Appear";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AlertCircle, CheckCircle2, ChevronRight } from "../ui/icons";
-import { radius, roles, typeScale } from "../../constants/theme";
+import { radius, roles, rowFill, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 
 /** A row of the entry's grouped list. */
@@ -154,7 +154,7 @@ export function LogConfirmCard<F extends string = string>({
             {/* U2.3c (D-60): an owed field's amber "Not set" follows the caution icon, as the needs line does. */}
             {row.missing ? <AlertCircle size={16} color={r.caution.ink} strokeWidth={2} /> : null}
             {stack ? (
-              <View style={{ flex: large ? undefined : 1, alignSelf: large ? "stretch" : undefined, gap: 4 }}>
+              <View style={{ ...(large ? { alignSelf: "stretch" } : rowFill), gap: 4 }}>
                 {value}
                 {row.fault ? warn(row.fault) : null}
                 {row.action ? (
@@ -236,7 +236,7 @@ function EmergencyRow({ on, onChange }: { on: boolean; onChange: (on: boolean) =
     >
       <Text
         style={{
-          flex: large ? undefined : 1,
+          ...(large ? null : rowFill),
           color: t.text,
           fontSize: typeScale.callout.size,
           lineHeight: typeScale.callout.line,

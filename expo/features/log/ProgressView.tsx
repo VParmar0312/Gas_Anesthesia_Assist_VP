@@ -7,6 +7,7 @@ import { View, useWindowDimensions } from "react-native";
 import { Panel } from "../../components/ui/clinical";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { Appear, Card, CitationPanel, Heading, Notice, Row, RowGroup, Txt, usePageWidth, useTheme } from "../../components/ui";
+import { rowFill } from "../../constants/theme";
 import {
   academicYear,
   byStanding,
@@ -182,7 +183,7 @@ export function ProgressView({
         {known ? (
           <View style={large ? { gap: 8 } : { flexDirection: "row", alignItems: "center", gap: 12 }}>
             <PaceRing percent={(minimums.met.length / rows.length) * 100} />
-            <View style={{ flex: large ? undefined : 1, gap: 2 }}>
+            <View style={{ ...(large ? null : rowFill), gap: 2 }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 8 }}>
                 <Txt role="numeral">{`${minimums.met.length} of ${rows.length}`}</Txt>
                 <Txt>minimums met</Txt>

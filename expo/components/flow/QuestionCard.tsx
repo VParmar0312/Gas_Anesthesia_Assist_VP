@@ -5,7 +5,7 @@ import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { useNumeralFace } from "../ui/NumeralFace";
-import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
+import { metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
 import { spot } from "../../utils/tapGuard";
@@ -136,7 +136,8 @@ export function QuestionCard({
               accessibilityLabel={`${q.question} ${q.labels?.[v] ?? v}${isSuggested(v) ? ", suggested" : ""}`}
               onPress={() => choose(v, "toggle")}
               style={({ pressed }) => ({
-                flex: stacked ? undefined : 1,
+                // Beside "Only this" the answer takes the rest of the row; a single choice is a column of its own.
+                ...(stacked ? null : q.multi ? rowFill : { flex: 1 }),
                 minHeight: min,
                 flexDirection: "row",
                 alignItems: "center",
@@ -160,7 +161,7 @@ export function QuestionCard({
               >
                 <Text
                   style={{
-                    flex: stacked ? undefined : 1,
+                    ...(stacked ? null : rowFill),
                     color: t.text,
                     fontSize: typeScale.body.size,
                     lineHeight: typeScale.body.line,

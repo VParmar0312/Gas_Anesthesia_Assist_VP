@@ -91,8 +91,8 @@ test("S-419: the technique buttons say the full type; where a third is too narro
     "Technique: General", "Technique: MAC, MAC / sedation", "Technique: Spinal", "Technique: Epidural", "Technique: CSE, Combined spinal-epidural",
     "Technique: Block, Peripheral nerve block, single shot", "Technique: Block catheter, Peripheral nerve block, continuous",
   ]);
-  const basis = (scale: number) => new Set(draw(scale).flatMap((n) => (n.props.style?.minWidth === "30%" ? [n.props.style.flexBasis] : [])));
-  assert.deepEqual([basis(1), basis(1.353), basis(AX5)], [new Set([0]), new Set(["auto"]), new Set(["auto"])]);
+  const basis = (scale: number) => new Set(draw(scale).flatMap((n) => (n.props.style?.minWidth === "30%" ? [n.props.style.width] : [])));
+  assert.deepEqual([basis(1), basis(1.353), basis(AX5)], [new Set([0]), new Set([undefined]), new Set([undefined])]);
 });
 
 test("S-420: what a fold opens stands right under its own row, before the rows that follow it", (t) => {

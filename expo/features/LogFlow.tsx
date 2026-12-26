@@ -15,6 +15,7 @@ import { View, useWindowDimensions } from "react-native";
 import { AsyncButton, Button, Notice, Txt } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LogConfirmCard, QuestionCard } from "../components/flow";
+import { rowFill } from "../constants/theme";
 import { CaseEditorSheet } from "./CaseEditorSheet";
 import { acgmeCaseStore, caseRecords, filingStore, homeResidency, maybeSent, trashStore, useStore, workspaceStore } from "../services/data";
 import { editCaseFields, NOT_CHANGED, saveToLog, writeWords } from "../services/workspaceLog";
@@ -266,8 +267,8 @@ export function LogFlow({
                 gap: 8,
               }}
             >
-              <View style={stacked ? undefined : { flex: 1 }}>{logButton}</View>
-              <View style={stacked ? undefined : { flex: 1 }}>
+              <View style={stacked ? undefined : rowFill}>{logButton}</View>
+              <View style={stacked ? undefined : rowFill}>
                 <Button
                   title="Log and file now"
                   plain

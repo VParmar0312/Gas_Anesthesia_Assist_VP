@@ -384,6 +384,14 @@ export const orDim: Palette = {
   },
 };
 
+/**
+ * C2.R: the child that takes the rest of a row, for a row whose arrangement changes while the page is open (stacked at the
+ * large text sizes, a row again below them). React Native keeps the first flex basis it works out for a box, so there
+ * `flex: 1` came back as wide as its words on one line and ran off the screen; an explicit width is worked out every time.
+ * The same layout as `flex: 1` in a row. In a column use neither: a width of 0 hides the words.
+ */
+export const rowFill = { flexGrow: 1, flexShrink: 1, width: 0 } as const;
+
 /** U4.2 (S-086): the stored OR-dim setting (services/data.ts Preferences.orDim); absent reads as "auto". */
 export type OrDimSetting = "auto" | "on" | "off";
 

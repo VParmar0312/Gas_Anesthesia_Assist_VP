@@ -1,10 +1,10 @@
 /** C2.R (S-863, S-860, S-855, S-852): the papercuts left after craft session C1, one test each. Synthetic text only. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { factLines, keepCount, liftFact } from "../utils/factLines";
-import { space } from "../constants/theme";
+import { rowFill, space } from "../constants/theme";
 import { pasteBoxInset, pasteButtonBox } from "../utils/pasteButton";
 
 const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
@@ -117,4 +117,34 @@ test("C2.R critic: Preferences' six folds share one text size at the accessibili
   assert.deepEqual(drawn.map((p) => /title=\{?"([^"]*)"/.exec(p)?.[1]), named, "the list is the page's own titles, in order");
   for (const p of drawn) assert.match(p, /peers=\{FOLDS\}/);
   assert.ok(flat("components/ui/Appear.tsx").includes('titleFitCap((peers ?? [title]).join(" "), room, textRoles.body.fontSize)'));
+});
+
+test("a row that stacks at large text comes back in shape when the text size changes with the page open", () => {
+  // React Native keeps the first flex basis it works out for a box and works an explicit width out every time (Yoga,
+  // computeFlexBasisForChild), so a child whose flex changes with the text size takes rowFill, never flex: 1 or a basis.
+  assert.deepEqual({ ...rowFill }, { flexGrow: 1, flexShrink: 1, width: 0 });
+  const walk = (dir: string): string[] =>
+    readdirSync(join(__dirname, "..", dir), { withFileTypes: true }).flatMap((f) =>
+      f.isDirectory() ? walk(`${dir}/${f.name}`) : /\.tsx?$/.test(f.name) ? [`${dir}/${f.name}`] : [],
+    );
+  const SCALE = String.raw`\b(?:!?(?:stacked|large|countUnder|stackRows|thirds|axTray)|(?:gridStacked|crisisFirst)\([^)]*\)|\w*[sS]cale\s*[<>]=?\s*[\w.]+)`;
+  const swaps = [
+    new RegExp(String.raw`flex(?:Basis)?:\s*${SCALE}\s*\?`, "g"),
+    new RegExp(String.raw`${SCALE}\s*\?[^:;?]*(?::\s*[^:;?{}]*)*:\s*\{[^{}]*\bflex(?:Basis)?:`, "g"),
+    new RegExp(String.raw`${SCALE}\s*\?\s*(?:null|undefined|\{[^{}]*\})\s*:\s*\{[^{}]*\bflex(?:Basis)?:`, "g"),
+  ];
+  const found = ["app", "components", "features"].flatMap(walk).flatMap((f) => {
+    const src = flat(f);
+    return swaps.flatMap((r) => [...src.matchAll(r)].map((m) => `${f}: ${m[0]}`));
+  });
+  assert.deepEqual([...new Set(found)], [], "use rowFill (constants/theme.ts)");
+  // The v1 screens name their styles: each one drawn beside something at the usual sizes and stacked at the large ones.
+  for (const [f, names] of [
+    ["app/appstore/airway.tsx", ["toggleBtnShared"]],
+    ["app/appstore/calculators.tsx", ["half"]],
+    ["app/appstore/pediatric.tsx", ["half", "valueHalf", "vitalsHalf"]],
+    ["app/appstore/crisis/[protocolId].tsx", ["stepContent", "dantroleneResult"]],
+  ] as const)
+    for (const n of names) assert.match(flat(f), new RegExp(String.raw`\b${n}: (?:rowFill,|\{ \.\.\.rowFill,)`), `${f}: ${n}`);
+  assert.match(flat("app/appstore/crisis/[protocolId].tsx"), /sizedByWords: \{ flexGrow: 0, flexShrink: 0, width: 'auto' as const, \}/);
 });

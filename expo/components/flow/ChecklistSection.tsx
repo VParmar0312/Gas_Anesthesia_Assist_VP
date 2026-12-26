@@ -8,7 +8,7 @@ import { useNumeralFace } from "../ui/NumeralFace";
 import { useDoseRoom } from "../ui/Txt";
 import { useMeasuredRoom } from "../ui/useMeasuredRoom";
 import { openDoses, spokenIfOpened } from "../../utils/highlight";
-import { AX1, metrics, roles, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
 import { TurnChevron } from "./SectionMotion";
@@ -93,7 +93,7 @@ export function ChecklistSection({
               onOpenChange?.(!open);
             }}
             style={({ pressed }) => ({
-              flex: stacked ? undefined : 1,
+              ...(stacked ? null : rowFill),
               minHeight: glove || large ? metrics.gloveTarget : metrics.target,
               justifyContent: "center",
               gap: 2,

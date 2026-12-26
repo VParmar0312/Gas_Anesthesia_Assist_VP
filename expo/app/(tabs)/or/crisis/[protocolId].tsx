@@ -24,7 +24,7 @@ import {
 import { CloseMessage } from "../../../../components/ui/Toast";
 import { capAt } from "../../../../components/ui/Txt";
 import { titleFitCap } from "../../../../content/toolLive";
-import { AX1, textRoles, typeScale } from "../../../../constants/theme";
+import { AX1, rowFill, textRoles, typeScale } from "../../../../constants/theme";
 import { Highlighted } from "../../../../features/CaseChecklist";
 import { DoseJump } from "../../../../features/DoseJump";
 import { EarlierEvent } from "../../../../features/EarlierEvent";
@@ -137,7 +137,7 @@ function Step({ title, subtitle, heading, children }: StepProps) {
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <SymbolGlyph icon="crisis" tone="rose" />
         </View>
-        <View style={{ flex: stacked ? undefined : 1, gap: 4 }}>
+        <View style={{ ...(stacked ? null : rowFill), gap: 4 }}>
           <Text accessibilityRole="header" {...titleProps} style={{ ...titleStyle, fontWeight: "700", color: t.text }}>
             {title}
           </Text>

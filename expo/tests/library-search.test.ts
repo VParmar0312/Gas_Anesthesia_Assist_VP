@@ -381,7 +381,7 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
   // In one column a fixed basis would be the tile's height and the larger text ran out of it ("Case" with "setups"
   // and "By procedure" spilling over the next tile at 3.571); there the tile is as tall as its content.
   const tile = kit.slice(kit.indexOf("export function Tile("), kit.indexOf("export function gridStacked("));
-  assert.match(tile, /flexBasis: gridStacked\(fontScale\) \? "auto" : 145,/);
+  assert.match(tile, /width: gridStacked\(fontScale\) \? undefined : 145,/);
 });
 
 test("U4.4 fix (native feel): the search field shows focus on its rounded border, not the browser's square outline", () => {

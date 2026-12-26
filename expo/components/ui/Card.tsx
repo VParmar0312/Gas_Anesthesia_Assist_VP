@@ -1,6 +1,6 @@
 import React, { createContext, PropsWithChildren, ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
-import { AX1, radius, Tone } from "../../constants/theme";
+import { AX1, radius, rowFill, Tone } from "../../constants/theme";
 import { AlertCircle } from "./icons";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
@@ -67,7 +67,7 @@ export function Card({
           >
             {glyph}
           </View>
-          <View style={stacked ? { gap: 12 } : { flex: 1, gap: 12 }}>{children}</View>
+          <View style={stacked ? { gap: 12 } : { ...rowFill, gap: 12 }}>{children}</View>
         </View>
       ) : (
         children

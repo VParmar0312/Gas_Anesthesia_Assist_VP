@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { feel } from "../../services/haptics";
-import { AX1, metrics, radius, space, textRoles, Tone } from "../../constants/theme";
+import { AX1, metrics, radius, rowFill, space, textRoles, Tone } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Button } from "./Button";
 import { CautionGlyph, OnSurface } from "./Card";
@@ -165,7 +165,7 @@ function NoticeBody({
           </View>
           {/* U4.6 fix 8 (accessibility): stacked, the words take the notice's width (the row's flex-start would size
               them to their longest word, which at AX5 runs past the fill). */}
-          <View style={stacked ? { gap: 8, alignSelf: "stretch" } : { flex: 1, gap: 8 }}>{text}</View>
+          <View style={stacked ? { gap: 8, alignSelf: "stretch" } : { ...rowFill, gap: 8 }}>{text}</View>
         </View>
       ) : (
         text

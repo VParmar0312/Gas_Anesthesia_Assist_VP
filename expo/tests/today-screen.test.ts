@@ -250,5 +250,5 @@ test("U2.6b fix 3: the case card's eyebrow has its own full-width line, and the 
   assert.match(card, /<View> \{when && !compact \? <Text [^>]*>\{eyebrow\}<\/Text> : null\} <View style=/);
   // The title column keeps at least two thirds of the row; a count too wide for the rest wraps under the title.
   assert.match(card, /flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 4/);
-  assert.match(card, /\{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "66%" \}/);
+  assert.match(card, /\{ \.\.\.rowFill, minWidth: "66%" \}/);
 });

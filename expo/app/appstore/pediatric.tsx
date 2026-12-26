@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { Pressable } from '../../features/Pressable';
-import { textRoles } from '@/constants/theme';
+import { rowFill, textRoles } from '@/constants/theme';
 import { V1Title, useTitleOnScroll, V1Text as Text } from '@/features/V1Frame';
 import { V1Scroll } from '@/features/V1Scroll';
 import Slider from '@/components/ui/AdaptiveSlider';
@@ -305,7 +305,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   // S-457: at a large text size each tab, vital sign and dose has its own line. A column, not a wrapping row of full-width
   // items: the phone sizes those for the narrow width first and draws the next block over them.
   stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
-  vitalsHalf: { flex: 1, minWidth: '40%' },
+  vitalsHalf: { ...rowFill, minWidth: '40%' },
   sectionTabActive: { backgroundColor: Colors.accentMuted, borderColor: Colors.accent },
   sectionTabText: { ...textRoles.label, color: Colors.textSecondary },
   sectionTabTextActive: { color: Colors.accent },
@@ -326,8 +326,8 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
   },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   infoStack: { paddingVertical: 8, gap: 2 },
-  half: { flex: 1 },
-  valueHalf: { flex: 1, textAlign: 'right' as const },
+  half: rowFill,
+  valueHalf: { ...rowFill, textAlign: 'right' as const },
   infoLabel: { ...textRoles.label, color: Colors.textSecondary },
   infoValue: { ...textRoles.cardTitle, fontVariant: ['tabular-nums'], color: Colors.textPrimary },
   infoDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 2 },

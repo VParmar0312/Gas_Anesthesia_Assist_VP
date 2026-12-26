@@ -15,7 +15,7 @@ import * as Clipboard from "expo-clipboard";
 import { Notice, RowGroup, Txt, useGlove, useTheme } from "../../components/ui";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { independence } from "../../content/acgme/independence";
-import { metrics, typeScale } from "../../constants/theme";
+import { metrics, rowFill, typeScale } from "../../constants/theme";
 
 function CopyRow({
   label,
@@ -44,7 +44,7 @@ function CopyRow({
         minHeight: glove ? metrics.gloveTarget : metrics.target,
       }}
     >
-      <View style={{ flex: stacked ? undefined : 1, gap: 2 }}>
+      <View style={{ ...(stacked ? null : rowFill), gap: 2 }}>
         <Txt muted role="secondary">
           {label}
         </Txt>

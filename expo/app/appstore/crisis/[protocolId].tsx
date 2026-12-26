@@ -19,7 +19,7 @@ import { crisisV1Sources } from '@/content/crisisV1Sources';
 import { EarlierEvent } from '@/features/EarlierEvent';
 import { EarlierV1Event, useV1CrisisTicks, V1CrisisEvent, V1StepsNotSaved } from '@/features/V1CrisisEvent';
 import { startedTitle } from '@/utils/crisisSteps';
-import { textRoles } from '@/constants/theme';
+import { rowFill, textRoles } from '@/constants/theme';
 
 /** S-448: the step's number and its box grow together, up to this many times. */
 const STEP_NUMBER_MAX_SCALE = 1.8;
@@ -298,7 +298,7 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     gap: 8,
   },
   dantroleneResult: {
-    flex: 1,
+    ...rowFill,
     alignItems: 'center',
   },
   dantroleneResultLabel: {
@@ -358,13 +358,12 @@ const makeStyles = (Colors: LegacyColors) => StyleSheet.create({
     ...textRoles.numeral,
     color: Colors.textInverse,
   },
-  stepContent: {
-    flex: 1,
-  },
-  // In a column a basis of 0 would give the words no height.
+  stepContent: rowFill,
+  // In a column rowFill's width of 0 would hide the words.
   sizedByWords: {
     flexGrow: 0,
-    flexBasis: 'auto' as const,
+    flexShrink: 0,
+    width: 'auto' as const,
   },
   stepAction: {
     ...textRoles.cardTitle,

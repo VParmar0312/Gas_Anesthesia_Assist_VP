@@ -81,7 +81,7 @@ test("S-247: no part of a page takes a percent flexBasis on the phone; a width o
       .filter((l) => /flexBasis:[^,}]*%/.test(l))
       .map((l) => `${f}: ${l.trim()}`),
   );
-  assert.deepEqual(found, ["app/appstore/calculators.tsx: flexBasis: Platform.OS === 'web' ? '22%' : 0,"], "the web works it out anew");
+  assert.deepEqual(found, ["app/appstore/calculators.tsx: flexBasis: Platform.OS === 'web' ? '22%' : 'auto',"], "the web works it out anew");
 });
 
 test("S-247: the crash page and the lock cover stand clear of the strip", () => {

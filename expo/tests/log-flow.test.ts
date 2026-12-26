@@ -485,7 +485,7 @@ test("U3.3: Log and file now is a plain button; the case is saved once and the f
   const actions = flow.slice(flow.indexOf("actions={"), flow.indexOf("\n    >\n"));
   assert.match(
     actions,
-    /fileable \? \(\s*<View\s+style=\{\{\s*flexDirection: stacked \? "column" : "row",[\s\S]*?<View style=\{stacked \? undefined : \{ flex: 1 \}\}>\{logButton\}<\/View>\s*<View style=\{stacked \? undefined : \{ flex: 1 \}\}>\s*<Button\s+title="Log and file now"\s+plain/,
+    /fileable \? \(\s*<View\s+style=\{\{\s*flexDirection: stacked \? "column" : "row",[\s\S]*?<View style=\{stacked \? undefined : rowFill\}>\{logButton\}<\/View>\s*<View style=\{stacked \? undefined : rowFill\}>\s*<Button\s+title="Log and file now"\s+plain/,
     "side by side, half width each",
   );
   assert.match(actions, /\) : \(\s*logButton\s*\)/, "alone, the primary keeps the full width");

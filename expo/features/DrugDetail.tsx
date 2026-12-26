@@ -2,7 +2,7 @@ import React, { useState, type PropsWithChildren, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import type { DrugReference } from "../content/drugs";
 import type { Drug } from "../content/appstore/types";
-import { categoryIcon, categoryTone, textRoles, type Tone } from "../constants/theme";
+import { categoryIcon, categoryTone, rowFill, textRoles, type Tone } from "../constants/theme";
 import {
   Screen,
   Txt,
@@ -141,7 +141,7 @@ function SectionRow({
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
           <SymbolGlyph icon={icon} tone={tone} />
         </View>
-        <Text accessibilityRole="header" {...capProps} style={{ ...titleStyle, color: t.text, ...(stacked ? null : { flex: 1 }) }}>
+        <Text accessibilityRole="header" {...capProps} style={{ ...titleStyle, color: t.text, ...(stacked ? null : rowFill) }}>
           {title}
         </Text>
       </View>
