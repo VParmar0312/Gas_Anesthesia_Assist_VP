@@ -11,7 +11,7 @@ import { AX1, metrics, tube } from "../constants/theme";
 import { cardId } from "../content/attendingCard";
 import { drawnArt } from "../content/imageCredits";
 import { lastWordsTogether } from "../utils/lastWords";
-import { OR_MESSAGE_HEIGHT_BELOW, toastFit } from "../utils/toastFit";
+import { OR_GLOVE_LOSS, OR_MESSAGE_HEIGHT, OR_MESSAGE_HEIGHT_BELOW, toastFit } from "../utils/toastFit";
 import { TOAST_MS, TOAST_UNDO_MS, toastLifeMs } from "../utils/toastLife";
 import { createLeaveGuard, createUndoDelete, DELETED_MESSAGE, refusedText, UNDO_DELETE_MS } from "../features/case/undoDelete";
 import { NOT_SAVED } from "../services/store";
@@ -386,6 +386,10 @@ test("D-74: the cap of a message over the OR tab's log button: the largest that 
   const below = (back?: string) => toastFit({ message: NOT_SAVED, back, cross: true, width: 375, fontScale: 1.235, height: OR_MESSAGE_HEIGHT_BELOW });
   assert.equal(below(), undefined);
   assert.ok(below("Undo")! >= 1 && below("Undo")! < 1.235);
+  // Glove mode: the row and the buttons are taller, and so is the message's own cross; a short refusal still fits.
+  const glove = (text: string, back?: string) => toastFit({ message: text, back, cross: true, width: 375, fontScale: 3.571, height: OR_MESSAGE_HEIGHT - OR_GLOVE_LOSS, target: 64 })!;
+  assert.ok(glove("Not saved. Try again.", "Undo") >= 1 && glove("Not saved. Try again.", "Undo") <= at("Not saved. Try again.", "Undo", true)!);
+  assert.match(flat("features/useToastFit.ts"), /- \(glove \? OR_GLOVE_LOSS : 0\);/);
   assert.equal(at("A line much longer than any that fits. ".repeat(9), "Undo", true), 1);
 });
 
@@ -704,4 +708,19 @@ test("C2.4 (lead, reviewer's rows): a note that asks for something stays; a refu
   assert.match(flat("features/log/quickLogState.ts"), /setNote\(finishedNote\([^;]*BY_WORD : CHECK_LIST\), undefined, false, true\);/);
   assert.match(flat("features/case/FinishCase.tsx"), /\.catch\(\(e: unknown\) => setMessage\(refusalAt\(fontScale, e\), undefined, false, true\)\)/);
   assert.match(flat("features/useAccount.ts"), /currentEmail\(client\)\.then\( \(email\) => .*?, .*?\(\) => live && setState\(\(s\) => \(\{ \.\.\.s, loaded: true \}\)\), \);/);
+});
+
+test("C2.4 (round 2's reader): a message with a cross fits itself: at the largest text a long one takes at most 40% of the window, at the default size nothing changes", (t) => {
+  t.after(() => void (textSize.scale = 1));
+  const native = { Animated: { Value: class { setValue() {} }, View: "AnimatedView" }, Platform: { OS: "ios" }, AccessibilityInfo: { announceForAccessibility() {} }, Text: "Text", View: "View", useWindowDimensions: () => ({ width: 375, height: 667, fontScale: textSize.scale }) };
+  const toast = (props: object) => screen("components/ui/Toast.tsx", data, { "react-native": native, "components/ui/Txt": { capAt: (n?: number) => (n === undefined ? {} : { maxFontSizeMultiplier: n }), largeContent: () => ({}) } }).draw("Toast", props);
+  const cap = (props: object) => toast(props).filter((n) => n.type === "Text").map((n) => n.props.maxFontSizeMultiplier as number | undefined);
+  const long = "Added 14 checklist items from Pyeloplasty and open pyelolithotomy or ureterolithotomy.";
+  textSize.scale = 3.571;
+  const [words] = cap({ message: long, onClose() {} });
+  assert.ok(Number(words) >= 1 && Number(words) < 3.571, String(words));
+  assert.equal(cap({ message: long })[0], undefined, "one that leaves by itself keeps the phone's size");
+  assert.equal(cap({ message: long, onClose() {}, maxScale: 1.2 })[0], 1.2, "its owner's cap wins");
+  textSize.scale = 1;
+  assert.equal(cap({ message: long, onClose() {} })[0], undefined);
 });

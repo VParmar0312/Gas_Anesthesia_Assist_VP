@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Platform, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Platform, Text, useWindowDimensions, View } from "react-native";
 import { metrics, textRoles } from "../../constants/theme";
 import { spot } from "../../utils/tapGuard";
+import { MESSAGE_SHARE, toastFit } from "../../utils/toastFit";
 import { Icon } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
+import { usePageWidth } from "./usePageWidth";
 import { useReducedMotion } from "./useReducedMotion";
 import { useStaticScope } from "./StaticScope";
 import { capAt, largeContent } from "./Txt";
@@ -48,7 +50,7 @@ export function Toast({
   onUndo,
   action,
   onClose,
-  maxScale,
+  maxScale: given,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
@@ -57,11 +59,19 @@ export function Toast({
   action?: { title: string; onPress: () => void };
   /** S-437: a message pinned over a list can be put away. */
   onClose?: () => void;
-  /** C2.4: the cap of its words, where at the phone's own size they would cover the Crisis row (utils/toastFit.ts). */
+  /** C2.4: the cap of its words, where at the phone's own size they would cover the Crisis row (utils/toastFit.ts).
+   * Without one, a message with a cross fits itself: it stays, and at the largest text a long one put its cross off screen. */
   maxScale?: number;
 }) {
   const t = useTheme();
   const glove = useGlove();
+  const { height, fontScale } = useWindowDimensions();
+  const width = usePageWidth();
+  const maxScale =
+    given ??
+    (onClose
+      ? toastFit({ message, back: onUndo ? "Undo" : action?.title, cross: true, width, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
+      : undefined);
   const reduced = useReducedMotion();
   // C1.1 (design rule 12): inside a StaticScope the message is a plain view, there at once.
   const still = useStaticScope();

@@ -29,7 +29,8 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
   const web = Platform.OS === "web";
   useFocusEffect(useCallback(() => (asked ? () => afterLog.leave(asked) : undefined), [asked]));
   if (!ask || (where && (where === "page") !== large)) return null;
-  if (ask.said) return <Toast message={ask.said} />;
+  // C2.4: drawn on the page itself, it covers nothing and has no time, so it has its cross.
+  if (ask.said) return <Toast message={ask.said} onClose={() => afterLog.leave(ask.caseId)} />;
   const { text } = ask;
   const attending = row ? row.attending.trim() : ask.attending;
   if (!attending) return null;

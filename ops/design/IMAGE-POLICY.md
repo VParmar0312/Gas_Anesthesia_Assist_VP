@@ -66,3 +66,6 @@ The inventory and offline decoder use the same checks. Only listed regular files
 | Work | Author and licence | Source and use |
 |---|---|---|
 | Calendar and checklist | Gas, Original (Gas) | [CaseDateBanner.tsx](../../expo/components/ui/CaseDateBanner.tsx), drawn in SVG for Start a case. Decorative. No scan or third-party artwork. |
+| Anesthesia machine | Gas, Original (Gas) | [PlanArt.tsx](../../expo/components/ui/PlanArt.tsx), drawn in SVG for Start a case on Plan. Decorative. |
+| Gas's mark | Gas, Original (Gas) | [GasMark.tsx](../../expo/components/ui/GasMark.tsx), a flow tube and its float, drawn in SVG; the crash screen, a page that does not exist and an empty state with no drawing of its own. Decorative. |
+| Clipboard, logbook, star, person, magnifier, tray | Gas, Original (Gas) | [spots.tsx](../../expo/components/ui/spots.tsx), six drawings for empty pages, in SVG. Decorative. |

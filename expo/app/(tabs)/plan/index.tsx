@@ -88,25 +88,27 @@ const removedMessage = (when: string) => `Plan for ${when} removed.`;
 
 /**
  * C2.4: what was removed, pinned above the tab bar as every message with Undo is, for as long as its delete waits
- * (caseDeletes.waiting): the Undo never outlives it. At the largest text one short line stands for all that wait, and its
- * Undo brings them all back; each is still named to VoiceOver.
+ * (caseDeletes.waiting): the Undo never outlives it. At the largest text, and from the third on, one short line stands
+ * for all that wait, and its Undo brings them all back; each is still named to VoiceOver.
  */
 function RemovedPlans({ waiting }: { waiting: PlanSection["waiting"] }) {
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   const gone = caseDeletes.waiting().flatMap((id) => waiting.filter((w) => w.id === id));
   const said = (w: (typeof gone)[number]) => (w.removable ? removedMessage(w.when) : DELETED_MESSAGE);
+  // Three messages would cover half of a small phone, and two of one day read the same: from the third on, one for all.
+  const together = large || gone.length > 2;
   const short = (of: typeof gone) => {
     if (of.length === 1) return of[0].removable ? "Plan removed." : DELETED_MESSAGE;
     return of.every((w) => w.removable) ? `${of.length} plans removed.` : `${of.length} cases deleted.`;
   };
-  const lines = large && gone.length ? [gone] : gone.map((w) => [w]);
+  const lines = together && gone.length ? [gone] : gone.map((w) => [w]);
   return (
     <ScreenFooter>
       {lines.length
         ? lines.map((of) => (
             <Toast
-              key={large ? "all" : of[0].id}
-              message={large ? short(of) : said(of[0])}
+              key={together ? "all" : of[0].id}
+              message={together ? short(of) : said(of[0])}
               spoken={[...of.map(said), ...(of.length > 1 ? ["Undo brings them all back."] : [])].join(" ")}
               onUndo={() => of.forEach((w) => caseDeletes.undo(w.id))}
             />

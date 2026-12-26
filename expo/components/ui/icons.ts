@@ -35,7 +35,6 @@ export { default as MessageSquare } from "lucide-react-native/dist/esm/icons/mes
 export { default as Scale } from "lucide-react-native/dist/esm/icons/scale";
 export { default as Search } from "lucide-react-native/dist/esm/icons/search";
 export { default as ShieldAlert } from "lucide-react-native/dist/esm/icons/shield-alert";
-export { default as Stethoscope } from "lucide-react-native/dist/esm/icons/stethoscope";
 export { default as Syringe } from "lucide-react-native/dist/esm/icons/syringe";
 export { default as TrendingUp } from "lucide-react-native/dist/esm/icons/trending-up";
 export { default as Wind } from "lucide-react-native/dist/esm/icons/wind";

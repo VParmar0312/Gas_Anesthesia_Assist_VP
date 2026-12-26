@@ -70,24 +70,27 @@ function serveExport(dist, fontScale = 1) {
 const scaleText = (page, scale, watch = false) =>
   page.evaluate(([k, watch]) => {
     const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    const grown = new WeakSet();
+    // Each text once, and again when its cap changes: a message already drawn can get one with its next words (C2.4).
+    const grown = new WeakMap();
+    const capOf = (el) => el.closest("[data-fsrole],[data-fscap]")?.getAttribute("data-fscap") ?? null;
     const grow = () => {
       const todo = [...document.querySelectorAll("body *")]
-        .filter((el) => !grown.has(el) && (own(el) || el.matches("input,textarea")))
+        .filter((el) => (!grown.has(el) || grown.get(el).cap !== capOf(el)) && (own(el) || el.matches("input,textarea")))
         .map((el) => {
-          const s = getComputedStyle(el);
-          const cap = el.closest("[data-fsrole],[data-fscap]")?.getAttribute("data-fscap");
+          const was = grown.get(el);
+          const s = was ? { fontSize: was.size, lineHeight: was.line } : getComputedStyle(el);
+          const cap = capOf(el);
           const fixed = el.closest('[role="heading"][aria-level="1"],a[role="tab"]');
-          return [el, parseFloat(s.fontSize), parseFloat(s.lineHeight), fixed ? 1 : Math.min(k, cap ? Number(cap) : k)];
+          return [el, parseFloat(s.fontSize), parseFloat(s.lineHeight), fixed ? 1 : Math.min(k, cap ? Number(cap) : k), cap];
         });
-      for (const [el, size, line, by] of todo) {
-        grown.add(el);
+      for (const [el, size, line, by, cap] of todo) {
+        grown.set(el, { size, line, cap });
         el.style.setProperty("font-size", `${size * by}px`, "important");
         if (line) el.style.setProperty("line-height", `${line * by}px`, "important");
       }
     };
     grow();
-    if (watch) new MutationObserver(grow).observe(document.body, { childList: true, subtree: true });
+    if (watch) new MutationObserver(grow).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-fscap"] });
   }, [scale, watch]);
 
 /**

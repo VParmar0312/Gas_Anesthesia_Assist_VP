@@ -220,8 +220,10 @@ test("U4.1 fix: one verb, Remove; Edit plans is not a row of the Get ready list;
   // now, only while the delete waits for its Undo (caseDeletes.waiting), and at the largest text one short line stands
   // for all of them, with one Undo (drawn in tests/state-kit.test.ts).
   assert.match(plan, /const gone = caseDeletes\.waiting\(\)\.flatMap\(\(id\) => waiting\.filter\(\(w\) => w\.id === id\)\); const said = \(w: \(typeof gone\)\[number\]\) => \(w\.removable \? removedMessage\(w\.when\) : DELETED_MESSAGE\);/);
-  assert.match(plan, /const lines = large && gone\.length \? \[gone\] : gone\.map\(\(w\) => \[w\]\);/);
-  assert.match(plan, /message=\{large \? short\(of\) : said\(of\[0\]\)\} .{0,120}onUndo=\{\(\) => of\.forEach\(\(w\) => caseDeletes\.undo\(w\.id\)\)\} \/>/);
+  // Round 2's reader: from the third on, one for all at every size (five stacked over half of a small phone).
+  assert.match(plan, /const together = large \|\| gone\.length > 2;/);
+  assert.match(plan, /const lines = together && gone\.length \? \[gone\] : gone\.map\(\(w\) => \[w\]\);/);
+  assert.match(plan, /message=\{together \? short\(of\) : said\(of\[0\]\)\} .{0,120}onUndo=\{\(\) => of\.forEach\(\(w\) => caseDeletes\.undo\(w\.id\)\)\} \/>/);
   assert.equal((plan.match(/<Toast\b/g) ?? []).length, 1);
   assert.doesNotMatch(plan, /message=\{[^}]*(title|procedure)/, "no procedure in the toast (B-14b)");
   assert.doesNotMatch(plan, /title="Delete"|"Delete plans"|Done deleting|label: "Delete"/);

@@ -192,7 +192,7 @@ test("S-437: what appears over the lists after a refused change does not move th
 });
 
 test("S-437: the message's cross; a toast without onClose is as it was", (t) => {
-  const native = { Animated: { Value: class { setValue() {} }, View: "AnimatedView" }, Platform: { OS: "web" }, AccessibilityInfo: {}, Text: "Text", View: "View" };
+  const native = { Animated: { Value: class { setValue() {} }, View: "AnimatedView" }, Platform: { OS: "web" }, AccessibilityInfo: {}, Text: "Text", View: "View", useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 1 }) };
   const draw = (props: object) => screen("components/ui/Toast.tsx", app(t), { "react-native": native }).draw("Toast", { message: "Saved", ...props });
   let closed = 0;
   const cross = draw({ onUndo() {}, onClose: () => closed++ }).find((n) => n.props.accessibilityLabel === "Close this message")!;

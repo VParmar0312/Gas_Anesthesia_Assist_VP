@@ -403,12 +403,18 @@ test("kill-test.py kills on the first write of the part it names, for a short ol
   ];
   for (const [map, writes, last] of cases) {
     const dir = folder(map);
-    // The writes come from a thread, as the app's would, 0.3 s apart.
+    // The writes come from a thread, as the app's would. The first waits until the watch has read the folder, each next one
+    // until the watch has looked again: fixed pauses (0.5 s, then 0.3 s) lost the first write on a busy Mac.
     const run = python(["-c", `${load}
 import os, threading, time
 folder, writes = sys.argv[1], json.loads(sys.argv[2])
+looks, armed = [0], threading.Event()
+class Watch(k.Watch):
+    def changed(self):
+        found = list(super().changed()); looks[0] += 1; armed.set(); return found
+k.Watch = Watch
 def write():
-    time.sleep(0.5)
+    armed.wait()
     for key, text in writes:
         if len(text) > 1024:
             with open(os.path.join(folder, "new"), "w") as f: f.write(text)
@@ -417,10 +423,12 @@ def write():
             m = json.load(open(os.path.join(folder, "manifest.json"))); m[key] = text
             with open(os.path.join(folder, "new"), "w") as f: json.dump(m, f)
             os.replace(os.path.join(folder, "new"), os.path.join(folder, "manifest.json"))
-        time.sleep(0.3)
+        # Two more looks: the one under way may have started before this write. None come after the kill.
+        after = looks[0] + 2
+        while looks[0] < after and not killed: time.sleep(0.001)
 killed = []
-threading.Thread(target=write).start()
-seen = k.wait_for_write(folder, "log", 5, lambda: killed.append(1))
+threading.Thread(target=write, daemon=True).start()
+seen = k.wait_for_write(folder, "log", 60, lambda: killed.append(1))
 print(json.dumps([killed, [key for key, _ in seen]]))
 print(json.dumps(k.wait_for_write(folder, "trash", 0.2, lambda: killed.append(2))))
 `, dir, JSON.stringify(writes)]);

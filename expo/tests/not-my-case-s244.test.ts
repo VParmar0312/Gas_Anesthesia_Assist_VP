@@ -271,6 +271,7 @@ test("S-244: a Toast announces `spoken`, and VoiceOver reads it on the line; wit
         Platform: { OS: "ios" },
         Text: "Text",
         View: "View",
+        useWindowDimensions: () => ({ width: 375, height: 667, fontScale: 1 }),
       },
     }, true).draw("Toast", props).find((n) => n.type === "Text")!;
   assert.equal(toast({ message: "Short.", spoken: "The whole line." }).props.accessibilityLabel, "The whole line.");
