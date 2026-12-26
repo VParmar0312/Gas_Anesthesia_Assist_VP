@@ -237,7 +237,8 @@ test("U3.6: a day with no open case has no section; with nothing open the sheet 
   // No render harness: the view's empty list is pinned in its source.
   const src = wrapSrc();
   const empty = src.slice(src.indexOf("Nothing to wrap up."), src.indexOf("</CaseEditorSheet>"));
-  assert.match(src, /<Txt muted size=\{15\}> Nothing to wrap up\. Cases you did and have not logged show here\. <\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(src, /<Txt muted role="body"> Nothing to wrap up\. Cases you did and have not logged show here\. <\/Txt>/);
   // Rebase fix pass (CRITIC States): the empty list is the line alone; its one action is the bar's filled Log a case.
   assert.equal(empty.match(/<Button\b/g)?.length ?? 0, 0, "no button in the empty list");
   const footer = src.slice(src.indexOf("const footer ="), src.indexOf("const card ="));
@@ -393,7 +394,8 @@ test("U3.6 fix pass: a case whose last question is answered folds to one row (pr
   // the model's wrapUpReopenAfter, tested below).
   assert.match(src, /feel\("answerChosen"\); (\/\/ [^\n]*? )?setReopened\(\(all\) => wrapUpReopenAfter\(all, id, q\)\);/);
   // No grey "Ready to log" line on an open case: the fold is the signal.
-  assert.doesNotMatch(src, /<Txt muted size=\{13\}> Ready to log <\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(src, /<Txt muted (?:role="\w+"|size=\{13\})> Ready to log <\/Txt>/);
   // Closing or logging forgets what was reopened.
   assert.equal(src.match(/setReopened\(new Set\(\)\);/g)?.length, 2);
 });
@@ -443,7 +445,8 @@ test("U3.6 fix pass 3: a case owing only anesthesia type is not folded by its fi
   assert.equal(wrapUpReopenAfter(none, ces.id, asa), none);
   // The question's hint is drawn under it.
   assert.equal(q.hint, "Choose every major technique used.");
-  assert.match(wrapSrc(), /\{q\.options\.length > 0 && q\.hint \? \( <Txt muted size=\{13\}> \{q\.hint\} <\/Txt> \) : null\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(wrapSrc(), /\{q\.options\.length > 0 && q\.hint \? \( <Txt muted role="secondary"> \{q\.hint\} <\/Txt> \) : null\}/);
 });
 
 test("U3.6 fix pass 3: a fixed-list question offers every accepted value (no list cut at five with no Other)", () => {
@@ -482,7 +485,8 @@ test("U3.6 fix pass 3: a fixed-list question offers every accepted value (no lis
   assert.deepEqual([att.field, att.allowOther], ["attending", true]);
   assert.match(
     wrapSrc(),
-    /\{q\.options\.length > 0 && q\.allowOther \? \( <Txt muted size=\{13\}> Not listed\? Type it on the case page\. <\/Txt> \) : null\}/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    /\{q\.options\.length > 0 && q\.allowOther \? \( <Txt muted role="secondary"> Not listed\? Type it on the case page\. <\/Txt> \) : null\}/,
   );
 });
 
@@ -603,7 +607,8 @@ test("U3.6 rebase: the empty line, the Wrap up count and the attending chips wai
   assert.match(src, /const names = useKnownNames\(log\);/);
   assert.match(src, /\{storesLoaded && cards\.length > 0 && \( <RowGroup> <Row title="Wrap up"/);
   // While loading, the sheet draws the list's shape, never the empty line.
-  assert.match(src, /\) : storesLoaded \? \( <Txt muted size=\{15\}> Nothing to wrap up\./);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(src, /\) : storesLoaded \? \( <Txt muted role="body"> Nothing to wrap up\./);
   assert.match(src, /<Skeleton widths=\{\["90%", "60%"\]\} label="Loading cases to wrap up" \/>/);
 });
 
@@ -630,11 +635,14 @@ test("U3.6 fix pass: the question is a label in the text colour; only the help u
   const src = wrapSrc();
   // The question line in the label role (semibold, the text colour), never the grey caption its hint uses.
   assert.match(src, /<Txt role="label">\{q\.question\}<\/Txt>/);
-  assert.doesNotMatch(src, /<Txt muted size=\{13\}> \{q\.options\.length \? q\.question/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(src, /<Txt muted (?:role="\w+"|size=\{13\})> \{q\.options\.length \? q\.question/);
   assert.doesNotMatch(src, /<Txt muted[^>]*> \{q\.question\}/);
   // The help stays grey: the hint, where to finish a question with no chip, and where to finish a name not listed.
-  assert.match(src, /\{!q\.options\.length \? \( <Txt muted size=\{13\}> Type it on the case page\. <\/Txt> \) : null\}/);
-  assert.match(src, /\{q\.options\.length > 0 && q\.hint \? \( <Txt muted size=\{13\}> \{q\.hint\} <\/Txt> \) : null\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(src, /\{!q\.options\.length \? \( <Txt muted role="secondary"> Type it on the case page\. <\/Txt> \) : null\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(src, /\{q\.options\.length > 0 && q\.hint \? \( <Txt muted role="secondary"> \{q\.hint\} <\/Txt> \) : null\}/);
   // The label role is the text colour, semibold (Txt with no `muted`).
   const theme = readFileSync(join(__dirname, "..", "constants/theme.ts"), "utf8");
   assert.match(theme, /label: \{ fontSize: 12, lineHeight: 17, fontWeight: "600" \},/);
@@ -711,7 +719,8 @@ test("U3.6 fix pass 5: a case the Log cannot take (asks nothing, not ready) has 
   assert.doesNotMatch(src, /if \(!c\.questions\.length\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check/);
   assert.match(
     src,
-    /if \(!c\.questions\.length && !wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ gap: 4, paddingTop: 12 \}\}> <View style=\{\{ gap: 2, paddingHorizontal: 16 \}\}> <Txt bold>\{c\.title\}<\/Txt> <Txt muted size=\{13\}> Needs a detail typed in on its case page\. <\/Txt> <\/View> \{casePage\(c\)\} <\/View> \);/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    /if \(!c\.questions\.length && !wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ gap: 4, paddingTop: 12 \}\}> <View style=\{\{ gap: 2, paddingHorizontal: 16 \}\}> <Txt bold>\{c\.title\}<\/Txt> <Txt muted role="secondary"> Needs a detail typed in on its case page\. <\/Txt> <\/View> \{casePage\(c\)\} <\/View> \);/,
   );
   assert.match(src, /if \(wrapUpIncludable\(c, plan\.ready\)\) return \( <View key=\{c\.id\} style=\{\{ paddingHorizontal: 16 \}\}> <Check flat round/);
   assert.equal(src.match(/<Check\b/g)?.length, 1, "one include check, behind wrapUpIncludable");
@@ -930,7 +939,8 @@ test("S-179: a case that owes nothing shows the values the Log files, each sugge
   // Fix pass 2: no " · " separator (it hung at a wrapped line's end, "ASA 2 ·"); a fixed 12 pt column gap sets values
   // apart instead. S-189: each set (the confirmation fields; each extra row a build suggested) is its own wrapping line.
   assert.match(row, /\{sets\.map\(\(set\) => \( <View key=\{set\[0\]\.field\} style=\{\{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 \}\}>/);
-  assert.match(row, /\{set\.map\(\(v\) => \( <View key=\{v\.field\} style=\{\{ flexDirection: "row", alignItems: "center", flexShrink: 1 \}\}> <Txt muted size=\{13\}> \{wrapUpValueText\(v\)\} <\/Txt> \{v\.suggested \? <SuggestedMark fontScale=\{fontScale\} \/> : null\} <\/View> \)\)\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(row, /\{set\.map\(\(v\) => \( <View key=\{v\.field\} style=\{\{ flexDirection: "row", alignItems: "center", flexShrink: 1 \}\}> <Txt muted role="secondary"> \{wrapUpValueText\(v\)\} <\/Txt> \{v\.suggested \? <SuggestedMark fontScale=\{fontScale\} \/> : null\} <\/View> \)\)\}/);
   assert.doesNotMatch(row.slice(row.indexOf("export function IncludeValues")), /·/, "no separator character on the values line");
   // One 13/19 rhythm: the mark's word sits on the value text's 19 pt line, its sparkle inside the cap height, the
   // Suggested word and role from the provenance model (purple means Suggested only, D-60), and no row gap or 28 pt

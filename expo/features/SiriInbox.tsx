@@ -109,7 +109,7 @@ function InboxCard({
   ).join(", ");
   return (
     <Card>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Said to Siri on {dayTitleIn(item.capturedOn, localDate())}
       </Txt>
       <Txt>“{item.clean}”</Txt>

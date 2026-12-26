@@ -212,12 +212,12 @@ export default function CaseList({ acgme = true }: { acgme?: boolean }) {
               </SwipeRow>
                   {((c.tags ?? []).length > 0 ||
                     (c.complications ?? []).length > 0) && (
-                    <Txt muted size={13}>
+                    <Txt muted role="secondary">
                       {[...(c.tags ?? []), ...(c.complications ?? [])].join(" · ")}
                     </Txt>
                   )}
                   {olderWords(c, older).length ? (
-                    <Txt muted size={13}>{`Older log: ${olderWords(c, older).join(", ")}`}</Txt>
+                    <Txt muted role="secondary">{`Older log: ${olderWords(c, older).join(", ")}`}</Txt>
                   ) : null}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                     {offersEdit(c, filingOf(c), acgme, !!quick) ? (

@@ -175,8 +175,8 @@ export function FinishCase({
       {sent ? null : (
         <React.Fragment key="finish">
           {c.loggedAt ? (
-            checkFirst ? <Txt muted size={15}>{checkFirst}</Txt> :
-            <Txt muted size={15}>
+            checkFirst ? <Txt muted role="body">{checkFirst}</Txt> :
+            <Txt muted role="body">
               {!acgme || sample
                 ? "In your case log."
                 : missing.length
@@ -190,12 +190,12 @@ export function FinishCase({
           ) : (
             <>
               {removed ? (
-                <Txt muted size={15}>
+                <Txt muted role="body">
                   {removedLine(inTrash)}
                 </Txt>
               ) : null}
               {needs ? (
-                <Txt muted size={15}>
+                <Txt muted role="body">
                   {checkFirst || needs}
                 </Txt>
               ) : null}

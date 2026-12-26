@@ -217,7 +217,8 @@ test("S-089: the App Store set's row is last, in its own group below a gap, slat
   assert.ok(discovery.indexOf("if (appstoreRoutes[entry.id])") < discovery.indexOf('entry.kind === "crisis"'));
   assert.match(discovery, /topic: "book"/);
   // hideKind drops the kind line, and so its words from the row's spoken name (B-25: named by its visible text).
-  assert.match(discovery, /\{!hideKind && \(\s*<Txt size=\{12\} muted>\s*\{entry\.kind\.toUpperCase\(\)\}\s*<\/Txt>\s*\)\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{12\}`; the 12 pt tag is the label role now (12/17, 600, capped at 2.0x).
+  assert.match(discovery, /\{!hideKind && \(\s*<Txt role="label" muted>\s*\{entry\.kind\.toUpperCase\(\)\}\s*<\/Txt>\s*\)\}/);
   assert.doesNotMatch(discovery.slice(discovery.indexOf("export function EntryRow"), discovery.indexOf("/** One of the resident's own cases")), /accessibilityLabel/);
   // The two v1.0.0 ids with a 2.0 page under another id resolve to it, and the v1-only ids redirect to v1.0.0.
   assert.match(page, /mtp: "hemorrhage",\s*"cardiac-arrest-or": "arrest",/);

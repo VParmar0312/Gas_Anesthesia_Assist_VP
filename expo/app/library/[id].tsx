@@ -210,7 +210,7 @@ export default function Detail() {
         <Panel title="At a glance" tone="slate" icon="eye">
           {sheet.rows.map((r) => (
             <React.Fragment key={r.label}>
-              <Txt bold size={15}>
+              <Txt bold role="body">
                 {r.label}
               </Txt>
               <BodyText body={r.value} size={15} tone="slate" />

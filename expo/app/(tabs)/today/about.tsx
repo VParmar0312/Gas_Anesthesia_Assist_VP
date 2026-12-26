@@ -225,7 +225,7 @@ function SettingsForm() {
         {logView(p.role).acgme ? (
           <View style={{ gap: 8 }}>
             {residency ? (
-              <Txt muted size={15}>
+              <Txt muted role="body">
                 {`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))}`}
               </Txt>
             ) : null}
@@ -253,7 +253,7 @@ function SettingsForm() {
                 .catch((e) => setFailure(e.message));
           }}
         />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {USE_MODES.find((m) => m.id === p.use)?.firsts ??
             "Choose one to set what comes first on Today and the default view below."}
         </Txt>
@@ -284,7 +284,7 @@ function SettingsForm() {
             placeholder="As on your ACGME list"
           />
           {nameProblem?.key === "homeAttending" ? nameRefusal : null}
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             A new case starts with these until you log one with its own.
           </Txt>
         </Private>
@@ -382,7 +382,7 @@ function SettingsForm() {
           onChange={(v) => update("glove", v)}
         />
         {nativeShell ? (
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {GLOVE_TAB_BAR_NOTICE}
           </Txt>
         ) : null}
@@ -407,7 +407,7 @@ function SettingsForm() {
           }}
         />
         {/* U4.8 fix (copy): what the code does, in at most 20 words; the full rule is in Privacy. */}
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Offers weight, height, age and sex across tools. Never saved; cleared
           on lock, on close and after {awayMinutes} away.
         </Txt>
@@ -418,7 +418,7 @@ function SettingsForm() {
           value={p.haptics ?? "on"}
           onChange={(v) => update("haptics", v)}
         />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Haptics confirm a saved, imported or filed case with a tap; iOS turns
           them off when System Haptics is off in Settings → Sounds & Haptics.
           Glove mode makes every button at least 64 points tall and replaces
@@ -427,7 +427,7 @@ function SettingsForm() {
           dragging; it is remembered, and “Type a value” under any slider
           switches it too.
         </Txt>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Screens slide only when you move between them, and not at all when
           Reduce Motion is on in iOS Settings → Accessibility → Motion.
         </Txt>
@@ -485,7 +485,7 @@ function SettingsForm() {
           {leftOutOf("Backup")}
           <Txt>{lastBackupLine(p.lastBackupAt, today)}</Txt>
           <Txt>{`${PHONE_BACKUP} Before you change phones, make this file and keep it off this phone.`}</Txt>
-          <Txt muted size={13}>{BACKUP_NOTE}</Txt>
+          <Txt muted role="secondary">{BACKUP_NOTE}</Txt>
         </View>
         <Heading>Export & recovery</Heading>
         <Notice caution>
@@ -709,7 +709,7 @@ function SettingsForm() {
             </Txt>
           ) : (
             imageCredits.map((c) => (
-              <Txt key={c.file} size={13}>
+              <Txt key={c.file} role="secondary">
                 {attribution(c)}
               </Txt>
             ))

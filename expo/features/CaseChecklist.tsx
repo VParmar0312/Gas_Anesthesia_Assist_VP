@@ -202,7 +202,7 @@ export default function CaseChecklistView({
   return (
     <>
       <Heading>{`Case checklist (${done.length}/${total})`}</Heading>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {list.curated
           ? `Written for this case from several textbooks read together${deep ? "; each item shows its sources" : ""}.`
           : `Built from this case's setup (${citeList(list.phases[0]?.items[0]?.sources ?? [])}).`}
@@ -280,7 +280,7 @@ export default function CaseChecklistView({
                     onPress={() => toggle(k)}
                   />
                   {deep && list.curated ? (
-                    <Txt muted size={12}>
+                    <Txt muted role="secondary">
                       {citeList(it.sources)}
                     </Txt>
                   ) : null}
@@ -308,16 +308,16 @@ export default function CaseChecklistView({
                 <Highlighted text={d.detail} tone="slate" size={15} />
                 {d.adopted ? (
                   <>
-                    <Txt bold size={15}>
+                    <Txt bold role="body">
                       {d.adopted.basis === "book"
                         ? "Gas follows (book-based)"
                         : "Gas follows"}
                     </Txt>
                     <Highlighted text={d.adopted.text} tone="slate" size={15} />
-                    <Txt muted size={13}>
+                    <Txt muted role="secondary">
                       {d.adopted.why}
                     </Txt>
-                    <Txt muted size={12}>
+                    <Txt muted role="secondary">
                       {citeList(d.adopted.sources)}
                     </Txt>
                   </>
@@ -326,7 +326,7 @@ export default function CaseChecklistView({
             ))}
           </Panel>
         ) : (
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {`The sources differ on ${list.differences.length} points (${list.differences
               .map((d) => d.topic.toLowerCase())
               .join(", ")}); switch to In-depth to see them${

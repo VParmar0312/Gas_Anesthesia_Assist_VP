@@ -23,7 +23,8 @@ test("S-182: the weekly chart row has no fixed height and each bar sits in a 44 
   const column = review.slice(map, end);
   const slot = column.search(/<View style=\{\{ height: 44, width: "100%", justifyContent: "flex-end", alignItems: "center", \}\} >/);
   const bar = column.indexOf("height: Math.max(2, (d.n / most) * 44)");
-  const txt = column.indexOf("<Txt size={12} muted>");
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size={12}`; the 12 pt tag is the label role now (12/17, 600, capped at 2.0x).
+  const txt = column.indexOf('<Txt role="label" muted>');
   assert.ok(slot > 0, "a fixed 44 px slot for the bar");
   assert.ok(slot < bar && bar < txt, "the bar is inside the slot and the label comes after it");
   assert.equal(column.slice(slot, txt).match(/<Txt/g), null, "the fixed-height slot holds no text");

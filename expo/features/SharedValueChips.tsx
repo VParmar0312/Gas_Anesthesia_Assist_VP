@@ -97,7 +97,7 @@ export function SharedValueChip({
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 }}>
       <Chip label={offer.label} runs={<ChipRuns offer={offer} />} onPress={() => fill(offer.fill)} />
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Check against the chart
       </Txt>
       {clear ? <ClearLink /> : null}

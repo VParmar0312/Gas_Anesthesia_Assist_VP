@@ -115,7 +115,7 @@ export function AddToThisCase({
       />
       {picking && !lists.length ? (
         <>
-          <Txt muted size={15}>
+          <Txt muted role="body">
             No checklists of your own yet.
           </Txt>
           <Button

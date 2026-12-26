@@ -361,7 +361,7 @@ function FilingSession({
     return (
       <Screen title="File to ACGME" back>
         <Txt>A sample case can&apos;t be filed.</Txt>
-        <Txt muted size={15}>
+        <Txt muted role="body">
           It shows how Gas logs a case and never counts or goes to ACGME.
         </Txt>
       </Screen>
@@ -389,7 +389,7 @@ function FilingSession({
     return (
       <Screen title={fileTitle(c)} back>
         <Txt>{fileFromLine(c.date, today)}</Txt>
-        <Txt muted size={15}>
+        <Txt muted role="body">
           It stays in your log until then.
         </Txt>
         {edit}
@@ -1017,9 +1017,9 @@ function FilingSession({
       {!resting && native && flow.step === "open" && !site.entryPaths.length ? (
         <Card tone="blue">
           <Txt bold>First time: show Gas the case entry form</Txt>
-          <Txt size={15}>1. Sign in on ACGME&apos;s page below.</Txt>
-          <Txt size={15}>2. Open the form for adding a case.</Txt>
-          <Txt size={15}>
+          <Txt role="body">1. Sign in on ACGME&apos;s page below.</Txt>
+          <Txt role="body">2. Open the form for adding a case.</Txt>
+          <Txt role="body">
             3. Tap the button. Gas checks the form&apos;s labels and options and
             remembers the page on this phone.
           </Txt>
@@ -1031,7 +1031,7 @@ function FilingSession({
         </Card>
       ) : null}
       {pageHere && flow.step === "open" && site.entryPaths.length > 0 && !onEntry ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Open ACGME&apos;s case entry form below; Gas fills it when it loads.
         </Txt>
       ) : null}
@@ -1125,7 +1125,7 @@ function FilingSession({
             </Txt>
           ) : null}
           {pageHere ? (
-            <Txt size={15}>
+            <Txt role="body">
               {listUrl && !onList
                 ? `${pageLoaded ? "" : "ACGME's page can take up to a minute to answer. "}Sign in below if ACGME asks, then tap ${checkTitle} to open your case list. Gas marks the case filed when it finds it.`
                 : site.listPaths?.length
@@ -1152,7 +1152,7 @@ function FilingSession({
           {!flow.held && flow.missed && !flow.seen ? (
             <>
               <AsyncButton title="Not on ACGME" busyTitle="Not on ACGME" subtle action={neverArrived} />
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 If it is on no page of your list, tap Not on ACGME.{" "}
                 {complete && !!reviews && !needsReview(c, reviews)
                   ? "It goes back to Ready to file, and Gas sends it only when you tap Submit in Gas."
@@ -1161,7 +1161,7 @@ function FilingSession({
             </>
           ) : null}
           {flow.held && !flow.seen ? (
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {complete && !!reviews && !needsReview(c, reviews) ? "Not on ACGME moves it to Ready to file." : "With Not on ACGME it stays under To finish."}
             </Txt>
           ) : null}
@@ -1173,14 +1173,14 @@ function FilingSession({
           <Txt
             bold
           >{`${state.status === "changed" ? "Changed since filing" : "Filed"} · ACGME case ${flow.acgmeCaseNumber ?? ""}`}</Txt>
-          <Txt size={15}>
+          <Txt role="body">
             {state.status === "changed"
               ? "Review the existing entry on ACGME. Gas has not changed it."
               : "Gas found this case on your ACGME list."}
           </Txt>
           {opening ? (
             <>
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 Opening the next ready case…
               </Txt>
               <Button subtle title="Stay on this case" onPress={stayHere} />
@@ -1191,7 +1191,7 @@ function FilingSession({
               onPress={() => router.replace(`/file/${next[0]}`)}
             />
           ) : (
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               No other cases are ready to file.
             </Txt>
           )}

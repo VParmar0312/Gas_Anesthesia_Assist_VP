@@ -67,10 +67,10 @@ export default function Anticoagulation() {
                 <Txt>
                   Lab check: <Txt bold>{row.labCheck}</Txt>
                 </Txt>
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   {row.notes}
                 </Txt>
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   {asra5Citation}
                 </Txt>
               </Card>
@@ -92,7 +92,7 @@ export default function Anticoagulation() {
             "Uncertain — verify",
           ]}
         />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Indication alone does not establish a guideline dose category.
         </Txt>
       </Panel>
@@ -224,7 +224,7 @@ export default function Anticoagulation() {
           bleeding and reversal pathways.
         </Txt>
       </Panel>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Temporary scenario only; no patient identifiers. ASRA regional guidance
         is not interchangeable with interventional pain guidance or other
         jurisdictions.

@@ -41,7 +41,7 @@ export function EmptyState({
         <Icon name={icon} size={24} color={c.ink} />
       </View>
       <Txt bold>{title}</Txt>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         {detail}
       </Txt>
       {action ? <Button title={action.title} subtle onPress={action.onPress} /> : null}

@@ -42,7 +42,7 @@ export default function ExportCases() {
     }));
   return (
     <Accordion title="Export cases" tone="slate">
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {/* U3.7 (S-083): the welcome sample is not exported, so it is not counted here. */}
         {/* S-788: a log that could not be read has no count. */}
         {`${error || !logLoaded ? "" : `${withoutSamples(cases).length} cases. `}Exports stay on this device until you share them; choose where they go.`}

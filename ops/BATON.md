@@ -18,8 +18,8 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Last pushed commit | this commit (round 4 records). Before it: 604b52bf (C1.3); main is fast-forwarded to this commit |
 | Last reviewed commit | f634e04e: an independent read of ad6bcd67..f634e04e (C1.R and C1.0) found no code fault and two record faults, fixed in this commit (GAS2-C1-1 written, S-849). C1.1 was reviewed three times as a patch |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 604b52bf (scratch/ultracode/c1/gate/r4b: tests 4,222, e2e 208); e2e can fail once under load and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C1.4 building in scratch/ultracode/wt/c1-4 (with S-854 and the lock-card bar as its step 0). T-C1.2 and T-C1.3 are done |
-| Next step | Craft session c1, round 5: apply C1.4 when its critic and review pass, gate, native check, then the session END (program section 4.8). K1 has not run |
+| Row in hand | T-C1.4 (role sweep) applied; gate and native check next |
+| Next step | Run scripts/gate.sh at this commit; native check of C1.4 on the three simulators; then session C1 END (program §4.8) |
 | Uncommitted intentions | None in the checkout |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md: GAS2-C1-1 to GAS2-C1-5 (review-status wording, long titles at the largest text, three highlighted doses, 1 Jan, bold on crisis pages), then the C0b list, then the C0a list |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |

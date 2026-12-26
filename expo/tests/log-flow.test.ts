@@ -827,7 +827,8 @@ test("U3.3 third fix pass (density): Checklist depth and Save as mine are rows o
   assert.doesNotMatch(sections, /title=\{`Checklist depth · /);
   const depthRow = sections.slice(sections.indexOf("export function DepthRow("), sections.indexOf("export function DepthChoice("));
   assert.match(depthRow, /<Row\s+title="Checklist depth"\s+detail=\{depthNote\(depth, rest\.length\)\}\s+value=\{DEPTH_LABEL\[depth\]\}\s+expanded=\{open\}/);
-  assert.doesNotMatch(sections, /<Txt muted size=\{13\}>\s*\{depthNote/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(sections, /<Txt muted (?:role="\w+"|size=\{13\})>\s*\{depthNote/);
   // Save as mine: a Row, not an outlined button.
   assert.doesNotMatch(save, /<Button\s+subtle\s+title="Save as mine"/);
   assert.match(save, /<Row\s+title="Save as mine"\s+label="Save as mine: this case's checklist"\s+expanded=\{open\}/);

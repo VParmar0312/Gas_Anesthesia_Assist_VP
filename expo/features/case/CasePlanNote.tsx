@@ -51,7 +51,7 @@ export function CasePlanNote({ c }: { c: GasCase }) {
   return (
     <>
       <Heading>Plan note</Heading>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         {
           "From this case’s plan and ACGME fields. Edit it, then copy it where you need it."
         }

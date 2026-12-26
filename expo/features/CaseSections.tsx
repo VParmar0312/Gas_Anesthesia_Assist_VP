@@ -436,7 +436,7 @@ export function CaseSections({
     <>
       {toolSheet}
       {said ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {said}
         </Txt>
       ) : null}
@@ -678,7 +678,7 @@ function BasisLine({ basis }: { basis: string }) {
   const { short, more } = basisParts(basis);
   if (!more)
     return (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {basis}
       </Txt>
     );
@@ -701,14 +701,14 @@ function BasisLine({ basis }: { basis: string }) {
       >
         {/* S-249: iOS never shrinks a row's child by default, so a wrapped line pushed ⓘ out of the card. */}
         <View style={{ flexShrink: 1, minWidth: 0, maxWidth: "100%" }}>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {short}
           </Txt>
         </View>
         <Info size={stacked ? scaledIconSize(16, fontScale) : 16} color={t.muted} strokeWidth={2} style={{ flexShrink: 0 }} />
       </Pressable>
       {open ? (
-        <Txt muted size={12}>
+        <Txt muted role="secondary">
           {more}
         </Txt>
       ) : null}

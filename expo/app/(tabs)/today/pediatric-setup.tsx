@@ -125,7 +125,7 @@ function SizesAndDoses({ age, weight }: { age: string; weight: string }) {
                 bold
               >{`${out[row.key]}${row.unit ? ` ${row.unit}` : ""}`}</Txt>
               {"\n"}
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {pediatricV1Formulas[row.key]}
               </Txt>
             </Txt>
@@ -265,7 +265,7 @@ function PediatricForm({
                   change(setWeight)(String(session.weightKg));
                 }}
               />
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 Check against the chart
               </Txt>
             </>
@@ -284,7 +284,7 @@ function PediatricForm({
             value={weight}
             onChange={change(setWeight)}
           />
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             Zero months is valid. No patient identifiers. Values remain on this
             device until the session is reset; those saved for a case stay with
             that case. Verify before reuse.

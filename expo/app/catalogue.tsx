@@ -150,7 +150,7 @@ export default function Catalogue() {
             }}
           >
             <View style={{ backgroundColor: t.surface, borderRadius: radius.badge, paddingHorizontal: 4 }}>
-              <Txt size={12}>{k}</Txt>
+              <Txt role="label">{k}</Txt>
             </View>
           </View>
         ))}
@@ -159,7 +159,7 @@ export default function Catalogue() {
       {/* C1.3 (T-C1.3, craft program §3.2): the rhythm. Section draws the tiers: {stack.tight} inside one thing,
           {stack.related} between siblings, {stack.section} above a section ({stack.sectionTight} with `tight`). */}
       <Heading>Rhythm and numerals</Heading>
-      <Txt size={13} muted>
+      <Txt role="secondary" muted>
         Tiers: {stack.tight} pt inside one thing, {stack.related} pt between siblings, {stack.section} pt above a section
         ({stack.sectionTight} pt where a control must stay on the first screen).
       </Txt>
@@ -179,13 +179,13 @@ export default function Catalogue() {
         {/* The rounded numeral face is iOS only and opt-in per screen (NumeralFace); this page shows both. */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 12 }}>
           <Txt role="numeralLarge">12/19</Txt>
-          <Txt size={13} muted>
+          <Txt role="secondary" muted>
             system face
           </Txt>
           <NumeralFace>
             <Txt role="numeralLarge">12/19</Txt>
           </NumeralFace>
-          <Txt size={13} muted>
+          <Txt role="secondary" muted>
             rounded on iPhone
           </Txt>
         </View>
@@ -194,7 +194,7 @@ export default function Catalogue() {
       {/* C1.2 (T-C1.2, FLOWLINE-2 §1): the surface model in the scheme this page is drawn in. Each layer is a fill; the
           container line is the palette's containerEdge (0 in light and dark, 1 in increased contrast and OR-dim). */}
       <Heading>Surfaces</Heading>
-      <Txt size={13} muted>
+      <Txt role="secondary" muted>
         Page, surface, raised and floating, each a fill. Container line: {t.containerEdge} pt in this scheme.
       </Txt>
       <Card>
@@ -210,7 +210,7 @@ export default function Catalogue() {
         >
           <Txt>Raised: a fill nested in a surface</Txt>
           <View style={{ height: 1, backgroundColor: t.separator }} />
-          <Txt size={13} muted>
+          <Txt role="secondary" muted>
             Separator: the hairline above this line
           </Txt>
         </View>
@@ -273,7 +273,7 @@ export default function Catalogue() {
               justifyContent: "center",
             }}
           >
-            <Txt size={12}>{k}</Txt>
+            <Txt role="label">{k}</Txt>
           </View>
         ))}
       </View>
@@ -317,7 +317,7 @@ export default function Catalogue() {
       <Field label="Text field" value={text} onChange={setText} />
       <Field label="Number with a unit" value={number} onChange={setNumber} unit="units" keyboard="decimal-pad" />
       <SearchField value={query} onChange={setQuery} />
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Slider, keypad or stepper: follows Preferences (Slider input, Glove mode).
       </Txt>
       <AdaptiveSlider
@@ -406,7 +406,7 @@ export default function Catalogue() {
       </Grid>
 
       <Heading>Primitives</Heading>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Icons by meaning: SF Symbols on the iPhone, the Lucide set here. Sizes 20, 24 and 28.
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>

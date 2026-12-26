@@ -780,7 +780,7 @@ function CapturePage() {
         </Revealed>
       ) : null}
       {note && text.trim() ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {`Kept from ${timeWords(note.at)}.${/\[[A-Z>\d]+\]/.test(text) ? " Names, dates and words Gas does not know were taken out. Check it first." : ""}`}
         </Txt>
       ) : null}
@@ -828,7 +828,7 @@ function CapturePage() {
             onError={setPasteError}
           />
         )}
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {shown && text.trim() && !shown.removed.length
             ? "No identifiers found"
             : "On-device identifier check"}
@@ -1073,7 +1073,7 @@ function CapturePage() {
             ))}
           </RowGroup>
           {/* U2.2b: the set's note sits under it, as a list footer, so its label stays directly above the rows. */}
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             Fills the ACGME fields the template holds; check them before
             logging.
           </Txt>

@@ -359,7 +359,8 @@ test("U3.7 review: the sample says what it is once, in one row under the title, 
   // a real case removes it.
   const card = read("features", "welcome", "WelcomeDemo.tsx").replace(/\s+/g, " ");
   // Fix pass 2 (copy): two short sentences, two lines at 375 pt: made up, never counts, and both ways it goes.
-  assert.match(card, /<Txt muted size=\{15\}> See a made-up case that never counts\. Dismiss it or log a real one and it goes\. <\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(card, /<Txt muted role="body"> See a made-up case that never counts\. Dismiss it or log a real one and it goes\. <\/Txt>/);
   assert.doesNotMatch(card, /removes the sample|Dismiss on that page/);
   assert.match(card, /title="Try the sample note"/);
   assert.doesNotMatch(card, /Delete it afterwards|Tap Build and/);

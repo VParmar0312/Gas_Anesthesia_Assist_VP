@@ -229,7 +229,7 @@ export default function CaseImport() {
       {note ? <AtTop key={taps} say={note} below={12}><Notice><WholeTxt less={CARD}>{note}</WholeTxt></Notice></AtTop> : null}
       {!read ? (
         <Card>
-          <WholeTxt less={CARD} muted size={13}>
+          <WholeTxt less={CARD} muted role="secondary">
             Choose or paste a spreadsheet or another app’s export (CSV or tab-separated, with a header row). It stays on this phone and is never saved: columns such as name, MRN or date of birth are dropped without being read, and every other cell is checked for identifiers. You see every row before anything is added.
           </WholeTxt>
           <AsyncButton
@@ -265,11 +265,11 @@ export default function CaseImport() {
             <WholeTxt less={CARD} bold>
               {counts}
             </WholeTxt>
-            {dropped.length ? <WholeTxt less={CARD} size={13}>{`Columns dropped unread: ${dropped.join(", ")}`}</WholeTxt> : null}
+            {dropped.length ? <WholeTxt less={CARD} role="secondary">{`Columns dropped unread: ${dropped.join(", ")}`}</WholeTxt> : null}
             {findings.length ? (
-              <WholeTxt less={CARD} size={13}>{`Removed from other cells: ${describeRemoved(findings)}`}</WholeTxt>
+              <WholeTxt less={CARD} role="secondary">{`Removed from other cells: ${describeRemoved(findings)}`}</WholeTxt>
             ) : null}
-            <WholeTxt less={CARD} muted size={13}>
+            <WholeTxt less={CARD} muted role="secondary">
               {fromGas
                 ? "Read as a case list exported from Gas."
                 : `Read as: ${read.columns
@@ -277,21 +277,21 @@ export default function CaseImport() {
                     .map((c) => `${c.header} → ${c.as}`)
                     .join(", ")}`}
             </WholeTxt>
-            {read.because ? <WholeTxt less={CARD} muted size={13}>{`Read as ${read.because.order} first, because of ${read.because.written}.`}</WholeTxt> : null}
+            {read.because ? <WholeTxt less={CARD} muted role="secondary">{`Read as ${read.because.order} first, because of ${read.because.written}.`}</WholeTxt> : null}
           </Card>
           </AtTop>
           {read.question ? <DatesQuestion {...read.question} answer={read.order} onAnswer={(order) => (order === read.order ? undefined : readList(read.text, order))} /> : null}
           {asks && !open && adding.length + can.length ? (
             <OnAcgmeQuestion n={adding.length + can.length} here={can.length} doubt={doubtLine(adding.map(asListed))} answer={answer} onAnswer={say} />
           ) : null}
-          {left ? <WholeTxt muted size={13}>{left}</WholeTxt> : null}
+          {left ? <WholeTxt muted role="secondary">{left}</WholeTxt> : null}
           {read.rows.map((r, i) => {
             const c = asGiven(caseOf(r));
             if (r.skip === "not read")
               return (
                 <Card key={i}>
                   <WholeTxt less={CARD} bold>{`Not read: line ${r.line}`}</WholeTxt>
-                  <WholeTxt less={CARD} muted size={13}>
+                  <WholeTxt less={CARD} muted role="secondary">
                     Its cells do not line up with the header, so none of it was kept. Check its commas and quotes, or log the case yourself.
                   </WholeTxt>
                 </Card>
@@ -301,14 +301,14 @@ export default function CaseImport() {
               return (
                 <Card key={i}>
                   <WholeTxt less={CARD} bold>{`Skipped (no date): line ${r.line}`}</WholeTxt>
-                  <WholeTxt less={CARD} muted size={13}>Give it a date such as 1 Dec 2026 in the list, or log the case yourself.</WholeTxt>
+                  <WholeTxt less={CARD} muted role="secondary">Give it a date such as 1 Dec 2026 in the list, or log the case yourself.</WholeTxt>
                 </Card>
               );
             if (r.skip === "two days")
               return (
                 <Card key={i}>
                   <WholeTxt less={CARD} bold>{`Unclear date: line ${r.line}`}</WholeTxt>
-                  <WholeTxt less={CARD} muted size={13}>
+                  <WholeTxt less={CARD} muted role="secondary">
                     {`It can be ${r.days!.map((d) => dayTitleIn(d, today)).join(" or ")}. ${open ? "Answer the question above." : "Write the day as 1 Dec 2026 in the list, or log the case yourself."}`}
                   </WholeTxt>
                 </Card>
@@ -327,24 +327,24 @@ export default function CaseImport() {
                 <WholeTxt less={CARD} bold>
                   {`${same.includes(r) ? "Left out: " : r.skip && !anyway.includes(r) ? (here === "left" ? "Skipped: " : SKIPPED[here ?? r.skip]) : ""}${title}`}
                 </WholeTxt>
-                <WholeTxt less={CARD} muted size={13}>{facts(c, today, adding.includes(r))}</WholeTxt>
-                {owed.length ? <WholeTxt less={CARD} muted size={13}>{`To check: ${owed.join(", ")}.`}</WholeTxt> : null}
+                <WholeTxt less={CARD} muted role="secondary">{facts(c, today, adding.includes(r))}</WholeTxt>
+                {owed.length ? <WholeTxt less={CARD} muted role="secondary">{`To check: ${owed.join(", ")}.`}</WholeTxt> : null}
                 {adding.includes(r) && r.lost?.length ? (
-                  <WholeTxt less={CARD} muted size={13}>
+                  <WholeTxt less={CARD} muted role="secondary">
                     {`The list’s ${r.lost.join(" and ")} ${r.lost.length > 1 ? "were" : "was"} not kept: Gas takes out what could identify a patient, place names too. Set ${r.lost.length > 1 ? "them" : "it"} when you finish the case.`}
                   </WholeTxt>
                 ) : null}
                 {/* S-390: a row that looks like another case may still be another patient. */}
                 {r.skip === "duplicate" ? (
                   <>
-                    <WholeTxt less={CARD} muted size={13}>
+                    <WholeTxt less={CARD} muted role="secondary">
                       {r.sameAs
                         ? fromGas
                           ? `Same case ID as line ${r.sameAs}.`
                           : `Same as line ${r.sameAs} in the columns Gas reads.`
                         : likeCase("Looks like a case", r.logged?.is) || GONE}
                     </WholeTxt>
-                    {other ? <WholeTxt less={CARD} muted size={13}>{likeCase("It could also be a case", other)}</WholeTxt> : null}
+                    {other ? <WholeTxt less={CARD} muted role="secondary">{likeCase("It could also be a case", other)}</WholeTxt> : null}
                     {open ? null : (
                       <CardCheck
                         label="Another patient: add it"
@@ -355,12 +355,12 @@ export default function CaseImport() {
                     )}
                   </>
                 ) : null}
-                {here === "left" ? <WholeTxt less={CARD} muted size={13}>{LEFT}</WholeTxt> : null}
-                {lineNow && !alike ? <WholeTxt less={CARD} muted size={13}>{lineNow}</WholeTxt> : null}
+                {here === "left" ? <WholeTxt less={CARD} muted role="secondary">{LEFT}</WholeTxt> : null}
+                {lineNow && !alike ? <WholeTxt less={CARD} muted role="secondary">{lineNow}</WholeTxt> : null}
                 {/* S-434: said, never decided here: two patients may well have the same operation on one day. */}
                 {alike ? (
                   <>
-                    <WholeTxt less={CARD} muted size={13}>{lineNow ? lineNow : its?.line && alike !== CHANGED && alike !== GONE ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
+                    <WholeTxt less={CARD} muted role="secondary">{lineNow ? lineNow : its?.line && alike !== CHANGED && alike !== GONE ? `${alike}. Line ${its.line} looks like it too.` : alike}</WholeTxt>
                     {open ? null : (
                       <CardCheck
                         label="Same case: leave it out"
@@ -371,9 +371,9 @@ export default function CaseImport() {
                     )}
                   </>
                 ) : null}
-                {twin ? <WholeTxt less={CARD} muted size={13}>{`Line ${twin.line} is left out as the same case too.`}</WholeTxt> : null}
+                {twin ? <WholeTxt less={CARD} muted role="secondary">{`Line ${twin.line} is left out as the same case too.`}</WholeTxt> : null}
                 {stays.includes(r) ? (
-                  <WholeTxt less={CARD} muted size={13}>{`Stays as it is: ${why(r)}.`}</WholeTxt>
+                  <WholeTxt less={CARD} muted role="secondary">{`Stays as it is: ${why(r)}.`}</WholeTxt>
                 ) : null}
                 {answer === "Some" && (adding.includes(r) || can.includes(r)) ? (
                   <CardCheck
@@ -386,11 +386,11 @@ export default function CaseImport() {
               </Card>
             );
           })}
-          {open ? <WholeTxt muted size={13}>Answer the question about the dates to go on.</WholeTxt> : null}
+          {open ? <WholeTxt muted role="secondary">Answer the question about the dates to go on.</WholeTxt> : null}
           {asks && !open && !answer && adding.length + can.length ? (
-            <WholeTxt muted size={13}>{`Answer the question above to ${adding.length ? "add" : "mark"} them.`}</WholeTxt>
+            <WholeTxt muted role="secondary">{`Answer the question above to ${adding.length ? "add" : "mark"} them.`}</WholeTxt>
           ) : null}
-          {asks && answer && can.length && !adding.length && !mark.length ? <WholeTxt muted size={13}>Nothing to add or to mark.</WholeTxt> : null}
+          {asks && answer && can.length && !adding.length && !mark.length ? <WholeTxt muted role="secondary">Nothing to add or to mark.</WholeTxt> : null}
           {!open && (adding.length || mark.length) ? (
             <AsyncButton
               title={go}

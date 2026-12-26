@@ -368,7 +368,7 @@ export function ShiftReminderSettings() {
   const [silent, setSilent] = useSilent(on, setShiftAgain);
   if (!native)
     return (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         End-of-shift reminder: on the phone, Gas can remind you to log the
         day&apos;s cases on weekdays, at a time you pick.
       </Txt>
@@ -435,10 +435,10 @@ export function ShiftReminderSettings() {
       ) : null}
       {note ? (
         <Revealed key={note} say={note}>
-          <Txt size={13}>{note}</Txt>
+          <Txt role="secondary">{note}</Txt>
         </Revealed>
       ) : (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           On weekdays, only when Gas holds cases not logged yet. It says how
           many and nothing else.
         </Txt>

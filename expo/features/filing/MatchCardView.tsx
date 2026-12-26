@@ -61,13 +61,13 @@ function Row({
       }
     >
       <Txt bold>{heading}</Txt>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {row.why ?? show(row.onPage)}
       </Txt>
-      {row.next ? <Txt size={15}>{row.next}</Txt> : null}
+      {row.next ? <Txt role="body">{row.next}</Txt> : null}
       {offer && onSpelling ? (
         <>
-          <Txt size={15}>{offered(row, offer)}</Txt>
+          <Txt role="body">{offered(row, offer)}</Txt>
           <AsyncButton title="Use ACGME's spelling" label={`Use ACGME's spelling for ${row.label}`} disabled={taking} action={() => onSpelling(offer)} />
         </>
       ) : null}
@@ -138,10 +138,10 @@ export default function MatchCardView({
   return (
     <View style={{ gap: 8 }} accessibilityLabel={`Match card for ${caseId}`}>
       <Card tone={card.ready ? "green" : "amber"}>
-        <Txt bold size={17}>
+        <Txt role="cardTitle">
           {card.summary}
         </Txt>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {card.ready
             ? `${caseId}: every field on ACGME's page reads back as Gas filled it${told.length ? ", except what is shown below" : ""}.`
             : `${caseId}: set or check the fields below on ACGME's page. Gas sees what you pick or tick there. After any other change, tap Read the page again.`}
@@ -150,7 +150,7 @@ export default function MatchCardView({
       {replaced.length ? (
         <Card>
           {replaced.map((r) => (
-            <Txt key={`${r.field}|${r.gas.join()}|${r.acgme.join()}`} size={15}>
+            <Txt key={`${r.field}|${r.gas.join()}|${r.acgme.join()}`} role="body">
               {`ACGME's spelling: ${r.acgme.join(", ")}${r.gas.length ? `, for ${r.gas.join(", ")}` : ""}`}
               {r.kept === false ? ". Gas could not save this for your next cases." : ""}
             </Txt>
@@ -189,7 +189,7 @@ export default function MatchCardView({
         </ScreenFooter>
       ) : null}
       <Button subtle disabled={submitting} title="Read the page again" onPress={onReadAgain} />
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {independence}
       </Txt>
     </View>

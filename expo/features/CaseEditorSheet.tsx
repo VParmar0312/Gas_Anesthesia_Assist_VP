@@ -269,7 +269,7 @@ export function CaseEditorSheet({
   const question = (
     <View accessibilityLiveRegion="polite">
       <Txt bold>Discard your changes?</Txt>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         Only the edits in this window will be lost. Saved cases stay
         unchanged.
       </Txt>

@@ -58,7 +58,7 @@ export function AskAfterLog({ caseId, where, say }: { caseId?: string; where?: "
           }
         >
           <Field label={`Something ${attending} asks for`} value={text} onChange={(v) => afterLog.change({ text: v })} multiline autoFocus={web} inputRef={field} />
-          <Txt muted size={13}>{PREF_HINT}</Txt>
+          <Txt muted role="secondary">{PREF_HINT}</Txt>
         </CaseEditorSheet>
       ) : null}
     </>

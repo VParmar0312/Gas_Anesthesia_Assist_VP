@@ -30,27 +30,27 @@ export default function AiAsk({ feature }: { feature: AiFeatureId }) {
     return (
       <Card>
         <Txt bold>Suggestions for this case</Txt>
-        <Txt size={15}>
+        <Txt role="body">
           Gas can suggest checklist items, missing log fields and calculators
           from your plan. Your call: nothing is sent unless you allow it.
         </Txt>
         <View style={{ gap: 4 }}>
-          <Txt size={15}>{`What is sent: ${f.sends}`}</Txt>
-          <Txt size={15}>{`Where it goes: ${f.to}`}</Txt>
-          <Txt size={15}>{`What is kept: ${f.kept}`}</Txt>
+          <Txt role="body">{`What is sent: ${f.sends}`}</Txt>
+          <Txt role="body">{`Where it goes: ${f.to}`}</Txt>
+          <Txt role="body">{`What is kept: ${f.kept}`}</Txt>
         </View>
         <AsyncButton
           title="Allow suggestions"
           action={() => aiConsentStore.update((c) => grant(c, f))}
         />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           You can stop this any time in Preferences.
         </Txt>
       </Card>
     );
   if (!account.available)
     return (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Suggestions need an account, and sign-in is not available in this version.
         The plan is read on this phone as usual.
       </Txt>

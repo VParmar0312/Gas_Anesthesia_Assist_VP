@@ -235,7 +235,7 @@ export default function OperatingRoom() {
         </RoomRow>
         {early ? <Txt muted>{meta}</Txt> : null}
         {/* S-442: the next case takes the place of the one just logged, and the list of the day is far below it. */}
-        {doneToday.length ? <Txt muted size={15}>{loggedLine(doneToday, today)}</Txt> : null}
+        {doneToday.length ? <Txt muted role="body">{loggedLine(doneToday, today)}</Txt> : null}
         {activeEvents}
         {earlierEvents}
         <StoreUnread store={crisisStore} />
@@ -439,11 +439,11 @@ function RoomRow({ children }: { children: React.ReactNode }) {
             }
           />
           {failed ? <Notice error appear>{failed}</Notice> : null}
-          <Txt muted size={15}>
+          <Txt muted role="body">
             Auto dims this tab whenever Gas is dark.
           </Txt>
           {nativeShell ? (
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {GLOVE_TAB_BAR_NOTICE}
             </Txt>
           ) : null}

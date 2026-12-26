@@ -34,14 +34,14 @@ export function ConnectSchedule() {
   const deps = feedDeps();
   if (!deps.links)
     return (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Calendar links connect in the iPhone app, where the link is kept in the
         Keychain. Here, import a calendar file below.
       </Txt>
     );
   return (
     <View style={{ gap: 12 }}>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Paste the subscription link from QGenda, Amion, Google or Outlook. Gas
         reads it on this phone; nothing is sent anywhere else, and event details
         and anything that looks like patient information are left out.
@@ -71,7 +71,7 @@ export function ConnectSchedule() {
         <Card>
           <Txt bold>{previewLine(preview)}</Txt>
           {previewDays(preview.shifts, today).map((d) => (
-            <Txt key={d.date} size={15}>
+            <Txt key={d.date} role="body">
               {d.text}
             </Txt>
           ))}
@@ -93,7 +93,7 @@ export function ConnectSchedule() {
         data.feeds.map((f) => (
           <Card key={f.id}>
             <Txt bold>{f.label}</Txt>
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {feedStatus(f, today)}
             </Txt>
             <AsyncButton

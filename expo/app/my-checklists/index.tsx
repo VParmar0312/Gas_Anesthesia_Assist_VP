@@ -87,7 +87,7 @@ export default function MyChecklists() {
             onChange={setNewItems}
             multiline
           />
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             A line ending in “:” starts a phase (“Before:”, “Induction:”).
             Names, dates and record numbers are removed on this phone before
             anything is saved.
@@ -140,7 +140,7 @@ export default function MyChecklists() {
                 title={`${locked ? lockedTitle(lists, l) : l.title} · ${progressText(d, n)}`}
                 onPress={() => router.push(`/my-checklists/${l.id}`)}
               />
-              {locked ? null : <Txt muted size={13}>
+              {locked ? null : <Txt muted role="secondary">
                 {[
                   usageLine(u),
                   l.versionOf && tagLine(l) ? `Version for ${tagLine(l)}` : "",
@@ -170,14 +170,14 @@ export default function MyChecklists() {
       {favorites.length ? (
         favorites.map((e) => <RelatedRow key={e.id} entry={e} />)
       ) : (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Tap the star at the top of a case setup to keep it here.
         </Txt>
       )}
       </Private>
       <Private>
       <Heading>Import a checklist</Heading>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Paste one item per line. A line ending in “:” starts a section (“Room:”,
         “Drugs:”). Bullets, numbers and checkboxes are removed. Names, dates and
         record numbers are removed on this phone before anything is saved.

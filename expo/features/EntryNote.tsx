@@ -103,11 +103,11 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
   if (draft === null)
     return note ? (
       <Card tone="slate">
-        <Txt bold size={15}>
+        <Txt bold role="body">
           Your note
         </Txt>
         <Txt>{note.text}</Txt>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {`Saved ${savedDay(note.updatedAt)} · on this phone only`}
         </Txt>
         <Button title="Edit note" subtle onPress={() => setDraft(note.text)} />
@@ -123,7 +123,7 @@ export function EntryNoteCard({ entryId }: { entryId: string }) {
         // S-008 review: the header icon opens this field; focus moves to it so VoiceOver says what opened.
         autoFocus
       />
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {`On this phone only, never a patient detail. ${draft.length} of ${MAX_NOTE} characters.`}
       </Txt>
       {check.findings.length > 0 && (

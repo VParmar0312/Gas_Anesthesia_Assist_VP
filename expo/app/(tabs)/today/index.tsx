@@ -148,7 +148,7 @@ function SizedSkeleton({ words, label }: { words: string; label: string }) {
         importantForAccessibility="no-hide-descendants"
         style={{ opacity: 0 }}
       >
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {words}
         </Txt>
       </View>
@@ -348,7 +348,7 @@ function TodayMore() {
             onPress={() => router.push("/(tabs)/log")}
           >
             {/* S-044: the same title, value, caption roles as This week beside it. */}
-            <Txt bold size={13}>
+            <Txt bold role="secondary">
               Pace
             </Txt>
             {/* U3.8 fix: the ring and its percent wait for the case log too, so a slow read never shows 0%. */}
@@ -359,7 +359,7 @@ function TodayMore() {
               </ChartRow>
             ) : null}
             {paceLoaded ? (
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {unread.pace ? NOT_COUNTED : pace ? paceWords(pace) : "Set your residency start"}
               </Txt>
             ) : (
@@ -370,14 +370,14 @@ function TodayMore() {
                 label="Loading pace"
               />
             )}
-            {pace && paceLoaded && unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
+            {pace && paceLoaded && unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
           </StatCard>
         ) : null}
         <StatCard
           hint="Opens Weekly review."
           onPress={() => router.push("/weekly-review")}
         >
-          <Txt bold size={13}>
+          <Txt bold role="secondary">
             This week
           </Txt>
           {weekUnread ? null : (
@@ -386,7 +386,7 @@ function TodayMore() {
             </ChartRow>
           )}
           {loaded && filingLoaded ? (
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {weekUnread
                 ? NOT_COUNTED
                 : acgme
@@ -399,7 +399,7 @@ function TodayMore() {
               label="Loading this week"
             />
           )}
-          {!weekUnread && unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
+          {!weekUnread && unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
         </StatCard>
       </View>
     </View>
@@ -566,7 +566,7 @@ function UseQuestion() {
       {/* Z-02e: Skip sits beside the question, so at 375×667 every choice and Skip clear the tab bar. */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Txt bold size={17}>
+          <Txt role="cardTitle">
             How will you use Gas?
           </Txt>
         </View>
@@ -579,7 +579,7 @@ function UseQuestion() {
           }
         />
       </View>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         Only the order changes; nothing is hidden. Preferences changes it later.
       </Txt>
       <RowGroup>

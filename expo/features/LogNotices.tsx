@@ -101,7 +101,7 @@ export default function LogNotices() {
           <Txt
             bold
           >{`${mismatched.length} case${mismatched.length === 1 ? "" : "s"}: year in program differs from your residency dates`}</Txt>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {`Counted from your residency start (${dateTitle(residency.start)}). Fixing changes only your copy in Gas; check the same cases on ACGME yourself.`}
           </Txt>
           <Button
@@ -116,11 +116,11 @@ export default function LogNotices() {
               .map((c) => (
                 <Txt
                   key={c.caseId}
-                  size={13}
+                  role="secondary"
                 >{`${dayTitleIn(c.date, today)} · ${c.caseId} · year ${c.yearInProgram} → ${expectedYear(residency, c.date)}`}</Txt>
               ))}
           {showMismatches && mismatched.length > 20 ? (
-            <Txt muted size={13}>{`${mismatched.length - 20} more`}</Txt>
+            <Txt muted role="secondary">{`${mismatched.length - 20} more`}</Txt>
           ) : null}
           <Button
             title="Fix my year"

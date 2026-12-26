@@ -67,11 +67,11 @@ export default function AttendingCard() {
       {top.length ? (
         <View style={{ gap: 8 }}>
           <RowGroup>{top.map((t) => <Row key={t} title={t} />)}</RowGroup>
-          <Txt muted size={13}>Ticked on the most cases, then the newest.</Txt>
+          <Txt muted role="secondary">Ticked on the most cases, then the newest.</Txt>
         </View>
       ) : null}
       <Field label="Add a preference" value={text} onChange={setText} multiline />
-      <Txt muted size={13}>{PREF_HINT}</Txt>
+      <Txt muted role="secondary">{PREF_HINT}</Txt>
       <AsyncButton
         title="Save preference"
         disabled={!text.trim()}
@@ -118,7 +118,7 @@ export default function AttendingCard() {
           {rename !== null ? (
             <>
               <Field label="Attending" value={rename} onChange={setRename} />
-              <Txt muted size={13}>Only this list changes. It shows on cases with the new name; a list of that name is joined to it.</Txt>
+              <Txt muted role="secondary">Only this list changes. It shows on cases with the new name; a list of that name is joined to it.</Txt>
               <AsyncButton
                 title="Save name"
                 action={async () => {

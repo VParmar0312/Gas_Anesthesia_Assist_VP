@@ -53,16 +53,16 @@ export const MinimumCard = memo(function MinimumCard({
   return (
     <Card>
       <Progress label={r.title} value={r.completed} total={r.minimum} start={r.fromAcgme?.count} owed={openOwed(r)} known={r.status !== "unsure"} labelMaxScale={titleScale} />
-      {r.fromAcgme && <Txt size={13}>{startLine(r.fromAcgme, r.completed, today)}</Txt>}
-      <Txt muted size={13}>
+      {r.fromAcgme && <Txt role="secondary">{startLine(r.fromAcgme, r.completed, today)}</Txt>}
+      <Txt muted role="secondary">
         {paceLine(r, yearCount)}
       </Txt>
       {planned ? (
-        <Txt size={13} bold>
+        <Txt role="secondary" bold>
           {planned}
         </Txt>
       ) : null}
-      {rotation ? <Txt size={13}>{rotation}</Txt> : null}
+      {rotation ? <Txt role="secondary">{rotation}</Txt> : null}
       <View style={large || target ? { gap: 8 } : { flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {r.status === "met" ? null : (
           <Button subtle title="Find cases" label={`Find cases: ${r.title}`} expanded={open} onPress={() => onOpen(r.id)} />
@@ -92,7 +92,7 @@ function WhatFills({ row, templates, onStarter }: { row: PlacedRow; templates: r
     <Appear>
       <View style={{ gap: 8 }}>
         {services.length ? <Txt>{servicesLine(services)}</Txt> : null}
-        {counts.length ? <Txt muted size={13}>{`What counts: ${counts.join("; ")}.`}</Txt> : null}
+        {counts.length ? <Txt muted role="secondary">{`What counts: ${counts.join("; ")}.`}</Txt> : null}
         {starters.length || setups.length ? (
           <View style={{ marginHorizontal: -16 }}>
             <PanelRows>

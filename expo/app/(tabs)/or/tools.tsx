@@ -70,7 +70,7 @@ function ToolListRow({ entry, onPress }: { entry: Entry; onPress: () => void }) 
       })}
     >
       <View style={{ flex: 1, gap: 4 }}>
-        <Txt size={17} bold maxScale={stacked ? titleFitCap(entry.title, room, 17) : undefined}>
+        <Txt role="cardTitle" maxScale={stacked ? titleFitCap(entry.title, room, 17) : undefined}>
           {entry.title}
         </Txt>
         <Text numberOfLines={resultLines(fontScale, false, 2)} {...summaryProps} style={{ ...summaryStyle, color: t.muted }}>

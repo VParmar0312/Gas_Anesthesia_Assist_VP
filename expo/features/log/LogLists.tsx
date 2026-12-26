@@ -79,7 +79,7 @@ export function ToFinishList({
             <Card c={toFinishCard(c, today)} nameAll onPress={() => onOpen(c)} />
             {row?.field && (
               <>
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   {row.question}
                 </Txt>
                 <View
@@ -102,7 +102,7 @@ export function ToFinishList({
         );
       })}
       {cases.length > LIST_SHOWN ? (
-        <Txt muted size={13}>{`${cases.length - LIST_SHOWN} more under Logged`}</Txt>
+        <Txt muted role="secondary">{`${cases.length - LIST_SHOWN} more under Logged`}</Txt>
       ) : null}
     </View>
   );
@@ -128,7 +128,7 @@ function CardList({
         <Card key={c.caseId} c={card(c)} wrap={wrap} onPress={() => onOpen(c)} />
       ))}
       {cases.length > shown ? (
-        <Txt muted size={13}>{`${cases.length - shown} more under Logged`}</Txt>
+        <Txt muted role="secondary">{`${cases.length - shown} more under Logged`}</Txt>
       ) : null}
     </>
   );

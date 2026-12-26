@@ -563,7 +563,8 @@ test("S-203: the preview of a read feed writes each day in words, never YYYY-MM-
 test("S-203: ConnectSchedule draws the preview with previewDays, not the stored day", () => {
   const ui = textOf("features/schedule/ConnectSchedule.tsx").replace(/\s+/g, " ");
   assert.doesNotMatch(ui, /\$\{d\.date\}/);
-  assert.match(ui, /\{previewDays\(preview\.shifts, today\)\.map\(\(d\) => \( <Txt key=\{d\.date\} size=\{15\}> \{d\.text\} <\/Txt> \)\)\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(ui, /\{previewDays\(preview\.shifts, today\)\.map\(\(d\) => \( <Txt key=\{d\.date\} role="body"> \{d\.text\} <\/Txt> \)\)\}/);
 });
 
 test("S-206: every AsyncButton on Connect your schedule is subtle; rotations.tsx keeps the one filled primary", () => {

@@ -88,15 +88,15 @@ export function MessageAttending({ c, staff }: { c: GasCase; staff: string[] }) 
             }}
             multiline
           />
-          <Txt muted size={13}>Leave the patient’s name and numbers out of a text message.</Txt>
+          <Txt muted role="secondary">Leave the patient’s name and numbers out of a text message.</Txt>
           {others.length ? (
             <>
               <Heading>{`What ${attending} prefers`}</Heading>
-              <Txt muted size={13}>Only you see this. It is not in the message.</Txt>
+              <Txt muted role="secondary">Only you see this. It is not in the message.</Txt>
               {others.slice(0, DIGEST).map((t) => (
                 <Txt key={t}>{t}</Txt>
               ))}
-              {others.length > DIGEST ? <Txt muted size={13}>{`and ${others.length - DIGEST} more on their page`}</Txt> : null}
+              {others.length > DIGEST ? <Txt muted role="secondary">{`and ${others.length - DIGEST} more on their page`}</Txt> : null}
             </>
           ) : null}
         </CaseEditorSheet>

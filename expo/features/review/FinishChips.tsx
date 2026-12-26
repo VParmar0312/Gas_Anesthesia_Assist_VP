@@ -54,7 +54,7 @@ export function FinishChips({
   };
   return (
     <View style={inset ? { gap: 8, paddingHorizontal: 16, paddingBottom: 12 } : { gap: 8 }}>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {row.question}
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -71,7 +71,7 @@ export function FinishChips({
       </View>
       {/* A refused write is also named by the storage notice at the top of the review (StoreHealth, Y-07b). */}
       {failed ? (
-        <Txt size={13}>
+        <Txt role="secondary">
           Could not save this answer. Open the case log to finish the case.
         </Txt>
       ) : null}

@@ -217,7 +217,7 @@ export function Panel({
           {title}
         </Text>
         {subtitle && (
-          <Txt size={13} muted>
+          <Txt role="secondary" muted>
             {subtitle}
           </Txt>
         )}
@@ -367,7 +367,7 @@ export function Tile({
       <Txt bold size={tileTitleSize(title)}>
         {title}
       </Txt>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {subtitle}
       </Txt>
     </Pressable>

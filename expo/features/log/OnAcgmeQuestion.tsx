@@ -38,15 +38,15 @@ export function OnAcgmeQuestion({
         labelCap={(row, size) => optionLabelCap(options, row, size)}
         titleCap={(row, size) => wordFitCap([label], row, size)}
       />
-      <WholeTxt muted size={13}>
+      <WholeTxt muted role="secondary">
         Gas has not checked ACGME, so it takes your word. It never offers to file the cases you say are there.
       </WholeTxt>
       {here ? (
-        <WholeTxt muted size={13}>
+        <WholeTxt muted role="secondary">
           {`This is about ${n > here ? `the ${n - here} to add and ` : ""}${here} already in Gas, under Ready to file. No leaves ${here === 1 ? "it" : "them"} there.`}
         </WholeTxt>
       ) : null}
-      {doubt ? <WholeTxt muted size={13}>{doubt}</WholeTxt> : null}
+      {doubt ? <WholeTxt muted role="secondary">{doubt}</WholeTxt> : null}
     </View>
   );
 }

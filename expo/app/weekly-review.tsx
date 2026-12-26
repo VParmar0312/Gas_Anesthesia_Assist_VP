@@ -115,10 +115,10 @@ function BehindRow({
         </View>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
           <ChartValue>{behindBy}</ChartValue>
-          <Txt muted size={13}>behind</Txt>
+          <Txt muted role="secondary">behind</Txt>
         </View>
       </View>
-      <Txt muted size={13}>{need}</Txt>
+      <Txt muted role="secondary">{need}</Txt>
     </View>
   );
 }
@@ -200,7 +200,7 @@ export default function WeeklyReviewScreen() {
   } = useCurrentFilings();
   const unread = useUnread();
   /** S-739: under each count while some cases could not be read. */
-  const short = unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null;
+  const short = unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null;
   const listsUnread = unread.log || !!workspaceError || !!filingError;
   const { acgme } = logView(prefs.role);
   const today = localDate();
@@ -286,7 +286,7 @@ export default function WeeklyReviewScreen() {
                       }}
                     />
                   </View>
-                  <Txt size={12} muted>
+                  <Txt role="label" muted>
                     {DAY[i]}
                   </Txt>
                 </View>
@@ -322,11 +322,11 @@ export default function WeeklyReviewScreen() {
             {changed ? (
               <View style={{ gap: 2 }}>
                 <CountRow label="Changed in Gas after filing" n={changed} />
-                <Txt muted size={13}>Change these on ACGME yourself.</Txt>
+                <Txt muted role="secondary">Change these on ACGME yourself.</Txt>
               </View>
             ) : null}
           </Lines>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             A case counts as filed once Gas finds it on your ACGME case list.
           </Txt>
           {r.firstReady ? (
@@ -414,14 +414,14 @@ export default function WeeklyReviewScreen() {
               </InCard>
             )}
             {finishLoaded && r.toFinish.length > 10 ? (
-              <Txt muted size={13}>{`${r.toFinish.length - 10} more on the Log tab`}</Txt>
+              <Txt muted role="secondary">{`${r.toFinish.length - 10} more on the Log tab`}</Txt>
             ) : null}
           </Section>
 
           <Section>
             <Heading>Behind pace</Heading>
             {residency && !unread.pace ? short : null}
-            {residency && !unread.pace && unread.targets ? <Txt muted size={13}>{TARGETS_UNREAD}</Txt> : null}
+            {residency && !unread.pace && unread.targets ? <Txt muted role="secondary">{TARGETS_UNREAD}</Txt> : null}
             {unread.pace ? (
               <Txt muted>{NOT_COUNTED}</Txt>
             ) : !paceLoaded ? (
@@ -448,7 +448,7 @@ export default function WeeklyReviewScreen() {
                   />
                 ))}
                 {r.behindMore > 0 ? (
-                  <Txt muted size={13}>{`${r.behindMore} more on the Log tab, under Progress`}</Txt>
+                  <Txt muted role="secondary">{`${r.behindMore} more on the Log tab, under Progress`}</Txt>
                 ) : null}
                 {/* S-471, S-542: the number is not behind, but with too few open cases it is not on pace either. */}
                 {r.majorityShort ? <Txt muted>{r.majorityShort}</Txt> : null}

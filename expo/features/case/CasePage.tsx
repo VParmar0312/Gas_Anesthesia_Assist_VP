@@ -177,14 +177,14 @@ export function CasePage({
     <ShownCase.Provider value={c.id}>
     <CaseSay.Provider value={say}>
       {view.header.length ? (
-        <Txt muted size={15}>
+        <Txt muted role="body">
           {view.header.join(" · ")}
         </Txt>
       ) : null}
       {/* U3.7 (S-083): a sample case says so once, under its title, with Dismiss in the same row. */}
       <SampleRow c={c} />
       {/* U2.7: the case is still being built; its suggestions arrive later (D-51: no vendor or model name). */}
-      {c.buildPending ? <Txt muted size={15}>Suggestions pending</Txt> : null}
+      {c.buildPending ? <Txt muted role="body">Suggestions pending</Txt> : null}
       {/* U3.3 third fix pass (hierarchy): a case on ACGME says so first, under the header, above the stage control. */}
       <FiledStatus c={c} />
       {place === "or" ? null : stageRow}
@@ -376,7 +376,7 @@ function CasePrep({
           <Txt bold={!askNames}>
             {prepLeftLine(left)}
           </Txt>
-          {open ? <Txt size={15}>{prepSummary(lines)}</Txt> : null}
+          {open ? <Txt role="body">{prepSummary(lines)}</Txt> : null}
         </View>
         <Chevron size={18} color={t.muted} strokeWidth={2} />
       </Pressable>
@@ -388,7 +388,7 @@ function CasePrep({
       {open
         ? lines.map((l) => (
             <React.Fragment key={l.id}>
-              <Txt size={15} muted={l.done}>
+              <Txt role="body" muted={l.done}>
                 {`${l.done ? "✓ Done" : "○ To do"} · ${l.text}`}
               </Txt>
               {actions[l.id] ?? null}

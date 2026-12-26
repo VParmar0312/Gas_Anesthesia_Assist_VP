@@ -261,7 +261,7 @@ function Photo({ photo }: { photo: BlockPhoto }) {
           resizeMode="cover"
         />
       </Pressable>
-      <Txt size={13}>{photo.caption}</Txt>
+      <Txt role="secondary">{photo.caption}</Txt>
       <Txt size={11} muted>
         {CREDIT}
       </Txt>
@@ -359,13 +359,13 @@ function Scan({ scan }: { scan: BlockScan }) {
           />
         </>
       ) : null}
-      <Txt size={13}>{scan.caption}</Txt>
+      <Txt role="secondary">{scan.caption}</Txt>
       <View style={{ gap: 2 }}>
-        <Txt size={15} bold>
+        <Txt role="body" bold>
           Find on the screen
         </Txt>
         {scan.structures.map((s) => (
-          <Txt key={s} size={15}>
+          <Txt key={s} role="body">
             • {s}
           </Txt>
         ))}
@@ -418,7 +418,7 @@ export default function BlockImages({ set }: { set: BlockImageSet }) {
             onChange={(v) => setSide(v as Side)}
           />
           {side === "Mirrored" && (
-            <Txt size={13} muted>
+            <Txt role="secondary" muted>
               {MIRROR_NOTE}
             </Txt>
           )}
@@ -426,7 +426,7 @@ export default function BlockImages({ set }: { set: BlockImageSet }) {
           {set.scans.map((s) => (
             <Scan key={s.labeled} scan={s} />
           ))}
-          <Txt size={12} muted>
+          <Txt role="secondary" muted>
             Tap an image to open it full screen and pinch to zoom.
           </Txt>
         </Panel>

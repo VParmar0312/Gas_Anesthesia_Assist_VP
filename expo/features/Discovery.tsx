@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { logView } from "../content/onboarding";
 import { useLock, Private } from "./AppLock";
 import { useCaseRouter } from "./case/usePageCase";
@@ -9,8 +9,9 @@ import { Pressable } from "./Pressable";
 import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { ChevronRight, Search } from "../components/ui/icons";
 import { Icon } from "../components/ui/Icon";
+import { OnSurface } from "../components/ui/Card";
 import { catalog, Entry } from "../content/catalog";
-import { categoryIcon, roleTone, typeScale, type Tone } from "../constants/theme";
+import { categoryIcon, radius, roleTone, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
 import {
   asksForPreferences,
@@ -137,6 +138,7 @@ export function EntryRow({
     icon: SymbolName =
       entry.kind === "drug" ? categoryIcon(entry.summary, "pill") : (icons[entry.kind] ?? "book");
   const stacked = stackedRow(fontScale);
+  const nested = useContext(OnSurface);
   // S-731: a word too long even for that draws its line a little smaller. The page's sides take 40, its panel's 32 or its own 37.
   const room = usePageWidth() - (flat ? 72 : 77);
   const fit = (text: string, size: number) => (stacked ? titleFitCap(text, room, size) : undefined);
@@ -152,14 +154,16 @@ export function EntryRow({
       }}
       // C1.2: the boxed row is a fill and no line in light and dark (the 4 pt tone bar went with the line: the row's icon
       // carries the tone); the line returns with the palette's edge (increased contrast, OR-dim).
+      // C1.4 (S-854): inside a Card or a Panel (OnSurface) the boxed row is a step up, `raised` with the nested radius, as
+      // the Accordion's header is there: the surface on the surface had no bounds. Pressed stays the tone's fill.
       style={({ pressed }) => ({
         ...(flat
           ? { paddingVertical: 12, minHeight: 64, opacity: pressed ? 0.75 : 1 }
           : {
               borderWidth: t.containerEdge,
               borderColor: t.line,
-              backgroundColor: pressed ? t.tones[tone].fill : t.surface,
-              borderRadius: 22,
+              backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface,
+              borderRadius: nested ? radius.badge : radius.card,
               borderCurve: "continuous",
               padding: 16,
               minHeight: 82,
@@ -175,22 +179,23 @@ export function EntryRow({
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <IconBox icon={icon} tone={tone} small />
             {!hideKind && (
-              <Txt size={12} muted>
+              <Txt role="label" muted>
                 {entry.kind.toUpperCase()}
               </Txt>
             )}
           </View>
         ) : (
           !hideKind && (
-            <Txt size={12} muted>
+            <Txt role="label" muted>
               {entry.kind.toUpperCase()}
             </Txt>
           )
         )}
-        <Txt size={17} bold numberOfLines={lines && resultLines(fontScale, false, lines)} maxScale={fit(entry.title, 17)}>
+        {/* C1.4: `bold` stays on this card title: the crisis list draws this row, and bold is 700 on a crisis screen (the role's own weight is 600). */}
+        <Txt role="cardTitle" bold numberOfLines={lines && resultLines(fontScale, false, lines)} maxScale={fit(entry.title, 17)}>
           {entry.title}
         </Txt>
-        <Txt size={13} muted maxScale={fit(rowSummary(entry), 13)}>
+        <Txt role="secondary" muted maxScale={fit(rowSummary(entry), 13)}>
           {rowSummary(entry)}
         </Txt>
       </View>
@@ -253,13 +258,13 @@ function CaseHit({
       {stacked ? null : <IconBox icon="notebook" tone={tone} />}
       <View style={{ flex: 1, gap: 4 }}>
         {stacked ? <IconBox icon="notebook" tone={tone} small /> : null}
-        <Txt size={17} bold numberOfLines={titleLines}>
+        <Txt role="cardTitle" numberOfLines={titleLines}>
           {title}
         </Txt>
-        <Txt size={13} muted numberOfLines={detailLines}>
+        <Txt role="secondary" muted numberOfLines={detailLines}>
           {detail}
         </Txt>
-        {expanded && extra && <Txt size={15}>{extra}</Txt>}
+        {expanded && extra && <Txt role="body">{extra}</Txt>}
       </View>
       {stacked ? null : (
         <View style={{ alignSelf: "center" }}>
@@ -443,7 +448,7 @@ function SearchPage() {
           the search to every type. */}
       {!!query && kind !== "all" && (
         <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <Txt muted size={15}>
+          <Txt muted role="body">
             {`Type: ${sentence(kind)}${kind === "drug" && category !== "All classes" ? ` · ${category}` : ""}`}
           </Txt>
           <Button
@@ -458,7 +463,7 @@ function SearchPage() {
       )}
       {!locked && !query && searches.length > 0 && (
         <>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             RECENT SEARCHES · NO PATIENT DETAILS
           </Txt>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -596,7 +601,7 @@ function SearchPage() {
       )}
       {!query && kind === "drug" && (
         <>
-          <Txt bold size={15}>
+          <Txt bold role="body">
             Drug class
           </Txt>
           <ScrollView
@@ -758,7 +763,7 @@ function SearchPage() {
         </>
       )}
       {!!query && count}
-      <Txt muted size={12}>
+      <Txt muted role="secondary">
         Content is bundled for offline access. External sources require a
         connection.
       </Txt>
@@ -824,11 +829,11 @@ function WayRow({
       })}
     >
       <IconBox icon={icon} tone={tone} small />
-      <Txt size={17} bold>
+      <Txt role="cardTitle">
         {title}
       </Txt>
       {detailLines ? (
-        <Txt size={13} muted numberOfLines={detailLines}>
+        <Txt role="secondary" muted numberOfLines={detailLines}>
           {detail}
         </Txt>
       ) : null}
@@ -910,10 +915,10 @@ function ShortcutRow({
       {stacked ? null : <IconBox icon={icon} tone="slate" />}
       <View style={{ flex: 1, gap: 4 }}>
         {stacked ? <IconBox icon={icon} tone="slate" small /> : null}
-        <Txt size={17} bold>
+        <Txt role="cardTitle">
           {title}
         </Txt>
-        <Txt size={13} muted numberOfLines={resultLines(fontScale, false, 1)}>
+        <Txt role="secondary" muted numberOfLines={resultLines(fontScale, false, 1)}>
           {detail}
         </Txt>
       </View>

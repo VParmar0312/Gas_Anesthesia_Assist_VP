@@ -184,7 +184,7 @@ export default function CasePlan() {
     return (
       <Card key={s.id}>
         <Heading>{s.title}</Heading>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {s.hint}
         </Txt>
         {sectionChips(f, s.id).length ? (
@@ -352,7 +352,7 @@ export default function CasePlan() {
       back
     >
       {message ? <Notice caution={message.includes(REMOVED_ON_PHONE)}>{message}</Notice> : null}
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {canSend("plan", consents)
           ? "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save, before the plan is sent for suggestions."
           : "No names, dates of birth or record numbers; anything that looks like one is removed on this phone when you save."}
@@ -405,7 +405,7 @@ export default function CasePlan() {
           {repeats.map(({ it, k }) => (
             <Txt key={k}>{`• ${it.text}`}</Txt>
           ))}
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             Sentences with anything the form cannot hold (No sux, GA ETT,
             history) stay. You can undo this on the case.
           </Txt>
@@ -434,7 +434,7 @@ export default function CasePlan() {
       <AsyncButton title="Save the plan" action={save} />
       <Card>
         <Heading>My phrases</Heading>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Type . and the name in any note to insert the text. One of your
           checklists with a matching title is offered too.
         </Txt>

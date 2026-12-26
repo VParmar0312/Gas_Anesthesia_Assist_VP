@@ -24,7 +24,7 @@ export function CaseRiskScores({ c }: { c: GasCase }) {
     <Details title={`Risk scores for this case (${scores.length})`}>
       {scores.map((s) => (
         <React.Fragment key={s.toolId}>
-          <Txt muted size={15}>
+          <Txt muted role="body">
             {`${s.title}: ${Object.keys(s.answers).length} answered from the plan (${Object.values(
               s.answers,
             )
@@ -64,7 +64,7 @@ export function CaseCalculators({ c }: { c: GasCase }) {
     >
       {links.length ? (
         <>
-          <Txt muted size={15}>
+          <Txt muted role="body">
             {`From the plan: ${evidence.join(", ")}. Calculators that use these open with them filled in.`}
           </Txt>
           {links.map((l) => (
@@ -87,7 +87,7 @@ export function CaseCalculators({ c }: { c: GasCase }) {
           ))}
         </>
       ) : (
-        <Txt muted size={15}>
+        <Txt muted role="body">
           {
             "Add a weight (with kg or lb) or a height to the plan form’s patient note, and the calculators here open with it filled in."
           }
@@ -117,12 +117,12 @@ export function ProcedurePrimer({ id }: { id: string }) {
       />
       {primer ? (
         <>
-          <Txt size={15}>{primer.text}</Txt>
+          <Txt role="body">{primer.text}</Txt>
           {primer.positioning ? (
-            <Txt size={15}>{`Positioning: ${primer.positioning}`}</Txt>
+            <Txt role="body">{`Positioning: ${primer.positioning}`}</Txt>
           ) : null}
           {primer.section ? (
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {primer.section}
             </Txt>
           ) : null}

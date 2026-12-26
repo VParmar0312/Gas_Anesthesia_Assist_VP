@@ -33,7 +33,7 @@ export default function TargetControl({
     return (
       <View style={{ gap: 8 }}>
         {badge ? (
-          <Txt bold size={13}>
+          <Txt bold role="secondary">
             {badge}
           </Txt>
         ) : null}
@@ -54,7 +54,7 @@ export default function TargetControl({
         keyboard="decimal-pad"
       />
       {problem && input.trim() ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {problem}
         </Txt>
       ) : null}

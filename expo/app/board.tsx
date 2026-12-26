@@ -172,7 +172,7 @@ function BoardManager() {
       <Card key={c.caseId} tone={missing.length ? undefined : "green"}>
         <Txt bold>{c.procedure ?? c.caseId}</Txt>
         <AsyncButton title="Move to Plan" action={move} />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Continue there with the same date, details and any matching
           checklists.
         </Txt>
@@ -186,7 +186,7 @@ function BoardManager() {
             />
           ),
         )}
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {[
             c.date,
             ask.has("ageBand") ? null : c.ageBand,
@@ -281,7 +281,7 @@ function BoardManager() {
           onChange={(v) => void update(c.caseId, { site: v })}
         />
         {missing.length ? (
-          <Txt muted size={13}>{`To set: ${missing.join(", ")}`}</Txt>
+          <Txt muted role="secondary">{`To set: ${missing.join(", ")}`}</Txt>
         ) : null}
         {!missing.length && c.date <= today ? (
           <AsyncButton title="Log this case" action={() => logPlanned([p])} />
@@ -324,7 +324,7 @@ function BoardManager() {
       {!lines ? (
         <Card>
           <Txt bold>Paste the OR board</Txt>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             One case per line. The board stays on this phone and is never saved:
             Gas keeps only the procedure, an age band, a known attending and the
             category and technique it suggests. Rooms, times, names and record
@@ -363,7 +363,7 @@ function BoardManager() {
             <Txt
               bold
             >{`${lines.length} case${lines.length === 1 ? "" : "s"} for ${dayTitleIn(date, today)}`}</Txt>
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               {removed.length
                 ? `Removed: ${describeFindings(removed)}. Rooms, times and ages are never kept.`
                 : "Rooms, times and ages are never kept."}
@@ -386,7 +386,7 @@ function BoardManager() {
                   })
                 }
               />
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {[
                   l.ageBand ?? "age band to set",
                   l.attending || "attending to set",

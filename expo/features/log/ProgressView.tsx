@@ -187,7 +187,7 @@ export function ProgressView({
                 <Txt role="numeral">{`${minimums.met.length} of ${rows.length}`}</Txt>
                 <Txt>minimums met</Txt>
               </View>
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {[
                   minimums.short.length && `${minimums.short.length} ${residency ? "behind" : "not met yet"}`,
                   minimums.onPace.length && `${minimums.onPace.length} on pace`,
@@ -202,14 +202,14 @@ export function ProgressView({
             </View>
           </View>
         ) : null}
-        {unread.short ? <Txt muted size={13}>{unread.short}</Txt> : null}
+        {unread.short ? <Txt muted role="secondary">{unread.short}</Txt> : null}
         {/* The deficits' names on the first screen; the rows below are in the same order. */}
         {known && residency && behind.length ? (
-          <Txt size={13}>{`Furthest behind: ${behind.slice(0, 3).map((r) => r.title).join(", ")}.`}</Txt>
+          <Txt role="secondary">{`Furthest behind: ${behind.slice(0, 3).map((r) => r.title).join(", ")}.`}</Txt>
         ) : null}
         {/* K-36a: only with a connected calendar. */}
-        {gap ? <Txt size={13}>{gap}</Txt> : null}
-        <Txt muted size={13}>
+        {gap ? <Txt role="secondary">{gap}</Txt> : null}
+        <Txt muted role="secondary">
           {totals
             ? "A minimum you gave an ACGME total starts from it. The others count your cases in Gas."
             : "Counts are Gas's own, not ACGME's."}
@@ -264,7 +264,7 @@ export function ProgressView({
           {residency && (
             <Txt
               muted
-              size={13}
+              role="secondary"
             >{`Residency ${dateTitle(residency.start)} to ${dateTitle(residencyLastDay(residency))} · ${Math.round(elapsed(residency, today) * 100)}% through · deficits first${residency.years === 4 ? " · Pace starts at CA-1" : ""}`}</Txt>
           )}
           {totals ? <BarKey /> : null}
@@ -291,7 +291,7 @@ export function ProgressView({
         <Txt muted>{NOT_COUNTED}</Txt>
       ) : (
         <>
-          {unread.older ? <Txt muted size={13}>{OLDER_NOT_COUNTED}</Txt> : null}
+          {unread.older ? <Txt muted role="secondary">{OLDER_NOT_COUNTED}</Txt> : null}
           <YearInGas year={year} today={today} />
           <Txt muted>
             {`Open intracerebral procedures${totals?.counts.intracerebral === undefined ? "" : " in Gas"}: ${brain.open} / ${brain.total}${brain.unclassified ? `, ${brain.unclassified} unclassified` : ""}. `}
@@ -312,7 +312,7 @@ function BarKey() {
   const part = (words: string, solid: boolean) => (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <View style={[swatch, solid && { backgroundColor: t.tones.slate.ink }]} />
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {words}
       </Txt>
     </View>

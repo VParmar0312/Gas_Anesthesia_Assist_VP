@@ -34,7 +34,8 @@ test("S-051: the case to-do draws basis lines through BasisLine, not as a raw pa
   assert.match(src, /<BasisLine basis=\{basis\} \/>/);
   assert.doesNotMatch(
     src,
-    /<Txt muted size=\{13\}>\s*\{basis\}\s*<\/Txt>\s*\) : null\}\s*<TodoItem/,
+    // C1.4 (T-C1.4), table procedure: the removed paragraph was written `size=\{13\}`; it stays removed in that form and as a role.
+    /<Txt muted (?:role="\w+"|size=\{13\})>\s*\{basis\}\s*<\/Txt>\s*\) : null\}\s*<TodoItem/,
   );
   assert.match(src, /accessibilityLabel=\{`\$\{short\}\. Sources`\}/);
 });
@@ -46,7 +47,8 @@ test("S-249: a wrapped source line shrinks beside its ⓘ, so the button stays i
   // The text's box may shrink and the icon may not: Yoga's flexShrink is 0 unless set, the web's is 1.
   assert.match(
     row,
-    /<View style=\{\{ flexShrink: 1, minWidth: 0, maxWidth: "100%" \}\}>\s*<Txt muted size=\{13\}>\s*\{short\}\s*<\/Txt>\s*<\/View>\s*<Info [^>]*style=\{\{ flexShrink: 0 \}\}/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    /<View style=\{\{ flexShrink: 1, minWidth: 0, maxWidth: "100%" \}\}>\s*<Txt muted role="secondary">\s*\{short\}\s*<\/Txt>\s*<\/View>\s*<Info [^>]*style=\{\{ flexShrink: 0 \}\}/,
   );
   // The whole line is the button, at least 44 pt tall.
   assert.match(row, /minHeight: 44,/);

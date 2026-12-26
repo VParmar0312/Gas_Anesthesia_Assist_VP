@@ -286,7 +286,8 @@ test("S-175 fix pass (states): a deleted case's page says it was removed and whe
     finish,
     /const entry = removed \? trash\.find\(\(t\) => t\.case\.caseId === c\.draft\.caseId && daysLeft\(t, new Date\(\)\) > 0\) : undefined; const inTrash = !!entry;/,
   );
-  assert.match(finish, /\{removed \? \( <Txt muted size=\{15\}> \{removedLine\(inTrash\)\} <\/Txt> \) : null\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(finish, /\{removed \? \( <Txt muted role="body"> \{removedLine\(inTrash\)\} <\/Txt> \) : null\}/);
   const fn = finish.slice(finish.indexOf("export function FinishCase("));
   assert.ok(fn.indexOf("useStore(trashStore)") > 0, "read in FinishCase");
   assert.ok(fn.indexOf("useStore(trashStore)") < fn.indexOf("return ("), "the hook is read before the one return");

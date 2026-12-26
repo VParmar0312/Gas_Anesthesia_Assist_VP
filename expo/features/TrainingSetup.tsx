@@ -58,7 +58,7 @@ export function ResidencyForm({
         onChange={draft ? (v) => draft[1]({ start, length: v }) : setLength}
       />
       {start.trim() !== "" && !validResidencyStart(start) && (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Use a real date that has already passed, written as year-month-day,
           for example 2026-07-01.
         </Txt>
@@ -108,10 +108,10 @@ export function TrainingQuestion() {
   return (
     <Private fallback={null}>
     <Card tone="slate">
-      <Txt bold size={17}>
+      <Txt role="cardTitle">
         About your training
       </Txt>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         Optional. It sets your pace on the Log tab and in the weekly review, and
         how much of each case checklist shows; the Log tab, Preferences and the
         case page change it later.
@@ -137,7 +137,7 @@ export function TrainingQuestion() {
       {problem ? <Notice error>{`Not saved. ${problem}`}</Notice> : null}
       {p.role === "resident" && <ResidencyForm onSaved={done} draft={dates} />}
       {p.role === "student" && (
-        <Txt muted size={15}>
+        <Txt muted role="body">
           The Log tab keeps a personal log of the cases you take part in,
           without ACGME filing or minimums.
         </Txt>
@@ -153,7 +153,7 @@ export function TrainingQuestion() {
         title={p.role === "resident" ? "Skip" : "Done"}
         onPress={done}
       />
-      <Txt muted size={12}>
+      <Txt muted role="secondary">
         Nothing here is required, and every screen works without it.
       </Txt>
     </Card>

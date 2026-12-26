@@ -45,7 +45,7 @@ function CopyRow({
       }}
     >
       <View style={{ flex: stacked ? undefined : 1, gap: 2 }}>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {label}
         </Txt>
         <Text
@@ -109,7 +109,7 @@ export default function CopyFields({
           />
         ))}
       </RowGroup>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {independence}
       </Txt>
     </>

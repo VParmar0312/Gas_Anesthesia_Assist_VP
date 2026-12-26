@@ -58,7 +58,8 @@ test("U1.8: the glove notice shows only where the native shell is possible, what
     const src = read(...f);
     assert.match(src, /const nativeShell = useNativeShellPossible\(\);/, f.join("/"));
     assert.match(src, /from "\.\.\/\.\.\/\.\.\/services\/shell"/, f.join("/"));
-    assert.match(src, /\{nativeShell \? \(\s*<Txt muted size=\{13\}>\s*\{GLOVE_TAB_BAR_NOTICE\}/, f.join("/"));
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    assert.match(src, /\{nativeShell \? \(\s*<Txt muted role="secondary">\s*\{GLOVE_TAB_BAR_NOTICE\}/, f.join("/"));
   }
   // services/shell.ts is the one module that reads the flag for the shell.
   assert.match(read("services", "shell.ts"), /import \{ useFlags \} from "\.\/flags";/);

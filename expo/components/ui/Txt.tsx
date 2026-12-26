@@ -122,17 +122,34 @@ export function useOnCrisisScreen(): boolean {
   return isCrisisScreen(useContext(NavigationRouteContext)?.name);
 }
 
-/** <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role. */
+/**
+ * <Txt role>: the role's style and cap props at the current text size. The role never becomes the ARIA role.
+ * C1.4: a role takes what a plain size takes. `numberOfLines` cuts the line. `maxScale` is the line's own cap and wins
+ * over the role's (capAt, spread after the role's props), with the Large Content Viewer; on the web the line is then
+ * marked with its cap alone, as a plain size's capped line is, so the text-size emulation takes the line's cap. A
+ * string with a ratio, a range or a number and its unit is drawn by PairTxt in the role's size and weight, so the two
+ * stay together at the largest text sizes; when it is capped (by the role or the line) it keeps the Large Content Viewer. On a crisis screen (`crisis`) it is as a plain size is there: only a ratio
+ * or a range takes that path, and no width is read back.
+ */
 function RoleTxt({
   children,
+  text,
   role,
   color,
   bold = false,
+  numberOfLines,
+  maxScale,
+  crisis,
 }: {
   children: React.ReactNode;
+  /** The children as given, before keepSigns, when they are one string. */
+  text: string | undefined;
   role: TextRole;
   color: string;
   bold?: boolean;
+  numberOfLines?: number;
+  maxScale?: number;
+  crisis: boolean;
 }) {
   const style = useRoleStyle(role);
   const capProps = useRoleProps(role);
@@ -141,8 +158,27 @@ function RoleTxt({
   const heavy = useBoldWeight();
   // C1.3: a role with a cap at this text size (a label, the hero numeral) is read through the Large Content Viewer.
   const viewer = capProps.maxFontSizeMultiplier !== undefined && typeof children === "string" ? largeContent(children) : null;
+  const own = maxScale ? capAt(maxScale) : null;
+  const ownViewer = maxScale && text !== undefined ? largeContent(text) : null;
+  // A capped line with a number and its unit is read large too (the role's cap or the line's own), titled as written.
+  const pairViewer = text !== undefined && (capProps.maxFontSizeMultiplier !== undefined || maxScale) ? largeContent(text) : null;
+  const numeral = role.startsWith("numeral");
+  if (text !== undefined && (hasPair(text) || (!crisis && hasDose(text))))
+    return (
+      <PairTxt
+        {...capProps}
+        {...own}
+        {...pairViewer}
+        text={text}
+        size={style.fontSize ?? textRoles[role].fontSize}
+        style={{ ...style, color, ...(bold ? { fontWeight: heavy } : null), ...(numeral ? face : null) }}
+        weight={bold ? heavy : textRoles[role].fontWeight}
+        still={crisis}
+        numberOfLines={numberOfLines}
+      />
+    );
   return (
-    <Text {...capProps} style={[style, { color }, bold ? { fontWeight: heavy } : null, role.startsWith("numeral") ? face : null]} {...viewer}>
+    <Text {...capProps} style={[style, { color }, bold ? { fontWeight: heavy } : null, role.startsWith("numeral") ? face : null]} {...viewer} numberOfLines={numberOfLines} {...own} {...ownViewer}>
       {children}
     </Text>
   );
@@ -201,7 +237,10 @@ export function Txt({
    * below AX1; the row's spoken name and its page keep the whole text. A reference's summary is never cut.
    */
   numberOfLines?: number;
-  /** S-517: a Dynamic Type cap, so that a line breaks only between words (content/toolLive.ts wordFitCap). Not with `role`. */
+  /**
+   * S-517: a Dynamic Type cap, so that a line breaks only between words (content/toolLive.ts wordFitCap). C1.4: with a
+   * `role` it wins over the role's own cap.
+   */
   maxScale?: number;
 }) {
   const t = useTheme();
@@ -213,7 +252,15 @@ export function Txt({
   // Only a role reads the font scale, so the many plain <Txt> nodes take no window subscription.
   if (role)
     return (
-      <RoleTxt role={role} color={color} bold={bold}>
+      <RoleTxt
+        role={role}
+        color={color}
+        bold={bold}
+        text={typeof given === "string" ? given : undefined}
+        numberOfLines={numberOfLines}
+        maxScale={maxScale}
+        crisis={crisis}
+      >
         {children}
       </RoleTxt>
     );

@@ -148,8 +148,8 @@ export function OlderLog({
         {alike.map(({ r, c }) => (
           <View key={r.id} style={{ gap: 4 }}>
             <WholeTxt bold>{r.procedure}</WholeTxt>
-            <WholeTxt muted size={13}>{about(r)}</WholeTxt>
-            <WholeTxt muted size={13}>
+            <WholeTxt muted role="secondary">{about(r)}</WholeTxt>
+            <WholeTxt muted role="secondary">
               {`Similar case already in your log: ${[c.procedure ?? cardTitle(c), factsLine(asGiven(c), localDate())].join(" · ")}`}
             </WholeTxt>
             <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
@@ -181,7 +181,7 @@ export function OlderLog({
                 labelNode={
                   <View>
                     <WholeTxt less={BOX}>{r.procedure}</WholeTxt>
-                    <WholeTxt less={BOX} muted size={13}>{about(r)}</WholeTxt>
+                    <WholeTxt less={BOX} muted role="secondary">{about(r)}</WholeTxt>
                   </View>
                 }
                 checked={on.includes(r.id)}
@@ -192,7 +192,7 @@ export function OlderLog({
         {answer === "Some" && count > shown ? (
           <Button subtle title={`Show more cases (${shown} of ${count} shown)`} onPress={more} />
         ) : null}
-        {unsaid ? <WholeTxt muted size={13}>{`Answer Same case or Another patient above to go on: ${unsaid} left.`}</WholeTxt> : null}
+        {unsaid ? <WholeTxt muted role="secondary">{`Answer Same case or Another patient above to go on: ${unsaid} left.`}</WholeTxt> : null}
         <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
           <Button
             subtle

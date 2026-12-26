@@ -105,7 +105,7 @@ export function QuickLogSheet({
               </>
             )}
             {(!acgme || !canSave(draft)) && (
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {requiredStatus(draft)}
               </Txt>
             )}
@@ -130,7 +130,7 @@ export function QuickLogSheet({
       {onAcgme ? <Txt>{"Changes Gas's copy, not your ACGME entry"}</Txt> : null}
       <Txt
         muted
-        size={13}
+        role="secondary"
       >{`${draft.caseId} · ${dayTitleIn(draft.date, today)} · year ${draft.yearInProgram}`}</Txt>
       {yearSays ? <StatusRow title={yearSays} /> : null}
       <Txt bold>{summary(draft)}</Txt>

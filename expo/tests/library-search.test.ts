@@ -59,7 +59,8 @@ test("U4.4: while the field has text, nothing but the facet note and the residen
 
 test("U4.4: the type chips and the drug-class row show only with an empty field", () => {
   assert.match(discovery, /\{!query && !root && \(\s*<Choice\s+label="Browse by type"\s+display=\{sentence\}/);
-  assert.match(discovery, /\{!query && kind === "drug" && \(\s*<>\s*<Txt bold size=\{15\}>\s*Drug class/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(discovery, /\{!query && kind === "drug" && \(\s*<>\s*<Txt bold role="body">\s*Drug class/);
   assert.equal(discovery.match(/<Choice\b/g)?.length, 1);
 });
 
@@ -195,9 +196,11 @@ test("S-204: from AX1 the four ways in are one grouped list of rows, Crisis firs
   // named by its visible text; its detail lines come from wayDetailLines.
   const row = discovery.slice(discovery.indexOf("function WayRow("), discovery.indexOf("/** U4.4 (S-088): one reference in the results"));
   assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
-  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*<Txt size=\{17\} bold>\s*\{title\}\s*<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold`; the same 17/25 at 600, now through the cardTitle role.
+  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*<Txt role="cardTitle">\s*\{title\}\s*<\/Txt>/);
   assert.match(row, /const detailLines = wayDetailLines\(fontScale\);/);
-  assert.match(row, /\{detailLines \? \(\s*<Txt size=\{13\} muted numberOfLines=\{detailLines\}>\s*\{detail\}\s*<\/Txt>\s*\) : null\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(row, /\{detailLines \? \(\s*<Txt role="secondary" muted numberOfLines=\{detailLines\}>\s*\{detail\}\s*<\/Txt>\s*\) : null\}/);
   assert.doesNotMatch(row, /accessibilityLabel|ChevronRight|borderWidth|backgroundColor/);
 });
 
@@ -296,7 +299,8 @@ test("U4.4 fix 4 (hierarchy): a Library list row's title takes three lines at mo
   // the whole title.
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
   assert.match(row, /alignItems: lines \? "flex-start" : "center",/, "top-aligned when cut; other screens unchanged");
-  assert.match(row, /<Txt size=\{17\} bold numberOfLines=\{lines && resultLines\(fontScale, false, lines\)\} maxScale=\{fit\(entry\.title, 17\)\}>\s*\{entry\.title\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold`; the same 17/25 at 600, now through the cardTitle role.
+  assert.match(row, /<Txt role="cardTitle" bold numberOfLines=\{lines && resultLines\(fontScale, false, lines\)\} maxScale=\{fit\(entry\.title, 17\)\}>\s*\{entry\.title\}/);
   assert.equal(TITLE_LINES, 3);
   assert.ok(TITLE_LINES > SUMMARY_LINES, "a case row's title may run longer than its detail");
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
@@ -315,7 +319,8 @@ test("U4.4 (lead decision, session 4): every row's summary is its catalog summar
   for (const e of catalog) assert.equal(rowSummary(e), e.summary, e.id);
   const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("function CaseHit("));
   // The row draws that text in one Txt with no line limit (no clamp at any text size), and nothing else of the summary.
-  assert.match(row, /<Txt size=\{13\} muted maxScale=\{fit\(rowSummary\(entry\), 13\)\}>\s*\{rowSummary\(entry\)\}\s*<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(row, /<Txt role="secondary" muted maxScale=\{fit\(rowSummary\(entry\), 13\)\}>\s*\{rowSummary\(entry\)\}\s*<\/Txt>/);
   assert.equal(row.match(/entry\.summary/g)?.length, 1, "the summary is read once, for the drug's class icon");
   assert.match(row, /categoryIcon\(entry\.summary, "pill"\)/);
   assert.doesNotMatch(discovery + fileText("services/librarySearch.ts"), /summaryPreview|previewChars|…`/, "no preview or cut left");
@@ -339,8 +344,10 @@ test("U4.4 fix (large text): result titles, and a case row's title and detail, w
   assert.match(hit, /const \{ fontScale \} = useWindowDimensions\(\);/);
   assert.match(hit, /const titleLines = resultLines\(fontScale, expanded\);/);
   assert.match(hit, /const detailLines = resultLines\(fontScale, expanded, SUMMARY_LINES\);/);
-  assert.match(hit, /<Txt size=\{17\} bold numberOfLines=\{titleLines\}>\s*\{title\}/);
-  assert.match(hit, /<Txt size=\{13\} muted numberOfLines=\{detailLines\}>\s*\{detail\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold`; the same 17/25 at 600, now through the cardTitle role.
+  assert.match(hit, /<Txt role="cardTitle" numberOfLines=\{titleLines\}>\s*\{title\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(hit, /<Txt role="secondary" muted numberOfLines=\{detailLines\}>\s*\{detail\}/);
   assert.doesNotMatch(hit, /numberOfLines=\{(TITLE|SUMMARY)_LINES\}/);
 });
 
@@ -354,7 +361,8 @@ test("U4.4 fix 4 (large text): from AX1 a Library row stacks, a small icon inlin
   assert.match(row, /const stacked = stackedRow\(fontScale\);/);
   assert.match(row, /\{stacked \? null : <IconBox icon=\{icon\} tone=\{tone\} \/>\}/);
   // U4.5 (S-089) hides the kind line on the crisis list (hideKind); the small icon stays.
-  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt size=\{12\} muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{12\}`; the 12 pt tag is the label role now (12/17, 600, capped at 2.0x).
+  assert.match(row, /<IconBox icon=\{icon\} tone=\{tone\} small \/>\s*\{!hideKind && \(\s*<Txt role="label" muted>\s*\{entry\.kind\.toUpperCase\(\)\}/);
   assert.match(row, /\{stacked \? null : \(\s*<View style=\{\{ alignSelf: "center" \}\}>\s*<ChevronRight/);
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   assert.match(hit, /const stacked = stackedRow\(fontScale\);/);
@@ -424,7 +432,8 @@ test("U4.4 fix 6 (rule 2): the other six Library shortcuts are one grouped list 
   assert.match(row, /accessibilityRole="button"\s+onPress=\{onPress\}\s+style=\{\(\{ pressed \}\) => \(\{\s+minHeight: 44,/);
   assert.doesNotMatch(row, /accessibilityLabel|borderWidth|backgroundColor/);
   assert.match(row, /<IconBox icon=\{icon\} tone="slate" \/>/);
-  assert.match(row, /<Txt size=\{17\} bold>\s*\{title\}\s*<\/Txt>\s*<Txt size=\{13\} muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{17\} bold / size=\{13\}`; the same 17/25 at 600, now through the cardTitle role; the same 13/19 text, now through the secondary role.
+  assert.match(row, /<Txt role="cardTitle">\s*\{title\}\s*<\/Txt>\s*<Txt role="secondary" muted numberOfLines=\{resultLines\(fontScale, false, 1\)\}>\s*\{detail\}/);
   assert.match(row, /\{stacked \? null : <ChevronRight size=\{18\} color=\{t\.tones\.slate\.ink\} \/>\}/);
 });
 

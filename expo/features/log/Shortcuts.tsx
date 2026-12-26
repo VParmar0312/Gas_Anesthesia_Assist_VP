@@ -105,7 +105,7 @@ export function Shortcuts({
       {rotation && (
         <Txt
           muted
-          size={13}
+          role="secondary"
         >{`On ${rotation.name} (${rotation.service})`}</Txt>
       )}
       {usual && (

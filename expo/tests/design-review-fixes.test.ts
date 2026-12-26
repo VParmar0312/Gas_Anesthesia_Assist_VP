@@ -163,7 +163,8 @@ test("U1.6b rule 3: every v1 dose on a drug page is drawn by DoseLine, whole or 
     /<DoseLine text=\{v1\.dose\} noHero=\{page\.labelRows\.length > 0 \|\| page\.chipOn !== null\} chip=\{page\.chipOn === "v1" \? chipView : undefined\} \/>/,
   );
   assert.doesNotMatch(drug, /doseLines|\.split\(/);
-  assert.doesNotMatch(drug, /<Txt bold size=\{22\}>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{22\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(drug, /<Txt bold (?:role="\w+"|size=\{22\})>/);
   assert.doesNotMatch(drug, /<Txt bold>\{v1\.dose\}<\/Txt>/);
   const line = flat("features", "DoseLine.tsx");
   assert.match(line, /const hero = useRoleStyle\("numeralLarge"\); const heroProps = useRoleProps\("numeralLarge"\);/);

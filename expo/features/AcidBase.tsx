@@ -96,7 +96,7 @@ export default function AcidBase() {
             setError("");
           }}
         />
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           No process is selected automatically. Respiratory models use explicit
           40 mmHg CO₂ and 24 mmol/L bicarbonate reference constants; acute
           versus chronic is a clinical judgment.

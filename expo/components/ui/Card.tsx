@@ -1,6 +1,6 @@
 import React, { createContext, PropsWithChildren, ReactNode } from "react";
 import { View, useWindowDimensions } from "react-native";
-import { AX1, Tone } from "../../constants/theme";
+import { AX1, radius, Tone } from "../../constants/theme";
 import { AlertCircle } from "./icons";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { s } from "./styles";
@@ -15,7 +15,10 @@ export const OnSurface = createContext(false);
  * containerEdge puts the 1 pt line back in increased contrast and OR-dim. The tone's 4 pt leading bar stays until unit
  * C2.3 decides it with Notice.
  *
- * A surface card; `tone` draws a 4 pt bar in the tone's line colour on the leading edge. U2.3c (S-077, D-60): `icon`
+ * A surface card; `tone` draws a 4 pt bar in the tone's line colour on the leading edge. C1.4: the bar is a straight
+ * strip (ToneBar) clipped to the card's corner, not a left border: a 4 pt border on a radius-22 corner tapered to a
+ * crescent. The content starts 20 pt from the card's leading edge, as it did (12 pt at accessibility sizes). Where the
+ * palette draws the edge (increased contrast, OR-dim) the strip sits inside that 1 pt line and is 3 pt wide. U2.3c (S-077, D-60): `icon`
  * draws that icon (a SymbolGlyph) before the content, hidden from screen readers (the text carries the meaning). An
  * amber card is a caution and always shows the caution icon, so colour is never the only signal: with no icon given it
  * draws CautionGlyph, and callers name it anyway (<SymbolGlyph icon="caution" tone="amber" />) so the source says so.
@@ -41,12 +44,13 @@ export function Card({
           // C1.3 (C1.2's open point): the returned edge is always the palette's line (a tone's line is 1.5:1 in increased
           // contrast); only the 4 pt leading bar keeps the tone's line.
           borderColor: t.line,
-          borderLeftColor: tone ? t.tones[tone].line : t.line,
           borderWidth: t.containerEdge,
-          borderLeftWidth: tone ? 4 : t.containerEdge,
         },
+        // C1.4: the room the leading bar takes, so the content's inset is the one the 4 pt border gave.
+        tone ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,
       ]}
     >
+     {tone ? <ToneBar color={t.tones[tone].line} edge={t.containerEdge} /> : null}
      <OnSurface.Provider value>
       {glyph ? (
         <View
@@ -69,6 +73,33 @@ export function Card({
         children
       )}
      </OnSurface.Provider>
+    </View>
+  );
+}
+/** C1.4: the width of a toned card's leading bar, measured from the card's outer edge. */
+const TONE_BAR = 4;
+/**
+ * C1.4: a toned card's leading bar. A box the size of the card's inside, with the card's inner corner, clips a straight
+ * strip on the leading edge; only the strip is clipped, never the card's content. It takes no touches and no room in
+ * the card's column (absolutely placed), and it is not an accessibility element.
+ */
+function ToneBar({ color, edge }: { color: string; edge: number }) {
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      style={{
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        borderRadius: radius.card - edge,
+        borderCurve: "continuous",
+        overflow: "hidden",
+      }}
+    >
+      <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: TONE_BAR - edge, backgroundColor: color }} />
     </View>
   );
 }

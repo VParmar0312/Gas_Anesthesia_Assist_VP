@@ -154,8 +154,10 @@ test("S-006: a card shows at most four facts from the draft and never an empty o
 
 test("S-044: both Today stat cards open with a title in the same 13-pt bold style", () => {
   const src = source("today");
-  assert.match(src, /<Txt bold size=\{13\}>\s*Pace\s*<\/Txt>/);
-  assert.match(src, /<Txt bold size=\{13\}>\s*This week\s*<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(src, /<Txt bold role="secondary">\s*Pace\s*<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(src, /<Txt bold role="secondary">\s*This week\s*<\/Txt>/);
   assert.doesNotMatch(
     src,
     /: "Pace"\}/,

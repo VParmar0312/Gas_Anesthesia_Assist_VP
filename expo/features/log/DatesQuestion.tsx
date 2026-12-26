@@ -22,7 +22,7 @@ export function DatesQuestion({ written, days, answer, onAnswer }: DateQuestion 
         labelCap={(row, size) => optionLabelCap(options.map(day), row, size)}
         titleCap={(row, size) => wordFitCap([label], row, size)}
       />
-      <WholeTxt muted size={13}>Gas reads every date in the list the same way.</WholeTxt>
+      <WholeTxt muted role="secondary">Gas reads every date in the list the same way.</WholeTxt>
     </View>
   );
 }

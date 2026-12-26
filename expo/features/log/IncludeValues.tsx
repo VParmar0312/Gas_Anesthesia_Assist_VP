@@ -23,7 +23,7 @@ import { wrapUpExtra, wrapUpValuesSpoken, wrapUpValueText, type WrapValue } from
 
 /**
  * The Suggested mark at the value text's size: the sparkle within the cap height, the word on the same 19 pt line
- * (footnote 13/19, the size and leading Txt size={13} draws).
+ * (footnote 13/19, the size and leading the secondary role draws).
  */
 function SuggestedMark({ fontScale }: { fontScale: number }) {
   const ink = roles(useTheme())[provenance.suggested.role].ink;
@@ -62,7 +62,7 @@ export function IncludeValues({ values, lead = "check" }: { values: readonly Wra
         <View key={set[0].field} style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 }}>
           {set.map((v) => (
             <View key={v.field} style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
-              <Txt muted size={13}>
+              <Txt muted role="secondary">
                 {wrapUpValueText(v)}
               </Txt>
               {v.suggested ? <SuggestedMark fontScale={fontScale} /> : null}

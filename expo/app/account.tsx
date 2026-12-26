@@ -183,7 +183,7 @@ export default function AccountScreen() {
           </Txt>
           <Field label="Email address" value={email} onChange={setEmail} />
           {looksInstitutional(email) ? (
-            <Txt muted size={15}>
+            <Txt muted role="body">
               A personal address keeps working after training ends.
             </Txt>
           ) : null}

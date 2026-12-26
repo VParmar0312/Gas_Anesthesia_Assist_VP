@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { stampTitle } from "../utils/dayTitle";
+import { radius } from "../constants/theme";
 
 // U2.3c fix pass (design critic, rules 2 and 8). Room preparation wrote its session start as a numeric date with
 // seconds ("12/18/2026, 3:29:48 PM") and drew each checklist item as a bordered box inside its panel; the lap chole
@@ -38,7 +39,10 @@ test("rule 2: a case setup's tools are rows in their panel, not cards inside it"
   // C1.2 (T-C1.2), table procedure: was `: { borderWidth: 1,` (followed by a 4 pt tone bar). The boxed row is a fill:
   // its line is the palette's edge (0 in light and dark) and it draws no leading bar. The flat row is as it was.
   // C1.3 (T-C1.3), table procedure: the edge's colour was `t\.tones\[tone\]\.line`; it is the palette's line.
-  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,/);
+  // C1.4 (S-854), table procedure: the ground was `pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,`.
+  // Inside a Card or a Panel the boxed row is `raised` with the nested radius; on the page it is the surface and 22.
+  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : nested \? t\.raised : t\.surface, borderRadius: nested \? radius\.badge : radius\.card,/);
+  assert.equal(radius.card, 22);
   const boxed = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
   assert.doesNotMatch(boxed, /borderLeftWidth|borderWidth: \d/);
   // PanelRows: a hairline between rows and no fill or border of its own.

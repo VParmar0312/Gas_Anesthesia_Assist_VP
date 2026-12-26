@@ -54,7 +54,7 @@ export function IdentifierStrip({
             )),
           )
         : null}
-      <Txt size={13} muted>
+      <Txt role="secondary" muted>
         Edit the original above to hide anything missed.
       </Txt>
     </Card>

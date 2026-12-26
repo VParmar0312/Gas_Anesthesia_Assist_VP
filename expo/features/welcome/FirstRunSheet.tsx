@@ -151,10 +151,10 @@ export function FirstRunSheet() {
   if (!open)
     return (
       <Card tone="slate">
-        <Txt bold size={17}>
+        <Txt role="cardTitle">
           About your training
         </Txt>
-        <Txt muted size={15}>
+        <Txt muted role="body">
           Optional. Your year, main site and usual attending, so your first
           real case logs without typing them.
         </Txt>
@@ -251,7 +251,7 @@ export function FirstRunSheet() {
             {/* U3.7 fix pass 2 (density): one line of intro and the three roles on one row, so the Year chips sit
                 fully above the Done bar at 375×667 and the default text size. Where to change it later is the last
                 line of the sheet. */}
-            <Txt muted size={15}>
+            <Txt muted role="body">
               Optional. Fills your first case for you.
             </Txt>
             <Choice
@@ -323,12 +323,12 @@ export function FirstRunSheet() {
               </>
             ) : null}
             {p.role === "student" ? (
-              <Txt muted size={15}>
+              <Txt muted role="body">
                 The Log tab keeps a personal log of the cases you take part in,
                 without ACGME filing or minimums.
               </Txt>
             ) : null}
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               Later: site and attending in Preferences, year on the Log tab.
             </Txt>
           </ScrollView>

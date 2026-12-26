@@ -133,7 +133,12 @@ test("C1.3: the kit's bold is 600, on a role and on a plain Txt, and stays 700 o
   assert.deepEqual(under("app/(tabs)/or/crisis").sort(), ["app/(tabs)/or/crisis/[protocolId].tsx", "app/(tabs)/or/crisis/index.tsx"]);
   // Both of the kit's bold sites take it, and the kit writes no weight of its own for bold.
   assert.equal(txt.split("const heavy = useBoldWeight();").length - 1, 2);
-  assert.ok(txt.includes('bold ? { fontWeight: heavy } : null, role.startsWith("numeral") ? face : null]} {...viewer}>'));
+  // C1.4 (T-C1.4), table procedure: the role's Text ended `... ? face : null]} {...viewer}>`. It now also takes the line
+  // cut and the line's own cap, after the role's props; the bold weight in its style is as it was. A role's line with a
+  // number and its unit (PairTxt) takes the same weight.
+  assert.ok(txt.includes('bold ? { fontWeight: heavy } : null, role.startsWith("numeral") ? face : null]} {...viewer} numberOfLines={numberOfLines} {...own} {...ownViewer}>'));
+  assert.ok(txt.includes("style={{ ...style, color, ...(bold ? { fontWeight: heavy } : null), ...(numeral ? face : null) }}"));
+  assert.ok(txt.includes("weight={bold ? heavy : textRoles[role].fontWeight}"));
   assert.ok(txt.includes('const weight = bold ? heavy : "400";'));
   assert.ok(txt.includes("fontSize: size, lineHeight: lineFor(size), fontWeight: weight };"));
   // 700 is named once in the kit's text file, as the hook's type; the value lives in boldWeight alone.

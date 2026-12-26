@@ -572,7 +572,8 @@ test("S-238: a held case says the same thing in every list, and never ready to f
   assert.match(logTab, /const held = acgme && available \? heldCases\(cases\.data, filing\.data, reviews\) : \[\];/);
   assert.ok(logTab.indexOf("<HeldList") > logTab.indexOf("<WaitingList") && logTab.indexOf("<HeldList") < logTab.indexOf("<ReadyList"));
   assert.match(flat("features/log/LogLists.tsx"), /cases=\{all \|\| !more \? held : held\.slice\(0, READY_SHOWN\)\}/);
-  assert.match(flat("features/case/FinishCase.tsx"), /: held && !waiting \? `In your case log\. \$\{CHECK_LIST\}\.` : "";.*\{c\.loggedAt \? \( checkFirst \? <Txt muted size=\{15\}>\{checkFirst\}<\/Txt> :/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(flat("features/case/FinishCase.tsx"), /: held && !waiting \? `In your case log\. \$\{CHECK_LIST\}\.` : "";.*\{c\.loggedAt \? \( checkFirst \? <Txt muted role="body">\{checkFirst\}<\/Txt> :/);
   assert.match(flat("app/weekly-review.tsx"), /<CountRow label=\{CHECK_LIST\} n=\{r\.notFiled\.toCheck\} \/>/);
 });
 

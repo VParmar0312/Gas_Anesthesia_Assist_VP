@@ -39,7 +39,7 @@ export function AddFromLibrary({
           />
           {picks.map(({ entry, on }) =>
             on ? (
-              <Txt key={entry.id} muted size={13}>
+              <Txt key={entry.id} muted role="secondary">
                 {`On the case: ${entry.title}`}
               </Txt>
             ) : (
@@ -66,7 +66,7 @@ export function AddFromLibrary({
           {query.trim().length >= 2 && !picks.length ? (
             <Txt
               muted
-              size={13}
+              role="secondary"
             >{`Nothing in the Library matches “${query.trim()}”.`}</Txt>
           ) : null}
         </>

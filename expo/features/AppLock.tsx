@@ -294,7 +294,7 @@ export function AppLockSettings() {
   const [note, setNote] = React.useState<string>();
   if (!native)
     return (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         App lock: on the phone, Gas asks for Face ID or the passcode before it
         shows your cases.
       </Txt>
@@ -326,13 +326,13 @@ export function AppLockSettings() {
           }
         />
       ) : null}
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {canLock
           ? "Gas asks before it shows your case log, case pages and the ACGME tab, where your ACGME sign-in stays. Crisis protocols, calculators and the library stay open."
           : "This phone has no Face ID, Touch ID or passcode, so Gas cannot lock. Set a passcode in Settings → Face ID & Passcode."}
       </Txt>
       {note ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {note}
         </Txt>
       ) : null}

@@ -42,7 +42,7 @@ export default function DeidReview({
           ? `Hidden before use: ${describeFindings(review.hidden)}`
           : "No identifiers found"}
       </Txt>
-      <Txt size={13} muted>
+      <Txt role="secondary" muted>
         Highlighted words are hidden. Tap one that is not an identifier to keep
         it; tap it again to hide it.
       </Txt>
@@ -84,10 +84,10 @@ export default function DeidReview({
         )}
       </Text>
       <View style={{ gap: 4 }}>
-        <Txt bold size={15}>
+        <Txt bold role="body">
           What Gas will use
         </Txt>
-        <Txt size={15}>{review.clean}</Txt>
+        <Txt role="body">{review.clean}</Txt>
       </View>
       <Field
         label="Hide something the check missed"

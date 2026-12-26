@@ -30,7 +30,7 @@ export default function TechniqueChips({
   const thirds = width / fontScale >= 360;
   return (
     <View style={{ gap: 8 }}>
-      <Txt size={13}>Technique</Txt>
+      <Txt role="secondary">Technique</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {anesthesiaTypes.map((a) => {
           const on = value.includes(a);

@@ -44,7 +44,7 @@ import { dayRangeIn, dayTitleIn } from "../../../utils/dayTitle";
 /** S-308: why a form's button is off: a finished date that does not exist. Nothing while a date is still being typed. */
 const badDate = (...dates: string[]) =>
   dates.some((d) => d.trim().length >= 10 && !validCaseDate(d)) ? (
-    <Txt muted size={13}>
+    <Txt muted role="secondary">
       Use a real date, written as year-month-day, for example 2026-07-01.
     </Txt>
   ) : null;
@@ -118,7 +118,7 @@ export default function Rotations() {
       <ConnectSchedule />
 
       <Heading>Import a calendar</Heading>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         Export your schedule as an .ics file and choose it, or open it in a text
         app, copy all and paste it here. Rotation names are checked for patient
         identifiers on the way in.

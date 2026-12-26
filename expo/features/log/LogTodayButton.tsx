@@ -109,7 +109,7 @@ export function LogTodayButton({ min = 1 }: { min?: number }) {
       <View style={{ gap: 4 }}>
         {button}
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {parts.detail}
           </Txt>
         </View>

@@ -57,7 +57,7 @@ export const YearInGas = memo(function YearInGas({ year, today }: { year: CaseYe
   return (
     <Card>
       <Txt>{yearWords(year)}</Txt>
-      {year.unfinished ? <Txt muted size={13}>{unfinishedLine(year)}</Txt> : null}
+      {year.unfinished ? <Txt muted role="secondary">{unfinishedLine(year)}</Txt> : null}
       <Pressable
         accessible
         accessibilityRole="image"
@@ -100,7 +100,7 @@ export const YearInGas = memo(function YearInGas({ year, today }: { year: CaseYe
       <View accessibilityLiveRegion="polite" aria-live={Platform.OS === "web" ? "polite" : undefined}>
         <Txt bold>{dayWords(year.days[at], today)}</Txt>
       </View>
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {`A taller mark is more cases. These are your cases in Gas only, not your ACGME log.${year.monthOnly ? ` ${year.monthOnly === 1 ? "1 older case has" : `${year.monthOnly} older cases have`} only a month and ${year.monthOnly === 1 ? "is" : "are"} not shown.` : ""}`}
       </Txt>
     </Card>

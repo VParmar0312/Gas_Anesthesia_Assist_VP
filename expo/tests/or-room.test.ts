@@ -339,7 +339,8 @@ test("S-086 (critic, OR at 375 pt): the batch button's drawn title is one line; 
   assert.match(src, /const parts = batchParts\(group, rows\.length, split\.log\.length, split\.check\.length, incomplete\);/);
   assert.match(
     src,
-    /if \(!parts\.detail\) return button; return \( <View style=\{\{ gap: 4 \}\}> \{button\} <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden> <Txt muted size=\{13\}> \{parts\.detail\} <\/Txt>/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    /if \(!parts\.detail\) return button; return \( <View style=\{\{ gap: 4 \}\}> \{button\} <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden> <Txt muted role="secondary"> \{parts\.detail\} <\/Txt>/,
   );
 });
 

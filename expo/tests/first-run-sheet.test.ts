@@ -145,8 +145,10 @@ test("U3.7 review fix: a site or attending typed in the first-run sheet or in Pr
   assert.match(prefs, /const field = key === "homeSite" \? "Main site" : "Usual attending"; return `\$\{field\} not saved: /);
   assert.doesNotMatch(prefs, /\{nameProblem \? <Notice error>\{nameProblem\}<\/Notice> : null\}/, "not one line under both fields");
   // Fix pass 2 (density, copy): one line of intro; where to change it later is the sheet's last line.
-  assert.match(sheet, /<Txt muted size=\{15\}> Optional\. Fills your first case for you\. <\/Txt>/);
-  assert.match(sheet, /<Txt muted size=\{13\}> Later: site and attending in Preferences, year on the Log tab\. <\/Txt> <\/ScrollView>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+  assert.match(sheet, /<Txt muted role="body"> Optional\. Fills your first case for you\. <\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(sheet, /<Txt muted role="secondary"> Later: site and attending in Preferences, year on the Log tab\. <\/Txt> <\/ScrollView>/);
   assert.doesNotMatch(sheet, /Change them later in Preferences|Preferences and the Log tab change any of it/);
   // S-169: Today's "About your training" card keeps its main site through the same rules: a record-number-like site is
   // refused with the sheet's reason, drawn as the sheet draws it, directly under the Main site field; a plain one is kept.
@@ -188,7 +190,8 @@ test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts 
   // in its list; only Set up opens the sheet, and a swipe down closes it back to the card.
   assert.match(sheet, /const \[open, setOpen\] = useState\(false\);/);
   assert.equal((sheet.match(/setOpen\(true\)/g) ?? []).length, 1);
-  assert.match(sheet, /if \(!open\) return \( <Card tone="slate"> <Txt bold size=\{17\}> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{openSheet\} \/> <Button subtle title="Skip" onPress=\{skip\} \/> <\/Card> \);/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `bold size=\{17\}`; the same 17/25 at 600, now through the cardTitle role.
+  assert.match(sheet, /if \(!open\) return \( <Card tone="slate"> <Txt role="cardTitle"> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{openSheet\} \/> <Button subtle title="Skip" onPress=\{skip\} \/> <\/Card> \);/);
   assert.ok(sheet.indexOf("if (!open)") < sheet.indexOf("<GuardedModal"), "the card comes first; the sheet only when open");
   assert.match(sheet, /onRequestClose=\{close\}/);
   assert.match(sheet, /onAccessibilityEscape=\{close\}/);

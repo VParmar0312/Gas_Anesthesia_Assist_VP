@@ -122,7 +122,8 @@ test("U2.6: Today's sections in first-screen order; the Crisis chip outside the 
 
 test("U2.6: no Next or Tools headings, and a skeleton while the cases load", () => {
   const src = today();
-  assert.doesNotMatch(src, /<Txt muted bold size=\{13\}>\s*Next\s*<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(src, /<Txt muted bold (?:role="\w+"|size=\{13\})>\s*Next\s*<\/Txt>/);
   assert.doesNotMatch(src, /"Tools and favorites"|: "Tools"/);
   assert.doesNotMatch(src, /Loading your cases…/);
   assert.match(flat(src), /\{!loaded \|\| !workLoaded \? \( <Skeleton /);

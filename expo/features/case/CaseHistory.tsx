@@ -75,7 +75,7 @@ export function CaseHistory({
         <React.Fragment key={k}>
           <Txt
             muted
-            size={13}
+            role="secondary"
           >{`${friendlyTime(h.at)} · ${h.added}${h.undone ? " (undone)" : ""}`}</Txt>
           {undo.includes(k) ? (
             <Button
@@ -86,7 +86,7 @@ export function CaseHistory({
           ) : null}
         </React.Fragment>
       ))}
-      {line ? <Txt muted size={13}>{line}</Txt> : null}
+      {line ? <Txt muted role="secondary">{line}</Txt> : null}
       <Button
         danger
         title="Delete this case"

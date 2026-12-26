@@ -10,7 +10,7 @@ export default function HowCasesCount() {
   return (
     <Accordion title="How cases count">
       {/* S-172 fix: the effective date stays YYYY-MM-DD in rules.v1.json; it is drawn in words. */}
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {`${rules.source.title}, effective ${dateTitle(rules.source.effective)}, ${rules.source.sections}. ${independence} Your program director verifies logs.`}
       </Txt>
       {howCasesCount().map((x) => (
@@ -18,7 +18,7 @@ export default function HowCasesCount() {
           <Txt bold>{`${x.label} · ${x.minimum}`}</Txt>
           <Txt
             muted
-            size={13}
+            role="secondary"
           >{`ACGME PR ${x.pr}${x.nestedIn ? ` · counts within "${x.nestedIn}"` : ""}`}</Txt>
           <Txt>{x.countedBy.join("; ")}</Txt>
         </Card>
@@ -27,7 +27,7 @@ export default function HowCasesCount() {
       {rules.countingRules.map((r) => (
         <Txt key={r.id}>{`• ${r.text}${r.pr ? ` (PR ${r.pr})` : ""}`}</Txt>
       ))}
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {rules.countingRulesSource}
       </Txt>
     </Accordion>

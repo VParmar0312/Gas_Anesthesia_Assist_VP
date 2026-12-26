@@ -673,7 +673,8 @@ test("U4.8 fix (typography): the chip's number is the numeral role, its unit lig
 test("U4.8 fix (density): the Preferences helper is short; the full rule lives in Privacy", () => {
   const about = source("preferences").replace(/\s+/g, " ");
   const at = about.indexOf('label="Offer these values in other tools"');
-  const helper = about.slice(at).match(/<Txt muted size=\{13\}> ([^<]*)<\/Txt>/)?.[1].trim() ?? "";
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  const helper = about.slice(at).match(/<Txt muted role="secondary"> ([^<]*)<\/Txt>/)?.[1].trim() ?? "";
   assert.ok(helper.split(" ").length <= 20, `helper is ${helper.split(" ").length} words`);
   // One word for them, the label's (D-108): tools.
   assert.match(helper, /tools/);

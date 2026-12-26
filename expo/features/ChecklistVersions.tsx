@@ -64,20 +64,20 @@ export function GasUpdates({ list }: { list: MyChecklist }) {
       />
       {open ? (
         <>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {`${changes.length} change${changes.length === 1 ? "" : "s"}. Your list changes only when you take a line.`}
           </Txt>
           {changes.map((ch) => (
             <View key={`${ch.kind}|${ch.phase}|${ch.text}`} style={{ gap: 4 }}>
               <View style={row}>
                 <View style={col}>
-                  <Txt muted size={13}>
+                  <Txt muted role="secondary">
                     {`${ch.kind === "added" ? "Gas added" : "Gas removed"} · ${ch.phase}`}
                   </Txt>
                   <Txt>{ch.text}</Txt>
                 </View>
                 <View style={col}>
-                  <Txt muted size={13}>
+                  <Txt muted role="secondary">
                     Your list
                   </Txt>
                   <Txt>{ch.inList ? "Has this line" : "Does not have it"}</Txt>
@@ -159,7 +159,7 @@ export function ListVersions({ list }: { list: MyChecklist }) {
       {open ? (
         <>
           {note ? <Notice caution={note.includes(REMOVED_BEFORE_SAVING)}>{note}</Notice> : null}
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             {list.versionOf && root.id === list.id
               ? // D-83: the list this version came from was deleted; say so instead of naming the version as its own root.
                 `A version${tagLine(list) ? ` for ${tagLine(list)}` : ""}. The list it came from was deleted. A case with this attending or site offers it first.`
@@ -187,7 +187,7 @@ export function ListVersions({ list }: { list: MyChecklist }) {
             value={s}
             onChange={(v) => setSite(v.slice(0, 60))}
           />
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             Staff and places only. Patient names and numbers are removed on this
             phone.
           </Txt>

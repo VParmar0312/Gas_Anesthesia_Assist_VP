@@ -164,7 +164,7 @@ export function WrapUp() {
         ) : null}
         {cards.length > 0 && foot.note ? (
           <View accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
-            <Txt muted size={15}>
+            <Txt muted role="body">
               {foot.note}
             </Txt>
           </View>
@@ -221,7 +221,7 @@ export function WrapUp() {
         <View key={c.id} style={{ gap: 4, paddingTop: 12 }}>
           <View style={{ gap: 2, paddingHorizontal: 16 }}>
             <Txt bold>{c.title}</Txt>
-            <Txt muted size={13}>
+            <Txt muted role="secondary">
               Needs a detail typed in on its case page.
             </Txt>
           </View>
@@ -238,7 +238,7 @@ export function WrapUp() {
             labelNode={
               <View style={{ gap: 2 }}>
                 <Txt>{c.title}</Txt>
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   {included.has(c.id) ? "Owes nothing. Logged when you tap Log." : "Owes nothing."}
                   {wrapUpSuggestedHint(c.values, included.has(c.id))}
                 </Txt>
@@ -294,12 +294,12 @@ export function WrapUp() {
               {/* Fix pass (typography): the question in the label role, the text colour; only the help under it is grey. */}
               <Txt role="label">{q.question}</Txt>
               {!q.options.length ? (
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   Type it on the case page.
                 </Txt>
               ) : null}
               {q.options.length > 0 && q.hint ? (
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   {q.hint}
                 </Txt>
               ) : null}
@@ -319,7 +319,7 @@ export function WrapUp() {
                 </View>
               ) : null}
               {q.options.length > 0 && q.allowOther ? (
-                <Txt muted size={13}>
+                <Txt muted role="secondary">
                   Not listed? Type it on the case page.
                 </Txt>
               ) : null}
@@ -364,7 +364,7 @@ export function WrapUp() {
           </View>
         ))
       ) : storesLoaded ? (
-        <Txt muted size={15}>
+        <Txt muted role="body">
           Nothing to wrap up. Cases you did and have not logged show here.
         </Txt>
       ) : (

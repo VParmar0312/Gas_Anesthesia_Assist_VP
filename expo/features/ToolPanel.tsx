@@ -603,7 +603,7 @@ function ToolResults({
         {axTray ? (
           trayLabel(hero.label)
         ) : (
-          <Txt muted size={15}>
+          <Txt muted role="body">
             {hero.label}
           </Txt>
         )}
@@ -740,7 +740,7 @@ function ToolResults({
           {inTray && axTray ? (
             trayLabel(r.label)
           ) : (
-            <Txt muted size={15}>
+            <Txt muted role="body">
               {r.label}
             </Txt>
           )}
@@ -761,7 +761,7 @@ function ToolResults({
   };
   const longRow = (r: ToolRow) => (
     <View key={rows.indexOf(r)}>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         {r.label}
       </Txt>
       <Text
@@ -799,7 +799,7 @@ function ToolResults({
         {source}
       </Text>
     ) : (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {source}
       </Txt>
     )

@@ -64,7 +64,7 @@ export function StartingTotalsEntry() {
   };
   const reason = (text: string | null | undefined) =>
     text ? (
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {text}
       </Txt>
     ) : null;

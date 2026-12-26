@@ -64,7 +64,7 @@ export default function BlockChecklist() {
         <Txt bold>
           {checked.length} of {blockChecklist.length} confirmed
         </Txt>
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           Barash 9e ch 36; M&M 7e ch 46.
         </Txt>
       </Card>

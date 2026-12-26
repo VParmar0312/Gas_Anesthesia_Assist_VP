@@ -40,10 +40,10 @@ export function WelcomeDemo() {
   const seen = () => void preferencesStore.update((v) => ({ ...v, demoSeen: true })).catch(() => undefined);
   return (
     <Card tone="slate">
-      <Txt bold size={17}>
+      <Txt role="cardTitle">
         See Gas build a case
       </Txt>
-      <Txt muted size={15}>
+      <Txt muted role="body">
         See a made-up case that never counts. Dismiss it or log a real one and
         it goes.
       </Txt>

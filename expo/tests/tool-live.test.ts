@@ -562,10 +562,12 @@ test("U4.6 review (accessibility): at AX1 and up, while a field has focus, the t
   // Compact only on the page, only with focus, only at accessibility sizes (the same AX1 splitResult uses).
   assert.match(panel, /const compact = pin && typing && fontScale >= AX1;/);
   // With a hero: its label is drawn whatever the state (no compact branch around it) and is in its accessibility label.
-  assert.doesNotMatch(panel, /\{compact \? null : \(\s+<Txt muted size=\{15\}>\s+\{hero\.label\}/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; re-aimed so it still guards after the sweep: the line must not come back as a size or as a role.
+  assert.doesNotMatch(panel, /\{compact \? null : \(\s+<Txt muted (?:role="\w+"|size=\{15\})>\s+\{hero\.label\}/);
   assert.match(
     panel,
-    /<View \{\.\.\.hidden\}>\s+\{axTray \? \(\s+trayLabel\(hero\.label\)\s+\) : \(\s+<Txt muted size=\{15\}>\s+\{hero\.label\}\s+<\/Txt>\s+\)\}\s+<\/View>/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+    /<View \{\.\.\.hidden\}>\s+\{axTray \? \(\s+trayLabel\(hero\.label\)\s+\) : \(\s+<Txt muted role="body">\s+\{hero\.label\}\s+<\/Txt>\s+\)\}\s+<\/View>/,
   );
   // U4.6 fix 8: a tray label is the label role, or capped under the answer's size when that is smaller.
   assert.match(
@@ -790,7 +792,8 @@ test("U4.6 fix (accessibility): a tray row's label takes the capped label role a
   assert.match(panel, /const axTray = pin && fontScale >= AX1;/);
   assert.match(
     panel,
-    /\{inTray && axTray \? \(\s+trayLabel\(r\.label\)\s+\) : \(\s+<Txt muted size=\{15\}>\s+\{r\.label\}\s+<\/Txt>\s+\)\}/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{15\}`; the 15 pt line is the body role now (16/23).
+    /\{inTray && axTray \? \(\s+trayLabel\(r\.label\)\s+\) : \(\s+<Txt muted role="body">\s+\{r\.label\}\s+<\/Txt>\s+\)\}/,
   );
 });
 

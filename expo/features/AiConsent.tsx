@@ -41,9 +41,9 @@ export default function AiConsent() {
             <Card key={f.id} tone="slate">
               <Txt bold>{`${f.title}: ${on ? "allowed" : "not allowed"}`}</Txt>
               <View style={{ gap: 4 }}>
-                <Txt size={15}>{`What is sent: ${f.sends}`}</Txt>
-                <Txt size={15}>{`Where it goes: ${f.to}`}</Txt>
-                <Txt size={15}>{`What is kept: ${f.kept}`}</Txt>
+                <Txt role="body">{`What is sent: ${f.sends}`}</Txt>
+                <Txt role="body">{`Where it goes: ${f.to}`}</Txt>
+                <Txt role="body">{`What is kept: ${f.kept}`}</Txt>
               </View>
               {on ? (
                 <AsyncButton

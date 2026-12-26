@@ -23,7 +23,7 @@ export default function ReconcileView({
   return (
     <View style={{ gap: 8 }}>
       <Card tone={needsResolution.length ? "amber" : "green"}>
-        <Txt bold size={17}>
+        <Txt role="cardTitle">
           {`${inLog.length} already in your log · ${newFromAcgme.length} new from ACGME · ${needsResolution.length} to resolve`}
         </Txt>
       </Card>
@@ -35,7 +35,7 @@ export default function ReconcileView({
         >
           <Txt bold>{`${n.caseId} ↔ ACGME ${n.caseNumber}`}</Txt>
           {n.differences.map((d) => (
-            <Txt key={d.label} size={15}>
+            <Txt key={d.label} role="body">
               {`${d.label}: Gas ${d.gas} · ACGME ${d.acgme}`}
             </Txt>
           ))}
@@ -49,13 +49,13 @@ export default function ReconcileView({
       {newFromAcgme.length ? (
         <Card tone="blue">
           <Txt bold>{`${newFromAcgme.length} on ACGME, not in Gas`}</Txt>
-          <Txt muted size={13}>
+          <Txt muted role="secondary">
             Gas takes only the date, age band and body from the list and marks
             them filed; you complete the rest. A Case ID that is not a Gas label
             is never copied.
           </Txt>
           {newFromAcgme.map((r) => (
-            <Txt key={r.caseNumber} size={15}>
+            <Txt key={r.caseNumber} role="body">
               {`ACGME ${r.caseNumber}`}
             </Txt>
           ))}
@@ -67,7 +67,7 @@ export default function ReconcileView({
           {inLog.map((x) => (
             <Txt
               key={x.caseNumber}
-              size={15}
+              role="body"
             >{`${x.caseId} · ACGME ${x.caseNumber}`}</Txt>
           ))}
         </Accordion>
@@ -75,7 +75,7 @@ export default function ReconcileView({
       {!inLog.length && !newFromAcgme.length && !needsResolution.length ? (
         <Notice caution>No cases were found on the ACGME list page.</Notice>
       ) : null}
-      <Txt muted size={13}>
+      <Txt muted role="secondary">
         {independence}
       </Txt>
     </View>

@@ -39,15 +39,15 @@ export default function Labs() {
           tone={g.tone}
           icon="lab"
         >
-          <Txt bold size={13}>
+          <Txt bold role="secondary">
             REFERENCE INTERVAL
           </Txt>
           <Txt>{g.range}</Txt>
-          <Txt bold size={13}>
+          <Txt bold role="secondary">
             INTERPRETATION
           </Txt>
           <Txt>{g.interpretation}</Txt>
-          <Txt bold size={13}>
+          <Txt bold role="secondary">
             LIMITATIONS
           </Txt>
           <Txt muted>{g.limitation}</Txt>

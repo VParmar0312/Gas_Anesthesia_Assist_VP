@@ -68,7 +68,7 @@ export function BatchTitles({ rows, cases, today }: { rows: GasCase[]; cases: Ga
             <View key={c.id} style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", paddingLeft: 16 }}>
               <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: "50%", paddingVertical: 8 }}>
                 <Txt>{name}</Txt>
-                {caseDiff(c, cases) && c.draft.attending ? <Txt muted size={13}>{c.draft.attending}</Txt> : null}
+                {caseDiff(c, cases) && c.draft.attending ? <Txt muted role="secondary">{c.draft.attending}</Txt> : null}
               </View>
               <NotMineButton id={c.id} name={name} />
             </View>
@@ -87,7 +87,7 @@ const shared = rules.countingRules.find((r) => r.id === "two-residents");
 /** The rule as rules.v1.json has it, with its source; the file's own note of where that is kept is left out. */
 export function SharedCaseRule() {
   return shared ? (
-    <Txt muted size={13}>
+    <Txt muted role="secondary">
       {`${shared.text} Source: ${rules.countingRulesSource.replace(/ \(ops\/.*\)$/, "")}.`}
     </Txt>
   ) : null;

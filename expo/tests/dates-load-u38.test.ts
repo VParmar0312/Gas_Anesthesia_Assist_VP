@@ -229,8 +229,10 @@ test("U3.8 fix (rule 3): a minimum behind pace reads as the counts above it, the
   assert.match(review, /r\.behind\.map\(\(b\) => \( <BehindRow key=\{b\.title\} title=\{b\.title\} behindBy=\{b\.behindBy\} need=\{b\.need\} \/>/);
   // Fix (copy): each number is named on screen. The count carries its word, "behind", in the lighter text beside it, and
   // the pace reads "0.8 a month to finish", not a bare "0.8/month".
-  assert.match(review, /<ChartValue>\{behindBy\}<\/ChartValue> <Txt muted size=\{13\}>behind<\/Txt>/);
-  assert.match(review, /<Txt muted size=\{13\}>\{need\}<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(review, /<ChartValue>\{behindBy\}<\/ChartValue> <Txt muted role="secondary">behind<\/Txt>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(review, /<Txt muted role="secondary">\{need\}<\/Txt>/);
   const need = { id: "x", ruleId: "x", title: "x", minimum: 9, completed: 1, missing: 8 };
   assert.equal(needWords({ ...need, perMonth: 0.8 }, "finish"), "0.8 a month to finish");
   assert.equal(needWords({ ...need, perMonth: null }, "finish"), "8 more to finish", "S-558");
@@ -296,7 +298,8 @@ test("U3.8 fix (rule 9): loading blocks keep the loaded order and shape", () => 
   const sized = today.slice(today.indexOf("function SizedSkeleton("), today.indexOf("function StatCard("));
   assert.ok(sized.length > 0, "SizedSkeleton comes before StatCard");
   // The words take space but no pixels and are hidden from VoiceOver and the web's accessibility tree; the bar sits over them.
-  assert.match(sized, /<View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style=\{\{ opacity: 0 \}\} > <Txt muted size=\{13\}> \{words\} <\/Txt> <\/View>/);
+  // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+  assert.match(sized, /<View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style=\{\{ opacity: 0 \}\} > <Txt muted role="secondary"> \{words\} <\/Txt> <\/View>/);
   assert.match(sized, /position: "absolute", left: 0, right: 0, top: 0, bottom: 0,.*<Skeleton widths=\{\["80%"\]\} label=\{label\} \/>/);
   // Each tile's loading caption is sized by the words its loaded caption carries; a count is a figure space, never a 0.
   assert.match(today, /<SizedSkeleton words=\{ residency \? "of minimums on pace" : "Set your residency start" \} label="Loading pace" \/>/);

@@ -102,7 +102,11 @@ test("C1.3: the rounded numeral face is opt-in, iOS only, on five screens, and n
   assert.doesNotMatch(fileText("components/ui/NumeralFace.tsx").replace(/\/\*[\s\S]*?\*\//g, ""), /ui-rounded/);
   // The readers add the face after the role, so the role's own style is as it was.
   assert.ok(flat("components/ui/Row.tsx").includes('numeral ? { ...textRoles.numeral, color: t.text } : { ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] }, numeral ? face : null, { lineHeight: numeral ? countLine : titleLine }, ]}'));
-  assert.ok(flat("components/ui/Txt.tsx").includes('role.startsWith("numeral") ? face : null]} {...viewer}>'));
+  // C1.4 (T-C1.4), table procedure: was `role.startsWith("numeral") ? face : null]} {...viewer}>`. The role's Text also
+  // takes numberOfLines and the line's own cap after it; the face is still added after the role, for a numeral role only,
+  // on the Text and on the role's line with a number and its unit.
+  assert.ok(flat("components/ui/Txt.tsx").includes('role.startsWith("numeral") ? face : null]} {...viewer} numberOfLines={numberOfLines} {...own} {...ownViewer}>'));
+  assert.ok(flat("components/ui/Txt.tsx").includes('const numeral = role.startsWith("numeral");') && flat("components/ui/Txt.tsx").includes("...(numeral ? face : null) }}"));
   assert.ok(flat("features/today/TodayCharts.tsx").includes("style={[large ? textRoles.numeralLarge : textRoles.numeral, { color: t.text }, face]}"));
 });
 
@@ -317,7 +321,10 @@ test("C1.3: what reaches a crisis page through the kit is the title fit, the vie
     assert.ok(fileText(file).includes("largeContent("), file);
   }
   // 3. The edge: a Card's returned edge is the palette's line.
-  assert.ok(flat("components/ui/Card.tsx").includes("borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line : t.line,"));
+  // C1.4 (T-C1.4), table procedure: was `borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line : t.line,`. The
+  // tone's bar is a strip now (ToneBar), so the card's edge is the palette's line on every side and no side has its own.
+  assert.ok(flat("components/ui/Card.tsx").includes("only the 4 pt leading bar keeps the tone's line. borderColor: t.line, borderWidth: t.containerEdge, },"));
+  assert.doesNotMatch(flat("components/ui/Card.tsx"), /borderLeftColor:|borderLeftWidth:/);
   // Not the plain line's dose path: the dantrolene diluent line and a Notice's text are plain <Txt> strings with a
   // number and a unit and no ratio, so on a crisis screen they are a plain Text, as written, at every text size.
   const diluent = "Reconstitute each vial with 60 mL sterile water according to the exact product instructions. A vial count is not the dose to administer.";
@@ -387,6 +394,9 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
   // A role with a cap at this text size (a label, the hero numeral, a title below AX1) and a line with its own cap.
   assert.ok(txt.includes('const viewer = capProps.maxFontSizeMultiplier !== undefined && typeof children === "string" ? largeContent(children) : null;'));
   assert.ok(txt.includes('const viewer = maxScale && typeof given === "string" ? largeContent(given) : null;'));
+  assert.ok(txt.includes("const ownViewer = maxScale && text !== undefined ? largeContent(text) : null;"));
+  assert.ok(txt.includes("const pairViewer = text !== undefined && (capProps.maxFontSizeMultiplier !== undefined || maxScale) ? largeContent(text) : null;"));
+  assert.ok(txt.includes("<PairTxt {...capProps} {...own} {...pairViewer} text={text}"));
   assert.ok(txt.includes("<Text numberOfLines={numberOfLines} {...cap} {...viewer} style={style}>"));
   const VIEWER = /largeContent\(|accessibilityShowsLargeContentViewer/;
   const CAP = /maxFontSizeMultiplier|roleProps\("label"\)/;
@@ -409,7 +419,9 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     "components/ui/Choice.tsx": 1,
     "components/ui/Field.tsx": 1,
     "components/ui/Segmented.tsx": 1,
-    "components/ui/Txt.tsx": 4,
+    // C1.4 (T-C1.4), table procedure: was 4. The fifth is a role's line with its own cap (<Txt role maxScale>, ownViewer);
+    // the sixth is a role's capped line with a number and its unit (pairViewer), which had the role's viewer before C1.4.
+    "components/ui/Txt.tsx": 6,
     "components/ui/clinical.tsx": 2,
     "components/flow/EvidenceBadge.tsx": 1,
     "components/shell/NativeShellTabs.ios.tsx": 1,

@@ -62,7 +62,8 @@ test("S-173: Preferences' main site, usual attending, their refusals and the lin
   const you = prefs.slice(prefs.indexOf('<Accordion title="You:'), prefs.indexOf('<Accordion title="Appearance:'));
   assert.match(
     you,
-    /<Private fallback=\{null\}> <Field label="Main site"[\s\S]*?\{nameProblem\?\.key === "homeSite" \? nameRefusal : null\} <Field label="Usual attending"[\s\S]*?\{nameProblem\?\.key === "homeAttending" \? nameRefusal : null\} <Txt muted size=\{13\}> A new case starts with these until you log one with its own\. <\/Txt> <\/Private>/,
+    // C1.4 (T-C1.4), table procedure: the Txt here was written `size=\{13\}`; the same 13/19 text, now through the secondary role.
+    /<Private fallback=\{null\}> <Field label="Main site"[\s\S]*?\{nameProblem\?\.key === "homeSite" \? nameRefusal : null\} <Field label="Usual attending"[\s\S]*?\{nameProblem\?\.key === "homeAttending" \? nameRefusal : null\} <Txt muted role="secondary"> A new case starts with these until you log one with its own\. <\/Txt> <\/Private>/,
   );
   // Nothing else holding the stored names sits outside the wrapper.
   // The second is the residency dates (S-514).

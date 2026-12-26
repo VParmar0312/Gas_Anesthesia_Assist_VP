@@ -100,11 +100,11 @@ const CONTAINER_RADIUS = /borderRadius: 22\b|radius\.card\b|\b(s|kit)\.card\b/;
 // palette's edge too, so no container writes a width that is 0 in increased contrast and OR-dim.
 const NO_LINE = /^(0|t\.containerEdge)$/;
 /** A side's width that is allowed, by file and exact text, each with its reason. */
-const ALLOWED: Record<string, string> = {
-  // A toned Card keeps its 4 pt leading bar in the tone's line colour: the cue that tells a blue, green or slate card
-  // apart. Unit C2.3 decides it together with Notice's bar (craft program §3.2, "no leading bar").
-  "components/ui/Card.tsx": "borderLeftWidth: tone ? 4 : t.containerEdge,",
-};
+// C1.4 (T-C1.4), table procedure: the list held one entry, `"components/ui/Card.tsx": "borderLeftWidth: tone ? 4 :
+// t.containerEdge,"`. A toned Card's 4 pt bar is now a strip clipped to the card (ToneBar), not a border, so no side's
+// width is allowed anywhere: the count below is 0 with an empty list, and the Card's old line is counted again (the
+// "C1.4" test below).
+const ALLOWED: Record<string, string> = {};
 /** Every border width within 9 lines of a container corner and a fill, as "file:line: text". */
 function borderedContainers(files: string[], read: (f: string) => string = fileText): string[] {
   const out: string[] = [];
@@ -132,13 +132,19 @@ test("C1.2: a container with both a border and a fill outside increased contrast
   // C1.3 (T-C1.3), table procedure: Card's edge was `borderColor: tone ? t.tones[tone].line : t.line,`, Tile's was
   // `borderWidth: plain ? 0 : t.containerEdge, borderColor: c.line,` and the boxed row's `borderColor: t.tones[tone].line,`.
   // The returned line is the palette's line on every container; a toned Card keeps only its 4 pt bar in the tone's line.
-  edge("components/ui/Card.tsx", "borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line : t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,");
+  // C1.4 (T-C1.4), table procedure: Card's edge was `borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line :
+  // t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,`. The card draws the palette's edge
+  // on all four sides and no side of its own; the tone's bar is the ToneBar strip.
+  edge("components/ui/Card.tsx", "only the 4 pt leading bar keeps the tone's line. borderColor: t.line, borderWidth: t.containerEdge, },");
+  assert.doesNotMatch(fileText("components/ui/Card.tsx").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n"), /border(Left|Right|Top|Bottom|Start|End)(Width|Color)/);
   edge("components/flow/CaseCard.tsx", "...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),");
   edge("components/ui/clinical.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? c.fill : t.surface, minHeight: plain ? 44 : 153,");
   edge("components/ui/Appear.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: nested ? t.raised : t.surface,");
   // Panel: the same edge on its outer box, so the line returns on it too in increased contrast and OR-dim.
   edge("components/ui/clinical.tsx", 'backgroundColor: t.surface, overflow: "hidden", borderWidth: t.containerEdge, borderColor: t.line, }}');
-  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? t.tones[tone].fill : t.surface,");
+  // C1.4 (S-854), table procedure: the boxed row's ground was `backgroundColor: pressed ? t.tones[tone].fill : t.surface,`.
+  // Inside a Card or a Panel it is `raised` (the "S-854" test below); its edge is unchanged.
+  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface,");
   edge("app/(tabs)/today/index.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: t.surface,");
   edge("features/FilingReminder.tsx", "backgroundColor: t.surface, borderWidth: t.containerEdge, borderColor: t.line, opacity: pressed ? 0.75 : 1,");
   // The kit Accordion's header is a container on the button style (radius from s.button, so the count above does not
@@ -216,6 +222,49 @@ test("C1.3: no container edge reads a tone line; the line that returns is the pa
   }
 });
 
+// ---------- C1.4: the two points C1.2's review left (ledger S-854 and the native check) ----------
+
+test("S-854: a boxed row inside a Card or a Panel is a step up: raised, the nested radius, pressed still the tone fill", () => {
+  const discovery = flat(fileText("features/Discovery.tsx"));
+  const row = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
+  // The row reads the context Card and Panel provide; no call site passes anything.
+  assert.ok(row.includes("const nested = useContext(OnSurface);"));
+  assert.ok(row.includes("backgroundColor: pressed ? t.tones[tone].fill : nested ? t.raised : t.surface, borderRadius: nested ? radius.badge : radius.card,"));
+  assert.match(fileText("features/Discovery.tsx"), /import \{ OnSurface \} from "\.\.\/components\/ui\/Card";/);
+  // Both containers provide it around what they hold.
+  assert.ok(flat(fileText("components/ui/Card.tsx")).includes("<OnSurface.Provider value>"));
+  assert.ok(flat(fileText("components/ui/clinical.tsx")).includes("const body = <OnSurface.Provider value>{children}</OnSurface.Provider>;"));
+  // The two places the row is boxed inside a Panel: neither passes `flat`, so both take the nested ground.
+  assert.ok(flat(fileText("app/(tabs)/or/index.tsx")).includes("if (entry) return <EntryRow key={entry.id} entry={entry} />;"));
+  assert.ok(flat(fileText("app/library/[id].tsx")).includes("<EntryRow entry={block} />"));
+  // The step is visible in every base scheme: raised against the surface under it (1.0 before: surface on surface).
+  // Light and dark draw no line, so the fill alone carries it; OR-dim (1.08) draws the palette's edge around the row.
+  assert.deepEqual(BASE.map(([, p]) => Number(contrastRatio(p.raised, p.surface).toFixed(2))), [1.23, 1.17, 1.08]);
+  assert.deepEqual(BASE.map(([, p]) => p.containerEdge), [0, 0, 1]);
+  // The nested corner is the Accordion header's: 22 less the container's 16 pt inset, snapped to 8.
+  assert.ok(flat(fileText("components/ui/Appear.tsx")).includes("borderRadius: nested ? radius.badge : radius.card,"));
+});
+
+test("C1.4: a toned Card's leading bar is a straight strip clipped to the card's corner, and the content's inset is the same", () => {
+  const card = flat(fileText("components/ui/Card.tsx"));
+  // No border draws the bar (a 4 pt left border on a radius-22 corner tapered to a crescent).
+  assert.deepEqual(borderedContainers(["components/ui/Card.tsx"]), []);
+  // The line the card wrote before is counted now that nothing allows it.
+  assert.equal(borderedContainers(["old.tsx"], () => "style={[s.card, {\n  backgroundColor: t.surface,\n  borderWidth: t.containerEdge,\n  borderLeftWidth: tone ? 4 : t.containerEdge,\n}]}").length, 1);
+  // The strip: inside a box of the card's inner corner that clips it; 4 pt from the card's outer edge.
+  const bar = card.slice(card.indexOf("function ToneBar("), card.indexOf("export function CautionGlyph"));
+  assert.ok(card.includes("const TONE_BAR = 4;"));
+  assert.ok(bar.includes('position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: radius.card - edge, borderCurve: "continuous", overflow: "hidden",'));
+  assert.ok(bar.includes('<View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: TONE_BAR - edge, backgroundColor: color }} />'));
+  assert.ok(bar.includes('pointerEvents="none"') && bar.includes("accessible={false}"));
+  // The card itself does not clip, so nothing it holds is cut.
+  const own = card.slice(card.indexOf("export function Card("), card.indexOf("const TONE_BAR"));
+  assert.doesNotMatch(own, /overflow/);
+  // The inset: edge + padding = 20 pt (12 at accessibility sizes), what the 4 pt border and the 16 (8) pt padding gave.
+  assert.ok(own.includes("tone ? { paddingLeft: (fontScale >= AX1 ? 8 : 16) + TONE_BAR - t.containerEdge } : null,"));
+  for (const e of [0, 1]) for (const pad of [16, 8]) assert.equal(e + (pad + 4 - e), 4 + pad);
+});
+
 // ---------- (c) glyph fold markers ----------
 
 test("C1.2: glyph fold markers in components/ui: 0; the Accordion draws its title and a chevron that turns", () => {
@@ -284,7 +333,12 @@ test("S-829 (3): tone fills are not re-tuned; a container's ground is the surfac
   };
   // Card and CaseCard: the surface. Tile: the surface, the tone fill only while pressed. Accordion: the surface, or
   // raised inside a Card or Panel; its quiet disclosure row draws no ground at all.
-  assert.deepEqual(grounds("components/ui/Card.tsx", "export function Card(", "export function CautionGlyph"), ["t.surface"]);
+  // C1.4 (T-C1.4), table procedure: Card's grounds were ["t.surface"] over the same slice, which now also holds ToneBar.
+  // The card's own ground is still the surface alone; the second colour is the 4 pt strip's (the tone's line, as the
+  // border's was), which is not a container's ground.
+  assert.deepEqual(grounds("components/ui/Card.tsx", "export function Card(", "const TONE_BAR"), ["t.surface"]);
+  assert.deepEqual(grounds("components/ui/Card.tsx", "function ToneBar(", "export function CautionGlyph"), ["color"]);
+  assert.ok(flat(fileText("components/ui/Card.tsx")).includes("{tone ? <ToneBar color={t.tones[tone].line} edge={t.containerEdge} /> : null}"));
   assert.deepEqual(grounds("components/flow/CaseCard.tsx", "<PressableScale", "<Rail"), ["t.surface"]);
   assert.deepEqual(grounds("components/ui/clinical.tsx", "export function Tile(", "export function Grid("), ["pressed ? c.fill : t.surface"]);
   assert.deepEqual(grounds("components/ui/Appear.tsx", "export function Accordion", "export function AsyncButton"), ["nested ? t.raised : t.surface"]);

@@ -287,7 +287,7 @@ function DetailedPlan() {
           {target ? (
             <>
               <Heading>Add to this case</Heading>
-              <Txt size={15} muted>
+              <Txt role="body" muted>
                 {`${onAcgme ? "Adds the plan's items to" : "Fills only what"} “${caseName(target, workspace, today)}”${onAcgme ? "" : " does not have yet"}; you can undo it on the case.`}
               </Txt>
               {added ? (
@@ -354,7 +354,7 @@ function DetailedPlan() {
             <>
               <Heading>Keep this plan</Heading>
               {out.questions.length > 0 && (
-                <Txt size={15} muted>
+                <Txt role="body" muted>
                   Not in the plan; choose before adding:
                 </Txt>
               )}

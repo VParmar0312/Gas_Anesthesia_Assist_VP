@@ -133,7 +133,7 @@ function Fallback({
       <Heading>{FALLBACK_TITLE}</Heading>
       <Txt>{text}</Txt>
       {detail ? (
-        <Txt muted size={13}>
+        <Txt muted role="secondary">
           {detail}
         </Txt>
       ) : null}

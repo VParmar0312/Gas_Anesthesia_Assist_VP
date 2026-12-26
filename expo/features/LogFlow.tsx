@@ -360,7 +360,7 @@ export function LogFlow({
             }
           />
           {sent && !changed ? (
-            <Txt muted size={15}>
+            <Txt muted role="body">
               A change here stays in Gas. Gas never changes an entry on ACGME.
             </Txt>
           ) : null}
