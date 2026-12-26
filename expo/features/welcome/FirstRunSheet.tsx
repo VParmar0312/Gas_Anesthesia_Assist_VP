@@ -16,6 +16,7 @@ import { ScrollView } from "../../components/ui/ScrollView";
 import { Pressable } from "../Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Choice, Field, Notice, Txt, useGlove, useTheme } from "../../components/ui";
+import { largeContent } from "../../components/ui/Txt";
 import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import { BAR_TEXT_MAX_SCALE } from "../../components/ui/styles";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
@@ -202,6 +203,8 @@ export function FirstRunSheet() {
               <Pressable
                 accessibilityRole="button"
                 onPress={skip}
+                // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
+                {...largeContent("Skip")}
                 style={({ pressed }) => ({
                   minHeight: glove ? metrics.gloveTarget : 44,
                   minWidth: 44,
@@ -223,6 +226,7 @@ export function FirstRunSheet() {
               {...TITLE_FOCUS}
               accessibilityRole="header"
               maxFontSizeMultiplier={BAR_TEXT_MAX_SCALE}
+              {...largeContent("About your training")}
               numberOfLines={1}
               style={[
                 { ...textRoles.cardTitle, color: theme.text, flexShrink: 1, textAlign: "center" },

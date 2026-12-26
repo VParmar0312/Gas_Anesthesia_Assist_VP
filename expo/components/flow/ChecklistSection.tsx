@@ -1,9 +1,13 @@
 import React, { PropsWithChildren, useState } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { Appear, useGlove, useTheme } from "../ui";
 import { type LucideIcon } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
+import { useNumeralFace } from "../ui/NumeralFace";
+import { useDoseRoom } from "../ui/Txt";
+import { useMeasuredRoom } from "../ui/useMeasuredRoom";
+import { openDoses, spokenIfOpened } from "../../utils/highlight";
 import { AX1, metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
@@ -48,6 +52,9 @@ export function ChecklistSection({
   large?: boolean;
 }>) {
   const t = useTheme();
+  // C1.3: a count takes the screen's numeral face (NumeralFace).
+  const face = useNumeralFace();
+  const [nextRoom, onNextLayout] = useMeasuredRoom(useDoseRoom(textRoles.secondary.fontSize, textRoles.secondary.fontSize, "400"));
   const glove = useGlove();
   // S-275: at large text the count sits under the title, as Row stacks; beside it the two were drawn over each other.
   const { fontScale } = useWindowDimensions();
@@ -103,7 +110,7 @@ export function ChecklistSection({
                   color: ink,
                   fontSize: typeScale.body.size,
                   lineHeight: typeScale.body.line,
-                  fontWeight: "700",
+                  fontWeight: "600",
                 }}
               >
                 {title}
@@ -118,8 +125,9 @@ export function ChecklistSection({
               color: t.muted,
               fontSize: typeScale.subhead.size,
               lineHeight: typeScale.subhead.line,
-              fontWeight: "700",
+              fontWeight: "600",
               fontVariant: ["tabular-nums"],
+              ...face,
             }}
           >
             {total ? `${done}/${total}` : know ? `${know} to know` : ""}
@@ -129,9 +137,13 @@ export function ChecklistSection({
           <Text
             // S-421: whole at large text, as on a case card: one line held "Next: Cefazol…", and could cut a dose.
             numberOfLines={stacked ? undefined : 1}
+            onLayout={onNextLayout}
+            // Spoken as written where a dose was opened at its unit (as every other openDoses site; the web reads the text).
+            accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(`Next: ${next}`, nextRoom)}
             style={{ ...textRoles.secondary, color: t.muted }}
           >
-            Next: {next}
+            {/* C1.3: at the largest text sizes a dose in the next step stays with its unit ("Cefazolin 2" / "g IV"). */}
+            Next: {openDoses(next, nextRoom)}
           </Text>
         ) : !open && ifNeeded ? (
           <Text style={{ ...textRoles.secondary, color: t.muted }}>

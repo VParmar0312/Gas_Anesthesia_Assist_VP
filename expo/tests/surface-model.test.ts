@@ -96,7 +96,9 @@ const DRAWN = () => [...under("app"), ...under("components"), ...under("features
 /** A container's corner: the card radius, by number, by token or through the kit's card style. */
 const CONTAINER_RADIUS = /borderRadius: 22\b|radius\.card\b|\b(s|kit)\.card\b/;
 /** A border width that draws no line in light and dark: none, or the palette's edge. */
-const NO_LINE = /^(0|t\.containerEdge|plain \? 0 : t\.containerEdge)$/;
+// C1.3 (T-C1.3), table procedure: was /^(0|t\.containerEdge|plain \? 0 : t\.containerEdge)$/. A plain Tile draws the
+// palette's edge too, so no container writes a width that is 0 in increased contrast and OR-dim.
+const NO_LINE = /^(0|t\.containerEdge)$/;
 /** A side's width that is allowed, by file and exact text, each with its reason. */
 const ALLOWED: Record<string, string> = {
   // A toned Card keeps its 4 pt leading bar in the tone's line colour: the cue that tells a blue, green or slate card
@@ -127,13 +129,16 @@ test("C1.2: a container with both a border and a fill outside increased contrast
   // The kit's card style holds no width of its own, and the six containers draw the palette's edge.
   assert.doesNotMatch(fileText("components/ui/styles.ts").split("  button:")[0], /borderWidth/);
   const edge = (file: string, text: string) => assert.ok(flat(fileText(file)).includes(text), `${file}: ${text}`);
-  edge("components/ui/Card.tsx", "borderColor: tone ? t.tones[tone].line : t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,");
+  // C1.3 (T-C1.3), table procedure: Card's edge was `borderColor: tone ? t.tones[tone].line : t.line,`, Tile's was
+  // `borderWidth: plain ? 0 : t.containerEdge, borderColor: c.line,` and the boxed row's `borderColor: t.tones[tone].line,`.
+  // The returned line is the palette's line on every container; a toned Card keeps only its 4 pt bar in the tone's line.
+  edge("components/ui/Card.tsx", "borderColor: t.line, borderLeftColor: tone ? t.tones[tone].line : t.line, borderWidth: t.containerEdge, borderLeftWidth: tone ? 4 : t.containerEdge,");
   edge("components/flow/CaseCard.tsx", "...(grouped ? null : { borderWidth: t.containerEdge, borderColor: t.line }),");
-  edge("components/ui/clinical.tsx", "borderWidth: plain ? 0 : t.containerEdge, borderColor: c.line,");
+  edge("components/ui/clinical.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? c.fill : t.surface, minHeight: plain ? 44 : 153,");
   edge("components/ui/Appear.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: nested ? t.raised : t.surface,");
   // Panel: the same edge on its outer box, so the line returns on it too in increased contrast and OR-dim.
   edge("components/ui/clinical.tsx", 'backgroundColor: t.surface, overflow: "hidden", borderWidth: t.containerEdge, borderColor: t.line, }}');
-  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.tones[tone].line,");
+  edge("features/Discovery.tsx", ": { borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: pressed ? t.tones[tone].fill : t.surface,");
   edge("app/(tabs)/today/index.tsx", "borderWidth: t.containerEdge, borderColor: t.line, backgroundColor: t.surface,");
   edge("features/FilingReminder.tsx", "backgroundColor: t.surface, borderWidth: t.containerEdge, borderColor: t.line, opacity: pressed ? 0.75 : 1,");
   // The kit Accordion's header is a container on the button style (radius from s.button, so the count above does not
@@ -168,6 +173,47 @@ test("C1.2: the count finds a bordered container, and leaves a control's line an
   assert.deepEqual([...new Set(found)], ["card.ts", "caseCard.tsx", "tile.tsx", "row.tsx", "bar.tsx", "inline.tsx"]);
   assert.equal(found.filter((f) => f === "row.tsx").length, 2, "the line and the leading bar are both counted");
   assert.equal(found.filter((f) => f === "inline.tsx").length, 1, "the side's width after the edge is counted, the edge is not");
+});
+
+/** Every colour written within 3 lines of a palette edge, as "file:line = colour"; a side's own colour is not the edge's. */
+function edgeColours(files: string[], read: (f: string) => string = fileText): string[] {
+  const out: string[] = [];
+  for (const f of files) {
+    const lines = read(f).split("\n");
+    lines.forEach((line, i) => {
+      if (/^\s*(\/\/|\*)/.test(line) || !/\bborderWidth:\s*t\.containerEdge\b/.test(line)) return;
+      const near = lines.slice(Math.max(0, i - 3), i + 4).filter((l) => !/^\s*(\/\/|\*)/.test(l)).join("\n");
+      for (const m of near.matchAll(/\bborderColor:\s*([^,}\n]+(?:\?[^,}\n]+:[^,}\n]+)?)/g)) out.push(`${f}:${i + 1} = ${m[1].trim()}`);
+    });
+  }
+  return out;
+}
+
+test("C1.3: no container edge reads a tone line; the line that returns is the palette's line", () => {
+  const colours = edgeColours(DRAWN());
+  // Card, CaseCard, Tile, Panel, the Accordion header, the boxed row, Today's pill, the filing strip, the dark toast.
+  assert.ok(colours.length >= 9, `edges read: ${colours.length}`);
+  assert.deepEqual(colours.filter((c) => !c.endsWith(" = t.line")), []);
+  // No width in these files is the palette's edge without a colour beside it.
+  const widths = DRAWN().flatMap((f) => fileText(f).split("\n").filter((l) => !/^\s*(\/\/|\*)/.test(l) && /\bborderWidth:\s*t\.containerEdge\b/.test(l)));
+  assert.equal(colours.length, widths.length, "one colour per edge");
+  // The check finds the three edges this unit changed, as they were written.
+  const made: Record<string, string> = {
+    "card.tsx": "borderColor: tone ? t.tones[tone].line : t.line,\nborderWidth: t.containerEdge,",
+    "tile.tsx": "borderWidth: plain ? 0 : t.containerEdge,\nborderColor: c.line,",
+    "tileNow.tsx": "borderWidth: t.containerEdge,\nborderColor: c.line,",
+    "row.tsx": "borderWidth: t.containerEdge,\nborderColor: t.tones[tone].line,",
+    "fine.tsx": "borderColor: t.line,\nborderLeftColor: tone ? t.tones[tone].line : t.line,\nborderWidth: t.containerEdge,",
+  };
+  const bad = edgeColours(Object.keys(made), (f) => made[f]).filter((c) => !c.endsWith(" = t.line")).map((c) => c.split(":")[0]);
+  assert.deepEqual(bad, ["card.tsx", "tileNow.tsx", "row.tsx"]);
+  // In the two increased base schemes the palette's line is the muted ink: 3:1 or better on the page and the surface.
+  for (const base of [palettes.light, palettes.dark]) {
+    const p = increasedContrast(base);
+    assert.ok(lowest([p.line], [p.bg, p.surface]) >= 3, `${p.line}`);
+    // A tone's line is not: the reason the edge may not read one.
+    assert.ok(Math.min(...Object.values(p.tones).map((x) => contrastRatio(x.line, p.surface))) < 3);
+  }
 });
 
 // ---------- (c) glyph fold markers ----------

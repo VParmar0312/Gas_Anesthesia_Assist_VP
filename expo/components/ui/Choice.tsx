@@ -6,7 +6,7 @@ import { Button } from "./Button";
 import { Row, RowGroup } from "./Row";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
-import { Txt } from "./Txt";
+import { largeContent, Txt } from "./Txt";
 /** Y-08: "system" shows as "System"; for stored option values that are lower-case words, never for units. */
 export const sentence = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -78,11 +78,13 @@ export function Choice({
               ? ({ maxFontSizeMultiplier: own, dataSet: { fscap: String(own) } } as object)
               : { maxFontSizeMultiplier: own }
             : null)}
+          // C1.3: a capped label is shown large on a long press with Larger Text on (iOS Large Content Viewer).
+          {...(own ? largeContent(label) : null)}
           style={{
             color: t.text,
             fontSize: TITLE_SIZE,
             lineHeight: lineFor(TITLE_SIZE),
-            fontWeight: "700",
+            fontWeight: "600",
           }}
         >
           {label}

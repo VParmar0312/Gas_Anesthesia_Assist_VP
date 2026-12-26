@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { StoreHealth } from "../../../features/StoreHealth";
-import { Screen, Card, Button, Segmented } from "../../../components/ui";
+import { Screen, Card, Button, Segmented, NumeralFace } from "../../../components/ui";
 import { caseStore, preferencesStore, useStore } from "../../../services/data";
 import QuickLog, {
   LogFooter,
@@ -42,6 +42,7 @@ export default function Cases() {
   }, [router]);
   return (
     // S-437: a refused change adds a notice at the top; the row whose Delete was tapped stays where it is.
+    <NumeralFace>
     <Screen title={view.title} subtitle={view.subtitle} steady>
       <StoreHealth />
       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
@@ -129,5 +130,6 @@ export default function Cases() {
       )}
       {segment === "cases" && <OlderHistory />}
     </Screen>
+    </NumeralFace>
   );
 }

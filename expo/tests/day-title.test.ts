@@ -27,16 +27,10 @@ const WALKED = ["app", "features", "components", "content", "services", "utils"]
 const THE_FORMATTER = "utils/dayTitle.ts";
 
 // Files that still build a date string of their own, each with its reason. Nothing else may.
-const OWN_FORMATTER = [
-  // The case page's friendlyDay checks the calendar itself and gives back an impossible day such as "2026-02-30" as
-  // typed (tests/case-view.test.ts), where dayTitle's Date parse rolls it into March.
-  "features/case/caseStatus.ts",
-  // A month label ("Dec 2026") and a short "19 Dec" for a failed feed: no weekday, not a day title.
-  "content/scheduleFeeds.ts",
-  // The paused-suggestions note writes "19 December" inside a sentence: no weekday, not a day title; moving it
-  // changes text on screen (its own row).
-  "content/ai/caseBuildCall.ts",
-];
+// C1.3 (T-C1.3, closes S-135), table procedure: this list held features/case/caseStatus.ts, content/scheduleFeeds.ts
+// and content/ai/caseBuildCall.ts, each with its own month or weekday table. All three now call utils/dayTitle.ts
+// (the test below), so no file may build its own.
+const OWN_FORMATTER: string[] = [];
 
 // A weekday table, a short or full month table, or a locale day with a weekday. A date-time stamp
 // (toLocaleString()) is not a day title and is not caught.
@@ -89,4 +83,26 @@ test("S-135: no source file outside the named ones builds its own day formatter"
       hits.some((h) => h.startsWith(`${f}:`)),
       `${f} no longer needs the allowlist`,
     );
+});
+
+test("S-135 (C1.3): the three files that built their own dates call the one formatter, and read as before", async () => {
+  const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
+  assert.match(read("features/case/caseStatus.ts"), /import \{ dayTitle \} from "\.\.\/\.\.\/utils\/dayTitle";/);
+  assert.match(read("content/scheduleFeeds.ts"), /import \{ dateTitleIn, dayTitleIn, monthTitle \} from "\.\.\/utils\/dayTitle";/);
+  assert.match(read("content/ai/caseBuildCall.ts"), /import \{ dateTitleIn \} from "\.\.\/\.\.\/utils\/dayTitle";/);
+  for (const f of ["features/case/caseStatus.ts", "content/scheduleFeeds.ts", "content/ai/caseBuildCall.ts"])
+    assert.doesNotMatch(read(f), /\bMONTHS\b|\bDAYS\b|toLocaleDateString/, f);
+  const { friendlyDay, friendlyTime } = await import("../features/case/caseStatus");
+  const { feedStatus } = await import("../content/scheduleFeeds");
+  // The case page's day: the one formatter's words, and its own calendar check kept (an impossible day as typed).
+  assert.equal(friendlyDay("2026-12-19"), dayTitle("2026-12-19"));
+  assert.equal(friendlyDay("2026-02-30"), "2026-02-30");
+  assert.equal(dayTitle("2026-02-30"), "Mon 2 Mar", "why friendlyDay checks the calendar itself");
+  const local = new Date(2026, 11, 19, 7, 5);
+  assert.equal(friendlyTime(local.toISOString()), "Sat 19 Dec 07:05");
+  // A feed read on an earlier day: "12 Dec", no weekday and no year, as it read.
+  const earlier = new Date(2026, 11, 12, 9, 30).toISOString();
+  assert.equal(feedStatus({ updatedAt: earlier } as Parameters<typeof feedStatus>[0], "2026-12-19"), "Updated 12 Dec");
+  // The month label of a feed's summary is monthTitle's ("Jul 2026").
+  assert.match(read("content/scheduleFeeds.ts"), /const month = \(date: string\) => monthTitle\(date\.slice\(0, 7\)\);/);
 });

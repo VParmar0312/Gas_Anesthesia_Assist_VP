@@ -2,6 +2,8 @@ import React, { useRef } from "react";
 import { type GestureResponderEvent, Text, View, useWindowDimensions } from "react-native";
 import { PressableScale, usePageWidth, useRoleProps, useTheme } from "../ui";
 import { capAt } from "../ui/Txt";
+import { useNumeralFace } from "../ui/NumeralFace";
+import { useLeading } from "../ui/useLeading";
 import { AlertCircle } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
 import { AX1, roles, roleStyle, textRoles, typeScale } from "../../constants/theme";
@@ -62,6 +64,10 @@ export function CaseCard({
   onPress: () => void;
 }) {
   const t = useTheme();
+  // C1.3: a count takes the screen's numeral face (NumeralFace).
+  const face = useNumeralFace();
+  // C1.3: the glance line (the facts) takes the iOS leading below AX1 (15/20).
+  const glanceLine = useLeading(typeScale.subhead.size);
   const r = roles(t);
   const needs = owedLine(owed, nameAll);
   const compact = size === "compact";
@@ -152,8 +158,9 @@ export function CaseCard({
                 color: t.muted,
                 fontSize: typeScale.subhead.size,
                 lineHeight: typeScale.subhead.line,
-                fontWeight: "700",
+                fontWeight: "600",
                 fontVariant: ["tabular-nums"],
+                ...face,
               }}
             >
               {done}/{total}
@@ -167,7 +174,7 @@ export function CaseCard({
         {facts.length && !compact ? (
           <Text
             numberOfLines={wrap ? undefined : 1}
-            style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}
+            style={{ color: t.muted, fontSize: typeScale.subhead.size, lineHeight: glanceLine }}
           >
             {facts.slice(0, 4).join(" · ")}
           </Text>

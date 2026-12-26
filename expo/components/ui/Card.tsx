@@ -38,7 +38,10 @@ export function Card({
         fontScale >= AX1 && { paddingHorizontal: 8 },
         {
           backgroundColor: t.surface,
-          borderColor: tone ? t.tones[tone].line : t.line,
+          // C1.3 (C1.2's open point): the returned edge is always the palette's line (a tone's line is 1.5:1 in increased
+          // contrast); only the 4 pt leading bar keeps the tone's line.
+          borderColor: t.line,
+          borderLeftColor: tone ? t.tones[tone].line : t.line,
           borderWidth: t.containerEdge,
           borderLeftWidth: tone ? 4 : t.containerEdge,
         },

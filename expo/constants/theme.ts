@@ -5,20 +5,21 @@ export type Tone = "teal" | "blue" | "purple" | "amber" | "rose" | "green" | "sl
 /**
  * Y-09 (design system v2): every text size is one of the iOS text styles at the default Large setting (Apple HIG,
  * Typography). Running text uses callout (16 pt) rather than body (17 pt) because clinical pages are dense and must fit an
- * iPhone SE; titles keep the iOS leading, reading styles keep 1.45 leading. `Txt` and every raw fontSize in the Gas 2.0
+ * iPhone SE; titles keep the iOS leading, reading styles keep 1.45 leading (`line`); `lineTight` is the iOS leading of
+ * the size, for a one- or two-line row, label or chip (C1.3, `leading` below). `Txt` and every raw fontSize in the Gas 2.0
  * screens take only these sizes (tests/design-tokens.test.ts); the v1 App Store screens joined with Y-13.
  */
 export const typeScale = {
-  caption2: { size: 11, line: 16 },
-  caption: { size: 12, line: 17 },
-  footnote: { size: 13, line: 19 },
-  subhead: { size: 15, line: 22 },
-  callout: { size: 16, line: 23 },
-  body: { size: 17, line: 25 },
-  title3: { size: 20, line: 26 },
-  title2: { size: 22, line: 28 },
-  title1: { size: 28, line: 34 },
-  largeTitle: { size: 34, line: 41 },
+  caption2: { size: 11, line: 16, lineTight: 16 },
+  caption: { size: 12, line: 17, lineTight: 17 },
+  footnote: { size: 13, line: 19, lineTight: 18 },
+  subhead: { size: 15, line: 22, lineTight: 20 },
+  callout: { size: 16, line: 23, lineTight: 21 },
+  body: { size: 17, line: 25, lineTight: 22 },
+  title3: { size: 20, line: 26, lineTight: 25 },
+  title2: { size: 22, line: 28, lineTight: 28 },
+  title1: { size: 28, line: 34, lineTight: 34 },
+  largeTitle: { size: 34, line: 41, lineTight: 41 },
 } as const;
 export type TypeStyle = keyof typeof typeScale;
 export type TypeSize = (typeof typeScale)[TypeStyle]["size"];
@@ -26,6 +27,16 @@ export const typeSizes: readonly number[] = Object.values(typeScale).map((v) => 
 /** Leading for a scale size: the style's own line height. */
 export function lineFor(size: TypeSize): number {
   return Object.values(typeScale).find((v) => v.size === size)!.line;
+}
+/**
+ * C1.3 (craft program §3.2 "Type"): the leading of a one- or two-line row, label or chip. Below the first accessibility
+ * size it is the iOS leading of the size (`lineTight`: 13/18, 15/20, 16/21, 17/22, 20/25); from AX1 up, and wherever
+ * `loose` is set (a crisis step, a StaticScope), it is the reading leading (`line`). Running text never takes it. The
+ * kit reads it through components/ui/useLeading.ts (a row's title and value, a chip's label, a case card's glance line).
+ */
+export function leading(size: TypeSize, fontScale = 1, loose = false): number {
+  const style = Object.values(typeScale).find((v) => v.size === size)!;
+  return loose || fontScale >= AX1 ? style.line : style.lineTight;
 }
 /**
  * S-009 (04 §2.4): fixed text roles, so screens stop choosing sizes and weights. Each is a scale size with its
@@ -42,12 +53,32 @@ export const textRoles = {
   numeralLarge: { fontSize: 22, lineHeight: 28, fontWeight: "600", fontVariant: ["tabular-nums"] },
   /** U1.6 (S-013, 04 §2.4): largeTitle 34/41, 700, tabular. A calculator result or the pace ring number. */
   numeralHero: { fontSize: 34, lineHeight: 41, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  /** C1.3 (craft program §3.2): the muted label above a Section (13/19, 600); the colour is the caller's (muted). */
+  groupLabel: { fontSize: 13, lineHeight: 19, fontWeight: "600" },
+  /** C1.3 (craft program §3.1 item 2): a unit beside its numeral ("/19", "min"), 400; the colour is the caller's (muted). */
+  unit: { fontSize: 16, lineHeight: 23, fontWeight: "400" },
 } as const;
 export type TextRole = keyof typeof textRoles;
 /**
+ * C1.3 (craft program §3.2 "Weights"): the weight of the kit's emphasis (`<Txt bold>`): 600. On a crisis screen it
+ * stays the 700 it was (boldWeight(true)): what a crisis page draws at the default text size does not change in this
+ * unit, and its step headers keep their own 700.
+ */
+export const boldWeight = (crisisScreen: boolean): "600" | "700" => (crisisScreen ? "700" : "600");
+/**
  * U1.6 (S-013): the Dynamic Type cap per role, from 04 §2.4 (the largest multiple of its size a role may reach). A role
  * left out has no cap: on iOS a Text with no maxFontSizeMultiplier grows with the phone's text size without limit.
- * `numeralLarge` is the 22 pt `numeral` and `unit` follows its numeral, so neither has a cap.
+ * `numeralLarge` is the 22 pt `numeral` and `unit` follows its numeral, so neither has a cap. `groupLabel` has none
+ * either (C1.3: a cap is the specification's to give, 04 §2.4).
+ *
+ * C1.3, dynamicTypeRamp: no role sets it, so every text stays on React Native's own scale. Read in
+ * node_modules/react-native/Libraries/Text/Text/RCTDynamicTypeRamp.mm: a Text with a ramp is scaled by UIFontMetrics
+ * for that style (body and headline reach 53/17 = 3.118x at the largest accessibility size), a Text without one by
+ * React Native's table (3.571x, the fontScale the app and the web gate use). So a role with any ramp, "body" included,
+ * would draw smaller than a plain <Txt> beside it at accessibility sizes (a 17 pt card title 53 pt against 57 pt
+ * running text), and footnote, subheadline and caption ramps would draw larger than the gate's emulation at xxxLarge
+ * (19/13 = 1.46x against 1.353x). A ramp can be set only for every text at once, with the emulation taught the UIKit
+ * curves; until then all roles stay unset.
  */
 export const roleCaps: Partial<Record<TextRole, number>> = {
   screenTitle: 1.5,
@@ -93,6 +124,18 @@ export function roleCap(role: TextRole, fontScale = 1): number | undefined {
 /** Y-09: spacing on a 4 pt grid (2 for hairline offsets). */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 28, huge: 36 } as const;
 export const spaceSteps: readonly number[] = [0, ...Object.values(space), 32, 40, 48];
+/**
+ * C1.3 (T-C1.3, craft program §3.2 "Rhythm"): the vertical tiers. 8 inside one thing, 12 between siblings, 24 above a
+ * section (20 where 24 would push a budgeted control off the first screen: `sectionTight`). Section draws them.
+ */
+export const stack = { tight: space.sm, related: space.md, section: space.xxl, sectionTight: space.xl } as const;
+/**
+ * C1.3 (craft program §3.1 item 2, spike S6): the numeral face of a screen. `rounded` is the system's rounded face,
+ * iOS only; `system` adds nothing. It is opt-in through the kit's NumeralFace, never part of textRoles.numeral*, so
+ * Library, tools, crisis and v1 pages, and every dose line, stay in the system face.
+ */
+export const numeralFace = { rounded: { fontFamily: "ui-rounded" }, system: {} } as const;
+export type NumeralFaceName = keyof typeof numeralFace;
 /** Y-09: four corner radii (badge, control, card, pill) instead of the sixteen Y-02 counted. */
 export const radius = { badge: 8, control: 12, card: 22, pill: 999 } as const;
 export const radiusSteps: readonly number[] = Object.values(radius);

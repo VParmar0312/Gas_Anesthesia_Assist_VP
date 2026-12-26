@@ -16,6 +16,7 @@ import {
   Skeleton,
   Txt,
   useTheme,
+  NumeralFace,
 } from "../components/ui";
 import {
   acgmeCaseStore,
@@ -228,6 +229,8 @@ export default function WeeklyReviewScreen() {
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
   return (
+    // C1.3: the rounded numeral face for this screen's counts (iOS only; components/ui/NumeralFace.tsx).
+    <NumeralFace>
     <Screen
       title="Weekly review"
       subtitle={`Week of ${day(r.week.start)} to ${day(r.week.end)}`}
@@ -480,5 +483,6 @@ export default function WeeklyReviewScreen() {
       </Section>
       <WeeklyReminderOptIn />
     </Screen>
+    </NumeralFace>
   );
 }

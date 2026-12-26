@@ -69,7 +69,7 @@ import { Keyboard, Platform, Text, View, useWindowDimensions } from "react-nativ
 import { Pressable } from "../Pressable";
 import { Revealed } from "../Refused";
 import { metrics, space, textRoles, typeScale } from "../../constants/theme";
-import { roleProps } from "../../components/ui/Txt";
+import { largeContent, roleProps } from "../../components/ui/Txt";
 import { useGlove, useTheme } from "../../components/ui/theme";
 import { SystemSymbol } from "../../components/ui/Symbol";
 import { NATIVE_SHEET, nativeSheetOn } from "../../content/shell";
@@ -436,10 +436,12 @@ function CapturePage() {
   const saving = (id: string) =>
     from?.id === id && !from.error ? "Saving…" : undefined;
   // U2.2b: "Or start from" is the one heading; each set under it takes a smaller label (a header for VoiceOver).
+  // C1.3: the label's cap (x2): its words are shown large on a long press with Larger Text on (largeContent).
   const sectionLabel = (title: string) => (
     <Text
       accessibilityRole="header"
       {...roleProps("label")}
+      {...largeContent(title)}
       style={{ ...textRoles.label, color: theme.muted, marginTop: 4 }}
     >
       {title}

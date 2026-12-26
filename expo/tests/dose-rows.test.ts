@@ -250,7 +250,10 @@ test("S-361: every bold number is the one the whole line draws, and a line has o
     if (!p.chip) continue;
     const at = chipLineIn(p.rows!, p.chip);
     // The bronchodilators' first dose with a unit is the nebulizer row; a puff's strength is not a dose (S-671).
-    assert.equal(at, ["rx-ipratropium", "rx-albuterol-salbutamol"].includes(p.id) ? 1 : 0, p.id);
+    // C1.3 (S-123), table procedure: albuterol was in this list. Its inhaler row gives the strength of a puff in
+    // brackets ("4–6 puffs (100 mcg each)"), so its count of puffs is the dose and the chip is on the first row.
+    assert.equal(at, p.id === "rx-ipratropium" ? 1 : 0, p.id);
+    if (p.id === "rx-albuterol-salbutamol") assert.deepEqual(p.chip, { value: "4–6", unit: "puffs", route: "" });
     // The chip is drawn from the row, or from its amount when stacked, so the span must be in both.
     assert.deepEqual(doseChipSpan(p.rows![at])?.chip, p.chip, p.id);
     assert.deepEqual(doseChipSpan(splitUse(p.rows![at]).amount)?.chip, p.chip, p.id);

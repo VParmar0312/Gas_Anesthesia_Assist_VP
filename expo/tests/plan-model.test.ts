@@ -243,7 +243,10 @@ test("U4.1 fix: Plan's case cards wrap their facts and next lines instead of cut
   const card = fileText("components/flow/CaseCard.tsx").replace(/\s+/g, " ");
   assert.match(card, /size = "row", wrap = false, grouped = false, onPress,/);
   assert.match(card, /\) : next && !compact && wrap \? \( \/\/ [^<]* <Text style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted \}\}>Next: \{next\}<\/Text> \) : next && !compact \? \(/);
-  assert.match(card, /<Text numberOfLines=\{wrap \? undefined : 1\} style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size, lineHeight: typeScale\.subhead\.line \}\} > \{facts\.slice\(0, 4\)\.join\(" · "\)\}/);
+  // C1.3 (T-C1.3), table procedure: the line height was `lineHeight: typeScale\.subhead\.line`. The facts line takes the
+  // iOS leading below the first accessibility size (15/20) and the reading leading (15/22) from AX1 up (useLeading).
+  assert.match(card, /<Text numberOfLines=\{wrap \? undefined : 1\} style=\{\{ color: t\.muted, fontSize: typeScale\.subhead\.size, lineHeight: glanceLine \}\} > \{facts\.slice\(0, 4\)\.join\(" · "\)\}/);
+  assert.match(card, /const glanceLine = useLeading\(typeScale\.subhead\.size\);/);
 });
 
 test("U4.1 fix: Plan's case cards have a fill and no border, as the Get ready list beside them; other screens keep theirs", () => {

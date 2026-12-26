@@ -4,6 +4,7 @@ import { Pressable } from "../../features/Pressable";
 import { Button, Field, Notice, useGlove, useTheme } from "../ui";
 import { CheckMark } from "../ui/icons";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
+import { useNumeralFace } from "../ui/NumeralFace";
 import { metrics, roles, textRoles, typeScale } from "../../constants/theme";
 import { ProvenanceTag } from "./ProvenanceTag";
 import { chooseAnswer, onlyThisLabel } from "./model";
@@ -60,6 +61,8 @@ export function QuestionCard({
   problem?: (typed: string) => string | undefined;
 }) {
   const t = useTheme();
+  // C1.3: a count takes the screen's numeral face (NumeralFace).
+  const face = useNumeralFace();
   const glove = useGlove();
   const r = roles(t);
   const { fontScale } = useWindowDimensions();
@@ -95,6 +98,7 @@ export function QuestionCard({
               ...textRoles.secondary,
               color: t.muted,
               fontVariant: ["tabular-nums"],
+              ...face,
             }}
           >
             {position}
@@ -106,7 +110,7 @@ export function QuestionCard({
             color: t.text,
             fontSize: typeScale.title2.size,
             lineHeight: typeScale.title2.line,
-            fontWeight: "700",
+            fontWeight: "600",
           }}
         >
           {q.question}
@@ -160,7 +164,7 @@ export function QuestionCard({
                     color: t.text,
                     fontSize: typeScale.body.size,
                     lineHeight: typeScale.body.line,
-                    fontWeight: on ? "700" : "400",
+                    fontWeight: on ? "600" : "400",
                   }}
                 >
                   {q.labels?.[v] ?? v}

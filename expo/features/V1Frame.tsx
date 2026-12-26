@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import { NativeScrollEvent, NativeSyntheticEvent, Text, type TextProps } from "react-native";
 import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
-import { useRoleProps, useRoleStyle } from "../components/ui/Txt";
+import { useRoleProps, useRoleStyle, useTitleFit } from "../components/ui/Txt";
 import { keepSigns } from "../utils/highlight";
 
 /**
@@ -31,8 +31,10 @@ export function V1Title({ title }: { title: string }) {
   // (GAS2-U16-1 (a)). U1.6c: no line cap, so a long title wraps at large text sizes instead of ending in an ellipsis.
   const style = useRoleStyle("screenTitle");
   const capProps = useRoleProps("screenTitle");
+  // C1.3 (S-131): from AX1 a title whose longest word is wider than the page is drawn a little smaller, never split.
+  const fit = useTitleFit(title);
   return (
-    <Text accessibilityRole="header" {...capProps} style={{ ...style, color: t.text, marginBottom: 12 }}>
+    <Text accessibilityRole="header" {...capProps} style={{ ...style, color: t.text, marginBottom: 12 }} {...fit}>
       {title}
     </Text>
   );

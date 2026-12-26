@@ -157,7 +157,7 @@ export function EntryRow({
           ? { paddingVertical: 12, minHeight: 64, opacity: pressed ? 0.75 : 1 }
           : {
               borderWidth: t.containerEdge,
-              borderColor: t.tones[tone].line,
+              borderColor: t.line,
               backgroundColor: pressed ? t.tones[tone].fill : t.surface,
               borderRadius: 22,
               borderCurve: "continuous",

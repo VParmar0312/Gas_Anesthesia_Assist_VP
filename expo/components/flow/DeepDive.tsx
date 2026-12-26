@@ -53,7 +53,7 @@ export function DeepDive({
         ) : null}
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: typeScale.subhead.line }}>
-            <Text style={{ color: c.ink, fontWeight: "700" }}>{k.word} </Text>
+            <Text style={{ color: c.ink, fontWeight: "600" }}>{k.word} </Text>
             {takeaway}
           </Text>
         </View>

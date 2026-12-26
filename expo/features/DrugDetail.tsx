@@ -16,6 +16,7 @@ import {
 } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { capAt, useRoleProps, useRoleStyle } from "../components/ui/Txt";
+import { useMeasuredRoom } from "../components/ui/useMeasuredRoom";
 import { Panel, PanelRows, SymbolGlyph, type SymbolName } from "../components/ui/clinical";
 import { NumberChip } from "../components/flow/NumberChip";
 import { preferencesStore, useStore } from "../services/data";
@@ -73,12 +74,15 @@ function Body({ text, chip, dose }: { text: string; chip?: { of: DoseChip; view:
 function NoteTitle({ text }: { text: string }) {
   const t = useTheme();
   const { fontSize } = textRoles.cardTitle;
-  const room = useDoseRoom(fontSize, fontSize);
+  // C1.3: at accessibility sizes the line is the width this title was laid out in (useMeasuredRoom).
+  // S-830: the title is semibold, so its ratios, ranges and units are measured at 600 (textWeight).
+  const [room, onLayout] = useMeasuredRoom({ ...useDoseRoom(fontSize, fontSize), textWeight: "600" });
   const style = useRoleStyle("cardTitle");
   const props = useRoleProps("cardTitle");
   return (
     <Text
       {...props}
+      onLayout={onLayout}
       accessibilityLabel={Platform.OS === "web" ? undefined : spokenIfOpened(text, room)}
       style={[style, { color: t.text }]}
     >

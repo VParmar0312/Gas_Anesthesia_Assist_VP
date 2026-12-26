@@ -16,6 +16,7 @@ import {
   useRoleProps,
   useRoleStyle,
   useTheme,
+  NumeralFace,
 } from "../../../components/ui";
 import { CaseCard, SwipeRow } from "../../../components/flow";
 import PlanArt from "../../../components/ui/PlanArt";
@@ -238,6 +239,7 @@ export default function Prepare() {
   const titleStyle = useRoleStyle("cardTitle");
   const titleProps = useRoleProps("cardTitle");
   return (
+    <NumeralFace>
     <Screen title="Plan">
       <EditingContext.Provider value={editing && anyPlan}>
         <Pressable
@@ -323,5 +325,6 @@ export default function Prepare() {
         </Private>
       </EditingContext.Provider>
     </Screen>
+    </NumeralFace>
   );
 }

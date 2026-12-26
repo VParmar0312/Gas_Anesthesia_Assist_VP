@@ -564,6 +564,69 @@ export function titleFitCap(title: string, width: number, fontSize: number): num
 }
 
 /**
+ * C1.3 (S-131): the advance of a character in ems in the system face at weight 700, for a screen title's word. Measured
+ * in Chromium on macOS (canvas measureText, 20 of the character in a row), the largest of 30, 36, 44, 52 and 61 px (the
+ * sizes a title is drawn at from AX1), rounded up to a thousandth. Not measured on a phone: the same run at 17 px gave
+ * the point 0.322, the slash 0.309, the en dash 0.602, the percent sign 1.010 and a digit 0.659, which are spike S6's
+ * phone widths for this face and weight (utils/highlight.ts MARK_EM, DIGIT_EM), so the two draw the same glyphs. A
+ * character not listed takes the wide estimate (emWidth).
+ */
+export const TITLE_EM: Readonly<Record<string, number>> = {
+  "0": 0.669, "1": 0.494, "2": 0.617, "3": 0.644, "4": 0.661, "5": 0.639, "6": 0.666, "7": 0.586,
+  "8": 0.663, "9": 0.666, "!": 0.33, "\"": 0.476, "#": 0.652, "$": 0.661, "%": 0.904, "&": 0.715,
+  "'": 0.291, "(": 0.396, ")": 0.396, "*": 0.477, "+": 0.661, ",": 0.254, "-": 0.455, ".": 0.254,
+  "/": 0.316, ":": 0.254, ";": 0.254, "<": 0.661, "=": 0.661, ">": 0.661, "?": 0.547, "@": 0.901,
+  "A": 0.706, "B": 0.653, "C": 0.726, "D": 0.714, "E": 0.587, "F": 0.562, "G": 0.741, "H": 0.743,
+  "I": 0.278, "J": 0.572, "K": 0.667, "L": 0.557, "M": 0.875, "N": 0.728, "O": 0.766, "P": 0.631,
+  "Q": 0.766, "R": 0.654, "S": 0.645, "T": 0.615, "U": 0.721, "V": 0.692, "W": 0.979, "X": 0.699,
+  "Y": 0.679, "Z": 0.645, "[": 0.396, "\\": 0.316, "]": 0.396, "^": 0.675, "_": 0.576,
+  "`": 0.514, "a": 0.561, "b": 0.61, "c": 0.559, "d": 0.609, "e": 0.569, "f": 0.37, "g": 0.607,
+  "h": 0.598, "i": 0.254, "j": 0.254, "k": 0.552, "l": 0.256, "m": 0.877, "n": 0.59, "o": 0.586,
+  "p": 0.607, "q": 0.606, "r": 0.377, "s": 0.528, "t": 0.369, "u": 0.59, "v": 0.549, "w": 0.804,
+  "x": 0.542, "y": 0.56, "z": 0.519, "{": 0.396, "|": 0.255, "}": 0.396, "~": 0.661, "–": 0.59,
+  "—": 0.866, "₂": 0.351, "°": 0.477, "é": 0.569, "’": 0.24, "·": 0.254, "μ": 0.641,
+};
+
+/**
+ * The share of the page a screen title's longest word may fill by TITLE_EM. The table sums advances at the loosest
+ * of the measured sizes, so the drawn word is a little narrower (2.5% for "Electrolytes" at 57 px); the margin is for
+ * what was not measured on a phone.
+ */
+export const TITLE_ROOM_SHARE = 0.95;
+
+/**
+ * C1.3 (S-131): a screen title's cap at accessibility sizes: the scale at which its longest word fills no more than
+ * TITLE_ROOM_SHARE of `width` at `fontSize`, by the measured glyph table, never under the first accessibility size (as
+ * titleFitCap). The wide estimate of titleFitCap drew "Flumazenil" under body size on an iPhone SE where the word
+ * fills 82% of the page at body size; by the table a title is under body size only when its longest word does not fit
+ * there. `tracking` is the title's letter spacing in pt per character (the 2.0 title's -0.7), counted once per
+ * character at every size: the web draws it so, and iOS multiplies it by the text size, which only tightens a negative
+ * one. With Bold Text on (every glyph wider, and not measured for letters) the wide estimate decides, as before.
+ */
+export function screenTitleFitCap(
+  title: string,
+  width: number,
+  fontSize: number,
+  boldText = false,
+  tracking = 0,
+): number | undefined {
+  if (boldText) return titleFitCap(title, width, fontSize);
+  if (width <= 0) return undefined;
+  const room = width * TITLE_ROOM_SHARE;
+  // Per word: em * fontSize * cap + letters * tracking <= room.
+  const caps = title
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => {
+      const letters = [...w];
+      const em = letters.reduce((sum, ch) => sum + (TITLE_EM[ch] ?? emWidth(ch)), 0);
+      return (room - letters.length * Math.min(0, tracking)) / (em * fontSize);
+    });
+  if (!caps.length) return undefined;
+  return Math.max(AX1, Math.floor(Math.min(...caps) * 100) / 100);
+}
+
+/**
  * U4.6 fix 8 (copy): the unit a calculator field's label shows. fieldUnit, with a placeholder resolved to the unit the
  * resident chose: "see direction" (or the direction's input word "Dose") becomes the dose unit chosen, or mL/h for mL/h
  * → dose; "see concentration unit" becomes the concentration unit chosen. A placeholder nothing resolves yet is ""

@@ -37,7 +37,7 @@ import { BarBack } from "./BarBack";
 import { Button } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
 import { PaletteContext, useTheme } from "./theme";
-import { Txt, useRoleProps, useRoleStyle } from "./Txt";
+import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
 import { useTitleOnScroll } from "../../features/V1Frame";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
 import { NumberFields } from "../../features/NumberFields";
@@ -51,6 +51,9 @@ export { useTheme, useGlove } from "./theme";
 export { Txt, drawnUnit, roleProps, useDoseRoom, useRoleProps, useRoleStyle } from "./Txt";
 export { Card } from "./Card";
 export { Heading } from "./Heading";
+// C1.3 (T-C1.3): the vertical tiers and the numeral face of a screen.
+export { Section } from "./Section";
+export { NumeralFace, useNumeralFace } from "./NumeralFace";
 export { Button } from "./Button";
 export { Field } from "./Field";
 export { Choice, sentence } from "./Choice";
@@ -138,6 +141,9 @@ function createBarSlot(): BarSlot {
     },
   };
 }
+/** The in-page screen title's letter spacing (pt per character); its word-fit cap counts it (useTitleFit, S-131). */
+const TITLE_TRACKING = -0.7;
+
 function BarRight({ slot }: { slot: BarSlot }) {
   const node = useSyncExternalStore(slot.subscribe, slot.get, slot.get);
   // The iOS bar sets its own margins; the web bar puts its right-hand items at the edge.
@@ -279,6 +285,8 @@ export function Screen({
   // (04 §2.4, GAS2-U16-1 (a)).
   const titleStyle = useRoleStyle("screenTitle");
   const titleProps = useRoleProps("screenTitle");
+  // C1.3 (S-131): from AX1 a title whose longest word is wider than the page is drawn a little smaller, never split.
+  const titleFit = useTitleFit(title, TITLE_TRACKING);
   const [slot] = useState(createBarSlot);
   // S-009 (04 §3): the title sits in the page; the bar shows it once it has scrolled away. This hook alone sets
   // headerTitle (MotionStack's default is ""), so re-running the bar's options never blanks a title already shown.
@@ -488,8 +496,9 @@ export function Screen({
               style={{
                 ...titleStyle,
                 color: t.text,
-                letterSpacing: -0.7,
+                letterSpacing: TITLE_TRACKING,
               }}
+              {...titleFit}
             >
               {title}
             </Text>

@@ -7,6 +7,7 @@
 import React, { useState } from "react";
 import { Platform, Text, type TextProps, View } from "react-native";
 import { Button, Notice, ScreenFooter, useTheme } from "../components/ui";
+import { largeContent } from "../components/ui/Txt";
 import { textRoles } from "../constants/theme";
 import type { CrisisSession } from "../services/data";
 import { startedTitle } from "../utils/crisisSteps";
@@ -35,18 +36,20 @@ export function EarlierEvent({
   const [failure, setFailure] = useState("");
   const started = startedTitle(event.startedAt);
   const cap = footer ? FOOTER_CAP : null;
+  // C1.3: a capped line of the footer is shown large on a long press with Larger Text on (iOS Large Content Viewer).
+  const big = (words: string) => (footer ? largeContent(words) : null);
   const secondary = { ...textRoles.secondary, color: t.muted };
   const row = (
     // Close together where Resume goes under the words, at large text: in the footer that room is the steps'.
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 4 }}>
       <View style={{ flexGrow: 1, flexShrink: 1 }}>
-        <Text {...cap} style={{ ...textRoles.body, color: t.muted }}>
+        <Text {...cap} {...big("Earlier event")} style={{ ...textRoles.body, color: t.muted }}>
           Earlier event
         </Text>
-        <Text {...cap} style={secondary}>
+        <Text {...cap} {...big(started)} style={secondary}>
           {started}
         </Text>
-        <Text {...cap} style={secondary}>
+        <Text {...cap} {...big("Its ticks are not shown.")} style={secondary}>
           Its ticks are not shown.
         </Text>
       </View>
@@ -72,7 +75,7 @@ export function EarlierEvent({
     </View>
   );
   const failed = failure ? (
-    <Notice error>{footer ? <Text {...cap} style={{ ...textRoles.secondary, color: t.text }}>{RESUME_NOT_SAVED}</Text> : failure}</Notice>
+    <Notice error>{footer ? <Text {...cap} {...big(RESUME_NOT_SAVED)} style={{ ...textRoles.secondary, color: t.text }}>{RESUME_NOT_SAVED}</Text> : failure}</Notice>
   ) : null;
   if (footer)
     return (

@@ -29,8 +29,8 @@
  * for tomorrow) before the app starts. --words all also measures every word of every rendered text on the page (words
  * are split at spaces, and after a hyphen, dash or slash, where a line may break) and fails on any word on more than one
  * line; without --text it checks only that.
- * Exit 0: no word split, no cut heading and the heading >= 16 * scale px. Exit 1: a word split, a cut heading or a
- * heading below body size. Exit 2: bad arguments or the heading was not found. Writes nothing to the app; uses the Playwright and Chromium the
+ * Exit 0: no word split, no cut heading and the heading >= 16 * scale px (or held to its longest word, S-131 below).
+ * Exit 1: a word split, a cut heading or a heading below body size. Exit 2: bad arguments or the heading was not found. Writes nothing to the app; uses the Playwright and Chromium the
  * image provides.
  * --app-scale also gives the app the text size (screen-measures.js serveExport), so the page is laid out as the phone lays
  * it out at that size: buttons one under the other, no rails beside a title. Without it the layout is the default size's.
@@ -54,6 +54,18 @@
  * edge, the row not wider than its box. At AX5 a chip that does not wrap ran off the screen, so "Chloroprocaine,
  * plain" and "Chloroprocaine with epinephrine" both read "Chloroprocaine". Exit 1 on a chip that does not fit, 2 when
  * the page has no chip. The heading check is skipped. /tool/local-max: --route /tool/local-max --chips
+ * C1.3 (S-131), changed by the table procedure (craft program section 5, step 8): a heading below body size (16 * scale)
+ * was always a failure. From AX1 a screen title now takes the cap at which its longest word still fits the page
+ * (components/ui/Txt.tsx useTitleFit, screenTitleFitCap in expo/content/toolLive.ts; the S-623 precedent for a case
+ * card's title: "a title may be smaller than the text under it, never under 1.786 times its own size"), so "Components"
+ * on an iPhone SE is one line where it drew "Component / s". The heading check passes a heading below body size only
+ * when all three hold, each measured here: the scale is AX1 or more; its widest word, drawn at body size in the
+ * heading's own font and letter spacing, is wider than TITLE_FIT_SHARE of the heading's room (the larger of its parent's content width and the page less
+ * its 20 px sides; never its own box, which hugs the text of a heading in a row) (at body size it would
+ * split, or leave no margin); and it is no smaller than AX_TITLE_FLOOR px (the cardTitle size times AX1). It prints
+ * "held to its longest word" with the numbers. A heading below body size whose words fit at body size fails, as before.
+ * TITLE_FIT_SHARE is 0.91: the app lets a word fill 0.95 of the page by its glyph table (TITLE_ROOM_SHARE), and over the
+ * 665 catalogue titles that table read up to 4 points wider than this script measures.
  */
 const http = require("http");
 const fs = require("fs");
@@ -94,6 +106,10 @@ const AX_DROP = {
   sectionTitle: { size: 17, line: 25, cap: none },
 };
 const AX_UNCAPPED = ["screenTitle","sectionTitle","cardTitle"];
+// S-131: the smallest a title held to its longest word may be drawn (titleFitCap's floor: the cardTitle size at AX1).
+const AX_TITLE_FLOOR = AX_DROP.screenTitle.size * AX1;
+// S-131: the share of its box a title's widest word may fill at body size before the title may be drawn smaller.
+const TITLE_FIT_SHARE = 0.91;
 if (
   !dist ||
   !fs.existsSync(path.join(dist, "index.html")) ||
@@ -268,12 +284,16 @@ server.listen(PORT, async () => {
         if (!heading) return { found: false, scaled: plan.length, measured, splitWords };
         const node = [...heading.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes(text.split(" ")[0]));
         const words = [];
+        // S-131: each word's width in the heading's own font at its drawn size (canvas, so a split word is whole).
+        const hs = getComputedStyle(heading);
+        ctx.font = `${hs.fontStyle} ${hs.fontWeight} ${hs.fontSize} ${hs.fontFamily}`;
+        if ("letterSpacing" in ctx) ctx.letterSpacing = hs.letterSpacing === "normal" ? "0px" : hs.letterSpacing;
         for (const m of node.textContent.matchAll(/\S+/g)) {
           const range = document.createRange();
           range.setStart(node, m.index);
           range.setEnd(node, m.index + m[0].length);
           const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-          words.push({ word: m[0], lines: tops.size });
+          words.push({ word: m[0], lines: tops.size, wide: ctx.measureText(m[0]).width });
         }
         const hp = plan.find((p) => p.el === heading);
         return {
@@ -284,6 +304,15 @@ server.listen(PORT, async () => {
           base: hp ? `${hp.size}px${hp.drop ? " (AX1 title drop)" : ""}` : "?",
           cap: hp && hp.cap !== Infinity ? String(hp.cap) : "none",
           width: Math.round(heading.getBoundingClientRect().width),
+          // S-131: the room the heading has, not its own box (a heading in a row hugs its text, and one word at body
+          // size is always wider than 0.91 of a box that hugs it): the larger of its parent's content width and the
+          // page less its 20 px sides, which is the room the app's own rule gives a screen title (useTitleFit).
+          room: (() => {
+            const parent = heading.parentElement;
+            const ps = parent ? getComputedStyle(parent) : null;
+            const inner = parent && ps ? parent.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) : 0;
+            return Math.round(Math.max(inner, window.innerWidth - 40));
+          })(),
           cut: heading.scrollWidth > heading.clientWidth + 1,
           words,
           heading: true,
@@ -471,8 +500,25 @@ server.listen(PORT, async () => {
       } else console.log("OK: heading not cut");
       // Rounding: Chromium keeps fractional px; allow 0.01 px.
       if (result.px + 0.01 < body) {
-        console.log(`FAIL: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale)`);
-        code = 1;
+        // S-131: below body size only for a title whose widest word would split at body size, and never under the floor.
+        const widest = result.words.reduce((a, w) => (w.wide > a.wide ? w : a));
+        const atBody = (widest.wide * body) / result.px;
+        const held = scale >= AX1 && atBody > result.room * TITLE_FIT_SHARE && result.px + 0.01 >= AX_TITLE_FLOOR;
+        if (held)
+          console.log(
+            `OK: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale), held to its longest word: ` +
+              `"${widest.word}" is ${atBody.toFixed(1)} px wide at body size, over ${TITLE_FIT_SHARE} of its room ${result.room} px (box ${result.width} px); ` +
+              `not under the floor ${AX_TITLE_FLOOR.toFixed(2)}px (17 * ${AX1})`,
+          );
+        else {
+          console.log(
+            `FAIL: heading ${result.px}px is below body text ${body.toFixed(2)}px (16 * scale)` +
+              (scale >= AX1
+                ? `; its widest word "${widest.word}" is ${atBody.toFixed(1)} px at body size with room ${result.room} px (box ${result.width} px; it fits when under ${TITLE_FIT_SHARE} of the room), floor ${AX_TITLE_FLOOR.toFixed(2)}px`
+                : ""),
+          );
+          code = 1;
+        }
       } else console.log(`OK: heading ${result.px}px >= body text ${body.toFixed(2)}px (16 * scale)`);
     }
   } catch (e) {

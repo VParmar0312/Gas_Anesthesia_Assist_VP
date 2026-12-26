@@ -30,7 +30,7 @@ export default function CaseDateBanner({ date }: { date: string }) {
           style={{
             color: sky,
             fontSize: typeScale.caption.size,
-            fontWeight: "700",
+            fontWeight: "600",
             letterSpacing: 2,
           }}
         >
@@ -38,7 +38,7 @@ export default function CaseDateBanner({ date }: { date: string }) {
         </Text>
         <Text
           accessibilityLiveRegion="polite"
-          style={{ color: paper, fontSize: typeScale.title3.size, fontWeight: "700" }}
+          style={{ color: paper, fontSize: typeScale.title3.size, fontWeight: "600" }}
         >
           {day}
         </Text>

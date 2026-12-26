@@ -52,15 +52,25 @@ test("U1.6b rule 3: a dose string has at most one hero, its first dose range; th
     ...propofolDoses.map((d) => `${d.amount} ${d.unit} · ${d.route}`),
     ...checkedDrugs.map((d) => d.dose),
   ];
+  const CEILING_ONLY = "Periop premedication: no more than 300 mg PO in most opioid-naive patients (100–300 mg over 65 years);";
+  const noHero: string[] = [];
   for (const text of texts) {
     const parts = doseLineParts(text);
     assert.equal(parts.map((p) => p.text).join(""), text, text);
     assert.ok(parts.filter((p) => p.kind === "hero").length <= 1, text);
     // U1.6c: a string with numerals has exactly one hero when it carries a dose (a number with a dose unit), else none.
     const hasDose = /\d\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol)(?!\w)/.test(text);
+    // C1.3 (S-123), table procedure: was `hasDose ? 1 : 0` for every string. A line whose only amounts are a written
+    // ceiling and its band in brackets carries a dose unit and no dose to draw as the hero (a ceiling is never the
+    // hero): the checked gabapentin line, and no other, named below.
+    const ceilingOnly = text.startsWith(CEILING_ONLY);
+    if (ceilingOnly) noHero.push(text);
     if (parts.some((p) => p.kind === "numeral"))
-      assert.equal(parts.filter((p) => p.kind === "hero").length, hasDose ? 1 : 0, text);
+      assert.equal(parts.filter((p) => p.kind === "hero").length, hasDose && !ceilingOnly ? 1 : 0, text);
   }
+  assert.equal(noHero.length, 1, "the gabapentin line is read");
+  assert.equal(checkedDrugs.find((d) => d.dose === noHero[0])?.name, "Gabapentin");
+  assert.deepEqual(doseLineParts(noHero[0]).filter((p) => p.kind !== "plain").map((p) => [p.text, p.kind]), [["300", "numeral"], ["100–300", "numeral"]]);
 });
 
 test("U1.6c rule 3: the dose hero is a dose, never a threshold: a dose unit follows it and no comparison sign precedes it", () => {
@@ -77,9 +87,22 @@ test("U1.6c rule 3: the dose hero is a dose, never a threshold: a dose unit foll
     heroes++;
     const before = parts.slice(0, i).map((p) => p.text).join("");
     const after = parts.slice(i + 1).map((p) => p.text).join("");
-    assert.match(after, doseUnit, `hero "${parts[i].text}" is not followed by a dose unit: ${text}`);
+    // C1.3 (S-123), table procedure: was `assert.match(after, doseUnit, ...)` alone. A count whose strength follows in
+    // brackets ("4–6 puffs (100 mcg each)") is a dose too; every other hero is still followed by a dose unit.
+    const counted = /^ (?:puffs?|tablets?|drops?) \(\d[\d.,–-]*\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol) each\)/.test(after);
+    if (!counted) assert.match(after, doseUnit, `hero "${parts[i].text}" is not followed by a dose unit: ${text}`);
     assert.doesNotMatch(before, /[≥≤<>]\s*$/, `hero "${parts[i].text}" is a threshold: ${text}`);
+    // C1.3 (S-123): nor is it a written ceiling.
+    assert.doesNotMatch(before, /\b(?:no more than|max(?:imum)?\.?|up to)\s*$/i, `hero "${parts[i].text}" is a ceiling: ${text}`);
   }
+  // The counted heroes are the albuterol inhaler's puffs, and no other line's.
+  assert.deepEqual(
+    texts.map((text) => doseLineParts(text)).flatMap((parts) => {
+      const i = parts.findIndex((p) => p.kind === "hero");
+      return i >= 0 && /^ puffs \(/.test(parts.slice(i + 1).map((p) => p.text).join("")) ? [parts[i].text] : [];
+    }),
+    ["4–6"],
+  );
   assert.ok(heroes >= 60, `only ${heroes} dose strings have a hero`);
   // "≥ 50 kg" is the weight band; the dose is 1000 mg.
   const acetaminophen = checkedDrugs.find((d) => d.name === "Acetaminophen IV (Ofirmev)");
@@ -147,7 +170,10 @@ test("U1.6b rule 3: every v1 dose on a drug page is drawn by DoseLine, whole or 
   assert.match(line, /style=\{\{ \.\.\.hero, fontWeight: "700", color: t\.text \}\}/);
   assert.match(line, /useRoleStyle\("numeral"\)/);
   assert.equal(line.match(/\{unbreakable\(p\.text\)\}/g)?.length, 2);
-  assert.match(line, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
+  // C1.3 (T-C1.3), table procedure: was /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/. The line also
+  // reads back its own width at accessibility sizes (useMeasuredRoom), so a dose leaves its unit only when the two are
+  // too long for the line's real column.
+  assert.match(line, /<Text onLayout=\{onLayout\} style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
 });
 
 test("U1.6b rule 3: at every text size the dose hero renders at least as large as the numerals and text beside it", () => {
@@ -157,7 +183,10 @@ test("U1.6b rule 3: at every text size the dose hero renders at least as large a
   const hero = roleOf("hero");
   const numeral = roleOf("numeral");
   assert.ok(hero in textRoles && numeral in textRoles, `${hero} / ${numeral}`);
-  assert.match(line, /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
+  // C1.3 (T-C1.3), table procedure: was /<Text style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/. The line also
+  // reads back its own width at accessibility sizes (useMeasuredRoom), so a dose leaves its unit only when the two are
+  // too long for the line's real column.
+  assert.match(line, /<Text onLayout=\{onLayout\} style=\{\{ \.\.\.textRoles\.body, color: t\.text \}\}>/);
   // Rendered size on iOS: the role's size at that scale times min(scale, cap); no cap means no limit.
   const px = (role: TextRole, scale: number) =>
     roleStyle(role, scale).fontSize * Math.min(scale, roleCap(role, scale) ?? Infinity);

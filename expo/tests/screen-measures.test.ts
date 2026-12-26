@@ -5,12 +5,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { AX1 } from "../constants/theme";
 import { checkedDrugs } from "../content/drugChecks";
 import { drugReferences } from "../content/drugs";
 import type { AcgmeCase } from "../content/acgme/caseModel";
 import { readyToFile } from "../content/acgme/batch";
 import { curatedChecklists } from "../content/caseChecklists";
-import { doseLineRuns, highlightParts, keepTogether, openDoses, openRoute, openTooLong, spokenIfOpened } from "../utils/highlight";
+import { charEm, DIGIT_EM, doseLineRuns, drawnWidth, highlightParts, keepTogether, MARK_EM, openDoses, openRoute, openTooLong, spokenIfOpened } from "../utils/highlight";
 
 type Control = { name: string; role: string; footer: boolean; whole: boolean; filled: boolean; disabled: boolean; top: number; bottom: number; centre: number };
 type Word = { word: string; width: number; y: number };
@@ -210,4 +211,123 @@ test("s5-a: a dose too long for a line opens before its unit and at its slashes,
     if (big.replace(/\u200B/g, "") !== joined) held++;
   }
   assert.ok(opened > 0 && held > 0);
+});
+
+// ---------- C1.3 (S-830): the line-break estimate takes measured digit and mark widths ----------
+
+test("S-830: the digit widths are spike S6's table, the largest size per face and weight, with Bold Text off and on", () => {
+  const spec = readFileSync(join(__dirname, "../../ops/spikes/c0b/S6.md"), "utf8");
+  const row = (face: string, weight: string) => {
+    const m = new RegExp(`^\\| ${face} digit em, ${weight}[^|]*\\| ([\\d. /]+) \\| ([\\d. /]+) \\|$`, "m").exec(spec);
+    assert.ok(m, `${face} ${weight}`);
+    return [m[1], m[2]].map((cell) => Math.max(...cell.split(" / ").map(Number)));
+  };
+  for (const [face, name] of [["system", "System"], ["rounded", "Rounded"]] as const)
+    for (const weight of ["400", "600", "700"] as const) assert.deepEqual([...DIGIT_EM[face][weight]], row(name, weight), `${face} ${weight}`);
+  assert.deepEqual(DIGIT_EM.system["600"], [0.643, 0.681]);
+  assert.deepEqual(DIGIT_EM.rounded["700"], [0.669, 0.711]);
+  // The marks, as S6 writes them (700 at 17 pt).
+  assert.match(spec, /rounded `\.` `,` `:` 0\.300 \(0\.3\), `\/` 0\.404 \(0\.3\), en dash 0\.522 \(0\.62\),/);
+  assert.match(spec, /System: `\.` `,` `:` 0\.322, `\/` 0\.309, en dash\s+0\.602, hyphen 0\.459, `%` 1\.010,/);
+  assert.match(spec, /With Bold Text the system `%` reaches 1\.121 em and the en dash\s+0\.646 em/);
+  assert.deepEqual(MARK_EM.system, { point: 0.322, slash: 0.309, dash: 0.602, percent: 1.01 });
+  assert.deepEqual(MARK_EM.rounded, { point: 0.3, slash: 0.404, dash: 0.522, percent: 0.906 });
+  assert.deepEqual(MARK_EM.bold, { dash: 0.646, percent: 1.121 });
+});
+
+test("S-830: a digit is as wide as it was measured for its face, weight and Bold Text, and never under the earlier 0.62 em", () => {
+  // The numeral role (system, 600) is the default: 0.643, not 0.62.
+  assert.equal(charEm("7"), 0.643);
+  assert.equal(charEm("7", { weight: "700" }), 0.658);
+  assert.equal(charEm("7", { weight: "600", boldText: true }), 0.681);
+  assert.equal(charEm("7", { face: "rounded", weight: "700", boldText: true }), 0.711);
+  // A regular digit measured 0.616: the estimate keeps the earlier 0.62, so no token that opened now stays held.
+  assert.equal(charEm("7", { weight: "400" }), 0.62);
+  assert.equal(charEm("7", { weight: "400", boldText: true }), 0.643);
+  for (const face of ["system", "rounded"] as const)
+    for (const weight of ["400", "600", "700"] as const)
+      for (const boldText of [false, true]) {
+        const draw = { face, weight, boldText };
+        assert.ok(charEm("0", draw) >= 0.62 && charEm("–", draw) >= 0.62 && charEm("-", draw) >= 0.62, JSON.stringify(draw));
+        assert.ok(charEm("/", draw) >= 0.3 && charEm(".", draw) >= 0.3 && charEm("%", draw) >= 0.9, JSON.stringify(draw));
+        // Regular text keeps the earlier marks: S6 measured them at 700 only.
+        if (weight === "400") assert.deepEqual(["/", ".", ":", "%", "–"].map((c) => charEm(c, draw)), [0.3, 0.3, 0.3, 0.9, 0.62], JSON.stringify(draw));
+        // Letters and spaces are as they were: S6 measured digits and marks only.
+        assert.deepEqual(["m", "g", " ", "l", "A"].map((c) => charEm(c, draw)), [0.9, 0.57, 0.3, 0.3, 0.62]);
+      }
+  // Marks: the system slash and point are a little over the earlier 0.3, the rounded slash a third over it.
+  assert.deepEqual([charEm("/"), charEm(":"), charEm("%")], [0.309, 0.322, 1.01]);
+  assert.equal(charEm("/", { face: "rounded" }), 0.404);
+  assert.equal(charEm("%", { boldText: true }), 1.121);
+  assert.equal(charEm("–", { boldText: true }), 0.646);
+  // S6's example: "1:200,000" at 17 pt, 600 measured 87.662 pt against the earlier estimate's 83.98 (4.2% under).
+  // The estimate is now 87.46 pt: 0.2 pt (0.2%) under that one sample, because S6 gives the marks at 700 only.
+  const earlier = (7 * 0.62 + 2 * 0.3) * 17;
+  assert.equal(Number(earlier.toFixed(2)), 83.98);
+  assert.equal(Number(drawnWidth("1:200,000", 17, 1).toFixed(2)), 87.46);
+  assert.ok(87.662 / drawnWidth("1:200,000", 17, 1) < 1.003);
+  // Zero-width marks still add nothing.
+  assert.equal(drawnWidth("2\u2060–\u20603\u200B", 17, 1), drawnWidth("2–3", 17, 1));
+});
+
+test("S-830: a ratio in a bold or semibold plain line is measured in the line's weight, not as regular text", () => {
+  // "1:200,000" at 16 pt and the largest text: 282.3 pt as regular text, 300.0 pt at 700. A 291 pt line holds the
+  // first and not the second, so the ratio opens after its colon only when the room says the text is bold.
+  const scale = 3.571;
+  const room = { line: 291, numberSize: 16, unitSize: 16, scale };
+  assert.ok(drawnWidth("1:200,000", 16, scale, { weight: "400" }) < 291 && drawnWidth("1:200,000", 16, scale, { weight: "700" }) > 291);
+  const held = "epinephrine 1\u2060:\u2060200,000";
+  const opened = "epinephrine 1\u2060:\u2060\u200B200,000";
+  assert.equal(openDoses("epinephrine 1:200,000", room), held);
+  assert.equal(openDoses("epinephrine 1:200,000", { ...room, textWeight: "400" }), held);
+  assert.equal(openDoses("epinephrine 1:200,000", { ...room, numberWeight: "700" }), held, "the number's weight alone does not make running text bold");
+  assert.equal(openDoses("epinephrine 1:200,000", { ...room, textWeight: "700" }), opened);
+  // S6's own sample, through the app's path: a card title (17 pt, 600) with "1:200,000" takes the 87.46 pt estimate,
+  // not the regular 83.98: a line between the two holds it as regular text and opens it as a title.
+  const title = { line: 86, numberSize: 17, unitSize: 17, scale: AX1 };
+  const at = (weight: "400" | "600") => drawnWidth("1:200,000", 17, AX1, { weight });
+  const between = (at("400") + at("600")) / 2;
+  assert.equal(openDoses("1:200,000", { ...title, line: between }), "1\u2060:\u2060200,000");
+  assert.equal(openDoses("1:200,000", { ...title, line: between, textWeight: "600" }), "1\u2060:\u2060\u200B200,000");
+  // The two sites whose running text is not regular say so: a plain line (its own weight) and a drug page's note title.
+  const txt = readFileSync(join(__dirname, "../components/ui/Txt.tsx"), "utf8");
+  assert.ok(txt.includes("const [room, onLayout] = useMeasuredRoom(still ? page : { ...page, textWeight: weight }, still);"));
+  const drug = readFileSync(join(__dirname, "../features/DrugDetail.tsx"), "utf8");
+  assert.ok(drug.includes('const [room, onLayout] = useMeasuredRoom({ ...useDoseRoom(fontSize, fontSize), textWeight: "600" });'));
+  assert.ok(readFileSync(join(__dirname, "../utils/highlight.ts"), "utf8").includes('const textDraw = (room: DoseRoom): Draw => (room.earlier ? { earlier: true } : { weight: room.textWeight ?? "400", boldText: room.boldText });'));
+});
+
+test("S-830: a dose that fitted by the earlier estimate and not by the measured one now opens; the room carries weight and Bold Text", () => {
+  // "1000 mcg/kg/min" at the largest text: 4 digits at 22 pt. Find a line between the two estimates.
+  const scale = 3.571;
+  const unit = "\u00A0mcg/kg/min";
+  const measured = drawnWidth("1000", 22, scale, { weight: "700" }) + drawnWidth(unit, 16, scale, { weight: "400" });
+  const earlier = (4 * 0.62 * 22 + (0.3 + 0.9 + 0.57 * 2 + 0.3 + 0.57 * 2 + 0.3 + 0.9 + 0.3 + 0.57) * 16) * scale;
+  assert.ok(measured > earlier + 5, `${measured} against ${earlier}`);
+  const line = (measured + earlier) / 2;
+  const opened = (room: object) => openTooLong("1000", unit, { line, numberSize: 22, scale, ...room }).unit.includes("\u200B");
+  assert.equal(opened({ numberWeight: "700" }), true, "the hero's weight: too long for the line");
+  // Bold Text widens it further: a line the 600 digit fits is too short with Bold Text on.
+  const at600 = drawnWidth("1000", 22, scale) + drawnWidth(unit, 16, scale, { weight: "400" });
+  assert.equal(openTooLong("1000", unit, { line: at600 + 1, numberSize: 22, scale }).unit.includes("\u200B"), false);
+  assert.equal(openTooLong("1000", unit, { line: at600 + 1, numberSize: 22, scale, boldText: true }).unit.includes("\u200B"), true);
+  // The kit's room: the numeral role's 600 unless told, the hero's 700 on a drug page, a plain line's own weight, and
+  // the phone's Bold Text setting (iOS only, one listener).
+  const txt = readFileSync(join(__dirname, "../components/ui/Txt.tsx"), "utf8");
+  assert.ok(txt.includes('export function useDoseRoom(numberSize: number, unitSize = 16, numberWeight: DigitWeight = "600"): DoseRoom {'));
+  assert.ok(txt.includes("const room: DoseRoom = { line: usePageWidth() - 140, numberSize, unitSize, scale: fontScale, numberWeight, boldText };"));
+  // On a crisis screen the room is marked `earlier`: none of these widths is used there (tests/type-rhythm.test.ts).
+  assert.ok(txt.includes("return earlier ? { ...room, earlier } : room;"));
+  assert.ok(txt.includes("useDoseRoom(size, size, still ? undefined : weight)") && txt.includes('const weight = bold ? heavy : "400";'));
+  assert.ok(readFileSync(join(__dirname, "../features/DoseLine.tsx"), "utf8").includes('.fontSize, 16, noHero ? "600" : "700")'));
+  const bold = readFileSync(join(__dirname, "../components/ui/useBoldText.ts"), "utf8");
+  assert.match(bold, /if \(started \|\| Platform\.OS !== "ios"\) return;/);
+  assert.match(bold, /addEventListener\?\.\("boldTextChanged", set\)/);
+  // No dose room names the rounded face: every dose line is drawn in the system face (spike S6, condition 2).
+  for (const f of ["components/ui/Txt.tsx", "features/DoseLine.tsx", "features/CaseChecklist.tsx", "components/flow/NumberChip.tsx", "features/DrugDetail.tsx"]) {
+    const src = readFileSync(join(__dirname, "..", f), "utf8");
+    assert.doesNotMatch(src, /face: "rounded"/, f);
+    // Txt.tsx reads the face for a numeral role only (RoleTxt); no dose component reads it at all.
+    if (f !== "components/ui/Txt.tsx") assert.doesNotMatch(src, /useNumeralFace/, f);
+  }
 });

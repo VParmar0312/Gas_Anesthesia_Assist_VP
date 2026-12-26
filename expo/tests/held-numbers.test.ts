@@ -117,7 +117,10 @@ test("S-340: a plain line (Txt) with a ratio or a range is drawn for the text si
   assert.equal(openDoses(cite, room(320, 1.353)), cite);
   assert.deepEqual([cite, "epinephrine 1:200,000", "INR ≤ 1.5", "Supine"].map(hasPair), [true, true, false, false]);
   const txt = readFileSync(join(__dirname, "../components/ui/Txt.tsx"), "utf8");
-  assert.match(txt, /if \(typeof given === "string" && hasPair\(given\)\)\s+return <PairTxt text=\{given\}/);
+  // C1.3 (T-C1.3), table procedure: was /if \(typeof given === "string" && hasPair\(given\)\)\s+return <PairTxt text=\{given\}/.
+  // A line with a number and its unit ("Cefazolin 2 g IV") goes the same way, so at the largest sizes the two stay
+  // together; on a crisis screen only the ratio or range does, as before.
+  assert.match(txt, /if \(typeof given === "string" && \(hasPair\(given\) \|\| \(!crisis && hasDose\(given\)\)\)\)\s+return <PairTxt text=\{given\}/);
   assert.match(txt, /accessibilityLabel=\{Platform\.OS === "web" \? undefined : spokenIfOpened\(text, room\)\}\s+>\s+\{openDoses\(text, room\)\}/);
 });
 

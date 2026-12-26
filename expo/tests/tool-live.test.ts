@@ -570,7 +570,9 @@ test("U4.6 review (accessibility): at AX1 and up, while a field has focus, the t
   // U4.6 fix 8: a tray label is the label role, or capped under the answer's size when that is smaller.
   assert.match(
     panel,
-    /labelCap !== undefined && labelCap < LABEL_CAP \? \(\s+<Text \{\.\.\.valueCapProps\(labelCap\)\} style=\{\{ \.\.\.labelStyle, color: t\.muted \}\}>\s+\{text\}\s+<\/Text>\s+\) : \(\s+<Txt muted role="label">\s+\{text\}\s+<\/Txt>\s+\);/,
+    // C1.3 (T-C1.3), table procedure: the Text was `<Text \{\.\.\.valueCapProps\(labelCap\)\} style=...`. The capped label is
+    // also read through the iOS Large Content Viewer (components/ui/Txt.tsx largeContent); the cap and the style are as they were.
+    /labelCap !== undefined && labelCap < LABEL_CAP \? \(\s+<Text \{\.\.\.valueCapProps\(labelCap\)\} \{\.\.\.largeContent\(text\)\} style=\{\{ \.\.\.labelStyle, color: t\.muted \}\}>\s+\{text\}\s+<\/Text>\s+\) : \(\s+<Txt muted role="label">\s+\{text\}\s+<\/Txt>\s+\);/,
   );
   assert.match(panel, /accessibilityLabel=\{`\$\{hero\.label\}: \$\{hero\.value\}`\}/);
   assert.doesNotMatch(panel, /heroParts\(hero\.value\)\.slice/, "the value is never cut down to a bare number");

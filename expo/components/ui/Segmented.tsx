@@ -5,7 +5,7 @@ import { wordFitCap } from "../../content/toolLive";
 import { PressableScale } from "./PressableScale";
 import { ACCESSIBILITY_SCALE } from "./Row";
 import { useGlove, useTheme } from "./theme";
-import { capAt } from "./Txt";
+import { capAt, largeContent } from "./Txt";
 
 /**
  * U1.7 (B-15): a segmented control that switches between views of one screen. A tab list of tabs, each reporting
@@ -83,6 +83,8 @@ export function Segmented<T extends string>({
             aria-selected={on}
             onPress={() => onChange(o)}
             onLayout={measure(i)}
+            // C1.3: a capped label is shown large on a long press with Larger Text on (iOS Large Content Viewer).
+            {...(cap === undefined ? null : largeContent(display(o)))}
             style={{
               flexGrow: stacked ? 0 : 1,
               flexBasis: "auto",
@@ -100,7 +102,7 @@ export function Segmented<T extends string>({
               style={{
                 ...textRoles.body,
                 color: on ? t.text : t.muted,
-                fontWeight: on ? "700" : "400",
+                fontWeight: on ? "600" : "400",
                 textAlign: "center",
               }}
             >

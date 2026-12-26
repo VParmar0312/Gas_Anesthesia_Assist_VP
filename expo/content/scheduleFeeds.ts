@@ -11,7 +11,7 @@ import {
   type FeedResult,
   type Shift,
 } from "./schedule";
-import { dayTitleIn } from "../utils/dayTitle";
+import { dateTitleIn, dayTitleIn, monthTitle } from "../utils/dayTitle";
 
 export type FeedMeta = {
   /** Also the `source` of its shifts, so disconnecting removes exactly them. */
@@ -106,22 +106,8 @@ export function feedLabel(host: string): string {
     : host;
 }
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const month = (date: string) =>
-  `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+/** C1.3 (S-135): "Jul 2026" from a day, through the one formatter (utils/dayTitle.ts monthTitle). */
+const month = (date: string) => monthTitle(date.slice(0, 7));
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
 
@@ -332,7 +318,8 @@ export function feedStatus(f: FeedMeta, today: string): string {
     const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     return local === today
       ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
-      : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+      : // C1.3 (S-135): "12 Dec", the one formatter's date with no year.
+        dateTitleIn(local, local);
   };
   return f.failedAt
     ? `Could not read it at ${at(f.failedAt)}; showing the copy from ${at(f.updatedAt)}`

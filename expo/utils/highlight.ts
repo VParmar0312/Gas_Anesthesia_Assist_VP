@@ -85,6 +85,27 @@ const LIST_REST = new RegExp(`^(?:(?:,? (?:and|or) |, )${RANGE})+`);
 const EACH_NEXT = /^ each\b/;
 /** U1.6c: a range right after a comparison sign is a threshold ("≥ 50 kg", "< 2 years"), never the dose. */
 const COMPARISON_BEFORE = /[≥≤<>]\s*$/;
+/**
+ * C1.3 (S-123): a range right after a written ceiling ("no more than 300 mg", "max 4 mg", "maximum 1 g", "up to 2 mg")
+ * is a limit, never the hero, as after a comparison sign (clinical display contract 2: a ceiling is never the hero).
+ */
+const WRITTEN_CEILING_BEFORE = /\b(?:no more than|max(?:imum)?\.?|up to)\s*$/i;
+/**
+ * C1.3 (S-123): a count of puffs, tablets or drops whose strength follows in brackets ("4 puffs (100 mcg each)") is
+ * the dose: the count is the hero and its counted word the unit. The strength stays a numeral (EACH_NEXT).
+ */
+const COUNTED = new RegExp(
+  `(?<![\\w.,/–-])(${RANGE})( (?:puffs?|tablets?|drops?))(?= \\(${RANGE}\\s?(?:mcg|µg|mg|g|mL|units?|U|mEq|mmol) each\\))`,
+);
+/**
+ * C1.3 (S-123): a range in brackets that open after a written ceiling ("no more than 300 mg PO in most opioid-naive
+ * patients (100–300 mg over 65 years)") is the ceiling's own band for a group, a limit too: neither the hero nor the
+ * chip. A line that is a ceiling and its band draws no hero and no chip; every amount stays a numeral where it is.
+ */
+const CEILING_BRACKET_BEFORE = /\b(?:no more than|max(?:imum)?\.?|up to)\s[^()]*\([^()]*$/i;
+/** Whether the text before a range makes it a limit or a threshold rather than a dose. */
+const isLimit = (before: string) =>
+  COMPARISON_BEFORE.test(before) || WRITTEN_CEILING_BEFORE.test(before) || CEILING_BRACKET_BEFORE.test(before);
 
 /**
  * U1.6b (rule 3): a dose string drawn as type, kept as one flowing line. The hero is the first number range that is a
@@ -104,7 +125,16 @@ export function doseLineParts(text: string): DosePart[] {
   for (const p of highlightParts(text, true)) {
     const range = p.amount ? RANGE_AT_START.exec(p.text) : null;
     if (!range) {
-      out.push({ text: p.text, kind: "plain" });
+      // S-123: the first dose of a line may be a count ("4 puffs (100 mcg each)"); the words rejoin to the text.
+      const counted = hero || p.strong ? null : COUNTED.exec(text.slice(offset));
+      if (counted && counted.index + counted[0].length <= p.text.length && !isLimit(text.slice(0, offset + counted.index))) {
+        if (counted.index > 0) out.push({ text: p.text.slice(0, counted.index), kind: "plain" });
+        out.push({ text: counted[1], kind: "hero" });
+        out.push({ text: counted[2], kind: "plain" });
+        const rest = p.text.slice(counted.index + counted[0].length);
+        if (rest) out.push({ text: rest, kind: "plain" });
+        hero = true;
+      } else out.push({ text: p.text, kind: "plain" });
       offset += p.text.length;
       continue;
     }
@@ -115,7 +145,7 @@ export function doseLineParts(text: string): DosePart[] {
           ? text.slice(offset + range[0].length).replace(LIST_REST, "")
           : text.slice(offset + range[0].length),
       ) &&
-      !COMPARISON_BEFORE.test(text.slice(0, offset)) &&
+      !isLimit(text.slice(0, offset)) &&
       !EACH_NEXT.test(text.slice(offset + p.text.length));
     const isHero: boolean = !hero && isDose;
     out.push({ text: range[0], kind: isHero ? "hero" : "numeral" });
@@ -153,18 +183,107 @@ export function keepSigns(text: string): string {
 /**
  * s5-a: the room one dose token has: a line's width and the drawn sizes of the number and of its unit (16 when not
  * given), in points, and the text scale. S-350: `column` is the real column where a page's is narrower than `line` (a
- * v1.0.0 crisis step); only there may a dose leave its unit below AX1.
+ * v1.0.0 crisis step); only there may a dose leave its unit below AX1. S-830: `numberWeight` is the weight the number
+ * is drawn in (600, the numeral role, when not given; 700 for a drug page's hero), `face` its numeral face (system
+ * when not given) and `boldText` the phone's Bold Text setting; they choose the measured digit width.
  */
-export type DoseRoom = { line: number; numberSize: number; unitSize?: number; scale: number; column?: number };
+export type DoseRoom = {
+  line: number;
+  numberSize: number;
+  unitSize?: number;
+  scale: number;
+  column?: number;
+  numberWeight?: DigitWeight;
+  face?: DigitFace;
+  boldText?: boolean;
+  /**
+   * S-830: the weight the running text round the number is drawn in, where it is not regular: a bold or semibold plain
+   * line (components/ui/Txt.tsx PairTxt) and a card's title (features/DrugDetail.tsx NoteTitle). A ratio or a range in
+   * such a line ("1:200,000") and a unit are then measured in that weight, not as regular text.
+   */
+  textWeight?: DigitWeight;
+  /**
+   * C1.3 (T-C1.3): the width the text was really laid out in, read back from the phone (components/ui/Txt.tsx
+   * useMeasuredRoom), at accessibility sizes only. Where it is known it is the line: `line` is the narrowest column
+   * any page has, so a dose that fits its own, wider column was parted from its unit for nothing.
+   */
+  measured?: number;
+  /**
+   * C1.3: a crisis screen's room (components/ui/Txt.tsx useDoseRoom sets it from the screen's own route). Every width
+   * is then the estimate before S-830 (EARLIER_EM), whatever the weight, the face or Bold Text, and no measured width
+   * is the line: a crisis dose leaves its unit exactly where it did before this unit, at every text size.
+   */
+  earlier?: boolean;
+};
+
+/** The width a dose has at the largest text sizes: the measured column where the page has read it back, else `line`. */
+const lineOf = (room: DoseRoom) => (room.scale >= AX1 && room.measured && !room.earlier ? room.measured : room.line);
+
+export type DigitFace = "system" | "rounded";
+export type DigitWeight = "400" | "600" | "700";
+/**
+ * S-830 (spike S6, ops/spikes/c0b/S6.md, iOS 26.2 and 27.2): the advance of a tabular digit in ems, per face and
+ * weight, as [Bold Text off, Bold Text on]. Each is the largest of the four sizes measured (17, 22, 34 and 61 pt; the
+ * 17 pt value for the rounded face, the 34 pt one for the system face), so an estimate errs wide.
+ */
+export const DIGIT_EM: Record<DigitFace, Record<DigitWeight, readonly [number, number]>> = {
+  system: { "400": [0.616, 0.643], "600": [0.643, 0.681], "700": [0.658, 0.701] },
+  rounded: { "400": [0.626, 0.653], "600": [0.653, 0.691], "700": [0.669, 0.711] },
+};
+/**
+ * S-830 (S6): marks in ems, measured at weight 700 and 17 pt (the widest weight, so it serves every weight). `bold` is
+ * the system face with Bold Text on where S6 gives it (the percent sign and the en dash); the rounded face was not
+ * measured with Bold Text for marks, so it takes the system's, the wider.
+ */
+export const MARK_EM: Record<DigitFace, { point: number; slash: number; dash: number; percent: number }> & {
+  bold: { dash: number; percent: number };
+} = {
+  system: { point: 0.322, slash: 0.309, dash: 0.602, percent: 1.01 },
+  rounded: { point: 0.3, slash: 0.404, dash: 0.522, percent: 0.906 },
+  bold: { dash: 0.646, percent: 1.121 },
+};
+/**
+ * The estimate before S-830, in ems: no measured width ever lowers it, so a token that opened still opens. A crisis
+ * screen's room (DoseRoom.earlier) is measured in these widths alone, a digit at 0.62 in every weight: where a crisis
+ * dose breaks moves in C9, under that unit's rendered pins, and not before.
+ */
+export const EARLIER_EM = { digit: 0.62, thin: 0.3, wide: 0.9, letter: 0.57, other: 0.62 };
+type Draw = { face?: DigitFace; weight?: DigitWeight; boldText?: boolean; earlier?: boolean };
+/** How a room's number is drawn, and how its unit and the running text are (regular unless the room says, the system face). */
+const numberDraw = (room: DoseRoom): Draw =>
+  room.earlier ? { earlier: true } : { face: room.face, weight: room.numberWeight ?? "600", boldText: room.boldText };
+const textDraw = (room: DoseRoom): Draw => (room.earlier ? { earlier: true } : { weight: room.textWeight ?? "400", boldText: room.boldText });
+
+/** One character's width in ems as it was estimated before S-830: the same for every weight, face and Bold Text setting. */
+const earlierEm = (c: string): number =>
+  /[%mMW]/.test(c) ? EARLIER_EM.wide : /[\s.,:;/()[\]fijlrtI]/.test(c) ? EARLIER_EM.thin : /[a-z]/.test(c) ? EARLIER_EM.letter : EARLIER_EM.other;
+
+/** S-830: one character's width in ems for a face, a weight and the Bold Text setting. Exported for its test. */
+export function charEm(c: string, { face = "system", weight = "600", boldText = false, earlier = false }: Draw = {}): number {
+  if (earlier) return earlierEm(c);
+  const wider = (earlier: number, measured: number) => Math.max(earlier, measured);
+  if (/\d/.test(c)) return wider(EARLIER_EM.digit, DIGIT_EM[face][weight][boldText ? 1 : 0]);
+  // S6 measured the marks at weight 700 only. A number (600 or 700) takes them; regular running text keeps the earlier
+  // estimate, which no measurement of that weight contradicts.
+  const marks = weight !== "400";
+  if (c === "%") return marks ? wider(EARLIER_EM.wide, boldText ? MARK_EM.bold.percent : MARK_EM[face].percent) : EARLIER_EM.wide;
+  if (/[mMW]/.test(c)) return EARLIER_EM.wide;
+  if (c === "/") return marks ? wider(EARLIER_EM.thin, MARK_EM[face].slash) : EARLIER_EM.thin;
+  if (/[.,:;]/.test(c)) return marks ? wider(EARLIER_EM.thin, MARK_EM[face].point) : EARLIER_EM.thin;
+  if (/[–—-]/.test(c)) return marks ? wider(EARLIER_EM.other, boldText ? MARK_EM.bold.dash : MARK_EM[face].dash) : EARLIER_EM.other;
+  if (/[\s()[\]fijlrtI]/.test(c)) return EARLIER_EM.thin;
+  return /[a-z]/.test(c) ? EARLIER_EM.letter : EARLIER_EM.other;
+}
 
 /**
- * Estimated from SF, in ems: "%" and "m" about 0.9, a digit or a dash 0.62, most small letters 0.57, punctuation, a space
- * and a thin letter 0.3 (S-340: at 0.6 for all, "1:200,000" was taken as too long for lines that hold it).
+ * Estimated from SF, in ems: "m" about 0.9, most small letters 0.57, a space and a thin letter 0.3 (S-340: at 0.6 for
+ * all, "1:200,000" was taken as too long for lines that hold it). S-830: a digit, a slash, a point, a dash and "%" take
+ * the width measured on a phone for the face and weight they are drawn in (charEm); the earlier 0.62 em per digit was
+ * under the numeral role's 0.643.
  */
-const drawnWidth = (text: string, size: number, scale: number) => {
+export const drawnWidth = (text: string, size: number, scale: number, draw?: Draw) => {
   let em = 0;
-  for (const c of text.replace(/[\u200B\u2060]/g, ""))
-    em += /[%mMW]/.test(c) ? 0.9 : /[\s.,:;/()[\]fijlrtI]/.test(c) ? 0.3 : /[a-z]/.test(c) ? 0.57 : 0.62;
+  for (const c of text.replace(/[\u200B\u2060]/g, "")) em += charEm(c, draw);
   return em * size * scale;
 };
 
@@ -185,12 +304,15 @@ const stuckTo = (text: string, start: number, end: number): Stuck => ({
  * after the slash between them, so only that slash counts for the token ("mL/kg/%TBS" / "A" was the fault at 320 pt).
  */
 const goesOn = (unit: string, after: string, room?: DoseRoom) =>
-  !!room && room.scale >= AX1 && /^\/./.test(after) && drawnWidth(unit.trim() + after, room.unitSize ?? 16, room.scale) > room.line;
+  !!room && room.scale >= AX1 && /^\/./.test(after) && drawnWidth(unit.trim() + after, room.unitSize ?? 16, room.scale, textDraw(room)) > lineOf(room);
 const openTail = (unit: string, stuck: Stuck | undefined, room?: DoseRoom): Stuck | undefined =>
   stuck && goesOn(unit, stuck.after, room) ? { ...stuck, after: "/" } : stuck;
 
 /** S-340: a ratio or a range in running text ("1:200,000", "10–40", "4-2-1"), with a "/1000" written against it. */
 const PAIR = /\d[\d.,]*(?:[:–/-]\d[\d.,]*)+/g;
+
+/** C1.3: whether a plain line holds a number with a unit ("Cefazolin 2 g IV"), which Txt holds together at the largest sizes. */
+export const hasDose = (text: string) => text.search(DOSE) >= 0;
 
 /** S-340: whether a plain line holds a ratio or a range, so components/ui/Txt.tsx draws it for the text size. */
 export const hasPair = (text: string) => text.search(PAIR) >= 0;
@@ -205,8 +327,8 @@ function plainAsDrawn(line: string, start: number, end: number, room?: DoseRoom)
   if (!room || room.scale < AX1) return keepSigns(text);
   return keepSigns(text).replace(PAIR, (pair, at: number) => {
     const { before, after } = stuckTo(line, start + at, start + at + pair.length);
-    const width = drawnWidth(before + pair + after, room.unitSize ?? 16, room.scale);
-    return width > room.line ? openRange(unbreakable(pair)) : unbreakable(pair);
+    const width = drawnWidth(before + pair + after, room.unitSize ?? 16, room.scale, textDraw(room));
+    return width > lineOf(room) ? openRange(unbreakable(pair)) : unbreakable(pair);
   });
 }
 
@@ -222,16 +344,16 @@ function plainAsDrawn(line: string, start: number, end: number, room?: DoseRoom)
 export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?: Stuck): { value: string; unit: string } {
   if (!room || (room.scale < AX1 && !room.column)) return { value, unit };
   const size = room.unitSize ?? 16;
-  const number = drawnWidth(stuck?.before ?? "", size, room.scale) + drawnWidth(value, room.numberSize, room.scale);
-  const perUnit = drawnWidth(unit + (stuck?.after ?? ""), size, room.scale);
+  const number = drawnWidth(stuck?.before ?? "", size, room.scale, textDraw(room)) + drawnWidth(value, room.numberSize, room.scale, numberDraw(room));
+  const perUnit = drawnWidth(unit + (stuck?.after ?? ""), size, room.scale, textDraw(room));
   if (room.scale < AX1) return { value, unit: number + perUnit > room.column! ? unit.replace(/^\u00A0/, " ") : unit };
   // A sign written against its number ("8.5%", "30°") stays on it; such a range opens at its dash.
   const held = !unit || /^[%°]/.test(unit);
-  const alone = drawnWidth(unit.replace(/^\u00A0/, "") + (stuck?.after ?? ""), size, room.scale);
-  const slashes = alone > room.line ? unit.replace(/\//g, "/\u200B") : unit;
+  const alone = drawnWidth(unit.replace(/^\u00A0/, "") + (stuck?.after ?? ""), size, room.scale, textDraw(room));
+  const slashes = alone > lineOf(room) ? unit.replace(/\//g, "/\u200B") : unit;
   return {
-    value: number + (held ? perUnit : 0) > room.line ? openRange(value) : value,
-    unit: unit && !held && number + perUnit > room.line ? slashes.replace(/^\u00A0?/, "$&\u200B") : unit,
+    value: number + (held ? perUnit : 0) > lineOf(room) ? openRange(value) : value,
+    unit: unit && !held && number + perUnit > lineOf(room) ? slashes.replace(/^\u00A0?/, "$&\u200B") : unit,
   };
 }
 
@@ -239,8 +361,8 @@ export function openTooLong(value: string, unit: string, room?: DoseRoom, stuck?
  * holds it, unless openTooLong marked a break there. A dose too wide for its column leaves its number instead and goes to
  * the next line whole; one with nothing to break at keeps its slashes, so it is never cut inside "kg" or "min". */
 export function wholeUnit(unit: string, value = "", room?: DoseRoom): string {
-  const width = (s: string, size: number) => drawnWidth(s, size, room!.scale);
-  if (room && width(value, room.numberSize) + width(unit, room.unitSize ?? 16) > (room.column ?? room.line)) {
+  const width = (s: string, size: number, number = false) => drawnWidth(s, size, room!.scale, number ? numberDraw(room!) : textDraw(room!));
+  if (room && width(value, room.numberSize, true) + width(unit, room.unitSize ?? 16) > (room.scale >= AX1 && room.measured && !room.earlier ? room.measured : (room.column ?? room.line))) {
     if (!/^\u00A0|\u200B/.test(unit)) return unit;
     unit = unit.replace(/^\u00A0/, " ");
   }
@@ -252,8 +374,8 @@ export function wholeUnit(unit: string, value = "", room?: DoseRoom): string {
 export function openRoute(value: string, unit: string, route: string, room: DoseRoom, opened: boolean): string {
   if (!route || room.scale < AX1) return route;
   const size = room.unitSize ?? 16;
-  const all = drawnWidth(value, room.numberSize, room.scale) + drawnWidth(`\u00A0${unit}\u00A0${route}`, size, room.scale);
-  return opened || all > room.line ? `\u200B${route}` : route;
+  const all = drawnWidth(value, room.numberSize, room.scale, numberDraw(room)) + drawnWidth(`\u00A0${unit}\u00A0${route}`, size, room.scale, textDraw(room));
+  return opened || all > lineOf(room) ? `\u200B${route}` : route;
 }
 
 /**
@@ -272,8 +394,8 @@ const WHOLE_NUMBER = /(?:[≤≥<>~±≈] ?)?[([]?\d+(?:[.,]\d+)*[%°]?(?:[–-]
  */
 export function numberCap(text: string, room: DoseRoom): number | undefined {
   if (room.scale < AX1) return undefined;
-  const widest = Math.max(0, ...[...text.matchAll(WHOLE_NUMBER)].map((m) => drawnWidth(m[0], room.numberSize, 1)));
-  return widest * room.scale > room.line ? Math.floor((room.line / widest) * 100) / 100 : undefined;
+  const widest = Math.max(0, ...[...text.matchAll(WHOLE_NUMBER)].map((m) => drawnWidth(m[0], room.numberSize, 1, numberDraw(room))));
+  return widest * room.scale > lineOf(room) ? Math.floor((lineOf(room) / widest) * 100) / 100 : undefined;
 }
 
 /** A highlighted part as drawn; a marked part also carries its number and its unit apart. */
@@ -323,8 +445,8 @@ export function keepTogether(parts: Part[], room?: DoseRoom): KeptPart[] {
       // inside its last unit ("1 g/250 m" / "L").
       const first = parts[i - 1]?.text ?? "";
       const { before, after } = stuckTo(line, start - first.length, end + next.text.length);
-      const pair = drawnWidth(before + first + text + next.text + after, room.numberSize, room.scale);
-      out.push({ text: pair > room.line ? "/\u200B" : text, strong: false });
+      const pair = drawnWidth(before + first + text + next.text + after, room.numberSize, room.scale, numberDraw(room));
+      out.push({ text: pair > lineOf(room) ? "/\u200B" : text, strong: false });
     } else out.push({ text, strong: false });
   });
   return out;
@@ -361,7 +483,7 @@ export type DoseChip = { value: string; unit: string; route: string };
 
 /**
  * U2.8c (S-080, 04 §5.13): the chip of a dose string, "⌈ 2–2.5 mg/kg IV ⌉": its first dose (the range DoseLine would
- * draw as the hero: followed by a dose unit, not after a comparison sign, and not a "max" ceiling), the whole unit, and
+ * draw as the hero: followed by a dose unit, not after a comparison sign or a written ceiling, S-123), the whole unit, and
  * the route when it is right after the unit, each cut from the text as written (never computed, never reworded). The
  * page draws the chip in place of that span, inside the line (doseChipSpan), so every word around it, a second dose, a
  * second route, a word before the amount ("approximately", "no more than") or a unit that goes on ("per 100 units
@@ -384,13 +506,22 @@ export type ChipSpan = { chip: DoseChip; before: string; after: string };
 export function doseChipSpan(text: string): ChipSpan | null {
   let offset = 0;
   for (const p of highlightParts(text)) {
+    // C1.3 (S-123): a count whose strength follows in brackets ("4 puffs (100 mcg each)") is the first dose.
+    const counted = p.strong ? null : COUNTED.exec(text.slice(offset));
+    if (counted && counted.index + counted[0].length <= p.text.length && !isLimit(text.slice(0, offset + counted.index)))
+      return {
+        chip: { value: counted[1], unit: counted[2].trimStart(), route: "" },
+        before: text.slice(0, offset + counted.index),
+        after: text.slice(offset + counted.index + counted[0].length),
+      };
     const range = p.strong ? RANGE_AT_START.exec(p.text) : null;
     // S-332: a chip holds one amount, so a line whose first dose is a list has none (it showed the last, largest one).
     if (range && p.text === range[0]) return null;
     if (range) {
       const unit = FULL_DOSE_UNIT.exec(text.slice(offset + range[0].length));
       const before = text.slice(0, offset);
-      if (unit && !COMPARISON_BEFORE.test(before) && !/\bmax(?:imum)?\.? $/i.test(before)) {
+      // C1.3 (S-123): a written ceiling ("no more than", "max", "up to") is skipped, as a sign's is.
+      if (unit && !isLimit(before)) {
         const end = offset + range[0].length + unit[0].length;
         const route = ROUTE_NEXT.exec(text.slice(end));
         if (EACH_NEXT.test(text.slice(end))) {
@@ -437,7 +568,7 @@ export const keepPlain = (text: string, room?: DoseRoom) =>
         .replace(DOSE, (m) => unbreakable(m))
         .replace(PAIR, (m) => unbreakable(m))
         .replace(OTHER_UNIT, (pair, number: string, unit: string) => {
-          const tooLong = (s: string) => !!room && drawnWidth(s, room.numberSize, room.scale) > room.line;
+          const tooLong = (s: string) => !!room && drawnWidth(s, room.numberSize, room.scale, textDraw(room)) > lineOf(room);
           if (!tooLong(pair)) return `${number}\u00A0${unit}`;
           return `${number} ${tooLong(unit) ? unit.replace(/\//g, "/\u200B") : unit}`;
         })
@@ -487,7 +618,7 @@ export function doseLineRuns(text: string, room?: DoseRoom): DoseRun[] {
       const per = next && next.kind === "plain" ? (/^(?:\/[a-z]+)+/i.exec(next.text)?.[0] ?? "") : "";
       const number = out[out.length - 1];
       // Only the hero is drawn at the room's number size; every other number takes the numeral role.
-      const own = room && number.kind !== "hero" ? { ...room, numberSize: 17 } : room;
+      const own = room && number.kind !== "hero" ? { ...room, numberSize: 17, numberWeight: "600" as const } : room;
       const stuck = own && own.scale >= AX1 ? stuckTo(text, start - number.text.length, end + per.length) : undefined;
       opens = !!stuck && goesOn(p.text + per, stuck.after, own);
       const open = openTooLong(number.text, p.text + per, own, openTail(p.text + per, stuck, own));

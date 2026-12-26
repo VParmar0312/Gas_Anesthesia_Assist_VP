@@ -5,7 +5,7 @@ import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
  */
 import React from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Screen } from "../../components/ui";
+import { Screen, NumeralFace } from "../../components/ui";
 import { casePlace } from "../../content/caseName";
 import { logView } from "../../content/onboarding";
 import {
@@ -41,6 +41,8 @@ export default function CaseScreen() {
     );
   const place = casePlace(c, cases);
   return (
+    // C1.3: the rounded numeral face for this screen's counts (iOS only; components/ui/NumeralFace.tsx).
+    <NumeralFace>
     <Screen
       title={c.draft.procedure ?? "Case"}
       subtitle={`${caseSubtitle(
@@ -62,5 +64,6 @@ export default function CaseScreen() {
         logNow={log === "1"}
       />
     </Screen>
+    </NumeralFace>
   );
 }

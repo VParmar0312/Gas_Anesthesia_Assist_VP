@@ -10,6 +10,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Text, type ColorValue } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
+import { largeContent } from "../ui/Txt";
 import { textRoles } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
@@ -94,6 +95,8 @@ export default function NativeShellTabs() {
           <Pressable
             accessibilityRole="button"
             accessibilityHint="Opens the OR tab"
+            // C1.3: the one capped line is shown large on a long press with Larger Text on.
+            {...largeContent(`In room · ${room}`)}
             onPress={() => router.navigate("/(tabs)/or")}
             style={{ flex: 1, justifyContent: "center", paddingHorizontal: 16, minHeight: 44 }}
           >

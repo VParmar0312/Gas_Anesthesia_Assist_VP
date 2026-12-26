@@ -934,10 +934,12 @@ test("S-179: a case that owes nothing shows the values the Log files, each sugge
   assert.doesNotMatch(row.slice(row.indexOf("export function IncludeValues")), /·/, "no separator character on the values line");
   // One 13/19 rhythm: the mark's word sits on the value text's 19 pt line, its sparkle inside the cap height, the
   // Suggested word and role from the provenance model (purple means Suggested only, D-60), and no row gap or 28 pt
-  // minimum height (ProvenanceTag's) to lift a line with a suggestion above one without. The mark is medium (500),
-  // one step under a label's semibold, so the value it marks stays the hero.
+  // minimum height (ProvenanceTag's) to lift a line with a suggestion above one without. C1.3 (T-C1.3), table
+  // procedure: the mark's weight was "500" (medium, one step under a label's semibold). The app draws three weights
+  // only (400, 600, 700; tests/font-weights.test.ts), so the mark is regular (400): still under a label's semibold, so
+  // the value it marks stays the hero.
   assert.match(row, /const ink = roles\(useTheme\(\)\)\[provenance\.suggested\.role\]\.ink;/);
-  assert.match(row, /<Sparkles size=\{scaledIconSize\(10, fontScale\)\} color=\{ink\} strokeWidth=\{2\} \/> <Text style=\{\{ color: ink, fontSize: typeScale\.footnote\.size, lineHeight: typeScale\.footnote\.line, fontWeight: "500" \}\}>\{provenanceText\("suggested"\)\}<\/Text>/);
+  assert.match(row, /<Sparkles size=\{scaledIconSize\(10, fontScale\)\} color=\{ink\} strokeWidth=\{2\} \/> <Text style=\{\{ color: ink, fontSize: typeScale\.footnote\.size, lineHeight: typeScale\.footnote\.line, fontWeight: "400" \}\}>\{provenanceText\("suggested"\)\}<\/Text>/);
   assert.doesNotMatch(row, /minHeight|rowGap|\bgap: (?!4,)|<ProvenanceTag\b/);
   assert.doesNotMatch(src, /<ProvenanceTag\b|<SuggestedMark\b/, "the mark is drawn by IncludeValues, never on a question");
 });

@@ -7,6 +7,7 @@
  * sign-in first, and passes only text that has been through the identifier review (D-07).
  */
 import { buildSource, type BuildSource } from "./resultDetails";
+import { dateTitleIn } from "../../utils/dayTitle";
 import type { ParsedPlan } from "../acgme/parsePlan";
 import {
   type Dropped,
@@ -145,21 +146,6 @@ export async function runCaseBuild(
   };
 }
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 /**
  * One line for the case's history when the builder did not add anything, or null when nothing needs saying. The
  * resident sees what the phone filled either way; the line says only why there are no suggestions (D-51: no model
@@ -169,9 +155,9 @@ export function outcomeNote(o: BuildOutcome): string | null {
   if (o.kind === "built") return null;
   switch (o.reason) {
     case "budget": {
-      const d = o.resumes ? new Date(`${o.resumes}T12:00:00Z`) : null;
-      return d
-        ? `Suggestions paused for this month; they resume ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}. Everything on the phone still works.`
+      // C1.3 (S-135): the day as the one formatter writes a date with no year ("1 Jan"); it read "1 January".
+      return o.resumes
+        ? `Suggestions paused for this month; they resume ${dateTitleIn(o.resumes, o.resumes)}. Everything on the phone still works.`
         : "Suggestions paused for this month. Everything on the phone still works.";
     }
     case "day-limit":

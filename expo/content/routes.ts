@@ -79,3 +79,10 @@ export function withCase<H extends string | { params?: object }>(href: H, caseId
       : { ...(href as object), params: { ...href.params, caseId } }
   ) as H;
 }
+
+/**
+ * C1.3: true for the name of a crisis screen in its stack ("crisis/index", "crisis/[protocolId]": the OR tab's stack
+ * and the v1.0.0 stack name them alike). The kit reads it from the screen's own route (Txt.tsx useBoldWeight), so a
+ * text outside a screen, or on any other one, is not on a crisis screen.
+ */
+export const isCrisisScreen = (routeName: string | undefined): boolean => routeName !== undefined && /^crisis\//.test(routeName);

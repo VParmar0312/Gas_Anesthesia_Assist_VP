@@ -37,7 +37,8 @@ test("rule 2: a case setup's tools are rows in their panel, not cards inside it"
   const discovery = read("features/Discovery.tsx");
   // C1.2 (T-C1.2), table procedure: was `: { borderWidth: 1,` (followed by a 4 pt tone bar). The boxed row is a fill:
   // its line is the palette's edge (0 in light and dark) and it draws no leading bar. The flat row is as it was.
-  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.tones\[tone\]\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,/);
+  // C1.3 (T-C1.3), table procedure: the edge's colour was `t\.tones\[tone\]\.line`; it is the palette's line.
+  assert.match(discovery, /\.\.\.\(flat \? \{ paddingVertical: 12, minHeight: 64, opacity: pressed \? 0\.75 : 1 \} : \{ borderWidth: t\.containerEdge, borderColor: t\.line, backgroundColor: pressed \? t\.tones\[tone\]\.fill : t\.surface, borderRadius: 22,/);
   const boxed = discovery.slice(discovery.indexOf("export function EntryRow("), discovery.indexOf("export function RelatedRow("));
   assert.doesNotMatch(boxed, /borderLeftWidth|borderWidth: \d/);
   // PanelRows: a hairline between rows and no fill or border of its own.

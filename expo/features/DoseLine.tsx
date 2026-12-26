@@ -2,6 +2,7 @@ import React, { createContext, useContext, type ReactNode } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { textRoles } from "../constants/theme";
 import { drawnUnit, useDoseRoom, useRoleProps, useRoleStyle, useTheme } from "../components/ui";
+import { useMeasuredRoom } from "../components/ui/useMeasuredRoom";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { doseChipSpan, doseLineRuns, spokenIfOpened, unbreakable } from "../utils/highlight";
 import { splitUse } from "./doseRows";
@@ -50,7 +51,9 @@ export function DoseLine({
   const heroProps = useRoleProps("numeralLarge");
   const numeral = useRoleStyle("numeral");
   const numeralProps = useRoleProps("numeral");
-  const room = useDoseRoom((noHero ? textRoles.numeral : textRoles.numeralLarge).fontSize);
+  // S-830: the hero is drawn at 700; without one the first dose takes the numeral role's 600.
+  // C1.3: at accessibility sizes the line is the width this text was laid out in (useMeasuredRoom).
+  const [room, onLayout] = useMeasuredRoom(useDoseRoom((noHero ? textRoles.numeral : textRoles.numeralLarge).fontSize, 16, noHero ? "600" : "700"));
   // The page's own column: a checklist row, which `room` is measured for, is 68 pt narrower.
   const wide = { ...room, column: room.line + 68 };
   const products = useContext(ProductLines);
@@ -82,7 +85,7 @@ export function DoseLine({
       ),
     );
   const line = (
-    <Text style={{ ...textRoles.body, color: t.text }}>
+    <Text onLayout={onLayout} style={{ ...textRoles.body, color: t.text }}>
       {span ? (
         <>
           {/* U2.8c fix: the words before the chip ("≥ 50 kg: ") take the same runs as the rest of the line. */}

@@ -17,6 +17,7 @@ import {
   Skeleton,
   usePageWidth,
   useTheme,
+  NumeralFace,
 } from "../../../components/ui";
 import { typeScale } from "../../../constants/theme";
 import { CaseCard } from "../../../components/flow";
@@ -670,6 +671,7 @@ export default function Home() {
   // first-screen block; every other mode keeps search after the cases. The order still comes from todayOrder.
   const searchFirst = todayOrder(p.use)[0] === "search";
   return (
+    <NumeralFace>
     <Screen title={dayTitle(today)}>
       {/* K-35: the connected calendar's line for today, under the date; the resident's own record, so behind the lock. */}
       <Private fallback={null}>
@@ -731,5 +733,6 @@ export default function Home() {
         onPress={() => router.push("/about")}
       />
     </Screen>
+    </NumeralFace>
   );
 }

@@ -286,7 +286,7 @@ test("S-547: at the largest text the Cases and Progress labels fit their track w
   const phone = (fontScale: number) => ({ "react-native": new Proxy({ Platform: { OS: "ios" }, useWindowDimensions: () => ({ width: 375, height: 667, fontScale }) } as Record<string, unknown>, { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k) }) });
   const props = { label: "Show", options: ["cases", "progress"], value: "progress", onChange: () => {}, display: (k: string) => (k === "cases" ? "Cases" : "Progress") };
   const labels = (fontScale: number, width?: number) => {
-    const s = screen("components/ui/Segmented.tsx", data, { "components/ui/Txt": { capAt: (cap?: number) => ({ maxFontSizeMultiplier: cap }) }, ...phone(fontScale) });
+    const s = screen("components/ui/Segmented.tsx", data, { "components/ui/Txt": { capAt: (cap?: number) => ({ maxFontSizeMultiplier: cap }), largeContent: () => ({}) }, ...phone(fontScale) });
     if (width) s.draw("Segmented", props).find((x) => x.props.accessibilityRole === "tablist")!.props.onLayout({ nativeEvent: { layout: { width } } });
     return s.draw("Segmented", props).filter((x) => x.type === "Text").map((x) => ({ text: textIn(x), size: x.props.style.fontSize * Math.min(fontScale, x.props.maxFontSizeMultiplier) }));
   };

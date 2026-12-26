@@ -245,13 +245,21 @@ const atSize = <T,>(scale: number, draw: () => T): T => {
   }
 };
 
+const HELD = [["1", "mcg/kg"], ["1–2", "mg/h"], ["1.5", "mL/kg"]];
+const OPENED = [["0.2–1", "mg"], ["2.5–5", "mg"]];
 test("S-720: at the largest text a drug page's chip opens only when its number and unit are too long for the page's own line", () => {
   const chip = (value: string, unit: string, route: string) =>
     atSize(AX5, () => textIn(screen("components/flow/NumberChip.tsx", data, atWidth(375)).draw("NumberChip", { value, unit, route })[0]));
   // Held to its number: the line has room for both. Before, each could end a line at its number.
-  for (const [value, unit] of [["1", "mcg/kg"], ["1–2", "mg/h"], ["1.5", "mL/kg"], ["0.2–1", "mg"], ["2.5–5", "mg"]])
+  // C1.3 (S-830), table procedure: this list also held ["0.2–1", "mg"] and ["2.5–5", "mg"], and the line after it read
+  // assert.match(chip("0.2–1", "mg", "IV"), /mg IV$/). With the digit width measured on a phone (0.643 em at 600, not
+  // the assumed 0.62) each of those two is estimated wider than an iPhone SE's line at the largest text, so it opens
+  // before its unit, as every dose too long for its line does; the three that fit are still held.
+  for (const [value, unit] of HELD)
     assert.ok(chip(value, unit, "IV").replace(/\u2060/g, "").startsWith(`${value}\u00A0${unit}`), `${value} ${unit}`);
-  assert.match(chip("0.2–1", "mg", "IV"), /mg IV$/);
+  for (const [value, unit] of OPENED)
+    assert.ok(chip(value, unit, "IV").replace(/\u2060/g, "").startsWith(`${value}\u00A0\u200B${unit}`), `${value} ${unit}`);
+  assert.match(chip("1", "mcg/kg", "IV"), /mcg\/kg IV$/);
   assert.match(chip("0.6–1.2", "mg/kg", "IV"), /\u00A0\u200Bmg/, "too long for one line: it opens before its unit");
 });
 

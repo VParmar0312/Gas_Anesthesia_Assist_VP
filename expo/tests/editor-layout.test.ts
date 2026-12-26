@@ -328,7 +328,9 @@ test("U2.2b: 'Or start from' is the one heading; each set under it has a smaller
   // The label: a header for VoiceOver, the label text role (its size and Dynamic Type cap), muted, not uppercase.
   assert.match(
     src,
-    /const sectionLabel = \(title: string\) => \(\s*<Text\s+accessibilityRole="header"\s+\{\.\.\.roleProps\("label"\)\}\s+style=\{\{ \.\.\.textRoles\.label, color: theme\.muted, marginTop: 4 \}\}\s*>\s*\{title\}\s*<\/Text>\s*\);/,
+    // C1.3 (T-C1.3), table procedure: between the role's props and the style there was nothing. The capped label is also
+    // read through the iOS Large Content Viewer (components/ui/Txt.tsx largeContent); role, cap and style are as they were.
+    /const sectionLabel = \(title: string\) => \(\s*<Text\s+accessibilityRole="header"\s+\{\.\.\.roleProps\("label"\)\}\s+\{\.\.\.largeContent\(title\)\}\s+style=\{\{ \.\.\.textRoles\.label, color: theme\.muted, marginTop: 4 \}\}\s*>\s*\{title\}\s*<\/Text>\s*\);/,
   );
   assert.doesNotMatch(src, /textTransform/);
   const from = src.slice(src.indexOf("<Heading>Or start from</Heading>"));

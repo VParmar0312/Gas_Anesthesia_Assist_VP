@@ -4,6 +4,7 @@ import { metrics, roles, textRoles } from "../../constants/theme";
 import { Icon, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
+import { useLeading } from "./useLeading";
 
 /**
  * U1.7 (B-15): a pill. Pressable, it is a 48-pt target (64 in glove mode) that reports whether it is selected; a
@@ -45,9 +46,11 @@ export function Chip({
   const { fontScale } = useWindowDimensions();
   const on = selected === true;
   const padV = 4;
+  // C1.3: the label takes the iOS leading below AX1 (16/21); from AX1 up it keeps the reading leading.
+  const labelLine = useLeading(textRoles.body.fontSize);
   // The height of one line at the default text size; taller than that, a full pill radius would cut into the text.
   const target = onPress ? (glove ? metrics.gloveTarget : metrics.target) : 0;
-  const oneLine = Math.max(target, textRoles.body.lineHeight + 2 * padV);
+  const oneLine = Math.max(target, labelLine + 2 * padV);
   const [tall, setTall] = useState(false);
   const onLayout = (e: LayoutChangeEvent) => setTall(e.nativeEvent.layout.height > oneLine + 1);
   const style = {
@@ -68,7 +71,7 @@ export function Chip({
       ) : icon ? (
         <Icon name={icon} color={t.muted} scale={fontScale} />
       ) : null}
-      <Text style={{ ...textRoles.body, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{runs ?? label}</Text>
+      <Text style={{ ...textRoles.body, lineHeight: labelLine, flexShrink: 1, color: ink, fontWeight: on ? "600" : "400" }}>{runs ?? label}</Text>
     </>
   );
   if (!onPress)

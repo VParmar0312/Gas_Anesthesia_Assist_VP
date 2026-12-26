@@ -5,7 +5,7 @@ import { KeyboardDone } from "../../features/KeyboardDone";
 import { showTogether } from "../../features/useFieldInView";
 import { s } from "./styles";
 import { useGlove, useTheme } from "./theme";
-import { Txt } from "./Txt";
+import { largeContent, Txt } from "./Txt";
 export function Field({
   label,
   value,
@@ -74,11 +74,13 @@ export function Field({
       {title !== undefined || labelCap ? (
         <Text
           {...(cap ? labelCapProps(cap) : null)}
+          // C1.3: a capped label is shown large on a long press with Larger Text on (iOS Large Content Viewer).
+          {...(cap ? largeContent(title ?? `${label}${unit ? ` (${unit})` : ""}`) : null)}
           style={{
             color: t.text,
             fontSize: LABEL_SIZE,
             lineHeight: lineFor(LABEL_SIZE),
-            fontWeight: "700",
+            fontWeight: "600",
           }}
         >
           {title ?? `${label}${unit ? ` (${unit})` : ""}`}

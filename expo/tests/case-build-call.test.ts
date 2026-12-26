@@ -166,7 +166,9 @@ test("E-33e: the notes say why there are no suggestions, without naming a model"
     reason: "budget",
     resumes: "2027-01-01",
   });
-  assert.match(budget ?? "", /resume 1 January/);
+  // C1.3 (S-135), table procedure: was /resume 1 January/. The day is written by the one formatter (utils/dayTitle.ts),
+  // as every other date in the app: "1 Jan", and the whole sentence is pinned.
+  assert.equal(budget, "Suggestions paused for this month; they resume 1 Jan. Everything on the phone still works.");
   assert.match(
     outcomeNote({ kind: "rules", reason: "signed-out" }) ?? "",
     /Sign in again/,

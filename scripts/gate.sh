@@ -13,6 +13,10 @@
 # GATE_STEP_SECONDS (default 1800) is stopped and counts as failed. Two gates can run on one Mac only in two checkouts
 # (each rewrites its own expo/dist); give the second GATE_PORT_BASE (default 8311: the browser steps are given it and
 # the four ports after it).
+#
+# C1.3 (T-C1.3): the budget step runs two checks, one after the other, and is green only when both exit 0:
+# scripts/surface-budget.js (the surface budgets) and scripts/unit-wrap-check.js (no line starts with a unit at the
+# largest text; it takes any free port). Both write to budget.log. The gate still counts thirteen steps.
 set -u
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then echo "usage: scripts/gate.sh <checkout> <out dir> [engine]" >&2; exit 2; fi
 R=$(cd "$1" 2>/dev/null && pwd) || { echo "gate: no such checkout: $1" >&2; exit 2; }
@@ -49,7 +53,7 @@ step e2e npm run test:e2e & step web npx expo export --platform web & step ios n
 cd "$R" || exit 2
 D=expo/dist
 step journeys node scripts/review-journeys.js $D --port "$P" & step flow node scripts/flow-audit.js $D --port $((P + 1)) & step a11y node scripts/a11y-audit.js $D --port $((P + 2)) & wait
-step budget node scripts/surface-budget.js $D & step overnight env TZ=America/New_York node scripts/overnight-audit.js $D --port $((P + 3)) & step datetext node scripts/date-text-check.js $D --port $((P + 4)) & wait
+step budget sh -c 'node scripts/surface-budget.js "$1"; a=$?; node scripts/unit-wrap-check.js "$1" --port 0; b=$?; [ "$a" = 0 ] && [ "$b" = 0 ]' budget $D & step overnight env TZ=America/New_York node scripts/overnight-audit.js $D --port $((P + 3)) & step datetext node scripts/date-text-check.js $D --port $((P + 4)) & wait
 # A step is green only when the summary holds exactly one line for it and that line says rc=0.
 GREEN=0
 for n in $STEPS; do

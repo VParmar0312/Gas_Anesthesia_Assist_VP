@@ -83,7 +83,7 @@ export function SwipeRow({
           borderRadius: radius ?? 12,
         }}
       >
-        <Text style={{ color: tone.ink, fontWeight: "700", fontSize: typeScale.callout.size }}>
+        <Text style={{ color: tone.ink, fontWeight: "600", fontSize: typeScale.callout.size }}>
           {a.label}
         </Text>
       </Animated.View>

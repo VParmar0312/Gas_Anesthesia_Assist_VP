@@ -75,7 +75,7 @@ export default function DeidReview({
                   s.kind === "hidden" ? t.tones.amber.fill : "transparent",
                 textDecorationLine:
                   s.kind === "restored" ? "underline" : "none",
-                fontWeight: "700",
+                fontWeight: "600",
               }}
             >
               {s.text}

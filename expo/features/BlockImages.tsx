@@ -82,7 +82,7 @@ function BigButton({
         style={{
           color: selected ? "#000000" : "#FFFFFF",
           fontSize: typeScale.body.size,
-          fontWeight: "700",
+          fontWeight: "600",
         }}
       >
         {label}
@@ -144,7 +144,7 @@ export function ZoomView({
               style={{
                 color: "#FFFFFF",
                 fontSize: typeScale.body.size,
-                fontWeight: "700",
+                fontWeight: "600",
               }}
             >
               {target.title}

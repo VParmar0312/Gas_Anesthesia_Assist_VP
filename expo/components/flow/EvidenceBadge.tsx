@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { roleProps, useTheme } from "../ui";
+import { largeContent } from "../ui/Txt";
 import { AlertCircle } from "../ui/icons";
 import { evidenceLevels, roles, textRoles, type EvidenceLevel } from "../../constants/theme";
 
@@ -60,7 +61,8 @@ export function EvidenceBadge({
           ))}
         </View>
       ) : null}
-      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink }}>
+      {/* C1.3: the label's cap (x2): the word is shown large on a long press with Larger Text on. */}
+      <Text {...roleProps("label")} {...largeContent(word)} style={{ ...textRoles.label, color: c.ink }}>
         {word}
       </Text>
     </Pressable>

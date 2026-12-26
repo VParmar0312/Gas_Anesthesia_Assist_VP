@@ -31,7 +31,7 @@ function SuggestedMark({ fontScale }: { fontScale: number }) {
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginLeft: 4 }}>
       {/* Lucide draws within about 20 of its 24 units: a 10 pt box gives an 8 pt sparkle, under 13 pt text's 9 pt caps. */}
       <Sparkles size={scaledIconSize(10, fontScale)} color={ink} strokeWidth={2} />
-      <Text style={{ color: ink, fontSize: typeScale.footnote.size, lineHeight: typeScale.footnote.line, fontWeight: "500" }}>{provenanceText("suggested")}</Text>
+      <Text style={{ color: ink, fontSize: typeScale.footnote.size, lineHeight: typeScale.footnote.line, fontWeight: "400" }}>{provenanceText("suggested")}</Text>
     </View>
   );
 }

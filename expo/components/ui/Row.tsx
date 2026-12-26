@@ -6,7 +6,9 @@ import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { useGlove, useTheme } from "./theme";
 import { capAt } from "./Txt";
+import { useNumeralFace } from "./NumeralFace";
 import { usePageWidth } from "./usePageWidth";
+import { useLeading } from "./useLeading";
 
 /**
  * The font scale from which a row stacks. React Native reports 1.353 for the largest standard size (xxxLarge) and
@@ -78,6 +80,11 @@ export function Row({
   const glove = useGlove();
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= ACCESSIBILITY_SCALE;
+  // C1.3: a count takes the screen's numeral face (rounded on Today, Plan, the case page, Log and the weekly review).
+  const face = useNumeralFace();
+  // C1.3: the title and the value take the iOS leading below AX1 (16/21, a count 17/22); the detail keeps its own.
+  const titleLine = useLeading(textRoles.body.fontSize);
+  const countLine = useLeading(textRoles.numeral.fontSize);
   const opens = !!onPress && chevron !== false && selected === undefined;
   // S-121: from AX1 no word of the title breaks ("preparatio / n"): what the page's sides, the row's own and the chevron or tick leave.
   const room = usePageWidth() - 40 - 2 * ROW_PADDING - (opens || selected ? scaledIconSize(ROW_ICON, fontScale) + ROW_GAP : 0);
@@ -93,9 +100,11 @@ export function Row({
   const iconMark = icon ? <Icon name={icon} color={t.muted} scale={fontScale} /> : null;
   const valueText = value ? (
     <Text
-      style={
-        numeral ? { ...textRoles.numeral, color: t.text } : { ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] }
-      }
+      style={[
+        numeral ? { ...textRoles.numeral, color: t.text } : { ...textRoles.body, color: t.muted, fontVariant: ["tabular-nums"] },
+        numeral ? face : null,
+        { lineHeight: numeral ? countLine : titleLine },
+      ]}
     >
       {value}
     </Text>
@@ -105,7 +114,7 @@ export function Row({
       {icon && !stacked ? iconMark : null}
       <View style={{ flex: 1, gap: 2 }}>
         {icon && stacked ? iconMark : null}
-        <Text {...capAt(titleCap)} style={{ ...textRoles.body, color: t.text }}>
+        <Text {...capAt(titleCap)} style={{ ...textRoles.body, lineHeight: titleLine, color: t.text }}>
           {title}
         </Text>
         {detail ? <Text style={{ ...textRoles.secondary, color: t.muted }}>{detail}</Text> : null}

@@ -107,7 +107,7 @@ export function LogConfirmCard<F extends string = string>({
           color: t.text,
           fontSize: typeScale.title3.size,
           lineHeight: typeScale.title3.line,
-          fontWeight: "700",
+          fontWeight: "600",
         }}
       >
         {title}

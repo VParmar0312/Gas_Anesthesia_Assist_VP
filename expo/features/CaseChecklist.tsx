@@ -18,6 +18,7 @@ import {
 } from "../content/myChecklists";
 import { wordFitCap } from "../content/toolLive";
 import { capAt } from "../components/ui/Txt";
+import { useMeasuredRoom } from "../components/ui/useMeasuredRoom";
 import { AddPartToCase } from "./case/AddToCase";
 import { Private, useLock } from "./AppLock";
 import { myChecklistStore } from "../services/data";
@@ -67,7 +68,12 @@ export function Highlighted({
   column?: number;
 }) {
   const t = useTheme();
-  const room = { ...useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size), column };
+  // C1.3: at accessibility sizes the line is the width this text was laid out in (useMeasuredRoom). Not on a crisis
+  // step (numeral === true), whose room stays the page's: no crisis file is edited in this unit. What does reach a
+  // crisis page through the kit is listed in tests/type-rhythm.test.ts ("what reaches a crisis page").
+  const given = { ...useDoseRoom(numeral ? textRoles.numeral.fontSize : size, size), column };
+  const [read, onLayout] = useMeasuredRoom(given);
+  const room = numeral === true ? given : read;
   // A number too long for the width even alone ("1,000,000" on a 320 pt phone) draws the text a little smaller.
   const numbers = (column && text.match(/\d(?:[\d.,]*\d)?%?/g)) || [];
   const accessibilityLabel = line ?? spokenIfOpened(`${lead ?? ""}${text}`, room) ?? `${lead ?? ""}${text}`;
@@ -90,7 +96,7 @@ export function Highlighted({
           key={i}
           // S-008 rule 3: a number keeps its width (tabular figures), as in a NumberChip.
           style={{
-            fontWeight: "700",
+            fontWeight: "600",
             color: t.tones[tone].ink,
             fontVariant: ["tabular-nums"],
           }}
@@ -109,6 +115,7 @@ export function Highlighted({
     <Text
       // S-372: smaller at the largest text sizes, only where a number would otherwise be cut in two.
       {...capAt(numberCap(`${lead ?? ""}${text}`, room))}
+      onLayout={numeral === true ? undefined : onLayout}
       numberOfLines={numberOfLines}
       {...capAt(wordFitCap(numbers, column ?? 0, size))}
       style={{ color: t.text, fontSize: size, lineHeight: lineFor(size) }}

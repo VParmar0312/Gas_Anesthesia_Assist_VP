@@ -21,6 +21,7 @@ import { Pressable } from "./Pressable";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Href, usePreventRemove, useRouter } from "expo-router";
 import { Button, RevealContext, Row, Txt, useGlove, useTheme } from "../components/ui";
+import { largeContent } from "../components/ui/Txt";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { FOOTER_TEXT_MAX_SCALE, FooterTextScale } from "../components/ui/Button";
 import { BAR_TEXT_MAX_SCALE } from "../components/ui/styles";
@@ -311,6 +312,8 @@ export function CaseEditorSheet({
             aria-disabled={busy}
             disabled={busy}
             onPress={cancel}
+            // C1.3: the bar's capped words are shown large on a long press with Larger Text on.
+            {...largeContent(confirm ? "Keep editing" : closeLabel)}
             style={({ pressed }) => ({
               minHeight: glove ? metrics.gloveTarget : 44,
               minWidth: 44,
@@ -491,7 +494,7 @@ export function CaseEditorSheet({
                       style={{
                         fontSize: typeScale.title2.size,
                         lineHeight: typeScale.title2.line,
-                        fontWeight: "700",
+                        fontWeight: "600",
                         color: theme.text,
                       }}
                     >
@@ -640,7 +643,7 @@ export function CaseEditorSheet({
                       style={{
                         fontSize: typeScale.title2.size,
                         lineHeight: typeScale.title2.line,
-                        fontWeight: "700",
+                        fontWeight: "600",
                         color: theme.text,
                       }}
                     >

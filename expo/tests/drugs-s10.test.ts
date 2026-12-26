@@ -28,8 +28,13 @@ const page = (id: string) => pages.find((p) => p.id === id)!;
 const note = (id: string, title: RegExp) => page(id).textbooks.find((b) => title.test(b.title))?.body ?? "";
 
 test("S-671: the albuterol chip is a dose, not the strength of one puff", () => {
-  assert.deepEqual(page("rx-albuterol-salbutamol").chip, { value: "2.5", unit: "mg", route: "" });
-  assert.equal(doseChip("4–6 puffs (100 mcg each)"), null);
+  // C1.3 (S-123), table procedure: the chip was the nebulizer's { value: "2.5", unit: "mg" } and
+  // doseChip("4–6 puffs (100 mcg each)") was null. A count of puffs whose strength follows in brackets is the dose, so
+  // the inhaler's chip is its puffs; the strength of one puff is still never the chip (below).
+  assert.deepEqual(page("rx-albuterol-salbutamol").chip, { value: "4–6", unit: "puffs", route: "" });
+  assert.deepEqual(doseChip("4–6 puffs (100 mcg each)"), { value: "4–6", unit: "puffs", route: "" });
+  assert.equal(doseChip("(100 mcg each)"), null);
+  assert.equal(doseChip("4–6 puffs"), null, "a count with no strength named is not known to be a dose");
   assert.deepEqual(doseChip("50 mcg every 5 min"), { value: "50", unit: "mcg", route: "" });
   // No page's chip is an amount per puff.
   for (const p of pages)

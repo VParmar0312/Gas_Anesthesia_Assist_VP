@@ -5,7 +5,7 @@ import { typeScale } from "../../constants/theme";
 import { ChevronLeft } from "./icons";
 import { BAR_EDGE_INSET, BAR_TEXT_MAX_SCALE } from "./styles";
 import { useTheme } from "./theme";
-import { BAR_CAP_MARK } from "./Txt";
+import { BAR_CAP_MARK, largeContent } from "./Txt";
 
 /** The bar's Back where a stack draws none of its own: on the first screen of a stack, and on the web (Screen, index.tsx). */
 export function BarBack({ onPress }: { onPress: () => void }) {
@@ -15,6 +15,8 @@ export function BarBack({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="Back"
       {...BAR_CAP_MARK}
+      // C1.3: the capped word is shown large on a long press with Larger Text on, as a bar button's is.
+      {...largeContent("Back")}
       hitSlop={4}
       onPress={onPress}
       style={({ pressed }) => ({

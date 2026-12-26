@@ -14,6 +14,9 @@
  *   synthetic list the resident owns, from scripts/synthetic-lists.js, is stored before each page loads)
  *   SEED_UNREAD=1 node scripts/a11y-audit.js expo/dist --routes /today/about,/log   (S-347: with one case that cannot be
  *   read, so Storage recovery offers Restore or Remove for it)
+ *   SEED_SCENE=demo OPEN_COPIES=1 node scripts/a11y-audit.js expo/dist --routes /log   (C1.3, S-135: with the demo scene
+ *   stored and the Log tab's "Copies of the last case" choice opened, so its ten buttons are measured as targets too; the
+ *   run fails if the choice is not there to open)
  * --scheme dark (U1.7) loads every page with prefers-color-scheme: dark, the way scripts/screenshots.js does, so the dark
  * palette is audited too; the default is light, as before.
  */
@@ -75,6 +78,12 @@ server.listen(PORT, async () => {
     await page.addInitScript((s) => {
       for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
     }, require("./synthetic-lists").unreadCaseSeed());
+  if (process.env.SEED_SCENE)
+    await page.addInitScript((s) => {
+      if (sessionStorage.getItem("a11y-seeded")) return;
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+      sessionStorage.setItem("a11y-seeded", "1");
+    }, require("./synthetic-lists").sceneSeed(process.env.SEED_SCENE));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const report = [];
@@ -86,6 +95,15 @@ server.listen(PORT, async () => {
     if (await unavailable(page)) {
       console.error(`${route} returned an unavailable screen`);
       errors.push("Unavailable screen");
+    }
+    if (process.env.OPEN_COPIES && route === "/log") {
+      // S-135: open the 1 to 10 copies choice, so its buttons are among the targets measured below.
+      const cell = page.getByRole("button", { name: /^Copies of the last case: \d+$/ }).filter({ visible: true }).first();
+      const opened = await cell.click({ timeout: 5000 }).then(() => page.getByRole("button", { name: "10 copies", exact: true }).waitFor({ timeout: 5000 })).then(() => true, () => false);
+      if (!opened) {
+        console.error(`${route}: the copies choice did not open`);
+        errors.push("Copies choice not opened");
+      } else console.log(`${route}: copies choice open, ${await page.getByRole("button", { name: /^\d+ cop(y|ies)$/ }).count()} choices`);
     }
     await page.addScriptTag({ content: axeSource });
     const axe = await page.evaluate(async () => {

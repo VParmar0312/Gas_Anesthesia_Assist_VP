@@ -76,6 +76,7 @@ import {
   useTheme,
 } from "../components/ui";
 import { CautionGlyph } from "../components/ui/Card";
+import { largeContent } from "../components/ui/Txt";
 import { useKeyboardHeight } from "./KeyboardDone";
 import { AX1, roleCaps, typeScale } from "../constants/theme";
 import { AddToCase } from "./case/AddToCase";
@@ -546,7 +547,7 @@ function ToolResults({
   // A label in the tray at accessibility sizes: the label role (its cap, x2), or under the answer's size when smaller.
   const trayLabel = (text: string) =>
     labelCap !== undefined && labelCap < LABEL_CAP ? (
-      <Text {...valueCapProps(labelCap)} style={{ ...labelStyle, color: t.muted }}>
+      <Text {...valueCapProps(labelCap)} {...largeContent(text)} style={{ ...labelStyle, color: t.muted }}>
         {text}
       </Text>
     ) : (
@@ -787,6 +788,8 @@ function ToolResults({
     axTray ? (
       <Text
         {...valueCapProps(under(typeScale.footnote.size, SOURCE_CAP) ?? SOURCE_CAP)}
+        // C1.3: the capped source line is shown large on a long press with Larger Text on (iOS Large Content Viewer).
+        {...largeContent(source)}
         style={{
           color: t.muted,
           fontSize: typeScale.footnote.size,
@@ -922,6 +925,7 @@ function TrayMoreLine() {
       <Text
         testID="tray-more-line"
         {...valueCapProps(1.5)}
+        {...largeContent("More below")}
         style={{
           color: t.muted,
           fontSize: typeScale.caption.size,

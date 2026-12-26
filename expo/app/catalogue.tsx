@@ -19,6 +19,7 @@ import {
   Field,
   Heading,
   Icon,
+  NumeralFace,
   Notice,
   PressableScale,
   Result,
@@ -26,6 +27,7 @@ import {
   Row,
   RowGroup,
   Screen,
+  Section,
   Segmented,
   Skeleton,
   StaticScope,
@@ -57,7 +59,8 @@ import { Rise } from "../components/ui/Appear";
 import { InfoSheet } from "../components/ui/InfoSheet";
 import { SystemSymbol } from "../components/ui/Symbol";
 import AdaptiveSlider from "../components/ui/AdaptiveSlider";
-import { radius, typeScale, type Tone, type TypeStyle } from "../constants/theme";
+import { largeContent } from "../components/ui/Txt";
+import { radius, stack, typeScale, type Tone, type TypeStyle } from "../constants/theme";
 import { EntryRow } from "../features/Discovery";
 import { catalog } from "../content/catalog";
 import {
@@ -152,6 +155,41 @@ export default function Catalogue() {
           </View>
         ))}
       </View>
+
+      {/* C1.3 (T-C1.3, craft program §3.2): the rhythm. Section draws the tiers: {stack.tight} inside one thing,
+          {stack.related} between siblings, {stack.section} above a section ({stack.sectionTight} with `tight`). */}
+      <Heading>Rhythm and numerals</Heading>
+      <Txt size={13} muted>
+        Tiers: {stack.tight} pt inside one thing, {stack.related} pt between siblings, {stack.section} pt above a section
+        ({stack.sectionTight} pt where a control must stay on the first screen).
+      </Txt>
+      <Section label="A section with a label" first>
+        <RowGroup>
+          <Row title="A row" value="On" />
+          <Row title="A count in the numeral role" value="3 of 5" numeral />
+        </RowGroup>
+        <Txt>A sibling, 12 pt under the rows.</Txt>
+      </Section>
+      <Section label="The next section, 24 pt below">
+        <Txt role="unit" muted>
+          The unit role: 16 pt, regular, muted, beside its numeral.
+        </Txt>
+      </Section>
+      <Section label="A tight section, 20 pt below" tight>
+        {/* The rounded numeral face is iOS only and opt-in per screen (NumeralFace); this page shows both. */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 12 }}>
+          <Txt role="numeralLarge">12/19</Txt>
+          <Txt size={13} muted>
+            system face
+          </Txt>
+          <NumeralFace>
+            <Txt role="numeralLarge">12/19</Txt>
+          </NumeralFace>
+          <Txt size={13} muted>
+            rounded on iPhone
+          </Txt>
+        </View>
+      </Section>
 
       {/* C1.2 (T-C1.2, FLOWLINE-2 §1): the surface model in the scheme this page is drawn in. Each layer is a fill; the
           container line is the palette's containerEdge (0 in light and dark, 1 in increased contrast and OR-dim). */}
@@ -439,7 +477,7 @@ export default function Catalogue() {
             key={r}
             style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: roles(t)[r].fill }}
           >
-            <Text {...roleProps("label")} style={{ ...textRoles.label, color: roles(t)[r].ink }}>
+            <Text {...roleProps("label")} {...largeContent(sentence(r))} style={{ ...textRoles.label, color: roles(t)[r].ink }}>
               {sentence(r)}
             </Text>
           </View>

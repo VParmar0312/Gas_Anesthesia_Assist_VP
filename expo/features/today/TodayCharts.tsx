@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, Rect } from "react-native-svg";
 import { textRoles } from "../../constants/theme";
-import { useTheme } from "../../components/ui";
+import { useNumeralFace, useTheme } from "../../components/ui";
 
 /**
  * U2.6 (S-006): Today's two small charts, drawn in SVG. Both are pictures of numbers the card already says in words,
@@ -103,9 +103,10 @@ export function ChartValue({
   large?: boolean;
 }) {
   const t = useTheme();
+  const face = useNumeralFace();
   return (
     <Text
-      style={[large ? textRoles.numeralLarge : textRoles.numeral, { color: t.text }]}
+      style={[large ? textRoles.numeralLarge : textRoles.numeral, { color: t.text }, face]}
     >
       {children}
     </Text>

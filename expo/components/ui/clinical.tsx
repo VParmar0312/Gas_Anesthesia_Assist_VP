@@ -40,7 +40,7 @@ import {
   LucideIcon,
 } from "./icons";
 import { useTheme, Txt, Appear } from ".";
-import { capAt, roleProps, useRoleProps, useRoleStyle } from "./Txt";
+import { capAt, largeContent, roleProps, useRoleProps, useRoleStyle } from "./Txt";
 import { usePageWidth } from "./usePageWidth";
 import { titleFitCap } from "../../content/toolLive";
 import { AX1, lineFor, textRoles, Tone, typeScale } from "../../constants/theme";
@@ -110,7 +110,8 @@ export function Badge({
           <Icon size={14} color={c.ink} strokeWidth={2} />
         </View>
       ) : null}
-      <Text {...roleProps("label")} style={{ ...textRoles.label, color: c.ink, flexShrink: 1 }}>
+      {/* C1.3: the label's cap (x2): the word is shown large on a long press with Larger Text on. */}
+      <Text {...roleProps("label")} {...largeContent(label)} style={{ ...textRoles.label, color: c.ink, flexShrink: 1 }}>
         {label}
       </Text>
     </View>
@@ -320,8 +321,8 @@ export function Tile({
   tone: Tone;
   onPress: () => void;
   /**
-   * U4.4 (S-088, rule 2): a fill and no border, as tall as its content (the Library root's grids). Crisis stays apart
-   * by its rose icon box and chevron.
+   * U4.4 (S-088, rule 2): as tall as its content (the Library root's grids). Crisis stays apart by its rose icon box
+   * and chevron. Since C1.3 every tile is a fill with the palette's edge, so `plain` governs only the height.
    */
   plain?: boolean;
 }) {
@@ -345,9 +346,9 @@ export function Tile({
         borderCurve: "continuous",
         gap: 8,
         // C1.2: a fill and no line in light and dark; the line returns with the palette's edge (increased contrast,
-        // OR-dim). A plain tile never draws one.
-        borderWidth: plain ? 0 : t.containerEdge,
-        borderColor: c.line,
+        // OR-dim), on a plain tile too (C1.3: `plain` governs only the height), and it is the palette's line, not the tone's.
+        borderWidth: t.containerEdge,
+        borderColor: t.line,
         backgroundColor: pressed ? c.fill : t.surface,
         minHeight: plain ? 44 : 153,
         opacity: pressed ? 0.85 : 1,
@@ -448,7 +449,8 @@ export function Progress({
         <View style={{ flexShrink: 1 }}>
           <Text
             {...capAt(labelMaxScale)}
-            style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: lineFor(typeScale.subhead.size), fontWeight: "700" }}
+            {...(labelMaxScale === undefined ? null : largeContent(label))}
+            style={{ color: t.text, fontSize: typeScale.subhead.size, lineHeight: lineFor(typeScale.subhead.size), fontWeight: "600" }}
           >
             {label}
           </Text>

@@ -251,10 +251,18 @@ test("U2.8c (04 §5.13): a chip is cut verbatim from a dose line's first dose, w
   for (const id of ["drug-20", "drug-21", "drug-22", "drug-23"]) none(id);
   // drug-1's chips are its label rows; its v1 line (a second induction range) draws none of its own.
   none("drug-1");
-  // Every rx page whose dose line has a dose token (a range with a dose unit) shows a chip: all 41.
+  // Every rx page whose dose line has a dose token (a range with a dose unit that is not a limit) shows a chip: 40 of
+  // the 41. C1.3 (S-123), table procedure: was `assert.equal(withToken.length, 41)` ("all 41"). rx-gabapentin's line is a written ceiling and its over-65 band ("no more than 300 mg PO ...
+  // (100–300 mg over 65 years)"), so it has no dose token and draws no chip (a ceiling is never the hero); it is the
+  // only rx page without one, and its dose line is on the page whole.
   const rx = pages.filter((p) => p.id.startsWith("rx-"));
   const withToken = rx.filter((p) => doseLineParts(p.v1!.dose).some((d) => d.kind === "hero"));
-  assert.equal(withToken.length, 41);
+  assert.equal(rx.length, 41);
+  assert.equal(withToken.length, 40);
+  assert.deepEqual(rx.filter((p) => !withToken.includes(p)).map((p) => p.id), ["rx-gabapentin"]);
+  const gabapentin = rx.find((p) => p.id === "rx-gabapentin")!;
+  assert.equal(gabapentin.chip, null);
+  assert.match(gabapentin.v1!.dose, /^Periop premedication: no more than 300 mg PO in most opioid-naive patients \(100–300 mg over 65 years\)/);
   assert.deepEqual(rx.filter((p) => p.chip).map((p) => p.id), withToken.map((p) => p.id));
   for (const id of ["rx-ketorolac", "rx-amiodarone", "rx-dexmedetomidine", "rx-pancuronium"])
     assert.ok(pages.find((p) => p.id === id)!.chip, id);

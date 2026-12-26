@@ -454,6 +454,12 @@ exit 0
         self.assertIn("test rc=1", result.stdout)
         self.assertIn("RED 12 of 13", result.stdout)
         self.assertNotIn("GREEN", result.stdout)
+        # C1.3: the budget step is two checks; either one failing fails the step, and the count stays thirteen.
+        for check in ("node scripts/surface-budget.js expo/dist", "node scripts/unit-wrap-check.js expo/dist --port 0"):
+            result = self.gate(str(self.checkout), str(self.out), FAIL_STEP=check)
+            self.assertEqual(result.returncode, 1, check)
+            self.assertIn("budget rc=1", result.stdout)
+            self.assertIn("RED 12 of 13", result.stdout)
         # Thirteen green steps and a stopped journey are still red.
         result = self.gate(str(self.checkout), str(self.out), STOPS="1")
         self.assertEqual(result.returncode, 1)
