@@ -2,9 +2,11 @@
 
 The design layer the craft program adds to Flowline (`ops/prompts/CRAFT-PROGRAM.md` §3, D-123, D-127, D-135).
 `ops/v3/fable/04-DESIGN-SYSTEM.md` stays the specification. The lead writes this file from the tables the craft
-units return; builders do not edit it. **State on 24 Dec 2026 (craft session C0b):** only section 1, the colour
-tokens, is written. Nothing in it is in `expo/constants/theme.ts` yet: unit C1.1 applies the values, and the owner
-judges them in Build A (D-135). Sections for shape, rhythm, type, chrome and motion follow from C1 to C3.
+units return; builders do not edit it. **State on 25 Dec 2026 (craft session C1, commit 6cb5dc20):** section 1 is
+the colour derivation from session C0b, kept as written; its token values are in `expo/constants/theme.ts` since
+unit C1.2 (commit 805e65ee). Sections 2 to 7 say what units C1.2, C1.3 (604b52bf) and C1.4 (6cb5dc20) built, with
+the file each value lives in (paths under `expo/`). Nothing here has been judged on a phone: the owner judges it in
+Build A (D-135). Chrome and motion follow in C2 and C3.
 
 ## 1. Colour tokens and the contrast suite (ledger T-C0b.hex)
 
@@ -18,13 +20,15 @@ Glove mode is a size setting, not a colour scheme, so the four schemes are light
 contrast.
 
 **How it was made and checked.** `ops/design/tools/flowline2-palette.mjs` (Node, standard library; run from the
-repository root; it reads `expo/constants/theme.ts`, never writes it, and exits 2 (after printing FAIL and still writing its table) if the theme no longer holds the
-"from" values, which is the case once C1.1 has applied the table). A second agent wrote its own conversion and
+repository root; it reads `expo/constants/theme.ts`, never writes it, and exits 2 (after printing FAIL and still
+writing its table) if the theme no longer holds the "from" values, which is the case now that C1.2 has applied the
+table). A second agent wrote its own conversion and
 recomputed every token and the pairs near a threshold: no hex differed by more than 1 in a channel and no ratio by
 more than 0.02. Its two points are about coverage, not values:
 - The suite does not list primary and muted text **on tone fills** (panel headers, notices, the selected subtle
   button, the neutral chip). Tone fills do not change here. Recomputed: the lowest is muted `#526078` on the light
-  purple fill, 5.43:1; dark 6.58:1; OR-dim 5.55:1. C1.1 adds these pairs to the theme's contrast test.
+  purple fill, 5.43:1; dark 6.58:1; OR-dim 5.55:1. `tests/surface-model.test.ts` ("S-829 (6)") now holds these
+  pairs in six palettes, with the same three lowest values.
 - 588 is the number of cells; 376 are distinct ink, ground and rule combinations (some inks and grounds are equal
   within a scheme).
 
@@ -32,6 +36,20 @@ more than 0.02. Its two points are about coverage, not values:
 `floating`; the derived OR-dim and increased-contrast tokens; whether `increasedContrast()` should count
 `floating` as a ground (four dark inks would change); dark `hero` and `chrome`, which are off the new ramp; tone
 fills without a hairline on the new grounds; whether `separator` reuses today's `line`.
+
+**Settled by C1.2 (ledger S-829; `constants/theme.ts`, `tests/surface-model.test.ts`).** The tables in 1.3 and
+1.4 are the C0b record and were not regenerated; where the code now differs, the code is right:
+
+| Point | In the code now |
+|---|---|
+| Light `floating` | `#FFFFFF`, as proposed |
+| OR-dim and increased-contrast tokens | As the "other schemes" table in 1.1, hex for hex (asserted in the test) |
+| `floating` as a ground of `increasedContrast()` | It is one. Increased dark inks moved: danger `#FFBAC6`, blue `#B3CDFF`, purple `#DDC0FF`, rose `#FFBAC7` (the "with floating" column of 1.4). The increasedContrast(dark) table in 1.3 still shows the old four |
+| `heroMuted` in increased contrast | Raised to 7:1 on `hero`. Only OR-dim moves: `#9A8F7E` to `#ACA395`. The increasedContrast(orDim) table in 1.3 still shows 5.55:1 |
+| Dark `hero` and `chrome` | Unchanged (`#183B4B`, `#152034`). The placement guard for the instrument panel lands in unit C2.7 |
+| Tone fills | Not re-tuned. A container's ground is `surface` or `raised`, never a tone fill alone (section 2) |
+| `separator` | Its own token (`#CAD1DF` light, `#424853` dark). No component draws it yet (section 7) |
+| `containerEdge` (added by C1.2, not in the C0b tables) | 0 in light and dark, 1 in OR-dim and in increased contrast of all three |
 
 ### 1.1 Token table
 
@@ -51,7 +69,7 @@ and the seven tone inks) on that ground; the rule is 4.5:1.
 
 Dark ramp, from the plan's lightness values at hue 262 and chroma 0.02 (all four in the sRGB gamut):
 
-| Layer | OKLCH | Hex | Today in theme.ts | Step up from the layer below |
+| Layer | OKLCH | Hex | In theme.ts before C1.2 | Step up from the layer below |
 |---|---|---|---|---|
 | page (`bg`) | 0.18 0.02 262 | `#0D121B` | `#0C1220` (OKLCH 0.184 0.030 266) | - |
 | `surface` | 0.25 0.02 262 | `#1C222B` | `#172134` (OKLCH 0.248 0.039 263) | 1.17:1 |
@@ -96,7 +114,8 @@ text ink is 4.5:1 or better on both new values when the last column says pass.
 Schemes, by their names in `expo/constants/theme.ts`: `palettes.light`, `palettes.dark`, `orDim` (the OR tab's
 darkened-room scheme) and `increasedContrast(p)` (computed from each of the other three; the function is ported
 line for line). Glove mode is not a colour scheme: it is a size setting (`metrics.gloveTarget`, 64 pt), so it has
-no palette to measure. Light and dark carry the proposed values above; OR-dim is as it is today.
+no palette to measure. Light and dark carry the values of 1.1 (in the theme since C1.2); OR-dim's inks and grounds
+are as they were before C1.2.
 
 Counted: text inks on page, surface, raised, floating and chrome, and each tone ink on its own fill (4.5:1);
 `onHero` and `heroMuted` on `hero` (4.5:1); the label on each filled accent (4.5:1); `controlLine` on every surface
@@ -318,8 +337,10 @@ None.
 ### The 7:1 rule of the increased-contrast scheme
 
 `tests/increased-contrast.test.ts` and `tests/roles.test.ts` hold every increased-contrast ink to 7:1 on page,
-surface, raised, chrome and the tone fills. `floating` is a new ground that `increasedContrast()` does not know.
-With the function as it is, text pairs under 7:1 (all are above 4.5:1, so none is in the count above): 5.
+surface, raised, chrome and the tone fills. When this was measured (C0b), `floating` was a ground that
+`increasedContrast()` did not know. C1.2 added it and raised `heroMuted`, so no pair below is under 7:1 in the code
+now (`tests/surface-model.test.ts`, "S-829 (1)" and "S-829 (2)"). With the function as it was, text pairs under 7:1
+(all above 4.5:1, so none is in the count above): 5.
 
 | Scheme | Ink | Ground | Ratio |
 |---|---|---|---|
@@ -386,6 +407,9 @@ does not name them. Hero against the new dark grounds: page 1.58, surface 1.34, 
 
 ### 1.6 Questions for the lead (each with the default used here)
 
+Asked in C0b. C1.2 answered 1 to 3, 5, 6 and 9 (table under "Settled by C1.2" above); 7 is still true (Field,
+Check and Chip draw `line` until unit C2.2); 8: `separator` stayed its own token.
+
 1. Light `floating`: the plan gives the dark value only. Used `#FFFFFF` (the surface colour; a light sheet is lifted by its shadow). Default: keep.
 2. Tokens in the other schemes are derived, not planned: OR-dim `floating` = its `raised` `#16191C`, `separator` = its `line` `#3A3A36`, `controlLine` `#6F6454` (the lowest L at its muted ink's hue and chroma that gives 3:1 on every OR-dim ground, lowest 3.05); increased contrast takes its `line` (the standard muted ink) for both, which is what 3.2 means by "the 1-pt line returns". Default: as listed.
 3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (table in 1.4). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
@@ -396,3 +420,192 @@ does not name them. Hero against the new dark grounds: page 1.58, surface 1.34, 
 8. Separator lightness (light L 0.86, dark L 0.40) is this unit's choice at the ramp's hue and chroma; the plan fixes no value. Light `#CAD1DF` is one step from today's `line` `#C8D1DF`; reusing `line` there would save a token.
 9. In increased-contrast OR-dim, `heroMuted` `#9A8F7E` on `hero` is 5.55:1: above 4.5:1, under 7:1. `increasedContrast()` does not raise `heroMuted` or `onHero`; this is today's behaviour and no test covers it. Default: left; worth a ledger row.
 10. 8-bit rounding: the ramp's hexes read back as L 0.182, 0.250, 0.300, 0.351 and hue 258 to 262. No nearer hex exists; the table gives the hexes as the values of record.
+
+## 2. Surface model as built (C1.2, C1.4; ledger T-C1.2, S-829, S-854)
+
+A container is a fill. A control may have a line. No element has both outside increased contrast and OR-dim.
+Guard: `tests/surface-model.test.ts` (bordered containers outside those two schemes: 0; allow-list empty).
+
+| Layer | Token | Drawn by |
+|---|---|---|
+| Page | `bg` | The screen |
+| Container | `surface` | Card (`components/ui/Card.tsx`), CaseCard (`components/flow/CaseCard.tsx`), Tile and Panel body (`components/ui/clinical.tsx`), Accordion header (`components/ui/Appear.tsx`), boxed row `EntryRow` (`features/Discovery.tsx`), Today's shortcut pill (`app/(tabs)/today/index.tsx`), filing strip (`features/FilingReminder.tsx`) |
+| Nested fill | `raised` | Panel head; an Accordion header or boxed row inside a Card or Panel |
+| Top layer | `floating` | Toast (`components/ui/Toast.tsx`) |
+
+In dark, lighter means nearer: each layer is at least 1.15:1 above the one below (test "lighter means nearer").
+
+**Where a line is still drawn.**
+
+| Case | What is drawn | Source |
+|---|---|---|
+| Light, dark | No container line: `containerEdge` is 0 | `constants/theme.ts` `palettes` |
+| Increased contrast (light, dark, OR-dim) | 1 pt line on every container, `containerEdge` 1. Colour is the palette's `line`, which there is the base muted ink; never a tone's line | `increasedContrast()`; test "no container edge reads a tone line" |
+| OR-dim (OR tab only, `orPalette`) | 1 pt line, `containerEdge` 1, colour `line` `#3A3A36` | `orDim` |
+| Light toast | No line; the one shadow, `0px 8px 24px rgba(12, 18, 32, 0.12)` | `components/ui/Toast.tsx` `FLOATING_SHADOW` |
+| Rows inside one Panel | Hairline in `line` (not yet `separator`) | `components/ui/clinical.tsx` `PanelRows` |
+| A status token on a tone fill (capsule, radius 999) | Its tone's 1 pt line: not a container | `features/CaseChecklist.tsx` |
+
+**Nested boxed row or Accordion header (S-854).** Card and Panel provide the `OnSurface` context
+(`components/ui/Card.tsx`). Inside it, `EntryRow` (unless `flat`) and the Accordion header take `raised` and
+the nested radius, 8 pt (`radius.badge`), instead of `surface` and 22 pt. Pressed, the row is still its tone's
+fill. `raised` against `surface`: 1.23:1 light, 1.17:1 dark, 1.08:1 OR-dim (where the 1 pt edge is also drawn).
+
+**Toned Card bar (C1.4).** A straight strip, not a left border (a 4 pt border on a 22 pt corner tapered to a
+crescent). `ToneBar` in `components/ui/Card.tsx`: an absolutely placed box with the card's inner corner
+(22 pt less `containerEdge`, continuous curve, `overflow: hidden`) clips a strip in the tone's `line` colour. The
+strip ends 4 pt from the card's outer edge: 4 pt wide, or 3 pt inside the 1 pt line where the edge is drawn. The
+card itself does not clip. Content starts 20 pt from the leading edge (12 pt from AX1), as before. Whether the
+bar stays is decided with Notice in unit C2.3.
+
+**Other C1.2 results.** Panel head: `raised`, its icon with no square of its own (`IconBox bare`), tone on the icon
+ink. Tile: `surface`, tone fill only while pressed. Fold markers drawn as glyphs in `components/ui`: 0; the
+Accordion shows its title and a chevron that turns 180° over `metrics.motion.expandMs` (200 ms), drawn already
+turned with Reduce Motion.
+
+## 3. Shape as built
+
+| Token (`constants/theme.ts` `radius`) | Value (pt) | Used for |
+|---|---|---|
+| `badge` | 8 | Badges; the nested radius (a fill inside a Card or Panel) |
+| `control` | 12 | Buttons, fields, notices |
+| `card` | 22 | Containers |
+| `pill` | 999 | Capsules |
+
+- No new radius token: "nested" is `nested ? radius.badge : radius.card`, written at two sites
+  (`components/ui/Appear.tsx` Accordion header, `features/Discovery.tsx` `EntryRow`). The rule in the code comment:
+  22 less the container's 16 pt inset, snapped to 8.
+- `borderCurve: "continuous"` is set on the 22 pt containers:
+  the kit card style (`components/ui/styles.ts`), Card's ToneBar, Panel, Tile, CaseCard, Accordion header, EntryRow,
+  Today's pill, and two samples in `app/catalogue.tsx`.
+
+## 4. Type as built (C1.3, C1.4; ledger T-C1.3, T-C1.4)
+
+### 4.1 Roles
+
+`constants/theme.ts` `textRoles` and `roleCaps`. `<Txt role>` (`components/ui/Txt.tsx`) is how a screen sets text.
+Cap = the largest Dynamic Type multiple the role reaches (`maxFontSizeMultiplier`); "none" grows without limit.
+
+| Role | Size / leading (pt) | Weight | Cap below AX1 | Notes |
+|---|---|---|---|---|
+| `screenTitle` | 28 / 34 | 700 | 1.5 | From AX1: 17 / 25, no cap, then capped where its longest word fits the page (`useTitleFit`, S-131) |
+| `sectionTitle` | 20 / 26 | 600 | 1.6 | From AX1: 17 / 25, no cap |
+| `cardTitle` | 17 / 25 | 600 | 1.8 | From AX1: no cap |
+| `body` | 16 / 23 | 400 | none | Running text; the default `<Txt>` |
+| `secondary` | 13 / 19 | 400 | none | |
+| `label` | 12 / 17 | 600 | 2.0 | Cap kept at every size |
+| `numeral` | 17 / 25 | 600 | none | Tabular figures |
+| `numeralLarge` | 22 / 28 | 600 | none | Tabular figures |
+| `numeralHero` | 34 / 41 | 700 | 1.3 | Tabular figures; cap kept at every size |
+| `groupLabel` (C1.3) | 13 / 19 | 600 | none | The muted label above a Section; colour is the caller's |
+| `unit` (C1.3) | 16 / 23 | 400 | none | A unit beside its numeral ("/19", "min"); colour is the caller's |
+
+AX1 is font scale 1.786 (`AX1`). `roleStyle` does the title drop, `roleCap` lifts the title caps (default (a) of
+open owner question GAS2-U16-1). A line's own `maxScale` wins over the role's cap (C1.4).
+
+### 4.2 Leading
+
+| Rule | Value | Where |
+|---|---|---|
+| Reading leading (`line`) | 11/16, 12/17, 13/19, 15/22, 16/23, 17/25, 20/26, 22/28, 28/34, 34/41 | `typeScale`; every role and every `<Txt>` |
+| Row leading (`lineTight`, the iOS leading of the size) | 11/16, 12/17, 13/18, 15/20, 16/21, 17/22, 20/25, 22/28, 28/34, 34/41 | `typeScale`; read only through `leading()` |
+| `leading(size, fontScale, loose)` | `lineTight` below AX1; `line` from AX1 up, or when `loose` (inside a StaticScope) | `constants/theme.ts`, `components/ui/useLeading.ts` |
+| Who takes the row leading | A Row's title and value, a Chip's label, a CaseCard's glance line | `components/ui/Row.tsx`, `Chip.tsx`, `components/flow/CaseCard.tsx` |
+
+Running text never takes the row leading. No crisis page draws a Row, Chip or CaseCard (`tests/type-rhythm.test.ts`).
+
+### 4.3 Weights
+
+Three weights: 400 running text, 600 every emphasis, 700 the screen title and hero numerals. A `fontWeight` outside
+them in `app`, `components`, `features`, `constants`: 0 (`tests/font-weights.test.ts`).
+
+| Rule | Value | Where |
+|---|---|---|
+| `<Txt bold>` | 600 | `boldWeight(false)` |
+| `<Txt bold>` on a crisis screen (`crisis/index`, `crisis/[protocolId]`, both stacks) | 700, as before C1.3 | `boldWeight(true)`, `useBoldWeight` in `components/ui/Txt.tsx` |
+| 700 written (8 sites in 6 files) | `constants/theme.ts` 2 (`screenTitle`, `numeralHero`); `features/DoseLine.tsx` 1; `features/ToolPanel.tsx` 1; `components/ui/Result.tsx` 1; `components/ui/AdaptiveSlider.tsx` 1; `app/(tabs)/or/crisis/[protocolId].tsx` 2 (step headers) | test "700 is written only at the listed sites" |
+
+### 4.4 Rounded numeral face
+
+`numeralFace.rounded` is `fontFamily: "ui-rounded"`, iOS only; elsewhere (the web gate included) the system face.
+It is never part of a role. A screen opts in by wrapping its Screen in `NumeralFace`
+(`components/ui/NumeralFace.tsx`).
+
+| | Files |
+|---|---|
+| Screens that mount it (5) | `app/(tabs)/today/index.tsx`, `app/(tabs)/plan/index.tsx`, `app/(tabs)/log/index.tsx` (with Progress), `app/case/[id].tsx`, `app/weekly-review.tsx`; `app/catalogue.tsx` shows a sample |
+| What reads it | `<Txt role="numeral…">`, `components/ui/Row.tsx`, `components/flow/CaseCard.tsx`, `ChecklistSection.tsx`, `QuestionCard.tsx`, `features/today/TodayCharts.tsx` |
+| Never | Library, every tool, every crisis page, the v1.0.0 screens, and every dose line (`features/DoseLine.tsx`, `CaseChecklist.tsx`, `NumberChip`, `utils/highlight.ts`) |
+
+### 4.5 Large Content Viewer
+
+A text with a fixed cap is shown large on a long press at accessibility text sizes: `largeContent(title)` in
+`components/ui/Txt.tsx` sets the two iOS props; nothing on the web or Android. `<Txt>` adds it for a role with a
+cap and for a line with `maxScale`. 16 files write it (counts pinned in `tests/type-rhythm.test.ts`). Capped
+without it, by design: the two crisis pages (`app/(tabs)/or/crisis/[protocolId].tsx`,
+`app/appstore/crisis/[protocolId].tsx`, not edited in C1), `features/DrugDetail.tsx` (a title's word-fit cap) and a
+tool tray's selectable value (its long press is Copy).
+
+### 4.6 Number and unit
+
+A string with a ratio, a range, or (off crisis screens) a number and its unit is drawn through `PairTxt`
+(`components/ui/Txt.tsx`), for a role and for a plain size alike. From AX1 it reads its own laid-out width, so a
+number leaves its unit only when the pair is too long for its column. On a crisis screen nothing changed: only a
+ratio or range takes the path, no width is read, and the widths are the estimate from before S-830. Gate:
+`scripts/unit-wrap-check.js` runs in the budget step at the largest text size.
+
+## 5. Rhythm as built (C1.3)
+
+`constants/theme.ts` `stack`; drawn by `Section` (`components/ui/Section.tsx`).
+
+| Tier | Token | Value (pt) | Meaning |
+|---|---|---|---|
+| Inside one thing | `stack.tight` | 8 | Section label to its content |
+| Between siblings | `stack.related` | 12 | Children of one Section |
+| Above a section | `stack.section` | 24 | |
+| Above a section, tight | `stack.sectionTight` | 20 | Where 24 would push a budgeted control off the first screen |
+
+The kit screen's own gap is still 16 pt (`components/ui/styles.ts`), so a Section adds 8 pt (4 pt tight, 0 with
+`first`) as its top margin. Its label is a header in the `groupLabel` role, muted. Section is mounted in two
+files: `app/weekly-review.tsx` and `app/catalogue.tsx`. The other screens have not moved to it.
+
+## 6. Guard: screens do not choose sizes (C1.4)
+
+`tests/txt-roles-sweep.test.ts`: a raw `size=` on `Txt` or `WholeTxt` in `app/`, `features/`, `components/`
+(v1.0.0 screens included) is 0 outside the list. Before C1.4: 270 (counted at 604b52bf). Now: 7 tags, 6 entries.
+
+| Site | Tag | Reason it stays |
+|---|---|---|
+| `app/(tabs)/or/crisis/[protocolId].tsx` | `<Txt size={13} muted>` | No C1 unit edits a crisis page; C9 |
+| `app/(tabs)/or/crisis/[protocolId].tsx` | `<Txt size={12} muted>` | Same |
+| `components/ui/clinical.tsx` | `<Txt bold size={tileTitleSize(title)}>` | Computed: a Tile's title is 17 pt, or 16 pt when its longest word would not fit; no role is two sizes |
+| `features/AcidBase.tsx` | `<Txt size={22} bold>` | A calculator's result line, words as often as numbers; `numeralLarge` would set tabular figures; decided in the tools unit |
+| `features/BlockImages.tsx` (2 sites, one tag) | `<Txt size={11} muted>` | An image credit: at 13 pt it wraps to a second line under three of four pictures at 375 pt; no role is 11 pt |
+| `features/Discovery.tsx` | `<Txt size={17}>` | 17 pt regular has no role (`cardTitle` and `numeral` are 600); the row unit decides it (C2) |
+
+A site that leaves the list fails the test too. `<Txt role>` keeps what `<Txt size>` had: `numberOfLines`,
+`maxScale`, and the number-and-unit path (`tests/txt-role-path.test.ts`). `WholeTxt` takes a role and no size.
+
+## 7. Not built or not verified
+
+- **Nothing in sections 2 to 6 has been checked on a phone.** The evidence is unit tests and the web gate. The
+  rounded numerals and the Large Content Viewer are switched on for iOS only (`Platform.OS === "ios"`), so the web
+  gate does not draw them at all.
+- **`dynamicTypeRamp` is set on no role** (`constants/theme.ts`, comment on `roleCaps`; no file in `app`,
+  `components`, `features` writes the prop). Reason given there: a Text with a ramp is scaled by UIFontMetrics
+  (body reaches 53/17 = 3.118x at the largest size), a Text without one by React Native's table (3.571x), so a role
+  with a ramp would draw smaller than plain text beside it, and the gate's emulation would be wrong for footnote,
+  subheadline and caption. It can be set only for every text at once, with the emulation taught the UIKit curves.
+- **Concentric nested radius at two sites only** (Accordion header, `EntryRow`). No general rule or token; other
+  fills inside a container keep their own radius.
+- **`separator` and `controlLine` are tokens that no component draws.** Only `app/catalogue.tsx` reads them.
+  `PanelRows` still draws `line`; Field, Check and Chip move to `controlLine` in unit C2.2. `accentFill` and
+  `onAccentFill` are read by `components/ui/Button.tsx` only.
+- **`groupLabel` has no Dynamic Type cap**: the specification (04 §2.4) gives none.
+- **Section is on one product screen** (`app/weekly-review.tsx`). The 8 / 12 / 24 tiers are not yet the rhythm of
+  the other screens.
+- **Crisis pages are outside C1**: their two raw sizes, their 700 step headers and bold, and their dose break
+  points are as before; they move in C9.
+- **OR-dim's warm text in a real operating room** is untested (Y-14, `constants/theme.ts`).
+- **The 1.3 and 1.4 suite tables were not regenerated** after C1.2 changed five increased-contrast inks (table
+  under "Settled by C1.2").

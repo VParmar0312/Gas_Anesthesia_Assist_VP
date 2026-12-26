@@ -13,13 +13,13 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | UltraCode craft program, Claude on the Mac, session c1 (started 25 Dec 2026 18:07 UTC on the owner's word: Start and complete session C1) |
-| Updated | 2026-12-26 UTC, round 4 closed (gate green, native check read) |
+| Updated | 2026-12-26 UTC, round 5 gate green; END checks running |
 | Branch | claude/craft-c1 (from main ad6bcd67) |
-| Last pushed commit | this commit (round 4 records). Before it: 604b52bf (C1.3); main is fast-forwarded to this commit |
-| Last reviewed commit | f634e04e: an independent read of ad6bcd67..f634e04e (C1.R and C1.0) found no code fault and two record faults, fixed in this commit (GAS2-C1-1 written, S-849). C1.1 was reviewed three times as a patch |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 604b52bf (scratch/ultracode/c1/gate/r4b: tests 4,222, e2e 208); e2e can fail once under load and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | T-C1.4 (role sweep) applied; gate and native check next |
-| Next step | Run scripts/gate.sh at this commit; native check of C1.4 on the three simulators; then session C1 END (program §4.8) |
+| Last pushed commit | this commit (round 5 gate record, design docs). Before it: 6cb5dc20 (C1.4) |
+| Last reviewed commit | 6cb5dc20: an independent read of 805e65ee..6cb5dc20 (C1.3 and C1.4) found no clinical, privacy or test fault and five small findings (S-861); a completeness check of the session is S-862 |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 6cb5dc20 (scratch/ultracode/c1/gate/r5: tests 4,231, e2e 208); e2e can fail once under load and passes alone; `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
+| Row in hand | T-C1.4 built and gated; native check and END checks running |
+| Next step | Read the END native matrix and browser checks, mark T-C1.4 and S-854 done, write the session end (HANDOFF, RUNLOG, OWNER-REVIEW), fast-forward main |
 | Uncommitted intentions | None in the checkout |
 | Owner items waiting | Top of ops/OWNER-REVIEW.md: GAS2-C1-1 to GAS2-C1-5 (review-status wording, long titles at the largest text, three highlighted doses, 1 Jan, bold on crisis pages), then the C0b list, then the C0a list |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
