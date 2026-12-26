@@ -191,7 +191,8 @@ test("U3.7: the sheet is a lock-guarded modal with the labels the check scripts 
   assert.match(sheet, /const \[open, setOpen\] = useState\(false\);/);
   assert.equal((sheet.match(/setOpen\(true\)/g) ?? []).length, 1);
   // C1.4 (T-C1.4), table procedure: the Txt here was written `bold size=\{17\}`; the same 17/25 at 600, now through the cardTitle role.
-  assert.match(sheet, /if \(!open\) return \( <Card tone="slate"> <Txt role="cardTitle"> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{openSheet\} \/> <Button subtle title="Skip" onPress=\{skip\} \/> <\/Card> \);/);
+  // C2.2 (round 3 read), table procedure: Skip was `subtle`; a dismissal under the filled button is text only, as on the first question.
+  assert.match(sheet, /if \(!open\) return \( <Card tone="slate"> <Txt role="cardTitle"> About your training <\/Txt>[\s\S]*?<Button title="Set up" onPress=\{openSheet\} \/> <Button plain title="Skip" onPress=\{skip\} \/> <\/Card> \);/);
   assert.ok(sheet.indexOf("if (!open)") < sheet.indexOf("<GuardedModal"), "the card comes first; the sheet only when open");
   assert.match(sheet, /onRequestClose=\{close\}/);
   assert.match(sheet, /onAccessibilityEscape=\{close\}/);

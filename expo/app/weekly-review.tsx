@@ -355,8 +355,10 @@ export default function WeeklyReviewScreen() {
               onPress={() => router.push(`/file/${r.firstReady}`)}
             />
           ) : null}
+          {/* Text only under the filled button; alone, it is a button. */}
           <Button
-            plain
+            plain={!!r.firstReady}
+            subtle={!r.firstReady}
             title="Open the case log"
             onPress={() => router.push("/(tabs)/log")}
           />
@@ -375,7 +377,7 @@ export default function WeeklyReviewScreen() {
         </Section>
       ) : (
         <Button
-          plain
+          subtle
           title="Open the case log"
           onPress={() => router.push("/(tabs)/log")}
         />

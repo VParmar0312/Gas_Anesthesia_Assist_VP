@@ -159,7 +159,7 @@ export function FirstRunSheet() {
           real case logs without typing them.
         </Txt>
         <Button title="Set up" onPress={openSheet} />
-        <Button subtle title="Skip" onPress={skip} />
+        <Button plain title="Skip" onPress={skip} />
       </Card>
     );
   return (

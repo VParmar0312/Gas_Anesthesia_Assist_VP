@@ -291,6 +291,9 @@ test("U3.8 fix (rule 9): loading blocks keep the loaded order and shape", () => 
     review,
     /\) : acgme && !finishLoaded && !workspaceError && !filingError \? \( .*?<Section> <Skeleton widths=\{\["70%", "90%", "90%"\]\} label="Loading what is not filed" \/> <Skeleton widths=\{\["100%"\]\} height=\{48\} label="Loading the File button" \/> <Button plain title="Open the case log"/,
   );
+  // Under the filled button it is text; with none above it (no ready case, a student, unread lists) it is a button.
+  assert.match(review, /plain=\{!!r\.firstReady\} subtle=\{!r\.firstReady\} title="Open the case log"/);
+  assert.match(review, /\) : \( <Button subtle title="Open the case log"/);
   const loadingCard = review.indexOf('label="Loading what is not filed"');
   const toFinish = review.indexOf('label="Loading cases to finish"');
   assert.ok(loadingCard > 0 && loadingCard < toFinish, "the counts skeleton comes before To finish's");

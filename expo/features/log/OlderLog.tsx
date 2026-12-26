@@ -221,7 +221,7 @@ export function OlderLog({
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
         {action}
         {offer.dismiss && (
-          <Button subtle title={offer.dismiss} onPress={hide} />
+          <Button plain title={offer.dismiss} onPress={hide} />
         )}
       </View>
     </View>

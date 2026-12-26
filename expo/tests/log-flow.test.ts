@@ -495,7 +495,9 @@ test("U3.3: Log and file now is a plain button; the case is saved once and the f
   assert.match(button, /const ground = plain\s*\?\s*"transparent"/);
   assert.match(button, /backgroundColor: inset \? "transparent" : ground,/);
   assert.match(button, /: plain\s*\?\s*"transparent"\s*: subtle/, "no border");
-  assert.match(button, /color: plain\s*\?\s*t\.accent/, "the action colour (D-60)");
+  // C2.2 (round 3 read), table procedure: was t.accent alone; inside the OR tab's case, where no button is filled, it is the
+  // text colour, so a second action never leads over the outlined button beside it (S-108).
+  assert.match(button, /color: plain\s*\? filled\s*\? t\.accent\s*: t\.text\s*: ring/, "the action colour (D-60)");
   assert.match(flow, /canFileNow\(c\.draft, filings\.data, reviews\)/);
   const save = flow.indexOf("saveToLog(");
   const recheck = flow.indexOf("go = canFileNow(");

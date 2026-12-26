@@ -145,7 +145,8 @@ export function Button({
   // secondary button, which acts.
   const option = selected !== undefined;
   // S-108: where no button is filled, a second action is not tinted either, or it would outweigh the focal one, which is an
-  // outline there: it takes the surface, a control's line and the text colour.
+  // outline there: it takes the surface, a control's line and the text colour. A text button takes the text colour too, so
+  // Cancel in teal does not lead over Save beside it.
   const outlined = option || !filled;
   // C2.2: the filled primary, 4 pt taller than every other button. Not a red one (the native sheet's Crisis keeps its size),
   // not in a bar, and not on a crisis screen, where no control changes size.
@@ -284,9 +285,11 @@ export function Button({
         {...(bar || capText ? BAR_CAP_MARK : null)}
         {...wordCap}
         style={{
-          // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action).
+          // U3.3 fix: the plain button's text is the action colour (D-60: teal is the action), but not on OR (above).
           color: plain
-            ? t.accent
+            ? filled
+              ? t.accent
+              : t.text
             : ring
             ? line
             : subtle

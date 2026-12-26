@@ -147,22 +147,22 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 102 | features/V1CrisisEvent.tsx:148 | /appstore/crisis/{id} | {failure} | danger | danger |  | v1 |
 | 103 | features/V1CrisisEvent.tsx:174 | /appstore/crisis/{id} | End this event and clear its active progress? The previous sav | caution | caution |  | v1 |
 | 104 | features/V1CrisisEvent.tsx:188 | /appstore/crisis/{id} | Clear saved progress and restart elapsed time for this protoco | caution | caution |  | v1 |
-| 105 | features/attending/MessageAttending.tsx:63 | /case/{id} | {note.said} | caution or note | caution or note | caution when `note.lost` |  |
+| 105 | features/attending/MessageAttending.tsx:63 | /case/{id}, /or | {note.said} | caution or note | caution or note | caution when `note.lost` |  |
 | 106 | features/capture/CaptureSheet.tsx:441 | /capture | {from.error} | danger | danger |  |  |
 | 107 | features/capture/CaptureSheet.tsx:748 | /capture | {added} | note | note |  |  |
 | 108 | features/capture/CaptureSheet.tsx:774 | /capture | {unreadable} | danger | danger |  |  |
 | 109 | features/capture/CaptureSheet.tsx:801 | /capture | {pasteError} | danger | danger |  |  |
 | 110 | features/case/AddToCase.tsx:114 | /library/*, /tool/* | Not added: the case could not be saved. Try again. | danger | danger |  | tool, drug |
-| 111 | features/case/AddToCase.tsx:214 | /library/*, /tool/* | {said} | note | note |  | tool, drug |
-| 112 | features/case/AskChoice.tsx:57 | /case/{id}, /plan | Could not save this answer. Try again. | danger | danger |  |  |
-| 113 | features/case/CaseNotes.tsx:160 | /case/{id}, /plan | {said} | caution or note | caution or note | caution when `said.includes(REMOVED_ON_PHONE)` |  |
-| 114 | features/case/CaseNotes.tsx:162 | /case/{id}, /plan | {storeWriteText(["cases"])} | danger | danger |  |  |
-| 115 | features/case/CaseNotes.tsx:165 | /case/{id}, /plan | {EARLIER_NOTES_NOT_SAVED} | danger | danger |  |  |
-| 116 | features/case/CasePlanNote.tsx:60 | /case/{id}, /plan | {note} | caution | caution |  |  |
-| 117 | features/case/CaseSuggestions.tsx:51 | /case/{id}, /plan | {'Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(", ")}.  | caution | caution |  |  |
+| 111 | features/case/AddToCase.tsx:214 | /library/setup-* | {said} | note | note |  | tool, drug (same file) |
+| 112 | features/case/AskChoice.tsx:57 | /case/{id}, /or | Could not save this answer. Try again. | danger | danger |  |  |
+| 113 | features/case/CaseNotes.tsx:160 | /case/{id}, /or | {said} | caution or note | caution or note | caution when `said.includes(REMOVED_ON_PHONE)` |  |
+| 114 | features/case/CaseNotes.tsx:162 | /case/{id}, /or | {storeWriteText(["cases"])} | danger | danger |  |  |
+| 115 | features/case/CaseNotes.tsx:165 | /case/{id}, /or | {EARLIER_NOTES_NOT_SAVED} | danger | danger |  |  |
+| 116 | features/case/CasePlanNote.tsx:60 | /case/{id}, /or | {note} | caution | caution |  |  |
+| 117 | features/case/CaseSuggestions.tsx:51 | /case/{id}, /or | {'Suggested: ${fields.map((f) => FIELD_WORDS[f]).join(", ")}.  | caution | caution |  |  |
 | 118 | features/case/DoseToNotes.tsx:151 | drug and tool pages | {n.said} | danger | danger |  | tool, drug |
 | 119 | features/case/DoseToNotes.tsx:218 | drug and tool pages | {n.said} | danger | danger |  | tool, drug |
-| 120 | features/case/SaveAsMine.tsx:94 | /case/{id}, /plan | {saved.note} | caution or note | caution or note | caution when `saved.removed` |  |
+| 120 | features/case/SaveAsMine.tsx:94 | /case/{id}, /or | {saved.note} | caution or note | caution or note | caution when `saved.removed` |  |
 | 121 | features/filing/CopyFields.tsx:93 | /file/{id} | {intro ?? 'ACGME's form has changed since Gas's field map was  | caution | caution |  | filing |
 | 122 | features/filing/MatchCardView.tsx:74 | /file/{id} | {refused} | danger | danger |  | filing |
 | 123 | features/filing/ReconcileView.tsx:76 | ACGME reconcile (no route draws it) | No cases were found on the ACGME list page. | caution | caution |  | filing |

@@ -306,12 +306,14 @@ export default function OperatingRoom() {
       {/* F-09 (U7.3): the case logged last here took its page's messages with it; above the day's list, so it is in view
           however long that is. With a case left, its page has the line. */}
       {locked ? null : <AskAfterLog />}
-      <Button
-        subtle
-        title="Start a case (plan, checklist, log)"
-        hint="Your case opens here: checklist, drugs, calculators, notes and logging."
-        onPress={() => router.push("/case/new")}
-      />
+      <FilledButtons.Provider value={false}>
+        <Button
+          subtle
+          title="Start a case (plan, checklist, log)"
+          hint="Your case opens here: checklist, drugs, calculators, notes and logging."
+          onPress={() => router.push("/case/new")}
+        />
+      </FilledButtons.Provider>
       {locked ? (
         <UnlockCard />
       ) : (

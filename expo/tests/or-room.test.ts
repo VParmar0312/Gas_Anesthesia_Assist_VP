@@ -303,7 +303,8 @@ test("U4.2 fix pass 4 (hierarchy): with a case, Other cases follow the active ca
 test("U4.2 fix pass 4 (rule 11): without a case, the chip's row, then the AX subtitle, then Start a case", () => {
   const chip = noCase.indexOf("<RoomRow>\n        <CrisisChip />");
   const meta = noCase.indexOf("{early ? <Txt muted>{meta}</Txt> : null}");
-  const start = noCase.indexOf('<Button\n        subtle\n        title="Start a case');
+  // C2.2 (round 3 read), table procedure: the button is now under the tab's unfilled rule, so it stands two spaces deeper.
+  const start = noCase.indexOf('<Button\n          subtle\n          title="Start a case');
   assert.ok(chip > 0, "the Crisis chip in its row");
   assert.ok(meta > chip, "the subtitle at AX sizes follows the chip");
   assert.ok(start > meta, "Start a case follows the subtitle");
@@ -316,8 +317,9 @@ test("U4.2 fix pass 7 (hierarchy): with nothing filled on OR, Case done · log i
   assert.ok(button.indexOf("subtle = true;") < button.indexOf("const ring"), "decided after the OR tab's subtle rule");
   assert.match(button, /const line = selected \|\| ring\s*\? t\.accent\s*: plain\s*\? "transparent"/);
   assert.match(button, /borderColor: line,/);
-  // The label: the plain button's action colour first (pinned in log-flow.test.ts), then the focal one's, its line's.
-  assert.match(button, /color: plain\s*\? t\.accent\s*: ring\s*\? line\s*: subtle/);
+  // The label: the plain button's first (pinned in log-flow.test.ts), then the focal one's, its line's. C2.2 (round 3 read),
+  // table procedure: a plain button here takes the text colour, so the focal button alone carries the action colour.
+  assert.match(button, /color: plain\s*\? filled\s*\? t\.accent\s*: t\.text\s*: ring\s*\? line\s*: subtle/);
   const page = fileText("features/case/CasePage.tsx");
   const footer = page.slice(page.indexOf("<ScreenFooter>"), page.indexOf("</ScreenFooter>"));
   assert.match(footer, /<Button\s+title=\{view\.action\}\s+subtle=\{place === "or"\}\s+focal=\{place === "or"\}/);

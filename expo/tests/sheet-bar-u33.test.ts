@@ -35,7 +35,9 @@ test("U3.3 fix (native feel): the drawn sheet's Cancel and Expand are plain text
   const button = read("components", "ui", "Button.tsx");
   assert.match(button, /const ground = plain\s*\?\s*"transparent"/);
   assert.match(button, /: plain\s*\?\s*"transparent"\s*: subtle/);
-  assert.match(button, /color: plain\s*\?\s*t\.accent/);
+  // C2.2 (round 3 read), table procedure: was t.accent alone; in a sheet opened from the OR tab's case, where no button is
+  // filled, it is the text colour (S-108).
+  assert.match(button, /color: plain\s*\? filled\s*\? t\.accent\s*: t\.text\s*: ring/);
 });
 
 test("U3.3 third fix pass (native feel): the drawn sheet opens with focus on its title, not a ring on Cancel (web only)", () => {

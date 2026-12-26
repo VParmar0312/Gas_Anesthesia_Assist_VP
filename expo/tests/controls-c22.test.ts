@@ -292,9 +292,12 @@ test("S-108: where no button is filled (the OR tab's case) a second action is an
     };
     for (const props of [{}, { subtle: true }]) assert.deepEqual(await look(props), [palette.surface, palette.controlLine, palette.text], name);
     assert.deepEqual(await look({ subtle: true, focal: true }), [palette.surface, palette.accent, palette.accent], name);
+    // Text only (Cancel beside Save, "Log and file now" under the log button): the text colour, so it never leads in teal.
+    assert.deepEqual(await look({ plain: true }), ["transparent", "transparent", palette.text], name);
     assert.deepEqual(await look({ danger: true, subtle: true }), [palette.tones.rose.fill, palette.tones.rose.line, palette.tones.rose.ink], name);
   }
-  assert.match(flat("app/(tabs)/or/index.tsx"), /<FilledButtons\.Provider value=\{false\}> <Button subtle title="Start another case"/);
+  for (const start of ["Start another case", "Start a case \\(plan, checklist, log\\)"])
+    assert.match(flat("app/(tabs)/or/index.tsx"), new RegExp(`<FilledButtons\\.Provider value=\\{false\\}> <Button subtle title="${start}"`));
 });
 
 test("the Log tab's menu opens as rows of one group, and a dismissal beside a primary is text only", () => {
@@ -305,10 +308,11 @@ test("the Log tab's menu opens as rows of one group, and a dismissal beside a pr
   );
   for (const p of [
     "app/(tabs)/log/new-case.tsx", "app/my-checklists/[id].tsx", "features/Recovery.tsx", "features/TargetControl.tsx", "features/CaseSections.tsx",
-    "features/EntryNote.tsx", "features/welcome/WelcomeDemo.tsx", "features/log/OlderLog.tsx", "features/log/OlderHistory.tsx",
+    "features/EntryNote.tsx", "features/welcome/WelcomeDemo.tsx", "features/welcome/FirstRunSheet.tsx", "features/log/OlderLog.tsx", "features/log/OlderHistory.tsx",
   ]) {
-    const buttons = flat(p).match(/<Button [^>]*title="(?:Cancel|Not now)"[^>]*>/g) ?? [];
-    assert.ok(buttons.length, p);
+    // OlderLog's banner takes its "Not now" from the model (offer.dismiss).
+    const buttons = flat(p).match(/<Button [^>]*title=(?:"(?:Cancel|Not now|Skip)"|\{offer\.dismiss\})[^>]*>/g) ?? [];
+    assert.equal(buttons.length, { "app/my-checklists/[id].tsx": 2, "features/log/OlderLog.tsx": 2 }[p] ?? 1, p);
     for (const b of buttons) assert.match(b, /\bplain\b/, `${p}: ${b}`);
   }
 });
