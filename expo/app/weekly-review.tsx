@@ -226,10 +226,12 @@ export default function WeeklyReviewScreen() {
   // button only opens it; the resident starts Submit all there).
   const fileCount = r.firstReady ? submitAllCount(r.firstReady, r.readyIds) : 0;
   // U3.8 (rule 8): a day as Today's title writes it, with the year only outside this one.
-  // C2.R (S-863 item 19): a day is one piece on its line ("Mon 21 Dec"), as in dayRangeIn.
-  const day = (d: string) => dayTitleIn(d, today).replace(/ /g, "\u00a0");
+  const day = (d: string) => dayTitleIn(d, today);
+  // C2.R (S-863 item 19): in the subtitle a day is one piece on its line ("Mon 21 Dec"), as in dayRangeIn. Not in a row's
+  // title: its size fit does not know a joined date, so at the largest text the date broke inside a word ("27 D / ec").
+  const whole = (d: string) => day(d).replace(/ /g, "\u00a0");
   // "to" keeps to the second day, so it is never alone on a line; at the largest text the line is a little smaller for it.
-  const weekLine = `Week of ${day(r.week.start)} to\u00a0${day(r.week.end)}`;
+  const weekLine = `Week of ${whole(r.week.start)} to\u00a0${whole(r.week.end)}`;
   const weekFit = usePieceFit(weekLine);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
