@@ -2,11 +2,10 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useWindowDimensions } from "react-native";
 import { useIsFocused, useNavigation } from "expo-router";
-import { ACCESSIBILITY_SCALE } from "../../components/ui/Row";
 import type { GasCase } from "../../content/caseWorkspace";
 import { feel } from "../../services/haptics";
 import { NOT_SAVED } from "../../services/store";
-import { useToastFit } from "../useToastFit";
+import { shortMessage, useToastFit } from "../useToastFit";
 import { useToastLife } from "../useToastLife";
 import { closeNotMine, nextSaid, useNotMine } from "../log/useNotMine";
 import { markRoom } from "./saveCase";
@@ -28,18 +27,19 @@ export type Say = (text: string, back?: WayBack, ticking?: boolean, stays?: bool
 export const CaseSay = createContext<Say>(() => undefined);
 
 const NOT_SAVED_SHORT = "Not saved. Try again.";
-/** C2.4 (D-74): the store's own long sentence, short at the accessibility sizes as below; any other reason is said whole. */
-export const refusalAt = (fontScale: number, e: unknown) =>
-  fontScale >= ACCESSIBILITY_SCALE && refusedText(e) === NOT_SAVED ? NOT_SAVED_SHORT : refusedText(e);
+/** C2.4 (D-74): the store's own long sentence, short where a message is one short line, as below; any other reason is said whole. */
+export const refusalAt = (window: { fontScale: number; height: number }, e: unknown) =>
+  shortMessage(window) && refusedText(e) === NOT_SAVED ? NOT_SAVED_SHORT : refusedText(e);
 const saysNotSaved = (text: string) => text === NOT_SAVED || text === NOT_SAVED_SHORT;
 
-/** S-596: the page says that the phone refused a change. Short at the accessibility sizes, where the reason ran off the screen. */
+/** S-596: the page says that the phone refused a change. Short at the accessibility sizes, where the reason ran off the screen,
+ * and in a short window, where on the OR tab it covered the Crisis row (D-74). */
 export function useRefused() {
   const say = useContext(CaseSay);
-  const { fontScale } = useWindowDimensions();
+  const window = useWindowDimensions();
   return (e: unknown, back?: WayBack) => {
     feel("saveFailed");
-    say(fontScale >= ACCESSIBILITY_SCALE ? NOT_SAVED_SHORT : refusedText(e), back, false, true);
+    say(shortMessage(window) ? NOT_SAVED_SHORT : refusedText(e), back, false, true);
   };
 }
 
@@ -154,16 +154,16 @@ export function usePendingDelete(
   const navigation = useNavigation();
   const [guard] = useState(createLeaveGuard);
   const deleting = deletes.isPending(id);
-  const { fontScale } = useWindowDimensions();
-  const latest = useRef({ id, onDeleted, onFailed, focused, fontScale });
+  const window = useWindowDimensions();
+  const latest = useRef({ id, onDeleted, onFailed, focused, window });
   useEffect(() => {
-    latest.current = { id, onDeleted, onFailed, focused, fontScale };
+    latest.current = { id, onDeleted, onFailed, focused, window };
   });
   useEffect(
     () =>
       deletes.onFailed((failedId, e) => {
         if (failedId === latest.current.id)
-          latest.current.onFailed?.(refusalAt(latest.current.fontScale, e), undefined, false, true);
+          latest.current.onFailed?.(refusalAt(latest.current.window, e), undefined, false, true);
       }),
     [deletes],
   );

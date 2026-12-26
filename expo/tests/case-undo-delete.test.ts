@@ -432,7 +432,7 @@ test("S-139: the case page shows the sentence for its own case, and the haptic i
   // the store's own long sentence is short at the accessibility sizes (tests/state-kit.test.ts), as useRefused has it.
   assert.match(
     hook,
-    /deletes\.onFailed\(\(failedId, e\) => \{\s*if \(failedId === latest\.current\.id\)\s*latest\.current\.onFailed\?\.\(refusalAt\(latest\.current\.fontScale, e\), undefined, false, true\);\s*\}\),\s*\[deletes\],/,
+    /deletes\.onFailed\(\(failedId, e\) => \{\s*if \(failedId === latest\.current\.id\)\s*latest\.current\.onFailed\?\.\(refusalAt\(latest\.current\.window, e\), undefined, false, true\);\s*\}\),\s*\[deletes\],/,
   );
   assert.match(
     fileText("features/case/CasePage.tsx"),

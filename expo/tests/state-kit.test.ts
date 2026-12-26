@@ -11,7 +11,7 @@ import { AX1, metrics, tube } from "../constants/theme";
 import { cardId } from "../content/attendingCard";
 import { drawnArt } from "../content/imageCredits";
 import { lastWordsTogether } from "../utils/lastWords";
-import { OR_GLOVE_LOSS, OR_MESSAGE_HEIGHT, OR_MESSAGE_HEIGHT_BELOW, toastFit } from "../utils/toastFit";
+import { OR_GLOVE_LOSS, OR_MESSAGE_HEIGHT, OR_MESSAGE_HEIGHT_BELOW, SHORT_WINDOW, toastFit } from "../utils/toastFit";
 import { TOAST_MS, TOAST_UNDO_MS, toastLifeMs } from "../utils/toastLife";
 import { createLeaveGuard, createUndoDelete, DELETED_MESSAGE, refusedText, UNDO_DELETE_MS } from "../features/case/undoDelete";
 import { NOT_SAVED } from "../services/store";
@@ -389,7 +389,14 @@ test("D-74: the cap of a message over the OR tab's log button: the largest that 
   // Glove mode: the row and the buttons are taller, and so is the message's own cross; a short refusal still fits.
   const glove = (text: string, back?: string) => toastFit({ message: text, back, cross: true, width: 375, fontScale: 3.571, height: OR_MESSAGE_HEIGHT - OR_GLOVE_LOSS, target: 64 })!;
   assert.ok(glove("Not saved. Try again.", "Undo") >= 1 && glove("Not saved. Try again.", "Undo") <= at("Not saved. Try again.", "Undo", true)!);
-  assert.match(flat("features/useToastFit.ts"), /- \(glove \? OR_GLOVE_LOSS : 0\);/);
+  assert.equal(OR_GLOVE_LOSS, 37, "the row 13 lower, the button 16 higher, the footer's edge 8 above the message");
+  // Round 2's reader: an SE with Display Zoom (320 x 568) has 99 less room, and one short line whole at every text size.
+  assert.match(flat("features/useToastFit.ts"), /- \(glove \? OR_GLOVE_LOSS : 0\) - Math\.max\(0, OR_MEASURED_WINDOW - windowHeight\);/);
+  assert.match(flat("features/useToastFit.ts"), /fontScale >= ACCESSIBILITY_SCALE \|\| height < SHORT_WINDOW;/);
+  assert.ok(SHORT_WINDOW > 568 && SHORT_WINDOW < 667);
+  for (const fontScale of [1, 1.118, 1.235]) assert.ok((toastFit({ message: "Not saved. Try again.", back: "Undo", cross: true, width: 320, fontScale, height: OR_MESSAGE_HEIGHT_BELOW - 99 }) ?? fontScale) >= 1);
+  assert.match(flat("features/log/NotMine.tsx"), /const large = or \? shortMessage\(window\) : window\.fontScale >= ACCESSIBILITY_SCALE;/);
+  assert.match(flat("features/case/usePageState.ts"), /say\(shortMessage\(window\) \? NOT_SAVED_SHORT : refusedText\(e\), back, false, true\);/);
   assert.equal(at("A line much longer than any that fits. ".repeat(9), "Undo", true), 1);
 });
 
@@ -706,7 +713,7 @@ test("S-116: the page that failed shows Crisis first, then Gas's mark, what happ
 
 test("C2.4 (lead, reviewer's rows): a note that asks for something stays; a refused Restore is short at the accessibility sizes; a session that cannot be read ends the wait", () => {
   assert.match(flat("features/log/quickLogState.ts"), /setNote\(finishedNote\([^;]*BY_WORD : CHECK_LIST\), undefined, false, true\);/);
-  assert.match(flat("features/case/FinishCase.tsx"), /\.catch\(\(e: unknown\) => setMessage\(refusalAt\(fontScale, e\), undefined, false, true\)\)/);
+  assert.match(flat("features/case/FinishCase.tsx"), /\.catch\(\(e: unknown\) => setMessage\(refusalAt\(window, e\), undefined, false, true\)\)/);
   assert.match(flat("features/useAccount.ts"), /currentEmail\(client\)\.then\( \(email\) => .*?, .*?\(\) => live && setState\(\(s\) => \(\{ \.\.\.s, loaded: true \}\)\), \);/);
 });
 
@@ -721,6 +728,10 @@ test("C2.4 (round 2's reader): a message with a cross fits itself: at the larges
   assert.ok(Number(words) >= 1 && Number(words) < 3.571, String(words));
   assert.equal(cap({ message: long })[0], undefined, "one that leaves by itself keeps the phone's size");
   assert.equal(cap({ message: long, onClose() {}, maxScale: 1.2 })[0], 1.2, "its owner's cap wins");
+  assert.equal(cap({ message: long, onClose() {}, inPage: true })[0], undefined, "one drawn in the page scrolls with it");
+  // An action too wide to stand beside the words goes under them; it is no reason for the smallest text.
+  textSize.scale = 1.235;
+  assert.equal(cap({ message: "Saved G-8M4R2.", action: { title: "File now on ACGME", onPress() {} }, onClose() {} })[0], undefined);
   textSize.scale = 1;
   assert.equal(cap({ message: long, onClose() {} })[0], undefined);
 });

@@ -109,6 +109,7 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
         onFile={() => q.openFiling(saved.caseId)}
         onUndo={() => void q.undo()}
         onClose={q.close.saved}
+        inPage={large}
       />
     ) : null;
   const receipt = saved && {
@@ -128,6 +129,7 @@ function useMessages(q: Api | null, acgme: boolean): { pinned: React.ReactNode; 
       message={`Moved ${cardTitle(removed.entry.case)} (${removed.entry.case.caseId}) to the trash (kept 30 days).`}
       onUndo={removed.undo}
       onClose={q.close.removed}
+      inPage={large}
     />
   );
   const deleted = removed && {

@@ -26,6 +26,7 @@ export function Receipt({
   onFile,
   onUndo,
   onClose,
+  inPage,
   part,
 }: {
   saved: AcgmeCase;
@@ -37,6 +38,8 @@ export function Receipt({
   onFile: () => void;
   onUndo: () => void;
   onClose?: () => void;
+  /** The message is drawn over the lists, not pinned. */
+  inPage?: boolean;
   /** S-437: the message alone, pinned above Log a case, or what goes with it, drawn over the lists; without it, both. */
   part?: "message" | "rest";
 }) {
@@ -64,6 +67,7 @@ export function Receipt({
       onUndo={undo ? onUndo : undefined}
       action={action === "file" ? { title: "File now on ACGME", onPress: onFile } : undefined}
       onClose={onClose}
+      inPage={inPage}
     />
   );
   if (part === "message") return message;

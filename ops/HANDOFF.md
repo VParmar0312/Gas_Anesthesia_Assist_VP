@@ -10,8 +10,9 @@ session, or a different model, needs to continue with no chat history. Structure
 
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
-program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and round 1 of
-C2 (kit and chrome) are done (26 Dec 2026); the next session resumes **C2 at round 2** (T-C2.1, T-C2.4), or runs **K1**
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and rounds 1
+and 2 of C2 (kit and chrome) are done (26 Dec 2026), round 3 (T-C2.2, T-C2.3) is in hand; after it a session resumes
+**C2 at round 4** (T-C2.5), or runs **K1**
 (typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
@@ -20,6 +21,20 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C2, round 2 of 5: icons and state kit (26 Dec 2026; same branch and session, on the owner's word).**
+- **Icons (T-C2.1: 5ae90114, e213297b):** every icon goes through `Icon` (sizes 16, 20, 24, 28; one flat colour; SF Symbols
+  on the iPhone, Lucide on the web), one caution mark, one chevron. `expo/tests/icon-family.test.ts` holds it.
+- **State kit (T-C2.4: 2e0cc8dd, a6cc88c8 and the commit of this note):** `EmptyState` in a page and a section form with six
+  drawings of Gas's own (`components/ui/spots.tsx`), still loading shapes that keep the page's title, and messages with a set
+  life (`utils/toastLife.ts`: 6 s with Undo, 3 s without; a refusal or a request stays until closed). The case on the OR tab
+  shows one message at a time, kept clear of the Crisis row (`utils/toastFit.ts`, D-74): anything new in that footer goes
+  through `useFeedback` or `NotMineUndo`. In a window under 600 pt high a message is one short line.
+- Left on S-870. One case is not solved: an SE with Display Zoom, in glove mode, at 1.24x and 1.35x text.
+**Lessons.** (1) Do not boot several simulators while the gate or the tests run: the load passed 500 and a timing test failed.
+(2) That test was at fault too: it paused for a fixed time; now its writer waits for the watch. (3) A cap that arrives after
+the text was drawn was not applied by the text-size emulation (`scripts/screen-measures.js`); an "overlap" at 1.24x was that.
+No clinical wording, dose or source changed.
 
 **Craft session C2, round 1 of 5: fixes and papercuts (26 Dec 2026; branch `claude/craft-c2`, then `main`).** Rounds 2 to
 5 (T-C2.1 to T-C2.7) have not started. The session stopped after round 1 because its context had been compacted
@@ -740,6 +755,13 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
 ## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
+
+**At the end of C2 round 2** (gate `scratch/ultracode/c2/gate/r2b/summary.txt`, GREEN 13 of 13 at a6cc88c8): tests 4,298 of
+4,298 (also after the small-window fix that came later, with typecheck and lint 0; the gate was not run again on it, round 3's
+is); surface budget 0 enforced failures, unchanged numbers (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27).
+END browser scripts on the export of 2e0cc8dd (`scratch/ultracode/c2/end-r2/rc.txt`): the known exit-1 runs of round 1 and no
+other; perf, evals, probe, safety-net, quick-lines and line-audit were not finished when this was written and run in round 3.
+Native: `scratch/ultracode/c2/native/r2` (204 pictures, SE, Pro, Pro Max) and `r2empty` (48, SE and Pro).
 
 **At the end of C2 round 1** (gate `scratch/ultracode/c2/gate/r1e/summary.txt`, GREEN 13 of 13 at 7cfe1650, about 13 minutes;
 "with uncommitted changes" there is `ops/` only): tests 4,257 of 4,257; e2e 208 of 208; journeys 19 OK, 0 stopped; surface

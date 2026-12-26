@@ -117,7 +117,7 @@ export function FinishCase({
     : undefined;
   const inTrash = !!entry;
   const [restoring, setRestoring] = useState(false);
-  const { fontScale } = useWindowDimensions();
+  const window = useWindowDimensions();
   const restore = entry
     ? {
         title: RESTORE_FROM_TRASH,
@@ -130,7 +130,7 @@ export function FinishCase({
           setRestoring(true);
           restoreLogged(caseRecords, entry, new Date(), maybeSent)
             .then(() => setMessage(RESTORED_MESSAGE))
-            .catch((e: unknown) => setMessage(refusalAt(fontScale, e), undefined, false, true))
+            .catch((e: unknown) => setMessage(refusalAt(window, e), undefined, false, true))
             .finally(() => setRestoring(false));
         },
       }

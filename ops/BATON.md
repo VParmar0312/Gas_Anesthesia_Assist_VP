@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c2 (round 2, on the owner's word of 26 Dec 2026 to go on in the same session) |
-| Updated | 2026-12-26 UTC, craft session C2, end of round 2: T-C2.1 and T-C2.4 committed; T-C2.2 and the screen fixes (C2.P) are being built in worktrees |
+| Held by | UltraCode craft program, Claude on the Mac, session c2 (round 3, on the owner's word of 26 Dec 2026) |
+| Updated | 2026-12-26 UTC, craft session C2, round 2 closed; round 3 in hand |
 | Branch | claude/craft-c2 |
-| Last pushed commit | the T-C2.4 commit this file is in; `main` is still at 165ce71f (the C2 round 1 end) |
-| Last reviewed commit | f0b75bcb: independent reads of e72a30b8..c887d131 and of 943b2c48 with f0b75bcb found no clinical, privacy or test fault; what they found is fixed (943b2c48, 7cfe1650) or on S-866 and S-868. 7cfe1650 was read by the lead only |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 7cfe1650 (tests 4,257, e2e 208). END browser scripts: ops/HANDOFF.md section 3, "At the end of C2 round 1"; five known exit-1 runs, none new. `python3 -B scripts/test_testflight.py` 28 OK. CI is red on main (S-826) |
-| Row in hand | The round 2 checks: gate, END browser scripts, a whole-diff review and simulator pictures over T-C2.1 and T-C2.4 |
-| Next step | When the round 2 checks pass: records, then fast-forward main. Then apply c2-2.patch and c2-p.patch, build T-C2.3 (brief ops/audits/craft-c2/c2-3.md, choices in decisions.md), and close round 3 the same way. K1 (typed text and privacy) still has to close before Build A |
-| Uncommitted intentions | Patch files, when their builders have finished: scratch/ultracode/c2/patch/c2-2.patch and c2-p.patch (worktrees scratch/ultracode/wt/c2-2 and c2-p, from fc31e788) |
+| Last pushed commit | the round 2 records commit this file is in; `main` is fast-forwarded to it |
+| Last reviewed commit | a6cc88c8 (whole-diff read of 165ce71f..2e0cc8dd and a second read of a6cc88c8). The small-window message fix in this commit was measured in the browser and is read with round 3 |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at a6cc88c8 (tests 4,298). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
+| Row in hand | T-C2.3 (Notice and Panel), being built in scratch/ultracode/wt/c2-3 on top of the merged T-C2.2 and C2.P |
+| Next step | Commit T-C2.2 and C2.P (merged and tested on local branch wt/r3), then T-C2.3 when its reviewer has passed it, then the round 3 checks and records. After round 3: C2 round 4 (T-C2.5), or K1, which must close before Build A |
+| Uncommitted intentions | Local branch wt/r3 (T-C2.2, C2.P, two lead fixes; 4,330 tests pass); patches scratch/ultracode/c2/patch/c2-2.patch and c2-p.patch |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

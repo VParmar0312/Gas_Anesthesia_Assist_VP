@@ -6,6 +6,14 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Craft C2, round 2: icons and state kit • 26 Dec 2026 • Claude Opus 5.6 on the Mac
+- Branch claude/craft-c2, 5ae90114 to the round's records commit. T-C2.1, T-C2.4, S-130 and S-112 closed; S-870 opened.
+- Two builders in worktrees, a design critic and an adversarial reviewer for each, then a reader of the whole diff, who found one
+  must-fix (a message 1,667 pt tall with its cross off the screen) and, on a second read of the fix, two cases where a message
+  still covered the Crisis row: 6 pt in glove mode at the largest text (0 now) and all of it on a 320 pt phone (0 now, except in
+  glove mode at 1.24x and 1.35x text).
+- Tests 4,257 -> 4,298. Gate 13 of 13. Pictures on three simulators. Nothing on a phone.
+
 ### S-807, S-808 and S-818: whose weight and age • 24 Dec 2026 • Claude Opus 5.6 on the Mac
 - Branch claude/ultracode-s6, af4afe5d to f718a0eb. A relative's, a donor's or the next patient's numbers are left out on pages from an older Gas, on
   board cases and on a case's first line. A board case has its age now, so its calculators fill as those of a typed case do.

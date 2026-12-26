@@ -11,7 +11,7 @@ import { usePagedCount } from "../../components/ui/usePagedCount";
 import { rules } from "../../content/acgme/rules";
 import { caseDiff, caseName } from "../../content/caseName";
 import type { GasCase } from "../../content/caseWorkspace";
-import { useToastFit } from "../useToastFit";
+import { shortMessage, useToastFit } from "../useToastFit";
 import { useToastStays } from "../useToastLife";
 import { bringBack, closeNotMine, leaveSoon, takeOut, useNotMine } from "./useNotMine";
 
@@ -43,7 +43,8 @@ export function NotMineButton({ id, name, disabled, onDone }: { id: string; name
 export function NotMineUndo({ pinned, or = false }: { pinned?: boolean; or?: boolean }) {
   const { ids, failed } = useNotMine();
   const inFront = useIsFocused();
-  const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
+  const window = useWindowDimensions();
+  const large = or ? shortMessage(window) : window.fontScale >= ACCESSIBILITY_SCALE;
   const kept = useToastStays();
   const stays = useToastStays(or);
   useEffect(() => {

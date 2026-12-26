@@ -51,6 +51,7 @@ export function Toast({
   action,
   onClose,
   maxScale: given,
+  inPage = false,
 }: {
   message: string;
   /** S-244: what VoiceOver says when `message` is a shorter line drawn for the largest text. */
@@ -62,6 +63,8 @@ export function Toast({
   /** C2.4: the cap of its words, where at the phone's own size they would cover the Crisis row (utils/toastFit.ts).
    * Without one, a message with a cross fits itself: it stays, and at the largest text a long one put its cross off screen. */
   maxScale?: number;
+  /** Drawn in the page, not pinned over it: it scrolls, so its words keep the phone's size. */
+  inPage?: boolean;
 }) {
   const t = useTheme();
   const glove = useGlove();
@@ -69,8 +72,8 @@ export function Toast({
   const width = usePageWidth();
   const maxScale =
     given ??
-    (onClose
-      ? toastFit({ message, back: onUndo ? "Undo" : action?.title, cross: true, width, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
+    (onClose && !inPage
+      ? toastFit({ message, back: [onUndo && "Undo", action?.title].filter(Boolean).join("    "), under: true, cross: true, width, fontScale, height: height * MESSAGE_SHARE, target: glove ? metrics.gloveTarget : metrics.target })
       : undefined);
   const reduced = useReducedMotion();
   // C1.1 (design rule 12): inside a StaticScope the message is a plain view, there at once.
