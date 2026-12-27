@@ -29,11 +29,22 @@ export function KeepAwakeTwin(_props: KeepAwakeProps) {
   return null;
 }
 
+/** One item of a bar. There is no overflow menu: no screen has more page actions than fit its bar (note and star). */
 export type BarItem = {
-  /** The words on the item, and its spoken name. An item is never an icon alone unless `icon` is given too. */
+  /** Names the item in its bar (content/barItems.ts); no two items of one bar share it. */
+  key: string;
+  /** The word drawn on the item, and its spoken name. An `iconOnly` item only speaks it. */
   title: string;
-  /** An SF Symbols name. */
+  /** An SF Symbols name. Drawn on an `iconOnly` item alone: a bar item is a word or an icon, never both. */
   icon?: string;
+  /** Draws the icon alone, with `title` as its spoken name. Without an `icon` the word is drawn. */
+  iconOnly?: boolean;
+  /** danger: the palette's danger ink, for Crisis. Left out, the bar's own tint. */
+  tint?: "danger";
+  /** Spoken after the name. */
+  hint?: string;
+  /** On now, as a favourite is; spoken and drawn as the system does. */
+  selected?: boolean;
   onPress: () => void;
   disabled?: boolean;
 };

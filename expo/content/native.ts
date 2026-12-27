@@ -21,7 +21,7 @@ export const NATIVE_GAS_SYSTEM: boolean = false; // C3.1 (launch readout)
 
 /**
  * A setting under which the React twin is drawn although the surface could be.
- * dark: the app is not in its light appearance. orDimOnLight: OR-dim is drawn while the app's own appearance is light.
+ * dark: the app is not in its light appearance. orDim: the OR-dim palette is drawn, whatever the app's own appearance.
  * staticScope: inside a StaticScope (crisis routes, design rule 12).
  */
 export type NativeFallback =
@@ -29,7 +29,6 @@ export type NativeFallback =
   | "reduceTransparency"
   | "increasedContrast"
   | "orDim"
-  | "orDimOnLight"
   | "glove"
   | "reduceMotion"
   | "staticScope";
@@ -57,12 +56,14 @@ export const NATIVE = {
   // node_modules/expo-keep-awake/src/ExpoKeepAwake.ts:2.
   keepAwake: { on: NATIVE_KEEP_AWAKE, minIOS: 0, module: "ExpoKeepAwake", fallsBack: [] },
   // expo-router's Stack.Toolbar: node_modules/expo-router/build/toolbar/native.ios.js:37. The bar with no background is
-  // iOS 26. Spike S2: the React twin stays for glove mode, OR-dim on a light system and Reduce Transparency.
+  // iOS 26. The React twin on its solid bar stays for glove mode, OR-dim and increased contrast (craft program §3.3) and
+  // for Reduce Transparency (spike S2). C2.5 (S-850): OR-dim falls back on a dark system too, where S2 fell back on a
+  // light one only, so the OR tab has one kind of bar however OR-dim came on.
   barItems: {
     on: NATIVE_BAR_ITEMS,
     minIOS: 26,
     module: "ExpoRouterToolbarModule",
-    fallsBack: ["glove", "orDimOnLight", "reduceTransparency"],
+    fallsBack: ["glove", "orDim", "increasedContrast", "reduceTransparency"],
   },
   // expo-router's Link.Preview and Link.Menu: node_modules/expo-router/build/link/preview/native.js:70.
   previewLink: { on: NATIVE_PREVIEW_LINK, minIOS: 0, module: "ExpoRouterNativeLinkPreview", fallsBack: [] },
@@ -118,8 +119,6 @@ function clear(fallback: NativeFallback, env: NativeEnv): boolean {
   switch (fallback) {
     case "dark":
       return env.scheme === "light";
-    case "orDimOnLight":
-      return env.orDim === false || (env.orDim === true && env.scheme === "dark");
     default:
       return env[fallback] === false;
   }

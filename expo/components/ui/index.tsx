@@ -40,6 +40,7 @@ import { BAR_EDGE_INSET, s } from "./styles";
 import { PaletteContext, useTheme } from "./theme";
 import { Txt, useRoleProps, useRoleStyle, useTitleFit } from "./Txt";
 import { useTitleOnScroll } from "../../features/V1Frame";
+import { useTitleLayout } from "../../features/titleBottom";
 import { useKeyboardHeight } from "../../features/KeyboardDone";
 import { NumberFields } from "../../features/NumberFields";
 import { REVEAL_MARGIN, useFieldInView } from "../../features/useFieldInView";
@@ -301,6 +302,8 @@ export function Screen({
   // S-009 (04 §3): the title sits in the page; the bar shows it once it has scrolled away. This hook alone sets
   // headerTitle (MotionStack's default is ""), so re-running the bar's options never blanks a title already shown.
   const titleScroll = useTitleOnScroll(title);
+  // C2.5 (S-122): the title says where its last line ends, so the bar never shows it beside a line still on the page.
+  const titleLayout = useTitleLayout();
   const onBackRef = useRef(onBack);
   useLayoutEffect(() => {
     onBackRef.current = onBack;
@@ -501,6 +504,7 @@ export function Screen({
             }
           >
             <Text
+              onLayout={titleLayout}
               accessibilityRole="header"
               {...titleProps}
               style={{

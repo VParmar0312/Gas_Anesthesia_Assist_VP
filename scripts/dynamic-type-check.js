@@ -44,11 +44,16 @@
  * S-182 fix: the stack bar's title (react-navigation's HeaderTitle, the one element marked role heading with
  * aria-level 1) is drawn on iOS by react-native-screens with a fixed font (RNSScreenStackHeaderConfig.mm: RCTFont
  * scaleMultiplier 1.0, or boldSystemFontOfSize), so it is never scaled here (BAR_TITLE). --bar checks the bar after
- * scaling: the page is first scrolled so the bar shows the title, then Back, the Crisis chip and the title must each
+ * scaling: the page is scrolled so the bar shows the title, then Back, the Crisis chip and the title must each
  * sit inside the bar (top and bottom), the chip and Back must not overlap the title's drawn text, and the title must
  * not be cut. Exit 1 on a failure; exit 2 when the bar or its title is missing. The heading check is skipped.
  * U4.6 fix: --bar also checks every other button in the bar (a page action such as the favourite star) against the
  * title's drawn text.
+ * C2.5 (S-122), changed by the table procedure (ULTRACODE-PROGRAM.md 4.4): --bar scrolled 120 px before the text was
+ * scaled, which no longer shows the title of a page whose own title is taller than that. It now scrolls by the page
+ * title's measured foot, after scaling: 2 px short of it the bar must be without a title (exit 1: the title would stand
+ * twice), 2 px past it the title must be there (exit 2 when it is not). --title <words> draws the page's title with
+ * those words first, to force a long one.
  * U4.6 fix (accessibility) --chips: after scaling, every visible choice chip (a button with a pressed state,
  * components/ui/Choice.tsx) must fit its row: its text not wider than the chip, the chip not past its row's right
  * edge, the row not wider than its box. At AX5 a chip that does not wrap ran off the screen, so "Chloroprocaine,
@@ -95,6 +100,7 @@ const below = opt("below", "");
 const chart = opt("chart", "");
 const overlap = !!(below || chart);
 const bar = args.includes("--bar");
+const forced = opt("title", "");
 const chips = args.includes("--chips");
 // The stack bar's title (see above): a fixed font on iOS, so cap 1.
 const BAR_TITLE = '[role="heading"][aria-level="1"]';
@@ -120,7 +126,7 @@ if (
   (overlap && !(below && chart))
 ) {
   console.error(
-    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar] [--chips] [--app-scale]',
+    'usage: node scripts/dynamic-type-check.js expo/dist [--port <n>] [--route /log] [--width 375] [--height 667] [--scale 3.571] [--text "Resident case log"] [--scene demo] [--words all] [--scheme light|dark] [--shot out.png] [--below <regex> --chart <regex>] [--bar [--title "a long one"]] [--chips] [--app-scale]',
   );
   process.exit(2);
 }
@@ -164,21 +170,11 @@ server.listen(PORT, async () => {
     const page = await ctx.newPage();
     await page.goto(base + route, { waitUntil: "networkidle" });
     await waitForScreen(page, route);
-    if (bar) {
-      // The bar shows the title only once the in-page title has scrolled away (useTitleOnScroll, past 40 px).
-      await page.evaluate(() => {
-        for (const el of document.querySelectorAll("body *")) {
-          const st = getComputedStyle(el);
-          if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 120 && el.checkVisibility())
-            el.scrollTop = Math.max(el.scrollTop, 120);
-        }
-      });
-      await page
-        .waitForFunction((sel) => [...document.querySelectorAll(sel)].some((e) => e.checkVisibility() && e.textContent.trim()), BAR_TITLE, {
-          timeout: 5000,
-        })
-        .catch(() => {});
-    }
+    if (bar && forced)
+      await page.evaluate((words) => {
+        const el = [...document.querySelectorAll('[data-fsrole="screenTitle"]')].find((e) => e.checkVisibility());
+        if (el) el.firstChild.nodeValue = words;
+      }, forced);
     if (overlap) {
       // The text to stay below may wait for a store (the weekly review's counts wait for the case log).
       await page
@@ -326,8 +322,38 @@ server.listen(PORT, async () => {
       `${route} at ${width}x${height}, text scale ${scale}${sceneName ? `, scene ${sceneName}` : ""}${scheme ? `, ${scheme}` : ""}: ${result.scaled} text elements scaled`,
     );
     let barResult = null;
+    let early = null;
+    let was = 0;
     if (bar) {
       await page.waitForTimeout(300);
+      // The bar shows the title only once the last line of the page's own has scrolled away (useTitleOnScroll).
+      const scrollTo = (past) =>
+        page.evaluate((by) => {
+          const title = [...document.querySelectorAll('[data-fsrole="screenTitle"]')].find((e) => e.checkVisibility());
+          let box = title?.parentElement;
+          while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+          if (!title || !box) return null;
+          const at = box.scrollTop, rect = title.getBoundingClientRect();
+          const foot = rect.bottom - box.getBoundingClientRect().top + at;
+          if (by === null) return { at, foot, lines: Math.round(rect.height / parseFloat(getComputedStyle(title).lineHeight)) };
+          box.scrollTop = foot + by;
+          return { at, foot };
+        }, past);
+      const inBar = () =>
+        page.evaluate((sel) => [...document.querySelectorAll(sel)].some((e) => e.checkVisibility() && e.textContent.trim()), BAR_TITLE);
+      const title = await scrollTo(null);
+      was = title?.at ?? 0;
+      if (title) {
+        await scrollTo(-2);
+        await page.waitForTimeout(500);
+        early = { ...title, shown: await inBar() };
+        await scrollTo(2);
+        await page
+          .waitForFunction((sel) => [...document.querySelectorAll(sel)].some((e) => e.checkVisibility() && e.textContent.trim()), BAR_TITLE, {
+            timeout: 5000,
+          })
+          .catch(() => {});
+      }
       barResult = await page.evaluate((sel) => {
         const shown = (e) => e.checkVisibility() && e.getBoundingClientRect().width > 0;
         const title = [...document.querySelectorAll(sel)].find((e) => shown(e) && e.textContent.trim());
@@ -373,6 +399,13 @@ server.listen(PORT, async () => {
         }
         return out;
       }, BAR_TITLE);
+      // The overlap mode's screenshot is of the chart it scrolled to.
+      if (overlap)
+        await page.evaluate((y) => {
+          let box = [...document.querySelectorAll('[data-fsrole="screenTitle"]')].find((e) => e.checkVisibility())?.parentElement;
+          while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+          if (box) box.scrollTop = y;
+        }, was);
     }
     let chipResult = null;
     if (chips) {
@@ -424,6 +457,10 @@ server.listen(PORT, async () => {
     }
     if (bar) {
       const r = barResult;
+      if (early?.shown) {
+        console.log(`FAIL: the bar shows the title while the last of the page title's ${early.lines} lines, which ends at ${early.foot.toFixed(1)} px, is still on the page`);
+        code = Math.max(code, 1);
+      } else if (early) console.log(`OK: the bar has no title 2 px short of the page title's foot (${early.lines} lines, ${early.foot.toFixed(1)} px)`);
       if (r.missing) {
         console.log(`FAIL: the bar shows no ${r.missing}`);
         code = 2;

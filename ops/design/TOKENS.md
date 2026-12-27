@@ -118,7 +118,7 @@ Guard: `expo/tests/surface-model.test.ts`.
 | `surface` | `#FFFFFF` | `#1C222B` | `#0E1012` | a container's fill |
 | `raised` | `#E2E8F1` | `#282E38` | `#16191C` | a fill nested in a container; Panel head |
 | `floating` (new) | `#FFFFFF` | `#353B45` | `#16191C` | the top layer (the toast) |
-| `line` | `#C8D1DF` | `#435570` | `#3A3A36` | the line a control draws today; the returned container edge |
+| `line` (dark changed by C2.5, was `#435570`) | `#C8D1DF` | `#4F5661` | `#3A3A36` | the line a control draws today; the returned container edge |
 | `separator` (new) | `#CAD1DF` | `#424853` | `#3A3A36` | hairline between rows in one fill; no component draws it yet |
 | `controlLine` (new) | `#7D8390` | `#808693` | `#6F6454` | a control's outline, 3:1 on every ground; controls move to it in unit C2.2 |
 | `accentFill` (new) | `#006D66` | `#3CC4AE` | `#5DB8A8` | fill of the filled primary (`expo/components/ui/Button.tsx`) |

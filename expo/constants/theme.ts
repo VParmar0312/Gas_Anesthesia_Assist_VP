@@ -176,6 +176,8 @@ export const tube = { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2,
  * a step darker than the teal tone's fill, which is 1.01:1 on the light page; a scheme with an edge (OR-dim, increased
  * contrast) keeps its plain teal fill and draws a controlLine round it. `thumb` is the chosen segment on its `raised`
  * track, lighter than the track in every scheme (dark 1.48:1, OR-dim 1.54:1).
+ * C2.5 (S-853): dark `chrome` (the bars) and `line` are on the ramp's own hue and chroma (262, 0.02) too. The bars stand
+ * midway between the page and a card (1.09:1 and 1.08:1), so they read as neither; the line keeps the contrast it had.
  */
 export const palettes = {
   light: {
@@ -220,7 +222,7 @@ export const palettes = {
     floating: "#353B45",
     text: "#F1F5FF",
     muted: "#AFBFD7",
-    line: "#435570",
+    line: "#4F5661",
     separator: "#424853",
     controlLine: "#808693",
     containerEdge: 0,
@@ -232,7 +234,7 @@ export const palettes = {
     thumb: "#424853",
     danger: "#FF9FB0",
     warning: "#F4CD81",
-    chrome: "#152034",
+    chrome: "#161B24",
     hero: "#183B4B",
     onHero: "#F1FCFF",
     heroMuted: "#C4DFEA",

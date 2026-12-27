@@ -44,10 +44,12 @@ test("C1.2: the surface tokens are FLOWLINE-2's table, hex by hex, in six palett
     // C2.2 (round 3 read), table procedure: the thumb was #3A3A36, on which the chosen word was 6.32:1, not 7:1.
     "increased orDim": ["#050607", "#0E1012", "#16191C", "#16191C", "#9A8F7E", "#9A8F7E", "#5DB8A8", "#04110F", 1, "#16191C", "#333330"],
   });
-  // What the new ramp leaves alone in dark: the line, the chrome, the hero and every ink and tone.
+  // What the new ramp leaves alone in dark: the hero and every ink and tone.
+  // C2.5 (S-853), table procedure: the line was "#435570" and the chrome "#152034", navy beside the neutral ramp. They are on
+  // the ramp's hue and chroma now (the test below).
   assert.deepEqual(
     [palettes.dark.line, palettes.dark.chrome, palettes.dark.hero, palettes.dark.text, palettes.dark.muted, palettes.dark.accent, palettes.dark.onAccent],
-    ["#435570", "#152034", "#183B4B", "#F1F5FF", "#AFBFD7", "#77DFCB", "#092B29"],
+    ["#4F5661", "#161B24", "#183B4B", "#F1F5FF", "#AFBFD7", "#77DFCB", "#092B29"],
   );
   // Light: the filled primary is the accent itself (scripts/review-pack.js counts primaries by rgb(0, 109, 102)).
   assert.equal(palettes.light.accentFill, palettes.light.accent);
@@ -62,6 +64,45 @@ test("C1.2: in dark, lighter means nearer; every layer is a step up from the one
     assert.ok(contrastRatio(below, above) >= 1.15, `${below} to ${above}: ${contrastRatio(below, above).toFixed(2)}`);
   // The dark page is the colour of app.json's dark splash (set in unit C1.0).
   assert.equal(d.bg, "#0D121B");
+});
+
+/** OKLCH of a hex (Ottosson's OKLab): lightness 0 to 1, chroma, hue in degrees. */
+function oklch(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
+}
+
+test("C2.5 (S-853): the dark bars and line are on the neutral ramp; a bar is neither the page nor a card", () => {
+  const d = palettes.dark;
+  // The ramp is hue 262, chroma 0.02 (FLOWLINE-2 §1); a hex rounds to within 4 degrees and 0.003 of it.
+  const neutral = (hex: string) => {
+    const [, c, h] = oklch(hex);
+    return Math.abs(c - 0.02) <= 0.003 && Math.abs(h - 262) <= 4;
+  };
+  for (const [name, hex] of Object.entries({ bg: d.bg, surface: d.surface, raised: d.raised, floating: d.floating, separator: d.separator, chrome: d.chrome, line: d.line }))
+    assert.ok(neutral(hex), `${name} ${hex}: ${oklch(hex).map((v) => v.toFixed(3)).join(" ")}`);
+  // What they were is not on it.
+  for (const navy of ["#152034", "#435570"]) assert.equal(neutral(navy), false, navy);
+  // Lighter than the page, darker than a card, and as far from the one as from the other (it was 1.15 and 1.02).
+  const step = (ground: string) => contrastRatio(d.chrome, ground);
+  assert.ok(contrastRatio(d.bg, "#000000") < contrastRatio(d.chrome, "#000000") && contrastRatio(d.chrome, "#000000") < contrastRatio(d.surface, "#000000"));
+  assert.ok(step(d.bg) >= 1.07 && step(d.surface) >= 1.07, `page ${step(d.bg).toFixed(3)}, card ${step(d.surface).toFixed(3)}`);
+  // The line is as plain as it was, or plainer, on every ground it is drawn on; on the bar, against the bar as it was too.
+  const was = "#435570";
+  for (const g of [d.bg, d.surface, d.raised, d.floating, d.thumb, d.secondaryFill, d.hero, ...fills(d)])
+    assert.ok(contrastRatio(d.line, g) >= contrastRatio(was, g), `line on ${g}: ${contrastRatio(d.line, g).toFixed(2)}, was ${contrastRatio(was, g).toFixed(2)}`);
+  assert.ok(contrastRatio(d.line, d.chrome) >= contrastRatio(was, "#152034"));
+  // The palettes made from dark: increased contrast keeps the bars and takes its own line; OR-dim has its own of both.
+  assert.deepEqual([increasedContrast(d).chrome, increasedContrast(d).line], [d.chrome, d.muted]);
+  assert.deepEqual([orDim.chrome, orDim.line], ["#0E1012", "#3A3A36"]);
 });
 
 test("C1.2: the new tokens pass the contrast suite in six palettes", () => {

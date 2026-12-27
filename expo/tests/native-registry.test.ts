@@ -43,7 +43,6 @@ const SET: Record<NativeFallback, Partial<NativeEnv>> = {
   reduceTransparency: { reduceTransparency: true },
   increasedContrast: { increasedContrast: true },
   orDim: { orDim: true },
-  orDimOnLight: { orDim: true, scheme: "light" },
   glove: { glove: true },
   reduceMotion: { reduceMotion: true },
   staticScope: { staticScope: true },
@@ -54,7 +53,6 @@ const MISSING: Record<NativeFallback, Partial<NativeEnv>> = {
   reduceTransparency: { reduceTransparency: undefined },
   increasedContrast: { increasedContrast: undefined },
   orDim: { orDim: undefined },
-  orDimOnLight: { orDim: undefined },
   glove: { glove: undefined },
   reduceMotion: { reduceMotion: undefined },
   staticScope: { staticScope: undefined },
@@ -92,10 +90,11 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
       gasSystem: ["GasSystem", 0],
     },
   );
-  // Spike S5: glass in the light appearance only. Spike S2: the React bar for glove mode, OR-dim on a light system and
-  // Reduce Transparency. Craft program §4: symbol effects off in a StaticScope and under Reduce Motion.
+  // Spike S5: glass in the light appearance only. Craft program §3.3 and spike S2: the React bar for glove mode, OR-dim,
+  // increased contrast and Reduce Transparency. Craft program §4: symbol effects off in a StaticScope and under Reduce Motion.
+  // C2.5 (S-850), table procedure: barItems was ["glove", "orDimOnLight", "reduceTransparency"].
   assert.deepEqual([...NATIVE.glass.fallsBack].sort(), ["dark", "glove", "increasedContrast", "orDim", "reduceTransparency"]);
-  assert.deepEqual([...NATIVE.barItems.fallsBack].sort(), ["glove", "orDimOnLight", "reduceTransparency"]);
+  assert.deepEqual([...NATIVE.barItems.fallsBack].sort(), ["glove", "increasedContrast", "orDim", "reduceTransparency"]);
   assert.deepEqual([...NATIVE.imageEffects.fallsBack].sort(), ["reduceMotion", "staticScope"]);
 });
 
@@ -152,9 +151,7 @@ test("C1.1: an entry falls back to its twin under each of its settings, and unde
     const own: readonly NativeFallback[] = NATIVE[f].fallsBack;
     assert.equal(nativeOn(f, env(), table), true, `${f}: on with every setting clear`);
     for (const setting of all) {
-      // OR-dim and OR-dim on a light system are the same input here: every other setting is clear, so the app is light.
-      const dim = (x: NativeFallback) => x === "orDim" || x === "orDimOnLight";
-      const falls = own.includes(setting) || (dim(setting) && own.some(dim));
+      const falls = own.includes(setting);
       assert.equal(nativeOn(f, env(SET[setting]), table), !falls, `${f} with ${setting} set`);
       // Not given: an entry that depends on the setting draws its twin; any other entry does not care.
       assert.equal(nativeOn(f, env(MISSING[setting]), table), !falls, `${f} with ${setting} not given`);
@@ -166,13 +163,16 @@ test("C1.1: an entry falls back to its twin under each of its settings, and unde
   const glass = withSwitch("glass", true);
   for (const more of [{ scheme: "dark" }, { orDim: true }, { reduceTransparency: true }, { increasedContrast: true }, { glove: true }] as const)
     assert.equal(nativeOn("glass", env(more), glass), false, JSON.stringify(more));
-  // Spike S2: OR-dim on a dark system keeps the native bar (both are dark); on a light system the React bar is drawn.
+  // Craft program §3.3: the React bar under OR-dim, whatever the system's appearance, and in increased contrast.
+  // C2.5 (S-850), table procedure: OR-dim on a dark system and increased contrast kept the native bar (true, twice).
   const bar = withSwitch("barItems", true);
-  assert.equal(nativeOn("barItems", env({ orDim: true, scheme: "dark" }), bar), true);
+  assert.equal(nativeOn("barItems", env({ orDim: true, scheme: "dark" }), bar), false);
   assert.equal(nativeOn("barItems", env({ orDim: true, scheme: "light" }), bar), false);
   assert.equal(nativeOn("barItems", env({ orDim: true, scheme: undefined }), bar), false);
   assert.equal(nativeOn("barItems", env({ scheme: "dark" }), bar), true);
-  assert.equal(nativeOn("barItems", env({ increasedContrast: true }), bar), true);
+  assert.equal(nativeOn("barItems", env({ increasedContrast: true }), bar), false);
+  assert.equal(nativeOn("barItems", env({ glove: true }), bar), false);
+  assert.equal(nativeOn("barItems", env({ reduceTransparency: true }), bar), false);
 });
 
 test("C1.1: the registry asks nothing of React Native, and iosMajor reads Platform.Version", () => {

@@ -46,7 +46,8 @@ fills without a hairline on the new grounds; whether `separator` reuses today's 
 | OR-dim and increased-contrast tokens | As the "other schemes" table in 1.1, hex for hex (asserted in the test) |
 | `floating` as a ground of `increasedContrast()` | It is one. Increased dark inks moved: danger `#FFBAC6`, blue `#B3CDFF`, purple `#DDC0FF`, rose `#FFBAC7` (the "with floating" column of 1.4). The increasedContrast(dark) table in 1.3 still shows the old four |
 | `heroMuted` in increased contrast | Raised to 7:1 on `hero`. Only OR-dim moves: `#9A8F7E` to `#ACA395`. The increasedContrast(orDim) table in 1.3 still shows 5.55:1 |
-| Dark `hero` and `chrome` | Unchanged (`#183B4B`, `#152034`). The placement guard for the instrument panel lands in unit C2.7 |
+| Dark `hero` | Unchanged (`#183B4B`). The placement guard for the instrument panel lands in unit C2.7 |
+| Dark `chrome` and `line` (C2.5, S-853; `tests/surface-model.test.ts`) | On the ramp's hue and chroma: `chrome` `#152034` to `#161B24` (page 1.09, surface 1.08), `line` `#435570` to `#4F5661` (page 2.53, surface 2.16, raised 1.84, floating 1.52, chrome 2.33). The dark tables in 1.3 to 1.5 still show the old two |
 | Tone fills | Not re-tuned. A container's ground is `surface` or `raised`, never a tone fill alone (section 2) |
 | `separator` | Its own token (`#CAD1DF` light, `#424853` dark). No component draws it yet (section 7) |
 | `containerEdge` (added by C1.2, not in the C0b tables) | 0 in light and dark, 1 in OR-dim and in increased contrast of all three |

@@ -9,6 +9,7 @@ import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
 import { useRoleProps, useRoleStyle, useTitleFit } from "../components/ui/Txt";
 import { keepSigns } from "../utils/highlight";
+import { useTitleBottom, useTitleLayout, useTitleMoved } from "./titleBottom";
 
 /**
  * S-335: the v1 screens' Text. A comparison sign holds to its number ("< 50 kg"), so no line ends in the sign alone.
@@ -19,9 +20,9 @@ export function V1Text({ children, ...props }: TextProps) {
 }
 
 /**
- * Scrolled past this many points, the in-page title is gone under the bar (16 pt top padding + 34 pt line). U1.6c: a
- * title that wraps at a large text size is taller, so its later lines can still be on screen when the bar title appears;
- * the bar title is never late, only early, and it still appears once the whole title has scrolled away.
+ * The bar takes the title past this many points only until the title's own place is known. C2.5 (S-122): from its first
+ * layout on, the title reports where its last line ends (features/titleBottom.ts) and the bar waits for that: with 40
+ * alone, a title on four lines stood in the bar while its later lines were still on the page.
  */
 export const TITLE_SCROLL_Y = 40;
 
@@ -33,26 +34,37 @@ export function V1Title({ title }: { title: string }) {
   const capProps = useRoleProps("screenTitle");
   // C1.3 (S-131): from AX1 a title whose longest word is wider than the page is drawn a little smaller, never split.
   const fit = useTitleFit(title);
+  const onLayout = useTitleLayout();
   return (
-    <Text accessibilityRole="header" {...capProps} style={{ ...style, color: t.text, marginBottom: 12 }} {...fit}>
+    <Text onLayout={onLayout} accessibilityRole="header" {...capProps} style={{ ...style, color: t.text, marginBottom: 12 }} {...fit}>
       {title}
     </Text>
   );
 }
 
-/** onScroll for the screen's ScrollView: puts the title into the bar once the in-page title has scrolled away. */
+/**
+ * onScroll for the screen's ScrollView: puts the title into the bar once the in-page title has scrolled away, and takes
+ * it out again if the title grows back into view while the page stands still (a larger text size).
+ */
 export function useTitleOnScroll(title: string) {
   const navigation = useNavigation();
   const shown = useRef(false);
+  const offset = useRef(0);
+  const bottom = useTitleBottom();
+  const settle = useCallback(() => {
+    const show = offset.current > (bottom() ?? TITLE_SCROLL_Y);
+    // Only on crossing the line, so scrolling does not re-render the header on every frame.
+    if (show === shown.current) return;
+    shown.current = show;
+    navigation.setOptions({ headerTitle: show ? title : "" });
+  }, [bottom, navigation, title]);
+  useTitleMoved(settle);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const show = e.nativeEvent.contentOffset.y > TITLE_SCROLL_Y;
-      // Only on crossing the line, so scrolling does not re-render the header on every frame.
-      if (show === shown.current) return;
-      shown.current = show;
-      navigation.setOptions({ headerTitle: show ? title : "" });
+      offset.current = e.nativeEvent.contentOffset.y;
+      settle();
     },
-    [navigation, title],
+    [settle],
   );
   // S-418: a page put in this one's place in the same tab starts at its top, so this title must not stay in the bar.
   useEffect(

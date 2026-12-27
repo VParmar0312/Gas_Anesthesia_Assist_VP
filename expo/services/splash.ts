@@ -1,7 +1,7 @@
 /**
- * U2.5 (S-079): the native splash (dark #0C1220 in dark mode, app.json) stays up until preferences have loaded, so the
- * first frame is drawn in the resident's own appearance, never a white frame first. The timer hides it anyway if the
- * read hangs. Store.load() never rejects and publishes loaded:true on a failed read too (services/store.ts), so a
+ * U2.5 (S-079): the native splash (the dark page's #0D121B in dark mode, app.json) stays up until preferences have
+ * loaded, so the first frame is drawn in the resident's own appearance, never a white frame first. The timer hides it
+ * anyway if the read hangs. Store.load() never rejects and publishes loaded:true on a failed read too (services/store.ts), so a
  * damaged store still hides the splash.
  */
 
