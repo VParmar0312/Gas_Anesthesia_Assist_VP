@@ -22,6 +22,7 @@ import {
   applyCaseEdit,
   editOnto,
   lineBack,
+  lineFollowed,
   lineNow,
   listIdOf,
   ONLY_THIS_CASE,
@@ -166,7 +167,15 @@ export function CaseSections({
   const [fold, setFold] = useState<{ hold: TodoSection[]; n: number } | null>(
     null,
   );
-  const [editing, setEditing] = useState<number | null>(null);
+  // S-879: the open editor is one state: the line's place, the list that place was counted in, and the words typed. While the
+  // list is another one the line is looked for in it, so a place React plays again is worked out again and never kept.
+  const [editor, setEditor] = useState<{ at: number; list: CaseItem[]; text: string } | null>(null);
+  if (editor && editor.list !== c.checklist) {
+    // It stays with its line when lines come or go above it, and closes when its line is gone.
+    const at = lineFollowed(c, editor.list, editor.at);
+    setEditor(at < 0 ? null : { ...editor, at, list: c.checklist });
+  }
+  const editing = editor?.at ?? null;
   const [seen, setSeen] = useState({ list: c.checklist, first: firstOpen });
   if (seen.list !== c.checklist || seen.first !== firstOpen) {
     // Adjusting state while rendering (React's pattern for a change in props): no frame is drawn with the old state.
@@ -174,12 +183,6 @@ export function CaseSections({
     const wasOpen = (x: TodoSection) =>
       holding.includes(x) || (opened[x] ?? x === seen.first);
     setSeen({ list: c.checklist, first: firstOpen });
-    // The open editor stays with its line when lines come or go above it; one given other words in its place is still that line.
-    if (editing !== null && seen.list !== c.checklist) {
-      const k = lineNow(c, seen.list[editing]);
-      if (k >= 0) setEditing(k);
-      else if (c.checklist.length !== seen.list.length) setEditing(null);
-    }
     setOpened((o) => {
       const next = { ...o };
       if (seen.first !== firstOpen) {
@@ -221,7 +224,6 @@ export function CaseSections({
   // S-052 (owner, run 137): Edit list shows Edit and Delete on every item of a section, ticked or not; holding a
   // tickable item opens its edit directly. Every action is reachable by a tap (B-10).
   const [editingList, setEditingList] = useState<string | null>(null);
-  const [draftText, setDraftText] = useState("");
   // S-317: every deleted line, the last one last; Undo gives them back in that order, so each index still fits.
   const [deletions, setDeletions] = useState<
     {
@@ -270,8 +272,7 @@ export function CaseSections({
   const { data: pairs } = useStore(acgmeSpellingStore);
   const staff = [c.draft.attending].filter((x) => x.trim());
   const startEdit = (k: number) => {
-    setEditing(k);
-    setDraftText(c.checklist[k]?.text ?? "");
+    setEditor({ at: k, list: c.checklist, text: c.checklist[k]?.text ?? "" });
     setSaid("");
   };
   const saveLists = (f: (v: MyChecklist[]) => MyChecklist[]) =>
@@ -348,20 +349,20 @@ export function CaseSections({
   };
   // S-596: an edit the phone refused opens the editor again, with what was typed.
   const saveEdit = async (k: number) => {
-    setEditing(null);
+    const text = editor?.text ?? "";
+    setEditor(null);
     const done = await run(
-      { kind: "edit", index: k, text: draftText },
+      { kind: "edit", index: k, text },
       "Nothing changed: the text was empty, the same, or already on the list.",
     );
-    // On its line, wherever that stands on the page as it is drawn by now.
-    const at = lineNow({ ...c, checklist: before.current }, c.checklist[k]);
-    if (done === "refused" && at >= 0) setEditing((open) => open ?? at);
+    // On its line, wherever that stands by now: this page's list goes with the place.
+    if (done === "refused") setEditor((open) => open ?? { at: k, list: c.checklist, text });
   };
   const remove = async (k: number) => {
     const item = c.checklist[k];
     const section = groups.find((g) => g.items.some((i) => i.k === k))?.section;
     if (!item || !section) return;
-    setEditing(null);
+    setEditor(null);
     // S-412: the next line, its checkbox and its Delete move under the finger.
     spot.changed();
     if ((await run({ kind: "remove", index: k }, "")) === "saved") {
@@ -385,7 +386,7 @@ export function CaseSections({
   };
   const move = (k: number, w: number | undefined) => {
     if (w === undefined) return;
-    setEditing(null);
+    setEditor(null);
     spot.changed();
     run({ kind: "move", index: k, with: w }, "");
   };
@@ -456,7 +457,7 @@ export function CaseSections({
                     : `Edit list: ${g.title}`
                 }
                 onPress={() => {
-                  setEditing(null);
+                  setEditor(null);
                   setAdding("");
                   setEditingList(editingList === g.section ? null : g.section);
                 }}
@@ -528,8 +529,8 @@ export function CaseSections({
                     <View style={{ gap: 8 }}>
                       <Field
                         label="Item text"
-                        value={draftText}
-                        onChange={setDraftText}
+                        value={editor?.text ?? ""}
+                        onChange={(text) => setEditor((open) => open && { ...open, text })}
                         autoFocus
                         onSubmit={() => saveEdit(it.k)}
                       />
@@ -538,7 +539,7 @@ export function CaseSections({
                         <Button
                           plain
                           title="Cancel"
-                          onPress={() => setEditing(null)}
+                          onPress={() => setEditor(null)}
                         />
                       </View>
                     </View>

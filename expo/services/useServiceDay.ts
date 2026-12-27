@@ -48,7 +48,10 @@ export function useLocalDay() {
  * U2.2 fix: `initial` is a day already kept (a held Start a case draft). */
 export function useServiceDay(initial?: string) {
   const today = useLocalDay();
-  const [pinned, setPinned] = useState<string | undefined>(initial);
+  // S-880: a day kept is an object made anew at each pick. The capture sheet picks a day while it draws a new mode; a tap on
+  // the day already chosen, an equal value, was kept back by React and played over that pick.
+  const [{ day: pinned }, setKept] = useState<{ day?: string }>({ day: initial });
+  const setPinned = (day?: string) => setKept({ day });
   const { date, when, tomorrow } = serviceDay(today, pinned);
   const retain = () => {
     if (!pinned) setPinned(date);

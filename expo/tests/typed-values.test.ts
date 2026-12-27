@@ -4,6 +4,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createElement, useState } from "react";
+import { VASOACTIVE_DRUGS } from "../content/appstore/calculators.v1";
 import { catalog } from "../content/catalog";
 import { anticoagulantTable } from "../content/anticoagulants";
 import { bloodViewV1 } from "../content/calculatorViewsV1";
@@ -26,7 +28,10 @@ import { searchEntries } from "../services/search";
 import { bloodV1 } from "../utils/calculatorsV1";
 import { pediatricV1 } from "../utils/pediatricV1";
 import { parseEntry } from "../utils/stepper";
+import { Disk } from "./helpers/iosStorage";
+import { appStores, textIn } from "./helpers/screen";
 import { fileText } from "./helpers/source";
+import { underReact } from "./helpers/underReact";
 
 const tool = (id: string) => toolDefinitions.find((t) => t.id === id)!;
 const plan = tool("block-plan");
@@ -144,10 +149,41 @@ test("S-404: Lovenox and UFH find the two anticoagulation pages that enoxaparin 
     assert.deepEqual([...ids(q)].sort(), ["anticoag", "gas-anticoag-table"], q);
 });
 
-test("S-405: the typed-value field drops its error when its value or its range changes from outside", () => {
-  const field = fileText("components/ui/AdaptiveSlider.tsx");
-  assert.match(field, /if \(value !== lastValue\) \{\s+setLastValue\(value\);\s+setError\(""\);/);
-  assert.match(field, /<KeypadEntry key=\{`\$\{props\.minimumValue\}-\$\{props\.maximumValue\}`\} \{\.\.\.props\} \/>/);
+// S-880, table procedure: was two matches of the source, `if (value !== lastValue) { setLastValue(value); setError("");` and the
+// field's `key` of its range. Nothing is set back one by one any more, so the rule is read off the field as React draws it.
+test("S-405: the typed-value field drops its error when its value or its range changes from outside", async (t) => {
+  const { data } = appStores(t, new Disk());
+  await data.preferencesStore.update((v) => ({ ...v, sliderEntry: "keypad" as const }));
+  // The Drip tab: a chip gives the drug's own range and its first dose.
+  const of = (name: string) => VASOACTIVE_DRUGS.find((d) => d.name === name)!;
+  let give!: (drug: string) => void;
+  const p = await underReact(t, "components/ui/AdaptiveSlider.tsx", data, (m) => function Drip() {
+    const [{ drug, dose }, setDrip] = useState({ drug: of("Norepinephrine"), dose: of("Norepinephrine").defaultDose });
+    give = (name) => setDrip({ drug: of(name), dose: of(name).defaultDose });
+    return createElement(m.default, { minimumValue: drug.minDose, maximumValue: drug.maxDose, step: drug.step, value: dose, onValueChange: (v: number) => setDrip({ drug, dose: v }) });
+  });
+  const field = () => [p.part("TextInput").value, p.parts().filter((x) => x.type === "Text").map((x) => textIn(x.props.children)).filter((x) => /result/.test(x)).join()];
+  const type = (text: string) => p.step("tap", () => p.part("TextInput").onChangeText(text));
+  const refused = async (text: string, name: string, still: number) => {
+    await type(text);
+    assert.deepEqual(field(), [text, `Enter a number from ${of(name).minDose} to ${of(name).maxDose}. The result still uses ${still}.`]);
+  };
+  await refused("5", "Norepinephrine", of("Norepinephrine").defaultDose);
+  await p.step("tap", () => give("Dobutamine"));
+  assert.deepEqual(field(), ["5", ""], "another range and dose");
+  await refused("500", "Dobutamine", 5);
+  assert.equal(of("Nicardipine").defaultDose, 5);
+  await p.step("tap", () => give("Nicardipine"));
+  assert.deepEqual(field(), ["5", ""], "another range, the same dose");
+  await type("7");
+  await refused("700", "Nicardipine", 7);
+  await p.step("tap", () => give("Nicardipine"));
+  assert.deepEqual(field(), ["5", ""], "the same range, another dose");
+  // The refusal goes at the next number that is taken, and the text typed for it stays.
+  await refused("700", "Nicardipine", 5);
+  await type("7.0");
+  assert.deepEqual(field(), ["7.0", ""]);
+  await p.close();
 });
 
 test("S-407: the older Drug reference finds a drug by its brand, and by a name one letter out, first", () => {

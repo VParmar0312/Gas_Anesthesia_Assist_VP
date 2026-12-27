@@ -293,23 +293,22 @@ export default function Discovery() {
 }
 function SearchPage() {
   const { locked } = useLock();
-  const params = useLocalSearchParams<{ kind?: string }>(),
+  const params = useLocalSearchParams<{ kind?: string; trip?: string }>(),
     router = useRouter();
   // A link to the procedure setups (?kind=procedure, Plan's "Find a procedure", U4.1) opens that kind with no class filter and an empty search, also when Library is already open; adjusted during
-  // render when the link changes (React: "adjusting state when a prop changes").
+  // render when the link changes (React: "adjusting state when a prop changes"). S-880: `trip` is new at each tap of that row,
+  // so the same link followed again is a new one; it stays in the address, so Back, a copied address and a reload open the
+  // same list. What is chosen is one state with the link it was chosen under: every change makes a new one, and one from
+  // before the link that React plays again is seen to be older.
   const kindLink = params.kind === "procedure" ? params.kind : undefined;
-  const [query, setQuery] = useState(""),
-    [kind, setKind] = useState<string>(kindLink ?? "all"),
-    [category, setCategory] = useState("All classes");
-  const [lastKindLink, setLastKindLink] = useState(kindLink);
-  if (kindLink !== lastKindLink) {
-    setLastKindLink(kindLink);
-    if (kindLink) {
-      setKind(kindLink);
-      setCategory("All classes");
-      setQuery("");
-    }
-  }
+  const link = kindLink && `${kindLink} ${params.trip ?? ""}`;
+  const opened = { link, query: "", kind: (kindLink ?? "all") as string, category: "All classes" };
+  const [asked, setAsked] = useState(opened);
+  if (asked.link !== link) setAsked(link ? opened : { ...asked, link });
+  const { query, kind, category } = asked;
+  const setQuery = (query: string) => setAsked((a) => ({ ...a, query }));
+  const setKind = (kind: string) => setAsked((a) => ({ ...a, kind }));
+  const setCategory = (category: string) => setAsked((a) => ({ ...a, category }));
   const { data: p } = useStore(preferencesStore);
   const { data: searches } = useStore(searchStore);
   // B-39: the search text is deferred so typing stays responsive, and the list shows CATALOG_PAGE entries at a time

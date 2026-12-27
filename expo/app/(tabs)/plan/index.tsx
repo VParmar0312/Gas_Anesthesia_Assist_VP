@@ -376,7 +376,8 @@ export default function Prepare() {
             <Row
               title="Find a procedure"
               hint="Opens the Library's procedure setups."
-              onPress={() => router.push({ pathname: "/library", params: { kind: "procedure" } })}
+              // S-880: a new trip at each tap, so Library opens on Procedure whatever was chosen there since the last one.
+              onPress={() => router.push({ pathname: "/library", params: { kind: "procedure", trip: String(Date.now()) } })}
             />
           </RowGroup>
         </Appear>

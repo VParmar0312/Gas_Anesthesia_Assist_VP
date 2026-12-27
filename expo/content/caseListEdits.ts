@@ -300,6 +300,19 @@ export function lineNow(now: GasCase, line: CaseItem | undefined): number {
 }
 
 /**
+ * S-879: where the line at `at` of an earlier list, `was`, stands on the case now; -1 when it is gone, never another line.
+ * A line given other words in its place is still that line: every other line stands where it did, and it has the same origin.
+ */
+export function lineFollowed(now: GasCase, was: CaseItem[], at: number): number {
+  const line = was[at];
+  const k = lineNow(now, line);
+  const x = now.checklist[at];
+  if (k >= 0 || !line || !x || now.checklist.length !== was.length) return k;
+  const alone = was.every((y, i) => i === at || (y.text === now.checklist[i].text && y.phase === now.checklist[i].phase));
+  return alone && x.from === line.from && x.source === line.source && x.phase === line.phase ? at : -1;
+}
+
+/**
  * Undo of a delete that also took the line out of a list: the line goes back after the one it followed in the list as it
  * `was`, and what the list was given since stays.
  */

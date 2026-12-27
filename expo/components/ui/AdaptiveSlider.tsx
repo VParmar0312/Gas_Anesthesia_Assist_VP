@@ -191,18 +191,12 @@ function KeypadEntry(props: Props) {
   const doneId = Platform.OS === "ios" ? `done-${id}` : undefined;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const box = useRef<ComponentRef<typeof View>>(null);
-  const [text, setText] = useState(String(value));
-  const [error, setError] = useState("");
-  // Follow changes made elsewhere (for example a preset that resets the dose) unless the text already says the same;
-  // adjusted during render when the value changes, not in an effect after it.
-  const [lastValue, setLastValue] = useState(value);
-  if (value !== lastValue) {
-    setLastValue(value);
-    setError(""); // S-405: a refusal of what was typed before says nothing about the new value.
-    setText((current) =>
-      Number(current.replace(",", ".")) === value ? current : String(value),
-    );
-  }
+  // S-880: what was typed is one state with the value it belongs to: the one it gave, or, refused, the one still in use. Once the
+  // value is another one (a preset, a patient forgotten) the field starts again from it, with no refusal (S-405). What
+  // React plays again from before that has its old value with it, so it is never shown over the new one.
+  const [typed, setTyped] = useState({ text: String(value), error: "", value });
+  if (typed.value !== value) setTyped({ text: String(value), error: "", value });
+  const { text, error } = typed;
   return (
     <View ref={box} style={{ gap: 4, marginTop: 8 }}>
       <TextInput
@@ -221,12 +215,11 @@ function KeypadEntry(props: Props) {
           showTogether(box.current, box.current?.parentElement?.parentElement ?? null);
         }}
         onChangeText={(next) => {
-          setText(next);
           const parsed = parseEntry(next, min, max, props.whole);
           if ("value" in parsed) {
-            setError("");
+            setTyped({ text: next, error: "", value: parsed.value });
             onValueChange(parsed.value);
-          } else setError(parsed.error);
+          } else setTyped({ text: next, error: parsed.error, value });
         }}
         style={{
           minHeight: metrics.target,

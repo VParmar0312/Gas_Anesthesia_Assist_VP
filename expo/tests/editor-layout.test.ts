@@ -263,9 +263,11 @@ test("U2.2 fix (B-15b): Start a case holds its draft before the native sheet ste
   // Every page of the sheet (Start a case, Suggestions, Case updated) hands it to the editor.
   assert.equal((src.match(/onLeave=\{holdDraft\}/g) ?? []).length, 3);
   const day = read("services", "useServiceDay.ts");
+  // S-880, table procedure: was `const [pinned, setPinned] = useState<string | undefined>(initial);`. The day is kept in an
+  // object made anew at each pick, so a day picked twice cannot come back over a later one; it still starts on `initial`.
   assert.match(
     day,
-    /export function useServiceDay\(initial\?: string\) \{\s*const today = useLocalDay\(\);\s*const \[pinned, setPinned\] = useState<string \| undefined>\(initial\);/,
+    /export function useServiceDay\(initial\?: string\) \{\s*const today = useLocalDay\(\);\s*(?:\/\/[^\n]*\s+)*const \[\{ day: pinned \}, setKept\] = useState<\{ day\?: string \}>\(\{ day: initial \}\);/,
   );
   // The editor calls onLeave before it lets the route go, on every way out of the native sheet but Discard and Cancel.
   const editor = read("features", "CaseEditorSheet.tsx");

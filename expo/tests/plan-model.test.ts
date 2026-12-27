@@ -199,7 +199,9 @@ test("U4.1: Plan is its own screen and every link on it opens its final route, n
     assert.equal(legacyRoute(to), to, `${to} is an old path`);
   }
   // The setup search is the Library's procedure list (features/Discovery.tsx honours ?kind=procedure).
-  assert.match(plan, /title="Find a procedure"[\s\S]*?pathname: "\/library", params: \{ kind: "procedure" \}/);
+  // S-880, table procedure: was `params: { kind: "procedure" }`, the same link at each tap, so a second trip changed nothing
+  // in a Library already opened by it. `trip` makes each a new one (drawn in tests/set-while-drawing.test.ts).
+  assert.match(plan, /title="Find a procedure"[\s\S]*?pathname: "\/library", params: \{ kind: "procedure", trip: String\(Date\.now\(\)\) \}/);
   assert.match(fileText("features/Discovery.tsx"), /params\.kind === "procedure"/);
 });
 
