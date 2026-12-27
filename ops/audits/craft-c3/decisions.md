@@ -47,3 +47,11 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
 - Expand/Shrink go on every platform by the table; `editor-audit.js` changes with them and is run by hand.
 - The simulator list adds, on iOS 27.2: the locked return, the keyboard at half height, link landing in the tabs.
 - The block image viewer stays as it is.
+
+## Added 27 Dec 2026, during round 1
+- C3.6: the judge's merged brief (`c3-6-judge.md`, lines 1 to 24) is taken as written and wins over the scout's brief. Line 10
+  (Log case is pinned only when every suggested, missing or faulty row is whole in view) closes S-887.
+- Nothing that leads to Crisis may depend on the motion engine: the SafetyNet fallback, the /appstore/crisis header, every Crisis
+  chip and button, and "Crisis protocols" on the lock cover stand in a StaticScope (C3.1), and no later unit takes them out.
+- Files that may use a content motion (swap, roll, advance) are an allowlist in `motion-kit.test.ts`; a unit adds its file with a reason.
+- S-877 is built in C3.R: the fault was an invisible line, not a cut label.
