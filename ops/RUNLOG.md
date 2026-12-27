@@ -7,13 +7,15 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 ## Runs
 
 ### Craft C2, rounds 4 and 5: bars, launch, signatures • 26 to 27 Dec 2026 • Claude on the Mac
-- Branch claude/craft-c2, 49d747dc to the session-end commit. T-C2.6, T-C2.7, S-122, S-166, S-879 and S-880 closed; T-C2.5 stays in progress;
-  S-873 to S-878, S-881 and S-882 opened.
+- Branch claude/craft-c2, 49d747dc to the session-end commit. T-C2.6, T-C2.7, S-122, S-166, S-879, S-880 and S-883 closed; T-C2.5 stays in progress;
+  S-873 to S-878, S-881, S-882 and S-884 opened.
 - The system's bar items were built, passed their own reviews and a green gate, and were then switched off: checks on a Release build
   after that gate found Crisis under 3:1 after a change of light and dark. Two fixes each failed an independent re-check, the third its
   builder's own. The solid bar was then compared with a build of `main`, which showed one more fault of the branch (the
   tab bar, chosen label 1.1:1), mended in the same commit.
-- Tests 4,346 -> 4,490. Gate 13 of 13 at b5299271 and at 81dec41f. Three simulators, none on iOS 18. Nothing on a phone.
+- The last check found the OR tab stuck on the crisis list. Counted on both builds it was older than C2 and as frequent on `main`
+  (drug, Crisis, OR: 25 of 25 each); mended in febc7f05 (0 of 25), S-883.
+- Tests 4,346 -> 4,492. Gate 13 of 13 at b5299271, 81dec41f and febc7f05. Three simulators, none on iOS 18. Nothing on a phone.
 
 ### Craft C2, round 3: controls, papercuts, notices and panels • 26 Dec 2026 • Claude Opus 5.6 on the Mac
 - Branch claude/craft-c2, 6f3ce8fe to the round's records commit. T-C2.2, T-C2.3 and S-144 closed; S-871 and S-872 opened.

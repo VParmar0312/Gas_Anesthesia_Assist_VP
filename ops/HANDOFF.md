@@ -33,6 +33,9 @@ reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-f
 - **Three older faults of one kind (91a521ff, S-879, S-880):** an open checklist editor could move to another line and Save then
   overwrote it (16 of 20 tries in the browser before, 0 of 20 after); a number field, Library's filters and Capture's day could take
   back an old choice. Not tried on an iPhone.
+- **The OR tab (febc7f05, S-883; older than C2):** Crisis opened from a page over the tab bar, or before OR in glove mode and on the web, was
+  alone in OR's stack, and a tap on OR then did nothing. `useOrPageOnTap` in `app/(tabs)/or/_layout.tsx` puts OR's page there. Never lay
+  OR's page under the list instead: Back must return to the page Crisis was opened from (S-314). What is left is on S-884.
 **Lessons.** (1) **React replay:** a state set back while drawing can be lost, because React plays an older event's value over it. Keep in the state
 the thing it belongs to and compare (`settled === look`); `tests/set-while-drawing.test.ts` guards it. (2) Test a bar in the state
 *after* a change of light and dark, by hand drags, on SE and 17 Pro (26.2) and on 27.2, with a build of `main` beside it: that
@@ -40,7 +43,9 @@ comparison found in one run what four rounds on our own build had not. (3) Stop 
 `npm ci`, run `pod install` before a native build. (5) A Release build is always in live ACGME mode: a simulator Release build comes
 only from a throwaway worktree with `acgmeHostMode` off. (6) S-574's stopwatch test can fail on a loaded Mac. (7) The Pro Max may ask
 for its passcode on the first start after a restart; run it again.
-Left on S-873 to S-878, S-881 and S-882. No clinical wording, dose or source changed. Nothing was seen on a phone, and iOS 18 was not run (S-840).
+(8) A cold start on a simulator is `simctl launch --terminate-running-process <device> <app>`: with the option after the device id Gas is not restarted,
+and one tester's "cold starts" were none. Log the process ids.
+Left on S-873 to S-878, S-881, S-882 and S-884. No clinical wording, dose or source changed. Nothing was seen on a phone, and iOS 18 was not run (S-840).
 
 **Craft session C2, round 3 of 5: controls, screen papercuts, notices and panels (26 Dec 2026; same branch and session, on
 the owner's word).**
@@ -797,13 +802,15 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 ## 3. Starting checks (expected 2026-12-27 UTC, at the end of C2)
 
-**At the end of C2** (gate `scratch/ultracode/c2/gate/r6/summary.txt`, GREEN 13 of 13 at 81dec41f): tests 4,490 of 4,490; typecheck and
+**At the end of C2** (gate `scratch/ultracode/c2/gate/r7/summary.txt`, GREEN 13 of 13 at febc7f05): tests 4,492 of 4,492; typecheck and
 lint 0; e2e 208 of 208; surface budget lines unchanged since round 3 (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27).
-END browser scripts were run on b5299271 (`scratch/ultracode/c2/end-r5`), not again after the two later fixes: exit 1 only in the
-five known runs (crisis-large-text default and fold; `--words all` on /or/crisis/mh 30 of 261, /library/setup-lap-chole 24 of 504, /catalogue 2 of
-1,034); contrast 112 readings, 0 failures; line-audit 4,669 over two lines on 571 pages; safety-net 28 of 28; de-identification 0 missed, 0
-false; perf Log with 1,000 cases 1,207 ms, Plan 639. Native: Release builds of this version and of `main` side by side on
-three simulators (`scratch/ultracode/c2/release/solid`). CI is still red on `main` (S-826).
+END browser scripts on the same commit (`scratch/ultracode/c2/end-r7/rc.txt`), all finished: exit 1 only in the five
+known runs (crisis-large-text default and fold; `--words all` on /or/crisis/mh 30 of 261, /library/setup-lap-chole 24 of 504, /catalogue 2 of
+1,034), each with the same output as before; case-stage timed out once under load and passed twice after, once alone. Contrast 112 readings, 0
+failures; line-audit 4,669 over two lines on 571 pages; safety-net 28 of 28; de-identification 0 missed, 0 false; perf Log with
+1,000 cases 1,146 ms, Plan 569. `par.sh`, `more.sh` and `one.sh` in that folder run the set in lanes, about 15 minutes where one
+at a time took 80; perf runs alone at the end. Native: Release builds of this version and of `main` side by side on
+three simulators (`scratch/ultracode/c2/release`), tab labels whole in 30 of 30 true cold starts. CI is still red on `main` (S-826).
 
 **At the end of C2 round 3** (gate `scratch/ultracode/c2/gate/r3b/summary.txt`, GREEN 13 of 13 at 010eae80): tests 4,346 of
 4,346; typecheck and lint 0; surface budget 0 enforced failures, unchanged numbers (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27). END browser scripts on the export of
