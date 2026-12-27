@@ -95,6 +95,9 @@
 - Measured on a throwaway probe (Gas SE and iPhone 17 Pro on 26.2, iPhone 18 Pro Max on 27.2):
   - Scroll edges are `hard`, top and bottom. `soft` leaves dose text readable behind the title. Crisis in dark while scrolled:
     soft 8.0 to 9.2:1, hard 9.1 to 9.3:1 (SE).
+    **Changed in the build (c56233fc), because iOS 26 keeps the old glass behind a hard edge after light and dark change:** the
+    top edge is soft until the first drag in each appearance, then hard, and the system's own under a solid bar; the bottom edge
+    is soft for 400 ms, then hard, under every bar. The rule and its reasons: `expo/components/ui/useBarEdge.ts`.
   - With a clear bar the page rests at minus the bar's height (SE 74, Pro and Pro Max 116), so every offset that assumes 0 changes.
   - Items chosen from `openedOn` alone gave Today a second Crisis while a page was pushed over it. Today's React bar does not
     (3 of 3). A page that is not in front must never change its items.

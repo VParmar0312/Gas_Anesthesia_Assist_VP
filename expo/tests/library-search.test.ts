@@ -508,7 +508,8 @@ test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, not a case set
   assert.match(fileText("app/(tabs)/_layout.tsx"), /name="log"[\s\S]*?<Icon name="log" size=\{24\} color=\{color\} \/>/, "the Log tab's glyph");
   assert.match(
     fileText("components/shell/NativeShellTabs.ios.tsx"),
-    /<NativeTabs\.Trigger name="log">\s*<NativeTabs\.Trigger\.Icon sf=\{\{ default: "doc\.text", selected: "doc\.text\.fill" \}\} \/>/,
+    // S-166, table procedure (program §4.4): was `name="log">`; every tab now also carries unstable_nativeProps. Same symbol.
+    /<NativeTabs\.Trigger name="log"[^>]*>\s*<NativeTabs\.Trigger\.Icon sf=\{\{ default: "doc\.text", selected: "doc\.text\.fill" \}\} \/>/,
     "and the iPhone's tab bar",
   );
 });

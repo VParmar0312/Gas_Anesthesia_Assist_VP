@@ -3,7 +3,7 @@
  * SF Symbols, iOS only. app/(tabs)/_layout.tsx chooses it once per launch (content/shell.ts); glove mode and the
  * classicShell tester flag keep the JavaScript tabs. Each tab is a MotionStack whose screens draw the stack's bar.
  */
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { usePathname, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform, Text } from "react-native";
@@ -11,7 +11,7 @@ import { Pressable } from "../../features/Pressable";
 import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
 import { largeContent } from "../ui/Txt";
 import { NativeTabBar } from "../ui/NativeTabBar";
-import { textRoles } from "../../constants/theme";
+import { textRoles, type Palette } from "../../constants/theme";
 import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
 import { currentCase } from "../../content/caseNow";
@@ -61,11 +61,24 @@ function useRoomCaseTitle(): string | undefined {
     : undefined;
 }
 
+/**
+ * S-166: what the tabs are given: the first colours and no badge until a tab has appeared, which iOS says after the bar's
+ * first layout. A tab changed before that layout (the badge, when the log is read while the bar is being built; OR-dim's
+ * colours, when a link opens OR) makes iOS measure every label in a button 8 pt high, and it keeps those sizes: the
+ * labels stood low and cut until a tab was tapped. Every tab carries `appear`, since a link can open any of them first.
+ */
+function useFirstLayout(chrome: Palette, count: number) {
+  const [first] = useState(chrome);
+  const [drawn, setDrawn] = useState(false);
+  const appear = useMemo(() => ({ onDidAppear: () => setDrawn(true) }), []);
+  return { appear, t: drawn ? chrome : first, ready: drawn ? count : 0 };
+}
+
 export default function NativeShellTabs() {
   // U4.2 fix (S-086): the app's palette, or OR-dim while a screen of the OR tab is in front with OR-dim on, so the
   // native bar and its accessory match the dim OR stack instead of the app's light chrome (components/shell/orChrome.ts).
-  const { chrome: t } = useOrChrome();
-  const ready = useReadyCount();
+  const { chrome } = useOrChrome();
+  const { appear, t, ready } = useFirstLayout(chrome, useReadyCount());
   const shown = roomBarShown(usePathname());
   const title = useRoomCaseTitle();
   const room = shown ? title : undefined;
@@ -99,16 +112,17 @@ export default function NativeShellTabs() {
           </Pressable>
         </NativeTabs.BottomAccessory>
       ) : null}
-      <NativeTabs.Trigger name="today">
+      <NativeTabs.Trigger name="today" unstable_nativeProps={appear}>
         <NativeTabs.Trigger.Icon sf={{ default: "sun.max", selected: "sun.max.fill" }} />
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="plan">
+      <NativeTabs.Trigger name="plan" unstable_nativeProps={appear}>
         <NativeTabs.Trigger.Icon sf={{ default: "list.clipboard", selected: "list.clipboard.fill" }} />
         <NativeTabs.Trigger.Label>Plan</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
         name="or"
+        unstable_nativeProps={appear}
         accessibilityLabel="OR: your case now, crisis protocols and tools"
       >
         {/* C2.5 (S-166): a symbol as the other four are, there from the first frame; the picture it replaces was drawn from a
@@ -119,7 +133,7 @@ export default function NativeShellTabs() {
         />
         <NativeTabs.Trigger.Label selectedStyle={{ color: t.danger }}>OR</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="log">
+      <NativeTabs.Trigger name="log" unstable_nativeProps={appear}>
         <NativeTabs.Trigger.Icon sf={{ default: "doc.text", selected: "doc.text.fill" }} />
         <NativeTabs.Trigger.Label>Log</NativeTabs.Trigger.Label>
         {/* Hidden at zero; the text is the badge, so a count of 0 would show "0". */}
@@ -127,7 +141,7 @@ export default function NativeShellTabs() {
           {ready > 0 ? String(ready) : undefined}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="library">
+      <NativeTabs.Trigger name="library" unstable_nativeProps={appear}>
         <NativeTabs.Trigger.Icon sf={{ default: "book", selected: "book.fill" }} />
         <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

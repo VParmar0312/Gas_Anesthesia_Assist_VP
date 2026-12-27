@@ -265,7 +265,8 @@ test("U4.2 fix pass 3: the status bar and both tab bars follow OR-dim while a sc
   assert.doesNotMatch(root, /<StatusBar style=\{t\.dark/);
   // The native tab bar and its accessory: every colour comes from the chrome palette; the app's own palette is not read.
   const ios = fileText("components/shell/NativeShellTabs.ios.tsx");
-  assert.match(ios, /export default function NativeShellTabs\(\) \{[\s\S]*?const \{ chrome: t \} = useOrChrome\(\);/);
+  // S-166, table procedure (program §4.4): was `const { chrome: t } = useOrChrome();`. The same palette, held until a tab appears.
+  assert.match(ios, /export default function NativeShellTabs\(\) \{[\s\S]*?const \{ chrome \} = useOrChrome\(\);[\s\S]*?useFirstLayout\(chrome, /);
   assert.doesNotMatch(ios, /useTheme/);
   // C2.5 (T-C2.5), table procedure: was `backgroundColor={t.chrome}` on every iPhone; iOS 26 draws its glass and no ground.
   assert.match(ios, /const TAKES_GROUND = iosMajor\(Platform\.Version\) < 26;/);

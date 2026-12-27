@@ -90,6 +90,26 @@ test("U1.8 (SF5, D-88): the Log badge counts fileable cases only, hidden at zero
   assert.match(ios, /<NativeTabs\.Trigger\.Badge hidden=\{ready === 0\}>/);
 });
 
+test("S-166: no tab changes before the native bar's first layout: badge and new colours wait until a tab has appeared", () => {
+  // iOS measures the labels in a button 8 pt high when a tab changes before that layout, and keeps the sizes.
+  const ios = read("components", "shell", "NativeShellTabs.ios.tsx");
+  assert.match(ios, /const \[first\] = useState\(chrome\);/, "the first colours are kept, not read again on each draw");
+  assert.match(ios, /const \[drawn, setDrawn\] = useState\(false\);/);
+  assert.match(ios, /useMemo\(\(\) => \(\{ onDidAppear: \(\) => setDrawn\(true\) \}\), \[\]\)/);
+  assert.match(ios, /return \{ appear, t: drawn \? chrome : first, ready: drawn \? count : 0 \};/);
+  assert.match(ios, /const \{ appear, t, ready \} = useFirstLayout\(chrome, useReadyCount\(\)\);/);
+  // Any tab can be the first one (a link), so each carries the signal.
+  const tabs = ios.match(/<NativeTabs\.Trigger\s[^>]*>/g) ?? [];
+  assert.equal(tabs.length, 5);
+  for (const tab of tabs) assert.match(tab, /unstable_nativeProps=\{appear\}/, tab);
+  assert.doesNotMatch(ios, /\bchrome\./, "every colour is the held one");
+  // The signal must still reach the native tab screen after an update of the two libraries.
+  const lib = (...p: string[]) => read("node_modules", ...p);
+  assert.match(lib("expo-router", "build", "native-tabs", "NativeTabTrigger.js"), /nativeProps: unstable_nativeProps/);
+  assert.match(lib("expo-router", "build", "native-tabs", "NativeTabsView.ios.js"), /\.\.\.shared\.nativeRestOverrides/);
+  assert.match(lib("react-native-screens", "ios", "tabs", "screen", "RNSTabsScreenViewController.mm"), /viewDidAppear:[\s\S]*?emitOnDidAppear/);
+});
+
 test("U1.8 (MF1): the keyboard offset is the stack bar's height", () => {
   const kit = read("components", "ui", "index.tsx");
   assert.match(kit, /import \{ HeaderHeightContext \} from "expo-router\/react-navigation";/);

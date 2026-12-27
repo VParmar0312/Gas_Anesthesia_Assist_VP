@@ -618,7 +618,7 @@ float 10 with a 2-pt ring, 10 to the words beside it). `components/flow/model.ts
 
 | Piece | File | What it is |
 |---|---|---|
-| Tube | `components/flow/Rail.tsx` | The level rises in slate ink; the teal float rides on it wherever there is something to count, 0 of n included. A whole count with nothing owed is success ink. A filed case is a whole green tube with no float. It is never amber: the "Needs:" line and its caution icon say what is owed |
+| Tube | `components/flow/Rail.tsx` | The level rises in slate ink; the teal float rides on it wherever there is something to count, 0 of n included. A whole count with nothing owed is success ink. A filed case is a whole green tube with no float on its card; on its own page the levels stay where they were left, with no float there or on the FlowBar. It is never amber: the "Needs:" line and its caution icon say what is owed |
 | FlowBar | `components/flow/FlowBar.tsx` | The case's whole checklist, lying on the page under its heading: a piece per section, as wide as its share of the lines, one float in the first piece not finished |
 | Fraction | `components/flow/Fraction.tsx` | "5/17": the count done as the numeral, the total as its lighter unit |
 | InstrumentPanel | `components/ui/InstrumentPanel.tsx` | The one dark surface a screen may have. On an empty Plan and on the weekly review's count; at most one to a screen, never inside a card (`tests/signatures-c27.test.ts`) |
