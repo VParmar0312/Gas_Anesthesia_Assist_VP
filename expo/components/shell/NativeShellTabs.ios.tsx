@@ -6,8 +6,7 @@
 import React from "react";
 import { usePathname, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { Text, type ColorValue } from "react-native";
+import { Platform, Text } from "react-native";
 import { Pressable } from "../../features/Pressable";
 import { BAR_TEXT_MAX_SCALE } from "../ui/styles";
 import { largeContent } from "../ui/Txt";
@@ -17,6 +16,7 @@ import { readyToFile } from "../../content/acgme/batch";
 import { caseMarks } from "../../content/caseName";
 import { currentCase } from "../../content/caseNow";
 import { logView } from "../../content/onboarding";
+import { iosMajor } from "../../content/native";
 import { roomBarShown } from "../../content/shell";
 import { acgmeCaseStore, usePreference, useStore, workspaceStore } from "../../services/data";
 import { useLocalDay } from "../../services/useServiceDay";
@@ -25,20 +25,8 @@ import { useOrChrome } from "./orChrome";
 import { useCurrentFilings } from "../../features/filing/useCurrentFilings";
 import { useFilingReviews } from "../../features/filing/useFilingReviews";
 
-/**
- * The OR icon is rose in both states, as on the JavaScript bar: an image (`src` + renderingMode "original") keeps its
- * own colour. If that does not hold under Increased Contrast, set this to false: the SF Symbol is then tinted rose only
- * when selected (selectedColor), since a trigger has no per-tab unselected colour.
- */
-const OR_ROSE_UNSELECTED = true;
-
-/** VectorIcon renders its glyph in white (expo-router native-tabs/utils/icon.js); this family renders it in `color`. */
-function tinted(color: ColorValue) {
-  return {
-    getImageSource: (name: "heart-pulse", size: number) =>
-      MaterialCommunityIcons.getImageSource(name, size, color),
-  };
-}
+/** From iOS 26 the tab bar is the system's glass and takes no ground: a colour handed to it is not drawn. */
+const TAKES_GROUND = iosMajor(Platform.Version) < 26;
 
 /**
  * The Log badge: the cases ready to file, the same list as the Log tab's File all ready (D-88: fileable cases only).
@@ -89,7 +77,8 @@ export default function NativeShellTabs() {
       tintColor={t.accent}
       iconColor={{ default: t.muted, selected: t.accent }}
       labelStyle={{ default: { color: t.muted }, selected: { color: t.accent } }}
-      backgroundColor={t.chrome}
+      backgroundColor={TAKES_GROUND ? t.chrome : undefined}
+      // C2.5 (S-853): the bar never shrinks, so iOS never puts the accessory inside it: it has one form, the line above.
       minimizeBehavior="never"
     >
       {room ? (
@@ -111,7 +100,7 @@ export default function NativeShellTabs() {
         </NativeTabs.BottomAccessory>
       ) : null}
       <NativeTabs.Trigger name="today">
-        <NativeTabs.Trigger.Icon sf="calendar" />
+        <NativeTabs.Trigger.Icon sf={{ default: "sun.max", selected: "sun.max.fill" }} />
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="plan">
@@ -122,21 +111,16 @@ export default function NativeShellTabs() {
         name="or"
         accessibilityLabel="OR: your case now, crisis protocols and tools"
       >
-        {OR_ROSE_UNSELECTED ? (
-          <NativeTabs.Trigger.Icon
-            src={<NativeTabs.Trigger.VectorIcon family={tinted(t.danger)} name="heart-pulse" />}
-            renderingMode="original"
-          />
-        ) : (
-          <NativeTabs.Trigger.Icon
-            sf={{ default: "heart.text.square", selected: "heart.text.square.fill" }}
-            selectedColor={t.danger}
-          />
-        )}
+        {/* C2.5 (S-166): a symbol as the other four are, there from the first frame; the picture it replaces was drawn from a
+            font and arrived late. Rose while OR is open; a tab has no ink of its own while it is not. */}
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "waveform.path.ecg.rectangle", selected: "waveform.path.ecg.rectangle.fill" }}
+          selectedColor={t.danger}
+        />
         <NativeTabs.Trigger.Label selectedStyle={{ color: t.danger }}>OR</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="log">
-        <NativeTabs.Trigger.Icon sf="square.and.pencil" />
+        <NativeTabs.Trigger.Icon sf={{ default: "doc.text", selected: "doc.text.fill" }} />
         <NativeTabs.Trigger.Label>Log</NativeTabs.Trigger.Label>
         {/* Hidden at zero; the text is the badge, so a count of 0 would show "0". */}
         <NativeTabs.Trigger.Badge hidden={ready === 0}>

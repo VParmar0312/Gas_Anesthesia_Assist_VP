@@ -29,6 +29,24 @@ export function lineGuard(clock: () => number = () => Date.now()) {
   };
 }
 
+/**
+ * C2.5: for the system's own bar buttons, which hand over a press and not a touch, so `spot` (below) cannot place it. False
+ * less than BOUNCE_MS after a press that left the page: the second tap of a double one, on the page or on the one that just
+ * opened. A press that stays on the page (Note, the star) refuses nothing. The clock is spotGuard's, for its reason.
+ *
+ * Crisis is refused after itself alone: Back and then Crisis at once is a person in a hurry (S-873), not one finger bouncing.
+ */
+export function barGuard(clock: () => number = () => performance.now()) {
+  let last = { key: "", at: -Infinity };
+  return (key: string, leaves: boolean): boolean => {
+    const at = clock();
+    const soon = at >= last.at && at - last.at < BOUNCE_MS;
+    if (soon && (key !== "crisis" || last.key === key)) return false;
+    if (leaves) last = { key, at };
+    return true;
+  };
+}
+
 /** How far apart, in points, two taps can be and still be one finger bouncing: the smallest target's own side. */
 export const SAME_SPOT = 44;
 

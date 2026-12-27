@@ -7,6 +7,7 @@ import { useTheme } from "../components/ui";
 import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
 import { useOrChrome } from "../components/shell/orChrome";
+import { SystemBar } from "../components/shell/SystemBar";
 import { useSiriImport } from "../features/SiriInbox";
 import { useCaptureNote } from "../features/useCaptureNote";
 import { useFilingReminder } from "../features/FilingReminder";
@@ -14,6 +15,7 @@ import { Platform, View } from "react-native";
 import { AppLockCover, useAppLock, useScreenCover } from "../features/AppLock";
 import { usePendingBuilds } from "../features/PendingBuilds";
 import { useFeedRefresh } from "../features/schedule/useFeedRefresh";
+import { useAppearance } from "../features/useAppearance";
 import { useBounceGuard } from "../features/useBounceGuard";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
@@ -101,12 +103,16 @@ function Layout() {
   // U4.2 fix (S-086): while a screen of the OR tab is in front with OR-dim on, the status bar follows OR-dim, so its
   // text stays light over the dim ground even when Gas itself is drawn light (components/shell/orChrome.ts).
   const { chrome } = useOrChrome();
+  // C2.5: what iOS draws itself follows Gas's own light or dark.
+  useAppearance();
   // S-409 to S-416: a second tap on what the first one moved, replaced or opened does nothing.
   const bounceGuard = useBounceGuard();
   useEffect(() => {
     if (preferencesLoaded) hideSplash();
   }, [preferencesLoaded]);
   return (
+    // C2.5: the system's own bar items, where this phone and its settings have them (components/ui/BarSystem.tsx).
+    <SystemBar>
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} {...bounceGuard}>
       <ThemeProvider value={theme}>
         <StatusBar style={chrome.dark ? "light" : "dark"} />
@@ -123,5 +129,6 @@ function Layout() {
         <AppLockCover />
       </ThemeProvider>
     </GestureHandlerRootView>
+    </SystemBar>
   );
 }

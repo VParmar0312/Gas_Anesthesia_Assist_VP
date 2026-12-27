@@ -76,8 +76,9 @@ test("U2.3 (D-60): purple and rose appear only where they mean Suggested, crisis
     "features/Discovery.tsx": 3,
     // Tab bar: the OR tab's crisis icon (t.danger).
     "app/(tabs)/_layout.tsx": 1,
-    // iPhone native tabs: the OR tab's crisis icon tint, selected colour and selected label (t.danger).
-    "components/shell/NativeShellTabs.ios.tsx": 3,
+    // iPhone native tabs: the OR tab's selected symbol and selected label (t.danger). C2.5 (T-C2.5), table procedure: was 3;
+    // the third tinted the picture the symbol replaced.
+    "components/shell/NativeShellTabs.ios.tsx": 2,
     // AdaptiveSlider: a typed value out of range, border and message (t.danger). Owner question (U2.3): kept rose by
     // default, like Appear's error alert.
     "components/ui/AdaptiveSlider.tsx": 2,

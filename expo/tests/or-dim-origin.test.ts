@@ -93,7 +93,8 @@ test("S-216: a tool page draws under the OR-origin palette, and so does its bar,
   const provider = fileText("components/shell/OrOriginPalette.tsx").replace(/\s+/g, " ");
   assert.ok(
     provider.includes(
-      "export function useBarPalette() { const t = useTheme(); const navigation = useNavigation(); useLayoutEffect(() => { navigation.setOptions(barColours(t)); }, [navigation, t]); }",
+      // C2.5 (T-C2.5), table procedure: was `navigation.setOptions(barColours(t))`; the iPhone's ground and status-bar ink go with them.
+      'export function useBarPalette() { const t = useTheme(); const clear = useSystemBar(); const navigation = useNavigation(); useLayoutEffect(() => { navigation.setOptions({ ...barColours(t), ...(Platform.OS === "ios" ? { ...barGround(t, clear), ...statusInk(t) } : null) }); }, [navigation, t, clear]); }',
     ),
   );
   const stack = fileText("components/ui/MotionStack.tsx").replace(/\s+/g, " ");

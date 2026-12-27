@@ -16,6 +16,7 @@ import React, {
 } from "react";
 import { Keyboard, type ScrollView, type TextInput, type View } from "react-native";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
+import { scrollY } from "../utils/barOffset";
 
 /** The DOM members React Native's nodes have and its types leave out. */
 type Rect = { top: number; bottom: number };
@@ -81,7 +82,7 @@ export function NumberFields({ scroll, top = 0, children }: PropsWithChildren<{ 
         const head = Math.max(frame.top, top) + MARGIN;
         const foot = Math.min(frame.bottom, Keyboard.metrics()?.screenY ?? Infinity) - MARGIN;
         const by = at.bottom > foot ? at.bottom - foot : Math.max(Math.min(0, at.top - head), at.bottom - foot);
-        if (Math.abs(by) >= 1) view.scrollTo({ y: Math.max(0, frame.top - content.top + by), animated: !reduced });
+        if (Math.abs(by) >= 1) view.scrollTo({ y: scrollY(frame.top - content.top + by, top, frame.top), animated: !reduced });
       },
     }),
     [fields, scroll, top, reduced],

@@ -16,6 +16,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import { ScrollView } from "./ScrollView";
 import { Pressable } from "../../features/Pressable";
@@ -32,8 +34,12 @@ import { BottomTabBarHeightContext } from "expo-router/tabs";
 import { Icon } from "./Icon";
 import Constants from "expo-constants";
 import { feedbackInHeader } from "../../content/feedback";
-import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown } from "../../content/routes";
+import { BACK_ITEM, barItems, type BarAction, type BarItemSpec } from "../../content/barItems";
+import { headerCrisisOnRoot, headerPrefsOnRoot, headerRightShown, isCrisisScreen, TAB_ROOTS } from "../../content/routes";
 import { BarBack } from "./BarBack";
+import { barGround, SystemItems, useSystemBar } from "./BarSystem";
+import { useBarEdge } from "./useBarEdge";
+import { useHeld, useHeldItems } from "./useHeldItems";
 import { NativeTabBar } from "./NativeTabBar";
 import { Button, DOCKED_TEXT_MAX_SCALE, DockedTextScale } from "./Button";
 import { BAR_EDGE_INSET, s } from "./styles";
@@ -45,6 +51,8 @@ import { useKeyboardHeight } from "../../features/KeyboardDone";
 import { NumberFields } from "../../features/NumberFields";
 import { REVEAL_MARGIN, useFieldInView } from "../../features/useFieldInView";
 import { useReducedMotion } from "./useReducedMotion";
+import { fromRest, restsBelowBar, scrollY } from "../../utils/barOffset";
+import { createSlot, type Slot } from "../../utils/slot";
 import { otherTabOpened, type TabsState } from "../../utils/tabsCopy";
 
 // U1.4 (S-074): one file per component; this file keeps the screen frame and re-exports the kit, so every
@@ -128,26 +136,7 @@ export const useScreenPlace = () => useContext(PlaceContext);
  * U1.8 (Y-11): the bar's right-hand controls. Screen hands this slot a fresh copy on every render, and the bar reads it
  * here, so `actions` (a new element on every render) never re-runs setOptions, which would re-render without end.
  */
-type BarSlot = {
-  get: () => React.ReactNode;
-  set: (node: React.ReactNode) => void;
-  subscribe: (listener: () => void) => () => void;
-};
-function createBarSlot(): BarSlot {
-  let node: React.ReactNode = null;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => node,
-    set: (next) => {
-      node = next;
-      listeners.forEach((l) => l());
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
-}
+type BarSlot = Slot<React.ReactNode>;
 /** The in-page screen title's letter spacing (pt per character); its word-fit cap counts it (useTitleFit, S-131). */
 const TITLE_TRACKING = -0.7;
 
@@ -155,6 +144,15 @@ function BarRight({ slot }: { slot: BarSlot }) {
   const node = useSyncExternalStore(slot.subscribe, slot.get, slot.get);
   // The iOS bar sets its own margins; the web bar puts its right-hand items at the edge.
   return <View style={{ paddingRight: BAR_EDGE_INSET }}>{node}</View>;
+}
+/**
+ * C2.5: the solid bar's lower edge, once the page has scrolled under it: a dark card is 1.08:1 from the dark bar, so without
+ * a line the two run together. It alone is drawn again when the page leaves its top. A clear bar has the system's own edge.
+ */
+function BarEdge({ scrolled }: { scrolled: Slot<boolean> }) {
+  const t = useTheme();
+  if (!useSyncExternalStore(scrolled.subscribe, scrolled.get, scrolled.get)) return null;
+  return <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 1, backgroundColor: t.line }} />;
 }
 /**
  * S-314: a push into a tab from a page outside the tabs (Crisis from a tool, a drug or a case) opens a second copy of the
@@ -169,6 +167,12 @@ function closeTabsCopy(navigation: Nav): boolean {
   copy.goBack();
   return true;
 }
+/**
+ * What an item is for the system's bar, without its press. Nor `selected`: iOS fills a disc behind such an item, and a saved
+ * page's star was louder than Crisis. The filled star, its ink and "Remove favorite" say it.
+ */
+const asSpec = ({ onPress: _press, busy: _busy, selected: _selected, ...what }: BarAction): BarItemSpec => what;
+
 export function Screen({
   title,
   subtitle,
@@ -178,6 +182,7 @@ export function Screen({
   crisis = true,
   onBack,
   actions,
+  barActions,
   onRefresh,
   steady = false,
 }: {
@@ -193,6 +198,11 @@ export function Screen({
   onBack?: () => void;
   /** S-008 (packet 008): page actions as icons in the bar (favourite), instead of full-width buttons. */
   actions?: React.ReactNode;
+  /**
+   * C2.5: the same actions as data, for the system's own bar items: what is to be seen of them now, so nothing (null) for one
+   * that is hidden while the phone is locked or its store is read. Every page with `actions` gives them.
+   */
+  barActions?: readonly (BarAction | null | undefined)[];
   /** K-34: pull to refresh, for a screen whose content is read from elsewhere (a calendar feed). */
   onRefresh?: () => Promise<unknown>;
   /** S-529: on iOS, what is in view stays where it is when something above it grows, shrinks or goes. */
@@ -210,6 +220,12 @@ export function Screen({
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   // Inside the JavaScript tab bar the bar itself clears the home indicator; elsewhere (the root stack, the native tabs,
   // whose own safe area includes their floating bar) the pinned footer does.
+  // C2.5: the system's own bar items on a clear bar, or the React controls on the solid one: one answer for both. A crisis
+  // page keeps the solid bar.
+  const clear = useSystemBar() === true && !isCrisisScreen(route.name);
+  // How much of the page a clear bar stands over: iOS puts the page below it by its scroll offset (utils/barOffset.ts).
+  const over = clear ? headerHeight : 0;
+  const { edge, dragged } = useBarEdge(t, clear);
   const inJsTabs = useContext(BottomTabBarHeightContext) !== undefined;
   // C2.R: over the native tab bar the pinned button keeps the 8 pt under it that it has above it (it stood on the bar).
   const overBar = useContext(NativeTabBar) ? 8 : 0;
@@ -245,7 +261,7 @@ export function Screen({
         let by = y + h > bottom ? y + h - bottom : 0;
         if (y - by < top) by = y - top;
         if (Math.abs(by) < 1) return;
-        scroll.scrollTo({ y: Math.max(0, sy - cy + by), animated: band.current.animated });
+        scroll.scrollTo({ y: scrollY(sy - cy + by, headerHeight, sy), animated: band.current.animated });
       })),
     );
   }, [headerHeight]);
@@ -262,18 +278,18 @@ export function Screen({
         if (!node || !at) return;
         typed.leave();
         const bar = Math.max(0, headerHeight - at.frame.top);
-        // No further than a finger can scroll: iOS does not stop there by itself (scrollToOverflowEnabled below). In the tabs,
-        // where iOS adds the bars' room at the foot; on a page of the root stack it does not, and nothing calls this there.
+        // No further than a finger can scroll: iOS does not stop there by itself (scrollToOverflowEnabled below). That is so
+        // where iOS adds the bars' room at the foot: in the tabs, and on every page under a clear bar. On a page of the root
+        // stack under a solid bar it adds none, and this is too far by `under`, which is 0 over a footer.
         const most = at.content.height - at.frame.height + band.current.under;
         const y = Math.min(node.getBoundingClientRect().top - at.content.top - bar - REVEAL_MARGIN, most);
-        at.scroll.scrollTo({ y: Math.max(0, y), animated: band.current.animated });
+        at.scroll.scrollTo({ y: scrollY(y, headerHeight, at.frame.top), animated: band.current.animated });
       },
       fits: (node, spare) => {
         const at = boxes(), box = node?.getBoundingClientRect();
-        if (!spare || !at || !box?.height || at.content.top < at.frame.top) return false;
         // iOS moves the page below the stack's bar only after its first layout, and the bar's height is a guess until
         // then: everything still reads too high.
-        if (!headerHeight || at.frame.top < headerHeight) return false;
+        if (!spare || !at || !box?.height || !restsBelowBar(at.content.top, headerHeight, at.frame.top)) return false;
         const gone = spare.getBoundingClientRect().height + s.screen.gap;
         return box.bottom - gone <= at.frame.bottom - band.current.under;
       },
@@ -299,16 +315,17 @@ export function Screen({
   const titleProps = useRoleProps("screenTitle");
   // C1.3 (S-131): from AX1 a title whose longest word is wider than the page is drawn a little smaller, never split.
   const titleFit = useTitleFit(title, TITLE_TRACKING);
-  const [slot] = useState(createBarSlot);
+  const [slot] = useState(() => createSlot<React.ReactNode>(null));
   // S-009 (04 §3): the title sits in the page; the bar shows it once it has scrolled away. This hook alone sets
   // headerTitle (MotionStack's default is ""), so re-running the bar's options never blanks a title already shown.
   const titleScroll = useTitleOnScroll(title);
   // C2.5 (S-122): the title says where its last line ends, so the bar never shows it beside a line still on the page.
-  const titleLayout = useTitleLayout();
-  const onBackRef = useRef(onBack);
-  useLayoutEffect(() => {
-    onBackRef.current = onBack;
-  });
+  const titleLayout = useTitleLayout(over);
+  const [scrolled] = useState(() => createSlot(false));
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    titleScroll.onScroll?.(e);
+    scrolled.set(fromRest(e.nativeEvent.contentOffset.y, over) > 0);
+  };
   const hasOnBack = onBack !== undefined;
   // The stack draws its own Back only above another screen in the same stack. Ask this stack alone: canGoBack() also
   // asks the tabs (which answer yes on every tab but Today), so a screen opened first in another tab's stack (Plan's
@@ -319,8 +336,8 @@ export function Screen({
   // button is its way into Preferences), no header Crisis (D-74) and, outside tester builds, no Feedback; a tester
   // build keeps the bar for Feedback. Decided from the path while this screen is in front, so a screen pushed over
   // Today never redraws Today's bar mid-transition. The page then keeps the top inset the bar covered (iOS status bar).
-  const [openedOn, setOpenedOn] = useState(pathname);
-  if (pathname !== openedOn && navigation.isFocused()) setOpenedOn(pathname);
+  const inFront = () => navigation.isFocused();
+  const openedOn = useHeld(pathname, inFront);
   const bare =
     !back &&
     !onBack &&
@@ -330,49 +347,76 @@ export function Screen({
   // S-160: no right item when the right-hand group (below) would be empty, as on a crisis protocol and the crisis list;
   // iOS 26 draws a glass circle around any headerRight, even an empty one. From openedOn, so a blurred Today or OR never
   // gains a right item from a pushed page's path (S-117); in front, openedOn is the path the group is drawn from.
+  // C2.5: a page's actions count only while there is something of them to see: never on a locked phone, nor before their
+  // store is read.
+  const own = barActions?.filter((x) => x != null);
+  const feedback = feedbackInHeader({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile });
   const hasRight = headerRightShown({
     back,
     crisis,
-    hasActions: actions != null && actions !== false,
-    feedback: feedbackInHeader({ platform: Platform.OS, profile: Constants.expoConfig?.extra?.buildProfile }),
+    hasActions: own ? own.length > 0 : actions != null && actions !== false,
+    feedback,
     path: openedOn,
   });
+  // First in its stack (opened from another tab, or straight from a link): the kit draws Back, which steps back
+  // through the tabs where it can and otherwise opens the app's start, as before U1.8.
+  const ownBack = !!onBack || (back && firstInStack);
+  const leave = () =>
+    onBack
+      ? onBack()
+      : (firstInStack && closeTabsCopy(navigation)) || (router.canGoBack() ? router.back() : router.replace("/"));
+  const leaveRef = useRef(leave);
+  useLayoutEffect(() => {
+    leaveRef.current = leave;
+  });
+  // S-838: iOS draws its Back above any other page of the stack. The crisis list, opened from another tab before OR was, is
+  // the first page of OR's, and the OR tab's own root then stood above it with a Back. A tab's root has none; the Crisis
+  // chip on it is the way to the list again.
+  const tabRoot = !back && (openedOn === "/" || (TAB_ROOTS as readonly string[]).includes(openedOn));
+  // C2.5 (T-C2.5): the same controls as the system's own items (content/barItems.ts), drawn when the bar is clear.
+  const preferences = (more?: object) => () =>
+    router.push({ pathname: "/(tabs)/today/about", params: { from: openedOn, ...more } });
+  // A page first drawn under another one is in front for one pass with that one's path still held: its items wait for its own.
+  const settled = () => inFront() && openedOn === pathname;
+  const rightItems = useHeldItems(
+    barItems<BarItemSpec>({ path: openedOn, back, crisis, actions: own?.map(asSpec) ?? [], feedback }),
+    {
+      ...Object.fromEntries((own ?? []).map((x) => [x.key, x.onPress])),
+      feedback: preferences({ feedback: "1" }),
+      preferences: preferences(),
+      crisis: () => router.push("/(tabs)/or/crisis"),
+    },
+    settled,
+  );
+  const leftItems = useHeldItems(ownBack ? [BACK_ITEM] : [], { back: leave }, settled);
   // U1.8 (Y-11): the stack's own bar (native on iOS) carries Back, and Preferences or Crisis on the right, so the page
   // starts with its title. Swipe-back and the system Back stay on, except where onBack decides where Back goes.
   useLayoutEffect(() => {
-    const onBack = hasOnBack ? () => onBackRef.current?.() : undefined;
-    // First in its stack (opened from another tab, or straight from a link): the kit draws Back, which steps back
-    // through the tabs where it can and otherwise opens the app's start, as before U1.8.
-    const ownBack = !!onBack || (back && firstInStack);
     // U3.8 fix (native feel): on the web the stack's own Back is a bare arrow, so a screen pushed in its stack (the
     // board or the plan review opened from Start a case) showed an arrow while one opened first showed the chevron and
     // "Back". There the kit draws its Back on every back screen; on iOS the system Back (chevron and "Back") stays.
     const webBack = back && Platform.OS === "web";
     const options: NativeStackNavigationOptions = {
       headerShown: true,
-      headerBackVisible: !onBack,
-      gestureEnabled: !onBack,
+      headerBackVisible: !hasOnBack && !tabRoot,
+      gestureEnabled: !hasOnBack,
       headerLeft: ownBack || webBack
         ? () => (
             // The bar is drawn outside a page's own palette (S-216), so Back carries it, as the right-hand group does.
             <PaletteContext.Provider value={t}>
-              <BarBack
-                onPress={() =>
-                  onBack
-                    ? onBack()
-                    : (firstInStack && closeTabsCopy(navigation)) ||
-                      (router.canGoBack() ? router.back() : router.replace("/"))
-                }
-              />
+              <BarBack onPress={() => leaveRef.current()} />
             </PaletteContext.Provider>
           )
         : undefined,
       headerRight: hasRight ? () => <BarRight slot={slot} /> : undefined,
       // U2.6: no empty bar (bare, above).
       ...(bare ? { headerShown: false } : null),
+      // C2.5: the ground goes with the items: none behind the system's own, the solid one behind the React controls.
+      ...(Platform.OS === "ios" ? { ...barGround(t, clear), scrollEdgeEffects: edge } : null),
+      ...(clear ? { headerLeft: undefined, headerRight: undefined } : null),
     };
     navigation.setOptions(options);
-  }, [navigation, hasOnBack, back, firstInStack, router, slot, bare, hasRight, t]);
+  }, [navigation, hasOnBack, back, ownBack, tabRoot, slot, bare, hasRight, clear, edge, t]);
   // The web tab title and the iOS long-press Back menu name the screen.
   useLayoutEffect(() => {
     navigation.setOptions({ title });
@@ -463,6 +507,14 @@ export function Screen({
     if (navigation.isFocused()) slot.set(right);
   });
   return (
+    <>
+    {/* A toolbar turns the bar on, so none where the page has no bar (S-006). */}
+    {clear && !bare ? (
+      <>
+        <SystemItems placement="left" items={leftItems} />
+        <SystemItems placement="right" items={rightItems} />
+      </>
+    ) : null}
     <SafeAreaView
       // The stack's bar draws under the status bar, so the page keeps only the side insets.
       edges={["left", "right"]}
@@ -472,7 +524,8 @@ export function Screen({
         // U4.6 fix 8 (web fallback): the web has no avoiding view, so a keyboard's height is the same padding.
         style={{ flex: 1, paddingBottom: Platform.OS === "web" ? keyboard : 0 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={headerHeight}
+        // C2.5: under a clear bar the page starts at the top of the screen, so nothing is above it.
+        keyboardVerticalOffset={headerHeight - over}
       >
         <FooterContext.Provider value={setFooter}>
           <PlaceContext.Provider value={place}>
@@ -484,7 +537,15 @@ export function Screen({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={s.screen}
             {...titleScroll}
+            onScroll={onScroll}
             {...typed.props}
+            // After typed.props, whose own handler still runs.
+            onScrollBeginDrag={typed.props ? () => (typed.props?.onScrollBeginDrag(), dragged()) : undefined}
+            // C2.5: iOS puts the page below a clear bar and clear of the home indicator. In the native tabs it is asked for
+            // under a solid bar too: react-native-screens does so only as a page is mounted, and a prop that then goes away is
+            // React Native's "never", which left the foot of an open page behind the tab bar.
+            contentInsetAdjustmentBehavior={clear || overBar > 0 ? "automatic" : undefined}
+            over={over}
             onLayout={revealSoon}
             // S-625: without it iOS stops a scroll where the content ends, behind the tab bar and the In room bar.
             scrollToOverflowEnabled
@@ -546,6 +607,8 @@ export function Screen({
           </View>
         ) : null}
       </KeyboardAvoidingView>
+      {bare || clear || isCrisisScreen(route.name) ? null : <BarEdge scrolled={scrolled} />}
     </SafeAreaView>
+    </>
   );
 }

@@ -42,8 +42,8 @@ import type { Tone, TypeSize } from "../../constants/theme";
 import { sectionStyle } from "../../content/sectionStyle";
 import { View } from "react-native";
 import { asPoint, bodyLines, keyPoints } from "../../content/bodyLines";
-import { EntryNoteCard, NoteIcon } from "../../features/EntryNote";
-import { FavoriteIcon, FavoriteRefused } from "../../features/FavoriteIcon";
+import { EntryNoteCard, NoteIcon, useNoteItem } from "../../features/EntryNote";
+import { FavoriteIcon, FavoriteRefused, useStarItem } from "../../features/FavoriteIcon";
 import { setupGlanceChips, type SetupGlance } from "../../content/setupGlance";
 import { NumberChip } from "../../components/flow/NumberChip";
 import { QuickLine } from "../../features/QuickLine";
@@ -100,6 +100,7 @@ export default function Detail() {
   const [picked, setMode] = useState<"quick" | "learn">();
   const mode = picked ?? p.mode;
   const drug = drugReferences.find((d) => `drug-${d.id}` === id);
+  const barActions = [useNoteItem(id), useStarItem(id)];
   const images = imagesForBlock(id);
   const blocks = blocksForSetup(id);
   const sheet = cheatSheets.find((c) => c.id === id);
@@ -173,6 +174,7 @@ export default function Detail() {
           <FavoriteIcon id={entry.id} />
         </>
       }
+      barActions={barActions}
     >
       <FavoriteRefused id={entry.id} />
       {/* M-12 (03 §5, tier 1 of a case setup): position and blood loss cut verbatim from the setup's own text. U2.8c fix 5

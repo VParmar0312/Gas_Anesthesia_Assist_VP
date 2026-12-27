@@ -30,8 +30,8 @@ import { RelatedRow, RelatedRows } from "./Discovery";
 import { bodyLines } from "../content/bodyLines";
 import { CITE_KEY } from "../content/citeLabel";
 import { Highlighted } from "./CaseChecklist";
-import { EntryNoteCard, NoteIcon } from "./EntryNote";
-import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
+import { EntryNoteCard, NoteIcon, useNoteItem } from "./EntryNote";
+import { FavoriteIcon, FavoriteRefused, useStarItem } from "./FavoriteIcon";
 import { DoseForWeight } from "./DoseForWeight";
 import { DoseLine, DoseRows } from "./DoseLine";
 import { chipLineIn, drugPage } from "./drugPage";
@@ -197,6 +197,7 @@ export default function DrugDetail(
       route={chip.route}
     />
   ) : null;
+  const barActions = [useNoteItem(id), useStarItem(id)];
   const doseIcon = categoryIcon(page.category, "pill");
   const doses = (
     <>
@@ -278,6 +279,7 @@ export default function DrugDetail(
           <FavoriteIcon id={id} />
         </>
       }
+      barActions={barActions}
     >
       {/* C2.P (papercuts-c2r 12): the line under the title, drawn where Screen draws a subtitle, with no dot or slash left at
           a line's end. Drawn so only; the phone speaks the page's own words. */}

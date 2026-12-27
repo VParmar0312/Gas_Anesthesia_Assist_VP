@@ -4,6 +4,7 @@ import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BAR_EDGE_INSET, BarBack, Button, useTheme } from "../../components/ui";
 import { OrOriginPalette } from "../../components/shell/OrOriginPalette";
+import { statusInk } from "../../components/ui/BarSystem";
 import { WEB_BAR_FIT } from "../../components/ui/MotionStack";
 import { useReducedMotion } from "../../components/ui/useReducedMotion";
 import { typeScale } from "../../constants/theme";
@@ -60,6 +61,7 @@ function AppStoreStack() {
         headerBackTitle: "Back",
         headerStyle: { backgroundColor: t.chrome },
         headerTintColor: t.accent,
+        ...statusInk(t),
         // Y-13: the iOS headline size (17 pt); the web header defaulted to 18 px.
         headerTitleStyle: { color: t.text, fontSize: typeScale.body.size, fontWeight: "600" },
         contentStyle: { backgroundColor: t.bg, paddingLeft: left, paddingRight: right },

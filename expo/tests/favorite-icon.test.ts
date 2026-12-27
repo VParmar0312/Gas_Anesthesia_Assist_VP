@@ -8,7 +8,10 @@ const read = (...p: string[]) => textOf(join(...p));
 
 test("S-008: the star toggles the saved favourite and says which it will do", () => {
   const icon = read("features", "FavoriteIcon.tsx");
-  assert.match(icon, /accessibilityLabel=\{on \? "Remove favorite" : "Save favorite"\}/);
+  // C2.5 (T-C2.5), table procedure: was `accessibilityLabel={on ? … : …}`; the words are the item's, which the native bar
+  // speaks too, and the icon speaks the item's.
+  assert.match(icon, /const on = p\.favorites\.includes\(id\);[\s\S]*?title: on \? "Remove favorite" : "Save favorite",/);
+  assert.match(icon, /const star = useStarItem\(id\);[\s\S]*?accessibilityLabel=\{star\.title\}/);
   assert.match(icon, /await toggleFavorite\(id\)/);
   assert.match(icon, /minWidth: 44,\s*minHeight: 44/);
   assert.match(icon, /if \(locked \|\| !loaded\) return null;/, "hidden while the app is locked (B-14)");

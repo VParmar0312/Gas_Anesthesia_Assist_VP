@@ -18,7 +18,7 @@ import {
 import { AddToCase } from "./case/AddToCase";
 import { ReadingToNotes } from "./case/DoseToNotes";
 import { abgNoteLine } from "../content/caseNow";
-import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused, useStarItem } from "./FavoriteIcon";
 const fields = {
   gas: [
     ["ph", "Arterial pH", "pH units"],
@@ -44,6 +44,7 @@ const fields = {
   ],
 };
 export default function AcidBase() {
+  const star = useStarItem("abg");
   const [values, setValues] = useState<Record<string, string>>({}),
     [model, setModel] = useState<string>(compensationModes[0]),
     [results, setResults] = useState<AcidBaseResult[]>([]),
@@ -70,6 +71,7 @@ export default function AcidBase() {
       subtitle="An educational worksheet, not an autonomous diagnosis."
       back
       actions={<FavoriteIcon id="abg" />}
+      barActions={[star]}
     >
       <FavoriteRefused id="abg" />
       <Badge label="ADULT ARTERIAL SAMPLES" />

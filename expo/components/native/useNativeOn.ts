@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import { orDim as orDimPalette, increasedContrast } from "../../constants/theme";
@@ -7,29 +7,24 @@ import { usePreference } from "../../services/data";
 import { useStaticScope } from "../ui/StaticScope";
 import { useGlove, useTheme } from "../ui/theme";
 import { useReducedMotion } from "../ui/useReducedMotion";
+import { createSlot } from "../../utils/slot";
 
 const has = (module: string) => requireOptionalNativeModule(module) != null;
 
-/** iOS Reduce Transparency, live. Starts true so no glass is drawn before the setting is first known. */
-let known: boolean | null = null;
+/**
+ * iOS Reduce Transparency, live. Starts true so no glass is drawn before the setting is first known. C2.5: every surface is
+ * told in one go, so a page's items and its bar's ground never answer differently, even for one frame.
+ */
+const reduced = createSlot(true);
 function useReduceTransparency(): boolean {
-  const [reduced, setReduced] = useState(known ?? true);
   useEffect(() => {
-    let live = true;
-    const set = (v: boolean) => {
-      known = v;
-      if (live) setReduced(v);
-    };
     void AccessibilityInfo.isReduceTransparencyEnabled()
-      .then(set)
+      .then(reduced.set)
       .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener("reduceTransparencyChanged", set);
-    return () => {
-      live = false;
-      sub.remove();
-    };
+    const sub = AccessibilityInfo.addEventListener("reduceTransparencyChanged", reduced.set);
+    return () => sub.remove();
   }, []);
-  return reduced;
+  return useSyncExternalStore(reduced.subscribe, reduced.get, reduced.get);
 }
 
 /**

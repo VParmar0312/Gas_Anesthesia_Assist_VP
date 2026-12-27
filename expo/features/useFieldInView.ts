@@ -2,6 +2,7 @@ import { type ComponentRef, type RefObject, useLayoutEffect, useMemo, useRef } f
 import { type GestureResponderEvent, PixelRatio, Platform, type ScrollView, TextInput } from "react-native";
 import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { typeScale } from "../constants/theme";
+import { scrollY } from "../utils/barOffset";
 
 /** The space kept between what is brought into view and the edges of what can be seen of the page. */
 export const REVEAL_MARGIN = 8;
@@ -81,7 +82,7 @@ export function useFieldInView({ scroll, top, band }: {
       let by = Math.max(0, span.bottom - foot);
       if (span.top - by < head) by = span.top - head;
       if (Math.abs(by) < 1) return;
-      view.scrollTo({ y: Math.max(0, frame.top - content.getBoundingClientRect().top + by), animated: band.current.animated });
+      view.scrollTo({ y: scrollY(frame.top - content.getBoundingClientRect().top + by, top, frame.top), animated: band.current.animated });
     };
     // After the layout the event caused.
     const soon = (typing: boolean) => {

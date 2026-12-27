@@ -97,6 +97,11 @@ export function screen(file: string, data: Data, modules: Record<string, object>
       const own = slots;
       return [own[i], (x: unknown) => void (own[i] = typeof x === "function" ? x(own[i]) : x)];
     },
+    useReducer: (next: (was: unknown, action: unknown) => unknown, v: unknown) => {
+      const i = keep(() => v);
+      const own = slots;
+      return [own[i], (action: unknown) => void (own[i] = next(own[i], action))];
+    },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
     useMemo: (f: () => unknown, deps: unknown[]) => (asReact ? memo(f, deps) : f()),
     useId: () => slots[keep(() => `:r${ids++}:`)],

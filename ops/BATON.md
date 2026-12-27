@@ -13,14 +13,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Field | Value |
 |---|---|
 | Held by | Claude on the Mac (UltraCode craft program), craft session C2, round 4 under way |
-| Updated | 2026-12-26 UTC, during round 4 |
+| Updated | 2026-12-27 UTC, rounds 4 and 5 under way |
 | Branch | claude/craft-c2 |
 | Last pushed commit | the commit this file is in, on the branch only; `main` is still at a36de369 |
 | Last reviewed commit | a36de369. 49d747dc passed its own critic, an adversarial reviewer and the lead's read; the round's whole-diff read is still to come |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at f6fa6d0d (tests 4,362). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
-| Row in hand | T-C2.7 (signatures): committed in this commit, its simulator checks still open (S-050: tick one item, collapse, compare heights; the rounded numeral face). T-C2.5 (native bars): first half committed (49d747dc), second half with a builder for one last fault: on iOS 26 the clear bar keeps the old light or dark look after an appearance change (cause: hard scroll edges) |
-| Next step | Read and commit T-C2.5's second half (scratch/ultracode/c2/patch/c2-5b.patch, over this commit), then T-C2.6 (splash), then one Release build on the simulators for the native checks. After C2: K1 (typed text and privacy), which must close before Build A |
-| Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-5b (builder at work), c2-7 (finished, to be removed) and c2-5p (a throwaway probe, never to be merged); briefs scratch/ultracode/c2/c2-5b-lead.md, c2-6-lead.md; ops/audits/craft-c2/fix-workflow.js is a running script, not a record |
+| Starting checks | `npm run check` in expo/: exit 0, 4,443 of 4,443 at T-C2.5 second half. Last gate GREEN 13 of 13 at 44d2e341. S-574's stopwatch test fails when the Mac is loaded or on an empty battery (1,012 to 1,338 ms against 1,000), on old and new code alike: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build (expo-updates copies bspatch.c then). CI is red on main (S-826) |
+| Row in hand | T-C2.5 (native bars): both halves committed, switched on; appearance matrix right in 33 of 33 Release pictures on iPhone SE and 17 Pro (26.2) and 18 Pro Max (27.2). T-C2.7 committed (44d2e341). S-166 (cut tab labels on a cold start) is NOT fixed: 5 of about 95 starts on the SE |
+| Next step | Commit T-C2.6 (scratch/ultracode/c2/patch/c2-6.patch, reviewed), gate, the rest of the native checks on the Release app (Crisis taps, 60 cold starts, Reduce Transparency, swipe back), S-166, then the whole-diff read and `main`. After C2: K1, which must close before Build A |
+| Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-5b, c2-6 (finished), c2-7 and c2-5p (throwaway, ACGME switched off, never to be merged); Release apps and scripts in scratch/ultracode/c2/release. A Release build opens the live ACGME site on /file, whatever the mock variable says: bundle simulator builds with release/tree.sh and bundle.sh |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

@@ -9,7 +9,8 @@ import { useNavigation } from "expo-router";
 import { useTheme } from "../components/ui/theme";
 import { useRoleProps, useRoleStyle, useTitleFit } from "../components/ui/Txt";
 import { keepSigns } from "../utils/highlight";
-import { useTitleBottom, useTitleLayout, useTitleMoved } from "./titleBottom";
+import { useTitleBottom, useTitleLayout, useTitleMoved, useTitleOver } from "./titleBottom";
+import { fromRest } from "../utils/barOffset";
 
 /**
  * S-335: the v1 screens' Text. A comparison sign holds to its number ("< 50 kg"), so no line ends in the sign alone.
@@ -49,10 +50,13 @@ export function V1Title({ title }: { title: string }) {
 export function useTitleOnScroll(title: string) {
   const navigation = useNavigation();
   const shown = useRef(false);
-  const offset = useRef(0);
+  // C2.5: from the page's rest, as each scroll event found it: 0 until the first. iOS need not send one for a page at rest,
+  // whose offset under a clear bar is minus the bar's height; the title stood in the bar over the one on the page.
+  const scrolled = useRef(0);
   const bottom = useTitleBottom();
+  const over = useTitleOver();
   const settle = useCallback(() => {
-    const show = offset.current > (bottom() ?? TITLE_SCROLL_Y);
+    const show = scrolled.current > (bottom() ?? TITLE_SCROLL_Y);
     // Only on crossing the line, so scrolling does not re-render the header on every frame.
     if (show === shown.current) return;
     shown.current = show;
@@ -61,10 +65,10 @@ export function useTitleOnScroll(title: string) {
   useTitleMoved(settle);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      offset.current = e.nativeEvent.contentOffset.y;
+      scrolled.current = fromRest(e.nativeEvent.contentOffset.y, over());
       settle();
     },
-    [settle],
+    [over, settle],
   );
   // S-418: a page put in this one's place in the same tab starts at its top, so this title must not stay in the bar.
   useEffect(

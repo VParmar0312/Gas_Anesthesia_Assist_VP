@@ -4,6 +4,7 @@ import { Notice, useTheme } from "../components/ui";
 import { Icon } from "../components/ui/Icon";
 import { preferencesStore, toggleFavorite, useStore } from "../services/data";
 import { feel } from "../services/haptics";
+import type { BarAction } from "../content/barItems";
 import { useLock } from "./AppLock";
 import { refusedText } from "./case/undoDelete";
 
@@ -28,37 +29,59 @@ export function FavoriteRefused({ id }: { id: string }) {
 }
 
 /**
- * S-008 (packet 008: "header icons for favourite and note, no full-width buttons"): a star in the page's top row.
- * Filled when the page is saved. Hidden while the app is locked (B-14), like the full-width button it replaces.
+ * C2.5: the page's star, for the React icon below and for the system's own bar item (Screen's `barActions`): what it says,
+ * whether the page is saved and what a press does. Null while the app is locked (B-14) and until the saved pages are read.
  */
-export function FavoriteIcon({ id }: { id: string }) {
-  const t = useTheme();
+export function useStarItem(id: string): BarAction | null {
   const { data: p, loaded } = useStore(preferencesStore);
   const { locked } = useLock();
   const [busy, setBusy] = useState(false);
   if (locked || !loaded) return null;
   const on = p.favorites.includes(id);
+  return {
+    key: "star",
+    title: on ? "Remove favorite" : "Save favorite",
+    hint: "Saved pages show at the foot of Today and in Library's Favorites.",
+    icon: on ? "star.fill" : "star",
+    iconOnly: true,
+    selected: on,
+    tint: on ? "accent" : undefined,
+    busy,
+    onPress: async () => {
+      if (busy) return;
+      setBusy(true);
+      setRefused("", "");
+      try {
+        await toggleFavorite(id);
+        feel("draftSaved");
+      } catch (e) {
+        feel("saveFailed");
+        setRefused(id, refusedText(e));
+      } finally {
+        setBusy(false);
+      }
+    },
+  };
+}
+
+/**
+ * S-008 (packet 008: "header icons for favourite and note, no full-width buttons"): a star in the page's top row.
+ * Filled when the page is saved. Hidden while the app is locked (B-14), like the full-width button it replaces.
+ */
+export function FavoriteIcon({ id }: { id: string }) {
+  const t = useTheme();
+  const star = useStarItem(id);
+  if (!star) return null;
+  const { selected: on, busy } = star;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={on ? "Remove favorite" : "Save favorite"}
+      accessibilityLabel={star.title}
       accessibilityState={{ selected: on, busy }}
-      accessibilityHint="Saved pages show at the foot of Today and in Library's Favorites."
+      accessibilityHint={star.hint}
       disabled={busy}
       hitSlop={4}
-      onPress={async () => {
-        setBusy(true);
-        setRefused("", "");
-        try {
-          await toggleFavorite(id);
-          feel("draftSaved");
-        } catch (e) {
-          feel("saveFailed");
-          setRefused(id, refusedText(e));
-        } finally {
-          setBusy(false);
-        }
-      }}
+      onPress={star.onPress}
       style={({ pressed }) => ({
         minWidth: 44,
         minHeight: 44,

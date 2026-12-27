@@ -210,7 +210,10 @@ test("U2.6 fix 2: a screen bar with nothing in it (Today outside tester builds) 
   assert.match(kit, /\.\.\.\(bare \? \{ headerShown: false \} : null\),/);
   assert.match(kit, /paddingTop: bare \? insets\.top : 0/);
   // The path follows the screen only while it is in front, so a push over Today never redraws its bar.
-  assert.match(kit, /if \(pathname !== openedOn && navigation\.isFocused\(\)\) setOpenedOn\(pathname\);/);
+  // C2.5 (T-C2.5), table procedure: was `if (pathname !== openedOn && navigation.isFocused()) setOpenedOn(pathname);` while
+  // drawing, where isFocused() can still give the last page's answer; useHeld asks it in a layout effect.
+  assert.match(kit, /const inFront = \(\) => navigation\.isFocused\(\);\s*const openedOn = useHeld\(pathname, inFront\);/);
+  assert.match(fileText("components/ui/useHeldItems.ts"), /export function useHeld<T>\(now: T, inFront: \(\) => boolean, less: \(held: T\) => T = \(held\) => held, first: T = now\): T \{[\s\S]*?useLayoutEffect\(\(\) => \{\s*const next = inFront\(\) \? now : less\(kept\);\s*if \(next !== kept\) keep\(next\);\s*\}\);\s*return less\(kept\);/);
 });
 
 test("U2.6b: Pace and This week wrap by their own words, so no word breaks mid-way at the largest sizes", () => {

@@ -58,7 +58,7 @@ const MISSING: Record<NativeFallback, Partial<NativeEnv>> = {
   staticScope: { staticScope: undefined },
 };
 
-test("C1.1: the registry lists every native surface of Build A, and every one is off until its unit", () => {
+test("C1.1: the registry lists every native surface of Build A, and every one is off until its unit; the bar's items are on (C2.5)", () => {
   assert.deepEqual(nativeFeatures, [
     "glass",
     "keepAwake",
@@ -71,8 +71,10 @@ test("C1.1: the registry lists every native surface of Build A, and every one is
     "gasSystem",
   ]);
   for (const f of nativeFeatures) {
-    assert.equal(NATIVE[f].on, false, `${f} is off`);
-    assert.equal(nativeOn(f, env()), false, `${f}: off on the newest iPhone with every module`);
+    // C2.5 (T-C2.5), table procedure: was false for every one.
+    const on = f === "barItems";
+    assert.equal(NATIVE[f].on, on, `${f} is ${on ? "on" : "off"}`);
+    assert.equal(nativeOn(f, env()), on, `${f}: ${on ? "on" : "off"} on the newest iPhone with every module`);
     assert.ok(Number.isInteger(NATIVE[f].minIOS) && NATIVE[f].minIOS >= 0, `${f}: minIOS`);
     assert.match(NATIVE[f].module, /^[A-Z]\w+$/, `${f}: a module name`);
   }

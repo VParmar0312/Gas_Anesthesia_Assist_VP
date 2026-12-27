@@ -39,8 +39,8 @@ export type BarItem = {
   icon?: string;
   /** Draws the icon alone, with `title` as its spoken name. Without an `icon` the word is drawn. */
   iconOnly?: boolean;
-  /** danger: the palette's danger ink, for Crisis. Left out, the bar's own tint. */
-  tint?: "danger";
+  /** The palette's ink of that name: danger for Crisis, accent for a page that has a note or is saved. Left out, the bar's own. */
+  tint?: "danger" | "accent";
   /** Spoken after the name. */
   hint?: string;
   /** On now, as a favourite is; spoken and drawn as the system does. */

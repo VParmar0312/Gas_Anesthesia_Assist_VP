@@ -1,17 +1,17 @@
 /**
  * C1.1 (T-C1.1, craft design rule 11): the one list of native surfaces Build A carries, and the one question a
- * component asks before it draws one. Each surface has a build switch (off until the unit that turns it on has
- * passed its simulator check), the lowest iOS it is drawn on, the name its native module registers under (read from
+ * component asks before it draws one. Each surface has a build switch (to be committed on only once the unit that turns
+ * it on has passed its simulator check), the lowest iOS it is drawn on, the name its native module registers under (read from
  * the installed package, cited per entry) and the settings under which the React twin is drawn instead.
  *
  * Like content/shell.ts this file imports nothing: the caller hands over Platform.OS, the iOS version, the
  * optional-module lookup and the settings, so the table is tested without a phone (tests/native-registry.test.ts).
  */
 
-/** Build switches. Every one is off in C1.1: no screen draws a native surface from this list yet. */
+/** Build switches. One may be committed on only when a screen draws its surface and its simulator run has passed. */
 export const NATIVE_GLASS: boolean = false; // C3.7 (spike S5)
 export const NATIVE_KEEP_AWAKE: boolean = false; // C5.4
-export const NATIVE_BAR_ITEMS: boolean = false; // C2.5 (spike S2)
+export const NATIVE_BAR_ITEMS: boolean = true; // C2.5 (spike S2): components/shell/SystemBar.ios.tsx
 export const NATIVE_PREVIEW_LINK: boolean = false; // C3.5 (spike S4: never on a private row)
 export const NATIVE_DATE_FIELD: boolean = false; // S-202
 export const NATIVE_IMAGE_EFFECTS: boolean = false; // C3 (replace, draw on; the kit's bounce is expo-symbols', components/ui/Symbol.ios.tsx)
@@ -58,7 +58,9 @@ export const NATIVE = {
   // expo-router's Stack.Toolbar: node_modules/expo-router/build/toolbar/native.ios.js:37. The bar with no background is
   // iOS 26. The React twin on its solid bar stays for glove mode, OR-dim and increased contrast (craft program §3.3) and
   // for Reduce Transparency (spike S2). C2.5 (S-850): OR-dim falls back on a dark system too, where S2 fell back on a
-  // light one only, so the OR tab has one kind of bar however OR-dim came on.
+  // light one only, so the OR tab has one kind of bar however OR-dim came on. The lookup does not tell Build A from an
+  // older binary, whose expo-router registers the same module: the runtime string (2.0.0-n1, S-843) keeps this JavaScript
+  // away from those, and the minimum of iOS 26 guards the look.
   barItems: {
     on: NATIVE_BAR_ITEMS,
     minIOS: 26,

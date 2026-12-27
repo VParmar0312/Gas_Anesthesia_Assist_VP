@@ -17,13 +17,25 @@ export type BarItemSpec = {
   /** An SF Symbols name. */
   icon?: string;
   iconOnly?: boolean;
-  tint?: "danger";
+  /** danger: Crisis. accent: the page has a note, or is saved. */
+  tint?: "danger" | "accent";
+  /** Spoken after the name. */
+  hint?: string;
+  /** On now, as a saved page's star is: for the React icon. Screen leaves it out of what the system draws. */
+  selected?: boolean;
 };
+/**
+ * A page's own action (the note, the star) as the bar draws it: what it is, and its press. `busy`, while the press before is
+ * being saved, is no part of what the item is: told to iOS, it would make every button of the bar anew, twice for one press.
+ */
+export type BarAction = BarItemSpec & { onPress: () => void; busy?: boolean };
 
 /** The items every screen shares. The icons are the kit's own (components/ui/Icon.tsx: feedback, settings). */
 export const FEEDBACK_ITEM = { key: "feedback", title: "Feedback", icon: "message", iconOnly: true } as const satisfies BarItemSpec;
 export const PREFERENCES_ITEM = { key: "preferences", title: "Preferences", icon: "gearshape", iconOnly: true } as const satisfies BarItemSpec;
 export const CRISIS_ITEM = { key: "crisis", title: "Crisis", tint: "danger" } as const satisfies BarItemSpec;
+/** At the left, on a page iOS draws no Back for: the first of its stack, or one whose Back goes somewhere of its own. */
+export const BACK_ITEM = { key: "back", title: "Back", icon: "chevron.backward", iconOnly: true } as const satisfies BarItemSpec;
 type SharedItem = typeof FEEDBACK_ITEM | typeof PREFERENCES_ITEM | typeof CRISIS_ITEM;
 
 export function barItems<Action extends BarItemSpec>(o: {

@@ -1,6 +1,7 @@
 import React from "react";
 import { Platform } from "react-native";
 import { Stack } from "expo-router";
+import { statusInk } from "./BarSystem";
 import { useTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
 import { typeScale, type Palette } from "../../constants/theme";
@@ -47,6 +48,7 @@ function MotionStack({ children }: { children?: React.ReactNode }) {
         headerShown: false,
         animation: reducedMotion ? "none" : "default",
         ...barColours(t),
+        ...statusInk(t),
         headerTitle: "",
         headerBackTitle: "Back",
         headerShadowVisible: false,

@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { Platform } from "react-native";
 import { typeScale } from "../../constants/theme";
-import { Tabs } from "expo-router";
+import { Tabs, useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NativeShellTabs from "../../components/shell/NativeShellTabs";
 import { chooseShell, NATIVE_SHELL, type Shell } from "../../content/shell";
 import { useClassicShell, useNativeShellPossible } from "../../services/shell";
 import { preferencesStore, useStoreSelect } from "../../services/data";
 import { useOrChrome } from "../../components/shell/orChrome";
+import { statusInk } from "../../components/ui/BarSystem";
 import { Icon, useGlove, useTheme } from "../../components/ui";
 import { crashProbe } from "../../features/dev/crashProbe";
 
@@ -18,6 +19,8 @@ import { crashProbe } from "../../features/dev/crashProbe";
  * D-55: when a case is current, the OR tab is that case, with the Crisis chip above it.
  * U1.8 (Y-11): the shell is chosen once per launch, after preferences load (content/shell.ts), so turning glove mode on
  * or off never swaps the tab bar under an open screen; the JavaScript bar resizes at once, the native one next launch.
+ * C2.5: both bars show the same five pictures: Today a sun, OR a heart trace on its screen, Log a written page (the pencil
+ * is a page's own note).
  */
 export default function Layout() {
   // U2.5 (S-079): throws only in a check build asked to (scripts/safety-net-check.js).
@@ -31,6 +34,11 @@ export default function Layout() {
   // U4.2 fix (S-086): the OR stack draws OR-dim (app/(tabs)/or/_layout.tsx); while any of its screens is in front, this
   // bar takes the same ground, line and tints, so the whole tab has one scheme (components/shell/orChrome.ts).
   const { chrome: dim, room } = useOrChrome();
+  // C2.5 (S-838): for the clock's ink iOS asks this route of the root stack and, over the native tabs, no page inside it.
+  const navigation = useNavigation();
+  useLayoutEffect(() => {
+    if (Platform.OS === "ios") navigation.setOptions(statusInk(dim));
+  }, [navigation, dim]);
   const [shell, setShell] = useState<Shell | null>(null);
   if (shell === null && loaded)
     setShell(chooseShell({ os: Platform.OS, glove, nativeShell: NATIVE_SHELL, classicShell }));
@@ -63,7 +71,7 @@ export default function Layout() {
         name="today"
         options={{
           title: "Today",
-          tabBarIcon: ({ color }) => <Icon name="calendar" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Icon name="today" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -78,7 +86,7 @@ export default function Layout() {
         options={{
           title: "OR",
           tabBarAccessibilityLabel: "OR: your case now, crisis protocols and tools",
-          tabBarIcon: () => <Icon name="heart" size={24} color={room ? dim.danger : t.danger} />,
+          tabBarIcon: () => <Icon name="room" size={24} color={room ? dim.danger : t.danger} />,
           // U4.2 fix (S-086): the bar reads the focused tab's options, so these apply only while OR is in front.
           ...(room
             ? {
@@ -93,7 +101,7 @@ export default function Layout() {
         name="log"
         options={{
           title: "Log",
-          tabBarIcon: ({ color }) => <Icon name="notebook" size={24} color={color} />,
+          tabBarIcon: ({ color }) => <Icon name="log" size={24} color={color} />,
         }}
       />
       <Tabs.Screen

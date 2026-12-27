@@ -9,8 +9,9 @@ const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 // Layout plumbing, hooks and helpers are not components to show on their own.
 // BarBack is the bar's Back, which Screen draws on this page too (S-667). Answers is Choice's `answers` variant (C2.2),
-// asserted below in the two states it has that no other control has.
-const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "Answers", "ScreenFooter", "Txt", "CitationPanel"]);
+// asserted below in the two states it has that no other control has. C2.5 (T-C2.5), table procedure: SystemItems is the same
+// bar's items on an iPhone, which Screen draws on this page too.
+const NOT_SHOWN = new Set(["Screen", "ScrollView", "BarBack", "SystemItems", "Answers", "ScreenFooter", "Txt", "CitationPanel"]);
 
 test("every exported UI component appears in the catalogue", () => {
   const page = read("app/catalogue.tsx");

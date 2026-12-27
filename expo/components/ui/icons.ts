@@ -58,3 +58,6 @@ export { default as SquareCheck } from "lucide-react-native/dist/esm/icons/squar
 export { default as OctagonAlert } from "lucide-react-native/dist/esm/icons/octagon-alert";
 // U3.6 fix pass: the empty selection circle (Check `round`) on the web.
 export { default as Circle } from "lucide-react-native/dist/esm/icons/circle";
+export { default as FileText } from "lucide-react-native/dist/esm/icons/file-text";
+export { default as SquareActivity } from "lucide-react-native/dist/esm/icons/square-activity";
+export { default as Sun } from "lucide-react-native/dist/esm/icons/sun";

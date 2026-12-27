@@ -12,15 +12,24 @@ import { useRoute } from "expo-router";
 type Place = {
   /** Points from the top of the scrolled page to the foot of the title's last line; unset until the first layout. */
   bottom?: number;
+  /** C2.5: how much of the scrolled page a clear bar stands over (utils/barOffset.ts); unset under a solid one. */
+  over?: number;
   /** The bar's hook, told when the title was laid out again. */
   moved?: () => void;
 };
 /** One per mounted screen that scrolls, by its route's key. */
 const places = new Map<string, Place>();
 
-/** onLayout for the in-page title. The title is a child of the scroll view's own content, so `y` is a scroll offset. */
-export function useTitleLayout(): (e: LayoutChangeEvent) => void {
+/**
+ * onLayout for the in-page title. The title is a child of the scroll view's own content, so `y` is a scroll offset. `over`:
+ * how much of the page a clear bar stands over, for the next scroll event to be read by.
+ */
+export function useTitleLayout(over = 0): (e: LayoutChangeEvent) => void {
   const { key } = useRoute();
+  useLayoutEffect(() => {
+    const place = places.get(key);
+    if (place) place.over = over;
+  }, [key, over]);
   return useCallback(
     ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
       const place = places.get(key);
@@ -43,6 +52,12 @@ export function useTitleBottom(): () => number | undefined {
     return () => void places.delete(key);
   }, [key]);
   return useCallback(() => places.get(key)?.bottom, [key]);
+}
+
+/** Reads how much of this screen's page the bar stands over now: 0 under a solid bar. After useTitleBottom. */
+export function useTitleOver(): () => number {
+  const { key } = useRoute();
+  return useCallback(() => places.get(key)?.over ?? 0, [key]);
 }
 
 /**

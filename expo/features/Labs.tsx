@@ -4,14 +4,16 @@ import { Screen, Txt, Notice, Button, CitationPanel } from "../components/ui";
 import { Panel } from "../components/ui/clinical";
 import { labGroups } from "../content/labs";
 import { AddToCase } from "./case/AddToCase";
-import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused, useStarItem } from "./FavoriteIcon";
 export default function Labs() {
   const router = useCaseRouter();
+  const star = useStarItem("labs");
   return (
     <Screen
       title="Labs & interpretation"
       back
       actions={<FavoriteIcon id="labs" />}
+      barActions={[star]}
     >
       <FavoriteRefused id="labs" />
       <Notice caution>

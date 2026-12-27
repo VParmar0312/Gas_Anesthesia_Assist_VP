@@ -496,14 +496,21 @@ test("U4.4 fix 4: the facet note widens the search to every type", () => {
   assert.doesNotMatch(note, /initialKind/);
 });
 
-test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, the Log tab's, not a case setup's clipboard", () => {
+test("U4.4 fix 4 (D-60): a YOUR CASE row has its own slate glyph, not a case setup's clipboard; the Log tab has one glyph on every phone", () => {
   const hit = discovery.slice(discovery.indexOf("function CaseHit("), discovery.indexOf("type CaseRow"));
   // C2.1 (T-C2.1), table procedure: was clinical.tsx's `notebook: NotebookPen` and the tab bar's own `<NotebookPen`; one name for both.
   assert.match(hit, /<RowMark icon="notebook" tone=\{tone\} \/>/);
   assert.match(hit, /tone = "slate" as const/);
   assert.match(fileText("components/ui/Icon.tsx"), /\n  notebook: \{ sf: "square\.and\.pencil", lucide: NotebookPen \},/);
-  assert.match(fileText("app/(tabs)/_layout.tsx"), /<Icon name="notebook" size=\{24\} color=\{color\} \/>/, "the Log tab's glyph");
-  assert.match(fileText("components/shell/NativeShellTabs.ios.tsx"), /<NativeTabs\.Trigger\.Icon sf="square\.and\.pencil" \/>/, "and the iPhone's tab bar");
+  // C2.5 (T-C2.5), table procedure: the Log tab was the notebook too, square.and.pencil on the iPhone, which has no filled
+  // form for the selected tab. It is a page of text now, the same picture in both tab bars and used for nothing else.
+  assert.match(fileText("components/ui/Icon.tsx"), /\n  log: \{ sf: "doc\.text", lucide: FileText \},/);
+  assert.match(fileText("app/(tabs)/_layout.tsx"), /name="log"[\s\S]*?<Icon name="log" size=\{24\} color=\{color\} \/>/, "the Log tab's glyph");
+  assert.match(
+    fileText("components/shell/NativeShellTabs.ios.tsx"),
+    /<NativeTabs\.Trigger name="log">\s*<NativeTabs\.Trigger\.Icon sf=\{\{ default: "doc\.text", selected: "doc\.text\.fill" \}\} \/>/,
+    "and the iPhone's tab bar",
+  );
 });
 
 test("U4.4 fix 4: the Library root has no subtitle; the search field is the first thing under the title", () => {

@@ -1,6 +1,6 @@
 /**
  * C2.5 (T-C2.5): the items at the right of a bar as a pure list (content/barItems.ts), and the native twin that will draw
- * them (components/native/BarItems.ios.tsx, off until its simulator run: NATIVE_BAR_ITEMS). Beside crisis-chip.test.ts
+ * them (components/native/BarItems.ios.tsx). Beside crisis-chip.test.ts
  * (D-74), which pins today's React controls and is not touched:
  *   - the list has an item exactly when headerRightShown says the bar does, for every path, page and build;
  *   - Crisis is in it exactly once where D-74 allows a header Crisis, never where it does not, and never on a protocol;
@@ -222,10 +222,11 @@ test("C2.5 (S-850, craft program §3.3): the React controls under glove mode, OR
     "OR-dim": { palette: orDim },
     "increased contrast": { contrast: "increased" },
     "Reduce Transparency": { reduceTransparency: true },
-    "the switch off, as it is": { on: native.NATIVE_BAR_ITEMS },
+    "its switch off": { on: false },
   } satisfies Record<string, Setting>)) {
     const tree = await drawBar(items, setting);
     assert.deepEqual([typesOf(tree).filter((x) => x.startsWith("native:")), wordsOf(tree)], [[], "React controls"], why);
   }
-  assert.equal(native.NATIVE_BAR_ITEMS, false, "on only in the commit whose simulator run passed");
+  // T-C2.5 second half, table procedure: was false. The rule stands: committed on only when its simulator run has passed.
+  assert.equal(native.NATIVE_BAR_ITEMS, true);
 });

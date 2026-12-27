@@ -461,6 +461,11 @@ server.listen(PORT, async () => {
         console.log(`FAIL: the bar shows the title while the last of the page title's ${early.lines} lines, which ends at ${early.foot.toFixed(1)} px, is still on the page`);
         code = Math.max(code, 1);
       } else if (early) console.log(`OK: the bar has no title 2 px short of the page title's foot (${early.lines} lines, ${early.foot.toFixed(1)} px)`);
+      else {
+        // C2.5: a check that found nothing to look at is not a pass.
+        console.log("NOT RUN: whether the bar shows the title too early: no page title on screen, or its page does not scroll");
+        code = 2;
+      }
       if (r.missing) {
         console.log(`FAIL: the bar shows no ${r.missing}`);
         code = 2;

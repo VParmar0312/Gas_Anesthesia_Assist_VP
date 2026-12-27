@@ -155,7 +155,9 @@ test("U1.7: every SF Symbol in Icon's map exists on iOS 16.4 (SF Symbols 4.2 or 
   const tabs = [...read("components/shell/NativeShellTabs.ios.tsx").matchAll(/\bsf=(?:"[^"]+"|\{\{[^}]*\}\})/g)].flatMap((m) =>
     [...m[0].matchAll(/"([^"]+)"/g)].map((n) => n[1]),
   );
-  assert.equal(tabs.length, 8, "the five tabs, three with a selected twin");
+  // C2.5 (T-C2.5), table procedure: was 8, "the five tabs, three with a selected twin".
+  assert.equal(tabs.length, 10, "the five tabs, each with a selected twin");
+  for (let i = 0; i < tabs.length; i += 2) assert.equal(tabs[i + 1], `${tabs[i]}.fill`, "the same picture, filled");
   assert.deepEqual(tabs.filter((n) => !(release.get(n)! <= 4.2)), [], "a tab's symbol is missing or newer than iOS 16.4");
   assert.equal(new Set(names).size, names.length, "one SF Symbol per meaning");
 });

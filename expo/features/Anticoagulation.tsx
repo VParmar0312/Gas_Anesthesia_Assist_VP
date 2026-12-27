@@ -21,8 +21,9 @@ import {
   AnticoagScenario,
 } from "../content/anticoagulation";
 import { AddToCase } from "./case/AddToCase";
-import { FavoriteIcon, FavoriteRefused } from "./FavoriteIcon";
+import { FavoriteIcon, FavoriteRefused, useStarItem } from "./FavoriteIcon";
 export default function Anticoagulation() {
+  const star = useStarItem("anticoag");
   const [scenario, setScenario] = useState({ ...emptyScenario }),
     [reviewed, setReviewed] = useState(false),
     [show, setShow] = useState(false);
@@ -37,6 +38,7 @@ export default function Anticoagulation() {
       title="Anticoagulation"
       back
       actions={<FavoriteIcon id="anticoag" />}
+      barActions={[star]}
     >
       <FavoriteRefused id="anticoag" />
       <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" />

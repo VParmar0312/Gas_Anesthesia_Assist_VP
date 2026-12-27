@@ -23,6 +23,7 @@ import {
 } from "../services/data";
 import { staffNames } from "../content/acgme/quickLog";
 import { caseStaff } from "../content/caseWorkspace";
+import type { BarAction } from "../content/barItems";
 import { cleanNote, MAX_NOTE, setNote } from "../content/entryNotes";
 import { useLock } from "./AppLock";
 import { describeTaken } from "../content/planCheck";
@@ -46,19 +47,38 @@ export function openEntryNote(entryId: string) {
   openers.forEach((open) => open(entryId));
 }
 
-export function NoteIcon({ entryId }: { entryId: string }) {
-  const t = useTheme();
+/**
+ * C2.5: the page's note, for the React icon below and for the system's own bar item (Screen's `barActions`). Null while the
+ * app is locked (B-14), and until the notes are read or if they could not be.
+ */
+export function useNoteItem(entryId: string): BarAction | null {
   const { data: notes, loaded, error } = useStore(entryNoteStore);
   const { locked } = useLock();
-  if (locked || !loaded || error) return null;
   const has = notes.some((n) => n.entryId === entryId);
+  if (locked || !loaded || error) return null;
+  return {
+    key: "note",
+    title: has ? "Edit note" : "Add a note",
+    // Seen as well as said: a page with a note has its icon in the accent colour, on either bar.
+    tint: has ? "accent" : undefined,
+    hint: "Your own note on this page, kept on this phone and found by Library search.",
+    icon: "square.and.pencil",
+    iconOnly: true,
+    onPress: () => openEntryNote(entryId),
+  };
+}
+
+export function NoteIcon({ entryId }: { entryId: string }) {
+  const t = useTheme();
+  const note = useNoteItem(entryId);
+  if (!note) return null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={has ? "Edit note" : "Add a note"}
-      accessibilityHint="Your own note on this page, kept on this phone and found by Library search."
+      accessibilityLabel={note.title}
+      accessibilityHint={note.hint}
       hitSlop={4}
-      onPress={() => openEntryNote(entryId)}
+      onPress={note.onPress}
       style={({ pressed }) => ({
         minWidth: 44,
         minHeight: 44,
@@ -67,7 +87,7 @@ export function NoteIcon({ entryId }: { entryId: string }) {
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <Icon name="notebook" size={24} color={has ? t.accent : t.muted} />
+      <Icon name="notebook" size={24} color={note.tint ? t.accent : t.muted} />
     </Pressable>
   );
 }

@@ -690,6 +690,7 @@ test("S-352: the page scrolls to a step once, under the bar, and knows if a node
       react: {
         __esModule: true, default: { createContext }, createContext,
         useState: (v: unknown) => [typeof v === "function" ? v() : v, () => {}],
+        useReducer: (_: unknown, v: unknown) => [v, () => {}],
         useRef: (current: unknown) => ({ current }),
         useMemo: (f: () => unknown) => f(), useCallback: (f: unknown) => f, useEffect: () => {},
         useLayoutEffect: (f: () => unknown) => void f(), useSyncExternalStore: (_: unknown, get: () => unknown) => get(),

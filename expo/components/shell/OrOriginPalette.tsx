@@ -7,7 +7,9 @@ import {
   useNavigation,
   useRootNavigationState,
 } from "expo-router";
+import { Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { barGround, statusInk, useSystemBar } from "../ui/BarSystem";
 import { barColours } from "../ui/MotionStack";
 import { navTheme } from "../ui/navTheme";
 import { PaletteContext, useTheme } from "../ui/theme";
@@ -47,11 +49,15 @@ export function OrOriginPalette({ screen, children }: PropsWithChildren<{ screen
   );
 }
 
-/** S-216: for a page of the root stack drawn inside OrOriginPalette: its own route's bar takes the page's palette. */
+/**
+ * S-216: for a page of the root stack drawn inside OrOriginPalette: its own route's bar takes the page's palette. C2.5: with
+ * the system's own bar the page keeps it clear, and the clock takes the palette's ink with either (statusInk).
+ */
 export function useBarPalette() {
   const t = useTheme();
+  const clear = useSystemBar();
   const navigation = useNavigation();
   useLayoutEffect(() => {
-    navigation.setOptions(barColours(t));
-  }, [navigation, t]);
+    navigation.setOptions({ ...barColours(t), ...(Platform.OS === "ios" ? { ...barGround(t, clear), ...statusInk(t) } : null) });
+  }, [navigation, t, clear]);
 }

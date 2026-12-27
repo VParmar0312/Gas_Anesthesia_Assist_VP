@@ -18,6 +18,7 @@ const root = join(__dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 const ALL = nativeFeatures.map((f) => NATIVE[f].module);
 const without = (module: string) => ALL.filter((m) => m !== module);
+const OFF = Object.fromEntries(nativeFeatures.map((f) => [f, { ...NATIVE[f], on: false }])) as unknown as Record<NativeFeature, NativeEntry>;
 const ON = Object.fromEntries(nativeFeatures.map((f) => [f, { ...NATIVE[f], on: true }])) as unknown as Record<NativeFeature, NativeEntry>;
 
 type Pair = {
@@ -63,14 +64,15 @@ const PAIRS: Pair[] = [
 ];
 
 type Setting = { present: readonly string[]; on?: boolean; os?: "ios" | "web" | "android"; version?: string; palette?: object; glove?: boolean; contrast?: string };
-/** A binary with the app's settings as given; `on` turns every build switch on, as each pair's own unit will. */
+// C2.5 (T-C2.5), table procedure: `on: false` was the registry as it is; a pair's switch may be on there now, so all are put off.
+/** A binary with the app's settings as given; `on` puts every build switch on or off, whatever each is today. */
 const binary = ({ present, on = true, os = "ios", version = "26.2", palette = palettes.light, glove = false, contrast = "standard" }: Setting) =>
   nativeBinary({
     present,
     os,
     version,
     given: {
-      ...(on ? { "content/native": { ...native, NATIVE: ON } } : null),
+      "content/native": { ...native, NATIVE: on ? ON : OFF },
       "services/data": { usePreference: (k: string) => (k === "contrast" ? contrast : undefined) },
       "components/ui/theme": { useTheme: () => palette, useGlove: () => glove },
     },
@@ -176,7 +178,7 @@ test("C1.1: each pair, imported and drawn in a binary without each native module
   assert.equal(drawn, PAIRS.length * (ALL.length + 1));
 });
 
-test("C1.1: with its switch off, as every switch is today, a pair draws its twin and loads nothing, module or not", async () => {
+test("C1.1: with its switch off a pair draws its twin and loads nothing, module or not", async () => {
   for (const pair of PAIRS)
     for (const present of [ALL, []]) {
       const twin = await drawTwin(pair);
@@ -262,7 +264,7 @@ test("C1.1 (spike S4): a private row is always the plain link; a link with nothi
   assert.doesNotMatch(read("components/native/PreviewLink.ios.tsx"), /AppleZoom|withAppleZoom/, "no zoom transition (S4: no-go)");
 });
 
-test("C1.1: no screen draws a native pair yet, and the kit never reaches the folder", () => {
+test("C1.1: one file of the app draws a native pair, the bar's (C2.5), and the kit never reaches the folder", () => {
   const walk = (dir: string): string[] =>
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : [],
@@ -270,5 +272,7 @@ test("C1.1: no screen draws a native pair yet, and the kit never reaches the fol
   const users = ["app", "features", "services", "content", "utils", "constants", "components/ui", "components/flow", "components/shell"]
     .flatMap(walk)
     .filter((f) => /components\/native|["']\.\.?\/native\//.test(read(f)));
-  assert.deepEqual(users, []);
+  // C2.5 (T-C2.5), table procedure: was []; the shell installs the bar's items, and the kit asks its own context.
+  assert.deepEqual(users, ["components/shell/SystemBar.ios.tsx"]);
+  assert.deepEqual(users.filter((f) => f.startsWith("components/ui/")), []);
 });

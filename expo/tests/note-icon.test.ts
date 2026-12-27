@@ -9,11 +9,11 @@ const read = (...p: string[]) =>
 
 test("S-008: the note icon says whether it adds or edits, and opens the editor on the same page", () => {
   const note = read("features", "EntryNote.tsx");
-  assert.match(
-    note,
-    /accessibilityLabel=\{has \? "Edit note" : "Add a note"\}/,
-  );
-  assert.match(note, /onPress=\{\(\) => openEntryNote\(entryId\)\}/);
+  // C2.5 (T-C2.5), table procedure: was `accessibilityLabel={has ? … : …}` and the press on the icon; both are the item's,
+  // which the native bar takes too, and the icon takes them from it.
+  assert.match(note, /const has = notes\.some\(\(n\) => n\.entryId === entryId\);[\s\S]*?title: has \? "Edit note" : "Add a note",/);
+  assert.match(note, /onPress: \(\) => openEntryNote\(entryId\),/);
+  assert.match(note, /const note = useNoteItem\(entryId\);[\s\S]*?accessibilityLabel=\{note\.title\}[\s\S]*?onPress=\{note\.onPress\}/);
   assert.match(note, /minWidth: 44,\s*minHeight: 44/);
   assert.match(
     note,
@@ -22,7 +22,7 @@ test("S-008: the note icon says whether it adds or edits, and opens the editor o
   );
   assert.match(
     note,
-    /if \(locked \|\| !loaded \|\| error\) return null;\s*const has/,
+    /export function useNoteItem\([\s\S]*?if \(locked \|\| !loaded \|\| error\) return null;\s*return \{/,
     "hidden while locked (B-14)",
   );
 });

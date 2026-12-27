@@ -200,8 +200,9 @@ test("U4.2 fix pass 2: the JavaScript tab bar takes OR-dim while any screen of t
   // ground, line and tints; every other tab keeps screenOptions.
   const or = layout.slice(layout.indexOf('name="or"'), layout.indexOf('name="log"'));
   assert.match(or, /\.\.\.\(room\s*\?\s*\{\s*tabBarActiveTintColor: dim\.accent,\s*tabBarInactiveTintColor: dim\.muted,\s*tabBarStyle: \{ \.\.\.tabBarStyle, backgroundColor: dim\.chrome, borderTopColor: dim\.line \}/);
-  // C2.1 (T-C2.1), table procedure: was `<HeartPulse color=`; the same heart through the icon map.
-  assert.match(or, /<Icon name="heart" size=\{24\} color=\{room \? dim\.danger : t\.danger\} \/>/);
+  // C2.1 (T-C2.1), table procedure: was `<HeartPulse color=`; the same heart through the icon map. C2.5 (T-C2.5), table
+  // procedure: was the heart; it is the iPhone tab bar's own monitor trace.
+  assert.match(or, /<Icon name="room" size=\{24\} color=\{room \? dim\.danger : t\.danger\} \/>/);
   assert.match(layout, /screenOptions=\{\{\s*headerShown: false,\s*tabBarActiveTintColor: t\.accent,\s*tabBarInactiveTintColor: t\.muted,\s*tabBarStyle,/);
 });
 
@@ -266,7 +267,9 @@ test("U4.2 fix pass 3: the status bar and both tab bars follow OR-dim while a sc
   const ios = fileText("components/shell/NativeShellTabs.ios.tsx");
   assert.match(ios, /export default function NativeShellTabs\(\) \{[\s\S]*?const \{ chrome: t \} = useOrChrome\(\);/);
   assert.doesNotMatch(ios, /useTheme/);
-  assert.match(ios, /backgroundColor=\{t\.chrome\}/);
+  // C2.5 (T-C2.5), table procedure: was `backgroundColor={t.chrome}` on every iPhone; iOS 26 draws its glass and no ground.
+  assert.match(ios, /const TAKES_GROUND = iosMajor\(Platform\.Version\) < 26;/);
+  assert.match(ios, /backgroundColor=\{TAKES_GROUND \? t\.chrome : undefined\}/);
   // OR-dim on and Gas light: the chrome is dim on the OR tab only.
   assert.equal(orPalette(palettes.light, "on", "standard").dark, true);
   assert.equal(orTabShown("/or/tools"), true);

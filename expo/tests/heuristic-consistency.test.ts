@@ -51,8 +51,17 @@ test("stack screens: Back and Crisis share the stack's bar; a crisis protocol ha
   const bar = ui.slice(ui.indexOf("headerBackVisible"), ui.indexOf('accessibilityRole="header"'));
   assert.match(
     bar,
-    /headerBackVisible: !onBack,\s*gestureEnabled: !onBack,\s*headerLeft:[\s\S]*<BarBack\s*onPress=\{\(\) =>\s*onBack\s*\? onBack\(\)\s*: \(firstInStack && closeTabsCopy\(navigation\)\) \|\|\s*\(router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\)\s*\}[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
+    // C2.5 (T-C2.5, S-838), table procedure: was `!onBack` and the steps inside BarBack's press; a tab's root has no system
+    // Back, and the steps are one function, the native Back item's too.
+    /headerBackVisible: !hasOnBack && !tabRoot,\s*gestureEnabled: !hasOnBack,\s*headerLeft:[\s\S]*<BarBack onPress=\{\(\) => leaveRef\.current\(\)\} \/>[\s\S]*crisis && headerCrisisOnRoot\(pathname\) && \([\s\S]*title="Crisis"/,
   );
+  assert.match(
+    ui,
+    /const leave = \(\) =>\s*onBack\s*\? onBack\(\)\s*: \(firstInStack && closeTabsCopy\(navigation\)\) \|\| \(router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/"\)\);/,
+  );
+  assert.match(ui, /const hasOnBack = onBack !== undefined;/);
+  assert.match(ui, /leaveRef\.current = leave;/);
+  assert.match(ui, /const tabRoot = !back && \(openedOn === "\/" \|\| \(TAB_ROOTS as readonly string\[\]\)\.includes\(openedOn\)\);/);
   // The fallback asks this stack alone: canGoBack() bubbles to the tabs and would hide Back on a screen opened first in
   // another tab's stack (Plan > Crisis to /or/crisis).
   assert.match(ui, /const ownBack = !!onBack \|\| \(back && firstInStack\);/);

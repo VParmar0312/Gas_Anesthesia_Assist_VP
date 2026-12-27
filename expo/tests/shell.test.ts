@@ -94,7 +94,9 @@ test("U1.8 (MF1): the keyboard offset is the stack bar's height", () => {
   const kit = read("components", "ui", "index.tsx");
   assert.match(kit, /import \{ HeaderHeightContext \} from "expo-router\/react-navigation";/);
   assert.match(kit, /const headerHeight = useContext\(HeaderHeightContext\) \?\? 0;/);
-  assert.match(kit, /<KeyboardAvoidingView[^>]*keyboardVerticalOffset=\{headerHeight\}/);
+  // C2.5 (T-C2.5), table procedure: was `{headerHeight}`; under a clear bar the page starts at the top of the screen.
+  assert.match(kit, /const over = clear \? headerHeight : 0;/);
+  assert.match(kit, /<KeyboardAvoidingView[^>]*keyboardVerticalOffset=\{headerHeight - over\}/);
   // useHeaderHeight throws outside a header navigator; the context reads 0 there.
   assert.doesNotMatch(kit, /useHeaderHeight\(/);
 });
