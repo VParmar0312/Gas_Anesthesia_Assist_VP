@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude on the Mac (UltraCode craft program), craft session C2, round 4 under way |
-| Updated | 2026-12-27 UTC, rounds 4 and 5 under way |
+| Held by | Claude on the Mac (UltraCode craft program), craft session C2, last fix before `main` |
+| Updated | 2026-12-27 UTC, after rounds 4 and 5 |
 | Branch | claude/craft-c2 |
 | Last pushed commit | the commit this file is in, on the branch only; `main` is still at a36de369 |
 | Last reviewed commit | a36de369. 49d747dc passed its own critic, an adversarial reviewer and the lead's read; the round's whole-diff read is still to come |
-| Starting checks | `npm run check` in expo/: exit 0, 4,464 of 4,464 at a949f5f1. Last GREEN gate 13 of 13 at 44d2e341; at a949f5f1 RED 12 of 13, one browser test (S-876), then the browser step alone 208 of 208: a new full gate is owed. S-574's stopwatch test fails when the Mac is loaded or on an empty battery (1,012 to 1,338 ms against 1,000), on old and new code alike: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build (expo-updates copies bspatch.c then). CI is red on main (S-826) |
-| Row in hand | T-C2.5 (native bars): both halves committed, switched on; appearance matrix right in 33 of 33 Release pictures on iPhone SE and 17 Pro (26.2) and 18 Pro Max (27.2). T-C2.7 committed (44d2e341). S-166 (cut tab labels on a cold start) is NOT fixed: 5 of about 95 starts on the SE |
-| Next step | T-C2.6 is committed (a949f5f1). Take up what the whole-diff readers and the S-166 investigator found, a full gate on the last commit, both bars counted on the SE (S-873), then the records and `main`. After C2: K1, which must close before Build A |
+| Starting checks | Last GREEN gate: 13 of 13 at b5299271 (4,470 of 4,470 tests, 208 of 208 browser tests); later commits so far are documents only. **Do not merge b5299271 on that gate:** the fault in the next row was found after it, on simulators. S-574's stopwatch test fails when the Mac is loaded: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build. CI is red on main (S-826) |
+| Row in hand | T-C2.5 (native bars). Fault found 27 Dec 2026 on the iPhone SE simulator (twice by the same steps) and once on the 17 Pro, iOS 26.2: a page opened as the phone turns dark, dragged until a filled button is under the bar, then the phone turned light: the bar's buttons stay dark grey and Crisis reads about 1.5:1 (floor 3:1, S-838 b), for 34 s and after a small drag. The rule is in `expo/components/ui/useBarEdge.ts`. `main` has solid bars and does not have it |
+| Next step | An investigator and two reviewers are on that fault (brief, pictures and patch: scratch/ultracode/c2/release/stale on the Mac). Then: apply the reviewed fix, `npm run check`, a new full gate, close or note T-C2.5, Y-11 and S-838, HANDOFF, OWNER-REVIEW, RUNLOG, fast-forward `main`. If no safe fix is found, `NATIVE_BAR_ITEMS` false in expo/content/barItems.ts brings the solid bars back. After C2: K1, which must close before Build A |
 | Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-5b, c2-6 (finished), c2-7 and c2-5p (throwaway, ACGME switched off, never to be merged); Release apps and scripts in scratch/ultracode/c2/release. A Release build opens the live ACGME site on /file, whatever the mock variable says: bundle simulator builds with release/tree.sh and bundle.sh |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
