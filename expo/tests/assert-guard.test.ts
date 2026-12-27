@@ -88,7 +88,7 @@ test("S-858: every test helper and every long test file loads the guard, and the
   assert.deepEqual(helpers.filter((f) => !loads(f)), []);
   // A test file long enough for the fault (over 13,000 characters) loads it through a helper or itself: add
   // `import "./helpers/assertGuard.cjs";` to a file named here. Four files whose pins no builder edits are left alone: the gate
-  // covers the first two; `npm run test:e2e` runs the filing ones without it.
+  // covers the first two, and since S-868 item 7 `npm test` and `npm run test:e2e` load it before every file.
   const LEFT = ["app-lock.test.ts", "deid-golden.test.ts", "e2e/filing-run.e2e.ts", "e2e/filing-safety.e2e.ts"];
   const long = ["tests", "tests/e2e"].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => /\.(test|e2e)\.ts$/.test(f)).map((f) => `${dir}/${f}`));
   const bare = long.filter((f) => {
@@ -99,4 +99,12 @@ test("S-858: every test helper and every long test file loads the guard, and the
   const gate = readFileSync(join(ROOT, "../scripts/gate.sh"), "utf8");
   assert.ok(gate.includes('GUARD="$R/expo/tests/helpers/assertGuard.cjs"'), "the gate names it");
   assert.ok(gate.includes('step test env NODE_OPTIONS="$GUARDED" npm test'), "the gate's test step loads it");
+});
+
+test("S-868 (7): npm test and npm run test:e2e load the guard themselves, from any folder a test starts a process in", () => {
+  const { scripts } = JSON.parse(fileText("package.json")) as { scripts: Record<string, string> };
+  for (const name of ["test", "test:e2e"]) {
+    // The path is absolute ($PWD is expo/ under npm): a child process started in another folder inherits NODE_OPTIONS.
+    assert.ok(scripts[name].startsWith('NODE_OPTIONS="$NODE_OPTIONS --require \\"$PWD/tests/helpers/assertGuard.cjs\\"" tsx --test '), `${name}: ${scripts[name]}`);
+  }
 });
