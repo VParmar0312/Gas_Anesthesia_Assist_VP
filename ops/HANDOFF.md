@@ -10,10 +10,9 @@ session, or a different model, needs to continue with no chat history. Structure
 
 **From 24 Dec 2026 the run plan is the craft program (D-123): `ops/prompts/CRAFT-PROGRAM.md`,** which runs on §4 and
 §5 of `ops/prompts/ULTRACODE-PROGRAM.md` (D-100). The prompt to paste for every session after C0a is in the craft
-program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and rounds 1
-to 3 of C2 (kit and chrome) are done (26 Dec 2026); a session now resumes
-**C2 at round 4** (T-C2.5), or runs **K1**
-(typed text and privacy), which must close before Build A and has not run. Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
+program's §13 ("Every later session"). `ops/BATON.md` names the session and round to resume. C0b (spikes), C1 (surface and type) and C2
+(kit and chrome, all five rounds) are done (27 Dec 2026). Before Build A two things are left: **K1**
+(typed text and privacy), which has not run, and **C3** (`ops/BATON.md` says which is next). Outside the program (a single-row session, or after a model switch), use `ops/NEXT-SESSION-PROMPT.md`
 or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 
 ## 2. Where things stand
@@ -21,6 +20,27 @@ or the pick-up prompt in `ops/guides/MULTI-MODEL.md`.
 **Live numbers** from `python3 scripts/ledger.py summary`. Check `ops/BATON.md` for the last
 reviewed commit and next step. Run 135 on `claude/eloquent-fermat-pbed1y` fast-forwarded main with each pushed unit
 (D-33). See [audit record](audits/run-135.md) and [run log](RUNLOG.md).
+
+**Craft session C2, rounds 4 and 5: bars, launch, signatures (26 to 27 Dec 2026; branch `claude/craft-c2`, then `main`).**
+- **Bars (T-C2.5: 49d747dc, c56233fc, 253fe811, b5299271, 81dec41f; the row stays in progress).** In the app: Apple's symbols in the tab bar,
+  whole tab labels on every start (S-166), a bar title that waits for the page title's last line (S-122), no Back on a tab's root, a
+  readable clock under OR-dim, neutral dark bars, and iOS following Gas's own light or dark (`utils/appearance.ts`). **Built and switched off:** the
+  system's own bar items on a clear bar (`NATIVE_BAR_ITEMS` in `expo/content/native.ts`, S-878). On iOS 26.2 a bar's glass can
+  keep its look from before a change of light and dark, with Crisis at 1.4 to 2.3:1, and a soft edge let part of a dose be read beside
+  the title. Under the solid bar no page edge is sent (`components/ui/useBarEdge.ts`): a hard bottom edge did the same to the tab bar.
+- **Launch (T-C2.6: a949f5f1):** the splash dissolves into a finished first screen; 0 white frames in 11 dark cold starts.
+- **Signatures (T-C2.7: 44d2e341):** the flow tube with its float, `FlowBar`, one fraction, one instrument panel.
+- **Three older faults of one kind (91a521ff, S-879, S-880):** an open checklist editor could move to another line and Save then
+  overwrote it (16 of 20 tries in the browser before, 0 of 20 after); a number field, Library's filters and Capture's day could take
+  back an old choice. Not tried on an iPhone.
+**Lessons.** (1) **React replay:** a state set back while drawing can be lost, because React plays an older event's value over it. Keep in the state
+the thing it belongs to and compare (`settled === look`); `tests/set-while-drawing.test.ts` guards it. (2) Test a bar in the state
+*after* a change of light and dark, by hand drags, on SE and 17 Pro (26.2) and on 27.2, with a build of `main` beside it: that
+comparison found in one run what four rounds on our own build had not. (3) Stop after the third fix of one fault and take the older way. (4) After
+`npm ci`, run `pod install` before a native build. (5) A Release build is always in live ACGME mode: a simulator Release build comes
+only from a throwaway worktree with `acgmeHostMode` off. (6) S-574's stopwatch test can fail on a loaded Mac. (7) The Pro Max may ask
+for its passcode on the first start after a restart; run it again.
+Left on S-873 to S-878, S-881 and S-882. No clinical wording, dose or source changed. Nothing was seen on a phone, and iOS 18 was not run (S-840).
 
 **Craft session C2, round 3 of 5: controls, screen papercuts, notices and panels (26 Dec 2026; same branch and session, on
 the owner's word).**
@@ -775,7 +795,15 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 **D-94 (18 Dec 2026): studio-hq retired.** Its knowledge, standards and plugin marketplace now live here (`ops/knowledge/anesthesia/`, `ops/standards/`, `.claude-plugin/`); AGENTS.md Part 2 is the only copy of the rules. Work in this repository only. The owner's two GitHub steps: GAS2-HQ-1.
 **18 Dec 2026: case-build v12 on gas-dev** (02:46 UTC), deployed by the session; the downloaded source matches `main` (index.ts and _shared/deidentify.ts identical), verify_jwt false as config.toml pins. GAS2-C23-3 closed. How, from a cloud session: `npm i supabase@2` in the scratchpad, then `SUPABASE_ACCESS_TOKEN=sbp_<40 zeros> supabase functions deploy case-build --project-ref ahcrfvhhxblbvpfqkjov --use-api --no-verify-jwt` (the proxy supplies the real token; gas-dev only).
 
-## 3. Starting checks (expected 2026-12-24 UTC, after the iPhone Duo pass)
+## 3. Starting checks (expected 2026-12-27 UTC, at the end of C2)
+
+**At the end of C2** (gate `scratch/ultracode/c2/gate/r6/summary.txt`, GREEN 13 of 13 at 81dec41f): tests 4,490 of 4,490; typecheck and
+lint 0; e2e 208 of 208; surface budget lines unchanged since round 3 (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27).
+END browser scripts were run on b5299271 (`scratch/ultracode/c2/end-r5`), not again after the two later fixes: exit 1 only in the
+five known runs (crisis-large-text default and fold; `--words all` on /or/crisis/mh 30 of 261, /library/setup-lap-chole 24 of 504, /catalogue 2 of
+1,034); contrast 112 readings, 0 failures; line-audit 4,669 over two lines on 571 pages; safety-net 28 of 28; de-identification 0 missed, 0
+false; perf Log with 1,000 cases 1,207 ms, Plan 639. Native: Release builds of this version and of `main` side by side on
+three simulators (`scratch/ultracode/c2/release/solid`). CI is still red on `main` (S-826).
 
 **At the end of C2 round 3** (gate `scratch/ultracode/c2/gate/r3b/summary.txt`, GREEN 13 of 13 at 010eae80): tests 4,346 of
 4,346; typecheck and lint 0; surface budget 0 enforced failures, unchanged numbers (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27). END browser scripts on the export of

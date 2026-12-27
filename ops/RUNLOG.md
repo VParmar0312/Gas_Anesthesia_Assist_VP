@@ -6,6 +6,15 @@ as they were. New runs add one entry at the top of "Runs" below; the handoff kee
 
 ## Runs
 
+### Craft C2, rounds 4 and 5: bars, launch, signatures • 26 to 27 Dec 2026 • Claude on the Mac
+- Branch claude/craft-c2, 49d747dc to the session-end commit. T-C2.6, T-C2.7, S-122, S-166, S-879 and S-880 closed; T-C2.5 stays in progress;
+  S-873 to S-878, S-881 and S-882 opened.
+- The system's bar items were built, passed their own reviews and a green gate, and were then switched off: checks on a Release build
+  after that gate found Crisis under 3:1 after a change of light and dark. Two fixes each failed an independent re-check, the third its
+  builder's own. The solid bar was then compared with a build of `main`, which showed one more fault of the branch (the
+  tab bar, chosen label 1.1:1), mended in the same commit.
+- Tests 4,346 -> 4,490. Gate 13 of 13 at b5299271 and at 81dec41f. Three simulators, none on iOS 18. Nothing on a phone.
+
 ### Craft C2, round 3: controls, papercuts, notices and panels • 26 Dec 2026 • Claude Opus 5.6 on the Mac
 - Branch claude/craft-c2, 6f3ce8fe to the round's records commit. T-C2.2, T-C2.3 and S-144 closed; S-871 and S-872 opened.
 - Three builders in worktrees, a design critic and an adversarial reviewer for each, then two independent reads of the merged

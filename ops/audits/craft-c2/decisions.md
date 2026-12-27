@@ -119,3 +119,14 @@
   (`raised` is 1.09:1 on the light page); heading and whole counts are quiet; a section's tube is a fixed 48 pt beside its header, as
   a tube as tall as the open list put the bead off the SE's screen.
 - An empty Plan has one panel that holds the drawing and Start a case. "Edit list" is drawn as "Edit"; its spoken name stays.
+
+## Changed at the end (27 Dec 2026)
+
+- **The system's bar items are off** (`NATIVE_BAR_ITEMS` false, 81dec41f). This replaces the C2.5 points above on the clear
+  ground, the scroll edges and the native bar being "the better one here". Every iPhone has the solid bar with Gas's own controls.
+  Reason: on iOS 26.2 a bar's glass can keep its look from before a change of light and dark. Four ways in were found, one after
+  another, with Crisis between 1.4 and 2.3:1; and a soft top edge lets part of a dose be read beside the title. Row S-878.
+- **No page edge is sent under a solid bar.** The hard bottom edge left the tab bar in its old look on the SE and 17 Pro (chosen
+  label 1.1 to 1.2:1), which `main` does not do. The cost: a page's text shows faintly behind the tab bar at rest, as on `main`.
+- To switch the items on again: neither fault can happen on any iOS they are drawn on, measured with real drags, on Plan with the
+  dark Start a case card under the bar, at the end of a page, on a short page, and in Increase Contrast.

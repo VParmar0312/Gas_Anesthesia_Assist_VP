@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | Claude on the Mac (UltraCode craft program), craft session C2, last fix before `main` |
-| Updated | 2026-12-27 UTC, the system's bar items are being turned off |
+| Held by | Claude on the Mac (UltraCode craft program), craft session C2, last check before `main` |
+| Updated | 2026-12-27 UTC, gate green on the solid-bar version |
 | Branch | claude/craft-c2 |
 | Last pushed commit | the commit this file is in, on the branch only; `main` is still at a36de369 |
-| Last reviewed commit | a36de369. 49d747dc passed its own critic, an adversarial reviewer and the lead's read; the round's whole-diff read is still to come |
-| Starting checks | Last GREEN gate: 13 of 13 at b5299271 (4,470 of 4,470 tests, 208 of 208 browser tests); later commits so far are documents only. **Do not merge b5299271 on that gate:** the fault in the next row was found after it, on simulators. S-574's stopwatch test fails when the Mac is loaded: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build. CI is red on main (S-826) |
-| Row in hand | S-878 (native bar keeps old glass, Crisis under 3:1): three fixes each left another way in, and the last let part of a dose be read beside the title, so the lead turns `NATIVE_BAR_ITEMS` off in `expo/content/native.ts` (an earlier baton named the wrong file) and every phone gets main's solid bar. S-879 and S-880 are done (91a521ff, npm run check exit 0, 4,487 tests) |
-| Next step | The solid-bar patch is being built and compared with a build of `main` on three simulators: scratch/ultracode/c2/release/solid/solid.patch and its reviews. Then: apply, `npm run check`, one new full gate, note T-C2.5, Y-11, S-838, S-873 and S-878, OWNER-REVIEW GAS2-C2-4 (its text still says most phones have the system's buttons), decisions.md, HANDOFF, RUNLOG, fast-forward `main`. After C2: K1, which must close before Build A |
-| Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-8 (in use), c2-5b, c2-6 (finished), c2-7 and c2-5p (throwaway, ACGME switched off, never to be merged); Release apps and scripts in scratch/ultracode/c2/release. A Release build opens the live ACGME site on /file, whatever the mock variable says: bundle simulator builds with release/tree.sh and bundle.sh |
+| Last reviewed commit | 81dec41f: each unit by its own reviewers, rounds 4 and 5 by a whole-diff read (fixes in b5299271), 91a521ff and 81dec41f by independent reviewers on code, browser or simulators |
+| Starting checks | GREEN 13 of 13 at 81dec41f (4,490 of 4,490 tests, 208 of 208 browser tests; scratch/ultracode/c2/gate/r6). S-574's stopwatch test fails when the Mac is loaded: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build. CI is red on main (S-826) |
+| Row in hand | One report from the last simulator check, no row yet: after a cold start on Plan, Crisis, then the OR tab, the crisis list stayed twice and the OR page could not be reached. Being counted on this version and on `main` (scratch/ultracode/c2/release/ortab) |
+| Next step | If the branch caused it: fix, test, gate again. If `main` has it too: a row. Then fast-forward `main` and close C2. After C2: K1 (must close before Build A) and C3 |
+| Uncommitted intentions | On the Mac only: worktrees in scratch/ultracode/wt: c2-9 and c2-main (in use, ACGME switched off, never to be merged), c2-5b, c2-5p, c2-6, c2-7, c2-8 (finished; the owner is asked before they are removed); Release apps in scratch/ultracode/c2/release. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

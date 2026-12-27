@@ -28,12 +28,17 @@ while OR is open; before, it was rose all the time. Crisis in the bar at the top
 (b) name an icon to change, or ask for OR to be rose all the time again (the system's bar has no setting for that, so it
 needs a drawn picture in place of the symbol). If nothing is decided: (a).
 
-**GAS2-C2-4: Crisis tapped at the same moment as Back (row S-873).** Where: the bar at the top, in glove mode, OR-dim,
-Increase Contrast or Reduce Transparency, and on any iPhone before iOS 26. A tap on Crisis made while the page is still
-sliding back does nothing; a second tap works. Counted on simulators (Release build, iOS 26.2): iPhone SE 0 of 10 opened
-Crisis, iPhone 17 Pro 9 of 10. This is older than C2. The system's own buttons, used in every other case from iOS 26 on,
-opened it 10 of 10 on the SE and 19 of 20 on the 17 Pro. Choices: (a) C5.2 tries the system's buttons on a solid bar in
-those modes; (b) accept it. If nothing is decided: (a).
+**GAS2-C2-4: Crisis tapped at the same moment as Back (row S-873).** Where: the bar at the top, on every iPhone. A tap on
+Crisis made while the page is still sliding back can do nothing; a second tap works. This is older than C2 and is in
+the version on `main`. Counted on simulators (Release builds, iOS 26.2), this version and `main` alike: iPhone SE 0 of 10
+opened Crisis, iPhone 17 Pro 10 of 10. The system's own buttons opened it 10 of 10 on the SE,
+but on the clear bar that is now off. Choices: (a) C5.2 tries them on a solid bar; (b) accept it. If nothing is decided: (a).
+
+**GAS2-C2-6: the bar at the top stays solid (rows T-C2.5, S-878).** Where: every page on an iPhone. C2 built the system's
+glass buttons and a clear bar, then switched them off. On iOS 26, after the phone changed between light and dark, Crisis could be left
+almost unreadable, and a dose passing behind the title could be read in part. Three fixes each left a case open.
+Choices: (a) keep the solid bar until neither can happen; (b) try the clear bar on iOS 27 and later only, where Crisis stayed
+readable in every try (the dose behind the title would still need a cure). If nothing is decided: (a).
 
 **GAS2-C2-5: iOS 18 has not been run (row S-840).** Where: this Mac has no iOS 18 simulator. On iOS 18 Gas is built to
 draw the solid bar it draws today; a test holds that, no picture does. What you can do: install the iOS 18 runtime in
