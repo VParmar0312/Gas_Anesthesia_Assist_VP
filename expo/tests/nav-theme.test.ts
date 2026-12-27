@@ -28,5 +28,8 @@ test("the root layout gives every navigator that theme", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "app", "_layout.tsx"), "utf8");
   // U2.2 (Y-11b), table procedure (program §4.4): was `<MotionStack \/>`; the root stack now carries the native sheet's
   // screen options as its child. The theme still wraps the root stack.
-  assert.match(src, /<ThemeProvider value=\{theme\}>[\s\S]*<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>[\s\S]*<\/ThemeProvider>/);
+  // C2.6 (T-C2.6), table procedure: was `<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>` in the same place; that stack now
+  // sits in RootStack, which gives it the sheet's options and the tabs'. The theme still wraps the root stack.
+  assert.match(src, /<ThemeProvider value=\{theme\}>[\s\S]*<RootStack \/>[\s\S]*<\/ThemeProvider>/);
+  assert.match(src, /function RootStack\(\) \{[^}]*return <MotionStack>/);
 });

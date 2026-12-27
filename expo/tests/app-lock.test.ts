@@ -574,11 +574,15 @@ test("U2.2 (Y-11b): the root stack makes /capture a form sheet only on iOS with 
     layout,
     /const SHEET_SCREENS = nativeSheetOn\(Platform\.OS, NATIVE_SHEET\) \? \(\s*<Stack\.Screen\s+name="capture"\s+options=\{\{\s*presentation: "formSheet",\s*sheetGrabberVisible: true,\s*sheetAllowedDetents: \[1\],\s*\}\}\s*\/>\s*\) : null;/,
   );
-  assert.equal(
-    (layout.match(/<Stack\.Screen\b/g) ?? []).length,
-    1,
-    "the only per-screen option at the root",
+  // C2.6 (T-C2.6), table procedure (program §4.4): was `(layout.match(/<Stack\.Screen\b/g) ?? []).length` equal to 1. The
+  // tabs have one option of their own now, the animation. /capture is still the only root screen with a presentation.
+  assert.deepEqual(
+    [...layout.matchAll(/<Stack\.Screen\b[^>]*?\bname="([^"]+)"/g)].map((m) => m[1]),
+    ["capture", "(tabs)"],
+    "the only per-screen options at the root",
   );
+  assert.equal((layout.match(/<Stack\.Screen\b/g) ?? []).length, 2);
+  assert.equal((layout.match(/\bpresentation:/g) ?? []).length, 1);
   // Module level, outside the layout, so MotionStack's memo holds.
   assert.ok(
     layout.indexOf("const SHEET_SCREENS") <

@@ -15,7 +15,7 @@ import { typeScale, type Palette } from "../../constants/theme";
  * headerTitle stays "" here: the in-page title leads, and useTitleOnScroll (features/V1Frame.tsx) alone puts it in
  * the bar once scrolled.
  * U2.2 (Y-11b): `children` carries per-screen options, such as the root's native form sheet for /capture; the root
- * layout passes one module-level element, so the memo still holds.
+ * layout passes lists made once at module level, so the memo still holds.
  */
 /**
  * S-195: on the web the stack draws the JS header (expo-router's vendored elements/Header), which gives a left-aligned
@@ -60,6 +60,6 @@ function MotionStack({ children }: { children?: React.ReactNode }) {
   );
 }
 
-// U1.4 (S-074): it takes no props but a constant child, so a root re-render (a case saved, a filing state read) does not re-render the stack;
-// a palette or Reduce Motion change still does.
+// U1.4 (S-074): it takes no props but children made once, so a root re-render (a case saved, a filing state read) does not
+// re-render the stack; a palette or Reduce Motion change still does.
 export default React.memo(MotionStack);

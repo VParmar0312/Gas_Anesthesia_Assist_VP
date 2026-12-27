@@ -43,10 +43,13 @@ test("U2.5: the root layout wraps its stack in the safety net; the lock cover st
   // The root net is marked `root`: only it can catch a failure of the tab layer itself.
   // U2.2 (Y-11b), table procedure (program §4.4): was `<MotionStack \/>`; the root stack carries the native sheet's
   // screen options. The lock cover still stays outside the net and the stack.
+  // C2.6 (T-C2.6), table procedure: was `<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>`; RootStack draws that stack. The
+  // net still wraps the whole root stack, and nothing else.
   assert.match(
     body,
-    /<SafetyNet root>\s*<MotionStack>\{SHEET_SCREENS\}<\/MotionStack>\s*<\/SafetyNet>\s*<\/View>\s*<AppLockCover \/>/,
+    /<SafetyNet root>\s*<RootStack \/>\s*<\/SafetyNet>\s*<\/View>\s*<AppLockCover \/>/,
   );
+  assert.match(layout, /function RootStack\(\) \{[^}]*return <MotionStack>/);
   // The boundary sits inside the theme (the fallback draws kit components) and inside the covered View.
   assert.ok(body.indexOf("<ThemeProvider") < body.indexOf("<SafetyNet root>"));
   assert.ok(body.indexOf("accessibilityElementsHidden={covered}") < body.indexOf("<SafetyNet root>"));
@@ -156,7 +159,13 @@ test("U2.5: the root layout holds the splash at load and hides it once preferenc
   assert.match(layout, /^const hideSplash = holdSplash\(\(\) => SplashScreen\.hide\(\)\);$/m);
   const body = layout.slice(layout.indexOf("function Layout() {"));
   assert.match(body, /const preferencesLoaded = useStoreSelect\(preferencesStore, \(s\) => s\.loaded\);/);
-  assert.match(body, /useEffect\(\(\) => \{\s*if \(preferencesLoaded\) hideSplash\(\);\s*\}, \[preferencesLoaded\]\);/);
+  // C2.6 (T-C2.6), table procedure (program §4.4): was `useEffect(() => { if (preferencesLoaded) hideSplash(); },
+  // [preferencesLoaded]);`. Still never before preferences load, and now not on "/" either, which draws nothing; two
+  // frames later the options are set and the same hide runs. tests/splash-launch.test.ts runs it.
+  assert.match(
+    body,
+    /const revealApp = useEffectEvent\(\(\) => \{\s*SplashScreen\.setOptions\(splashOptions\(reduced, path\)\);\s*hideSplash\(\);\s*\}\);\s*const ready = splashReady\(preferencesLoaded, path\);\s*useEffect\(\(\) => \(ready \? afterFrames\(\(\) => revealApp\(\)\) : undefined\), \[ready\]\);/,
+  );
   // A failed read still publishes loaded (services/store.ts), so a damaged store never keeps the splash up.
   assert.match(fileText("services/store.ts"), /catch \(error\) \{\s*this\.publish\(\s*this\.initial,/);
   assert.match(fileText("services/store.ts"), /this\.current = \{ data, error, loaded: true, writeError: null \};/);

@@ -107,7 +107,12 @@ export function screen(file: string, data: Data, modules: Record<string, object>
     useId: () => slots[keep(() => `:r${ids++}:`)],
     useCallback: (f: unknown, deps: unknown[]) => (asReact ? memo(() => f, deps) : f),
     useDeferredValue: (v: unknown) => v,
-    useEffectEvent: (f: unknown) => f,
+    // As in React: an effect that ran before calls what the last draw gave.
+    useEffectEvent: (f: unknown) => {
+      const event = slots[keep(() => ({}))];
+      event.now = f;
+      return (event.call ??= (...args: unknown[]) => event.now(...args));
+    },
     useEffect: (f: () => unknown, deps?: unknown[]) => {
       if (!effects) return;
       const i = keep(() => ({}));

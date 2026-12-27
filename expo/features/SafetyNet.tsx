@@ -18,7 +18,7 @@
  * The fallback draws no Screen (Screen sets the native header through navigation.setOptions). The logic lives in
  * features/safetyNetModel.ts so node tests can run it.
  */
-import React, { type ErrorInfo, type PropsWithChildren } from "react";
+import React, { useEffect, type ErrorInfo, type PropsWithChildren } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { usePathname, useRouter, useSegments } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,6 +29,7 @@ import { space, textRoles } from "../constants/theme";
 import { CrisisChip } from "./CrisisChip";
 import { Private } from "./AppLock";
 import Recovery from "./Recovery";
+import { hideHeldSplash } from "../services/splash";
 import {
   CLEAR,
   FALLBACK_TITLE,
@@ -122,6 +123,8 @@ function Fallback({
   const recoveryHere = recoveryInPlace(tabLayer, segments, pathname);
   const text = fallbackText(tabBarGone(tabLayer, segments));
   const detail = showDetail(__DEV__, message);
+  // C2.6: a crash at the start can leave the path at "/", where the root layout keeps the splash up.
+  useEffect(hideHeldSplash, []);
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: t.bg }}

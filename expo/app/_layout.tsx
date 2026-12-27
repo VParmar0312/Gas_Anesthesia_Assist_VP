@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useEffectEvent, useMemo } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, useRootNavigationState } from "expo-router";
 import { navTheme } from "../components/ui/navTheme";
 import { useTheme } from "../components/ui";
 import { PaletteContext, usePreferredPalette } from "../components/ui/theme";
 import MotionStack from "../components/ui/MotionStack";
+import { useReducedMotion } from "../components/ui/useReducedMotion";
 import { useOrChrome } from "../components/shell/orChrome";
 import { SystemBar } from "../components/shell/SystemBar";
 import { useSiriImport } from "../features/SiriInbox";
@@ -30,11 +31,11 @@ import { finishErase } from "../services/account";
 import { keychain } from "../services/supabase";
 import { chunkedStore } from "../services/supabaseCore";
 import { finishLoggedOnce } from "../services/workspaceLog";
-import { holdSplash } from "../services/splash";
+import { afterFrames, holdSplash, splashOptions, splashReady } from "../services/splash";
 import { NATIVE_SHEET, nativeSheetOn } from "../content/shell";
 
-// U2.5 (S-079): the native splash (dark in dark mode, app.json) stays up until preferences have loaded, so the first
-// frame is drawn in the resident's own appearance; the timer hides it if the read hangs (services/splash.ts).
+// U2.5 (S-079), C2.6: the native splash (dark in dark mode, app.json) stays up until preferences have loaded and the first
+// real screen is drawn, in the resident's own appearance; the timer hides it if that never comes (services/splash.ts).
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // ADR-007 §7.2: before any store gets a text, an erase that was cut short is finished. Started before the first render.
 gasStorage.finishErase = async () => {
@@ -63,6 +64,20 @@ const SHEET_SCREENS = nativeSheetOn(Platform.OS, NATIVE_SHEET) ? (
     }}
   />
 ) : null;
+/**
+ * C2.6: the tabs come without a push while the root stack holds one page: they take the place of "/" as the splash fades,
+ * and Today slid in under it. Over an open page they come as any page does. Both lists are made once, for MotionStack's
+ * memo, and name the same screens in the same order: the router reads another order as a change of routes.
+ */
+const rootScreens = (tabs?: { animation: "none" }) =>
+  React.Children.toArray([SHEET_SCREENS, <Stack.Screen key="tabs" name="(tabs)" options={tabs} />]);
+const FIRST_PAGE = rootScreens({ animation: "none" });
+const OVER_A_PAGE = rootScreens();
+/** The state is read here, not with navigation.getState() in a screen's options, which gives the one before the change. */
+function RootStack() {
+  const stack = useRootNavigationState().routes[0]?.state;
+  return <MotionStack>{stack?.index ? OVER_A_PAGE : FIRST_PAGE}</MotionStack>;
+}
 /**
  * U1.4 (S-074): the palette is worked out once here and handed down by context; kit components read it instead of each
  * subscribing to the preferences store. Layout itself calls useTheme, so it renders inside the provider.
@@ -107,9 +122,15 @@ function Layout() {
   useAppearance();
   // S-409 to S-416: a second tap on what the first one moved, replaced or opened does nothing.
   const bounceGuard = useBounceGuard();
-  useEffect(() => {
-    if (preferencesLoaded) hideSplash();
-  }, [preferencesLoaded]);
+  // C2.6: the splash goes once a real screen is under it. After useAppearance: iOS is told Gas's appearance first.
+  const path = usePathname();
+  const reduced = useReducedMotion();
+  const revealApp = useEffectEvent(() => {
+    SplashScreen.setOptions(splashOptions(reduced, path));
+    hideSplash();
+  });
+  const ready = splashReady(preferencesLoaded, path);
+  useEffect(() => (ready ? afterFrames(() => revealApp()) : undefined), [ready]);
   return (
     // C2.5: the system's own bar items, where this phone and its settings have them (components/ui/BarSystem.tsx).
     <SystemBar>
@@ -123,7 +144,7 @@ function Layout() {
         >
           {/* U2.5 (S-079): a screen that throws shows the fallback (Crisis, recovery); the lock cover stays outside. */}
           <SafetyNet root>
-            <MotionStack>{SHEET_SCREENS}</MotionStack>
+            <RootStack />
           </SafetyNet>
         </View>
         <AppLockCover />
