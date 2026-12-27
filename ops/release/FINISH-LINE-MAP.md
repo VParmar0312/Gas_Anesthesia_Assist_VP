@@ -222,7 +222,7 @@ K-01, K-03, W-08a and F-11 (the plan names them) and K-28 and Y-11e (found by th
 | S-154 | todo | 1 (C0a) | unit C8.5 | no | C8.5 re-plans the setup page's first screen (glance strip, tool chips) under the enforced 6 controls and 60 words, so the 4 px margin is widened or recorded there. |
 | S-157 | todo | 1 (C0a) | unit C3.6 | no | No unit names it. C3.6 rebuilds the sheets (items 1, 6, 9); C1.3 adds the large content viewer; C8.3 the label name; code-only items 2, 3, 7, 8 are papercuts. |
 | S-161 | todo | 2 (C0a) | unit C3.6 | no | C3.6 moves the sheets to form sheets with the discard guard kept; the self-link and save-time notification cases get a test or accepted record. Needed before C11's shortcuts open /capture. |
-| S-166 | todo | 2 (C0a) | unit C2.5 | no | C2.5 rebuilds the native tab bar and tests labels whole at default text on the SE. The Pro Max retake still waits for Face ID enrolment (GAS2-S3-6). |
+| S-166 | done | 2 (C0a) | unit C2.5 | no | Done in 253fe811: labels whole in 18 of 18 Release pictures at b5299271 on iPhone SE, 17 Pro and 18 Pro Max simulators. |
 | S-173 | in progress | 3 (C0a) | unit C4.3 | yes | Fix built and tested (0cde2b2). C4.3 replaces the first-run sheet and C3.6 makes it a guarded form sheet, so the guard is re-proved; native lock check is phone item 406. |
 | S-182 | in progress | 2 (C0a) | unit C6.6 | no | Web fix landed (6b5ed3c). C6.6 redraws the weekly chart at 72 pt; the simulator shot at the largest text, light and dark, is still owed and taken there. |
 | S-184 | todo | 2 (C0a) | unit C3.6 | no | C3.6 makes the log and capture sheets form sheets with detents; the row's test (mode visible at the largest text, SE and Pro) is appended. |

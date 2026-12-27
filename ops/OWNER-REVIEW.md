@@ -18,6 +18,27 @@ citation). GAS2-15 and GAS2-20 are in progress on the owner's side (later this w
 
 **GAS2-PROD-2: set up gas-prod before any production build (L-27).** `expo/eas.json`'s production profile now points at gas-prod (D-68), but gas-prod has none of Gas's migrations, functions or Anthropic key yet, so a production build would fail sign-in and suggestions. TestFlight testing uses the new `testflight` profile on gas-dev and is not affected. Choices: (a) a session applies the 10 migrations (checking afterwards that `cron.job` holds `gas-purge-delinked-usage`, C-08c) and deploys case-build and delete-account to gas-prod with the saved access token, and you add gas-prod's Anthropic key as an Edge Function secret in the dashboard; (b) you do it all by hand. Recommended: (a), just before the App Store submission. Default if nothing is decided: nothing is done to gas-prod, and only `testflight` builds are made.
 
+## From craft session C2, rounds 4 and 5 (bars, launch, signatures) • 27 December 2026
+
+Nothing here blocks the next session. Everything below was seen on simulators only, never on a phone.
+
+**GAS2-C2-3: the tab bar's new pictures (rows T-C2.5, Y-11a).** Where: the tab bar on an iPhone. All five icons are now
+Apple's own symbols and fill in when chosen: Today is a sun, OR a heart trace in a frame, Log a page. OR is rose only
+while OR is open; before, it was rose all the time. Crisis in the bar at the top stays rose everywhere. Choices: (a) keep;
+(b) name an icon to change, or ask for OR to be rose all the time again (the system's bar has no setting for that, so it
+needs a drawn picture in place of the symbol). If nothing is decided: (a).
+
+**GAS2-C2-4: Crisis tapped at the same moment as Back (row S-873).** Where: the bar at the top, in glove mode, OR-dim,
+Increase Contrast or Reduce Transparency, and on any iPhone before iOS 26. A tap on Crisis made while the page is still
+sliding back does nothing; a second tap works. Counted on simulators (Release build, iOS 26.2): iPhone SE 0 of 10 opened
+Crisis, iPhone 17 Pro 9 of 10. This is older than C2. The system's own buttons, used in every other case from iOS 26 on,
+opened it 10 of 10 on the SE and 19 of 20 on the 17 Pro. Choices: (a) C5.2 tries the system's buttons on a solid bar in
+those modes; (b) accept it. If nothing is decided: (a).
+
+**GAS2-C2-5: iOS 18 has not been run (row S-840).** Where: this Mac has no iOS 18 simulator. On iOS 18 Gas is built to
+draw the solid bar it draws today; a test holds that, no picture does. What you can do: install the iOS 18 runtime in
+Xcode, Settings, Components (several GB; this disk has about 23 GB free). If nothing is done, S-840 stays open.
+
 ## From craft session C2, round 1 (fixes and papercuts) • 26 December 2026
 
 **What waits for you, from this and all earlier lists, is one ranked ledger row, S-865:** things to do, to decide, for an
@@ -107,8 +128,8 @@ decided: (a).
 Not questions; a list for your ten-minute look once Build A exists.
 1. At an accessibility text size, long-press a small capped label (a tool tray label such as "First 24 h", a Library
    kind tag): the large-text bubble should appear. Never seen on any device.
-2. Rounded numerals on Today, Plan, Log, the case page and weekly review; weekly review's headline count is still the
-   system face.
+2. Rounded numerals on Today, Plan, Log, the case page and weekly review, whose headline count has them too since C2
+   (44d2e341).
 3. A long title with Bold Text on (GAS2-C1-2).
 4. A drug page at the largest text: a dose line should not flicker or re-wrap as it settles.
 5. Toned panels (amber, rose) lost their tinted heads in C1.2 and read as plain panels with a coloured icon. Say if
@@ -278,7 +299,7 @@ choices and the default.
 | 15 | **The answers asked for at the pause** (session 2's section: keep-awake, store review, quick actions, widgets, recap memo, CA-year chip) | One word each | Nothing; the defaults hold |
 | 16 | **GAS2-L17-1: the App Store wording and icon art** | Read the draft, choose the art | Session 9 |
 | 17 | **Design defaults to confirm** (GAS2-S2-1 to S2-13, GAS2-S3-1 to S3-5, GAS2-S4-1, S4-3, S4-5) | Skim; silence keeps the default | Nothing |
-| 18 | **This Mac:** GAS2-S3-6 (Simulator.app, or drop the Pro Max from the matrix); Maestro, if you want the smoke flows to run by one command | Install, or say drop | The Pro Max shots; S-014 |
+| 18 | **This Mac:** Maestro, if you want the smoke flows to run by one command; the iOS 18 runtime (GAS2-C2-5) | Install | S-014; S-840 |
 | 19 | **Low:** GAS2-Y05B-1, GAS2-S030-1, GAS2-C23-2, GAS2-K31-1, GAS2-D91-1, GAS2-ACGME-1, GAS2-HQ-1, GAS2-U16-1 | When you have time | Nothing |
 
 ## From UltraCode session 9 (24 December 2026)
@@ -769,11 +790,8 @@ ones marked Suggested, and is logged only after you tick it; an open case older 
 Today's "Log earlier cases (n)" (session 4 found that button, like "Log all of today's cases", logs suggested values without showing them: S-185, fixed before the default stands). Two more suggested fields (airway, lines, monitoring) were not shown in the wrap-up either (S-189). Choices: (a) as built; (b) include planned
 future days behind their own header. Default (a).
 
-**GAS2-S3-6: the Pro Max in the native matrix (S-166).** Where: this Mac's Simulator. Face ID on the iPhone 18 Pro Max
-(iOS 27.2) can be enrolled only from the Simulator app's Features menu, and this Mac has no Simulator.app (Xcode 27.2
-installed without it), so every Pro Max shot shows the passcode sheet. Choices: (a) open or install Simulator.app once
-so a session can enrol Face ID; (b) drop the Pro Max from the matrix and use the SE and the Pro only. If nothing is
-decided, the Pro Max stays uncompared and S-166 stays open.
+**GAS2-S3-6 (closed 27 Dec 2026, nothing needed from you):** the simulated Face ID of the iPhone 18 Pro Max can be set
+from the command line, so the Pro Max is in the picture matrix since C2, and S-166 is done.
 
 **GAS2-S3-3: the glass tab bar at the largest text (S-160).** At the largest Larger Text size the native tab bar's
 Liquid Glass shows the large text behind it blurred (scratch/ultracode/s3/native/r1/se_today.png). It is the system
