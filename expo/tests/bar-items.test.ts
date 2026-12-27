@@ -164,8 +164,8 @@ test("C2.5: the shared icons are the kit's own symbols, and the list asks nothin
 // ---------- the native twin ----------
 
 type Setting = { palette?: object; glove?: boolean; contrast?: string; reduceTransparency?: boolean; on?: boolean };
-/** BarItems.ios.tsx on an iOS 26 phone of Build A with its switch on, unless a setting says otherwise. */
-async function drawBar(items: readonly object[], { palette = palettes.light, glove = false, contrast = "standard", reduceTransparency = false, on = true }: Setting = {}) {
+/** An iOS 26 phone of Build A with the bar items' switch on, unless a setting says otherwise. */
+function barPhone({ palette = palettes.light, glove = false, contrast = "standard", reduceTransparency = false, on = true }: Setting = {}) {
   const table = { ...native.NATIVE, barItems: { ...native.NATIVE.barItems, on } };
   const bin = nativeBinary({
     present: [native.NATIVE.barItems.module],
@@ -179,6 +179,11 @@ async function drawBar(items: readonly object[], { palette = palettes.light, glo
   });
   const rn = bin.importPackage("react-native") as { AccessibilityInfo: Record<string, unknown> };
   rn.AccessibilityInfo.isReduceTransparencyEnabled = () => Promise.resolve(reduceTransparency);
+  return bin;
+}
+/** BarItems.ios.tsx on that phone. */
+async function drawBar(items: readonly object[], setting?: Setting) {
+  const bin = barPhone(setting);
   const tree = await bin.render(bin.h(bin.load("components/native/BarItems").BarItems, { items, children: bin.h("Text", null, "React controls") }));
   bin.close();
   return tree;
@@ -229,4 +234,19 @@ test("C2.5 (S-850, craft program §3.3): the React controls under glove mode, OR
   }
   // T-C2.5 second half, table procedure: was false. The rule stands: committed on only when its simulator run has passed.
   assert.equal(native.NATIVE_BAR_ITEMS, true);
+});
+
+test("C2.5: the bar's buttons are made once for a list: drawn again with it they are the same, with a new list they are new", async () => {
+  const bin = barPhone();
+  const { BarItems } = bin.load("components/native/BarItems");
+  const made = async (items: readonly object[]) => {
+    const tree = await bin.render(bin.h(BarItems, { items, children: null }));
+    return tree.find((n) => n.type === "native:ExpoRouterToolbarModule.RouterToolbarHostView")!.props.children;
+  };
+  const items = [NOTE, CRISIS_ITEM].map((x) => ({ ...x, onPress: () => {} }));
+  const first = await made(items);
+  assert.deepEqual(first.map((b: { key: string }) => b.key), ["note", "crisis"]);
+  assert.ok((await made(items)) === first, "the same list");
+  assert.ok((await made([...items])) !== first, "a new list");
+  bin.close();
 });

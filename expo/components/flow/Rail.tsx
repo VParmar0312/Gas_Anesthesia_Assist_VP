@@ -98,7 +98,11 @@ export function Rail({
               flexBasis: 0,
               backgroundColor: ink,
               // Where no float stands on it, the end of the level is round as the tube's own ends are.
-              ...(bead && float ? null : { borderTopRightRadius: tube.radius, borderBottomRightRadius: across ? tube.radius : 0 }),
+              ...(bead && float
+                ? null
+                : across
+                  ? { borderTopRightRadius: tube.radius, borderBottomRightRadius: tube.radius }
+                  : { borderTopLeftRadius: tube.radius, borderTopRightRadius: tube.radius }),
             }}
           />
           {/* The level's foot, under the inset the float needs at the end of the tube. */}

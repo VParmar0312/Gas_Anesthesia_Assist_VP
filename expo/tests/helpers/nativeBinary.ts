@@ -156,7 +156,11 @@ export function nativeBinary({ present, os = "ios", version = "26.2", given = {}
       return [own[i], (x: unknown) => void (own[i] = typeof x === "function" ? (x as (old: unknown) => unknown)(own[i]) : x)];
     },
     useRef: (v: unknown) => slots[keep(() => ({ current: v }))],
-    useMemo: (f: () => unknown) => f(),
+    useMemo: (f: () => unknown, deps: unknown[]) => {
+      const i = keep(() => null);
+      if (!slots[i] || deps.some((d, j) => !Object.is(d, slots[i].deps[j]))) slots[i] = { deps, made: f() };
+      return slots[i].made;
+    },
     useCallback: (f: unknown) => f,
     useId: () => slots[keep(() => `:r${parts.size}:`)],
     useEffect: (f: () => unknown, deps?: unknown[]) => {

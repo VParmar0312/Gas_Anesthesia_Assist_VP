@@ -2,7 +2,7 @@ import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable } from "./Pressable";
 import { Notice, useTheme } from "../components/ui";
 import { Icon } from "../components/ui/Icon";
-import { preferencesStore, toggleFavorite, useStore } from "../services/data";
+import { preferencesStore, toggleFavorite, useStoreSelect } from "../services/data";
 import { feel } from "../services/haptics";
 import type { BarAction } from "../content/barItems";
 import { useLock } from "./AppLock";
@@ -33,11 +33,12 @@ export function FavoriteRefused({ id }: { id: string }) {
  * whether the page is saved and what a press does. Null while the app is locked (B-14) and until the saved pages are read.
  */
 export function useStarItem(id: string): BarAction | null {
-  const { data: p, loaded } = useStore(preferencesStore);
+  // Its own two facts, so a write of anything else (a recent page) does not draw the page again.
+  const on = useStoreSelect(preferencesStore, (s) => s.data.favorites.includes(id));
+  const loaded = useStoreSelect(preferencesStore, (s) => s.loaded);
   const { locked } = useLock();
   const [busy, setBusy] = useState(false);
   if (locked || !loaded) return null;
-  const on = p.favorites.includes(id);
   return {
     key: "star",
     title: on ? "Remove favorite" : "Save favorite",

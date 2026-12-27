@@ -128,7 +128,8 @@ test("S-176: the weekly review's bars wait for the case log with its counts", ()
   // C2.P (papercuts-c2r 18), table procedure: was `<Heading>`; the same heading without its space above, first in the card.
   // C2.7 (T-C2.7), table procedure: the branch was `<> <CardHeading> … </>`; it opens with the instrument panel, which holds
   // the count and the bars.
-  assert.match(review, / logLoaded \? \( <> <InstrumentPanel> <CardHeading role="cardTitle">[\s\S]*?r\.byDay\.map[\s\S]*?<\/InstrumentPanel> \{short\} <\/> \) : \(/);
+  // C2 close, table procedure: was `<CardHeading role="cardTitle">`; the role is in weekHead (papercuts-c2p.test.ts).
+  assert.match(review, / logLoaded \? \( <> <InstrumentPanel> <CardHeading \{\.\.\.weekHead\}>[\s\S]*?r\.byDay\.map[\s\S]*?<\/InstrumentPanel> \{short\} <\/> \) : \(/);
   // The bars (their spoken label and their map) sit between the loaded branch's start and its end, not after the
   // skeleton.
   const start = review.indexOf(" logLoaded ? ( <> <InstrumentPanel>");

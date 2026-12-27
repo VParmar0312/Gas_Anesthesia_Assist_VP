@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { contrastRatio, increasedContrast, metrics, orDim, palettes, panelPalette, textRoles, tube, type Palette } from "../constants/theme";
+import { AX1, contrastRatio, increasedContrast, metrics, orDim, palettes, panelPalette, textRoles, tube, type Palette } from "../constants/theme";
 import { checklistsForLabel } from "../content/boardChecklists";
 import { checklistFor } from "../content/caseChecklists";
 import { DEPTHS } from "../content/caseSections";
@@ -17,7 +17,7 @@ import * as caseViews from "../features/case/caseView";
 import * as planModel from "../features/plan/planModel";
 import * as flowModel from "../components/flow/model";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, nodes, screen, textIn, textSize } from "./helpers/screen";
+import { appStores, DRAWN, nodes, screen, textIn, textSize } from "./helpers/screen";
 
 const root = join(__dirname, "..");
 /** components/ui/Row.tsx: the text size from which a line's parts stack. */
@@ -138,6 +138,17 @@ test("the float is a 10-pt disc with a 2-pt ring in its ground's colour, over th
     assert.equal(across ? tree[0].props.style.paddingHorizontal : tree[0].props.style.paddingVertical, tube.float / 2);
   }
   for (const f of ["Rail", "FlowBar"]) assert.doesNotMatch(code(`components/flow/${f}.tsx`), /overflow/, f);
+});
+
+test("a level with no float on it is round at both corners of its end, up a tube and along a bar; under a float it is square", () => {
+  const corners = (props: object) => {
+    const s = draw("Rail", { done: 1, total: 4, ...props }).find((n) => n.type === "RailFill")!.props.style;
+    return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((r) => r ?? 0);
+  };
+  const r = tube.radius;
+  assert.deepEqual(corners({ float: false }), [r, r, 0, 0], "up a tube: its top");
+  assert.deepEqual(corners({ float: false, across: true }), [0, r, r, 0], "along a bar: its right");
+  for (const across of [false, true]) assert.deepEqual(corners({ across }), [0, 0, 0, 0]);
 });
 
 test("S-050: a section's tube is as long as its header's target, open or closed, and no length is a percentage or a state", () => {
@@ -327,4 +338,44 @@ test("a case's Checklist heading is one header, said in words, with its count an
   assert.equal(some.find((n) => n.type === "Fraction")!.props.quiet, true);
   const none = head({ progress: { done: 0, total: 0 }, segments: [] });
   assert.deepEqual(none.map((n) => [n.type, textIn(n)]), [["Heading", "Checklist"]]);
+});
+
+test("from the first accessibility size a case's Checklist heading has no bar, and keeps its word, its count and its name", () => {
+  const segments = [{ section: "room", done: 5, total: 17 }];
+  const at = (scale: number) => {
+    textSize.scale = scale;
+    try {
+      const tree = screen("features/case/ChecklistHeading.tsx", {} as never).draw("ChecklistHeading", { progress: { done: 5, total: 17 }, segments });
+      assert.equal(tree.find((n) => n.props.accessibilityRole === "header")!.props.accessibilityLabel, "Checklist, 5 of 17 done");
+      return tree.map((n) => String(n.type)).filter((x) => ["Text", "Fraction", "FlowBar"].includes(x));
+    } finally {
+      textSize.scale = 1;
+    }
+  };
+  for (const scale of [AX1, 2.2, 3.571]) assert.deepEqual(at(scale), ["Text", "Fraction"], `${scale}`);
+  for (const scale of [1, AX1 - 0.01]) assert.deepEqual(at(scale), ["Text", "Fraction", "FlowBar"], `${scale}`);
+});
+
+test("the weekly review's count is capped, so its heading names it in the Large Content Viewer; it is never smaller than the words on its line", async (t) => {
+  const { data } = appStores(t, new Disk());
+  await Promise.all([data.acgmeCaseStore, data.preferencesStore].map((s) => s.load()));
+  for (const scale of [1, 1.3, 2, 3.571]) {
+    textSize.scale = scale;
+    try {
+      const tree = screen("app/weekly-review.tsx", data, { "components/ui/Txt": DRAWN, "features/QuickLog": { localDate: () => "2026-12-10" } }).draw();
+      const heading = tree.find((n) => n.type === "Heading" && n.props.role === "cardTitle")!;
+      assert.equal(textIn(heading), "0 logged this week");
+      assert.deepEqual(heading.props.viewer, { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: "0 logged this week" });
+      const count = tree.find((n) => n.type === "Text" && textIn(n) === "0 ")!.props;
+      const size = Object.assign({}, ...count.style).fontSize * Math.min(scale, count.maxFontSizeMultiplier);
+      assert.ok(size >= textRoles.cardTitle.fontSize * scale - 1e-9, `${scale}: ${size}`);
+    } finally {
+      textSize.scale = 1;
+    }
+  }
+  // The kit's heading hands the viewer's props to its text.
+  const viewer = { accessibilityShowsLargeContentViewer: true, accessibilityLargeContentTitle: "0 logged this week" };
+  const [text] = screen("components/ui/Heading.tsx", data).draw("Heading", { role: "cardTitle", viewer, children: "0 logged this week" });
+  assert.equal(text.type, "Text");
+  assert.deepEqual({ ...text.props, ...viewer }, text.props);
 });

@@ -46,7 +46,7 @@ import { submitAllCount } from "../content/acgme/filingRun";
 import { dayTitleIn } from "../utils/dayTitle";
 import { ChartValue } from "../features/today/TodayCharts";
 import { s as kit } from "../components/ui/styles";
-import { capAt } from "../components/ui/Txt";
+import { capAt, largeContent } from "../components/ui/Txt";
 import { roleCaps, textRoles } from "../constants/theme";
 import { usePieceFit } from "../components/ui/useFactLines";
 
@@ -56,17 +56,18 @@ const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 
 /** C2.P (papercuts-c2r 18): the space the kit's Heading keeps above itself, which one that is first in its card gives back. */
 const HEADING_TOP = 12;
-function CardHeading({ children, role }: { children: React.ReactNode; role?: "cardTitle" }) {
+function CardHeading({ children, ...heading }: Pick<React.ComponentProps<typeof Heading>, "role" | "viewer"> & { children: React.ReactNode }) {
   return (
     <View style={{ marginTop: -HEADING_TOP }}>
-      <Heading role={role}>{children}</Heading>
+      <Heading {...heading}>{children}</Heading>
     </View>
   );
 }
 
 /**
  * C2.7 (T-C2.7): the week's count, the one large number of this screen, on its words' line. A nested text takes its own cap
- * (RCTAttributedTextUtils.mm reads it from each piece): 1.3x, and past that never smaller than the words beside it.
+ * (RCTAttributedTextUtils.mm reads it from each piece): 1.3x, and past that never smaller than the words beside it. A nested
+ * text is no view of its own, so its heading names it in the Large Content Viewer.
  */
 function WeekCount({ children }: { children: string }) {
   const { fontScale } = useWindowDimensions();
@@ -280,6 +281,7 @@ export default function WeeklyReviewScreen() {
   const weekFit = usePieceFit(weekLine);
   const most = Math.max(1, ...r.byDay.map((d) => d.n));
   const diff = r.logged - r.lastWeek;
+  const weekHead = { role: "cardTitle", viewer: largeContent(`${r.logged} logged this week`) } as const;
   return (
     // C1.3: the rounded numeral face for this screen's counts (iOS only; components/ui/NumeralFace.tsx).
     <NumeralFace>
@@ -299,7 +301,7 @@ export default function WeeklyReviewScreen() {
       ) : logLoaded ? (
         <>
           <InstrumentPanel>
-            <CardHeading role="cardTitle">
+            <CardHeading {...weekHead}>
               <WeekCount>{`${r.logged} `}</WeekCount>
               logged this week
             </CardHeading>

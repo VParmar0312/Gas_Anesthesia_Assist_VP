@@ -91,6 +91,7 @@ test("C2.5 (S-838): the clock is light over a dark palette, OR-dim included, wha
   // Said by every stack's own screens, by the tabs' route for the tab in front, and by a page that takes the OR's palette.
   assert.match(fileText("components/ui/MotionStack.tsx"), /\.\.\.statusInk\(t\),/);
   assert.match(fileText("app/appstore/_layout.tsx"), /\.\.\.statusInk\(t\),/);
-  assert.match(fileText("app/(tabs)/_layout.tsx"), /navigation\.setOptions\(statusInk\(dim\)\)/);
+  // C2 close, table procedure: was the call alone, which passed whatever stood before it. It is said on iOS, and only there.
+  assert.match(fileText("app/(tabs)/_layout.tsx"), /useLayoutEffect\(\(\) => \{\s*if \(Platform\.OS === "ios"\) navigation\.setOptions\(statusInk\(dim\)\);\s*\}, \[navigation, dim\]\);/);
   assert.match(fileText("components/shell/OrOriginPalette.tsx"), /\.\.\.statusInk\(t\)/);
 });

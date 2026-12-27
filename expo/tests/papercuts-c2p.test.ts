@@ -204,8 +204,11 @@ test("papercut 18, S-853: a weekly card's first heading keeps no space above it,
   assert.match(src, new RegExp(`const HEADING_TOP = ${top};`), "what the kit's Heading keeps above itself");
   // C2.7 (T-C2.7), table procedure: was 4 `<CardHeading>` and 2 `<Heading>`. The week's own is `role="cardTitle"`, for the
   // words beside its large number, and CardHeading hands the role on.
-  assert.deepEqual([src.match(/<CardHeading>/g)?.length, src.match(/<CardHeading role="cardTitle">/g)?.length], [3, 1]);
-  assert.deepEqual([src.match(/<Heading>/g)?.length, src.match(/<Heading role=\{role\}>/g)?.length], [1, 1], "in the count row, which gives the space back itself, and in CardHeading");
+  // C2 close, table procedure: was `<CardHeading role="cardTitle">` and `<Heading role={role}>`. The week's own also names its
+  // count in the Large Content Viewer, and CardHeading hands on both.
+  assert.ok(src.includes('const weekHead = { role: "cardTitle", viewer: largeContent(`${r.logged} logged this week`) } as const;'));
+  assert.deepEqual([src.match(/<CardHeading>/g)?.length, src.match(/<CardHeading \{\.\.\.weekHead\}>/g)?.length], [3, 1]);
+  assert.deepEqual([src.match(/<Heading>/g)?.length, src.match(/<Heading \{\.\.\.heading\}>/g)?.length], [1, 1], "in the count row, which gives the space back itself, and in CardHeading");
   assert.match(src, /marginTop: heading \? -HEADING_TOP : 0/);
   // C2.7 (T-C2.7), table procedure: was t.accentFill and t.line; on the instrument panel, its own teal and its own track.
   assert.match(src, /backgroundColor: d\.n \? t\.panel\.mark : t\.panel\.track,/);
