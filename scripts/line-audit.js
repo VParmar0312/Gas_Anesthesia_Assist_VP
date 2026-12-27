@@ -9,7 +9,8 @@
  * are one space, and the marks the app draws so a line breaks well (U+2060 between a range's numbers, U+200B, neither of
  * them a space) are left out of both (S-864: with them in, 2,235 of 13,588 blocks on the screen read as not found).
  * Every block still not found is listed, with where its words are:
- *   inside      the block is part of one longer drawn text (a drug's "Brand · Category" line);
+ *   inside      the block is part of one longer drawn text (a drug's "Brand · Category" line), as whole words and
+ *               numbers: "5 mg" is not inside "15 mg" (S-868, scripts/text-match.js);
  *   in pieces   the page draws it as several texts, one after another (a dose sentence as one row per use);
  *   not drawn   its words are not on the page in that order: read the page.
  * Measuring only; nothing in the app changes.
@@ -18,6 +19,7 @@ const http = require("http"),
   fs = require("fs"),
   path = require("path");
 const { chromium } = require("playwright");
+const { insideText, inPieces } = require("./text-match");
 
 const PORT = require("./port-arg")(8098); // --port <n>, 0 = any free port
 const [dist, blocksFile, outFile, ...only] = process.argv.slice(2);
@@ -105,12 +107,11 @@ const srv = http
       }
       // The page's drawn texts one after another, spaces, bullets and semicolons left out: a row, a chip or a bullet starts
       // a new text, and a dose sentence is cut into rows at its semicolons (expo/features/doseRows.ts), which are not drawn.
-      const bare = (t) => norm(t).replace(/[\s•;]+/g, "");
-      const whole = seen.map((s) => bare(s.text)).join("");
+      const drawn = seen.map((s) => norm(s.text));
       for (const bl of blocks.filter((x) => x.page === page)) {
         const key = norm(bl.text);
         const lines = byText.has(key) ? byText.get(key) : null;
-        const where = lines !== null ? undefined : [...byText.keys()].some((k) => k.includes(key)) ? "inside" : whole.includes(bare(bl.text)) ? "in pieces" : "not drawn";
+        const where = lines !== null ? undefined : [...byText.keys()].some((k) => insideText(k, key)) ? "inside" : inPieces(drawn, key) ? "in pieces" : "not drawn";
         rows.push({ ...bl, lines, ...(where ? { where } : null) });
       }
       if (n % 50 === 49) console.error(`${n + 1}/${pages.length} pages`);

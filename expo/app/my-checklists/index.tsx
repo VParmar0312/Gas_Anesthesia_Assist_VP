@@ -40,7 +40,10 @@ import { RelatedRow } from "../../features/Discovery";
 import { Private, useLock } from "../../features/AppLock";
 import { StoreHealth } from "../../features/StoreHealth";
 
-/** U2.3c (D-60): an import that removed identifiers is a caution (amber, with its icon); "Imported ..." is slate. */
+/**
+ * U2.3c (D-60): an import that removed identifiers is a caution (amber, with its icon); "Imported ..." is slate. S-872: so
+ * is one that left lines out.
+ */
 const REMOVED = "Removed: ";
 const count = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
 
@@ -52,6 +55,7 @@ export default function MyChecklists() {
   const [title, setTitle] = useState("");
   const [pasted, setPasted] = useState("");
   const [note, setNote] = useState("");
+  const [cut, setCut] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newItems, setNewItems] = useState("");
@@ -65,7 +69,7 @@ export default function MyChecklists() {
       back
     >
       <StoreHealth />
-      {note ? <Notice caution={note.includes(REMOVED)}>{note}</Notice> : null}
+      {note ? <Notice caution={cut || note.includes(REMOVED)}>{note}</Notice> : null}
       <Private fallback={null}>
       <Button
         title="New checklist"
@@ -215,6 +219,7 @@ export default function MyChecklists() {
                 : "") +
               skippedText(skipped),
           );
+          setCut(skipped > 0);
         }}
       />
       </Private>

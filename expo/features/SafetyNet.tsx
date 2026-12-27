@@ -9,7 +9,10 @@
  * with only the new screen. scripts/safety-net-check.js forces a render error on Today's home, the OR tab's home, a
  * root-stack screen (opened by link and from a tab) and the tabs' layout, and checks that each way out lands on a screen
  * that draws. When the tabs' layout itself fails (root net, tab path), the crisis list cannot draw, so Crisis opens the
- * v1.0.0 crisis protocols on the root stack and storage recovery is drawn here. When the crisis list itself fails, the
+ * v1.0.0 crisis protocols on the root stack and storage recovery is drawn here. S-874: on an ordinary start that failure
+ * comes with the new path "/today" and then drops the path to "/", which leads straight back into the tabs; the net clears
+ * on neither, or it would throw again for ever with nothing on screen. The check script opens "/" with the layout failing
+ * to prove it. When the crisis list itself fails, the
  * chip would open the same failing list (the path would not change, so the net would not clear), so Crisis opens the
  * v1.0.0 protocols there too; the check script crashes /or/crisis to prove it. S-116: when the storage recovery
  * screen itself fails, "Open storage recovery" would open the same failing screen, so recovery is drawn here as well
@@ -45,6 +48,7 @@ import {
   rootCrisisNeeded,
   shouldReset,
   showDetail,
+  startAgain,
   tabBarGone,
   tabLayerFailed,
   type NetState,
@@ -58,6 +62,12 @@ type BoundaryProps = PropsWithChildren<{
 
 class Boundary extends React.Component<BoundaryProps, NetState> {
   state: NetState = CLEAR;
+  /**
+   * S-874: the error on screen, once its commit is over, and whether the tab layer threw it: at "/" the path no longer
+   * says so. React calls componentDidUpdate before componentDidCatch, so while this is null the error, if there is one,
+   * was thrown by the very path that just opened.
+   */
+  private caught: { tabs: boolean } | null = null;
 
   static getDerivedStateFromError(error: unknown): NetState {
     return caughtState(error);
@@ -65,14 +75,23 @@ class Boundary extends React.Component<BoundaryProps, NetState> {
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
     if (__DEV__) console.error("SafetyNet caught a render error", error, info.componentStack);
+    this.caught = { tabs: this.props.tabLayer };
   }
 
+  /**
+   * A new route clears the fallback: opening Crisis or storage recovery from it, or any tab, draws the new screen. Two
+   * do not (S-874): the route whose own screen just threw, and the fall back to "/" after the tab layer failed.
+   */
   componentDidUpdate(previous: BoundaryProps) {
-    // A new route clears the fallback: opening Crisis or storage recovery from it, or any tab, draws the new screen.
+    if (!this.caught || startAgain(this.caught.tabs, this.props.resetKey)) return;
+    if (previous.resetKey !== this.props.resetKey) this.caught = null;
     if (shouldReset(previous.resetKey, this.props.resetKey, this.state)) this.setState(CLEAR);
   }
 
-  retry = () => this.setState(CLEAR);
+  retry = () => {
+    this.caught = null;
+    this.setState(CLEAR);
+  };
 
   render() {
     if (!this.state.failed) return this.props.children;
@@ -80,8 +99,8 @@ class Boundary extends React.Component<BoundaryProps, NetState> {
       <Fallback
         message={this.state.message}
         onRetry={this.retry}
-        tabLayer={this.props.tabLayer}
-        rootCrisis={this.props.rootCrisis}
+        tabLayer={this.caught?.tabs || this.props.tabLayer}
+        rootCrisis={this.caught?.tabs || this.props.rootCrisis}
       />
     );
   }

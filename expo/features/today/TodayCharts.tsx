@@ -113,10 +113,13 @@ export function ChartValue({
   );
 }
 
-/** The chart and its value on one row, the chart first. */
+/**
+ * The chart and its value on one row, the chart first. S-885: every row is as high as the ring, the taller chart, so two
+ * charts side by side have their captions on one line.
+ */
 export function ChartRow({ children }: React.PropsWithChildren) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: RING }}>
       {children}
     </View>
   );

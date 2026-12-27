@@ -128,6 +128,16 @@ export function shouldReset(
 }
 
 /**
+ * S-874: true when a path change is the app falling back to its start, not a way out. When the tab layer failed, its
+ * navigator is unmounted, its state is cleared and the path falls back to "/", which only leads into the tabs
+ * (app/index.tsx): clearing there would throw again, over and over, with nothing on screen. So the net holds its
+ * fallback at "/" until Crisis or "Try again". A root-stack page that failed still clears there and lands on Today.
+ */
+export function startAgain(tabsFailed: boolean, nextKey: string): boolean {
+  return tabsFailed && plainPath(nextKey.split(/[?#]/)[0].split("/")) === "";
+}
+
+/**
  * The detail line under the fallback: the error's message in a development build only, never a stack trace, and
  * nothing at all in production (pass `__DEV__`).
  */

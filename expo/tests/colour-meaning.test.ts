@@ -737,28 +737,33 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
     ],
     // A message the caller decides from its own words: amber with the icon for a stopped Submit all, a plan that
     // still needs details, or identifiers removed on save; slate for the confirmation ("Saved.", "Added ...").
+    // S-872, table procedure: about, FilingReminder and WrapUp joined from the slate list below: cases to check on the
+    // ACGME list, and a reminder the phone's Settings keep away. tests/notice-tones-s872.test.ts runs each.
     when: [
+      "app/(tabs)/today/about.tsx: <Notice caution={toCheck}> {message}",
       "app/case-plan.tsx: <Notice caution={message.includes(REMOVED_ON_PHONE)}> {message}",
       "app/file/[id].tsx: <Notice caution={report.startsWith(STOPPED)}> {report}",
       "app/file/[id].tsx: <Notice caution={report.startsWith(STOPPED)}> {report}",
       "app/file/[id].tsx: <Notice caution={report.startsWith(STOPPED)}> {report}",
-      "app/my-checklists/index.tsx: <Notice caution={note.includes(REMOVED)}> {note}",
+      // S-872, table procedure: was `caution={note.includes(REMOVED)}`; lines left out of an import are a caution too.
+      "app/my-checklists/index.tsx: <Notice caution={cut || note.includes(REMOVED)}> {note}",
       "app/paste-plan.tsx: <Notice caution={added.startsWith(STILL_NEEDED)}> {added}",
       "app/paste-plan.tsx: <Notice caution={added.startsWith(STILL_NEEDED)}> {added}",
       "features/ChecklistVersions.tsx: <Notice caution={note.includes(REMOVED_BEFORE_SAVING)}> {note}",
       // S-097: amber when the file made leaves something out.
       "features/ExportCases.tsx: <Notice caution={said.left}> {said.text}",
+      "features/FilingReminder.tsx: <Notice caution={blocked}> {note}",
       "features/LogNotices.tsx: <Notice caution={said.left}> {said.text}",
       "features/attending/MessageAttending.tsx: <Notice caution={note.lost}> {note.said}",
       "features/case/CaseNotes.tsx: <Notice caution={said.includes(REMOVED_ON_PHONE)}> {said}",
       "features/case/SaveAsMine.tsx: <Notice appear caution={saved.removed}> {saved.note}",
+      "features/log/WrapUp.tsx: <Notice appear caution={toCheck}> {said}",
     ],
     // Slate: a confirmation ("CSV exported.", "Signed in.", "Local notes saved.", "Rotation added.", a tap answer
-    // with its undo) or information (the pediatric workspace, AI features off, the catalogue's sample). A failure
-    // some of these messages can carry (account, add to case) is still slate; only the error alert is rose.
+    // with its undo) or information (the pediatric workspace, AI features off, the catalogue's sample). S-872: a failure
+    // that shares its message with one of these (account, add to case) is drawn as an error of its own, counted below.
     slate: [
       "app/(tabs)/log/rotations.tsx: <Notice> {message}",
-      "app/(tabs)/today/about.tsx: <Notice> {message}",
       "app/(tabs)/today/index.tsx: <Notice appear> {held.text}",
       "app/(tabs)/today/pediatric-setup.tsx: <Notice> This workspace records the measurements for one case and",
       "app/account.tsx: <Notice> {said}",
@@ -772,7 +777,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/AiConsent.tsx: <Notice> {`Nothing you type or paste is sent to an AI service in ",
       "features/CaseImport.tsx: <Notice> <WholeTxt less={CARD}>{note}</WholeTxt>",
       "features/CaseSections.tsx: <Notice appear> {deletedNote(removed.item.text)}",
-      "features/FilingReminder.tsx: <Notice> {note}",
       "features/LogNotices.tsx: <Notice> { \"These notes are from your own dates; ACGME is the sys",
       "features/Recovery.tsx: <Notice> {message}",
       "features/SiriInbox.tsx: <Notice appear> {said}",
@@ -782,7 +786,6 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "features/log/LogTodayButton.tsx: <Notice appear> {said}",
       "features/log/OlderLog.tsx: <Notice> {done}",
       "features/log/ProgressView.tsx: <Notice> {`US ACGME minimum experiences, effective July 2026. Pro",
-      "features/log/WrapUp.tsx: <Notice appear> {said}",
       "features/schedule/ConnectSchedule.tsx: <Notice> {message}",
     ],
     // The rose error alert (accessibilityRole alert), counted per file.
@@ -801,6 +804,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       "app/(tabs)/today/preflight.tsx": 1,
       // S-318: a tick on a v1.0.0-only crisis page that the phone could not save.
       "app/appstore/crisis/[protocolId].tsx": 1,
+      // S-872: a new sign-in code that was refused.
+      "app/account.tsx": 1,
       "app/board.tsx": 1,
       "app/catalogue.tsx": 1,
       "app/file/[id].tsx": 3,
@@ -813,6 +818,8 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // S-596: a favourite the phone could not save, said on the page under the star.
       "features/FavoriteIcon.tsx": 1,
       "features/Feedback.tsx": 1,
+      // S-872: a Sunday reminder the phone could not save.
+      "features/FilingReminder.tsx": 1,
       "features/LogFlow.tsx": 1,
       // S-437: the second is, at large text, the reason over the lists; the footer says only what was refused
       // (S-733: "Not deleted.").
@@ -831,7 +838,10 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
       // U3.2 fix (S-082): the third is the field's Paste text button's failed read ("Paste directly into the field."),
       // which AsyncButton drew from the kit before Paste became a borderless text button.
       "features/capture/CaptureSheet.tsx": 3,
-      "features/case/AddToCase.tsx": 1,
+      // S-872: a message to the attending that could not be copied or shared.
+      "features/attending/MessageAttending.tsx": 1,
+      // S-872, table procedure: was 1; the second is ticked items that could not be added.
+      "features/case/AddToCase.tsx": 2,
       "features/case/AskChoice.tsx": 1,
       "features/case/CaseNotes.tsx": 2,
       "features/case/DoseToNotes.tsx": 2,
@@ -861,6 +871,7 @@ test("U2.3c final fix (D-60): every notice is listed by kind; a confirmation is 
   const lists = flat("app/my-checklists/index.tsx");
   assert.ok(lists.includes('const REMOVED = "Removed: ";'), "words removed from a checklist are known by these words");
   assert.ok(lists.includes("? ` ${REMOVED}${describeTaken(removed)}.`"), "the checklist's line names what was removed");
+  assert.ok(lists.includes("skippedText(skipped), ); setCut(skipped > 0);"), "and is a caution when lines were left out (S-872)");
   const versions = flat("features/ChecklistVersions.tsx");
   assert.ok(versions.includes('const REMOVED_BEFORE_SAVING = "Removed before saving: ";'), "words removed from a version are known by these words");
   assert.ok(versions.includes("? `${what} ${REMOVED_BEFORE_SAVING}${describeTaken(removed)}.`"), "the version's line names what was removed");

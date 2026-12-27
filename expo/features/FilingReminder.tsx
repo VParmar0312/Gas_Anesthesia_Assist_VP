@@ -307,7 +307,8 @@ function useSilent(on: boolean, again: () => Promise<void> | undefined) {
 export function WeeklyReminderOptIn() {
   const { weekly } = useStore(filingReminderStore).data;
   const reminder = useTodayReminder();
-  const [answer, setNote] = React.useState<string>();
+  /** S-872: what a tap came to: the phone's Settings to change (a caution), or a choice it could not save (an error). */
+  const [answer, setNote] = React.useState<{ said: string; failed?: boolean }>();
   const [silent, setSilent] = useSilent(weekly, () =>
     reminder
       ? reschedule(reminder, filingReminderStore.snapshot().data.weekly)
@@ -319,9 +320,9 @@ export function WeeklyReminderOptIn() {
       () => null,
     );
     if (!asked?.granted) {
-      setNote(
-        "Notifications for Gas are off. You can turn them on in the phone's Settings.",
-      );
+      setNote({
+        said: "Notifications for Gas are off. You can turn them on in the phone's Settings.",
+      });
       return;
     }
     setSilent(false);
@@ -332,9 +333,11 @@ export function WeeklyReminderOptIn() {
     setNote(undefined);
     await filingReminderStore.update((s) => ({ ...s, weekly: false }));
   };
-  const refused = (e: unknown) => setNote(refusedText(e));
+  const refused = (e: unknown) => setNote({ said: refusedText(e), failed: true });
+  /** The reminder will not reach the resident until the phone's Settings change. */
+  const blocked = !!answer || (weekly && silent);
   const note =
-    answer ??
+    answer?.said ??
     (!weekly
       ? undefined
       : silent
@@ -356,7 +359,8 @@ export function WeeklyReminderOptIn() {
           onPress={() => void turnOn().catch(refused)}
         />
       )}
-      {note ? <Notice>{note}</Notice> : null}
+      {answer?.failed ? <Notice error>{note}</Notice> : null}
+      {note && !answer?.failed ? <Notice caution={blocked}>{note}</Notice> : null}
     </>
   );
 }

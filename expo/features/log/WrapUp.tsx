@@ -70,7 +70,7 @@ export function WrapUp() {
   // Cases that owe nothing and that the resident checked: only these (and answered cases) are logged.
   const [included, setIncluded] = useState<ReadonlySet<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useState(""), [toCheck, setToCheck] = useState(false); // S-872: cases to check on the ACGME list
   const [failed, setFailed] = useState("");
   // U3.6 review: a page opened from inside the sheet waits until the sheet is gone (no sheet over a sheet).
   const next = useRef<Href | null>(null);
@@ -110,6 +110,7 @@ export function WrapUp() {
           held ? wrapUpSaid(plan.log.length - changed, plan.skipped.length, held) + wrapUpChangedSaid(changed)
             : wrapUpSaid(plan.log.length - changed, plan.skipped.length) + wrapUpChangedSaid(changed),
           countLine(result.before, result.log)));
+      setToCheck(held > 0);
       setAnswers({});
       setReopened(new Set());
       setIncluded(new Set());
@@ -375,7 +376,7 @@ export function WrapUp() {
   ) : null;
   return (
     <View style={{ gap: 8 }}>
-      {said ? <Notice appear>{said}</Notice> : null}
+      {said ? <Notice appear caution={toCheck}>{said}</Notice> : null}
       {storesLoaded && cards.length > 0 && (
         <RowGroup>
           <Row

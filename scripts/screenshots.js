@@ -10,7 +10,8 @@
  * Each shot is the first screen a resident sees (viewport, not full page: Gas screens scroll inside a ScrollView).
  * Alongside the PNGs it writes index.html (a contact sheet) and prints, per shot, the findings B-22 reviews:
  * page errors, horizontal overflow (content wider than the screen), elements cut off at the right edge, words
- * wider than their box (they wrap mid-word) and text drawn over text (C2.4, S-112: scripts/text-overlap.js).
+ * wider than their box (they wrap mid-word; on the whole page, S-868: all are counted, and the first eight are listed,
+ * the first screen's before the rest) and text drawn over text (C2.4, S-112: scripts/text-overlap.js).
  * --at "Grid" (C2.4) scrolls the first element with exactly that text to the top of its page before the shot; the file's
  * name says so.
  * --scene (U1.2, S-072) seeds a whole synthetic scene (expo/content/devScenes.ts) instead of the twelve-case log.
@@ -26,6 +27,7 @@ const path = require("path");
 const waitForScreen = require("./wait-for-screen");
 const { AX5, serveExport, scaleText } = require("./screen-measures");
 const { textOverlaps } = require("./text-overlap");
+const { BREAKS, screenFirst } = require("./text-match");
 const { chromium } = require("playwright");
 
 const PORT = require("./port-arg")(8099); // --port <n>, 0 = any free port
@@ -127,7 +129,7 @@ const slug = (route) => route.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "-") ||
 
 /** Layout faults visible in a still: the page scrolls sideways, or a visible element runs past the right edge. */
 const layoutFindings = (page) =>
-  page.evaluate(() => {
+  page.evaluate((breaks) => {
     const w = document.documentElement.clientWidth;
     const overflowX = document.documentElement.scrollWidth > w + 1;
     const cut = [];
@@ -151,21 +153,22 @@ const layoutFindings = (page) =>
         }
       }
     }
-    // A word wider than its box wraps mid-word ("Pharmacolog / y"): measure each leaf text's longest word.
+    // A word wider than its box wraps mid-word ("Pharmacolog / y"): measure each leaf text's longest word. S-868: also
+    // below the first screen, and two words held by a no-break space ("24 Dec") are one (text-match.js BREAKS).
     const broken = [];
     const ctx = document.createElement("canvas").getContext("2d");
     for (const el of document.querySelectorAll("body *")) {
       if (el.children.length || !el.textContent.trim()) continue;
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.bottom < 0 || r.top > window.innerHeight) continue;
+      if (r.width === 0 || r.bottom < 0) continue;
       const st = getComputedStyle(el);
       ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
-      const word = el.textContent.split(/\s+/).reduce((a, w) => (w.length > a.length ? w : a), "");
+      const word = el.textContent.split(new RegExp(breaks)).reduce((a, w) => (w.length > a.length ? w : a), "");
       const box = el.clientWidth || r.width;
-      if (ctx.measureText(word).width > box + 1) broken.push({ word, box: Math.round(box) });
+      if (ctx.measureText(word).width > box + 1) broken.push({ word, box: Math.round(box), below: r.top > window.innerHeight });
     }
-    return { overflowX, cut: cut.slice(0, 8), broken: broken.slice(0, 8) };
-  });
+    return { overflowX, cut: cut.slice(0, 8), broken };
+  }, BREAKS.source);
 
 const settle = (page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
@@ -216,13 +219,14 @@ server.listen(PORT, async () => {
           await settle(page);
           const file = `${slug(route)}${at ? `__at-${slug(at)}` : ""}__${size.key}__${scheme}${text === "largest" ? "__largest" : ""}.png`;
           await page.screenshot({ path: path.join(out, file) });
-          const found = { ...(await layoutFindings(page)), overlap: await textOverlaps(page) };
+          const all = await layoutFindings(page);
+          const found = { ...all, broken: screenFirst(all.broken), brokenTotal: all.broken.length, overlap: await textOverlaps(page) };
           page.off("pageerror", onError);
           const shot = { route, size: size.key, scheme, text, file, pageErrors: errors.length, ...found };
           shots.push(shot);
           const flag = errors.length || found.overflowX || found.cut.length || found.broken.length || found.overlap.length ? "  <- check" : "";
-          const words = found.broken.map((b) => b.word).join(", ");
-          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)}${texts.length > 1 || text === "largest" ? ` ${text.padEnd(7)}` : ""} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.broken.length} overlap ${found.overlap.length}${flag}${words ? ` (${words})` : ""}${found.overlap.map((o) => ` ["${o.a}" over "${o.b}", ${o.w} x ${o.h} px]`).join("")}`);
+          const words = found.broken.map((b) => b.word).join(", ") + (found.brokenTotal > found.broken.length ? ", …" : "");
+          console.log(`${route.padEnd(42)} ${size.key.padEnd(6)} ${scheme.padEnd(5)}${texts.length > 1 || text === "largest" ? ` ${text.padEnd(7)}` : ""} errors ${errors.length} overflowX ${found.overflowX} cut ${found.cut.length} broken ${found.brokenTotal} overlap ${found.overlap.length}${flag}${words ? ` (${words})` : ""}${found.overlap.map((o) => ` ["${o.a}" over "${o.b}", ${o.w} x ${o.h} px]`).join("")}`);
         }
         await ctx.close();
       }

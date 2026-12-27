@@ -12,7 +12,10 @@ import {
   nativeSheetOn,
   nativeShellPossible,
 } from "../content/shell";
-import { typeScale } from "../constants/theme";
+import { palettes, typeScale } from "../constants/theme";
+import { NOW, page } from "./helpers/cases";
+import { Disk } from "./helpers/iosStorage";
+import { appStores, nodes, screen, textIn } from "./helpers/screen";
 
 const root = join(__dirname, "..");
 const read = (...p: string[]) => readFileSync(join(root, ...p), "utf8");
@@ -96,8 +99,9 @@ test("S-166: no tab changes before the native bar's first layout: badge and new 
   assert.match(ios, /const \[first\] = useState\(chrome\);/, "the first colours are kept, not read again on each draw");
   assert.match(ios, /const \[drawn, setDrawn\] = useState\(false\);/);
   assert.match(ios, /useMemo\(\(\) => \(\{ onDidAppear: \(\) => setDrawn\(true\) \}\), \[\]\)/);
-  assert.match(ios, /return \{ appear, t: drawn \? chrome : first, ready: drawn \? count : 0 \};/);
-  assert.match(ios, /const \{ appear, t, ready \} = useFirstLayout\(chrome, useReadyCount\(\)\);/);
+  // S-877, table procedure: both were without `drawn`, which the In room line waits for; the badge and the colours as before.
+  assert.match(ios, /return \{ appear, drawn, t: drawn \? chrome : first, ready: drawn \? count : 0 \};/);
+  assert.match(ios, /const \{ appear, drawn, t, ready \} = useFirstLayout\(chrome, useReadyCount\(\)\);/);
   // Any tab can be the first one (a link), so each carries the signal.
   const tabs = ios.match(/<NativeTabs\.Trigger\s[^>]*>/g) ?? [];
   assert.equal(tabs.length, 5);
@@ -108,6 +112,39 @@ test("S-166: no tab changes before the native bar's first layout: badge and new 
   assert.match(lib("expo-router", "build", "native-tabs", "NativeTabTrigger.js"), /nativeProps: unstable_nativeProps/);
   assert.match(lib("expo-router", "build", "native-tabs", "NativeTabsView.ios.js"), /\.\.\.shared\.nativeRestOverrides/);
   assert.match(lib("react-native-screens", "ios", "tabs", "screen", "RNSTabsScreenViewController.mm"), /viewDidAppear:[\s\S]*?emitOnDidAppear/);
+});
+
+test("S-877: the In room line waits until a tab has appeared, whichever is first; locked, it never comes", async (t) => {
+  // A line that came after the bar was in the window and before its first layout stayed invisible on iOS 26.2.
+  t.mock.timers.enable({ apis: ["Date"], now: NOW });
+  const { data } = appStores(t, new Disk());
+  await Promise.all(data.allStores.map(({ store }) => store.load()));
+  await data.workspaceStore.update(() => [page("p1", "G-AAAA2", false, "2026-12-22")]);
+  for (const first of ["today", "plan", "or", "log", "library"]) {
+    const lock = { locked: false, hidden: false };
+    const bar = screen("components/shell/NativeShellTabs.ios.tsx", data, {
+      "expo-router": { usePathname: () => "/plan", useRouter: () => ({ navigate: () => {} }) },
+      "expo-router/native-tabs": { NativeTabs: Object.assign((p: { children: unknown }) => p.children, { Trigger: "Trigger", BottomAccessory: "BottomAccessory" }) },
+      "react-native": { Platform: { OS: "ios", Version: "26.2" }, Text: "Text" },
+      "services/useServiceDay": { useLocalDay: () => "2026-12-22" },
+      "features/AppLock": { useLock: () => lock },
+      "features/filing/useCurrentFilings": { useCurrentFilings: () => ({ data: {}, loaded: true, error: null }) },
+      "features/filing/useFilingReviews": { useFilingReviews: () => ({}) },
+      "components/shell/orChrome": { useOrChrome: () => ({ chrome: palettes.light }) },
+      "components/ui/NativeTabBar": { NativeTabBar: { Provider: "Provider" } },
+      "components/ui/Txt": { largeContent: () => ({}) },
+      "components/ui/styles": { BAR_TEXT_MAX_SCALE: 1.35 },
+    });
+    const lines = () => bar.draw().filter((n) => n.type === "BottomAccessory").map((n) => nodes(n.props.children).filter((x) => x.type === "Text").map(textIn).join());
+    assert.deepEqual(lines(), [], `${first}: not before the bar's first layout`);
+    assert.deepEqual(lines(), [], "nor on a later draw");
+    bar.draw().find((n) => n.props.name === first)!.props.unstable_nativeProps.onDidAppear();
+    const [line, ...more] = lines();
+    assert.match(line, /^In room · \S/, first);
+    assert.deepEqual(more, []);
+    lock.locked = true;
+    assert.deepEqual(lines(), [], "locked");
+  }
 });
 
 test("U1.8 (MF1): the keyboard offset is the stack bar's height", () => {

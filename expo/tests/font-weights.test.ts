@@ -11,7 +11,8 @@
  * too), a JSX prop (`<SvgText fontWeight="500">`) and a shorthand property (`{ fontWeight }`, whose value the walk cannot
  * read, so it is always off the set; S-858: also as the last property of an object over several lines with no comma
  * after it). S-858: the name as a string that is no key where it stands (`const key = "fontWeight"`) is off the set too:
- * the weight it writes is somewhere the walk cannot follow. Source text only.
+ * the weight it writes is somewhere the walk cannot follow. S-868: a weight assigned to a style (`style.fontWeight = "500"`)
+ * is read, and a name joined from two strings on a line (`"font" + "Weight"`) is read as the one it makes. Source text only.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -43,7 +44,7 @@ const SHORTHAND = "(shorthand)";
  * with or without a space before the colon), a quoted key (`"fontWeight": x`), a JSX prop (`fontWeight="500"`,
  * `fontWeight={x}`) and a shorthand property. A read (`textRoles.numeral.fontWeight`, `style.fontWeight`) is no site.
  * S-858: a quoted key may stand in brackets (a computed key), a shorthand may end its line, and the bare name as a string
- * is a site with no value to read.
+ * is a site with no value to read. S-868: an assignment is a write (one `=`, or `??=` and its like, never `==` or `===`).
  */
 const WRITTEN = [
   /(?<![.\w'"])fontWeight\s*:\s*([^,}\n]*)/g,
@@ -51,7 +52,10 @@ const WRITTEN = [
   /['"`]fontWeight['"`](?!\s*\]?\s*:)/g,
   /(?<![.\w'"])fontWeight\s*=\s*\{?\s*([^}\n>]*?)\s*\}?(?=[\s/>]|$)/g,
   /(?<![.\w'"`])fontWeight(?=\s*(?:[,}]|\/\/|\/\*|$))/g,
+  /\.fontWeight\s*(?:\?\?|\|\||&&)?=(?![=>])\s*([^;,}\n]*)/g,
 ];
+/** Strings added together on one line, as the one string they make: `"font" + "Weight"` is `"fontWeight"`. */
+const joined = (text: string) => text.replace(/['"`]\s*\+\s*['"`]/g, "");
 /** Every `fontWeight` written in the files: its written value and the quoted weights in it (two for a ternary). */
 function weightSites(files: string[], read: (f: string) => string = fileText): Site[] {
   const out: Site[] = [];
@@ -61,7 +65,7 @@ function weightSites(files: string[], read: (f: string) => string = fileText): S
       .forEach((text, i) => {
         if (/^\s*(\/\/|\*|\/\*)/.test(text)) return;
         for (const written of WRITTEN)
-          for (const m of text.matchAll(written)) {
+          for (const m of joined(text).matchAll(written)) {
             const value = m[1] === undefined ? SHORTHAND : m[1].trim();
             out.push({ file, line: i + 1, value, weights: [...value.matchAll(/['"]([0-9a-z]+)['"]/g)].map((w) => w[1]) });
           }
@@ -178,14 +182,22 @@ test("C1.3: the walk finds an off-set weight however it is written", () => {
     "shorthand-last.tsx": "const style = {\n  fontSize: 13,\n  fontWeight\n};",
     "shorthand-noted.tsx": "const style = {\n  fontWeight // heavy\n};",
     "key.tsx": 'const key = "fontWeight";\nconst style = { [key]: "500" };',
+    // S-868 (2): a weight assigned to a style, and a name joined from two strings.
+    "assigned.tsx": 'style.fontWeight = "500";',
+    "assigned-default.tsx": 'style.fontWeight ??= "800";',
+    "assigned-variable.tsx": "style.fontWeight = heavy;",
+    "joined.tsx": 'style={{ ["font" + "Weight"]: "500" }}',
+    "joined-key.tsx": "const key = 'fontW' + 'eight';\nstyle[key] = '500';",
     "fine.tsx": 'fontWeight: on ? "600" : "400",\nfontWeight: "700",\nfontWeight: "600" as const };\nfontWeight: textRoles.numeral.fontWeight,\n// fontWeight: "500" was here',
     // The same three ways with a weight of the set are sites and are in it; a read of a weight is no site.
     "fine-ways.tsx": '<SvgText fontWeight="600">\n<SvgText fontWeight={"700"} />\nstyle={{ "fontWeight": "400" }}\nconst w = style.fontWeight;\nconst { fontSize } = textRoles.numeral;\nstyle={{ ["fontWeight"]: "600" }}',
+    // S-868 (2): a comparison is a read; an assignment and a joined key with a weight of the set are in it.
+    "fine-assigned.tsx": 'if (style.fontWeight === "500" || style.fontWeight == "800") return;\nconst light = style.fontWeight !== "500";\nstyle.fontWeight = on ? "600" : "400";\nstyle={{ ["font" + "Weight"]: "600" }}',
   };
   const sites = weightSites(Object.keys(made), (f) => made[f]);
   assert.deepEqual(
     [...new Set(sites.filter(offSet).map((s) => s.file))],
-    ["medium.tsx", "number.tsx", "word.tsx", "ternary.tsx", "variable.tsx", "shorthand.tsx", "shorthand-first.tsx", "quoted.tsx", "quoted-single.tsx", "prop.tsx", "prop-braces.tsx", "prop-variable.tsx", "spaced.tsx", "computed.tsx", "computed-template.tsx", "shorthand-last.tsx", "shorthand-noted.tsx", "key.tsx"],
+    ["medium.tsx", "number.tsx", "word.tsx", "ternary.tsx", "variable.tsx", "shorthand.tsx", "shorthand-first.tsx", "quoted.tsx", "quoted-single.tsx", "prop.tsx", "prop-braces.tsx", "prop-variable.tsx", "spaced.tsx", "computed.tsx", "computed-template.tsx", "shorthand-last.tsx", "shorthand-noted.tsx", "key.tsx", "assigned.tsx", "assigned-default.tsx", "assigned-variable.tsx", "joined.tsx", "joined-key.tsx"],
   );
   // Each made-up line is read once, with the value it writes (a shorthand has none to read).
   const read = (file: string) => sites.filter((s) => s.file === file).map((s) => s.value);
@@ -204,6 +216,13 @@ test("C1.3: the walk finds an off-set weight however it is written", () => {
   assert.equal(sites.filter((s) => s.file === "fine.tsx").length, 4);
   assert.deepEqual(read("fine-ways.tsx"), ['"600"', '"700"', '"400"', '"600"']);
   assert.deepEqual(sites.filter((s) => s.file === "fine-ways.tsx").filter(offSet), []);
+  assert.deepEqual(read("assigned.tsx"), ['"500"']);
+  assert.deepEqual(read("assigned-default.tsx"), ['"800"']);
+  assert.deepEqual(read("assigned-variable.tsx"), ["heavy"]);
+  assert.deepEqual(read("joined.tsx"), ['"500"']);
+  assert.deepEqual(read("joined-key.tsx"), [SHORTHAND]);
+  assert.deepEqual(read("fine-assigned.tsx"), ['on ? "600" : "400"', '"600"']);
+  assert.deepEqual(sites.filter((s) => s.file === "fine-assigned.tsx").filter(offSet), []);
   // The one off-set weight this unit removed (the Suggested mark, features/log/IncludeValues.tsx) is found as it was.
   const was = weightSites(["was.tsx"], () => 'lineHeight: typeScale.footnote.line, fontWeight: "500" }}>');
   assert.equal(was.filter(offSet).length, 1);

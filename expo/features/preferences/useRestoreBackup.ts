@@ -37,7 +37,8 @@ export type RestoreFields = {
   setInstitution: Draft;
   setContact: Draft;
   setConcentrations: Draft;
-  setMessage: (text: string) => void;
+  /** `check`: the message asks the resident to do something before filing (S-872). */
+  setMessage: (text: string, check: boolean) => void;
 };
 
 export function useRestoreBackup({
@@ -63,6 +64,7 @@ export function useRestoreBackup({
     /** S-686: the cases of a full backup whose page is in it too, so their log entry says what is still owed. */
     const told = new Set(file.rest ? file.parts.flatMap((p) => (p.kind === "workspace" ? p.cases.map((c) => c.draft.caseId) : [])) : []);
     let toCheck = 0;
+    let logOwed = false;
     const toCheckLine = () => (toCheck ? [`${toCheck} to check on your ACGME list before filing.`] : []);
     try {
       for (const b of file.parts) {
@@ -106,7 +108,10 @@ export function useRestoreBackup({
         await add("Phrases", phraseStore, (v) => mergeById(v, b.phrases, (x) => x.id));
         await add("Notes", entryNoteStore, (v) => mergeById(v, b.entryNotes, (x) => x.entryId));
         // A plans backup brings the pages of logged cases, not their log entries: nothing to check until those are here.
-        if (held && !file.rest) said.push(`${held} logged before: restore your case log backup too.`);
+        if (held && !file.rest) {
+          said.push(`${held} logged before: restore your case log backup too.`);
+          logOwed = true;
+        }
       }
       await restoreRest(file, newPhone, said);
     } catch (e) {
@@ -121,7 +126,7 @@ export function useRestoreBackup({
     setInstitution((v) => v || now.institution);
     setContact((v) => v || now.emergencyContact);
     setConcentrations((v) => v || now.concentrations);
-    setMessage(said.join(" "));
+    setMessage(said.join(" "), toCheck > 0 || logOwed);
   };
   return restoreBackup;
 }

@@ -20,7 +20,7 @@ export function MessageAttending({ c, staff }: { c: GasCase; staff: string[] }) 
   const { data: pairs } = useStore(acgmeSpellingStore);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [note, setNote] = useState<{ said: string; lost?: boolean }>();
+  const [note, setNote] = useState<{ said: string; lost?: boolean; failed?: boolean }>();
   const attending = messageTo(c);
   const theirs = itemsOf(prefs, attending, pairs);
   const { text: built, taken: left } = attendingMessage(c, theirs, staff);
@@ -37,7 +37,7 @@ export function MessageAttending({ c, staff }: { c: GasCase; staff: string[] }) 
       setNote(said ? { said } : undefined);
     } catch (e) {
       // A browser's share sheet closed without a choice.
-      if ((e as Error)?.name !== "AbortError") setNote({ said: "That did not work. Try again." });
+      if ((e as Error)?.name !== "AbortError") setNote({ said: "That did not work. Try again.", failed: true });
     }
   };
   return (
@@ -60,7 +60,8 @@ export function MessageAttending({ c, staff }: { c: GasCase; staff: string[] }) 
           onCancel={() => setOpen(false)}
           actions={
             <>
-              {note ? <Notice caution={note.lost}>{note.said}</Notice> : null}
+              {note?.failed ? <Notice error>{note.said}</Notice> : null}
+              {note && !note.failed ? <Notice caution={note.lost}>{note.said}</Notice> : null}
               {canShare() ? (
                 <AsyncButton
                   title="Share"

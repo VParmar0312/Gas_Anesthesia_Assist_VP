@@ -120,7 +120,7 @@ export default function Catalogue() {
   return (
     <Screen
       title="Components"
-      subtitle="Every shared control in each of its states, with the type scale, colours and corners."
+      subtitle="Every shared control in each of its states, with the type scale, colors and corners."
       back
     >
       <Heading>Type scale</Heading>

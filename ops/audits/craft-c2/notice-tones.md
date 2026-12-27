@@ -19,6 +19,8 @@ included and with no mark on a note or an error, until C9 (`CrisisLook` in `comp
 
 ## Totals
 
+(27 Dec 2026, S-872: rows 141 to 144 were added and rows 21, 32, 33, 57, 78, 105, 111 and 138 changed after these totals were counted: 4 more errors, 3 notices that can now be cautions. Line numbers of other rows in those files moved by a few lines.)
+
 | | caution | caution or note, by the caller's test | note | danger | all |
 |---|---|---|---|---|---|
 | before | 54 | 13 | 24 | 48 | 139 |
@@ -63,7 +65,7 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 18 | app/(tabs)/today/about.tsx:217 | /today/about | {failure} | danger | danger |  |  |
 | 19 | app/(tabs)/today/about.tsx:504 | /today/about | Exports may contain sensitive information entered by the user. | caution | caution | review before sharing |  |
 | 20 | app/(tabs)/today/about.tsx:735 | /today/about | {restoreFailed} | danger | danger |  |  |
-| 21 | app/(tabs)/today/about.tsx:740 | /today/about | {message} | note | note |  |  |
+| 21 | app/(tabs)/today/about.tsx:746 | /today/about | {message} | note | caution or note | S-872: caution when a restore leaves cases to check on the ACGME list, or the case log backup is still owed |  |
 | 22 | app/(tabs)/today/airway-assessment.tsx:40 | /today/airway-assessment | No combined difficult-airway score is calculated. An individua | caution | caution |  | tool |
 | 23 | app/(tabs)/today/airway-assessment.tsx:105 | /today/airway-assessment | Incomplete assessment — no score displayed. | caution | caution |  | tool |
 | 24 | app/(tabs)/today/index.tsx:499 | /today | {held.text} | note | note |  |  |
@@ -74,8 +76,8 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 29 | app/(tabs)/today/preflight.tsx:94 | /today/preflight | {failure} | danger | danger |  | tool |
 | 30 | app/(tabs)/today/preflight.tsx:107 | /today/preflight | Previous-day session. Start a new session before using this ch | caution | caution |  | tool |
 | 31 | app/(tabs)/today/preflight.tsx:310 | /today/preflight | <Txt> Clear all checkmarks and start a new session? Custom che | caution | caution |  | tool |
-| 32 | app/account.tsx:86 | /account | {said} | note | note |  |  |
-| 33 | app/account.tsx:186 | /account | {said} | note | note |  |  |
+| 32 | app/account.tsx:92 | /account | {said} | note | note |  |  |
+| 33 | app/account.tsx:193 | /account | {said} | note | note | S-872: a refused code is an error, line 192 |  |
 | 34 | app/appstore/crisis/[protocolId].tsx:207 | /appstore/crisis/{id} | {failure[step.id]} | danger | danger |  | v1 |
 | 35 | app/board.tsx:323 | /board | {note} | note | note |  |  |
 | 36 | app/board.tsx:441 | /board | Could not save a board detail. Check the saved values before c | danger | danger |  |  |
@@ -99,7 +101,7 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 54 | app/my-checklists/[id].tsx:504 | /my-checklists/{id} | {'Deleted “${titleOf(deleted.list)}”.' + (() => { const k = li | note | note |  |  |
 | 55 | app/my-checklists/[id].tsx:554 | /my-checklists/{id} | {note} | caution | caution |  |  |
 | 56 | app/my-checklists/[id].tsx:708 | /my-checklists/{id} | <View style={{ flexDirection: "row", alignItems: "center", gap | note | note | no mark: an Undo button stands in it, in the footer |  |
-| 57 | app/my-checklists/index.tsx:68 | /my-checklists | {note} | caution or note | caution or note | caution when `note.includes(REMOVED)` |  |
+| 57 | app/my-checklists/index.tsx:72 | /my-checklists | {note} | caution or note | caution or note | caution when `note.includes(REMOVED)`, and since S-872 when lines were left out of an import |  |
 | 58 | app/paste-plan.tsx:294 | /paste-plan (details) | {added} | caution or note | caution or note | caution when `added.startsWith(STILL_NEEDED)` |  |
 | 59 | app/paste-plan.tsx:426 | /paste-plan (details) | {added} | caution or note | caution or note | caution when `added.startsWith(STILL_NEEDED)` |  |
 | 60 | components/flow/QuestionCard.tsx:252 | log flow; also the match card on /file/{id} | {refused} | danger | danger |  | filing |
@@ -120,7 +122,7 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 75 | features/ExportCases.tsx:110 | /log | {said.text} | caution or note | caution or note | caution when `said.left` |  |
 | 76 | features/FavoriteIcon.tsx:27 | /tool/*, /library/* | {last.text} | danger | danger |  | tool, drug |
 | 77 | features/Feedback.tsx:51 | /today/about | {failed} | danger | danger |  |  |
-| 78 | features/FilingReminder.tsx:359 | /weekly-review | {note} | note | note |  |  |
+| 78 | features/FilingReminder.tsx:363 | /weekly-review | {note} | note | caution or note | S-872: caution when the phone's Settings keep the reminder away |  |
 | 79 | features/Labs.tsx:17 | /library/labs | Ranges are laboratory-specific examples, not treatment thresho | caution | caution | clinical page, class unclear: stays |  |
 | 80 | features/LogFlow.tsx:286 | log flow (case, /or) | {failed} | danger | danger |  |  |
 | 81 | features/LogNotices.tsx:96 | /log | {said.text} | caution or note | caution or note | caution when `said.left` |  |
@@ -147,13 +149,13 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 102 | features/V1CrisisEvent.tsx:148 | /appstore/crisis/{id} | {failure} | danger | danger |  | v1 |
 | 103 | features/V1CrisisEvent.tsx:174 | /appstore/crisis/{id} | End this event and clear its active progress? The previous sav | caution | caution |  | v1 |
 | 104 | features/V1CrisisEvent.tsx:188 | /appstore/crisis/{id} | Clear saved progress and restart elapsed time for this protoco | caution | caution |  | v1 |
-| 105 | features/attending/MessageAttending.tsx:63 | /case/{id}, /or | {note.said} | caution or note | caution or note | caution when `note.lost` |  |
+| 105 | features/attending/MessageAttending.tsx:64 | /case/{id}, /or | {note.said} | caution or note | caution or note | caution when `note.lost`; since S-872 a failed copy or share is an error, line 63 |  |
 | 106 | features/capture/CaptureSheet.tsx:441 | /capture | {from.error} | danger | danger |  |  |
 | 107 | features/capture/CaptureSheet.tsx:748 | /capture | {added} | note | note |  |  |
 | 108 | features/capture/CaptureSheet.tsx:774 | /capture | {unreadable} | danger | danger |  |  |
 | 109 | features/capture/CaptureSheet.tsx:801 | /capture | {pasteError} | danger | danger |  |  |
 | 110 | features/case/AddToCase.tsx:114 | /library/*, /tool/* | Not added: the case could not be saved. Try again. | danger | danger |  | tool, drug |
-| 111 | features/case/AddToCase.tsx:214 | /library/setup-* | {said} | note | note |  | tool, drug (same file) |
+| 111 | features/case/AddToCase.tsx:219 | /library/setup-* | {said} | note | note | S-872: items not added are an error, line 218 | tool, drug (same file) |
 | 112 | features/case/AskChoice.tsx:57 | /case/{id}, /or | Could not save this answer. Try again. | danger | danger |  |  |
 | 113 | features/case/CaseNotes.tsx:160 | /case/{id}, /or | {said} | caution or note | caution or note | caution when `said.includes(REMOVED_ON_PHONE)` |  |
 | 114 | features/case/CaseNotes.tsx:162 | /case/{id}, /or | {storeWriteText(["cases"])} | danger | danger |  |  |
@@ -180,9 +182,13 @@ Where the class was not clear the notice stays amber: `features/Labs.tsx` (range
 | 135 | features/log/QuickLogSheet.tsx:149 | /log | {'${from(draft.reconcile ?? [])} ${(draft.reconcile ?? []).fil | caution | caution |  |  |
 | 136 | features/log/QuickLogSheet.tsx:157 | /log | {'Possible patient identifiers in the private label or note ($ | caution | caution |  |  |
 | 137 | features/log/WrapUp.tsx:161 | /log | {failed} | danger | danger |  |  |
-| 138 | features/log/WrapUp.tsx:378 | /log | {said} | note | note |  |  |
+| 138 | features/log/WrapUp.tsx:379 | /log | {said} | note | caution or note | S-872: caution when cases must be checked on the ACGME list first |  |
 | 139 | features/schedule/ConnectSchedule.tsx:49 | /log/rotations | {message} | note | note |  |  |
 | 140 | features/welcome/FirstRunSheet.tsx:124 | /today (first run) | {problem} | danger | danger |  |  |
+| 141 | app/account.tsx:192 | /account | {said} | note | danger | S-872: a new sign-in code was refused |  |
+| 142 | features/FilingReminder.tsx:362 | /weekly-review | {note} | note | danger | S-872: the phone could not save the Sunday reminder |  |
+| 143 | features/attending/MessageAttending.tsx:63 | /case/{id}, /or | {note.said} | note | danger | S-872: could not be copied or shared |  |
+| 144 | features/case/AddToCase.tsx:218 | /library/setup-* | {said} | note | danger | S-872: ticked items could not be added | tool, drug (same file) |
 ## D-86: nothing moved behind a tap
 
 Checked on 26 Dec 2026 on the web export from before the unit and the one after it, and in the source.

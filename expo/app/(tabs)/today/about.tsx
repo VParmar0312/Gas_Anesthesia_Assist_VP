@@ -118,6 +118,7 @@ function SettingsForm() {
     [backup, setBackup] = useState(""),
     [restore, setRestore] = useState(""),
     [message, setMessage] = useState(""),
+    [toCheck, setToCheck] = useState(false),
     [restoreFailed, setRestoreFailed] = useState(""),
     [leftOut, setLeftOut] = useState({ n: 0, from: "", text: "" }),
     [failure, setFailure] = useState(""),
@@ -127,6 +128,11 @@ function SettingsForm() {
       key: "homeSite" | "homeAttending";
       text: string;
     } | null>(null);
+  /** S-872: `check` when the message asks for something before filing, so it is drawn as a caution. */
+  const tell = (text: string, check = false) => {
+    setMessage(text);
+    setToCheck(check);
+  };
   // S-499: drawn outside <Private>, as `message` is: a restore can end after Gas has locked and its button is gone.
   const onRestoreError = (reason: string) => {
     setRestoreFailed(reason);
@@ -209,7 +215,7 @@ function SettingsForm() {
     setInstitution,
     setContact,
     setConcentrations,
-    setMessage,
+    setMessage: tell,
   });
   return (
     <Screen title="Preferences & data" back onBack={backTo(from, router)}>
@@ -354,7 +360,7 @@ function SettingsForm() {
               emergencyContact: contact.slice(0, 100),
               concentrations: concentrations.slice(0, 2000),
             }));
-            setMessage("Local notes saved.");
+            tell("Local notes saved.");
           }}
         />
         </Private>
@@ -655,7 +661,7 @@ function SettingsForm() {
                 throw Error("Unsupported backup format/version.");
               await caseStore.update((v) => mergeCases(v, parsed.cases));
               setBackup("");
-              setMessage("Backup merged successfully.");
+              tell("Backup merged successfully.");
             }}
           />
         </Accordion>
@@ -737,7 +743,7 @@ function SettingsForm() {
       )}
       {message && (
         <Revealed key={message} say={message}>
-          <Notice>{message}</Notice>
+          <Notice caution={toCheck}>{message}</Notice>
         </Revealed>
       )}
     </Screen>

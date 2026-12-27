@@ -4,7 +4,8 @@
  * (S-347, ADR-007) with one case record damaged and with the marker of the case records damaged. Per route it records
  * page errors, the visible text length, whether an empty-state or storage notice is shown, and a screenshot of the
  * damaged state. Synthetic: "damaged" is the text "{not json", which Gas must report and never overwrite. The two
- * record states hold two synthetic cases, of which one is damaged.
+ * record states hold two synthetic cases, of which one is damaged. S-870 (18): a loading shape still on screen once the
+ * route has settled is an error too; /catalogue draws the shapes as samples.
  *
  *   node scripts/states-audit.js expo/dist [--json out.json] [--shots dir]
  */
@@ -25,7 +26,7 @@ const jsonOut = opt("json", null);
 const ROUTES = [
   "/today", "/today/about", "/plan", "/or", "/or/tools", "/or/block-checklist", "/or/crisis/malignant-hyperthermia",
   "/log", "/log/new-case", "/log/rotations", "/library", "/library/setup-lap-chole", "/library/drug-1", "/tool/apfel",
-  "/case/new", "/case/missing-case", "/file/missing-case", "/case-plan", "/paste-plan", "/pre-chart", "/board",
+  "/attending/missing-attending", "/case/new", "/case/missing-case", "/file/missing-case", "/case-plan", "/paste-plan", "/pre-chart", "/board",
   "/weekly-review", "/my-checklists", "/my-checklists/missing-list", "/account", "/catalogue", "/airway-assessment",
   "/pediatric-setup", "/preflight", "/new-case", "/appstore/calculators", "/appstore/pediatric", "/appstore/airway",
   "/appstore/references", "/appstore/crisis", "/appstore/crisis/malignant-hyperthermia", "/no-such-page",
@@ -49,6 +50,9 @@ const STATES = {
   "damaged record": { put: oneUnread, keep: [recordOne, recordTwo] },
   "damaged marker": { put: { ...oneUnread, [CASES.marker]: "{not json" }, keep: [CASES.marker, recordOne, recordTwo] },
 };
+/** A loading shape (components/ui/ScreenSkeleton.tsx, Skeleton.tsx). A progress bar has a value; a shape has none. */
+const LOADING = '[role="progressbar"]:not([aria-valuenow])';
+const SAMPLES = ["/catalogue"];
 const EMPTY = /No [a-z ]+ yet|Nothing planned|not found|could not find|No matching|belong here|No lists yet/i;
 
 const server = http
@@ -76,6 +80,8 @@ const server = http
         await page.waitForTimeout(500);
         const text = await page.evaluate(() => document.body.innerText);
         if (!text.trim()) errors.push("Empty screen after initial render");
+        const loading = await page.locator(LOADING).filter({ visible: true }).evaluateAll((all) => all.map((e) => e.getAttribute("aria-label") || "no name"));
+        if (loading.length && !SAMPLES.includes(route)) errors.push(`Still loading: ${loading.join(", ")}`);
         const changed = await page.evaluate(([put, keep]) => keep.filter((key) => localStorage.getItem(key) !== put[key]), [put, keep]);
         if (changed.length) errors.push("Damaged keys changed: " + changed.join(", "));
         // Today, the Log and a link to a case say it; the crisis pages open as ever.

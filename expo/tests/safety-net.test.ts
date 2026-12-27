@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { nativeBinary, typesOf } from "./helpers/nativeBinary";
 import { fileText, source } from "./helpers/source";
 import {
   CLEAR,
@@ -22,6 +23,7 @@ import {
   caughtState,
   shouldReset,
   showDetail,
+  startAgain,
   crisisListFailed,
   fallbackText,
   recoveryInPlace,
@@ -31,6 +33,7 @@ import {
   tabLayerFailed,
 } from "../features/safetyNetModel";
 import { CRASH_SITES } from "../features/dev/crashProbe";
+import { palettes } from "../constants/theme";
 import { holdSplash, SPLASH_MAX_MS } from "../services/splash";
 
 const TABS = ["today", "plan", "or", "log", "library"] as const;
@@ -299,6 +302,176 @@ test("S-116: the fallback names another tab only where a tab bar is on screen", 
   const check = readFileSync(join(__dirname, "..", "..", "scripts", "safety-net-check.js"), "utf8");
   assert.ok(check.includes(JSON.stringify(FALLBACK_TEXT_ROOT)), "the check script holds the root wording");
   assert.ok(check.includes(JSON.stringify(FALLBACK_TEXT)), "the check script holds the tab wording");
+});
+
+test("S-874: after the tab layer failed, the start path does not clear the net; every other path does", () => {
+  for (const start of ["/", "", "/?from=link", "/#top", "/(tabs)", "/(tabs)/"]) {
+    assert.equal(startAgain(true, start), true, `the tab layer failed: ${start}`);
+    assert.equal(startAgain(false, start), false, `another screen failed, which Today can follow: ${start}`);
+  }
+  for (const out of [ROOT_CRISIS, "/today", "/or/crisis", "/tool/percent", "/today/about"])
+    assert.equal(startAgain(true, out), false, out);
+});
+
+/**
+ * The real root net (features/SafetyNet.tsx) under a small copy of what React and the router do around it, in their order
+ * (traced on the web export, 27 Dec 2026):
+ * - one commit draws the new path and the net's own reset together. A child that throws in it makes the net failed in that
+ *   same commit; then componentDidUpdate runs, and componentDidCatch after it;
+ * - a net that caught an error has unmounted the navigator, whose state is cleared: the path falls back to "/";
+ * - "/" draws app/index.tsx, which leads into the tabs.
+ * `broken`: the first segment of the routes that throw. `clears` counts the net's own resets.
+ */
+function rootNet(broken: string | null) {
+  type Route = { path: string; segments: string[] };
+  const START: Route = { path: "/", segments: [] }, TODAY: Route = { path: "/today", segments: ["(tabs)", "today"] };
+  let route = START;
+  const pushed: string[] = [];
+  const bin = nativeBinary({
+    present: [],
+    // The largest text: the fallback draws no picture.
+    fontScale: 3.571,
+    given: {
+      "expo-router": { usePathname: () => route.path, useSegments: () => route.segments, useRouter: () => ({ push: (to: string) => pushed.push(to) }) },
+      "react-native-safe-area-context": { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) },
+      "components/ui": { Button: "Button", Heading: "Heading", Txt: "Txt", useTheme: () => palettes.light },
+      "components/ui/GasMark": { GasMark: "GasMark" },
+      "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
+      "features/CrisisChip": { CrisisChip: "CrisisChip" },
+      "features/AppLock": { Private: "Private" },
+      "features/Recovery": { __esModule: true, default: "Recovery" },
+    },
+  });
+  const { SafetyNet } = bin.load("features/SafetyNet");
+  const drawn = () => SafetyNet({ root: true, children: "App" });
+  const Net = drawn().type;
+  const boundary = new Net();
+  boundary.props = drawn().props;
+  let state: object | null = null;
+  let next: Route | null = null;
+  const app = { clears: 0, broken };
+  boundary.setState = (s: object) => {
+    app.clears++;
+    // On screen this went on until React gave up, and the page was blank.
+    assert.ok(app.clears < 10, "the net clears and the tabs throw, again and again");
+    state = { ...(state ?? {}), ...s };
+  };
+  const throwsHere = () => !!app.broken && route.segments[0] === app.broken;
+  const commit = () => {
+    const [props, was] = [boundary.props, boundary.state];
+    if (next) route = next;
+    boundary.props = drawn().props;
+    boundary.state = { ...was, ...(state ?? {}) };
+    next = state = null;
+    const error = new Error("synthetic");
+    const threw = !boundary.state.failed && throwsHere();
+    if (threw) boundary.state = { ...boundary.state, ...Net.getDerivedStateFromError(error) };
+    boundary.componentDidUpdate(props, was);
+    if (threw) boundary.componentDidCatch(error, { componentStack: "" });
+    if (threw) next = START;
+    else if (!boundary.state.failed && route === START) next = TODAY;
+  };
+  /** Commits until nothing is left to draw. */
+  const settle = () => {
+    do commit();
+    while (next || state);
+  };
+  return {
+    app,
+    pushed,
+    start: settle,
+    path: () => route.path,
+    retry: () => (boundary.retry(), settle()),
+    /** A route the resident opens. */
+    open: (path: string, ...segments: string[]) => {
+      next = { path, segments };
+      settle();
+    },
+    /** The child throws on the route shown, with no new path. */
+    crash: () => {
+      const error = new Error("synthetic");
+      const was = boundary.state;
+      boundary.state = { ...was, ...Net.getDerivedStateFromError(error) };
+      boundary.componentDidUpdate(boundary.props, was);
+      boundary.componentDidCatch(error, { componentStack: "" });
+    },
+    failed: () => boundary.state.failed as boolean,
+    sees: async () => {
+      const all = await bin.render(bin.h(() => boundary.render()));
+      const root = all.find((e: { props: { title?: string } }) => e.props.title === ROOT_CRISIS_TITLE);
+      root?.props.onPress();
+      return { types: typesOf(all), rootCrisis: !!root, button: all.some((e: { props: { title?: string } }) => e.props.title === OPEN_RECOVERY) };
+    },
+    close: bin.close,
+  };
+}
+
+/** What must be on screen while the tab layer cannot draw: Crisis outside the tabs, and recovery here. */
+async function staysWithCrisis(app: ReturnType<typeof rootNet>) {
+  assert.equal(app.failed(), true, "the fallback is still there");
+  const seen = await app.sees();
+  assert.equal(seen.rootCrisis, true, "Crisis is the one outside the tabs");
+  assert.equal(app.pushed.at(-1), ROOT_CRISIS);
+  assert.ok(!seen.types.includes("CrisisChip"), "not the chip, whose list is inside the failing tabs");
+  assert.ok(seen.types.includes("Recovery") && !seen.button, "recovery is drawn here, with no button into the failing tabs");
+}
+
+test("S-874: the tabs' layout throws on an ordinary start: the fallback stays, with a Crisis that works", async (t) => {
+  await t.test("thrown as /today opens, then the path falls back to /", async (t) => {
+    const app = rootNet("(tabs)");
+    t.after(app.close);
+    app.start();
+    assert.deepEqual([app.path(), app.app.clears], ["/", 0], "neither /today, which threw, nor the start is a way out");
+    await staysWithCrisis(app);
+  });
+  await t.test("caught while the path is still /, then /today, then / again", async (t) => {
+    const app = rootNet("(tabs)");
+    t.after(app.close);
+    app.crash();
+    app.open("/today", "(tabs)", "today");
+    assert.deepEqual([app.path(), app.app.clears], ["/", 1], "a new path clears it once; the tabs throw again, and it holds");
+    await staysWithCrisis(app);
+  });
+  await t.test("opened by link: caught on /today with no new path, and the address stays", async (t) => {
+    const app = rootNet(null);
+    t.after(app.close);
+    app.start();
+    app.app.broken = "(tabs)";
+    app.crash();
+    assert.equal(app.path(), "/today");
+    await staysWithCrisis(app);
+  });
+  await t.test("Crisis clears it, and a later failure outside the tabs is not taken for the tabs'", async (t) => {
+    const app = rootNet("(tabs)");
+    t.after(app.close);
+    app.start();
+    app.open(ROOT_CRISIS, "appstore", "crisis");
+    assert.equal(app.failed(), false, "the way out draws");
+    assert.deepEqual([app.path(), app.app.clears], [ROOT_CRISIS, 1]);
+    app.crash();
+    const seen = await app.sees();
+    assert.equal(seen.rootCrisis, false);
+    assert.ok(seen.types.includes("CrisisChip"));
+  });
+  await t.test("Try again draws the tabs once they can draw, and holds again while they cannot", async (t) => {
+    const app = rootNet("(tabs)");
+    t.after(app.close);
+    app.start();
+    app.retry();
+    assert.equal(app.app.clears, 1);
+    await staysWithCrisis(app);
+    app.app.broken = null;
+    app.retry();
+    assert.deepEqual([app.failed(), app.path(), app.app.clears], [false, "/today", 2]);
+  });
+});
+
+test("S-874: a root-stack page that throws as it opens still ends on Today, not on a blank screen", async (t) => {
+  const app = rootNet("tool");
+  t.after(app.close);
+  app.start();
+  app.open("/tool/percent", "tool", "[id]");
+  assert.deepEqual([app.failed(), app.path(), app.app.clears], [false, "/today", 1]);
 });
 
 test("U2.5: the crash probe throws only in a check build that was asked to, and every site is wired to a screen", () => {

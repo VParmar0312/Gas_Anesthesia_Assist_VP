@@ -49,12 +49,15 @@ function useReadyCount(): number {
  * opens (currentCase), or the one still in the room after midnight (S-241), by its private label only. The line is cut at
  * its end, so the day and what separates two cases come before the name (S-242). Undefined while Gas is locked or covered (B-14, B-14b: the tab bar
  * stays above the lock cover), and when today has no open case. It is never the only way to the case: the OR tab is.
+ * S-877: undefined until a tab has appeared too (`drawn`, useFirstLayout). A line that arrives after the bar is in the
+ * window and before its first layout stays invisible, and its empty strip still takes touches (iOS 26.2, slowed starts).
  */
-function useRoomCaseTitle(): string | undefined {
+function useRoomCaseTitle(drawn: boolean): string | undefined {
   const { data: cases } = useStore(workspaceStore);
   const today = useLocalDay();
   const { locked, hidden } = useLock();
   if (locked || hidden) return undefined;
+  if (!drawn) return undefined;
   const { current } = currentCase(cases, today);
   return current && current.draft.date <= today
     ? [...caseMarks(current, cases, today), current.draft.procedure ?? "Your case"].join(" · ")
@@ -66,21 +69,22 @@ function useRoomCaseTitle(): string | undefined {
  * first layout. A tab changed before that layout (the badge, when the log is read while the bar is being built; OR-dim's
  * colours, when a link opens OR) makes iOS measure every label in a button 8 pt high, and it keeps those sizes: the
  * labels stood low and cut until a tab was tapped. Every tab carries `appear`, since a link can open any of them first.
+ * `drawn` is for the In room line, which waits as well, for a reason of its own (useRoomCaseTitle, S-877).
  */
 function useFirstLayout(chrome: Palette, count: number) {
   const [first] = useState(chrome);
   const [drawn, setDrawn] = useState(false);
   const appear = useMemo(() => ({ onDidAppear: () => setDrawn(true) }), []);
-  return { appear, t: drawn ? chrome : first, ready: drawn ? count : 0 };
+  return { appear, drawn, t: drawn ? chrome : first, ready: drawn ? count : 0 };
 }
 
 export default function NativeShellTabs() {
   // U4.2 fix (S-086): the app's palette, or OR-dim while a screen of the OR tab is in front with OR-dim on, so the
   // native bar and its accessory match the dim OR stack instead of the app's light chrome (components/shell/orChrome.ts).
   const { chrome } = useOrChrome();
-  const { appear, t, ready } = useFirstLayout(chrome, useReadyCount());
+  const { appear, drawn, t, ready } = useFirstLayout(chrome, useReadyCount());
   const shown = roomBarShown(usePathname());
-  const title = useRoomCaseTitle();
+  const title = useRoomCaseTitle(drawn);
   const room = shown ? title : undefined;
   const router = useRouter();
   return (

@@ -168,6 +168,8 @@ function AddPartButton({
   const cases = useKeptCases(saved);
   const today = useLocalDay();
   const [said, setSaid] = useState("");
+  /** S-872: `said` is a failure, so it is drawn as an error; what was added is a note. */
+  const [failed, setFailed] = useState(false);
   const c = caseForPage(cases, today, usePageCase());
   if (!loaded || error || !c || !keys.length) return null;
   const name = caseName(c, cases, today);
@@ -197,9 +199,11 @@ function AddPartButton({
             ? `Added ${added} to ${name}.`
             : `Already on ${name}.`,
       );
+      setFailed(!there);
       feel(there ? "draftSaved" : "saveFailed");
     } catch {
       setSaid("Not added: the case could not be saved. Try again.");
+      setFailed(true);
       feel("saveFailed");
     }
   };
@@ -211,7 +215,8 @@ function AddPartButton({
         hint="Puts only the items you ticked here on the case's to-do."
         onPress={() => void add()}
       />
-      {said ? <Notice>{said}</Notice> : null}
+      {said && failed ? <Notice error>{said}</Notice> : null}
+      {said && !failed ? <Notice>{said}</Notice> : null}
     </>
   );
 }

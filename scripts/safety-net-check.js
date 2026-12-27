@@ -27,6 +27,8 @@
  *                   left on screen (never a blank one) and its Crisis opens the crisis list
  *   tabs-layout     the tabs' layout throws (root net): Crisis opens the v1.0.0 crisis protocols on the root stack, and
  *                   storage recovery is on the fallback itself; the fallback does not say "open another tab"
+ *   tabs-start      the same on an ordinary start, at "/" (S-874): the failure drops the path back to "/", which leads
+ *                   into the tabs again; the fallback stays on screen, with the same ways out
  *   or-crisis       the crisis list itself (/or/crisis) throws, opened by link: the fallback offers the root Crisis
  *                   instead of the chip (which would open the same failing list), and it opens the v1.0.0 crisis
  *                   protocols, which draw. Opened from Today's Crisis chip: the fallback (as above) or the OR home is
@@ -314,20 +316,32 @@ server.listen(port, async () => {
       await ctx.close();
     }
 
-    {
-      const { ctx, page } = await open("tabs-layout", "/today");
+    // Opened by link, and on an ordinary start: S-874, "/" leads into the tabs, so a net that cleared there threw again,
+    // over and over, with nothing on screen.
+    for (const [label, start] of [["tabs-layout", "/today"], ["tabs-start", "/"]]) {
+      const { ctx, page } = await open("tabs-layout", start);
       const fell = await FALLBACK_ON(page);
-      check("tabs-layout: a render error in the tabs' layout shows the root fallback", fell, `fallback ${fell}`);
+      check(`${label}: a render error in the tabs' layout shows the root fallback`, fell, `fallback ${fell}, url ${page.url()}`);
       if (fell) {
+        // Still there after the time a loop would need to take it away.
+        const left = await page.evaluate(async (title) => {
+          const end = Date.now() + 1500;
+          while (Date.now() < end) {
+            if (!document.body.innerText.includes(title)) return true;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          return false;
+        }, FALLBACK);
+        check(`${label}: the fallback stays on screen`, !left, `it left the screen within 1.5 s, url ${page.url()}`);
         const recovery = await waitOnTop(page, RECOVERY_HERE, 2000);
-        check("tabs-layout: storage recovery is on the fallback itself", recovery, `recovery on top ${recovery}`);
+        check(`${label}: storage recovery is on the fallback itself`, recovery, `recovery on top ${recovery}`);
         const root = await onTop(page, TEXT_ROOT);
         const tab = await onTop(page, OTHER_TAB);
-        check("tabs-layout: with the tab bar gone, the fallback does not say to open another tab", root && !tab, `root wording on top ${root}, "open another tab" on top ${tab}`);
+        check(`${label}: with the tab bar gone, the fallback does not say to open another tab`, root && !tab, `root wording on top ${root}, "open another tab" on top ${tab}`);
         await tapOnTop(page, ROOT_CRISIS_LABEL);
         const drew = await waitOnTop(page, "Malignant Hyperthermia");
         const away = await staysAway(page, FALLBACK);
-        check("tabs-layout: the fallback's Crisis opens the v1.0.0 crisis protocols, which draw", drew && away, `protocol list ${drew}, fallback away ${away}, url ${page.url()}`);
+        check(`${label}: the fallback's Crisis opens the v1.0.0 crisis protocols, which draw`, drew && away, `protocol list ${drew}, fallback away ${away}, url ${page.url()}`);
       }
       await ctx.close();
     }

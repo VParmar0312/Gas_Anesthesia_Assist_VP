@@ -54,6 +54,12 @@ export default function AccountScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [said, setSaid] = useState("");
+  /** S-872: `said` is a refusal (a new code that was not sent), so it is drawn as an error. */
+  const [refused, setRefused] = useState(false);
+  const say = (text: string, refusal = false) => {
+    setSaid(text);
+    setRefused(refusal);
+  };
   const [now, setNow] = useState(() => Date.now());
   const [deleting, setDeleting] = useState(false);
   const [erase, setErase] = useState(false);
@@ -160,7 +166,7 @@ export default function AccountScreen() {
                 setErase(false);
                 setStep({ step: "email" });
                 setCode("");
-                setSaid(r.text);
+                say(r.text);
               }}
             />
             <Button
@@ -183,7 +189,8 @@ export default function AccountScreen() {
       subtitle="Optional. Everything on this phone works without it."
       back
     >
-      {said ? <Notice>{said}</Notice> : null}
+      {said && refused ? <Notice error>{said}</Notice> : null}
+      {said && !refused ? <Notice>{said}</Notice> : null}
       {step.step === "email" ? (
         <>
           <Txt>
@@ -224,7 +231,7 @@ export default function AccountScreen() {
             action={async () => {
               const r = await verifyCode(client, step.email, code);
               if (!r.ok) throw Error(r.text);
-              setSaid("Signed in.");
+              say("Signed in.");
             }}
           />
           <Button
@@ -234,11 +241,11 @@ export default function AccountScreen() {
               wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"
             }
             onPress={() =>
-              void sendCode(client, step.email).then((r) =>
-                r.ok
-                  ? setStep({ ...step, sentAt: Date.now() })
-                  : setSaid(r.text),
-              )
+              void sendCode(client, step.email).then((r) => {
+                if (r.ok) setStep({ ...step, sentAt: Date.now() });
+                // S-872: a code that was sent takes the refusal before it off the page.
+                say(r.ok ? "" : r.text, !r.ok);
+              })
             }
           />
           <Button
@@ -247,6 +254,7 @@ export default function AccountScreen() {
             onPress={() => {
               setStep({ step: "email" });
               setCode("");
+              say("");
             }}
           />
         </>
