@@ -80,7 +80,12 @@ test("U1.4: no rendered screen reaches the light fallback", () => {
   // S-216 (tools), table procedure (program §4.4): was `[orStack, orOrigin, app/_layout.tsx]`. The kit's Screen gives its
   // bar's right-hand group, which the stack draws, the page's own palette (its useTheme value), so no light fallback.
   const kitScreen = path.join("components", "ui", "index.tsx");
-  assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, path.join("app", "_layout.tsx")].sort());
+  // C2.7 (T-C2.7), table procedure (program §4.4): was the four without it. An instrument panel hands what it holds the
+  // panel's palette, which is panelPalette over its own useTheme value, so it too never reaches the light fallback.
+  const panel = path.join("components", "ui", "InstrumentPanel.tsx");
+  assert.deepEqual(providers.sort(), [orStack, orOrigin, kitScreen, panel, path.join("app", "_layout.tsx")].sort());
+  assert.match(fileText(panel), /const t = useTheme\(\);\s*const panel = panelPalette\(t\);\s*return \(\s*<PaletteContext\.Provider value=\{panel\}>/);
+  assert.equal(fileText(panel).split("PaletteContext.Provider value=").length - 1, 1, "one provider, its value the palette above");
   const kit = fileText(kitScreen);
   // S-667, table procedure (program §4.4): was 1. The bar's Back is drawn by the stack too, so it carries the same value.
   assert.equal(kit.split("PaletteContext.Provider value={t}>").length - 1, 2, "the bar's Back and its right-hand group");

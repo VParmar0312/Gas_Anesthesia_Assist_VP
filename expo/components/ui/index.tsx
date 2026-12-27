@@ -78,6 +78,7 @@ export { Spot, spotNames } from "./spots";
 // C1.1 (design rule 12): what moves; the default installs no engine.
 export { StaticScope, useStaticScope } from "./StaticScope";
 export { EmptyState } from "./EmptyState";
+export { InstrumentPanel } from "./InstrumentPanel";
 export { BAR_EDGE_INSET } from "./styles";
 export { BarBack } from "./BarBack";
 export { usePageWidth } from "./usePageWidth";

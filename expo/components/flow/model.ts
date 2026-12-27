@@ -44,14 +44,22 @@ export const fraction = (done: number, total: number) =>
   total > 0 ? Math.max(0, Math.min(done / total, 1)) : 0;
 
 export type CaseStage = "planned" | "preparing" | "room" | "toFinish" | "ready" | "filed";
-export const stageRole: Record<CaseStage, Role> = {
-  planned: "neutral",
-  preparing: "action",
-  room: "action",
-  toFinish: "caution",
-  ready: "action",
-  filed: "success",
-};
+
+/**
+ * C2.7 (T-C2.7, craft program §3.1 item 1): what a flow tube shows. `f`: how far it is filled. `bead`: the float, wherever
+ * there is something to count, 0 of n included, and never on a filed case, which is past counting. `whole`: drawn in the
+ * success ink, for a filed case and for a count that is done with nothing still owed.
+ */
+export function tubeState(done: number, total: number, { filed = false, owed = false } = {}) {
+  const f = filed ? 1 : fraction(done, total);
+  return { f, bead: total > 0 && !filed, whole: filed || (f === 1 && !owed) };
+}
+
+/** C2.7: the one section of a FlowBar that holds the float: the first not whole, and the last once all are. */
+export function floatSection(segments: readonly { done: number; total: number }[]): number {
+  const at = segments.findIndex((g) => g.done < g.total);
+  return at < 0 ? segments.length - 1 : at;
+}
 
 /** One spoken label for a section header: "Drugs, 3 of 7 done". */
 export function sectionLabel(title: string, done: number, total: number, know = 0): string {

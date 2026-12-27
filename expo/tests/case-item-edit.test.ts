@@ -98,7 +98,9 @@ test("S-052: every edit and delete is reachable by a tap; holding is only a shor
     join(__dirname, "..", "features", "CaseSections.tsx"),
     "utf8",
   );
-  assert.match(src, /"Edit list"/);
+  // C2.7 (T-C2.7, S-126 item 1), table procedure: was `"Edit list"`. The section's button is drawn as Edit, which pays for
+  // the first section's live count; its spoken name keeps "Edit list: <section>" (the next test).
+  assert.match(src, /title=\{editingList === g\.section \? "Done editing" : "Edit"\}/);
   assert.match(src, /title="Edit"/);
   assert.match(src, /title="Delete"/);
   assert.match(src, /title="Undo delete"/);

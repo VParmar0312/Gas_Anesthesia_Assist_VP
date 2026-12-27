@@ -724,7 +724,8 @@ test("U3.3 third fix pass (hierarchy): the room setup, Setup, tools and reading,
   assert.match(list, /\.catch\(\(\) => setNote\("Could not add the room setup\. Try again\.", undefined, false, true\)\)/);
   // D-75: the case's tools keep their own row near the top, before the checklist, never inside a fold.
   assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") >= 0);
-  assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") < page.indexOf("<Heading>{`Checklist"));
+  // C2.7 (T-C2.7), table procedure: was `<Heading>{`Checklist`; the checklist's head is its own component, with its FlowBar.
+  assert.ok(page.indexOf("<CaseTools tools={view.tools} caseId={c.id} />") < page.indexOf("<ChecklistHeading progress={progress} segments={view.segments} filed={view.filed} />"));
   assert.ok(page.indexOf("<CaseTools") < page.indexOf("<CaseSetupList"));
   // Copy: the Log area's edit row says it edits this case's answers; the footer (the Log tab) keeps its words.
   const finish = fs.readFileSync(path.join(__dirname, "..", "features", "case", "FinishCase.tsx"), "utf8");
@@ -861,7 +862,8 @@ test("U3.3 third fix pass (density): Checklist depth and Save as mine are rows o
   // C2.3 (S-859 item 1), table procedure: was no borderWidth or borderColor at all; the one line is the palette's edge, 0 in
   // light and dark, so the card is still a fill and no border there.
   assert.deepEqual([...box.matchAll(/border\w*(?:Width|Color): [^,]+/g)].map((m) => m[0]), ["borderWidth: t.containerEdge", "borderColor: t.line"]);
-  assert.match(sections, /<Button\s+plain\s+title=\{editingList === g\.section \? "Done editing" : "Edit list"\}/);
+  // C2.7 (T-C2.7), table procedure: was "Edit list"; drawn as Edit, spoken as "Edit list: <section>" (case-item-edit.test.ts).
+  assert.match(sections, /<Button\s+plain\s+title=\{editingList === g\.section \? "Done editing" : "Edit"\}/);
 });
 
 test("U3.3 third fix pass (copy): no 'Done with this case?' heading, one changed-since-filing sentence, an edit row apart from the footer", () => {

@@ -35,6 +35,7 @@ const KIT = [
   "components/ui/GasMark.tsx",
   "components/ui/Icon.tsx",
   "components/ui/InfoSheet.tsx",
+  "components/ui/InstrumentPanel.tsx",
   "components/ui/MotionStack.tsx",
   "components/ui/NativeTabBar.ts",
   "components/ui/NumeralFace.tsx",

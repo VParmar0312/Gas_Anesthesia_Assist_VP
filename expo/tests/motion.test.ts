@@ -83,7 +83,8 @@ test("U2.4: every animation in SectionMotion has a Reduce Motion path and reads 
   const src = read("components/flow/SectionMotion.tsx");
   const parts = src.split(/(?=export function )/).filter((p) => p.startsWith("export function"));
   const animated = parts.filter((p) => /Animated\.timing/.test(p));
-  assert.equal(animated.length, 3, "TurnChevron, RailFill, Assemble");
+  // C2.7 (T-C2.7), table procedure: was 3; the tube's float is the fourth, under the same rules below.
+  assert.equal(animated.length, 4, "TurnChevron, RailFill, FloatTravel, Assemble");
   for (const p of animated) {
     const name = p.slice(16, p.indexOf("("));
     assert.match(p, /useReducedMotion\(\)/, name);

@@ -166,7 +166,7 @@ export default function MyChecklists() {
         />
       ) : null}
       <Private fallback={null}>
-      <Heading>Favourite setup checklists</Heading>
+      <Heading>Favorite setup checklists</Heading>
       {favorites.length ? (
         favorites.map((e) => <RelatedRow key={e.id} entry={e} />)
       ) : (

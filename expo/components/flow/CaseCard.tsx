@@ -2,16 +2,16 @@ import React, { useRef } from "react";
 import { type GestureResponderEvent, Text, View, useWindowDimensions } from "react-native";
 import { PressableScale, useGlove, usePageWidth, useRoleProps, useTheme } from "../ui";
 import { capAt } from "../ui/Txt";
-import { useNumeralFace } from "../ui/NumeralFace";
 import { useLeading } from "../ui/useLeading";
 import { PAGE_SIDES, useFactLines } from "../ui/useFactLines";
 import { Icon } from "../ui/Icon";
 import { ACCESSIBILITY_SCALE } from "../ui/Row";
-import { AX1, roles, roleStyle, rowFill, textRoles, typeScale } from "../../constants/theme";
+import { AX1, roles, roleStyle, rowFill, textRoles, tube, typeScale } from "../../constants/theme";
+import { Fraction } from "./Fraction";
 import { Rail } from "./Rail";
 import { textWidthEstimate, titleFitCap } from "../../content/toolLive";
 import { liftFact, textWidth } from "../../utils/factLines";
-import { owedLine, stageRole, wantsSwipe, type CaseStage } from "./model";
+import { owedLine, wantsSwipe, type CaseStage } from "./model";
 
 /** S-120: the font scale from which the count moves under the title (between AX1 1.786 and xxxLarge 1.353). */
 const COUNT_UNDER_SCALE = 1.6;
@@ -76,8 +76,6 @@ export function CaseCard({
   onPress: () => void;
 }) {
   const t = useTheme();
-  // C1.3: a count takes the screen's numeral face (NumeralFace).
-  const face = useNumeralFace();
   // C1.3: the glance line (the facts) takes the iOS leading below AX1 (15/20).
   const glanceLine = useLeading(typeScale.subhead.size);
   const r = roles(t);
@@ -116,7 +114,7 @@ export function CaseCard({
   // rail and its gap stand beside it (from AX1 the card's sides alone). The hero's facts wrap too: one line cut the
   // attending inside the word (S-852 item 6).
   const wraps = wrap || hero;
-  const beside = PAGE_SIDES + 2 * side + (countUnder ? 0 : 4 + 12);
+  const beside = PAGE_SIDES + 2 * side + (countUnder ? 0 : tube.track + tube.gap);
   const factLines = useFactLines(beside, typeScale.subhead.size);
   const whenLines = useFactLines(beside, textRoles.secondary.fontSize);
   const allFacts = facts.slice(0, 4);
@@ -153,7 +151,7 @@ export function CaseCard({
       scale
       style={{
         flexDirection: "row",
-        gap: 12,
+        gap: tube.gap,
         paddingVertical: hero ? 16 : 12,
         // s5-a (S-013): narrower sides from AX1 where a long word needs the room, as the rail below gives up its own.
         paddingHorizontal: side,
@@ -165,12 +163,11 @@ export function CaseCard({
         minHeight: 48,
       }}
     >
-      {/* U2.3c (D-60): the amber "to finish" rail goes with the owed line and its caution icon; with nothing named as
-          owed the rail is slate. */}
+      {/* C2.7: the tube says how far the checklist is, never what is owed: the owed line and its caution icon say that. */}
       {/* s5-a (S-013): from AX1 the rail is not drawn, so the title has the card's full width: beside it, "Tonsillectomy"
           broke inside itself at AX5 on a Pro Max. The rail only repeats what the card says in words. */}
       {countUnder ? null : (
-        <Rail done={done} total={total} role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]} full={stage === "filed"} />
+        <Rail done={done} total={total} owed={!!needs} full={stage === "filed"} />
       )}
       <View style={{ flex: 1, gap: 4 }}>
         {/* U2.6b fix 3: the eyebrow ("Tomorrow") has its own full-width line above the title and count, so at the
@@ -192,18 +189,7 @@ export function CaseCard({
             </Text>
           </View>
           {total && !countUnder ? (
-            <Text
-              style={{
-                color: t.muted,
-                fontSize: typeScale.subhead.size,
-                lineHeight: typeScale.subhead.line,
-                fontWeight: "600",
-                fontVariant: ["tabular-nums"],
-                ...face,
-              }}
-            >
-              {done}/{total}
-            </Text>
+            <Fraction done={done} total={total} />
           ) : null}
         </View>
         </View>

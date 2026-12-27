@@ -162,10 +162,10 @@ export const metrics = {
 };
 /**
  * C2.4 (craft program §3.1 item 1): the flow tube, one geometry for every how-far-along object, in points: the track's
- * width and radius, the float (a disc) with its ring in the ground's colour, and the "expected by today" tick. GasMark
- * is drawn from it; the rail and FlowBar take it in C2.7.
+ * width and radius, the float (a disc) with its ring in the ground's colour, and the "expected by today" tick. GasMark,
+ * the rail and FlowBar are drawn from it. C2.7: `gap` is the space between a tube and the words beside it.
  */
-export const tube = { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2, height: 14 } } as const;
+export const tube = { track: 6, radius: 3, float: 10, ring: 2, gap: 10, tick: { width: 2, height: 14 } } as const;
 /**
  * C1.2 (T-C1.2, ops/design/FLOWLINE-2.md §1): the surface model. A container (Card, CaseCard, Tile, the Accordion
  * header, a boxed row) is a fill and draws no line in light and dark; it draws `borderWidth: containerEdge`, which is 0
@@ -178,6 +178,8 @@ export const tube = { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2,
  * track, lighter than the track in every scheme (dark 1.48:1, OR-dim 1.54:1).
  * C2.5 (S-853): dark `chrome` (the bars) and `line` are on the ramp's own hue and chroma (262, 0.02) too. The bars stand
  * midway between the page and a card (1.09:1 and 1.08:1), so they read as neither; the line keeps the contrast it had.
+ * C2.7 (T-C2.7): `flowTrack` is FlowBar's empty track, which stands on the page, where `raised` is 1.09:1 in light; the
+ * float is at least 3:1 on it. `panel` is what an InstrumentPanel adds to hero, onHero and heroMuted (panelPalette below).
  */
 export const palettes = {
   light: {
@@ -204,6 +206,8 @@ export const palettes = {
     hero: "#163A4A",
     onHero: "#F1FCFF",
     heroMuted: "#C4DFEA",
+    flowTrack: "#BCC5D3",
+    panel: { mark: "#77DFCB", onMark: "#092B29", track: "#44697B" },
     tones: {
       teal: { ink: "#006D66", fill: "#E2F4F0", line: "#A2D3C9" },
       blue: { ink: "#2756B1", fill: "#E9F0FF", line: "#B2C8F1" },
@@ -238,6 +242,8 @@ export const palettes = {
     hero: "#183B4B",
     onHero: "#F1FCFF",
     heroMuted: "#C4DFEA",
+    flowTrack: "#424853",
+    panel: { mark: "#77DFCB", onMark: "#092B29", track: "#44697B" },
     tones: {
       teal: { ink: "#77DFCB", fill: "#193A3C", line: "#3E776E" },
       blue: { ink: "#A7C5FF", fill: "#1D3155", line: "#476A9D" },
@@ -351,6 +357,33 @@ export function increasedContrast(p: Palette): Palette {
 }
 
 /**
+ * C2.7 (T-C2.7, craft program §3.1): the palette inside an InstrumentPanel, the one dark instrument surface of a screen:
+ * its ground is hero, its words onHero and heroMuted, and its filled primary the panel's teal `mark`. The panel hands it
+ * to what it holds, so the kit's Button, Heading and Txt draw there with no colour of their own to choose. Kept per
+ * palette, so the provider's value changes only when the colours do.
+ */
+const panelCache = new Map<Palette, Palette>();
+export function panelPalette(p: Palette): Palette {
+  const hit = panelCache.get(p);
+  if (hit) return hit;
+  const { mark, onMark } = p.panel;
+  const out: Palette = {
+    ...p,
+    dark: true,
+    bg: p.hero,
+    surface: p.hero,
+    text: p.onHero,
+    muted: p.heroMuted,
+    accent: mark,
+    onAccent: onMark,
+    accentFill: mark,
+    onAccentFill: onMark,
+  };
+  panelCache.set(p, out);
+  return out;
+}
+
+/**
  * Flowline semantic roles (ops/v3/fable/04-DESIGN-SYSTEM.md §2.1; packet 002). New components take a role, never a
  * tone, so one colour keeps one meaning: purple is only "Suggested" (D-51), rose is only crisis or a destructive
  * confirm. Every role is shown with its icon and word; colour never carries the meaning alone.
@@ -402,6 +435,8 @@ export const orDim: Palette = {
   hero: "#16191C",
   onHero: "#CDBFA8",
   heroMuted: "#9A8F7E",
+  flowTrack: "#3A3A36",
+  panel: { mark: "#5DB8A8", onMark: "#04110F", track: "#3A3A36" },
   tones: {
     teal: dimTone("#5DB8A8"),
     blue: dimTone("#8FA9D6"),

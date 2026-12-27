@@ -92,7 +92,8 @@ test("S-863 item 21: ASA and its class are joined where the words are drawn, not
 
 test("S-860 items 1 and 3, S-855 items 8 and 10: Plan's empty page, the type list, web Back and the swatches", () => {
   assert.match(flat("app/(tabs)/plan/index.tsx"), /const EMPTY_TUCK = SECTION_GAP \+ 8;/);
-  assert.match(flat("app/(tabs)/plan/index.tsx"), /<EmptyState [^>]*?tuck=\{EMPTY_TUCK\}/);
+  // C2.7 (T-C2.7), table procedure: was the empty state's `tuck={EMPTY_TUCK}`; Get ready's own header gives the space back now.
+  assert.match(flat("app/(tabs)/plan/index.tsx"), /<GroupHeader gap=\{empty \? GET_READY_GAP - EMPTY_TUCK : GET_READY_GAP\}>Get ready</);
   const page = flat("app/catalogue.tsx");
   assert.match(page, /\(Object\.keys\(textRoles\) as TextRole\[\]\)\.map\(\(k\) => \( <Txt key=\{k\} role=\{k\}>/);
   assert.match(page, /width: fontScale >= AX1 \? "100%" : 96, minHeight: 48,/);

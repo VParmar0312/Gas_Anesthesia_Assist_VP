@@ -21,7 +21,8 @@ export function caseView(
     depth = "full",
     profile,
     sent = false,
-  }: { stage: Stage; depth?: Depth; profile: { acgme: boolean }; sent?: boolean },
+    filed = false,
+  }: { stage: Stage; depth?: Depth; profile: { acgme: boolean }; sent?: boolean; filed?: boolean },
 ) {
   const questions = owed(c);
   const finish = !!c.loggedAt && !c.filedAt && !sent && questions.length > 0;
@@ -63,6 +64,10 @@ export function caseView(
     /** S-004 (spec 05 §5 (b)): chips on the to-do items a tool serves, by item index (`k`). */
     itemTools: caseItemTools(c),
     progress: checklistProgress(c.checklist, plannedAnesthesia(c)),
+    /** C2.7: that count by section, for the case's FlowBar: the whole checklist, whatever the stage or the depth shows. */
+    segments: groupBySection(c.checklist, plannedAnesthesia(c))
+      .filter((g) => g.total)
+      .map(({ section, done, total }) => ({ section, done, total })),
     owedLine: profile.acgme && questions.length ? questions.join(", ") : "",
     /**
      * U2.7: one footer action at every stage. A logged case opens the case log instead, so it is never logged twice.
@@ -74,6 +79,8 @@ export function caseView(
         ? "Open the case log"
         : "Case done · log it",
     finish,
+    /** C2.7: read back from ACGME (D-13), not only sent: its tubes show what was ticked, with no float. */
+    filed,
   };
 }
 export type CaseView = ReturnType<typeof caseView>;

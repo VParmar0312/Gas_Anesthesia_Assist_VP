@@ -13,7 +13,7 @@ import * as drugPageModel from "../features/drugPage";
 import { lineShare, textWidth } from "../utils/factLines";
 import { pasteBoxInset, pasteButtonBox, pasteIconStart } from "../utils/pasteButton";
 import { Disk } from "./helpers/iosStorage";
-import { appStores, screen, textIn, textSize } from "./helpers/screen";
+import { appStores, DRAWN, screen, textIn, textSize } from "./helpers/screen";
 import { fileText } from "./helpers/source";
 
 const AX5 = 3.571;
@@ -41,6 +41,8 @@ const card = (t: TestContext, scale: number, props: object, page = 375, glove = 
   at(scale, () =>
     screen("components/flow/CaseCard.tsx", app(t), {
       "components/ui": { ...kit(page), useGlove: () => glove }, "components/ui/Txt": { capAt: () => ({}) }, "components/flow/model": flowModel,
+      // C2.7: the count is its own component, drawn with the card.
+      "components/flow/Fraction": DRAWN,
       "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 }, "components/ui/usePageWidth": { usePageWidth: () => page },
     }).draw("CaseCard", { ...CASE, ...props }),
   );
@@ -100,11 +102,12 @@ test("papercut 11: a case's facts line stands 4 pt under its day and status, as 
   assert.deepEqual(screen("components/ui/FactLine.tsx", app(t)).draw("FactLine", { facts: [] }), [], "nothing, and no space, without facts");
 });
 
+// C2.7 (T-C2.7), table procedure: the title pinned below was "Edit list"; it is drawn as Edit.
 test("papercut 6: Edit list starts where the words under it do, and keeps its name and its target", () => {
   const src = flat("features/CaseSections.tsx");
   const side = Number(/button: \{[^}]*?paddingHorizontal: (\d+)/.exec(flat("components/ui/styles.ts"))![1]);
   assert.equal(side, space.lg, "the kit button's own side");
-  assert.match(src, /<View style=\{\{ alignSelf: "flex-start", marginLeft: -\(space\.lg \+ 1\), marginTop: -space\.xs, marginBottom: glove \? -space\.xs : -space\.sm \}\}> <Button plain title=\{editingList === g\.section \? "Done editing" : "Edit list"\} label=\{ editingList === g\.section \? `Done editing: \$\{g\.title\}` : `Edit list: \$\{g\.title\}` \}/);
+  assert.match(src, /<View style=\{\{ alignSelf: "flex-start", marginLeft: -\(space\.lg \+ 1\), marginTop: -space\.xs, marginBottom: glove \? -space\.xs : -space\.sm \}\}> <Button plain title=\{editingList === g\.section \? "Done editing" : "Edit"\} label=\{ editingList === g\.section \? `Done editing: \$\{g\.title\}` : `Edit list: \$\{g\.title\}` \}/);
 });
 
 const SLASHED = drugReferences.filter((d) => d.category.includes(" / "));
@@ -199,10 +202,13 @@ test("papercut 18, S-853: a weekly card's first heading keeps no space above it,
   const src = flat("app/weekly-review.tsx");
   const top = Number(/heading: \{[^}]*?marginTop: (\d+)/.exec(flat("components/ui/styles.ts"))?.[1] ?? /marginTop: (\d+)/.exec(flat("components/ui/Heading.tsx"))![1]);
   assert.match(src, new RegExp(`const HEADING_TOP = ${top};`), "what the kit's Heading keeps above itself");
-  assert.equal(src.match(/<CardHeading>/g)?.length, 4);
-  assert.equal(src.match(/<Heading>/g)?.length, 2, "in CardHeading, and in the count row, which gives the space back itself");
+  // C2.7 (T-C2.7), table procedure: was 4 `<CardHeading>` and 2 `<Heading>`. The week's own is `role="cardTitle"`, for the
+  // words beside its large number, and CardHeading hands the role on.
+  assert.deepEqual([src.match(/<CardHeading>/g)?.length, src.match(/<CardHeading role="cardTitle">/g)?.length], [3, 1]);
+  assert.deepEqual([src.match(/<Heading>/g)?.length, src.match(/<Heading role=\{role\}>/g)?.length], [1, 1], "in the count row, which gives the space back itself, and in CardHeading");
   assert.match(src, /marginTop: heading \? -HEADING_TOP : 0/);
-  assert.match(src, /backgroundColor: d\.n \? t\.accentFill : t\.line,/);
+  // C2.7 (T-C2.7), table procedure: was t.accentFill and t.line; on the instrument panel, its own teal and its own track.
+  assert.match(src, /backgroundColor: d\.n \? t\.panel\.mark : t\.panel\.track,/);
   assert.doesNotMatch(src, /\bt\.accent\b/);
 });
 

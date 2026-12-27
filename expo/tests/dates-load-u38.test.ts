@@ -113,7 +113,8 @@ test("U3.8: the weekly review, board and plan review write days as Today does", 
 // so a slow read never shows a false zero. Each anchor had no "loaded" in the 260 characters before it on the old code.
 test("U3.8: every count or empty line that could read as a false zero waits for its stores", () => {
   const anchors: [string, string][] = [
-    ["app/weekly-review.tsx", "{`${r.logged} logged this week`}"],
+    // C2.7 (T-C2.7), table procedure: was "{`${r.logged} logged this week`}"; the number is a text of its own, in one heading.
+    ["app/weekly-review.tsx", "<WeekCount>{`${r.logged} `}</WeekCount>\n              logged this week"],
     ["app/weekly-review.tsx", "{`${r.lastWeek} last week"],
     ["app/weekly-review.tsx", '<CountRow heading label="To finish" n={r.toFinish.length} />'],
     ["app/weekly-review.tsx", "Nothing owed."],
@@ -346,7 +347,10 @@ test("U3.8 fix (native feel): the weekly review's sections are one fill with no 
   // Every section is the screen's Section (a fill, borderWidth 0), none the bordered kit Card.
   assert.match(review, /<View style=\{\[kit\.card, \{ backgroundColor: t\.surface, borderWidth: 0 \}\]\}>/);
   assert.doesNotMatch(review, /<Card\b/);
-  assert.equal((review.match(/<Section>/g) ?? []).length, 6, "this week, not filed, its loading block, to finish, minimums, next seven days");
+  // C2.7 (T-C2.7), table procedure: was 6. This week's own count stands on the one instrument panel; the line that says it
+  // cannot be counted, and its loading block, are each a Section.
+  assert.equal((review.match(/<Section>/g) ?? []).length, 7, "this week not counted, its loading block, not filed, its loading block, to finish, minimums, next seven days");
+  assert.equal((review.match(/<InstrumentPanel>/g) ?? []).length, 1, "this week");
   // Lines puts a hairline between drawn lines (none before the first, none for a line that is not drawn).
   assert.match(review, /const lines = React\.Children\.toArray\(children\);/);
   // C2.3 (S-862 item 7), table procedure: was `t\.line`; the hairline between rows in one fill is the separator token.

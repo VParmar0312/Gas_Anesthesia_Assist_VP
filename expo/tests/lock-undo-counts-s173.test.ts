@@ -126,14 +126,16 @@ test("S-176: Logged (n) on the Log tab waits for the case log and leaves the sam
 test("S-176: the weekly review's bars wait for the case log with its counts", () => {
   const review = flat(fileText("app/weekly-review.tsx"));
   // C2.P (papercuts-c2r 18), table procedure: was `<Heading>`; the same heading without its space above, first in the card.
-  assert.match(review, / logLoaded \? \( <> <CardHeading>[\s\S]*?r\.byDay\.map[\s\S]*?<\/> \) : \(/);
+  // C2.7 (T-C2.7), table procedure: the branch was `<> <CardHeading> … </>`; it opens with the instrument panel, which holds
+  // the count and the bars.
+  assert.match(review, / logLoaded \? \( <> <InstrumentPanel> <CardHeading role="cardTitle">[\s\S]*?r\.byDay\.map[\s\S]*?<\/InstrumentPanel> \{short\} <\/> \) : \(/);
   // The bars (their spoken label and their map) sit between the loaded branch's start and its end, not after the
   // skeleton.
-  const start = review.indexOf(" logLoaded ? ( <> <CardHeading>");
-  const end = review.indexOf("</> ) : (", start);
+  const start = review.indexOf(" logLoaded ? ( <> <InstrumentPanel>");
+  const end = review.indexOf("</InstrumentPanel>", start);
   const bars = review.indexOf("accessibilityLabel={r.byDay");
   assert.ok(start > 0 && bars > start && bars < end, "the bars are in the loaded branch");
   assert.equal((review.match(/accessibilityLabel=\{r\.byDay/g) ?? []).length, 1);
   assert.equal((review.match(/r\.byDay\.map\(\(d, i\) => \(/g) ?? []).length, 1);
-  assert.match(review.slice(end), /^<\/> \) : \( <Skeleton widths=\{\["60%", "40%"\]\} label="Loading this week" \/> \)\} <\/Section>/);
+  assert.match(review.slice(end), /^<\/InstrumentPanel> \{short\} <\/> \) : \( <Section> <Skeleton widths=\{\["60%", "40%"\]\} label="Loading this week" \/> <\/Section> \)\}/);
 });

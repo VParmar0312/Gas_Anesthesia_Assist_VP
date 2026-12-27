@@ -13,7 +13,9 @@
 import type { CaseStage } from "../../components/flow/model";
 import { caseDiff } from "../../content/caseName";
 import { checklistProgress, nextAction, plannedAnesthesia } from "../../content/caseSections";
+import { displayStatus } from "../../content/caseNow";
 import type { GasCase } from "../../content/caseWorkspace";
+import type { FilingState } from "../../content/acgme/filingStatus";
 import { isNotMine, removedFromLog } from "../../content/logFlow";
 import { isSample } from "../../content/sample";
 import { isOpen, planGroups } from "../../content/todayCases";
@@ -53,17 +55,21 @@ export interface PlanSection {
   waiting: { id: string; when: string; removable: boolean }[];
 }
 
-/** The rail's role per day: today's case is in the room, a later one is being prepared once a line is ticked. */
-function stageOf(day: PlanDay, done: number): CaseStage {
+/** What ACGME's list says of each case, by its case ID (useCurrentFilings). */
+type Filings = Record<string, FilingState>;
+
+/** The case's stage per day: today's case is in the room, a later one is being prepared once a line is ticked. */
+function stageOf(c: GasCase, day: PlanDay, done: number, filing: Filings): CaseStage {
   if (day === "Today") return "room";
-  if (day === "Logged") return "planned";
+  // C2.7: one read back from ACGME is whole, as on the other tabs, with no float: nothing on it is still to be done.
+  if (day === "Logged") return displayStatus(c, filing[c.draft.caseId]?.status) === "filed" ? "filed" : "planned";
   return done ? "preparing" : "planned";
 }
 
 /** A case still being planned: not logged, not filed. Only these can be removed from Plan (U4.1 fix). */
 export const isPlan = (c: GasCase) => !c.loggedAt && !c.filedAt;
 
-export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c]): PlanCard {
+export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase[] = [c], filing: Filings = {}): PlanCard {
   const { done, total } = checklistProgress(c.checklist, plannedAnesthesia(c));
   const action = nextAction(c.checklist, plannedAnesthesia(c));
   // S-387: Today no longer lists a case deleted from the log; here its card says so in place of a preparation step.
@@ -78,7 +84,7 @@ export function planCard(c: GasCase, day: PlanDay, today: string, cases: GasCase
       : { facts: caseFacts(c.draft, c.asks) }),
     done,
     total,
-    stage: stands ? "planned" : stageOf(day, done),
+    stage: stands ? "planned" : stageOf(c, day, done, filing),
     next: stands ?? (action ? plainLine(action.text) : undefined),
     ...(stands ? { standing: true } : {}),
     href: `/case/${c.id}`,
@@ -94,6 +100,7 @@ export function planSections(
   cases: GasCase[],
   today: string,
   pending: (id: string) => boolean = () => false,
+  filing: Filings = {},
 ): PlanSection[] {
   const groups = planGroups(
     cases.filter((c) => !isSample(c.draft)),
@@ -102,7 +109,7 @@ export function planSections(
   return (Object.keys(groups) as PlanDay[])
     .map((day) => ({
       day,
-      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today, cases)),
+      cards: groups[day].filter((c) => !pending(c.id)).map((c) => planCard(c, day, today, cases, filing)),
       waiting: groups[day]
         .filter((c) => pending(c.id))
         .map((c) => {

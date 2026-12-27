@@ -441,6 +441,7 @@ export function CaseSections({
             open={isOpen(g.section)}
             onOpenChange={(v) => setOpen(g.section, v)}
             large={large}
+            filed={view.filed}
           >
             {/* U3.3 third fix pass (density): a text button, so no bordered box sits inside the section's card. */}
             {/* C2.P (papercuts-c2r 6): at the edge the words under it start at: the button's own padding and line stand outside
@@ -448,7 +449,7 @@ export function CaseSections({
             <View style={{ alignSelf: "flex-start", marginLeft: -(space.lg + 1), marginTop: -space.xs, marginBottom: glove ? -space.xs : -space.sm }}>
               <Button
                 plain
-                title={editingList === g.section ? "Done editing" : "Edit list"}
+                title={editingList === g.section ? "Done editing" : "Edit"}
                 label={
                   editingList === g.section
                     ? `Done editing: ${g.title}`

@@ -151,7 +151,9 @@ test("U1.6: Txt and the kit titles carry the role's style and cap", () => {
   assert.match(frame, /const titleStyle = useRoleStyle\("screenTitle"\); const titleProps = useRoleProps\("screenTitle"\);/);
   assert.match(frame, /accessibilityRole="header" \{\.\.\.titleProps\} style=\{\{ \.\.\.titleStyle, color: t\.text,/);
   const heading = flat("components", "ui", "Heading.tsx");
-  assert.match(heading, /const style = useRoleStyle\("sectionTitle"\); const capProps = useRoleProps\("sectionTitle"\);/);
+  // C2.7 (T-C2.7), table procedure: was the role written out; it is still a section title unless a panel asks for a card's.
+  assert.match(heading, /role = "sectionTitle" \}: PropsWithChildren<\{ maxScale\?: number; role\?: "sectionTitle" \| "cardTitle" \}>/);
+  assert.match(heading, /const style = useRoleStyle\(role\); const capProps = useRoleProps\(role\);/);
   assert.match(heading, /accessibilityRole="header" \{\.\.\.capProps\} style=\{\{ \.\.\.style,/);
   const panel = flat("components", "ui", "clinical.tsx");
   // C2.3 (T-C2.3), table procedure: was the cardTitle role; with no band a panel's title is a section's, 20 over 26.

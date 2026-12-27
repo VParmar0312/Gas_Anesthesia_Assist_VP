@@ -41,7 +41,8 @@ test("S-515: My checklists shows favourite setups only when unlocked", async (t)
   await data.preferencesStore.update((p) => ({ ...p, favorites: ["setup-cabg"] }));
   const lock = { locked: false };
   const page = screen("app/my-checklists/index.tsx", data, lockModule(lock));
-  const favourites = () => page.draw().filter((n) => n.type === "RelatedRow" || textIn(n) === "Favourite setup checklists").length;
+  // C2.7 (S-871 item 20), table procedure: was "Favourite"; Gas writes American English.
+  const favourites = () => page.draw().filter((n) => n.type === "RelatedRow" || textIn(n) === "Favorite setup checklists").length;
   assert.equal(favourites(), 2, "the heading and one row");
   lock.locked = true;
   assert.equal(favourites(), 0);

@@ -10,8 +10,8 @@ import Svg, {
 } from "react-native-svg";
 import { palettes } from "../../constants/theme";
 
-/** Original decorative equipment vignette. No readings or live monitor behavior. */
-export default function PlanArt() {
+/** Original decorative equipment vignette. No readings or live monitor behavior. `width`: in points; it is 10 wide to 9 high. */
+export default function PlanArt({ width = 120 }: { width?: number }) {
   const {
     onHero: white,
     heroMuted: ice,
@@ -21,7 +21,7 @@ export default function PlanArt() {
   } = palettes.dark;
   const gold = tones.amber.ink;
   return (
-    <Svg width={120} height={108} viewBox="0 0 160 144" accessible={false}>
+    <Svg width={width} height={width * 0.9} viewBox="0 0 160 144" accessible={false}>
       <Defs>
         <LinearGradient id="planShell" x1="0%" y1="0%" x2="70%" y2="95%">
           <Stop offset="0%" stopColor={white} />

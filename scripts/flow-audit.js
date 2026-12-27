@@ -397,7 +397,7 @@ const server = http
     await type("Note or board","Lap chole GA");
     await tap("Start the case");
     await page.waitForURL(/\/case\/case-/, {timeout:10000});
-    await page.getByText(/^Checklist \(/).first().waitFor();
+    await page.getByLabel(/^Checklist, \d+ of \d+ done$/).first().waitFor();
     await finish(flow.taps <= 3,"case and checklist open");
 
     // S-223: a drug's dose from Today through search. The field takes the cursor by itself, so the taps are Today's search

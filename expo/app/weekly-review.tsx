@@ -5,11 +5,12 @@ import { useCurrentFilings } from "../features/filing/useCurrentFilings";
  * days. Opens from Today. Everything is read from this phone's stores (content/weeklyReview.ts).
  */
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Button,
   Heading,
+  InstrumentPanel,
   Row,
   RowGroup,
   Screen,
@@ -17,6 +18,7 @@ import {
   Txt,
   useTheme,
   NumeralFace,
+  useNumeralFace,
   EmptyState,
 } from "../components/ui";
 import {
@@ -44,6 +46,8 @@ import { submitAllCount } from "../content/acgme/filingRun";
 import { dayTitleIn } from "../utils/dayTitle";
 import { ChartValue } from "../features/today/TodayCharts";
 import { s as kit } from "../components/ui/styles";
+import { capAt } from "../components/ui/Txt";
+import { roleCaps, textRoles } from "../constants/theme";
 import { usePieceFit } from "../components/ui/useFactLines";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
@@ -52,11 +56,41 @@ const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 
 /** C2.P (papercuts-c2r 18): the space the kit's Heading keeps above itself, which one that is first in its card gives back. */
 const HEADING_TOP = 12;
-function CardHeading({ children }: { children: React.ReactNode }) {
+function CardHeading({ children, role }: { children: React.ReactNode; role?: "cardTitle" }) {
   return (
     <View style={{ marginTop: -HEADING_TOP }}>
-      <Heading>{children}</Heading>
+      <Heading role={role}>{children}</Heading>
     </View>
+  );
+}
+
+/**
+ * C2.7 (T-C2.7): the week's count, the one large number of this screen, on its words' line. A nested text takes its own cap
+ * (RCTAttributedTextUtils.mm reads it from each piece): 1.3x, and past that never smaller than the words beside it.
+ */
+function WeekCount({ children }: { children: string }) {
+  const { fontScale } = useWindowDimensions();
+  const face = useNumeralFace();
+  const { numeralHero, cardTitle } = textRoles;
+  const cap = Math.max(roleCaps.numeralHero!, (fontScale * cardTitle.fontSize) / numeralHero.fontSize);
+  return (
+    <Text {...capAt(cap)} style={[numeralHero, face]}>
+      {children}
+    </Text>
+  );
+}
+
+/** C2.7: a line of words whose numbers take the screen's numeral face. */
+function Digits({ children }: { children: string }) {
+  const face = useNumeralFace();
+  return children.split(/([+-]?\d+)/).map((part, i) =>
+    i % 2 ? (
+      <Text key={i} style={[{ fontVariant: ["tabular-nums"] }, face]}>
+        {part}
+      </Text>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -256,16 +290,22 @@ export default function WeeklyReviewScreen() {
       back
     >
       <StoreHealth />
-      <Section>
-        {unread.log ? (
+      {/* C2.7 (T-C2.7): the week is what this screen is about, so its count and its bars stand on the instrument panel. The
+          space after the number is the number's own: 8 pt at its size. */}
+      {unread.log ? (
+        <Section>
           <NotCounted label="Logged this week" />
-        ) : logLoaded ? (
-          <>
-            <CardHeading>{`${r.logged} logged this week`}</CardHeading>
+        </Section>
+      ) : logLoaded ? (
+        <>
+          <InstrumentPanel>
+            <CardHeading role="cardTitle">
+              <WeekCount>{`${r.logged} `}</WeekCount>
+              logged this week
+            </CardHeading>
             <Txt muted>
-              {`${r.lastWeek} last week${diff ? `\u00a0(${diff > 0 ? "+" : ""}${diff})` : ""}`}
+              <Digits>{`${r.lastWeek} last week${diff ? `\u00a0(${diff > 0 ? "+" : ""}${diff})` : ""}`}</Digits>
             </Txt>
-            {short}
             {/* S-176: the week's bars read the case log too, so they wait for it with the counts (no row of empty
                 days while it loads). */}
             {/* S-182: the row has no fixed height, so a day label grown by the phone's text size pushes the row down
@@ -280,7 +320,7 @@ export default function WeeklyReviewScreen() {
                 flexDirection: "row",
                 alignItems: "flex-start",
                 gap: 8,
-                paddingTop: 8,
+                paddingTop: 12,
               }}
             >
               {r.byDay.map((d, i) => (
@@ -301,8 +341,7 @@ export default function WeeklyReviewScreen() {
                         width: "70%",
                         height: Math.max(2, (d.n / most) * 44),
                         borderRadius: 8,
-                        // C2.P (S-853): a filled mark takes the filled primary's teal, as the File button under it does.
-                        backgroundColor: d.n ? t.accentFill : t.line,
+                        backgroundColor: d.n ? t.panel.mark : t.panel.track,
                       }}
                     />
                   </View>
@@ -312,11 +351,14 @@ export default function WeeklyReviewScreen() {
                 </View>
               ))}
             </View>
-          </>
-        ) : (
+          </InstrumentPanel>
+          {short}
+        </>
+      ) : (
+        <Section>
           <Skeleton widths={["60%", "40%"]} label="Loading this week" />
-        )}
-      </Section>
+        </Section>
+      )}
 
       {/* U3.8 fix: the counts below read the case log too, so the card waits for it as well (no false 0 / 0 / 0). */}
       {acgme && finishLoaded && !listsUnread ? (

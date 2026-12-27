@@ -23,7 +23,6 @@ import {
   ScreenFooter,
   useTheme,
   Button,
-  Heading,
   Segmented,
   Toast,
   Txt,
@@ -58,6 +57,7 @@ import { AddToThisCase } from "./AddToThisCase";
 import { BoardAsks, BoardAsksInline, boardAskNames } from "./BoardAsks";
 import { caseDeletes, CaseHistory } from "./CaseHistory";
 import { CaseSetupList } from "./CaseSetupList";
+import { ChecklistHeading } from "./ChecklistHeading";
 import { CaseSuggestions } from "./CaseSuggestions";
 import { NotMineUndo } from "../log/NotMine";
 import { DidYouMean } from "./DidYouMean";
@@ -126,6 +126,7 @@ export function CasePage({
     stage: logging ? "log" : (stage ?? (sent ? "log" : initialStage)),
     profile,
     sent,
+    filed: status === "filed",
   });
   const { progress } = view;
   const inRoom = view.stage === "room";
@@ -275,7 +276,7 @@ export function CasePage({
         />
       )}
       {sent && status !== "submitted" && place !== "or" ? <BoardAsks c={c} title="Not answered yet" /> : null}
-      <Heading>{`Checklist (${progress.done}/${progress.total})`}</Heading>
+      <ChecklistHeading progress={progress} segments={view.segments} filed={view.filed} />
       {c.checklist.length ? null : (
         <Txt muted>
           No setup matched yet. Add a plan or a checklist below, or open a

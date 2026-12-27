@@ -82,9 +82,12 @@ test("C1.3: the rounded numeral face is opt-in, iOS only, on five screens, and n
   }
   // Who reads it: a count, a fraction, a chart number. Nothing else.
   const readers = ["app", "components", "features"].flatMap(under).filter((f) => /useNumeralFace\(\)/.test(fileText(f)));
+  // C2.7 (T-C2.7), table procedure: the case card read it itself; its count is Fraction now, as the section's and the case
+  // heading's are. The weekly review reads it for its large number and the line under it.
   assert.deepEqual(readers.sort(), [
-    "components/flow/CaseCard.tsx",
+    "app/weekly-review.tsx",
     "components/flow/ChecklistSection.tsx",
+    "components/flow/Fraction.tsx",
     "components/flow/QuestionCard.tsx",
     "components/ui/NumeralFace.tsx",
     "components/ui/Row.tsx",
@@ -473,6 +476,8 @@ test("C1.3: every text with a fixed Dynamic Type cap is read through the iOS Lar
     // through a helper (capAt, useTitleFit): each cap is a fit, so the text is already drawn as large as it can be.
     "app/(tabs)/or/tools.tsx": "a tool row's title and summary: the word fit (titleFitCap), never under the first accessibility size",
     "app/appstore/airway.tsx": "a v1 plan card's title: the word fit (wordFitCap)",
+    // C2.7 (T-C2.7), table procedure: new.
+    "app/weekly-review.tsx": "the week's count: 1.3x its 34 pt, and never smaller than the words on its line, which grow with no cap there",
     "components/flow/CaseCard.tsx": "a case card's title: the word fit from AX1 (titleFitCap)",
     "components/ui/Heading.tsx": "a section title's `maxScale`, which its one caller sets to the word fit (Progress, wordFitCap)",
     "components/ui/Row.tsx": "a row's title: the word fit from AX1 (titleFitCap), or the caller's word fit for a list (wordFitCap)",

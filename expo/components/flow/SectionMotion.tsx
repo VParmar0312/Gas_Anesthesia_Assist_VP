@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import React, { useEffect, useRef, useState, type PropsWithChildren, type RefObject } from "react";
 import { Animated, Platform, type ViewStyle } from "react-native";
 import { Icon } from "../ui/Icon";
 import { useReducedMotion } from "../ui/useReducedMotion";
@@ -38,9 +38,9 @@ export function TurnChevron({ open, color }: { open: boolean; color: string }) {
 /**
  * The rail's fill grows from where it was to `f`. The fill keeps its flex weight (S-050: never a percentage height);
  * only a vertical scale from the bottom edge moves, from the old fraction over the new one to 1, over fillMs. The
- * first show is drawn full, with no motion.
+ * first show is drawn full, with no motion. `across` (C2.7): a level that fills from the left grows from its left edge.
  */
-export function RailFill({ f, style }: { f: number; style: ViewStyle }) {
+export function RailFill({ f, across = false, style }: { f: number; across?: boolean; style: ViewStyle }) {
   const reduced = useReducedMotion();
   const [scale] = useState(() => new Animated.Value(1));
   const prev = useRef(f);
@@ -60,8 +60,37 @@ export function RailFill({ f, style }: { f: number; style: ViewStyle }) {
     }).start();
   }, [f, reduced, scale]);
   return (
-    <Animated.View style={[style, { transformOrigin: "bottom", transform: [{ scaleY: scale }] }]} />
+    <Animated.View
+      style={[style, across ? { transformOrigin: "left", transform: [{ scaleX: scale }] } : { transformOrigin: "bottom", transform: [{ scaleY: scale }] }]}
+    />
   );
+}
+
+/**
+ * C2.7 (T-C2.7): the float rides from its old place to the new one, with the level under it (RailFill's own time). The
+ * layout puts it at `f` at once; only a translation moves, by the difference of the two over `room`, the points the level
+ * can travel, which the tube reads from its own layout. The first show is drawn in place, with no motion.
+ */
+export function FloatTravel({ f, room, across, style, children }: PropsWithChildren<{ f: number; room: RefObject<number>; across: boolean; style: ViewStyle }>) {
+  const reduced = useReducedMotion();
+  const [away] = useState(() => new Animated.Value(0));
+  const prev = useRef(f);
+  useEffect(() => {
+    const moved = (f - prev.current) * room.current;
+    prev.current = f;
+    if (reduced || !moved) {
+      away.setValue(0);
+      return;
+    }
+    // Up the tube is a smaller y; along the bar is a larger x.
+    away.setValue(across ? -moved : moved);
+    Animated.timing(away, {
+      toValue: 0,
+      duration: metrics.motion.fillMs,
+      useNativeDriver: native,
+    }).start();
+  }, [f, room, across, reduced, away]);
+  return <Animated.View style={[style, { transform: [across ? { translateX: away } : { translateY: away }] }]}>{children}</Animated.View>;
 }
 
 /**

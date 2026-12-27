@@ -60,7 +60,7 @@ async function audit(browser, scheme) {
   assert.ok(label);
   await box.click();
   await page
-    .getByText(/^Checklist \(1\//)
+    .getByLabel(/^Checklist, 1 of \d+ done$/)
     .first()
     .waitFor();
   await inspect("checked");

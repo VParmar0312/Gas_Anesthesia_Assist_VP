@@ -610,3 +610,31 @@ A site that leaves the list fails the test too. `<Txt role>` keeps what `<Txt si
 - **OR-dim's warm text in a real operating room** is untested (Y-14, `constants/theme.ts`).
 - **The 1.3 and 1.4 suite tables were not regenerated** after C1.2 changed five increased-contrast inks (table
   under "Settled by C1.2").
+
+## 8. Signatures as built (C2.7; ledger T-C2.7)
+
+One geometry for everything that shows how far along something is: `tube` in `constants/theme.ts` (track 6, radius 3,
+float 10 with a 2-pt ring, 10 to the words beside it). `components/flow/model.ts` `tubeState` decides what a tube shows.
+
+| Piece | File | What it is |
+|---|---|---|
+| Tube | `components/flow/Rail.tsx` | The level rises in slate ink; the teal float rides on it wherever there is something to count, 0 of n included. A whole count with nothing owed is success ink. A filed case is a whole green tube with no float. It is never amber: the "Needs:" line and its caution icon say what is owed |
+| FlowBar | `components/flow/FlowBar.tsx` | The case's whole checklist, lying on the page under its heading: a piece per section, as wide as its share of the lines, one float in the first piece not finished |
+| Fraction | `components/flow/Fraction.tsx` | "5/17": the count done as the numeral, the total as its lighter unit |
+| InstrumentPanel | `components/ui/InstrumentPanel.tsx` | The one dark surface a screen may have. On an empty Plan and on the weekly review's count; at most one to a screen, never inside a card (`tests/signatures-c27.test.ts`) |
+
+Four departures from the letter of the craft program's §3.1, each decided by the lead on 26 Dec 2026:
+
+1. **FlowBar's empty track is `flowTrack`, not `raised`** (light `#BCC5D3`, dark `#424853`, OR-dim `#3A3A36`). FlowBar
+   stands on the page, where `raised` is 1.09:1 in light and the sections not yet reached disappear. The float on it is
+   3.57, 5.78 and 4.83:1.
+2. **The Checklist heading's count and a finished count are one muted numeral**, not the two-weight form: they repeat
+   other counts or are past, and must not be louder than the section in hand.
+3. **A section's tube is as long as its header (48 pt, 64 with glove mode or in the room), never as long as its open
+   list.** Beside an open list the float of a section at 0 stood at the list's end, off an iPhone SE's screen; a length
+   that never changes also keeps S-050 (a collapsed section that grew after one tick) from coming back.
+4. **From 1.35x text, Start a case comes before the words on the empty Plan's panel.** After them it did not fit the
+   first screen of an iPhone SE.
+
+Known and left: a card's empty track (`raised` on a card) is 1.08 to 1.23:1, so the float shows but the length it travels
+hardly does, most of all in increased contrast and OR-dim. The number is always in words beside it.

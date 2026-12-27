@@ -12,7 +12,7 @@ import {
   provenanceOf,
   provenanceText,
   sectionLabel,
-  stageRole,
+  tubeState,
   wordCount,
 } from "../components/flow/model";
 import { flagDefaults, flagNames, resolveFlags } from "../content/flags";
@@ -73,8 +73,10 @@ test("packet 002: a card shows one owed line, naming at most two fields", () => 
   assert.equal(owedLine([]), undefined);
   assert.equal(owedLine(["Site"]), "Needs: site");
   assert.equal(owedLine(["Site", "Attending", "ASA class", "Anesthesia type"]), "Needs: site, attending +2");
-  assert.equal(stageRole.toFinish, "caution");
-  assert.equal(stageRole.filed, "success");
+  // C2.7 (T-C2.7), table procedure: was stageRole.toFinish "caution" and stageRole.filed "success". A tube has no amber: one
+  // with something owed is never drawn as finished, however whole its count, and a filed one always is.
+  assert.equal(tubeState(4, 4, { owed: true }).whole, false);
+  assert.equal(tubeState(0, 0, { filed: true }).whole, true);
   assert.equal(wordCount("  one two   three "), 3);
   assert.equal(MAX_ITEM_WORDS, 14);
 });

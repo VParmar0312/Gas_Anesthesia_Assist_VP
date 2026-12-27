@@ -8,7 +8,8 @@ import { useNumeralFace } from "../ui/NumeralFace";
 import { useDoseRoom } from "../ui/Txt";
 import { useMeasuredRoom } from "../ui/useMeasuredRoom";
 import { openDoses, spokenIfOpened } from "../../utils/highlight";
-import { AX1, metrics, roles, rowFill, textRoles, typeScale } from "../../constants/theme";
+import { AX1, metrics, roles, rowFill, textRoles, tube, typeScale } from "../../constants/theme";
+import { Fraction } from "./Fraction";
 import { Rail } from "./Rail";
 import { sectionLabel } from "./model";
 import { TurnChevron } from "./SectionMotion";
@@ -18,6 +19,8 @@ import { TurnChevron } from "./SectionMotion";
  * one line; open, it shows its TodoItems and one sources line. Renders nothing when it has no items. No height
  * animation, so Reduce Motion needs no separate path; the content fades in through Appear, which honours it.
  * U2.4: the chevron turns and the rail fills through components/flow/SectionMotion.tsx, which honour it too.
+ * C2.7: the tube stands beside the header at the header's own height, open or closed (S-050): beside an open list its
+ * float, at 0 done, stood at the list's end, off the screen.
  */
 export function ChecklistSection({
   title,
@@ -32,6 +35,7 @@ export function ChecklistSection({
   open: controlled,
   onOpenChange,
   large = false,
+  filed = false,
   children,
 }: PropsWithChildren<{
   title: string;
@@ -50,6 +54,8 @@ export function ChecklistSection({
   onOpenChange?: (open: boolean) => void;
   /** U4.2 (S-086): in the OR tab's in-room view the header keeps the glove target (64 pt) whether or not glove mode is on. */
   large?: boolean;
+  /** C2.7: a section of a filed case, which is past counting: its tube keeps its level, with no float. */
+  filed?: boolean;
 }>) {
   const t = useTheme();
   // C1.3: a count takes the screen's numeral face (NumeralFace).
@@ -70,7 +76,7 @@ export function ChecklistSection({
     <View
       style={{
         flexDirection: "row",
-        gap: 12,
+        gap: tube.gap,
         padding: 12,
         // S-424: from AX1 no rail, whose progress the count says in words, and the words take the page's whole column.
         ...(bare ? { paddingHorizontal: 8, marginHorizontal: -8 } : null),
@@ -82,7 +88,15 @@ export function ChecklistSection({
         borderColor: t.line,
       }}
     >
-      {bare ? null : <Rail done={done} total={total} role={complete ? "success" : "action"} />}
+      {bare ? null : (
+        <Rail
+          done={done}
+          total={total}
+          length={glove || large ? metrics.gloveTarget : metrics.target}
+          float={!filed}
+          full={filed && complete}
+        />
+      )}
       <View style={{ flex: 1, gap: 4 }}>
         {/* Progress is included in the spoken button label. The fraction is a visual duplicate. */}
         <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
@@ -121,20 +135,24 @@ export function ChecklistSection({
               <TurnChevron open={open} color={t.muted} />
             </View>
           </Pressable>
-          <Text
-            accessible={false}
-            aria-hidden
-            style={{
-              color: t.muted,
-              fontSize: typeScale.subhead.size,
-              lineHeight: typeScale.subhead.line,
-              fontWeight: "600",
-              fontVariant: ["tabular-nums"],
-              ...face,
-            }}
-          >
-            {total ? `${done}/${total}` : know ? `${know} to know` : ""}
-          </Text>
+          {total ? (
+            <Fraction done={done} total={total} silent />
+          ) : (
+            <Text
+              accessible={false}
+              aria-hidden
+              style={{
+                color: t.muted,
+                fontSize: typeScale.subhead.size,
+                lineHeight: typeScale.subhead.line,
+                fontWeight: "600",
+                fontVariant: ["tabular-nums"],
+                ...face,
+              }}
+            >
+              {know ? `${know} to know` : ""}
+            </Text>
+          )}
         </View>
         {!open && !complete && next ? (
           <Text

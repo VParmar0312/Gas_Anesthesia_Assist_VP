@@ -150,7 +150,6 @@ test("C2.4: a shape that was drawn stays 400 ms, and no longer than the store ne
  * `section`: its line of words alone. The others draw no EmptyState, for the reason given.
  */
 const LISTS: [file: string, words: string, mode: "page" | "section"][] = [
-  ["app/(tabs)/plan/index.tsx", "Nothing planned yet", "page"],
   ["app/my-checklists/index.tsx", "No lists yet", "page"],
   ["app/my-checklists/index.tsx", "Tap the star at the top of a case setup to keep it here.", "section"],
   ["app/attending/index.tsx", "No attendings yet", "page"],
@@ -171,6 +170,8 @@ const LISTS: [file: string, words: string, mode: "page" | "section"][] = [
   ["features/case/AddFromLibrary.tsx", "Nothing in the Library matches", "section"],
 ];
 const OTHERS: [file: string, words: string, why: string][] = [
+  // C2.7 (T-C2.7), table procedure: was a `page` above; the same words, on the screen's one instrument panel (plan-model.test.ts).
+  ["app/(tabs)/plan/index.tsx", "Nothing planned yet", "an instrument panel, in Start a case's place and holding it"],
   ["features/log/WrapUp.tsx", "Nothing to wrap up", "the evening's result, said in the sheet's own line (wrap-up.test.ts)"],
   ["features/case/CasePage.tsx", "No setup matched yet", "a question about this case, with its own ways on (C5.2)"],
   ["features/filing/ReconcileView.tsx", "No cases were found on the ACGME list page.", "a warning: what ACGME shows was not found in Gas"],
@@ -635,6 +636,8 @@ test("C2.4: at the largest text two plans removed are one short line whose Undo 
     "components/ui/Row": { ACCESSIBILITY_SCALE: 1.35 },
     "features/case/CaseHistory": { caseDeletes },
     "features/case/undoDelete": { DELETED_MESSAGE, refusedText },
+    // C2.7: the screen asks the lock itself, for its empty state.
+    "features/AppLock": { Private: "Private", useLock: () => ({ locked: false }) },
     "features/plan/planModel": { hasRemovable: () => false, planSections: () => [{ day: "Later", cards: [], waiting }] },
     "services/data": { ...data, useStore: () => ({ data: [], loaded: true, error: undefined }) },
   }, () => {});
@@ -671,7 +674,8 @@ test("S-112: in one column a tile is as wide as the page and its title's longest
 });
 
 test("C2.4: the flow tube is one geometry, and Gas's mark is drawn from it", () => {
-  assert.deepEqual(tube, { track: 6, radius: 3, float: 10, ring: 2, tick: { width: 2, height: 14 } });
+  // C2.7 (T-C2.7), table procedure: `gap` is new, the space to the words beside a tube; the rest is as it was.
+  assert.deepEqual(tube, { track: 6, radius: 3, float: 10, ring: 2, gap: 10, tick: { width: 2, height: 14 } });
   assert.equal(tube.radius * 2, tube.track, "round ends");
   const mark = screen("components/ui/GasMark.tsx", data, { "react-native-svg": { __esModule: true, default: "Svg", Circle: "Circle", Rect: "Rect" } }).draw("GasMark");
   const [track, fill] = mark.filter((n) => n.type === "Rect").map((n) => n.props);

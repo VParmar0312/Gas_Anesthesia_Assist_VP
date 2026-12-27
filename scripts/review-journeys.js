@@ -67,7 +67,7 @@ const JOURNEYS = {
     ["mark", "logged today with saved staff and site"],
     ["note", "Logger 5: prepare a short case for today with the saved site"],
     ["go", "/case/new"], ["tap", "When: Today"], ["type", "Note or board", "Lap chole"],
-    ["tap", "Start the case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "prepared"],
+    ["tap", "Start the case"], ["url", /case\/case-/], ["seeNamed", /^Checklist, \d+ of \d+ done$/], ["mark", "prepared"],
     ["note", "Logger 6: prepared case with three questions; the usual attending is already on it"],
     ["tap", /^(?:Case done · log it|Log: case done)/], ["see", "3 quick questions"],
     // S-039 (D-76): one technique is one tap with "Only this"; the Planner journey keeps the multi-select + Done path.
@@ -176,15 +176,15 @@ const JOURNEYS = {
     ["note", "Capture: clean note to case"],
     ["go", "/plan"], ["tap", "Paste a plan"],
     ["clipboard", "45M for lap chole, ASA 2. General anesthesia with ETT."],
-    ["tap", "Build case"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case with checklist"],
+    ["tap", "Build case"], ["url", /case\/case-/], ["seeNamed", /^Checklist, \d+ of \d+ done$/], ["mark", "case with checklist"],
     ["note", "Capture: name review to case"],
     ["go", "/plan"], ["tap", "Paste a plan"],
     ["clipboard", PLAN_TEXT], ["tap", "Build case"], ["see", /Removed before saving/],
-    ["tap", "Looks right"], ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case after review"],
+    ["tap", "Looks right"], ["url", /case\/case-/], ["seeNamed", /^Checklist, \d+ of \d+ done$/], ["mark", "case after review"],
     ["note", "Capture: three words to case"],
     ["go", "/today"], ["tap", "Paste or type a case"],
     ["type", "Note or board", "Lap chole GA"], ["tap", "Start the case"],
-    ["url", /case\/case-/], ["see", /^Checklist \(/], ["mark", "case from three words"],
+    ["url", /case\/case-/], ["seeNamed", /^Checklist, \d+ of \d+ done$/], ["mark", "case from three words"],
     ["note", "Capture: three board lines to three cases"],
     ["go", "/plan"], ["tap", "Tonight's board"], ["clipboard", BOARD_TEXT], ["see", "3 cases found"],
     ["tap", "Build all"], ["url", /\/plan$/], ["workspace", 6], ["mark", "three more cases in Plan"],
@@ -356,6 +356,9 @@ const JOURNEYS = {
           seg.path.push(pasted ? `paste ${text.length} chars` : `type ${text.length} chars`);
         } else if (kind === "see") {
           await page.getByText(a).filter({ visible: true }).first().waitFor({ timeout: 10000 });
+        } else if (kind === "seeNamed") {
+          // An element by its spoken name, where the count it says is drawn as separate texts (C2.7: "Checklist, 0 of 17 done").
+          await page.getByLabel(a).filter({ visible: true }).first().waitFor({ timeout: 10000 });
         } else if (kind === "notSee") {
           // S-163: nothing visible with this text once the screen has settled.
           await page.waitForTimeout(800);

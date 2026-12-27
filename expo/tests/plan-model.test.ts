@@ -135,7 +135,8 @@ test("U4.1 fix: a logged or filed case on Plan offers no Remove: one swipe must 
   assert.ok(plain > 0, "a card that is not removable is drawn without SwipeRow");
   assert.ok(plain < src.indexOf('<SwipeRow key={c.id} radius={22} left={{ label: "Remove"'));
   assert.match(src, /const remove = \(c: PlanCard\) => \{ \/\/ [^\n]*? if \(!c\.removable\) return;/);
-  assert.match(src, /const anyPlan = loaded && hasRemovable\(planSections\(cases, today, caseDeletes\.isPending\)\);/);
+  // C2.7 (T-C2.7), table procedure: was one expression; the sections are kept, so the screen also knows an empty Plan.
+  assert.match(src, /const planned = planSections\(cases, today, caseDeletes\.isPending\); const anyPlan = loaded && hasRemovable\(planned\);/);
 });
 
 test("S-220: Edit plans / Done goes while the only plan waits out its Undo, and is back on Undo", () => {
@@ -155,7 +156,7 @@ test("S-220: Edit plans / Done goes while the only plan waits out its Undo, and 
   const screen = src.slice(src.indexOf("export default function Prepare()"));
   assert.match(
     screen,
-    /useSyncExternalStore\(caseDeletes\.subscribe, caseDeletes\.snapshot, caseDeletes\.snapshot\); const anyPlan = loaded && hasRemovable\(planSections\(cases, today, caseDeletes\.isPending\)\);/,
+    /useSyncExternalStore\(caseDeletes\.subscribe, caseDeletes\.snapshot, caseDeletes\.snapshot\); const planned = planSections\(cases, today, caseDeletes\.isPending\); const anyPlan = loaded && hasRemovable\(planned\);/,
   );
 });
 
@@ -279,7 +280,8 @@ test("U4.1 fix (fold words): Plan's case card shows the bare count, as the Log t
   // The unit word after the count ("0/19 checklist") went for the 375 x 667 fold's word budget; CaseCard's count is
   // the one the Log tab draws, with no extra prop.
   const card = fileText("components/flow/CaseCard.tsx").replace(/\s+/g, " ");
-  assert.match(card, /\{done\}\/\{total\} <\/Text>/);
+  // C2.7 (T-C2.7), table procedure: was `{done}/{total} </Text>`; the one count component, given the two numbers alone.
+  assert.match(card, /\{total && !countUnder \? \( <Fraction done=\{done\} total=\{total\} \/> \) : null\}/);
   assert.doesNotMatch(card, /countUnit/);
   const plan = fileText("app/(tabs)/plan/index.tsx").replace(/\s+/g, " ");
   assert.doesNotMatch(plan, /countUnit/);
@@ -330,15 +332,21 @@ test("U4.1 fix: Start a case shows the chevron the rows draw, not a typed glyph;
   assert.deepEqual(rowTitles.filter((r) => /\bsetups?\b/i.test(r)), [], "no row titled with setup beside Room preparation");
 });
 
-test("U4.1 fix: with nothing planned, Plan shows one empty state with exactly one action, after the store loads", () => {
+test("U4.1 fix: with nothing planned, Plan shows one empty state with one filled action and the board, after the store loads", () => {
   const plan = fileText("app/(tabs)/plan/index.tsx").replace(/\s+/g, " ");
-  const empty = /\{sections\.length === 0 \? \( <EmptyState ([\s\S]*?) \/> \) : null\}/.exec(plan);
-  assert.ok(empty, "an EmptyState when no day holds a plan");
-  assert.equal((empty[1].match(/action=/g) ?? []).length, 1, "one action");
-  assert.match(empty[1], /title: "Paste tonight's board", onPress: \(\) => router\.push\(\{ pathname: "\/capture", params: \{ mode: "board" \} \}\)/);
-  // U3.8: the empty state never shows before the store has loaded, nor when it cannot be read.
-  assert.ok(plan.indexOf("if (!loaded) return <Skeleton") < plan.indexOf("<EmptyState"));
-  assert.ok(plan.indexOf("if (error) return null;") < plan.indexOf("<EmptyState"));
+  // C2.7 (T-C2.7, S-870 item 10), table procedure: was an EmptyState under Start a case, with the board as its action. The
+  // one instrument panel stands in Start a case's place and holds it; the board is the quieter button under the panel.
+  const empty = /function EmptyPlan\(\) \{([\s\S]*?) \} export default/.exec(plan);
+  assert.ok(empty, "one component when no day holds a plan");
+  const [inside, under] = empty[1].split("</InstrumentPanel>");
+  assert.match(inside, /<Button title="Start a case" onPress=\{\(\) => router\.push\("\/capture"\)\} \/>/);
+  assert.match(under, /<Button subtle title="Paste tonight's board" onPress=\{\(\) => router\.push\(\{ pathname: "\/capture", params: \{ mode: "board" \} \}\)\} \/>/);
+  assert.deepEqual([inside, under].map((x) => (x.match(/<Button\b/g) ?? []).length), [1, 1]);
+  // U3.8: it never shows before the store has loaded, nor when it cannot be read (nor while Gas is locked): Start a case is
+  // then the button it always was, and it is one or the other.
+  assert.match(plan, /const empty = loaded && !error && !locked && !planned\.some\(\(s\) => s\.cards\.length\);/);
+  assert.match(plan, /\{empty \? <EmptyPlan \/> : \( <Pressable accessibilityRole="button" onPress=\{\(\) => router\.push\("\/capture"\)\}/);
+  assert.equal((plan.match(/<EmptyPlan \/>/g) ?? []).length, 1);
 });
 
 test("U4.1 fix 3 and 4: day sections are spaced as the title and the hero are; Get ready, a list of places, sits twice as far", () => {
@@ -353,7 +361,9 @@ test("U4.1 fix 3 and 4: day sections are spaced as the title and the hero are; G
   assert.match(plan, /const GET_READY_GAP = 2 \* SECTION_GAP;/);
   assert.match(flatPlan, /function GroupHeader\(\{ children, gap = SECTION_GAP \}: \{ children: string; gap\?: number \}\)/);
   assert.match(flatPlan, /style=\{\{ \.\.\.textRoles\.secondary, color: t\.muted, marginTop: gap \}\}/);
-  assert.match(flatPlan, /<GroupHeader gap=\{GET_READY_GAP\}>Get ready<\/GroupHeader>/);
+  // C2.7 (T-C2.7), table procedure: was `gap={GET_READY_GAP}` alone; with nothing planned the header itself gives back what
+  // the empty state's `tuck` did (S-860 item 1), and with a plan it is as it was.
+  assert.match(flatPlan, /<GroupHeader gap=\{empty \? GET_READY_GAP - EMPTY_TUCK : GET_READY_GAP\}>Get ready<\/GroupHeader>/);
   // Each day's header keeps the day gap.
   assert.match(flatPlan, /<GroupHeader>\{section\.day\}<\/GroupHeader>/);
   assert.equal((flatPlan.match(/<GroupHeader gap=/g) ?? []).length, 1, "only Get ready takes the wider gap");

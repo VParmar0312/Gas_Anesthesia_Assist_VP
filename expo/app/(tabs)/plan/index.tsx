@@ -5,8 +5,8 @@ import { useRouter } from "expo-router";
 import {
   Appear,
   Button,
-  EmptyState,
   Icon,
+  InstrumentPanel,
   Notice,
   Row,
   RowGroup,
@@ -25,11 +25,13 @@ import PlanArt from "../../../components/ui/PlanArt";
 import { usePagedCount } from "../../../components/ui/usePagedCount";
 import { caseRecords, filingStore, maybeSent, useStore, workspaceStore } from "../../../services/data";
 import { removePage } from "../../../services/logTrash";
-import { Private } from "../../../features/AppLock";
+import { useCurrentFilings } from "../../../features/filing/useCurrentFilings";
+import { Private, useLock } from "../../../features/AppLock";
 import { useLocalDay } from "../../../services/useServiceDay";
 import { TomorrowLine } from "../../../features/schedule/DayLines";
 import { DICTATION_ENABLED } from "../../../content/dictation";
-import { metrics, textRoles } from "../../../constants/theme";
+import { metrics, textRoles, tube } from "../../../constants/theme";
+import { lastWordsTogether } from "../../../utils/lastWords";
 import { caseDeletes } from "../../../features/case/CaseHistory";
 import { unsavedNotes } from "../../../features/case/CaseNotes";
 import { DELETED_MESSAGE, refusedText } from "../../../features/case/undoDelete";
@@ -65,7 +67,8 @@ const GET_READY_GAP = 2 * SECTION_GAP;
 
 /**
  * C2.R (S-860 item 1): with nothing planned there is no plan card to hold Get ready away from, and 100 pt stood empty above
- * it while its last row was under the tab bar on an iPhone Pro Max. 40 pt of it goes back; 60 is left.
+ * it while its last row was under the tab bar on an iPhone Pro Max. 40 pt of it goes back. C2.7: Get ready's own header gives
+ * it back, so the line for tomorrow, when there is one, keeps its place between the two.
  */
 const EMPTY_TUCK = SECTION_GAP + 8;
 
@@ -121,8 +124,8 @@ function RemovedPlans({ waiting }: { waiting: PlanSection["waiting"] }) {
 /** U4.1: whether each plan shows its Remove row (Edit plans, at the foot of the screen, turns it on). */
 const EditingContext = React.createContext(false);
 
-/** U4.1 polish: where a case card's text starts (12 padding, 4 rail, 12 gap); the Remove row lines up with it. */
-const CARD_TEXT_INSET = 12 + 4 + 12;
+/** U4.1 polish: where a case card's text starts (12 padding, the tube, its gap); the Remove row lines up with it. */
+const CARD_TEXT_INSET = 12 + tube.track + tube.gap;
 
 /**
  * U4.1 (S-085): one day's planned cases, three at a time. Each is the shared case card (the Log tab's since U3.5);
@@ -203,18 +206,19 @@ function PlanDay({ section, remove }: { section: PlanSection; remove: (c: PlanCa
 
 /**
  * U4.1 (S-085): the planned cases under day headings, once the store has loaded (U3.8: no false empty state). The
- * welcome sample never shows here (features/plan/planModel.ts).
+ * welcome sample never shows here (features/plan/planModel.ts). C2.7: with nothing planned EmptyPlan, above, says so; this
+ * stays, so a plan just removed keeps its Undo.
  */
 function Preparations() {
-  const router = useRouter();
   const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { data: filing } = useCurrentFilings();
   const today = useLocalDay();
   // Re-read the pending deletes whenever one starts, is undone or is written.
   const version = useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
   const planned = useMemo(
-    () => planSections(cases, today, caseDeletes.isPending),
+    () => planSections(cases, today, caseDeletes.isPending, filing),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` changes whenever isPending's answer does.
-    [cases, today, version],
+    [cases, today, version, filing],
   );
   // C2.4: a day whose only plan waits out its Undo has no heading over nothing.
   const sections = planned.filter((s) => s.cards.length);
@@ -240,20 +244,6 @@ function Preparations() {
   return (
     <>
       {failure ? <Notice error>{failure}</Notice> : null}
-      {/* U4.1 fix: the empty state names what will show here and offers one action (04 §5.11): the board, which plans
-          a whole list at once (Start a case, above, plans one). */}
-      {sections.length === 0 ? (
-        <EmptyState
-          spot="clipboard"
-          title="Nothing planned yet"
-          tuck={EMPTY_TUCK}
-          detail="Cases you plan show here by day, with their checklists."
-          action={{
-            title: "Paste tonight's board",
-            onPress: () => router.push({ pathname: "/capture", params: { mode: "board" } }),
-          }}
-        />
-      ) : null}
       {sections.map((s) => (
         <PlanDay key={s.day} section={s} remove={remove} />
       ))}
@@ -262,23 +252,78 @@ function Preparations() {
   );
 }
 
+/**
+ * C2.7 (T-C2.7; S-870 item 10, was an empty state under Start a case, with a second drawing): with nothing planned, one
+ * instrument panel stands in Start a case's place. It names what will show here (04 §5.11) and holds that one filled action;
+ * the board, which plans a whole list at once, is the quieter button under it. At the largest text the words alone fill an
+ * iPhone SE's first screen, so the action comes before them.
+ */
+function EmptyPlan() {
+  const router = useRouter();
+  const t = useTheme();
+  const { fontScale, width } = useWindowDimensions();
+  const titleProps = useRoleProps("cardTitle");
+  const titleStyle = useRoleStyle("cardTitle");
+  const large = fontScale >= ACCESSIBILITY_SCALE;
+  const detail = "Cases you plan show here by day, with their checklists.";
+  const textAlign = large ? "left" : "center";
+  const start = (
+    <View style={{ alignSelf: "stretch", marginTop: large ? 0 : 16, marginBottom: large ? 16 : 0 }}>
+      <Button title="Start a case" onPress={() => router.push("/capture")} />
+    </View>
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      <InstrumentPanel>
+        <View style={{ alignItems: large ? "stretch" : "center" }}>
+          {large ? start : null}
+          {width >= 365 && fontScale <= 1.3 ? (
+            <View style={{ marginBottom: 12 }}>
+              <PlanArt width={160} />
+            </View>
+          ) : null}
+          <Text {...titleProps} style={{ ...titleStyle, textAlign, color: t.onHero }}>
+            Nothing planned yet
+          </Text>
+          <Text style={{ ...textRoles.body, textAlign, marginTop: 4, color: t.heroMuted }}>
+            {large ? detail : lastWordsTogether(detail)}
+          </Text>
+          {large ? null : start}
+        </View>
+      </InstrumentPanel>
+      <View style={{ alignItems: large ? "stretch" : "center" }}>
+        <Button
+          subtle
+          title="Paste tonight's board"
+          onPress={() => router.push({ pathname: "/capture", params: { mode: "board" } })}
+        />
+      </View>
+    </View>
+  );
+}
+
 export default function Prepare() {
   const router = useRouter(),
     t = useTheme();
   const { fontScale, width } = useWindowDimensions();
-  const { data: cases, loaded } = useStore(workspaceStore);
+  const { data: cases, loaded, error } = useStore(workspaceStore);
+  const { locked } = useLock();
   const today = useLocalDay();
   const [editing, setEditing] = useState(false);
   // U4.1 fix: Edit plans shows only when some card can be removed (a logged or filed case cannot). S-220: nor can a
   // plan waiting out its Undo, so this re-reads the pending deletes as Preparations does.
   useSyncExternalStore(caseDeletes.subscribe, caseDeletes.snapshot, caseDeletes.snapshot);
-  const anyPlan = loaded && hasRemovable(planSections(cases, today, caseDeletes.isPending));
+  const planned = planSections(cases, today, caseDeletes.isPending);
+  const anyPlan = loaded && hasRemovable(planned);
+  // C2.7: known to be empty: read whole (B-20d), not locked, and no card to draw. Until then Start a case is a button.
+  const empty = loaded && !error && !locked && !planned.some((s) => s.cards.length);
   const titleStyle = useRoleStyle("cardTitle");
   const titleProps = useRoleProps("cardTitle");
   return (
     <NumeralFace>
     <Screen title="Plan">
       <EditingContext.Provider value={editing && anyPlan}>
+        {empty ? <EmptyPlan /> : (
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push("/capture")}
@@ -301,6 +346,7 @@ export default function Prepare() {
           {width >= 365 && fontScale <= 1.3 && <PlanArt />}
           <Icon name="chevron-right" color={t.onHero} scale={fontScale} />
         </Pressable>
+        )}
         <Private>
           {/* K-35: tomorrow from the connected calendar, above the preparations it is for. */}
           <TomorrowLine />
@@ -310,7 +356,7 @@ export default function Prepare() {
             under the plans, not a block of buttons above them; each row opens its final route (content/routes.ts).
             U4.1 fix 3 (copy): the Library row says where it goes, Find a procedure (its name before U4.1), so the two
             rows are not near-synonyms; the room checklist keeps one noun, preparation, as its screen's title. */}
-        <GroupHeader gap={GET_READY_GAP}>Get ready</GroupHeader>
+        <GroupHeader gap={empty ? GET_READY_GAP - EMPTY_TUCK : GET_READY_GAP}>Get ready</GroupHeader>
         <Appear>
           <RowGroup>
             <Row

@@ -34,6 +34,7 @@ import {
   Spot,
   spotNames,
   GasMark,
+  InstrumentPanel,
   StaticScope,
   SwitchRow,
   CloseMessage,
@@ -72,6 +73,8 @@ import {
   ChecklistSection,
   DeepDive,
   EvidenceBadge,
+  FlowBar,
+  Fraction,
   LogConfirmCard,
   NumberChip,
   ProvenanceTag,
@@ -662,12 +665,39 @@ export default function Catalogue() {
       <CaseCard title="Sample case, to finish" when="Today" done={24} total={24} stage="toFinish" owed={["Patient age band", "Site", "Attending"]} onPress={noop} />
       <CaseCard title="Sample case, planned" when="Mon 14 Dec" done={0} total={0} stage="planned" onPress={noop} />
       <CaseCard size="compact" title="Sample case, filed" done={12} total={12} stage="filed" onPress={noop} />
-      <View style={{ flexDirection: "row", gap: 16, height: 48 }}>
+      {/* In a card's surface, where the rail's float is ringed: 0, 2 and 4 of 4, 4 of 4 with something owed, nothing to
+          count, and a filed case. */}
+      <View style={{ flexDirection: "row", gap: 16, height: 80, padding: 16, borderRadius: radius.card, backgroundColor: t.surface }}>
         <Rail done={0} total={4} />
         <Rail done={2} total={4} />
-        <Rail done={4} total={4} role="success" />
-        <Rail done={1} total={4} role="caution" />
+        <Rail done={4} total={4} />
+        <Rail done={4} total={4} owed />
+        <Rail done={0} total={0} />
+        <Rail done={4} total={4} full />
       </View>
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <Fraction done={0} total={4} />
+        <Fraction done={2} total={4} />
+        <Fraction done={4} total={4} />
+        <Fraction done={2} total={4} quiet />
+      </View>
+      {[0, 1, 2].map((step) => (
+        <FlowBar
+          key={step}
+          segments={[
+            { section: "one", done: step ? 2 : 0, total: 2 },
+            { section: "two", done: step ? 2 * step : 0, total: 4 },
+            { section: "three", done: step === 2 ? 3 : 0, total: 3 },
+          ]}
+        />
+      ))}
+      {/* A filed case's: its levels as they were left, with no float. */}
+      <FlowBar filed segments={[{ section: "one", done: 2, total: 2 }, { section: "two", done: 1, total: 4 }, { section: "three", done: 0, total: 3 }]} />
+      <InstrumentPanel>
+        <Heading>Instrument panel</Heading>
+        <Txt muted>One dark surface for what a screen is about.</Txt>
+        <Button title="Its one action" onPress={noop} />
+      </InstrumentPanel>
 
       <Heading>Flowline: log questions</Heading>
       <QuestionCard

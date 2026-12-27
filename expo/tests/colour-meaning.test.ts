@@ -510,13 +510,13 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // info blue, success green). caution: the Role type's "caution".
     // C2.2 (T-C2.2), table procedure: teal was 3; the fourth is secondaryFill, the action's tint, in increased contrast.
     "constants/theme.ts": { blueGreen: 5, amber: 3, teal: 4, caution: 1 },
-    // Catalogue: the swatch row that draws every tone (the Tone list); caution: the sample rail in the caution role,
-    // shown beside the other roles' rails as a sample of the Rail component.
+    // Catalogue: the swatch row that draws every tone (the Tone list).
+    // C2.7 (T-C2.7), table procedure: caution was 1, the sample of an amber rail; a tube has no amber.
     // C2.3 (T-C2.3), table procedure: blueGreen was 2; the sample of a card with a status, whose bar stays.
-    "app/catalogue.tsx": { blueGreen: 3, amber: 1, teal: 1, caution: 1 },
-    // Case card: the owed line ("Needs: ...") in the caution role after its AlertCircle (ink and icon), and the rail,
-    // amber only while that line shows (stageRole's "caution", else slate).
-    "components/flow/CaseCard.tsx": { caution: 3 },
+    "app/catalogue.tsx": { blueGreen: 3, amber: 1, teal: 1 },
+    // Case card: the owed line ("Needs: ...") in the caution role after its AlertCircle (ink and icon).
+    // C2.7 (T-C2.7), table procedure: was 3; the third was the amber rail, which is a slate tube now.
+    "components/flow/CaseCard.tsx": { caution: 2 },
     // Deep dive: Pitfall and Sources differ, and the check that draws the caution icon before their amber word.
     "components/flow/DeepDive.tsx": { caution: 3 },
     // Evidence badge: "Sources differ", which draws the caution icon before its word.
@@ -528,8 +528,7 @@ test("U2.3c (D-60): blue, green and teal only where they mean info, success or t
     // C2.1 (T-C2.1), table procedure: was 6; the two more are the icon's own name, chosen in `<Icon name={… ? "done" :
     // "caution"}` for the line helper and for StatusRow.
     "components/flow/LogConfirmCard.tsx": { caution: 8 },
-    // Flow model: stageRole's "to finish" stage, whose card shows the owed line with the caution icon (CaseCard).
-    "components/flow/model.ts": { caution: 1 },
+    // C2.7 (T-C2.7), table procedure: components/flow/model.ts was here with 1, stageRole's amber "to finish"; it is gone.
     // Section styles: "caution" is an icon name in the SectionIcon type (Watch for's icon), not a role.
     "content/sectionStyle.ts": { caution: 1 },
     // Log -> Progress: the "What these counts are, and are not" fold is the kit's chevron row since the S-172 fix (no
@@ -894,9 +893,11 @@ test("U2.3c fix 7 (D-60): amber reached through the caution role always draws th
   const confirm = flat("components/flow/LogConfirmCard.tsx");
   assert.ok(confirm.includes('<Icon name={role === "success" ? "done" : "caution"} color={r[role].ink} weight="medium" />'), "the needs and fault lines draw the caution icon");
   assert.ok(confirm.includes('{row.missing ? <Icon name="caution" size={16} color={r.caution.ink} /> : null}'), "Not set follows the caution icon");
-  // Case card: the rail is amber only while the owed line, with its AlertCircle, shows.
+  // Case card: C2.7 (T-C2.7), table procedure: was the rail's `role=`, amber only with the owed line. The tube is never
+  // amber: it is told that something is owed, so a whole count is not drawn as finished, and the owed line alone says it.
   const card = flat("components/flow/CaseCard.tsx");
-  assert.ok(card.includes('role={stageRole[stage] === "caution" && !needs ? "neutral" : stageRole[stage]}'), "the rail is amber only with the owed line");
+  assert.ok(card.includes('<Rail done={done} total={total} owed={!!needs} full={stage === "filed"} />'), "the tube knows of the owed line, and takes no role");
+  assert.doesNotMatch(flat("components/flow/Rail.tsx"), /caution|warning|amber|role=/);
   assert.ok(card.includes("{needs ? ( <View style={{ flexDirection: \"row\", alignItems: \"center\", gap: 4 }}> <Icon name=\"caution\" size={16} color={r.caution.ink} />"), "the owed line draws the caution icon");
 });
 
@@ -1010,8 +1011,10 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
   // same filled control: its track, the knob on it, and the system switch's track on the iPhone.
   // C2.P (S-853), table procedure: also the weekly review. Its bar for a day with cases is a
   // filled mark, so it takes the filled primary's teal (its File button's), not the text's.
+  // C2.7 (T-C2.7), table procedure: the weekly review was here with 1; its bars stand on the instrument panel and take the
+  // panel's own teal mark (tests/signatures-c27.test.ts holds its contrast).
   // C2.2 (round 3 read), table procedure: also Today's bars of the same week, so one week has one teal in dark.
-  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2, "app/weekly-review.tsx": 1, "features/today/TodayCharts.tsx": 1 });
+  assert.deepEqual(fills, { "components/ui/Button.tsx": 2, "components/ui/SwitchRow.tsx": 3, "app/catalogue.tsx": 2, "features/today/TodayCharts.tsx": 1 });
   const button = uncommented(fs.readFileSync(path.join(root, "components/ui/Button.tsx"), "utf8")).replace(/\s+/g, " ");
   assert.match(button, /: danger \? t\.danger : t\.accentFill;/);
   assert.match(button, /: danger \? t\.bg : t\.onAccentFill,/);
@@ -1079,6 +1082,8 @@ test("U2.3c final fix (D-60): the accent colours controls only, never a value", 
     // C2.4 (T-C2.4): two illustrations more, the empty states' drawings and Gas's mark (its float). Neither holds a value.
     "components/ui/spots.tsx": 1,
     "components/ui/GasMark.tsx": 1,
+    // C2.7 (T-C2.7), table procedure: new; the same float on a case's flow tube. The number is in the words beside it.
+    "components/flow/Rail.tsx": 1,
     // C2.2 (round 3 read), table procedure: was 2; the week's bars take the filled mark's teal (above), the ring keeps this.
     "features/today/TodayCharts.tsx": 1,
     "components/ui/CaseDateBanner.tsx": 1,
