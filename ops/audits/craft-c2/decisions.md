@@ -84,3 +84,34 @@
 - Toned Cards: the bar leaves slate only (the brief's step 6). Crisis routes keep today's notice, bar included, through the
   context of step 3.
 - S-134 stays open for C4.2.
+
+## Added in round 4 (26 Dec 2026)
+
+### C2.5, in two halves
+- **c2-5a** (49d747dc) is what needs no phone: the pure item list, the fall-backs, S-122, the dark bar colours. **c2-5b** is what a
+  simulator judges: the clear ground, the scroll edges, Back, the tab bar, the appearance sync, and the join. `NATIVE_BAR_ITEMS`
+  is committed on only if the native check passes on iOS 26.2 and 27.2.
+- Fall-backs of `barItems`: glove, OR-dim, increased contrast, Reduce Transparency. No overflow menu in a bar (the case menu is C5).
+- Measured on a throwaway probe (Gas SE and iPhone 17 Pro on 26.2, iPhone 18 Pro Max on 27.2):
+  - Scroll edges are `hard`, top and bottom. `soft` leaves dose text readable behind the title. Crisis in dark while scrolled:
+    soft 8.0 to 9.2:1, hard 9.1 to 9.3:1 (SE).
+  - With a clear bar the page rests at minus the bar's height (SE 74, Pro and Pro Max 116), so every offset that assumes 0 changes.
+  - Items chosen from `openedOn` alone gave Today a second Crisis while a page was pushed over it. Today's React bar does not
+    (3 of 3). A page that is not in front must never change its items.
+  - Crisis tapped during a pop: at normal speed 6 of 7 fired and 1 was lost, cause not found; in slow motion 3 of 3 fired.
+    Today's React bar was not counted. Count both on the final build.
+  - Ten cold starts with SF Symbol tab icons: labels whole in all ten. The old rate was 1 cut in 19, so this proves little.
+  - The home indicator is missing from simulator pictures of Apple's Settings too (S-851): not Gas.
+- Tab icons: Today `sun.max`, OR `waveform.path.ecg.rectangle`, Log `doc.text`, filled when chosen. On the owner's look list.
+- A tab root never shows the system Back (S-838). The registry's module lookup stays; the runtime string is what keeps
+  this JavaScript off older binaries.
+
+### C2.6
+- The kit Skeleton draws at once, so Today needs no change. White-frame reader: every encoded frame, over 20% near-white
+  pixels counts. On the development app: light 178 of 178, dark 0 of 164. The close test needs a Release app.
+
+### C2.7 (three mock-ups and a judge, `scratch/ultracode/c2/variants` on the Mac)
+- Built on the hierarchy version. Departures from the letter of plan 3.1, accepted: the FlowBar's empty track is its own colour
+  (`raised` is 1.09:1 on the light page); heading and whole counts are quiet; a section's tube is a fixed 48 pt beside its header, as
+  a tube as tall as the open list put the bead off the SE's screen.
+- An empty Plan has one panel that holds the drawing and Start a case. "Edit list" is drawn as "Edit"; its spoken name stays.

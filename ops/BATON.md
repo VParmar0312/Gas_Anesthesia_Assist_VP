@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | No one: round 3 of craft session C2 is closed (UltraCode craft program, Claude on the Mac) |
-| Updated | 2026-12-26 UTC, craft session C2, round 3 closed |
+| Held by | Claude on the Mac (UltraCode craft program), craft session C2, round 4 under way |
+| Updated | 2026-12-26 UTC, during round 4 |
 | Branch | claude/craft-c2 |
-| Last pushed commit | the round 3 records commit this file is in; `main` is fast-forwarded to it |
-| Last reviewed commit | 010eae80 (two reads of the merged round 3, 69bdb78c..8895d5e3, and one of 010eae80). The records commit changes one code comment and one test after it |
+| Last pushed commit | the commit this file is in, on the branch only; `main` is still at a36de369 |
+| Last reviewed commit | a36de369. 49d747dc passed its own critic, an adversarial reviewer and the lead's read; the round's whole-diff read is still to come |
 | Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 010eae80 (tests 4,346). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
-| Row in hand | None. T-C2.2, T-C2.3 and S-144 are done; what they left is S-871 and S-872 |
-| Next step | C2 round 4 (T-C2.5, native bars; brief ops/audits/craft-c2/c2-5.md, then decisions.md), or K1 (typed text and privacy), which must close before Build A |
-| Uncommitted intentions | None. No worktree or local branch is left from this session |
+| Row in hand | T-C2.5 (native bars): first half committed (49d747dc), second half with a builder. T-C2.7 (signatures) with a builder at the same time |
+| Next step | Finish T-C2.5 and T-C2.7 from ops/audits/craft-c2/decisions.md ("Added in round 4"), then T-C2.6 (splash), then one Release build on the simulators for the native checks. After C2: K1 (typed text and privacy), which must close before Build A |
+| Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-5b and c2-7 (builders), c2-5a and c2-5p (finished, to be removed; c2-5p is a throwaway probe, never to be merged); briefs scratch/ultracode/c2/c2-5b-lead.md, c2-6-lead.md, c2-7-lead.md |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
