@@ -393,11 +393,9 @@ const SAFE: Record<string, [elsewhere: number, why: string]> = {
   "features/log/QuickLog.tsx setSettled": [1, "the reset asks the state itself, so an old one is set again before it is shown"],
   "features/log/useWrapOpen.ts setOpenFor": [1, "a new object each time, with the link it belongs to"],
 };
-/** S-878, the first of these, is mended in its own unit, with tests under React in tests/system-bar.test.ts; it leaves the list by it. */
-const ELSEWHERE = "components/ui/useBarEdge.ts";
 
 test("S-880: no setter called while drawing is also called from elsewhere, but those known to be safe", () => {
-  const found = new Map(settersWhileDrawing().filter((x) => x.at !== ELSEWHERE).map((x) => [`${x.at} ${x.name}`, x]));
+  const found = new Map(settersWhileDrawing().map((x) => [`${x.at} ${x.name}`, x]));
   for (const [key, x] of found) {
     assert.ok(SAFE[key], `${x.at}:${x.drawing.join(", ")}: ${x.name} is called while drawing, and from ${x.elsewhere} other places. A value given twice there can come back over it.`);
     assert.equal(x.elsewhere, SAFE[key][0], `${key}: called from another number of places than when it was found safe (${SAFE[key][1]})`);

@@ -8,6 +8,7 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import * as React from "react";
 import { orDim, palettes } from "../constants/theme";
 import type { BarAction } from "../content/barItems";
 import { catalog, procedureRedirects } from "../content/catalog";
@@ -518,12 +519,13 @@ test("C2.5: the bar's note and star are those of the same page as the icons'", (
 });
 
 // ---------- through the native files ----------
-type Setting = { os?: "ios" | "web"; version?: string; palette?: object; glove?: boolean; contrast?: string; reduceTransparency?: boolean | "unread"; items?: BarAction[] };
-/** The app's own SystemBar around a page that asks it for the ground and hands it an item, as Screen does. */
-async function throughShell({ os = "ios", version = "26.2", palette = palettes.light, glove = false, contrast = "standard", reduceTransparency = false, items = [{ key: "crisis", title: "Crisis", onPress: () => {} }] }: Setting = {}) {
+type Setting = { on?: boolean; os?: "ios" | "web"; version?: string; palette?: object; glove?: boolean; contrast?: string; reduceTransparency?: boolean | "unread"; items?: BarAction[] };
+/** The app's own SystemBar around a page that asks it for the ground and hands it an item, as Screen does, with the bar items' switch on unless `on` says otherwise. */
+async function throughShell({ on = true, os = "ios", version = "26.2", palette = palettes.light, glove = false, contrast = "standard", reduceTransparency = false, items = [{ key: "crisis", title: "Crisis", onPress: () => {} }] }: Setting = {}) {
   const bin = nativeBinary({
     present: [native.NATIVE.barItems.module], os, version,
     given: {
+      "content/native": { ...native, NATIVE: { ...native.NATIVE, barItems: { ...native.NATIVE.barItems, on } } },
       "services/data": { usePreference: (k: string) => (k === "contrast" ? contrast : undefined) },
       "components/ui/theme": { useTheme: () => palette, useGlove: () => glove },
     },
@@ -557,6 +559,7 @@ test("C2.5 (S-850): on iOS 26 and later both halves are the system's; under each
     "OR-dim": { palette: orDim },
     "increased contrast": { contrast: "increased" },
     "Reduce Transparency": { reduceTransparency: true },
+    "its switch off": { on: false },
     "iOS 18": { version: "18.5" },
     "the web": { os: "web" },
   } satisfies Record<string, Setting>)) {
@@ -564,8 +567,17 @@ test("C2.5 (S-850): on iOS 26 and later both halves are the system's; under each
     const chrome = ((setting as Setting).palette as typeof palettes.light ?? palettes.light).chrome;
     assert.deepEqual([bar.clear, bar.items, bar.ground.headerStyle], [false, 0, { backgroundColor: chrome }], why);
     assert.equal(bar.ground.headerBackButtonDisplayMode, undefined, why);
-    assert.deepEqual([bar.edge.top, bar.edge.bottom, "scrollEdgeEffects" in bar.ground], ["automatic", "soft", false], why);
+    // S-878, table procedure: the bottom was soft at first.
+    assert.deepEqual([bar.edge.top, bar.edge.bottom, "scrollEdgeEffects" in bar.ground], ["automatic", "automatic", false], why);
   }
+});
+
+test("S-878: as committed, every iPhone has the solid bar with the React controls, in light and in dark", async () => {
+  for (const version of ["18.5", "26.2", "27.2"])
+    for (const palette of [palettes.light, palettes.dark]) {
+      const bar = await throughShell({ on: native.NATIVE_BAR_ITEMS, version, palette });
+      assert.deepEqual([bar.clear, bar.items, bar.ground.headerStyle, bar.edge.top, bar.edge.bottom], [false, 0, { backgroundColor: palette.chrome }, "automatic", "automatic"], version);
+    }
 });
 
 /**
@@ -646,50 +658,67 @@ const PAGES = [undefined, "first", "last"] as const;
 /** Pages with a solid bar: glove mode, OR-dim or increased contrast, and a crisis page where every other bar is clear. */
 const SOLID = { "solid": { clear: false }, "a crisis page": { name: "crisis/[protocolId]" } } satisfies Record<string, EdgeSetting>;
 
-test("C2.5: a clear bar's top edge is soft until the first drag, and soft again after each change of light and dark", (t) => {
+test("C2.5: a clear bar's top edge is soft until the first drag, and soft again for each change of light and dark; a drag in the first 400 ms leaves it soft", (t) => {
   for (const version of ["26.2", "27.2"])
     for (const tool of PAGES)
       for (const [from, to] of [["light", "dark"], ["dark", "light"]] as const) {
         const why = `${version}, ${from} to ${to}, useBarPalette ${tool ?? "not called"}`;
         const p = edges(t, { version, dark: from === "dark", tool });
         const top = () => p.edge()[0];
-        assert.equal(top(), "soft", `${why}: at first`);
-        p.tick(5000);
-        assert.equal(top(), "soft", `${why}: no timer makes it hard`);
-        p.drag();
-        assert.equal(top(), "hard", `${why}: dragged`);
+        /** Soft whatever is dragged while the glass takes the look, and after it by no timer; hard at the first drag after it. */
+        const softThenHard = (when: string) => {
+          assert.equal(top(), "soft", `${why}: ${when}`);
+          p.drag();
+          assert.equal(top(), "soft", `${why}: dragged at once, ${when}`);
+          p.tick(399);
+          p.drag();
+          assert.equal(top(), "soft", `${why}: dragged at 399 ms, ${when}`);
+          p.tick(1);
+          assert.equal(top(), "soft", `${why}: 400 ms, ${when}`);
+          p.tick(5000);
+          assert.equal(top(), "soft", `${why}: no timer makes it hard, ${when}`);
+          p.drag();
+          assert.equal(top(), "hard", `${why}: dragged, ${when}`);
+        };
+        softThenHard("at first");
         p.turn(to);
-        assert.equal(top(), "soft", `${why}: changed`);
+        softThenHard("changed");
         p.turn(from);
-        assert.equal(top(), "soft", `${why}: and back, with no drag since`);
+        assert.equal(top(), "soft", `${why}: changed back`);
+        p.tick(300);
+        p.turn(to);
+        p.tick(300);
         p.drag();
-        assert.equal(top(), "hard", `${why}: dragged again`);
+        assert.equal(top(), "soft", `${why}: the 400 ms count from the last change`);
+        p.tick(100);
+        p.drag();
+        assert.equal(top(), "hard", `${why}: 400 ms after the last change`);
         p.close();
       }
 });
 
-test("C2.5: the bottom edge is soft for 400 ms from the start and from each change of light and dark, then hard, under a solid bar too", (t) => {
-  for (const [bar, setting] of Object.entries({ clear: {}, ...SOLID }))
-    for (const version of ["26.2", "27.2"])
-      for (const tool of PAGES) {
-        const why = `${bar}, ${version}, useBarPalette ${tool ?? "not called"}`;
-        const p = edges(t, { ...setting, version, tool });
-        const bottom = () => p.edge()[1];
-        const softThenHard = (when: string) => {
-          assert.equal(bottom(), "soft", `${why}: ${when}`);
-          p.tick(399);
-          assert.equal(bottom(), "soft", `${why}: 399 ms, ${when}`);
-          p.tick(1);
-          assert.equal(bottom(), "hard", `${why}: 400 ms, ${when}`);
-        };
-        softThenHard("at first");
-        p.turn("dark");
-        assert.equal(bottom(), "soft", why);
-        p.tick(300);
-        p.turn("light");
-        softThenHard("back before the time was up");
-        p.close();
-      }
+// S-878, table procedure: was "under a solid bar too", where iOS 26.2 then kept the tab bar's old look (the S-878 test below).
+test("C2.5: under a clear bar the bottom edge is soft for 400 ms from the start and from each change of light and dark, then hard", (t) => {
+  for (const version of ["26.2", "27.2"])
+    for (const tool of PAGES) {
+      const why = `${version}, useBarPalette ${tool ?? "not called"}`;
+      const p = edges(t, { version, tool });
+      const bottom = () => p.edge()[1];
+      const softThenHard = (when: string) => {
+        assert.equal(bottom(), "soft", `${why}: ${when}`);
+        p.tick(399);
+        assert.equal(bottom(), "soft", `${why}: 399 ms, ${when}`);
+        p.tick(1);
+        assert.equal(bottom(), "hard", `${why}: 400 ms, ${when}`);
+      };
+      softThenHard("at first");
+      p.turn("dark");
+      assert.equal(bottom(), "soft", why);
+      p.tick(300);
+      p.turn("light");
+      softThenHard("back before the time was up");
+      p.close();
+    }
 });
 
 test("C2.5: a page that is closed leaves no timer behind", (t) => {
@@ -699,50 +728,60 @@ test("C2.5: a page that is closed leaves no timer behind", (t) => {
   assert.deepEqual(p.edge(), ["soft", "soft"]);
 });
 
-test("C2.5: under a solid bar the top edge is the system's own, whatever is dragged or changes; it is soft once the bar is clear", (t) => {
+// S-878, table procedure: was the top edge alone; the bottom one was soft, then hard, and the tab bar kept its old look by it.
+test("S-878: under a solid bar both edges are the system's own, whatever is dragged or changes, and no timer is started; they are soft once the bar is clear", (t) => {
   for (const [bar, setting] of Object.entries(SOLID))
-    for (const tool of PAGES) {
-      const p = edges(t, { ...setting, tool });
-      const top = (when: string) => assert.equal(p.edge()[0], "automatic", `${bar}, useBarPalette ${tool ?? "not called"}: ${when}`);
-      top("at first");
-      p.drag();
-      top("dragged");
-      p.turn("dark");
-      top("changed");
-      p.tick(400);
-      top("400 ms later");
-      if (bar === "solid") {
-        p.draw({ clear: true });
-        assert.deepEqual(p.edge(), ["soft", "hard"]);
-        p.draw({ clear: false });
-        assert.deepEqual(p.edge(), ["automatic", "hard"]);
+    for (const version of ["26.2", "27.2"])
+      for (const tool of PAGES) {
+        const p = edges(t, { ...setting, version, tool });
+        const own = (when: string) => assert.deepEqual([...p.edge(), p.timers()], ["automatic", "automatic", 0], `${bar}, ${version}, useBarPalette ${tool ?? "not called"}: ${when}`);
+        own("at first");
+        p.tick(400);
+        own("400 ms later");
+        p.drag();
+        own("dragged");
+        for (const to of ["dark", "light"] as const) {
+          p.turn(to);
+          own(`changed to ${to}`);
+          p.tick(400);
+          own(`400 ms after ${to}`);
+        }
+        p.replace();
+        own("another Screen in its place");
+        if (bar === "solid") {
+          p.draw({ clear: true });
+          assert.deepEqual(p.edge(), ["soft", "soft"]);
+          p.tick(400);
+          assert.deepEqual(p.edge(), ["soft", "hard"]);
+          p.draw({ clear: false });
+          assert.deepEqual(p.edge(), ["automatic", "automatic"]);
+        }
+        p.close();
       }
-      p.close();
-    }
 });
 
 test("C2.5: a page opened after a change starts soft, whatever was dragged on another page", (t) => {
   const p = edges(t);
   p.turn("dark");
-  p.drag();
   p.tick(400);
+  p.drag();
   assert.deepEqual(p.edge(), ["hard", "hard"]);
   p.replace();
   assert.deepEqual(p.edge(), ["soft", "soft"]);
   p.close();
 });
 
-test("C2.5: a Screen that takes another's place on its route changes an edge, without which iOS applies neither", (t) => {
-  for (const [bar, setting] of Object.entries({ clear: {}, ...SOLID }))
-    for (const dragged of [false, true]) {
-      const p = edges(t, setting);
-      p.tick(400);
-      if (dragged) p.drag();
-      const before = p.edge();
-      p.replace();
-      assert.notDeepEqual(p.edge(), before, `${bar}, ${dragged ? "dragged" : "at rest"}`);
-      p.close();
-    }
+// S-878, table procedure: was under a solid bar too. There both edges are the system's own, which iOS has with nothing applied.
+test("C2.5: under a clear bar a Screen that takes another's place on its route changes an edge, without which iOS applies neither", (t) => {
+  for (const dragged of [false, true]) {
+    const p = edges(t);
+    p.tick(400);
+    if (dragged) p.drag();
+    const before = p.edge();
+    p.replace();
+    assert.notDeepEqual(p.edge(), before, dragged ? "dragged" : "at rest");
+    p.close();
+  }
 });
 
 test("C2.5: the edges are one object until one of them changes, and a change of theirs hands over no new item", (t) => {
@@ -769,9 +808,12 @@ test("C2.5: the edges are one object until one of them changes, and a change of 
 test("C2.5 (S-581): the page's drag still tells the field being typed in, with the edge soft and with it hard", (t) => {
   const p = edges(t);
   p.drag();
-  assert.deepEqual([p.ran.length, p.edge()[0]], [1, "hard"]);
+  assert.deepEqual([p.ran.length, p.edge()[0]], [1, "soft"]);
+  p.tick(400);
   p.drag();
-  assert.equal(p.ran.length, 2);
+  assert.deepEqual([p.ran.length, p.edge()[0]], [2, "hard"]);
+  p.drag();
+  assert.equal(p.ran.length, 3);
   p.close();
 });
 
@@ -782,6 +824,93 @@ test("C2.5: the web is told of no edge and starts no timer for one", (t) => {
   const phone = edges(t);
   assert.equal(phone.timers(), 1);
   phone.close();
+});
+
+/**
+ * The edges under React itself (react-dom, over a stand-in for the page's place), since what went wrong was in how it keeps a
+ * state: the look comes as useColorScheme's does, at once, and a drag as one under a finger does, a little less urgent.
+ */
+async function drawnByReact(t: TestContext, dark: boolean) {
+  const { data } = appStores(t, new Disk());
+  const { useBarEdge } = screen("components/ui/useBarEdge.ts", data, { react: React }).module;
+  const on = { addEventListener() {}, removeEventListener() {} };
+  const document = { ...on, nodeType: 9, defaultView: { HTMLIFrameElement: class {} }, documentElement: {} };
+  const place = { ...on, nodeType: 1, nodeName: "DIV", tagName: "DIV", namespaceURI: "http://www.w3.org/1999/xhtml", ownerDocument: document };
+  document.documentElement = place;
+  const own = Object.fromEntries(["window", "document"].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  Object.assign(globalThis, { window: globalThis, document });
+  const heard = new Set<() => void>();
+  let bar!: { edge: { top: string; bottom: string }; dragged: () => void };
+  let redraw!: (n: number) => void;
+  const Page = () => {
+    const now = React.useSyncExternalStore((f) => (heard.add(f), () => void heard.delete(f)), () => dark);
+    redraw = React.useState(0)[1];
+    bar = useBarEdge(now ? palettes.dark : palettes.light, true);
+    return null;
+  };
+  // Its types are not installed.
+  const web = (await import("react-dom/client" as string)) as { createRoot: (at: object) => { render: (page: unknown) => void; unmount: () => void } };
+  // React has its own timers by now; the hook's 400 ms are the test's.
+  t.mock.timers.reset();
+  const later = setTimeout;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const root = web.createRoot(place);
+  const step = async (f: () => void) => (f(), await new Promise((done) => later(done, 15)));
+  await step(() => root.render(React.createElement(Page)));
+  let draws = 0;
+  return {
+    edge: () => [bar.edge.top, bar.edge.bottom],
+    /** What the page's drag calls, as the last draw gave it. */
+    said: () => bar.dragged,
+    drag: () => step(() => bar.dragged()),
+    redraw: () => step(() => redraw(++draws)),
+    turn: () => step(() => ((dark = !dark), heard.forEach((f) => f()))),
+    tick: (ms: number) => step(() => t.mock.timers.tick(ms)),
+    close: async () => {
+      await step(() => root.unmount());
+      for (const [k, was] of Object.entries(own)) if (was) Object.defineProperty(globalThis, k, was); else delete (globalThis as Record<string, unknown>)[k];
+    },
+  };
+}
+test("C2.5: however often the page was dragged, the top edge is soft after a change of light and dark, and hard at the next drag", async (t) => {
+  for (const dark of [true, false])
+    for (const drags of [1, 2, 3, 4, 7])
+      for (const drawnAfter of [0, 1, 2]) {
+        const why = `${dark ? "dark to light" : "light to dark"}, ${drags} drags, the page drawn again after drag ${drawnAfter}`;
+        const p = await drawnByReact(t, dark);
+        assert.equal(p.edge()[0], "soft", why);
+        await p.tick(400);
+        for (let i = 1; i <= drags; i++) {
+          await p.drag();
+          assert.equal(p.edge()[0], "hard", why);
+          if (i === drawnAfter) await p.redraw();
+        }
+        for (const change of ["there", "and back"]) {
+          await p.turn();
+          assert.equal(p.edge()[0], "soft", `${why}: ${change}`);
+          await p.redraw();
+          assert.equal(p.edge()[0], "soft", `${why}: ${change}, drawn again`);
+          await p.drag();
+          await p.tick(400);
+          await p.redraw();
+          assert.deepEqual(p.edge(), ["soft", "hard"], `${why}: ${change}, dragged before the 400 ms were up`);
+        }
+        await p.drag();
+        assert.equal(p.edge()[0], "hard", `${why}: dragged again`);
+        await p.close();
+      }
+});
+test("C2.5: a drag from before a change of light and dark, heard after it, leaves the top edge soft", async (t) => {
+  const p = await drawnByReact(t, true);
+  await p.tick(400);
+  const before = p.said();
+  await p.turn();
+  before();
+  await p.redraw();
+  assert.equal(p.edge()[0], "soft");
+  await p.tick(400);
+  assert.deepEqual(p.edge(), ["soft", "hard"]);
+  await p.close();
 });
 
 test("C2.5: until the phone has said whether Reduce Transparency is on, no native bar is drawn", async () => {

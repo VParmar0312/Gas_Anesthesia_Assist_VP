@@ -11,7 +11,13 @@
 /** Build switches. One may be committed on only when a screen draws its surface and its simulator run has passed. */
 export const NATIVE_GLASS: boolean = false; // C3.7 (spike S5)
 export const NATIVE_KEEP_AWAKE: boolean = false; // C5.4
-export const NATIVE_BAR_ITEMS: boolean = true; // C2.5 (spike S2): components/shell/SystemBar.ios.tsx
+/**
+ * C2.5 (spike S2): components/shell/SystemBar.ios.tsx. Off (S-878): on iOS 26.2 the clear bar's glass can keep its look from before
+ * a change of light and dark, with Crisis under 3:1, and its soft edge let part of a dose be read beside the title. The hard bottom
+ * edge that goes with it does the same to the tab bar (components/ui/useBarEdge.ts). On again only when none of these can happen on
+ * any iOS it is drawn on, with Crisis and the tab labels measured at 3:1 or more after such changes on the simulators.
+ */
+export const NATIVE_BAR_ITEMS: boolean = false;
 export const NATIVE_PREVIEW_LINK: boolean = false; // C3.5 (spike S4: never on a private row)
 export const NATIVE_DATE_FIELD: boolean = false; // S-202
 export const NATIVE_IMAGE_EFFECTS: boolean = false; // C3 (replace, draw on; the kit's bounce is expo-symbols', components/ui/Symbol.ios.tsx)

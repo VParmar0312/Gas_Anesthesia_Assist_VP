@@ -3,32 +3,37 @@ import { Platform } from "react-native";
 import type { Palette } from "../../constants/theme";
 
 /**
- * C2.5: how a page ends under the system's own bars. Screen alone asks and tells the stack.
+ * C2.5: how a page ends under its bars. Screen alone asks and tells the stack.
  *
- * Hard keeps the page's text unreadable behind the title and the tab bar. But iOS 26 draws a bar's glass behind a hard edge in
- * the appearance from before light and dark changed, until a touch: a pale Crisis over a dark page, on an open page and on one
- * opened after (iPhone SE and 17 Pro, 26.2, 26 Dec 2026). So in each appearance the top is soft until the first drag; a timer
- * brings the old glass back there. At the bottom one does not: soft for 400 ms, also for a Screen that takes another's place on
- * its route, whose edges iOS applies only where they differ. On 27.2 a soft top also has no pale band at rest. Under a solid
- * bar the top is the system's own; the tab bar is glass there too.
+ * Under a solid bar both edges are the system's own. A hard bottom keeps the page's text unreadable behind the tab bar, but on
+ * iOS 26.2, with nothing under that bar, its glass then keeps the look from before light and dark changed, and the chosen tab's
+ * label falls to 1.1:1 (iPhone SE and 17 Pro, Plan at its end, 27 Dec 2026).
+ *
+ * The clear bar is off (NATIVE_BAR_ITEMS, content/native.ts). On one the bottom is soft for the first 400 ms in each appearance,
+ * then hard, also for a Screen that takes another's place on its route, whose edges iOS applies only where they differ. The top is
+ * soft until the first drag after those 400 ms, then hard. Neither cures the old glass: it stays in the tab bar as above, and comes
+ * back at the top in other ways, with Crisis under 3:1 (S-878). A soft top also shows the page's text behind the title.
+ *
+ * Nothing is set back at a change. A drag, and the 400 ms, count only for the look they were said in, which is made anew at each
+ * change: React can play an older value again over a state set back while drawing.
  */
 export function useBarEdge(t: Palette, clear: boolean) {
-  const [dark, setDark] = useState(t.dark);
-  const [top, setTop] = useState<"soft" | "hard">("soft");
-  const [bottom, setBottom] = useState<"soft" | "hard">("soft");
-  if (dark !== t.dark) {
-    setDark(t.dark);
-    setTop("soft");
-    setBottom("soft");
-  }
+  const [look, setLook] = useState({ dark: t.dark });
+  const [dragged, setDragged] = useState<object>();
+  const [settled, setSettled] = useState<object>();
+  if (look.dark !== t.dark) setLook({ dark: t.dark });
   useLayoutEffect(() => {
-    if (Platform.OS !== "ios") return;
-    const id = setTimeout(() => setBottom("hard"), 400);
+    if (Platform.OS !== "ios" || !clear) return;
+    const id = setTimeout(() => setSettled(look), 400);
     return () => clearTimeout(id);
-  }, [t.dark]);
+  }, [look, clear]);
+  const top = !clear ? "automatic" : dragged === look ? "hard" : "soft";
+  const bottom = !clear ? "automatic" : settled === look ? "hard" : "soft";
   return {
-    edge: useMemo(() => ({ top: clear ? top : "automatic", bottom, left: "automatic", right: "automatic" }) as const, [clear, top, bottom]),
+    edge: useMemo(() => ({ top, bottom, left: "automatic", right: "automatic" }) as const, [top, bottom]),
     /** For the page's onScrollBeginDrag. */
-    dragged: () => setTop("hard"),
+    dragged: () => {
+      if (settled === look) setDragged(look);
+    },
   };
 }

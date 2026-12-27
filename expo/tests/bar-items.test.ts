@@ -232,8 +232,8 @@ test("C2.5 (S-850, craft program §3.3): the React controls under glove mode, OR
     const tree = await drawBar(items, setting);
     assert.deepEqual([typesOf(tree).filter((x) => x.startsWith("native:")), wordsOf(tree)], [[], "React controls"], why);
   }
-  // T-C2.5 second half, table procedure: was false. The rule stands: committed on only when its simulator run has passed.
-  assert.equal(native.NATIVE_BAR_ITEMS, true);
+  // S-878, table procedure: was true. The rule stands: committed on only when its simulator run has passed.
+  assert.equal(native.NATIVE_BAR_ITEMS, false);
 });
 
 test("C2.5: the bar's buttons are made once for a list: drawn again with it they are the same, with a new list they are new", async () => {

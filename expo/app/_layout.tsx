@@ -132,7 +132,7 @@ function Layout() {
   const ready = splashReady(preferencesLoaded, path);
   useEffect(() => (ready ? afterFrames(() => revealApp()) : undefined), [ready]);
   return (
-    // C2.5: the system's own bar items, where this phone and its settings have them (components/ui/BarSystem.tsx).
+    // C2.5: the system's own bar items (components/ui/BarSystem.tsx), off for now: NATIVE_BAR_ITEMS, content/native.ts.
     <SystemBar>
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} {...bounceGuard}>
       <ThemeProvider value={theme}>
