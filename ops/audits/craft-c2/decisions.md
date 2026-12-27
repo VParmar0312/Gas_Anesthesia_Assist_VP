@@ -99,7 +99,8 @@
   - Items chosen from `openedOn` alone gave Today a second Crisis while a page was pushed over it. Today's React bar does not
     (3 of 3). A page that is not in front must never change its items.
   - Crisis tapped during a pop: at normal speed 6 of 7 fired and 1 was lost, cause not found; in slow motion 3 of 3 fired.
-    Today's React bar was not counted. Count both on the final build.
+    Today's React bar lost 5 of 7, and 3 of 3 more with every touch logged: the touch never reaches Gas's code (S-873). So the
+    native bar is the better one here; count both again on the final build.
   - Ten cold starts with SF Symbol tab icons: labels whole in all ten. The old rate was 1 cut in 19, so this proves little.
   - The home indicator is missing from simulator pictures of Apple's Settings too (S-851): not Gas.
 - Tab icons: Today `sun.max`, OR `waveform.path.ecg.rectangle`, Log `doc.text`, filled when chosen. On the owner's look list.

@@ -17,7 +17,7 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 | Branch | claude/craft-c2 |
 | Last pushed commit | the commit this file is in, on the branch only; `main` is still at a36de369 |
 | Last reviewed commit | a36de369. 49d747dc passed its own critic, an adversarial reviewer and the lead's read; the round's whole-diff read is still to come |
-| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at 010eae80 (tests 4,346). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
+| Starting checks | Gate `bash scripts/gate.sh . <out dir>`: GREEN 13 of 13 at f6fa6d0d (tests 4,362). END browser scripts: ops/HANDOFF.md section 3; five known exit-1 runs, none new. CI is red on main (S-826) |
 | Row in hand | T-C2.5 (native bars): first half committed (49d747dc), second half with a builder. T-C2.7 (signatures) with a builder at the same time |
 | Next step | Finish T-C2.5 and T-C2.7 from ops/audits/craft-c2/decisions.md ("Added in round 4"), then T-C2.6 (splash), then one Release build on the simulators for the native checks. After C2: K1 (typed text and privacy), which must close before Build A |
 | Uncommitted intentions | On the Mac only: worktrees scratch/ultracode/wt/c2-5b and c2-7 (builders), c2-5a and c2-5p (finished, to be removed; c2-5p is a throwaway probe, never to be merged); briefs scratch/ultracode/c2/c2-5b-lead.md, c2-6-lead.md, c2-7-lead.md |
