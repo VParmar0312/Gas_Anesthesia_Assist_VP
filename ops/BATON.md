@@ -12,14 +12,14 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | nobody: craft session C2 is closed (Claude on the Mac, UltraCode craft program) |
-| Updated | 2026-12-27 UTC, at the close of C2 |
-| Branch | claude/craft-c2, and `main` at the same commit |
-| Last pushed commit | the commit this file is in, on the branch and on `main` |
+| Held by | UltraCode craft program, Claude on the Mac, session c3 |
+| Updated | 2026-12-27 UTC, at the start of C3 |
+| Branch | claude/craft-c3 (from main at b9b9ba1a) |
+| Last pushed commit | the commit this file is in, on the branch |
 | Last reviewed commit | febc7f05: each unit by its own reviewers, rounds 4 and 5 by a whole-diff read (fixes in b5299271), 91a521ff, 81dec41f and febc7f05 by independent reviewers on code, browser or simulators |
 | Starting checks | GREEN 13 of 13 at febc7f05 (4,492 of 4,492 tests, 208 of 208 browser tests; scratch/ultracode/c2/gate/r7). S-574's stopwatch test fails when the Mac is loaded: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build. CI is red on main (S-826) |
-| Row in hand | none. T-C2.5 stays in progress on purpose: what is missing waits for S-878 (clear bar) and S-840 (iOS 18) |
-| Next step | K1 (typed text and privacy, T-K1.R first; must close before Build A) and C3. Another Claude session on this Mac waits to start C3: see `git branch -r` before you begin either |
+| Row in hand | T-C3.R (round 1: fixes and papercuts). T-C2.5 stays in progress on purpose: what is missing waits for S-878 (clear bar) and S-840 (iOS 18) |
+| Next step | Craft session c3, round 1 (C3.R), then C3.1 alone. Briefs, corrections and rulings: ops/audits/craft-c3 (decisions.md wins over cross-check.md, which wins over the briefs). K1 has not run and must close before Build A, so C3 does not set the build-a tag unless K1 is closed |
 | Uncommitted intentions | none in the tree. On the Mac only, never to be merged: worktrees in scratch/ultracode/wt (c2-5b, c2-5p, c2-6, c2-7, c2-8, c2-9, c2-main) and Release apps in scratch/ultracode/c2/release; the owner is asked before they are removed. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
