@@ -779,7 +779,11 @@ case-build redeploy did not land: gas-dev still runs v11 (16 Dec 17:56 UTC), old
 
 **At the end of C2 round 3** (gate `scratch/ultracode/c2/gate/r3b/summary.txt`, GREEN 13 of 13 at 010eae80): tests 4,346 of
 4,346; typecheck and lint 0; surface budget 0 enforced failures, unchanged numbers (Today 12/57, Plan 9/34, OR 14/32, Log 15/55, Library 11/27). END browser scripts on the export of
-8895d5e3 (`scratch/ultracode/c2/end-r3/rc.txt`, `rc2.txt`): STILL RUNNING when this was committed; so far the known exit-1 runs and no other.
+8895d5e3 (`scratch/ultracode/c2/end-r3/rc.txt`, `rc2.txt`): all finished; exit 1 only in the five known runs
+(crisis-large-text default and fold, `--words all` on /or/crisis/mh 30 of 261, /library/setup-lap-chole 24 of 504, /catalogue now 2 of 1,021).
+line-audit 4,669 over two lines on 571 pages, as in round 2; safety-net 28 of 28; de-identification 0 missed, 0 false; perf Today 562 ms,
+Plan 644. Contrast on an export of 976ae9bb: 56 of 56 screens without a failure in both palettes; the lowest is 4.64:1 (teal on
+`secondaryFill`, floor 4.5; was 5.16) and 7.07:1. A copy of `run.sh` needs its `contrast/` folder made first, or it skips both audits silently.
 New: `capsule-check.js` sees 141 capsules, 0 on two lines, 4 docked buttons, 0 on two lines, 0 of 3 placeholders cut; `notice-count.js` says the same amber notices, words and order on every route of the exports of rounds 2 and 3 (run it with `NODE_PATH=expo/node_modules`). Native:
 `scratch/ultracode/c2/native/r3f` (SE and Pro 16 routes, Pro Max 12; light and dark, default and largest text), glove mode on the SE by hand.
 **Pro Max unlock:** set the simulated enrolment again just before (`notifyutil -s` then `-p com.apple.BiometricKit.enrollmentChanged`),
