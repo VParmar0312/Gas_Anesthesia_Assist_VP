@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c3 |
-| Updated | 2026-12-27 UTC, at the start of C3 |
+| Held by | UltraCode craft program, Claude on the Mac, session c3: PAUSED by the owner on 27 Dec 2026, nothing is running |
+| Updated | 2026-12-27 18:06 UTC, at the pause |
 | Branch | claude/craft-c3 (from main at b9b9ba1a) |
 | Last pushed commit | the commit this file is in, on the branch; `main` is still at b9b9ba1a until round 1's gate |
-| Last reviewed commit | febc7f05: each unit by its own reviewers, rounds 4 and 5 by a whole-diff read (fixes in b5299271), 91a521ff, 81dec41f and febc7f05 by independent reviewers on code, browser or simulators |
-| Starting checks | GREEN 13 of 13 at febc7f05 (4,492 of 4,492 tests, 208 of 208 browser tests; scratch/ultracode/c2/gate/r7). S-574's stopwatch test fails when the Mac is loaded: run it again on a quiet Mac. After any `npm ci`, run `pod install` before a native build. CI is red on main (S-826) |
-| Row in hand | T-C3.R (round 1: fixes and papercuts). T-C2.5 stays in progress on purpose: what is missing waits for S-878 (clear bar) and S-840 (iOS 18) |
-| Next step | Craft session c3, round 1 (C3.R), then C3.1 alone. Briefs, corrections and rulings: ops/audits/craft-c3 (decisions.md wins over cross-check.md, which wins over the briefs). K1 has not run and must close before Build A, so C3 does not set the build-a tag unless K1 is closed |
-| Uncommitted intentions | patches in scratch/ultracode/c3/patch: c3-p (ten papercuts, S-886) next, then c3-1 (motion engine, after its fixes are read again). Worktrees in scratch/ultracode/wt: c3-r, c3-p, c3-1, and seven left by C2 (the owner is asked before those and the Release apps in scratch/ultracode/c2/release are removed). A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
+| Last reviewed commit | b9b9ba1a. 6159e7f2 (C3.R) was read by its own reviewer except its last fix (account.tsx, screenshots.js, text-match.js); the read of the whole round is still owed |
+| Starting checks | `npm run check` 4,517 of 4,517 at 6159e7f2 (scratch/ultracode/c3/logs/apply-r.log). No gate has run in C3; the last is GREEN 13 of 13 at febc7f05. The START steps npm ci, e2e and web export were not repeated, because main had only documents after that gate |
+| Row in hand | T-C3.R: C3.R is committed; its papercut half (S-886, c3-p) is not. T-C3.1 is built, failed its review on four points, and its fixes are half done |
+| Next step | Resume at round 1. (1) c3-p: fixes for the reviewer (Check.tsx row floor, Library chips) are in the worktree, 4,503 of 4,503 tests, not handed over: finish the pictures, read, apply, check, commit. (2) Simulators: S-877, 20 slowed starts per phone (scratch/ultracode/c3/s877, needs a new Release bundle with ACGME off); S-874 with a crash-probe bundle. (3) Whole-diff read of the round, scripts/gate.sh, then main. (4) c3-1: the four must-fix points and the ruling that nothing leading to Crisis depends on the engine (ops/audits/craft-c3/decisions.md); the reviewer reads it again; runtime string 2.0.0-n2 is the lead's. (5) C3.2 to C3.7 in the order of decisions.md; the sheet design is c3-6-judge.md. K1 must close before Build A |
+| Uncommitted intentions | two unfinished patches, on the Mac only: scratch/ultracode/c3/patch/c3-p-paused.patch and c3-1-paused.patch, the same as the worktrees scratch/ultracode/wt/c3-p and c3-1. c3-1.patch there is the version that failed its review: do not apply it. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 
