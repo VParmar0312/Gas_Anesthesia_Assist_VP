@@ -1,12 +1,13 @@
 # Flowline 2
 
 The design layer the craft program adds to Flowline (`ops/prompts/CRAFT-PROGRAM.md` §3, D-123, D-127, D-135).
-`ops/v3/fable/04-DESIGN-SYSTEM.md` stays the specification. The lead writes this file from the tables the craft
-units return; builders do not edit it. **State on 25 Dec 2026 (craft session C1, commit 6cb5dc20):** section 1 is
-the colour derivation from session C0b, kept as written; its token values are in `expo/constants/theme.ts` since
-unit C1.2 (commit 805e65ee). Sections 2 to 7 say what units C1.2, C1.3 (604b52bf) and C1.4 (6cb5dc20) built, with
-the file each value lives in (paths under `expo/`). Nothing here has been judged on a phone: the owner judges it in
-Build A (D-135). Chrome and motion follow in C2 and C3.
+`ops/v3/fable/04-DESIGN-SYSTEM.md` stays the specification. The lead writes this file from the tables the craft units
+return; builders do not edit it. **State on 25 Dec 2026 (craft session C1, commit 6cb5dc20):** section 1 is the colour
+derivation from session C0b, kept as written except the suite (1.3 and 1.4) and the dark `line` and `chrome` values in
+1.5 and in 1.6 item 7, which are computed from `expo/constants/theme.ts` at commit b5299271. The token values are in
+that file since unit C1.2 (commit 805e65ee). Sections 2 to 7 say what units C1.2, C1.3 (604b52bf) and C1.4 (6cb5dc20)
+built, with the file each value lives in (paths under `expo/`). Nothing here has been judged on a phone: the owner
+judges it in Build A (D-135). Chrome and motion follow in C2 and C3.
 
 ## 1. Colour tokens and the contrast suite (ledger T-C0b.hex)
 
@@ -14,7 +15,7 @@ Build A (D-135). Chrome and motion follow in C2 and C3.
 chroma 0.02) is `#0D121B`, `#1C222B`, `#282E38`, `#353B45`. The two light changes (`#F3F5FA` to `#EEF1F6`,
 `#EAF0F8` to `#E2E8F1`) keep every text ink at 5.04:1 or better. New tokens: `floating`, `separator`,
 `controlLine` (3.09:1 at its lowest, on light raised and on dark floating) and `accentFill` with `onAccentFill`
-(dark `#3CC4AE` with `#04211E`, 7.81:1). **Suite: 588 counted pairs over six palettes (light, dark, OR-dim, and
+(dark `#3CC4AE` with `#04211E`, 7.81:1). **Suite: 642 counted pairs over six palettes (light, dark, OR-dim, and
 increased contrast of each), 0 under 4.5:1 for text and 0 under 3:1 for control lines, hero numerals and marks.**
 Glove mode is a size setting, not a colour scheme, so the four schemes are light, dark, OR-dim and increased
 contrast.
@@ -22,15 +23,17 @@ contrast.
 **How it was made and checked.** `ops/design/tools/flowline2-palette.mjs` (Node, standard library; run from the
 repository root; it reads `expo/constants/theme.ts`, never writes it, and exits 2 (after printing FAIL and still
 writing its table) if the theme no longer holds the "from" values, which is the case now that C1.2 has applied the
-table). A second agent wrote its own conversion and
-recomputed every token and the pairs near a threshold: no hex differed by more than 1 in a channel and no ratio by
+table). It made 1.1, 1.2, 1.5 and 1.6 (the dark `line` and `chrome` values in 1.5 and in 1.6 item 7 now follow the
+code). The tables in 1.3 and 1.4 are computed from the palettes, `increasedContrast()` and `panelPalette()` that
+`theme.ts` itself exports, with the same WCAG 2 formula. For the C0b tables, a second agent wrote its own conversion
+and recomputed every token and the pairs near a threshold: no hex differed by more than 1 in a channel and no ratio by
 more than 0.02. Its two points are about coverage, not values:
 - The suite does not list primary and muted text **on tone fills** (panel headers, notices, the selected subtle
   button, the neutral chip). Tone fills do not change here. Recomputed: the lowest is muted `#526078` on the light
   purple fill, 5.43:1; dark 6.58:1; OR-dim 5.55:1. `tests/surface-model.test.ts` ("S-829 (6)") now holds these
   pairs in six palettes, with the same three lowest values.
-- 588 is the number of cells; 376 are distinct ink, ground and rule combinations (some inks and grounds are equal
-  within a scheme).
+- The suite's count is of cells: of the 642 in 1.3, 411 are distinct ink, ground and rule combinations (some
+  inks and grounds are equal within a scheme).
 
 **Not decided here** (each keeps the default named in 1.6 until a unit or the owner changes it): the light value of
 `floating`; the derived OR-dim and increased-contrast tokens; whether `increasedContrast()` should count
@@ -38,18 +41,18 @@ more than 0.02. Its two points are about coverage, not values:
 fills without a hairline on the new grounds; whether `separator` reuses today's `line`.
 
 **Settled by C1.2 (ledger S-829; `constants/theme.ts`, `tests/surface-model.test.ts`).** The tables in 1.3 and
-1.4 are the C0b record and were not regenerated; where the code now differs, the code is right:
+1.4 show the code's values; where another part of section 1 differs from the code, the code is right:
 
 | Point | In the code now |
 |---|---|
 | Light `floating` | `#FFFFFF`, as proposed |
 | OR-dim and increased-contrast tokens | As the "other schemes" table in 1.1, hex for hex (asserted in the test) |
-| `floating` as a ground of `increasedContrast()` | It is one. Increased dark inks moved: danger `#FFBAC6`, blue `#B3CDFF`, purple `#DDC0FF`, rose `#FFBAC7` (the "with floating" column of 1.4). The increasedContrast(dark) table in 1.3 still shows the old four |
-| `heroMuted` in increased contrast | Raised to 7:1 on `hero`. Only OR-dim moves: `#9A8F7E` to `#ACA395`. The increasedContrast(orDim) table in 1.3 still shows 5.55:1 |
+| `floating` as a ground of `increasedContrast()` | It is one. Increased dark inks moved: danger `#FFBAC6`, blue `#B3CDFF`, purple `#DDC0FF`, rose `#FFBAC7` (1.4) |
+| `heroMuted` in increased contrast | Raised to 7:1 on `hero`. Only OR-dim moves: `#9A8F7E` to `#ACA395`, 7.08:1 |
 | Dark `hero` | Unchanged (`#183B4B`). The placement guard for the instrument panel lands in unit C2.7 |
-| Dark `chrome` and `line` (C2.5, S-853; `tests/surface-model.test.ts`) | On the ramp's hue and chroma: `chrome` `#152034` to `#161B24` (page 1.09, surface 1.08), `line` `#435570` to `#4F5661` (page 2.53, surface 2.16, raised 1.84, floating 1.52, chrome 2.33). The dark tables in 1.3 to 1.5 still show the old two |
+| Dark `chrome` and `line` (C2.5, S-853; `tests/surface-model.test.ts`) | On the ramp's hue and chroma: `chrome` `#152034` to `#161B24` (page 1.09, surface 1.08), `line` `#435570` to `#4F5661` (page 2.53, surface 2.16, raised 1.84, floating 1.52, chrome 2.33) |
 | Tone fills | Not re-tuned. A container's ground is `surface` or `raised`, never a tone fill alone (section 2) |
-| `separator` | Its own token (`#CAD1DF` light, `#424853` dark). No component draws it yet (section 7) |
+| `separator` | Its own token (`#CAD1DF` light, `#424853` dark). Drawn between rows since unit C2.2 |
 | `containerEdge` (added by C1.2, not in the C0b tables) | 0 in light and dark, 1 in OR-dim and in increased contrast of all three |
 
 ### 1.1 Token table
@@ -113,17 +116,18 @@ text ink is 4.5:1 or better on both new values when the last column says pass.
 ### 1.3 The suite
 
 Schemes, by their names in `expo/constants/theme.ts`: `palettes.light`, `palettes.dark`, `orDim` (the OR tab's
-darkened-room scheme) and `increasedContrast(p)` (computed from each of the other three; the function is ported
-line for line). Glove mode is not a colour scheme: it is a size setting (`metrics.gloveTarget`, 64 pt), so it has
-no palette to measure. Light and dark carry the values of 1.1 (in the theme since C1.2); OR-dim's inks and grounds
-are as they were before C1.2.
+darkened-room scheme) and `increasedContrast(p)` (computed by that function from each of the other three). Glove mode
+is not a colour scheme: it is a size setting (`metrics.gloveTarget`, 64 pt), so it has no palette to measure. Every
+value is the one in the file at commit b5299271.
 
-Counted: text inks on page, surface, raised, floating and chrome, and each tone ink on its own fill (4.5:1);
-`onHero` and `heroMuted` on `hero` (4.5:1); the label on each filled accent (4.5:1); `controlLine` on every surface
-and tone fill (3:1); a hero numeral in `text` and in `onHero` (3:1); the flow tube's marks and the filled accent as
-a shape (3:1). Not counted: body inks on `hero` and `onHero` on the body surfaces (the theme never puts them
-there: 3.1 gives the panel `onHero` text only), shown as n/a; the separator and the steps between surfaces
-(decorative).
+Counted: text inks on page, surface, raised, floating and chrome, and each tone ink on its own fill (4.5:1); `onHero`
+and `heroMuted` on `hero` (4.5:1); the label on each filled accent (4.5:1); a secondary button's label on
+`secondaryFill`, the chosen segment's word on `thumb`, and the label of an instrument panel's button, `panel.onMark` on
+`panel.mark` (4.5:1); `controlLine` on every surface and tone fill (3:1); a hero numeral in `text` and in `onHero`
+(3:1); the flow tube's marks, on a card's track (`raised`) and on FlowBar's (`flowTrack`, which lies on the page), the
+filled accent as a shape, and `panel.mark` on `hero` and on `panel.track` (3:1). Not counted: body inks on `hero` and
+`onHero` on the body surfaces (the theme never puts them there: 3.1 gives the panel `onHero` text only), shown as n/a;
+the separator, the steps between surfaces and the new fills as shapes (decorative).
 
 #### light
 
@@ -150,33 +154,38 @@ Grounds: page `#EEF1F6`, surface `#FFFFFF`, raised `#E2E8F1`, floating `#FFFFFF`
 |---|---|---|---|
 | onAccent on accent | `#FFFFFF` | `#006D66` | 6.21 |
 | onAccentFill on accentFill | `#FFFFFF` | `#006D66` | 6.21 |
+| action (teal ink) on secondaryFill | `#006D66` | `#C6E5DE` | 4.64 |
+| text (primary) on thumb | `#18253E` | `#FFFFFF` | 15.29 |
+| panel.onMark on panel.mark | `#092B29` | `#77DFCB` | 9.50 |
 
 Control line `#7D8390` (rule 3:1): page 3.36, surface 3.80, raised 3.09, floating 3.80, chrome 3.67, teal fill 3.34, blue fill 3.33, purple fill 3.25, amber fill 3.46, rose fill 3.32, green fill 3.39, slate fill 3.30.
 
 Hero numeral (rule 3:1): text (primary) on page 13.51, text (primary) on surface 15.29, text (primary) on raised 12.42, text (primary) on floating 15.29, text (primary) on chrome 14.76, onHero on hero 11.57.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 6.42; tube whole (green ink) on track (raised) 5.10; float (teal ink) on track (raised) 5.04; float (teal ink) on its ring (surface) 6.21; accentFill shape on page 5.49; accentFill shape on surface 6.21; accentFill shape on raised 5.04; accentFill shape on floating 6.21; accentFill shape on chrome 6.00.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 6.42; tube whole (green ink) on track (raised) 5.10; float (teal ink) on track (raised) 5.04; float (teal ink) on its ring (surface) 6.21; tube fill (slate ink) on flowTrack 4.54; tube whole (green ink) on flowTrack 3.61; float (teal ink) on flowTrack 3.57; float (teal ink) on its ring (page) 5.49; accentFill shape on page 5.49; accentFill shape on surface 6.21; accentFill shape on raised 5.04; accentFill shape on floating 6.21; accentFill shape on chrome 6.00; panel.mark on hero 7.60; panel.mark on panel.track 3.72.
 
 Separator `#CAD1DF` (decorative, not counted): page 1.35, surface 1.53, raised 1.24, floating 1.53, chrome 1.48.
 
+Fills as shapes (decorative, not counted): secondaryFill `#C6E5DE` on page 1.18, surface 1.34, raised 1.09, floating 1.34; thumb `#FFFFFF` on track (raised) 1.23; flowTrack `#BCC5D3` on page 1.54; panel.track `#44697B` on hero 2.04.
+
 #### dark
 
-Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`, chrome `#152034`, hero `#183B4B`.
+Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`, chrome `#161B24`, hero `#183B4B`.
 
 | Text ink | Hex | page | surface | raised | floating | chrome | own fill | hero |
 |---|---|---|---|---|---|---|---|---|
-| text (primary) | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 14.94 | n/a | n/a |
-| muted | `#AFBFD7` | 10.06 | 8.57 | 7.32 | 6.04 | 8.74 | n/a | n/a |
-| accent (links, text buttons) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.25 | n/a | n/a |
-| danger | `#FF9FB0` | 9.68 | 8.25 | 7.05 | 5.82 | 8.41 | n/a | n/a |
-| warning | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 10.79 | n/a | n/a |
-| action (teal ink) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.25 | 7.71 | n/a |
-| info (blue ink) | `#A7C5FF` | 10.79 | 9.19 | 7.85 | 6.48 | 9.37 | 7.44 | n/a |
-| suggested (purple ink) | `#D5B2FF` | 10.40 | 8.87 | 7.57 | 6.25 | 9.04 | 7.70 | n/a |
-| caution (amber ink) | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 10.79 | 8.53 | n/a |
-| danger (rose ink) | `#FFABBB` | 10.54 | 8.98 | 7.67 | 6.33 | 9.16 | 7.72 | n/a |
-| success (green ink) | `#AFE0A5` | 12.53 | 10.68 | 9.12 | 7.53 | 10.89 | 8.32 | n/a |
-| neutral (slate ink) | `#C6CFDC` | 11.93 | 10.17 | 8.69 | 7.17 | 10.37 | 8.69 | n/a |
+| text (primary) | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 15.82 | n/a | n/a |
+| muted | `#AFBFD7` | 10.06 | 8.57 | 7.32 | 6.04 | 9.25 | n/a | n/a |
+| accent (links, text buttons) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.85 | n/a | n/a |
+| danger | `#FF9FB0` | 9.68 | 8.25 | 7.05 | 5.82 | 8.91 | n/a | n/a |
+| warning | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 11.42 | n/a | n/a |
+| action (teal ink) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.85 | 7.71 | n/a |
+| info (blue ink) | `#A7C5FF` | 10.79 | 9.19 | 7.85 | 6.48 | 9.93 | 7.44 | n/a |
+| suggested (purple ink) | `#D5B2FF` | 10.40 | 8.87 | 7.57 | 6.25 | 9.57 | 7.70 | n/a |
+| caution (amber ink) | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 11.42 | 8.53 | n/a |
+| danger (rose ink) | `#FFABBB` | 10.54 | 8.98 | 7.67 | 6.33 | 9.70 | 7.72 | n/a |
+| success (green ink) | `#AFE0A5` | 12.53 | 10.68 | 9.12 | 7.53 | 11.53 | 8.32 | n/a |
+| neutral (slate ink) | `#C6CFDC` | 11.93 | 10.17 | 8.69 | 7.17 | 10.98 | 8.69 | n/a |
 | onHero | `#F1FCFF` | n/a | n/a | n/a | n/a | n/a | n/a | 11.39 |
 | heroMuted | `#C4DFEA` | n/a | n/a | n/a | n/a | n/a | n/a | 8.54 |
 
@@ -184,14 +193,19 @@ Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`
 |---|---|---|---|
 | onAccent on accent | `#092B29` | `#77DFCB` | 9.50 |
 | onAccentFill on accentFill | `#04211E` | `#3CC4AE` | 7.81 |
+| action (teal ink) on secondaryFill | `#77DFCB` | `#1E4648` | 6.52 |
+| text (primary) on thumb | `#F1F5FF` | `#424853` | 8.43 |
+| panel.onMark on panel.mark | `#092B29` | `#77DFCB` | 9.50 |
 
-Control line `#808693` (rule 3:1): page 5.14, surface 4.38, raised 3.74, floating 3.09, chrome 4.46, teal fill 3.36, blue fill 3.54, purple fill 3.80, amber fill 3.53, rose fill 3.76, green fill 3.41, slate fill 3.74.
+Control line `#808693` (rule 3:1): page 5.14, surface 4.38, raised 3.74, floating 3.09, chrome 4.73, teal fill 3.36, blue fill 3.54, purple fill 3.80, amber fill 3.53, rose fill 3.76, green fill 3.41, slate fill 3.74.
 
-Hero numeral (rule 3:1): text (primary) on page 17.19, text (primary) on surface 14.66, text (primary) on raised 12.51, text (primary) on floating 10.33, text (primary) on chrome 14.94, onHero on hero 11.39.
+Hero numeral (rule 3:1): text (primary) on page 17.19, text (primary) on surface 14.66, text (primary) on raised 12.51, text (primary) on floating 10.33, text (primary) on chrome 15.82, onHero on hero 11.39.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 8.69; tube whole (green ink) on track (raised) 9.12; float (teal ink) on track (raised) 8.58; float (teal ink) on its ring (surface) 10.05; accentFill shape on page 8.66; accentFill shape on surface 7.39; accentFill shape on raised 6.31; accentFill shape on floating 5.21; accentFill shape on chrome 7.53.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 8.69; tube whole (green ink) on track (raised) 9.12; float (teal ink) on track (raised) 8.58; float (teal ink) on its ring (surface) 10.05; tube fill (slate ink) on flowTrack 5.85; tube whole (green ink) on flowTrack 6.14; float (teal ink) on flowTrack 5.78; float (teal ink) on its ring (page) 11.79; accentFill shape on page 8.66; accentFill shape on surface 7.39; accentFill shape on raised 6.31; accentFill shape on floating 5.21; accentFill shape on chrome 7.97; panel.mark on hero 7.48; panel.mark on panel.track 3.72.
 
-Separator `#424853` (decorative, not counted): page 2.04, surface 1.74, raised 1.48, floating 1.23, chrome 1.77.
+Separator `#424853` (decorative, not counted): page 2.04, surface 1.74, raised 1.48, floating 1.23, chrome 1.88.
+
+Fills as shapes (decorative, not counted): secondaryFill `#1E4648` on page 1.81, surface 1.54, raised 1.32, floating 1.09; thumb `#424853` on track (raised) 1.48; flowTrack `#424853` on page 2.04; panel.track `#44697B` on hero 2.01.
 
 #### orDim
 
@@ -218,14 +232,19 @@ Grounds: page `#050607`, surface `#0E1012`, raised `#16191C`, floating `#16191C`
 |---|---|---|---|
 | onAccent on accent | `#04110F` | `#5DB8A8` | 8.14 |
 | onAccentFill on accentFill | `#04110F` | `#5DB8A8` | 8.14 |
+| action (teal ink) on secondaryFill | `#5DB8A8` | `#16191C` | 7.47 |
+| text (primary) on thumb | `#CDBFA8` | `#3A3A36` | 6.32 |
+| panel.onMark on panel.mark | `#04110F` | `#5DB8A8` | 8.14 |
 
 Control line `#6F6454` (rule 3:1): page 3.50, surface 3.29, raised 3.05, floating 3.05, chrome 3.29, teal fill 3.05, blue fill 3.05, purple fill 3.05, amber fill 3.05, rose fill 3.05, green fill 3.05, slate fill 3.05.
 
 Hero numeral (rule 3:1): text (primary) on page 11.21, text (primary) on surface 10.54, text (primary) on raised 9.76, text (primary) on floating 9.76, text (primary) on chrome 10.54, onHero on hero 9.76.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 5.55; tube whole (green ink) on track (raised) 8.37; float (teal ink) on track (raised) 7.47; float (teal ink) on its ring (surface) 8.07; accentFill shape on page 8.58; accentFill shape on surface 8.07; accentFill shape on raised 7.47; accentFill shape on floating 7.47; accentFill shape on chrome 8.07.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 5.55; tube whole (green ink) on track (raised) 8.37; float (teal ink) on track (raised) 7.47; float (teal ink) on its ring (surface) 8.07; tube fill (slate ink) on flowTrack 3.59; tube whole (green ink) on flowTrack 5.42; float (teal ink) on flowTrack 4.83; float (teal ink) on its ring (page) 8.58; accentFill shape on page 8.58; accentFill shape on surface 8.07; accentFill shape on raised 7.47; accentFill shape on floating 7.47; accentFill shape on chrome 8.07; panel.mark on hero 7.47; panel.mark on panel.track 4.83.
 
 Separator `#3A3A36` (decorative, not counted): page 1.78, surface 1.67, raised 1.54, floating 1.54, chrome 1.67.
+
+Fills as shapes (decorative, not counted): secondaryFill `#16191C` on page 1.15, surface 1.08, raised 1.00, floating 1.00; thumb `#3A3A36` on track (raised) 1.54; flowTrack `#3A3A36` on page 1.78; panel.track `#3A3A36` on hero 1.54.
 
 #### increasedContrast(light)
 
@@ -252,33 +271,38 @@ Grounds: page `#EEF1F6`, surface `#FFFFFF`, raised `#E2E8F1`, floating `#FFFFFF`
 |---|---|---|---|
 | onAccent on accent | `#FFFFFF` | `#005550` | 8.69 |
 | onAccentFill on accentFill | `#FFFFFF` | `#005550` | 8.69 |
+| action (teal ink) on secondaryFill | `#005550` | `#E2F4F0` | 7.63 |
+| text (primary) on thumb | `#18253E` | `#FFFFFF` | 15.29 |
+| panel.onMark on panel.mark | `#092B29` | `#77DFCB` | 9.50 |
 
 Control line `#526078` (rule 3:1): page 5.62, surface 6.36, raised 5.16, floating 6.36, chrome 6.14, teal fill 5.58, blue fill 5.56, purple fill 5.43, amber fill 5.78, rose fill 5.55, green fill 5.67, slate fill 5.52.
 
 Hero numeral (rule 3:1): text (primary) on page 13.51, text (primary) on surface 15.29, text (primary) on raised 12.42, text (primary) on floating 15.29, text (primary) on chrome 14.76, onHero on hero 11.57.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 7.15; tube whole (green ink) on track (raised) 7.13; float (teal ink) on track (raised) 7.06; float (teal ink) on its ring (surface) 8.69; accentFill shape on page 7.68; accentFill shape on surface 8.69; accentFill shape on raised 7.06; accentFill shape on floating 8.69; accentFill shape on chrome 8.39.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 7.15; tube whole (green ink) on track (raised) 7.13; float (teal ink) on track (raised) 7.06; float (teal ink) on its ring (surface) 8.69; tube fill (slate ink) on flowTrack 5.06; tube whole (green ink) on flowTrack 5.05; float (teal ink) on flowTrack 5.00; float (teal ink) on its ring (page) 7.68; accentFill shape on page 7.68; accentFill shape on surface 8.69; accentFill shape on raised 7.06; accentFill shape on floating 8.69; accentFill shape on chrome 8.39; panel.mark on hero 7.60; panel.mark on panel.track 3.72.
 
 Separator `#526078` (decorative, not counted): page 5.62, surface 6.36, raised 5.16, floating 6.36, chrome 6.14.
 
+Fills as shapes (decorative, not counted): secondaryFill `#E2F4F0` on page 1.01, surface 1.14, raised 1.08, floating 1.14; thumb `#FFFFFF` on track (raised) 1.23; flowTrack `#BCC5D3` on page 1.54; panel.track `#44697B` on hero 2.04.
+
 #### increasedContrast(dark)
 
-Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`, chrome `#152034`, hero `#183B4B`.
+Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`, chrome `#161B24`, hero `#183B4B`.
 
 | Text ink | Hex | page | surface | raised | floating | chrome | own fill | hero |
 |---|---|---|---|---|---|---|---|---|
-| text (primary) | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 14.94 | n/a | n/a |
-| muted | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 14.94 | n/a | n/a |
-| accent (links, text buttons) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.25 | n/a | n/a |
-| danger | `#FFAEBD` | 10.76 | 9.17 | 7.83 | 6.46 | 9.35 | n/a | n/a |
-| warning | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 10.79 | n/a | n/a |
-| action (teal ink) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.25 | 7.71 | n/a |
-| info (blue ink) | `#A7C5FF` | 10.79 | 9.19 | 7.85 | 6.48 | 9.37 | 7.44 | n/a |
-| suggested (purple ink) | `#D8B7FF` | 10.84 | 9.24 | 7.89 | 6.52 | 9.42 | 8.03 | n/a |
-| caution (amber ink) | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 10.79 | 8.53 | n/a |
-| danger (rose ink) | `#FFAEBE` | 10.76 | 9.18 | 7.83 | 6.47 | 9.35 | 7.88 | n/a |
-| success (green ink) | `#AFE0A5` | 12.53 | 10.68 | 9.12 | 7.53 | 10.89 | 8.32 | n/a |
-| neutral (slate ink) | `#C6CFDC` | 11.93 | 10.17 | 8.69 | 7.17 | 10.37 | 8.69 | n/a |
+| text (primary) | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 15.82 | n/a | n/a |
+| muted | `#F1F5FF` | 17.19 | 14.66 | 12.51 | 10.33 | 15.82 | n/a | n/a |
+| accent (links, text buttons) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.85 | n/a | n/a |
+| danger | `#FFBAC6` | 11.69 | 9.97 | 8.51 | 7.03 | 10.76 | n/a | n/a |
+| warning | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 11.42 | n/a | n/a |
+| action (teal ink) | `#77DFCB` | 11.79 | 10.05 | 8.58 | 7.09 | 10.85 | 7.71 | n/a |
+| info (blue ink) | `#B3CDFF` | 11.70 | 9.97 | 8.51 | 7.03 | 10.76 | 8.07 | n/a |
+| suggested (purple ink) | `#DDC0FF` | 11.66 | 9.94 | 8.49 | 7.01 | 10.74 | 8.64 | n/a |
+| caution (amber ink) | `#F4CD81` | 12.41 | 10.58 | 9.03 | 7.46 | 11.42 | 8.53 | n/a |
+| danger (rose ink) | `#FFBAC7` | 11.70 | 9.98 | 8.52 | 7.03 | 10.77 | 8.57 | n/a |
+| success (green ink) | `#AFE0A5` | 12.53 | 10.68 | 9.12 | 7.53 | 11.53 | 8.32 | n/a |
+| neutral (slate ink) | `#C6CFDC` | 11.93 | 10.17 | 8.69 | 7.17 | 10.98 | 8.69 | n/a |
 | onHero | `#F1FCFF` | n/a | n/a | n/a | n/a | n/a | n/a | 11.39 |
 | heroMuted | `#C4DFEA` | n/a | n/a | n/a | n/a | n/a | n/a | 8.54 |
 
@@ -286,14 +310,19 @@ Grounds: page `#0D121B`, surface `#1C222B`, raised `#282E38`, floating `#353B45`
 |---|---|---|---|
 | onAccent on accent | `#092B29` | `#77DFCB` | 9.50 |
 | onAccentFill on accentFill | `#04211E` | `#3CC4AE` | 7.81 |
+| action (teal ink) on secondaryFill | `#77DFCB` | `#193A3C` | 7.71 |
+| text (primary) on thumb | `#F1F5FF` | `#424853` | 8.43 |
+| panel.onMark on panel.mark | `#092B29` | `#77DFCB` | 9.50 |
 
-Control line `#AFBFD7` (rule 3:1): page 10.06, surface 8.57, raised 7.32, floating 6.04, chrome 8.74, teal fill 6.58, blue fill 6.94, purple fill 7.45, amber fill 6.91, rose fill 7.36, green fill 6.67, slate fill 7.32.
+Control line `#AFBFD7` (rule 3:1): page 10.06, surface 8.57, raised 7.32, floating 6.04, chrome 9.25, teal fill 6.58, blue fill 6.94, purple fill 7.45, amber fill 6.91, rose fill 7.36, green fill 6.67, slate fill 7.32.
 
-Hero numeral (rule 3:1): text (primary) on page 17.19, text (primary) on surface 14.66, text (primary) on raised 12.51, text (primary) on floating 10.33, text (primary) on chrome 14.94, onHero on hero 11.39.
+Hero numeral (rule 3:1): text (primary) on page 17.19, text (primary) on surface 14.66, text (primary) on raised 12.51, text (primary) on floating 10.33, text (primary) on chrome 15.82, onHero on hero 11.39.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 8.69; tube whole (green ink) on track (raised) 9.12; float (teal ink) on track (raised) 8.58; float (teal ink) on its ring (surface) 10.05; accentFill shape on page 8.66; accentFill shape on surface 7.39; accentFill shape on raised 6.31; accentFill shape on floating 5.21; accentFill shape on chrome 7.53.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 8.69; tube whole (green ink) on track (raised) 9.12; float (teal ink) on track (raised) 8.58; float (teal ink) on its ring (surface) 10.05; tube fill (slate ink) on flowTrack 5.85; tube whole (green ink) on flowTrack 6.14; float (teal ink) on flowTrack 5.78; float (teal ink) on its ring (page) 11.79; accentFill shape on page 8.66; accentFill shape on surface 7.39; accentFill shape on raised 6.31; accentFill shape on floating 5.21; accentFill shape on chrome 7.97; panel.mark on hero 7.48; panel.mark on panel.track 3.72.
 
-Separator `#AFBFD7` (decorative, not counted): page 10.06, surface 8.57, raised 7.32, floating 6.04, chrome 8.74.
+Separator `#AFBFD7` (decorative, not counted): page 10.06, surface 8.57, raised 7.32, floating 6.04, chrome 9.25.
+
+Fills as shapes (decorative, not counted): secondaryFill `#193A3C` on page 1.53, surface 1.30, raised 1.11, floating 1.09; thumb `#424853` on track (raised) 1.48; flowTrack `#424853` on page 2.04; panel.track `#44697B` on hero 2.01.
 
 #### increasedContrast(orDim)
 
@@ -314,63 +343,64 @@ Grounds: page `#050607`, surface `#0E1012`, raised `#16191C`, floating `#16191C`
 | success (green ink) | `#8FBF86` | 9.62 | 9.05 | 8.37 | 8.37 | 9.05 | 8.37 | n/a |
 | neutral (slate ink) | `#ACA395` | 8.14 | 7.65 | 7.08 | 7.08 | 7.65 | 7.08 | n/a |
 | onHero | `#CDBFA8` | n/a | n/a | n/a | n/a | n/a | n/a | 9.76 |
-| heroMuted | `#9A8F7E` | n/a | n/a | n/a | n/a | n/a | n/a | 5.55 |
+| heroMuted | `#ACA395` | n/a | n/a | n/a | n/a | n/a | n/a | 7.08 |
 
 | Pair | Ink | Ground | Ratio (rule 4.5) |
 |---|---|---|---|
 | onAccent on accent | `#04110F` | `#5DB8A8` | 8.14 |
 | onAccentFill on accentFill | `#04110F` | `#5DB8A8` | 8.14 |
+| action (teal ink) on secondaryFill | `#5DB8A8` | `#16191C` | 7.47 |
+| text (primary) on thumb | `#CDBFA8` | `#333330` | 7.01 |
+| panel.onMark on panel.mark | `#04110F` | `#5DB8A8` | 8.14 |
 
 Control line `#9A8F7E` (rule 3:1): page 6.38, surface 6.00, raised 5.55, floating 5.55, chrome 6.00, teal fill 5.55, blue fill 5.55, purple fill 5.55, amber fill 5.55, rose fill 5.55, green fill 5.55, slate fill 5.55.
 
 Hero numeral (rule 3:1): text (primary) on page 11.21, text (primary) on surface 10.54, text (primary) on raised 9.76, text (primary) on floating 9.76, text (primary) on chrome 10.54, onHero on hero 9.76.
 
-Marks (rule 3:1): tube fill (slate ink) on track (raised) 7.08; tube whole (green ink) on track (raised) 8.37; float (teal ink) on track (raised) 7.47; float (teal ink) on its ring (surface) 8.07; accentFill shape on page 8.58; accentFill shape on surface 8.07; accentFill shape on raised 7.47; accentFill shape on floating 7.47; accentFill shape on chrome 8.07.
+Marks (rule 3:1): tube fill (slate ink) on track (raised) 7.08; tube whole (green ink) on track (raised) 8.37; float (teal ink) on track (raised) 7.47; float (teal ink) on its ring (surface) 8.07; tube fill (slate ink) on flowTrack 4.58; tube whole (green ink) on flowTrack 5.42; float (teal ink) on flowTrack 4.83; float (teal ink) on its ring (page) 8.58; accentFill shape on page 8.58; accentFill shape on surface 8.07; accentFill shape on raised 7.47; accentFill shape on floating 7.47; accentFill shape on chrome 8.07; panel.mark on hero 7.47; panel.mark on panel.track 4.83.
 
 Separator `#9A8F7E` (decorative, not counted): page 6.38, surface 6.00, raised 5.55, floating 5.55, chrome 6.00.
 
+Fills as shapes (decorative, not counted): secondaryFill `#16191C` on page 1.15, surface 1.08, raised 1.00, floating 1.00; thumb `#333330` on track (raised) 1.39; flowTrack `#3A3A36` on page 1.78; panel.track `#3A3A36` on hero 1.54.
+
 ### 1.4 Failures
 
-Pairs measured and counted: 588. Failures: **0**.
+Pairs measured and counted: 642. Failures: **0**.
 
-None.
+None. The lowest text pair is a secondary button's label on light `secondaryFill`, 4.64:1; the lowest pair held to 3:1
+is OR-dim's `controlLine` on `raised`, 3.05:1.
 
 ### The 7:1 rule of the increased-contrast scheme
 
-`tests/increased-contrast.test.ts` and `tests/roles.test.ts` hold every increased-contrast ink to 7:1 on page,
-surface, raised, chrome and the tone fills. When this was measured (C0b), `floating` was a ground that
-`increasedContrast()` did not know. C1.2 added it and raised `heroMuted`, so no pair below is under 7:1 in the code
-now (`tests/surface-model.test.ts`, "S-829 (1)" and "S-829 (2)"). With the function as it was, text pairs under 7:1
-(all above 4.5:1, so none is in the count above): 5.
+`tests/surface-model.test.ts` ("S-829 (1)" and "S-829 (2)") holds every increased-contrast ink to 7:1 on page, surface,
+raised, floating, chrome and the tone fills, and `onHero` and `heroMuted` on `hero`. `tests/controls-c22.test.ts` holds
+the chosen segment's word on `thumb`, and `tests/signatures-c27.test.ts` the instrument panel's words and its button's
+label. Text pairs under 7:1 in the three increased-contrast tables above: 0. The lowest is text on the OR-dim `thumb`,
+7.01:1.
 
-| Scheme | Ink | Ground | Ratio |
+Values that `increasedContrast()` moves until they reach 7:1 (it computes them from the grounds). The other colours
+it changes take another token's value: `line`, `separator` and `controlLine` the standard `muted`, `muted` the `text`,
+`secondaryFill` the teal fill, and light `accentFill` the moved `accent`.
+
+| Scheme | Ink | Standard | Increased contrast |
 |---|---|---|---|
-| increasedContrast(dark) | danger `#FFAEBD` | floating `#353B45` | 6.46 |
-| increasedContrast(dark) | info (blue ink) `#A7C5FF` | floating `#353B45` | 6.48 |
-| increasedContrast(dark) | suggested (purple ink) `#D8B7FF` | floating `#353B45` | 6.52 |
-| increasedContrast(dark) | danger (rose ink) `#FFAEBE` | floating `#353B45` | 6.47 |
-| increasedContrast(orDim) | heroMuted `#9A8F7E` | hero `#16191C` | 5.55 |
-
-With `floating` added to the function's list of grounds: 1 under 7:1. increasedContrast(orDim) + floating ground: heroMuted #9A8F7E on hero 5.55
-
-Increased-contrast inks that change value (the function recomputes them from the grounds):
-
-| Scheme | Ink | Today | New grounds | New grounds with floating |
-|---|---|---|---|---|
-| light | accent | `#005954` | `#005550` | `#005550` |
-| light | danger | `#922237` | `#8E2136` | `#8E2136` |
-| light | warning | `#704500` | `#6B4200` | `#6B4200` |
-| light | teal ink | `#005954` | `#005550` | `#005550` |
-| light | blue ink | `#224A98` | `#214895` | `#214895` |
-| light | purple ink | `#67398F` | `#623788` | `#623788` |
-| light | amber ink | `#704500` | `#6B4200` | `#6B4200` |
-| light | rose ink | `#922237` | `#8E2136` | `#8E2136` |
-| light | green ink | `#29592F` | `#27542C` | `#27542C` |
-| light | slate ink | `#434F61` | `#404B5D` | `#404B5D` |
-| dark | danger | `#FFAEBD` | `#FFAEBD` | `#FFBAC6` |
-| dark | blue ink | `#A7C5FF` | `#A7C5FF` | `#B3CDFF` |
-| dark | purple ink | `#D8B7FF` | `#D8B7FF` | `#DDC0FF` |
-| dark | rose ink | `#FFAEBE` | `#FFAEBE` | `#FFBAC7` |
+| light | accent | `#006D66` | `#005550` |
+| light | danger | `#B22943` | `#8E2136` |
+| light | warning | `#825000` | `#6B4200` |
+| light | teal ink | `#006D66` | `#005550` |
+| light | blue ink | `#2756B1` | `#214895` |
+| light | purple ink | `#7541A2` | `#623788` |
+| light | amber ink | `#825000` | `#6B4200` |
+| light | rose ink | `#B22943` | `#8E2136` |
+| light | green ink | `#326C39` | `#27542C` |
+| light | slate ink | `#465265` | `#404B5D` |
+| dark | danger | `#FF9FB0` | `#FFBAC6` |
+| dark | blue ink | `#A7C5FF` | `#B3CDFF` |
+| dark | purple ink | `#D5B2FF` | `#DDC0FF` |
+| dark | rose ink | `#FFABBB` | `#FFBAC7` |
+| orDim | slate ink | `#9A8F7E` | `#ACA395` |
+| orDim | heroMuted | `#9A8F7E` | `#ACA395` |
+| orDim | thumb (a fill, under `text`) | `#3A3A36` | `#333330` |
 
 
 ### 1.5 Notes that are not failures
@@ -395,29 +425,30 @@ see on that ground):
 | dark | green | `#243925` | 1.51 | 1.28 | 1.10 | 1.10 |
 | dark | slate | `#252E3D` | 1.37 | 1.17 | 1.00 | 1.21 |
 
-Today's outline token `line` against the grounds (it is what Field, Check and Chip draw now):
+The token `line` against the grounds (Field, Check and Chip drew it until unit C2.2; they draw `controlLine` now):
 
 | Scheme | line | page | surface | raised | floating | chrome |
 |---|---|---|---|---|---|---|
 | light | `#C8D1DF` | 1.36 | 1.54 | 1.25 | 1.54 | 1.49 |
-| dark | `#435570` | 2.48 | 2.11 | 1.80 | 1.49 | 2.15 |
+| dark | `#4F5661` | 2.53 | 2.16 | 1.84 | 1.52 | 2.33 |
 | orDim | `#3A3A36` | 1.78 | 1.67 | 1.54 | 1.54 | 1.67 |
 
-Dark `hero` `#183B4B` (OKLCH 0.334 0.049 230) and dark `chrome` `#152034` (OKLCH 0.244 0.042 262) were left as they are; the plan
-does not name them. Hero against the new dark grounds: page 1.58, surface 1.34, raised 1.15, floating 1.05.
+Dark `hero` `#183B4B` (OKLCH 0.334 0.049 230) was left as it is; the plan does not name it. Dark `chrome` `#161B24`
+(OKLCH 0.221 0.019 262) is on the ramp's hue and chroma. Hero against the new dark grounds: page 1.58, surface 1.34,
+raised 1.15, floating 1.05.
 
 ### 1.6 Questions for the lead (each with the default used here)
 
-Asked in C0b. C1.2 answered 1 to 3, 5, 6 and 9 (table under "Settled by C1.2" above); 7 is still true (Field,
-Check and Chip draw `line` until unit C2.2); 8: `separator` stayed its own token.
+Asked in C0b. C1.2 answered 1 to 3, 5, 6 and 9 (table under "Settled by C1.2" above); 7: `line` is
+still under 3:1, and Field, Check and Chip draw `controlLine` since unit C2.2; 8: `separator` stayed its own token.
 
 1. Light `floating`: the plan gives the dark value only. Used `#FFFFFF` (the surface colour; a light sheet is lifted by its shadow). Default: keep.
 2. Tokens in the other schemes are derived, not planned: OR-dim `floating` = its `raised` `#16191C`, `separator` = its `line` `#3A3A36`, `controlLine` `#6F6454` (the lowest L at its muted ink's hue and chroma that gives 3:1 on every OR-dim ground, lowest 3.05); increased contrast takes its `line` (the standard muted ink) for both, which is what 3.2 means by "the 1-pt line returns". Default: as listed.
-3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (table in 1.4). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
-4. Light increased-contrast inks all get slightly darker because `raised` is darker (ten values, 1.4). They are computed, not stored, so this needs no edit, but any screenshot baseline of that scheme moves.
+3. `increasedContrast()` does not know `floating`. As coded, 4 dark inks are 6.46 to 6.52:1 on dark floating `#353B45`: above 4.5:1, under the 7:1 the repository's own tests ask of that scheme on the grounds they list. Proposed: add `p.floating` to the function's grounds; four dark inks change (1.4 has the new hexes, and the ones before are in the 1.4 of this file at commit b5299271). The two existing test files keep passing either way; a new assertion for floating would be a new pin.
+4. Light increased-contrast inks all get slightly darker because `raised` is darker (ten values; 1.4 has the new hexes, and the ones before are in the 1.4 of this file at commit b5299271). They are computed, not stored, so this needs no edit, but any screenshot baseline of that scheme moves.
 5. Dark `hero` `#183B4B` and `chrome` `#152034` are off the new ramp (chroma 0.049 and 0.042 against 0.02) and the plan does not name them. Hero is 1.15:1 against dark raised and 1.05:1 against floating, so a borderless panel is only distinct on the page (1.58:1) and the surface (1.34:1). Default: left unchanged.
 6. Tone fills were not re-tuned. With no hairline, dark rose, purple and slate fills are 1.00 to 1.02:1 on dark raised, and every light fill is 1.01 to 1.03:1 on the light page (table in 1.5). Default: no change here; a filled chip keeps its tone `line` or sits on `surface` only.
-7. Today's `line` is under 3:1 as a control outline in every scheme (light 1.25 to 1.54, dark 1.49 to 2.48, OR-dim 1.54 to 1.78). That is the state before this work, not a regression; Field, Check and Chip reach 3:1 only when they move to `controlLine`.
+7. Today's `line` is under 3:1 as a control outline in every scheme (light 1.25 to 1.54, dark 1.52 to 2.53, OR-dim 1.54 to 1.78; dark was 1.49 to 2.48 in C0b, when `line` was `#435570`). It was under 3:1 before this work too, so it is not a regression; Field, Check and Chip reach 3:1 because they draw `controlLine` since unit C2.2.
 8. Separator lightness (light L 0.86, dark L 0.40) is this unit's choice at the ramp's hue and chroma; the plan fixes no value. Light `#CAD1DF` is one step from today's `line` `#C8D1DF`; reusing `line` there would save a token.
 9. In increased-contrast OR-dim, `heroMuted` `#9A8F7E` on `hero` is 5.55:1: above 4.5:1, under 7:1. `increasedContrast()` does not raise `heroMuted` or `onHero`; this is today's behaviour and no test covers it. Default: left; worth a ledger row.
 10. 8-bit rounding: the ramp's hexes read back as L 0.182, 0.250, 0.300, 0.351 and hue 258 to 262. No nearer hex exists; the table gives the hexes as the values of record.
@@ -444,7 +475,7 @@ In dark, lighter means nearer: each layer is at least 1.15:1 above the one below
 | Increased contrast (light, dark, OR-dim) | 1 pt line on every container, `containerEdge` 1. Colour is the palette's `line`, which there is the base muted ink; never a tone's line | `increasedContrast()`; test "no container edge reads a tone line" |
 | OR-dim (OR tab only, `orPalette`) | 1 pt line, `containerEdge` 1, colour `line` `#3A3A36` | `orDim` |
 | Light toast | No line; the one shadow, `0px 8px 24px rgba(12, 18, 32, 0.12)` | `components/ui/Toast.tsx` `FLOATING_SHADOW` |
-| Rows inside one Panel | Hairline in `line` (not yet `separator`) | `components/ui/clinical.tsx` `PanelRows` |
+| Rows inside one Panel | Hairline in `separator` | `components/ui/clinical.tsx` `PanelRows` |
 | A status token on a tone fill (capsule, radius 999) | Its tone's 1 pt line: not a container | `features/CaseChecklist.tsx` |
 
 **Nested boxed row or Accordion header (S-854).** Card and Panel provide the `OnSurface` context
@@ -599,17 +630,12 @@ A site that leaves the list fails the test too. `<Txt role>` keeps what `<Txt si
   subheadline and caption. It can be set only for every text at once, with the emulation taught the UIKit curves.
 - **Concentric nested radius at two sites only** (Accordion header, `EntryRow`). No general rule or token; other
   fills inside a container keep their own radius.
-- **`separator` and `controlLine` are tokens that no component draws.** Only `app/catalogue.tsx` reads them.
-  `PanelRows` still draws `line`; Field, Check and Chip move to `controlLine` in unit C2.2. `accentFill` and
-  `onAccentFill` are read by `components/ui/Button.tsx` only.
 - **`groupLabel` has no Dynamic Type cap**: the specification (04 §2.4) gives none.
 - **Section is on one product screen** (`app/weekly-review.tsx`). The 8 / 12 / 24 tiers are not yet the rhythm of
   the other screens.
 - **Crisis pages are outside C1**: their two raw sizes, their 700 step headers and bold, and their dose break
   points are as before; they move in C9.
 - **OR-dim's warm text in a real operating room** is untested (Y-14, `constants/theme.ts`).
-- **The 1.3 and 1.4 suite tables were not regenerated** after C1.2 changed five increased-contrast inks (table
-  under "Settled by C1.2").
 
 ## 8. Signatures as built (C2.7; ledger T-C2.7)
 
