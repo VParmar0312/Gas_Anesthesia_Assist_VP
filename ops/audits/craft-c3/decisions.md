@@ -55,3 +55,23 @@ Briefs: `ops/audits/craft-c3/c3-<unit>.md`, corrected by `cross-check.md` there,
   chip and button, and "Crisis protocols" on the lock cover stand in a StaticScope (C3.1), and no later unit takes them out.
 - Files that may use a content motion (swap, roll, advance) are an allowlist in `motion-kit.test.ts`; a unit adds its file with a reason.
 - S-877 is built in C3.R: the fault was an invisible line, not a cut label.
+
+## Added 29 Dec 2026, after the recheck of the briefs (`refresh.md`, 71 corrections, none refuted)
+`refresh.md` wins over the scout briefs and `cross-check.md`; these rulings and `c3-6-judge.md` win over `refresh.md`.
+- **Sheets over a case page stay drawn** (log sheet, both calculators, What they prefer, Your plan as a text, About this result).
+  Crisis from a native sheet there would close the case page under it, with text typed and not saved. They get the new bar, footer
+  and discard question. Quick Log stays drawn too (its state lives in the Log tab). Y-11b stays open and names them.
+- **A line that holds a dose does not glide or fade.** When a line is deleted the rest take their places at once (S-889 item 1 is fixed
+  by a stable row key, not by a motion). The hand-over from a skeleton fades only on pages with no clinical number.
+- **The stable row key is C3.3's first step.** C3.5 no longer has it.
+- **C3.0, before C3.2:** a move-only split of WrapUp.tsx, CasePage.tsx and quickLogState.ts, and the case page screen of
+  `scripts/perf-check.js`. No later unit repeats the split.
+- C3.2: one press only. PressableScale stays the name at every call site and takes MotionPress's behaviour; Highlight, busy, a rest
+  opacity and "disabled, not dimmed" are its variants. `accessibilityRole="button"` stays in Button.tsx. RowGroup's inner corner
+  (S-888 item 3) is C3.2's.
+- C3.3: the FlowBar assembles with the first section (index 0). No ink of the tube eases.
+- C3.6: the twin-wide bar, footer and discard question come first (6a), with the native branch brought level (Next and Done on number
+  pads, onShown, the unpinned message, the 500 ms wait). S-887 is fixed there on the drawn log sheet. At least one page sheet, or a
+  synthetic failing case, keeps the app-lock checker honest. The Crisis pin of CaseEditorSheet has about 8 characters left: shorten
+  code there, never the test. Detents that follow the text size are set from the page and proved on a simulator, else `[1]`.
+- S-882 stays in C3.7: tried there; if it is iOS's own fault it goes to C13.1 with the evidence.
