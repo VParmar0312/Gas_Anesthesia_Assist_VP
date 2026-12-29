@@ -416,6 +416,8 @@ function RoomRow({ children }: { children: React.ReactNode }) {
           onLayout={(e) => setUnder(e.nativeEvent.layout.y >= CHIP_LEAST)}
           style={{
             left: under ? -4 : 0,
+            // S-886 (5): its side padding hangs past the page's edge, so its chevron stands over the prep line's.
+            marginRight: -4,
             minHeight: glove ? metrics.gloveTarget : 44,
             flexDirection: "row",
             alignItems: "center",

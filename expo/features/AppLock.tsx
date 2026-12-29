@@ -14,7 +14,7 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { Button, Card, Choice, Heading, Txt, useTheme } from "../components/ui";
 import { ACCESSIBILITY_SCALE } from "../components/ui/Row";
 import { LockSession } from "../services/lockSession";
-import { clearWhenAway, clearWhenLocked, clearWhenOff } from "../content/sharedValues";
+import { clearWhenAway, clearWhenLocked, clearWhenOff, NBSP } from "../content/sharedValues";
 import { appLockStore, preferencesStore, useStore } from "../services/data";
 import {
   coverScreen,
@@ -141,8 +141,11 @@ export function UnlockCard() {
   const large = useWindowDimensions().fontScale >= ACCESSIBILITY_SCALE;
   return (
     <Card tone="slate">
-      <Heading>Your cases are locked</Heading>
-      {large ? null : <Txt muted>Crisis checklists, calculators and the library stay open.</Txt>}
+      {/* S-886 (1): first in its card, the Heading gives back the 12 pt it keeps above itself (weekly-review's CardHeading). */}
+      <View style={{ marginTop: -12 }}>
+        <Heading>Your cases are locked</Heading>
+      </View>
+      {large ? null : <Txt muted>{`Crisis checklists, calculators and the library stay${NBSP}open.`}</Txt>}
       <Button title="Unlock" disabled={!ready} onPress={() => void unlock()} />
     </Card>
   );

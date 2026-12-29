@@ -72,6 +72,25 @@ export function ChecklistSection({
   const complete = total > 0 && done >= total;
   const r = roles(t);
   const ink = complete ? r.success.ink : t.text;
+  // Progress is included in the spoken button label. The fraction is a visual duplicate.
+  const count = total ? (
+    <Fraction done={done} total={total} silent />
+  ) : (
+    <Text
+      accessible={false}
+      aria-hidden
+      style={{
+        color: t.muted,
+        fontSize: typeScale.subhead.size,
+        lineHeight: typeScale.subhead.line,
+        fontWeight: "600",
+        fontVariant: ["tabular-nums"],
+        ...face,
+      }}
+    >
+      {know ? `${know} to know` : ""}
+    </Text>
+  );
   return (
     <View
       style={{
@@ -98,7 +117,7 @@ export function ChecklistSection({
         />
       )}
       <View style={{ flex: 1, gap: 4 }}>
-        {/* Progress is included in the spoken button label. The fraction is a visual duplicate. */}
+        {/* S-886 (4): in a row the count is part of the button, before its chevron, as a Row's value is. */}
         <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "stretch" : "center", gap: stacked ? 0 : 8 }}>
           <Pressable
             accessibilityRole="button"
@@ -132,27 +151,11 @@ export function ChecklistSection({
               >
                 {title}
               </Text>
+              {stacked ? null : count}
               <TurnChevron open={open} color={t.muted} />
             </View>
           </Pressable>
-          {total ? (
-            <Fraction done={done} total={total} silent />
-          ) : (
-            <Text
-              accessible={false}
-              aria-hidden
-              style={{
-                color: t.muted,
-                fontSize: typeScale.subhead.size,
-                lineHeight: typeScale.subhead.line,
-                fontWeight: "600",
-                fontVariant: ["tabular-nums"],
-                ...face,
-              }}
-            >
-              {know ? `${know} to know` : ""}
-            </Text>
-          )}
+          {stacked ? count : null}
         </View>
         {!open && !complete && next ? (
           <Text

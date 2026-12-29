@@ -243,7 +243,8 @@ export function FilingStrip() {
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "flex-start",
-        gap: 8,
+        // S-886 (2): as the capture bar and the search well, so the three rows' words start on one edge.
+        gap: 12,
         minHeight: 48,
         paddingVertical: 12,
         paddingHorizontal: 16,

@@ -53,6 +53,12 @@ export function useTheme(): Palette {
  * D-60: crisis or destructive). True everywhere else, so every other screen keeps its one filled primary.
  */
 export const FilledButtons = React.createContext(true);
+/**
+ * C2.3 (T-C2.3): true on a crisis route (the list, a protocol, a v1.0.0 protocol). There a Notice and a slate Card keep the
+ * look they had before C2.3, their leading bar included, until the crisis screens' own unit (C9). S-886: so do a RowGroup's
+ * corner and a Check's mark; it is here, not in Card.tsx, because Card imports Row.
+ */
+export const CrisisLook = React.createContext(false);
 
 /** B-28: true when the resident has turned on glove mode (Preferences & data). */
 export function useGlove(): boolean {

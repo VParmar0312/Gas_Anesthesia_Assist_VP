@@ -297,7 +297,8 @@ function PediatricForm({
         </Panel>
         <Panel
           title="Sizes and doses"
-          subtitle={`For ${age || "?"} months and ${weight || "?"} kg`}
+          // S-886 (10): none until both are typed; the panel's own line asks for them.
+          subtitle={age.trim() && weight.trim() ? `For ${age} months and ${weight} kg` : undefined}
           tone="slate"
           icon="baby"
         >

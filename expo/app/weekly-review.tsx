@@ -54,6 +54,8 @@ const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 /** S-190: what VoiceOver reads for each bar: the full day name (the drawn letter alone reads "M", "T", "T"). */
 const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+/** S-886 (8): a text button that ends its card gives back its own 12 pt, so its words stand as far from the foot as text does. */
+const lastPlain = { marginBottom: -12 } as const;
 /** C2.P (papercuts-c2r 18): the space the kit's Heading keeps above itself, which one that is first in its card gives back. */
 const HEADING_TOP = 12;
 function CardHeading({ children, ...heading }: Pick<React.ComponentProps<typeof Heading>, "role" | "viewer"> & { children: React.ReactNode }) {
@@ -400,12 +402,14 @@ export default function WeeklyReviewScreen() {
             />
           ) : null}
           {/* Text only under the filled button; alone, it is a button. */}
-          <Button
-            plain={!!r.firstReady}
-            subtle={!r.firstReady}
-            title="Open the case log"
-            onPress={() => router.push("/(tabs)/log")}
-          />
+          <View style={r.firstReady ? lastPlain : null}>
+            <Button
+              plain={!!r.firstReady}
+              subtle={!r.firstReady}
+              title="Open the case log"
+              onPress={() => router.push("/(tabs)/log")}
+            />
+          </View>
         </Section>
       ) : acgme && !finishLoaded && !workspaceError && !filingError ? (
         // U3.8 fix (rule 9): while the counts load, the card keeps its loaded shape and place: the count rows, the File
@@ -413,11 +417,13 @@ export default function WeeklyReviewScreen() {
         <Section>
           <Skeleton widths={["70%", "90%", "90%"]} label="Loading what is not filed" />
           <Skeleton widths={["100%"]} height={48} label="Loading the File button" />
-          <Button
-            plain
-            title="Open the case log"
-            onPress={() => router.push("/(tabs)/log")}
-          />
+          <View style={lastPlain}>
+            <Button
+              plain
+              title="Open the case log"
+              onPress={() => router.push("/(tabs)/log")}
+            />
+          </View>
         </Section>
       ) : (
         <Button

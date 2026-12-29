@@ -10,6 +10,7 @@ import { useRouter, useLocalSearchParams, Href } from "expo-router";
 import { Icon } from "../components/ui/Icon";
 import { caret, placeholderProps, useSearchWell } from "../components/ui/useSearchWell";
 import { OnSurface } from "../components/ui/Card";
+import { PAGE_SIDES } from "../components/ui/useFactLines";
 import { catalog, Entry } from "../content/catalog";
 import { categoryIcon, nestedRadius, radius, roleTone, textRoles, typeScale, type Tone } from "../constants/theme";
 import { searchCases } from "../services/search";
@@ -618,7 +619,9 @@ function SearchPage() {
             horizontal
             keyboardShouldPersistTaps="handled"
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
+            // S-886 (7): as Log's chip rows, it scrolls to the screen's edges, over the page's sides.
+            style={{ marginHorizontal: -PAGE_SIDES / 2 }}
+            contentContainerStyle={{ gap: 8, paddingHorizontal: PAGE_SIDES / 2 }}
           >
             {categories.map((c) => (
               <Button

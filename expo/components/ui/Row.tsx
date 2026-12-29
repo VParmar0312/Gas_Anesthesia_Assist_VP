@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AX1, metrics, textRoles } from "../../constants/theme";
 import { titleFitCap } from "../../content/toolLive";
 import { Icon, scaledIconSize, type IconName } from "./Icon";
 import { PressableScale } from "./PressableScale";
-import { useGlove, useTheme } from "./theme";
+import { CrisisLook, useGlove, useTheme } from "./theme";
 import { capAt } from "./Txt";
 import { useNumeralFace } from "./NumeralFace";
 import { usePageWidth } from "./usePageWidth";
@@ -167,14 +167,18 @@ function separatorInset(row: React.ReactNode, fontScale: number): number {
 
 /**
  * One surface for a set of rows: a fill (the card surface) and no border, never both (04 §2.5), with a hairline
- * between rows, inset to the text of the row above it.
+ * between rows, inset to the text of the row above it. S-886 (3): its corner is a container's (radius.card), as the cards
+ * beside it; a crisis route keeps the 12 pt it had (CrisisLook).
  */
 export function RowGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
+  const corner = useContext(CrisisLook)
+    ? { borderRadius: metrics.radius.control }
+    : { borderRadius: metrics.radius.card, borderCurve: "continuous" as const };
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ backgroundColor: t.surface, borderRadius: metrics.radius.control, overflow: "hidden" }}>
+    <View style={{ backgroundColor: t.surface, ...corner, overflow: "hidden" }}>
       {rows.map((row, i) => (
         <React.Fragment key={i}>
           {i > 0 ? (

@@ -41,7 +41,7 @@ export default function Anticoagulation() {
       barActions={[star]}
     >
       <FavoriteRefused id="anticoag" />
-      <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" />
+      <Badge label="REGIONAL ANESTHESIA · ASRA FIFTH EDITION" ground="page" />
       <Notice caution>
         Choosing an agent shows its hold, restart and lab check from the
         anticoagulation table. This screen cannot clear a block or a restart.

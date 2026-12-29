@@ -288,9 +288,10 @@ test("U3.8 fix (rule 9): loading blocks keep the loaded order and shape", () => 
   // While the counts load, the not-filed card shows its rows, the File button's slot, then Open the case log, in one
   // card above To finish, as the loaded card orders them (not a bare case-log button above a skeleton).
   // C2.2 (round 3 read), table procedure: Open the case log was `subtle`; a link under the filled button is text only.
+  // S-886 (8), table procedure: was `<Button plain`, bare; the text button that ends the card gives back its own 12 pt.
   assert.match(
     review,
-    /\) : acgme && !finishLoaded && !workspaceError && !filingError \? \( .*?<Section> <Skeleton widths=\{\["70%", "90%", "90%"\]\} label="Loading what is not filed" \/> <Skeleton widths=\{\["100%"\]\} height=\{48\} label="Loading the File button" \/> <Button plain title="Open the case log"/,
+    /\) : acgme && !finishLoaded && !workspaceError && !filingError \? \( .*?<Section> <Skeleton widths=\{\["70%", "90%", "90%"\]\} label="Loading what is not filed" \/> <Skeleton widths=\{\["100%"\]\} height=\{48\} label="Loading the File button" \/> <View style=\{lastPlain\}> <Button plain title="Open the case log"/,
   );
   // Under the filled button it is text; with none above it (no ready case, a student, unread lists) it is a button.
   assert.match(review, /plain=\{!!r\.firstReady\} subtle=\{!r\.firstReady\} title="Open the case log"/);

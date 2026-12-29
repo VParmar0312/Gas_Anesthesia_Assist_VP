@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../features/Pressable";
-import { AX1, metrics, rowFill } from "../../constants/theme";
+import { AX1, lineFor, metrics, rowFill, typeScale } from "../../constants/theme";
 import { Icon, scaledIconSize } from "./Icon";
 import { s } from "./styles";
-import { useGlove, useTheme } from "./theme";
+import { CrisisLook, useGlove, useTheme } from "./theme";
 import { Txt } from "./Txt";
 /** The width the mark and its gap take beside the words: none from AX1, where the mark stands above them (S-424). */
 export const checkSide = (fontScale: number) => (fontScale >= AX1 ? 0 : scaledIconSize(24, fontScale) + s.check.gap);
@@ -45,6 +45,15 @@ export function Check({
   const { fontScale } = useWindowDimensions();
   const stacked = fontScale >= AX1;
   const ink = checked ? t.accent : t.muted;
+  // S-886 (6): beside its words the mark stands on their first line, not at the middle of a long item: its margins make it as
+  // tall as that line, so it no longer holds its row open (`floor` does). A crisis route keeps the middle until its unit (C9).
+  const crisis = useContext(CrisisLook);
+  const first = !stacked && !crisis;
+  const mark = scaledIconSize(24, fontScale);
+  // The row's least height: the target, or the mark with the row's own padding and line where that is more.
+  const around = flat ? s.checkFlat.paddingVertical : s.check.padding + s.check.borderWidth;
+  const floor = Math.max(glove ? metrics.gloveTarget : s.check.minHeight, mark + 2 * around);
+  const lift = first ? (lineFor(typeScale.callout.size) * fontScale - mark) / 2 : 0;
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -57,7 +66,7 @@ export function Check({
       style={({ pressed }) => [
         s.check,
         flat && s.checkFlat,
-        glove && { minHeight: metrics.gloveTarget },
+        { minHeight: floor },
         // S-424: from AX1 the mark, as large as it is by then, stands above the words, which take the whole width.
         stacked && { flexDirection: "column", alignItems: "flex-start" },
         !flat && {
@@ -69,12 +78,23 @@ export function Check({
         pressed && !disabled && { opacity: 0.75 },
       ]}
     >
-      {round ? (
-        <Icon name={checked ? "done" : "circle"} size={24} color={ink} scale={fontScale} />
-      ) : (
-        <Icon name={checked ? "square-check" : "square"} size={24} color={ink} scale={fontScale} />
-      )}
-      <View style={stacked ? { alignSelf: "stretch" } : rowFill}>{labelNode ?? <Txt>{label}</Txt>}</View>
+      <View
+        style={{
+          ...(stacked ? { alignSelf: "stretch" as const } : rowFill),
+          flexDirection: stacked ? "column" : "row",
+          alignItems: stacked || first ? "flex-start" : "center",
+          gap: s.check.gap,
+        }}
+      >
+        <View style={{ marginVertical: lift }}>
+          {round ? (
+            <Icon name={checked ? "done" : "circle"} size={24} color={ink} scale={fontScale} />
+          ) : (
+            <Icon name={checked ? "square-check" : "square"} size={24} color={ink} scale={fontScale} />
+          )}
+        </View>
+        <View style={stacked ? { alignSelf: "stretch" } : rowFill}>{labelNode ?? <Txt>{label}</Txt>}</View>
+      </View>
     </Pressable>
   );
 }

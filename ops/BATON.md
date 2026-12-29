@@ -12,15 +12,15 @@ Rules (AGENTS.md Part 1, "Two models in turn"):
 
 | Field | Value |
 |---|---|
-| Held by | UltraCode craft program, Claude on the Mac, session c3: PAUSED by the owner on 27 Dec 2026, nothing is running |
-| Updated | 2026-12-27 18:06 UTC, at the pause |
+| Held by | UltraCode craft program, Claude on the Mac, session c3 (resumed on 29 Dec 2026 on the owner's word) |
+| Updated | 2026-12-29 UTC, round 1 |
 | Branch | claude/craft-c3 (from main at b9b9ba1a) |
 | Last pushed commit | the commit this file is in, on the branch; `main` is still at b9b9ba1a until round 1's gate |
 | Last reviewed commit | b9b9ba1a. 6159e7f2 (C3.R) was read by its own reviewer except its last fix (account.tsx, screenshots.js, text-match.js); the read of the whole round is still owed |
-| Starting checks | `npm run check` 4,517 of 4,517 at 6159e7f2 (scratch/ultracode/c3/logs/apply-r.log). No gate has run in C3; the last is GREEN 13 of 13 at febc7f05. The START steps npm ci, e2e and web export were not repeated, because main had only documents after that gate |
-| Row in hand | T-C3.R: C3.R is committed; its papercut half (S-886, c3-p) is not. T-C3.1 is built, failed its review on four points, and its fixes are half done |
-| Next step | Resume at round 1. (1) c3-p: fixes for the reviewer (Check.tsx row floor, Library chips) are in the worktree, 4,503 of 4,503 tests, not handed over: finish the pictures, read, apply, check, commit. (2) Simulators: S-877, 20 slowed starts per phone (scratch/ultracode/c3/s877, needs a new Release bundle with ACGME off); S-874 with a crash-probe bundle. (3) Whole-diff read of the round, scripts/gate.sh, then main. (4) c3-1: the four must-fix points and the ruling that nothing leading to Crisis depends on the engine (ops/audits/craft-c3/decisions.md); the reviewer reads it again; runtime string 2.0.0-n2 is the lead's. (5) C3.2 to C3.7 in the order of decisions.md; the sheet design is c3-6-judge.md. K1 must close before Build A |
-| Uncommitted intentions | two unfinished patches, on the Mac only: scratch/ultracode/c3/patch/c3-p-paused.patch and c3-1-paused.patch, the same as the worktrees scratch/ultracode/wt/c3-p and c3-1. c3-1.patch there is the version that failed its review: do not apply it. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
+| Starting checks | `npm run check` 4,528 of 4,528 with C3.R and the papercuts, in New York time and in UTC (scratch/ultracode/c3/logs/apply-p2.log, test-utc.log). The gate of round 1 is the next step |
+| Row in hand | T-C3.R: both halves are committed; the gate, the read of the whole round and the simulator checks (S-874, S-877) are running. T-C3.1: its builder is finishing the four points of its review |
+| Next step | (1) Round 1: gate, whole-diff read, simulators, then main. (2) c3-1: read again, apply, runtime string 2.0.0-n2 (lead). (3) C3.2 to C3.7 in the order of ops/audits/craft-c3/decisions.md; the sheet design is c3-6-judge.md. (4) At the session end the ranked list for the owner (S-890). K1 must close before Build A |
+| Uncommitted intentions | c3-1 (motion engine) in scratch/ultracode/wt/c3-1; its patch is applied only after its second review. The seven worktrees of C2 and the Release apps in scratch/ultracode/c2/release: the owner was asked on 27 Dec whether to delete them at the end of C3 and has not answered. A Release build opens the live ACGME site on /file, whatever the mock variable says: build simulator Release apps only from a worktree with `acgmeHostMode` off |
 | Owner items waiting | One ranked ledger row: S-865. Choices and defaults: top of ops/OWNER-REVIEW.md |
 | Do not touch | gas-prod, live ACGME from cloud, bundle ID or v1 content without a cited Corrections row; `ops/prompts/CRAFT-PROGRAM.md` (its checksum is in D-123) |
 

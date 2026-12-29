@@ -74,7 +74,7 @@ export default function AcidBase() {
       barActions={[star]}
     >
       <FavoriteRefused id="abg" />
-      <Badge label="ADULT ARTERIAL SAMPLES" />
+      <Badge label="ADULT ARTERIAL SAMPLES" ground="page" />
       <Notice caution>
         Confirm sample type, timing, units and clinical context. Input limits
         are app restrictions, not validated physiologic limits. This tool

@@ -70,6 +70,7 @@ export function Shortcuts({
         keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         accessibilityLabel="Your templates"
+        style={chipScroll}
         contentContainerStyle={chipRow}
       >
         {own.map((t) => (
@@ -91,6 +92,7 @@ export function Shortcuts({
       keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}
       accessibilityLabel="Templates"
+      style={chipScroll}
       contentContainerStyle={chipRow}
     >
       {orderedTemplates.map((t) => (
@@ -203,5 +205,7 @@ export function Shortcuts({
   );
 }
 
+/** S-886 (7): a chip row scrolls to the screen's edges, over the page's sides. */
+const chipScroll = { marginHorizontal: -PAGE_SIDES / 2 } as const;
 /** A chip row on the page: the page's own side inset, so the first chip lines up with the label above it. */
-const chipRow = { gap: 8, paddingVertical: 4 } as const;
+const chipRow = { gap: 8, paddingVertical: 4, paddingHorizontal: PAGE_SIDES / 2 } as const;
